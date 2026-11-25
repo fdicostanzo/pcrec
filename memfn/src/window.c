@@ -1845,8 +1845,6 @@ static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_ro
 
 /* The pieces' C spellings (below, E-FIND's TEXT and the floor's). */
 static void resume_next(const wf_rc *rc, kb *b);
-static int  c_find_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
-static int  c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
 
 /* The selection's context an E-find renderer row's predicate reads (the
  * fused rows'; E-find's search rows take none, wf_tables_check): the
@@ -3218,7 +3216,7 @@ void wf_bound(const wf_rc *rc, kb *cond)
 
 /* Its lower half, the test's first conjunct where a core offset is < 0
  * (`C >= |clo|`, or `C >= F + |clo|`): 1 iff written. */
-static int wf_lower(wf_rc *rc, kb *t)
+int wf_lower(wf_rc *rc, kb *t)
 {
     const struct wf_plan *w = rc->w;
     if (!w->ncore || w->clo >= 0) return 0;
@@ -3231,7 +3229,7 @@ static int wf_lower(wf_rc *rc, kb *t)
 /* Position i's test at C: a core position by membership (the bound placed
  * it inside the subject), any other by the THREE-WAY guard: off the subject
  * it passes, inside [0, F) it is pcrec's edge (fails), else membership. */
-static int wf_pos_test(wf_rc *rc, kb *t, unsigned i)
+int wf_pos_test(wf_rc *rc, kb *t, unsigned i)
 {
     int32_t d = rc->w->off[i];
     int expr = rc->w->wfloor == MF_WFLOOR_EXPR;
@@ -3315,74 +3313,6 @@ int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st)
     return wf_loop(rc, t, a, end - a);
 }
 
-
-/* THE CANDIDATE TEST at C into `t`: the bound's lower half (where `lower`;
- * E-find raises C past it once, before its loop: wf_raise), then every plan
- * position but the lone index `w->skip` (-1: none) in ascending offset, a
- * C-run stretch (E-find's `grp`) as ONE run compare at its first position,
- * and each stored ONE-CLASS stretch by its chosen row's render column. A run
- * compare is the sink's (runcmp.c writes C-string literals), so where one is
- * met the text so far goes to `o` first and `t` starts again; the floor
- * forms none (its `grp` is -1 throughout) and passes no sink. */
-static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
-{
-    const struct wf_plan *w = rc->w;
-    mf_art *art = rc->art;
-    kb_puts(t, "(");
-    int first = !(lower && wf_lower(rc, t));
-    unsigned si = 0;                    /* the next stored stretch           */
-    for (unsigned i = 0; i < w->n; i++) {
-        if ((int)i == w->skip) continue;
-        if (w->grp[i] >= 0 && i && w->grp[i - 1] == w->grp[i]) continue;
-        if (!first) kb_puts(t, " && ");
-        first = 0;
-        if (si < w->nstr && w->str[si].i == i) {
-            const struct wf_stretch *st = &w->str[si++];
-            if (wf_span_render(rc, t, st)) return -1;
-            i += st->k - 1;
-            continue;
-        }
-        if (w->grp[i] < 0) {
-            if (wf_pos_test(rc, t, i)) return -1;
-            continue;
-        }
-        /* C-run: one compare of the stretch, every position core */
-        if (!o) return kit_fail(art, "window family: a run compare with no sink");
-        kb base;
-        kb_init(&base, art->a);
-        kb_printf(&base, "%s + ", rc->S);
-        wf_at(&base, rc->C, w->off[i]);
-        if (base.oom || wf_put(art, o, t)) return kit_fail(art, "window family: out of memory");
-        if (run_cmp_render(art, &w->runs->term[w->grp[i]], base.p, 0, o)) return -1;
-        kb_init(t, art->a);
-    }
-    kb_puts(t, first ? "1)" : ")");
-    return 0;
-}
-
-/* The floor's test and its loop condition (the bound's upper half). */
-static int wf_test(wf_rc *rc, kb *t, kb *cond)
-{
-    rc->used |= PARAM_N | PARAM_LO;
-    wf_bound(rc, cond);
-    return wf_test_to(rc, t, NULL, 1);
-}
-
-/* C-find, E-find's check renderer row: the test less the position `w->skip`
- * the search proved, its run compares through sink `o`. */
-static int c_find_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o)
-{
-    (void)cond;
-    return wf_test_to(rc, t, o, 0);
-}
-
-/* C-floor, E-generic's check renderer row: the floor's test, which also
- * writes the bound into `cond` (the for header's). */
-static int c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o)
-{
-    (void)o;
-    return wf_test(rc, t, cond);
-}
 
 /* The statement expression's head: `({ ` and the hooks as locals, the
  * subject where `s` is read and the floor's F where `fl` is. */

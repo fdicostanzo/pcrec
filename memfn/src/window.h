@@ -361,6 +361,12 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_test.c */
+#define c_find_test MF_NS(c_find_test)
+#define c_floor_test MF_NS(c_floor_test)
+int c_find_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
+int c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
+
 /* window_floor.c */
 #define wf_floor_ct MF_NS(wf_floor_ct)
 #define wf_floor_expr MF_NS(wf_floor_expr)
@@ -412,10 +418,12 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_cand MF_NS(wf_cand)
 #define wf_close MF_NS(wf_close)
 #define wf_frame MF_NS(wf_frame)
+#define wf_lower MF_NS(wf_lower)
 #define wf_member MF_NS(wf_member)
 #define wf_member_of MF_NS(wf_member_of)
 #define wf_need MF_NS(wf_need)
 #define wf_open MF_NS(wf_open)
+#define wf_pos_test MF_NS(wf_pos_test)
 #define wf_put MF_NS(wf_put)
 #define wf_rc_init MF_NS(wf_rc_init)
 #define wf_span_h MF_NS(wf_span_h)
@@ -435,10 +443,12 @@ void wf_cand(const wf_rc *rc, kb *e);
 void wf_close(const wf_rc *rc, kb *e, int want_value);
 int wf_frame(wf_rc *rc, const mf_site *s, const char *who,
                     int (*expr)(wf_rc *rc, mf_sink *o, int want_value), mf_sink *o);
+int wf_lower(wf_rc *rc, kb *t);
 int wf_member(wf_rc *rc, kb *b, unsigned i);
 int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx);
 int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r);
 void wf_open(const wf_rc *rc, kb *e, int s, int fl);
+int wf_pos_test(wf_rc *rc, kb *t, unsigned i);
 int wf_put(mf_art *art, mf_sink *o, kb *b);
 void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h);
 int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st);
