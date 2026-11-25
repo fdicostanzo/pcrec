@@ -372,6 +372,19 @@ int wf_span_render(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 const char *wf_span_check(void);
 
+/* window_efind.c */
+#define b_hors_prepare MF_NS(b_hors_prepare)
+#define hors_window MF_NS(hors_window)
+#define s_shift_prepare MF_NS(s_shift_prepare)
+#define pieces_libc MF_NS(pieces_libc)
+#define wf_find_prepare MF_NS(wf_find_prepare)
+void b_hors_prepare(struct wf_plan *w, const wf_fx *fx);
+int hors_window(const wf_dec *d, int32_t *lo, int32_t *hi);
+void s_shift_prepare(struct wf_plan *w, const wf_fx *fx);
+uint8_t pieces_libc(const struct wf_plan *w);
+int wf_find_prepare(mf_arena *al, const wf_dec *d, struct wf_plan *w,
+                           const wf_fx *fx, int build, unsigned gphases);
+
 /* window_text.c */
 #define resume_next MF_NS(resume_next)
 #define wf_at MF_NS(wf_at)
@@ -457,6 +470,9 @@ int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
+#define in_plan MF_NS(in_plan)
+#define sets_at MF_NS(sets_at)
+#define run_bytes MF_NS(run_bytes)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
@@ -464,6 +480,10 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_ren_pieces MF_NS(wf_ren_pieces)
 #define wf_ren_check MF_NS(wf_ren_check)
 #define wf_legacy_stream MF_NS(wf_legacy_stream)
+int in_plan(const wf_dec *d, int32_t off);
+const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
+int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
+                     unsigned to, uint8_t *run, uint8_t *mask, int *exact);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);

@@ -217,11 +217,11 @@ plant_spec() {
     # code review r1 C13 (S1424 was the S3 review's fix C plant, withdrawn with it: not reused)
     S1425) # code review r1 C13: D-hors's shift VALUE one too far (sh[b] + 1): a candidate
         # the window's last byte admits is skipped
-        echo 'window.c@@        sh[b] = (uint8_t)t;@@        sh[b] = (uint8_t)(t + 1);' ;;
+        echo 'window_efind.c@@        sh[b] = (uint8_t)t;@@        sh[b] = (uint8_t)(t + 1);' ;;
     S1426) # code review r1 C13: C-run's mask word dropped: a cube stretch compared as its
         # lower bytes (an exact compare), so a candidate holding an upper member fails
         # (re-aimed at code review r2 R2-7: the term building moved into build_runs)
-        echo 'window.c@@        t->mask = exact ? NULL : mask;@@        t->mask = NULL;' ;;
+        echo 'window_efind.c@@        t->mask = exact ? NULL : mask;@@        t->mask = NULL;' ;;
     S1427) # code review r1 C13: the walk's set short one entry (B-walk tests the stop's set
         # less its highest member, a set of two or more), so a candidate whose stop byte is
         # that member is walked past
