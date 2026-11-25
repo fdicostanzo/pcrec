@@ -361,6 +361,18 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_legacy.c */
+#define legacy_ok MF_NS(legacy_ok)
+#define run_bytes MF_NS(run_bytes)
+#define run_rank MF_NS(run_rank)
+#define translate MF_NS(translate)
+int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb);
+int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
+                     unsigned to, uint8_t *run, uint8_t *mask, int *exact);
+int run_rank(const mf_art *art, kit_run_opts o, const uint32_t *rate,
+                    const uint8_t *sets, unsigned n, mf_pred *p);
+void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy *L);
+
 /* window_frame.c */
 #define wf_plan_site MF_NS(wf_plan_site)
 int wf_plan_site(const mf_art *art, mf_arena *al, const mf_site *s,
@@ -491,24 +503,21 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
 #define in_plan MF_NS(in_plan)
+#define member_opts MF_NS(member_opts)
 #define sets_at MF_NS(sets_at)
 #define decide MF_NS(decide)
+#define offer_at MF_NS(offer_at)
 #define plan_of MF_NS(plan_of)
-#define legacy_ok MF_NS(legacy_ok)
-#define run_bytes MF_NS(run_bytes)
-#define translate MF_NS(translate)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
 #define wf_m_choose MF_NS(wf_m_choose)
 int in_plan(const wf_dec *d, int32_t off);
+kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
 int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
+uint32_t offer_at(const mf_walt *al, int32_t off, const uint8_t set[32]);
 int plan_of(const wf_dec *d, const mf_hooks *def, mf_arena *al, struct wf_plan *w);
-int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb);
-int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
-                     unsigned to, uint8_t *run, uint8_t *mask, int *exact);
-void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy *L);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);

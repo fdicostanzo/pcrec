@@ -53,7 +53,7 @@ window.c	m_margin_holds	fn	-	M,EXC:MARGIN reading NONE's uniform mass	[SPAN-PICK
 window.c	m_parked_holds	fn	-	M	-
 kit_pos.c	kit_run_member	fn	-	T-VERIFY,TIE	- (since 1c; K38-2: asked only by the run decision kit_run_decide, whose EXACT_AROUND mode run_member's verify-NO prefilter member asks; decider_census.py D)
 window.c	run_member	fn	-	T-VERIFY	- (K38-2: both verifies ask kit_run_decide, verify YES its WHOLE mode and verify NO, the prefilter window site's own member, its EXACT_AROUND mode; span_runs_sheet.md §2.5)
-window.c	run_rank	fn	-	T-VERIFY,TIE	- (K38-1: RQ-2's ranking asks the run decision once per ranked position, option A; R-38 Part D: one shared function, called from translate and run_part_terms, part_d.md §2.1 item 3 [r2pd P13b])
+window_legacy.c	run_rank	fn	-	T-VERIFY,TIE	- (K38-1: RQ-2's ranking asks the run decision once per ranked position, option A; R-38 Part D: one shared function, called from translate and run_part_terms, part_d.md §2.1 item 3 [r2pd P13b])
 kit_pick.c	kit_tie_takes	fn	-	TIE	-
 kit_pick.c	kit_pick_takes	fn	-	TIE	- (unit 1d: the pick's one before-relation; every argmin asks it)
 kit_pick.c	kit_tie_exchanges	fn	-	TIE	- (window_split O3: a question over the TIE table)
@@ -63,7 +63,7 @@ kit_pick.c	wf_ties	data	-	TIE	-
 kit_pick.c	wf_tie_to	data	-	TIE	-
 window_efind.c	find_groups	fn	-	T-VERIFY	-
 window_efind.c	run_group_ok	fn	-	T-VERIFY	-
-window.c	translate:grouping	part	if (d->pterm[pj] != d->pterm[pi]) break;	EXC:translate's pterm grouping (T-VERIFY C-run)	a census shows its groups equal find_groups' on every B-fn site
+window_legacy.c	translate:grouping	part	if (d->pterm[pj] != d->pterm[pi]) break;	EXC:translate's pterm grouping (T-VERIFY C-run)	a census shows its groups equal find_groups' on every B-fn site
 window_ren.c	wf_find_decide	fn	-	T-FRAME	- (unit 1e: asks T-FIND once; 3.0a: then the fused row, else the search renderer row)
 window_frame.c	wf_plan_site	fn	-	T-FRAME,T-STREAM	- (plan_frame.md 3.0a: THE plan function, wf_prepare's selection moved in: Table E, then the pieces' rows and Table S)
 window_ren.c	ren_find	fn	-	T-FRAME	- (3.0a: the renderer tables' ONE accessor)

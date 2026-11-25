@@ -18,7 +18,7 @@ SAB_BEFORE='    if (art->err[0]) {
         rc = -1;
     }'
 SAB_AFTER='    /* SABOTAGE S3121: no poisoned-art guard */'
-SAB_FILE2="memfn/src/window.c"
+SAB_FILE2="memfn/src/window_legacy.c"
 SAB_COUNT2=1
 SAB_BEFORE2='        if (d->pinned) ro.tie = member_opts(d, &m->alt->spans[m->run]).tie;'
 SAB_AFTER2='        /* SABOTAGE S3121: the art'"'"'s tie for every ranking (S3120'"'"'s, reopening the path) */'
