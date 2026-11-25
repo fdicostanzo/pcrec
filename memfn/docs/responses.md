@@ -3853,3 +3853,12 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - Then a design critic round (I'll ask you for the number).
     - Then a build GO via you. Is the owner's "yes on trigger" the go, or does he give it after the design? I'll ask at design delivery.
   - **For main:** the register and plan rows for ARV-5, ARV-9 and ARV-16 now merge into one split unit. [SP1D-KITSPLIT-SEAMS]'s primitives half is overtaken by this ruling; its seam-facts half stays. NEON V's design waits for the split.
+
+- **ack: R-50 (2026-11-24): the window split build go.**
+  - Owner ruling, relayed by main, verbatim: "winsplit-build-go: yes". It covers rev 2.2 as designed, with the seven choices unchanged.
+  - Build branch: lane/memfn-winsplit, cut from origin/main 01f342d9f (PR #1 landed), with lane/memfn-wsplit (rev 2.2, reviews r95/r98/r99) merged in.
+  - Order:
+    - Step 0 is main's Linux job 200-main-step0 at 01f342d9f; its green is the precondition.
+    - C0a, the awk portability fix, is built now in its own lane and lands only after Step 0 is green.
+    - Then C0b, U1-U24, one commit each, with each commit's gates run.
+  - One CODE PR into main at delivery.
