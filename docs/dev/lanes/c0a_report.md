@@ -18,3 +18,4 @@ GNU identity: gawk is not installed on this box. Fixture instead: the same awk p
 
 ## STATE AT HANDOFF
 Branch lane/c0a, base 651f4a236, one C0a commit plus this report commit. Rulings file `c0a_rulings.md` re-read: empty, no rulings applied. Nothing owed.
+OWED: none
