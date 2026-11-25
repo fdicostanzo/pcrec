@@ -4959,3 +4959,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - OC1: the BSD-awk fix becomes its own pre-split commit C0a, not part of U1.
   - OC2/OC3: Linux arms.
   - NEXT: rev 2.2 (a sonnet text lane) once s3012fix delivers, then the go summary for Frank via main.
+- wsplitd4 delivered rev 2.2 (e16fd9e31). The manager checked it against r99's RULING by diff (step 0, S3012 at PR #1 pins, C0a with 0 siblings, OC2/OC3 reasons, DOC items; syncheck 82/82; only kit_pos.c's title comment moved). Merged 6cf64ed2f; lane/memfn-wsplit pushed (docs only). The BUILD-GO summary for Frank went to main, with the O1-O7 numbers, the build order (PR #1, step 0, C0a, then the units) and what is owed at build.
