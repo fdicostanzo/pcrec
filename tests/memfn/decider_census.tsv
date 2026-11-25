@@ -33,20 +33,20 @@ ofsskip.c	fn_select	fn	-	EXC:fn_rows BODY and PREFIX (T-FIND on OFS, SIMD rungs)
 ofsskip.c	ofs_fn_serves	fn	-	EXC:fn_rows BODY (T-FIND on OFS)	pcrec states a kind on OFS sites
 vrun.c	vrun_kb	fn	-	EXC:vrun KA/KB (SIMD rungs)	the SIMD census rule (C9)
 window.c	decide	fn	-	KEY,M	-
-window.c	a_empty_holds	fn	-	KEY	-
-window.c	a_parked_holds	fn	-	KEY	-
-window.c	a_parked_choose	fn	-	KEY	-
+window_stop.c	a_empty_holds	fn	-	KEY	-
+window_stop.c	a_parked_holds	fn	-	KEY	-
+window_stop.c	a_parked_choose	fn	-	KEY	-
 window_cands.c	cands	fn	-	KEY,T-VERIFY	- (unit 1d: THE candidate list, C-meet; every Table A row reads it)
 window_cands.c	f0_of	fn	-	KEY	-
 window_cands.c	walked	fn	-	KEY	-
 window_cands.c	scan_ok	fn	-	KEY	-
-window.c	a_model_holds	fn	-	KEY	-
-window.c	a_model_choose	fn	-	KEY	- (reads cands' walked list since 1d)
+window_stop.c	a_model_holds	fn	-	KEY	-
+window_stop.c	a_model_choose	fn	-	KEY	- (reads cands' walked list since 1d)
 window_cands.c	in_stretch	fn	-	KEY	-
-window.c	a_mass_holds	fn	-	KEY	-
-window.c	a_mass_choose	fn	-	KEY	- (K38-2a: inside a verify-YES run its stop candidate is the run decision's, kit_run_decide, the kit ruling [r1.3 K7])
-window.c	a_floor_holds	fn	-	KEY	-
-window.c	a_none_choose	fn	-	KEY	-
+window_stop.c	a_mass_holds	fn	-	KEY	-
+window_stop.c	a_mass_choose	fn	-	KEY	- (K38-2a: inside a verify-YES run its stop candidate is the run decision's, kit_run_decide, the kit ruling [r1.3 K7])
+window_stop.c	a_floor_holds	fn	-	KEY	-
+window_stop.c	a_none_choose	fn	-	KEY	-
 window_margin.c	m_one_holds	fn	-	M	-
 window_margin.c	m_pair	fn	-	M	-
 window_margin.c	m_margin_holds	fn	-	M,EXC:MARGIN reading NONE's uniform mass	[SPAN-PICK-UTF8] or a priced row on NONE
@@ -94,7 +94,7 @@ runcmp.c	rc_row_of	fn	-	T-CMP	-
 generic.c	kit_set_test	fn	-	T-SETTEST	-
 generic.c	member_test	fn	-	T-SETTEST	-
 generic.c	pred_test:run-chain	part	tm->run[j]	EXC:generic.c's per-byte RUN chain (T-CMP)	U8's unit change
-window.c	wf_a_choose	fn	-	KEY	- (window_split A2: decide's Table A walk)
+window_stop.c	wf_a_choose	fn	-	KEY	- (window_split A2: decide's Table A walk)
 window_margin.c	wf_m_choose	fn	-	M	- (window_split A3: decide's Table M walk)
 window_ren.c	wf_ren_pieces	fn	-	T-FRAME,T-STREAM	- (window_split O1: wf_plan_site's pieces)
 window_ren.c	wf_ren_check	excluded	-	the renderer tables' self-check (wf_tables_check's part; it decides nothing)	-

@@ -304,18 +304,18 @@ plant_spec() {
     S3040) # R-38 K38-2 PLAN (e) (EMIT-3 of code review 2026-11-10 r2 k382a): the in-run stop
         # OVERRIDES a set candidate: where R has one, it is the stop, so a set position cheaper
         # than every position of R loses (the in-run sites' `set` witnesses)
-        echo 'window.c@@    m->has_stop = 1;\n    m->stop = best.key;\n}\n\nstatic int a_floor_holds@@    m->has_stop = 1;\n    m->stop = rs != INT32_MIN ? rs : best.key;\n}\n\nstatic int a_floor_holds' ;;
+        echo 'window_stop.c@@    m->has_stop = 1;\n    m->stop = best.key;\n}\n\nstatic int a_floor_holds@@    m->has_stop = 1;\n    m->stop = rs != INT32_MIN ? rs : best.key;\n}\n\nstatic int a_floor_holds' ;;
     S3041) # R-38 K38-2 PLAN (e): the in-run order reads R's OWN stated sets, not the meet C-meet
         # left at each offset, so a position a set span narrows is not R's stop (the in-run
         # sites' `meet` witnesses)
-        echo 'window.c@@        const wf_pos *p0 = \&m->p[r->start - WF_LO];\n        kit_run_reply rr = KIT_RUN_NONE;@@        const wf_pos *p00 = \&m->p[r->start - WF_LO];\n        static wf_pos pl[MF_WSPAN_POS];\n        for (unsigned j = 0; j < r->len; j++) { pl[j] = p00[j]; memcpy(pl[j].set, r->set[j], 32); }\n        const wf_pos *p0 = pl;\n        kit_run_reply rr = KIT_RUN_NONE;' ;;
+        echo 'window_stop.c@@        const wf_pos *p0 = \&m->p[r->start - WF_LO];\n        kit_run_reply rr = KIT_RUN_NONE;@@        const wf_pos *p00 = \&m->p[r->start - WF_LO];\n        static wf_pos pl[MF_WSPAN_POS];\n        for (unsigned j = 0; j < r->len; j++) { pl[j] = p00[j]; memcpy(pl[j].set, r->set[j], 32); }\n        const wf_pos *p0 = pl;\n        kit_run_reply rr = KIT_RUN_NONE;' ;;
     S3012) # R-38 K38-2a FAM-5 (lane k382afix; MOVED HERE from run_g2_pres.sh by lane s3012fix,
         # 2026-11-24, triage s3012tri_report.md): a_mass_choose's in-run filter deleted, so inside
         # a verify-YES run the stop reads T_MASS_STRETCH directly, not the run decision's. Since
         # [RUN-POS-SET] stage 3 (kit d5f9da41b) the presence family never calls a_mass_choose; the
         # window family's IN-RUN sites do: their DECIDE reds (plant_expect). The twin of
         # tests/mech/sabotages/S3012 (arm g2win), the same edit and the same detector.
-        echo 'window.c@@        if (r \&\& p->stretch \&\& o >= r->start \&\& o < r->start + r->len \&\& o != rs)\n            continue;                   /* inside R: the run decision'"'"'s one */@@        (void)o; (void)rs;' ;;
+        echo 'window_stop.c@@        if (r \&\& p->stretch \&\& o >= r->start \&\& o < r->start + r->len \&\& o != rs)\n            continue;                   /* inside R: the run decision'"'"'s one */@@        (void)o; (void)rs;' ;;
     *) return 1 ;;
     esac
 }

@@ -375,6 +375,14 @@ int run_role(const mf_wspan *sp);
 int pinned_yes(const mf_wspan *sp);
 unsigned wf_extent(const mf_walt *alt);
 
+/* window_stop.c */
+#define wf_a_choose MF_NS(wf_a_choose)
+#define wf_a_path MF_NS(wf_a_path)
+#define wf_a_is_model MF_NS(wf_a_is_model)
+void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
+const char *wf_a_path(size_t arow);
+int wf_a_is_model(size_t arow);
+
 /* window_margin.c */
 #define wf_m_choose MF_NS(wf_m_choose)
 void wf_m_choose(wf_dec *d, const gate_in *in, const gate_tctx *tc);
@@ -388,6 +396,14 @@ void c_plan(wf_dec *d);
 int in_plan(const wf_dec *d, int32_t off);
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
+
+/* window_decide.c */
+#define decide MF_NS(decide)
+#define reply_of MF_NS(reply_of)
+#define rows_hold MF_NS(rows_hold)
+int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
+void reply_of(const wf_dec *d, mf_wreply *out, const mf_rows *rows);
+int rows_hold(const wf_dec *d, const mf_rows *rows, int framed);
 
 /* window_plan.c */
 #define offer_at MF_NS(offer_at)
@@ -534,20 +550,6 @@ int wf_find_fn(wf_rc *rc, mf_sink *o);
 #define wf_span_v_define MF_NS(wf_span_v_define)
 int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
-
-/* window.c */
-#define decide MF_NS(decide)
-#define reply_of MF_NS(reply_of)
-#define rows_hold MF_NS(rows_hold)
-#define wf_a_choose MF_NS(wf_a_choose)
-#define wf_a_path MF_NS(wf_a_path)
-#define wf_a_is_model MF_NS(wf_a_is_model)
-int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
-void reply_of(const wf_dec *d, mf_wreply *out, const mf_rows *rows);
-int rows_hold(const wf_dec *d, const mf_rows *rows, int framed);
-void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
-const char *wf_a_path(size_t arow);
-int wf_a_is_model(size_t arow);
 
 /* window_floor.c, window_find.c: the two family arms (Table E's E-generic and
  * E-find rows); no kit file outside the family names them (W13). */
