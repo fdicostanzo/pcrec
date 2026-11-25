@@ -361,7 +361,15 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_vform.c */
+#define wf_span_v MF_NS(wf_span_v)
+#define wf_span_v_define MF_NS(wf_span_v_define)
+int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
+int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
+
 /* window.c */
+#define wf_at MF_NS(wf_at)
+#define wf_span_h MF_NS(wf_span_h)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
@@ -372,6 +380,8 @@ struct wf_rc {
 #define wf_span_render MF_NS(wf_span_render)
 #define wf_span_define MF_NS(wf_span_define)
 #define wf_span_check MF_NS(wf_span_check)
+void wf_at(kb *b, const char *c, int32_t k);
+int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);
