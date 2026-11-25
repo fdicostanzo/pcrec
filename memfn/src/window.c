@@ -531,6 +531,27 @@ static const gate_contract *a_ct(size_t i) { return wf_arows[i].ct; }
 static int a_holds(size_t i, const void *x) { return wf_arows[i].holds(x); }
 static const kit_table wf_atable = { "wfA", WF_NAROWS, a_ct, NULL, NULL, a_holds, NULL };
 
+/* Table A's walk for alternative `ai` of `d` (decide's per-alternative step,
+ * traced unless `quiet`): the row taken, then its choose. */
+void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai)
+{
+    wf_facts f = { s, &s->alts[ai] };
+    gate_in in = { .s = s, .wf = &f };
+    gate_tctx tc = { art, "wfA", art->nsites + 1, MF_PH_DEFINE, &in, 0, quiet, 0, NULL };
+    gate_verdict why = { 0, 0 };
+    wf_x x = { d, ai };
+    size_t r = kit_walk(&wf_atable, 0, &in, MF_PH_DEFINE, 0, &x, &tc, &why);
+    /* the floor row serves every class: the walk always chooses */
+    d->a[ai].arow = r < WF_NAROWS ? r : WF_NAROWS - 1;
+    wf_arows[d->a[ai].arow].choose(&x);
+}
+
+/* Table A row `arow`'s path id (the reply's `path`). */
+const char *wf_a_path(size_t arow) { return wf_arows[arow].path; }
+
+/* 1 iff Table A row `arow` is A-model (C-model's and MARGIN's reading). */
+int wf_a_is_model(size_t arow) { return wf_arows[arow].ct == &ct_a_model; }
+
 /* ---- the MARGIN, the choice over alternatives (window_site.md §2.1) -------- */
 
 static int m_one_holds(const wf_x *x)
@@ -555,7 +576,7 @@ static int m_margin_holds(const wf_x *x)
     unsigned pk, rs;
     if (d->na != 2) return 0;
     m_pair(d, &pk, &rs);
-    if (!d->a[pk].priced || !d->a[rs].priced || wf_arows[d->a[rs].arow].ct != &ct_a_model)
+    if (!d->a[pk].priced || !d->a[rs].priced || !wf_a_is_model(d->a[rs].arow))
         return 0;
     unsigned long long l = d->a[rs].cost * COST(MATERIAL_NUM);
     unsigned long long r = d->a[pk].cost * COST(MATERIAL_DEN);
@@ -595,6 +616,27 @@ static const struct {
 static const gate_contract *m_ct(size_t i) { return wf_mrows[i].ct; }
 static int m_holds(size_t i, const void *x) { return wf_mrows[i].holds(x); }
 static const kit_table wf_mtable = { "wfM", WF_NMROWS, m_ct, NULL, NULL, m_holds, NULL };
+
+/* Table M's walk over decision `d` under decide's `in` and `tc`: the
+ * chosen alternative `d->ch` (MARGIN: the re-seeding one; M-parked: the
+ * parked one; else 0). */
+void wf_m_choose(wf_dec *d, const gate_in *in, const gate_tctx *tc)
+{
+    gate_verdict why = { 0, 0 };
+    wf_x x = { d, 0 };
+    size_t mr = kit_walk(&wf_mtable, 0, in, MF_PH_DEFINE, 0, &x, tc, &why);
+    if (mr == M_MARGIN) {
+        unsigned pk, rs;
+        m_pair(d, &pk, &rs);
+        d->ch = (int)rs;
+    } else if (mr == M_PARKED) {
+        unsigned pk, rs;
+        m_pair(d, &pk, &rs);
+        d->ch = (int)pk;
+    } else {
+        d->ch = 0;
+    }
+}
 
 /* ---- TABLE C: the verify plan (window_site.md §2.3) ------------------------
  *
@@ -696,7 +738,7 @@ static int c_floor_holds(const wf_dec *d) { return !chosen(d)->has_stop; }
 static int c_stop_holds(const wf_dec *d)  { return chosen(d)->has_stop; }
 static int c_model_holds(const wf_dec *d)
 {
-    return chosen(d)->has_stop && wf_arows[chosen(d)->arow].ct == &ct_a_model;
+    return chosen(d)->has_stop && wf_a_is_model(chosen(d)->arow);
 }
 static int c_none_holds(const wf_dec *d)  { return chosen(d)->has_stop && !c_model_holds(d); }
 static int c_always(const wf_dec *d)      { (void)d; return 1; }
@@ -963,35 +1005,14 @@ static int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, 
     if (!d->poff || !d->pterm) return -1;
     for (unsigned ai = 0; ai < d->na; ai++) {
         cands(&s->alts[ai], d->rate, &d->a[ai], pos[ai]);
-        wf_facts f = { s, &s->alts[ai] };
-        gate_in in = { .s = s, .wf = &f };
-        gate_tctx tc = { art, "wfA", art->nsites + 1, MF_PH_DEFINE, &in, 0, quiet, 0, NULL };
-        gate_verdict why = { 0, 0 };
-        wf_x x = { d, ai };
-        size_t r = kit_walk(&wf_atable, 0, &in, MF_PH_DEFINE, 0, &x, &tc, &why);
-        /* the floor row serves every class: the walk always chooses */
-        d->a[ai].arow = r < WF_NAROWS ? r : WF_NAROWS - 1;
-        wf_arows[d->a[ai].arow].choose(&x);
+        wf_a_choose(art, s, quiet, d, ai);
     }
     wf_facts f = { s, NULL };
     gate_in in = { .s = s, .wf = &f };
     gate_tctx tc = { art, "wfM", art->nsites + 1, MF_PH_DEFINE, &in, 0, quiet, 0, NULL };
-    gate_verdict why = { 0, 0 };
-    wf_x x = { d, 0 };
-    size_t mr = kit_walk(&wf_mtable, 0, &in, MF_PH_DEFINE, 0, &x, &tc, &why);
-    if (mr == M_MARGIN) {
-        unsigned pk, rs;
-        m_pair(d, &pk, &rs);
-        d->ch = (int)rs;
-    } else if (mr == M_PARKED) {
-        unsigned pk, rs;
-        m_pair(d, &pk, &rs);
-        d->ch = (int)pk;
-    } else {
-        d->ch = 0;
-    }
+    wf_m_choose(d, &in, &tc);
     c_plan(d);
-    snprintf(d->path, sizeof d->path, "%s%s", wf_arows[d->a[d->ch].arow].path,
+    snprintf(d->path, sizeof d->path, "%s%s", wf_a_path(d->a[d->ch].arow),
              d->pinned ? "+pin" : "");
     trace_cands(d, &tc);
     return 0;
@@ -1578,6 +1599,34 @@ static const struct {
 static const gate_contract *s_ct(size_t i) { return wf_spanrows[i].ct; }
 static int s_holds(size_t i, const void *x) { return wf_spanrows[i].holds(x); }
 static const char *s_opt(size_t i) { return wf_spanrows[i].opt; }
+/* wfS's columns for stretch `st` (its chosen row's): the use's text, and
+ * the file-scope text where the row has a define (0 where none). */
+int wf_span_render(wf_rc *rc, kb *t, const struct wf_stretch *st)
+{
+    return wf_spanrows[st->row].render(rc, t, st);
+}
+
+int wf_span_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out)
+{
+    return wf_spanrows[st->row].define && wf_spanrows[st->row].define(rc, st, out);
+}
+
+/* THE SPAN FORM TABLE's SELF-CHECK (wf_tables_check's part of item 1): the
+ * first refusal, or NULL. */
+const char *wf_span_check(void)
+{
+    for (size_t i = 0; i < WF_NSROWS; i++)
+        if (!wf_spanrows[i].holds || !wf_spanrows[i].h || !wf_spanrows[i].render ||
+            !wf_spanrows[i].ct)
+            return "a span form row is a hole";
+    for (size_t i = 0; i < WF_NSROWS; i++)
+        if ((wf_spanrows[i].render == wf_span_v) != (wf_spanrows[i].define != NULL))
+            return "a span form row's define and the V renderer do not pair";
+    if (!wf_spanrows[WF_NSROWS - 1].holds(NULL))
+        return "the last span form row does not hold always";
+    return NULL;
+}
+
 static const kit_table wf_spantable = { "wfS", WF_NSROWS, s_ct, NULL, NULL, s_holds, s_opt };
 
 static unsigned wf_loop_len(const struct wf_plan *w, unsigned i);
@@ -1784,7 +1833,10 @@ static uint32_t ren_pick(fd_form f)
 /* THE ONE ACCESSOR of every renderer table (§2.4): the first of
  * the `n` rows at `rows` (each `size` bytes, opening with its ren_key) on
  * frame `f` that serves `key` and whose predicate holds over `x`; NULL where
- * none does (the frame has no row for the piece: its caller refuses). */
+ * none does (the frame has no row for the piece: its caller refuses).
+ * The stated exceptions beside it (W11, r98 R26): wf_legacy_stream reads ONE
+ * named row by index and wf_arm_pick matches by arm identity, not by key;
+ * neither can go through it and stay byte-identical. */
 static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_row f, uint32_t key,
                             const void *x)
 {
@@ -2094,17 +2146,33 @@ const char *wf_frame_name(wf_frame_row f)
  * REN_PICK of its declared search, so the lookup and Table S read one pick. */
 const char *wf_tables_check(void)
 {
+    const char *e;
     for (size_t i = 0; i < WF_NEROWS; i++)
         if (!wf_erows[i].holds || !wf_erows[i].ct) return "a Table E row is a hole";
-    for (size_t i = 0; i < WF_NSROWS; i++)
-        if (!wf_spanrows[i].holds || !wf_spanrows[i].h || !wf_spanrows[i].render ||
-            !wf_spanrows[i].ct)
-            return "a span form row is a hole";
-    for (size_t i = 0; i < WF_NSROWS; i++)
-        if ((wf_spanrows[i].render == wf_span_v) != (wf_spanrows[i].define != NULL))
-            return "a span form row's define and the V renderer do not pair";
-    if (!wf_spanrows[WF_NSROWS - 1].holds(NULL))
-        return "the last span form row does not hold always";
+    if ((e = wf_span_check())) return e;
+    return wf_ren_check();
+}
+
+/* THE COMPOSING FRAME's PIECES (§2.5.4) for frame `f` into `w`: its
+ * skeleton row; where Table S answers ST-one for `search` (fused row `fu`
+ * none), its stream and check rows. Table S's refusal text, or NULL. */
+const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row *fu,
+                          fd_form search)
+{
+    uint8_t st;
+    size_t sr = table_s(search, f, fu, &st);
+    w->skel = ren_find(REN_ROWS(ren_skel), f, REN_FRAME, NULL);
+    if (sr == ST_ONE && !fu) {
+        w->strm = ren_find(REN_ROWS(ren_stream), f, st, NULL);
+        w->chk = ren_find(REN_ROWS(ren_check), f, REN_FRAME, NULL);
+    }
+    return wf_srows[sr].why;
+}
+
+/* THE RENDERER TABLES' SELF-CHECK (wf_tables_check's part, items 2 and 3):
+ * the first refusal, or NULL. */
+const char *wf_ren_check(void)
+{
     for (size_t i = 0; i < RB_N; i++) {
         const ren_search_row *r = &ren_search[i];
         if (r->k.frame != E_FIND) continue;
@@ -2274,18 +2342,12 @@ static int wf_plan_site(const mf_art *art, mf_arena *al, const mf_site *s,
        stream to its search, and it has no stream or check row */
     const ren_fused_row *fu = r == E_FIND ? fx->fused : NULL;
     fd_form search = r != E_FIND ? WF_NO_SEARCH : fu ? fu->search : fx->pick;
-    uint8_t st;
-    size_t sr = table_s(search, (wf_frame_row)r, fu, &st);
+    const char *swhy = wf_ren_pieces(w, (wf_frame_row)r, fu, search);
     const char *frame = wf_frame_name((wf_frame_row)r);
-    w->skel = ren_find(REN_ROWS(ren_skel), (wf_frame_row)r, REN_FRAME, NULL);
-    if (sr == ST_ONE && !fu) {
-        w->strm = ren_find(REN_ROWS(ren_stream), (wf_frame_row)r, st, NULL);
-        w->chk = ren_find(REN_ROWS(ren_check), (wf_frame_row)r, REN_FRAME, NULL);
-    }
-    if (wf_srows[sr].why) {
+    if (swhy) {
         char *buf = why_room(al, why);
         if (!buf) return -1;
-        snprintf(buf, WF_WHY_MAX, "%s: %s", frame, wf_srows[sr].why);
+        snprintf(buf, WF_WHY_MAX, "%s: %s", frame, swhy);
         return -1;
     }
     const char *none = !w->skel ? "skeleton"
@@ -2398,6 +2460,15 @@ static fd_form wf_arm_pick(const arm *a)
     return FF_UNSTATED;
 }
 
+/* The declared stream of a legacy frame's renderer, by index (NOT through
+ * ren_find: the framed ask reads one named row per frame, W11): E-func's
+ * offset-skip function is B-fn's fused row, E-stmt's PF arm the caller's
+ * stream row. */
+unsigned wf_legacy_stream(wf_frame_row f)
+{
+    return f == E_FUNC ? ren_fused[RF_FN].stream : ren_stream[RS_CALLER].k.keys;
+}
+
 /* THE FRAME PART as the plan function answers it: T-FRAME's row, T-FIND's
  * deciding row, the search and stream pieces, the join, and the check's
  * test kind per plan position (aligned with the decision's plan[]) and at
@@ -2477,12 +2548,12 @@ static int wf_frame_of(const mf_art *art, const mf_hooks *def, unsigned gphases,
         ofs_fn_serves(art, &L->site, def, &L->site.pred, &pick);
         fp->fused = MF_WFUSED_FN;
         fp->search = wsearch_of(pick);
-        fp->stream = wstream_of(ren_fused[RF_FN].stream);
+        fp->stream = wstream_of(wf_legacy_stream(E_FUNC));
     } else if (r == E_STMT && wf_arm_pick(a) != FF_UNSTATED) {
         fp->method = rid ? rid : "";
         fp->fused = MF_WFUSED_NO;
         fp->search = wsearch_of(wf_arm_pick(a));
-        fp->stream = wstream_of(ren_stream[RS_CALLER].k.keys);
+        fp->stream = wstream_of(wf_legacy_stream(E_STMT));
     }
     return 0;
 }
@@ -2757,12 +2828,12 @@ const char *wf_agree(const mf_art *art, const mf_site *ws, const mf_hooks *def,
     } else if (erow == E_FUNC && r->arm == &ofsskip_arm) {
         held.fused = MF_WFUSED_FN;
         held.search = wsearch_of((fd_form)r->fn_pick);
-        held.stream = wstream_of(ren_fused[RF_FN].stream);
+        held.stream = wstream_of(wf_legacy_stream(E_FUNC));
     } else if (erow == E_STMT && wf_arm_pick(r->arm) != FF_UNSTATED) {
         snprintf(held.method, sizeof held.method, "%s", r->fd_row ? r->fd_row : "");
         held.fused = MF_WFUSED_NO;
         held.search = wsearch_of(wf_arm_pick(r->arm));
-        held.stream = wstream_of(ren_stream[RS_CALLER].k.keys);
+        held.stream = wstream_of(wf_legacy_stream(E_STMT));
     } else {
         held.fused = MF_WFUSED_ARM;
     }
@@ -3298,7 +3369,7 @@ static int wf_test_to(wf_rc *rc, kb *t, mf_sink *o, int lower)
         first = 0;
         if (si < w->nstr && w->str[si].i == i) {
             const struct wf_stretch *st = &w->str[si++];
-            if (wf_spanrows[st->row].render(rc, t, st)) return -1;
+            if (wf_span_render(rc, t, st)) return -1;
             i += st->k - 1;
             continue;
         }
@@ -3983,8 +4054,7 @@ static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_si
     if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
     if (w->strm->define && w->strm->define(art, &rc, out)) return -1;
     for (unsigned i = 0; i < w->nstr; i++)
-        if (wf_spanrows[w->str[i].row].define &&
-            wf_spanrows[w->str[i].row].define(&rc, &w->str[i], out))
+        if (wf_span_define(&rc, &w->str[i], out))
             return -1;
     return 0;
 }

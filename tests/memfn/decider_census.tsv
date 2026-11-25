@@ -94,3 +94,8 @@ runcmp.c	rc_row_of	fn	-	T-CMP	-
 generic.c	kit_set_test	fn	-	T-SETTEST	-
 generic.c	member_test	fn	-	T-SETTEST	-
 generic.c	pred_test:run-chain	part	tm->run[j]	EXC:generic.c's per-byte RUN chain (T-CMP)	U8's unit change
+window.c	wf_a_choose	fn	-	KEY	- (window_split A2: decide's Table A walk)
+window.c	wf_m_choose	fn	-	M	- (window_split A3: decide's Table M walk)
+window.c	wf_ren_pieces	fn	-	T-FRAME,T-STREAM	- (window_split O1: wf_plan_site's pieces)
+window.c	wf_ren_check	excluded	-	the renderer tables' self-check (wf_tables_check's part; it decides nothing)	-
+window.c	wf_legacy_stream	fn	-	T-STREAM	- (window_split A4: the legacy frames' declared stream)
