@@ -8,7 +8,7 @@
 # stated stretch's last entries (review r35 F17, lane formsfixb: no longer a random break's luck),
 # and the long rows' breaks in the default pass.
 SAB_ID="S3276-span-loop-end-short"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_text.c"
 SAB_SUITES="g2win"
 SAB_DESC="wf_loop's end one short: a looped stretch's last position is never tested, G2's window family's head passes must red"
 SAB_DOC_FIGURE="G2's WINDOW family (memfn/tests/run_g2_win.sh, arm g2win): the exact loop pin and the deterministic breaks at every finite grid head (lane formsfixb 2026-11-17; first by hand, lane forms). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3276."

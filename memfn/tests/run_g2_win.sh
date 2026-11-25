@@ -169,7 +169,7 @@ plant_spec() {
     case "$1" in
     S1400) # the edge guard dropped: a non-core position below the candidate read inside [0, F)
         # (re-aimed at D172 S3: the guard moved into wf_pos_test, which the floor and E-find share)
-        echo 'window.c@@        kb_printf(t, "(%s >= %s + %d \&\& ", rc->C, rc->FL, -d);\n        rc->used |= PARAM_FL;@@        kb_printf(t, "(");' ;;
+        echo 'window_text.c@@        kb_printf(t, "(%s >= %s + %d \&\& ", rc->C, rc->FL, -d);\n        rc->used |= PARAM_FL;@@        kb_printf(t, "(");' ;;
     S1401) # C-run merging singletons: positions one-position spans cover grouped into one compare
         echo 'window.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
     S1402) # the MARGIN's direction flipped
@@ -290,7 +290,7 @@ plant_spec() {
     S2987) # plan_frame.md 3.0a (L): S-restart's text resumes C += 2, so E-find (every non-HORS,
         # non-B-fn site: B-fn is fused, its function's own loop) and the floor (it reads its
         # stream row) skip candidates; the plant is the shared text, so both S-restart rows carry it
-        echo 'window.c@@    kb_printf(b, "%s++", rc->C);@@    kb_printf(b, "%s += 2", rc->C);' ;;
+        echo 'window_text.c@@    kb_printf(b, "%s++", rc->C);@@    kb_printf(b, "%s += 2", rc->C);' ;;
     S2989) # plan_frame.md 3.0a (N): E-generic's S-restart stream renderer row deleted (keys
         # none; E-find's row stays): the floor has no stream and every floor site is refused
         echo 'window.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;

@@ -361,6 +361,39 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_text.c */
+#define resume_next MF_NS(resume_next)
+#define wf_at MF_NS(wf_at)
+#define wf_bound MF_NS(wf_bound)
+#define wf_cand MF_NS(wf_cand)
+#define wf_close MF_NS(wf_close)
+#define wf_frame MF_NS(wf_frame)
+#define wf_lower MF_NS(wf_lower)
+#define wf_member MF_NS(wf_member)
+#define wf_member_of MF_NS(wf_member_of)
+#define wf_need MF_NS(wf_need)
+#define wf_open MF_NS(wf_open)
+#define wf_pos_test MF_NS(wf_pos_test)
+#define wf_put MF_NS(wf_put)
+#define wf_rc_init MF_NS(wf_rc_init)
+#define wf_span_h MF_NS(wf_span_h)
+void resume_next(const wf_rc *rc, kb *b);
+void wf_at(kb *b, const char *c, int32_t k);
+void wf_bound(const wf_rc *rc, kb *cond);
+void wf_cand(const wf_rc *rc, kb *e);
+void wf_close(const wf_rc *rc, kb *e, int want_value);
+int wf_frame(wf_rc *rc, const mf_site *s, const char *who,
+                    int (*expr)(wf_rc *rc, mf_sink *o, int want_value), mf_sink *o);
+int wf_lower(wf_rc *rc, kb *t);
+int wf_member(wf_rc *rc, kb *b, unsigned i);
+int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx);
+int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r);
+void wf_open(const wf_rc *rc, kb *e, int s, int fl);
+int wf_pos_test(wf_rc *rc, kb *t, unsigned i);
+int wf_put(mf_art *art, mf_sink *o, kb *b);
+void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h);
+int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st);
+
 /* window_test.c */
 #define c_find_test MF_NS(c_find_test)
 #define c_floor_test MF_NS(c_floor_test)
@@ -413,20 +446,6 @@ int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
-#define wf_at MF_NS(wf_at)
-#define wf_bound MF_NS(wf_bound)
-#define wf_cand MF_NS(wf_cand)
-#define wf_close MF_NS(wf_close)
-#define wf_frame MF_NS(wf_frame)
-#define wf_lower MF_NS(wf_lower)
-#define wf_member MF_NS(wf_member)
-#define wf_member_of MF_NS(wf_member_of)
-#define wf_need MF_NS(wf_need)
-#define wf_open MF_NS(wf_open)
-#define wf_pos_test MF_NS(wf_pos_test)
-#define wf_put MF_NS(wf_put)
-#define wf_rc_init MF_NS(wf_rc_init)
-#define wf_span_h MF_NS(wf_span_h)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
@@ -437,21 +456,6 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_span_render MF_NS(wf_span_render)
 #define wf_span_define MF_NS(wf_span_define)
 #define wf_span_check MF_NS(wf_span_check)
-void wf_at(kb *b, const char *c, int32_t k);
-void wf_bound(const wf_rc *rc, kb *cond);
-void wf_cand(const wf_rc *rc, kb *e);
-void wf_close(const wf_rc *rc, kb *e, int want_value);
-int wf_frame(wf_rc *rc, const mf_site *s, const char *who,
-                    int (*expr)(wf_rc *rc, mf_sink *o, int want_value), mf_sink *o);
-int wf_lower(wf_rc *rc, kb *t);
-int wf_member(wf_rc *rc, kb *b, unsigned i);
-int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx);
-int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r);
-void wf_open(const wf_rc *rc, kb *e, int s, int fl);
-int wf_pos_test(wf_rc *rc, kb *t, unsigned i);
-int wf_put(mf_art *art, mf_sink *o, kb *b);
-void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h);
-int wf_span_h(wf_rc *rc, kb *t, const struct wf_stretch *st);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);
