@@ -18,7 +18,7 @@ Built into `libpcrec.a` by pcrec's Makefile (`KITSRCS`, compiled with `KITFLAGS`
 - SIMD rows (`vrun.c`): deny-able, read the art's target (U2), no CPU `#if`; `policy` (INLOOP/SIZE/NONE) a row must serve fully; scalar contracts serve MF_ANY; each SIMD form must beat scalar or show a named benefit (memory pcrec-post-spine-direction).
 - STACK (R-28): no function over a 4 KB frame (`tests/memfn/run_link_checks.sh` holds it; the peak is stated in `../CLAUDE.md` "Compile-time stack"). A table that would pass it goes on the heap with a refusal path (`formhash.c`), or a narrower type.
 - Keep `mf_options()` (`--list-axes`) and `mf_opts_check()` (`--memfn=` acceptance) one table (`options.def`).
-- THE WINDOW FAMILY (`window.c`, `docs/design/memfn/window_site.md` rev 3.3) is the route of EVERY site stating window facts (`WF_STATES`: `mf_site.nalt`/`alts`/`wfloor`) on every art. Its fields.def fields classify only through `gate_in.wf` (unstated in every other walk, so no older row can be declined by them). Every cost row reads `plan_cost.def`; every tie reads `wf_ties[]` (the TIE table). Table E, first match: E-func/E-stmt render the plan TRANSLATED into today's row's site (so their text is today's; never a REPORT site); E-find (D172 S3, deny `window-search`) is the family's own find-then-verify text on a STMT/ASSIGN site with a stop (its B/C renderer rows: ../NOTES.md "memfn/src: E-find"); E-generic is the floor (`wf_floor_arm`), serving no REPORT site (so `no-window-search` refuses one and pcrec keeps its default). Its G2 family is `memfn/tests/run_g2_win.sh` (plants `--plants`).
+- THE WINDOW FAMILY (window_site.md rev 3.3) routes EVERY site stating window facts; its rules, Table E's rows and G2 family: ../NOTES.md "memfn/src: the window family".
 
 ## Files
 
@@ -42,6 +42,7 @@ Built into `libpcrec.a` by pcrec's Makefile (`KITSRCS`, compiled with `KITFLAGS`
 - `options.def`, `options.c` — option registry `MF_OPT(...)`; `mf_options`, `mf_opts_check`, `kit_opt_denied` (`no-<name>`).
 - `finder.c` — the finder table (`fd_rows[]`, `fd_decide`, `fd_find` (T-FIND, one walk), `hors_facts`, `fd_pres`, `mf_finder_rows`).
 - `window.c` — the window family (D172 S2 commit 1); its file-by-file detail: ../NOTES.md "memfn/src: window.c" (F1, window_split.md §13).
+- `window.h` — the family's private header (window_*.c only): the shared types, the row vocabulary (`WF_SERVES_*`, `NU`, `use_nothing`), each crossing name (MF_NS), the two arms.
 - `plan_cost.def` — the window family's cost table `MF_COST(name, value, unit, provenance, box, basis)`: prefix_k's integers verbatim (window_site.md §3.3) and D-hors's PROVISIONAL `HORS_MIN` (S3).
 - `presence.c` — KW-8 ports `mf_pres_ports` / `kit_pres_picks` (read by the routed PRES slot); THE RUN DECISION `kit_run_decide` (K38-1: a run's scan and verified stretch; readers P3, the twin, window.c's verify-YES member, ranking, in-run stop (K38-2a); ties per `kit_run_opts_of`, leftmost under the lever `run-tie-left`); the byte-rate `kit_byte_rate` (its mass primitive `kit_mass` and the run-position-to-set conversion `kit_run_set`/`kit_run_at` are kit_pos.c's). Picks ask `kit_pick_takes`.
 - `formhash.c` — `mf_form_hash[_text]` (R-MS3): the ENTRY TABLE (span_cards §3.2; folds per id; heap; six shapes (RUNPART `every-pos`; `span-vector` = WINDOW at k>0)); TEST entries: kit.h.

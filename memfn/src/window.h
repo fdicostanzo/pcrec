@@ -1,0 +1,373 @@
+/* SPDX-License-Identifier: 0BSD
+ * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
+ *
+ * memfn/src/window.h — THE WINDOW FAMILY's private header (window_split.md;
+ * included by the window_*.c files only), and the family (D172;
+ * docs/design/memfn/window_site.md rev 3.3 §2, §3).
+ *
+ * WHAT IT IS. One row family over a WINDOW SITE's facts (memfn.h "THE WINDOW
+ * SITE": spans with start, sets, core and verify; one or two alternatives,
+ * each with its ENTRY; table offers; the floor; the frame): the route of
+ * EVERY site stating them (WF_STATES), on every art.
+ *
+ *   phase 1 (DECISION, no text; mf_wdecide)
+ *     A  the STOP per alternative (rows A-empty A-parked A-model A-mass
+ *        A-floor), then the choice over alternatives (rows M-one MARGIN
+ *        M-parked): one least-cost choice over (alternative, stop)
+ *     C  the VERIFY PLAN of the chosen (alternative, stop): steps C-meet,
+ *        C-yes / C-model / C-none, C-pin, C-stop, C-run, C-table / C-own,
+ *        C-asc
+ *   phase 2 (TEXT, in the frame pcrec states; mf_define)
+ *     E  T-FRAME, the frame (Table E, legacy rows first, order kept;
+ *        span_pick 1e): E-func, E-stmt (the plan translated into the site
+ *        today's row renders, selected by the composer's walk as ever, so its
+ *        text is that row's), E-find (D172 S3: the family's own
+ *        find-then-verify text, below), E-generic (the family's floor, below)
+ *     B  how the stop is found and where the loop resumes: T-FIND, the
+ *        finder's FIND slot (finder.c fd_rows[]: D-hors first, then D1 D1c
+ *        D1w PAIR R7w; span_pick 1e joined Table D's D-hors to it, and
+ *        `c + 1` is every other row's resume) and the offset-skip
+ *        function's BODY/PREFIX slots (ofsskip.c), reached through the row E
+ *        hands the plan to (no parallel table, see E). On E-find's own text
+ *        the FIND slot is asked about the stop itself (fd_find, the one
+ *        walk: its set, its offset, D-hors's window, the site's kind and
+ *        options, under E-find's renderable set) and the deciding row's
+ *        PICK is rendered by THE RENDERER TABLES (plan_frame.md §2.6: the
+ *        fused row B-fn, else the search row
+ *        B-pair, B-memchr, B-walk or B-hors, with Table S's stream row and
+ *        the check row; the text a (frame row, method row, renderer row)
+ *        triple)
+ *   floor: a byte loop over the plan under the core rule (window_site.md §2
+ *   "floor: generic"), with ONE hoisted core bound per candidate and the
+ *   THREE-WAY guard outside it.
+ *
+ * Every table is a `kit_table` on the one walk (kit_walk; Tables A, M, E, the
+ * span form table wfS, and T-FIND's fd_rows) or a declared row list read in order (C, TIE, and B's
+ * renderers, keyed on the FIND slot's pick); every cost row reads ONE cost
+ * table, plan_cost.def (HORS_MIN in finder.c's D-hors facts).
+ * The decision reads no frame fact; a FRAMED phase-1 ask's frame part
+ * (mf_wdecide DEFINE/EMIT, plan_frame.md 3.0b) does, through the plan function.
+ *
+ * THE TIE TABLE (window_site.md §2.1) is `wf_ties[]`: every tie rule of the
+ * family lives there and every comparison that can tie reads its row.
+ *
+ * A PARKED ALTERNATIVE'S verify-NO spans (the pinned run R, stated only under
+ * §1.1's pin fact) are sound only if the matcher is re-seeded at the
+ * candidate. So the family READS them (their sets, their cores) only where
+ * its plan sets RE-SEED (C-pin, or the floor row testing every span); C-meet's
+ * intersection at a position is taken over the spans the plan may read
+ * (`rd_set`, `rd_core`). Otherwise testing a verify-YES position C-meet
+ * merged with R would filter parked candidates by R without the re-seed
+ * (docs/dev/lanes/wsc1_report.md, finding F-1).
+ */
+#ifndef MF_WINDOW_H
+#define MF_WINDOW_H
+
+#include "kit.h"
+/* ---- THE COST TABLE (plan_cost.def, window_site.md §3.3; kit.h's KIT_COST_ enum) ---- */
+
+#define COST(name) ((unsigned long long)KIT_COST_##name)
+#define PPM ((unsigned long long)MF_PPM_FULL)
+/* ---- THE DECISION's working state ----------------------------------------- */
+
+#define WF_LO   (-MF_MAX_BACK)          /* the least offset a position may take  */
+#define WF_NPOS MF_WPLAN_MAX            /* the CEILING on positions (offset -
+                                           WF_LO): a guard only; the working
+                                           state is sized by each alternative's
+                                           stated EXTENT (wf_extent), allocated
+                                           per decision (r45_reply.md, the
+                                           kit's own working state)            */
+
+/* One OFFSET of an alternative after C-meet: the intersection of every
+ * covering span's set (`set`, `core`) and of the verify-YES ones (`yset`,
+ * `ycore`, `yes`); then its CANDIDATE facts (`cands`). */
+typedef struct {
+    uint8_t  present, yes, core, ycore, one_pos, multi;
+    uint8_t  stop_ok;           /* a STOP candidate: core, and not the full
+                                   set (C-bound: a full set is the bound)    */
+    uint8_t  stretch;           /* inside a stated run stretch (the TIE
+                                   table's T_MASS_STRETCH row, else T_MASS_SET) */
+    uint32_t mass;              /* the meet's mass (KIT_MASS_SUM, PICK's
+                                   position mass) under the handed rates     */
+    uint8_t  set[32], yset[32];
+} wf_pos;
+
+/* A WALKED offset (window_site.md §1.1: its OWN one-position span, at an
+ * offset != 0), a candidate of A-model and C-model, read as STATED (its own
+ * set, not the meet: prefix_k's input) in LISTED (walk-index) order. */
+typedef struct {
+    int32_t  off;
+    uint32_t mass;              /* its own set's mass, KIT_MASS_CAP          */
+    unsigned members;           /* its own set's member count                */
+    uint8_t  scan;              /* it may be the STOP (`scan_ok`)            */
+} wf_walk;
+
+typedef struct {
+    const mf_walt *alt;
+    wf_pos  *p;                 /* npos positions, offset - WF_LO: the
+                                   alternative's extent (wf_extent)          */
+    unsigned npos;
+    /* THE CANDIDATE LIST (`cands`, span_pick.md §The shape step 2): the
+       positions above, the walked offsets, F0, and what Table A's rows ask
+       of them */
+    unsigned nwalk;
+    wf_walk  walk[MF_WMAX_SPAN];
+    int      f0;                /* F0's span index, -1: none                 */
+    uint32_t f0_mass;           /* F0's own position-0 mass, KIT_MASS_CAP    */
+    unsigned f0_members;        /* F0's own set's member count               */
+    uint8_t  any_empty;         /* an empty meet inside a core (A-empty)     */
+    uint8_t  any_stop;          /* a STOP candidate (A-mass's domain)        */
+    uint8_t  any_scan;          /* a walked offset that may be the stop      */
+    int      run;               /* R: THE span of >= 2 positions, each one
+                                   member or a cube (wf_check refuses a second,
+                                   so no list order decides it), else -1      */
+    size_t   arow;              /* Table A's chosen row                       */
+    int      has_stop;
+    int32_t  stop;
+    int      priced;            /* `cost` set: A-parked's base, A-model's best */
+    unsigned long long cost;
+    unsigned npick;             /* C-model's verify-NO picks (offsets)        */
+    int32_t  pick[2];
+} wf_alt;
+
+typedef struct {
+    const mf_art   *art;
+    const mf_site  *s;
+    const uint32_t *rate;
+    unsigned        na;
+    wf_alt          a[MF_WMAX_ALT];
+    int             ch;         /* the chosen alternative                     */
+    /* the plan (Table C) */
+    int             reseed, pinned;
+    int             run_stated, run_len;
+    int32_t         member, run_lo;
+    unsigned        np, pcap;       /* the plan's entries; poff/pterm hold pcap */
+    int32_t        *poff;
+    uint16_t       *pterm;     /* mf_wreply.plan_term's width (review r27 MEM-1) */
+    char            path[16];
+} wf_dec;
+/* The walk's input: the decision and the alternative weighed. */
+typedef struct { wf_dec *d; unsigned ai; } wf_x;
+/* ---- the family's row contracts ------------------------------------------
+ *
+ * The family's rows read the window fields (fields.def's last section) and
+ * the frame; every other field is irrelevant to them (the family never reads
+ * an old field), so they serve every class of each. A field added to
+ * fields.def without a line here would DECLINE every family row wherever a
+ * site states it: loud in G2's window family. */
+#define WF_SERVES_FRAME \
+    [FLD_form] = MF_ANY, [FLD_handoff] = MF_ANY,
+#define WF_SERVES_REST \
+    [FLD_op] = MF_ANY, \
+    [FLD_reverse] = MF_ANY, [FLD_empty] = MF_ANY, [FLD_end_back] = MF_ANY, \
+    [FLD_pred] = MF_ANY, [FLD_preds] = MF_ANY, [FLD_ret_pred] = MF_ANY, \
+    [FLD_guard_by_caller] = MF_ANY, [FLD_on_miss_leaves] = MF_ANY, \
+    [FLD_count_by_caller] = MF_ANY, [FLD_span_hi] = MF_ANY, [FLD_denies] = MF_ANY, \
+    [FLD_policy] = MF_ANY, [FLD_target] = MF_ANY, [FLD_fn_ref] = MF_ANY, [FLD_table_ref] = MF_ANY, \
+    [FLD_fold_kind] = MF_ANY, [FLD_stride] = MF_ANY, [FLD_decl_point] = MF_ANY, \
+    [FLD_body] = MF_ANY, [FLD_site_kind] = MF_ANY, \
+    [FLD_layer] = MF_ANY, [FLD_need] = MF_ANY, [FLD_s] = MF_ANY, [FLD_n] = MF_ANY, \
+    [FLD_lo] = MF_ANY, [FLD_floor] = MF_ANY, [FLD_result] = MF_ANY, \
+    [FLD_result_decl] = MF_ANY, [FLD_miss] = MF_ANY, [FLD_on_miss] = MF_ANY, \
+    [FLD_step] = MF_ANY, [FLD_more] = MF_ANY, [FLD_peek] = MF_ANY, [FLD_count] = MF_ANY, \
+    [FLD_count_start] = MF_ANY, [FLD_on_cand] = MF_ANY, [FLD_on_cand_reach] = MF_ANY, \
+    [FLD_member] = MF_ANY, [FLD_table_name] = MF_ANY, [FLD_fn_name] = MF_ANY, \
+    [FLD_note] = MF_ANY, [FLD_note_tag] = MF_ANY, [FLD_indent] = MF_ANY, \
+    [FLD_comment_tier] = MF_ANY, [FLD_ref] = MF_ANY, [FLD_reflen] = MF_ANY, \
+    [FLD_fold] = MF_ANY, [FLD_start] = MF_ANY, \
+    [FLD_cursor] = MF_ANY, [FLD_run] = MF_ANY, [FLD_run_len] = MF_ANY,
+#define WF_SERVES_LEGACY WF_SERVES_FRAME WF_SERVES_REST [FLD_moved] = MF_ANY,
+#define WF_SERVES_WINDOW \
+    [FLD_alts] = MF_ANY, [FLD_span_start] = MF_ANY, [FLD_verify] = MF_ANY, \
+    [FLD_toffer] = MF_ANY, [FLD_wfloor] = MF_ANY,
+
+#define NU(u) u, (unsigned)(sizeof u / sizeof u[0])
+static const gate_use use_nothing[] = { { MF_ANY, MF_ANY, MF_PH_DEFINE, 0, GATE_ALWAYS } };
+/* One ONE-CLASS STRETCH of a plan (kind 2 of THE SPAN FORMS) and the form
+ * THE SPAN FORM TABLE gave it: entries `i` .. `i + k - 1`, which a loop over
+ * the stretch at head 0 would test (wf_loop_len), the CHOSEN ROW `row` (its
+ * index in wf_spanrows[]: the use renders the stretch by that row's render
+ * column, review r72 SLOT-7) and the row's inline head `h` (INT32_MAX is I,
+ * every entry a lone test; 0 is L; else H(h)), and `j`, the stretch's index
+ * among the site's V stretches (its `vs<j>` name; 0 for every other row). */
+struct wf_stretch {
+    unsigned i, k;
+    unsigned row;
+    int32_t  h;
+    unsigned j;
+};
+
+struct wf_plan {
+    unsigned n;                         /* tested positions: the stop and the plan */
+    /* n entries each (at most the decision's plan and its stop), allocated
+       per plan by plan_of: the kit's working state is sized by the extent */
+    int32_t  *off;
+    uint8_t (*set)[32];
+    uint8_t  *core;
+    uint32_t *table;                    /* C-table's offer, 0: C-own            */
+    int32_t  *key;                      /* find_groups' compare key per entry   */
+    int      ncore;                     /* the hoisted bound: core positions'   */
+    int32_t  clo, chi;                  /* least and largest offset             */
+    int      hy_set;                    /* THE EMPTY RANGE: the largest offset  */
+    int32_t  hy;                        /* >= 0 of a verify-YES core position   */
+    uint8_t  wfloor;
+    uint8_t  reads_table;
+    /* the family row rendering it (wf_floor_arm, or E-find's wf_find_arm),
+       its libc and include bounds (the text's own, wf_plan_class), and on
+       E-find (D172 S3, wf_find_prepare): */
+    const struct arm *row;
+    uint8_t  libc;
+    uint32_t includes;
+    int      stop_ix;                   /* the stop's index in off[]            */
+    uint8_t  stop_alone;                /* C-stop dropped it: B finds it, the
+                                           test does not repeat it             */
+    fd_form  pick;                      /* B: the FIND slot's pick, its row,  */
+    const char *brow;
+    /* what the define renders (the plan function, wf_plan_site): the
+       frame's skeleton row, and its search (or the fused row rendering the
+       triple whole), stream and check renderer rows (plan_frame.md §2.6) */
+    const struct ren_skel_row   *skel;
+    const struct ren_search_row *srch;
+    const struct ren_fused_row  *fused;
+    const struct ren_stream_row *strm;
+    const struct ren_check_row  *chk;
+    const mf_site *fsite;               /* B-fn: the plan as the offset-skip
+                                           function's site and predicate       */
+    int8_t   *grp;                      /* C-run's compare: a run term of
+                                           `runs`, -1 a lone position          */
+    unsigned nrun;
+    mf_pred *runs;                      /* the run compares' terms (runcmp.c),
+                                           built at define only                */
+    int32_t  hl;                        /* B-hors (D-hors's renderer): its
+                                           probe offset and the shift table
+                                           sh[] over its window                */
+    int      hix;                       /* ... and the probed offset's entry in
+                                           off[] (-1: none), stored once by
+                                           b_hors_prepare for its head and its
+                                           skip (review r72 SLOT-2)            */
+    uint8_t  sh[256];
+    int      skip;                      /* the entry E-find's search proved
+                                           (its search row's `skip` column,
+                                           wf_find_prepare), which the test
+                                           drops; -1: none (the floor, B-fn) */
+    unsigned nstr;                      /* THE STRETCH LIST, stored once at
+                                           plan time (wf_stretches) and read  */
+    struct wf_stretch *str;             /* by the define and the use, in
+                                           entry order                       */
+};
+enum { WF_SPAN_HEAD = 64 };
+#define WF_LOOP_ID "span-loop"
+/* A legacy RUN term's positions: DERIVED, MF_MAX_TERM. legacy_ok admits at
+ * most MF_MAX_TERM non-full plan positions and a grouped stretch holds only
+ * spelled (so non-full) positions (run_bytes refuses any other), so no
+ * stretch translate() writes is longer; the legacy rows keep this bound
+ * whatever MF_WSPAN_POS is (r45_reply.md rev 4 §1). */
+#define WF_LEGACY_POS MF_MAX_TERM
+typedef struct {
+    mf_site  site;
+    uint8_t  run[MF_MAX_TERM][WF_LEGACY_POS];
+    uint8_t  mask[MF_MAX_TERM][WF_LEGACY_POS];
+} wf_legacy;
+/* E-find's id: its Table E row's deny, its arm's name, its refusals. (D-hors's
+ * deny, `window-skip`, is its T-FIND row's, finder.c.) */
+#define WF_FIND_ID "window-search"
+
+/* E-find's setup (wf_find_decide), computed ONCE per selection before Table
+ * E walks, read by its predicate and its prepare: T-FIND and B's renderer
+ * row over the plan's stop. */
+typedef struct {
+    int         holds;      /* E-find renders this plan                      */
+    int         refused;    /* T-FIND refused its pick (Table S's ST-many):
+                               E-find holds, and refuses the define          */
+    int32_t     wlo, whi;   /* D-hors's window                               */
+    fd_form     pick;       /* T-FIND's pick (the refused one too) and its
+                               deciding row (or the refusal's name)          */
+    const char *brow;
+    const struct ren_search_row *srch;  /* its search renderer row, or       */
+    const struct ren_fused_row  *fused; /* the fused row rendering it whole  */
+    wf_legacy  *fn;         /* B-fn: the plan as the function's predicate    */
+} wf_fx;
+typedef struct wf_rc wf_rc;      /* the renderer's context (E-FIND's TEXT, below) */
+
+/* THE V ROWS' BOUNDS, k (block_span.md §12): MEASURED by job 710 (rule
+ * 6351bff3901e3955, Zen 4) and CANDIDATE until card C6 runs on every bench
+ * box that runs V (D155 item 2). The window row's lower bound 16 is ALSO
+ * the safety floor: below it no 16-byte block fits the stretch (§4.2), so a
+ * re-measure may raise it, never lower it. */
+enum { WF_VWIN_LO = 16, WF_VWIN_HI = 1000, WF_VSCAN_LO = 24, WF_VSCAN_HI = 64,
+      WF_VBLK_MIN = 16, WF_VBLK_MAX = 32 };
+#define WF_SPAN_VECTOR_ID "span-vector"
+typedef struct ren_skel_row {
+    ren_key     k;
+    int       (*expr)(wf_rc *rc, mf_sink *o, int want_value);  /* the statement expression */
+    const char *order;
+} ren_skel_row;
+typedef struct ren_search_row {
+    ren_key     k;
+    uint8_t     libc;           /* its text calls memchr                     */
+    const char *path;           /* the path id's suffix                      */
+    void      (*prepare)(struct wf_plan *w, const wf_fx *fx);           /* or NULL */
+    void      (*state)(wf_rc *rc, kb *b);                               /* or NULL */
+    int       (*find)(wf_rc *rc, kb *b, const char *p, int32_t d);      /* or NULL */
+    int       (*head)(wf_rc *rc, kb *b, const char *bound);
+    const arm  *arm;            /* E-stmt: the composer's arm (NULL: E-find) */
+    const char *basis;
+    int       (*skip)(const struct wf_plan *w);  /* E-find: the entry its head
+                                   proves, which the test drops (-1: none) */
+} ren_search_row;
+typedef struct ren_stream_row {
+    ren_key     k;
+    uint8_t     libc;
+    void      (*prepare)(struct wf_plan *w, const wf_fx *fx);           /* or NULL */
+    void      (*state)(wf_rc *rc, kb *b);                               /* or NULL */
+    void      (*next)(const wf_rc *rc, kb *b);                          /* or NULL */
+    int       (*define)(mf_art *art, const wf_rc *rc, mf_sink *out);    /* or NULL */
+    const char *basis;
+} ren_stream_row;
+typedef struct ren_check_row {
+    ren_key     k;
+    uint8_t     libc_runs;      /* its text calls libc iff the plan has a run
+                                   compare (runcmp.c: the memcmp row, the
+                                   words' memcpy loads)                     */
+    int       (*test)(wf_rc *rc, kb *t, kb *cond, mf_sink *o);  /* or NULL */
+    const char *basis;
+} ren_check_row;
+typedef struct ren_fused_row {
+    ren_key     k;
+    fd_form     search;         /* its declared search                       */
+    uint8_t     stream;         /* its declared stream                       */
+    uint8_t     libc;
+    int       (*expr)(wf_rc *rc, mf_sink *o);
+    int       (*define)(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc,
+                        mf_sink *out);
+    const char *basis;
+} ren_fused_row;
+struct wf_rc {
+    mf_art               *art;
+    const struct wf_plan *w;
+    const mf_hooks       *h;
+    const char           *S, *N, *LO, *FL, *C, *F, *MISS;
+    const char           *Q, *B, *SH;   /* E-find's: the memchr's result, the
+                                           probed byte, the shift table      */
+    const char           *HA, *HB, *WA, *WB, *E; /* B-pair's two frontiers,
+                                           their look-ahead widths and a
+                                           look-ahead's end (kit.h ofs_pair) */
+    const char           *FN;           /* B-fn's offset-skip function       */
+    const char           *J;            /* a span loop's offset (wf_loop)     */
+    const char           *VS;           /* a V stretch's selector, less its j  */
+    unsigned              used;     /* PARAM_* the text reads                  */
+};
+
+/* ---- THE FAMILY's NAMES: one section per defining file, each a name another
+ * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
+
+
+
+/* window_floor.c, window_find.c: the two family arms (Table E's E-generic and
+ * E-find rows); no kit file outside the family names them (W13). */
+#define wf_floor_arm    MF_NS(wf_floor_arm)
+#define wf_find_arm     MF_NS(wf_find_arm)
+extern const arm wf_floor_arm;
+extern const arm wf_find_arm;
+
+#endif

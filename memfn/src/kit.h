@@ -1202,8 +1202,7 @@ struct wf_plan;
 #define wf_prepare      MF_NS(wf_prepare)
 #define wf_plan_class   MF_NS(wf_plan_class)
 #define wf_plan_row     MF_NS(wf_plan_row)
-#define wf_floor_arm    MF_NS(wf_floor_arm)
-#define wf_find_arm     MF_NS(wf_find_arm)
+
 #define wf_plan_reads_table MF_NS(wf_plan_reads_table)
 #define wf_plan_brow    MF_NS(wf_plan_brow)
 #define wf_plan_bren    MF_NS(wf_plan_bren)
@@ -1232,14 +1231,11 @@ int wf_prepare(const mf_art *art, const mf_site *s, const mf_hooks *def,
 /* THE PARTS (the kit manager's wsc3 ruling 3: window facts PER PART). 1 iff
  * some `preds[]` entry of `s` states window facts. */
 #define wf_has_parts     MF_NS(wf_has_parts)
-#define wf_part_site     MF_NS(wf_part_site)
+
 #define wf_parts_check   MF_NS(wf_parts_check)
 #define wf_parts_prepare MF_NS(wf_parts_prepare)
 int wf_has_parts(const mf_site *s);
-/* Fills `*out` with FUNC part `i` of pre-check site `s` as the FIND site the
- * family decides: the offset-skip function's frame (FUNC/RETURN, miss `n`),
- * the part's predicate, and its window facts as the site's. */
-void wf_part_site(const mf_site *s, unsigned i, mf_site *out);
+
 /* NULL iff every part's window statement is one the family describes in that
  * frame (wf_check) and only FUNC parts of an ALL_PRESENT site state one. */
 const char *wf_parts_check(const mf_site *s);
@@ -1297,10 +1293,7 @@ const char *wf_plan_bren(const struct wf_plan *plan);
 #define wf_plan_frame   MF_NS(wf_plan_frame)
 const char *wf_plan_frame(const struct wf_plan *plan);
 int  wf_plan_reads_table(const struct wf_plan *plan);
-/* The floor row (Table E's E-generic; window_site.md §2 "floor: generic")
- * and E-find's row (D172 S3: the family's own find-then-verify text). */
-extern const arm wf_floor_arm;
-extern const arm wf_find_arm;
+
 
 /* ---- MF_TRACE: the selection records (gate.c; trace_format.md) ---------- */
 
