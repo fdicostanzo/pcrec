@@ -67,8 +67,10 @@ while IFS=$'\t' read -r id old new status; do
         continue
     fi
     p="$W/p"; rm -rf "$p"; mkdir -p "$p"
-    awk -v o="$old" -v n="$new" -v nv="$NEVER" '
-        index($0, "static const wf_arow wf_arows[] = {") == 1 { print nv }
+    # NEVER is multi-line: macOS awk refuses a newline in -v, so it goes through ENVIRON
+    # (which also skips -v's backslash processing; the value has no backslash).
+    PUR_NEVER="$NEVER" awk -v o="$old" -v n="$new" '
+        index($0, "static const wf_arow wf_arows[] = {") == 1 { print ENVIRON["PUR_NEVER"] }
         { i = index($0, o); if (i) { $0 = substr($0, 1, i - 1) n substr($0, i + length(o)); hit++ } print }
         END { exit hit == 1 ? 0 : 3 }' "$win" > "$p/window.c"
     if [ $? -ne 0 ]; then fail "$id: its text does not occur exactly once in window.c"; continue; fi
