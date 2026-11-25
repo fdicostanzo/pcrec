@@ -293,14 +293,14 @@ plant_spec() {
         echo 'window_text.c@@    kb_printf(b, "%s++", rc->C);@@    kb_printf(b, "%s += 2", rc->C);' ;;
     S2989) # plan_frame.md 3.0a (N): E-generic's S-restart stream renderer row deleted (keys
         # none; E-find's row stays): the floor has no stream and every floor site is refused
-        echo 'window.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;
+        echo 'window_ren.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;
     S2991) # plan_frame.md 3.0a (P): B-pair's loop-state slot emptied: the frontiers are
         # undeclared, so every B-pair site's text fails to compile (the pair census)
         echo 'window_find.c@@    ofs_pair_decl(b, \&t);@@    (void)t;' ;;
     S2986) # plan_frame.md 3.0a (K): the support table's SHIFT cell for HORS removed: Table S
         # answers ST-none for HORS on E-find, the renderable set drops it and T-FIND never
         # picks it (the hors census falls below its floor; no dense window gets a D-hors table)
-        echo 'window.c@@    { "HORS",      FF_HORS,      WF_ST_SHIFT,@@    { "HORS",      FF_HORS,      0,' ;;
+        echo 'window_ren.c@@    { "HORS",      FF_HORS,      WF_ST_SHIFT,@@    { "HORS",      FF_HORS,      0,' ;;
     S3040) # R-38 K38-2 PLAN (e) (EMIT-3 of code review 2026-11-10 r2 k382a): the in-run stop
         # OVERRIDES a set candidate: where R has one, it is the stop, so a set position cheaper
         # than every position of R loses (the in-run sites' `set` witnesses)

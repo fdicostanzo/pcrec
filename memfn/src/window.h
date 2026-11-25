@@ -361,6 +361,19 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_ren.c */
+#define wf_arm_pick MF_NS(wf_arm_pick)
+#define wf_find_decide MF_NS(wf_find_decide)
+#define wf_ren_pieces MF_NS(wf_ren_pieces)
+#define wf_ren_check MF_NS(wf_ren_check)
+#define wf_legacy_stream MF_NS(wf_legacy_stream)
+fd_form wf_arm_pick(const arm *a);
+int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
+                          const struct wf_plan *w, const mf_hooks *def, int quiet, wf_fx *fx);
+const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row *fu, fd_form search);
+const char *wf_ren_check(void);
+unsigned wf_legacy_stream(wf_frame_row f);
+
 /* window_span.c */
 #define wf_stretches MF_NS(wf_stretches)
 #define wf_span_render MF_NS(wf_span_render)
@@ -472,25 +485,23 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 /* window.c */
 #define in_plan MF_NS(in_plan)
 #define sets_at MF_NS(sets_at)
+#define legacy_ok MF_NS(legacy_ok)
 #define run_bytes MF_NS(run_bytes)
+#define translate MF_NS(translate)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
 #define wf_m_choose MF_NS(wf_m_choose)
-#define wf_ren_pieces MF_NS(wf_ren_pieces)
-#define wf_ren_check MF_NS(wf_ren_check)
-#define wf_legacy_stream MF_NS(wf_legacy_stream)
 int in_plan(const wf_dec *d, int32_t off);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
+int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb);
 int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
                      unsigned to, uint8_t *run, uint8_t *mask, int *exact);
+void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_legacy *L);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);
 void wf_m_choose(wf_dec *d, const gate_in *in, const gate_tctx *tc);
-const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row *fu, fd_form search);
-const char *wf_ren_check(void);
-unsigned wf_legacy_stream(wf_frame_row f);
 
 /* window_floor.c, window_find.c: the two family arms (Table E's E-generic and
  * E-find rows); no kit file outside the family names them (W13). */

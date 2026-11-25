@@ -584,7 +584,7 @@ def support_faults(root, pin, kit):
 # refused). Each anchor must occur exactly once.
 #   id, row, file, detector, [(before, after), ...]
 PLANTS = (
-    ("S2983", "B", "window.c", "triples", [
+    ("S2983", "B", "window_ren.c", "triples", [
         ("       RB_ST_WALK_B, RB_N };", "       RB_ST_WALK_B, RB_ST_PAIR, RB_N };"),
         ('                         .arm = &pf_walk_bounded_arm, .basis = "WALK, end_back 1: the bounded walk" },',
          '                         .arm = &pf_walk_bounded_arm, .basis = "WALK, end_back 1: the bounded walk" },\n'
@@ -595,7 +595,7 @@ PLANTS = (
         ("    if (r->slot == FD_FIND && wf_renders(q->frame, fd_pick_of(r, q), q->site) == WF_RENDERS_NOT) return 0;",
          "    /* PLANT S2984: the renderability gate removed */"),
     ]),
-    ("S2988", "M", "window.c", "support", [
+    ("S2988", "M", "window_ren.c", "support", [
         ('    { "LIBC",      FF_LIBC,      WF_ST_RESTART,',
          '    { "LIBC",      FF_LIBC,      WF_ST_RESTART | WF_ST_MASK,'),
     ]),
