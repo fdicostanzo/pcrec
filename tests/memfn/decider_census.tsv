@@ -36,13 +36,13 @@ window.c	decide	fn	-	KEY,M	-
 window.c	a_empty_holds	fn	-	KEY	-
 window.c	a_parked_holds	fn	-	KEY	-
 window.c	a_parked_choose	fn	-	KEY	-
-window.c	cands	fn	-	KEY,T-VERIFY	- (unit 1d: THE candidate list, C-meet; every Table A row reads it)
-window.c	f0_of	fn	-	KEY	-
-window.c	walked	fn	-	KEY	-
-window.c	scan_ok	fn	-	KEY	-
+window_cands.c	cands	fn	-	KEY,T-VERIFY	- (unit 1d: THE candidate list, C-meet; every Table A row reads it)
+window_cands.c	f0_of	fn	-	KEY	-
+window_cands.c	walked	fn	-	KEY	-
+window_cands.c	scan_ok	fn	-	KEY	-
 window.c	a_model_holds	fn	-	KEY	-
 window.c	a_model_choose	fn	-	KEY	- (reads cands' walked list since 1d)
-window.c	in_stretch	fn	-	KEY	-
+window_cands.c	in_stretch	fn	-	KEY	-
 window.c	a_mass_holds	fn	-	KEY	-
 window.c	a_mass_choose	fn	-	KEY	- (K38-2a: inside a verify-YES run its stop candidate is the run decision's, kit_run_decide, the kit ruling [r1.3 K7])
 window.c	a_floor_holds	fn	-	KEY	-

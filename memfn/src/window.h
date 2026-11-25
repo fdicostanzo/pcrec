@@ -361,6 +361,20 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_cands.c */
+#define cands MF_NS(cands)
+#define rd_core MF_NS(rd_core)
+#define rd_set MF_NS(rd_set)
+#define run_role MF_NS(run_role)
+#define pinned_yes MF_NS(pinned_yes)
+#define wf_extent MF_NS(wf_extent)
+void cands(const mf_walt *alt, const uint32_t *rate, wf_alt *m, wf_pos *store);
+int rd_core(const wf_dec *d, const wf_pos *p);
+const uint8_t *rd_set(const wf_dec *d, const wf_pos *p);
+int run_role(const mf_wspan *sp);
+int pinned_yes(const mf_wspan *sp);
+unsigned wf_extent(const mf_walt *alt);
+
 /* window_plan.c */
 #define offer_at MF_NS(offer_at)
 #define plan_of MF_NS(plan_of)
@@ -508,10 +522,6 @@ int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
-#define rd_core MF_NS(rd_core)
-#define rd_set MF_NS(rd_set)
-#define run_role MF_NS(run_role)
-#define pinned_yes MF_NS(pinned_yes)
 #define in_plan MF_NS(in_plan)
 #define member_opts MF_NS(member_opts)
 #define sets_at MF_NS(sets_at)
@@ -522,10 +532,6 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
 #define wf_m_choose MF_NS(wf_m_choose)
-int rd_core(const wf_dec *d, const wf_pos *p);
-const uint8_t *rd_set(const wf_dec *d, const wf_pos *p);
-int run_role(const mf_wspan *sp);
-int pinned_yes(const mf_wspan *sp);
 int in_plan(const wf_dec *d, int32_t off);
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);

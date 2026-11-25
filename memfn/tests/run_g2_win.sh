@@ -182,7 +182,7 @@ plant_spec() {
         echo 'window_plan.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
     S1405) # an empty meet inside a core not sent to the floor row
         # (re-anchored at span_pick 1d's cands, the one candidate builder: A-empty's fact is set there)
-        echo 'window.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
+        echo 'window_cands.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
     S1406) # C-pin splitting the stretch: the pinned positions not one compare
         echo 'window.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
     S1407) # an untested offset claimed: the class proves one past each tested position
@@ -196,10 +196,10 @@ plant_spec() {
     # R-38 Part D (lane partd; part_d.md rev 4 §5.1 D2, §5.1.1 [r3pd FIX-9], [r2pd P13d]):
     S3116) # p8: `run_shaped` restored for verify-NO spans: R must be all spelled
         # positions, so an R holding a wide position loses its member (DECIDE)
-        echo 'window.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;@@        if (run_role(&alt->spans[i]) && ({ int ok_ = 1; for (unsigned j_ = 0; j_ < alt->spans[i].len; j_++) ok_ &= kit_pos_spelled(alt->spans[i].set[j_]); ok_; })) m->run = (int)i;   /* SABOTAGE S3116 */' ;;
+        echo 'window_cands.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;@@        if (run_role(&alt->spans[i]) && ({ int ok_ = 1; for (unsigned j_ = 0; j_ < alt->spans[i].len; j_++) ok_ &= kit_pos_spelled(alt->spans[i].set[j_]); ok_; })) m->run = (int)i;   /* SABOTAGE S3116 */' ;;
     S3117) # p16: merge takes the verify-YES pinned span as the member before R
         # (R's role lost to the YES span): DECIDE reds where both are stated
-        echo 'window.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (pinned_yes(&alt->spans[i])) m->run = (int)i;@@        if (pinned_yes(&alt->spans[i])) m->run = (int)i;   /* SABOTAGE S3117 */\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (run_role(&alt->spans[i])) m->run = (int)i;' ;;
+        echo 'window_cands.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (pinned_yes(&alt->spans[i])) m->run = (int)i;@@        if (pinned_yes(&alt->spans[i])) m->run = (int)i;   /* SABOTAGE S3117 */\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (run_role(&alt->spans[i])) m->run = (int)i;' ;;
     S3118) # the verify-YES pinned span's uniqueness rule dropped: an alternative
         # stating two spelled verify-YES spans is decided (the two-runs control)
         echo 'window_check.c@@        if (nyes > 1)@@        if (0)   /* SABOTAGE S3118 */' ;;
