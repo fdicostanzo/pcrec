@@ -361,6 +361,13 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_frame.c */
+#define wf_plan_site MF_NS(wf_plan_site)
+int wf_plan_site(const mf_art *art, mf_arena *al, const mf_site *s,
+                        const mf_hooks *def, unsigned gphases, int quiet, wf_dec *d,
+                        struct wf_plan *w, wf_legacy *L, wf_fx *fx, size_t *erow,
+                        const char **why);
+
 /* window_ren.c */
 #define wf_arm_pick MF_NS(wf_arm_pick)
 #define wf_find_decide MF_NS(wf_find_decide)
@@ -485,6 +492,8 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 /* window.c */
 #define in_plan MF_NS(in_plan)
 #define sets_at MF_NS(sets_at)
+#define decide MF_NS(decide)
+#define plan_of MF_NS(plan_of)
 #define legacy_ok MF_NS(legacy_ok)
 #define run_bytes MF_NS(run_bytes)
 #define translate MF_NS(translate)
@@ -494,6 +503,8 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_m_choose MF_NS(wf_m_choose)
 int in_plan(const wf_dec *d, int32_t off);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
+int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
+int plan_of(const wf_dec *d, const mf_hooks *def, mf_arena *al, struct wf_plan *w);
 int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb);
 int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigned from,
                      unsigned to, uint8_t *run, uint8_t *mask, int *exact);

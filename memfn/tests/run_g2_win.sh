@@ -206,7 +206,7 @@ plant_spec() {
     S1422) # D172 S3: E-find denied but rendering (`--memfn=no-window-search` ignored): the
         # control's REPORT site renders where it must be refused (window_site.md §5.2)
         # (re-anchored at code review r1 C17: E-find's id is spelled once, WF_FIND_ID)
-        echo 'window.c@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  WF_FIND_ID },@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  NULL },' ;;
+        echo 'window_frame.c@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  WF_FIND_ID },@@    [E_FIND]    = { e_find_holds,    \&wf_find_ct,  NULL },' ;;
     S1423) # D172 S3: D-hors's bound one short (job 581's own plant: `c + K > n` read
         # as `c + K - 1 > n`): the probe and the verify read s[n] (re-aimed at code review
         # r2 R2-7: the bound moved, verbatim but for its indent and `b`, into d_hors_head;
