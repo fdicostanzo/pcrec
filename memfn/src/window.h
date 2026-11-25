@@ -361,6 +361,12 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_floor.c */
+#define wf_floor_ct MF_NS(wf_floor_ct)
+#define wf_floor_expr MF_NS(wf_floor_expr)
+extern const gate_contract wf_floor_ct;
+int wf_floor_expr(wf_rc *rc, mf_sink *o, int want_value);
+
 /* window_find.c */
 #define b_fn_define MF_NS(b_fn_define)
 #define b_pair_state MF_NS(b_pair_state)
