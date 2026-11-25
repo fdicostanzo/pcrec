@@ -32,7 +32,7 @@ kit.h	kit_pick_takes	excluded	-	the pick's one before-relation, its prototype (p
 ofsskip.c	fn_select	fn	-	EXC:fn_rows BODY and PREFIX (T-FIND on OFS, SIMD rungs)	pcrec states a kind on OFS sites; the SIMD census rule
 ofsskip.c	ofs_fn_serves	fn	-	EXC:fn_rows BODY (T-FIND on OFS)	pcrec states a kind on OFS sites
 vrun.c	vrun_kb	fn	-	EXC:vrun KA/KB (SIMD rungs)	the SIMD census rule (C9)
-window.c	decide	fn	-	KEY,M	-
+window_decide.c	decide	fn	-	KEY,M	-
 window_stop.c	a_empty_holds	fn	-	KEY	-
 window_stop.c	a_parked_holds	fn	-	KEY	-
 window_stop.c	a_parked_choose	fn	-	KEY	-
