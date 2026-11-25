@@ -361,6 +361,17 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_span.c */
+#define wf_stretches MF_NS(wf_stretches)
+#define wf_span_render MF_NS(wf_span_render)
+#define wf_span_define MF_NS(wf_span_define)
+#define wf_span_check MF_NS(wf_span_check)
+int wf_stretches(mf_arena *al, const wf_dec *d, struct wf_plan *w, unsigned gphases,
+                        int quiet);
+int wf_span_render(wf_rc *rc, kb *t, const struct wf_stretch *st);
+int wf_span_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
+const char *wf_span_check(void);
+
 /* window_text.c */
 #define resume_next MF_NS(resume_next)
 #define wf_at MF_NS(wf_at)
@@ -453,9 +464,6 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_ren_pieces MF_NS(wf_ren_pieces)
 #define wf_ren_check MF_NS(wf_ren_check)
 #define wf_legacy_stream MF_NS(wf_legacy_stream)
-#define wf_span_render MF_NS(wf_span_render)
-#define wf_span_define MF_NS(wf_span_define)
-#define wf_span_check MF_NS(wf_span_check)
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);
@@ -463,9 +471,6 @@ void wf_m_choose(wf_dec *d, const gate_in *in, const gate_tctx *tc);
 const char *wf_ren_pieces(struct wf_plan *w, wf_frame_row f, const ren_fused_row *fu, fd_form search);
 const char *wf_ren_check(void);
 unsigned wf_legacy_stream(wf_frame_row f);
-int wf_span_render(wf_rc *rc, kb *t, const struct wf_stretch *st);
-int wf_span_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
-const char *wf_span_check(void);
 
 /* window_floor.c, window_find.c: the two family arms (Table E's E-generic and
  * E-find rows); no kit file outside the family names them (W13). */

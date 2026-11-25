@@ -8,7 +8,7 @@
 # F16, lane formsfixb), read by the generator (a loop over two sets is red at the text) and broken
 # by the driver's class swaps at the boundary.
 SAB_ID="S3277-span-loop-mixed-sets"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_span.c"
 SAB_SUITES="g2win"
 SAB_DESC="wf_loop_len ignores set equality: one loop tests mixed byte sets against the first, G2's window family's head passes must red"
 SAB_DOC_FIGURE="G2's WINDOW family (memfn/tests/run_g2_win.sh, arm g2win), the mixed stretches at every finite grid head (lane formsfixb 2026-11-17; first by hand, lane forms). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3277."
