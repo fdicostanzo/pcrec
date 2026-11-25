@@ -4959,3 +4959,33 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - GF-1 HOLE: the check never reads SAB_SUITES, and pres's PLANT_TWINS="$PLANTS" is a blanket declaration. Siblings: 1 of 41 twins diverges from its detector.
   - RULED: the fix rides PR #1. Lane s3012fix (opus): S3012 moves to run_g2_win, the twin check reads SAB_SUITES, PLANT_TWINS becomes an explicit list, drills + mutants, the pass form documented. The scheduled Linux --plants job is PLAN, to main.
 - main confirmed on x86 (Zen 4): S3012 at the BASE b9f81ef80 is GREEN, NOT DETECTED (100 s), so the miss is pre-existing, as s3012tri found. PR #1 lands after s3012fix delivers and main runs the moved S3012 RED on x86.
+- wsplitd DELIVERED (lane/wsplitd 0719e0a4d, lanecheck DONE rc=0) and merged into lane/memfn-wsplit (checked out at worktrees/memfn-wsplit); stopped. docs/design/memfn/window_split.md specifies 21 files. Outside-family public names: kit_pos 8, kit_pick 7, window_frame 9, plan 7, parts 3, ask 2, check/floor/find 1 each, the other 12 files 0. Private header window.h, census code-only: pure move 79 statics + 34 types/macros/enums; after accessors A1-A5, 78 + 28; no table crosses except use_nothing. No family cycle; the finder/presence SCC remains (F5). OPEN choices O1-O7. Launched r95 crit-memfn-winsplit (design mode, opus coordinator). The build go comes from Frank after r95.
+- Observation for main: scripts/lanewatch reports a lane QUIET (rc 10) when its long runs write only to scratch (wsplitd's census rounds, plantfix's --plants runs); both QUIETs were false. Possible fix: lanewatch also reads $PCREC_TMPDIR/scratch/NAME/ mtimes.
+- r95 memfn-winsplit (design) handed back: 5 opus critics + a verifier (18 HOLDS, 1 PARTLY). NOT READY: the cut does not compile as a literal move (W15-W17); no gate executes a re-aimed G2 plant (W22); the identity sweep never reaches the V w32 block (W28); the census counts cannot hold through U5 (W23); the ARV-7 order (W4). Every binder population reproduced. RULED (a0742283a): all FIX-NOW, DOC folded in; W8 PLAN to main; W11 NOTED. O1-O7 ruled AS RECOMMENDED as applications of D204 (O1 SPLIT frame/ren); the owner sees them with numbers in the build-go summary. Lesson 1 is applied now: rev 2 commits a CUT ASSEMBLER and -fsyntax-only's every assembled file. Fresh lane wsplitd2 (opus) launched. Re-check (1-2 critics) after it; number from main.
+- main: r98 / memfn-winsplit2 is the re-check of rev 2. W8 is done on main ([IR-FORM] (4) points at D204). r95's three move-design checks are accepted into pcrec-critic. lanewatch's false QUIET on scratch-only runs is filed with main's watcher fixes.
+- wsplitd2 delivered window_split.md rev 2 (d408626c5), merged as cd4900f6f (docs only, so make strict is not needed).
+  - It answers r95 W1-W37 by id and applies O1-O7.
+  - 21 window-family files + kit_pos.c, kit_pick.c and kit_kb.c; kit.h grows from 134 to 137 names.
+  - The CUT ASSEMBLER passes gcc-16 -fsyntax-only on 82/82: 39 files plain, 39 with -DMF_TRACE, and 4 drivers. Controls: base 40/40; the pure move without the edits fails 38/82.
+  - W2's two-file reading is CONFIRMED by the kit manager as an application of D204's table rule. kit_pos.c gets the position questions + kit_run_member + kit_mass; kit_pick.c gets the TIE table + its searchers.
+  - Open:
+    - W28: the v3 reach floor is pinned at the first base run;
+    - W29: G6's stack base and G3's x86 half (Linux) are owed;
+    - the build depends on lane/memfn-plantcheck landing first.
+  - Re-check r98 memfn-winsplit2 coordinator launched.
+- r98 memfn-winsplit2 (rev 2 re-check) RULED (79388197d): NOT READY as written; READY after rev 2.1 (14 FIX-NOW, 12 DOC, no answer-level findings). The gates G1 strict and G3 cannot be green on the Mac; binders.py --compile drops each peel's rows; the U24/U3/U4 lists are short; the census append plants after U1. Kit choice R13: kit_run_set and kit_run_at move to kit_pos.c. Fix lane wsplitd3 (opus) launched; a light §8 re-check after it (number asked of main).
+- main: r99 memfn-winsplit3 is the LIGHT re-check of rev 2.1. The gate-green-at-base-per-box lesson is in pcrec-critic; kit_run_set/kit_run_at to kit_pos.c accepted. After r99, the go summary for Frank goes to main with the O1-O7 numbers. Process gap: r98's coordinator skipped the separate verifier (it self-checked: 9 held, 1 partly held); r99's brief requires one.
+- wsplitd3 delivered rev 2.1 (5e32aed4b), merged as 8a5b8f0f4.
+  - syncheck 82/82. R13 applied: kit_run_set and kit_run_at go to kit_pos.c (22 files, 4,763 lines).
+  - Mac base runs of the gate arms G1/G2/G3/G4/G7 are all green, with their last lines in the report.
+  - binders drill: a re-keyed broken AFTER goes red, and a row leaving the selection goes red.
+  - OC1-OC3: three arms are red on the Mac at the base and move to Linux: test-memfn-finder (BSD awk -v newline), test-memfn-stamps (0 SIMD-on movers), test-memfn-g2 (x86 text).
+  - r99 memfn-winsplit3 launched: one sonnet critic + a verifier, §8 only.
+- r99 memfn-winsplit3 RULED (ed9d7efc3): READY after text fixes. The 25 Mac arms were re-run green at the base, and the separate verifier holds all 4 findings it checked.
+  - CLOSURE-1: the Linux arms base run becomes the build lane's step 0 (a main queue job).
+  - S3012: §8 takes PR #1's final populations.
+  - OC1: the BSD-awk fix becomes its own pre-split commit C0a, not part of U1.
+  - OC2/OC3: Linux arms.
+  - NEXT: rev 2.2 (a sonnet text lane) once s3012fix delivers, then the go summary for Frank via main.
+- wsplitd4 delivered rev 2.2 (e16fd9e31). The manager checked it against r99's RULING by diff (step 0, S3012 at PR #1 pins, C0a with 0 siblings, OC2/OC3 reasons, DOC items; syncheck 82/82; only kit_pos.c's title comment moved). Merged 6cf64ed2f; lane/memfn-wsplit pushed (docs only). The BUILD-GO summary for Frank went to main, with the O1-O7 numbers, the build order (PR #1, step 0, C0a, then the units) and what is owed at build.
+- Step 0 command list sent to main (10 arms + the pass lines from rev 2.2). Caveat: arms 3-6's 'checks failed: 0' lines are unmeasured, so a different last line is a wording point, not a red. Arm 9's 58 mech ids were derived by g5list from repoint.py over the assembled tip (mech 187/187 OK). g5list's repoint total read 200 rows, not the note's 202: it ran without PR #1's runners, so g2 had 4 stale plants. Explained; the mech list is unaffected. Main runs Step 0 after PR #1 lands, possibly before Frank's go (it only reads).
