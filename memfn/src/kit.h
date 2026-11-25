@@ -399,7 +399,7 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
 #define fd_pres_run MF_NS(fd_pres_run)
 int fd_pres_run(const mf_art *art, const mf_site *s, mf_run_reply *out, const char **why);
 
-/* THE BYTE-RATE and its ONE mass primitive (presence.c; span_pick.md rev
+/* THE BYTE-RATE (presence.c) and its ONE mass primitive (kit_pos.c; span_pick.md rev
  * 5.2 U4, unit 1b; set-only since unit 1c, D187), read by the PRES ports and
  * the window family. The rate is the analysis object's `byte-rate` table
  * (ppm per byte, uint32_t[256]) or NULL where it carries none (no object,
@@ -407,7 +407,7 @@ int fd_pres_run(const mf_art *art, const mf_site *s, mf_run_reply *out, const ch
  * POSITION MULTISET: `n` consecutive 256-bit byte sets at `set` (32 bytes
  * each, one position's members), a byte repeated across positions counted at
  * each; capped at 1e6 or not; NONE (rate NULL) is the declared NONE row, the
- * uniform mass of the multiset's member count (presence.c). Every priced
+ * uniform mass of the multiset's member count (kit_pos.c). Every priced
  * position is a SET (D187): a RUN term's position becomes one through
  * kit_run_set, never travels as a cube beside it. */
 typedef enum { KIT_MASS_SUM, KIT_MASS_CAP } kit_mass_cap;
@@ -521,16 +521,16 @@ const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32]);
  * the answer below: whether a candidate keyed `c`, equal to the best keyed
  * `b` (met first in the walk), takes the tie. Keys are offsets (the run
  * member's are its run-relative indices, a translation of them), except
- * T_PRES_MEMBER's: kit_tie_member_key (member order above the byte). Every
- * pick asks it through kit_pick_takes below. NOT through it: window.c reads
- * `wf_ties[T_CMODEL/T_MARGIN].to` directly (an exchange sort and a
- * rejection, not a pick); P2 and P4 compare with no TIE row. */
+ * T_PRES_MEMBER's (presence.c's member key: member order above the byte).
+ * Every pick asks it through kit_pick_takes below; the two reads that are no
+ * pick (C-model's exchange sort, MARGIN's rejection) through the two
+ * predicates (kit_pick.c, O3); P2 and P4 compare with no TIE row. */
 enum { T_MASS_STRETCH, T_MASS_SET, T_MODEL, T_CMODEL, T_MARGIN, T_WINDOW, T_PRES_MEMBER,
        T_RUN_LEFT, T_N };
-#define kit_tie_takes      MF_NS(kit_tie_takes)
-#define kit_tie_member_key MF_NS(kit_tie_member_key)
-int kit_tie_takes(int r, int32_t c, int32_t b);
-int32_t kit_tie_member_key(unsigned member_order, int byte);
+#define kit_tie_exchanges MF_NS(kit_tie_exchanges)
+#define kit_tie_reseeds   MF_NS(kit_tie_reseeds)
+int kit_tie_exchanges(int r);
+int kit_tie_reseeds(int r);
 
 /* THE PICK's ONE before-relation (window.c; span_pick.md unit 1d): the best
  * candidate so far of an argmin over (value, TIE row), `pos` -1 for none, and

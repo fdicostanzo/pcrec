@@ -54,42 +54,6 @@ const uint32_t *kit_byte_rate(const mf_art *art)
     return NULL;
 }
 
-/* THE MASS of a position multiset: the summed byte rates of every member
- * byte of every listed position, a byte repeated across positions counted at
- * each (a run window's `zzzzzzz~J` sums z seven times; a union set would
- * count it once and move the window). `cap` KIT_MASS_CAP caps the sum at 1e6
- * (pcrec_find_set_mass's arithmetic), KIT_MASS_SUM leaves it (PICK's
- * position mass, pcrec_find_pick / run_rank). The sets are positions, never
- * cubes (D187): normal form is a CHECKED fact at the input boundary
- * (kit_presence_check refuses a presence run byte outside its mask), so a
- * run's set and the cube pcrec meant are the same bytes.
- *
- * THE NONE ROW (span_pick.md rev 5.2 [rev5.1 R2], D186 add. 2): with no rates
- * handed, the mass is the uniform rate's over the multiset's member count k,
- * floor(k x 1e6 / 256), taken ONCE over the whole count (16 bytes: 62,500,
- * not 16 x 3,906 = 62,496); so the rules rank by member count and their own
- * tie rows break an equal count. Its density readers (HORS_MIN, MARGIN) are
- * the named exception (span_pick.md §The tables), and so is P2's dominance
- * compare (kit_pres_picks): it reads the raw rate table, so under NONE it
- * answers "not dominated" where this row's equal counts would answer yes. */
-uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass_cap cap)
-{
-    unsigned long long m = 0, k = 0;
-    for (unsigned i = 0; i < n; i++, set += 32)
-        for (unsigned b = 0; b < 256; b++)
-            if (kit_pos_in(set, b)) { k++; if (rate) m += rate[b]; }
-    uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
-    return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
-}
-
-void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])
-{
-    unsigned mask = t->mask ? t->mask[j] : 0xFFu;
-    memset(set, 0, 32);
-    for (unsigned b = 0; b < 256; b++)
-        if ((b & mask) == t->run[j]) set[b >> 3] |= (uint8_t)(1u << (b & 7));
-}
-
 /* ---- the spans ---------------------------------------------------------------- */
 
 
@@ -98,17 +62,19 @@ static int one_byte(const mf_term *t)
     return kit_pos_first(t->set);
 }
 
+/* The presence-member row's key of a one-byte member span: its pattern order
+ * above its byte, an UNKNOWN order as 0, below every known one (a stated
+ * order is 1..256, kit_presence_check). */
+static int32_t kit_tie_member_key(unsigned member_order, int byte)
+{
+    unsigned o = member_order == MF_ORDER_UNKNOWN ? 0 : member_order;
+    return (int32_t)(o << 8 | (unsigned)byte);
+}
+
 /* A member span's key under the TIE table's presence-member row. */
 static int32_t member_key(const mf_pred *p)
 {
     return kit_tie_member_key(p->member_order, one_byte(&p->term[0]));
-}
-
-/* The run member's reader of a RUN term (`src`): position j as its set. */
-const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32])
-{
-    kit_run_set(src, j, buf);
-    return buf;
 }
 
 const uint8_t *kit_wspan_at(const void *src, unsigned j, uint8_t buf[32])

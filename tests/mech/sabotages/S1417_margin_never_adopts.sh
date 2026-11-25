@@ -17,5 +17,5 @@ SAB_DESC="the window family's MARGIN row never adopts the RESEED alternative, so
 SAB_DOC_FIGURE="Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S1417."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return l < r || (l == r && wf_ties[T_MARGIN].to == TIE_RESEED);'
-SAB_AFTER='    return 0 && (l < r || (l == r && wf_ties[T_MARGIN].to == TIE_RESEED));   /* SABOTAGE S1417 */'
+SAB_BEFORE='    return l < r || (l == r && kit_tie_reseeds(T_MARGIN));'
+SAB_AFTER='    return 0 && (l < r || (l == r && kit_tie_reseeds(T_MARGIN)));   /* SABOTAGE S1417 */'

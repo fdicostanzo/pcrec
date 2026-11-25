@@ -72,3 +72,72 @@ int kit_pos_first(const uint8_t s[32])
         if (kit_pos_in(s, b)) return (int)b;
     return -1;
 }
+/* PRECONDITION: row `tie` (T_MASS_STRETCH at both callers today, kit_run_decide
+ * and the verify-NO member; the argument lets a lever move one without the
+ * other) is a STRICT
+ * order over positions (HIGHER or LOWER) that is invariant under translation: the `after` walk skips every
+ * equal-mass position the row does not rank after `after`, so a row answering
+ * 0 (EXCHANGE, PARKED, RESEED) would skip them all and the walk would end at
+ * pos -1 early. The caller refuses a -1 where it expected a position
+ * (translate's ranking does). Positions are keyed by their index j in the
+ * run, a translation of a_mass_choose's offsets; the answers agree because
+ * the row is such an order. */
+kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
+                          kit_cand cand, const kit_member *after, int tie)
+{
+    kit_pick b = KIT_PICK_NONE;
+    for (unsigned j = 0; j < n; j++) {
+        uint8_t buf[32];
+        const uint8_t *set = at(src, j, buf);
+        if (cand == KIT_CAND_EXACT ? kit_pos_count(set) != 1 : !kit_pos_spelled(set)) continue;
+        kit_pick c = { (int)j, (int32_t)j, kit_mass(rate, set, 1, KIT_MASS_SUM) };
+        if (after && !kit_pick_takes(&c, after->mass, tie, after->pos))
+            continue;                   /* ranked at or before `after` */
+        if (kit_pick_takes(&b, c.v, tie, (int32_t)j)) b = c;
+    }
+    return (kit_member){ b.pos, (uint32_t)b.v };
+}
+
+
+/* THE MASS of a position multiset: the summed byte rates of every member
+ * byte of every listed position, a byte repeated across positions counted at
+ * each (a run window's `zzzzzzz~J` sums z seven times; a union set would
+ * count it once and move the window). `cap` KIT_MASS_CAP caps the sum at 1e6
+ * (pcrec_find_set_mass's arithmetic), KIT_MASS_SUM leaves it (PICK's
+ * position mass, pcrec_find_pick / run_rank). The sets are positions, never
+ * cubes (D187): normal form is a CHECKED fact at the input boundary
+ * (kit_presence_check refuses a presence run byte outside its mask), so a
+ * run's set and the cube pcrec meant are the same bytes.
+ *
+ * THE NONE ROW (span_pick.md rev 5.2 [rev5.1 R2], D186 add. 2): with no rates
+ * handed, the mass is the uniform rate's over the multiset's member count k,
+ * floor(k x 1e6 / 256), taken ONCE over the whole count (16 bytes: 62,500,
+ * not 16 x 3,906 = 62,496); so the rules rank by member count and their own
+ * tie rows break an equal count. Its density readers (HORS_MIN, MARGIN) are
+ * the named exception (span_pick.md §The tables), and so is P2's dominance
+ * compare (kit_pres_picks): it reads the raw rate table, so under NONE it
+ * answers "not dominated" where this row's equal counts would answer yes. */
+uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass_cap cap)
+{
+    unsigned long long m = 0, k = 0;
+    for (unsigned i = 0; i < n; i++, set += 32)
+        for (unsigned b = 0; b < 256; b++)
+            if (kit_pos_in(set, b)) { k++; if (rate) m += rate[b]; }
+    uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
+    return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
+}
+
+void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])
+{
+    unsigned mask = t->mask ? t->mask[j] : 0xFFu;
+    memset(set, 0, 32);
+    for (unsigned b = 0; b < 256; b++)
+        if ((b & mask) == t->run[j]) set[b >> 3] |= (uint8_t)(1u << (b & 7));
+}
+
+/* The run member's reader of a RUN term (`src`): position j as its set. */
+const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32])
+{
+    kit_run_set(src, j, buf);
+    return buf;
+}

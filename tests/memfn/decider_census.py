@@ -108,8 +108,10 @@ BACKSTOP = LIVE + BYPASS
 # plan_frame.md 3.0b (wf_arm_pick's E-stmt row walk, the frame part's fixed
 # RF_FN / RS_CALLER rows read by wf_frame_of and by wf_agree); 68 at
 # block_span.md U1 (R-47, lane bsu1: the T-SPAN walk `kit_walk(&wf_spantable`
-# in wf_stretches, a member).
-HITS = 68
+# in wf_stretches, a member). 66 at window_split.md U3 (O3: the TIE reads
+# `wf_ties[..].to ==` become kit_tie_exchanges/kit_tie_reseeds, kit.h -2, stop -1,
+# margin -1, kit_pick.c +2).
+HITS = 66
 # EXACT, like row_floors.tsv's ROWS_FLOOR (a floor with slack lets rows vanish
 # silently): a unit that moves a decider edits the map AND this number.
 # 50 at 1a; 51 at 1b (tie_over gone; kit_tie_takes' prototype and
@@ -142,7 +144,9 @@ HITS = 68
 # member for one, part_d.md §2.1 item 3; RUN_CALLERS' `translate` with it).
 # 72 at block_span.md U1 (R-47, lane bsu1): T-SPAN's enumerator wf_stretches
 # and its rows wf_spanrows in (the retired wf_span_head if-chain had no row).
-MEMBER_COUNT = 72
+# 73 at window_split.md U3 (O3: kit_tie_exchanges, kit_tie_reseeds in; kit.h's
+# kit_tie_takes prototype row out, the function now static in kit_pick.c).
+MEMBER_COUNT = 73
 
 # D: THE RUN CALLERS, EXACT (a call site added or lost is red): callee ->
 # {enclosing definition: uses}: EVERY use of the identifier (a call, an alias, a
