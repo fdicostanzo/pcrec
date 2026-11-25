@@ -361,6 +361,12 @@ struct wf_rc {
 /* ---- THE FAMILY's NAMES: one section per defining file, each a name another
  * family file uses (window_split.md §4; C15: every one through MF_NS). ---- */
 
+/* window_plan.c */
+#define offer_at MF_NS(offer_at)
+#define plan_of MF_NS(plan_of)
+uint32_t offer_at(const mf_walt *al, int32_t off, const uint8_t set[32]);
+int plan_of(const wf_dec *d, const mf_hooks *def, mf_arena *al, struct wf_plan *w);
+
 /* window_legacy.c */
 #define legacy_ok MF_NS(legacy_ok)
 #define run_bytes MF_NS(run_bytes)
@@ -502,26 +508,26 @@ int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
+#define rd_core MF_NS(rd_core)
+#define rd_set MF_NS(rd_set)
 #define in_plan MF_NS(in_plan)
 #define member_opts MF_NS(member_opts)
 #define sets_at MF_NS(sets_at)
 #define decide MF_NS(decide)
 #define reply_of MF_NS(reply_of)
 #define rows_hold MF_NS(rows_hold)
-#define offer_at MF_NS(offer_at)
-#define plan_of MF_NS(plan_of)
 #define wf_a_choose MF_NS(wf_a_choose)
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
 #define wf_m_choose MF_NS(wf_m_choose)
+int rd_core(const wf_dec *d, const wf_pos *p);
+const uint8_t *rd_set(const wf_dec *d, const wf_pos *p);
 int in_plan(const wf_dec *d, int32_t off);
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
 int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
 void reply_of(const wf_dec *d, mf_wreply *out, const mf_rows *rows);
 int rows_hold(const wf_dec *d, const mf_rows *rows, int framed);
-uint32_t offer_at(const mf_walt *al, int32_t off, const uint8_t set[32]);
-int plan_of(const wf_dec *d, const mf_hooks *def, mf_arena *al, struct wf_plan *w);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);
 const char *wf_a_path(size_t arow);
 int wf_a_is_model(size_t arow);

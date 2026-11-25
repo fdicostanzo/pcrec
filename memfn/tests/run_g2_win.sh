@@ -179,7 +179,7 @@ plant_spec() {
     S1404) # a core position read as outside the core: the plan's LAST tested position
         # (the hoisted bound's upper end; a core position inside the bound is
         # tested by the bound, so a per-position plant there is equivalent)
-        echo 'window.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
+        echo 'window_plan.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
     S1405) # an empty meet inside a core not sent to the floor row
         # (re-anchored at span_pick 1d's cands, the one candidate builder: A-empty's fact is set there)
         echo 'window.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
@@ -188,7 +188,7 @@ plant_spec() {
     S1407) # an untested offset claimed: the class proves one past each tested position
         # RE-ANCHORED 2026-11-16 (lane span4k, MF_CLASS_V 11): the class's rows are the caller's
         # storage `rows`, proof_n of them
-        echo 'window.c@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];\n        if (d + 1 - MF_PROOF_LO < (int32_t)out->proof_n) for (unsigned x = 0; x < 32; x++) rows[d + 1 - MF_PROOF_LO][x] \&= w->set[i][x];' ;;
+        echo 'window_plan.c@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];\n        if (d + 1 - MF_PROOF_LO < (int32_t)out->proof_n) for (unsigned x = 0; x < 32; x++) rows[d + 1 - MF_PROOF_LO][x] \&= w->set[i][x];' ;;
     S1409) # two spans of R's shape in one alternative not refused (the F-8 ruling: R is unique)
         echo 'window.c@@        if (nrun > 1)\n            return "an alternative states two verify-NO spans@@        if (0)\n            return "an alternative states two verify-NO spans' ;;
         # RE-ANCHORED 2026-11-13 (lane partd, R-38 Part D [r3pd FIX-9]): R is identified by ROLE
