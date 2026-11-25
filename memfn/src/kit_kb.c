@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: 0BSD
+ * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
+ *
+ * memfn/src/kit_kb.c — THE TEXT BUFFER (kb over the caller's mf_arena) and the sink writers (kit_fail, kit_flush, kit_sink_ok, kit_out): the kit's leaf (ARV-7, B-s3; moved from compose.c).
+ */
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "kit.h"
+
+/* ---- kb ------------------------------------------------------------------ */
+
+void kb_init(kb *b, mf_arena *a)
+{
+    memset(b, 0, sizeof *b);
+    b->a = a;
+}
+
+/* Grows to hold `need` more bytes plus a terminator, by doubling; the old
+ * block stays in the arena (the arena owns it). */
+static int kb_reserve(kb *b, size_t need)
+{
+    if (b->oom) return 0;
+    if (b->len + need + 1 <= b->cap) return 1;
+    size_t cap = b->cap ? b->cap : 256;
+    while (cap < b->len + need + 1) cap *= 2;
+    char *p = b->a->alloc(b->a->u, cap);
+    if (!p) { b->oom = 1; return 0; }
+    if (b->len) memcpy(p, b->p, b->len);
+    p[b->len] = '\0';
+    b->p = p;
+    b->cap = cap;
+    return 1;
+}
+
+void kb_putn(kb *b, const char *s, size_t n)
+{
+    if (!kb_reserve(b, n)) return;
+    memcpy(b->p + b->len, s, n);
+    b->len += n;
+    b->p[b->len] = '\0';
+}
+
+void kb_puts(kb *b, const char *s)
+{
+    kb_putn(b, s, strlen(s));
+}
+
+void kb_printf(kb *b, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    int need = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    if (need < 0 || !kb_reserve(b, (size_t)need)) return;
+    va_start(ap, fmt);
+    vsnprintf(b->p + b->len, (size_t)need + 1, fmt, ap);
+    va_end(ap);
+    b->len += (size_t)need;
+}
+
+int kit_fail(mf_art *art, const char *fmt, ...)
+{
+    if (art && !art->err[0]) {
+        va_list ap;
+        va_start(ap, fmt);
+        vsnprintf(art->err, sizeof art->err, fmt, ap);
+        va_end(ap);
+    }
+    return -1;
+}
+
+/* Writes a finished buffer to the sink; fails loudly on a dropped write. */
+int kit_flush(mf_art *art, kb *b, mf_sink *out, const char *who)
+{
+    if (b->oom) return kit_fail(art, "%s: out of memory", who);
+    if (b->len) {
+        if (!out || !out->puts)
+            return kit_fail(art, "%s: no sink to write to", who);
+        out->puts(out->u, b->p);
+    }
+    return 0;
+}
+
+int kit_sink_ok(mf_art *art, const mf_sink *o, const char *who)
+{
+    if (!o || !o->puts || !o->vprintf)
+        return kit_fail(art, "%s: the sink offers no puts/vprintf", who);
+    return 0;
+}
+
+void kit_out(mf_sink *o, const char *fmt, ...)
+{
+    va_list ap;
+    va_start(ap, fmt);
+    o->vprintf(o->u, fmt, ap);
+    va_end(ap);
+}

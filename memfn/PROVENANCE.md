@@ -29,7 +29,8 @@ the change that adds the file.
 |---|---|---|---|
 | `include/memfn.h` | original | 0BSD | the contract's types and entry points; no artifact text |
 | `src/kit.h` | original | 0BSD | the kit's internal types; no artifact text |
-| `src/compose.c` | original | 0BSD | K2's selection, handles and artifact queries; no artifact text of its own |
+| `src/compose.c` | original | 0BSD | K2's selection, handles and artifact queries; no artifact text of its own (its text buffer and sink writers moved to `src/kit_kb.c`, window_split.md C0b) |
+| `src/kit_kb.c` | original (moved from `src/compose.c`, window_split.md C0b) | 0BSD | THE TEXT BUFFER and the sink writers (ARV-7's leaf): the buffer every renderer's artifact text is written through |
 | `src/generic.c` | original | 0BSD | THE GENERIC SCALAR ROW: the text of every site it renders (no pcrec site reaches it at R4c) |
 | `src/ofsskip.c` | pcrec 691a8b7c (relicensed 0BSD by its author, D145 addendum 1): `src/gen/emit_dfa.c` (`ofs_test_emit_fn`, `ofs_test_emit_pair`, `ofsk_emit_verify`, `ofsk_emit_params`, `pf_block_ofs`'s comment), transcribed at R4c | 0BSD | THE OFFSET-SKIP FUNCTION: every artifact's `<p>_ofsskip` block, its comment and its calls, and the pre-check's `<p>_reqrun`/`<p>_reqrun_whole` functions; since R4e'.0b/R-13 (original kit text) the routing (`<fn>__body`, the selector) and, at `-fmemfn-simd`, the seam's level-block directives and the selector's `#if` chain |
 | `src/precheck.c` | pcrec 691a8b7c (relicensed 0BSD by its author, D145 addendum 1): `src/gen/emit_dfa.c` (`emit_req_one_byte`, `emit_req_run_check`'s call lines, `emit_req_handoff`'s declaration and miss test, `emit_req_set_rest`'s block, `pcrec_emit_req_run_blocks`' comment), transcribed at R4c; `landmark` (R-15, lane r15b) original kit text | 0BSD | THE PRE-CHECK COMPOSITE: every artifact's necessary-byte/run pre-check statements and its run blocks' comments |
