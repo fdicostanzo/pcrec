@@ -6,7 +6,7 @@
 # mf_locals"); the ask answers 0. The detector is the D27 frame suite (tests/memfn/d27_frame/):
 # refuse_iff_emit_refuses.
 SAB_ID="S3123-emit-ask-admits-decl-point"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnd27frame"
 SAB_DESC='an EMIT ask answers 0 on a decl_point 1 site, which mf_emit always refuses (no mf_locals before its use; D27 finding F3)'
 SAB_DOC_FIGURE='Validated by plant (lane d27fix, docs/dev/lanes/d27fix_report.md), by hand on a copy of the tree: D27_QUICK=1 tests/memfn/d27_frame/run.sh red. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3123.'

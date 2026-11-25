@@ -6,7 +6,7 @@
 # --purity, plain and, since 3.0b, the MF_TRACE fixture driver too); the
 # population probe pins that run_finder.sh still runs the pass this row needs.
 SAB_ID="S3083-framed-ask-drops-site-opts"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='a framed ask'"'"'s walks get a site copy with opts cleared: the fixture '"'"'a framed ask on a REPORT site under no-window-search answers -1, as mf_define refuses'"'"' is red, and so is the T-FIND deny fixture under no-fd-d1 (search LIBC iff the define'"'"'s text calls memchr)'
 SAB_DOC_FIGURE='Validated by plant at 3.0b (lane b30b, docs/dev/lanes/b30b_report.md), by hand on a copy of memfn/src: plain fx --purity 10 failed. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3083.'

@@ -6,7 +6,7 @@
 # --purity, plain and, since 3.0b, the MF_TRACE fixture driver too); the
 # population probe pins that run_finder.sh still runs the pass this row needs.
 SAB_ID="S3085-call-unstated-read-as-none"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='mf_wdecide reads call 0 (UNSTATED) as NONE: the fixture '"'"'call 0 answers -1'"'"' is red'
 SAB_DOC_FIGURE='Validated by plant at 3.0b (lane b30b, docs/dev/lanes/b30b_report.md), by hand on a copy of memfn/src: plain fx --purity 11 failed. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3085.'

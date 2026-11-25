@@ -506,6 +506,8 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define member_opts MF_NS(member_opts)
 #define sets_at MF_NS(sets_at)
 #define decide MF_NS(decide)
+#define reply_of MF_NS(reply_of)
+#define rows_hold MF_NS(rows_hold)
 #define offer_at MF_NS(offer_at)
 #define plan_of MF_NS(plan_of)
 #define wf_a_choose MF_NS(wf_a_choose)
@@ -516,6 +518,8 @@ int in_plan(const wf_dec *d, int32_t off);
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
 int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
+void reply_of(const wf_dec *d, mf_wreply *out, const mf_rows *rows);
+int rows_hold(const wf_dec *d, const mf_rows *rows, int framed);
 uint32_t offer_at(const mf_walt *al, int32_t off, const uint8_t set[32]);
 int plan_of(const wf_dec *d, const mf_hooks *def, mf_arena *al, struct wf_plan *w);
 void wf_a_choose(const mf_art *art, const mf_site *s, int quiet, wf_dec *d, unsigned ai);

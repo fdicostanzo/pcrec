@@ -263,12 +263,12 @@ plant_spec() {
         echo 'finder.c@@        MF_ANY, CM(CORED))@@        MF_ANY, CM(NOCORE))' ;;
     S3089) # plan_frame.md 3.0b (X): the reply writes MASK for one frame (E-generic): G2's
         # impossible-cell assertion (MASK 0 anywhere) is red, so the tally reads the field
-        echo 'window.c@@    out->stream = fp->stream;@@    out->stream = fp->erow == E_GENERIC ? MF_WSTREAM_MASK : fp->stream;' ;;
+        echo 'window_ask.c@@    out->stream = fp->stream;@@    out->stream = fp->erow == E_GENERIC ? MF_WSTREAM_MASK : fp->stream;' ;;
     S3090) # 3.0b (Y): E-find's method reported R7w for a PAIR pick: the ids resolve, the bytes
         # are SAME, and G2's class (method's row picks WALK, the text's two memchr frontiers) is red
-        echo 'window.c@@        if (r == E_FIND) fp->method = fx->brow;@@        if (r == E_FIND) fp->method = fx->pick == FF_PAIR ? "R7w" : fx->brow;' ;;
+        echo 'window_ask.c@@        if (r == E_FIND) fp->method = fx->brow;@@        if (r == E_FIND) fp->method = fx->pick == FF_PAIR ? "R7w" : fx->brow;' ;;
     S3091) # 3.0b (Z): fused left NO on B-fn: G2's class (the text calls _ofsskip) is red
-        echo 'window.c@@        fp->fused = MF_WFUSED_FN;\n        fp->search = wsearch_of(fx->fused->search);@@        fp->fused = MF_WFUSED_NO;\n        fp->search = wsearch_of(fx->fused->search);' ;;
+        echo 'window_ask.c@@        fp->fused = MF_WFUSED_FN;\n        fp->search = wsearch_of(fx->fused->search);@@        fp->fused = MF_WFUSED_NO;\n        fp->search = wsearch_of(fx->fused->search);' ;;
     S3092) # 3.0b (AA): frame_row swapped E-find <-> E-generic on REPORT sites: G2's reply-id class
         # is red first (`FAIL: site N: reply id: method's emptiness ...`, run 2026-11-24, review r94
         # CA-7); form class may co-fire on the same site, but the runner prints only the first FAIL
@@ -276,17 +276,17 @@ plant_spec() {
         # and returns a verdict, so the swap rides the answered branch
         # RE-AIMED 2026-11-24 (lane plantfix, FUW-12): 4d00fccfe (span4kfix SEAM-1) wrote the
         # answered branch as statements, reply_frame then rc = 0; the swap follows them
-        echo 'window.c@@            reply_frame(fp, out, rows);\n            rc = 0;@@            reply_frame(fp, out, rows);\n            rc = 0;\n            if (site->site_kind == MF_SK_REPORT \&\& (r == E_FIND || r == E_GENERIC)) snprintf(out->frame_row, sizeof out->frame_row, "%s", r == E_FIND ? "E-generic" : "E-find");' ;;
+        echo 'window_ask.c@@            reply_frame(fp, out, rows);\n            rc = 0;@@            reply_frame(fp, out, rows);\n            rc = 0;\n            if (site->site_kind == MF_SK_REPORT \&\& (r == E_FIND || r == E_GENERIC)) snprintf(out->frame_row, sizeof out->frame_row, "%s", r == E_FIND ? "E-generic" : "E-find");' ;;
     S3093) # 3.0b (AB): plan_test always OWN: G2's table_name population (the hook's own marker
         # g2w_t<id>_<ref>[ matched by offset) is red
-        echo 'window.c@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = test_of(w, k);@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = MF_WTEST_OWN;' ;;
+        echo 'window_ask.c@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = test_of(w, k);@@            if (w->off[k] == d->poff[i]) fp->plan_test[i] = MF_WTEST_OWN;' ;;
     S3096) # 3.0b (AF): stop_test always OWN while plan_test is right: red on G2's B-walk sites
         # whose stop alone is offered (the counted af_walk population). Re-aimed (lane d27fix):
         # the stop's kind is C-table's alone, written out, no longer test_of's
-        echo 'window.c@@        fp->stop_test = w->table[w->stop_ix] ? MF_WTEST_TABLE : MF_WTEST_OWN;@@        fp->stop_test = MF_WTEST_OWN;' ;;
+        echo 'window_ask.c@@        fp->stop_test = w->table[w->stop_ix] ? MF_WTEST_TABLE : MF_WTEST_OWN;@@        fp->stop_test = MF_WTEST_OWN;' ;;
     S3084) # 3.0b (J): a reply's method filled from search's spelling: the id-resolution check
         # (method names a FIND row whose pick is search) is red
-        echo 'window.c@@    snprintf(out->method, sizeof out->method, "%s", fp->method ? fp->method : "");@@    snprintf(out->method, sizeof out->method, "%s", fp->method \&\& *fp->method ? (const char *[]){ "", "LIBC", "LIBC_BACK", "WALK", "PAIR", "HORS" }[fp->search] : "");' ;;
+        echo 'window_ask.c@@    snprintf(out->method, sizeof out->method, "%s", fp->method ? fp->method : "");@@    snprintf(out->method, sizeof out->method, "%s", fp->method \&\& *fp->method ? (const char *[]){ "", "LIBC", "LIBC_BACK", "WALK", "PAIR", "HORS" }[fp->search] : "");' ;;
     S2987) # plan_frame.md 3.0a (L): S-restart's text resumes C += 2, so E-find (every non-HORS,
         # non-B-fn site: B-fn is fused, its function's own loop) and the floor (it reads its
         # stream row) skip candidates; the plant is the shared text, so both S-restart rows carry it

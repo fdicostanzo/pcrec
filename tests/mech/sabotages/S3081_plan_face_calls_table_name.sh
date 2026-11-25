@@ -6,7 +6,7 @@
 # --purity, plain and, since 3.0b, the MF_TRACE fixture driver too); the
 # population probe pins that run_finder.sh still runs the pass this row needs.
 SAB_ID="S3081-plan-face-calls-table-name"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_ask.c"
 SAB_SUITES="memfnfinder"
 SAB_DESC='the plan face calls the define hooks'"'"' table_name once per framed ask: arm_fixtures --purity'"'"'s counting hook reads 1 (Goal 3: the plan face calls no callback)'
 SAB_DOC_FIGURE='Validated by plant at 3.0b (lane b30b, docs/dev/lanes/b30b_report.md), by hand on a copy of memfn/src: plain fx --purity 1554 failed. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3081.'
