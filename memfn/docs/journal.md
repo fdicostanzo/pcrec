@@ -4996,3 +4996,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Cause: the design dir merged into a tree with PR #1's tree-wide discovery rule (CA-3), and binders.py names the applier.
   - Fixed on the build branch (376937eb8): a NOT_RUNNERS row. The check is now rc 0.
   - LESSON (for briefs): a lane reports a check's verdict by its rc and its last line, never by its own reading of a 'note'.
+- main merged PR #2 (tt6fix) locally after CI went green; the TEMPORARY boilerplate line is gone. Main's push waits on its own red (a scratch-check site from the dpcompact x K155 merge; fix queued). NOTE: the build branch was cut from 01f342d9f, before PR #2, so merge origin/main into it before the build's PR.
