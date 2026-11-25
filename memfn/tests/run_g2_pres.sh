@@ -261,7 +261,7 @@ plant_spec() {
         echo 'compose.c@@        if (k >= s->npred || !s->preds[k].fn_ref)\n            return "its run part@@        if (0 \&\& (k >= s->npred || !s->preds[k].fn_ref))\n            return "its run part' ;;
     S3047) # F14 (iii): the "one run, one part" refusal deleted (window.c
         # wf_parts_check counts derived parts but never refuses a second)
-        echo 'window.c@@            if (++nderived > 1) return "a second derived run part (one run, one part)";@@            ++nderived;' ;;
+        echo 'window_parts.c@@            if (++nderived > 1) return "a second derived run part (one run, one part)";@@            ++nderived;' ;;
     S3064) # C2's DECISION plant: the reply (mf_ask's and mf_defined's mf_class.run)
         # says ver_len + 1 while the renderer (fd_pres_run's quiet ask) renders the
         # old extent; reaches where the extent ends before the run does (edit 1 RE-AIMED
@@ -309,13 +309,13 @@ plant_spec() {
         echo 'compose.c@@        mf_need need = trun ? (mf_need)s->pspans[head].need : MF_REQUIRED;@@        mf_need need = run >= 0 ? (mf_need)s->pspans[head].need : MF_REQUIRED;   /* SABOTAGE S3109 */' ;;
     S3110) # p5: a wide verified position rendered by its cube HULL (the least
         # cube holding its members): non-members pass the verify
-        echo 'window.c@@            memcpy(t->set, run->set[j], 32);@@            memcpy(t->set, run->set[j], 32);\n            { int a0 = 255, o0 = 0; for (int z = 0; z < 256; z++) if (run->set[j][z >> 3] >> (z & 7) & 1) { a0 &= z; o0 |= z; } int k0 = ~(a0 ^ o0) & 255; for (int z = 0; z < 256; z++) if ((z & k0) == (a0 & k0)) t->set[z >> 3] |= (uint8_t)(1u << (z & 7)); }   /* SABOTAGE S3110 */' ;;
+        echo 'window_parts.c@@            memcpy(t->set, run->set[j], 32);@@            memcpy(t->set, run->set[j], 32);\n            { int a0 = 255, o0 = 0; for (int z = 0; z < 256; z++) if (run->set[j][z >> 3] >> (z & 7) & 1) { a0 &= z; o0 |= z; } int k0 = ~(a0 ^ o0) & 255; for (int z = 0; z < 256; z++) if ((z & k0) == (a0 & k0)) t->set[z >> 3] |= (uint8_t)(1u << (z & 7)); }   /* SABOTAGE S3110 */' ;;
     S3111) # p6': one member dropped from the verify chain's set test (the lowest):
         # an occurrence holding it is missed (the occurrence oracle's plant)
         echo 'ofsskip.c@@            kit_set_test(&test, t->set, byte.p);@@            { uint8_t s2[32]; memcpy(s2, t->set, 32); for (int z = 0; z < 256; z++) if (s2[z >> 3] >> (z & 7) & 1) { s2[z >> 3] &= (uint8_t)~(1u << (z & 7)); break; } kit_set_test(&test, s2, byte.p); }   /* SABOTAGE S3111 */' ;;
     S3112) # p7: the direct translation's stretch widened past a wide position:
         # the RUN term reaches a position with no (T, K) spelling
-        echo 'window.c@@        while (b < hi && kit_pos_spelled(run->set[b])) b++;@@        while (b < hi) b++;   /* SABOTAGE S3112 */' ;;
+        echo 'window_parts.c@@        while (b < hi && kit_pos_spelled(run->set[b])) b++;@@        while (b < hi) b++;   /* SABOTAGE S3112 */' ;;
     S3113) # p10: the no-scan fact read as a scan of byte 0 (fn-every-pos no longer
         # holds) and pair_holds left as `b >= 0`: fn-pair takes every scan-less
         # part and searches for byte 0 (the design's row swap is implied: pair
@@ -327,10 +327,10 @@ plant_spec() {
         echo 'presence.c@@        if (s->head_max == MF_HEAD_MAX_UNBOUNDED) out->landmark = 0;@@        if (0) out->landmark = 0;   /* SABOTAGE S3119 */' ;;
     S3125) # D3 p12: run_part_terms not printed for a scan-less part: the census's
         # every-pos count falls below G2's own scan-less count
-        echo 'window.c@@    if (!quiet) {\n        fprintf(stderr, "MFTRACE run_part_terms@@    if (!quiet \&\& q->plan_hint != MF_NO_PRED) {   /* SABOTAGE S3125 */\n        fprintf(stderr, "MFTRACE run_part_terms' ;;
+        echo 'window_parts.c@@    if (!quiet) {\n        fprintf(stderr, "MFTRACE run_part_terms@@    if (!quiet \&\& q->plan_hint != MF_NO_PRED) {   /* SABOTAGE S3125 */\n        fprintf(stderr, "MFTRACE run_part_terms' ;;
     S3126) # D3 p15: the record printed on the quiet path too (the trace build's
         # define re-asks its own site quietly, ask_sel): every site's records double
-        echo 'window.c@@    if (!quiet) {\n        fprintf(stderr, "MFTRACE run_part_terms@@    if (1) {   /* SABOTAGE S3126 */\n        fprintf(stderr, "MFTRACE run_part_terms' ;;
+        echo 'window_parts.c@@    if (!quiet) {\n        fprintf(stderr, "MFTRACE run_part_terms@@    if (1) {   /* SABOTAGE S3126 */\n        fprintf(stderr, "MFTRACE run_part_terms' ;;
     S3127) # D3 p11: the census's parser skips the record's SET terms: its
         # unspelled count falls to 0 against G2's (a census0.py plant: @c0/)
         echo '@c0/census0.py@@        off, kind, val = t.split(":", 2)\n@@        off, kind, val = t.split(":", 2)\n        if kind == "SET":   # SABOTAGE S3127\n            continue\n' ;;
