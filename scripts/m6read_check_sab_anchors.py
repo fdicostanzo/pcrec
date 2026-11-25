@@ -215,6 +215,7 @@ NOT_RUNNERS = {  # files that name the applier and are not runners: path -> why
     "docs/dev/lanes/plantfix_evidence/twincmp.sh": "lane plantfix's one-shot evidence, run by no suite",
     "docs/dev/lanes/plantfix_evidence/twin_census.py": "lane plantfix's one-shot evidence, run by no suite",
     "docs/dev/lanes/plantfix2_evidence/harness.py": "lane plantfix2's mutant harness (evidence), run by no suite",
+    "docs/design/memfn/window_split/binders.py": "the window split design's binder census (reads plants via the applier; defines no plant_spec)",
 }
 APPLIER = "tests/lib/plants.py"
 DEFINES = re.compile(rb"^[ \t]*(function[ \t]+plant_spec\b|plant_spec[ \t]*\([ \t]*\))", re.M)
