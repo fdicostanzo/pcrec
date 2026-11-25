@@ -47,10 +47,10 @@ window.c	a_mass_holds	fn	-	KEY	-
 window.c	a_mass_choose	fn	-	KEY	- (K38-2a: inside a verify-YES run its stop candidate is the run decision's, kit_run_decide, the kit ruling [r1.3 K7])
 window.c	a_floor_holds	fn	-	KEY	-
 window.c	a_none_choose	fn	-	KEY	-
-window.c	m_one_holds	fn	-	M	-
-window.c	m_pair	fn	-	M	-
-window.c	m_margin_holds	fn	-	M,EXC:MARGIN reading NONE's uniform mass	[SPAN-PICK-UTF8] or a priced row on NONE
-window.c	m_parked_holds	fn	-	M	-
+window_margin.c	m_one_holds	fn	-	M	-
+window_margin.c	m_pair	fn	-	M	-
+window_margin.c	m_margin_holds	fn	-	M,EXC:MARGIN reading NONE's uniform mass	[SPAN-PICK-UTF8] or a priced row on NONE
+window_margin.c	m_parked_holds	fn	-	M	-
 kit_pos.c	kit_run_member	fn	-	T-VERIFY,TIE	- (since 1c; K38-2: asked only by the run decision kit_run_decide, whose EXACT_AROUND mode run_member's verify-NO prefilter member asks; decider_census.py D)
 window_verify.c	run_member	fn	-	T-VERIFY	- (K38-2: both verifies ask kit_run_decide, verify YES its WHOLE mode and verify NO, the prefilter window site's own member, its EXACT_AROUND mode; span_runs_sheet.md §2.5)
 window_legacy.c	run_rank	fn	-	T-VERIFY,TIE	- (K38-1: RQ-2's ranking asks the run decision once per ranked position, option A; R-38 Part D: one shared function, called from translate and run_part_terms, part_d.md §2.1 item 3 [r2pd P13b])
@@ -95,7 +95,7 @@ generic.c	kit_set_test	fn	-	T-SETTEST	-
 generic.c	member_test	fn	-	T-SETTEST	-
 generic.c	pred_test:run-chain	part	tm->run[j]	EXC:generic.c's per-byte RUN chain (T-CMP)	U8's unit change
 window.c	wf_a_choose	fn	-	KEY	- (window_split A2: decide's Table A walk)
-window.c	wf_m_choose	fn	-	M	- (window_split A3: decide's Table M walk)
+window_margin.c	wf_m_choose	fn	-	M	- (window_split A3: decide's Table M walk)
 window_ren.c	wf_ren_pieces	fn	-	T-FRAME,T-STREAM	- (window_split O1: wf_plan_site's pieces)
 window_ren.c	wf_ren_check	excluded	-	the renderer tables' self-check (wf_tables_check's part; it decides nothing)	-
 window_ren.c	wf_legacy_stream	fn	-	T-STREAM	- (window_split A4: the legacy frames' declared stream)

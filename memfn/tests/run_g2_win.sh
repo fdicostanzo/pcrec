@@ -173,7 +173,7 @@ plant_spec() {
     S1401) # C-run merging singletons: positions one-position spans cover grouped into one compare
         echo 'window_verify.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
     S1402) # the MARGIN's direction flipped
-        echo 'window.c@@    return l < r || (l == r \&\& kit_tie_reseeds(T_MARGIN));@@    return l > r || (l == r \&\& kit_tie_reseeds(T_MARGIN));' ;;
+        echo 'window_margin.c@@    return l < r || (l == r \&\& kit_tie_reseeds(T_MARGIN));@@    return l > r || (l == r \&\& kit_tie_reseeds(T_MARGIN));' ;;
     S1403) # a tie flipped: A-mass at a set position to the HIGHER offset
         echo 'kit_pick.c@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_LOWER,@@    [T_MASS_SET]     = { "A-mass at a set position", TIE_HIGHER,' ;;
     S1404) # a core position read as outside the core: the plan's LAST tested position

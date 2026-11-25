@@ -10,7 +10,7 @@
 # `pcrec_prefix_ksets` it planted): the selection is the kit's since commit 6
 # (window_site.md rev 3.2 §2.1 MARGIN, §3.2). Same detectors, same intent.
 SAB_ID="S1417-margin-never-adopts"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_margin.c"
 SAB_SUITES="harness offsetskip"
 SAB_HARNESS_TARGET="tests/offsetskip/offset_skip.rxt"
 SAB_DESC="the window family's MARGIN row never adopts the RESEED alternative, so no artifact takes the offset-k form. Every answer in the tree stays correct and the row's measured 4.5x-17.1x is gone: detectable ONLY by a check that counts the population"
