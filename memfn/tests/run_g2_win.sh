@@ -190,7 +190,7 @@ plant_spec() {
         # storage `rows`, proof_n of them
         echo 'window_plan.c@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];@@        for (unsigned x = 0; x < 32; x++) rows[d - MF_PROOF_LO][x] \&= w->set[i][x];\n        if (d + 1 - MF_PROOF_LO < (int32_t)out->proof_n) for (unsigned x = 0; x < 32; x++) rows[d + 1 - MF_PROOF_LO][x] \&= w->set[i][x];' ;;
     S1409) # two spans of R's shape in one alternative not refused (the F-8 ruling: R is unique)
-        echo 'window.c@@        if (nrun > 1)\n            return "an alternative states two verify-NO spans@@        if (0)\n            return "an alternative states two verify-NO spans' ;;
+        echo 'window_check.c@@        if (nrun > 1)\n            return "an alternative states two verify-NO spans@@        if (0)\n            return "an alternative states two verify-NO spans' ;;
         # RE-ANCHORED 2026-11-13 (lane partd, R-38 Part D [r3pd FIX-9]): R is identified by ROLE
         # (verify NO, two or more positions), the refusal's words name it
     # R-38 Part D (lane partd; part_d.md rev 4 §5.1 D2, §5.1.1 [r3pd FIX-9], [r2pd P13d]):
@@ -202,7 +202,7 @@ plant_spec() {
         echo 'window.c@@        if (run_role(&alt->spans[i])) m->run = (int)i;\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (pinned_yes(&alt->spans[i])) m->run = (int)i;@@        if (pinned_yes(&alt->spans[i])) m->run = (int)i;   /* SABOTAGE S3117 */\n    for (unsigned i = 0; i < alt->nspan && m->run < 0; i++)\n        if (run_role(&alt->spans[i])) m->run = (int)i;' ;;
     S3118) # the verify-YES pinned span's uniqueness rule dropped: an alternative
         # stating two spelled verify-YES spans is decided (the two-runs control)
-        echo 'window.c@@        if (nyes > 1)@@        if (0)   /* SABOTAGE S3118 */' ;;
+        echo 'window_check.c@@        if (nyes > 1)@@        if (0)   /* SABOTAGE S3118 */' ;;
     S1422) # D172 S3: E-find denied but rendering (`--memfn=no-window-search` ignored): the
         # control's REPORT site renders where it must be refused (window_site.md §5.2)
         # (re-anchored at code review r1 C17: E-find's id is spelled once, WF_FIND_ID)

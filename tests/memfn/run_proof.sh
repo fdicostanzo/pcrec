@@ -57,7 +57,7 @@ plant_spec() {
         echo 'generic.c@@            if (tm->kind == MF_T_SET) {\n                if (member_test(rc, b, tm, id, bx)) {@@            if (tm->kind == MF_T_SET) {\n                mf_term nt = *tm;\n                for (int q = 0; tm->need == MF_OPTIONAL \&\& q < 256; q++)\n                    if (nt.set[q >> 3] >> (q \& 7) \& 1) { nt.set[q >> 3] \&= (uint8_t)~(1u << (q \& 7)); break; }\n                if (member_test(rc, b, \&nt, id, bx)) {' ;;
     S1419) # a window site's renderer-interface field accepted (`plan_hint` stated beside
         # its window facts: D172 S2 commit 6, the kit manager's R1)
-        echo 'window.c@@    if (p->plan_hint \&\& p->plan_hint != MF_NO_PRED)\n@@    if (0)\n' ;;
+        echo 'window_check.c@@    if (p->plan_hint \&\& p->plan_hint != MF_NO_PRED)\n@@    if (0)\n' ;;
     S1408) # an over-read past n (D172 S2 review S2's witness for proof_run's read-limit layouts):
         # a term's read bound one byte loose, so the generic row reads s[n]
         echo 'generic.c@@                at(b, cand, off + len);\n                kb_printf(b, " <= %s", rc->N);@@                at(b, cand, off + len);\n                kb_printf(b, " <= %s + 1", rc->N);' ;;

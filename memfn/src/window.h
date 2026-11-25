@@ -510,6 +510,8 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 /* window.c */
 #define rd_core MF_NS(rd_core)
 #define rd_set MF_NS(rd_set)
+#define run_role MF_NS(run_role)
+#define pinned_yes MF_NS(pinned_yes)
 #define in_plan MF_NS(in_plan)
 #define member_opts MF_NS(member_opts)
 #define sets_at MF_NS(sets_at)
@@ -522,6 +524,8 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_m_choose MF_NS(wf_m_choose)
 int rd_core(const wf_dec *d, const wf_pos *p);
 const uint8_t *rd_set(const wf_dec *d, const wf_pos *p);
+int run_role(const mf_wspan *sp);
+int pinned_yes(const mf_wspan *sp);
 int in_plan(const wf_dec *d, int32_t off);
 kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
 const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
