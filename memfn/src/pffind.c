@@ -73,14 +73,8 @@
 /* The members of SET term `t`, and the lowest in *b. */
 static int set_size(const mf_term *t, int *b)
 {
-    int n = 0;
-    *b = -1;
-    for (int i = 0; i < 256; i++)
-        if ((t->set[i >> 3] >> (i & 7)) & 1) {
-            if (*b < 0) *b = i;
-            n++;
-        }
-    return n;
+    *b = kit_pos_first(t->set);
+    return (int)kit_pos_count(t->set);
 }
 
 /* The shape every row shares: FIND / STMT / ASSIGN, forward, one REQUIRED

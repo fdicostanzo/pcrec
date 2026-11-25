@@ -296,7 +296,7 @@ plant_spec() {
     S3106) # p1: the `findable` column ignored (kit_run_member's FINDABLE candidates
         # read as every position): the scan lands on a WIDE position where one is
         # lighter than every findable one (F24's sites)
-        echo 'window.c@@        if (cand == KIT_CAND_EXACT ? count(set) != 1 : !kit_pos_spelled(set)) continue;@@        if (cand == KIT_CAND_EXACT && count(set) != 1) continue;   /* SABOTAGE S3106 */' ;;
+        echo 'window.c@@        if (cand == KIT_CAND_EXACT ? kit_pos_count(set) != 1 : !kit_pos_spelled(set)) continue;@@        if (cand == KIT_CAND_EXACT && kit_pos_count(set) != 1) continue;   /* SABOTAGE S3106 */' ;;
     S3107) # p2: the decline row PD deleted: a no-findable run on an OPTIONAL route
         # reaches P3, which names no scan-less reply
         echo 'finder.c@@    { "PD", FD_PRES, KN_P, SF_RUN_NOSCAN, 0,@@#if 0   /* SABOTAGE S3107 */\n    { "PD", FD_PRES, KN_P, SF_RUN_NOSCAN, 0,'

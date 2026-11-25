@@ -11,5 +11,5 @@ SAB_REACH='"$PCREC" --features all -fmemfn-simd=x86-64-v3 -p rx -o - --pattern "
 SAB_REACH_EXPECT='    return rx_mf1_vs0__w32_b(p + (16 - 16));'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (in_set(w->set[st->i], x)) {'
-SAB_AFTER='        if (in_set(w->set[st->i], x) && ({ unsigned y_ = x + 1; while (y_ < 256 && !in_set(w->set[st->i], y_)) y_++; y_ < 256; })) {   /* SABOTAGE S3525 */'
+SAB_BEFORE='        if (kit_pos_in(w->set[st->i], x)) {'
+SAB_AFTER='        if (kit_pos_in(w->set[st->i], x) && ({ unsigned y_ = x + 1; while (y_ < 256 && !kit_pos_in(w->set[st->i], y_)) y_++; y_ < 256; })) {   /* SABOTAGE S3525 */'

@@ -228,60 +228,6 @@ typedef struct {
     char            path[16];
 } wf_dec;
 
-static int in_set(const uint8_t s[32], unsigned b) { return s[b >> 3] >> (b & 7) & 1; }
-
-static unsigned count(const uint8_t s[32])
-{
-    unsigned n = 0;
-    for (unsigned i = 0; i < 32; i++) n += (unsigned)__builtin_popcount(s[i]);
-    return n;
-}
-
-/* 1: one member (*a); 2: a two-member cube, members *a < *b differing in one
- * bit; 0: neither. */
-static int shape(const uint8_t s[32], int *a, int *b)
-{
-    int m[3], k = 0;
-    for (unsigned x = 0; x < 256 && k < 3; x++)
-        if (in_set(s, x)) m[k++] = (int)x;
-    if (k == 1) { *a = m[0]; *b = -1; return 1; }
-    if (k == 2 && __builtin_popcount((unsigned)(m[0] ^ m[1])) == 1) {
-        *a = m[0]; *b = m[1];
-        return 2;
-    }
-    return 0;
-}
-
-/* THE ONE SPELLING ACCESSOR (kit.h): the position's class by shape(). */
-kit_pos_class kit_pos_class_of(const uint8_t set[32])
-{
-    int a, b;
-    switch (shape(set, &a, &b)) {
-    case 1:  return KIT_POS_ONE;
-    case 2:  return KIT_POS_CUBE;
-    default: return KIT_POS_WIDE;
-    }
-}
-
-/* 1 iff the position has a (T, K) spelling: one member or a cube (kit.h). */
-int kit_pos_spelled(const uint8_t set[32])
-{
-    return kit_pos_class_of(set) != KIT_POS_WIDE;
-}
-
-/* The two members of a two-byte set, ascending (any two: PAIR's stop). */
-static void two(const uint8_t s[32], int m[2])
-{
-    int k = 0;
-    for (unsigned x = 0; x < 256 && k < 2; x++)
-        if (in_set(s, x)) m[k++] = (int)x;
-}
-
-static int full(const uint8_t s[32])
-{
-    for (unsigned i = 0; i < 32; i++) if (s[i] != 0xFF) return 0;
-    return 1;
-}
 
 static wf_pos *pos_at(wf_alt *m, int32_t off)
 {
@@ -403,7 +349,7 @@ static int walked(const mf_walt *a, unsigned i)
  * it would be lost: §1.2 states every walked offset core). */
 static int scan_ok(const mf_walt *a, unsigned i)
 {
-    return walked(a, i) && a->spans[i].core_len && count(a->spans[i].set[0]) == 1;
+    return walked(a, i) && a->spans[i].core_len && kit_pos_count(a->spans[i].set[0]) == 1;
 }
 
 /* 1 iff position `p` lies inside a stated run stretch: one member or a cube,
@@ -411,7 +357,7 @@ static int scan_ok(const mf_walt *a, unsigned i)
 static int in_stretch(const wf_pos *p)
 {
     int a, b;
-    return p->multi && shape(p->set, &a, &b);
+    return p->multi && kit_pos_shape(p->set, &a, &b);
 }
 
 /* THE CANDIDATE BUILDER: alternative `alt`'s C-meet into `m`, then its
@@ -424,21 +370,21 @@ static void cands(const mf_walt *alt, const uint32_t *rate, wf_alt *m, wf_pos *s
         if (!p->present) continue;
         p->mass = kit_mass(rate, p->set, 1, KIT_MASS_SUM);
         p->stretch = (uint8_t)in_stretch(p);
-        p->stop_ok = p->core && !full(p->set);
+        p->stop_ok = p->core && !kit_pos_full(p->set);
         m->any_stop |= p->stop_ok;
-        m->any_empty |= p->core && !count(p->set);
+        m->any_empty |= p->core && !kit_pos_count(p->set);
     }
     m->f0 = f0_of(alt);
     if (m->f0 >= 0) {
         m->f0_mass = kit_mass(rate, alt->spans[m->f0].set[0], 1, KIT_MASS_CAP);
-        m->f0_members = count(alt->spans[m->f0].set[0]);
+        m->f0_members = kit_pos_count(alt->spans[m->f0].set[0]);
     }
     for (unsigned i = 0; i < alt->nspan; i++) {
         if (!walked(alt, i)) continue;
         wf_walk *w = &m->walk[m->nwalk++];
         w->off = alt->spans[i].start;
         w->mass = kit_mass(rate, alt->spans[i].set[0], 1, KIT_MASS_CAP);
-        w->members = count(alt->spans[i].set[0]);
+        w->members = kit_pos_count(alt->spans[i].set[0]);
         w->scan = (uint8_t)scan_ok(alt, i);
         m->any_scan |= w->scan;
     }
@@ -617,7 +563,7 @@ static void a_parked_choose(wf_x *x)
     m->has_stop = 1;
     m->stop = 0;
     /* `base`: the parked scan priced by k0's count, not by B's form (§2.1) */
-    m->cost = model_cost(count(k0) == 1 ? COST(C_MEMCHR) : COST(C_BITMAP),
+    m->cost = model_cost(kit_pos_count(k0) == 1 ? COST(C_MEMCHR) : COST(C_BITMAP),
                          kit_mass(x->d->rate, k0, 1, KIT_MASS_CAP),
                          0, PPM);
     m->priced = 1;
@@ -951,7 +897,7 @@ kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src,
     for (unsigned j = 0; j < n; j++) {
         uint8_t buf[32];
         const uint8_t *set = at(src, j, buf);
-        if (cand == KIT_CAND_EXACT ? count(set) != 1 : !kit_pos_spelled(set)) continue;
+        if (cand == KIT_CAND_EXACT ? kit_pos_count(set) != 1 : !kit_pos_spelled(set)) continue;
         kit_pick c = { (int)j, (int32_t)j, kit_mass(rate, set, 1, KIT_MASS_SUM) };
         if (after && !kit_pick_takes(&c, after->mass, tie, after->pos))
             continue;                   /* ranked at or before `after` */
@@ -1061,7 +1007,7 @@ static void bound_by(wf_dec *d, int yes)
     const wf_alt *m = chosen(d);
     for (unsigned i = d->np; i-- > 0;) {
         const wf_pos *p = &m->p[d->poff[i] - WF_LO];
-        if (full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);
+        if (kit_pos_full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);
     }
 }
 
@@ -1090,7 +1036,7 @@ static int tested_elsewhere(const wf_dec *d, int32_t o)
         if ((int)i == m->run || sp->verify != MF_VERIFY_YES || o < sp->start ||
             o >= sp->start + sp->len)
             continue;
-        if (!full(sp->set[o - sp->start])) return 1;
+        if (!kit_pos_full(sp->set[o - sp->start])) return 1;
     }
     return 0;
 }
@@ -1154,7 +1100,7 @@ static void c_run(wf_dec *d)
                 const wf_pos *p = &m->p[o - WF_LO], *q = &m->p[o - 1 - WF_LO];
                 int a, b;
                 join = !p->one_pos && !q->one_pos &&
-                       shape(rd_set(d, p), &a, &b) && shape(rd_set(d, q), &a, &b);
+                       kit_pos_shape(rd_set(d, p), &a, &b) && kit_pos_shape(rd_set(d, q), &a, &b);
                 int same = 0;       /* both inside ONE stated span of >= 2 */
                 for (unsigned k = 0; join && !same && k < m->alt->nspan; k++) {
                     const mf_wspan *sp = &m->alt->spans[k];
@@ -1248,7 +1194,7 @@ static void trace_cands(const wf_dec *d, const gate_tctx *tm)
             const wf_pos *p = &m->p[k];
             if (!p->present) continue;
             gate_cand c = { .src = GATE_CAND_POS, .alt = ai, .off = (int32_t)k + WF_LO,
-                            .members = count(p->set), .mass = p->mass, .core = p->core,
+                            .members = kit_pos_count(p->set), .mass = p->mass, .core = p->core,
                             .stop_ok = p->stop_ok, .stretch = p->stretch };
             for (unsigned i = 0; i < m->nwalk; i++) c.walked |= m->walk[i].off == c.off;
             c.key = m->has_stop && m->stop == c.off;
@@ -1585,7 +1531,7 @@ static int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb)
     int terms = 0, neg_only = 1;
     for (unsigned i = 0; i < w->n; i++) {
         if (!w->core[i]) return 0;
-        if (full(w->set[i])) continue;      /* the stop's own set, the whole alphabet */
+        if (kit_pos_full(w->set[i])) continue;      /* the stop's own set, the whole alphabet */
         if (!terms || w->off[i] > t) t = w->off[i];
         if (!terms || w->off[i] < tlo) tlo = w->off[i];
         terms = 1;
@@ -1595,7 +1541,7 @@ static int legacy_ok(const wf_dec *d, const struct wf_plan *w, unsigned *eb)
     /* one term per compare at most: bounded by the positions, so a plan of
        more positions than a predicate holds terms stays the floor's */
     unsigned np = 0;
-    for (unsigned i = 0; i < w->n; i++) np += !full(w->set[i]);
+    for (unsigned i = 0; i < w->n; i++) np += !kit_pos_full(w->set[i]);
     if (np > MF_MAX_TERM) return 0;
     /* the bound past the terms is the range's end (`end_back`), at 1 only;
        inside the terms the core terms imply it; below them none expresses it */
@@ -1629,7 +1575,7 @@ static int run_bytes(const mf_art *art, kit_pos_at *at, const void *src, unsigne
         if (!kit_pos_spelled(set))
             return kit_fail((mf_art *)art, "window family: a RUN term's position %u has no "
                             "(T, K) spelling (one member or a two-member cube)", i);
-        if (shape(set, &a, &b) == 2) {
+        if (kit_pos_shape(set, &a, &b) == 2) {
             run[i - from] = (uint8_t)a;
             mask[i - from] = (uint8_t)~(a ^ b);
             *exact = 0;
@@ -1701,7 +1647,7 @@ static void translate(const wf_dec *d, const struct wf_plan *w, unsigned eb, wf_
     unsigned hint_at = 0;               /* the plan_hint term's first position */
     /* the terms: each plan compare (pterm) and the stop, ascending */
     for (unsigned i = 0; i < w->n;) {
-        if (full(w->set[i])) { i++; continue; }
+        if (kit_pos_full(w->set[i])) { i++; continue; }
         unsigned j = i + 1;
         int grouped = 0;
         if (in_plan(d, w->off[i])) {
@@ -2072,7 +2018,7 @@ static int run_group_ok(const struct wf_plan *w, unsigned from, unsigned to)
 {
     int a, b;
     for (unsigned i = from; i < to; i++)
-        if (!w->core[i] || !shape(w->set[i], &a, &b)) return 0;
+        if (!w->core[i] || !kit_pos_shape(w->set[i], &a, &b)) return 0;
     return 1;
 }
 
@@ -2169,7 +2115,7 @@ static void hors_table(const struct wf_plan *w, int32_t wlo, int32_t whi, uint8_
         for (; whi - t >= wlo && t < 255; t++) {
             int tested = 0, in = 0;
             for (unsigned i = 0; i < w->n; i++)
-                if (w->off[i] == whi - t) { tested = 1; in = in_set(w->set[i], b); }
+                if (w->off[i] == whi - t) { tested = 1; in = kit_pos_in(w->set[i], b); }
             if (!tested || in) break;
         }
         sh[b] = (uint8_t)t;
@@ -2621,7 +2567,7 @@ static int wf_find_decide(const mf_art *art, mf_arena *al, const wf_dec *d,
     fx->fn = fn;
     /* a full-set stop (A-parked's k0 of every byte) is no find: C-bound's
        case, the floor's */
-    if (!m->has_stop || w->stop_ix < 0 || full(w->set[w->stop_ix])) return 0;
+    if (!m->has_stop || w->stop_ix < 0 || kit_pos_full(w->set[w->stop_ix])) return 0;
     const mf_site *s = d->s;
     wf_facts f = { s, m->alt };
     fd_stop st = { .set = w->set[w->stop_ix], .off = w->off[w->stop_ix], .rate = d->rate,
@@ -4101,7 +4047,7 @@ static int wf_b_memchr(wf_rc *rc, kb *b, const char *p, int32_t d)
 {
     const struct wf_plan *w = rc->w;
     int a, x;
-    shape(w->set[w->stop_ix], &a, &x);
+    kit_pos_shape(w->set[w->stop_ix], &a, &x);
     kb_puts(b, "{ ");
     wf_b_search(rc, b, p, d, a);
     kb_printf(b, "if (!%s) break; %s = (size_t)((const unsigned char *)%s - %s)",
@@ -4131,7 +4077,7 @@ static int wf_b_pair(wf_rc *rc, kb *b, const char *p, int32_t d)
 {
     const struct wf_plan *w = rc->w;
     int m[2];
-    two(w->set[w->stop_ix], m);
+    kit_pos_two(w->set[w->stop_ix], m);
     const ofs_pair t = { rc->S, rc->N, rc->HA, rc->HB, rc->WA, rc->WB, rc->E, rc->Q, rc->C, p,
                          "break", "", "", " " };
     kb_printf(b, "if (%s >= %s) break; ", p, rc->N);
@@ -4397,7 +4343,7 @@ static int vs_w32_block(wf_rc *rc, const struct wf_stretch *st, const char *blk,
     /* the nibble tables of the stretch's set (spike708.py nibble_tables) */
     uint8_t lo_t[16] = { 0 }, hi_t[16] = { 0 };
     for (unsigned x = 0; x < 256; x++)
-        if (in_set(w->set[st->i], x)) {
+        if (kit_pos_in(w->set[st->i], x)) {
             if (x >> 4 < 8) lo_t[x & 15] |= (uint8_t)(1u << (x >> 4));
             else            hi_t[x & 15] |= (uint8_t)(1u << ((x >> 4) - 8));
         }

@@ -612,8 +612,7 @@ static const char *pres_run_check(const mf_site *s, unsigned i)
                "successful attempt holds the whole run inside the subject)";
     for (unsigned j = 0; j < w->len; j++) {
         if (w->table_ref[j]) return "a run presence position offers no table (`table_ref` 0)";
-        unsigned m = 0;
-        for (unsigned b = 0; b < 32; b++) m += (unsigned)__builtin_popcount(w->set[j][b]);
+        unsigned m = kit_pos_count(w->set[j]);
         if (!m)
             return "a run presence position states the EMPTY set (the span would never hold, "
                    "D187)";
@@ -682,8 +681,7 @@ const char *kit_presence_check(const mf_site *s)
         if (t->kind != MF_T_SET)
             return "a member presence span is ONE SET term (MF_SITE_ABI 27: the run is "
                    "stated in set form, `nterm` 0, never as a RUN term)";
-        unsigned m = 0;
-        for (unsigned b = 0; b < 32; b++) m += (unsigned)__builtin_popcount(t->set[b]);
+        unsigned m = kit_pos_count(t->set);
         if (m != 1) return "a SET presence span is ONE member (PR-5: unpicked)";
         if (p->member_order == 0)
             return "a member presence span leaves `member_order` UNSTATED (0)";
@@ -714,15 +712,13 @@ static int part_is_byte(const mf_pred *p, int b, mf_need need)
         p->need != need)
         return 0;
     for (unsigned x = 0; x < 256; x++)
-        if ((p->term[0].set[x >> 3] >> (x & 7) & 1) != ((int)x == b)) return 0;
+        if (kit_pos_in(p->term[0].set, x) != ((int)x == b)) return 0;
     return 1;
 }
 
 static int span_byte(const mf_pred *p)
 {
-    for (unsigned x = 0; x < 256; x++)
-        if (p->term[0].set[x >> 3] >> (x & 7) & 1) return (int)x;
-    return -1;
+    return kit_pos_first(p->term[0].set);
 }
 
 static const char *pres_layout_check(const mf_art *art, const mf_site *s, const mf_class *c)

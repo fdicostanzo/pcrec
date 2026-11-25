@@ -182,7 +182,7 @@ plant_spec() {
         echo 'window.c@@        w->core[i] = (uint8_t)rd_core(d, p);@@        w->core[i] = (uint8_t)(rd_core(d, p) \&\& i + 1 < n);' ;;
     S1405) # an empty meet inside a core not sent to the floor row
         # (re-anchored at span_pick 1d's cands, the one candidate builder: A-empty's fact is set there)
-        echo 'window.c@@        m->any_empty |= p->core \&\& !count(p->set);@@        m->any_empty |= 0;' ;;
+        echo 'window.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
     S1406) # C-pin splitting the stretch: the pinned positions not one compare
         echo 'window.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
     S1407) # an untested offset claimed: the class proves one past each tested position
@@ -225,11 +225,11 @@ plant_spec() {
     S1427) # code review r1 C13: the walk's set short one entry (B-walk tests the stop's set
         # less its highest member, a set of two or more), so a candidate whose stop byte is
         # that member is walked past
-        echo 'window.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& count(t) > 1;) if (in_set(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
+        echo 'window.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& kit_pos_count(t) > 1;) if (kit_pos_in(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
     S1428) # code review r1 C13: Table B's PAIR in the loop (B-pair) with one stream dropped:
         # both streams search the stop's first byte (re-aimed at code review r2 R2-6: B-pair's
         # members, handed to the shared renderer)
-        echo 'window.c@@    two(w->set[w->stop_ix], m);@@    two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
+        echo 'window.c@@    kit_pos_two(w->set[w->stop_ix], m);@@    kit_pos_two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
     S1429) # code review r1 C13: PAIR through the offset-skip function (B-fn; fn-pair's body,
         # the native sites' too) with its second stream searching the first member
         # (re-aimed at code review r2 R2-6: fn-pair's members, handed to the shared renderer)
@@ -255,7 +255,7 @@ plant_spec() {
         # (the kit manager's wsc3 ruling 1: such a position is the bound alone)
         # (re-anchored at span_pick 1d, which made C-bound an applied step: bound_by; the
         # plant drops the verify-YES case, C-bound-floor still drops its own)
-        echo 'window.c@@        if (full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
+        echo 'window.c@@        if (kit_pos_full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& kit_pos_full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
     S1549) # the sp1e review's F1: D-hors's `core` contract the opposite (CM(NOCORE)), the
         # contract fd_find's gate_in now reaches (it states the window family's facts): D-hors
         # refuses every E-find stop, whose core the alternative states, so no site resumes by

@@ -77,7 +77,7 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
     unsigned long long m = 0, k = 0;
     for (unsigned i = 0; i < n; i++, set += 32)
         for (unsigned b = 0; b < 256; b++)
-            if (set[b >> 3] >> (b & 7) & 1) { k++; if (rate) m += rate[b]; }
+            if (kit_pos_in(set, b)) { k++; if (rate) m += rate[b]; }
     uint32_t t = rate ? (uint32_t)m : (uint32_t)(k * 1000000u / 256u);
     return cap == KIT_MASS_CAP && t > 1000000u ? 1000000u : t;
 }
@@ -92,16 +92,10 @@ void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32])
 
 /* ---- the spans ---------------------------------------------------------------- */
 
-static int set_first_member(const uint8_t set[32])
-{
-    for (unsigned b = 0; b < 256; b++)
-        if (set[b >> 3] >> (b & 7) & 1) return (int)b;
-    return -1;
-}
 
 static int one_byte(const mf_term *t)
 {
-    return set_first_member(t->set);
+    return kit_pos_first(t->set);
 }
 
 /* A member span's key under the TIE table's presence-member row. */
@@ -188,12 +182,6 @@ static void stretch_window(const uint32_t *rate, kit_pos_at *at, const void *src
     r->ver_len = MF_PRES_WINDOW;
 }
 
-static int one_member(const uint8_t set[32])
-{
-    unsigned m = 0;
-    for (unsigned i = 0; i < 32; i++) m += (unsigned)__builtin_popcount(set[i]);
-    return m == 1;
-}
 
 /* The maximal stretch of exact (one-member) positions around the scan
  * (the window site's verify-NO run, today's run-pinned compare). */
@@ -203,8 +191,8 @@ static void stretch_exact(const uint32_t *rate, kit_pos_at *at, const void *src,
     (void)rate;
     uint8_t buf[32];
     unsigned lo = r->scan, hi = (unsigned)r->scan + 1;
-    while (lo > 0 && one_member(at(src, lo - 1, buf))) lo--;
-    while (hi < n && one_member(at(src, hi, buf))) hi++;
+    while (lo > 0 && kit_pos_count(at(src, lo - 1, buf)) == 1) lo--;
+    while (hi < n && kit_pos_count(at(src, hi, buf)) == 1) hi++;
     r->ver_lo = (uint16_t)lo;
     r->ver_len = (uint16_t)(hi - lo);
 }
@@ -342,7 +330,7 @@ void kit_pres_picks(const mf_art *art, const mf_site *s, const mf_pres_proof *pr
        set's pick leads, the proof's `run` not required: part_d.md §2.4
        item 2 [r2pd P3]) */
     {
-        int lead = rsc && one_member(rs->set[rr.scan]) ? set_first_member(rs->set[rr.scan]) : q;
+        int lead = rsc && kit_pos_count(rs->set[rr.scan]) == 1 ? kit_pos_first(rs->set[rr.scan]) : q;
         int dom;
         if (!proof || proof->byte < 0) dom = 0;
         else if (rsc && !proof->run) dom = 0;

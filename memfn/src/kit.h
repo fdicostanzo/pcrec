@@ -460,6 +460,22 @@ typedef enum { KIT_POS_WIDE, KIT_POS_ONE, KIT_POS_CUBE } kit_pos_class;
 #define kit_pos_spelled  MF_NS(kit_pos_spelled)
 kit_pos_class kit_pos_class_of(const uint8_t set[32]);
 int kit_pos_spelled(const uint8_t set[32]);
+/* THE SET FAMILY (kit_pos.c; ARV-5, H3): a position's membership, member
+ * count, least member (-1: empty), shape (1: one member *a; 2: a two-member
+ * cube *a < *b; 0: neither), two members ascending, and fullness. Kit-wide
+ * by H3 whatever its callers today (window_split.md §10's exception). */
+#define kit_pos_in    MF_NS(kit_pos_in)
+#define kit_pos_count MF_NS(kit_pos_count)
+#define kit_pos_first MF_NS(kit_pos_first)
+#define kit_pos_shape MF_NS(kit_pos_shape)
+#define kit_pos_two   MF_NS(kit_pos_two)
+#define kit_pos_full  MF_NS(kit_pos_full)
+int kit_pos_in(const uint8_t s[32], unsigned b);
+unsigned kit_pos_count(const uint8_t s[32]);
+int kit_pos_first(const uint8_t s[32]);
+int kit_pos_shape(const uint8_t s[32], int *a, int *b);
+void kit_pos_two(const uint8_t s[32], int m[2]);
+int kit_pos_full(const uint8_t s[32]);
 
 /* THE RUN DECISION (presence.c; R-38 K38-1, span_runs_sheet.md rev 1.3
  * §2.3): a run's scan position and the stretch its check verifies, ONE
