@@ -15,7 +15,7 @@
 # ANSWER-INVISIBLE: the run row's test is sound on class A too; the detector
 # is structural (prechecks §5.10's stamp expectation).
 SAB_ID="S1415-cpin-clause4-dropped"
-SAB_FILE="memfn/src/window.c"
+SAB_FILE="memfn/src/window_verify.c"
 SAB_SUITES="prechecks"
 SAB_DESC="the window family's C-pin no longer declines a plan that already tests all of R through its other spans (clause 4), so class A artifacts (whose offset-set selection already verifies the pinned run) move to run-pinned: keyword in|instanceof stamps run-pinned instead of offset-set"
 SAB_DOC_FIGURE="Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S1415."

@@ -375,6 +375,16 @@ int run_role(const mf_wspan *sp);
 int pinned_yes(const mf_wspan *sp);
 unsigned wf_extent(const mf_walt *alt);
 
+/* window_verify.c */
+#define c_plan MF_NS(c_plan)
+#define in_plan MF_NS(in_plan)
+#define member_opts MF_NS(member_opts)
+#define sets_at MF_NS(sets_at)
+void c_plan(wf_dec *d);
+int in_plan(const wf_dec *d, int32_t off);
+kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
+const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
+
 /* window_plan.c */
 #define offer_at MF_NS(offer_at)
 #define plan_of MF_NS(plan_of)
@@ -522,9 +532,6 @@ int wf_span_v(wf_rc *rc, kb *t, const struct wf_stretch *st);
 int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 
 /* window.c */
-#define in_plan MF_NS(in_plan)
-#define member_opts MF_NS(member_opts)
-#define sets_at MF_NS(sets_at)
 #define decide MF_NS(decide)
 #define reply_of MF_NS(reply_of)
 #define rows_hold MF_NS(rows_hold)
@@ -532,9 +539,6 @@ int wf_span_v_define(wf_rc *rc, const struct wf_stretch *st, mf_sink *out);
 #define wf_a_path MF_NS(wf_a_path)
 #define wf_a_is_model MF_NS(wf_a_is_model)
 #define wf_m_choose MF_NS(wf_m_choose)
-int in_plan(const wf_dec *d, int32_t off);
-kit_run_opts member_opts(const wf_dec *d, const mf_wspan *r);
-const uint8_t *sets_at(const void *src, unsigned j, uint8_t buf[32]);
 int decide(const mf_art *art, const mf_site *s, int quiet, mf_arena *al, wf_dec *d);
 void reply_of(const wf_dec *d, mf_wreply *out, const mf_rows *rows);
 int rows_hold(const wf_dec *d, const mf_rows *rows, int framed);

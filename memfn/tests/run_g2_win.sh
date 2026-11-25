@@ -171,7 +171,7 @@ plant_spec() {
         # (re-aimed at D172 S3: the guard moved into wf_pos_test, which the floor and E-find share)
         echo 'window_text.c@@        kb_printf(t, "(%s >= %s + %d \&\& ", rc->C, rc->FL, -d);\n        rc->used |= PARAM_FL;@@        kb_printf(t, "(");' ;;
     S1401) # C-run merging singletons: positions one-position spans cover grouped into one compare
-        echo 'window.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
+        echo 'window_verify.c@@                join = !p->one_pos \&\& !q->one_pos \&\&@@                join =' ;;
     S1402) # the MARGIN's direction flipped
         echo 'window.c@@    return l < r || (l == r \&\& kit_tie_reseeds(T_MARGIN));@@    return l > r || (l == r \&\& kit_tie_reseeds(T_MARGIN));' ;;
     S1403) # a tie flipped: A-mass at a set position to the HIGHER offset
@@ -184,7 +184,7 @@ plant_spec() {
         # (re-anchored at span_pick 1d's cands, the one candidate builder: A-empty's fact is set there)
         echo 'window_cands.c@@        m->any_empty |= p->core \&\& !kit_pos_count(p->set);@@        m->any_empty |= 0;' ;;
     S1406) # C-pin splitting the stretch: the pinned positions not one compare
-        echo 'window.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
+        echo 'window_verify.c@@                join = in_pinned(d, o) \&\& in_pinned(d, o - 1);@@                join = 0;' ;;
     S1407) # an untested offset claimed: the class proves one past each tested position
         # RE-ANCHORED 2026-11-16 (lane span4k, MF_CLASS_V 11): the class's rows are the caller's
         # storage `rows`, proof_n of them
@@ -255,7 +255,7 @@ plant_spec() {
         # (the kit manager's wsc3 ruling 1: such a position is the bound alone)
         # (re-anchored at span_pick 1d, which made C-bound an applied step: bound_by; the
         # plant drops the verify-YES case, C-bound-floor still drops its own)
-        echo 'window.c@@        if (kit_pos_full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& kit_pos_full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
+        echo 'window_verify.c@@        if (kit_pos_full(yes ? p->yset : rd_set(d, p))) plan_drop(d, d->poff[i]);@@        if (!yes \&\& kit_pos_full(rd_set(d, p))) plan_drop(d, d->poff[i]);' ;;
     S1549) # the sp1e review's F1: D-hors's `core` contract the opposite (CM(NOCORE)), the
         # contract fd_find's gate_in now reaches (it states the window family's facts): D-hors
         # refuses every E-find stop, whose core the alternative states, so no site resumes by
