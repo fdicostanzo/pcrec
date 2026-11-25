@@ -213,7 +213,7 @@ plant_spec() {
         # re-aimed at the S3 final review's HOUSE-7: d_hors_head writes the shared bound;
         # RE-AIMED 2026-11-24 (lane plantfix, FUW-12): d4b25d950 stored the probed index once,
         # `int ih = w->hix;`, kept in FROM because find_head holds the same bound line)
-        echo 'window.c@@    int ih = w->hix;\n    kb_printf(b, "if (!(%s)) break; ", bound);@@    int ih = w->hix;\n    kb_printf(b, "if (%s + %d > %s) break; ", rc->C, w->chi, rc->N);' ;;
+        echo 'window_find.c@@    int ih = w->hix;\n    kb_printf(b, "if (!(%s)) break; ", bound);@@    int ih = w->hix;\n    kb_printf(b, "if (%s + %d > %s) break; ", rc->C, w->chi, rc->N);' ;;
     # code review r1 C13 (S1424 was the S3 review's fix C plant, withdrawn with it: not reused)
     S1425) # code review r1 C13: D-hors's shift VALUE one too far (sh[b] + 1): a candidate
         # the window's last byte admits is skipped
@@ -225,11 +225,11 @@ plant_spec() {
     S1427) # code review r1 C13: the walk's set short one entry (B-walk tests the stop's set
         # less its highest member, a set of two or more), so a candidate whose stop byte is
         # that member is walked past
-        echo 'window.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& kit_pos_count(t) > 1;) if (kit_pos_in(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
+        echo 'window_find.c@@    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;@@    { uint8_t t[32]; memcpy(t, rc->w->set[rc->w->stop_ix], 32); for (unsigned x = 256; x-- > 0 \&\& kit_pos_count(t) > 1;) if (kit_pos_in(t, x)) { t[x >> 3] \&= (uint8_t)~(1u << (x \& 7)); break; } kb by; kb_init(\&by, rc->art->a); kb_printf(\&by, "%s[%s]", rc->S, p); kit_set_test(b, t, by.p); }' ;;
     S1428) # code review r1 C13: Table B's PAIR in the loop (B-pair) with one stream dropped:
         # both streams search the stop's first byte (re-aimed at code review r2 R2-6: B-pair's
         # members, handed to the shared renderer)
-        echo 'window.c@@    kit_pos_two(w->set[w->stop_ix], m);@@    kit_pos_two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
+        echo 'window_find.c@@    kit_pos_two(w->set[w->stop_ix], m);@@    kit_pos_two(w->set[w->stop_ix], m); m[1] = m[0];' ;;
     S1429) # code review r1 C13: PAIR through the offset-skip function (B-fn; fn-pair's body,
         # the native sites' too) with its second stream searching the first member
         # (re-aimed at code review r2 R2-6: fn-pair's members, handed to the shared renderer)
@@ -250,7 +250,7 @@ plant_spec() {
     S1543) # the S3 final review's EMIT-3: E-find's RAISE dropped (no expression floor):
         # with the test's lower half hoisted into it, a core position below the
         # candidate is read below the subject (layout L's guard page)
-        echo 'window.c@@    } else {\n        kb_printf(b, "if (%s < %d) %s = %d; ", rc->C, -w->clo, rc->C, -w->clo);\n    }@@    } else {\n    }' ;;
+        echo 'window_find.c@@    } else {\n        kb_printf(b, "if (%s < %d) %s = %d; ", rc->C, -w->clo, rc->C, -w->clo);\n    }@@    } else {\n    }' ;;
     S1410) # a full-set position tested: C-bound-yes keeps a verify-YES position whose meet is every byte
         # (the kit manager's wsc3 ruling 1: such a position is the bound alone)
         # (re-anchored at span_pick 1d, which made C-bound an applied step: bound_by; the
@@ -296,7 +296,7 @@ plant_spec() {
         echo 'window.c@@{ { E_GENERIC, WF_ST_RESTART, "S-restart", NULL }@@{ { E_GENERIC, 0, "S-restart", NULL }' ;;
     S2991) # plan_frame.md 3.0a (P): B-pair's loop-state slot emptied: the frontiers are
         # undeclared, so every B-pair site's text fails to compile (the pair census)
-        echo 'window.c@@    ofs_pair_decl(b, \&t);@@    (void)t;' ;;
+        echo 'window_find.c@@    ofs_pair_decl(b, \&t);@@    (void)t;' ;;
     S2986) # plan_frame.md 3.0a (K): the support table's SHIFT cell for HORS removed: Table S
         # answers ST-none for HORS on E-find, the renderable set drops it and T-FIND never
         # picks it (the hors census falls below its floor; no dense window gets a D-hors table)

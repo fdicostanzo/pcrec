@@ -1450,7 +1450,7 @@ WF_CT_E(ct_e_func, "E-func", CM(FUNC), CM(RETURN), CM(W_SUBJECT))
 WF_CT_E(ct_e_stmt, "E-stmt", CM(STMT), CM(ASSIGN) | CM(ON_MISS), MF_ANY)
 
 /* E-find's and the floor's contracts are their arms' (below). */
-static const gate_contract wf_find_ct, wf_floor_ct;
+static const gate_contract wf_floor_ct;
 
 /* (the rows' ids: kit.h's wf_frame_row) */
 /* THE ORDER (the kit manager's R1 ruling): the legacy rows first, so every
@@ -1845,23 +1845,9 @@ static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_ro
 }
 
 /* The pieces' C spellings (below, E-FIND's TEXT and the floor's). */
-static int  find_head(wf_rc *rc, kb *b, const char *bound);
-static int  d_hors_head(wf_rc *rc, kb *b, const char *bound);
-static int  stop_skip(const struct wf_plan *w);
-static int  hors_skip(const struct wf_plan *w);
-static int  wf_b_pair(wf_rc *rc, kb *b, const char *p, int32_t d);
-static int  wf_b_memchr(wf_rc *rc, kb *b, const char *p, int32_t d);
-static int  wf_b_walk(wf_rc *rc, kb *b, const char *p, int32_t d);
-static void b_pair_state(wf_rc *rc, kb *b);
 static void resume_next(const wf_rc *rc, kb *b);
-static void d_hors_next(const wf_rc *rc, kb *b);
-static int  d_hors_define(mf_art *art, const wf_rc *rc, mf_sink *out);
 static int  c_find_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
 static int  c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o);
-static int  wf_find_fn(wf_rc *rc, mf_sink *o);
-static int  b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc,
-                        mf_sink *out);
-static int  wf_find_expr(wf_rc *rc, mf_sink *o, int want_value);
 static int  wf_floor_expr(wf_rc *rc, mf_sink *o, int want_value);
 
 /* The selection's context an E-find renderer row's predicate reads (the
@@ -3147,7 +3133,7 @@ static const char *wf_nm(mf_art *art, uint32_t handle, const char *suffix)
     return b.p ? b.p : "mf";
 }
 
-static void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
+void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *h)
 {
     memset(rc, 0, sizeof *rc);
     rc->art = art;
@@ -3174,7 +3160,7 @@ static void wf_rc_init(wf_rc *rc, mf_art *art, uint32_t handle, const mf_hooks *
 }
 
 /* Writes `b`'s text to sink `o`: 0, or -1 (out of memory) recorded. */
-static int wf_put(mf_art *art, mf_sink *o, kb *b)
+int wf_put(mf_art *art, mf_sink *o, kb *b)
 {
     if (b->oom) return kit_fail(art, "window family: out of memory");
     if (b->p) o->puts(o->u, b->p);
@@ -3190,7 +3176,7 @@ void wf_at(kb *b, const char *c, int32_t k)
 }
 
 /* Position i's membership test of the byte `bx` (C text): C-table or C-own. */
-static int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx)
+int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx)
 {
     const struct wf_plan *w = rc->w;
     if (w->table[i]) {
@@ -3208,7 +3194,7 @@ static int wf_member_of(wf_rc *rc, kb *b, unsigned i, const char *bx)
 }
 
 /* Position i's membership test of its byte, `S[C + off]`. */
-static int wf_member(wf_rc *rc, kb *b, unsigned i)
+int wf_member(wf_rc *rc, kb *b, unsigned i)
 {
     kb byte;
     kb_init(&byte, rc->art->a);
@@ -3220,7 +3206,7 @@ static int wf_member(wf_rc *rc, kb *b, unsigned i)
 
 /* THE HOISTED CORE BOUND's upper half, the candidate loop's condition:
  * `C + chi < N` (the largest core offset), or `C <= N` with none >= 0. */
-static void wf_bound(const wf_rc *rc, kb *cond)
+void wf_bound(const wf_rc *rc, kb *cond)
 {
     const struct wf_plan *w = rc->w;
     if (w->ncore && w->chi >= 0) {
@@ -3402,7 +3388,7 @@ static int c_floor_test(wf_rc *rc, kb *t, kb *cond, mf_sink *o)
 
 /* The statement expression's head: `({ ` and the hooks as locals, the
  * subject where `s` is read and the floor's F where `fl` is. */
-static void wf_open(const wf_rc *rc, kb *e, int s, int fl)
+void wf_open(const wf_rc *rc, kb *e, int s, int fl)
 {
     const mf_hooks *h = rc->h;
     kb_puts(e, "({ ");
@@ -3412,14 +3398,14 @@ static void wf_open(const wf_rc *rc, kb *e, int s, int fl)
 }
 
 /* The candidate loop's state: the candidate C from LO, the found flag F. */
-static void wf_cand(const wf_rc *rc, kb *e)
+void wf_cand(const wf_rc *rc, kb *e)
 {
     kb_printf(e, "size_t %s = %s; int %s = 0; ", rc->C, rc->LO, rc->F);
 }
 
 /* Its tail: the first candidate or `miss` (`want_value`), else whether one
  * exists. */
-static void wf_close(const wf_rc *rc, kb *e, int want_value)
+void wf_close(const wf_rc *rc, kb *e, int want_value)
 {
     if (want_value) kb_printf(e, "%s ? %s : (%s); })", rc->F, rc->C, kit_miss(rc->h));
     else            kb_printf(e, "%s; })", rc->F);
@@ -3462,7 +3448,7 @@ static void wf_nonempty(const wf_rc *rc, kb *b)
 
 /* Refuses a use missing a hook the family's text reads: `s`, `n`, `lo`, and
  * `floor` under an expression floor. 0, or -1 recorded. */
-static int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r)
+int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r)
 {
     if (!h || !h->s || !h->n || !h->lo)
         return kit_fail(art, "window floor: a use needs the `s`, `n` and `lo` hooks");
@@ -3475,7 +3461,7 @@ static int wf_need(mf_art *art, const mf_hooks *h, const site_rec *r)
  * refusal): ON_MISS, `if ([nonempty && ]!found) { on_miss }`; ASSIGN,
  * `result = value;` then the on_miss test, under NOP's nonempty guard. The
  * search is `expr`'s statement expression. */
-static int wf_frame(wf_rc *rc, const mf_site *s, const char *who,
+int wf_frame(wf_rc *rc, const mf_site *s, const char *who,
                     int (*expr)(wf_rc *rc, mf_sink *o, int want_value), mf_sink *o)
 {
     mf_art *art = rc->art;
@@ -3588,329 +3574,12 @@ static int wf_floor_use(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink
     return kit_flush(art, &b, out, "mf_use");
 }
 
-/* ---- E-FIND's TEXT (D172 S3; window_site.md §2 phase 2) ---------------------
- *
- * The floor's candidate loop with the stop's FIND at its head, in the
- * floor's STMT frame (wf_frame; E-find's contract is STMT/ASSIGN), its
- * search one statement expression:
- *
- *   ({ S, N, LO[, FL]; size_t C = LO; int F = 0;[ B's state;][ RAISE;]
- *      for (;;) { B; if (!(BOUND)) break; if (TEST) { F = 1; break; } C++; }
- *      F ? C : miss; })
- *
- *   RAISE  where a core offset is < 0: C raised to the bound's lower half
- *          (`|clo|`, or F + |clo| under an expression floor), ONCE: every
- *          resume only moves C forward, so the TEST drops the lower half
- *          and a stop below the candidate reads at or past max(F, 0).
- *
- *   B      the FIND of the stop d*: Table B's pick, by its renderer row
- *          (ren_search). B-memchr (LIBC, D1; LIBC_BACK, D1c): one `memchr`
- *          for the stop's byte from C + d*, a miss leaving the loop.
- *          B-walk (WALK, R7w or D1w): C advanced while the byte at C + d*
- *          lies inside the subject and outside the stop's set (C-table or
- *          C-own). B-pair (PAIR): fn-pair's two `memchr` streams, one per
- *          byte of the stop's two-member set, each kept as its frontier
- *          (`ha`, `hb`, raised to C + d* once it passes them) and searched
- *          in bounded look-aheads, the lower frontier first (kit.h's
- *          ofs_pair); C becomes the nearer hit less d*, a miss on both
- *          leaving the loop. A stop below the candidate
- *          (d* < 0, a FAILS before-side; never PAIR's) is a core offset, so
- *          RAISE placed C + d* at or past max(F, 0). Each way C becomes the
- *          first candidate at or past C whose stop byte holds.
- *   BOUND  the floor's hoisted core bound, upper half (`C + chi < N`, or
- *          `C <= N` where no core offset is >= 0); the stop is a core
- *          position, so a find past the subject fails it too.
- *   TEST   the floor's test less the stop where C-stop dropped it (B proved
- *          it): wf_test_to, a C-run stretch as ONE run compare (runcmp.c's
- *          rows).
- *   C++    the resume, C + 1 (resume_next).
- * Under D-HORS (T-FIND's first row; B-hors) B is replaced: BOUND first, then
- * the window's last position `hl` probed into `b`; a byte outside its tested
- * set resumes at C + sh[b] at once, and so does a candidate whose TEST fails
- * (TEST less the probed position, which the probe proved). sh[] is a
- * file-scope table the define writes.
- * Under B-FN (PAIR, where the plan IS the offset-skip function's predicate)
- * B, C and the resume are that function's (ofsskip.c: fn-pair's body, and its
- * PREFIX SIMD rows under -fmemfn-simd), defined at file scope as
- * `<prefix>_mf<handle>_ofsskip` (pcrec's FUNC suffix for that function, the
- * one D155's routing rule reads); the expression is its call, `n` read as
- * the miss. Every name is `<prefix>_mf<handle>_*`, as the floor's. */
 
 /* `w`'s index of offset `o`, or -1. */
 static int plan_ix(const struct wf_plan *w, int32_t o)
 {
     for (unsigned i = 0; i < w->n; i++) if (w->off[i] == o) return (int)i;
     return -1;
-}
-
-/* The declaration `const void *Q = P < N ? memchr(S + P, byte, N - P) : 0;`,
- * P = `p` (C + d). */
-static void wf_b_search(const wf_rc *rc, kb *b, const char *p, int32_t d, int byte)
-{
-    kb_printf(b, "const void *%s = %s < %s ? memchr(%s + %s, %d, %s - %s%s%s) : 0; ",
-              rc->Q, p, rc->N, rc->S, p, byte, rc->N, d ? "(" : "", p, d ? ")" : "");
-}
-
-/* B-memchr (LIBC, LIBC_BACK). */
-static int wf_b_memchr(wf_rc *rc, kb *b, const char *p, int32_t d)
-{
-    const struct wf_plan *w = rc->w;
-    int a, x;
-    kit_pos_shape(w->set[w->stop_ix], &a, &x);
-    kb_puts(b, "{ ");
-    wf_b_search(rc, b, p, d, a);
-    kb_printf(b, "if (!%s) break; %s = (size_t)((const unsigned char *)%s - %s)",
-              rc->Q, rc->C, rc->Q, rc->S);
-    if (d > 0)      kb_printf(b, " - %d", d);
-    else if (d < 0) kb_printf(b, " + %d", -d);
-    kb_puts(b, "; } ");
-    rc->art->includes |= MF_INC_STRING_H;
-    return mf_art_note_libc(rc->art, "memchr");
-}
-
-/* B-walk (WALK). */
-static int wf_b_walk(wf_rc *rc, kb *b, const char *p, int32_t d)
-{
-    (void)d;
-    kb_printf(b, "while (%s < %s && !(", p, rc->N);
-    if (wf_member(rc, b, (unsigned)rc->w->stop_ix)) return -1;
-    kb_printf(b, ")) %s++; ", rc->C);
-    return 0;
-}
-
-/* B-pair (PAIR): the PAIR leapfrog (ofsskip.c's ofs_pair_text, fn-pair's
- * own text) over the stop's two bytes, on one line of the loop: a search
- * position past the subject leaves first (no candidate's stop lies there),
- * then C is the nearer hit less d*. */
-static int wf_b_pair(wf_rc *rc, kb *b, const char *p, int32_t d)
-{
-    const struct wf_plan *w = rc->w;
-    int m[2];
-    kit_pos_two(w->set[w->stop_ix], m);
-    const ofs_pair t = { rc->S, rc->N, rc->HA, rc->HB, rc->WA, rc->WB, rc->E, rc->Q, rc->C, p,
-                         "break", "", "", " " };
-    kb_printf(b, "if (%s >= %s) break; ", p, rc->N);
-    ofs_pair_text(b, &t, m, d);
-    rc->art->includes |= MF_INC_STRING_H;
-    return mf_art_note_libc(rc->art, "memchr");
-}
-
-/* B-pair's LOOP STATE (its search renderer row's, before RAISE): the two
- * frontiers and their look-ahead widths (ofsskip.c's ofs_pair_decl). */
-static void b_pair_state(wf_rc *rc, kb *b)
-{
-    const ofs_pair t = { .ha = rc->HA, .hb = rc->HB, .wa = rc->WA, .wb = rc->WB };
-    ofs_pair_decl(b, &t);
-    kb_puts(b, " ");
-}
-
-/* B: the stop's FIND by its search renderer row (B-pair, B-memchr, B-walk). */
-static int wf_find_b(wf_rc *rc, kb *b)
-{
-    const struct wf_plan *w = rc->w;
-    int32_t d = w->off[w->stop_ix];
-    kb at;
-    kb_init(&at, rc->art->a);
-    wf_at(&at, rc->C, d);
-    return w->srch->find(rc, b, at.p ? at.p : rc->C, d);
-}
-
-/* RAISE (the header's): C to the bound's lower half, before the loop, where
- * a core offset is < 0. */
-static void wf_raise(wf_rc *rc, kb *b)
-{
-    const struct wf_plan *w = rc->w;
-    if (!w->ncore || w->clo >= 0) return;
-    if (w->wfloor == MF_WFLOOR_EXPR) {
-        kb_printf(b, "if (%s < %s + %d) %s = %s + %d; ", rc->C, rc->FL, -w->clo, rc->C, rc->FL,
-                  -w->clo);
-        rc->used |= PARAM_FL;
-    } else {
-        kb_printf(b, "if (%s < %d) %s = %d; ", rc->C, -w->clo, rc->C, -w->clo);
-    }
-}
-
-/* 1 iff E-find's text reads F (an expression floor's `floor` hook): RAISE
- * (a core offset below the candidate, the stop's included) or a non-core
- * position below it (its edge guard). The stop and the probe are core, so
- * no position the TEST skips reads F. */
-static int wf_find_reads_fl(const struct wf_plan *w)
-{
-    if (w->wfloor != MF_WFLOOR_EXPR) return 0;
-    if (w->ncore && w->clo < 0) return 1;
-    for (unsigned i = 0; i < w->n; i++)
-        if (!w->core[i] && w->off[i] < 0) return 1;
-    return 0;
-}
-
-/* B-fn's expression: the function's call, its `n` the miss. */
-static int wf_find_fn(wf_rc *rc, mf_sink *o)
-{
-    mf_hooks hh = *rc->h;
-    kb b;
-    kb_init(&b, rc->art->a);
-    wf_open(rc, &b, 1, 0);
-    kb_printf(&b, "size_t %s = ", rc->C);
-    if (wf_put(rc->art, o, &b)) return -1;
-    hh.s = rc->S;
-    hh.n = rc->N;
-    hh.lo = rc->LO;
-    if (ofs_fn_call(rc->art, &hh, &rc->w->fsite->pred, rc->FN, o)) return -1;
-    kb_init(&b, rc->art->a);
-    kb_printf(&b, "; %s < %s ? %s : (%s); })", rc->C, rc->N, rc->C, kit_miss(rc->h));
-    return wf_put(rc->art, o, &b);
-}
-
-/* D-hors's loop head (B-hors, its search renderer row): the bound (chi >=
- * hl >= 0: finder.c's hors_facts), then the probe of the window's last
- * position into B, a byte outside its tested set resuming at once by the
- * stream row's text (S-shift's). */
-static int d_hors_head(wf_rc *rc, kb *b, const char *bound)
-{
-    const struct wf_plan *w = rc->w;
-    int ih = w->hix;
-    kb_printf(b, "if (!(%s)) break; ", bound);
-    kb_printf(b, "unsigned char %s = %s[", rc->B, rc->S);
-    wf_at(b, rc->C, w->hl);
-    kb_puts(b, "]; ");
-    if (ih >= 0) {
-        kb_puts(b, "if (!(");
-        if (wf_member_of(rc, b, (unsigned)ih, rc->B)) return -1;
-        kb_puts(b, ")) { ");
-        w->strm->next(rc, b);
-        kb_puts(b, "; continue; } ");
-    }
-    return 0;
-}
-
-/* B-hors's `skip`: the probed position where the test may drop it (a lone
- * position D-hors's probe proved), else -1. */
-static int hors_skip(const struct wf_plan *w)
-{
-    int ih = w->hix;
-    return ih >= 0 && w->grp[ih] < 0 ? ih : -1;
-}
-
-/* The loop head of every renderer row that finds the stop: its find,
- * then the bound. */
-static int find_head(wf_rc *rc, kb *b, const char *bound)
-{
-    if (wf_find_b(rc, b)) return -1;
-    kb_printf(b, "if (!(%s)) break; ", bound);
-    return 0;
-}
-
-/* The find rows' `skip`: the stop where C-stop dropped it from the test (B
- * proved it), else -1. */
-static int stop_skip(const struct wf_plan *w)
-{
-    return w->stop_alone ? w->stop_ix : -1;
-}
-
-/* S-shift's text, D-hors's resume: C by the shift of the probed byte. */
-static void d_hors_next(const wf_rc *rc, kb *b)
-{
-    kb_printf(b, "%s += %s[%s]", rc->C, rc->SH, rc->B);
-}
-
-/* S-shift's file-scope text: D-hors's shift table. */
-static int d_hors_define(mf_art *art, const wf_rc *rc, mf_sink *out)
-{
-    if (out->cmt_open && out->cmt_open(out->u, MF_CMT_NONESSENTIAL)) {
-        out->puts(out->u, "The window search's skip table: from a byte at the window's last\n"
-                          " * position, the distance to the next candidate that can hold it.");
-        if (out->cmt_close) out->cmt_close(out->u);
-    }
-    kb b;
-    kb_init(&b, art->a);
-    kb_printf(&b, "static const unsigned char %s[256] = {", rc->SH);
-    for (unsigned x = 0; x < 256; x++) kb_printf(&b, "%s%u", x ? ", " : " ", rc->w->sh[x]);
-    kb_puts(&b, " };\n");
-    return kit_flush(art, &b, out, "mf_define");
-}
-
-/* E-find's search as one statement expression, its SKELETON row's text: the
- * candidate loop with the search row's loop state and head (B's find and the
- * bound, or D-hors's probe), the check row's test less the position the head
- * proved, and the stream row's resume; a fused row's is its own text (B-fn:
- * the function's call, wf_find_fn). Its frame is ASSIGN alone (its
- * contract), so the value is always wanted. */
-static int wf_find_expr(wf_rc *rc, mf_sink *o, int want_value)
-{
-    const struct wf_plan *w = rc->w;
-    mf_art *art = rc->art;
-    (void)want_value;
-    if (w->fused) return w->fused->expr(rc, o);
-    kb b, bound;
-    kb_init(&b, art->a);
-    kb_init(&bound, art->a);
-    wf_bound(rc, &bound);
-    if (bound.oom || !bound.p) return kit_fail(art, WF_FIND_ID ": out of memory");
-    wf_open(rc, &b, 1, wf_find_reads_fl(w));
-    wf_cand(rc, &b);
-    if (w->srch->state) w->srch->state(rc, &b);
-    if (w->strm->state) w->strm->state(rc, &b);
-    wf_raise(rc, &b);
-    kb_puts(&b, "for (;;) { ");
-    if (w->srch->head(rc, &b, bound.p)) return -1;
-    kb_puts(&b, "if ");
-    if (w->chk->test(rc, &b, NULL, o) || wf_put(art, o, &b)) return -1;
-    kb_init(&b, art->a);
-    kb_printf(&b, " { %s = 1; break; } ", rc->F);
-    w->strm->next(rc, &b);
-    kb_puts(&b, "; } ");
-    wf_close(rc, &b, 1);
-    return wf_put(art, o, &b);
-}
-
-/* B-fn's define (its fused row's file-scope text): the offset-skip function,
- * its run compare's word loads first, as the offset-skip site's. */
-static int b_fn_define(mf_art *art, uint32_t handle, const mf_hooks *h, const wf_rc *rc,
-                       mf_sink *out)
-{
-    const struct wf_plan *w = rc->w;
-    return run_cmp_prepare(art, &w->fsite->pred, out) ||
-           ofs_fn_define_at(art, handle, w->fsite, h, &w->fsite->pred, rc->FN, out) ? -1 : 0;
-}
-
-
-/* E-find's define: at file scope, a fused row's text (B-fn's function),
- * else the run compares' word loads (runcmp.c), the stream row's own text
- * (S-shift: D-hors's shift table) and the file-scope text of each stored
- * stretch whose span form row has one (its `define` column: V's). */
-static int wf_find_define(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
-{
-    site_rec *r = &art->sites[handle - 1];
-    const struct wf_plan *w = r->wplan;
-    if (kit_sink_ok(art, out, WF_FIND_ID)) return -1;
-    wf_rc rc;
-    wf_rc_init(&rc, art, handle, h);
-    if (w->fused) return w->fused->define(art, handle, h, &rc, out);
-    if (w->runs->nterm && run_cmp_prepare(art, w->runs, out)) return -1;
-    if (w->strm->define && w->strm->define(art, &rc, out)) return -1;
-    for (unsigned i = 0; i < w->nstr; i++)
-        if (wf_span_define(&rc, &w->str[i], out))
-            return -1;
-    return 0;
-}
-
-/* E-find's use: its search in the floor's statement frame (wf_frame). */
-static int wf_find_use(mf_art *art, uint32_t handle, const mf_hooks *h, mf_sink *out)
-{
-    site_rec *r = &art->sites[handle - 1];
-    if (wf_need(art, h, r) || kit_sink_ok(art, out, WF_FIND_ID)) return -1;
-    wf_rc rc;
-    wf_rc_init(&rc, art, handle, h);
-    return wf_frame(&rc, &r->site, WF_FIND_ID, rc.w->skel->expr, out);
-}
-
-/* The family rows' applicability: every site the family selected them for
- * (Table E chose; their contracts are the gate's). */
-static int wf_family_applies(const mf_site *s, const mf_hooks *def)
-{
-    (void)s;
-    (void)def;
-    return 1;
 }
 
 /* The form class of the text the family row renders for the plan (kit.h):
@@ -4040,37 +3709,6 @@ const arm wf_floor_arm = {
     1,              /* C-table: an offered table, named by `table_name` */
     0,              /* its compares are its own: no header */
     0,              /* plain loops: no C-library call */
-    ARM_TESTS_EVERY,
-};
-
-/* E-find's contract: what wf_find_use/define read, in the one frame it
- * renders (STMT/ASSIGN); a stated `moved` declines it as it does the floor
- * (neither can tell a moved candidate from an unmoved one). */
-static const gate_use wf_find_uses[] = {
-    { CM(STMT), CM(ASSIGN), MF_PH_USE, FM(s) | FM(n) | FM(lo) | FM(result) | FM(miss),
-      GATE_ALWAYS },
-    { MF_ANY, MF_ANY, MF_PH_USE, FM(floor), GATE_WHEN(CM(W_EXPR), wfloor) },
-};
-static const gate_contract wf_find_ct = { "wfE", "E-find", NU(wf_find_uses), {
-    WF_SERVES_REST WF_SERVES_WINDOW
-    [FLD_form] = CM(STMT), [FLD_handoff] = CM(ASSIGN),
-    [FLD_entry] = MF_ANY, [FLD_core] = MF_ANY,
-    [FLD_moved] = 0,
-} };
-
-const arm wf_find_arm = {
-    WF_FIND_ID,
-    0,
-    wf_family_applies,
-    wf_find_define,
-    wf_find_use,
-    &wf_find_ct,
-    WF_FIND_ID,     /* its deny is Table E's row's (wf_erows[E_FIND]) */
-    1,              /* C-table: an offered table, named by `table_name` */
-    MF_INC_STRING_H,    /* its widest text: memchr (B-memchr, B-pair, B-fn) and a run
-                           compare's memcmp/memcpy; a plan's own bounds are its
-                           (wf_find_prepare, wf_plan_class) */
-    1,              /* likewise: B's memchr, runcmp's memcmp row */
     ARM_TESTS_EVERY,
 };
 
