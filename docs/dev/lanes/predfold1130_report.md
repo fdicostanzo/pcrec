@@ -20,7 +20,7 @@ OWED: none
   python list literals read as sets, items sorted (CANON1130). Two controls: on each fresh key with a list, the key
   with its first list reversed must canonicalise to the same text (order-blind), and plant s15 changes one character
   INSIDE a list item of predfix113's SPECLINES113 key, which SUCCESSOR1130 must catch (a real change still red).
-  Two fresh full runs gave the same declared keys.
+  Fresh full runs matched the declarations at two tips (before R-1, and the delivered tip), with no reorder red.
 - `pred_doc_lint` failed 0 (10911 checks); `make -s test-plan-lint` and `make -s test-doc-lint` green; the model's
   verdict is in EVIDENCE AND COMMANDS.
 
@@ -130,7 +130,8 @@ lines refused (151 at the tip), the new ones carrying the ruled phrase (MSG1130)
 - Model: docs/dev/lanes/predfold1130_evidence/predfold1130_model.py (CLAUDE.md beside it); outputs
   predfold1130_model.out, predfold1130_sabotage.out, predfold1130_census.out, predfold1130_succ_decl.tsv.
 - `timeout 14000 env PREDFOLD1130_SUCCDIR=DIR python3 -I -B docs/dev/lanes/predfold1130_evidence/predfold1130_model.py`
-  VERDICT_LINE
-- `PREDFOLD1130_SABOTAGE=all PREDFOLD1130_SUCCDIR=DIR PREDFOLD1130_LIGHT=1 python3 -I -B ...`: PLANTS_LINE
-- `python3 -I scripts/pred_doc_lint.py`: checks passed 10911, failed 0.
+  (run at the delivered tip, a fresh empty DIR): `predfold1130_model: 9 checks, 0 failed`; SUCCESSOR1130: 25
+  models read, 113 reds, each as declared (113), CANON1130 order-blind on 41 keys with a list.
+- `PREDFOLD1130_SABOTAGE=all PREDFOLD1130_SUCCDIR=DIR PREDFOLD1130_LIGHT=1 python3 -I -B ...`: `PLANTS1130: 15 plants, caught 15`; `predfold1130_model: 9 checks, 0 failed`.
+- `python3 -I scripts/pred_doc_lint.py`: checks passed 10962, failed 0.
 - `make -s test-plan-lint`: 2 passed, 0 failed; `make -s test-doc-lint`: 18 passed, 0 failed.
