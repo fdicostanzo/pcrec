@@ -950,6 +950,12 @@ check("READINGS1131", not rd_bad, "%d readings run; not as stated: %s" % (len(RE
 unit1131("SUCCESSOR1131", "every in-force model re-run: predfold1130 in full (its SUCCESSOR1130 re-runs predfix114 "
          "and the 24 before it); each red DECLARED in predfold1131_succ_decl.tsv by predfix90's `red_key10` key (the "
          "red's own FAIL line), list literals read as sets (predfold1130's CANON1130); a traceback never")
+P90_1131 = os.path.join(LANES1131, "predfix90_evidence", "predfix90_model.py")
+_src90_1131 = builtins.open(P90_1131, encoding="utf-8").read()
+exec(compile(_src90_1131[_src90_1131.index("CRASH10 = re.compile("):_src90_1131.index("succ_bad, succ_n, succ_t, succ_seen = ")],   # noqa: S102
+             P90_1131, "exec"), globals())                   # predfix90's red key, verbatim
+exec(compile(_src1130[_src1130.index("def _list_end1130(t, i):"):_src1130.index('DECLF1130 = os.path.join(')],   # noqa: S102
+             P1130, "exec"), globals())                      # predfold1130's CANON1130, verbatim
 DECLF1131 = os.path.join(HERE1131, "predfold1131_succ_decl.tsv")
 SD1131 = {}
 if os.path.exists(DECLF1131):
