@@ -13360,3 +13360,15 @@ which is the UPPER label, a level of its own over the label expression `[p = v]`
 with two names is the parameter's place, named `p` by the body, not `l`. The printed reading stands as derived
 from his words (the manager's reading of how the three fit; told to him). For the fix lane after review r115:
 print it unmarked as a question, marked as this derivation.
+
+### 2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words
+tags: core/labels/rule/group-node core/labels/rule/list-over-label core/operators/bindings/label-variables core/operators/bindings/reference core/labels/rule/gates
+Review r115 (design, four critics, 24 findings in 19 items) on lanes predfold1130 and predfold1131. All ACCEPTED
+as proposed: FIX-NOW 13, PLAN 6, DOC 1, NOTED 1, REJECTED 0. One finding changes printed answers: `hits.g` and
+`occurrences.n` were still printed legal ("`hit` skipped"); under group-over-hole and his "`[p = [(=) = rx]]` as if
+just [p=rx]" they are compile errors naming `hits.hit.g` and `occurrences.hit.n` (the manager's earlier telling
+"the library's `(?<:hit>${[(=) = r]})` does not move" was right for `hits.hit.g` and missed these two reads; told
+to him). OWNER QUESTIONS the review leaves, to be asked one per turn: symbol-through-call (is a declined symbol's
+label reachable by a path through the call, `S.a`?); two caller names on one level (`R(x=, A)` with the body's
+`[l = v]`: the place is the caller's `x` and the caller's `A`); gate-beside-optional (a gate beside a direct target
+under an optional or `&`); the count the last-placement warning uses. Fix lane: predfix115.
