@@ -857,6 +857,7 @@ history:
 2026-11-22 (lane predbound, bound-condition ruled): `see:` the under-construction core/operators/bindings/label-variables, his alternative 1 ("macro variables"); the idea stays parked.
 - 2026-11-22 (lane predfix82, review r82 GENERAL-11, FIXIND-8; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: superseded by core/operators/bindings/label-variables; its question on non-parameter labels answered. Status date 2026-11-19 to 2026-11-22.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER, on approach 1 (a macro takes a label): "lets tentatively work with it"; label-parameter-twice "seems" answered by the same-label-twice rules"): label-variables now holds the ruled pieces (label-omitted, label-default, label-kinds, label-in-argument, label-forward).
+- 2026-11-28 (lane predfix115, review r115 RULING-5; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the bullet until then began, verbatim: "- The THING is under construction as core/operators/bindings/label-variables (its ruled parts the pieces after it),"; the symbol and the label reference are ruled (argument-kinds).
 
 ## parked/ideas/empty-argument — An empty argument position
 slugs: 
@@ -1411,6 +1412,7 @@ readings:
 evidence: none (parked; the record's told run)
 history:
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a new parked piece; the ruled meaning kept here, nothing in core states it.
+- 2026-11-28 (lane predfix115, review r115 GENERAL-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the trigger until then, verbatim: "Trigger: his words, "Drop chain until we find a use case": a program that needs one level under two names."; his words kept first, then the narrowed sentence as the manager's reading (one level with a name on each side of a call is in force).
 
 ## parked/ideas/array-argument — A declared array argument, `B(@x)`
 slugs: none
@@ -1421,4 +1423,5 @@ rulings:
 evidence: docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py RULE1131 (the use, `anysmall(=n) := some(@n, < 5)`)
 history:
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a new parked piece, with the trigger as told: "a user macro that needs to receive an array it cannot get through a reference".
+- 2026-11-28 (lane predfix115, review r115 GENERAL-7 (a); record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the told trigger kept; the manager's reading of it added (a computed array, not a placed label's settings, which a reference already carries).
 

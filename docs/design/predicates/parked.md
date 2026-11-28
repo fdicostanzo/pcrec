@@ -201,7 +201,7 @@ Trigger (the ideas file's words): `the library discussion (items 12, 20, 23, 25)
   `after rev 25 that takes up reusable conditions`.
 Source: the ideas file item 26 (its whole text in the details entry).
 see: core/operators/bindings/label-variables
-- The THING is under construction as core/operators/bindings/label-variables (its ruled parts the pieces after it),
+- The THING is ruled as core/operators/bindings/label-variables (the symbol) and core/operators/bindings/reference (the label reference),
   which supersedes this entry; kept as
   the ideas file's record. Its question whether the body may read labels that are not parameters is answered: no
   (core/holes/bare-condition/bound-condition, core/holes/bare-condition/nested-scope).
@@ -487,7 +487,7 @@ modes: n/a (parked: not in the language)
 
 ### Two names on one level: the chain `[a = b = A]`   [parked/ideas/chain-setting]   parked 2026-11-28
 A chain of label settings, `[a = b = A]`, gives ONE level two names (`a.h` and `b.h` legal, `a.b.h` an error), where `[a = [b = A]]` is two ordered levels.
-Trigger: his words, "Drop chain until we find a use case": a program that needs one level under two names.
+Trigger: his words, "Drop chain until we find a use case"; what alone stays parked (the manager's reading): a program whose OWN text needs two names for one level, which a binding (two levels) cannot give; a name on each side of one level is in force (core/labels/rule/gates).
 Source: chain-setting, ruled "yes that's exactly it", then dropped the same day by symbol-two-names (the details entry).
 see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
 - Its one use was a body keeping its own name beside a symbol (`B(a=) := [_t = a = digit] & (_t: 6)`, his);
@@ -498,7 +498,7 @@ modes: n/a (parked: not in the language)
 
 ### A declared array argument, `B(@x)`   [parked/ideas/array-argument]   parked 2026-11-28
 A parameter declared to receive a label's array of settings, `B(@x) := ...`, called `B(@b)`.
-Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds).
+Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads
 - Today the array is a use: a body reads `@n` of a label reference (`anysmall(=n) := some(@n, < 5)`).
