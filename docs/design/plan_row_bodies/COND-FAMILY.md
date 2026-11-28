@@ -13409,3 +13409,29 @@ It settles review r115 GRID-2 for a symbol beside a shorthand. The manager's rea
 same holds beside a label the caller wrote, `W(x=, [a = A])` (`x.h` and `a.h` legal, `A.h` the error it already
 is); one-path counts the place once (two names, one level; his earlier `z.x` remark, parked with the chain, said
 the same of a chain). Sent to lane predfix115 as R-2.
+
+### 2026-11-28 OWNER RULING — gate-beside-optional: "the sentence" (a read never reaches a setting by passing a gate, per match)
+tags: core/labels/rule/gates core/labels/rule/one-path core/labels/rule/alone-as-middle
+His words, verbatim: "gate-beside-optional: the sentence"
+Class: RULING (asked with the slug). THE SENTENCE as put to him, quoted: "a read never reaches a setting by
+passing a gate. Where, in some match, the only setting of that name in view lies behind a gate, the read is an
+error naming the gate. Where a direct setting is always beside the gate, the direct one is read." Under it, as
+asked, with `P := /(?<d>\d)/`: "Sequence: the direct `d` is always there, so it is legal, as ruled." "Alternation:
+in the `P` branch only the gated `d` exists, so it is an error, as ruled." "Optional: when the optional part is
+not taken, only the gated `d` exists, so it is an error naming `n.P.d`. The writer labels the optional part and
+reads that." (`[n = (P SEQ (/,(?<d>\d)/)?)] & (n.d: < 5)`) "`&`, as in `[n = (P & /\d(?<d>\d)/)]` with
+`P := /(?<d>\d)\d/`: both sides always match, so the direct `d` is always there and it is legal."
+The caveat told with it (the manager did not offer, at gate-beside-direct-branch, the reading "own label, unset
+otherwise" for the alternation): he chose the sentence, so that ruling stands as it is.
+The manager's runs told with it (python3 -I `re`; scratch pred/gateopt.out), pasted. OPT is the reading NOT
+chosen (the optional legal); AND is the ruled legal read (the direct `d`):
+OPT WHOLE [('3', False), ('7,3', True), ('3,7', False)]
+OPT SEARCHED ('7,3', 6)
+OPT FIND-ALL [('7,3', 2), ('1,2', 6)]
+AND WHOLE [('73', True), ('37', False)]
+AND SEARCHED ('73', 3)
+AND FIND-ALL [('73', 0), ('14', 6)]
+The sentence's home is core/labels/rule/gates; one-path's "a full path is always legal" gains the exception
+(review r115 GENERAL-1). The manager's readings, for the lane to test: the labelled spelling of the optional
+(`[n = (P SEQ [o = /,(?<d>\d)/]?)]`, `n.o.d`) is legal; a loop whose body may run zero times beside a gate is the
+optional's case; "in view" is one-path's visible set. Sent to lane predfix115 as R-3.
