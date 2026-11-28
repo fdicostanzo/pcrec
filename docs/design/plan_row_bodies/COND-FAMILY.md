@@ -13020,3 +13020,18 @@ of one-path, "`g.h` over `/(?<g>${A})x/` is the same rule with no other target",
 readings, for the lane to test: a group holding more than the hole (`(?<g>a${A})`) is a label over text and the
 hole a gate inside it (`g.A.h`); the library's `(?<:hit>${[(=) = r]})` does not move (`hit` names the gate and the
 list passes what is under it, `hits.hit.g` as printed).
+
+### 2026-11-28 OWNER RULING — gate-beside-direct-branch: "error"
+tags: core/labels/rule/one-path core/labels/rule/gates core/labels/rule/alone-as-middle
+His words, verbatim: "gate-beside-direct-branch: error"
+Class: RULING (asked with the slug). The asked statement: "When one branch of an alternation is a gate and the
+other sets the label directly, may a read skip the gate in the branch where the gate matched?" with the example
+`P := /(?<d>\d)/`, `[n = (P | /a(?<d>\d)/)] & (n.d: < 5)`. The reading he chose, as asked: "An error, with a
+message naming `n.P.d`. The writer who wants both branches under one name opens the gate on purpose:
+`[n = ([(=) = P] | /a(?<d>\d)/)] & (n.d: < 5)`"; under it, as asked: "one printed line moves from legal to an
+error, and the "reading" paragraph becomes your rule." The manager's lean was the same ("The gate rule then has no
+exception").
+NOT FOLDED YET: goes into the next fold lane with group-over-hole (the model's switch BRANCH114 already runs this
+reading). The manager's reading, for the lane to test: the export-list spelling above is legal and gives the
+printed answers of the old line (WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 /
+FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]; said to him as following from his list rulings, "not run as a printed line").
