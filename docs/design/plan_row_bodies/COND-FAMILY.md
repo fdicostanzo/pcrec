@@ -13085,3 +13085,13 @@ replaces the level's name (`a.b`, never `a.A.b`): this is label-names-gate line 
 The asked statement (five lines: the caller's name; not seen by the body; not a step through the call; still an
 ordinary label on the caller's side; only on the whole argument) stays a QUESTION. caller-reads-placed-part stays
 unanswered.
+
+### 2026-11-28 OWNER on argument-level-names: "for consistency, it's not just arguments but labels set on bindings"
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "argument-level-names: for consistency, it's not just arguments but labels set on bindings"
+Class: LEAN (answered under the slug, but neither "yes" nor "no" is said; NOT taken as a ruling). The asked
+statement: "is an argument's place one level with two names, the body's name inside the body and through the
+call, and the caller's name (its label, else the binding's name) in the caller's own text?" The manager's reading
+of his words, put back to him the same turn for a yes or no: he accepts the one-level reading and wants the rule
+stated for every label set on a binding's use, an argument being one case: such a label sets the level's name and
+never adds a level (his perspective of the entry above; label-names-gate line 2).
