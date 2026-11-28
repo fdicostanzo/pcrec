@@ -13193,3 +13193,44 @@ nor take only a part of a pattern; the second "is probably ok but not the first"
 ARGUMENT, not on the call or the binding, "as they may be mixed"; (3) the existing label argument (`a:`) "would be
 the right mark except that it takes a symbol for later setting"; (4) PROPOSAL: two kinds are needed, a symbol
 argument (today's `a:`) and a label reference argument. Spellings are placeholders.
+
+### 2026-11-28 OWNER PROPOSAL — symbol and label-reference arguments: direction, spellings (`B(x=)`, `B(=date)`, `B(=(=year))`), stacked setting `[a = b = A]`, a label array argument `B(@x)`
+tags: core/operators/bindings/label-variables core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-kinds core/labels/rule/stacked-chain core/spellings/placeholders
+His words, verbatim: "A symbol is a way for the caller to get a label set in the callee. A label reference is a
+way for the callee to get a label from the caller.  The difference is the direction
+We came up with the a: spelling when only the symbol was a thing
+One creates a symbol using "x=" which is a label set to nothing. B(x=)
+
+send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in
+the type
+
+The declarations:
+Symbol
+B(a=) := [a = digit] declares a symbol "a" arg.
+
+Reference:
+B(=date)  := (date.year: 2006)
+B(=(=year)) := (year:2006)
+
+Also:
+1. [a = b = A] is the stacked label setting which sets both labels.
+2.
+B(a=) := [a = digit] &(a: 6)
+Should probably be an error. What happens with B(_) ? Use the stack label setting to
+B(a=) := [_t = a = digit] & (_t: 6)
+3. declare an label array:
+B(@x) := ...
+Call with B(@b)"
+Class: PROPOSAL (his, in answer to label-reference-argument; NOT a ruling: nothing here was asked as a question
+by slug, and item 2 says "probably"). Its parts, as the manager reads them (put back to him the same turn):
+(a) a PRINCIPLE: the two kinds differ by direction: a symbol lets the caller get a label set in the callee; a
+label reference lets the callee get a label from the caller. (b) SPELLINGS proposed by him (he is designing the
+spelling here, so they are recorded as proposed spellings, still for the spellings review): the symbol is
+written `x=` ("a label set to nothing") in the head and at the call, replacing `a:`; a reference is declared
+`=date` in the head and sent PLAIN at the call ("the distinction is in the type"); the list form sits inside the
+reference mark, `B(=(=year))`, the body reading `year` bare; `B(=date)` reads through the parameter's name,
+`date.year`. This answers reference-call-mark in his terms: no mark at the call for a reference. (c) item 1: a
+stacked label setting `[a = b = A]` "sets both labels". (d) item 2: a body that reads the symbol it sets
+(`B(a=) := [a = digit] & (a: 6)`) "should probably be an error"; his reason by question, "What happens with
+B(_) ?"; the body uses a second, own label by the stacked setting, `[_t = a = digit] & (_t: 6)`. (e) item 3: a
+label array argument, declared `B(@x)`, called `B(@b)`.
