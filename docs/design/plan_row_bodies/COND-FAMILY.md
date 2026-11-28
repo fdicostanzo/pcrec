@@ -13052,3 +13052,16 @@ WHOLE [('2200-01-01 1999-01-01', True), ('1999-01-01 2200-01-01', False)]
 SEARCHED ('2200-01-01 1999-01-01', 23)
 FIND-ALL [('2200-01-01 1999-01-01', 0), ('2000-01-01 2001-01-01', 46)]
 NOT FOLDED YET: the next fold lane, with group-over-hole and gate-beside-direct-branch.
+
+### 2026-11-28 OWNER, a LEAN on a consequence told to him (a label the caller writes on an argument): "that's no good"
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "One consequence to tell you: well that's no good. I think that binding was meant as a local
+label not a structure change"
+Class: LEAN (a remark on a telling, not an answer to a question asked by slug). What was told to him, quoted:
+"A label the caller writes inside an argument becomes a step the body must name: `A := [g = digit]`,
+`B(rx) := rx & (rx.g: < 5)`; `B(A)` legal: rx.g; `B([a = A])` error at the call: the body's read would have to be
+rx.a.g. This follows from your stacked-labels correction: `a` is the name of a gate, so `rx.g` would skip it."
+(review r114 F14). The manager's reading of his words: the label `a` the caller writes on the argument is the
+caller's own local name for it and should not change what the body reads (`rx.g` stays legal in `B([a = A])`).
+To be ASKED as a question (caller-label-local) before anything is folded. caller-reads-placed-part, asked in the
+same turn, is NOT answered.
