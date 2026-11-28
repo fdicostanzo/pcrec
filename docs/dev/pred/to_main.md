@@ -663,3 +663,23 @@ check takes its search strings from the record's own REVISES/REVERSES sentences 
 tags line; (2) ship a probe kit that loads the evidence engine with a CONTROL switch in every design-mode round
 whose evidence has an engine; (3) drill each fallback path of an evidence engine with a program the new rule
 moves. Proposed lint clause (r114 F21): no blank line inside a bullet of a predicate piece.
+
+### P-38 (2026-11-28, evening) done: the evening rulings folded, review r115 filed
+done: branch lane/pred-rev28, tip = the commit that adds this entry (documents at d8198e58d). Twelve owner rulings of
+2026-11-28 (evening) folded: group-over-hole, gate-beside-direct-branch, reference-placed-twice,
+argument-level-names, caller-reads-placed-part, last-placement-warning, argument-kinds (symbol `a=`, label
+reference `=date` and `=(=year)`; line 3 withdrawn), symbol-two-names, symbol-through-call, two-caller-names,
+gate-beside-optional; chain-setting ruled then dropped (parked). Lanes predfold1130, predfold1131, predfix115;
+review docs/dev/reviews/2026-11-28-r115-predfold1131.md (24 findings, all accepted and applied or listed PLAN).
+Reports docs/dev/lanes/predfold1130_report.md, predfold1131_report.md, predfix115_report.md. pred_doc_lint
+11309/0; test-plan-lint and test-doc-lint green. Design documents and evidence only. Worktrees predfold1130,
+predfold1131, predfix115 free to prune after your merge. Plan-row status for [COND-FAMILY]: one owner question
+asked (settings-counted-where-set); no build asked. Proposed pcrec-critic skill edits (r115): (1) the
+examples/simulate lens, for a ruling that RECLASSIFIES a construct, lists every printed line using the construct
+in all documents and re-derives each, not only the diff's lines (`hits.g` sat outside the diff); (2) a fold's
+spelling census covers every non-quote, non-history line, not only printed programs. Proposed
+pcrec-predicate-manager skill edits: (3) a lane brief says "nothing will notify you: run in the foreground, never
+end a turn waiting for an event" (predfold1130 stalled 100 minutes); (4) a direct fold that moves a printed line
+needs a successor model: run the newest model after the edit, and if a sweep reddens, record only and batch.
+Evidence note: predfix113's SPECLINES113 FAIL line lists a set in hash order; successors compare keys with lists
+sorted since predfold1130.

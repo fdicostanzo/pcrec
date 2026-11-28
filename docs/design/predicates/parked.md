@@ -201,7 +201,7 @@ Trigger (the ideas file's words): `the library discussion (items 12, 20, 23, 25)
   `after rev 25 that takes up reusable conditions`.
 Source: the ideas file item 26 (its whole text in the details entry).
 see: core/operators/bindings/label-variables
-- The THING is under construction as core/operators/bindings/label-variables (its ruled parts the pieces after it),
+- The THING is ruled as core/operators/bindings/label-variables (the symbol) and core/operators/bindings/reference (the label reference),
   which supersedes this entry; kept as
   the ideas file's record. Its question whether the body may read labels that are not parameters is answered: no
   (core/holes/bare-condition/bound-condition, core/holes/bare-condition/nested-scope).
@@ -217,12 +217,13 @@ see: core/operators/bindings/label-omitted core/operators/bindings/call-forms co
 modes: n/a (parked: not in the language)
 
 ### A reference by the label mark, for users   [parked/ideas/reference-kind]   parked 2026-11-27
-A label parameter naming a label the caller already has (`A(a:, B) := B & (a: 5)`), read but never placed: the label mark as a reference; users declare a reference as a list in the head.
+A symbol naming a label the caller already has (`A(a=, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `=date` or `=(=year)`.
 Trigger: a user macro that the declared reference (core/operators/bindings/reference) cannot write and the label mark can.
 Source: his label-kinds ruling and his param-reference ruling (the details entry).
 see: core/operators/bindings/label-kinds core/operators/bindings/reference core/holes/bare-condition/bound-condition
-- The declared list in the head is the taken form ("param-reference: yes all four"); the label-mark reference stays
-  a compile error naming the list form (core/operators/bindings/label-kinds, "The reference kind by the label mark").
+- The declared reference in the head is the taken form ("param-reference: yes all four"; "argument-kinds: agree all
+  8", lines 5 and 6); the symbol-mark reference stays a compile error naming the reference form
+  (core/operators/bindings/label-kinds, "The reference kind by the label mark").
 modes: n/a (parked: not in the language)
 
 ### A declared label interface   [parked/ideas/label-interface]   parked 2026-11-27
@@ -239,8 +240,8 @@ see: core/labels/export/named-list core/operators/bindings/reference lib/convent
   moves by filing it.
 - Unlocks, each with its trigger: `checked` and his named-list purpose (a date-shaped argument) get one spelling,
   placed and declared (the answer to reference-example-checked); macro-types' meaning (ii) closes as "the interface is
-  a binding's export set" (macro-types next asked); whether the call carries a mark, and the head's list against the
-  place's list, settled once (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
+  a binding's export set" (macro-types next asked); the head's list against the place's list, settled once (the call
+  carries no mark: core/operators/bindings/reference-call) (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
 modes: n/a (parked: not in the language)
 
 ### A label pre-defined as a symbol   [parked/ideas/label-symbol]   parked 2026-11-23
@@ -468,10 +469,37 @@ Source: a review's general-form lens (one rule, one "inside", one table); parked
 see: core/labels/rule core/labels/rule/kinds core/labels/ownership core/diagnostics/errors
 modes: n/a (parked: a restructuring, not a construct)
 
+### A placed path's implicit name is the path   [parked/ideas/placed-path-name]   parked 2026-11-28
+A placed path (`date.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `date.year`, reads the part.
+Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = date.year]`, `Y.y`).
+Source: the record, caller-reads-placed-part statement 3 ("Parked"), one idea with part-of-argument line 5 (the implicit label "limited to a binding or arg but not a path").
+- Relaxing later changes no answer; it only makes some errors legal (the lean he agreed with): the lines "The caller's read, the part placed" and "Placed, read bare" in core/labels/paths/placed-part.
+see: core/labels/paths/placed-part
+modes: n/a (parked: not in the language)
+
 ### The branch of a loop's last pass   [parked/ideas/branch-last-pass]   parked 2026-11-28
 A plain read through a loop around an alternation reads the branch of the last pass (`n.d`, the `d` that pass set), in place of the compile error.
 Trigger: a token loop that wants the last item's value.
 Source: the record, branch-in-loop ("error for now. Ambiguous"); "for now" is his; parked with its run.
 - Its run, the model's switch LOOPALT114 (`[n = rx.repeat([a = /(?<d>\d)/] | [b = /x(?<d>\d)/], min = 1, max = _)] & (n.d: < 5)`): WHOLE `x73` HOLDS, `3x7` FAILS / SEARCHED `x7 3x7 x73` `3`@3 / FIND-ALL `x73 3x7 x12` [`x73`@0, `3`@4, `x12`@8].
 see: core/labels/rule/one-path
+modes: n/a (parked: not in the language)
+
+### Two names on one level: the chain `[a = b = A]`   [parked/ideas/chain-setting]   parked 2026-11-28
+A chain of label settings, `[a = b = A]`, gives ONE level two names (`a.h` and `b.h` legal, `a.b.h` an error), where `[a = [b = A]]` is two ordered levels.
+Trigger: his words, "Drop chain until we find a use case"; what alone stays parked (the manager's reading): a program whose OWN text needs two names for one level, which a binding (two levels) cannot give; a name on each side of one level is in force (core/labels/rule/gates).
+Source: chain-setting, ruled "yes that's exactly it", then dropped the same day by symbol-two-names (the details entry).
+see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
+- Its one use was a body keeping its own name beside a symbol (`B(a=) := [_t = a = digit] & (_t: 6)`, his);
+  symbol-two-names gives the body its own name, so the use is gone. No printed program uses the chain.
+- The ruled meaning, kept with it: one level, two names; over `[z = [a = b = [x = B]]]`, his words: "z.x has two
+  paths but its unambiguous" (the two names make no second path for one-path: a manager's reading).
+modes: n/a (parked: not in the language)
+
+### A declared array argument, `B(@x)`   [parked/ideas/array-argument]   parked 2026-11-28
+A parameter declared to receive a label's array of settings, `B(@x) := ...`, called `B(@b)`.
+Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
+Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
+see: core/operators/bindings/reference lib/counting/some core/values/reads
+- Today the array is a use: a body reads `@n` of a label reference (`anysmall(=n) := some(@n, < 5)`).
 modes: n/a (parked: not in the language)

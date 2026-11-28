@@ -12991,3 +12991,447 @@ inside untouched; `a.h` legal).
 min = 1, max = (underscore))] & (n.d: < 5)`; the manager's lean "an error for now, with the message naming both
 full paths and the array form"): "error for now. Ambiguous". "For now": the last-pass reading stays a direction,
 not refused for good (parked with its run, the MANAGER entry of this day).
+
+### 2026-11-28 OWNER RULING — group-over-hole: "agree with lean"
+tags: core/labels/rule/group-node core/labels/rule/gates core/labels/rule/alone-as-middle
+His words, verbatim: "group-over-hole: agree with lean"
+Class: RULING (asked with the slug). The asked statement: "Is a named group written exactly around a hole the
+label on that gate, the same as `[g = A]`?" with the example `A := /(?<h>\d)/`, `/(?<g>${A})x/ & (g.h: < 5)`. The
+two readings as asked: "The group is the gate's name. A group whose whole content is one hole is a label written
+directly on that crossing, by label-names-gate line 2. The group column becomes the label column." and "The group
+is a label over text. A group always labels rx text, and a hole in that text is a gate of its own." The lean he
+agreed with: "the gate's name. The dependence on "exactly one use" already exists for labels, so groups add no new
+idea, and it removes the contradiction in favour of your ruled sentence." Under it, as asked: "three printed lines
+move (`g.h` to legal, `g.A.h` and `A.h` to errors naming `g.h`). "Exactly around a hole" is defined as the hole
+alone, parentheses aside."
+The manager's run of the ruled read (python3 -I `re`, `(?P<g>(?P<h>\d))x` with `h` under 5; scratch
+pred/grouphole.out), pasted:
+WHOLE [('3x', True), ('7x', False)]
+SEARCHED ('3x', 3)
+FIND-ALL [('3x', 0), ('4x', 6)]
+NOT FOLDED YET: the manager's direct fold was tried and taken back the same hour. The three lines moved as asked,
+but the in-force evidence model (predfix114_model.py) reads a group around a hole by the printed reading in its
+engine and has no switch for it: SWEEP114 and ERRSWEEP114 went red on the moved lines (pasted: "bad [('core.md',
+678, '/(?<g>${A})x/ & (g.A.h: <5)', 'legal'), ('core.md', 679, '/(?<g>${A})x/ & (A.h: <5)', 'legal')]"). The fold
+needs a successor model, a lane's work; it goes into the next fold lane with the answers that follow. To fold:
+core/labels/rule/group-node's sentence and its three printed lines (`g.h` legal; `g.A.h` and `A.h` compile errors
+naming `g.h`); the details entry (the printed reading REJECTED; reading (c) of the group-node fold and reading (2)
+of one-path, "`g.h` over `/(?<g>${A})x/` is the same rule with no other target", WITHDRAWN). The manager's
+readings, for the lane to test: a group holding more than the hole (`(?<g>a${A})`) is a label over text and the
+hole a gate inside it (`g.A.h`); the library's `(?<:hit>${[(=) = r]})` does not move (`hit` names the gate and the
+list passes what is under it, `hits.hit.g` as printed).
+
+### 2026-11-28 OWNER RULING — gate-beside-direct-branch: "error"
+tags: core/labels/rule/one-path core/labels/rule/gates core/labels/rule/alone-as-middle
+His words, verbatim: "gate-beside-direct-branch: error"
+Class: RULING (asked with the slug). The asked statement: "When one branch of an alternation is a gate and the
+other sets the label directly, may a read skip the gate in the branch where the gate matched?" with the example
+`P := /(?<d>\d)/`, `[n = (P | /a(?<d>\d)/)] & (n.d: < 5)`. The reading he chose, as asked: "An error, with a
+message naming `n.P.d`. The writer who wants both branches under one name opens the gate on purpose:
+`[n = ([(=) = P] | /a(?<d>\d)/)] & (n.d: < 5)`"; under it, as asked: "one printed line moves from legal to an
+error, and the "reading" paragraph becomes your rule." The manager's lean was the same ("The gate rule then has no
+exception").
+NOT FOLDED YET: goes into the next fold lane with group-over-hole (the model's switch BRANCH114 already runs this
+reading). The manager's reading, for the lane to test: the export-list spelling above is legal and gives the
+printed answers of the old line (WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 /
+FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]; said to him as following from his list rulings, "not run as a printed line").
+
+### 2026-11-28 OWNER RULING — reference-placed-twice: "last placement" ("that is the right way to look at it")
+tags: core/operators/bindings/reference-call core/operators/bindings/reference core/labels/paths/one-use-read
+His words, verbatim: "reference-placed-twice: last placement.
+"so there is one rule for a read whichever way it is spelled" that is the right way to look at it."
+Class: RULING (asked with the slug), and a statement of PRINCIPLE in his words on the manager's sentence he
+quotes: one rule for a read whichever way it is spelled. The asked statement: "Two of your rulings now disagree.
+When a reference argument names something the caller placed twice, is the call an error, or does it read the last
+placement?" with the example `isodate SEQ " " SEQ isodate & before2100(isodate)`, before2100((=year)) :=
+`(year: < 2100)`. The reading he chose, as asked: "Reads the last placement (run, the second date's year
+tested)"; under it, as asked: "one printed line moves from an error to legal, and "a name used twice" leaves line
+3's list of errors." It AMENDS param-reference line 3 (2026-11-27) in that one clause; the rest of line 3 stands.
+The manager's run (python3 -I `re`, two dates, the second year under 2100; scratch pred/reftwice.out), pasted:
+WHOLE [('2200-01-01 1999-01-01', True), ('1999-01-01 2200-01-01', False)]
+SEARCHED ('2200-01-01 1999-01-01', 23)
+FIND-ALL [('2200-01-01 1999-01-01', 0), ('2000-01-01 2001-01-01', 46)]
+NOT FOLDED YET: the next fold lane, with group-over-hole and gate-beside-direct-branch.
+
+### 2026-11-28 OWNER, a LEAN on a consequence told to him (a label the caller writes on an argument): "that's no good"
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "One consequence to tell you: well that's no good. I think that binding was meant as a local
+label not a structure change"
+Class: LEAN (a remark on a telling, not an answer to a question asked by slug). What was told to him, quoted:
+"A label the caller writes inside an argument becomes a step the body must name: `A := [g = digit]`,
+`B(rx) := rx & (rx.g: < 5)`; `B(A)` legal: rx.g; `B([a = A])` error at the call: the body's read would have to be
+rx.a.g. This follows from your stacked-labels correction: `a` is the name of a gate, so `rx.g` would skip it."
+(review r114 F14). The manager's reading of his words: the label `a` the caller writes on the argument is the
+caller's own local name for it and should not change what the body reads (`rx.g` stays legal in `B([a = A])`).
+To be ASKED as a question (caller-label-local) before anything is folded. caller-reads-placed-part, asked in the
+same turn, is NOT answered.
+
+### 2026-11-28 OWNER, DISCUSSION on caller-label-local (NOT answered): "I could see value in both"; a label on a binding sets or replaces a level
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "caller-label-local: the trouble is I could see value in both. Also, I don't want a label set
+in one place to have different semantics than one placed in another.
+It may be I want to create a structure to send to a macro that expects it eg create a label level.
+Another perspective is that perhaps a label created on a binding is not added a label but replacing or setting a
+level
+A := [b = digits]
+... [a = A] & (a.b: 6)
+... A & (A.b: 6)
+
+The "a" label didn't create a new level but set or replaced one here. It's not a.A.b"
+Class: DISCUSSION (the slug is named but no reading is chosen: "value in both"). Two statements of his in it:
+(1) a CONSTRAINT in his words: a label set in one place must not have different semantics than one placed in
+another; (2) a PERSPECTIVE ("perhaps"): a label written on a binding's use does not add a level, it sets or
+replaces the level's name (`a.b`, never `a.A.b`): this is label-names-gate line 2 as ruled, restated by him.
+The asked statement (five lines: the caller's name; not seen by the body; not a step through the call; still an
+ordinary label on the caller's side; only on the whole argument) stays a QUESTION. caller-reads-placed-part stays
+unanswered.
+
+### 2026-11-28 OWNER on argument-level-names: "for consistency, it's not just arguments but labels set on bindings"
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "argument-level-names: for consistency, it's not just arguments but labels set on bindings"
+Class: LEAN (answered under the slug, but neither "yes" nor "no" is said; NOT taken as a ruling). The asked
+statement: "is an argument's place one level with two names, the body's name inside the body and through the
+call, and the caller's name (its label, else the binding's name) in the caller's own text?" The manager's reading
+of his words, put back to him the same turn for a yes or no: he accepts the one-level reading and wants the rule
+stated for every label set on a binding's use, an argument being one case: such a label sets the level's name and
+never adds a level (his perspective of the entry above; label-names-gate line 2).
+
+### 2026-11-28 OWNER RULING — argument-level-names: "yes to the table" (a label on a use sets the level's name, never adds a level)
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels core/labels/export/arguments
+His words, verbatim: "argument-level-names, to confirm: yes to the table"
+Class: RULING (answers the confirmation asked with the slug). What he said yes to, quoted as put to him. The rule
+sentence: "a label written directly on a use of a binding, a macro call or a parameter sets that level's name and
+never adds a level." The table, with `A := /(?<h>\d)/`, `B(rx) := /${[p = rx]}xx/` (said to him: "The path
+legality follows from the rule; I have not run these as printed lines"):
+- `[a = A]`: one level, the use of `A`, named `a`; the read `a.h`.
+- `B(A)`: one level, the parameter's place, named `p` in the body, `A` to the caller; the reads `B.p.h`, and the
+  caller's `A.h`.
+- `B([a = A])`: the same one level; the caller's name is now `a`; the reads `B.p.h`, and the caller's `a.h`.
+- `X := [a = A]`, then `[p = X]`: two levels, the use of `X` named `p`, and inside `X` the use of `A` named `a`;
+  the read `p.a.h`.
+Said with it: "An argument written at the call is not a separate definition. It is the thing placed at the
+parameter, so there is only one crossing, and it has a name on each side."; "`B(X)` sends two levels, and the body
+reads `p.a.h`." From the question as first asked (argument-level-names): "Yes: about a dozen printed lines flip.
+`B.p.a.h` becomes an error and `B.p.h` legal. The body's `rx.g` in `B([a = A])` is legal. To send a level, the
+caller uses a binding or a second label."
+It SETTLES caller-label-local (lines 1-3 follow; line 4, `Y.a.g` legal as today, and line 5, a label inside a
+larger argument is structure, `p.a.g`, were the manager's and are NOT separately ruled: readings for the lane to
+test) and review r114 F14 (the consequence he called "no good" is gone). It CHANGES the printed paths through a
+call over a labelled argument (`B.p.a.h`, `Y.c.p.a.h`, `X.y.c.p.a.h`, `c.p.a.h`, `pub.p.A.h` and their error
+twins). The manager's readings, for the lane to test: `M([x = [date = isodate]])` gives the body `rx.date.year`
+(stacked labels ordered, the outer the caller's name); `D := [date = isodate]`, `M(D)` the same; the morning's
+correction (`x.p.h` legal, `x.h` an error, sent-over-body-label) is re-derived under this rule, not carried over.
+NOT FOLDED YET: the next fold lane.
+
+### 2026-11-28 OWNER, DISCUSSION on caller-reads-placed-part (NOT answered): "Labels are to placements"; "a placement isn't a label"
+tags: core/labels/paths/placed-part core/labels/rule/gates core/labels/rule/argument-place core/labels/paths/binding-prefix
+His words, verbatim: "caller-reads-placed-part:
+We've said that a binding isn't a label which is true but I think the more important statement is that a
+placement isn't a label. Until now, placements were bindings.
+The last line above reads to me that the isodate in the reference is a local automatic label created from the
+argument. So it looks into Y for where isodate was placed. But it wasn't placed. Some other pattern that happened
+to be a sub part was placed. The isodate.year reference does not look into the isodate binding. The isodate in
+that reference is a label that follows the arg to its placement, not the binding. The isodate binding is out of
+the picture  for the last line once it's sent to Y. Labels are to placements. If the arg is never placed, then
+references to it or its labels are errors
+
+do we match the paths into Y? The isodate label follows the date arg to the date placement.   What happens then
+I'm fuzzy on."
+Class: DISCUSSION, with statements of PRINCIPLE in his words (a placement is not a label; labels are to
+placements; the caller's name in a read is a local automatic label that follows the argument to its placement,
+the binding "out of the picture" once sent; "If the arg is never placed, then references to it or its labels are
+errors"). NOT a ruling on the example: he asks whether the caller's path is matched into Y ("do we match the paths
+into Y?") and says "What happens then I'm fuzzy on". The example asked: `Y(date) := date.year SEQ "!"`,
+`Y(isodate) & (isodate.year: < 2100)`. The manager's reading, put back to him: his sentences give the error for an
+argument never placed at all; for an argument whose PART is placed, both readings remain.
+
+### 2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements"
+tags: core/labels/paths/placed-part core/labels/rule/gates core/labels/rule/argument-place core/labels/paths/binding-prefix
+His words, verbatim: "caller-reads-placed-part: agree with lean and three statements"
+Class: RULING (asked with the slug). The three statements as asked, quoted: "1. An argument never placed: reads of
+it or its labels are errors. 2. An argument whose part is placed by a path: the argument itself is not placed, so
+the same error for now; label the part to read it. 3. Parked: a placed path's implicit name is the path, inside
+the body and for the caller alike." The lean he agreed with: "the strict reading for now. It is line 5 as you
+ruled it, it needs no new rule, and the body's writer can always label the part (`[y = date.year]`, read as
+`Y.y`). Matching paths is a coherent later step, and I would park it as one idea with line 5: a placed path's
+implicit name is its path. Relaxing later changes no answer; it only makes some errors legal." The example:
+`Y(date) := date.year SEQ "!"`, `Y(isodate) & (isodate.year: < 2100)`: a compile error for now; the legal spelling
+`Y(date) := [y = date.year] SEQ "!"`, `Y(isodate) & (Y.y: < 2100)` (printed, run: core/labels/paths/placed-part,
+"An argument's part"). His principles of the entry above stand with it (labels are to placements; the caller's
+name follows the argument to its placement). It settles review r114 F10. Sent to lane predfold1130 as R-1.
+
+### 2026-11-28 OWNER RULING — last-placement-warning: "warning off by default but available to turn on"
+tags: core/labels/paths/binding-prefix core/labels/flow
+His words, verbatim: "last-placement-warning: warning off by default but available to turn on."
+Class: RULING (asked with the slug); his own answer, neither of the two asked ("no warning" the manager's lean;
+"a warning"). The asked statement: "Should the compiler warn when a plain read comes after two placements of the
+same name and so reaches only the last?" with the example `A := /(?<h>\d)/`, `A SEQ "-" SEQ A & (A.h: < 5)`
+(legal by last-placement; the read tests the second digit only). The manager's run told with it (python3 -I `re`;
+it is the printed line "Alone first, written out"'s shape), as told: WHOLE `7-3` holds, `3-7` fails / SEARCHED in
+`3-7 7-3` finds `7-3` at 4 / FIND-ALL in `7-3 3-7 1-2 9-9` finds `7-3` at 0 and `1-2` at 8.
+RULED: such a warning exists, OFF by default, and can be turned on. No answer changes. NOT ruled: how it is
+turned on (a spelling, for the spellings review and the build's design); whether the same warning covers an
+explicit label mentioned twice (the manager's reading: yes, by his principle "one rule for a read whichever way
+it is spelled"; said in the question as "the same warning would be wanted for a label mentioned twice"; to be
+printed as a reading); the message's text (the manager's reading: it names the array form, `all(@A.h, <5)`).
+Sent to lane predfold1130 as R-2.
+
+### 2026-11-28 OWNER, DISCUSSION and a PROPOSAL on reference-call-mark (NOT answered): "mark the argument"; "We need: 1. a symbol argument 2. a label reference argument"
+tags: core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-variables core/operators/bindings/label-kinds
+His words, verbatim: "reference-call-mark: the problem with our current set up is that you can't take a reference
+to a label or take only a part of a pattern. The second problem is probably ok but not the first.
+
+You have to mark the argument not the call or
+The binding  as they may be mixed. We have a label arg which would be the right mark except that it takes a
+symbol for later setting.
+We need:
+1. a symbol argument (currently a:)
+2. a label reference argument"
+Class: DISCUSSION with a PROPOSAL (the two kinds he lists); NOT a ruling on reference-call-mark as asked (a mark
+at the call or none). Statements of his in it: (1) an OBSERVATION: today one cannot take a reference to a label,
+nor take only a part of a pattern; the second "is probably ok but not the first"; (2) the mark belongs on the
+ARGUMENT, not on the call or the binding, "as they may be mixed"; (3) the existing label argument (`a:`) "would be
+the right mark except that it takes a symbol for later setting"; (4) PROPOSAL: two kinds are needed, a symbol
+argument (today's `a:`) and a label reference argument. Spellings are placeholders.
+
+### 2026-11-28 OWNER PROPOSAL — symbol and label-reference arguments: direction, spellings (`B(x=)`, `B(=date)`, `B(=(=year))`), stacked setting `[a = b = A]`, a label array argument `B(@x)`
+tags: core/operators/bindings/label-variables core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-kinds core/labels/rule/stacked-chain core/spellings/placeholders
+His words, verbatim: "A symbol is a way for the caller to get a label set in the callee. A label reference is a
+way for the callee to get a label from the caller.  The difference is the direction
+We came up with the a: spelling when only the symbol was a thing
+One creates a symbol using "x=" which is a label set to nothing. B(x=)
+
+send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in
+the type
+
+The declarations:
+Symbol
+B(a=) := [a = digit] declares a symbol "a" arg.
+
+Reference:
+B(=date)  := (date.year: 2006)
+B(=(=year)) := (year:2006)
+
+Also:
+1. [a = b = A] is the stacked label setting which sets both labels.
+2.
+B(a=) := [a = digit] &(a: 6)
+Should probably be an error. What happens with B(_) ? Use the stack label setting to
+B(a=) := [_t = a = digit] & (_t: 6)
+3. declare an label array:
+B(@x) := ...
+Call with B(@b)"
+Class: PROPOSAL (his, in answer to label-reference-argument; NOT a ruling: nothing here was asked as a question
+by slug, and item 2 says "probably"). Its parts, as the manager reads them (put back to him the same turn):
+(a) a PRINCIPLE: the two kinds differ by direction: a symbol lets the caller get a label set in the callee; a
+label reference lets the callee get a label from the caller. (b) SPELLINGS proposed by him (he is designing the
+spelling here, so they are recorded as proposed spellings, still for the spellings review): the symbol is
+written `x=` ("a label set to nothing") in the head and at the call, replacing `a:`; a reference is declared
+`=date` in the head and sent PLAIN at the call ("the distinction is in the type"); the list form sits inside the
+reference mark, `B(=(=year))`, the body reading `year` bare; `B(=date)` reads through the parameter's name,
+`date.year`. This answers reference-call-mark in his terms: no mark at the call for a reference. (c) item 1: a
+stacked label setting `[a = b = A]` "sets both labels". (d) item 2: a body that reads the symbol it sets
+(`B(a=) := [a = digit] & (a: 6)`) "should probably be an error"; his reason by question, "What happens with
+B(_) ?"; the body uses a second, own label by the stacked setting, `[_t = a = digit] & (_t: 6)`. (e) item 3: a
+label array argument, declared `B(@x)`, called `B(@b)`.
+
+### 2026-11-28 OWNER RULING — chain-setting: "yes that's exactly it" (`[a = b = A]` one level, two names); `z.x` over two names "has two paths but its unambiguous"
+tags: core/labels/rule/stacked-chain core/labels/rule/one-path core/labels/rule/gates core/operators/bindings/label-variables
+His words, verbatim: "chain-setting: yes that's exactly it. The use case is the example. Otherwise I can't think of
+one.
+
+[z=[a = b = [x=B]]]
+z.x has two paths but its unambiguous."
+Class: RULING (asked with the slug). The asked statement: "Does `[a = b = A]` give one level two names (`a.h` and
+`b.h` legal, `a.b.h` an error), while `[a = [b = A]]` stays two ordered levels?"; shown with it: "`[a = [b = A]]`
+two levels, ordered: a.b.h" and "`[a = b = A]` one level, two names: a.h and b.h; no a.b.h"; under yes: "the chain
+is a new spelling with its own meaning. In `[_t = a = digit]` the private `_t` hides nothing of `a`, because they
+are side by side and not nested." "The use case is the example": the example is his `B(a=) := [_t = a = digit] &
+(_t: 6)` (the proposal entry above); he knows no other use. The spelling is his (proposed; for the spellings
+review).
+His second paragraph is a STATEMENT on one-path in his words: over `[z = [a = b = [x = B]]]`, `z.x` "has two
+paths but its unambiguous". The manager's reading (told to him): two names of one level do not make two paths for
+one-path and same-path-last; the count is of levels reached, so `z.x` is legal (it skips the level named `a` and
+`b`, a label over the label expression `[x = B]`, text in place); `z.a.x` and `z.b.x` are both legal full paths.
+The manager's run told with the question (python3 -I `re`, `(?P<h>\d)` under 5), as told: WHOLE `3` holds, `7`
+fails / SEARCHED in `7 3` finds `3` at 2 / FIND-ALL in `3 7 4` finds `3` at 0 and `4` at 4.
+NOT FOLDED: waits for the next fold, with the argument-kinds statement to be asked.
+
+### 2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal
+tags: core/operators/bindings/label-variables core/operators/bindings/reference core/values/reads lib/counting/some
+His words, verbatim: "My issues and label array has to be part of this whole proposal:
+1. is a label array a specifically declared requirement or a way to use a passed symbol?
+2. what about $y is that another declaration or the use of a label?"
+Class: DISCUSSION (two questions of his to the manager; argument-kinds is NOT answered and waits for them). He
+wants the label array (`B(@x)`, `B(@b)` of his proposal) and the dollar form settled as part of the one proposal.
+
+### 2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)
+tags: core/operators/bindings/label-variables core/operators/bindings/label-needs-mark core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-kinds core/values/reads lib/counting/some core/spellings/placeholders
+His words, verbatim: "argument-kinds: agree all 8"
+Class: RULING (asked with the slug; the eight lines as put to him, quoted). The examples asked with them:
+`S(a=) := [_t = a = digit] & (_t: < 5)` (symbol), `R(=date) := (date.year: < 2100)` (label reference),
+`L(=(=year)) := (year: < 2100)` (label reference with a list); calls `S(x=) & (x: 3)`, `[d = isodate] & R(d)`,
+`[d = isodate] & L(d)`.
+"1. **Direction.** A symbol lets the caller get a label set in the callee. A label reference lets the callee read
+a label of the caller.
+2. **Symbol.** Written `a=` in the head and `x=` at the call, replacing `a:`. The body sets it. The rule that a
+label under a parameter's name needs the mark carries over.
+3. **A body does not read the symbol it sets.** That is an error at the definition. The body keeps its own name
+beside it with the chain, `[_t = a = digit]`.
+4. **The caller may decline a symbol** by sending an underscore. The label is then set for nobody outside the
+body. This is the reason for line 3.
+5. **Label reference.** Declared `=date` in the head. It names a label already set where the call is written, an
+explicit label or the automatic label of a placement. The body reads it by the parameter's name, itself or inside
+by the ordinary path rules, and never places or sets it.
+6. **With a list.** `=(=year)` in the head. The body reads the listed names bare and nothing else. This is
+yesterday's param-reference, respelled from `((=year))`.
+7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a
+read before the match is an error at the call, as already ruled."
+"8. **`$` and `@` are uses, not kinds.** `$y` at a call sends a value to an ordinary parameter. In a body, `$n`
+and `@n` read a reference parameter as they read any label. A declared array argument (`B(@x)`) is parked."
+Told with line 4: "I am least sure of line 4, which is my reading of your "What happens with B(_)?"" (he agreed
+to it with the rest). The parked array argument's trigger, as told: "a user macro that needs to receive an array
+it cannot get through a reference". The spellings `a=`, `=date`, `=(=year)` are HIS (the proposal entry above);
+they replace `a:` and `((=year))` in the documents and stay subject to the spellings review.
+It CLOSES reference-call-mark (no mark at the call) and "whether a body may read its label parameter" (an error);
+it AMENDS param-reference (2026-11-27) in spelling and adds the form of line 5; label-needs-mark carries over.
+Runs. Told to him as RUN (the date lines; scratch pred/refmark.out, pasted in substance at reference-call-mark):
+WHOLE `1999-01-02` holds, `2200-01-02` fails / SEARCHED in `2200-01-02 1999-01-02` finds `1999-01-02` at 11 /
+FIND-ALL in `1999-01-02 2200-01-02 2024-05-06` finds the first at 0 and the third at 22. The symbol line was told
+as HAND-WORKED, and the array line (`anysmall(=n) := some(@n, < 5)`, `[d = digit] SEQ "," SEQ [d = digit] &
+anysmall(d)`) was told under the word "Run" BEFORE it was run (the manager's fault); both run after his answer
+(python3 -I `re`; scratch pred/argkinds.out), pasted, and they agree with what was told:
+S WHOLE [('3', True), ('4', False), ('7', False)]
+S SEARCHED ('3', 4)
+S FIND-ALL [('3', 0), ('3', 4)]
+ANY WHOLE [('7,3', True), ('3,7', True), ('7,7', False)]
+ANY SEARCHED ('5,3', 4)
+ANY FIND-ALL [('7,3', 0), ('1,2', 8)]
+The manager's readings, for the fold to test: an underscore at the call is written `_=` (his text has `B(_)`);
+line 3's error covers `$a` and `@a` on a symbol too; a reference parameter's path reads follow argument-level-names
+(the parameter's name is the body's name for the caller's level); a reference to a label set twice reads the last
+(reference-placed-twice) and `@n` every setting visible where the CALL is written; a list reference `=(=year)`
+over a label lacking `year` is the error at the call already printed.
+NOT FOLDED: the next fold lane, with chain-setting.
+
+### 2026-11-28 OWNER, DISCUSSION — declining a symbol, `B(_)`: "most interested in feedback"; "It could be an optional argument but that's basically the same issue"
+tags: core/operators/bindings/label-variables core/operators/bindings/label-kinds
+His words, verbatim: "I'm most interested in feedback to B(_). It could be useful for a macro that can set a label
+but if the user doesn't want it then they can skip. It could be an optional argument but that's basically the
+same issue."
+Class: DISCUSSION (a request for the manager's feedback on argument-kinds line 4, ruled the same hour with the
+manager's caveat "I am least sure of line 4"). His statement of the use: a macro that can set a label, the caller
+skipping it when not wanted; an optional argument would be "basically the same issue".
+
+### 2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case"
+tags: core/operators/bindings/label-variables core/operators/bindings/label-kinds core/labels/rule/stacked-chain core/labels/rule/gates
+His words, verbatim: "symbol-two-names: yes I like that solution. Drop chain until we find a use case"
+Class: RULING (asked with the slug), and his DECISION on the chain. The asked statement: "Should a symbol be one
+label with two names, the parameter's name inside the body and the caller's name (or none) outside, so that a
+body may read the symbol it sets?" The model as put to him: `S(a=) := [a = digit] & (a: < 5)`; `S(x=) & (x: 3)`
+"the caller's name is x"; `S(_=)` "the caller declines: no name on its side"; "Inside the body the label is always
+`a`. The body reads it freely, declined or not."; "For the caller the label is whatever it sent, or nothing if it
+declined."; "Two symbols sent the same name, `B(x=, x=)`, stay separate inside the body (`a` and `b`). Only the
+caller sees `x` set twice and reads the last, as with any label set twice."; the cost told: "In rx text,
+`(?<:${a}>\d+)` writes the caller's name into the group. Under this model the group has the body's name inside
+and the caller's name outside, like any other symbol." Under yes, as asked: "line 3 of argument-kinds is
+withdrawn. The chain stays ruled but loses its only use; it could stay as a spelling or be dropped, your call."
+EFFECTS: argument-kinds line 3 ("A body does not read the symbol it sets") is WITHDRAWN the day it was ruled;
+line 4 stands (declining, spelled `_=` in the question; the manager's spelling of his `B(_)`), without being
+line 3's reason. chain-setting (`[a = b = A]`, ruled the same day) is DROPPED by him "until we find a use case":
+parked with that trigger; his `z.x` statement goes with it. Told with the feedback, not ruled: omission of a
+symbol argument (a default of underscore) waits for the rule on omitted arguments.
+The run for `S(x=) & (x: 3)` is the one pasted at argument-kinds (S WHOLE / SEARCHED / FIND-ALL): the answers do
+not depend on the model, only the legality of the body's read.
+The manager's readings, for the fold to test: the rx-text form `(?<:${a}>...)` sets the body's `a` inside and the
+caller's name outside; the printed lines "Placed twice" (`A(x:) SEQ "," SEQ A(x:)`) keep their answers; across
+`&`, two calls sending one name stay the ambiguous reference for the CALLER's read; a path through the call uses
+the body's name (`S.a`), as argument-level-names has it for a placed argument.
+NOT FOLDED: the next fold lane, with argument-kinds.
+
+### 2026-11-28 MANAGER — after lanes predfold1130 and predfold1131: sent-over-body-label is decided by his words; no owner words
+tags: core/labels/rule/stacked-chain core/operators/bindings/label-variables core/labels/rule/gates
+Both fold lanes left sent-over-body-label under OWNER QUESTIONS LEFT (`Rs(x=, A)` over a body `[l = [p = v]]`:
+`x.p.h` legal and `x.h` an error, or the reverse). The manager's disposition: NOT an owner question. His
+correction of this day on exactly this case ("'stacked' are not the same but ordered as usual. Sometimes you can
+skip the upper stack label per usual skip rules. Here however you can't because p is a gate.") gives `x.p.h` legal
+and `x.h` an error; symbol-two-names makes the caller's `x` the caller's name of the level the body calls `l`,
+which is the UPPER label, a level of its own over the label expression `[p = v]`; argument-level-names' one level
+with two names is the parameter's place, named `p` by the body, not `l`. The printed reading stands as derived
+from his words (the manager's reading of how the three fit; told to him). For the fix lane after review r115:
+print it unmarked as a question, marked as this derivation.
+
+### 2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words
+tags: core/labels/rule/group-node core/labels/rule/list-over-label core/operators/bindings/label-variables core/operators/bindings/reference core/labels/rule/gates
+Review r115 (design, four critics, 24 findings in 19 items) on lanes predfold1130 and predfold1131. All ACCEPTED
+as proposed: FIX-NOW 13, PLAN 6, DOC 1, NOTED 1, REJECTED 0. One finding changes printed answers: `hits.g` and
+`occurrences.n` were still printed legal ("`hit` skipped"); under group-over-hole and his "`[p = [(=) = rx]]` as if
+just [p=rx]" they are compile errors naming `hits.hit.g` and `occurrences.hit.n` (the manager's earlier telling
+"the library's `(?<:hit>${[(=) = r]})` does not move" was right for `hits.hit.g` and missed these two reads; told
+to him). OWNER QUESTIONS the review leaves, to be asked one per turn: symbol-through-call (is a declined symbol's
+label reachable by a path through the call, `S.a`?); two caller names on one level (`R(x=, A)` with the body's
+`[l = v]`: the place is the caller's `x` and the caller's `A`); gate-beside-optional (a gate beside a direct target
+under an optional or `&`); the count the last-placement warning uses. Fix lane: predfix115.
+
+### 2026-11-28 OWNER RULING — symbol-through-call: "a symbol arg can be an internal implicit label just like a binding can"; "the caller has the symbol to access the internals with"
+tags: core/operators/bindings/label-variables core/labels/rule/gates core/labels/rule/argument-place
+His words, verbatim: "symbol-through-call: a symbol arg can be an internal implicit label just like a binding can.
+What would we lose otherwise? The whole point is that the caller has the symbol to access the internals with."
+Class: RULING (answered by slug, in his own words; the reading taken is the manager's and was told to him the same
+turn). The asked statement: "Can a symbol's label be reached by a path through the call, under the body's name,
+and does declining change that?" with `S(a=) := [a = digit] & (a: < 5)`, `S(x=) & (S.a: 3)`, `S(_=) & (S.a: 3)`;
+three readings asked: "Always reachable", "Reachable unless declined", "Never. A symbol's label is read only by
+the name the caller sent." THE READING TAKEN: the third. The parameter's name `a` is an internal implicit label of
+the body, as a binding's or a plain parameter's name is (last-placement "local implicit"; argument-is-gate: the
+unlabelled name `rx.g` "exists only inside the body"); it is no step of a path through the call: `S.a` is a
+compile error whether or not the symbol was declined; the caller reads by the symbol it sent (`x`); a declined
+symbol's label is read by nobody outside (argument-kinds line 4 stands as worded). His question "What would we
+lose otherwise?" answered to him: nothing; a binding that uses the call exports the caller's `x` as its own label
+(`Y := S(x=) SEQ "!"`, `Y.x`).
+The manager's readings, for the fix lane to test: `W(l=, v) := /<${[l = v]}>/`, `W(x=, A) & (W.l.h: <5)` is the
+same error, naming `x.h`; argument-level-names' "named `p` in the body ... `B.p.h`" is about a label the body
+WROTE with its own name and is unchanged. Sent to lane predfix115 as R-1.
+
+### 2026-11-28 OWNER RULING — two-caller-names: "both legal"
+tags: core/operators/bindings/label-variables core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/one-path
+His words, verbatim: "two-caller-names: both legal"
+Class: RULING (asked with the slug). The asked statement: "When a body puts its symbol directly on a placed
+argument, the caller has two names for the same place. Are both readable?" with `A := /(?<h>\d)/`,
+`W(l=, v) := /<${[l = v]}>/`, `W(x=, A) & (x.h: < 5)`, `W(x=, A) & (A.h: < 5)`. The reading he chose, as asked:
+"Both legal. `x` and `A` are two caller-side names for one place. There is one path to `h`, so nothing is
+ambiguous."; under it, as asked: "two new legal lines. The rule becomes: a symbol adds a caller-side name and
+never removes one." The manager's run told with it (python3 -I `re`, `<(?P<h>\d)>` under 5; scratch
+pred/twonames.out), pasted:
+WHOLE [('<3>', True), ('<7>', False)]
+SEARCHED ('<3>', 4)
+FIND-ALL [('<3>', 0), ('<4>', 8)]
+It settles review r115 GRID-2 for a symbol beside a shorthand. The manager's readings, for the lane to test: the
+same holds beside a label the caller wrote, `W(x=, [a = A])` (`x.h` and `a.h` legal, `A.h` the error it already
+is); one-path counts the place once (two names, one level; his earlier `z.x` remark, parked with the chain, said
+the same of a chain). Sent to lane predfix115 as R-2.
+
+### 2026-11-28 OWNER RULING — gate-beside-optional: "the sentence" (a read never reaches a setting by passing a gate, per match)
+tags: core/labels/rule/gates core/labels/rule/one-path core/labels/rule/alone-as-middle
+His words, verbatim: "gate-beside-optional: the sentence"
+Class: RULING (asked with the slug). THE SENTENCE as put to him, quoted: "a read never reaches a setting by
+passing a gate. Where, in some match, the only setting of that name in view lies behind a gate, the read is an
+error naming the gate. Where a direct setting is always beside the gate, the direct one is read." Under it, as
+asked, with `P := /(?<d>\d)/`: "Sequence: the direct `d` is always there, so it is legal, as ruled." "Alternation:
+in the `P` branch only the gated `d` exists, so it is an error, as ruled." "Optional: when the optional part is
+not taken, only the gated `d` exists, so it is an error naming `n.P.d`. The writer labels the optional part and
+reads that." (`[n = (P SEQ (/,(?<d>\d)/)?)] & (n.d: < 5)`) "`&`, as in `[n = (P & /\d(?<d>\d)/)]` with
+`P := /(?<d>\d)\d/`: both sides always match, so the direct `d` is always there and it is legal."
+The caveat told with it (the manager did not offer, at gate-beside-direct-branch, the reading "own label, unset
+otherwise" for the alternation): he chose the sentence, so that ruling stands as it is.
+The manager's runs told with it (python3 -I `re`; scratch pred/gateopt.out), pasted. OPT is the reading NOT
+chosen (the optional legal); AND is the ruled legal read (the direct `d`):
+OPT WHOLE [('3', False), ('7,3', True), ('3,7', False)]
+OPT SEARCHED ('7,3', 6)
+OPT FIND-ALL [('7,3', 2), ('1,2', 6)]
+AND WHOLE [('73', True), ('37', False)]
+AND SEARCHED ('73', 3)
+AND FIND-ALL [('73', 0), ('14', 6)]
+The sentence's home is core/labels/rule/gates; one-path's "a full path is always legal" gains the exception
+(review r115 GENERAL-1). The manager's readings, for the lane to test: the labelled spelling of the optional
+(`[n = (P SEQ [o = /,(?<d>\d)/]?)]`, `n.o.d`) is legal; a loop whose body may run zero times beside a gate is the
+optional's case; "in view" is one-path's visible set. Sent to lane predfix115 as R-3.

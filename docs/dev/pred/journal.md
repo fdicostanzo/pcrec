@@ -1400,3 +1400,45 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Lane predfix114 DELIVERED (tip 05b3b98d0), merged at b1594aeda, stopped: lint 10817/0, model 10 checks 0
   failed, 18 plants caught; r114 filed. 12 programs legal to error (stacked labels ordered), `B1.h` to legal.
   Three checks green on the branch. P-37 written; main told. Asked the owner group-over-hole.
+- Main merged P-37 at 0e9b4366c and pushed; main merged back into the branch, three checks green.
+
+- Owner RULED group-over-hole ("agree with lean": the group is the gate's name). Recorded. A direct fold was tried
+  and taken back: predfix114_model's SWEEP114 and ERRSWEEP114 go red on the three moved lines (its engine holds the
+  printed reading, no switch), so the fold needs a successor model and waits for the next fold lane. wake.md
+  rewritten, owner.md refreshed. Next question asked: gate-beside-direct-branch.
+
+- Evening rulings recorded: gate-beside-direct-branch (error), reference-placed-twice (last placement),
+  argument-level-names (yes to the table, after his lean "that's no good" on r114 F14 and a discussion entry).
+  Fold lane predfold1130 (opus) launched from 8354e1746 with the four rulings; worktree worktrees/predfold1130;
+  late rulings go to its rulings file as R-n. Open with him: caller-reads-placed-part. After the lane: ask main
+  for a review number, critic round, fix lane, deliver.
+
+- More rulings recorded: caller-reads-placed-part (three statements; R-1 to the lane), last-placement-warning (off
+  by default; R-2), chain-setting, argument-kinds (all eight; his proposal entry before it). The last two are NOT
+  in lane predfold1130: next fold. Lane predfold1130 has folded six rulings and is in its evidence runs
+  (lanecheck not DONE yet). A flake it found: predfix113 SPECLINES113's FAIL line lists a set in hash order.
+- Lane predfold1130 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 15/15; 14 base programs change
+  legality: 4 error to legal, 10 legal to error; no answer of a legal program moved) and MERGED into the branch at
+  10cc6fde1 (record conflict resolved with the branch's superset copy); three checks green (lint 10994/0). Lane
+  stopped. symbol-two-names ruled (argument-kinds line 3 withdrawn; chain dropped, parked). Lane predfold1131
+  (opus) launched from 10cc6fde1: argument-kinds, symbol-two-names, the `a:` to `a=` respelling. ONE critic round
+  is planned over both folds after it delivers (ask main for the number then).
+- Lane predfold1131 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 14/14; 46 base lines
+  respelled, one legality move `C(_=)` error to legal) and MERGED at 1afeaa30c; three checks green (lint
+  11141/0); lane stopped. Main gave r115 (next free r116). Critic round crit-predfold1131 (opus coordinator)
+  launched over 0e9b4366c..1afeaa30c; draft expected under scratch/crit-predfold1131/. sent-over-body-label closed
+  as decided by his words (MANAGER record entry). To tell or ask him: `$a` on a symbol in its body (my reading:
+  legal); omitted symbol argument (waits).
+- Review r115 draft back (24 findings in 19 items; one answer-level: `hits.g`, `occurrences.n` still printed
+  legal). All accepted; dispositions at scratch/crit-predfold1131/dispositions.md and a MANAGER record entry.
+  Coordinator stopped. Fix lane predfix115 (opus) launched from 7fd1c4f03; it files the review. Owner questions
+  from the review, asked one per turn: symbol-through-call, two caller names on one level, gate-beside-optional,
+  the warning's count. Answers go to the lane as R-n. After the lane: merge, three checks, P-38 to main, with the
+  two process lines (examples lens greps every use of a reclassified construct; spelling census over every
+  non-quote line).
+- Rulings recorded and sent to predfix115 as R-1..R-3: symbol-through-call (the parameter's name is internal),
+  two-caller-names (both legal), gate-beside-optional (the sentence). Lane predfix115 DELIVERED (lanecheck DONE
+  rc=0; model 10 checks 0 failed; plants 16/16; `hits.g`, `occurrences.n` to errors) and MERGED at d8198e58d;
+  three checks green (lint 11309/0); review r115 filed. P-38 written. Asked, open: settings-counted-where-set
+  (review GENERAL-2). PLAN left from r115: GENERAL-3+GRID-5 (one defining sentence for a level and its sides),
+  GENERAL-6.

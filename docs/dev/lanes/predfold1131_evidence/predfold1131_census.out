@@ -1,0 +1,548 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+predfold1131 census at 10cc6fde1: 586 printed programs on three-mode and compile-error lines of the six documents (492 in base files); 55 of them respelled (50 in base files); the evidence reader could not parse 162 of them (136 in base files: the in-force engine's FALLBACK114 or a crash, under either engine). Programs whose legality moves (predfold1130 on the old text -> predfold1131 on the respelled): error to legal (base) 1
+and 259 three-mode or compile-error lines on which the reader found no program with a read (listed last)
+
+== error to legal, base files (1)
+core.md:2768 [compile error] `C(_=)`   C(l=) := /(?<:${l}>\d)/ & (l: <5)
+      predfold1130 (old text): refused: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: C(_:): the body reads its label parameter `l` and `_` names nothing to read (a compile error at the call, the manager's reading (c) of l
+      predfold1131 (respelled): legal
+
+== respelled programs (55)
+core.md:604 [base] `R(x:, A) & (x.h: <5)` -> `R(x=, A) & (x.h: <5)`
+      R(l:, v) := /${[l = [_ = v]]}xx/  ->  R(l=, v) := /${[l = [_ = v]]}xx/
+core.md:605 [base] `R(x:, A) & (x.h: <5)` -> `R(x=, A) & (x.h: <5)`
+      R(l:, v) := /${[_ = [l = v]]}xx/  ->  R(l=, v) := /${[_ = [l = v]]}xx/
+core.md:855 [base] `Rs(x:, A) & (x.h: <5)` -> `Rs(x=, A) & (x.h: <5)`
+      Rs(l:, v) := /${[l = [p = v]]}xx/  ->  Rs(l=, v) := /${[l = [p = v]]}xx/
+core.md:856 [base] `Rs(x:, A) & (x.p.h: <5)` -> `Rs(x=, A) & (x.p.h: <5)`
+      Rs(l:, v) := /${[l = [p = v]]}xx/  ->  Rs(l=, v) := /${[l = [p = v]]}xx/
+core.md:1222 [base] `R(x:, isodate) & (x.year: 2000)` -> `R(x=, isodate) & (x.year: 2000)`
+      R(l:, v) := /${[l = v]}xx/  ->  R(l=, v) := /${[l = v]}xx/
+core.md:1226 [base] `A(x:) & (A.x: 5)` -> `A(x=) & (A.x: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:1226 [base] `[c = A(x:)] & (c.x: 5)` -> `[c = A(x=)] & (c.x: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2279 [base] `A(x:) SEQ "!"` -> `A(x=) SEQ "!"`
+      A(l:) := /(?<:f_${l}>\d)/  ->  A(l=) := /(?<:f_${l}>\d)/
+core.md:2280 [base] `C(_:)` -> `C(_=)`
+      C(n:) := /(?<${n}>\d)x/  ->  C(n=) := /(?<${n}>\d)x/
+core.md:2717 [base] `A(x:) & (x: 5)` -> `A(x=) & (x: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2718 [base] `A(x:) SEQ "," SEQ A(x:) & (x: 5)` -> `A(x=) SEQ "," SEQ A(x=) & (x: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2719 [base] `A(x:) SEQ "," SEQ A(x:) & some(@x, "5")` -> `A(x=) SEQ "," SEQ A(x=) & some(@x, "5")`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2720 [base] `A(x:) SEQ "," SEQ A(x:) & (x[1]: 5)` -> `A(x=) SEQ "," SEQ A(x=) & (x[1]: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2721 [base] `A(x:) & A(x:) & (x: 5)` -> `A(x=) & A(x=) & (x: 5)`
+      A(l:) := /(?<:${l}>\d+)/  ->  A(l=) := /(?<:${l}>\d+)/
+core.md:2738 [base] `R(x:, A) & (x.h: <5)` -> `R(x=, A) & (x.h: <5)`
+      R(l:, v) := /${[l = v]}xx/  ->  R(l=, v) := /${[l = v]}xx/
+core.md:2764 [base] `A(_:) SEQ "!"` -> `A(_=) SEQ "!"`
+      A(l:) := /(?<:${l}>\d)/  ->  A(l=) := /(?<:${l}>\d)/
+core.md:2765 [base] `W(_:, A) & (A.h: <5)` -> `W(_=, A) & (A.h: <5)`
+      W(l:, v) := /<${[l = v]}>/  ->  W(l=, v) := /<${[l = v]}>/
+core.md:2766 [base] `A(n:, /\d/)` -> `A(n=, /\d/)`
+      A(l:, P) := [l = [_x = P]] & (_x: 5)  ->  A(l=, P) := [l = [_x = P]] & (_x: 5)
+core.md:2767 [base] `A(_:, /\d/)` -> `A(_=, /\d/)`
+      A(l:, P) := [l = [_x = P]] & (_x: 5)  ->  A(l=, P) := [l = [_x = P]] & (_x: 5)
+core.md:2768 [base] `C(_:)` -> `C(_=)`
+      C(l:) := /(?<:${l}>\d)/ & (l: <5)  ->  C(l=) := /(?<:${l}>\d)/ & (l: <5)
+core.md:2768 [base] `l` -> `l`
+      C(l:) := /(?<:${l}>\d)/ & (l: <5)  ->  C(l=) := /(?<:${l}>\d)/ & (l: <5)
+core.md:2779 [base] `A2(l = x:) & (x: 5)` -> `A2(l = x=) & (x: 5)`
+      A2(l = _:) := /(?<:${l}>\d+)/  ->  A2(l = _=) := /(?<:${l}>\d+)/
+core.md:2781 [base] `A2() & (ts: 5)` -> `A2() & (ts: 5)`
+      A2(l = ts:) := /(?<:${l}>\d+)/  ->  A2(l = ts=) := /(?<:${l}>\d+)/
+core.md:2795 [base] `A(x:, /\w/)` -> `A(x=, /\w/)`
+      A(a:, B) := B & (a: 5)  ->  A(a=, B) := B & (a: 5)
+core.md:2795 [base] `A((=a), B)` -> `A((=a), B)`
+      A(a:, B) := B & (a: 5)  ->  A(a=, B) := B & (a: 5)
+core.md:2796 [base] `A(x.d:)` -> `A(x.d=)`
+      A(l:) := /(?<:${l}>\d)/  ->  A(l=) := /(?<:${l}>\d)/
+core.md:2797 [base] `C(x:)` -> `C(x=)`
+      C(l:) := /(?<:${l}>\d)/ & (l: <5)  ->  C(l=) := /(?<:${l}>\d)/ & (l: <5)
+core.md:2812 [base] `isodate & before2100(isodate)` -> `isodate & before2100(isodate)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2813 [base] `[d = isodate] SEQ " " SEQ [e = isodate] & before2100(d) & !before2100(e)` -> `[d = isodate] SEQ " " SEQ [e = isodate] & before2100(d) & !before2100(e)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2814 [base] `isodate & jan(isodate)` -> `isodate & jan(isodate)`
+      jan((=year)) := (month: "01")  ->  jan(=(=year)) := (month: "01")
+core.md:2814 [base] `month` -> `month`
+      jan((=year)) := (month: "01")  ->  jan(=(=year)) := (month: "01")
+core.md:2844 [base] `wdname SEQ " " SEQ mdy & day_named(wdname, mdy)` -> `wdname SEQ " " SEQ mdy & day_named(wdname, mdy)`
+      day_named((=wd), (=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))  ->  day_named(=(=wd), =(=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))
+core.md:2845 [base] `(wdname & day_named(wdname, mdy)) SEQ " " SEQ mdy` -> `(wdname & day_named(wdname, mdy)) SEQ " " SEQ mdy`
+      day_named((=wd), (=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))  ->  day_named(=(=wd), =(=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))
+core.md:2845 [base] `mdy` -> `mdy`
+      day_named((=wd), (=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))  ->  day_named(=(=wd), =(=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))
+core.md:2846 [base] `/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)` -> `/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2847 [base] `yr & before2100(yr)` -> `yr & before2100(yr)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2847 [base] `yr` -> `yr`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2847 [base] `year` -> `year`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2848 [base] `isodate SEQ " " SEQ isodate & before2100(isodate)` -> `isodate SEQ " " SEQ isodate & before2100(isodate)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2848 [base] `year` -> `year`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core.md:2864 [base] `W(_:, S(body:)) & (body: <5)` -> `W(_=, S(body=)) & (body: <5)`
+      W(l:, v) := /<${[l = v]}>/  ->  W(l=, v) := /<${[l = v]}>/
+      S(l:) := /"(?<:${l}>\d)"/  ->  S(l=) := /"(?<:${l}>\d)"/
+core.md:2865 [base] `W3(S(body:)) & (body: <5)` -> `W3(S(body=)) & (body: <5)`
+      S(l:) := /"(?<:${l}>\d)"/  ->  S(l=) := /"(?<:${l}>\d)"/
+core.md:2875 [base] `B(x:) & (x: <5)` -> `B(x=) & (x: <5)`
+      B(l:) := /<${A(l:)}>/  ->  B(l=) := /<${A(l=)}>/
+      A(l:) := /(?<:${l}>\d)/  ->  A(l=) := /(?<:${l}>\d)/
+core.md:2876 [base] `V(x:) & (x: <5)` -> `V(x=) & (x: <5)`
+      V(l:) := A(l:) | E(l:)  ->  V(l=) := A(l=) | E(l=)
+      A(l:) := /(?<:${l}>\d)/  ->  A(l=) := /(?<:${l}>\d)/
+      E(l:) := /e(?<:${l}>\d)/  ->  E(l=) := /e(?<:${l}>\d)/
+core.md:2955 [base] `A(_:) SEQ "!"` -> `A(_=) SEQ "!"`
+      A(l:) := /(?<:${l}>\d)/  ->  A(l=) := /(?<:${l}>\d)/
+core_details.md:1030 [history] `Rs(x:, A) & (x.h: <5)` -> `Rs(x=, A) & (x.h: <5)`
+      Rs(l:, v) := /${[l = [p = v]]}xx/  ->  Rs(l=, v) := /${[l = [p = v]]}xx/
+core_details.md:3360 [history] `W(_:, A) & (A.h: <5)` -> `W(_=, A) & (A.h: <5)`
+      W(l:, v) := /<${[l = v]}>/  ->  W(l=, v) := /<${[l = v]}>/
+core_details.md:3389 [history] `A(x:, /\w/)` -> `A(x=, /\w/)`
+      A(a:, B) := B & (a: 5)  ->  A(a=, B) := B & (a: 5)
+core_details.md:3436 [history] `isodate SEQ " " SEQ isodate & before2100(isodate)` -> `isodate SEQ " " SEQ isodate & before2100(isodate)`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+core_details.md:3436 [history] `isodate` -> `isodate`
+      before2100((=year)) := (year: < 2100)  ->  before2100(=(=year)) := (year: < 2100)
+library.md:967 [base] `row(m:, "msg", contains("timeout"))` -> `row(m=, "msg", contains("timeout"))`
+library.md:967 [base] `row(m:, "msg") & (m: contains("timeout"))` -> `row(m=, "msg") & (m: contains("timeout"))`
+library.md:968 [base] `row(v:, "v") & (v: "ok" | <5)` -> `row(v=, "v") & (v: "ok" | <5)`
+library.md:969 [base] `row(lo:, "lo") & row(hi:, "hi") & (lo: <$hi)` -> `row(lo=, "lo") & row(hi=, "hi") & (lo: <$hi)`
+library.md:970 [base] `row(x:, "a" | "b") & (x: <5)` -> `row(x=, "a" | "b") & (x: <5)`
+
+== not parsed by the evidence reader (162)
+core.md:191 [base, three-mode] `/(?:(?<d>\d)?,)+/ & !some(@d, "7")`: a legal fallback answer
+core.md:414 [base, three-mode] `^/(?<d>\d)/ SEQ /\d\d/ & (d: <5)`: a legal fallback answer
+core.md:415 [base, compile error] `!^/(?<d>\d)/ SEQ /\w/ & (d: <5)`: FALLBACK114: GATE129 cannot read it (atom !^/(?<d>\d)/); the in-force engine refuses: `d` is set only inside `
+core.md:509 [base, compile error] `a.g`: FALLBACK114: GATE129 cannot read it (atom a.g); the in-force engine refuses: at the binding `B(rx) := [a = /${
+core.md:509 [base, compile error] `g`: FALLBACK114: GATE129 cannot read it (name g); the in-force engine refuses: at the binding `B(rx) := [a = /${[d
+core.md:509 [base, compile error] `a.dd.g`: FALLBACK114: GATE129 cannot read it (atom a.dd.g); the in-force engine refuses: at the binding `B(rx) := [a = 
+core.md:509 [base, compile error] `dd.g`: FALLBACK114: GATE129 cannot read it (atom dd.g); the in-force engine refuses: at the binding `B(rx) := [a = /$
+core.md:550 [base, compile error] `some(@n.d, ..)`: FALLBACK114: GATE129 cannot read it (no pattern); the in-force engine refuses: unknown value ..
+core.md:551 [base, three-mode] `[n = rx.repeat([a = /(?<d>\d)/] | [b = /x(?<d>\d)/], min = 1, max = _)] & some(@n.d, <5)`: a legal fallback answer
+core.md:604 [base, compile error] `R(x:, A) & (x.h: <5)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `x.h`: the path crosses th
+core.md:605 [base, three-mode] `R(x:, A) & (x.h: <5)`: a legal fallback answer
+core.md:764 [base, three-mode] `Bo(Ad) & (Bo.d: <5)`: a legal fallback answer
+core.md:825 [base, compile error] `h`: FALLBACK114: GATE129 cannot read it (name h); the in-force engine refuses: at the binding `N4(rx) := /${[(=) =
+core.md:825 [base, compile error] `h`: FALLBACK114: GATE129 cannot read it (name h); the in-force engine refuses: at the binding `N4(rx) := /${[(=) =
+core.md:984 [base, three-mode] `([ok = [it = item] & ((it.h, it.m): ("5", "3"))] | item)+ & some(@ok, anything)`: a legal fallback answer
+core.md:1121 [base, compile error] `a`: FALLBACK114: GATE129 cannot read it (name a); the in-force engine refuses: `B.a`: `a` is not visible through `
+core.md:1186 [base, three-mode] `date & (date.year: >= 2000)`: a legal fallback answer
+core.md:1187 [base, compile error] `date & (date.month: "01")`: FALLBACK114: GATE129 cannot read it (label [(=year) = isodate]); the in-force engine refuses: `date.month`: `m
+core.md:1188 [base, compile error] `[(=d) = B(A)] & (d: <5)`: FALLBACK114: GATE129 cannot read it (label [(=d) = B(A)]); the in-force engine refuses: `d` is not a label the
+core.md:1189 [base, three-mode] `date & (date.day: "02")`: a legal fallback answer
+core.md:1190 [base, three-mode] `[(=l) = atomic(/(?<l>\d)/)] & (l: <5)`: a legal fallback answer
+core.md:1222 [base, three-mode] `R(x:, isodate) & (x.year: 2000)`: a legal fallback answer
+core.md:1226 [base, compile error] `A(x:) & (A.x: 5)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `A.x`: a sent label read t
+core.md:1226 [base, compile error] `[c = A(x:)] & (c.x: 5)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `c.x`: a sent label read t
+core.md:1260 [base, three-mode] `N(A) & (N.h: <5)`: a legal fallback answer
+core.md:1261 [base, compile error] `N(Ae) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N(Ae)`: the argument
+core.md:1262 [base, compile error] `N(Aw) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N(Aw)`: the argument
+core.md:1263 [base, compile error] `N(Au) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N(Au)`: the argument
+core.md:1264 [base, compile error] `N(As) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N(As)`: the argument
+core.md:1265 [base, three-mode] `N2(A)`: a legal fallback answer
+core.md:1266 [base, compile error] `h`: FALLBACK114: GATE129 cannot read it (name h); the in-force engine refuses: at the binding `N3(rx) := /${[(=) =
+core.md:1267 [base, compile error] `N([a = P] SEQ [b = Q]) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N([a = P] SEQ [b = Q
+core.md:1268 [base, three-mode] `N(Al) & (N.h: <5)`: a legal fallback answer
+core.md:1269 [base, three-mode] `N(A2) & (N.h: <5)`: a legal fallback answer
+core.md:1270 [base, compile error] `M(Ae) & (M.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `M(Ae)`: the argument
+core.md:1328 [base, three-mode] `chars SEQ ":" SEQ chars & (count(@chars.ch, anything): ==5)`: FALLBACK114: GATE129 cannot read it (name chars); the in-force engine refuses: an undeclared name: chars
+core.md:1337 [base, three-mode, a further program] `pair(A) & (A.d: <5)`: FALLBACK114: GATE129 cannot read it (call pair); the in-force engine refuses: an undeclared name: pair(A)
+core.md:1344 [base, three-mode] `A SEQ ";" SEQ (A)? & (A.g: <5)`: a legal fallback answer
+core.md:1368 [base, three-mode] `chars & (count(@chars.ch, /(?s:.)/): ==3)`: FALLBACK114: GATE129 cannot read it (name chars); the in-force engine refuses: an undeclared name: chars
+core.md:1369 [base, compile error] `chars & (count(@ch, /(?s:.)/): ==3)`: FALLBACK114: GATE129 cannot read it (name chars); the in-force engine refuses: an undeclared name: chars
+core.md:1384 [base, three-mode] `occurrences(/\d/) SEQ ";" SEQ occurrences(/\d/) & some(@occurrences.hit, "9")`: a legal fallback answer
+core.md:1396 [base, three-mode] `[hits = occurrences(/\d+/)] & hits(/\d/) & (hits.hit: <5)`: a legal fallback answer
+core.md:1535 [base, compile error] `year`: FALLBACK114: GATE129 cannot read it (name year); the in-force engine refuses: an undeclared name: year
+core.md:1539 [base, compile error] `Y.y`: FALLBACK114: GATE129 cannot read it (atom Y.y); the in-force engine refuses: at Y's definition: the body reads
+core.md:1640 [base, compile error] `some(@h, "7")`: FALLBACK114: GATE129 cannot read it (no pattern); the in-force engine refuses: label `h` is not written in thi
+core.md:1675 [base, three-mode] `/(?<h>\d)?x/ & !(h: <5)`: a legal fallback answer
+core.md:1676 [base, compile error] `some(@h, "7")`: FALLBACK114: GATE129 cannot read it (no pattern); the in-force engine refuses: label `h` is not written in thi
+core.md:1715 [base, compile error] `/(?:(?<h>\d):(?<m>\d),)+/ & some((h: "5", m: "3"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+core.md:1715 [base, compile error] `some(@h, "5")`: FALLBACK114: GATE129 cannot read it (no pattern); the in-force engine refuses: label `h` is not written in thi
+core.md:1743 [base, three-mode] `(/(?<h>\d)/ SEQ (h: <5) SEQ ";")+`: a legal fallback answer
+core.md:1756 [base, three-mode] `[h = rx.digit] SEQ ((h: <5))?`: a legal fallback answer
+core.md:1757 [base, three-mode] `[h = rx.digit] SEQ (h: <5)`: a legal fallback answer
+core.md:1796 [base, compile error] `/(?<d>\d)+/ & some(@0, "1")`: FALLBACK114: GATE129 cannot read it (a group question over a number); the in-force engine refuses: a group que
+core.md:1811 [base, three-mode] `([d = /\d/] SEQ (d: ~"7") SEQ ";")+`: a legal fallback answer
+core.md:1823 [base, three-mode] `/(?:(?=(?<n>\d))${!(h: /\d/) | (n: >= $h)}(?<h>\d);)*/`: a legal fallback answer
+core.md:1875 [base, three-mode] `/(?<h>\d)?x/ & !(h: <5)`: a legal fallback answer
+core.md:1876 [base, compile error] `/(?<h>\d)/ & ~(h: <5)`: FALLBACK114: GATE129 cannot read it (atom ~(h: <5)); the in-force engine refuses: `~` on a test (`~(h: <5)`): 
+core.md:1876 [base, compile error] `!(h: <5)`: FALLBACK114: GATE129 cannot read it (atom !(h: <5)); the in-force engine refuses: label `h` is not written in 
+core.md:1911 [base, three-mode] `/(?<h>\d)?x/ & !(h: <5)`: a legal fallback answer
+core.md:1912 [base, three-mode] `/(?:(?<d>\d)?,)+/ & !some(@d, "7")`: a legal fallback answer
+core.md:1913 [base, three-mode] `/(?<h>\d)?x/ & !!(h: <5)`: a legal fallback answer
+core.md:1934 [base, compile error] `when(/(?<d>\d)/ & (d: capture("d")), /x/)`: FALLBACK114: GATE129 cannot read it (call when); the in-force engine refuses: in `when`'s guard: a capture req
+core.md:1935 [base, compile error] `/(?<h>\d)?x/ & !(h: capture("h"))`: FALLBACK114: GATE129 cannot read it (atom !(h: capture("h"))); the in-force engine refuses: a capture request 
+core.md:1937 [base, three-mode] `/(?<h>\d)?x/ & (h: capture("h")) & !(h: >= 5)`: a legal fallback answer
+core.md:1973 [base, three-mode] `/(?<h>\d)/ SEQ when((h: <5), /a/, /b/)`: a legal fallback answer
+core.md:2102 [base, three-mode] `/${days}/ & (days.w.index: >= 2)`: a legal fallback answer
+core.md:2279 [base, compile error] `A(x:) SEQ "!"`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `(?<:f_${l}>`: a label-onl
+core.md:2531 [base, three-mode] `/(?:${!(h: >= 5)}(?<h>\d);)+/`: a legal fallback answer
+core.md:2535 [base, three-mode] `/${!(c: >= 5)}(?<c>\d)/`: a legal fallback answer
+core.md:2554 [base, compile error] `d`: FALLBACK114: GATE129 cannot read it (name d); the in-force engine refuses: at the binding `B(rx) := /${rx}xx/ 
+core.md:2554 [base, compile error] `d`: FALLBACK114: GATE129 cannot read it (name d); the in-force engine refuses: at the binding `B(rx) := /${rx}xx/ 
+core.md:2557 [base, compile error] `rx.d`: FALLBACK114: GATE129 cannot read it (atom rx.d); the in-force engine refuses: at the binding `B(rx) := /${[dd 
+core.md:2557 [base, compile error] `rx`: FALLBACK114: GATE129 cannot read it (name rx); the in-force engine refuses: at the binding `B(rx) := /${[dd = 
+core.md:2557 [base, compile error] `dd`: FALLBACK114: GATE129 cannot read it (name dd); the in-force engine refuses: at the binding `B(rx) := /${[dd = 
+core.md:2557 [base, compile error] `rx`: FALLBACK114: GATE129 cannot read it (name rx); the in-force engine refuses: at the binding `B(rx) := /${[dd = 
+core.md:2557 [base, compile error] `dd.d`: FALLBACK114: GATE129 cannot read it (atom dd.d); the in-force engine refuses: at the binding `B(rx) := /${[dd 
+core.md:2563 [base, three-mode] `rx.repeat(B SEQ ";", min = 2, max = 2)`: a legal fallback answer
+core.md:2564 [base, three-mode] `B SEQ ";" SEQ B SEQ ";"`: a legal fallback answer
+core.md:2565 [base, three-mode] `/(?:${!(c: >= 5)}(?<c>\d);){2}/`: a legal fallback answer
+core.md:2717 [base, three-mode] `A(x:) & (x: 5)`: a legal fallback answer
+core.md:2718 [base, three-mode] `A(x:) SEQ "," SEQ A(x:) & (x: 5)`: a legal fallback answer
+core.md:2719 [base, three-mode] `A(x:) SEQ "," SEQ A(x:) & some(@x, "5")`: a legal fallback answer
+core.md:2720 [base, three-mode] `A(x:) SEQ "," SEQ A(x:) & (x[1]: 5)`: a legal fallback answer
+core.md:2721 [base, compile error] `A(x:) & A(x:) & (x: 5)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `x`: both sides of `&` sur
+core.md:2738 [base, three-mode] `R(x:, A) & (x.h: <5)`: a legal fallback answer
+core.md:2764 [base, three-mode] `A(_:) SEQ "!"`: a legal fallback answer
+core.md:2765 [base, three-mode] `W(_:, A) & (A.h: <5)`: a legal fallback answer
+core.md:2766 [base, three-mode] `A(n:, /\d/)`: a legal fallback answer
+core.md:2767 [base, three-mode] `A(_:, /\d/)`: a legal fallback answer
+core.md:2768 [base, compile error] `C(_:)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: C(_:): the body reads its 
+core.md:2768 [base, compile error] `l`: FALLBACK114: GATE129 cannot read it (name l); the in-force engine refuses: an undeclared name: l
+core.md:2779 [base, three-mode] `A2(l = x:) & (x: 5)`: a legal fallback answer
+core.md:2781 [base, compile error] `A2() & (ts: 5)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `A2`: a label parameter's 
+core.md:2795 [base, compile error] `A(x:, /\w/)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: A reads its label paramete
+core.md:2795 [base, compile error] `A((=a), B)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: A reads its label paramete
+core.md:2796 [base, compile error] `A(x.d:)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `x.d:` for the label param
+core.md:2797 [base, three-mode] `C(x:)`: a legal fallback answer
+core.md:2812 [base, three-mode] `isodate & before2100(isodate)`: a legal fallback answer
+core.md:2813 [base, three-mode] `[d = isodate] SEQ " " SEQ [e = isodate] & before2100(d) & !before2100(e)`: a legal fallback answer
+core.md:2814 [base, compile error] `isodate & jan(isodate)`: FALLBACK114: GATE129 cannot read it (binding jan((=year)) := (month: "01")); the in-force engine refuses: at j
+core.md:2814 [base, compile error] `month`: FALLBACK114: GATE129 cannot read it (binding jan((=year)) := (month: "01")); the in-force engine refuses: at j
+core.md:2815 [base, compile error] `B`: FALLBACK114: GATE129 cannot read it (name B); the in-force engine refuses: at A's definition: the body reads `
+core.md:2815 [base, compile error] `A((=year))`: FALLBACK114: GATE129 cannot read it (atom =year); the in-force engine refuses: at A's definition: the body rea
+core.md:2817 [base, compile error] `year`: FALLBACK114: GATE129 cannot read it (name year); the in-force engine refuses: at the binding `checked2(B) := B
+core.md:2817 [base, compile error] `B.year`: FALLBACK114: GATE129 cannot read it (atom B.year); the in-force engine refuses: at the binding `checked2(B) :=
+core.md:2818 [base, compile error] `year`: FALLBACK114: GATE129 cannot read it (name year); the in-force engine refuses: an undeclared name: year
+core.md:2818 [base, compile error] `B.year`: FALLBACK114: GATE129 cannot read it (atom B.year); the in-force engine refuses: an undeclared name: B.year
+core.md:2844 [base, three-mode] `wdname SEQ " " SEQ mdy & day_named(wdname, mdy)`: a legal fallback answer
+core.md:2845 [base, compile error] `(wdname & day_named(wdname, mdy)) SEQ " " SEQ mdy`: FALLBACK114: GATE129 cannot read it (binding day_named((=wd), (=year, =month, =day)) := (wd: == w); the in-for
+core.md:2845 [base, compile error] `mdy`: a legal fallback answer
+core.md:2846 [base, compile error] `/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`: FALLBACK114: GATE129 cannot read it (binding before2100((=year)) := (year: < 2100)); the in-force engine refus
+core.md:2847 [base, compile error] `yr & before2100(yr)`: FALLBACK114: GATE129 cannot read it (binding before2100((=year)) := (year: < 2100)); the in-force engine refus
+core.md:2847 [base, compile error] `yr`: a legal fallback answer
+core.md:2847 [base, compile error] `year`: FALLBACK114: GATE129 cannot read it (binding before2100((=year)) := (year: < 2100)); the in-force engine refus
+core.md:2848 [base, three-mode] `isodate SEQ " " SEQ isodate & before2100(isodate)`: a legal fallback answer
+core.md:2848 [base, three-mode, a further program] `year`: FALLBACK114: GATE129 cannot read it (binding before2100((=year)) := (year: < 2100)); the in-force engine refus
+core.md:2864 [base, three-mode] `W(_:, S(body:)) & (body: <5)`: a legal fallback answer
+core.md:2865 [base, three-mode] `W3(S(body:)) & (body: <5)`: a legal fallback answer
+core.md:2875 [base, three-mode] `B(x:) & (x: <5)`: a legal fallback answer
+core.md:2876 [base, three-mode] `V(x:) & (x: <5)`: a legal fallback answer
+core.md:2955 [base, three-mode] `A(_:) SEQ "!"`: a legal fallback answer
+core_details.md:697 [history, compile error] `a.g`: FALLBACK114: GATE129 cannot read it (atom a.g); the in-force engine refuses: at the binding `B(rx) := [a = /${
+core_details.md:697 [history, compile error] `g`: FALLBACK114: GATE129 cannot read it (name g); the in-force engine refuses: at the binding `B(rx) := [a = /${[d
+core_details.md:697 [history, compile error] `a.dd.g`: FALLBACK114: GATE129 cannot read it (atom a.dd.g); the in-force engine refuses: at the binding `B(rx) := [a = 
+core_details.md:955 [history, three-mode] `Bo(Ad) & (Bo.d: <5)`: a legal fallback answer
+core_details.md:1003 [history, three-mode, a further program] `h`: FALLBACK114: GATE129 cannot read it (name h); the in-force engine refuses: `A` is defined twice: one head per 
+core_details.md:1003 [history, three-mode, a further program] `h`: FALLBACK114: GATE129 cannot read it (name h); the in-force engine refuses: `A` is defined twice: one head per 
+core_details.md:1147 [rejected, three-mode] `/(?:(?<d>\d)(?<d>\d),)+/ & some((d: "7"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+core_details.md:1148 [rejected, three-mode] `/(?<h>\d);(?:(?<h>\d);)*/ & some((h: "7"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+core_details.md:1149 [rejected, three-mode] `/(?:(?<h>\d):(?<m>\d),)+/ & some((h: "5", m: "3"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+core_details.md:1150 [rejected, three-mode] `/(?:(?<d>\d)?,)+/ & some(NOT (d: "7"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+core_details.md:1479 [history, compile error] `N(A) & (N.h: <5)`: a legal fallback answer
+core_details.md:1501 [history, compile error] `N(A) & (N.h: <5)`: a legal fallback answer
+core_details.md:1504 [history, compile error] `N([a = P] SEQ [b = Q]) & (N.h: <5)`: FALLBACK114: GATE129 cannot read it (label [(=h) = rx]); the in-force engine refuses: at `N([a = P] SEQ [b = Q
+core_details.md:1616 [rejected, three-mode] `chars & (count((ch: /(?s:.)/)): ==3)`: FALLBACK114: GATE129 cannot read it (name chars); the in-force engine refuses: a group question takes the arra
+core_details.md:3080 [history, three-mode] `A SEQ B`: FALLBACK114: GATE129 cannot read it (name A); the in-force engine refuses: an undeclared name: A
+core_details.md:3080 [history, three-mode, a further program] `A SEQ B`: FALLBACK114: GATE129 cannot read it (name A); the in-force engine refuses: an undeclared name: A
+core_details.md:3147 [history, compile error] `rx.d`: FALLBACK114: GATE129 cannot read it (atom rx.d); the in-force engine refuses: at the binding `B(rx) := /${[dd 
+core_details.md:3147 [history, compile error] `rx`: FALLBACK114: GATE129 cannot read it (name rx); the in-force engine refuses: at the binding `B(rx) := /${[dd = 
+core_details.md:3160 [rejected, three-mode] `/(?<h>\d)${lt5(<5)}/`: FALLBACK114: GATE129 cannot read it (atom <5); the in-force engine refuses: at the binding `lt5(S) := (h: S)`:
+core_details.md:3360 [history, compile error] `W(_:, A) & (A.h: <5)`: a legal fallback answer
+core_details.md:3389 [history, compile error] `A(x:, /\w/)`: FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: A reads its label paramete
+core_details.md:3436 [history, compile error] `isodate SEQ " " SEQ isodate & before2100(isodate)`: a legal fallback answer
+core_details.md:3436 [history, compile error] `isodate`: a legal fallback answer
+library.md:55 [base, three-mode, a further program] `atomic(B | A) & (atomic.l: <20)`: FALLBACK114: GATE129 cannot read it (name B); the in-force engine refuses: an undeclared name: B
+library.md:311 [base, three-mode] `chars & (count(@chars.ch, /(?s:.)/): ==3)`: FALLBACK114: GATE129 cannot read it (name chars); the in-force engine refuses: an undeclared name: chars
+library.md:443 [base, three-mode] `[hits = occurrences(/\d+/)] & (hits.hit: <5)`: a legal fallback answer
+library.md:444 [base, three-mode] `[hits = occurrences(/\d+/)] & occurs.none(@hits.hit, >= 5)`: a legal fallback answer
+library.md:445 [base, three-mode] `occurrences(/(?<n>\d+)/) & (occurrences.hit.n: "3")`: a legal fallback answer
+library.md:446 [base, three-mode] `occurrences(/(?<n>\d+)/) & (occurrences.n: "3")`: a legal fallback answer
+library.md:572 [base, three-mode] `prefix_in(3, /(?<a>ab)c|xy/) & (prefix_in.a: "ab")`: a legal fallback answer
+library.md:825 [base, three-mode] `[r = rx.repeat(/(?<a>\d)/, min = 1, max = _)] & (r.a: "3")`: a legal fallback answer
+library.md:826 [base, three-mode] `rx.repeat([a = rx.digit], min = 1, max = _) & (a: <5)`: a legal fallback answer
+library.md:827 [base, three-mode] `[r = rx.repeat(/(?<a>\d)/, min = 1, max = _)] & some(@r.a, "7")`: a legal fallback answer
+library.md:967 [base, three-mode] `row(m:, "msg", contains("timeout"))`: FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(m:, "msg"
+library.md:967 [base, three-mode, a further program] `row(m:, "msg") & (m: contains("timeout"))`: FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(m:, "msg"
+library.md:968 [base, three-mode] `row(v:, "v") & (v: "ok" | <5)`: FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(v:, "v")
+library.md:969 [base, three-mode] `row(lo:, "lo") & row(hi:, "hi") & (lo: <$hi)`: FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(lo:, "lo"
+library.md:970 [base, three-mode] `row(x:, "a" | "b") & (x: <5)`: FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(x:, "a" |
+library_details.md:649 [history, compile error] `hits(/a(?<g>x)?/) & (g: \"x\")`: FALLBACK114: GATE129 cannot read it (an unterminated string); the in-force engine refuses: an unterminated str
+library_details.md:816 [readings, three-mode] `/(?:(?<d>\d),)+/ & some((d: "7"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+library_details.md:898 [readings, three-mode] `/(?:(?<d>\d)?,)+/ & some((d: "7")) & occurs.none(NOT (d: "7"))`: FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array
+
+== lines with no program read (259)
+core.md:168 WHOLE `1` HOLDS, `12` FAILS / SEARCHED `a12 1` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] (`/\d+/ & /^\d$/`
+core.md:250 WHOLE `a b` HOLDS, `ab` FAILS / SEARCHED `xa b` `a b`@1 / FIND-ALL `c a b ab` [`c`@0, `a b`@2] (`/a b|c/`)
+core.md:270 Character literals: WHOLE `a.b+` HOLDS, `axb` FAILS, `axbbb` FAILS / SEARCHED `a.b axb a.b+` `a.b+`@8 / FIND-A
+core.md:271 Either quote delimits: WHOLE `a"b` HOLDS, `ab` FAILS / SEARCHED `xa"b` `a"b`@1 / FIND-ALL `a"b ab` [`a"b`@0] (
+core.md:272 A code: WHOLE `Ab` HOLDS, `ab` FAILS / SEARCHED `ab Ab` `Ab`@3 / FIND-ALL `Ab ab Ab` [`Ab`@0, `Ab`@6] (`"\x{41
+core.md:273 A hole mark is plain text: WHOLE `${x}` HOLDS, `x` FAILS / SEARCHED `a ${x}` `${x}`@2 / FIND-ALL `${x} x` [`${
+core.md:274 An escaped quote: WHOLE `a"b` HOLDS, `ab` FAILS / SEARCHED `xa"b` `a"b`@1 / FIND-ALL `a"b ab a"b` [`a"b`@0, `a
+core.md:275 A newline: WHOLE `a\nb` HOLDS, `anb` FAILS / SEARCHED `anb a\nb` `a\nb`@4 / FIND-ALL `a\nb axb a\nb` [`a\nb`@0
+core.md:276 Not a string escape: modes: a compile error (`"a\d"`: only the escapes of string-literals line 3; a class is r
+core.md:277 Adjacent strings: modes: a compile error (`"ab" "cd"`: no juxtaposition; `"ab" SEQ "cd"` is the join).
+core.md:302 WHOLE `aB` HOLDS, `AB` FAILS / SEARCHED `AB aB` `aB`@3 / FIND-ALL `ab aB Ab` [`ab`@0, `aB`@3] (`/a(?i)b/`)
+core.md:303 Through an option hole: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FIND-ALL `ab AB Ab` [`ab`@0
+core.md:304 Another letter through an option hole: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-AL
+core.md:316 WHOLE `12` HOLDS, `x12` FAILS / SEARCHED `x12 34` `34`@4 / FIND-ALL `12 x34 56` [`12`@0, `56`@7] (`wb SEQ digi
+core.md:344 WHOLE `abab` HOLDS, `abb` FAILS / SEARCHED `abbab` `ab`@0 / FIND-ALL `abab x ab` [`abab`@0, `ab`@7] (`("a" SEQ
+core.md:362 A range: WHOLE `1` FAILS, `12` HOLDS, `1234` HOLDS, `12345` FAILS / SEARCHED `1 12345678 123` `1234`@2 / FIND-
+core.md:363 Lazy: WHOLE `1` FAILS, `12` HOLDS, `1234` HOLDS, `12345` FAILS / SEARCHED `1 12345678 123` `12`@2 / FIND-ALL `
+core.md:364 Exact: WHOLE `1` FAILS, `12` FAILS, `1234` FAILS, `12345` FAILS / SEARCHED `1 12345678 123` `123`@2 / FIND-ALL
+core.md:365 No maximum: WHOLE `1` FAILS, `12` FAILS, `1234` HOLDS, `12345` HOLDS / SEARCHED `1 12345678 123` `12345678`@2 
+core.md:366 No minimum: WHOLE `1` HOLDS, `12` HOLDS, `1234` FAILS, `12345` FAILS / SEARCHED `1 12345678 123` `1`@0 / FIND-
+core.md:367 The braces empty: modes: a compile error (`rx.digit{}`: `x*` is the spelling).
+core.md:412 Ahead: WHOLE `x` FAILS, `x1` FAILS / SEARCHED `1x2 x3 4x x` `x`@1 / FIND-ALL `1x2 x3 4x x` [`x`@1, `x`@4] (`"x
+core.md:413 Not ahead: WHOLE `x` HOLDS, `x1` FAILS / SEARCHED `1x2 x3 4x x` `x`@8 / FIND-ALL `1x2 x3 4x x` [`x`@8, `x`@10]
+core.md:416 Not `^~A`: modes: a compile error (`"x" SEQ ^~/\d/`: a complement cannot match by itself; the negative lookahe
+core.md:899 Every cell is run, each legal read in the three modes: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3x
+core.md:949 Captured in a loop: WHOLE `3;;` HOLDS, `3;` HOLDS / SEARCHED `x3;;` `3;;`@1 / FIND-ALL `3;; 7;` [`3;;`@0, `7;`
+core.md:950 Two groups of one name: WHOLE `7;37` HOLDS, `7;33` FAILS, `77` HOLDS / SEARCHED `x7;37` `7;37`@1 / FIND-ALL `7
+core.md:951 Bound first: WHOLE `7` FAILS, `7;1` FAILS, `1;7` HOLDS, `1;2` FAILS / SEARCHED `x7;1 1;7` `1;7`@5 / FIND-ALL `
+core.md:978 Two depths: Settings: WHOLE `3;4;,5;,` FAILS, `3;,5;,` HOLDS / SEARCHED `x3;4;,5;,` `4;,5;,`@3 / FIND-ALL `3;4
+core.md:988 A lookahead in a pass: WHOLE `12` HOLDS, `123` HOLDS / SEARCHED `x123` `123`@1 / FIND-ALL `123 12` [`123`@0, `
+core.md:989 Past the end: WHOLE `3;` HOLDS, `3;;` HOLDS, `3;5;` FAILS / SEARCHED `x3;` `3;`@1 / FIND-ALL `3; 3;5;` [`3;`@0
+core.md:1055 WHOLE `7` HOLDS (h unset), `7,3` HOLDS (h = `3`) / SEARCHED `x7 7,3` `7`@1 (h unset) / FIND-ALL `7 7,3` [`7`@0
+core.md:1058 Bare `$h` and the index across `&`: modes: a compile error (`(/(?<h>\d)\d/ & /\d(?<h>\d)/) SEQ $h`, `/(?<h>\d)
+core.md:1139 WHOLE `12` HOLDS, `1` FAILS / SEARCHED `x12` `12`@1 / FIND-ALL `12 34` [`12`@0, `34`@3] (`A & B`, A := `/(?<h>
+core.md:1155 WHOLE `3!` HOLDS, `33!` FAILS / SEARCHED `x3!` `3!`@1 / FIND-ALL `3! 7! 4` [`3!`@0, `7!`@3] (`q`, q := `/${A}!
+core.md:1271 Never satisfiable: modes: a compile error (`M2(A)`, A := `/(?<h>\d)/`, M2(r) := `/<${N([q = r])}>/`, N(rx) := 
+core.md:1336 The index through sequenced uses: WHOLE `7,3,` HOLDS, `3,7,` FAILS / SEARCHED `x7,3,` `7,3,`@1 / FIND-ALL `7,3
+core.md:1343 Placed twice in a body, the group question: WHOLE `3;7` HOLDS, `7;3` HOLDS, `3;3` FAILS / SEARCHED `3;3 3;7` `
+core.md:1532 Placed: WHOLE `2024!` HOLDS, `2024-01-02!` FAILS, `24!` FAILS / SEARCHED `x 1999! 2024` `1999!`@2 / FIND-ALL `
+core.md:1536 Past a gate: modes: a compile error (`X.year SEQ "!"`, X := `[d = isodate] SEQ ";"`, isodate := `[year = /\d{4
+core.md:1537 Past a gate, the gate named: WHOLE `2024!` HOLDS, `24!` FAILS / SEARCHED `x 2024!` `2024!`@2 / FIND-ALL `2024!
+core.md:1538 A part that refers outside itself: modes: a compile error (`X.b`, X := `/(?<a>\d)(?<b>\k<a>)x/`: the part `X.b
+core.md:1555 WHOLE `733` HOLDS, `737` FAILS / SEARCHED `x737 733` `733`@5 / FIND-ALL `733 737 455` [`733`@0, `455`@8] (`A S
+core.md:1575 WHOLE `3:5` HOLDS, `5:3` FAILS / SEARCHED `5:3 3:5` `3:5`@4 / FIND-ALL `5:3 3:5 4:9` [`3:5`@4, `4:9`@8] (`/(\d
+core.md:1583 WHOLE `3;;` FAILS, `3;` HOLDS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (`/(?:(\d)?;)*/
+core.md:1636 WHOLE `3+4` HOLDS, `7+8` FAILS / SEARCHED `7+8 2+2` `2+2`@4 / FIND-ALL `1+1 9+9 5+4` [`1+1`@0, `5+4`@8] (`/(?<
+core.md:1637 Nothing fails the entry: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `3 7 5 1` [`7`@2, `5`@4
+core.md:1638 Its not holds on nothing: WHOLE `7` FAILS, `3` HOLDS / SEARCHED `x3 7` `3`@1 / FIND-ALL `3 7 5 1` [`3`@0, `1`@
+core.md:1639 A read on the left: WHOLE `3x` HOLDS, `x` FAILS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x x 7x` [`3
+core.md:1641 A value with no label: WHOLE `x` HOLDS / SEARCHED `ax` `x`@1 / FIND-ALL `x x` [`x`@0, `x`@2] (`/x/ & ("Frank":
+core.md:1642 A joint entry with a value: WHOLE `3+4=7` HOLDS, `7+8=1` FAILS, `1+2=34` FAILS / SEARCHED `7+8=1 2+2=4` `2+2=4
+core.md:1668 The entry `?:`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `
+core.md:1670 The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x 
+core.md:1671 Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0] (`/(
+core.md:1672 A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / 
+core.md:1689 Candidate (b) of optional-entry-edges, a joint left part: WHOLE `6,1` HOLDS, `5,3` HOLDS, `5,1` FAILS, `,1` HO
+core.md:1690 Candidate (b) of optional-entry-edges, the joint: WHOLE `,9` HOLDS, `5,3` HOLDS, `,3` HOLDS, `5,9` FAILS / SEA
+core.md:1691 The record of the same entries: WHOLE `,9` FAILS, `5,3` HOLDS, `,3` HOLDS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,
+core.md:1692 Candidate (b) of optional-entry-edges, a value left part: WHOLE `3,4` HOLDS, `6,7` FAILS, `,4` HOLDS, `3,` HOL
+core.md:1790 WHOLE `73` HOLDS, `37` FAILS / SEARCHED `373` `73`@1 / FIND-ALL `73 77 37` [`73`@0, `77`@3] (`/\d/ SEQ (0: /7/
+core.md:1791 As a sequence operand: WHOLE `12` HOLDS / SEARCHED `x12` `12`@1 / FIND-ALL `12 34 5` [`12`@0, `34`@3] (`/\d/ S
+core.md:1792 An argument: WHOLE `5xx` HOLDS, `xx` FAILS / SEARCHED `a5xx` `5xx`@1 / FIND-ALL `5xx 55xx` [`5xx`@0, `5xx`@5] 
+core.md:1793 An argument placed beside `&`: WHOLE `ax` HOLDS, `ay` FAILS / SEARCHED `ay ax` `ax`@3 / FIND-ALL `ax ay ax` [`
+core.md:1794 An argument placed in a sequence: WHOLE `ax` HOLDS, `ay` FAILS / SEARCHED `ay ax` `ax`@3 / FIND-ALL `ax ay ax`
+core.md:1795 Two reads on one path: WHOLE `34` HOLDS, `35` FAILS, `44` FAILS / SEARCHED `x34 35` `34`@1 / FIND-ALL `34 35 3
+core.md:1797 An index on `0`: modes: a compile error (`/(?<d>\d)+/ & (0[1]: "1")`: `0` has no settings).
+core.md:1810 `0` first in the pass: WHOLE `3;4;` HOLDS, `3;7;` HOLDS, `7;3;` FAILS, `3;7;4;` FAILS / SEARCHED `3;7;4;` `3;7
+core.md:1812 WHOLE `3;4;` FAILS / SEARCHED `3;4;` `3;`@0 / FIND-ALL `3;4; 5;` [`3;`@0, `4;`@2, `5;`@5] ((b) the match so fa
+core.md:1835 WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`
+core.md:1852 WHOLE `1` HOLDS, `12` FAILS / SEARCHED `a12 1` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] (`/\d+/ & /^\d$/`
+core.md:1872 A pattern difference: WHOLE `123` HOLDS, `712` FAILS / SEARCHED `a7 12` `12`@3 / FIND-ALL `7 12 77 37` [`12`@2
+core.md:1874 Absent or outside: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x 7x` `x`@1 / FIND-ALL `x 3x 7x` [`x
+core.md:1891 WHOLE `123` HOLDS, `812` FAILS / SEARCHED `7 8 12` `12`@4 / FIND-ALL `12 7 8 93` [`12`@0, `93`@7] (`/\d+/ & ne
+core.md:1910 Not ahead: WHOLE `7` HOLDS, `7x` FAILS / SEARCHED `7x 8` `8`@3 / FIND-ALL `1x 2 3x4` [`2`@3, `4`@7] (`/\d/ SEQ
+core.md:1914 `!` on a pattern: modes: a compile error (`/\d+/ & !/7\d*/`: the complement is `~/7\d*/`; "cannot match here" 
+core.md:1970 Ahead: WHOLE `7` FAILS, `7x` FAILS / SEARCHED `7x 8` `7`@0 / FIND-ALL `1x 2 3x4` [`1`@0, `3`@5] (`/\d/ SEQ ^/x
+core.md:1971 `!` on a lookaround in rx text: WHOLE `x` HOLDS, `x1` FAILS / SEARCHED `1x2 x3 4x x` `x`@8 / FIND-ALL `1x2 x3 
+core.md:1974 `~` on a lookahead: modes: a compile error (`"x" SEQ ~^/\d/`: a lookaround is a test; its not is `!^/\d/`).
+core.md:1975 Kinds: WHOLE `123` HOLDS, `812` FAILS / SEARCHED `7 8 12` `12`@4 / FIND-ALL `12 7 8 93` [`12`@0, `93`@7] (`/\d
+core.md:2002 `$0` in a value hole: WHOLE `abab` HOLDS, `aba` FAILS, `aa` HOLDS / SEARCHED `xabab` `abab`@1 / FIND-ALL `abab
+core.md:2003 WHOLE `3-3;-3;` FAILS / SEARCHED `3-3;-3;` `3-3;`@0 / FIND-ALL `3-3;-3; 7-7;` [`3-3;`@0, ``@4, ``@5, ``@6, ``@
+core.md:2020 WHOLE `3` HOLDS, `37` FAILS / SEARCHED `x7 3` `3`@3 / FIND-ALL `3 7 33 4` [`3`@0, `3`@4, `3`@5, `4`@7] (`/(?<x
+core.md:2031 WHOLE `0099-100` FAILS / SEARCHED `0099-100 2025-2026` `2025-2026`@9 / FIND-ALL `0099-100 2025-2026 0100-101` 
+core.md:2047 WHOLE `19` HOLDS, `020` FAILS, `20` FAILS / SEARCHED `x25` `2`@1 / FIND-ALL `25 7 019` [`2`@0, `5`@1, `7`@3, `
+core.md:2070 WHOLE `9:45` HOLDS, `9:15` FAILS, `10:15` HOLDS / SEARCHED `9:15 10:30` `10:30`@5 / FIND-ALL `9:30 9:15 12:45`
+core.md:2118 WHOLE `8` HOLDS / SEARCHED `x42 8` `42`@1 / FIND-ALL `8 x 42` [`8`@0, `42`@4] (`/${["7", "x", "41"] + 1}/` is 
+core.md:2119 WHOLE `15-5` HOLDS, `5--5` FAILS / SEARCHED `5--5 15-5` `15-5`@5 / FIND-ALL `15-5 5--5 10-0` [`15-5`@0, `10-0`
+core.md:2134 WHOLE `fo` HOLDS / SEARCHED `xba fo` `ba`@1 / FIND-ALL `fo ba fofo` [`fo`@0, `ba`@3, `fo`@6, `fo`@8] (`/${left
+core.md:2154 WHOLE `12` HOLDS, `4` FAILS / SEARCHED `x14` `14`@1 / FIND-ALL `3 12 5 14` [`3`@0, `12`@2, `5`@5, `14`@7] (`/$
+core.md:2182 WHOLE `10` HOLDS / SEARCHED `x10` `1`@1 / FIND-ALL `10 3 11` [`1`@0, `3`@3, `1`@5, `1`@6] (`/${\d + 1}/` is `(
+core.md:2183 WHOLE `10` HOLDS, `7` HOLDS / SEARCHED `x10 10` `10`@4 / FIND-ALL `10 3 11` [`10`@0, `3`@3] (`/\b${\d + 1}\b/`
+core.md:2184 WHOLE `10` HOLDS, `7` HOLDS / SEARCHED `x10` `10`@1 / FIND-ALL `10 7 3` [`10`@0, `7`@3, `3`@5] (`/${10 - \d}/`
+core.md:2185 WHOLE `13` HOLDS / SEARCHED `x13` `1`@1 / FIND-ALL `13 4 18` [`1`@0, `3`@1, `4`@3, `1`@5, `8`@6] (`/${\d + \d}
+core.md:2186 WHOLE `100` HOLDS / SEARCHED `x100` `1`@1 / FIND-ALL `100 10 9` [`1`@0, `1`@4, `9`@7] (`/${\d{1,2}? + 1}/` beg
+core.md:2187 WHOLE `11` HOLDS / SEARCHED `x11` `1`@1 / FIND-ALL `11 1 18` [`1`@0, `1`@1, `1`@3, `1`@5, `8`@6] (`/${\d + (1|
+core.md:2188 WHOLE `11` HOLDS / SEARCHED `x11` `1`@1 / FIND-ALL `11 1 18` [`1`@0, `1`@1, `1`@3, `1`@5, `8`@6] (`/${(1|9) + 
+core.md:2189 WHOLE `123` HOLDS, `7` HOLDS / SEARCHED `x123` `1`@1 / FIND-ALL `123 7 45` [`1`@0, `2`@1, `3`@2, `7`@4, `4`@6,
+core.md:2190 WHOLE `123` HOLDS, `7` HOLDS / SEARCHED `x123` `123`@1 / FIND-ALL `123 7 45` [`123`@0, `7`@4, `45`@6] (`/${\d{
+core.md:2237 WHOLE `ac` FAILS, `abc` HOLDS / SEARCHED `bc` `c`@1 / FIND-ALL `c abc ac` [`c`@0, `abc`@2, `c`@7] (`/${/ab/}?c
+core.md:2259 Both bounds unspecified: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / 
+core.md:2262 WHOLE `123` HOLDS, `1` FAILS / SEARCHED `12345` `12`@0 / FIND-ALL `12345 6` [`12`@0, `34`@2] (`rx.repeat(rx.di
+core.md:2278 WHOLE `7x` HOLDS, `x` FAILS / SEARCHED `a7x` `7x`@1 / FIND-ALL `7x 8x` [`7x`@0, `8x`@3] (`/(?<${n}>\d)x/`, n :
+core.md:2293 WHOLE `ax` HOLDS, `ay` HOLDS, `aq` HOLDS, `ab` FAILS / SEARCHED `-ab ay` `ay`@4 / FIND-ALL `ax ab aq` [`ax`@0,
+core.md:2299 WHOLE `ap` HOLDS, `ab` FAILS / SEARCHED `-ab aq` `aq`@4 / FIND-ALL `ax ab ap` [`ax`@0, `ap`@6] (`/a[${a}${b}]/
+core.md:2307 WHOLE `10` HOLDS, `1` HOLDS / SEARCHED `x10` `10`@1 / FIND-ALL `10 1 101` [`10`@0, `1`@3, `10`@5, `1`@7] (`/${
+core.md:2308 The class written by hand: WHOLE `10` HOLDS, `1` HOLDS / SEARCHED `x10` `1`@1 / FIND-ALL `10 1 101` [`1`@0, `1
+core.md:2320 WHOLE `ax` FAILS, `ay` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`ab`@6] (`/a[^${join
+core.md:2330 WHOLE `b` HOLDS, `x` FAILS, `n` FAILS / SEARCHED `-xb` `b`@2 / FIND-ALL `b x n a` [`b`@0, `a`@6] (`/[${lo}-m]/
+core.md:2347 WHOLE `AB` HOLDS, `ab` HOLDS / SEARCHED `x AB` `AB`@2 / FIND-ALL `ab AB Ab` [`ab`@0, `AB`@3, `Ab`@6] (`/(?${o}
+core.md:2366 WHOLE `a` FAILS, `b` HOLDS / SEARCHED `ab` `b`@1 / FIND-ALL `a b ab` [`b`@2, `b`@5] (`/a${[]}|b/` is `a(?!)|b`
+core.md:2371 WHOLE `` FAILS, `b` HOLDS / SEARCHED `ab` `b`@1 / FIND-ALL `a b` [`b`@2] (`/a{${n}}/ | /b/`, n := `[]`: the li
+core.md:2381 WHOLE `ax` FAILS, `b` HOLDS / SEARCHED `axb` `b`@2 / FIND-ALL `ax b` [`b`@3] (`/a[${[]}x]|b/` is `a(?!)|b`)
+core.md:2399 WHOLE `3-x` HOLDS, `3-3` HOLDS, `3-4` FAILS / SEARCHED `7-3 3-3` `3-3`@4 / FIND-ALL `3-3 4-x 5-6 7-7` [`3-3`@0
+core.md:2430 WHOLE `id-BLAH` HOLDS, `ID-blah` HOLDS / SEARCHED `x ID-BLAH` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-blah`
+core.md:2431 A library word under a weakly insensitive program: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` FAILS / SEAR
+core.md:2432 The program writes the flag: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` HOLDS / SEARCHED `x ID-ABC id-abc`
+core.md:2433 An `s` the inserted literal does not write: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FI
+core.md:2434 Written in the inserted literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\
+core.md:2461 WHOLE `ID-BLAH` HOLDS, `id-blah` HOLDS / SEARCHED `x ID-BLAH id-blah` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH 
+core.md:2462 WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-ax Ax` `ax`@1 / FIND-ALL `ax AX 7x` [`ax`@0, `AX`@3] (`/(?i)${C}/`, 
+core.md:2463 Bound in a library: WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-
+core.md:2464 Written in the hole: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-
+core.md:2494 WHOLE `a-ba` HOLDS, `a-bb` FAILS / SEARCHED `x a-bb a-ba` `a-ba`@7 / FIND-ALL `a-ba a-bb a-ba` [`a-ba`@0, `a-b
+core.md:2508 WHOLE `7x` HOLDS, `77x` FAILS / SEARCHED `a7x` `7x`@1 / FIND-ALL `7x 12x 8x` [`7x`@0, `2x`@4, `8x`@7] (`/\d${(
+core.md:2550 Match so far: WHOLE `3x` FAILS, `7x` FAILS / SEARCHED `a3x` FAILS / FIND-ALL `3x 7x` [] (`/(?<h>\d)${inner}/`,
+core.md:2551 Example 1: WHOLE `42xx` HOLDS, `100xx` FAILS, `042xx` FAILS / SEARCHED `x100xx 42xx` `0xx`@3 / FIND-ALL `100xx
+core.md:2614 Bound alone: modes: a compile error (`c`, c := `(0: 5)`: a condition on `0` bound alone; `!(0: 5)` and `((0: 5
+core.md:2615 Written in place: WHOLE `5` HOLDS, `7` FAILS / SEARCHED `x5` `5`@1 / FIND-ALL `5 7 5` [`5`@0, `5`@4] (`/\d/ & 
+core.md:2616 His first example: WHOLE `5` HOLDS, `7` FAILS / SEARCHED `x75` `5`@2 / FIND-ALL `5 7 55` [`5`@0, `5`@4, `5`@5]
+core.md:2617 His second example: WHOLE `x5` HOLDS, `x7` FAILS, `55` HOLDS / SEARCHED `a7 b5` `b5`@3 / FIND-ALL `x5 y7 55` [
+core.md:2625 WHOLE `123` HOLDS, `1239` FAILS / SEARCHED `x9 34` `34`@3 / FIND-ALL `12 9 45 7` [`12`@0, `45`@5] (`/\d+/ & /$
+core.md:2630 WHOLE `99945999` HOLDS, `999450999` FAILS / SEARCHED `x99945999` `99945999`@1 / FIND-ALL `99945999 999450999 9
+core.md:2635 WHOLE `a${x}b` HOLDS, `ab` FAILS / SEARCHED `-a${x}b` `a${x}b`@1 / FIND-ALL `a${x}b a${x}b` [`a${x}b`@0, `a${x
+core.md:2671 WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, `2`@3, `2`@6] (`"x" SEQ "1" | 
+core.md:2699 WHOLE `1,2` HOLDS / SEARCHED `x1,2` `1,2`@1 / FIND-ALL `1,2 3,3` [`1,2`@0, `3,3`@4] (`pair(p) := /${p},${p}/`,
+core.md:2736 The label parameter not marked: modes: a compile error (`R(x, A)`, A := `/(?<h>\d)/`, R(l, v) := `/${[l = v]}x
+core.md:2737 The group-name form not marked: modes: a compile error (`A(x)`, A(l) := `/(?<:${l}>\d+)/`: the body places the
+core.md:2739 A capturing group's name, not marked: modes: a compile error (`C(x)`, C(n) := `/(?<${n}>\d)x/`: the body place
+core.md:2780 Left out, the default `_`: WHOLE `5` HOLDS, `55` HOLDS, `x` FAILS / SEARCHED `x5` `5`@1 / FIND-ALL `5 7` [`5`@
+core.md:2922 Named after positional: WHOLE `1` FAILS, `12` HOLDS, `123456` FAILS / SEARCHED `x1234567` `12345`@1 / FIND-ALL
+core.md:2923 A positional entry after a named one: modes: a compile error (`rx.repeat(rx.digit, max = 5, 2)`: a compile err
+core.md:2924 A parameter filled twice: modes: a compile error (`rx.repeat(rx.digit, 3, min = 2)`: `min` by position and by 
+core.md:2925 A default naming a later parameter: modes: a compile error (`R(rx.digit)`, R(x, min = max, max = _) := `/(?:${
+core.md:2926 Two heads for one name: modes: a compile error (`R(rx.digit)`, R(x) := `/${x}/`, R(x, y) := `/${x}${y}/`: one 
+core.md:2927 No count: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `12345
+core.md:2928 One count, exact: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` `123`@1 / FIND
+core.md:2929 No maximum: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` `1234567`@1 / FIND-A
+core.md:2930 No minimum: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` ``@0 / FIND-ALL `123
+core.md:2931 An array count, the value per copy: WHOLE `12` HOLDS, `123` FAILS, `1234` HOLDS / SEARCHED `x123` `12`@1 / FIN
+core.md:2932 An array count, a second mention (not taken): WHOLE `12` HOLDS, `123` HOLDS, `1234` HOLDS / SEARCHED `x123` `1
+core.md:2956 An option: WHOLE `ab` HOLDS, `AB` FAILS / SEARCHED `x AB ab` `ab`@5 / FIND-ALL `ab AB Ab` [`ab`@0] (`opt(_)`, 
+core.md:2957 A count bound: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` `1234567`@1 / FIN
+core.md:2958 A pattern: modes: a compile error (`P2(_, /b/)`, P2(a, b) := `/${a}${b}/`: a compile error for now, the overla
+core.md:2959 An exact count: modes: a compile error (`E(rx.digit, _)`, E(x, n) := `/(?:${x}){${n}}/`: his ruling, exact-cou
+core.md:2960 The count 0: WHOLE `` HOLDS, `12` FAILS, `123` FAILS, `123456` FAILS / SEARCHED `x1234567` ``@0 / FIND-ALL `12
+core.md:2961 The count left out of the body: WHOLE `` FAILS, `12` FAILS, `123` FAILS, `123456` FAILS / SEARCHED `x1234567` 
+core.md:2962 Both bounds unspecified: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / 
+core.md:2963 Both bounds unspecified, the one hole twice: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHE
+core.md:2964 Laid into two positions: WHOLE `1b` HOLDS, `bbbb` HOLDS, `1` HOLDS / SEARCHED `x1bb` ``@0 / FIND-ALL `1bb 2 b`
+core.md:3013 As a pattern: WHOLE `7` HOLDS, `x` HOLDS, `7x` FAILS / SEARCHED `-x7` `x`@1 / FIND-ALL `7x-y` [`7`@0, `x`@1, `
+core.md:3014 An element with no label: modes: a compile error (`m`, m := `{a = /x/, /y/}`: the map literal labels every ele
+core.md:3033 A member: WHOLE `7` FAILS, `x` HOLDS / SEARCHED `7x` `x`@1 / FIND-ALL `7x y` [`x`@1, `y`@3] (`m.b`, m := `{a =
+core.md:3034 A search, the key's order: WHOLE `12` HOLDS, `1` HOLDS, `123` FAILS / SEARCHED `123` `12`@0 / FIND-ALL `123` [
+core.md:3035 The key's order, the other way: WHOLE `12` HOLDS, `1` HOLDS, `123` FAILS / SEARCHED `123` `1`@0 / FIND-ALL `12
+core.md:3036 A search by position: WHOLE `7` FAILS, `x` HOLDS / SEARCHED `7x` `x`@1 / FIND-ALL `7x y` [`x`@1, `y`@3] (`m[2]
+core.md:3037 Nothing found: WHOLE `q` HOLDS, `7` FAILS, `x` FAILS / SEARCHED `7xq` `q`@2 / FIND-ALL `7 q x` [`q`@2] (`m["z"
+core.md:3038 A member the map lacks: modes: a compile error (`m.z`, m := `{a = /x/, b = /y/}`: no member z; `m["z"]` is the
+core.md:3284 WHOLE `6:0,5:3,` HOLDS, `1:0,5:3,` FAILS / SEARCHED `1:0,5:3,6:0,` `5:3,6:0,`@4 / FIND-ALL `1:0,6:0, 5:3,1:0,`
+core_details.md:464 - candidate (b) of option-hole-explicit, an `i` through an option hole is weak — by owner ruling — "option-hol
+core_details.md:658 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER
+core_details.md:1002 - 2026-11-28 (lane predfix114, review r114 F1, F11; record "2026-11-28 OWNER, a CORRECTION of the manager's re
+core_details.md:1080 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; records "2026-11-23 OWNE
+core_details.md:1146 Two depths: Passes: WHOLE `3;4;,5;,` HOLDS, `3;,5;,` HOLDS / SEARCHED `x3;4;,5;,` `3;4;,5;,`@1 / FIND-ALL `3;4
+core_details.md:1154 By index: WHOLE `5:3,` HOLDS, `5:1,2:3,` FAILS, `5,2:3,` HOLDS, `2:3,5,` FAILS / SEARCHED `x5,2:3,` `5,2:3,`@1
+core_details.md:1156 By item: WHOLE `5:3,` HOLDS, `5:1,2:3,` FAILS, `5,2:3,` FAILS, `2:3,5,` FAILS / SEARCHED `x5,2:3,` FAILS / FIN
+core_details.md:1564 The last use only (not the ruling): WHOLE `ab:cde` FAILS, `:abcde` HOLDS, `ab:cd` FAILS, `abcdef` FAILS / SEAR
+core_details.md:1770 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER
+core_details.md:2105 - (a), the same compile error, is THE DRAFT'S READING (rev 26.1, review r47 B4): "a GROUP holding ONLY conditi
+core_details.md:2152 - (a) the pass's own match so far — by owner ruling — "it has to be (b)"; his picture of `0` is "after the fac
+core_details.md:2437 - `/\d+/ & <20`: WHOLE `19` HOLDS, `020` FAILS, `20` FAILS / SEARCHED `x25` `2`@1 / FIND-ALL [`2`@0, `5`@1, `7
+core_details.md:2470 - `time & ((h, m): >= (9, 30))` (as printed before label-reference; today `time & ((time.h, time.m): >= (9, 30
+core_details.md:2501 2026-11-22 (lane predbound, bound-condition and count-in-set ruled): renamed from "Computed labels"; the state
+core_details.md:2514 - `/${days}/ & (w.index: >= 2)`: WHOLE `Tue` HOLDS, `Mon` FAILS / SEARCHED `Wed`@4 / FIND-ALL [`Tue`@0, `Wed`@
+core_details.md:2624 - the piece core/arrays/class-positions (open class-positions, merged here by lane predloop), its history: the
+core_details.md:3106 - COMPOSED for names (candidate (c) of 2026-11-21: a piece may name a label its user sets, an error only at a 
+core_details.md:3127 - 2026-11-21 (lane predscope, zero-in-definition and the three examples folded): heading "Which rx a hole in a
+core_details.md:3141 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): ANSWER CHANGED by bindi
+core_details.md:3144 - 2026-11-27 (lane predfold1128, the strong lean no-path-through-argument applied and marked (record "2026-11-
+core_details.md:3188 - (a) read where it is used — by owner ruling — "it's better to say it's an error". Its line until then: "(a) 
+core_details.md:3189 - (c) sealed and legal, its own `0` — by owner ruling — the same words. Its line until then: "(c) sealed, its 
+library.md:50 The same match, either body: WHOLE `3` HOLDS, `7` HOLDS / SEARCHED `7 3` `7`@0 / FIND-ALL `3 7 4` [`3`@0, `7`@
+library.md:82 WHOLE `aba` HOLDS / SEARCHED `aba` `a`@0 / FIND-ALL `aab aba` [`aa`@0, `a`@4, `a`@6] (`/${enumerate(/(?:a|ab){
+library.md:83 WHOLE `10` HOLDS / SEARCHED `x10` `1`@1 / FIND-ALL `10 3 11` [`1`@0, `3`@3, `1`@5, `1`@6] (`/${enumerate(/\d/)
+library.md:153 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>
+library.md:154 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-AL
+library.md:211 A library keeps its own options: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\
+library.md:212 Never across an import: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-ALL `a\nb axb ayb
+library.md:213 A string constant: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FIND-ALL `ab AB` [`ab`@0, `AB`@3
+library.md:214 A string from a library file: WHOLE `xab` HOLDS, `XAB` FAILS, `Xab` HOLDS / SEARCHED `xAB Xab` `Xab`@4 / FIND-
+library.md:215 An argument literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb` [`a\
+library.md:216 Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-ALL `x\ny xay xby` [`xay`@4, `x
+library.md:234 WHOLE `005` HOLDS, `50` FAILS / SEARCHED `x05` `05`@1 / FIND-ALL `5 x005 50` [`5`@0, `005`@3, `5`@7] (`/${padd
+library.md:251 The width unspecified: modes: a compile error (`padded_to(rx.digit, _)`: the body writes the width as an exact
+library.md:252 WHOLE `0129` HOLDS / SEARCHED `x0129` `0129`@1 / FIND-ALL `0129 0000 12` [`0129`@0, `0000`@5] (`/${padded_to(/
+library.md:253 Two digits at least: WHOLE `5` FAILS, `05` HOLDS, `005` FAILS, `55` FAILS / SEARCHED `x5 07` `07`@3 / FIND-ALL
+library.md:254 Three digits at least, two zeros: WHOLE `005` HOLDS, `05` FAILS, `0005` FAILS / SEARCHED `x005` `005`@1 / FIND
+library.md:266 WHOLE `"ab"` HOLDS, `"ba"` FAILS / SEARCHED `x "ab"` `"ab"`@2 / FIND-ALL `"a" "b" "ax"` [`"a"`@0, `"ax"`@8] (`
+library.md:284 WHOLE `hO` HOLDS, `hx` FAILS / SEARCHED `x Ho` `Ho`@2 / FIND-ALL `ho HO hx` [`ho`@0, `HO`@3] (the candidate bo
+library.md:285 The candidate body: WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-Ax` `Ax`@1 / FIND-ALL `ax 7x AX` [`ax`@0, `AX`@6
+library.md:286 Native: WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAILS / FIND-ALL `ax 7x AX` [] (the same call)
+library.md:327 WHOLE `Jun` HOLDS, `Jul` FAILS / SEARCHED `Dec Feb` `Feb`@4 / FIND-ALL `Mar Oct Apr` [`Mar`@0, `Apr`@8] (`mont
+library.md:345 Its not: WHOLE `a` HOLDS, `7` FAILS / SEARCHED `7a` `a`@1 / FIND-ALL `7a b` [`a`@1, `b`@3] (`!peek(/\d/) SEQ /
+library.md:346 WHOLE `37` HOLDS (peek.d = `3`), `3` FAILS / SEARCHED `x37` `37`@1 / FIND-ALL `37 4 56` [`37`@0, `56`@5] (`pee
+library.md:379 WHOLE `12` HOLDS, `1` FAILS / SEARCHED `x123` `x`@0 / FIND-ALL `12 x 123 1x 7` [`12`@0, `x`@3, `12`@5, `x`@10]
+library.md:399 WHOLE `12` FAILS, `123` HOLDS / SEARCHED `x123` `x`@0 / FIND-ALL `12 x 123 1x 7` [`x`@3, `123`@5, `x`@10] (`wh
+library.md:410 The negative lookahead as the test: WHOLE `a` HOLDS, `x` FAILS, `` FAILS / SEARCHED `xa` ``@0 / FIND-ALL `xa b
+library.md:411 On a bare pattern: modes: a compile error (`when(!/x/, /\w/)`: `!` on a pattern; "cannot match here" is `!^/x/
+library.md:423 WHOLE `ac` HOLDS, `abc` FAILS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `ac abc ac` [`ac`@0, `ac`@7] (`atomic(/a|
+library.md:442 WHOLE `1a2` HOLDS, `12` HOLDS, `1` FAILS / SEARCHED `x1y2` `x1y2`@0 / FIND-ALL `1 2 x 3` [`1 2 x 3`@0] (`occur
+library.md:493 WHOLE `xerrx` HOLDS, `er` FAILS / SEARCHED `a err b` `a err b`@0 / FIND-ALL `err err` [`err err`@0] (`contains
+library.md:494 The last occurrence: WHOLE `a1b2` HOLDS (contains.n = `2`), `ab` FAILS / SEARCHED `x a1b2` `x a1b2`@0 / FIND-A
+library.md:504 WHOLE `errx` HOLDS, `xerr` FAILS / SEARCHED `x err!` `err!`@2 / FIND-ALL `err1 err2` [`err1 err2`@0] (`startsW
+library.md:513 WHOLE `ab123` HOLDS / SEARCHED `x12 34` `x12 34`@0 / FIND-ALL `a1 b2` [`a1 b2`@0] (`endsWith(/(?<n>\d+)/)` is 
+library.md:526 WHOLE `a` HOLDS, `ab` FAILS / SEARCHED `ab` FAILS / FIND-ALL `b` [`b`@0] (`anchored(/a|b/)` is `\A(?:a|b)\z`)
+library.md:546 WHOLE `` HOLDS, `a b` HOLDS / SEARCHED `ab` `ab`@0 / FIND-ALL `ab` [`ab`@0, ``@2] (`anything` is `[\s\S]*`)
+library.md:558 WHOLE `12` HOLDS, `05` FAILS / SEARCHED `x05 11` `11`@4 / FIND-ALL `10 3 12 13` [`10`@0, `12`@5] (`/\d\d/ & be
+library.md:571 WHOLE `xyz` HOLDS, `abc` FAILS / SEARCHED `abxyq` `xyq`@2 / FIND-ALL `xy ab` [`xy ab`@0] (`prefix_in(2, /abc|x
+library.md:630 Exactly two: WHOLE `7,1,7,` HOLDS, `7,1,` FAILS, `7,7,7,` FAILS / SEARCHED `7,7,7,` `7,7,`@0 / FIND-ALL `7,7,7
+library.md:663 WHOLE `ax` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`ab`@6] (`/a[^${join(c)}]/`, c :
+library.md:675 WHOLE `fo` HOLDS, `foo` FAILS / SEARCHED `xba` `ba`@1 / FIND-ALL `fo ba` [`fo`@0, `ba`@3] (`left(/foobar|bazqu
+library.md:676 WHOLE `12` HOLDS / SEARCHED `x12` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] (`/${left(/\d{1,2}?/, 2)}/`: `
+library.md:685 WHOLE `abc-3` HOLDS / SEARCHED `ab-3 abc-3` `abc-3`@5 / FIND-ALL `a-1 ab-3 abcdefghij-10` [`a-1`@0, `abcdefghi
+library.md:745 WHOLE `7,3,5` HOLDS / SEARCHED `x7,3` `7,3`@1 / FIND-ALL `1,2 3` [`1,2`@0, `3`@4] (`list_of(/(?<h>\d)/, sep = 
+library.md:795 WHOLE `123` HOLDS, `12a` FAILS / SEARCHED `ab12` `12`@2 / FIND-ALL `1 23` [`1`@0, `23`@2] (`rx.digits` is `(?:
+library.md:819 No count: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `12345
+library.md:820 One count, exact: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` `123`@1 / FIND
+library.md:821 No maximum: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` `1234567`@1 / FIND-A
+library.md:822 No minimum: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` ``@0 / FIND-ALL `123
+library.md:823 A range: WHOLE `` FAILS, `12` HOLDS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` `12345`@1 / FIND-ALL `1
+library.md:824 A written 0, exact: WHOLE `` HOLDS, `12` FAILS, `123` FAILS, `123456` FAILS / SEARCHED `x1234567` ``@0 / FIND-
+library.md:831 WHOLE `123` HOLDS, `1` FAILS / SEARCHED `12345` `12`@0 / FIND-ALL `12345 6` [`12`@0, `34`@2] (`rx.repeat(rx.di
+library.md:868 If present: WHOLE `x` HOLDS (h unset), `3x` HOLDS (h = `3`) / SEARCHED `x 3x` `x`@0 / FIND-ALL `x 3x x` [`x`@0
+library.md:869 The stretch: WHOLE `12` HOLDS, `x` FAILS / SEARCHED `x12` `12`@1 / FIND-ALL `1 22` [`1`@0, `22`@2] (`/\d+/ & c
+library.md:872 A request on an open `0`: modes: a compile error (`/\d${(0: capture("n"))}x/`: pattern text follows the hole, 
+library.md:873 A request on `0` written last: WHOLE `12` HOLDS, `x` FAILS / SEARCHED `a12` `12`@1 / FIND-ALL `1 22` [`1`@0, `
+library.md:874 After a loop: WHOLE `3;;` HOLDS (h unset), `3;` HOLDS (h = `3`), `3;4;` HOLDS (h = `4`) / SEARCHED `3;; 3;` `3
+library_details.md:69 - the piece lib/builtin/enumerate/class-index (open class-index; merged here by lane predloop), its history: n
+library_details.md:70 - 2026-11-19 (lane predasc): quantified-order. Statement before: "`enumerate(rx)` lists a finite rx's strings 
+library_details.md:155 - `/(?<x>\d+),${pattern($x)}/` is `(?<x>\d+),(?:\d+)`: WHOLE `12,345` HOLDS / SEARCHED `1,2`@1 / FIND-ALL [`1,
+library_details.md:203 - candidate (b) of options-position, `@options` only at the top of a file — by the ruled sentence applied (rec
+library_details.md:204 - candidate (b) of options-reach-constants for an argument literal, the library's options — by the ruled sente
+library_details.md:205 - candidate (b) of options-reach-constants for a string constant, the weak `i` does not reach it — by owner ru
+library_details.md:321 - it differs for a NEGATED filter operand: `any_case(/[abAB]{2}/ & !/ab/)` 4 / 168 / 216 of 781 (`aAbB `), the
+library_details.md:523 - (the draft R.8, rev 26.1's PART COND, x := `\d`, z := `\w`) NEGATIVE PEEK `(?!\d)\w|(?=\d)`: WHOLE `x` HOLDS
+library_details.md:541 - the body `atomic(X) := /(?>${X})/` reproduces its example: `atomic(/a|ab/) SEQ "c"` WHOLE `ac` HOLDS, `abc` 
+library_details.md:672 - a CANDIDATE body, not the definition: `contains(x) := occurrences(x, min = 1)` (the draft's LEAN, §2.6, §8: 
+library_details.md:711 - a CANDIDATE body, not the definition: the LAZY gap `/(?s:.*?)(?:${s})/` (the draft's LEAN since rev 9, kept 
+library_details.md:848 - `/(?:(?<d>\d),)+/ & (count((d: "7")): ==2)` written in place (then `n := count((d: "7"))`, `(n: ==2)`): WHOL
+library_details.md:1143 - `capture(name, x) := /(?<${name}>${[(=) = x]})/`, the wrapper in its literal form — by owner ruling — the sa

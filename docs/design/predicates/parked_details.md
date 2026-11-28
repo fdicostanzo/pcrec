@@ -857,6 +857,7 @@ history:
 2026-11-22 (lane predbound, bound-condition ruled): `see:` the under-construction core/operators/bindings/label-variables, his alternative 1 ("macro variables"); the idea stays parked.
 - 2026-11-22 (lane predfix82, review r82 GENERAL-11, FIXIND-8; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: superseded by core/operators/bindings/label-variables; its question on non-parameter labels answered. Status date 2026-11-19 to 2026-11-22.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER, on approach 1 (a macro takes a label): "lets tentatively work with it"; label-parameter-twice "seems" answered by the same-label-twice rules"): label-variables now holds the ruled pieces (label-omitted, label-default, label-kinds, label-in-argument, label-forward).
+- 2026-11-28 (lane predfix115, review r115 RULING-5; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the bullet until then began, verbatim: "- The THING is under construction as core/operators/bindings/label-variables (its ruled parts the pieces after it),"; the symbol and the label reference are ruled (argument-kinds).
 
 ## parked/ideas/empty-argument — An empty argument position
 slugs: 
@@ -876,12 +877,14 @@ slugs:
 rulings:
 - 2026-11-23 (class: RULING) "the reference kind can be used by natives but stays off limits for users until we see a valid, safe set of rules for it." (record: "2026-11-23 OWNER RULING — label-kinds: yes, one mark, one meaning; the reference kind is for natives, off limits for users for now")
 - 2026-11-27 "param-reference: yes all four." (record: "2026-11-27 OWNER RULING — param-reference: "yes all four"; and a QUESTION with an example, "Wednesday June 12, 1994""); the record: "these four lines are that set of rules, for users": the idea's old trigger met for the declared list, so the piece is narrowed to the label-mark form.
+- 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); lines 5 and 6: the declared reference `=date`, `=(=year)` is the users' form; the symbol-mark reference stays refused
 rejected:
 readings:
 evidence:
 history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER RULING — label-kinds: yes, one mark, one meaning; the reference kind is for natives, off limits for users for now"): a new parked piece.
 - 2026-11-27 (lane predfix113, review r113 RULING-5, the manager's dispositions): narrowed to the label-mark form: its trigger ("a valid, safe set of rules for it", his words) met by param-reference for the declared list. Until then, verbatim: "### A reference kind of label parameter for users   [parked/ideas/reference-kind]   parked 2026-11-23" / "A macro parameter naming a label the caller already has, read but never placed by the body." / "Trigger: a valid, safe set of rules for it (his words), or a user macro that cannot be written by passing a condition."
+- 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the statement verbatim until then: "A label parameter naming a label the caller already has (`A(a:, B) := B & (a: 5)`), read but never placed: the label mark as a reference; users declare a reference as a list in the head."
 
 ## parked/ideas/label-interface — A declared label interface
 slugs:
@@ -939,7 +942,7 @@ rulings:
 rejected:
 readings:
 - (c) of call-forms: the head as a binding list is the manager's framing, NOT ruled — applied (this piece).
-- the play-out's level 2 (a macro first class; an array, a tuple or a map applied to a macro; a macro as an argument, run: `tag(num, v:) & (v: <5)` and `tag(word, v:) & (v: "ab")`; the cost, termination) — a PROPOSAL; nothing applied (the record entry has its runs).
+- the play-out's level 2 (a macro first class; an array, a tuple or a map applied to a macro; a macro as an argument, run: `tag(num, v=) & (v: <5)` and `tag(word, v=) & (v: "ab")`, respelled to the symbol `v=` (argument-kinds); the cost, termination) — a PROPOSAL; nothing applied (the record entry has its runs).
 evidence:
 history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): a new parked piece for the play-out's parts call-forms did NOT rule (record "2026-11-23 MANAGER — the play-out he asked for: one head per name, from components the language already has (a PROPOSAL throughout; no owner words; nothing here is ruled)"): the head as a binding list (the "one idea"), a map written in place (item 8), a tuple or map spread (8), variable arguments (7), a user macro taking a macro and its termination rule (9, 11, 12), the interleaving beyond line 2 (6). One piece for the group, as the brief allowed.
@@ -1376,6 +1379,17 @@ evidence: none (parked).
 history:
 - 2026-11-28 (lane predfix114, review r114 F25, F26, F27; record "2026-11-28 MANAGER — after lane predfold1129 and review r114: the dispositions; no owner words"): a new parked piece, one joint note.
 
+## parked/ideas/placed-path-name — A placed path's implicit name is the path
+slugs:
+rulings:
+- 2026-11-28 "caller-reads-placed-part: agree with lean and three statements" (record: "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""); statement 3 as asked: "Parked: a placed path's implicit name is the path, inside the body and for the caller alike."
+rejected:
+readings:
+- one idea with part-of-argument line 5 (the lean he agreed with: "I would park it as one idea with line 5: a placed path's implicit name is its path"); not run (parked: no model switch).
+evidence: none (parked).
+history:
+- 2026-11-28 (lane predfold1130, rulings R-1; record "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""): a new parked piece.
+
 ## parked/ideas/branch-last-pass — The branch of a loop's last pass
 slugs: branch-in-loop
 rulings:
@@ -1386,3 +1400,28 @@ readings:
 evidence: docs/dev/lanes/predfix114_evidence/ predfix114_model.py OTHER114.
 history:
 - 2026-11-28 (lane predfix114, rulings R-3; record "2026-11-28 OWNER RULINGS — a list that passes nothing: "Agree compiler error"; branch-in-loop: "error for now. Ambiguous""): a new parked piece, the reading "for now" leaves open.
+
+## parked/ideas/chain-setting — Two names on one level: the chain `[a = b = A]`
+slugs: chain-setting
+rulings:
+- 2026-11-28 (class: PROPOSAL) "A symbol is a way for the caller to get a label set in the callee. A label reference is a way for the callee to get a label from the caller.  The difference is the direction" (record: "2026-11-28 OWNER PROPOSAL — symbol and label-reference arguments: direction, spellings (`B(x=)`, `B(=date)`, `B(=(=year))`), stacked setting `[a = b = A]`, a label array argument `B(@x)`"); item 1
+- 2026-11-28 "chain-setting: yes that's exactly it. The use case is the example. Otherwise I can't think of one." (record: "2026-11-28 OWNER RULING — chain-setting: "yes that's exactly it" (`[a = b = A]` one level, two names); `z.x` over two names "has two paths but its unambiguous""); RULED on the statement as asked: "Does `[a = b = A]` give one level two names (`a.h` and `b.h` legal, `a.b.h` an error), while `[a = [b = A]]` stays two ordered levels?"
+- 2026-11-28 "symbol-two-names: yes I like that solution. Drop chain until we find a use case" (record: "2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case""); DROPPED: "Drop chain until we find a use case"
+readings:
+- two names of one level make no second path for one-path and same-path-last; `z.x` legal, `z.a.x` and `z.b.x` full paths — the manager's reading told with the question (record, chain-setting: WHOLE `3` holds, `7` fails, the manager's run), not re-run: the chain is parked and in no printed program
+evidence: none (parked; the record's told run)
+history:
+- 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a new parked piece; the ruled meaning kept here, nothing in core states it.
+- 2026-11-28 (lane predfix115, review r115 GENERAL-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the trigger until then, verbatim: "Trigger: his words, "Drop chain until we find a use case": a program that needs one level under two names."; his words kept first, then the narrowed sentence as the manager's reading (one level with a name on each side of a call is in force).
+
+## parked/ideas/array-argument — A declared array argument, `B(@x)`
+slugs: none
+rulings:
+- 2026-11-28 (class: PROPOSAL) "A symbol is a way for the caller to get a label set in the callee. A label reference is a way for the callee to get a label from the caller.  The difference is the direction" (record: "2026-11-28 OWNER PROPOSAL — symbol and label-reference arguments: direction, spellings (`B(x=)`, `B(=date)`, `B(=(=year))`), stacked setting `[a = b = A]`, a label array argument `B(@x)`"); item 3, "declare an label array: B(@x) := ... Call with B(@b)"
+- 2026-11-28 (class: DISCUSSION) "1. is a label array a specifically declared requirement or a way to use a passed symbol? 2. what about $y is that another declaration or the use of a label?" (record: "2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal")
+- 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8: "A declared array argument (`B(@x)`) is parked."
+evidence: docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py RULE1131 (the use, `anysmall(=n) := some(@n, < 5)`)
+history:
+- 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a new parked piece, with the trigger as told: "a user macro that needs to receive an array it cannot get through a reference".
+- 2026-11-28 (lane predfix115, review r115 GENERAL-7 (a); record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the told trigger kept; the manager's reading of it added (a computed array, not a placed label's settings, which a reference already carries).
+
