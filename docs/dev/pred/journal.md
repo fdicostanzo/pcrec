@@ -1442,3 +1442,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   three checks green (lint 11309/0); review r115 filed. P-38 written. Asked, open: settings-counted-where-set
   (review GENERAL-2). PLAN left from r115: GENERAL-3+GRID-5 (one defining sentence for a level and its sides),
   GENERAL-6.
+- Main merged P-38 at 85610ad5d and pushed; merged back (fast-forward); three checks green. INCIDENT: main found
+  its root CLAUDE.md deleted at 17:57; cause found in the r115 coordinator's transcript (rm over `$(ls glob)` with
+  bare names, cwd the main tree); told to main (restore is main's) and to the owner; P-39 notice with a proposed
+  critic-skill line.

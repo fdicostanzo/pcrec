@@ -683,3 +683,13 @@ end a turn waiting for an event" (predfold1130 stalled 100 minutes); (4) a direc
 needs a successor model: run the newest model after the edit, and if a sweep reddens, record only and batch.
 Evidence note: predfix113's SPECLINES113 FAIL line lists a set in hash order; successors compare keys with lists
 sorted since predfold1130.
+
+### P-39 (2026-11-28, evening) notice: the r115 review coordinator deleted the main tree's root CLAUDE.md by accident
+notice: at 17:57:50 the coordinator of round r115 (my agent), removing denied files from its scratch clone with the
+session cwd at the main tree, ran `rm` over `$(ls <clone>/docs/dev/reviews/*pred*)`; the glob matched review
+directories, `ls` printed their bare file names, and `rm CLAUDE.md` resolved against the cwd. Tracked damage: the
+root CLAUDE.md only (` D CLAUDE.md`); restore is main's (`git checkout -- CLAUDE.md`). Told to main by message and
+to the owner. Proposed pcrec-critic skill line (section 3, the denylist step): "Remove denied files from a scratch
+clone with `git -C <clone> rm` or `find <clone>/<dir> ... -delete` on ABSOLUTE paths; never `rm` over `$(ls glob)`
+(a glob that matches a directory prints bare names, which resolve against the cwd: r115 deleted the main tree's
+root CLAUDE.md)."
