@@ -13256,3 +13256,11 @@ one-path and same-path-last; the count is of levels reached, so `z.x` is legal (
 The manager's run told with the question (python3 -I `re`, `(?P<h>\d)` under 5), as told: WHOLE `3` holds, `7`
 fails / SEARCHED in `7 3` finds `3` at 2 / FIND-ALL in `3 7 4` finds `3` at 0 and `4` at 4.
 NOT FOLDED: waits for the next fold, with the argument-kinds statement to be asked.
+
+### 2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal
+tags: core/operators/bindings/label-variables core/operators/bindings/reference core/values/reads lib/counting/some
+His words, verbatim: "My issues and label array has to be part of this whole proposal:
+1. is a label array a specifically declared requirement or a way to use a passed symbol?
+2. what about $y is that another declaration or the use of a label?"
+Class: DISCUSSION (two questions of his to the manager; argument-kinds is NOT answered and waits for them). He
+wants the label array (`B(@x)`, `B(@b)` of his proposal) and the dollar form settled as part of the one proposal.
