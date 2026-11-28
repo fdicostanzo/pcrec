@@ -808,6 +808,8 @@ rulings:
 - 2026-11-23 "zero-open: yes all 4" (record: "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"); no settings, so no array: a group question on `0` is a compile error (consequence 2).
 - 2026-11-25 "array-argument: yes including every" (record: "2026-11-25 OWNER RULING — array-argument: "yes including every"")
 - 2026-11-27 "array-gate: error. Agree with lean" (record: "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean""); the array form through a part used alone is a compile error, a gate never skipped (core/labels/rule/one-path).
+- 2026-11-28 (class: DISCUSSION) "1. is a label array a specifically declared requirement or a way to use a passed symbol? 2. what about $y is that another declaration or the use of a label?" (record: "2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal")
+- 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8 as asked: `@n` of a reference parameter
 rejected:
 - `all` as a group question — by owner ruling — all-question: retire [REVERSED IN PART 2026-11-25 by array-argument: a question over every SETTING is `every`, lib/counting/every].
 - `occurs.some` — by the draft (rev 7's, removed, not aliased) — `some(c)` is the one spelling.
@@ -828,6 +830,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`some(c)` holds when at least one setting in the array of c's label meets c; on an empty array it is false (a reading).".
 - 2026-11-27 (lane predfix111, review r111 F17 (RULING-8 (b)), F19 (b), the manager's dispositions): the statement's "on an empty array it is false" marked "(a reading)" again (it was a reading at the start, "(a reading)" dropped by the fold); the bullet until then, verbatim: "`some` is the one spelling of "at least one"; `all` is retired: every pass is written with the condition inside the loop, on the item (core/conditions/in-sequence)."
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
+- 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a bullet: `some(@n, S)` over a label reference (argument-kinds line 8).
 
 ## lib/counting/count — count
 slugs: count-budget
