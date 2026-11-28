@@ -1423,3 +1423,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   stopped. symbol-two-names ruled (argument-kinds line 3 withdrawn; chain dropped, parked). Lane predfold1131
   (opus) launched from 10cc6fde1: argument-kinds, symbol-two-names, the `a:` to `a=` respelling. ONE critic round
   is planned over both folds after it delivers (ask main for the number then).
+- Lane predfold1131 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 14/14; 46 base lines
+  respelled, one legality move `C(_=)` error to legal) and MERGED at 1afeaa30c; three checks green (lint
+  11141/0); lane stopped. Main gave r115 (next free r116). Critic round crit-predfold1131 (opus coordinator)
+  launched over 0e9b4366c..1afeaa30c; draft expected under scratch/crit-predfold1131/. sent-over-body-label closed
+  as decided by his words (MANAGER record entry). To tell or ask him: `$a` on a symbol in its body (my reading:
+  legal); omitted symbol argument (waits).

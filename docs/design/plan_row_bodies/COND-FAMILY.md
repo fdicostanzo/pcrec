@@ -13348,3 +13348,15 @@ caller's name outside; the printed lines "Placed twice" (`A(x:) SEQ "," SEQ A(x:
 `&`, two calls sending one name stay the ambiguous reference for the CALLER's read; a path through the call uses
 the body's name (`S.a`), as argument-level-names has it for a placed argument.
 NOT FOLDED: the next fold lane, with argument-kinds.
+
+### 2026-11-28 MANAGER — after lanes predfold1130 and predfold1131: sent-over-body-label is decided by his words; no owner words
+tags: core/labels/rule/stacked-chain core/operators/bindings/label-variables core/labels/rule/gates
+Both fold lanes left sent-over-body-label under OWNER QUESTIONS LEFT (`Rs(x=, A)` over a body `[l = [p = v]]`:
+`x.p.h` legal and `x.h` an error, or the reverse). The manager's disposition: NOT an owner question. His
+correction of this day on exactly this case ("'stacked' are not the same but ordered as usual. Sometimes you can
+skip the upper stack label per usual skip rules. Here however you can't because p is a gate.") gives `x.p.h` legal
+and `x.h` an error; symbol-two-names makes the caller's `x` the caller's name of the level the body calls `l`,
+which is the UPPER label, a level of its own over the label expression `[p = v]`; argument-level-names' one level
+with two names is the parameter's place, named `p` by the body, not `l`. The printed reading stands as derived
+from his words (the manager's reading of how the three fit; told to him). For the fix lane after review r115:
+print it unmarked as a question, marked as this derivation.
