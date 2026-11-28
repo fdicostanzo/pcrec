@@ -13234,3 +13234,25 @@ stacked label setting `[a = b = A]` "sets both labels". (d) item 2: a body that 
 (`B(a=) := [a = digit] & (a: 6)`) "should probably be an error"; his reason by question, "What happens with
 B(_) ?"; the body uses a second, own label by the stacked setting, `[_t = a = digit] & (_t: 6)`. (e) item 3: a
 label array argument, declared `B(@x)`, called `B(@b)`.
+
+### 2026-11-28 OWNER RULING — chain-setting: "yes that's exactly it" (`[a = b = A]` one level, two names); `z.x` over two names "has two paths but its unambiguous"
+tags: core/labels/rule/stacked-chain core/labels/rule/one-path core/labels/rule/gates core/operators/bindings/label-variables
+His words, verbatim: "chain-setting: yes that's exactly it. The use case is the example. Otherwise I can't think of
+one.
+
+[z=[a = b = [x=B]]]
+z.x has two paths but its unambiguous."
+Class: RULING (asked with the slug). The asked statement: "Does `[a = b = A]` give one level two names (`a.h` and
+`b.h` legal, `a.b.h` an error), while `[a = [b = A]]` stays two ordered levels?"; shown with it: "`[a = [b = A]]`
+two levels, ordered: a.b.h" and "`[a = b = A]` one level, two names: a.h and b.h; no a.b.h"; under yes: "the chain
+is a new spelling with its own meaning. In `[_t = a = digit]` the private `_t` hides nothing of `a`, because they
+are side by side and not nested." "The use case is the example": the example is his `B(a=) := [_t = a = digit] &
+(_t: 6)` (the proposal entry above); he knows no other use. The spelling is his (proposed; for the spellings
+review).
+His second paragraph is a STATEMENT on one-path in his words: over `[z = [a = b = [x = B]]]`, `z.x` "has two
+paths but its unambiguous". The manager's reading (told to him): two names of one level do not make two paths for
+one-path and same-path-last; the count is of levels reached, so `z.x` is legal (it skips the level named `a` and
+`b`, a label over the label expression `[x = B]`, text in place); `z.a.x` and `z.b.x` are both legal full paths.
+The manager's run told with the question (python3 -I `re`, `(?P<h>\d)` under 5), as told: WHOLE `3` holds, `7`
+fails / SEARCHED in `7 3` finds `3` at 2 / FIND-ALL in `3 7 4` finds `3` at 0 and `4` at 4.
+NOT FOLDED: waits for the next fold, with the argument-kinds statement to be asked.
