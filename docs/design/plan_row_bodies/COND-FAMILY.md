@@ -13372,3 +13372,22 @@ to him). OWNER QUESTIONS the review leaves, to be asked one per turn: symbol-thr
 label reachable by a path through the call, `S.a`?); two caller names on one level (`R(x=, A)` with the body's
 `[l = v]`: the place is the caller's `x` and the caller's `A`); gate-beside-optional (a gate beside a direct target
 under an optional or `&`); the count the last-placement warning uses. Fix lane: predfix115.
+
+### 2026-11-28 OWNER RULING — symbol-through-call: "a symbol arg can be an internal implicit label just like a binding can"; "the caller has the symbol to access the internals with"
+tags: core/operators/bindings/label-variables core/labels/rule/gates core/labels/rule/argument-place
+His words, verbatim: "symbol-through-call: a symbol arg can be an internal implicit label just like a binding can.
+What would we lose otherwise? The whole point is that the caller has the symbol to access the internals with."
+Class: RULING (answered by slug, in his own words; the reading taken is the manager's and was told to him the same
+turn). The asked statement: "Can a symbol's label be reached by a path through the call, under the body's name,
+and does declining change that?" with `S(a=) := [a = digit] & (a: < 5)`, `S(x=) & (S.a: 3)`, `S(_=) & (S.a: 3)`;
+three readings asked: "Always reachable", "Reachable unless declined", "Never. A symbol's label is read only by
+the name the caller sent." THE READING TAKEN: the third. The parameter's name `a` is an internal implicit label of
+the body, as a binding's or a plain parameter's name is (last-placement "local implicit"; argument-is-gate: the
+unlabelled name `rx.g` "exists only inside the body"); it is no step of a path through the call: `S.a` is a
+compile error whether or not the symbol was declined; the caller reads by the symbol it sent (`x`); a declined
+symbol's label is read by nobody outside (argument-kinds line 4 stands as worded). His question "What would we
+lose otherwise?" answered to him: nothing; a binding that uses the call exports the caller's `x` as its own label
+(`Y := S(x=) SEQ "!"`, `Y.x`).
+The manager's readings, for the fix lane to test: `W(l=, v) := /<${[l = v]}>/`, `W(x=, A) & (W.l.h: <5)` is the
+same error, naming `x.h`; argument-level-names' "named `p` in the body ... `B.p.h`" is about a label the body
+WROTE with its own name and is unchanged. Sent to lane predfix115 as R-1.
