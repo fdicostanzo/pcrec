@@ -1401,3 +1401,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   failed, 18 plants caught; r114 filed. 12 programs legal to error (stacked labels ordered), `B1.h` to legal.
   Three checks green on the branch. P-37 written; main told. Asked the owner group-over-hole.
 - Main merged P-37 at 0e9b4366c and pushed; main merged back into the branch, three checks green.
+
+- Owner RULED group-over-hole ("agree with lean": the group is the gate's name). Recorded. A direct fold was tried
+  and taken back: predfix114_model's SWEEP114 and ERRSWEEP114 go red on the three moved lines (its engine holds the
+  printed reading, no switch), so the fold needs a successor model and waits for the next fold lane. wake.md
+  rewritten, owner.md refreshed. Next question asked: gate-beside-direct-branch.

@@ -12991,3 +12991,32 @@ inside untouched; `a.h` legal).
 min = 1, max = (underscore))] & (n.d: < 5)`; the manager's lean "an error for now, with the message naming both
 full paths and the array form"): "error for now. Ambiguous". "For now": the last-pass reading stays a direction,
 not refused for good (parked with its run, the MANAGER entry of this day).
+
+### 2026-11-28 OWNER RULING — group-over-hole: "agree with lean"
+tags: core/labels/rule/group-node core/labels/rule/gates core/labels/rule/alone-as-middle
+His words, verbatim: "group-over-hole: agree with lean"
+Class: RULING (asked with the slug). The asked statement: "Is a named group written exactly around a hole the
+label on that gate, the same as `[g = A]`?" with the example `A := /(?<h>\d)/`, `/(?<g>${A})x/ & (g.h: < 5)`. The
+two readings as asked: "The group is the gate's name. A group whose whole content is one hole is a label written
+directly on that crossing, by label-names-gate line 2. The group column becomes the label column." and "The group
+is a label over text. A group always labels rx text, and a hole in that text is a gate of its own." The lean he
+agreed with: "the gate's name. The dependence on "exactly one use" already exists for labels, so groups add no new
+idea, and it removes the contradiction in favour of your ruled sentence." Under it, as asked: "three printed lines
+move (`g.h` to legal, `g.A.h` and `A.h` to errors naming `g.h`). "Exactly around a hole" is defined as the hole
+alone, parentheses aside."
+The manager's run of the ruled read (python3 -I `re`, `(?P<g>(?P<h>\d))x` with `h` under 5; scratch
+pred/grouphole.out), pasted:
+WHOLE [('3x', True), ('7x', False)]
+SEARCHED ('3x', 3)
+FIND-ALL [('3x', 0), ('4x', 6)]
+NOT FOLDED YET: the manager's direct fold was tried and taken back the same hour. The three lines moved as asked,
+but the in-force evidence model (predfix114_model.py) reads a group around a hole by the printed reading in its
+engine and has no switch for it: SWEEP114 and ERRSWEEP114 went red on the moved lines (pasted: "bad [('core.md',
+678, '/(?<g>${A})x/ & (g.A.h: <5)', 'legal'), ('core.md', 679, '/(?<g>${A})x/ & (A.h: <5)', 'legal')]"). The fold
+needs a successor model, a lane's work; it goes into the next fold lane with the answers that follow. To fold:
+core/labels/rule/group-node's sentence and its three printed lines (`g.h` legal; `g.A.h` and `A.h` compile errors
+naming `g.h`); the details entry (the printed reading REJECTED; reading (c) of the group-node fold and reading (2)
+of one-path, "`g.h` over `/(?<g>${A})x/` is the same rule with no other target", WITHDRAWN). The manager's
+readings, for the lane to test: a group holding more than the hole (`(?<g>a${A})`) is a label over text and the
+hole a gate inside it (`g.A.h`); the library's `(?<:hit>${[(=) = r]})` does not move (`hit` names the gate and the
+list passes what is under it, `hits.hit.g` as printed).
