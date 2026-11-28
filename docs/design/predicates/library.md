@@ -202,7 +202,7 @@ defined: native (compile-time effects: how a file's literals are read; the compi
   Readings (the manager's): `m`, `s`, `n` have nothing to act on in a string; the weak value on a string does not
   propagate through a hole or across an import (the line "A string from a library file"); a string used as a name
   not matched against the subject (`capture("name")`, a warning selector's names, a parameter name) is unaffected;
-  a key or separator that is matched (`row(m:, "msg")`, `sep = ","`) follows the file's `i`.
+  a key or separator that is matched (`row(m=, "msg")`, `sep = ","`) follows the file's `i`.
 - `@options.strict(/no-fail/)` makes the warning named `no-fail` an error; "every warning" is the selector that
   matches every name.
 - The `@options` family's other members, capability opt-ins declared in the source, are an idea
@@ -593,6 +593,8 @@ defined: native (a question over a name's array of settings; no expression of th
   `some(@ok, anything)`.
 - `!some(@d, S)` and `occurs.none(@d, S)` are one question (core/model/table/group-truth).
 - It is not `assert.some`: an assertion asks whether a SET has a string, at compile time (lib/assert/assert).
+- Over a label reference, `some(@n, S)` reads the caller's label `n` names as any label (argument-kinds line 8: "In
+  a body, `$n` and `@n` read a reference parameter as they read any label."; core/operators/bindings/reference).
 - Through a part used alone the array form is a compile error, a gate never skipped, array or not (array-gate):
   `[n = (P SEQ Q)] & some(@n.d, <5)` (core/labels/rule/one-path).
 WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8] (`/(?:(?<d>\d),)+/ & some(@d, "7")`)
@@ -953,10 +955,10 @@ module: json
 defined: ?
 - The example's use: `json.row("msg", json.string & contains("timeout"))`, rows joined by `&` in any key order.
 - `json.string` reads the RAW literal (escapes not decoded); the decoding filter was cut (lib/modifiers/quoted).
-- A sketch with the label on the data (the manager's, run; module prefixes left out): `string(l:) :=
-  /"(?<:${l}>(?:[^"\\]|\\.)*)"/`, `number(l:)` and `literal(l:)` alike, `value(l:) := string(l:) | number(l:) |
-  literal(l:)`, the label forwarded (label-forward); `row(l:, k, f = anything) := /\{(?:${member_any},)*${ws}"${k}"
-  ${ws}:${ws}${value(l:) & (l: f)}${ws}(?:,${member_any})*\}/`, a member any member, `_:` its labels.
+- A sketch with the label on the data (the manager's, run; module prefixes left out): `string(l=) :=
+  /"(?<:${l}>(?:[^"\\]|\\.)*)"/`, `number(l=)` and `literal(l=)` alike, `value(l=) := string(l=) | number(l=) |
+  literal(l=)`, the label forwarded (label-forward); `row(l=, k, f = anything) := /\{(?:${member_any},)*${ws}"${k}"
+  ${ws}:${ws}${value(l=) & (l: f)}${ws}(?:,${member_any})*\}/`, a member any member, `_=` its labels.
 - The label is set to the unquoted text, so the string `"3"` and the number `3` read alike (his string-label words:
   "the row() label arg would be set to the unquoted portion of the string").
 - A filter inside the argument and a test on the label agree in every mode (the line "A filter inside the argument";
@@ -964,10 +966,10 @@ defined: ?
   parameter, core/operators/bindings/label-omitted): the caller names one; an open point of the library's design.
 - Several rows joined by `&` read at the line: an ordinary entry over their labels; several keys in one row: the last
   fitting member in the object's order (the lines below; readings, run).
-A filter inside the argument: WHOLE `{"msg":"db timeout"}` HOLDS, `{"msg":"ok"}` FAILS, `{"msg":"timeout a","msg":"ok"}` HOLDS / SEARCHED `{"msg":"ok"} {"msg":"db timeout"}` `{"msg":"db timeout"}`@13 / FIND-ALL `{"msg":"ok"} {"msg":"db timeout"} {"msg":"timeout"}` [`{"msg":"db timeout"}`@13, `{"msg":"timeout"}`@34] (`row(m:, "msg", contains("timeout"))`, the sketch above; `row(m:, "msg") & (m: contains("timeout"))` the same answers)
-The label on the data: WHOLE `{"v":"ok"}` HOLDS, `{"v":3}` HOLDS, `{"v":7}` FAILS, `{"v":"no"}` FAILS, `{"v":true}` FAILS, `{"v":"3"}` HOLDS / SEARCHED `{"v":7} {"v":"ok"} {"v":3}` `{"v":"ok"}`@8 / FIND-ALL `{"v":"ok"} {"v":7} {"v":3} {"v":"no"} {"v":"3"}` [`{"v":"ok"}`@0, `{"v":3}`@19, `{"v":"3"}`@38] (`row(v:, "v") & (v: "ok" | <5)`, the sketch above)
-A filter over two rows at the line: WHOLE `{"lo":3,"hi":7}` HOLDS, `{"hi":7,"lo":3}` HOLDS, `{"lo":7,"hi":3}` FAILS, `{"lo":3}` FAILS, `{"lo":"3","hi":"7"}` HOLDS, `{"lo":3,"x":true,"hi":7}` HOLDS / SEARCHED `{"lo":7,"hi":3} {"hi":9,"lo":8}` `{"hi":9,"lo":8}`@16 / FIND-ALL `{"lo":3,"hi":7} {"lo":7,"hi":3} {"lo":3} {"hi":2,"lo":1}` [`{"lo":3,"hi":7}`@0, `{"hi":2,"lo":1}`@41] (`row(lo:, "lo") & row(hi:, "hi") & (lo: <$hi)`, the sketch above)
-Several keys: WHOLE `{"a":3}` HOLDS (x = `3`), `{"b":3}` HOLDS (x = `3`), `{"a":7,"b":3}` HOLDS (x = `3`), `{"a":3,"b":7}` HOLDS (x = `3`), `{"a":7,"b":8}` FAILS, `{"c":3}` FAILS / SEARCHED `{"a":7,"b":8} {"a":3,"b":7}` `{"a":3,"b":7}`@14 / FIND-ALL `{"a":3} {"c":1} {"a":7,"b":8} {"b":4,"a":9}` [`{"a":3}`@0, `{"b":4,"a":9}`@30] (`row(x:, "a" | "b") & (x: <5)`, the sketch above)
+A filter inside the argument: WHOLE `{"msg":"db timeout"}` HOLDS, `{"msg":"ok"}` FAILS, `{"msg":"timeout a","msg":"ok"}` HOLDS / SEARCHED `{"msg":"ok"} {"msg":"db timeout"}` `{"msg":"db timeout"}`@13 / FIND-ALL `{"msg":"ok"} {"msg":"db timeout"} {"msg":"timeout"}` [`{"msg":"db timeout"}`@13, `{"msg":"timeout"}`@34] (`row(m=, "msg", contains("timeout"))`, the sketch above; `row(m=, "msg") & (m: contains("timeout"))` the same answers)
+The label on the data: WHOLE `{"v":"ok"}` HOLDS, `{"v":3}` HOLDS, `{"v":7}` FAILS, `{"v":"no"}` FAILS, `{"v":true}` FAILS, `{"v":"3"}` HOLDS / SEARCHED `{"v":7} {"v":"ok"} {"v":3}` `{"v":"ok"}`@8 / FIND-ALL `{"v":"ok"} {"v":7} {"v":3} {"v":"no"} {"v":"3"}` [`{"v":"ok"}`@0, `{"v":3}`@19, `{"v":"3"}`@38] (`row(v=, "v") & (v: "ok" | <5)`, the sketch above)
+A filter over two rows at the line: WHOLE `{"lo":3,"hi":7}` HOLDS, `{"hi":7,"lo":3}` HOLDS, `{"lo":7,"hi":3}` FAILS, `{"lo":3}` FAILS, `{"lo":"3","hi":"7"}` HOLDS, `{"lo":3,"x":true,"hi":7}` HOLDS / SEARCHED `{"lo":7,"hi":3} {"hi":9,"lo":8}` `{"hi":9,"lo":8}`@16 / FIND-ALL `{"lo":3,"hi":7} {"lo":7,"hi":3} {"lo":3} {"hi":2,"lo":1}` [`{"lo":3,"hi":7}`@0, `{"hi":2,"lo":1}`@41] (`row(lo=, "lo") & row(hi=, "hi") & (lo: <$hi)`, the sketch above)
+Several keys: WHOLE `{"a":3}` HOLDS (x = `3`), `{"b":3}` HOLDS (x = `3`), `{"a":7,"b":3}` HOLDS (x = `3`), `{"a":3,"b":7}` HOLDS (x = `3`), `{"a":7,"b":8}` FAILS, `{"c":3}` FAILS / SEARCHED `{"a":7,"b":8} {"a":3,"b":7}` `{"a":3,"b":7}`@14 / FIND-ALL `{"a":3} {"c":1} {"a":7,"b":8} {"b":4,"a":9}` [`{"a":3}`@0, `{"b":4,"a":9}`@30] (`row(x=, "a" | "b") & (x: <5)`, the sketch above)
 
 ## Names the worked examples call   [lib/planned]
 
