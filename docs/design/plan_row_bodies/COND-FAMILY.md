@@ -13065,3 +13065,23 @@ rx.a.g. This follows from your stacked-labels correction: `a` is the name of a g
 caller's own local name for it and should not change what the body reads (`rx.g` stays legal in `B([a = A])`).
 To be ASKED as a question (caller-label-local) before anything is folded. caller-reads-placed-part, asked in the
 same turn, is NOT answered.
+
+### 2026-11-28 OWNER, DISCUSSION on caller-label-local (NOT answered): "I could see value in both"; a label on a binding sets or replaces a level
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels
+His words, verbatim: "caller-label-local: the trouble is I could see value in both. Also, I don't want a label set
+in one place to have different semantics than one placed in another.
+It may be I want to create a structure to send to a macro that expects it eg create a label level.
+Another perspective is that perhaps a label created on a binding is not added a label but replacing or setting a
+level
+A := [b = digits]
+... [a = A] & (a.b: 6)
+... A & (A.b: 6)
+
+The "a" label didn't create a new level but set or replaced one here. It's not a.A.b"
+Class: DISCUSSION (the slug is named but no reading is chosen: "value in both"). Two statements of his in it:
+(1) a CONSTRAINT in his words: a label set in one place must not have different semantics than one placed in
+another; (2) a PERSPECTIVE ("perhaps"): a label written on a binding's use does not add a level, it sets or
+replaces the level's name (`a.b`, never `a.A.b`): this is label-names-gate line 2 as ruled, restated by him.
+The asked statement (five lines: the caller's name; not seen by the body; not a step through the call; still an
+ordinary label on the caller's side; only on the whole argument) stays a QUESTION. caller-reads-placed-part stays
+unanswered.
