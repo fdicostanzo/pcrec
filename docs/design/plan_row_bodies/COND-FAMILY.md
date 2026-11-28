@@ -13159,3 +13159,19 @@ implicit name is its path. Relaxing later changes no answer; it only makes some 
 `Y(date) := [y = date.year] SEQ "!"`, `Y(isodate) & (Y.y: < 2100)` (printed, run: core/labels/paths/placed-part,
 "An argument's part"). His principles of the entry above stand with it (labels are to placements; the caller's
 name follows the argument to its placement). It settles review r114 F10. Sent to lane predfold1130 as R-1.
+
+### 2026-11-28 OWNER RULING — last-placement-warning: "warning off by default but available to turn on"
+tags: core/labels/paths/binding-prefix core/labels/flow
+His words, verbatim: "last-placement-warning: warning off by default but available to turn on."
+Class: RULING (asked with the slug); his own answer, neither of the two asked ("no warning" the manager's lean;
+"a warning"). The asked statement: "Should the compiler warn when a plain read comes after two placements of the
+same name and so reaches only the last?" with the example `A := /(?<h>\d)/`, `A SEQ "-" SEQ A & (A.h: < 5)`
+(legal by last-placement; the read tests the second digit only). The manager's run told with it (python3 -I `re`;
+it is the printed line "Alone first, written out"'s shape), as told: WHOLE `7-3` holds, `3-7` fails / SEARCHED in
+`3-7 7-3` finds `7-3` at 4 / FIND-ALL in `7-3 3-7 1-2 9-9` finds `7-3` at 0 and `1-2` at 8.
+RULED: such a warning exists, OFF by default, and can be turned on. No answer changes. NOT ruled: how it is
+turned on (a spelling, for the spellings review and the build's design); whether the same warning covers an
+explicit label mentioned twice (the manager's reading: yes, by his principle "one rule for a read whichever way
+it is spelled"; said in the question as "the same warning would be wanted for a label mentioned twice"; to be
+printed as a reading); the message's text (the manager's reading: it names the array form, `all(@A.h, <5)`).
+Sent to lane predfold1130 as R-2.
