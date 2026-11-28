@@ -13,11 +13,13 @@ evidence only. Nothing here rules, and no check under `make` reads it.
     GROUPHOLE1130 (a group exactly around a hole is `${[g = X]}`), BRANCH1130 (predfix114's BRANCH114 set to
     "error"), REFTWICE1130 (a reference argument over a name placed twice reads its last placement, as the
     explicit-label spelling), LEVEL1130 (a label written as a whole argument adds no level on a path through the
-    call). The docstring names each.
-  - The checks: RULE1130 (53 programs, verdicts typed from the ruled words, with predfix114's RULE114 rows, three
+    call), PLACED1130 (rulings R-1, caller-reads-placed-part: a caller read of an argument never placed, or placed
+    only in part by a path, is refused). The docstring names each.
+  - The checks: RULE1130 (60 programs, verdicts typed from the ruled words, with predfix114's RULE114 rows, three
     re-typed), CENSUS1130 (every printed program at the start commit, each legality move declared), SWEEP1130,
-    ERRSWEEP1130, QUOTES1130 (record pinned at 8354e1746), STALE1130, TAGS1130, READINGS1130 (each reading, both
-    sides run), SUCCESSOR1130, PLANTS1130 (s1..s13).
+    ERRSWEEP1130, QUOTES1130 (record pinned at d95e8dc83), STALE1130, TAGS1130, READINGS1130 (each reading, both
+    sides run), SUCCESSOR1130, PLANTS1130 (s1..s15; s15 a real change inside a list item of a key, caught under
+    CANON1130).
   - SUCCESSOR1130 runs predfix114 in full (its SUCCESSOR114 re-runs predfold1129 and the 23 before it). It keys every
     red with predfix90's `red_key10`, every list literal in the key read as a set (CANON1130), declared in
     `predfold1130_succ_decl.tsv`. A traceback is never declarable.
@@ -29,14 +31,14 @@ evidence only. Nothing here rules, and no check under `make` reads it.
     - `PREDFOLD1130_WRITEDECL=F` writes the seen reds as a declaration draft.
     - `PREDFOLD1130_CENSUS=1` prints the census and exits 0 (`predfold1130_census.out`, committed before any edit).
     - `PREDFOLD1130_SABOTAGE=sN` plants one wrong rule, fact or text; `=all` runs every plant, one LIGHT subprocess
-      each; s13 reads DIR.
+      each; s13 and s15 read DIR.
 - `predfold1130_census.out`: the census of the documents at the start commit, committed before the fold.
 - `predfold1130_succ_decl.tsv`: SUCCESSOR1130's declarations (model, red check, class, reason, key).
 - `predfold1130_model.out`, `predfold1130_sabotage.out`: the committed runs at the delivered tip.
 
 ## Pinned commits
 
-START1130 = REC1130 = 8354e1746. The older models keep their own pins; predfold1123_model.py still reads a branch by
+START1130 = 8354e1746; REC1130 = d95e8dc83 (the record with R-1's two entries and R-2's one, cherry-picked). The older models keep their own pins; predfold1123_model.py still reads a branch by
 NAME (`lane/pred-rev28:`); those lane files are historical and not edited.
 
 ## Known limits

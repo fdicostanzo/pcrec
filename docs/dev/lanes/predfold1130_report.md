@@ -1,17 +1,26 @@
-# Lane predfold1130 — four owner rulings of 2026-11-28 folded into the predicate documents
+# Lane predfold1130 — six owner rulings of 2026-11-28 folded into the predicate documents
 
 Plan row [COND-FAMILY], DESIGN ONLY. Branch lane/predfold1130, cut at 8354e1746 (the record's last entry applied).
 The only source of rulings is docs/design/plan_row_bodies/COND-FAMILY.md, from "2026-11-28 OWNER RULING —
-group-over-hole" to the end (seven entries: four rulings, two leans, one discussion); the record is not edited.
+group-over-hole" to the end (seven entries: four rulings, two leans, one discussion), plus the rulings file's R-1:
+the fifth ruling caller-reads-placed-part (two more entries, taken by cherry-pick of the manager's record commits
+8370ced57 and 681d1475b, unchanged, as 551126286 and 75dcb352b), and R-2: the sixth, last-placement-warning (one
+entry, 788ac876a taken as d95e8dc83). The record is not edited by the lane.
 
 ## STATE AT HANDOFF
 
 OWED: none
 
+- Rulings file: two entries, R-1 (caller-reads-placed-part) and R-2 (last-placement-warning), applied; the last
+  entry applied is R-2.
 - Done in order: premise test, census (committed b4c52b20e before any document edit), fold, report.
 - Premise: predfix114 green but for one red, SUCCESSOR114 `('predfix113', 'SPECLINES113', 'KEY CHANGED')`. Its key
   differs from the declared one only in the order of three items of a list built from a set (`python3 -I` ignores
-  PYTHONHASHSEED). Not a document fact; SUCCESSOR1130 compares keys with list literals sorted (CANON1130), declared.
+  PYTHONHASHSEED). Not a document fact (accepted by the manager): SUCCESSOR1130 compares every red key with its
+  python list literals read as sets, items sorted (CANON1130). Two controls: on each fresh key with a list, the key
+  with its first list reversed must canonicalise to the same text (order-blind), and plant s15 changes one character
+  INSIDE a list item of predfix113's SPECLINES113 key, which SUCCESSOR1130 must catch (a real change still red).
+  Two fresh full runs gave the same declared keys.
 - `pred_doc_lint` failed 0 (10911 checks); `make -s test-plan-lint` and `make -s test-doc-lint` green; the model's
   verdict is in EVIDENCE AND COMMANDS.
 
@@ -38,7 +47,29 @@ OWED: none
   caller row, library argument-labels. The body's `rx.g` under `B([a = A])` is legal (r114 F14, RULE1130). Details:
   caller-label-export (2026-11-27) and the stacked-labels correction marked REVISED 2026-11-28 where they printed the
   caller's label as a step; his words quoted. The two leans and the discussion entry have `(class: LEAN)` /
-  `(class: DISCUSSION)` items in every piece they tag (TAGS1130: 7 entries, 26 tagged pieces).
+  `(class: DISCUSSION)` items in every piece they tag (TAGS1130 over all nine entries with R-1: 34 tagged pieces).
+
+- caller-reads-placed-part ("agree with lean and three statements", rulings R-1). core/labels/paths/placed-part: a
+  His-words bullet with the three statements and his principles quoted ("a placement isn't a label"; "Labels are to
+  placements"); two lines: "The caller's read, the part placed" (`Y(isodate) & (isodate.year: < 2100)` over
+  `Y(date) := date.year SEQ "!"`, a compile error naming `[y = date.year]` read as `Y.y`, for now) and "The caller's
+  read, never placed" (over `Y(date) := /x/`, a compile error). Statement 1 had no printed line for a CALLER's read
+  (the line "Read and never placed, undeclared" in reference-call is a body's read, a different case), so a line was
+  added. Statement 3: a new parked piece parked/ideas/placed-path-name ("a placed path's implicit name is the path,
+  inside the body and for the caller alike"), one idea with part-of-argument line 5, with its trigger. Details:
+  DISCUSSION and RULING items in every piece the two entries tag (placed-part, gates, argument-place,
+  binding-prefix); the caller's path matched into the body REJECTED for now; review r114 F10 settled. No printed
+  program at the start commit moves under it (CENSUS1130's declared moves unchanged); RULE1130 runs six programs.
+  "NOT RULED": no committed document listed caller-reads-placed-part as not ruled (grep); it is not in this
+  report's OWNER QUESTIONS LEFT.
+- last-placement-warning ("warning off by default but available to turn on.", rulings R-2). core/labels/paths/
+  binding-prefix: one bullet quoting his words: a plain read after two or more placements of one name, reaching
+  only the last, can raise a warning, OFF by default, can be turned on; no answer changes (no run line moves;
+  RULE1130 runs the asked example, `A SEQ "-" SEQ A & (A.h: < 5)`: WHOLE `7-3` HOLDS, `3-7` FAILS, the record's
+  told run). Marked NOT ruled in the piece: how it is turned on (a spelling, under construction); that it covers an
+  explicit label mentioned twice; that its message names the array form `all(@A.h, <5)` (both the manager's
+  readings). Details: the ruling item (binding-prefix, flow), "no warning" REJECTED, the three readings, history.
+  "NOT RULED": no committed document listed the warning as not ruled (grep); not in OWNER QUESTIONS LEFT.
 
 ## MANAGER READINGS TESTED
 
@@ -76,7 +107,7 @@ neither touched by these rulings). Legality moves, each declared (CENSUS1130):
 - details, 2 (history fields, not edited): `Y.c.p.h` error to legal, `B.p.a.h` legal to error.
 - three-mode lines whose run answers move: 10 (the lines above that were three-mode lines).
 SWEEP1130 at the tip: 9 programs' three-mode lines gone, each declared (GONE1130); ERRSWEEP1130: 149 compile-error
-lines refused, the 9 new ones carrying the ruled phrase (MSG1130).
+lines refused (151 at the tip), the new ones carrying the ruled phrase (MSG1130).
 
 ## DRAFT READINGS ADDED
 

@@ -3,7 +3,7 @@
 
 The fold of four owner rulings of 2026-11-28 (record docs/design/plan_row_bodies/COND-FAMILY.md, from
 "2026-11-28 OWNER RULING — group-over-hole" to the end): group-over-hole, gate-beside-direct-branch,
-reference-placed-twice, argument-level-names, and (rulings R-1) caller-reads-placed-part. DESIGN evidence only: nothing here rules; no check under `make` reads it.
+reference-placed-twice, argument-level-names, and (rulings R-1, R-2) caller-reads-placed-part and last-placement-warning (a warning, off by default; no answer moves). DESIGN evidence only: nothing here rules; no check under `make` reads it.
 
 It LOADS predfix114's model unchanged up to its checks (`# ==== CHECKS114`; the older models load through it), then
 amends its walker and its entry, switched by X1130[0] (off: predfix114 as merged, the control of the census and of
@@ -402,7 +402,7 @@ if CENSUS1130:
 
 
 # ================================================================== the checks
-REC1130 = "75dcb352b"                                        # the record's last entry this lane applies (R-1's cherry-pick), PINNED
+REC1130 = "d95e8dc83"                                        # the record's last entry this lane applies (R-2's cherry-pick), PINNED
 RECT1130 = _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1130)   # noqa: F821
 RECN1130 = re.sub(r"\s+", " ", RECT1130)
 _i1130 = RECT1130.index("### 2026-11-28 OWNER RULING — group-over-hole")
@@ -460,6 +460,8 @@ RULE1130 = [
      ["Y(date) := /x/", ISO], "error", [], "caller-reads-placed-part 1"),
     ("caller-reads-placed-part 1: never placed, through a label on the argument", "Y([d = isodate]) & (d.year: < 2100)",
      ["Y(date) := /x/", ISO], "error", [], "caller-reads-placed-part 1"),
+    ("last-placement-warning: no answer changes, the asked example's told run", 'A SEQ "-" SEQ A & (A.h: < 5)', [AH],
+     "legal", [("7-3", "HOLDS"), ("3-7", "FAILS")], ""),
     ("caller-reads-placed-part: placed, the caller's name follows it (labels are to placements)",
      "Y(isodate) & (isodate.year: < 2100)", ['Y(date) := date SEQ "!"', ISO], "legal",
      [("1999-01-01!", "HOLDS"), ("2200-01-01!", "FAILS")], ""),
@@ -661,7 +663,7 @@ JOIN1130 = {f_: re.sub(r"\n  +", " ", NOWS[f_]) for f_ in NOWS}   # noqa: F821
 unit1130("QUOTES1130", "every bullet of the base files naming his words or his principle and one of the four rulings: each quoted "
          "span (12 characters or more, split at an elision `...`) a verbatim substring of the record at the PINNED "
          "commit %s, whitespace normalised" % REC1130)
-SL1130 = ("caller-reads-placed-part", "group-over-hole", "gate-beside-direct-branch", "reference-placed-twice", "argument-level-names",
+SL1130 = ("last-placement-warning", "caller-reads-placed-part", "group-over-hole", "gate-beside-direct-branch", "reference-placed-twice", "argument-level-names",
           "one rule for a read")
 qt_n, qt_bad, qt_b = 0, [], 0
 for f_ in BASES1130:
@@ -755,7 +757,7 @@ for ent in re.split(r"\n(?=### )", RECT1130[_i1130:]):
             tg_bad.append((tg, title[:60]))
 for x_ in tg_bad:
     print("   NO RULINGS ITEM %s for %s" % x_)
-check("TAGS1130", _ntit == 9 and tg_n >= 20 and not tg_bad, "%d entries, %d tagged pieces; missing %s" % (   # noqa: F821
+check("TAGS1130", _ntit == 10 and tg_n >= 20 and not tg_bad, "%d entries, %d tagged pieces; missing %s" % (   # noqa: F821
     _ntit, tg_n, tg_bad or "none"))
 
 unit1130("READINGS1130", "each manager's reading the brief names, RUN against a verdict and texts typed from the "
