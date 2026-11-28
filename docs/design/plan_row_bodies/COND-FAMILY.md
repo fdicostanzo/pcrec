@@ -13144,3 +13144,18 @@ errors"). NOT a ruling on the example: he asks whether the caller's path is matc
 into Y?") and says "What happens then I'm fuzzy on". The example asked: `Y(date) := date.year SEQ "!"`,
 `Y(isodate) & (isodate.year: < 2100)`. The manager's reading, put back to him: his sentences give the error for an
 argument never placed at all; for an argument whose PART is placed, both readings remain.
+
+### 2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements"
+tags: core/labels/paths/placed-part core/labels/rule/gates core/labels/rule/argument-place core/labels/paths/binding-prefix
+His words, verbatim: "caller-reads-placed-part: agree with lean and three statements"
+Class: RULING (asked with the slug). The three statements as asked, quoted: "1. An argument never placed: reads of
+it or its labels are errors. 2. An argument whose part is placed by a path: the argument itself is not placed, so
+the same error for now; label the part to read it. 3. Parked: a placed path's implicit name is the path, inside
+the body and for the caller alike." The lean he agreed with: "the strict reading for now. It is line 5 as you
+ruled it, it needs no new rule, and the body's writer can always label the part (`[y = date.year]`, read as
+`Y.y`). Matching paths is a coherent later step, and I would park it as one idea with line 5: a placed path's
+implicit name is its path. Relaxing later changes no answer; it only makes some errors legal." The example:
+`Y(date) := date.year SEQ "!"`, `Y(isodate) & (isodate.year: < 2100)`: a compile error for now; the legal spelling
+`Y(date) := [y = date.year] SEQ "!"`, `Y(isodate) & (Y.y: < 2100)` (printed, run: core/labels/paths/placed-part,
+"An argument's part"). His principles of the entry above stand with it (labels are to placements; the caller's
+name follows the argument to its placement). It settles review r114 F10. Sent to lane predfold1130 as R-1.
