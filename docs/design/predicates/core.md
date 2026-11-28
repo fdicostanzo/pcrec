@@ -497,6 +497,10 @@ see: core/labels/rule/one-path core/labels/rule/alone-as-middle core/labels/rule
   reading, run). Stacked labels are ordered steps (his correction, core/labels/rule): the label written directly on
   the crossing is the gate; one above it sits over text in place and may be skipped: over `[n = [m = P]]`, `n.m.d`
   and `m.d` read P's `d`, `n.d` skips the gate `m` (core/labels/rule/stacked-chain); `[n = (Q)]`, `n.d` names Q's.
+- His words: "argument-level-names, to confirm: yes to the table", on the rule sentence "a label written directly on
+  a use of a binding, a macro call or a parameter sets that level's name and never adds a level" and its four rows
+  (the lines "One level ..." below; `B(A)`'s caller read `A.h` is core/labels/rule/argument-place's). An argument
+  is the thing placed at the parameter: one crossing, a name on each side; to send a level, use a binding.
 - A gate named only by the thing's own name is named inside the text that writes it; from outside it is a wall
   (rule 6), an unlabelled parameter's place to the caller included (core/labels/rule/argument-place).
 - A list is the door: the step it makes has no name and is passed (core/labels/rule/argument-door).
@@ -506,6 +510,11 @@ His example: modes: a compile error (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /
 His example, the full path: WHOLE `3xx` HOLDS, `8xx` FAILS / SEARCHED `8xx 3xx` `3xx`@4 / FIND-ALL `3xx 8xx 4xx` [`3xx`@0, `4xx`@8] (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[dd = rx]}xx/] & (a.dd.g: <7)`)
 His example, the gate's own name: WHOLE `3xx` HOLDS, `8xx` FAILS / SEARCHED `8xx 3xx` `3xx`@4 / FIND-ALL `3xx 8xx 4xx` [`3xx`@0, `4xx`@8] (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[dd = rx]}xx/] & (dd.g: <7)`)
 His example, the list: WHOLE `3xx` HOLDS, `8xx` FAILS / SEARCHED `8xx 3xx` `3xx`@4 / FIND-ALL `3xx 8xx 4xx` [`3xx`@0, `4xx`@8] (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[(=) = rx]}xx/] & (a.g: <7)`)
+One level, a label on a use: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[a = A] & (a.h: <5)`, A := `/(?<h>\d)/`): the use of `A`, named `a`
+One level, a placed parameter: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (B.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`): `p` in the body, `A` to the caller
+One level, the caller's label on the argument: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B([a = A]) & (B.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`): the caller's own read is `a.h`
+One level, the caller's name: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B([a = A]) & (a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+Two levels, a binding that labels a use: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[p = X] & (p.a.h: <5)`, A := `/(?<h>\d)/`, X := `[a = A]`)
 
 ### Skipping a step: one path in view   [core/labels/rule/one-path]   ruled 2026-11-28
 A step may be skipped only when exactly one path is possible from the start (every label reached has one full path, the last mention read); a gate is never skipped; a full path is always legal.
@@ -521,10 +530,11 @@ see: core/labels/rule/skip-past-wall core/labels/rule/alone-as-middle core/label
 - Nothing skipped (body-own-name): two settings of the name itself (`D2.c` over `/(?<c>\d)(?<c>\d)/`, two `[aa = ..]` read `aa.h`) are label flow, the last mention; a target directly under the step is read and those reached by a skip beside it are not counted: `c.d` and `B.d` over a body and an argument that each set `d` read the body's own (the argument's is `A.d`), `X.d` over `[a = P] SEQ /;(?<d>\d)/` X's own, and a gated target beside it too, his words: "gate-beside-direct: legal" (the line "A direct target beside a gate"). A bare read is no path (core/labels/paths/two-sources).
 - One full path reached twice reads the last mention: `W.h` over two listed arguments, `pair.d` over one argument listed twice, `list_of.h`, each printed at its piece; `date.v` over `[y = /(?<v>\d)/] SEQ "-" SEQ [m = /(?<v>\d)/]` reaches `date.y.v` and `date.m.v`, a compile error naming both; `c.d` and both `B.d` read the body's own.
 - The array form through a gate: a compile error, a gate is never skipped, array or not (his words: "array-gate: error. Agree with lean"; lib/counting/some).
-- A gate beside a direct target in another branch of `|` (`[n = (P | /a(?<d>\d)/)]`, `n.d`): printed legal, the
-  branch taken, P's `d` read behind its gate (a reading: one-path line 1 and gate-beside-direct against
-  label-names-gate 1; an owner question, gate-beside-direct-branch). The other reading, a gate never skipped even
-  beside a branch: `n.d` a compile error naming `n.P.d`, RUN (the model's switch BRANCH114).
+- A gate beside a direct target in another branch of `|`, his words: "gate-beside-direct-branch: error": a gate is
+  never skipped, also in the branch where nothing else of that name is visible: over `[n = (P | /a(?<d>\d)/)]`,
+  `n.d` is a compile error naming `n.P.d`. To put both branches under one name the writer opens the gate on
+  purpose, `[n = ([(=) = P] | /a(?<d>\d)/)]` (the manager's reading of the asked statement, run: the line "Both
+  branches under one name").
 - A loop around an alternation makes its branches' paths count together, his words: "branch-in-loop: error for now.
   Ambiguous": a skip to a name two branches hold is a compile error naming both full paths and the array form; the
   array form reads every pass (the lines "A loop around an alternation"; the branch of the last pass: parked).
@@ -542,7 +552,8 @@ A loop around an alternation, the array form: WHOLE `x73` HOLDS, `3x7` HOLDS / S
 The array form through a gate: modes: a compile error (`[n = (P SEQ Q)] & some(@n.d, <5)`, P := `/(?<d>\d)/`, Q := `/,(?<d>\d)/`: a `d` sits behind a gate, array or not).
 The binding's own, nothing skipped: WHOLE `7;3` HOLDS, `3;7` FAILS / SEARCHED `3;7 7;3` `7;3`@4 / FIND-ALL `7;3 3;7 1;2 9;9` [`7;3`@0, `1;2`@8] (`X & (X.d: <5)`, P := `/(?<d>\d)/`, X := `[a = P] SEQ /;(?<d>\d)/`)
 A direct target beside a gate: WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8] (`[n = (P SEQ /,(?<d>\d)/)] & (n.d: <5)`, P := `/(?<d>\d)/`): the group; the gate's `d` is `n.P.d` (gate-beside-direct)
-A gate beside a direct target, across `|`: WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5] (`[n = (P | /a(?<d>\d)/)] & (n.d: <5)`, P := `/(?<d>\d)/`): the reading printed (gate-beside-direct-branch)
+A gate beside a direct target, across `|`: modes: a compile error (`[n = (P | /a(?<d>\d)/)] & (n.d: <5)`, P := `/(?<d>\d)/`: `n.d`: a `d` sits behind a gate in another branch, which is never skipped: write `n.P.d` (a compile error, gate-beside-direct-branch))
+Both branches under one name: WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5] (`[n = ([(=) = P] | /a(?<d>\d)/)] & (n.d: < 5)`, P := `/(?<d>\d)/`): the gate opened by the list (a reading)
 
 ### Two public labels stacked   [core/labels/rule/stacked-chain]   ruled 2026-11-28
 Two public labels stacked on one spot (`[n = [m = P]]`) are ordered steps: `n.m.d` the full path, `m.d` from the gate `m`; `n.d` skips the gate, an error; over text in place `n.d` skips `m`.
@@ -558,8 +569,9 @@ see: core/labels/export core/labels/export/flat-read-outside core/labels/rule/ga
   `X.m.h` read A's `h`; `X.n.h` and `X.h` skip the gate `m`, compile errors.
 - The nested form `[n = ([m = P])]`, two spots, reads the same (the line "Two spots, the nested form").
 - Three stacked, `[n = [m = [k = P]]]`: `k` is the gate, `n.k.d` skips `m` only (a reading). Two binding levels up
-  the full path is `X.y.c.p.h`; Y labelling the argument, `X.y.a.h` (caller-label-export) and `X.y.c.p.a.h` read
-  it; `X.y.c.a.h` skips the place's gate `p` (core/labels/rule/caller-label).
+  the full path is `X.y.c.p.h`; Y labelling the argument, `X.y.a.h` (caller-label-export) and `X.y.c.p.h` read
+  it: the label `a` written on the argument names the place's one level in Y's own text only and is no step through
+  the call (argument-level-names), so `X.y.c.a.h` and `X.y.c.p.a.h` are compile errors (core/labels/rule/caller-label).
 The chain: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[n = [m = P]] & (n.m.d: <5)`, P := `/(?<d>\d)xx/`): rule 1
 The first name, the gate skipped: modes: a compile error (`[n = [m = P]] & (n.d: <5)`, P := `/(?<d>\d)xx/`: `n.d`: a `d` sits behind a gate, which is never skipped: write `n.m.d` or `m.d` (a compile error, label-names-gate))
 The first name, over text in place: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[n = [m = /(?<d>\d)xx/]] & (n.d: <5)`): rule 4
@@ -576,8 +588,9 @@ Two binding levels, the place skipped: modes: a compile error (`X & (X.y.c.h: <5
 Two binding levels, the full path: WHOLE `3xx!;` HOLDS, `7xx!;` FAILS / SEARCHED `7xx!; 3xx!;` `3xx!;`@6 / FIND-ALL `3xx!; 7xx!; 4xx!;` [`3xx!;`@0, `4xx!;`@12] (`X & (X.y.c.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B(A)] SEQ "!"`, X := `[y = Y] SEQ ";"`)
 Two binding levels, the sender's label, `y` skipped: modes: a compile error (`X & (X.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`: `X.a.h`: a `a` sits behind a gate, which is never skipped: write `X.y.a.h` (a compile error, label-names-gate))
 Two binding levels, the sender's label: WHOLE `3xx!;` HOLDS, `7xx!;` FAILS / SEARCHED `7xx!; 3xx!;` `3xx!;`@6 / FIND-ALL `3xx!; 7xx!; 4xx!;` [`3xx!;`@0, `4xx!;`@12] (`X & (X.y.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`): `a` is Y's own text (caller-label-export)
-Two binding levels, through the call's label to the sender's, the place skipped: modes: a compile error (`X & (X.y.c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`: `X.y.c.a.h`: a `a` sits behind a gate, which is never skipped: write `X.y.c.p.a.h` (a compile error, label-names-gate))
-Two binding levels, the full path to the sender's label: WHOLE `3xx!;` HOLDS, `7xx!;` FAILS / SEARCHED `7xx!; 3xx!;` `3xx!;`@6 / FIND-ALL `3xx!; 7xx!; 4xx!;` [`3xx!;`@0, `4xx!;`@12] (`X & (X.y.c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`)
+Two binding levels, through the call's label to the sender's: modes: a compile error (`X & (X.y.c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`: `X.y.c.a.h`: no label `a` is reached from `X.y.c`: through the call the place's level is named `p` (argument-level-names): write `X.y.c.p.h`)
+Two binding levels, the sender's label after the place: modes: a compile error (`X & (X.y.c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`: `X.y.c.p.a.h`: no label `a` is reached from `X.y.c.p`: the caller's `a` names the same level as `p` and adds none (argument-level-names): write `X.y.c.p.h`)
+Two binding levels, the full path through the place: WHOLE `3xx!;` HOLDS, `7xx!;` FAILS / SEARCHED `7xx!; 3xx!;` `3xx!;`@6 / FIND-ALL `3xx!; 7xx!; 4xx!;` [`3xx!;`@0, `4xx!;`@12] (`X & (X.y.c.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`, X := `[y = Y] SEQ ";"`)
 
 ### A sent label above the body's blank   [core/labels/rule/sent-label-wall]   ruled 2026-11-27
 When a body places a sent label ABOVE its own blank (`R(l:, v) := /${[l = [_ = v]]}xx/`), a caller's read through the sent label past the blank is a compile error.
@@ -648,8 +661,8 @@ Two uses, one under the read's prefix: WHOLE `7,3;7,7` HOLDS, `7,7;7,3` FAILS / 
 Parentheses aside, a labelled use (core/labels/export statement 2): WHOLE `,3` HOLDS, `,7` FAILS / SEARCHED `,7 ,3` `,3`@3 / FIND-ALL `,3 ,7 ,4` [`,3`@0, `,4`@6] (`[n = (Q)] & (n.d: <5)`, Q := `/,(?<d>\d)/`)
 Beside a written label: modes: a compile error (`[n = ([a = P] SEQ Q)] & (n.d: <5)`, P := `/(?<d>\d)/`, Q := `/,(?<d>\d)/`: a `d` sits behind a gate, so say which you mean: write `n.a.d` or `n.Q.d`).
 Beside a written label, the full path: WHOLE `3,7` HOLDS, `7,3` FAILS / SEARCHED `7,3 3,7` `3,7`@4 / FIND-ALL `3,7 7,3 4,1` [`3,7`@0, `4,1`@8] (`[n = ([a = P] SEQ Q)] & (n.a.d: <5)`, P := `/(?<d>\d)/`, Q := `/,(?<d>\d)/`)
-### A group of rx text as a node of a path   [core/labels/rule/group-node]   ruled 2026-11-27
-A named group of rx text is a step in a path like a part label (`g.d` legal, the flat read by skipping, an underscore group a wall); capture and `\k<name>` stay a group's own.
+### A group of rx text as a node of a path   [core/labels/rule/group-node]   ruled 2026-11-28
+A named group of rx text is a step like a part label (`g.d`, the flat read by skipping, an underscore group a wall); one exactly around a hole labels that use; capture and `\k<name>` stay its own.
 needs: core/labels/rule/paths
 see: core/labels/labels-vs-captures core/labels/backreferences core/labels/rule/kinds
 - His words: "group-node: agree group as a step. Group names should be labels almost exactly excepting the explicit
@@ -658,11 +671,14 @@ see: core/labels/labels-vs-captures core/labels/backreferences core/labels/rule/
 - The two exceptions, together: a group's name is a capture only by request (lib/structural/capture,
   core/labels/labels-vs-captures); `\k<name>` inside its rx text reads the group's PCRE capture, which a part label
   never is (core/labels/backreferences; his recollection, in the details entry).
-- A group in a literal reads as its part label: `/(?<g>(?<d>\d))x/` as `[g = /(?<d>\d)/] SEQ /x/`; a group around a
-  hole, `/(?<g>${A})x/`, is read as a group over rx text holding A's use, the gate `A`: `g.A.h` the read, `g.h` a
-  compile error (a reading; an owner question, group-over-hole). The other reading, the group a label written
-  directly on the use as `[g = A]` (label-names-gate 2), reads `g.h` as A's `h`: `[g = A] SEQ /x/ & (g.h: <5)`,
-  RUN: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6].
+- A group in a literal reads as its part label: `/(?<g>(?<d>\d))x/` as `[g = /(?<d>\d)/] SEQ /x/`.
+- His words: "group-over-hole: agree with lean", on: "Is a named group written exactly around a hole the label on
+  that gate, the same as `[g = A]`?"; the lean: "the gate's name. The dependence on "exactly one use" already
+  exists for labels, so groups add no new idea". So `/(?<g>${A})x/` is `[g = A]` for paths (label-names-gate 2):
+  `g.h` reads A's `h`; `g.A.h` and `A.h` are compile errors naming `g.h` (the lines "A group around a hole").
+  "Exactly around a hole" is the hole alone, parentheses aside.
+- A group holding more than the hole, `/(?<g>a${A})x/`, is a label over rx text and the hole a gate inside it:
+  `g.A.h` the read, `g.h` a compile error (the manager's reading, run: the line "More than the hole").
 - An underscore group is an underscore label: a start, never crossed (rule 2), inside and from outside alike. No
   printed program reads through one; the two that name one (`year`) read the group itself.
 - A group named twice follows the label rules already printed (core/labels/flow; a reading).
@@ -673,9 +689,11 @@ From outside, the group's name: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` 
 An underscore group walls, from outside: modes: a compile error (`X & (X.d: <5)`, X := `/(?<_g>(?<d>\d))x/`: the path crosses the underscore group `_g`, not its start (rule 2)).
 An underscore group walls, from above: modes: a compile error (`[n = /(?<_g>(?<d>\d))x/] & (n.d: <5)`: the path crosses the underscore group `_g` (rule 2)).
 The underscore group as the start: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6] (`/(?<_g>(?<d>\d))x/ & (_g.d: <5)`)
-A group around a hole, A named: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6] (`/(?<g>${A})x/ & (g.A.h: <5)`, A := `/(?<h>\d)/`)
-A group around a hole, A skipped: modes: a compile error (`/(?<g>${A})x/ & (g.h: <5)`, A := `/(?<h>\d)/`: the path skips A, a part used alone, which is never skipped: write `g.A.h`).
-A group around a hole, A's own start: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6] (`/(?<g>${A})x/ & (A.h: <5)`, A := `/(?<h>\d)/`)
+A group around a hole, the label on the use: WHOLE `3x` HOLDS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6] (`/(?<g>${A})x/ & (g.h: <5)`, A := `/(?<h>\d)/`)
+A group around a hole, A named under it: modes: a compile error (`/(?<g>${A})x/ & (g.A.h: <5)`, A := `/(?<h>\d)/`: `g.A.h`: the group `g` is the label written directly on the use of `A` (group-over-hole): write `g.h`).
+A group around a hole, A's own name: modes: a compile error (`/(?<g>${A})x/ & (A.h: <5)`, A := `/(?<h>\d)/`: `A.h`: the use of `A` is named `g`, the group written exactly around it (group-over-hole): write `g.h`).
+More than the hole, A named: WHOLE `a3x` HOLDS, `a7x` FAILS / SEARCHED `a7x a3x` `a3x`@4 / FIND-ALL `a3x a7x a4x` [`a3x`@0, `a4x`@8] (`/(?<g>a${A})x/ & (g.A.h: <5)`, A := `/(?<h>\d)/`): a reading
+More than the hole, A skipped: modes: a compile error (`/(?<g>a${A})x/ & (g.h: <5)`, A := `/(?<h>\d)/`: `g.h`: a `h` sits behind a gate, which is never skipped: write `g.A.h` (a compile error, label-names-gate)).
 
 ### A placed parameter is a gate like any other   [core/labels/rule/argument-place]   ruled 2026-11-28
 A parameter placed in a body (`${rx}`) is a gate like any other: named by the body's label on it (`B.p.h` from the caller), else by the parameter's name inside the body only; a list lifts its labels.
@@ -689,9 +707,10 @@ see: core/labels/rule/kinds core/labels/export core/labels/export/arguments core
   4. A label the argument lacks is an error at the read when the reader can see the argument (the caller), and at
   the call when the reader is the body.
   5. The export list stays the way to flatten: `[(=) = rx]` makes `B.g` legal."
-- Told with it: `Y.c.a.h` legal, "a full path that skips nothing"; by his correction on stacked labels the path
-  through the call's label passes the body's `p`, a gate: `Y.c.a.h` is a compile error, `Y.c.p.a.h` the full
-  path; `Y.a.h` stays legal (core/labels/rule/caller-label; the details entry).
+- Told with it: `Y.c.a.h` legal, "a full path that skips nothing"; the path through the call's label passes the
+  body's `p`, a gate, and a label the sender writes as the whole argument is no step there (argument-level-names):
+  `Y.c.p.h` is the full path, `Y.c.a.h` and `Y.c.p.a.h` compile errors; `Y.a.h` stays legal
+  (core/labels/rule/caller-label; the details entry).
 - The place is where a body lays a parameter into its pattern (`${rx}`); it holds the sender's text. What this tag
   stated before, and why it is kept: the details entry.
 - The sender's own names, each as before: the shorthand `A.h` of `B(A)` (core/labels/paths/argument-default); a
@@ -699,9 +718,10 @@ see: core/labels/rule/kinds core/labels/export core/labels/export/arguments core
   `x.h` of `R(x:, A)` (core/operators/bindings/label-in-argument); a group of an in-place argument, read bare.
 - Inside the body the parameter's name is the place's own (`rx.g`, core/operators/bindings/reference); from the
   caller an unlabelled place is a wall: `B.h` over `/${rx}xx/` is a compile error (core/labels/paths/call-prefix).
-- On the place, the body's label and a label the sender writes directly in the argument are two steps, the body's
-  first (his correction on stacked labels): `B.p.a.h` reads A's `h`; `B.a.h` skips the gate `p` and `B.p.h` the
-  gate `a`, compile errors (the last three lines).
+- An argument's place is ONE level with a name on each side, his words: "argument-level-names, to confirm: yes to
+  the table" (core/labels/rule/gates): the body's name (its label, else the parameter's) inside the body and on a
+  path through the call; the caller's (its label on the argument, else the binding's name) in its own text.
+  `B([a = A])`: `B.p.h` and `a.h` read A's `h`; `B.p.a.h` and `B.a.h` are compile errors (the last three lines).
 - A labelled place is named by its label only: under `[dd = rx]` the body reads `dd.d`, and `rx.d` is a compile
   error (the manager's derivation from label-names-gate 2 with binding-prefix's "unlabelled uses only", not asked;
   core/holes/bare-condition/nested-scope, Example 3).
@@ -710,9 +730,9 @@ Through a call, the sender's name: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7x
 Through a call, the body's label itself: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (B.p: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
 Through a call, past the body's label: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (B.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
 Through a call, the gate skipped: modes: a compile error (`B(A) & (B.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `B.h`: a `h` sits behind a gate, which is never skipped: write `B.p.h` (a compile error, label-names-gate))
-The macro's name over a label the sender writes, the gate skipped: modes: a compile error (`B([a = A]) & (B.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `B.a.h`: a `a` sits behind a gate, which is never skipped: write `B.p.a.h` (a compile error, label-names-gate))
-Both labels, the sender's skipped: modes: a compile error (`B([a = A]) & (B.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `B.p.h`: a `h` sits behind a gate, which is never skipped: write `B.p.a.h` or `a.h` (a compile error, label-names-gate))
-Both labels, in order: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B([a = A]) & (B.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+The macro's name over a label the sender writes: modes: a compile error (`B([a = A]) & (B.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `B.a.h`: no label `a` is reached from `B`: through the call the place's level is named `p` (argument-level-names): write `B.p.h`, or `a.h` in the caller's text)
+One level, the body's name through the call: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B([a = A]) & (B.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+Both names in one path: modes: a compile error (`B([a = A]) & (B.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `B.p.a.h`: no label `a` is reached from `B.p`: the caller's `a` names the same level as `p` and adds none (argument-level-names): write `B.p.h`)
 
 ### The door: a list on the place   [core/labels/rule/argument-door]   ruled 2026-11-27
 A list a body writes on an argument's place opens a door through it: a path may pass it, and one-path and body-own-name apply to what is reached as they do anywhere else.
@@ -746,33 +766,35 @@ Under the body's label: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx
 Under the body's label, the gate skipped: modes: a compile error (`B2(A) & (B2.h: <5)`, A := `/(?<h>\d)/`, B2(rx) := `/${[p = [(=) = rx]]}xx/`: `B2.h`: a `h` sits behind a gate, which is never skipped: write `B2.p.h` (a compile error, label-names-gate))
 
 ### A label the sender writes in an argument   [core/labels/rule/caller-label]   ruled 2026-11-28
-A label the sender writes in an argument is the sender's own text and exported like any label it writes (`Y.a.h`); through the call's label the path is the body's, `Y.c.p.a.h`.
+A label the sender writes in an argument is the sender's own text and exported like any label it writes (`Y.a.h`); through the call's label the path is the body's, `Y.c.p.h`.
 needs: core/labels/rule/argument-place
 see: core/labels/export core/labels/export/arguments core/labels/paths/shorthand-outside core/labels/rule/stacked-chain
 - His words: "caller-label-export: agree first read. If they didn't want to export use _a label."; the first
   reading as asked, for Y := `[c = B([a = A])] SEQ "!"`, B(rx) := `/${[p = rx]}xx/`: "The label is Y's own text, so
   Y exports it like any label it writes": `Y.a.h` legal.
-- His words: "argument-is-gate: yes all five" (core/labels/rule/argument-place), told with it: `Y.c.a.h` legal. By
-  his correction on stacked labels a path that names the call's label is inside the call and reaches the argument
-  only through the body's place: `Y.c.a.h` skips the gate `p`, a compile error; `Y.c.p.a.h` is the full path;
-  `Y.a.h` stays legal; `Y.c.h` and `Y.c.p.h` skip gates.
+- His words: "argument-is-gate: yes all five" (core/labels/rule/argument-place), told with it: `Y.c.a.h` legal. A
+  path that names the call's label is inside the call and reaches the argument only through the body's place, one
+  level named `p` there; his words: "argument-level-names, to confirm: yes to the table": a label written on the
+  whole argument sets the caller's name of that level and adds none. `Y.c.p.h` is the full path; `Y.c.a.h` and
+  `Y.c.p.a.h` are compile errors; `Y.a.h` stays legal; `Y.c.h` skips the gate `p`.
 - His second sentence: the sender keeps it in by an underscore label, `[_a = A]`, private as any underscore label
   (core/labels/export statement 6).
-- In the sender's own text `A.h`, `a.h` read the spot; a path that names the call's label passes the place's gate:
-  `pub.p.A.h` for `[pub = B([A = A])]` (core/labels/paths/shorthand-outside), `c.p.a.h`, `B.p.a.h` (the manager's
-  reading, run, derived from the gate rule and his correction).
+- In the sender's own text `A.h`, `a.h` read the spot; a path that names the call's label passes the place's gate
+  and reads on by the body's name: `pub.p.h` for `[pub = B([A = A])]` (core/labels/paths/shorthand-outside),
+  `c.p.h`, `B.p.h` (argument-level-names, run).
 - A label above the call's label, `k.a.h` over `[k = [c = B([a = A])]]`: `k` is the upper label, `c` the call's
   gate; the path does not enter the call and reads the sender's `a` (label-above-call, the manager's reading, run:
-  the line "A label above the call's label"); `c.a.h` enters it and skips `p`.
+  the line "A label above the call's label"); `c.a.h` enters it, where no `a` is a step.
 Its own name, from a binding that uses the sender: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`Y & (Y.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`)
-Through the call's label, the place skipped: modes: a compile error (`Y & (Y.c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.a.h`: a `a` sits behind a gate, which is never skipped: write `Y.c.p.a.h` (a compile error, label-names-gate))
-Through the call's label, two gates skipped: modes: a compile error (`Y & (Y.c.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.h`: a `h` sits behind a gate, which is never skipped: write `Y.c.p.a.h` (a compile error, label-names-gate))
-Through the call's label and the body's, the sender's skipped: modes: a compile error (`Y & (Y.c.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.p.h`: a `h` sits behind a gate, which is never skipped: write `Y.c.p.a.h` (a compile error, label-names-gate))
-Through the call's label, the full path: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`Y & (Y.c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`)
+Through the call's label, the sender's name: modes: a compile error (`Y & (Y.c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.a.h`: no label `a` is reached from `Y.c`: through the call the place's level is named `p` (argument-level-names): write `Y.c.p.h`)
+Through the call's label, the gate skipped: modes: a compile error (`Y & (Y.c.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.h`: a `h` sits behind a gate, which is never skipped: write `Y.c.p.h` (a compile error, label-names-gate))
+Through the call's label, the full path: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`Y & (Y.c.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`)
+Through the call's label, both names: modes: a compile error (`Y & (Y.c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([a = A])] SEQ "!"`: `Y.c.p.a.h`: no label `a` is reached from `Y.c.p`: the caller's `a` names the same level as `p` and adds none (argument-level-names): write `Y.c.p.h`)
 Kept in by an underscore label: modes: a compile error (`Y & (Y.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, Y := `[c = B([_a = A])] SEQ "!"`: Y exports no `a`; `_a` is private to Y)
 A label above the call's label: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[k = [c = B([a = A])]] & (k.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
-The call's label, the place skipped: modes: a compile error (`[k = [c = B([a = A])]] & (c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `c.a.h`: a `a` sits behind a gate, which is never skipped: write `c.p.a.h` (a compile error, label-names-gate))
-The call's label, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[k = [c = B([a = A])]] & (c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+The call's label, the sender's name: modes: a compile error (`[k = [c = B([a = A])]] & (c.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `c.a.h`: no label `a` is reached from `c`: through the call the place's level is named `p` (argument-level-names): write `c.p.h`)
+The call's label, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[k = [c = B([a = A])]] & (c.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+The call's label, both names: modes: a compile error (`[k = [c = B([a = A])]] & (c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `c.p.a.h`: no label `a` is reached from `c.p`: the caller's `a` adds no level (argument-level-names): write `c.p.h`)
 
 ### A list one label above the place   [core/labels/rule/list-over-label]   ruled 2026-11-28
 A list is no step of a path: over a label the body puts on the place (`[(=) = [p = rx]]`) it hides `p` and lifts what is under it: `B1.h` legal; `B1.p`, `B1.p.h` errors; inside, `p.h` legal.
@@ -827,6 +849,9 @@ see: core/operators/bindings/label-needs-mark core/operators/bindings/label-in-a
 - `p` is written directly on the placed parameter `v`, its gate (core/labels/rule/gates); the sender's `x` is `l`,
   the upper label: `x.p.h` names the gate, `x.h` skips it. `R(x:, A) & (x.h: <5)` of
   core/operators/bindings/label-needs-mark puts no label of the body's under `l` and stays legal.
+- Re-derived under argument-level-names (the manager's, run): `l` is not written directly on a use, it sits over
+  the body's label `p`, which is; so `x` stays the upper label and both lines stand. The other reading, the sent
+  label the caller's name of the place's one level (`x.h` legal), is in the details entry, run.
 A sent label above the body's label, the gate skipped: modes: a compile error (`Rs(x:, A) & (x.h: <5)`, A := `/(?<h>\d)/`, Rs(l:, v) := `/${[l = [p = v]]}xx/`: `x.h`: a `h` sits behind a gate, which is never skipped: write `x.p.h` (a compile error, label-names-gate))
 Through both names: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`Rs(x:, A) & (x.p.h: <5)`, A := `/(?<h>\d)/`, Rs(l:, v) := `/${[l = [p = v]]}xx/`)
 
@@ -847,8 +872,9 @@ see: core/labels/rule/alone-as-middle core/labels/export core/labels/export/argu
   | a macro call used alone `B(Q)` | yes, as `B` (label-names-gate 2) | yes (label-names-gate 1) | no, a gate (label-names-gate 1) | no, a wall (path-rules 6, a reading) | no (a reading) |
   | an argument's shorthand label (`A` in `B(A)`) | yes, the caller's (shorthand-is-callers) | no, a start only (a reading) | no: it is a start; through the call the place is a gate named by the body's label (`B.p.h`, argument-is-gate 2), a body's own `h` is read by `B.h` (body-own-name) | no (shorthand-outside) | no (shorthand-outside) |
   | a sent label (`x` of `R(x:, A)`) | yes, read bare (label-in-argument) | no, a start only (sent-label-wall) | no wall below it is crossed (sent-label-wall) | as a written label (a reading) | as a written label (a reading) |
-  | a label the caller writes in an argument | yes, the caller's own (closing-own-label) | as a written label (a reading) | as a written label (a reading) | yes, by its own name from a binding that uses the caller (`Y.a.h`), and through the call's label only past the place's gate (`Y.c.p.a.h`; `Y.c.a.h` an error, his correction on stacked labels); `B.p.a.h`, a step after the place's gate (a reading) | yes, with the caller's exports; an underscore label keeps it in (caller-label-export) |
+  | a label the caller writes in an argument | yes, the caller's own (closing-own-label) | as a written label (a reading) | as a written label (a reading) | yes, by its own name from a binding that uses the caller (`Y.a.h`); written as the whole argument it names the place's one level for the caller only, no step through the call (`Y.c.p.h`, `B.p.h`; `Y.c.a.h`, `B.p.a.h` errors; argument-level-names) | yes, with the caller's exports; an underscore label keeps it in (caller-label-export) |
   | a named group of rx text `(?<g>X)` | yes (path-rules 3) | yes (group-node) | yes, by one-path (group-node) | yes (group-node) | yes (export 3) |
+  | a named group exactly around a hole `(?<g>${A})` | the row of a written label on a use (group-over-hole) | as that row | as that row | as that row | as that row |
   | an underscore group `(?<_g>X)` | yes, as `_g` (group-node) | no (group-node) | no (group-node) | no (group-node) | no (export 3) |
   | a list's alias `[(=) = a]` in a body | no, it has no name (a reading) | no, it has no name (a reading) | always passed, a node between (one-path, a reading) | through the call (transform-export) | its argument's labels (transform-export) |
   | an argument's place (`${rx}` in a body) | yes, by the parameter's name inside the body (`rx.g`, argument-is-gate 3) | yes, a gate (argument-is-gate 1) | no, a gate (label-names-gate 1); a target across it beside a direct one is not counted (body-own-name) | through the body's label on it (`B.p.h`, argument-is-gate 2); unlabelled, a wall (argument-is-gate 3) | through the body's label on it or a list (argument-is-gate 2, 5) |
@@ -887,7 +913,7 @@ The caller's label, then the binding's name: modes: a compile error (`B([a = A])
 The caller's list: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[(=) = A] SEQ /xx/ & (h: <5)`, A := `/(?<h>\d)/`)
 Through a call, a private label in the body: modes: a compile error (`B(A) & (B.n.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[n = [_x = rx]]}xx/`: the path crosses the body's `_x` (rules 5 and 2); `B(A) & (B.h: <5)` alike).
 A wall one binding level up: modes: a compile error (`Y & (Y.c.h: <5)`, A := `/(?<h>\d)/`, X := `[_x = [n = A]] SEQ "!"`, Y := `[c = X] SEQ ";"`: the path Y, c, then X's `_x`, crosses `_x` (rules 5 and 2); `Y.h` and `Y.c.n.h` alike).
-Through the call, the caller's label under the body's wall: modes: a compile error (`B([a = A]) & (B.a.d: <5)`, A := `/(?<d>\d)/`, B(rx) := `/${[n = [_x = rx]]}xx/`: the path crosses the body's `_x` (rules 5 and 2); `a.d` is the read).
+Through the call, the caller's label under the body's wall: modes: a compile error (`B([a = A]) & (B.a.d: <5)`, A := `/(?<d>\d)/`, B(rx) := `/${[n = [_x = rx]]}xx/`: through the call the caller's `a` is no step (argument-level-names) and the body's `_x` walls the place (rules 5 and 2); `a.d` is the read).
 
 ### Labels and captures   [core/labels/labels-vs-captures]   ruled 2026-11-22
 A label read after a loop is the last pass's own value, unset where that pass did not set it; a capture is PCRE's carried value; `$x` and `x:` read the label.
@@ -1184,7 +1210,7 @@ see: core/labels/paths/argument-default core/labels/paths/two-sources core/label
   | `B(/(?<d>\d)/)`, `d` bare | the caller's own (core/labels/paths/two-sources) | argument-label |
   | `B(A & (h: "3"))` | a compile error; `B(A & (A.h: "3"))` is legal | label-reference |
   | `identity(A)`, `identity.h` | A's exported labels, through the list on the spot | transform-export |
-  | `identity([a = A])`, `identity.a.h` | `a.h` too, by path through the call (statement 3) | a reading |
+  | `identity([a = A])`, `identity.h` | A's labels through the list, by the body's name of the one level; `identity.a.h` a compile error | argument-level-names |
   | `A(x:)` sent, `A.x` or `[c = A(x:)]`, `c.x` | not offered: a compile error for now; `x` is read bare | a reading |
   | `identity((A))`, `identity.h` | nothing: an expression exports what its own text writes, a part used alone in it nothing (in tension with core/principles/meaning-not-spelling: `(A)` and `A` match alike) | a reading |
   | `[(=h) = rx]` in a body | `h`, which the argument must have: a compile error at the call where it lacks it (core/labels/export/named-list) | named-list-use |
@@ -1195,7 +1221,8 @@ The read inside the argument: WHOLE `2000-01-02xx` HOLDS, `2001-01-02xx` FAILS /
 The body using its argument alone: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (A.d: <5)`, A := `/(?<d>\d)/`, B(rx) := `/${rx}xx/`)
 A caller's label on the spot: WHOLE `2000-01-02xx` HOLDS, `2001-01-02xx` FAILS / SEARCHED `1999-12-31xx 2000-03-04xx` `2000-03-04xx`@13 / FIND-ALL `2000-01-02xx 2001-01-02xx 2000-12-31xx` [`2000-01-02xx`@0, `2000-12-31xx`@26] (`R(x:, isodate) & (x.year: 2000)`, R(l:, v) := `/${[l = v]}xx/`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
 A part label on an argument of a list body: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`identity([a = A]) & (a.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`)
-Through the call, by path: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`identity([a = A]) & (identity.a.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`)
+Through the call, by path: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`identity([a = A]) & (identity.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`)
+Through the call, the caller's name: modes: a compile error (`identity([a = A]) & (identity.a.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`: `identity.a.h`: no label `a` is reached from `identity`: the caller's `a` adds no level (argument-level-names): write `identity.h`, or `a.h`)
 A sent label through the macro's name: modes: a compile error (`A(x:) & (A.x: 5)`, A(l:) := `/(?<:${l}>\d+)/`: not offered for now; `[c = A(x:)] & (c.x: 5)` alike).
 A read inside an argument, bare: modes: a compile error (`B(A & (h: "3"))`, A := `/(?<h>\d)/`, B(rx) := `/${rx}xx/`: `h` is not written in the caller's text; label-reference).
 A read inside an argument, with its source: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx` [`3xx`@0] (`B(A & (A.h: "3"))`, A := `/(?<h>\d)/`, B(rx) := `/${rx}xx/`)
@@ -1399,7 +1426,7 @@ see: core/labels/paths/call-prefix core/labels/paths/two-sources core/holes/bare
 - His words: "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.", on: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand." The four conditions: core/labels/rule line 3 ("binding-as-label: yes").
 - The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Written out, `B(A)` is `B([A = A])` for every body, for the read through `A.d` (his sentence; the lines "Written out" and "Alone first, written out").
 - Placed twice, or alone and labelled, the caller's shorthand label is set at every spot, under the same-label-twice rules: the last mention in a sequence, the branch taken, across `&` the ambiguous reference (the manager's reading; the lines "Both uses" and "Alone first"); never placed, the never-pass warning (a reading, not run).
-- The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label both are refused now, the written one by the place (the line "From outside"); written out, `[pub = B([A = A])]`, the label `A` is the caller's own text and `pub.A.h` reads it (the line "From outside, written out"; core/labels/rule/caller-label).
+- The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label both are refused now, the written one by the place (the line "From outside"); written out, `[pub = B([A = A])]`, the label `A` is the caller's own name of the place's one level: through the call's label `pub.p.h` reads it, by the body's name (the line "From outside, written out"; core/labels/rule/caller-label; argument-level-names).
 - Condition 1: the binding placed more than once in the caller's text: core/labels/paths/binding-prefix (last-placement). Condition 4 counts the caller's own labels: the caller's own `B([a = A])` makes `A.d` a compile error (the line "The caller's label, then the binding's name" of core/labels/ownership).
 - His example 1, `C := B(A) & (A.d: <100)`, B(rx) := `/${rx}xx/`, is legal (core/holes/bare-condition/nested-scope).
 - A label the caller writes in its own text inside the argument is the caller's own (argument-label, ruled: core/labels/export/arguments): `B([a = A]) & (a.d: ..)` is legal (the line "A label written on the argument").
@@ -1413,8 +1440,9 @@ Both uses: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-AL
 Alone first: WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8] (`B(A) & (A.d: <5)`, B(rx) := `/${rx}-${[p = rx]}/`, A := `/(?<d>\d)/`): the last mention, the labelled spot
 Alone first, written out: WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8] (`B([A = A]) & (A.d: <5)`, B(rx) := `/${rx}-${[p = rx]}/`, A := `/(?<d>\d)/`)
 From outside: modes: a compile error (`[pub = B(A)] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: the shorthand label is protected: it adds no export (core/labels/paths/shorthand-outside)).
-From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.A.h`: a `A` sits behind a gate, which is never skipped: write `pub.p.A.h` (a compile error, label-names-gate))
-From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.A.h`: no label `A` is reached from `pub`: through the call the place's level is named `p` (argument-level-names): write `pub.p.h`)
+From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+From outside, written out, both names: modes: a compile error (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the caller's `A` adds no level (argument-level-names): write `pub.p.h`)
 A label written on the argument: WHOLE `42xx` HOLDS, `100xx` FAILS, `042xx` FAILS / SEARCHED `x100xx 42xx` `0xx`@3 / FIND-ALL `100xx 42xx 7xx 300xx` [`0xx`@2, `42xx`@6, `7xx`@11, `0xx`@17] (`B([a = A]) & (a.d: <100)`, A := `[d = rx.digits]`, B(rx) := `/${rx}xx/`)
 Through a part label in the body: WHOLE `42xx` HOLDS, `100xx` FAILS, `042xx` FAILS / SEARCHED `x100xx 42xx` `0xx`@3 / FIND-ALL `100xx 42xx 7xx 300xx` [`0xx`@2, `42xx`@6, `7xx`@11, `0xx`@17] (`B(A) & (B.dd.d: <100)`, A := `[d = rx.digits]`, B(rx) := `/${[dd = rx]}xx/`)
 
@@ -1424,15 +1452,16 @@ needs: core/labels/paths/argument-default
 see: core/labels/rule/kinds
 - His words: "shorthand-outside: error. Agree."; the lean as put: "An implicit name, whether from a part used
   alone or from an argument passed by name, behaves one way: named inside, invisible outside."
-- Written out, `[pub = B([A = A])]`, the label `A` is the caller's own text, written directly in the argument:
-  through the call's label `pub` the path passes the place's gate `p`, `pub.p.A.h`, like `Y.c.p.a.h`
-  (core/labels/rule/caller-label; the second and third lines).
+- Written out, `[pub = B([A = A])]`, the label `A` is the caller's own text, written as the whole argument: it
+  names the place's one level for the caller only (argument-level-names); through the call's label `pub` the path
+  passes the place's gate `p`, `pub.p.h`, like `Y.c.p.h` (core/labels/rule/caller-label; the second and third lines).
 - The two part from a binding that uses the caller: the written label is exported with its exports, `X.A.h`
   (core/labels/rule/caller-label), the shorthand is not (the last two lines). The not-taken
   candidate is in the details entry.
 From outside: modes: a compile error (`[pub = B(A)] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: the shorthand label is protected: it adds no export).
-From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.A.h`: a `A` sits behind a gate, which is never skipped: write `pub.p.A.h` (a compile error, label-names-gate))
-From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.A.h`: no label `A` is reached from `pub`: through the call the place's level is named `p` (argument-level-names): write `pub.p.h`)
+From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`)
+From outside, written out, both names: modes: a compile error (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the caller's `A` adds no level (argument-level-names): write `pub.p.h`)
 From a binding
  that uses the caller, written out: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, X := `[pub = B([A = A])] SEQ "!"`)
 From a binding that uses the caller, the shorthand: modes: a compile error (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`, X := `[pub = B(A)] SEQ "!"`: the shorthand label is protected: it adds no export)
@@ -1473,6 +1502,8 @@ see: core/labels/flow core/labels/export
 - It is binding-as-label's shorthand inside one definition (core/labels/rule line 3; condition 1 is the one use).
 - Every program re-spelled under label-reference with a one-use prefix rests on it (the line "One use",
   core/labels/paths/binding-prefix); with several uses a part is labelled to read one but the last (`[aa = A]`, `aa.h`).
+- A reference argument reads the same way, the last placement before the call (reference-placed-twice: "one rule
+  for a read whichever way it is spelled"; core/operators/bindings/reference-call).
 
 One use: WHOLE `12` HOLDS, `21` FAILS / SEARCHED `21 12` `12`@3 / FIND-ALL `12 21 10` [`12`@0, `10`@6] (`A & B & (A.h: <2)`, A := `/(?<h>\d)\d/`, B := `/\d(?<h>\d)/`)
 The plain idiom, one use: WHOLE `2025-01-02` HOLDS, `2100-01-02` FAILS / SEARCHED `2100-01-02 2025-03-04` `2025-03-04`@11 / FIND-ALL `2025-01-02 2100-01-02 1999-12-31` [`2025-01-02`@0, `1999-12-31`@22] (`isodate & (isodate.year: < 2100)`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
@@ -2774,7 +2805,7 @@ Placed, then read bare: modes: a compile error (`checked2(isodate)`, checked2(B)
 An argument without `year`: modes: a compile error (`checked(nodate)`, checked(B) := `B & (B.year: < 2100)`, nodate := `[y = /\d{4}/]`: at the call: the argument has no `year`, which `B.year` reads)
 
 
-### A reference argument at the call   [core/operators/bindings/reference-call]   ruled 2026-11-27
+### A reference argument at the call   [core/operators/bindings/reference-call]   ruled 2026-11-28
 At the call a reference argument names something the caller has placed; each listed label is read there by the caller's own path rules, at the point of the call.
 needs: core/operators/bindings/reference
 see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-read
@@ -2782,6 +2813,11 @@ see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-
   name of something the caller has placed: a label, or a binding as the caller used it. Each listed label is read
   there, by the caller's own path rules, at the point of the call. A pattern written in place, a missing label, a name
   used twice, or a read before the match is an error at the call."
+- Line 3 AMENDED 2026-11-28 in its one clause "a name used twice", his words: "reference-placed-twice: last
+  placement." and his principle on the manager's sentence: ""so there is one rule for a read whichever way it is
+  spelled" that is the right way to look at it.": a reference argument naming something the caller placed twice
+  reads the last placement written before the call, as a plain read does (core/labels/paths/one-use-read); the
+  rest of line 3 stands (the line "A name used twice").
 - His question, his words: "Wednesday June 12, 1994 Could you use it to match the Wednesday via day of the week. My
   guess is no because the date follows the Wednesday". Written after both are matched, as a filter over the whole
   pattern, it is legal (the line "His example, as a filter"); written at the weekday's own spot, before the date,
@@ -2796,7 +2832,7 @@ His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12
 At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) SEQ " " SEQ mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] SEQ " " SEQ [day = /\d{1,2}/] SEQ ", " SEQ [year = /\d{4}/]`, day_named((=wd), (=year, =month, =day)) := `(wd: == weekday_of($year, $month, $day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
 A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100((=year)) := `(year: < 2100)`: a reference argument names something the caller placed, not a pattern)
 A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100((=year)) := `(year: < 2100)`: `yr` exports no `year`, which the head's list `(=year)` needs)
-A name used twice: modes: a compile error (`isodate SEQ " " SEQ isodate & before2100(isodate)`, before2100((=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`: `isodate` is placed twice: label the uses)
+A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate SEQ " " SEQ isodate & before2100(isodate)`, before2100((=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`): the second date's `year`, the last placement
 
 ### A label sent inside an argument   [core/operators/bindings/label-in-argument]   ruled 2026-11-23
 A caller may send a label parameter inside an in-place argument (`W(_:, S(body:))`): the name is the caller's own, read bare; nothing on the outer spot closes it (core/labels/rule line 4).
