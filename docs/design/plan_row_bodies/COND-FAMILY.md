@@ -13264,3 +13264,52 @@ His words, verbatim: "My issues and label array has to be part of this whole pro
 2. what about $y is that another declaration or the use of a label?"
 Class: DISCUSSION (two questions of his to the manager; argument-kinds is NOT answered and waits for them). He
 wants the label array (`B(@x)`, `B(@b)` of his proposal) and the dollar form settled as part of the one proposal.
+
+### 2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)
+tags: core/operators/bindings/label-variables core/operators/bindings/label-needs-mark core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-kinds core/values/reads lib/counting/some core/spellings/placeholders
+His words, verbatim: "argument-kinds: agree all 8"
+Class: RULING (asked with the slug; the eight lines as put to him, quoted). The examples asked with them:
+`S(a=) := [_t = a = digit] & (_t: < 5)` (symbol), `R(=date) := (date.year: < 2100)` (label reference),
+`L(=(=year)) := (year: < 2100)` (label reference with a list); calls `S(x=) & (x: 3)`, `[d = isodate] & R(d)`,
+`[d = isodate] & L(d)`.
+"1. **Direction.** A symbol lets the caller get a label set in the callee. A label reference lets the callee read
+a label of the caller.
+2. **Symbol.** Written `a=` in the head and `x=` at the call, replacing `a:`. The body sets it. The rule that a
+label under a parameter's name needs the mark carries over.
+3. **A body does not read the symbol it sets.** That is an error at the definition. The body keeps its own name
+beside it with the chain, `[_t = a = digit]`.
+4. **The caller may decline a symbol** by sending an underscore. The label is then set for nobody outside the
+body. This is the reason for line 3.
+5. **Label reference.** Declared `=date` in the head. It names a label already set where the call is written, an
+explicit label or the automatic label of a placement. The body reads it by the parameter's name, itself or inside
+by the ordinary path rules, and never places or sets it.
+6. **With a list.** `=(=year)` in the head. The body reads the listed names bare and nothing else. This is
+yesterday's param-reference, respelled from `((=year))`.
+7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a
+read before the match is an error at the call, as already ruled."
+"8. **`$` and `@` are uses, not kinds.** `$y` at a call sends a value to an ordinary parameter. In a body, `$n`
+and `@n` read a reference parameter as they read any label. A declared array argument (`B(@x)`) is parked."
+Told with line 4: "I am least sure of line 4, which is my reading of your "What happens with B(_)?"" (he agreed
+to it with the rest). The parked array argument's trigger, as told: "a user macro that needs to receive an array
+it cannot get through a reference". The spellings `a=`, `=date`, `=(=year)` are HIS (the proposal entry above);
+they replace `a:` and `((=year))` in the documents and stay subject to the spellings review.
+It CLOSES reference-call-mark (no mark at the call) and "whether a body may read its label parameter" (an error);
+it AMENDS param-reference (2026-11-27) in spelling and adds the form of line 5; label-needs-mark carries over.
+Runs. Told to him as RUN (the date lines; scratch pred/refmark.out, pasted in substance at reference-call-mark):
+WHOLE `1999-01-02` holds, `2200-01-02` fails / SEARCHED in `2200-01-02 1999-01-02` finds `1999-01-02` at 11 /
+FIND-ALL in `1999-01-02 2200-01-02 2024-05-06` finds the first at 0 and the third at 22. The symbol line was told
+as HAND-WORKED, and the array line (`anysmall(=n) := some(@n, < 5)`, `[d = digit] SEQ "," SEQ [d = digit] &
+anysmall(d)`) was told under the word "Run" BEFORE it was run (the manager's fault); both run after his answer
+(python3 -I `re`; scratch pred/argkinds.out), pasted, and they agree with what was told:
+S WHOLE [('3', True), ('4', False), ('7', False)]
+S SEARCHED ('3', 4)
+S FIND-ALL [('3', 0), ('3', 4)]
+ANY WHOLE [('7,3', True), ('3,7', True), ('7,7', False)]
+ANY SEARCHED ('5,3', 4)
+ANY FIND-ALL [('7,3', 0), ('1,2', 8)]
+The manager's readings, for the fold to test: an underscore at the call is written `_=` (his text has `B(_)`);
+line 3's error covers `$a` and `@a` on a symbol too; a reference parameter's path reads follow argument-level-names
+(the parameter's name is the body's name for the caller's level); a reference to a label set twice reads the last
+(reference-placed-twice) and `@n` every setting visible where the CALL is written; a list reference `=(=year)`
+over a label lacking `year` is the error at the call already printed.
+NOT FOLDED: the next fold lane, with chain-setting.
