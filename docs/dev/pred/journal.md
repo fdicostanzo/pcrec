@@ -1436,3 +1436,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   the warning's count. Answers go to the lane as R-n. After the lane: merge, three checks, P-38 to main, with the
   two process lines (examples lens greps every use of a reclassified construct; spelling census over every
   non-quote line).
+- Rulings recorded and sent to predfix115 as R-1..R-3: symbol-through-call (the parameter's name is internal),
+  two-caller-names (both legal), gate-beside-optional (the sentence). Lane predfix115 DELIVERED (lanecheck DONE
+  rc=0; model 10 checks 0 failed; plants 16/16; `hits.g`, `occurrences.n` to errors) and MERGED at d8198e58d;
+  three checks green (lint 11309/0); review r115 filed. P-38 written. Asked, open: settings-counted-where-set
+  (review GENERAL-2). PLAN left from r115: GENERAL-3+GRID-5 (one defining sentence for a level and its sides),
+  GENERAL-6.
