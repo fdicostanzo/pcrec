@@ -942,7 +942,7 @@ rulings:
 rejected:
 readings:
 - (c) of call-forms: the head as a binding list is the manager's framing, NOT ruled — applied (this piece).
-- the play-out's level 2 (a macro first class; an array, a tuple or a map applied to a macro; a macro as an argument, run: `tag(num, v:) & (v: <5)` and `tag(word, v:) & (v: "ab")`; the cost, termination) — a PROPOSAL; nothing applied (the record entry has its runs).
+- the play-out's level 2 (a macro first class; an array, a tuple or a map applied to a macro; a macro as an argument, run: `tag(num, v=) & (v: <5)` and `tag(word, v=) & (v: "ab")`, respelled to the symbol `v=` (argument-kinds); the cost, termination) — a PROPOSAL; nothing applied (the record entry has its runs).
 evidence:
 history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): a new parked piece for the play-out's parts call-forms did NOT rule (record "2026-11-23 MANAGER — the play-out he asked for: one head per name, from components the language already has (a PROPOSAL throughout; no owner words; nothing here is ruled)"): the head as a binding list (the "one idea"), a map written in place (item 8), a tuple or map spread (8), variable arguments (7), a user macro taking a macro and its termination rule (9, 11, 12), the interleaving beyond line 2 (6). One piece for the group, as the brief allowed.
