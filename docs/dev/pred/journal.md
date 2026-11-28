@@ -1406,3 +1406,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   and taken back: predfix114_model's SWEEP114 and ERRSWEEP114 go red on the three moved lines (its engine holds the
   printed reading, no switch), so the fold needs a successor model and waits for the next fold lane. wake.md
   rewritten, owner.md refreshed. Next question asked: gate-beside-direct-branch.
+
+- Evening rulings recorded: gate-beside-direct-branch (error), reference-placed-twice (last placement),
+  argument-level-names (yes to the table, after his lean "that's no good" on r114 F14 and a discussion entry).
+  Fold lane predfold1130 (opus) launched from 8354e1746 with the four rulings; worktree worktrees/predfold1130;
+  late rulings go to its rulings file as R-n. Open with him: caller-reads-placed-part. After the lane: ask main
+  for a review number, critic round, fix lane, deliver.
