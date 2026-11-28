@@ -13313,3 +13313,12 @@ line 3's error covers `$a` and `@a` on a symbol too; a reference parameter's pat
 (reference-placed-twice) and `@n` every setting visible where the CALL is written; a list reference `=(=year)`
 over a label lacking `year` is the error at the call already printed.
 NOT FOLDED: the next fold lane, with chain-setting.
+
+### 2026-11-28 OWNER, DISCUSSION — declining a symbol, `B(_)`: "most interested in feedback"; "It could be an optional argument but that's basically the same issue"
+tags: core/operators/bindings/label-variables core/operators/bindings/label-kinds
+His words, verbatim: "I'm most interested in feedback to B(_). It could be useful for a macro that can set a label
+but if the user doesn't want it then they can skip. It could be an optional argument but that's basically the
+same issue."
+Class: DISCUSSION (a request for the manager's feedback on argument-kinds line 4, ruled the same hour with the
+manager's caveat "I am least sure of line 4"). His statement of the use: a macro that can set a label, the caller
+skipping it when not wanted; an optional argument would be "basically the same issue".
