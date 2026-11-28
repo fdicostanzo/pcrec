@@ -13322,3 +13322,29 @@ same issue."
 Class: DISCUSSION (a request for the manager's feedback on argument-kinds line 4, ruled the same hour with the
 manager's caveat "I am least sure of line 4"). His statement of the use: a macro that can set a label, the caller
 skipping it when not wanted; an optional argument would be "basically the same issue".
+
+### 2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case"
+tags: core/operators/bindings/label-variables core/operators/bindings/label-kinds core/labels/rule/stacked-chain core/labels/rule/gates
+His words, verbatim: "symbol-two-names: yes I like that solution. Drop chain until we find a use case"
+Class: RULING (asked with the slug), and his DECISION on the chain. The asked statement: "Should a symbol be one
+label with two names, the parameter's name inside the body and the caller's name (or none) outside, so that a
+body may read the symbol it sets?" The model as put to him: `S(a=) := [a = digit] & (a: < 5)`; `S(x=) & (x: 3)`
+"the caller's name is x"; `S(_=)` "the caller declines: no name on its side"; "Inside the body the label is always
+`a`. The body reads it freely, declined or not."; "For the caller the label is whatever it sent, or nothing if it
+declined."; "Two symbols sent the same name, `B(x=, x=)`, stay separate inside the body (`a` and `b`). Only the
+caller sees `x` set twice and reads the last, as with any label set twice."; the cost told: "In rx text,
+`(?<:${a}>\d+)` writes the caller's name into the group. Under this model the group has the body's name inside
+and the caller's name outside, like any other symbol." Under yes, as asked: "line 3 of argument-kinds is
+withdrawn. The chain stays ruled but loses its only use; it could stay as a spelling or be dropped, your call."
+EFFECTS: argument-kinds line 3 ("A body does not read the symbol it sets") is WITHDRAWN the day it was ruled;
+line 4 stands (declining, spelled `_=` in the question; the manager's spelling of his `B(_)`), without being
+line 3's reason. chain-setting (`[a = b = A]`, ruled the same day) is DROPPED by him "until we find a use case":
+parked with that trigger; his `z.x` statement goes with it. Told with the feedback, not ruled: omission of a
+symbol argument (a default of underscore) waits for the rule on omitted arguments.
+The run for `S(x=) & (x: 3)` is the one pasted at argument-kinds (S WHOLE / SEARCHED / FIND-ALL): the answers do
+not depend on the model, only the legality of the body's read.
+The manager's readings, for the fold to test: the rx-text form `(?<:${a}>...)` sets the body's `a` inside and the
+caller's name outside; the printed lines "Placed twice" (`A(x:) SEQ "," SEQ A(x:)`) keep their answers; across
+`&`, two calls sending one name stay the ambiguous reference for the CALLER's read; a path through the call uses
+the body's name (`S.a`), as argument-level-names has it for a placed argument.
+NOT FOLDED: the next fold lane, with argument-kinds.
