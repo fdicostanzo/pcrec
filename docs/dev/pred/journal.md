@@ -1417,3 +1417,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   by default; R-2), chain-setting, argument-kinds (all eight; his proposal entry before it). The last two are NOT
   in lane predfold1130: next fold. Lane predfold1130 has folded six rulings and is in its evidence runs
   (lanecheck not DONE yet). A flake it found: predfix113 SPECLINES113's FAIL line lists a set in hash order.
+- Lane predfold1130 DELIVERED (lanecheck DONE rc=0; model 9 checks 0 failed; plants 15/15; 14 base programs change
+  legality: 4 error to legal, 10 legal to error; no answer of a legal program moved) and MERGED into the branch at
+  10cc6fde1 (record conflict resolved with the branch's superset copy); three checks green (lint 10994/0). Lane
+  stopped. symbol-two-names ruled (argument-kinds line 3 withdrawn; chain dropped, parked). Lane predfold1131
+  (opus) launched from 10cc6fde1: argument-kinds, symbol-two-names, the `a:` to `a=` respelling. ONE critic round
+  is planned over both folds after it delivers (ask main for the number then).
