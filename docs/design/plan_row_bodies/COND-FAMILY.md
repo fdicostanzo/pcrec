@@ -13095,3 +13095,30 @@ call, and the caller's name (its label, else the binding's name) in the caller's
 of his words, put back to him the same turn for a yes or no: he accepts the one-level reading and wants the rule
 stated for every label set on a binding's use, an argument being one case: such a label sets the level's name and
 never adds a level (his perspective of the entry above; label-names-gate line 2).
+
+### 2026-11-28 OWNER RULING — argument-level-names: "yes to the table" (a label on a use sets the level's name, never adds a level)
+tags: core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/stacked-chain lib/convention/argument-labels core/labels/export/arguments
+His words, verbatim: "argument-level-names, to confirm: yes to the table"
+Class: RULING (answers the confirmation asked with the slug). What he said yes to, quoted as put to him. The rule
+sentence: "a label written directly on a use of a binding, a macro call or a parameter sets that level's name and
+never adds a level." The table, with `A := /(?<h>\d)/`, `B(rx) := /${[p = rx]}xx/` (said to him: "The path
+legality follows from the rule; I have not run these as printed lines"):
+- `[a = A]`: one level, the use of `A`, named `a`; the read `a.h`.
+- `B(A)`: one level, the parameter's place, named `p` in the body, `A` to the caller; the reads `B.p.h`, and the
+  caller's `A.h`.
+- `B([a = A])`: the same one level; the caller's name is now `a`; the reads `B.p.h`, and the caller's `a.h`.
+- `X := [a = A]`, then `[p = X]`: two levels, the use of `X` named `p`, and inside `X` the use of `A` named `a`;
+  the read `p.a.h`.
+Said with it: "An argument written at the call is not a separate definition. It is the thing placed at the
+parameter, so there is only one crossing, and it has a name on each side."; "`B(X)` sends two levels, and the body
+reads `p.a.h`." From the question as first asked (argument-level-names): "Yes: about a dozen printed lines flip.
+`B.p.a.h` becomes an error and `B.p.h` legal. The body's `rx.g` in `B([a = A])` is legal. To send a level, the
+caller uses a binding or a second label."
+It SETTLES caller-label-local (lines 1-3 follow; line 4, `Y.a.g` legal as today, and line 5, a label inside a
+larger argument is structure, `p.a.g`, were the manager's and are NOT separately ruled: readings for the lane to
+test) and review r114 F14 (the consequence he called "no good" is gone). It CHANGES the printed paths through a
+call over a labelled argument (`B.p.a.h`, `Y.c.p.a.h`, `X.y.c.p.a.h`, `c.p.a.h`, `pub.p.A.h` and their error
+twins). The manager's readings, for the lane to test: `M([x = [date = isodate]])` gives the body `rx.date.year`
+(stacked labels ordered, the outer the caller's name); `D := [date = isodate]`, `M(D)` the same; the morning's
+correction (`x.p.h` legal, `x.h` an error, sent-over-body-label) is re-derived under this rule, not carried over.
+NOT FOLDED YET: the next fold lane.
