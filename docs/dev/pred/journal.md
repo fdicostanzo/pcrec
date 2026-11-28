@@ -1412,3 +1412,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   Fold lane predfold1130 (opus) launched from 8354e1746 with the four rulings; worktree worktrees/predfold1130;
   late rulings go to its rulings file as R-n. Open with him: caller-reads-placed-part. After the lane: ask main
   for a review number, critic round, fix lane, deliver.
+
+- More rulings recorded: caller-reads-placed-part (three statements; R-1 to the lane), last-placement-warning (off
+  by default; R-2), chain-setting, argument-kinds (all eight; his proposal entry before it). The last two are NOT
+  in lane predfold1130: next fold. Lane predfold1130 has folded six rulings and is in its evidence runs
+  (lanecheck not DONE yet). A flake it found: predfix113 SPECLINES113's FAIL line lists a set in hash order.
