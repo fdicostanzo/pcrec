@@ -468,6 +468,14 @@ Source: a review's general-form lens (one rule, one "inside", one table); parked
 see: core/labels/rule core/labels/rule/kinds core/labels/ownership core/diagnostics/errors
 modes: n/a (parked: a restructuring, not a construct)
 
+### A placed path's implicit name is the path   [parked/ideas/placed-path-name]   parked 2026-11-28
+A placed path (`date.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `date.year`, reads the part.
+Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = date.year]`, `Y.y`).
+Source: the record, caller-reads-placed-part statement 3 ("Parked"), one idea with part-of-argument line 5 (the implicit label "limited to a binding or arg but not a path").
+- Relaxing later changes no answer; it only makes some errors legal (the lean he agreed with): the lines "The caller's read, the part placed" and "Placed, read bare" in core/labels/paths/placed-part.
+see: core/labels/paths/placed-part
+modes: n/a (parked: not in the language)
+
 ### The branch of a loop's last pass   [parked/ideas/branch-last-pass]   parked 2026-11-28
 A plain read through a loop around an alternation reads the branch of the last pass (`n.d`, the `d` that pass set), in place of the compile error.
 Trigger: a token loop that wants the last item's value.
