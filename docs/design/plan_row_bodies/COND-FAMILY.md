@@ -13035,3 +13035,20 @@ NOT FOLDED YET: goes into the next fold lane with group-over-hole (the model's s
 reading). The manager's reading, for the lane to test: the export-list spelling above is legal and gives the
 printed answers of the old line (WHOLE `3` HOLDS, `7` FAILS, `a3` HOLDS, `a7` FAILS / SEARCHED `7 a3` `a3`@2 /
 FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]; said to him as following from his list rulings, "not run as a printed line").
+
+### 2026-11-28 OWNER RULING — reference-placed-twice: "last placement" ("that is the right way to look at it")
+tags: core/operators/bindings/reference-call core/operators/bindings/reference core/labels/paths/one-use-read
+His words, verbatim: "reference-placed-twice: last placement.
+"so there is one rule for a read whichever way it is spelled" that is the right way to look at it."
+Class: RULING (asked with the slug), and a statement of PRINCIPLE in his words on the manager's sentence he
+quotes: one rule for a read whichever way it is spelled. The asked statement: "Two of your rulings now disagree.
+When a reference argument names something the caller placed twice, is the call an error, or does it read the last
+placement?" with the example `isodate SEQ " " SEQ isodate & before2100(isodate)`, before2100((=year)) :=
+`(year: < 2100)`. The reading he chose, as asked: "Reads the last placement (run, the second date's year
+tested)"; under it, as asked: "one printed line moves from an error to legal, and "a name used twice" leaves line
+3's list of errors." It AMENDS param-reference line 3 (2026-11-27) in that one clause; the rest of line 3 stands.
+The manager's run (python3 -I `re`, two dates, the second year under 2100; scratch pred/reftwice.out), pasted:
+WHOLE [('2200-01-01 1999-01-01', True), ('1999-01-01 2200-01-01', False)]
+SEARCHED ('2200-01-01 1999-01-01', 23)
+FIND-ALL [('2200-01-01 1999-01-01', 0), ('2000-01-01 2001-01-01', 46)]
+NOT FOLDED YET: the next fold lane, with group-over-hole and gate-beside-direct-branch.
