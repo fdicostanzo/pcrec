@@ -1400,3 +1400,4 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Lane predfix114 DELIVERED (tip 05b3b98d0), merged at b1594aeda, stopped: lint 10817/0, model 10 checks 0
   failed, 18 plants caught; r114 filed. 12 programs legal to error (stacked labels ordered), `B1.h` to legal.
   Three checks green on the branch. P-37 written; main told. Asked the owner group-over-hole.
+- Main merged P-37 at 0e9b4366c and pushed; main merged back into the branch, three checks green.
