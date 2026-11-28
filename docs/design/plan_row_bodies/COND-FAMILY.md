@@ -13122,3 +13122,25 @@ twins). The manager's readings, for the lane to test: `M([x = [date = isodate]])
 (stacked labels ordered, the outer the caller's name); `D := [date = isodate]`, `M(D)` the same; the morning's
 correction (`x.p.h` legal, `x.h` an error, sent-over-body-label) is re-derived under this rule, not carried over.
 NOT FOLDED YET: the next fold lane.
+
+### 2026-11-28 OWNER, DISCUSSION on caller-reads-placed-part (NOT answered): "Labels are to placements"; "a placement isn't a label"
+tags: core/labels/paths/placed-part core/labels/rule/gates core/labels/rule/argument-place core/labels/paths/binding-prefix
+His words, verbatim: "caller-reads-placed-part:
+We've said that a binding isn't a label which is true but I think the more important statement is that a
+placement isn't a label. Until now, placements were bindings.
+The last line above reads to me that the isodate in the reference is a local automatic label created from the
+argument. So it looks into Y for where isodate was placed. But it wasn't placed. Some other pattern that happened
+to be a sub part was placed. The isodate.year reference does not look into the isodate binding. The isodate in
+that reference is a label that follows the arg to its placement, not the binding. The isodate binding is out of
+the picture  for the last line once it's sent to Y. Labels are to placements. If the arg is never placed, then
+references to it or its labels are errors
+
+do we match the paths into Y? The isodate label follows the date arg to the date placement.   What happens then
+I'm fuzzy on."
+Class: DISCUSSION, with statements of PRINCIPLE in his words (a placement is not a label; labels are to
+placements; the caller's name in a read is a local automatic label that follows the argument to its placement,
+the binding "out of the picture" once sent; "If the arg is never placed, then references to it or its labels are
+errors"). NOT a ruling on the example: he asks whether the caller's path is matched into Y ("do we match the paths
+into Y?") and says "What happens then I'm fuzzy on". The example asked: `Y(date) := date.year SEQ "!"`,
+`Y(isodate) & (isodate.year: < 2100)`. The manager's reading, put back to him: his sentences give the error for an
+argument never placed at all; for an argument whose PART is placed, both readings remain.
