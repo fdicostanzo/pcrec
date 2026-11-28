@@ -3,7 +3,7 @@
 
 The fold of four owner rulings of 2026-11-28 (record docs/design/plan_row_bodies/COND-FAMILY.md, from
 "2026-11-28 OWNER RULING — group-over-hole" to the end): group-over-hole, gate-beside-direct-branch,
-reference-placed-twice, argument-level-names. DESIGN evidence only: nothing here rules; no check under `make` reads it.
+reference-placed-twice, argument-level-names, and (rulings R-1) caller-reads-placed-part. DESIGN evidence only: nothing here rules; no check under `make` reads it.
 
 It LOADS predfix114's model unchanged up to its checks (`# ==== CHECKS114`; the older models load through it), then
 amends its walker and its entry, switched by X1130[0] (off: predfix114 as merged, the control of the census and of
@@ -23,6 +23,10 @@ SWEEP1130):
             `B([a = A])` is the caller's name of the place's one level: on a path through the call (the body's place
             reached from the body, or from outside through the call's gate) it is no step (never named, never a
             gate); in the caller's own text it is an ordinary label (`a.h`, `Y.a.h`).
+  PLACED1130 caller-reads-placed-part (RULED "agree with lean and three statements", the lane's rulings R-1): the
+            caller's name of an argument follows it to its placement; a caller read through it when the body never
+            places the parameter, or places only a part by a path, is refused (statements 1 and 2), the second naming
+            the labelled spelling `[y = date.year]`, `Y.y`.
 The checks: RULE1130, CENSUS1130, SWEEP1130, ERRSWEEP1130, QUOTES1130, STALE1130, TAGS1130, READINGS1130,
 SUCCESSOR1130, PLANTS1130 (one plant per check at least).
 The verdict is the last line, `predfold1130_model: N checks, F failed`; it exits non-zero iff that line reports a
@@ -213,6 +217,51 @@ BR1130 = ["error"]                                           # gate-beside-direc
 GHLOG1130, RFLOG1130 = [], []
 
 
+# ================================================================== PLACED1130 (caller-reads-placed-part, R-1)
+PLLOG1130 = []
+
+
+def placed1130(expr, binds):
+    """caller-reads-placed-part (RULED "agree with lean and three statements"): the caller's name of an argument (the
+    bare name sent, or the label written on the whole argument) follows the argument to its placement in the body.
+    A body that never places the parameter bare: a caller read through that name is a compile error; one that places
+    only a PART of it by a path (`date.year`): the same error for now, naming the labelled spelling. Returns the
+    refusal text, or None. Read from the text: a parameter placed bare is its name not followed by `.` or `(`."""
+    if s1130("s14"):
+        return None
+    defs = _defs128(binds)                                   # noqa: F821
+    for n, (head, body, _) in defs.items():
+        if not head:
+            continue
+        ps = _params128(head)                                # noqa: F821
+        for a_, b_, args in _calls128(expr, n):              # noqa: F821
+            for (pn, pl), arg in zip(ps, args):
+                if pl is not None or not pn:
+                    continue
+                arg = arg.strip()
+                m_ = re.fullmatch(r"\[\s*([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)\s*\]", arg)
+                cn = m_.group(1) if m_ else (arg if re.fullmatch(r"[A-Za-z_]\w*", arg) else None)
+                if not cn:
+                    continue
+                rest = expr[:a_] + expr[b_:]
+                if re.search(r"(?<![\w.$])%s(?![\w.(:])" % re.escape(cn), rest.replace("(%s:" % cn, "")):
+                    continue                                 # the caller places that name itself: not this rule
+                rd = re.search(r"\((%s(?:\.[A-Za-z_]\w*)*)\s*:" % re.escape(cn), rest)
+                if not rd:
+                    continue
+                bare = re.search(r"(?<![\w.$])%s(?![\w.(])" % re.escape(pn), body)
+                if bare:
+                    continue
+                part = re.search(r"(?<![\w.$])(%s(?:\.[A-Za-z_]\w*)+)" % re.escape(pn), body)
+                if part:
+                    return ("`%s`: %s's body places only a part of its argument (`%s`), not the argument, so `%s` "
+                            "follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, "
+                            "`[y = %s]` read as `%s.y`" % (rd.group(1), n, part.group(1), cn, part.group(1), n))
+                return ("`%s`: %s never places its argument `%s`, so `%s` follows it nowhere: a read of it or its "
+                        "labels is a compile error (caller-reads-placed-part 1)" % (rd.group(1), n, pn, cn))
+    return None
+
+
 def prog(expr, binds=(), **opts):                            # noqa: F811
     if not X1130[0]:
         BRANCH114[0] = ""                                    # noqa: F821
@@ -237,6 +286,10 @@ def prog(expr, binds=(), **opts):                            # noqa: F811
         e2 = reftwice1130(expr, binds)
         if e2 != expr:
             RFLOG1130.append((expr, e2))
+        pm = placed1130(e2, binds)
+        if pm:
+            PLLOG1130.append((expr, pm))
+            raise CompileError(pm)                           # noqa: F821
         try:
             return _PROG1130(e2, binds, **opts)
         except CompileError as e:                            # noqa: F821
@@ -349,7 +402,7 @@ if CENSUS1130:
 
 
 # ================================================================== the checks
-REC1130 = "8354e1746"                                        # the record's last entry this lane applies, PINNED
+REC1130 = "75dcb352b"                                        # the record's last entry this lane applies (R-1's cherry-pick), PINNED
 RECT1130 = _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1130)   # noqa: F821
 RECN1130 = re.sub(r"\s+", " ", RECT1130)
 _i1130 = RECT1130.index("### 2026-11-28 OWNER RULING — group-over-hole")
@@ -397,6 +450,19 @@ RULE1130 = [
      [G, "B(rx) := rx & (rx.g: < 5)"], "legal", T1, ""),
     ("argument-level-names: Y.c.p.a.h an error", "Y & (Y.c.p.a.h: <5)", [AH, BP, YC], "error", [], "`a`"),
     ("argument-level-names: Y.c.p.h the full path", "Y & (Y.c.p.h: <5)", [AH, BP, YC], "legal", T3b, ""),
+    ("caller-reads-placed-part 2: the part placed, the caller's read an error naming the labelled spelling",
+     "Y(isodate) & (isodate.year: < 2100)", ['Y(date) := date.year SEQ "!"', ISO], "error", [], "`[y = date.year]`"),
+    ("caller-reads-placed-part 2: through a label on the whole argument, the same", "Y([d = isodate]) & (d.year: < 2100)",
+     ['Y(date) := date.year SEQ "!"', ISO], "error", [], "`Y.y`"),
+    ("caller-reads-placed-part 2: the labelled spelling, the lean's", "Y(isodate) & (Y.y: < 2100)",
+     ['Y(date) := [y = date.year] SEQ "!"', ISO], "legal", [("2024!", "HOLDS"), ("2150!", "FAILS")], ""),
+    ("caller-reads-placed-part 1: never placed, the caller's read an error", "Y(isodate) & (isodate.year: < 2100)",
+     ["Y(date) := /x/", ISO], "error", [], "caller-reads-placed-part 1"),
+    ("caller-reads-placed-part 1: never placed, through a label on the argument", "Y([d = isodate]) & (d.year: < 2100)",
+     ["Y(date) := /x/", ISO], "error", [], "caller-reads-placed-part 1"),
+    ("caller-reads-placed-part: placed, the caller's name follows it (labels are to placements)",
+     "Y(isodate) & (isodate.year: < 2100)", ['Y(date) := date SEQ "!"', ISO], "legal",
+     [("1999-01-01!", "HOLDS"), ("2200-01-01!", "FAILS")], ""),
 ]
 # predfix114's RULE114 rows, re-run: those the rulings moved carry their new verdict (typed from the ruled words)
 _r114 = _src114[_src114.index("RULE114 = ["):_src114.index("# the rulings of the seven that the correction did not move")]
@@ -557,6 +623,7 @@ MSG1130 = {
     "[k = [c = B([a = A])]] & (c.p.a.h: <5)": "no label `a` is reached from `c.p`",
     "identity([a = A]) & (identity.a.h: <5)": "no label `a` is reached from `identity`",
     "[pub = B([A = A])] & (pub.p.A.h: <5)": "no label `A` is reached from `pub.p`",
+    "Y(isodate) & (isodate.year: < 2100)": "caller-reads-placed-part",
 }
 D8.clear()                                                   # noqa: F821
 D8.update(NOWS)                                              # noqa: F821
@@ -594,7 +661,7 @@ JOIN1130 = {f_: re.sub(r"\n  +", " ", NOWS[f_]) for f_ in NOWS}   # noqa: F821
 unit1130("QUOTES1130", "every bullet of the base files naming his words or his principle and one of the four rulings: each quoted "
          "span (12 characters or more, split at an elision `...`) a verbatim substring of the record at the PINNED "
          "commit %s, whitespace normalised" % REC1130)
-SL1130 = ("group-over-hole", "gate-beside-direct-branch", "reference-placed-twice", "argument-level-names",
+SL1130 = ("caller-reads-placed-part", "group-over-hole", "gate-beside-direct-branch", "reference-placed-twice", "argument-level-names",
           "one rule for a read")
 qt_n, qt_bad, qt_b = 0, [], 0
 for f_ in BASES1130:
@@ -688,7 +755,7 @@ for ent in re.split(r"\n(?=### )", RECT1130[_i1130:]):
             tg_bad.append((tg, title[:60]))
 for x_ in tg_bad:
     print("   NO RULINGS ITEM %s for %s" % x_)
-check("TAGS1130", _ntit == 7 and tg_n >= 20 and not tg_bad, "%d entries, %d tagged pieces; missing %s" % (   # noqa: F821
+check("TAGS1130", _ntit == 9 and tg_n >= 20 and not tg_bad, "%d entries, %d tagged pieces; missing %s" % (   # noqa: F821
     _ntit, tg_n, tg_bad or "none"))
 
 unit1130("READINGS1130", "each manager's reading the brief names, RUN against a verdict and texts typed from the "
@@ -846,7 +913,8 @@ if s1130("s13") and SD1130:
     SD1130[_pm][_pr] = (SD1130[_pm][_pr][0], SD1130[_pm][_pr][1] + " planted", SD1130[_pm][_pr][2])
 SCR1130 = os.environ.get("PREDFOLD1130_SUCCDIR", "")
 RD1130 = os.environ.get("PREDFOLD1130_READDUMP") == "1"
-sc_bad, sc_seen, sc_outs = [], [], {}
+sc_bad, sc_seen, sc_outs, cn_n = [], [], {}, [0]
+import ast
 if not LIGHT1130 or RD1130:
     SUB1130 = os.path.join(SCR1130, "p114")
     if not SCR1130 or not os.path.isdir(SCR1130):
@@ -875,7 +943,20 @@ if not LIGHT1130 or RD1130:
                 fl_ = next((l_ for l_ in lines_ if l_.startswith("FAIL %s:" % r) or
                             re.match(r"%s\s+FAIL\b" % re.escape(r), l_)), "")
                 c_, k_ = red_key10(r, lines_, fl_)           # noqa: F821
+                if s1130("s15") and (mname, r) == ("predfix113", "SPECLINES113"):
+                    k_ = k_.replace("['", "['X", 1)          # a real change INSIDE a list item, not an order change
                 reds[r] = (c_, canon1130(k_))
+                if "[" in k_:                                # CANON1130's own control: the key with its first list
+                    j_ = k_.find("[")                        # literal reversed canonicalises to the same text
+                    e_ = _list_end1130(k_, j_)
+                    try:
+                        v_ = ast.literal_eval(k_[j_:e_]) if e_ > 0 else None
+                    except (ValueError, SyntaxError):
+                        v_ = None
+                    if isinstance(v_, list) and len(v_) > 1:
+                        cn_n[0] += 1
+                        if canon1130(k_[:j_] + repr(v_[::-1]) + k_[e_:]) != canon1130(k_):
+                            sc_bad.append((mname, r, "CANON1130 NOT ORDER-BLIND"))
         else:
             reds["TRACEBACK"] = ("TRACEBACK", last)
         decl = SD1130.get(mname, {})
@@ -896,20 +977,21 @@ if not LIGHT1130 or RD1130:
                 fh.write("%s\t%s\t%s\t%s\t%s\n" % (mname, r, cls_, SD1130.get(mname, {}).get(r, ("", "", "WHY?"))[2], key_))
     for x_ in sc_bad:
         print("   NOT AS DECLARED %s %s: %s" % x_)
-    check("SUCCESSOR1130", len(sc_outs) >= 25 and not sc_bad, "%d models read, %d reds, each against its declared "   # noqa: F821
-          "key (%d declared): %s" % (len(sc_outs), len(sc_seen), sum(len(v) for v in SD1130.values()),
-                                     sc_bad or "all as declared"))
+    check("SUCCESSOR1130", len(sc_outs) >= 25 and cn_n[0] >= 5 and not sc_bad, "%d models read, %d reds, each against "   # noqa: F821
+          "its declared key (%d declared); CANON1130 order-blind on %d keys with a list (each reversed): %s" % (
+              len(sc_outs), len(sc_seen), sum(len(v) for v in SD1130.values()), cn_n[0], sc_bad or "all as declared"))
 else:
     print("   LIGHT: SUCCESSOR1130 not run")
 
 PLANTS1130 = {"s1": "RULE1130", "s2": "RULE1130", "s3": "RULE1130", "s4": "RULE1130", "s5": "RULE1130",
               "s6": "SWEEP1130", "s7": "ERRSWEEP1130", "s8": "QUOTES1130", "s9": "STALE1130", "s10": "TAGS1130",
-              "s11": "CENSUS1130", "s12": "READINGS1130", "s13": "SUCCESSOR1130"}
+              "s11": "CENSUS1130", "s12": "READINGS1130", "s13": "SUCCESSOR1130", "s14": "RULE1130",
+              "s15": "SUCCESSOR1130"}
 if SAB1130 == "all":
     caught = []
     for q_, tgt in sorted(PLANTS1130.items(), key=lambda kv: int(kv[0][1:])):
         env = dict(os.environ, PREDFOLD1130_SABOTAGE=q_, PREDFOLD1130_LIGHT="1")
-        if q_ == "s13":
+        if q_ in ("s13", "s15"):
             env["PREDFOLD1130_READDUMP"] = "1"
         o_ = subprocess.run([sys.executable, "-I", "-B", MY1130], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, env=env, timeout=3000)

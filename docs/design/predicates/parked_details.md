@@ -1376,6 +1376,17 @@ evidence: none (parked).
 history:
 - 2026-11-28 (lane predfix114, review r114 F25, F26, F27; record "2026-11-28 MANAGER — after lane predfold1129 and review r114: the dispositions; no owner words"): a new parked piece, one joint note.
 
+## parked/ideas/placed-path-name — A placed path's implicit name is the path
+slugs:
+rulings:
+- 2026-11-28 "caller-reads-placed-part: agree with lean and three statements" (record: "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""); statement 3 as asked: "Parked: a placed path's implicit name is the path, inside the body and for the caller alike."
+rejected:
+readings:
+- one idea with part-of-argument line 5 (the lean he agreed with: "I would park it as one idea with line 5: a placed path's implicit name is its path"); not run (parked: no model switch).
+evidence: none (parked).
+history:
+- 2026-11-28 (lane predfold1130, rulings R-1; record "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""): a new parked piece.
+
 ## parked/ideas/branch-last-pass — The branch of a loop's last pass
 slugs: branch-in-loop
 rulings:

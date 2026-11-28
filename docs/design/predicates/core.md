@@ -1518,6 +1518,12 @@ see: core/operators/bindings/reference core/labels/backreferences core/values/re
 - The dollar form `$date.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
 - The labels inside a placed part come with it, behind its gate, nameless until labelled; a part under a loop or an optional places its text once, the quantifier outside it (the manager's readings, not run).
 - A parameter's path in a body (`Y(date) := [y = date.year] SEQ "!"`) places the argument's part (line 1; the line "An argument's part").
+- His words: "caller-reads-placed-part: agree with lean and three statements", on: "1. An argument never placed:
+  reads of it or its labels are errors. 2. An argument whose part is placed by a path: the argument itself is not
+  placed, so the same error for now; label the part to read it. 3. Parked: a placed path's implicit name is the
+  path, inside the body and for the caller alike." (statement 3: parked/ideas/placed-path-name). His principles with
+  it: "a placement isn't a label"; "Labels are to placements": the caller's name of an argument follows it to its
+  placement in the body (the lines "The caller's read, the part placed" and "The caller's read, never placed").
 Placed: WHOLE `2024!` HOLDS, `2024-01-02!` FAILS, `24!` FAILS / SEARCHED `x 1999! 2024` `1999!`@2 / FIND-ALL `2024! 1999! 12!` [`2024!`@0, `1999!`@6] (`isodate.year SEQ "!"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
 The context left behind: WHOLE `2024!` HOLDS, `2150!` HOLDS / SEARCHED `x 2150!` `2150!`@2 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `2150!`@6, `1999!`@12] (`date.year SEQ "!"`, date := `[year = /\d{4}/] SEQ "-" SEQ /\d\d-\d\d/ & (year: < 2100)`)
 Placed and labelled: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `x 2150! 2024!` `2024!`@8 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`[y = date.year] SEQ "!" & (y: < 2100)`, date := `[year = /\d{4}/] SEQ "-" SEQ /\d\d-\d\d/ & (year: < 2100)`)
@@ -1525,6 +1531,8 @@ Placed, read bare: modes: a compile error (`date.year SEQ "!" & (year: < 2100)`,
 Past a gate: modes: a compile error (`X.year SEQ "!"`, X := `[d = isodate] SEQ ";"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`: the path `X.year` placed: `X.year`: a `year` sits behind a gate, which is never skipped: write `X.d.year` (a compile error, label-names-gate))
 Past a gate, the gate named: WHOLE `2024!` HOLDS, `24!` FAILS / SEARCHED `x 2024!` `2024!`@2 / FIND-ALL `2024! 1999!` [`2024!`@0, `1999!`@6] (`X.d.year SEQ "!"`, X := `[d = isodate] SEQ ";"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
 A part that refers outside itself: modes: a compile error (`X.b`, X := `/(?<a>\d)(?<b>\k<a>)x/`: the part `X.b` refers outside itself (`\k<a>`): a compile error (part-of-argument 4))
+The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `date.year SEQ "!"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`: `isodate.year`: Y's body places only a part of its argument (`date.year`), not the argument, so `isodate` follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, `[y = date.year]` read as `Y.y`)
+The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `/x/`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`: `isodate.year`: Y never places its argument `date`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
 An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(date) := `[y = date.year] SEQ "!"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
 
 ### Backreferences   [core/labels/backreferences]   ruled 2026-11-18
