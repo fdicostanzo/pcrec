@@ -240,8 +240,8 @@ see: core/labels/export/named-list core/operators/bindings/reference lib/convent
   moves by filing it.
 - Unlocks, each with its trigger: `checked` and his named-list purpose (a date-shaped argument) get one spelling,
   placed and declared (the answer to reference-example-checked); macro-types' meaning (ii) closes as "the interface is
-  a binding's export set" (macro-types next asked); whether the call carries a mark, and the head's list against the
-  place's list, settled once (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
+  a binding's export set" (macro-types next asked); the head's list against the place's list, settled once (the call
+  carries no mark: core/operators/bindings/reference-call) (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
 modes: n/a (parked: not in the language)
 
 ### A label pre-defined as a symbol   [parked/ideas/label-symbol]   parked 2026-11-23

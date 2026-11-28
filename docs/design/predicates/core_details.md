@@ -1024,6 +1024,7 @@ history:
 ## core/labels/rule/sent-over-body-label — A sent label above a label of the body's
 slugs: sent-over-body-label
 rulings:
+- 2026-11-28 "symbol-two-names: yes I like that solution. Drop chain until we find a use case" (record: "2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case""); re-derived here: the caller's `x` is the outside name of the body's `l`, over the gate `p`; the piece stays open on its own question
 - 2026-11-28 (class: CORRECTION) "Sometimes you can skip the upper stack label per usual skip rules. Here however you can't because p is a gate." (record: "2026-11-28 OWNER, a CORRECTION of the manager's reading on sent-over-body-label ("stacked" are "ordered as usual"; "p is a gate"); and DISCUSSION on list-over-label: `[(=) = rx]` "is a pass thru export""); the printed reading corrected: `x.p.h` legal, `x.h` a compile error; put back to him for a yes.
 rejected:
 readings:

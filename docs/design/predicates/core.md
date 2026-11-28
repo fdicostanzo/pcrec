@@ -852,6 +852,8 @@ see: core/operators/bindings/label-needs-mark core/operators/bindings/label-in-a
 - Re-derived under argument-level-names (the manager's, run): `l` is not written directly on a use, it sits over
   the body's label `p`, which is; so `x` stays the upper label and both lines stand. The other reading, the sent
   label the caller's name of the place's one level (`x.h` legal), is in the details entry, run.
+- Re-derived under symbol-two-names (the manager's, run): the symbol is one label, `l` inside the body and `x`
+  outside, so `x.h` is the body's `l.h`, which skips the gate `p` (his correction): both lines stand.
 A sent label above the body's label, the gate skipped: modes: a compile error (`Rs(x=, A) & (x.h: <5)`, A := `/(?<h>\d)/`, Rs(l=, v) := `/${[l = [p = v]]}xx/`: `x.h`: a `h` sits behind a gate, which is never skipped: write `x.p.h` (a compile error, label-names-gate))
 Through both names: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`Rs(x=, A) & (x.p.h: <5)`, A := `/(?<h>\d)/`, Rs(l=, v) := `/${[l = [p = v]]}xx/`)
 
@@ -2590,8 +2592,8 @@ see: core/conditions/pass-start-read core/values/computed-labels lib/counting/co
   same compile error (the line "A set that reads a label").
 - A condition naming only `0` bound alone (`c := (0: 5)`): a compile error for now (core/holes/bare-condition/zero-binding).
 - His two alternatives: macro variables, `A(x=) := (x: < 2100)`, a body reading a label it never places, is the
-  reference kind, off limits for users (core/operators/bindings/label-kinds; the label parameter itself is his
-  tentative direction, label-variables); macro types, `B(d & isodate) := (year: < 2100)`, under construction
+  reference kind, off limits for users (core/operators/bindings/label-kinds; the symbol itself is ruled,
+  label-variables); macro types, `B(d & isodate) := (year: < 2100)`, under construction
   (core/operators/bindings/macro-types).
 - A declared reference (his words "param-reference: yes all four"; core/operators/bindings/reference) gives a macro
   whose body is a condition its target, named in the head: `before2100(=(=year)) := (year: < 2100)` is legal; a
@@ -2687,8 +2689,9 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
 - NO PARTIAL APPLICATION: a call binds every required parameter or is a compile error naming the missing one. A
   SECTION, `(& f)`, is the one way to leave the operand open; sections start with `&` only and compose.
 - Typed parameters are not in the first build: a definition head declares names and, as `name = default`, the
-  defaults (core/operators/bindings/call-forms); a `:` in a head marks a label parameter
-  (core/operators/bindings/label-variables), any other `:` there is a compile error (a reading).
+  defaults (core/operators/bindings/call-forms); `a=` in a head marks a symbol
+  (core/operators/bindings/label-variables), `=date` and `=(=year)` a label reference
+  (core/operators/bindings/reference); a `:` there is a compile error (a reading).
 - No alphabetic operators or statement keywords: a word is always a NAME (a function, a label, a binding), without
   exception (the negation is `!`, core/filters/negation).
 - A RECORD (the parentheses of a call or a condition) is never a value: it is laid against fields only; a tuple is
@@ -3235,8 +3238,8 @@ modes: n/a (a table of names; no matching involved)
 A program whose meaning is refused is a compile error, and no setting disables one; what is only probably a mistake is a warning instead (core/diagnostics/warnings).
 needs: core/values/functions core/operators/statements core/modules/conflicts
 - Each error below is ruled or read in its own piece; this index is PARTIAL: more compile errors are stated in
-  their pieces only (a free name, a `:` in a head not marking a label parameter, a body reading a label parameter it
-  never places, a path passed to one at a call, a `when` without `then`, a failed assertion, ...).
+  their pieces only (a free name, a `:` in a head, a body reading a symbol it never sets, a path sent as a
+  symbol at a call, a mark at one end without the other, a `when` without `then`, a failed assertion, ...).
 | fires on | piece |
 |---|---|
 | an undeclared name that is not a label (with a suggestion); a bare rx not final; a bare statement without `@` | core/operators/statements |

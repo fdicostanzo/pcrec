@@ -278,7 +278,7 @@ def front1131(expr, binds):
         calls = sorted([c for c in _calls1131(t) if c[0] in heads], key=lambda c: -c[1])
         for name, a, b in calls:
             hn, ps, body = heads[name]
-            args = _split1131(t[a:b])
+            args = _split1131(t[a:b]) if t[a:b].strip() else []
             if len(args) != len(ps):
                 continue                                     # the in-force engine's own arity rules
             kinds = [kind1131(p) for p in ps]
@@ -349,7 +349,7 @@ def front1131(expr, binds):
                     ib = re.sub(r"(?<![\w.])([$@]?)%s(?![\w])" % re.escape(rn), r"\g<1>%s" % arg, ib)
                 if any(k[0] != "ref" for k in kinds):
                     raise CompileError("REFW1131: a label reference beside another parameter kind is not modelled")   # noqa: F821
-                t = t[:a - len(name) - 1] + "(" + ib + ")" + t[b + 1:]
+                t = t[:a - len(name) - 1] + ib + t[b + 1:]          # inlined bare, as REF128 does
                 continue
             t = t[:a] + ",".join(new_args) + t[b:]
             if name2 != name:
@@ -465,7 +465,7 @@ def enc1131(t):
             else:
                 res.append(s)
         return "%s(%s) :=" % (m.group(1), ", ".join(res))
-    return re.sub(r"(\w+)\(((?:[^()]|\([^()]*\))*=\((?:[^()]|\([^()]*\))*)\) :=", one, t)
+    return re.sub(r"(\w+)\(((?:[^()]|\([^()]*\))*)\) :=", lambda m: one(m) if "=(" in m.group(2) else m.group(0), t)
 
 
 # ================================================================== the census: every printed program, respelled
@@ -553,3 +553,487 @@ if CENSUS1131:
     for x_ in nol_:
         print("%s:%d %s" % x_)
     sys.exit(0)
+
+
+# ================================================================== the checks
+REC1131 = "10cc6fde1"                                        # the record's last entry this lane applies (no R-n), PINNED
+RECT1131 = _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1131)   # noqa: F821
+RECN1131 = re.sub(r"\s+", " ", RECT1131)
+_i1131 = RECT1131.index("### 2026-11-28 OWNER, DISCUSSION and a PROPOSAL on reference-call-mark")
+
+
+def unit1131(name, what):
+    print("== %s: %s" % (name, what))
+
+
+AH = "A := /(?<h>\\d)/"
+ISO = 'isodate := [year = /\\d{4}/] SEQ "-" SEQ [month = /\\d\\d/] SEQ "-" SEQ [day = /\\d\\d/]'
+S1 = "S(a=) := [a = /\\d/] & (a: < 5)"
+B2 = 'B(a=, b=) := [a = /\\d/] SEQ "," SEQ [b = /\\d/] & (a: < 5)'
+RD = "R(=date) := (date.year: < 2100)"
+LY = "L(=(=year)) := (year: < 2100)"
+BF = "before2100(=(=year)) := (year: < 2100)"
+AL = "A(l=) := /(?<:${l}>\\d+)/"
+D12 = [("1999-01-02", "HOLDS"), ("2200-01-02", "FAILS")]
+# RULE1131: verdicts and texts typed by hand from the RULED WORDS (the asked lines, the asked model of
+# symbol-two-names) and the record's pasted runs, never from the engine or the documents:
+# (ruling and line, program, binds, "legal"/"error", [(text, HOLDS/FAILS)], a phrase the refusal must carry,
+#  [(searched subject, found text, at)], [(find-all subject, [(text, at)])]).
+RULE1131 = [
+    ("argument-kinds 2 + symbol-two-names: the symbol read by its body and by the caller, the record's run",
+     "S(x=) & (x: 3)", [S1], "legal", [("3", "HOLDS"), ("4", "FAILS"), ("7", "FAILS")], "", [], []),
+    ("symbol-two-names: the body reads its symbol, declined", "S(_=)", [S1], "legal", [("3", "HOLDS"), ("7", "FAILS")],
+     "", [], []),
+    ("argument-kinds 4: declined, the label is set for nobody outside the body", "S(_=) & (x: 3)", [S1], "error", [],
+     "`x`", [], []),
+    ("symbol-two-names: the caller reads only the name it sent", "S(y=) & (x: 3)", [S1], "error", [], "`x`", [], []),
+    ("symbol-two-names: two symbols sent one name stay separate inside, the caller reads the last",
+     "B(x=, x=) & (x: 5)", [B2], "legal", [("3,5", "HOLDS"), ("7,5", "FAILS"), ("3,7", "FAILS")], "", [], []),
+    ("symbol-two-names: the body's declined read, the rx-text form", "C(_=)", ["C(l=) := /(?<:${l}>\\d)/ & (l: <5)"],
+     "legal", [("3", "HOLDS"), ("7", "FAILS")], "", [], []),
+    ("argument-kinds 5: the label reference over an explicit label, the record's run", "[d = isodate] & R(d)", [ISO, RD],
+     "legal", D12, "", [("2200-01-02 1999-01-02", "1999-01-02", 11)],
+     [("1999-01-02 2200-01-02 2024-05-06", [("1999-01-02", 0), ("2024-05-06", 22)])]),
+    ("argument-kinds 5: over a placement's automatic label", "isodate & R(isodate)", [ISO, RD], "legal", D12, "", [], []),
+    ("argument-kinds 5: the body reads the reference as itself", "[d = /\\d/] & small(d)", ["small(=n) := (n: < 5)"],
+     "legal", [("3", "HOLDS"), ("7", "FAILS")], "", [], []),
+    ("argument-kinds 5: the body never places or sets it", "[d = isodate] & P(d)", [ISO, 'P(=date) := date SEQ "!"'],
+     "error", [], "never placed or set", [], []),
+    ("argument-kinds 6: the list respelled, the asked example", "[d = isodate] & L(d)", [ISO, LY], "legal", D12, "", [], []),
+    ("argument-kinds 6: the body reads the listed names bare and nothing else", "isodate & jan(isodate)",
+     [ISO, 'jan(=(=year)) := (month: "01")'], "error", [], "`month`", [], []),
+    ("argument-kinds 6 / param-reference: the list over a label lacking it, an error at the call", "yr & before2100(yr)",
+     ["yr := /(?<y>\\d{4})/", BF], "error", [], "`year`", [], []),
+    ("argument-kinds 7: a pattern written in place", "isodate & R(/(?<year>\\d{4})/)", [ISO, RD], "error", [],
+     "not a pattern", [], []),
+    ("argument-kinds 7: a name not placed", "R(isodate)", [ISO, RD], "error", [], "`isodate`", [], []),
+    ("argument-kinds 7: a read before the match", '(isodate & R(d2)) SEQ " " SEQ d2', [ISO, RD, "d2 := isodate"],
+     "error", [], "read before the match", [], []),
+    ("argument-kinds 7 + reference-placed-twice: a reference over a label set twice reads the last",
+     '[d = isodate] SEQ " " SEQ [d = isodate] & R(d)', [ISO, RD], "legal",
+     [("2200-01-01 1999-01-01", "HOLDS"), ("1999-01-01 2200-01-01", "FAILS")], "", [], []),
+    ("argument-kinds 8: @n of a reference over a label set twice, the record's run",
+     '[d = /\\d/] SEQ "," SEQ [d = /\\d/] & anysmall(d)', ["anysmall(=n) := some(@n, < 5)"], "legal",
+     [("7,3", "HOLDS"), ("3,7", "HOLDS"), ("7,7", "FAILS")], "", [("7,7 5,3", "5,3", 4)],
+     [("7,3 7,7 1,2", [("7,3", 0), ("1,2", 8)])]),
+    ("argument-kinds 2: the old head spelling `l:` is replaced (refused)", "A(x=) & (x: 5)",
+     ["A(l:) := /(?<:${l}>\\d+)/"], "error", [], "`l=`", [], []),
+    ("argument-kinds 2: the old call spelling `x:` is replaced (refused)", "A(x:) & (x: 5)", [AL], "error", [], "`x=`",
+     [], []),
+    ("argument-kinds 6: the old list head `((=year))` is replaced (refused)", "isodate & before2100(isodate)",
+     [ISO, "before2100((=year)) := (year: < 2100)"], "error", [], "`=(=year)`", [], []),
+    ("a mark at one end without the other (a manager's reading): the head only", "A(x) & (x: 5)", [AL], "error", [],
+     "a mark at one end", [], []),
+    ("a mark at one end without the other (a manager's reading): the call only", "A(x=) & (x: 5)",
+     ["A(l) := /(?<h>\\d+)/"], "error", [], "a mark at one end", [], []),
+    ("argument-kinds 2: label-needs-mark carries over", "R(x, A)", [AH, "R(l, v) := /${[l = v]}xx/"], "error", [],
+     "`l=`", [], []),
+    ("label-kinds: a symbol sent is one new name, never a path", "A(x.d=)", ["A(l=) := /(?<:${l}>\\d)/"], "error", [],
+     "never a path", [], []),
+    ("his example, respelled", "A(x=) & (x: 5)", [AL], "legal", [("5", "HOLDS"), ("55", "FAILS"), ("7", "FAILS")], "",
+     [], []),
+]
+unit1131("RULE1131", "the rulings on %d programs (the asked lines, the asked model, the record's pasted runs), each "
+         "verdict, text and position typed from the ruled words" % len(RULE1131))
+if s1131("s6"):
+    RULE1131[0] = RULE1131[0][:3] + ("error",) + RULE1131[0][4:]
+rl_bad = []
+for nm_, e_, b_, want, tx_, ph_, srs, fas in RULE1131:
+    Pg, err = run11(e_, b_)                                  # noqa: F821
+    got = "legal" if Pg is not None else "error"
+    bad_tx = [(t_, w_) for t_, w_ in tx_ if Pg is not None and ("HOLDS" if Pg.whole(t_) else "FAILS") != w_]
+    for s_, ft, at in srs:
+        m_ = Pg.search(s_) if Pg is not None else None
+        if not m_ or (s_[m_[0]:m_[1]], m_[0]) != (ft, at):
+            bad_tx.append(("SEARCHED " + s_, m_ and (s_[m_[0]:m_[1]], m_[0])))
+    for s_, want_fa in fas:
+        r_ = [tuple(x[:2]) for x in Pg.findall(s_)] if Pg is not None else None
+        if r_ != want_fa:
+            bad_tx.append(("FIND-ALL " + s_, r_))
+    if got != want or bad_tx or (err or "").startswith("CRASH") or (ph_ and ph_ not in (err or "")):
+        rl_bad.append((nm_, want, got, bad_tx, (err or "")[:160]))
+for x_ in rl_bad:
+    print("   NOT AS RULED %s: want %s, got %s %s %s" % x_)
+check("RULE1131", not rl_bad, "%d programs; not as ruled: %s" % (len(RULE1131), [x_[0] for x_ in rl_bad] or "none"))   # noqa: F821
+
+unit1131("CENSUS1131", "every printed program of the six documents AT %s (before any edit), the control on its old "
+         "text against this model on its respelling: each legality move DECLARED (a ruling each), each declared move "
+         "seen; the respelled and the unparsed counted" % START1131)
+MOVES1131 = {"C(_=)": ("error to legal", "symbol-two-names: the body reads its symbol, declined or not")}
+if s1131("s7"):
+    MOVES1131.clear()
+_cdocs = {f_: _git8("docs/design/predicates/" + f_, START1131) for f_ in DOCF}   # noqa: F821
+cprogs, crows, cunp, cresp = census1131(_cdocs)
+ce_bad, ce_seen = [], set()
+for cls, f_, ln_, fld, kind, e_, b_, oe, ne in crows:
+    d_ = MOVES1131.get(e_)
+    if d_ is None or d_[0] != cls:
+        ce_bad.append((f_, ln_, e_, cls))
+    else:
+        ce_seen.add(e_)
+ce_unseen = sorted(set(MOVES1131) - ce_seen)
+for x_ in ce_bad:
+    print("   UNDECLARED MOVE %s:%d `%s` %s" % x_)
+check("CENSUS1131", len(cprogs) >= 550 and len(cresp) >= 50 and not ce_bad and not ce_unseen,   # noqa: F821
+      "%d printed programs (%d in base files); %d respelled (%d in base files); %d the evidence reader cannot parse "
+      "(FALLBACK114 or a crash); %d legality moves, each declared; undeclared %s; declared and not seen %s" % (
+          len(cprogs), sum(1 for p_ in cprogs if p_[5] == "base"), len(cresp), sum(1 for r_ in cresp if r_[2] == "base"),
+          len(cunp), len(crows), ce_bad or "none", ce_unseen or "none"))
+
+
+def nkey1131(k):
+    """a sweep key read in the ruled spellings: the program respelled, the bindings whose heads the key reader
+    keeps (a symbol or reference head is one it now keeps, the old `l:` head one it never kept) dropped when marked,
+    the others respelled; the three texts kept."""
+    pt, binds = k[0], k[1]
+    nb = tuple((h, respell1131(b)) for h, b in binds if "=" not in h and ":" not in h)
+    return (respell1131(pt), nb) + tuple(k[2:])
+
+
+unit1131("SWEEP1131", "every printed three-mode line RUN under this model; the starting commit %s's lines under the "
+         "control (X1131 off: predfold1130 as merged) against these, keyed by the program respelled (nkey1131); "
+         "every key gone or moved DECLARED" % START1131)
+OLD1131 = {f_: _git8("docs/design/predicates/" + f_, START1131) for f_ in DOCF}   # noqa: F821
+X1131[0] = False
+OLD_T1131 = sw11(OLD1131)                                    # noqa: F821
+X1131[0] = True
+NOWS1131 = dict(NOWS)                                        # noqa: F821
+if s1131("s8"):
+    NOWS["core.md"] = NOWS["core.md"].replace("Read by its body and by the caller: WHOLE `3` HOLDS",   # noqa: F821
+                                              "Read by its body and by the caller: WHOLE `3` FAILS", 1)
+NEW_T1131 = sw11(NOWS)                                       # noqa: F821
+NOWS.update(NOWS1131)                                        # noqa: F821
+GONE1131 = {}
+OLDK = {}
+for k_, vs in OLD_T1131.items():
+    OLDK.setdefault(nkey1131(k_), []).extend(vs)
+NEWK = {}
+for k_, vs in NEW_T1131.items():
+    NEWK.setdefault(nkey1131(k_), []).extend(vs)
+inh = set((k_, f_, st_) for k_, vs in OLDK.items() for f_, _, st_, _, _ in vs if st_ != "same")
+sw_bad, sw_moved, sw_gone, sw_new, sw_inh, cnt = [], [], [], [], [], {}
+for k_, vs in NEWK.items():
+    for f_, ln_, st_, got_, pr_ in vs:
+        cnt[st_] = cnt.get(st_, 0) + 1
+        if st_ != "same":
+            (sw_inh if (k_, f_, st_) in inh else sw_bad).append((f_, ln_, st_, k_[0], got_[:160]))
+for k_, vs0 in OLDK.items():
+    for f0 in sorted(set(v_[0] for v_ in vs0)):
+        vs = [v_ for v_ in vs0 if v_[0] == f0]
+        nk = [v_ for v_ in NEWK.get(k_, []) if v_[0] == f0]
+        if nk:
+            po, pn = sorted(set(v_[4] for v_ in vs)), sorted(set(v_[4] for v_ in nk))
+            if po != pn:
+                sw_moved.append((f0, k_[0], " || ".join(po)[:200], " || ".join(pn)[:200]))
+            continue
+        if k_[0] in GONE1131:
+            continue
+        sw_gone.append((vs[0][0], vs[0][1], k_[0], vs[0][2]))
+for k_, vs in NEWK.items():
+    if k_ not in OLDK:
+        sw_new.append((vs[0][0], vs[0][1], k_[0], vs[0][3][:150]))
+for x_ in sw_new:
+    print("   ADDED %s:%d `%s`: %s" % x_)
+for x_ in sw_gone:
+    print("   GONE %s:%d %r (was %s)" % x_)
+for x_ in sw_moved:
+    print("   MOVED %s %r\n      old: %s\n      now: %s" % x_)
+for x_ in sw_bad:
+    print("   BAD %s:%d %s `%s`: %s" % x_)
+check("SWEEP1131", OLD_T1131 and not sw_bad and not sw_moved and not sw_gone and len(sw_new) >= 10,   # noqa: F821
+      "%d printed lines now (%s), %d keys at the starting commit; not same and not inherited %d (inherited %d); "
+      "moved %d; gone %d; added %d" % (
+          sum(len(v) for v in NEW_T1131.values()), ", ".join("%s %d" % kv for kv in sorted(cnt.items())),
+          len(OLD_T1131), len(sw_bad), len(sw_inh), len(sw_moved), len(sw_gone), len(sw_new)))
+
+unit1131("ERRSWEEP1131", "every printed compile-error line of the base files refused under this model, no crash; "
+         "the lines this fold wrote carry the phrase their ruling gives (MSG1131)")
+MSG1131 = {
+    "A(x) & (x: 5)": "a mark at one end",
+    "A(x=) & (x: 5)": "a mark at one end",
+    "S(_=) & (x: 3)": "`x`",
+    "[d = isodate] & P(d)": "never placed or set",
+    "R(isodate)": "not a label set where the call is written",
+    "isodate & R(/(?<year>\\d{4})/)": "not a pattern",
+    '(isodate & R(d2)) SEQ " " SEQ d2': "read before the match",
+    "A(x.d=)": "never a path",
+}
+D8.clear()                                                   # noqa: F821
+D8.update(NOWS)                                              # noqa: F821
+if s1131("s9"):
+    D8["core.md"] = D8["core.md"].replace("modes: a compile error (`S(_=) & (x: 3)`",   # noqa: F821
+                                          "modes: a compile error (`S(x=) & (x: 3)`", 1)
+es_now = [x_ for x_ in err_lines({f_: _enc_ref128(enc1131(v_)) for f_, v_ in D8.items()})   # noqa: F821
+          if not x_[0].endswith("_details.md")]
+D8.clear()                                                   # noqa: F821
+D8.update(NOWS)                                              # noqa: F821
+es_bad, es_msg, es_fb, seen = [], [], 0, set()
+for f_, ln_, e_, b_ in es_now:
+    Pg, err = run11(e_, b_)                                  # noqa: F821
+    if Pg is not None or (err or "").startswith("CRASH"):
+        es_bad.append((f_, ln_, e_, "legal" if Pg is not None else err[:100]))
+        continue
+    es_fb += err.startswith("FALLBACK114")
+    want = MSG1131.get(e_, "")
+    if want:
+        seen.add(e_)
+        if want not in err:
+            es_msg.append((f_, ln_, e_, want, err[:140]))
+for x_ in es_bad:
+    print("   BAD (printed a compile error, runs legal or crashes) %s" % (x_,))
+for x_ in es_msg:
+    print("   MESSAGE %s:%d `%s` lacks %r: %s" % x_)
+unseen = sorted(set(MSG1131) - seen)
+check("ERRSWEEP1131", es_now and not es_bad and not es_msg and not unseen,   # noqa: F821
+      "%d compile-error lines read, each refused with no crash (FALLBACK114 refusals %d): bad %s; ruled phrase "
+      "missing %s; message rows with no line %s" % (len(es_now), es_fb, es_bad or "none", es_msg or "none",
+                                                     unseen or "none"))
+
+BASES1131 = ("core.md", "library.md", "parked.md")
+DETS1131 = ("core_details.md", "library_details.md", "parked_details.md")
+unit1131("SPELL1131", "no current printed program keeps the old spelling: every backticked span of the base files "
+         "(a bullet giving his words verbatim aside: its quoted spans only) and every three-mode or compile-error "
+         "line of a details file outside rulings/rejected/history, searched for a call or head argument `x:` "
+         "(`x:)`, `x:,`) or a list head `((=`; the search's own control: the same search finds every old spelling "
+         "the census respelled AT %s" % START1131)
+OLDSP = re.compile(r"(?<![\w$@])[A-Za-z_][\w.]*\((?:[^()`]|\([^()`]*\))*?(?<![\w.$])[A-Za-z_][\w.]*\s*:\s*[,)]|\(\(=")
+
+
+def spell_hits1131(docs):
+    hits = []
+    for f_ in BASES1131:
+        t_ = re.sub(r"\n  +", " ", docs[f_])               # a bullet's continuation lines joined
+        if s1131("s10") and f_ == "core.md" and docs is NOWS:   # noqa: F821
+            t_ = t_ + "\n- planted: `A(x:) & (x: 5)`\n"
+        for ln_, l_ in enumerate(t_.split("\n"), 1):
+            spans = re.findall(r"`([^`]*)`", l_)
+            if re.search(r"(?i)his words|his `|his spelling|\(his ", l_):
+                qs = set()
+                for q_ in l_.split('"')[1::2]:
+                    qs |= set(re.findall(r"`([^`]*)`", "`" + q_ + "`")) | set(re.findall(r"`([^`]*)`", q_))
+                spans = [s_ for s_ in spans if not any(s_ in q_ for q_ in l_.split('"')[1::2])]
+            mine = set(m_.group(1) for m_ in re.finditer(r"(?i)\bhis `([^`]*)`", l_))   # his text, spelled as he wrote it
+            for s_ in spans:
+                if OLDSP.search(s_) and s_ not in mine:
+                    hits.append((f_, ln_, s_[:80]))
+    for f_ in DETS1131:
+        fld = None
+        for ln_, l_ in enumerate(docs[f_].split("\n"), 1):
+            mf = re.match(r"(slugs|rulings|rejected|readings|evidence|history):", l_)
+            if mf:
+                fld = mf.group(1)
+            if l_.startswith("## "):
+                fld = None
+            if fld in ("rulings", "rejected", "history"):
+                continue
+            if ("WHOLE " in l_ and " / FIND-ALL " in l_) or "modes: a compile error (`" in l_:
+                for s_ in re.findall(r"`([^`]*)`", l_):
+                    if OLDSP.search(s_):
+                        hits.append((f_, ln_, s_[:80]))
+    return hits
+
+
+sp_now = spell_hits1131(NOWS)                                # noqa: F821
+sp_old = spell_hits1131(OLD1131)
+for x_ in sp_now:
+    print("   OLD SPELLING %s:%d `%s`" % x_)
+check("SPELL1131", not sp_now and len(sp_old) >= 40, "old spellings in current printed programs now %d (%s); the "
+      "same search at %s finds %d (its control)" % (len(sp_now), sp_now[:3] or "none", START1131, len(sp_old)))   # noqa: F821
+
+JOIN1131 = {f_: re.sub(r"\n  +", " ", NOWS[f_]) for f_ in NOWS}   # noqa: F821
+unit1131("QUOTES1131", "every bullet of the base files naming his words and one of the folded slugs: each quoted span "
+         "(12 characters or more, split at an elision `...`) a verbatim substring of the record at the PINNED commit "
+         "%s, whitespace normalised" % REC1131)
+SL1131 = ("argument-kinds", "symbol-two-names", "chain-setting", "Drop chain", "most interested")
+qt_n, qt_bad, qt_b = 0, [], 0
+for f_ in BASES1131:
+    t_ = JOIN1131[f_]
+    if s1131("s11") and f_ == "core.md":
+        t_ = t_.replace("A symbol lets the caller get a label set in the callee.", "A symbol lets the caller set a label in the callee.", 1)
+    for l_ in t_.split("\n"):
+        if not l_.startswith("- ") or not re.search(r"(?i)his words|his use|his reason|as asked", l_) or \
+                not any(s_ in l_ for s_ in SL1131 + ("**Sent plain.**", "**Label reference.**")):
+            continue
+        qt_b += 1
+        for seg in l_.split('"')[1::2]:
+            for sub in re.split(r" ?\.\.\. ?", seg):
+                sub = re.sub(r"\s+", " ", sub).strip()
+                if len(sub) < 12 or re.search(r"(?m)^%s(?:, [^:]*)?: " % re.escape(sub), t_):
+                    continue                                 # a printed line's name, not a quote
+                qt_n += 1
+                if sub not in RECN1131:
+                    qt_bad.append((f_, sub[:80]))
+for x_ in qt_bad:
+    print("   NOT IN THE RECORD %s: %s" % x_)
+check("QUOTES1131", qt_b >= 8 and qt_n >= 12 and not qt_bad, "%d bullets, %d quoted spans; not in the record: %s" % (   # noqa: F821
+    qt_b, qt_n, qt_bad or "none"))
+
+unit1131("TAGS1131", "every piece in the `tags:` line of each record entry this lane folds (from reference-call-mark's "
+         "discussion to the end, at %s) has a details entry whose rulings field cites that entry's title" % REC1131)
+tg_bad, tg_n = [], 0
+_dets = "\n".join(NOWS[f_] for f_ in DETS1131)               # noqa: F821
+if s1131("s12"):
+    _dets = _dets.replace('(record: "2026-11-28 OWNER RULING — chain-setting', '(record: "planted', 1)
+_ents = {}
+for e_ in re.split(r"\n(?=## )", _dets):
+    mm = re.match(r"## (\S+) — ", e_)
+    if mm:
+        _ents[mm.group(1)] = e_.split("\nrejected:")[0].split("\nreadings:")[0]
+_ntit = 0
+for ent in re.split(r"\n(?=### )", RECT1131[_i1131:]):
+    title = ent.split("\n", 1)[0][4:]
+    _ntit += 1
+    tm = re.search(r"^tags: (.*)$", ent, re.M)
+    for tg in (tm.group(1).split() if tm else []):
+        tg_n += 1
+        if '(record: "%s")' % title not in _ents.get(tg, ""):
+            tg_bad.append((tg, title[:60]))
+for x_ in tg_bad:
+    print("   NO RULINGS ITEM %s for %s" % x_)
+check("TAGS1131", _ntit == 7 and tg_n >= 30 and not tg_bad, "%d entries, %d tagged pieces; missing %s" % (   # noqa: F821
+    _ntit, tg_n, tg_bad or "none"))
+
+unit1131("READINGS1131", "each manager's reading the brief names, RUN against a verdict and texts typed from the "
+         "reading's words; a reading left open, BOTH sides run")
+READ1131 = [   # (reading, program, binds, verdict, texts, switch or None)
+    ("the rx-text form `(?<:${a}>...)`: the body's `a` inside, the caller's `x` outside", "Q(x=) & (x: 3)",
+     ["Q(a=) := /(?<:${a}>\\d)/ & (a: < 5)"], "legal", [("3", "HOLDS"), ("4", "FAILS"), ("7", "FAILS")], None),
+    ("\"Placed twice\" keeps its answers (the plain read)", 'A(x=) SEQ "," SEQ A(x=) & (x: 5)', [AL], "legal",
+     [("7,5", "HOLDS"), ("5,7", "FAILS"), ("5,5", "HOLDS")], None),
+    ("across `&`, two calls sending one name: the ambiguous reference for the caller's read",
+     "S(x=) & S(x=) & (x: 3)", [S1], "error", [], None),
+    ("a path through the call uses the body's name (`S.a`): UNTESTED, the evidence engine's verdict printed",
+     "S(x=) & (S.a: 3)", [S1], "error", [], None),
+    ("a reference's path reads follow argument-level-names: `date.month`", "[d = isodate] & R2(d)",
+     [ISO, 'R2(=date) := (date.month: "01")'], "legal", [("1999-01-02", "HOLDS"), ("1999-02-02", "FAILS")], None),
+    ("@n reads every setting visible where the CALL is written (two placements, both read)",
+     '[d = /\\d/] SEQ "," SEQ [d = /\\d/] & anysmall(d)', ["anysmall(=n) := some(@n, < 5)"], "legal",
+     [("7,3", "HOLDS"), ("7,7", "FAILS")], None),
+    ("omission of a symbol argument with no declared default is not defined: the evidence engine refuses it",
+     "S()", [S1], "error", [], None),
+    ("a declared head default stays legal (label-default)", "A2()", ["A2(l = _=) := /(?<:${l}>\\d+)/"], "legal",
+     [("5", "HOLDS"), ("x", "FAILS")], None),
+    ("sent-over-body-label under symbol-two-names (x the outside name of `l`, over the gate p): x.p.h",
+     "Rs(x=, A) & (x.p.h: <5)", [AH, "Rs(l=, v) := /${[l = [p = v]]}xx/"], "legal", [("3xx", "HOLDS"), ("7xx", "FAILS")],
+     None),
+    ("sent-over-body-label under symbol-two-names: x.h skips the gate p", "Rs(x=, A) & (x.h: <5)",
+     [AH, "Rs(l=, v) := /${[l = [p = v]]}xx/"], "error", [], None),
+    ("sent-over-body-label, the other reading's spelling (x the caller's name of the place's level): x.h",
+     "B([x = A]) & (x.h: <5)", [AH, "B(rx) := /${[p = rx]}xx/"], "legal", [("3xx", "HOLDS"), ("7xx", "FAILS")], None),
+    ("argument-kinds line 3 (withdrawn), its control: the predfold1130 engine on the old spelling refused the "
+     "declined read", "C(_:)", ["C(l:) := /(?<:${l}>\\d)/ & (l: <5)"], "error", [], "X1131"),
+]
+if s1131("s13"):
+    READ1131[0] = READ1131[0][:3] + ("error",) + READ1131[0][4:]
+rd_bad = []
+for nm_, e_, b_, want, tx_, sw in READ1131:
+    if sw == "X1131":
+        X1131[0] = False
+    try:
+        Pg, err = run11(e_, b_)                              # noqa: F821
+    finally:
+        X1131[0] = True
+    got = "legal" if Pg is not None else "error"
+    line_ = "   %s: %s" % (nm_, got)
+    bad_tx = []
+    if Pg is not None:
+        ws = [("HOLDS" if Pg.whole(t_) else "FAILS") for t_, _ in tx_]
+        bad_tx = [(t_, w_) for (t_, w_), g_ in zip(tx_, ws) if g_ != w_]
+        line_ += " " + "; ".join("%s %s" % (t_, g_) for (t_, _), g_ in zip(tx_, ws))
+    else:
+        line_ += " (%s)" % (err or "")[:130]
+    print(line_)
+    if got != want or bad_tx or (err or "").startswith("CRASH"):
+        rd_bad.append((nm_, want, got, bad_tx))
+check("READINGS1131", not rd_bad, "%d readings run; not as stated: %s" % (len(READ1131), rd_bad or "none"))   # noqa: F821
+
+unit1131("SUCCESSOR1131", "every in-force model re-run: predfold1130 in full (its SUCCESSOR1130 re-runs predfix114 "
+         "and the 24 before it); each red DECLARED in predfold1131_succ_decl.tsv by predfix90's `red_key10` key (the "
+         "red's own FAIL line), list literals read as sets (predfold1130's CANON1130); a traceback never")
+DECLF1131 = os.path.join(HERE1131, "predfold1131_succ_decl.tsv")
+SD1131 = {}
+if os.path.exists(DECLF1131):
+    for l_ in builtins.open(DECLF1131, encoding="utf-8").read().split("\n"):
+        if l_ and not l_.startswith("#"):
+            m_, r_, cls_, why_, key_ = l_.split("\t", 4)
+            SD1131.setdefault(m_, {})[r_] = (cls_, key_, why_)
+if s1131("s14") and SD1131:
+    _pm = sorted(SD1131)[0]
+    _pr = sorted(SD1131[_pm])[0]
+    SD1131[_pm][_pr] = (SD1131[_pm][_pr][0], SD1131[_pm][_pr][1] + " planted", SD1131[_pm][_pr][2])
+SCR1131 = os.environ.get("PREDFOLD1131_SUCCDIR", "")
+RD1131 = os.environ.get("PREDFOLD1131_READDUMP") == "1"
+sc_bad, sc_seen, sc_outs = [], [], {}
+if not LIGHT1131 or RD1131:
+    SUB1131 = os.path.join(SCR1131, "p1130")
+    if not SCR1131 or not os.path.isdir(SCR1131):
+        sc_bad.append(("PREDFOLD1131_SUCCDIR", SCR1131, "NOT A DIRECTORY"))
+    elif not RD1131 and os.listdir(SCR1131):
+        sc_bad.append(("PREDFOLD1131_SUCCDIR", SCR1131, "NOT EMPTY (a stale dump is read as a model)"))
+    elif not RD1131:
+        os.mkdir(SUB1131)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(PREFIX1131 + ("PREDFOLD1131_",))}
+        env["PREDFOLD1130_SUCCDIR"] = SUB1131
+        o_ = subprocess.run([sys.executable, "-I", "-B", P1130], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, env=env, timeout=13500).stdout
+        builtins.open(os.path.join(SCR1131, "predfold1130.out"), "w", encoding="utf-8").write(o_)
+    if os.path.isdir(SCR1131) and os.path.exists(os.path.join(SCR1131, "predfold1130.out")):
+        sc_outs["predfold1130"] = builtins.open(os.path.join(SCR1131, "predfold1130.out"), encoding="utf-8").read()
+    for mname, out in sorted(sc_outs.items()):
+        lines_ = out.rstrip("\n").split("\n")
+        last = lines_[-1]
+        mm = re.match(r"%s_model: (\d+) checks, (\d+) failed(?: \(([^)]*)\))?$" % mname, last)
+        reds = {}
+        if mm and not any(x_.startswith("Traceback") for x_ in lines_):
+            for r in [x_.strip() for x_ in (mm.group(3) or "").split(",") if x_.strip()]:
+                fl_ = next((l_ for l_ in lines_ if l_.startswith("FAIL %s:" % r)), "")
+                c_, k_ = red_key10(r, lines_, fl_)           # noqa: F821
+                reds[r] = (c_, canon1130(k_))                # noqa: F821
+        else:
+            reds["TRACEBACK"] = ("TRACEBACK", last)
+        decl = SD1131.get(mname, {})
+        print("   %-13s last line: %s" % (mname, last[:150]))
+        for r, (cls_, key_) in sorted(reds.items()):
+            sc_seen.append((mname, r, cls_, key_))
+            d_ = decl.get(r)
+            if cls_ == "TRACEBACK" or d_ is None or d_[1] != key_:
+                sc_bad.append((mname, r, "UNDECLARED" if d_ is None else ("KEY CHANGED" if cls_ != "TRACEBACK" else cls_)))
+        for r in sorted(set(decl) - set(reds)):
+            sc_bad.append((mname, r, "DECLARED, NOW GREEN"))
+    WD1131 = os.environ.get("PREDFOLD1131_WRITEDECL", "")
+    if WD1131:
+        with builtins.open(WD1131, "w", encoding="utf-8") as fh:
+            fh.write("# model\tred\tclass\twhy\tkey (red_key10 under CANON1130: the red's own FAIL line text, list "
+                     "literals sorted)\n")
+            for mname, r, cls_, key_ in sc_seen:
+                fh.write("%s\t%s\t%s\t%s\t%s\n" % (mname, r, cls_, SD1131.get(mname, {}).get(r, ("", "", "WHY?"))[2], key_))
+    for x_ in sc_bad:
+        print("   NOT AS DECLARED %s %s: %s" % x_)
+    check("SUCCESSOR1131", len(sc_outs) == 1 and not sc_bad, "%d model read (predfold1130, which reads the 25 "   # noqa: F821
+          "before it), %d reds, each against its declared key (%d declared): %s" % (
+              len(sc_outs), len(sc_seen), sum(len(v) for v in SD1131.values()), sc_bad or "all as declared"))
+else:
+    print("   LIGHT: SUCCESSOR1131 not run")
+
+PLANTS1131 = {"s1": "RULE1131", "s2": "RULE1131", "s3": "RULE1131", "s4": "RULE1131", "s5": "RULE1131",
+              "s6": "RULE1131", "s7": "CENSUS1131", "s8": "SWEEP1131", "s9": "ERRSWEEP1131", "s10": "SPELL1131",
+              "s11": "QUOTES1131", "s12": "TAGS1131", "s13": "READINGS1131", "s14": "SUCCESSOR1131"}
+if SAB1131 == "all":
+    caught = []
+    for q_, tgt in sorted(PLANTS1131.items(), key=lambda kv: int(kv[0][1:])):
+        env = dict(os.environ, PREDFOLD1131_SABOTAGE=q_, PREDFOLD1131_LIGHT="1")
+        if q_ == "s14":
+            env["PREDFOLD1131_READDUMP"] = "1"
+        o_ = subprocess.run([sys.executable, "-I", "-B", MY1131], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, env=env, timeout=3000)
+        fl = [l_ for l_ in o_.stdout.split("\n") if l_.startswith("FAIL ")]
+        ok_ = o_.returncode != 0 and any(l_.startswith("FAIL %s:" % tgt) for l_ in fl) and "Traceback" not in o_.stdout
+        caught.append((q_, tgt, ok_))
+        print("   PLANT %s -> %s: %s; FAIL lines: %s" % (q_, tgt, "CAUGHT" if ok_ else "NOT CAUGHT",
+                                                       [l_[:90] for l_ in fl]))
+    check("PLANTS1131", all(c_[2] for c_ in caught), "%d plants, caught %d" % (len(caught), sum(c_[2] for c_ in caught)))   # noqa: F821
+
+failed1131 = [n_ for n_, ok_ in RESULTS if not ok_]          # noqa: F821
+print("predfold1131_model: %d checks, %d failed%s" % (len(RESULTS), len(failed1131),   # noqa: F821
+                                                    (" (%s)" % ", ".join(failed1131)) if failed1131 else ""))
+sys.exit(1 if failed1131 else 0)
