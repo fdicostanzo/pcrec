@@ -13175,3 +13175,21 @@ explicit label mentioned twice (the manager's reading: yes, by his principle "on
 it is spelled"; said in the question as "the same warning would be wanted for a label mentioned twice"; to be
 printed as a reading); the message's text (the manager's reading: it names the array form, `all(@A.h, <5)`).
 Sent to lane predfold1130 as R-2.
+
+### 2026-11-28 OWNER, DISCUSSION and a PROPOSAL on reference-call-mark (NOT answered): "mark the argument"; "We need: 1. a symbol argument 2. a label reference argument"
+tags: core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/label-variables core/operators/bindings/label-kinds
+His words, verbatim: "reference-call-mark: the problem with our current set up is that you can't take a reference
+to a label or take only a part of a pattern. The second problem is probably ok but not the first.
+
+You have to mark the argument not the call or
+The binding  as they may be mixed. We have a label arg which would be the right mark except that it takes a
+symbol for later setting.
+We need:
+1. a symbol argument (currently a:)
+2. a label reference argument"
+Class: DISCUSSION with a PROPOSAL (the two kinds he lists); NOT a ruling on reference-call-mark as asked (a mark
+at the call or none). Statements of his in it: (1) an OBSERVATION: today one cannot take a reference to a label,
+nor take only a part of a pattern; the second "is probably ok but not the first"; (2) the mark belongs on the
+ARGUMENT, not on the call or the binding, "as they may be mixed"; (3) the existing label argument (`a:`) "would be
+the right mark except that it takes a symbol for later setting"; (4) PROPOSAL: two kinds are needed, a symbol
+argument (today's `a:`) and a label reference argument. Spellings are placeholders.
