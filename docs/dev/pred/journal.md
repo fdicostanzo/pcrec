@@ -1429,3 +1429,10 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   launched over 0e9b4366c..1afeaa30c; draft expected under scratch/crit-predfold1131/. sent-over-body-label closed
   as decided by his words (MANAGER record entry). To tell or ask him: `$a` on a symbol in its body (my reading:
   legal); omitted symbol argument (waits).
+- Review r115 draft back (24 findings in 19 items; one answer-level: `hits.g`, `occurrences.n` still printed
+  legal). All accepted; dispositions at scratch/crit-predfold1131/dispositions.md and a MANAGER record entry.
+  Coordinator stopped. Fix lane predfix115 (opus) launched from 7fd1c4f03; it files the review. Owner questions
+  from the review, asked one per turn: symbol-through-call, two caller names on one level, gate-beside-optional,
+  the warning's count. Answers go to the lane as R-n. After the lane: merge, three checks, P-38 to main, with the
+  two process lines (examples lens greps every use of a reclassified construct; spelling census over every
+  non-quote line).
