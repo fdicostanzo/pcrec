@@ -13391,3 +13391,21 @@ lose otherwise?" answered to him: nothing; a binding that uses the call exports 
 The manager's readings, for the fix lane to test: `W(l=, v) := /<${[l = v]}>/`, `W(x=, A) & (W.l.h: <5)` is the
 same error, naming `x.h`; argument-level-names' "named `p` in the body ... `B.p.h`" is about a label the body
 WROTE with its own name and is unchanged. Sent to lane predfix115 as R-1.
+
+### 2026-11-28 OWNER RULING — two-caller-names: "both legal"
+tags: core/operators/bindings/label-variables core/labels/rule/gates core/labels/rule/argument-place core/labels/rule/one-path
+His words, verbatim: "two-caller-names: both legal"
+Class: RULING (asked with the slug). The asked statement: "When a body puts its symbol directly on a placed
+argument, the caller has two names for the same place. Are both readable?" with `A := /(?<h>\d)/`,
+`W(l=, v) := /<${[l = v]}>/`, `W(x=, A) & (x.h: < 5)`, `W(x=, A) & (A.h: < 5)`. The reading he chose, as asked:
+"Both legal. `x` and `A` are two caller-side names for one place. There is one path to `h`, so nothing is
+ambiguous."; under it, as asked: "two new legal lines. The rule becomes: a symbol adds a caller-side name and
+never removes one." The manager's run told with it (python3 -I `re`, `<(?P<h>\d)>` under 5; scratch
+pred/twonames.out), pasted:
+WHOLE [('<3>', True), ('<7>', False)]
+SEARCHED ('<3>', 4)
+FIND-ALL [('<3>', 0), ('<4>', 8)]
+It settles review r115 GRID-2 for a symbol beside a shorthand. The manager's readings, for the lane to test: the
+same holds beside a label the caller wrote, `W(x=, [a = A])` (`x.h` and `a.h` legal, `A.h` the error it already
+is); one-path counts the place once (two names, one level; his earlier `z.x` remark, parked with the chain, said
+the same of a chain). Sent to lane predfix115 as R-2.
