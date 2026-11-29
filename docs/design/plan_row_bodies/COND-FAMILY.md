@@ -13491,3 +13491,13 @@ intersected first then the result (nothing) be sent to any case?"
 Class: LEAN ("inclined to agree" with the body as the definition), with a question on the row
 `any_case(/[a-z]x/ & /[A-Z]x/)` (native: nothing matches; the body: `ax` and `AX` hold, "each side takes the flag
 first"). NOT a ruling.
+
+### 2026-11-28 OWNER, a STATEMENT of his model on any-case-body: an argument is resolved before it reaches the body; macros are "more like functions with local scope"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/operators/bindings core/labels/rule/gates
+His words, verbatim: "Hold up. A "macro" like B(A) := ... resolves the expression sent to it for A doesn't it? A is a
+single regex when it gets to Bs scope.
+We call them macros but in my mind they were more like functions with local scope etc. Otherwise these macros are
+just building up giant literal expressions then resolving all at once."
+Class: a STATEMENT OF PRINCIPLE in his words, put as a question to the manager ("doesn't it?"); NOT a ruling on
+any-case-body. It bears on the ruled flags-in-filter ("the sides take the flags first") and is to be checked
+against the record before anything is concluded.
