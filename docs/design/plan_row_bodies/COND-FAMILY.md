@@ -13483,3 +13483,11 @@ SYM FIND-ALL [('3', 0), ('2', 4)]
 NOT asked, stays an open cell: a name both sides of `&` set, sent as a reference (GRID-3 (d): by the sentence, a
 plain-read body gets the ambiguous-reference error and a group-question body is legal; WHERE the error is
 reported is the manager's reading: at the call). NOT FOLDED: the next fold.
+
+### 2026-11-28 OWNER, a LEAN and a question on any-case-body (NOT answered): "inclined to agree but explain last row"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/filters/and
+His words, verbatim: "any-case-body: inclined to agree but explain last row in table. Wouldn't the two literals be
+intersected first then the result (nothing) be sent to any case?"
+Class: LEAN ("inclined to agree" with the body as the definition), with a question on the row
+`any_case(/[a-z]x/ & /[A-Z]x/)` (native: nothing matches; the body: `ax` and `AX` hold, "each side takes the flag
+first"). NOT a ruling.
