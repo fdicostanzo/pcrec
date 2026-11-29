@@ -13541,3 +13541,58 @@ ruled filter-only) is an error at the place; (3) where an operation on patterns 
 compile-time limitation, stated as such (his example: an outward-looking `\b` at the edge of a filter side), not
 a reason to give the operation a different meaning; so the manager's cost notes are implementation limits (line
 4 of the five), not semantics.
+
+### 2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/diagnostics/warnings core/operators/bindings core/filters/complement
+His words, verbatim: "resolve-then-insert: yes."
+Class: RULING (asked with the slug; "Is that it?"). The five lines as put to him, quoted:
+"1. A macro's pattern argument and a hole's expression each resolve to one pattern in their own environment, and
+that pattern is sent or placed.
+2. An explicit `i` around the place applies to that pattern: PCRE's rule where it is regex text, and widening by
+case where it is the result of `&` or `~`. A flag the pattern writes for itself still wins.
+3. This replaces "each side takes the flag first" (2026-11-19), and the warning that went with it is withdrawn.
+4. Where an operation cannot yield a pattern, it is a compile error naming the limitation.
+5. `any_case(rx) := /(?i:${[(=) = rx]})/` is the definition, and the native is dropped."
+Told with them: "For a pattern that is regex text, that is PCRE's rule, lookarounds included. So `(?i)` over an
+inserted `/x(?!ab)../` refuses `xab`, as PCRE would."; "an `&` under an explicit `i` whose sides are not regular
+cannot be formed into one pattern, so it is a compile error."; the surprise told earlier: under `i`,
+`/[abAB]{2}/ & ~/ab/` holds on `ab` ("The exclusion is resolved case-sensitively and the widening brings it back.
+To exclude it in every case, the writer puts the flag inside the complement."). His principle entries above stand
+with it (one rule for macros and holes; what cannot be placed is an error; a limitation is a compile issue).
+It REVERSES flags-in-filter (2026-11-19, "the environment of the hole sets the default options for the expression
+inside") for `&` and complements, WITHDRAWS the `pcrec.flags.filter` warning, CLOSES any-case-body (the body is
+the definition; the 2026-11-15 "primitive for now" ends), and leaves hole-flags (2026-11-22) standing (an explicit
+`i` is the only flag that reaches a placed pattern; weak defaults belong to the file a literal is written in).
+The manager's runs (python3 -I `re`, brute force over re-casings; scratch pred/resolvefirst.out and
+pred/resolvecost.out), pasted. "result-first" is the ruled reading, "sides-first" the reversed one:
+row3 [a-z]x & [A-Z]x
+   ax    result-first False sides-first True
+   AX    result-first False sides-first True
+   Ax    result-first False sides-first True
+row2 [abAB]{2} & ~ab
+   aB    result-first True  sides-first False
+   ab    result-first True  sides-first False
+   AB    result-first True  sides-first False
+   aa    result-first True  sides-first True
+[a-z]+ & ~[A-Z]+
+   blah  result-first True  sides-first False
+   BLAH  result-first True  sides-first False
+   Blah  result-first True  sides-first False
+[a-z]+ & b.*
+   blah  result-first True  sides-first True
+   BLAH  result-first True  sides-first True
+   xlah  result-first False sides-first False
+row1 (?i:(?-i:ho)) [('ho', True), ('HO', False), ('Ho', False)]
+concat/alt/star/class  texts 781, flag-in-text differs from widened-result on 0 []
+backreference          texts 781, flag-in-text differs from widened-result on 0 []
+negative lookahead     texts 781, flag-in-text differs from widened-result on 4 ['xab', 'xaB', 'xAb', 'xAB']
+positive lookahead     texts 781, flag-in-text differs from widened-result on 0 []
+The manager's readings, for the fold to test: "widening by case" is: a text holds iff some re-casing of it is a
+member of the resolved result; "regular" for line 4 is: every side of the `&`/`~` has an automaton (no
+backreference, no test on a label's value, no lookaround whose content prevents it); the error of line 4 is raised
+only under an explicit `i` or `-i` around the place; a binding of an `&` used in a hole follows the same rule (the
+printed lines "Bound in a library", "Written in the hole" keep their answers); labels inside a widened result keep
+the stretch's own text. An error in what the manager told him, corrected in the same hour and recorded here: "a
+hole holding a plain regex with no `&` and no complement gives the same answers either way" was FALSE for a
+negative lookahead (four texts of 781, the run above).
+NOT FOLDED: the next fold lane.
