@@ -94,6 +94,9 @@ def _refheads1132(binds):
     return out
 
 
+INLINED1132 = set()
+
+
 def ref1132(expr, binds):
     """inline each call `f(ARG)` of a one-reference macro where ARG is a path or f's body passes its reference on."""
     heads = _refheads1132(binds)
@@ -112,6 +115,7 @@ def ref1132(expr, binds):
                     continue
                 new = re.sub(r"(?<![\w.])([@$]?)%s(?![\w(])" % re.escape(p), lambda mm: mm.group(1) + arg, body)
                 expr = expr[:m.start()] + new + expr[j:]
+                INLINED1132.add(name)
                 changed = True
                 break
             if changed:
@@ -127,7 +131,11 @@ _PROG1132 = prog                                             # noqa: F821  predf
 def prog(expr, binds=(), **opts):                            # noqa: F811
     if not X1132[0]:
         return _PROG1132(expr, list(binds), **opts)
-    return _PROG1132(ref1132(expr, list(binds)), list(binds), **opts)
+    INLINED1132.clear()
+    e2 = ref1132(expr, list(binds))
+    keep = [b for b in binds if not (_refheads1132([b]) and list(_refheads1132([b]))[0] in INLINED1132
+                                     and not re.search(r"(?<![\w.$@])%s\(" % re.escape(list(_refheads1132([b]))[0]), e2))]
+    return _PROG1132(e2, keep, **opts)
 
 
 # ================================================================== RESOLVE1132: resolve-then-insert
@@ -164,7 +172,11 @@ def _lit1132(t):
     t = t.strip()
     m = re.fullmatch(r"/(.*)/", t, re.S)
     if m:
-        return m.group(1)
+        src = m.group(1)
+        mm = re.match(r"\(\?(-?i)\)", src)
+        if mm and "(?" not in src[mm.end():]:         # a leading flag of the literal's own: scoped to the literal
+            src = "(?%s:%s)" % (mm.group(1), src[mm.end():])
+        return src
     m = re.fullmatch(r'"((?:[^"\\]|\\.)*)"', t)
     if m:
         return re.escape(m.group(1))
@@ -353,7 +365,7 @@ def place1132(prog_, binds, prog_i, mode):
 def place_line1132(tail):
     """(program, binds, prog_i) from a printed line's tail: `PROG` [in a program file opening `@options(i)`],
     NAME := `BODY` [in a library file that sets nothing | in a weakly insensitive library]."""
-    m = re.match(r"\s*\((?:the candidate body on )?`([^`]*)`", tail)
+    m = re.match(r"\s*\((?:the (?:candidate )?body on )?`([^`]*)`", tail)
     if not m:
         raise _err1132("unparsed", "no program")
     rest = tail[m.end():]
