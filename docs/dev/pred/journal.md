@@ -1448,3 +1448,10 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   critic-skill line.
 - Main restored its CLAUDE.md (byte-identical; tree clean). Owner RULED settings-counted-where-set; recorded; not
   folded (next fold, with r115's PLAN items GENERAL-3+GRID-5, GENERAL-6). wake.md rewritten.
+- Night rulings recorded: reference-forms; resolve-then-insert (five lines; REVERSES flags-in-filter of 2026-11-19
+  for `&`/`~`, withdraws the flags.filter warning, makes `any_case` its body, closes any-case-body) after his
+  model statements (macros are functions with local scope; one rule for macros and holes). Three items dropped
+  from the queue as already answered by the record (omitted symbol; `!A`; lookbehind). Fold lane predfold1132
+  (opus) launched from af66eb13a: settings-counted-where-set, reference-forms, resolve-then-insert, plus r115
+  PLAN units (A) one sentence for a level, (B) the last placement once. Then: ask main for r116, critic round,
+  fix lane, P-40.
