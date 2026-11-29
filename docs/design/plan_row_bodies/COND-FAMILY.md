@@ -13459,3 +13459,27 @@ The manager's readings, for the fold to test: the same count for a symbol a body
 settings where they are set; the index `A.d[2]` over `twice(A)` is the second placement.
 NOT FOLDED: the next fold, with review r115's PLAN items (one defining sentence for a level and its sides; "the
 last placement" stated once).
+
+### 2026-11-28 OWNER RULING — reference-forms: "agree with lean and sentence" (a reference argument is anything a plain read could name at that point)
+tags: core/operators/bindings/reference-call core/operators/bindings/reference core/operators/bindings/label-variables core/labels/rule/forwarded-place
+His words, verbatim: "reference-forms: agree with lean and sentence"
+Class: RULING (asked with the slug). THE SENTENCE, quoted: "a reference argument is anything a plain read could
+name at that point." The three lines as asked, quoted: "1. **A path is a reference.** `small(d.year)` sends the
+label the path reaches, by the caller's ordinary path rules. A path that is an error as a read is the same error
+here. 2. **A reference can be passed on.** Inside `R2`, the parameter `n` stands for the caller's label, so
+`big(n)` sends that same label one call further. Wrappers around wrappers are the library's normal shape. 3. **A
+symbol's name is a label.** After `S(x=)`, the caller's `x` is a label like one it wrote itself, so `big(x)` is
+legal. If the symbol was declined there is no name to send." The programs: `big(=n) := (n: > 1)`,
+`small(=n) := (n: < 2100)`, `S(a=) := [a = digit] & (a: < 5)`; `[d = isodate] & small(d.year)`;
+`R2(=n) := big(n)`, `[d = digit] & R2(d)`; `S(x=) & big(x)`. It settles review r115 GRID-3 (a), (b), (c).
+The manager's runs (python3 -I `re`; scratch pred/refforms.out; the path line is the run pasted at
+reference-call-mark, same pattern and test), pasted:
+FWD WHOLE [('3', True), ('1', False)]
+FWD SEARCHED ('3', 2)
+FWD FIND-ALL [('3', 0), ('2', 4)]
+SYM WHOLE [('3', True), ('1', False), ('7', False)]
+SYM SEARCHED ('3', 4)
+SYM FIND-ALL [('3', 0), ('2', 4)]
+NOT asked, stays an open cell: a name both sides of `&` set, sent as a reference (GRID-3 (d): by the sentence, a
+plain-read body gets the ambiguous-reference error and a group-question body is legal; WHERE the error is
+reported is the manager's reading: at the call). NOT FOLDED: the next fold.
