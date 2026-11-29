@@ -13524,3 +13524,20 @@ His words, verbatim: "resolve-then-insert: leaning to proposal as you wrote but 
 Eg you say & needs to be resolved but all of expression in hole need to be resolved"
 Class: LEAN (toward the five lines as written), with a request: explain the cost; his point, that everything in
 the hole is resolved, not only an `&`. NOT a ruling.
+
+### 2026-11-28 OWNER, a STATEMENT OF PRINCIPLE on resolve-then-insert: a macro's pattern argument and a hole alike resolve to a pattern, and that pattern is sent or placed; what cannot be placed is an error; an operation that yields no pattern is "a different issue", a compile-time limitation
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/operators/bindings core/filters/complement core/filters/operand-context
+His words, verbatim: "The rules I'm talking about are true for macros as well as holes. A macro taking a pattern
+argument resolves to a pattern and that pattern is sent to the macro. A hole is the same. If the pattern can't be
+placed in the hole (eg a complement pattern) then that's an error.
+That's why I'm not understanding your comments about various expressions. If the result of two patterns by an
+operation does not result in another pattern then that's a different issue. For instance I know word boundaries
+\b cannot be at pattern edges for the filter side. That's a limitation and should be a compile issue."
+Class: a STATEMENT OF PRINCIPLE in his words (the model behind his proposal), answering the manager's cost
+explanation; not yet a "yes" to the five lines of resolve-then-insert. The manager's reading, put back to him:
+(1) one rule for a macro's pattern argument and for a hole: the expression resolves to ONE pattern and that
+pattern is what the body or the hole receives; (2) a result that cannot be placed (a lone complement: already
+ruled filter-only) is an error at the place; (3) where an operation on patterns cannot yield a pattern, that is a
+compile-time limitation, stated as such (his example: an outward-looking `\b` at the edge of a filter side), not
+a reason to give the operation a different meaning; so the manager's cost notes are implementation limits (line
+4 of the five), not semantics.
