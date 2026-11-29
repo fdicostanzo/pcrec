@@ -482,33 +482,14 @@ From outside, a part used alone: modes: a compile error (`X2 & (X2.h: <5)`, A :=
 Every crossing into another definition's text (a binding used, a macro called, a parameter placed) is a gate: one step, never skipped, named by the label written on it, else by its own name.
 needs: core/labels/rule/paths
 see: core/labels/rule/one-path core/labels/rule/alone-as-middle core/labels/rule/argument-place core/labels/rule/stacked-chain core/labels/rule/kinds core/labels/export/export-list
-- His words: "label-names-gate: yes all five", on:
-  "1. Every crossing from one definition's text into another (a binding used, a macro called, a parameter placed)
-  is a gate. A gate is one step of the path and is never skipped.
-  2. The gate's name is the label written directly on it (`dd`). Where none is written, it is the thing's own name
-  (`rx`, `Q`, `B`).
-  3. Only a label over text written right there may be skipped. In `[a = /${..}xx/]`, the label `a` sits over a
-  literal, so the reader of that line can see what is under it.
-  4. So your example needs `a.dd.g` or `dd.g`. A bare `a.g` is an error naming both.
-  5. An export list is still the way to flatten on purpose: `[(=) = rx]` lifts the labels up, and then `a.g` is
-  legal." His example: A := `[g = digit]`, `B(rx) := [a = /${[dd = rx]}xx/] & (a.g: <7)`, `B(A)` (run with `/\d/`).
-- Skippable: a label over text written in place (a literal, a sequence, a parenthesised composition: in
-  `[n = (P SEQ Q)]` the gates are P and Q, `n.Q.d` the read, core/labels/rule/alone-as-middle; the manager's
-  reading, run). Stacked labels are ordered steps (his correction, core/labels/rule): the label written directly on
-  the crossing is the gate; one above it sits over text in place and may be skipped: over `[n = [m = P]]`, `n.m.d`
-  and `m.d` read P's `d`, `n.d` skips the gate `m` (core/labels/rule/stacked-chain); `[n = (Q)]`, `n.d` names Q's.
-- His words: "argument-level-names, to confirm: yes to the table", on the rule sentence "a label written directly on
-  a use of a binding, a macro call or a parameter sets that level's name and never adds a level" and its four rows
-  (the lines "One level ..." below; `B(A)`'s caller read `A.h` is core/labels/rule/argument-place's). An argument
-  is the thing placed at the parameter: one crossing, a name on each side; to send a level, the caller uses a
-  binding or a second label (as asked; `M([x = [date = isodate]])` gives the body `rx.date.year`, a reading, run:
-  the details entry of core/labels/rule/argument-place).
-- A gate named only by the thing's own name is named inside the text that writes it; from outside it is a wall
-  (rule 6), an unlabelled parameter's place to the caller included (core/labels/rule/argument-place).
+- His words: "label-names-gate: yes all five", on: "1. Every crossing from one definition's text into another (a binding used, a macro called, a parameter placed) is a gate. A gate is one step of the path and is never skipped. 2. The gate's name is the label written directly on it (`dd`). Where none is written, it is the thing's own name (`rx`, `Q`, `B`). 3. Only a label over text written right there may be skipped. In `[a = /${..}xx/]`, the label `a` sits over a literal, so the reader of that line can see what is under it. 4. So your example needs `a.dd.g` or `dd.g`. A bare `a.g` is an error naming both. 5. An export list is still the way to flatten on purpose: `[(=) = rx]` lifts the labels up, and then `a.g` is legal." His example: A := `[g = digit]`, `B(rx) := [a = /${[dd = rx]}xx/] & (a.g: <7)`, `B(A)` (run with `/\d/`).
+- Skippable: a label over text written in place (a literal, a sequence, a parenthesised composition: in `[n = (P SEQ Q)]` the gates are P and Q, `n.Q.d` the read, core/labels/rule/alone-as-middle; the manager's reading, run). Stacked labels are ordered steps (his correction, core/labels/rule): the label written directly on the crossing is the gate; one above it sits over text in place and may be skipped: over `[n = [m = P]]`, `n.m.d` and `m.d` read P's `d`, `n.d` skips the gate `m` (core/labels/rule/stacked-chain); `[n = (Q)]`, `n.d` names Q's.
+- His words: "argument-level-names, to confirm: yes to the table", on the rule sentence "a label written directly on a use of a binding, a macro call or a parameter sets that level's name and never adds a level" and its four rows (the lines "One level ..." below; `B(A)`'s caller read `A.h` is core/labels/rule/argument-place's). An argument is the thing placed at the parameter: one crossing, one level (its names: the next bullet); to send a level, the caller uses a binding or a second label (as asked; `M([x = [date = isodate]])` gives the body `rx.date.year`, a reading, run: the details entry of core/labels/rule/argument-place).
+- A LEVEL AND ITS NAMES (the manager's assembly of the rulings it cites: argument-level-names, symbol-two-names, symbol-through-call, two-caller-names, group-over-hole; not his words): every crossing between two texts is ONE level, a gate. Its two SIDES are the body's text, with every path that enters it through the call, and the caller's text, with the paths of its users; the argument stays the caller's text. Each side names the level by its own means: the label it writes directly on the crossing, else the default name (the binding's or macro's name, inside a body the parameter's name, for a symbol the name the caller sends, for a reference the caller's label); every such name opens that same level and none is a step under another ("a symbol adds a caller-side name and never removes one", two-caller-names); a named group exactly around a hole is the label written on that crossing (group-over-hole). Only a label over text in place adds a level, and it may be skipped.
+- A gate named only by the thing's own name is named inside the text that writes it; from outside it is a wall (rule 6), an unlabelled parameter's place to the caller included (core/labels/rule/argument-place).
 - A list is the door: the step it makes has no name and is passed (core/labels/rule/argument-door).
 - His words "the sentence": "a read never reaches a setting by passing a gate" (core/labels/rule/gate-beside-optional).
-- The refusal names every way in, line 4's "naming both": the full path and, where the gate is a label of the
-  reader's own text, the read that starts at it (its wording the manager's call).
+- The refusal names every way in, line 4's "naming both": the full path and, where the gate is a label of the reader's own text, the read that starts at it (its wording the manager's call).
 His example: modes: a compile error (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[dd = rx]}xx/] & (a.g: <7)`: `a.g`: a `g` sits behind a gate, which is never skipped: write `a.dd.g` or `dd.g` (a compile error, label-names-gate))
 His example, the full path: WHOLE `3xx` HOLDS, `8xx` FAILS / SEARCHED `8xx 3xx` `3xx`@4 / FIND-ALL `3xx 8xx 4xx` [`3xx`@0, `4xx`@8] (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[dd = rx]}xx/] & (a.dd.g: <7)`)
 His example, the gate's own name: WHOLE `3xx` HOLDS, `8xx` FAILS / SEARCHED `8xx 3xx` `3xx`@4 / FIND-ALL `3xx 8xx 4xx` [`3xx`@0, `4xx`@8] (`B(A)`, A := `[g = /\d/]`, B(rx) := `[a = /${[dd = rx]}xx/] & (dd.g: <7)`)
@@ -744,9 +725,8 @@ see: core/labels/rule/kinds core/labels/export core/labels/export/arguments core
   `x.h` of `R(x=, A)` (core/operators/bindings/label-in-argument); a group of an in-place argument, read bare.
 - Inside the body the parameter's name is the place's own (`rx.g`, core/operators/bindings/reference); from the
   caller an unlabelled place is a wall: `B.h` over `/${rx}xx/` is a compile error (core/labels/paths/call-prefix).
-- An argument's place is ONE level with a name on each side, his words: "argument-level-names, to confirm: yes to
-  the table" (core/labels/rule/gates): the body's name (its label, else the parameter's) inside the body and on a
-  path through the call; the caller's (its label on the argument, else the binding's name) in its own text.
+- An argument's place is ONE level, his words: "argument-level-names, to confirm: yes to the table"; its names
+  and its two sides are core/labels/rule/gates's (a level and its names).
   `B([a = A])`: `B.p.h` and `a.h` read A's `h`; `B.p.a.h` and `B.a.h` are compile errors (the last three lines).
 - A labelled place is named by its label only: under `[dd = rx]` the body reads `dd.d`, and `rx.d` is a compile
   error (the manager's derivation from label-names-gate 2 with binding-prefix's "unlabelled uses only", not asked;
@@ -801,7 +781,7 @@ see: core/labels/export core/labels/export/arguments core/labels/paths/shorthand
 - His words: "argument-is-gate: yes all five" (core/labels/rule/argument-place). A
   path that names the call's label is inside the call and reaches the argument only through the body's place, one
   level named `p` there; his words: "argument-level-names, to confirm: yes to the table": a label written on the
-  whole argument sets the caller's name of that level and adds none. `Y.c.p.h` is the full path; `Y.c.a.h` and
+  whole argument is the caller's name of that level (core/labels/rule/gates, a level and its names). `Y.c.p.h` is the full path; `Y.c.a.h` and
   `Y.c.p.a.h` are compile errors; `Y.a.h` stays legal; `Y.c.h` skips the gate `p`.
 - His second sentence: the sender keeps it in by an underscore label, `[_a = A]`, private as any underscore label
   (core/labels/export statement 6).
@@ -1066,10 +1046,17 @@ needs: core/labels/one-rule core/patterns/sequence
   or one label over the composition), never across the bare / sourced line (the manager's restatement, a reading; core/labels/paths/two-sources).
   A read that skips a step to such a name reads it when one full path reaches it (its last mention) and is a
   compile error naming both when two do (same-path-last, core/labels/rule/one-path).
+- THE LAST PLACEMENT, his principle "one rule for a read whichever way it is spelled" (reference-placed-twice), in
+  one sentence (the manager's assembly of the rulings it cites: last-placement, same-path-last,
+  reference-placed-twice, settings-counted-where-set; not his words): every plain read of a name, bare, through a
+  prefix, through a skip that reaches one full path twice, by a symbol's sent name or by a reference argument,
+  reads the setting written last before the read, settings counted where set (core/labels/paths/binding-prefix),
+  unset where that setting's branch or optional was not taken; a group question reads every setting in order;
+  across `&` a plain read is the ambiguous reference. The pieces that use it point here.
 - Across `&` a name both sides surface is an ambiguous reference: a compile error where a condition or a `$`
   references it, not for existing; a part's own label is reached through a label given to the part.
 - A binding's name is a label prefix: `A.h` is h as A surfaces it; through it a group question reads every use, and
-  a plain read with A placed more than once reads the last placement (core/labels/paths/binding-prefix); with ONE
+  a plain read the last placement (above; core/labels/paths/binding-prefix); with ONE
   use it is legal (ruled by default-export: core/labels/paths/one-use-read).
 - A group question over a name both sides of `&` surface reads both sides' settings; only a plain read is the
   ambiguous reference (a reading, run: the line "Across `&`").
@@ -1474,7 +1461,7 @@ needs: core/labels/paths/closed-argument core/labels/export core/principles/labe
 see: core/labels/paths/call-prefix core/labels/paths/two-sources core/holes/bare-condition/nested-scope lib/convention/argument-labels core/labels/rule/kinds
 - His words: "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.", on: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand." The four conditions: core/labels/rule line 3 ("binding-as-label: yes").
 - The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Written out, `B(A)` is `B([A = A])` for every body, for the read through `A.d` (his sentence; the lines "Written out" and "Alone first, written out").
-- Placed twice, or alone and labelled, the caller's shorthand label is set at every spot, each a setting counted where set (core/labels/paths/binding-prefix), under the same-label-twice rules: the last mention in a sequence, the branch taken, across `&` the ambiguous reference (the manager's reading; the lines "Both uses" and "Alone first"); never placed, the never-pass warning (a reading, not run).
+- Placed twice, or alone and labelled, the caller's shorthand label is set at every spot, each a setting counted where set (core/labels/paths/binding-prefix), read by the last placement (core/labels/flow) (the manager's reading; the lines "Both uses" and "Alone first"); never placed, the never-pass warning (a reading, not run).
 - The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label both are refused now, the written one by the place (the line "From outside"); written out, `[pub = B([A = A])]`, the label `A` is the caller's own name of the place's one level: through the call's label `pub.p.h` reads it, by the body's name (the line "From outside, written out"; core/labels/rule/caller-label; argument-level-names).
 - Condition 1: the binding placed more than once in the caller's text: core/labels/paths/binding-prefix (last-placement). Condition 4 counts the caller's own labels: the caller's own `B([a = A])` makes `A.d` a compile error (the line "The caller's label, then the binding's name" of core/labels/ownership).
 - His example 1, `C := B(A) & (A.d: <100)`, B(rx) := `/${rx}xx/`, is legal (core/holes/bare-condition/nested-scope).
@@ -1551,8 +1538,7 @@ see: core/labels/flow core/labels/export
 - It is binding-as-label's shorthand inside one definition (core/labels/rule line 3; condition 1 is the one use).
 - Every program re-spelled under label-reference with a one-use prefix rests on it (the line "One use",
   core/labels/paths/binding-prefix); with several uses a part is labelled to read one but the last (`[aa = A]`, `aa.h`).
-- A reference argument reads the same way, the last placement before the call (reference-placed-twice: "one rule
-  for a read whichever way it is spelled"; core/operators/bindings/reference-call).
+- A reference argument reads the same way (the last placement, core/labels/flow; core/operators/bindings/reference-call).
 
 One use: WHOLE `12` HOLDS, `21` FAILS / SEARCHED `21 12` `12`@3 / FIND-ALL `12 21 10` [`12`@0, `10`@6] (`A & B & (A.h: <2)`, A := `/(?<h>\d)\d/`, B := `/\d(?<h>\d)/`)
 The plain idiom, one use: WHOLE `2025-01-02` HOLDS, `2100-01-02` FAILS / SEARCHED `2100-01-02 2025-03-04` `2025-03-04`@11 / FIND-ALL `2025-01-02 2100-01-02 1999-12-31` [`2025-01-02`@0, `1999-12-31`@22] (`isodate & (isodate.year: < 2100)`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
@@ -2778,7 +2764,7 @@ see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/la
 - His words: "argument-kinds: agree all 8"; lines 1 and 2 as asked: "1. **Direction.** A symbol lets the caller get a label set in the callee. A label reference lets the callee read a label of the caller. 2. **Symbol.** Written `a=` in the head and `x=` at the call, replacing `a:`. The body sets it. The rule that a label under a parameter's name needs the mark carries over." The spellings are his, for the spellings review (core/spellings/placeholders).
 - His words: "symbol-two-names: yes I like that solution. Drop chain until we find a use case"; as asked: "Should a symbol be one label with two names, the parameter's name inside the body and the caller's name (or none) outside, so that a body may read the symbol it sets?" So a body reads its symbol by its own name, declined or not (the line "Read by its body and by the caller"); `$a` and `@a` are uses of it (core/values/reads; the manager's reading, told to him: legal, like `$` on any label; the line "Read with `$` by its body").
 - Two symbols sent one name stay separate inside the body; the caller sees its name set twice and reads the last, as with any label set twice (as asked; the line "Two symbols sent one name").
-- One call placing it twice, or two calls, follow the rules for a label mentioned twice: the plain read the last mention, a group question both settings, the index in order; across `&` the ambiguous reference for the caller's read (the lines below; the manager's readings, run). A body placing its symbol twice gives the caller's name two settings, counted where set (core/labels/paths/binding-prefix; the manager's reading, run: the lines "One call placing it twice").
+- One call placing it twice, or two calls, follow the last placement for the caller's read (core/labels/flow; the index in order, core/labels/paths/binding-prefix) (the lines below; the manager's readings, run). A body placing its symbol twice gives the caller's name two settings, counted where set (core/labels/paths/binding-prefix; the manager's reading, run: the lines "One call placing it twice").
 - "label args are not special by position or requirement. in theory, one could have 2 label args."
 - The rx-text form `(?<:${a}>...)` sets the body's `a` inside and the caller's name outside, like any symbol (the manager's reading, run: the line "The group-name form").
 - A mark at one end without the other, `a=` in the head and a plain argument at the call or the reverse, is a compile error at the call (the fold's reading, from argument-kinds lines 2 and 7, run; the last two lines).
@@ -2826,8 +2812,8 @@ see: parked/ideas/chain-setting core/operators/bindings/symbol-through-call core
 - His words: "two-caller-names: both legal". The reading he chose, as asked: "Both legal. `x` and `A` are two
   caller-side names for one place. There is one path to `h`, so nothing is ambiguous."; the rule, as asked: "a
   symbol adds a caller-side name and never removes one."
-- The place is one level with a name on each side (argument-level-names); on the caller's side it is named by the
-  symbol sent and by the argument's caller name, its label, else the binding's name (core/labels/rule/argument-place).
+- The place is one level (core/labels/rule/gates, a level and its names); on the caller's side both the symbol sent
+  and the argument's caller name name it.
 - The manager's readings told with the ruling (run, the last three lines): beside a label the caller wrote, `x.h`
   and `a.h` are legal and `A.h` is the error it already is; one-path counts the place once (two names, one level;
   no printed program reaches the count, the details entry).
@@ -2930,8 +2916,8 @@ see: core/operators/bindings/reference-call core/holes/bare-condition/bound-cond
 - His words: "param-reference: yes all four."; lines 1, 2 and 4 as asked (line 3: core/operators/bindings/reference-call): "1. **Declared.** A reference parameter is written in the head as the list of labels it needs: `before2100((=year))`, `weekday_of((=year, =month, =day))`. Two references that need the same label rename it in the list, `((y1 = year), (y2 = year))`, as the export list already allows. 2. **Enforced in the body.** The body reads the listed names bare. It cannot place the parameter, because the parameter has no name to place. It can read nothing of the argument that the head did not list."; line 4: "4. **Nothing inferred.** A plain parameter that a body reads and never places, `A(B) := (B.year: < 2100)`, is an error at the definition, and the message names the list form. A plain parameter that the body places and then reads stays legal, as today."
 - His requirement before it: "I dislike the secret change from pattern to reference. Even if it's detectable, I think it should be declared then enforced." The four lines are the rules label-kinds waited for, for users: "the reference kind can be used by natives but stays off limits for users until we see a valid, safe set of rules for it." (core/operators/bindings/label-kinds). The spellings are placeholders.
 - His words: "argument-kinds: agree all 8"; lines 5, 6 and 8 as asked: "5. **Label reference.** Declared `=date` in the head. It names a label already set where the call is written, an explicit label or the automatic label of a placement. The body reads it by the parameter's name, itself or inside by the ordinary path rules, and never places or sets it. 6. **With a list.** `=(=year)` in the head. The body reads the listed names bare and nothing else. This is yesterday's param-reference, respelled from `((=year))`." Line 8: "In a body, `$n` and `@n` read a reference parameter as they read any label." Line 1's list heads are respelled: `before2100(=(=year))`, `weekday_of(=(=year, =month, =day))`, two renamed `=(y1 = year), =(y2 = year)`.
-- The list has the export list's forms (core/labels/export/export-list): `=(=year)`, renamed `=(y1 = year)`, several `=(=year, =month, =day)`. `=date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, the name the body's for the caller's level (a reading).
-- `@date` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last (reference-placed-twice).
+- The list has the export list's forms (core/labels/export/export-list): `=(=year)`, renamed `=(y1 = year)`, several `=(=year, =month, =day)`. `=date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading).
+- `@date` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
 - A body that places or sets the reference is a compile error at the definition (line 5; the last line).
 - Line 4's "reads and never places" is read as: reads in a condition and never places (a path in pattern position places a part: core/labels/paths/placed-part).
 - His words: "reference-example-checked: checked(B) := B & (B.year: < 2100) Originally this was an example in reference but here it's just a pattern arg. The pattern is placed then the year is checked. B.year uses the temp label that's created locally for binding B": line 4's second sentence stands. A body that places a parameter reads its labels through the parameter's name (`B.year`, the local implicit label made where it is placed) or its own label on the place (`dd.d`); a bare `year` is a compile error, his "No gate" (the line "Placed, then read bare"); a gate: core/labels/rule/argument-place.
@@ -2959,7 +2945,7 @@ At the call a label reference is sent plain and names a label the caller has set
 needs: core/operators/bindings/reference
 see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-read
 - His words: "param-reference: yes all four."; line 3 as asked: "3. **Enforced at the call.** The argument must be a name of something the caller has placed: a label, or a binding as the caller used it. Each listed label is read there, by the caller's own path rules, at the point of the call. A pattern written in place, a missing label, a name used twice, or a read before the match is an error at the call."
-- Line 3 AMENDED 2026-11-28 in its one clause "a name used twice", his words: "reference-placed-twice: last placement." and his principle on the manager's sentence: ""so there is one rule for a read whichever way it is spelled" that is the right way to look at it.": a reference argument naming something the caller placed twice reads the last placement written before the call, as a plain read does (core/labels/paths/one-use-read); the rest of line 3 stands (the line "A name used twice").
+- Line 3 AMENDED 2026-11-28 in its one clause "a name used twice", his words: "reference-placed-twice: last placement." and his principle on the manager's sentence: ""so there is one rule for a read whichever way it is spelled" that is the right way to look at it.": a reference argument naming something the caller placed twice reads the last placement written before the call, as a plain read does (core/labels/flow); the rest of line 3 stands (the line "A name used twice").
 - His question, his words: "Wednesday June 12, 1994 Could you use it to match the Wednesday via day of the week. My guess is no because the date follows the Wednesday". Written after both are matched, as a filter over the whole pattern, it is legal (the line "His example, as a filter"); written at the weekday's own spot, before the date, it is the error "a read before the match" (the manager's reading of "at the point of the call", RUN).
 - `weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head `weekday_of(=(=year, =month, =day))` is his placeholder example of a declared reference; the native is planned over three values (lib/planned/standard), the shape the program calls.
 - The frozen draft's worked example has the same shape: the test stands after the whole pattern, joined by `&`.
