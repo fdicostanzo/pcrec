@@ -13517,3 +13517,10 @@ Class: PROPOSAL (his; with a question to the manager, "What disagrees with above
 those of the table shown to him at any-case-body: row one, an argument writing its own `(?-i)` (the inner flag
 wins: the body's column); row two, a complement in the argument, `any_case(/[abAB]{2}/ & ~/ab/)` (`aB` holds: the
 native column); row three, `any_case(/[a-z]x/ & /[A-Z]x/)` (nothing matches: the native column).
+
+### 2026-11-28 OWNER, a LEAN on resolve-then-insert (NOT answered): "leaning to proposal as you wrote but need cost explained"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole
+His words, verbatim: "resolve-then-insert: leaning to proposal as you wrote but need cost explained.
+Eg you say & needs to be resolved but all of expression in hole need to be resolved"
+Class: LEAN (toward the five lines as written), with a request: explain the cost; his point, that everything in
+the hole is resolved, not only an `&`. NOT a ruling.
