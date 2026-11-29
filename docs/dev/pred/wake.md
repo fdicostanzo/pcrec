@@ -1,72 +1,67 @@
 # Predicate-language manager: wake-up brief
 
-Rewritten 2026-11-28 (late), in the eleventh predicate-manager session, WHILE QUESTIONS CONTINUE. Nothing is in
-flight: no lane, no round, no cron, nothing in the box queue. Committed docs win on any disagreement.
+Rewritten 2026-11-28 (evening), in the eleventh predicate-manager session. NOTHING IS IN FLIGHT: no lane, no round,
+no cron, nothing in the box queue. Committed docs win on any disagreement.
 
 ## State
 
-- Branch `lane/pred-rev28` (worktree `worktrees/pred`); pred_doc_lint failed 0; plan-lint and doc-lint green.
-- ON MAIN (merged by main at 0e9b4366c, P-37, pushed): the fold of eleven rulings of 2026-11-28 (lane
-  predfold1129), review r114 (28 findings, all accepted), its fix lane predfix114. Main merged back into the
-  branch. Worktrees predfold1129 and predfix114 are main's to prune. Next free review number: ask main (r115 was
-  next after r114).
-- RULED 2026-11-28 and IN THE DOCUMENTS: reference-example-checked (stands), named-list-body-read,
-  label-names-gate, argument-is-gate (ENDS the strong lean no-path-through-argument; its 40 marks are gone),
-  part-of-argument (lines 1-4; a placed path has no implicit label), last-placement, same-path-last, his
-  correction on stacked labels (ordered, not equal), `[p = [(=) = rx]]` as `[p = rx]`, list-opens-one-step, a list
-  that passes nothing is a compile error, branch-in-loop (error for now; last-pass reading parked).
-- RULED 2026-11-28 and NOT FOLDED: **group-over-hole** ("agree with lean": a group exactly around a hole is the
-  gate's name, as `[g = A]`). A direct fold was tried and taken back: the in-force model predfix114_model.py has
-  the printed reading in its engine (SWEEP114, ERRSWEEP114 red on the moved lines), so it needs a successor
-  model. It goes into the NEXT FOLD LANE (opus) with whatever he answers next. The record entry lists what to
-  fold and two manager's readings to test.
-
-## What paths are now (the documents win)
-
-- Every crossing into another definition (a binding used, a macro called, a parameter placed) is a GATE: one
-  step, never skipped; its name is the label written directly on it, else the thing's own name (an implicit
-  LOCAL label; only for a binding or argument, not for a placed path). Only a label over text written right
-  there may be skipped. Stacked labels are ordered steps. An export list is no step and flattens on purpose; a
-  label under a list cannot be reached from above the list.
-- A plain read reaches the last placement written before it; one-path counts distinct FULL PATHS (the same path
-  twice reads the last; two different paths are an error naming both); group questions read every placement.
+- Branch `lane/pred-rev28` (worktree `worktrees/pred`) = main 85610ad5d plus record/journal commits; pred_doc_lint
+  11309/0; plan-lint and doc-lint green.
+- ON MAIN (pushed): P-37 (0e9b4366c: the morning's eleven rulings, review r114) and P-38 (85610ad5d: the evening's
+  rulings, lanes predfold1130, predfold1131, predfix115, review r115). Worktrees predfold1129, predfix114,
+  predfold1130, predfold1131, predfix115 are main's to prune. Next free review number: r116 (ask main first).
+- RULED 2026-11-28 evening and IN THE DOCUMENTS: group-over-hole (a group exactly around a hole is the gate's
+  name); gate-beside-direct-branch (error) and gate-beside-optional (THE SENTENCE: a read never reaches a setting
+  by passing a gate, per match; sequence and `&` legal, `|` and optional errors); reference-placed-twice (the
+  last; "one rule for a read whichever way it is spelled"); argument-level-names (a label on a use sets the
+  level's name, never adds a level; an argument's place is one level with a name on each side);
+  caller-reads-placed-part (an argument never placed, or only a part placed: reads are errors; path-as-name
+  parked); last-placement-warning (exists, OFF by default); argument-kinds (pattern; symbol `a=` head and call,
+  replacing `a:`; label reference `=date`, with a list `=(=year)`, sent plain; `$` and `@` are uses; array
+  argument parked; line 3 WITHDRAWN); symbol-two-names (the parameter's name inside, the caller's name or none
+  outside; `S(_=)` declines; the chain `[a = b = A]` DROPPED, parked); symbol-through-call (the parameter's name
+  is internal: `S.a` an error); two-caller-names (both legal: a symbol adds a caller-side name, never removes one).
+- RULED and NOT FOLDED: **settings-counted-where-set** (a body placing its argument twice gives the caller's name
+  two settings; plain read the last, group question both, index both, the warning fires). Fold it in the NEXT
+  FOLD LANE with r115's PLAN items: ONE defining sentence for "a level and its names/sides" (stated about nine
+  times; home core/labels/rule/gates), "the last placement" stated once (home core/labels/flow).
+- INCIDENT (closed): the r115 coordinator deleted the main tree's root CLAUDE.md by `rm` over `$(ls glob)`; main
+  restored it; P-39 notice with a proposed critic-skill line. In coordinator prompts say: delete in a scratch
+  clone only by absolute path (`git -C clone rm`, `find clone -delete`).
 
 ## The question queue (one per turn; each carries its DFA category)
 
-1. **gate-beside-direct-branch** (r114 F7), ASKED 2026-11-28 late, unanswered when this was written:
-   `[n = (P | /a(?<d>\d)/)] & (n.d: <5)` is printed legal and reads P's `d` behind its gate. My lean: an error
-   naming `n.P.d`; the writer opens the gate with `[(=) = P]`. Both readings are run (model switch BRANCH114).
-2. TO TELL him (r114): F8 a reference argument placed twice now reads the last by last-placement while
-   reference-call still says an error at the call; F14 a label the caller writes in an argument (`B([a = A])`)
-   makes the body's `rx.g` an error (`rx.a.g`); F10 the caller's shorthand `isodate.year` when the body places
-   only a path (undecided).
-3. Later: a call mark for a reference; `!A` on a consuming pattern as `(?!A)`; a lookbehind spelling; a warning
-   where a read after two placements reaches only the last; F9 (a parameter named like the `rx` module); the
-   parked "declared label interface" and r114 F25-F27 (one stated gate rule, one definition of "inside", one
-   node-by-name table).
-4. Older, from the documents (`scripts/entry -g . -p predicates --state open`): the map's open edges;
+1. Leaving out a symbol argument (today: an error, "never omitted", 2026-11-23; "omitted means `_=`" was told,
+   not ruled; ties to the open rule on omitted arguments/positional).
+2. `!A` on a consuming pattern as `(?!A)`; a lookbehind operator's spelling.
+3. Told, no objection yet (mark stays "the manager's reading"): `$a` on a symbol inside its own body is legal;
+   the warning also covers an explicit label mentioned twice; how the warning is turned on (a spelling).
+4. Reference argument forms left as open cells by r115 GRID-3: a path as the argument (`small(d.year)`), a
+   reference forwarded by a body (`R2(=n) := big(n)`), a symbol's caller name as a reference, `$n` in a value hole.
+5. Older, from the documents (`scripts/entry -g . -p predicates --state open`): the map's open edges;
    export-choice; any-case-body; numbers in a loop; optional-edges; quantified group; default-set members;
-   positional.
+   positional. Parked with triggers: branch-last-pass, declared label interface, chain, array argument,
+   placed-path-name.
 
-## Lessons (mine to keep; rules went to main in P-37 as proposed skill edits)
+## Lessons (mine to keep; rules went to main in P-37/P-38/P-39 as proposed skill edits)
 
-- A "single ruling, direct fold" that MOVES A PRINTED LINE is not direct: the in-force model's sweeps go red and
-  it needs a successor model. Before choosing a direct fold, run the newest model after the edit (2 s); if a
-  sweep reddens, record only and batch the fold into a lane.
-- Tellings: a derived answer I told him was wrong three times today (stacked labels equal; `Y.c.a.h` legal; a
-  label and a list in either order). Derived answers are shown as examples with paths, and I grep the record
-  for a later refinement of any older sentence I lean on.
-- He supplies the deciding premise; state the rule my lean rests on in the question.
-- The hook blocks every `cd X && ...` chain, scratch included: `(cd X && ...)` or absolute paths.
-- Lanes are told to reply to `main` (the launching session's name), not to a lane name.
-- Three pre-delivery checks: `python3 -I scripts/pred_doc_lint.py`, `make -s test-plan-lint`,
-  `make -s test-doc-lint`.
+- A direct fold that MOVES A PRINTED LINE reddens the in-force model: run the newest model after the edit (2 s);
+  if a sweep reddens, record only and batch into a lane.
+- Lanes stall if they end a turn "waiting for an event": the brief says run in the foreground, nothing notifies.
+  Check a quiet lane with `ps` and its scratch logs; nudge with the log's last line.
+- One critic round can cover two folds; late owner answers travel to the FIX lane as R-n (three did).
+- A ruling that reclassifies a construct moves lines outside the diff (`hits.g`): grep every printed use.
+- I told him something as "Run" before running it once (the `anysmall` line); run first, always.
+- When I offer two readings, look for the third ("own label, unset otherwise" at the alternation) and say so.
+- He supplies the unifying premise ("labels are to placements"; "a label sets a level"; direction of symbol vs
+  reference). Bring him the conflict of two rulings as a table, not my derivation.
+- The hook blocks every `cd X && ...`: use `(cd X && ...)` or absolute paths. Lanes reply to `main`.
 
 ## READ, IN THIS ORDER, next session
 
 1. The skill; the memory index to its END.
-2. This file; `from_main.md`; `to_main.md` from P-37.
-3. The record from "2026-11-28 OWNER RULING — reference-example-checked" to the end.
-4. core.md pieces core/labels/rule (gates, paths, one-path, group-node, list-over-label, kinds),
-   core/labels/paths/placed-part; parked branch-last-pass.
+2. This file; `from_main.md`; `to_main.md` from P-38.
+3. The record from "2026-11-28 OWNER RULING — group-over-hole" to the end.
+4. core.md pieces core/labels/rule/gates, one-path, group-node, core/labels/paths/placed-part, binding-prefix,
+   core/operators/bindings/label-variables, reference, reference-call.
 5. `journal.md` from "2026-11-28 — eleventh session".

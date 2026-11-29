@@ -13435,3 +13435,27 @@ The sentence's home is core/labels/rule/gates; one-path's "a full path is always
 (review r115 GENERAL-1). The manager's readings, for the lane to test: the labelled spelling of the optional
 (`[n = (P SEQ [o = /,(?<d>\d)/]?)]`, `n.o.d`) is legal; a loop whose body may run zero times beside a gate is the
 optional's case; "in view" is one-path's visible set. Sent to lane predfix115 as R-3.
+
+### 2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set"
+tags: core/labels/paths/binding-prefix core/labels/paths/warning-count core/labels/paths/call-prefix lib/counting/some core/labels/flow
+His words, verbatim: "settings-counted-where-set: agree counted where set"
+Class: RULING (asked with the slug). The asked statement: "When a body places its argument twice, does the caller's
+name have one setting or two?" with `A := /(?<d>\d)/`, `twice(rx) := rx SEQ "," SEQ rx`, `twice(A) & (A.d: < 5)`,
+`twice(A) & some(@A.d, < 5)`. The reading he chose, as asked: "Counted where set. `twice(A)` places `A` twice, so
+the name has two settings. The plain read reaches the last, the group question sees both, the index counts both,
+and the warning (when turned on) fires for the plain read."; under it, as asked: "two sentences in the documents
+are reworded to count settings, and one new line prints the group question over `twice(A)`." It is his "Labels are
+to placements" applied (quoted to him in the question). It REVISES the reading in binding-prefix ""Placed more
+than once" is counted in the TEXT of the definition the reference is written in, before macros expand" (a
+manager's reading, never ruled), and settles review r115 GENERAL-2 and the open piece warning-count.
+Runs as told to him. The plain read (the same under both readings; told as "the review's run of the same program,
+which matches the printed line"): WHOLE `7,3` holds, `3,7` fails / SEARCHED in `3,7 7,3` finds `7,3` at 4 /
+FIND-ALL in `7,3 3,7 1,2` finds `7,3` at 0 and `1,2` at 8. The group question, counted where set (the manager's
+run of this evening on the same pattern, scratch pred/argkinds.out, the ANY lines pasted at argument-kinds): WHOLE
+`7,3` holds, `3,7` holds, `7,7` fails / SEARCHED in `7,7 5,3` finds `5,3` at 4 / FIND-ALL in `7,3 8,9 1,2` finds
+`7,3` at 0 and `1,2` at 8.
+The manager's readings, for the fold to test: the same count for a symbol a body places twice
+(`D(l=) := /(?<:${l}>\d),(?<:${l}>\d)/`, `D(x=)`: two settings of `x`); for a reference argument, `@n` sees the
+settings where they are set; the index `A.d[2]` over `twice(A)` is the second placement.
+NOT FOLDED: the next fold, with review r115's PLAN items (one defining sentence for a level and its sides; "the
+last placement" stated once).

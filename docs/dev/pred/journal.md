@@ -1446,3 +1446,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   its root CLAUDE.md deleted at 17:57; cause found in the r115 coordinator's transcript (rm over `$(ls glob)` with
   bare names, cwd the main tree); told to main (restore is main's) and to the owner; P-39 notice with a proposed
   critic-skill line.
+- Main restored its CLAUDE.md (byte-identical; tree clean). Owner RULED settings-counted-where-set; recorded; not
+  folded (next fold, with r115's PLAN items GENERAL-3+GRID-5, GENERAL-6). wake.md rewritten.
