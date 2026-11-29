@@ -278,8 +278,8 @@ defined: language
   that one pattern: regex text by PCRE's rule, the result of `&` or `~` widened by case; a flag the argument
   writes for itself wins.
 - The body carries the export list on its spot (lib/convention/argument-labels); the list moves no match.
-- Its stated behaviour, the three rows of the table he answered ("Row one agrees with body column / Row two agrees
-  with native column / Row three agrees with native column."), each a line below:
+- Its stated behaviour, the three rows of the table he answered ("Row one agrees with body column Row two agrees
+  with native column Row three agrees with native column"), each a line below:
 
 | argument | what holds | why |
 |---|---|---|

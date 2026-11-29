@@ -356,6 +356,9 @@ def place1132(prog_, binds, prog_i, mode):
         pre = pre[mm.end():]
     elif pre.endswith("(?i:") and post.startswith(")"):
         flag, pre, post = "i", pre[:-4], post[1:]
+    elif re.match(r"\(\?-?i:", pre) and post.endswith(")"):   # _lit1132's scoping of a leading `(?i)` / `(?-i)`
+        k_ = pre.index(":") + 1
+        flag, pre, post = ("-i" if pre[2] == "-" else "i"), pre[k_:], post[:-1]
     if "(?" in pre or "(?" in post:
         raise _err1132("unparsed", "a flag group elsewhere in the literal: %s" % prog_)
     outer_i = prog_i or flag == "i"
@@ -538,11 +541,17 @@ def printed_lines1132(docs):
     return out
 
 
+def resolve_class1132(pt, tail, bs):
+    """a place RESOLVE1132 judges: `any_case(`, a flagged `&`/`~` place (a flag line), or a hole under a leading explicit
+    flag holding an expression written in place (`/(?i)${/x(?!ab)../}/`)."""
+    return (re.search(r"any_case\(", pt) is not None) or (
+        FLAGTAIL.search(tail) is not None and _amp_place1132([pt] + [b for _, b in bs], bs)) or (   # noqa: F821
+        re.fullmatch(r"/\(\?-?i\)\$\{\s*[/~\[(\"].*\}/", pt) is not None)
+
+
 def judge1132(f, ln, kind, pt, bs, tail, line_, mode_new=True):
     """(verdict, text) of one printed program under this model (mode_new) or the control."""
-    use_resolve = (re.search(r"any_case\(", pt) is not None) or (
-        FLAGTAIL.search(tail) is not None and _amp_place1132([pt] + [b for _, b in bs], bs))   # noqa: F821
-    if use_resolve:
+    if resolve_class1132(pt, tail, bs):
         try:
             p_, b_, pi_ = place_line1132(tail if kind == "three-mode" else tail[len("modes: a compile error "):])
             P = place1132(p_, b_, pi_, "result" if mode_new else "sides")
@@ -626,3 +635,514 @@ if CENSUS1132:
     _cd1132 = {f_: _git8("docs/design/predicates/" + f_, START1132) for f_ in DOCF}   # noqa: F821
     census_print1132(_cd1132, START1132)
     sys.exit(0)
+
+
+# ================================================================== the checks
+RESULTS.clear()                                              # noqa: F821
+DOCS1132 = dict(NOWS)                                        # noqa: F821  the documents at the worktree (the fold)
+OLDDOCS1132 = {f_: _git8("docs/design/predicates/" + f_, START1132) for f_ in DOCF}   # noqa: F821
+
+
+def unit1132(name, what):
+    print("== %s: %s" % (name, what))
+
+
+
+
+def resolve_lines1132(docs):
+    return [r for r in printed_lines1132(docs) if resolve_class1132(r[3], r[5], r[4])]
+
+
+def run_resolve1132(p_, binds, prog_i, mode="result"):
+    try:
+        return place1132(p_, binds, prog_i, mode), None
+    except Resolve1132Error as e:
+        return None, e.args
+
+
+# ================================================================== RULE1132
+# verdicts and texts typed from the RULED WORDS, the record's pasted runs and the manager's readings (never from the
+# documents' answers or the engines): (name, engine, program, binds, "legal"/"error", [(text, HOLDS/FAILS)], a phrase
+# the refusal must carry, (searched subject, found, at) or None, (find-all subject, [(found, at)]) or None).
+TW = ["twice(rx) := rx SEQ \",\" SEQ rx", "A := /(?<d>\\d)/"]
+DX = ["D(l=) := /(?<:${l}>\\d),(?<:${l}>\\d)/"]
+SM1132 = "small(=n) := (n: < 2100)"
+BIG1132 = "big(=n) := (n: > 1)"
+S1_1132 = "S(a=) := [a = /\\d/] & (a: < 5)"
+RULE1132 = [
+    ("R1 the plain read, the record's pasted run", "E", "twice(A) & (A.d: <5)", TW, "legal",
+     [("7,3", "HOLDS"), ("3,7", "FAILS")], "", ("3,7 7,3", "7,3", 4), ("7,3 3,7 1,2", [("7,3", 0), ("1,2", 8)])),
+    ("R1 the group question, both settings, the record's pasted run", "E", "twice(A) & some(@A.d, <5)", TW, "legal",
+     [("7,3", "HOLDS"), ("3,7", "HOLDS"), ("7,7", "FAILS")], "", ("7,7 5,3", "5,3", 4),
+     ("7,3 8,9 1,2", [("7,3", 0), ("1,2", 8)])),
+    ("R1 the manager's reading: `A.d[2]` the second placement", "E", "twice(A) & (A.d[2]: <5)", TW, "legal",
+     [("7,3", "HOLDS"), ("3,7", "FAILS")], "", None, None),
+    ("R1 the index counts both: `A.d[1]` the first", "E", "twice(A) & (A.d[1]: <5)", TW, "legal",
+     [("7,3", "FAILS"), ("3,7", "HOLDS")], "", None, None),
+    ("R1 the manager's reading: a symbol placed twice, the plain read the last", "E", "D(x=) & (x: <5)", DX, "legal",
+     [("7,3", "HOLDS"), ("3,7", "FAILS")], "", None, None),
+    ("R1 the manager's reading: a symbol placed twice, the group question both", "E", "D(x=) & some(@x, <5)", DX,
+     "legal", [("7,3", "HOLDS"), ("3,7", "HOLDS"), ("7,7", "FAILS")], "", None, None),
+    ("R1+R2 the manager's reading: `@n` of a reference sees the settings where set", "E", "twice(A) & anysmall(A.d)",
+     TW + ["anysmall(=n) := some(@n, < 5)"], "legal", [("7,3", "HOLDS"), ("3,7", "HOLDS"), ("7,7", "FAILS")], "", None,
+     None),
+    ("R2 line 1 a path, the record's pasted run (GRID-3 (a))", "E", "[d = isodate] & small(d.year)", [ISO, SM1132],   # noqa: F821
+     "legal", [("1999-01-02", "HOLDS"), ("2200-01-02", "FAILS")], "", ("2200-01-02 1999-01-02", "1999-01-02", 11),
+     ("1999-01-02 2200-01-02 2024-05-06", [("1999-01-02", 0), ("2024-05-06", 22)])),
+    ("R2 line 1 a path that is an error as a read, the same error", "E", "[d = isodate] & small(d.yr)", [ISO, SM1132],   # noqa: F821
+     "error", [], "no label `yr` is reached from `d`", None, None),
+    ("R2 line 2 passed on, the record's pasted FWD run", "E", "[d = digit] & fwd(d)",
+     ["digit := /\\d/", "fwd(=n) := big(n)", BIG1132], "legal", [("3", "HOLDS"), ("1", "FAILS")], "", ("1 3", "3", 2),
+     ("3 1 2", [("3", 0), ("2", 4)])),
+    ("R2 line 3 a symbol's name, the record's pasted SYM run", "E", "S(x=) & big(x)", [S1_1132, BIG1132], "legal",
+     [("3", "HOLDS"), ("1", "FAILS"), ("7", "FAILS")], "", ("1 7 3", "3", 4), ("3 1 2 7", [("3", 0), ("2", 4)])),
+    ("R2 line 3 a declined symbol has no name to send", "E", "S(_=) & big(a)", [S1_1132, BIG1132], "error", [],
+     "not a label set where the call is written", None, None),
+    ("R3 row three, result-first (the record's pasted run)", "R", "/(?i)${C}/", [("C", "/[a-z]x/ & /[A-Z]x/", False)],
+     "legal", [("ax", "FAILS"), ("AX", "FAILS"), ("Ax", "FAILS")], "", None, None),
+    ("R3 row three through any_case (line 5: the body IS the definition)", "R", "any_case(/[a-z]x/ & /[A-Z]x/)", [],
+     "legal", [("ax", "FAILS"), ("AX", "FAILS")], "", None, None),
+    ("R3 row two, result-first (the record's pasted run)", "R", "any_case(/[abAB]{2}/ & ~/ab/)", [], "legal",
+     [("aB", "HOLDS"), ("ab", "HOLDS"), ("AB", "HOLDS"), ("aa", "HOLDS")], "", None, None),
+    ("R3 row one, the flag the pattern writes wins (the record's pasted run)", "R", "any_case(/(?-i)ho/)", [], "legal",
+     [("ho", "HOLDS"), ("HO", "FAILS"), ("Ho", "FAILS")], "", None, None),
+    ("R3 told: regex text keeps PCRE's rule, `(?i)` over `/x(?!ab)../` refuses `xab`", "R", "/(?i)${/x(?!ab)../}/",
+     [], "legal", [("xab", "FAILS"), ("xAb", "FAILS"), ("xcd", "HOLDS")], "", None, None),
+    ("R3 told: a complement resolved case-sensitively, widened back", "R", "/(?i)${/[abAB]{2}/ & ~/ab/}/", [], "legal",
+     [("ab", "HOLDS")], "", None, None),
+    ("R3 told: the flag inside the complement excludes every case", "R", "/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/", [],
+     "legal", [("ab", "FAILS"), ("AB", "FAILS"), ("aa", "HOLDS")], "", None, None),
+    ("R3 line 4: a side not regular under an explicit `i`, a compile error", "R", "/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/",
+     [], "error", [], "not regular", None, None),
+    ("R3 the manager's reading: the line-4 error only under an explicit flag", "R", "/${/([a-z])\\1/ & /[a-z]{2}/}/",
+     [], "legal", [("aa", "HOLDS"), ("ab", "FAILS")], "", None, None),
+    ("R3 not ruled: an explicit `-i` over a resolved `&`", "R", "/(?-i)${C}/", [("C", "/[a-z]x/ & /Ax/", True)],
+     "error", [], "not ruled", None, None),
+    ("R3 the manager's reading: a binding of an `&` bound in a library", "R", "/id-${C}/",
+     [("C", "/[a-z]+/ & /b.*/", False)], "legal", [("id-blah", "HOLDS"), ("id-BLAH", "FAILS")], "", None, None),
+]
+unit1132("RULE1132", "the rulings on %d programs (the ruled words, the record's pasted runs, the manager's readings), "
+         "each verdict, text and position typed by hand; E = the in-force engine behind REF1132, R = RESOLVE1132" % len(RULE1132))
+if s1132("s1"):
+    RULE1132[12] = RULE1132[12][:5] + ([("ax", "HOLDS"), ("AX", "HOLDS"), ("Ax", "HOLDS")],) + RULE1132[12][6:]
+rl_bad = []
+for nm_, en_, e_, b_, want, tx_, ph_, sr_, fa_ in RULE1132:
+    if en_ == "E":
+        Pg, err = run11(e_, b_)                              # noqa: F821
+        W_ = (lambda t, P=Pg: bool(P.whole(t))) if Pg is not None else None
+        S_ = (lambda t, P=Pg: (lambda m: (t[m[0]:m[1]], m[0]) if m else None)(P.search(t))) if Pg is not None else None
+        F_ = (lambda t, P=Pg: [tuple(x[:2]) for x in P.findall(t)]) if Pg is not None else None
+    else:
+        Pg, ea = run_resolve1132(e_, b_, False)
+        err = "" if ea is None else "%s: %s" % ea
+        W_ = (lambda t, P=Pg: P.whole(t)) if Pg is not None else None
+        S_ = (lambda t, P=Pg: (lambda r: (t[r[0]:r[1]], r[0]) if r else None)(P.search(t))) if Pg is not None else None
+        F_ = (lambda t, P=Pg: P.findall(t)) if Pg is not None else None
+    got = "legal" if Pg is not None else "error"
+    bad_tx = [(t_, w_) for t_, w_ in tx_ if Pg is not None and ("HOLDS" if W_(t_) else "FAILS") != w_]
+    if sr_ and Pg is not None and S_(sr_[0]) != (sr_[1], sr_[2]):
+        bad_tx.append(("SEARCHED " + sr_[0], S_(sr_[0])))
+    if fa_ and Pg is not None and F_(fa_[0]) != fa_[1]:
+        bad_tx.append(("FIND-ALL " + fa_[0], F_(fa_[0])))
+    if got != want or bad_tx or (ph_ and ph_ not in (err or "")) or (err or "").startswith(("CRASH", "FALLBACK")) and want == "legal":
+        rl_bad.append((nm_, want, got, bad_tx, (err or "")[:160]))
+for x_ in rl_bad:
+    print("   NOT AS RULED %s: want %s, got %s %s %s" % x_)
+check("RULE1132", not rl_bad, "%d programs; not as ruled: %s" % (len(RULE1132), [x_[0] for x_ in rl_bad] or "none"))   # noqa: F821
+
+# ================================================================== RECORD1132: the manager's brute-force runs, re-run
+unit1132("RECORD1132", "the record's pasted result-first / sides-first table (resolve-then-insert), re-run by RESOLVE1132 "
+         "in both modes under `(?i)` (texts and truth values typed from the record), and the four flag-in-text vs "
+         "widened-result counts over the 781 texts of `xaAbB` to length 4 (patterns of this lane's choosing except the "
+         "negative lookahead, whose four texts the record names); and the old any_case count (16 of 820 texts of "
+         "`aAbBxXzZ7` to length 3 under sides-first) against 0 under result-first")
+REC_T1132 = [   # (expression in the hole, [(text, result-first, sides-first)]) as pasted
+    ("/[a-z]x/ & /[A-Z]x/", [("ax", False, True), ("AX", False, True), ("Ax", False, True)]),
+    ("/[abAB]{2}/ & ~/ab/", [("aB", True, False), ("ab", True, False), ("AB", True, False), ("aa", True, True)]),
+    ("/[a-z]+/ & ~/[A-Z]+/", [("blah", True, False), ("BLAH", True, False), ("Blah", True, False)]),
+    ("/[a-z]+/ & /b.*/", [("blah", True, True), ("BLAH", True, True), ("xlah", False, False)]),
+]
+if s1132("s5"):
+    REC_T1132[0] = (REC_T1132[0][0], [("ax", True, True)] + REC_T1132[0][1][1:])
+rc_bad = []
+for ex_, rows_ in REC_T1132:
+    pr_ = place1132("/(?i)${%s}/" % ex_, [], False, "result")
+    ps_ = place1132("/(?i)${%s}/" % ex_, [], False, "sides")
+    for t_, wr, ws in rows_:
+        got = (pr_.whole(t_), ps_.whole(t_))
+        print("   %-22s %-5s result-first %-5s sides-first %s" % (ex_, t_, got[0], got[1]))
+        if got != (wr, ws):
+            rc_bad.append((ex_, t_, got))
+r1 = re.compile(r"(?i:(?-i:ho))")
+row1 = [(t_, bool(r1.fullmatch(t_))) for t_ in ("ho", "HO", "Ho")]
+print("   row1 (?i:(?-i:ho)) %s" % row1)
+if row1 != [("ho", True), ("HO", False), ("Ho", False)]:
+    rc_bad.append(("row1", row1))
+
+
+def texts1132(alpha, n):
+    for k in range(n + 1):
+        for t in itertools.product(alpha, repeat=k):
+            yield "".join(t)
+
+
+COST1132 = [("concat/alt/star/class", r"(?:ab|b)*a[ab]", 0, None), ("backreference", r"([ab])\1x", 0, None),
+            ("negative lookahead", r"x(?!ab)..", 4, ["xab", "xaB", "xAb", "xAB"]),
+            ("positive lookahead", r"x(?=ab)..", 0, None)]
+TX781 = list(texts1132("xaAbB", 4))
+for nm_, rx_, want_n, want_l in COST1132:
+    flag_ = re.compile("(?i:%s)" % rx_)
+    plain_ = re.compile(rx_)
+    diff = [t_ for t_ in TX781 if bool(flag_.fullmatch(t_)) != any(plain_.fullmatch(r) for r in recasings1132(t_))]
+    print("   %-22s texts %d, flag-in-text differs from widened-result on %d %s" % (nm_, len(TX781), len(diff), diff[:6]))
+    if len(TX781) != 781 or len(diff) != want_n or (want_l is not None and diff != want_l):
+        rc_bad.append((nm_, len(diff), diff[:6]))
+TX820 = [t_ for t_ in texts1132("aAbBxXzZ7", 3)]
+pr3 = place1132("any_case(/[a-z]x/ & /[A-Z]x/)", [], False, "result")
+ps3 = place1132("any_case(/[a-z]x/ & /[A-Z]x/)", [], False, "sides")
+n_r, n_s = sum(1 for t_ in TX820 if pr3.whole(t_)), sum(1 for t_ in TX820 if ps3.whole(t_))
+print("   any_case row three over %d texts of `aAbBxXzZ7` to length 3: result-first %d, sides-first %d (the old documents' "
+      "count 16)" % (len(TX820), n_r, n_s))
+if (len(TX820), n_r, n_s) != (820, 0, 16):
+    rc_bad.append(("820", n_r, n_s))
+check("RECORD1132", not rc_bad, "%d pasted rows, 4 cost counts, the 820-text count; not as pasted: %s" % (   # noqa: F821
+    sum(len(r_) for _, r_ in REC_T1132), rc_bad or "none"))
+
+# ================================================================== CENSUS1132 + SWEEP1132 + ERRSWEEP1132
+# the programs whose answers the rulings move, and the printed programs the fold removes, TYPED from the rulings and
+# the fold's own list (never derived from a sweep): a move is a printed program at START1132 whose printed answers the
+# rulings change; a removal is a printed program at START1132 no line prints at the fold.
+MOVES1132 = {"/(?i)${C}/", "any_case(/[a-z]x/ & /[A-Z]x/)"}
+GONE1132 = {}   # no printed program is removed: the dropped line "Native" (library.md:286 at START1132) named no
+                # program (the census's three-mode lines naming none; its answers, typed: WHOLE `ax` FAILS, `AX` FAILS,
+                # are the new line "Sides differing only in case"'s, RULE1132), and `/(?-i)${C}/` was prose, never a line
+OK3_1132 = ("engine same", "RESOLVE same")
+OKE_1132 = ("engine refused", "RESOLVE refused (compile)", "RESOLVE refused (unruled)")
+
+
+def unrun1132(v):
+    return v[0] in ("engine REFUSED", "engine unparsed") or v[0].startswith("RESOLVE refused (unparsed")
+
+
+unit1132("CENSUS1132", "the census at START1132 re-run: every printed program judged under the rules before this "
+         "fold (the control: REF1132 off, RESOLVE1132 sides-first) and under the rulings; the programs whose verdict "
+         "or answers differ are the moves, against MOVES1132 (typed from the rulings)")
+rows_old, cons_old = census1132(OLDDOCS1132)
+if s1132("s6"):
+    MOVES1132 = MOVES1132 - {"/(?i)${C}/"}
+mv_old = sorted({r[4] for r in rows_old if r[7] != r[8]})
+cn_n = len(rows_old)
+cn_c = sum(1 for r in rows_old if r[6])
+print("   START1132: %d printed programs, %d with a reclassified construct, moved under the rulings: %s" % (
+    cn_n, cn_c, mv_old))
+check("CENSUS1132", cn_n >= 700 and cn_c >= 40 and set(mv_old) == MOVES1132, "%d programs, %d with a construct; moves "   # noqa: F821
+      "%s against the typed %s" % (cn_n, cn_c, mv_old, sorted(MOVES1132)))
+
+
+def keyed1132(docs, rows):
+    return {(r[2], r[4], docs[r[0]].split("\n")[r[1] - 1]): r for r in rows}
+
+
+unit1132("SWEEP1132", "every printed three-mode line of the six documents at the fold, re-run under the rulings "
+         "(the in-force engine behind REF1132, or RESOLVE1132 for a flagged place or `any_case`): a line kept "
+         "verbatim from START1132 keeps its START1132 control verdict (the predecessors' sweeps own a line this "
+         "evidence cannot run or reads otherwise: a ratchet), a moved program excepted; a new or changed line gives "
+         "its printed answers in every mode; every START1132 program no line prints any more is declared (GONE1132)")
+rows_now, cons_now = census1132(DOCS1132)
+if s1132("s7"):
+    i_ = next(i for i, r in enumerate(rows_now) if r[4] == "/(?i)${C}/")
+    rows_now[i_] = rows_now[i_][:8] + (("RESOLVE MOVES", "planted"),)
+K_OLD1132 = keyed1132(OLDDOCS1132, rows_old)
+sw_bad, sw_new, sw_kept, sw_n = [], [], 0, 0
+for r in rows_now:
+    f, ln, kind, field, pt, bs, cl, vo, vn = r
+    if kind != "three-mode":
+        continue
+    sw_n += 1
+    old = K_OLD1132.get((kind, pt, DOCS1132[f].split("\n")[ln - 1]))
+    if old is not None and pt not in MOVES1132:
+        sw_kept += 1
+        if vn != old[7]:
+            sw_bad.append((f, ln, pt[:80], "KEPT LINE, VERDICT MOVED", "%s -> %s" % (old[7][0], vn[0])))
+        continue
+    sw_new.append((f, ln, pt))
+    if vn[0] not in OK3_1132:
+        sw_bad.append((f, ln, pt[:80], vn[0], vn[1][:120]))
+now_p = {r[4] for r in rows_now}
+gone = {r[4] for r in rows_old} - now_p
+gone_bad = sorted(gone ^ set(GONE1132))
+for x_ in sw_bad:
+    print("   SWEEP BAD %s:%d `%s` %s %s" % x_)
+for x_ in sw_new:
+    print("   NEW OR CHANGED %s:%d `%s`" % x_)
+print("   %d three-mode lines (%d kept verbatim, %d new or changed, each run); gone from the documents: %s" % (
+    sw_n, sw_kept, len(sw_new), sorted(gone)))
+check("SWEEP1132", sw_n >= 550 and len(sw_new) >= 15 and not sw_bad and not gone_bad, "%d three-mode lines, %d new or "   # noqa: F821
+      "changed; bad %s; gone undeclared or declared but printed %s" % (sw_n, len(sw_new), sw_bad[:3] or "none",
+                                                                      gone_bad or "none"))
+
+unit1132("ERRSWEEP1132", "every printed compile-error line at the fold: a line kept verbatim keeps its START1132 "
+         "control verdict (a ratchet); a new or changed one is refused under the rulings, by the kind the ruling names "
+         "(RESOLVE: compile or unruled; the engine: its refusal)")
+es_bad, es_n, es_new = [], 0, []
+if s1132("s8"):
+    i_ = next(i for i, r in enumerate(rows_now) if r[4] == "S(_=) & big(a)")
+    rows_now[i_] = rows_now[i_][:8] + (("engine LEGAL", ""),)
+for r in rows_now:
+    f, ln, kind, field, pt, bs, cl, vo, vn = r
+    if kind != "compile error":
+        continue
+    es_n += 1
+    old = K_OLD1132.get((kind, pt, DOCS1132[f].split("\n")[ln - 1]))
+    if old is not None:
+        if vn != old[7]:
+            es_bad.append((f, ln, pt[:80], "KEPT LINE, VERDICT MOVED", "%s -> %s" % (old[7][0], vn[0])))
+        continue
+    es_new.append((f, ln, pt[:80], vn[0], vn[1][:110]))
+    if vn[0] not in OKE_1132:
+        es_bad.append((f, ln, pt[:80], vn[0], vn[1][:120]))
+for x_ in es_new:
+    print("   NEW OR CHANGED ERROR LINE %s:%d `%s` %s %s" % x_)
+for x_ in es_bad:
+    print("   ERRSWEEP BAD %s:%d `%s` %s %s" % x_)
+check("ERRSWEEP1132", es_n >= 50 and len(es_new) >= 3 and not es_bad, "%d compile-error lines (%d new or changed); "   # noqa: F821
+      "bad %s" % (es_n, len(es_new), es_bad[:3] or "none"))
+
+# ================================================================== RESOLVESWEEP1132: the control and the rulings
+unit1132("RESOLVESWEEP1132", "every printed line RESOLVE1132 judges (a flagged `&`/`~` place, `any_case`, an explicit "
+         "flag over an expression written in a hole): at START1132 under sides-first (the CONTROL: it must reproduce "
+         "every such line as printed then, MOVES1132 included), at the fold under result-first (every such line as "
+         "printed now)")
+
+
+def rs_run1132(docs, mode, plant=False):
+    out = []
+    for f, ln, kind, pt, bs, tail, field in printed_lines1132(docs):
+        if not resolve_class1132(pt, tail, bs):
+            continue
+        line_ = docs[f].split("\n")[ln - 1]
+        try:
+            p_, b_, pi_ = place_line1132(tail if kind == "three-mode" else tail[len("modes: a compile error "):])
+            P = place1132(p_, b_, pi_, mode)
+        except Resolve1132Error as e:
+            out.append((f, ln, pt, kind, "refused " + e.args[0]))
+            continue
+        if kind == "compile error":
+            out.append((f, ln, pt, kind, "legal"))
+            continue
+        pr, got = modes_line1132(P, line_)
+        if plant:
+            got = (got[0][:1] + [(got[0][0][0], "HOLDS" if got[0][0][1] == "FAILS" else "FAILS")] if got[0] else got[0],) + got[1:]
+            plant = False
+        out.append((f, ln, pt, kind, "same" if pr == got else "MOVES " + fmt1132(got)))
+    return out
+
+
+rs_old = rs_run1132(OLDDOCS1132, "sides", s1132("s13"))
+rs_now = rs_run1132(DOCS1132, "result")
+rs_bad = [x_ for x_ in rs_old if not (x_[4] == "same" or (x_[3] == "compile error" and x_[4] == "refused compile"))]
+rs_bad += [x_ for x_ in rs_now if not (x_[4] == "same" or (x_[3] == "compile error" and x_[4] in ("refused compile",
+                                                                                                  "refused unruled")))]
+for x_ in rs_old:
+    print("   START1132 sides-first %s:%d `%s` %s" % (x_[0], x_[1], x_[2][:70], x_[4][:120]))
+for x_ in rs_now:
+    print("   fold result-first     %s:%d `%s` %s" % (x_[0], x_[1], x_[2][:70], x_[4][:120]))
+check("RESOLVESWEEP1132", len(rs_old) >= 5 and len(rs_now) >= 10 and not rs_bad, "%d lines at START1132 (sides-first), "   # noqa: F821
+      "%d at the fold (result-first); not as printed %s" % (len(rs_old), len(rs_now), [x_[:2] for x_ in rs_bad] or "none"))
+
+# ================================================================== SPELL1132
+BASES1132 = ("core.md", "library.md", "parked.md")
+DETS1132 = ("core_details.md", "library_details.md", "parked_details.md")
+OLDSP1132 = re.compile(r"pcrec\.flags\.filter|tak(?:es?|ing) (?:the|an explicit) (?:hole's )?(?:explicit )?(?:`i` |flag )"
+                       r"first|counted in the TEXT|[Cc]ounted in the text|candidate body|open any-case-body|"
+                       r"open warning-count")
+unit1132("SPELL1132", "every non-quote, non-history line (predfix115's reader, verbatim: rulings, rejected and history "
+         "skipped, a reading's evidence tail and every double-quoted span dropped; a reading marked SUPERSEDED skipped) "
+         "carries none of the retired forms (the warning's name, \"the flag first\", the count in the text, the "
+         "candidate body, the two open cells) nor predfix115's old spellings; the control: the same "
+         "reader at START1132 finds the retired forms")
+
+
+def spell1132(docs, rx):
+    global OLDSP115
+    sav = OLDSP115                                           # noqa: F821
+    OLDSP115 = rx
+    try:
+        hits = spell115(docs)                                # noqa: F821
+    finally:
+        OLDSP115 = sav
+    return [h for h in hits if "SUPERSEDED" not in docs[h[0]].split("\n")[h[1] - 1]]
+
+
+SPD1132 = dict(DOCS1132)
+if s1132("s9"):
+    SPD1132["core.md"] = SPD1132["core.md"].replace("hole-flags STANDS", "hole-flags STANDS", 1) + \
+        "\n- planted: the sides take the flag first.\n"
+    SPD1132["core.md"] = SPD1132["core.md"].replace("- planted: the sides take the flag first.",
+                                                    "- planted: each side takes the flag first.", 1)
+sp_now, sp_old = spell1132(SPD1132, OLDSP1132), spell1132(OLDDOCS1132, OLDSP1132)
+sp_115 = spell1132(SPD1132, OLDSP115)                        # noqa: F821
+for x_ in sp_now + sp_115:
+    print("   RETIRED FORM %s:%d `%s`" % x_)
+print("   control at START1132: %d hits (%s)" % (len(sp_old), sorted(set((x_[0], x_[2]) for x_ in sp_old))[:8]))
+check("SPELL1132", not sp_now and not sp_115 and len(sp_old) >= 3, "retired forms now %d, predfix115's old spellings "   # noqa: F821
+      "now %d; the control at START1132 finds %d" % (len(sp_now), len(sp_115), len(sp_old)))
+
+# ================================================================== QUOTES1132
+unit1132("QUOTES1132", "every base line this lane added or changed (against START1132): each double-quoted span of 12 "
+         "characters or more (split at an elision `...`) a verbatim substring of the record at REC1132 or of the "
+         "documents at START1132 (a printed line's name), whitespace normalised")
+RECN1132 = re.sub(r"\s+", " ", _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1132))   # noqa: F821
+OLDN1132 = re.sub(r"\s+", " ", "\n".join(OLDDOCS1132.values()))
+qt_n, qt_bad, qt_l = 0, [], 0
+for f_ in BASES1132:
+    old_set = set(re.sub(r"\n  +", " ", OLDDOCS1132[f_]).split("\n"))
+    t_ = re.sub(r"\n  +", " ", DOCS1132[f_])
+    if s1132("s10") and f_ == "core.md":
+        t_ = t_.replace("agree counted where set", "agreed: counted where set", 1)
+    for l_ in t_.split("\n"):
+        if l_ in old_set:
+            continue
+        qt_l += 1
+        for seg in l_.split('"')[1::2]:
+            for sub in re.split(r" ?\.\.\. ?", seg):
+                sub = re.sub(r"\s+", " ", sub).strip()
+                if len(sub) < 12:
+                    continue
+                qt_n += 1
+                if sub not in RECN1132 and sub not in OLDN1132 and not re.search(
+                        r"(?m)^%s(?:, [^:]*)?: " % re.escape(sub), t_):
+                    qt_bad.append((f_, sub[:80]))
+for x_ in qt_bad:
+    print("   NOT IN THE RECORD %s: %s" % x_)
+check("QUOTES1132", qt_l >= 20 and qt_n >= 10 and not qt_bad, "%d changed base lines, %d quoted spans; not found: %s" % (   # noqa: F821
+    qt_l, qt_n, qt_bad or "none"))
+
+# ================================================================== TAGS1132
+TITLES1132 = [T_ for T_ in re.findall(r"(?m)^### (.*)$", _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1132))   # noqa: F821
+              if T_.startswith("2026-11-28 OWNER") and (
+                  "settings-counted-where-set" in T_ or "reference-forms" in T_ or "any-case-body" in T_
+                  or "resolve" in T_.lower())]
+unit1132("TAGS1132", "every piece in the `tags:` line of the %d record entries this lane applies (three OWNER "
+         "RULING, their LEAN, PROPOSAL and STATEMENT entries) has a details entry citing that entry's title" % len(TITLES1132))
+RECT1132 = _git8("docs/design/plan_row_bodies/COND-FAMILY.md", REC1132)   # noqa: F821
+_dets1132 = "\n".join(DOCS1132[f_] for f_ in DETS1132)
+if s1132("s11"):
+    _dets1132 = _dets1132.replace(TITLES1132[0], "planted")
+_ents1132 = {}
+for e_ in re.split(r"\n(?=## )", _dets1132):
+    mm = re.match(r"## (\S+) — ", e_)
+    if mm:
+        _ents1132[mm.group(1)] = e_
+tg_bad, tg_n = [], 0
+for title in TITLES1132:
+    i_ = RECT1132.index("### " + title)
+    ent = RECT1132[i_:].split("\n### ", 1)[0]
+    tm = re.search(r"^tags: (.*)$", ent, re.M)
+    for tg in (tm.group(1).split() if tm else []):
+        tg_n += 1
+        if title not in _ents1132.get(tg, ""):
+            tg_bad.append((tg, title[:60]))
+for x_ in tg_bad:
+    print("   NO CITATION %s for %s" % x_)
+print("   entries: %s" % [t_[:70] for t_ in TITLES1132])
+check("TAGS1132", len(TITLES1132) == 8 and tg_n >= 35 and not tg_bad and "core/holes/resolve" in _ents1132,   # noqa: F821
+      "%d entries, %d tagged pieces; missing %s" % (len(TITLES1132), tg_n, tg_bad or "none"))
+
+# ================================================================== SUCCESSOR1132
+unit1132("SUCCESSOR1132", "every in-force model re-run: predfix115 in full (its SUCCESSOR115 re-runs predfold1131 and "
+         "the 26 before it); each red DECLARED in predfold1132_succ_decl.tsv by predfix90's `red_key10` key under "
+         "predfold1130's CANON1130; a traceback never")
+P90_1132 = os.path.join(LANES1132, "predfix90_evidence", "predfix90_model.py")
+_src90_1132 = builtins.open(P90_1132, encoding="utf-8").read()
+exec(compile(_src90_1132[_src90_1132.index("CRASH10 = re.compile("):_src90_1132.index("succ_bad, succ_n, succ_t, succ_seen = ")],   # noqa: S102
+             P90_1132, "exec"), globals())                   # predfix90's red key, verbatim
+P1130_1132 = os.path.join(LANES1132, "predfold1130_evidence", "predfold1130_model.py")
+_src1130_1132 = builtins.open(P1130_1132, encoding="utf-8").read()
+exec(compile(_src1130_1132[_src1130_1132.index("def _list_end1130(t, i):"):_src1130_1132.index('DECLF1130 = os.path.join(')],   # noqa: S102
+             P1130_1132, "exec"), globals())                 # predfold1130's CANON1130, verbatim
+DECLF1132 = os.path.join(HERE1132, "predfold1132_succ_decl.tsv")
+SD1132 = {}
+if os.path.exists(DECLF1132):
+    for l_ in builtins.open(DECLF1132, encoding="utf-8").read().split("\n"):
+        if l_ and not l_.startswith("#"):
+            m_, r_, cls_, why_, key_ = l_.split("\t", 4)
+            SD1132.setdefault(m_, {})[r_] = (cls_, key_, why_)
+if s1132("s12"):
+    SD1132.setdefault("predfix115", {})["PLANTED"] = ("planted", "planted", "planted")
+SCR1132 = os.environ.get("PREDFOLD1132_SUCCDIR", "")
+RD1132 = os.environ.get("PREDFOLD1132_READDUMP") == "1"
+sc_bad, sc_seen, sc_outs = [], [], {}
+if not LIGHT1132 or RD1132:
+    SUB1132 = os.path.join(SCR1132, "p115")
+    if not SCR1132 or not os.path.isdir(SCR1132):
+        sc_bad.append(("PREDFOLD1132_SUCCDIR", SCR1132, "NOT A DIRECTORY"))
+    elif not RD1132 and os.listdir(SCR1132):
+        sc_bad.append(("PREDFOLD1132_SUCCDIR", SCR1132, "NOT EMPTY (a stale dump is read as a model)"))
+    elif not RD1132:
+        os.mkdir(SUB1132)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(PREFIX1132 + ("PREDFOLD1132_",))}
+        env["PREDFIX115_SUCCDIR"] = SUB1132
+        o_ = subprocess.run([sys.executable, "-I", "-B", P115], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, env=env, timeout=14000).stdout
+        builtins.open(os.path.join(SCR1132, "predfix115.out"), "w", encoding="utf-8").write(o_)
+    if os.path.isdir(SCR1132) and os.path.exists(os.path.join(SCR1132, "predfix115.out")):
+        sc_outs["predfix115"] = builtins.open(os.path.join(SCR1132, "predfix115.out"), encoding="utf-8").read()
+    for mname, out in sorted(sc_outs.items()):
+        lines_ = out.rstrip("\n").split("\n")
+        last = lines_[-1]
+        mm = re.match(r"%s_model: (\d+) checks, (\d+) failed(?: \(([^)]*)\))?$" % mname, last)
+        reds = {}
+        if mm and not any(x_.startswith("Traceback") for x_ in lines_):
+            for r in [x_.strip() for x_ in (mm.group(3) or "").split(",") if x_.strip()]:
+                fl_ = next((l_ for l_ in lines_ if l_.startswith("FAIL %s:" % r)), "")
+                c_, k_ = red_key10(r, lines_, fl_)           # noqa: F821
+                reds[r] = (c_, canon1130(k_))                # noqa: F821
+        else:
+            reds["TRACEBACK"] = ("TRACEBACK", last)
+        decl = SD1132.get(mname, {})
+        print("   %-13s last line: %s" % (mname, last[:150]))
+        for r, (cls_, key_) in sorted(reds.items()):
+            sc_seen.append((mname, r, cls_, key_))
+            d_ = decl.get(r)
+            if cls_ == "TRACEBACK" or d_ is None or d_[1] != key_:
+                sc_bad.append((mname, r, "UNDECLARED" if d_ is None else ("KEY CHANGED" if cls_ != "TRACEBACK" else cls_)))
+        for r in sorted(set(decl) - set(reds)):
+            sc_bad.append((mname, r, "DECLARED, NOW GREEN"))
+    WD1132 = os.environ.get("PREDFOLD1132_WRITEDECL", "")
+    if WD1132:
+        with builtins.open(WD1132, "w", encoding="utf-8") as fh:
+            fh.write("# model\tred\tclass\twhy\tkey (red_key10 under CANON1130: the red's own FAIL line text, list "
+                     "literals sorted)\n")
+            for mname, r, cls_, key_ in sc_seen:
+                fh.write("%s\t%s\t%s\t%s\t%s\n" % (mname, r, cls_, SD1132.get(mname, {}).get(r, ("", "", "WHY?"))[2], key_))
+    for x_ in sc_bad:
+        print("   NOT AS DECLARED %s %s: %s" % x_)
+    check("SUCCESSOR1132", len(sc_outs) == 1 and not sc_bad, "%d model read (predfix115, which reads the 27 before "   # noqa: F821
+          "it), %d reds, each against its declared key (%d declared): %s" % (
+              len(sc_outs), len(sc_seen), sum(len(v) for v in SD1132.values()), sc_bad or "all as declared"))
+else:
+    print("   LIGHT: SUCCESSOR1132 not run")
+
+PLANTS1132 = {"s1": "RULE1132", "s2": "RULE1132", "s3": "RULE1132", "s4": "RULE1132", "s5": "RECORD1132",
+              "s6": "CENSUS1132", "s7": "SWEEP1132", "s8": "ERRSWEEP1132", "s9": "SPELL1132", "s10": "QUOTES1132",
+              "s11": "TAGS1132", "s12": "SUCCESSOR1132", "s13": "RESOLVESWEEP1132"}
+if SAB1132 == "all":
+    caught = []
+    for q_, tgt in sorted(PLANTS1132.items(), key=lambda kv: int(kv[0][1:])):
+        env = dict(os.environ, PREDFOLD1132_SABOTAGE=q_, PREDFOLD1132_LIGHT="1")
+        if q_ == "s12":
+            env["PREDFOLD1132_READDUMP"] = "1"
+        o_ = subprocess.run([sys.executable, "-I", "-B", MY1132], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, env=env, timeout=3000)
+        fl1132 = [l_ for l_ in o_.stdout.split("\n") if l_.startswith("FAIL ")]
+        ok_ = o_.returncode != 0 and any(l_.startswith("FAIL %s:" % tgt) for l_ in fl1132) and "Traceback" not in o_.stdout
+        caught.append((q_, tgt, ok_))
+        print("   PLANT %s -> %s: %s; FAIL lines: %s" % (q_, tgt, "CAUGHT" if ok_ else "NOT CAUGHT",
+                                                       [l_[:90] for l_ in fl1132]))
+    check("PLANTS1132", all(c_[2] for c_ in caught), "%d plants, caught %d" % (len(caught), sum(c_[2] for c_ in caught)))   # noqa: F821
+
+failed1132 = [n_ for n_, ok_ in RESULTS if not ok_]          # noqa: F821
+print("predfold1132_model: %d checks, %d failed%s" % (len(RESULTS), len(failed1132),   # noqa: F821
+                                                     (" (%s)" % ", ".join(failed1132)) if failed1132 else ""))
+sys.exit(1 if failed1132 else 0)
