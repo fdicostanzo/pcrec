@@ -1,0 +1,272 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+predfold1132 census at af66eb13a: 787 printed programs on three-mode and compile-error lines of the six documents (693 in base files); the evidence reader could not run 98 of them (54 in base files: the in-force engine refuses or cannot read a three-mode line, or RESOLVE1132 cannot parse it), listed last. 49 programs use one of the four constructs the rulings reclassify (49 in base files).
+
+== per-construct grep (printed programs / every line holding the construct in a backticked span), per document
+(1) an `&` or `~` inside a hole or an argument: core.md 12/24; core_details.md 0/19; library.md 2/11; library_details.md 0/11; parked.md 0/1; parked_details.md 0/4; total 14 printed, 70 lines
+(2) `any_case(`: core.md 0/0; core_details.md 0/0; library.md 2/5; library_details.md 0/6; parked.md 0/0; parked_details.md 0/1; total 2 printed, 12 lines
+(3) an argument a body places more than once: core.md 16/16; core_details.md 0/1; library.md 0/0; library_details.md 0/0; parked.md 0/0; parked_details.md 0/0; total 16 printed, 17 lines
+(4) a reference argument: core.md 18/18; core_details.md 0/2; library.md 0/0; library_details.md 0/0; parked.md 0/0; parked_details.md 0/0; total 18 printed, 20 lines
+
+== construct (1) an `&` or `~` inside a hole or an argument: 14 printed programs, each re-derived (control = the rule before this fold; now = the three rulings)
+core.md:193 [three-mode] holds `/(?:(?<d>\d)?,)+/ & occurs.none(@d, ~"7")`   
+      control: engine same WHOLE `,` HOLDS, `1,` FAILS, `7,` HOLDS, `1,7,` FAILS, `7,,` HOLDS / SEARCHED `7,1,` `7,`@0 / FIND-ALL `1,7, , 7,7,` [`,7,`@1, `,`@5, `7,7,`@7]
+      now:     engine same WHOLE `,` HOLDS, `1,` FAILS, `7,` HOLDS, `1,7,` FAILS, `7,,` HOLDS / SEARCHED `7,1,` `7,`@0 / FIND-ALL `1,7, , 7,7,` [`,7,`@1, `,`@5, `7,7,`@7]
+core.md:1014 [three-mode] holds `/(?<h>\d)${/(?:;(?<h>\d))*/ & some(@h, "7")}/`   
+      control: engine same WHOLE `7` HOLDS, `7;1` HOLDS, `1;7` HOLDS, `1;2` FAILS / SEARCHED `x7;1 1;7` `7;1`@1 / FIND-ALL `7;1 1;7 3;4 7 2;7;5` [`7;1`@0, `1;7`@4, `7`@12, `2;7;5`@14]
+      now:     engine same WHOLE `7` HOLDS, `7;1` HOLDS, `1;7` HOLDS, `1;2` FAILS / SEARCHED `x7;1 1;7` `7;1`@1 / FIND-ALL `7;1 1;7 3;4 7 2;7;5` [`7;1`@0, `1;7`@4, `7`@12, `2;7;5`@14]
+core.md:1249 [three-mode] holds `B(isodate & (isodate.year: 2000))`   B(rx) := /${rx}xx/; isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `2000-01-02xx` HOLDS, `2001-01-02xx` FAILS / SEARCHED `1999-12-31xx 2000-03-04xx` `2000-03-04xx`@13 / FIND-ALL `2000-01-02xx 2001-01-02xx 2000-12-31xx` [`2000-01-02xx`@0, `2000-12-31xx`@26]
+      now:     engine same WHOLE `2000-01-02xx` HOLDS, `2001-01-02xx` FAILS / SEARCHED `1999-12-31xx 2000-03-04xx` `2000-03-04xx`@13 / FIND-ALL `2000-01-02xx 2001-01-02xx 2000-12-31xx` [`2000-01-02xx`@0, `2000-12-31xx`@26]
+core.md:1257 [three-mode] holds `B(A & (A.h: "3"))`   A := /(?<h>\d)/; B(rx) := /${rx}xx/
+      control: engine same WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx` [`3xx`@0]
+      now:     engine same WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx` [`3xx`@0]
+core.md:2508 [three-mode] holds `/(?i)id-${/[a-z]+/ & /b.*/}/`   
+      control: RESOLVE same WHOLE `ID-BLAH` HOLDS, `id-blah` HOLDS / SEARCHED `x ID-BLAH id-blah` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-Blah` [`id-blah`@0, `ID-BLAH`@8, `Id-Blah`@16]
+      now:     RESOLVE same WHOLE `ID-BLAH` HOLDS, `id-blah` HOLDS / SEARCHED `x ID-BLAH id-blah` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-Blah` [`id-blah`@0, `ID-BLAH`@8, `Id-Blah`@16]
+core.md:2509 [three-mode] MOVES `/(?i)${C}/`   C := /[a-z]x/ & /[A-Z]x/; C := /[a-z]x/ & /Ax/
+      control: RESOLVE same WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-ax Ax` `ax`@1 / FIND-ALL `ax AX 7x` [`ax`@0, `AX`@3]
+      now:     RESOLVE MOVES WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-ax Ax` FAILS / FIND-ALL `ax AX 7x` []
+core.md:2510 [three-mode] holds `/id-${C}/`   C := /[a-z]+/ & /b.*/; C := /[a-z]x/ & /[A-Z]x/
+      control: RESOLVE same WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16]
+      now:     RESOLVE same WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16]
+core.md:2511 [three-mode] holds `/id-${/[a-z]+/ & /b.*/}/`   
+      control: RESOLVE same WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16]
+      now:     RESOLVE same WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16]
+core.md:2664 [three-mode] holds `C := /.${A & (0: 5)}/`   A := /\d/
+      control: engine same WHOLE `x5` HOLDS, `x7` FAILS, `55` HOLDS / SEARCHED `a7 b5` `b5`@3 / FIND-ALL `x5 y7 55` [`x5`@0, ` 5`@5]
+      now:     engine same WHOLE `x5` HOLDS, `x7` FAILS, `55` HOLDS / SEARCHED `a7 b5` `b5`@3 / FIND-ALL `x5 y7 55` [`x5`@0, ` 5`@5]
+core.md:2677 [three-mode] holds `/999${/\d+/ & <100}999/`   
+      control: engine REFUSED FALLBACK114: GATE129 cannot read it (atom <100); the in-force engine refuses: an undeclared name: <100
+      now:     engine REFUSED FALLBACK114: GATE129 cannot read it (atom <100); the in-force engine refuses: an undeclared name: <100
+core.md:3426 [three-mode] holds `/(?:${late},)+/`   late := /(?<h>\d):(?<m>\d)/ & ((h, m): >= (5, 3))
+      control: engine same WHOLE `6:0,5:3,` HOLDS, `1:0,5:3,` FAILS / SEARCHED `1:0,5:3,6:0,` `5:3,6:0,`@4 / FIND-ALL `1:0,6:0, 5:3,1:0,` [`6:0,`@4, `5:3,`@9]
+      now:     engine same WHOLE `6:0,5:3,` HOLDS, `1:0,5:3,` FAILS / SEARCHED `1:0,5:3,6:0,` `5:3,6:0,`@4 / FIND-ALL `1:0,6:0, 5:3,1:0,` [`6:0,`@4, `5:3,`@9]
+library.md:285 [three-mode] MOVES `any_case(/[a-z]x/ & /[A-Z]x/)`   
+      control: RESOLVE same WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-Ax` `Ax`@1 / FIND-ALL `ax 7x AX` [`ax`@0, `AX`@6]
+      now:     RESOLVE MOVES WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAILS / FIND-ALL `ax 7x AX` []
+library.md:480 [three-mode] holds `[h = hits(/\d+/ & (0: <5))] & (h.hit: 3) & some(@h.hit, 4)`   
+      control: engine same WHOLE `4 3` HOLDS, `3 4` FAILS, `4 9 3` HOLDS, `43` HOLDS, `4 13` HOLDS, `4 3 9` HOLDS / SEARCHED `x4 3` `x4 3`@0 / FIND-ALL `4 3 x 4 3` [`4 3 x 4 3`@0]
+      now:     engine same WHOLE `4 3` HOLDS, `3 4` FAILS, `4 9 3` HOLDS, `43` HOLDS, `4 13` HOLDS, `4 3 9` HOLDS / SEARCHED `x4 3` `x4 3`@0 / FIND-ALL `4 3 x 4 3` [`4 3 x 4 3`@0]
+core.md:1256 [compile error] holds `B(A & (h: "3"))`   A := /(?<h>\d)/; B(rx) := /${rx}xx/; A(l=) := /(?<:${l}>\d+)/
+      control: engine refused FALLBACK114: GATE129 cannot read it (name A); the in-force engine refuses: `A` is defined twice: one head per name (a compile error, call-forms line 1)
+      now:     engine refused FALLBACK114: GATE129 cannot read it (name A); the in-force engine refuses: `A` is defined twice: one head per name (a compile error, call-forms line 1)
+
+== construct (2) `any_case(`: 2 printed programs, each re-derived (control = the rule before this fold; now = the three rulings)
+library.md:284 [three-mode] holds `any_case("ho")`   
+      control: RESOLVE same WHOLE `hO` HOLDS, `hx` FAILS / SEARCHED `x Ho` `Ho`@2 / FIND-ALL `ho HO hx` [`ho`@0, `HO`@3]
+      now:     RESOLVE same WHOLE `hO` HOLDS, `hx` FAILS / SEARCHED `x Ho` `Ho`@2 / FIND-ALL `ho HO hx` [`ho`@0, `HO`@3]
+library.md:285 [three-mode] MOVES `any_case(/[a-z]x/ & /[A-Z]x/)`   
+      control: RESOLVE same WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-Ax` `Ax`@1 / FIND-ALL `ax 7x AX` [`ax`@0, `AX`@6]
+      now:     RESOLVE MOVES WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAILS / FIND-ALL `ax 7x AX` []
+
+== construct (3) an argument a body places more than once: 16 printed programs, each re-derived (control = the rule before this fold; now = the three rulings)
+core.md:1247 [three-mode] holds `pair([f = /\d/]) & (f: <5)`   pair(p) := /${p},${p}/
+      control: engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+core.md:1368 [three-mode] holds `B(A)`   A := [g = /\d/]; B(rx) := (rx & (rx.g: < 5)) SEQ ";" SEQ (rx & (rx.g: < 5)); A := /(?<d>\d)/; B := /\d(?<h>\d)/
+      control: engine same WHOLE `3;4` HOLDS, `3;7` FAILS, `7;3` FAILS / SEARCHED `7;3 3;4` `3;4`@4 / FIND-ALL `3;4 7;3 1;2` [`3;4`@0, `1;2`@8]
+      now:     engine same WHOLE `3;4` HOLDS, `3;7` FAILS, `7;3` FAILS / SEARCHED `7;3 3;4` `3;4`@4 / FIND-ALL `3;4 7;3 1;2` [`3;4`@0, `1;2`@8]
+core.md:1369 [three-mode] holds `B(A)`   A := [g = /\d/]; B(rx) := rx SEQ ";" SEQ rx & (rx.g: < 5); B(rx) := (rx & (rx.g: < 5)) SEQ ";" SEQ (rx & (rx.g: < 5))
+      control: engine same WHOLE `7;3` HOLDS, `3;7` FAILS / SEARCHED `3;7 7;3` `7;3`@4 / FIND-ALL `7;3 3;7 1;2` [`7;3`@0, `1;2`@8]
+      now:     engine same WHOLE `7;3` HOLDS, `3;7` FAILS / SEARCHED `3;7 7;3` `7;3`@4 / FIND-ALL `7;3 3;7 1;2` [`7;3`@0, `1;2`@8]
+core.md:1370 [three-mode] holds `B(A)`   A := [g = /\d/]; B(rx) := (rx | (rx SEQ "!")) & (rx.g: <5); B(rx) := rx SEQ ";" SEQ rx & (rx.g: < 5)
+      control: engine same WHOLE `3` HOLDS, `7` FAILS, `3!` HOLDS, `7!` FAILS / SEARCHED `7! 3!` `3`@3 / FIND-ALL `3 7! 3!` [`3`@0, `3`@5]
+      now:     engine same WHOLE `3` HOLDS, `7` FAILS, `3!` HOLDS, `7!` FAILS / SEARCHED `7! 3!` `3`@3 / FIND-ALL `3 7! 3!` [`3`@0, `3`@5]
+core.md:1371 [three-mode] holds `B(A)`   A := [g = /\d/]; B(rx) := (/\d/ & (rx.g: <5)) SEQ rx; B(rx) := (rx | (rx SEQ "!")) & (rx.g: <5)
+      control: engine same WHOLE `13` FAILS, `31` FAILS, `17` FAILS / SEARCHED `x13` FAILS / FIND-ALL `13 31` []
+      now:     engine same WHOLE `13` FAILS, `31` FAILS, `17` FAILS / SEARCHED `x13` FAILS / FIND-ALL `13 31` []
+core.md:1388 [three-mode] holds `pair(A) & (A.d: <5)`   A := /(?<d>\d)/; pair(p) := /${p},${p}/
+      control: engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+core.md:1429 [three-mode] holds `pair(A) & (A.d: <5)`   A := /(?<d>\d)/; pair(p) := /${p},${p}/; pair(p) := /${[(=) = p]},${[(=) = p]}/
+      control: engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8]
+core.md:1433 [three-mode] holds `pair(A) & (pair.d: <5)`   A := /(?<d>\d)/; pair(p) := /${[(=) = p]},${[(=) = p]}/; pair(p) := /${p},${p}/
+      control: engine same WHOLE `7,3` HOLDS, `3,7` FAILS, `3,3` HOLDS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2 9,9` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` FAILS, `3,3` HOLDS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2 9,9` [`7,3`@0, `1,2`@8]
+core.md:1434 [three-mode] holds `pair([x = A]) & (x.d: <5)`   A := /(?<d>\d)/; pair(p) := /${[(=) = p]},${[(=) = p]}/
+      control: engine same WHOLE `7,3` HOLDS, `3,7` FAILS, `3,3` HOLDS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2 9,9` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` FAILS, `3,3` HOLDS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2 9,9` [`7,3`@0, `1,2`@8]
+core.md:1488 [three-mode] holds `B(A) & (A.d: <5)`   B(rx) := /${rx}-${[p = rx]}/; A := /(?<d>\d)/; B(rx) := /${[p = rx]}-${rx}/
+      control: engine same WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8]
+      now:     engine same WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8]
+core.md:1489 [three-mode] holds `B([A = A]) & (A.d: <5)`   B(rx) := /${rx}-${[p = rx]}/; A := /(?<d>\d)/
+      control: engine same WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8]
+      now:     engine same WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8]
+core.md:3105 [three-mode] holds `EB(rx.digit, _)`   EB(x, n) := /(?:${x}){${n},${n}}/
+      control: engine same WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10]
+      now:     engine same WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10]
+core.md:3106 [three-mode] holds `T(rx.digit, _)`   T(x, n) := /(?:${x}){${n},}b{0,${n}}/
+      control: engine same WHOLE `1b` HOLDS, `bbbb` HOLDS, `1` HOLDS / SEARCHED `x1bb` ``@0 / FIND-ALL `1bb 2 b` [`1bb`@0, ``@3, `2`@4, ``@5, `b`@6, ``@7]
+      now:     engine same WHOLE `1b` HOLDS, `bbbb` HOLDS, `1` HOLDS / SEARCHED `x1bb` ``@0 / FIND-ALL `1bb 2 b` [`1bb`@0, ``@3, `2`@4, ``@5, `b`@6, ``@7]
+core.md:1374 [compile error] holds `B5(A) & (B5.g: <5)`   A := [g = /\d/]; B5(rx) := rx SEQ ";" SEQ rx
+      control: engine refused `B5.g`: no label `g` is reached from `B5` (a compile error: it is not there, or behind a wall)
+      now:     engine refused `B5.g`: no label `g` is reached from `B5` (a compile error: it is not there, or behind a wall)
+core.md:1435 [compile error] holds `pair([x = A]) & (pair.x.d: <5)`   A := /(?<d>\d)/; pair(p) := /${[(=) = p]},${[(=) = p]}/
+      control: engine refused `pair.x`: no label `x` is reached from `pair`: the caller's `x` adds no level (argument-level-names)
+      now:     engine refused `pair.x`: no label `x` is reached from `pair`: the caller's `x` adds no level (argument-level-names)
+core.md:1490 [compile error] holds `[pub = B(A)] & (pub.A.h: <5)`   A := /(?<h>\d)/; B(rx) := /${[p = rx]}xx/; A := /(?<d>\d)/; B(rx) := /${rx}-${[p = rx]}/
+      control: engine refused `pub.A.h`: no label `A` is reached from `pub` (a compile error: it is not there, or behind a wall)
+      now:     engine refused `pub.A.h`: no label `A` is reached from `pub` (a compile error: it is not there, or behind a wall)
+
+== construct (4) a reference argument: 18 printed programs, each re-derived (control = the rule before this fold; now = the three rulings)
+core.md:2938 [three-mode] holds `isodate & before2100(isodate)`   before2100(=(=year)) := (year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22]
+      now:     engine same WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22]
+core.md:2939 [three-mode] holds `[d = isodate] SEQ " " SEQ [e = isodate] & before2100(d) & !before2100(e)`   before2100(=(=year)) := (year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-0
+      now:     engine same WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-0
+core.md:2945 [three-mode] holds `[d = isodate] & R(d)`   R(=date) := (date.year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+      now:     engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+core.md:2946 [three-mode] holds `isodate & R(isodate)`   R(=date) := (date.year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+      now:     engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+core.md:2947 [three-mode] holds `[d = /\d/] & small(d)`   small(=n) := (n: < 5)
+      control: engine same WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+      now:     engine same WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+core.md:2948 [three-mode] holds `[d = /\d/] & small2(d)`   small2(=n) := ($n: < 5)
+      control: engine same WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+      now:     engine same WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4]
+core.md:2949 [three-mode] holds `[d = /\d/] SEQ "," SEQ [d = /\d/] & anysmall(d)`   anysmall(=n) := some(@n, < 5)
+      control: engine same WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 7,7 1,2` [`7,3`@0, `1,2`@8]
+      now:     engine same WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 7,7 1,2` [`7,3`@0, `1,2`@8]
+core.md:2950 [three-mode] holds `[d = isodate] & L(d)`   L(=(=year)) := (year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+      now:     engine same WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22]
+core.md:2983 [three-mode] holds `wdname SEQ " " SEQ mdy & day_named(wdname, mdy)`   wdname := [wd = /[A-Z][a-z]+day/]; mdy := [month = /[A-Z][a-z]+/] SEQ " " SEQ [day = /\d{1,2}/] SEQ ", " SEQ [year = /\d{4}/]; day_named(=(=wd), =(=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))
+      control: engine same WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12
+      now:     engine same WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12
+core.md:2987 [three-mode] holds `isodate SEQ " " SEQ isodate & before2100(isodate)`   before2100(=(=year)) := (year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine same WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2
+      now:     engine same WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2
+core.md:2940 [compile error] holds `isodate & jan(isodate)`   jan(=(=year)) := (month: "01"); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine refused FALLBACK114: GATE129 cannot read it (binding jan=(=year)) := (month: "01")); the in-force engine refuses: at jan's definition: `month` is not in the head's list `(=year)`
+      now:     engine refused FALLBACK114: GATE129 cannot read it (binding jan=(=year)) := (month: "01")); the in-force engine refuses: at jan's definition: `month` is not in the head's list `(=year)`
+core.md:2951 [compile error] holds `[d = isodate] & P(d)`   P(=date) := date SEQ "!"; isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine refused at P's definition: the body places or sets its reference `date`; a label reference is read, never placed or set (argument-kinds line 5)
+      now:     engine refused at P's definition: the body places or sets its reference `date`; a label reference is read, never placed or set (argument-kinds line 5)
+core.md:2984 [compile error] holds `(wdname & day_named(wdname, mdy)) SEQ " " SEQ mdy`   wdname := [wd = /[A-Z][a-z]+day/]; mdy := [month = /[A-Z][a-z]+/] SEQ " " SEQ [day = /\d{1,2}/] SEQ ", " SEQ [year = /\d{4}/]; day_named(=(=wd), =(=year, =month, =day)) := (wd: == weekday_of($year, $month, $day))
+      control: engine refused FALLBACK114: GATE129 cannot read it (binding day_named=(=wd), (=year, =month, =day)) := (wd: == w); the in-force engine refuses: at `day_named(wdname, mdy)`: a read before the match: `mdy` is matched 
+      now:     engine refused FALLBACK114: GATE129 cannot read it (binding day_named=(=wd), (=year, =month, =day)) := (wd: == w); the in-force engine refuses: at `day_named(wdname, mdy)`: a read before the match: `mdy` is matched 
+core.md:2985 [compile error] holds `/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`   before2100(=(=year)) := (year: < 2100)
+      control: engine refused FALLBACK114: GATE129 cannot read it (binding before2100=(=year)) := (year: < 2100)); the in-force engine refuses: at `before2100(/(?<year>\d{4})/)`: a reference argument names something the caller pla
+      now:     engine refused FALLBACK114: GATE129 cannot read it (binding before2100=(=year)) := (year: < 2100)); the in-force engine refuses: at `before2100(/(?<year>\d{4})/)`: a reference argument names something the caller pla
+core.md:2986 [compile error] holds `yr & before2100(yr)`   yr := /(?<y>\d{4})/; before2100(=(=year)) := (year: < 2100)
+      control: engine refused FALLBACK114: GATE129 cannot read it (binding before2100=(=year)) := (year: < 2100)); the in-force engine refuses: at `before2100(yr)`: `yr` exports no `year`, which the head's list needs
+      now:     engine refused FALLBACK114: GATE129 cannot read it (binding before2100=(=year)) := (year: < 2100)); the in-force engine refuses: at `before2100(yr)`: `yr` exports no `year`, which the head's list needs
+core.md:2988 [compile error] holds `R(isodate)`   R(=date) := (date.year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine refused at `R(isodate)`: `isodate` is not a label set where the call is written (argument-kinds lines 5 and 7)
+      now:     engine refused at `R(isodate)`: `isodate` is not a label set where the call is written (argument-kinds lines 5 and 7)
+core.md:2989 [compile error] holds `isodate & R(/(?<year>\d{4})/)`   R(=date) := (date.year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine refused at `R(/(?<year>\d{4})/)`: a label reference names a label set where the call is written, not a pattern (argument-kinds line 7)
+      now:     engine refused at `R(/(?<year>\d{4})/)`: a label reference names a label set where the call is written, not a pattern (argument-kinds line 7)
+core.md:2990 [compile error] holds `(isodate & R(d2)) SEQ " " SEQ d2`   d2 := isodate; R(=date) := (date.year: < 2100); isodate := [year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]
+      control: engine refused at `R(d2)`: a read before the match: `d2` is matched after the call (argument-kinds line 7)
+      now:     engine refused at `R(d2)`: a read before the match: `d2` is matched after the call (argument-kinds line 7)
+
+== three-mode lines naming no program after their answers (14): [('core.md', 1855), ('core_details.md', 1605), ('core_details.md', 2160), ('core_details.md', 2207), ('core_details.md', 2496), ('core_details.md', 2573), ('core_details.md', 3165), ('core_details.md', 3248), ('library.md', 286), ('library_details.md', 155), ('library_details.md', 321), ('library_details.md', 541), ('library_details.md', 713), ('library_details.md', 853)]
+
+== not run by the evidence reader (98)
+core.md:302 [three-mode] `/a(?i)b/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (re: global flags not at the start of the expression at posit); the in-forc
+core.md:303 [three-mode] `/(?${o})${w}/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: (?(); the in-force engine: unsuppo
+core.md:304 [three-mode] `/(?${o})${w}/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: (?(); the in-force engine: unsuppo
+core.md:581 [three-mode] `[n = (P & /\d(?<d>\d)/)] & (n.d: <5)`: engine REFUSED GATEOPT115: the `&` legal reading is not modelled (the evidence engine builds no `&` between patterns): HAND115
+core.md:979 [three-mode] `/(?J)(?<h>\d)(?:;(?<h>\d))?\k<h>/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: \k); the in-force engine: unsuppor
+core.md:1618 [three-mode] `/(\d):(\d)/ & (2: > $1)`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a condition that is not one read); the in-force engine: label `2` is not w
+core.md:1626 [three-mode] `/(?:(\d)?;)*/ & (1: <5)`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a condition that is not one read); the in-force engine: label `1` is not w
+core.md:2067 [three-mode] `/(?<x>\d+)/ & ($x & <5)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom $x); the in-force engine refuses: an undeclared name: <5
+core.md:2094 [three-mode] `/\d+/ & <20`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom <20); the in-force engine refuses: an undeclared name: <20
+core.md:2165 [three-mode] `/${["7", "x", "41"] + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom ["7", "x", "41"] + 1); the in-force engine refuses: a value of several strings
+core.md:2181 [three-mode] `/${left(/foobar|bazqux/, 2)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call left); the in-force engine refuses: an undeclared name: left(/foobar|bazqux/, 
+core.md:2201 [three-mode] `/${[2, 4] + [1, 10]}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom [2, 4] + [1, 10]); the in-force engine refuses: an undeclared name: 2
+core.md:2229 [three-mode] `/${\d + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d + 1); the in-force engine refuses: not a value: \d
+core.md:2230 [three-mode] `/\b${\d + 1}\b/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d + 1); the in-force engine refuses: not a value: \d
+core.md:2231 [three-mode] `/${10 - \d}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom 10 - \d); the in-force engine refuses: not a value: \d
+core.md:2232 [three-mode] `/${\d + \d}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d + \d); the in-force engine refuses: not a value: \d
+core.md:2233 [three-mode] `/${\d{1,2}? + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d{1,2}? + 1); the in-force engine refuses: not a value: \d{1,2}?
+core.md:2234 [three-mode] `/${\d + (1|9)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d + (1|9)); the in-force engine refuses: not a value: \d
+core.md:2235 [three-mode] `/${(1|9) + \d}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom (1|9) + \d); the in-force engine refuses: not a value: 1|9
+core.md:2236 [three-mode] `/${\d{1,3}? + \d{1,3}?}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d{1,3}? + \d{1,3}?); the in-force engine refuses: not a value: \d{1,3}?
+core.md:2237 [three-mode] `/${\d{1,3}? + \d{1,3}}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom \d{1,3}? + \d{1,3}); the in-force engine refuses: not a value: \d{1,3}?
+core.md:2309 [three-mode] `rx.repeat(rx.digit, min = n, max = n)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom rx.repeat(rx.digit, min = n, max = n)); the in-force engine refuses: an undecl
+core.md:2340 [three-mode] `/a[${c}q]/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+core.md:2346 [three-mode] `/a[${a}${b}]/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+core.md:2354 [three-mode] `/${/[${c}]/ + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom /[${c}]/ + 1); the in-force engine refuses: not a value: /[${c}]/
+core.md:2355 [three-mode] `/${/[09]/ + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom /[09]/ + 1); the in-force engine refuses: not a value: /[09]/
+core.md:2367 [three-mode] `/a[^${join(c)}]/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+core.md:2377 [three-mode] `/[${lo}-m]/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+core.md:2394 [three-mode] `/(?${o})ab/`: engine REFUSED FALLBACK114: GATE129 cannot read it (name o); the in-force engine refuses: an undeclared name: o
+core.md:2428 [three-mode] `/a[${[]}x]|b/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+core.md:2481 [three-mode] `/(?s)a${dot}b/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (re: global flags not at the start of the expression at posit); the in-forc
+core.md:2677 [three-mode] `/999${/\d+/ & <100}999/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom <100); the in-force engine refuses: an undeclared name: <100
+core.md:2682 [three-mode] `/a\Q${x}\Eb/`: engine REFUSED FALLBACK114: GATE129 cannot read it (name x); the in-force engine refuses: an undeclared name: x
+core.md:2747 [three-mode] `pair(p) := /${p},${p}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (name p); the in-force engine refuses: an undeclared name: p
+core.md:2779 [three-mode] `S3(x=) & (x: 3)`: engine REFUSED FALLBACK114: GATE129 cannot read it (label parameter); the in-force engine refuses: `$a` in the body of S3: a read of a 
+core.md:3073 [three-mode] `rx.repeat(rx.digit, n)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom rx.repeat(rx.digit, n)); the in-force engine refuses: an undeclared name: n
+core.md:3074 [three-mode] `rx.repeat(rx.digit, n)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom rx.repeat(rx.digit, n)); the in-force engine refuses: an undeclared name: n
+core_details.md:464 [three-mode] `/(?${o})${w}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (an unterminated string); the in-force engine refuses: an unterminated string
+core_details.md:662 [three-mode] `B(A) & (B.h: <5)`: engine REFUSED `B.h`: a `h` sits behind a gate, which is never skipped: write `B.p.h` (a compile error, label-names-gate)
+core_details.md:756 [three-mode] `[n = (P | /a(?<d>\d)/)] & (n.d: <5)`: engine REFUSED `n.d`: a `d` sits behind a gate in another branch, which is never skipped: write `n.P.d` (a compile error, gate-beside-d
+core_details.md:804 [three-mode] `X & (X.c.h: <5)`: engine REFUSED `X.c.h`: a `c` sits behind a gate, which is never skipped: write `X.y.c.h` (a compile error, label-names-gate)
+core_details.md:807 [three-mode] `[n = [m = P]] & (n.d: <5)`: engine REFUSED `n.d`: a `d` sits behind a gate, which is never skipped: write `n.m.d` or `m.d` (a compile error, label-names-gate)
+core_details.md:808 [three-mode] `X & (X.y.c.p.a.h: <5)`: engine REFUSED `X.y.c.p.a.h`: no label `a` is reached from `X.y.c.p` (a compile error: it is not there, or behind a wall)
+core_details.md:834 [three-mode] `[n = ([m = P] SEQ [k = Q])] & (n.d: <5)`: engine REFUSED `n.d`: a `d` sits behind a gate, which is never skipped: write `n.m.d` or `n.k.d` or `m.d` or `k.d` (a compile error, la
+core_details.md:901 [three-mode] `[n = ([a = P] SEQ Q)] & (n.d: <5)`: engine REFUSED FALLBACK114: GATE129 cannot read it (name P); the in-force engine refuses: an undeclared name: P
+core_details.md:933 [three-mode] `/(?<g>${A})x/ & (g.A.h: <5)`: engine REFUSED `g.A.h`: no label `A` is reached from `g` (a compile error: it is not there, or behind a wall): the group `g` is the lab
+core_details.md:969 [three-mode] `B([a = A]) & (B.a.h: <5)`: engine REFUSED `B.a`: no label `a` is reached from `B`: the caller's `a` adds no level (argument-level-names)
+core_details.md:970 [three-mode] `B([a = A]) & (B.p.a.h: <5)`: engine REFUSED `B.p.a.h`: no label `a` is reached from `B.p` (a compile error: it is not there, or behind a wall)
+core_details.md:1014 [three-mode] `Y & (Y.c.a.h: <5)`: engine REFUSED `Y.c.a.h`: no label `a` is reached from `Y.c` (a compile error: it is not there, or behind a wall)
+core_details.md:1015 [three-mode] `Y & (Y.c.p.a.h: <5)`: engine REFUSED `Y.c.p.a.h`: no label `a` is reached from `Y.c.p` (a compile error: it is not there, or behind a wall)
+core_details.md:1038 [three-mode] `B1(A) & (B1.p.h: <5)`: engine REFUSED `B1.p.h`: no label `p` is reached from `B1` (a compile error: a list is no step of a path, list-opens-one-step)
+core_details.md:1069 [three-mode] `Rs(x:, A) & (x.h: <5)`: engine REFUSED at Rs's head: `l:`: a symbol is written `l=` in the head (argument-kinds line 2)
+core_details.md:1188 [three-mode] `/(?:(?<d>\d)(?<d>\d),)+/ & some((d: "7"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1189 [three-mode] `/(?<h>\d);(?:(?<h>\d);)*/ & some((h: "7"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1190 [three-mode] `/(?:(?<h>\d):(?<m>\d),)+/ & some((h: "5", m: "3"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1191 [three-mode] `/(?:(?<d>\d)?,)+/ & some(NOT (d: "7"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1192 [three-mode] `/(?:(?<d>\d)?,)+/ & (n: ==0)`: engine REFUSED legal by GATE129 but MECH129 cannot build it (`n`: no label `n` is written in this text (a compile error: ); the in-forc
+core_details.md:1195 [three-mode] `/(?:(?<h>\d)(?::(?<m>\d))?,)+/ & some(((h, m): ("5", "3")))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1197 [three-mode] `/(?:(?<h>\d)(?::(?<m>\d))?,)+/ & some(((h, m): ("5", "3")))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+core_details.md:1406 [three-mode] `date & (date.v: <5)`: engine REFUSED `date.v`: two labels `v` with different full paths are visible from `date`: write `date.y.v` or `date.m.v` (a compile er
+core_details.md:1521 [three-mode] `identity([a = A]) & (identity.a.h: <5)`: engine REFUSED `identity.a`: no label `a` is reached from `identity`: the caller's `a` adds no level (argument-level-names)
+core_details.md:1670 [three-mode] `chars & (count((ch: /(?s:.)/)): ==3)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom ([ch = /(?s:.)/])*); the in-force engine refuses: a group question takes the a
+core_details.md:1829 [three-mode] `[pub = B([A = A])] & (pub.A.h: <5)`: engine REFUSED `pub.A`: no label `A` is reached from `pub`: the caller's `A` adds no level (argument-level-names)
+core_details.md:1832 [three-mode] `[pub = B([A = A])] & (pub.A.h: <5)`: engine REFUSED `pub.A`: no label `A` is reached from `pub`: the caller's `A` adds no level (argument-level-names)
+core_details.md:1833 [three-mode] `[pub = B([A = A])] & (pub.p.A.h: <5)`: engine REFUSED `pub.p.A.h`: no label `A` is reached from `pub.p` (a compile error: it is not there, or behind a wall)
+core_details.md:1851 [three-mode] `[pub = B([A = A])] & (pub.A.h: <5)`: engine REFUSED `pub.A`: no label `A` is reached from `pub`: the caller's `A` adds no level (argument-level-names)
+core_details.md:1853 [three-mode] `[pub = B([A = A])] & (pub.A.h: <5)`: engine REFUSED `pub.A`: no label `A` is reached from `pub`: the caller's `A` adds no level (argument-level-names)
+core_details.md:1854 [three-mode] `[pub = B([A = A])] & (pub.p.A.h: <5)`: engine REFUSED `pub.p.A.h`: no label `A` is reached from `pub.p` (a compile error: it is not there, or behind a wall)
+core_details.md:2529 [three-mode] `10:15`: engine unparsed 
+core_details.md:2560 [three-mode] `(sum: <10)`: engine unparsed 
+core_details.md:2683 [three-mode] `x13`: engine REFUSED FALLBACK114: GATE129 cannot read it (name x13); the in-force engine refuses: an undeclared name: x13
+core_details.md:3219 [three-mode] `/(?<h>\d)${lt5(<5)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom <5); the in-force engine refuses: at the binding `lt5(S) := (h: S)`: lt5 names
+core_details.md:3247 [three-mode] `/\d${c}x/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a body's condition that is not one read); the in-force engine: `c := (0: r
+library.md:82 [three-mode] `/${enumerate(/(?:a|ab){1,2}/)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call enumerate); the in-force engine refuses: an undeclared name: enumerate(/(?:a|a
+library.md:83 [three-mode] `/${enumerate(/\d/) + 1}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom enumerate(/\d/) + 1); the in-force engine refuses: not a value: enumerate(/\d/
+library.md:153 [three-mode] `/(?<x>\d+),${pattern($x)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call pattern); the in-force engine refuses: an undeclared name: pattern($x)
+library.md:154 [three-mode] `/(?i)(?<x>ab),(?-i)${pattern($x)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call pattern); the in-force engine refuses: an undeclared name: pattern($x)
+library.md:266 [three-mode] `quoted(/^a\w*/)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call quoted); the in-force engine refuses: an undeclared name: quoted(/^a\w*/)
+library.md:311 [three-mode] `length(==3)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call length); the in-force engine refuses: an undeclared name: length(==3)
+library.md:327 [three-mode] `month_numbered(between(1, 6))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call month_numbered); the in-force engine refuses: an undeclared name: month_number
+library.md:558 [three-mode] `/\d\d/ & between(1, 12)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call between); the in-force engine refuses: an undeclared name: between(1, 12)
+library.md:665 [three-mode] `/a[^${join(c)}]/`: engine REFUSED legal by GATE129 but MECH129 cannot build it (a construct the narrowing cannot carry: ${); the in-force engine: an undec
+library.md:677 [three-mode] `left(/foobar|bazqux/, 2)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call left); the in-force engine refuses: an undeclared name: left(/foobar|bazqux/, 
+library.md:678 [three-mode] `/${left(/\d{1,2}?/, 2)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call left); the in-force engine refuses: an undeclared name: left(/\d{1,2}?/, 2)
+library.md:687 [three-mode] `/(?<y>\w+)-${strlen($y)}/`: engine REFUSED FALLBACK114: GATE129 cannot read it (call strlen); the in-force engine refuses: an undeclared name: strlen($y)
+library.md:833 [three-mode] `rx.repeat(rx.digit, min = n, max = n)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom rx.repeat(rx.digit, min = n, max = n)); the in-force engine refuses: an undecl
+library.md:969 [three-mode] `row(m=, "msg", contains("timeout"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(m:, "msg", contains
+library.md:970 [three-mode] `row(v=, "v") & (v: "ok" | <5)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(v:, "v")
+library.md:971 [three-mode] `row(lo=, "lo") & row(hi=, "hi") & (lo: <$hi)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(lo:, "lo")
+library.md:972 [three-mode] `row(x=, "a" | "b") & (x: <5)`: engine REFUSED FALLBACK114: GATE129 cannot read it (call row); the in-force engine refuses: an undeclared name: row(x:, "a" | "b")
+library_details.md:69 [three-mode] `x10`: engine REFUSED FALLBACK114: GATE129 cannot read it (name x10); the in-force engine refuses: an undeclared name: x10
+library_details.md:70 [three-mode] `enumerate(/\d/) + 1`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom enumerate(/\d/) + 1); the in-force engine refuses: not a value: enumerate(/\d/
+library_details.md:523 [three-mode] `(?(?!\d)\w|)`: engine REFUSED FALLBACK114: GATE129 cannot read it (atom ?(?!\d)\w); the in-force engine refuses: no operand at `\d)\w|)`
+library_details.md:613 [three-mode] `occurrences(/(?<n>\d+)/) & (occurrences.n: "3")`: engine REFUSED `occurrences.n`: a `n` sits behind a gate, which is never skipped: `hit`, the group exactly around the hole, is the labe
+library_details.md:659 [three-mode] `hits(/a(?<g>x)?/) & (hits.g: "x")`: engine REFUSED `hits.g`: a `g` sits behind a gate, which is never skipped: `hit`, the group exactly around the hole, is the label on th
+library_details.md:820 [three-mode] `/(?:(?<d>\d),)+/ & some((d: "7"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+library_details.md:903 [three-mode] `/(?:(?<d>\d)?,)+/ & some((d: "7")) & occurs.none(NOT (d: "7"))`: engine REFUSED FALLBACK114: GATE129 cannot read it (call some); the in-force engine refuses: a group question takes the array form of a
+library_details.md:1185 [three-mode] `/(?<h>\d)?x/ & (h: "3" | capture("h"))`: engine REFUSED legal by GATE129 but MECH129 cannot build it (condition (h: "3" | capture("h"))); the in-force engine: a capture request
