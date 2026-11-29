@@ -13501,3 +13501,19 @@ just building up giant literal expressions then resolving all at once."
 Class: a STATEMENT OF PRINCIPLE in his words, put as a question to the manager ("doesn't it?"); NOT a ruling on
 any-case-body. It bears on the ruled flags-in-filter ("the sides take the flags first") and is to be checked
 against the record before anything is concluded.
+
+### 2026-11-28 OWNER PROPOSAL — resolve, then insert: an argument and a hole's expression are resolved to a single regex in their own environment, and the result is inserted; "That may mean some i rulings are overturned idk"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/diagnostics/warnings core/operators/bindings
+His words, verbatim: "My thinking was that any case is defined with the body but the semantics mean that the
+argument is resolved to a single regex through the binding and then that is inserted into the hole. That may mean
+some i rulings are overturned idk.
+Row one agrees with body column
+Row two agrees with native column
+Row three agrees with native column.
+Also, the hole is sort of a macro semantic as well. Whatever expression is in the hole is resolved in the current
+environment (for I that's program options) and then the resulting regex is inserted into the hole
+What disagrees with above?"
+Class: PROPOSAL (his; with a question to the manager, "What disagrees with above?"). Not a ruling. The rows are
+those of the table shown to him at any-case-body: row one, an argument writing its own `(?-i)` (the inner flag
+wins: the body's column); row two, a complement in the argument, `any_case(/[abAB]{2}/ & ~/ab/)` (`aB` holds: the
+native column); row three, `any_case(/[a-z]x/ & /[A-Z]x/)` (nothing matches: the native column).
