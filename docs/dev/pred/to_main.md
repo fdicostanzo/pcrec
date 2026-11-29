@@ -693,3 +693,10 @@ to the owner. Proposed pcrec-critic skill line (section 3, the denylist step): "
 clone with `git -C <clone> rm` or `find <clone>/<dir> ... -delete` on ABSOLUTE paths; never `rm` over `$(ls glob)`
 (a glob that matches a directory prints bare names, which resolve against the cwd: r115 deleted the main tree's
 root CLAUDE.md)."
+
+### P-40 (2026-11-28, night) notice: pausing (the owner's /close); one fold on the branch awaits its review
+notice: lane/pred-rev28 carries a third fold of 2026-11-28 (lane predfold1132: settings-counted-where-set,
+reference-forms, resolve-then-insert; `any_case` defined by its body; docs and evidence only) that is NOT
+reviewed and NOT a delivery: do not merge it as a unit yet. Next predicate session: a review number from you
+(r116 was next free), the round, the fix lane, then a `done:` line. pred_doc_lint 11412/0; plan-lint and doc-lint
+green at the pause. Nothing in flight; worktree predfold1132 stays until that delivery.

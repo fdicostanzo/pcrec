@@ -1455,3 +1455,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   (opus) launched from af66eb13a: settings-counted-where-set, reference-forms, resolve-then-insert, plus r115
   PLAN units (A) one sentence for a level, (B) the last placement once. Then: ask main for r116, critic round,
   fix lane, P-40.
+- Lane predfold1132 DELIVERED (lanecheck DONE rc=0; model 10 checks 0 failed; plants 13/13; two lines HOLDS to
+  FAILS; units (A), (B) done, no answer moved) and MERGED at cf2c854a4; three checks green (lint 11412/0); lane
+  stopped. Owner typed /close: CLOSED here. Not reviewed, not delivered: first work next session is review r116
+  (ask main), fix lane, P-40. wake.md rewritten, owner.md refreshed.
