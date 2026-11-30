@@ -1497,3 +1497,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   REFERENCES.md entries; 4 corrections to existing entries sent to main (P-46). Its open question 1
   (choose-then-filter vs choose-among-filtered) is ANSWERED by the ruled core/filters/and ("P's first path with
   every path of Q, then P's next"; printed `/\d+/ & /^\d$/` SEARCHED `a12 1` -> `1`@1).
+- Owner: shared graph form with main, captures-in-DFA as target (recorded, proposal); graph-form-order RULED
+  (steps 1-2: a findings document for main; a tags-through-product spike); his state-growth question recorded.
+  Manager's quick runs with pgraph (scratch pred/growth/g.py): a+ 4, a{1,3} 5, a{1,100} 102; .*a.{n} 2^(n+1)+2
+  (8,194 at 12); .*a[^a]{0,n}a linear. Lanes launched (opus, from db64f4866): predgraph2 (tags through the
+  product), predblow1 (growth census + steering). After both: the findings document (step 1) for main.
