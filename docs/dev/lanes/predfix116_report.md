@@ -9,7 +9,7 @@ evidence only: nothing under src/ cli/ lib/ memfn/ tests/ scripts/. No build go.
   before this report). Last R-n applied: none.
 - All FIX-NOW items applied; the review filed; evidence green (see EVIDENCE AND COMMANDS).
 - `make -s test-plan-lint`, `make -s test-doc-lint`: both passed (plan lint `checks passed: 2, checks failed: 0`; doc lint `checks passed: 18, checks failed: 0`).
-- Nothing owed.
+OWED: none
 
 ## DISPOSITIONS APPLIED
 
