@@ -13671,3 +13671,26 @@ before the hole. In the hole has two literals intersecting. The i option modifie
 when it is placed in the hole, not the literals written in the hole before they are intersected. This was the case
 that started this."
 Class: a check question restating resolve-then-insert line 2 (ruled 2026-11-28) inside one-scope-rule; NOT a ruling.
+
+### 2026-11-30 OWNER RULING — one-scope-rule: "yes" (everything written in a definition is settled where it is written; a use receives the finished pattern; an explicit case flag is the one thing that reaches in)
+tags: core/principles core/principles/composed-at-point core/principles/namespace-at-reference core/principles/operand-world core/principles/binding-fixed core/holes/resolve core/holes/flags lib/builtin/options
+His words, verbatim: "one-scope-rule: yes"
+Class: RULING (asked with the slug, after his two checks above). What he said yes to, as put to him: "everything
+written in a definition (a read, `0`, a number, a backreference, a flag default, an argument's expression) is
+settled where it is written. A use receives one finished pattern plus its exported labels. The only things that
+cross into it are regex at its edges and an explicit case flag." and, restated in his terms after his first check:
+"a literal takes the options of the file it is written in, as they stand where it is written. A binding, an
+argument, or a hole only moves the finished pattern. The one thing that reaches in from the use is an explicit
+case flag."; and after his second check: the explicit case flag is "applied to the finished pattern and never to
+the literals inside it" (resolve-then-insert line 2).
+Reading of the bare "yes" taken: yes to the rule as restated after both checks. NOT ruled with it (the manager's
+leaning, not asked as part of the rule): that the rule decides only what names and defaults resolve to and leaves
+run-time carry in a loop to PCRE; bound-argument-in-loop stays a question.
+Consequences (review r117 item 1 / r116 F-13, the manager's reading, for the next fold lane to test): the five
+principle pieces become one principle with their texts as worked examples; bound-and-environment is SETTLED as
+printed ("Bound in a library" FAILS `id-BLAH`: the library's literals take the library's options); r117 items 9
+spelling-by-scope, 14 zero-bound-alone, 24 call-is-body and binding-fixed's open list follow by derivation (each
+to be tested, not applied unread). The manager's runs today (scratch pred): a binding in the program file below
+its `@options(i)` answers as the literals written in the hole (WHOLE `id-BLAH` HOLDS); above it, as the library
+binding (FAILS), by program-options' "applies to the literals written after it in the same file".
+NOT FOLDED: the next fold lane.
