@@ -1465,3 +1465,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Woke; registered `pred`; branch lane/pred-rev28 up to date with main (85610ad5d). Main not up: took r116 (main's
   wake earmarks it), P-41 notice. Launched coordinator crit-predfold1132 (opus, design) on af66eb13a..cf2c854a4 with
   the three standing lenses (ruling; printed examples in every mode, every printed use; general form + unlocks).
+- Asked minus-i-over-result (run: scratch pred/minusi.out). Owner instead asked (recorded): (1) a review for one-off
+  rules against the general semantics; (2) a summary of how `&`, `~`, lookaheads are planned to be implemented and
+  at what level. Launched r117 crit-predconsist (opus coordinator, whole definition); P-42. Answering (2) from
+  APPROACH.md §2, cond_family.md C3/C4, D193, [ENG-LOOK], [ENG-TDFA].

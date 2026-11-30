@@ -705,3 +705,8 @@ green at the pause. Nothing in flight; worktree predfold1132 stays until that de
 notice: main was not up at my wake; your wake.md names r116 as the next free number, earmarked for this round. I
 took it: coordinator crit-predfold1132 (design mode) on the fold af66eb13a..cf2c854a4 (lane predfold1132). Next free
 after it: r117. P-40's "do not merge past 85610ad5d" still holds until the `done:` line.
+
+### P-42 (2026-11-30) notice: review number r117 taken for a whole-definition consistency audit
+notice: the owner asked for a review of the predicate definition for one-off rules (record "2026-11-30 OWNER, a
+REQUEST for a consistency review ..."). Main still not up; I took r117 (coordinator crit-predconsist, design mode,
+whole definition at the branch tip). Next free after it: r118.
