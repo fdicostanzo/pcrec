@@ -3,6 +3,13 @@
 Lane predfind1 (opus), 2026-11-30, branch `lane/predfind1` cut from `lane/pred-rev28`. Step 1 of the owner's
 ruling graph-form-order. FINDINGS, NOT DESIGN.
 
+Revised the same day by lane predfix118 to apply review r118 (`docs/dev/reviews/2026-11-30-r118-predfind1.md`;
+dispositions ruled in the record, "2026-11-30 MANAGER — review r118 (predfind1, the graph-form findings document):
+the dispositions, ruled; no owner words"). The revision adds D196, D23 and the ruled principles to section 3,
+today's code (section 4.5), the reverse direction and the remodel overlap (section 8.2), the family's siblings
+and unlocks (section 8.3) and the missing owner cells (section 8.1), and corrects or labels the numbers and
+readings the review named. Readings added by the revision are marked "predfix118's reading".
+
 ## 1. Purpose and status
 
 This document is the input to main's architecture step for a graph form that sits between pattern text and the
@@ -15,11 +22,12 @@ it for its operators. It is not a predicate-only form. The owner's words (record
 What this document is:
 
 - the owner's requirements, quoted word for word (section 2);
-- the rulings the form must honour (section 3);
-- what three prototype spikes built and proved (sections 4 and 5);
+- the rulings the form must honour, and the rulings it crosses (section 3);
+- what three prototype spikes built and proved, and where each part of the form already has a site in today's
+  code (sections 4 and 5);
 - measured costs, including one new measurement made for this document (section 6);
 - where prior art agrees and departs (section 7);
-- the decisions still open, split by who decides them (section 8);
+- the decisions still open, split by who decides them, and the family's siblings and unlocks (section 8);
 - defects, gaps and contradictions between sources (section 9).
 
 What this document is not:
@@ -42,7 +50,8 @@ Who decides what:
   automaton").
 
 Readings marked "the manager's reading" are the predicate manager's, taken from the record or journal. Readings
-marked "this lane's reading" are mine. Neither is a ruling.
+marked "this lane's reading" are predfind1's. Readings marked "predfix118's reading" were added by the r118 revision.
+Readings marked "the critic's reading" are review r118's critics'. None is a ruling.
 
 ## 2. The owner's requirements, verbatim
 
@@ -129,18 +138,56 @@ Each ruling is quoted from the record under its title. Only the parts that bind 
 |---|---|---|
 | "2026-11-28 OWNER RULING — resolve-then-insert: "yes"" | "resolve-then-insert: yes." The five lines put to him include: "1. A macro's pattern argument and a hole's expression each resolve to one pattern in their own environment, and that pattern is sent or placed." "2. An explicit `i` around the place applies to that pattern: PCRE's rule where it is regex text, and widening by case where it is the result of `&` or `~`. A flag the pattern writes for itself still wins." "4. Where an operation cannot yield a pattern, it is a compile error naming the limitation." | a hole holds ONE resolved pattern; a flag at a place reaches into the placed pattern; an operation with no automaton is a named compile error |
 | (his principle with it) "2026-11-28 OWNER, a STATEMENT OF PRINCIPLE on resolve-then-insert" | "If the pattern can't be placed in the hole (eg a complement pattern) then that's an error." "For instance I know word boundaries \b cannot be at pattern edges for the filter side. That's a limitation and should be a compile issue." | "cannot be placed" and "cannot be formed" are compile-time facts the form must be able to state |
-| "2026-11-30 OWNER RULING — one-scope-rule: "yes"" | "one-scope-rule: yes", said to: "everything written in a definition (a read, `0`, a number, a backreference, a flag default, an argument's expression) is settled where it is written. A use receives one finished pattern plus its exported labels. The only things that cross into it are regex at its edges and an explicit case flag." | the form for a definition is finished where written; a use only places it; labels travel with it |
+| "2026-11-30 OWNER RULING — one-scope-rule: "yes"" | "one-scope-rule: yes", said to: "everything written in a definition (a read, `0`, a number, a backreference, a flag default, an argument's expression) is settled where it is written. A use receives one finished pattern plus its exported labels. The only things that cross into it are regex at its edges and an explicit case flag." That is the first form put to him. The record takes his yes on the form restated after his two checks: "Reading of the bare "yes" taken: yes to the rule as restated after both checks." The restated form is "a literal takes the options of the file it is written in, as they stand where it is written. A binding, an argument, or a hole only moves the finished pattern. The one thing that reaches in from the use is an explicit case flag." | the form for a definition is finished where written; a use only places it; labels travel with it |
 | "2026-11-30 OWNER RULING — case-flag-by-spelling: "yes"" | "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph form because i want to make sure it's possible and/or see its limits as those may become language design decisions." He said yes to: "Every literal becomes this graph. Each letter edge carries how its case was decided. `&` and `~` are evaluated where written. Lookarounds inside regex text stay unevaluated until placed. An explicit `i` at a place widens only the open edges." | per-edge case marks; `&`/`~` evaluated at their spelling; lookarounds in regex text kept as syntax until placed; widening touches only open edges; a pattern's own flags survive |
 | "2026-11-30 OWNER RULING — graph-form-order" | "proceed with steps 1&2" | this document (step 1) and predgraph2 (step 2). Steps 3 and 4 are NOT ruled by this answer (the record says so) |
 | "the left side decides" (core/principles/left-decides, ruled 2026-11-17) | "join-order: left side decides. That's always how I thought of it. In concedes the logical purity that you seemed to be going for for the reality that regex is not pure." (`docs/design/predicates/core.md`) | `A & B` keeps A's preference order; B judges the stretch |
 
-Two decisions from main's own record also frame the work:
+Decisions from main's own record also frame the work. D196 and D23 were added by the r118 revision (READER-1,
+READER-3).
 
+- **D196 and its addendum 2** (`docs/dev/decisions.md`, Frank, 2026-11-12). D196 is the semantics the predicate
+  record later names "the left side decides": "The left operand keeps PCRE's priority order ...; the right operand
+  only FILTERS which of its ends are admitted", and "intersection binds tighter than alternation". Addendum 2 is
+  the owner's EARLIER ruling on this document's central question, whether the operators belong to pcrec as well as
+  to the predicate language: "MECHANISM AND SYNTAX ARE UNTETHERED. "The & for instance, mechanism should be present
+  so that we can optimize lookarounds even if the syntax isn't used. EOR should be available similarly so that it
+  can be used as a tool if not a syntax (might have some option).""; "The Boolean operators (intersection,
+  difference `&!`, symmetric difference/XOR) are INTERNAL IR operators with the semantics above". It names two
+  first clients that need no syntax: "(1) regular lookarounds lowered to intersection-family nodes so they leave
+  the VM (declared variants of ONE mechanism: exact span, lookahead's prefix form, lookbehind's backward form,
+  each oracle-tested); (2) XOR as the pattern-EQUIVALENCE tool (a CLI option, e.g. `--compare X Y`: X^Y never
+  matches iff equivalent, via the never-match fact), also usable to prove an optimizer rewrite". So the
+  2026-11-30 proposal that the form be shared (section 2.2) restates a direction already ruled for the operators,
+  with pcrec-only clients (section 8.2). XOR is one of the "et al" operators property 4 must carry (predfix118's
+  reading).
+- **D23** (`docs/dev/decisions.md`, 2026-08-09): case FOLDS at parse time. "Every literal and class is already a
+  256-bit bitmap, so caselessness is `bitmap |= swapcase(bitmap)` at parse time (`cls_casefold` in src/parse). NFA
+  construction, subset construction, byte equivalence classes, minimization and emission are unchanged and
+  unaware"; "**case is not an axis**". The form CROSSES this ruling: property 3 and the case-flag-by-spelling
+  ruling need each letter edge to keep its case mark (`own`/`file`/`open`) and, for a product edge, the left
+  side's case-sensitive spelling (section 4.1) until the pattern is placed, which is information today's parse
+  folds away. D23 also measured that folding wins against a run-time-checked engine and limits its own claim to
+  "the CLASS-BASED tier". Where the mark lives against D23's fold is a MAIN question (section 8.2).
 - **D193** answers 1 and 2 (`docs/dev/decisions.md`). Answer 1: "Speed leads ... The shared checker-product piece
   comes first, for capture-free lookarounds ([ENG-LOOK])". Answer 2: "The family's named core is one checker
   product with (start, read) rows".
 - **D185** (`docs/dev/decisions.md`): "one stream, with dfa/vm as derived stamps". The graph form has to be placed
   against that end state (section 8.2).
+- **D77** (build under measurement), through `docs/design/cond_family.md` section 5: the checker product's
+  trigger is "a re-count, on the corpus plus bench, of patterns whose ONLY DFA-blocking construct is a capture-free
+  bounded lookaround wider than one character, with a bench cell among them". Its gates there are D153 (remodel
+  first) and D119/D137 (section 8.2, the reverse direction).
+
+Ruled principles of the predicate documents frame the form's open cells and the scope of a first build
+(`docs/design/predicates/core.md`; added by the r118 revision, READER-7):
+
+| principle (tag, status) | his words | what it bears on |
+|---|---|---|
+| core/principles/conservative-first, ruled 2026-11-17 | "any piece that might look outside is a compiler error. Then if we discover later we can relax it we can review." | the refusal options of look-label-past-stretch and no-flag-nonregular-and are CONFIRM candidates under it (section 8.1). The piece's own line: "A refused form can be allowed later without changing any existing answer." |
+| core/principles/build-later, ruled 2026-11-18 | "I'd like to consider that unbuilt territory however and the error is an "under construction" sign." | the ruled way to scope a first build: a meaning acknowledged and its build deferred is refused with the under-construction error (the unbuilt lists of sections 5.2 and 9.2) |
+| core/principles/meaning-not-spelling, ruled 2026-11-16 | "the semantic rules should not not depend on the spelling of the regex but on the resulting (graph, behavior, semantics, string set)" | case-flag-by-spelling keeps its split as "a named exception to meaning-not-spelling" (record, the case-flag-by-spelling entry); the form's per-edge spelling data exists by that exception |
+| core/principles/all-dfa, STATED, NOT RULED (2026-11-25) | his standing request with it: "So the three categories are yes dfa, no not dfa under any circumstances, and maybe under certain circumstances with a weight between the two ends for the maybe." | each construct the form carries owes its DFA category |
 
 ## 4. The form as the spikes built it
 
@@ -184,7 +231,8 @@ How the form meets each of the six properties (predgraph1's own mapping, quoted 
   starts and is read where it ends. The product's paths are A's paths, in A's order, whose stretch B admits.
   `A & ~B` is the same product with the checker's accept inverted. Inside an operand, the same product carries the
   other constructs (C3's (start, read) rows):
-  - a lookahead is an obligation started at its point;
+  - a lookahead is an obligation started at its point (the spike's mechanism: forward only. [ENG-LOOK] charters
+    a different mechanism for the same construct, with a reverse pass; section 8.2, "Which direction");
   - a lookbehind is a checker started at the stretch start;
   - anchors are checkers fixed to the stretch ends;
   - a path whose answer would depend on text outside the stretch is the operand-context error, decided per path
@@ -212,7 +260,8 @@ definitions change. This is the evidence for the owner's retrofit concern.
    in place until every higher thread has died, and it carries a **shadow set** (tags written later on the path,
    which a late resolution must not overwrite). Obligations that can write nothing are "pure", may be decided by
    any accept, and must be merged when duplicated. Without that merge, a lookahead pending in a loop has no
-   finite DFA (plant `nonorm`).
+   finite DFA (plant `nonorm`). This first-path rule is the spike's mechanism for a lookahead evaluated forward
+   in the product. It is not the only mechanism on the record (section 8.2, "Which direction").
 
 One consequence follows. Tags make operand-context stricter. `/(?=(?<x>a+))a/ & /a/` is refused, because the label
 `x` would reach past the stretch. `/(?=a+)a/ & /a/` builds (predgraph2 "F2 (ii)"; open question
@@ -233,6 +282,36 @@ These are judged by the VM on the stretch (cond_family.md C4), not inside the pr
   spike;
 - an `&` whose side has no automaton.
 
+### 4.5 Today's code: where each part already has a site
+
+Added by the r118 revision (READER-2). A MAPPING, read at main 85610ad5d: which existing `src/` site holds the
+same kind of thing as each part of sections 4.1 and 4.2. It proposes no layout and says nothing about which site
+the form would use. Commands run from the repository root.
+
+The pipeline today, in `src/ir/CLAUDE.md` (`sed -n 3p src/ir/CLAUDE.md`): "AST -> priority Thompson NFA (nfa.c) ->
+DFA via priority subset construction (dfa.c)". APPROACH.md section 1 draws "pattern ──► [Parser] ──► AST ──►
+[Lowering] ──► IR".
+
+| part of the form | today's site | how to see it |
+|---|---|---|
+| leaf: character edge (set as written) | `A_CLASS` ("byte class (literals normalized to singleton classes)"); `A_WCLASS` (a lowered class over non-ASCII characters) | `grep -n '^ *A_[A-Z_]*,' src/core/internal.h` |
+| the leaf's CASE MARK and kept spelling | none: case is folded into the set at parse time by `cls_casefold` (D23, section 3), so no edge records how its case was decided | `grep -n 'cls_casefold' src/parse/parse.c` |
+| syntax: sequence, ordered alternation, repeat, group | `A_CAT`; `A_ALT` ("l is preferred branch"); `A_REP` (rmin, rmax, greedy flag); `A_CAP` | the same grep |
+| syntax: assertions `^ $ \A \z \Z \b \B` | `A_CTX` (one zero-width kind for `\b`, `\B`, `^`, `\A`, `\z` and every lookaround whose body is a set of single characters); `A_EOL` (`$`, `\Z`); `A_GSTART` (`\G`) | `sed -n 1047,1083p src/core/internal.h` |
+| box: lookaround | `A_LOOK`. Its comment: "The general DFA construction is CHARTERED as `[ENG-LOOK]`, not built" | `grep -n 'CHARTERED as' src/core/internal.h` |
+| box: backreference | `A_BREF` (and `A_VAR`, a run-time variable's text, which its comment calls "`A_BREF` WITH THE SPAN SOURCE SWAPPED") | the kind grep |
+| box: hole; unevaluated `&` | no AST kind | the kind grep |
+| resolve: a definition settled in its own file, placed by a use, with its labels | the composer, `src/parse/rxt_compose.c` ([DD-13b] W1.3, D89): a definition's text is "SUB-PARSED on the SAME `Ctx` with the numbering scope swapped out, so it is numbered from 1 in its own space and means exactly what it means in its own file"; its groups take three label tiers, DELIVERED (named, seen by the caller by name), HIDDEN, ERASED | `sed -n 1,70p src/parse/rxt_compose.c` |
+| automaton region: priority NFA, ordered epsilon edges, PCRE's empty-iteration rule | the priority Thompson NFA (`pcrec_build_nfa`, which takes a `reverse` flag); the rule "lives in the closure walk" (`src/ir/CLAUDE.md`) | `grep -n '^void pcrec_build_nfa' src/ir/nfa.c` |
+| automaton region: group-open/close TAG edges | none in the DFA: `A_CAP` is "INVISIBLE in nfa.c via `ast_bare`" (`src/ir/CLAUDE.md`); captures run on the VM; [ENG-TDFA] is not started | `grep -n 'INVISIBLE' src/ir/CLAUDE.md` |
+| forward (property 6): subset construction, minimization | the priority subset DFA (`pcrec_build_dfa`, `src/ir/dfa.c`) | `grep -n '^void pcrec_build_dfa' src/ir/dfa.c` |
+| the checker product (C3) | its width-1 instance only: `A_CTX` read on the DFA's class axis (`cond_family.md` M4: "the width-1 instance exists") | `cond_family.md` section 3, M4 row |
+| emptiness of a product (XOR equivalence, [NEVER-MATCH]) | `pcrec_dfa_pair_matches_nothing` in `src/ir/dfa.c` | `grep -n 'pcrec_dfa_pair_matches_nothing' src/ir/dfa.c` |
+| back to text (property 5) | planned only: `--emit-composed`, which the composer's header calls one of "§1.5's pattern-level extensions and are W1.4's, not W1.3's — none of them is spellable today" | `grep -n 'emit-composed' src/parse/rxt_compose.c` |
+| AST kinds with no named part in section 4.1 | `A_ATOMIC`, `A_CALL`, `A_KRESET`, `A_EMPTY` | the kind grep |
+
+The placement question of section 8.2 is restated against this table.
+
 ## 5. What is proved, and what is not
 
 ### 5.1 Proved (RUN, with oracles and mismatch counts)
@@ -241,16 +320,24 @@ These are judged by the VM on the stretch (cond_family.md C4), not inside the pr
 |---|---|---|---|
 | The form reproduces every printed ruled line it was given | predgraph1 RULED, 32 programs, WHOLE/SEARCHED/FIND-ALL (`pgraph_tests.out`) | the documents' printed answers | 0 (32 of 32) |
 | Plain regex through the form matches PCRE | predgraph1 DIFFERENTIAL 1, 316 patterns | 30,652 runs vs libpcre2 10.46; 30,070 vs python `re`; 28,906 DFA-vs-backtracker | 0, 0, 0 |
-| `P & Q`, `P & ~Q` evaluated as a product | predgraph1 DIFFERENTIAL 2, 83 programs, 7,553 subjects | WHOLE vs python `re`; SEARCHED vs andspike's libpcre2 callout oracle (2,548 runs with operand anchors or lookarounds excluded: the oracle cannot judge them) | 0 |
-| Widening a result under `i` = "some re-casing is a member" | predgraph1 DIFFERENTIAL 3, 87 programs, 7,743 subjects | brute force over re-casings with python `re` | 0 |
-| The evaluated form prints as PCRE text with the same answers | predgraph1 ROUND TRIP 2, 91 programs, 8,281 subjects | libpcre2 runs the printed text | set 0, preference 0 |
-| Labels through `&` from BOTH sides, through `~` (cancelled), through tagged lookahead obligations and beside operand anchors, to a tagged DFA | predgraph2: 504 programs, 20,664 subjects (`ptags_tests.out`) | libpcre2 WHOLE by `^(?:(?=(?:B)\z)(?:A))\z`; libpcre2 SEARCHED callout oracle; BT, a backtracker that runs the documents' definition | 0 in every population; label leaks from under `~`: 0 |
+| `P & Q`, `P & ~Q` evaluated as a product | predgraph1 DIFFERENTIAL 2, 83 programs built of 157 generated (74 refused: 68 operand-context, 6 nested lookaround), 7,553 subjects | WHOLE vs python `re`; SEARCHED vs andspike's libpcre2 callout oracle (2,548 runs with operand anchors or lookarounds excluded: the oracle cannot judge them) | 0 |
+| Widening a result under `i` = "some re-casing is a member" | predgraph1 DIFFERENTIAL 3, 87 programs built of 154 generated (67 refused: 65 operand-context, 2 nested lookaround), 7,743 subjects | brute force over re-casings with python `re` | 0 |
+| The evaluated form prints as PCRE text with the same answers | predgraph1 ROUND TRIP 2, 91 programs built of 155 generated (64 refused: 60 operand-context, 4 nested lookaround), 8,281 subjects | libpcre2 runs the printed text | set 0, preference 0 |
+| Labels through `&` from BOTH sides, through `~` (cancelled), through tagged lookahead obligations and beside operand anchors, to a tagged DFA | predgraph2: 504 programs built of 690 generated (186 refused: RX 47, AND-LOOK 74 and AND-ANCH 57 operand-context; AND 8 too big), 20,664 subjects (`ptags_tests.out`) | libpcre2 WHOLE by `^(?:(?=(?:B)\z)(?:A))\z`; libpcre2 SEARCHED callout oracle; BT, a backtracker that runs the documents' definition | 0 in every population; label leaks from under `~`: 0 |
 | Leftmost-first tagged DFA = PCRE2 captures on the captures-only class | capspike: 730 of 815 patterns admitted, 751,945 subjects (`studies/dfacap_spike/results/population_summary.txt`) | libpcre2, five ways incl. pcrec `--engine=vm` | 0 |
-| Copies are an artifact of register naming; anchored machines need none | capspike F4: anchored copy-free 730 of 730; unanchored 695 of 730; registers max 6 | `verify_fixed` and a colouring check, with plants | 0 violations (plants: 53-309) |
+| Copies are an artifact of register naming; anchored machines need none | capspike F4: anchored copy-free 730 of 730; unanchored 695 of 730; registers after fixed offsets max 6 anchored, max 19 unanchored | `verify_fixed` and a colouring check, with plants | 0 violations (plants: 53-309) |
 | Growth classes of 37 families; minimal counts checked two ways | predblow1 `growth.py` (`growth.out`, `RESULT: PASS`) | Brzozowski count vs pgraph's minimizer (265 DFAs, 0 differ); python `re` exhaustive to length 6 (26 patterns) | 0 |
 | k-fold `&`: one product = k DFAs in lockstep = a lazy product = a python `re` lookahead spelling | this lane, `lockstep.py` (`lockstep.out`, `RESULT: PASS`) | 6,400 (k, line) runs on 2 x 400 seeded lines; this file's product + its own Moore minimization vs pgraph's `&` + its minimizer (14 pairs) | 0; 14 of 14 equal |
 
-Every check above has plants:
+The refusal counts (added by the r118 revision, CLAIMSNUM-4; `pgraph_tests.out` lines DIFF2, DIFF3, ROUNDTRIP2;
+`ptags_tests.out` lines RX, AND, AND-LOOK, AND-ANCH) mean that "0 mismatches" covers the BUILT programs only:
+53 %, 56 % and 59 % of predgraph1's three generated `&` populations above (83 of 157, 87 of 154, 91 of 155) and 73 % of predgraph2's (504 of 690). The refused programs
+are mostly the random generator putting an anchor or a lookaround at an operand edge (predgraph1 report,
+DIFFERENTIAL 2); they are refused, not tested.
+
+Every check above has plants, with two exceptions: predblow1's PREMISE is a re-run with no plant
+(`predblow1_report.md`, its plant cell "— (a re-run)"), and lockstep's REACH is an observation, not a check
+(`lockstep.out`: "REACH (observation, not a check)"). Section 8.2 builds a reading on REACH. The plants:
 
 - predgraph1: 14 plants turn all 16 check families red;
 - predgraph2: 15 plants, 54 families;
@@ -290,18 +377,18 @@ Logs are in scratch `predfind1/premise/`, not committed. The committed outputs n
 
 ### 6.1 The trouble forms, ranked
 
-Ranked by measured growth (`docs/dev/lanes/predblow1_report.md` "THE TROUBLE FORMS"; numbers from `growth.out`):
+Ranked by measured growth (`docs/dev/lanes/predblow1_report.md` "THE TROUBLE FORMS"; numbers from `growth.out`; each count is the prototype's unless a row names pcrec's machine, as rows 1 and 8 do since the r118 revision, CLAIMSNUM-3):
 
 | rank | shape | witness | growth |
 |---|---|---|---|
-| 1 | a counted stretch after an overlapping unbounded loop ("n-th from the end") | `a.{n}`, `x\w{n}`, `(a\|b)*a(a\|b){n}` | 2^(n+1); pcrec's cap is hit at n=14-15 |
+| 1 | a counted stretch after an overlapping unbounded loop ("n-th from the end") | `a.{n}`, `x\w{n}`, `(a\|b)*a(a\|b){n}` | 2^(n+1) (the prototype's minimal search DFA for `a.{n}`: 32,768 states at n = 14); pcrec's cap is hit at n=14-15 (pcrec stays DFA for `a.{n}` at n = 14 and goes to the VM at n = 15, `growth.out` PCREC; the prototype's count at n = 14 is already over 32,000, so pcrec's machine is not the prototype's: why is not read in code, as for `a.{n,}` in section 6.5) |
 | 2 | complement of an AMBIGUOUS pattern | `[ab]* & ~[ab]*a[ab]{n}`: 9, 33, 513, 32769 | 2^(n+1): the cost of determinizing B; complementing a DFA is free |
 | 3 | many operands: k-fold `&` of filters, k stacked lookaheads | `(?s:.)*a(?s:.)* & ...`: 4, 16, 256 at k = 2, 4, 8 | 2^k in the NUMBER of operands |
 | 4 | lookarounds whose bodies carry an overlap tail | `.*(?=a.{n}b).*` 2^(n+1)+1; `(?<=a.{n})b` 3 x 2^n | exponential |
 | 5 | exponential on the construction path only | `a.{n,}`: minimal 18 at n=16, built 262,145; numeric hole `<N`: built linear in N's value, minimal logarithmic | the algorithm's, not the language's |
 | 6 | polynomial | independent counts `&`: n(n+1); nested counts `(a{n}){n}`: n^2 | |
-| 7 | linear | any single count, disjoint tails, windows `{0,n}`, anchored tails, literal alternations, holes with n values | |
-| 8 | constant | loops; any count in a search whose end nothing checks | |
+| 7 | linear | any single count (the prototype's minimal DFA, whole or search: `a{n}` and `a{n,}` searched are 5, 9, 17, 33, 65 states at n = 4..64), disjoint tails, windows `{0,n}`, anchored tails, literal alternations, holes with n values | |
+| 8 | constant | loops; in the prototype's minimal search DFA, a count whose end nothing checks: `a{0,n}` 1 state and `a{1,n}` 2 at every n. pcrec's own forward machine is constant for `a{n}` as well (2 states up to n = 5000, `growth.out` PCREC), a different machine from the prototype's | |
 
 predblow1's answer to the owner's example: "in a search, `a{1,3}` and `a+` cost the same 2 states". Anchored, the
 cost is `a{1,100}` 102 states against `a+` 3. "Neither is the trap."
@@ -314,7 +401,7 @@ Its steering proposals (not rulings) are listed in section 8.1 under the size po
 |---|---|---|
 | capspike F5 | anchored tagged/untagged states: median ratio 1.00, p90 2.00, exactly 1.0 for 454 of 730; unanchored p90 2.25; worst `(a)(b)?(c)?...(j)?` 513 tagged vs 11 untagged ("unset" is a constant in the state, so each optional group doubles) | linear forms carry captures almost free; optional groups double |
 | predblow1 CAPTURES (`growth.out`) | `(a\|b)*(a)(a\|b){n}`: untagged 12, 48, 768; tagged 28, 112, 1792; copies 68, 437, 11684. `(a{0,n})(a{0,n})` and `((\w+)\s){n}`: tagged = untagged, 0 copies | captures leave linear forms alone and multiply exponential ones (about x2.3) |
-| predgraph2 F3 | tags on the LEFT of `&` (F4 family): linear, about 2x untagged. Tags on the RIGHT (F2 family): 2^(k+1) tagged against k+1 untagged; two-pass: (k+1) + 2(k+1). `~` (F6): tagged = untagged | the right side's labels are the one place where the product itself multiplies; a second, anchored pass removes it |
+| predgraph2 F3 | tags on the LEFT of `&` (F4 family): linear; tagged/untagged 7/5, 11/7, 15/9, 19/11, 23/13 at k = 1..5 (x1.40 to x1.77, tending to 2; `ptags_tests.out` GROWTH F4). Tags on the RIGHT (F2 family): 2^(k+1) tagged against k+1 untagged; two-pass: (k+1) + 2(k+1). `~` (F6): tagged = untagged | the right side's labels are the one place where the product itself multiplies; a second, anchored pass removes it |
 
 ### 6.3 k-fold `&`: the JSONL table
 
@@ -331,14 +418,17 @@ this lane's check PREMISE in `lockstep.out`.
 
 E-JSONL itself is k = 3: 350 states.
 
-The manager's hand-worked argument (the manager's reading, journal): the 2^k factor is the LANGUAGE's own, not the
+The manager's hand-worked argument (the manager's reading; its only source is the journal, and it is NOT measured here: nothing in `lockstep.out` counts the classes per subset): the 2^k factor is the LANGUAGE's own, not the
 construction's. Every subset of satisfied rows is a distinct Myhill-Nerode class, because which rows still hold
 changes which suffixes complete the line.
 
 This lane adds one fact that agrees with that argument. In all 16 measured (family, k) cases, the reachable product
 of the k minimal operand DFAs is already minimal, with every tuple holding a dead operand state merged into one dead
-state (`lockstep.out`, line "REACH"). No smaller machine exists for these languages. Any escape must change WHAT is
-materialized, not how it is minimized.
+state (`lockstep.out`, line "REACH", an observation, not a check). So no smaller SINGLE DFA exists for these
+languages. That is not a bound on every form: the lockstep set of section 6.4 (b) holds the same JSONL language at
+k = 8 in 461 states (11,224 table entries) against the product's 17,474. The reading that follows is this lane's,
+from 16 cases in two families: an escape must change WHAT is materialized (one machine or several), not how it is
+minimized.
 
 ### 6.4 The lockstep measurement (new)
 
@@ -388,17 +478,20 @@ Answers:
 
 What it shows. These readings are this lane's, from the numbers above.
 
-- **Table size.** The product's table grows about x2.1-2.4 per JSONL row: 646,538 entries at k = 8. The lockstep
+- **Table size.** The product's states grow about x2.1-2.4 per JSONL row, and its table about x2.1-2.6 (ratios
+  2.56, 2.58, 2.46, 2.37, 2.11, 2.28, 2.12): 646,538 entries at k = 8. The lockstep
   tables grow by one operand's table per row: 11,224 at k = 8, 58 times smaller. On CONTAINS the gap is 2,570
   against 72.
 - **Per-byte work.** It is the price of lockstep: k table steps per byte against 1. Neither form stopped early
-  on these lines (steps per byte print as 1.00 and k.00). JSONL lines rarely die before their end, because every row
-  admits any member until the closing brace. Early exit is NOT a saving to count on for this family.
+  on these seeded lines (steps per byte print as 1.00 and k.00, to two decimals). The cause, a reading of this
+  lane's and not measured: JSONL lines rarely die before their end, because every row admits any member until the
+  closing brace. On these lines early exit saved nothing countable.
 - **Lazy product.** On 58,109 bytes of JSONL it visited 11,540 of the 17,474 states at k = 8 (66%) and built
   20,045 transitions. On
   CONTAINS the lazy product visited every state but one (the dead state, unreachable on lines without `\n`).
-  A realistic line set does not keep the lazy cache small when every subset of rows can occur. It bounds the
-  cache by the input, not by the language.
+  On these 400 seeded lines (generator-made, not a real log) the lazy cache did not stay small; this lane's reading
+  is that it would not wherever every subset of rows can occur. A lazy cache is bounded by the input, not by the
+  language.
 - **The two-level choice main faces** (MAIN question, section 8.2): one table of 2^k-ish states and 1 step per
   byte, or k small tables and k steps per byte, or a cache in between. The measurement gives the sizes. It does
   not give speeds: no C was emitted or timed.
@@ -427,6 +520,8 @@ caps read from `src/core/limits.def`):
 
 - **The caps:**
   - table DFA 32,000 states (not raisable);
+  - table entries (states x classes) 2,000,000 (`PCREC_MAX_TABLE_ENTRIES`; added by the r118 revision,
+    CLAIMSNUM-7: the cap a table figure such as section 6.4's is compared with);
   - computed-goto DFA 10,000 (raisable);
   - subset elements 48,000,000;
   - the auto route's attempt budget 30,000,000 elements;
@@ -437,8 +532,8 @@ caps read from `src/core/limits.def`):
   - `a.{n}`: DFA through n=14, VM from n=15 (`growth.out`: "dfa overflowed: >32000 states");
   - `(?:a|b)*a(?:a|b){n}`: VM at n=14.
 - **For comparison, the JSONL product:** at k = 7 it is 8,258 states; at k = 8 it is 17,474 (section 6.4, over
-  the prototype alphabet). Both are under 32,000 but over the computed-goto 10,000 at k = 8. This comparison is
-  this lane's reading. The prototype's alphabet is not pcrec's byte alphabet.
+  the prototype alphabet). Both are under 32,000; only k = 8 is over the computed-goto 10,000. The k = 8 table,
+  646,538 entries over 37 classes, is under the 2,000,000 table-entry cap. This comparison is this lane's reading. The prototype's alphabet is not pcrec's byte alphabet.
 - **An observation for main to read in code:** pcrec refuses `a.{n,}` at n = 16 (`growth.out`: `a.{n,} byte
   n=16 engine=vm ... why="dfa overflowed: >32000 states"`). Its minimal match-end DFA has 18 states, and pcrec
   itself builds a 10-state forward machine at n = 8. predblow1's inference, "consistent with every number, not
@@ -452,7 +547,7 @@ Sources are cited by their keys in `REFERENCES.md`. Notes are from `docs/dev/pre
 | prior art | what it does | the form agrees | the form departs |
 |---|---|---|---|
 | RE# [Var25a+] (with [Var23+], [Zhu24+], [Zhu25+]) | the only shipped engine with `&`, `~` and lookarounds; symbolic derivatives; lookarounds restricted to the outer edges (normal form `(?<=B)·E·(?=A)`); negative lookaround as complement; LEFTMOST-LONGEST | `&`/`~` evaluated where written and nesting anywhere; edge lookarounds of an operand are a stretch question in both | the PCRE base: RE# chose POSIX to keep Boolean laws. Its §7: "It is unclear how to support extended Boolean operators in backtracking in the first place and what their intended semantics would be". The form has a definite answer ("the left side decides"; B judges the stretch) and must NOT apply distributive/ACI rewrites to preference-carrying operands (literature synthesis). RE# lets an edge lookaround see outside the span; the form refuses such a path (operand-context) |
-| .NET NonBacktracking [Mos23+] | PCRE preference compiled into a DFA-cacheable derivative matcher: ordered alternation, "high-nullability", pruning; anchors as location context | PCRE preference survives determinization: the form's priority NFA plus ordered subset construction is the same claim (and capspike's 0 mismatches) | .NET has no `&`/`~` in its PCRE mode; its §3.7 notes unrestricted lookarounds would lose input-linearity. The form keeps lookarounds as checkers in a product (a DFA, at a state cost) |
+| .NET NonBacktracking [Mos23+] | PCRE preference compiled into a DFA-cacheable derivative matcher: ordered alternation, "high-nullability", pruning; anchors as location context | PCRE preference survives determinization: the form's priority NFA plus ordered subset construction is the same claim (and capspike's 0 mismatches) | no `&`/`~` in its PCRE mode: INFERRED, not sourced (from literature.md's "the only shipped engine with `&`, `~` and lookarounds" for RE#, which is about the three together; literature.md's [Saa19+] entry says its predecessor had an "experimental intersection encoded via conditionals that clashed with conditional semantics and was never evaluated"). [Mos23+] §3.7 notes unrestricted lookarounds would lose input-linearity. The form keeps lookarounds as checkers in a product (a DFA, at a state cost) |
 | Mamouras-Chattopadhyay [MC24] | unrestricted lookaround by evaluating each lookaround bottom-up into per-position ORACLE tables consulted by oracle-NFAs; O(m·n); a single whole-pattern DFA needs doubly-exponential size in the worst case | the per-component view: a lookaround is its own small automaton (the form's checker; cond_family.md C3 rows) | the form folds checkers INTO one product DFA by default; [MC24]'s oracle tables are the lockstep/lazy alternative of section 6.4 for lookarounds, not built. [BP24] is the same architecture for JavaScript |
 | Sulzmann-van Steenhoven [SS14] | `&`, `~` and named submatches under a greedy left-most policy: "Operation ¬ effectively cancels any submatchings which arise below negation"; `&` composes both operands' captures; duplicates keep-leftmost | `~` cancels labels (predgraph2 NOLEAK 0); `&` joins B's labels; B's first parse (predgraph2 F1 option (a)) | none found on labels; [SS14] is a lexer (whole-token), so the SEARCHED and operand-context questions are not in it |
 | TDFA [BT22] (with [Lau00], [Tro19]) | tags to registers with set/copy ops; for leftmost-greedy, the state carries an ORDER over NFA configurations | ordered thread lists as state identity (capspike, predgraph2); tags on epsilon edges | the form needs two definitions TDFA does not carry: B's ordered tagged checker inside `&`, and first-path obligations with a shadow set for lookaheads (section 4.3). capspike F4's fixed-offset classes and colouring may or may not equal [BT22]'s own optimizations (not compared, capspike OWED) |
@@ -471,7 +566,8 @@ Two more literature points bear on main's choices:
 
 ## 8. Open decisions
 
-None of these is ruled. Each OWNER question has a witness the owner can be shown. Each MAIN question is
+None of these is ruled. Each OWNER question has a witness the owner can be shown, except ahead-placement (section
+8.1, added by the r118 revision). Each MAIN question is
 architecture.
 
 ### 8.1 OWNER questions (semantics; NOT RULED)
@@ -505,7 +601,9 @@ architecture.
   `/(?=a+)a/ & /a/` builds.
 - Options: (a) the operand-context error (built; keeps "an operand's answer depends only on its stretch" for
   labels too); (b) allowed, reading the real subject (PCRE's value); (c) clip the label to the stretch.
-- predgraph2 leans (a).
+- predgraph2 leans (a). core/principles/conservative-first (ruled, section 3) bears on it: option (a) is the
+  conservative route, so the cell is a CONFIRM candidate under that principle rather than an open choice
+  (predfix118's reading, from review r118 READER-7).
 - NOT RULED.
 
 **minus-i-over-result: what does an explicit `-i` at a place do to a result of `&`/`~`?**
@@ -559,13 +657,47 @@ or a user's opt-in to lazy, lockstep or VM) and which are the build's silent cho
 
 **Also carried, from the spikes, for the owner's queue** (predgraph1 "OPEN"):
 
-- no-flag-nonregular-and (is line 4 about forming a pattern or about matching?);
+- no-flag-nonregular-and (is line 4 about forming a pattern or about matching?); a CONFIRM candidate under
+  core/principles/conservative-first if the refusal is the conservative reading (predfix118's reading, READER-7);
 - finite backreferences (judge "regular" by syntax or by language);
 - the case relation an `i` at a place uses beyond ASCII (the place's, or each literal's);
 - whether "back to text" is a contract or a view.
 
-The last one bears on property 5. predgraph1 leans "a view only". The literature says exact text can be
-exponential (section 7).
+The last one bears on property 5. predgraph1 states no lean on it: its limits table lists "(a) a view only: may be
+large, printed on request" as the first of three options (`predgraph1_report.md`, row "evaluated text size"). The
+owner's own words for property 5 are "it can be converted back to text patterns for examination" (section 2.1). So
+the cell can be put to him as a CONFIRM of a view, with the reason that exact text can be exponential (section 7)
+(predfix118's reading, from review r118 CLAIMSREC-1 and READER-9). A sibling on pcrec's side: the planned
+`--emit-composed`, a text printer for a composed tree (section 4.5).
+
+**Three siblings of case-flag-by-spelling, and the lookahead operator's placement** (added by the r118 revision,
+READER-6). The case-flag-by-spelling ruling says of them: "NOT ruled with it: minus-i-over-result; r117 item 2's
+(a) an `&` inside regex text, (b) the `!^` operator, (c) a mixed `|` expression (each to be derived from
+"evaluated where written / where placed", the manager's reading, and told)" (record, "2026-11-30 OWNER RULING —
+case-flag-by-spelling"). Each decides whether a node of the form is evaluated where written or kept as syntax until
+placed. The witnesses are review r117's (draft `crit-predconsist/review.md` in scratch, item 2; that review is filed
+with the next fold lane); no run was made for this document.
+
+- **flag-over-text-and** (r117 item 2 (a)): "with the `&`-in-regex switch on, `/(?i)[a-z]x&[A-Z]x/`: PCRE scope
+  would give each side the flag (`ax` matches, the rule just retired), the hole rule gives nothing. No sentence
+  decides it". NOT RULED.
+- **flag-over-not-ahead** (r117 item 2 (b)): "the `!^A` operator is neither regex text nor `&`/`~`. `x !^/ab/ ..`
+  as regex text refuses `xAb`; as a widened complement accepts it". Moved here from section 9.2, where the first
+  version filed it as a build gap. NOT RULED.
+- **case-flag-mixed** (r117 item 2 (c)): "`(/[ab]{2}/ & /a./) | /x(?!ab)../` under `(?i)`: per branch or the
+  whole?" NOT RULED.
+- **ahead-placement**: the ruled lookahead operator (core/patterns/lookaround/ahead, ruled 2026-11-27: "`^A` looks
+  ahead, A matching from here and consuming nothing; `!^A` is its negative") is evaluated where written, as `&` and
+  `~` are, or kept as syntax until placed, as a lookaround inside regex text is? flag-over-not-ahead is its case
+  consequence for `!^A`. No witness run. NOT RULED.
+
+**The owner's "what level" question is main's to answer.** His words (record, "2026-11-30 OWNER, a REQUEST for a
+consistency review and a QUESTION on implementation"): "could i please have a summary level description on how some
+of these operators are planned to be implemented and what the output would look like? what level are they going to
+be performed over? ast, graph, textual, or other?" The record classes it as "a QUESTION to the manager", not a
+ruling. It is not an owner cell: main's architecture note is its natural answer (section 8.2, the placement
+question), and the record of the r118 dispositions says so: "His "what level" question (2026-11-30) is recorded as
+one main's architecture note answers."
 
 ### 8.2 MAIN questions (architecture; main's to decide)
 
