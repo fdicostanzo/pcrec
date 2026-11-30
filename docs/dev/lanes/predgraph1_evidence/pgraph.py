@@ -199,11 +199,9 @@ def apply_flag(r, f):
             else:
                 if r.spelled: r.ci = False
                 else:
-                    if r.mk == "file" and has_case(r.base) and r.base != r.base & r.narrow:
-                        raise FormError("minus-i-over-result", "an explicit -i over the result of & or ~ whose edge "
-                                        "set %s came from a weakly insensitive file: the form keeps the left side's "
-                                        "spelling, so it CAN narrow (to %s), but the rule is not ruled" % (
-                                            show_set(r.base), show_set(r.base & r.narrow)))
+                    # minus-i-over-result is NOT RULED. What the form implies: a product edge
+                    # keeps the LEFT side's case-sensitive spelling (narrow), so -i narrows the
+                    # result's edge to it; only an edge from a weakly insensitive file moves.
                     r.base = r.base & r.narrow
             r.mk = "own"
     elif isinstance(r, Bref):
@@ -2122,7 +2120,7 @@ def test_roundtrip_text(seed, npat):
 # ======================================================================
 def limit_growth():
     out("== LIMIT growth: complement and product sizes, evaluated text size")
-    out("  n | ~/[ab]*a[ab]{n}/ min DFA states | /[ab]*/ & ~that: product NFA states | its PCRE text chars | P&Q product NFA states (P=[ab]*a[ab]{n}, Q=[ab]*b[ab]{n}) | its text chars | seconds")
+    out("  n | ~/[ab]*a[ab]{n}/ min DFA states | /[ab]*/ & ~that: product NFA states | its PCRE text chars | P&Q product NFA states (P=[ab]*a[ab]{n}, Q=[ab]*b[ab]{n-1}) | its text chars | seconds")
     rows = []
     for n in range(1, 11):
         t0 = time.time()
@@ -2130,9 +2128,9 @@ def limit_growth():
         CUR_ENV[0] = env
         d = region_dfa(parse_literal("[ab]*a[ab]{%d}" % n, "", f, env), True).complement().minimize()
         P = Program(env, "/[ab]*/ & ~/[ab]*a[ab]{%d}/" % n, f)
-        txt = elim_text(P.region.nfa) if n <= 6 else None
-        Q = Program(env, "/[ab]*a[ab]{%d}/ & /[ab]*b[ab]{%d}/" % (n, n), f)
-        qt = elim_text(Q.region.nfa) if n <= 5 else None
+        txt = elim_text(P.region.nfa) if n <= 2 else None
+        Q = Program(env, "/[ab]*a[ab]{%d}/ & /[ab]*b[ab]{%d}/" % (n, n - 1), f)
+        qt = elim_text(Q.region.nfa) if n <= 2 else None
         dt = time.time() - t0
         rows.append((n, len(d.T), len(P.region.nfa.E), txt and len(txt), len(Q.region.nfa.E), qt and len(qt), dt))
         out("  %2d | %6d | %6d | %s | %6d | %s | %.2f" % (n, len(d.T), len(P.region.nfa.E), "-" if txt is None else len(txt),
@@ -2177,10 +2175,18 @@ def limit_cases():
     out("== LIMIT minus-i-over-result (NOT RULED): an explicit -i over a result")
     show_prog("/(?-i)${C}/", {"prog": {}}, {"C": ("prog", "/[a-z]x/ & /ax/")}, subj=["ax", "AX"])
     show_prog("/(?-i)${C}/", {"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /ax/")}, subj=["ax", "AX"])
+    show_prog("/${C}/", {"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /ax/")}, subj=["aX", "AX"])
     show_prog("/(?-i)${C}/", {"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /Ax/")}, subj=["ax", "Ax"])
+    show_prog("/(?-i)${C}/", {"lib": {"i": True}}, {"C": ("lib", "/Ax/ & /[a-z]x/")}, subj=["ax", "Ax"])
+    out("  (the form narrows a result's edge to the LEFT side's spelling: & stops being symmetric for what holds)")
     out("== LIMIT the mark of a product edge (NOT RULED, found here): the left side's mark decides")
     show_prog("/(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/", subj=["AX", "ax"])
     show_prog("/(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/", subj=["AX", "ax"])
+    env, f = make_env({}, {})
+    x1 = Program(env, "/(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/", f).whole("AX")
+    x2 = Program(env, "/(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/", f).whole("AX")
+    out("  symmetry witness: swapping the sides moves WHOLE `AX` from %s to %s (core/filters/and: & is symmetric for whether a program holds)" % (x1, x2))
+    check("LIMIT mark asymmetry witnessed", x1 and not x2)
     out("== LIMIT an own flag on a lookahead inside an & operand does not survive widening (the lookahead is evaluated)")
     show_prog("/(?i)${/x(?-i:(?!ab)).. / & /x.*/}/", subj=["xab ", "xAb "])
     out("== LIMIT a mixed set of values under i (regex text and a result side by side)")
