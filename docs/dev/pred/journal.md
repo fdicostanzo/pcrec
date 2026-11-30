@@ -1479,3 +1479,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - predfix116 DELIVERED (lanecheck DONE rc=0; 11 checks 0 failed; 13/13 plants; two declared successor reds);
   merged at cec2dffda; three checks green (lint 11462/0); lane stopped. P-43 done line. r117 to be filed with the
   next fold.
+- one-scope-rule RULED after two checks (file of the literals decides; explicit `i` to the finished pattern).
+  case-flag-by-spelling RULED (option (a) in his graph form; own flags survive). His PROPOSAL: a six-property graph
+  form; REQUEST: a spike. Lane predgraph1 (opus) launched from 5431b1912 (prototype + oracle tests + limits table);
+  P-44 notice. Next questions after the spike: minus-i-over-result (now framed by the form), bound-argument-in-loop.

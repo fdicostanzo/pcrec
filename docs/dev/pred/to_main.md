@@ -729,3 +729,11 @@ finding; (2, r116) when a fold re-adopts a shape the owner once REJECTED, the ru
 stated reason under the new rule; (3, r117) before COMMON says a run kit reproduces printed rows, sample it per
 SECTION and list the constructs it cannot model; (4, r117) a consistency audit is staffed by ROOT CONCEPT
 (principles, positions, flags, names, OUTCOME TIERS); 5 opus critics finished in 7.5-10.6 min.
+
+### P-44 (2026-11-30) notice: a SPIKE of a predicate graph form (prototype only, no product code)
+notice: the owner proposed a graph form between rx text and the automata (six properties, record "2026-11-30 OWNER
+PROPOSAL — a graph form between the text and the final automaton") and asked for a spike "to make sure it's possible
+and/or see its limits as those may become language design decisions. Fully a spike and the final design may be
+different". Lane predgraph1 (opus), a Python prototype in docs/dev/lanes/predgraph1_evidence/, oracles libpcre2 (via
+studies/andspike, read-only) and python `re`; no box jobs; nothing under src/ cli/ lib/ tests/ scripts/. It bears
+on his 2026-11-20 remark to you (M-2) and on [ENG-LOOK]/[ENG-TDFA]: any build is yours, architecture note first.
