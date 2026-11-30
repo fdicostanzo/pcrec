@@ -75,6 +75,7 @@ SABOTAGES = {
     "looklast": "a positive lookahead resolves on any accepting body thread, ignoring higher-priority live ones",
     "lookshadow": "a lookahead resolving late overwrites tags the path wrote after it started",
     "nonorm": "pure duplicate lookahead obligations are kept (no merge)",
+    "purestrict": "a lookahead that can write no label still waits for its first path (as if it had labels)",
     "noreset": "label mode does not reset a pass's tags",
     "nocopy": "the TDFA drops register copies from its transition ops",
     "prio": "the operand closure explores alternatives in reverse order and flips greedy/lazy loops",
@@ -485,8 +486,10 @@ class RxM:
     def is_m(th):
         return th[0][0] == "M"
 
-    def decide(self, neg, xs):
-        """xs: the body's ordered threads (already cut after the first accept)."""
+    def decide(self, neg, xs, pure=False):
+        """xs: the body's ordered threads (already cut after the first accept).
+        pure: the obligation can write no label, so ANY accept decides it (its
+        first path matters only for the labels it would write)."""
         if neg:
             if any(self.is_m(x) for x in xs):
                 return DEAD, None
@@ -495,6 +498,8 @@ class RxM:
             return DEAD, None
         if self.is_m(xs[0]):
             return ("ok", xs[0][1]), None
+        if pure and SAB != "purestrict" and any(self.is_m(x) for x in xs):
+            return ("ok", ()), None
         if SAB == "looklast":
             for x in xs:
                 if self.is_m(x):
@@ -577,7 +582,7 @@ class RxM:
                 elif k == "L":
                     body, neg = self.looks[nd[1]]
                     xs = self.cut(body.closure([(body.s0, (), ())], atstart, cur))
-                    st, pend = self.decide(neg, xs)
+                    st, pend = self.decide(neg, xs, not self.tagged or not body.tagset)
                     if st == DEAD:
                         continue
                     if st == PEND:
@@ -604,7 +609,7 @@ class RxM:
         for i, xs, sh in obls:
             body, neg = self.looks[i]
             xs2 = self.cut(body.step_keep(xs, b, cur))
-            st, pend = self.decide(neg, xs2)
+            st, pend = self.decide(neg, xs2, not self.tagged or body.tagset <= sh)
             if st == DEAD:
                 return []
             if st == PEND:
@@ -1369,6 +1374,14 @@ def premise():
     check("PREMISE capspike cases pass", bool(last) and last[-1].endswith("fail 0"))
 
 
+# The documents' printed answers (core/filters/and, core/filters/complement): (start, end) or False (FAILS).
+PRINTED = {
+    ("doc and", "1", True): (0, 1), ("doc and", "12", True): False, ("doc and", "a12 1", False): (1, 2),
+    ("doc complement", "123", True): (0, 3), ("doc complement", "712", True): False,
+    ("doc complement", "a7 12", False): (3, 5),
+}
+
+
 def hand():
     """Hand-picked witnesses: each printed answer is RUN (reference, TDFA, BT, libpcre2)."""
     out("== HAND (each line: reference = TDFA = BT; libpcre2 where it can spell the program)")
@@ -1378,8 +1391,8 @@ def hand():
         ("B ambiguous, lazy", ("and", ("rx", "(a+)"), ("rx", "(a*?)(a*)")), ["aaa"]),
         ("left decides the stretch", ("and", ("rx", "(a+?)"), ("rx", "(a*)")), ["aaa"]),
         ("left decides, swapped", ("and", ("rx", "(a*)"), ("rx", "(a+?)")), ["aaa"]),
-        ("doc: and", ("and", ("rx", "\\d+"), ("rx", "^\\d$")), ["1", "12", "a12 1"]),
-        ("doc: complement", ("and", ("rx", "\\d+"), ("comp", ("rx", "7\\d*"))), ["123", "712", "a7 12"]),
+        ("doc and", ("and", ("rx", "\\d+"), ("rx", "^\\d$")), ["1", "12", "a12 1"]),
+        ("doc complement", ("and", ("rx", "\\d+"), ("comp", ("rx", "7\\d*"))), ["123", "712", "a7 12"]),
         ("~ hides B's labels", ("and", ("rx", "(?<x>a)."), ("comp", ("rx", "(?<y>a)b"))), ["aa", "ab", "xab aa"]),
         ("~ over an &", ("and", ("rx", "(?<x>a+)"), ("comp", ("and", ("rx", "(?<y>a)a"), ("rx", "a(?<z>a)")))), ["aa", "aaa"]),
         ("nested right", ("and", ("rx", "(?<x>a+)"), ("and", ("rx", "(?<y>a)a*"), ("rx", "a*(?<z>a)"))), ["aaa"]),
@@ -1389,6 +1402,8 @@ def hand():
         ("lookahead in a loop", ("and", ("rx", "(?:(?=(?<x>ab|a))a)+b"), ("rx", ".*")), ["aab", "aaab"]),
         ("lookahead resolving late (shadow)", ("and", ("rx", "(?:(?=(?<x>a|b.*?c))[ab])+c"), ("rx", ".*")), ["bac", "bbac", "abac"]),
         ("lookahead read past the stretch", ("and", ("rx", "(?=(?<x>a+))a"), ("rx", "a")), ["aa"]),
+        ("the same lookahead, no label", ("and", ("rx", "(?=a+)a"), ("rx", "a")), ["aa", "ab"]),
+        ("the same lookahead, under ~", ("and", ("rx", "a"), ("comp", ("rx", "(?=(?<x>a+))b"))), ["a"]),
         ("operand anchors", ("and", ("rx", "(?<x>^a|b)a"), ("rx", "(?<y>.)a$")), ["baa", "aa"]),
     ]
     for name, p, subs in cases:
@@ -1397,12 +1412,15 @@ def hand():
         except (Unsupported, OperandContext, TooBig) as e:
             out("  %-32s %s: refused (%s: %s)" % (name, prog_text(p), type(e).__name__, e))
             if "past the stretch" not in name:
-                check("HAND %s builds" % name, False, str(e))
+                check("HAND every hand program builds", False, "%s: %s" % (name, e))
+                check("HAND %s" % name, False, "refused")
             else:
                 check("HAND %s is the operand-context error" % name, isinstance(e, OperandContext))
             continue
         if "past the stretch" in name:
             check("HAND %s is the operand-context error" % name, False, "it built")
+        else:
+            check("HAND every hand program builds", True)
         g = P.visible()
         for s in subs:
             for whole in (True, False):
@@ -1419,6 +1437,10 @@ def hand():
                 out("  %-32s %s %s %r: %s%s" % (name, prog_text(p), "WHOLE" if whole else "SEARCHED", s, fmt(r, s),
                                                 "" if o != "n/a" else "  (libpcre2: no spelling)"))
                 check("HAND %s" % name, ok, "ref %s tdfa %s bt %s pcre2 %s" % (fmt(r), fmt(d), fmt(b), fmt(o) if o != "n/a" else o))
+                want = PRINTED.get((name, s, whole))
+                if want is not None:
+                    got = None if r is None else (r[0], r[1])
+                    check("HAND printed line " + name, got == (want or None), "printed %s, got %s" % (want, got))
     # labels vs captures: the documents' line (core/labels/labels-vs-captures)
     p = ("rx", "(?:(?<h>\\d)?;)+")
     for mode in ("capture", "label"):
@@ -1603,8 +1625,13 @@ def growth():
                 dt = TDFA(build(P.tree, "capture"), False, cap=20000)
                 du = TDFA(build(P.tree, "capture", tagged=False), False, cap=20000)
                 a, b = dt.stats(), du.stats()
-                out("  %-36s n=%d %-48s states %5d / untagged %5d  regs %2d  sets %5d  copies %6d  (%.1fs)" % (
-                    name, n, prog_text(p), a["states"], b["states"], a["regs"], a["sets"], a["copies"], time.time() - t0))
+                split = ""
+                if P.tree[2][0] == "rx":  # two-pass: the product carries A's tags only; B's labels by B's own anchored TDFA on the stretch
+                    sp = TDFA(AndM(build(P.tree[1], "capture"), build(P.tree[2], "capture", tagged=False), False), False, cap=20000)
+                    bw = TDFA(build(P.tree[2], "capture"), True, cap=20000)
+                    split = "  | two-pass: product %d + B alone %d" % (sp.stats()["states"], bw.stats()["states"])
+                out("  %-36s n=%d %-48s states %5d / untagged %5d  regs %2d  sets %5d  copies %6d%s" % (
+                    name, n, prog_text(p), a["states"], b["states"], a["regs"], a["sets"], a["copies"], split))
                 rows.append((name, n, a["states"], b["states"]))
             except TooBig:
                 out("  %-36s n=%d %-48s over 20000 states" % (name, n, prog_text(p)))
