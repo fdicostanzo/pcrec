@@ -13635,3 +13635,21 @@ The manager's readings this round touches: "the line-4 error is raised only unde
 becomes an open cell (no-flag-nonregular-and), NOT withdrawn; "a binding of an `&` resolves where it is WRITTEN"
 stays a reading, now marked, open as bound-and-environment; "regular" as "has an automaton" stands, its printed
 witness was wrong (F-4).
+
+### 2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words
+tags: core/principles core/holes/resolve core/holes/flags core/holes/insert core/holes/zero-values core/holes/count core/holes/value core/labels/rule/gates core/labels/flow lib/search/occurrences lib/builtin/pattern
+The manager's dispositions of review r117 (draft at scratch crit-predconsist/review.md; 25 ranked items, 45 critic
+findings, verifier 38 HOLDS / 7 PARTLY / 0 REFUTED). Accepted as drafted: OWNER-QUESTION, asked one per turn in the
+draft's order: one-scope-rule (first; with r116's F-13 general form and bound-and-environment), case-flag-by-spelling
+(with r116's flag-inside-and-side, case-split-by-spelling, minus-i-over-result and r117's (a)-(c)),
+bound-argument-in-loop, direct-first, list-under-label, underscore-everywhere, spelling-by-scope,
+flag-reach-criterion, count-member-edge, zero-bound-alone, boundary-in-filter; low: infinite-operand-tier,
+quantified-test, class-member-case / case-flag-in-condition, case-over-backreference (with no-flag-nonregular-and).
+DOC (to the next fold lane, answer-free): zero-from-several, value-hole-flags, shorthand-is-default-name,
+settings-natives (`some` only; `occurs` with its budget note), pattern-reuse-flags, call-is-body, the settings
+array's reason, NAMES-C2's wording, the evidence items (FLAGS-C3's searched/find-all certification; E's documented
+gaps). known-nothing-warning: the parked trigger read as MET (the manager's call), DOC. NOTED-FORCED: count-copy-scope
+and item 25's list. Parked: default-is-alternation. The review is filed with the next fold lane.
+The manager's reading to test with one-scope-rule: whether "settled where written" decides only WHICH setting a name
+reaches (resolution) or also run-time carry in a loop (item 6 claims it decides bound-argument-in-loop; hit-carry,
+ruled 2026-11-18, is PCRE's carry for a pattern written in place).
