@@ -13596,3 +13596,23 @@ the stretch's own text. An error in what the manager told him, corrected in the 
 hole holding a plain regex with no `&` and no complement gives the same answers either way" was FALSE for a
 negative lookahead (four texts of 781, the run above).
 NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER, a REQUEST for a consistency review and a QUESTION on implementation (minus-i-over-result asked, NOT answered)
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/operators/bindings core/filters/and core/filters/complement core/principles
+His words, verbatim: "first: in our last discussion, we covered a topic of case insensitivity in holes and unified
+it to be the same as the increasingly-missnamed macros where the arguments are sent post validation. this was
+because of an interpretation of my words that suggested that i option was a special case and could effect
+arguments pre-expression eval. 1. do we have any other inconsistencies in the definitions. my goal is rule
+consistency and general behavior appying throughout. i know the regex base is going to make that tricky and i
+think thats what that was. but i'd like a review to point out any more items like that where there is a special
+one-off, or rule that is not consistent with the general semantics it "should have been". i understand this is a
+judgement call. 2. we haven't gotten into nuts and bolts but it came up yesterday that the output of operators
+like & and ~ are not normal regex which i understand. i'm also curious about how things like lookaheads over the
+regex are actually going to be applied. could i please have a summary level description on how some of these
+operators are planned to be implemented and what the output would look like? what level are they going to be
+performed over? ast, graph, textual, or other?"
+Class: (1) a REQUEST (a review of the whole definition for one-off rules and rules inconsistent with the general
+semantics; "a judgement call"); his GOAL stated: "rule consistency and general behavior appying throughout";
+OBSERVATION: "macros" is "increasingly-missnamed" (a spelling/naming point for the spellings review, not ruled).
+(2) a QUESTION to the manager (implementation summary: the level operators are performed over). Neither is a
+ruling. minus-i-over-result was asked just before; he has not answered it.
