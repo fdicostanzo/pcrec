@@ -1483,3 +1483,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   case-flag-by-spelling RULED (option (a) in his graph form; own flags survive). His PROPOSAL: a six-property graph
   form; REQUEST: a spike. Lane predgraph1 (opus) launched from 5431b1912 (prototype + oracle tests + limits table);
   P-44 notice. Next questions after the spike: minus-i-over-result (now framed by the form), bound-argument-in-loop.
+- Owner asked for a literature review (recorded). Agent predlit1 (opus, read-only, writes scratch predlit1/
+  literature.md: tracking table, notes, synthesis, REFERENCES.md entries). On delivery: commit as
+  docs/dev/pred/literature.md (the tracked list); REFERENCES.md entries go in when a design document first cites.
