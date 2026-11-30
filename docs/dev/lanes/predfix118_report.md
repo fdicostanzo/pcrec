@@ -5,6 +5,8 @@ nothing under `docs/design/`, `src/`, `cli/`, `lib/`, `tests/` or `scripts/` was
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - DONE. Every r118 disposition ruled in the record ("2026-11-30 MANAGER — review r118 (predfind1, the graph-form
   findings document): the dispositions, ruled; no owner words") is applied to
   `docs/dev/pred/graph_form_findings.md` (737 -> 964 lines), and the review is filed as
