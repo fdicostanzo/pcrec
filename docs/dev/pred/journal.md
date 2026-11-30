@@ -1525,3 +1525,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - r118 draft back (no answer/speed findings; 16/16 quotes exact; ~120 numbers held; 6 design-level from the reader
   lens: D196 add. 2, today's src unread, D23, the reverse direction/D153 overlap, siblings, missing owner cells).
   All dispositions accepted (MANAGER record entry); fix lane predfix118 (opus) launched from 761e09626; it files r118.
+- predfix118 DELIVERED (lanecheck DONE rc=0) and merged; r118 filed; findings document 964 lines. CORRECTION to
+  the owner: I said 35-53% of generated `&`+lookaround programs were refused; the committed counts give 41-47%
+  (first spike's three populations) and 27% (tags spike). P-48 done line to main.

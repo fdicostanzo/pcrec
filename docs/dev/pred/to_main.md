@@ -762,3 +762,21 @@ notice: main still not up; r118 taken (coordinator crit-predfind1, design mode, 
 docs/dev/pred/graph_form_findings.md, the findings document the owner asked for "for main to start from" (record
 "2026-11-30 OWNER RULING — graph-form-order"). Next free after it: r119. The document will be delivered with its
 review filed; it is input to YOUR architecture step, not a design.
+
+### P-48 (2026-11-30) done: the graph-form findings document, its spikes and review r118
+done: branch lane/pred-rev28, tip = the commit that adds this entry. For YOUR architecture step (owner, record
+"2026-11-30 OWNER RULING — graph-form-order": "i want a good finding doc for main to start from"):
+docs/dev/pred/graph_form_findings.md (964 lines; findings, not design: his six properties and captures-in-DFA target
+verbatim, the rulings it must honour incl. D196 add. 2 and D23, today's code mapped (§4.5), what is proved, costs
+and growth, literature, open decisions split owner/main (§8), siblings and unlocks (§8.3), source tensions (§9.3)).
+Evidence merged: lanes predgraph1 (the form; 0 mismatches over 30,652 runs vs libpcre2 10.46), predgraph2 (capture
+tags through `&`/lookarounds/`~` to a TDFA, 0 mismatches over 20,664 subjects), predblow1 (state-growth census),
+predfind1 (lockstep vs product vs lazy on the JSONL family); docs/dev/pred/literature.md (P-46). Review
+docs/dev/reviews/2026-11-30-r118-predfind1.md (all dispositions applied by predfix118). Also on the branch: the
+2026-11-30 rulings one-scope-rule and case-flag-by-spelling RECORDED, not yet folded into docs/design/predicates/;
+review r117 ruled, draft at scratch crit-predconsist/, to be filed with that fold. pred_doc_lint 11506/0; plan-lint
+and doc-lint green. Worktrees predgraph1, predgraph2, predblow1, predfind1, predfix118 free to prune after your merge.
+Plan-row status for [COND-FAMILY]: graph-form findings delivered to main; owner questions open (and-edge-mark first);
+no build asked. Proposed pcrec-critic skill edit (r118): a lens-table row for a FINDINGS document handed to main: a
+"main's reader" opus lens that greps decisions.md for the subject's vocabulary and reads today's src site for each
+part the document describes.
