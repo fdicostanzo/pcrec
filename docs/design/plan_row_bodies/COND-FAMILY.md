@@ -13663,3 +13663,11 @@ the results would be the same. Correct?"
 Class: LEAN (toward one-scope-rule) with a check question; NOT a ruling. His reading: what decides is the FILE the
 literals are written in (its options), not the hole; a binding in the program file placed in the hole answers as
 the literals written in the hole.
+
+### 2026-11-30 OWNER, a second check on one-scope-rule (NOT answered): the explicit `i` before a hole modifies the intersection's result, not the literals
+tags: core/principles core/holes/resolve core/holes/flags/in-filter
+His words, verbatim: "one-scope-rule: one last check:  case: no program options. hole in literal which sets i
+before the hole. In the hole has two literals intersecting. The i option modifies the result of that intersection
+when it is placed in the hole, not the literals written in the hole before they are intersected. This was the case
+that started this."
+Class: a check question restating resolve-then-insert line 2 (ruled 2026-11-28) inside one-scope-rule; NOT a ruling.
