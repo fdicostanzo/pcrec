@@ -710,3 +710,22 @@ after it: r117. P-40's "do not merge past 85610ad5d" still holds until the `done
 notice: the owner asked for a review of the predicate definition for one-off rules (record "2026-11-30 OWNER, a
 REQUEST for a consistency review ..."). Main still not up; I took r117 (coordinator crit-predconsist, design mode,
 whole definition at the branch tip). Next free after it: r118.
+
+### P-43 (2026-11-30) done: the 2026-11-28 night rulings folded, review r116 filed
+done: branch lane/pred-rev28, tip = the commit that adds this entry (documents at cec2dffda, the merge of
+lane/predfix116). Folded: settings-counted-where-set, reference-forms, resolve-then-insert (`any_case` is its body;
+the `pcrec.flags.filter` warning withdrawn), r115's units (A)/(B). Lanes predfold1132, predfix116; review
+docs/dev/reviews/2026-11-30-r116-predfold1132.md (23 items; FIX-NOW applied; owner questions held). Exactly two
+printed answers moved (HOLDS to FAILS), confirmed by the round's move audit. Reports
+docs/dev/lanes/predfold1132_report.md, predfix116_report.md. pred_doc_lint 11462/0; test-plan-lint and
+test-doc-lint green. Design documents and evidence only. P-40's hold is lifted. Worktrees predfold1132 and
+predfix116 free to prune after your merge. Plan-row status for [COND-FAMILY]: review r117 (the owner's
+whole-definition consistency audit, P-42) is RULED (record "2026-11-30 MANAGER — review r117 ...") but NOT yet filed:
+it is filed with the next fold; its draft is at scratch crit-predconsist/. One owner question open
+(one-scope-rule); no build asked.
+Proposed pcrec-critic skill edits: (1, r116) the simulate lens diffs each evidence engine's tests against the
+subject's sentences line by line; an extra guard in an engine (a prefilter) silently answers an open cell and is a
+finding; (2, r116) when a fold re-adopts a shape the owner once REJECTED, the ruling lens runs the rejection's
+stated reason under the new rule; (3, r117) before COMMON says a run kit reproduces printed rows, sample it per
+SECTION and list the constructs it cannot model; (4, r117) a consistency audit is staffed by ROOT CONCEPT
+(principles, positions, flags, names, OUTCOME TIERS); 5 opus critics finished in 7.5-10.6 min.
