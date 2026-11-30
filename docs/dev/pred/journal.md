@@ -1469,3 +1469,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   rules against the general semantics; (2) a summary of how `&`, `~`, lookaheads are planned to be implemented and
   at what level. Launched r117 crit-predconsist (opus coordinator, whole definition); P-42. Answering (2) from
   APPROACH.md §2, cond_family.md C3/C4, D193, [ENG-LOOK], [ENG-TDFA].
+- r116 draft back (23 findings; move audit held: exactly the two moves). All dispositions accepted (MANAGER record
+  entry). Consistency-shaped questions (F-1, F-12, F-23, F-13) held for r117's list. Fix lane predfix116 (opus)
+  launched from 2c-tip of lane/pred-rev28; it files the review. Answered the owner's implementation question
+  (checker product over the automaton graph; cond_family C3/C4, D193, [ENG-LOOK], [ENG-TDFA]).
