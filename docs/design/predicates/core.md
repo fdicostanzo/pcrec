@@ -2292,7 +2292,7 @@ see: core/holes/flags core/holes/flags/in-filter core/holes/and-in-hole core/ope
   one set can give two answers by its spelling. `/(?i)${/x(?!ab)../}/` refuses `xab` (regex text) where
   `/(?i)${/x(?!ab)../ & /x.*/}/` holds on it (a result, widened: `xAb` is a member of both sides); and
   `any_case(/(?=[a-z])[A-Z]x/)` holds on `ax` while `any_case(/[a-z]x/ & /[A-Z]x/)` holds on nothing.
-- OPEN (flag-inside-and-side): whether a flag written inside a side of `&` is "a flag the pattern writes for
+- OPEN (flag-inside-and-side): whether a flag written inside a side of `&` is "A flag the pattern writes for
   itself" (line 2). With A := `/(?-i)ab/`, `/(?i)${A}/` refuses `AB` (regex text); `/(?i)${A & A}/` resolves to
   `ab` only and, widened, holds on `AB`, `aB`, `Ab` (the widening reading), or refuses them if the side's flag wins.
 - What cannot be placed is an error at the place: a lone complement (filter-only, core/filters/complement).
