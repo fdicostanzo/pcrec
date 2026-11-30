@@ -13764,3 +13764,11 @@ the product." Steps 3 (main takes the form) and 4 (questions in parallel) NOT ru
 QUESTION (state growth: how far before the combinatorial trap; the worst forms; how the language can steer users
 away; his example: `a+` where a bound of 3 is acceptable). The manager's reading: the question becomes a measured
 section of the findings document (a growth census), not an answer from memory.
+
+### 2026-11-30 OWNER, an OBSERVATION and a QUESTION on state growth: "this is the main form. I expect regular intersections"; where is JSONL
+tags: core/filters/and core/principles/all-dfa lib/json/members
+His words, verbatim: ""Several & filters or lookaheads together: 2^k": this is the main form. I expect regular
+intersections.
+Look at jsonl which I expect is a typical medium complexity predicate example. Where is that at?"
+Class: OBSERVATION (k-fold `&` of regular filters is the language's main form) + a QUESTION (measure the frozen
+draft's E-JSONL, §12.1). Not a ruling.
