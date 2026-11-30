@@ -1502,3 +1502,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   Manager's quick runs with pgraph (scratch pred/growth/g.py): a+ 4, a{1,3} 5, a{1,100} 102; .*a.{n} 2^(n+1)+2
   (8,194 at 12); .*a[^a]{0,n}a linear. Lanes launched (opus, from db64f4866): predgraph2 (tags through the
   product), predblow1 (growth census + steering). After both: the findings document (step 1) for main.
+- predblow1 DELIVERED (lanecheck DONE rc=0; growth.py RESULT: PASS, 9 checks, 7 sabotages each red) and merged.
+  CORRECTION of my own earlier statement to the owner: my g.py printed BUILT counts and called them minimal (it
+  discarded minimize()'s returned DFA); minimal a+ is 3, .*a.{12} 8,193; conclusions unchanged; told to him. Also a
+  pgraph defect (minimize IndexError when all states share one accept bit), noted for the findings document.
