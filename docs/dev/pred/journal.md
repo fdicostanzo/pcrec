@@ -1459,3 +1459,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   FAILS; units (A), (B) done, no answer moved) and MERGED at cf2c854a4; three checks green (lint 11412/0); lane
   stopped. Owner typed /close: CLOSED here. Not reviewed, not delivered: first work next session is review r116
   (ask main), fix lane, P-40. wake.md rewritten, owner.md refreshed.
+
+## 2026-11-30 — twelfth session
+
+- Woke; registered `pred`; branch lane/pred-rev28 up to date with main (85610ad5d). Main not up: took r116 (main's
+  wake earmarks it), P-41 notice. Launched coordinator crit-predfold1132 (opus, design) on af66eb13a..cf2c854a4 with
+  the three standing lenses (ruling; printed examples in every mode, every printed use; general form + unlocks).

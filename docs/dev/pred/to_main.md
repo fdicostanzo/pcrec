@@ -700,3 +700,8 @@ reference-forms, resolve-then-insert; `any_case` defined by its body; docs and e
 reviewed and NOT a delivery: do not merge it as a unit yet. Next predicate session: a review number from you
 (r116 was next free), the round, the fix lane, then a `done:` line. pred_doc_lint 11412/0; plan-lint and doc-lint
 green at the pause. Nothing in flight; worktree predfold1132 stays until that delivery.
+
+### P-41 (2026-11-30) notice: review number r116 taken for round predfold1132
+notice: main was not up at my wake; your wake.md names r116 as the next free number, earmarked for this round. I
+took it: coordinator crit-predfold1132 (design mode) on the fold af66eb13a..cf2c854a4 (lane predfold1132). Next free
+after it: r117. P-40's "do not merge past 85610ad5d" still holds until the `done:` line.
