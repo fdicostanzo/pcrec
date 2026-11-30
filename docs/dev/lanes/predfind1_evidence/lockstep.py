@@ -324,7 +324,8 @@ def pgraph_and_min(rows):
 
 def family(name, rows, lines, pgraph_kmax, manager=None):
     out("")
-    out("FAMILY %s  (%d lines; WHOLE; classes over the prototype alphabet)" % (name, len(lines)))
+    out("FAMILY %s  (%d lines, %d bytes, longest %d; WHOLE; classes over the prototype alphabet)" % (
+        name, len(lines), sum(len(l) for l in lines), max(len(l) for l in lines)))
     out("  %-2s | %-24s | %-27s | %-28s | %-9s | %s" % (
         "k", "(a) product: min st x cls", "(b) lockstep: sum st, table",
         "(c) lazy: visited / reachable", "holds", "steps/byte (a) (b)"))

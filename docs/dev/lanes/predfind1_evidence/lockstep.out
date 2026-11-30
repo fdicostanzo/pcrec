@@ -4,7 +4,7 @@ lockstep.py  mode=all  sabotage=-  seeds: JSONL 20261130, CONTAINS 1130; 400 lin
 JSONL rows (k-th row = the k-th filter): ts, level, msg, host, code, user, svc, lat  (rows 1-6 the manager's, 7-8 this lane's)
 sample JSONL line: {"req":"eu-west","user":"u102","level":"error","code":500,"svc":"bill","ts":"2024-03-02","msg":"upstream \"timeout\" (retry)","region":"x1","host":"web2"}
 
-FAMILY JSONL rows `/row1/ & ... & /rowk/`  (400 lines; WHOLE; classes over the prototype alphabet)
+FAMILY JSONL rows `/row1/ & ... & /rowk/`  (400 lines, 58109 bytes, longest 198; WHOLE; classes over the prototype alphabet)
   k  | (a) product: min st x cls | (b) lockstep: sum st, table | (c) lazy: visited / reachable | holds     | steps/byte (a) (b)
   1  |     63 x  26 =      1638 |     63,      1638 |     52 / 63     (misses    170) |  294/400  | 1.00 1.00  pgraph & route: min 63, built 106
        per-operand minimal states: [63]; mismatches 0; lines failing only on operand k: 0; 0.1s
@@ -17,13 +17,13 @@ FAMILY JSONL rows `/row1/ & ... & /rowk/`  (400 lines; WHOLE; classes over the p
   5  |   1714 x  37 =     63418 |    293,      7270 |   1378 / 1714   (misses   4166) |   85/400  | 1.00 5.00  pgraph & route: min 1714, built 3940
        per-operand minimal states: [63, 59, 59, 57, 55]; mismatches 0; lines failing only on operand k: 29; 1.4s
   6  |   3618 x  37 =    133866 |    345,      8362 |   2815 / 3618   (misses   7374) |   68/400  | 1.00 6.00  pgraph & route: min 3618, built 8708
-       per-operand minimal states: [63, 59, 59, 57, 55, 52]; mismatches 0; lines failing only on operand k: 17; 3.2s
+       per-operand minimal states: [63, 59, 59, 57, 55, 52]; mismatches 0; lines failing only on operand k: 17; 3.3s
   7  |   8258 x  37 =    305546 |    407,     10036 |   6295 / 8258   (misses  12843) |   47/400  | 1.00 7.00
-       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62]; mismatches 0; lines failing only on operand k: 21; 1.1s
+       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62]; mismatches 0; lines failing only on operand k: 21; 1.2s
   8  |  17474 x  37 =    646538 |    461,     11224 |  11540 / 17474  (misses  20045) |   33/400  | 1.00 8.00
-       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62, 54]; mismatches 0; lines failing only on operand k: 14; 2.7s
+       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62, 54]; mismatches 0; lines failing only on operand k: 14; 2.8s
 
-FAMILY CONTAINS `/.*a.*/ & /.*b.*/ & ...`  (400 lines; WHOLE; classes over the prototype alphabet)
+FAMILY CONTAINS `/.*a.*/ & /.*b.*/ & ...`  (400 lines, 9007 bytes, longest 40; WHOLE; classes over the prototype alphabet)
   k  | (a) product: min st x cls | (b) lockstep: sum st, table | (c) lazy: visited / reachable | holds     | steps/byte (a) (b)
   1  |      3 x   3 =         9 |      3,         9 |      2 / 3      (misses      4) |  335/400  | 1.00 1.00  pgraph & route: min 3, built 6
        per-operand minimal states: [3]; mismatches 0; lines failing only on operand k: 0; 0.0s
