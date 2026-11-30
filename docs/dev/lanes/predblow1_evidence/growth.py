@@ -382,7 +382,7 @@ def run_caps():
 # ----------------------------------------------------------------------
 def pcrec_states(pat, enc="byte", extra=()):
     o = os.path.join(SCR, "pc_%d.c" % os.getpid())
-    cmd = [WATCHDOG, "-s", "120", "-m", "4g", "-S", "predblow1", "--", PCREC, "--no-captures", "-e", enc,
+    cmd = [WATCHDOG, "-s", "120", "-m", "4g", "-S", "predblow1", "--", PCREC, "--features", "all", "--no-captures", "-e", enc,
            "-o", o, "--pattern", pat] + list(extra)
     p = subprocess.run(cmd, capture_output=True, text=True)
     res = dict(rc=p.returncode, err=p.stderr.strip().splitlines()[-1:] if p.returncode else [])
