@@ -13737,3 +13737,17 @@ His words, verbatim: "Let's do a literature review. Look at papers on the subjec
 than memory alone. Track papers found."
 Class: REQUEST (said while the graph-form spike, lane predgraph1, runs). Tracked list: docs/dev/pred/literature.md;
 papers a design document cites get their REFERENCES.md entry in that same change (the repository's rule).
+
+### 2026-11-30 OWNER PROPOSAL — the graph form as a shared form with main, designed with captures in the DFA as a target; and a QUESTION on partial evaluation
+tags: core/holes/resolve core/filters/and core/principles
+His words, verbatim: "We've been planning a capture marked dfa idea and I'm wondering if main should look into it
+now. We'd been presuming such a capability was important for this work. If so, the ordering might be to figure out
+this graph form with main as main can use it for its own work and its not a special form for just predicate work.
+Design it with captures in dfa as a target. Then build/prove captures in dfa is in fact buildable. My concern with
+not considering that now is it will be harder to retrofit considering the operations may need to be defined with
+them in mind.
+So the graph form designed contains partially evaluated sections because of the case insensitivity rules as well
+as the lookarounds?"
+Class: PROPOSAL (an ordering: the graph form designed WITH main as a shared form, captures-in-DFA as a design
+target, then a build/proof that captures in a DFA are buildable; his reason: retrofit cost) and a QUESTION to the
+manager (partial evaluation). Not a ruling; any work on it is main's (product architecture, [ENG-TDFA]).
