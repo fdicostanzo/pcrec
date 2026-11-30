@@ -1522,3 +1522,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   entries vs lockstep 461 / 11,224; lazy visited 11,540; 0 mismatches over 6,400 runs; REACH: the product of
   minimal operands is already minimal in 16/16 cases) and merged; docs/dev/pred/graph_form_findings.md (737 lines,
   10 sections; six source tensions in 9.3). Review r118 (crit-predfind1, small) launched; P-47.
+- r118 draft back (no answer/speed findings; 16/16 quotes exact; ~120 numbers held; 6 design-level from the reader
+  lens: D196 add. 2, today's src unread, D23, the reverse direction/D153 overlap, siblings, missing owner cells).
+  All dispositions accepted (MANAGER record entry); fix lane predfix118 (opus) launched from 761e09626; it files r118.
