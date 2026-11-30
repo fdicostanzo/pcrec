@@ -13653,3 +13653,13 @@ and item 25's list. Parked: default-is-alternation. The review is filed with the
 The manager's reading to test with one-scope-rule: whether "settled where written" decides only WHICH setting a name
 reaches (resolution) or also run-time carry in a loop (item 6 claims it decides bound-argument-in-loop; hit-carry,
 ruled 2026-11-18, is PCRE's carry for a pattern written in place).
+
+### 2026-11-30 OWNER, a LEAN and a check on one-scope-rule (NOT answered): "I like this rule but want to make sure we're on the same page"
+tags: core/principles core/holes/resolve core/holes/flags core/holes/flags/in-filter
+His words, verbatim: "one-scope-rule: I like this rule but want to make sure we're on the same page. Your table
+second row states the literals are "written in the hole" but the operating element is that they are written in the
+program which has the option i set. They could be bound in that program and the bound value put in that hole and
+the results would be the same. Correct?"
+Class: LEAN (toward one-scope-rule) with a check question; NOT a ruling. His reading: what decides is the FILE the
+literals are written in (its options), not the hole; a binding in the program file placed in the hole answers as
+the literals written in the hole.
