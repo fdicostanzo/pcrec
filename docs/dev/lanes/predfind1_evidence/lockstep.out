@@ -1,0 +1,60 @@
+/home/pcrec/projects/pcrec/worktrees/predfind1/docs/dev/lanes/predfind1_evidence/lockstep.py:36: SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"? A raw string is also an option.
+  tsday     -- the ts row's day is written \d\d             (check PREMISE)
+lockstep.py  mode=all  sabotage=-  seeds: JSONL 20261130, CONTAINS 1130; 400 lines each
+JSONL rows (k-th row = the k-th filter): ts, level, msg, host, code, user, svc, lat  (rows 1-6 the manager's, 7-8 this lane's)
+sample JSONL line: {"req":"eu-west","user":"u102","level":"error","code":500,"svc":"bill","ts":"2024-03-02","msg":"upstream \"timeout\" (retry)","region":"x1","host":"web2"}
+
+FAMILY JSONL rows `/row1/ & ... & /rowk/`  (400 lines; WHOLE; classes over the prototype alphabet)
+  k  | (a) product: min st x cls | (b) lockstep: sum st, table | (c) lazy: visited / reachable | holds     | steps/byte (a) (b)
+  1  |     63 x  26 =      1638 |     63,      1638 |     52 / 63     (misses    170) |  294/400  | 1.00 1.00  pgraph & route: min 63, built 106
+       per-operand minimal states: [63]; mismatches 0; lines failing only on operand k: 0; 0.1s
+  2  |    150 x  28 =      4200 |    122,      2995 |    128 / 150    (misses    387) |  221/400  | 1.00 2.00  pgraph & route: min 150, built 276
+       per-operand minimal states: [63, 59]; mismatches 0; lines failing only on operand k: 73; 0.1s
+  3  |    350 x  31 =     10850 |    181,      4470 |    297 / 350    (misses    916) |  152/400  | 1.00 3.00  pgraph & route: min 350, built 772
+       per-operand minimal states: [63, 59, 59]; mismatches 0; lines failing only on operand k: 69; 0.3s
+  4  |    786 x  34 =     26724 |    238,      5895 |    649 / 786    (misses   1993) |  114/400  | 1.00 4.00  pgraph & route: min 786, built 1780
+       per-operand minimal states: [63, 59, 59, 57]; mismatches 0; lines failing only on operand k: 38; 0.6s
+  5  |   1714 x  37 =     63418 |    293,      7270 |   1378 / 1714   (misses   4166) |   85/400  | 1.00 5.00  pgraph & route: min 1714, built 3940
+       per-operand minimal states: [63, 59, 59, 57, 55]; mismatches 0; lines failing only on operand k: 29; 1.4s
+  6  |   3618 x  37 =    133866 |    345,      8362 |   2815 / 3618   (misses   7374) |   68/400  | 1.00 6.00  pgraph & route: min 3618, built 8708
+       per-operand minimal states: [63, 59, 59, 57, 55, 52]; mismatches 0; lines failing only on operand k: 17; 3.2s
+  7  |   8258 x  37 =    305546 |    407,     10036 |   6295 / 8258   (misses  12843) |   47/400  | 1.00 7.00
+       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62]; mismatches 0; lines failing only on operand k: 21; 1.1s
+  8  |  17474 x  37 =    646538 |    461,     11224 |  11540 / 17474  (misses  20045) |   33/400  | 1.00 8.00
+       per-operand minimal states: [63, 59, 59, 57, 55, 52, 62, 54]; mismatches 0; lines failing only on operand k: 14; 2.7s
+
+FAMILY CONTAINS `/.*a.*/ & /.*b.*/ & ...`  (400 lines; WHOLE; classes over the prototype alphabet)
+  k  | (a) product: min st x cls | (b) lockstep: sum st, table | (c) lazy: visited / reachable | holds     | steps/byte (a) (b)
+  1  |      3 x   3 =         9 |      3,         9 |      2 / 3      (misses      4) |  335/400  | 1.00 1.00  pgraph & route: min 3, built 6
+       per-operand minimal states: [3]; mismatches 0; lines failing only on operand k: 0; 0.0s
+  2  |      5 x   4 =        20 |      6,        18 |      4 / 5      (misses     12) |  301/400  | 1.00 2.00  pgraph & route: min 5, built 14
+       per-operand minimal states: [3, 3]; mismatches 0; lines failing only on operand k: 34; 0.0s
+  3  |      9 x   5 =        45 |      9,        27 |      8 / 9      (misses     32) |  268/400  | 1.00 3.00  pgraph & route: min 9, built 34
+       per-operand minimal states: [3, 3, 3]; mismatches 0; lines failing only on operand k: 33; 0.0s
+  4  |     17 x   6 =       102 |     12,        36 |     16 / 17     (misses     80) |  253/400  | 1.00 4.00  pgraph & route: min 17, built 82
+       per-operand minimal states: [3, 3, 3, 3]; mismatches 0; lines failing only on operand k: 15; 0.0s
+  5  |     33 x   7 =       231 |     15,        45 |     32 / 33     (misses    192) |  231/400  | 1.00 5.00  pgraph & route: min 33, built 194
+       per-operand minimal states: [3, 3, 3, 3, 3]; mismatches 0; lines failing only on operand k: 22; 0.0s
+  6  |     65 x   8 =       520 |     18,        54 |     64 / 65     (misses    448) |  213/400  | 1.00 6.00  pgraph & route: min 65, built 450
+       per-operand minimal states: [3, 3, 3, 3, 3, 3]; mismatches 0; lines failing only on operand k: 18; 0.1s
+  7  |    129 x   9 =      1161 |     21,        63 |    128 / 129    (misses    985) |  196/400  | 1.00 7.00  pgraph & route: min 129, built 1026
+       per-operand minimal states: [3, 3, 3, 3, 3, 3, 3]; mismatches 0; lines failing only on operand k: 17; 0.1s
+  8  |    257 x  10 =      2570 |     24,        72 |    256 / 257    (misses   1876) |  186/400  | 1.00 8.00  pgraph & route: min 257, built 2306
+       per-operand minimal states: [3, 3, 3, 3, 3, 3, 3, 3]; mismatches 0; lines failing only on operand k: 10; 0.3s
+
+CHECK ANSWERS    ok   product = lockstep = lazy = python re spelling on every line: 0 mismatches over 6400 (k, line) runs
+CHECK POPULATION ok   every (family, k) has holding and failing lines, and (k>=2) a line failing ONLY on operand k
+CHECK MIN-INDEP  ok   this file's product+Moore minimal == pgraph `&` + its minimizer, 14 (family, k) pairs: all equal
+CHECK PREMISE    ok   the manager's JSONL k=1..6 minimal states [63, 150, 350, 786, 1714, 3618], re-run [63, 150, 350, 786, 1714, 3618]
+CHECK LAZY       ok   the lazy cache's visited states == the states the explicit product visits on replay: equal in every (family, k)
+REACH (observation, not a check): the reachable product of the k minimal operand DFAs, with every tuple holding a dead operand state merged into one dead state, is already minimal in 16 of 16 (family, k): reachable == minimal everywhere
+
+SABOTAGE (each plant in a `quick` subprocess; it must turn its own check red)
+  dropop     -> red: ['ANSWERS'] (rc 1) ok
+  easylines  -> red: ['POPULATION'] (rc 1) ok
+  nominprod  -> red: ['MIN-INDEP', 'PREMISE', 'LAZY'] (rc 1) ok
+  tsday      -> red: ['PREMISE'] (rc 1) ok
+  lazyskip   -> red: ['LAZY'] (rc 1) ok
+CHECK SABOTAGE   ok   5 plants, each turned its own check red
+
+RESULT: PASS
