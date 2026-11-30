@@ -737,3 +737,13 @@ and/or see its limits as those may become language design decisions. Fully a spi
 different". Lane predgraph1 (opus), a Python prototype in docs/dev/lanes/predgraph1_evidence/, oracles libpcre2 (via
 studies/andspike, read-only) and python `re`; no box jobs; nothing under src/ cli/ lib/ tests/ scripts/. It bears
 on his 2026-11-20 remark to you (M-2) and on [ENG-LOOK]/[ENG-TDFA]: any build is yours, architecture note first.
+
+### P-45 (2026-11-30) notice: the graph-form spike delivered (merged on lane/pred-rev28); one house-rule slip
+notice: lane predgraph1 delivered (lanecheck DONE rc=0); report docs/dev/lanes/predgraph1_report.md; Python
+prototype and committed outputs in docs/dev/lanes/predgraph1_evidence/. Verdict: the owner's six-property form is
+possible; one checker product (cond_family.md C3) carried `&`, `~`, lookaheads, lookbehinds and operand anchors;
+0 mismatches over 30,652 differential runs against libpcre2 10.46 and python `re`. Costs found: `~` state blowup,
+evaluated-text size, right-side labels need tags ([ENG-TDFA]), case beyond ASCII. Not a delivery to merge on its own:
+it rides the next `done:` line. SLIP: the lane used `pgrep -f` once to find a stuck run of its own before
+`scripts/safekill` (root CLAUDE.md forbids `pgrep -f`); no collateral kill reported. Worktree predgraph1 free to
+prune after your merge.
