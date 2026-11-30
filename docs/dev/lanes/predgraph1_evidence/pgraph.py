@@ -2246,7 +2246,7 @@ def limit_cases():
     x1 = Program(env, "/(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/", f).whole("AX")
     x2 = Program(env, "/(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/", f).whole("AX")
     out("  symmetry witness: swapping the sides moves WHOLE `AX` from %s to %s (core/filters/and: & is symmetric for whether a program holds)" % (x1, x2))
-    check("LIMIT mark asymmetry witnessed", x1 and not x2)
+    check("LIMIT mark asymmetry witnessed", (x1 and not x2) if MARK_RULE == "left" else (x1 == x2))
     out("== LIMIT an own flag on a lookahead inside an & operand does not survive widening (the lookahead is evaluated)")
     show_prog("/(?i)${/x(?-i:(?!ab)).. / & /x.*/}/", subj=["xab ", "xAb "])
     out("== LIMIT a mixed set of values under i (regex text and a result side by side)")

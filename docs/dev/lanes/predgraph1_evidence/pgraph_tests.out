@@ -87,7 +87,7 @@ ROUNDTRIP2: progs=91 refused=64 subj=8281 set_bad=0 prio_bad=0 reparse_bad=0 mix
    7 |    257 |    901 | - |    901 | - | 0.01
    8 |    513 |   1797 | - |   1861 | - | 0.03
    9 |   1025 |   3589 | - |   3845 | - | 0.06
-  10 |   2049 |   7173 | - |   7941 | - | 0.13
+  10 |   2049 |   7173 | - |   7941 | - | 0.14
 == LIMIT left decides (which match a SEARCHED & reports)
   /a+?/ & /a*/  on 'aaa': WHOLE HOLDS, SEARCHED `a`@0
   /a*/ & /a+?/  on 'aaa': WHOLE HOLDS, SEARCHED `aaa`@0
@@ -218,5 +218,5 @@ ROUNDTRIP2: progs=91 refused=64 subj=8281 set_bad=0 prio_bad=0 reparse_bad=0 mix
     LIMIT markrule either keeps RULED                       <- nowiden, widenown, prodorder, lookbox, compnoflip, minterm, dotnl, sidesfirst
     LIMIT markrule (a) asymmetric, (b) symmetric            <- nowiden, widenown, minterm, marklhs, sidesfirst
 SABOTAGE: 16 of 16 check families turned red by at least one plant
-elapsed 34 s
+elapsed 35 s
 RESULT: PASS

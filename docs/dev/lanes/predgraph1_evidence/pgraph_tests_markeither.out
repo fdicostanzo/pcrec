@@ -153,7 +153,6 @@ ROUNDTRIP2: progs=91 refused=64 subj=8281 set_bad=0 prio_bad=0 reparse_bad=0 mix
   /(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/  on 'AX': WHOLE FAILS, SEARCHED FAILS
   /(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
   symmetry witness: swapping the sides moves WHOLE `AX` from False to False (core/filters/and: & is symmetric for whether a program holds)
-  FAIL LIMIT mark asymmetry witnessed 
 == LIMIT an own flag on a lookahead inside an & operand does not survive widening (the lookahead is evaluated)
   /(?i)${/x(?-i:(?!ab)).. / & /x.*/}/  on 'xab ': WHOLE HOLDS, SEARCHED `xab `@0
   /(?i)${/x(?-i:(?!ab)).. / & /x.*/}/  on 'xAb ': WHOLE HOLDS, SEARCHED `xAb `@0
@@ -187,4 +186,4 @@ ROUNDTRIP2: progs=91 refused=64 subj=8281 set_bad=0 prio_bad=0 reparse_bad=0 mix
   libpcre2 UTF+UCP        (?i)s      on LONG S: True
   libpcre2 UTF+UCP (?r)   (?i)(?r)s  on LONG S: False
 elapsed 2 s
-RESULT: FAIL (1): LIMIT mark asymmetry witnessed
+RESULT: PASS
