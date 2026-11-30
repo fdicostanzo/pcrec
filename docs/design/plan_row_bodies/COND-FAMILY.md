@@ -13772,3 +13772,13 @@ intersections.
 Look at jsonl which I expect is a typical medium complexity predicate example. Where is that at?"
 Class: OBSERVATION (k-fold `&` of regular filters is the language's main form) + a QUESTION (measure the frozen
 draft's E-JSONL, §12.1). Not a ruling.
+
+### 2026-11-30 MANAGER — review r118 (predfind1, the graph-form findings document): the dispositions, ruled; no owner words
+tags: core/filters/and core/principles/all-dfa core/holes/resolve
+Every proposed disposition of the r118 draft (scratch crit-predfind1/review.md) ACCEPTED as drafted: FIX-NOW
+READER-1..6 (D196 add. 2; today's code mapped; D23 named; the reverse direction and the D153 overlap; siblings and
+unlocks; the missing owner cells), and the doc FIX-NOWs (CLAIMSNUM-1/2/3/4/6, READER-8, CLAIMSREC-1); DOC items
+done in the same lane; CLAIMSNUM-9 REJECTED (refuted). Owner questions added to the queue (not ruled): r117 item 2
+(a) `&` inside regex text, (b) the `!^` operator, (c) a mixed `|`; whether the ruled `^A`/`!^A` is evaluated where
+written or kept until placed. His "what level" question (2026-11-30) is recorded as one main's architecture note
+answers. Fix lane predfix118 files the review as docs/dev/reviews/2026-11-30-r118-predfind1.md.
