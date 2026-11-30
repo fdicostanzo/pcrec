@@ -1518,3 +1518,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   Two operations defined WITH tags (B's checker = B's ordered tagged thread list; lookahead obligation first-path +
   shadow set + duplicate merge). New question look-label-past-stretch. Right-side tags can cost 2^(k+1); a two-pass
   option makes it linear. Next: the findings document for main (step 1).
+- predfind1 DELIVERED (lanecheck DONE rc=0; lockstep RESULT: PASS: JSONL k=8 product 17,474 states / 646,538
+  entries vs lockstep 461 / 11,224; lazy visited 11,540; 0 mismatches over 6,400 runs; REACH: the product of
+  minimal operands is already minimal in 16/16 cases) and merged; docs/dev/pred/graph_form_findings.md (737 lines,
+  10 sections; six source tensions in 9.3). Review r118 (crit-predfind1, small) launched; P-47.

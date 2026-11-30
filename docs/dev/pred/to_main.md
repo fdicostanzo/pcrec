@@ -756,3 +756,9 @@ entries, yours to apply or decline (from the review's last section): [BP24] venu
 1336-1360, Article 201, DOI 10.1145/3656431 (drop its "unverified venue"); [FC04] DOI suffix `_53` confirmed (drop the
 caveat; still not read); [BM17] the CIAA 2015 version was read in full (the entry's NOT READ can say so); [BT22] arXiv
 now v4 (2026-03-29), second author spelled "Trafimovich" in its metadata.
+
+### P-47 (2026-11-30) notice: review number r118 taken for the graph-form findings document
+notice: main still not up; r118 taken (coordinator crit-predfind1, design mode, small round) on
+docs/dev/pred/graph_form_findings.md, the findings document the owner asked for "for main to start from" (record
+"2026-11-30 OWNER RULING — graph-form-order"). Next free after it: r119. The document will be delivered with its
+review filed; it is input to YOUR architecture step, not a design.
