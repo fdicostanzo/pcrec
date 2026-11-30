@@ -1493,3 +1493,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   `~` blowup, evaluated text size, B's labels lost (tagged DFA), finite backrefs refused by syntax, case beyond
   ASCII needs a ruling. Process slip in the lane: it used `pgrep -f` once before safekill (house rule forbids);
   told to main with P-45.
+- predlit1 delivered (33 sources: 6 full, 18 partial, 9 abstract); filed docs/dev/pred/literature.md; 26 new
+  REFERENCES.md entries; 4 corrections to existing entries sent to main (P-46). Its open question 1
+  (choose-then-filter vs choose-among-filtered) is ANSWERED by the ruled core/filters/and ("P's first path with
+  every path of Q, then P's next"; printed `/\d+/ & /^\d$/` SEARCHED `a12 1` -> `1`@1).

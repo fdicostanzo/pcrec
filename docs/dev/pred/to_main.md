@@ -747,3 +747,12 @@ evaluated-text size, right-side labels need tags ([ENG-TDFA]), case beyond ASCII
 it rides the next `done:` line. SLIP: the lane used `pgrep -f` once to find a stuck run of its own before
 `scripts/safekill` (root CLAUDE.md forbids `pgrep -f`); no collateral kill reported. Worktree predgraph1 free to
 prune after your merge.
+
+### P-46 (2026-11-30) notice: the owner's literature review filed; 26 REFERENCES.md entries added on lane/pred-rev28
+notice: docs/dev/pred/literature.md (agent predlit1; 33 sources, each checked against a primary record) cites 26
+new sources; their entries are in REFERENCES.md on my branch, in the same change, by the file's rule (papers placed
+by first author's surname; four software/standard entries beside their families). Four CORRECTIONS to existing
+entries, yours to apply or decline (from the review's last section): [BP24] venue confirmed, PACMPL 8(PLDI)
+1336-1360, Article 201, DOI 10.1145/3656431 (drop its "unverified venue"); [FC04] DOI suffix `_53` confirmed (drop the
+caveat; still not read); [BM17] the CIAA 2015 version was read in full (the entry's NOT READ can say so); [BT22] arXiv
+now v4 (2026-03-29), second author spelled "Trafimovich" in its metadata.
