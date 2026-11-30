@@ -13751,3 +13751,16 @@ as the lookarounds?"
 Class: PROPOSAL (an ordering: the graph form designed WITH main as a shared form, captures-in-DFA as a design
 target, then a build/proof that captures in a DFA are buildable; his reason: retrofit cost) and a QUESTION to the
 manager (partial evaluation). Not a ruling; any work on it is main's (product architecture, [ENG-TDFA]).
+
+### 2026-11-30 OWNER RULING — graph-form-order: "proceed with steps 1&2" (a findings document for main; a spike of tags through the product); and a QUESTION on the combinatorial trap
+tags: core/filters/and core/filters/complement core/principles/all-dfa core/holes/resolve
+His words, verbatim: "graph-form-order: proceed with steps 1&2. i want a good finding doc for main to start from.
+One question i have is how far we can get before the combinatorial trap hits. Does even the most basic set of
+instructions get too many states too fast? What are the forms that cause the most trouble and how can the language
+be used to steer away from them? Eg Someone might type a+ when a bound of 3 is acceptable"
+Class: RULING on the asked ordering, steps 1 and 2 only, as put to him: "1. I write the requirements note now ...
+written as a hand-off, not as a predicate-only document. 2. A second spike, prototype only, in my lane: tags through
+the product." Steps 3 (main takes the form) and 4 (questions in parallel) NOT ruled by this answer. Plus a
+QUESTION (state growth: how far before the combinatorial trap; the worst forms; how the language can steer users
+away; his example: `a+` where a bound of 3 is acceptable). The manager's reading: the question becomes a measured
+section of the findings document (a growth census), not an answer from memory.
