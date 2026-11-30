@@ -13709,3 +13709,24 @@ Class: PROPOSAL (an implementation form, six properties) offered as a considerat
 ruling and NOT an answer to the question. Relates to M-2 (his 2026-11-20 remark to main: "rx and graph manipulation
 stuff for the predicate language") and to the plan-as-text-seam principle (2026-11-04). Product architecture: any
 build of it goes through main (architecture note first); recorded here as design input.
+
+### 2026-11-30 OWNER RULING — case-flag-by-spelling: "yes" (option (a) in the graph form: operators written are evaluated where written, lookarounds in regex text where placed; an explicit `i` widens only the open edges; own flags survive) — and a REQUEST: a spike of the graph form
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/filters/and core/filters/complement core/principles/meaning-not-spelling lib/modifiers/any-case
+His words, verbatim: "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph
+form because i want to make sure it's possible and/or see its limits as those may become language design
+decisions. Fully a spike and the final design may be different but i want to know it's possible because frankly
+I've been operating on faith that it is."
+Class: RULING (asked with the slug) + a REQUEST (a spike; "Fully a spike and the final design may be different").
+What he said yes to, as put to him (the manager's leaning restated in his graph form): "Every literal becomes this
+graph. Each letter edge carries how its case was decided. `&` and `~` are evaluated where written. Lookarounds
+inside regex text stay unevaluated until placed. An explicit `i` at a place widens only the open edges." With it:
+option (a), the split kept as a named exception to meaning-not-spelling whose reason is the regex base ("operators
+you write are evaluated where written; lookarounds inside regex text are evaluated where placed, as PCRE does");
+SETTLES flag-inside-and-side as "own flag survives" (`/(?i)${A & A}/`, A := `/(?-i)ab/`: `AB` FAILS, as `/(?i)${A}/`);
+the first table of the question stands (`/(?i)${/[abAB]{2}/ & ~/ab/}/` WHOLE `ab` HOLDS vs
+`/(?i)${/(?!ab)[abAB]{2}/}/` FAILS; runs scratch pred/caseflag.out). NOT ruled with it: minus-i-over-result; r117
+item 2's (a) an `&` inside regex text, (b) the `!^` operator, (c) a mixed `|` expression (each to be derived from
+"evaluated where written / where placed", the manager's reading, and told).
+The spike: lane predgraph1 (opus), design and test the six-property form; its limits are reported as candidate
+language-design decisions. Not a build: a prototype in the evidence directory, no product code.
+NOT FOLDED: the next fold lane.
