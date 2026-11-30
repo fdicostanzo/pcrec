@@ -13616,3 +13616,22 @@ semantics; "a judgement call"); his GOAL stated: "rule consistency and general b
 OBSERVATION: "macros" is "increasingly-missnamed" (a spelling/naming point for the spellings review, not ruled).
 (2) a QUESTION to the manager (implementation summary: the level operators are performed over). Neither is a
 ruling. minus-i-over-result was asked just before; he has not answered it.
+
+### 2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/patterns/flags lib/modifiers/any-case core/labels/flow core/labels/rule/gates core/filters/complement core/operators/bindings/reference-call
+The manager's dispositions of review r116 (draft at scratch crit-predfold1132/review.md; filed by lane predfix116
+as docs/dev/reviews/2026-11-30-r116-predfold1132.md). Every proposed disposition ACCEPTED as drafted:
+FIX-NOW F-1 (doc mark of the in-filter `rejected:` item only), F-2, F-3, F-4 (the witness becomes
+`/([a-z]+)\1/`; the manager's call), F-5 (the evidence prefilter removed; a plant per effect), F-6 (doc parts:
+neither the line-4 sentence nor the flags bullet decides `-i`), F-7, F-8, F-9, F-10, F-11, F-14, F-15, F-18 (a)(b),
+F-19, F-23 (doc mark), and the "mark open" parts of F-12, F-16, F-17, F-20; F-21 printed as a reading with its run.
+NOTED: F-18 (c). F-22: filed with the warning's open spelling question, not asked now. PLAN: F-13 (the general
+form "resolve where written, then insert by position") routed to review r117, the consistency audit he asked for.
+Owner questions, HELD until r117's list returns (his 2026-11-30 consistency request is their shape):
+flag-inside-and-side (F-1), case-split-by-spelling (F-12), bound-and-environment (F-23), with minus-i-over-result
+(asked, open). Asked later, one per turn: no-flag-nonregular-and (F-6 (ii)), listed-place-own-name (F-16),
+index-as-reference (F-17), widened-labels (F-20).
+The manager's readings this round touches: "the line-4 error is raised only under an explicit `i` or `-i`"
+becomes an open cell (no-flag-nonregular-and), NOT withdrawn; "a binding of an `&` resolves where it is WRITTEN"
+stays a reading, now marked, open as bound-and-environment; "regular" as "has an automaton" stands, its printed
+witness was wrong (F-4).
