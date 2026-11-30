@@ -36,10 +36,10 @@ module: ?
   call (`identity.d`, `hits.hit.d`), and by its own name too: `A.d` is the caller's shorthand label, whatever the
   body does with the spot (core/labels/paths/argument-default; core/labels/ownership). A body using its argument
   alone (`hide`) passes nothing through the call, and there `A.d` is the only read.
-- A label the body writes on a spot names the place's gate (core/labels/rule/argument-place); `hits` and `occurrences` write the list under their `hit`, `(?<:hit>${[(=) = r]})`, and the caller reads `hits.hit.g` (hits-through-hit: the manager's call under transform-export, told to him, no objection); `hit`, a group exactly around the hole, is the label on that use (group-over-hole). A label the caller writes as the whole argument adds no level: through the call the body's names are read, `identity.h` over `identity([a = A])` (argument-level-names, core/labels/rule/gates).
+- A label the body writes on a spot names the place's gate (core/labels/rule/argument-place); `hits` and `occurrences` write the list under their `hit`, `(?<:hit>${[(=) = r]})`, and the caller reads `hits.hit.g` (hits-through-hit: the manager's call under transform-export, told to him, no objection); `hit`, a group exactly around the hole, is the label on that use (group-over-hole). A label the caller writes as the whole argument adds no level: through the call the body's names are read, `identity.h` over `identity([a = A])` (core/labels/rule/gates, a level and its names).
 - Two spots of one argument (list_of, padded_to) or several arguments (when) holding one name: a read through the
-  call skips the list on each spot and reaches one full path, the last mention where two are set in one match
-  (same-path-last 1; the line "Two arguments"), the branch taken in two branches (padded_to); a label the caller writes on an argument reads
+  call skips the list on each spot and reaches one full path, read by the last placement (core/labels/flow;
+  same-path-last 1; the line "Two arguments"; padded_to's two branches); a label the caller writes on an argument reads
   its spot ("Two arguments, labelled"); a looped spot (rx.repeat): the loop's rules, the array for a group question.
 - A USER's macro gets none of this unless its author writes the list (the reading taken on his two definitions, transform-export;
   parked/ideas/user-doc-traps). His pair, `hide(x) := /${x}/` and `identity(x) := /${[(=) = x]}/`, is the worked
@@ -266,7 +266,7 @@ defined: language
 WHOLE `"ab"` HOLDS, `"ba"` FAILS / SEARCHED `x "ab"` `"ab"`@2 / FIND-ALL `"a" "b" "ax"` [`"a"`@0, `"ax"`@8] (`quoted(/^a\w*/)`)
 
 ### any_case   [lib/modifiers/any-case]   ruled 2026-11-28
-`any_case(rx) := /(?i:${[(=) = rx]})/`: rx resolves to one pattern and the body's explicit `i` applies to it, so a text holds iff it is a member of rx up to letter case, unless rx writes its own flag.
+`any_case(rx) := /(?i:${[(=) = rx]})/`: rx resolves to one pattern under the body's `i`: PCRE's caseless match on regex text; on a result of `&` or `~`, a text holds iff a re-casing is a member.
 needs: core/holes/flags core/holes/resolve core/filters/and lib/convention/argument-labels
 module: ?
 defined: language
@@ -861,8 +861,8 @@ defined: ?
   reference kind (core/operators/bindings/label-kinds).
 - The caller's name is the argument (capture-name: the last step with an optional rename; the rename is now always
   written; whether a request with no name gives the last step is not stated).
-- Requested twice: the same-label-twice rules (the last mention in a sequence, the branch taken across `|`, a
-  compile error across `&`).
+- Requested twice: the last placement (core/labels/flow); across `&` a compile error
+  (core/labels/export/caller-ambiguous).
 - After a loop the caller gets the label (array-capture), as a plain read gives it: the last pass's own value,
   unset where that pass set nothing (the manager's answer); every pass is the array request (lib/structural/capture/add-on).
 - On `0` only where `0` is complete, `rx & capture("name")` or a hole written last (the manager's reading (a) of
