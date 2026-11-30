@@ -1,0 +1,448 @@
+growth.py -- lane predblow1 (sabotage='', quick=False)
+
+PREMISE (manager's 12 rows; 'mgr' = what the manager's script printed)
+  a+                 mgr=4      built=4      minimal=3       
+  a{1,3}             mgr=5      built=5      minimal=5       
+  a{1,100}           mgr=102    built=102    minimal=102     
+  .*a+               mgr=5      built=5      minimal=3       
+  .*a{1,3}           mgr=4      built=4      minimal=3       
+  .*a{1,100}         mgr=4      built=4      minimal=3       
+  .*a.{4}            mgr=34     built=34     minimal=33      
+  .*a.{8}            mgr=514    built=514    minimal=513     
+  .*a.{12}           mgr=8194   built=8194   minimal=8193    
+  .*a[^a]{0,4}a      mgr=14     built=14     minimal=13      
+  .*a[^a]{0,8}a      mgr=22     built=22     minimal=21      
+  .*a[^a]{0,12}a     mgr=30     built=30     minimal=29      
+CHECK PREMISE    ok   the manager's numbers re-run identically as BUILT (subset) counts
+CHECK MIN-LANG   ok   .*a+ / .*a{1,3} / .*a{1,100} are one language: minimal 3 3 3
+
+SHAPES WITH NO SIZE PARAMETER
+  a+                 NFA=6    whole min=3    search min=2   
+  a*                 NFA=5    whole min=2    search min=1   
+  (?:ab)+            NFA=8    whole min=4    search min=3   
+  [a-z]+             NFA=6    whole min=3    search min=2   
+  a+b+c+             NFA=16   whole min=5    search min=4   
+  (?:a|b)*           NFA=7    whole min=2    search min=1   
+  \w+@\w+\.com       NFA=16   whole min=9    search min=8   
+  [^\n]*x            NFA=6    whole min=3    search min=2   
+
+FAMILY class [a-z]{n} (anchored count)   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  [a-z]{4}                                    6      4       6       6       6       5    0.0
+  [a-z]{8}                                   10      8      10      10      10       9    0.0
+  [a-z]{16}                                  18     16      18      18      18      17    0.0
+  [a-z]{32}                                  34     32      34      34      34      33    0.0
+  [a-z]{64}                                  66     64      66      66      66      65    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY alternation of n literals   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?:alpha|bravo|charlie|delta)              24     22      21      20      22      20    0.0
+  (?:alpha|bravo|charlie|delta|echo|foxt     44     42      37      35      41      40    0.0
+  (?:alpha|bravo|charlie|delta|echo|foxt     84     82      69      60      76      75    0.0
+  (?:alpha|bravo|charlie|delta|echo|foxt    165    163     127     107     143     141    0.1
+  (?:alpha|bravo|charlie|delta|echo|foxt    285    283     172     123     200     187    0.1
+  sizes n=[4, 8, 16, 32, 64]  sm=[20, 40, 75, 141, 187]  ratio per step=['2.00', '1.88', '1.88', '1.33']  degrees=['1.00', '0.91', '0.91', '0.41']  -> linear
+
+FAMILY a{n}   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a{4}                                        6      4       6       6       6       5    0.0
+  a{8}                                       10      8      10      10      10       9    0.0
+  a{16}                                      18     16      18      18      18      17    0.0
+  a{32}                                      34     32      34      34      34      33    0.0
+  a{64}                                      66     64      66      66      66      65    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY a{0,n}   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a{0,4}                                     10      4       6       6       2       1    0.0
+  a{0,8}                                     18      8      10      10       2       1    0.0
+  a{0,16}                                    34     16      18      18       2       1    0.0
+  a{0,32}                                    66     32      34      34       2       1    0.0
+  a{0,64}                                   130     64      66      66       2       1    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY a{n,}   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a{4,}                                       9      5       7       6       7       5    0.0
+  a{8,}                                      13      9      11      10      11       9    0.0
+  a{16,}                                     21     17      19      18      19      17    0.0
+  a{32,}                                     37     33      35      34      35      33    0.0
+  a{64,}                                     69     65      67      66      67      65    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY a{1,n} search (bound after nothing)   [expected: constant; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a{1,4}                                      9      4       6       6       3       2    0.0
+  a{1,8}                                     17      8      10      10       3       2    0.0
+  a{1,16}                                    33     16      18      18       3       2    0.0
+  a{1,32}                                    65     32      34      34       3       2    0.0
+  a{1,64}                                   129     64      66      66       3       2    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[2, 2, 2, 2, 2]  ratio per step=['1.00', '1.00', '1.00', '1.00']  degrees=['0.00', '0.00', '0.00', '0.00']  -> constant
+
+FAMILY nested (a{n}){n} (counts multiply)   [expected: quadratic; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?:a{2}){2}                                 8      4       6       6       6       5    0.0
+  (?:a{4}){4}                                22     16      18      18      18      17    0.0
+  (?:a{8}){8}                                74     64      66      66      66      65    0.0
+  (?:a{16}){16}                             274    256     258     258     258     257    0.0
+  sizes n=[2, 4, 8, 16]  wm=[6, 18, 66, 258]  ratio per step=['3.00', '3.67', '3.91']  degrees=['1.58', '1.87', '1.97']  -> quadratic
+
+FAMILY nested (a{0,n}b){n}   [expected: quadratic; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?:a{0,2}b){2}                             14      6       8       8       6       5    0.0
+  (?:a{0,4}b){4}                             42     20      22      22      18      17    0.0
+  (?:a{0,8}b){8}                            146     72      74      74      66      65    0.0
+  (?:a{0,16}b){16}                          546    272     274     274     258     257    0.0
+  sizes n=[2, 4, 8, 16]  wm=[8, 22, 74, 274]  ratio per step=['2.75', '3.36', '3.70']  degrees=['1.46', '1.75', '1.89']  -> quadratic
+
+FAMILY DISJOINT tail: a[^a]{n} search   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a[^a]{4}                                    7      5       7       7       7       6    0.0
+  a[^a]{8}                                   11      9      11      11      11      10    0.0
+  a[^a]{16}                                  19     17      19      19      19      18    0.0
+  a[^a]{32}                                  35     33      35      35      35      34    0.0
+  a[^a]{64}                                  67     65      67      67      67      66    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY DISJOINT tail: a[b-z]{n} search   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a[b-z]{4}                                   7      5       7       7       7       6    0.0
+  a[b-z]{8}                                  11      9      11      11      11      10    0.0
+  a[b-z]{16}                                 19     17      19      19      19      18    0.0
+  a[b-z]{32}                                 35     33      35      35      35      34    0.0
+  a[b-z]{64}                                 67     65      67      67      67      66    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY OVERLAP tail: a.{n} search (n-th from end)   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{2}                                       5      3       5       5       9       8    0.0
+  a.{4}                                       7      5       7       7      33      32    0.0
+  a.{8}                                      11      9      11      11     513     512    0.0
+  a.{14}                                     17     15      17      17   32769   32768    0.5
+  sizes n=[2, 4, 8, 14]  sm=[8, 32, 512, 32768]  ratio per step=['4.00', '16.00', '64.00']  degrees=['2.00', '4.00', '7.43']  -> exponential
+
+FAMILY OVERLAP tail: a[a-z]{n} search   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a[a-z]{2}                                   5      3       5       5       9       8    0.0
+  a[a-z]{4}                                   7      5       7       7      33      32    0.0
+  a[a-z]{8}                                  11      9      11      11     513     512    0.0
+  a[a-z]{14}                                 17     15      17      17   32769   32768    0.5
+  sizes n=[2, 4, 8, 14]  sm=[8, 32, 512, 32768]  ratio per step=['4.00', '16.00', '64.00']  degrees=['2.00', '4.00', '7.43']  -> exponential
+
+FAMILY OVERLAP tail: x\w{n} search   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  x\w{2}                                      5      3       5       5       9       8    0.0
+  x\w{4}                                      7      5       7       7      33      32    0.0
+  x\w{8}                                     11      9      11      11     513     512    0.0
+  x\w{14}                                    17     15      17      17   32769   32768    0.5
+  sizes n=[2, 4, 8, 14]  sm=[8, 32, 512, 32768]  ratio per step=['4.00', '16.00', '64.00']  degrees=['2.00', '4.00', '7.43']  -> exponential
+
+FAMILY textbook (a|b)*a(a|b){n} whole   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?:a|b)*a(?:a|b){2}                        15      7      10       9      10       8    0.0
+  (?:a|b)*a(?:a|b){4}                        21     11      34      33      34      32    0.0
+  (?:a|b)*a(?:a|b){8}                        33     19     514     513     514     512    0.0
+  (?:a|b)*a(?:a|b){14}                       51     31   32770   32769   32770   32768    1.5
+  sizes n=[2, 4, 8, 14]  wm=[9, 33, 513, 32769]  ratio per step=['3.67', '15.55', '63.88']  degrees=['1.87', '3.96', '7.43']  -> exponential
+
+FAMILY a.{0,n} search (window: a in last n+1)   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{0,4}                                    11      5       7       7       7       6    0.0
+  a.{0,8}                                    19      9      11      11      11      10    0.0
+  a.{0,16}                                   35     17      19      19      19      18    0.0
+  a.{0,32}                                   67     33      35      35      35      34    0.0
+  a.{0,64}                                  131     65      67      67      67      66    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY a.{n,} search (at least n after an a)   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{2,}                                      8      4       6       5      17       4    0.0
+  a.{4,}                                     10      6       8       7      65       6    0.0
+  a.{8,}                                     14     10      12      11    1025      10    0.0
+  a.{16,}                                    22     18      20      19  262145      18    4.2
+  sizes n=[2, 4, 8, 16]  sm=[4, 6, 10, 18]  ratio per step=['1.50', '1.67', '1.80']  degrees=['0.58', '0.74', '0.85']  -> linear
+
+FAMILY a.{n,} search, BUILT subset DFA (not minimal)   [expected: exponential; graded on sb]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{2,}                                      8      4       6       5      17       4    0.0
+  a.{4,}                                     10      6       8       7      65       6    0.0
+  a.{8,}                                     14     10      12      11    1025      10    0.0
+  a.{16,}                                    22     18      20      19  262145      18    4.3
+  sizes n=[2, 4, 8, 16]  sb=[17, 65, 1025, 262145]  ratio per step=['3.82', '15.77', '255.75']  degrees=['1.93', '3.98', '8.00']  -> exponential
+
+FAMILY a[^a]{0,n}a search (gap between a's)   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a[^a]{0,4}a                                12      6       8       8       8       7    0.0
+  a[^a]{0,8}a                                20     10      12      12      12      11    0.0
+  a[^a]{0,16}a                               36     18      20      20      20      19    0.0
+  a[^a]{0,32}a                               68     34      36      36      36      35    0.0
+  a[^a]{0,64}a                              132     66      68      68      68      67    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[7, 11, 19, 35, 67]  ratio per step=['1.57', '1.73', '1.84', '1.91']  degrees=['0.65', '0.79', '0.88', '0.94']  -> linear
+
+FAMILY a.{0,n}b search (b within n of SOME a)   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{0,4}b                                   12      6      12      12      12      11    0.0
+  a.{0,8}b                                   20     10      20      20      20      19    0.0
+  a.{0,16}b                                  36     18      36      36      36      35    0.0
+  a.{0,32}b                                  68     34      68      68      68      67    0.0
+  a.{0,64}b                                 132     66     132     132     132     131    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[11, 19, 35, 67, 131]  ratio per step=['1.73', '1.84', '1.91', '1.96']  degrees=['0.79', '0.88', '0.94', '0.97']  -> linear
+
+FAMILY ab.{n} search (two-char head)   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  ab.{2}                                      6      4       6       6       9       8    0.0
+  ab.{4}                                      8      6       8       8      22      21    0.0
+  ab.{8}                                     12     10      12      12     145     144    0.0
+  ab.{14}                                    18     16      18      18    2585    2584    0.0
+  sizes n=[2, 4, 8, 14]  sm=[8, 21, 144, 2584]  ratio per step=['2.62', '6.86', '17.94']  degrees=['1.39', '2.78', '5.16']  -> exponential
+
+FAMILY anchored \Aa.{n} search   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  \Aa.{4}                                     8      5       7       7       7       7    0.0
+  \Aa.{8}                                    12      9      11      11      11      11    0.0
+  \Aa.{16}                                   20     17      19      19      19      19    0.0
+  \Aa.{32}                                   36     33      35      35      35      35    0.0
+  \Aa.{64}                                   68     65      67      67      67      67    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[7, 11, 19, 35, 67]  ratio per step=['1.57', '1.73', '1.84', '1.91']  degrees=['0.65', '0.79', '0.88', '0.94']  -> linear
+
+FAMILY (?i) a.{n} search   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  a.{2}                                       5      3       5       5       9       8    0.0
+  a.{4}                                       7      5       7       7      33      32    0.0
+  a.{8}                                      11      9      11      11     513     512    0.0
+  a.{14}                                     17     15      17      17   32769   32768    0.4
+  sizes n=[2, 4, 8, 14]  sm=[8, 32, 512, 32768]  ratio per step=['4.00', '16.00', '64.00']  degrees=['2.00', '4.00', '7.43']  -> exponential
+
+FAMILY \b(?:n literals)\b search   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  \b(?:alpha|bravo|charlie|delta)\b          34     22      21      20      22      20    0.0
+  \b(?:alpha|bravo|charlie|delta|echo|fo     54     42      37      35      38      35    0.0
+  \b(?:alpha|bravo|charlie|delta|echo|fo     94     82      69      60      70      60    0.0
+  \b(?:alpha|bravo|charlie|delta|echo|fo    175    163     127     107     128     107    0.0
+  sizes n=[4, 8, 16, 32]  sm=[20, 35, 60, 107]  ratio per step=['1.75', '1.71', '1.78']  degrees=['0.81', '0.78', '0.83']  -> linear
+
+FAMILY \w+\b repeated n times: (?:\w+\b\W){n}   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?:\w+\b\W){4}                             46     12      14      10      14       9    0.0
+  (?:\w+\b\W){8}                             90     24      26      18      26      17    0.0
+  (?:\w+\b\W){16}                           178     48      50      34      50      33    0.0
+  (?:\w+\b\W){32}                           354     96      98      66      98      65    0.0
+  sizes n=[4, 8, 16, 32]  wm=[10, 18, 34, 66]  ratio per step=['1.80', '1.89', '1.94']  degrees=['0.85', '0.92', '0.96']  -> linear
+
+FAMILY \ba.{n} search (\b before overlap)   [expected: exponential; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  \ba.{2}                                    10      3       7       5       9       8    0.0
+  \ba.{4}                                    12      5      11       7      22      21    0.0
+  \ba.{8}                                    16      9      19      11     145     144    0.0
+  \ba.{14}                                   22     15      31      17    2585    2584    0.0
+  sizes n=[2, 4, 8, 14]  sm=[8, 21, 144, 2584]  ratio per step=['2.62', '6.86', '17.94']  degrees=['1.39', '2.78', '5.16']  -> exponential
+
+FAMILY (?m)^a.{n}$ search (line anchors)   [expected: linear; graded on sm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  (?m)^a.{4}$                                 9      5       7       7       8       7    0.0
+  (?m)^a.{8}$                                13      9      11      11      12      11    0.0
+  (?m)^a.{16}$                               21     17      19      19      20      19    0.0
+  (?m)^a.{32}$                               37     33      35      35      36      35    0.0
+  (?m)^a.{64}$                               69     65      67      67      68      67    0.0
+  sizes n=[4, 8, 16, 32, 64]  sm=[7, 11, 19, 35, 67]  ratio per step=['1.57', '1.73', '1.84', '1.91']  degrees=['0.65', '0.79', '0.88', '0.94']  -> linear
+
+FAMILY A & B, linear operands (mod counters a-count%n, b-count%(n+1))   [expected: quadratic; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?:b*ab*){2}*|b*/ & /(?:a*ba*){3}*|a*    149     48      19       7       -       -    0.0
+  /(?:b*ab*){4}*|b*/ & /(?:a*ba*){5}*|a*    391    140      51      21       -       -    0.0
+  /(?:b*ab*){8}*|b*/ & /(?:a*ba*){9}*|a*   1235    468     163      73       -       -    0.0
+  /(?:b*ab*){16}*|b*/ & /(?:a*ba*){17}*|   4363   1700     579     273       -       -    0.0
+  sizes n=[2, 4, 8, 16]  wm=[7, 21, 73, 273]  ratio per step=['3.00', '3.48', '3.74']  degrees=['1.58', '1.80', '1.90']  -> quadratic
+
+FAMILY k-fold & of 'contains letter i' (k operands)   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?s:.)*a(?s:.)*/ & /(?s:.)*b(?s:.)*/      38     23      13       4       -       -    0.0
+  /(?s:.)*a(?s:.)*/ & /(?s:.)*b(?s:.)*/     262    293      81      16       -       -    0.0
+  /(?s:.)*a(?s:.)*/ & /(?s:.)*b(?s:.)*/    7418  17417    2305     256       -       -    0.3
+  sizes n=[2, 4, 8]  wm=[4, 16, 256]  ratio per step=['4.00', '16.00']  degrees=['2.00', '4.00']  -> exponential
+
+FAMILY A & B, n-th-from-end & b-count%n (exp x linear)   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?s:.)*a(?s:.){2}/ & /[^b]*(?:(?:b[^b     39     29      27      12       -       -    0.0
+  /(?s:.)*a(?s:.){4}/ & /[^b]*(?:(?:b[^b     73     67     123      60       -       -    0.0
+  /(?s:.)*a(?s:.){8}/ & /[^b]*(?:(?:b[^b    165    191    2043    1020       -       -    0.0
+  sizes n=[2, 4, 8]  wm=[12, 60, 1020]  ratio per step=['5.00', '17.00']  degrees=['2.32', '4.09']  -> exponential
+
+FAMILY [ab]* & ~(ambiguous B = [ab]*a[ab]{n})   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /[ab]*/ & ~/[ab]*a[ab]{2}/                 33     18      10       9       -       -    0.0
+  /[ab]*/ & ~/[ab]*a[ab]{4}/                117     66      34      33       -       -    0.0
+  /[ab]*/ & ~/[ab]*a[ab]{8}/               1797   1026     514     513       -       -    0.0
+  /[ab]*/ & ~/[ab]*a[ab]{14}/            114693  65538   32770   32769       -       -    7.3
+  sizes n=[2, 4, 8, 14]  wm=[9, 33, 513, 32769]  ratio per step=['3.67', '15.55', '63.88']  degrees=['1.87', '3.96', '7.43']  -> exponential
+
+FAMILY [ab]* & ~(unambiguous B = [ab]*ab{n})   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /[ab]*/ & ~/[ab]*ab{4}/                    28     14       8       7       -       -    0.0
+  /[ab]*/ & ~/[ab]*ab{8}/                    44     22      12      11       -       -    0.0
+  /[ab]*/ & ~/[ab]*ab{16}/                   76     38      20      19       -       -    0.0
+  /[ab]*/ & ~/[ab]*ab{32}/                  140     70      36      35       -       -    0.0
+  /[ab]*/ & ~/[ab]*ab{64}/                  268    134      68      67       -       -    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[7, 11, 19, 35, 67]  ratio per step=['1.57', '1.73', '1.84', '1.91']  degrees=['0.65', '0.79', '0.88', '0.94']  -> linear
+
+FAMILY ~(A & ~B), filter-only nest (B ambiguous)   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /[ab]*/ & ~(/[ab]*/ & ~/[ab]*a[ab]{2}/     32     18      10       9       -       -    0.0
+  /[ab]*/ & ~(/[ab]*/ & ~/[ab]*a[ab]{4}/    116     66      34      33       -       -    0.0
+  /[ab]*/ & ~(/[ab]*/ & ~/[ab]*a[ab]{8}/   1796   1026     514     513       -       -    0.1
+  sizes n=[2, 4, 8]  wm=[9, 33, 513]  ratio per step=['3.67', '15.55']  degrees=['1.87', '3.96']  -> exponential
+
+FAMILY A & B where B is a{n} (count meets loop)   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /[ab]*/ & /a{4}/                           16      4       6       6       -       -    0.0
+  /[ab]*/ & /a{8}/                           28      8      10      10       -       -    0.0
+  /[ab]*/ & /a{16}/                          52     16      18      18       -       -    0.0
+  /[ab]*/ & /a{32}/                         100     32      34      34       -       -    0.0
+  /[ab]*/ & /a{64}/                         196     64      66      66       -       -    0.0
+  sizes n=[4, 8, 16, 32, 64]  wm=[6, 10, 18, 34, 66]  ratio per step=['1.67', '1.80', '1.89', '1.94']  degrees=['0.74', '0.85', '0.92', '0.96']  -> linear
+
+FAMILY a hole with n values ${["w1",...]}   [expected: linear; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /x${["alpha","bravo","charlie","delta"     26     24      23      22       -       -    0.0
+  /x${["alpha","bravo","charlie","delta"     46     44      39      37       -       -    0.0
+  /x${["alpha","bravo","charlie","delta"     86     84      71      62       -       -    0.0
+  /x${["alpha","bravo","charlie","delta"    167    165     129     109       -       -    0.0
+  sizes n=[4, 8, 16, 32]  wm=[22, 37, 62, 109]  ratio per step=['1.68', '1.68', '1.76']  degrees=['0.75', '0.74', '0.81']  -> linear
+
+FAMILY lookahead checker: .*(?=a.{n}b).* whole   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?s:.)*(?=a(?s:.){2}b)(?s:.)*/            10      2      17       9       -       -    0.0
+  /(?s:.)*(?=a(?s:.){4}b)(?s:.)*/            10      2      65      33       -       -    0.0
+  /(?s:.)*(?=a(?s:.){8}b)(?s:.)*/            10      2    1025     513       -       -    0.0
+  /(?s:.)*(?=a(?s:.){14}b)(?s:.)*/           10      2   65537   32769       -       -    1.9
+  sizes n=[2, 4, 8, 14]  wm=[9, 33, 513, 32769]  ratio per step=['3.67', '15.55', '63.88']  degrees=['1.87', '3.96', '7.43']  -> exponential
+
+FAMILY lookbehind checker: (?<=a.{n})b search   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?s:.)*(?<=a(?s:.){2})b/                   7      2      13      12       -       -    0.0
+  /(?s:.)*(?<=a(?s:.){4})b/                   7      2      49      48       -       -    0.0
+  /(?s:.)*(?<=a(?s:.){8})b/                   7      2     769     768       -       -    0.0
+  /(?s:.)*(?<=a(?s:.){14})b/                  7      2   49153   49152       -       -   10.0
+  sizes n=[2, 4, 8, 14]  wm=[12, 48, 768, 49152]  ratio per step=['4.00', '16.00', '64.00']  degrees=['2.00', '4.00', '7.43']  -> exponential
+
+FAMILY k lookaheads (?=.*l_i) (k operands)   [expected: exponential; graded on wm]
+  pattern                                   NFA  chars   whole   w-min  search   s-min    sec
+  /(?=(?s:.)*a)(?=(?s:.)*b)(?s:.)*/           7      1       5       4       -       -    0.0
+  /(?=(?s:.)*a)(?=(?s:.)*b)(?=(?s:.)*c)(      9      1      17      16       -       -    0.0
+  /(?=(?s:.)*a)(?=(?s:.)*b)(?=(?s:.)*c)(     13      1     257     256       -       -    0.0
+  sizes n=[2, 4, 8]  wm=[4, 16, 256]  ratio per step=['4.00', '16.00']  degrees=['2.00', '4.00']  -> exponential
+
+FAMILY numeric hole ${<N} (a count from a hole; states vs the VALUE N)
+  N               NFA  w-built    w-min
+  10               14       12        4
+  100             104      102        5
+  1000           1004     1002        6
+  10000         10004    10002        7
+CHECK MIN-INDEP  ok   pgraph minimal == Brzozowski count on 265 DFAs, 0 differ
+CHECK LANG       ok   minimal whole DFA == python re.fullmatch, exhaustive {a,b,x,\n}^<=6, 26 patterns, 0 disagree
+CHECK CLASS      ok   37 families graded; mismatches: []
+CHECK THEORY     ok   (a|b)*a(a|b){n}: hand-worked 2^(n+1) live + 1 dead = [9, 33, 513, 32769], measured [9, 33, 513, 32769]
+
+CAPTURES (tagged DFA, search form; untagged = same NFA without tag identity)
+  pattern                                  n    untag   tagged  regs copies   sets
+  (a|b)*(a)(a|b){2}                        2       12       28     6     68     68
+  (a|b)*(a)(a|b){4}                        4       48      112     8    437    272
+  (a|b)*(a)(a|b){8}                        8      768     1792    12  11684   4352
+  (a{0,2})(a{0,2})                         2        5        5     3      0      4
+  (a{0,4})(a{0,4})                         4        9        9     3      0      8
+  (a{0,8})(a{0,8})                         8       17       17     3      0     16
+  (a{0,16})(a{0,16})                      16       33       33     3      0     32
+  ((\w+)\s){1}                             1        3        3     3      0      6
+  ((\w+)\s){2}                             2        5        5     4      0     10
+  ((\w+)\s){4}                             4        9        9     5      0     18
+  ((\w+)\s){8}                             8       17       17     9      0     34
+  (a|ab)(c|bcd)(d*)                        1        7        8     4      5     28
+  (x+x+)+y                                 1        4        4     3      0      8
+
+PCREC (main tree build/pcrec --no-captures, read-only run; states = next_state cells / classes per machine)
+  a.{n} byte                 n=4     engine=dfa  anchored=6  why=NULL 
+  a.{n} byte                 n=8     engine=dfa  anchored=10  why=NULL 
+  a.{n} byte                 n=12    engine=dfa  anchored=14  why=NULL 
+  a.{n} byte                 n=13    engine=dfa  anchored=15  why=NULL 
+  a.{n} byte                 n=14    engine=dfa  anchored=16  why=NULL 
+  a.{n} byte                 n=15    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  a.{n} byte                 n=16    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  a[^a]{n} byte              n=4     engine=dfa  anchored=3  why=NULL 
+  a[^a]{n} byte              n=8     engine=dfa  anchored=3  why=NULL 
+  a[^a]{n} byte              n=16    engine=dfa  anchored=3  why=NULL 
+  a[^a]{n} byte              n=64    engine=dfa  forward=66 anchored=3  why=NULL 
+  a[^a]{n} byte              n=256   engine=dfa  forward=258 anchored=3  why=NULL 
+  x\w{n} byte                n=4     engine=dfa  anchored=6  why=NULL 
+  x\w{n} byte                n=8     engine=dfa  anchored=10  why=NULL 
+  x\w{n} byte                n=12    engine=dfa  anchored=14  why=NULL 
+  x\w{n} byte                n=14    engine=dfa  anchored=16  why=NULL 
+  x\w{n} byte                n=16    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  \w{n} byte                 n=4     engine=dfa    why=NULL 
+  \w{n} byte                 n=16    engine=dfa    why=NULL 
+  \w{n} byte                 n=64    engine=dfa  forward=2  why=NULL 
+  \w{n} utf8                 n=4     engine=dfa    why=NULL 
+  \w{n} utf8                 n=16    engine=dfa    why=NULL 
+  \w{n} utf8                 n=64    engine=dfa  forward=2  why=NULL 
+  \p{L}{n} utf8              n=4     engine=-      why=- pcrec: pattern too large: 1370323 bytes of emitted C source (limit 1000000, ~227 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact" (pattern offset 0)
+  \p{L}{n} utf8              n=16    engine=-      why=- pcrec: pattern too large: 5746979 bytes of emitted C source (limit 1000000, ~954 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact" (pattern offset 0)
+  \p{L}{n} utf8              n=64    engine=vm   forward=596  why="dfa overflowed: >21052 states at pattern offset 0" 
+  x\p{L}{n} utf8             n=4     engine=-      why=- pcrec: pattern too large: 1357085 bytes of emitted C source (limit 1000000, ~225 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact" (pattern offset 0)
+  x\p{L}{n} utf8             n=8     engine=-      why=- pcrec: pattern too large: 1033349 bytes of emitted C source (limit 1000000, ~171 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact" (pattern offset 0)
+  x\p{L}{n} utf8             n=12    engine=-      why=- pcrec: pattern too large: 1034773 bytes of emitted C source (limit 1000000, ~171 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; see limits.md "Handling an oversized artifact" (pattern offset 0)
+  \b\w+\b (n=1) utf8 / byte  n=1     engine=dfa  forward=3 reverse=3 anchored=3  why=NULL 
+  (?:\b\w{n}\b) utf8         n=4     engine=dfa  anchored=6  why=NULL 
+  (?:\b\w{n}\b) utf8         n=16    engine=dfa  anchored=18  why=NULL 
+  (?:\b\w{n}\b) byte         n=4     engine=dfa  anchored=6  why=NULL 
+  (?:\b\w{n}\b) byte         n=16    engine=dfa  anchored=18  why=NULL 
+  a{1,n} byte                n=10    engine=dfa  forward=3 anchored=3  why=NULL 
+  a{1,n} byte                n=100   engine=dfa  forward=3 anchored=3  why=NULL 
+  a{1,n} byte                n=1000  engine=dfa  forward=3 anchored=3  why=NULL 
+  a{n} byte (pcrec)          n=100   engine=dfa  forward=2  why=NULL 
+  a{n} byte (pcrec)          n=1000  engine=dfa  forward=2  why=NULL 
+  a{n} byte (pcrec)          n=5000  engine=dfa  forward=2  why=NULL 
+  a.{n,} byte                n=4     engine=dfa  forward=6 reverse=6 anchored=6  why=NULL 
+  a.{n,} byte                n=8     engine=dfa  forward=10 reverse=10 anchored=10  why=NULL 
+  a.{n,} byte                n=16    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  a.{n,} byte                n=32    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  a.{n,} byte                n=64    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  a.{0,n} byte               n=4     engine=dfa  forward=6 anchored=6  why=NULL 
+  a.{0,n} byte               n=16    engine=dfa  forward=18 anchored=18  why=NULL 
+  a.{0,n} byte               n=64    engine=dfa  forward=66 anchored=66  why=NULL 
+  a.{0,n} byte               n=256   engine=dfa  forward=258 anchored=258  why=NULL 
+  (?:a|b)*a(?:a|b){n} byte   n=8     engine=dfa  forward=768 reverse=10 anchored=512  why=NULL 
+  (?:a|b)*a(?:a|b){n} byte   n=12    engine=dfa  forward=12288 reverse=14  why=NULL 
+  (?:a|b)*a(?:a|b){n} byte   n=14    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+  (?:a|b)*a(?:a|b){n} byte   n=15    engine=vm   forward=3 reverse=3  why="dfa overflowed: >32000 states at pattern offset 0" 
+
+LAZY DFA (states visited while scanning a random 20,000-char subject over {a,b,x,\n})
+  a.{4}      lazily visited=33     (built DFA run: 33 of 33 built states)
+  a.{8}      lazily visited=511    (built DFA run: 511 of 513 built states)
+  a.{12}     lazily visited=4524   (built DFA run: 4524 of 8193 built states)
+  x\w{12}    lazily visited=3588   (built DFA run: 3588 of 8193 built states)
+CHECK LAZY       ok   on-the-fly subsets visited == built-DFA states visited, on every row
+
+STEERING rewrites (random subjects over {a,b,x,\n}, length 0..14; python re and libpcre2 FIND-ALL)
+  a.{4}                  -> a.{4,}                     claim=same-matches spans-same=False matches-same=True  re==pcre2=True  s-min 32 -> 6  a bound -> unbounded tail: exponential -> linear
+  a.{4}                  -> a[^a]{4}                   claim=differs      spans-same=False matches-same=False re==pcre2=True  s-min 32 -> 6  disjoint tail class: a different question  first difference: 'xaaxaxaaabbaa'
+  a.{4}                  -> (?=a.{4})                  claim=same-matches spans-same=False matches-same=True  re==pcre2=True  s-min 32 -> n/a (a lookahead at the region's end reads past it)  lookahead checker: same yes/no, empty match
+  x\w{4}                 -> x\w{4,}                    claim=same-matches spans-same=False matches-same=True  re==pcre2=True  s-min 32 -> 6  unbounded tail
+  .*a.{4}                -> .*+a.{4}                   claim=differs      spans-same=False matches-same=False re==pcre2=True  s-min 32 -> 32  possessive head: never matches  first difference: 'xaaxaxaaabbaa'
+  (?:a|b)*a(?:a|b){4}    -> (?>(?:a|b)*)a(?:a|b){4}    claim=differs      spans-same=False matches-same=False re==pcre2=True  s-min 32 -> n/a (prototype: parse: nothing to repeat at 1 in '(?>(?:a|b)*)a(?:a|b){4}')  atomic head: never matches  first difference: 'xaaxaxaaabbaa'
+  a.{4}                  -> \Aa.{4}                    claim=differs      spans-same=False matches-same=False re==pcre2=True  s-min 32 -> 7  anchoring asks a different question  first difference: 'xaaxaxaaabbaa'
+  a{1,3}                 -> a+                         claim=same-matches spans-same=False matches-same=True  re==pcre2=True  s-min 2 -> 2  owner's example: the loop is cheaper and the yes/no is the same
+  a{1,3}                 -> a+                         claim=differs      spans-same=False matches-same=True  re==pcre2=True  s-min 2 -> 2  owner's example, spans: a run of 4+ a's splits differently  first difference: 'ba\nbaaaaaa\n'
+CHECK STEER      ok   every claim held on python re and libpcre2; failing: []
+
+SABOTAGE MATRIX (each plant re-runs this script in quick mode, in parallel)
+  nomin     -> rc=1 RESULT: FAIL (MIN-LANG, MIN-INDEP, CLASS, THEORY)            caught by MIN-LANG
+  badmin    -> rc=1 RESULT: FAIL (MIN-INDEP, LANG, CLASS, THEORY)                caught by MIN-INDEP
+  flipacc   -> rc=1 RESULT: FAIL (LANG)                                          caught by LANG
+  linexp    -> rc=1 RESULT: FAIL (CLASS)                                         caught by CLASS
+  theory    -> rc=1 RESULT: FAIL (THEORY)                                        caught by THEORY
+  keepsame  -> rc=1 RESULT: FAIL (STEER)                                         caught by STEER
+  lazyskip  -> rc=1 RESULT: FAIL (LAZY)                                          caught by LAZY
+CHECK SABOTAGE   ok   every plant turned its own check red
+
+elapsed 188 s
+RESULT: PASS
