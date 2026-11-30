@@ -13694,3 +13694,18 @@ to be tested, not applied unread). The manager's runs today (scratch pred): a bi
 its `@options(i)` answers as the literals written in the hole (WHOLE `id-BLAH` HOLDS); above it, as the library
 binding (FAILS), by program-options' "applies to the literals written after it in the same file".
 NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER PROPOSAL — a graph form between the text and the final automaton (said on case-flag-by-spelling; NOT an answer to it)
+tags: core/holes/resolve core/holes/flags core/filters/and core/filters/complement core/principles
+His words, verbatim: "case-flag-by-spelling: consider: we are going to need a graph form that perhaps we don't have
+today. It's something between the text and the final dfa/nfa.
+1. It's what all literals are converted into
+2. it preserves holes and other syntactic values.
+3. it notes i flag settings.
+4. it is set up to perform intersections et al
+5. it can be converted back to text patterns for examination
+6. it can be converted forward to dfa/nfa forms for compilation"
+Class: PROPOSAL (an implementation form, six properties) offered as a consideration on case-flag-by-spelling; NOT a
+ruling and NOT an answer to the question. Relates to M-2 (his 2026-11-20 remark to main: "rx and graph manipulation
+stuff for the predicate language") and to the plan-as-text-seam principle (2026-11-04). Product architecture: any
+build of it goes through main (architecture note first); recorded here as design input.
