@@ -711,22 +711,64 @@ one main's architecture note answers."
   a tagged end".
 - The graph form as built is a front-end object. It holds syntax, boxes and evaluated automaton regions, and
   "forward" (property 6) is lowering into the IR or stream.
+- Today's code (section 4.5, added by the r118 revision, READER-2): the parse already yields an AST between the text
+  and the NFA, and most of the form's syntax nodes and boxes are AST kinds today. What the AST has no place for is
+  the case mark and kept spelling (folded at parse, D23), the hole, the unevaluated `&`, and an evaluated automaton
+  region inside the tree. The composer (`src/parse/rxt_compose.c`) already settles a definition in its own file and
+  places it with label tiers, the existing sibling of resolve-then-insert and one-scope-rule; its planned
+  `--emit-composed` is a sibling of property 5.
 - Things main must place:
-  - the form's relation to today's IR: does it replace the IR, precede it, or extend it?
+  - the form's relation to today's code, restated against the AST and the composer rather than APPROACH.md's IR
+    alone: is the form today's AST with new kinds and a widened leaf, a separate tree between the text and the AST,
+    or something between the AST and the NFA? (The three shapes are this revision's restatement of the first
+    version's "replace the IR, precede it, or extend it", unranked; READER-2's own reading is the first: "new AST
+    kinds (hole, evaluated region) + a WIDENed leaf (case mark) + the composer's hole path", the critic's reading.)
+  - where the case mark lives against D23's parse-time fold (READER-3): does the form keep marks only until a
+    pattern is placed and then fold as today, and do pcrec-side patterns (no predicate syntax) keep folding at
+    parse as D23 rules?
   - which part owns `&`/`~` evaluation: the front end, or the planner (as an automaton-record choice)?
   - whether a checker is a stream record of its own (a "gate" exit) or is only ever folded into a product.
 - Manifesto principle 9 ("every seam is a document") applies to property 5: the form's text forms are a natural
   serialization of a seam. Principle 6 ("General mechanisms, not special cases") applies to the shared/predicate
   split the owner named.
+- D196 addendum 2 (section 3) names the form's pcrec-only clients, which need no predicate syntax: (1) regular
+  lookarounds lowered to intersection-family nodes so they leave the VM, in "declared variants of ONE mechanism:
+  exact span, lookahead's prefix form, lookbehind's backward form"; (2) XOR as the pattern-equivalence tool
+  (`--compare X Y`, "via the never-match fact"), also usable to prove an optimizer rewrite. These are the
+  pcrec-side reasons the form is shared, ruled before the 2026-11-30 proposal.
 - The placement sentences above are this lane's reading, not a proposal.
+
+**Which direction does a lookaround run in the product?** (added by the r118 revision, READER-4)
+
+- The spikes evaluate every lookaround FORWARD: a lookahead is an obligation started at its point and decided by
+  its first path (sections 4.2 and 4.3). That is the spike's mechanism.
+- The chartered row [ENG-LOOK] (STATE:not-started) names a different MECHANISM for the same construct: "the PRODUCT
+  of the main automaton with each assertion body's recognizer (Σ*·L forward; reverse(L)·Σ* in the reverse machine),
+  folded in during determinization so an assertion is a predicate on the product state; bounded lookahead in the
+  forward pass as a k-byte delayed acceptance; unbounded lookahead in the forward pass DROPPED (superset — sound for
+  end-finding) and resolved in the reverse pass or by the VM". `cond_family.md` C3's second row is the same
+  ("[ENG-LOOK]'s delayed acceptance"), and C4 runs "backwards for lookbehind (A-REV)" on the VM side.
+- D196 addendum 2 names "lookbehind's backward form" among its declared variants.
+- [VLOOKBEHIND] is STATE:started: stage 1 landed (D189, bounded variable-width lookbehind on the VM); stage 2 waits
+  on "the re-check critic round on the stage 2 design" (its row). `cond_family.md` M6 (the reverse run hosted in a
+  VM body, `docs/design/stream/arev.md`) is "its DFA-checked successor" (`cond_family.md` section 6, the D189 row).
+- The remodel overlap: `cond_family.md` section 5 gates the checker product on "D153 (remodel first: the product
+  touches `src/ir/` DFA construction, which [STREAM] A-REV's record also touches, so the remodel-overlap column is
+  NOT empty)", and section 6 lists "D153 (remodel first) | the product's DFA-construction site overlaps [STREAM]'s
+  A-REV". An architecture note on the form registers that overlap.
+- MAIN's question: which direction, and which mechanism, does each lookaround take when it is folded into a
+  product: the spike's forward first-path obligation, [ENG-LOOK]'s delayed acceptance with a reverse pass, A-REV's
+  reverse run, or declared variants of one mechanism as D196 addendum 2 puts it? The spikes measured only the
+  first.
 
 **One merged product, or lockstep?**
 
 - Section 6.4 measures the sizes: at k = 8 JSONL, one table of 646,538 entries against eight tables totalling
   11,224, at 1 step per byte against 8.
 - cond_family.md C3 describes ONE product; [MC24]/[BP24] describe per-component oracles.
-- Choosing between them is an admission/planner question in the stream's vocabulary: one automaton record, or k
-  gate records over one stretch. Main also decides whether the choice is per program and priced (M10, "size
+- This lane's reading: choosing between them is an admission/planner question in the stream's vocabulary (one
+  automaton record, or k gate records over one stretch). That places the choice in the planner; whether it belongs
+  there is itself main's. Main also decides whether the choice is per program and priced (M10, "size
   ladder and pricing") or fixed.
 - Not measured: emitted C and run time.
 
@@ -744,13 +786,20 @@ one main's architecture note answers."
 - Confirm or refute predblow1's inference that pcrec's 32,000-state cap binds on the subset construction before
   minimization (section 6.5, `a.{16,}`).
 - If confirmed, predblow1's steering item 6 (minimize as you go, or build counts as counters: APPROACH.md's
-  bounded-repeat item) is a pcrec fix on its own, with a measured need.
-- The products of section 6.4 are minimal as reached (REACH). A build that minimizes the OPERANDS first and keeps
+  bounded-repeat item; the plan row that is home to "counts as counters" is [ENG-COUNT], section 8.3) is a pcrec
+  fix on its own, with a measured need.
+- The products of section 6.4 are minimal as reached (REACH, an observation with no plant, section 5.1). A build that minimizes the OPERANDS first and keeps
   dead-collapse is therefore already minimal on these families (this lane's reading, measured on 16 cases).
 
 **Unicode alphabets as range sets.**
 
-- Both spikes use small alphabets. A product over Unicode needs range-set (minterm) alphabets ([DV17], [Owe09+]).
+- Both spikes use small alphabets. Two routes are on the record for a product over Unicode, and choosing is main's:
+  - range-set (minterm) alphabets, the literature's standard answer ([DV17], [Owe09+]);
+  - pcrec's own route today: byte equivalence classes over UTF-8 bytes ("Byte equivalence classes are computed
+    first so DFA tables are ncls-wide", `src/ir/CLAUDE.md`), and ISLAND machines in which "a non-ASCII CHARACTER is
+    one symbol (`N_WCHAR`, the character atoms ...)" where a context set is not byte-expressible.
+  The first version said a product over Unicode "needs" the first route; that was this lane's reading, and the
+  second route was not weighed (review r118 READER-8).
 - pcrec's Unicode classes bind on EMITTED SIZE before states: `\p{L}{n}` utf8 is refused at n=4 and 16 for 1.37 MB
   and 5.7 MB of C, over the 1 MB limit (predblow1).
 - How the form's character edges carry sets (code-point ranges, then UTF-8 at lowering?) and how the case mark
@@ -762,10 +811,35 @@ one main's architecture note answers."
   checker product go first ... but design the product's state identity so a per-thread tag map can be added later
   (a seam, not a build)".
 - The owner's 2026-11-30 proposal asks for the form to be "designed with captures in dfa as a target".
-- predgraph2's two changed definitions (section 4.3) are the concrete content of that seam. Main decides how much
-  of the tagged identity the first build carries. The ordered thread list for B and the obligation's first-path
+- predgraph2's two changed definitions (section 4.3) are what the SPIKE'S MECHANISM needed for that seam; the
+  first-path obligation is a forward mechanism, and the direction question above may replace it. Main decides how
+  much of the tagged identity the first build carries. The ordered thread list for B and the obligation's first-path
   rule change the product's state key even when no tag is present: the `purestrict` and `bdedup` plants show each
   matters.
+
+### 8.3 The family: siblings, the general form, unlocks
+
+Added by the r118 revision (READER-5). The general form, as the record already states it: ONE checker product
+(`cond_family.md` C3, a declared (start, read) table), with complement as the same product with the checker's accept
+inverted, and its VM-side twin C4 using "the same checker automaton, so one checker serves both engines". The form's
+operators are one client of that product. The rows below share the form or the product. Each is given with its own
+row's trigger or next step, quoted; the list is unranked and schedules nothing.
+
+| row or ruling (state) | what it shares with the form | its own trigger or next step |
+|---|---|---|
+| [ENG-LOOK] (not-started) | the first (start, read) row: capture-free lookarounds (D193 answer 1); the direction question of section 8.2 | D77's re-count (`cond_family.md` section 5, section 3 above); the row: "selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded" |
+| [POSTFACT] (not-started) | "It shares ONE product construction with [ENG-LOOK] (build it once for both) and its operator vocabulary with [CLASS-SETOPS]" (2026-11-06, Frank "Yes") | the row: "discussion with Frank: syntax/module (a non-PCRE extension, D26), placement semantics, the three tiers below" |
+| [CLASS-SETOPS] (not-started) | sets of CHARACTERS "evaluated in the parser into one class node"; "Shares its OPERATOR VOCABULARY and semantics (intersect, subtract, nest) with [POSTFACT]'s string-level `~`/`!~` ...; the implementations stay separate" | the row: "starts on Frank's word" |
+| [NEVER-MATCH] (not-started; a first piece built by lane nevermatch) | an empty product is a never-matching pattern (`cond_family.md` section 5: "[NEVER-MATCH] (empty product)"); `pcrec_dfa_pair_matches_nothing` is the existing emptiness test (section 4.5), which D196 addendum 2's XOR equivalence reads ("via the never-match fact") | the row: "(D77) a corpus count of provably dead patterns/branches that shows in size or compile time, or span_arms L1's landing"; its 2026-11-19 note: "the L1 half of this trigger FIRED with L1's build" |
+| XOR / `--compare X Y` (D196 addendum 2; no plan row of its own) | a Boolean operator of the form with a pcrec-only client: pattern equivalence, "also usable to prove an optimizer rewrite" | none recorded; [AUTOMATON-KIT]'s sampling unlock names a "D196 --compare counterexample" as one use |
+| [ENG-COUNT] (not-started) | the home of "counts as counters" (section 6.1 rank 5, steering item 6): "a hybrid COUNTING form — a DFA for the body plus a counter" is its option (b) | the row: "selected by measurement when an [OPTLOOP] cycle opens (D119/D137); no row-specific trigger recorded"; "MEASURE FIRST (D77)" |
+| [ENG-TDFA] (not-started) | the form's tag edges have a second use beyond captures: "(1) START tags recover a match's start inside the forward scan with no reverse pass" | the row: "Opens only on Frank's word." |
+| [AUTOMATON-KIT] (not-started; found by this revision, not named by the review) | "a plain automaton toolkit layer: generic graph algorithms over one simple automaton", its next step listing "generic reachability, SCC, product, complement, reversal, Hopcroft"; its survey: "no product/intersection/complement/dominators/graph reversal" today | the row: "filed, NOT SCHEDULED: attached to the [COND-FAMILY] body of work ...; PREREQUISITE of the [COND-FAMILY] predicate base; first client [DFA-MIN-FAST]" |
+| manifesto F2, a second front end | F2's beneficiaries include "a second syntax": the predicate language is one, and the form is front-end material (section 8.2). Manifesto section 4 HOLDS "the per-part oracles (a stream interpreter for the planner and back end, an IR-level executor for the front end)"; the spikes' interpreters (pgraph, predgraph2's BT) are prototypes of such an executor (the critic's reading, READER-5) | "HELD until a measured need, each with its trigger in the roadmap" (manifesto section 4); no trigger for the per-part oracles was found in `roadmap.md` by grep (predfix118) |
+
+Unlocks named on the record, each by its source: lookarounds leaving the VM and XOR equivalence (D196 addendum 2);
+`~`/`!~` over strings ([POSTFACT]); start tags with no reverse pass ([ENG-TDFA]); uniform sampling of matchable
+strings ([AUTOMATON-KIT], "Trigger: the kit exists AND the equivalence tool or a coverage push wants it").
 
 ## 9. Prototype defects, gaps and contradictions between sources
 
@@ -777,8 +851,11 @@ one main's architecture note answers."
     raises `IndexError list assignment index out of range`.
   - predblow1's `growth.py` wraps it, and `lockstep.py` uses its own minimizer.
 - **The manager's built-vs-minimal slip.** The manager's first growth script printed BUILT counts as minimal: it
-  discarded `minimize()`'s returned DFA. Recorded and corrected (journal, 2026-11-30; predblow1 PREMISE): "minimal
-  a+ is 3, .*a.{12} 8,193; conclusions unchanged". It is a hazard of pgraph's API (minimize returns a new DFA)
+  discarded `minimize()`'s returned DFA. Recorded and corrected in the journal (2026-11-30; the journal's words,
+  "minimal a+ is 3, .*a.{12} 8,193; conclusions unchanged", have the journal as their only source). The numbers
+  are in `growth.out` PREMISE: `a+ mgr=4 built=4 minimal=3` and `.*a.{12} mgr=8194 built=8194 minimal=8193`
+  (spacing condensed). predblow1's report (its PREMISE bullet): "Every conclusion the manager drew survives (the
+  exponential rows stay exponential; minimal is built minus one there)". It is a hazard of pgraph's API (minimize returns a new DFA)
   that any reuse inherits.
 - **predgraph1's process slip.** It used `pgrep -f` once (predgraph1 STATE AT HANDOFF), already told to main
   (journal).
@@ -793,8 +870,10 @@ one main's architecture note answers."
 - range-set alphabets;
 - FIND-ALL with tags;
 - liveness pruning and capspike's F4 allocator applied to the product's TDFA;
-- minimization before printing text;
-- r117 item 2 (b), the `!^` operator.
+- minimization before printing text.
+
+(The first version listed r117 item 2 (b), the `!^` operator, here. It is an unruled semantic cell, not a build
+gap, and is now in section 8.1 as flag-over-not-ahead.)
 
 ### 9.3 Contradictions and tensions between sources
 
@@ -834,6 +913,12 @@ These are findings, not reasons to stop.
    three-month regex. The `json` module's bodies were never written (record, "2026-11-22 MANAGER — the JSONL
    capture exercise"). The 63..3,618 numbers measure a stand-in. Rows 7-8 of section 6.4 are this lane's
    additions.
+7. **The spikes' lookahead mechanism against [ENG-LOOK]'s charter** (added by the r118 revision, READER-4).
+   - The spikes decide a lookahead forward, by its first path, inside the product (section 4.3).
+   - [ENG-LOOK] charters delayed acceptance for bounded lookahead and a reverse pass (or the VM) for unbounded
+     lookahead; A-REV and [VLOOKBEHIND] carry the reverse direction (section 8.2).
+   - Not a conflict on the record (the spikes are spikes), but the first version called the spike's rule "the
+     concrete content" of the tag seam. It is one mechanism of several; the choice is main's (section 8.2).
 
 ## 10. Pointers
 
@@ -845,8 +930,18 @@ Record and documents:
 - the stream: `docs/design/stream/manifesto.md` (sections 2, 3), `docs/design/stream/roadmap.md`;
 - APPROACH.md section 2;
 - `docs/design/dfa_captures_research.md` (section 0);
-- decisions D193, D185 (`scripts/entry D193`, `scripts/entry D185`; `docs/dev/decisions.md`);
-- plan rows: `scripts/entry ENG-LOOK -l 1`, `scripts/entry ENG-TDFA -l 1`, `scripts/entry COND-FAMILY -l 1`;
+- decisions D193, D185, D196 (and its addendum 2), D23, D77, D153, D189 (`docs/dev/decisions.md`; `scripts/entry
+  D-n` reports the decisions profile dormant on this branch, so read the file by its `## D-n` heading);
+- plan rows: `scripts/entry ENG-LOOK -l 1`, `scripts/entry ENG-TDFA -l 1`, `scripts/entry COND-FAMILY -l 1`, and
+  for section 8.3 `scripts/entry <TAG> -l 2` for POSTFACT, CLASS-SETOPS, NEVER-MATCH, ENG-COUNT, AUTOMATON-KIT,
+  VLOOKBEHIND;
+- the predicate principles of section 3: `scripts/entry core/principles/conservative-first` (and build-later,
+  meaning-not-spelling, all-dfa), `scripts/entry core/patterns/lookaround/ahead`;
+- today's code (section 4.5): `src/core/internal.h` (the AST kinds), `src/ir/CLAUDE.md`, `src/ir/nfa.c`,
+  `src/ir/dfa.c`, `src/parse/parse.c` (`cls_casefold`), `src/parse/rxt_compose.c` (the composer), APPROACH.md
+  section 1;
+- the reverse direction: `docs/design/stream/arev.md`, `docs/design/stream/roadmap.md` (A-REV);
+- review r118: `docs/dev/reviews/2026-11-30-r118-predfind1.md`;
 - the literature: `docs/dev/pred/literature.md` (keys in `REFERENCES.md`);
 - the journal: `docs/dev/pred/journal.md` (2026-11-30: E-JSONL, the built/minimal correction).
 
