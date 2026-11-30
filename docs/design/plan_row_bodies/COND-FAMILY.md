@@ -13730,3 +13730,10 @@ item 2's (a) an `&` inside regex text, (b) the `!^` operator, (c) a mixed `|` ex
 The spike: lane predgraph1 (opus), design and test the six-property form; its limits are reported as candidate
 language-design decisions. Not a build: a prototype in the evidence directory, no product code.
 NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER REQUEST — a literature review for the graph form and its operators, papers tracked
+tags: core/holes/resolve core/filters/and core/filters/complement core/principles
+His words, verbatim: "Let's do a literature review. Look at papers on the subject and look for guidance. Better
+than memory alone. Track papers found."
+Class: REQUEST (said while the graph-form spike, lane predgraph1, runs). Tracked list: docs/dev/pred/literature.md;
+papers a design document cites get their REFERENCES.md entry in that same change (the repository's rule).
