@@ -30,8 +30,8 @@ words"). Design evidence only. Nothing here rules, and no check under `make` rea
     `PREDFIX116_SUCCDIR=DIR` (an existing EMPTY scratch directory).
     - `PREDFIX116_LIGHT=1` skips SUCCESSOR116. `PREDFIX116_READDUMP=1` reads DIR instead of re-running.
     - `PREDFIX116_WRITEDECL=F` writes the seen reds as a declaration draft.
-    - `PREDFIX116_SABOTAGE=sN` plants one wrong rule, fact or text; `=all` runs every plant, one LIGHT subprocess
-      each; s13 reads DIR.
+    - `PREDFIX116_SABOTAGE=sN` plants one wrong rule, fact or text; `=all` (with `PREDFIX116_READDUMP=1` and DIR
+      filled by a full run) runs every plant, one LIGHT subprocess each; s13 reads DIR.
 - `predfix116_succ_decl.tsv`: SUCCESSOR116's declarations (model, red check, class, reason, key).
 - `predfix116_model.out`, `predfix116_sabotage.out`: the committed runs at the delivered tip.
 

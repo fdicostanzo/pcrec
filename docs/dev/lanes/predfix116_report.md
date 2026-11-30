@@ -8,7 +8,7 @@ evidence only: nothing under src/ cli/ lib/ memfn/ tests/ scripts/. No build go.
 - Rulings file docs/dev/lanes/predfix116_rulings.md: empty at every read (before each commit, before the long run,
   before this report). Last R-n applied: none.
 - All FIX-NOW items applied; the review filed; evidence green (see EVIDENCE AND COMMANDS).
-- `make -s test-plan-lint`, `make -s test-doc-lint`: @LINTS@.
+- `make -s test-plan-lint`, `make -s test-doc-lint`: both passed (plan lint `checks passed: 2, checks failed: 0`; doc lint `checks passed: 18, checks failed: 0`).
 - Nothing owed.
 
 ## DISPOSITIONS APPLIED
@@ -110,7 +110,7 @@ settings-counted-where-set or reference-forms, except where marked reading):
   lower-cased.
 - New: docs/dev/reviews/2026-11-30-r116-predfold1132.md and its directory; INDEX.md line;
   docs/dev/lanes/predfix116_evidence/; this report; its line in docs/dev/history/claude_md/docs__dev__lanes.md.
-- pred_doc_lint: @PDL@.
+- pred_doc_lint: `pred_doc_lint: checks passed 11451, failed 0`.
 
 ## OWNER QUESTIONS LEFT
 
@@ -127,9 +127,9 @@ listed-place-own-name, index-as-reference, widened-labels. Filed, not asked: the
 ## EVIDENCE AND COMMANDS
 
 - `PREDFIX116_SUCCDIR=<empty scratch dir> timeout 15000 python3 -I -B docs/dev/lanes/predfix116_evidence/predfix116_model.py`
-  from the worktree root: @FULL@ (committed predfix116_model.out).
-- SUCCESSOR116: @SUCC@
-- `PREDFIX116_SABOTAGE=all PREDFIX116_SUCCDIR=<the same dir> ...`: @SAB@ (committed predfix116_sabotage.out).
-- `python3 -I scripts/pred_doc_lint.py`: @PDL@.
+  from the worktree root: `predfix116_model: 11 checks, 0 failed` (committed predfix116_model.out).
+- SUCCESSOR116: predfold1132 `10 checks, 2 failed (ERRSWEEP1132, SUCCESSOR1132)`, both declared in predfix116_succ_decl.tsv with their FAIL-line keys: ERRSWEEP1132's `B(A)` line (his example in gates) kept verbatim and refused at both commits, its refusal message moved with the rewritten gates piece; SUCCESSOR1132's predfix115 keys (QUOTES115, SWEEP115) moved with this lane's text. Its own SUCCESSOR1132 read predfix115 `10 checks, 3 failed (SWEEP115, QUOTES115, SUCCESSOR115)`.
+- `PREDFIX116_SABOTAGE=all PREDFIX116_SUCCDIR=<the same dir> ...`: `PASS PLANTS116: 13 plants, caught 13` / `predfix116_model: 12 checks, 0 failed` (run with `PREDFIX116_READDUMP=1`) (committed predfix116_sabotage.out).
+- `python3 -I scripts/pred_doc_lint.py`: `pred_doc_lint: checks passed 11451, failed 0`.
 - Hand-worked, not run: the non-regularity of `([a-z]+)\1`; F-11's "a macro call passed as an argument is that one
   crossing" (UNTESTED, no printed line distinguishes it).
