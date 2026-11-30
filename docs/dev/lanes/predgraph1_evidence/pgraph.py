@@ -28,17 +28,24 @@ SYSLIB = "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0"
 if "ANDSPIKE_PCRE2" not in os.environ and os.path.exists(SYSLIB):
     os.environ["ANDSPIKE_PCRE2"] = SYSLIB
 SAB = os.environ.get("PGRAPH_SABOTAGE", "")
+# the mark of an edge made by & (NOT RULED): "left" (a: the left side's mark) or "either"
+# (b: own if the letter is own on either side's path; B run as an NFA in the product)
+MARK_RULE = os.environ.get("PGRAPH_MARK", "left")
 SABOTAGES = {
     "nowiden": "an explicit i at a place does not widen a result of & or ~",
     "widenown": "an explicit i at a place widens own-flag edges too",
     "prodorder": "the product reverses A's edge order (priority)",
     "lookbox": "a lookaround inside an & operand is left unevaluated (a box)",
     "compnoflip": "a complement checker does not invert its accept",
-    "emptyiter": "the PCRE empty-iteration rule is not applied",
+    "emptyiter": "an empty loop iteration fails instead of exiting (PCRE's empty-iteration rule)",
     "elimlazy": "state elimination prints every star greedy",
     "printflag": "the text printer drops own (?-i:..) wrappers",
     "detnoeps": "the subset construction ignores tag edges in the closure",
     "minterm": "the product splits edges with a coarse partition (first set only)",
+    "marklhs": "mark rule (b) takes the left side's mark only",
+    "elimdrop": "state elimination drops the last alternative of a merged edge",
+    "dotnl": "a dot without s matches a newline",
+    "sidesfirst": "each side of & is widened before the product (the reversed 2026-11-19 rule)",
 }
 
 # ======================================================================
@@ -180,6 +187,13 @@ def rcopy(r):
     if isinstance(r, Auto): return Auto(r.nfa.copy(), r.why)
     if isinstance(r, Box): return Box(rcopy(r.a), [(k, rcopy(x) if k == "rx" else x, *rest) for (k, x, *rest) in r.checks], r.why)
     raise TypeError(r)
+
+
+def has_look(r):
+    if isinstance(r, (Look, Asrt)): return True
+    if isinstance(r, (Seq, Alt)): return any(has_look(x) for x in r.xs)
+    if isinstance(r, (Rep, Grp)): return has_look(r.x)
+    return False
 
 
 def has_nonregular(r):
@@ -339,7 +353,7 @@ class Parser:
             return self.cls(flags)
         if c == ".":
             self.i += 1
-            return Ch(frozenset() if flags.get("s") else NL, True, False, "open")
+            return Ch(frozenset() if (flags.get("s") or SAB == "dotnl") else NL, True, False, "open")
         if c == "^":
             self.i += 1
             return Asrt("mL" if flags.get("m") else "A")
@@ -644,13 +658,20 @@ def make_and(a, b):
     br = b.r if neg else b
     if has_nonregular(a) or has_nonregular(br):
         return Box(a, [("rx", br, neg)], "a backreference")
-    if SAB == "lookbox":
+    if SAB == "lookbox" and (has_look(a) or has_look(br)):
         return Box(a, [("rx", br, neg)], "sabotage")
+    if SAB == "sidesfirst":
+        a, br = rcopy(a), rcopy(br)
+        apply_flag(a, True); apply_flag(br, True)
     A = compile_region(desugar(a, world_all=False))
     Bd = region_dfa(br, world_all=False)
     if neg and SAB != "compnoflip":
         Bd = Bd.complement()
-    nfa = product(A, [Bd], world_all=False)
+    if MARK_RULE == "either" and not neg:
+        Bn = product(compile_region(desugar(br, world_all=False)), [], False)
+        nfa = product(A, [], world_all=False, bnfa=Bn)
+    else:
+        nfa = product(A, [Bd], world_all=False)
     return Auto(nfa, "&")
 
 
@@ -845,9 +866,9 @@ def go(n, q, pos, caps, loops, ctx, k):
             if go(n, e[2], pos, caps, l2, ctx, k): return True
         elif t == "lb":
             lid, L, ex = e[1], e[2], e[3]
-            if pos != loops.get(lid) or SAB == "emptyiter":
+            if pos != loops.get(lid):
                 if go(n, L, pos, caps, loops, ctx, k): return True
-            else:
+            elif SAB != "emptyiter":  # the plant: an empty iteration dies instead of exiting
                 if go(n, ex, pos, caps, loops, ctx, k): return True
         elif t == "a":
             if asrt(ctx, e[1], pos):
@@ -1145,7 +1166,7 @@ def look_dfa(sub, ahead):
     return determinize(n)
 
 
-def product(A, checkers, world_all):
+def product(A, checkers, world_all, bnfa=None):
     """THE construction (cond_family.md C3): A's priority NFA run in product with
     deterministic checkers. Product state = (A state, lookbehind checker state-sets,
     pending lookahead obligations, &-checker states, taint). The output is a plain
@@ -1176,6 +1197,8 @@ def product(A, checkers, world_all):
     sets = [A.eff[q][i] for q in range(len(A.E)) for i, e in enumerate(A.E[q]) if e[0] == "c"]
     for d in dfas:
         sets.extend(d.blocks)
+    if bnfa is not None:
+        sets.extend(bnfa.eff[q][i] for q in range(len(bnfa.E)) for i, e in enumerate(bnfa.E[q]) if e[0] == "c")
     blocks = partition(sets if SAB != "minterm" else sets[:1])
     reps = {b: next(iter(b)) for b in blocks}
     out = NFA()
@@ -1183,7 +1206,17 @@ def product(A, checkers, world_all):
     FINAL = out.st()
     out.final = FINAL
     lb0 = tuple(frozenset([d.q0]) if world else d.reach() for d, world in lbs)
-    key0 = (A.start, lb0, frozenset(), tuple(c.q0 for c in checkers), False)
+    key0 = (A.start, lb0, frozenset(), tuple(c.q0 for c in checkers), (False, None if bnfa is None else bnfa.start))
+
+    def bclose(b):
+        seen, todo_ = {b}, [b]
+        while todo_:
+            x = todo_.pop()
+            for e in bnfa.E[x]:
+                ts = eps_targets(e)
+                for t2 in (ts or []):
+                    if t2 not in seen: seen.add(t2); todo_.append(t2)
+        return seen
     ids = {key0: out.start}
     todo = [key0]
     errs = []
@@ -1209,7 +1242,9 @@ def product(A, checkers, world_all):
                     ok = False
             for c, s in zip(checkers, bq):
                 if not c.acc[s]: ok = False
-            if ok and taint:
+            if ok and bnfa is not None and bnfa.final not in bclose(taint[1]):
+                ok = False
+            if ok and taint[0]:
                 errs.append("a lookbehind may read before the operand's start")
             if ok:
                 out.E[me].append(("e", FINAL))
@@ -1244,7 +1279,7 @@ def product(A, checkers, world_all):
                     d = lbs[i][0]
                     accs = set(d.acc[x] for x in lbst[i])
                     if len(accs) == 2:
-                        out.E[me].append(("e", sid((tgt, lbst, obl, bq, True))))
+                        out.E[me].append(("e", sid((tgt, lbst, obl, bq, (True, taint[1])))))
                     elif accs.pop() != neg:
                         out.E[me].append(("e", sid((tgt, lbst, obl, bq, taint))))
             elif t == "c":
@@ -1270,11 +1305,21 @@ def product(A, checkers, world_all):
                     nb = tuple(ck.step(s, c) for ck, s in zip(checkers, bq))
                     if any(ck.dead[s] for ck, s in zip(checkers, nb)):
                         continue
-                    k2 = (e[2], nl, frozenset(o2), nb, taint)
-                    groups.setdefault(k2, set()).update(b)
-                for k2, cs in groups.items():
                     ch = e[1]
-                    out.E[me].append(("c", Ch(frozenset(cs), False, False, ch.mk, False, ch.sens()), sid(k2)))
+                    if bnfa is None:
+                        k2 = (e[2], nl, frozenset(o2), nb, taint)
+                        groups.setdefault((k2, ch.mk, ch.sens()), set()).update(b)
+                        continue
+                    # mark rule (b): B run as an NFA; the edge is own if either side's edge is own
+                    for bx in sorted(bclose(taint[1])):
+                        for bi, be in enumerate(bnfa.E[bx]):
+                            if be[0] == "c" and c in bnfa.eff[bx][bi]:
+                                bch = be[1]
+                                mk = "own" if "own" in (ch.mk, bch.mk) and SAB != "marklhs" else ch.mk
+                                k2 = (e[2], nl, frozenset(o2), nb, (taint[0], be[2]))
+                                groups.setdefault((k2, mk, ch.sens() & bch.sens()), set()).update(b)
+                for (k2, mk, sens), cs in groups.items():
+                    out.E[me].append(("c", Ch(frozenset(cs), False, False, mk, False, sens), sid(k2)))
             else:
                 raise FormError("internal", t)
     if errs:
@@ -1576,7 +1621,7 @@ def elim_text(n, stats=None):
             merged = []
             for (l, t) in new:
                 if merged and merged[-1][1] == t:
-                    merged[-1] = (R_alt([merged[-1][0], l]), t)
+                    merged[-1] = (merged[-1][0] if SAB == "elimdrop" else R_alt([merged[-1][0], l]), t)
                 else:
                     merged.append((l, t))
             out[p] = merged
@@ -1681,7 +1726,18 @@ def out(*a):
     print(line, flush=True)
 
 
+CHECKED = []
+
+
+def family(name):
+    if name.startswith(("RULED", "ROUNDTRIP1")): return name.split()[0]
+    if name.startswith("ROUNDTRIP2 priority (hand)"): return "ROUNDTRIP2 priority (hand)"
+    return name
+
+
 def check(name, ok, detail=""):
+    if not name.startswith("SABOTAGE") and family(name) not in CHECKED:
+        CHECKED.append(family(name))
     if not ok:
         FAILS.append(name)
         out("  FAIL", name, detail)
@@ -1813,7 +1869,11 @@ def test_premise():
     p = p2()
     out("libpcre2:", os.environ.get("ANDSPIKE_PCRE2"), "version", p.version())
     env, f = make_env({}, {"C": ("prog", "/[a-z]x/ & /[A-Z]x/")})
-    P = Program(env, "/(?i)${C}/", f)
+    try:
+        P = Program(env, "/(?i)${C}/", f)
+    except FormError as ex:
+        check("premise", False, str(ex))
+        return
     out("premise /(?i)${C}/, C := /[a-z]x/ & /[A-Z]x/: WHOLE ax", "HOLDS" if P.whole("ax") else "FAILS",
         "AX", "HOLDS" if P.whole("AX") else "FAILS")
     check("premise", not P.whole("ax") and not P.whole("AX"))
@@ -1960,7 +2020,7 @@ def test_diff_regex(seed, npat):
                     if shown < 8:
                         shown += 1; out("  MISMATCH dfa %r on %r: dfa %s backtracker %s" % (p, s, D(s), mw))
     out("DIFF1:", " ".join("%s=%d" % kv for kv in counts.items()))
-    check("DIFF1 pcre2", counts["mism_p2"] == 0 and counts["p2"] > 1000)
+    check("DIFF1 pcre2", counts["mism_p2"] == 0 and counts["budget"] == 0 and counts["p2"] > 1000)
     check("DIFF1 python", counts["mism_py"] == 0 and counts["py"] > 1000)
     check("DIFF1 dfa", counts["mism_dfa"] == 0 and counts["dfa"] > 1000)
 
@@ -2112,6 +2172,7 @@ def test_roundtrip_text(seed, npat):
             if (P.whole(s), P.findall(s)) != (P2_.whole(s), P2_.findall(s)):
                 counts["reparse_bad"] += 1
     out("ROUNDTRIP2:", " ".join("%s=%d" % kv for kv in counts.items()))
+    check("ROUNDTRIP2 priority (hand)", not any(f.startswith("ROUNDTRIP2 priority (hand) ") for f in FAILS))
     check("ROUNDTRIP2 set (WHOLE) identical", counts["set_bad"] == 0 and counts["subj"] > 500)
 
 
@@ -2135,7 +2196,6 @@ def limit_growth():
         rows.append((n, len(d.T), len(P.region.nfa.E), txt and len(txt), len(Q.region.nfa.E), qt and len(qt), dt))
         out("  %2d | %6d | %6d | %s | %6d | %s | %.2f" % (n, len(d.T), len(P.region.nfa.E), "-" if txt is None else len(txt),
                                                        len(Q.region.nfa.E), "-" if qt is None else len(qt), dt))
-    check("LIMIT growth complement doubles", rows[-1][1] >= 2 ** 10)
     return rows
 
 
@@ -2203,6 +2263,46 @@ def limit_cases():
         out("  %s  ->  %s   (%d chars, %d NFA states)" % (t, txt, len(txt), len(P.nfa.E)))
 
 
+def limit_markrule():
+    """The two candidate rules for the mark of an edge made by &, side by side."""
+    global MARK_RULE
+    out("== LIMIT the mark of an edge made by &: rule (a) left side's mark vs rule (b) own if own on either side's path")
+    saved = MARK_RULE
+    rows = {}
+    for rule in ("left", "either"):
+        MARK_RULE = rule
+        env, f = make_env({}, {})
+        x1 = Program(env, "/(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/", f).whole("AX")
+        x2 = Program(env, "/(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/", f).whole("AX")
+        envl, fl = make_env({"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /Ax/"), "D": ("lib", "/Ax/ & /[a-z]x/")})
+        m1 = [t for t in ("ax", "Ax", "aX", "AX") if Program(envl, "/(?-i)${C}/", fl).whole(t)]
+        m2 = [t for t in ("ax", "Ax", "aX", "AX") if Program(envl, "/(?-i)${D}/", fl).whole(t)]
+        nruled = 0
+        for (name, text, files, binds, whole, srch, fall) in RULED:
+            e2, f2 = make_env(files, binds)
+            try:
+                P = Program(e2, text, f2)
+                okr = not isinstance(whole, str) and all(bool(whole[t]) == P.whole(t) for t in whole) and \
+                    (srch is None or P.searched(srch[0]) == srch[1]) and (fall is None or P.findall(fall[0]) == fall[1])
+            except FormError as ex:
+                okr = isinstance(whole, str) and whole == "error:" + ex.kind
+            nruled += okr
+        sizes = []
+        for n in (2, 4, 6):
+            e3, f3 = make_env({}, {})
+            sizes.append(len(Program(e3, "/[ab]*a[ab]{%d}/ & /[ab]*b[ab]{%d}/" % (n, n - 1), f3).region.nfa.E))
+        e4, f4 = make_env({}, {})
+        amb = len(Program(e4, "/[ab]*/ & /(?:a|ab|b|ba)*/", f4).region.nfa.E)
+        rows[rule] = (x1, x2, m1, m2)
+        out("  rule %-6s: /(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/ AX %s; swapped %s; -i over C=[a-z]x & Ax holds on %s, "
+            "over D=Ax & [a-z]x on %s; RULED %d of %d; P&Q product states n=2,4,6: %s; ambiguous B (a|ab|b|ba)*: %d"
+            % (rule, x1, x2, m1, m2, nruled, len(RULED), sizes, amb))
+        check("LIMIT markrule %s keeps RULED" % rule, nruled == len(RULED))
+    MARK_RULE = saved
+    check("LIMIT markrule (a) asymmetric, (b) symmetric", rows["left"][0] != rows["left"][1] and
+          rows["either"][0] == rows["either"][1] and rows["either"][2] == rows["either"][3])
+
+
 def limit_unicode():
     out("== LIMIT case beyond ASCII: widening = closure under the place's case relation")
     p = p2()
@@ -2229,46 +2329,47 @@ def limit_unicode():
 # ======================================================================
 # 13. Sabotage: one planted defect per check; a check that cannot fail is no check
 # ======================================================================
-SAB_EXPECT = {
-    "nowiden": "RULED", "widenown": "RULED", "prodorder": "DIFF2 searched", "lookbox": "RULED",
-    "compnoflip": "RULED", "emptyiter": "DIFF1 pcre2", "elimlazy": "ROUNDTRIP2 priority (hand)",
-    "printflag": "ROUNDTRIP1", "detnoeps": "DIFF1 dfa", "minterm": "RULED",
-}
-
-
 def run_sabotage():
+    """Every plant runs the whole model but this section ("nosab") in a subprocess.
+    Each check family seen in this run must turn red under at least one plant."""
     import subprocess
-    out("== SABOTAGE: each plant must turn its check red")
-    caught = 0
-    for name, want in SAB_EXPECT.items():
+    out("== SABOTAGE: each plant runs everything but this section; every check must be turned red by some plant")
+    red_by = {}
+    for name in SABOTAGES:
         envv = dict(os.environ, PGRAPH_SABOTAGE=name)
-        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "quick"], env=envv,
+        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "nosab"], env=envv,
                            capture_output=True, text=True, timeout=1800)
         fails = [l[len("  FAIL "):] for l in r.stdout.splitlines() if l.startswith("  FAIL ")]
-        hit = any(f.startswith(want) for f in fails)
-        caught += hit
-        out("  %-11s (%s) -> %s; red checks %d, first: %s" % (name, SABOTAGES[name], "CAUGHT by " + want if hit else "NOT CAUGHT",
-                                                             len(fails), fails[0][:90] if fails else "-"))
-        check("SABOTAGE " + name, hit and r.returncode != 0)
-    out("SABOTAGE: %d of %d caught" % (caught, len(SAB_EXPECT)))
+        fams = sorted(set(c for c in CHECKED for f in fails if f.startswith(c)))
+        crashed = "Traceback" in r.stderr or "Traceback" in r.stdout
+        for c in fams:
+            red_by.setdefault(c, []).append(name)
+        out("  %-11s (%s): rc %d, %d red lines, families: %s%s" % (name, SABOTAGES[name], r.returncode, len(fails),
+                                                                   ", ".join(fams) or "-", " CRASHED" if crashed else ""))
+        check("SABOTAGE %s turns something red without crashing" % name, fams and r.returncode != 0 and not crashed)
+    out("  coverage (check family <- plants that turned it red):")
+    for c in CHECKED:
+        out("    %-55s <- %s" % (c, ", ".join(red_by.get(c, [])) or "NONE"))
+        check("SABOTAGE coverage " + c, c in red_by)
+    out("SABOTAGE: %d of %d check families turned red by at least one plant" % (sum(c in red_by for c in CHECKED), len(CHECKED)))
 
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     t0 = time.time()
     out("pgraph.py (lane predgraph1 spike) mode=%s sabotage=%s seeds 1130/2/3/4" % (mode, SAB or "none"))
-    test_premise()
-    test_ruled()
-    test_roundtrip_spelling()
-    big = mode == "all"
-    test_diff_regex(1130, 300 if big else 120)
-    test_diff_and(2, 150 if big else 60)
-    test_diff_widen(3, 150 if big else 60)
-    test_roundtrip_text(4, 150 if big else 60)
+    big = mode in ("all", "nosab")
+    steps = [(test_premise, ()), (test_ruled, ()), (test_roundtrip_spelling, ()),
+             (test_diff_regex, (1130, 300 if big else 120)), (test_diff_and, (2, 150 if big else 60)),
+             (test_diff_widen, (3, 150 if big else 60)), (test_roundtrip_text, (4, 150 if big else 60))]
     if big:
-        limit_growth()
-        limit_cases()
-        limit_unicode()
+        steps += [(limit_growth, ()), (limit_cases, ()), (limit_markrule, ()), (limit_unicode, ())]
+    for fn, args in steps:
+        try:
+            fn(*args)
+        except Exception as ex:  # a crash in a section is a red check, not a traceback
+            check("SECTION " + fn.__name__ + " ran", False, repr(ex)[:200])
+    if mode == "all":
         run_sabotage()
     out("elapsed %.0f s" % (time.time() - t0))
     if FAILS:

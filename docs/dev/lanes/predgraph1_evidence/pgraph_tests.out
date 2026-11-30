@@ -1,0 +1,222 @@
+pgraph.py (lane predgraph1 spike) mode=all sabotage=none seeds 1130/2/3/4
+== PREMISE
+libpcre2: /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0 version 10.46 2025-08-27
+premise /(?i)${C}/, C := /[a-z]x/ & /[A-Z]x/: WHOLE ax FAILS AX FAILS
+== RULED printed lines (all three modes), 32 programs
+  ok   resolve: A complement  (/(?i)${/[abAB]{2}/ & ~/ab/}/)
+  ok   resolve: The flag inside the complement  (/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/)
+  ok   resolve: Regex text  (/(?i)${/x(?!ab)../}/)
+  ok   resolve: A side that is not regular, under an explicit i  (/(?i)${/([a-z]+)\1/ & /[a-z]+/}/)
+  ok   in-filter: first line  (/(?i)id-${/[a-z]+/ & /b.*/}/)
+  ok   in-filter: (?i)${C}, C := [a-z]x & [A-Z]x  (/(?i)${C}/)
+  ok   in-filter: C as a program  (C)
+  ok   in-filter: Bound in a library  (/id-${C}/)
+  ok   in-filter: Written in the hole  (/id-${/[a-z]+/ & /b.*/}/)
+  ok   and-in-hole  (/999${/\d+/ & <100}999/)
+  ok   and: first line  (/\d+/ & /^\d$/)
+  ok   complement: A pattern difference  (/\d+/ & ~/7\d*/)
+  ok   complement: Present and outside  (/(?<h>\d)?x/ & (h: ~<5))
+  ok   complement: Absent or outside  (/(?<h>\d)?x/ & (h ?: ~<5))
+  ok   complement: Its not, the plain entry  (/(?<h>\d)?x/ & !(h: <5))
+  ok   complement: ~ on a test  (/(?<h>\d)/ & ~(h: <5))
+  ok   any-case: the body on any_case("ho")  (any_case("ho"))
+  ok   any-case: Its own (?-i)  (any_case(/(?-i)ho/))
+  ok   any-case: A complement  (any_case(/[abAB]{2}/ & ~/ab/))
+  ok   any-case: Sides differing only in case  (any_case(/[a-z]x/ & /[A-Z]x/))
+  ok   case-flag-by-spelling: own flag survives an &  (/(?i)${A & A}/)
+  ok   case-flag-by-spelling: as the plain hole  (/(?i)${A}/)
+  ok   case-flag-by-spelling: the lookahead placed  (/(?i)${/(?!ab)[abAB]{2}/}/)
+  ok   case-flag-by-spelling: & evaluated where written (the lookahead inside it too)  (/(?i)${/x(?!ab)../ & /x.*/}/)
+  ok   flags: /(?i)id-${/blah/}/  (/(?i)id-${/blah/}/)
+  ok   flags: A library word under a weakly insensitive program  (/id-${word}/)
+  ok   flags: The program writes the flag  (/(?i)id-${word}/)
+  ok   flags: An s the inserted literal does not write  (/(?s)a${dot}b/)
+  ok   flags: Written in the inserted literal  (/(?s)a${dot}b/)
+  ok   patterns/flags: /a(?i)b/  (/a(?i)b/)
+  ok   patterns/flags: Through an option hole  (/(?${o})${w}/)
+  ok   patterns/flags: Another letter through an option hole  (/(?${o})${w}/)
+RULED: 32 of 32 programs reproduce every printed answer
+== ROUND TRIP 1: the unevaluated form back to the predicate spelling, re-parsed, same answers
+  same  /(?i)${/[abAB]{2}/ & ~/ab/}/  ->  /(?i:${/[ABab]{2}/ & ~/ab/})/
+  same  /(?i)${/[abAB]{2}/ & ~/(?i)ab/}/  ->  /(?i:${/[ABab]{2}/ & ~/(?i:a)(?i:b)/})/
+  same  /(?i)${/x(?!ab)../}/  ->  /(?i:${/x(?!ab)../})/
+  same  /(?i)id-${/[a-z]+/ & /b.*/}/  ->  /(?i:i)(?i:d)(?i:-)(?i:${/[a-z]+/ & /b.*/})/
+  same  /(?i)${C}/  ->  /(?i:${C})/
+  same  C  ->  C
+  same  /id-${C}/  ->  /id-${C}/
+  same  /id-${/[a-z]+/ & /b.*/}/  ->  /id-${/[a-z]+/ & /b.*/}/
+  same  /999${/\d+/ & <100}999/  ->  /999${/\d+/ & <100}999/
+  same  /\d+/ & /^\d$/  ->  /\d+/ & /^\d$/
+  same  /\d+/ & ~/7\d*/  ->  /\d+/ & ~/7\d*/
+  same  /(?<h>\d)?x/ & (h: ~<5)  ->  /(?<h>\d)?x/ & (h : ~<5)
+  same  /(?<h>\d)?x/ & (h ?: ~<5)  ->  /(?<h>\d)?x/ & (h ?: ~<5)
+  same  /(?<h>\d)?x/ & !(h: <5)  ->  /(?<h>\d)?x/ & !(h : <5)
+  same  any_case("ho")  ->  any_case("ho")
+  same  any_case(/(?-i)ho/)  ->  any_case(/(?-i:h)(?-i:o)/)
+  same  any_case(/[abAB]{2}/ & ~/ab/)  ->  any_case(/[ABab]{2}/ & ~/ab/)
+  same  any_case(/[a-z]x/ & /[A-Z]x/)  ->  any_case(/[a-z]x/ & /[A-Z]x/)
+  same  /(?i)${A & A}/  ->  /(?i:${A & A})/
+  same  /(?i)${A}/  ->  /(?i:${A})/
+  same  /(?i)${/(?!ab)[abAB]{2}/}/  ->  /(?i:${/(?!ab)[ABab]{2}/})/
+  same  /(?i)${/x(?!ab)../ & /x.*/}/  ->  /(?i:${/x(?!ab)../ & /x.*/})/
+  same  /(?i)id-${/blah/}/  ->  /(?i:i)(?i:d)(?i:-)(?i:${/blah/})/
+  same  /id-${word}/  ->  /id-${word}/
+  same  /(?i)id-${word}/  ->  /(?i:i)(?i:d)(?i:-)(?i:${word})/
+  same  /(?s)a${dot}b/  ->  /a${dot}b/
+  same  /(?s)a${dot}b/  ->  /a${dot}b/
+  same  /a(?i)b/  ->  /a(?i:b)/
+  same  /(?${o})${w}/  ->  /(?i:${w})/
+  same  /(?${o})${w}/  ->  /${w}/
+ROUNDTRIP1: 30 programs, 0 differ
+== DIFFERENTIAL 1: regex-only patterns vs libpcre2 and python3 re (seed 1130, 300 random + 16 hand)
+DIFF1: pats=316 subj=30652 p2=30652 py=30070 dfa=28906 mism_p2=0 mism_py=0 mism_dfa=0 skip_py=6 skip_p2=0 budget=0 dfa_skip=18
+== DIFFERENTIAL 2: P & Q and P & ~Q (evaluated where written, one product) vs a libpcre2 callout oracle (seed 2, 150)
+DIFF2: progs=83 refused=74 subj=7553 whole_bad=0 srch_bad=0 skipped_py=0 srch_ctx_excluded=2548 refused_operand-context=68 refused_nested-look=6
+== DIFFERENTIAL 3: /(?i)${P & Q}/ widened, vs brute force over re-casings (python re, seed 3, 150)
+DIFF3: progs=87 refused=67 subj=7743 whole_bad=0 refused_operand-context=65 refused_nested-look=2
+== ROUND TRIP 2: the evaluated form to PCRE text (state elimination), run by libpcre2 and re-parsed (seed 4, 150)
+ROUNDTRIP2: progs=91 refused=64 subj=8281 set_bad=0 prio_bad=0 reparse_bad=0 mixed_loops=0 maxlen=38 sumlen=543 refused_operand-context=60 refused_nested-look=4
+== LIMIT growth: complement and product sizes, evaluated text size
+  n | ~/[ab]*a[ab]{n}/ min DFA states | /[ab]*/ & ~that: product NFA states | its PCRE text chars | P&Q product NFA states (P=[ab]*a[ab]{n}, Q=[ab]*b[ab]{n-1}) | its text chars | seconds
+   1 |      5 |     19 | 254 |     16 | 80 | 0.00
+   2 |      9 |     33 | 817 |     28 | 310 | 0.00
+   3 |     17 |     61 | - |     53 | - | 0.00
+   4 |     33 |    117 | - |    105 | - | 0.00
+   5 |     65 |    229 | - |    213 | - | 0.00
+   6 |    129 |    453 | - |    437 | - | 0.01
+   7 |    257 |    901 | - |    901 | - | 0.01
+   8 |    513 |   1797 | - |   1861 | - | 0.03
+   9 |   1025 |   3589 | - |   3845 | - | 0.06
+  10 |   2049 |   7173 | - |   7941 | - | 0.13
+== LIMIT left decides (which match a SEARCHED & reports)
+  /a+?/ & /a*/  on 'aaa': WHOLE HOLDS, SEARCHED `a`@0
+  /a*/ & /a+?/  on 'aaa': WHOLE HOLDS, SEARCHED `aaa`@0
+== LIMIT labels through a product: A's labels kept, B's lost (B is a checker DFA)
+  /(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/  on 'aab': WHOLE HOLDS, SEARCHED `aab`@0, labels {'x': (0, 2), 'z': (2, 3)}
+== LIMIT widened labels (widened-labels): the form reports the first path of the widened graph on the text itself
+  /(?i)${/(?<c>a*)(?<e>A*)/ & /.{3}/}/  on 'aaa': WHOLE HOLDS, SEARCHED `aaa`@0, labels {'c': (0, 3), 'e': (3, 3)}
+  /(?i)${/(?<c>a*)(?<e>A*)/ & /.{3}/}/  on 'aAA': WHOLE HOLDS, SEARCHED `aAA`@0, labels {'c': (0, 3), 'e': (3, 3)}
+== LIMIT lookarounds and anchors inside an operand (operand-context)
+  /\bab/ & /.*/  ->  compile error [operand-context] operand-context: a lookbehind may read before the operand's start
+  /ab\b/ & /.*/  ->  compile error [operand-context] operand-context: a lookahead may read past the operand's end
+  /a\bb/ & /.*/  on 'xab': WHOLE FAILS, SEARCHED FAILS
+  /a\bb/ & /.*/  on 'ab': WHOLE FAILS, SEARCHED FAILS
+  /a\bb/ & /.*/  on 'a b': WHOLE FAILS, SEARCHED FAILS
+  /a\bb/ & /.*/  on 'abc': WHOLE FAILS, SEARCHED FAILS
+  /a\b / & /.*/  on 'xab': WHOLE FAILS, SEARCHED FAILS
+  /a\b / & /.*/  on 'ab': WHOLE FAILS, SEARCHED FAILS
+  /a\b / & /.*/  on 'a b': WHOLE FAILS, SEARCHED `a `@0
+  /a\b / & /.*/  on 'abc': WHOLE FAILS, SEARCHED FAILS
+  /a(?=bc)/ & /.*/  ->  compile error [operand-context] operand-context: a lookahead may read past the operand's end
+  /a(?=b)./ & /.*/  on 'xab': WHOLE FAILS, SEARCHED `ab`@1
+  /a(?=b)./ & /.*/  on 'ab': WHOLE HOLDS, SEARCHED `ab`@0
+  /a(?=b)./ & /.*/  on 'a b': WHOLE FAILS, SEARCHED FAILS
+  /a(?=b)./ & /.*/  on 'abc': WHOLE FAILS, SEARCHED `ab`@0
+  /(?<=x)a/ & /a/  ->  compile error [operand-context] operand-context: a lookbehind may read before the operand's start
+  /.(?<=a)b/ & /.*/  on 'xab': WHOLE FAILS, SEARCHED `ab`@1
+  /.(?<=a)b/ & /.*/  on 'ab': WHOLE HOLDS, SEARCHED `ab`@0
+  /.(?<=a)b/ & /.*/  on 'a b': WHOLE FAILS, SEARCHED FAILS
+  /.(?<=a)b/ & /.*/  on 'abc': WHOLE FAILS, SEARCHED `ab`@0
+  /^a$/ & /a/  on 'xab': WHOLE FAILS, SEARCHED `a`@1
+  /^a$/ & /a/  on 'ab': WHOLE FAILS, SEARCHED `a`@0
+  /^a$/ & /a/  on 'a b': WHOLE FAILS, SEARCHED `a`@0
+  /^a$/ & /a/  on 'abc': WHOLE FAILS, SEARCHED `a`@0
+  /a$/ & /a\n?/  on 'xab': WHOLE FAILS, SEARCHED `a`@1
+  /a$/ & /a\n?/  on 'ab': WHOLE FAILS, SEARCHED `a`@0
+  /a$/ & /a\n?/  on 'a b': WHOLE FAILS, SEARCHED `a`@0
+  /a$/ & /a\n?/  on 'abc': WHOLE FAILS, SEARCHED `a`@0
+  /(?=ab)a./ & /.*/  on 'xab': WHOLE FAILS, SEARCHED `ab`@1
+  /(?=ab)a./ & /.*/  on 'ab': WHOLE HOLDS, SEARCHED `ab`@0
+  /(?=ab)a./ & /.*/  on 'a b': WHOLE FAILS, SEARCHED FAILS
+  /(?=ab)a./ & /.*/  on 'abc': WHOLE FAILS, SEARCHED `ab`@0
+== LIMIT backreferences
+  /<${/([a-z]+)\1/ & /[a-z]+/}>/  on '<abab>': WHOLE HOLDS, SEARCHED `<abab>`@0, labels {1: (1, 3)}
+  /<${/([a-z]+)\1/ & /[a-z]+/}>/  on '<aba>': WHOLE FAILS, SEARCHED FAILS
+  /(?i)<${/([a-z]+)\1/ & /[a-z]+/}>/  ->  compile error [line-4] line-4: an & under an explicit i whose side has no automaton (a backreference) cannot be formed into one pattern
+  /(?i)${/([a-z])\1/ & /[a-z]{2}/}/  ->  compile error [line-4] line-4: an & under an explicit i whose side has no automaton (a backreference) cannot be formed into one pattern
+  (([a-z])\1 is a finite language, 26 members; the form refuses it by SYNTAX, not by language)
+== LIMIT minus-i-over-result (NOT RULED): an explicit -i over a result
+  /(?-i)${C}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
+  /(?-i)${C}/  on 'AX': WHOLE FAILS, SEARCHED FAILS
+  /(?-i)${C}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
+  /(?-i)${C}/  on 'AX': WHOLE FAILS, SEARCHED FAILS
+  /${C}/  on 'aX': WHOLE HOLDS, SEARCHED `aX`@0
+  /${C}/  on 'AX': WHOLE HOLDS, SEARCHED `AX`@0
+  /(?-i)${C}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
+  /(?-i)${C}/  on 'Ax': WHOLE FAILS, SEARCHED FAILS
+  /(?-i)${C}/  on 'ax': WHOLE FAILS, SEARCHED FAILS
+  /(?-i)${C}/  on 'Ax': WHOLE HOLDS, SEARCHED `Ax`@0
+  (the form narrows a result's edge to the LEFT side's spelling: & stops being symmetric for what holds)
+== LIMIT the mark of a product edge (NOT RULED, found here): the left side's mark decides
+  /(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/  on 'AX': WHOLE HOLDS, SEARCHED `AX`@0
+  /(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
+  /(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/  on 'AX': WHOLE FAILS, SEARCHED FAILS
+  /(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/  on 'ax': WHOLE HOLDS, SEARCHED `ax`@0
+  symmetry witness: swapping the sides moves WHOLE `AX` from True to False (core/filters/and: & is symmetric for whether a program holds)
+== LIMIT an own flag on a lookahead inside an & operand does not survive widening (the lookahead is evaluated)
+  /(?i)${/x(?-i:(?!ab)).. / & /x.*/}/  on 'xab ': WHOLE HOLDS, SEARCHED `xab `@0
+  /(?i)${/x(?-i:(?!ab)).. / & /x.*/}/  on 'xAb ': WHOLE HOLDS, SEARCHED `xAb `@0
+== LIMIT a mixed set of values under i (regex text and a result side by side)
+  /(?i)${[/x(?!ab)../, /y(?!ab)../ & /y.*/]}/  on 'xab': WHOLE FAILS, SEARCHED FAILS
+  /(?i)${[/x(?!ab)../, /y(?!ab)../ & /y.*/]}/  on 'yab': WHOLE HOLDS, SEARCHED `yab`@0
+  /(?i)${[/x(?!ab)../, /y(?!ab)../ & /y.*/]}/  on 'XAB': WHOLE FAILS, SEARCHED FAILS
+  /(?i)${[/x(?!ab)../, /y(?!ab)../ & /y.*/]}/  on 'YAB': WHOLE HOLDS, SEARCHED `YAB`@0
+== LIMIT holes whose value is several patterns: one alternation, array order = priority
+  /<${[/a/, /ab/]}/  on '<ab': WHOLE HOLDS, SEARCHED `<a`@0
+  /<${[/ab/, /a/]}/  on '<ab': WHOLE HOLDS, SEARCHED `<ab`@0
+== LIMIT readability of evaluated text (state elimination)
+  /[abAB]{2}/ & ~/ab/  ->  a[ABa]|[ABb][ABab]   (18 chars, 8 NFA states)
+  /(?i)${/[abAB]{2}/ & ~/ab/}/  ->  [Aa][ABab]|[ABab][ABab]   (23 chars, 8 NFA states)
+  /\d+/ & ~/7\d*/  ->  [0-689]\d*   (10 chars, 9 NFA states)
+  /[a-z]+/ & /b.*/  ->  b[a-z][a-z]*|b   (14 chars, 12 NFA states)
+  /\d+/ & <100  ->  00*(?:1(?:0|1|2|3|4|5|6|7|8|9|)|2(?:0|1|2|3|4|5|6|7|8|9|)|3(?:0|1|2|3|4|5|6|7|8|9|)|4(?:0|1|2|3|4|5|6|7|8|9|)|5(?:0|1|2|3|4|5|6|7|8|9|)|6(?:0|1|2|3|4|5|6|7|8|9|)|7(?:0|1|2|3|4|5|6|7|8|9|)|8(?:0|1|2|3|4|5|6|7|8|9|)|9(?:0|1|2|3|4|5|6|7|8|9|)|)|1(?:0|1|2|3|4|5|6|7|8|9|)|2(?:0|1|2|3|4|5|6|7|8|9|)|3(?:0|1|2|3|4|5|6|7|8|9|)|4(?:0|1|2|3|4|5|6|7|8|9|)|5(?:0|1|2|3|4|5|6|7|8|9|)|6(?:0|1|2|3|4|5|6|7|8|9|)|7(?:0|1|2|3|4|5|6|7|8|9|)|8(?:0|1|2|3|4|5|6|7|8|9|)|9(?:0|1|2|3|4|5|6|7|8|9|)   (475 chars, 324 NFA states)
+  /x(?!ab)../ & /x.*/  ->  x(?:[^\na].|a[^\nb])   (20 chars, 9 NFA states)
+  /(?:[a-z]+ )+/ & ~/.*foo.*/  ->  (?:(?:f|[a-eg-z][a-eg-z]*?f)(?:f|of|o[a-eg-np-z][a-eg-z]*?f|[a-eg-np-z][a-eg-z]*?f)*(?:o[a-eg-np-z][a-eg-z]*? |o )|(?:f|[a-eg-z][a-eg-z]*?f)(?:f|of|o[a-eg-np-z][a-eg-z]*?f|[a-eg-np-z][a-eg-z]*?f)*(?:[a-eg-np-z][a-eg-z]*? | )|[a-eg-z][a-eg-z]*? )(?:(?:f|[a-eg-z][a-eg-z]*?f)(?:f|of|o[a-eg-np-z][a-eg-z]*?f|[a-eg-np-z][a-eg-z]*?f)*(?:o[a-eg-np-z][a-eg-z]*? |o )|(?:f|[a-eg-z][a-eg-z]*?f)(?:f|of|o[a-eg-np-z][a-eg-z]*?f|[a-eg-np-z][a-eg-z]*?f)*(?:[a-eg-np-z][a-eg-z]*? | )|[a-eg-z][a-eg-z]*? )*   (491 chars, 37 NFA states)
+== LIMIT the mark of an edge made by &: rule (a) left side's mark vs rule (b) own if own on either side's path
+  rule left  : /(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/ AX True; swapped False; -i over C=[a-z]x & Ax holds on ['ax'], over D=Ax & [a-z]x on ['Ax']; RULED 32 of 32; P&Q product states n=2,4,6: [28, 105, 437]; ambiguous B (a|ab|b|ba)*: 13
+  rule either: /(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/ AX False; swapped False; -i over C=[a-z]x & Ax holds on [], over D=Ax & [a-z]x on []; RULED 32 of 32; P&Q product states n=2,4,6: [13, 15, 17]; ambiguous B (a|ab|b|ba)*: 15
+== LIMIT case beyond ASCII: widening = closure under the place's case relation
+  fold ascii   : /(?i)${/k/ & /[a-z]/}/ on KELVIN SIGN False, on K True; /(?i)${/s/ & /s/}/ on LONG S False
+  fold ucp     : /(?i)${/k/ & /[a-z]/}/ on KELVIN SIGN True, on K True; /(?i)${/s/ & /s/}/ on LONG S True
+  fold restrict: /(?i)${/k/ & /[a-z]/}/ on KELVIN SIGN False, on K True; /(?i)${/s/ & /s/}/ on LONG S False
+  libpcre2 8-bit (?i)k: 'latin-1' codec can't encode character '\u212a' in position 0: ordinal not in range(256)
+  libpcre2 UTF            (?i)k      on KELVIN SIGN: True
+  libpcre2 UTF+UCP        (?i)k      on KELVIN SIGN: True
+  libpcre2 UTF+UCP (?r)   (?i)(?r)k  on KELVIN SIGN: False
+  libpcre2 UTF+UCP        (?i)s      on LONG S: True
+  libpcre2 UTF+UCP (?r)   (?i)(?r)s  on LONG S: False
+== SABOTAGE: each plant runs everything but this section; every check must be turned red by some plant
+  nowiden     (an explicit i at a place does not widen a result of & or ~): rc 1, 14 red lines, families: DIFF3 widened whole, LIMIT mark asymmetry witnessed, LIMIT markrule (a) asymmetric, (b) symmetric, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  widenown    (an explicit i at a place widens own-flag edges too): rc 1, 9 red lines, families: LIMIT mark asymmetry witnessed, LIMIT markrule (a) asymmetric, (b) symmetric, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  prodorder   (the product reverses A's edge order (priority)): rc 1, 12 red lines, families: DIFF2 searched (left decides), LIMIT left decides, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  lookbox     (a lookaround inside an & operand is left unevaluated (a box)): rc 1, 6 red lines, families: LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  compnoflip  (a complement checker does not invert its accept): rc 1, 13 red lines, families: DIFF2 searched (left decides), DIFF2 whole, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  emptyiter   (an empty loop iteration fails instead of exiting (PCRE's empty-iteration rule)): rc 1, 2 red lines, families: DIFF1 pcre2, DIFF1 python
+  elimlazy    (state elimination prints every star greedy): rc 1, 10 red lines, families: ROUNDTRIP2 priority (hand)
+  printflag   (the text printer drops own (?-i:..) wrappers): rc 1, 3 red lines, families: ROUNDTRIP1
+  detnoeps    (the subset construction ignores tag edges in the closure): rc 1, 4 red lines, families: DIFF1 dfa, DIFF2 searched (left decides), DIFF2 whole, DIFF3 widened whole
+  minterm     (the product splits edges with a coarse partition (first set only)): rc 1, 27 red lines, families: DIFF1 dfa, DIFF2 searched (left decides), DIFF2 whole, DIFF3 widened whole, LIMIT mark asymmetry witnessed, LIMIT markrule (a) asymmetric, (b) symmetric, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  marklhs     (mark rule (b) takes the left side's mark only): rc 1, 1 red lines, families: LIMIT markrule (a) asymmetric, (b) symmetric
+  elimdrop    (state elimination drops the last alternative of a merged edge): rc 1, 87 red lines, families: ROUNDTRIP2 priority (hand), ROUNDTRIP2 set (WHOLE) identical
+  dotnl       (a dot without s matches a newline): rc 1, 12 red lines, families: DIFF1 pcre2, DIFF1 python, DIFF2 searched (left decides), DIFF3 widened whole, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED
+  sidesfirst  (each side of & is widened before the product (the reversed 2026-11-19 rule)): rc 1, 25 red lines, families: DIFF2 searched (left decides), DIFF2 whole, DIFF3 widened whole, LIMIT mark asymmetry witnessed, LIMIT markrule (a) asymmetric, (b) symmetric, LIMIT markrule either keeps RULED, LIMIT markrule left keeps RULED, RULED, premise
+  coverage (check family <- plants that turned it red):
+    premise                                                 <- sidesfirst
+    RULED                                                   <- nowiden, widenown, prodorder, lookbox, compnoflip, minterm, dotnl, sidesfirst
+    ROUNDTRIP1                                              <- printflag
+    DIFF1 pcre2                                             <- emptyiter, dotnl
+    DIFF1 python                                            <- emptyiter, dotnl
+    DIFF1 dfa                                               <- detnoeps, minterm
+    DIFF2 whole                                             <- compnoflip, detnoeps, minterm, sidesfirst
+    DIFF2 searched (left decides)                           <- prodorder, compnoflip, detnoeps, minterm, dotnl, sidesfirst
+    DIFF3 widened whole                                     <- nowiden, detnoeps, minterm, dotnl, sidesfirst
+    ROUNDTRIP2 priority (hand)                              <- elimlazy, elimdrop
+    ROUNDTRIP2 set (WHOLE) identical                        <- elimdrop
+    LIMIT left decides                                      <- prodorder
+    LIMIT mark asymmetry witnessed                          <- nowiden, widenown, minterm, sidesfirst
+    LIMIT markrule left keeps RULED                         <- nowiden, widenown, prodorder, lookbox, compnoflip, minterm, dotnl, sidesfirst
+    LIMIT markrule either keeps RULED                       <- nowiden, widenown, prodorder, lookbox, compnoflip, minterm, dotnl, sidesfirst
+    LIMIT markrule (a) asymmetric, (b) symmetric            <- nowiden, widenown, minterm, marklhs, sidesfirst
+SABOTAGE: 16 of 16 check families turned red by at least one plant
+elapsed 34 s
+RESULT: PASS
