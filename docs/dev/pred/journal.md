@@ -1513,3 +1513,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   Myhill-Nerode: every subset of satisfied rows is a distinct state), not the construction's. Escape for large k:
   run the k checkers in lockstep, unmaterialized (the manager's reading, unmeasured) or a lazy DFA. Goes into the
   findings document.
+- predgraph2 DELIVERED (lanecheck DONE rc=0; ptags RESULT: PASS; 504 programs, 20,664 subjects, 0 mismatches vs
+  libpcre2 10.46 and the definition's backtracker; 0 label leaks under `~`; 15 plants redden 54 families). Merged.
+  Two operations defined WITH tags (B's checker = B's ordered tagged thread list; lookahead obligation first-path +
+  shadow set + duplicate merge). New question look-label-past-stretch. Right-side tags can cost 2^(k+1); a two-pass
+  option makes it linear. Next: the findings document for main (step 1).
