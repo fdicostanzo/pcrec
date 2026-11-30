@@ -1506,3 +1506,10 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   CORRECTION of my own earlier statement to the owner: my g.py printed BUILT counts and called them minimal (it
   discarded minimize()'s returned DFA); minimal a+ is 3, .*a.{12} 8,193; conclusions unchanged; told to him. Also a
   pgraph defect (minimize IndexError when all states share one accept bit), noted for the findings document.
+- Owner: "`&` of regular filters is the main form"; asked where E-JSONL sits. Manager's run (scratch
+  pred/growth/jsonl.py, pgraph + predblow1's growth.py, the draft §12.1 rows written as regex; the date range
+  approximated by `2024-0[1-3]-(0[1-9]|[12]\d|3[01])`): minimal DFA, one row 59-63; rows k=1..6: 63, 150, 350,
+  786, 1,714, 3,618 (x2.1-2.4 per row; E-JSONL k=3 = 350). The 2^k factor is the language's own (hand-worked
+  Myhill-Nerode: every subset of satisfied rows is a distinct state), not the construction's. Escape for large k:
+  run the k checkers in lockstep, unmaterialized (the manager's reading, unmeasured) or a lazy DFA. Goes into the
+  findings document.
