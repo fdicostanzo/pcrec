@@ -1,0 +1,70 @@
+realcensus: 6099 distinct (pattern, encoding, -i) blocks compiled; skipped {'pattern-esc': 1, 'flags-other': 19}
+  compiled rc=0: 5654; refused or failed: 445
+  largest table machine      0..0         :  1341
+  largest table machine      1..9         :  3646
+  largest table machine     10..99        :   543
+  largest table machine    100..999       :   116
+  largest table machine   1000..9999      :     8
+  largest table machine  10000..31999     :     0
+  largest table machine  32000..1000000000:     0
+  engine=vm by DFA overflow (the state cap): 4
+  engine != dfa, by reason:
+      357  "(\?<=...)"
+      250  "\\1"
+      219  "(\?=...)"
+      168  "(\?>...)"
+       88  "(\?!...)"
+       85  "\\K"
+       84  "possessive quantifier"
+       73  "(\?<!...)"
+       57  "\\k<name>"
+       49  "(\?<*a)"
+       49  "(\?*a)"
+       39  "(\?1)"
+       36  "\\g{-1}"
+       30  "(\?C1)"
+       26  "(\?R)"
+  the 25 largest table machines among compiled patterns:
+      8002  byte     tests/counterk/counterk.rxt              ((a)|ab){0,4000}c
+      8002  byte     tests/counterk/counterk.rxt              ((a)|ab){4000}c
+      8002  byte     tests/counterk/counterk.rxt              ((a)|bc){0,4000}d
+      4096  byte     tests/counterk/counterk.rxt              ((a)|ab){0,2047}c
+      2049  byte     tests/litscan/d27/partd_decline.rxt      (a|bc|de)[a-z]{8}.q
+      1537  byte     tests/litscan/d27/partd_decline.rxt      (a|bd)[a-z]{8}.q
+      1537  byte     tests/litscan/d27/partd_decline.rxt      (a|bc)[a-z]{8}.q
+      1002  byte     tests/counterk/counterk.rxt              ((a)|ab){0,500}c
+       782  byte     tests/base/d27_nested_min_boundary.rxt   (a{10,20}){10,50}
+       680  byte     tests/base/k18_cost_gates.rxt            (1{0,30}?[^]abc][^abc]){8,8}0+|a
+       614  utf8     tests/uprops/d27/context.rxt             \p{Alphabetic}+
+       601  byte     tests/base/d27_large_counts.rxt          (ab){300}
+       596  utf8     tests/utf8/landing_illformed.rxt         \p{L}+
+       589  utf8     tests/utf8/wclass_illformed.rxt          x\p{Xwd}y
+       589  utf8     tests/utf8/wclass_illformed.rxt          x(\p{Xwd})y
+       588  utf8     tests/uprops/size_ladder_prefilter_drop. (\p{Xwd})x
+       517  utf8     tests/uprops/d27/context.rxt             \p{Alphabetic}+?\p{Nd}
+       507  utf8     tests/utf8/wclass_illformed.rxt          x\P{Unknown}y
+       507  utf8     tests/utf8/wclass_illformed.rxt          x(\P{Unknown})y
+       456  utf8     tests/utf8/wclass_illformed.rxt          x\P{L}y
+       456  utf8     tests/utf8/wclass_illformed.rxt          x(\P{L})y
+       455  utf8     tests/utf8/wclass_illformed.rxt          x\p{L}y
+       455  utf8     tests/utf8/wclass_illformed.rxt          x(\p{L})y
+       454  utf8     tests/revend/stage2_captures.rxt         (\p{L}+)$
+       454  utf8     tests/utf8/axis08_lookbehind_varwidth.rx (?<g>\p{L})(?<=(?&g))x
+  the overflowed patterns:
+    byte     tests/base/k18_cost_gates.rxt            (1{0,30}?[^]abc][^abc]){28,30}0+|a
+    byte     tests/base/opt41_rung_nullable_decline.r (?:ab){0,16000}
+    byte     tests/litscan/handoff.rxt                a.{1,50000}z
+    byte     tests/ucp/ctxnode.rxt                    x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)
+  failed/refused compiles by message:
+       74  pcrec: quantifier does not follow a repeatable item (pattern offset N)
+       62  pcrec: module 'unicode-props' is enabled but \p{...}: this Unicode property is not impleme
+       29  pcrec: every alternative of a lookbehind must have a bounded length (this one is unbounded
+       22  pcrec: (?C...) requires module 'code-c', which only the command-line option --allow-code=c
+       21  pcrec: \p{...}: not a one-letter Unicode property code pcrec recognises (pattern offset N)
+       18  pcrec: missing closing > after subpattern name (pattern offset N)
+       17  pcrec: character code point value in \x{...} is too large (max U+NFF under encoding 'byte'
+       15  pcrec: \K is not allowed inside a lookaround (pattern offset N)
+       14  pcrec: a relative reference of zero is not allowed (pattern offset N)
+       13  pcrec: two named subpatterns have the same name (write (?J) before this declaration to all
+       12  pcrec: missing closing ) for group (pattern offset N)
+       10  pcrec: number too big in {m,n} quantifier (pattern offset N)
