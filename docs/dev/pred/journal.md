@@ -1486,3 +1486,10 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Owner asked for a literature review (recorded). Agent predlit1 (opus, read-only, writes scratch predlit1/
   literature.md: tracking table, notes, synthesis, REFERENCES.md entries). On delivery: commit as
   docs/dev/pred/literature.md (the tracked list); REFERENCES.md entries go in when a design document first cites.
+- predgraph1 DELIVERED (lanecheck DONE rc=0; pgraph_tests RESULT: PASS; 32/32 ruled programs x 3 modes; 30,652
+  differential runs vs libpcre2 10.46 / re, 0 mismatches; 14 plants redden all 16 check families). Merged. Verdict:
+  the form is POSSIBLE; only a non-regular side has no automaton. New question: and-edge-mark (the case mark of an
+  edge made by `&`; left-side rule breaks `&`'s symmetry; the spike leans "own if own on either side"). Costly:
+  `~` blowup, evaluated text size, B's labels lost (tagged DFA), finite backrefs refused by syntax, case beyond
+  ASCII needs a ruling. Process slip in the lane: it used `pgrep -f` once before safekill (house rule forbids);
+  told to main with P-45.
