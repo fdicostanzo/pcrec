@@ -66,14 +66,18 @@ if "ANDSPIKE_PCRE2" not in os.environ and os.path.exists(SYSLIB):
     os.environ["ANDSPIKE_PCRE2"] = SYSLIB
 SAB = os.environ.get("PTAGS_SABOTAGE", "")
 SABOTAGES = {
-    "blast": "B's labels come from the LAST B thread accepting on the stretch, not the first",
+    "mlast": "at an accept, a later (lower-priority) path replaces the earlier one (last wins), so B's labels are its last path's",
+    "bprefix": "B is judged as a prefix of the stretch (an earlier accept of B is kept), not whole",
+    "compnoflip": "a complement checker does not invert its accept",
+    "nopop": "every generated operand is one that never holds (the population guards must notice)",
     "bdedup": "an & thread's dedup key drops B's checker state (A's key only)",
     "compleak": "a complement checker is built tagged and reports B's first live thread's labels",
     "looklast": "a positive lookahead resolves on any accepting body thread, ignoring higher-priority live ones",
     "lookshadow": "a lookahead resolving late overwrites tags the path wrote after it started",
+    "nonorm": "pure duplicate lookahead obligations are kept (no merge)",
     "noreset": "label mode does not reset a pass's tags",
     "nocopy": "the TDFA drops register copies from its transition ops",
-    "prio": "the operand closure explores alternatives in reverse order",
+    "prio": "the operand closure explores alternatives in reverse order and flips greedy/lazy loops",
     "btprio": "the definition backtracker tries alternatives in reverse order",
     "premisebad": "the premise runs predgraph1's model under its prodorder plant",
 }
@@ -453,7 +457,29 @@ class RxM:
     def shadow(self, obls, ts):
         if not obls:
             return obls
-        return tuple((i, xs, sh | ts) if not self.looks[i][1] else (i, xs, sh) for i, xs, sh in obls)
+        return self.norm(tuple((i, xs, sh | ts) if not self.looks[i][1] else (i, xs, sh) for i, xs, sh in obls))
+
+    def norm(self, obls):
+        """An obligation that can write nothing (negative, untagged, or every tag of
+        its body shadowed) is a pure constraint; a pure one whose (lookahead, body
+        state) another obligation already carries is the same future: drop it.
+        Without this, a lookahead in a loop that stays pending grows the
+        obligation list without bound (no DFA)."""
+        if len(obls) < 2:
+            return obls
+        def pure(o):
+            body, neg = self.looks[o[0]]
+            return neg or not self.tagged or body.tagset <= o[2]
+        ck = [(o[0], tuple(x[0] for x in o[1])) for o in obls]
+        impure = set(k for k, o in zip(ck, obls) if not pure(o))
+        out, seen = [], set()
+        for k, o in zip(ck, obls):
+            if pure(o) and SAB != "nonorm":
+                if k in impure or k in seen:
+                    continue
+                seen.add(k)
+            out.append(o)
+        return tuple(out)
 
     @staticmethod
     def is_m(th):
@@ -513,6 +539,8 @@ class RxM:
                     if th[0] not in claimed:
                         claimed.add(th[0])
                         out.append(th)
+                    elif SAB == "mlast" and k == "M":
+                        out[:] = [x for x in out if x[0] != th[0]] + [th]
                 elif k == "T":
                     if self.tagged:
                         tags = settag(tags, nd[1], cur)
@@ -531,6 +559,8 @@ class RxM:
                     stack.append((nd[2], ctx | {nd[1]}, z, tags, obls))
                 elif k == "B":
                     L, enter, ex, greedy = nd[1], nd[2], nd[3], nd[4]
+                    if SAB == "prio":
+                        greedy = not greedy
                     if L in ctx:  # this iteration matched empty: leave the loop
                         stack.append((ex, ctx, z, tags, obls))
                     elif greedy:
@@ -551,7 +581,7 @@ class RxM:
                     if st == DEAD:
                         continue
                     if st == PEND:
-                        o2 = (self.shadow(obls, body.tagset) if not neg else obls) + ((nd[1], tuple(pend), frozenset()),)
+                        o2 = self.norm((self.shadow(obls, body.tagset) if not neg else obls) + ((nd[1], tuple(pend), frozenset()),))
                         stack.append((nd[2], ctx, z, tags, o2))
                     else:
                         stack.append((nd[2], ctx, z, applyw(tags, st[1], frozenset()), obls))
@@ -581,7 +611,7 @@ class RxM:
                 keep.append((i, tuple(pend), sh))
             else:
                 tags = applyw(tags, st[1], sh)
-        return self.closure([(nd[2], tags, tuple(keep))], False, cur)
+        return self.closure([(nd[2], tags, self.norm(tuple(keep)))], False, cur)
 
     def step_list(self, ths, b, cur):
         out, seen = [], set()
@@ -642,7 +672,7 @@ class AndM:
 
     def succ(self, th, b, cur):
         _, a, bst = th
-        b2 = tuple(self.B.step_list(bst, b, cur))
+        b2 = tuple(self.B.step_keep(bst, b, cur) if SAB == "bprefix" else self.B.step_list(bst, b, cur))
         if not b2 and not self.comp:
             return []
         return [self.mk(a2, b2) for a2 in self.A.succ(a, b, cur)]
@@ -656,20 +686,33 @@ class AndM:
                     out.append(t2)
         return out
 
+    def step_keep(self, ths, b, cur):
+        out, seen = [], set()
+        for th in ths:
+            for t2 in ([th] if self.accepts(th) is not None else self.succ(th, b, cur)):
+                if t2[0] not in seen:
+                    seen.add(t2[0])
+                    out.append(t2)
+        return out
+
     def accepts(self, th):
         _, a, bst = th
         va = self.A.accepts(a)
         if va is None or va == "ERR":
             return va
         if self.comp:
+            hit = False
             for x in bst:
                 r = self.B.accepts(x)
                 if r == "ERR":
                     return "ERR"
                 if r is not None:
-                    return None
-            if SAB == "compleak" and bst:
-                return tuple(sorted(dict(va + bst[0][1]).items())) if isinstance(bst[0][1], tuple) else va
+                    hit = True
+                    break
+            if hit != (SAB == "compnoflip"):
+                return None
+            if SAB == "compleak" and bst and isinstance(self.B, RxM):
+                return tuple(sorted(dict(va + bst[0][1]).items()))
             return va
         hits = []
         for x in bst:
@@ -1254,7 +1297,7 @@ def gen_rx(rng, depth, ng, anchors, looks, inlook=False):
 
 PERMISSIVE = ["(.*)", "(.)(.*)", "(.*)(.)", "([ab]*?)(b*)", "(?:(a)|b)*", "(?:(a)|(b))+", "(a*)(.*)", ".*(a).*",
               "(.*?)(a?)(.*)", "(?:(a+)|(b+))*", "((a)|b)*c?", "(a|ab|b)*(b?)", "(.+?)(.*)", "((?:a|b)??)(.*)"]
-PERMISSIVE_LOOK = ["(?=(.))(.*)", "(?=(a|b))(.)(.*)", ".*?(?=(ab|a))(.*)", "(?=(a*))(a*)(.*)", "(?:(?=(a|ab))[ab])*", "(.*)(?=(b))b", "(?!(a)b).*", "(?=(.*)).*", "((?=(a))a|b)*",
+PERMISSIVE_LOOK = ["(?:(?=(a|b.*?c))[ab])+c", "(?=(.))(.*)", "(?=(a|b))(.)(.*)", ".*?(?=(ab|a))(.*)", "(?=(a*))(a*)(.*)", "(?:(?=(a|ab))[ab])*", "(.*)(?=(b))b", "(?!(a)b).*", "(?=(.*)).*", "((?=(a))a|b)*",
                    "(?:a(?=(b|ba))|b)*"]
 PERMISSIVE_ANCH = ["^(.*)$", "(^a|b)(.*)", "(.*)(a$|b)", "(.*?)$", "(^.|b)*"]
 
@@ -1264,6 +1307,8 @@ def gen_prog(rng, shape, anchors, looks):
     operands alone rarely hold together, and a population that never holds checks
     nothing."""
     def rx():
+        if SAB == "nopop":
+            return ("rx", "(c)c{9}")
         if rng.random() < 0.5:
             pools = [PERMISSIVE] + ([PERMISSIVE_LOOK] if looks else []) + ([PERMISSIVE_ANCH] if anchors else [])
             return ("rx", rng.choice(rng.choice(pools)))
@@ -1305,11 +1350,11 @@ def compile_prog(p, mode, cap=DEFAULT_CAP):
 
 def premise():
     out("== PREMISE")
-    family("PREMISE")
     out("  libpcre2:", os.environ.get("ANDSPIKE_PCRE2"), "version", p2().version())
     env = dict(os.environ)
     if SAB == "premisebad":
         env["PGRAPH_SABOTAGE"] = "prodorder"
+        env["CAPSPIKE_SABOTAGE"] = "fifo"
     pg = os.path.join(ROOT, "docs", "dev", "lanes", "predgraph1_evidence", "pgraph.py")
     r = subprocess.run([sys.executable, "-I", pg, "quick"], env=env, capture_output=True, text=True, timeout=900)
     last = (r.stdout.strip().splitlines() or ["(none)"])[-1]
@@ -1341,7 +1386,8 @@ def hand():
         ("nested left", ("and", ("and", ("rx", "(?<x>a+)b?"), ("rx", "(?<y>a*)b")), ("rx", "a*(?<z>b)")), ["aab", "aabb"]),
         ("lookahead label in A", ("and", ("rx", "(?=(?<x>a|ab))a."), ("rx", "(?<y>.)b")), ["ab", "aab"]),
         ("lookahead label in B", ("and", ("rx", "a."), ("rx", "(?=(?<y>.))(?<z>..)")), ["ab"]),
-        ("lookahead in a loop (shadow)", ("and", ("rx", "(?:(?=(?<x>ab|a))a)+b"), ("rx", ".*")), ["aab", "aaab"]),
+        ("lookahead in a loop", ("and", ("rx", "(?:(?=(?<x>ab|a))a)+b"), ("rx", ".*")), ["aab", "aaab"]),
+        ("lookahead resolving late (shadow)", ("and", ("rx", "(?:(?=(?<x>a|b.*?c))[ab])+c"), ("rx", ".*")), ["bac", "bbac", "abac"]),
         ("lookahead read past the stretch", ("and", ("rx", "(?=(?<x>a+))a"), ("rx", "a")), ["aa"]),
         ("operand anchors", ("and", ("rx", "(?<x>^a|b)a"), ("rx", "(?<y>.)a$")), ["baa", "aa"]),
     ]
@@ -1350,7 +1396,6 @@ def hand():
             P, M, ts, tw = compile_prog(p, "capture")
         except (Unsupported, OperandContext, TooBig) as e:
             out("  %-32s %s: refused (%s: %s)" % (name, prog_text(p), type(e).__name__, e))
-            family("HAND")
             if "past the stretch" not in name:
                 check("HAND %s builds" % name, False, str(e))
             else:
@@ -1396,7 +1441,7 @@ def diff_rx(seed, npat):
     reasons = {}
     for _ in range(npat):
         ng = [0]
-        p = ("rx", gen_rx(rng, 2, ng, False, True))
+        p = ("rx", gen_rx(rng, 2, ng, False, True) if SAB != "nopop" else "(?=c)")
         try:
             P, M, ts, _tw = compile_prog(p, "capture")
         except (Unsupported, OperandContext, TooBig) as e:
@@ -1542,9 +1587,9 @@ def growth():
     out("== GROWTH (searched TDFA: states tagged/untagged, registers, set ops, copy ops; as-built allocation, no F4)")
     fams = [
         ("F1 right side ambiguous tail", lambda n: ("and", ("rx", "(?<x>[ab]*)"), ("rx", "(?<y>[ab]*)a(?<z>[ab]{%d})" % n)), [1, 2, 3, 4]),
-        ("F2 k groups on the right", lambda k: ("and", ("rx", "a*"), ("rx", "(a*)" * k)), [1, 2, 3, 4, 5]),
+        ("F2 k ambiguous splits on the right", lambda k: ("and", ("rx", "[ab]*"), ("rx", "([ab]*)" + "(a[ab]*)" * k)), [1, 2, 3, 4, 5]),
         ("F3 optional groups on the right", lambda k: ("and", ("rx", "[a-e]*"), ("rx", "".join("(%s)?" % c for c in "abcde"[:k]))), [1, 2, 3, 4, 5]),
-        ("F4 k groups on the left, one right", lambda k: ("and", ("rx", "(a*)" * k), ("rx", "a*")), [1, 2, 3, 4, 5]),
+        ("F4 k ambiguous splits on the left", lambda k: ("and", ("rx", "([ab]*)" + "(a[ab]*)" * k), ("rx", "[ab]*b")), [1, 2, 3, 4, 5]),
         ("F5 lookahead labels in a loop", lambda n: ("and", ("rx", "(?:(?=(?<x>a{1,%d}b?))a)+b" % n), ("rx", ".*")), [1, 2, 3, 4]),
         ("F6 complement, right side ambiguous", lambda n: ("and", ("rx", "(?<x>[ab]*)"), ("comp", ("rx", "(?<y>[ab]*)a(?<z>[ab]{%d})" % n))), [1, 2, 3, 4]),
     ]
@@ -1563,18 +1608,23 @@ def growth():
                 rows.append((name, n, a["states"], b["states"]))
             except TooBig:
                 out("  %-36s n=%d %-48s over 20000 states" % (name, n, prog_text(p)))
-    family("GROWTH")
-    check("GROWTH ran", len(rows) >= 15)
+    out("  (a measurement, not a check: %d rows)" % len(rows))
 
 
 def run_sabotage():
     out("== SABOTAGE: each plant runs everything but this section; every check family must be turned red by some plant")
     red_by = {}
     fams = [c for c in CHECKED]
-    for name in SABOTAGES:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(name):  # each plant is its own process; the pool only overlaps them
         envv = dict(os.environ, PTAGS_SABOTAGE=name)
-        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "nosab"], env=envv,
-                           capture_output=True, text=True, timeout=3600)
+        return subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "nosab"], env=envv,
+                              capture_output=True, text=True, timeout=3600)
+    with ThreadPoolExecutor(max_workers=min(len(SABOTAGES), max(1, (os.cpu_count() or 2) // 2))) as ex:
+        runs = dict(zip(SABOTAGES, ex.map(one, list(SABOTAGES))))
+    for name in SABOTAGES:
+        r = runs[name]
         fails = [l[len("  FAIL "):] for l in r.stdout.splitlines() if l.startswith("  FAIL ")]
         got = sorted(set(c for c in fams for f in fails if f.split(":")[0] == c))
         crashed = "Traceback" in r.stderr or "Traceback" in r.stdout
@@ -1587,7 +1637,7 @@ def run_sabotage():
         check("SABOTAGE %s turns something red without crashing" % name, bool(got) and r.returncode != 0 and not crashed)
     out("  coverage (check <- plants that turned it red):")
     for c in fams:
-        if c in ("GROWTH ran",) or c.startswith("SABOTAGE"):
+        if c.startswith("SABOTAGE"):
             continue
         out("    %-58s <- %s" % (c, ", ".join(red_by.get(c, [])) or "NONE"))
         check("SABOTAGE coverage " + c, c in red_by)
