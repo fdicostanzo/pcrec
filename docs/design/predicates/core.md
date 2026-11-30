@@ -1212,7 +1212,7 @@ needs: core/labels/export core/labels/export/export-list
 see: core/labels/paths/argument-default core/labels/paths/two-sources core/labels/paths/label-reference core/operators/bindings/label-in-argument lib/convention/argument-labels core/labels/rule/kinds
 - His words: "argument label: yes. these mechanisms, a: and B(x=A), alleviates some of my concerns about the default
   hiding the internal labels." (his `B(x=A)` is `B([x = A])`, core/spellings/placeholders).
-- Placed once by the body it is set once; twice, the same-label-twice rules; never, the never-pass warning.
+- Placed once by the body it is set once; twice or never, the last placement (core/labels/flow).
 - A caller's label on a spot that holds the caller's in-place argument reads that argument by the inside rules
   (argument-export, the reading taken of his "this aligns with my understanding"; the line "A caller's label on the spot").
 - `B(A) & (A.d: ..)`: `A.d` is the caller's shorthand label on the spot, legal whatever the body does with the
@@ -2988,7 +2988,7 @@ needs: core/operators/bindings/label-variables core/operators/bindings/label-omi
 see: core/labels/export/arguments core/labels/paths/argument-default lib/json/members core/labels/rule/kinds
 - His words: "for this issue, sending the unbound label is ok and! i would say it wouldn't be affected by the _ as it
   becomes an accepted backdoor into the inner pattern- which is almost the whole point."
-- Placed once, twice or never by the receiving body: set once, the same-label-twice rules, the never-pass warning
+- Placed once, twice or never by the receiving body: set once, else the last placement (core/labels/flow)
   (the manager's reading (b)).
 - `_=` on the outer spot is no label there at all (core/operators/bindings/label-omitted). The backdoor passes a
   body's `[_ = rx]`, a `_` part label and a body that uses the argument alone (reading (c), grounded by reading (e)
