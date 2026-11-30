@@ -1372,7 +1372,8 @@ see: core/labels/paths/call-prefix core/operators/bindings/label-variables
   warning ("last-placement-warning: warning off by default but available to turn on.").
 - A symbol a body places twice is counted the same way: `x=` written once by the caller, two settings of `x`
   (core/operators/bindings/label-variables; the manager's reading, run).
-- How the warning is turned on is not ruled (core/labels/paths/binding-prefix).
+- How the warning is turned on is not ruled (core/labels/paths/binding-prefix). Open with it, not asked: whether
+  it fires on `list_of(A) & (A.h: <5)`, list_of's body placing the item at two spots (one, if a loop is one).
 Counted where set (a warning, when turned on): WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8] (`pair(A) & (A.d: <5)`, A := `/(?<d>\d)/`, pair(p) := `/${p},${p}/`): the last of two settings
 
 ### A label is referenced with its source   [core/labels/paths/label-reference]   ruled 2026-11-22
