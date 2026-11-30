@@ -31,7 +31,6 @@ SAB = os.environ.get("PGRAPH_SABOTAGE", "")
 SABOTAGES = {
     "nowiden": "an explicit i at a place does not widen a result of & or ~",
     "widenown": "an explicit i at a place widens own-flag edges too",
-    "sidesfirst": "the place's i is applied to the sides of & before the product",
     "prodorder": "the product reverses A's edge order (priority)",
     "lookbox": "a lookaround inside an & operand is left unevaluated (a box)",
     "compnoflip": "a complement checker does not invert its accept",
@@ -1379,7 +1378,7 @@ def _esc(c, incls):
     if c < 32 or c == 127: return "\\x%02x" % c
     ch = chr(c)
     if c > 127: return "\\x{%x}" % c
-    special = "\\]^-[" if incls else "\\.^$|?*+()[]{}/"
+    special = "\\]^-[/" if incls else "\\.^$|?*+()[]{}/"
     return "\\" + ch if ch in special else ch
 
 
@@ -1481,7 +1480,7 @@ def expr_text(e):
     if k == "lit":
         text, fl, f = e.a
         r = Parser(text, f, CUR_ENV[0]).regex({"ci": f.i, "own": False, "s": f.s, "m": f.m, **Parser._delta(fl, "")})
-        return "/" + Printer(file_ci=f.i).text(r).replace("/", "\\/") + "/"
+        return "/" + Printer(file_ci=f.i).text(r) + "/" + fl
     if k == "and": return "%s & %s" % (expr_text(e.a[0]), expr_text(e.a[1]))
     if k == "comp": return "~" + expr_text(e.a[0])
     if k == "not": return "!" + expr_text(e.a[0])
@@ -1614,3 +1613,663 @@ class Program:
 
 def unesc(t):
     return t.replace("\\n", "\n")
+
+
+# ======================================================================
+# 10. Oracles
+# ======================================================================
+_P2 = {}
+
+
+def p2():
+    if "mod" not in _P2:
+        sys.path.insert(0, ANDSPIKE)
+        import p2cb  # noqa: E402  (studies/andspike, read-only import)
+        import spanoracle  # noqa: E402
+        _P2["mod"], _P2["so"] = p2cb, spanoracle
+    return _P2["mod"]
+
+
+NOTEMPTY_ATSTART = 0x00000008
+UCP = 0x00020000
+
+
+class P2Pat:
+    """libpcre2 on a regex-only pattern: the three modes."""
+    def __init__(self, pat, opts=0):
+        p = p2()
+        self.c = p.Code(pat, opts)
+        self.w = p.Code("(?:" + pat + ")\\z", opts)
+        self.enc = (lambda t: t.encode("utf-8")) if opts & p.UTF else (lambda t: t.encode("latin-1"))
+
+    def whole(self, t):
+        rc, _ = self.w.match(self.enc(t), 0, p2().ANCHORED)
+        return rc > 0
+
+    def searched(self, t, start=0, opts=0):
+        rc, ov = self.c.match(self.enc(t), start, opts)
+        if rc == -1: return None
+        if rc < 0: raise RuntimeError("pcre2 rc %d" % rc)
+        return ov[:rc]
+
+    def findall(self, t):
+        out_, start, retry = [], 0, False
+        while start <= len(t):
+            ov = self.searched(t, start, (NOTEMPTY_ATSTART | p2().ANCHORED) if retry else 0)
+            if ov is None:
+                if retry:
+                    retry = False; start += 1; continue
+                break
+            out_.append(ov[0])
+            retry = ov[0][0] == ov[0][1]
+            start = ov[0][1]
+        return out_
+
+
+def py_findall(rx, t):
+    return [m.span() for m in rx.finditer(t)]
+
+
+# ======================================================================
+# 11. Tests
+# ======================================================================
+LOG = []
+FAILS = []
+
+
+def out(*a):
+    line = " ".join(str(x) for x in a)
+    LOG.append(line)
+    print(line, flush=True)
+
+
+def check(name, ok, detail=""):
+    if not ok:
+        FAILS.append(name)
+        out("  FAIL", name, detail)
+    return ok
+
+
+def fmt_s(m):
+    return "FAILS" if m is None else "`%s`@%d" % (m[0].replace("\n", "\\n"), m[1])
+
+
+# --- the ruled printed lines, transcribed (program, files, expected) ---------
+# files: name -> options; binds: name -> (file, text). The program file is "prog".
+RULED = [
+    # core/holes/resolve
+    ("resolve: A complement", "/(?i)${/[abAB]{2}/ & ~/ab/}/", {}, {},
+     {"ab": 1, "aB": 1, "AB": 1, "ac": 0}, ("x ab", ("ab", 2)), ("ab cd Ba", [("ab", 0), ("Ba", 6)])),
+    ("resolve: The flag inside the complement", "/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/", {}, {},
+     {"ab": 0, "AB": 0, "aa": 1, "Ab": 0}, ("x ab bA", ("bA", 5)), ("ab aa Ba bb", [("aa", 3), ("Ba", 6), ("bb", 9)])),
+    ("resolve: Regex text", "/(?i)${/x(?!ab)../}/", {}, {},
+     {"xab": 0, "xAb": 0, "xcd": 1, "XCD": 1}, ("xAb xcd", ("xcd", 4)), ("xab XcD xAB xba", [("XcD", 4), ("xba", 12)])),
+    ("resolve: A side that is not regular, under an explicit i", "/(?i)${/([a-z]+)\\1/ & /[a-z]+/}/", {}, {},
+     "error:line-4", None, None),
+    # core/holes/flags/in-filter
+    ("in-filter: first line", "/(?i)id-${/[a-z]+/ & /b.*/}/", {}, {},
+     {"ID-BLAH": 1, "id-blah": 1}, ("x ID-BLAH id-blah", ("ID-BLAH", 2)),
+     ("id-blah ID-BLAH Id-Blah", [("id-blah", 0), ("ID-BLAH", 8), ("Id-Blah", 16)])),
+    ("in-filter: (?i)${C}, C := [a-z]x & [A-Z]x", "/(?i)${C}/", {}, {"C": ("prog", "/[a-z]x/ & /[A-Z]x/")},
+     {"ax": 0, "AX": 0}, ("-ax Ax", None), ("ax AX 7x", [])),
+    ("in-filter: C as a program", "C", {}, {"C": ("prog", "/[a-z]x/ & /[A-Z]x/")},
+     {"ax": 0, "AX": 0}, None, None),
+    ("in-filter: Bound in a library", "/id-${C}/", {"prog": {"i": True}}, {"C": ("lib", "/[a-z]+/ & /b.*/")},
+     {"id-blah": 1, "id-BLAH": 0}, ("x id-BLAH id-blah", ("id-blah", 10)),
+     ("id-blah id-BLAH id-bx", [("id-blah", 0), ("id-bx", 16)])),
+    ("in-filter: Written in the hole", "/id-${/[a-z]+/ & /b.*/}/", {"prog": {"i": True}}, {},
+     {"id-blah": 1, "id-BLAH": 1}, ("x id-BLAH id-blah", ("id-BLAH", 2)),
+     ("id-blah id-BLAH id-bx", [("id-blah", 0), ("id-BLAH", 8), ("id-bx", 16)])),
+    # core/holes/and-in-hole
+    ("and-in-hole", "/999${/\\d+/ & <100}999/", {}, {},
+     {"99945999": 1, "999450999": 0}, ("x99945999", ("99945999", 1)),
+     ("99945999 999450999 9997999", [("99945999", 0), ("9997999", 19)])),
+    # core/filters/and
+    ("and: first line", "/\\d+/ & /^\\d$/", {}, {},
+     {"1": 1, "12": 0}, ("a12 1", ("1", 1)), ("12 3", [("1", 0), ("2", 1), ("3", 3)])),
+    # core/filters/complement
+    ("complement: A pattern difference", "/\\d+/ & ~/7\\d*/", {}, {},
+     {"123": 1, "712": 0}, ("a7 12", ("12", 3)), ("7 12 77 37", [("12", 2), ("37", 8)])),
+    ("complement: Present and outside", "/(?<h>\\d)?x/ & (h: ~<5)", {}, {},
+     {"x": 0, "3x": 0, "7x": 1}, ("x 3x 7x", ("7x", 5)), ("x 3x 7x", [("7x", 5)])),
+    ("complement: Absent or outside", "/(?<h>\\d)?x/ & (h ?: ~<5)", {}, {},
+     {"x": 1, "3x": 0, "7x": 1}, ("3x x 7x", ("x", 1)), ("x 3x 7x", [("x", 0), ("x", 3), ("7x", 5)])),
+    ("complement: Its not, the plain entry", "/(?<h>\\d)?x/ & !(h: <5)", {}, {},
+     {"x": 1, "3x": 0, "7x": 1}, ("3x x 7x", ("x", 1)), ("x 3x 7x", [("x", 0), ("x", 3), ("7x", 5)])),
+    ("complement: ~ on a test", "/(?<h>\\d)/ & ~(h: <5)", {}, {}, "error:comp-on-test", None, None),
+    # lib/modifiers/any-case
+    ("any-case: the body on any_case(\"ho\")", 'any_case("ho")', {}, {},
+     {"hO": 1, "hx": 0}, ("x Ho", ("Ho", 2)), ("ho HO hx", [("ho", 0), ("HO", 3)])),
+    ("any-case: Its own (?-i)", "any_case(/(?-i)ho/)", {}, {},
+     {"ho": 1, "HO": 0, "Ho": 0}, ("HO ho", ("ho", 3)), ("ho HO Ho ho", [("ho", 0), ("ho", 9)])),
+    ("any-case: A complement", "any_case(/[abAB]{2}/ & ~/ab/)", {}, {},
+     {"ab": 1, "aB": 1, "ac": 0}, ("x AB", ("AB", 2)), ("ab xy Ba", [("ab", 0), ("Ba", 6)])),
+    ("any-case: Sides differing only in case", "any_case(/[a-z]x/ & /[A-Z]x/)", {}, {},
+     {"ax": 0, "AX": 0}, ("-Ax", None), ("ax 7x AX", [])),
+    # case-flag-by-spelling (2026-11-30), as said yes to
+    ("case-flag-by-spelling: own flag survives an &", "/(?i)${A & A}/", {}, {"A": ("prog", "/(?-i)ab/")},
+     {"AB": 0, "ab": 1, "aB": 0}, None, None),
+    ("case-flag-by-spelling: as the plain hole", "/(?i)${A}/", {}, {"A": ("prog", "/(?-i)ab/")},
+     {"AB": 0, "ab": 1}, None, None),
+    ("case-flag-by-spelling: the lookahead placed", "/(?i)${/(?!ab)[abAB]{2}/}/", {}, {},
+     {"ab": 0, "AB": 0, "aa": 1}, None, None),
+    ("case-flag-by-spelling: & evaluated where written (the lookahead inside it too)",
+     "/(?i)${/x(?!ab)../ & /x.*/}/", {}, {}, {"xab": 1, "xAb": 1, "xcd": 1}, None, None),
+    # core/holes/flags (context lines, same machinery)
+    ("flags: /(?i)id-${/blah/}/", "/(?i)id-${/blah/}/", {}, {},
+     {"id-BLAH": 1, "ID-blah": 1}, ("x ID-BLAH", ("ID-BLAH", 2)),
+     ("id-blah ID-BLAH Id-blah", [("id-blah", 0), ("ID-BLAH", 8), ("Id-blah", 16)])),
+    ("flags: A library word under a weakly insensitive program", "/id-${word}/", {"prog": {"i": True}},
+     {"word": ("lib", "/[a-z]+/")}, {"id-abc": 1, "ID-abc": 1, "ID-ABC": 0}, ("x ID-ABC id-abc", ("id-abc", 9)),
+     ("id-ab ID-AB Id-ab", [("id-ab", 0), ("Id-ab", 12)])),
+    ("flags: The program writes the flag", "/(?i)id-${word}/", {"prog": {"i": True}},
+     {"word": ("lib", "/[a-z]+/")}, {"id-abc": 1, "ID-abc": 1, "ID-ABC": 1}, ("x ID-ABC id-abc", ("ID-ABC", 2)),
+     ("id-ab ID-AB Id-ab", [("id-ab", 0), ("ID-AB", 6), ("Id-ab", 12)])),
+    ("flags: An s the inserted literal does not write", "/(?s)a${dot}b/", {}, {"dot": ("prog", "/./")},
+     {"a\nb": 0, "axb": 1}, ("a\nb axb", ("axb", 4)), ("a\nb axb ayb", [("axb", 4), ("ayb", 8)])),
+    ("flags: Written in the inserted literal", "/(?s)a${dot}b/", {}, {"dot": ("prog", "/(?s)./")},
+     {"a\nb": 1, "axb": 1}, ("a\nb axb", ("a\nb", 0)), ("a\nb axb ayb", [("a\nb", 0), ("axb", 4), ("ayb", 8)])),
+    # core/patterns/flags
+    ("patterns/flags: /a(?i)b/", "/a(?i)b/", {}, {},
+     {"aB": 1, "AB": 0}, ("AB aB", ("aB", 3)), ("ab aB Ab", [("ab", 0), ("aB", 3)])),
+    ("patterns/flags: Through an option hole", "/(?${o})${w}/", {}, {"o": ("prog", '"i"'), "w": ("lib", "/ab/")},
+     {"ab": 1, "AB": 1}, ("x AB ab", ("AB", 2)), ("ab AB Ab", [("ab", 0), ("AB", 3), ("Ab", 6)])),
+    ("patterns/flags: Another letter through an option hole", "/(?${o})${w}/", {},
+     {"o": ("prog", '"s"'), "w": ("lib", "/a.b/")},
+     {"a\nb": 0, "axb": 1}, ("a\nb axb", ("axb", 4)), ("a\nb axb", [("axb", 4)])),
+]
+
+
+def make_env(files, binds):
+    env = Env()
+    fs = {"prog": env.file("prog", **files.get("prog", {})), "lib": env.file("lib", **files.get("lib", {}))}
+    for n, (fn, text) in binds.items():
+        env.bind(fs[fn], n, text)
+    return env, fs["prog"]
+
+
+def run_program(name, text, files, binds, whole, srch, fall, tag):
+    env, f = make_env(files, binds)
+    try:
+        P = Program(env, text, f)
+    except FormError as ex:
+        if isinstance(whole, str):
+            return check(tag + " " + name, whole == "error:" + ex.kind, "expected %s got %s" % (whole, ex.kind)), None
+        return check(tag + " " + name, False, "compile error %s" % ex), None
+    if isinstance(whole, str):
+        return check(tag + " " + name, False, "expected %s, compiled" % whole), P
+    ok = True
+    got = {t: P.whole(t) for t in whole}
+    ok &= check(tag + " WHOLE " + name, all(bool(whole[t]) == got[t] for t in whole), str(got))
+    if srch is not None:
+        g = P.searched(srch[0])
+        ok &= check(tag + " SEARCHED " + name, g == srch[1], "%s vs %s" % (fmt_s(g), fmt_s(srch[1])))
+    if fall is not None:
+        g = P.findall(fall[0])
+        ok &= check(tag + " FIND-ALL " + name, g == fall[1], "%s vs %s" % (g, fall[1]))
+    return ok, P
+
+
+def test_premise():
+    out("== PREMISE")
+    p = p2()
+    out("libpcre2:", os.environ.get("ANDSPIKE_PCRE2"), "version", p.version())
+    env, f = make_env({}, {"C": ("prog", "/[a-z]x/ & /[A-Z]x/")})
+    P = Program(env, "/(?i)${C}/", f)
+    out("premise /(?i)${C}/, C := /[a-z]x/ & /[A-Z]x/: WHOLE ax", "HOLDS" if P.whole("ax") else "FAILS",
+        "AX", "HOLDS" if P.whole("AX") else "FAILS")
+    check("premise", not P.whole("ax") and not P.whole("AX"))
+
+
+def test_ruled():
+    out("== RULED printed lines (all three modes), %d programs" % len(RULED))
+    n_ok = 0
+    for (name, text, files, binds, whole, srch, fall) in RULED:
+        ok, P = run_program(name, text, files, binds, whole, srch, fall, "RULED")
+        n_ok += bool(ok)
+        out("  %-4s %s  (%s)" % ("ok" if ok else "BAD", name, text.replace("\n", "\\n")))
+    out("RULED: %d of %d programs reproduce every printed answer" % (n_ok, len(RULED)))
+
+
+def test_roundtrip_spelling():
+    out("== ROUND TRIP 1: the unevaluated form back to the predicate spelling, re-parsed, same answers")
+    n = bad = 0
+    for (name, text, files, binds, whole, srch, fall) in RULED:
+        if isinstance(whole, str):
+            continue
+        env, f = make_env(files, binds)
+        P = Program(env, text, f)
+        CUR_ENV[0] = env
+        t2 = expr_text(P.expr)
+        b2 = {}
+        for nm, (fn, bt) in binds.items():
+            fobj = env.names[nm][0]
+            b2[nm] = (fn, expr_text(parse_expr(bt, fobj, env)) if not bt.startswith('"') else bt)
+        env2, f2 = make_env(files, b2)
+        P2_ = Program(env2, t2, f2)
+        subj = list(whole) + ([srch[0]] if srch else []) + ([fall[0]] if fall else [])
+        same = all(P.whole(s) == P2_.whole(s) and P.searched(s) == P2_.searched(s) and P.findall(s) == P2_.findall(s)
+                   for s in subj)
+        n += 1
+        if not same:
+            bad += 1
+        check("ROUNDTRIP1 " + name, same, "%r -> %r" % (text, t2))
+        out("  %s  %s  ->  %s" % ("same" if same else "DIFF", text.replace("\n", "\\n"), t2.replace("\n", "\\n")))
+    out("ROUNDTRIP1: %d programs, %d differ" % (n, bad))
+
+
+# --- random regex-only patterns -------------------------------------------------
+def gen_rx(rng, depth, st, allow_bref=True, allow_look=True, flags=True):
+    r = rng.random()
+    if depth <= 0 or r < 0.25:
+        return rng.choice(["a", "b", "A", "B", "a", "b", "[ab]", "[^a]", "[aB]", ".", "\\w", "[A-Z]", " "])
+    r = rng.random()
+    sub = lambda: gen_rx(rng, depth - 1, st, allow_bref, allow_look, flags)
+    if r < 0.25:
+        return "".join(sub() for _ in range(rng.randint(2, 3)))
+    if r < 0.38:
+        return "(?:%s|%s)" % (sub(), sub())
+    if r < 0.48:
+        st["groups"] += 1
+        return "(%s)" % sub()
+    if r < 0.66:
+        q = rng.choice(["*", "+", "?", "{1,2}", "{2}", "*?", "+?", "??", "{0,2}?"])
+        return "(?:%s)%s" % (sub(), q)
+    if r < 0.74 and flags:
+        return "(?%s:%s)" % (rng.choice(["i", "-i"]), sub())
+    if r < 0.80:
+        return rng.choice(["^", "$", "\\b", "\\B"])
+    if r < 0.90 and allow_look:
+        if rng.random() < 0.6:
+            return "(?%s%s)" % (rng.choice("=!"), gen_rx(rng, 1, {"groups": 0}, False, False, flags))
+        return "(?<%s%s)" % (rng.choice("=!"), rng.choice(["a", "b", "[aA]", "\\w", " "]))
+    if allow_bref and st["groups"] and r < 0.95:
+        return "\\%d" % rng.randint(1, st["groups"])
+    return sub()
+
+
+def subjects(rng, alpha="aAb ", maxlen=3, extra=12):
+    import itertools
+    out_ = [""]
+    for L in range(1, maxlen + 1):
+        out_ += ["".join(p) for p in itertools.product(alpha, repeat=L)]
+    for _ in range(extra):
+        out_.append("".join(rng.choice("aAbB \n") for _ in range(rng.randint(4, 7))))
+    return out_
+
+
+HAND_RX = ["(a?)*", "(a|)*b", "(?:a?)*?b", "(a|ab)(c|bcd)(d*)", "(a*)+", "(a*?)(a*)", "a{2,3}?", "(?i)a(?-i:b)A",
+           "\\b(a+)\\b", "(?<=a)b|b", "(a)(?=\\1)", "(?i)(a)\\1", "(?:(a)|b)*\\1", "x(?!ab)..", "(?m:^b)", "(a|b?)+"]
+
+
+def test_diff_regex(seed, npat):
+    out("== DIFFERENTIAL 1: regex-only patterns vs libpcre2 and python3 re (seed %d, %d random + %d hand)" % (seed, npat, len(HAND_RX)))
+    rng = random.Random(seed)
+    pats = list(HAND_RX)
+    while len(pats) < npat + len(HAND_RX):
+        st = {"groups": 0}
+        p = gen_rx(rng, 4, st)
+        if rng.random() < 0.15: p = "(?i)" + p
+        pats.append(p)
+    counts = dict(pats=0, subj=0, p2=0, py=0, dfa=0, mism_p2=0, mism_py=0, mism_dfa=0, skip_py=0, skip_p2=0, budget=0, dfa_skip=0)
+    shown = 0
+    for p in pats:
+        env, f = make_env({}, {})
+        try:
+            P = Program(env, "/" + p.replace("/", "\\/") + "/", f)
+        except FormError as ex:
+            out("  form refused", p, ex); continue
+        try:
+            Q = P2Pat(p)
+        except Exception:
+            counts["skip_p2"] += 1; continue
+        try:
+            R = pyre.compile(p, pyre.ASCII)
+        except pyre.error:
+            R = None; counts["skip_py"] += 1
+        try:
+            D = whole_dfa(P.region) if not has_nonregular(P.region) else None
+        except FormError:
+            D = None
+        if D is None: counts["dfa_skip"] += 1
+        counts["pats"] += 1
+        for s in subjects(rng):
+            counts["subj"] += 1
+            try:
+                mw, ms, mf = P.whole(s), m_search(P.nfa, s), m_findall(P.nfa, s)
+            except Budget:
+                counts["budget"] += 1; continue
+            pw, ps, pf = Q.whole(s), Q.searched(s), Q.findall(s)
+            mine_s = None if ms is None else [(ms[0], ms[1])] + [groups_of(ms[2]).get(k, (None, None)) for k in range(1, len(ps or []))]
+            ps_n = None if ps is None else [g if g[0] is not None else (None, None) for g in ps]
+            counts["p2"] += 1
+            if (mw, mine_s, mf) != (pw, ps_n, pf):
+                counts["mism_p2"] += 1
+                if shown < 8:
+                    shown += 1; out("  MISMATCH pcre2 %r on %r: mine %s %s %s | pcre2 %s %s %s" % (p, s, mw, mine_s, mf, pw, ps_n, pf))
+            if R is not None:
+                counts["py"] += 1
+                m = R.search(s)
+                rs = None if m is None else m.span()
+                if (mw, None if ms is None else (ms[0], ms[1]), mf) != (R.fullmatch(s) is not None, rs, py_findall(R, s)):
+                    counts["mism_py"] += 1
+                    if shown < 8:
+                        shown += 1; out("  MISMATCH python %r on %r" % (p, s))
+            if D is not None:
+                counts["dfa"] += 1
+                if D(s) != mw:
+                    counts["mism_dfa"] += 1
+                    if shown < 8:
+                        shown += 1; out("  MISMATCH dfa %r on %r: dfa %s backtracker %s" % (p, s, D(s), mw))
+    out("DIFF1:", " ".join("%s=%d" % kv for kv in counts.items()))
+    check("DIFF1 pcre2", counts["mism_p2"] == 0 and counts["p2"] > 1000)
+    check("DIFF1 python", counts["mism_py"] == 0 and counts["py"] > 1000)
+    check("DIFF1 dfa", counts["mism_dfa"] == 0 and counts["dfa"] > 1000)
+
+
+def ctx_dependent(pt):
+    """A left operand whose anchors or lookarounds read the operand's own stretch
+    (core/filters/and: they mean the stretch's ends) differs from the same text run
+    in context, so the callout oracle (P run in the subject) cannot judge it."""
+    return any(x in pt for x in ("^", "$", "\\b", "\\B", "(?=", "(?!", "(?<"))
+
+
+def oracle_and(Pt, Qt, s, neg, cache):
+    """SEARCHED of Pt & Qt (Qt negated if neg) by libpcre2 callouts: Pt's ends in
+    its preference order (andspike ends()), Qt checked on the stretch alone."""
+    so = _P2["so"]
+    if "o" not in cache: cache["o"] = so.Oracle()
+    o = cache["o"]
+    sb = s.encode("latin-1")
+    for i in range(len(sb) + 1):
+        e = o.ends(Pt, sb, i)
+        for j in e["ends"]:
+            if o.spans(Qt, sb, i, j, isolated=True) != neg:
+                return (i, j)
+    return None
+
+
+def test_diff_and(seed, npat):
+    out("== DIFFERENTIAL 2: P & Q and P & ~Q (evaluated where written, one product) vs a libpcre2 callout oracle (seed %d, %d)" % (seed, npat))
+    p2()
+    rng = random.Random(seed)
+    cache = {}
+    counts = dict(progs=0, refused=0, subj=0, whole_bad=0, srch_bad=0, skipped_py=0, srch_ctx_excluded=0)
+    hand = [("a+?", "a*", False), ("a*", "a+?", False), ("(a|ab)(c|bcd)(d*)", ".*d", False), ("\\d+", "7\\d*", True),
+            ("[ab]*", "(?:a|b)*a(?:a|b)", True), ("(?:ab|a)(?:b|)", "ab", False), ("x(?!ab)..", "x.*", False)]
+    progs = list(hand)
+    while len(progs) < npat + len(hand):
+        progs.append((gen_rx(rng, 3, {"groups": 0}, False, True, False), gen_rx(rng, 3, {"groups": 0}, False, True, False), rng.random() < 0.4))
+    shown = 0
+    for (pt, qt, neg) in progs:
+        env, f = make_env({}, {})
+        text = "/%s/ & %s/%s/" % (pt, "~" if neg else "", qt)
+        try:
+            P = Program(env, text, f)
+        except FormError as ex:
+            counts["refused"] += 1
+            counts["refused_" + ex.kind] = counts.get("refused_" + ex.kind, 0) + 1
+            continue
+        try:
+            Rp, Rq = pyre.compile(pt, pyre.ASCII), pyre.compile(qt, pyre.ASCII)
+        except pyre.error:
+            counts["skipped_py"] += 1; continue
+        counts["progs"] += 1
+        for s in subjects(rng, maxlen=3, extra=6):
+            counts["subj"] += 1
+            w = (Rp.fullmatch(s) is not None) and ((Rq.fullmatch(s) is not None) != neg)
+            if P.whole(s) != w:
+                counts["whole_bad"] += 1
+                if shown < 8: shown += 1; out("  WHOLE %s on %r: mine %s oracle %s" % (text, s, P.whole(s), w))
+            if ctx_dependent(pt):
+                counts["srch_ctx_excluded"] += 1
+                continue
+            ms = m_search(P.nfa, s)
+            ms = None if ms is None else (ms[0], ms[1])
+            os_ = oracle_and(pt, qt, s, neg, cache)
+            if ms != os_:
+                counts["srch_bad"] += 1
+                if shown < 8: shown += 1; out("  SEARCHED %s on %r: mine %s oracle %s" % (text, s, ms, os_))
+    out("DIFF2:", " ".join("%s=%d" % kv for kv in counts.items()))
+    check("DIFF2 whole", counts["whole_bad"] == 0 and counts["subj"] > 500)
+    check("DIFF2 searched (left decides)", counts["srch_bad"] == 0 and counts["subj"] > 500)
+
+
+def recasings(s):
+    import itertools
+    opts = [sorted(set([c, c.lower(), c.upper()])) if c.isascii() and c.isalpha() else [c] for c in s]
+    for t in itertools.product(*opts):
+        yield "".join(t)
+
+
+def test_diff_widen(seed, npat):
+    out("== DIFFERENTIAL 3: /(?i)${P & Q}/ widened, vs brute force over re-casings (python re, seed %d, %d)" % (seed, npat))
+    rng = random.Random(seed)
+    counts = dict(progs=0, refused=0, subj=0, whole_bad=0)
+    progs = [("[a-z]x", "[A-Z]x", False), ("[abAB]{2}", "ab", True), ("[a-z]+", "b.*", False), ("[a-z]+", "[A-Z]+", True)]
+    while len(progs) < npat + 4:
+        progs.append((gen_rx(rng, 3, {"groups": 0}, False, True, False), gen_rx(rng, 3, {"groups": 0}, False, True, False), rng.random() < 0.4))
+    shown = 0
+    for (pt, qt, neg) in progs:
+        env, f = make_env({}, {})
+        text = "/(?i)${/%s/ & %s/%s/}/" % (pt, "~" if neg else "", qt)
+        try:
+            P = Program(env, text, f)
+            Rp, Rq = pyre.compile(pt, pyre.ASCII), pyre.compile(qt, pyre.ASCII)
+        except FormError as ex:
+            counts["refused"] += 1
+            counts["refused_" + ex.kind] = counts.get("refused_" + ex.kind, 0) + 1
+            continue
+        except pyre.error:
+            counts["refused"] += 1; continue
+        counts["progs"] += 1
+        for s in subjects(rng, alpha="aAbB", maxlen=3, extra=4):
+            counts["subj"] += 1
+            w = any(Rp.fullmatch(r) is not None and ((Rq.fullmatch(r) is not None) != neg) for r in recasings(s))
+            if P.whole(s) != w:
+                counts["whole_bad"] += 1
+                if shown < 8: shown += 1; out("  WHOLE %s on %r: mine %s oracle %s" % (text, s, P.whole(s), w))
+    out("DIFF3:", " ".join("%s=%d" % kv for kv in counts.items()))
+    check("DIFF3 widened whole", counts["whole_bad"] == 0 and counts["subj"] > 500)
+
+
+def test_roundtrip_text(seed, npat):
+    out("== ROUND TRIP 2: the evaluated form to PCRE text (state elimination), run by libpcre2 and re-parsed (seed %d, %d)" % (seed, npat))
+    rng = random.Random(seed)
+    counts = dict(progs=0, refused=0, subj=0, set_bad=0, prio_bad=0, reparse_bad=0, mixed_loops=0, maxlen=0, sumlen=0)
+    hand = [("a+?", "a*", False), ("a*", "a+?", False), ("[abAB]{2}", "ab", True), ("x(?!ab)..", "x.*", False),
+            ("(?:ab|a)(?:b|)", "ab", False)]
+    progs = [(a, b, c, True) for a, b, c in hand]
+    while len(progs) < npat + len(hand):
+        progs.append((gen_rx(rng, 3, {"groups": 0}, False, True, False), gen_rx(rng, 3, {"groups": 0}, False, True, False), rng.random() < 0.4, False))
+    shown = 0
+    for (pt, qt, neg, ishand) in progs:
+        env, f = make_env({}, {})
+        text = "/%s/ & %s/%s/" % (pt, "~" if neg else "", qt)
+        try:
+            P = Program(env, text, f)
+            st = {}
+            body = elim_text(P.region.nfa, st)
+            Q = P2Pat(body)
+        except FormError as ex:
+            counts["refused"] += 1
+            counts["refused_" + ex.kind] = counts.get("refused_" + ex.kind, 0) + 1
+            continue
+        counts["progs"] += 1
+        counts["mixed_loops"] += st.get("mixed", 0)
+        counts["maxlen"] = max(counts["maxlen"], len(body)); counts["sumlen"] += len(body)
+        env2, f2 = make_env({}, {})
+        P2_ = Program(env2, "/" + body.replace("/", "\\/") + "/", f2)
+        for s in subjects(rng, maxlen=3, extra=6):
+            counts["subj"] += 1
+            if P.whole(s) != Q.whole(s):
+                counts["set_bad"] += 1
+                if shown < 6: shown += 1; out("  SET %s -> %s on %r" % (text, body, s))
+            ms = m_search(P.nfa, s); ms = None if ms is None else (ms[0], ms[1])
+            qs = Q.searched(s); qs = None if qs is None else tuple(qs[0])
+            if ms != qs or m_findall(P.nfa, s) != Q.findall(s):
+                counts["prio_bad"] += 1
+                if ishand: check("ROUNDTRIP2 priority (hand) " + text, False, "%s -> %s on %r: %s vs %s" % (text, body, s, ms, qs))
+                if shown < 6: shown += 1; out("  PRIORITY %s -> %s on %r: form %s text %s" % (text, body, s, ms, qs))
+            if (P.whole(s), P.findall(s)) != (P2_.whole(s), P2_.findall(s)):
+                counts["reparse_bad"] += 1
+    out("ROUNDTRIP2:", " ".join("%s=%d" % kv for kv in counts.items()))
+    check("ROUNDTRIP2 set (WHOLE) identical", counts["set_bad"] == 0 and counts["subj"] > 500)
+
+
+# ======================================================================
+# 12. Limits (measurements)
+# ======================================================================
+def limit_growth():
+    out("== LIMIT growth: complement and product sizes, evaluated text size")
+    out("  n | ~/[ab]*a[ab]{n}/ min DFA states | /[ab]*/ & ~that: product NFA states | its PCRE text chars | P&Q product NFA states (P=[ab]*a[ab]{n}, Q=[ab]*b[ab]{n}) | its text chars | seconds")
+    rows = []
+    for n in range(1, 11):
+        t0 = time.time()
+        env, f = make_env({}, {})
+        CUR_ENV[0] = env
+        d = region_dfa(parse_literal("[ab]*a[ab]{%d}" % n, "", f, env), True).complement().minimize()
+        P = Program(env, "/[ab]*/ & ~/[ab]*a[ab]{%d}/" % n, f)
+        txt = elim_text(P.region.nfa) if n <= 6 else None
+        Q = Program(env, "/[ab]*a[ab]{%d}/ & /[ab]*b[ab]{%d}/" % (n, n), f)
+        qt = elim_text(Q.region.nfa) if n <= 5 else None
+        dt = time.time() - t0
+        rows.append((n, len(d.T), len(P.region.nfa.E), txt and len(txt), len(Q.region.nfa.E), qt and len(qt), dt))
+        out("  %2d | %6d | %6d | %s | %6d | %s | %.2f" % (n, len(d.T), len(P.region.nfa.E), "-" if txt is None else len(txt),
+                                                       len(Q.region.nfa.E), "-" if qt is None else len(qt), dt))
+    check("LIMIT growth complement doubles", rows[-1][1] >= 2 ** 10)
+    return rows
+
+
+def show_prog(text, files=None, binds=None, subj=()):
+    env, f = make_env(files or {}, binds or {})
+    try:
+        P = Program(env, text, f)
+    except FormError as ex:
+        out("  %s  ->  compile error [%s] %s" % (text, ex.kind, ex))
+        return None
+    for s in subj:
+        m = P.searched(s)
+        g = m_search(P.nfa, s)
+        out("  %s  on %r: WHOLE %s, SEARCHED %s%s" % (text, s, "HOLDS" if P.whole(s) else "FAILS", fmt_s(m),
+                                                    ", labels %s" % groups_of(g[2]) if g and groups_of(g[2]) else ""))
+    return P
+
+
+def limit_cases():
+    out("== LIMIT left decides (which match a SEARCHED & reports)")
+    a = show_prog("/a+?/ & /a*/", subj=["aaa"])
+    b = show_prog("/a*/ & /a+?/", subj=["aaa"])
+    check("LIMIT left decides", a.searched("aaa") == ("a", 0) and b.searched("aaa") == ("aaa", 0))
+    out("== LIMIT labels through a product: A's labels kept, B's lost (B is a checker DFA)")
+    show_prog("/(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/", subj=["aab"])
+    out("== LIMIT widened labels (widened-labels): the form reports the first path of the widened graph on the text itself")
+    show_prog("/(?i)${/(?<c>a*)(?<e>A*)/ & /.{3}/}/", subj=["aaa", "aAA"])
+    out("== LIMIT lookarounds and anchors inside an operand (operand-context)")
+    for t in ["/\\bab/ & /.*/", "/ab\\b/ & /.*/", "/a\\bb/ & /.*/", "/a\\b / & /.*/", "/a(?=bc)/ & /.*/", "/a(?=b)./ & /.*/",
+              "/(?<=x)a/ & /a/", "/.(?<=a)b/ & /.*/", "/^a$/ & /a/", "/a$/ & /a\\n?/", "/(?=ab)a./ & /.*/"]:
+        show_prog(t, subj=["xab", "ab", "a b", "abc"])
+    out("== LIMIT backreferences")
+    show_prog("/<${/([a-z]+)\\1/ & /[a-z]+/}>/", subj=["<abab>", "<aba>"])
+    show_prog("/(?i)<${/([a-z]+)\\1/ & /[a-z]+/}>/", subj=["<abab>"])
+    show_prog("/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/", subj=["aA"])
+    out("  (([a-z])\\1 is a finite language, 26 members; the form refuses it by SYNTAX, not by language)")
+    out("== LIMIT minus-i-over-result (NOT RULED): an explicit -i over a result")
+    show_prog("/(?-i)${C}/", {"prog": {}}, {"C": ("prog", "/[a-z]x/ & /ax/")}, subj=["ax", "AX"])
+    show_prog("/(?-i)${C}/", {"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /ax/")}, subj=["ax", "AX"])
+    show_prog("/(?-i)${C}/", {"lib": {"i": True}}, {"C": ("lib", "/[a-z]x/ & /Ax/")}, subj=["ax", "Ax"])
+    out("== LIMIT the mark of a product edge (NOT RULED, found here): the left side's mark decides")
+    show_prog("/(?i)${/[a-z]x/ & /(?-i)[a-z]x/}/", subj=["AX", "ax"])
+    show_prog("/(?i)${/(?-i)[a-z]x/ & /[a-z]x/}/", subj=["AX", "ax"])
+    out("== LIMIT an own flag on a lookahead inside an & operand does not survive widening (the lookahead is evaluated)")
+    show_prog("/(?i)${/x(?-i:(?!ab)).. / & /x.*/}/", subj=["xab ", "xAb "])
+    out("== LIMIT a mixed set of values under i (regex text and a result side by side)")
+    show_prog("/(?i)${[/x(?!ab)../, /y(?!ab)../ & /y.*/]}/", subj=["xab", "yab", "XAB", "YAB"])
+    out("== LIMIT holes whose value is several patterns: one alternation, array order = priority")
+    show_prog("/<${[/a/, /ab/]}/", subj=["<ab"])
+    show_prog("/<${[/ab/, /a/]}/", subj=["<ab"])
+    out("== LIMIT readability of evaluated text (state elimination)")
+    for t in ["/[abAB]{2}/ & ~/ab/", "/(?i)${/[abAB]{2}/ & ~/ab/}/", "/\\d+/ & ~/7\\d*/", "/[a-z]+/ & /b.*/", "/\\d+/ & <100",
+              "/x(?!ab)../ & /x.*/", "/(?:[a-z]+ )+/ & ~/.*foo.*/"]:
+        env, f = make_env({}, {})
+        P = Program(env, t, f)
+        txt = Printer().text(P.region)
+        out("  %s  ->  %s   (%d chars, %d NFA states)" % (t, txt, len(txt), len(P.nfa.E)))
+
+
+def limit_unicode():
+    out("== LIMIT case beyond ASCII: widening = closure under the place's case relation")
+    p = p2()
+    K, S = "K", "ſ"
+    for mode in ("ascii", "ucp", "restrict"):
+        FOLD["mode"] = mode
+        env, f = make_env({}, {})
+        P = Program(env, "/(?i)${/k/ & /[a-z]/}/", f)
+        P2_ = Program(env, "/(?i)${/s/ & /s/}/", f)
+        out("  fold %-8s: /(?i)${/k/ & /[a-z]/}/ on KELVIN SIGN %s, on K %s; /(?i)${/s/ & /s/}/ on LONG S %s" % (
+            mode, P.whole(K), P.whole("K"), P2_.whole(S)))
+    FOLD["mode"] = "ascii"
+    for pat, opts, nm in (("(?i)k", 0, "8-bit"), ("(?i)k", p.UTF, "UTF"), ("(?i)k", p.UTF | UCP, "UTF+UCP"),
+                          ("(?i)(?r)k", p.UTF | UCP, "UTF+UCP (?r)"), ("(?i)s", p.UTF | UCP, "UTF+UCP"),
+                          ("(?i)(?r)s", p.UTF | UCP, "UTF+UCP (?r)")):
+        try:
+            Q = P2Pat(pat, opts)
+            t = K if "k" in pat else S
+            out("  libpcre2 %-14s %-10s on %s: %s" % (nm, pat, "KELVIN SIGN" if t == K else "LONG S", Q.whole(t)))
+        except Exception as ex:
+            out("  libpcre2 %s %s: %s" % (nm, pat, ex))
+
+
+# ======================================================================
+# 13. Sabotage: one planted defect per check; a check that cannot fail is no check
+# ======================================================================
+SAB_EXPECT = {
+    "nowiden": "RULED", "widenown": "RULED", "prodorder": "DIFF2 searched", "lookbox": "RULED",
+    "compnoflip": "RULED", "emptyiter": "DIFF1 pcre2", "elimlazy": "ROUNDTRIP2 priority (hand)",
+    "printflag": "ROUNDTRIP1", "detnoeps": "DIFF1 dfa", "minterm": "RULED",
+}
+
+
+def run_sabotage():
+    import subprocess
+    out("== SABOTAGE: each plant must turn its check red")
+    caught = 0
+    for name, want in SAB_EXPECT.items():
+        envv = dict(os.environ, PGRAPH_SABOTAGE=name)
+        r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "quick"], env=envv,
+                           capture_output=True, text=True, timeout=1800)
+        fails = [l[len("  FAIL "):] for l in r.stdout.splitlines() if l.startswith("  FAIL ")]
+        hit = any(f.startswith(want) for f in fails)
+        caught += hit
+        out("  %-11s (%s) -> %s; red checks %d, first: %s" % (name, SABOTAGES[name], "CAUGHT by " + want if hit else "NOT CAUGHT",
+                                                             len(fails), fails[0][:90] if fails else "-"))
+        check("SABOTAGE " + name, hit and r.returncode != 0)
+    out("SABOTAGE: %d of %d caught" % (caught, len(SAB_EXPECT)))
+
+
+def main():
+    mode = sys.argv[1] if len(sys.argv) > 1 else "all"
+    t0 = time.time()
+    out("pgraph.py (lane predgraph1 spike) mode=%s sabotage=%s seeds 1130/2/3/4" % (mode, SAB or "none"))
+    test_premise()
+    test_ruled()
+    test_roundtrip_spelling()
+    big = mode == "all"
+    test_diff_regex(1130, 300 if big else 120)
+    test_diff_and(2, 150 if big else 60)
+    test_diff_widen(3, 150 if big else 60)
+    test_roundtrip_text(4, 150 if big else 60)
+    if big:
+        limit_growth()
+        limit_cases()
+        limit_unicode()
+        run_sabotage()
+    out("elapsed %.0f s" % (time.time() - t0))
+    if FAILS:
+        out("RESULT: FAIL (%d): %s" % (len(FAILS), "; ".join(FAILS[:12])))
+        sys.exit(1)
+    out("RESULT: PASS")
+
+
+if __name__ == "__main__":
+    main()
