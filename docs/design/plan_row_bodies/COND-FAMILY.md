@@ -14758,3 +14758,17 @@ it out statically": the manager's reading, a compile error when no finite enumer
 inside the braces is a compile error for now" and "The underscore where a body writes an exact count is a compile
 error". The naming set (casing, value/filter names, one name per operation, argument order, shadowing, capture names)
 is still asked.
+
+### 2026-12-01 OWNER RULING — naming-pass: adopt the set
+tags: lib/search/starts-with lib/modifiers/length lib/strings/strlen lib/structural/sort lib/structural/sorted lib/counting/occurs lib/structural/capture
+Asked (r138 S-33..S-37, S-39; the naming set, as put): (1) name casing: multiword provided names are lowercase words
+joined by an underscore (`starts_with`, `ends_with`, `upper_start`, `length_sorted`); (2) value vs filter names: the
+filter takes the bare name (`length(<=20)`), the value adds `_of`, as `weekday_of` already does (`length_of($y)`
+replacing `strlen`, `left_of(x, n)`; `prefix_in` respelled by the same rule); (3) one name per operation (`sort`,
+`unique`; `sorted`/`distinct` dropped), `@` at the call showing the array (sort's two forms, answered the same day);
+(4) argument order: the thing acted on first, then what is tested, then the count (`exactly(@d, S, 2)`; his example
+`occurs.exactly(2, @d, "7")` had the count first, its position a placeholder); (5) `rx` as a parameter name: users may
+shadow any name, the inner one winning (ordinary scoping); the documents' examples use `x`; (6) capture names stay
+strings (`capture("year")`), the one sentence calling a parameter name a string fixed; (7) braces and the underscore:
+ruled separately (brace-count-underscore). His words, verbatim: "Adopt the set"
+Class: RULING (every line).
