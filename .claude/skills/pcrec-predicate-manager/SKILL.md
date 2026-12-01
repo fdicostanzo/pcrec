@@ -13,7 +13,7 @@ integrator is the **pcrec manager session ("main")**, which merges your branch, 
 decision log, and owns every line of product code.
 
 The work is **DESIGN ONLY**. No product code exists for the language and none is written until Frank
-gives a build go in his own words; the first-build-engine ruling (owner, 2026-11-30, P-50): "you specify the needs and then main actually does the integrated build into the pcrec side. only things that are particular to predicate work would be built in this lane. in that sense, main might not agree with your priority list." So shared blocks are specified here (needs + tests, never a schedule) and built by main (architecture note first, `pcrec-architect`; `docs/dev/guide/architecture.md`), and main owns the order; a predicate-particular block may be built in a predicate lane only after his explicit build go.
+gives a build go in his own words; the owner's build-ownership PROPOSAL inside the first-build-engine entry (2026-11-30, P-50; the RULING there is (b), the engine choice): "you specify the needs and then main actually does the integrated build into the pcrec side. only things that are particular to predicate work would be built in this lane. in that sense, main might not agree with your priority list." So shared blocks are specified here (needs + tests, never a schedule) and built by main (architecture note first, `pcrec-architect`; `docs/dev/guide/architecture.md`), and main owns the order; a predicate-particular block may be built in a predicate lane only after his explicit build go.
 
 ## 0. Scope, ownership, the channel (binding)
 
