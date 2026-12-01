@@ -14733,3 +14733,28 @@ restrictions share one namespace (name prefixes such as `engine.vm` at the namin
 the VM for one build (alternative: "the command line wins"). His words, verbatim: "restriction-word-and-home: agree
 with lean in full"
 Class: RULING (every point). The command-line half is main's surface (its flags): relayed to main as a requirement.
+
+### 2026-12-01 OWNER QUESTIONS + RULING — sort's two forms; a computed count; brace-count-underscore: adopt (`_` the unspecified count value everywhere a count is taken)
+tags: lib/structural/sort core/patterns/quantifiers/braces core/holes/count core/operators/bindings/unspecified lib/control/when
+His questions on the naming set, verbatim: "1. So sort would take either a pattern array or a label array?
+2. how would
+B ... A{when((length(B): <10), length(B), _)}
+work?" The manager answered: (1) one `sort`, two forms by the argument (a pattern array at compile time reorders
+alternatives, a priority change; a label's array `@x` at match time), his "each operation in a compile-time and a
+run-time form"; `sort` under construction. (2) `length(B)` is the filter, the value is `length_of($b)` with B labelled;
+`when` is a pattern conditional; `_` meant nothing as a branch; a count from a match-time value works because `<10`
+makes it finite; rewrite `[b = B] ... "-" ... when((length_of($b): <10), A{length_of($b)}, A*)`, simulated (python3 -I,
+B = `/\w+/`, A = `/x/`, B greedy and backtracking): WHOLE `ab-xx` holds, `ab-x` fails, `ab-xxx` fails,
+`abcdefghijk-` holds, `abcdefghijk-xxxxx` holds; SEARCHED `q ab-xxx` `ab-xx` at 2; FIND-ALL `ab-xx c-x dd-x` `ab-xx` at
+0, `c-x` at 6, `d-x` at 11; a brace count from a match-time read is a reading, not ruled. His words, verbatim: "That's
+fine for my example, (it will fail if it can't figure it out statically), but the question was more 1. would I ever
+need to put the _ in count position 2. could I put the _ in count form ?" Asked (brace-count-underscore): `_` is the
+"unspecified" count value everywhere a count is taken (braces at the language level, the repeat call, count holes):
+`A{3,_}` = PCRE's `A{3,}` (kept as the shorthand), `A{_,5}` 0 to 5, `A{_}` an exact count left unspecified = any count
+`{_,_}` = `{0,}` = `A*` (changing the reading that `_` as an exact count is an error); inside `/.../` braces stay PCRE
+text, `_` only through a hole. His words, verbatim: "brace-count-underscore: adopt"
+Class: RULING (brace-count-underscore) + OBSERVATION (a count from a match-time value: "it will fail if it can't figure
+it out statically": the manager's reading, a compile error when no finite enumeration is found). Supersedes "`_`
+inside the braces is a compile error for now" and "The underscore where a body writes an exact count is a compile
+error". The naming set (casing, value/filter names, one name per operation, argument order, shadowing, capture names)
+is still asked.
