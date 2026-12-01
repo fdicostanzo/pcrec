@@ -14576,3 +14576,22 @@ The manager's readings: (a) "it frees .. / but we need a seq operator" read as: 
 numerals, like the comparisons (so `04` is not in `range(2, 10, 2)`). Run (python3 -I, by enumeration):
 `/\d+/ & range(2, 10, 2)` is the set 2 4 6 8 10: WHOLE `8` holds, `10` holds, `7` fails, `04` fails; SEARCHED
 `x13 6` `6` at 4; FIND-ALL `10 3 04 12` `10` at 0, `4` at 6, `2` at 9.
+
+### 2026-12-01 OWNER RULING — dotdot-is-sequence: `..` IS the sequence operator; range-step: the step is a fixed "run"; range over positive integers; other numbers as strings
+tags: core/patterns/sequence lib/sets/between core/values/comparisons core/values/number-domain
+Asked: dotdot-is-sequence (read "it frees `..`" + "we need a seq operator" as `..` the sequence operator, e.g.
+`year .. "-" .. month`); range-step (the optional third argument the step; a run-time step?). His words, verbatim:
+"range: step is not run time. I mean run like "rise and run". I'd say range is limited to positive integers.
+Numbers: any more sophisticated numbers, should we use, would be "-6"
+range(/5/, "8") odd but legal
+dotdot-is-sequence: use .. as sequence operator. Ranges will be less common so range() is fine. Seq is a common
+operation. Using .. as seq is unobtrusive and looks nice."
+Class: RULING. (1) `..` is the sequence operator, replacing the placeholder `SEQ` everywhere (his spelling, given as a
+ruling with his reason: "Seq is a common operation. Using .. as seq is unobtrusive and looks nice"). (2) `range`'s
+third argument is the step ("run" as in rise and run), a compile-time constant. (3) `range` is limited to positive
+integers. (4) Any more sophisticated number (negative, decimal, ...) is written as a string, `"-6"`. (5)
+`range(/5/, "8")` is legal (`5`, `"5"`, `/5/` identical).
+The manager's readings (to test at the fold): (a) "positive integers": whether 0 is in range's domain (the number
+domain is the canonical numerals, 0 included) is read as INCLUDED unless he says otherwise (`range(0, 9)` the digits),
+told; (b) each `range` argument must be a SINGLE one-string value known at compile time (`range(/[57]/, 8)` a compile
+error); (c) `..` is one token, longest match, so `date.year..month` is `date.year .. month`; spacing optional.
