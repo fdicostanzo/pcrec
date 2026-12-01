@@ -1,0 +1,8 @@
+(?<=ba)c|ba[cd]                cases=  7737 wrong=    0 states=(8, 5) minwit=-
+ba[cd]|(?<=ba)c                cases=  7737 wrong=    0 states=(8, 5) minwit=-
+(?<=ba)d|ba[cd]                cases=  7737 wrong=    0 states=(8, 5) minwit=-
+ba[dc]|(?<=ba)d                cases=  7737 wrong=    0 states=(8, 5) minwit=-
+(?<!ba)c|ba[cd]                cases=  7737 wrong=    0 states=(8, 5) minwit=-
+(?<=b)ac|b?a[bc]               cases=  2005 wrong=    0 states=(7, 4) minwit=-
+(?<=ab)c|b[cd]                 cases=  7737 wrong=    0 states=(8, 4) minwit=-
+TOTAL site=whole gen=exh cases=48427 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} whole=inside

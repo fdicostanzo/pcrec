@@ -1,0 +1,5 @@
+bar(?=baz)                     cases=  7737 wrong=    0 states=(4, 1) minwit=-
+(?<=foo)bar                    cases= 22461 wrong=    0 states=(7, 4) minwit=-
+x(?!ab)..                      cases=  2005 wrong=    0 states=(5, 5) minwit=-
+(?<=fo|o)ba?r                  cases= 22461 wrong=    0 states=(5, 4) minwit=-
+TOTAL site=whole gen=exh cases=54664 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} whole=inside

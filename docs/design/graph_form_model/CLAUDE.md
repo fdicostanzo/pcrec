@@ -15,13 +15,27 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   machines into explicit DFAs, Moore-minimizes them (the twin a labelled transition `SW`) and answers from the
   minimized tables only; plants `twin=rep`, `switch=all`, `fkey=truth`; `count=1` for growth sweeps.
   `BORACLE=<path> python3 -I gfmin.py POOL MAXLEN k=v ...` (header lists the options).
+- `seeds.py` — rev 3 (adopted from r133's SEEDS critic, lane graphdesign4): drives the machine-entry sites the
+  pool drivers never reach: `site=adfa` (match-here, `PCRE2_ANCHORED`), `site=nedfa` (find-all retry,
+  `ANCHORED|NOTEMPTY_ATSTART`), `site=search` (+ rev 3's `cover=`/`revend=` decline forms), `site=whole`
+  (`(?:P)\z`, `ANCHORED|ENDANCHORED`); plants `ne=zero`, `deadgate=s0`, `cover=plant|primed`,
+  `revend=plant|primed`, `whole=post` (header lists them). `gen=exh` every from, or `gen=rand n= len= seed=`.
+  `BORACLE2=<path> python3 -I -B seeds.py POOL site=.. k=v ...` plus gfmodel's rule options.
+- `proj.py` — rev 3 (adopted unchanged from r133's SEEDS critic): 3.2 item 4's projection and 3.6's priming rows
+  built literally at the three PRIME sites; `BORACLE2=<path> python3 -I -B proj.py POOL site=.. proj=exact|off1|noany`.
+- `boracle2.c` — `boracle.c` plus option letters (A anchored, N notempty-at-start, E end-anchored); build it into
+  your scratch dir like `boracle.c`, never here. Rev 3's runs: the `BORACLE2`/`BORACLE` env vars point at them.
 - `boracle.c` — the batch libpcre2 oracle; build it into your scratch dir
   (`gcc -O1 -o $PCREC_TMPDIR/scratch/<lane>/boracle boracle.c -lpcre2-8`), never here.
 - `*.txt` — the pattern pools (r126's: all1 named+constructed, wide, all2 the 97-pattern pool, rand1
   gen.py seed 7, unb unbounded bodies; rev 2's: a1 r129 REVSIM's 7 twin witnesses, growth the RESOLVE
-  growth families for `count=1`).
+  growth families for `count=1`; rev 3's: w1 r133's SEEDS-1 witnesses, long r133's long-reach pool, w_seeds2,
+  w_whole, w_sites the rev 3 fix witnesses).
 - `out/` — the runs graph_form.md rev 1 cites (option sets in each file's TOTAL line) and rev 2's (`*_rev2.out`,
-  `*_plant_*.out`, `a1_unminimized.out`, `growth_switch_*.out`; commands in rev 2's REVISION 2 block).
+  `*_plant_*.out`, `a1_unminimized.out`, `growth_switch_*.out`; commands in rev 2's REVISION 2 block); `out/rev3/` rev 3's (`rev3_*` the fixed rules
+  at every site, `plant_*`/`premise_*` the plants and premise runs, `fix_*`/`witness_*` the witness pools,
+  `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control; commands in
+  graph_form.md's REVISION 3 block).
 
 ## Rules
 

@@ -1,0 +1,5 @@
+a|ab                           cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?:a|ab)(?!ab)                 cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?:a|ab)(?=b)b                 cases=  2005 wrong=    0 states=(4, 4) minwit=-
+a(?=b)|ab                      cases=  2005 wrong=    0 states=(3, 3) minwit=-
+TOTAL site=whole gen=exh cases=8020 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} whole=inside
