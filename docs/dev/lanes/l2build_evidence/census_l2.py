@@ -91,9 +91,33 @@ BEHIND_SP = [b"(*non_atomic_positive_lookbehind:", b"(*positive_lookbehind:", b"
 LOOKAHEAD_RE = re.compile(rb"\(\?=|\(\*pla:|\(\*positive_lookahead:|\(\?\*|\(\*napla:|\(\*non_atomic_positive_lookahead:")
 
 
+CALLOUT_RE = re.compile(rb"\(\?C(?:[0-9]*|\"[^\"]*\"|'[^']*'|`[^`]*`|\{[^}]*\})\)")
+UNROLL_RE = re.compile(rb"\{([1-4])\}")
+
+
+def unroll(p):
+    """`(?:G){n}` (n <= 4, G holding no capturing group and no backreference) as `(?:G)` written n times: the same
+    language, and each copy's positions spellable one by one (a counted group's narrowing is not)."""
+    i = 0
+    while True:
+        j = p.find(b"(?:", i)
+        if j < 0:
+            return p
+        e = E1.group_end(p, j)
+        m = UNROLL_RE.match(p, e)
+        body = p[j + 3:e - 1]
+        if m and not re.search(rb"\((?!\?)|\\[1-9gk]|\(\?P?<[A-Za-z]|\(\?'", body):
+            p = p[:j] + p[j:e] * int(m.group(1)) + p[m.end():]
+            i = j + 3
+            continue
+        i = j + 3
+
+
 def normalize(p):
     """The alternative positive-lookaround spellings as `(?=` / `(?<=`,
-    outside classes and escapes."""
+    outside classes and escapes; callouts (zero-width, no byte) deleted; small counted
+    non-capturing groups unrolled (`unroll`)."""
+    p = CALLOUT_RE.sub(b"", p)
     out = bytearray(); i = 0
     while i < len(p):
         c = p[i:i + 1]
@@ -110,7 +134,10 @@ def normalize(p):
                 out += to; i += len(sp); hit = True; break
         if not hit:
             out += c; i += 1
-    return bytes(out)
+    try:
+        return unroll(bytes(out))
+    except Exception:
+        return bytes(out)
 
 
 def look_spans(p):
@@ -238,6 +265,8 @@ def facts(pcrec, pat, route=()):
             continue
         if sec == "facts" and len(x) > 6:
             rows[x[1]] = x[6]
+            if len(x) > 7:
+                rows["why:" + x[1]] = x[7]
         elif len(x) >= 3 and x[1].startswith("RX_"):
             rows[x[1]] = x[2]
     return rows
@@ -326,7 +355,8 @@ def width_max(rows):
 def obs(rows):
     if rows is None:
         return None
-    return (rows.get("req_whole_run"), rows.get("req_landmark_maxoff"), rows.get("req_byte"))
+    return (rows.get("req_whole_run"), rows.get("req_landmark_maxoff"), rows.get("req_byte"),
+            rows.get("why:req_whole_run"))
 
 
 def one(args):
@@ -354,6 +384,12 @@ def one(args):
     rec["m"] = m
     if bf is None:
         rec["refused"] = True; return rec
+    if not m["rg"]:
+        # §14.4 L2: both of L2's changes read the root's right guard (AHEAD's `when`, BACK's `++ rg`
+        # clause); with none, every route keeps the base's run, K and extent.
+        rec["pred"] = {r: ("=",) + tuple((rec["obs_base"][r] or (None, None, None))[:3]) for r in ROUTES}
+        rec["ties"] = set(); rec["nomove"] = True
+        return rec
     cs = consumed_spelling(np_, m["narrowed"])
     cf_ = facts(base, cs)
     if cf_ is None:
@@ -362,7 +398,10 @@ def one(args):
     if best == "mask":
         rec["abstain"] = "masked run"; return rec
     best_k = kval(cf_.get("req_landmark_maxoff")) if best else "none"
-    maxw = maxw_model(np_, 0, len(np_))
+    try:
+        maxw = maxw_model(np_, 0, len(np_))
+    except ABSTAINS as e:
+        rec["abstain"] = str(e); return rec
     wf = width_max(bf)
     if wf != "?" and wf != maxw:
         rec["abstain"] = "width model disagrees with the width fact"; return rec
@@ -377,9 +416,32 @@ def one(args):
     return rec
 
 
+def fmtp(p):
+    if p is None:
+        return "none"
+    if p[0] == "=":
+        return "base(%s@%s)" % (p[1], p[2])
+    return "%s@%s ext%s" % (L3.spell(p[0]).decode("latin-1"), p[1], p[2])
+
+
+def ext_explains(r, rt):
+    """The subject's run is the base's run with the model's right guard appended (at the base's K): AHEAD's
+    `tail ++ rg` where the base run IS the tail the walk read (a tail the model's own reading stops short of)."""
+    m = r.get("m") or {}
+    b, s = r["obs_base"][rt], r["obs_subj"][rt]
+    if not m.get("rg") or not b or not s:
+        return False
+    bs, ss = parse_sets(b[0]), parse_sets(s[0])
+    if bs in (None, "mask") or ss in (None, "mask") or not bs:
+        return False
+    return ss == (bs + [frozenset(x) for x in m["rg"]])[:STORE] and kval(b[1]) == kval(s[1])
+
+
 def pred_equals(p, o):
     """Does the model's prediction equal an observation (run sets and K)?"""
     run, k, _ = o[0], o[1], o[2]
+    if p is not None and p[0] == "=":
+        return (p[1], p[2]) == (run, k)
     if p is None:
         return run in (None, "none")
     ps = parse_sets(run)
@@ -390,8 +452,8 @@ def pred_equals(p, o):
 
 def extent_ok(p, o):
     """req_byte lies in a consumed position's set (or the extent is empty)."""
-    if p is None:
-        return True
+    if p is None or p[0] == "=":
+        return True if p is None else p[3] == o[2]
     lo, hi = p[2]
     rb = o[2]
     if lo >= hi:
@@ -439,7 +501,7 @@ def check_expect(base):
             bad += not ok
             if not ok:
                 lines.append("  EXPECT %-24s %-7s DIFF want %s K %s, model %s" % (
-                    pat.decode(), route, run, k, "none" if p is None else (L3.spell(p[0]).decode(), p[1])))
+                    pat.decode(), route, run, k, fmtp(p)))
         lines.append("  EXPECT %-24s checked over %d routes" % (pat.decode(), len(want)))
     return lines, bad
 
@@ -487,8 +549,7 @@ def main():
         p = r["pred"]["default"]; pv = r["pred"]["vm"]
         lines.append("  MOVER [%s] %s routes=%s base=%s pred(fwd)=%s pred(nofwd)=%s" % (
             r["srcs"][0][-48:], esc(r["pat"]), ",".join(r["pmoved"]), r["obs_base"]["default"][:2],
-            "none" if p is None else "%s@%s ext%s" % (L3.spell(p[0]).decode("latin-1"), p[1], p[2]),
-            "none" if pv is None else "%s@%s ext%s" % (L3.spell(pv[0]).decode("latin-1"), pv[1], pv[2])))
+            fmtp(p), fmtp(pv)))
     for r in sorted(tied, key=lambda r: r["srcs"][0]):
         lines.append("  TIE [%s] %s routes=%s" % (r["srcs"][0][-48:], esc(r["pat"]), ",".join(sorted(r["ties"]))))
     ab = {}
@@ -513,13 +574,20 @@ def main():
         unpred = [r for r in obsm if r["pat"] not in pm]
         unobs = [r for r in movers if r["pat"] not in om]
         lines.append("  observed but not predicted: %d" % len(unpred))
+        nexp = 0
         for r in unpred:
             why = r.get("abstain") or r.get("kind") or ("tie" if r.get("ties") else "read")
-            lines.append("    UNPREDICTED [%s] %s model=%s routes=%s base=%s subj=%s" % (
-                r["srcs"][0][-48:], esc(r["pat"]), why, ",".join(omoves(r)), r["obs_base"]["default"],
+            dead = why == "dead" and all((r["obs_base"][rt] or (0,) * 4)[3] == "dead" == (r["obs_subj"][rt] or (0,) * 4)[3]
+                                         for rt in omoves(r))
+            tag = "EXPLAINED-DEAD" if dead else "UNPREDICTED"
+            lines.append("    %s [%s] %s model=%s routes=%s base=%s subj=%s" % (
+                tag, r["srcs"][0][-48:], esc(r["pat"]), why, ",".join(omoves(r)), r["obs_base"]["default"],
                 r["obs_subj"]["default"]))
-            if why == "read":
+            if dead:
+                nexp += 1   # facts_listing §4.1.3¶4a: a dead run lists `dead`; its value is free to move
+            else:
                 sdis += 1
+        lines.append("  of which explained by the `dead` clause (the why stays `dead` on every moved route): %d" % nexp)
         lines.append("  predicted but not observed: %d" % len(unobs))
         for r in unobs:
             sdis += 1
@@ -534,11 +602,15 @@ def main():
                 if o is None:
                     continue
                 if not pred_equals(r["pred"][rt], o) or not extent_ok(r["pred"][rt], o):
+                    if ext_explains(r, rt):
+                        lines.append("    ROW-EXT [%s] %s %s model=%s subj=%s (base run ++ rg at the base K)" % (
+                            r["srcs"][0][-48:], esc(r["pat"]), rt, fmtp(r["pred"][rt]), o))
+                        continue
                     rowdis += 1
                     p = r["pred"][rt]
                     lines.append("    ROW-DIFF [%s] %s %s model=%s subj=%s" % (
                         r["srcs"][0][-48:], esc(r["pat"]), rt,
-                        "none" if p is None else "%s@%s ext%s" % (L3.spell(p[0]).decode("latin-1"), p[1], p[2]), o))
+                        fmtp(p), o))
         lines.append("  read rows where the model and the subject differ (run/K/extent): %d" % rowdis)
         sdis += rowdis
         lines.append("  REPORTED columns of the observed movers (MODEL-3; not compared):")

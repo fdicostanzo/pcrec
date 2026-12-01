@@ -801,3 +801,11 @@ tests/lookaround/d27_l3/l3d27_witnesses.rxt:13269	--features lookaround --engine
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:13573	--features lookaround --engine=vm	61283f3c3d62612962
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:13927	--features lookaround --engine=vm	622a283f3c3d61622963
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:14143	--features lookaround --engine=vm	283f3c3d616229283f3c3d62622961
+# lane l2build (2026-12-01): +6 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
+# presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
+tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
+tests/litscan/spanarms.rxt:3482	--features all --encoding=byte --engine=vm	5b612d7a5d3f5b612d7a5d61283f3d626329
+tests/litscan/spanarms.rxt:3533	--features all --encoding=byte --engine=vm	5b302d395d3f78797a283f3d61626329
+tests/litscan/spanarms.rxt:3608	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
+tests/litscan/spanarms.rxt:3787	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
+tests/litscan/spanarms.rxt:3824	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529

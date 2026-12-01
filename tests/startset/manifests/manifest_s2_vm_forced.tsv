@@ -5177,3 +5177,17 @@ tests/memfn/span_seed.rxt:886		5b612d665d7b32357d
 tests/memfn/span_seed.rxt:918		5b612d665d7b33327d
 tests/memfn/span_seed.rxt:957		5b412d5a612d7a302d395f2d5d7b31377d
 tests/memfn/span_seed.rxt:981		5b412d5a612d7a302d395f2d5d7b32357d
+# lane l2build (2026-12-01): +12 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
+# presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
+tests/litscan/presence_deny.rxt:1295	--features all --encoding=byte	617b32307d283f3d626262626262626262626262626262626262626229
+tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
+tests/litscan/spanarms.rxt:3101	--features all --encoding=byte	5b612d7a5d3f5b612d7a5d61283f3d626329
+tests/litscan/spanarms.rxt:3151	--features all --encoding=byte	5b302d395d3f78797a283f3d61626329
+tests/litscan/spanarms.rxt:3225	--features all --encoding=byte	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
+tests/litscan/spanarms.rxt:3401	--features all --encoding=byte	717a5c772a78283f3d797a29
+tests/litscan/spanarms.rxt:3437	--features all --encoding=byte	6974656d282a706c613a20646f6e6529
+tests/litscan/spanarms.rxt:3482	--features all --encoding=byte --engine=vm	5b612d7a5d3f5b612d7a5d61283f3d626329
+tests/litscan/spanarms.rxt:3533	--features all --encoding=byte --engine=vm	5b302d395d3f78797a283f3d61626329
+tests/litscan/spanarms.rxt:3608	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
+tests/litscan/spanarms.rxt:3787	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
+tests/litscan/spanarms.rxt:3824	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529

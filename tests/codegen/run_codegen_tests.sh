@@ -3778,10 +3778,13 @@ fi
 #   (1) `<PREFIX>_VM_RESEED` names the expected row on one witness per row,
 #       and is ABSENT where no hybrid prefilter exists (both directions of
 #       its IFF, match_api.md §6.3). Row 3's predicate reads the compile's
-#       byte-rate PRIOR, so its witnesses pin BOTH arms: ` (?=the)` is dense
-#       under `-e byte` (the built-in default prior) and NOT under `-e utf8`
-#       (no prior: NONE answers by cardinality, 1/256 for one byte), and
-#       `[a-z](?=the)` is dense under NONE (26/256);
+#       byte-rate PRIOR, so its witnesses pin BOTH arms: ` (?=[a-z][a-z])` is
+#       dense under `-e byte` (the built-in default prior) and NOT under
+#       `-e utf8` (no prior: NONE answers by cardinality, 1/256 for one byte),
+#       and `[a-z](?=[a-z][a-z])` is dense under NONE (26/256). The lookahead
+#       bodies are two classes, under the run floor, so span_arms L2 lists no
+#       run for them (RE-AIMED 2026-12-01, lane l2build: ` (?=the)` and
+#       `[a-z](?=the)` became `handoff` artifacts at L2, ` the` and `[a-z]the`);
 #   (2) an ADAPTIVE artifact's `<prefix>_search_run` carries TWO prefilter
 #       call sites (the entry and the retry's re-seed), the step-mode exit
 #       and the block's start; an EXACT clamp-free one and a DENIED
@@ -3867,9 +3870,9 @@ while IFS=';' read -r rs_name rs_pat rs_flags rs_want rs_calls_want rs_cal; do
 done <<'RSEOF'
 framed;(?<=a|é)x;-e utf8;adaptive;2;2 0 4 16 64
 frameless;(?<=é)x;-e utf8;adaptive;2;64 0 16 64 1024
-dense; (?=the);;adaptive-dense;2;1024 64 16 64 1024
-nonedense;[a-z](?=the);-e utf8;adaptive-dense;2;1024 64 16 64 1024
-nonesingle; (?=the);-e utf8;adaptive;2;64 0 16 64 1024
+dense; (?=[a-z][a-z]);;adaptive-dense;2;1024 64 16 64 1024
+nonedense;[a-z](?=[a-z][a-z]);-e utf8;adaptive-dense;2;1024 64 16 64 1024
+nonesingle; (?=[a-z][a-z]);-e utf8;adaptive;2;64 0 16 64 1024
 exact;(abc)d;;exact;1;
 exactclamp;a(b|c)+d;;exact;2;
 clamped;x*(?>a|ab)c|abcd;;clamped;2;
