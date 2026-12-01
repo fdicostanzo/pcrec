@@ -1598,3 +1598,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - graph_form.md rev 4 merged on main (bae396b09; K1-K4 + r135 text). Main: the last gate before it asks the owner for
   the build go. Seam check r137 launched (crit-gfdesign-pred5): the rev 3->4 diff, K1-K4, the full witness set,
   main's adopted predmodel.py and its plant.
+- r137 seam check: rev 4 MEETS the predicate needs for a build go (filed; P-65). DOC J1-J3 ride the first unit.
+  Graph-form review chain closed on the predicate side: r121, r123 (arch); r125, r130, r134, r136, r137 (design).
+  The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
+  default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
