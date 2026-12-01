@@ -54,7 +54,7 @@ Source: the ideas file item 7 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### `count` / `some` over a field reference   [parked/ideas/field-count]   parked 2026-11-19
-`count(^h)`, `some(^h)`: counting or testing over a field reference.
+`count(other(h))`, `some(other(h))`: counting or testing over a field reference.
 - The field reference is the paused sigil (parked/ideas/other-side-sigil); `some` and `count` over a condition stay
   (lib/counting/some, lib/counting/count).
 Trigger: a use of a field reference with real value beyond rejecting an empty loop (counting every setting, as in the
@@ -217,7 +217,7 @@ see: core/operators/bindings/label-omitted core/operators/bindings/call-forms co
 modes: n/a (parked: not in the language)
 
 ### A reference by the label mark, for users   [parked/ideas/reference-kind]   parked 2026-11-27
-A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `=date` or `=(=year)`.
+A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `<-date`.
 Trigger: a user macro that the declared reference (core/operators/bindings/reference) cannot write and the label mark can.
 Source: his label-kinds ruling and his param-reference ruling (the details entry).
 see: core/operators/bindings/label-kinds core/operators/bindings/reference core/holes/bare-condition/bound-condition
@@ -388,9 +388,9 @@ Source: the record, the owner's unset-in-hole ruling (details).
 modes: n/a (parked: not in the language)
 
 ### The other-side sigil   [parked/ideas/other-side-sigil]   parked 2026-11-19
-A mark before a label path meaning "this label, of the other side of the `&`" (placeholder `^h`), paused indefinitely by the owner.
+A mark before a label path meaning "this label, of the other side of the `&`" (placeholder `other(h)`; never `^`, the lookahead), paused indefinitely by the owner.
 Trigger: a use with "real value other than 'override a users own *'" (his words); rejecting the empty case of the
-  author's own `*` loop (`some(^h)`) is not one.
+  author's own `*` loop (`some(other(h))`) is not one.
 Source: the record, the field-reference entries and retire-paused (details).
 see: parked/ideas/field-count core/values/tuples
 modes: n/a (parked: not in the language)

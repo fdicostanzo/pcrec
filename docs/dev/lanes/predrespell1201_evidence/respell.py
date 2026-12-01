@@ -502,6 +502,9 @@ def piece_rxname(lines):
 
 def respell_line(line, ctx, state):
     """respell one line; state carries the prose-quote flag across lines of one paragraph."""
+    if '``@' in line:  # an empty subject span (``@7) is one empty span, not a double-backtick delimiter
+        out, ch = respell_line(line.replace('``@', '\x02@'), ctx, state)
+        return out.replace('\x02@', '``@'), ch
     out = []
     pos = 0
     changed = False

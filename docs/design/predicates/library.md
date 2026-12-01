@@ -385,8 +385,8 @@ WHOLE `abc` HOLDS, `ab` FAILS / SEARCHED `abcd` `abc`@0 / FIND-ALL `abcdefg` [`a
 needs: core/filters/and core/values/reads core/conditions/form/value-left core/values/metadata
 module: ?
 defined: language
-- `months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/,
-  /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]` (an array is an alternation;
+- `months := [mname = {/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/,
+  /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/}]` (an array is an alternation;
   the twelve names in calendar order); `months.mname.index` is a label path (the part label `mname` reached through
   `months`, core/labels/paths/label-reference), so the test is written in place (core/values/metadata; a value
   bound alone is a compile error: core/holes/bare-condition/bound-condition).
@@ -494,7 +494,7 @@ defined: language
 - A check of the whole text: `J & C & occurrences(M)` matched WHOLE, a parse J of the whole text, a check C on it, M's matches read through the hit list; no `fail` piece is needed. Its SEARCHED shape (each match of M reported as a match of the program) has no ruled spelling.
 WHOLE `1a2` HOLDS, `12` HOLDS, `1` FAILS / SEARCHED `x1y2` `x1y2`@0 / FIND-ALL `1 2 x 3` [`1 2 x 3`@0] (`occurrences(/\d+/, min := 2)`)
 Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[hits = occurrences(/\d+/)] & (hits.hit: <5)`)
-Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[hits = occurrences(/\d+/)] & occurs.none(@hits.hit, >= 5)`)
+Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[hits = occurrences(/\d+/)] & !some(@hits.hit, >= 5)`)
 The argument's group, through the hit: WHOLE `a1b3` HOLDS, `a3b1` HOLDS, `ab` FAILS / SEARCHED `x1 3` `x1 3`@0 / FIND-ALL `a3 b1 3` [`a3 b1 3`@0] (`occurrences(/(?<n>\d+)/) & (occurrences.hit.n: "3")`)
 The argument's group, `hit` skipped: modes: a compile error (`occurrences(/(?<n>\d+)/) & (occurrences.n: "3")`: `occurrences.n`: an `n` sits behind a gate, which is never skipped: `hit`, the group exactly around the hole, is the label on that use (group-over-hole) and the list under it opens one step (list-over-label): write `occurrences.hit.n`, the line "The argument's group, through the hit")
 
@@ -511,7 +511,7 @@ defined: language
   is the whole subject.
 - "Every hit under 100": `1234` FAILS (hits [`1234`]), `12 34` HOLDS, `12 345` FAILS, `x300 12` FAILS. Written as a
   group question on the array of `hit`, one setting per hit, the call labelled: `[h = hits(/\d+/)] &
-  occurs.none(@h.hit, >= 100)` (a reading; core/labels/paths/call-prefix).
+  !some(@h.hit, >= 100)` (a reading; core/labels/paths/call-prefix).
 - The body's `hit` is the label-only group: a label and no capture (helper-captures: lib/search/occurrences). It is
   the spot the body labels, and the list under it passes the argument's labels on through it (`hits.hit.g`;
   hits-through-hit, the manager's call; lib/convention/argument-labels). A group written in the argument in place is the
@@ -664,7 +664,7 @@ defined: language (`some(@d, S) := at_least(@d, S, 1)`)
 WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8] (`/(?:(?<d>\d),)+/ & some(@d, "7")`)
 
 ### count   [lib/counting/count]   ruled 2026-12-01
-`count(@d, S)` is the number of settings of d in S, `count(@d)` of all settings: a canonical numeral for the comparisons; refused only over the budget, naming `occurs`.
+`count(@d, S)` is the number of settings of d in S, `count(@d)` of all settings: a canonical numeral for the comparisons; refused only over the budget, naming `exactly`.
 needs: lib/counting/some core/values/comparisons
 module: pcrec
 defined: native (a count over a name's array of settings; no expression of the language counts them)
@@ -726,11 +726,11 @@ No pass, the item form: WHOLE `x` HOLDS, `7,x` HOLDS / SEARCHED `-x` `x`@1 / FIN
 needs: lib/builtin/enumerate core/holes/class
 module: ?
 defined: native (a function over an array's members; no expression of the language walks an array)
-- "None of these" is written with it: `[^${join(c)}]`, c := [x, y], is `[^xy]` (several values in `[^${c}]` stay
+- "None of these" is written with it: `[^${join(c)}]`, c := {"x", "y"}, is `[^xy]` (several values in `[^${c}]` stay
   the alternation of the class).
 - Joined parts stay reachable by their labels (`c.A`): stale beside "[ c = B(A) ] does not allow c.A"
   (core/labels/paths) unless join is ruled an exception; no printed line uses it. Ordered, fixed: `join`; ordered, repeated: `list_of`.
-WHOLE `ax` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`ab`@6] (`/a[^${join(c)}]/`, c := [x, y], is `a[^xy]`)
+WHOLE `ax` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`ab`@6] (`/a[^${join(c)}]/`, c := {"x", "y"}, is `a[^xy]`)
 
 ### left_of   [lib/strings/left]   reading 2026-12-01
 `left_of(x, n)` is the IMAGE: the first n characters of each string of x, applied to each enumerated string in enumerate's order.
@@ -846,7 +846,7 @@ defined: ?
 needs: lib/records/records lib/records/file-text
 module: ?
 defined: ?
-- Its use in the record: `file_literals("w.txt")[~starts_with("#") & length(<=20)]`, an array filtered by indexing.
+- Its use in the record: `file_literals("w.txt")[~starts_with("#") & length(<=20)]`, an array filtered by indexing: a third meaning of `[ ]` beside a position or a name (core/modules/map/access), unruled; its spelling settles with the body.
 
 ## The rx parts   [lib/rx]
 
@@ -882,7 +882,7 @@ defined: language
 - Several values make the count hole's copies: one copy per combination, first hole slowest (the lift's loop:
   core/arrays/lift), an illegal copy (min above max) removed; one array mentioned twice is independent per mention (`rx.repeat(rx.digit, n, math.add(n, 1))`).
   `max` unset names min's VALUE in each copy (the manager's reading, core/operators/bindings/call-forms): one
-  array count is exact per member, `rx.repeat(rx.digit, n)`, n := [2, 4], is `(?|\d{2,2}|\d{4,4})`.
+  array count is exact per member, `rx.repeat(rx.digit, n)`, n := {2, 4}, is `(?|\d{2,2}|\d{4,4})`.
 - An item's label passes on through the looped spot: a condition after the call reads the last item, a group
   question every item, through a label on the call (`[r = rx.repeat(/(?<a>\d)/, min := 1, max := _)]`, `r.a`); a part
   label written on the argument (`rx.repeat([a = rx.digit], min := 1, max := _)`, then `a`) is the caller's own, read bare
@@ -899,7 +899,7 @@ Every item, a group question: WHOLE `73` HOLDS, `33` FAILS / SEARCHED `x33 73` `
 - Plurals are one-line definitions over it: `digits := rx.repeat(rx.digit, min := 1, max := _)` is `\d+`.
 - The brace count `x{a,b}` is the same construct written as a postfix operator (core/patterns/quantifiers/braces);
   `rx.repeat` stays its named form (his ruling, brace-counts line 5); the lazy and possessive counts are the braces'.
-WHOLE `123` HOLDS, `1` FAILS / SEARCHED `12345` `12`@0 / FIND-ALL `12345 6` [`12`@0, `34`@2] (`rx.repeat(rx.digit, min := n, max := n)`, n := [2, 4], is `(?|\d{2,2}|\d{2,4}|\d{4,4})`: the copy (4,2) removed)
+WHOLE `123` HOLDS, `1` FAILS / SEARCHED `12345` `12`@0 / FIND-ALL `12345 6` [`12`@0, `34`@2] (`rx.repeat(rx.digit, min := n, max := n)`, n := {2, 4}, is `(?|\d{2,2}|\d{2,4}|\d{4,4})`: the copy (4,2) removed)
 
 ## Structural   [lib/structural]
 
@@ -1015,16 +1015,17 @@ defined: ?
 The `json` module's members, as the draft's JSONL example uses them.
 
 ### json.row, json.string   [lib/json/members]   under-construction 2026-11-23
-The `json` module provides `json.row(key, filter)` and `json.string`, the rx of a JSON string literal read as its raw text; neither body is ruled.
+The `json` module provides `json.row(->l, key, filter)` and `json.string`, the rx of a JSON string literal read as its raw text; neither body is ruled.
 see: core/operators/bindings/label-forward core/operators/bindings/label-in-argument core/labels/export/arguments
 module: json
 defined: ?
-- The example's use: `json.row("msg", json.string & contains("timeout"))`, rows joined by `&` in any key order.
+- The record example's use, written before the label argument: `json.row("msg", json.string & contains("timeout"))`;
+  with the one head, `json.row(->_, "msg", json.string & contains("timeout"))`; rows joined by `&` in any key order.
 - `json.string` reads the RAW literal (escapes not decoded); the decoding filter was cut (lib/modifiers/quoted).
 - A sketch with the label on the data (the manager's, run; module prefixes left out): `string(->l) :=
-  /"(?<:${l}>(?:[^"\\]|\\.)*)"/`, `number(l=)` and `literal(l=)` alike, `value(l=) := string(l=) | number(l=) |
-  literal(l=)`, the label forwarded (label-forward); `row(l=, k, f = anything) := /\{(?:${member_any},)*${ws}"${k}"
-  ${ws}:${ws}${value(l=) & (l: f)}${ws}(?:,${member_any})*\}/`, a member any member, `_=` its labels.
+  /"(?<:${l}>(?:[^"\\]|\\.)*)"/`, `number(->l)` and `literal(->l)` alike, `value(->l) := string(->l) | number(->l) |
+  literal(->l)`, the label forwarded (label-forward); `row(->l, k, f := anything) := /\{(?:${member_any},)*${ws}"${k}"
+  ${ws}:${ws}${value(->l) & (l: f)}${ws}(?:,${member_any})*\}/`, a member any member, `->_` its labels.
 - The label is set to the unquoted text, so the string `"3"` and the number `3` read alike (his string-label words:
   "the row() label arg would be set to the unquoted portion of the string").
 - A filter inside the argument and a test on the label agree in every mode (the line "A filter inside the argument";

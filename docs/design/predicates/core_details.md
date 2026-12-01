@@ -4383,6 +4383,19 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F20, the manager's dispositions): names the seven escapes of string-literals line 3.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the LABEL PARAMETER row became the SYMBOL row (`_=` the manager's spelling of his `B(_)`) and a LABEL REFERENCE row was added.
 
+## core/spellings/syntax-summary — Syntax summary
+slugs: statement-end ellipsis-sequence program-comments
+rulings:
+- 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
+- 2026-12-01 "ellipsis-sequence: let's do it." (record: "2026-12-01 OWNER RULING — ellipsis-sequence: `...` is the sequence operator; `..` a compile error (supersedes `..`)")
+- 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
+rejected:
+readings:
+- exceptions 1-6 are review r138's KEEP-DOCUMENT rows (S-57, S-52, S-53, S-54, S-55, S-56); 7 and 8 the label-only group and the `_` name rule its fold named; each cites its own piece's rulings — a gathering, no new meaning (lane predrespell1201)
+evidence: none (no matching involved; each form's runs are its piece's)
+history:
+- 2026-12-01 (lane predrespell1201): a new piece, the syntax summary review r138 asked for (S-52..S-57, the label-only group, `_` privacy, brace counts inside `/.../`).
+
 ## core/spellings/condition-parentheses — A condition keeps its parentheses
 slugs:
 rulings:

@@ -120,6 +120,7 @@ def counts(text):
     spans = []
     prose = []
     for line in text.split('\n'):
+        line = line.replace('``@', '\x02@')
         spans += [strip_rx(m.group(2)) for m in SPAN.finditer(line)]
         prose.append(SPAN.sub(' ', line))
     code = '\n'.join(spans)
@@ -138,7 +139,7 @@ def classify(path, reasons):
     out = []
     inq = False
     for ln, line in enumerate(open(path, encoding='utf-8'), 1):
-        line = line.rstrip('\n')
+        line = line.rstrip('\n').replace('``@', '\x02@')  # an empty subject span is not a delimiter
         if line.startswith('#') or not line.strip() or not line.startswith(' '):
             inq = False
         pos = 0
