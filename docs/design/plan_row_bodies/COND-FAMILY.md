@@ -14120,3 +14120,20 @@ answer (an explicit `i`/`-i` at a place would have changed a letter from the ope
 `own` mark stops it); none for a mark difference no flag acts on; in the warning family, suppressible. His words,
 verbatim: "Warning confirm"
 Class: RULING (confirm). Category 2 with and-edge-mark.
+
+### 2026-12-01 OWNER — case-free-class-mark: the rule must not depend on SPELLING
+tags: core/holes/flags core/principles/meaning-not-spelling core/filters/and
+Asked: case-free-class-mark (under an inline flag, is a class whose set is unchanged by case, `.` `\d` `[aA]`, marked
+`own` or `open`; lean: `open`, by the general rule "an edge is `own` only if the flag changes its set"). Witness
+(r125, both writers): `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`: holds if `.` is `open`, fails if `own`. His words,
+verbatim: "case-free-class-mark: my concern is spelling. The mark . is a class of (most) all characters. If I spell
+match all characters a different way do I get different behavior. What about [0-9] vs \d or  \w vs [a-zA-Z]. The rule
+should cover both."
+Class: REQUIREMENT (RULED as a constraint on the answer: equal sets must get equal marks, whatever the spelling); the
+choice itself is put back to him as a confirm. The manager's answer: the set rule meets it BY CONSTRUCTION (the mark
+reads the SET, not the spelling). RUN (python `re`, every code point, set under the flag vs under `i`): ASCII mode:
+`.` `[\s\S]` `[^\n]` `\d` `[0-9]` `\w` `[a-zA-Z0-9_]` `[a-zA-Z]` `[aA]` `[kK]` unchanged -> `open`; `[a-z]`, `a`
+change -> `own`. Unicode mode: `.` `[\s\S]` `[^\n]` `\d` `[0-9]` `\w` `[aA]` -> `open`; `[a-zA-Z]`, `[a-zA-Z0-9_]`,
+`[kK]` change under Unicode case folding (they gain `İ` `ı` `ſ` and the Kelvin sign `K`) -> `own`; `[a-z]`, `a` ->
+`own`. So in Unicode mode `\w` and `[a-zA-Z0-9_]` differ, but as SETS (python `re`'s `\w` already holds those
+letters), not as spellings; `[a-zA-Z]` and `\w` were never one set (digits, underscore).
