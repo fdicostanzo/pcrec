@@ -11,6 +11,8 @@ Lane graphdesign5 (opus), 2026-12-01, branch `lane/graphdesign5` cut from main d
 - Rulings file `docs/dev/lanes/graphdesign5_rulings.md`: empty at every read (before each commit and before this
   report). Last R-n applied: none.
 - Owed runs: none. Every number below was run in this lane; commands are in rev 4's REVISION 4 block.
+
+OWED: none
 - STOP RULE: not triggered. K1's lifetime rule reaches 0 wrong on the model.
 
 ## FINDINGS APPLIED
