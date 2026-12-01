@@ -1,0 +1,6 @@
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /^a|b/ & /./               SEARCHED states 2 | after 'b' at pos 1 (n_end far): certain=(0, 1) tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /x${/^a/ & /a/}y/          SEARCHED states 4 | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /(?:${/^a|b/ & /./})+/     SEARCHED states 2 | after 'b' at pos 1 (n_end far): certain=(0, 1) tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /(?:x${/^a|b/ & /./})+/    SEARCHED states 3 | after 'b' at pos 1 (n_end far): certain=None tentative-accepts=[]
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /(?:${/b|^a/ & /.+/})+/    SEARCHED states 2 | after 'b' at pos 1 (n_end far): certain=(0, 1) tentative-accepts=[]
+VERDICT PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | programs 5 closed 5 (cap 5000) tentative-accepts-carrying-members 0
