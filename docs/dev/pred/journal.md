@@ -1617,3 +1617,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   asks for a capture, named captures already serve; no-capture readers are naming-only, unmeasured; a pcrec-only
   dialect fork with no answer behind it). Main files a Boonies row (trigger: the first pcrec-proper reader needing a
   name without a capture). The predicate literal's label group stays the one named exception. Told to the owner.
+- 2026-12-01 syntax rulings from r138: rx-text-boundary (holes only; label-only group the one exception; main: no
+  pcrec-proper value now, Boonies), trailing-literal-flags keep, words-and-strings (+ options by any pattern),
+  at-sign-roles, statement-end (`;`; programs export, `return(A)`), index-by-kind, dollar-in-pattern, one-equals
+  (adopt all). Proposals: built-ins namespace (naming step). Month map discussion: general value mapping to park.
+  Lesson: run pred_doc_lint BEFORE committing a record entry (three red tags today, caught after or before commit).
