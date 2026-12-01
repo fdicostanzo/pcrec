@@ -14303,3 +14303,18 @@ selects the four letter aliases, i.e. the four options again); (c) a pattern tha
 error (a typo would otherwise silently do nothing; the same reasoning as unused-definition-error); (d) the warning
 selectors (`@warn.off(/.../)`) and `@export` patterns are the same mechanism over other lists: one rule, "a selector
 is a pattern over a named list", to state once.
+
+### 2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity
+tags: core/operators/statements lib/builtin/options lib/builtin/warn lib/builtin/export
+Asked: at-sign-roles (r138 G4/S-11: `@` only the array read; an effect is a call standing alone as a statement,
+`options(..)`, `warn.off(..)`, `export(..)`; effect names singular (manager's); lean adopt; the array on a path `@n.d`
+as printed, a fold item). His words, verbatim: "at-sign-roles: agree. Concern is syntactic ambiguity"
+Class: RULING (agree) + OBSERVATION (the concern). The manager's reading of the concern (told): today a statement
+starts with `NAME :=` or `@` (core/operators/statements: "A statement ends before `NAME :=`"; "Only `@` forms ... stand
+alone"); without `@`, an effect statement starts with a NAME. A name directly after a complete operand cannot continue
+an expression, because two rulings forbid it: no juxtaposition (core/patterns/sequence) and no word operators
+(words-and-strings, 2026-12-01). So removing `@` adds no ambiguity, and whether a standing call is an effect or the
+"unused pattern" error is decided by what the name is (name resolution), not by the parser. The REAL, pre-existing
+hazard the concern points at: a line starting with `(`, `[` or `{` after a complete expression can continue it as a
+call, an index or a count (`x := f` then a line `[a = B]` reads `f[a = B]`). Not caused by this ruling; the
+statement-end rule is to be ASKED (statement-end).
