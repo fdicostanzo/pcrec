@@ -1540,3 +1540,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   derived edges, 16 added); stop-rule items: FREEZE-1 recut to avoid a cycle; vm-engine stays set 1 (only the
   checker call is the opt-in; whether he meant the VM engine itself is OPEN). Owner asked to re-explain
   explicit-case-category (done, hand-worked examples). P-52 done line.
+- Owner ruled explicit-case-category: category 2; asked whether a hole's flag goes both directions (answered from
+  hole-flags 2026-11-18: yes, the file's i is weak; own flags win; -i over a result unruled, cat 2). Owner
+  direction: review main's designs for predicate needs (memory; P-53; main agreed). Main delivered
+  docs/design/graph_form_arch.md (lane/graphform-arch cde2d3a5f, its round r120 running); my predicate-needs
+  round r121 (crit-gfarch-pred, small) launched.
