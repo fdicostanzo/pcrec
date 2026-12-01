@@ -14620,3 +14620,22 @@ Class: RULING (the `warn` family; `options.strict` dropped) + a consistency dire
 options the pattern selects (this answers the open spelling item "turning an option off", today's `@options(-s)`);
 the bare `options(sel)` is dropped for `options.on(sel)` (one spelling per meaning); the later statement wins for the
 same option, as for warnings.
+
+### 2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings
+tags: lib/counting/some lib/counting/count lib/counting/occurs lib/counting/every lib/assert/assert core/modules/all-symbols core/operators/statements
+Asked (r138 S-38): one family `some`, `every`, `count`, `exactly(n, @d, S)`, `at_least(n, @d, S)`, `at_most(n, @d, S)`,
+all bare (into the namespace if adopted at the naming step); `occurs` module dropped; `none` dropped (`!some(@d, S)`);
+`assert` members renamed `assert.nonempty(X)`, `assert.empty(X)`, `assert.same(A, B)`; example quoted from the
+documents: `/(?:(?<d>\d),)+/ & occurs.none(@d, "7")`, the same as `& !some(@d, "7")`: WHOLE `1,2,` holds, `7,1,`
+fails; SEARCHED `7, 1,2,` `1,2,` at 3; FIND-ALL `7,1, 2, 3,` `1,` at 2, `2,` at 5, `3,` at 8. His words, verbatim:
+"counting-family-home: agree accept they should go into pcrec module.
+(*) := pcrec
+At the top of a program or rxt file would give all the standard bindings."
+Class: RULING (the family, `none` dropped, `assert` renamed) + the HOME: the counting family lives in the `pcrec`
+module, not bare. This takes up the built-ins namespace PROPOSAL (same day) for the standard bindings: `pcrec` is the
+module of the standard names, and a program (or an .rxt file) that writes `{*} := pcrec` at its top has them all bare.
+The manager's readings (TO TELL): (a) his `(*) := pcrec` is read in the braces spelling ruled the same day
+(parentheses-transparent: name lists in braces), `{*} := pcrec`; (b) every provided name (built-ins, effects such as
+`warn.*` and `options.*`, the counting family, `assert`, `range`, `return`) lives in `pcrec`, and `pcrec` is the one
+predeclared name, so no word is reserved; without the import a program writes `pcrec.some(..)`; (c) "or rxt file":
+predicate programs inside pcrec's .rxt test files are main's format question, relayed.
