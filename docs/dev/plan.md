@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): design rev 0 reviewed (r128: algorithm and byte identity HOLD; NOT READY as written); B3 split to [REFINE-BY-PRIM]; rev 1 lane minfast2, then build B1+B2
+  status (2026-12-01): design rev 1 merged 5c9038e9e (r128 applied; every budget cell re-timed); BUILD lane minbuild (opus) running B1+B2: zero movers, K7_CPU 45 -> 10 s, SIZECAP budgets deleted
   next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
