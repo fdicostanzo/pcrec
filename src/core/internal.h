@@ -27,6 +27,11 @@ typedef struct Ctx Ctx;
  * `Ctx.mods` and src/parse/parse_mods.h. */
 typedef struct ParseMods ParseMods;
 
+/* [VLOOKBEHIND] stage 2 the group table (src/opt/callgraph.c), declared this
+ * early because `Ctx.grouptab` names it; its layout sits with the width
+ * entries that read it. */
+typedef struct PcrecGroupTab PcrecGroupTab;
+
 /* [REVW.3] THE COMPOSER HOOK's type. Declared this early because `Ctx`
  * carries one and `Ast` is not defined yet; see `Ctx.compose` for what it
  * is for and `src/core/compile_defs.c` for the only thing that sets it. */
@@ -1817,6 +1822,18 @@ struct Ast {
              * names the construct that breaks the promise. */
             size_t      at;
             bool        at_known;
+            /* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, ruling G1): a
+             * DEFINITION-ONLY `{0}` node, whose body is never matched where
+             * it is written and exists to be called or referenced. A fact
+             * about the node, not a test of DEFINE's shape. WRITTEN by every
+             * builder of such a node (`pcrec_rcport_define`, rxt_compose.c's
+             * definitions injection); kept by every pass that copies a node
+             * (`*r = *a`). READ by the lookbehind length rule only: libpcre2
+             * skips a DEFINE body in a lookbehind's length and checks a `{0}`
+             * body, so the bound (`hs`) counts a marked node 0 and the edge
+             * walks do not enter it. The arena zero is the `{0}` idiom's own
+             * answer. Not emitted: no artifact byte reads it. */
+            bool        defonly;
         } rep;
 
         /* [INLINE-C] 1b A_ALT: the pattern offset of the `|` this node was
@@ -2230,15 +2247,15 @@ struct Ast {
              *                 every node before it emits a byte.
              *
              * `cwmax` WAS `maxw` (bytes) UNTIL [M5.0] STAGE 2 RE-AIMED THE
-             * FIXPOINT INTO CHARACTERS (utf8_design.md §5.6.2/§5.6.3) — the
-             * consumer, module `lookaround`'s fixed-width rule, always wanted
+             * FIXPOINT INTO CHARACTERS (utf8_design.md §5.6.2/§5.6.3) — its
+             * reader then, module `lookaround`'s fixed-width rule, wanted
              * the number 10.46 measures lookbehind length in (CHARACTERS,
              * §5.6's table: `(?<=[a\x{3b1}])x` compiles at MAXLOOKBEHIND 1),
              * and under `byte` the two units coincide so every published
              * value is numerically what `maxw` published. The paragraph that
              * argued for the pair shape is kept because it is still exactly
              * right: `pcrec_cwmax`'s safe direction is the OPPOSITE of
-             * `minw`'s/`cwmin`'s, so a plain `long long cwmax` whose arena
+             * `minw`'s, so a plain `long long cwmax` whose arena
              * zero is `0` would be its SILENT MISCOMPILE — an under-estimated
              * maximum lets a variable-width branch through the lookbehind
              * rule as fixed, which on a NEGATIVE lookbehind is a false match.
@@ -2247,16 +2264,13 @@ struct Ast {
              * polarity is, and `pcrec_cwmax`'s arm reads `cwmax` ONLY
              * through it.
              *
-             * THE CONSUMER RUNS AT TWO TIMINGS (the parse hook, and
-             * `pcrec_postresolve` after `pcrec_callgraph_build` — see that
-             * declaration and docs/design/subroutines_design.md §3.4(d)'s
-             * 2026-08-24 amendment), and the memo is read where it exists.
+             * ITS READERS are the global `pcrec_cwmax` (src/facts/endwin.c,
+             * startanch.c, and the column's own recurrence). Since
+             * [VLOOKBEHIND] stage 2 the lookbehind rule reads the GROUP
+             * TABLE instead (`PcrecGroupTab`, references followed), never
+             * this field; the character MINIMUM `cwmin` that sat beside it
+             * retired with that move.
              *
-             *   `cwmin`      the callee's least width in CHARACTERS, EXACT
-             *                once written ([VLOOKBEHIND]: the pair picks the
-             *                emission row and the 255 cap). The arena's zero
-             *                is never read as an answer: before the fixpoint
-             *                `cwmax_known` is false and the rule defers.
              *   `cwmax`      the callee's greatest width in CHARACTERS,
              *                VALID ONLY when `cwmax_known`.
              *                `PCREC_W_UNBOUNDED` is a legal value and is the
@@ -2265,19 +2279,19 @@ struct Ast {
              *   `cwmax_known` false — i.e. "answer PCREC_W_UNBOUNDED". The
              *                arena's zero is the SOUND direction for this
              *                pair for the reason above, so a walker that
-             *                legitimately runs before the fixpoint (the
-             *                parse hook itself) sees the pre-memo behaviour.
+             *                legitimately runs before the fixpoint sees the
+             *                pre-memo behaviour.
              *
-             * WRITTEN by `src/opt/callgraph.c`'s three fixpoints (`minw` —
+             * WRITTEN by `src/opt/callgraph.c`'s two opaque columns (`minw` —
              * BYTES, the MRL prune's, and `nonnullable` read off it since
-             * K69; `cwmin`; `cwmax`/`cwmax_known`) and by
+             * K69; `cwmax`/`cwmax_known`), through each target's site list,
+             * and by
              * `src/gen/emit_vm.c` (`save`/`nsave`, whose SLOT
              * INDICES are the emitter's own layout and exist nowhere else).
              * `minw` (bytes) and the character pair are TWO FACTS for TWO
              * consumers, numerically equal under `byte` — see mrl.c's header
              * for why a unit-parameterised single walk was declined. */
             long long   minw;
-            long long   cwmin;
             long long   cwmax;
             bool        cwmax_known;
             bool        nonnullable;
@@ -4412,8 +4426,23 @@ struct Ctx {
      * Built by `pcrec_callgraph_build` (src/opt/callgraph.c) AFTER every
      * rewriting pass and before emission — see that function's declaration for
      * why the position is load-bearing rather than convenient. Arena-owned and
-     * opaque: its readers are the emitter and nothing else. */
+     * opaque. Its readers: the emitter (src/gen/emit_vm.c), the splice bound
+     * (src/ir/nfa.c) and src/opt/lower_enc.c's assert; it stays NULL for a
+     * call-free pattern even when the group table below exists. */
     struct CallGraph    *callgraph;
+    /* [VLOOKBEHIND] stage 2 THE GROUP TABLE (`PcrecGroupTab`, declared with
+     * the width entries), or NULL when the pattern has neither a call nor a
+     * deferred lookbehind. WRITER: `pcrec_callgraph_build`, the only one.
+     * READERS, through the accessor `pcrec_group_table`: `pcrec_postresolve`,
+     * the judging walk (src/parse/mod_lookaround.c) and the lookbehind
+     * entries (src/opt/mrl.c, by parameter). */
+    const PcrecGroupTab *grouptab;
+    /* [VLOOKBEHIND] stage 2: how many lookbehind bodies the parser is inside
+     * right now. A lookbehind closing at depth 0 is OUTERMOST and is judged
+     * there (or deferred); a nested one waits for its outermost's walk
+     * (vlookbehind.md §6.2.2 step 5). Written only by module `lookaround`'s
+     * port, around its body parse. */
+    int                  lb_open;
     /* [M6.3] module `named-groups`: every DECLARED (name, group-number)
      * pair, threaded as an arena-allocated singly linked list in
      * declaration (opening-paren) order — `named_groups` is the head,
@@ -6294,11 +6323,17 @@ const RegDef *pcrec_def_resolve_operand(const Ctx *cx, const RegRow *rw,
  * is a no-op on any node `_pending` declines, so a future second caller
  * cannot use it to re-derive an already-resolved table. */
 bool pcrec_lookaround_width_pending(const Ast *a);
-/* K127: `recurses` is the call graph's answer to "does this lookbehind's
- * length computation re-enter a group containing the lookbehind"
- * (`pcrec_callgraph_lookbehind_recurses`); true refuses as UNBOUNDED, at
- * the recorded offset, before the width rule is asked. */
-void pcrec_lookaround_fix_widths(Ctx *cx, Ast *a, bool recurses);
+/* [VLOOKBEHIND] stage 2 THE JUDGING WALK's postresolve entry
+ * (vlookbehind.md §6.2.2): `_judge_begin` numbers the final tree once and
+ * allocates the CLEAN mark, shared by every lookbehind of the pass;
+ * `_fix_widths` judges lookbehind `a` with it — walks it in libpcre2's
+ * written order (meeting and judging the lookbehinds on the way), then
+ * fills `u.look.widths` or refuses at the offset of the INNERMOST lookbehind
+ * being walked. A no-op on a lookbehind already judged (a walk met it). */
+struct LbJudge;
+struct LbJudge *pcrec_lookaround_judge_begin(Ctx *cx, Ast *root,
+                                             const PcrecGroupTab *tab);
+void pcrec_lookaround_fix_widths(Ctx *cx, struct LbJudge *j, Ast *a);
 
 /* K123: splits a lookbehind body into its `nbr` TOP-LEVEL branches, written
  * order, into `out[0..nbr-1]`. `nbr` (the parse's `AltInfo.nbr`, stored as
@@ -6380,8 +6415,10 @@ ExtResult pcrec_rcport_rel(Ctx *cx, const RegRow *rw, ExtWant want,
 /*   pcrec_rcport_define  `(?(DEFINE)...)` — D71 item 4. NOT a call: it is the
  *                        DEFINITION half, lowered as the `{0}`-callee shape
  *                        (an `A_REP` with rmin == rmax == 0 over the body,
- *                        the node `(?:BODY){0}` already produces), so no
- *                        pass below the parser gained a line for it. Its row
+ *                        the node `(?:BODY){0}` already produces) plus
+ *                        the DEFINITION-ONLY mark `u.rep.defonly`, which
+ *                        only the lookbehind length rule reads ([VLOOKBEHIND]
+ *                        stage 2); no emitting pass reads it. Its row
  *                        is tailed `DEFINE)` on the `(?(` doorway and is the
  *                        one row in this module that is NOT VM_ONLY — see
  *                        the port's own header for the measurement. */
@@ -6579,15 +6616,14 @@ bool        pcrec_callgraph_reaches(const struct CallGraph *cg, int i, int j);
  * SHARED REGION for `i` at all — a target with no linked site has no region,
  * no entry label, no exit label and no second `goto *`. */
 bool        pcrec_callgraph_spliced(const struct CallGraph *cg, int i);
-/* K127: does lookbehind `look`'s length computation RE-ENTER ITSELF — does a
- * call in its body, followed through callees' calls, reach a group whose
- * region contains `look`? Calls inside a nested lookahead are not followed
- * (they contribute no length); calls inside a nested lookbehind are. libpcre2
- * 10.46 refuses exactly these with err 125 "length of lookbehind assertion is
- * not limited": `(?<=(?R))x`, `((?<=(?1))a)`, `((?<=(?2))a)(b|(?1))`,
- * `(a(?=(?<=(?1))))`, `((?<=(?2)))(a(?<=(?1)))`, while `(a)(?<=(?1))`,
- * `(?<=a(?=(?R)))x` and `((?<=(?2)))(a(?=(?1)))` compile. */
-bool        pcrec_callgraph_lookbehind_recurses(Ctx *cx, const Ast *look);
+/* [VLOOKBEHIND] stage 2: the group table's accessor (`Ctx.grouptab`, NULL
+ * when the pattern has neither a call nor a deferred lookbehind) and its
+ * region-root lookup by group number (the `A_CAP`; the tree for 0; NULL for a
+ * group with no region). The parse layer's judging walk reads the table
+ * through these and the lookbehind entries' parameter, never its layout.
+ * (K127's `pcrec_callgraph_lookbehind_recurses` retired into that walk.) */
+const PcrecGroupTab *pcrec_group_table(const Ctx *cx);
+const Ast  *pcrec_group_root(const PcrecGroupTab *tab, int g);
 
 /* src/parse/mod_uprops.c — module `unicode-props` (MOD-0.6 phase 2). No
  * producer: `\p`/`\P` always REFUSE, but with a REFINED, load-bearing-offset
@@ -8440,15 +8476,20 @@ long long pcrec_sat_mul(long long a, long long b, long long cap);  /* src/opt/mr
  * (utf8_design.md §5.6: 10.46 measures lookbehind length in CHARACTERS, and
  * the emitted back-step walks characters through the encoding seam).
  *
- * `pcrec_cwmin` may UNDER-estimate for free (the pair opens and the rule
- * REFUSES — an over-rejection). `pcrec_cwmax` may OVER-estimate for free,
- * and under-estimating is the silent-miscompile direction: a cwmax below the
- * truth admits a VARIABLE-width branch as fixed and the emitted back-step
- * steps the wrong distance. Every conservative arm in src/opt/mrl.c's
- * `pcrec_cwmax` therefore rounds UP, and `PCREC_W_UNBOUNDED` is where
- * rounding up runs out. (`pcrec_cwmax` was `pcrec_maxw`, in BYTES, until
- * [M5.0] stage 2 re-aimed the whole chain — §5.6.2; under `byte` the units
- * coincide and nothing observable moved.)
+ * For the lookbehind rule BOTH ENDS MUST BE EXACT ([VLOOKBEHIND]
+ * vlookbehind.md §5.2): an under-estimated minimum or an over-estimated
+ * maximum makes a one-length branch vary (moved bytes, the 255 cap switched
+ * on), and an under-estimated maximum drops the farthest candidates, the
+ * silent miscompile. Where an arm cannot answer exactly the maximum rounds
+ * UP to `PCREC_W_UNBOUNDED` (the rule refuses) and the minimum DOWN to 0.
+ * (`pcrec_cwmax` was `pcrec_maxw`, in BYTES, until [M5.0] stage 2 re-aimed
+ * the whole chain — §5.6.2; under `byte` the units coincide and nothing
+ * observable moved.)
+ *
+ * The global entries take no table: a backreference is ANY (0 / unbounded),
+ * a call reads its published `cwmax` (and 0 for the minimum). Their readers
+ * are the call graph's published `cwmax`, src/facts/endwin.c and
+ * startanch.c, and tests/mrl/cwmax_check.c.
  *
  * `cwmax(a) >= cwmin(a)` for every node of every tree, and that is checked
  * rather than asserted: tests/mrl/cwmax_check.c sweeps it over every node of
@@ -8457,11 +8498,48 @@ long long pcrec_cwmin(const Ast *a);                 /* src/opt/mrl.c */
 
 long long pcrec_cwmax(const Ast *a);                 /* src/opt/mrl.c */
 
-/* `pcrec_cwmax` with every match-time length (a backreference, a variable,
- * a consuming callout) counted as one character, so finite where only their
- * sizes are unbounded: the lookbehind rule's "not built" test (review r4
- * F1). Not a bound on anything; never a width to emit from. */
-long long pcrec_cwmax_static(const Ast *a);          /* src/opt/mrl.c */
+/* [VLOOKBEHIND] stage 2 THE CLAMPED PAIR (vlookbehind.md §6.2.1, "The
+ * clamp's FORM"): `pcrec_sat_add`/`pcrec_sat_mul` guarded so a FINITE result
+ * saturates at `PCREC_W_UNBOUNDED - 1` and only an unbounded operand gives
+ * `PCREC_W_UNBOUNDED`; the product answers 0 for a zero operand first.
+ * The lookbehind entries' arithmetic; tests/core/sat_arith_check.c. */
+long long pcrec_wclamp_add(long long a, long long b);   /* src/opt/mrl.c */
+long long pcrec_wclamp_mul(long long a, long long b);   /* src/opt/mrl.c */
+
+/* [VLOOKBEHIND] stage 2 THE GROUP TABLE (vlookbehind.md §6.2.1): one table
+ * keyed by GROUP NUMBER (0 is the whole pattern, the `(?R)` target).
+ * WRITER: `pcrec_callgraph_build` (src/opt/callgraph.c), the only one, over
+ * the final tree. READERS: `pcrec_postresolve`, the judging walk
+ * (src/parse/mod_lookaround.c, through `pcrec_group_table` and
+ * `pcrec_group_root` only, never this layout) and the lookbehind entries
+ * below (src/opt/mrl.c, which read the columns).
+ *
+ * Its columns: the OPAQUE columns `minw` and `cwmax` over the call targets
+ * (references opaque; published onto `A_CALL` nodes for the global readers)
+ * and the FOLLOWED column `lo`/`hi`/`hs` over the rows a deferred
+ * lookbehind's width path reaches (references and calls followed; published
+ * nowhere). A followed value is a BOUND ENCODING of its own: a finite value
+ * clamps at `PCREC_W_UNBOUNDED - 1` and `PCREC_W_UNBOUNDED` means unbounded
+ * (src/facts/facts.h [BOUND-ENCODINGS]). `row[g]`: g is a row of the
+ * followed column; `settled[g]`: its values are final. */
+struct PcrecGroupTab {
+    int          ncap;
+    const Ast  **root;      /* region root by group number (the A_CAP; 0: the tree) */
+    unsigned char *row;     /* followed-column membership */
+    unsigned char *settled; /* followed values final */
+    long long   *lo, *hi, *hs;   /* the followed column, characters */
+    long long   *minw, *cwmax;   /* the opaque columns (call targets only) */
+};
+
+/* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length
+ * (`lo`), greatest length (`hi`) and lexical bound (`hs`) in CHARACTERS,
+ * with the group table (NULL for a lookbehind settled at parse) and the
+ * clamped arithmetic. `hs` counts a repeat maximum of 0 as 1 (a
+ * definition-only node as 0, not entered) and a match-time length as one
+ * character; it replaces `pcrec_cwmax_static`. Header: src/opt/mrl.c. */
+long long pcrec_lbw_lo(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
+long long pcrec_lbw_hi(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
+long long pcrec_lbw_hs(const Ast *a, const PcrecGroupTab *tab);  /* src/opt/mrl.c */
 
 /* [OPT-ANCHOR-VM] `PCREC_SANCH_*` and its renderer `pcrec_start_anchor_name`
  * are the start-anchor FACT's value vocabulary: src/facts/facts.h. */

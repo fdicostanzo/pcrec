@@ -83,6 +83,7 @@
  */
 
 #include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -262,9 +263,10 @@ static bool la_has_kreset(const Ast *a)
 #undef PCREC_LIMIT_MOD_LOOKAROUND
 
 /* §2.5's WIDTH RULE, as a table ([VLOOKBEHIND] stage 1, vlookbehind.md
- * §5.2). Fills `out[0..nbr-1]` with each TOP-LEVEL branch's [lo, hi] range IN
- * WRITTEN ORDER and returns LBW_OK, or returns the first rule a branch
- * breaks with that branch's offending figure in `*bad`.
+ * §5.2; stage 2, §6.2.2 orders 4-8). Fills `out[0..nbr-1]` with each
+ * TOP-LEVEL branch's [lo, hi] range IN WRITTEN ORDER and returns LBW_OK, or
+ * returns the first rule a branch breaks with that branch's offending figure
+ * in `*bad`.
  *
  * WRITTEN ORDER IS THE WHOLE POINT AND IT IS THE REVERSE OF THE WALK (§2.4
  * level 1). `p_alt_info` builds a flat alternation LEFT-NESTED — `a|b|c` is
@@ -278,58 +280,70 @@ static bool la_has_kreset(const Ast *a)
  * (PARSE-1), computed by the LOOP THAT DROVE THE PARSE, and the split asserts
  * it rather than re-deriving it (D24).
  *
+ * THE VALUES are the lookbehind entries' (src/opt/mrl.c): `lo`, `hi` and the
+ * LEXICAL bound `hs`, with the group table `tab` (NULL for a lookbehind
+ * settled at parse, which holds no reference and no call) and the clamped
+ * arithmetic, so a finite length is never read as unbounded. A
+ * backreference reads its group's row and a call its target's: libpcre2
+ * bounds a backreference by its group and accepts `(a)(?<=\1)x`.
+ *
  * THE RULE IS PCRE2's, MEASURED AGAINST libpcre2 10.46, IN CHARACTERS (bytes
  * under `byte`), and every refusal it makes PCRE2 makes too but one:
- *   0. a branch unbounded ONLY through a match-time length (a backreference,
- *      a variable, a consuming callout: `pcrec_cwmax_static` is finite) is
- *      NOT BUILT (shape 5, review r4 F1). libpcre2 bounds a backreference by
- *      its group and accepts `(a)(?<=\1)x`; [VLOOKBEHIND] stage 2 builds it.
- *      Reported only after every branch has passed rules 1-3, so a branch
- *      that is unbounded on its own still gets err 125's sentence
- *      (`(a)(?<=a+|\1)`). Such a branch's table entry stays the arena's
- *      [0, 0], which rule 3 never refuses. Through a CALL the callee's
- *      published `cwmax` is unbounded and this rule cannot see why, so
- *      `(?<=(?&g))` with a backreference in `g` still reads "unbounded"
- *      (review r4 F1's residual, stage 2's);
- *   1. every branch must be BOUNDED (err 125);
- *   2. every branch's maximum is at most LA_LOOKBEHIND_BRANCH_MAX, fixed or
+ *   4. every branch must be BOUNDED, read on `hs` and tested FIRST, whatever
+ *      the branch's `hi` (err 125; `(?<=(?:a+){0}x)y`, `hi` 1 and `hs`
+ *      unbounded, refuses here);
+ *   5. a branch whose `hi` is unbounded and `hs` finite — its length
+ *      depends on a match-time length (a variable, a consuming callout,
+ *      directly or through a backreference or a call) — is MARKED and
+ *      reported at 8, after every branch has passed 4-7, so a branch that is
+ *      unbounded on its own still gets err 125's sentence (`(?<=a+|${v})x`).
+ *      Its table entry stays the arena's [0, 0], which 7 never refuses;
+ *   6. every branch's maximum is at most LA_LOOKBEHIND_BRANCH_MAX, fixed or
  *      varying (err 187);
- *   3. once ANY branch varies, every branch's maximum is at most
- *      LA_LOOKBEHIND_VAR_MAX (err 200, PCRE2's default max_varlookbehind).
- * Rules 1-2 are checked per branch LAST-WRITTEN FIRST (the walk's historical
- * order, so a refusal reports the branch it always reported), then rule 3.
+ *   7. once ANY branch varies, every branch's maximum is at most
+ *      LA_LOOKBEHIND_VAR_MAX (err 200, PCRE2's default max_varlookbehind);
+ *   8. a marked branch: NOT BUILT, pcrec's capability (pcrec-only syntax).
+ * 4-6 are checked per branch LAST-WRITTEN FIRST (the walk's historical
+ * order, so a refusal reports the branch it always reported), then 7, then
+ * 8. Orders 1-3 (duplicate name, branch reset, re-entry) are the judging
+ * walk's, below; this table is asked after them.
  *
  * BOTH ENDS MUST BE EXACT, and that is a change from the fixed-only rule,
- * where a loose `pcrec_cwmin` could only refuse. Now an under-estimated `lo`
- * (or an over-estimated `hi`) makes a one-length branch VARY: it switches the
- * cap on for every branch and moves the branch to the candidate loop. The
- * end-check stays emitted on both polarities as the run-time evidence; S136
- * plants a stored pair that is wrong at both ends.
+ * where a loose minimum could only refuse. Now an under-estimated `lo` (or an
+ * over-estimated `hi`) makes a one-length branch VARY: it switches the cap on
+ * for every branch and moves the branch to the candidate loop. The end-check
+ * stays emitted on both polarities as the run-time evidence; S136 plants a
+ * stored pair that is wrong at both ends.
  *
  * A NESTED LOOKAROUND INSIDE A BRANCH CONTRIBUTES 0 AT BOTH ENDS (§3.1(d),
  * wave A's arms), so `(?<=a(?=b))x` stays one-length 1 — it is what both
  * analyses already answer for A_LOOK. */
-typedef enum { LBW_OK, LBW_UNBOUNDED, LBW_CEILING, LBW_CAP, LBW_NOTBUILT } LbVerdict;
-static LbVerdict la_widths(Ctx *cx, const Ast *body, int nbr, LookWidth *out,
-                           long long *bad)
+typedef enum {
+    LBW_OK, LBW_UNBOUNDED, LBW_CEILING, LBW_CAP, LBW_NOTBUILT,
+    LBW_DUPNAME, LBW_BRESET, LBW_REENTRY
+} LbVerdict;
+static LbVerdict la_widths(Ctx *cx, const PcrecGroupTab *tab, const Ast *body,
+                           int nbr, LookWidth *out, long long *bad)
 {
     const Ast **br = pcrec_arena_alloc(&cx->arena, (size_t)nbr * sizeof *br);
     pcrec_lookbehind_branches(cx, body, nbr, br);
 
     bool varies = false, notbuilt = false;
     for (int i = nbr - 1; i >= 0; i--) {
-        long long lo = pcrec_cwmin(br[i]), hi = pcrec_cwmax(br[i]);
-        *bad = hi;
+        if (pcrec_lbw_hs(br[i], tab) >= PCREC_W_UNBOUNDED) {
+            *bad = PCREC_W_UNBOUNDED;
+            return LBW_UNBOUNDED;
+        }
+        const long long hi = pcrec_lbw_hi(br[i], tab);
         if (hi >= PCREC_W_UNBOUNDED) {
-            if (pcrec_cwmax_static(br[i]) >= PCREC_W_UNBOUNDED)
-                return LBW_UNBOUNDED;
-            notbuilt = true;    /* rule 0, after rules 1-3 */
+            notbuilt = true;    /* order 5: reported at 8 */
             continue;
         }
+        *bad = hi;
         if (hi > LA_LOOKBEHIND_BRANCH_MAX) return LBW_CEILING;
-        out[i].lo = (int)lo;
+        out[i].lo = (int)pcrec_lbw_lo(br[i], tab);
         out[i].hi = (int)hi;
-        varies |= lo < hi;
+        varies |= out[i].lo < out[i].hi;
     }
     if (varies)
         for (int i = nbr - 1; i >= 0; i--)
@@ -365,29 +379,35 @@ void pcrec_lookbehind_branches(Ctx *cx, const Ast *body, int nbr,
 
 /* [DD-14.LB] §2.5's REFUSAL SENTENCE — ONE HOME, TWO TIMINGS.
  *
- * The width rule is asked twice (see this file's `pcrec_lookaround_
- * fix_widths` below and `pcrec_postresolve`'s declaration in internal.h), and
- * the two asks must produce the SAME BYTES: they are one rule, and a caller
- * who writes a call into a lookbehind body must not get a differently-worded
- * refusal from the one who did not. The two paths RAISE it differently and
- * cannot share that — the hook is inside a doorway and owes an `ExtResult`,
- * the pass is not and calls `pcrec_ctx_fail` — so what is shared is the text.
+ * The width rule is asked at parse (a lookbehind with no reference and no
+ * call, judged at its OUTERMOST lookbehind's close) and at
+ * `pcrec_postresolve` (every other), and the two asks must produce the SAME
+ * BYTES: they are one rule. The two paths RAISE it differently — the hook is
+ * inside a doorway and owes an `ExtResult`, the pass is not and calls
+ * `pcrec_ctx_fail` — so what is shared is the text.
  *
  * IT IS BYTE-IDENTICAL BY CONSTRUCTION AND NOT BY TRANSCRIPTION: the doorway
  * epilogue is `pcrec_ctx_fail(cx, r->at, "%s", r->msg)` (src/parse/ext.c), so
  * `REFUSE(at, "%s", buf)` here and `pcrec_ctx_fail(cx, at, "%s", buf)` there
  * render the same string at the same offset through the same formatter.
  * `buf` is LA_MSG_MAX (256) bytes because `pcrec_ext_msgf` still cuts there.
- * It cannot truncate: the longest arm is the cap's, 126 bytes of template
- * and under 140 with its figure at the ceiling's 5 digits (a larger figure is
- * refused by the ceiling first, and the unbounded arm prints none).
+ * It cannot truncate: the longest arm is rule 0's, under 180 bytes, and the
+ * figures are at most the ceiling's 5 digits (the ceiling's clamp prints
+ * "more than", not a figure).
  *
- * EVERY ARM BUT ONE IS A REFUSAL PCRE2 MAKES TOO ([VLOOKBEHIND] stage 1,
+ * EVERY ARM BUT ONE IS A REFUSAL PCRE2 MAKES TOO (its err 125, 187 or 200;
  * pattern_language.md §2.4's shape 7), worded by what is refused (D26's
- * functional tier), and none names a raise flag. The unbounded arm also
- * serves K127's `recurses` refusal (libpcre2's err 125 there too). The one
- * that is not, LBW_NOTBUILT, is shape 5: pcrec's capability, stated as one
- * (review r4 F1; `la_widths`' rule 0).
+ * functional tier), and none names a raise flag. The one that is not,
+ * LBW_NOTBUILT, is shape 5: pcrec's capability, stated as one, and worded by
+ * LENGTH ([VLOOKBEHIND] stage 2, §6.2.4: `(${v})(?<=\1)x`'s body is `\1`,
+ * which contains no variable). [VLOOKBEHIND] stage 2 adds three arms: the
+ * duplicate name (order 1), the latent branch reset (order 2) and the
+ * re-entry (order 3, K127's call arm included), each a bounded length, so
+ * "unbounded" would be a false fact there (F8).
+ *
+ * THE CEILING'S FIGURE is the true length below the clamp. At the clamp
+ * (`PCREC_W_UNBOUNDED - 1`, a finite length past 2^40) it prints "more than
+ * 65535" rather than a number the clamp made up.
  *
  * [LIM-1] (D90): generated from src/core/limits.def, the single derivation
  * `pcrec --list-limits` dumps. */
@@ -399,9 +419,14 @@ static void la_width_refusal(char *buf, size_t n, LbVerdict why, long long bad)
                          "bounded length (this one is unbounded)");
         return;
     case LBW_CEILING:
-        snprintf(buf, n, "every alternative of a lookbehind must match at "
-                         "most %d characters (this one has %lld)",
-                 LA_LOOKBEHIND_BRANCH_MAX, bad);
+        if (bad >= PCREC_W_UNBOUNDED - 1)
+            snprintf(buf, n, "every alternative of a lookbehind must match at "
+                             "most %d characters (this one has more than %d)",
+                     LA_LOOKBEHIND_BRANCH_MAX, LA_LOOKBEHIND_BRANCH_MAX);
+        else
+            snprintf(buf, n, "every alternative of a lookbehind must match at "
+                             "most %d characters (this one has %lld)",
+                     LA_LOOKBEHIND_BRANCH_MAX, bad);
         return;
     case LBW_CAP:
         snprintf(buf, n, "every alternative of a lookbehind must match at "
@@ -410,9 +435,22 @@ static void la_width_refusal(char *buf, size_t n, LbVerdict why, long long bad)
                  LA_LOOKBEHIND_VAR_MAX, bad);
         return;
     case LBW_NOTBUILT:
-        snprintf(buf, n, "a lookbehind containing a backreference, a "
-                         "variable or a consuming callout is not implemented "
-                         "(its length is known only when matching)");
+        snprintf(buf, n, "a lookbehind whose length depends on a variable or a "
+                         "consuming callout, directly or through a "
+                         "backreference or a call, is not implemented (its "
+                         "length is known only when matching)");
+        return;
+    case LBW_DUPNAME:
+        snprintf(buf, n, "a lookbehind may not contain a backreference by a "
+                         "duplicated group name");
+        return;
+    case LBW_BRESET:
+        snprintf(buf, n, "a lookbehind may not contain a backreference in a "
+                         "pattern that uses (?|");
+        return;
+    case LBW_REENTRY:
+        snprintf(buf, n, "a lookbehind's length may not depend on a group that "
+                         "contains it");
         return;
     case LBW_OK:
         break;
@@ -430,60 +468,596 @@ static void la_lb_raise(Ctx *cx, const LookWidth *w, int nbr)
     for (int i = 0; i < nbr; i++) pcrec_lb_raise(cx, w[i].hi);
 }
 
-/* [DD-14.LB] THE TWO HALVES OF THE DEFERRED RE-CHECK — internal.h's
- * declarations carry the argument for the split; this is the rule.
- *
- * `_pending` IS THE `widths == NULL` STATE READ OUT LOUD, and it is a function
- * rather than an open-coded test at the pass because the encoding of "pending"
- * is this module's business: if a later wave gives the state its own field the
- * pass does not change. It answers false for a LOOKAHEAD without looking at
- * `widths` at all — a lookahead's NULL is the ANSWER (there is no width rule
- * for one), not a deferral, and conflating the two would send every lookahead
- * through the pass. */
+/* [DD-14.LB] `_pending` IS THE `widths == NULL` STATE READ OUT LOUD: a
+ * lookbehind not yet JUDGED. It is a function rather than an open-coded test
+ * at the pass because the encoding of "pending" is this module's business.
+ * It answers false for a LOOKAHEAD without looking at `widths` at all — a
+ * lookahead's NULL is the ANSWER (there is no width rule for one), not a
+ * deferral. */
 bool pcrec_lookaround_width_pending(const Ast *a)
 {
     return a->k == A_LOOK && a->u.look.behind && a->u.look.widths == NULL;
 }
 
-/* Resolve a deferred lookbehind's width table, or refuse at the offset the
- * hook recorded. A NO-OP on anything `_pending` declines, which is what keeps
- * a second caller from re-deriving a table that already exists — §3.1(c)'s
- * whole reason for storing it.
+/* ---- [VLOOKBEHIND] stage 2 THE JUDGING WALK (vlookbehind.md §6.2.2) ------
  *
- * `pcrec_cwmax` IS THE SAME FUNCTION THE HOOK CALLED, and that is the point of
- * doing this here rather than teaching the hook to look through a call: by
- * this timing `src/opt/callgraph.c` has published `u.call.cwmax`, so the arm
- * that answered `PCREC_W_UNBOUNDED` at parse time answers the callee's real
- * maximum — UNBOUNDED still, and exactly, for a callee in a cycle (design
- * §3.4(d): libpcre2 refuses that itself, err 125). Nothing about the RULE
- * moved; only the moment it is asked. */
-void pcrec_lookaround_fix_widths(Ctx *cx, Ast *a, bool recurses)
+ * WHICH lookbehind is reported, in libpcre2's order: a refused pattern
+ * reports the FIRST fault in WRITTEN order (the manager's RDY-1 ruling).
+ * The walk decides WHETHER and WHICH; the rule table decides WHY
+ * (`lb_sentence`). Item widths come from the group table and the lookbehind
+ * entries; the walk adds them into running sums and derives no width of its
+ * own. ONE function's machinery, called at both timings: the parse hook (no
+ * table — a subtree settled at parse holds no reference and no call, so
+ * there is no edge, no path and no mark) and `pcrec_postresolve` (the table,
+ * the region roots and the CLEAN mark).
+ *
+ * Walking L: L's branches first-written-first, each branch's items in
+ * written order, descending into groups. At each item, in this order:
+ *   - a lookbehind M met there, not yet judged, is walked NOW, on the
+ *     current path, and blamed for its own faults (M nested in L, inside a
+ *     lookahead at any depth, or inside a group entered below). A lookahead
+ *     is SEARCHED for lookbehinds (DEFINE bodies inside it included) and
+ *     nothing else in it is entered;
+ *   - a reference or call whose target encloses the item, or is ON THE PATH
+ *     (the groups entered by reference or call in the walks now open), is a
+ *     fault of the innermost lookbehind being walked;
+ *   - a reference or call to any other group: if the group's region root is
+ *     CLEAN it is not entered; otherwise the walk enters its body and adds
+ *     the group to the path. A DEFINITION-ONLY node is never entered;
+ *   - then the item's own checks: its `hs` unbounded; a reference by a
+ *     duplicated name (checked before entering); and the branch's running
+ *     `hi` past 65535, checked only while the sum is finite and never under
+ *     a repeat of maximum 0, where a branch contributes nothing to L
+ *     (libpcre2's per-`{0}` ceiling is a stated divergence, §0 G1).
+ * After L's branches come L's cap and rule 0 (the width table). Running sums
+ * are per branch, at every level.
+ *
+ * THE CLEAN MARK (r124 COMPLEXITY-1, r127 SOUNDNESS-2/3): one bit per group
+ * NODE (the region root for a reference or call, the written `A_CAP` for
+ * inline descent), set when its body walk RETURNS (never at entry: the
+ * inline-open group reached by reference must be re-entered, SV21's
+ * witness `(?<=(x(?<=\2)))(b\1)y`), shared by every lookbehind of the pass.
+ * A CLEAN node is not walked again; its item still takes its checks and adds
+ * its TABLE maximum to the enclosing sum. Soundness is §6.2.2's argument:
+ * a returned walk met no stop, everything reachable from a CLEAN node is
+ * CLEAN, so a later arrival would meet no stop either.
+ *
+ * THE WALK'S DEPENDENTS: V1's saturation of the followed column
+ * (src/opt/callgraph.c, `cg_loop`) holds only while this walk's edge set
+ * contains the column's (D1) and every deferred lookbehind is walked (D2).
+ *
+ * FULLY ITERATIVE on an arena frame stack, UNCAPPED (r127 COST-3): the path
+ * is as deep as the group count, which nothing bounds, and a refusal at a
+ * depth would be one libpcre2 does not make. Cost: each group body is walked
+ * at most once per compile (plus once in the one walk that stops), each
+ * lookbehind once; O(D·N + R + C) items with D the lookahead factor. */
+
+typedef enum { JF_LOOK, JF_ALT, JF_SEQ, JF_SEARCH } JfKind;
+
+/* One frame of the walk. LOOK: a lookbehind being walked (`v` its top-level
+ * branches); ALT: a node's alternatives (`v`; one entry for a node that is
+ * not an alternation); SEQ: one branch's items, written order, with its
+ * running sum; SEARCH: a lookahead's subtree, `v` the explicit node stack. */
+typedef struct {
+    JfKind       k;
+    const Ast  **v;
+    int          n, i, cap;
+    long long    sum;
+    bool         finite;   /* the running sum is still checked */
+    bool         zero;     /* under a repeat of maximum 0: no ceiling check */
+    Ast         *blame;    /* the innermost lookbehind being walked */
+    int          mark;     /* node id marked CLEAN at pop, or -1 */
+    int          path;     /* node id leaving the path at pop, or -1 */
+    const Ast   *item;     /* the item in the SEQ below checked at pop, or NULL */
+} JFrame;
+
+typedef enum { JS_NONE, JS_FAULT, JS_REENTRY } JStop;
+
+struct LbJudge {
+    Ctx                 *cx;
+    const PcrecGroupTab *tab;
+    /* The O(N) numbering, postresolve only (`n == 0` at parse): node ids in
+     * pre-order, so `id(x) <= id(y) < end[id(x)]` is "x's subtree holds y". */
+    int           n;
+    const Ast   **hkey;
+    int          *hval;
+    size_t        hmask;
+    int          *end;
+    unsigned char *clean;
+    unsigned char *onpath;
+    JFrame       *fr;
+    int           nfr, capfr;
+};
+
+/* The hash slot of node `p`. */
+static size_t lj_slot(const struct LbJudge *j, const Ast *p)
+{
+    uint64_t h = (uint64_t)(uintptr_t)p;
+    h ^= h >> 17;
+    h *= 0x9E3779B97F4A7C15ull;
+    return (size_t)(h >> 20) & j->hmask;
+}
+
+/* Node `p`'s id, or -1 (no numbering, or a node outside the final tree). */
+static int lj_id(const struct LbJudge *j, const Ast *p)
+{
+    if (!j->n) return -1;
+    for (size_t s = lj_slot(j, p); j->hkey[s]; s = (s + 1) & j->hmask)
+        if (j->hkey[s] == p) return j->hval[s];
+    return -1;
+}
+
+/* Does node id `outer`'s subtree hold node id `inner`? */
+static bool lj_contains(const struct LbJudge *j, int outer, int inner)
+{
+    return outer >= 0 && inner >= 0 && outer <= inner && inner < j->end[outer];
+}
+
+/* The children of `a` the numbering and the lookahead search descend into,
+ * in written order: none for a leaf (and for a call: `u.call.body` is the
+ * back edge), the body for a single-child kind, both for a spine node.
+ * Returns the count. */
+static int lj_kids(const Ast *a, const Ast *out[2])
+{
+    switch (a->k) {
+    case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+    case A_KRESET: case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
+        return 0;
+    case A_CAP: case A_REP: case A_ATOMIC: case A_LOOK: case A_WCLASS:
+        out[0] = a->l;
+        return 1;
+    case A_CAT: case A_ALT:
+        out[0] = a->l;
+        out[1] = a->r;
+        return 2;
+    }
+    /* No `default:` — coding_guide §1.3. */
+    return 0;
+}
+
+/* A growable arena array of node pointers (the numbering's and the search's
+ * explicit stacks). */
+static void lj_vpush(Ctx *cx, const Ast ***v, int *n, int *cap, const Ast *a)
+{
+    if (*n == *cap) {
+        int nc = *cap ? 2 * *cap : 16;
+        const Ast **nv = pcrec_arena_alloc(&cx->arena, (size_t)nc * sizeof *nv);
+        if (*n) memcpy(nv, *v, (size_t)*n * sizeof *nv);
+        *v = nv;
+        *cap = nc;
+    }
+    (*v)[(*n)++] = a;
+}
+
+/* Numbers the final tree in pre-order and fills the subtree ends, on an
+ * explicit stack: an entry whose low bit is clear is a node to number, one
+ * whose low bit is set closes the id stored beside it. O(N). */
+static void lj_number(struct LbJudge *j, const Ast *root)
+{
+    Ctx *cx = j->cx;
+    /* Count first, so the table is sized once. */
+    const Ast **stk = NULL;
+    int ns = 0, cs = 0, count = 0;
+    lj_vpush(cx, &stk, &ns, &cs, root);
+    while (ns) {
+        const Ast *a = stk[--ns];
+        count++;
+        const Ast *k[2];
+        const int nk = lj_kids(a, k);
+        for (int i = nk - 1; i >= 0; i--) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+    }
+    size_t hc = 16;
+    while (hc < 2 * (size_t)count) hc <<= 1;
+    j->hmask = hc - 1;
+    j->hkey  = pcrec_arena_alloc(&cx->arena, hc * sizeof *j->hkey);
+    j->hval  = pcrec_arena_alloc(&cx->arena, hc * sizeof *j->hval);
+    j->end   = pcrec_arena_alloc(&cx->arena, (size_t)count * sizeof *j->end);
+    j->clean = pcrec_arena_alloc(&cx->arena, (size_t)count);
+    j->onpath = pcrec_arena_alloc(&cx->arena, (size_t)count);
+    j->n = count;
+
+    /* The second pass: ids at entry, ends at exit. An exit is pushed as a
+     * NULL node followed by the id it closes, kept in a parallel int stack. */
+    int *ids = pcrec_arena_alloc(&cx->arena, (size_t)count * sizeof *ids);
+    int ni = 0, next = 0;
+    ns = 0;
+    lj_vpush(cx, &stk, &ns, &cs, root);
+    while (ns) {
+        const Ast *a = stk[--ns];
+        if (!a) {
+            const int id = ids[--ni];
+            j->end[id] = next;
+            continue;
+        }
+        const int id = next++;
+        size_t s = lj_slot(j, a);
+        while (j->hkey[s]) s = (s + 1) & j->hmask;
+        j->hkey[s] = a;
+        j->hval[s] = id;
+        ids[ni++] = id;
+        lj_vpush(cx, &stk, &ns, &cs, NULL);
+        const Ast *k[2];
+        const int nk = lj_kids(a, k);
+        for (int i = nk - 1; i >= 0; i--) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+    }
+}
+
+/* Pushes a frame (the stack grows in the arena; a frame pointer held across
+ * a push is stale) and returns it zeroed but for the defaults. */
+static JFrame *lj_push(struct LbJudge *j, JfKind k, Ast *blame, bool zero)
+{
+    if (j->nfr == j->capfr) {
+        int nc = j->capfr ? 2 * j->capfr : 32;
+        JFrame *nf = pcrec_arena_alloc(&j->cx->arena, (size_t)nc * sizeof *nf);
+        if (j->nfr) memcpy(nf, j->fr, (size_t)j->nfr * sizeof *nf);
+        j->fr = nf;
+        j->capfr = nc;
+    }
+    JFrame *f = &j->fr[j->nfr++];
+    memset(f, 0, sizeof *f);
+    f->k = k;
+    f->blame = blame;
+    f->zero = zero;
+    f->finite = true;
+    f->mark = -1;
+    f->path = -1;
+    return f;
+}
+
+/* Pushes the ALT frame over `node`'s alternatives (one entry when `node` is
+ * not an alternation): a group body, a repeat's body, an atomic body. */
+static JFrame *lj_push_alt(struct LbJudge *j, const Ast *node, Ast *blame, bool zero)
+{
+    JFrame *f = lj_push(j, JF_ALT, blame, zero);
+    f->n = pcrec_spine_flatten(j->cx, node, A_ALT, (Ast ***)&f->v);
+    return f;
+}
+
+/* Pushes the LOOK frame that walks lookbehind `m`, blamed for its own
+ * faults. */
+static void lj_push_look(struct LbJudge *j, Ast *m)
+{
+    const int nbr = m->u.look.nbranch;
+    if (nbr < 1)
+        pcrec_ctx_fail(j->cx, 0, "internal error: a lookbehind carries no branch "
+                        "count");
+    JFrame *f = lj_push(j, JF_LOOK, m, false);
+    f->v = pcrec_arena_alloc(&j->cx->arena, (size_t)nbr * sizeof *f->v);
+    pcrec_lookbehind_branches(j->cx, m->l, nbr, f->v);
+    f->n = nbr;
+}
+
+/* ORDER 1's predicate: does a reference by a duplicated name lie on the
+ * width path of `x`'s body or of any group it reaches (lookaround bodies and
+ * definition-only bodies are off the path)? A worklist over group numbers;
+ * asked only on a refusal. */
+static bool lj_dupname(struct LbJudge *j, const Ast *x)
+{
+    Ctx *cx = j->cx;
+    const PcrecGroupTab *tab = j->tab;
+    const int ncap = tab ? tab->ncap : 0;
+    unsigned char *seen = pcrec_arena_alloc(&cx->arena, (size_t)ncap + 1);
+    const Ast **stk = NULL;
+    int ns = 0, cs = 0;
+    lj_vpush(cx, &stk, &ns, &cs, x->l);
+    while (ns) {
+        const Ast *a = stk[--ns];
+        switch (a->k) {
+        case A_BREF:
+            if (a->u.bref.nrefs > 1) return true;
+            for (int i = 0; i < a->u.bref.nrefs; i++) {
+                const int g = a->u.bref.refs[i];
+                const Ast *r = pcrec_group_root(tab, g);
+                if (r && g > 0 && !seen[g]) { seen[g] = 1; lj_vpush(cx, &stk, &ns, &cs, r); }
+            }
+            continue;
+        case A_CALL: {
+            const int g = a->u.call.target;
+            const Ast *r = pcrec_group_root(tab, g);
+            if (r && g >= 0 && g <= ncap && !seen[g]) { seen[g] = 1; lj_vpush(cx, &stk, &ns, &cs, r); }
+            continue;
+        }
+        case A_LOOK:
+            continue;
+        case A_REP:
+            if (a->u.rep.defonly) continue;
+            break;
+        case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+        case A_KRESET: case A_VAR: case A_CALLOUT: case A_CAP: case A_ATOMIC:
+        case A_WCLASS: case A_CAT: case A_ALT:
+            break;
+        }
+        const Ast *k[2];
+        const int nk = lj_kids(a, k);
+        for (int i = 0; i < nk; i++) lj_vpush(cx, &stk, &ns, &cs, k[i]);
+    }
+    return false;
+}
+
+/* ORDER 3's predicate, for a re-entry stop on target node `target`: does
+ * the target or a group on the path contain the blamed lookbehind `x`?
+ * Otherwise the groups form a width cycle and `x` maps to order 4. */
+static bool lj_reentry_holds(const struct LbJudge *j, int target, const Ast *x)
+{
+    const int xi = lj_id(j, x);
+    if (lj_contains(j, target, xi)) return true;
+    for (int k = 0; k < j->nfr; k++)
+        if (lj_contains(j, j->fr[k].path, xi)) return true;
+    return false;
+}
+
+/* THE RULE TABLE's first-match: the sentence for refusing lookbehind `x`
+ * after a stop of kind `stop` (JS_NONE: its walk ended and the width table
+ * refused), rows in §6.2.2's order:
+ *   1 duplicate name    `lj_dupname`
+ *   2 branch reset      LATENT: every `(?|` is refused by module
+ *                       `branch-reset` today, so the predicate has no
+ *                       producer and answers false; its cells wait for that
+ *                       module (`pattern_language.md` §8.1)
+ *   3 re-entry          a re-entry stop and `lj_reentry_holds`
+ *   4-8 the width table `la_widths` (with the table)
+ * A stop no row covers is an INTERNAL ERROR, never a silent pass. Writes the
+ * sentence into `buf`. */
+static void lb_sentence(struct LbJudge *j, Ast *x, JStop stop, int target,
+                        char *buf, size_t n)
+{
+    LbVerdict why;
+    long long bad = 0;
+    if (lj_dupname(j, x)) {
+        why = LBW_DUPNAME;
+    } else if (stop == JS_REENTRY && lj_reentry_holds(j, target, x)) {
+        why = LBW_REENTRY;
+    } else {
+        LookWidth *w = pcrec_arena_alloc(&j->cx->arena,
+                                         (size_t)x->u.look.nbranch * sizeof *w);
+        why = la_widths(j->cx, j->tab, x->l, x->u.look.nbranch, w, &bad);
+        if (why == LBW_OK)
+            pcrec_ctx_fail(j->cx, x->u.look.at, "internal error: a lookbehind's "
+                            "walk stopped with no rule to report");
+    }
+    la_width_refusal(buf, n, why, bad);
+}
+
+/* A refusal: lookbehind `x`, at its own offset, with `buf`'s sentence. */
+typedef struct { Ast *x; char *msg; } LbRefusal;
+
+/* Stops the walk on lookbehind `x`: the refusal record. */
+static LbRefusal lj_stop(struct LbJudge *j, Ast *x, JStop stop, int target)
+{
+    char *buf = pcrec_arena_alloc(&j->cx->arena, LA_MSG_MAX);
+    lb_sentence(j, x, stop, target, buf, LA_MSG_MAX);
+    LbRefusal r = { x, buf };
+    return r;
+}
+
+/* The item's own checks in its branch frame `f` (the SEQ on top of the
+ * stack): its `hs` unbounded, then the running `hi` past the ceiling while
+ * the sum is finite and not under a repeat of maximum 0. Returns true on a
+ * stop. */
+static bool lj_check(struct LbJudge *j, JFrame *f, const Ast *item)
+{
+    if (pcrec_lbw_hs(item, j->tab) >= PCREC_W_UNBOUNDED) return true;
+    if (!f->finite) return false;
+    const long long hi = pcrec_lbw_hi(item, j->tab);
+    if (hi >= PCREC_W_UNBOUNDED) { f->finite = false; return false; }
+    f->sum = pcrec_wclamp_add(f->sum, hi);
+    return !f->zero && f->sum > LA_LOOKBEHIND_BRANCH_MAX;
+}
+
+/* Pops the top frame: its node leaves the path and/or becomes CLEAN, and its
+ * item (if any) takes its checks in the SEQ below. Returns true on a stop. */
+static bool lj_pop(struct LbJudge *j)
+{
+    JFrame f = j->fr[--j->nfr];
+    if (f.mark >= 0) j->clean[f.mark] = 1;
+    if (f.path >= 0) j->onpath[f.path] = 0;
+    if (!f.item) return false;
+    return lj_check(j, &j->fr[j->nfr - 1], f.item);
+}
+
+/* A reference or call `item` to group `g`, met in the SEQ on top (blamed
+ * `blame`, ceiling-free when `zero`). Returns JS_REENTRY (with `*target`)
+ * on the enclosure or path stop, JS_FAULT on its own checks' stop, JS_NONE
+ * otherwise (the group skipped as CLEAN, or entered). */
+static JStop lj_edge(struct LbJudge *j, const Ast *item, int g, Ast *blame,
+                     bool zero, int *target)
+{
+    const Ast *root = pcrec_group_root(j->tab, g);
+    const int rid = lj_id(j, root);
+    if (!root || rid < 0)
+        pcrec_ctx_fail(j->cx, blame->u.look.at, "internal error: a lookbehind "
+                        "reaches group %d, which has no region in the final tree", g);
+    if (lj_contains(j, rid, lj_id(j, item)) || j->onpath[rid]) {
+        *target = rid;
+        return JS_REENTRY;
+    }
+    if (j->clean[rid])
+        return lj_check(j, &j->fr[j->nfr - 1], item) ? JS_FAULT : JS_NONE;
+    j->onpath[rid] = 1;
+    JFrame *f = lj_push_alt(j, g == 0 ? root : root->l, blame, zero);
+    f->mark = rid;
+    f->path = rid;
+    f->item = item;
+    return JS_NONE;
+}
+
+/* WALKS lookbehind `l` (and every lookbehind it meets) and judges each:
+ * fills `u.look.widths` and raises LB on a pass. Returns the refusal (`x`
+ * NULL on a pass). The block above is the contract. */
+static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
+{
+    const LbRefusal pass = { NULL, NULL };
+    const int base = j->nfr;
+    lj_push_look(j, l);
+    while (j->nfr > base) {
+        JFrame *f = &j->fr[j->nfr - 1];
+        switch (f->k) {
+        case JF_LOOK:
+            if (f->i < f->n) {
+                const Ast *br = f->v[f->i++];
+                Ast *blame = f->blame;
+                JFrame *s = lj_push(j, JF_SEQ, blame, false);
+                s->n = pcrec_spine_flatten(j->cx, br, A_CAT, (Ast ***)&s->v);
+                continue;
+            } else {
+                /* Its branches walked with no stop: the width table judges
+                 * it (orders 4-8). */
+                Ast *x = f->blame;
+                const int nbr = x->u.look.nbranch;
+                LookWidth *w = pcrec_arena_alloc(&j->cx->arena, (size_t)nbr * sizeof *w);
+                long long bad = 0;
+                if (la_widths(j->cx, j->tab, x->l, nbr, w, &bad) != LBW_OK)
+                    return lj_stop(j, x, JS_NONE, -1);
+                x->u.look.widths = w;
+                la_lb_raise(j->cx, w, nbr);
+                j->nfr--;
+                continue;
+            }
+        case JF_ALT:
+            if (f->i < f->n) {
+                const Ast *br = f->v[f->i++];
+                Ast *blame = f->blame;
+                const bool zero = f->zero;
+                JFrame *s = lj_push(j, JF_SEQ, blame, zero);
+                s->n = pcrec_spine_flatten(j->cx, br, A_CAT, (Ast ***)&s->v);
+                continue;
+            }
+            if (lj_pop(j)) return lj_stop(j, j->fr[j->nfr - 1].blame, JS_FAULT, -1);
+            continue;
+        case JF_SEARCH: {
+            if (!f->n) { j->nfr--; continue; }
+            const Ast *a = f->v[--f->n];
+            if (a->k == A_LOOK && a->u.look.behind) {
+                if (pcrec_lookaround_width_pending(a)) lj_push_look(j, (Ast *)a);
+                continue;
+            }
+            const Ast *k[2];
+            const int nk = lj_kids(a, k);
+            for (int i = nk - 1; i >= 0; i--) lj_vpush(j->cx, &f->v, &f->n, &f->cap, k[i]);
+            continue;
+        }
+        case JF_SEQ:
+            break;
+        }
+        /* JF_SEQ: the next item, or the branch is done. */
+        if (f->i >= f->n) {
+            if (lj_pop(j)) return lj_stop(j, j->fr[j->nfr - 1].blame, JS_FAULT, -1);
+            continue;
+        }
+        const Ast *it = f->v[f->i++];
+        Ast *blame = f->blame;
+        const bool zero = f->zero;
+        switch (it->k) {
+        case A_CAT: case A_ALT: case A_ATOMIC:
+            lj_push_alt(j, it->k == A_ATOMIC ? it->l : it, blame, zero)->item = it;
+            continue;
+        case A_CAP: {
+            const int id = lj_id(j, it);
+            if (id >= 0 && j->clean[id]) break;
+            JFrame *g = lj_push_alt(j, it->l, blame, zero);
+            g->item = it;
+            g->mark = id;
+            continue;
+        }
+        case A_REP:
+            if (it->u.rep.defonly) break;
+            lj_push_alt(j, it->l, blame, zero || it->u.rep.rmax == 0)->item = it;
+            continue;
+        case A_LOOK:
+            if (!it->u.look.behind) {
+                JFrame *s = lj_push(j, JF_SEARCH, blame, zero);
+                lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
+            } else if (pcrec_lookaround_width_pending(it)) {
+                lj_push_look(j, (Ast *)it);
+            }
+            continue;
+        case A_BREF: {
+            if (it->u.bref.nrefs > 1) return lj_stop(j, blame, JS_FAULT, -1);
+            int target = -1;
+            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, zero, &target);
+            if (st != JS_NONE) return lj_stop(j, blame, st, target);
+            continue;
+        }
+        case A_CALL: {
+            int target = -1;
+            const JStop st = lj_edge(j, it, it->u.call.target, blame, zero, &target);
+            if (st != JS_NONE) return lj_stop(j, blame, st, target);
+            continue;
+        }
+        case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
+        case A_KRESET: case A_VAR: case A_CALLOUT: case A_WCLASS:
+            break;
+        }
+        /* A leaf, a CLEAN group, a definition-only node: the item's checks. */
+        if (lj_check(j, &j->fr[j->nfr - 1], it)) return lj_stop(j, blame, JS_FAULT, -1);
+    }
+    return pass;
+}
+
+/* A judge for the parse hook: no table, no numbering, no mark. */
+static struct LbJudge *lj_parse_judge(Ctx *cx)
+{
+    struct LbJudge *j = pcrec_arena_alloc(&cx->arena, sizeof *j);
+    memset(j, 0, sizeof *j);
+    j->cx = cx;
+    return j;
+}
+
+/* The lookbehinds still pending in `a`'s subtree, ASCENDING `u.look.at`. */
+typedef struct { Ctx *cx; const Ast **v; int n, cap; } LjPend;
+
+/* pcrec_ast_visit callback: collects a pending lookbehind, insertion-sorted
+ * by `u.look.at` (the visit reaches a spine's elements right to left). */
+static void lj_pend(void *ud, const Ast *a)
+{
+    LjPend *p = ud;
+    if (!pcrec_lookaround_width_pending(a)) return;
+    lj_vpush(p->cx, &p->v, &p->n, &p->cap, a);
+    for (int i = p->n - 1; i > 0 && p->v[i - 1]->u.look.at > a->u.look.at; i--) {
+        p->v[i] = p->v[i - 1];
+        p->v[i - 1] = a;
+    }
+}
+
+/* THE PARSE-TIME JUDGE (§6.2.2 step 5): outermost lookbehind `a`, whose
+ * subtree holds no reference and no call, is walked (judging every
+ * lookbehind it meets), then every lookbehind in its subtree the walk did
+ * not meet (one in a DEFINE on the length path) is judged, ascending. The
+ * first refusal is returned. */
+static LbRefusal lj_judge_at_parse(Ctx *cx, Ast *a)
+{
+    struct LbJudge *j = lj_parse_judge(cx);
+    LbRefusal r = lj_walk(j, a);
+    if (r.x) return r;
+    LjPend p = { cx, NULL, 0, 0 };
+    pcrec_ast_visit(a->l, lj_pend, &p);
+    for (int i = 0; i < p.n; i++) {
+        if (!pcrec_lookaround_width_pending(p.v[i])) continue;
+        r = lj_walk(j, (Ast *)p.v[i]);
+        if (r.x) return r;
+    }
+    return r;
+}
+
+/* The postresolve judge: numbers the final tree and allocates the CLEAN
+ * mark and the path bits, shared by every lookbehind of the pass. */
+struct LbJudge *pcrec_lookaround_judge_begin(Ctx *cx, Ast *root,
+                                             const PcrecGroupTab *tab)
+{
+    struct LbJudge *j = lj_parse_judge(cx);
+    j->tab = tab;
+    lj_number(j, root);
+    return j;
+}
+
+/* Judges deferred lookbehind `a` at `pcrec_postresolve`, or refuses at the
+ * offset of the innermost lookbehind being walked. A NO-OP on anything
+ * `_pending` declines (a lookbehind an earlier walk already judged). */
+void pcrec_lookaround_fix_widths(Ctx *cx, struct LbJudge *j, Ast *a)
 {
     if (!pcrec_lookaround_width_pending(a)) return;
-
-    /* K127: a lookbehind whose length re-enters a group containing it has no
-     * length (libpcre2's err 125), whatever its branches would measure. */
-    if (recurses) {
-        char buf[LA_MSG_MAX];
-        la_width_refusal(buf, sizeof buf, LBW_UNBOUNDED, PCREC_W_UNBOUNDED);
-        pcrec_ctx_fail(cx, a->u.look.at, "%s", buf);
-    }
-
-    const int nbr = a->u.look.nbranch;
-    if (nbr < 1)
-        pcrec_ctx_fail(cx, 0, "internal error: a deferred lookbehind carries no "
-                        "branch count");
-
-    long long bad = 0;
-    LookWidth *w = pcrec_arena_alloc(&cx->arena, (size_t)nbr * sizeof *w);
-    const LbVerdict why = la_widths(cx, a->l, nbr, w, &bad);
-    if (why != LBW_OK) {
-        char buf[LA_MSG_MAX];
-        la_width_refusal(buf, sizeof buf, why, bad);
-        pcrec_ctx_fail(cx, a->u.look.at, "%s", buf);
-    }
-    a->u.look.widths = w;
-    la_lb_raise(cx, w, nbr);
+    const LbRefusal r = lj_walk(j, a);
+    if (r.x) pcrec_ctx_fail(cx, r.x->u.look.at, "%s", r.msg);
 }
 
 /* ONE group port for all six lookaround registry rows (three lookaheads,
@@ -530,8 +1104,13 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
     size_t    saved_pos  = cx->pos;
     cx->pos = from;
 
+    /* [VLOOKBEHIND] stage 2: the parser is inside one more lookbehind body
+     * (`Ctx.lb_open`), so a lookbehind closing in it is NOT outermost and
+     * waits for its outermost's walk (§6.2.2 step 5). */
+    if (k->behind) cx->lb_open++;
     AltInfo info;
     Ast *body = pcrec_parse_body(cx, &info);
+    if (k->behind) cx->lb_open--;
 
     if (cx->pos >= n || p[cx->pos] != ')') {
         *cx->mods = saved_mods;
@@ -623,50 +1202,36 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
     if (!k->behind) {
         a->u.look.widths  = NULL;
         a->u.look.nbranch = 0;
-    } else if (pcrec_has_call(body)) {
-        /* [DD-14.LB] THE DEFERRAL. A body carrying an `A_CALL` cannot be
-         * measured HERE, and the obstacle is TIMING rather than analysis:
-         * `pcrec_cwmax`'s `A_CALL` arm answers `PCREC_W_UNBOUNDED` at this
-         * instant because `u.call.cwmax_known` is still the arena's false —
-         * the callee is not bound, and a FORWARD call's target has not been
-         * parsed at all — so asking the rule now would refuse
-         * `^(?:(?<g>ab)){0}ab(?<=(?&g))$`, which libpcre2 10.46 compiles and
-         * matches. So the node RECORDS (`widths` NULL, `nbranch` and `at`
-         * set) and `pcrec_postresolve` asks the same rule once the graph
-         * exists.
-         *
-         * `pcrec_has_call` IS THE TEST AND NOT "is any width unbounded",
-         * because the two are different questions and only this one is stable:
-         * a body that is variable-width for an ORDINARY reason (`(?<=a+)`)
-         * must still refuse HERE, at parse time, where every call-free
-         * lookbehind refusal has always been raised — that is the control this
-         * wave keeps byte-identical. Deferring only what genuinely cannot be
-         * answered yet is also what keeps the pass's customer list honest.
-         *
-         * IT OVER-DEFERS, KNOWINGLY AND HARMLESSLY: a call inside a NESTED
-         * lookaround in the body (`(?<=a(?=(?&g))b)`) contributes 0 to both
-         * widths, so the hook could have answered — `pcrec_has_call` descends
-         * into `A_LOOK` and says "call" anyway. The deferred ask returns the
-         * identical table, and a second, narrower predicate ("a call on a
-         * width-bearing path") would be a third place this module decides what
-         * contributes width, for the `A_LOOK` arm of `pcrec_cwmax` to disagree
-         * with. The cost is one visit in a pass that runs anyway. */
+    } else {
+        /* [VLOOKBEHIND] stage 2 THE TWO TIMINGS (§6.2.2 step 5, §6.2.4).
+         * Every lookbehind is RECORDED here (`widths` NULL = pending,
+         * `nbranch` and `at` set) and JUDGED later by the judging walk:
+         *   - an OUTERMOST lookbehind (inside no other lookbehind's body,
+         *     lookaheads included) whose subtree holds no reference and no
+         *     call is judged NOW, at its close, with no table: its walk
+         *     judges the lookbehinds nested in it in written order, so a
+         *     nested refusal is HELD until here and `(?<=b+(?<=c+))x`
+         *     reports @0, libpcre2's offset, not @6;
+         *   - every other waits for `pcrec_postresolve`, which judges it with
+         *     the group table once the graph exists: a body with a
+         *     reference or a call cannot be measured HERE (a call's callee is
+         *     not bound and a forward one not even parsed; a reference's
+         *     width is its group's row), and a nested one is judged in its
+         *     outermost's walk.
+         * THE DEFERRAL PREDICATE IS THIS MODULE's OWN, `pcrec_has_call ||
+         * pcrec_has_bref`, NOT a widened `pcrec_has_call` (possessify reads
+         * that one). It asks a SUBTREE, so it cannot read the sealed root
+         * bit instead. It OVER-DEFERS, KNOWINGLY AND HARMLESSLY: a reference
+         * or call inside a NESTED lookahead (`(?<=a(?=\1))`) contributes 0,
+         * so the hook could have answered; the deferred ask returns the
+         * identical table, and a narrower predicate would be a third place
+         * this module decides what contributes width. */
         a->u.look.widths  = NULL;
         a->u.look.nbranch = info.nbr;
-    } else {
-        long long bad = 0;
-        LookWidth *w = pcrec_arena_alloc(&cx->arena, (size_t)info.nbr * sizeof *w);
-        const LbVerdict why = la_widths(cx, body, info.nbr, w, &bad);
-        if (why != LBW_OK) {
-            /* In the arena, not this frame: this port is a level of the
-             * parser's group recursion (limits.md §3.10, dd10b). */
-            char *buf = pcrec_arena_alloc(&cx->arena, LA_MSG_MAX);
-            la_width_refusal(buf, LA_MSG_MAX, why, bad);
-            REFUSE(at, "%s", buf);
+        if (cx->lb_open == 0 && !pcrec_has_call(body) && !pcrec_has_bref(body)) {
+            const LbRefusal rf = lj_judge_at_parse(cx, a);
+            if (rf.x) REFUSE(rf.x->u.look.at, "%s", rf.msg);
         }
-        a->u.look.widths  = w;
-        a->u.look.nbranch = info.nbr;
-        la_lb_raise(cx, w, info.nbr);
     }
 
     /* `not_repeatable` stays the arena's false (K124): a lookaround is a

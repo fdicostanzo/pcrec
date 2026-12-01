@@ -150,7 +150,11 @@ void pcrec_postresolve(Ctx *cx, Ast *root)
         pcrec_ctx_fail(cx, 0, "internal error: the post-resolution walk found %d "
                         "deferred checks and then collected %d", want, p.n);
 
+    /* [VLOOKBEHIND] stage 2: ONE judge for the pass — the tree numbered
+     * once and the CLEAN mark shared by every lookbehind (vlookbehind.md
+     * §6.2.2) — and a lookbehind an earlier walk already judged (met on the
+     * way) is a no-op in `pcrec_lookaround_fix_widths`. */
+    struct LbJudge *j = pcrec_lookaround_judge_begin(cx, root, pcrec_group_table(cx));
     for (int i = 0; i < want; i++)
-        pcrec_lookaround_fix_widths(cx, p.at[i],
-                                    pcrec_callgraph_lookbehind_recurses(cx, p.at[i]));
+        pcrec_lookaround_fix_widths(cx, j, p.at[i]);
 }
