@@ -14137,3 +14137,12 @@ change -> `own`. Unicode mode: `.` `[\s\S]` `[^\n]` `\d` `[0-9]` `\w` `[aA]` -> 
 `[kK]` change under Unicode case folding (they gain `İ` `ı` `ſ` and the Kelvin sign `K`) -> `own`; `[a-z]`, `a` ->
 `own`. So in Unicode mode `\w` and `[a-zA-Z0-9_]` differ, but as SETS (python `re`'s `\w` already holds those
 letters), not as spellings; `[a-zA-Z]` and `\w` were never one set (digits, underscore).
+
+### 2026-12-01 OWNER RULING — case-free-class-mark: confirm (an edge is `own` only if the flag changes its SET)
+tags: core/holes/flags core/principles/meaning-not-spelling core/filters/and
+Asked (as a confirm, after his spelling requirement, entry above): the set rule, "under an inline flag an edge is
+marked `own` only if the flag changes its set (its set under `i` differs from its set under `-i`); otherwise `open`";
+equal sets get equal marks whatever the spelling. His words, verbatim: "case-free-class-mark: confirm"
+Class: RULING. Consequence (witness, r125): `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB` HOLDS. The sets are the engine's
+own (PCRE2's case folding in the mode in force: `[a-zA-Z]` is `open` in ASCII mode, `own` under Unicode folding).
+Category 2 (explicit-case-category).

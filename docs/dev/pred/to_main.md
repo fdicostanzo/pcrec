@@ -1003,3 +1003,10 @@ side (b) step rule; drop side (a)). Also RULED: a WARNING only where the rule ch
 at a place would have changed a letter from the open/file side and the other side's `own` mark stops it); none for a
 mark difference no flag acts on. Category 2 (explicit-case-category). Witness: `/(?i)${/ab/ & /(?-i)a./}/` WHOLE `AB`
 fails, `aB` holds (warning fires there), either operand order.
+
+### P-69 (2026-12-01) ruling for you: case-free-class-mark (graph_form's REQ-OPEN, r125 F4 (iii))
+RULED: under an inline flag an edge is `own` only if the flag CHANGES ITS SET (its set under `i` differs from under
+`-i`, by PCRE2's folding in the mode in force); otherwise `open`. Equal sets get equal marks whatever the spelling (his
+requirement: "If I spell match all characters a different way do I get different behavior"). So 5.1's writer marks
+`.`, `\d`, `\w`, `[aA]` (and `[a-zA-Z]` in ASCII mode) `open`, `a`, `[a-z]` `own`. Witness: `/(?i)${/(?-i)a./ &
+/ab/}/` WHOLE `aB` HOLDS. Category 2.
