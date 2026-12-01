@@ -1,0 +1,89 @@
+blocks_check: 176 rows (72 blocks: cat 1 29, cat 2 30, cat 3 13; 104 noblock rows); 334 pieces in the three documents
+
+== checks
+C1 ids unique: PASS
+C2 dependencies exist: PASS
+C3 acyclic: PASS
+C4 every piece covered: PASS
+C5 every named piece exists: PASS
+C6 category 1 closed: PASS
+C7 categories and status: PASS
+
+== plants (one bad row per check; each must be caught)
+C1 ids unique: plant plant_c1 -> caught: duplicate id char-edge-case-mark (lines 2 and 2)
+C2 dependencies exist: plant plant_c2 -> caught: plant-c2 depends on no-such-block, which is no block
+C3 acyclic: plant plant_c3 -> caught: cycle: plant-c3a -> plant-c3b -> plant-c3a
+C4 every piece covered: plant plant_c4 -> caught: piece parked/ideas/array-argument is covered by no block and has no noblock row
+C5 every named piece exists: plant plant_c5 -> caught: plant-c5 names piece core/no/such-piece, which no document has
+C6 category 1 closed: plant plant_c6 -> caught: category-1 block plant-c6 depends on hole-name (category 3)
+C7 categories and status: plant plant_c7 -> caught: block plant-c7 has category '4'
+
+== category 1: phases by dependency depth
+phase 1: char-edge-case-mark compile-error-refusal expression-parser
+phase 2: syntax-graph
+phase 3: kind-check pattern-combinators pcre-literal-parse priority-nfa set-value vm-engine
+phase 4: definition-scope subset-dfa-min tag-edges
+phase 5: checker-product hole-pattern label-tags-runtime mode-driver state-budget-refusal vm-checker-call
+phase 6: macro-call operand-context-check
+phase 7: label-dag
+phase 8: export-visibility
+phase 9: path-resolver
+phase 10: argument-labels label-test
+phase 11: condition-record
+phase 12: condition-placement
+phase 13: bare-condition-hole
+FIRST CANDIDATES (depend on nothing, depended upon): char-edge-case-mark compile-error-refusal expression-parser
+depend on nothing, depended upon by nothing: none
+category-1 blocks that exist in pcrec today (status built): mode-driver pcre-literal-parse priority-nfa subset-dfa-min vm-engine
+
+== partial pieces (blocks in more than one category)
+core/principles/meaning-not-spelling: cat 1 syntax-graph; cat 2 explicit-case-at-place
+core/principles/rx-owns-flags: cat 1 char-edge-case-mark; cat 2 explicit-case-at-place
+core/principles/composed-at-point: cat 1 definition-scope; cat 2 match-so-far-zero
+core/principles/all-dfa: cat 1 state-budget-refusal; cat 2 lookahead-obligation,label-test-in-product,lockstep-or-lazy
+core/patterns/atomic: cat 1 pcre-literal-parse; cat 2 atomic-with-conditions
+core/patterns/lookaround: cat 1 pcre-literal-parse,label-tags-runtime; cat 2 lookahead-obligation
+core/labels/labels-vs-captures: cat 1 label-tags-runtime; cat 2 effects-capture
+core/labels/export/capture-export: cat 1 export-visibility; cat 2 effects-capture
+core/filters/negation: cat 1 condition-record; cat 2 lookahead-operator,group-questions
+core/filters/family: cat 1 checker-product,condition-record; cat 2 lookahead-operator
+core/values/functions: cat 2 enumerate-finite; cat 3 single-value-functions
+core/holes/resolve: cat 1 definition-scope,hole-pattern; cat 2 explicit-case-at-place
+core/holes/flags: cat 1 char-edge-case-mark; cat 2 explicit-case-at-place
+core/holes/flags/in-filter: cat 1 checker-product; cat 2 explicit-case-at-place
+lib/convention/argument-labels: cat 1 argument-labels; cat 3 lib-wrappers
+lib/modifiers/any-case: cat 2 explicit-case-at-place; cat 3 lib-derived
+partial pieces: 16
+
+== category 1: open questions per block (status owner:/main: parts)
+phase 1 char-edge-case-mark: owner: and-edge-mark case-relation-beyond-ascii | main: where the mark lives against D23 (graph_form_findings.md section 8.2)
+phase 1 compile-error-refusal: none open
+phase 1 expression-parser: owner: the spellings review (every spelling a placeholder)
+phase 2 syntax-graph: open | main: is it today's AST with new kinds, a tree before the AST, or between AST and NFA (graph_form_findings.md section 8.2)
+phase 3 kind-check: none open
+phase 3 pattern-combinators: none open
+phase 3 pcre-literal-parse: owner: label-only-group spelling (under construction)
+phase 3 priority-nfa: none open
+phase 3 set-value: none open
+phase 3 vm-engine: none open
+phase 4 definition-scope: owner: bound-argument-in-loop spelling-by-scope
+phase 4 subset-dfa-min: none open
+phase 4 tag-edges: open | main: how much tagged identity the first build carries (graph_form_findings.md section 8.2) | owner: the target was proposed 2026-11-30, not ruled
+phase 5 checker-product: owner: right-labels-pass | main: one merged product or lockstep (graph_form_findings.md section 8.2)
+phase 5 hole-pattern: owner: underscore-everywhere
+phase 5 label-tags-runtime: owner: label-only-group spelling (under construction)
+phase 5 mode-driver: none open
+phase 5 state-budget-refusal: open | owner: size-policy
+phase 5 vm-checker-call: open | main: which constructs take C3 (product) and which C4 (VM) in the first build
+phase 6 macro-call: owner: underscore-everywhere bound-argument-in-loop
+phase 6 operand-context-check: owner: look-label-past-stretch boundary-in-filter
+phase 7 label-dag: owner: list-under-label
+phase 8 export-visibility: owner: list-under-label
+phase 9 path-resolver: owner: direct-first listed-place-own-name
+phase 10 argument-labels: owner: listed-place-own-name
+phase 10 label-test: none open
+phase 11 condition-record: none open
+phase 12 condition-placement: owner: condition-group quantified-test
+phase 13 bare-condition-hole: owner: zero-bound-alone
+
+blocks_check: 7 checks, 0 failed; plants 7/7 caught; OK
