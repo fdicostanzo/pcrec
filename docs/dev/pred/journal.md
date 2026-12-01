@@ -1532,3 +1532,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   serve pcrec) and RULING first-set-test (decompose into building blocks, group blocks, dependency tree gives
   phases, leaves-that-are-depended-upon first). Lane predblocks1 (opus) launched from 453292888: blocks.tsv +
   checker + docs/dev/pred/building_blocks.md (proposed grouping, phases, partial pieces, set-1 open questions).
+- predblocks1 DELIVERED (lanecheck DONE rc=0; blocks_check 7/0, plants 7/7) and merged: 72 blocks (29/30/13), 13
+  core phases, first candidates char-edge-case-mark, compile-error-refusal, expression-parser. Manager's note: the
+  lane's proposal 2 (conditions/lookarounds on the VM first; tagged-dfa-registers cat 2) sits against the owner's
+  graph-form-order target ("Design it with captures in dfa as a target") and all-dfa: put to him. r119 launched; P-49.

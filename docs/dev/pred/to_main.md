@@ -780,3 +780,8 @@ Plan-row status for [COND-FAMILY]: graph-form findings delivered to main; owner 
 no build asked. Proposed pcrec-critic skill edit (r118): a lens-table row for a FINDINGS document handed to main: a
 "main's reader" opus lens that greps decisions.md for the subject's vocabulary and reads today's src site for each
 part the document describes.
+
+### P-49 (2026-11-30) notice: review number r119 taken for the building-blocks decomposition
+notice: main still not up; r119 taken (coordinator crit-predblocks1, design mode, small round) on
+docs/dev/pred/building_blocks.md + predblocks1_evidence/ (the owner's ruled method first-set-test: the language as
+building blocks, grouped into three categories, the core's dependency phases). Next free after it: r120.
