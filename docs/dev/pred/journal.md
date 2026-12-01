@@ -1590,3 +1590,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   build with the end inside). Waiting for rev 3 (re-check with the full witness set from r125/r130/r134).
 - graph_form.md rev 3 merged on main (bc3fca12a; r134 + r133). Light re-check r136 launched (crit-gfdesign-pred4),
   full r125/r130/r134 witness set; main's r135 in parallel.
+- r136 back and ruled (all accepted; filed; P-64): full witness set 0 DIFF under rev 3; one FIX-NOW K1 (PEEK member
+  lifetime; again at the seam the last fix touched, now a finiteness/lifetime gap rather than a death rule). Offered
+  main a seam-only check if rev 4 touches only K1-K3.
