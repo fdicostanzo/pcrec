@@ -6,7 +6,8 @@ Measurement only: no src/cli/lib/memfn-src/tests edit. Tree: lane/mincensus cut 
 
 - Complete. Rulings file `docs/dev/lanes/mincensus_rulings.md` was empty at launch and at the last re-read: last R-n applied: none.
 - PREMISE TEST passed: `/usr/bin/time -f %U+%S build/pcrec -p rx --emit-main -o out.c --pattern '(?:a|b){1,15000}'` = 3.36+0.00 s (commit 2930c53ba) (row says ~3 s). Minimization is not yet fixed.
-- Nothing owed. Evidence is in `docs/dev/lanes/mincensus_evidence/` (summaries and the three small scripts; scratch perf data stayed under `$PCREC_TMPDIR/scratch/mincensus/`, uncommitted).
+OWED: none
+- Evidence is in `docs/dev/lanes/mincensus_evidence/` (summaries and the three small scripts; scratch perf data stayed under `$PCREC_TMPDIR/scratch/mincensus/`, uncommitted).
 
 ## POPULATION
 
@@ -38,7 +39,7 @@ Top 30 distinct (pattern, features, engine, encoding) rows by CPU, with a perf p
 | 1.08 | utf8 | 0 | `(?i)` altwide words, `drop` ladder | subset construction 80%, facts 11% |
 
 Below 1 s (all rows in the TSV): `(1{0,30}?[^]abc][^abc]){28,30}0+|a` utf8 0.64 s (subset construction 78%, `make_state`), `((a)|ab){0,2047}c` 0.31 s, `\P{L}{2,4}` 0.26 s and 53 `classes` rows `[^\p{X}]{2,3}` / `(\p{X}+)y` / `\p{Alphabetic}+?\p{Nd}` at 0.17-0.24 s (utf8 property classes: subset construction 33-49% `make_state`, class kit partition 16%, sb_vprintf/strstr emission 10-15%), `(?:\d{1,64}){1,64}` 0.46-0.51 s (minimization 55%, subset construction 22%), `[a-z]{0,4096}` 0.39 s, `\b(?:fail|abort|panic)\b.{0,1024}?\b(?:disk|...)\b` 0.14-0.29 s.
-Note ratio: a CPU second per 100 KB of emitted C is NOT the issue; the 11.4 s row emits nothing (refused).
+Note: the 11.4 s row emits nothing (refused).
 
 ## NONLINEAR PHASES
 
@@ -72,7 +73,7 @@ Same functions as NP-2; ~0.28 s (`a{n}b`, `[ab]{n}`, `(?:(?:a{n}){2}){2}` for n 
 - Smallest witness: `(?:.*a){512}` (i.e. `.*a`x512) 0.15 s.
 
 ### NP-6 NFA build to the refusal limit (`nfa_class`, `pcrec_cls_bits`, nfa.c:845/617)
-- `(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}` (depth 6 x 41; corpus-asw row, the single worst non-bench corpus row, 1.88-1.94 s, rc=0 under `--engine=vm`): under the default engine it builds NFA states until the 131072-state limit, then refuses (0.00 s in my first attempt without `--engine=vm` was a different parse path). Series with k in {8,16,24,32,41} (depth 6, `--engine=vm`): 0.32/0.35/0.40/0.49/1.89 s CPU; depth d (k=41) d=5: 0.29, d=6: 1.89. Dominated by `nfa_class` 47% + `pcrec_cls_bits` 23% + kernel page-fault time 20% under the auto engine; emission 45% under vm. Linear in states built, but the build runs to the limit before the refusal: a product-of-counts check on the AST would refuse in microseconds (not measured as a fix).
+- `(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}` (depth 6 x 41; the single worst non-bench corpus row, 1.88-1.94 s, census engine `vm`, rc=0). Under `--engine=vm` the NFA build is in the profile (a separate auto-engine perf run showed `nfa_class` 47%, `pcrec_cls_bits` 23%, kernel page-fault 20%; the vm run split emission 45% / mem* 14% / facts 8%). Series (depth 6, `--engine=vm`, count k = 8/16/24/32/41): 0.32/0.35/0.40/0.49/1.89 s; at k=41, depth 5 = 0.29 s and depth 6 = 1.89 s. Default `-o -` (auto) refuses this pattern with "NFA exceeds 131072 states" in ~0.00 s on one run, so the cost is the vm path's. A product-of-counts check on the AST is a candidate for a microsecond refusal (not measured as a fix).
 - Smallest witness: depth 5 x 41: 0.29 s.
 
 ### Not a problem (measured linear or flat)
