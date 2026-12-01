@@ -13882,3 +13882,12 @@ the hole, until a nearer explicit setting") already makes it BOTH directions on 
 (the `file` mark), so `-i` at the hole narrows it; a flag the literal writes itself wins. Only `-i` over the result
 of `&`/`~` is unruled (minus-i-over-result), now category 2 with the rest. python `re` on the PCRE spelling:
 `(?-i:abc)` under re.I: `ABC` FAILS, `abc` HOLDS; `(?-i:(?i:abc))`: `ABC` HOLDS.
+
+### 2026-11-30 OWNER RULING — zero-in-set-one: set 1
+tags: core/conditions/match-so-far core/conditions/match-so-far/in-loop core/holes/bare-condition core/filters/and
+Asked: zero-in-set-one (set 1, the manager's lean, `0` in a loop included; category 2; or a middle line: only the
+`&` form and `0` last in a definition in set 1). His words, verbatim: "zero in set one: set 1."
+Class: RULING. match-so-far-zero moves to category 1 (its in-loop reading included, as asked); the waived pair
+bare-condition-hole -> match-so-far-zero becomes an edge. The manager's reading (unmeasured): its mechanism is a tag
+at the definition's start plus a checker ended at the condition's point, both already in set 1 after
+first-build-engine (b). To the next building-blocks fold.
