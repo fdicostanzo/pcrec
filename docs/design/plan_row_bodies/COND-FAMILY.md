@@ -14187,3 +14187,15 @@ is a RANGE in many languages (Rust, Ruby, Perl, Kotlin, Haskell) and the record 
 "an even number in 100..999"), so `1..12` would read as a range and mean the text `112`; member access is `.`
 (`a.b.h`, `m.year`), so `date.year.."!"` sits one dot from `date.year."!"`; the documents use `..` as a prose
 ellipsis (`peek(..)`) and would switch to another.
+
+### 2026-12-01 OWNER LEAN — `..` for numeric RANGES instead (so not the sequence operator)
+tags: lib/sets/between core/conditions/record core/patterns/sequence
+Said right after the `..`-sequence proposal and the manager's note that `..` reads as a range. His words, verbatim:
+"I was just thinking of the range issue. We use numeric ranges and (a: <= 5..7) would be cleaner than two conditions"
+Class: LEAN (not asked, not ruled): `..` spells an inclusive numeric range in a set position, e.g. a label test
+`(a: 5..7)` for today's `(a: >= 5 & <= 7)` / `between(5, 7)` (lib/sets/between, "inclusive" ruled). The manager's
+reading of the example: `(a: 5..7)`; the `<=` before it read as a slip (to confirm with him). Consequence: the
+earlier `..`-for-sequence PROPOSAL (entry above) is superseded in his own next words; the sequence operator keeps
+its placeholder `SEQ` and its spelling goes with the r138 syntax review. Open with it (not asked): open-ended forms
+(`5..` for `>= 5`, `..7` for `<= 7`), and whether `..` is also allowed for character ranges or tuples (between's
+bounds may be tuples).
