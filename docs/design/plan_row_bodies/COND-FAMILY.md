@@ -14720,3 +14720,16 @@ documents' run: `[hits = occurrences(/\d+/)] & (hits.hit: <5)`: WHOLE `a1b3`, `a
 fails; SEARCHED `x9 3` `x9 3` at 0; FIND-ALL `a9b3 c7` `a9b3 c7` at 0. His words, verbatim: "hit-name-or-call-label:
 agree with lean"
 Class: RULING. Fulfils the 2026-11-15 per-call hit name ruling by an existing mechanism; his `label =` spelling retired.
+
+### 2026-12-01 OWNER RULING — restriction-word-and-home: agree with lean in full (restrictions are options; targets are option bundles; one noun "restriction"; command line and source: the stricter wins)
+tags: lib/builtin/options lib/builtin/import core/principles/all-dfa
+Asked (r138 S-48): a switch is an option (`options.off("vm")`, `options.on("captures")`, names placeholders); a target
+is a named bundle of options turned on the same way (`options.on("simd-dfa")`); override is the options rule (the
+later statement wins: `options.on("simd-dfa")` then `options.on("vm")` re-allows the VM); one noun in the documents,
+"restriction" (his word), for an option that limits what the program may compile into, "capability level" folded
+into it; a command-line flag and the source combine by "the stricter wins" (the flag only restricts further; a
+program needing what either side forbids is refused, naming the side); costs told: matching options and engine
+restrictions share one namespace (name prefixes such as `engine.vm` at the naming step), and a flag cannot re-allow
+the VM for one build (alternative: "the command line wins"). His words, verbatim: "restriction-word-and-home: agree
+with lean in full"
+Class: RULING (every point). The command-line half is main's surface (its flags): relayed to main as a requirement.
