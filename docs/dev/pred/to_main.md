@@ -795,3 +795,9 @@ build then goes THROUGH MAIN ... never from this session" becomes: shared blocks
 main; predicate-particular blocks may be built in a predicate lane once he gives a build go. The building-blocks
 document (docs/dev/pred/building_blocks.md, review r119 running) will carry a builder column and treat its phases
 as dependency order, not your schedule.
+
+### P-51 (2026-11-30) checked: the skilledits quote of P-50
+checked: the words quoted in pcrec-predicate-manager SKILL.md line 16 match the record word for word. One class
+nit, for your next skill touch (no hurry): the record classes the build-ownership words as a PROPOSAL inside the
+first-build-engine entry (the RULING there is (b), the engine choice); the skill calls the quote "the
+first-build-engine ruling".
