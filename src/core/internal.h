@@ -397,6 +397,25 @@ void  pcrec_arena_free(Arena *a);
          e##_at_ && (e = e##_at_->k == (kind) ? e##_at_->r : e##_at_, 1);       \
          e##_at_ = e##_at_->k == (kind) ? e##_at_->l : NULL)
 
+/* The row a declared FIRST-MATCH table answers: a pointer to the first row of
+ * the array `tab` for which `test` holds, `row` naming the row under test (a
+ * pointer to it), or the LAST row, taken without asking, when no earlier row
+ * holds. So every table it walks ends in a row that always applies (its
+ * fallback), and `test` runs at most once per row, in table order, so a test
+ * that fills an out-parameter leaves it filled for the row returned (the
+ * fallback's test never runs). THE ONE FIRST-ROW WALKER (architecture.md's
+ * register row 19, [GRAPH-FORM] U1): a new declared first-match table is
+ * walked by it, never by a hand-written loop. An all-rows (COMBINING) walk
+ * and a table with no fallback row are other shapes (src/facts/req.c's
+ * `RB_ROW_EACH`/`RB_ROW_SCAN`). `tab` must be an array, not a pointer. */
+#define PCREC_FIRST_ROW(tab, row, test)                                        \
+    ({  size_t pfr_i_ = 0;                                                      \
+        for (; pfr_i_ + 1 < sizeof (tab) / sizeof (tab)[0]; pfr_i_++) {          \
+            __typeof__(&(tab)[0]) row = &(tab)[pfr_i_];                         \
+            if (test) break;                                                    \
+        }                                                                       \
+        &(tab)[pfr_i_]; })
+
 /* ---- growable string buffer (codegen output) ---- */
 
 /* `cx` is the owning compile, or NULL — and unlike Arena, NULL is a REAL case

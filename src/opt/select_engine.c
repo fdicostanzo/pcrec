@@ -858,9 +858,7 @@ static const PfAdmit pf_admits[] = {
 /* T2's walk: the first row that applies (the last always does). */
 static const PfAdmit *pf_admit_walk(const PfAdmitSel *s)
 {
-    size_t i = 0;
-    while (i + 1 < sizeof pf_admits / sizeof pf_admits[0] && !pf_admits[i].applies(s)) i++;
-    return &pf_admits[i];
+    return PCREC_FIRST_ROW(pf_admits, r, r->applies(s));
 }
 
 /* The verdict row `r` gives under selector `s`. */
