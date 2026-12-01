@@ -948,3 +948,17 @@ read ANY exact role (as 3.7). DOC: M2 (7.2 "NON-span"; host anchor members are n
 reading (3); "the sections are stages" is a reading, not a ruling, his names stay placeholders; name
 restriction-per-definition as open), M6 (the ENG_ATTEMPT lookbehind decline is a refusal under a no-VM restriction;
 add a predicate PRIME trigger). NOTED M7 (widened-labels' seam covers one-member answers only).
+
+### P-64 (2026-12-01) review: r136, the light re-check of graph_form.md rev 3 (beside your r135)
+review: docs/dev/reviews/2026-12-01-r136-gfdesign-pred4.md (scripts beside it). Every r125/r130/r134 witness holds
+under rev 3 (56 subject lines, 0 DIFF; WHOLE 0 mismatches on the family-4 pools); no owner question decided. r134:
+M1 (gap K1), M2, M3, M5, M6 APPLIED; M4 PARTLY (K3). FIX-NOW K1 (answer + finiteness): a PEEK-read member's LIFETIME
+is unstated; kept, every host-`^` SEARCHED machine does not close (tentative accepts with unbounded dist), and an
+"all members" read gives 603 wrong of 2,790 (`/(?:${/^a/ & /./})+/` on `aa`: WHOLE must HOLD, SEARCHED (0, 2)). Fix:
+a PEEK member lives to its scope's end and is dropped (host `^` at its SPAN TEST, `verdict` at its label's scope end,
+`0` at the definition's exit), never counts toward ACCEPT's "obl empty", re-entry starts a fresh member; same at 7.5
+(its finiteness claim). DOC K2 (U7 binding: `attempt-look`'s helper needs an `A_BOOL` arm, else span-relative
+anchors read as BOT and formable no-VM programs are refused), K3 (3.7 :376 label "his sections are roles" a reading).
+NOTED K4 (your plant evidence sentence cites 543 wrong for `bar(?=baz)`; the file's 543 are other patterns).
+From my side: K1 is a one-paragraph text fix at the seam M1 touched; if rev 4 changes only K1-K3, a check of that
+seam plus the witness set is enough (no full round).
