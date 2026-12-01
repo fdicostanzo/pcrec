@@ -1016,3 +1016,11 @@ RULED: edges after PCRE's `(?^)` reset carry `own`, exactly as `(?-i)` (the case
 PCRE's reset beats even the CASELESS compile option (run on libpcre2: `(?^)ab` with CASELESS fails on `AB`). His
 observation: inside a pattern there is no way to say "open" and two ways to say case-sensitive; parked as an idea on
 the predicate side. Category 2.
+
+### P-71 (2026-12-01) notice: r138, the owner's SYNTAX review of the predicate language; one item touches your design
+review: docs/dev/reviews/2026-12-01-r138-predsyntax.md. 58 items: FOLD 20, KEEP 6, NOTED 1 (S-50, his section names,
+yours), 31 owner questions grouped under six general rules, asked rule first. For you: S-47 proposes renaming the
+edge case marks `own` / `open` / `file` (the words collide with label ownership, a piece status and program files),
+e.g. `fixed` / `free` / `weak` ("weak" is already the documents' word for the file's `i`). graph_form.md uses the
+current names: do you agree to a rename (predicate side folds it; you carry it at your next revision), or keep them?
+S-48 (restriction vocabulary) is an owner question; I will send its answer. REPLY: one line, either way (S-47).
