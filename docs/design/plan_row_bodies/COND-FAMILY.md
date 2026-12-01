@@ -14148,7 +14148,7 @@ own (PCRE2's case folding in the mode in force: `[a-zA-Z]` is `open` in ASCII mo
 Category 2 (explicit-case-category).
 
 ### 2026-12-01 OWNER RULING — paren-caret-mark: `own` (as `(?-i)`), because PCRE does so; and an observation: no way to say "open"
-tags: core/holes/flags core/principles/pcre-default
+tags: core/holes/flags core/principles/regex-default
 Asked: paren-caret-mark (which case mark the edges after PCRE's `(?^)` reset carry inside a predicate program: `own`,
 as `(?-i)`, or `open`; lean `own`). RUN (libpcre2, the installed library): `(?^)ab` with the CASELESS compile option
 on `AB`: WHOLE fails, SEARCHED none, FIND-ALL none (`ab` with CASELESS holds); `(?i)(?^)ab` on `AB` fails;
@@ -14189,7 +14189,7 @@ is a RANGE in many languages (Rust, Ruby, Perl, Kotlin, Haskell) and the record 
 ellipsis (`peek(..)`) and would switch to another.
 
 ### 2026-12-01 OWNER LEAN — `..` for numeric RANGES instead (so not the sequence operator)
-tags: lib/sets/between core/conditions/record core/patterns/sequence
+tags: lib/sets/between core/conditions/form core/patterns/sequence
 Said right after the `..`-sequence proposal and the manager's note that `..` reads as a range. His words, verbatim:
 "I was just thinking of the range issue. We use numeric ranges and (a: <= 5..7) would be cleaner than two conditions"
 Class: LEAN (not asked, not ruled): `..` spells an inclusive numeric range in a set position, e.g. a label test
