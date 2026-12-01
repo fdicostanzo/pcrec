@@ -1607,3 +1607,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   restriction-targets (+ per-section idea, names his), default-target-extras (+ restrictions are on what is written),
   and-edge-mark (b) + warning, case-free-class-mark (set rule), paren-caret-mark (own). Parked idea to file at the
   next fold: "back to open" within one literal. NEXT FOLD LANE carries all of these + the earlier unfolded list.
+- Owner requested a SYNTAX consistency review (record entry). r138 (from main) launched: coordinator crit-predsyntax
+  (opus), subject the documents at 5070662899 + record entries after the last fold; lenses inventory, exception
+  hunt, general form, ruling; denylist the r117 draft.
