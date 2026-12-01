@@ -14336,3 +14336,32 @@ reader cannot tell from the file alone whether a bare name is a label or an impo
 that does not write `(=) := pcrec` spells every effect `pcrec.option(..)`, which also makes each effect statement
 visibly an effect (his ambiguity concern). Carried to the naming step with name-case-convention and
 counting-family-home (r138 G5).
+
+### 2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return
+tags: core/operators/statements core/holes/insert lib/builtin/export
+Asked: statement-end (where a statement ends now that `@` no longer marks effects; hazard `x := f` then a line
+`[a = B] | C` reads `x := f[a = B] | C`; choices (a) a newline ends a statement unless the line is unfinished, (b) an
+explicit terminator `;`, (c) newlines layout plus a warning; lean (a); the documents print every program on one line).
+His words, verbatim: "Consider: effect calls are less common and at the top of most programs.
+Then a program is a series of bindings.
+Then the last binding, if present, is the "result".
+There are two structures: in the hole and in a namespace, somehow.
+The first one, the hole, is only different in that it returns a result. It tends not to have bindings.
+The program does not return a result generally but exports.
+So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results.
+That's where the ; comes in. It's optional between bindings but required between bindings and a result"
+Class: RULING (his design, given as the answer; neither the lean nor (b) as asked). Ruled: newlines stay layout; `;`
+is the separator, OPTIONAL between bindings (each starts with `NAME :=`, self-delimiting), REQUIRED between the
+bindings and a result. A program (a namespace) is effects, usually at the top, then bindings, and generally
+EXPORTS rather than returning a result; a hole RETURNS a result and usually has no bindings.
+The manager's readings (to confirm or test): (1) "the last binding, if present, is the result" is read as: the
+final EXPRESSION, if present, after a `;`, is the result (a binding's value is not itself the result); TO CONFIRM.
+(2) The same rule for a program and a hole ("only different in that it returns a result"): a program MAY end in a
+result (today's "ONE final expression, its pattern", core/operators/statements, becomes optional: a file with no
+result is a namespace that exports; one with a result has a pattern to compile); the CLI/compile entry's choice of
+pattern when there is no result is main's (an exported name, an option). (3) `;` is also required between an
+EFFECT and a result (`option("i")` then a line `[a = B]` would read as an index of the call), and optional between
+effects and bindings. (4) A forgotten `;` still parses the surprising way when the result starts with `(`, `[` or `{`
+(`x := f` then `[a = B] | C` is one binding and no result): the manager proposes a warning on a binding whose
+expression continues onto a line beginning with `(`, `[` or `{`; TO CONFIRM. Example (spellings placeholders):
+`${ d := /\d/ ; d SEQ "-" SEQ d }`.
