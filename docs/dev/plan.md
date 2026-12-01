@@ -2499,6 +2499,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a corpus or bench pattern with a nested lookbehind whose guard reaches past the widest single lookbehind
   refs: docs/dev/reviews/2026-11-20-r65-l3feat.md I; src/facts/facts_derive.h `ReqWalkParams.lb_bytes`
   `lb_bytes` follows PCRE2's max_lookbehind (a max over nesting) while the walk's guard sums, so `(?<=(?<=x)a)b` (true run `xab` at -2) is declined; the design's §5.5 says why the cap exists before it moves.
+- [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
+  filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
+  status (2026-12-01): BOONIES. Manager's judgment: little value today: a caller-reported labelled span IS a capture (named captures exist); the no-capture readers (callout/span-helper names, WHY text, facts listing) are naming-only, none measured; pcrec-only syntax (PCRE2 has none)
+  trigger: the first pcrec-proper reader that needs a name without a capture slot (a region-naming span helper; a no-captures mode reporting labelled spans)
+  refs: [REGEX-BOOL-OPS]; [COND-FAMILY]; D26 floor addendum; [SPAN-HELPERS]
 - [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
   filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
   status (2026-12-01): BOONIES, an idea; nothing asked. The mechanism exists once [GRAPH-FORM] U7 (`A_BOOL`) lands; the open part is the syntax (no PCRE2 spelling) and the label-only group `(?<:x>...)` the predicate manager may route here
