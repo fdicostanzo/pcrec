@@ -14098,3 +14098,17 @@ written given the restrictions"), the shape of today's `--engine=dfa` refusal. W
 properties" of the default-target-extras entry. What a realizer does after the DFA graph is not a restriction; it is
 the realizer's own business (that entry's ruling: "any option or optimization in situ is open and ok"). Kept: reading
 (2) (distance and priming expressible on the graph, so the midstep carries them), as a design reading for main.
+
+### 2026-12-01 OWNER RULING — and-edge-mark: (b), `own` if either side is `own`; and a question: add a warning?
+tags: core/filters/and core/holes/flags core/diagnostics/warnings
+Asked: and-edge-mark (whose case mark a letter made by `&` carries; (a) the left side's, (b) `own` if either side's
+is `own`, (c) a compile error or warning when they differ; lean (b)). Witness (reference model pgraph, both rules,
+r125 `f12_ref.out`): `/(?i)${/ab/ & /(?-i)a./}/`: (a) WHOLE `AB` `aB` `Ab` `ab` all hold, SEARCHED `AB` at 0; (b)
+`AB` fails, `aB` holds, `Ab` fails, `ab` holds, SEARCHED `AB` none; swapped operands: (a) `AB` and `Ab` fail, (b)
+unchanged. Category 2 (explicit-case-category). His words, verbatim: "and-edge-mark: agree with lean. Add a warning?"
+Class: RULING (b). The rest is a QUESTION to the manager (not ruled). The manager's answer (told 2026-12-01, a
+LEAN for him to confirm): yes, a warning, but only where the rule CHANGES an answer: an explicit `i` (or `-i`) at a
+place would have changed a letter of the result from the open/file side, and the other side's `own` mark stops it
+(the witness: the place's `i` would accept `A` from `/ab/`, `/(?-i)a./`'s own `a` stops it). No warning for a mark
+difference no flag acts on. It joins the warning family (core/diagnostics/warnings; suppressible by the `@warn.off`
+placeholder). Category 2 with the rule.
