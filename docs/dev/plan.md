@@ -38,6 +38,47 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
+  filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
+  status (2026-12-01): STEP 1 CENSUS DONE (lane mincensus, docs/dev/lanes/mincensus_report.md): confirmed n^2, 97.6-98.4% self in pcrec_minimize_dfa; 7 other slow phases filed below as sub-rows
+  next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
+  refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
+  Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
+  - [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
   status (2026-12-01): DESIGN rev 0 DELIVERED (docs/design/graph_form.md, lane graphdesign; units U1-U3 then U4-U9 placed); reviews r125 (predicate, P-53) and r126 (main, design) running
@@ -675,47 +716,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [DFA-MIN-FAST]; [COND-FAMILY]; D196 add. 2 (internal Boolean operators, lookaround lowering); D153 remodel-first; docs/design/plan_row_bodies/AUTOMATON-KIT.md (loop-in-loop rewrite, 2026-11-22); survey facts in the row's charter text below
   Survey 2026-11-13: no product/intersection/complement/dominators/graph reversal; 3 epsilon-closure walks (dfa.c clo_walk, kset.c wdrain, nfa.c cstart_check_omission), 4 hand-written hash tables, per-file seen[] arrays, 2 callgraph cycle detections, partition refinement twice (dfa.c refine_by static, minimize.c Moore); ~350 lines of context/island special cases inline in dfa.c, minimize declines islands; lookaround lowered to epsilon (a sound superset, UNSOUND under complement: &! needs exact operands); only direction (sides_of) and context-as-atoms are generic today.
   Unlock (Frank 2026-11-13, "a pure dfa graph could be used to randomly generate matchable strings"): uniform sampling by path counting; uses: subjects not from the author's alphabet (transition-covering sets; near misses via complement; oracle still checks), example strings in messages (ambiguity witness, cost tool, D196 --compare counterexample), library test data. Caveat: today's DFA is a lookaround superset (filter by the real matcher, or sample the exact automaton). Trigger: the kit exists AND the equivalence tool or a coverage push wants it.
-- [DFA-MIN-FAST] STATE:not-started — DFA minimization is quadratic on large counted repeats; make it n log n
-  filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): STEP 1 CENSUS DONE (lane mincensus, docs/dev/lanes/mincensus_report.md): confirmed n^2, 97.6-98.4% self in pcrec_minimize_dfa; 7 other slow phases filed below as sub-rows
-  next: (2) fix minimization (n log n; witnesses (?:a|b){1,8192} 1.0 s, [a-z]{0,8192} 1.5 s, ((a)|ab){4000}c 1.5 s); zero movers; then the sub-rows by cost
-  refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
-  Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
-  - [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
-  - [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
-    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
-    status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
-    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
-    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
 - [LOOP-FIXW] STATE:not-started — fixed-width loops by pointer arithmetic; survey of related loop ideas
   filed: 2026-11-13 manager (Frank: "for long counts like that in vm: 1. pointer arithmetic instead of frames ... fixed width 2. set the capture after the loop runs and on fallback"; "Have the item look at other general loop ideas related")
   status (2026-11-13): filed; context = (a|b){1,30000} (S2 cloud red, ~12.5 s compile on main at BOTH engines, so the time is pre-engine analysis, a separate anomaly)
