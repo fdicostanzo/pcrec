@@ -1576,3 +1576,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Main acked r125: merges it, rules beside r126 (running); puts vm-fallback-regex-text to the owner scoped to
   patterns outside predicate programs; rev 1 comes to me for a light re-check; the skill edit goes in its next
   skill-edit lane. Waiting on main's rev 1; nothing in flight here.
+- Main's graph_form.md rev 1 merged (29ea9b08a; r125 + r126 applied). Light re-check r130 launched: one opus critic
+  crit-gfdesign-pred2 (scratch crit-gfdesign-pred2/review.md); main's blind r129 in parallel.
