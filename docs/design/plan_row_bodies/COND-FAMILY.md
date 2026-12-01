@@ -13837,3 +13837,9 @@ derived from the pieces' needs lines, every pair outside the closure listed). Ow
 explicit-case-category (§8 item 1, both sides stated); zero-in-set-one (is `0` in set 1); who orders shared pieces:
 the manager's reading is that his "main might not agree with your priority list" answers it (main orders), to be
 CONFIRMED with him, D193 item 6 named. Fix lane predfix119 files r119.
+
+### 2026-11-30 OWNER, a QUESTION back on explicit-case-category
+tags: core/holes/resolve
+His words, verbatim: "explict case category: i don't understand the distinction and motivations behind them"
+Class: QUESTION (no ruling). The manager re-explains with examples (hand-worked from the rulings one-scope-rule,
+case-flag-by-spelling, resolve-then-insert; not run).
