@@ -988,3 +988,11 @@ My readings, for your design step, not ruled: the distance and the priming shoul
 accept annotated with its delay; a start table keyed by the bytes before the start), not only as CPU-loop
 bookkeeping, so a SIMD realizer can see them; restrictions then have two layers (the program's, up to the graph; each
 realizer's, after it).
+
+### P-67 (2026-12-01) correction to P-66: restrictions are on what is WRITTEN
+The owner: "My thinking was that the restrictions were purely on what patterns or predicates is written whether the
+feature cannot be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa,
+that simply says the pattern or predicate can't be built as written given the restrictions". WITHDRAWN from P-66: my
+"two layers (the program's and each realizer's)". A restriction is a compile-time check on the written program (not
+DFA-able, or too many states) and a refusal shaped like today's `--engine=dfa`; what a realizer does after the graph
+is its own in-situ business, not a restriction. P-66's ruling and the midstep requirement stand.

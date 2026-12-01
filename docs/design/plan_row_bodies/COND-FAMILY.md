@@ -14083,3 +14083,18 @@ distance or priming, or render it its own way); (2) the distance and the priming
 bookkeeping, so a SIMD realizer sees them (hand-worked); (3) restriction-targets' bundles become, in part, realizer
 properties; (4) the midstep as an output matches the plan-as-text seam (Frank 2026-11-04) and POSTFACT's "any DFA
 consumer, e.g. a GPU" (main's).
+
+### 2026-12-01 OWNER — clarification: restrictions are on what is WRITTEN, refused like today's `--engine=dfa`
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Said after the default-target-extras ruling and the manager's readings told with it. His words, verbatim: "My
+thinking was that the restrictions were purely on what patterns or predicates is written whether the feature cannot
+be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa, that simply says
+the pattern or predicate can't be built as written given the restrictions"
+Class: CLARIFICATION of his rulings (vm-scope, size-policy, restriction-targets, default-target-extras); not a new
+question. A restriction is PURELY a compile-time check on the WRITTEN pattern or predicate: a feature that cannot be
+turned into a DFA at all, or that costs too many states; when it fails, the compile refuses ("can't be built as
+written given the restrictions"), the shape of today's `--engine=dfa` refusal. WITHDRAWN: the manager's readings (1)
+"a restriction has two layers, the program's and each realizer's" and (3) "bundles become, in part, realizer
+properties" of the default-target-extras entry. What a realizer does after the DFA graph is not a restriction; it is
+the realizer's own business (that entry's ruling: "any option or optimization in situ is open and ok"). Kept: reading
+(2) (distance and priming expressible on the graph, so the midstep carries them), as a design reading for main.
