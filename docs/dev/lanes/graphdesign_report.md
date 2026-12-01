@@ -8,7 +8,8 @@ Deliverable: `docs/design/graph_form.md` (STATUS: PROPOSED rev 0), on branch lan
 - Rulings file `docs/dev/lanes/graphdesign_rulings.md`: empty at every re-read (start, before the WIP commit, before this report). Last R-n applied: none.
 - Premise test: `git grep -n 'A_LOOK' -- src/core/internal.h` prints the kind (`A_LOOK,` internal.h:1282); `git diff --stat 7f65af6f6 HEAD -- src cli lib memfn/src | wc -l` -> 0 (and from f90cb23b7 -> 0): no cited code moved.
 - Binary: `build/pcrec` built once at B in the worktree (`timeout 900 nice make -j2`, rc 0) after `scripts/boxlock status` read "free" (it was HELD by `mincensus-b` when the lane started, so the first draft cited the note's runs; the R-1..R-3 runs in the design were made after).
-- Owed runs: none. Commits: a WIP commit of the design, then the delivery commit.
+OWED: none
+- Commits: a WIP commit of the design, then the delivery commit.
 
 ## DESIGN SUMMARY
 
