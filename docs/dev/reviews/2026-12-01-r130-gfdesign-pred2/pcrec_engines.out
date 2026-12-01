@@ -1,0 +1,6 @@
+ab\b rc=0 #define RX_ENGINE "dfa" 
+a(?=b) rc=0 #define RX_ENGINE "dfa" 
+a(?=bc) rc=0 #define RX_ENGINE "vm" #define RX_ENGINE_WHY "(\?=...) at pattern offset 1" 
+a(?<=xa) rc=0 #define RX_ENGINE "vm" #define RX_ENGINE_WHY "(\?<=...) at pattern offset 1" 
+(?<=a)b rc=0 #define RX_ENGINE "dfa" 
+(?![ab]). rc=0 #define RX_ENGINE "dfa" 

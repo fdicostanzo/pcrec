@@ -1,0 +1,5 @@
+SUBRULE=rev1 WHOLE mismatch: pattern '(?:a|ab)(?!ab)' subject 'ab' python re fullmatch True, rev 1 rules False
+SUBRULE=rev1 WHOLE mismatch: pattern '(?:a|ab)(?!ba)' subject 'ab' python re fullmatch True, rev 1 rules False
+SUBRULE=rev1 WHOLE mismatch: pattern '(?=ab)(?:a|ab)' subject 'ab' python re fullmatch True, rev 1 rules False
+SUBRULE=rev1: 3 mismatching patterns
+SUBRULE=rev0: 0 mismatching patterns

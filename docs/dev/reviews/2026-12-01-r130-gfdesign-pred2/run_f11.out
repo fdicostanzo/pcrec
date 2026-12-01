@@ -1,0 +1,3 @@
+bar(?=baz) barbaz 0 [rev1=True rev_scan=min rev_accept=min rev_lower=past] -> ((0, 3), None) admitted= True
+bar(?=baz) barbaz 0 [rev1=True rev_scan=min rev_accept=min rev_lower=past rev_prime=False] -> (None, ('rev', 3)) admitted= True
+python re bar(?=baz) on barbaz -> (0, 3)
