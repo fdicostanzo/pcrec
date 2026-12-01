@@ -86,7 +86,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): design rev 0 reviewed: r126 (main) NOT READY, 10 answer-level (reverse pass undesigned); r125 (predicate) 15 findings; ruled; rev 1 lane graphdesign2 (opus)
+  status (2026-12-01): design rev 1 merged 29ea9b08a (reverse pass designed; model 611,290 cases 0 wrong vs libpcre2); re-checks r129 (main) and r130 (predicate) running
   waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
   next: the design (node + checker product + tag edges designed together; case mark designed, built later); predicate manager reviews it (P-53); design critic round; build go
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
