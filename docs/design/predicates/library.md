@@ -27,7 +27,7 @@ module: ?
 - What an argument exports, and what the caller writes inside one: core/labels/export/arguments (the line
   "An expression exports what its text writes" is run here).
 - Covered, each piece restating its body with the list on its spot: peek, atomic, when, list_of, padded, padded_to, quoted,
-  anchored, any_case (its candidate body), contains, startsWith, endsWith, rx.repeat; and prefix_in,
+  anchored, any_case (its body), contains, startsWith, endsWith, rx.repeat; and prefix_in,
   suffix_in, slice_in, whose S a body lays into a hole as quoted's (a reading).
 - "Places" leaves out (the manager's answer on wrapper-export, put to him with transform-export): an argument used only as a filter (the right side of `&` in a body;
   none today) or under a complement (a complement's labels are never visible), the set arguments (`between`, the S
@@ -36,10 +36,10 @@ module: ?
   call (`identity.d`, `hits.hit.d`), and by its own name too: `A.d` is the caller's shorthand label, whatever the
   body does with the spot (core/labels/paths/argument-default; core/labels/ownership). A body using its argument
   alone (`hide`) passes nothing through the call, and there `A.d` is the only read.
-- A label the body writes on a spot names the place's gate (core/labels/rule/argument-place); `hits` and `occurrences` write the list under their `hit`, `(?<:hit>${[(=) = r]})`, and the caller reads `hits.hit.g` (hits-through-hit: the manager's call under transform-export, told to him, no objection); `hit`, a group exactly around the hole, is the label on that use (group-over-hole). A label the caller writes as the whole argument adds no level: through the call the body's names are read, `identity.h` over `identity([a = A])` (argument-level-names, core/labels/rule/gates).
+- A label the body writes on a spot names the place's gate (core/labels/rule/argument-place); `hits` and `occurrences` write the list under their `hit`, `(?<:hit>${[(=) = r]})`, and the caller reads `hits.hit.g` (hits-through-hit: the manager's call under transform-export, told to him, no objection); `hit`, a group exactly around the hole, is the label on that use (group-over-hole). A label the caller writes as the whole argument adds no level: through the call the body's names are read, `identity.h` over `identity([a = A])` (core/labels/rule/gates, a level and its names).
 - Two spots of one argument (list_of, padded_to) or several arguments (when) holding one name: a read through the
-  call skips the list on each spot and reaches one full path, the last mention where two are set in one match
-  (same-path-last 1; the line "Two arguments"), the branch taken in two branches (padded_to); a label the caller writes on an argument reads
+  call skips the list on each spot and reaches one full path, read by the last placement (core/labels/flow;
+  same-path-last 1; the line "Two arguments"; padded_to's two branches); a label the caller writes on an argument reads
   its spot ("Two arguments, labelled"); a looped spot (rx.repeat): the loop's rules, the array for a group question.
 - A USER's macro gets none of this unless its author writes the list (the reading taken on his two definitions, transform-export;
   parked/ideas/user-doc-traps). His pair, `hide(x) := /${x}/` and `identity(x) := /${[(=) = x]}/`, is the worked
@@ -265,25 +265,32 @@ defined: language
 - S is the pattern side of the `&` (placed), so its labels pass on; the filter `/[^"]*/` is the body's own.
 WHOLE `"ab"` HOLDS, `"ba"` FAILS / SEARCHED `x "ab"` `"ab"`@2 / FIND-ALL `"a" "b" "ax"` [`"a"`@0, `"ax"`@8] (`quoted(/^a\w*/)`)
 
-### any_case   [lib/modifiers/any-case]   open any-case-body 2026-11-22
-Does the body `any_case(rx) := /(?i:${[(=) = rx]})/` define `any_case`, or does it stay native (a string equal, up to letter case, to a member of rx)?
-needs: core/holes/flags core/filters/and lib/convention/argument-labels
+### any_case   [lib/modifiers/any-case]   ruled 2026-11-28
+`any_case(rx) := /(?i:${[(=) = rx]})/`: rx resolves to one pattern under the body's `i`: PCRE's caseless match on regex text; on a result of `&` or `~`, a text holds iff a re-casing is a member.
+needs: core/holes/flags core/holes/resolve core/filters/and lib/convention/argument-labels
 module: ?
-defined: native (for now, by the owner's ruling; whether the body defines it is the open question)
-- Today (ruled): `any_case` is native for now; a more fundamental basis is a follow-up.
-- The standing reading: the body equals the native definition in every mode except for an argument writing its
-  own `(?-i)`, for a NEGATED filter operand in the argument (`any_case(/[abAB]{2}/ & ~/ab/)`), and for an `&` whose
-  sides differ only in case (`any_case(/[a-z]x/ & /[A-Z]x/)`: the sides take the flag first, core/holes/flags/in-filter,
-  so the body matches 16 of 820 texts over `aAbBxXzZ7` to length 3, the native none; the lines below).
-- The candidate body carries the export list on its spot (lib/convention/argument-labels); the list moves no match.
-- Its `(?i:..)` is EXPLICIT, so it passes the hole under hole-flags' "yes to all" (the manager's reading (a)): its lines stand.
-- In the body the `pcrec.flags.filter` warning fires on that third argument: the hole is the library's, the
-  warning the caller's to read (a reading).
-- Candidates: (a) the body is the definition, those three its stated behaviour; (b) the native definition stays,
-  the body a lowering where it agrees.
-WHOLE `hO` HOLDS, `hx` FAILS / SEARCHED `x Ho` `Ho`@2 / FIND-ALL `ho HO hx` [`ho`@0, `HO`@3] (the candidate body on `any_case("ho")`, `(?i:ho)`)
-The candidate body: WHOLE `ax` HOLDS, `AX` HOLDS / SEARCHED `-Ax` `Ax`@1 / FIND-ALL `ax 7x AX` [`ax`@0, `AX`@6] (`any_case(/[a-z]x/ & /[A-Z]x/)`, the body `/(?i:${[(=) = rx]})/`)
-Native: WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAILS / FIND-ALL `ax 7x AX` [] (the same call)
+defined: language
+- His words: "resolve-then-insert: yes."; its line 5 as asked: "`any_case(rx) := /(?i:${[(=) = rx]})/` is the
+  definition, and the native is dropped." His proposal: "My thinking was that any case is defined with the body
+  but the semantics mean that the argument is resolved to a single regex through the binding and then that is
+  inserted into the hole."
+- The argument is resolved first (core/holes/resolve), then the body's `(?i:..)`, an explicit flag, applies to
+  that one pattern: regex text by PCRE's rule, the result of `&` or `~` widened by case; a flag the argument
+  writes for itself wins.
+- The body carries the export list on its spot (lib/convention/argument-labels); the list moves no match.
+- Its stated behaviour, the three rows of the table he answered ("Row one agrees with body column Row two agrees
+  with native column Row three agrees with native column"), each a line below:
+
+| argument | what holds | why |
+|---|---|---|
+| writing its own `(?-i)`: `any_case(/(?-i)ho/)` | `ho` only | the flag the pattern writes wins |
+| a complement: `any_case(/[abAB]{2}/ & ~/ab/)` | every two-letter text of `a`/`b` in either case, `ab` included | resolved, then widened |
+| sides differing only in case: `any_case(/[a-z]x/ & /[A-Z]x/)` | nothing | resolved to nothing, then widened |
+
+WHOLE `hO` HOLDS, `hx` FAILS / SEARCHED `x Ho` `Ho`@2 / FIND-ALL `ho HO hx` [`ho`@0, `HO`@3] (the body on `any_case("ho")`, `(?i:ho)`)
+Its own `(?-i)`: WHOLE `ho` HOLDS, `HO` FAILS, `Ho` FAILS / SEARCHED `HO ho` `ho`@3 / FIND-ALL `ho HO Ho ho` [`ho`@0, `ho`@9] (`any_case(/(?-i)ho/)`)
+A complement: WHOLE `ab` HOLDS, `aB` HOLDS, `ac` FAILS / SEARCHED `x AB` `AB`@2 / FIND-ALL `ab xy Ba` [`ab`@0, `Ba`@6] (`any_case(/[abAB]{2}/ & ~/ab/)`)
+Sides differing only in case: WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAILS / FIND-ALL `ax 7x AX` [] (`any_case(/[a-z]x/ & /[A-Z]x/)`)
 
 ### limited   [lib/modifiers/limited]   under-construction 2026-11-19
 `limited(rx, n)` is a length limit the owner wants as a macro, composed either way round with `padded`; it is not defined.
@@ -854,8 +861,8 @@ defined: ?
   reference kind (core/operators/bindings/label-kinds).
 - The caller's name is the argument (capture-name: the last step with an optional rename; the rename is now always
   written; whether a request with no name gives the last step is not stated).
-- Requested twice: the same-label-twice rules (the last mention in a sequence, the branch taken across `|`, a
-  compile error across `&`).
+- Requested twice: the last placement (core/labels/flow); across `&` a compile error
+  (core/labels/export/caller-ambiguous).
 - After a loop the caller gets the label (array-capture), as a plain read gives it: the last pass's own value,
   unset where that pass set nothing (the manager's answer); every pass is the array request (lib/structural/capture/add-on).
 - On `0` only where `0` is complete, `rx & capture("name")` or a hole written last (the manager's reading (a) of

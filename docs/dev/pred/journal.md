@@ -1442,3 +1442,89 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   three checks green (lint 11309/0); review r115 filed. P-38 written. Asked, open: settings-counted-where-set
   (review GENERAL-2). PLAN left from r115: GENERAL-3+GRID-5 (one defining sentence for a level and its sides),
   GENERAL-6.
+- Main merged P-38 at 85610ad5d and pushed; merged back (fast-forward); three checks green. INCIDENT: main found
+  its root CLAUDE.md deleted at 17:57; cause found in the r115 coordinator's transcript (rm over `$(ls glob)` with
+  bare names, cwd the main tree); told to main (restore is main's) and to the owner; P-39 notice with a proposed
+  critic-skill line.
+- Main restored its CLAUDE.md (byte-identical; tree clean). Owner RULED settings-counted-where-set; recorded; not
+  folded (next fold, with r115's PLAN items GENERAL-3+GRID-5, GENERAL-6). wake.md rewritten.
+- Night rulings recorded: reference-forms; resolve-then-insert (five lines; REVERSES flags-in-filter of 2026-11-19
+  for `&`/`~`, withdraws the flags.filter warning, makes `any_case` its body, closes any-case-body) after his
+  model statements (macros are functions with local scope; one rule for macros and holes). Three items dropped
+  from the queue as already answered by the record (omitted symbol; `!A`; lookbehind). Fold lane predfold1132
+  (opus) launched from af66eb13a: settings-counted-where-set, reference-forms, resolve-then-insert, plus r115
+  PLAN units (A) one sentence for a level, (B) the last placement once. Then: ask main for r116, critic round,
+  fix lane, P-40.
+- Lane predfold1132 DELIVERED (lanecheck DONE rc=0; model 10 checks 0 failed; plants 13/13; two lines HOLDS to
+  FAILS; units (A), (B) done, no answer moved) and MERGED at cf2c854a4; three checks green (lint 11412/0); lane
+  stopped. Owner typed /close: CLOSED here. Not reviewed, not delivered: first work next session is review r116
+  (ask main), fix lane, P-40. wake.md rewritten, owner.md refreshed.
+
+## 2026-11-30 — twelfth session
+
+- Woke; registered `pred`; branch lane/pred-rev28 up to date with main (85610ad5d). Main not up: took r116 (main's
+  wake earmarks it), P-41 notice. Launched coordinator crit-predfold1132 (opus, design) on af66eb13a..cf2c854a4 with
+  the three standing lenses (ruling; printed examples in every mode, every printed use; general form + unlocks).
+- Asked minus-i-over-result (run: scratch pred/minusi.out). Owner instead asked (recorded): (1) a review for one-off
+  rules against the general semantics; (2) a summary of how `&`, `~`, lookaheads are planned to be implemented and
+  at what level. Launched r117 crit-predconsist (opus coordinator, whole definition); P-42. Answering (2) from
+  APPROACH.md §2, cond_family.md C3/C4, D193, [ENG-LOOK], [ENG-TDFA].
+- r116 draft back (23 findings; move audit held: exactly the two moves). All dispositions accepted (MANAGER record
+  entry). Consistency-shaped questions (F-1, F-12, F-23, F-13) held for r117's list. Fix lane predfix116 (opus)
+  launched from 2c-tip of lane/pred-rev28; it files the review. Answered the owner's implementation question
+  (checker product over the automaton graph; cond_family C3/C4, D193, [ENG-LOOK], [ENG-TDFA]).
+- r117 draft back (25 ranked items; 38 HOLDS / 7 PARTLY / 0 refuted); dispositions ruled (MANAGER record entry);
+  coordinators stopped. Overview told to the owner; one-scope-rule ASKED (bound/written-in-hole lines re-run, match
+  the printed ones).
+- predfix116 DELIVERED (lanecheck DONE rc=0; 11 checks 0 failed; 13/13 plants; two declared successor reds);
+  merged at cec2dffda; three checks green (lint 11462/0); lane stopped. P-43 done line. r117 to be filed with the
+  next fold.
+- one-scope-rule RULED after two checks (file of the literals decides; explicit `i` to the finished pattern).
+  case-flag-by-spelling RULED (option (a) in his graph form; own flags survive). His PROPOSAL: a six-property graph
+  form; REQUEST: a spike. Lane predgraph1 (opus) launched from 5431b1912 (prototype + oracle tests + limits table);
+  P-44 notice. Next questions after the spike: minus-i-over-result (now framed by the form), bound-argument-in-loop.
+- Owner asked for a literature review (recorded). Agent predlit1 (opus, read-only, writes scratch predlit1/
+  literature.md: tracking table, notes, synthesis, REFERENCES.md entries). On delivery: commit as
+  docs/dev/pred/literature.md (the tracked list); REFERENCES.md entries go in when a design document first cites.
+- predgraph1 DELIVERED (lanecheck DONE rc=0; pgraph_tests RESULT: PASS; 32/32 ruled programs x 3 modes; 30,652
+  differential runs vs libpcre2 10.46 / re, 0 mismatches; 14 plants redden all 16 check families). Merged. Verdict:
+  the form is POSSIBLE; only a non-regular side has no automaton. New question: and-edge-mark (the case mark of an
+  edge made by `&`; left-side rule breaks `&`'s symmetry; the spike leans "own if own on either side"). Costly:
+  `~` blowup, evaluated text size, B's labels lost (tagged DFA), finite backrefs refused by syntax, case beyond
+  ASCII needs a ruling. Process slip in the lane: it used `pgrep -f` once before safekill (house rule forbids);
+  told to main with P-45.
+- predlit1 delivered (33 sources: 6 full, 18 partial, 9 abstract); filed docs/dev/pred/literature.md; 26 new
+  REFERENCES.md entries; 4 corrections to existing entries sent to main (P-46). Its open question 1
+  (choose-then-filter vs choose-among-filtered) is ANSWERED by the ruled core/filters/and ("P's first path with
+  every path of Q, then P's next"; printed `/\d+/ & /^\d$/` SEARCHED `a12 1` -> `1`@1).
+- Owner: shared graph form with main, captures-in-DFA as target (recorded, proposal); graph-form-order RULED
+  (steps 1-2: a findings document for main; a tags-through-product spike); his state-growth question recorded.
+  Manager's quick runs with pgraph (scratch pred/growth/g.py): a+ 4, a{1,3} 5, a{1,100} 102; .*a.{n} 2^(n+1)+2
+  (8,194 at 12); .*a[^a]{0,n}a linear. Lanes launched (opus, from db64f4866): predgraph2 (tags through the
+  product), predblow1 (growth census + steering). After both: the findings document (step 1) for main.
+- predblow1 DELIVERED (lanecheck DONE rc=0; growth.py RESULT: PASS, 9 checks, 7 sabotages each red) and merged.
+  CORRECTION of my own earlier statement to the owner: my g.py printed BUILT counts and called them minimal (it
+  discarded minimize()'s returned DFA); minimal a+ is 3, .*a.{12} 8,193; conclusions unchanged; told to him. Also a
+  pgraph defect (minimize IndexError when all states share one accept bit), noted for the findings document.
+- Owner: "`&` of regular filters is the main form"; asked where E-JSONL sits. Manager's run (scratch
+  pred/growth/jsonl.py, pgraph + predblow1's growth.py, the draft §12.1 rows written as regex; the date range
+  approximated by `2024-0[1-3]-(0[1-9]|[12]\d|3[01])`): minimal DFA, one row 59-63; rows k=1..6: 63, 150, 350,
+  786, 1,714, 3,618 (x2.1-2.4 per row; E-JSONL k=3 = 350). The 2^k factor is the language's own (hand-worked
+  Myhill-Nerode: every subset of satisfied rows is a distinct state), not the construction's. Escape for large k:
+  run the k checkers in lockstep, unmaterialized (the manager's reading, unmeasured) or a lazy DFA. Goes into the
+  findings document.
+- predgraph2 DELIVERED (lanecheck DONE rc=0; ptags RESULT: PASS; 504 programs, 20,664 subjects, 0 mismatches vs
+  libpcre2 10.46 and the definition's backtracker; 0 label leaks under `~`; 15 plants redden 54 families). Merged.
+  Two operations defined WITH tags (B's checker = B's ordered tagged thread list; lookahead obligation first-path +
+  shadow set + duplicate merge). New question look-label-past-stretch. Right-side tags can cost 2^(k+1); a two-pass
+  option makes it linear. Next: the findings document for main (step 1).
+- predfind1 DELIVERED (lanecheck DONE rc=0; lockstep RESULT: PASS: JSONL k=8 product 17,474 states / 646,538
+  entries vs lockstep 461 / 11,224; lazy visited 11,540; 0 mismatches over 6,400 runs; REACH: the product of
+  minimal operands is already minimal in 16/16 cases) and merged; docs/dev/pred/graph_form_findings.md (737 lines,
+  10 sections; six source tensions in 9.3). Review r118 (crit-predfind1, small) launched; P-47.
+- r118 draft back (no answer/speed findings; 16/16 quotes exact; ~120 numbers held; 6 design-level from the reader
+  lens: D196 add. 2, today's src unread, D23, the reverse direction/D153 overlap, siblings, missing owner cells).
+  All dispositions accepted (MANAGER record entry); fix lane predfix118 (opus) launched from 761e09626; it files r118.
+- predfix118 DELIVERED (lanecheck DONE rc=0) and merged; r118 filed; findings document 964 lines. CORRECTION to
+  the owner: I said 35-53% of generated `&`+lookaround programs were refused; the committed counts give 41-47%
+  (first spike's three populations) and 27% (tags spike). P-48 done line to main.

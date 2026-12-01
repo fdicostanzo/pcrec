@@ -1,0 +1,200 @@
+ptags.py (lane predgraph2) mode=all sabotage=-
+== PREMISE
+  libpcre2: /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0 version 10.46 2025-08-27
+  predgraph1 pgraph.py quick: RESULT: PASS
+  capspike cases.py 3 (VM witness skipped: no make in this lane): # cases 70  fail 0
+== HAND (each line: reference = TDFA = BT; libpcre2 where it can spell the program)
+  predgraph1's lost label          /(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/ WHOLE 'aab': 'aab'@0 {g1=0..2, g2=2..3, g3=0..1}
+  predgraph1's lost label          /(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/ SEARCHED 'aab': 'aab'@0 {g1=0..2, g2=2..3, g3=0..1}
+  predgraph1's lost label          /(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/ WHOLE 'xaab': no match
+  predgraph1's lost label          /(?<x>a+)(?<z>b?)/ & /(?<y>a)a*b?/ SEARCHED 'xaab': 'aab'@1 {g1=1..3, g2=3..4, g3=1..2}
+  B ambiguous, greedy              /(a+)/ & /(a*)(a*)/ WHOLE 'aaa': 'aaa'@0 {g1=0..3, g2=0..3, g3=3..3}
+  B ambiguous, greedy              /(a+)/ & /(a*)(a*)/ SEARCHED 'aaa': 'aaa'@0 {g1=0..3, g2=0..3, g3=3..3}
+  B ambiguous, lazy                /(a+)/ & /(a*?)(a*)/ WHOLE 'aaa': 'aaa'@0 {g1=0..3, g2=0..0, g3=0..3}
+  B ambiguous, lazy                /(a+)/ & /(a*?)(a*)/ SEARCHED 'aaa': 'aaa'@0 {g1=0..3, g2=0..0, g3=0..3}
+  left decides the stretch         /(a+?)/ & /(a*)/ WHOLE 'aaa': 'aaa'@0 {g1=0..3, g2=0..3}
+  left decides the stretch         /(a+?)/ & /(a*)/ SEARCHED 'aaa': 'a'@0 {g1=0..1, g2=0..1}
+  left decides, swapped            /(a*)/ & /(a+?)/ WHOLE 'aaa': 'aaa'@0 {g1=0..3, g2=0..3}
+  left decides, swapped            /(a*)/ & /(a+?)/ SEARCHED 'aaa': 'aaa'@0 {g1=0..3, g2=0..3}
+  doc and                          /\d+/ & /^\d$/ WHOLE '1': '1'@0 {}
+  doc and                          /\d+/ & /^\d$/ SEARCHED '1': '1'@0 {}  (libpcre2: no spelling)
+  doc and                          /\d+/ & /^\d$/ WHOLE '12': no match
+  doc and                          /\d+/ & /^\d$/ SEARCHED '12': '1'@0 {}  (libpcre2: no spelling)
+  doc and                          /\d+/ & /^\d$/ WHOLE 'a12 1': no match
+  doc and                          /\d+/ & /^\d$/ SEARCHED 'a12 1': '1'@1 {}  (libpcre2: no spelling)
+  doc complement                   /\d+/ & ~/7\d*/ WHOLE '123': '123'@0 {}
+  doc complement                   /\d+/ & ~/7\d*/ SEARCHED '123': '123'@0 {}
+  doc complement                   /\d+/ & ~/7\d*/ WHOLE '712': no match
+  doc complement                   /\d+/ & ~/7\d*/ SEARCHED '712': '12'@1 {}
+  doc complement                   /\d+/ & ~/7\d*/ WHOLE 'a7 12': no match
+  doc complement                   /\d+/ & ~/7\d*/ SEARCHED 'a7 12': '12'@3 {}
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ WHOLE 'aa': 'aa'@0 {g1=0..1}
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ SEARCHED 'aa': 'aa'@0 {g1=0..1}
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ WHOLE 'ab': no match
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ SEARCHED 'ab': no match
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ WHOLE 'xab aa': no match
+  ~ hides B's labels               /(?<x>a)./ & ~/(?<y>a)b/ SEARCHED 'xab aa': 'aa'@4 {g1=4..5}
+  ~ over an &                      /(?<x>a+)/ & ~(/(?<y>a)a/ & /a(?<z>a)/) WHOLE 'aa': no match
+  ~ over an &                      /(?<x>a+)/ & ~(/(?<y>a)a/ & /a(?<z>a)/) SEARCHED 'aa': 'a'@0 {g1=0..1}  (libpcre2: no spelling)
+  ~ over an &                      /(?<x>a+)/ & ~(/(?<y>a)a/ & /a(?<z>a)/) WHOLE 'aaa': 'aaa'@0 {g1=0..3}
+  ~ over an &                      /(?<x>a+)/ & ~(/(?<y>a)a/ & /a(?<z>a)/) SEARCHED 'aaa': 'aaa'@0 {g1=0..3}  (libpcre2: no spelling)
+  nested right                     /(?<x>a+)/ & (/(?<y>a)a*/ & /a*(?<z>a)/) WHOLE 'aaa': 'aaa'@0 {g1=0..3, g2=0..1, g3=2..3}
+  nested right                     /(?<x>a+)/ & (/(?<y>a)a*/ & /a*(?<z>a)/) SEARCHED 'aaa': 'aaa'@0 {g1=0..3, g2=0..1, g3=2..3}  (libpcre2: no spelling)
+  nested left                      (/(?<x>a+)b?/ & /(?<y>a*)b/) & /a*(?<z>b)/ WHOLE 'aab': 'aab'@0 {g1=0..2, g2=0..2, g3=2..3}
+  nested left                      (/(?<x>a+)b?/ & /(?<y>a*)b/) & /a*(?<z>b)/ SEARCHED 'aab': 'aab'@0 {g1=0..2, g2=0..2, g3=2..3}  (libpcre2: no spelling)
+  nested left                      (/(?<x>a+)b?/ & /(?<y>a*)b/) & /a*(?<z>b)/ WHOLE 'aabb': no match
+  nested left                      (/(?<x>a+)b?/ & /(?<y>a*)b/) & /a*(?<z>b)/ SEARCHED 'aabb': 'aab'@0 {g1=0..2, g2=0..2, g3=2..3}  (libpcre2: no spelling)
+  lookahead label in A             /(?=(?<x>a|ab))a./ & /(?<y>.)b/ WHOLE 'ab': 'ab'@0 {g1=0..1, g2=0..1}
+  lookahead label in A             /(?=(?<x>a|ab))a./ & /(?<y>.)b/ SEARCHED 'ab': 'ab'@0 {g1=0..1, g2=0..1}
+  lookahead label in A             /(?=(?<x>a|ab))a./ & /(?<y>.)b/ WHOLE 'aab': no match
+  lookahead label in A             /(?=(?<x>a|ab))a./ & /(?<y>.)b/ SEARCHED 'aab': 'ab'@1 {g1=1..2, g2=1..2}
+  lookahead label in B             /a./ & /(?=(?<y>.))(?<z>..)/ WHOLE 'ab': 'ab'@0 {g1=0..1, g2=0..2}
+  lookahead label in B             /a./ & /(?=(?<y>.))(?<z>..)/ SEARCHED 'ab': 'ab'@0 {g1=0..1, g2=0..2}
+  lookahead in a loop              /(?:(?=(?<x>ab|a))a)+b/ & /.*/ WHOLE 'aab': 'aab'@0 {g1=1..3}
+  lookahead in a loop              /(?:(?=(?<x>ab|a))a)+b/ & /.*/ SEARCHED 'aab': 'aab'@0 {g1=1..3}
+  lookahead in a loop              /(?:(?=(?<x>ab|a))a)+b/ & /.*/ WHOLE 'aaab': 'aaab'@0 {g1=2..4}
+  lookahead in a loop              /(?:(?=(?<x>ab|a))a)+b/ & /.*/ SEARCHED 'aaab': 'aaab'@0 {g1=2..4}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ WHOLE 'bac': 'bac'@0 {g1=1..2}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ SEARCHED 'bac': 'bac'@0 {g1=1..2}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ WHOLE 'bbac': 'bbac'@0 {g1=2..3}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ SEARCHED 'bbac': 'bbac'@0 {g1=2..3}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ WHOLE 'abac': 'abac'@0 {g1=2..3}
+  lookahead resolving late (shadow) /(?:(?=(?<x>a|b.*?c))[ab])+c/ & /.*/ SEARCHED 'abac': 'abac'@0 {g1=2..3}
+  lookahead read past the stretch  /(?=(?<x>a+))a/ & /a/: refused (OperandContext: )
+  the same lookahead, no label     /(?=a+)a/ & /a/ WHOLE 'aa': no match
+  the same lookahead, no label     /(?=a+)a/ & /a/ SEARCHED 'aa': 'a'@0 {}
+  the same lookahead, no label     /(?=a+)a/ & /a/ WHOLE 'ab': no match
+  the same lookahead, no label     /(?=a+)a/ & /a/ SEARCHED 'ab': 'a'@0 {}
+  the same lookahead, under ~      /a/ & ~/(?=(?<x>a+))b/ WHOLE 'a': 'a'@0 {}
+  the same lookahead, under ~      /a/ & ~/(?=(?<x>a+))b/ SEARCHED 'a': 'a'@0 {}
+  operand anchors                  /(?<x>^a|b)a/ & /(?<y>.)a$/ WHOLE 'baa': no match
+  operand anchors                  /(?<x>^a|b)a/ & /(?<y>.)a$/ SEARCHED 'baa': 'ba'@0 {g1=0..1, g2=0..1}  (libpcre2: no spelling)
+  operand anchors                  /(?<x>^a|b)a/ & /(?<y>.)a$/ WHOLE 'aa': 'aa'@0 {g1=0..1, g2=0..1}
+  operand anchors                  /(?<x>^a|b)a/ & /(?<y>.)a$/ SEARCHED 'aa': 'aa'@0 {g1=0..1, g2=0..1}  (libpcre2: no spelling)
+  labels vs captures               /(?:(?<h>\d)?;)+/ capture SEARCHED '3;;': '3;;'@0 {g1=0..1} (libpcre2 capture: '3;;'@0 {g1=0..1})
+  labels vs captures               /(?:(?<h>\d)?;)+/ label SEARCHED '3;;': '3;;'@0 {g1=unset} (libpcre2 capture: '3;;'@0 {g1=0..1})
+== RX: plain regex (lookaheads with captures included), SEARCHED, against libpcre2 (seed 2026)
+  RX: patterns=103 refused=47 (OperandContext 47) subjects=4223 mismatches: reference=0 tdfa=0 bt=0
+== AND: & programs, shapes and,andnot,and3l,and3r,andnot2,and3c, anchors=False lookaheads=False (seed 1130, 30 per shape)
+  AND: programs=172 refused=8 (TooBig 8) subjects=7052; held WHOLE 1351 (with a label set 1275, with a right-side label set 476)
+  AND: WHOLE answers with a lookahead-set label 0; SEARCHED answers where label and capture semantics differ 354
+  AND WHOLE vs libpcre2: reference 0, tdfa 0 mismatches
+  AND SEARCHED vs libpcre2 callout (2419 runs): reference 0, tdfa 0 mismatches
+  AND BT (definition; capture+label, WHOLE+SEARCHED; 28208 runs): 0 mismatches; labels from under ~ seen: 0
+  AND searched TDFA states: median 6, p90 31, max 365
+== AND-LOOK: & programs, shapes and,andnot,and3l,and3r,andnot2,and3c, anchors=False lookaheads=True (seed 1131, 30 per shape)
+  AND-LOOK: programs=106 refused=74 (OperandContext 74) subjects=4346; held WHOLE 670 (with a label set 637, with a right-side label set 252)
+  AND-LOOK: WHOLE answers with a lookahead-set label 79; SEARCHED answers where label and capture semantics differ 124
+  AND-LOOK WHOLE vs libpcre2: reference 0, tdfa 0 mismatches
+  AND-LOOK SEARCHED vs libpcre2 callout (1599 runs): reference 0, tdfa 0 mismatches
+  AND-LOOK BT (definition; capture+label, WHOLE+SEARCHED; 17384 runs): 0 mismatches; labels from under ~ seen: 0
+  AND-LOOK searched TDFA states: median 5, p90 31, max 264
+== AND-ANCH: & programs, shapes and,andnot,and3l,and3r,andnot2,and3c, anchors=True lookaheads=True (seed 1132, 30 per shape)
+  AND-ANCH: programs=123 refused=57 (OperandContext 57) subjects=5043; held WHOLE 1010 (with a label set 986, with a right-side label set 218)
+  AND-ANCH: WHOLE answers with a lookahead-set label 144; SEARCHED answers where label and capture semantics differ 161
+  AND-ANCH WHOLE vs libpcre2: reference 0, tdfa 0 mismatches
+  AND-ANCH SEARCHED vs libpcre2 callout (656 runs): reference 0, tdfa 0 mismatches
+  AND-ANCH BT (definition; capture+label, WHOLE+SEARCHED; 20172 runs): 0 mismatches; labels from under ~ seen: 0
+  AND-ANCH searched TDFA states: median 3, p90 17, max 254
+== GROWTH (searched TDFA: states tagged/untagged, registers, set ops, copy ops; as-built allocation, no F4)
+  F1 right side ambiguous tail         n=1 /(?<x>[ab]*)/ & /(?<y>[ab]*)a(?<z>[ab]{1})/      states    10 / untagged     6  regs  4  sets    24  copies     18  | two-pass: product 7 + B alone 8
+  F1 right side ambiguous tail         n=2 /(?<x>[ab]*)/ & /(?<y>[ab]*)a(?<z>[ab]{2})/      states    20 / untagged    12  regs  5  sets    48  copies     55  | two-pass: product 13 + B alone 16
+  F1 right side ambiguous tail         n=3 /(?<x>[ab]*)/ & /(?<y>[ab]*)a(?<z>[ab]{3})/      states    40 / untagged    24  regs  6  sets    96  copies    154  | two-pass: product 25 + B alone 32
+  F1 right side ambiguous tail         n=4 /(?<x>[ab]*)/ & /(?<y>[ab]*)a(?<z>[ab]{4})/      states    80 / untagged    48  regs  7  sets   192  copies    397  | two-pass: product 49 + B alone 64
+  F2 k ambiguous splits on the right   n=1 /[ab]*/ & /([ab]*)(a[ab]*)/                      states     4 / untagged     2  regs  3  sets    10  copies      3  | two-pass: product 2 + B alone 4
+  F2 k ambiguous splits on the right   n=2 /[ab]*/ & /([ab]*)(a[ab]*)(a[ab]*)/              states     8 / untagged     3  regs  4  sets    22  copies     13  | two-pass: product 3 + B alone 6
+  F2 k ambiguous splits on the right   n=3 /[ab]*/ & /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/      states    16 / untagged     4  regs  6  sets    46  copies     41  | two-pass: product 4 + B alone 8
+  F2 k ambiguous splits on the right   n=4 /[ab]*/ & /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/ states    32 / untagged     5  regs  8  sets    94  copies    115  | two-pass: product 5 + B alone 10
+  F2 k ambiguous splits on the right   n=5 /[ab]*/ & /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/ states    64 / untagged     6  regs 10  sets   190  copies    301  | two-pass: product 6 + B alone 12
+  F3 optional groups on the right      n=1 /[a-e]*/ & /(a)?/                                states     2 / untagged     2  regs  2  sets     1  copies      0  | two-pass: product 2 + B alone 2
+  F3 optional groups on the right      n=2 /[a-e]*/ & /(a)?(b)?/                            states     4 / untagged     3  regs  3  sets     3  copies      0  | two-pass: product 3 + B alone 4
+  F3 optional groups on the right      n=3 /[a-e]*/ & /(a)?(b)?(c)?/                        states     8 / untagged     4  regs  4  sets     7  copies      0  | two-pass: product 4 + B alone 8
+  F3 optional groups on the right      n=4 /[a-e]*/ & /(a)?(b)?(c)?(d)?/                    states    16 / untagged     5  regs  5  sets    15  copies      0  | two-pass: product 5 + B alone 16
+  F3 optional groups on the right      n=5 /[a-e]*/ & /(a)?(b)?(c)?(d)?(e)?/                states    32 / untagged     6  regs  6  sets    31  copies      0  | two-pass: product 6 + B alone 32
+  F4 k ambiguous splits on the left    n=1 /([ab]*)(a[ab]*)/ & /[ab]*b/                     states     7 / untagged     5  regs  3  sets    18  copies      6  | two-pass: product 7 + B alone 3
+  F4 k ambiguous splits on the left    n=2 /([ab]*)(a[ab]*)(a[ab]*)/ & /[ab]*b/             states    11 / untagged     7  regs  4  sets    30  copies     17  | two-pass: product 11 + B alone 3
+  F4 k ambiguous splits on the left    n=3 /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/ & /[ab]*b/     states    15 / untagged     9  regs  5  sets    42  copies     32  | two-pass: product 15 + B alone 3
+  F4 k ambiguous splits on the left    n=4 /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/ & /[ab]*b/ states    19 / untagged    11  regs  6  sets    54  copies     51  | two-pass: product 19 + B alone 3
+  F4 k ambiguous splits on the left    n=5 /([ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)(a[ab]*)/ & /[ab]*b/ states    23 / untagged    13  regs  7  sets    66  copies     74  | two-pass: product 23 + B alone 3
+  F5 lookahead labels in a loop        n=1 /(?:(?=(?<x>a{1,1}b?))a)+b/ & /.*/               states     3 / untagged     2  regs  3  sets    12  copies      2  | two-pass: product 3 + B alone 2
+  F5 lookahead labels in a loop        n=2 /(?:(?=(?<x>a{1,2}b?))a)+b/ & /.*/               states     3 / untagged     2  regs  3  sets    12  copies      2  | two-pass: product 3 + B alone 2
+  F5 lookahead labels in a loop        n=3 /(?:(?=(?<x>a{1,3}b?))a)+b/ & /.*/               states     3 / untagged     2  regs  3  sets    12  copies      2  | two-pass: product 3 + B alone 2
+  F5 lookahead labels in a loop        n=4 /(?:(?=(?<x>a{1,4}b?))a)+b/ & /.*/               states     3 / untagged     2  regs  3  sets    12  copies      2  | two-pass: product 3 + B alone 2
+  F6 complement, right side ambiguous  n=1 /(?<x>[ab]*)/ & ~/(?<y>[ab]*)a(?<z>[ab]{1})/     states     5 / untagged     5  regs  2  sets    10  copies      0
+  F6 complement, right side ambiguous  n=2 /(?<x>[ab]*)/ & ~/(?<y>[ab]*)a(?<z>[ab]{2})/     states     9 / untagged     9  regs  2  sets    18  copies      0
+  F6 complement, right side ambiguous  n=3 /(?<x>[ab]*)/ & ~/(?<y>[ab]*)a(?<z>[ab]{3})/     states    17 / untagged    17  regs  2  sets    34  copies      0
+  F6 complement, right side ambiguous  n=4 /(?<x>[ab]*)/ & ~/(?<y>[ab]*)a(?<z>[ab]{4})/     states    33 / untagged    33  regs  2  sets    66  copies      0
+  (a measurement, not a check: 27 rows)
+== SABOTAGE: each plant runs everything but this section; every check family must be turned red by some plant
+  mlast      (at an accept, a later (lower-priority) path replaces the earlier one (last wins), so B's labels are its last path's): rc 1, 5 red lines, families: AND WHOLE reference = libpcre2, AND WHOLE tdfa = libpcre2, AND reference = tdfa = BT (capture and label), RX reference = libpcre2, RX tdfa = libpcre2
+  bprefix    (B is judged as a prefix of the stretch (an earlier accept of B is kept), not whole): rc 1, 22 red lines, families: AND SEARCHED reference = libpcre2 callout, AND SEARCHED tdfa = libpcre2 callout, AND WHOLE reference = libpcre2, AND WHOLE tdfa = libpcre2, AND reference = tdfa = BT (capture and label), AND-ANCH WHOLE reference = libpcre2, AND-ANCH WHOLE tdfa = libpcre2, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED reference = libpcre2 callout, AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK WHOLE reference = libpcre2, AND-LOOK WHOLE tdfa = libpcre2, AND-LOOK reference = tdfa = BT (capture and label), HAND doc and, HAND left decides, swapped, HAND printed line doc and, HAND ~ over an &
+  compnoflip (a complement checker does not invert its accept): rc 1, 32 red lines, families: AND SEARCHED reference = libpcre2 callout, AND SEARCHED tdfa = libpcre2 callout, AND WHOLE reference = libpcre2, AND WHOLE tdfa = libpcre2, AND reference = tdfa = BT (capture and label), AND-ANCH WHOLE reference = libpcre2, AND-ANCH WHOLE tdfa = libpcre2, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED reference = libpcre2 callout, AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK WHOLE reference = libpcre2, AND-LOOK WHOLE tdfa = libpcre2, AND-LOOK reference = tdfa = BT (capture and label), HAND doc complement, HAND printed line doc complement, HAND the same lookahead, under ~, HAND ~ hides B's labels, HAND ~ over an &
+  nopop      (every generated operand is one that never holds (the population guards must notice)): rc 1, 9 red lines, families: AND population has right-side labels, AND population separates labels from captures, AND-ANCH population has lookahead-set labels, AND-ANCH population has right-side labels, AND-ANCH population separates labels from captures, AND-LOOK population has lookahead-set labels, AND-LOOK population has right-side labels, AND-LOOK population separates labels from captures, RX population nonempty
+  bdedup     (an & thread's dedup key drops B's checker state (A's key only)): rc 1, 8 red lines, families: AND SEARCHED reference = libpcre2 callout, AND SEARCHED tdfa = libpcre2 callout, AND reference = tdfa = BT (capture and label), AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED reference = libpcre2 callout, AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK reference = tdfa = BT (capture and label), HAND doc complement
+  compleak   (a complement checker is built tagged and reports B's first live thread's labels): rc 1, 3 red lines, families: NOLEAK no label from under ~, NOLEAK-ANCH no label from under ~, NOLEAK-LOOK no label from under ~
+  looklast   (a positive lookahead resolves on any accepting body thread, ignoring higher-priority live ones): rc 1, 16 red lines, families: AND-ANCH WHOLE reference = libpcre2, AND-ANCH WHOLE tdfa = libpcre2, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED reference = libpcre2 callout, AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK WHOLE reference = libpcre2, AND-LOOK WHOLE tdfa = libpcre2, AND-LOOK reference = tdfa = BT (capture and label), HAND lookahead in a loop, HAND lookahead read past the stretch is the operand-context error, RX reference = libpcre2, RX tdfa = libpcre2
+  lookshadow (a lookahead resolving late overwrites tags the path wrote after it started): rc 1, 8 red lines, families: AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK reference = tdfa = BT (capture and label), HAND lookahead resolving late (shadow)
+  nonorm     (pure duplicate lookahead obligations are kept (no merge)): rc 1, 2 red lines, families: HAND every hand program builds, HAND lookahead resolving late (shadow)
+  purestrict (a lookahead that can write no label still waits for its first path (as if it had labels)): rc 1, 2 red lines, families: HAND every hand program builds, HAND the same lookahead, no label
+  noreset    (label mode does not reset a pass's tags): rc 1, 7 red lines, families: AND population separates labels from captures, AND reference = tdfa = BT (capture and label), AND-ANCH population separates labels from captures, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK population separates labels from captures, AND-LOOK reference = tdfa = BT (capture and label), HAND labels vs captures (label)
+  nocopy     (the TDFA drops register copies from its transition ops): rc 1, 32 red lines, families: AND SEARCHED tdfa = libpcre2 callout, AND WHOLE tdfa = libpcre2, AND reference = tdfa = BT (capture and label), AND-ANCH WHOLE tdfa = libpcre2, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK WHOLE tdfa = libpcre2, AND-LOOK reference = tdfa = BT (capture and label), HAND labels vs captures (capture), HAND lookahead in a loop, HAND lookahead label in A, HAND lookahead label in B, HAND lookahead resolving late (shadow), HAND nested left, HAND nested right, HAND operand anchors, HAND predgraph1's lost label, HAND ~ hides B's labels, RX tdfa = libpcre2
+  prio       (the operand closure explores alternatives in reverse order and flips greedy/lazy loops): rc 1, 42 red lines, families: AND SEARCHED reference = libpcre2 callout, AND SEARCHED tdfa = libpcre2 callout, AND WHOLE reference = libpcre2, AND WHOLE tdfa = libpcre2, AND reference = tdfa = BT (capture and label), AND-ANCH WHOLE reference = libpcre2, AND-ANCH WHOLE tdfa = libpcre2, AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK SEARCHED reference = libpcre2 callout, AND-LOOK SEARCHED tdfa = libpcre2 callout, AND-LOOK WHOLE reference = libpcre2, AND-LOOK WHOLE tdfa = libpcre2, AND-LOOK reference = tdfa = BT (capture and label), HAND B ambiguous, greedy, HAND B ambiguous, lazy, HAND doc complement, HAND every hand program builds, HAND labels vs captures (capture), HAND labels vs captures (label), HAND left decides the stretch, HAND left decides, swapped, HAND lookahead in a loop, HAND lookahead label in A, HAND lookahead read past the stretch is the operand-context error, HAND lookahead resolving late (shadow), HAND nested right, HAND predgraph1's lost label, HAND printed line doc complement, HAND ~ over an &, RX reference = libpcre2, RX tdfa = libpcre2
+  btprio     (the definition backtracker tries alternatives in reverse order): rc 1, 11 red lines, families: AND reference = tdfa = BT (capture and label), AND-ANCH reference = tdfa = BT (capture and label), AND-LOOK reference = tdfa = BT (capture and label), HAND lookahead in a loop, HAND lookahead label in A, ORACLE bt = libpcre2 (plain regex)
+  premisebad (the premise runs predgraph1's model under its prodorder plant): rc 1, 2 red lines, families: PREMISE capspike cases pass, PREMISE predgraph1 quick passes
+  coverage (check <- plants that turned it red):
+    PREMISE predgraph1 quick passes                            <- premisebad
+    PREMISE capspike cases pass                                <- premisebad
+    HAND every hand program builds                             <- nonorm, purestrict, prio
+    HAND predgraph1's lost label                               <- nocopy, prio
+    HAND B ambiguous, greedy                                   <- prio
+    HAND B ambiguous, lazy                                     <- prio
+    HAND left decides the stretch                              <- prio
+    HAND left decides, swapped                                 <- bprefix, prio
+    HAND doc and                                               <- bprefix
+    HAND printed line doc and                                  <- bprefix
+    HAND doc complement                                        <- compnoflip, bdedup, prio
+    HAND printed line doc complement                           <- compnoflip, prio
+    HAND ~ hides B's labels                                    <- compnoflip, nocopy
+    HAND ~ over an &                                           <- bprefix, compnoflip, prio
+    HAND nested right                                          <- nocopy, prio
+    HAND nested left                                           <- nocopy
+    HAND lookahead label in A                                  <- nocopy, prio, btprio
+    HAND lookahead label in B                                  <- nocopy
+    HAND lookahead in a loop                                   <- looklast, nocopy, prio, btprio
+    HAND lookahead resolving late (shadow)                     <- lookshadow, nonorm, nocopy, prio
+    HAND lookahead read past the stretch is the operand-context error <- looklast, prio
+    HAND the same lookahead, no label                          <- purestrict
+    HAND the same lookahead, under ~                           <- compnoflip
+    HAND operand anchors                                       <- nocopy
+    HAND labels vs captures (capture)                          <- nocopy, prio
+    HAND labels vs captures (label)                            <- noreset, prio
+    RX reference = libpcre2                                    <- mlast, looklast, prio
+    RX tdfa = libpcre2                                         <- mlast, looklast, nocopy, prio
+    ORACLE bt = libpcre2 (plain regex)                         <- btprio
+    RX population nonempty                                     <- nopop
+    AND WHOLE reference = libpcre2                             <- mlast, bprefix, compnoflip, prio
+    AND WHOLE tdfa = libpcre2                                  <- mlast, bprefix, compnoflip, nocopy, prio
+    AND SEARCHED reference = libpcre2 callout                  <- bprefix, compnoflip, bdedup, prio
+    AND SEARCHED tdfa = libpcre2 callout                       <- bprefix, compnoflip, bdedup, nocopy, prio
+    AND reference = tdfa = BT (capture and label)              <- mlast, bprefix, compnoflip, bdedup, noreset, nocopy, prio, btprio
+    NOLEAK no label from under ~                               <- compleak
+    AND population has right-side labels                       <- nopop
+    AND population separates labels from captures              <- nopop, noreset
+    AND-LOOK WHOLE reference = libpcre2                        <- bprefix, compnoflip, looklast, prio
+    AND-LOOK WHOLE tdfa = libpcre2                             <- bprefix, compnoflip, looklast, nocopy, prio
+    AND-LOOK SEARCHED reference = libpcre2 callout             <- bprefix, compnoflip, bdedup, looklast, prio
+    AND-LOOK SEARCHED tdfa = libpcre2 callout                  <- bprefix, compnoflip, bdedup, looklast, nocopy, prio
+    AND-LOOK reference = tdfa = BT (capture and label)         <- bprefix, compnoflip, bdedup, looklast, lookshadow, noreset, nocopy, prio, btprio
+    NOLEAK-LOOK no label from under ~                          <- compleak
+    AND-LOOK population has right-side labels                  <- nopop
+    AND-LOOK population has lookahead-set labels               <- nopop
+    AND-LOOK population separates labels from captures         <- nopop, noreset
+    AND-ANCH WHOLE reference = libpcre2                        <- bprefix, compnoflip, looklast, prio
+    AND-ANCH WHOLE tdfa = libpcre2                             <- bprefix, compnoflip, looklast, nocopy, prio
+    AND-ANCH reference = tdfa = BT (capture and label)         <- bprefix, compnoflip, bdedup, looklast, lookshadow, noreset, nocopy, prio, btprio
+    NOLEAK-ANCH no label from under ~                          <- compleak
+    AND-ANCH population has right-side labels                  <- nopop
+    AND-ANCH population has lookahead-set labels               <- nopop
+    AND-ANCH population separates labels from captures         <- nopop, noreset
+elapsed 134 s
+RESULT: PASS

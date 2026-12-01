@@ -13435,3 +13435,350 @@ The sentence's home is core/labels/rule/gates; one-path's "a full path is always
 (review r115 GENERAL-1). The manager's readings, for the lane to test: the labelled spelling of the optional
 (`[n = (P SEQ [o = /,(?<d>\d)/]?)]`, `n.o.d`) is legal; a loop whose body may run zero times beside a gate is the
 optional's case; "in view" is one-path's visible set. Sent to lane predfix115 as R-3.
+
+### 2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set"
+tags: core/labels/paths/binding-prefix core/labels/paths/warning-count core/labels/paths/call-prefix lib/counting/some core/labels/flow
+His words, verbatim: "settings-counted-where-set: agree counted where set"
+Class: RULING (asked with the slug). The asked statement: "When a body places its argument twice, does the caller's
+name have one setting or two?" with `A := /(?<d>\d)/`, `twice(rx) := rx SEQ "," SEQ rx`, `twice(A) & (A.d: < 5)`,
+`twice(A) & some(@A.d, < 5)`. The reading he chose, as asked: "Counted where set. `twice(A)` places `A` twice, so
+the name has two settings. The plain read reaches the last, the group question sees both, the index counts both,
+and the warning (when turned on) fires for the plain read."; under it, as asked: "two sentences in the documents
+are reworded to count settings, and one new line prints the group question over `twice(A)`." It is his "Labels are
+to placements" applied (quoted to him in the question). It REVISES the reading in binding-prefix ""Placed more
+than once" is counted in the TEXT of the definition the reference is written in, before macros expand" (a
+manager's reading, never ruled), and settles review r115 GENERAL-2 and the open piece warning-count.
+Runs as told to him. The plain read (the same under both readings; told as "the review's run of the same program,
+which matches the printed line"): WHOLE `7,3` holds, `3,7` fails / SEARCHED in `3,7 7,3` finds `7,3` at 4 /
+FIND-ALL in `7,3 3,7 1,2` finds `7,3` at 0 and `1,2` at 8. The group question, counted where set (the manager's
+run of this evening on the same pattern, scratch pred/argkinds.out, the ANY lines pasted at argument-kinds): WHOLE
+`7,3` holds, `3,7` holds, `7,7` fails / SEARCHED in `7,7 5,3` finds `5,3` at 4 / FIND-ALL in `7,3 8,9 1,2` finds
+`7,3` at 0 and `1,2` at 8.
+The manager's readings, for the fold to test: the same count for a symbol a body places twice
+(`D(l=) := /(?<:${l}>\d),(?<:${l}>\d)/`, `D(x=)`: two settings of `x`); for a reference argument, `@n` sees the
+settings where they are set; the index `A.d[2]` over `twice(A)` is the second placement.
+NOT FOLDED: the next fold, with review r115's PLAN items (one defining sentence for a level and its sides; "the
+last placement" stated once).
+
+### 2026-11-28 OWNER RULING — reference-forms: "agree with lean and sentence" (a reference argument is anything a plain read could name at that point)
+tags: core/operators/bindings/reference-call core/operators/bindings/reference core/operators/bindings/label-variables core/labels/rule/forwarded-place
+His words, verbatim: "reference-forms: agree with lean and sentence"
+Class: RULING (asked with the slug). THE SENTENCE, quoted: "a reference argument is anything a plain read could
+name at that point." The three lines as asked, quoted: "1. **A path is a reference.** `small(d.year)` sends the
+label the path reaches, by the caller's ordinary path rules. A path that is an error as a read is the same error
+here. 2. **A reference can be passed on.** Inside `R2`, the parameter `n` stands for the caller's label, so
+`big(n)` sends that same label one call further. Wrappers around wrappers are the library's normal shape. 3. **A
+symbol's name is a label.** After `S(x=)`, the caller's `x` is a label like one it wrote itself, so `big(x)` is
+legal. If the symbol was declined there is no name to send." The programs: `big(=n) := (n: > 1)`,
+`small(=n) := (n: < 2100)`, `S(a=) := [a = digit] & (a: < 5)`; `[d = isodate] & small(d.year)`;
+`R2(=n) := big(n)`, `[d = digit] & R2(d)`; `S(x=) & big(x)`. It settles review r115 GRID-3 (a), (b), (c).
+The manager's runs (python3 -I `re`; scratch pred/refforms.out; the path line is the run pasted at
+reference-call-mark, same pattern and test), pasted:
+FWD WHOLE [('3', True), ('1', False)]
+FWD SEARCHED ('3', 2)
+FWD FIND-ALL [('3', 0), ('2', 4)]
+SYM WHOLE [('3', True), ('1', False), ('7', False)]
+SYM SEARCHED ('3', 4)
+SYM FIND-ALL [('3', 0), ('2', 4)]
+NOT asked, stays an open cell: a name both sides of `&` set, sent as a reference (GRID-3 (d): by the sentence, a
+plain-read body gets the ambiguous-reference error and a group-question body is legal; WHERE the error is
+reported is the manager's reading: at the call). NOT FOLDED: the next fold.
+
+### 2026-11-28 OWNER, a LEAN and a question on any-case-body (NOT answered): "inclined to agree but explain last row"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/filters/and
+His words, verbatim: "any-case-body: inclined to agree but explain last row in table. Wouldn't the two literals be
+intersected first then the result (nothing) be sent to any case?"
+Class: LEAN ("inclined to agree" with the body as the definition), with a question on the row
+`any_case(/[a-z]x/ & /[A-Z]x/)` (native: nothing matches; the body: `ax` and `AX` hold, "each side takes the flag
+first"). NOT a ruling.
+
+### 2026-11-28 OWNER, a STATEMENT of his model on any-case-body: an argument is resolved before it reaches the body; macros are "more like functions with local scope"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/operators/bindings core/labels/rule/gates
+His words, verbatim: "Hold up. A "macro" like B(A) := ... resolves the expression sent to it for A doesn't it? A is a
+single regex when it gets to Bs scope.
+We call them macros but in my mind they were more like functions with local scope etc. Otherwise these macros are
+just building up giant literal expressions then resolving all at once."
+Class: a STATEMENT OF PRINCIPLE in his words, put as a question to the manager ("doesn't it?"); NOT a ruling on
+any-case-body. It bears on the ruled flags-in-filter ("the sides take the flags first") and is to be checked
+against the record before anything is concluded.
+
+### 2026-11-28 OWNER PROPOSAL — resolve, then insert: an argument and a hole's expression are resolved to a single regex in their own environment, and the result is inserted; "That may mean some i rulings are overturned idk"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/diagnostics/warnings core/operators/bindings
+His words, verbatim: "My thinking was that any case is defined with the body but the semantics mean that the
+argument is resolved to a single regex through the binding and then that is inserted into the hole. That may mean
+some i rulings are overturned idk.
+Row one agrees with body column
+Row two agrees with native column
+Row three agrees with native column.
+Also, the hole is sort of a macro semantic as well. Whatever expression is in the hole is resolved in the current
+environment (for I that's program options) and then the resulting regex is inserted into the hole
+What disagrees with above?"
+Class: PROPOSAL (his; with a question to the manager, "What disagrees with above?"). Not a ruling. The rows are
+those of the table shown to him at any-case-body: row one, an argument writing its own `(?-i)` (the inner flag
+wins: the body's column); row two, a complement in the argument, `any_case(/[abAB]{2}/ & ~/ab/)` (`aB` holds: the
+native column); row three, `any_case(/[a-z]x/ & /[A-Z]x/)` (nothing matches: the native column).
+
+### 2026-11-28 OWNER, a LEAN on resolve-then-insert (NOT answered): "leaning to proposal as you wrote but need cost explained"
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole
+His words, verbatim: "resolve-then-insert: leaning to proposal as you wrote but need cost explained.
+Eg you say & needs to be resolved but all of expression in hole need to be resolved"
+Class: LEAN (toward the five lines as written), with a request: explain the cost; his point, that everything in
+the hole is resolved, not only an `&`. NOT a ruling.
+
+### 2026-11-28 OWNER, a STATEMENT OF PRINCIPLE on resolve-then-insert: a macro's pattern argument and a hole alike resolve to a pattern, and that pattern is sent or placed; what cannot be placed is an error; an operation that yields no pattern is "a different issue", a compile-time limitation
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/operators/bindings core/filters/complement core/filters/operand-context
+His words, verbatim: "The rules I'm talking about are true for macros as well as holes. A macro taking a pattern
+argument resolves to a pattern and that pattern is sent to the macro. A hole is the same. If the pattern can't be
+placed in the hole (eg a complement pattern) then that's an error.
+That's why I'm not understanding your comments about various expressions. If the result of two patterns by an
+operation does not result in another pattern then that's a different issue. For instance I know word boundaries
+\b cannot be at pattern edges for the filter side. That's a limitation and should be a compile issue."
+Class: a STATEMENT OF PRINCIPLE in his words (the model behind his proposal), answering the manager's cost
+explanation; not yet a "yes" to the five lines of resolve-then-insert. The manager's reading, put back to him:
+(1) one rule for a macro's pattern argument and for a hole: the expression resolves to ONE pattern and that
+pattern is what the body or the hole receives; (2) a result that cannot be placed (a lone complement: already
+ruled filter-only) is an error at the place; (3) where an operation on patterns cannot yield a pattern, that is a
+compile-time limitation, stated as such (his example: an outward-looking `\b` at the edge of a filter side), not
+a reason to give the operation a different meaning; so the manager's cost notes are implementation limits (line
+4 of the five), not semantics.
+
+### 2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)
+tags: lib/modifiers/any-case core/holes/flags/in-filter core/holes/flags core/holes/and-in-hole core/diagnostics/warnings core/operators/bindings core/filters/complement
+His words, verbatim: "resolve-then-insert: yes."
+Class: RULING (asked with the slug; "Is that it?"). The five lines as put to him, quoted:
+"1. A macro's pattern argument and a hole's expression each resolve to one pattern in their own environment, and
+that pattern is sent or placed.
+2. An explicit `i` around the place applies to that pattern: PCRE's rule where it is regex text, and widening by
+case where it is the result of `&` or `~`. A flag the pattern writes for itself still wins.
+3. This replaces "each side takes the flag first" (2026-11-19), and the warning that went with it is withdrawn.
+4. Where an operation cannot yield a pattern, it is a compile error naming the limitation.
+5. `any_case(rx) := /(?i:${[(=) = rx]})/` is the definition, and the native is dropped."
+Told with them: "For a pattern that is regex text, that is PCRE's rule, lookarounds included. So `(?i)` over an
+inserted `/x(?!ab)../` refuses `xab`, as PCRE would."; "an `&` under an explicit `i` whose sides are not regular
+cannot be formed into one pattern, so it is a compile error."; the surprise told earlier: under `i`,
+`/[abAB]{2}/ & ~/ab/` holds on `ab` ("The exclusion is resolved case-sensitively and the widening brings it back.
+To exclude it in every case, the writer puts the flag inside the complement."). His principle entries above stand
+with it (one rule for macros and holes; what cannot be placed is an error; a limitation is a compile issue).
+It REVERSES flags-in-filter (2026-11-19, "the environment of the hole sets the default options for the expression
+inside") for `&` and complements, WITHDRAWS the `pcrec.flags.filter` warning, CLOSES any-case-body (the body is
+the definition; the 2026-11-15 "primitive for now" ends), and leaves hole-flags (2026-11-22) standing (an explicit
+`i` is the only flag that reaches a placed pattern; weak defaults belong to the file a literal is written in).
+The manager's runs (python3 -I `re`, brute force over re-casings; scratch pred/resolvefirst.out and
+pred/resolvecost.out), pasted. "result-first" is the ruled reading, "sides-first" the reversed one:
+row3 [a-z]x & [A-Z]x
+   ax    result-first False sides-first True
+   AX    result-first False sides-first True
+   Ax    result-first False sides-first True
+row2 [abAB]{2} & ~ab
+   aB    result-first True  sides-first False
+   ab    result-first True  sides-first False
+   AB    result-first True  sides-first False
+   aa    result-first True  sides-first True
+[a-z]+ & ~[A-Z]+
+   blah  result-first True  sides-first False
+   BLAH  result-first True  sides-first False
+   Blah  result-first True  sides-first False
+[a-z]+ & b.*
+   blah  result-first True  sides-first True
+   BLAH  result-first True  sides-first True
+   xlah  result-first False sides-first False
+row1 (?i:(?-i:ho)) [('ho', True), ('HO', False), ('Ho', False)]
+concat/alt/star/class  texts 781, flag-in-text differs from widened-result on 0 []
+backreference          texts 781, flag-in-text differs from widened-result on 0 []
+negative lookahead     texts 781, flag-in-text differs from widened-result on 4 ['xab', 'xaB', 'xAb', 'xAB']
+positive lookahead     texts 781, flag-in-text differs from widened-result on 0 []
+The manager's readings, for the fold to test: "widening by case" is: a text holds iff some re-casing of it is a
+member of the resolved result; "regular" for line 4 is: every side of the `&`/`~` has an automaton (no
+backreference, no test on a label's value, no lookaround whose content prevents it); the error of line 4 is raised
+only under an explicit `i` or `-i` around the place; a binding of an `&` used in a hole follows the same rule (the
+printed lines "Bound in a library", "Written in the hole" keep their answers); labels inside a widened result keep
+the stretch's own text. An error in what the manager told him, corrected in the same hour and recorded here: "a
+hole holding a plain regex with no `&` and no complement gives the same answers either way" was FALSE for a
+negative lookahead (four texts of 781, the run above).
+NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER, a REQUEST for a consistency review and a QUESTION on implementation (minus-i-over-result asked, NOT answered)
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/operators/bindings core/filters/and core/filters/complement core/principles
+His words, verbatim: "first: in our last discussion, we covered a topic of case insensitivity in holes and unified
+it to be the same as the increasingly-missnamed macros where the arguments are sent post validation. this was
+because of an interpretation of my words that suggested that i option was a special case and could effect
+arguments pre-expression eval. 1. do we have any other inconsistencies in the definitions. my goal is rule
+consistency and general behavior appying throughout. i know the regex base is going to make that tricky and i
+think thats what that was. but i'd like a review to point out any more items like that where there is a special
+one-off, or rule that is not consistent with the general semantics it "should have been". i understand this is a
+judgement call. 2. we haven't gotten into nuts and bolts but it came up yesterday that the output of operators
+like & and ~ are not normal regex which i understand. i'm also curious about how things like lookaheads over the
+regex are actually going to be applied. could i please have a summary level description on how some of these
+operators are planned to be implemented and what the output would look like? what level are they going to be
+performed over? ast, graph, textual, or other?"
+Class: (1) a REQUEST (a review of the whole definition for one-off rules and rules inconsistent with the general
+semantics; "a judgement call"); his GOAL stated: "rule consistency and general behavior appying throughout";
+OBSERVATION: "macros" is "increasingly-missnamed" (a spelling/naming point for the spellings review, not ruled).
+(2) a QUESTION to the manager (implementation summary: the level operators are performed over). Neither is a
+ruling. minus-i-over-result was asked just before; he has not answered it.
+
+### 2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/patterns/flags lib/modifiers/any-case core/labels/flow core/labels/rule/gates core/filters/complement core/operators/bindings/reference-call
+The manager's dispositions of review r116 (draft at scratch crit-predfold1132/review.md; filed by lane predfix116
+as docs/dev/reviews/2026-11-30-r116-predfold1132.md). Every proposed disposition ACCEPTED as drafted:
+FIX-NOW F-1 (doc mark of the in-filter `rejected:` item only), F-2, F-3, F-4 (the witness becomes
+`/([a-z]+)\1/`; the manager's call), F-5 (the evidence prefilter removed; a plant per effect), F-6 (doc parts:
+neither the line-4 sentence nor the flags bullet decides `-i`), F-7, F-8, F-9, F-10, F-11, F-14, F-15, F-18 (a)(b),
+F-19, F-23 (doc mark), and the "mark open" parts of F-12, F-16, F-17, F-20; F-21 printed as a reading with its run.
+NOTED: F-18 (c). F-22: filed with the warning's open spelling question, not asked now. PLAN: F-13 (the general
+form "resolve where written, then insert by position") routed to review r117, the consistency audit he asked for.
+Owner questions, HELD until r117's list returns (his 2026-11-30 consistency request is their shape):
+flag-inside-and-side (F-1), case-split-by-spelling (F-12), bound-and-environment (F-23), with minus-i-over-result
+(asked, open). Asked later, one per turn: no-flag-nonregular-and (F-6 (ii)), listed-place-own-name (F-16),
+index-as-reference (F-17), widened-labels (F-20).
+The manager's readings this round touches: "the line-4 error is raised only under an explicit `i` or `-i`"
+becomes an open cell (no-flag-nonregular-and), NOT withdrawn; "a binding of an `&` resolves where it is WRITTEN"
+stays a reading, now marked, open as bound-and-environment; "regular" as "has an automaton" stands, its printed
+witness was wrong (F-4).
+
+### 2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words
+tags: core/principles core/holes/resolve core/holes/flags core/holes/insert core/holes/zero-values core/holes/count core/holes/value core/labels/rule/gates core/labels/flow lib/search/occurrences lib/builtin/pattern
+The manager's dispositions of review r117 (draft at scratch crit-predconsist/review.md; 25 ranked items, 45 critic
+findings, verifier 38 HOLDS / 7 PARTLY / 0 REFUTED). Accepted as drafted: OWNER-QUESTION, asked one per turn in the
+draft's order: one-scope-rule (first; with r116's F-13 general form and bound-and-environment), case-flag-by-spelling
+(with r116's flag-inside-and-side, case-split-by-spelling, minus-i-over-result and r117's (a)-(c)),
+bound-argument-in-loop, direct-first, list-under-label, underscore-everywhere, spelling-by-scope,
+flag-reach-criterion, count-member-edge, zero-bound-alone, boundary-in-filter; low: infinite-operand-tier,
+quantified-test, class-member-case / case-flag-in-condition, case-over-backreference (with no-flag-nonregular-and).
+DOC (to the next fold lane, answer-free): zero-from-several, value-hole-flags, shorthand-is-default-name,
+settings-natives (`some` only; `occurs` with its budget note), pattern-reuse-flags, call-is-body, the settings
+array's reason, NAMES-C2's wording, the evidence items (FLAGS-C3's searched/find-all certification; E's documented
+gaps). known-nothing-warning: the parked trigger read as MET (the manager's call), DOC. NOTED-FORCED: count-copy-scope
+and item 25's list. Parked: default-is-alternation. The review is filed with the next fold lane.
+The manager's reading to test with one-scope-rule: whether "settled where written" decides only WHICH setting a name
+reaches (resolution) or also run-time carry in a loop (item 6 claims it decides bound-argument-in-loop; hit-carry,
+ruled 2026-11-18, is PCRE's carry for a pattern written in place).
+
+### 2026-11-30 OWNER, a LEAN and a check on one-scope-rule (NOT answered): "I like this rule but want to make sure we're on the same page"
+tags: core/principles core/holes/resolve core/holes/flags core/holes/flags/in-filter
+His words, verbatim: "one-scope-rule: I like this rule but want to make sure we're on the same page. Your table
+second row states the literals are "written in the hole" but the operating element is that they are written in the
+program which has the option i set. They could be bound in that program and the bound value put in that hole and
+the results would be the same. Correct?"
+Class: LEAN (toward one-scope-rule) with a check question; NOT a ruling. His reading: what decides is the FILE the
+literals are written in (its options), not the hole; a binding in the program file placed in the hole answers as
+the literals written in the hole.
+
+### 2026-11-30 OWNER, a second check on one-scope-rule (NOT answered): the explicit `i` before a hole modifies the intersection's result, not the literals
+tags: core/principles core/holes/resolve core/holes/flags/in-filter
+His words, verbatim: "one-scope-rule: one last check:  case: no program options. hole in literal which sets i
+before the hole. In the hole has two literals intersecting. The i option modifies the result of that intersection
+when it is placed in the hole, not the literals written in the hole before they are intersected. This was the case
+that started this."
+Class: a check question restating resolve-then-insert line 2 (ruled 2026-11-28) inside one-scope-rule; NOT a ruling.
+
+### 2026-11-30 OWNER RULING — one-scope-rule: "yes" (everything written in a definition is settled where it is written; a use receives the finished pattern; an explicit case flag is the one thing that reaches in)
+tags: core/principles core/principles/composed-at-point core/principles/namespace-at-reference core/principles/operand-world core/principles/binding-fixed core/holes/resolve core/holes/flags lib/builtin/options
+His words, verbatim: "one-scope-rule: yes"
+Class: RULING (asked with the slug, after his two checks above). What he said yes to, as put to him: "everything
+written in a definition (a read, `0`, a number, a backreference, a flag default, an argument's expression) is
+settled where it is written. A use receives one finished pattern plus its exported labels. The only things that
+cross into it are regex at its edges and an explicit case flag." and, restated in his terms after his first check:
+"a literal takes the options of the file it is written in, as they stand where it is written. A binding, an
+argument, or a hole only moves the finished pattern. The one thing that reaches in from the use is an explicit
+case flag."; and after his second check: the explicit case flag is "applied to the finished pattern and never to
+the literals inside it" (resolve-then-insert line 2).
+Reading of the bare "yes" taken: yes to the rule as restated after both checks. NOT ruled with it (the manager's
+leaning, not asked as part of the rule): that the rule decides only what names and defaults resolve to and leaves
+run-time carry in a loop to PCRE; bound-argument-in-loop stays a question.
+Consequences (review r117 item 1 / r116 F-13, the manager's reading, for the next fold lane to test): the five
+principle pieces become one principle with their texts as worked examples; bound-and-environment is SETTLED as
+printed ("Bound in a library" FAILS `id-BLAH`: the library's literals take the library's options); r117 items 9
+spelling-by-scope, 14 zero-bound-alone, 24 call-is-body and binding-fixed's open list follow by derivation (each
+to be tested, not applied unread). The manager's runs today (scratch pred): a binding in the program file below
+its `@options(i)` answers as the literals written in the hole (WHOLE `id-BLAH` HOLDS); above it, as the library
+binding (FAILS), by program-options' "applies to the literals written after it in the same file".
+NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER PROPOSAL — a graph form between the text and the final automaton (said on case-flag-by-spelling; NOT an answer to it)
+tags: core/holes/resolve core/holes/flags core/filters/and core/filters/complement core/principles
+His words, verbatim: "case-flag-by-spelling: consider: we are going to need a graph form that perhaps we don't have
+today. It's something between the text and the final dfa/nfa.
+1. It's what all literals are converted into
+2. it preserves holes and other syntactic values.
+3. it notes i flag settings.
+4. it is set up to perform intersections et al
+5. it can be converted back to text patterns for examination
+6. it can be converted forward to dfa/nfa forms for compilation"
+Class: PROPOSAL (an implementation form, six properties) offered as a consideration on case-flag-by-spelling; NOT a
+ruling and NOT an answer to the question. Relates to M-2 (his 2026-11-20 remark to main: "rx and graph manipulation
+stuff for the predicate language") and to the plan-as-text-seam principle (2026-11-04). Product architecture: any
+build of it goes through main (architecture note first); recorded here as design input.
+
+### 2026-11-30 OWNER RULING — case-flag-by-spelling: "yes" (option (a) in the graph form: operators written are evaluated where written, lookarounds in regex text where placed; an explicit `i` widens only the open edges; own flags survive) — and a REQUEST: a spike of the graph form
+tags: core/holes/resolve core/holes/flags core/holes/flags/in-filter core/filters/and core/filters/complement core/principles/meaning-not-spelling lib/modifiers/any-case
+His words, verbatim: "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph
+form because i want to make sure it's possible and/or see its limits as those may become language design
+decisions. Fully a spike and the final design may be different but i want to know it's possible because frankly
+I've been operating on faith that it is."
+Class: RULING (asked with the slug) + a REQUEST (a spike; "Fully a spike and the final design may be different").
+What he said yes to, as put to him (the manager's leaning restated in his graph form): "Every literal becomes this
+graph. Each letter edge carries how its case was decided. `&` and `~` are evaluated where written. Lookarounds
+inside regex text stay unevaluated until placed. An explicit `i` at a place widens only the open edges." With it:
+option (a), the split kept as a named exception to meaning-not-spelling whose reason is the regex base ("operators
+you write are evaluated where written; lookarounds inside regex text are evaluated where placed, as PCRE does");
+SETTLES flag-inside-and-side as "own flag survives" (`/(?i)${A & A}/`, A := `/(?-i)ab/`: `AB` FAILS, as `/(?i)${A}/`);
+the first table of the question stands (`/(?i)${/[abAB]{2}/ & ~/ab/}/` WHOLE `ab` HOLDS vs
+`/(?i)${/(?!ab)[abAB]{2}/}/` FAILS; runs scratch pred/caseflag.out). NOT ruled with it: minus-i-over-result; r117
+item 2's (a) an `&` inside regex text, (b) the `!^` operator, (c) a mixed `|` expression (each to be derived from
+"evaluated where written / where placed", the manager's reading, and told).
+The spike: lane predgraph1 (opus), design and test the six-property form; its limits are reported as candidate
+language-design decisions. Not a build: a prototype in the evidence directory, no product code.
+NOT FOLDED: the next fold lane.
+
+### 2026-11-30 OWNER REQUEST — a literature review for the graph form and its operators, papers tracked
+tags: core/holes/resolve core/filters/and core/filters/complement core/principles
+His words, verbatim: "Let's do a literature review. Look at papers on the subject and look for guidance. Better
+than memory alone. Track papers found."
+Class: REQUEST (said while the graph-form spike, lane predgraph1, runs). Tracked list: docs/dev/pred/literature.md;
+papers a design document cites get their REFERENCES.md entry in that same change (the repository's rule).
+
+### 2026-11-30 OWNER PROPOSAL — the graph form as a shared form with main, designed with captures in the DFA as a target; and a QUESTION on partial evaluation
+tags: core/holes/resolve core/filters/and core/principles
+His words, verbatim: "We've been planning a capture marked dfa idea and I'm wondering if main should look into it
+now. We'd been presuming such a capability was important for this work. If so, the ordering might be to figure out
+this graph form with main as main can use it for its own work and its not a special form for just predicate work.
+Design it with captures in dfa as a target. Then build/prove captures in dfa is in fact buildable. My concern with
+not considering that now is it will be harder to retrofit considering the operations may need to be defined with
+them in mind.
+So the graph form designed contains partially evaluated sections because of the case insensitivity rules as well
+as the lookarounds?"
+Class: PROPOSAL (an ordering: the graph form designed WITH main as a shared form, captures-in-DFA as a design
+target, then a build/proof that captures in a DFA are buildable; his reason: retrofit cost) and a QUESTION to the
+manager (partial evaluation). Not a ruling; any work on it is main's (product architecture, [ENG-TDFA]).
+
+### 2026-11-30 OWNER RULING — graph-form-order: "proceed with steps 1&2" (a findings document for main; a spike of tags through the product); and a QUESTION on the combinatorial trap
+tags: core/filters/and core/filters/complement core/principles/all-dfa core/holes/resolve
+His words, verbatim: "graph-form-order: proceed with steps 1&2. i want a good finding doc for main to start from.
+One question i have is how far we can get before the combinatorial trap hits. Does even the most basic set of
+instructions get too many states too fast? What are the forms that cause the most trouble and how can the language
+be used to steer away from them? Eg Someone might type a+ when a bound of 3 is acceptable"
+Class: RULING on the asked ordering, steps 1 and 2 only, as put to him: "1. I write the requirements note now ...
+written as a hand-off, not as a predicate-only document. 2. A second spike, prototype only, in my lane: tags through
+the product." Steps 3 (main takes the form) and 4 (questions in parallel) NOT ruled by this answer. Plus a
+QUESTION (state growth: how far before the combinatorial trap; the worst forms; how the language can steer users
+away; his example: `a+` where a bound of 3 is acceptable). The manager's reading: the question becomes a measured
+section of the findings document (a growth census), not an answer from memory.
+
+### 2026-11-30 OWNER, an OBSERVATION and a QUESTION on state growth: "this is the main form. I expect regular intersections"; where is JSONL
+tags: core/filters/and core/principles/all-dfa lib/json/members
+His words, verbatim: ""Several & filters or lookaheads together: 2^k": this is the main form. I expect regular
+intersections.
+Look at jsonl which I expect is a typical medium complexity predicate example. Where is that at?"
+Class: OBSERVATION (k-fold `&` of regular filters is the language's main form) + a QUESTION (measure the frozen
+draft's E-JSONL, §12.1). Not a ruling.
+
+### 2026-11-30 MANAGER — review r118 (predfind1, the graph-form findings document): the dispositions, ruled; no owner words
+tags: core/filters/and core/principles/all-dfa core/holes/resolve
+Every proposed disposition of the r118 draft (scratch crit-predfind1/review.md) ACCEPTED as drafted: FIX-NOW
+READER-1..6 (D196 add. 2; today's code mapped; D23 named; the reverse direction and the D153 overlap; siblings and
+unlocks; the missing owner cells), and the doc FIX-NOWs (CLAIMSNUM-1/2/3/4/6, READER-8, CLAIMSREC-1); DOC items
+done in the same lane; CLAIMSNUM-9 REJECTED (refuted). Owner questions added to the queue (not ruled): r117 item 2
+(a) `&` inside regex text, (b) the `!^` operator, (c) a mixed `|`; whether the ruled `^A`/`!^A` is evaluated where
+written or kept until placed. His "what level" question (2026-11-30) is recorded as one main's architecture note
+answers. Fix lane predfix118 files the review as docs/dev/reviews/2026-11-30-r118-predfind1.md.

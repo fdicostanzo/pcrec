@@ -21,6 +21,8 @@ source the documents were cut from), `docs/design/predicates_future.md` (retired
 - `doc_format.md` — the format of the predicate documents (pieces, tags, statuses, details fields, the lint rules).
 - `doc_ratchet.tsv` — the lint's count of unconverted pieces (all zero; only shrinks).
 - `bang_candidate.md` — the `!` candidate rule set (PROPOSED, 2026-11-27), the subject of review r109; evidence `docs/dev/lanes/predbang_evidence/`.
+- `literature.md` — the literature review for the graph form (lane predlit1, 2026-11-30); keys in REFERENCES.md.
+- `graph_form_findings.md` — FINDINGS (not design) for main's architecture step on a graph form shared by pcrec and the predicate language: requirements verbatim, rulings, the spikes' form and proofs, growth and the k-fold `&` lockstep measurement, open owner/main questions (lane predfind1, 2026-11-30).
 - `owner.md` — the owner's view of the predicate work (GITIGNORED; `/q` reads it in that session).
 
 ## Rules
