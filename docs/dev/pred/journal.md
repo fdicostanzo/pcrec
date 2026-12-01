@@ -1580,3 +1580,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   crit-gfdesign-pred2 (scratch crit-gfdesign-pred2/review.md); main's blind r129 in parallel.
 - r130 back and ruled (all accepted; filed; P-62). 13/15 of r125 applied; new FIX-NOW N1 (formability by reach), N2
   (host anchors), N4 (per-section room per stage), N6. Owner question queued: default-target-extras (N5).
+- graph_form.md rev 2 merged on main (75fc7d30a; r130 + r129 applied, N5 REQ-OPEN). Light re-check r134 launched:
+  one opus critic crit-gfdesign-pred3; main's blind r133 in parallel.
