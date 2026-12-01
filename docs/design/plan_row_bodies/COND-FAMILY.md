@@ -14163,3 +14163,15 @@ inherits no flags ("No inherited flags" for literals), so a pattern needing open
 two literals concatenated (e.g. `/(?-i)a/` then `/b/`, juxtaposition; spelling a placeholder); what is missing is
 "back to open" WITHIN one literal: an IDEA for parked.md (trigger: the first program that needs it in one literal).
 Category 2 (explicit-case-category).
+
+### 2026-12-01 OWNER, a REQUEST: a SYNTAX review for consistency and simplicity
+tags: core/operators/precedence core/principles/meaning-not-spelling
+His words, verbatim: "We've been building the language incrementally and, as the semantics review you did before, I
+want to review the syntax for consistency and simplicity. I'd want to know if there are exceptions or inconsistent
+anomalies that snuck in. Some might be ok but we should know about them. Avoid "it spells like this most of the time
+except in this circumstance" which should be reviewed"
+Class: REQUEST (a review, the syntax sibling of the 2026-11-30 consistency review, r117). Not a ruling: the review
+LISTS exceptions and anomalies with their sources; each one kept or changed is his to rule. The manager's scope:
+every spelling in docs/design/predicates/ (core, library, parked) and the record's spellings since the last fold;
+spellings marked placeholders (D193 addendum 4) are reviewed too, labelled as such. This is the long-standing
+"spellings review" the record defers many spellings to.
