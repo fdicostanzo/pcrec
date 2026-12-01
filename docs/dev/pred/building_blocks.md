@@ -1,10 +1,15 @@
 # The predicate language as building blocks: a proposed grouping into three categories
 
-Lane predblocks1 (opus), 2026-11-30, branch `lane/predblocks1` cut from `lane/pred-rev28`. A PROPOSAL for the
-owner to rule. Nothing here is ruled: the categories of every block, the block boundaries and the phases are the
-lane's reading. Two question slugs are the lane's coinage where the findings name a question without one:
-case-relation-beyond-ascii and back-to-text-view. The data is `docs/dev/lanes/predblocks1_evidence/blocks.tsv`; the checker and its committed output
-are `blocks_check.py` and `blocks_check.out` beside it. Every count below is that output's.
+Lane predblocks1 (opus), 2026-11-30, branch `lane/predblocks1` cut from `lane/pred-rev28`; revised by lane
+predfix119 (opus), 2026-11-30, for review r119 (docs/dev/reviews/2026-11-30-r119-predblocks1.md) and the owner's
+ruling first-build-engine (b). A PROPOSAL for the owner to rule. What is RULED here: the method (first-set-test)
+and first-build-engine (b), which put tag registers, label tests in the product and `^A` in the product in set 1,
+make the size policy a set-1 question and the VM an opt-in. Everything else (the categories of the other blocks,
+the block boundaries, the edges, the builders) is the lane's reading. Two question slugs are the lane's coinage
+where the findings name a question without one: case-relation-beyond-ascii and back-to-text-view; three owner
+questions are this revision's (section 9). The data is `docs/dev/lanes/predblocks1_evidence/blocks.tsv`; the
+checker, its declared C8 allowlist (`needs_waivers.tsv`) and its committed output are `blocks_check.py`,
+`needs_waivers.tsv` and `blocks_check.out` beside it. Every count below is that output's.
 
 ## 1. The owner's words
 
@@ -38,6 +43,26 @@ dependency tree gives phases":
 The record classes the second as a RULING on the method and notes: "The grouping itself is NOT ruled: a lane
 proposes, he rules." This document is that proposal.
 
+"2026-11-30 OWNER RULING — first-build-engine: (b); and a PROPOSAL on who builds what", asked as "(b) tag
+registers, label tests in the product and `^A` in the product move into set 1, the size policy becomes a set-1
+question, the VM an opt-in":
+
+> "first-build-engine: b. another note, the build i am envision, in particular at the start for generally valuable
+> features, is that you specify the needs and then main actually does the integrated build into the pcrec side.
+> only things that are particular to predicate work would be built in this lane. in that sense, main might not
+> agree with your priority list."
+
+The record classes (b) as a RULING and the rest as a PROPOSAL on build ownership, not a build go. The manager's
+reading there: "the core's phases are a DEPENDENCY fact, not a schedule; each block gets a builder (main: shared;
+pred: predicate-particular), and for main's blocks the predicate side delivers needs (requirements and tests),
+never a priority." This document carries that reading as the BUILDER column (section 3) and the statement below;
+both are proposals.
+
+**The phases below are DEPENDENCY ORDER, not a schedule.** A phase says what cannot be built before what. It does
+not say when anything is built, nor in what order main takes up the shared blocks: on the manager's reading of "main
+might not agree with your priority list", main orders the shared work (to be confirmed with him: section 9,
+who-orders-shared).
+
 ## 2. The method, as applied
 
 1. **Blocks, not pieces.** A building block is a unit that can be designed, built and tested on its own: a
@@ -45,161 +70,198 @@ proposes, he rules." This document is that proposal.
    condition record). The pieces of `docs/design/predicates/core.md`, `library.md` and `parked.md` (334 tags,
    headings included) are mapped onto blocks. A piece may map to several blocks; when those blocks sit in different
    categories the piece is PARTIAL (section 6).
-2. **Every piece is accounted for.** 230 pieces are named by a block. The other 104 rows are "no block" rows, each
+2. **Every piece is accounted for.** 229 pieces are named by a block. The other 105 rows are "no block" rows, each
    with its reason: a section heading (23), a principle of method rather than mechanism (5), a piece under
-   construction with nothing defined (13), library content, a collected table or a naming rule (3), or a parked
-   idea (60). A parked or undefined piece names the block it would extend when its trigger fires, where there is
-   one, so the parked list stays attached to the graph.
+   construction with nothing defined (13), library content, a collected table or a naming rule (3), a ruled
+   absence with nothing to build (1: core/diagnostics/looped-compare, "No warning of its own is drawn"), or a
+   parked idea (60). A parked or undefined piece names the block it would extend when its trigger fires, where
+   there is one, so the parked list stays attached to the graph. Six blocks carry no piece of their own: they are
+   mechanisms the lane names, not constructs a piece defines (subset-dfa-min, tag-edges, vm-engine,
+   tagged-dfa-registers, vm-checker-call, back-to-text).
 3. **Dependencies** are "cannot be designed or built without": `label-test` depends on `path-resolver` because a
-   test names its label by a path.
-4. **The categories.** The lane's test for each block (its reading of his three sentences):
+   test names its label by a path. Since r119 the edges are also CHECKED AGAINST THE PIECES (C8): every piece's
+   `needs:` line, mapped through the piece-to-block table, gives a block pair; a pair the graph lacks is either an
+   edge added (sixteen were) or a waiver in `needs_waivers.tsv` with its class and reason. 85 derived pairs are
+   waived: READ 39 (a `needs:` line is read order, "what must be read first", and the piece only cites the target),
+   SHARED 30 (the needed piece maps to several blocks and the part used is carried by a block already reached),
+   LATER 10 (the part that uses the target arrives with it and is refused until then), OPEN 1 (zero-in-set-one),
+   RULED 5 (r119 COVERAGE-2 and COVERAGE-4).
+4. **Resolve-then-insert needs the product's node, not the product built** (r119 COVERAGE-4, ruled as drafted).
+   A binding, an argument and a hole each carry one finished pattern, whatever produced it ("A is a single regex
+   when it gets to Bs scope", record of 2026-11-28); evaluating an `&` or `~` is the product's. So
+   `definition-scope`, `hole-pattern` and `macro-call` do not depend on `checker-product`, and the name track does
+   not wait for the product. A piece that is the meeting of the two (core/holes/and-in-hole: an `&` judged on the
+   stretch a hole consumes) maps to one block, `checker-product`, which judges over whatever stretch bounds it; its
+   flag rule (core/holes/flags/in-filter) maps to `explicit-case-at-place` alone.
+5. **The categories.** The lane's test for each block (its reading of his three sentences):
    - **1, core built together**: a block whose design fixes an interface other blocks depend on (the form's leaf
      and nodes, the product's state key, the scope frame, the label resolver), or without which no program of the
-     language runs (a literal, `&`, a condition).
+     language runs (a literal, `&`, a condition); and, by first-build-engine (b), the four blocks he ruled in.
    - **2, core added later as a unit**: a block that plugs into a category-1 interface without changing it, so the
      first build can refuse its construct with the under-construction error (core/principles/build-later) and add
      it later with no existing answer moving (core/principles/conservative-first).
    - **3, the rest**: a small modification of a core block (one more hole position, one more warning), or
-     something defined in the language itself (every `defined: language` library body).
-5. **Category 1 must be closed**: no category-1 block depends on a category-2 or -3 block. The checker enforces it
-   (check C6).
-6. **Phases** are dependency depth inside category 1: phase 1 holds the blocks that depend on nothing; a block's
+     something defined in the language itself (every `defined: language` library body), and the natives named in
+     section 8 item 7.
+6. **Category 1 must be closed**: no category-1 block depends on a category-2 or -3 block. The checker enforces it
+   on the declared edges (C6) and, through C8, on the edges the pieces imply.
+7. **Phases** are dependency depth inside category 1: phase 1 holds the blocks that depend on nothing; a block's
    phase is one more than its deepest dependency. The **first candidates** are his rule applied literally: the
    category-1 blocks that depend on nothing and are depended upon.
+8. **Builder** (the PROPOSAL, not ruled): `main` for a shared block, built by main into pcrec (one that exists in
+   pcrec, or that the TSV names a pcrec client or plan row for); `pred` for a predicate-particular block, built in
+   the predicate lane. For a `main` block the predicate side delivers needs (requirements and tests), never a
+   priority. Each block's one-line reason is in the TSV's `builder` column.
 
 ## 3. The blocks, by category
 
-72 blocks: 29 in category 1, 30 in category 2, 13 in category 3. Meaning in one line each; the TSV carries the
-pieces, the reason for the category, the pcrec benefit and the design status.
+72 blocks: 32 in category 1, 27 in category 2, 13 in category 3. Meaning in one line each; the TSV carries the
+pieces, the reason for the category, the pcrec benefit, the design status and the builder's reason.
 
-### 3.1 Category 1 (29): core, built together
+### 3.1 Category 1 (32): core, built together
 
-| block | what it is | depends on |
-|---|---|---|
-| char-edge-case-mark | a character edge: the set as written, folded or not, and a case mark (own, file, open) | - |
-| expression-parser | the predicate text: statements, bindings, precedence, strings | - |
-| compile-error-refusal | the compile error and the separate under-construction error | - |
-| syntax-graph | the form's nodes over edges: sequence, ordered alternation, repeat, group, assertion, boxes | char-edge-case-mark |
-| pcre-literal-parse | a `/.../` literal as full PCRE under its file's options, plus the hole mark | syntax-graph, compile-error-refusal |
-| priority-nfa | Thompson priority NFA, PCRE's order and empty-iteration rule | syntax-graph |
-| vm-engine | the backtracking matcher | syntax-graph |
-| kind-check | can match, can filter, a test; the place table | syntax-graph, compile-error-refusal |
-| set-value | one type: a value is an rx; absence is never a member | syntax-graph |
-| pattern-combinators | the sequence operator, alternation, quantifiers, brace counts | expression-parser, syntax-graph |
-| subset-dfa-min | subset construction and minimization | priority-nfa |
-| tag-edges | group tag edges; the product state key carrying B's ordered thread list and the first-path rule | priority-nfa |
-| definition-scope | one-scope-rule: a definition is settled where written; a use receives the finished pattern | expression-parser, pcre-literal-parse |
-| checker-product | the one product: A with a checker for B over the stretch; `~` by inverted accept | priority-nfa, subset-dfa-min, tag-edges |
-| hole-pattern | `${X}` placed as `(?:X)`; several values one alternation; zero values never match | definition-scope, pcre-literal-parse, kind-check |
-| label-tags-runtime | a label's value at match time: reset on entering a branching, last pass's own value | tag-edges, vm-engine |
-| mode-driver | WHOLE, SEARCHED, FIND-ALL | priority-nfa, subset-dfa-min, vm-engine |
-| state-budget-refusal | a state or size cap past which a piece is refused, naming it | subset-dfa-min, compile-error-refusal |
-| vm-checker-call | the VM running a checker automaton over a span (cond_family.md C4) | vm-engine, subset-dfa-min |
-| macro-call | macros with pattern parameters; one head; defaults; `_` | definition-scope, hole-pattern |
-| operand-context-check | per path, refuse an operand whose answer looks outside its stretch | checker-product, compile-error-refusal |
-| label-dag | a definition's labels as levels: part labels, groups, gates | definition-scope, hole-pattern, macro-call |
-| export-visibility | public and private labels, export lists, a list as a door, walls | label-dag |
-| path-resolver | a read `a.b.h` to its settings: gates, one path in view, last placement | label-dag, export-visibility |
-| argument-labels | labels across a call: the caller's, the shorthand, a placed parameter | path-resolver, macro-call |
-| label-test | the entry `h: S`: a label's text tested against a set | label-tags-runtime, vm-checker-call, set-value, path-resolver |
-| condition-record | `(h: S, ...)`, two-valued, `!` of a test | label-test, expression-parser |
-| condition-placement | a condition as a sequence operand, reading labels as they stand; no quantifier | condition-record, pattern-combinators |
-| bare-condition-hole | a condition alone in a hole; a bound condition naming no label of its own refused | condition-placement, hole-pattern |
+| block | what it is | depends on | builder |
+|---|---|---|---|
+| char-edge-case-mark | a character edge: the set as written, folded or not, and a case mark (own, file, open) | - | main |
+| expression-parser | the predicate text: statements, bindings, precedence, strings | - | pred |
+| compile-error-refusal | the compile error and the separate under-construction error | - | pred |
+| syntax-graph | the form's nodes over edges: sequence, ordered alternation, repeat, group, assertion, boxes | char-edge-case-mark | main |
+| pcre-literal-parse | a `/.../` literal as full PCRE under its file's options, plus the hole mark | syntax-graph, compile-error-refusal | main |
+| priority-nfa | Thompson priority NFA, PCRE's order and empty-iteration rule | syntax-graph | main |
+| vm-engine | pcrec's backtracking matcher (exists; the predicate side reaches it only through the VM opt-in, section 8 item 2) | syntax-graph | main |
+| kind-check | can match, can filter, a test; the place table | syntax-graph, compile-error-refusal | pred |
+| set-value | one type: a value is an rx; absence is never a member | syntax-graph | pred |
+| pattern-combinators | the sequence operator, alternation, quantifiers, brace counts | expression-parser, syntax-graph | pred |
+| subset-dfa-min | subset construction and minimization | priority-nfa | main |
+| tag-edges | group tag edges; the product state key carrying B's ordered thread list and the first-path rule | priority-nfa | main |
+| definition-scope | one-scope-rule: a definition is settled where written; a use receives the finished pattern | expression-parser, pcre-literal-parse, set-value | main |
+| state-cap-behaviour | the defined behaviour at the state or size cap; its form is the size policy, OPEN (section 8 item 10) | subset-dfa-min, compile-error-refusal | main |
+| label-tags-runtime | a label's value at match time: reset on entering a branching, last pass's own value | tag-edges | main |
+| hole-pattern | `${X}` placed as `(?:X)`; several values one alternation; zero values never match | definition-scope, pcre-literal-parse, kind-check | main |
+| mode-driver | WHOLE, SEARCHED, FIND-ALL | priority-nfa, subset-dfa-min, vm-engine | main |
+| checker-product | the one product: A with a checker for B over the stretch; `~` by inverted accept; a product region's edges keep their case mark | priority-nfa, subset-dfa-min, tag-edges, state-cap-behaviour | main |
+| tagged-dfa-registers | the tagged product to a tagged DFA, register allocation (first-build-engine (b)) | tag-edges, subset-dfa-min, label-tags-runtime | main |
+| macro-call | macros with pattern parameters; one head; defaults; `_` | definition-scope, hole-pattern | pred |
+| label-test-in-product | a label test as a checker in the product (cond_family.md C3 row 1; first-build-engine (b)) | checker-product, label-tags-runtime, tagged-dfa-registers, set-value | pred |
+| lookahead-obligation | a lookaround evaluated inside the product, regex text and `^A` alike (first-build-engine (b)) | checker-product, tag-edges | main |
+| operand-context-check | per path, refuse an operand whose answer looks outside its stretch | checker-product, compile-error-refusal, hole-pattern | pred |
+| label-dag | a definition's labels as levels: part labels, groups, gates | definition-scope, hole-pattern, macro-call | pred |
+| export-visibility | public and private labels, export lists, a list as a door, walls | label-dag | pred |
+| path-resolver | a read `a.b.h` to its settings: gates, one path in view, last placement | label-dag, export-visibility | pred |
+| argument-labels | labels across a call: the caller's, the shorthand, a placed parameter | path-resolver, macro-call | pred |
+| label-test | the entry `h: S`: a label's text tested against a set (core/conditions/form) | label-tags-runtime, label-test-in-product, set-value, path-resolver | pred |
+| condition-record | `(h: S, ...)`, two-valued, `!` of a test | label-test, expression-parser | pred |
+| condition-placement | a condition as a sequence operand, reading labels as they stand; no quantifier | condition-record, pattern-combinators | pred |
+| lookahead-operator | `^A`, `!^A`, `!` over a lookaround (first-build-engine (b)) | pattern-combinators, condition-record | pred |
+| bare-condition-hole | a condition alone in a hole; a bound condition naming no label of its own refused | condition-placement, hole-pattern | pred |
 
-### 3.2 Category 2 (30): core, added later as units
+### 3.2 Category 2 (27): core, added later as units
 
-| block | what it is | depends on |
-|---|---|---|
-| explicit-case-at-place | an explicit `i`/`-i` at a place widens the open edges; case closure of product edges | char-edge-case-mark, hole-pattern, checker-product |
-| file-options | `@options(..)`, the weak `i`, `@options.strict` | char-edge-case-mark, expression-parser |
-| lookahead-obligation | a lookaround evaluated inside the product so it leaves the VM | checker-product, tag-edges |
-| lookahead-operator | `^A`, `!^A`, `!` over a lookaround | lookahead-obligation, pattern-combinators, condition-record |
-| label-test-in-product | a label test as a checker in the product (cond_family.md C3 row 1) | checker-product, label-tags-runtime, label-test |
-| tagged-dfa-registers | the tagged product to a tagged DFA, register allocation | tag-edges, subset-dfa-min, label-tags-runtime |
-| lockstep-or-lazy | k operand automata side by side, or a lazy DFA | checker-product, state-budget-refusal |
-| emptiness-equivalence | is a set empty; are two sets equal (`assert`) | checker-product, subset-dfa-min |
-| back-to-text | the form printed as predicate or PCRE text | syntax-graph, checker-product |
-| numeral-range-set | canonical numerals; `<n` as a set | set-value |
-| match-time-read | `$y` as a one-string rx known at match time | label-tags-runtime, vm-engine, path-resolver |
-| enumerate-finite | a finite rx's strings in PCRE's order, refused when infinite | priority-nfa, state-budget-refusal, set-value |
-| lift-arrays | arrays are alternations; operations lift over enumerations | enumerate-finite, set-value |
-| hole-count | the count hole | lift-arrays, hole-pattern |
-| hole-class | class-member, range-end and negated-class holes | lift-arrays, hole-pattern |
-| hole-value | a hole holding an expression over reads | match-time-read, hole-pattern, lift-arrays |
-| arithmetic | `+ - * %` on numerals, nothing outside the domain | lift-arrays, numeral-range-set |
-| runtime-compare | a computed value either side of `:`; `<$end` | match-time-read, arithmetic, numeral-range-set, condition-record |
-| defaults-optional | the default `h = v` and the optional entry `?:` | condition-record |
-| joint-tuples | tuples and joint entries in dictionary order | condition-record, numeral-range-set |
-| label-array | `@h`, every setting in order; `h[k]` | label-tags-runtime, path-resolver |
-| group-questions | `some`, `count`, `occurs`; group truth | label-array, label-test |
-| match-so-far-zero | `0`, the match so far from its definition's start | condition-placement, label-tags-runtime |
-| effects-capture | what the caller receives as captures; the capture request | label-tags-runtime, path-resolver, condition-record |
-| symbol-params | a symbol parameter `a=` | macro-call, argument-labels |
-| reference-params | a label reference parameter `=date` | symbol-params, path-resolver |
-| map-value | `{a = A}`, `.` and `[key]` | set-value, definition-scope, path-resolver |
-| module-import | `import`, binding lists, `(=)`, the default set, exports | map-value, definition-scope |
-| warning-framework | named warnings, selectors, `@warn` | compile-error-refusal, expression-parser |
-| atomic-with-conditions | a condition inside an atomic part | condition-placement, vm-engine |
+| block | what it is | depends on | builder |
+|---|---|---|---|
+| vm-checker-call | THE VM OPT-IN: the VM running a checker automaton over a span (cond_family.md C4), for a program whose capability level admits the VM | vm-engine, subset-dfa-min | main |
+| explicit-case-at-place | an explicit `i`/`-i` at a place widens the open edges; case closure of product edges | char-edge-case-mark, hole-pattern, checker-product | pred |
+| file-options | `@options(..)`, the weak `i`, `@options.strict` | char-edge-case-mark, expression-parser | pred |
+| lockstep-or-lazy | k operand automata side by side, or a lazy DFA | checker-product, state-cap-behaviour | main |
+| emptiness-equivalence | is a set empty; are two sets equal (`assert`) | checker-product, subset-dfa-min, expression-parser | main |
+| back-to-text | the form printed as predicate or PCRE text | syntax-graph, checker-product | main |
+| numeral-range-set | canonical numerals; `<n` as a set | set-value | pred |
+| match-time-read | `$y` as a one-string rx known at match time | label-tags-runtime, vm-engine, path-resolver, condition-placement | main |
+| enumerate-finite | a finite rx's strings in PCRE's order, refused when infinite | priority-nfa, state-cap-behaviour, set-value | pred |
+| lift-arrays | arrays are alternations; operations lift over enumerations | enumerate-finite, set-value | pred |
+| hole-count | the count hole; array counts and `_` in braces | lift-arrays, hole-pattern, pattern-combinators | pred |
+| hole-class | class-member, range-end and negated-class holes | lift-arrays, hole-pattern | pred |
+| hole-value | a hole holding an expression over reads | match-time-read, hole-pattern, lift-arrays, numeral-range-set | pred |
+| arithmetic | `+ - * %` on numerals, nothing outside the domain | lift-arrays, numeral-range-set | pred |
+| runtime-compare | a computed value either side of `:`; `<$end` | match-time-read, arithmetic, numeral-range-set, condition-record | pred |
+| defaults-optional | the default `h = v` and the optional entry `?:` | condition-record | pred |
+| joint-tuples | tuples and joint entries in dictionary order | condition-record, numeral-range-set | pred |
+| label-array | `@h`, every setting in order; `h[k]` | label-tags-runtime, path-resolver | pred |
+| group-questions | `some`, `count`, `occurs`; group truth | label-array, label-test, condition-record, numeral-range-set | pred |
+| match-so-far-zero | `0`, the match so far from its definition's start (section 9, zero-in-set-one) | condition-placement, label-tags-runtime | pred |
+| effects-capture | what the caller receives as captures; the capture request (section 8 item 8) | label-tags-runtime, path-resolver, condition-record | main |
+| symbol-params | a symbol parameter `a=` | macro-call, argument-labels, bare-condition-hole | pred |
+| reference-params | a label reference parameter `=date` | symbol-params, path-resolver | pred |
+| map-value | `{a = A}`, `.` and `[key]` | set-value, definition-scope, path-resolver, lift-arrays | pred |
+| module-import | `import`, binding lists, `(=)`, the default set, exports | map-value, definition-scope | pred |
+| warning-framework | named warnings, selectors, `@warn` | compile-error-refusal, expression-parser | pred |
+| atomic-with-conditions | a condition inside an atomic part | condition-placement, vm-engine | pred |
 
 ### 3.3 Category 3 (13): small modifications, and what the language defines itself
+
+All thirteen are `pred`.
 
 | block | what it is | depends on |
 |---|---|---|
 | hole-name | the group-name hole | hole-pattern, pcre-literal-parse |
 | hole-option | the option hole | hole-pattern, pcre-literal-parse |
 | group-numbers | a number names a group only without ambiguity | path-resolver, label-tags-runtime |
-| metadata-index | `X.a.index` | map-value, label-tags-runtime |
-| single-value-functions | `left`, `strlen` over enumerated strings | enumerate-finite, lift-arrays |
+| metadata-index | `X.a.index` | map-value, label-tags-runtime, runtime-compare |
+| single-value-functions | `left`, `strlen` over enumerated strings | enumerate-finite, lift-arrays, numeral-range-set |
 | form-keyed-warnings | `$x & S`, nullable hit, consuming test | warning-framework |
 | last-placement-warning | the off-by-default last-placement warning | warning-framework, path-resolver |
 | lib-wrappers | padded, quoted, contains, startsWith, endsWith, anchored, anything, atomic, list_of, rx parts | macro-call, hole-pattern, argument-labels, checker-product, pattern-combinators, hole-class |
 | lib-counted | padded_to, prefix_in, rx.repeat, occurrences, hits | lib-wrappers, hole-count |
-| lib-control | peek, when | lookahead-operator, lib-wrappers, condition-placement |
-| lib-derived | any_case, between, every, length, month_numbered | explicit-case-at-place, numeral-range-set, group-questions, metadata-index, lib-wrappers |
-| lib-natives-compile-time | join, records, file_text, each, pattern | enumerate-finite, lift-arrays, definition-scope |
+| lib-control | peek, when | lookahead-operator, lib-wrappers, condition-placement, label-test-in-product |
+| lib-derived | any_case, between, every, length, month_numbered | explicit-case-at-place, numeral-range-set, group-questions, metadata-index, lib-wrappers, runtime-compare |
+| lib-natives-compile-time | join, records, file_text, each, pattern | enumerate-finite, lift-arrays, definition-scope, macro-call, hole-class |
 | runtime-param | `param(rx)` | match-time-read |
 
 ## 4. The core's phases and the first candidates
 
-From `blocks_check.out`, dependency depth inside category 1 (blocks marked * exist in pcrec today):
+From `blocks_check.out`, dependency depth inside category 1 (blocks marked * exist in pcrec today; dependency
+order, not a schedule):
 
 | phase | blocks |
 |---|---|
 | 1 | char-edge-case-mark, compile-error-refusal, expression-parser |
 | 2 | syntax-graph |
-| 3 | kind-check, pattern-combinators, pcre-literal-parse*, priority-nfa*, set-value, vm-engine* |
+| 3 | kind-check, pattern-combinators, pcre-literal-parse* (partly), priority-nfa*, set-value, vm-engine* |
 | 4 | definition-scope, subset-dfa-min*, tag-edges |
-| 5 | checker-product, hole-pattern, label-tags-runtime, mode-driver*, state-budget-refusal, vm-checker-call |
-| 6 | macro-call, operand-context-check |
-| 7 | label-dag |
+| 5 | hole-pattern, label-tags-runtime, mode-driver*, state-cap-behaviour |
+| 6 | checker-product, macro-call, tagged-dfa-registers |
+| 7 | label-dag, label-test-in-product, lookahead-obligation, operand-context-check |
 | 8 | export-visibility |
 | 9 | path-resolver |
 | 10 | argument-labels, label-test |
 | 11 | condition-record |
-| 12 | condition-placement |
+| 12 | condition-placement, lookahead-operator |
 | 13 | bare-condition-hole |
 
 **FIRST CANDIDATES** (depend on nothing, depended upon): **char-edge-case-mark**, **compile-error-refusal**,
 **expression-parser**. No category-1 block depends on nothing while nothing depends on it.
 
+What moved with r119 and (b): checker-product went from phase 5 to 6 (it now depends on the defined behaviour at
+the cap); label-tags-runtime no longer depends on the VM (its value is defined over the tag edges and computed by
+tagged-dfa-registers, or by the VM as an opt-in); vm-checker-call left category 1 and label-test now reaches the
+product through label-test-in-product (FREEZE-1); the four blocks (b) moved in sit at phases 6, 7, 7 and 12.
+
 What the phases say (the lane's reading):
 
-- **Two tracks meet late.** The AUTOMATON track (phases 2-5: syntax-graph, priority-nfa, tag-edges,
-  checker-product) and the NAME track (definition-scope, hole-pattern, macro-call, then the label hub, phases 4-9)
-  are independent until `label-test` (phase 10) needs both a resolved path and a runtime label. Design can run on
-  both at once.
+- **Two tracks meet late.** The AUTOMATON track (syntax-graph, priority-nfa, tag-edges, checker-product,
+  tagged-dfa-registers, label-test-in-product: phases 2-7) and the NAME track (definition-scope, hole-pattern,
+  macro-call, then the label hub: phases 4-9) are independent until `label-test` (phase 10) needs both a resolved
+  path and the label test in the product. Design can run on both at once. This holds because resolve-then-insert
+  needs the product's node only (section 2 item 4); if the owner or main reads it as needing the product built,
+  the name track shifts two phases later and the tracks are not independent (r119 COVERAGE-4's variant).
 - **The label hub is a serial chain** (label-dag, export-visibility, path-resolver, argument-labels): four
   phases one block wide. It is the most ruled part of the language (most of the 2026-11-27/28 rulings) and the
-  longest path to a condition.
+  longest path to a condition. C8 finds its pieces citing each other both ways (five pairs, waived as read order):
+  the hub may be one block rather than four (section 11).
 - **Five category-1 blocks exist in pcrec today** (the PCRE parser, the priority NFA, the subset DFA, the VM,
-  the match modes). Their design status is "built"; what the predicate work adds to them is a new leaf
-  (char-edge-case-mark) and new nodes (syntax-graph), which is why `syntax-graph` sits at phase 2 in front of
-  three built blocks: the existing blocks must accept the widened leaf and the hole and region kinds.
+  the match modes). Four are "built"; the PCRE parser is built for PCRE text only (the hole mark and the
+  label-only group are new, and label-only-group carries an open owner slug). What the predicate work adds to them
+  is a new leaf (char-edge-case-mark) and new nodes (syntax-graph), which is why `syntax-graph` sits at phase 2 in
+  front of three built blocks: the existing blocks must accept the widened leaf and the hole and region kinds.
 - Of the first candidates, **char-edge-case-mark** is the one with pcrec weight: D23 folds case at parse time
-  (`cls_casefold`, src/parse/parse.c), so where the mark lives is main's question
-  (`graph_form_findings.md` section 8.2) and the owner's retrofit concern in its smallest form.
-  `expression-parser` waits on the spellings review for its surface only; its structure (statements, bindings,
-  precedence) is a reading that no ruling has contradicted. `compile-error-refusal` is ruled and small.
+  (`cls_casefold`, src/parse/parse.c), so where the mark lives is main's question (`graph_form_findings.md`
+  section 8.2). His named retrofit concern is captures in the DFA ("My concern with not considering that now is it
+  will be harder to retrofit"); applying it to the case mark is the lane's extension, a choice for him.
+  `expression-parser` waits on the spellings review for its surface; of its structure, the order postfix
+  quantifier, sequence, `&`, `|` is RULED (2026-11-17) and bindings are ruled (2026-11-22), while the rest of the
+  precedence table, statements and condition parentheses are readings. `compile-error-refusal`'s sign is ruled
+  (build-later, conservative-first); the error index and the under-construction error's own class and wording are
+  readings.
 
 ## 5. The dependency graph outside the core
 
@@ -209,88 +271,114 @@ attaches to is shown):
 | attaches to (category 1) | category 2 blocks | category 3 blocks |
 |---|---|---|
 | char-edge-case-mark | explicit-case-at-place, file-options | - |
-| checker-product | explicit-case-at-place, lookahead-obligation, label-test-in-product, lockstep-or-lazy, emptiness-equivalence, back-to-text | lib-wrappers |
-| tag-edges, label-tags-runtime | tagged-dfa-registers, match-time-read, label-array, effects-capture, match-so-far-zero | group-numbers, metadata-index |
-| state-budget-refusal, priority-nfa | enumerate-finite, then lift-arrays, hole-count, hole-class, hole-value, arithmetic | single-value-functions, lib-natives-compile-time |
+| checker-product | explicit-case-at-place, lockstep-or-lazy, emptiness-equivalence, back-to-text | lib-wrappers |
+| vm-engine | vm-checker-call (the VM opt-in), match-time-read, atomic-with-conditions | - |
+| label-tags-runtime | match-time-read, label-array, effects-capture, match-so-far-zero | group-numbers, metadata-index |
+| state-cap-behaviour, priority-nfa | enumerate-finite, then lift-arrays, hole-count, hole-class, hole-value, arithmetic | single-value-functions, lib-natives-compile-time |
 | set-value | numeral-range-set, map-value | - |
-| condition-record, condition-placement | defaults-optional, joint-tuples, runtime-compare, lookahead-operator, atomic-with-conditions, match-so-far-zero | lib-control |
-| macro-call, argument-labels | symbol-params, then reference-params | lib-wrappers |
+| condition-record, condition-placement | defaults-optional, joint-tuples, runtime-compare, atomic-with-conditions, match-so-far-zero, group-questions | lib-control |
+| label-test-in-product, lookahead-operator | - | lib-control (so `when` with a condition test does not force the VM) |
+| macro-call, argument-labels, bare-condition-hole | symbol-params, then reference-params | lib-wrappers |
 | path-resolver, definition-scope | map-value, module-import, label-array | last-placement-warning |
-| compile-error-refusal, expression-parser | warning-framework | form-keyed-warnings |
+| compile-error-refusal, expression-parser | warning-framework, emptiness-equivalence | form-keyed-warnings |
 
-Two category-2 chains are long enough to be phased in their own right when they open: enumerate-finite ->
-lift-arrays -> arithmetic -> runtime-compare (the value world), and lookahead-obligation -> lookahead-operator ->
-lib-control (the lookahead world).
+One category-2 chain is long enough to be phased in its own right when it opens: enumerate-finite -> lift-arrays
+-> arithmetic -> runtime-compare (the value world). The lookahead chain of the first version is gone: (b) put the
+obligation and the operator in category 1, and r119 COVERAGE-2 cut the operator's edge to the obligation (the
+operator is a spelling over the lookaround node; judging it in the product is the obligation's).
 
 ## 6. Partial pieces
 
-16 document pieces map to blocks in more than one category (blocks_check.out, "partial pieces"). How each splits:
+14 document pieces map to blocks in more than one category (blocks_check.out, "partial pieces"). How each splits:
 
 | piece | category 1 part | later part |
 |---|---|---|
 | core/holes/resolve | resolve to one pattern in its own environment, then place (definition-scope, hole-pattern) | an explicit `i` around the place applies to it (explicit-case-at-place, 2) |
 | core/holes/flags | what is inserted resolves from its own file's defaults (char-edge-case-mark) | the explicit `i` at the hole (explicit-case-at-place, 2) |
-| core/holes/flags/in-filter | `&` or `~` inside a hole resolved first (checker-product) | the `i` widening that one result (explicit-case-at-place, 2) |
 | core/principles/rx-owns-flags | an rx's own flags are on its edges (char-edge-case-mark) | inheriting an explicit `i` (explicit-case-at-place, 2) |
 | core/principles/meaning-not-spelling | the form judges the resulting graph (syntax-graph) | the case-flag-by-spelling exception (explicit-case-at-place, 2) |
-| core/principles/composed-at-point | a condition sees its own definition's composition (definition-scope) | `0` as the match so far (match-so-far-zero, 2) |
-| core/principles/all-dfa | a defined refusal at the cap (state-budget-refusal) | lookaheads and label tests in the product, lockstep or lazy (2) |
+| core/principles/composed-at-point | a condition sees its own definition's composition (definition-scope) | `0` as the match so far (match-so-far-zero, 2; section 9 zero-in-set-one) |
+| core/principles/all-dfa | the defined behaviour at the cap, lookaheads and label tests in the product (state-cap-behaviour, lookahead-obligation, label-test-in-product) | lockstep or lazy (lockstep-or-lazy, 2) |
+| core/patterns/quantifiers/braces | constant counts `x{a,b}`, PCRE's braces (pattern-combinators) | an array count or `_` in braces, as the count hole rules (hole-count, 2) |
 | core/patterns/atomic | atomic regex text, PCRE's meaning (pcre-literal-parse) | a condition inside an atomic part (atomic-with-conditions, 2) |
-| core/patterns/lookaround | lookarounds in regex text, judged on the VM; their labels visible after (pcre-literal-parse, label-tags-runtime) | lookarounds folded into the product (lookahead-obligation, 2) |
 | core/labels/labels-vs-captures | the label's value (label-tags-runtime) | what the caller receives as a capture (effects-capture, 2) |
 | core/labels/export/capture-export | a part's named group is a label, exported by the label rules (export-visibility) | the capture request (effects-capture, 2) |
-| core/filters/negation | `!` of a condition (condition-record) | `!` of a lookaround, of a group question (lookahead-operator, group-questions, 2) |
-| core/filters/family | `!c`, `~` (condition-record, checker-product) | `^A`, `!^A` (lookahead-operator, 2) |
+| core/filters/negation | `!` of a condition, of a lookaround (condition-record, lookahead-operator) | `!` of a group question (group-questions, 2) |
 | core/values/functions | `enumerate` under a function (enumerate-finite, 2) | the functions themselves (single-value-functions, 3) |
 | lib/convention/argument-labels | the door mechanism (argument-labels, 1) | the provided bodies' use of it (lib-wrappers, 3) |
 | lib/modifiers/any-case | the place widening (explicit-case-at-place, 2) | the body `/(?i:${[(=) = rx]})/` (lib-derived, 3) |
 
-The largest split is the case story: the leaf's mark is category 1, every use of an explicit flag at a place is
-category 2. That split is the lane's main proposal (section 8).
+The brace piece is partial by its text and was not in the first version's list (r119 COVERAGE-3). Its definition is
+circular as written: braces are "the repeat head's call of the same shape", and lib/rx/repeat's body is braces with
+a count hole. The category-1 reading takes constant braces as PCRE's own, so no edge from pattern-combinators to
+hole-count is needed. No longer partial since the first version: core/filters/family and core/patterns/lookaround
+(all their blocks are category 1 after (b)), and core/holes/flags/in-filter (one block, section 2 item 4).
+
+The largest split is still the case story: the leaf's mark is category 1, every use of an explicit flag at a place
+is category 2 (section 8 item 1, with the other side stated).
 
 ## 7. What pcrec gains from the core
 
 His words: core pieces should "benefit the compiler itself ... the dfa capture work, the intermediate form work,
-the set manipulation". Per category-1 block, from the TSV's pcrec_benefit column (sites from
+the set manipulation". Each pcrec row is credited to the block that DELIVERS it (r119 OWNERFIT-5; sites from
 `graph_form_findings.md` section 4.5, rows and siblings from its section 8.3):
 
-| his phrase | core blocks | pcrec site or plan row |
+| his phrase | delivering blocks (category) | pcrec site or plan row |
 |---|---|---|
-| "the intermediate form work" | syntax-graph, char-edge-case-mark | today's AST kinds (src/core/internal.h) gain hole and evaluated-region kinds and a widened leaf; the D23 fold site; manifesto F2's "a second syntax" |
-| "the set manipulation" | checker-product, operand-context-check | [ENG-LOOK] (lookaround by product), [POSTFACT] (one product shared with it), [NEVER-MATCH] (an empty product), [AUTOMATON-KIT] (product, complement), D196 addendum 2 (lookarounds lowered to intersections; XOR equivalence `--compare X Y`) |
-| "the dfa capture work" | tag-edges, label-tags-runtime | [ENG-TDFA] (start tags recover a match start with no reverse pass); captures in the DFA |
-| (the composer) | definition-scope, hole-pattern, label-dag, export-visibility | the composer src/parse/rxt_compose.c ([DD-13b] W1.3, D89): a definition settled in its own file; label tiers DELIVERED, HIDDEN, ERASED |
-| (the VM side) | vm-checker-call | [VLOOKBEHIND] stage 2; A-REV's reverse run hosted in a VM body (cond_family.md M6) |
-| (growth) | state-budget-refusal | pcrec's 32,000-state cap; [ENG-COUNT] |
-| (existing) | priority-nfa, subset-dfa-min, vm-engine, mode-driver, pcre-literal-parse | built; [DFA-MIN-FAST] improves subset-dfa-min |
+| "the intermediate form work" | syntax-graph, char-edge-case-mark (1) | today's AST kinds (src/core/internal.h) gain hole and evaluated-region kinds and a widened leaf; the D23 fold site; manifesto F2's "a second syntax" |
+| "the set manipulation" | checker-product (1) | [POSTFACT] (string-level `&`/`~`, one product for both), [AUTOMATON-KIT] (product, complement) |
+| "the set manipulation" | lookahead-obligation (1, by (b)) | [ENG-LOOK] (lookaround by product), [VLOOKBEHIND], A-REV, D196 addendum 2 (lookarounds lowered to intersections) |
+| "the set manipulation" | emptiness-equivalence (2) | [NEVER-MATCH] (an empty product), `pcrec_dfa_pair_matches_nothing`, D196 addendum 2's `--compare X Y` |
+| "the dfa capture work" | tag-edges, label-tags-runtime, tagged-dfa-registers (1, the last by (b)) | [ENG-TDFA] (start tags recover a match start with no reverse pass); capspike F4's allocator; captures in the DFA |
+| "the dfa capture work" | effects-capture (2) | the match API's capture output |
+| (the composer) | definition-scope, hole-pattern (1) | the composer src/parse/rxt_compose.c ([DD-13b] W1.3, D89): a definition settled in its own file, its placement |
+| (growth) | state-cap-behaviour (1) | pcrec's 32,000-state cap, which DECLINES to the VM under `--engine=auto` and refuses under `--engine=dfa` (graph_form_findings.md section 6.5, cond_family.md M10); [ENG-COUNT] |
+| (the VM side) | vm-checker-call (2, the opt-in) | [VLOOKBEHIND] stage 2; A-REV's reverse run hosted in a VM body (cond_family.md M6) |
+| (existing) | priority-nfa, subset-dfa-min, vm-engine, mode-driver, pcre-literal-parse (1) | built; [DFA-MIN-FAST] improves subset-dfa-min |
 
-Category-2 blocks with a pcrec benefit: lookahead-obligation ([ENG-LOOK], [VLOOKBEHIND], A-REV),
-tagged-dfa-registers ([ENG-TDFA]; capspike F4's allocator), emptiness-equivalence ([NEVER-MATCH],
-`pcrec_dfa_pair_matches_nothing`, `--compare`), back-to-text (the planned `--emit-composed`), lockstep-or-lazy (M10
-pricing), match-so-far-zero ([ENG-TDFA]'s start tags are the same thing). The blocks of the name track past the
-composer (path-resolver, argument-labels, macro-call) and the condition blocks have no pcrec client named on the
-record: "none" in the TSV.
+Other category-2 blocks with a pcrec benefit: back-to-text (the planned `--emit-composed`), lockstep-or-lazy (M10
+pricing), match-time-read (`A_VAR`). match-so-far-zero's link is the lane's reading only: `0` is a start tag at the
+DEFINITION's start, the mechanism of [ENG-TDFA]'s start tags, which recover the MATCH's start; related, not the
+same thing (r119 OWNERFIT-6).
 
-So the three things he named are all category 1 or attach directly to it: the intermediate form
-(syntax-graph and its leaf) is phase 1-2, the set manipulation (checker-product) is phase 5, and the capture work
-splits into its seam (tag-edges, phase 4, category 1) and its build (tagged-dfa-registers, category 2).
+So, after (b), the three things he named are delivered by category 1 in part: the intermediate form (syntax-graph
+and its leaf, phases 1-2); the set manipulation's product and lookaround rows (checker-product phase 6,
+lookahead-obligation phase 7), with its emptiness and `--compare` rows later (category 2); the capture work's seam
+and registers (tag-edges phase 4, tagged-dfa-registers phase 6), with the caller's capture result later
+(category 2). 15 of the 32 category-1 blocks are `main` (shared); the 17 `pred` blocks are the language's name and
+condition track, where the TSV names no pcrec client on the record (operand-context-check's link is a reading; section 8 item 11).
 
 ## 8. What the grouping proposes, and the choices inside it
 
-These are the lane's proposals; each is a place he may rule differently.
+Items 2, 3 and part of 10 are RULED by first-build-engine (b); the rest are the lane's proposals, each a place he may
+rule differently.
 
-1. **The explicit case flag at a place is category 2; the case mark on the leaf is category 1.** The mark is the
-   seam (D23 folds at parse today; retrofitting it is his named concern). The widening carries most of today's
-   open owner questions (eleven slugs, section 9.2). A first build refuses an explicit flag around a hole or a
-   result as under construction. If he rules it into category 1, `explicit-case-at-place` brings those eleven
-   questions into the first set's design.
-2. **Conditions run on the VM in the first build** (`vm-checker-call`, cond_family.md C4); the label test in the
-   product (C3 row 1) is category 2. The alternative puts `label-test-in-product` in category 1, which also pulls
-   `tagged-dfa-registers` in (a condition kept in the DFA needs its labels there). His stated goal "all dfa unless
-   specified by user" (core/principles/all-dfa, stated, not ruled) argues for the alternative; the size of the
-   first set argues for the proposal.
-3. **Lookarounds stay on the VM in the first build**; folding them into the product is category 2, with the
-   language's `^A` operator. Regex text with lookarounds still works in category 1 (PCRE's meaning, the VM).
+1. **The explicit case flag at a place is category 2; the case mark on the leaf is category 1** (proposed; an
+   OWNER QUESTION, explicit-case-category, section 9). FOR the proposal: the widening carries most of today's open
+   owner questions (eleven slugs, section 10.2), and a first build can refuse an explicit flag around a hole or a
+   result as under construction. AGAINST it: three fresh rulings are about the very construct deferred.
+   one-scope-rule (RULED 2026-11-30) was put to him as "The one thing that reaches in from the use is an explicit
+   case flag", so the definition-scope boundary (category 1) is defined by its one exception; his own check before
+   that ruling ends "This was the case that started this"; case-flag-by-spelling (RULED 2026-11-30: "an explicit
+   `i` widens only the open edges") and resolve-then-insert (RULED 2026-11-28: "an explicit `i` applies to that
+   pattern") define it. In set 1 the rulings' own example, `/(?i)${A}/`, would be refused. And it may not plug in
+   without changing category 1 (SUSPECTED, r119 OWNERFIT-7): widening reaches product edges, so a product region
+   must keep marked, visitable edges; the checker-product row now says so (the lane's reading), and if main's
+   design cannot keep them, that cost belongs to this item. If he rules it into category 1,
+   `explicit-case-at-place` brings the eleven questions into the first set's design.
+2. **Conditions run in the product in set 1; the VM is an opt-in** (RULED, first-build-engine (b)).
+   `label-test-in-product` and `tagged-dfa-registers` are category 1; `vm-checker-call` is category 2 as the VM
+   opt-in and no category-1 block depends on it (label-test reaches the product through label-test-in-product:
+   r119 FREEZE-1). This settles the capability conflict the first version left unnamed (r119 OWNERFIT-1): by
+   lib/builtin/import (ruled 2026-11-19), "A library element that needs more than the level the user asked for ...
+   is a compile error naming the element, never a silent lift", and a condition no longer needs more than the
+   default level. It also honours his goal "I don't want "when" to force vm" (record 2026-11-25): lib-control now
+   depends on label-test-in-product, so `when((y: 1492), B)` runs in the product. `vm-engine` itself stays a
+   category-1 block as pcrec's existing engine (section 11).
+3. **Lookarounds and `^A` are judged in the product in set 1** (RULED, first-build-engine (b)): lookahead-obligation
+   and lookahead-operator are category 1. This now agrees with D193 item 1 ("Speed leads. ... The shared
+   checker-product piece comes first, for capture-free lookarounds ([ENG-LOOK])"): [ENG-LOOK]'s row sits in set 1
+   through lookahead-obligation. D77 and D153 still gate any build of it (D193 "Related").
 4. **Macros with pattern parameters are category 1**; symbol and reference parameters are category 2. Every
    library body is a macro, and resolve-then-insert made a placed parameter and a hole one mechanism, so the gate
    rule cannot be designed without calls.
@@ -299,14 +387,61 @@ These are the lane's proposals; each is a place he may rule differently.
 6. **Modules, imports and `@options` are category 2.** A first build provides the library's names built in, and
    a file without options is the case the mark's `file` value is designed for.
 7. **Every `defined: language` library body is category 3**, as his third category says ("things that can be
-   defined within the predicate language itself"), and so are the natives that only list or read compile-time text.
+   defined within the predicate language itself"), **and so are three natives that are not compile-time text**,
+   which is a separate choice (r119 COVERAGE-5): `param` (lib/records/param, "the caller supplies it at run time",
+   a run-time interface) and `left`/`strlen` (native string functions, new primitives). The other natives (join,
+   records, file_text, each, pattern) only list or read compile-time text. He may rule `param`, `left` and `strlen`
+   category 2.
+8. **Captures in the DFA: the seam and the registers are category 1, the caller's capture result is category 2**
+   (r119 OWNERFIT-3). His proposal of 2026-11-30 ("Design it with captures in dfa as a target. Then build/prove
+   captures in dfa is in fact buildable"; PROPOSED, not ruled) is honoured in its design half by tag-edges and, by
+   (b), in its build half by tagged-dfa-registers. What stays later is `effects-capture`: what the caller receives
+   as captures, and the capture request. His choice: leave it category 2 (the first build gives labels, not
+   captures), or move it in with the registers.
+9. **`0` (the match so far) is category 2** (proposed; an OWNER QUESTION, zero-in-set-one, section 9; r119
+   COVERAGE-1). Category-1 pieces use it: core/holes/bare-condition's canonical example `/\d${(0: rx.digit)}/`,
+   zero-binding, nested-scope ("its `0` is its own match so far") and core/filters/and's "`A & B` holds exactly when
+   `A & (0: B)` holds". C8 derives bare-condition-hole -> match-so-far-zero and waives it as OPEN until he rules.
+10. **The size policy is a set-1 question** (RULED as a question by (b); the answer is OPEN). The block is renamed
+    from "state-budget-refusal" to `state-cap-behaviour`, "the defined behaviour at the cap": the first version
+    pre-decided "refused" while size-policy was open (r119 OWNERFIT-9), and pcrec's own cap declines to the VM
+    rather than refusing. Which of the seven remedies of graph_form_findings.md are language is his ruling
+    (size-policy, section 10.1). `checker-product` now depends on it (r119 COVERAGE-7): the product is the growth
+    site, and k-fold `&` is the language's main form ("this is the main form. I expect regular intersections",
+    record 2026-11-30). If the policy chooses lockstep or a lazy DFA as part of the language, `lockstep-or-lazy`
+    moves to category 1 with it.
+11. **Builders and the pcrec benefit** (the build-ownership PROPOSAL, not ruled; r119 OWNERFIT-8). His integration
+    sentence is read as "the core's automaton, form and set pieces benefit pcrec", not "every category-1 block": 17
+    category-1 blocks have no pcrec client, and they are exactly the `pred` blocks (the name and condition track).
+    The builder column makes that visible block by block rather than leaving the benefit out of the category test.
+    He may instead want the benefit to weigh in the grouping (for instance a name-track block moved later).
 
-## 9. Open questions in the first set
+## 9. Owner questions this revision asks (not ruled; both sides stated)
+
+- **explicit-case-category** (section 8 item 1): is `explicit-case-at-place` category 1 or 2? Category 2 keeps
+  eleven owner questions out of the first set's design and refuses `/(?i)${A}/` in the first build; category 1
+  builds what one-scope-rule, case-flag-by-spelling and resolve-then-insert define, and spares the product a
+  retrofit if marked product edges turn out to be needed.
+- **zero-in-set-one** (section 8 item 9): is `0` in set 1? If yes, match-so-far-zero moves to category 1 (phase 13) and
+  bare-condition-hole depends on it (phase 14), and nothing else moves; if no, bare-condition-hole's `0` examples, zero-binding's case and core/filters/and's `A & (0: B)`
+  statement leave the first set (stated as later, the first build refusing `0` as under construction), and the
+  zero-bound-alone question goes with them.
+- **who-orders-shared**: who orders the shared (`main`) blocks? The manager's reading of "main might not agree with
+  your priority list" is that main orders them and the predicate side delivers needs only; TO BE CONFIRMED. On
+  the other side, D193 item 6 rules "[COND-FAMILY] owns the order of the shared pieces (node, name table,
+  product)"; if main orders them, D193 item 6 is superseded for those pieces and should say so.
+
+## 10. Open questions in the first set
 
 His next step is "completing the design" of category 1. These are the open questions the category-1 blocks still
-carry, from each block's status (blocks_check.out, last section), with the piece each sits on.
+carry, from each block's status (blocks_check.out, its open-questions section), with the piece each sits on.
 
-### 9.1 Owner questions in category 1
+### 10.1 Owner questions in category 1
+
+Eight slugs below (bound-argument-in-loop, direct-first, list-under-label, underscore-everywhere,
+spelling-by-scope, boundary-in-filter, quantified-test, zero-bound-alone) are review r117's queue names: the record
+holds them only as a one-line list, and review r117's draft defines them. The piece column is the lane's
+attachment of each, not a fact of the record (r119 RULING-3).
 
 | phase | block | slug | piece |
 |---|---|---|---|
@@ -315,54 +450,78 @@ carry, from each block's status (blocks_check.out, last section), with the piece
 | 1 | expression-parser | the spellings review | core/spellings/placeholders |
 | 3, 5 | pcre-literal-parse, label-tags-runtime | label-only-group (its spelling; under construction) | core/labels/label-only-group |
 | 4 | definition-scope | bound-argument-in-loop | core/holes/resolve, core/operators/bindings |
-| 4 | definition-scope | spelling-by-scope | core/principles/meaning-not-spelling |
-| 4 | tag-edges | the captures-in-DFA target (proposed 2026-11-30, not ruled) | core/labels/labels-vs-captures |
-| 5 | checker-product | right-labels-pass (B's labels: its first whole path on the stretch) | core/filters/and |
+| 4 | definition-scope | spelling-by-scope: EXPECTED to follow from one-scope-rule by derivation (record, the manager's reading, to be tested; not ruled) | core/principles/meaning-not-spelling |
+| 4, 6 | tag-edges, tagged-dfa-registers | the captures-in-DFA target (proposed 2026-11-30, not ruled) | core/labels/labels-vs-captures |
 | 5 | hole-pattern, macro-call | underscore-everywhere | core/operators/bindings/unspecified, core/holes/zero-values |
-| 5 | state-budget-refusal | size-policy (which of the seven remedies are language) | core/principles/all-dfa |
+| 5 | state-cap-behaviour | size-policy (which of the seven remedies are language; a set-1 question by (b)) | core/principles/all-dfa |
+| 6 | checker-product | right-labels-pass (B's labels: its first whole path on the stretch) | core/filters/and |
 | 6 | macro-call | bound-argument-in-loop | core/operators/bindings |
-| 6 | operand-context-check | look-label-past-stretch (a CONFIRM candidate under conservative-first) | core/filters/operand-context |
-| 6 | operand-context-check | boundary-in-filter | core/holes/in-filter |
+| 7 | lookahead-obligation, operand-context-check | look-label-past-stretch (a CONFIRM candidate under conservative-first) | core/filters/operand-context |
+| 7 | operand-context-check | boundary-in-filter | core/holes/in-filter |
 | 7, 8 | label-dag, export-visibility | list-under-label | core/labels/rule/list-over-label |
 | 9 | path-resolver | direct-first | core/labels/flow, core/labels/rule/gate-beside-optional |
 | 9, 10 | path-resolver, argument-labels | listed-place-own-name | core/labels/rule/gates |
+| 12 | condition-placement, lookahead-operator | quantified-test (its `^A` half came into set 1 with (b)) | core/conditions/quantified |
 | 12 | condition-placement | condition-group | core/conditions/quantified/group |
-| 12 | condition-placement | quantified-test | core/conditions/quantified |
-| 13 | bare-condition-hole | zero-bound-alone | core/holes/bare-condition/zero-binding |
+| 12 | lookahead-operator | ahead-placement, flag-over-not-ahead | core/patterns/lookaround/ahead |
+| 13 | bare-condition-hole | zero-bound-alone: EXPECTED to follow from one-scope-rule by derivation (as spelling-by-scope); and zero-in-set-one (section 9) | core/holes/bare-condition/zero-binding |
 
 Readings in category 1 that are not yet ruled (each a CONFIRM, not an open choice): the place table
-(core/model/places), the label kinds table (core/labels/rule/kinds), forwarded-place, sent-over-body-label,
-precedence, the error index, zero values in a pattern hole. one-scope-rule is RULED (2026-11-30) and not yet
-folded; definition-scope's design depends on that fold.
+(core/model/places) and the table (core/model/table), the label kinds table (core/labels/rule/kinds),
+forwarded-place, sent-over-body-label, the precedence rows beyond the ruled order, statements
+(core/operators/statements), condition parentheses (core/spellings/condition-parentheses), the error index, the
+under-construction error's own class and wording (core/diagnostics/under-construction), zero values in a pattern
+hole, and no-hole (core/holes/no-hole); no-absence (core/principles/no-absence) is a principle. one-scope-rule is
+RULED (2026-11-30) and not yet folded; definition-scope's design depends on that fold.
 
-### 9.2 Owner questions this proposal moves OUT of the first set
+### 10.2 Owner questions this proposal moves OUT of the first set
 
 If section 8 item 1 stands, these go with `explicit-case-at-place` to category 2: minus-i-over-result,
-and-edge-mark (its answer; the seam stays), widened-labels, flag-over-text-and, flag-over-not-ahead,
+and-edge-mark (its answer; the seam stays), widened-labels, flag-over-text-and, flag-over-not-ahead (also carried by lookahead-operator, in set 1),
 case-flag-mixed, no-flag-nonregular-and, case-over-backreference, class-member-case, case-flag-in-condition,
-flag-reach-criterion. With items 2-6: ahead-placement and quantified-test's `^A` half (lookahead-operator);
-infinite-operand-tier (enumerate-finite); count-member-edge (hole-count); optional-entry-edges,
-optional-label-general (defaults-optional); tuple-parts (joint-tuples, module-import); index-as-reference,
-grid3-d-where (reference-params); export-choice, default-imports (module-import); number-in-loop (group-numbers,
-category 3).
+flag-reach-criterion. With items 5-7 and the other category-2 blocks: infinite-operand-tier (enumerate-finite);
+count-member-edge (hole-count); optional-entry-edges, optional-label-general (defaults-optional); tuple-parts
+(joint-tuples, module-import); index-as-reference and grid3-d-where (reference-params; grid3-d-where is named in
+docs/dev/lanes/predfold1132_report.md, not in the record); export-choice, default-imports (module-import);
+number-in-loop (group-numbers, category 3). With (b), ahead-placement and quantified-test's `^A` half are now IN
+the first set (section 10.1).
 
-### 9.3 Main's questions in category 1 (architecture)
+### 10.3 Main's questions in category 1 (architecture)
 
 From `graph_form_findings.md` section 8.2: where the form sits (syntax-graph: today's AST with new kinds, a tree
 before it, or between AST and NFA); where the case mark lives against D23 (char-edge-case-mark); how much tagged
-identity the first build carries (tag-edges); one merged product or lockstep (checker-product); which constructs
-the first build judges in the product (C3) and which on the VM (C4) (vm-checker-call). The lookaround direction
-question is category 2's (lookahead-obligation).
+identity the first build carries (tag-edges) and the register allocation (tagged-dfa-registers); one merged product
+or lockstep (checker-product); the lookaround direction and mechanism (lookahead-obligation, in set 1 since (b));
+whether product-region edges can keep their case mark (checker-product, section 8 item 1). Which constructs the
+first build judges on the VM is no longer a set-1 question: none, unless the program opts in (vm-checker-call).
 
-## 10. What is NOT decided
+## 11. What is NOT decided
 
-- The grouping: every category, every block boundary and every dependency is the lane's proposal for him to
-  rule. The record says so: "The grouping itself is NOT ruled: a lane proposes, he rules."
+- The grouping: every category not ruled by first-build-engine (b), every block boundary, every dependency and every
+  builder is the lane's proposal for him to rule. The record says so: "The grouping itself is NOT ruled: a lane
+  proposes, he rules."
+- The order of work. The phases are dependency order, not a schedule (section 1). Three orders bear on the same
+  machinery and none of them is a schedule for the predicate set: cond_family.md section 5 ("Dependency graph and
+  the first piece") is an order-free unlock graph over the conditions family's members, whose "Piece that unlocks
+  the most" is C3, the checker product (here `checker-product`, with its lookaround row `lookahead-obligation`);
+  D193 item 1 rules that piece first for pcrec ("Speed leads"); and D193 item 6 gives [COND-FAMILY] the order of the
+  shared pieces. This document's edges are the finer graph over the same members and contradict neither: where
+  section 5 and this document both name a piece, the dependency facts agree. Which order GOVERNS the shared work is
+  who-orders-shared (section 9). D77 (a measured trigger: [ENG-LOOK]'s re-count) and D153 (remodel first: the
+  product touches `src/ir/` DFA construction) still gate any build the phases imply (D193 "Related"). A single
+  declared unit table read by both this grouping and cond_family.md section 5 is a PLAN item (r119 OWNERFIT-10),
+  not done here.
 - The method's reading of "depends on": design dependency and build dependency are taken as one here. A block
   can often be DESIGNED before its dependencies are built (the label hub needs no automaton), so the phases are an
   order for building, and a looser order for design (section 4, "two tracks").
 - Whether "built" blocks count as candidates: his rule is applied literally; none of the three first candidates
   exists today, so the question does not bite.
+- `vm-engine` under "the VM an opt-in": the lane keeps pcrec's existing VM as a category-1 block (it exists, and
+  mode-driver drives both engines) and reads the opt-in as the predicate side's use of it (vm-checker-call,
+  category 2). Whether he meant the VM engine itself to leave set 1 is not asked.
+- The label hub as four blocks: C8 finds its pieces citing each other both ways (export-visibility with
+  argument-labels and path-resolver; label-dag with export-visibility and path-resolver); the lane waived them as
+  read order and kept four blocks; one block is the alternative.
 - No architecture: where any block lives in `src/` is main's (architecture note first; the findings document is
   its input). No build go: nothing here starts one.
 - Parked pieces stay parked: a "no block" row naming a block only says where the idea would attach.

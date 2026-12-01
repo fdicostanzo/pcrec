@@ -21,7 +21,7 @@ defaults-optional	runtime-compare	LATER	an optional entry with a computed value 
 definition-scope	bare-condition-hole	SHARED	core/holes/bare-condition/nested-scope is definition-scope's (a definition's own scope) and bare-condition-hole's (the condition alone); the label part is bare-condition-hole's
 definition-scope	checker-product	RULED	r119 COVERAGE-4: resolve-then-insert needs the product's NODE only: a binding carries one finished pattern whatever produced it; evaluating `&`/`~` is the product's, so the name track does not wait for the product
 definition-scope	hole-pattern	SHARED	core/holes/resolve is definition-scope's (where it resolves) and hole-pattern's (the placing); the placing part is hole-pattern's
-definition-scope	match-so-far-zero	OPEN	zero-in-set-one: nested-scope's "its `0` is its own match so far" needs `0` (r119 COVERAGE-1)
+definition-scope	match-so-far-zero	SHARED	core/holes/bare-condition/nested-scope's "its `0` is its own match so far" is bare-condition-hole's part (which carries zero-in-set-one); an edge here would close a cycle through the label hub
 definition-scope	match-time-read	LATER	nested-scope's own label reads by `$y` are match-time-read's; the first build refuses them
 effects-capture	defaults-optional	READ	lib/structural/capture cites the optional entry as the other entry form beside the capture request (the lane's reading)
 effects-capture	group-questions	SHARED	core/filters/negation/effects -> negation: the `!` of a group question is group-questions' part

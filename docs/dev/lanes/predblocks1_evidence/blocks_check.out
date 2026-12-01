@@ -120,7 +120,7 @@ waived LATER defaults-optional -> runtime-compare: core/conditions/form/optional
 waived SHARED definition-scope -> bare-condition-hole: core/holes/bare-condition/nested-scope needs core/holes/bare-condition/labels
 waived RULED definition-scope -> checker-product: core/holes/resolve needs core/filters/and; core/holes/resolve needs core/filters/complement
 waived SHARED definition-scope -> hole-pattern: core/holes/resolve needs core/holes/pattern
-waived OPEN definition-scope -> match-so-far-zero: core/holes/bare-condition/nested-scope needs core/conditions/match-so-far
+waived SHARED definition-scope -> match-so-far-zero: core/holes/bare-condition/nested-scope needs core/conditions/match-so-far
 waived LATER definition-scope -> match-time-read: core/holes/bare-condition/nested-scope needs core/values/reads
 waived READ effects-capture -> defaults-optional: lib/structural/capture needs core/conditions/form/optional-entry
 waived SHARED effects-capture -> group-questions: core/filters/negation/effects needs core/filters/negation
@@ -183,6 +183,6 @@ waived READ single-value-functions -> hole-value: lib/strings/strlen needs core/
 waived READ warning-framework -> arithmetic: core/diagnostics/warnings needs core/values/arithmetic
 waived SHARED warning-framework -> char-edge-case-mark: lib/builtin/options needs core/patterns/flags
 waived SHARED warning-framework -> pcre-literal-parse: lib/builtin/options needs core/patterns/flags
-derived pairs outside the graph: 85, all waived: READ 39, SHARED 29, LATER 10, OPEN 2, RULED 5
+derived pairs outside the graph: 85, all waived: READ 39, SHARED 30, LATER 10, OPEN 1, RULED 5
 
 blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
