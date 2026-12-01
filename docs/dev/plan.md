@@ -91,7 +91,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): BUILD GO for U1-U3 (owner 2026-12-01, "graph-build-go: go"); U1 build lane gfu1 running; U3 waits on [DFA-MIN-FAST] B1+B2 landing and the 6.2 re-count
+  status (2026-12-01): BUILD GO for U1-U3 (owner 2026-12-01, "graph-build-go: go"); U1 build lane gfu1 running; U3 waits on [DFA-MIN-FAST] B1+B2 landing and the 6.2 re-count; r130 N5 CLOSED (owner: default-target-extras, via pred P-66: distance and priming admitted)
   waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
   next: the design (node + checker product + tag edges designed together; case mark designed, built later); predicate manager reviews it (P-53); design critic round; build go
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
@@ -1147,6 +1147,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [DFA-GRAPH-OUT] STATE:not-started — the DFA graph as a pcrec output later realizers (SIMD DFA engines, GPU) can take
+  filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; the default restriction is reaching a DFA graph, then each engine realizer optimizes in situ ("any option or optimization in situ is open and ok" for today's CPU)
+  status (2026-12-01): unscheduled; a requirement on [GRAPH-FORM]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [GRAPH-FORM] U2's code round checks it
+  next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
+  refs: [GRAPH-FORM]; docs/design/graph_form.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
 - [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
   filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
   status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
