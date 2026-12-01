@@ -12,5 +12,5 @@ SAB_REACH='"$PCREC" --features all --engine=vm --emit-facts --pattern '\''(?<=fo
 SAB_REACH_EXPECT="REACH-BACK-RG"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (root->all && root->rg.n > 0) r = rn_app(r, root->rg);'
-SAB_AFTER='    (void)rn_app;   /* SABOTAGE S3673 */'
+SAB_BEFORE='    if (root->all && rg.n > 0) r = rn_app(r, rg);'
+SAB_AFTER='    (void)rg;   /* SABOTAGE S3673 */'

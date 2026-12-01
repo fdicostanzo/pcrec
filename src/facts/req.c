@@ -316,6 +316,8 @@ typedef struct {
     long long lb_bytes;
     /* review r65 A: `ReqWalkParams.fwd_reentry`, read by BACK's `displaces` */
     bool fwd_reentry;
+    /* l2fix R-3: `ReqWalkParams.handoff`, read by `rb_top_rg` only */
+    bool handoff;
 } RbWalk;
 
 /* How many members the position set `p` has. */
@@ -1671,7 +1673,8 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
  * row reads is dropped.
  * The rows: BACK (`lg ++ head`, and `lg ++ head ++ rg` where the root is
  * `all`; span_arms L3, L2) and AHEAD (`tail ++ rg`, `head ++ rg` where
- * `all`; L2), each under the `look` arm. Each is one join `side(lg) ++
+ * `all`; L2), each under the `look` arm, both reading the right guard
+ * through `rb_top_rg` (none under `-fno-req-handoff`). Each is one join `side(lg) ++
  * consumed ++ side(rg)`; they stay two rows because their K, extent and
  * displacement differ by side (span_arms §14.4 L2, FORM-11). */
 typedef struct {
@@ -1693,6 +1696,20 @@ static bool rb_top_back_when(const RbWalk *w, const RbRuns *root)
     return root->lg.n > 0 && root->lg.n <= w->lb_bytes;
 }
 
+/* THE RIGHT GUARD TOP MAY JOIN (span_arms §14.4 L2, l2fix R-3): the root's
+ * `rg`, a positive lookahead's bytes past the match end, only where a
+ * handoff row may take the run (`w->handoff`); else none. A run reaching
+ * past the match end pays only through a handoff scan; elsewhere its longer
+ * prefilter needle cost up to x1.37 the L3 run's instructions on a dense
+ * subject (l2fix_report.md RESEED MEASUREMENT), so under
+ * `-fno-req-handoff` TOP states the run L3 states (`z(?=abc)` keeps `z`'s
+ * landmark, `(?<=foo)bar(?=baz)` lists `666f6f626172`). The one condition
+ * both rows' cells read: BACK's `++ rg` clause and AHEAD's `when`/join. */
+static RbRun rb_top_rg(const RbWalk *w, const RbRuns *root)
+{
+    return w->handoff ? root->rg : rn_none();
+}
+
 /* BACK's candidate (span_arms §14.3 D-4, L3): the left guard joined to the
  * root's head, `lg ++ head`, which begins `lg.n` bytes BEFORE the attempt
  * start (its K, `off`, is `-lg.n`). `lg` keeps the positions nearest the
@@ -1707,19 +1724,19 @@ static bool rb_top_back_when(const RbWalk *w, const RbRuns *root)
  * `hi` is taken before that join and the extent still ends at the head's. */
 static RbCand rb_top_back(const RbWalk *w, const RbRuns *root)
 {
-    (void)w;
     RbRun r = rn_app(root->lg, root->head);
     int hi = r.n;   /* the head's end: min(lg.n + head.n, the stored bound) */
-    if (root->all && root->rg.n > 0) r = rn_app(r, root->rg);
+    RbRun rg = rb_top_rg(w, root);
+    if (root->all && rg.n > 0) r = rn_app(r, rg);
     r.off = -(long long)root->lg.n;
     return (RbCand){ r, root->lg.n, hi };
 }
 
-/* AHEAD's `when`: a right guard stands at the root (span_arms L2). */
+/* AHEAD's `when`: a right guard TOP may join stands at the root (span_arms
+ * L2; `rb_top_rg`, l2fix R-3). */
 static bool rb_top_ahead_when(const RbWalk *w, const RbRuns *root)
 {
-    (void)w;
-    return root->rg.n > 0;
+    return rb_top_rg(w, root).n > 0;
 }
 
 /* AHEAD's candidate (span_arms §14.3 D-4, L2): the root's consumed tail
@@ -1734,8 +1751,7 @@ static bool rb_top_ahead_when(const RbWalk *w, const RbRuns *root)
  * the tail is never clipped. It may be EMPTY (`a*(?=bc)`, `(?=abc)`: D-6). */
 static RbCand rb_top_ahead(const RbWalk *w, const RbRuns *root)
 {
-    (void)w;
-    RbRun r = rn_app(root->tail, root->rg);
+    RbRun r = rn_app(root->tail, rb_top_rg(w, root));
     r.off = rn_tail_off(root->maxw, root->tail.n);
     return (RbCand){ r, 0, root->tail.n };
 }
@@ -1855,6 +1871,7 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     w->ahead = 0;
     w->lb_bytes = p->lb_bytes;
     w->fwd_reentry = p->fwd_reentry;
+    w->handoff = p->handoff;
     RbVal *v = pcrec_arena_alloc(&cx->arena, sizeof *v);
     rb_walk(w, root, v);
     *set = v->set;

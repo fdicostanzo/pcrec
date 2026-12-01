@@ -3,7 +3,7 @@
 # BACK's `++ rg` candidate keeps `hi = r.n` (review r131 EXTENT-3, r132 EXTENT-1): the consumed extent
 # of `foobarbaz` at -3 becomes `[3,9)`, so `req_byte` may name `z` (122), outside req_set {97,98,114}.
 # NO ANSWER MOVES. `run_pin` is NOT a detector (the pin claims only what the k-set walk proves).
-# Detector: tests/codegen/run_facts_checks.sh [facts-look], the `--engine=vm` and `-fno-req-handoff` `req_byte` cells of `(?<=foo)bar(?=baz)`.
+# Detector: tests/codegen/run_facts_checks.sh [facts-look], the `--engine=vm` `req_byte` cell (l2fix2 R-3: `-fno-req-handoff` joins no `rg` now) of `(?<=foo)bar(?=baz)`.
 SAB_ID="S3674-back-extent-whole-run"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="facts"

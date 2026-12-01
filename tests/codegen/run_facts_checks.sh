@@ -995,8 +995,8 @@ fi
 #   - W-T2 `a{20}(?=b^20)`: `a^20 b^12`, the FIRST 32 positions (S3680, a
 #     keep-last join, states `a^12 b^20`);
 #   - S3673 (BACK's `++ rg` dropped) is red on `(?<=foo)bar(?=baz)`'s vm run
-#     cell; S3674 (BACK's extent `hi = r.n`) on its vm / no-handoff
-#     `req_byte` cells (98 -> 122).
+#     cell; S3674 (BACK's extent `hi = r.n`) on its vm `req_byte`
+#     cell (98 -> 122; no longer the no-handoff one, l2fix R-3).
 # Review r140 (lane l2fix):
 #   - MOVERS-1 `(?<=foo)\w*(?=bar)`: BACK displaces the empty consumed best
 #     with `foo` at -3, and AHEAD's unbounded `bar` is then judged against
@@ -1011,6 +1011,14 @@ fi
 #   - CHECK-4 `ab\d?c(?=de)`: a NON-EMPTY head before a trailing lookahead on
 #     a root that is not one string: AHEAD's run is the tail's `cde` at K 3,
 #     never the head's (S3714, the head joined where non-empty, states `abde`).
+# l2fix R-3 (lane l2fix2): TOP joins the right guard only where a handoff row
+# may take the run (`rb_top_rg`), so under `-fno-req-handoff` every run is
+# L3's: `z(?=abc)` lists no run (its landmark `z`, req_byte 122),
+# `bar(?=baz)` `626172`, `(?<=foo)bar(?=baz)` `666f6f626172` at -3 (BACK's
+# `++ rg` gone too); `--engine=vm` keeps AHEAD (its attempt loop's handoff
+# rows take it). S3716 (the condition dropped) is red on the `z(?=abc)` and
+# `bar(?=baz)` cells; S3717 (BACK reading `rg` past it) on
+# `(?<=foo)bar(?=baz)`'s `-fno-req-handoff` run cell.
 lbad=""; nlk=0
 if [ ! -x "$HBIN" ]; then
     lbad=" $HBIN is missing (make builds it);"
@@ -1107,7 +1115,7 @@ p	-	(?<=foo)bar(?=baz)	req_landmark_maxoff	0	-
 p	--engine=vm -fprefilter	(?<=foo)bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
 p	--engine=vm	(?<=foo)bar(?=baz)	req_landmark_maxoff	-3	-
 p	--engine=vm	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
-p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_whole_run	666f6f62617262617a	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_whole_run	666f6f626172	rate:builtin-prior
 p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
 p	-fno-req-handoff	(?<=foo)bar(?=baz)	run_pin	0:3+3	-
 p	-	qz\w*x(?=yz)	req_whole_run	717a	rate:builtin-prior
@@ -1142,6 +1150,9 @@ p	--engine=vm	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
 p	-	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
 p	-	ab\d?c(?=de)	req_landmark_maxoff	3	-
 p	--engine=vm	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
+p	-fno-req-handoff	z(?=abc)	req_whole_run	none	-
+p	-fno-req-handoff	z(?=abc)	req_byte	122	rate:builtin-prior
+p	-fno-req-handoff	bar(?=baz)	req_whole_run	626172	rate:builtin-prior
 LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))

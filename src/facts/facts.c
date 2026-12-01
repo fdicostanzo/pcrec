@@ -259,6 +259,8 @@ static void pf_derive_req_walk(Ctx *cx)
         .fwd_reentry = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF) &&
                        (cx->opt->engine != PCREC_ENGINE_VM ||
                         pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER)),
+        /* l2fix R-3: a handoff row exists to take a run past the match end */
+        .handoff     = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF),
     };
     RbSet set;
     RbCand top;
