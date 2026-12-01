@@ -1,0 +1,5 @@
+bar(?=baz)                   adm=Y cases= 11833 wrong=    0 endwrong=0 fwdstates=7 payloads=4 minwit=-
+(?<=foo)bar                  adm=Y cases= 38086 wrong=    0 endwrong=0 fwdstates=10 payloads=1 minwit=-
+x(?!ab)..                    adm=Y cases=  2734 wrong=    0 endwrong=0 fwdstates=6 payloads=3 minwit=-
+(?<=fo|o)ba?r                adm=Y cases= 38086 wrong=    0 endwrong=0 fwdstates=6 payloads=1 minwit=-
+TOTAL cases=90739 wrong=0 opts={'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'}

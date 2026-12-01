@@ -112,7 +112,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `predicates/` — the predicate language as three base + details pairs (core, library, parked; own CLAUDE.md); `predicates_draft.md` stays the source until a section converts.
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
-- `graph_form_arch.md`, `graph_form.md` — [GRAPH-FORM] shared graph form: arch note; design.
+- `graph_form_arch.md`, `graph_form.md` — [GRAPH-FORM] arch note; design (+ `graph_form_model/`).
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
