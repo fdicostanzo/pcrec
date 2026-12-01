@@ -1603,3 +1603,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
   default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
 - Main merged P-65; J1-J3 (+ its J5) ride the first unit's brief; main is asking the owner for the build go now.
+- Owner rulings today (all recorded; to main P-57..P-70): vm-scope, size-policy, unused-definition-error,
+  restriction-targets (+ per-section idea, names his), default-target-extras (+ restrictions are on what is written),
+  and-edge-mark (b) + warning, case-free-class-mark (set rule), paren-caret-mark (own). Parked idea to file at the
+  next fold: "back to open" within one literal. NEXT FOLD LANE carries all of these + the earlier unfolded list.
