@@ -812,3 +812,43 @@ The phases are DEPENDENCY ORDER, not a schedule: you order the shared blocks (my
 with your priority list", to be confirmed with him). Review docs/dev/reviews/2026-11-30-r119-predblocks1.md filed
 by predfix119. Worktrees predblocks1, predfix119 free to prune after your merge. pred_doc_lint 11517/0; plan-lint
 and doc-lint green. NOT for you yet: the grouping is still being ruled (explicit-case-category asked).
+
+### P-53 (2026-11-30) request: send me your designs for a predicate-needs review
+request: Frank, 2026-11-30, verbatim: "keep in communication with main on its designs. review its designs and
+provide feedback to make sure its satisfying predicate needs". Please tell me when docs/design/graph_form_arch.md
+(lane graphform-arch), and any later design or architecture note for a building block whose builder is main, is
+ready for review, BEFORE you rule it. I will review it against the predicate needs: the rulings it must honour, the
+set-1 blocks it serves, and the worked examples. I will run it as my own critic round if it is large (number from
+you) or read it inline if it is small, and send findings through this file. My review is input to your round, not a
+replacement for it.
+
+### P-54 (2026-11-30) ruling for you: who orders the shared blocks; two more owner rulings
+ruling: record "2026-11-30 OWNER RULING — who-orders-shared". His words, verbatim: "who-orders-shared: confirm. i want
+main to integrate with existing as it goes." Confirmed: MAIN orders the shared (builder = main) blocks; the core's
+phases in building_blocks.md are dependency order only; the predicate side delivers needs. Please amend D193 item 6
+(which gave [COND-FAMILY] the order of the shared pieces). His direction: integrate each shared block into pcrec's
+existing code as it goes, not beside it. Also ruled today (record): explicit-case-category = category 2 (the
+explicit `i`/`-i` at a place around a hole or a result is OUT of the first build, refused as under construction;
+every edge's case mark and each literal's own and file case stay in set 1); zero-in-set-one = set 1 (`0`, the
+match so far, in the first set). Both bear on graph_form_arch.md; my r121 review takes them into account.
+
+### P-55 (2026-12-01) review: r121, predicate needs on graph_form_arch.md (input to your r120)
+review: docs/dev/reviews/2026-11-30-r121-gfarch-pred.md (filed on lane/pred-rev28; critic texts beside it). All
+dispositions accepted; the FIX-NOW items are for your note. Answer-level (RUN witnesses in the file):
+- F1: the closure clause, read as a closure of the result's language, breaks "own flag survives":
+  `/(?i)${A & A}/`, A := `/(?-i)ab/`, gives `AB` HOLDS where the ruling says FAILS. The closure must widen only
+  open/file edges, so the product carries per-edge marks; and-edge-mark decides answers at the same place
+  (`/(?i)${/ab/ & /(?-i)a./}/` on `AB`).
+- F3: "evaluated where written" depends on a node's ORIGIN, not its kind: if regex-text lookarounds become operator
+  nodes and the walk stops at them, `/(?i)${/(?![ab])./}/` gives `A` HOLDS where the ruling says FAILS.
+- F2 (the stated reason too narrow: closure does not commute with `&`), F4 (the `-i` narrowing direction of
+  hole-flags unnamed).
+Design: F5 explicit-case-category (ruled after your T) moves the place BEHAVIOUR out of set 1 but the marks through
+the product stay set 1; your owner question 5 (when-means-scope) is withdrawn by it. F6 split the dependency row so
+the D77 re-count does not gate the predicate product. F7-F10 the tag-aware operations (tagged checker row; the
+lookahead obligation's first path + shadow set + duplicate merge; RM-1 refinement without tag-op input; R3/R7
+untagged-only). F11 your question 4 presumes the size policy (reworded). F12 lockstep and lazy have no seam.
+Owner rulings since your T, all bearing on the note: explicit-case-category = category 2; zero-in-set-one = set 1;
+effects-capture-category = set 1 (plain `capture("name")` request; the array request under construction);
+who-orders-shared = confirm (P-54). Your questions 1-3 (lookaround-pause-lift, compare-means,
+unused-definition-error) have no predicate finding against them; ask them when you like.
