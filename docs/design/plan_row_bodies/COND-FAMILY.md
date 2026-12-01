@@ -13825,3 +13825,15 @@ predicate-particular pieces are built in the predicate lane; main may order the 
 manager's reading: the core's phases are a DEPENDENCY fact, not a schedule; each block gets a builder (main:
 shared; pred: predicate-particular), and for main's blocks the predicate side delivers needs (requirements and
 tests), never a priority.
+
+### 2026-11-30 MANAGER — review r119 (predblocks1, the building-blocks decomposition): the dispositions, ruled; no owner words
+tags: core/principles/all-dfa core/filters/and
+Every proposed disposition of the r119 draft (scratch crit-predblocks1/review.md) ACCEPTED as drafted, FREEZE-1
+included (label-test must not depend on vm-checker-call, now an opt-in). Folded with them: first-build-engine (b)
+(tag registers, label-test-in-product, the lookahead in the product into category 1; the size policy a set-1
+question; state-budget-refusal becomes "the defined behaviour at the cap", open); the build-ownership proposal as
+a BUILDER column (main / pred) and "the phases are dependency order, not a schedule"; the process change C8 (edges
+derived from the pieces' needs lines, every pair outside the closure listed). Owner questions (not ruled):
+explicit-case-category (§8 item 1, both sides stated); zero-in-set-one (is `0` in set 1); who orders shared pieces:
+the manager's reading is that his "main might not agree with your priority list" answers it (main orders), to be
+CONFIRMED with him, D193 item 6 named. Fix lane predfix119 files r119.
