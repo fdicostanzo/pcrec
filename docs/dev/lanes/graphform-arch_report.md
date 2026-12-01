@@ -2,6 +2,8 @@
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - Last R-n applied from the rulings file: R-1 (an input to test, not a ruling; tested in the note's "The readings R1-R8, tested", verdict below).
 - Tree read: T = 4af8b6a7792acec4f93a3ed3c166b4a3dc3e8c6d (main 4af8b6a77). `build/pcrec` built at T in the worktree (rc 0) for the runs C-30, C-31 and the R4 example.
 - Delivered: `docs/design/graph_form_arch.md` (STATUS: DRAFT, for a pcrec-critic ARCHITECTURE round) and one line in `docs/design/CLAUDE.md` (commit 8cfab27f5). Nothing under src/, cli/, lib/, tests/, scripts/, memfn/. No IDs filed; proposed register rows are P1-P3 by description.
