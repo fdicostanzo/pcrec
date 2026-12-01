@@ -394,7 +394,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
   status (2026-12-01): L1 LANDED d68a1294c; L3 LANDED d92d672be (abi 112) and CLOSED: D3-FLOOR re-pinned a243b8f30, mech S501 plant fixed 0aa8d52be, axes/mech green on main (lane l3close); L2 designed (span_arms §14), not built
-  next: L2: a confirm critic on span_arms §14's L2 against today's tree, then build on the owner's go (l2-go)
+  next: L2 GO (owner 2026-12-01, l2-go: "go"): readiness critic on span_arms §14.4 L2 against today's tree, then build, then code review
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
   NOTE (2026-11-21 close): L3 (lane/l3tri4 cc96bb7a8; cloud tables on lane/l3pop fcf710c02): planted bugs 16/17 detected + S3407 declared, cloud mech GREEN; cloud axes RED = stale D3-FLOOR pin (lane/l3axtri, class b, re-pin owed); re-time queued for 01:00 11-22; lands after both, rebased on U2, at abi 111
