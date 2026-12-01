@@ -6,11 +6,13 @@ its "Manager rulings" win) and r125 (`docs/dev/reviews/2026-12-01-r125-gfdesign-
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 STATE: done. `docs/design/graph_form.md` rev 1 committed (REVISION 1 block at the top; changes marked inline
 `[r126 <ID>]` / `[r125 <ID>]`). New evidence directory `docs/design/graph_form_model/` (r126 SIMULATE's literal
 model, copied from its scratch and extended with option flags only; own CLAUDE.md; indexed in
 `docs/design/CLAUDE.md`). Rulings file `docs/dev/lanes/graphdesign2_rulings.md`: empty at every read (before each
-commit and before this report); last R-n applied: none. OWED runs: none. The STOP RULE did not fire: the reverse
+commit and before this report); last R-n applied: none. The STOP RULE did not fire: the reverse
 pass agrees with libpcre2 on the whole model population with no new seam and no machine stored outside the
 construction.
 
