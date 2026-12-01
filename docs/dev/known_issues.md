@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K166 — OPEN (found by review 2026-12-01 r129 graphform2, P1 / COMPLEXITY-5, by measurement; filed by the manager; no plan row: a bug, D203) — today's DFA attempt spends quadratic, uncharged memory on many multi-character lookarounds before the emit-size refusal
+
+CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [GRAPH-FORM] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/graph_form.md §3.11.
+
 ## K164 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-3, by measurement; filed by the manager; no plan row: a bug, D203) — `pcrec_callgraph_build` is cubic in call targets
 
 The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 call targets. The header's "SCC-condensed" fixpoint claim and the "the parser bounds" premise (callgraph.c, postresolve.c) are false. CLASS: a whole-graph fixpoint over a call graph without its SCC condensation; fix shape: reverse topological order over the condensation, iterating only inside a nontrivial SCC (the same shape r124 rules for [VLOOKBEHIND] stage 2's followed column). Rides the growth sweep. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md. Also (r127 PLAN): callgraph.c's opaque `minw` term, whose comment states the wrong safe direction (r127 COST-5).
