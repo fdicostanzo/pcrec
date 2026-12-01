@@ -138,4 +138,12 @@ Non-mech checks that hold their own controls:
 
 ## CLOUD RUNS
 
-PENDING_CLOUD
+Dispatched with `scripts/cloudrun --owner main --kind K --name minbuild-K --ref 2916c8dc330ac0481406d17cc332bfd08c26a1cd`. The sha is from each run's `cloudrun: DONE rc=0 pushed 2916c8dc3` line. The three runs are dispatched, NOT awaited, and their verdicts reach main as CLOUD-DONE.
+
+`git ls-remote origin 'refs/heads/cloud/main/*/minbuild*'`:
+
+    2916c8dc330ac0481406d17cc332bfd08c26a1cd	refs/heads/cloud/main/axes/minbuild-axes
+    2916c8dc330ac0481406d17cc332bfd08c26a1cd	refs/heads/cloud/main/mech/minbuild-mech
+    2916c8dc330ac0481406d17cc332bfd08c26a1cd	refs/heads/cloud/main/test/minbuild-test
+
+`2916c8dc3` is the report commit. The branch tip after it adds only this CLOUD RUNS text, so the clouded tree equals the delivered tree in every non-report file.
