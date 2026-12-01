@@ -1564,3 +1564,15 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - size-policy answered (record "size-policy answered by its motivation"): the restriction mechanism is set 1;
   restriction by TARGET (SIMD/GPU DFA) a proposal; my silent-lockstep lean not adopted. P-57 to main (vm-scope +
   size-policy; answers r123 N4). Next: unused-definition-error.
+- Main asked (P-53) for a predicate-needs review of its design docs/design/graph_form.md rev 0 (398cdf8c0): r125,
+  coordinator crit-gfdesign-pred launched (opus, background; draft scratch crit-gfdesign-pred/review.md); main's
+  blind r126 runs alongside; main rules after both. P-57 answers included as requirements.
+- unused-definition-error RULED (an error; libraries checked; P-58). restriction-targets RULED (both; targets are
+  bundles of switches; his amendment: switches override a bundle either way). Fold list grows: vm-scope,
+  size-policy, unused-definition-error, restriction-targets (building_blocks + core).
+- r125 (gfdesign-pred) back: 15 findings, all ACCEPTED (FIX-NOW F1-F4, F6-F12; DOC F5, F13, F14; NOTED F15). Filed
+  with critic files and models; P-61 to main. Owner questions queued: F4 (iii) (mark of a case-free class under an
+  inline flag), F12 (the mark `(?^)` writes). plan-lint PL14 caught two plan line citations in the filed texts; fixed.
+- Main acked r125: merges it, rules beside r126 (running); puts vm-fallback-regex-text to the owner scoped to
+  patterns outside predicate programs; rev 1 comes to me for a light re-check; the skill edit goes in its next
+  skill-edit lane. Waiting on main's rev 1; nothing in flight here.

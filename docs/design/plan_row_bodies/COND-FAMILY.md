@@ -13997,3 +13997,63 @@ compile time against each piece and refuses with the piece, the reason and the w
 can be narrower than "a DFA": a SIMD DFA engine prefers few states and small tables (hand-worked, no run), so a
 target may carry its own size limit, and lockstep (k machines run side by side) is a target question, not a silent
 build choice.
+
+### 2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked
+tags: core/principles/conservative-first core/filters/operand-context lib/builtin/import
+Asked: unused-definition-error (routed from main's r120 RULING-10: is a definition that cannot be formed an error
+when nothing uses it, or only the "unused bindings warn" warning). Example `B := /ab\b/ & /a.*/` then `/a+/` (B breaks
+core/filters/operand-context); `/a+/` on `a aa b` (run, python `re`): WHOLE `aa` holds, `b` fails; SEARCHED `a` at 0;
+FIND-ALL `a` at 0, `aa` at 2. His words, verbatim: "unused-definition-error: an error. Otherwise it might be kept around
+presuming it works and error later.
+The error check should be on program definitions and libraries loaded. Only referenced library components are checked
+or the whole library? The whole library might be easier as you don't know while reading it what might be pulled in."
+Class: RULING (an error: a definition that cannot be formed fails the compile, used or not; the unused warning stays
+for well-formed unused definitions). Also RULED: the check covers the program's definitions AND loaded libraries.
+QUESTION with a LEAN (not ruled): whole library vs referenced components; his lean, the whole library.
+The manager's answer (a reading, told 2026-12-01): two checks, two scopes. WELL-FORMEDNESS (can each definition be
+formed) on the WHOLE loaded library, as he leans: it does not depend on the importer, and a pinned library (import
+pins `sha256`) gives the same verdict every time. The LEVEL check (does an element need more than the program's
+restriction allows, e.g. the VM) on REFERENCED elements only: already ruled 2026-11-17, "if I use a li library
+element that causes non-dfa behavior then it should error out" (lib/builtin/import: "A library element that needs
+more than the level the user asked for ... is a compile error naming the element"); checking it library-wide would
+make a pure-DFA program fail on a library with one unused VM export.
+
+### 2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden
+tags: core/principles/all-dfa parked/ideas/capability-optins lib/builtin/import
+Asked: restriction-targets (does a program state what it may compile into by single capability switches, by a named
+target, or both; the manager's lean: both, a target = a named bundle of switches plus limits, e.g. "simd-dfa" =
+fixed DFA only, a tight state limit, perhaps lockstep; a program names a target, switches, or both; "a switch can
+only ADD to what the target allows"; the refusal names the piece, what it needed, the target or switch that would
+allow it; set 1 builds the mechanism with the default (pure fixed DFA) and `vm`; each other target arrives with its
+engine, category 2). Example: JSONL as eight `&` operands, 17,474 states as one product, 461 summed in lockstep
+(measured, graph_form_findings.md); a hypothetical SIMD limit refuses the product; answers identical under every
+choice. His words, verbatim: "restriction-targets: agree with lean. Also bundle switches can be overwritten"
+Class: RULING (the lean), AMENDED by him: a program's switches OVERRIDE a target's bundle in either direction (turn a
+capability on OR off, change a limit), replacing the lean's "a switch can only add". ("overwritten" read as
+"overridden".) The manager's readings (to test at the next fold): (1) an override that the target's engine cannot
+carry out (e.g. `vm` on a target with no VM) is a compile error naming the target and the switch, not a silent
+widening of the target; (2) the spelling of targets and switches stays parked (parked/ideas/capability-optins);
+(3) per-definition restrictions (a library piece marked "needs the VM") remain a later question.
+
+### 2026-12-01 OWNER IDEA — restrictions per section of the artifact (candidate search, prematch, finalizer)
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Given right after restriction-targets, as a nuance to it. His words, verbatim: "Let me add a nuance to the previous:
+we have a few larger sections of an artifact: the candidate search, prematch, and finalizer. It may be that we use a
+GPU to search candidates and maybe prematch then finalize in main memory using vm or some other combination"
+Class: IDEA (a nuance to the restriction-targets ruling; not asked, not ruled). The manager's readings (to test;
+to be asked as restriction-per-section when a target beyond the default is designed): (1) a target or switch set can
+apply to ONE section of the artifact, not only the whole program: e.g. candidate search and prematch on a GPU DFA,
+the finalizer in main memory with the VM allowed; (2) the answers are unchanged by the split as long as the earlier
+sections only NARROW candidates (every true match survives them) and the finalizer decides; (3) this lets a program
+whose full meaning needs the VM (a backreference) still put its search on a pure-DFA target, through a regular
+over-approximation for the search sections: today's pcrec does the same in software (D156 LOCATE x FINISH:
+locate_finish.md); (4) vm-scope's "the program specifies" then reads per section. Main's: the sections are pcrec's
+artifact structure (locate/finish, D156), so how a section names its target is an architecture question for main.
+
+### 2026-12-01 OWNER — correction to the per-section idea: the section names are his
+tags: parked/ideas/capability-optins
+His words, verbatim: "Those were my names."
+Class: OBSERVATION (a correction). "candidate search", "prematch" and "finalizer" are HIS names (placeholders,
+D193 addendum 4), not pcrec's terms. The previous entry's "The sections are pcrec's artifact structure (locate/finish,
+D156)" is WITHDRAWN as a statement of fact; it stands only as the manager's reading that his three sections may map
+onto pcrec's split, unchecked.

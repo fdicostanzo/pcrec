@@ -1,0 +1,40 @@
+left                               /(?i)${C}/ {'C': ('prog', '/[a-z]x/ & /[A-Z]x/')} WHOLE ax:F AX:F aX:F Ax:F | SEARCHED ax->None AX->None
+left                               /(?i)${A & A}/ {'A': ('prog', '/(?-i)ab/')} WHOLE AB:F ab:H aB:F | SEARCHED AB->None ab->('ab', 0)
+left                               /(?i)${A}/ {'A': ('prog', '/(?-i)ab/')}  WHOLE AB:F ab:H | SEARCHED AB->None ab->('ab', 0)
+left                               /(?i)${A & A}/ {'A': ('prog', '/ab/')}   WHOLE AB:H ab:H | SEARCHED AB->('AB', 0) ab->('ab', 0)
+left                               /(?i)${/ab/ & /(?-i)a./}/ {}             WHOLE AB:H ab:H aB:H Ab:H | SEARCHED AB->('AB', 0) ab->('ab', 0)
+left                               /(?i)${/(?-i)a./ & /ab/}/ {}             WHOLE AB:F ab:H aB:H Ab:F | SEARCHED AB->None ab->('ab', 0)
+left                               /(?-i)${A}/ {'A': ('lib', '/abc/')}      WHOLE ABC:F abc:H | SEARCHED ABC->None abc->('abc', 0)
+left                               /${A}/ {'A': ('lib', '/abc/')}           WHOLE ABC:H abc:H | SEARCHED ABC->('ABC', 0) abc->('abc', 0)
+left                               /(?-i)${C}/ {'C': ('lib', '/[a-z]x/ & /ax/')} WHOLE ax:H AX:F Ax:F | SEARCHED ax->('ax', 0) AX->None
+left                               /(?-i)${C}/ {'C': ('lib', '/ax/ & /[a-z]x/')} WHOLE ax:H AX:F Ax:F | SEARCHED ax->('ax', 0) AX->None
+left                               /(?i)${/(?![ab])./}/ {}                  WHOLE A:F a:F c:H C:H | SEARCHED A->None a->None
+left                               /(?i)${/x(?!ab)../}/ {}                  WHOLE xab:F xAb:F xcd:H | SEARCHED xab->None xAb->None
+left                               /(?i)${/x(?!ab)../ & /x.*/}/ {}          WHOLE xab:H xAb:H xcd:H | SEARCHED xab->('xab', 0) xAb->('xAb', 0)
+left                               /x.*/ & /x(?!ab)../ {}                   WHOLE xab:F xcd:H | SEARCHED xab->None xcd->('xcd', 0)
+left                               /(?i)${/x.*/ & /x(?!ab)../}/ {}          WHOLE xab:H xAB:H xcd:H | SEARCHED xab->('xab', 0) xAB->('xAB', 0)
+left                               /a(?=b)/ & /a/ {}                        ERROR operand-context
+left                               /ab/ & /a/ {}                            WHOLE ab:F | SEARCHED ab->None
+left                               /a/ & /b*/ {}                            WHOLE a:F | SEARCHED a->None
+left                               /a/ & ~/b*/ {}                           WHOLE a:H | SEARCHED a->('a', 0)
+left                               /ab/ & ~/a/ {}                           WHOLE ab:H | SEARCHED ab->('ab', 0)
+either                             /(?i)${C}/ {'C': ('prog', '/[a-z]x/ & /[A-Z]x/')} WHOLE ax:F AX:F aX:F Ax:F | SEARCHED ax->None AX->None
+either                             /(?i)${A & A}/ {'A': ('prog', '/(?-i)ab/')} WHOLE AB:F ab:H aB:F | SEARCHED AB->None ab->('ab', 0)
+either                             /(?i)${A}/ {'A': ('prog', '/(?-i)ab/')}  WHOLE AB:F ab:H | SEARCHED AB->None ab->('ab', 0)
+either                             /(?i)${A & A}/ {'A': ('prog', '/ab/')}   WHOLE AB:H ab:H | SEARCHED AB->('AB', 0) ab->('ab', 0)
+either                             /(?i)${/ab/ & /(?-i)a./}/ {}             WHOLE AB:F ab:H aB:H Ab:F | SEARCHED AB->None ab->('ab', 0)
+either                             /(?i)${/(?-i)a./ & /ab/}/ {}             WHOLE AB:F ab:H aB:H Ab:F | SEARCHED AB->None ab->('ab', 0)
+either                             /(?-i)${A}/ {'A': ('lib', '/abc/')}      WHOLE ABC:F abc:H | SEARCHED ABC->None abc->('abc', 0)
+either                             /${A}/ {'A': ('lib', '/abc/')}           WHOLE ABC:H abc:H | SEARCHED ABC->('ABC', 0) abc->('abc', 0)
+either                             /(?-i)${C}/ {'C': ('lib', '/[a-z]x/ & /ax/')} WHOLE ax:H AX:F Ax:F | SEARCHED ax->('ax', 0) AX->None
+either                             /(?-i)${C}/ {'C': ('lib', '/ax/ & /[a-z]x/')} WHOLE ax:H AX:F Ax:F | SEARCHED ax->('ax', 0) AX->None
+either                             /(?i)${/(?![ab])./}/ {}                  WHOLE A:F a:F c:H C:H | SEARCHED A->None a->None
+either                             /(?i)${/x(?!ab)../}/ {}                  WHOLE xab:F xAb:F xcd:H | SEARCHED xab->None xAb->None
+either                             /(?i)${/x(?!ab)../ & /x.*/}/ {}          WHOLE xab:H xAb:H xcd:H | SEARCHED xab->('xab', 0) xAb->('xAb', 0)
+either                             /x.*/ & /x(?!ab)../ {}                   WHOLE xab:F xcd:H | SEARCHED xab->None xcd->('xcd', 0)
+either                             /(?i)${/x.*/ & /x(?!ab)../}/ {}          WHOLE xab:H xAB:H xcd:H | SEARCHED xab->('xab', 0) xAB->('xAB', 0)
+either                             /a(?=b)/ & /a/ {}                        ERROR operand-context
+either                             /ab/ & /a/ {}                            WHOLE ab:F | SEARCHED ab->None
+either                             /a/ & /b*/ {}                            WHOLE a:F | SEARCHED a->None
+either                             /a/ & ~/b*/ {}                           WHOLE a:H | SEARCHED a->('a', 0)
+either                             /ab/ & ~/a/ {}                           WHOLE ab:H | SEARCHED ab->('ab', 0)

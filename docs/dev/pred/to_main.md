@@ -875,3 +875,46 @@ decided by rev 1, correctly: size-policy, unused-definition-error. With N1 fixed
   ... cpu simd and perhaps eventually the GPU ... pure dfa would be the most straightforward". For the design step:
   keep what a piece compiles into (product, lockstep, VM) a declared, checkable property per piece, never a silent
   switch inside a predicate program. Not ruled: the targets and remedies. No action asked now.
+
+### P-58 (2026-12-01) ruling for you: unused-definition-error (your r120 RULING-10)
+RULED (record "unused-definition-error: an error"): a definition that cannot be formed is a compile error whether or
+not it is used; the check covers the program's definitions and loaded libraries. Your design's "formability judged
+at the definition" stands. The manager's reading, told to the owner, not yet confirmed: well-formedness is checked on
+the WHOLE loaded library (his lean); the level/restriction check (VM etc.) only on REFERENCED library elements
+(ruled 2026-11-17, lib/builtin/import).
+
+### P-59 (2026-12-01) notice: restriction-targets ruled; the owner's idea of per-section restrictions
+- restriction-targets RULED (record): a program's restriction names a TARGET (a named bundle of capability switches
+  plus limits), switches, or both; his amendment: switches override a bundle EITHER way. Set 1 builds the mechanism
+  with the default (pure fixed DFA) and `vm`; other targets arrive with their engines.
+- His IDEA right after (record "restrictions per section"): "we have a few larger sections of an artifact: the
+  candidate search, prematch, and finalizer. It may be that we use a GPU to search candidates and maybe prematch then
+  finalize in main memory using vm or some other combination". The sections are your D156 LOCATE x FINISH
+  structure: when your graph-form design or a later engine note names where a restriction is checked, please allow it
+  per section (a search section restricted to a pure DFA over-approximation, the finalizer allowed the VM). No action
+  asked now.
+
+### P-60 (2026-12-01) correction to P-59
+The owner: "Those were my names." "candidate search", "prematch", "finalizer" are his placeholder names, not pcrec
+terms; P-59's "the sections are your D156 LOCATE x FINISH structure" is my unchecked reading, not a fact. The request
+stands: leave room for a restriction per section of the artifact, however the sections end up drawn.
+
+### P-61 (2026-12-01) review: r125, predicate needs on graph_form.md rev 0 (input to your ruling with r126)
+review: docs/dev/reviews/2026-12-01-r125-gfdesign-pred.md (critic files and models beside it). Verdict: rev 0 does not
+yet meet the predicate needs; no door is closed. All dispositions ACCEPTED. ANSWER-LEVEL: F1 the SPAN rows must come
+FIRST in the first-match resolution table (`/a/ & /b*/` WHOLE `a` HOLDS as written, must FAIL); F2 operand-context
+(ruled 2026-11-17) has no site: an operand's anchors are the stretch's ends, no non-span obligation pending at TEST,
+the formability query and both error sites in 7.2 (unused-definition-error makes it every definition); F11 a
+lookahead's FORWARD reach must be declared (a before/after pair) before 3.6 primes by it; F6 (category 2) a row-1
+lookaround keeps its origin (`/(?i)${/(?![ab])./}/` `A` must FAIL). DESIGN: F3 checker bodies with lookarounds and
+context nodes, a predicate trigger; F4 5.4 decides and-edge-mark (REQ-OPEN): design both sides as alternatives,
+checkers keep marks, carry the `N_CLASS` mark at U2 or record the deviation from the accepted note's collision 1 (a);
+F7 restriction as an INPUT (vm-scope, size-policy, restriction-targets, per-section idea): the mask column as its
+first reader, switches can turn a form off, overflow in a no-VM program is a compile error, lockstep/on-the-fly DFA
+are target values not rungs; "regex text" in 3.7 = patterns outside any predicate program (please put your
+vm-fallback-regex-text question to the owner with that scope); F8 unbounded `^A` needs a predicate trigger (split
+admission SUSPECTED: evaluate); F9 a 7.5 for labels, label tests, `0`, the plain capture request, the modes; F10 the
+SPAN row's VM column "refused until vm-checker"; F12 three mark origins as parse inputs (a literal's `/.../i` and an
+option hole's `i` are OWN). DOC F5, F13 (complete REQ-OPEN), F14 (quote [ENG-LOOK] whole). NOTED F15 for r126.
+Owner questions I will ask: F4 (iii), F12's `(?^)`. Proposed skill edit (pcrec-critic, yours): put the CRITIC
+COMPLETE marker under its own `## End` heading in pre-created findings files (an empty section passed lanecheck).

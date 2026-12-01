@@ -1,0 +1,2 @@
+row3 placed (?i) x(?!ab).. WHOLE xab:F xAb:F xcd:H XCD:H SEARCHED xAb_xcd -> (4, 7)
+mutated (no widening into the body) WHOLE xab:F xAb:H xcd:H
