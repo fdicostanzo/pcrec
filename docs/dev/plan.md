@@ -40,8 +40,9 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): note delivered; r120 (arch) + r121 (pred needs) NOT ACCEPTED, revise; lands-first set EMPTY (F2); revision lane graphform-arch2 (opus), then a light re-check
-  next: the note; the predicate manager reviews it for predicate needs BEFORE main rules (P-53; input to the round, not a substitute; also later main-built shared-block designs); then an arch-mode critic round; no design or build without the owner's go
+  status (2026-12-01): ARCHITECTURE NOTE ACCEPTED (docs/design/graph_form_arch.md rev 2; reviews r120-r123); lands-first set empty; four owner questions open
+  waits: owner — four questions from the note: lookaround-pause-lift (confirm), compare-means, e2-placement, vm-fallback-regex-text (confirm)
+  next: the owner's answers; then the design step on his go, against the accepted note; the predicate manager reviews each main design before main rules (P-53)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
