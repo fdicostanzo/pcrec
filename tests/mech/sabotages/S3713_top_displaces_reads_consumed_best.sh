@@ -14,5 +14,6 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=foo)\w*(?=bar)
 SAB_REACH_EXPECT="REACH-BACK-THEN-AHEAD"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (rb_top_rows[i].displaces(w, &best.run, set, &cand) && rn_cmp(w, &best.run, &cand.run) < 0)'
-SAB_AFTER='        if (rb_top_rows[i].displaces(w, &root->best, set, &cand) && rn_cmp(w, &best.run, &cand.run) < 0)   /* SABOTAGE S3713 */'
+SAB_BEFORE='    return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;'
+SAB_AFTER='    return &root->best;   /* SABOTAGE S3713 */'
+# RE-ANCHORED 2026-12-01 (lane l2fix R-1, same change): the judged run is chosen by `rb_top_judged`. Intent unchanged.

@@ -13,8 +13,9 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=qz)x?a:'\'' | 
 SAB_REACH_EXPECT="REACH-A"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (rb_top_rows[i].displaces(w, &best.run, set, &cand) && rn_cmp(w, &best.run, &cand.run) < 0)'
-SAB_AFTER='        if (rn_cmp(w, &best.run, &cand.run) < 0)   /* SABOTAGE S3455 */'
+SAB_BEFORE='        if (rb_top_rows[i].displaces(w, rb_top_judged(root, &best.run), set, &cand) &&'
+SAB_AFTER='        if (true &&   /* SABOTAGE S3455 */'
 # RE-ANCHORED 2026-11-21 (lane l3r66, review r66 EMIT-3): `displaces` takes the root's set. Intent unchanged.
 # RE-ANCHORED 2026-12-01 (lane l2build, [REQ-CAND-STRUCT]): the candidate travels as one RbCand record { run, lo, hi }. Intent unchanged.
 # RE-ANCHORED 2026-12-01 (lane l2fix, review r140 MOVERS-1: the `displaces` cell reads the running best, `&best.run`). Intent unchanged.
+# RE-ANCHORED 2026-12-01 (lane l2fix R-1): the judged run is `rb_top_judged`; the call wraps to two lines. Intent unchanged.

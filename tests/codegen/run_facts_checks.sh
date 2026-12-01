@@ -1001,7 +1001,10 @@ fi
 #   - MOVERS-1 `(?<=foo)\w*(?=bar)`: BACK displaces the empty consumed best
 #     with `foo` at -3, and AHEAD's unbounded `bar` is then judged against
 #     that RUNNING best and refused, on default and vm (S3713, the cells
-#     reading the consumed best again, lists `bar` unbounded);
+#     reading the consumed best again, lists `bar` unbounded); l2fix R-1:
+#     only a run that clears the run floor is judged, so `(?<=f)\w*(?=bar)`'s
+#     unlisted one-position `f` does not block `bar` unbounded (S3715, the
+#     floor test dropped, lists no run there);
 #   - CHECK-2 `\d*xyz(?=abcd)`: AHEAD admitted by clause (2) of
 #     `rb_top_landmark_free` (the consumed `xyz` at no static bound, the
 #     candidate keeping a consumed position): `xyzabcd` (S3483 red here too);
@@ -1131,6 +1134,9 @@ p	-	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
 p	-	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
 p	--engine=vm	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
 p	--engine=vm	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
+p	-	(?<=f)\w*(?=bar)	req_whole_run	626172	rate:builtin-prior
+p	-	(?<=f)\w*(?=bar)	req_landmark_maxoff	unbounded	decline:unbounded
+p	--engine=vm	(?<=f)\w*(?=bar)	req_whole_run	626172	rate:builtin-prior
 p	-	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
 p	--engine=vm	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
 p	-	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior

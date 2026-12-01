@@ -1662,10 +1662,11 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
  * candidate by the one run choice (`rn_cmp`), its extent kept beside it, but
  * only where the row's `displaces` cell lets the candidate displace the BEST
  * SO FAR at all (a run that would lose a re-entry the best so far keeps
- * never displaces it). The cell reads the RUNNING best, never the consumed
- * one alone (review r140 MOVERS-1): where BACK already displaced an empty
- * consumed `best` with a bounded run, an unbounded AHEAD run would trade that
- * bounded K away (`(?<=foo)\w*(?=bar)` keeps `foo` at K -3). The default,
+ * never displaces it). The cell reads the RUNNING best where it clears the
+ * run floor, never the consumed one alone (review r140 MOVERS-1,
+ * `rb_top_judged`): where BACK already displaced an empty consumed `best`
+ * with a stated bounded run, an unbounded AHEAD run would trade that bounded
+ * K away (`(?<=foo)\w*(?=bar)` keeps `foo` at K -3). The default,
  * outside the table, is the consumed `best`, extent `[0, n)`. Every guard no
  * row reads is dropped.
  * The rows: BACK (`lg ++ head`, and `lg ++ head ++ rg` where the root is
@@ -1802,10 +1803,22 @@ static const RbTopRow rb_top_rows[] = {
     { rb_top_ahead_when, rb_top_ahead, rb_top_ahead_displaces, PCREC_WALK_ARM(LOOK) },
 };
 
+/* The run a `displaces` cell judges a candidate against (review r140 MOVERS-1,
+ * l2fix R-1): the RUNNING best `run` where it clears the run floor (the
+ * listing's own admission, `PCREC_MIN_REQ_RUN_BITS`), else the consumed
+ * best. A run under the floor is never stated, so it keeps no re-entry to
+ * lose: `(?<=f)\w*(?=bar)`'s one-position BACK run `f` must not block
+ * AHEAD's `bar`, where `(?<=foo)\w*(?=bar)`'s `foo` at K -3 does. */
+static const RbRun *rb_top_judged(const RbRuns *root, const RbRun *run)
+{
+    return rn_info(run) >= PCREC_MIN_REQ_RUN_BITS ? run : &root->best;
+}
+
 /* The run TOP chooses from the root's runs `root` and necessary set `set`,
  * with its consumed extent: the consumed `best` (extent `[0, n)`) unless a
  * candidate row displaces the best so far and wins the run choice; each
- * row's `displaces` cell reads that running best (review r140 MOVERS-1). */
+ * row's `displaces` cell reads that running best where it is stated
+ * (`rb_top_judged`; review r140 MOVERS-1). */
 static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
 {
     size_t i;
@@ -1813,7 +1826,8 @@ static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
     RbCand cand;   /* outside the body: a macro argument */
     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
         cand = rb_top_rows[i].cand(w, root);
-        if (rb_top_rows[i].displaces(w, &best.run, set, &cand) && rn_cmp(w, &best.run, &cand.run) < 0)
+        if (rb_top_rows[i].displaces(w, rb_top_judged(root, &best.run), set, &cand) &&
+            rn_cmp(w, &best.run, &cand.run) < 0)
             best = cand;
     });
     return best;
