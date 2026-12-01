@@ -13810,3 +13810,18 @@ Class: RULING on the method (answers first-set-test with a third option: neither
 reading: the unit of sorting is the BUILDING BLOCK, not the document piece; a piece may be split across categories;
 the categories (proposal-to-proceed) apply to blocks; the core's phases come from its dependency order; phase 1 =
 blocks that depend on nothing and are depended upon. The grouping itself is NOT ruled: a lane proposes, he rules.
+
+### 2026-11-30 OWNER RULING — first-build-engine: (b); and a PROPOSAL on who builds what
+tags: core/principles/all-dfa core/filters/and
+Asked: first-build-engine ((a) the lane's grouping, VM first; (b) tag registers, label tests in the product and
+`^A` in the product move into set 1, the size policy becomes a set-1 question, the VM an opt-in; (c) designed in
+set 1, built on the VM first). His words, verbatim: "first-build-engine: b. another note, the build i am envision,
+in particular at the start for generally valuable features, is that you specify the needs and then main actually
+does the integrated build into the pcrec side. only things that are particular to predicate work would be built in
+this lane. in that sense, main might not agree with your priority list."
+Class: RULING (b) on first-build-engine. The rest is a PROPOSAL on build ownership (not a build go): for generally
+valuable features the predicate manager SPECIFIES THE NEEDS and main does the integrated build into pcrec; only
+predicate-particular pieces are built in the predicate lane; main may order the shared work differently. The
+manager's reading: the core's phases are a DEPENDENCY fact, not a schedule; each block gets a builder (main:
+shared; pred: predicate-particular), and for main's blocks the predicate side delivers needs (requirements and
+tests), never a priority.

@@ -785,3 +785,13 @@ part the document describes.
 notice: main still not up; r119 taken (coordinator crit-predblocks1, design mode, small round) on
 docs/dev/pred/building_blocks.md + predblocks1_evidence/ (the owner's ruled method first-set-test: the language as
 building blocks, grouped into three categories, the core's dependency phases). Next free after it: r120.
+
+### P-50 (2026-11-30) notice: the owner on who builds what (record "2026-11-30 OWNER RULING — first-build-engine")
+notice: his words: "the build i am envision, in particular at the start for generally valuable features, is that
+you specify the needs and then main actually does the integrated build into the pcrec side. only things that are
+particular to predicate work would be built in this lane. in that sense, main might not agree with your priority
+list." Class: PROPOSAL (no build go). Consequence for the pcrec-predicate-manager skill (yours to edit): its "a
+build then goes THROUGH MAIN ... never from this session" becomes: shared blocks are specified here and built by
+main; predicate-particular blocks may be built in a predicate lane once he gives a build go. The building-blocks
+document (docs/dev/pred/building_blocks.md, review r119 running) will carry a builder column and treat its phases
+as dependency order, not your schedule.
