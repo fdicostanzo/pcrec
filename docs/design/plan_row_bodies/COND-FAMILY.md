@@ -14442,3 +14442,13 @@ not 1..n in a usable order (e.g. names to non-contiguous codes). With it, the ma
 needing a value that is not the matched text. "Wrapped properly" (a module whose month member yields the number, so
 the date conditions such as leap year and day of week take it as isodate's does) is the manager's reading of his
 use, consistent with the documents.
+
+### 2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)
+tags: lib/builtin/pattern core/operators/bindings/label-kinds core/values/reads
+Asked: dollar-in-pattern (r138 S-17: `pattern($x)` reads no match, against "`$y` at a call sends a value to an
+ordinary parameter" (argument-kinds); declare `pattern` with a reference parameter, called `pattern(x)`; five
+spellings move; `pattern($x)` an error naming `pattern(x)`; lean adopt). Run (python3 -I re): `(?<x>\d+),(?:\d+)`
+(pattern reuse) WHOLE `12,345` holds, `12,12` holds, SEARCHED `a1,2` `1,2` at 1, FIND-ALL `1,22 3,3` `1,22` at 0,
+`3,3` at 5; `(?<x>\d+),\k<x>` (text reuse) WHOLE `12,345` fails, `12,12` holds, SEARCHED `a1,2` no match, FIND-ALL
+`1,22 3,3` `3,3` at 5. His words, verbatim: "dollar-in-pattern: adopt"
+Class: RULING. `$` keeps one meaning, the text read.
