@@ -1595,3 +1595,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   main a seam-only check if rev 4 touches only K1-K3.
 - Main merged P-64; K1-K3 into rev 4 with its r135; it will ask for the seam check + witness re-run if rev 4 is
   limited to those. Waiting.
+- graph_form.md rev 4 merged on main (bae396b09; K1-K4 + r135 text). Main: the last gate before it asks the owner for
+  the build go. Seam check r137 launched (crit-gfdesign-pred5): the rev 3->4 diff, K1-K4, the full witness set,
+  main's adopted predmodel.py and its plant.
