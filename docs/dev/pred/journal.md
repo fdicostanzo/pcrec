@@ -1634,3 +1634,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   A := `/(?-i)ab/`, on `AB` now FAILS. Its question (options statement set 1?): the manager's reading: the restriction
   mechanism is set 1 (size-policy) and lives in options (R4), so the options STATEMENT's shape is set 1; the matching
   options it can carry (file case etc.) stay category 2. Slip: the lane ran one `rm -rf` on its own empty scratch dir.
+- 2026-12-01 ruled: hit-name-or-call-label (label the call), restriction-word-and-home (options; stricter wins; P-75
+  to main), brace-count-underscore (`_` the unspecified count everywhere), naming-pass (adopt the set). Every r138
+  owner question is now answered. Launched predrespell1201 (opus; worktree cut at 9fb6eec59): predfold1201's P2
+  respell + P3 r138 folds and syntax summary, all of today's syntax/naming rulings. Watcher armed. Next: on delivery,
+  merge, ask main for a review number, critic round on the fold, deliver.
