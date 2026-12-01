@@ -1593,3 +1593,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - r136 back and ruled (all accepted; filed; P-64): full witness set 0 DIFF under rev 3; one FIX-NOW K1 (PEEK member
   lifetime; again at the seam the last fix touched, now a finiteness/lifetime gap rather than a death rule). Offered
   main a seam-only check if rev 4 touches only K1-K3.
+- Main merged P-64; K1-K3 into rev 4 with its r135; it will ask for the seam check + witness re-run if rev 4 is
+  limited to those. Waiting.
