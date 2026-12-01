@@ -28821,3 +28821,19 @@ Next
   docs/design/graph_form_arch.md, testing the manager's readings R1-R8.
 - Answered the tickler session (another project on the box): two ~30 s runs OK now; it asks before anything heavier.
 - Next: push the local commits after CI on 2d5053bca; the note, then an arch-mode critic round (next free review r120).
+
+## 2026-12-01 (session 145, early morning): [GRAPH-FORM] architecture note ACCEPTED
+
+- Rev 0 (lane graphform-arch, opus) tested the manager's readings R1-R8: R1 (AST widened), R6-R8 supported; R2 with
+  collisions; R4/R5 partly. Review r120 (arch, 5 critics + verifier, 18 findings, 0 answer-level, 1 engine-moving:
+  RM-2 "after the call graph" moves `(?>a+)(?=b)` dfa->vm) and the predicate manager's r121 (predicate needs: 2
+  answer-level case-mark findings). Ruled: revise; lands-first set EMPTY (F2: both remodels -> register rows with
+  triggers; [DFA-MIN-FAST] on its own need); owner questions trimmed.
+- Rev 1 (lane graphform-arch2, fresh opus architect): all 34 dispositions applied. Re-checks r122 (main, 3 critics:
+  ready with text fixes; FIRSTUNIT-2 another engine move via br_strip_caps) and r123 (predicate: N1, `-i` over a result
+  marked REQ-OPEN). Ruling FAMILY-3 (a): the first checker machine is A-REV S1M's trigger (arev.md §2.4), no interim field.
+- Rev 2 (lane graphform-arch3): text fixes; RULING-5 answered by the predicate manager ("open" covers `file`, its
+  reading, category 2). Manager acceptance check by diff; note ACCEPTED, merged. [GRAPH-FORM] waits on four owner
+  questions: lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text.
+- Also: owner who-orders-shared confirmed -> D193 addendum 6 (main orders shared blocks, integrate as it goes); predicate
+  branch merged to P-56; 5 accepted process changes in the critic skill + register line 6c. Next free review: r124.
