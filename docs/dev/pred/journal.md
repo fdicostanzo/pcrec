@@ -1564,3 +1564,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - size-policy answered (record "size-policy answered by its motivation"): the restriction mechanism is set 1;
   restriction by TARGET (SIMD/GPU DFA) a proposal; my silent-lockstep lean not adopted. P-57 to main (vm-scope +
   size-policy; answers r123 N4). Next: unused-definition-error.
+- Main asked (P-53) for a predicate-needs review of its design docs/design/graph_form.md rev 0 (398cdf8c0): r125,
+  coordinator crit-gfdesign-pred launched (opus, background; draft scratch crit-gfdesign-pred/review.md); main's
+  blind r126 runs alongside; main rules after both. P-57 answers included as requirements.
