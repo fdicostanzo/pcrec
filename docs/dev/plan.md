@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): census done (mincensus); DESIGN rev 0 merged (docs/design/min_fast.md: Valmari-Lehtinen as PR-1's primitive, zero movers by proof + prototype); critic round r128 running
+  status (2026-12-01): design rev 0 reviewed (r128: algorithm and byte identity HOLD; NOT READY as written); B3 split to [REFINE-BY-PRIM]; rev 1 lane minfast2, then build B1+B2
   next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
@@ -79,9 +79,14 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
     next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
     refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
+    filed: 2026-12-01 manager, ruling on review r128
+    status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
+    next: after B1+B2 land; its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
+    refs: docs/design/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
   - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
     filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
-    status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000
+    status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
     next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
