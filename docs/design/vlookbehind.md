@@ -2703,12 +2703,12 @@ figure). No running sum fires (every sum is 0) and nothing else
 stops it. Zero-width stand-ins (`(\b)`, `(a{0})`, `(?=a)`) behave the same; at width 1 the 65535
 check stops the walk after about 2^17 entries (the review's held probe), so the hazard is the
 zero- and small-width class. Today:
-- libpcre2 10.46 compiles the family at k = 2000 (21,787 bytes) in 0.017 s CPU and at k = 20 in
-  under 1 ms (`python3 -I $PCREC_TMPDIR/scratch/vlbrev53/lbbudget.py <worktree>`, run here; the
+- libpcre2 10.46 compiles the family at k = 2000 (21,787 bytes) in 0.014-0.017 s CPU (two runs) and at k = 20 in
+  under 1 ms (`python3 -I docs/dev/lanes/vlbrev53_evidence/lbbudget.py <worktree>`, run here; the
   review measured 0.03 s wall). It does not re-walk a measured group.
 - HEAD refuses the family: k = 20 (`()(\1\1)...(\19\19)(?<=\20)x`) prints the rule-0 sentence
   @136, in 0.00 s (`build/pcrec -p rx --features all -o OUT --pattern "$(cat
-  premise_k20.pat)"`, built from e5128a7a5 in this lane's worktree, run here).
+  docs/dev/lanes/vlbrev53_evidence/premise_k20.pat)"`, output `premise_k20.out`; built from e5128a7a5 in this lane's worktree, run here).
 - So stage 2 as rev 5.2 wrote it would turn a refusal into a compile that does not end, where
   libpcre2 answers in 17 ms.
 
@@ -2795,7 +2795,7 @@ unchanged. The three questions the review asked the argument to cover:
   `(?<=(x\2(?<=c+)))(b\1)y`. Group 1 is inline in L and open when group 2's `\1` reaches it.
   Marked at return, the walk enters group 1 by reference, meets `\2` on the path and stops on L
   @0 (order 4: a width cycle, and no path group contains L), which is libpcre2's `ERR 125 @0`
-  ("length of lookbehind assertion is not limited"; `python3 -I ora1.py <worktree> PATTERN`, run
+  ("length of lookbehind assertion is not limited"; `python3 -I docs/dev/lanes/vlbrev53_evidence/ora1.py <worktree> PATTERN`, run
   here). Marked at entry, group 1 is skipped, the walk returns into group 1's inline body, meets
   `(?<=c+)` and blames it: @8. HEAD gives the unbounded sentence @8 (it refuses `(?<=c+)` at
   parse; run here). The cell is SV21's witness and a gate 7 row.
@@ -2821,9 +2821,9 @@ unchanged. The three questions the review asked the argument to cover:
 **libpcre2's budget, err 135 "lookbehind is too complicated": REQ-OPEN lb-budget `[r124
 COMPLEXITY-1, ruled: both sides, the owner decides]`.** libpcre2 caps the work of measuring a
 lookbehind; pcrec has no such row in limits.def, and with the mark it needs none for its own
-cost. Today (libpcre2 10.46, `python3 -I $PCREC_TMPDIR/scratch/vlbrev53/lbbudget.py <worktree>`,
+cost. Today (libpcre2 10.46, `python3 -I docs/dev/lanes/vlbrev53_evidence/lbbudget.py <worktree>`,
 run here):
-- the doubling chain compiles at k = 2000 (0.017 s CPU) and is refused at k = 2001, "lookbehind is
+- the doubling chain compiles at k = 2000 (0.014-0.017 s CPU (two runs)) and is refused at k = 2001, "lookbehind is
   too complicated", at offset 21788, the lookbehind's own;
 - the single-reference chain `(a)(\1)(\2)...(\{k−1})(?<=\k)x` compiles at k = 2000 and is refused
   at k = 2001 @12896, the lookbehind's offset;
@@ -3248,7 +3248,7 @@ first block. `[vlb3]` marks rev 5.1's rows.
 | `[vlb4 DC-3]` the hold widens G5's class (cells that agree at HEAD) | `(a)(?<=\1(?<=c+))x\2`, `(a)(?<=(?1)(?<=c+))x\2`, `(a)(?<=\1(?<=c+)(?C1))x`, `(a)(?<=\1\|(?<=c+))x\3` | REJECT 125 @9, @11, @9, @10 (HEAD agrees) | PREDICTED: the `\2`/`\3` resolution error, or the callout sentence. K-row, D26 tier 2 |
 | `[vlb4 RDY-1]` the item-local ceiling and the waiting cap | `(?<=a{60000}b{6000}(?<=c+))x`, `(?<=(?:a{60000}\|b)c{6000}(?<=d+))x`; `(?<=a{1,300}(?<=c+))x`, `(?<=a{1,300}\|(?<=c+))x`, `(?<=a{1,300}(?<=c{1,300}))x` | REJECT 187 @0, 187 @0; 125 @12, 125 @13, 200 @12 | order 6 @0, @0 (HEAD: unbounded @19, @25); the inner @12, @13, @12 (unmoved) |
 | `[vlb3 G7]` `[vlb4 RDY-1]` met inside a reached group | `(?J)(?<=\3)(?<n>a)(?<n>b)?(c(?<=\k<n>))x`, `(?<=\1)(c(?<=\1))x`, `(?<=\1)(a(?<=\1))x`, `(?<=\1b+)(c(?<=\1))x`, `(?<=a(?1)b+)(c(?<=\1))x`; the innermost is blamed: `((?<=(?2)))(a(?<=(?1)))`, `((?<=\2))(a(?<=\1))`, `(?<=\1)(b(?<=\2))(c(?<=\1))x`, `(a(?<=\2))(b\1)x` | REJECT 125 @28, @9, @9, @11, @14; @1, @1, @19, @2 | order 1 @28 (`[r124 V3-5]` HEAD @4), order 3 @9 (HEAD @0), @9 (HEAD @0), @11 (HEAD @0), @14; order 3 @1, @1, @19 (HEAD @0), @2 |
-| `[r124 COMPLEXITY-1]` the zero-width doubling chain (the CLEAN mark's witness; HEAD refuses every k, rule 0) | `()(\1\1)(\2\2)(?<=\3)x`; k = 20; k = 2000 (21,787 bytes); k = 2001 | ACCEPT (k = 3, k = 20, k = 2000; k = 2000 in 0.017 s CPU); k = 2001 "lookbehind is too complicated" @21788 (`ora1.py`, `lbbudget.py`, run here) | one-length 0 each (hand-worked: every group is empty), walked in k group entries; k = 2001: REQ-OPEN **lb-budget** (side A: one-length 0; side B: refused @21788) |
+| `[r124 COMPLEXITY-1]` the zero-width doubling chain (the CLEAN mark's witness; HEAD refuses every k, rule 0) | `()(\1\1)(\2\2)(?<=\3)x`; k = 20; k = 2000 (21,787 bytes); k = 2001 | ACCEPT (k = 3, k = 20, k = 2000; k = 2000 in 0.014-0.017 s CPU (two runs)); k = 2001 "lookbehind is too complicated" @21788 (`ora1.py`, `lbbudget.py`, run here) | one-length 0 each (hand-worked: every group is empty), walked in k group entries; k = 2001: REQ-OPEN **lb-budget** (side A: one-length 0; side B: refused @21788) |
 | `[r124 COMPLEXITY-1]` mark at RETURN, not at entry (SV21's witness) | `(?<=(x\2(?<=c+)))(b\1)y` | REJECT 125 @0 (run here) | order 4 @0, the OUTER (HEAD: unbounded @8, the inner at parse; a mark set at entry also gives @8) |
 | `[vlb4 RDY-3]` a lookbehind nested in a LOOKAHEAD closes the cycle | `((?<=\2))(a(?=(?<=\1)))`, `((?<=\2))(a(?!(?<=\1)))`, `((?<=\2))(a(?=(?=(?<=\1))))`, `((?<=\2))(a(?=x\|(?<=\1)))`, `((?<=\2))(a(?=(?(DEFINE)(?<=\1))))`; `((?<=(?2)))(a(?=(?<=(?1))))`; `(a(?=(?<=\1)))x`, `(a(?<=b(?=(?<=\1))))x`, `(?<=\1)(a(?=(?<=\1)))x` | REJECT 125 @1 each; @1; @5, @10, @12 | order 3 at the first lookbehind; order 3 @1 (HEAD @16); order 3 @5, @10, @12 |
 | `[vlb4 RDY-3]` the accept-set cell, and its call twin (HEAD divergence, K-row) | `((?=(?<=\2)))(a(?=(?<=\1)))` / `((?=(?<=(?2))))(a(?=(?<=(?1))))` | REJECT 125 @4 / @4 | order 3 @4 / order 3 @4. Rev 5.1 would have compiled the first. HEAD COMPILES the second, answers no match on `a` and gives up (`frames`) on `aa` |
@@ -3405,7 +3405,7 @@ first block. `[vlb3]` marks rev 5.1's rows.
    - **(a) the EXPONENTIAL class, red in `make test`.** One compile, in the stage-2 section of
      `tests/lookaround`, of the zero-width doubling chain at k = 2000 (21,787 bytes, generated by
      the section, not stored), under the harness's `$TIMEOUT_BIN`. Rev 5.2's walk enters about
-     2^2000 bodies and never ends; the marked walk is linear; libpcre2 takes 0.017 s CPU (run here). The
+     2^2000 bodies and never ends; the marked walk is linear; libpcre2 takes 0.014-0.017 s CPU (two runs) (run here). The
      firing timeout is the red, and its size is not a tuning constant (memory
      pcrec-suspect-tuning-constants): the gap it reads is exponential against linear, so any
      timeout the section already uses discriminates. Expected under lb-budget side A: COMPILE,

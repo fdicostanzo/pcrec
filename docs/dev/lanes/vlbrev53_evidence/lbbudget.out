@@ -1,0 +1,5 @@
+dbl k=20	len=145	COMPILE OK	cpu=0.000s
+dbl k=2000	len=21787	COMPILE OK	cpu=0.014s
+dbl k=2001	len=21799	ERR pcre2_compile failed at offset 21788: lookbehind is too complicated	cpu=0.007s
+single k=2000	len=12900	COMPILE OK	cpu=0.005s
+single k=2001	len=12907	ERR pcre2_compile failed at offset 12896: lookbehind is too complicated	cpu=0.005s

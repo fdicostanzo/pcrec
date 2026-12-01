@@ -85,9 +85,9 @@ rev 5.3 (REVISION 5.3 block, inline `[r124 <ID>]` marks, §16h).
 
 **lb-budget (for the owner; REQ-OPEN in §6.2.2).** Should pcrec refuse a lookbehind that
 libpcre2 refuses as "lookbehind is too complicated" (err 135), or compile it with correct answers?
-- TODAY (libpcre2 10.46, `python3 -I $PCREC_TMPDIR/scratch/vlbrev53/lbbudget.py
+- TODAY (libpcre2 10.46, `python3 -I docs/dev/lanes/vlbrev53_evidence/lbbudget.py
   /home/pcrec/projects/pcrec/worktrees/vlbrev53`, run here): the doubling chain
-  `()(\1\1)...(?<=\k)x` compiles at k = 2000 (21,787 bytes, 0.017 s CPU) and is refused at
+  `()(\1\1)...(?<=\k)x` compiles at k = 2000 (21,787 bytes, 0.014-0.017 s CPU (two runs)) and is refused at
   k = 2001, offset 21788; the single chain `(a)(\1)...(?<=\k)x` compiles at 2000 and is refused at
   2001, offset 12896. The review: a 1500-group chain with 1000 lookbehinds is refused at the FIRST
   lookbehind (offset 14900), 100 lookbehinds compile, so it is not a depth-only count. pcrec at
