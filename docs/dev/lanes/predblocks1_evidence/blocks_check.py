@@ -11,12 +11,18 @@ Checks (each has one planted bad row below, which must be caught):
   C4 every piece of the three documents is covered by a block or a noblock row
   C5 every piece the TSV names exists in the documents (no stale or misspelt tag)
   C6 category 1 is closed: no category-1 block depends on a category-2 or -3 block
-  C7 every block has category 1, 2 or 3 and a non-empty status; a noblock row has none
+  C7 every block has category 1, 2 or 3, a non-empty status and a builder (`main: why` or `pred: why`);
+     a noblock row has none
+  C8 the edges the pieces themselves imply are in the graph: every piece's `needs:` line, mapped through
+     the piece->block table, gives block pairs (A needs B); each pair whose B is not in A's dependency
+     closure is a FINDING unless needs_waivers.tsv (beside this file, the declared allowlist) names it with a
+     class and a reason; a waiver naming a pair that is no longer derived is a finding too (r119, process
+     change C8)
 
 Then computed (reported, not checked): the phases of category 1 by dependency depth, the FIRST
 CANDIDATES (category-1 blocks that depend on nothing and are depended upon), the partial pieces
 (pieces whose blocks span more than one category), and each category-1 block's open questions
-(the `owner:` and `main:` parts of its status).
+(the `owner:` and `main:` parts of its status), the builders, and every waived C8 pair with its class.
 
 Run from anywhere: python3 -I docs/dev/lanes/predblocks1_evidence/blocks_check.py [--root REPO]
 Exit 0 iff every check passed and every plant was caught; the last line says which.
@@ -26,7 +32,18 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-COLS = ["kind", "id", "meaning", "pieces", "depends", "category", "reason", "pcrec_benefit", "status"]
+COLS = ["kind", "id", "meaning", "pieces", "depends", "category", "reason", "pcrec_benefit", "status", "builder"]
+WCOLS = ["block", "target", "class", "reason"]
+WCLASSES = {
+    "READ": "the needs: line is read order (what must be read first); the piece cites the target to explain or "
+            "contrast it, and the block is designed and built without it",
+    "SHARED": "the needed piece maps to several blocks; the part this block uses is carried by a block it "
+              "already reaches",
+    "LATER": "the part of the needing piece that uses the target arrives with the target; until then the build "
+             "refuses it with the under-construction error",
+    "OPEN": "an open owner question decides it",
+    "RULED": "a ruled r119 disposition decides it",
+}
 DOCS = ["core.md", "library.md", "parked.md"]
 TAG_RE = re.compile(r"^#+ .*\[((?:core|lib|parked)(?:/[a-z0-9-]+)*)\]")
 
@@ -37,15 +54,50 @@ def find_root(argv):
     return os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 
 
+class Pieces(list):
+    """The piece tags in document order; .needs maps a tag to the tags on its `needs:` lines."""
+    needs = None
+
+
 def read_pieces(root):
-    pieces = []
+    pieces = Pieces()
+    pieces.needs = {}
     for d in DOCS:
+        cur = None
         with open(os.path.join(root, "docs", "design", "predicates", d), encoding="utf-8") as f:
             for line in f:
                 m = TAG_RE.match(line)
                 if m:
-                    pieces.append(m.group(1))
+                    cur = m.group(1)
+                    pieces.append(cur)
+                    pieces.needs.setdefault(cur, [])
+                    continue
+                if line.startswith("#"):
+                    cur = None
+                elif cur and line.startswith("needs:"):
+                    pieces.needs[cur].extend(line[len("needs:"):].split())
     return pieces
+
+
+def read_waivers(path):
+    out = []
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    if lines[0].split("\t") != WCOLS:
+        raise SystemExit("blocks_check: bad waiver header: %r" % lines[0])
+    for n, line in enumerate(lines[1:], 2):
+        if not line.strip():
+            continue
+        f = line.split("\t")
+        if len(f) != len(WCOLS):
+            raise SystemExit("blocks_check: waiver line %d has %d fields" % (n, len(f)))
+        w = dict(zip(WCOLS, f))
+        w["line"] = n
+        out.append(w)
+    return out
+
+
+WAIVERS = []
 
 
 def read_rows(path):
@@ -160,11 +212,67 @@ def c7_categories(rows, pieces):
                 out.append("block %s has category %r" % (r["id"], r["category"]))
             if r["status"].strip() in ("", "-"):
                 out.append("block %s has no status" % r["id"])
+            if not re.match(r"^(main|pred): \S", r["builder"]):
+                out.append("block %s has builder %r (want `main: why` or `pred: why`)" % (r["id"], r["builder"]))
         elif r["kind"] == "noblock":
             if r["category"] != "-":
                 out.append("noblock row %s has a category" % r["id"])
+            if r["builder"] != "-":
+                out.append("noblock row %s has a builder" % r["id"])
         else:
             out.append("row %s has kind %r" % (r["id"], r["kind"]))
+    return out
+
+
+def closure(g, v):
+    seen, st = set(), list(g.get(v, []))
+    while st:
+        x = st.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        st.extend(g.get(x, []))
+    return seen
+
+
+def derived_pairs(rows, pieces):
+    """{(A, B): [why, ...]} for every block pair a piece's needs: line implies that A's closure lacks."""
+    bl = blocks(rows)
+    p2b = {}
+    for r in bl:
+        for p in words(r["pieces"]):
+            p2b.setdefault(p, set()).add(r["id"])
+    g = {r["id"]: words(r["depends"]) for r in bl}
+    out = {}
+    for r in bl:
+        a = r["id"]
+        reach = closure(g, a)
+        for p in words(r["pieces"]):
+            for q in pieces.needs.get(p, []):
+                for b in sorted(p2b.get(q, ())):
+                    if b != a and b not in reach:
+                        out.setdefault((a, b), []).append("%s needs %s" % (p, q))
+    return out
+
+
+def c8_needs_edges(rows, pieces):
+    pairs = derived_pairs(rows, pieces)
+    waived = {}
+    out = []
+    for w in WAIVERS:
+        key = (w["block"], w["target"])
+        if key in waived:
+            out.append("waiver %s -> %s listed twice (line %d)" % (key + (w["line"],)))
+        waived[key] = w
+        if w["class"] not in WCLASSES or not w["reason"].strip() or w["reason"].strip() == "-":
+            out.append("waiver %s -> %s has class %r or no reason (line %d)" % (key + (w["class"], w["line"])))
+        if key not in pairs:
+            out.append("waiver %s -> %s names a pair the pieces no longer derive (stale; line %d)"
+                       % (key + (w["line"],)))
+    for (a, b), why in sorted(pairs.items()):
+        if (a, b) not in waived:
+            out.append("derived pair %s -> %s is not in the graph (%s): add the edge or a waiver"
+                       % (a, b, "; ".join(why[:2])))
     return out
 
 
@@ -175,7 +283,8 @@ CHECKS = [
     ("C4 every piece covered", c4_covered),
     ("C5 every named piece exists", c5_pieces_exist),
     ("C6 category 1 closed", c6_cat1_closed),
-    ("C7 categories and status", c7_categories),
+    ("C7 categories, status and builder", c7_categories),
+    ("C8 needs-derived edges", c8_needs_edges),
 ]
 
 
@@ -183,7 +292,7 @@ CHECKS = [
 # when its check reports a finding naming the marker (not merely any finding) ----
 
 def mkrow(**kw):
-    r = dict(zip(COLS, ["block", "x", "m", "-", "-", "1", "r", "none", "ruled"]))
+    r = dict(zip(COLS, ["block", "x", "m", "-", "-", "1", "r", "none", "ruled", "pred: plant"]))
     r.update(kw)
     r["line"] = 0
     return r
@@ -224,7 +333,23 @@ def plant_c7(rows, pieces):
     return rows + [mkrow(id="plant-c7", category="4")], "plant-c7"
 
 
-PLANTS = [plant_c1, plant_c2, plant_c3, plant_c4, plant_c5, plant_c6, plant_c7]
+def plant_c8(rows, pieces):
+    # Sabotage the GRAPH, not the waivers: drop one real edge that a piece's needs: line supports and that
+    # no other path restores; C8 must name exactly that pair as a derived pair missing from the graph.
+    base = derived_pairs(rows, pieces)
+    for r in blocks(rows):
+        for d in words(r["depends"]):
+            out = [dict(x) for x in rows]
+            for x in out:
+                if x["id"] == r["id"]:
+                    x["depends"] = " ".join(y for y in words(x["depends"]) if y != d) or "-"
+            pairs = derived_pairs(out, pieces)
+            if (r["id"], d) in pairs and (r["id"], d) not in base:
+                return out, "derived pair %s -> %s " % (r["id"], d)
+    return rows, "plant_c8 found no edge to drop"
+
+
+PLANTS = [plant_c1, plant_c2, plant_c3, plant_c4, plant_c5, plant_c6, plant_c7, plant_c8]
 
 
 # ---- computed reports ----
@@ -248,6 +373,7 @@ def main(argv):
     root = find_root(argv)
     tsv = os.path.join(HERE, "blocks.tsv")
     rows = read_rows(tsv)
+    WAIVERS[:] = read_waivers(os.path.join(HERE, "needs_waivers.tsv"))
     pieces = read_pieces(root)
     bl = blocks(rows)
     print("blocks_check: %d rows (%d blocks: %s; %d noblock rows); %d pieces in the three documents" % (
@@ -303,12 +429,28 @@ def main(argv):
                                              for c, ids in sorted(bycat[p].items()))))
         print("partial pieces: %d" % n)
 
-        print("\n== category 1: open questions per block (status owner:/main: parts)")
+        print("\n== category 1: open questions per block (status owner:/main:/open/expected: parts)")
         for v in sorted(cat1, key=lambda x: (depth[x], x)):
             st = cat1[v]["status"]
             parts = [s.strip() for s in st.split(";")]
-            qs = [s for s in parts if s.startswith("owner:") or s.startswith("main:") or s.startswith("open")]
+            qs = [s for s in parts if s.startswith(("owner:", "main:", "open", "expected:"))]
             print("phase %d %s: %s" % (depth[v] + 1, v, " | ".join(qs) if qs else "none open"))
+
+        print("\n== builders (the build-ownership PROPOSAL, not ruled: main = shared, pred = predicate-particular)")
+        for c in "123":
+            for who in ("main", "pred"):
+                ids = sorted(r["id"] for r in bl if r["category"] == c and r["builder"].startswith(who + ":"))
+                print("cat %s %s (%d): %s" % (c, who, len(ids), " ".join(ids) or "-"))
+
+        print("\n== C8 waived pairs (needs_waivers.tsv; each derived from a piece's needs: line)")
+        pairs = derived_pairs(rows, pieces)
+        bycls = {}
+        for w in WAIVERS:
+            bycls.setdefault(w["class"], []).append(w)
+            print("waived %s %s -> %s: %s" % (w["class"], w["block"], w["target"],
+                                              "; ".join(pairs.get((w["block"], w["target"]), ["-"])[:2])))
+        print("derived pairs outside the graph: %d, all waived: %s" % (
+            len(pairs), ", ".join("%s %d" % (c, len(bycls.get(c, []))) for c in WCLASSES)))
 
     plants_ok = caught == len(PLANTS)
     print("\nblocks_check: %d checks, %d failed; plants %d/%d caught; %s" % (

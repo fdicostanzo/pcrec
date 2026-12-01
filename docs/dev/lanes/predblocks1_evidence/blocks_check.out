@@ -1,4 +1,4 @@
-blocks_check: 176 rows (72 blocks: cat 1 29, cat 2 30, cat 3 13; 104 noblock rows); 334 pieces in the three documents
+blocks_check: 177 rows (72 blocks: cat 1 32, cat 2 27, cat 3 13; 105 noblock rows); 334 pieces in the three documents
 
 == checks
 C1 ids unique: PASS
@@ -7,7 +7,8 @@ C3 acyclic: PASS
 C4 every piece covered: PASS
 C5 every named piece exists: PASS
 C6 category 1 closed: PASS
-C7 categories and status: PASS
+C7 categories, status and builder: PASS
+C8 needs-derived edges: PASS
 
 == plants (one bad row per check; each must be caught)
 C1 ids unique: plant plant_c1 -> caught: duplicate id char-edge-case-mark (lines 2 and 2)
@@ -16,21 +17,22 @@ C3 acyclic: plant plant_c3 -> caught: cycle: plant-c3a -> plant-c3b -> plant-c3a
 C4 every piece covered: plant plant_c4 -> caught: piece parked/ideas/array-argument is covered by no block and has no noblock row
 C5 every named piece exists: plant plant_c5 -> caught: plant-c5 names piece core/no/such-piece, which no document has
 C6 category 1 closed: plant plant_c6 -> caught: category-1 block plant-c6 depends on hole-name (category 3)
-C7 categories and status: plant plant_c7 -> caught: block plant-c7 has category '4'
+C7 categories, status and builder: plant plant_c7 -> caught: block plant-c7 has category '4'
+C8 needs-derived edges: plant plant_c8 -> caught: derived pair operand-context-check -> hole-pattern is not in the graph (core/holes/in-filter needs core/holes/pattern): add the edge or a waiver
 
 == category 1: phases by dependency depth
 phase 1: char-edge-case-mark compile-error-refusal expression-parser
 phase 2: syntax-graph
 phase 3: kind-check pattern-combinators pcre-literal-parse priority-nfa set-value vm-engine
 phase 4: definition-scope subset-dfa-min tag-edges
-phase 5: checker-product hole-pattern label-tags-runtime mode-driver state-budget-refusal vm-checker-call
-phase 6: macro-call operand-context-check
-phase 7: label-dag
+phase 5: hole-pattern label-tags-runtime mode-driver state-cap-behaviour
+phase 6: checker-product macro-call tagged-dfa-registers
+phase 7: label-dag label-test-in-product lookahead-obligation operand-context-check
 phase 8: export-visibility
 phase 9: path-resolver
 phase 10: argument-labels label-test
 phase 11: condition-record
-phase 12: condition-placement
+phase 12: condition-placement lookahead-operator
 phase 13: bare-condition-hole
 FIRST CANDIDATES (depend on nothing, depended upon): char-edge-case-mark compile-error-refusal expression-parser
 depend on nothing, depended upon by nothing: none
@@ -40,22 +42,20 @@ category-1 blocks that exist in pcrec today (status built): mode-driver pcre-lit
 core/principles/meaning-not-spelling: cat 1 syntax-graph; cat 2 explicit-case-at-place
 core/principles/rx-owns-flags: cat 1 char-edge-case-mark; cat 2 explicit-case-at-place
 core/principles/composed-at-point: cat 1 definition-scope; cat 2 match-so-far-zero
-core/principles/all-dfa: cat 1 state-budget-refusal; cat 2 lookahead-obligation,label-test-in-product,lockstep-or-lazy
+core/principles/all-dfa: cat 1 state-cap-behaviour,lookahead-obligation,label-test-in-product; cat 2 lockstep-or-lazy
+core/patterns/quantifiers/braces: cat 1 pattern-combinators; cat 2 hole-count
 core/patterns/atomic: cat 1 pcre-literal-parse; cat 2 atomic-with-conditions
-core/patterns/lookaround: cat 1 pcre-literal-parse,label-tags-runtime; cat 2 lookahead-obligation
 core/labels/labels-vs-captures: cat 1 label-tags-runtime; cat 2 effects-capture
 core/labels/export/capture-export: cat 1 export-visibility; cat 2 effects-capture
-core/filters/negation: cat 1 condition-record; cat 2 lookahead-operator,group-questions
-core/filters/family: cat 1 checker-product,condition-record; cat 2 lookahead-operator
+core/filters/negation: cat 1 condition-record,lookahead-operator; cat 2 group-questions
 core/values/functions: cat 2 enumerate-finite; cat 3 single-value-functions
 core/holes/resolve: cat 1 definition-scope,hole-pattern; cat 2 explicit-case-at-place
 core/holes/flags: cat 1 char-edge-case-mark; cat 2 explicit-case-at-place
-core/holes/flags/in-filter: cat 1 checker-product; cat 2 explicit-case-at-place
 lib/convention/argument-labels: cat 1 argument-labels; cat 3 lib-wrappers
 lib/modifiers/any-case: cat 2 explicit-case-at-place; cat 3 lib-derived
-partial pieces: 16
+partial pieces: 14
 
-== category 1: open questions per block (status owner:/main: parts)
+== category 1: open questions per block (status owner:/main:/open/expected: parts)
 phase 1 char-edge-case-mark: owner: and-edge-mark case-relation-beyond-ascii | main: where the mark lives against D23 (graph_form_findings.md section 8.2)
 phase 1 compile-error-refusal: none open
 phase 1 expression-parser: owner: the spellings review (every spelling a placeholder)
@@ -66,24 +66,123 @@ phase 3 pcre-literal-parse: owner: label-only-group spelling (under construction
 phase 3 priority-nfa: none open
 phase 3 set-value: none open
 phase 3 vm-engine: none open
-phase 4 definition-scope: owner: bound-argument-in-loop spelling-by-scope
+phase 4 definition-scope: owner: bound-argument-in-loop | expected: spelling-by-scope follows from one-scope-rule by derivation (the manager's reading, to be tested, not ruled)
 phase 4 subset-dfa-min: none open
 phase 4 tag-edges: open | main: how much tagged identity the first build carries (graph_form_findings.md section 8.2) | owner: the target was proposed 2026-11-30, not ruled
-phase 5 checker-product: owner: right-labels-pass | main: one merged product or lockstep (graph_form_findings.md section 8.2)
 phase 5 hole-pattern: owner: underscore-everywhere
 phase 5 label-tags-runtime: owner: label-only-group spelling (under construction)
 phase 5 mode-driver: none open
-phase 5 state-budget-refusal: open | owner: size-policy
-phase 5 vm-checker-call: open | main: which constructs take C3 (product) and which C4 (VM) in the first build
+phase 5 state-cap-behaviour: open | owner: size-policy (a set-1 question since first-build-engine (b), which of the seven remedies of graph_form_findings.md are language)
+phase 6 checker-product: owner: right-labels-pass | main: one merged product or lockstep (graph_form_findings.md section 8.2)
 phase 6 macro-call: owner: underscore-everywhere bound-argument-in-loop
-phase 6 operand-context-check: owner: look-label-past-stretch boundary-in-filter
+phase 6 tagged-dfa-registers: open | main: the register allocation (capspike F4) | owner: the captures-in-DFA target (proposed 2026-11-30, not ruled)
 phase 7 label-dag: owner: list-under-label
+phase 7 label-test-in-product: open | main: not built in either spike
+phase 7 lookahead-obligation: open | main: which direction and mechanism (graph_form_findings.md section 8.2) | owner: look-label-past-stretch
+phase 7 operand-context-check: owner: look-label-past-stretch boundary-in-filter
 phase 8 export-visibility: owner: list-under-label
 phase 9 path-resolver: owner: direct-first listed-place-own-name
 phase 10 argument-labels: owner: listed-place-own-name
 phase 10 label-test: none open
 phase 11 condition-record: none open
 phase 12 condition-placement: owner: condition-group quantified-test
-phase 13 bare-condition-hole: owner: zero-bound-alone
+phase 12 lookahead-operator: owner: ahead-placement quantified-test flag-over-not-ahead
+phase 13 bare-condition-hole: expected: zero-bound-alone follows from one-scope-rule by derivation (the manager's reading, to be tested, not ruled) | owner: zero-in-set-one (its `0` examples need match-so-far-zero)
 
-blocks_check: 7 checks, 0 failed; plants 7/7 caught; OK
+== builders (the build-ownership PROPOSAL, not ruled: main = shared, pred = predicate-particular)
+cat 1 main (15): char-edge-case-mark checker-product definition-scope hole-pattern label-tags-runtime lookahead-obligation mode-driver pcre-literal-parse priority-nfa state-cap-behaviour subset-dfa-min syntax-graph tag-edges tagged-dfa-registers vm-engine
+cat 1 pred (17): argument-labels bare-condition-hole compile-error-refusal condition-placement condition-record export-visibility expression-parser kind-check label-dag label-test label-test-in-product lookahead-operator macro-call operand-context-check path-resolver pattern-combinators set-value
+cat 2 main (6): back-to-text effects-capture emptiness-equivalence lockstep-or-lazy match-time-read vm-checker-call
+cat 2 pred (21): arithmetic atomic-with-conditions defaults-optional enumerate-finite explicit-case-at-place file-options group-questions hole-class hole-count hole-value joint-tuples label-array lift-arrays map-value match-so-far-zero module-import numeral-range-set reference-params runtime-compare symbol-params warning-framework
+cat 3 main (0): -
+cat 3 pred (13): form-keyed-warnings group-numbers hole-name hole-option last-placement-warning lib-control lib-counted lib-derived lib-natives-compile-time lib-wrappers metadata-index runtime-param single-value-functions
+
+== C8 waived pairs (needs_waivers.tsv; each derived from a piece's needs: line)
+waived OPEN bare-condition-hole -> match-so-far-zero: core/holes/bare-condition needs core/conditions/match-so-far; core/holes/bare-condition/nested-scope needs core/conditions/match-so-far
+waived LATER bare-condition-hole -> match-time-read: core/holes/bare-condition/nested-scope needs core/values/reads
+waived LATER bare-condition-hole -> runtime-compare: core/holes/bare-condition/bound-condition needs core/conditions/form/value-left
+waived READ char-edge-case-mark -> hole-pattern: core/holes/flags needs core/holes/pattern
+waived READ char-edge-case-mark -> pcre-literal-parse: core/patterns/flags needs core/patterns/literals; core/holes/flags needs core/patterns/flags
+waived READ checker-product -> condition-record: core/filters/complement needs core/conditions/two-valued; core/filters/family needs core/filters/negation
+waived SHARED checker-product -> group-questions: core/filters/family needs core/filters/negation
+waived RULED checker-product -> hole-pattern: core/holes/and-in-hole needs core/holes/pattern
+waived SHARED checker-product -> lookahead-operator: core/filters/family needs core/filters/negation; core/filters/family needs core/patterns/lookaround/ahead
+waived READ checker-product -> mode-driver: core/filters/and needs core/model/modes
+waived SHARED checker-product -> pattern-combinators: core/patterns/alternation needs core/patterns/sequence
+waived READ compile-error-refusal -> enumerate-finite: core/diagnostics/errors needs core/values/functions
+waived READ compile-error-refusal -> expression-parser: core/diagnostics/errors needs core/operators/statements
+waived READ compile-error-refusal -> module-import: core/diagnostics/errors needs core/modules/conflicts
+waived READ compile-error-refusal -> single-value-functions: core/diagnostics/errors needs core/values/functions
+waived READ condition-placement -> mode-driver: core/model/table needs core/model/modes
+waived SHARED condition-record -> group-questions: core/filters/family needs core/filters/negation
+waived SHARED condition-record -> lookahead-operator: core/filters/negation needs core/patterns/lookaround/ahead; core/filters/family needs core/filters/negation
+waived LATER defaults-optional -> runtime-compare: core/conditions/form/optional-entry needs core/conditions/form/value-left
+waived SHARED definition-scope -> bare-condition-hole: core/holes/bare-condition/nested-scope needs core/holes/bare-condition/labels
+waived RULED definition-scope -> checker-product: core/holes/resolve needs core/filters/and; core/holes/resolve needs core/filters/complement
+waived SHARED definition-scope -> hole-pattern: core/holes/resolve needs core/holes/pattern
+waived SHARED definition-scope -> match-so-far-zero: core/holes/bare-condition/nested-scope needs core/conditions/match-so-far
+waived LATER definition-scope -> match-time-read: core/holes/bare-condition/nested-scope needs core/values/reads
+waived READ effects-capture -> defaults-optional: lib/structural/capture needs core/conditions/form/optional-entry
+waived SHARED effects-capture -> group-questions: core/filters/negation/effects needs core/filters/negation
+waived SHARED effects-capture -> lookahead-operator: core/filters/negation/effects needs core/filters/negation
+waived READ enumerate-finite -> lift-arrays: lib/builtin/enumerate needs core/arrays/lift; lib/builtin/enumerate needs core/arrays/class-order
+waived SHARED explicit-case-at-place -> argument-labels: lib/modifiers/any-case needs lib/convention/argument-labels
+waived SHARED explicit-case-at-place -> lib-wrappers: lib/modifiers/any-case needs lib/convention/argument-labels
+waived READ export-visibility -> argument-labels: core/labels/export/named-list needs core/labels/export/arguments; core/labels/rule/argument-door needs core/labels/rule/argument-place
+waived READ export-visibility -> path-resolver: core/labels/rule/sent-label-wall needs core/labels/rule/paths
+waived READ expression-parser -> arithmetic: core/operators/precedence needs core/values/arithmetic
+waived READ expression-parser -> checker-product: core/operators/precedence needs core/filters/and
+waived READ expression-parser -> definition-scope: core/operators/statements needs core/operators/bindings
+waived READ expression-parser -> macro-call: core/operators/statements needs core/operators/bindings
+waived READ expression-parser -> pattern-combinators: core/operators/precedence needs core/patterns/sequence; core/operators/precedence needs core/patterns/quantifiers
+waived READ expression-parser -> pcre-literal-parse: core/patterns/strings needs core/patterns/literals
+waived SHARED file-options -> pcre-literal-parse: lib/builtin/options needs core/patterns/flags
+waived SHARED group-questions -> condition-placement: lib/counting/some needs core/model/table; core/model/table/group-truth needs core/model/table
+waived SHARED group-questions -> lookahead-operator: core/filters/negation needs core/patterns/lookaround/ahead
+waived RULED hole-pattern -> checker-product: core/holes/resolve needs core/filters/and; core/holes/resolve needs core/filters/complement
+waived SHARED hole-pattern -> export-visibility: core/holes/labels needs core/labels/export
+waived READ hole-pattern -> pattern-combinators: core/holes/pattern needs core/patterns/sequence
+waived LATER hole-value -> hole-class: core/holes/value/other-positions needs core/holes/class
+waived LATER hole-value -> hole-count: core/holes/value/other-positions needs core/holes/count
+waived LATER hole-value -> hole-option: core/holes/value/other-positions needs core/holes/option
+waived READ kind-check -> checker-product: core/filters/kinds needs core/filters/and; core/filters/kinds needs core/filters/complement
+waived READ kind-check -> mode-driver: core/model/places needs core/model/modes
+waived READ kind-check -> priority-nfa: core/model/places needs core/model/match
+waived SHARED label-array -> effects-capture: core/labels/labels-vs-captures/array-vs-passes needs core/labels/labels-vs-captures
+waived SHARED label-dag -> effects-capture: core/labels/one-rule needs core/labels/labels-vs-captures
+waived READ label-dag -> export-visibility: core/holes/labels needs core/labels/export
+waived SHARED label-dag -> label-tags-runtime: core/labels/flow needs core/labels/one-rule; core/labels/one-rule needs core/labels/labels-vs-captures
+waived READ label-dag -> path-resolver: core/labels/rule/kinds needs core/labels/rule/paths; core/labels/rule/group-node needs core/labels/rule/paths
+waived READ label-dag -> pattern-combinators: core/labels/flow needs core/patterns/sequence
+waived READ label-dag -> priority-nfa: core/labels/rule needs core/model/match; core/labels/one-rule needs core/model/match
+waived SHARED label-tags-runtime -> effects-capture: core/labels/one-rule needs core/labels/labels-vs-captures; core/labels/label-only-group needs core/labels/labels-vs-captures
+waived READ label-tags-runtime -> kind-check: core/model/places/outermost-view needs core/model/places
+waived SHARED lib-control -> group-questions: lib/control/when needs core/filters/negation; lib/control/when-test/not needs core/filters/negation
+waived SHARED lib-counted -> atomic-with-conditions: lib/search/hits needs core/patterns/atomic
+waived READ lib-natives-compile-time -> match-time-read: lib/builtin/pattern needs core/values/reads
+waived SHARED lib-wrappers -> atomic-with-conditions: lib/control/atomic needs core/patterns/atomic
+waived SHARED lib-wrappers -> label-tags-runtime: lib/records/list-of needs core/labels/one-rule
+waived SHARED lookahead-operator -> group-questions: core/filters/family needs core/filters/negation
+waived RULED lookahead-operator -> lookahead-obligation: core/patterns/lookaround/ahead needs core/patterns/lookaround
+waived RULED macro-call -> checker-product: core/operators/bindings needs core/filters/and
+waived LATER macro-call -> hole-count: core/operators/bindings/unspecified needs core/holes/count
+waived LATER macro-call -> symbol-params: core/operators/bindings/unspecified needs core/operators/bindings/label-omitted
+waived READ match-so-far-zero -> group-numbers: core/conditions/match-so-far needs core/labels/numbers
+waived SHARED match-time-read -> effects-capture: core/values/reads needs core/labels/labels-vs-captures
+waived READ numeral-range-set -> checker-product: core/values/comparisons needs core/filters/and
+waived LATER path-resolver -> label-array: core/labels/paths/binding-prefix needs core/labels/labels-vs-captures/array-vs-passes
+waived READ pattern-combinators -> pcre-literal-parse: core/patterns/sequence needs core/patterns/literals
+waived READ pattern-combinators -> priority-nfa: core/patterns/alternation needs core/model/match
+waived SHARED pcre-literal-parse -> condition-placement: core/patterns/atomic needs core/model/table
+waived SHARED pcre-literal-parse -> effects-capture: core/labels/backreferences needs core/labels/labels-vs-captures; core/labels/label-only-group needs core/labels/labels-vs-captures
+waived READ pcre-literal-parse -> label-dag: core/labels/backreferences needs core/labels/flow
+waived READ pcre-literal-parse -> label-tags-runtime: core/labels/backreferences needs core/labels/labels-vs-captures; core/labels/label-only-group needs core/labels/labels-vs-captures
+waived READ pcre-literal-parse -> priority-nfa: core/patterns/literals needs core/model/match; core/patterns/atomic needs core/model/match
+waived READ priority-nfa -> mode-driver: core/model/table needs core/model/modes
+waived READ single-value-functions -> hole-value: lib/strings/strlen needs core/holes/value
+waived READ warning-framework -> arithmetic: core/diagnostics/warnings needs core/values/arithmetic
+waived SHARED warning-framework -> char-edge-case-mark: lib/builtin/options needs core/patterns/flags
+waived SHARED warning-framework -> pcre-literal-parse: lib/builtin/options needs core/patterns/flags
+derived pairs outside the graph: 85, all waived: READ 39, SHARED 30, LATER 10, OPEN 1, RULED 5
+
+blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
