@@ -469,6 +469,17 @@ URL: <https://github.com/golang/go/issues/46123>.
 thread.)` Accessed 2026-11-12.
 Cited by: `docs/design/dfa_captures_research.md` §2.2.
 
+### [Hop71] Hopcroft, J. E. (1971)
+
+John E. Hopcroft — "An n log n algorithm for minimizing states in a finite
+automaton", in *Theory of Machines and Computations* (Z. Kohavi, A. Paz,
+eds.), Academic Press (1971), pp. 189-196 `(unverified: editors and pages
+from memory; the fetch of the publisher page did not return)`.
+DOI: <https://doi.org/10.1016/B978-0-12-417750-5.50022-1> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the complete-function algorithm the
+design compares against).
+
 ### [HSdoc] Hyperscan developer reference, "Compiling Patterns" (software documentation, not a paper)
 
 First-hand for Hyperscan's stated non-support of capturing
@@ -964,6 +975,27 @@ DOI: <https://doi.org/10.1016/j.scico.2020.102510>; author's copy
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4;
 `docs/design/dfa_captures_research.md`.
+
+### [Val12] Valmari, A. (2012)
+
+Antti Valmari — "Fast brief practical DFA minimization", *Information
+Processing Letters* 112(6):213-217 (2012) `(unverified: volume, issue and
+pages from memory; the bound O(n + m log m) in m defined transitions as
+min_fast.md states it is READINGS T1 there, to check against the paper)`.
+DOI: <https://doi.org/10.1016/j.ipl.2011.12.004> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the chosen algorithm's program form:
+two refinable partitions, smaller-half splits).
+
+### [VL08] Valmari, A. & Lehtinen, P. (2008)
+
+Antti Valmari, Petri Lehtinen — "Efficient minimization of DFAs with partial
+transition functions", *STACS 2008*, LIPIcs vol. 1, pp. 645-656
+`(unverified: LIPIcs volume and pages from memory)`.
+arXiv: <https://arxiv.org/abs/0802.2826> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the chosen algorithm: partial
+transition functions without completion).
 
 ### [Var23+] Varatalu, I. E., Veanes, M., Ernits, J.-P. (2023)
 

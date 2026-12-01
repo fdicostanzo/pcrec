@@ -77,7 +77,7 @@ Memory functions, kit, compound, iterator
 - `inline_c_requirements.md` — [INLINE-C] REQUIREMENTS (no build go; full entry in NOTES.md).
 - `inline_c.md` — [INLINE-C] DESIGN, pattern side: one `A_CALLOUT` node, the trust gate, stages 0-5 (full entry in NOTES.md).
 - `match_split_requirements.md` — [MATCH-SPLIT] requirements; `match_split_pinonly.md` — SUPERSEDED (D163) by `compound.md`.
-- `findall_iter.md` — [FINDALL-NEXT] find-all iterator; `findall_iter/` — probes.
+- `findall_iter.md` — [FINDALL-NEXT] find-all iterator; `findall_iter/` — probes; `findall_iter_i2.md` (+ r1 panel) — I4 design.
 - `kit_proof.md` — [KIT-VERIFY] U1 report without an engine; `kit_proof/` — evidence; `cover_cap.md` [COVER-CAP] cap lift.
 - `ctx_span.md` — [DD-11.5] span-context producer, `A_BOL`/`A_EOL` into `A_CTX` (D168); `ctx_span/` — evidence.
 - `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.
@@ -113,6 +113,7 @@ Modules (design notes with `*_measurements/` siblings)
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
 - `graph_form_arch.md`, `graph_form.md` — [GRAPH-FORM] shared graph form: arch note; design.
+- `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
@@ -127,5 +128,4 @@ Modules (design notes with `*_measurements/` siblings)
 
 - `APPROACH.md`, `docs/dev/decisions.md` (D-ids cited per note), `docs/dev/plan.md` rows, `docs/dev/reviews/` (panel files), `docs/dev/lanes/` (lane reports), `docs/spec/` (the contract, D80), `docs/dev/learnings.md` §3, `memfn/CLAUDE.md`.
 
-History (narrative, dated notes, per-lane records; not auto-injected): docs/dev/history/claude_md/docs__design.md
-- `findall_iter_i2.md` (+ r1 panel) — [FINDALL-NEXT] I4 `_next_n` and `RX_FOREACH` design.
+History (not auto-injected): docs/dev/history/claude_md/docs__design.md
