@@ -132,11 +132,8 @@ that live here because an error in them is silent (wrong answers, no warning).
 - dfamemo.c — [OPT-RETRY-REUSE] MACHINE MEMO: `pcrec_build_min_dfa` (build +
   minimize), every DFA build site in compile.c goes through it; memoized across retry
   attempts by content key; only clean builds stored; compile_driver's local.
-- minimize.c — Moore-style DFA minimization with signature hashing; `eolvar` and
-  `endvar` (resolved through the EOL chain) join the signature; initial partition
-  splits on BOTH accept bits (`accept*2 + waccept`); `Dfa.s1w` and `Dfa.s1g[]` remap
-  in their own loops. Moore needs O(n) rounds (K25: `a{0,25000}` sets
-  tests/resource's CPU budget).
+- minimize.c — DFA minimization on the shared primitive (`src/ir/partition.c`,
+  [DFA-MIN-FAST]); rebuild kept verbatim. Full entry in NOTES.md.
 - startanch.c, endwin.c — MOVED to `src/facts/` ([PATFACTS] step 3.0, D126); entries in
   src/facts/CLAUDE.md.
 - callout.c — [INLINE-C] module `callouts`' pass: site numbering, firing classes and `once`, position refusals, numbered-callout declarations; the `once` advice table (one row per culprit kind) and its verdict on the fix, asked only when a message is wanted (possessify's survey on a hypothetical seal, a lookaround retry predicate, a bounded witness builder).

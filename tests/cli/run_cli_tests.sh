@@ -2213,8 +2213,8 @@ echo "cases passed: $total_pass"
 # written artifact — a "warning" that refused would be a cap with a friendly
 # message, and that is the defect this option exists to avoid.
 # THE WITNESS MUST BE CHEAP TO COMPILE (union battery 3, 2026-08-30): the first
-# witness, `a{0,20000}` (~884 KB), is a K25 shape — Moore refinement on a chain,
-# 18.5 s of CPU SOLO on this box — against pcrec_run's 60 s wall, which inflates
+# witness, `a{0,20000}` (~884 KB), was a K25 shape — Moore refinement on a chain
+# (K25 closed by [DFA-MIN-FAST] B2), 18.5 s of CPU SOLO on this box — against pcrec_run's 60 s wall, which inflates
 # 3-5x under `make -j12 test`; it timed out (rc 124) and this cell read
 # "REFUSED" for a compile that never finished. The cell is about the WARNING,
 # not the compile cost, so the witness is a cheap oversize artifact: 365 KB in

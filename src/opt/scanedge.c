@@ -196,7 +196,8 @@
  * — (3)'s above and (6)'s trim in `collect` — and leaves the pass the one
  * that shipped before them, byte for byte.
  *
- * Pure computation: plain malloc/free like minimize.c beside it, and the only
+ * Pure computation: plain malloc/free (minimize.c beside it moved onto a
+ * scope, [ARENA-SCOPES] F1), and the only
  * `pcrec_ctx_fail` paths are the allocation-failure ones, which free every live
  * local before they longjmp. */
 

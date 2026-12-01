@@ -350,7 +350,8 @@ def main():
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=300,
                     help="per-compile timeout; `\\p{L}+` under utf8 takes ~75 s "
-                         "(K25/K59 slow zone), so 60 s read as a false finding")
+                         "(the K59 slow zone; K25, closed by [DFA-MIN-FAST], "
+                         "was part of that cost), so 60 s read as a false finding")
     ap.add_argument("--sample", type=int, default=0,
                     help="every Nth-th triple only (smoke; floors do not apply)")
     ap.add_argument("--control", action="store_true",

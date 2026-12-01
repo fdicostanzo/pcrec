@@ -48,15 +48,9 @@
 # Env:   PCREC (default <root>/build/pcrec)
 #        K7_MEM   peak-tree-RSS ceiling per compile (default 512m)
 #        K7_SECS  wall budget per compile (default 120)
-#        K7_CPU   CPU budget per compile, Section 1's own bound (default 45)
-#        SIZECAP_CPU  CPU budget for Section 1b's size_moved loop, wider
-#                  than K7_CPU on purpose ([SIZECAP-CPU], default 180) — that
-#                  loop asserts the SIZE cap, not a CPU ceiling, and its own
-#                  refusal path costs roughly 2x an ordinary compile (see the
-#                  loop's header comment)
-#        SIZECAP_SECS  wall budget for the same loop (default 300), raised
-#                  with it: a CPU budget above K7_SECS is inert on a
-#                  single-threaded compile, since the WALL bound fires first
+#        K7_CPU   CPU budget per compile, Section 1's own bound (default 10)
+#        MINFAST_CPU  CPU budget per compile of Section 1d's minimization
+#                  witnesses (default 1)
 #        LOAD_GUARD_RATIO  [TT-10] 1-min-load/nproc threshold above which a
 #                  123/124 kill is reported INCONCLUSIVE instead of FAIL
 #                  (default 2.0; tests/lib/load_guard.sh has the measurement)
@@ -89,21 +83,21 @@ CC="${CC:-cc}"   # [CC-DIFF] STEP 1 -- the [OPT-4.1] lowered-cap reference build
 # more, raise the default with the measurement recorded, never silently.
 K7_MEM="${K7_MEM:-512m}"
 K7_SECS="${K7_SECS:-120}"
-# THE CPU BUDGET IS SET BY A COST THIS LANE DID NOT FIX, and saying which one
-# is the difference between a budget and a fudge factor. `a{0,25000}` spends a
-# MEASURED 15.3 s of its 15.4 s inside pcrec_minimize_dfa — 7.50 s on the
-# forward machine and 7.76 s on the reverse — against 0.03 s for parse, NFA
-# construction and BOTH subset constructions combined. That is Moore partition
-# refinement needing O(n) rounds on an n-state chain, an optimization pass
-# untouched by [M4.7b], not the resource accounting K7 is about; it has bounded
-# memory and always terminates, and it is filed separately.
-#
-# 45 s is ~3x the measured 15.4 s, which is the headroom D45's own calibration
-# note says a CPU budget needs: CPU is load-RESILIENT but not load-independent,
-# and that file records a measured >2x inflation under a real `make -j12` mix.
-# WHEN THE MINIMIZATION COST IS FIXED THIS SHOULD COME BACK DOWN to ~10 s,
-# which is what the construction side alone would need.
-K7_CPU="${K7_CPU:-45}"
+# THE CPU BUDGET IS A RUNAWAY CEILING, and the number says which cost it
+# prices. It was 45 s while Moore's minimization made `a{0,25000}` cost 15.4 s
+# (K25: O(n) rounds on an n-state chain); [DFA-MIN-FAST] B2 moved minimization
+# onto the n log n partition primitive (src/ir/partition.c) and the budget came
+# back down to the ~10 s this comment always named as "what the construction
+# side alone would need". MEASURED (docs/design/min_fast/retime_r1.tsv, every
+# cell this budget bounds, dev box 7700X, on the B1+B2 prototype; re-run on the
+# built tree in docs/dev/lanes/minbuild_report.md): the slowest cell is
+# 0.43 s (`a{65535} --engine=dfa`, the wording cell, not minimization), then
+# 0.28 s (the auto fallback); every minimization cell is 0.02-0.12 s. 10 s is
+# 23x that on the dev box, ~9x on ubuntubudu (2.3-2.6x slower single core) and
+# still ~4x under the >2x `make -j12` CPU inflation D45's calibration note
+# records. The performance assertion is NOT this budget: Section 1d's
+# witnesses carry it at 1 s.
+K7_CPU="${K7_CPU:-10}"
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -428,53 +422,13 @@ size_moved=(
 # alive under the deny flag (refusals re-MEASURED 2026-08-31 with the new
 # byte figures), so the cap's behavior on the classic shapes stays pinned.
 #
-# [SIZECAP-CPU] 2026-09-18 (lane btriage2, triage of battery_20260918_051433's
-# `test`-stage red on ubuntubudu). ROW 1's REFUSAL PATH NEEDS ITS OWN,
-# LARGER CPU BUDGET THAN K7_CPU, AND HERE IS THE MEASUREMENT THAT SAYS SO.
-# K7_CPU's own comment above calibrates 45s as "~3x" a MEASURED 15.4s
-# (`a{0,25000}`, Mac). Row 1's refusal path measures 25.17s user CPU on the
-# SAME dev box (`/usr/bin/time -l build/pcrec -p rx -o /tmp/o.c
-# '(?:[a-z][0-9]){1,13000}'`) -- nearly DOUBLE the case that set K7_CPU's
-# headroom, because a refusal here does K59RUNG's own documented work: the
-# artifact hits the cap once premultiplied, retries once with
-# `-fno-premul-table` under [K59-PREMUL]'s drop ladder, and hits the cap
-# again -- two minimizations, not one (confirmed: the SAME pattern under
-# `--max-emit-bytes=9000000`, which never trips the cap and so never
-# retries, measures only 12.58s). 45s therefore leaves this row under 1.8x
-# margin on the box that set the budget, not K7_CPU's own ~3x convention.
-#
-# MANAGER AMENDMENT 2026-09-18 (at the btriage2 landing): the lane's first
-# number was 90s, calibrated as ~3.6x the MAC measurement — which is the wrong
-# box to calibrate against, since the Mac is not where this failed. The lane's
-# own Ryzen estimate (25.17s x ~2.3-2.6 = ~58-65s) leaves 90s at only
-# ~1.4-1.55x on the box that actually reds, below even the 1.8x margin the
-# lane called insufficient. Raised to 180s (~3x the LINUX estimate, K7_CPU's
-# own convention applied to the binding box). SIZECAP_SECS (wall) is raised
-# with it because a CPU budget above K7_SECS=120 is INERT on a single-threaded
-# compile — the wall bound would have fired first and 90s-CPU-with-120s-wall
-# was really a 120s wall bound wearing a CPU label. The watchdog here exists
-# to stop a RUNAWAY (which blows past any of these numbers) and not to enforce
-# a performance budget, so the asymmetry favours headroom: being too low costs
-# a false red and a ~6.5h battery cycle, being too high costs a runaway three
-# minutes instead of ninety seconds to be caught.
-#
-# ubuntubudu (the Linux reference box, an AMD Ryzen 5 1600) is a materially
-# slower single core than this dev box's Apple M1 Max, which is what turned
-# a comfortable Mac margin into a real CPU-budget miss there: the battery's
-# `test.log` shows exit 123 ("CPU limit exceeded (limit 45s of CPU time)")
-# on exactly this row, at a near-idle box (trailer's own load line: "load
-# average: 0.52, 0.15, 0.05" at the battery's start) -- not contention, a
-# genuine budget-margin gap. Row 2 is unaffected (measured 11.27s here,
-# comfortably inside K7_CPU on either box) and keeps the shared default.
-#
-# The fix is scoped to this loop rather than raising K7_CPU itself: Section
-# 1's CPU bound is the FEATURE under test there (K7's own resource ceiling),
-# so loosening it for everyone would weaken what that section asserts. This
-# loop asserts the SIZE cap, not a CPU ceiling, so its watchdog budget only
-# needs enough margin to let a legitimately expensive (not runaway) compile
-# finish on the slowest box this suite runs on.
-SIZECAP_CPU="${SIZECAP_CPU:-180}"
-SIZECAP_SECS="${SIZECAP_SECS:-300}"
+# [SIZECAP-CPU] (2026-09-18) gave this loop its own, wider CPU budget
+# (SIZECAP_CPU 180 s, SIZECAP_SECS 300 s) because row 1's refusal path does two
+# minimizations, which cost Moore's O(n^2) twice. [DFA-MIN-FAST] B2 removed
+# that cost (the slowest of the loop's four cells measures 0.11 s, 90x under
+# K7_CPU), so the special budget was DELETED and the loop uses K7_CPU/K7_SECS
+# like every other cell. The deleted comment is kept verbatim in
+# tests/resource/NOTES.md as the record of why it existed.
 
 # [OPT-4.2] (2026-08-31, lane o42) ROW 3 GAINED `-fprefilter`, AND WITHOUT IT
 # THE ROW GOES VACUOUS RATHER THAN WRONG. `(a|b){0,30000}`'s own EXACT
@@ -501,7 +455,7 @@ for entry in "${size_moved[@]}"; do
     was="${rest##*:}"; pat="${rest%:*}"
     out="$WORKDIR/o.c"; rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$SIZECAP_SECS" -c "$SIZECAP_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 1 ] && printf '%s' "$log" | grep -q 'bytes of emitted C source'; then
         ok "'$pat' refused by the total emitted-size cap (was $was bytes before [ART-SIZE]): $(printf '%s' "$log" | head -1 | cut -c1-90)"
@@ -514,7 +468,7 @@ for entry in "${size_moved[@]}"; do
     # the override re-accepts it
     rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$SIZECAP_SECS" -c "$SIZECAP_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 0 ]; then
         ok "'$pat' is re-accepted with --max-emit-bytes raised (the override works end to end)"
@@ -1095,8 +1049,10 @@ rm -f "$WORKDIR/o.c"
 # rescue 18,151 B, both 5-8x UNDER the cap (so the decline is still
 # unaffected by the lowering and this is still testing an OVERRIDE, not a
 # compiler that always takes the size rung), and the CPU margin against
-# K7_CPU goes from 3.99x to 24.6x — wide enough that no box's contention
-# reaches it. VERIFIED at N=12000/cap=100000: default axis (no
+# K7_CPU went from 3.99x to 24.6x at the 45 s budget — wide enough that no
+# box's contention reached it. [DFA-MIN-FAST] B2 (n log n minimization) then
+# took this cell to 0.02 s of CPU (docs/design/min_fast/retime_r1.tsv, REFCAP
+# row), 500x under the lowered 10 s K7_CPU. VERIFIED at N=12000/cap=100000: default axis (no
 # -fprefilter) stamps RX_ENGINE_SEL "declined-nullable-default" /
 # RX_VM_PREFILTER "none" at 12,114 B; under -fprefilter it stamps
 # "size cap retry, exact 373590 > 100000" at 18,151 B. The rescue artifact
@@ -1217,6 +1173,66 @@ k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra fla
 # ladder never runs. The witness times the ladder, so it denies the row.
 k67_case '\p{L}+' size-cap-retry -fno-start-landing
 k67_case '(?:\p{L}?)+' ''
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1d — [DFA-MIN-FAST] B2: DFA MINIMIZATION IS NOT QUADRATIC
+# (docs/design/min_fast.md §"Witnesses"; closes K25).
+#
+# Moore's partition refinement needed O(n) rounds on an n-state chain that is
+# already minimal; the shared primitive (src/ir/partition.c, [VL08]/[Val12])
+# is O(n·ncls + m log m). Two chain witnesses at 30000, near the DFA state cap,
+# under `--engine=dfa` so they cannot drift to the VM (auto abandons the DFA
+# past --max-auto-dfa-elems). MEASURED, user+sys CPU, dev box 7700X, medians
+# of 3 (docs/dev/lanes/minbuild_evidence/wit_b2.tsv, its header has the
+# command):
+#
+#   witness              Moore    after    larger-half plant (S3664)
+#   [a-z]{0,30000}       20.26 s  0.06 s   17.53 s
+#   (?:a|b){1,31000}     14.34 s  0.04 s   17.80 s
+#
+# THE BOUND IS 1 s OF CPU, the owner's "at least under a second" (Frank
+# 2026-11-13): 16x over the fixed code (still ~6x on ubuntubudu's 2.6x slower
+# core), 14-20x under Moore, and 17.5x under the S3664 plant that processes
+# the LARGER half of every split (correct answers, quadratic cost):
+# S3664 is this section's reach proof ([MECH-REACH]); a witness that stopped
+# reaching minimization would pass forever without it.
+#
+# THE REACH PROBE is the artifact's `RX_ENGINE_SEL "forced"`: the DFA route was
+# taken, and every DFA built is minimized. `rx_forward_next_state` is NOT a
+# probe here: [OPT-5] scan edge collapses `[a-z]{0,N}`'s single-class chain,
+# so no transition table is emitted for it (review r128 READINESS-11).
+# The 123/124 arms route through the load guard exactly as Section 1's do.
+# ---------------------------------------------------------------------------
+MINFAST_CPU="${MINFAST_CPU:-1}"
+echo "== [DFA-MIN-FAST] MINIMIZATION WITNESSES (CPU budget ${MINFAST_CPU}s per compile) =="
+minfast_case() {   # $1 pattern
+    local pat="$1" out="$WORKDIR/minfast.c" log rc
+    rm -f "$out"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "minfast $pat" -s "$K7_SECS" -c "$MINFAST_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --engine=dfa -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    rc=$?
+    case $rc in
+        0) if ! grep -q '_ENGINE_SEL "forced"' "$out"; then
+               bad "[DFA-MIN-FAST] '$pat' compiled but no longer stamps _ENGINE_SEL \"forced\" — the witness stopped reaching the DFA route it times"
+           else
+               ok "[DFA-MIN-FAST] '$pat' --engine=dfa compiles within ${MINFAST_CPU}s of CPU"
+           fi ;;
+        123) if load_guard_tripped; then
+                 inc "[DFA-MIN-FAST] '$pat' EXCEEDED ${MINFAST_CPU}s of CPU, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[DFA-MIN-FAST] '$pat' EXCEEDED ${MINFAST_CPU}s of CPU — DFA minimization (or another phase on this chain) has gone super-linear again (K25)"
+             fi ;;
+        124) if load_guard_tripped; then
+                 inc "[DFA-MIN-FAST] '$pat' EXCEEDED ${K7_SECS}s of wall time, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[DFA-MIN-FAST] '$pat' EXCEEDED ${K7_SECS}s of wall time (stuck, not working)"
+             fi ;;
+        *)   bad "[DFA-MIN-FAST] '$pat' exited $rc, which is not a compile: $(printf '%s' "$log" | head -1)" ;;
+    esac
+}
+minfast_case '[a-z]{0,30000}'
+minfast_case '(?:a|b){1,31000}'
 
 echo
 

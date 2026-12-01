@@ -2391,8 +2391,9 @@ static inline bool cls_has(const uint8_t *b, unsigned c){ return (b[c >> 3] >> (
 
 /* ---- FNV-1a 32-bit fold (L3-F3, 2026-09-17 code review) ----------------
  * The published FNV-1a constants were open-coded at 9 sites in two files
- * (src/ir/dfa.c's state-interning `dhash`, src/opt/minimize.c's signature
- * hash) with nothing naming the algorithm. Both fold to the same
+ * (src/ir/dfa.c's state-interning `dhash`, and src/opt/minimize.c's
+ * signature hash until [DFA-MIN-FAST] B2 removed it: minimization no longer
+ * hashes) with nothing naming the algorithm. Both folded to the same
  * init/xor/multiply shape; this pair is that shape, not a new one — the
  * arithmetic and evaluation order are unchanged, so this is byte-preserving
  * (neither hash's VALUE reaches an emitted artifact: dfa.c's own comment

@@ -3289,7 +3289,9 @@ at the measured shape) — owed at the next merge/close battery alongside
 finding D45 did not anticipate: CPU-TIME ACCOUNTING ITSELF inflates under
 real contention (memory-subsystem thrash, reduced instructions-per-cycle
 under SMT/cache pressure), not merely wall stretching around fixed work.
-`tests/resource`'s 45s compile-CPU cap (`K7_CPU`, already wired through
+`tests/resource`'s 45s compile-CPU cap (`K7_CPU`; 10s since [DFA-MIN-FAST]
+B2 removed the K25 minimization cost it priced, and the 45s/15.4s figures in
+this section are that era's record; already wired through
 `scripts/watchdog -c` — CPU summed across the process tree, not wall) still
 went RED under real load: on a box at load average 31 on 12 cores (ratio
 2.58), the cap failed at a MEASURED 53s of CPU, and the A/B control (the
