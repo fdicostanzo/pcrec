@@ -875,3 +875,10 @@ decided by rev 1, correctly: size-policy, unused-definition-error. With N1 fixed
   ... cpu simd and perhaps eventually the GPU ... pure dfa would be the most straightforward". For the design step:
   keep what a piece compiles into (product, lockstep, VM) a declared, checkable property per piece, never a silent
   switch inside a predicate program. Not ruled: the targets and remedies. No action asked now.
+
+### P-58 (2026-12-01) ruling for you: unused-definition-error (your r120 RULING-10)
+RULED (record "unused-definition-error: an error"): a definition that cannot be formed is a compile error whether or
+not it is used; the check covers the program's definitions and loaded libraries. Your design's "formability judged
+at the definition" stands. The manager's reading, told to the owner, not yet confirmed: well-formedness is checked on
+the WHOLE loaded library (his lean); the level/restriction check (VM etc.) only on REFERENCED library elements
+(ruled 2026-11-17, lib/builtin/import).
