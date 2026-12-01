@@ -256,9 +256,9 @@ def kval(v):
     return int(v)
 
 
-def facts(pcrec, pat, route=()):
+def facts(pcrec, pat, route=(), enc="byte"):
     try:
-        r = subprocess.run([pcrec, "-p", "rx", "--features", "all", "--emit-facts=byte", *route, "--pattern", pat],
+        r = subprocess.run([pcrec, "-p", "rx", "--features", "all", "--emit-facts=" + enc, *route, "--pattern", pat],
                            capture_output=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
         return None
@@ -271,7 +271,7 @@ def facts(pcrec, pat, route=()):
         if line.startswith("#"):
             continue
         x = line.split("\t")
-        if x[0] != "byte" or len(x) < 2:
+        if x[0] != enc or len(x) < 2:
             continue
         if sec == "facts" and len(x) > 6:
             rows[x[1]] = x[6]
@@ -380,10 +380,10 @@ def one(args):
         rec["subj_stamps"] = {k: (sf or {}).get(k) for k in ("RX_REQ_HANDOFF", "RX_REQ_RUN", "RX_REQ_WHY",
                                                            "RX_DFA_PREFILTER", "run_pin")}
     bf = facts(base, pat)
-    rec["obs_base"]["u8"] = obs(facts(base, pat, ["-e", "utf8"]))
+    rec["obs_base"]["u8"] = obs(facts(base, pat, ["-e", "utf8"], "utf8"))
     rec["obs_base"]["parts"] = part_runs(bf)
     if subj:
-        rec["obs_subj"]["u8"] = obs(facts(subj, pat, ["-e", "utf8"]))
+        rec["obs_subj"]["u8"] = obs(facts(subj, pat, ["-e", "utf8"], "utf8"))
         rec["obs_subj"]["parts"] = part_runs(sf)
     rec["base_stamps"] = {k: (bf or {}).get(k) for k in ("RX_REQ_HANDOFF", "RX_REQ_RUN", "RX_REQ_WHY",
                                                        "RX_DFA_PREFILTER", "run_pin")}
@@ -395,8 +395,12 @@ def one(args):
         rec["abstain"] = "scanner: %s" % type(e).__name__; return rec
     rec["kind"] = m["kind"]
     if m["kind"] == "altroot":
-        # a compound split states each top-level alternative's own run: predict each part as a pattern
+        # a compound split states each top-level alternative's own run: predict each part as a pattern,
+        # where the base splits the pattern at all (it states part runs)
         pp = []
+        if not (rec["obs_base"]["parts"] or ((),))[0]:
+            rec["pred_parts"] = pp
+            return rec
         for sa, sb in E1.alts(np_, 0, len(np_)):
             alt = np_[sa:sb]
             if not LOOKAHEAD_RE.search(alt):
