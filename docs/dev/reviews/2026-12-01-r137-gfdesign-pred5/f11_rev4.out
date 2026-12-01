@@ -1,0 +1,9 @@
+((0, 3), None) admitted= True
+(None, ('rev', 3)) admitted= True
+python re bar(?=baz) on barbaz -> (0, 3)
+cover=plant gen=exh maxlen=6
+bar(?=baz)                     cases= 36409 wrong=    1 states=(8, 8, 8, 4, 6) minwit=(6, 'barbaz', 0, None, (0, 3))
+TOTAL site=search gen=exh cases=36409 wrong=1 skipped=0 ne=nonew {} {} cover=plant revend=none declined={'cover': 0, 'revend': 0}
+cover=fix gen=exh maxlen=6
+bar(?=baz)                     cases= 36409 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+TOTAL site=search gen=exh cases=36409 wrong=0 skipped=0 ne=nonew {} {} cover=fix revend=none declined={'cover': 1, 'revend': 0}
