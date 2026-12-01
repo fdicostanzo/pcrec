@@ -84,6 +84,16 @@ MIN_BITS = 16         # PCREC_MIN_REQ_RUN_BITS
 TIMEOUT = 60
 ROUTES = {"default": [], "vm": ["--engine=vm"], "vmpf": ["--engine=vm", "-fprefilter"],
           "noh": ["-fno-req-handoff"]}
+# OBSERVED only (identity-gate review, lane l2build): the utf8 listing of the default route, and the runs a
+# compound split states for its parts (`RX__<part>_REQ_RUN`, default route) -- two populations the byte
+# routes do not count. A move there is predicted at the PATTERN level (an alternation root by its parts).
+OBS_EXTRA = ("u8", "parts")
+
+
+def part_runs(rows):
+    if rows is None:
+        return None
+    return (tuple(sorted((k, v) for k, v in rows.items() if re.match(r"RX__\w+_REQ_RUN$", k))), None, None, None)
 FWD = {"default": True, "vmpf": True, "vm": False, "noh": False}
 
 AHEAD_SP = [b"(*non_atomic_positive_lookahead:", b"(*positive_lookahead:", b"(*napla:", b"(*pla:", b"(?*"]
@@ -370,6 +380,11 @@ def one(args):
         rec["subj_stamps"] = {k: (sf or {}).get(k) for k in ("RX_REQ_HANDOFF", "RX_REQ_RUN", "RX_REQ_WHY",
                                                            "RX_DFA_PREFILTER", "run_pin")}
     bf = facts(base, pat)
+    rec["obs_base"]["u8"] = obs(facts(base, pat, ["-e", "utf8"]))
+    rec["obs_base"]["parts"] = part_runs(bf)
+    if subj:
+        rec["obs_subj"]["u8"] = obs(facts(subj, pat, ["-e", "utf8"]))
+        rec["obs_subj"]["parts"] = part_runs(sf)
     rec["base_stamps"] = {k: (bf or {}).get(k) for k in ("RX_REQ_HANDOFF", "RX_REQ_RUN", "RX_REQ_WHY",
                                                        "RX_DFA_PREFILTER", "run_pin")}
     try:
@@ -379,6 +394,19 @@ def one(args):
     except Exception as e:
         rec["abstain"] = "scanner: %s" % type(e).__name__; return rec
     rec["kind"] = m["kind"]
+    if m["kind"] == "altroot":
+        # a compound split states each top-level alternative's own run: predict each part as a pattern
+        pp = []
+        for sa, sb in E1.alts(np_, 0, len(np_)):
+            alt = np_[sa:sb]
+            if not LOOKAHEAD_RE.search(alt):
+                continue
+            s = one((base, None, src, alt))
+            if "pred" in s and any(s["obs_base"][rt] is not None and not pred_equals(s["pred"][rt], s["obs_base"][rt])
+                                   for rt in ROUTES):
+                pp.append(alt)
+        rec["pred_parts"] = pp
+        return rec
     if m["kind"] != "root":
         return rec
     rec["m"] = m
@@ -535,6 +563,10 @@ def main():
         r["pmoved"] = pmoves(r)
     tied = [r for r in read if r["ties"]]
     movers = [r for r in read if r["pmoved"] and not r["ties"]]
+    for r in recs:
+        if r.get("pred_parts"):
+            r["pmoved"] = ["parts"]; r["pred"] = {rt: None for rt in ROUTES}; r["ties"] = set()
+            movers.append(r)
     lines = [
         "population: %d rows, %d distinct texts; with a positive lookahead (any spelling, POP-11): %d (%d bench)"
         % (len(pop), len(seen), len(recs), nb),
@@ -549,7 +581,7 @@ def main():
         p = r["pred"]["default"]; pv = r["pred"]["vm"]
         lines.append("  MOVER [%s] %s routes=%s base=%s pred(fwd)=%s pred(nofwd)=%s" % (
             r["srcs"][0][-48:], esc(r["pat"]), ",".join(r["pmoved"]), r["obs_base"]["default"][:2],
-            fmtp(p), fmtp(pv)))
+            fmtp(p), fmtp(pv)) + (" parts=%s" % [esc(a) for a in r["pred_parts"]] if r.get("pred_parts") else ""))
     for r in sorted(tied, key=lambda r: r["srcs"][0]):
         lines.append("  TIE [%s] %s routes=%s" % (r["srcs"][0][-48:], esc(r["pat"]), ",".join(sorted(r["ties"]))))
     ab = {}
@@ -565,7 +597,7 @@ def main():
     sdis = 0
     if subj:
         def omoves(r):
-            return [rt for rt in ROUTES if r["obs_base"][rt] != r["obs_subj"][rt]
+            return [rt for rt in list(ROUTES) + list(OBS_EXTRA) if r["obs_base"][rt] != r["obs_subj"][rt]
                     and (r["obs_base"][rt] or (None,))[:2] != (r["obs_subj"][rt] or (None,))[:2]]
         obsm = [r for r in recs if omoves(r)]
         pm = {r["pat"] for r in movers}
