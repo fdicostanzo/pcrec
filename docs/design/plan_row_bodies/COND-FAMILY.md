@@ -14034,3 +14034,18 @@ capability on OR off, change a limit), replacing the lean's "a switch can only a
 carry out (e.g. `vm` on a target with no VM) is a compile error naming the target and the switch, not a silent
 widening of the target; (2) the spelling of targets and switches stays parked (parked/ideas/capability-optins);
 (3) per-definition restrictions (a library piece marked "needs the VM") remain a later question.
+
+### 2026-12-01 OWNER IDEA — restrictions per section of the artifact (candidate search, prematch, finalizer)
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Given right after restriction-targets, as a nuance to it. His words, verbatim: "Let me add a nuance to the previous:
+we have a few larger sections of an artifact: the candidate search, prematch, and finalizer. It may be that we use a
+GPU to search candidates and maybe prematch then finalize in main memory using vm or some other combination"
+Class: IDEA (a nuance to the restriction-targets ruling; not asked, not ruled). The manager's readings (to test;
+to be asked as restriction-per-section when a target beyond the default is designed): (1) a target or switch set can
+apply to ONE section of the artifact, not only the whole program: e.g. candidate search and prematch on a GPU DFA,
+the finalizer in main memory with the VM allowed; (2) the answers are unchanged by the split as long as the earlier
+sections only NARROW candidates (every true match survives them) and the finalizer decides; (3) this lets a program
+whose full meaning needs the VM (a backreference) still put its search on a pure-DFA target, through a regular
+over-approximation for the search sections: today's pcrec does the same in software (D156 LOCATE x FINISH:
+locate_finish.md); (4) vm-scope's "the program specifies" then reads per section. Main's: the sections are pcrec's
+artifact structure (locate/finish, D156), so how a section names its target is an architecture question for main.

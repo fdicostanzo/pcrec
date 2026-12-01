@@ -882,3 +882,14 @@ not it is used; the check covers the program's definitions and loaded libraries.
 at the definition" stands. The manager's reading, told to the owner, not yet confirmed: well-formedness is checked on
 the WHOLE loaded library (his lean); the level/restriction check (VM etc.) only on REFERENCED library elements
 (ruled 2026-11-17, lib/builtin/import).
+
+### P-59 (2026-12-01) notice: restriction-targets ruled; the owner's idea of per-section restrictions
+- restriction-targets RULED (record): a program's restriction names a TARGET (a named bundle of capability switches
+  plus limits), switches, or both; his amendment: switches override a bundle EITHER way. Set 1 builds the mechanism
+  with the default (pure fixed DFA) and `vm`; other targets arrive with their engines.
+- His IDEA right after (record "restrictions per section"): "we have a few larger sections of an artifact: the
+  candidate search, prematch, and finalizer. It may be that we use a GPU to search candidates and maybe prematch then
+  finalize in main memory using vm or some other combination". The sections are your D156 LOCATE x FINISH
+  structure: when your graph-form design or a later engine note names where a restriction is checked, please allow it
+  per section (a search section restricted to a pure DFA over-approximation, the finalizer allowed the VM). No action
+  asked now.
