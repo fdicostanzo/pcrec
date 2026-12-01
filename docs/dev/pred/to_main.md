@@ -898,3 +898,23 @@ the WHOLE loaded library (his lean); the level/restriction check (VM etc.) only 
 The owner: "Those were my names." "candidate search", "prematch", "finalizer" are his placeholder names, not pcrec
 terms; P-59's "the sections are your D156 LOCATE x FINISH structure" is my unchecked reading, not a fact. The request
 stands: leave room for a restriction per section of the artifact, however the sections end up drawn.
+
+### P-61 (2026-12-01) review: r125, predicate needs on graph_form.md rev 0 (input to your ruling with r126)
+review: docs/dev/reviews/2026-12-01-r125-gfdesign-pred.md (critic files and models beside it). Verdict: rev 0 does not
+yet meet the predicate needs; no door is closed. All dispositions ACCEPTED. ANSWER-LEVEL: F1 the SPAN rows must come
+FIRST in the first-match resolution table (`/a/ & /b*/` WHOLE `a` HOLDS as written, must FAIL); F2 operand-context
+(ruled 2026-11-17) has no site: an operand's anchors are the stretch's ends, no non-span obligation pending at TEST,
+the formability query and both error sites in 7.2 (unused-definition-error makes it every definition); F11 a
+lookahead's FORWARD reach must be declared (a before/after pair) before 3.6 primes by it; F6 (category 2) a row-1
+lookaround keeps its origin (`/(?i)${/(?![ab])./}/` `A` must FAIL). DESIGN: F3 checker bodies with lookarounds and
+context nodes, a predicate trigger; F4 5.4 decides and-edge-mark (REQ-OPEN): design both sides as alternatives,
+checkers keep marks, carry the `N_CLASS` mark at U2 or record the deviation from the accepted note's collision 1 (a);
+F7 restriction as an INPUT (vm-scope, size-policy, restriction-targets, per-section idea): the mask column as its
+first reader, switches can turn a form off, overflow in a no-VM program is a compile error, lockstep/on-the-fly DFA
+are target values not rungs; "regex text" in 3.7 = patterns outside any predicate program (please put your
+vm-fallback-regex-text question to the owner with that scope); F8 unbounded `^A` needs a predicate trigger (split
+admission SUSPECTED: evaluate); F9 a 7.5 for labels, label tests, `0`, the plain capture request, the modes; F10 the
+SPAN row's VM column "refused until vm-checker"; F12 three mark origins as parse inputs (a literal's `/.../i` and an
+option hole's `i` are OWN). DOC F5, F13 (complete REQ-OPEN), F14 (quote [ENG-LOOK] whole). NOTED F15 for r126.
+Owner questions I will ask: F4 (iii), F12's `(?^)`. Proposed skill edit (pcrec-critic, yours): put the CRITIC
+COMPLETE marker under its own `## End` heading in pre-created findings files (an empty section passed lanecheck).

@@ -1,0 +1,10 @@
+PLANT= SUBSUME=True RES_MODE=spanfirst seed=125: {'pats': 400, 'built': 322, 'subj': 22162, 's_mis': 0, 'w_mis': 0, 'f_mis': 0, 'minlen': None, 'tent_subj': 5077}
+PLANT=prune SUBSUME=True RES_MODE=spanfirst seed=125: {'pats': 400, 'built': 322, 'subj': 22162, 's_mis': 1220, 'w_mis': 0, 'f_mis': 1618, 'minlen': 1, 'tent_subj': 5077}
+  MISMATCH ('a(?=bc)b?', 'aabc', ['SEARCHED re=(1, 3) design=None', 'FIND-ALL re=[(1, 3)] design=[]'])
+PLANT=accept SUBSUME=True RES_MODE=spanfirst seed=125: {'pats': 400, 'built': 322, 'subj': 22162, 's_mis': 2454, 'w_mis': 0, 'f_mis': 3194, 'minlen': 1, 'tent_subj': 5077}
+  MISMATCH ('a(?=bc)b?', 'aa', ['SEARCHED re=None design=(0, 1)', 'FIND-ALL re=[] design=[(0, 1)]'])
+PLANT= SUBSUME=True RES_MODE=spanfirst seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 0, 'w_mis': 0, 'f_mis': 0, 'minlen': None, 'tent_subj': 4887}
+PLANT=prune SUBSUME=True RES_MODE=spanfirst seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 1173, 'w_mis': 0, 'f_mis': 1561, 'minlen': 1, 'tent_subj': 4887}
+  MISMATCH ('a(?=bc)b?', 'aabc', ['SEARCHED re=(1, 3) design=None', 'FIND-ALL re=[(1, 3)] design=[]'])
+PLANT=accept SUBSUME=True RES_MODE=spanfirst seed=7: {'pats': 400, 'built': 317, 'subj': 21857, 's_mis': 2433, 'w_mis': 0, 'f_mis': 3110, 'minlen': 1, 'tent_subj': 4887}
+  MISMATCH ('a(?=bc)b?', 'aa', ['SEARCHED re=None design=(0, 1)', 'FIND-ALL re=[] design=[(0, 1)]'])
