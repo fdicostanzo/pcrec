@@ -1657,10 +1657,16 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
  * offers a candidate (`RbCand`: a run built from the root's consumed runs
  * and its guards, with its CONSUMED EXTENT `[lo, hi)`, the positions every
  * match consumes), and the run is the best of the consumed `best` and every
- * candidate by the one run choice (`rn_cmp`), its extent kept beside it. The default, outside
- * the table, is the consumed `best`, extent `[0, n)`. Every guard no row
- * reads is dropped. L3 adds BACK (`lg ++ head`); L2 adds AHEAD (`tail ++
- * rg`) and BACK's `++ rg` clause, each under the `look` arm. */
+ * candidate by the one run choice (`rn_cmp`), its extent kept beside it, but
+ * only where the row's `displaces` cell lets the candidate displace the
+ * consumed `best` at all (a run that would lose a forward re-entry the
+ * consumed one keeps never displaces it). The default, outside the table, is
+ * the consumed `best`, extent `[0, n)`. Every guard no row reads is dropped.
+ * The rows: BACK (`lg ++ head`, and `lg ++ head ++ rg` where the root is
+ * `all`; span_arms L3, L2) and AHEAD (`tail ++ rg`, `head ++ rg` where
+ * `all`; L2), each under the `look` arm. Each is one join `side(lg) ++
+ * consumed ++ side(rg)`; they stay two rows because their K, extent and
+ * displacement differ by side (span_arms §14.4 L2, FORM-11). */
 typedef struct {
     bool (*when)(const RbWalk *w, const RbRuns *root);
     RbCand (*cand)(const RbWalk *w, const RbRuns *root);
@@ -1686,13 +1692,42 @@ static bool rb_top_back_when(const RbWalk *w, const RbRuns *root)
  * adjacent. The consumed extent is the head's part, `[lg.n, n)` after the
  * join keeps the first `PCREC_MAX_REQ_RUN_SCAN` positions: EMPTY where the
  * head is empty (`(?<=foo)`) or `lg` fills the stored bound (`(?<=a{32})b`),
- * a run with no consumed position (D-6). L2's `++ rg` clause is not here. */
+ * a run with no consumed position (D-6). Where the root is `all` (its
+ * language is exactly `head`, so `head`'s end is the match end) the right
+ * guard joins too, `lg ++ head ++ rg` (span_arms L2): its bytes lie past the
+ * match end, so the extent still ends at the head's. */
 static RbCand rb_top_back(const RbWalk *w, const RbRuns *root)
 {
     (void)w;
     RbRun r = rn_app(root->lg, root->head);
+    int hi = r.n;   /* the head's end: min(lg.n + head.n, the stored bound) */
+    if (root->all && root->rg.n > 0) r = rn_app(r, root->rg);
     r.off = -(long long)root->lg.n;
-    return (RbCand){ r, root->lg.n, r.n };
+    return (RbCand){ r, root->lg.n, hi };
+}
+
+/* AHEAD's `when`: a right guard stands at the root (span_arms L2). */
+static bool rb_top_ahead_when(const RbWalk *w, const RbRuns *root)
+{
+    (void)w;
+    return root->rg.n > 0;
+}
+
+/* AHEAD's candidate (span_arms §14.3 D-4, L2): the root's consumed tail
+ * joined to its right guard, `tail ++ rg`, which reaches past the match end
+ * into a positive lookahead's bytes; its K is the tail's
+ * (`rn_tail_off(maxw, tail.n)`, never negative, `PCREC_W_UNBOUNDED` after an
+ * unbounded part). Where the root is `all` the head is the whole match, so
+ * the candidate is `head ++ rg` at 0. The consumed extent is the consumed
+ * part, `[0, tail.n)` (`[0, head.n)`), clipped at the stored bound, possibly
+ * EMPTY (`a*(?=bc)`, `(?=abc)`: D-6). */
+static RbCand rb_top_ahead(const RbWalk *w, const RbRuns *root)
+{
+    (void)w;
+    const RbRun *cons = root->all ? &root->head : &root->tail;
+    RbRun r = rn_app(*cons, root->rg);
+    r.off = root->all ? 0 : rn_tail_off(root->maxw, root->tail.n);
+    return (RbCand){ r, 0, cons->n < r.n ? cons->n : r.n };
 }
 
 /* Does the set state a BYTE LANDMARK at a static bound: some member every
@@ -1709,27 +1744,52 @@ static bool rb_set_bounded_landmark(const RbSet *s)
     return false;
 }
 
+/* Is there NO LANDMARK a re-entry keeps that the candidate `c` could take
+ * from the consumed `best` (span_arms §14.4 L3, REV 3.5; review r66 EMIT-3)?
+ * True for (1) an EMPTY `best` whose set states no byte landmark at a static
+ * bound (`(?<=foo)`; not `(?<=qz)(?:a.|.a)`, whose `a` sits at K 1), and for
+ * (2) a `best` that begins at no static bound, against a candidate that
+ * keeps a consumed position. The landmark is the consumed `best` where one
+ * is stated, else a necessary byte. Both rows' `displaces` cells read it. */
+static bool rb_top_landmark_free(const RbRun *best, const RbSet *set, const RbCand *c)
+{
+    return (best->n == 0 && !rb_set_bounded_landmark(set))
+        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
+}
+
 /* BACK's displacement condition (span_arms §14.4 L3, REV 3.3 addendum, review
- * r65 A, review r66 EMIT-3): a forward scan declines its re-entry at K < 0
+ * r65 A): a forward scan declines its re-entry at K < 0
  * (`req_k_reentry_sound`, src/gen/emit_dfa.c), so on a compile that may
  * re-enter a forward scan (`fwd_reentry`) a BACK run that displaced the
  * LANDMARK the re-entry keeps traded that re-entry for a start-byte scan, up
- * to x10 slower than what it displaced. The landmark is the consumed `best`
- * where one is stated, else a necessary byte. There BACK displaces only
- * (1) an EMPTY consumed `best` whose set states no byte landmark at a static
- * bound (`(?<=foo)`; not `(?<=qz)(?:a.|.a)`, whose `a` sits at K 1), or
- * (2) a `best` that begins at no static bound, by a candidate that keeps a
- * consumed position. Where no forward re-entry exists the run choice decides. */
+ * to x10 slower than what it displaced. There BACK displaces only where no
+ * such landmark exists (`rb_top_landmark_free`). Where no forward re-entry
+ * exists the run choice decides. */
 static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
                                   const RbCand *c)
 {
-    return !w->fwd_reentry
-        || (best->n == 0 && !rb_set_bounded_landmark(set))
-        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
+    return !w->fwd_reentry || rb_top_landmark_free(best, set, c);
+}
+
+/* AHEAD's displacement condition (span_arms §14.3 D-4, L2; review r131
+ * DISPLACES-1, R-1): a candidate whose K is BOUNDED keeps every re-entry the
+ * consumed `best` had (K >= 0: the forward scan re-enters on it, span_arms
+ * §14.4 L2 REENTRY-2), so it may displace; one at an UNBOUNDED K has no
+ * `c - K` move on ANY route (neither the forward scan nor the VM attempt
+ * loop), so it displaces only where no landmark exists to lose
+ * (`rb_top_landmark_free`). No route flag is read: unlike BACK's loss, an
+ * unbounded K's is not the forward scan's alone. "Bounded" is
+ * `< PCREC_W_UNBOUNDED`, never `>= 0`: the unbounded value is positive. */
+static bool rb_top_ahead_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
+                                   const RbCand *c)
+{
+    (void)w;
+    return c->run.off < PCREC_W_UNBOUNDED || rb_top_landmark_free(best, set, c);
 }
 
 static const RbTopRow rb_top_rows[] = {
     { rb_top_back_when, rb_top_back, rb_top_back_displaces, PCREC_WALK_ARM(LOOK) },
+    { rb_top_ahead_when, rb_top_ahead, rb_top_ahead_displaces, PCREC_WALK_ARM(LOOK) },
 };
 
 /* The run TOP chooses from the root's runs `root` and necessary set `set`,

@@ -185,8 +185,8 @@ typedef struct {
  * meet of two necessary conditions, or an empty class), listed as
  * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `*run` carries
  * the run's CONSUMED EXTENT beside it (`RbCand`: `[0, run.n)` but where
- * TOP's BACK row chose a run that begins inside a lookbehind; possibly
- * empty). */
+ * a TOP row chose a run that begins inside a lookbehind or ends inside a
+ * lookahead; possibly empty). */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
                     RbSet *set, RbCand *run, PdDesc *pieces, bool *never);
                                                         /* src/facts/req.c */

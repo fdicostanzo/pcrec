@@ -16,3 +16,4 @@ SAB_COUNT=1
 SAB_BEFORE='        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);'
 SAB_AFTER='        || false;   /* SABOTAGE S3483 */'
 # RE-ANCHORED 2026-12-01 (lane l2build, [REQ-CAND-STRUCT]): the candidate travels as one RbCand record { run, lo, hi }. Intent unchanged.
+# RE-AIMED (anchor line unchanged) 2026-12-01 (lane l2build, span_arms L2, R-1): BACK's clauses (1)/(2) are factored into `rb_top_landmark_free`, which AHEAD's `displaces` cell also reads, so the plant's population grows to AHEAD candidates; still red on its BACK witness. Intent unchanged.

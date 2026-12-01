@@ -290,8 +290,9 @@ static bool pin_proved(const KsetWalk *o, const ReqRun *r, int k, int j)
 
 /* The pin of the stretch around run position `x` of `r` (an exact one) into
  * `*pin`, unpinned where none: the maximal exact stretch `[s0, e0)` holding
- * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3, D-6: a
- * position inside a lookbehind is no consumed byte, so no pin claims it),
+ * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3/L2, D-6: a
+ * position inside a lookbehind or a lookahead is no consumed byte, so no pin
+ * claims it),
  * placed at every walk offset `ro` for its start; at each placement the
  * pinned part is the LONGEST sub-stretch around `x` the walk proves
  * (`pin_proved`), and the pin is the longest over every placement, ties to
@@ -355,9 +356,10 @@ static void pin_around(const KsetWalk *o, const ReqRun *r, int x, RunPin *pin)
  * is unchanged; a position the walk cannot prove no longer takes the pick
  * from one it can.
  *
- * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3): the pick's candidates
+ * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3/L2): the pick's candidates
  * and the stretch lie inside `pcrec_run_cons`'s `[lo, hi)`, so a run that
- * begins inside a lookbehind pins only bytes a match consumes (an empty
+ * begins inside a lookbehind or ends inside a lookahead pins only bytes a
+ * match consumes (an empty
  * extent pins nothing); the gen readers' widening (`walk_proves`' `d >= 0`
  * refusal) keeps the stated span consumed too. */
 void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
