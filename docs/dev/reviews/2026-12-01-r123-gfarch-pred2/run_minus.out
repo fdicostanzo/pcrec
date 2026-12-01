@@ -1,0 +1,3 @@
+M1 /(?-i)${word}/ {'lib': {'i': True}} {'word': ('lib', '/[a-z]b/ & /a./')} WHOLE 'AB' rev1-narrow=False noop=True
+M2 /(?-i)${/[a-z]x/ & /.x/}/ {'prog': {'i': True}} {} WHOLE 'AX' rev1-narrow=False noop=True
+M3 /(?-i)${/a./ & ~/ab/}/ {'prog': {'i': True}} {} WHOLE 'AA' rev1-narrow=False noop=True

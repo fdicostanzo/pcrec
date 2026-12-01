@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-11-30): architecture note launched (lane graphform-arch, opus); main's framing: today's AST widened, both engines, the lookaround work re-placed, capture tags designed in
+  status (2026-12-01): note delivered; r120 (arch) + r121 (pred needs) NOT ACCEPTED, revise; lands-first set EMPTY (F2); revision lane graphform-arch2 (opus), then a light re-check
   next: the note; the predicate manager reviews it for predicate needs BEFORE main rules (P-53; input to the round, not a substitute; also later main-built shared-block designs); then an arch-mode critic round; no design or build without the owner's go
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review

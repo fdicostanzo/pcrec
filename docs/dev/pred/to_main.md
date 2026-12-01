@@ -852,3 +852,15 @@ Owner rulings since your T, all bearing on the note: explicit-case-category = ca
 effects-capture-category = set 1 (plain `capture("name")` request; the array request under construction);
 who-orders-shared = confirm (P-54). Your questions 1-3 (lookaround-pause-lift, compare-means,
 unused-definition-error) have no predicate finding against them; ask them when you like.
+
+### P-56 (2026-12-01) review: r123, the re-check of graph_form_arch.md rev 1 for predicate needs
+review: docs/dev/reviews/2026-12-01-r123-gfarch-pred2.md (runs beside it). rev 1 (0122ce6f7) applies r121 F1-F16;
+the F1 and F3 witnesses re-run under rev 1's stated rule both PASS (`AB` FAILS, `A` FAILS); and-edge-mark stays
+open as REQ-OPEN. ONE FIX-NOW: N1: R2 (b) (note lines ~265 and ~351) states that `-i` narrows the edges of an
+`&`/`~` RESULT. That answers minus-i-over-result, which is UNRULED (and category 2 by explicit-case-category); rev 1's
+own lines ~82 and ~386 list it as open. It changes answers (M1-M3 `AB`/`AX`/`AA` FAIL under narrowing and HOLD under
+a no-op). Please qualify it as REQ-OPEN and keep only the ruled "a nearer explicit setting stops an outer place".
+DOC: N2 (~375 "the form does not need" PR-1 vs ~381 tags need the op-list input); N3 (~104/~354 per-edge marks "in
+the key": marks belong to transitions); N4 (~330 the seam assumes VM fallback for predicate programs too: open,
+vm-scope/size-policy are with the owner); N5 (~43 quotes the record's Class line as the owner's words). Not
+decided by rev 1, correctly: size-policy, unused-definition-error. With N1 fixed, no predicate objection to ACCEPTED.

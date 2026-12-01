@@ -1,0 +1,3 @@
+C4 /(?i)${A & A}/ [language-level closure (rev 0 literal)]: WHOLE AB=True A=False
+L4 /(?i)${/(?![ab])./}/ [walk stops at a regex-text lookaround (by kind)]: WHOLE AB=False A=True
+N2 /(?i)${/(?-i)${X}/}/ [-i does nothing (no narrowing / no decided record)]: WHOLE AB=True A=False
