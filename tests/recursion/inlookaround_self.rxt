@@ -4,7 +4,8 @@
 # lookbehind assertion is not limited"). pcrec accepted these before the fix
 # (a lookbehind contributes 0 to its group's width, so the callee's width
 # looked fixed) and the artifacts answered no-match or gave up with
-# PCREC_ERR_FRAMES. The rule (`pcrec_callgraph_lookbehind_recurses`): follow
+# PCREC_ERR_FRAMES. The rule (K127's walk, since [VLOOKBEHIND] stage 2 the
+# judging walk's re-entry row in src/parse/mod_lookaround.c): follow
 # the lookbehind body's calls, and each callee's calls, except calls inside a
 # nested lookahead (a nested lookbehind's calls ARE followed); refuse if a
 # reached group contains the lookbehind anywhere (a lookaround included). A

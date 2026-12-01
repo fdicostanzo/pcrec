@@ -6468,7 +6468,11 @@ Ast *pcrec_bref_resolve(Ctx *cx, Ast *root);
  * atomic/possessive operator, and even where it IS a superset its leftmost
  * SPAN differs from the true one on a large fraction of subjects — measured,
  * §7.2 — so the exact anchored window `engine_m4.md` §6.1's hybrid needs
- * cannot be had. src/opt/atomic.c, beside the other two tree predicates. */
+ * cannot be had. Also read by module `lookaround`'s parse hook
+ * ([VLOOKBEHIND] stage 2, vlookbehind.md §6.2.2): an outermost lookbehind
+ * whose body holds a backreference (or a call) is DEFERRED to postresolve,
+ * where the group table exists. src/opt/atomic.c, beside the other two
+ * tree predicates. */
 bool pcrec_has_bref(const Ast *a);
 
 /* THE MARKED SET (§3.2.4): `mark[g]` becomes true for every group number some
@@ -8636,7 +8640,14 @@ long long pcrec_vm_fmul(long long a, long long b);         /* src/gen/emit_vm.c 
  * indistinguishable from a genuinely unbounded one. That is maxw's SAFE
  * direction (it reads as "no static bound", the conservative answer) and it
  * is why the sharing is written down here rather than discovered later.
- * A consumer asks `w >= PCREC_W_UNBOUNDED`, never `w == `. */
+ * A consumer asks `w >= PCREC_W_UNBOUNDED`, never `w == `.
+ *
+ * THE LOOKBEHIND ENTRIES DO NOT SHARE THAT COST ([VLOOKBEHIND] stage 2,
+ * vlookbehind.md §6.2.3): `pcrec_lbw_lo/hi/hs` compute through the CLAMPED
+ * pair `pcrec_wclamp_add`/`pcrec_wclamp_mul`, where a finite result
+ * saturates at `PCREC_W_UNBOUNDED - 1`. So a lookbehind past 2^40
+ * characters reads as finite and over the 65535 ceiling ("more than
+ * 65535"), never as unbounded. */
 #define PCREC_W_UNBOUNDED PCREC_MINW_MAX
 
 /* engine_m4.md §2: the backtracking VM as emitted specialized C. Emits the
