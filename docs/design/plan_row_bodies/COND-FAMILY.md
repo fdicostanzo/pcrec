@@ -14534,3 +14534,21 @@ Two ways to look at double precedence operators:
 1. allows one to not have a lisp like mess of (((())))
 2. the specific behavior inside each can have a certain useful variation. Although idk what"
 Class: DISCUSSION ("Half baked"); not ruled. The manager's analysis follows in the next entry.
+
+### 2026-12-01 OWNER RULING — one-labelled-alternation: adopt as proposed (`=` the labelling operator; `{}` the one constructor; `[]` and `()` identical grouping; a warning on a positional label named like a parameter)
+tags: core/modules/map core/modules/map/access core/operators/precedence core/labels/export core/arrays/lift
+Asked (the manager's working-out of his half-baked sketch, as put): "`x = A` is an expression: `=` is the labelling
+operator, binding loosest, and brackets only group it"; `[x = A]`, `(x = A)` and `${x = A}` the same label set, `[ ]`
+customary; arrays and maps one constructor `{ }` (`{A, B}` an array, `{a = A, b = B}` labels its elements,
+`{a = A, B}` legal; label enforcement dropped); postfix `f(..)` a call, `m[..]` access; prefix `(` and `[` both
+grouping, identical now, a variation reserved; the labelled argument `f(x = A)` legal, distinct from the named
+argument `f(x := A)`; a warning when a positional argument carries a label equal to a parameter name of the callee;
+`[A, B]` arrays respelled `{A, B}` (e.g. `[mname = {/Jan/, ...}]`). His words, verbatim: "one-labelled-alternation:
+adopt as proposed."
+Class: RULING (every point as put). Supersedes: the map literal's label enforcement (core/modules/map, "an element
+with no label is a compile error"); "the label set ... inside `[ ]` or directly in `${ }` only" (precedence row 8);
+`[ ]` as the plain array constructor ("`[a, b, c]` is `a | b | c`" becomes `{a, b, c}`); the respelling of his
+`B(x=A)` as `B([x = A])` (his spelling is legal as written). The warning's name and wording are the manager's.
+The manager's readings (to test at the fold): a `{` after an operand is still a brace count; `{}` empty is the empty
+array (the never-matching rx as a pattern, core/holes/zero-values); `x = A` at the top of a binding (`d := x = A`)
+labels the whole right side.
