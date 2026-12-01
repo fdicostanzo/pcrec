@@ -28858,3 +28858,12 @@ Next
 - Process changes accepted, owed to ONE skill-edit lane: r124 (complexity lens on re-checks, readers by role, register
   on re-check, denied evidence kit), r126, r127 (watchdog -m for generated families), r128 (deferred-write readers,
   re-time every cell under a lowered budget, relink kit), r125's CRITIC COMPLETE marker.
+
+## 2026-12-01 (session 145, afternoon)
+
+- r129 (graphform2) and r131 (l2ready) filed and ruled; rev lanes graphdesign3 and l2rev36 delivered and merged
+  (75fc7d30a, L2 rev 3.6 with R-1: AHEAD `displaces` = `cand K bounded || BACK(1) || BACK(2)` on every route).
+- r132 (l2ready2): READY with text fixes; [REQ-CAND-STRUCT] rides L2 first. BUILD lane l2build launched (S3673-S3682).
+- K166 filed (r129 P1). Light re-checks of graph_form rev 2: r133 (crit-graphform3) running; r134 at pcrec-predicate.
+- minbuild interim: B1+B2 committed, emit sweep 0 movers on 8 streams; witnesses 20.26 s -> 0.06 s; chain running.
+- Next: rule r133 + r134 -> graph-form build-go question to the owner; land minbuild after its code round; land l2build.
