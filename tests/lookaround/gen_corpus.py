@@ -705,8 +705,9 @@ REFUSED = [
  # ---- [WAVE D] §2.5's UNBOUNDED REFUSALS ----------------------------------
  # [VLOOKBEHIND] stage 1 built the bounded variable-width loop, so the BOUNDED
  # bodies this family held moved to lookbehind_variable.rxt as answer cells.
- # What stays is the half PCRE2 refuses too: an unbounded body (err 125), and
- # the backreference rows stage 2 owns.
+ # What stays is the half PCRE2 refuses too: an unbounded body (err 125). The
+ # two backreference rows moved to lookbehind_variable.rxt at [VLOOKBEHIND]
+ # stage 2, which measures a reference by its group's length.
  cell("(?<=a*)x", LA, None,
       "AND HERE pcrec AGREES WITH PCRE2, which is err 125 \"length of "
       "lookbehind assertion is not limited\". The refusals in this family are "
@@ -727,18 +728,6 @@ REFUSED = [
       "negative assertion is refused for the same reason.", perr=True),
  cell("(?<*a*)x", LA, None,
       "...and ATOMICITY-BLIND.", perr=True),
- cell(r"(a)(?<=\1)x", LA + ",backrefs", None,
-      "A BACKREFERENCE INSIDE A LOOKBEHIND, and pcrec's refusal here is "
-      "CONSERVATIVE rather than forced: PCRE2 accepts it (maxlb 1) because "
-      "the referenced group is fixed-width, and so could pcrec -- but a "
-      "backreference's width is decided at MATCH time by which alternative "
-      "the referenced group took, so `pcrec_maxw` answers "
-      "PCREC_W_UNBOUNDED for A_BREF and this refusal follows. §11's "
-      "follow-on row carries the refinement.", perr=True),
- cell(r"(a|bc)(?<=\1)x", LA + ",backrefs", None,
-      "...and the case that is NOT conservative: a backreference to a "
-      "VARIABLE-width group. PCRE2 compiles it (maxlb 2), python refuses it, "
-      "and no fixed-width analysis can accept it. G3.", perr=True),
  cell(r"(?=(?<=a*)b)x", LA, None,
       "THE INNER RULE APPLIES THROUGH THE OUTER: a variable-width lookbehind "
       "nested inside a lookAHEAD is still refused, by both oracles and by "
@@ -776,6 +765,16 @@ LOOKBEHIND_VARIABLE = [
       "width 1..2 beside its near-twin `(?<=a|bc)x`, TWO fixed branches "
       "(lookbehind_widths.rxt). The answers agree; the capture shows which "
       "length the farthest-first rule picked."),
+ cell(r"(a)(?<=\1)x", LA + ",backrefs", [("aax", 0), ("ax", 0), ("abx", 0),
+                                         ("baax", 0)],
+      "[VLOOKBEHIND] stage 2: A BACKREFERENCE INSIDE A LOOKBEHIND counts its "
+      "group's length (pattern_language.md §7.4¶5c). Refused (refused.rxt) "
+      "until stage 2; the group is fixed, so the lookbehind is one length."),
+ cell(r"(a|bc)(?<=\1)x", LA + ",backrefs", [("ax", 0), ("bcx", 0), ("abcx", 0),
+                                            ("bcax", 0), ("cx", 0)],
+      "...and a reference to a VARIABLE-length group: the lookbehind's range "
+      "is the group's, 1..2, and the end-check picks the length the "
+      "reference took (`bcx` -> [0-3))."),
  cell("(?<=a{2,3})x", LA, [("aax", 0), ("aaax", 0), ("ax", 0), ("baax", 0),
                           ("aaaax", 0)],
       "A bounded variable body, two lengths: G2's cell."),
@@ -846,12 +845,14 @@ GATED = [
       "tier's refusal until [VLOOKBEHIND] stage 1 built the loop: it answers "
       "now. The capability tier is still a third sentence, held by the next "
       "cell."),
- cell(r"(a)(?<=\1)x", LA + ",backrefs", None,
-      "THE CAPABILITY TIER, after stage 1: a backreference inside a "
-      "lookbehind. Module `lookaround` is enabled, the row is `built`, the "
-      "construct is real and libpcre2 compiles it; pcrec refuses it until "
-      "[VLOOKBEHIND] stage 2, with a capability message rather than a gate "
-      "or `unbuilt` wording. So the three tiers still sit in one file.",
+ cell(r"(?<=${v})x", LA + ",vars", None,
+      "THE CAPABILITY TIER, after [VLOOKBEHIND] stage 2: a lookbehind whose "
+      "length depends on a module `vars` variable (known only when "
+      "matching). Module `lookaround` is enabled, the row is `built`, the "
+      "construct is real and libpcre2 compiles the text; pcrec refuses it "
+      "with a capability message rather than a gate or `unbuilt` wording. "
+      "So the three tiers still sit in one file. (Until stage 2 this tier "
+      "was held by `(a)(?<=\\1)x`, which compiles now.)",
       perr=True),
  cell(r"(?=a\K)x", LA, None,
       "R33 C2-5's MASKING SHAPE, PINNED. Without `assertions` this cell is "
