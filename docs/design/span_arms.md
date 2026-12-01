@@ -2534,7 +2534,17 @@ expected. Next: ONE readiness critic on this text, then the build.
   ppm (`tuning.md` §2.35¶1a states it); the flip predates L2 (every `handoff` hybrid already read it) and was
   measured by instruction count (lane report, RESEED MEASUREMENT). CHECK-2/CHECK-4 witnesses: `\d*xyz(?=abcd)`
   (clause (2), S3483 red on it) and `ab\d?c(?=de)` (a non-empty head, plant S3714). The D27 cells moved to
-  `tests/lookaround/d27_l2/` and run in `make test-lookaround`.
+  `tests/lookaround/d27_l2/` and run in `make test-lookaround`. `[l2fix R-1]` the running best is judged only where it
+  clears the run floor (`rb_top_judged`), else the consumed best: `(?<=f)\w*(?=bar)`'s unlisted `f` does not block
+  AHEAD's `bar` (plant S3715). `[l2fix R-2, R-3; lane l2fix2]` the default route's RESEED trade stands (common subject
+  ×1.04-1.08 instructions, decoy ×4-15 fewer; `-fno-req-run` the full turn-off), and the right guard TOP joins is read
+  through ONE accessor, `rb_top_rg`: `rg` only where a handoff row may take the run (`ReqWalkParams.handoff`, i.e. no
+  `-fno-req-handoff`), else none, read by BACK's `++ rg` clause and AHEAD's `when` and join alike. So under
+  `-fno-req-handoff` every run is L3's (`z(?=abc)` lists none, `(?<=foo)bar(?=baz)` `foobar` at −3) and the 16 RESEED
+  movers' instruction counts equal main's (ratio 1.0000 on all four subjects; the longer run had cost ×1.26-1.37 on
+  the common subject there). `--engine=vm` keeps AHEAD: its attempt-loop handoff rows take it. Plants S3716 (the
+  condition dropped), S3717 (BACK reading `rg` past the accessor); evidence `docs/dev/lanes/l2fix_evidence/`
+  (`reseed_r3_movers.tsv`, `measure_r3.sh`), report `docs/dev/lanes/l2fix2_report.md`.
 - **Measurement card.** None (no new method).
 - **Deletes.** W-L4's "reach leak" as a sabotage (it is the correct value at L2) `[r131 ROWS-5: that sabotage is S3383,
   deleted by name with its shard row, Tests above]`; the AHEAD half of §8's stale kit dependency.
