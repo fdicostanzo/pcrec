@@ -14649,3 +14649,15 @@ now") stated as the family's two exceptions, each given an operator only when a 
 the same as `^/(?<d>\d)/ ... /\d\d/`: WHOLE `37` holds, `3` fails; SEARCHED `x37` `37` at 1; FIND-ALL `37 4 56` `37`
 at 0, `56` at 5. His words, verbatim: "zero-width-family-spelling: agree with lean"
 Class: RULING. Supersedes "Peek name: keep. We can review choice later." (lib/control/peek, his flagged review done).
+
+### 2026-12-01 OWNER RULING — program-comments: `#` to end of line
+tags: core/operators/statements core/patterns/literals core/patterns/strings
+Asked (r138 S-27): `#` starts a comment to the end of the line anywhere at the language level; a plain character
+inside a string; inside `/.../` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
+`/a${x # note}b/` swallows the `}` and is the "unclosed hole" compile error; no block comments for now. His question
+(headed with the previous slug, read as program-comments), verbatim: "zero-width-family-spelling: what about # to end
+of line or end of hole?" The manager advised against ending at a hole's `}`: comment prose may hold braces, so ending
+at the first `}` or counting braces lets a comment's text move where the hole ends, silently (`${x # like {a = A} }`);
+with end of line the slip is always the loud error; a one-line hole's comment goes on a named binding instead.
+His words, verbatim: "program-comments: # to end of line"
+Class: RULING (`#` to end of line only; ending at a hole's brace not adopted).
