@@ -14175,3 +14175,15 @@ LISTS exceptions and anomalies with their sources; each one kept or changed is h
 every spelling in docs/design/predicates/ (core, library, parked) and the record's spellings since the last fold;
 spellings marked placeholders (D193 addendum 4) are reviewed too, labelled as such. This is the long-standing
 "spellings review" the record defers many spellings to.
+
+### 2026-12-01 OWNER PROPOSAL — the sequence operator spelled `..`
+tags: core/patterns/sequence core/operators/precedence
+His words, verbatim: "Also, a suggestion for sequencing operator. I was considering   .."
+Class: PROPOSAL (a spelling for core/patterns/sequence, today the placeholder `SEQ`, 211 uses in core.md; not asked,
+not ruled). Arrived while the syntax review r138 runs (its subject is frozen at 5070662899; carried into its
+dispositions, not sent to the running round). The manager's notes told to him (readings, not run): for: Lua spells
+string concatenation `..`, the ruled rule "its mark cannot begin an operand" holds, short; against or to check: `..`
+is a RANGE in many languages (Rust, Ruby, Perl, Kotlin, Haskell) and the record has range placeholders (`\d<0..255>`,
+"an even number in 100..999"), so `1..12` would read as a range and mean the text `112`; member access is `.`
+(`a.b.h`, `m.year`), so `date.year.."!"` sits one dot from `date.year."!"`; the documents use `..` as a prose
+ellipsis (`peek(..)`) and would switch to another.
