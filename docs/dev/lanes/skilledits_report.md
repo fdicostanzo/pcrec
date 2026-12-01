@@ -2,6 +2,7 @@
 
 ## STATE AT HANDOFF
 Complete. Last ruling applied: none (rulings file empty/absent). Worktree lane/skilledits.
+OWED: none
 
 ## EDITS APPLIED
 - r114 (1)+r115 (2) fold census, r114 (2)+(3) probe kit, r115 (1) reclassification, r116 (1), r117 (3), r117 (4): .claude/skills/pcrec-critic/predicate_rounds.md (one line each, plus the root-concept lens row).
