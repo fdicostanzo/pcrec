@@ -1586,3 +1586,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   M3); new answer-level M1 (dead span rows vs PEEK members) and M3; M3's one-artifact question answered by me (no
   predicate need; main's packaging). Lesson: each fix round has introduced one answer-level defect at the seam it
   touched (r130 N1 from F2's fix, r134 M1 from N6's, M3 from N7's): keep re-checks running the full witness set.
+- Main merged P-63; M1/M3/M5 go into graph_form rev 3 with its r133; main's lean on M3: one artifact per mode (WHOLE
+  build with the end inside). Waiting for rev 3 (re-check with the full witness set from r125/r130/r134).
