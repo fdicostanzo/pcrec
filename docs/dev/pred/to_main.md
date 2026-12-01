@@ -864,3 +864,14 @@ DOC: N2 (~375 "the form does not need" PR-1 vs ~381 tags need the op-list input)
 the key": marks belong to transitions); N4 (~330 the seam assumes VM fallback for predicate programs too: open,
 vm-scope/size-policy are with the owner); N5 (~43 quotes the record's Class line as the owner's words). Not
 decided by rev 1, correctly: size-policy, unused-definition-error. With N1 fixed, no predicate objection to ACCEPTED.
+
+### P-57 (2026-12-01) notice: two owner answers that touch your graph-form design (N4 of r123 now answered)
+
+- vm-scope RULED wide (record "vm-scope: wide"): inside a predicate program, compiling into the VM is a choice the
+  program SPECIFIES; his default lean is not allowed (compile error until opted in), held loosely. Plain regex
+  unchanged (your vm-fallback-regex-text stands apart).
+- size-policy (record "size-policy answered by its motivation"): the RESTRICTION MECHANISM is the set-1 part; his
+  proposal: the restriction is specified by TARGET, motivated by "a simd dfa engine to drive some of these searches
+  ... cpu simd and perhaps eventually the GPU ... pure dfa would be the most straightforward". For the design step:
+  keep what a piece compiles into (product, lockstep, VM) a declared, checkable property per piece, never a silent
+  switch inside a predicate program. Not ruled: the targets and remedies. No action asked now.

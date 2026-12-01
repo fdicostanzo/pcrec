@@ -38,7 +38,7 @@ bizarre case insensitivity semantics"; my direction for category 2: case-folding
 
 1. CLEAR TO ASK (main ruled r120, filed docs/dev/reviews/2026-11-30-r120-graph_form.md, pushed 8a0e410fc;
    revision lane graphform-arch2 applying r120+r121): ROUTED TO ME: unused-definition-error (main's Q3); Q4's cap half
-   folds into size-policy; Q5 dropped. vm-scope (did "the VM an opt-in" mean only the span checker, or the VM engine itself;
+   folds into size-policy; Q5 dropped. vm-scope ANSWERED 2026-12-01 (wide; specified by the program; default a lean); was: (did "the VM an opt-in" mean only the span checker, or the VM engine itself;
    combine with main's vm-fallback-per-front-end as reworded by r121 F11); size-policy (set 1).
 2. and-edge-mark (now with r121's two-character witness `/(?i)${/ab/ & /(?-i)a./}/` on `AB`; category 2 now).
 3. r117's list; widened-labels; look-label-past-stretch; the right side's labels one pass or two.

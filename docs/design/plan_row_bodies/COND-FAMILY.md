@@ -13939,3 +13939,61 @@ individually but seeing the contradiction example is telling. i blame the bizarr
 Class: OBSERVATION (no ruling). Context: the two spellings `/(?i)${/[abAB]{2}/ & ~/ab/}/` (`ab` HOLDS) and
 `/(?i)${/(?!ab)[abAB]{2}/}/` (`ab` FAILS). The manager carries it to category 2's explicit-case design as its
 first witness (predictability named as a principle at stake).
+
+### 2026-12-01 MANAGER — a reading routed from main (r122 RULING-5): "open" in case-flag-by-spelling covers `file`; no owner words
+tags: core/holes/flags core/holes/resolve
+Main asked whether case-flag-by-spelling's "An explicit `i` at a place widens only the open edges" also covers an
+edge marked `file` (case from the file's weak `i` only). The manager's reading: YES, by hole-flags (ruled; "at a
+hole only an explicit `i` or `-i` is inherited and replaces what was in force, down the hole, until a nearer
+explicit setting"; "A weak value does not propagate"): the file's value is weak, so an explicit flag at a place
+reaches `file` edges as it reaches `open` ones; only `own` edges (an explicit flag nearer the text) stop it. For
+`i` over a `file`-insensitive edge the widening is a no-op; the difference shows only under `-i` on regex text
+(told to the owner 2026-11-30: `/(?-i)${A}/`, A written under `@options(i)`, `ABC` FAILS). This matches the
+spike's place walk ("visits every `open` or `file` edge"). Category 2 by explicit-case-category. To be TOLD to the
+owner as a reading.
+
+### 2026-12-01 OWNER RULING — vm-scope: wide; whether a program may compile into the VM is SPECIFIED by the program
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: vm-scope (did first-build-engine (b)'s "the VM an opt-in" mean the VM engine itself, inside a predicate
+program (wide), or only the VM running a checker over a span (narrow); a middle ground offered: regex text keeps
+PCRE's reach to the VM, the language's own forms stay DFA unless opted in). Example `/(\w)\1/` on `aa bb cd ee`:
+answers the same under both readings (run, python `re`: WHOLE `aa` holds, `cd` fails; SEARCHED `aa` at 0; FIND-ALL
+`aa` at 0, `bb` at 3, `ee` at 9); only whether it compiles differs. His words, verbatim: "Vm scope: wide. The idea is
+that you can specify whether to allow compiles into vm or not. By default, any option or compile that needed the vm
+would error instead. Then you could choose to option it in and make that available.
+I could see the option working the other way, being vm permissive by default. The key is that it can be specified"
+Class: RULING (wide). Ruled: inside a predicate program, compiling into the VM is a SPECIFIED choice of the program;
+the VM engine itself (not only the span checker) is governed by it; plain PCRE outside the language unchanged. His
+stated default: VM not allowed (anything needing it is a compile error until opted in); he holds the default's
+direction loosely ("I could see the option working the other way"), so the DEFAULT is a LEAN, not ruled; the
+specifiability is the ruling. The manager's readings (to test at the next fold): (1) vm-engine leaves predicate set 1
+for category 2 (the opt-in a unit added later), vm-checker-call stays with it; (2) the 2026-11-14 capability-levels
+lean (`vm` an independent opt-in) is confirmed for the VM half; its spelling stays parked
+(parked/ideas/capability-optins); (3) size-policy's cap behaviour reads this: without the opt-in an overflow cannot
+fall back to the VM.
+
+### 2026-12-01 OWNER — size-policy answered by its motivation: a SIMD/GPU DFA target; "the important part is the restriction mechanism"
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: size-policy (what the language does when a piece's automaton passes the size cap; the seven remedies of
+graph_form_findings.md; the manager's lean: lockstep and construction fixes the build's silent choice, a compile error
+at the cap naming the piece, size, cap and ways out, a quiet VM fallback only when the program allowed the VM, lazy DFA
+its own opt-in, estimate/warning/budget category 2). Example `/(?:a|b)*a(?:a|b){20}/` (run, python `re`: WHOLE `a`
++ twenty `b` holds, twenty-one `b` fails; SEARCHED 23 characters at 0; FIND-ALL at 0 and 35). His words, verbatim:
+"size-policy: the motivation is that i want to eventually try and use a simd dfa engine to drive some of these
+searches. The simd dfa target is the cpu simd and perhaps eventually the GPU. I don't know how well choices impact that
+but I believe that pure dfa would be the most straightforward.
+Perhaps the restriction can be better specified to reflect the target. In that light, the important part is the
+restriction mechanism"
+Class: RULING in part, on what is set 1: the RESTRICTION MECHANISM (a program states what it may compile into; past
+it, a compile error) is the set-1 part of size-policy. PROPOSAL (not ruled): the restriction is specified by TARGET
+(pure DFA for a SIMD DFA engine on CPU, perhaps GPU) rather than by remedy. LEAN: pure DFA is the most
+straightforward for that target. NOT ruled: which remedies (lockstep, lazy DFA, construction fixes, estimate,
+warning, budget) exist, and which targets admit which; the manager's silent-lockstep lean is NOT adopted (lockstep
+changes the machine a target receives). Related: vm-scope (same entry family: the VM is one more thing a restriction
+allows); POSTFACT's "any DFA consumer, e.g. a GPU" long view; [BITSTREAM-GPU] (Boonies).
+The manager's readings (to test at the next fold): (1) vm-scope and size-policy are ONE mechanism: a program's
+restriction names what it may compile into, and the VM opt-in is one value of it; (2) the restriction is checked at
+compile time against each piece and refuses with the piece, the reason and the ways out; (3) a target restriction
+can be narrower than "a DFA": a SIMD DFA engine prefers few states and small tables (hand-worked, no run), so a
+target may carry its own size limit, and lockstep (k machines run side by side) is a target question, not a silent
+build choice.

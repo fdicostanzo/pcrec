@@ -1551,3 +1551,16 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   origin not kind decides evaluation point, both RUN; filed; P-55 to main as input to its r120. Next: building-blocks
   fold (zero, effects-capture, explicit-case cat 2) when the grouping questions settle; size-policy and VM-scope
   questions after main's r120 rulings.
+- 2026-12-01: r123 (one-critic re-check of graph_form_arch rev 1) filed, P-56: N1 (rev 1 decided minus-i-over-result)
+  FIX-NOW, accepted by main. Reading routed from main (r122 RULING-5): "open" covers `file` (recorded, told to
+  owner). Main ACCEPTED graph_form_arch.md at rev 2 (main 7a172e979); the design step needs Frank's go; main asks
+  him lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text. Mine: vm-scope, size-policy (with
+  the cap behaviour), unused-definition-error.
+
+## 2026-12-01 — owner back; vm-scope ruled
+- vm-scope: WIDE (record entry "vm-scope: wide"): the program specifies whether it may compile into the VM; the
+  default (not allowed) is his lean, held loosely. Not folded: next fold moves vm-engine to category 2 for the
+  predicate side (manager's reading 1). Next question: size-policy.
+- size-policy answered (record "size-policy answered by its motivation"): the restriction mechanism is set 1;
+  restriction by TARGET (SIMD/GPU DFA) a proposal; my silent-lockstep lean not adopted. P-57 to main (vm-scope +
+  size-policy; answers r123 N4). Next: unused-definition-error.
