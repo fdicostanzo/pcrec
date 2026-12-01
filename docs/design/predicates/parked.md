@@ -141,13 +141,13 @@ Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### Capability opt-ins declared in the source   [parked/ideas/capability-optins]   parked 2026-11-19
-Opt-ins declared in the source (`@options(...)`, a placeholder) for capabilities outside plain regex.
+Opt-ins declared in the source (`options.on(...)`, a placeholder) for capabilities outside plain regex.
 Trigger: the atomic discussion (item 19), or the first build step that has to say how an opt-in is given.
 Source: the ideas file item 20 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### Building patterns without rx literals   [parked/ideas/rx-module]   parked 2026-11-19
-An `rx` module of named pattern constructs and a sequence operator; its parts the owner ruled are core/patterns/sequence and lib/rx.
+An `x` module of named pattern constructs and a sequence operator; its parts the owner ruled are core/patterns/sequence and lib/rx.
 see: core/patterns/sequence lib/rx/repeat lib/rx/classes
 Trigger: none recorded in the ideas file (the item names its next step, a design note then the owner, not a trigger).
 Source: the ideas file item 21 (its whole text in the details entry); the owner's request in the record.
@@ -163,10 +163,10 @@ modes: n/a (parked: the idea; the core piece is the table)
 
 ### One severity-by-selector table for the warning controls   [parked/ideas/severity-table]   parked 2026-11-19
 One table of severity by selector for the three warning controls.
-Trigger: the next design step on warnings or on `@options` (item 20), or any build of one of the three controls,
+Trigger: the next design step on warnings or on `options.on` (item 20), or any build of one of the three controls,
   whichever comes first.
 Source: the ideas file item 23 (its whole text in the details entry).
-- Its trigger has fired: the program options (lib/builtin/options) were a design step on `@options`. The table is
+- Its trigger has fired: the program options (lib/builtin/options) were a design step on `options.on`. The table is
   not made; its general form, one table of the file settings (what each governs, its reach, whether it crosses an
   import or a hole, its strength), is planned, this table its warning column.
 modes: n/a (parked: not in the language)
@@ -176,7 +176,7 @@ A list of the things a reader will get wrong unless told, for the user documenta
 Trigger: the first user documentation of the predicate language (docs/guide/ tier); until then the manager appends.
 Source: the ideas file item 24 (its whole text in the details entry).
 - A user's macro passes none of its argument's labels on unless its author writes the export list on the spot: his
-  pair, `hide(x) := /${x}/` (none) and `identity(x) := /${[(=) = x]}/` (all), match alike and export differently;
+  pair, `hide(x) := /${x}/` (none) and `identity(x) := /${[{*} = x]}/` (all), match alike and export differently;
   the provided library's convention covers provided bodies only (lib/convention/argument-labels).
 modes: n/a (parked: not in the language)
 
@@ -217,7 +217,7 @@ see: core/operators/bindings/label-omitted core/operators/bindings/call-forms co
 modes: n/a (parked: not in the language)
 
 ### A reference by the label mark, for users   [parked/ideas/reference-kind]   parked 2026-11-27
-A symbol naming a label the caller already has (`A(a=, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `=date` or `=(=year)`.
+A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `=date` or `=(=year)`.
 Trigger: a user macro that the declared reference (core/operators/bindings/reference) cannot write and the label mark can.
 Source: his label-kinds ruling and his param-reference ruling (the details entry).
 see: core/operators/bindings/label-kinds core/operators/bindings/reference core/holes/bare-condition/bound-condition
@@ -232,7 +232,7 @@ Trigger: the owner's answer to reference-example-checked, or the spelling step f
 Source: a critic round's general form, filed by the manager as a unification candidate (the details entry).
 see: core/labels/export/named-list core/operators/bindings/reference lib/convention/argument-labels core/operators/bindings/macro-types lib/planned/standard core/holes/bare-condition/bound-condition core/labels/rule/argument-place
 - Its members, each a piece today: the named list on a place (placed, declared at the place); the declared
-  reference (unplaced, declared in the head); the `(=)` convention (placed, interface "all"); macro-types' meaning
+  reference (unplaced, declared in the head); the `{*}` convention (placed, interface "all"); macro-types' meaning
   (ii) (an interface named by a binding's exports); the natives' reference kind (unplaced, by value); a bound
   condition's target, which the head supplies.
 - Under it argument-is-gate reads an undeclared interface as a gate named by the body's label; the four
@@ -267,7 +267,7 @@ An expression that chooses between two values at compile time by a test (whether
 Trigger: the owner wants ONE name for two forms one head cannot express (his `padded(blah)` and `padded(blah, 4)`), or a second split like padded_to.
 Source: his sketch on label-hole-full, `max = ((min & 0)? _ :(min?min:))`, and the repeat-head ruling (the details entry).
 - Its `?` `:` spelling meets the optional entry operator `?:` (core/conditions/form/optional-entry): a spelling for
-  the spellings review, if it is taken up. The test exists today (`@assert.some`); the choosing expression does not.
+  the spellings review, if it is taken up. The test exists today (`assert.nonempty`); the choosing expression does not.
 see: lib/rx/repeat lib/assert/assert core/conditions/form/optional-entry
 modes: n/a (parked: not in the language)
 
@@ -298,13 +298,13 @@ Source: the ideas file item 28 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### A compile-time assertion inside a definition   [parked/ideas/assert]   parked 2026-11-19
-`@assert` (a placeholder): a compile-time assertion inside a definition.
+`assert` (a placeholder): a compile-time assertion inside a definition.
 Trigger: the library discussion, or the second construct that needs an argument rule a signature cannot express.
 Source: the ideas file item 29 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### String-level manipulation of an rx, as graph manipulation   [parked/ideas/string-level-rx]   parked 2026-11-19
-`left(rx, 2)`, `\d + 1` on any rx: string operations as graph manipulation (phase two).
+`left_of(x, 2)`, `math.add(/\d/, 1)` on any rx: string operations as graph manipulation (phase two).
 see: lib/strings/left
 Trigger: phase two of the predicate build, or the first user program that needs a string function on a non-constant
   rx.
@@ -341,12 +341,12 @@ see: core/operators/bindings/macro-types
 modes: n/a (parked: not in the language)
 
 ### A pass-through mark in a macro's head   [parked/ideas/pass-through-mark]   parked 2026-11-23
-A parameter marked in the macro's head as passing its argument's labels on, in place of `[(=) = x]` on every spot.
+A parameter marked in the macro's head as passing its argument's labels on, in place of `[{*} = x]` on every spot.
 Trigger: the first user macro with two or more spots needing the list, or the spellings review.
 Source: a critic's unlock on the general form of core/principles/label-names-spot (the details entry).
 see: lib/convention/argument-labels parked/ideas/user-doc-traps
 - The general form: a name is visible where its spot is placed and listed. A mark in the head (a spelling such as
-  `(=)x`, a placeholder) is one opt-in per parameter in place of the list on each spot (list_of's three spots,
+  `{*}x`, a placeholder) is one opt-in per parameter in place of the list on each spot (list_of's three spots,
   padded_to), and makes `hide` and `identity` differ in the signature, not only in the body.
 modes: n/a (parked: not in the language)
 
@@ -358,7 +358,7 @@ see: lib/structural/capture lib/structural/capture/in-set core/filters/and core/
 - The fences the capture request needs today: none under a negation, none inside a set operator, none on an open
   `0` (ruled); none with a value left of `:`, none inside a group question, none in `when`'s test (readings).
 - A condition joined by `&` is already the general form (the manager's reading): `A & B` holds exactly when
-  `A & (0: B)` holds (core/filters/and), so the pattern filter is the special case; the effect is the stretch.
+  `A & ($0: B)` holds (core/filters/and), so the pattern filter is the special case; the effect is the stretch.
 modes: n/a (parked: not in the language)
 
 ### Number operations over a base given by a class   [parked/ideas/class-base]   parked 2026-11-19
@@ -367,8 +367,8 @@ Trigger: a user program needing hex or another base in arithmetic or a compariso
 Source: the ideas file item 35 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
-### `limited(rx, n)`: a length limit as a macro   [parked/ideas/limited]   parked 2026-11-19
-`limited(rx, n)` (a placeholder name): a length limit as a macro, composed with `padded` (his proposal).
+### `limited(x, n)`: a length limit as a macro   [parked/ideas/limited]   parked 2026-11-19
+`limited(x, n)` (a placeholder name): a length limit as a macro, composed with `padded` (his proposal).
 see: lib/modifiers/limited
 Trigger: the library's macro list being specified; not before (his direction: no deep dives into one macro).
 Source: the ideas file item 36 (its whole text in the details entry).
@@ -475,7 +475,7 @@ modes: n/a (parked: not in the language)
 A plain read through a loop around an alternation reads the branch of the last pass (`n.d`, the `d` that pass set), in place of the compile error.
 Trigger: a token loop that wants the last item's value.
 Source: the record, branch-in-loop ("error for now. Ambiguous"); "for now" is his; parked with its run.
-- Its run, the model's switch LOOPALT114 (`[n = rx.repeat([a = /(?<d>\d)/] | [b = /x(?<d>\d)/], min = 1, max = _)] & (n.d: < 5)`): WHOLE `x73` HOLDS, `3x7` FAILS / SEARCHED `x7 3x7 x73` `3`@3 / FIND-ALL `x73 3x7 x12` [`x73`@0, `3`@4, `x12`@8].
+- Its run, the model's switch LOOPALT114 (`[n = rx.repeat([a = /(?<d>\d)/] | [b = /x(?<d>\d)/], min := 1, max := _)] & (n.d: < 5)`): WHOLE `x73` HOLDS, `3x7` FAILS / SEARCHED `x7 3x7 x73` `3`@3 / FIND-ALL `x73 3x7 x12` [`x73`@0, `3`@4, `x12`@8].
 see: core/labels/rule/one-path
 modes: n/a (parked: not in the language)
 
@@ -484,7 +484,7 @@ A chain of label settings, `[a = b = A]`, gives ONE level two names (`a.h` and `
 Trigger: his words, "Drop chain until we find a use case"; what alone stays parked (the manager's reading): a program whose OWN text needs two names for one level, which a binding (two levels) cannot give; a name on each side of one level is in force (core/labels/rule/gates).
 Source: chain-setting, ruled "yes that's exactly it", then dropped the same day by symbol-two-names (the details entry).
 see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
-- Its one use was a body keeping its own name beside a symbol (`B(a=) := [_t = a = digit] & (_t: 6)`, his);
+- Its one use was a body keeping its own name beside a symbol (`B(->a) := [_t = a = digit] & (_t: 6)`, his);
   symbol-two-names gives the body its own name, so the use is gone. No printed program uses the chain.
 - The ruled meaning, kept with it: one level, two names; over `[z = [a = b = [x = B]]]`, his words: "z.x has two
   paths but its unambiguous" (the two names make no second path for one-path: a manager's reading).
@@ -495,7 +495,7 @@ A parameter declared to receive a label's array of settings, `B(@x) := ...`, cal
 Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads
-- Today the array is a use: a body reads `@n` of a label reference (`anysmall(=n) := some(@n, < 5)`).
+- Today the array is a use: a body reads `@n` of a label reference (`anysmall(<-n) := some(@n, < 5)`).
 modes: n/a (parked: not in the language)
 
 ### A general value mapping   [parked/ideas/value-mapping]   parked 2026-12-01
@@ -507,7 +507,7 @@ see: core/values/metadata core/modules/map lib/modifiers/month-numbered
 modes: n/a (parked: not in the language)
 
 ### A value handed to the caller   [parked/ideas/value-capture]   parked 2026-12-01
-A "value capture": the caller receives a computed value, such as `month.index`, not a span of the subject (a placeholder spelling, `capture(month = month.index)`).
+A "value capture": the caller receives a computed value, such as `month.index`, not a span of the subject (a placeholder spelling, `capture(month := month.index)`).
 Trigger: a caller needing a value that is not the matched text.
 Source: the manager's answer to his month-map discussion, parked with it (the details entry); a new result kind for main's match API.
 see: lib/structural/capture core/values/metadata
