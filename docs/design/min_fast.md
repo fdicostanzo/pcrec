@@ -54,7 +54,7 @@ Below the trigger (`.claude/skills/pcrec-architect/SKILL.md` §2, §5 last part)
      - The second term is [Val12]'s refinement bound.
      - Rev 0 stated two different bounds (O(m log n) and O(n + m log m)); this one replaces both.
    - Measurable form [r128 COMPLEXITY-3], three parts:
-     - (a) On the witnesses below, the whole compile is under 1 s CPU, where the base takes 15-20 s. The B/new ratio is at least 50x.
+     - (a) On the witnesses below, the whole compile is under 1 s CPU, where the base takes 13.6-20.8 s. The B/new ratio is at least 50x (measured 270-415x).
      - (b) The minimizer's own perf self-samples grow at most ~9x per 8x of n. That is n log n: COMPLEXITY-4 measured 5.7-8.9x, against 64x for quadratic.
      - (c) The share form is pinned to B2: minimization's self share falls from 98% to under 15% of the compile on B2's tree (measured 8.1-12.1% on the prototype). [REFINE-BY-PRIM] RAISES that share (17-20% measured), because it shrinks the denominator, so the share is not a criterion after it.
 3. **One partition-refinement primitive** [r128 rulings, COMPLEXITY-5].
@@ -68,7 +68,7 @@ Below the trigger (`.claude/skills/pcrec-architect/SKILL.md` §2, §5 last part)
    - Measurable form: the primitive's input names transitions as (tail, LABEL, head), with the label an opaque int the caller interns. Adding op lists changes only how minimize.c interns labels, and zero lines in the primitive.
 5. **Each slow phase gets a compile-time witness.**
    - Who: Frank 2026-11-13; source [r128 READINESS-1]: plan.md row [DFA-MIN-FAST] body.
-   - Measurable form: a tests/resource section that FAILS on the base code and passes on the new code with at least 10x headroom each way. It is load-guarded like its neighbours. Its reach proof (S-b) also fails it, with at least 6x margin.
+   - Measurable form: a tests/resource section that FAILS on the base code and passes on the new code with at least 10x headroom each way. It is load-guarded like its neighbours. Its reach proof (S-b) also fails it: by 5.7x and 8.6x on the two rows, and the section reds on either.
 
 Non-goals:
 - minimizing island machines (a mover: §"Unlocks");
@@ -429,9 +429,16 @@ Each row's verdict is read as DETECTED. `REACH_ONLY=1` is additionally run for S
 
 | witness | flags | base (Moore) CPU | prototype CPU | S-b plant CPU | bound | reach probe |
 |---|---|---|---|---|---|---|
-@@WITNESS_ROWS@@
+| `[a-z]{0,30000}` | `--engine=dfa` | 20.76 s | 0.05 s | 8.64 s | 1 s CPU | `RX_ENGINE_SEL "forced"` (no `rx_forward_next_state`: scan edge collapsed the chain) |
+| `(?:a|b){1,30000}` | `--engine=dfa` | 13.60 s | 0.05 s | 5.66 s | 1 s CPU | `RX_ENGINE_SEL "forced"` |
+| `(?:get|post|put|delete|patch){1,1000}` reverse machine MERGES (28,001 -> 26,001 at k=2000) | `--engine=dfa` | 1.84 s (rev 0, auto, k=1000) | 0.36 s (rev 0) | | none: see below | |
+
+Medians of 3 (`docs/design/min_fast/wit_r1.tsv`, its header has the command; load 2.5-3.6). At 16384 (rev 0's size) S-b took only 1.71-1.80 s on `(?:a|b)`, the 1.85x margin r128 flagged.
 
 - **The bound is 1 s CPU**, Frank's "at least under a second".
+  - The fixed code is 20x under it on both rows (0.05 s), so even ubuntubudu's 2.6x slower core leaves about 7.7x.
+  - Moore is 13.6-20.8x over it.
+  - The S-b plant is 5.7x over it on `(?:a|b)` and 8.6x over it on `[a-z]`. The SECTION reds if either row fails, so S-b's reach margin is the larger one, 8.6x. That holds even on a box 2x faster single-core than the 7700X, which is the case r128 READINESS-3 raised.
   - It is not a growth ratio. Post-fix compiles of 20-70 ms are dominated by process start and page faults, so a doubling ratio is noise. An absolute CPU bound under the load guard is what the section already trusts.
   - Unmeasured default label: none needed; the bound is the owner's sentence.
 - **`--engine=dfa`** keeps the witness from drifting to the VM. Auto abandons the DFA past `--max-auto-dfa-elems` (census NP-3).
@@ -444,7 +451,46 @@ Each row's verdict is read as DETECTED. `REACH_ONLY=1` is additionally run for S
 
 ## Budgets, re-timed [r128 READINESS-2]
 
-@@BUDGETS@@
+Rev 0 said: lower both budgets to "~3x the slowest legitimate case" (~0.2-0.3 s). That would red the suite. The slowest K7 cells are already ~0.29-0.43 s, and they are not minimization: they are the auto route's budget fallback. Rev 1 re-timed EVERY cell under each budget, on a build of today's tree and on the B1+B2 prototype.
+
+**Command.** A timing wrapper (`twrap.sh`: `/usr/bin/time -f '%U %S %x'` around `TWRAP_REAL`, appending the CPU and argv to a log) is passed as `PCREC`:
+- `PCREC=$S/bin/twrap.sh bash tests/resource/run_resource_tests.sh`, under `scripts/boxlock run --label minfast2-retime`;
+- once with `TWRAP_REAL=build/pcrec` (this worktree, `nice make -j2`, tree d8fb0df66), and once with `TWRAP_REAL=$S/probe/pcrec_vl` (`mkprobe.sh` against the same build);
+- the REFCAP cell is built inside the script from sources, so the wrapper does not see it. It was timed separately: the same `gcc -O1 -DPCREC_MAX_EMIT_BYTES=100000` build of the tree's sources, and of the sources with the prototype's minimize.c.
+
+**Results.**
+- Both runs: 42 PASS, `checks failed: 0`, `checks inconclusive: 0`.
+- Load 2.1-4.2 (16 cores).
+- Every call is in `docs/design/min_fast/retime_r1.tsv`, with its budget.
+
+| budget | cells | slowest today (Moore) | slowest after (prototype) | which cell is slowest after |
+|---|---|---|---|---|
+| K7_CPU (45 s) | 33: Section 1's 11 shapes, k59premul, sizecap-default x3, opt42-tripwire, pfdrop x12, wording x2, auto fallback, wording state-cap, sizecap-fprefilter (REFCAP) | 20.45 s `[a-z]{0,30000}` | **0.43 s** `a{65535} --engine=dfa` (the wording cell; it was 0.43 s today too: it is not minimization) | then 0.28 s `a{65535}`, `a{20000}` (auto fallback); every minimization cell is 0.02-0.12 s |
+| SIZECAP_CPU (180 s) | 4: size_moved rows 1-2, refusal + `--max-emit-bytes` raise | 13.55 s | **0.11 s** `(?:[a-z][0-9]){1,13000}` (refusal path) | |
+| REFCAP cell (under K7_CPU) | 1 | 2.14 s (3 runs: 2.13-2.15) | 0.02 s | |
+
+Not under either budget, and not changed: the two k67 cells (`K67_CPU`, 0.12-0.20 s both sides), and the four enomem cells (wall `K7_SECS` only).
+
+**The decisions.** None of them fires the STOP rule: each lowered budget holds with a wide margin on every cell.
+
+- **K7_CPU: 45 s -> 10 s** in B2, the SAME commit as the new minimizer. Under Moore, 10 s would red five cells (`[a-z]{0,30000}`, `a{0,25000}` and three `(a|b){1,30000}` deny-flag cells).
+  - 10 s is the file's own revisit target: "SHOULD COME BACK DOWN to ~10 s, which is what the construction side alone would need" (`run_resource_tests.sh:104-105`).
+  - Margin over the slowest cell after (0.43 s):
+    - 23x on the dev box;
+    - about 9x on ubuntubudu (0.43 s x 2.6 = 1.1 s);
+    - still about 4x under the >2x `make -j12` inflation the header records.
+    That is above the file's ~3x convention on the slowest box the suite runs on. The CI runner is unmeasured; 10 s tolerates a runner 8x slower than the 7700X before the convention is breached.
+  - K7_CPU stays a RUNAWAY ceiling (Section 1's feature under test), not a performance budget. The performance assertion is the new witness section's.
+- **SIZECAP_CPU (180 s) and SIZECAP_SECS: DELETED.** Its loop uses K7_CPU/K7_SECS again.
+  - The separate budget exists for one reason, recorded in its [SIZECAP-CPU] comment (`run_resource_tests.sh:431-476`): row 1's refusal path does "two minimizations, not one", and that is Moore's cost.
+  - After B2 the slowest of its four cells is 0.11 s: 90x under 10 s on the dev box, and about 35x on ubuntubudu.
+  - The comment's own scoping argument ("The fix is scoped to this loop rather than raising K7_CPU itself") is moot once the shared budget is lower than the special one was.
+  - Deleting a special case is the benefit; that comment block moves to the file's history as the record of why it existed.
+- **Readers of the two numbers**, found by `grep -rn "K7_CPU\|SIZECAP_CPU\|45s\|45 s" tests/resource tests/lib docs/testing.md`. B2 updates every one:
+  - `run_resource_tests.sh`: the header usage lines :51-53, the K7_CPU comment :92-105 (rewritten with this measurement), the [SIZECAP-CPU] block :431-476, and the REFCAP cell's margin comment :1070-1100 (its "3.99x to 24.6x" becomes this cell's 0.02 s against 10 s);
+  - `tests/lib/load_guard.sh` :7 and :33;
+  - `docs/testing.md` :3292 ("45s compile-CPU cap"), :3301 and :3337.
+- **K7_SECS (120 s wall) and K7_MEM are unchanged.** They were not set by minimization.
 
 ## Build units (in order; each its own commit set, each gated alone)
 
