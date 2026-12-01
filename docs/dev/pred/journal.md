@@ -1570,3 +1570,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - unused-definition-error RULED (an error; libraries checked; P-58). restriction-targets RULED (both; targets are
   bundles of switches; his amendment: switches override a bundle either way). Fold list grows: vm-scope,
   size-policy, unused-definition-error, restriction-targets (building_blocks + core).
+- r125 (gfdesign-pred) back: 15 findings, all ACCEPTED (FIX-NOW F1-F4, F6-F12; DOC F5, F13, F14; NOTED F15). Filed
+  with critic files and models; P-61 to main. Owner questions queued: F4 (iii) (mark of a case-free class under an
+  inline flag), F12 (the mark `(?^)` writes). plan-lint PL14 caught two plan line citations in the filed texts; fixed.

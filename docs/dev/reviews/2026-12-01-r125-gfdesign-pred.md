@@ -243,7 +243,7 @@ unasked): PCRE's `(?^)` reset clears `caseless` in literal text. Which mark does
 Fix: complete the REQ-OPEN list and give each item a site.
 
 ### F14 (DOC; doc; ruling RULING-6) The charter quote is cut at the clause the reading disputes
-:224 quotes [ENG-LOOK] as "DROPPED (superset) and resolved ...". The source (plan.md:1006 at ea003384b, verified) is
+:224 quotes [ENG-LOOK] as "DROPPED (superset) and resolved ...". The source (plan.md row [ENG-LOOK] at ea003384b, verified) is
 "DROPPED (superset — sound for end-finding) and resolved in the reverse pass or by the VM". Quote it whole and say
 the reading corrects "sound for end-finding" for a forward DFA host under leftmost-first. Nits (text): D196 add. 2's
 lowercase "declared" and its continuing ", each oracle-tested"; :280 calls D193's "Revisit-when" line a "Gate".
