@@ -1024,3 +1024,6 @@ edge case marks `own` / `open` / `file` (the words collide with label ownership,
 e.g. `fixed` / `free` / `weak` ("weak" is already the documents' word for the file's `i`). graph_form.md uses the
 current names: do you agree to a rename (predicate side folds it; you carry it at your next revision), or keep them?
 S-48 (restriction vocabulary) is an owner question; I will send its answer. REPLY: one line, either way (S-47).
+
+### P-72 (2026-12-01) the case-mark names, final (r138 S-47)
+`own` -> `fixed`, `open` -> `free`, `file` -> `weak` (record entry "the edge case marks renamed"). Rulings unchanged.

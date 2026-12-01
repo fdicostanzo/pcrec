@@ -14206,3 +14206,14 @@ The paren-caret-mark entry's reading wrote "two literals concatenated (e.g. `/(?
 spelling a placeholder)". The documents rule juxtaposition out (core/patterns/sequence: "There is one sequence
 operator ...; juxtaposition is not used"). Corrected reading: `/(?-i)a/ SEQ /b/` (the sequence mark itself a
 placeholder, sequence-mark). Told to the owner with the r138 results.
+
+### 2026-12-01 MANAGER — the edge case marks renamed (r138 S-47): `own` -> `fixed`, `open` -> `free`, `file` -> `weak`; no owner words
+tags: core/holes/flags core/filters/and
+The case-mark names collided with other words of the documents (label ownership, a piece status, program and library
+files). Internal vocabulary, not language syntax: the manager's call. New names: `fixed` (the pattern's own flag set
+its case; an outer explicit flag cannot change it), `free` (nothing set it), `weak` (case only from the file's weak
+`i`; "weak" is already the documents' word for it). Every 2026-11-30 / 12-01 entry that says `own` / `open` / `file`
+for a mark reads with these names; the rulings are unchanged (and-edge-mark: a letter made by `&` is `fixed` if
+either side's is `fixed`; case-free-class-mark: `fixed` only if the flag changes the set; paren-caret-mark: `fixed`;
+"open covers file": an explicit flag at a place reaches `free` and `weak` edges). Main agreed (P-71 reply) and carries
+the names at graph_form.md's next revision and in U8's code.
