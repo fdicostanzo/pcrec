@@ -1610,3 +1610,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Owner requested a SYNTAX consistency review (record entry). r138 (from main) launched: coordinator crit-predsyntax
   (opus), subject the documents at 5070662899 + record entries after the last fold; lenses inventory, exception
   hunt, general form, ruling; denylist the r117 draft.
+- r138 syntax review back and ruled (58 items; 31 owner questions under G1-G6, asked rule first); filed; P-71
+  (S-47 case-mark rename asked of main). Lesson: run pred_doc_lint after every record append (two bad tags lines
+  went red unnoticed: S-58).
