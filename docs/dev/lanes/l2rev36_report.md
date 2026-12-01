@@ -6,6 +6,8 @@ Lane l2rev36, opus, 2026-12-01. Branch `lane/l2rev36`, cut from main `9753d0e8f`
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 STATE: done. Rev 3.6 is committed on `lane/l2rev36`. Rulings file `docs/dev/lanes/l2rev36_rulings.md`: empty when I
 re-read it before each commit and before this report, so the last R-n applied is **none**. No runs are owed. Next, as
 r131 ruled: ONE readiness critic on the changed L2 text (cells, routes, census columns), then the build (the owner's go is
