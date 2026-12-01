@@ -11,14 +11,18 @@
 # WHAT SEES IT: tests/utfcheck's LB table (rx_VALID_LB vs
 # PCRE2_INFO_MAXLOOKBEHIND per pattern) and the `lb` set's refuse/answer
 # pairs at startpos LB and LB + 1.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored (review r124 V3-7): the one remaining raise is at the end
+# of the judging walk (lj_walk's JF_LOOK arm), at parse and at postresolve; the
+# reach (?<=..)b still reads LB 2.
 SAB_ID="S413-utf-lb-lookbehind-not-raised"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="utfcheck"
 SAB_DESC="a multi-character lookbehind no longer raises the LB fact at parse time, so <prefix>_valid_upto steps back too little and -futf-check misses ill-formed bytes in the lookbehind's window that PCRE2_UTF refuses"
-SAB_DOC_FIGURE="docs/design/utf_valid_design.md §1.4 (LB = max_lookbehind, measured on 10.46). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S413"
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): (?<=..)b under -e utf8 -futf-check no longer defines rx_VALID_LB 2. The matrix figure is owed at the slot.'
 SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c" --pattern "(?<=..)b" && grep -qF "#define rx_VALID_LB 2" "$REACH_TMP/o.c" && echo REACH-LB2'
 SAB_REACH_EXPECT="REACH-LB2"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        la_lb_raise(cx, w, info.nbr);'
-SAB_AFTER='        /* SABOTAGE S413 */'
+SAB_BEFORE='                la_lb_raise(j->cx, w, nbr);'
+SAB_AFTER='                /* SABOTAGE S413 */'

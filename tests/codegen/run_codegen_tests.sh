@@ -1608,7 +1608,9 @@ fi
 # (tests/recursion/inlookaround.rxt's cell): since variable lookbehind a wrong
 # `cwmin` no longer REFUSES it, it opens the pair (cwmin != cwmax) and the branch
 # VARIES -- same answers, TWO back-step sites (nearest + far) instead of the
-# one it declares. That count is S-U10's detector. SEVEN/NINE became TEN.
+# one it declares. That count was S-U10's detector; S-U10 RETIRED at
+# [VLOOKBEHIND] stage 2 with the cwmin fixpoint it planted (vlookbehind.md
+# §6.2.1: a call in a lookbehind reads the group table). SEVEN/NINE became TEN.
 # [VLOOKBEHIND] the candidate step's own EXACT guard (vlookbehind.md §7, W14
 # plant (i)): `residlbrange` and its `-e utf8` twin are the only fixtures
 # that declare `fwd_step`, and its per-site count there is the plant's one

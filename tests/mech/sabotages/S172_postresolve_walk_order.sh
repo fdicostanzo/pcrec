@@ -9,6 +9,13 @@
 # FIRST -- which is what module `lookaround`'s parse hook would have done for a
 # call-free body, and what every other diagnostic in this compiler does.
 #
+# [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.7, [vlb4 RDY-4]): ascending is
+# libpcre2's order for lookbehinds no walk meets; a lookbehind met inside
+# another's walk (nested in it, or in a group its length reads) is judged
+# THERE, by the judging walk (§6.2.2), and the pass's later visit of it is a
+# no-op. This row's witnesses are two non-nested lookbehinds, which tells pass
+# order from the in-walk judging that S3707 (SV16) plants. Anchor unchanged.
+#
 # WALK ORDER IS NOT THAT ORDER AND IS NOT CLOSE TO IT. A flat concatenation is
 # LEFT-NESTED, so a spine walk reaches the RIGHTMOST element first; an unsorted
 # pass blames the LAST offending lookbehind in the pattern. The sabotage is the
