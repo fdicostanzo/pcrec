@@ -7,14 +7,18 @@ report this file replaces is in git history (`git show c44649a69:docs/dev/lanes/
 
 ## STATE AT HANDOFF
 
-- **Last R-n applied: R-1** (`vlbbuild_rulings.md`: the sabotage range S3693-S3712; V7
-  is the manager's). Re-read at every checkpoint; nothing after R-1.
+- **Last R-n applied: R-2** (`vlbbuild_rulings.md`: R-1 the sabotage range S3693-S3712 and
+  V7 is the manager's; R-2 merge and wire the vlbd27 cells). Re-read at every checkpoint;
+  nothing after R-2.
 - **OWED: none** from this lane. Cloud runs dispatched as the last act (CLOUD RUNS
   below); their verdicts are the manager's to read.
 - **V7 (the D27 stage-0 author): chartered by the manager.** Per R-1 the branch lands
   only after V7's cells are merged and green against it.
-- **lb-budget: side A** as answered (no cap). The k = 20 and k = 2000 doubling chains
-  compile and match; k = 2001 compiles too (a stated pcrec-only accept, `budget` class
+- **lb-budget: side A** as answered (no cap). The k = 20 doubling chain compiles and
+  matches; k = 2000 and k = 2001 pass the lookbehind judgment and compile with the emit
+  caps raised (gate 10 (a)), but **their matchers do NOT run at default settings** (R-2
+  section, HELD: 3.7 MB of emitted C, refused by the default size cap, and gcc -O1 does not
+  finish inside 300 s of CPU). k = 2001 is a stated pcrec-only accept (a stated pcrec-only accept, `budget` class
   in gate 3).
 - **For the manager, the three things to read first:**
   1. **A FLAGGED MOVER (judged inside the predicted class, toward libpcre2):**
@@ -113,7 +117,7 @@ lbsweep); one flagged mover, judged predicted (STATE item 1); no slowdown.
 | gate (§6.2.6) | instrument | result |
 |---|---|---|
 | 1 cells | run_lookaround_diff.sh §8 (a), `vlb2_cells.py` | byte 129,408 / utf8 4,770 / utf8-invalid 261 cells over 195 patterns, all agree with libpcre2 10.46 (floors 128,113 / 4,722 / 258; population pin `byte=96 utf8=90 utf8-invalid=9 dropped=1`) |
-| 2 identity | run_recursion_identity.sh | PENDING-ID1 |
+| 2 identity | run_recursion_identity.sh, both pins at base 8ff7e28c9 | (B) whole-file 0 differing and (A) program region 0 differing on all four axes (default 4912 same, vm 4913, noprefilter 4912, nocaptures 4912); linkage 4914 same; positive control and elision PASS. The only FAILs are the 2 predicted acceptances `(a)(?<=\1)x` and `(a\|bc)(?<=\1)x` (refused by base, compiled here) on each of the four axes; newly refused 0. FILEPIN and ABASEPIN self-pinned to 60e2078b8 (last src commit) with a history clause; the landing re-pins to the merge |
 | 3 accept set | `vlb_accept.py`, §6 | `total=472 both=255 divergent=31 pcre2only=4 bad=0`; `lb=255 ceil0=3 budget=1 pcre2bug=2 refuse=bound:61,callout:2,cap:6,ceiling:9,dup:9,reentry:33,resolve:6,s1:50`; every divergent and pcre2only cell is a stated class (§6.2.5 sweep: branch reset unbuilt, the pcre2bug DEFINE cells, G4 `ceil0`, the zw-ref cells, `${v}`, verbs, the G5/DC-3 offset classes, resolution @7 vs @8) |
 | 7 refusals | tests/reject | GREEN, 290 / 128 / 0 / 156 (gated 115 -> 156, controls 127 -> 128) |
 | 8 facts | §8 (b) | `(a\|bc)\1$` and `(a\|bc)(?<=\1)\1$` both `RX_END_WINDOW "none"` |
@@ -138,6 +142,79 @@ graph.
   K127 scan): filler_800 main 2.9 s, branch 2.2 s; filler_1600 main 10.8 s, branch
   6.6 s; chain_1000 main 145 s, branch 139 s.
 - The bound the manager rules for gate 10 (c) is open; these are the figures.
+
+## R-2: THE D27 CELLS (vlbd27, 640861c6e)
+
+Merged alone (`git merge vlbd27`, clean, 263c0f0bf), wired by the default corpus walk beside the
+sibling `d27/` files (answers ride test-corpus; README.md and tests/lookaround/CLAUDE.md say
+so). No EXPECTED value was changed.
+
+- **Harness:** `vlb2_match.rxt` + `vlb2_refuse.rxt`: 751 cases passed, 0 failed, after the
+  hold below (the first run was 751 passed / 17 failed, all 17 in the five held blocks).
+- **The author's own checker** (`vlb2_gen.py` against this build, in a scratch copy; it
+  regenerated both `.rxt` files byte-identically): match 508 hold, 10 n/a-startpos, 17 not
+  (the held five); perr 93 hold, 7 latent (`(?|`), 7 not (the DISPUTED shape/offset cells
+  below, which `make test` cannot see: `perr` checks only that pcrec exits 1); the 8
+  `--count-groups` rows all hold.
+- **HELD, for the manager's ruling (not an answer change; a size limit):** the five chain
+  blocks D(2000), D(2001), D(5000), S(2000), S(2001) (17 cases) moved verbatim to
+  `tests/known_fail/vlb2_chain_emit_size.rxt` (the known-fail ratchet: still failing,
+  expected). Stage 2's judgment accepts each one. The whole compile does not produce a usable matcher: at
+  default settings pcrec refuses each with "pattern too large" (2.3 to 9.3 MB of
+  emitted C against the 500,000-byte cap). With the caps raised, gcc -O1 does not finish
+  inside 300 s of CPU (measured; D45 budget 10 s). The extract (§5 class 6, "`D(2000)`,
+  `D(2001)` and `D(5000)` compile ... with correct answers") and the lb-budget answer
+  ("k=2000 compiles and matches correctly") promise more than the pipeline delivers.
+  Main refused all five too (the stage-1 backreference sentence), so no
+  libpcre2-compiled pattern lost an answer. S(2000) and D(2000) are libpcre2-compiled patterns
+  pcrec still refuses, now for size. A K number and owning row are the manager's to assign
+  (the emitted matcher is linear in the chain; it is the K158/K161/K162 growth family).
+- **DISPUTED (7 perr cells; shape/offset tags only, so `make test` is green on them):**
+  - R077 `(${v})(?<=\1)x` and R079 `(${v})(?<=(?1))x`: the cells say @5, pcrec says @6. Extract
+    §2: "A lookbehind is refused (at the lookbehind's own offset)". The lookbehind opens at
+    6; 5 is the group's `)`.
+  - R102 `(?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)`: the cell says @0, pcrec says @20. Extract §5
+    class 5: "pcrec refuses both (shape 7, unbounded, at the inner lookbehind's offset)". The
+    inner lookbehind is at 20.
+  - R097 `(?<=\1b+)(c(?<=\1))x`: the offset @11 agrees; the cell's shape is unbounded, and pcrec
+    says contains-it. The lookbehind at 11 reaches group 1, which contains it. Extract §2:
+    "These cells promise the OFFSET. When one lookbehind has two faults of its own, the
+    SHAPE it reports is not promised", and §6: "§2's last paragraph promises their OFFSET
+    (not the shape)".
+  - R105 `(a)(?<=\2)x`, R106 `(a)(?<=\g{3})x`, R107 `(?<=\k<nope>)x`: the cells take libpcre2's
+    err-115 offset (@8, @11, @7). pcrec gives its standing reference error at the start
+    of the escape (@7, @7, @4), the same offset it gives outside a lookbehind (`(a)\2x`
+    @3). Extract §2: "A reference to a group that does not exist reports the reference
+    error, not a lookbehind refusal". No offset is promised, and pattern_language.md §7.3¶3
+    owns that error.
+- **The author's findings, settled or listed:**
+  1. A `perr` cannot pin shape or offset. **SPEC GAP** (rxt_format.md §1.5¶6). Today the
+     shape/offset promise is checked only by `vlb2_gen.py`, outside `make test`. The DISPUTED
+     cells above are exactly what that hides.
+  2. D142, whose UTF answer: **SETTLED** by match_api.md §9.4¶8 as it stands. pcrec reads the
+     real bytes under UTF too: `(?<=\ba{1,2})x` on `baax` from 3 is nomatch in both modes, and
+     `[3-4)` is libpcre2's UTF answer. The author's hand cell (nomatch) is right and passes.
+     No reference-specific sentence is needed; §9.4¶8 covers every lookbehind whose reach
+     exceeds LB.
+  3. The shape of `(?<=(?R))x`: **SETTLED** in pattern_language.md §7.4¶5a, which now says
+     it is refused with the contains-it sentence because the whole pattern contains every
+     lookbehind. The build says exactly that @0; `((?<=(?1))a)x` @1 is the same.
+  4. "unbounded" for a finite length over the ceiling: **SETTLED by the build.** R070
+     (cap) and R075 (ceiling, "more than 65535") hold.
+  5. The latent `(?|` cells' shape: **SPEC GAP**, owned by module `branch-reset`.
+     §7.4¶5c promises the refusal and not its sentence. This build's order-2 rule-table
+     stub has no sentence to give yet.
+  6. Invalid-UTF subjects cannot be written: **SPEC GAP** (rxt_format.md: a match cell
+     cannot state a typed bad-UTF error). Gate 1's `utf8-invalid` population (261 cells,
+     all agree with libpcre2) covers this mode outside the `.rxt` tier.
+  7. Alpha spellings taken from `--list-syntax`: no gap; all pass.
+  8. Forward-reference cells that never match: no gap. pattern_language.md §7.3¶4
+     (an unset group fails the reference) is the promise, and the loop-shaped positives pass.
+  - Also: 9 (a numbered reference to a duplicated name) is the spec's own §7.3¶6 example
+    and passes. 10 (size) is the HELD item. 11 (`features all`) is accepted by the harness.
+    12: about 260 new `# pcre2-only` marks rest on python `re`'s fixed-width lookbehind.
+    rxt_format.md §3¶3 asks for an upstream_issues.md entry for that divergence. That
+    file is the manager's, and the entry is OWED there, not by this lane.
 
 ## CHECKS AND PLANTS
 
