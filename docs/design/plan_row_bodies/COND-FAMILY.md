@@ -14017,3 +14017,20 @@ restriction allows, e.g. the VM) on REFERENCED elements only: already ruled 2026
 element that causes non-dfa behavior then it should error out" (lib/builtin/import: "A library element that needs
 more than the level the user asked for ... is a compile error naming the element"); checking it library-wide would
 make a pure-DFA program fail on a library with one unused VM export.
+
+### 2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden
+tags: core/principles/all-dfa parked/ideas/capability-optins lib/builtin/import
+Asked: restriction-targets (does a program state what it may compile into by single capability switches, by a named
+target, or both; the manager's lean: both, a target = a named bundle of switches plus limits, e.g. "simd-dfa" =
+fixed DFA only, a tight state limit, perhaps lockstep; a program names a target, switches, or both; "a switch can
+only ADD to what the target allows"; the refusal names the piece, what it needed, the target or switch that would
+allow it; set 1 builds the mechanism with the default (pure fixed DFA) and `vm`; each other target arrives with its
+engine, category 2). Example: JSONL as eight `&` operands, 17,474 states as one product, 461 summed in lockstep
+(measured, graph_form_findings.md); a hypothetical SIMD limit refuses the product; answers identical under every
+choice. His words, verbatim: "restriction-targets: agree with lean. Also bundle switches can be overwritten"
+Class: RULING (the lean), AMENDED by him: a program's switches OVERRIDE a target's bundle in either direction (turn a
+capability on OR off, change a limit), replacing the lean's "a switch can only add". ("overwritten" read as
+"overridden".) The manager's readings (to test at the next fold): (1) an override that the target's engine cannot
+carry out (e.g. `vm` on a target with no VM) is a compile error naming the target and the switch, not a silent
+widening of the target; (2) the spelling of targets and switches stays parked (parked/ideas/capability-optins);
+(3) per-definition restrictions (a library piece marked "needs the VM") remain a later question.

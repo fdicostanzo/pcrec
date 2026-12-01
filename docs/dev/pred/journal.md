@@ -1567,3 +1567,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - Main asked (P-53) for a predicate-needs review of its design docs/design/graph_form.md rev 0 (398cdf8c0): r125,
   coordinator crit-gfdesign-pred launched (opus, background; draft scratch crit-gfdesign-pred/review.md); main's
   blind r126 runs alongside; main rules after both. P-57 answers included as requirements.
+- unused-definition-error RULED (an error; libraries checked; P-58). restriction-targets RULED (both; targets are
+  bundles of switches; his amendment: switches override a bundle either way). Fold list grows: vm-scope,
+  size-policy, unused-definition-error, restriction-targets (building_blocks + core).
