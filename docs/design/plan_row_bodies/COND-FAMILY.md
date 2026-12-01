@@ -13971,3 +13971,29 @@ for category 2 (the opt-in a unit added later), vm-checker-call stays with it; (
 lean (`vm` an independent opt-in) is confirmed for the VM half; its spelling stays parked
 (parked/ideas/capability-optins); (3) size-policy's cap behaviour reads this: without the opt-in an overflow cannot
 fall back to the VM.
+
+### 2026-12-01 OWNER — size-policy answered by its motivation: a SIMD/GPU DFA target; "the important part is the restriction mechanism"
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: size-policy (what the language does when a piece's automaton passes the size cap; the seven remedies of
+graph_form_findings.md; the manager's lean: lockstep and construction fixes the build's silent choice, a compile error
+at the cap naming the piece, size, cap and ways out, a quiet VM fallback only when the program allowed the VM, lazy DFA
+its own opt-in, estimate/warning/budget category 2). Example `/(?:a|b)*a(?:a|b){20}/` (run, python `re`: WHOLE `a`
++ twenty `b` holds, twenty-one `b` fails; SEARCHED 23 characters at 0; FIND-ALL at 0 and 35). His words, verbatim:
+"size-policy: the motivation is that i want to eventually try and use a simd dfa engine to drive some of these
+searches. The simd dfa target is the cpu simd and perhaps eventually the GPU. I don't know how well choices impact that
+but I believe that pure dfa would be the most straightforward.
+Perhaps the restriction can be better specified to reflect the target. In that light, the important part is the
+restriction mechanism"
+Class: RULING in part, on what is set 1: the RESTRICTION MECHANISM (a program states what it may compile into; past
+it, a compile error) is the set-1 part of size-policy. PROPOSAL (not ruled): the restriction is specified by TARGET
+(pure DFA for a SIMD DFA engine on CPU, perhaps GPU) rather than by remedy. LEAN: pure DFA is the most
+straightforward for that target. NOT ruled: which remedies (lockstep, lazy DFA, construction fixes, estimate,
+warning, budget) exist, and which targets admit which; the manager's silent-lockstep lean is NOT adopted (lockstep
+changes the machine a target receives). Related: vm-scope (same entry family: the VM is one more thing a restriction
+allows); POSTFACT's "any DFA consumer, e.g. a GPU" long view; [BITSTREAM-GPU] (Boonies).
+The manager's readings (to test at the next fold): (1) vm-scope and size-policy are ONE mechanism: a program's
+restriction names what it may compile into, and the VM opt-in is one value of it; (2) the restriction is checked at
+compile time against each piece and refuses with the piece, the reason and the ways out; (3) a target restriction
+can be narrower than "a DFA": a SIMD DFA engine prefers few states and small tables (hand-worked, no run), so a
+target may carry its own size limit, and lockstep (k machines run side by side) is a target question, not a silent
+build choice.
