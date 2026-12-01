@@ -9707,7 +9707,7 @@ Text: `memfn/docs/responses.md` (lane/memfn-m7 tip).
 
 ### D164 addendum 6 — E2 is a ROW of the graph form's one lowering table (Frank, 2026-12-01, e2-placement: "agree with lean")
 - **Question** (docs/design/graph_form_arch.md, owner question e2-placement; framed both sides in docs/design/graph_form.md §6.4): is E2 (the forward trailing-lookahead lowering, ruled by addenda 1 and 3, designed as endmark.md §6 row E2, not built) a row of the one lowering table, or superseded by the lookaround product?
-- **Ruling:** a ROW, chosen PER ARTIFACT (addenda 4 and 5) for path-final bounded positive lookaheads, ahead of the product row. Its DFA column is the product's path-final case (no second DFA mechanism); its VM column is E1's  rewrite, whose pass ACTS on the row recorded on the node and never re-decides. What only this row gives VM artifacts: an exact prefilter, captures inside the lookahead reported directly, a longer required run. Built as graph_form.md's unit U4 when scheduled; independent of U3 except through the table.
+- **Ruling:** a ROW, chosen PER ARTIFACT (addenda 4 and 5) for path-final bounded positive lookaheads, ahead of the product row. Its DFA column is the product's path-final case (no second DFA mechanism); its VM column is E1's `A_ENDMARK` rewrite, whose pass ACTS on the row recorded on the node and never re-decides. What only this row gives VM artifacts: an exact prefilter, captures inside the lookahead reported directly, a longer required run. Built as graph_form.md's unit U4 when scheduled; independent of U3 except through the table.
 
 ## D165 — find-all state lives in a FIND-ALL ITERATOR: one fixed `rx_iter` with an inline aligned state buffer of DERIVED size S; one exported call per match (Frank, 2026-10-13, session 112)
 
