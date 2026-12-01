@@ -14318,3 +14318,21 @@ an expression, because two rulings forbid it: no juxtaposition (core/patterns/se
 hazard the concern points at: a line starting with `(`, `[` or `{` after a complete expression can continue it as a
 call, an index or a count (`x := f` then a line `[a = B]` reads `f[a = B]`). Not caused by this ruling; the
 statement-end rule is to be ASKED (statement-end).
+
+### 2026-12-01 OWNER PROPOSAL — the built-ins in a default namespace (`pcrec.import`, `pcrec.option`), imported locally with `(=) := pcrec`; perhaps for the naming step
+tags: core/operators/statements core/modules/all-symbols
+Context: after at-sign-roles (effects as calls standing alone) and the manager's note on statement boundaries. His
+words, verbatim: "Perhaps saved for naming but we might want to have a namespace for import, option, etc by default
+like sys.import or pcrec.import(). One could
+(=) := pcrec
+To import them locally"
+Class: PROPOSAL (he defers it: "Perhaps saved for naming"; `sys`/`pcrec` both his placeholders). Not applied. The
+manager's readings (for the naming step): (1) it replaces today's closed list of built-ins "reserved in CALL position
+only" (`import`, `enumerate`, `pattern`, `param`, `file_text`, `records`, `eval`, and the effects) by ONE predeclared
+name, the namespace, so no other word is reserved anywhere: it completes words-and-strings; (2) the namespace's name
+itself is then the language's one predeclared name (its bootstrap: `pcrec.import` cannot be imported); (3)
+`(=) := pcrec` is the existing all-symbols form (core/modules/all-symbols), whose ruled cost applies: with `(=)` "a
+reader cannot tell from the file alone whether a bare name is a label or an imported name" (r138 S-13); (4) a program
+that does not write `(=) := pcrec` spells every effect `pcrec.option(..)`, which also makes each effect statement
+visibly an effect (his ambiguity concern). Carried to the naming step with name-case-convention and
+counting-family-home (r138 G5).
