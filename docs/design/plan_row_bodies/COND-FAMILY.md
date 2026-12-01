@@ -14495,3 +14495,27 @@ Class: RULING (every row). Supersedes: the binding-list piece's "one form, two t
 the call shorthand (ruled 2026-11-19, now dropped by his ruling); `x=`, `=date`, `=(=year)`, `_=` spellings of
 argument-kinds/param-reference (the meanings stand). The spellings stay placeholders for the spellings pass
 (core/spellings/placeholders), now each with one meaning.
+
+### 2026-12-01 OWNER RULING — parentheses-transparent: adopt the whole set (parentheses only group; reference lists dropped; name lists in braces)
+tags: core/labels/export core/labels/export/arguments core/labels/export/export-list core/modules/binding-list core/modules/all-symbols core/modules/leave-out core/operators/bindings/reference core/principles/meaning-not-spelling
+Asked (r138 G6/S-18): bare parentheses group only, `(X)` is `X` everywhere (no label spot, no expression boundary);
+named rx-text groups unchanged; example quoted from the documents' runs: `identity(A) & (identity.h: <5)`, A :=
+`/(?<h>\d)/`: WHOLE `3` holds, `7` fails; SEARCHED `7 3` `3` at 2; FIND-ALL `3 7 4` `3` at 0, `4` at 4; today
+`identity((A))` is a compile error, adopted it gives the same answers. His question, verbatim: "parentheses-transparent:
+how would reference lists work wrt your last proposal." The manager showed the conflict (in one-equals, parentheses
+delimit name lists, where `(year)` and `year` differ) and proposed braces for name lists. His proposal, verbatim:
+"Consider: drop reference lists. With the reference, you can get at labels. It was a brittle relationship anyway."
+The manager agreed: a reference reaches labels by paths; the documents' run `[d = isodate] & R(d)`, `R(<-date) :=
+(date.year: < 2100)` (respelled from `R(=date)`): WHOLE `1999-01-02` holds, `2200-01-02` fails; SEARCHED
+`2200-01-02 1999-01-02` `1999-01-02` at 11; FIND-ALL `1999-01-02` at 0, `2024-05-06` at 22, the list form's answers.
+His question, verbatim: "Does that interfere with map construction?" The manager: no; the token after the closing
+brace decides (`:=` a binding list, `=` inside a label set an export list, else a map literal; a count only after an
+operand); one balanced-brace lookahead ("cover grammar"); `{y1 = year}` builds in a value position and takes apart
+in an export list, both reading "y1 is year"; `{year}` as a value and `{*}` as a value are compile errors.
+His words, verbatim: "parentheses-transparent: adopt whole set"
+Class: RULING. The set: (1) bare parentheses group only, everywhere; (2) reference LISTS dropped (`<-(year)`,
+`<-(y1 = year)`, the "reads only the listed names, bare" rule and the "label the head did not list" check removed;
+a reference `<-date` reads labels by path; an argument lacking a read path's label stays an error at the call);
+(3) name lists in braces: binding list `{l := left, right} := X`, every member `{*} := pcrec`, leaving one out
+`{*, _ := left} := X`, export list `[{year} = isodate]`. Supersedes param-reference lines 1-2 (the list form) and the
+corresponding rows of one-equals. Spellings remain placeholders.
