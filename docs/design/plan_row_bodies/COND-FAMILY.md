@@ -14661,3 +14661,19 @@ at the first `}` or counting braces lets a comment's text move where the hole en
 with end of line the slip is always the loud error; a one-line hole's comment goes on a named binding instead.
 His words, verbatim: "program-comments: # to end of line"
 Class: RULING (`#` to end of line only; ending at a hole's brace not adopted).
+
+### 2026-12-01 OWNER LEAN + IDEA — plus-quantifier-or-addition: `+` is the quantifier; arithmetic as calls (`math.add()`); crazy: `[]` delimiting math syntax
+tags: core/patterns/quantifiers core/values/arithmetic core/arrays/lift
+Asked (r138 S-4): (a) spacing decides (postfix attaches, binary spaced, else an error), (b) other marks for
+arithmetic, (c) keep the next-token rule; example (python3 -I re): `x\d+1` (quantifier) WHOLE `x51` holds, `x10`
+fails, SEARCHED `x51` `x51` at 0, FIND-ALL `x51 x10 x7` `x51` at 0; x then 1..10 (addition, numeric order, a reading)
+WHOLE `x51` fails, `x10` holds, SEARCHED `x51` `x5` at 0, FIND-ALL `x5` at 0, `x1` at 4, `x7` at 8; lean (a). His
+words, verbatim: "plus-quantifier-or-addition: using + as quantifier is common and addition unusual.
+1. lean: I'd say math.add().
+2. crazy: [] delimit math expression syntax like shell"
+Class: LEAN (1) and IDEA (2); not yet ruled (to confirm). The manager's reading of (1): `+` and `*` (and `?`) are only
+the PCRE quantifiers at the language level; arithmetic is calls in the standard module (`math.add`, `math.sub`,
+`math.mul`, `math.mod`, under `pcrec`); binary `-` and `%` go too (one rule for all arithmetic); `${$y + 1}` becomes
+`${math.add($y, 1)}`, `\d + 1` becomes `math.add(\d, 1)` written with the rx in a literal; the comparisons (`<5`)
+stay. On (2): `[ ]` was ruled the same day identical to `( )` with a variation reserved; arithmetic inside `[ ]`
+would take quantifiers away inside the customary label brackets (`[x = /a/+]`); to PARK with that conflict noted.
