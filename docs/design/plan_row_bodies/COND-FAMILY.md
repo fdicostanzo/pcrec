@@ -14607,3 +14607,16 @@ naming `...` and `range()`), no Unicode `…` (hard to type, and an ASCII alias 
 "ellipsis-sequence: let's do it."
 Class: RULING. Supersedes the `..` spelling of dotdot-is-sequence (same day); the placeholder `SEQ` is respelled `...`
 at the fold.
+
+### 2026-12-01 OWNER RULING — one-strictness-control: ok (`warn.off` / `warn.on` / `warn.error`; `options.strict` dropped), and `options.on()` for consistency
+tags: lib/builtin/warn lib/builtin/options parked/ideas/severity-table
+Asked (r138 S-44 + S-45): one family `warn.off(sel)`, `warn.on(sel)`, `warn.error(sel)`, each a pattern over the
+warning names (a selector that selects nothing flagged, as today); `options.strict` dropped (the same fact as
+`warn.error`); the later statement wins for the same warning (a reading); the parked severity table stays parked,
+these three its warning column; alternative `options.warnings(sel, level)`; lean the `warn` family. His words,
+verbatim: "one-strictness-control: ok but options.on() then for consistency"
+Class: RULING (the `warn` family; `options.strict` dropped) + a consistency direction: options take the same shape,
+`options.on(sel)`. The manager's readings (TO TELL): `options.on(sel)` and `options.off(sel)` turn on / off the
+options the pattern selects (this answers the open spelling item "turning an option off", today's `@options(-s)`);
+the bare `options(sel)` is dropped for `options.on(sel)` (one spelling per meaning); the later statement wins for the
+same option, as for warnings.
