@@ -996,3 +996,10 @@ that simply says the pattern or predicate can't be built as written given the re
 "two layers (the program's and each realizer's)". A restriction is a compile-time check on the written program (not
 DFA-able, or too many states) and a refusal shaped like today's `--engine=dfa`; what a realizer does after the graph
 is its own in-situ business, not a restriction. P-66's ruling and the midstep requirement stand.
+
+### P-68 (2026-12-01) ruling for you: and-edge-mark (graph_form's REQ-OPEN), with a warning
+RULED: and-edge-mark = (b), a letter made by `&` is `own` if either side's edge is `own` (symmetric; your design's
+side (b) step rule; drop side (a)). Also RULED: a WARNING only where the rule changes an answer (an explicit `i`/`-i`
+at a place would have changed a letter from the open/file side and the other side's `own` mark stops it); none for a
+mark difference no flag acts on. Category 2 (explicit-case-category). Witness: `/(?i)${/ab/ & /(?-i)a./}/` WHOLE `AB`
+fails, `aB` holds (warning fires there), either operand order.

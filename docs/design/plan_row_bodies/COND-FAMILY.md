@@ -14112,3 +14112,11 @@ place would have changed a letter of the result from the open/file side, and the
 (the witness: the place's `i` would accept `A` from `/ab/`, `/(?-i)a./`'s own `a` stops it). No warning for a mark
 difference no flag acts on. It joins the warning family (core/diagnostics/warnings; suppressible by the `@warn.off`
 placeholder). Category 2 with the rule.
+
+### 2026-12-01 OWNER RULING — and-edge-mark's warning: confirmed
+tags: core/filters/and core/diagnostics/warnings
+Asked (as a confirm of the manager's lean in the entry above): a warning only where and-edge-mark's rule CHANGES an
+answer (an explicit `i`/`-i` at a place would have changed a letter from the open/file side and the other side's
+`own` mark stops it); none for a mark difference no flag acts on; in the warning family, suppressible. His words,
+verbatim: "Warning confirm"
+Class: RULING (confirm). Category 2 with and-edge-mark.
