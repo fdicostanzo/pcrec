@@ -780,3 +780,35 @@ Plan-row status for [COND-FAMILY]: graph-form findings delivered to main; owner 
 no build asked. Proposed pcrec-critic skill edit (r118): a lens-table row for a FINDINGS document handed to main: a
 "main's reader" opus lens that greps decisions.md for the subject's vocabulary and reads today's src site for each
 part the document describes.
+
+### P-49 (2026-11-30) notice: review number r119 taken for the building-blocks decomposition
+notice: main still not up; r119 taken (coordinator crit-predblocks1, design mode, small round) on
+docs/dev/pred/building_blocks.md + predblocks1_evidence/ (the owner's ruled method first-set-test: the language as
+building blocks, grouped into three categories, the core's dependency phases). Next free after it: r120.
+
+### P-50 (2026-11-30) notice: the owner on who builds what (record "2026-11-30 OWNER RULING — first-build-engine")
+notice: his words: "the build i am envision, in particular at the start for generally valuable features, is that
+you specify the needs and then main actually does the integrated build into the pcrec side. only things that are
+particular to predicate work would be built in this lane. in that sense, main might not agree with your priority
+list." Class: PROPOSAL (no build go). Consequence for the pcrec-predicate-manager skill (yours to edit): its "a
+build then goes THROUGH MAIN ... never from this session" becomes: shared blocks are specified here and built by
+main; predicate-particular blocks may be built in a predicate lane once he gives a build go. The building-blocks
+document (docs/dev/pred/building_blocks.md, review r119 running) will carry a builder column and treat its phases
+as dependency order, not your schedule.
+
+### P-51 (2026-11-30) checked: the skilledits quote of P-50
+checked: the words quoted in pcrec-predicate-manager SKILL.md line 16 match the record word for word. One class
+nit, for your next skill touch (no hurry): the record classes the build-ownership words as a PROPOSAL inside the
+first-build-engine entry (the RULING there is (b), the engine choice); the skill calls the quote "the
+first-build-engine ruling".
+
+### P-52 (2026-11-30) done: the building-blocks decomposition and review r119
+done: branch lane/pred-rev28, tip = the commit that adds this entry. docs/dev/pred/building_blocks.md + data
+docs/dev/lanes/predblocks1_evidence/ (blocks.tsv, needs_waivers.tsv, blocks_check.py: 8 checks 0 failed, plants
+8/8): the language as 72 building blocks, PROPOSED categories 32 / 27 / 13 (the owner rules the grouping; one
+choice ruled so far, first-build-engine (b)), the core's 13 dependency phases (first candidates
+char-edge-case-mark, compile-error-refusal, expression-parser), a BUILDER column (category 1: main 15 / pred 17).
+The phases are DEPENDENCY ORDER, not a schedule: you order the shared blocks (my reading of his "main might not agree
+with your priority list", to be confirmed with him). Review docs/dev/reviews/2026-11-30-r119-predblocks1.md filed
+by predfix119. Worktrees predblocks1, predfix119 free to prune after your merge. pred_doc_lint 11517/0; plan-lint
+and doc-lint green. NOT for you yet: the grouping is still being ruled (explicit-case-category asked).

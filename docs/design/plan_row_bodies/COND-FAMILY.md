@@ -13782,3 +13782,64 @@ done in the same lane; CLAIMSNUM-9 REJECTED (refuted). Owner questions added to 
 (a) `&` inside regex text, (b) the `!^` operator, (c) a mixed `|`; whether the ruled `^A`/`!^A` is evaluated where
 written or kept until placed. His "what level" question (2026-11-30) is recorded as one main's architecture note
 answers. Fix lane predfix118 files the review as docs/dev/reviews/2026-11-30-r118-predfind1.md.
+
+### 2026-11-30 OWNER PROPOSAL — proposal-to-proceed: three categories, complete the first set's design, then architecture; core pieces serve pcrec itself
+tags: core/principles/all-dfa core/filters/and core/holes/resolve
+His words, verbatim: "proposal to proceed: I feel that we have a good basic understanding on how the predicate
+language works. there are, and will be, outstanding questions however i don't think it is necessary to answer all
+of them before beginning to develop or more accurate begin to begin. i would like to break the design features
+into three categories. 1. core features that must be built together at the beginning. 2. features that are core
+but can be added on later as individual units. 3. the rest which ranges from smaller modification to the core to
+things that can be defined within the predicate language itself. Then, within the first set, i want to focus our
+efforts in completing the design so that it is an understood set that is internally consistent and well defined.
+we can then discuss the architecture changes needed to bring it to fruition. also, the pieces of the core of the
+predicate language need to be integrated into the pcrec compiler such that they can benefit the compiler itself
+not merely exist to server the predicate component. for instance the dfa capture work, the intermediate form work,
+the set manipulation, etc all can benefit the pcrec compiler through better optimizations or added features."
+Class: PROPOSAL (a direction for the work; the sort itself is not yet ruled). Not a build go.
+
+### 2026-11-30 OWNER RULING — first-set-test: decompose features into building blocks; group the blocks; the dependency tree gives phases
+tags: core/principles/all-dfa core/filters/and core/holes/resolve
+Asked: first-set-test, (a) structural vs (b) target programs closed under (a). His words, verbatim: "1. we may not
+want to entirely place a piece inside or outside the core as it may be there partly. perhaps we should first look
+at the language and break it down to the building blocks for each feature. then group those building blocks into
+the core, etc. those building blocks will then depend on each other. within the core, there will be a dependency
+tree that creates phases. whatever pieces depend on nothing else but are themselves depended upon become the first
+candidates."
+Class: RULING on the method (answers first-set-test with a third option: neither (a) nor (b)). The manager's
+reading: the unit of sorting is the BUILDING BLOCK, not the document piece; a piece may be split across categories;
+the categories (proposal-to-proceed) apply to blocks; the core's phases come from its dependency order; phase 1 =
+blocks that depend on nothing and are depended upon. The grouping itself is NOT ruled: a lane proposes, he rules.
+
+### 2026-11-30 OWNER RULING — first-build-engine: (b); and a PROPOSAL on who builds what
+tags: core/principles/all-dfa core/filters/and
+Asked: first-build-engine ((a) the lane's grouping, VM first; (b) tag registers, label tests in the product and
+`^A` in the product move into set 1, the size policy becomes a set-1 question, the VM an opt-in; (c) designed in
+set 1, built on the VM first). His words, verbatim: "first-build-engine: b. another note, the build i am envision,
+in particular at the start for generally valuable features, is that you specify the needs and then main actually
+does the integrated build into the pcrec side. only things that are particular to predicate work would be built in
+this lane. in that sense, main might not agree with your priority list."
+Class: RULING (b) on first-build-engine. The rest is a PROPOSAL on build ownership (not a build go): for generally
+valuable features the predicate manager SPECIFIES THE NEEDS and main does the integrated build into pcrec; only
+predicate-particular pieces are built in the predicate lane; main may order the shared work differently. The
+manager's reading: the core's phases are a DEPENDENCY fact, not a schedule; each block gets a builder (main:
+shared; pred: predicate-particular), and for main's blocks the predicate side delivers needs (requirements and
+tests), never a priority.
+
+### 2026-11-30 MANAGER — review r119 (predblocks1, the building-blocks decomposition): the dispositions, ruled; no owner words
+tags: core/principles/all-dfa core/filters/and
+Every proposed disposition of the r119 draft (scratch crit-predblocks1/review.md) ACCEPTED as drafted, FREEZE-1
+included (label-test must not depend on vm-checker-call, now an opt-in). Folded with them: first-build-engine (b)
+(tag registers, label-test-in-product, the lookahead in the product into category 1; the size policy a set-1
+question; state-budget-refusal becomes "the defined behaviour at the cap", open); the build-ownership proposal as
+a BUILDER column (main / pred) and "the phases are dependency order, not a schedule"; the process change C8 (edges
+derived from the pieces' needs lines, every pair outside the closure listed). Owner questions (not ruled):
+explicit-case-category (§8 item 1, both sides stated); zero-in-set-one (is `0` in set 1); who orders shared pieces:
+the manager's reading is that his "main might not agree with your priority list" answers it (main orders), to be
+CONFIRMED with him, D193 item 6 named. Fix lane predfix119 files r119.
+
+### 2026-11-30 OWNER, a QUESTION back on explicit-case-category
+tags: core/holes/resolve
+His words, verbatim: "explict case category: i don't understand the distinction and motivations behind them"
+Class: QUESTION (no ruling). The manager re-explains with examples (hand-worked from the rulings one-scope-rule,
+case-flag-by-spelling, resolve-then-insert; not run).
