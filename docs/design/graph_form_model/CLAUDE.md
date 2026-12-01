@@ -25,6 +25,11 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   built literally at the three PRIME sites; `BORACLE2=<path> python3 -I -B proj.py POOL site=.. proj=exact|off1|noany`.
 - `cnt3.py` — rev 3 (adopted from r133's BOUNDS critic's `cnt.py`): BUILT (pre-minimization) and minimized state counts,
   priming rows and charged entries; `python3 -I -B cnt3.py fwd|rev|both [switch=tent|all] PAT...` (3.11's [P] figures).
+- `predmodel.py` — rev 4 (adopted from r136's `design_rev3.py`, lane graphdesign5): the PREDICATE-level model (a thread
+  simulation of the text's `&`/`~` SPAN rules against pgraph, `docs/dev/lanes/predgraph1_evidence/pgraph.py`); arms in
+  the environment (`PEEK_MODE`, `PEEK_LIFE`, `PEEK_READ`, `RES_MODE`, ...); `PEEK_LIFE=scope` is rev 4's K1 rule, `keep`
+  its plant. Drivers `pred_hostcaret.py` (90 host-`^` programs), `pred_peeklife.py` (state counts), `pred_witnesses.py`
+  (r125/r130/r134/r136 witnesses): `PTREE=<tree> PEEK_MODE=member PEEK_LIFE=scope python3 -I -B pred_<x>.py`.
 - `boracle2.c` — `boracle.c` plus option letters (A anchored, N notempty-at-start, E end-anchored); build it into
   your scratch dir like `boracle.c`, never here. Rev 3's runs: the `BORACLE2`/`BORACLE` env vars point at them.
 - `boracle.c` — the batch libpcre2 oracle; build it into your scratch dir
@@ -37,7 +42,8 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `*_plant_*.out`, `a1_unminimized.out`, `growth_switch_*.out`; commands in rev 2's REVISION 2 block); `out/rev3/` rev 3's (`rev3_*` the fixed rules
   at every site, `plant_*`/`premise_*` the plants and premise runs, `fix_*`/`witness_*` the witness pools,
   `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
-  graph_form.md's REVISION 3 block).
+  graph_form.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
+  `rerun_rev3_m3_1.cmp` the byte-identity of rev 3's M3-1 re-run; commands in the REVISION 4 block).
 
 ## Rules
 
