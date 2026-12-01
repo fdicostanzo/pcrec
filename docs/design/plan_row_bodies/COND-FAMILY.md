@@ -14552,3 +14552,27 @@ with no label is a compile error"); "the label set ... inside `[ ]` or directly 
 The manager's readings (to test at the fold): a `{` after an operand is still a brace count; `{}` empty is the empty
 array (the never-matching rx as a pattern, core/holes/zero-values); `x = A` at the top of a binding (`d := x = A`)
 labels the whole right side.
+
+### 2026-12-01 OWNER RULING — number-or-text-literal: `5` is `"5"` is `/5/`; `==` dropped; ranges are `range(lo, hi, step)`; `..` freed (for the sequence operator)
+tags: core/values/one-type core/values/comparisons core/patterns/sequence lib/sets/between core/patterns/quantifiers/braces
+Asked (r138 S-22 + his `..` lean): a bare numeral a number written canonically (`05` a compile error); `==` dropped;
+`"5"` only where text is meant; `a..b` the inclusive range replacing `between`; `<` `<=` `>` `>=` kept for one-sided
+bounds; brace counts keep PCRE's comma; example `/\d+/ & 5..7` (python3 -I, by enumeration, canonical numerals):
+WHOLE `6` holds, `07` fails, `8` fails; SEARCHED `x17 6` `7` at 2; FIND-ALL `5 07 8 6` `5` at 0, `7` at 3, `6` at 7.
+His words, verbatim: "1. 5 means "5" which is /5/. They should be considered semantically identical.
+2. what about 5 >=>9 which means {5,6,7,8,9}. It's a bit messy but is consistent with the other gte operators. Plus
+it frees ..  ok I don't even like >=>
+3. but we need a seq operator
+4. between could be range() which might have an run type arg so range(2,10,2) 2 thru 10 by 2
+4. I'm otherwise ok with the proposal"
+Class: RULING. (1) A bare numeral is its TEXT: `5`, `"5"` and `/5/` are semantically identical (as one-type rules);
+the manager's "canonical, `05` a compile error" is WITHDRAWN: `05` is the text `05`. (2) `>=>` considered and
+rejected by him. (3)+(4) Ranges are a call `range(lo, hi)` with an optional step, `range(2, 10, 2)` = 2 through 10 by
+2, inclusive, replacing `between`; `..` is NOT the range. Otherwise as proposed: `==` dropped; `<` `<=` `>` `>=` kept;
+brace counts keep PCRE's comma. "an run type arg" is read as an optional (third) argument, the step; TO CONFIRM
+lightly if a run-time step was meant.
+The manager's readings: (a) "it frees .. / but we need a seq operator" read as: `..` becomes the SEQUENCE operator
+(his own 2026-12-01 PROPOSAL, restored now that ranges do not take it); TO CONFIRM. (b) `range` gives canonical
+numerals, like the comparisons (so `04` is not in `range(2, 10, 2)`). Run (python3 -I, by enumeration):
+`/\d+/ & range(2, 10, 2)` is the set 2 4 6 8 10: WHOLE `8` holds, `10` holds, `7` fails, `04` fails; SEARCHED
+`x13 6` `6` at 4; FIND-ALL `10 3 04 12` `10` at 0, `4` at 6, `2` at 9.
