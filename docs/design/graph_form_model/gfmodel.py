@@ -7,7 +7,8 @@ Readings where the text is silent are parameters (see Opts).
 
 PROVENANCE: written by r126's SIMULATE critic (docs/dev/reviews/2026-12-01-r126-graphform/SIMULATE.md),
 copied from its scratch by lane graphdesign2 (2026-12-01) and extended, never softened: Opts.rev1 (rev 1's
-direction-columned subsumption, graph_form.md 3.4) and Opts.rev_prime (a plant: reverse priming skipped).
+direction-columned subsumption, graph_form.md 3.4) and Opts.rev_prime (a plant: reverse priming skipped), Opts.rev_nonew=False (a plant: the
+RESOLVE twin admits new accepts below `from`; the start filter `st < frm` then applies per state).
 rev 1's rules = rev1=True rev_scan=min rev_accept=min rev_lower=past (graph_form.md 3.9).
 """
 import itertools, sys
@@ -414,7 +415,7 @@ def model_search(fwd, rev, subj, frm, opts, trace=None):
     pos = e
     while pos > lower and ent:
         pos -= 1; a = subj[pos]; g = rev.gstep(g, a)
-        ent, acc = rev.step(ent, a, g, pos == 0, pos < frm)
+        ent, acc = rev.step(ent, a, g, pos == 0, pos < frm and getattr(opts, 'rev_nonew', True))
         rec(pos, acc)
     if best is None: return None, ('rev', e)
     return (best, e), None
