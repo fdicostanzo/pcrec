@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): design rev 1 merged 5c9038e9e (r128 applied; every budget cell re-timed); BUILD lane minbuild (opus) running B1+B2: zero movers, K7_CPU 45 -> 10 s, SIZECAP budgets deleted
+  status (2026-12-01): B1+B2 BUILT on lane/minbuild (0 movers; witnesses 20 s -> 0.06 s; K7_CPU 10 s; SIZECAP deleted); cloud test/mech/axes dispatched; code round r139 running
   next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
@@ -290,7 +290,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLOOKBEHIND] STATE:started — PCRE2 gap rank 1: variable-width (bounded) lookbehind, e.g. `(?<=a{1,3})b`, `(?<=(a|bc))b`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 1
   status (2026-12-01): stage 2 design rev 5.4 merged 2277bab73 (r127 applied); lb-budget ANSWERED (owner 2026-12-01, "lb-budget: accept", under the D26 floor addendum of 2026-11-06): no cap; a stated accepts-more divergence
-  next: build stage 2 (go: Frank 2026-11-10) with a spec compatibility sentence + a test that the 2,000-link chain compiles and matches; launch when the minbuild lane lands (box and lane count); code round
+  next: BUILD lane vlbbuild (opus) running stage 2 (side A, no cap; spec divergence sentence; the 2,000-link chain test); then a code round
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
   Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
 - [RUN-POS-SET] STATE:started — required runs read one alternation normal form (folds are alternations; positions as sets at seam)
