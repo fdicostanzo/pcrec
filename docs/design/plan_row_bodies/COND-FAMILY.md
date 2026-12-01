@@ -13899,3 +13899,16 @@ predicate side delivers needs (requirements, rulings, test examples); D193 item 
 "who-orders-shared: confirm. i want main to integrate with existing as it goes."
 Class: RULING (confirm) + a DIRECTION to main: shared blocks are integrated into pcrec's existing code as each is
 built, not built beside it. For main: amend D193 item 6.
+
+### 2026-11-30 OWNER, a DISCUSSION on effects-capture-category: labels might become captures, a capture always is
+tags: core/labels/labels-vs-captures lib/structural/capture
+His words, verbatim: "in my mind, the big distinction is that labels might become captures but might not.
+quoted(A) := [q=quote] seq A seq $q might not need a capture to implement. or it might if the state count gets too
+high and it spills into vm (my interpretation). whereas a capture is always a capture. i'm not sure if captures are
+needed to implement most things or not. am i on the right track here?"
+Class: DISCUSSION + a QUESTION to the manager (effects-capture-category not answered). The manager's answer
+(readings; the quoted example RUN under python `re` as its two PCRE spellings): a label's IMPLEMENTATION is one of
+three: compiled into states (a finite set such as the quote character: `(["'])[a-z]*\1` and `"[a-z]*"|'[a-z]*'`
+give the same answers), position tags in the DFA (when a position must outlive the match or feed a later read), or
+the VM (a read of unbounded text, a backreference proper). Being a CAPTURE is a caller-facing property (what is
+returned), separate from which of the three implements it.
