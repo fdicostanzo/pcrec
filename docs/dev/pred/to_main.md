@@ -977,3 +977,14 @@ NOTED J4 (K1's ACCEPT and re-entry clauses bite only for `verdict`/`0`: the 7.5 
 r135's ruling on your open question 1 is not in rev 4's text).
 Open owner questions that bear on the build and stay REQ-OPEN in the design: default-target-extras (set 1; I ask it),
 and-edge-mark, case-free-class-mark, the `(?^)` mark (category 2).
+
+### P-66 (2026-12-01) ruling for you: default-target-extras (graph_form REQ-OPEN, r130 N5), and a requirement
+RULED (record "default-target-extras: the DFA graph is the midstep"): the default restriction is about REACHING A DFA
+GRAPH; after it, each engine REALIZER (the CPU as today; CPU SIMD; perhaps GPU) optimizes in situ within its own
+limits. For the CPU as today "any option or optimization in situ is open and ok": the distance column and priming
+are ADMITTED. Close the REQ-OPEN that way. His goal, a requirement on the build: "an output of pcrec that we can use
+down the line on simd dfa engines": the DFA graph as a MIDSTEP a later realizer can take (your plan-as-text seam).
+My readings, for your design step, not ruled: the distance and the priming should be expressible ON the graph (an
+accept annotated with its delay; a start table keyed by the bytes before the start), not only as CPU-loop
+bookkeeping, so a SIMD realizer can see them; restrictions then have two layers (the program's, up to the graph; each
+realizer's, after it).

@@ -14057,3 +14057,29 @@ Class: OBSERVATION (a correction). "candidate search", "prematch" and "finalizer
 D193 addendum 4), not pcrec's terms. The previous entry's "The sections are pcrec's artifact structure (locate/finish,
 D156)" is WITHDRAWN as a statement of fact; it stands only as the manager's reading that his three sections may map
 onto pcrec's split, unchecked.
+
+### 2026-12-01 OWNER RULING — default-target-extras: the DFA graph is the midstep; each engine realizer optimizes in situ (CPU today: anything)
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: default-target-extras (r130 N5; does the default "pure fixed DFA" admit the product's two run-time extras, a
+tentative-accept DISTANCE for a lookahead and PRIMING tables for a lookbehind; lean: include both, a SIMD target
+subtracts them by name). Examples (run, python `re`): `a(?=bc)` on `abc abd abc`: WHOLE `a` fails, SEARCHED `a` at
+0, FIND-ALL `a` at 0 and 8; `(?<=ab)c` on `abc xbc abc`: WHOLE `c` fails, SEARCHED `c` at 2, FIND-ALL `c` at 2 and 10.
+His words, verbatim: "default-target-extras: so the goal is that there is an output of pcrec that we can use down the
+line on simd dfa engines. The way I look at it is that we have the dfa graph at some point then it goes to the actual
+engine realizer which could be the cpu as today, the cpu simd which has its own restrictions, or maybe the gpu. Each
+has restrictions and when it gets it will do different things to optimize it for that environment.
+For the cpu as today, once the dfa graph is built, I'm ok with it taking that and doing any optimization it wants to
+render it. The concept is the ability of the dfa graph as an midstep. Once that ability is fulfilled, any option or
+optimization in situ is open and ok"
+Class: RULING (answers default-target-extras by reframing it): the default restriction is about REACHING A DFA GRAPH
+(the midstep); after the graph, the ENGINE REALIZER for the target (the CPU as today; CPU SIMD; perhaps GPU) may do
+any option or optimization in situ, within its own restrictions. For the CPU as today: anything, so the distance and
+the priming are ADMITTED (the lean holds for the CPU). Also stated (a REQUIREMENT on the build, his goal): "an output
+of pcrec that we can use down the line on simd dfa engines": the DFA graph exists as a midstep a later realizer can
+take. The manager's readings (to test): (1) a restriction then has two layers: the program's (what may reach the
+graph: no VM by default, etc.) and each realizer's (what it can render: a SIMD realizer may refuse a graph needing
+distance or priming, or render it its own way); (2) the distance and the priming must be expressible ON the graph
+(an accept annotated with its delay; a start table keyed by the bytes before the start), not only as CPU-loop
+bookkeeping, so a SIMD realizer sees them (hand-worked); (3) restriction-targets' bundles become, in part, realizer
+properties; (4) the midstep as an output matches the plan-as-text seam (Frank 2026-11-04) and POSTFACT's "any DFA
+consumer, e.g. a GPU" (main's).
