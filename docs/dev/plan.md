@@ -1146,6 +1146,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+
+- [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
+  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
+  status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
+  next: when scheduled, a measurement lane first: ns/B vs table bytes (states x classes x cell width) on this box's L1/L2/L3 sizes; then the options (32-bit cell above 32000, a cell width chosen per artifact, hot-path state ordering, row dedupe)
+  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [GRAPH-FORM] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01)
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
