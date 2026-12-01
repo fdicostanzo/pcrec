@@ -14249,3 +14249,13 @@ until pcrec proper adopts it, it is the ONE named exception to "the predicate ad
 holes", stated as such in the syntax summary (his request: exceptions must be known); if main adopts a label-only
 (named, non-capturing) group as pcrec-proper syntax, the exception disappears and the predicate's rule holds with no
 asterisk. Routed to main: does it have value in pcrec proper? (P-74.) The spelling `(?<:x>...)` stays a placeholder.
+
+### 2026-12-01 OWNER RULING — trailing-literal-flags: keep (a defined alias of a leading `(?flags)`)
+tags: core/patterns/flags core/patterns/literals
+Asked: trailing-literal-flags (r138 S-26: keep `/.../i` beside `(?i)`, or drop; lean: keep, stated as "exactly a
+leading `(?flags)` over the whole literal; PCRE's inline letters; written directly after the closing slash, no
+space"). Examples (python `re`): `/abc/i` as `(?i)abc` on `ABC xAbc abc`: WHOLE `ABC` holds, SEARCHED `ABC` at 0,
+FIND-ALL `ABC` at 0, `Abc` at 5, `abc` at 9; `/a(?-i)b/i` (run as `(?i)a(?-i:b)`) on `Ab AB ab`: WHOLE `AB` fails,
+SEARCHED `Ab` at 0, FIND-ALL `Ab` at 0, `ab` at 6. His words, verbatim: "trailing-literal-flags: keep"
+Class: RULING (keep, with the lean's alias rule). The suffix is explicit (as before); a kept, stated alias, listed in
+the syntax summary. Which letters exactly (PCRE's `i m s x n`, `xx`) is the fold's to state from PCRE's inline set.
