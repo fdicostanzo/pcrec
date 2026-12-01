@@ -780,9 +780,51 @@ DOUBLING_ROWS = {"plus": ("first.lit", "sole.lit")}
 DOUBLING_ROWS_OTHER = ("first.lit", "last.lit")
 
 
+# ---- [VLOOKBEHIND] stage 2's gate 10 (b): the reference-in-lookbehind growth families ---------------------------
+# docs/design/vlookbehind.md §6.2.6 gate 10 (b), review r124 COMPLEXITY-1/2/6 and r127 COST-1/2.  Report axes only (no
+# limit cell: under lb-budget side A no limit binds a reference chain before the emitted-size caps, which `raise 1`
+# lifts here, so a `limit` row in cells.tsv would name a limit it does not sit before).  Each family is a function of
+# its size; NUMBERED units (group i names group i - 1 or i + 1).  An axis in VLB2_REFUSING is EXPECTED to be refused
+# at every size (libpcre2 refuses it too): its refusal is the measured outcome, not a FAIL.  The doubling chain is
+# also gate 10 (a)'s cell at k = 2000 (tests/lookaround/run_lookaround_diff.sh §8 (c)).
+VLB2_TOP = 4000                  # the design's "to 4000 under side A"
+VLB2_G, VLB2_L = 400, 2000       # manylbrev's fixed halves (r124 COMPLEXITY-6's measured shape)
+
+
+def vlb2_manylbrev(g, l):
+    """A g-target call chain written CALLEE-FIRST, l lookbehinds over its top, then a refusing tail (judged last:
+    every deferred lookbehind is walked before the compile refuses)."""
+    chain = "(?(DEFINE)(?<c0>a)" + "".join("(?<c%d>(?&c%d))" % (i + 1, i) for i in range(g)) + ")"
+    return chain + "(?<=(?&c%d))y" % g * l + "(?<=(?&c0)+)z"
+
+
+VLB2_FAMILIES = (
+    # the zero-width doubling chain ()(\1\1)(\2\2)...(?<=\k)x: length 0, linear only with the CLEAN mark
+    ("vlb2/doubling", lambda n: "()" + "(\\g{-2}\\g{-2})" * (n - 1) + "(?<=\\g{-1})x"),
+    # the single-reference chain (a)(\1)...(\{k-1})(?<=\k)x
+    ("vlb2/refchain", lambda n: "(a)" + "(\\g{-2})" * (n - 1) + "(?<=\\g{-1})x"),
+    # the forward chain (\2)(\3)...(\n)(a)(?<=\1)x: Jacobi's worst order, one evaluation per row in SCC order
+    ("vlb2/forward", lambda n: "(\\g{+1})" * (n - 1) + "(a)(?<=\\1)x"),
+    # manylbrev: L doubling at G = 400, and G doubling at L = 2000
+    ("vlb2/manylbrev.L", lambda n: vlb2_manylbrev(VLB2_G, n)),
+    ("vlb2/manylbrev.G", lambda n: vlb2_manylbrev(n, VLB2_L)),
+    # the mid-base bidirectional chain (r127 COST-1): the one family with a NONTRIVIAL component; linear under the
+    # saturation shortcut, quadratic without it.  Group i = (x\g{i+1}|x\g{i-1}), the middle one adds `a`.
+    ("vlb2/bidir", lambda n: "(x\\g{+1})" + "(x\\g{+1}|x\\g{-2})" * (n // 2 - 1) + "(x\\g{+1}|x\\g{-2}|a)"
+                             + "(x\\g{+1}|x\\g{-2})" * (n - n // 2 - 2) + "(x\\g{-2})(?<=\\g{1})y"),
+)
+VLB2_REFUSING = frozenset(("vlb2/manylbrev.L", "vlb2/manylbrev.G", "vlb2/bidir"))
+
+
 def doubling_axes(budget, depth):
     """-> [(axis name, [(size, expected growth of the size, pattern, stack, raise)])] in a fixed order."""
     axes = []
+    for name, fn in VLB2_FAMILIES:
+        sizes, k = [], DOUBLING_START
+        while k <= VLB2_TOP:
+            sizes.append(k)
+            k *= 2
+        axes.append((name, [(k, fn(k), budget, 1) for k in sizes]))
     for (cid, fam, pre, unit, sep, mid, unit2, post, n, stack, rz, kind, exp, lim, pair, red) in \
             tsv(os.path.join(HERE, "cells.tsv"), 16):
         if kind != "limit" or "," in n or not unit:
@@ -852,7 +894,9 @@ def doubling_report(rn, budget, depth, jobs, only=""):
         prev = None
         for size, pat, stack, rz in pl:
             kind, text, cpu = res[k]; k += 1
-            if kind in ("CRASH", "TIMEOUT", "RUNAWAY", "ERROR", "refused"):
+            if kind == "refused" and name in VLB2_REFUSING:
+                kind = "refused (expected)"     # measured: the family is refused at every size, libpcre2's answer too
+            elif kind in ("CRASH", "TIMEOUT", "RUNAWAY", "ERROR", "refused"):
                 # a REFUSED point is a FAIL too: every axis point sits at or under its family's compiling edge, so a refusal
                 # is a limit firing early, and a ratio across it means nothing (r89 R89-14)
                 nfail += 1
