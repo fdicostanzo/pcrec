@@ -1,3 +1,4 @@
+# [GRAPH-FORM] U1 (lane gfu1, 2026-12-01): RE-AIMED onto the lookaround lowering row (src/parse/ctxnode.c, internal.h `pcrec_look_erased`); the text below is the row's history.
 # S126 ([M6.6.2] wave B+C, design §9.3 S-LA5) — SR-8's `VM_ONLY` STAMP IS WHAT
 # STOPS THE DFA COMPILING AN ERASED LOOKAROUND.
 #
@@ -35,11 +36,11 @@
 # engine selection, so the erased-lookaround prefilter answers for the
 # wrong language on the whole expanded population.
 SAB_ID="S126-look-row-not-vmonly"
-SAB_FILE="src/parse/registry.c"
+SAB_FILE='src/parse/ctxnode.c'
 SAB_SUITES="harness lookaround registry laexpand"
 SAB_HARNESS_TARGET="tests/lookaround/lookahead.rxt"
-SAB_DESC="the (?=...) registry row's engines mask is widened from VM_ONLY to ANY_ENGINE, so SR-8 stops forcing the VM for a positive lookahead and the pattern is compiled from nfa.c's epsilon lowering — the lookaround-ERASED language"
-SAB_DOC_FIGURE="PREDICTED: (?=a)b answers (0,1) on \"b\" where the truth is NOMATCH; the registry arm's engine-capability tripwire also fires (a VM_ONLY row with a producer must refuse --engine=dfa by name). Canonical figure owed from run_sabotage_matrix.sh S126."
+SAB_DESC='the `lookaround` lowering row'"'"'s mask column (the ONE source of the lookaround'"'"'s VM_ONLY, read by the engine verdict'"'"'s look-row) is widened to ANY, so SR-8 stops forcing the VM for a lookaround and the pattern is compiled from nfa.c'"'"'s epsilon lowering -- the lookaround-ERASED language; the registry'"'"'s 18-row display tie fails too'
+SAB_DOC_FIGURE='[GRAPH-FORM] U1 re-aim (graph_form.md §2.3/§2.4): (?=a)b answers (0,1) on "b" where the truth is NOMATCH; a(?=b+c)|ab on abd answers match 0 1 where libpcre2 answers 0 2; registry_check'"'"'s look-row tie fails. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S126'
 SAB_COUNT=1
 # [M6.6.2 wave F] THE `AFTER` ROW GAINED ITS `family` SLOT. `RegRow` grew a
 # `family` field (D71 item 3) and every longhand row initialises it
@@ -47,6 +48,5 @@ SAB_COUNT=1
 # canonical spelling, and its two alpha aliases point AT it -- so this is the
 # same row it always was, spelled against the current struct rather than
 # relying on a zero default nobody wrote.
-SAB_BEFORE='GROUP_LA('"'"'='"'"',  "(?=...)",       "positive lookahead"),'
-SAB_AFTER='/* SABOTAGE S126: this ROW alone widened to ANY_ENGINE */
-{RK_GROUP, '"'"'='"'"', NULL, "(?=...)", M_lookaround, FLAV_PCRE2, ANY_ENGINE, RS_MODULE, RD_MODULE, NULL, NULL, 0, "positive lookahead", ROADMAP_PLANNED, QF_YES, NULL, 0, NULL, {PORT_FN, false, 0, NULL, pcrec_laport_group}, NO_PORT, NULL},'
+SAB_BEFORE='      ENGM_VM, LOOK_REACH_WIDTHS },'
+SAB_AFTER='      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS },   /* SABOTAGE S126 */'

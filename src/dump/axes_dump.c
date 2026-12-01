@@ -887,10 +887,14 @@ static void emit_predicate_axes(StrBuf *sb)
      * observable consequence when it moves a pattern VM -> DFA. */
     {
         PredAxis p = { "ctx-node", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        /* A row NOTHING ADMITS yet ([GRAPH-FORM] U1: `applies` NULL) is not
+         * listed, and the listed rows are numbered among themselves. */
+        int listed = 0;
         for (int i = 0; i < pcrec_look_nrows; i++)
-            emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
-                         pcrec_look_rows[i].deny, 0, "",
-                         pcrec_look_rows[i].applies_desc);
+            if (pcrec_look_rows[i].applies)
+                emit_pred_row(sb, &p, ++listed, pcrec_look_rows[i].name, "",
+                             pcrec_look_rows[i].deny, 0, "",
+                             pcrec_look_rows[i].applies_desc);
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:
      * the RETRY rows of `cand_rows[]` (since [START-TABLE] C5; was

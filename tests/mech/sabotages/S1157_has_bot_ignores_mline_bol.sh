@@ -11,5 +11,5 @@ SAB_DESC='the BOT-family routing predicate ignores context rows that read an abs
 SAB_DOC_FIGURE='MEASURED 2026-10-20 (lane ctxbuild validation, solo mech row on the Linux dev box): corpus:1117fail/70128pass,asrt:2fail/55pass -- DETECTED'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='            (nfa->st[i].k == N_CTX && ctxfn_reads_absent_prev(nfa->st[i].ctxfn)))'
-SAB_AFTER='            (0 && nfa->st[i].k == N_CTX))   /* SABOTAGE S1157 */'
+SAB_BEFORE='        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,'
+SAB_AFTER='        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, 0 && nfa->st[i].k == N_CTX,   /* SABOTAGE S1157 */'

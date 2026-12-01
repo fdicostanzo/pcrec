@@ -14,5 +14,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "\\w{1,2}
 SAB_REACH_EXPECT='REACH-LOOK-HYBRID'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    case A_LOOK:   return frag_row(b, a);   /* [INLINE-C] 1a: its row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */'
-SAB_AFTER='    case A_LOOK:   return frag_single(b, N_EPS);   /* SABOTAGE S746: the erasure is not recorded */'
+SAB_BEFORE='    b->nfa->erased |= pcrec_look_erased(row);'
+SAB_AFTER='    /* SABOTAGE S746: the erasure is not recorded */'

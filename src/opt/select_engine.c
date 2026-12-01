@@ -192,6 +192,66 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
  * registry row behind it — so two kinds of forcing remain, request-derived and
  * NODE-derived, and the `--engine=dfa` branch below has to tell them apart. */
 
+/* ---- [GRAPH-FORM] U1 THE ENGINE ANSWER PER NODE: `engine_answer_rows[]` ----
+ *
+ * graph_form.md §2.3 (S7, CHAIN->TABLE): one first-match table of the nodes
+ * whose REGISTRY STAMP IS CONSERVATIVE, each answering the node's engine mask
+ * instead, and a fallback row reading the stamp (`pcrec_ast_engines`: an
+ * UNSTAMPED node claims both engines, D67 contract note 2). Walked by
+ * `PCREC_FIRST_ROW`. COMBINING RULE: within one node the table is first-match
+ * (one row answers); across nodes the masks AND (`forces_registry`, the
+ * earliest excluding node); `analyses[]`' per-PATTERN rows then AND with that.
+ * The atomic discharge needs no row: it DELETES the node before this walk.
+ *
+ * `splice` — A CALL CANNOT BE DELETED THE WAY `(?>` IS. `(?1)` is VM_ONLY as
+ * a per-ROW fact (`^(a(?1)?b)$` is not regular), but deleting a call means
+ * copying the callee's subtree into the tree at every site, which duplicates
+ * its `A_CAP` nodes — `callgraph.c`'s "two programs for one group" hazard by a
+ * third route — and before the emitter has said whether it wants the copy. So
+ * the gap is closed by the LINKAGE: a `CALL_SPLICE` node is one whose callee
+ * `src/opt/callgraph.c` has PROVED acyclic and small enough to inline, and
+ * `src/ir/nfa.c` builds exactly that inlining; the node survives because the
+ * VM emitter still needs it. THE POLARITY IS THE SAFE ONE only because the
+ * graph runs FIRST: before `pcrec_callgraph_build`, `link` is the arena's
+ * `CALL_SPLICE` — the UNSOUND value — so a reader who moves selection back
+ * ahead of the graph gets a DFA artifact for a recursive pattern.
+ *
+ * `look-row` — an A_LOOK answers its LOWERING ROW's mask column (ctxnode.c's
+ * `pcrec_look_rows`): the ONE source of the lookaround's VM_ONLY decision.
+ * The stamp stays the NAME and OFFSET carrier (`syntax`, K110's `reg_at`). */
+typedef struct {
+    const char *name;
+    bool      (*applies)(const Ast *a);
+    unsigned  (*mask)(const Ast *a);
+} EngineAnswerRow;
+
+static bool     ear_splice(const Ast *a) { return a->k == A_CALL && a->u.call.link == CALL_SPLICE; }
+static bool     ear_look(const Ast *a)   { return a->k == A_LOOK; }
+static bool     ear_always(const Ast *a) { (void)a; return true; }
+static unsigned ear_any(const Ast *a)    { (void)a; return ENGM_DFA | ENGM_VM; }
+static unsigned ear_row(const Ast *a)    { return a->u.look.row->mask; }
+
+static const EngineAnswerRow engine_answer_rows[] = {
+    { "splice",   ear_splice, ear_any },
+    { "look-row", ear_look,   ear_row },
+    { "stamp",    ear_always, pcrec_ast_engines },
+};
+
+/* The engines node `a` admits: the first `engine_answer_rows[]` row's answer. */
+static unsigned engine_answer(const Ast *a)
+{
+    return PCREC_FIRST_ROW(engine_answer_rows, r, r->applies(a))->mask(a);
+}
+
+/* Does node `a` carry a lowering row whose DFA host is a CHECKER (`product`,
+ * graph_form.md §2.1): a node a VM-bound artifact runs by that row's VM
+ * column, today's inline lookaround code, so the WHY walk names it as it
+ * names a DFA-excluding node (§3.10). No row admits one before U2/U3. */
+static bool carries_checker_row(const Ast *a)
+{
+    return a->k == A_LOOK && a->u.look.row->dfa_host == LOOK_DFA_CHECKER;
+}
+
 /* Sets *best to the EARLIEST DFA-excluding node in the user's pattern (least
  * `reg_at`), if any is earlier than the one it holds. The node, not its row:
  * its `reg` row carries the `why` text (D67: "why_pos/why from the first
@@ -206,45 +266,16 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
  * Iterative on both spines, recursive only into a spine element's right child
  * and into a body — D10/DD-10's discipline, held the way possessify.c,
  * revdet.c and altcls.c hold it. A flat concatenation is allowed to be 20,000
- * elements long; the nesting depth is bounded by the parser's group cap. */
-static void earliest_dfa_excluding(const Ast *a, const Ast **best)
+ * elements long; the nesting depth is bounded by the parser's group cap.
+ * With `checker` set, a node carrying a checker row counts as excluding too
+ * (the `attempt-look` row's ONE WHY walk, graph_form.md §3.10). */
+static void earliest_dfa_excluding(const Ast *a, const Ast **best, bool checker)
 {
     for (;;) {
-        /* [DD-14 wave G] THE ONE NODE WHOSE ROW IS CONSERVATIVE AND WHOSE
-         * PATTERN-LEVEL ANSWER IS A PASS COMPUTED FACT, and it is `(?>`'s
-         * situation exactly, resolved by a different move for a structural
-         * reason.
-         *
-         * D67's rule is that the `engines` column is a per-ROW fact that
-         * "cannot be made true by editing it", and §8.1's argument for marking
-         * every `recursion` row VM_ONLY is sound as a per-ROW fact: `(?1)` in
-         * general names a callee that may be recursive, and `^(a(?1)?b)$`
-         * generates a^n b^n, which is not regular. It is NOT the per-PATTERN
-         * answer, and `(?>` is the precedent for that gap — genuinely VM-only
-         * for `(?>a|ab)c`, genuinely not for `[^"]*+"`. `(?>`'s gap is closed
-         * by `pcrec_discharge_atomic` DELETING the node before this walk runs,
-         * so the column stays conservative and the TREE says the answer.
-         *
-         * A CALL CANNOT BE DELETED THE SAME WAY. Deleting it means copying the
-         * callee's subtree into the tree at every site, which duplicates the
-         * callee's `A_CAP` nodes — two occurrences of one group number, which
-         * is `callgraph.c`'s "two programs for one group" hazard arriving by a
-         * third route — and it would do it before the emitter has said whether
-         * it wants the copy. So the gap is closed by the LINKAGE instead: a
-         * `CALL_SPLICE` node is one whose callee `src/opt/callgraph.c` has
-         * PROVED acyclic and small enough to inline, and `src/ir/nfa.c` builds
-         * exactly that inlining. The fact is computed by a pass and read here,
-         * which is the same shape as the discharge; what differs is that the
-         * node survives, because the VM emitter still needs it.
-         *
-         * THE POLARITY IS THE SAFE ONE. Before `pcrec_callgraph_build` runs,
-         * `link` is the arena's `CALL_SPLICE` — the UNSOUND value — so this
-         * line is correct only because that pass now runs FIRST (src/core/
-         * compile.c). A future reader who moves selection back ahead of the
-         * graph gets a DFA artifact for a recursive pattern; the sabotage row
-         * over this line is what says so. */
-        if (a->k == A_CALL && a->u.call.link == CALL_SPLICE) return;
-        if (a->reg && !(a->reg->engines & ENGM_DFA)
+        /* The node's engines, from `engine_answer_rows[]` (a spliced call
+         * and a lookaround answer their row there, every other node its
+         * stamp). */
+        if ((!(engine_answer(a) & ENGM_DFA) || (checker && carries_checker_row(a)))
             && (!*best || a->reg_at < (*best)->reg_at))
             *best = a;
         switch (a->k) {
@@ -273,8 +304,9 @@ static void earliest_dfa_excluding(const Ast *a, const Ast **best)
         /* [M6.6.2] DESCENDS, and there is NO new predicate anywhere for this
          * module (design §5.1). SR-8 does the whole job through `Ast.reg`: the
          * six registry rows are VM_ONLY, their producer stamps every A_LOOK it
-         * builds, and the `a->reg && !(a->reg->engines & ENGM_DFA)` test at
-         * the top of this loop finds it — which is why `analyses[]` gains no
+         * builds (since [GRAPH-FORM] U1 its LOWERING ROW's mask decides, read
+         * through `engine_answer_rows[]`' `look-row`), and the test at the
+         * top of this loop finds it — which is why `analyses[]` gains no
          * line, exactly as it gained none for backrefs.
          *
          * The DESCENT is the part that is not free. This switch's own comment
@@ -309,13 +341,13 @@ static void earliest_dfa_excluding(const Ast *a, const Ast **best)
             return;
         case A_CAT:
             while (a->k == A_CAT) {
-                earliest_dfa_excluding(a->r, best);
+                earliest_dfa_excluding(a->r, best, checker);
                 a = a->l;
             }
             continue;
         case A_ALT:
             while (a->k == A_ALT) {
-                earliest_dfa_excluding(a->r, best);
+                earliest_dfa_excluding(a->r, best, checker);
                 a = a->l;
             }
             continue;
@@ -336,13 +368,23 @@ static void earliest_dfa_excluding(const Ast *a, const Ast **best)
  * "possessive quantifier" for an RK_QUANTSUFFIX row, whose `syntax` is an
  * EXAMPLE atom rather than the construct itself) -- the generic mechanism that
  * reproduces [M6.2] wave E's hand-written \K diagnostic byte for byte. */
+static void why_of_node(const Ast *n, size_t *why_pos, const char **why);
+
 static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
                                 const char **why)
 {
     (void)cx;
     const Ast *n = NULL;
-    earliest_dfa_excluding(a, &n);
+    earliest_dfa_excluding(a, &n, false);
     if (!n) return ENGM_DFA | ENGM_VM;
+    why_of_node(n, why_pos, why);
+    return engine_answer(n);
+}
+
+/* The `why`/`why_pos` that name node `n`: its registry row's own `syntax`
+ * (the possessive spelling excepted, below) at its own offset (K110). */
+static void why_of_node(const Ast *n, size_t *why_pos, const char **why)
+{
     const RegRow *r = n->reg;
     *why_pos = n->reg_at;
     /* THE TEXT IS THE ROW'S OWN `syntax`, which is what makes this generic
@@ -363,7 +405,6 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
      * "a{1,2}+". The four rows are ONE construct with four spellings, and this
      * is the noun parse.c's own module refusal already uses for it. */
     *why = r->kind == RK_QUANTSUFFIX ? "possessive quantifier" : r->syntax;
-    return r->engines;
 }
 
 /* ---- [SEL-1] the DFA build's own overflow, consumed as a rung ----
@@ -432,6 +473,72 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
     return bot ? 0u : ENGM_DFA;
 }
 
+/* ---- [GRAPH-FORM] the `attempt-look` row (graph_form.md §3.10) ----
+ *
+ * An artifact with a BOT-family node (`^`, `\A`, `(?m)^`, `\G`) outside every
+ * lookaround body routes to ENG_ATTEMPT (`pcrec_nfa_has_bot`), whose attempt
+ * loop is the only walk its body has; a lookbehind lowered by a CHECKER row
+ * there would need a priming walk per attempt start, which nothing charges.
+ * So the pattern is DECLINED to today's engine, by an admission row (never
+ * the overflow path), with today's stamps. (a) reads the routing's own
+ * per-node predicate, `pcrec_bot_node`, skipping lookaround bodies (a
+ * body-held anchor is span-relative there, not the artifact's); (b) is a
+ * lookbehind carrying a checker row anywhere. No row admits one before U2/U3,
+ * so the row answers ANY until then. */
+typedef struct {
+    bool bot;          /* (a): a BOT-family node outside every lookaround body */
+    bool checker_lb;   /* (b): a lookbehind lowered by a checker row */
+} AttemptLookFacts;
+
+/* Fills `f` for the subtree `a`, `in_body` when `a` sits in a lookaround's
+ * body. Iterative on both spines, recursive into the rest (D10/DD-10); a
+ * call's body is the callee's own subtree, found at its own position. */
+static void attempt_look_walk(const Ast *a, bool in_body, AttemptLookFacts *f)
+{
+    for (;;) {
+        switch (a->k) {
+        case A_CTX:
+        case A_GSTART:
+            if (!in_body && pcrec_bot_node(a->k == A_GSTART, a->k == A_CTX,
+                                           a->k == A_CTX ? a->u.ctx.fn : 0))
+                f->bot = true;
+            return;
+        case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
+        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL: case A_WCLASS:
+            return;
+        case A_LOOK:
+            if (a->u.look.behind && carries_checker_row(a)) f->checker_lb = true;
+            in_body = true;
+            a = a->l;
+            continue;
+        case A_CAP: case A_REP: case A_ATOMIC:
+            a = a->l;
+            continue;
+        case A_CAT: case A_ALT:
+            PCREC_SPINE_EACH(e, a, a->k) attempt_look_walk(e, in_body, f);
+            return;
+        }
+        return;   /* no `default:` (mrl.c:18-24's rule) */
+    }
+}
+
+/* The `attempt-look` row: VM_ONLY when (a) and (b) both hold, its `why` the
+ * ONE WHY walk's node (the earliest node that excludes the DFA or carries a
+ * checker row, so a VM-bound artifact names the node today's walk names). */
+static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
+                                    const char **why)
+{
+    (void)cx;
+    AttemptLookFacts f = { false, false };
+    attempt_look_walk(a, false, &f);
+    if (!f.bot || !f.checker_lb) return ENGM_DFA | ENGM_VM;
+    const Ast *n = NULL;
+    earliest_dfa_excluding(a, &n, true);
+    if (!n) return ENGM_DFA | ENGM_VM;   /* unreachable: (b)'s node counts */
+    why_of_node(n, why_pos, why);
+    return ENGM_VM;
+}
+
 /* ORDER MATTERS ONLY FOR THE DIAGNOSTIC, and it is captures-first on purpose.
  * The pass ANDs every row's mask, so the verdict is order-independent; `why`
  * is taken from the FIRST row that excludes the DFA. A `\K` pattern that also
@@ -441,6 +548,12 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
  * explanation, which is then the only one available and the right one. */
 static const EngineAnalysis analyses[] = {
     { "captures", forces_captures, false },
+    /* [GRAPH-FORM] AFTER `captures` (a capture-bearing pattern's WHY stays
+     * "capture group", first-wins) and NODE-derived (D67: `--engine=dfa`
+     * takes the node branch, never the `--no-captures` advice, which cannot
+     * help); BEFORE `registry`, so when both fire the WHY is the ONE WHY
+     * walk's earliest node (graph_form.md §3.10, r135 FIXCHECK-1/-3). */
+    { "attempt-look", forces_attempt_look, true },
     /* [M6.4.2] ONE row where `\K`'s was, and every future VM_ONLY module's
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
