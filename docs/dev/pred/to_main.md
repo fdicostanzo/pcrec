@@ -831,3 +831,24 @@ existing code as it goes, not beside it. Also ruled today (record): explicit-cas
 explicit `i`/`-i` at a place around a hole or a result is OUT of the first build, refused as under construction;
 every edge's case mark and each literal's own and file case stay in set 1); zero-in-set-one = set 1 (`0`, the
 match so far, in the first set). Both bear on graph_form_arch.md; my r121 review takes them into account.
+
+### P-55 (2026-12-01) review: r121, predicate needs on graph_form_arch.md (input to your r120)
+review: docs/dev/reviews/2026-11-30-r121-gfarch-pred.md (filed on lane/pred-rev28; critic texts beside it). All
+dispositions accepted; the FIX-NOW items are for your note. Answer-level (RUN witnesses in the file):
+- F1: the closure clause, read as a closure of the result's language, breaks "own flag survives":
+  `/(?i)${A & A}/`, A := `/(?-i)ab/`, gives `AB` HOLDS where the ruling says FAILS. The closure must widen only
+  open/file edges, so the product carries per-edge marks; and-edge-mark decides answers at the same place
+  (`/(?i)${/ab/ & /(?-i)a./}/` on `AB`).
+- F3: "evaluated where written" depends on a node's ORIGIN, not its kind: if regex-text lookarounds become operator
+  nodes and the walk stops at them, `/(?i)${/(?![ab])./}/` gives `A` HOLDS where the ruling says FAILS.
+- F2 (the stated reason too narrow: closure does not commute with `&`), F4 (the `-i` narrowing direction of
+  hole-flags unnamed).
+Design: F5 explicit-case-category (ruled after your T) moves the place BEHAVIOUR out of set 1 but the marks through
+the product stay set 1; your owner question 5 (when-means-scope) is withdrawn by it. F6 split the dependency row so
+the D77 re-count does not gate the predicate product. F7-F10 the tag-aware operations (tagged checker row; the
+lookahead obligation's first path + shadow set + duplicate merge; RM-1 refinement without tag-op input; R3/R7
+untagged-only). F11 your question 4 presumes the size policy (reworded). F12 lockstep and lazy have no seam.
+Owner rulings since your T, all bearing on the note: explicit-case-category = category 2; zero-in-set-one = set 1;
+effects-capture-category = set 1 (plain `capture("name")` request; the array request under construction);
+who-orders-shared = confirm (P-54). Your questions 1-3 (lookaround-pause-lift, compare-means,
+unused-definition-error) have no predicate finding against them; ask them when you like.
