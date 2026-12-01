@@ -14700,3 +14700,13 @@ runs: `year := /(?<_v>\d{4})/ & (_v: >= 2000)`: WHOLE `2025` holds, `1999` fails
 FIND-ALL `1999 2001 2025` `2001` at 5, `2025` at 10; from outside `year._v` is a compile error. Lean: keep; listed in
 the syntax summary as a rule on names. His words, verbatim: "underscore-group-name: agree with lean"
 Class: RULING. The first two jobs of `_` are stated once; the crossed words "private"/"protected" fixed (r138 S-9(c)).
+
+### 2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)
+tags: core/conditions/form core/conditions/form/value-left core/conditions/match-so-far core/values/reads
+Asked (r138 S-23, re-derived after number-or-text-literal): a bare numeral is always its text (`1` = `"1"` = `/1/`); group
+numbers are read with the label marks, `$1`/`$0` the text, `@1` the array of group 1's settings; `(1: S)` becomes
+`($1: S)`; a bare numeral left of `:` a compile error naming `$1`. Example from the documents' run, respelled:
+`/(?:(\d)?;)*/ & ($1: <5)` (was `(1: <5)`): WHOLE `3;;` fails, `3;` holds; SEARCHED `3;;` `3;` at 0; FIND-ALL `3;; 7;3;`
+`3;` at 0, `7;3;` at 4 (the same answers by "`$y` reads the label, everywhere", reasoned, not separately run). His
+words, verbatim: "numeral-as-label: adopt. Good idea."
+Class: RULING. Supersedes "Left of `:` a bare name, a number or a label path is a label" (numbers leave the list).
