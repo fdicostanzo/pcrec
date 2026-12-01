@@ -1147,6 +1147,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [PRED-CLI-OPTIONS] STATE:not-started — the CLI side of predicate restrictions: flags and source statements combine, the stricter winning
+  filed: 2026-12-01 owner via the predicate manager (P-75): restrictions are options (`options.off("vm")`, a target as a named bundle `options.on("simd-dfa")`, placeholder names); a CLI flag such as `--engine=dfa` can only restrict further; a program needing what either side forbids is refused, naming the side that forbids it; `{*} := pcrec` at the top of a program OR an .rxt file (predicate programs inside .rxt)
+  status (2026-12-01): unscheduled; nothing asked; triggers with the predicate front end's first build (and [IFACE-PUSH] for the flag surface)
+  next: none until the predicate front end is chartered
+  refs: [COND-FAMILY]; [GRAPH-FORM] 3.7 (restriction); docs/spec/rxt_format.md; [IFACE-PUSH]
 - [L1-COUNTED-LOOK] STATE:not-started — a counted repeat inside a lookahead body states no item terms (`a{20}(?=b{20})`)
   filed: 2026-12-01 manager (lane l2build's report: an L1 limit, not L2's)
   status (2026-12-01): filed; no measured need; L2 landed without it
