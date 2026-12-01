@@ -14519,3 +14519,18 @@ a reference `<-date` reads labels by path; an argument lacking a read path's lab
 (3) name lists in braces: binding list `{l := left, right} := X`, every member `{*} := pcrec`, leaving one out
 `{*, _ := left} := X`, export list `[{year} = isodate]`. Supersedes param-reference lines 1-2 (the list form) and the
 corresponding rows of one-equals. Spellings remain placeholders.
+
+### 2026-12-01 OWNER DISCUSSION — one-labelled-alternation: drop `[]` as the array constructor; `{}` builds both; `[]` a second grouping; the label set any bracket
+tags: core/modules/map core/operators/precedence core/labels/export
+Asked: one-labelled-alternation (r138 S-14: the map `{a = A, b = B}` the only labelled alternation; `[ ]` one label
+set or unlabelled values; a mix a compile error; lean adopt). His words, verbatim: "This one needs some
+consideration. The [] form is basically the same as the {} excepting the label enforcement. It'd be curious to say
+"no you can't label that array argument" for no other reason than our desire for single purpose.
+Half baked: what if we dropped one of either [] or {} and used the other one for both. It would mean dropping label
+enforcement. Let's say we drop [] as an array constructor.
+Then we use [] as another () in the same location. Postfix, () means macro call. Postfix [] means array/map access.
+Then label setting is just using whichever parentheses but customarily [].
+Two ways to look at double precedence operators:
+1. allows one to not have a lisp like mess of (((())))
+2. the specific behavior inside each can have a certain useful variation. Although idk what"
+Class: DISCUSSION ("Half baked"); not ruled. The manager's analysis follows in the next entry.
