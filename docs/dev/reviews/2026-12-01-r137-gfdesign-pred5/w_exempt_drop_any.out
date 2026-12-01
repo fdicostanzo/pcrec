@@ -1,0 +1,45 @@
+== r130 N1 (formability by reach): must be REFUSED
+PEEK_MODE=exempt | /a(?=b)/ & /a/               | query: REFUSED (an upcoming reader (A_CTX after half / \b after byte) still unresolved at SPAN TEST) | pgraph: ERROR operand-context | 'ab': SEARCHED (0, 1)
+PEEK_MODE=exempt | /a\b/ & /a/                  | query: REFUSED (an upcoming reader (A_CTX after half / \b after byte) still unresolved at SPAN TEST) | pgraph: ERROR operand-context | 'a ': SEARCHED (0, 1) | 'ab': SEARCHED None
+PEEK_MODE=exempt | /ab\b/ & /a.*/               | query: REFUSED (an upcoming reader (A_CTX after half / \b after byte) still unresolved at SPAN TEST) | pgraph: ERROR operand-context | 'ab ': SEARCHED (0, 2) | 'abc': SEARCHED None
+PEEK_MODE=exempt | /a(?<=xa)/ & /a/             | query: REFUSED (consumed-side checker: 1 bytes since START < before reach 2) | pgraph: ERROR operand-context | 'xa': SEARCHED (1, 2) | 'ya': SEARCHED None
+== r130 N1: must STAY refused
+PEEK_MODE=exempt | /a(?=bc)/ & /a/              | query: REFUSED (an upcoming reader (obligation) still unresolved at SPAN TEST) | pgraph: ERROR operand-context | 'abc': SEARCHED (0, 1)
+PEEK_MODE=exempt | /(?<=a)b/ & /b/              | query: REFUSED (A_CTX (behind): 0 bytes since START < before reach 1) | pgraph: ERROR operand-context | 'ab': SEARCHED (1, 2)
+PEEK_MODE=exempt | /\ba/ & /a/                  | query: REFUSED (\b: consumed side, 0 bytes since START < before reach 1) | pgraph: ERROR operand-context | 'xa': SEARCHED None | ' a': SEARCHED (1, 2)
+== r130 N1: legal operands must build (formable)
+PEEK_MODE=exempt | /a(?<=a)b/ & /ab/            | query: formable | pgraph: formable | 'ab': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'xab': WHOLE F SEARCHED (1, 3) FIND-ALL [(1, 3)] [pgraph AGREE]
+PEEK_MODE=exempt | /a(?=b)b/ & /ab/             | query: formable | pgraph: formable | 'ab': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'ac': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE]
+PEEK_MODE=exempt | /ab(?<=ab)c/ & /.*/          | query: formable | pgraph: formable | 'abc': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE] | 'xabc': WHOLE F SEARCHED (1, 4) FIND-ALL [(1, 4)] [pgraph AGREE]
+PEEK_MODE=exempt | /a\bb/ & /../                | query: formable | pgraph: formable | 'ab': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE] | 'a b': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE]
+PEEK_MODE=exempt | /a(?=bc)bc/ & /.*/           | query: formable | pgraph: formable | 'abc': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE] | 'abd': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE]
+== r130 N2 (host anchors, anchor-only checker bodies)
+PEEK_MODE=exempt | /x${/a$/ & /a/}y/            | query: formable | pgraph: formable | 'xay': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE]
+PEEK_MODE=exempt | /\d+/ & /^\d$/               | query: formable | pgraph: formable | '1': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE] | '12': WHOLE F SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2)] [pgraph AGREE] | 'a12 1': WHOLE F SEARCHED (1, 2) FIND-ALL [(1, 2), (2, 3), (4, 5)] [pgraph AGREE] | '12 3': WHOLE F SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2), (3, 4)] [pgraph AGREE]
+== r134 M1 (host `^` PEEK member)
+PEEK_MODE=exempt | /x${/^a/ & /a/}y/            | query: formable | pgraph: formable | 'xay': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE]
+PEEK_MODE=exempt | /^a|b/ & /./                 | query: formable | pgraph: formable | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE] | 'b': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE] | 'cb': WHOLE F SEARCHED (1, 2) FIND-ALL [(1, 2)] [pgraph AGREE]
+PEEK_MODE=exempt | /b|^a/ & /.+/                | query: formable | pgraph: formable | 'b': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE] | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE]
+PEEK_MODE=exempt | /x${/b|^a/ & /./}/           | query: formable | pgraph: formable | 'xb': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'xa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE]
+== r136 NEW: the PEEK member's lifetime (a host loop re-enters the span)
+PEEK_MODE=exempt | /(?:${/^a|b/ & /./})+/       | query: formable | pgraph: formable | 'ba': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'ab': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'aa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'bb': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'bab': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE]
+PEEK_MODE=exempt | /(?:x${/^a|b/ & /./})+/      | query: formable | pgraph: formable | 'xbxa': WHOLE H SEARCHED (0, 4) FIND-ALL [(0, 4)] [pgraph AGREE] | 'xaxa': WHOLE H SEARCHED (0, 4) FIND-ALL [(0, 4)] [pgraph AGREE] | 'xa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'xbxb': WHOLE H SEARCHED (0, 4) FIND-ALL [(0, 4)] [pgraph AGREE]
+PEEK_MODE=exempt | /(?:${/b|^a/ & /.+/})+/      | query: formable | pgraph: formable | 'ba': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'aa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'bba': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE]
+PEEK_MODE=exempt | /(?:${/^a/ & /./})+/         | query: formable | pgraph: formable | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE] | 'aa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] [pgraph AGREE] | 'aaa': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE]
+== r125 F1 regressions (span rows first)
+PEEK_MODE=exempt | /a/ & /b*/                   | query: formable | pgraph: formable | 'a': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE]
+PEEK_MODE=exempt | /a/ & ~/b*/                  | query: formable | pgraph: formable | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] [pgraph AGREE]
+PEEK_MODE=exempt | /ab/ & /a/                   | query: formable | pgraph: formable | 'ab': WHOLE F SEARCHED None FIND-ALL [] [pgraph AGREE]
+PEEK_MODE=exempt | /\d+/ & ~/7\d*/              | query: formable | pgraph: formable | '123': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)] [pgraph AGREE] | '712': WHOLE F SEARCHED (1, 3) FIND-ALL [(1, 3)] [pgraph AGREE] | 'a7 12': WHOLE F SEARCHED (3, 5) FIND-ALL [(3, 5)] [pgraph AGREE] | '7 12 77 37': WHOLE F SEARCHED (2, 4) FIND-ALL [(2, 4), (8, 10)] [pgraph AGREE]
+== r125 F6 regression (row-1 lookaround keeps its origin)
+PEEK_MODE=exempt | /(?i)${/(?![ab])./}/  WHOLE A:F a:F c:H C:H | pgraph WHOLE A:F a:F c:H C:H
+== r130 N3 / r134 M3 (WHOLE): python fullmatch vs rev 3's WHOLE build (inside) vs the two plants
+(?:a|ab)(?!ab)     'ab'   python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter False | plant anchored entry + end==n False
+(?:a|ab)(?!ab)     'a'    python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n True
+(?:a|ab)(?!ab)     'abab' python fullmatch False | rev 3 WHOLE build (inside) False | plant post-filter False | plant anchored entry + end==n False
+a|ab               'ab'   python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n False
+a|ab               'a'    python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n True
+(?:a|ab)(?=b)b     'ab'   python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n True
+(?:a|ab)(?=b)b     'abb'  python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n False
+a(?=b)|ab          'ab'   python fullmatch True  | rev 3 WHOLE build (inside) True  | plant post-filter True  | plant anchored entry + end==n False
+PEEK_MODE=exempt | pgraph comparisons: 56 subject lines, 0 DIFF

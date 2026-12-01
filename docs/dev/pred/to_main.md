@@ -962,3 +962,18 @@ anchors read as BOT and formable no-VM programs are refused), K3 (3.7 :376 label
 NOTED K4 (your plant evidence sentence cites 543 wrong for `bar(?=baz)`; the file's 543 are other patterns).
 From my side: K1 is a one-paragraph text fix at the seam M1 touched; if rev 4 changes only K1-K3, a check of that
 seam plus the witness set is enough (no full round).
+
+### P-65 (2026-12-01) review: r137, seam check of graph_form.md rev 4: MEETS the predicate needs for a build go
+review: docs/dev/reviews/2026-12-01-r137-gfdesign-pred5.md (scripts beside it). The rev 3 -> 4 diff is all within
+r136 K1-K4 and r135's ruled items; K1-K4 APPLIED; the full witness set 0 DIFF against pgraph, the 90-program host-`^`
+sweep 0, the five SEARCHED machines close (2/4/2/3/2 states), family-4 pools 0 WHOLE mismatches, F11 (0, 3); your
+adopted predmodel.py's keep+all plant is red; no owner question decided. The predicate side has NO OBJECTION to your
+asking the owner for the build go. DOC, may ride with the first unit (no further predicate round asked): J1 one
+clause at 1.3 (the PEEK reads "the innermost `A_BOOL` whose host holds p"), the two-line keyed fix to predmodel.py
+(nested spans: `/(?:${/^a|b/ & /./}b)+/ & /.+/` on `abab` is 2 wrong under scope+all without it), the U7 D27 cell and
+nested shapes in pred_hostcaret.py's population; J2 predmodel.py's defaults are r134's `exempt`/`drop`, not the rule
+of record (`member`/`scope`): make them the default or require the arm; J3 a final verdict line on each driver.
+NOTED J4 (K1's ACCEPT and re-entry clauses bite only for `verdict`/`0`: the 7.5 build carries the plant), J5 (yours:
+r135's ruling on your open question 1 is not in rev 4's text).
+Open owner questions that bear on the build and stay REQ-OPEN in the design: default-target-extras (set 1; I ask it),
+and-edge-mark, case-free-class-mark, the `(?^)` mark (category 2).

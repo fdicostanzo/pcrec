@@ -1,0 +1,35 @@
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 2 SEARCHED states 4 first ('abab', (False, (0, 2), [(0, 2), (2, 4)]), (True, (0, 4), [(0, 4)]))
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states 2 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | nested/sequential probe: subjects 186 mismatches 2
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 18 SEARCHED states None first ('aa', (False, None, []), (True, (0, 2), [(0, 2)]))
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states None 
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states None 
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 2 SEARCHED states None first ('abab', (False, (0, 2), [(0, 2), (2, 4)]), (True, (0, 4), [(0, 4)]))
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 10 SEARCHED states None first ('aaa', (False, (0, 2), [(0, 2)]), (True, (0, 3), [(0, 3)]))
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states None 
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | nested/sequential probe: subjects 186 mismatches 30
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 0 SEARCHED states 4 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states 2 
+PEEK_MODE=member PEEK_LIFE=drop PEEK_READ=any | nested/sequential probe: subjects 186 mismatches 0
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 0 SEARCHED states 4 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states 2 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | nested/sequential probe: subjects 186 mismatches 0
+PEEK_MODE=exempt | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=exempt | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=exempt | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=exempt | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 0 SEARCHED states 4 
+PEEK_MODE=exempt | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=exempt | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states 2 
+PEEK_MODE=exempt | nested/sequential probe: subjects 186 mismatches 0
