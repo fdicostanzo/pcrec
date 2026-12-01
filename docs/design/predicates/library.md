@@ -110,11 +110,12 @@ defined: native (it reads library files at compile time)
 - `m := import("isodate")` binds a module to a name; members are `m.year`. Two modules' `year` never collide.
 - The argument is a set of names, as `@export`'s is; several files: `import("pcrec"|"numbers")`.
 - No file matched is a compile error (a reading).
-- A library element that needs more than the level the user asked for (the capability the compiled program may use:
-  automaton code only by default; the opt-ins are parked/ideas/capability-optins) is a
-  compile error naming the element, never a silent lift.
+- A library element that needs more than the program's restrictions allow (automaton code only by default;
+  lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = ...`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
+- A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
+  checked on the whole library (his lean), while the level check above is on referenced elements only (a reading).
 modes: n/a (no matching involved)
 
 ### A filter inside the import   [lib/builtin/import/filter]   under-construction 2026-11-19
@@ -146,11 +147,13 @@ needs: core/values/reads core/holes/pattern
 module: ?
 defined: native (it reads a group's written pattern, which no expression of the language reaches)
 - `/(?<x>\d+),${pattern($x)}/` reuses x's pattern; `\k<x>` would repeat x's text instead.
-- Two groups of the name give the union of their patterns; the flags in force where the group is written come
-  along, over an explicit flag at the hole (a reading; the line "Under another flag"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
+- Two groups of the name give the union of their patterns; it is placed as any placed pattern (core/holes/flags):
+  an inline flag in force where the group is written is its own and comes along (the line "Under another flag"),
+  an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
 - For a part label `[x = A]` (no group in rx text) the pattern is A's (a reading).
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern($x)}/` is `(?<x>\d+),(?:\d+)`)
+No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern($x)}/` is `(?<x>ab),(?i:ab)`)
 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-ALL `ab,AB AB,Ab` [`ab,AB`@0, `AB,Ab`@6] (`/(?i)(?<x>ab),(?-i)${pattern($x)}/`)
 
 ### eval   [lib/builtin/eval]   under-construction 2026-11-19
@@ -214,6 +217,41 @@ A string constant: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FI
 A string from a library file: WHOLE `xab` HOLDS, `XAB` FAILS, `Xab` HOLDS / SEARCHED `xAB Xab` `Xab`@4 / FIND-ALL `xab xAB Xab` [`xab`@0, `Xab`@8] (`/x${c}/` in a program file opening `@options(i)`, c := `"ab"` in a library file that sets nothing)
 An argument literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb` [`a\nb`@0, `axb`@4] (`atomic(/a.b/)` in a program file opening `@options(s)`, atomic(X) := `/(?>${[(=) = X]})/` in a library file)
 Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-ALL `x\ny xay xby` [`xay`@4, `xby`@8] (`/x${a}y/` in a program file writing a := `/./`, then `@options(s)`, then the program)
+
+### Restrictions: what a program may compile into   [lib/builtin/options/restrictions]   ruled 2026-12-01
+A restriction is an option limiting what a program may compile into, a target a named bundle of them; a written piece past them is a compile error, checked on the written pattern.
+needs: lib/builtin/options
+by: core/principles/all-dfa core/principles/conservative-first
+see: lib/builtin/import parked/ideas/capability-optins
+module: ?
+defined: native (compile-time options: what the compiler may produce)
+- His words (restriction-word-and-home): "agree with lean in full": a SWITCH is an option (`options.off("vm")`), a
+  TARGET a named bundle of options turned on the same way (`options.on("simd-dfa")`; names placeholders); the later
+  statement wins, as for every option; "restriction" is the one noun ("capability level" folded into it); a
+  command-line flag and the source combine by "the stricter wins", the refusal naming the side that forbids.
+- His words (vm-scope): "Vm scope: wide. The idea is that you can specify whether to allow compiles into vm or not.
+  By default, any option or compile that needed the vm would error instead. Then you could choose to option it in
+  and make that available. I could see the option working the other way, being vm permissive by default. The key is
+  that it can be specified". The VM engine itself is governed, not only a checker over a span; plain PCRE outside
+  the language is unchanged. The default (no VM) is his LEAN; the specifiability is ruled.
+- His words (size-policy): "the important part is the restriction mechanism": the mechanism is in the first set;
+  which remedies exist at a size cap (lockstep, lazy DFA, construction fixes, an estimate, a warning, a budget) and
+  which targets admit them are not ruled. His motivation: a SIMD DFA engine on the CPU, perhaps a GPU; pure DFA his
+  lean for it. Without the VM allowed, an overflow cannot fall back to the VM.
+- His words (restriction-targets): "agree with lean. Also bundle switches can be overwritten": a program names a
+  target, switches, or both; a switch overrides the bundle either way (on, off, a limit). The refusal names the piece, what it needed, and the target or switch that would allow
+  it. The first set builds the mechanism with the default (a pure fixed DFA) and the VM switch.
+- His words (restrictions are on what is written): "the restrictions were purely on what patterns or predicates is
+  written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like
+  today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions".
+- His words (default-target-extras): the DFA graph is a midstep, an output a later engine realizer (the CPU as
+  today, CPU SIMD, perhaps a GPU) can take; after it "any option or optimization in situ is open and ok". So for the
+  CPU a lookahead's accept distance and a lookbehind's priming tables are admitted; what a realizer does after the
+  graph is not a restriction.
+- Readings (the manager's, each to test): an override the target's engine cannot carry out is a compile error
+  naming the target and the switch; the distance and the priming are expressible on the graph. Per section and per
+  definition: parked/ideas/restriction-per-section, parked/ideas/restriction-per-definition.
+modes: n/a (a compile-time refusal; no matching involved)
 
 ## Modifiers   [lib/modifiers]
 
@@ -585,7 +623,7 @@ S's labels, through the call: WHOLE `abcz` HOLDS, `abz` FAILS, `xyzz` FAILS / SE
 needs: core/model/table core/conditions/form core/labels/labels-vs-captures/array-vs-passes
 see: core/model/table/group-truth lib/counting/every lib/assert/assert
 module: ?
-defined: native (a question over a name's array of settings; no expression of the language walks the array)
+defined: language (`some(@d, S) := !occurs.none(@d, S)`)
 - His words: "array-argument: yes including every". A group question takes the array `@d` and a set, never a
   condition: a condition reads the label the same everywhere (`(d: S)` is the label, `@d` the array); a condition
   as the argument is a compile error naming the array form (the manager's reading (a)).
@@ -634,7 +672,8 @@ defined: native (a count over a name's array of settings, a capped counter; no e
   it is written, a bound piece's own (core/labels/labels-vs-captures/array-vs-passes, array-in-piece); n is a
   constant or a caller parameter; the members' parameter order is a placeholder (a reading).
 - These are FILTERS (counts of matches), not count values; `count(@d, S)`, a canonical numeral, is the other form
-  (lib/counting/count).
+  (lib/counting/count). Each member answers as its `count` comparison (`occurs.exactly(2, @d, S)` as
+  `(count(@d, S): ==2)`, run); it stays native for its states, so it is not refused where `count` is over the budget.
 - The module is reached by `occurs := import("occurs")`.
 Exactly two: WHOLE `7,1,7,` HOLDS, `7,1,` FAILS, `7,7,7,` FAILS / SEARCHED `7,7,7,` `7,7,`@0 / FIND-ALL `7,7,7, 1,7,7,` [`7,7,`@0, `1,7,7,`@7] (`/(?:(?<d>\d),)+/ & occurs.exactly(2, @d, "7")`)
 None: WHOLE `1,2,` HOLDS, `7,1,` FAILS / SEARCHED `7, 1,2,` `1,2,`@3 / FIND-ALL `7,1, 2, 3,` [`1,`@2, `2,`@5, `3,`@8] (`/(?:(?<d>\d),)+/ & occurs.none(@d, "7")`)
