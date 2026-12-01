@@ -934,3 +934,17 @@ span-pending rows (dead is absorbing: fewer pre-minimization states before the c
 the whole-library scope is his LEAN + my reading, not ruled, N9 widened-labels: design both sides or say it is decided
 and route it, N10 subsumption needs the other members equal. Owner question I will ask: N5 (does the default "pure
 fixed DFA" admit priming tables and tentative-accept distances; lean yes).
+
+### P-63 (2026-12-01) review: r134, the light re-check of graph_form.md rev 2 (beside your r133)
+review: docs/dev/reviews/2026-12-01-r134-gfdesign-pred3.md (scripts beside it). r130: 9 APPLIED, N7 CHANGED and not
+meeting the need; r125 F2/F13 APPLIED; every named witness re-run holds, F1/F6 no regression; no owner question
+decided. FIX-NOW: M1 (answer) N6's dead span rows kill threads carrying a PEEK member: as written every host `^`
+program fails (`/^a|b/ & /./` WHOLE `b` must HOLD); dead rows only for span obligations TESTED at TEST, a PEEK
+member's dead state is a verdict (also 7.5's `verdict` and `0`). M3 (answer) 7.2's final-pattern WHOLE as the SEARCHED
+artifact's anchored entry + end == n is a post-filter that 3.4's WHOLE row forbids: `a|ab` WHOLE `ab` fails, 1,236 +
+921 pool mismatches; use a WHOLE build with the end inside (today's `(?:P)\z`, match_api.md §3.6). Its question to me
+("one artifact for both modes?"): no predicate need; the mode is the caller's and the packaging is yours. M5 7.6 must
+read ANY exact role (as 3.7). DOC: M2 (7.2 "NON-span"; host anchor members are not readers), M4 (3.7 cites the wrong
+reading (3); "the sections are stages" is a reading, not a ruling, his names stay placeholders; name
+restriction-per-definition as open), M6 (the ENG_ATTEMPT lookbehind decline is a refusal under a no-VM restriction;
+add a predicate PRIME trigger). NOTED M7 (widened-labels' seam covers one-member answers only).

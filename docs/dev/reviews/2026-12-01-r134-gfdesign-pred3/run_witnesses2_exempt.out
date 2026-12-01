@@ -1,0 +1,21 @@
+== N1 (formability by reach): must be REFUSED
+== N1: must STAY refused
+== N1: legal operands must still build (formable)
+== N2 (host anchors, anchor-only checker bodies)
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=exempt QUERY=rev2 | /\d+/ & /^\d$/             | query: formable | '1': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] | '12': WHOLE F SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2)] | 'a12 1': WHOLE F SEARCHED (1, 2) FIND-ALL [(1, 2), (2, 3), (4, 5)] | '12 3': WHOLE F SEARCHED (0, 1) FIND-ALL [(0, 1), (1, 2), (3, 4)]
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=exempt QUERY=rev2 | x${/^a/ & /a/}y            | query: formable | 'xay': WHOLE H SEARCHED (0, 3) FIND-ALL [(0, 3)]
+== M1 (NEW): a host `^` on one branch only; the PEEK member under 3.4's dead span rows
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=exempt QUERY=rev2 | /^a|b/ & /./               | query: formable | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] | 'b': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] | 'cb': WHOLE F SEARCHED (1, 2) FIND-ALL [(1, 2)]
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=exempt QUERY=rev2 | /b|^a/ & /.+/              | query: formable | 'b': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)] | 'a': WHOLE H SEARCHED (0, 1) FIND-ALL [(0, 1)]
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=exempt QUERY=rev2 | x${/b|^a/ & /./}           | query: formable | 'xb': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)] | 'xa': WHOLE H SEARCHED (0, 2) FIND-ALL [(0, 2)]
+== F1 regressions (span rows first)
+== F6 regression (row-1 lookaround keeps its origin; the walk re-runs on the as-written node)
+== N3 / M3 (WHOLE): rev 2's inside form, the post-filter, and the final pattern's anchored entry (7.2)
+(?:a|ab)(?!ab)     'ab'   python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) False | anchored entry + end==n (7.2 :581) False
+(?:a|ab)(?!ab)     'a'    python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) True
+(?:a|ab)(?!ab)     'abab' python fullmatch False | inside (3.4 :316) False | post-filter (r125 wholerun) False | anchored entry + end==n (7.2 :581) False
+a|ab               'ab'   python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) False
+a|ab               'a'    python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) True
+(?:a|ab)(?=b)b     'ab'   python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) True
+(?:a|ab)(?=b)b     'abb'  python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) False
+a(?=b)|ab          'ab'   python fullmatch True  | inside (3.4 :316) True  | post-filter (r125 wholerun) True  | anchored entry + end==n (7.2 :581) False
