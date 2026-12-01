@@ -1,0 +1,44 @@
+# minfast: [DFA-MIN-FAST] step 2 design (n log n minimization as PR-1's primitive)
+
+Lane minfast (opus), 2026-12-01, branch lane/minfast cut from main 6460ba642. Design only: no edit under src/, cli/, lib/, memfn/src/, tests/. Deliverable: `docs/design/min_fast.md` (STATUS: PROPOSED rev 0) + `docs/design/min_fast/` (prototype, probe recipe, evidence); REFERENCES.md gains [Hop71], [VL08], [Val12]; `docs/design/CLAUDE.md` gains the note's line (and folded one stray file line to stay under its 12 KB limit).
+
+## STATE AT HANDOFF
+
+- STATE: done. Rulings file `docs/dev/lanes/minfast_rulings.md` empty at launch and at every re-read (before each commit and this report): last R-n applied: none.
+- PREMISE TEST passed at 6460ba642 (`nice make -j2`, box free): `/usr/bin/time -f %U+%S build/pcrec -o $S/o.c --pattern '(?:a|b){1,8192}'` = 0.98+0.00 s; `perf record -F 1000` + `perf report --no-children`: 98.08% `pcrec_minimize_dfa`, 1.20% memset. Neither stop rule fired: the cost is the quadratic the census names, and byte identity needs NO numbering change (the output depends only on the final set partition, proved in the note and measured below).
+- OWED: none. All runs complete; scratch under `/var/tmp/pcrec-pcrec/scratch/minfast/` (uncommitted).
+
+## DESIGN SUMMARY
+
+- **Algorithm**: Valmari's partition refinement for partial transition functions ([VL08], program form [Val12]), not Hopcroft [Hop71]: pcrec's `tr[c] == -1` is semantic (completion with one sink would merge states today keeps apart), cost scales with DEFINED transitions (about half the cells or fewer on the witnesses), and labels are opaque ints, which is the op-list seam. Two adaptations: no trimming; a keyed initial partition built by refining on the accept-value bits per atom (exactly today's value equality, no key list).
+- **Identity**: the kept rebuild block (minimize.c:184-237) is a function of the final set partition only (lowest-member ranking); the coarsest stable partition refining the initial keys is unique; so any correct algorithm yields the same bytes. MEASURED with a scratch prototype: `emit_sweep.py --ref-bin build/pcrec --bin $S/probe/pcrec_vl --streams c-default,composition` -> movers 0, asymmetric 0 over 7,599 rows (reach 7,023) and 468 composition files (88 artifacts); `reach.py` counts 14,911 minimize calls in that corpus, 1,248 merging, 230 tagged, 757 with an END column, 508 with more than two initial keys.
+- **Speed (prototype, CPU s, Moore -> new)**: `(?:a|b){1,16384}` 4.04 -> 0.02; `[a-z]{0,16384}` 6.02 -> 0.03; `[a-z]{0,30000}` 20.23 -> 0.06; `a{0,25000}` 14.34 -> 0.06; `(?:[a-z][0-9]){1,13000}` 11.54 -> 0.09 (`docs/design/min_fast/timings.tsv`). The witnesses are chains that are ALREADY minimal: Moore spent n rounds proving nothing merges.
+- **The primitive** (`src/ir/partition.c`): a refinable partition (init on caller storage, mark, split smaller-half, refine_by a member list, canonical numbering by lowest element) plus `pcrec_refine_coarsest(Scope*, {n, init, m, tail, label, head}, block_of)`. Allocates from the caller's Scope: no new scope open, no raw allocation site, S3599/S3595 stay valid.
+- **Alphabet refiners**: `refine_by` IS served (unit B3): same operation, same lowest-element numbering, and after the fix it is 41-42% of the remaining compile on the witnesses. `ctx_atoms` (key-ordered numbering, <=16 atoms) and `island_atoms` (intervals over code points, vectors are output) are NOT, with reasons in the note's table.
+- **Op lists**: label = interned (column, op-list id); final ops and the widened accept record enter the initial partition. Zero lines of the primitive change for tags.
+- **Witnesses**: new tests/resource section, `[a-z]{0,16384}` and `(?:a|b){1,16384}` under `--engine=dfa`, 1 s CPU bound via watchdog with the existing load guard (INCONCLUSIVE under load); 4-6 s on Moore vs 0.02-0.03 s new. Sabotage S-b (larger half processed: correct but quadratic) is the witness's reach proof.
+- **Build units**: B1 primitive dark + `tests/core/partition_check.c` against a pair-table reference from the definition; B2 minimization through it (deletes Moore's loop, `state_sig`, the hash table, the key list, `has_end`), witnesses, S-a/S-b, K7_CPU/SIZECAP_CPU re-measured and lowered; B3 `refine_by` through it (deletes `refine_by`), S-c. Gate each: emit_sweep all streams + `--variant all` vs the unit's base, `make test-axes`, `make test`, `REACH_ONLY=1` sabotage matrix, `m6read_check_sab_anchors.py`.
+
+## OPEN QUESTIONS
+
+1. **kset-quad** (for the manager; a finding, not filed): `(?:get|post|put|delete|patch){1,k}`, `--engine=dfa`, prototype compiler: k=1000 0.36 s, k=2000 1.32 s (x3.7 per doubling); perf at k=2000: `wdrain` 54%, `wclose` 21% (src/facts/kset.c), `pcrec_width_walk` 9%. With B's minimizer the same pattern under auto is 0.42/1.84/7.25 s at k=500/1000/2000. The census did not stress this shape; it looks like an eighth nonlinear phase (a closure walk per position over a wide keyword set). Proposed row, witness `(?:get|post|put|delete|patch){1,1000}`. Leaning: file it beside the census's sub-rows.
+2. **min-witness-bound** (manager's call): 1 s CPU is Frank's "at least under a second" verbatim; the measured post-fix compile is 20-30 ms, so a tighter bound (say 0.25 s) would also hold and would catch a 10x regression sooner, at a higher flake risk under load. Leaning: 1 s, since the bound's job is to catch the quadratic (4-6 s), and lower budgets for the whole compile belong to the other census rows.
+3. **pr1-register** (manager): PR-1 lives only in the graph-form arch note; this design treats it as the row it rides. Should the landing add it to `docs/dev/guide/architecture.md`'s register as "done" (the manager updates the register at landing per its header)?
+4. **citations-unverified**: the [Hop71]/[VL08]/[Val12] bibliographic fields are from memory, marked `(unverified)` in REFERENCES.md; a web-fetch helper returned nothing. A later lane (or the critic round) confirms them.
+
+## READINGS TO TEST
+
+- **T1** [Val12]'s bound is O(n + m log m) in m defined transitions (from memory; check against the paper). The design's conclusion holds for any O(m log m) or O(m log n) form.
+- **T2** Omitting [Val12]'s trimming step leaves the algorithm correct (reasoned: the refinement loop's invariant does not use reachability; trimming is a pre-pass that only shrinks input). The prototype did not trim and matched Moore on all 14,911 corpus calls.
+- **T3** Starting the block loop at index 1 with a k-block initial partition is correct (reasoned: cords start as whole label classes, so the preimage of the one skipped block is implied by the others). The prototype did exactly this and matched on the 508 calls with more than two initial keys; B1's exhaustive check is the proof.
+- **T4** Always including the END label (deleting `has_end`) moves no byte: it is a duplicate of the EOL label when no `endvar` exists (reasoned; the prototype kept `has_end`, so B2's sweep tests this).
+- **T5** The bit-set initial partition equals today's value-key partition on tagged machines (reasoned: equal byte values <=> equal bits; the prototype used today's key list, so B2's sweep tests this on the 230 tagged calls).
+- **T6** B3 reduces the class step's share (41-42% now) to under 10% on the witnesses, because an identical repeated set marks only its members and splits nothing (reasoned from the profile; not prototyped).
+- **T7** Peak memory of the new minimizer stays under Moore's (`keys` was n x (ncls+3) ints; the new tables are about 7m + 6n ints with m <= n x (ncls+2)); tests/resource Section 2's memory ceiling unaffected. Not measured.
+
+## SELF-CHECK
+
+- Brief items: GOALS first + three standing questions (note §Goals, §Standing questions); TODAY with the function, inputs, initial-partition keys, every caller and reader, census numbers with commands (§TODAY); the gate, numbering decision and every binding pin/manifest/sabotage found by grep (§THE GATE: S3599, S3595 REACH_POP, scratch_builder_check, Section 0 manifest, codegen minimization section, K7_CPU/SIZECAP_CPU, S337/S3034 untouched); PR-1 as a plain function, alphabet-refiner answer, op-list seam (§The primitive); witnesses with bound and flake handling (§Witnesses); build units with gate and deletions (§Build units); paragraph-form architecture note first (§Architecture note).
+- Scope: wrote only in the worktree and `$PCREC_TMPDIR/scratch/minfast/` (one build log was first written to `scratch/` and moved into `scratch/minfast/`). No src/cli/lib/tests edit; the prototype compilers were built from copies in scratch.
+- Cites: no plan.md or docs/spec line cites (`grep -n "plan\.md:[0-9]\|docs/spec/[a-z_]*\.md:[0-9]"` empty); papers by key with entries added in the same change.
+- Every number carries its command (note §TODAY, §Witnesses, `timings.tsv`); reasoned claims are T1-T7 above.
