@@ -14199,3 +14199,10 @@ earlier `..`-for-sequence PROPOSAL (entry above) is superseded in his own next w
 its placeholder `SEQ` and its spelling goes with the r138 syntax review. Open with it (not asked): open-ended forms
 (`5..` for `>= 5`, `..7` for `<= 7`), and whether `..` is also allowed for character ranges or tuples (between's
 bounds may be tuples).
+
+### 2026-12-01 MANAGER — correction: the paren-caret-mark reading's "juxtaposition" (r138 S-49); no owner words
+tags: core/patterns/sequence core/holes/flags
+The paren-caret-mark entry's reading wrote "two literals concatenated (e.g. `/(?-i)a/` then `/b/`, juxtaposition;
+spelling a placeholder)". The documents rule juxtaposition out (core/patterns/sequence: "There is one sequence
+operator ...; juxtaposition is not used"). Corrected reading: `/(?-i)a/ SEQ /b/` (the sequence mark itself a
+placeholder, sequence-mark). Told to the owner with the r138 results.
