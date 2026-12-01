@@ -23,6 +23,8 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `BORACLE2=<path> python3 -I -B seeds.py POOL site=.. k=v ...` plus gfmodel's rule options.
 - `proj.py` — rev 3 (adopted unchanged from r133's SEEDS critic): 3.2 item 4's projection and 3.6's priming rows
   built literally at the three PRIME sites; `BORACLE2=<path> python3 -I -B proj.py POOL site=.. proj=exact|off1|noany`.
+- `cnt3.py` — rev 3 (adopted from r133's BOUNDS critic's `cnt.py`): BUILT (pre-minimization) and minimized state counts,
+  priming rows and charged entries; `python3 -I -B cnt3.py fwd|rev|both [switch=tent|all] PAT...` (3.11's [P] figures).
 - `boracle2.c` — `boracle.c` plus option letters (A anchored, N notempty-at-start, E end-anchored); build it into
   your scratch dir like `boracle.c`, never here. Rev 3's runs: the `BORACLE2`/`BORACLE` env vars point at them.
 - `boracle.c` — the batch libpcre2 oracle; build it into your scratch dir
@@ -34,7 +36,7 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
 - `out/` — the runs graph_form.md rev 1 cites (option sets in each file's TOTAL line) and rev 2's (`*_rev2.out`,
   `*_plant_*.out`, `a1_unminimized.out`, `growth_switch_*.out`; commands in rev 2's REVISION 2 block); `out/rev3/` rev 3's (`rev3_*` the fixed rules
   at every site, `plant_*`/`premise_*` the plants and premise runs, `fix_*`/`witness_*` the witness pools,
-  `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control; commands in
+  `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
   graph_form.md's REVISION 3 block).
 
 ## Rules
