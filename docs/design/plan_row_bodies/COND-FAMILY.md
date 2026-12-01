@@ -13939,3 +13939,15 @@ individually but seeing the contradiction example is telling. i blame the bizarr
 Class: OBSERVATION (no ruling). Context: the two spellings `/(?i)${/[abAB]{2}/ & ~/ab/}/` (`ab` HOLDS) and
 `/(?i)${/(?!ab)[abAB]{2}/}/` (`ab` FAILS). The manager carries it to category 2's explicit-case design as its
 first witness (predictability named as a principle at stake).
+
+### 2026-12-01 MANAGER — a reading routed from main (r122 RULING-5): "open" in case-flag-by-spelling covers `file`; no owner words
+tags: core/holes/flags core/holes/resolve
+Main asked whether case-flag-by-spelling's "An explicit `i` at a place widens only the open edges" also covers an
+edge marked `file` (case from the file's weak `i` only). The manager's reading: YES, by hole-flags (ruled; "at a
+hole only an explicit `i` or `-i` is inherited and replaces what was in force, down the hole, until a nearer
+explicit setting"; "A weak value does not propagate"): the file's value is weak, so an explicit flag at a place
+reaches `file` edges as it reaches `open` ones; only `own` edges (an explicit flag nearer the text) stop it. For
+`i` over a `file`-insensitive edge the widening is a no-op; the difference shows only under `-i` on regex text
+(told to the owner 2026-11-30: `/(?-i)${A}/`, A written under `@options(i)`, `ABC` FAILS). This matches the
+spike's place walk ("visits every `open` or `file` edge"). Category 2 by explicit-case-category. To be TOLD to the
+owner as a reading.
