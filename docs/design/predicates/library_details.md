@@ -113,6 +113,7 @@ history:
 - 2026-11-19 (lane preddoc3b): the parked placeholder parked/import-symbols/import is retired into this section (the owner ruled import-symbols); its slug `import-symbols` is on core/modules/binding-list.
 - 2026-11-19 (lane preddoc4): moved to the library, section `lib/builtin` (the owner's direction of 2026-11-19, R-1).
 - 2026-11-19 (lane preddoc5): the level bullet added with its ruling (review r59 COMPA-8); the 2026-11-14 addendum item ("import(...)'s argument is a set of names ...", the record's paraphrase, not his words) moved from `rulings:` to the readings (review r59 RULING-4).
+- 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): unused-definition-error's two scopes (one bullet; record "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked").
 
 ## lib/builtin/import/filter — A filter inside the import
 was: core/modules/import-filter (2026-11-19, a call-form name: the owner, "all macros "x()" should be in the library document"; the manager's ruling R-1 of lane preddoc4)
@@ -155,11 +156,13 @@ readings:
 - `/(?<x>\d+),${pattern($x)}/` is `(?<x>\d+),(?:\d+)`: WHOLE `12,345` HOLDS / SEARCHED `1,2`@1 / FIND-ALL [`1,22`@0, `3,4`@5] — SUPPORTED (preddoc4 PART PT; sabotage s12, the backreference, caught).
 - for a part label `[x = A]` (no group in rx text) `pattern($x)` is A's pattern (review r77 FIXIND-8) — UNTESTED (a reading).
 - (review r84 A6 (4), a reading of the piece's own sentence "the flags in force where the group is written come along") they come along over an explicit flag at the hole: `/(?i)(?<x>ab),(?-i)${pattern($x)}/` holds on `ab,AB` — SUPPORTED as run (docs/dev/lanes/predfix84_evidence/ predfix84_model.py PATFLAGS, the line "Under another flag").
+- placed as any placed pattern (inline flags at the group its own, an explicit flag at the hole reaching its other edges) — the manager's alignment with core/holes/flags (review r117 item 20 pattern-reuse-flags, DOC); RUN (docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201, the line "No flag at the group": `ab,AB` HOLDS, where the reading before it gave FAILS).
 evidence: docs/dev/lanes/preddoc4_evidence/ PART PT.
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
 - 2026-11-22 (lane predfix77, review r77 D12 (FIXIND-8); record "2026-11-22 MANAGER — review r77 (predfold1121): dispositions ruled (no owner words)"): a bullet for a part label (pure-label: `[x = A]` is no longer "the group form").
 - 2026-11-23 (lane predfix84, review r84 A6 (4); record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): the flags bullet gains "over an explicit flag at the hole (a reading; ...)" and the line "Under another flag".
+- 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): item 20 pattern-reuse-flags: the flags sentence aligned with core/holes/flags; a new line "No flag at the group" (its answer moved from the earlier reading's FAILS).
 
 ## lib/builtin/eval — eval
 slugs:
@@ -226,6 +229,29 @@ history:
 - 2026-11-23 (lane predfold1124, R-1 of its rulings file): options-reach-constants RULED, "options-reach-constants: yes" (record "2026-11-23 OWNER RULING — options-reach-constants: yes (a file's weak `i` reaches a string constant)"), recorded on lane/pred-rev28 after this lane's cut, so cited here in history only, not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge) [CORRECTED 2026-11-25 (lane predfix90, review r90 B6): it is a `rulings:` item]. The open bullet until then: "Do program options reach a string constant (`\"ab\"`)? (open options-reach-constants: \"Candidate (a)\", they do, and \"Candidate (b)\", they do not, a line each.)" Now ruled, with the manager's three readings; the line "Candidate (a) of options-reach-constants" for `"ab"` renamed "A string constant" (answers unchanged), its (b) line to `rejected:`; the line "A string from a library file" added; the argument bullet marked "told to him, not his words" (the record: "he did not object: a closure, not his words").
 - 2026-11-25 (lane predfix90, review r90 B6; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): three stale open readings marked (the constant half ruled; options-position closed on the record; options-reach-constants answered); the predfold1124 history note corrected by a bracket; the text until then, verbatim: "The CONSTANT half (`\"ab\"` under `@options(i)`) is still asked: both candidate lines kept.; - (review r84 A1, A6 (5)) open options-position: ...; - (review r84 A6 (3)) open options-reach-constants: ...".
 - 2026-11-25 (lane predfix90, review r90 B9; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the string-constant bullet narrowed to the asked case (a file's weak `i`), the other options marked a reading; the text until then, verbatim: "- Program options reach a string constant written after the statement in that file, as they reach its rx literals: his words \"options-reach-constants: yes\"; `x` never applies to a string (the line \"A string constant\").".
+
+## lib/builtin/options/restrictions — Restrictions: what a program may compile into
+slugs: vm-scope size-policy restriction-targets default-target-extras
+rulings:
+- 2026-12-01 "Vm scope: wide. The idea is that you can specify whether to allow compiles into vm or not. By default, any option or compile that needed the vm would error instead. Then you could choose to option it in and make that available. I could see the option working the other way, being vm permissive by default. The key is that it can be specified" (record: "2026-12-01 OWNER RULING — vm-scope: wide; whether a program may compile into the VM is SPECIFIED by the program")
+- 2026-12-01 "size-policy: the motivation is that i want to eventually try and use a simd dfa engine to drive some of these searches. ... Perhaps the restriction can be better specified to reflect the target. In that light, the important part is the restriction mechanism" (record: "2026-12-01 OWNER — size-policy answered by its motivation: a SIMD/GPU DFA target; "the important part is the restriction mechanism"")
+- 2026-12-01 "restriction-targets: agree with lean. Also bundle switches can be overwritten" (record: "2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden"); "overwritten" read as "overridden".
+- 2026-12-01 "default-target-extras: so the goal is that there is an output of pcrec that we can use down the line on simd dfa engines. ... The concept is the ability of the dfa graph as an midstep. Once that ability is fulfilled, any option or optimization in situ is open and ok" (record: "2026-12-01 OWNER RULING — default-target-extras: the DFA graph is the midstep; each engine realizer optimizes in situ (CPU today: anything)")
+- 2026-12-01 (class: CLARIFICATION) "My thinking was that the restrictions were purely on what patterns or predicates is written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions" (record: "2026-12-01 OWNER — clarification: restrictions are on what is WRITTEN, refused like today's `--engine=dfa`")
+rejected:
+- a silent lockstep at the size cap (the manager's size-policy lean) — by owner ruling (size-policy: the restriction is by target; lockstep changes the machine a target receives) — not adopted.
+- "a switch can only ADD to what the target allows" (the manager's restriction-targets lean) — by owner ruling — his amendment: switches override either way.
+- two restriction layers, the program's and each realizer's; bundles in part realizer properties (the manager's default-target-extras readings 1 and 3) — by owner ruling — WITHDRAWN by his clarification: a restriction is on what is written; a realizer's work after the graph is its own.
+readings:
+- vm-engine leaves the first set for category 2 (an opt-in unit), vm-checker-call with it — SUPPORTED by reading (vm-scope: the VM is a specified choice; docs/dev/pred/building_blocks.md moves it, its checker green).
+- vm-scope and size-policy are one mechanism, the VM switch one value of it — SUPPORTED by reading (both rulings and the clarification name one compile-time check on the written program).
+- an override the target's engine cannot carry out is a compile error naming the target and the switch — UNTESTED (no target beyond the default is designed).
+- the accept distance and the priming are expressible on the graph (an accept annotated with its delay; a start table keyed by the bytes before the start) — UNTESTED (hand-worked; a design reading for main, kept by his clarification).
+- the default (no VM) — a LEAN, not ruled ("I could see the option working the other way").
+evidence: none run (compile-time refusals; the record's example runs are pasted in its entries).
+history:
+- 2026-12-01 (lane predfold1201, phase 1; rulings file R4, restriction-word-and-home, ruled on lane/pred-rev28 after this branch's record pin, so cited here and not as a `rulings:` item): the piece placed under lib/builtin/options, restrictions as options (`options.off("vm")`, `options.on("simd-dfa")`), one noun, the stricter of command line and source wins.
+- 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new piece: vm-scope, size-policy (the mechanism part), restriction-targets, default-target-extras and his clarification.
 
 ## lib/modifiers/padded — padded
 was: lib/modifiers/unpadded (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))
@@ -831,6 +857,7 @@ readings:
 - the printed line under the settings reading — the SAME answers as under the passes (one setting per pass, none outside the loop): `WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8] (`/(?:(?<d>\d),)+/ & some((d: "7"))`)` — SUPPORTED (predarr CHANGED; sabotage s12, the last setting only, caught).
 - `some` is native to the language: it walks a pass table no body can reach (review r59 PLACE-3) — the lane's reading under R-1 (`defined: native`); since array-vs-passes it walks a name's array of settings, still native.
 - a group question over a body that places its argument twice reads both settings (`twice(A) & some(@A.d, <5)`) — SUPPORTED, RUN (docs/dev/lanes/predfold1132_evidence/ predfold1132_model.py RULE1132; core/labels/paths/binding-prefix, the line "Counted where set, the group question").
+- `some(@d, S)` is `!occurs.none(@d, S)` — SUPPORTED, RUN (docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201, every printed line of some, both spellings, all modes).
 evidence: docs/dev/lanes/preddoc4_evidence/ PART SO (its "every pass" wording superseded by array-vs-passes; the line's answers stand); docs/dev/lanes/predarr_evidence/ CHANGED, EMPTY; the draft §4.3, R.4.
 history:
 - 2026-11-19 (lane preddoc4): a new piece: ruled pieces used `some` with no piece (review r59 PRIMITIVES-MISSING, READ-6).
@@ -846,6 +873,7 @@ history:
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a bullet: `some(@n, S)` over a label reference (argument-kinds line 8).
 - 2026-11-28 (lane predfold1132; record "2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set""): no change to this piece's text: the group question's count of a body's placements is binding-prefix's line, run there.
+- 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): item 17 settings-natives, DOC: `defined: language` with its body (was native).
 
 ## lib/counting/count — count
 slugs: count-budget
@@ -902,6 +930,7 @@ history:
 - 2026-11-21 (lane predarr, array-vs-passes ruled): the statement until then, verbatim: "The `occurs` module counts a repeated label's passes meeting a condition: `exactly(n, c)`, `at_least(n, c)`, `at_most(n, c)`, `none(c)`."; `defined: native (a count over the passes of a loop, a capped counter; no expression of the language counts passes)`; the bullet's "one record is one pass" became "judged on each setting of its label"; the `modes:` line's "a count over a loop's pass table; no example of the draft is printed in the three modes" re-pointed at the runs. `needs:` the array piece. Status date 2026-11-14 to 2026-11-21.
 - 2026-11-22 (lane predfix77, R-1): array-in-piece folded where the piece states the array (those visible in the definition the question is written in, a bound piece's own); status date 2026-11-21 to 2026-11-22.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "The `occurs` module counts the settings of a label meeting a condition: `exactly(n, c)`, `at_least(n, c)`, `at_most(n, c)`, `none(c)`.".
+- 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): item 17 settings-natives, DOC: the `count` equivalence and its budget note (one sentence); kept native.
 
 ## lib/counting/every — every
 was: lib/counting/every-pass (2026-11-27, array-argument named it `every`, a question over settings)

@@ -32,7 +32,11 @@ The wording he agreed to, with his asterisk (*): "two patterns that match the sa
 same way answer every condition alike" (*).
 - Where a used binding contributes the name, composed and one-literal spellings part (a reading; the line "A used
   binding", core/labels/flow, core/labels/paths/two-sources): the bare name is the definition's own.
+- Under core/principles/one-scope a separately bound piece is a scope whose labels are named by their path, so the
+  parting is a difference of meaning, not of spelling (the manager's derivation, OPEN as spelling-by-scope): read
+  by its path, `A.h`, the composed program answers as the one literal (the line "By its path").
 A used binding: WHOLE `1,7` HOLDS, `7,1` FAILS / SEARCHED `7,1 1,7` `1,7`@4 / FIND-ALL `1,7 7,1 1,2 9,9` [`1,7`@0, `1,2`@8] (`/(?<h>\d)/ SEQ A & (h: <5)`, A := `/,(?<h>\d)/`; the one literal `/(?<h>\d),(?<h>\d)/ & (h: <5)` WHOLE `1,7` FAILS, `7,1` HOLDS)
+By its path: WHOLE `1,7` FAILS, `7,1` HOLDS / SEARCHED `1,7 7,1` `7,1`@4 / FIND-ALL `1,7 7,1 1,2 9,9` [`7,1`@4, `1,2`@8] (`/(?<h>\d)/ SEQ A & (A.h: <5)`, A := `/,(?<h>\d)/`; the one literal answers alike)
 
 ### A set never contains absence (the manager's name)   [core/principles/no-absence]   principle 2026-11-16
 "In my mind <100 is defined as the set of all positive integer strings less than 100. Absence is not part of that set".
@@ -59,17 +63,22 @@ a file's program options set its own literals' defaults (lib/builtin/options).
 
 ### Composed at the point of use (the manager's name)   [core/principles/composed-at-point]   ruled 2026-11-21
 "the condition is always sees the regex composed at the point it is used. so the 0: is the match so far"
+by: core/principles/one-scope
 - Its scope is one definition: the composition a condition sees is that of the definition it is written in; a
   separately defined piece reads its own settings and its own match so far (core/conditions/match-so-far,
   core/holes/bare-condition/nested-scope).
 
 ### The namespace at the point of reference (the manager's name)   [core/principles/namespace-at-reference]   ruled 2026-11-18
 "a reference should use the namespace as it is defined at the point of reference"
+by: core/principles/one-scope
+A worked example of core/principles/one-scope: a name is settled where it is written.
 
 ### An operand's whole world (the manager's name)   [core/principles/operand-world]   ruled 2026-11-17
 "For A & B: from the perspective of B, the subject is now whatever A matched. There is no outside subject (unless we allow context, etc). That's its whole world."
 "So all numbers are labels of groups in that world. Also, not recommended to use group numbers as it's confusing on
 bound values you can't see".
+by: core/principles/one-scope
+A worked example of core/principles/one-scope: regex at its edges is what crosses, the stretch is the subject.
 
 ### Each hole position has its own rules (the manager's name)   [core/principles/positions-own-rules]   ruled 2026-11-18
 "this is why each target area of the hole is a different thing with its own rules."
@@ -90,16 +99,19 @@ No rule of one hole position carries to another by default.
 - A candidate principle, STATED, NOT RULED: his words of one discussion, recorded for the principles.
 - His standing request with it: each feature discussed carries its DFA category, "yes dfa, no not dfa under any
   circumstances, and maybe under certain circumstances with a weight between the two ends for the maybe."
-- The mechanism already in the documents (the manager's reading): an element needing more than the capability level
+- The mechanism already in the documents (the manager's reading): an element needing more than the program's restrictions allow
   asked for is a compile error naming it, never a silent lift (lib/builtin/import); so the goal is a requirement on
   the build, the lookarounds `when` uses compiled into the automaton.
 - The categories as told to him for the negation, complement and lookahead forms: core/filters/family.
+- How a program says otherwise: a restriction, an option (lib/builtin/options/restrictions).
 
 ### The left side decides (the manager's name)   [core/principles/left-decides]   ruled 2026-11-17
 "join-order: left side decides. That's always how I thought of it. In concedes the logical purity that you seemed to be going for for the reality that regex is not pure."
 
 ### Stated behaviour (his words, the manager's coinage first)   [core/principles/stated-behaviour]   reading 2026-11-19
 A macro body's documented behaviour on an odd argument is accepted, not made an error: the manager's general form of his "padded-lazy-sparse: stated behavior."
+by: core/principles/one-scope
+A consequence of core/holes/resolve (lines 1 and 5): a call is its body applied to the resolved argument, so what the body states is what the call does.
 
 ### Nothing, not an error (the manager's name)   [core/principles/nothing-outside-domain]   ruled 2026-11-19
 "number-edge: nothing"; "we are restricting arithmetic to digits and anything else is nothing (for runtime compatibility) and a warning if known".
@@ -131,10 +143,34 @@ like a written one, is on the spot where the body places the template.
 ### A binding is fixed where it is defined (the manager's name)   [core/principles/binding-fixed]   principle 2026-11-23
 "What a binding's conditions read (its labels, its `0`, its arrays) never depends on where the binding is used. What its regex text matches follows regex at its edges."
 His answer: "binding-fixed: yes." His position before it: "the behavior defined in a binding should not change due to how it's used".
+by: core/principles/one-scope
 Two uses of one piece are two pieces (core/holes/bare-condition/nested-scope, the lines "A user's loop" and "Written
-out"). Where use changes what the REGEX TEXT matches (a list to check, the manager's): an explicit `i` at a hole; an
-edge assertion; `^` / `$` in a filter role; which path is reported; an outside loop or branching resetting its labels
-for the outside reader.
+out"). A worked example of core/principles/one-scope.
+- Where use changes what the REGEX TEXT matches, read under core/principles/one-scope (the manager's reading): regex
+  at its edges (an edge assertion; `^` / `$` in a filter role) and the explicit case flag, its one named crossing;
+  which path is reported and an outside loop or branching resetting its labels are the outside reader's, not the
+  binding's.
+
+### Settled where written (the manager's name)   [core/principles/one-scope]   ruled 2026-11-30
+Everything written in a definition is settled where it is written; a use receives the finished pattern and its exported labels; only regex at its edges and an explicit case flag cross in.
+- His words: "one-scope-rule: yes", on the rule as put: "everything written in a definition (a read, `0`, a number,
+  a backreference, a flag default, an argument's expression) is settled where it is written. A use receives one
+  finished pattern plus its exported labels. The only things that cross into it are regex at its edges and an
+  explicit case flag."
+- After his first check, in his terms: "a literal takes the options of the file it is written in, as they stand
+  where it is written. A binding, an argument, or a hole only moves the finished pattern." After his second: the
+  explicit case flag is "applied to the finished pattern and never to the literals inside it" (core/holes/resolve).
+- Its worked examples, each its own piece: composed-at-point (a condition sees its own definition's composition),
+  namespace-at-reference (a name resolves where it is written), operand-world (an operand's subject is its
+  stretch), binding-fixed (a binding's conditions never depend on its use), core/holes/resolve (a hole's
+  expression and an argument resolve to one pattern, then are placed) and stated-behaviour (a call is its body).
+- So a binding answers as the same literals written in its place exactly when both are written under the same
+  options: below the program file's options statement it answers as the literals written in the hole; above it, or
+  in a library file, under that file's (core/holes/flags/in-filter, the lines "Bound in a library" and "Bound
+  below the options").
+- Not decided by it (the manager's reading, not ruled with it): run-time carry in a loop, PCRE's for a pattern
+  written in place (hit-carry); whether a pattern sent BY NAME to a looping body carries is open
+  (bound-argument-in-loop, lib/search/occurrences).
 
 ## The model   [core/model]
 
@@ -237,7 +273,7 @@ needs: core/model/match
 - The two marks are those of a user's literal; a provided body also writes the label-only group `(?<:x>...)`,
   under construction (core/labels/label-only-group; a reading).
 - `\/` escapes the delimiter. A one-literal program is a valid program: every PCRE pattern is one (a reading: no
-  strict subset, no capability level beyond today's engine choice: lib/builtin/import).
+  strict subset, no restriction beyond today's engine choice: lib/builtin/import).
 - Crossings: from rx text to the expression language only by `${...}`; from the expression language to rx only by
   `/.../`.
 - `${` always opens a hole in rx text, in every position; a literal `$` then `{` is written `$\{` (a reading).
@@ -451,8 +487,8 @@ see: core/labels/rule/paths core/labels/ownership core/labels/export core/labels
   "stacked" are not the same but ordered as usual. Sometimes you can skip the upper stack label per usual skip rules.
   Here however you can't because p is a gate." As steps, stacked labels are ordered: the label written directly on a
   crossing is the gate (core/labels/rule/gates); line 5's "order does not matter" is about which may START a path.
-- Line 3, read today: a binding's name is its gate's own name where no label is written on the use (label-names-gate
-  2), a step, never a skipped label; the four conditions say when it may start a read (core/labels/paths/binding-prefix).
+- Line 3, read today: a binding's name is its use's DEFAULT NAME, its gate's own name where no label is written on
+  the use (label-names-gate 2), a step, never a skipped label (the word "shorthand" retired, the manager's); the four conditions say when it may start a read (core/labels/paths/binding-prefix).
 - Rule 2 restricts lines 4 and 5 as told to him: a private or blank label closes every path that contains it, not
   its own door only; a start at or below it stays open (reading (e) of core/labels/rule/paths, restricted).
 - The paths, start to target: core/labels/rule/paths. Who reads what, by the writer of the name and by what is
@@ -805,7 +841,7 @@ The call's label, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 
 The call's label, both names: modes: a compile error (`[k = [c = B([a = A])]] & (c.p.a.h: <5)`, A := `/(?<h>\d)/`, B(rx) := `/${[p = rx]}xx/`: `c.p.a.h`: no label `a` is reached from `c.p`: the caller's `a` adds no level (core/labels/rule/gates, a level and its names): write `c.p.h`)
 
 ### A list one label above the place   [core/labels/rule/list-over-label]   ruled 2026-11-28
-A list is no step of a path: over a label the body puts on the place (`[(=) = [p = rx]]`) it hides `p` and lifts what is under it: `B1.h` legal; `B1.p`, `B1.p.h` errors; inside, `p.h` legal.
+A list is a nameless, always-passed step: over the body's label on the place (`[(=) = [p = rx]]`) it hides `p` and lifts what is under it: `B1.h` legal; `B1.p`, `B1.p.h` errors; inside, `p.h` legal.
 needs: core/labels/rule/argument-door
 - His words: "list-opens-one-step: in terms of path, each label level is a path and a list provides [no] path
   element to the target ... [a= [(=) = [p = rx]]] There is no path from a to p therefore p is hidden from outside
@@ -1011,6 +1047,8 @@ see: core/labels/one-rule core/labels/labels-vs-captures/array-vs-passes lib/sea
   The spelling is a placeholder, not ruled (core/spellings/placeholders); the thing is needed by his ruling "2.
   occurences et al should only set labels not captures unless they are so declared."
 - It is to rx text what `[x = A]` is to the expression level: a label, no capture (core/labels/paths).
+- It STAYS in rx text, his "label only groups can stay": the one stated exception to "the predicate adds no syntax
+  inside rx text other than holes" (core/patterns/literals), until pcrec proper adopts such a group.
 - Readings (the manager's, each a reading): it is a label under every label rule (a branching resets it, the last
   mention wins, its settings are the array); never a capture, so the caller never receives it; `\k<x>` to it
   inside its own literal is not stated, a compile error for now.
@@ -1198,7 +1236,7 @@ see: core/labels/paths core/spellings/placeholders core/modules/binding-list
 - The list gives the part no path name: `date.isodate.month` is no label (a reading, run).
 - Only an EXPORTED label of the part can be listed; a `_` label or one the part keeps protected is a compile error
   at the list (a reading, run: `[(=hour) = isodate]`).
-- A list is no step of a path; a list that passes nothing (`[(=) = [year = /\d{4}/]]`) is a compile error where it
+- A list is a nameless step, always passed and never ending a path; a list that passes nothing (`[(=) = [year = /\d{4}/]]`) is a compile error where it
   is written, his reason "there is nothing inside year to export" (core/labels/rule/list-over-label).
 date.year, from outside: WHOLE `2025-01-02!` HOLDS, `1999-01-02!` FAILS / SEARCHED `1999-01-02! 2025-03-04!` `2025-03-04!`@12 / FIND-ALL `2025-01-02! 1999-01-02! 2001-12-31!` [`2025-01-02!`@0, `2001-12-31!`@24] (`date & (date.year: >= 2000)`, date := `[(=year) = isodate] SEQ "!"`, isodate := `[year = /\d{4}/] SEQ "-" SEQ [month = /\d\d/] SEQ "-" SEQ [day = /\d\d/]`)
 date.month, from outside: modes: a compile error (`date & (date.month: "01")`, the same date: the list takes `year` only).
@@ -2136,6 +2174,9 @@ see: core/arrays/lift core/modules/map core/modules/map/access lib/modifiers/mon
 - His F, `F := [a=99]seq [b=76]|[c=87]`: `a` and `b` are inside alternative 1, `c` inside alternative 2, so
   `F.a.index` and `F.b.index` are `1`, `F.c.index` is `2`, constants (the lines "His F").
 - `.label`, the matched member's name, is a reading, not ruled.
+- A map yields only its element's POSITION, so a mapping to numbers is laid out in that order (his month map: "Same
+  thing"); a general value mapping and handing a computed value to the caller are parked (parked/ideas/value-mapping,
+  parked/ideas/value-capture).
 - `days := [w = [/Mon/, /Tue/, /Wed/]]`: on `Tue`, `w.index` is `2`.
 - 1-based everywhere, as PCRE's group numbers are; `[0]` is the whole rx.
 - A user label named `index` or `label` would hide them: a compile error (a reading).
@@ -2193,7 +2234,8 @@ see: core/holes/count parked/ideas/cartesian lib/builtin/enumerate core/arrays/c
 - An array mentioned twice is independent per mention (a reading).
 - A repeated result is harmless: as alternatives the first occurrence wins (a reading, run).
 - The rule is about arrays the user writes and the rxs `enumerate` accepts, not about the match-time array of a
-  label's settings, which is its own type (a reading).
+  label's settings, which is its own type for MULTIPLICITY: `count(@d, "7")` tells `7,7,` from `7,`, where an
+  alternation `7|7` is `7` (a reading, run).
 - A pairwise combination could exist only as an explicit function (parked/ideas/cartesian).
 WHOLE `12` HOLDS, `4` FAILS / SEARCHED `x14` `14`@1 / FIND-ALL `3 12 5 14` [`3`@0, `12`@2, `5`@5, `14`@7] (`/${[2, 4] + [1, 10]}/` is `(?:3|12|5|14)`)
 
@@ -2286,22 +2328,23 @@ needs: core/holes/pattern core/filters/and core/filters/complement
 see: core/holes/flags core/holes/flags/in-filter core/holes/and-in-hole core/operators/bindings lib/modifiers/any-case core/filters/operand-context
 - His words: "resolve-then-insert: yes.", on the five lines as asked: "1. A macro's pattern argument and a hole's expression each resolve to one pattern in their own environment, and that pattern is sent or placed. 2. An explicit `i` around the place applies to that pattern: PCRE's rule where it is regex text, and widening by case where it is the result of `&` or `~`. A flag the pattern writes for itself still wins." (line 3, on the rule it replaces: the details entry) "4. Where an operation cannot yield a pattern, it is a compile error naming the limitation. 5. `any_case(rx) := /(?i:${[(=) = rx]})/` is the definition, and the native is dropped."
 - His principle, one rule for macros and holes: "The rules I'm talking about are true for macros as well as holes. A macro taking a pattern argument resolves to a pattern and that pattern is sent to the macro. A hole is the same. If the pattern can't be placed in the hole (eg a complement pattern) then that's an error."; his model: "A is a single regex when it gets to Bs scope." and macros "more like functions with local scope"; the hole: "Whatever expression is in the hole is resolved in the current environment (for I that's program options) and then the resulting regex is inserted into the hole".
-- Its own environment: each literal of the expression under its own file's defaults, a flag it writes winning (core/holes/flags); an argument in the caller's definition (core/operators/bindings). A binding resolved where it is WRITTEN (core/holes/flags/in-filter) is the manager's reading, OPEN (bound-and-environment): a program file opening `@options(i)` writes `/id-${C}/`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing; on `id-BLAH` the reading gives FAILS (the line "Bound in a library"); C resolved in the program's environment, as "Whatever expression is in the hole is resolved in the current environment" may be read, HOLDS.
+- Its own environment: each literal of the expression under its own file's defaults, a flag it writes winning (core/holes/flags); an argument in the caller's definition (core/operators/bindings). A binding resolves where it is WRITTEN, under the options of the file it is written in as they stand there (core/principles/one-scope): a program file opening `@options(i)` writes `/id-${C}/`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing; on `id-BLAH` it FAILS (the line "Bound in a library" in core/holes/flags/in-filter); C bound in the program file below its options statement HOLDS.
 - Regex text keeps PCRE's rule under the explicit `i`, lookarounds included: `(?i)` over an inserted `/x(?!ab)../` refuses `xab`, as PCRE would (told with the ruling; the line "Regex text").
 - The result of `&` or `~` is widened by case: a text holds iff some re-casing of it is a member of the resolved result (the manager's reading of "widening by case", run by brute force over re-casings). So `/[a-z]x/ & /[A-Z]x/`, nothing, stays nothing under `i`; and a complement is resolved as written: "The exclusion is resolved case-sensitively and the widening brings it back. To exclude it in every case, the writer puts the flag inside the complement." (told with the ruling; the lines "A complement" and "The flag inside the complement").
-- OPEN (case-split-by-spelling), a known exception to core/principles/meaning-not-spelling: under an explicit `i`
-  one set can give two answers by its spelling. `/(?i)${/x(?!ab)../}/` refuses `xab` (regex text) where
-  `/(?i)${/x(?!ab)../ & /x.*/}/` holds on it (a result, widened: `xAb` is a member of both sides); and
-  `any_case(/(?=[a-z])[A-Z]x/)` holds on `ax` while `any_case(/[a-z]x/ & /[A-Z]x/)` holds on nothing.
-- OPEN (flag-inside-and-side): whether a flag written inside a side of `&` is "A flag the pattern writes for
-  itself" (line 2). With A := `/(?-i)ab/`, `/(?i)${A}/` refuses `AB` (regex text); `/(?i)${A & A}/` resolves to
-  `ab` only and, widened, holds on `AB`, `aB`, `Ab` (the widening reading), or refuses them if the side's flag wins.
+- The named exception to core/principles/meaning-not-spelling, his "case-flag-by-spelling: yes": operators you
+  write are evaluated where written; lookarounds inside regex text are evaluated where placed, as PCRE does. Under
+  an explicit `i` one set can so give two answers by its spelling: `/(?i)${/x(?!ab)../}/` refuses `xab` where
+  `/(?i)${/x(?!ab)../ & /x.*/}/` holds on it; `/(?i)${/[abAB]{2}/ & ~/ab/}/` holds on `ab` where
+  `/(?i)${/(?!ab)[abAB]{2}/}/` fails. The explicit `i` widens only the `free` and `weak` edges (core/holes/flags).
+- A flag written inside a side of `&` is the pattern's own and survives: with A := `/(?-i)ab/`, `/(?i)${A & A}/`
+  refuses `AB`, as `/(?i)${A}/` does (the line "Its own flag survives").
 - What cannot be placed is an error at the place: a lone complement (filter-only, core/filters/complement).
 - His words on a limitation: "If the result of two patterns by an operation does not result in another pattern then that's a different issue. For instance I know word boundaries \b cannot be at pattern edges for the filter side. That's a limitation and should be a compile issue." (core/filters/operand-context). Line 4's error: an `&` or `~` under an explicit `i` around the place with a side that is not regular cannot be formed into one pattern (the manager's reading of "regular": the side has an automaton; none, for instance, for a backreference to an unbounded group, a test on a label's value, a lookaround that prevents one; the last line, `([a-z]+)\1`). What an explicit `-i` does over the result is not ruled (minus-i-over-result). OPEN (no-flag-nonregular-and): with no explicit flag around the place, `/<${/([a-z]+)\1/ & /[a-z]+/}>/` is legal, judged on the stretch (core/holes/and-in-hole; the manager's reading: `<abab>` holds, `<aba>` fails), or line 4's compile error.
 - Labels inside a widened result keep the stretch's own text (the manager's reading); which member's labels a read sees is OPEN (widened-labels): on `aaa`, `/(?i)${/(?<c>a*)(?<e>A*)/ & /.{3}/}/` has four members (`aaa`, `aaA`, `aAA`, `AAA`) and `(c: "aa")` holds under `aaA` only.
 A complement, resolved as written: WHOLE `ab` HOLDS, `aB` HOLDS, `AB` HOLDS, `ac` FAILS / SEARCHED `x ab` `ab`@2 / FIND-ALL `ab cd Ba` [`ab`@0, `Ba`@6] (`/(?i)${/[abAB]{2}/ & ~/ab/}/`)
 The flag inside the complement: WHOLE `ab` FAILS, `AB` FAILS, `aa` HOLDS, `Ab` FAILS / SEARCHED `x ab bA` `bA`@5 / FIND-ALL `ab aa Ba bb` [`aa`@3, `Ba`@6, `bb`@9] (`/(?i)${/[abAB]{2}/ & ~/(?i)ab/}/`)
 Regex text: WHOLE `xab` FAILS, `xAb` FAILS, `xcd` HOLDS, `XCD` HOLDS / SEARCHED `xAb xcd` `xcd`@4 / FIND-ALL `xab XcD xAB xba` [`XcD`@4, `xba`@12] (`/(?i)${/x(?!ab)../}/`)
+Its own flag survives: WHOLE `ab` HOLDS, `AB` FAILS, `aB` FAILS / SEARCHED `AB ab` `ab`@3 / FIND-ALL `ab AB aB ab` [`ab`@0, `ab`@9] (`/(?i)${A & A}/`, A := `/(?-i)ab/`)
 A side that is not regular, under an explicit `i`: modes: a compile error (`/(?i)${/([a-z]+)\1/ & /[a-z]+/}/`: an `&` under an explicit `i` whose side `([a-z]+)\1` has no automaton (a text written twice, unbounded) cannot be formed into one pattern: a limitation)
 
 ### The count hole   [core/holes/count]   ruled 2026-11-23
@@ -2415,7 +2458,7 @@ see: core/operators/bindings/unspecified
 WHOLE `AB` HOLDS, `ab` HOLDS / SEARCHED `x AB` `AB`@2 / FIND-ALL `ab AB Ab` [`ab`@0, `AB`@3, `Ab`@6] (`/(?${o})ab/`, o := "i"; with o := "" WHOLE `AB` FAILS)
 
 ### Zero values in a hole   [core/holes/zero-values]   reading 2026-11-19
-An empty array `${[]}` has one meaning per position, each stated by its own sub-piece below; the count VALUE zero is not this case.
+An empty array `${[]}` is each position's several-values rule with no members: an alternation never matches, copies are none, exactly one is an error.
 needs: core/holes/insert
 by: core/principles/positions-own-rules
 | position | sub-piece |
@@ -2425,7 +2468,7 @@ by: core/principles/positions-own-rules
 | group name | core/holes/zero-values/name |
 | class member, range end | core/holes/zero-values/class |
 | option | core/holes/zero-values/option |
-The count VALUE zero, `x{0}`, drops its object (core/holes/count).
+Each sub-piece is that rule at its position (the manager's derivation; no answer moves). The count VALUE zero, `x{0}`, drops its object (core/holes/count).
 modes: n/a (the table of positions; each sub-piece has its example)
 
 ### Zero values in a pattern hole   [core/holes/zero-values/pattern]   reading 2026-11-19
@@ -2454,9 +2497,11 @@ needs: core/holes/zero-values core/holes/option
 modes: n/a (a compile error)
 
 ### The value hole   [core/holes/value]   ruled 2026-11-18
-A hole may hold an expression over label reads and constants; it matches the strings the expression yields as literal text, under the options in force at the hole.
+A hole may hold an expression over label reads and constants; it matches the strings the expression yields as literal text, under the flags a placed pattern takes (core/holes/flags).
 needs: core/values/reads core/values/one-type core/values/number-domain core/arrays/lift
 - An expression that yields nothing fails at the hole.
+- Its constants are literals of the file they are written in; only an explicit `i` or `-i` at the hole reaches it,
+  as at every hole (core/holes/flags; review's derivation from hole-flags, the manager's).
 - An UNSET read is the regex that matches nothing: an alternative beside it survives, an optional around it is
   skipped, text after it or arithmetic on it fails that path.
 - `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text.
@@ -2499,6 +2544,14 @@ see: core/holes/same-name lib/builtin/options core/holes/resolve
 - The inserted literal is parsed alone: its comments, its `\Q`, its group numbers and its recursion are its own.
 - `x`, `xx`, `n`, `U` are not inherited as flags-scope ruled, "yes to all" leaving them so (the manager's reading
   (c)); `J` has no effect across a hole (core/holes/same-name).
+- THE CASE MARK of each letter edge (the names the manager's): `fixed` (the pattern's own flag set its case),
+  `free` (nothing set it), `weak` (only its file's weak `i`). An explicit `i` or `-i` at a place reaches `free` and
+  `weak` edges, never `fixed` ones. Under an inline flag an edge is `fixed` only if the flag changes its SET, so
+  equal sets get equal marks whatever the spelling (`.` `\d` `[aA]` stay `free`; `[a-zA-Z]` is `free` in ASCII
+  mode, `fixed` under Unicode folding); PCRE's `(?^)` marks as `(?-i)` does, `fixed`, his "Only because pcre does
+  that"; a letter made by `&` is `fixed` if either side's is, with a warning where that stops a flag at a place
+  (core/holes/flags/in-filter). Every explicit flag at a place is category 2: a first build refuses it as under
+  construction.
 WHOLE `id-BLAH` HOLDS, `ID-blah` HOLDS / SEARCHED `x ID-BLAH` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-blah` [`id-blah`@0, `ID-BLAH`@8, `Id-blah`@16] (`/(?i)id-${/blah/}/`)
 A library word under a weakly insensitive program: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` FAILS / SEARCHED `x ID-ABC id-abc` `id-abc`@9 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `Id-ab`@12] (`/id-${word}/` in a program file opening `@options(i)`, word := `/[a-z]+/` in a library file that sets nothing)
 The program writes the flag: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` HOLDS / SEARCHED `x ID-ABC id-abc` `ID-ABC`@2 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `ID-AB`@6, `Id-ab`@12] (`/(?i)id-${word}/` in a program file opening `@options(i)`, word := `/[a-z]+/` in a library file that sets nothing)
@@ -2517,17 +2570,22 @@ see: core/holes/and-in-hole
   that one pattern (its label reads are its own: core/holes/bare-condition/nested-scope). So `C := /[a-z]+/ &
   /b.*/` at `/(?i)id-${C}/` matches as the `&` written in the hole; under a weak `i` alone the two part, the
   program file's default reaching the literals written there and not the library's (the lines "Bound in a
-  library" and "Written in the hole", which keep their answers: the manager's reading, run; open as
-  bound-and-environment, core/holes/resolve). Used where no rx
+  library", "Written in the hole" and "Bound below the options": core/principles/one-scope). Used where no rx
   surrounds it, the same binding reads under its own flags: `C` as a program holds WHOLE on `blah`, not `BLAH`.
 - An `&` written at program level has no surrounding rx (core/patterns/flags).
 - Under `(?i)`, `/[a-z]x/ & /[A-Z]x/` resolves to nothing and stays nothing (the second line below); `/[a-z]+/ &
   ~/[A-Z]+/` holds on `BLAH` (its resolved result holds `blah`); `/[a-z]+/ & /b.*/` holds on `BLAH` either way.
 - An explicit `-i` at the hole over a resolved `&` is not ruled (core/holes/resolve).
+- Whose mark a letter made by `&` carries: `fixed` if either side's is (his "and-edge-mark: agree with lean"), with
+  a warning only where that changes an answer ("Warning confirm"); the lines "Either side fixed" and "Its class
+  free".
 WHOLE `ID-BLAH` HOLDS, `id-blah` HOLDS / SEARCHED `x ID-BLAH id-blah` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-Blah` [`id-blah`@0, `ID-BLAH`@8, `Id-Blah`@16] (`/(?i)id-${/[a-z]+/ & /b.*/}/`)
 WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-ax Ax` FAILS / FIND-ALL `ax AX 7x` [] (`/(?i)${C}/`, C := `/[a-z]x/ & /[A-Z]x/`; `C` as a program: WHOLE `ax` FAILS, `AX` FAILS): resolved, nothing; widened, nothing
 Bound in a library: WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16] (`/id-${C}/` in a program file opening `@options(i)`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing)
 Written in the hole: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${/[a-z]+/ & /b.*/}/` in a program file opening `@options(i)`)
+Bound below the options: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${C}/` in a program file opening `@options(i)`, C := `/[a-z]+/ & /b.*/` bound in that file below it)
+Either side fixed: WHOLE `ab` HOLDS, `aB` HOLDS, `Ab` FAILS, `AB` FAILS / SEARCHED `AB Ab aB` `aB`@6 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6] (`/(?i)${/ab/ & /(?-i)a./}/`)
+Its class free: WHOLE `aB` HOLDS, `AB` FAILS / SEARCHED `AB aB` `aB`@3 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6] (`/(?i)${/(?-i)a./ & /ab/}/`)
 
 ### Labels through a hole   [core/holes/labels]   ruled 2026-11-22
 For labels, only an inserted pattern's exported labels flow into the outer pattern, no further out unless the insert is labelled: a hole is a part used alone; for matching it behaves like a literal.
@@ -3122,6 +3180,9 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - A binding that mentions a match label is match-dependent: legal only where a pattern in it holds the label, an
   ordinary pattern binding (core/holes/bare-condition/bound-condition); otherwise it is pure (compile time).
 - Option values in a call are strings, not bare words (`gaps = "allow"`).
+- A definition that cannot be formed (`B := /ab\b/ & /a.*/`, core/filters/operand-context) is a compile error,
+  used or not, in the program and in every loaded library (his "unused-definition-error: an error. Otherwise it
+  might be kept around presuming it works and error later."); a well-formed unused binding only warns.
 modes: n/a (the program's shape; no matching involved)
 
 ## Modules   [core/modules]
@@ -3366,7 +3427,7 @@ modes: n/a (a compile error)
 Every warning is structural or defined by a library, has one stable name and can be switched off or made an error by a selector; a warning moves no answer.
 needs: core/values/arithmetic
 by: core/principles/structural-warnings
-see: lib/builtin/warn lib/builtin/options parked/ideas/known-nothing parked/ideas/warning-rows parked/ideas/severity-table
+see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas/severity-table
 - NAMES: the compiler's carry the prefix `pcrec.`; a library's are named by its path (`compare.width.variable_width`).
   Every name below is a placeholder; the names and wordings are the manager's call, not yet made.
 - A SELECTOR is a set of names written as an rx, matched whole: `@warn.off(/compare\.width\..*/)`,
@@ -3376,7 +3437,6 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/known-nothing parked/idea
 |---|---|---|
 | `pcrec.test.never`, `pcrec.test.always` | a test that can never pass (a test on a label no match can set included); one that can never fail; at any polarity | polarity-rule |
 | `pcrec.empty.search` | a searched final pattern that can report an empty find | empty-search-error |
-| `pcrec.dead.branch` | an alternative of a narrowing site (an `&` operand, a `label:` set) that can never match | the accepted list |
 | `pcrec.label.unset` | a label a condition names can be absent where it is read, with no default | the accepted list; core/conditions/two-valued |
 | `pcrec.default.unused` | a default that can never be used: one beside `?:`, one on `0`; `?:` on `0` | default-unused; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
 | `pcrec.label.ambiguous` | an ambiguous label in the author's own pattern text | the accepted list |
@@ -3384,9 +3444,8 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/known-nothing parked/idea
 | `pcrec.warn.unused` | an `@warn.off` that suppresses nothing | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
 | `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `(=) := import(..)` (a reading, core/operators/statements) | name resolution |
-| `pcrec.match.never` | an inserted pattern's edge that can never hold beside its neighbour; every copy of a product removed | a reading |
+| `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, every copy of a product removed, a hole of zero values or all members removed (pattern, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
-| `pcrec.arith.nothing` | an arithmetic result known at compile time to be nothing, whatever the cause; a member list only when every member's result is nothing | plus-operands; the trigger a reading |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |
 | `pcrec.test.consumes` | a bare pattern as the test of `when` | core/diagnostics/consuming-test |
 | `pcrec.class.join` | `[^${c}]` with two or more different values: it points at `[^${join(c)}]` | a reading (core/holes/negated-class) |

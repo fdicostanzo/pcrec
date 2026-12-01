@@ -374,12 +374,6 @@ Trigger: the library's macro list being specified; not before (his direction: no
 Source: the ideas file item 36 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
-### One cause-free "known nothing" warning   [parked/ideas/known-nothing]   parked 2026-11-19
-Every compile-time "this rx can never match" is ONE warning with one name, the cause in its text (a critic's idea).
-Trigger: naming the arithmetic warning and the dollar warning (the manager's owed call), or a fourth such case.
-Source: the ideas file item 37 (its whole text in the details entry).
-modes: n/a (parked: not in the language)
-
 ### Warnings as rows: form, places, look-alike   [parked/ideas/warning-rows]   parked 2026-11-19
 Each structural warning is a row: the form it keys on, the places it fires, the look-alike it points at (a critic's idea).
 Trigger: a third form-keyed warning with a hint (reached: the `join` warning); fold when the diagnostics section of
@@ -502,4 +496,50 @@ Trigger: a user macro that needs to receive an array it cannot get through a ref
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads
 - Today the array is a use: a body reads `@n` of a label reference (`anysmall(=n) := some(@n, < 5)`).
+modes: n/a (parked: not in the language)
+
+### A general value mapping   [parked/ideas/value-mapping]   parked 2026-12-01
+A map element carries an arbitrary value, not only its position: a mapping of patterns to values in any order.
+Trigger: a use whose values are not 1..n in a usable order (names to non-contiguous codes, for instance).
+Source: his month-map observation, "It's not a general mapping though and requires data be structured in just that way. I'm fine with that for now but it's a limitation to be taken up unscheduled" (the details entry).
+see: core/values/metadata core/modules/map lib/modifiers/month-numbered
+- Today a map yields its element's position, `.index` (core/values/metadata), so a month map gives 1 for every January spelling when written in calendar order.
+modes: n/a (parked: not in the language)
+
+### A value handed to the caller   [parked/ideas/value-capture]   parked 2026-12-01
+A "value capture": the caller receives a computed value, such as `month.index`, not a span of the subject (a placeholder spelling, `capture(month = month.index)`).
+Trigger: a caller needing a value that is not the matched text.
+Source: the manager's answer to his month-map discussion, parked with it (the details entry); a new result kind for main's match API.
+see: lib/structural/capture core/values/metadata
+modes: n/a (parked: not in the language)
+
+### Arithmetic syntax inside brackets   [parked/ideas/bracket-math]   parked 2026-12-01
+`[ ]` delimiting an arithmetic expression syntax, as a shell's arithmetic does (his idea; arithmetic is otherwise `math.*` calls).
+Trigger: arithmetic common enough that the calls feel heavy.
+Source: his "crazy: [] delimit math expression syntax like shell", parked by plus-quantifier-or-addition (the details entry).
+see: core/values/arithmetic core/patterns/quantifiers
+- Its conflict: `[ ]` is a grouping identical to `( )` and the customary label bracket, so arithmetic inside it would take the quantifiers away there (`[x = /a/+]`).
+modes: n/a (parked: not in the language)
+
+### A restriction per section of the artifact   [parked/ideas/restriction-per-section]   parked 2026-12-01
+A target or switch set that applies to one section of the compiled artifact, his "candidate search, prematch, and finalizer" (his names, placeholders).
+Trigger: the design of a target beyond the default (then asked as restriction-per-section).
+Source: his nuance to restriction-targets, and his correction "Those were my names." (the details entry).
+see: lib/builtin/options/restrictions parked/ideas/capability-optins
+- The manager's readings, each to test: candidate search and prematch on a GPU DFA with the finalizer in main memory using the VM; answers unchanged while the earlier sections only NARROW candidates; whether his sections map onto pcrec's own locate/finish split is unchecked (main's).
+modes: n/a (parked: not in the language)
+
+### A restriction per definition   [parked/ideas/restriction-per-definition]   parked 2026-12-01
+A definition, a library piece for instance, declares its own restriction ("needs the VM") beside the program's.
+Trigger: the first library element whose needs the importer should see declared rather than discover at its compile error.
+Source: restriction-targets, the manager's reading (3), "per-definition restrictions ... remain a later question" (the details entry).
+see: lib/builtin/options/restrictions lib/builtin/import
+modes: n/a (parked: not in the language)
+
+### Case "free" again within one literal   [parked/ideas/free-within-literal]   parked 2026-12-01
+A spelling, inside one `/.../` literal, that returns the case mark to `free` after a fixed part (PCRE has `(?-i)` and `(?^)`, both `fixed`).
+Trigger: the first program that needs it within one literal.
+Source: paren-caret-mark, his observation "Now there is no way to say open and two ways to say case sensitive" and the manager's reading (the details entry).
+see: core/holes/flags
+- Across literals it exists: two literals in sequence, the second written with no flag.
 modes: n/a (parked: not in the language)

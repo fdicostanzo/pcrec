@@ -1221,22 +1221,6 @@ history:
   - TRIGGER: the library's macro list being specified; not before (his direction: no deep dives into one macro).
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 
-## parked/ideas/known-nothing — One cause-free "known nothing" warning
-slugs: 
-rulings:
-rejected:
-readings:
-evidence:
-history:
-- the ideas file (`docs/design/predicates_future.md`) item 37, "One cause-free "known nothing" warning (review r54 GENERAL-2; nothing scheduled)", whole:
-
-  - SOURCE: review r54 item P29-7; COND-FAMILY "2026-11-19 MANAGER — review r54 of rev 29".
-  - THE IDEA (the critic's): every compile-time "this rx can never match" (a count hole emptied, an edge that cannot
-    hold, zero values, an out-of-domain operand or result) is ONE warning with one name, the cause in its text.
-  - TRIGGER: naming the arithmetic warning and the dollar warning (the manager's owed call), or a fourth such case.
-- 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
-- 2026-11-19 (lane preddoc6, review r60 RULING-3): the `rulings:` item quoting the manager's r54 disposition removed (no owner words; the field holds his words): 2026-11-19, the manager's r54 disposition, "the two general forms (one cause-free "known nothing" warning; warnings as rows of form / places / look-alike) PLAN (ideas file)" (record "2026-11-19 MANAGER — review r54 of rev 29: dispositions ruled (no owner words)").
-
 ## parked/ideas/warning-rows — Warnings as rows: form, places, look-alike
 slugs: 
 rulings:
@@ -1425,3 +1409,62 @@ history:
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a new parked piece, with the trigger as told: "a user macro that needs to receive an array it cannot get through a reference".
 - 2026-11-28 (lane predfix115, review r115 GENERAL-7 (a); record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the told trigger kept; the manager's reading of it added (a computed array, not a placed label's settings, which a reference already carries).
 
+## parked/ideas/value-mapping — A general value mapping
+slugs: none
+rulings:
+- 2026-12-01 (class: OBSERVATION) "Same thing.  If you wrapped it properly, it could be used like an isodate for leap year or day of week conditions. It's not a general mapping though and requires data be structured in just that way. I'm fine with that for now but it's a limitation to be taken up unscheduled" (record: "2026-12-01 OWNER OBSERVATION — the month map: "Same thing"; position-only mapping is a limitation, taken up unscheduled")
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece.
+
+## parked/ideas/value-capture — A value handed to the caller
+slugs: none
+rulings:
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece. The manager's open item "value capture" (record "2026-12-01 MANAGER — answer to the month-map discussion (told; no owner words)"), parked beside value-mapping as that observation directs (record "2026-12-01 OWNER OBSERVATION — the month map: "Same thing"; position-only mapping is a limitation, taken up unscheduled").
+
+## parked/ideas/bracket-math — Arithmetic syntax inside brackets
+slugs: none
+rulings:
+- 2026-12-01 (class: IDEA) "plus-quantifier-or-addition: using + as quantifier is common and addition unusual. 1. lean: I'd say math.add(). 2. crazy: [] delimit math expression syntax like shell" (record: "2026-12-01 OWNER LEAN + IDEA — plus-quantifier-or-addition: `+` is the quantifier; arithmetic as calls (`math.add()`); crazy: `[]` delimiting math syntax")
+- 2026-12-01 "plus-quantifier-or-addition: confirm" (record: "2026-12-01 OWNER RULING — plus-quantifier-or-addition: confirm (quantifiers only; arithmetic as `math.*` calls; the bracket-math idea parked)"); the idea parked with its conflict noted.
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece.
+
+## parked/ideas/restriction-per-section — A restriction per section of the artifact
+slugs: none
+rulings:
+- 2026-12-01 (class: IDEA) "Let me add a nuance to the previous: we have a few larger sections of an artifact: the candidate search, prematch, and finalizer. It may be that we use a GPU to search candidates and maybe prematch then finalize in main memory using vm or some other combination" (record: "2026-12-01 OWNER IDEA — restrictions per section of the artifact (candidate search, prematch, finalizer)")
+- 2026-12-01 (class: OBSERVATION) "Those were my names." (record: "2026-12-01 OWNER — correction to the per-section idea: the section names are his"); the manager's statement that the sections are pcrec's locate/finish structure is withdrawn as fact.
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece.
+
+## parked/ideas/restriction-per-definition — A restriction per definition
+slugs: none
+rulings:
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece. From restriction-targets' reading (3) (record "2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden").
+
+## parked/ideas/free-within-literal — Case "free" again within one literal
+slugs: none
+rulings:
+- 2026-12-01 (class: OBSERVATION) "paren-caret-mark: I agree own. Only because pcre does that honestly. Otherwise I'd say open. Now there is no way to say open and two ways to say case sensitive" (record: "2026-12-01 OWNER RULING — paren-caret-mark: `own` (as `(?-i)`), because PCRE does so; and an observation: no way to say "open"")
+rejected:
+readings:
+evidence: none (parked)
+history:
+- 2026-12-01 (lane predfold1201, phase 4): a new parked piece. The manager's reading parked it (trigger as recorded); its spelling "juxtaposition" corrected to the sequence operator (record "2026-12-01 MANAGER — correction: the paren-caret-mark reading's "juxtaposition" (r138 S-49); no owner words").
