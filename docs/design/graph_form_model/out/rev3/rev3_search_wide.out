@@ -1,0 +1,5 @@
+bar(?=baz)                     cases=  7737 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+(?<=foo)bar                    cases= 22461 wrong=    0 states=(11, 8, 8, 5, 13) minwit=-
+x(?!ab)..                      cases=  2005 wrong=    0 states=(7, 6, 12, 3, 7) minwit=-
+(?<=fo|o)ba?r                  cases= 22461 wrong=    0 states=(7, 6, 6, 3, 9) minwit=-
+TOTAL site=search gen=exh cases=54664 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=fix revend=fix declined={'cover': 1, 'revend': 2}

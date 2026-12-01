@@ -10,6 +10,10 @@ copied from its scratch by lane graphdesign2 (2026-12-01) and extended, never so
 direction-columned subsumption, graph_form.md 3.4) and Opts.rev_prime (a plant: reverse priming skipped), Opts.rev_nonew=False (a plant: the
 RESOLVE twin admits new accepts below `from`; the start filter `st < frm` then applies per state).
 rev 1's rules = rev1=True rev_scan=min rev_accept=min rev_lower=past (graph_form.md 3.9).
+Rev 3 additions (lane graphdesign4, 2026-12-01; no default changes): Machine(..., anchored=) builds the UNWRAPPED
+forward NFA of the match-here `Job.adfa` / retry `Job.nedfa` (r133 SEEDS' copy, adopted); the token `\\z` parses to
+an end-of-subject assertion node 'eos' that passes only in the END view (r134 M3's WHOLE build, `(?:P)\\z`).
+No committed pool holds `\\z`, so every earlier run is unchanged.
 """
 import itertools, sys
 
@@ -80,7 +84,9 @@ def atom(p):
             else: s.add(x)
         p.eat(']')
         return ('chars', ('neg' if neg else 'pos', frozenset(s)))
-    if c == '\\': c = p.eat()
+    if c == '\\':
+        c = p.eat()
+        if c == 'z': return ('eos',)   # rev 3: end-of-subject assertion (r134 M3's WHOLE build)
     return ('chars', ('pos', frozenset([c])))
 
 def chset(spec, A):
@@ -121,6 +127,7 @@ def cwmax(n):
         if n[3] is None: return 0 if w == 0 else None
         return None if w is None else w * n[3]
     if k == 'look': return 0
+    if k == 'eos': return 0
 
 # ---------------- NFA ----------------
 class NFA:
@@ -154,6 +161,7 @@ def build(nfa, node, nxt, A, looks):
     if k == 'look':
         cid = len(looks); looks.append(node)
         return nfa.new('chk', cid, nxt)
+    if k == 'eos': return nfa.new('eos', nxt)
     raise ValueError(k)
 
 # ---------------- checker DFAs (minimized, set semantics) ----------------
@@ -232,13 +240,13 @@ class Opts:
 
 class Machine:
     """direction 'fwd' (unanchored, prune) or 'rev' (anchored at end, no prune)"""
-    def __init__(s, ast, A, direction, opts):
+    def __init__(s, ast, A, direction, opts, anchored=False):
         s.A = A; s.opts = opts; s.dir = direction
         nfa = NFA(); acc = nfa.new('acc')
         looks = []
         tree = ast if direction == 'fwd' else rev_ast(ast)
         st = build(nfa, tree, acc, A, looks)
-        if direction == 'fwd':
+        if direction == 'fwd' and not anchored:  # anchored=True: the unwrapped adfa/nedfa NFA (r133 SEEDS)
             U = nfa.new('split', [])
             anyc = nfa.new('char', frozenset(A), U)
             nfa.n[U][1] = [st, anyc]; st = U
@@ -315,6 +323,8 @@ class Machine:
                 else:
                     ok, o2 = s.resolve(obl | {(t[1], ck.start, pol)}, at_end)
                     if ok: walk(t[2], o2)
+            elif t[0] == 'eos':
+                if at_end: walk(t[1], obl)
             elif t[0] == 'acc':
                 if no_new: return
                 if not obl:

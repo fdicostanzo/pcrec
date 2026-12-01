@@ -1,0 +1,5 @@
+PLANT= SUBSUME=True RES_MODE=rev2 seed=125: {'pats': 400, 'built': 322, 'subj': 22162, 's_mis': 0, 'w_mis': 85, 'win_mis': 0, 'wap_mis': 1236, 'f_mis': 0, 'minlen': 1}
+  MISMATCH ('(?:(?:(?:[bc]c|a){1,2})*?|(?:(?:[ab]{1,2}b{1,2}|b+.)?|(?:.??a??|[ab]?[bc])(?!..?c)(?:b{1,2}a|bb+)*)??)??', 'acbb', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:[bc]c|a){1,2})*?|(?:(?:[ab]{1,2}b{1,2}|b+.)?|(?:.??a??|[ab]?[bc])(?!..?c)(?:b{1,2}a|bb+)*)??)??', 'c', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:[bc]c|a){1,2})*?|(?:(?:[ab]{1,2}b{1,2}|b+.)?|(?:.??a??|[ab]?[bc])(?!..?c)(?:b{1,2}a|bb+)*)??)??', 'b', ['WHOLE re=True design=False'])
+  MISMATCH ('(?:(?:(?:[bc]c|a){1,2})*?|(?:(?:[ab]{1,2}b{1,2}|b+.)?|(?:.??a??|[ab]?[bc])(?!..?c)(?:b{1,2}a|bb+)*)??)??', 'caba', ['WHOLE re=True design=False'])
