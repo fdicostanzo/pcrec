@@ -14385,3 +14385,44 @@ compile ERROR (his "warning" read as "the diagnostic"; TO TELL); (b) `return(..)
 alone), at most one per program, legal anywhere a statement is; whether it may appear inside a hole is no (a hole's
 result is its final expression); (c) the CLI/compile entry compiles the `return` pattern when present, otherwise an
 exported name chosen by an option (main's); (d) the name joins the built-ins namespace proposal (`pcrec.return`).
+
+### 2026-12-01 OWNER RULING — index-by-kind: adopt (`[k]` indexes an array; a label's settings `@h[k]`); "on a pattern", not "on a binding"
+tags: core/modules/map core/labels/labels-vs-captures/array-vs-passes core/modules/map/access
+Asked: index-by-kind (r138 S-13: `[k]` always indexes an array, a map/alternation the array of its alternatives, `@h`
+the array of h's settings; `m[1]` unchanged, `h[2]` becomes `@h[2]`; a bare `h[2]` on a label a compile error for now
+naming `@h[2]`; example quoted from the documents, `/(?:(?:(?<h>\d);)+,)+/ & (h[2]: "5")`, every answer the same as
+`(@h[2]: "5")`). His words, verbatim: "index-by-kind: agree adopt.
+"On a binding, m[1] selects ...": the distinction is more "on a pattern". It's just that the pattern is bound here.
+Although I see how you're comparing to labels."
+Class: RULING (adopt) + a correction of the manager's wording: `m[1]` selects among the alternatives of a PATTERN
+(here a bound one); the documents' "Left of the bracket, a binding gives members" (core/modules/map) is reworded at
+the fold to "on a pattern, `[k]` selects among its alternatives; on a label's array `@h`, among its settings".
+
+### 2026-12-01 OWNER DISCUSSION — a multi-language month map that yields the month NUMBER, as the ISO date model does
+tags: core/modules/map core/values/metadata lib/modifiers/month-numbered
+His words, verbatim: "also: I was thinking of a problem. I think I came up with a solution to the problem, but I
+wanna hear what you think. Let's say you're defining a pattern for date parsing. It uses the name of the month. You
+want to be able to have it use a bunch of different options for each month which are translations of that month in
+many different languages. It would seem a map would be a good way to define all of those months. You'd want it to
+return the number one for January, regardless of the exact spelling used for January. A map can tie a label to an
+piece of the pattern. But that label has to be a word. So the question is, how would you define this map so that
+your date parlor would return a number like is returned in the iso date model"
+Class: DISCUSSION (he has a solution of his own, not yet given; asked for the manager's first). "parlor" read as
+"parser" (autocorrect). The manager's answer and run follow in the next entry.
+
+### 2026-12-01 MANAGER — answer to the month-map discussion (told; no owner words)
+tags: core/values/metadata lib/modifiers/month-numbered lib/structural/capture
+Told: the number comes from POSITION, not from the label: `.index` is ruled as the 1-based position of the alternative
+taken (core/values/metadata), and lib/modifiers/month-numbered already does this for English. Write the map in
+calendar order, each element an alternation of its spellings, labels as plain names (`january = ...`); a label over
+the whole map (`[month = months]`) gives `month.index`, 1 for every January spelling. The gap is the hand-off: a
+capture gives the caller a SPAN of text; ISO's month is "01" because its text is the number, but here the text is
+`janvier` and the number is metadata. No ruled form hands a computed value to the caller (a "value capture", e.g.
+`capture(month = month.index)`, a placeholder; a new result kind for main's API). Numeral labels (`{1 = ...}`) were
+advised against: a numeral left of `:` already names a PCRE group (`(1: S)`, r138 S-23). A wrinkle shown: within an
+element the alternative order matters in a search. Run (python3 -I re; the twelve elements as numbered groups,
+English/French/Spanish/German spellings; `lastindex` stands for `.index`): WHOLE `janvier` -> 1, `Januar` -> 1,
+`Juli` -> 7, `juillet` -> 7, `Jul` -> 7; SEARCHED `x enero 3` -> `enero` at 2, index 1; FIND-ALL `März, octubre, Dec`
+-> `März` at 0 index 3, `octubre` at 6 index 10, `Dec` at 15 index 12; FIND-ALL `mars juillet Juni dic` (the matches
+whose index is <= 6, filtered after matching) -> `mars` at 0 index 3, `Jun` at 13 index 6 (the `Juni` text
+matched only `Jun`, because `June?` comes first in its element).
