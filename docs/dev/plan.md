@@ -1147,6 +1147,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
+  filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
+  status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
+  next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
+  refs: D196 add. 2; docs/design/graph_form_arch.md (compare-means); [GRAPH-FORM]
 - [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
   filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
   status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
