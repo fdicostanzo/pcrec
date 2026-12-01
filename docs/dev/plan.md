@@ -93,7 +93,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
   status (2026-12-01): BUILD GO U1-U3 (owner, graph-build-go); U1 lane gfu1; U3 waits on [DFA-MIN-FAST] B1+B2 + the 6.2 re-count; r130 N5 closed (default-target-extras, P-66); and-edge-mark RULED (b) (P-68); U9 waits on minus-i-over-result
   waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
-  next: the design (node + checker product + tag edges designed together; case mark designed, built later); predicate manager reviews it (P-53); design critic round; build go
+  next: U1 lands (code round), U2, U3; U8's brief applies case-free-class-mark (owner via pred P-69: an edge is own only if the inline flag changes its set; `.`, `\d`, `\w`, `[aA]` open; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
