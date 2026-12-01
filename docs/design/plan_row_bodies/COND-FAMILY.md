@@ -14282,3 +14282,24 @@ whether a non-literal pattern (`/case-.*/`) is admitted is not stated (the warni
 consistent; asked only if a use appears). (2) Turning an option OFF (today `@options(-s)`) has no spelling under the
 new form: an open spelling item for the spellings pass (e.g. a second call or a `no-` name), not asked now. (3) The
 canonical option names are the manager's to propose from PCRE2's documented option names, at the fold.
+
+### 2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)
+tags: lib/builtin/options core/principles/one-type
+Told (the manager's summary of the previous entry): "The options argument is a pattern whose members are strings."
+His words, verbatim: ""The options argument is a pattern whose members are strings." Or any pattern against the
+options list. I like that most everything is a simple pattern and I want to use that everywhere possible. I don't want
+options to be unnecessarily constrained. It might not be needed to have patterns against options but consistency is
+its own goal."
+Class: RULING (a correction of the manager's summary, given as his answer). The options argument is ANY pattern; it
+selects the options whose names it matches in the options list. Withdrawn: the manager's reading (1) of the previous
+entry ("must denote a finite set of known names"). His principle, stated: "most everything is a simple pattern ...
+use that everywhere possible"; "consistency is its own goal".
+Run (python3 -I re, each pattern WHOLE against an illustrative list `case-insensitive extended-pattern-literals
+dot-all multi-line i x s m`; names placeholders): `case-insensitive|extended-pattern-literals` -> both;
+`case-.*` -> `case-insensitive`; `.*-.*` -> the four long names; `.` -> `i x s m`.
+The manager's readings (to test at the fold): (a) a name is selected when the pattern matches it WHOLE (as the warning
+selectors read dotted names); (b) the aliases are entries of the list, so a pattern can select by alias (`.` above
+selects the four letter aliases, i.e. the four options again); (c) a pattern that selects no option is a compile
+error (a typo would otherwise silently do nothing; the same reasoning as unused-definition-error); (d) the warning
+selectors (`@warn.off(/.../)`) and `@export` patterns are the same mechanism over other lists: one rule, "a selector
+is a pattern over a named list", to state once.
