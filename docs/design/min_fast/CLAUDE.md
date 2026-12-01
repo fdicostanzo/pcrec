@@ -12,5 +12,7 @@ Design-lane evidence ([DFA-MIN-FAST], lane minfast, 2026-12-01). Never built or 
   emit_sweep's corpus enumeration and counts the calls, merges, tagged and END-column machines. `reach.log` its output.
 - `protosweep.log` — `scripts/emit_sweep.py` base vs prototype (streams c-default, composition): 0 movers.
 - `timings.tsv` — CPU per witness pattern, base vs prototype.
+- `retime_r1.tsv` — rev 1 (lane minfast2): CPU of EVERY tests/resource compile under K7_CPU/SIZECAP_CPU, today's build vs the prototype, with its budget; command in its header.
+- `wit_r1.tsv` — rev 1: witness CPU at 30000 (base, prototype, S-b plant) and the reach stamp; command in its header.
 
 Maintenance: update this file when files are added or removed.
