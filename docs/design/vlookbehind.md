@@ -1,7 +1,12 @@
 # Variable-width (bounded) lookbehind — design
 
-**Status: stage 1 BUILT (c44649a69, D189); stage 2 PROPOSED rev 5.3** (lane vlbrev53, opus,
-2026-12-01; plan row [VLOOKBEHIND]). Rev 5.3 applies the RULED readiness re-check
+**Status: stage 1 BUILT (c44649a69, D189); stage 2 PROPOSED rev 5.4** (lane vlbrev54, opus,
+2026-12-01; plan row [VLOOKBEHIND]). Rev 5.4 applies the RULED fix-induced check
+`docs/dev/reviews/2026-12-01-r127-vlb6.md` (its "Manager rulings"); read the REVISION 5.4 block
+first, then §6.2. The lane report is `docs/dev/lanes/vlbrev54_report.md`. After rev 5.4 no further
+design round runs: the build lane follows, and its CODE round carries a soundness lens on the
+saturation argument and on the node-keyed mark (the r127 rulings). Before it, rev 5.3 (lane
+vlbrev53, opus, 2026-12-01). Rev 5.3 applies the RULED readiness re-check
 `docs/dev/reviews/2026-12-01-r124-vlb5.md` (its "Manager rulings"); read the REVISION 5.3 block
 first, then §6.2. Its runs are named inline with their commands; the lane report is
 `docs/dev/lanes/vlbrev53_report.md`. One question is open for the owner: REQ-OPEN **lb-budget**
@@ -29,6 +34,58 @@ Starts from the investigation `docs/dev/lanes/vlbinv_report.md`
 libpcre2 10.46 library probe; `cells.out`, every cell rev 1 adds). PCRE2 facts come from the
 installed libpcre2-8 10.46 used as a library and from public docs. The pinned source copy was not
 opened (D181). One question for a pcre2-reader is in §12.
+
+## REVISION 5.4 (fix-induced check r127 vlb6, ruled) — read first
+
+Stage 2 only, text only. Changes are marked inline as `[r127 <ID>]`. Review r127 vlb6 checked rev
+5.3's CLEAN mark and its cost statements. It found the mark SOUND and the judging walk linear
+(r124's COMPLEXITY-1 is closed), with three text fixes, and ONE new cost hole: the followed
+column's in-component Gauss-Seidel loop is quadratic on a family the critic built. The manager
+ruled every disposition (the review's "Manager rulings"). No answer is re-ruled and no mechanism
+is added. In summary:
+
+- **COST-1 + COST-2, ruled: the SATURATION SHORTCUT** (§6.2.1, "The iteration"). A NONTRIVIAL
+  component of the references-FOLLOWED column is not iterated. Right after Tarjan its rows are
+  set to the top of every column in O(|S|), with no round. The written argument beside it: every
+  pattern whose followed column has a nontrivial component is REFUSED, and no verdict reads such
+  a row's `lo`/`hi`; its `hs` is UNBOUNDED, which is the exact fixpoint. So every member's value
+  is the refusal's whatever the iteration order. The argument rests on two stated dependencies
+  (the column's edges are a subset of the walk's, and every deferred lookbehind is walked). The
+  in-component Gauss-Seidel loop remains only for the OPAQUE call columns (`minw`, published
+  `cwmax`). There it is pre-existing work, and its quadratic term joins K164 (PLAN, the
+  manager's). "A component whose rows descend one per round … is not known" is WITHDRAWN: r127's
+  family reaches |S| rounds. SV14 carries the critic's opaque-`minw` witness. Gate 10(b) gains the
+  mid-base bidirectional chain as a fifth family, the shortcut's growth witness.
+- **SOUNDNESS-1: SV21's witness is replaced** by `(?<=(x(?<=\2)))(b\1)y` (libpcre2 125 @6, run
+  here). The correct walk stops on the INNER @6 with order 3, and a mark set at entry is a SILENT
+  ACCEPT. The old witness `(?<=(x\2(?<=c+)))(b\1)y` did not discriminate: by the design's own
+  skip rule the at-entry mutant also stops @0. All four readers move: §6.2.2 "Why at return",
+  the §6.2.5 cell row, gate 7's note and the SV21 row. The old cell stays as a plain @0 gate-7
+  row.
+- **SOUNDNESS-2, ruled: the CLEAN mark is keyed by NODE, not group number** (§6.2.2, "The mark").
+  The key is the region root for a reference or call, and the written `A_CAP` node for inline
+  descent. Under `(?|` two nodes share a number, and the number key would skip the second one
+  unwalked (`(?<=(?|(a)|(b+))(?1))x` would be a silent accept; libpcre2 125 @0, run here). Without
+  `(?|` the keys coincide. Soundness case 1 is qualified per node, and the mark joins the
+  duplicate-number PLAN row's readers.
+- **SOUNDNESS-3:** step 2 gains the inline-descent clause (the CLEAN test at inline descent, then
+  the group item's checks and its table maximum either way).
+- **COST-3:** the WHOLE judging walk is iterative, with frame kinds and fields stated, and no frame
+  cap. Gate 10(a)'s k = 2000 cell is the stack witness.
+- **COST-4:** (a) `pcrec_cwmin` has 7 saturating sites, not 8 (re-counted here); (b) the site-list
+  publish sentence, which is true again for the followed column under the shortcut; (c) the
+  lookahead SEARCH's depth factor in the walk's cost, O(D·N + R + C) with D ≤ 125; (d) the
+  group → index array lives in `struct CallGraph`, and V1 names `pcrec_callgraph_index` and its
+  five emit_vm.c callers.
+- **COST-5:** the one loop's round-bound comment states per column which way a truncation errs
+  (`lo`/`minw`: unsafe; `hi`/`hs`/`cwmax`: safe). callgraph.c's `minw` round comment, which states
+  the wrong direction today, joins V1's readers.
+- **COST-6 (NOTED/DOC):** the walk's on-path bit and CLEAN mark are possessify's
+  `CF_BUSY`/`CF_DONE`: the sibling is named in §6.2.1's family paragraph, and the general form
+  (one group-graph DFS driver) with its unlocks joins G21's list (§16f).
+- **lb-budget stays the owner's question.** Until he rules, the build REFUSES as today: no new
+  acceptance past libpcre2's budget (§6.2.2, the manager's conservative, reversible default).
+- **§16i** maps every finding.
 
 ## REVISION 5.3 (readiness re-check r124 vlb5, ruled) — read first
 
@@ -2149,7 +2206,7 @@ only, and it accepts what libpcre2 refuses. Rev 1:
   backreference "is therefore never fixed-width — which is the answer libpcre2 gives too". That is
   false at 10.46: `(a)(?<=\1)x` is accepted, lb 1. The fix rides the stage-2 build (PLAN).
 
-### 6.2 Stage 2 (rev 5.3): backreferences in a lookbehind `[vlb2]` `[vlb3]` `[vlb4]` `[r124]`
+### 6.2 Stage 2 (rev 5.4): backreferences in a lookbehind `[vlb2]` `[vlb3]` `[vlb4]` `[r124]` `[r127]`
 
 The build lane's input for stage 2. `[r124 AGG-5]` The owner's build go is recorded in the plan
 row [VLOOKBEHIND] (build go: Frank 2026-11-10); no verbatim record of his words exists, so this note
@@ -2161,7 +2218,11 @@ critic has checked the CLEAN mark's soundness argument, the evaluation order and
 re-derivation (the review's rulings). `[vlb3]` The lane is briefed after rev 5.1 lands and ONE
 readiness critic has checked the rev 5.1 diff (review r5 vlb3's recommendation). `[vlb4]` That
 critic (review r6 vlb4) found every unit READY WITH TEXT FIXES; the lane is briefed after rev 5.2
-lands and ONE critic has diff-checked it (the review's RULINGS). Stage 2 adds NO
+lands and ONE critic has diff-checked it (the review's RULINGS). `[r127]` That critic (review
+r127 vlb6) found the CLEAN mark SOUND and the walk linear, and found one cost hole that rev 5.4
+closes (the saturation shortcut). After rev 5.4 the build lane follows with no further design
+round; its code round carries a soundness lens on the saturation argument and on the node-keyed
+mark. Stage 2 adds NO
 emission row: a branch whose items are one-length items and references to fixed groups is stage
 1's `one-length` row, and any other bounded branch is its `range` row (§5.1b). The review's
 soundness lens ran stage 1's real emitted loop with the reference compare spliced in: 27 shapes,
@@ -2201,6 +2262,16 @@ keying by group number. It stays its own fold: its lattice is a first-character 
 `CF_BUSY` mark answers a question a Kleene iteration does not need to ask (review r5 vlb3
 re-checked this).
 
+`[r127 COST-6]` **That argument is about the TABLE. The judging WALK (§6.2.2) is possessify's
+sibling.** possessify.c keeps a per-group three-state `CF_UNKNOWN`/`CF_BUSY`/`CF_DONE` on an
+explicit frame stack (`FK_REP`, `FK_CAT`, `FK_ALT`, `FK_BREF`, `FK_CAPG`), capped by
+`PCREC_MAX_POSS_REF_DEPTH`. The judging walk keeps the same state: its on-path bit is `CF_BUSY`,
+its CLEAN mark is `CF_DONE` (set at return, as `CF_DONE` is), and it too runs on an explicit stack
+(uncapped). With V1's Tarjan (also a DFS over the group graph on an explicit stack), the tree will
+hold three group-graph DFS drivers. Stage 2 builds them as written. The general form (one driver,
+explicit frames, per-group UNKNOWN/BUSY/DONE, edges = READS restricted by a parameter) and its
+unlocks are NOTED in G21's list (§16f); nothing is built for it.
+
 `[vlb3 G11]` **Rev 5's column was a second loop, not a column.** It shared only the root index and
 the loop's shape with callgraph's table. Its row set, index, storage, timing and loop were its
 own, and it existed when `cx->callgraph` was NULL. So `cwmax(target)` would have existed twice for
@@ -2221,7 +2292,12 @@ its only reader. The manager ruled ONE table (G11). Rev 5.1 specifies it:
     callback (`cg_minw_publish`, `cg_cwmax_publish`, `cg_cwmin_publish`) for every `A_CALL`,
     every round, and in `cg_length_calls`' `A_CALL` arm: T rounds × C calls × T (the review's
     term 3). Where `struct CallGraph`'s own target-indexed arrays need a target's index, they
-    read a group → index array built ONCE (O(G)), never a scan. The review's terms 1 and 2 (the
+    read a group → index array built ONCE (O(G)), never a scan. `[r127 COST-4(d)]` **The array
+    lives IN `struct CallGraph`**, not in the build's locals, because emission reads a target's
+    index too: the exported wrapper `pcrec_callgraph_index` (callgraph.c, declared in internal.h)
+    is `cg_index`'s linear scan today, and src/gen/emit_vm.c calls it per `A_CALL` at five sites
+    (`grep -n pcrec_callgraph_index src/gen/emit_vm.c`, run here: 5 hits). The wrapper reads the
+    array, O(1); left on the scan, emission keeps an O(C·T) term. The review's terms 1 and 2 (the
     Warshall closure and `cg_eligibility`'s rounds, cubic in T: 5.74 s CPU at T = 2000) are
     pre-existing and are K164's; V1 keeps `reach`, `site` and the eligibility evaluation, so
     they stay until K164 lands.
@@ -2386,10 +2462,27 @@ its only reader. The manager ruled ONE table (G11). Rev 5.1 specifies it:
   - a TRIVIAL component (one row with no edge to itself) is evaluated ONCE: its recurrence reads
     only rows already settled. A DAG of rows therefore settles in one pass, O(rows + edges +
     Σ|region|);
+  - `[r127 COST-1, COST-2, ruled: the shortcut]` a NONTRIVIAL component S (two or more rows,
+    or one row with an edge to itself) of the references-FOLLOWED column is **SATURATED, not
+    iterated**: right after Tarjan, every row of S keeps the top of every column (`hs = hi =
+    PCREC_W_UNBOUNDED`, `lo` at its start value) and is marked settled, in O(|S|), with no round.
+    Components after S read those values as they read any settled row. The argument is below
+    ("Why saturating a followed component is exact"). In the OPAQUE call columns recursion is
+    legal and the values are published, so there:
   - a NONTRIVIAL component S iterates inside itself only, Gauss-Seidel (a row reads the values
     this round has already written), in Tarjan's finishing order, `[r124 COMPLEXITY-7]` **until
     a round changes nothing**. A change at round |S| + 1 is an internal error (the
-    superior-function round bound stated at the minw fixpoint, applied per component). Rev 5.2's
+    superior-function round bound stated at the minw fixpoint, applied per component).
+    `[r127 COST-5]` **Which way a truncation errs, per column.** Every column descends from its
+    top, so a round loop stopped early leaves values ABOVE the fixpoint. For a MAXIMUM (`hi`,
+    `hs`, the published `cwmax`) that over-estimate is safe; for a MINIMUM (`lo`, `minw`) it is
+    UNSAFE: an over-estimated `minw` published on an `A_CALL` can make a min-length reader
+    reject a matching subject. So the internal error at round |S| + 1 is a correctness guard for
+    `minw`, not a nicety, and V1's one loop function carries ONE round-bound comment that says
+    this per column. Today's `minw` round comment in callgraph.c ("an under-run `minw` is an
+    under-estimate (safe)") states the wrong direction: the loop starts every target at
+    `PCREC_MINW_MAX` and descends. The `cwmax` header's twin sentence is right for a maximum. V1
+    rewrites the `minw` comment (§6.2.9). Rev 5.2's
     "the loop runs n + 1 rounds" read as a fixed round count whose only exit is the size bound
     (K159's shape); today's three loops already exit at the first unchanged round
     (callgraph.c's `if (!changed) break;`) and fail only if round n still changes, and the one
@@ -2405,16 +2498,75 @@ its only reader. The manager ruled ONE table (G11). Rev 5.1 specifies it:
     component reads them. A whole-tree publish per component would cost O(components · N), the
     cost being removed. So the first scan (which counts the `A_CALL` nodes today) also groups
     them by target, O(C), and the loop publishes a row by writing its own sites when its value
-    changes: O(C) per column in all. This replaces today's per-round
+    changes. `[r127 COST-4(b)]` That is O(C) per column for trivial components. Inside a nontrivial
+    OPAQUE component a row republishes its sites in every round it changes: O(Σ changes × sites),
+    at most O(|S| × C_S), inside the component's stated O(|S| · Σ_S|region|). The followed column
+    publishes nothing, and under the shortcut it has no in-component rounds. This replaces today's per-round
     `pcrec_ast_visit(root, cg_*_publish, ...)` visits (S171's anchor moves, §6.2.7);
   - hand-worked, not run: a forward chain `(\2)(\3)...(\n)(a)(?<=\1)x` (callee written last,
     Jacobi's worst order, n rounds today's way) is a DAG: n trivial components, one evaluation
     each. A cycle closed only under `{0}`, `(\2a)(\3a)...(b(?:\1){0})(?<=\1)x` with n groups, is
     one component; Tarjan from row 1 finishes row n first, row n's `hi` is 1 whatever row 1 holds
     (`0 × hi(1) = 0`), and Gauss-Seidel in finishing order settles every `hi` in round 1 and
-    confirms in round 2 (its `hs` saturates: the `{0}` edge counts 1). A component whose rows
-    descend one per round in finishing order is not known; the worst case stays the stated
-    O(|S| · Σ_S|region|), and finding such a shape is a reading for the next critic.
+    confirms in round 2 (its `hs` saturates: the `{0}` edge counts 1). Under the shortcut this
+    component is followed-column and is saturated, not iterated. `[r127 COST-1]` **WITHDRAWN:**
+    rev 5.3's "a component whose rows descend one per round in finishing order is not known". Review
+    r127 built one: a bidirectional reference chain whose only base sits mid-chain (group i =
+    `(x\g{i+1}|x\g{i-1})`, the middle group adds the alternative `a`, closed by `(?<=\g{1})y`;
+    the review's `cost/gen.py ref N`). In the critic's model of the rev 5.3 text it needs n/2 + 2
+    rounds under either Tarjan root order, about 2n² item visits (×3.92-3.99 per doubling,
+    n = 125 to 2000; the review's model, not re-run here). libpcre2 refuses the family in
+    ≤ 9 ms, and HEAD refuses it at parse in 0.00 s (the review's runs). So the stated worst case
+    O(|S| · Σ_S|region|) is REACHED, and no cap binds first: lb-budget side B's row sits in the
+    judging walk, which runs after the table is filled. The shortcut removes it from the followed
+    column. The opaque call twin (the same groups in a DEFINE, with calls) keeps the loop. That
+    term is pre-existing (today's `minw` loop is Jacobi over all targets), and K164's cubic term
+    dominates it today (the review: HEAD 0.05 / 0.10 / 0.57 / 4.18 s CPU at n = 250 to 2000).
+    It joins K164's row (PLAN, the manager's). Its fix shape is Knuth's generalisation of
+    Dijkstra, O(E log V), which callgraph.c's `minw` comment already names as the bound's
+    source.
+  - `[r127 COST-1, COST-2]` **Why saturating a followed component is exact, whatever the
+    iteration order.** The claim: if the followed column has a nontrivial component S, then (1)
+    the pattern is REFUSED; (2) no verdict reads the `lo` or `hi` of a row of S, or of any row that
+    reaches S; and (3) the only value any verdict reads there, `hs`, is UNBOUNDED, which is its
+    exact fixpoint. So every member's value is the refusal's: the Gauss-Seidel fixpoint, a
+    truncated round, or the top all give the same answer, blame, offset and sentence. The
+    argument (reasoning; the build's code round checks it):
+    - **Two dependencies, stated as facts.** (D1) Every edge of the followed column is an edge of
+      the judging walk: both follow the width path's REFS and TARGET edges (`{0}` followed, a
+      definition-only node not entered, a lookahead's own references and calls not followed), and
+      the walk follows the edges of met lookbehinds on top. (D2) Every row of the column lies in
+      the edge closure of some deferred lookbehind's body ("Rows", above), and every deferred
+      lookbehind is walked (§6.2.2 step 1: judged where met, or at its own turn). **A later change
+      that makes the table follow an edge the walk does not, or that skips walking a deferred
+      lookbehind, breaks the shortcut.** V1's and V3's code comments name each other as this
+      dependency's readers.
+    - **(1) Refused.** Take a row r of S and a deferred lookbehind L whose body reaches r by column
+      edges, hence by walk edges (D1, D2). No group on that route can be CLEAN: by §6.2.2's
+      invariant everything reachable from a CLEAN group is CLEAN, so r would be CLEAN; but r
+      reaches itself by walk edges, so r's own walk could not have returned without a stop. It
+      re-reaches r either as a group on the path (r was entered by reference or call), or by a
+      reference written inside r (the enclosure test), or as an inline-open group, which (F2)(b)
+      shows stops. By (F1) a returned walk met no stop, a contradiction. So L's walk enters every
+      group on the route unless something stops it first, and then it cannot return from r
+      without a stop. Either way the compile stops: the pattern is refused.
+    - **(2) No `lo`/`hi` of S is read.** Emission, gate 3's `VALID_LB` and every published fact
+      never run on a refused pattern, and the followed column is published nowhere (above). In
+      the refusal itself: the walk adds a group's table maximum to a running sum only after that
+      group's walk RETURNS, and a group that reaches S never returns without a stop. So no running
+      sum reads a row that reaches S. A lookbehind judged and passed before the stop reaches no
+      row of S (its walk would have stopped), so its entries read only rows that do not reach S,
+      and those settle before S or independently of it, with exact values. For the refused
+      lookbehind (L, or the innermost M being walked at the stop): orders 1-3 read no width; in
+      the per-branch loop of orders 4-6, a branch that reaches S has `hs` UNBOUNDED, so order 4
+      refuses there before order 5 or 6 reads its `hi`; a branch that does not reach S reads
+      exact values; orders 7 and 8 run only after that loop, which refuses first.
+    - **(3) `hs` is exact.** A row on a cycle reads its own top value through a sum, a maximum
+      or a product by a count ≥ 1 (`hs` counts a maximum of 0 as 1), so its greatest fixpoint
+      is UNBOUNDED (§6.2.1, "A cycle saturates to UNBOUNDED"), and so is every row that reaches
+      one. The saturation writes exactly that.
+    - So the followed column's in-component loop is dead quadratic work, and the shortcut deletes
+      it; the column's whole cost is O(rows + edges + Σ|region|).
   - **Sibling sites that repeat the struck premise** (below, "Termination and cost") move with
     V1: callgraph.c's Warshall comment ("needs no cap of its own — `PCREC_MAX_GROUP_DEPTH` and
     the parser's group numbering already bound it": nesting depth does not bound the count; it
@@ -2462,8 +2614,10 @@ its only reader. The manager ruled ONE table (G11). Rev 5.1 specifies it:
     its named sibling. **How the shared walk selects it:** `cwmax_walk` and `pcrec_cwmin` serve
     the global entries too, which keep the plain pair, so the arithmetic is ONE walk parameter
     beside the table and the lexical flag (the three travel together; their spelling is the
-    build's), read at every arithmetic site: 9 in `cwmax_walk` and 8 in `pcrec_cwmin` (the
-    review's count at 2930c53ba; the build re-counts). **Its check:** tests/core/sat_arith_check.c
+    build's), read at every arithmetic site: 9 in `cwmax_walk` and `[r127 COST-4(a)]` 7 in
+    `pcrec_cwmin`, 16 in all (re-counted here at c47b241c7 by counting `pcrec_sat_add(` and
+    `pcrec_sat_mul(` occurrences inside each function: `cwmax_walk` 7 + 2, `pcrec_cwmin` 6 + 1;
+    rev 5.3 said 8 from review r124's count; the build re-counts). **Its check:** tests/core/sat_arith_check.c
     gains a row for the clamped pair (an unbounded operand stays U; a finite sum or product past
     U − 1 gives U − 1; `U × 0 = 0`; `0 × U = 0`), beside its existing `pcrec_vm_fadd`/`fmul`
     comparisons. Readers: src/opt/CLAUDE.md's rule, internal.h's record of the [PATFACTS] 3.6
@@ -2522,7 +2676,11 @@ its only reader. The manager ruled ONE table (G11). Rev 5.1 specifies it:
   src/core/limits.def`, `grep -n "ncap++" src/parse/*.c`). The cost per column is now: the condensation, O(rows + edges); one evaluation
   per trivial component; per nontrivial component S at most |S| + 1 rounds over S's regions. A
   DAG of rows costs O(rows + edges + Σ|region|) ≤ O(rows + edges + 250·N); the stated worst case
-  is one large nontrivial component, O(|S| · Σ_S|region|) (above). The opaque columns move to
+  is one large nontrivial component, O(|S| · Σ_S|region|) (above). `[r127 COST-1, COST-2]` That
+  worst case is REACHED (r127's family), and after rev 5.4 it applies only to the OPAQUE call
+  columns: a followed-column component is saturated in O(|S|), so the followed column costs
+  O(rows + edges + Σ|region|) on every pattern. The opaque columns' in-component term is
+  pre-existing and joins K164 (PLAN). The opaque columns move to
   the same order, so their round count can only fall; their values do not change. The Warshall
   closure and `cg_eligibility` stay cubic in call targets until K164.
 - **Contract: `lo` and `hi` EXACT up to the ceiling** (§5.2: both directions move the emission row
@@ -2599,7 +2757,11 @@ derives no width of its own.
    that no walk met is judged at its own turn. That is how pcrec judges a lookbehind in a DEFINE
    inside another lookbehind, which libpcre2 never measures (§0 G1).
 2. **Walking L.** L's branches are walked first-written-first, and each branch's items in written
-   order, descending into groups. At each item, in this order:
+   order, descending into groups. `[r127 SOUNDNESS-3]` **A capture group written in the walked
+   body (inline descent):** if its NODE is marked CLEAN (below), it is not descended; otherwise
+   the walk descends into it, and marks the node CLEAN when that walk returns. Either way the
+   group item then takes the fourth bullet's checks and adds its table maximum to the enclosing
+   branch's running sum, exactly as a reference or call does. At each item, in this order:
    - **a lookbehind M met there**, not yet judged: M is walked NOW, on the current path. M is
      nested in L, or inside a lookahead (at any depth, §6.2.1's edges), or inside a group entered
      below. If M is refused, that refusal is the answer. M may be a lookbehind whose walk is
@@ -2611,8 +2773,8 @@ derives no width of its own.
    - **a reference or call whose target group encloses the item, or is ON THE PATH** (the groups
      entered by reference or call in the walks now open, L's and the ones below it): a fault of
      L, the innermost lookbehind being walked;
-   - **a reference or call to any other group:** `[r124 COMPLEXITY-1]` if the group is marked
-     CLEAN (below), the walk does NOT enter it; otherwise the walk enters that group's body (the
+   - **a reference or call to any other group:** `[r124 COMPLEXITY-1]` if the group's region
+     root is marked CLEAN (below; `[r127 SOUNDNESS-2]` keyed by node), the walk does NOT enter it; otherwise the walk enters that group's body (the
      region root of §6.2.1; a definition-only node is not entered), adds the group to the path,
      and meets what lies there. Either way the item then takes the next bullet's checks and adds
      the group's table maximum to the branch's running sum;
@@ -2713,17 +2875,31 @@ zero- and small-width class. Today:
   libpcre2 answers in 17 ms.
 
 **The mark.**
-- The walk keeps one bit per GROUP NUMBER, CLEAN, in an array the `pcrec_postresolve` call
-  allocates (G + 1 bits, zeroed) and shares across EVERY lookbehind of the pass: a group a
-  previous lookbehind's walk cleared is not entered again.
-- A group is marked CLEAN when its body walk RETURNS: entered by reference or call, or descended
-  into inline (a group written in a walked body). It is NEVER set at entry (why: the last bullet
-  of the soundness argument).
-- A CLEAN group is not walked again, whether it is met by reference, by call or inline. The test
-  sits in step 2's third bullet, AFTER the second (enclosure, on the path), and the item's own
-  checks (the fourth bullet) and its addition to the running sum run after it, exactly as for an
-  entered group: the skipped group adds its TABLE maximum to the enclosing branch's sum, and the
-  65535 check runs there.
+- `[r127 SOUNDNESS-2, ruled]` The walk keeps one bit per walked group NODE, CLEAN: the REGION
+  ROOT for a reference or call (§6.2.1's `groot`), and the written `A_CAP` node for inline
+  descent. Rev 5.3 keyed it by GROUP NUMBER. Under `(?|` two `A_CAP` nodes share a number, so
+  the number key would let a second node met inline be skipped UNWALKED because the first one
+  returned. `(?<=(?|(a)|(b+))(?1))x` would be a silent accept: `b+` is never met, where libpcre2
+  gives 125 @0 (run here). Its twins `(?<=(?|(a)|(b(?<=c+)))d+(?1))x` (125 @13, run here) and
+  `(?<=(?|(a)|(b{40000}))c{30000}(?1))x` (187, "lookbehind assertion is too long", run here) would
+  have moved blame and passed. Branch reset is refused today, so this was LATENT. Without `(?|`
+  each number has exactly one `A_CAP` node and that node is its region root, so the two keys
+  coincide: review r127's model found 0 diffs over 23,444 patterns without `(?|` (the review's
+  run, not re-run here). The array is indexed by an `A_CAP` node index the O(N) enclosure
+  numbering (below) assigns (G + 1 entries without `(?|`; the index is the build's). The
+  `pcrec_postresolve` call allocates it, zeroed, and shares it across EVERY lookbehind of the
+  pass: a group node that a previous lookbehind's walk cleared is not entered again. It is a
+  reader of the duplicate-number PLAN row (§6.2.2, "The `(?|` rule"): on the branch-reset module's
+  day the node key needs no change, and the soundness argument's case 1 already reads per node.
+- A group node is marked CLEAN when its body walk RETURNS: entered by reference or call, or
+  descended into inline (a group written in a walked body). It is NEVER set at entry (why: the
+  last bullet of the soundness argument).
+- A CLEAN node is not walked again, whether it is met by reference, by call or inline. For a
+  reference or call the test sits in step 2's third bullet, AFTER the second (enclosure, on the
+  path); for inline descent it sits in step 2's inline-descent clause (`[r127 SOUNDNESS-3]`). In
+  both, the item's own checks (the fourth bullet) and its addition to the running sum run after
+  it, exactly as for an entered group: the skipped group adds its TABLE maximum to the enclosing
+  branch's sum, and the 65535 check runs there.
 - The search inside a lookahead (step 2: it looks for lookbehinds at any depth and enters nothing
   else) walks no group as a width item, so it neither sets nor reads the mark.
 - The parse-time call carries no mark: a lookbehind settled at parse has no reference and no
@@ -2750,7 +2926,8 @@ stop kind, as rev 5.2's walk without it. Two facts first.
 
 Then the INVARIANT, by induction over the order in which marks are set: **every group reachable
 from a CLEAN group by the walk's edges at this moment is CLEAN, and no CLEAN group is on the path
-or open.** The walk's edges out of a group are the references and calls on its width path
+or open.** `[r127 SOUNDNESS-2]` "Group" here and below means a group NODE (the mark's key);
+without `(?|` a node and a number are the same thing. The walk's edges out of a group are the references and calls on its width path
 (§6.2.1's edges: no DEFINE body, no lookahead's own references or calls), plus the edges of every
 NOT-YET-JUDGED lookbehind met in it (lookbehinds inside lookaheads included).
 - When g is marked: g's walk returned, so by (F1) and (F2) every edge it examined went to a group
@@ -2766,7 +2943,9 @@ walk would enter g's body. Each stop it could meet there:
 1. **Item-local faults** (an unbounded `hs`; a duplicate name; the latent `(?|` rule; a running
    sum over 65535 inside one of g's branches or an inline group below them): each reads only the
    item, the table and the branch the item lies in, never the path and never L2. g's first walk
-   met the same items and did not stop, so none fires.
+   met the same items and did not stop, so none fires. `[r127 SOUNDNESS-2]` "The same items"
+   holds because the mark is keyed by NODE: a later arrival at g walks the same node's body. Keyed
+   by number it would fail under `(?|`, where a second node of g's number holds other items.
 2. **Enclosure** (a target that encloses the item): lexical, the same at every arrival; it did
    not fire the first time.
 3. **On the path:** the walk inside g reaches only groups reachable from g, all CLEAN by the
@@ -2791,29 +2970,68 @@ unchanged. The three questions the review asked the argument to cover:
   65535 check, and the "only while finite" rule (`[vlb4 DC-8]`) reads the same values.
 - **The on-path stop and the item-local faults:** cases 3 and 1 above.
 - **Why the mark is set at RETURN, not at entry.** Set at entry, it would skip case (F2)(b), the
-  inline-open group reached by reference, which rev 5.2's walk re-enters and stops in. Witness:
-  `(?<=(x\2(?<=c+)))(b\1)y`. Group 1 is inline in L and open when group 2's `\1` reaches it.
-  Marked at return, the walk enters group 1 by reference, meets `\2` on the path and stops on L
-  @0 (order 4: a width cycle, and no path group contains L), which is libpcre2's `ERR 125 @0`
-  ("length of lookbehind assertion is not limited"; `python3 -I docs/dev/lanes/vlbrev53_evidence/ora1.py <worktree> PATTERN`, run
-  here). Marked at entry, group 1 is skipped, the walk returns into group 1's inline body, meets
-  `(?<=c+)` and blames it: @8. HEAD gives the unbounded sentence @8 (it refuses `(?<=c+)` at
-  parse; run here). The cell is SV21's witness and a gate 7 row.
+  inline-open group reached by reference, which rev 5.2's walk re-enters and stops in.
+  `[r127 SOUNDNESS-1]` Witness: `(?<=(x(?<=\2)))(b\1)y`. L is the lookbehind @0, group 1 is
+  inline in L, and M = `(?<=\2)` @6 lies inside group 1. Marked at return (hand-worked from the
+  steps): L's walk descends into group 1, meets M and walks it now; M's `\2` enters group 2
+  (path {2}); group 2's `\1` finds group 1 inline-open, not on the path and not CLEAN, and
+  enters it (path {2, 1}); inside it the walk meets M again, still open, and walks it again;
+  `\2` targets group 2, which is on the path: STOP, blamed on the innermost lookbehind being
+  walked, M @6, order 3 (group 1, on the path, contains M). libpcre2 gives `ERR 125 @6` ("length
+  of lookbehind assertion is not limited"; `python3 -I
+  docs/dev/lanes/vlbrev53_evidence/ora1.py <worktree> PATTERN`, run here at c47b241c7). Marked at
+  entry (hand-worked): group 1 is CLEAN from L's inline descent, so `\1` skips it; `hs(1)` = 1
+  and `hs(2)` = 2 are finite (M is off the width path, so groups 1 and 2 form no width cycle);
+  group 2 returns, M passes, L passes: a SILENT ACCEPT. A wrong-answer mutant, not an offset move.
+  HEAD gives the shape-5 sentence @6 (it refuses every reference-bearing lookbehind at parse;
+  `build/pcrec -p rx --features all -o OUT --pattern PATTERN`, built from c47b241c7 in this lane's
+  worktree, run here). The cell is SV21's witness and a gate 7 row.
+  - Rev 5.3's witness, `(?<=(x\2(?<=c+)))(b\1)y`, did NOT discriminate (review r127
+    SOUNDNESS-1, confirmed by its model and by hand). Marked at entry, the skipped `\1` still
+    takes the fourth bullet's check, `hs(1)` is UNBOUNDED (groups 1 and 2 form a width cycle,
+    which saturates), and the walk stops on L @0 with order 4, the correct build's answer. Rev
+    5.3's "@8 at entry" was false. The cell stays a valid gate-7 row (libpcre2 125 @0, run here;
+    the outer, order 4), but it is no one's sabotage witness.
 
 **The walk's total cost.** With the mark:
 - each group's body is walked at most once across ALL lookbehinds of the pass, plus at most once
   more inside the one walk that stops ((F2)), and that walk ends the compile;
 - each lookbehind is walked at most once (step 1's judged skip), plus the same one stopping
   re-walk;
-- each item is visited once per walk of the innermost group or lookbehind containing it, and a
-  reference or call costs O(1): the on-path test is a bit per group, set on entry and cleared on
+- each item is visited once per walk of the innermost group or lookbehind containing it, and
+  `[r127 COST-4(c)]` once per lookahead SEARCH containing it (step 2: the search looks for
+  lookbehinds at any depth, walks no group, and neither sets nor reads the mark). An item inside
+  `g1( … (?= g2( … (?= g3( … x)))))`, with g1, g2 and g3 all referenced, is visited by g1's
+  search, g2's search and g3's walk: once per alternating group/lookahead level. With D such
+  levels, D ≤ `PCREC_MAX_GROUP_DEPTH` / 2 = 125, the item visits are at most D·N. A reference or
+  call costs O(1): the on-path test is a bit per group, set on entry and cleared on
   return; the CLEAN test is the mark; the enclosure test is O(1) after one O(N) numbering of the
   tree (an interval of pattern offsets or a pre/post-order number: the build's choice);
-- so all the walks of a compile together cost **O(N + R + C)**: N nodes, R references, C calls
-  (the review's "O(n + R + C) entries"). COMPLEXITY-6's L factor is gone.
-- **The path lives on an EXPLICIT stack** in the arena (K147's shape for possessify's frames),
-  not on the C stack: its depth is bounded by the group count, and nothing bounds the group count
-  (§6.2.1, "Termination and cost"). The doubling chain at k = 2000 is a path 2000 deep.
+- so all the walks of a compile together cost **O(D·N + R + C)** `[r127 COST-4(c)]`: N nodes,
+  R references, C calls, D ≤ 125 the lookahead factor above. That is linear, with its factor
+  stated as §6.2.1 states its 250·N (rev 5.3 wrote O(N + R + C), the review r124 figure, which
+  left out the search). COMPLEXITY-6's L factor is gone.
+- `[r127 COST-3]` **The WHOLE judging walk is iterative**, on an explicit frame stack in the
+  arena, not on the C stack. Rev 5.3 said only that "the path lives on an EXPLICIT stack", which
+  names the path's depth and not the walk's frames. If only the path were explicit and each
+  entered body were walked by a recursive C call, the C depth would be O(G × inline depth), and
+  nothing bounds G (§6.2.1, "Termination and cost").
+  - **Frame kinds:** an entered group body (by reference or call); an inline group or a branch
+    level inside a walked body; a met lookbehind walked now (nesting once per reference hop,
+    L1 → `\g` → a group holding L2 → …, so this too is bounded by G, not by
+    `PCREC_MAX_GROUP_DEPTH`).
+  - **Fields of a frame:** the node cursor (which branch, which item); the branch's running sum
+    and whether it is still finite (`[vlb4 DC-8]`'s "checked only while finite"); the blamed
+    lookbehind (the innermost one being walked); and, for an entered group, the on-path bit,
+    cleared when the frame pops (a returning group or inline frame also sets its node's CLEAN
+    mark at pop).
+  - **No frame cap is needed:** the frames are O(G + nesting) arena entries, and the cost argument
+    above bounds the work. This differs from its precedent: possessify's `FK_CAPG` frames are
+    capped by `PCREC_MAX_POSS_REF_DEPTH` (64) and widen past it; this stack is uncapped, because
+    a refusal at a depth would be a new refusal libpcre2 does not make.
+  - **The stack witness** is gate 10(a)'s k = 2000 cell (a path 2000 deep, run on the normal
+    stack). tests/thread/run_compile_stack.sh's nesting families (the [DD-10] stack budget's
+    measurement) do not cover reference chains, so they are not its witness.
 - Hand-worked, not run (no build): on the doubling chain the walk from `(?<=\k)` enters group k,
   then group k − 1 at its first `\(k−1)`, and so down to group 1; on the way back each SECOND
   reference finds its group CLEAN. k entries and 2(k − 1) + 1 reference tests.
@@ -2853,6 +3071,18 @@ owner's (D26: whether a construct compiles is the exact tier). Both sides:
 - This note leans neither way (the brief: an owner question, not decided here). The site is the
   judging walk's postresolve entry (V3); its build waits for the answer only in the limits.def row
   and gate 10's cell kind. The mark is built either way.
+- `[r127, manager ruling: the interim]` **Until the owner rules, the build refuses as today: no
+  new acceptance past libpcre2's budget.** HEAD refuses every reference-bearing lookbehind, so a
+  pattern libpcre2 refuses with err 135 is refused at HEAD; the interim keeps it refused. That is
+  side B's shape (a refusal at the lookbehind's offset, err 125's class), chosen as the
+  conservative, reversible default, not as the owner's answer. Its cells are side B's: the
+  k = 2000 doubling chain compiles and the k = 2001 twin refuses @21788. Where the interim cap's
+  quantity cannot be shown to refuse everything libpcre2 refuses (the 1500 × 1000 cell), it errs
+  toward refusing, and the divergence is stated as a pcrec-only REFUSAL near the boundary, never
+  an acceptance. The quantity is the open question this lane hands to the manager (its report's
+  OPEN QUESTIONS): the D181 question above was to be asked only if B is chosen, and the interim
+  needs its answer, or a stated conservative proxy. If the owner then rules side A, the cap row is
+  deleted and the k = 2001 cell flips to an accept; that is the reversal.
 
 **Per lookbehind, the ordered rules** (the first that holds refuses, at the lookbehind's own
 offset). `[vlb3 G2]` Rev 5's table had rule 1 read `hb`, which a variable makes unbounded. Rule 0's
@@ -2964,7 +3194,12 @@ pass, pattern-wide, which the widened deferral gives every reference-bearing loo
   have given an UNDER-estimate: a latent silent miscompile.
 - First-declaration-wins is right for CALLS: `(?|(a)|(bc))(?<=(?1))x` is lb 1 and
   `(?|(bc)|(a))(?<=(?1))x` lb 2. Rows over every `A_CAP` of one number are a PLAN row, triggered
-  by the branch-reset module's charter (drafted in the lane report).
+  by the branch-reset module's charter (drafted in the lane report). `[r127 SOUNDNESS-2]` The
+  judging walk's CLEAN mark is one of that row's readers: it is keyed by NODE, so it needs no
+  change on the module's day, but the module's cells must include
+  `(?<=(?|(a)|(b+))(?1))x` (libpcre2 125 @0), `(?<=(?|(a)|(b(?<=c+)))d+(?1))x` (125 @13) and
+  `(?<=(?|(a)|(b{40000}))c{30000}(?1))x` (187 @0), all run here, which a number-keyed mark would
+  get wrong.
 - pcrec refuses every `(?|` today ("module 'branch-reset' is enabled but (?|...) is not
   implemented yet"), so **the rule is UNTESTED until that module exists**: no gate can turn red on
   it. Its cells (the table's, the two above and G13's two) are attached to the branch-reset
@@ -3249,7 +3484,8 @@ first block. `[vlb3]` marks rev 5.1's rows.
 | `[vlb4 RDY-1]` the item-local ceiling and the waiting cap | `(?<=a{60000}b{6000}(?<=c+))x`, `(?<=(?:a{60000}\|b)c{6000}(?<=d+))x`; `(?<=a{1,300}(?<=c+))x`, `(?<=a{1,300}\|(?<=c+))x`, `(?<=a{1,300}(?<=c{1,300}))x` | REJECT 187 @0, 187 @0; 125 @12, 125 @13, 200 @12 | order 6 @0, @0 (HEAD: unbounded @19, @25); the inner @12, @13, @12 (unmoved) |
 | `[vlb3 G7]` `[vlb4 RDY-1]` met inside a reached group | `(?J)(?<=\3)(?<n>a)(?<n>b)?(c(?<=\k<n>))x`, `(?<=\1)(c(?<=\1))x`, `(?<=\1)(a(?<=\1))x`, `(?<=\1b+)(c(?<=\1))x`, `(?<=a(?1)b+)(c(?<=\1))x`; the innermost is blamed: `((?<=(?2)))(a(?<=(?1)))`, `((?<=\2))(a(?<=\1))`, `(?<=\1)(b(?<=\2))(c(?<=\1))x`, `(a(?<=\2))(b\1)x` | REJECT 125 @28, @9, @9, @11, @14; @1, @1, @19, @2 | order 1 @28 (`[r124 V3-5]` HEAD @4), order 3 @9 (HEAD @0), @9 (HEAD @0), @11 (HEAD @0), @14; order 3 @1, @1, @19 (HEAD @0), @2 |
 | `[r124 COMPLEXITY-1]` the zero-width doubling chain (the CLEAN mark's witness; HEAD refuses every k, rule 0) | `()(\1\1)(\2\2)(?<=\3)x`; k = 20; k = 2000 (21,787 bytes); k = 2001 | ACCEPT (k = 3, k = 20, k = 2000; k = 2000 in 0.014-0.017 s CPU (two runs)); k = 2001 "lookbehind is too complicated" @21788 (`ora1.py`, `lbbudget.py`, run here) | one-length 0 each (hand-worked: every group is empty), walked in k group entries; k = 2001: REQ-OPEN **lb-budget** (side A: one-length 0; side B: refused @21788) |
-| `[r124 COMPLEXITY-1]` mark at RETURN, not at entry (SV21's witness) | `(?<=(x\2(?<=c+)))(b\1)y` | REJECT 125 @0 (run here) | order 4 @0, the OUTER (HEAD: unbounded @8, the inner at parse; a mark set at entry also gives @8) |
+| `[r127 SOUNDNESS-1]` mark at RETURN, not at entry (SV21's witness) | `(?<=(x(?<=\2)))(b\1)y` | REJECT 125 @6 (run here, c47b241c7) | order 3 @6, the INNER (group 1, on the path, contains it) (HEAD: the shape-5 sentence @6, run here; a mark set at entry is a SILENT ACCEPT, hand-worked) |
+| `[r124 COMPLEXITY-1]` `[r127 SOUNDNESS-1]` a width cycle through an inline-open group (rev 5.3's SV21 witness, which does not discriminate) | `(?<=(x\2(?<=c+)))(b\1)y` | REJECT 125 @0 (run here) | order 4 @0, the OUTER (HEAD: unbounded @8, the inner at parse). A mark set at entry ALSO gives @0 (review r127), so this row is not SV21's witness |
 | `[vlb4 RDY-3]` a lookbehind nested in a LOOKAHEAD closes the cycle | `((?<=\2))(a(?=(?<=\1)))`, `((?<=\2))(a(?!(?<=\1)))`, `((?<=\2))(a(?=(?=(?<=\1))))`, `((?<=\2))(a(?=x\|(?<=\1)))`, `((?<=\2))(a(?=(?(DEFINE)(?<=\1))))`; `((?<=(?2)))(a(?=(?<=(?1))))`; `(a(?=(?<=\1)))x`, `(a(?<=b(?=(?<=\1))))x`, `(?<=\1)(a(?=(?<=\1)))x` | REJECT 125 @1 each; @1; @5, @10, @12 | order 3 at the first lookbehind; order 3 @1 (HEAD @16); order 3 @5, @10, @12 |
 | `[vlb4 RDY-3]` the accept-set cell, and its call twin (HEAD divergence, K-row) | `((?=(?<=\2)))(a(?=(?<=\1)))` / `((?=(?<=(?2))))(a(?=(?<=(?1))))` | REJECT 125 @4 / @4 | order 3 @4 / order 3 @4. Rev 5.1 would have compiled the first. HEAD COMPILES the second, answers no match on `a` and gives up (`frames`) on `aa` |
 | `[vlb4 RDY-3]` controls: a lookahead's own reference or call is not followed; a DEFINE on the path is not entered | `((?<=\2))(a(?=\1))`, `((?<=(?2)))(a(?=(?1)))`, `((?=(?<=\2)))(a(?=\1))`, `((?<=\2))(a(?(DEFINE)(?<=\1)))`, `((?<=(?2)))(a(?(DEFINE)(?<=(?1))))`, `(?<=\1)(a(?=(?<=b)))x` | ACCEPT 1 each | one-length 1 each (HEAD compiles only the second: it refuses every reference cell by rule 0, and the fifth as unbounded) |
@@ -3387,8 +3623,10 @@ first block. `[vlb3]` marks rev 5.1's rows.
    - `[r124 V3-6, TESTS-2]` `(?<=(?:a{40000}){2}(?:a+){0})y`, pinned with stage 2's "unbounded"
      @0 and a comment naming K142: HEAD agrees with libpcre2 here, and stage 2's reason move is on
      purpose.
-   - `[r124 COMPLEXITY-1]` The CLEAN mark's order witness `(?<=(x\2(?<=c+)))(b\1)y`, the outer
-     @0 with the unbounded sentence (SV21: a mark set at entry gives @8).
+   - `[r127 SOUNDNESS-1]` The CLEAN mark's order witness `(?<=(x(?<=\2)))(b\1)y`, the INNER @6
+     with the re-entry sentence (order 3) (SV21: a mark set at entry COMPILES it, a silent
+     accept). `[r124 COMPLEXITY-1]` Rev 5.3's cell `(?<=(x\2(?<=c+)))(b\1)y` stays as a plain row,
+     the outer @0 with the unbounded sentence; it discriminates nothing about the mark.
    - `(a)(?<=\1)x` becomes an accept control. Today's two err-125 controls stay. The coverage
      count line moves (§6.2.9 V5).
 8. **The facts control (F3):** `--emit-facts '(a|bc)\1$'` prints `RX_END_WINDOW "none"`. It is
@@ -3410,7 +3648,9 @@ first block. `[vlb3]` marks rev 5.1's rows.
      pcrec-suspect-tuning-constants): the gap it reads is exponential against linear, so any
      timeout the section already uses discriminates. Expected under lb-budget side A: COMPILE,
      length 0, and `x` matches at [0, 1); under side B the k = 2000 cell compiles (the limit's
-     last legal size) and a k = 2001 twin refuses at 21788. SV20's detector.
+     last legal size) and a k = 2001 twin refuses at 21788 (`[r127]` also the INTERIM's cells,
+     §6.2.2, until the owner rules). SV20's detector. `[r127 COST-3]` It is also the judging
+     walk's STACK witness (a path 2000 deep on the normal stack).
    - **(b) the POLYNOMIAL class, the growth sweep's per-doubling report** (tests/growth,
      `make test-growth`, opt-in; `run_growth.py --doubling`, with its own constants
      `DOUBLING_RATIO` 3.0 and `DOUBLING_MIN_CPU` 0.25 s; a REPORT line, never a red, by the owner's
@@ -3420,7 +3660,13 @@ first block. `[vlb3]` marks rev 5.1's rows.
      written callee-first (COMPLEXITY-6's `manylbrev`: G = 400 with L doubling, and L = 2000
      with G doubling); and the forward reference chain `(\2)(\3)...(\n)(a)(?<=\1)x`, Jacobi's
      worst order (COMPLEXITY-2: rev 5.2's column was O(n·Σ|region|) here, the SCC order is one
-     evaluation per row). Today's `spine` units repeat one text, so a NUMBERED-unit generator is
+     evaluation per row). `[r127 COST-1, COST-2]` A FIFTH family: the mid-base bidirectional
+     reference chain (group i = `(x\g{i+1}|x\g{i-1})`, the middle group adds the alternative
+     `a`, closed by `(?<=\g{1})y`; review r127's `cost/gen.py ref N`). It is the only family
+     with a NONTRIVIAL component: the four above are DAGs of rows and never reach the in-component
+     loop. Under the saturation shortcut it must stay linear; with the shortcut removed it is
+     quadratic (×3.99 per doubling in the review's model). Its cells run under
+     `scripts/watchdog -m` (a review run of a call twin reached 27.6 GB). Today's `spine` units repeat one text, so a NUMBERED-unit generator is
      new in the runner (test code, the build's). The SCC order moves no value, so this report is
      its only detector (no sabotage row can go red on time alone; stated, not hidden).
    - **(c) the describe path's growth families** (§6.2.4: `filler`, `chain`), measured by the
@@ -3447,13 +3693,13 @@ cell. Each row names what makes it fail.
 | SV11 | the cycle saturation bypassed: the table starts at 0 (or at the arena zero) instead of the top | `(a\|\2)(b\|\1)(?<=\1)x` compiles (rows read [0,0]: an UNDER-estimate) | gate 3, gate 7 |
 | SV12 | `[vlb3 G1]` the definition-only mark ignored (a DEFINE read as `{0}`) | `(?<=a(?(DEFINE)(?<g>b+)))x` refused (a stage-1 regression), `((?<=x(?(DEFINE)\1))a)` refused | gate 3 (accept set), gate 1 |
 | SV13 | `[vlb3 G1]` the region search skips a marked node too | `(a(?(DEFINE)(?<g>(?<=\1)b)))x` compiles | gate 7, gate 3 |
-| SV14 | `[vlb3 G11]` the table's loop runs ONE round (S171's shape, on the one loop). `[r124 COMPLEXITY-2]` Under the SCC order a DAG needs no second round, so the plant is RE-AIMED: the components are evaluated once each in TOPOLOGICAL order (callers first) instead of reverse topological | `(\2)(\3)(a)(?<=\1)x` refused (row 1 reads rows 2 and 3 while they are still at the top) | gate 3, gate 7. S171 re-anchors here, keeping its `inlookaround.rxt` witnesses. A plant on the IN-COMPONENT round loop (stop after Gauss-Seidel round 1) has no known witness: §6.2.1's hand-worked component settles in round 1. Finding one is a reading for the next critic; until then that loop's failability is its internal-error bound only, stated |
+| SV14 | `[vlb3 G11]` the table's loop runs ONE round (S171's shape, on the one loop). `[r124 COMPLEXITY-2]` Under the SCC order a DAG needs no second round, so the plant is RE-AIMED: the components are evaluated once each in TOPOLOGICAL order (callers first) instead of reverse topological | `(\2)(\3)(a)(?<=\1)x` refused (row 1 reads rows 2 and 3 while they are still at the top) | gate 3, gate 7. S171 re-anchors here, keeping its `inlookaround.rxt` witnesses. `[r127 COST-1]` A plant on the IN-COMPONENT round loop (stop after Gauss-Seidel round 1) now concerns the OPAQUE columns only (the followed column saturates). Its witness is review r127's `(?(DEFINE)(x(?2))(x(?3)\|x(?1))(a\|x(?4)\|x(?2))(x(?5)\|x(?3))(x(?4)))(?1)(?5)` (libpcre2 COMPILE OK, run here; `xxaxxa` matches [0,6), `xxaxx` no match, the review's runs): the `minw` fixpoint is {3,2,1,2,3} in 4 rounds, and after ONE round either Tarjan root order leaves two rows at the top (rows 4-5 or rows 1-2), published on a reachable `A_CALL` (the review's model). The VALUE move is confirmed by that model; whether an ANSWER moves depends on `pcrec_minw`'s readers, so it is SUSPECTED until the build runs it. Rev 5.3's "no known witness" is withdrawn |
 | SV15 | `[vlb3 G10]` `[vlb4 RDY-2]` the clamp removed, or put back at 65536 | removed: the 25-step chain and `(?<=(?:(?:a{65535}){65535}){65535})x` print the unbounded sentence. At 65536: `(a{65535})(\1\1)(?<=\2)x` prints "(this one has 65536)" | gate 7 (its rows pin the ceiling sentence AND its figure) |
 | SV16 | `[vlb3 G7]` `[vlb4 RDY-1]` a met lookbehind is not judged as itself: its body is walked as part of the walking lookbehind, so its faults are charged to the outer (rev 5's ascending order with a closure) | `(a(?<=b(?<=\1)))x` refused @2 (the outer's re-entry), `(?<=\1b+)(c(?<=\1))x` refused @0 | gate 7 (its rows pin @7 and @11) |
 | SV18 | `[vlb4 RDY-1]` post-order: every nested lookbehind judged before the one containing it (rev 5.1's order) | `(a(?<=b+(?<=(?1))))x` refused @7, `(?<=b+(?<=c+))x` @6 | gate 7 (its rows pin @2 and @0) |
 | SV19 | `[vlb4 RDY-1]` a path stop blamed on the lowest open walk, not the innermost | `(?<=\1)(b(?<=\2))(c(?<=\1))x` refused @0 | gate 7 (its row pins @19) |
 | SV20 | `[r124 COMPLEXITY-1]` the CLEAN test removed: every group entered at every reference (rev 5.2's walk) | the zero-width doubling chain at k = 2000 does not finish | gate 10 (a): its timeout is the red. `[r124 V3-5]` Note SV19's prediction: @0 is also HEAD's answer for its cell, so read SV19's red with gate 7's pin, not alone |
-| SV21 | `[r124 COMPLEXITY-1]` the CLEAN mark set at ENTRY instead of at return | `(?<=(x\2(?<=c+)))(b\1)y` refused @8 (the inner) instead of @0 | gate 7 (its row pins @0) |
+| SV21 | `[r124 COMPLEXITY-1]` the CLEAN mark set at ENTRY instead of at return | `[r127 SOUNDNESS-1]` `(?<=(x(?<=\2)))(b\1)y` COMPILES (a silent accept, hand-worked) instead of refused @6 (libpcre2 125 @6, run here). Rev 5.3's witness `(?<=(x\2(?<=c+)))(b\1)y` gives @0 under the mutant too, so it could not fail | gate 7 (its row pins @6, order 3) |
 
 **Existing rows that move** `[vlb3 G12]` (each re-anchored or retired in the landing, with
 `REACH_ONLY=1` for every moved witness, BOILERPLATE's delivery bar):
@@ -3609,8 +3855,17 @@ ran on symbol names and missed sentences that name the lookbehind rule as "the O
   in-component Gauss-Seidel rounds and the first-unchanged-round exit (COMPLEXITY-2, -7); the
   per-target site list and its publish (COMPLEXITY-2); group-number indexing everywhere, with a
   group → index array for `struct CallGraph`'s own arrays (COMPLEXITY-3 term 3); the edge step on
-  the READS column (AGG-3); the field's accessor and named writer/readers (AGG-4 row 6a). Readers:
-  callgraph.c's cwmax fixpoint header ("its only transitive consumer was module `lookaround`'s
+  the READS column (AGG-3); the field's accessor and named writer/readers (AGG-4 row 6a).
+  `[r127 COST-1, COST-2]` The followed column's nontrivial components are SATURATED after Tarjan
+  (no in-component loop for that column), with a comment naming the dependency (D1, D2 of
+  §6.2.1's argument) and V3's walk as its other reader; the in-component Gauss-Seidel loop stays
+  for the opaque columns. `[r127 COST-4(d)]` The group → index array lives in `struct CallGraph`,
+  and `pcrec_callgraph_index` reads it. `[r127 COST-5]` The one loop's round-bound comment says per
+  column which way a truncation errs. Readers: `[r127 COST-4(d)]` `pcrec_callgraph_index`
+  (callgraph.c; its internal.h declaration) and its five callers in src/gen/emit_vm.c (`grep -n
+  pcrec_callgraph_index src/gen/emit_vm.c`); `[r127 COST-5]` callgraph.c's `minw` round comment
+  ("TERMINATION AND THE ROUND BOUND … an under-run `minw` is an under-estimate (safe)"), whose
+  direction is wrong today; callgraph.c's cwmax fixpoint header ("its only transitive consumer was module `lookaround`'s
   width rule"), file header ("a memoised fixpoint over the SCC-condensed graph": true of the
   column loop only) and Warshall comment ("needs no cap"); internal.h's `u.call` comment ("the
   consumer, module `lookaround`'s fixed-width rule", "THE CONSUMER RUNS AT TWO TIMINGS"; its
@@ -3638,7 +3893,11 @@ ran on symbol names and missed sentences that name the lookbehind rule as "the O
   (V12-3, V12-8). `pcrec_sat_add`/`pcrec_sat_mul` themselves stay unchanged (the new pair wraps
   them).
 - **V3:** changes: the CLEAN mark, its array and the explicit path stack in the judging walk
-  (COMPLEXITY-1); the describe route's gate hand-off, stop mode and the deletion of
+  (COMPLEXITY-1); `[r127 SOUNDNESS-2, SOUNDNESS-3, COST-3]` the mark keyed by NODE (region root
+  for a reference or call, the written `A_CAP` for inline descent), the inline-descent clause, and
+  the WHOLE walk iterative on arena frames (frame kinds and fields as §6.2.2 states, no cap); a
+  comment naming V1's saturation as the walk's dependent (the walk's edge set must stay a
+  superset of the followed column's); the describe route's gate hand-off, stop mode and the deletion of
   `pcrec_count_groups`' own `Ctx`/`setjmp` (V3-1, AGG-4 row 20); the limits.def row only if
   lb-budget is answered B. Readers: internal.h's `pcrec_postresolve` declaration ("ORDER IS PART OF
   THE CONTRACT ... ASCENDING PATTERN OFFSET", gains the in-walk clause; "a NO-OP for a call-free
@@ -3670,6 +3929,9 @@ ran on symbol names and missed sentences that name the lookbehind rule as "the O
   with what it controls (TESTS-3). K140's witness list gains `(a+)(?<=\1{0}x)y` at the landing's
   known_issues update (TESTS-1; the manager's record).
 - **V6:** gate 10 and its numbered-unit generator in tests/growth; SV20, SV21; SV14 re-aimed;
+  `[r127]` SV21 on its new witness `(?<=(x(?<=\2)))(b\1)y` and its gate-7 row pinned @6; SV14's
+  in-component plant on the opaque `minw` witness; gate 10(b)'s fifth family (the mid-base
+  bidirectional chain);
   S413, S136 and S169 on the re-run list (V3-7).
 - **V7 `[r124 TESTS-4]`:** the extract is RE-CUT from rev 5.3 (docs/design/CLAUDE.md: never edited on
   its own). Two of its rules read together predict @15 for DC-5's `(?<=a(?(DEFINE)(?<=b+))c+)x`
@@ -4612,7 +4874,7 @@ main's, at the first plan pass after the suite.
 | G18 (RDYT-2, RDYT-8) | DOC: EXTRA minus the latent and pcrec-only rows; `pcre2only=1`; gate 7 discriminates by four sentences and by offset | §6.2.6 gates 3 and 7 |
 | G19 (RDYT-6, RDYT-7) | FIX-NOW: §7.4¶5 gains the stage-1 lexical clause and the DEFINE fact; ¶5c gains duplicate names through a referenced group; plus G1/G4/G6/G9/G14's words | §6.2.8 |
 | G20 (RDYT-3/4/5) | FIX-NOW: the extract is re-cut from rev 5.1, carries §6.2.8's text, promises LB as `max_lookbehind` (not the internal stamp), adds the dropped cells; the UTF caseless cells moved into §6.2.5 | `docs/design/vlb_d27_extract.md`, §6.2.5, §6.2.9 V7 |
-| G21 (FIX-10, FIX-14) | NOTED: the general form is one per-group fact table over typed {call, reference} edges, with each walk parameterised by the edges it follows (width path; `{0}` followed, DEFINE not; region search follows all). Unlocks and triggers: (1) the `cwmin` fixpoint retired, now (G11); (2) the reference-aware end/start window reads the table with references followed, trigger as filed ([REF-WINDOW]); (3) the DEFINE mark, now (G1); (4) a per-row largest `{0}` body closes G4, trigger: a decision to close G1's last `{0}` class; (5) duplicate-number rows, trigger: the branch-reset charter (G13); (6) `(*ACCEPT)`-truncated widths, trigger: module verbs builds `(*ACCEPT)` (G15); (7) `[r124 AGG-7]` MOVED: possessify's first machine already runs on an explicit stack (K147; `cap_group` is gone, `FK_CAPG` frames), so the C-stack premise is gone and the unlock reduces to: possessify's capture fact becomes a column of the table (a first-set lattice, references followed), trigger: a third reader of a per-group first set; `[r124 AGG-7]` (8) desc.c's head (`pcrec_ph_node`) reads a referenced or called group's widths from the table instead of walling `A_BREF`/`A_CALL`, trigger: a run-walk or alternation-fold cell measured where a backreference or call is the wall that stops a head; (9) a references-followed `minw` column (stage 2 builds `lo` in characters; `pcrec_minw` is bytes, references opaque), so [FIND-MINW]'s search stop and the minimum-width facts see `(a+)\1` as width >= 2, trigger: a bench cell with a backreference whose search is bounded by minw. Nothing is built for (7)-(9) | §6.2.1 (the family), this row |
+| G21 (FIX-10, FIX-14) | NOTED: the general form is one per-group fact table over typed {call, reference} edges, with each walk parameterised by the edges it follows (width path; `{0}` followed, DEFINE not; region search follows all). Unlocks and triggers: (1) the `cwmin` fixpoint retired, now (G11); (2) the reference-aware end/start window reads the table with references followed, trigger as filed ([REF-WINDOW]); (3) the DEFINE mark, now (G1); (4) a per-row largest `{0}` body closes G4, trigger: a decision to close G1's last `{0}` class; (5) duplicate-number rows, trigger: the branch-reset charter (G13); (6) `(*ACCEPT)`-truncated widths, trigger: module verbs builds `(*ACCEPT)` (G15); (7) `[r124 AGG-7]` MOVED: possessify's first machine already runs on an explicit stack (K147; `cap_group` is gone, `FK_CAPG` frames), so the C-stack premise is gone and the unlock reduces to: possessify's capture fact becomes a column of the table (a first-set lattice, references followed), trigger: a third reader of a per-group first set; `[r124 AGG-7]` (8) desc.c's head (`pcrec_ph_node`) reads a referenced or called group's widths from the table instead of walling `A_BREF`/`A_CALL`, trigger: a run-walk or alternation-fold cell measured where a backreference or call is the wall that stops a head; (9) a references-followed `minw` column (stage 2 builds `lo` in characters; `pcrec_minw` is bytes, references opaque), so [FIND-MINW]'s search stop and the minimum-width facts see `(a+)\1` as width >= 2, trigger: a bench cell with a backreference whose search is bounded by minw. Nothing is built for (7)-(9). `[r127 COST-6]` The general form of the WALK: one group-graph DFS driver (explicit frames per AST level, per-group UNKNOWN/BUSY/DONE, edges = READS restricted by a parameter), whose clients are possessify's capture fact (widen at BUSY), the judging walk (stop at BUSY, skip at DONE) and Tarjan's lowlink (BUSY = on Tarjan's stack). Unlocks: (10) K164's SCC closure reuses the column loop's condensation, trigger: K164 scheduled; (11) the followed column's saturation falls out of the same condensation, trigger: the stage 2 build (it is built there as written, not through the driver); (12) possessify's 64-deep cap becomes the driver's uncapped explicit stack, removing a WIDEN that exists only for depth, trigger: a measured possessify loss on a deep reference chain; (13) Knuth's generalised Dijkstra, O(E log V), replaces Gauss-Seidel inside an opaque `minw` component, trigger: K164 lands and r127's call family becomes the dominant term. Nothing is built for (10)-(13) | §6.2.1 (the family), this row |
 | HEAD divergences | the review's list goes to known_issues through main: the DEFINE call (closed by G1), the `{0}` re-entry and duplicate-name cells (F5's class, K140's draft widened in the lane report), the ceiling under `{0}` (G4, stated), the call doubling chain's reason (G10), the branch-order reason (G17), the nested call offset (G7, closed), the precedence cells (G5), `--count-groups` (G14, closed) | lane report |
 | Lessons 1-3 | for the guide (the manager files them). Lesson 1 (the emptiness drill) is applied to this note's own tables | §6.2.2 |
 
@@ -4671,3 +4933,24 @@ paragraph as row 4's note, AGG-5 without quotation marks, and every other text f
 | TESTS-1 | FIX-NOW: "all five" compile at HEAD; K140's list noted for the manager | §6.2.5, §6.2.9 V5 |
 | TESTS-3 | FIX-NOW: fuzz.py's stage-2 class RETIRES in the landing | §6.2.9 V5 |
 | TESTS-4 | FIX-NOW: the extract's re-cut specified (the DEFINE-not-met sentence, DC-5's cell, the Kelvin-first cell); the extract is re-cut at stage 0, not in this revision | §6.2.9 V7 |
+
+## 16i. Disposition table (fix-induced check 2026-12-01 r127 vlb6) `[r127]`
+
+Review `docs/dev/reviews/2026-12-01-r127-vlb6.md`; critic texts in its sibling directory. The
+manager ruled every disposition (its "Manager rulings"): the saturation shortcut for COST-1+2, the
+node key for SOUNDNESS-2, every other text fix as proposed, no further design round after rev 5.4,
+and lb-budget's interim (refuse as today).
+
+| finding | disposition | where in rev 5.4 |
+|---|---|---|
+| COST-1 + COST-2 (ruled: the shortcut) | FIX-NOW: a nontrivial followed-column component is saturated after Tarjan in time linear in its size, with the written argument (refused; no `lo`/`hi` read; `hs` exact) and its two dependencies; the in-component loop stays for the opaque columns only; "is not known" withdrawn; the worst case stated as reached for the opaque columns; gate 10(b)'s fifth family | REVISION 5.4, §6.2.1 (The iteration, Termination and cost), §6.2.6 gate 10(b), §6.2.9 V1, V6 |
+| COST-1, opaque part | PLAN: the opaque `minw` in-component term joins K164 (the manager's row), fix shape Knuth's generalised Dijkstra; SV14 carries the critic's opaque-`minw` witness, SUSPECTED until built | §6.2.1, §6.2.7 SV14 |
+| SOUNDNESS-1 | FIX-NOW: SV21's witness is `(?<=(x(?<=\2)))(b\1)y` (libpcre2 125 @6, run here; HEAD shape-5 @6, run here); all four readers moved; the old cell kept as a plain @0 row | §6.2.2 (Why at return), §6.2.5, §6.2.6 gate 7, §6.2.7 SV21 |
+| SOUNDNESS-2 (ruled: node key) | FIX-NOW: the mark keyed by NODE; case 1 qualified; the mark named as a reader of the duplicate-number PLAN row, with its three cells | §6.2.2 (The mark, the invariant, case 1, the `(?|` rule), §6.2.9 V3 |
+| SOUNDNESS-3 | FIX-NOW: the inline-descent clause in step 2 | §6.2.2 step 2, The mark |
+| COST-3 | FIX-NOW: the whole walk iterative, frame kinds and fields, no cap, gate 10(a) as the stack witness | §6.2.2 (cost), §6.2.6 gate 10(a), §6.2.9 V3 |
+| COST-4 (a-d) | FIX-NOW: 7 sites in `pcrec_cwmin` (16 in all, re-counted); the site-list sentence; O(D·N + R + C); the index array in `struct CallGraph` with `pcrec_callgraph_index` and its five callers | §6.2.1, §6.2.2 (cost), §6.2.9 V1 |
+| COST-5 | FIX-NOW: per-column truncation direction in the one loop's comment; callgraph.c's `minw` round comment on V1's reader list | §6.2.1 (The iteration), §6.2.9 V1 |
+| COST-6 | DOC + NOTED: the sibling named; the general form and unlocks (10)-(13) in G21's list | §6.2.1 (the family), §16f G21 |
+| lb-budget (owner's, REQ-OPEN) | the interim stated: refuse as today, no new acceptance past libpcre2's budget; the cap's quantity handed to the manager | §6.2.2 (lb-budget), §6.2.6 gate 10(a) |
+| Process change (watchdog for generated families) | ACCEPTED by the manager for the next skill-edit lane; applied here to gate 10(b)'s fifth family | §6.2.6 gate 10(b) |
