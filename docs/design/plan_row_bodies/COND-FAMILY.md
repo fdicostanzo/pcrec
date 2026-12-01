@@ -14259,3 +14259,26 @@ FIND-ALL `ABC` at 0, `Abc` at 5, `abc` at 9; `/a(?-i)b/i` (run as `(?i)a(?-i:b)`
 SEARCHED `Ab` at 0, FIND-ALL `Ab` at 0, `ab` at 6. His words, verbatim: "trailing-literal-flags: keep"
 Class: RULING (keep, with the lean's alias rule). The suffix is explicit (as before); a kept, stated alias, listed in
 the syntax summary. Which letters exactly (PCRE's `i m s x n`, `xx`) is the fold's to state from PCRE's inline set.
+
+### 2026-12-01 OWNER RULING — words-and-strings: adopt; option names spelled out, given as a pattern over strings
+tags: lib/builtin/options core/operators/bindings core/holes/option
+Asked: words-and-strings (r138 G3: a bare word is always a name the program defines; anything named from outside
+the language (option letters, capture names handed out, files, warning names) is a string; settles `@options("i")`,
+quoted array words, `.index`/`.label` no longer reserved, the per-call name argument dropped for labelling the call,
+the sequence operator a symbol (asked separately); lean: adopt). His answer was headed with the previous slug; the
+manager reads it as the answer to words-and-strings (trailing-literal-flags was already answered "keep"; this
+answer's content is the options question). His words, verbatim: "trailing-literal-flags: adopt. Options should accept
+named flags via patterns which includes "" strings. Someone could name a pattern binding and use that. Options should
+be spelled out like "case-insensitive" but I could see "i" aliases for historical reasons.
+options("case-insensitive"|"extended-pattern-literals")"
+Class: RULING (words-and-strings adopted) with a refinement: option names are SPELLED-OUT strings (`"case-insensitive"`,
+`"extended-pattern-literals"`), the PCRE letters (`"i"`, `"x"`) kept as ALIASES "for historical reasons" (his "I could
+see": a LEAN on the aliases); the options argument is a PATTERN whose members are strings, so several options are an
+alternation `"case-insensitive"|"extended-pattern-literals"`, and a program may bind that pattern to a name and pass the
+binding. His `options(...)` without `@` is a placeholder spelling (the `@` question is one-role-per-sigil, next).
+The manager's readings (to test at the fold; to tell): (1) the option set turned on is the set of names the pattern
+DENOTES, so the pattern must denote a finite set of known option names, and an unknown name is a compile error;
+whether a non-literal pattern (`/case-.*/`) is admitted is not stated (the warning selectors are rx, so it would be
+consistent; asked only if a use appears). (2) Turning an option OFF (today `@options(-s)`) has no spelling under the
+new form: an open spelling item for the spellings pass (e.g. a second call or a `no-` name), not asked now. (3) The
+canonical option names are the manager's to propose from PCRE2's documented option names, at the fold.
