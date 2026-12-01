@@ -13912,3 +13912,12 @@ three: compiled into states (a finite set such as the quote character: `(["'])[a
 give the same answers), position tags in the DFA (when a position must outlive the match or feed a later read), or
 the VM (a read of unbounded text, a backreference proper). Being a CAPTURE is a caller-facing property (what is
 returned), separate from which of the three implements it.
+
+### 2026-11-30 OWNER RULING — effects-capture-category: set 1, the plain request only
+tags: core/labels/labels-vs-captures core/labels/export/capture-export lib/structural/capture lib/structural/capture/in-set lib/structural/capture/add-on core/filters/negation/effects
+Asked: effects-capture-category (set 1 with the plain request only, the manager's lean; category 2; set 1 with the
+array request). His words, verbatim: "effects capture category: set 1 as per your lean statement"
+Class: RULING. The lean as stated: "set 1, but only the plain request. `capture("name")` on a label, and the
+wrapper form, join set 1. The array request stays under construction, and a first build refuses it with that
+error." effects-capture moves to category 1 (the array request split out, category 2, refused as under
+construction); builder main for the match interface's capture output. To the next building-blocks fold.
