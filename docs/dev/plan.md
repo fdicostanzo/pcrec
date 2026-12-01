@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): ARCHITECTURE NOTE ACCEPTED (docs/design/graph_form_arch.md rev 2; reviews r120-r123); lands-first set empty; four owner questions open
-  waits: owner — four questions from the note: lookaround-pause-lift (confirm), compare-means, e2-placement, vm-fallback-regex-text (confirm)
+  status (2026-12-01): ARCHITECTURE NOTE ACCEPTED (docs/design/graph_form_arch.md rev 2; reviews r120-r123); lands-first set empty; lookaround-pause-lift confirmed 12-01; three owner questions open
+  waits: owner — three questions from the note: compare-means, e2-placement, vm-fallback-regex-text (confirm)
   next: the owner's answers; then the design step on his go, against the accepted note; the predicate manager reviews each main design before main rules (P-53)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
@@ -239,7 +239,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLOOKBEHIND] STATE:started — PCRE2 gap rank 1: variable-width (bounded) lookbehind, e.g. `(?<=a{1,3})b`, `(?<=(a|bc))b`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 1
   status (2026-11-07): stage 1 LANDED at c44649a69 (lane vlbland; bounded variable-width lookbehind, abi 96, D189); row stays started for stage 2
-  waits: [GRAPH-FORM]'s architecture note (owner 2026-11-30, lookaround-pause: "yes"; held until the note places this work as a variant of one lookaround mechanism); before it: the re-check critic round on the stage 2 design (build go: Frank 2026-11-10)
   next: re-check critic round (fix-induced on F1/F12 + readiness), then build stage 2 (build go: Frank 2026-11-10)
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
   Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
@@ -354,7 +353,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
   status (2026-11-22): L1 LANDED d68a1294c; L3 remodels 1c26d77ea; L3 FEATURE LANDED PENDING CLOUD: merge d92d672be (lane l3land) at abi 112, owner 2026-11-22 "land it with your lean"; cloud runs + D3-FLOOR re-pin owed (l3land_report.md)
-  waits: [GRAPH-FORM]'s architecture note (owner 2026-11-30, lookaround-pause: "yes"; held until the note places this work as a variant of one lookaround mechanism)
   next: the cloud verdicts and the D3-FLOOR re-pin for L3, then L2
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
@@ -2322,7 +2320,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [STREAM] STATE:not-started — ONE INSTRUCTION STREAM: the agreed end state, reached by ride-along migration steps
   filed: 2026-11-01 Frank (manager wrote the row; lane stream4 drafted it)
   status (2026-11-06): no step built. Frank GO (2026-11-06): A-REV's chain runs NEXT after lookbehind stage 1 + alternation land: S1 record, S1M, [ROWCONJ], vlookbehind's adopting revision, then the reverse-DFA proof step. VM-base frame OPEN
-  waits: [GRAPH-FORM]'s architecture note (owner 2026-11-30, lookaround-pause: "yes"; held until the note places this work as a variant of one lookaround mechanism)
+  waits: A-REV S3 only (the VM-hosted reverse DFA), on [GRAPH-FORM]'s design (owner 2026-12-01, lookaround-pause-lift: "confirm"; S1-S2 lifted)
   next: the manager confirms the roadmap; then each step is proposed when its ride-along trigger fires, and built only on Frank's go for that step
   refs: docs/design/stream/manifesto.md; docs/design/stream/roadmap.md; docs/design/stream/approach.md; docs/dev/reviews/2026-11-01-r3-stream3.md; decisions D182 D185
   THE AGREED END STATE (manifesto.md): every artifact is one program of typed instruction records (VM control, automaton components, kit sites) chosen per point in the pattern; parts with contracts; seams with a run-time hand and a plan-time card carrying facts both ways; crossings deliberate and negotiated through declared seams; "dfa"/"vm" become derived stamps; hubs get owners and declared extension shapes. Frank: "This project is more than simply its stated goal. It's an effort to produce a viable long term project that can grow."
