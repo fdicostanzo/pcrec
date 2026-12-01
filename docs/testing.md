@@ -5172,8 +5172,9 @@ its last row (an unreachable table checks nothing). Its static complement is
 census of compile-path heap builders, which sees the sites no witness
 reaches. Witness W6 (`^abc|x+$`, review r96) runs the compound walk, the one
 fixed shape (a callee's heap result handed to the arena) the scan cannot
-see: BASE strands a part's text on 10 refusals, the fix 0; its 1016
-of 1061 (`make alloc`, [ARENA-SCOPES] F4: per part, a second hold and the forms
+see: BASE strands a part's text on 10 refusals, the fix 0; its 1080
+of 1141 ([DFA-MIN-FAST] B2: minimization's scope holds the partition
+primitive's tables; 1016 of 1061 at [ARENA-SCOPES] F4: per part, a second hold and the forms
 string's heap copy through the part's own channel, K163; 1014 of 1057 at F3;
 1010 of 1045 at F1, 982 of 1008 before F1's registry
 records; a one-array registry, tried and reverted, read 984; F3's S11
