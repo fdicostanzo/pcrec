@@ -42,7 +42,7 @@ bizarre case insensitivity semantics"; my direction for category 2: case-folding
    combine with main's vm-fallback-per-front-end as reworded by r121 F11); size-policy (set 1).
 2. and-edge-mark (now with r121's two-character witness `/(?i)${/ab/ & /(?-i)a./}/` on `AB`; category 2 now).
 3. r117's list; widened-labels; look-label-past-stretch; the right side's labels one pass or two.
-4. Main's own questions 1-3 (lookaround-pause-lift, compare-means, unused-definition-error) are MAIN's to ask.
+4. Main's own questions 1-2 (lookaround-pause-lift, compare-means) are MAIN's to ask; unused-definition-error is now mine (item 1).
 
 ## Housekeeping
 
