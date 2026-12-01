@@ -2504,6 +2504,20 @@ expected. Next: ONE readiness critic on this text, then the build.
   `REACH_ONLY=1 bash tests/mech/run_sabotage_matrix.sh` runs before delivery (BOILERPLATE: a widened admission).
   `[r132 CITES-12]` Pre-existing stale cites, not chased here: §5.2's `facts.c:332` and `req.c:853` (rev 2.2 text,
   superseded by §14; read their names, not their lines).
+- `[r132, lane l2build]` **AS BUILT (2026-12-01).** Commit order: the rev 3.7 text; [REQ-CAND-STRUCT] (`RbCand { run,
+  lo, hi }`, `displaces(w, best, set, const RbCand *c)`, `rb_top` and `pcrec_req_walk` return it; answer- and
+  byte-identical, S3383/S3455/S3483 re-anchored); then the feature. FORM-11, THE BUILD'S DECISION: TOP stays TWO ROWS
+  (BACK, AHEAD), each candidate one join `side(lg) ++ consumed ++ side(rg)`, because the rows differ in K (−lg.n vs the
+  tail's), extent and `displaces` cell, so one join row would carry a per-side column for each; the shared part is ONE
+  predicate, `rb_top_landmark_free` (BACK's clauses (1)/(2)), which both cells call (BACK adds `!fwd_reentry`, AHEAD
+  `cand K < PCREC_W_UNBOUNDED`, SPELL-6). Sabotage ids taken: S3673 (BACK's `++ rg` dropped), S3674 (BACK's `hi = r.n`,
+  EXTENT-1's detector `req_byte`), S3675 (AHEAD's cell always true), S3676 (its bounded disjunct dropped), S3677 (BACK's
+  `!fwd_reentry` given to AHEAD, the vm-route plant), S3678 (AHEAD's K −1), S3679 (AHEAD's `hi = r.n`, AHEADHI-10),
+  S3680 (AHEAD's join keeps the last positions, W-T2/W-T2a); S3481-S3483 re-aimed onto the shared predicate. FINDING
+  (an L1 item limit, not L2's): a COUNTED REPEAT inside a lookahead body states no item terms, so `a{20}(?=b{20})`
+  lists `a^20` (no AHEAD candidate); W-T2 is spelled with its body literal, `a{20}(?=b^20)`, and the limit is a plan
+  row for the manager (lane report, PLAN ROWS). The D27 author is chartered by the manager after delivery (R-1 of the
+  lane's rulings).
 - **Measurement card.** None (no new method).
 - **Deletes.** W-L4's "reach leak" as a sabotage (it is the correct value at L2) `[r131 ROWS-5: that sabotage is S3383,
   deleted by name with its shard row, Tests above]`; the AHEAD half of §8's stale kit dependency.
