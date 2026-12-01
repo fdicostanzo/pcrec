@@ -1,6 +1,18 @@
 # Span arms: the REP, EMPTY and positive-LOOKAROUND arms of the one fixed-width description
 
-**Status: rev 3.3, L1 BUILT** `[REV 3.3]` (lane l1ffix, opus, 2026-11-19: L1 as built after review r55
+**Status: rev 3.6, L1 and L3 BUILT, L2 READY FOR ITS ONE READINESS CRITIC** `[REV 3.6]` (lane l2rev36, opus, 2026-12-01:
+unit L2's text against review r131 (`docs/dev/reviews/2026-12-01-r131-l2ready.md`, critic files in its directory) AS RULED
+in its "Manager rulings (2026-12-01)"; text only; each changed passage carries `[r131 <ID>]`. DISPLACES-1 (RULED (c)):
+TOP's AHEAD row gets its `displaces` cell, "an AHEAD candidate displaces a consumed run at a bounded K only where its own
+K is bounded", and the column's signature widens to carry the candidate (§14.3 D-4); REENTRY-2: the forward re-entry
+argument for AHEAD at K >= 0, with its site list and witness (§14.4 L2); ROUTES-1 (every L2 cell names its route),
+EXTENT-3 (each row's `hi`), EMPTY-4 (the empty-extent AHEAD population, D-6), ROWS-5 (S3383 deleted, S3409 re-aimed,
+S3413 reused), CENSUS-6 (K, HANDOFF, SCAN columns over three routes), SPEC-7 (D-13's L2 row), COVER-8, PLAN-9 (three
+plan rows, dispositions for the manager to file), GO-10 (the owner's build go, §14.0), FORM-11 (§14.4 L2's general-form
+paragraph). The base is main `9753d0e8f`, whose `src/` is `ad8297a11`'s (r131's build tree): `git diff --stat ad8297a11
+9753d0e8f -- src cli lib memfn` prints nothing. L1 and L3 text is unchanged. The record of what changed is §14.4 L2's
+REV 3.6 block; the standing questions are §14.4 L2's last bullet.) Rev 3.5 and 3.4 (lanes l3r66, l3r65): L3's pick
+rule, §14.4 L3's addenda. Rev 3.3: **rev 3.3, L1 BUILT** `[REV 3.3]` (lane l1ffix, opus, 2026-11-19: L1 as built after review r55
 (`docs/dev/reviews/2026-11-19-r55-l1feat.md`, FIX-NOW A-I applied, DOC items here) and the D27 witnesses' five
 findings; also review r53's owed DOC items F2, F5, F11, F13; the record is §14.8, and each amended passage carries a
 `[REV 3.3 ...]` marker pointing at it; L3 and L2 text unchanged). Rev 3.2: **PROPOSED rev 3.2** `[REV 3.2]` (lane spanarms9, sonnet, 2026-11-18: applies the manager's rulings on the confirm critic of rev 3.1, `/var/tmp/pcrec-pcrec/scratch/conf-spanarms8/findings.keep.md` (conf-spanarms8 D1-D4); text only; each changed passage carries `[REV 3.2, conf-spanarms8 Dn: ...]`; D1 the `zero` arm's facts (§14.3 D-1), D2 the head-rule remodel named in §14.0 and D-10, D3 the BACK row's `++ rg` clause in the L2-first order (§14.4 L2, §8), D4 §14.5's durable pointer). Rev 3.1: **PROPOSED rev 3.1** `[REV 3.1]` (lane spanarms8, opus, 2026-11-18: applies every finding of review r51,
@@ -630,7 +642,7 @@ bit is the listed dead fact.
 | REP | T2 | through CAT, per copy; T2's guard column (none at `m = 0` for a width-0 body). Needs R1's T2 rows 2-3; without R1 the REP arm is today's best-only and carries no guard | `m = 0` (and `{0}`): never; `m >= 1`: the body's | W-F4, W-RG, W-T1 |
 | EMPTY-MEET | any meet | an empty intersection at a CONSUMED position: that position KEEPS its un-narrowed value. A guard position whose meet with a guard position is empty is dropped with every position outward of it. Either way the result's DEAD bit is set (two necessary conditions with no common byte) | set | W-D1..W-D4, W-D6, W-D7 (FACT) |
 | (others) | negative lookaround, E-4 nodes | the unit | never (a negative lookaround over a dead body always succeeds) | W-D5 (a structural note, no plant site) |
-| TOP `[REV 3: a combining row table, the window and `omin + at` retired, §14.3 D-4, D-7]` | the root value, at the admitted reach | reach `[0, maxoff]` (L1): the guards are dropped. AHEAD admitted (L2): a candidate `tail ++ rg` at offset `rn_tail_off(maxw, tail.n)`, computed from the CONSUMED `tail.n`; where `all`, `head ++ rg` at 0. BACK admitted (L3): a candidate `lg ++ head` at offset `−t`, `t` the STORED `lg.n`, if `t <= lb_bytes` (§5.5); where `all`, `lg ++ head ++ rg` `[REV 3.1, review r51 READYL2-5: this clause is L2's, §14.3 D-4]`. `[r4 READY3-3]` `−t` is the WHOLE run's offset (`whole_maxoff`, and `omin`: `head` is at 0); the landmark K is the WINDOW's offset, `omin + at` (`facts.c:332`, `req.c:853`), signed and of EITHER sign: `(?<=e{10})eeeeeqzx`'s whole run `e^15 qzx` is at −10 with its window at `at` 10, so K = 0 (spelling measured). `[r2 S5]` Every `++` here keeps the FIRST positions (`rn_app`), so the stated offset stays the candidate's first position. Each candidate records its CONSUMED extent (`cons`, §5.4 A13), in the candidate's own positions: `[0, tail.n)` for `tail ++ rg`, `[0, head.n)` for `head ++ rg`, `[t, t + head.n)` for `lg ++ head`, each clipped at the stored bound. `best` is `rn_better` over the consumed best and the candidates | the root's bit is listed (`req_whole_run`'s `why` `dead`, §9) | W-L4 (L1), W-L9, W-T2, W-T2a, W-S4b (L2), S-L, W-L1, W-L3, W-L8, W-L10, W-L11..W-L14, W-T3, W-T3a, W-S4c (L3) |
+| TOP `[REV 3: a combining row table, the window and `omin + at` retired, §14.3 D-4, D-7]` `[r131 DISPLACES-1, EXTENT-3: each row also has a `displaces` cell and an `hi` rule, §14.3 D-4's table]` | the root value, at the admitted reach | reach `[0, maxoff]` (L1): the guards are dropped. AHEAD admitted (L2): a candidate `tail ++ rg` at offset `rn_tail_off(maxw, tail.n)`, computed from the CONSUMED `tail.n`; where `all`, `head ++ rg` at 0. BACK admitted (L3): a candidate `lg ++ head` at offset `−t`, `t` the STORED `lg.n`, if `t <= lb_bytes` (§5.5); where `all`, `lg ++ head ++ rg` `[REV 3.1, review r51 READYL2-5: this clause is L2's, §14.3 D-4]`. `[r4 READY3-3]` `−t` is the WHOLE run's offset (`whole_maxoff`, and `omin`: `head` is at 0); the landmark K is the WINDOW's offset, `omin + at` (`facts.c:332`, `req.c:853`), signed and of EITHER sign: `(?<=e{10})eeeeeqzx`'s whole run `e^15 qzx` is at −10 with its window at `at` 10, so K = 0 (spelling measured). `[r2 S5]` Every `++` here keeps the FIRST positions (`rn_app`), so the stated offset stays the candidate's first position. Each candidate records its CONSUMED extent (`cons`, §5.4 A13), in the candidate's own positions: `[0, tail.n)` for `tail ++ rg`, `[0, head.n)` for `head ++ rg`, `[t, t + head.n)` for `lg ++ head`, each clipped at the stored bound. `best` is `rn_better` over the consumed best and the candidates | the root's bit is listed (`req_whole_run`'s `why` `dead`, §9) | W-L4 (L1), W-L9, W-T2, W-T2a, W-S4b (L2), S-L, W-L1, W-L3, W-L8, W-L10, W-L11..W-L14, W-T3, W-T3a, W-S4c (L3) |
 
 What these rows settle, against each soundlook case (`[r2 S2]`: re-derived with both lowerings):
 
@@ -1007,7 +1019,9 @@ Order: E1 → (R1, E2 independent) → L1 (after R1 for its REP row) → L2 and 
 after the kit delivers §8.2 (`[r4 READY2-7, READY3-6]`: the first of them to land builds `cons` and
 the kit-member read, the other reads them); R2 after R1 when its census fires. As ruled, L3 goes to
 Frank with rev 2.2's text; L2 goes after the kit's answer plus one readiness critic on its changed
-text. No unit is an abi event by itself unless its movers include emitted scaffolding;
+text. `[r131, REV 3.6]` AS BUILT AND RULED: L1 and L3 are BUILT (L3 first, so L2 adds the BACK row's `++ rg` clause);
+L2 is rev 3.6 (§14.4 L2), has the owner's build go of 2026-12-01 (§14.0, r131 GO-10), and builds after ONE readiness
+critic on its rev 3.6 text. No unit is an abi event by itself unless its movers include emitted scaffolding;
 each unit's identity gate says which streams move.
 
 ### 8.1 L3's position-domain sites, in A-POSDOM's table shape `[r4 READY3-7, RULED: BUILD NOW]`
@@ -1381,6 +1395,12 @@ pointing here. E1, R1 and E2 are not this revision's: they are cited only as bui
   builds (the consumed extent, RM-4); L2 reads them. `[REV 3.1, review r51, the manager's ruling on READYL2 as
   D191.1's critic: review r51's READYL2 lens IS L2's "one readiness critic on its changed text"; it is DISCHARGED ON
   CONDITION, when this revision applies READYL2-1..6 and the confirm critic reports them applied.]`
+  `[r131 GO-10]` **L2's build go, of record.** The owner, 2026-12-01, verbatim: "L2: go", answering the manager's question
+  l2-go ("a confirm critic on today's tree, then build. Go?"); recorded verbatim in review r131's "Manager rulings
+  (2026-12-01)" (`docs/dev/reviews/2026-12-01-r131-l2ready.md`), which is its committed record (the owner view
+  `docs/dev/owner.md` is not committed). The confirm critic was r131 itself; its rulings add ONE readiness critic on this
+  revision's changed L2 text (cells, routes, census columns), then the build. Also ruled 2026-12-01:
+  lookaround-pause-lift, confirmed.
 - `[REV 3.1, review r51 CONFORM-6, CONFORM-10]` **A sixth remodel, RM-6, outside the note's RM-1..RM-5:** the never
   rows as a NEVER column of `src/core/kindrow.def` (D-9). It RIDES L1 as its own answer-identical commit after
   RM-1 (the manager's ruling, confirming the spanarms7 report's F-3: covered by the remodel-go call's reasoning,
@@ -1436,7 +1456,7 @@ unbounded; measured not slower, 0.33-0.82).
 | pattern | today at T (run; K; `RX_REQ_WHY`; `RX_REQ_HANDOFF`) | L1 (reach 0) | L3 / L2 (full reach) |
 |---|---|---|---|
 | `(?<=foo)bar` | `626172`; 0; dominated; none | same | L3: `foobar`, K −3 |
-| `bar(?=baz)` | `626172`; 0; dominated; none | same | L2: `barbaz`, K 0, consumed `[0,3)` |
+| `bar(?=baz)` | `626172`; 0; dominated; none | same | L2: `barbaz`, K 0, consumed `[0,3)`, on EVERY route `[r131 ROUTES-1, DISPLACES-1: K 0 is bounded, so AHEAD displaces on the default route too; hand-derived]` |
 | `xyz(?<=yz)abc` | `78797a616263` (E2); 0; emitted; 0 | same (the `lg` `yz` meets `xyz`'s tail) | same |
 | `a(?=b)[bc]` (`A_CTX`) | none; 0; dominated; none (`cover`); `req_set` 97, `req_byte` 97 | `ab` (listing only: `cover`); `[REV 3.1, review r51 READYL1-5]` `req_set` gains 98, `req_byte` 97→98 (an EMITTED stamp, `RX_REQ_BYTE`) | same |
 | `xy(?=bc)[bc]c` | `78796263/fffffeff` (`xy[bc]c`, E2); 0; emitted; 0; `req_set` 99,120,121, `req_byte` 120 | `xybc`; `[REV 3.1, review r51 READYL1-5]` `req_set` gains 98 | same |
@@ -1453,10 +1473,10 @@ unbounded; measured not slower, 0.33-0.82).
 | `(?<=qz)ab` | `6162`; `req_byte` 98 | same | L3: `qzab`, K −2; `req_byte` stays 97 or 98 (consumed extent `[2,4)`) |
 | `(?<=e{10})eeeeeqzx` | `6565656565717a78`; 0; emitted; 0 | same | L3: `e^15 qzx`, K −10 |
 | `(?<=foo)bar(\w)\1` | `626172[\w]`; 0; emitted; `"0"` (VM, `RX_VM_PREFILTER "none"`) | same | L3: `foobar[\w]`, K −3, `RX_REQ_HANDOFF "-3"` |
-| `[a-z]?[a-z]a(?=bc)` | none; K 2 (the byte's); emitted; 2 | same | L2: ~~`abc` at `maxoff` 2~~ `[REV 3.1, review r51 READYL2-3]` `[a-z]abc`, K 1, consumed `[0, 2)`: a 26-member position is a run position since [RUN-POS-SET], so the walk's tail is `[a-z]a` and the AHEAD candidate is `[a-z]a ++ bc` at `rn_tail_off(3, 2)` = 1 (the spelled `[a-z]?[a-z]abc` reads `[61-7a]616263`, K 1, at B) |
+| `[a-z]?[a-z]a(?=bc)` | none; K 2 (the byte's); emitted; 2 | same | L2: ~~`abc` at `maxoff` 2~~ `[REV 3.1, review r51 READYL2-3]` `[a-z]abc`, K 1, consumed `[0, 2)`: a 26-member position is a run position since [RUN-POS-SET], so the walk's tail is `[a-z]a` and the AHEAD candidate is `[a-z]a ++ bc` at `rn_tail_off(3, 2)` = 1 (the spelled `[a-z]?[a-z]abc` reads `[61-7a]616263`, K 1, at B); `[r131 ROUTES-1]` on EVERY route (K 1 bounded) |
 | `y*(?:ab(?<=xab)c)` | `616263`; unbounded | same (`x` dropped at `y*`) | same |
 | `foo(?!x)bar`, `x(?!ab)ac` | `666f6f626172`, `786163` (E2, negative = width-0 unit) | same | same |
-| `(?<=foo)bar(?=baz)` `[REV 3.1, review r51 READYL2-5]` | `626172`; 0; dominated; `run_pin` 0 | same | L3: `foobar`, K −3 (BACK only: L3 ships no run past the consumed end); L2: `foobarbaz` at −3, consumed `[3,6)` (the BACK row's `++ rg` clause, L2's) |
+| `(?<=foo)bar(?=baz)` `[REV 3.1, review r51 READYL2-5]` | `626172`; 0; dominated; `run_pin` 0 | same | L3: `foobar`, K −3 (BACK only: L3 ships no run past the consumed end); L2: `foobarbaz` at −3, consumed `[3,6)` (the BACK row's `++ rg` clause, L2's) `[r131 ROUTES-1: under `--engine=vm` and `-fno-req-handoff` ONLY. On the default route BACK is refused by its own `displaces` (measured today: `626172` K 0 default, `666f6f626172` K −3 `--engine=vm`), so L2 lists AHEAD's `barbaz` at 0, consumed `[0,3)` (hand-derived)]` |
 | `(?<=foobar)\d*x` `[REV 3.1, review r51 READYL3-6]` | (not measured at T) | same | L3: BACK `foobar` at −6 beats the default `x`; its consumed extent is EMPTY (`head.n` = 0): no run pick, `req_byte` the set's (120), the pin states nothing (D-6) |
 | `(?<=foo)` `[REV 3.1, review r51 READYL3-6]` | (not measured at T) | same | L3: `foo` at −3 (`all`), consumed extent empty: `req_byte` none, pin none; matches (3,3) on `foo` (oracle `M 3 3`) |
 | `(?<=a{32})b` `[REV 3.1, review r51 READYL3-6]` | (not measured at T) | same | L3: `lg ++ head` clipped at the stored bound 32 keeps `lg` only: consumed extent empty, as the row above |
@@ -1554,11 +1574,47 @@ moves only where a meet narrowed a position; and it reaches a narrowing inside a
 DECLARED ROW TABLE of candidates with an arm column; it is walked IN FULL (every row whose arm is not
 restored and whose `when` holds contributes a candidate), a combining table, not first-match:
 
-| TOP row | when | candidate | its consumed extent | arm | built by |
-|---|---|---|---|---|---|
-| BACK | `lg.n > 0` and `lg.n <= lb_bytes` | `lg ++ head` at offset `−lg.n` (L3); where `all`, `lg ++ head ++ rg` (L2 adds this clause) `[REV 3.1, review r51 READYL2-5]` | `[lg.n, lg.n + head.n)`, which may be EMPTY (D-6) `[REV 3.1, review r51 READYL3-6]` | `look` | L3; its `++ rg` clause L2 |
-| AHEAD | `rg.n > 0` | `tail ++ rg` at `rn_tail_off(maxw, tail.n)`; where `all`, `head ++ rg` at 0 | `[0, tail.n)` / `[0, head.n)` | `look` | L2 |
-| default | — | the consumed `best`, extent `[0, n)` | — | — | today |
+| TOP row | when | candidate | its consumed extent | displaces `[r131 DISPLACES-1]` | arm | built by |
+|---|---|---|---|---|---|---|
+| BACK | `lg.n > 0` and `lg.n <= lb_bytes` | `lg ++ head` at offset `−lg.n` (L3); where `all`, `lg ++ head ++ rg` (L2 adds this clause) `[REV 3.1, review r51 READYL2-5]` | `[lg.n, lg.n + head.n)`, which may be EMPTY (D-6) `[REV 3.1, review r51 READYL3-6]`; `hi = min(lg.n + head.n, r.n)` for BOTH forms, never `r.n` `[r131 EXTENT-3]` | built (REV 3.4/3.5, `rb_top_back_displaces`): `!fwd_reentry`, or (1) an EMPTY `best` whose set has no member at a static bound, or (2) a `best` at no static bound by a candidate with a consumed position; UNCHANGED at L2 | `look` | L3; its `++ rg` clause L2 |
+| AHEAD | `rg.n > 0` | `tail ++ rg` at `rn_tail_off(maxw, tail.n)`; where `all`, `head ++ rg` at 0 | `[0, tail.n)` / `[0, head.n)`; `hi = tail.n` / `head.n` (clipped at the stored bound), never `r.n` `[r131 EXTENT-3]` | the candidate's K is BOUNDED, or BACK's condition holds (L2, `[r131 DISPLACES-1]` below) | `look` | L2 |
+| default | — | the consumed `best`, extent `[0, n)` | — | — | — | today |
+
+`[r131 DISPLACES-1, RULED (c) by the manager 2026-12-01: answer-free, it picks which run the scan uses, never an
+answer]` **AHEAD's `displaces` cell.** `RbTopRow` has carried a MANDATORY `displaces` column since REV 3.4 (req.c:1670-1671
+at the base; `rb_top` calls it with no NULL test at :1751, with `&root->best`, not the running best). This table predated
+the column, so AHEAD had no cell. The cell, in words: **an AHEAD candidate displaces a consumed `best` at a bounded K only
+where the candidate's own K is bounded**; elsewhere it displaces exactly where BACK's built condition does. As one
+predicate: `cand K bounded || !fwd_reentry || (1) || (2)`, (1) and (2) BACK's clauses above. Why each part:
+- A bounded AHEAD K keeps the forward re-entry: AHEAD's K is `rn_tail_off(...) >= 0` or 0 (D-7), and at K >= 0 the
+  re-entry is sound (REENTRY-2's argument, §14.4 L2). So the candidate trades nothing the consumed `best` had.
+- An UNBOUNDED AHEAD K (a tail after an unbounded part, or an empty tail under an unbounded `maxw`) has no move
+  (`[REQ-PAST-LAST]`), and FIRST's `handoff` row needs a bounded K (`req_handoff_applies`, emit_dfa.c:9120-9121). So
+  displacing a `best` at a bounded K would lose a K-0 re-entry for a presence stop: REV 3.4's loss shape (×10.3 on
+  BACK's analogue) with a different cause. Refused.
+- Over an EMPTY `best` or a `best` at no static bound, an unbounded candidate loses nothing a re-entry keeps, which is
+  exactly BACK's (1) and (2); and where no forward re-entry exists (`!fwd_reentry`) the run choice decides, as for BACK.
+The witnesses r131 named keep today's run and handoff on the default route (MEASURED today at the base, `build/pcrec -p rx
+--features all --emit-facts --pattern P`, scratch `l2rev36/premise.out`): `qz\w*x(?=yz)` `req_whole_run` `717a`,
+`req_landmark_maxoff` 0, `RX_REQ_HANDOFF "0"`, `RX_DFA_PREFILTER "handoff"`; `xyz\d*(?=abcd)` `78797a`, 0, `"0"`,
+`"handoff"`. At L2 (HAND-DERIVED): AHEAD offers `xyz` (`qz\w*x(?=yz)`: tail `x`, `maxw` unbounded) and `abcd`
+(`xyz\d*(?=abcd)`: tail EMPTY, extent `[0,0)`) at UNBOUNDED K, each more informative than the consumed `best` by
+`rn_more_info` (24 > 16, 32 > 24 bits), and the cell refuses both: no stamp moves. Under `--engine=vm` and
+`-fno-req-handoff` (`!fwd_reentry`) the run choice takes them, as it takes BACK's there (OPEN in the lane report:
+whether the ruling's "keep today's handoff" meant the default route only; `--engine=vm`'s `RX_REQ_HANDOFF "0"` would
+read unbounded). `foo\d+xy(?=zwvu)` and `foo\w*(?=bar)` (r131 READINESS-1, PREMISE-2) are the same shape and keep
+today's run by default (measured today: `666f6f[30-39]` K 0 `RX_REQ_HANDOFF "0"`; `666f6f` K 0).
+**THE SIGNATURE WIDENS.** The built column is `displaces(w, best, set, lo, hi)`: it never sees the candidate, so "the
+candidate's K is bounded" cannot be written as a cell (nor smuggled through `lo`/`hi`). AHEAD is the column's first
+second user, so L2 widens it to `displaces(w, best, set, cand, lo, hi)`, `cand` the candidate run (`const RbRun *`,
+whose `off` is its K; bounded is `cand->off < PCREC_W_UNBOUNDED`), and `rb_top` passes `&cand` (one call, :1751).
+BACK's function takes the new parameter and does not read it, so NO BUILT L3 OR L1 CELL MOVES (L1 has no rows; every
+BACK candidate has `K = −lg.n < 0`, `lg.n > 0` by its `when`; the brief's STOP rule does not fire, hand-derived, the
+build's identity gate confirms it). AHEAD's cell may be spelled `rb_top_ahead_displaces = cand bounded ||
+rb_top_back_displaces(...)` (one predicate, BACK's reused for the unbounded case) or with the K >= 0 test folded in as
+"the candidate keeps a forward re-entry" (FORM-11's U3, §14.4 L2): the build's spelling, one declared cell either way.
+The sabotage rows this moves are §14.4 L2's Tests (ROWS-5): S3455's anchor line IS the call the widening edits, so it is
+re-anchored in the same commit whatever the spelling.
 
 Each `++` keeps the FIRST positions (`rn_app`), and an extent is clipped at the stored bound. The run is
 the best of the default and the candidates by the ONE run choice (`rn_choice_rows`); to keep each
@@ -1616,7 +1672,18 @@ calls `pcrec_find_run_scan_index` with `n = 0` (that call reads an uninitialised
 match consumes); `pcrec_req_pick` then falls to the set's pick exactly as for a pattern with no run (or none),
 and the run pin states nothing. The BACK row keeps such a candidate (no `head.n > 0` clause): a lookbehind-only
 run is a valid presence fact, and the clipped case `(?<=a{32})b` has `head.n = 1` and an empty extent all the
-same, so only the extent rule covers both. The trace shadow `req_set_leads_own` KEEPS the
+same, so only the extent rule covers both. `[r131 EMPTY-4]` AHEAD adds an EMPTY-EXTENT population at K >= 0, which
+the same built rule covers soundly (`pcrec_run_cons`, and `pcrec_run_pin`'s empty loop, kset.c:372-375): AHEAD's `when`
+is `rg.n > 0` only, so a root whose consumed tail is empty still offers `[] ++ rg` with extent `[0, 0)`. MEASURED TODAY
+(scratch `l2rev36/premise2.out`, default and `--engine=vm`): `(?=abc)`, `a*(?=bc)`, `[a-c]?(?=qz)` list no run, `req_byte`
+none, `RX_REQ_WHY "none"`; `(?<=foo)(?=bar)` lists `666f6f` at K −3, `RX_REQ_WHY "emitted"`, `RX_REQ_HANDOFF "-3"` on both.
+HAND-DERIVED at L2 (r131 simulate's table): `(?=abc)` → `abc` at 0 (the `all` form `head ++ rg`, head empty); `a*(?=bc)`
+→ `bc` at unbounded K (displaces by BACK's (1): `best` and set both empty); `[a-c]?(?=qz)` → `qz` at K 1 (bounded); each
+with an empty extent: no run pick, `req_byte` the set's (none here), no pin; `RX_REQ_WHY "none"` → `"emitted"` where the
+run is listed. And BACK's `++ rg` clause moves `(?<=foo)(?=bar)` → `foobar` at −3, extent `[3, 3)`, on EVERY route (its
+`best` and set are empty, so BACK's (1) displaces by default too; AHEAD's `bar` at 0 has less information). A consumed
+`best` beside an empty tail (`xyz\d*(?=abcd)`) is DISPLACES-1's shape (D-4), not this one. These are the movers L2 will
+show first; §14.4 L2's census predicts them. The trace shadow `req_set_leads_own` KEEPS the
 whole run: it predicts the kit's P4, which scans any run position (`[REV 3.1, review r51 READYL3-9 (4)]` so its
 comment's "pcrec's own pick (`req_byte`'s derivation ...)" at emit_dfa.c:11342-11343 is restated at L3: from L3 on
 the shadow and `req_byte` are two derivations, the whole run and the consumed extent); it is not "the pcrec/kit agreement check"
@@ -1841,7 +1908,7 @@ match_api §6.3.7¶6 and tuning §2.28¶1's run definition ("every successful at
 |---|---|---|
 | L1 | `facts_listing.md` §4.1.3¶1 (the order gains `dead` first) and a new ¶ for `dead` (the walk proved no attempt can match; on `req_whole_run` only; status `derived`); `[REV 3.1, review r51 READYL1-2]` `facts_listing.md` §4.1.3¶4a: the arm list gains `look` and its tokens, on `req_whole_run`, `req_set` and `req_set_maxoff` (the TOP set step writes the walk's SET outputs), not `req_pieces` (D-1 keeps the parent's description); `zero`'s CUT text stays true (E-5i's `look \| zero` mask, D-1) `[REV 3.2, conf-spanarms8 D1]` but `zero` gains `req_set` and `req_set_maxoff` in the same ¶ (walk_arms.def's ZERO row gains PF_REQ_SET and PF_REQ_SET_MAXOFF at L1, D-1) | match_api §6.3.7¶4, ¶5, ¶6, ¶7; tuning §2.27¶4, §2.28¶1 (the run's values move, not its definition; the TOP set step keeps ¶4/¶5 true) |
 | L3 | match_api §6.3.7¶10 (a negative `<PREFIX>_REQ_HANDOFF`), ¶11 (the least occurrence at or after `max(0, startpos + omin)`, `omin = min(0, K)`; `max(startpos, that − K)` holds for signed K); tuning §2.41¶1, ¶8b (the attempt-loop rows at K of either sign); tuning §2.28¶1 (bit 31 also removes a scan that begins before the start offset); `facts_listing.md` §4.1.2¶8b (`req_landmark_maxoff` may be negative). `[REV 3.1, review r51 READYL3-3 / READYL2-4 / CONFORM-4]` THE RUN'S DEFINITION, BEFORE SIDE (L3 lands before L2, so it owns this side): match_api §6.3.7¶6 (a successful attempt consumes the run "between that position and the end of its match": the run may BEGIN up to the declared lookbehind length, −K bytes, before the attempt start, inside a positive lookbehind; its consumed part is unchanged); tuning §2.28¶1's definition sentence (the same); `facts_listing.md` §4.1.2¶8 ("at or after the attempt start": the run may begin −K bytes before it; "No byte of it lies inside a lookbehind" is dropped); tuning §2.41¶8c's "at or after its attempt start" (the past-last stop's premise restated for a run that begins before the attempt). THE PICK'S STRETCH (READYL2-4 named these in L2's row; they are false from the first unit that gives the consumed extent a value, L3 in this order (D-6: `(?<=qz)ab`'s `req_byte` stays in `ab` while the whole run's least-mass byte may be `q` or `z`); if L2 lands first they move with L2): match_api §6.3.7¶5, tuning §2.27¶4 and §2.28¶7, each "the least-mass exact position of the whole run" → "of the run's consumed positions" | match_api §6.3.7¶4, ¶7 (`req_byte` stays consumed: D-6). `[REV 3.1, review r51 READYL3-9 (5)]` ¶7's `@idx` is the KIT's scan position, which D191.2 lets the kit place on any run position, lookbehind bytes included: ¶7's TEXT is checked unchanged, D-6 is not its reason, and no check tests "`@idx` inside the consumed extent"; `findings.md` §4 |
-| L2 | match_api §6.3.7¶6 and tuning §2.28¶1: the AFTER side, the clause "which may extend past the attempt's consumed end" (E2 owns the rest of the sentence, L3 its BEFORE side); `[REV 3.1, review r51 READYL2-4]` `facts_listing.md` §4.1.2¶8's "The run occurs inside every match" (it may extend past the match end); tuning §2.41¶8c's "occurs inside every match" (the stop stays sound: the run still begins at or after the attempt start on an AHEAD run, e.g. `x*foo(?=bar)` with unbounded K); the BACK row's `++ rg` clause (READYL2-5) is covered by the same AFTER-side hunks | ¶4, ¶7, ¶11; `findings.md` §4 (the member row's text is already the kit's, K38-2) |
+| L2 | match_api §6.3.7¶6 and tuning §2.28¶1: the AFTER side, the clause "which may extend past the attempt's consumed end" (E2 owns the rest of the sentence, L3 its BEFORE side); `[REV 3.1, review r51 READYL2-4]` `facts_listing.md` §4.1.2¶8's "The run occurs inside every match" (it may extend past the match end); tuning §2.41¶8c's "occurs inside every match" (the stop stays sound: the run still begins at or after the attempt start on an AHEAD run, e.g. `x*foo(?=bar)` with unbounded K); the BACK row's `++ rg` clause (READYL2-5) is covered by the same AFTER-side hunks. `[r131 SPEC-7]` `facts_listing.md` §4.1.2¶8 has carried L3's text since L3 landed ("only the positions from the attempt start on are consumed; `req_byte` and `run_pin` read only those", and the displacement sentence for a lookbehind run), so L2's hunk there is THREE sentences, not one: (a) the run occurs inside every match OR extends past its end into a positive lookahead's bytes; (b) the consumed positions also END before the lookahead's bytes (`req_byte` and `run_pin` still read only the consumed ones); (c) AHEAD's displacement rule beside L3's: such a run is chosen over the consumed part's own landmark only where its K is bounded, or where L3's sentence already admits the lookbehind run (an empty consumed run with no bounded `req_set` member, an unbounded one), with the ¶'s examples gaining `bar(?=baz)` (`62617262617a`, K `0`) and `qz\w*x(?=yz)` (`717a`, K `0`: the unbounded `xyz` is not chosen), as ¶8 gives `(?<=foo)bar`. ¶8b (`req_landmark_maxoff` negative only on a lookbehind run) is checked unchanged. COMMENT READERS that spell the extent as BACK-only (no answer; coding.md hygiene, widened in the feature commit): facts.h:116-121, facts.c:291-293, facts_derive.h:176-178, kset.c:292-294 and :359-362, and `rb_top_back`'s "L2's `++ rg` clause is not here" (req.c:1690), with `rb_top`'s table comment (req.c:1654-1662) gaining the `displaces` cell | ¶4, ¶7, ¶11; `findings.md` §4 (the member row's text is already the kit's, K38-2) |
 
 **D-14, L2 refreshed.** The kit scans any run position (D191.2) and the request §8.2 asked is delivered
 (§14.1 item 2): L2's text reads `bar(?=baz)`'s `barbaz` as ONE uncut presence span with `omin` 0, and the
@@ -2205,13 +2272,44 @@ rows take ids from the manager's range.
 
 #### L2 — AHEAD: the run reaches past the consumed end (after its readiness critic) `[REV 3.1, review r51: the critic is r51's READYL2 lens, discharged on condition, §14.0]`
 
+`[REV 3.6, lane l2rev36, review r131 rulings (manager, 2026-12-01)]` **REV 3.6: L2 against the built L3.** Review r131
+(readiness, simulate and premise lenses, ~170k cells, 0 answer DIFF against libpcre2) found L2 NOT READY as written: the
+text predated L3's REV 3.4/3.5 `displaces` column and pick rule. Applied here, each marked `[r131 <ID>]`: DISPLACES-1,
+RULED (c) (§14.3 D-4: AHEAD's cell and the widened signature); REENTRY-2 (the forward re-entry argument, below);
+ROUTES-1, CENSUS-6, EMPTY-4, COVER-8 (the census block and §14.3 D-6); EXTENT-3, FORM-11 (Feature); ROWS-5 (Tests,
+Deletes); SPEC-7 (§14.3 D-13); PLAN-9 (below); GO-10 (§14.0: the owner's "L2: go", 2026-12-01). Not changed: L2 still
+has no remodel commit (r131: RM-4, `rn_cmp`, the extent and `rn_scan_mass`'s comment are BUILT), and abi none is still
+expected. Next: ONE readiness critic on this text, then the build.
+
 - **Census (first).** `census_l2.py`: compiles with a positive lookahead whose item reaches the run's right
   edge; observed `req_whole_run`, `req_byte`, `run_pin`, `RX_REQ_WHY`, `RX_DFA_PREFILTER`. Expected movers:
   `bar(?=baz)` (`barbaz`; WHY `dominated` → `emitted`, hand-derived: the pin covers the consumed extent only),
   `xyz(?=abc)` (`xyzabc`), `[a-z]?[a-z]a(?=bc)` (~~`abc` at 2~~ `[REV 3.1, review r51 READYL2-3]` `[a-z]abc`, K 1;
   any other AHEAD prediction whose tail ends in a set position is re-measured the same way), `[REV 3.1, review r51
-  READYL2-5]` `(?<=foo)bar(?=baz)` (`foobarbaz` at −3, consumed `[3,6)`: the BACK row's `++ rg` clause). ~~STOP if
+  READYL2-5]` `(?<=foo)bar(?=baz)` (`foobarbaz` at −3, consumed `[3,6)`: the BACK row's `++ rg` clause; `[r131 ROUTES-1]`
+  under `--engine=vm`/`-fno-req-handoff` only, the per-route table below). ~~STOP if
   empty.~~ `[REV 3.1, review r51 RULING-4]` STOP if the MODEL predicts no mover (common (1)).
+  `[r131 CENSUS-6, ROUTES-1, EMPTY-4, DISPLACES-1, COVER-8]` **THE CENSUS AS REV 3.6 RUNS IT.** Columns: the five above
+  PLUS `req_landmark_maxoff`, `RX_REQ_HANDOFF` and `RX_DFA_SCAN` (DISPLACES-1's shape moves only K and HANDOFF; L3's loss
+  showed only there), and `RX_REQ_RUN` (COVER-8's `@`). Routes: L3's three, default, `--engine=vm`, `--engine=vm
+  -fprefilter`, each a stream of its own; the `run_pin` cells also under `-fno-req-handoff`. Population: every corpus and
+  bench compile with a positive lookahead (410 unique corpus `.rxt` `pattern` lines contain `(?=`, `grep -rh
+  --include='*.rxt' -E '^\s*pattern' tests | grep -F '(?=' | sort -u | wc -l` at the base; 5 lines of
+  `docs/dev/lanes/sae1_evidence/bench_patterns.txt`, `grep -c -F '(?='`). The independent MODEL (TOP's two rows applied
+  by hand-rule over the walk's root, never by calling `rb_top`) predicts, per route:
+  | pattern | default route | `--engine=vm` (and `-fno-req-handoff`) |
+  |---|---|---|
+  | `bar(?=baz)`, `xyz(?=abc)` | `barbaz` / `xyzabc` at 0, extent `[0,3)` | the same |
+  | `[a-z]?[a-z]a(?=bc)` (W-L9) | `[a-z]abc` at K 1, extent `[0,2)` | the same |
+  | `(?<=foo)bar(?=baz)` | `barbaz` at 0, extent `[0,3)` (BACK refused) | `foobarbaz` at −3, extent `[3,6)` |
+  | `qz\w*x(?=yz)`, `xyz\d*(?=abcd)`, `foo\d+xy(?=zwvu)`, `foo\w*(?=bar)` (DISPLACES-1's witnesses: predicted NON-MOVERS) | today's run, K and HANDOFF | the AHEAD run at UNBOUNDED K (`xyz`, `abcd` with an empty extent, `xyzwvu`, `bar` with an empty extent) where `rn_cmp` prefers it |
+  | `(?=abc)`, `a*(?=bc)`, `[a-c]?(?=qz)` (EMPTY-4) | `abc` at 0 / `bc` unbounded / `qz` at K 1, extent empty, WHY `none` → `emitted` | the same |
+  | `(?<=foo)(?=bar)` (EMPTY-4) | `foobar` at −3, extent `[3,3)` | the same |
+  | `abc(?=d)` (COVER-8: `RX_DFA_SCAN "cover"`, `RX_REQ_RUN "616263@1"` today, measured) | run `61626364` at 0; the `@` stays only if the cover's window holds the whole run (`req_run_in_cover`, emit_dfa.c:16453-16467: `o + whole_len <= e->k`), else it drops to none: a stamp VALUE move, predicted UNKNOWN, read from the census's `RX_REQ_RUN` column | `61626364` at 0 |
+  All HAND-DERIVED (r131 simulate's table and premise's derivations, re-read against req.c at the base); "today" cells
+  measured (scratch `l2rev36/premise.out`, `premise2.out`). The model must carry EMPTY-4's and DISPLACES-1's shapes, or
+  the two-sided compare at the feature gate goes red on them. THE STOP (common (1), RULING-4) reads the model's predicted
+  population; with these movers in the corpus it does not fire (a reading: the census decides).
 - **Remodel commits.** None of its own (RM-4 and the consumed extent landed with L3; if L2 lands first,
   RM-4 and the extent move here, as the note says). `[REV 3.1, review r51 READYL2-6 (1)]` If L2 lands first, ALL
   of these move to it: RM-4 (L3's remodel 4), the `rn_cmp` split (L3's remodel 5, which AHEAD's candidates need
@@ -2225,15 +2323,79 @@ rows take ids from the manager's range.
   L3 in that order. In the ruled order (L3 first) it is as written: L3 ships the BACK row without the clause, L2 adds it. The
   rule in one line: the clause lands with whichever of {L2, the BACK row} comes second. D-13's AFTER-side hunks follow the
   clause, so they land with L2 in either order (they cover AHEAD's own reach); the BACK clause adds no hunk of its own.
-- `[REV 3.3, L3's R-1]` AHEAD bytes, like a lookbehind's, are outside the DFA's language (a lookahead's bytes past the
+- ~~`[REV 3.3, L3's R-1]` AHEAD bytes, like a lookbehind's, are outside the DFA's language (a lookahead's bytes past the
   consumed end are tested, never consumed), so L2's design must re-check any forward-scan re-entry (§14.4 L3's REV 3.3
-  addendum) before relying on it.
+  addendum) before relying on it.~~ `[r131 REENTRY-2]` CORRECTED: on the hybrid route the prefilter's EXACT language does
+  consume the lookahead's bytes (r131 readiness: W-T2a's emitted prefilter `memcmp`s the lookahead stretch and advances
+  `scan_position`); on the DFA route a one-character lookahead is a context test. The re-check the line asked for is done
+  below.
+- `[r131 REENTRY-2]` **THE FORWARD RE-ENTRY AT AN AHEAD RUN, K >= 0: SOUND.** L2 relies on it: today `xyz(?=abc)` and
+  `[a-z]?[a-z]a(?=bc)` already take the forward `handoff` row (`RX_DFA_PREFILTER "handoff"`, `RX_REQ_HANDOFF "0"` and
+  `"2"`, measured at the base), and L2 gives them AHEAD runs at K 0 and 1, which `req_k_reentry_sound` (emit_dfa.c:9452)
+  admits. THE SITES (found by r131 premise by grep for `req_handoff_k`, `req_landmark_k`, `pcrec_fact_req_whole_run`,
+  `pcrec_run_cons`, `whole_maxoff`, `fwd_reentry`; cites at the base):
+  (R1) `pf_emit_handoff` + `emit_req_landmark_move` (emit_dfa.c:7975-8062), the forward DFA scan's re-entry (the DFA body
+  and the VM hybrid's prefilter), gated by `pf_handoff_applies` (`req_k_reentry_sound`) and FIRST's `handoff` row (K
+  bounded, emit_dfa.c:9120-9121);
+  (R2) the hybrid prefilter's kept-hit init (emit_dfa.c:14181-14192), K >= 0 only (an internal error at K < 0);
+  (R3) the VM attempt loop's re-entry (`handoff-attempts`, `handoff-attempts-unbounded`): a real fresh start, sound at
+  any K;
+  (R4) the `[REQ-PAST-LAST]` stop (`req_handoff_unbounded_applies`): its premise, "every match holds the whole run at or
+  after its attempt start", stays true, an AHEAD run's position 0 lying at offset `omin = 0` or later (D-7);
+  (R5) the forward offset and pin rows (`pf_window_of`, `pf_run_applies_common`, `ofs_test_verifies_run`): consumed by
+  construction (the pin reads `pcrec_run_cons`; `walk_proves` refuses offsets past the walk, which stops before any
+  match can end; `ofs_test_verifies_run` declines, a lost opportunity, not an unsound one).
+  THE ARGUMENT, for (R1)/(R2), the only sites a run byte past the consumed end could mislead. The REV 3.3 failure (W-L17)
+  needed a run byte BEFORE the protected fresh start `s''`: a lookbehind byte, tied to the match START, which an
+  in-flight thread and the fresh match do not share. An AHEAD run's unconsumed bytes are a lookahead's, at fixed offsets
+  after the consumed end `e`, tied to the match END, which the in-flight thread's completion and the fresh match `s''`
+  it implies DO share (equal DFA states have equal futures; the lookahead bytes are part of that future). Its consumed
+  part `tail` cannot straddle `scan_position` while the machine sits in its start state: the rest of it, shorter than
+  `tail.n <= minw`, would have to be accepted from the start state, and no match is that short. So the whole run `tail ++
+  rg` lies at or after `s''`, at an offset of at most `K = rn_tail_off(maxw, tail.n)` (0 for the `all` form), the kit's
+  floor finds an occurrence `h` with `h − K <= s''`, and the move never passes the fresh match's start. Also: a BOUNDED
+  AHEAD K implies a bounded `maxw`, so no thread begun before `scan_position` is alive in the start state at all (that
+  needs a byte-consuming cycle into the start closure, W-L17's `\d*`); at UNBOUNDED K there is no move (R4). BACK's
+  `++ rg` candidate has K < 0 and stays declined at (R1) by `req_k_reentry_sound`, as BACK's does today. ARGUED
+  INDEPENDENTLY by r131 premise (PREMISE-1) and simulate (SIMULATE-3), not proved; EMULATED, not built: L2's run patched
+  into the shipped matchers of `[0-9]?xyz(?=abc)` and `x?xyz(?=xya)` (forward `handoff`, K 1) over every start of
+  token-built subjects of 1-20 bytes against libpcre2 10.46: 3,081 + 3,961 cells, 0 differences; the CONTROL, the same
+  patch with the run shifted by one (`yzabc` stated at K 1, true 2), 29 differences in 981 cells (r131 premise); on the
+  DFA route `x\d?abcd(?=e)` (`RX_ENGINE "dfa"`, `RX_REQ_HANDOFF "2"`, measured at the base) with `abcde` at K 2: 3,000
+  subjects, starts 0-3, 0 differences (r131 readiness).
+  WHAT THE BUILD WRITES: (i) `pf_emit_handoff`'s header premise (emit_dfa.c:7997-7999), "whose run lies at or after
+  `s''` (K >= 0: the run is consumed)", becomes false at L2 while its conclusion holds; restated: "(K >= 0: the run
+  begins at or after `s''`; its bytes are consumed or, on an AHEAD run, a lookahead's past the match end, which the
+  completed thread and the fresh match share)". A compiler comment, not emitted text: no abi. (ii) The kept-hit init's
+  pointer (emit_dfa.c:14185-14188, "L2 brings its own init with a witness if it re-enters on a negative K") is closed:
+  AHEAD's K is never negative and BACK's `++ rg` candidate is declined at (R1), so L2 brings no init; the sentence is
+  restated to say so. (iii) The WITNESS REV 3.4 asked of L2 ("L2 brings its own text and check with a witness (D77)"):
+  `[0-9]?xyz(?=abc)` (today `78797a` at K 1, `RX_REQ_HANDOFF "1"`, `RX_DFA_PREFILTER "handoff"`, measured) answers
+  against libpcre2 over every start on the default route, with a PLANT stating AHEAD's K one less than `rn_tail_off`
+  (the run found one position late relative to its stated offset, premise's control shape), red on its answers
+  (hand-derived: a match whose optional digit precedes `xyz` starts before `c − K`); plus
+  W-L9 (Tests), whose K −1 plant emulated red on the hybrid default route.
 - **Feature.** TOP's AHEAD row (D-4) `[REV 3.1, review r51 READYL2-5]` and the BACK row's `where all, lg ++ head
   ++ rg` clause; the pin reads the consumed extent (already, from L3). An AHEAD candidate's K can be negative only
   under W-L9's plant (`rn_tail_off` from the EXTENDED length gives K −1 and `pcrec_run_omin` −1 on a lookahead
   run, a state D-7's "AHEAD has omin 0" never meets): the gate expects that state under the plant only, as a
   red.
-- **Contract.** D-13's L2 row.
+  `[r131 DISPLACES-1, EXTENT-3]` The AHEAD row is `{ rb_top_ahead_when, rb_top_ahead, <its displaces cell>,
+  PCREC_WALK_ARM(LOOK) }` in `rb_top_rows[]` beside BACK's, its `displaces` cell D-4's, with the column's signature
+  widened to carry the candidate (D-4). THE EXTENTS, which the built line does not give: `rb_top_back` sets `*hi = r.n`
+  (req.c:1696), right only while the candidate ends at the head; the `++ rg` clause makes it `*lo = lg.n; *hi =
+  min(lg.n + head.n, r.n)`, and AHEAD's candidate sets `*lo = 0; *hi = tail.n` (`head.n` for the `all` form), never the
+  candidate's `n`. Written "as the text said" with `*hi = r.n` kept, `(?<=foo)bar(?=baz)` would list consumed `[3,9)`
+  under `--engine=vm`, and `pcrec_req_pick` could pick `z`, a byte outside `req_set` (`97,98,114`) that no match
+  consumes. Its check and plant are in Tests. `[r131 FORM-11]` THE GENERAL FORM, the build's own decision: TOP will hold
+  four candidate forms in two rows (`lg ++ head`, `lg ++ head ++ rg`, `tail ++ rg`, `head ++ rg`), each ONE join
+  `side(lg) ++ consumed ++ side(rg)` with its K and extent derived; at L2 (the third and fourth members, the
+  forest-for-trees threshold) the build either spells TOP as one join row with a sides column (unlock U1) or records in
+  its report why two rows stay. Unlocks U2-U4 stay on their triggers: U2, the re-entry keyed on the extent rather than on
+  K's sign, is [L3-CONS-REENTRY]; U3, `displaces` keyed on "keeps a re-entry", is [L3-BOUNDED-RUN-REFINE] (D-4's cell is
+  its first instance); U4, E2's end mark turning AHEAD's bytes into consumed text (the extent rule re-read), triggers
+  when e2-placement is built.
+- **Contract.** D-13's L2 row (`[r131 SPEC-7]`: three sentences in `facts_listing.md` §4.1.2¶8, and the comment readers).
 - **abi.** None expected (no new emitted form); STOP on a scaffolding mover.
 - **Tests.** W-L9 (`[REV 3.1, review r51 READYL2-3]` correct `[a-z]abc` at K 1: on `zzabc` from 0 the occurrence
   c = 1 gives start 0 and (0,3) (oracle `M 0 3`; from 1 `M 1 3`; from 2 `N`); its plant gives K −1: after L3
@@ -2241,14 +2403,73 @@ rows take ids from the manager's range.
   answers (1,3); wrong either way), W-T2 (`[REV 3.1, review r51 READYL2-1]` an answer witness UNDER
   `--memfn=no-fd-pres-pick` only, plus its listing row) and W-T2a (answers; §14.1 item 6), `[REV 3.1, review r51
   READYL2-5]` a `(?<=foo)bar(?=baz)` row (from 0 and 3 `M 3 6` on `foobarbaz`, from 4 `N`; listing `foobarbaz` at
-  −3) with a plant on the `++ rg` append at BACK, W-L4's listing row at L1 becomes L2's mover
+  −3 `[r131 ROUTES-1: under `--engine=vm` only; per route below]`) with a plant on the `++ rg` append at BACK, W-L4's listing row at L1 becomes L2's mover
   (`barbaz` is now correct), W-S4b with `bar(?=baz)` ADDED to `WIT` (`req_byte` stays in `bar`), each with
   the WHY/HANDOFF precondition. S1700 and S469 (lookahead plus a run/handoff stamp) re-checked. D27:
   "the required run of a pattern ending in a lookahead is found in the subject even when the match ends
   before the lookahead's bytes" `[REV 3.1, review r51, D27 recommendation ACCEPTED: OWED BY THE BUILD LANE]`.
+  The D27 cell is seeded with EMPTY-4's `(?=abc)` and ROUTES-1's per-route rows (r131's recommendation).
+  `[r131 ROUTES-1, ROWS-5, EXTENT-3, DISPLACES-1]` **EVERY ROW NAMES ITS ROUTE(S)** (as §14.2's REV 3.4 preamble asks of
+  L3's). Expected values hand-derived unless marked measured; answers from libpcre2 10.46 at build time:
+  - W-L4 `bar(?=baz)`: default route `req_whole_run` `62617262617a` (was `626172`, measured today), `req_byte` 98; the
+    same under `--engine=vm`. The moving row is tests/codegen/run_facts_checks.sh [facts-look]'s `p - bar(?=baz)
+    req_whole_run 626172` (line 987 at the base) and its comment (line 917, "the run stays `bar`").
+  - W-L9 `[a-z]?[a-z]a(?=bc)`: default (hybrid) route AND `--engine=vm`, its answers as above; its K −1 plant emulated
+    red on the hybrid default route (N/N/N against M 0 3 / M 1 3 / N, r131 readiness).
+  - W-T2 (under `--memfn=no-fd-pres-pick`, plus its listing row) and W-T2a (answers; default route): the move is on the
+    default route (K 0, bounded). Their "today" stamps are `RX_REQ_WHY "emitted"`, `RX_REQ_HANDOFF "0"` at the base (r131
+    readiness), not §5.7's older values. W-T2a's keep-last plant emulated red (r131 readiness).
+  - `(?<=foo)bar(?=baz)`: `--engine=vm` `req_whole_run` `666f6f62617262617a`, K −3 (the moving row: [facts-look]'s
+    `p --engine=vm (?<=foo)bar(?=baz) req_whole_run 666f6f626172`, line 1036 at the base); a NEW default-route row
+    `62617262617a`, K 0; answers from 0 and 3 `M 3 6` on `foobarbaz`, from 4 `N`, on both routes. Its `++ rg` plant
+    (the clause dropped) is caught by the `--engine=vm` LISTING only, never the answers (both runs are sound): the
+    detector is [facts-look]. Comments restated: run_facts_checks.sh line 941 and tests/litscan/spanarms.rxt lines 2783
+    and 2828 ("stays `foobar` at −3 at L3").
+  - THE EXTENT (EXTENT-3): `(?<=foo)bar(?=baz)` `req_byte` 98 under `--engine=vm` and `run_pin` `0:3+3` under
+    `-fno-req-handoff` (both measured today with `foobar`; hand-derived to stay at L2), with a PLANT keeping `*hi = r.n`
+    on the `++ rg` clause, red on them (hand-derived: the extent `[3,9)` lets the pick and the pin reach `baz`). AHEAD's
+    own `hi` is covered by W-S4b's cell (below) and S3413.
+  - DISPLACES-1's witnesses: `qz\w*x(?=yz)` and `xyz\d*(?=abcd)`, default route: `req_whole_run` `717a` / `78797a`,
+    `req_landmark_maxoff` 0, `RX_REQ_HANDOFF "0"`, `RX_DFA_PREFILTER "handoff"` (today's, measured; unchanged at L2),
+    with a PLANT passing AHEAD's cell over (always true; S3455's analogue), red on those cells (hand-derived: `xyz` / `abcd`
+    at unbounded K, HANDOFF none); and a PLANT dropping the cell's bounded disjunct (AHEAD reads BACK's condition only),
+    red on W-L4's default-route cell (`bar(?=baz)` stays `626172`).
+  - EMPTY-4: `(?=abc)` and `(?<=foo)(?=bar)` listing rows (default route; `foobar` at −3 also under `--engine=vm`).
+  - W-S4b: `("ws4b", "bar(?=baz)", ())` ADDED to tests/*/reqcube_check.py's `WIT` (the flags tuple: default route, since
+    AHEAD displaces there; `ws4c` carries `("--engine=vm",)`); its plant is the EXISTING S3413 (`pcrec_req_pick` over the
+    whole run), REUSED, with no new row: under it `req_byte` leaves `bar`.
+  SABOTAGE ROWS ON THE LINES L2 EDITS (anchor map, r131 readiness): S3383 (`S3383_top_keeps_rg_at_reach0.sh`) is DELETED
+  by name, with its row in `tests/ci/cloud_mech_shards.tsv` (a second reader, found by grep): its plant, `best ++ rg`
+  where `all`, IS L2's value, and its REACH (`req_whole_run` exactly `626172` for `bar(?=baz)`) no longer holds on any
+  route under DISPLACES-1 (c). S3409 (`rb_top_back`'s `RbRun r = rn_app(root->lg, root->head);`, req.c:1694) is
+  RE-AIMED in the commit that edits that line. S3455 is RE-ANCHORED (its anchor is the `displaces` call the signature
+  widening edits; intent unchanged). S3480-S3484 keep their anchors (BACK's function body is unchanged); if AHEAD's cell
+  calls BACK's, their population grows to AHEAD candidates, so their REACH is re-run ([MECH-REACH]) and each stays red
+  on its BACK witness. The new plants above take ids from the manager's range at build time (none are taken here).
+  `REACH_ONLY=1 bash tests/mech/run_sabotage_matrix.sh` runs before delivery (BOILERPLATE: a widened admission).
 - **Measurement card.** None (no new method).
-- **Deletes.** W-L4's "reach leak" as a sabotage (it is the correct value at L2); the AHEAD half of §8's
-  stale kit dependency.
+- **Deletes.** W-L4's "reach leak" as a sabotage (it is the correct value at L2) `[r131 ROWS-5: that sabotage is S3383,
+  deleted by name with its shard row, Tests above]`; the AHEAD half of §8's stale kit dependency.
+- `[r131 COVER-8]` **AN UNLISTED READER OF THE WHOLE RUN: the `@` table's cover row**, `req_run_in_cover`
+  (emit_dfa.c:16453-16467), places the WHOLE run inside the cover's window (`o + r->whole_len <= e->k`). An AHEAD run that
+  reaches past the consumed bytes may no longer fit: `abc(?=d)` (default route `RX_ENGINE "dfa"`, `RX_DFA_SCAN "cover"`,
+  `RX_REQ_RUN "616263@1"`, measured today) becomes run `61626364`, and its `@` drops to none if the window holds only
+  the consumed width. A stamp VALUE move, no answer, no abi; predicted in the census (its `RX_REQ_RUN` column), not
+  decided here (SUSPECTED by r131, not built).
+- `[r131 PLAN-9]` **THE THREE PLAN ROWS L2'S DESIGN TRIGGERS**, dispositions for the manager to file on the rows:
+  [L3-CONS-REENTRY]: its soundness question is ANSWERED in principle by REENTRY-2's argument (re-asking `run[cons_lo..)`
+  at `K' = K + cons_lo >= 0` keys only on consumed and later bytes); the row's build (a second search site) stays on its
+  own go; L2 builds none of it. [L3-BOUNDED-RUN-REFINE]: D-4's AHEAD cell is its first instance ("bounded" for
+  "keeps a re-entry"); the row FIRES only if L2's census or perf cells measure DISPLACES-1's shape (or the run choice's
+  general unbounded-for-bounded trade) as a loss. [L3-BYTE-LANDMARK-WIN]: NOT REACHED by AHEAD (its shape is an empty
+  consumed `best` with a BACK candidate over a bounded byte landmark; AHEAD's bounded candidates take that landmark's
+  place with a re-entry of their own); the row stays on its bench trigger.
+- `[REV 3.6]` **Standing questions (docs/design/CLAUDE.md) for L2's rev 3.6 change.** (1) Measurement regime: RELEVANT
+  only through the census (per-pattern stamps per route, no timing) and, if [L3-BOUNDED-RUN-REFINE]'s loss question is
+  raised, REV 3.4's perf cells (`instructions:u`, absent/rare/common/decoy) on `qz\w*x(?=yz)`; no number of this revision
+  decides by speed. (2) Independent control: the census model is hand-rule over the walk's root, not `rb_top`; answers
+  against libpcre2; every new plant is named with the cell that detects it (Tests). (3) Regenerated data: NOT RELEVANT,
+  L2 adds no table, calibration or generated file; its movers are per-pattern values (abi none expected, D76).
 
 ### 14.5 The never fact and the cover route: what the owner's 2026-11-18 words ask of L1-L3
 
