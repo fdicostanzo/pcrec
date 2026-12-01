@@ -8,7 +8,8 @@ is ruled; no ids taken; nothing under docs/design/, src/, cli/, lib/, tests/ or 
 ## STATE AT HANDOFF
 
 STATE: done. Committed on `lane/predblocks1`. Rulings file `docs/dev/lanes/predblocks1_rulings.md`: empty at
-launch and at handoff; last R-n applied: none. Nothing owed; no box jobs queued.
+launch and at handoff; last R-n applied: none. No box jobs queued.
+OWED: none
 
 Deliverables: `docs/dev/pred/building_blocks.md` (368 lines); `docs/dev/lanes/predblocks1_evidence/` (`blocks.tsv`,
 `blocks_check.py`, `blocks_check.out`, `CLAUDE.md`). Indexes: `docs/dev/pred/CLAUDE.md` (one line),
