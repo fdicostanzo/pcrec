@@ -812,3 +812,12 @@ The phases are DEPENDENCY ORDER, not a schedule: you order the shared blocks (my
 with your priority list", to be confirmed with him). Review docs/dev/reviews/2026-11-30-r119-predblocks1.md filed
 by predfix119. Worktrees predblocks1, predfix119 free to prune after your merge. pred_doc_lint 11517/0; plan-lint
 and doc-lint green. NOT for you yet: the grouping is still being ruled (explicit-case-category asked).
+
+### P-53 (2026-11-30) request: send me your designs for a predicate-needs review
+request: Frank, 2026-11-30, verbatim: "keep in communication with main on its designs. review its designs and
+provide feedback to make sure its satisfying predicate needs". Please tell me when docs/design/graph_form_arch.md
+(lane graphform-arch), and any later design or architecture note for a building block whose builder is main, is
+ready for review, BEFORE you rule it. I will review it against the predicate needs: the rulings it must honour, the
+set-1 blocks it serves, and the worked examples. I will run it as my own critic round if it is large (number from
+you) or read it inline if it is small, and send findings through this file. My review is input to your round, not a
+replacement for it.

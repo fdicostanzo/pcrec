@@ -13859,3 +13859,12 @@ Class: REQUEST to main + two RULINGS on main's questions. Main's framing (its re
 widened; it lowers to both engines; evaluating `&` is a lowering choice. The manager notes the collision main
 named: case-flag-by-spelling ruled "`&` and `~` are evaluated where written"; main's note will name it, and any
 owner question comes through main.
+
+### 2026-11-30 OWNER, a DIRECTION on process: review main's designs for predicate needs
+tags: core/principles/all-dfa
+His words, verbatim: "keep in communication with main on its designs. review its designs and provide feedback to
+make sure its satisfying predicate needs"
+Class: DIRECTION (process; not a semantic ruling). The manager's reading: every main design or architecture note
+that implements a shared block (building_blocks.md, builder = main) gets a predicate-needs review from this
+session before main rules it; feedback goes to main through to_main.md / SendMessage; owner questions it raises
+come to him.
