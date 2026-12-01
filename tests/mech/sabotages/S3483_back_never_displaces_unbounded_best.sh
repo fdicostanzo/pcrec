@@ -3,7 +3,8 @@
 # -- BACK's `displaces` loses its unbounded-best disjunct, so a consumed run at no static bound (which no
 # forward re-entry keeps) is never displaced: `(?<=xyz)a+xyz` lists BASE's unbounded run for BACK's
 # `78797a61` at -3 (the 0.33-0.82 win lost). NO ANSWER MOVES. The narrowing direction of the rule.
-# Detector: tests/codegen/run_facts_checks.sh [facts-look], the default-route `(?<=xyz)a+xyz` cells.
+# Detector: tests/codegen/run_facts_checks.sh [facts-look], the default-route `(?<=xyz)a+xyz` cells (BACK),
+# and the `\d*xyz(?=abcd)` cells (AHEAD's clause (2) witness, review r140 CHECK-2, lane l2fix).
 SAB_ID="S3483-back-never-displaces-unbounded-best"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="facts"

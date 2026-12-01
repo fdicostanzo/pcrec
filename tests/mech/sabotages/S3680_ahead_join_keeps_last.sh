@@ -14,5 +14,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''aaaaa
 SAB_REACH_EXPECT="REACH-WT2A"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    RbRun r = rn_app(*cons, root->rg);'
-SAB_AFTER='    RbRun r = rn_pre(*cons, root->rg);   /* SABOTAGE S3680 */'
+SAB_BEFORE='    RbRun r = rn_app(root->tail, root->rg);'
+SAB_AFTER='    RbRun r = rn_pre(root->tail, root->rg);   /* SABOTAGE S3680 */'
+# RE-ANCHORED 2026-12-01 (lane l2fix, review r140 CHECK-3: AHEAD's `all` branch folded, the join reads `root->tail`). Intent unchanged.

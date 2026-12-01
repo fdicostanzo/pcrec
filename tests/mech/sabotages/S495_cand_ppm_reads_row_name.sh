@@ -39,5 +39,7 @@ SAB_AFTER='        UnanchStart s495_us;
             (strcmp(dfa_pf_read(cx, CAND_SLOT_RETRY, &s495_us)->c.name, "byte-class") &&
              strcmp(dfa_pf_read(cx, CAND_SLOT_RETRY, &s495_us)->c.name, "byte-class-bounded")))   /* SABOTAGE S495 */
             return 1000000u;'
-# RE-AIMED 2026-12-01 (lane l2build, span_arms L2): the reach witness `[a-z](?=the)` became a `handoff`
-# artifact (L2 lists `[a-z]the`); `[a-z](?=[a-z][a-z])` (a body under the run floor) keeps the byte-class hybrid.
+# RE-AIMED 2026-12-01 (lane l2build, span_arms L2; reason restated by lane l2fix, review r140 RESEED-1):
+# the old witness `[a-z](?=the)` moved ONE stamp this reach reads: L2 lists `[a-z]the`, so
+# `RX_DFA_PREFILTER` moved `byte-class` -> `handoff` (`RX_VM_RESEED` stayed `adaptive-dense`). The re-aim
+# was needed; `[a-z](?=[a-z][a-z])` (a body under the run floor) keeps the byte-class hybrid.

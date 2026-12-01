@@ -3865,3 +3865,358 @@ ns 5 "item don"
 ns 6 "item don"
 ns 7 "item don"
 ns 8 "item don"
+
+# span_arms L2: review r140 CHECK-4: a NON-EMPTY head before a trailing lookahead, `ab\d?c(?=de)`: AHEAD's run is the tail's `cde` at K 3; the head joined where non-empty (S3714) states `abde`, in no match
+pattern ab\d?c(?=de)
+features all
+encoding byte
+ms 0 "xab1cde" 1 5
+ms 1 "xab1cde" 1 5
+ns 2 "xab1cde"
+ns 3 "xab1cde"
+ns 4 "xab1cde"
+ns 5 "xab1cde"
+ns 6 "xab1cde"
+ns 7 "xab1cde"
+ms 0 "xabcde" 1 4
+ms 1 "xabcde" 1 4
+ns 2 "xabcde"
+ns 3 "xabcde"
+ns 4 "xabcde"
+ns 5 "xabcde"
+ns 6 "xabcde"
+ns 0 "xab12cde"
+ns 1 "xab12cde"
+ns 2 "xab12cde"
+ns 3 "xab12cde"
+ns 4 "xab12cde"
+ns 5 "xab12cde"
+ns 6 "xab12cde"
+ns 7 "xab12cde"
+ns 8 "xab12cde"
+ms 0 "abcde" 0 3
+ns 1 "abcde"
+ns 2 "abcde"
+ns 3 "abcde"
+ns 4 "abcde"
+ns 5 "abcde"
+ms 0 "ab1cdeab2cde" 0 4
+ms 1 "ab1cdeab2cde" 6 10
+ms 2 "ab1cdeab2cde" 6 10
+ms 3 "ab1cdeab2cde" 6 10
+ms 4 "ab1cdeab2cde" 6 10
+ms 5 "ab1cdeab2cde" 6 10
+ms 6 "ab1cdeab2cde" 6 10
+ns 7 "ab1cdeab2cde"
+ns 8 "ab1cdeab2cde"
+ns 9 "ab1cdeab2cde"
+ns 10 "ab1cdeab2cde"
+ns 11 "ab1cdeab2cde"
+ns 12 "ab1cdeab2cde"
+ns 0 "abcd"
+ns 1 "abcd"
+ns 2 "abcd"
+ns 3 "abcd"
+ns 4 "abcd"
+ns 0 "ab1cdf"
+ns 1 "ab1cdf"
+ns 2 "ab1cdf"
+ns 3 "ab1cdf"
+ns 4 "ab1cdf"
+ns 5 "ab1cdf"
+ns 6 "ab1cdf"
+
+# span_arms L2: review r140 MOVERS-1: `(?<=foo)\w*(?=bar)` keeps BACK's `foo` at K -3; the unbounded `bar` is judged against that running best and refused
+pattern (?<=foo)\w*(?=bar)
+features all
+encoding byte
+ms 0 "foobar" 3 3
+ms 1 "foobar" 3 3
+ms 2 "foobar" 3 3
+ms 3 "foobar" 3 3
+ns 4 "foobar"
+ns 5 "foobar"
+ns 6 "foobar"
+ms 0 "fooxbar" 3 4
+ms 1 "fooxbar" 3 4
+ms 2 "fooxbar" 3 4
+ms 3 "fooxbar" 3 4
+ns 4 "fooxbar"
+ns 5 "fooxbar"
+ns 6 "fooxbar"
+ns 7 "fooxbar"
+ns 0 "foo-bar"
+ns 1 "foo-bar"
+ns 2 "foo-bar"
+ns 3 "foo-bar"
+ns 4 "foo-bar"
+ns 5 "foo-bar"
+ns 6 "foo-bar"
+ns 7 "foo-bar"
+ms 0 "xfooabcbar" 4 7
+ms 1 "xfooabcbar" 4 7
+ms 2 "xfooabcbar" 4 7
+ms 3 "xfooabcbar" 4 7
+ms 4 "xfooabcbar" 4 7
+ns 5 "xfooabcbar"
+ns 6 "xfooabcbar"
+ns 7 "xfooabcbar"
+ns 8 "xfooabcbar"
+ns 9 "xfooabcbar"
+ns 10 "xfooabcbar"
+ms 0 "foofoobar" 3 6
+ms 1 "foofoobar" 3 6
+ms 2 "foofoobar" 3 6
+ms 3 "foofoobar" 3 6
+ms 4 "foofoobar" 6 6
+ms 5 "foofoobar" 6 6
+ms 6 "foofoobar" 6 6
+ns 7 "foofoobar"
+ns 8 "foofoobar"
+ns 9 "foofoobar"
+ns 0 "fobar"
+ns 1 "fobar"
+ns 2 "fobar"
+ns 3 "fobar"
+ns 4 "fobar"
+ns 5 "fobar"
+ns 0 "foo_ba"
+ns 1 "foo_ba"
+ns 2 "foo_ba"
+ns 3 "foo_ba"
+ns 4 "foo_ba"
+ns 5 "foo_ba"
+ns 6 "foo_ba"
+
+# span_arms L2: review r140 CHECK-2: `\d*xyz(?=abcd)`, AHEAD admitted by clause (2) (the consumed `xyz` at no static bound): `xyzabcd` unbounded
+pattern \d*xyz(?=abcd)
+features all
+encoding byte
+ms 0 "12xyzabcd" 0 5
+ms 1 "12xyzabcd" 1 5
+ms 2 "12xyzabcd" 2 5
+ns 3 "12xyzabcd"
+ns 4 "12xyzabcd"
+ns 5 "12xyzabcd"
+ns 6 "12xyzabcd"
+ns 7 "12xyzabcd"
+ns 8 "12xyzabcd"
+ns 9 "12xyzabcd"
+ms 0 "xyzabcd" 0 3
+ns 1 "xyzabcd"
+ns 2 "xyzabcd"
+ns 3 "xyzabcd"
+ns 4 "xyzabcd"
+ns 5 "xyzabcd"
+ns 6 "xyzabcd"
+ns 7 "xyzabcd"
+ns 0 "xyzabc"
+ns 1 "xyzabc"
+ns 2 "xyzabc"
+ns 3 "xyzabc"
+ns 4 "xyzabc"
+ns 5 "xyzabc"
+ns 6 "xyzabc"
+ms 0 "1xyzab1xyzabcd" 6 10
+ms 1 "1xyzab1xyzabcd" 6 10
+ms 2 "1xyzab1xyzabcd" 6 10
+ms 3 "1xyzab1xyzabcd" 6 10
+ms 4 "1xyzab1xyzabcd" 6 10
+ms 5 "1xyzab1xyzabcd" 6 10
+ms 6 "1xyzab1xyzabcd" 6 10
+ms 7 "1xyzab1xyzabcd" 7 10
+ns 8 "1xyzab1xyzabcd"
+ns 9 "1xyzab1xyzabcd"
+ns 10 "1xyzab1xyzabcd"
+ns 11 "1xyzab1xyzabcd"
+ns 12 "1xyzab1xyzabcd"
+ns 13 "1xyzab1xyzabcd"
+ns 14 "1xyzab1xyzabcd"
+ns 0 "9xyzabce"
+ns 1 "9xyzabce"
+ns 2 "9xyzabce"
+ns 3 "9xyzabce"
+ns 4 "9xyzabce"
+ns 5 "9xyzabce"
+ns 6 "9xyzabce"
+ns 7 "9xyzabce"
+ns 8 "9xyzabce"
+
+# span_arms L2: review r140 CHECK-4: a NON-EMPTY head before a trailing lookahead, `ab\d?c(?=de)`: AHEAD's run is the tail's `cde` at K 3; the head joined where non-empty (S3714) states `abde`, in no match [engine vm]
+pattern ab\d?c(?=de)
+features all
+encoding byte
+engine vm
+ms 0 "xab1cde" 1 5
+ms 1 "xab1cde" 1 5
+ns 2 "xab1cde"
+ns 3 "xab1cde"
+ns 4 "xab1cde"
+ns 5 "xab1cde"
+ns 6 "xab1cde"
+ns 7 "xab1cde"
+ms 0 "xabcde" 1 4
+ms 1 "xabcde" 1 4
+ns 2 "xabcde"
+ns 3 "xabcde"
+ns 4 "xabcde"
+ns 5 "xabcde"
+ns 6 "xabcde"
+ns 0 "xab12cde"
+ns 1 "xab12cde"
+ns 2 "xab12cde"
+ns 3 "xab12cde"
+ns 4 "xab12cde"
+ns 5 "xab12cde"
+ns 6 "xab12cde"
+ns 7 "xab12cde"
+ns 8 "xab12cde"
+ms 0 "abcde" 0 3
+ns 1 "abcde"
+ns 2 "abcde"
+ns 3 "abcde"
+ns 4 "abcde"
+ns 5 "abcde"
+ms 0 "ab1cdeab2cde" 0 4
+ms 1 "ab1cdeab2cde" 6 10
+ms 2 "ab1cdeab2cde" 6 10
+ms 3 "ab1cdeab2cde" 6 10
+ms 4 "ab1cdeab2cde" 6 10
+ms 5 "ab1cdeab2cde" 6 10
+ms 6 "ab1cdeab2cde" 6 10
+ns 7 "ab1cdeab2cde"
+ns 8 "ab1cdeab2cde"
+ns 9 "ab1cdeab2cde"
+ns 10 "ab1cdeab2cde"
+ns 11 "ab1cdeab2cde"
+ns 12 "ab1cdeab2cde"
+ns 0 "abcd"
+ns 1 "abcd"
+ns 2 "abcd"
+ns 3 "abcd"
+ns 4 "abcd"
+ns 0 "ab1cdf"
+ns 1 "ab1cdf"
+ns 2 "ab1cdf"
+ns 3 "ab1cdf"
+ns 4 "ab1cdf"
+ns 5 "ab1cdf"
+ns 6 "ab1cdf"
+
+# span_arms L2: review r140 MOVERS-1: `(?<=foo)\w*(?=bar)` keeps BACK's `foo` at K -3; the unbounded `bar` is judged against that running best and refused [engine vm]
+pattern (?<=foo)\w*(?=bar)
+features all
+encoding byte
+engine vm
+ms 0 "foobar" 3 3
+ms 1 "foobar" 3 3
+ms 2 "foobar" 3 3
+ms 3 "foobar" 3 3
+ns 4 "foobar"
+ns 5 "foobar"
+ns 6 "foobar"
+ms 0 "fooxbar" 3 4
+ms 1 "fooxbar" 3 4
+ms 2 "fooxbar" 3 4
+ms 3 "fooxbar" 3 4
+ns 4 "fooxbar"
+ns 5 "fooxbar"
+ns 6 "fooxbar"
+ns 7 "fooxbar"
+ns 0 "foo-bar"
+ns 1 "foo-bar"
+ns 2 "foo-bar"
+ns 3 "foo-bar"
+ns 4 "foo-bar"
+ns 5 "foo-bar"
+ns 6 "foo-bar"
+ns 7 "foo-bar"
+ms 0 "xfooabcbar" 4 7
+ms 1 "xfooabcbar" 4 7
+ms 2 "xfooabcbar" 4 7
+ms 3 "xfooabcbar" 4 7
+ms 4 "xfooabcbar" 4 7
+ns 5 "xfooabcbar"
+ns 6 "xfooabcbar"
+ns 7 "xfooabcbar"
+ns 8 "xfooabcbar"
+ns 9 "xfooabcbar"
+ns 10 "xfooabcbar"
+ms 0 "foofoobar" 3 6
+ms 1 "foofoobar" 3 6
+ms 2 "foofoobar" 3 6
+ms 3 "foofoobar" 3 6
+ms 4 "foofoobar" 6 6
+ms 5 "foofoobar" 6 6
+ms 6 "foofoobar" 6 6
+ns 7 "foofoobar"
+ns 8 "foofoobar"
+ns 9 "foofoobar"
+ns 0 "fobar"
+ns 1 "fobar"
+ns 2 "fobar"
+ns 3 "fobar"
+ns 4 "fobar"
+ns 5 "fobar"
+ns 0 "foo_ba"
+ns 1 "foo_ba"
+ns 2 "foo_ba"
+ns 3 "foo_ba"
+ns 4 "foo_ba"
+ns 5 "foo_ba"
+ns 6 "foo_ba"
+
+# span_arms L2: review r140 CHECK-2: `\d*xyz(?=abcd)`, AHEAD admitted by clause (2) (the consumed `xyz` at no static bound): `xyzabcd` unbounded [engine vm]
+pattern \d*xyz(?=abcd)
+features all
+encoding byte
+engine vm
+ms 0 "12xyzabcd" 0 5
+ms 1 "12xyzabcd" 1 5
+ms 2 "12xyzabcd" 2 5
+ns 3 "12xyzabcd"
+ns 4 "12xyzabcd"
+ns 5 "12xyzabcd"
+ns 6 "12xyzabcd"
+ns 7 "12xyzabcd"
+ns 8 "12xyzabcd"
+ns 9 "12xyzabcd"
+ms 0 "xyzabcd" 0 3
+ns 1 "xyzabcd"
+ns 2 "xyzabcd"
+ns 3 "xyzabcd"
+ns 4 "xyzabcd"
+ns 5 "xyzabcd"
+ns 6 "xyzabcd"
+ns 7 "xyzabcd"
+ns 0 "xyzabc"
+ns 1 "xyzabc"
+ns 2 "xyzabc"
+ns 3 "xyzabc"
+ns 4 "xyzabc"
+ns 5 "xyzabc"
+ns 6 "xyzabc"
+ms 0 "1xyzab1xyzabcd" 6 10
+ms 1 "1xyzab1xyzabcd" 6 10
+ms 2 "1xyzab1xyzabcd" 6 10
+ms 3 "1xyzab1xyzabcd" 6 10
+ms 4 "1xyzab1xyzabcd" 6 10
+ms 5 "1xyzab1xyzabcd" 6 10
+ms 6 "1xyzab1xyzabcd" 6 10
+ms 7 "1xyzab1xyzabcd" 7 10
+ns 8 "1xyzab1xyzabcd"
+ns 9 "1xyzab1xyzabcd"
+ns 10 "1xyzab1xyzabcd"
+ns 11 "1xyzab1xyzabcd"
+ns 12 "1xyzab1xyzabcd"
+ns 13 "1xyzab1xyzabcd"
+ns 14 "1xyzab1xyzabcd"
+ns 0 "9xyzabce"
+ns 1 "9xyzabce"
+ns 2 "9xyzabce"
+ns 3 "9xyzabce"
+ns 4 "9xyzabce"
+ns 5 "9xyzabce"
+ns 6 "9xyzabce"
+ns 7 "9xyzabce"
+ns 8 "9xyzabce"

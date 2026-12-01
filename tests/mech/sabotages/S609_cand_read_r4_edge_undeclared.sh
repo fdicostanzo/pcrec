@@ -19,5 +19,6 @@ SAB_BEFORE='                             .reads = { [CAND_SLOT_BOUND] = CAND_ON(
                                         [CAND_SLOT_NEXT]  = CAND_ON(CAND_ROUTE_DFA) |
                                                             CAND_ON(CAND_ROUTE_ATTEMPT) },'
 SAB_AFTER='                             .reads = { [CAND_SLOT_BOUND] = CAND_ON(CAND_ROUTE_VM) },   /* SABOTAGE S609 */'
-# RE-AIMED 2026-12-01 (lane l2build, span_arms L2): the reach witness `[a-z](?=the)` became a `handoff`
-# artifact (L2 lists `[a-z]the`); `[a-z](?=[a-z][a-z])` (a body under the run floor) keeps the byte-class hybrid.
+# RE-AIMED 2026-12-01 (lane l2build, span_arms L2; reason restated by lane l2fix, review r140 RESEED-1):
+# NOT NEEDED. The old witness `[a-z](?=the)` moved `RX_DFA_PREFILTER` `byte-class` -> `handoff` at L2 but
+# kept `RX_VM_RESEED "adaptive-dense"`, the one stamp this reach reads; the new witness is equally good.

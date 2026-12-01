@@ -997,6 +997,17 @@ fi
 #   - S3673 (BACK's `++ rg` dropped) is red on `(?<=foo)bar(?=baz)`'s vm run
 #     cell; S3674 (BACK's extent `hi = r.n`) on its vm / no-handoff
 #     `req_byte` cells (98 -> 122).
+# Review r140 (lane l2fix):
+#   - MOVERS-1 `(?<=foo)\w*(?=bar)`: BACK displaces the empty consumed best
+#     with `foo` at -3, and AHEAD's unbounded `bar` is then judged against
+#     that RUNNING best and refused, on default and vm (S3713, the cells
+#     reading the consumed best again, lists `bar` unbounded);
+#   - CHECK-2 `\d*xyz(?=abcd)`: AHEAD admitted by clause (2) of
+#     `rb_top_landmark_free` (the consumed `xyz` at no static bound, the
+#     candidate keeping a consumed position): `xyzabcd` (S3483 red here too);
+#   - CHECK-4 `ab\d?c(?=de)`: a NON-EMPTY head before a trailing lookahead on
+#     a root that is not one string: AHEAD's run is the tail's `cde` at K 3,
+#     never the head's (S3714, the head joined where non-empty, states `abde`).
 lbad=""; nlk=0
 if [ ! -x "$HBIN" ]; then
     lbad=" $HBIN is missing (make builds it);"
@@ -1116,6 +1127,15 @@ p	--engine=vm	(?<=foo)(?=bar)	req_whole_run	666f6f626172	rate:builtin-prior
 p	-	item(*pla: done)	req_whole_run	6974656d20646f6e65	rate:builtin-prior
 p	-	ab(?*cd)	req_whole_run	61626364	rate:builtin-prior
 p	-	a{20}(?=bbbbbbbbbbbbbbbbbbbb)	req_whole_run	6161616161616161616161616161616161616161626262626262626262626262	rate:builtin-prior
+p	-	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
+p	-	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)\w*(?=bar)	req_whole_run	666f6f	rate:builtin-prior
+p	--engine=vm	(?<=foo)\w*(?=bar)	req_landmark_maxoff	-3	-
+p	-	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
+p	--engine=vm	\d*xyz(?=abcd)	req_whole_run	78797a61626364	rate:builtin-prior
+p	-	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
+p	-	ab\d?c(?=de)	req_landmark_maxoff	3	-
+p	--engine=vm	ab\d?c(?=de)	req_whole_run	636465	rate:builtin-prior
 LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))

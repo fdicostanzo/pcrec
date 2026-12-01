@@ -3784,7 +3784,11 @@ fi
 #       and `[a-z](?=[a-z][a-z])` is dense under NONE (26/256). The lookahead
 #       bodies are two classes, under the run floor, so span_arms L2 lists no
 #       run for them (RE-AIMED 2026-12-01, lane l2build: ` (?=the)` and
-#       `[a-z](?=the)` became `handoff` artifacts at L2, ` the` and `[a-z]the`);
+#       `[a-z](?=the)` became `handoff` artifacts at L2, ` the` and `[a-z]the`,
+#       and the landmark scan moved this row's stamp too: ` (?=the)` under
+#       `-e utf8` flipped `adaptive` -> `adaptive-dense`, which `nonesingle`
+#       would have caught. RETRY prices a landmark scan, which fills no
+#       candidate density, at 1,000,000 ppm; review r140 RESEED-1, lane l2fix);
 #   (2) an ADAPTIVE artifact's `<prefix>_search_run` carries TWO prefilter
 #       call sites (the entry and the retry's re-seed), the step-mode exit
 #       and the block's start; an EXACT clamp-free one and a DENIED

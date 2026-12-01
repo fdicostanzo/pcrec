@@ -13,5 +13,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''bar(?
 SAB_REACH_EXPECT="REACH-WS4B"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    return (RbCand){ r, 0, cons->n < r.n ? cons->n : r.n };'
+SAB_BEFORE='    return (RbCand){ r, 0, root->tail.n };'
 SAB_AFTER='    return (RbCand){ r, 0, r.n };   /* SABOTAGE S3679 */'
+# RE-ANCHORED 2026-12-01 (lane l2fix, review r140 CHECK-3: the dead `hi` clip folded to `tail.n`). Intent unchanged.

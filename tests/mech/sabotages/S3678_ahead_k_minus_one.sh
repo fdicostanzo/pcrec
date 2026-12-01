@@ -14,5 +14,6 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''[a-z]
 SAB_REACH_EXPECT="REACH-WL9"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    r.off = root->all ? 0 : rn_tail_off(root->maxw, root->tail.n);'
-SAB_AFTER='    r.off = root->all ? 0 : rn_tail_off(root->maxw, root->tail.n) < PCREC_W_UNBOUNDED ? rn_tail_off(root->maxw, root->tail.n) - 1 : PCREC_W_UNBOUNDED;   /* SABOTAGE S3678 */'
+SAB_BEFORE='    r.off = rn_tail_off(root->maxw, root->tail.n);'
+SAB_AFTER='    r.off = rn_tail_off(root->maxw, root->tail.n) < PCREC_W_UNBOUNDED ? rn_tail_off(root->maxw, root->tail.n) - 1 : PCREC_W_UNBOUNDED;   /* SABOTAGE S3678 */'
+# RE-ANCHORED 2026-12-01 (lane l2fix, review r140 CHECK-3: AHEAD's `all` branch folded, one `tail ++ rg` form at `rn_tail_off`; the plant now also moves an `all` root's K 0 to -1). Intent unchanged.
