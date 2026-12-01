@@ -14710,3 +14710,13 @@ numbers are read with the label marks, `$1`/`$0` the text, `@1` the array of gro
 `3;` at 0, `7;3;` at 4 (the same answers by "`$y` reads the label, everywhere", reasoned, not separately run). His
 words, verbatim: "numeral-as-label: adopt. Good idea."
 Class: RULING. Supersedes "Left of `:` a bare name, a number or a label path is a label" (numbers leave the list).
+
+### 2026-12-01 OWNER RULING — hit-name-or-call-label: agree with lean (labelling the call is the per-call hit name; the name argument dropped)
+tags: lib/search/occurrences core/labels/paths/call-prefix
+Asked (r138 S-20): (a) labelling the call is the per-call hit name ruled 2026-11-15 (`[a = occurrences(..)]`, read
+`a.hit`); the `label = "foo"` argument dropped; the ambiguity error's message says "label each call"; (b) a symbol
+argument `occurrences(x, ->h)` (needs a default and a change to symbol-through-call); lean (a). Example from the
+documents' run: `[hits = occurrences(/\d+/)] & (hits.hit: <5)`: WHOLE `a1b3`, `a9b3`, `a3b9`, `a1b22` hold, `ab`
+fails; SEARCHED `x9 3` `x9 3` at 0; FIND-ALL `a9b3 c7` `a9b3 c7` at 0. His words, verbatim: "hit-name-or-call-label:
+agree with lean"
+Class: RULING. Fulfils the 2026-11-15 per-call hit name ruling by an existing mechanism; his `label =` spelling retired.
