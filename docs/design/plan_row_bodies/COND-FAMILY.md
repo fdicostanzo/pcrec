@@ -14452,3 +14452,46 @@ spellings move; `pattern($x)` an error naming `pattern(x)`; lean adopt). Run (py
 `3,3` at 5; `(?<x>\d+),\k<x>` (text reuse) WHOLE `12,345` fails, `12,12` holds, SEARCHED `a1,2` no match, FIND-ALL
 `1,22 3,3` `3,3` at 5. His words, verbatim: "dollar-in-pattern: adopt"
 Class: RULING. `$` keeps one meaning, the text read.
+
+### 2026-12-01 OWNER PROPOSAL — arguments are bindings, so `:=` (during one-equals)
+tags: core/operators/bindings core/modules/binding-list core/operators/precedence
+Context: the manager's whole one-equals proposal (every `=` role; symbol `->`, reference `<-`); his reply before
+ruling, verbatim: "Arguments could be binding := because args are basically binds"; and before that, verbatim: "I
+like this direction but I need the whole proposal with what the other syntaxes are. Symbols/references are homeless"
+Class: PROPOSAL, folded into the revised question below.
+
+### 2026-12-01 OWNER RULING — one-equals: adopt all (`:=` names a value; `=` names a label; `->` symbol, `<-` reference)
+tags: core/operators/bindings core/operators/precedence core/modules/binding-list core/modules/call-shorthand core/modules/all-symbols core/modules/leave-out core/labels/export/export-list core/operators/bindings/label-kinds core/operators/bindings/reference core/operators/bindings/label-variables core/operators/bindings/label-omitted core/operators/bindings/label-default
+Asked (r138 G2; S-3, S-6, S-7, S-8, part of S-9), the revised whole proposal as put: "`:=` gives a NAME to a value,
+in the binding namespace: program bindings, named arguments, head defaults and binding lists. `=` gives a LABEL to a
+part of the match, in the label namespace: label sets, map elements, export lists and reference renames." Inside a
+list a bare name means itself. The table as put:
+- program binding `x := A`: same
+- named argument `when(c, then = A | B)` -> `when(c, then := A | B)`
+- head default `f(n = 3)` -> `f(n := 3)`
+- binding list `(l = left, =right) := X` -> `(l := left, right) := X`
+- every member `(=) := pcrec` -> `(*) := pcrec`
+- leaving a member out `(=, _ = left) := X` -> `(*, _ := left) := X`
+- call shorthand `f(=x)` (no uses) -> dropped
+- label set `[x = A]`: same
+- two labelled entries `[a = A | b = B]` -> `[a = A, b = B]` or the map
+- map element `{a = A, b = B}`: same
+- export list `[(=year) = isodate]` -> `[(year) = isodate]`
+- symbol, head / call `A(l=)` / `A(x=)` -> `A(->l)` / `A(->x)`
+- symbol as a named argument `l = x=` -> `l := ->x`
+- declining / its default `A(_=)` / `l = _=` -> `A(->_)` / `A(->l := _)`
+- reference in the head `R(=date)`, `B(=(=year))` -> `R(<-date)`, `B(<-(year))`
+- renamed references `=(y1 = year)` -> `<-(y1 = year)` (a label alias)
+- binding strength: `=` and `:=` inside brackets bind looser than every operator, only `:`/`?:` and `,` looser; a
+  statement starts with `NAME :=` only outside brackets.
+Answers moved: only the strength; run (python3 -I re, the match filtered after it is found, hand-checked):
+`[x = /a/ | /b/] & (x: "b")` today (`[x = /a/] | /b/`) WHOLE `b` fails, SEARCHED `xab` no match, FIND-ALL `ab b`
+none; adopted (`[x = /a/ | /b/]`) WHOLE `b` holds, SEARCHED `xab` `b` at 2, FIND-ALL `ab b` `b` at 1, `b` at 3. A
+labelled entry inside an alternation (`[a = A | b = B]`, now `a` over `A | b = B`) is a compile error naming
+`[a = A, b = B]`. The symbol's documents' run is unchanged in answers (`A(->x) & (x: 5)`, `A(->l) :=
+/(?<:${l}>\d+)/`: WHOLE `5` holds, `55` fails; SEARCHED `7 5` `5` at 2; FIND-ALL `5 7 56 15` `5` at 0, 4, 8).
+His words, verbatim: "one-equals: adopt all"
+Class: RULING (every row). Supersedes: the binding-list piece's "one form, two targets, decided by where it stands";
+the call shorthand (ruled 2026-11-19, now dropped by his ruling); `x=`, `=date`, `=(=year)`, `_=` spellings of
+argument-kinds/param-reference (the meanings stand). The spellings stay placeholders for the spellings pass
+(core/spellings/placeholders), now each with one meaning.
