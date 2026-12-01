@@ -1148,7 +1148,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Backlog
 
 - [DFA-GRAPH-OUT] STATE:not-started — the DFA graph as a pcrec output later realizers (SIMD DFA engines, GPU) can take
-  filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; the default restriction is reaching a DFA graph, then each engine realizer optimizes in situ ("any option or optimization in situ is open and ok" for today's CPU)
+  filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
   status (2026-12-01): unscheduled; a requirement on [GRAPH-FORM]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [GRAPH-FORM] U2's code round checks it
   next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
   refs: [GRAPH-FORM]; docs/design/graph_form.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
