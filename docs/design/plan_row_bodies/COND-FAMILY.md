@@ -13891,3 +13891,11 @@ Class: RULING. match-so-far-zero moves to category 1 (its in-loop reading includ
 bare-condition-hole -> match-so-far-zero becomes an edge. The manager's reading (unmeasured): its mechanism is a tag
 at the definition's start plus a checker ended at the condition's point, both already in set 1 after
 first-build-engine (b). To the next building-blocks fold.
+
+### 2026-11-30 OWNER RULING — who-orders-shared: confirm; "integrate with existing as it goes"
+tags: core/principles/all-dfa
+Asked: confirm that main orders the shared (main-built) blocks; the core's phases are dependency order only; the
+predicate side delivers needs (requirements, rulings, test examples); D193 item 6 superseded. His words, verbatim:
+"who-orders-shared: confirm. i want main to integrate with existing as it goes."
+Class: RULING (confirm) + a DIRECTION to main: shared blocks are integrated into pcrec's existing code as each is
+built, not built beside it. For main: amend D193 item 6.

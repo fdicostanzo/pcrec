@@ -821,3 +821,13 @@ ready for review, BEFORE you rule it. I will review it against the predicate nee
 set-1 blocks it serves, and the worked examples. I will run it as my own critic round if it is large (number from
 you) or read it inline if it is small, and send findings through this file. My review is input to your round, not a
 replacement for it.
+
+### P-54 (2026-11-30) ruling for you: who orders the shared blocks; two more owner rulings
+ruling: record "2026-11-30 OWNER RULING — who-orders-shared". His words, verbatim: "who-orders-shared: confirm. i want
+main to integrate with existing as it goes." Confirmed: MAIN orders the shared (builder = main) blocks; the core's
+phases in building_blocks.md are dependency order only; the predicate side delivers needs. Please amend D193 item 6
+(which gave [COND-FAMILY] the order of the shared pieces). His direction: integrate each shared block into pcrec's
+existing code as it goes, not beside it. Also ruled today (record): explicit-case-category = category 2 (the
+explicit `i`/`-i` at a place around a hole or a result is OUT of the first build, refused as under construction;
+every edge's case mark and each literal's own and file case stay in set 1); zero-in-set-one = set 1 (`0`, the
+match so far, in the first set). Both bear on graph_form_arch.md; my r121 review takes them into account.
