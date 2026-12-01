@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): design rev 1 merged 5c9038e9e (r128 applied; every budget cell re-timed); BUILD lane minbuild (opus) running B1+B2: zero movers, K7_CPU 45 -> 10 s, SIZECAP budgets deleted
+  status (2026-12-01): B1+B2 BUILT on lane/minbuild (0 movers; witnesses 20 s -> 0.06 s; K7_CPU 10 s; SIZECAP deleted); cloud test/mech/axes dispatched; code round r139 running
   next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
@@ -290,7 +290,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [VLOOKBEHIND] STATE:started — PCRE2 gap rank 1: variable-width (bounded) lookbehind, e.g. `(?<=a{1,3})b`, `(?<=(a|bc))b`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 1
   status (2026-12-01): stage 2 design rev 5.4 merged 2277bab73 (r127 applied); lb-budget ANSWERED (owner 2026-12-01, "lb-budget: accept", under the D26 floor addendum of 2026-11-06): no cap; a stated accepts-more divergence
-  next: build stage 2 (go: Frank 2026-11-10) with a spec compatibility sentence + a test that the 2,000-link chain compiles and matches; launch when the minbuild lane lands (box and lane count); code round
+  next: BUILD lane vlbbuild (opus) running stage 2 (side A, no cap; spec divergence sentence; the 2,000-link chain test); then a code round
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
   Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
 - [RUN-POS-SET] STATE:started — required runs read one alternation normal form (folds are alternations; positions as sets at seam)
@@ -404,7 +404,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
   status (2026-12-01): L1 LANDED d68a1294c; L3 LANDED d92d672be (abi 112) and CLOSED: D3-FLOOR re-pinned a243b8f30, mech S501 plant fixed 0aa8d52be, axes/mech green on main (lane l3close); L2 designed (span_arms §14), not built
-  next: L2 GO (owner 2026-12-01, "L2: go"): r131 ruled (0 answer movers; displaces for bounded K only); rev 3.6 lane l2rev36, one critic, build
+  next: L2 BUILT on lane/l2build (fa39cf2c7: 33 predicted movers, 0 answer change, cloud runs dispatched); code round r140 + D27 author l2d27 running; then landing
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
   NOTE (2026-11-21 close): L3 (lane/l3tri4 cc96bb7a8; cloud tables on lane/l3pop fcf710c02): planted bugs 16/17 detected + S3407 declared, cloud mech GREEN; cloud axes RED = stale D3-FLOOR pin (lane/l3axtri, class b, re-pin owed); re-time queued for 01:00 11-22; lands after both, rebased on U2, at abi 111
@@ -1147,6 +1147,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [L1-COUNTED-LOOK] STATE:not-started — a counted repeat inside a lookahead body states no item terms (`a{20}(?=b{20})`)
+  filed: 2026-12-01 manager (lane l2build's report: an L1 limit, not L2's)
+  status (2026-12-01): filed; no measured need; L2 landed without it
+  next: a census row when a bench or corpus pattern shows the loss
+  refs: docs/dev/lanes/l2build_report.md; docs/design/span_arms.md §14 (L1); [REQ-LOOKAROUND]
 - [DFA-GRAPH-OUT] STATE:not-started — the DFA graph as a pcrec output later realizers (SIMD DFA engines, GPU) can take
   filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
   status (2026-12-01): unscheduled; a requirement on [GRAPH-FORM]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [GRAPH-FORM] U2's code round checks it
@@ -2499,6 +2504,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a corpus or bench pattern with a nested lookbehind whose guard reaches past the widest single lookbehind
   refs: docs/dev/reviews/2026-11-20-r65-l3feat.md I; src/facts/facts_derive.h `ReqWalkParams.lb_bytes`
   `lb_bytes` follows PCRE2's max_lookbehind (a max over nesting) while the walk's guard sums, so `(?<=(?<=x)a)b` (true run `xab` at -2) is declined; the design's §5.5 says why the cap exists before it moves.
+- [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
+  filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
+  status (2026-12-01): BOONIES. Manager's judgment: little value today: a caller-reported labelled span IS a capture (named captures exist); the no-capture readers (callout/span-helper names, WHY text, facts listing) are naming-only, none measured; pcrec-only syntax (PCRE2 has none)
+  trigger: the first pcrec-proper reader that needs a name without a capture slot (a region-naming span helper; a no-captures mode reporting labelled spans)
+  refs: [REGEX-BOOL-OPS]; [COND-FAMILY]; D26 floor addendum; [SPAN-HELPERS]
+- [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
+  filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
+  status (2026-12-01): BOONIES, an idea; nothing asked. The mechanism exists once [GRAPH-FORM] U7 (`A_BOOL`) lands; the open part is the syntax (no PCRE2 spelling) and the label-only group `(?<:x>...)` the predicate manager may route here
+  next: none until the owner raises it
+  refs: [GRAPH-FORM] U7; D196 add. 2 (mechanism untethered from syntax); [COND-FAMILY]
 - [RUN-LOWINFO-HEAD] STATE:not-started — run's head position is a low-information class tail (`\w+`) after rule (1)
   filed: 2026-11-15 manager (review 2026-11-15 r1 posts2 EMITTED-1, NOTED; filed by lane fixposts2)
   status (2026-11-15): NOTED, unmeasured (a suspected speed cost, very low); the answer is sound and the scan byte is unchanged.
