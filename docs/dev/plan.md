@@ -91,7 +91,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): design rev 3 merged bc3fca12a (r133 + r134 applied; model 3,994,499 cases 0 wrong at every machine entry); light re-checks r135 (main) and r136 (predicate)
+  status (2026-12-01): rev 3 re-checked: r135 (main) READY U1-U3 with text fixes; r136 (predicate) one answer-level item (K1); rev 4 text lane graphdesign5, then the predicate seam check, then the owner's build go
   waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
   next: the design (node + checker product + tag edges designed together; case mark designed, built later); predicate manager reviews it (P-53); design critic round; build go
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
