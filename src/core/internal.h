@@ -8085,6 +8085,38 @@ bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
  * optional machine is well-formed rather than corrupt on the way out. */
 enum { PCREC_DFA_DEAD = -1 };
 
+/* [DFA-MIN-FAST] PR-1 THE PARTITION-REFINEMENT PRIMITIVE (src/ir/partition.c;
+ * docs/design/min_fast.md §"The primitive", contract clauses (a)-(e) in the
+ * file's header). A refinable partition of the elements 0..n-1 over
+ * `pcrec_partition_words(n)` ints the caller owns. Invariant: no block is
+ * empty, so nb <= n. */
+typedef struct {
+    int  n, nb;          /* elements; blocks in use */
+    int *elem, *loc;     /* elements grouped by block; each element's position */
+    int *blk;            /* each element's block */
+    int *first, *past;   /* each block's [first, past) range in elem */
+    int *nmark, *touched; int ntouched;   /* marks per block; blocks with marks */
+} PcrecPartition;
+
+size_t pcrec_partition_words(int n);   /* ints of storage for n elements AND n blocks */
+void   pcrec_partition_init(PcrecPartition *p, int n, int *storage);   /* one block */
+void   pcrec_partition_mark(PcrecPartition *p, int e);   /* IDEMPOTENT until the next split */
+void   pcrec_partition_split(PcrecPartition *p);
+void   pcrec_partition_refine_by(PcrecPartition *p, const int *members, int k);   /* mark all, split */
+int    pcrec_partition_canon(const PcrecPartition *p, int *out);   /* blocks ranked by LOWEST element; returns the count */
+
+/* The coarsest partition of 0..n-1 that refines `init` and is stable under
+ * the labelled PARTIAL function given as m transitions (tail, label, head);
+ * labels are opaque ints 0..nlabel-1 the caller interns, an unused one makes
+ * no cord. Its RESULT assumes at most one transition per (tail, label); any
+ * input is memory-safe. Writes the canonical numbering; allocates from `sc`,
+ * the caller's innermost open scope. */
+typedef struct {
+    int n;  const int *init;  int ninit;   /* initial block of each element, 0..ninit-1 */
+    int m;  const int *tail, *label, *head;  int nlabel;
+} PcrecRefineIn;
+int pcrec_refine_coarsest(Scope *sc, const PcrecRefineIn *in, int *block_of);
+
 
 /* ---- opt -- defined under src/opt/ ----------------------------------*/
 
