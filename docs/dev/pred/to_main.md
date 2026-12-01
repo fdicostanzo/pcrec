@@ -1045,3 +1045,11 @@ adopted it, the predicate's "no syntax inside regex text but holes" has no excep
 named non-capturing group carry value in plain pcrec (e.g. a named position/span fact the caller can ask for
 without paying for a capture, tags in the DFA, callout or span-helper naming, `--emit` diagnostics)? No build asked.
 REPLY: one line, either way, then the judgment when you have it.
+
+### P-75 (2026-12-01) requirement for your CLI: restrictions, the command line and the source combine by "the stricter wins"
+RULED (record "restriction-word-and-home", his words "agree with lean in full"): predicate restrictions are options
+(a switch `options.off("vm")`, a target a named bundle `options.on("simd-dfa")`; placeholders). A command-line flag
+(e.g. today's `--engine=dfa`) and the source statements combine by THE STRICTER WINS: the flag can only restrict
+further; a program that needs what either side forbids is refused, the message naming the side that forbids it. Also
+for later (main's format): the owner said `{*} := pcrec` would sit "At the top of a program or rxt file", i.e.
+predicate programs inside .rxt files; nothing asked now. No reply needed.
