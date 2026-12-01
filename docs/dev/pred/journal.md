@@ -1561,3 +1561,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - vm-scope: WIDE (record entry "vm-scope: wide"): the program specifies whether it may compile into the VM; the
   default (not allowed) is his lean, held loosely. Not folded: next fold moves vm-engine to category 2 for the
   predicate side (manager's reading 1). Next question: size-policy.
+- size-policy answered (record "size-policy answered by its motivation"): the restriction mechanism is set 1;
+  restriction by TARGET (SIMD/GPU DFA) a proposal; my silent-lockstep lean not adopted. P-57 to main (vm-scope +
+  size-policy; answers r123 N4). Next: unused-definition-error.
