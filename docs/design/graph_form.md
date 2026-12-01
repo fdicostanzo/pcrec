@@ -660,7 +660,7 @@ Each pair below is a second or third member of a family "In one page" already un
 | S6/PR-2: action record, evidence type, chosen row on the node; product and VM-checker admission; byte-expressibility owner; E2 | 2.1; the walk stays at the port for U1-U3, PR-2 fires at U4; byte-expressibility stays the table's (`ctx-node`), the island's per-pattern answer stays in `analyses[]`; E2 a ROW (RULED) | 2.1, 2.2, 6.4 |
 | S7: mask per row; un-discharge on overflow | `engine_answer_rows[]` per node + `analyses[]` per pattern, combining rule stated; one VM_ONLY source; no un-discharge (D67 trigger not met) | 2.3 |
 | S9: component slot and kinds; per-edge marks in the product; memo key; payload slot; obligation component | the payload member table + `gchk` (projected) + `adist`; `N_CLASS.mark` from U2; memo bypass for checker builds, key join for the rest; obligation rules as direction-columned tables | 3.2, 3.4 |
-| S10/PR-1: algorithm; alphabet refiners one primitive; op-list input | [DFA-MIN-FAST]'s (GO; input contract handed to it); a fourth `refine_by` call kind; op lists are the refinement's input | 3.5, Part 4 |
+| S10/PR-1: algorithm; alphabet refiners one primitive; op-list input | [DFA-MIN-FAST]'s (GO; input contract handed to it: every emitted per-state column in `init` or a label, the RESOLVE twin the labelled transition `SW`, every start column a remapped root [r129 A1, A3, D3]); a fourth `refine_by` call kind; op lists are the refinement's input | 3.2 item 5, 3.5, 3.9, Part 4 |
 | the automaton type | functions over today's `Dfa`; checkers are minimized `Dfa`s (doubled alphabet under a live closure); [AUTOMATON-KIT]'s plain automaton NOT needed by U1-U4 | 3.3, 7.4 |
 | S12: which never-match layer the tool calls | the machine layer on a reachable product; the fact stays one | 3.8, 7.4 |
 | S13/S26: roles and requests of a checker entry; add. 4 for the product; one rung | only the VM-host row stores; priming runs the product's joint stepping, so DFA-host checkers are no machine (FAMILY-3 holds); one lowering per artifact; no new rung | 3.1, 3.3, 3.6, 3.7 |
@@ -672,7 +672,7 @@ Each pair below is a second or third member of a family "In one page" already un
 | S22/S23: `--compare` spelling; deny rows public or internal | `--compare`: the tool's unit ([IFACE-PUSH]); the product deny internal unless a slower cell is found (D195) | 6.3, 7.4 |
 | S24: front end layer, formability call, contract, text form | interface: the restriction input, operand-context formability on every definition, the mark origins, the modes | 7.2 |
 | Unicode alphabet; case closure under UTF-8 | byte classes plus the checker's byte sets (no island for a lookaround body); BYTE reach columns; the orbit beyond ASCII REQ-OPEN | 2.1, 5.4 |
-| the tests | libpcre2 + forced VM three-way, the D27 corpus and a new D27 author (reverse-pass, nonzero-startpos), andspike's oracle for `A_BOOL`, the literal model for the rules | standing question 2, 6.3, units |
+| the tests | libpcre2 + forced VM three-way, the D27 corpus and a new D27 author (reverse-pass, nonzero-startpos), a separate D27 classifier author for 6.2 [r129 D14], andspike's oracle for `A_BOOL`, the literal model for the rules and `gfmin.py` for the minimized machines (M2-0..M2-3), 3.11's per-family CPU/count witnesses | standing question 2, 3.11, 6.3, units |
 
 ## Open questions for the owner (also in the lane report)
 
