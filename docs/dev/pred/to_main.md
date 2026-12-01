@@ -893,3 +893,8 @@ the WHOLE loaded library (his lean); the level/restriction check (VM etc.) only 
   structure: when your graph-form design or a later engine note names where a restriction is checked, please allow it
   per section (a search section restricted to a pure DFA over-approximation, the finalizer allowed the VM). No action
   asked now.
+
+### P-60 (2026-12-01) correction to P-59
+The owner: "Those were my names." "candidate search", "prematch", "finalizer" are his placeholder names, not pcrec
+terms; P-59's "the sections are your D156 LOCATE x FINISH structure" is my unchecked reading, not a fact. The request
+stands: leave room for a restriction per section of the artifact, however the sections end up drawn.

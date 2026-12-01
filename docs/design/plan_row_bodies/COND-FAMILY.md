@@ -14049,3 +14049,11 @@ whose full meaning needs the VM (a backreference) still put its search on a pure
 over-approximation for the search sections: today's pcrec does the same in software (D156 LOCATE x FINISH:
 locate_finish.md); (4) vm-scope's "the program specifies" then reads per section. Main's: the sections are pcrec's
 artifact structure (locate/finish, D156), so how a section names its target is an architecture question for main.
+
+### 2026-12-01 OWNER — correction to the per-section idea: the section names are his
+tags: parked/ideas/capability-optins
+His words, verbatim: "Those were my names."
+Class: OBSERVATION (a correction). "candidate search", "prematch" and "finalizer" are HIS names (placeholders,
+D193 addendum 4), not pcrec's terms. The previous entry's "The sections are pcrec's artifact structure (locate/finish,
+D156)" is WITHDRAWN as a statement of fact; it stands only as the manager's reading that his three sections may map
+onto pcrec's split, unchecked.
