@@ -13797,3 +13797,16 @@ predicate language need to be integrated into the pcrec compiler such that they 
 not merely exist to server the predicate component. for instance the dfa capture work, the intermediate form work,
 the set manipulation, etc all can benefit the pcrec compiler through better optimizations or added features."
 Class: PROPOSAL (a direction for the work; the sort itself is not yet ruled). Not a build go.
+
+### 2026-11-30 OWNER RULING — first-set-test: decompose features into building blocks; group the blocks; the dependency tree gives phases
+tags: core/principles/all-dfa core/filters/and core/holes/resolve
+Asked: first-set-test, (a) structural vs (b) target programs closed under (a). His words, verbatim: "1. we may not
+want to entirely place a piece inside or outside the core as it may be there partly. perhaps we should first look
+at the language and break it down to the building blocks for each feature. then group those building blocks into
+the core, etc. those building blocks will then depend on each other. within the core, there will be a dependency
+tree that creates phases. whatever pieces depend on nothing else but are themselves depended upon become the first
+candidates."
+Class: RULING on the method (answers first-set-test with a third option: neither (a) nor (b)). The manager's
+reading: the unit of sorting is the BUILDING BLOCK, not the document piece; a piece may be split across categories;
+the categories (proposal-to-proceed) apply to blocks; the core's phases come from its dependency order; phase 1 =
+blocks that depend on nothing and are depended upon. The grouping itself is NOT ruled: a lane proposes, he rules.
