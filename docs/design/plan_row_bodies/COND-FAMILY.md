@@ -13843,3 +13843,19 @@ tags: core/holes/resolve
 His words, verbatim: "explict case category: i don't understand the distinction and motivations behind them"
 Class: QUESTION (no ruling). The manager re-explains with examples (hand-worked from the rulings one-scope-rule,
 case-flag-by-spelling, resolve-then-insert; not run).
+
+### 2026-11-30 OWNER, to MAIN (relayed in M-4): a REQUEST on the graph form, and two answers
+tags: core/principles/all-dfa core/filters/and
+Source: docs/dev/pred/from_main.md M-4 (main's verbatim relay). His words to main, verbatim: "the reset happened. i
+want to proceed but i want you to look at it from your perspective before design. 1. is it new or modification to
+existing? 2. what would you want out of it? how can this form help us in our existing compiling, optimization,
+work? how might it help the features we are looking to build like dfa capture, etc? i want the features that we are
+looking at for predicate work to also benefit pcrec where at all possible and be integral to its process and not
+bolted on. also, given the work predicate is talking about, what is the order of changes to pcrec main? is this the
+right time to look at this or should it be later? predicate was looking at it primarily around dfa but it also
+needs to handle nfa/vm work. anyway, consider all these things first and get back to me"
+His answers to main (RULINGS, asked there): "graph-arch-start: yes. lookaround-pause: yes".
+Class: REQUEST to main + two RULINGS on main's questions. Main's framing (its readings): the form is today's AST
+widened; it lowers to both engines; evaluating `&` is a lowering choice. The manager notes the collision main
+named: case-flag-by-spelling ruled "`&` and `~` are evaluated where written"; main's note will name it, and any
+owner question comes through main.
