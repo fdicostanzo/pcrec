@@ -14238,3 +14238,14 @@ it leaves rx text: either it becomes a pcrec-proper extension (main's), or the p
 is to the expression level"), or a hole form; to be ASKED (label-only-group-home). (2) The backreference-name hole
 `/\k<${n}>/` is a hole, so it is allowed under the group-name hole's rule (one name, compile time). (3) The trailing
 flags `/.../i` are outside the slashes and not decided by this ruling (asked separately, trailing-literal-flags).
+
+### 2026-12-01 OWNER RULING — label-only-group-home: the label-only group STAYS; better if it had value in pcrec proper
+tags: core/labels/label-only-group core/patterns/literals
+Asked (as the consequence of rx-text-boundary's refinement): where the label-only group `(?<:x>...)` goes (pcrec
+proper; outside the slashes as `[x = A]`; a hole form). His words, verbatim: "And label only groups can stay. Not sure
+if those have value in pcrec proper or not. Would be good if they did."
+Class: RULING (it stays in rx text) with a LEAN/hope (that it has value in pcrec proper). The manager's reading (told):
+until pcrec proper adopts it, it is the ONE named exception to "the predicate adds no syntax inside rx text other than
+holes", stated as such in the syntax summary (his request: exceptions must be known); if main adopts a label-only
+(named, non-capturing) group as pcrec-proper syntax, the exception disappears and the predicate's rule holds with no
+asterisk. Routed to main: does it have value in pcrec proper? (P-74.) The spelling `(?<:x>...)` stays a placeholder.

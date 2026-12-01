@@ -1037,3 +1037,11 @@ label-only group `(?<:x>...)` (his earlier proposal, under construction, written
 syntax in rx text, so it moves out: as a pcrec-proper extension (yours) or spelled outside the slashes; I will ask
 him which and tell you. graph_form.md: any mention of an `&` switch inside regex text (r117 flag-over-text-and) is
 moot on the predicate side.
+
+### P-74 (2026-12-01) question for you: a label-only group in pcrec proper?
+The owner kept the label-only group `(?<:x>...)` (a group that sets a named label, never a capture) in predicate
+literals, and said: "Not sure if those have value in pcrec proper or not. Would be good if they did." If pcrec proper
+adopted it, the predicate's "no syntax inside regex text but holes" has no exception. Your judgment, for him: would a
+named non-capturing group carry value in plain pcrec (e.g. a named position/span fact the caller can ask for
+without paying for a capture, tags in the DFA, callout or span-helper naming, `--emit` diagnostics)? No build asked.
+REPLY: one line, either way, then the judgment when you have it.
