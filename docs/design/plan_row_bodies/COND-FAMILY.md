@@ -14365,3 +14365,23 @@ effects and bindings. (4) A forgotten `;` still parses the surprising way when t
 (`x := f` then `[a = B] | C` is one binding and no result): the manager proposes a warning on a binding whose
 expression continues onto a line beginning with `(`, `[` or `{`; TO CONFIRM. Example (spellings placeholders):
 `${ d := /\d/ ; d SEQ "-" SEQ d }`.
+
+### 2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`
+tags: core/operators/statements core/holes/insert
+Asked: forgotten-semicolon-warning (a warning on a binding whose expression continues onto a line starting with `(`,
+`[` or `{`; witness `x := f` then `[a = B] | C`, one binding, no result). His words, verbatim: "forgotten-semicolon-
+warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding.
+I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not
+sure what that would be)"
+Class: RULING (agree, reshaped) + PROPOSAL (the name `return`, his placeholder: "Not sure what that would be").
+Ruled: in a PROGRAM the witness is simply one binding (`x := f[a = B] | C`), as written; no line-start warning. In a
+HOLE, the same slip leaves a hole with no result, and THAT is the diagnostic. A program has NO bare result
+expression: where a program has a final pattern, it states it explicitly with a call `return(A)` (spelling a
+placeholder). Supersedes the manager's readings (2) and (3) of statement-end (a program "may end in a result"; `;`
+between an effect and a result): a program's result is the `return(..)` effect, a hole's is its final expression
+after `;` (reading (1) of statement-end, for holes: stands, matching this answer).
+The manager's readings (to test or tell): (a) a hole with no result has nothing to insert, so the diagnostic is a
+compile ERROR (his "warning" read as "the diagnostic"; TO TELL); (b) `return(..)` is an effect (a call standing
+alone), at most one per program, legal anywhere a statement is; whether it may appear inside a hole is no (a hole's
+result is its final expression); (c) the CLI/compile entry compiles the `return` pattern when present, otherwise an
+exported name chosen by an option (main's); (d) the name joins the built-ins namespace proposal (`pcrec.return`).
