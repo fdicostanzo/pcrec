@@ -1556,3 +1556,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   owner). Main ACCEPTED graph_form_arch.md at rev 2 (main 7a172e979); the design step needs Frank's go; main asks
   him lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text. Mine: vm-scope, size-policy (with
   the cap behaviour), unused-definition-error.
+
+## 2026-12-01 — owner back; vm-scope ruled
+- vm-scope: WIDE (record entry "vm-scope: wide"): the program specifies whether it may compile into the VM; the
+  default (not allowed) is his lean, held loosely. Not folded: next fold moves vm-engine to category 2 for the
+  predicate side (manager's reading 1). Next question: size-policy.

@@ -13951,3 +13951,23 @@ reaches `file` edges as it reaches `open` ones; only `own` edges (an explicit fl
 (told to the owner 2026-11-30: `/(?-i)${A}/`, A written under `@options(i)`, `ABC` FAILS). This matches the
 spike's place walk ("visits every `open` or `file` edge"). Category 2 by explicit-case-category. To be TOLD to the
 owner as a reading.
+
+### 2026-12-01 OWNER RULING — vm-scope: wide; whether a program may compile into the VM is SPECIFIED by the program
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: vm-scope (did first-build-engine (b)'s "the VM an opt-in" mean the VM engine itself, inside a predicate
+program (wide), or only the VM running a checker over a span (narrow); a middle ground offered: regex text keeps
+PCRE's reach to the VM, the language's own forms stay DFA unless opted in). Example `/(\w)\1/` on `aa bb cd ee`:
+answers the same under both readings (run, python `re`: WHOLE `aa` holds, `cd` fails; SEARCHED `aa` at 0; FIND-ALL
+`aa` at 0, `bb` at 3, `ee` at 9); only whether it compiles differs. His words, verbatim: "Vm scope: wide. The idea is
+that you can specify whether to allow compiles into vm or not. By default, any option or compile that needed the vm
+would error instead. Then you could choose to option it in and make that available.
+I could see the option working the other way, being vm permissive by default. The key is that it can be specified"
+Class: RULING (wide). Ruled: inside a predicate program, compiling into the VM is a SPECIFIED choice of the program;
+the VM engine itself (not only the span checker) is governed by it; plain PCRE outside the language unchanged. His
+stated default: VM not allowed (anything needing it is a compile error until opted in); he holds the default's
+direction loosely ("I could see the option working the other way"), so the DEFAULT is a LEAN, not ruled; the
+specifiability is the ruling. The manager's readings (to test at the next fold): (1) vm-engine leaves predicate set 1
+for category 2 (the opt-in a unit added later), vm-checker-call stays with it; (2) the 2026-11-14 capability-levels
+lean (`vm` an independent opt-in) is confirmed for the VM half; its spelling stays parked
+(parked/ideas/capability-optins); (3) size-policy's cap behaviour reads this: without the opt-in an overflow cannot
+fall back to the VM.
