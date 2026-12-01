@@ -14426,3 +14426,19 @@ English/French/Spanish/German spellings; `lastindex` stands for `.index`): WHOLE
 -> `März` at 0 index 3, `octubre` at 6 index 10, `Dec` at 15 index 12; FIND-ALL `mars juillet Juni dic` (the matches
 whose index is <= 6, filtered after matching) -> `mars` at 0 index 3, `Jun` at 13 index 6 (the `Juni` text
 matched only `Jun`, because `June?` comes first in its element).
+
+### 2026-12-01 OWNER OBSERVATION — the month map: "Same thing"; position-only mapping is a limitation, taken up unscheduled
+tags: core/values/metadata lib/modifiers/month-numbered
+His words, verbatim: "Same thing.  If you wrapped it properly, it could be used like an isodate for leap year or day
+of week conditions.
+It's not a general mapping though and requires data be structured in just that way. I'm fine with that for now but
+it's a limitation to be taken up unscheduled"
+Class: OBSERVATION (his solution is the manager's: position via `.index`) + a direction: the limitation (a map yields
+only its element's POSITION, so data must be laid out in that order; no general pattern-to-value mapping) is to be
+PARKED, unscheduled. To park at the next fold (parked.md piece + details entry; the manager's wording): "general
+value mapping": a map element carries an arbitrary value, not only its position; trigger: a use whose values are
+not 1..n in a usable order (e.g. names to non-contiguous codes). With it, the manager's open item "value capture"
+(handing a computed value such as `month.index` to the caller; main's API) is parked beside it, trigger: a caller
+needing a value that is not the matched text. "Wrapped properly" (a module whose month member yields the number, so
+the date conditions such as leap year and day of week take it as isodate's does) is the manager's reading of his
+use, consistent with the documents.
