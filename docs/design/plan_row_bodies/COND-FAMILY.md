@@ -14677,3 +14677,15 @@ the PCRE quantifiers at the language level; arithmetic is calls in the standard 
 `${math.add($y, 1)}`, `\d + 1` becomes `math.add(\d, 1)` written with the rx in a literal; the comparisons (`<5`)
 stay. On (2): `[ ]` was ruled the same day identical to `( )` with a variation reserved; arithmetic inside `[ ]`
 would take quantifiers away inside the customary label brackets (`[x = /a/+]`); to PARK with that conflict noted.
+
+### 2026-12-01 OWNER RULING — plus-quantifier-or-addition: confirm (quantifiers only; arithmetic as `math.*` calls; the bracket-math idea parked)
+tags: core/patterns/quantifiers core/values/arithmetic core/arrays/lift
+Asked (to confirm, as put): `+`, `*` and `?` are only PCRE's quantifiers at the language level; all arithmetic is
+calls in the standard module (`math.add`, `math.sub`, `math.mul`, `math.mod`, inside `pcrec`); binary `-` and `%` go
+too; `${$y + 1}` becomes `${math.add($y, 1)}`, `\d + 1` becomes `math.add(/\d/, 1)`; the comparisons stay; then
+`rx.digit+1` is "digits, then 1"; the `[ ]` math idea parked with its conflict (`[x = /a/+]`). His words, verbatim:
+"plus-quantifier-or-addition: confirm"
+Class: RULING. Supersedes "binary `+` is addition" (core/patterns/quantifiers) and the next-token rule; the
+arithmetic meanings (core/values/arithmetic, the one number domain) stand, respelled as calls. To park at the fold:
+"bracket math" (his idea: `[ ]` delimits arithmetic syntax, like shell), trigger: arithmetic common enough that calls
+feel heavy; the conflict with `[ ]` as the customary label brackets noted.
