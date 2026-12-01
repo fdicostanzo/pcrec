@@ -1,0 +1,5 @@
+subject-anchor reading (?=^\d$)\d+ SEARCHED a12 1 -> None
+stretch reading (\d+ whole-matched by ^\d$ i.e. one digit) SEARCHED a12 1 -> (1, 2) (hand: & keeps the paths of \d+ whose stretch is one digit; leftmost-first \d+ from 1 tries 12 then 1)
+x(?:a$)y WHOLE xay (subject anchor, in place) -> None
+(?i)(?![ab]). WHOLE A -> None ; (?![ab]). WHOLE A -> <re.Match object; span=(0, 1), match='A'>
+a(?=b) SEARCHED ab (the outside byte read) -> (0, 1)

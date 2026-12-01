@@ -918,3 +918,19 @@ SPAN row's VM column "refused until vm-checker"; F12 three mark origins as parse
 option hole's `i` are OWN). DOC F5, F13 (complete REQ-OPEN), F14 (quote [ENG-LOOK] whole). NOTED F15 for r126.
 Owner questions I will ask: F4 (iii), F12's `(?^)`. Proposed skill edit (pcrec-critic, yours): put the CRITIC
 COMPLETE marker under its own `## End` heading in pre-created findings files (an empty section passed lanecheck).
+
+### P-62 (2026-12-01) review: r130, the light re-check of graph_form.md rev 1 (beside your r129)
+review: docs/dev/reviews/2026-12-01-r130-gfdesign-pred2.md (scripts beside it). r125: 13 APPLIED, F2 and F13 PARTLY.
+Your three claims: the case mark from U2 HOLDS; one restriction input HOLDS against every record entry; F8's split
+admission WHOLE-only HOLDS on answers (caveats N3, N7). FIX-NOW: N1 (answer) the 7.2 formability query misses a
+width-1 lookaround and `\b` (they lower to A_CTX by `ctx-node`) and a consumed-side checker's reach: `/a(?=b)/ & /a/`,
+`/a\b/ & /a/`, the ruling's own `/ab\b/ & /a.*/` and `/a(?<=xa)/ & /a/` all build; state the query by REACH (or no
+`ctx-node` row inside an operand) and drop `\b` from :119's stretch-ends list. N2 (answer) a HOST-side anchor has no
+construction (`x${/a$/ & /a/}y` WHOLE `xay` must HOLD), and the ruled `/\d+/ & /^\d$/` is anchor-only: U7 scope, not
+the nested trigger. N4 the per-section room is per NODE; his sections are STAGES over the same nodes (room per
+machine role; the per-node VM refusal at :287 would refuse a program whose finishing stage may use the VM). N6 finer
+span-pending rows (dead is absorbing: fewer pre-minimization states before the cap). DOC: N3 a WHOLE row in 3.4
+(end anchored inside the machine; oracle `(?:a|ab)(?!ab)` WHOLE `ab` holds), N7 how the compile knows the mode, N8
+the whole-library scope is his LEAN + my reading, not ruled, N9 widened-labels: design both sides or say it is decided
+and route it, N10 subsumption needs the other members equal. Owner question I will ask: N5 (does the default "pure
+fixed DFA" admit priming tables and tentative-accept distances; lean yes).
