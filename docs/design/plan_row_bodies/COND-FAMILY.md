@@ -14146,3 +14146,20 @@ equal sets get equal marks whatever the spelling. His words, verbatim: "case-fre
 Class: RULING. Consequence (witness, r125): `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB` HOLDS. The sets are the engine's
 own (PCRE2's case folding in the mode in force: `[a-zA-Z]` is `open` in ASCII mode, `own` under Unicode folding).
 Category 2 (explicit-case-category).
+
+### 2026-12-01 OWNER RULING — paren-caret-mark: `own` (as `(?-i)`), because PCRE does so; and an observation: no way to say "open"
+tags: core/holes/flags core/principles/pcre-default
+Asked: paren-caret-mark (which case mark the edges after PCRE's `(?^)` reset carry inside a predicate program: `own`,
+as `(?-i)`, or `open`; lean `own`). RUN (libpcre2, the installed library): `(?^)ab` with the CASELESS compile option
+on `AB`: WHOLE fails, SEARCHED none, FIND-ALL none (`ab` with CASELESS holds); `(?i)(?^)ab` on `AB` fails;
+`(?i)a(?^)b`: `Ab` holds, `AB` fails, FIND-ALL on `Ab aB AB ab` gives `Ab` at 0 and `ab` at 9. His words, verbatim:
+"paren-caret-mark: I agree own. Only because pcre does that honestly. Otherwise I'd say open. Now there is no way to
+say open and two ways to say case sensitive"
+Class: RULING (`own`, exactly as `(?-i)`; the set rule of case-free-class-mark applies). Reason given: PCRE's own
+behaviour (the reset beats the compile option), not preference ("Otherwise I'd say open"). OBSERVATION: inside a
+pattern there is no spelling for "open" (unset), and two for case-sensitive (`(?-i)`, `(?^)`). The manager's
+reading (told; to test): at the LANGUAGE level "open" is reachable by not writing a flag, since a `/.../` literal
+inherits no flags ("No inherited flags" for literals), so a pattern needing open after a fixed part can be written as
+two literals concatenated (e.g. `/(?-i)a/` then `/b/`, juxtaposition; spelling a placeholder); what is missing is
+"back to open" WITHIN one literal: an IDEA for parked.md (trigger: the first program that needs it in one literal).
+Category 2 (explicit-case-category).

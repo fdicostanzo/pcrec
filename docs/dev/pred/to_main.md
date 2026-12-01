@@ -1010,3 +1010,9 @@ RULED: under an inline flag an edge is `own` only if the flag CHANGES ITS SET (i
 requirement: "If I spell match all characters a different way do I get different behavior"). So 5.1's writer marks
 `.`, `\d`, `\w`, `[aA]` (and `[a-zA-Z]` in ASCII mode) `open`, `a`, `[a-z]` `own`. Witness: `/(?i)${/(?-i)a./ &
 /ab/}/` WHOLE `aB` HOLDS. Category 2.
+
+### P-70 (2026-12-01) ruling for you: paren-caret-mark (graph_form's PLAN question, r125 F12)
+RULED: edges after PCRE's `(?^)` reset carry `own`, exactly as `(?-i)` (the case-free-class set rule applies), because
+PCRE's reset beats even the CASELESS compile option (run on libpcre2: `(?^)ab` with CASELESS fails on `AB`). His
+observation: inside a pattern there is no way to say "open" and two ways to say case-sensitive; parked as an idea on
+the predicate side. Category 2.
