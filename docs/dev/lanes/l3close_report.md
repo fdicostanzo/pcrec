@@ -3,6 +3,7 @@
 OWED: none. STOPPED at step 2 by the premise rule: the re-pin and the green cloud verdicts already exist on main; nothing left to pin or dispatch.
 
 ## STATE AT HANDOFF
+OWED: none
 Branch lane/l3close cut from main bcfd4fc7d. Premise test passed (d92d672be resolves, ABI_EXPECT=112). Rulings file empty at every re-read (no R-n applied). Only this report and its history-index line are committed; no src/, cli/, lib/ or memfn/src/ edit, no pin edit. Scratch: /var/tmp/pcrec-pcrec/scratch/l3close/ (d3check.log).
 
 ## MECH RED TRIAGE
