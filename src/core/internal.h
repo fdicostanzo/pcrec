@@ -4222,8 +4222,8 @@ struct Ctx {
      * presence of a `(`. Seeded from PCREC_NO_CAPTURES at compile entry and
      * read at exactly one place, p_group_body's capturing-`(` hook, which is
      * what makes "--no-captures reproduces today's AST" true by construction
-     * rather than by a later erasure pass. Cleared for pcrec_count_groups and
-     * the syntax-query surfaces, which never emit. */
+     * rather than by a later erasure pass. Cleared for pcrec_count_groups'
+     * describe stop and the syntax-query surfaces, which never emit. */
     bool                 want_caps;
     /* [M4.5c] Produce the emitted-program listing alongside the artifact
      * (DD-8's `--emit-ir`). A QUERY, not a generation axis: it changes what
@@ -4608,7 +4608,8 @@ struct Ctx {
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
      * (PCREC_PREFIX_PLACEHOLDER) on every emitting compile; this is what
      * `pcrec_sb_render_prefix` and `pcrec_ctx_fail`'s message render put
-     * back. NULL on a compile that emits nothing (`pcrec_count_groups`). */
+     * back. The default options' prefix on the describe route
+     * (`pcrec_count_groups`), which renders nothing. */
     const char          *user_prefix;
     /* [EMIT-ENTRIES] the driver-tier emission input (PcrecEmitIn above), or
      * NULL: the default request. Read only through `pcrec_entry_linkage`. */
@@ -9542,10 +9543,14 @@ int pcrec_dfa_ncaps(Ctx *cx);
 extern _Thread_local const CompConj *pcrec_comp_reading;
 #endif
 
-/* src/core/compile.c — parse-only: the running capture count's end-of-parse
- * value (§18.1; the CLI's --count-groups channel), or -1 with `err` filled
- * on the same refusal pcrec_compile would give. Internal, like the dumps. */
-int pcrec_count_groups(const char *pattern, pcrec_error *err);
+/* src/core/compile.c — the describe route: the running capture count
+ * (§18.1; the CLI's --count-groups channel), or -1 with `err` filled on the
+ * same refusal pcrec_compile would give — by construction since
+ * [VLOOKBEHIND] stage 2, which drives the compile's passes through
+ * `pcrec_postresolve` and emits nothing. `features` is the caller's resolved
+ * spec (NULL: the empty mask). Internal, like the dumps. */
+int pcrec_count_groups(const char *pattern, const char *features,
+                       pcrec_error *err);
 
 /* src/core/compile.c — THE PIPELINE DRIVER'S ONE EXPORTED FACE. `compile.c`
  * holds the tree's only compile `setjmp` and one `static compile_driver`

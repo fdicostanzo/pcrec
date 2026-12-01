@@ -3312,7 +3312,10 @@ static int cli_dispatch(CliState st)
             return 1;
         }
         pcrec_error err;
-        int n = pcrec_count_groups(pattern, &err);
+        /* [VLOOKBEHIND] stage 2: the resolved gate is HANDED OVER (the
+         * route drives the compile's front half, which reads only
+         * `opt.features`, never the global installed above). */
+        int n = pcrec_count_groups(pattern, opt.features, &err);
         if (n < 0) {
             cli_err("%s (pattern offset %zu)", err.msg, err.pos);
             return 1;

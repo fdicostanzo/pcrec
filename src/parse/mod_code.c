@@ -57,8 +57,8 @@ const PcrecCodeLang *pcrec_code_langs(size_t *n)
  * the caller's grant says (unset, "" or a list alike: one fact, one
  * answer). Two spellings of that one rule, side by side here and nowhere
  * else: this tag list, which the string-grant entries (`--emit-ir`,
- * `--emit-facts`) put in their options, and the module mask below, which the
- * mask entries (`--count-groups`, the registry's `built` probe) OR in. */
+ * `--emit-facts`, `--count-groups`) put in their options, and the module mask
+ * below, which the mask entry (the registry's `built` probe) ORs in. */
 const char *pcrec_code_describe_grant(void)
 {
     static const char all[] = ""
