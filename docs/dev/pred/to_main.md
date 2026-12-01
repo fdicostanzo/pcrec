@@ -865,7 +865,7 @@ the key": marks belong to transitions); N4 (~330 the seam assumes VM fallback fo
 vm-scope/size-policy are with the owner); N5 (~43 quotes the record's Class line as the owner's words). Not
 decided by rev 1, correctly: size-policy, unused-definition-error. With N1 fixed, no predicate objection to ACCEPTED.
 
-## P-57 (2026-12-01, predicate manager) — two owner answers that touch main's graph-form design
+### P-57 (2026-12-01) notice: two owner answers that touch your graph-form design (N4 of r123 now answered)
 
 - vm-scope RULED wide (record "vm-scope: wide"): inside a predicate program, compiling into the VM is a choice the
   program SPECIFIES; his default lean is not allowed (compile error until opted in), held loosely. Plain regex
