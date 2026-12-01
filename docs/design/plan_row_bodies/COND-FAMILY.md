@@ -14639,3 +14639,13 @@ The manager's readings (TO TELL): (a) his `(*) := pcrec` is read in the braces s
 `warn.*` and `options.*`, the counting family, `assert`, `range`, `return`) lives in `pcrec`, and `pcrec` is the one
 predeclared name, so no word is reserved; without the import a program writes `pcrec.some(..)`; (c) "or rxt file":
 predicate programs inside pcrec's .rxt test files are main's format question, relayed.
+
+### 2026-12-01 OWNER RULING — zero-width-family-spelling: agree with lean (`peek` dropped; lookahead the operator `^A`/`!^A` only; atomic a name, lookbehind rx text, the stated exceptions)
+tags: lib/control/peek core/patterns/lookaround/ahead core/filters/family lib/control/atomic core/patterns/atomic
+Asked (r138 S-40): lookahead one spelling, `^A` and `!^A`; `peek` dropped (to reach its labels by a name, label it:
+`[p = ^A]`, read `p.d`); atomic (`atomic(X)`, a name) and lookbehind (rx text only, "Lookbehind gets no operator for
+now") stated as the family's two exceptions, each given an operator only when a use appears; alternative names only
+(reopens the not/complement/lookahead ruling). Example quoted from the documents' runs: `peek(/(?<d>\d)/) ... /\d\d/`,
+the same as `^/(?<d>\d)/ ... /\d\d/`: WHOLE `37` holds, `3` fails; SEARCHED `x37` `37` at 1; FIND-ALL `37 4 56` `37`
+at 0, `56` at 5. His words, verbatim: "zero-width-family-spelling: agree with lean"
+Class: RULING. Supersedes "Peek name: keep. We can review choice later." (lib/control/peek, his flagged review done).
