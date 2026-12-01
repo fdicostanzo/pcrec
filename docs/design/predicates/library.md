@@ -23,11 +23,11 @@ module: ?
   agree (a). I was worried you'd say peek() doesn't work. It's just a definition change."
 - The spot is each place a body lays its argument into its pattern; the list on it, `[{*} = x]`, is the door
   (core/labels/rule/argument-door): it passes every label the argument exports through the call, so the caller reads
-  them (`peek.d`; `[c = peek(..)]`, `c.d`): a call exports what its body exports (core/labels/export statement 3).
+  them (`atomic.d`; `[c = atomic(..)]`, `c.d`): a call exports what its body exports (core/labels/export statement 3).
 - What an argument exports, and what the caller writes inside one: core/labels/export/arguments (the line
   "An expression exports what its text writes" is run here).
-- Covered, each piece restating its body with the list on its spot: peek, atomic, when, list_of, padded, padded_to, quoted,
-  anchored, any_case (its body), contains, startsWith, endsWith, rx.repeat; and prefix_in,
+- Covered, each piece restating its body with the list on its spot: atomic, when, list_of, padded, padded_to, quoted,
+  anchored, any_case (its body), contains, starts_with, ends_with, rx.repeat; and left,
   suffix_in, slice_in, whose S a body lays into a hole as quoted's (a reading).
 - "Places" leaves out (the manager's answer on wrapper-export, put to him with transform-export): an argument used only as a filter (the right side of `&` in a body;
   none today) or under a complement (a complement's labels are never visible), the set arguments (`range`, the S
@@ -138,15 +138,18 @@ defined: native (a compile-time effect on the file's public names)
   an edge assertion in it is the edge-assertion error.
 - Candidates: (a) `export(names)` as above, selecting among the public names; (b) no call: every public binding
   (the `_` rule, core/labels/export) is exported.
-- A compile-time effect: written after `@` only, as a statement (core/operators/statements).
+- A compile-time effect: a call standing alone as a statement (core/operators/statements); the selector is a pattern
+  over the file's public names, the same mechanism as the options and warning selectors (a reading).
 modes: n/a (a question; no matching involved)
 
-### pattern   [lib/builtin/pattern]   reading 2026-11-19
+### pattern   [lib/builtin/pattern]   ruled 2026-12-01
 `pattern(x)` is the static pattern of the group the label x names, inserted where it is used; it reads no match, so it is a compile-time value.
 needs: core/values/reads core/holes/pattern
 module: ?
 defined: native (it reads a group's written pattern, which no expression of the language reaches)
 - `/(?<x>\d+),${pattern(x)}/` reuses x's pattern; `\k<x>` would repeat x's text instead.
+- Its parameter is a label reference (`pattern(<-x)`, core/operators/bindings/reference), called with the label's
+  bare name; `pattern($x)` is a compile error naming `pattern(x)`: `$` keeps its one meaning, the text read.
 - Two groups of the name give the union of their patterns; it is placed as any placed pattern (core/holes/flags):
   an inline flag in force where the group is written is its own and comes along (the line "Under another flag"),
   an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
@@ -163,22 +166,26 @@ defined: ?
 - The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `eval`, with a
   budget, never by default.
 
-### @warn.off, @warn.error   [lib/builtin/warn]   ruled 2026-11-14
-`warn.off(sel)` switches off, and `warn.error(sel)` makes errors of, the warnings whose names the selector `sel` matches: a set of names written as an rx, matched whole.
+### warn.off, warn.on, warn.error   [lib/builtin/warn]   ruled 2026-12-01
+`warn.off(sel)`, `warn.on(sel)` and `warn.error(sel)` switch off, switch on, and make errors of the warnings whose names the selector `sel`, a pattern, matches whole.
 needs: core/operators/statements
 see: core/diagnostics/warnings lib/builtin/options
 module: ?
 defined: native (a compile-time effect on the compiler's diagnostics)
-- `warn.off(/compare\.width\..*/)` switches off a library's family; `warn.error(/.*/)` makes every warning an error.
+- `warn.off(/compare\.width\..*/)` switches off a library's family; `warn.error(/.*/)` makes every warning an error;
+  `warn.on(sel)` turns on a warning that is off by default. A warning name is a string; the dots in a selector are
+  escaped (`/pcrec\.test\.never/`), since `.` in rx text matches any character.
+- One family, three levels: the parked severity table's warning column (parked/ideas/severity-table). The later
+  statement wins for the same warning (a reading).
 - No wildcard: `"*"` is the literal name `*`, which matches no warning.
-- An `warn.off` that suppresses nothing draws `pcrec.warn.unused` (core/diagnostics/warnings).
+- A selector that selects nothing draws `pcrec.warn.unused` (core/diagnostics/warnings).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
   option are readings.
-- A compile-time effect: written after `@` only, as a statement (core/operators/statements).
+- A compile-time effect: a call standing alone as a statement (core/operators/statements).
 modes: n/a (a compile-time effect; no matching involved)
 
-### @options, @options.strict   [lib/builtin/options]   ruled 2026-11-22
-`options.on(..)` sets the program options of the literals written after it in its file; `warn.error(sel)` makes the warnings `sel` matches into errors, never every warning by default.
+### options.on, options.off   [lib/builtin/options]   ruled 2026-12-01
+`options.on(sel)` and `options.off(sel)` turn on or off, for the literals written after them in the file, the options whose names the pattern `sel` selects.
 needs: core/operators/statements core/patterns/flags
 see: core/diagnostics/warnings lib/builtin/warn parked/ideas/capability-optins parked/ideas/severity-table core/holes/flags core/labels/numbers
 module: ?
@@ -186,17 +193,17 @@ defined: native (compile-time effects: how a file's literals are read; the compi
 - PROGRAM OPTIONS ("program-options: yes"): `options.on(..)` applies to the literals written after it in the same
   file, from the statement on: `m`, `s`, `n`, `x` and the weak `i`; never across an import (a library file keeps its
   own options); a flag a literal writes for itself wins; an inserted literal carries its own file's defaults into a
-  hole (core/holes/flags). The spelling is a placeholder (his `@options()`).
+  hole (core/holes/flags).
 - The weak `i` (hole-flags' "yes to all"): a file with no option is weakly case-sensitive, `options.on("case-insensitive")` makes it weakly
   insensitive; a weak value is set only by a program option, and a program option is never explicit. The options
   and the weak `i` are ONE lexical table (the manager's reading (d)); a file is a program file or a library file,
   each with its own (a reading, run).
 - His `n`: "Using predicate language it's going to be more likely to use () in a literal to mean no capturing
   group." Under `n` a plain `( )` is no capture and no numbered label (core/labels/numbers).
-- Not ruled: the spelling; options beyond the four (`xx`, `J`, `U`, the `&`-in-rx switch: the idea's list).
+- Option names and the selector: lib/builtin/options/names. Not ruled: options beyond the five (`xx`, `J`, `U`).
 - `options.on(..)` may stand mid-file and applies from the statement on (a reading following the ruled "applies to
   the literals written after it in the same file"; the line "Mid-file"); a later statement applies from its own
-  place on, and turning a flag off is written as PCRE writes it, `options.off("dot-all")` (the manager's reading).
+  place on, and an option is turned off by `options.off(..)` (`options.off("dot-all")`).
 - A literal the caller writes as an argument takes the caller's file's options: it is written in the program file
   (a reading following the same ruled sentence and core/holes/flags, told to him, not his words; the line "An
   argument literal").
@@ -204,19 +211,36 @@ defined: native (compile-time effects: how a file's literals are read; the compi
   literals: his words "options-reach-constants: yes"; `x` never applies to a string (the line "A string constant").
   Readings (the manager's): `m`, `s`, `n` have nothing to act on in a string; the weak value on a string does not
   propagate through a hole or across an import (the line "A string from a library file"); a string used as a name
-  not matched against the subject (`capture("name")`, a warning selector's names, a parameter name) is unaffected;
-  a key or separator that is matched (`row(->m, "msg")`, `sep = ","`) follows the file's `i`.
-- `warn.error(/no-fail/)` makes the warning named `no-fail` an error; "every warning" is the selector that
-  matches every name.
-- The `options.on` family's other members, capability opt-ins declared in the source, are an idea
-  (parked/ideas/capability-optins); one table for the controls of one fact is parked/ideas/severity-table.
-- A compile-time effect: written after `@` only, as a statement (core/operators/statements).
+  not matched against the subject (`capture("name")`, a warning selector's names) is unaffected (a parameter's name
+  is a name, never a string);
+  a key or separator that is matched (`row(->m, "msg")`, `sep := ","`) follows the file's `i`.
+- Restrictions are options (lib/builtin/options/restrictions); one table for the controls of one fact is
+  parked/ideas/severity-table.
+- A compile-time effect: a call standing alone as a statement (core/operators/statements).
 A library keeps its own options: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb ayb` [`a\nb`@0, `axb`@4, `ayb`@8] (`/a${dot}b/`, dot := `/./` in a library file opening `options.on("dot-all")`)
 Never across an import: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-ALL `a\nb axb ayb` [`axb`@4, `ayb`@8] (`/a${dot}b/` in a program file opening `options.on("dot-all")`, dot := `/./` in a library file that sets nothing)
 A string constant: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FIND-ALL `ab AB` [`ab`@0, `AB`@3] (`"ab"` in a program file opening `options.on("case-insensitive")`)
 A string from a library file: WHOLE `xab` HOLDS, `XAB` FAILS, `Xab` HOLDS / SEARCHED `xAB Xab` `Xab`@4 / FIND-ALL `xab xAB Xab` [`xab`@0, `Xab`@8] (`/x${c}/` in a program file opening `options.on("case-insensitive")`, c := `"ab"` in a library file that sets nothing)
 An argument literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb` [`a\nb`@0, `axb`@4] (`atomic(/a.b/)` in a program file opening `options.on("dot-all")`, atomic(X) := `/(?>${[{*} = X]})/` in a library file)
 Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-ALL `x\ny xay xby` [`xay`@4, `xby`@8] (`/x${a}y/` in a program file writing a := `/./`, then `options.on("dot-all")`, then the program)
+
+### Option names and the selector   [lib/builtin/options/names]   ruled 2026-12-01
+An option is named by a spelled-out string, its PCRE letter an alias; `sel` is any pattern, selecting the options whose names or aliases it matches whole.
+needs: lib/builtin/options
+see: lib/builtin/warn lib/builtin/export
+module: ?
+defined: native (a compile-time selection over the options list)
+- The PCRE letters are kept as aliases (his "I could see "i" aliases for historical
+  reasons"); `sel` is ANY pattern, selecting the options whose names (or aliases) it matches whole in the options
+  list, so several options are an alternation (`options.on("case-insensitive" | "extended-pattern-literals")`) and
+  a program may bind the pattern to a name and pass it (his "consistency is its own goal"). The names, the
+  manager's from PCRE2's options: `case-insensitive` (`i`), `multi-line` (`m`), `dot-all` (`s`),
+  `extended-pattern-literals` (`x`), `no-auto-capture` (`n`); a reading, his two examples included.
+- A selector that selects no option is a compile error (the manager's reading); the later statement wins for the
+  same option. One rule for the three selectors: a selector is a pattern over a named list (options, warnings,
+  export) (the manager's reading).
+- Making warnings errors is `warn.error(sel)` (lib/builtin/warn); there is no strictness option.
+modes: n/a (a selection over the options list, not over a subject)
 
 ### Restrictions: what a program may compile into   [lib/builtin/options/restrictions]   ruled 2026-12-01
 A restriction is an option limiting what a program may compile into, a target a named bundle of them; a written piece past them is a compile error, checked on the written pattern.
@@ -282,11 +306,12 @@ defined: language
 - n reaches the counts through count holes (a bare `n` inside the literal would be the text `n`); the any-length
   branch first. Each spot carries the list; the two spots give the same names, read in the branch taken.
 - The width is a MINIMUM: zeros reach out to n characters; a value already n or longer stands unpadded.
-- The width `_` is a compile error: the body writes it as an exact count (`{${n}}`; exact-count-unspecified,
-  core/operators/bindings/unspecified; the line "The width unspecified").
+- The width `_` is the unspecified count at both of the body's counts (`{${n},}` and `{${n}}` each any count,
+  brace-count-underscore; core/operators/bindings/unspecified): the argument with any run of leading zeros, the
+  unpadded branch first (the line "The width unspecified").
 - Its order is the body's: on a lazy or shortest-first argument it prefers the longer unpadded string: the body's
   stated behaviour, not an error. An alternation of filtered copies imposes its own order (a reading).
-The width unspecified: modes: a compile error (`padded_to(rx.digit, _)`: the body writes the width as an exact count (exact-count-unspecified)).
+The width unspecified: WHOLE `5` HOLDS, `005` HOLDS, `50` FAILS / SEARCHED `x 007 a` `0`@2 / FIND-ALL `007 5 x9` [`0`@0, `0`@1, `7`@2, `5`@4, `9`@7] (`padded_to(rx.digit, _)`, as `/\d|0*\d/`)
 WHOLE `0129` HOLDS / SEARCHED `x0129` `0129`@1 / FIND-ALL `0129 0000 12` [`0129`@0, `0000`@5] (`/${padded_to(/(?:\d\d)+?/, 3)}/`)
 Two digits at least: WHOLE `5` FAILS, `05` HOLDS, `005` FAILS, `55` FAILS / SEARCHED `x5 07` `07`@3 / FIND-ALL `5 07 123` [`07`@2] (`padded_to(rx.digit, 2)`)
 Three digits at least, two zeros: WHOLE `005` HOLDS, `05` FAILS, `0005` FAILS / SEARCHED `x005` `005`@1 / FIND-ALL `5 005 0005` [`005`@2, `000`@6] (`padded_to(rx.digit, 3)`)
@@ -373,24 +398,7 @@ WHOLE `Jun` HOLDS, `Jul` FAILS / SEARCHED `Dec Feb` `Feb`@4 / FIND-ALL `Mar Oct 
 
 ## Control   [lib/control]
 
-The conditional, the transform that makes its test a peek, and the name of the atomic part. Each is a body over the core's lookahead, atomic group, pattern hole, sequence and alternation.
-
-### peek   [lib/control/peek]   ruled 2026-11-27
-`peek(A) := ^[{*} = A]` is the library's named form of the lookahead `^A`: A tested where it stands, consuming nothing, A's labels passed on.
-needs: core/patterns/lookaround/ahead core/holes/labels lib/convention/argument-labels
-module: ?
-default: yes
-defined: language
-- His words: "Peek name: keep. We can review choice later. I'm not sure either." The name is kept and marked
-  reviewable: a later question may drop it.
-- The body is `^A` with the argument list on its spot, so a call passes A's labels on (`peek.d`;
-  lib/convention/argument-labels); `^A` itself is the core's operator (core/patterns/lookaround/ahead).
-- Which peek forms the library provides: the lookahead only. The negative is `!^A` or `!peek(A)`: `!` on a
-  lookaround, a test (bang-split line 1), so `!peek(A)` is `!^A` (the line "Its not"); no lookbehind form.
-Its not: WHOLE `a` HOLDS, `7` FAILS / SEARCHED `7a` `a`@1 / FIND-ALL `7a b` [`a`@1, `b`@3] (`!peek(/\d/) ... /\w/`)
-WHOLE `37` HOLDS (peek.d = `3`), `3` FAILS / SEARCHED `x37` `37`@1 / FIND-ALL `37 4 56` [`37`@0, `56`@5] (`peek(/(?<d>\d)/) ... /\d\d/` is `(?=(?:(?<d>\d)))\d\d`, as `^/(?<d>\d)/ ... /\d\d/`)
-Through the argument's name: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`peek(A) ... /\d/ & (A.d: <5)`, A := `/(?<d>\d)/`)
-Read through the call: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `x73 37` `37`@4 / FIND-ALL `37 73 56` [`37`@0] (`peek(/(?<d>\d)/) ... /\d\d/ & (peek.d: <5)`)
+The conditional and the name of the atomic part. Each is a body over the core's lookahead, atomic group, pattern hole, sequence and alternation.
 
 ### when   [lib/control/when]   ruled 2026-11-27
 The conditional is the guarded form, `when(test, then, else := //) := ([{*} = test] ... [{*} = then]) | (!^test ... [{*} = else])`: else is never tried where the test holds.
@@ -482,7 +490,7 @@ defined: language
 - A nullable argument draws a warning. Its hits (a reading of the ruled premise): the plain search's hits up to and including the first empty hit, which ends the loop; the first `min` hits are always taken and may be empty (`occurrences(/\d*/)` on `1a`: [`1`@0, ``@1]).
 - A condition after it reads the LAST hit's own labels, through the macro's name (`occurrences(/\d+/) & (occurrences.hit: <5)`, one call) or a label on the call; his example: `[ hits = occurences(...) ] & (hits.hit: <5)` (core/labels/paths/call-prefix). A rejecting condition after it re-chooses the hits (re-splits or drops them), so a test on the hits belongs after the atomic `hits` or inside the argument (the lines below).
 - His ruling: "occurences et al should only set labels not captures unless they are so declared." The body's `hit` is the label-only group (core/labels/label-only-group): no caller capture. A group written in the ARGUMENT is the caller's own text (`occurrences(/(?<n>\d+)/)`: n): read through `hit` and the list under it, `occurrences.hit.n` (hits-through-hit, the manager's call; lib/convention/argument-labels), or bare, the caller's own (core/labels/export/arguments); a binding passed whole through `hit` or its name (core/labels/ownership); a caller capture only where the program asks for one (capture-export); its declaring: lib/structural/capture/add-on.
-- A call may name its hit label (his spelling `occurrences(x, label := "foo")`, a placeholder: `label` is reserved metadata). Called twice in one definition, a plain read through the macro's name reads the last call written before it (binding-prefix, last-placement); to read another, label the call (`a.hit`, `b.hit`); a group question through the name reads every call's settings, in order, joined by `...` or by `&` alike; only the index `h[k]` across `&` is refused for now (core/labels/paths/call-prefix, core/labels/paths/binding-prefix; a reading for `&`).
+- The per-call hit name is the label on the call (`[a = occurrences(..)]`, read `a.hit`); the call takes no name argument. Called twice in one definition, a plain read through the macro's name reads the last call written before it (binding-prefix, last-placement); to read another, label the call (`a.hit`, `b.hit`), and the ambiguity error's message says "label each call"; a group question through the name reads every call's settings, in order, joined by `...` or by `&` alike; only the index `@h[k]` across `&` is refused for now (core/labels/paths/call-prefix, core/labels/paths/binding-prefix; a reading for `&`).
 - A check of the whole text: `J & C & occurrences(M)` matched WHOLE, a parse J of the whole text, a check C on it, M's matches read through the hit list; no `fail` piece is needed. Its SEARCHED shape (each match of M reported as a match of the program) has no ruled spelling.
 WHOLE `1a2` HOLDS, `12` HOLDS, `1` FAILS / SEARCHED `x1y2` `x1y2`@0 / FIND-ALL `1 2 x 3` [`1 2 x 3`@0] (`occurrences(/\d+/, min := 2)`)
 Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[hits = occurrences(/\d+/)] & (hits.hit: <5)`)
@@ -590,27 +598,36 @@ defined: language
 - It is nullable: `anything & ~X` SEARCHED or FIND-ALL holds on an empty stretch; it is a whole-value tool.
 WHOLE `` HOLDS, `a b` HOLDS / SEARCHED `ab` `ab`@0 / FIND-ALL `ab` [`ab`@0, ``@2] (`anything` is `[\s\S]*`)
 
-### between   [lib/sets/between]   reading 2026-11-19
-`range(lo, hi)` is the comparison set `>= lo & <= hi`: inclusive, over canonical numerals, so padded text needs `padded`.
+### range   [lib/sets/between]   ruled 2026-12-01
+`range(lo, hi, step)` is the set of canonical numerals from lo through hi by step (step 1 when left out): inclusive, so padded text needs `padded`.
 needs: core/filters/and core/values/number-domain
-module: ?
+module: pcrec
 defined: language
+- The step is a compile-time constant ("run" as in rise and run, his words); `range` is over the positive integers,
+  0 included (the manager's reading: the number domain's canonical numerals, `range(0, 9)` the digits); a more
+  sophisticated number is written as a string. Each argument is ONE string known at compile time (`range(/[57]/, 8)`
+  is a compile error, the manager's reading); `range(/5/, "8")` is legal (`5`, `"5"`, `/5/` are one value).
+- There is no `between`, no `==` and no `..` range: `..` is a compile error (core/patterns/sequence).
 - `/\d\d/ & range(1, 12)` is {`10`, `11`, `12`}: the `\d\d` means two digits; months are
   `/\d\d/ & padded(range(1, 12))` or `/\d{1,2}/ & range(1, 12)`.
 - Its bounds may be tuples (dictionary order, every component read).
-- `range` as `>= lo & <= hi` is a reading; "inclusive" and the two-digit example are ruled.
+- With step 1, `range(lo, hi)` is `>= lo & <= hi` (a reading); "inclusive" and the two-digit example are ruled.
 - Its arguments are values compared, not placed in the match: no labels pass on (lib/convention/argument-labels).
 WHOLE `12` HOLDS, `05` FAILS / SEARCHED `x05 11` `11`@4 / FIND-ALL `10 3 12 13` [`10`@0, `12`@5] (`/\d\d/ & range(1, 12)`)
+With a step: WHOLE `8` HOLDS, `10` HOLDS, `7` FAILS, `04` FAILS / SEARCHED `x13 6` `6`@4 / FIND-ALL `10 3 04 12` [`10`@0, `4`@6, `2`@9] (`/\d+/ & range(2, 10, 2)`)
 
-### prefix_in, suffix_in, slice_in   [lib/sets/prefix-in]   reading 2026-11-19
+### left, right, slice   [lib/sets/prefix-in]   reading 2026-12-01
 `left(S, n)` accepts a text whose first n characters are a member of S: `/${[{*} = S] & /(?s:.){${n}}/}(?s:.*)/`.
 needs: core/holes/pattern core/holes/count core/filters/and lib/convention/argument-labels
 module: ?
 defined: language
-- `right(S, n)` and `slice(S, i, n)` alike; positions are characters per the encoding mode (bytes or characters, open as for `left`); out of range is
-  not stated.
-- A PREIMAGE filter: `left("Columbus", 2)` never holds (no 2-character member), while his `left(rx, n)` is an
-  IMAGE (lib/strings/left).
+- `right(S, n)` and `slice(S, i, n)` alike; positions are characters per the encoding mode (bytes or characters,
+  open as for `left_of`); out of range is not stated.
+- The names follow the naming rule: the FILTER takes the bare name, the VALUE adds `_of` (`left_of`,
+  lib/strings/left; as `length` and `length_of`); arguments: the tested set, then the count. `right` and `slice`
+  by the same rule are the manager's.
+- A PREIMAGE filter: `left("Columbus", 2)` never holds (no 2-character member), while his `left(rx, n)` (the value,
+  now `left_of(x, n)`) is an IMAGE (lib/strings/left).
 - S is laid into a hole as quoted's is (the pattern side of the `&`, placed), so its labels pass on by the
   list (lib/convention/argument-labels; a reading): the line "S's labels, through the call".
 WHOLE `xyz` HOLDS, `abc` FAILS / SEARCHED `abxyq` `xyq`@2 / FIND-ALL `xy ab` [`xy ab`@0] (`left(/abc|xy/, 2)`)
@@ -618,11 +635,11 @@ S's labels, through the call: WHOLE `abcz` HOLDS, `abz` FAILS, `xyzz` FAILS / SE
 
 ## Counting   [lib/counting]
 
-### some   [lib/counting/some]   ruled 2026-11-25
+### some   [lib/counting/some]   ruled 2026-12-01
 `some(@d, S)` holds when at least one setting in the array of d is in S; on an empty array it is false (a reading).
 needs: core/model/table core/conditions/form core/labels/labels-vs-captures/array-vs-passes
 see: core/model/table/group-truth lib/counting/every lib/assert/assert
-module: ?
+module: pcrec
 defined: language (`some(@d, S) := at_least(@d, S, 1)`)
 - His words: "array-argument: yes including every". A group question takes the array `@d` and a set, never a
   condition: a condition reads the label the same everywhere (`(d: S)` is the label, `@d` the array); a condition
@@ -636,7 +653,9 @@ defined: language (`some(@d, S) := at_least(@d, S, 1)`)
   every PASS is written with the condition inside the loop, on the item (core/conditions/in-sequence).
 - Two arrays are two calls (core/conditions/form/record-in-some). "Same item" is the on-item label, then
   `some(@ok, anything)`.
-- `!some(@d, S)` and `!some(@d, S)` are one question (core/model/table/group-truth).
+- "None" is `!some(@d, S)`, its one spelling (core/model/table/group-truth).
+- The counting family, `some`, `every`, `count`, `exactly`, `at_least`, `at_most`, lives in the standard module
+  `pcrec` (his ruling: `{*} := pcrec` at the top of a program gives them bare).
 - It is not `assert.nonempty`: an assertion asks whether a SET has a string, at compile time (lib/assert/assert).
 - Over a label reference, `some(@n, S)` reads the caller's label `n` names as any label (argument-kinds line 8: "In
   a body, `$n` and `@n` read a reference parameter as they read any label."; core/operators/bindings/reference).
@@ -644,10 +663,10 @@ defined: language (`some(@d, S) := at_least(@d, S, 1)`)
   `[n = (P ... Q)] & some(@n.d, <5)` (core/labels/rule/one-path).
 WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8] (`/(?:(?<d>\d),)+/ & some(@d, "7")`)
 
-### count   [lib/counting/count]   ruled 2026-11-25
+### count   [lib/counting/count]   ruled 2026-12-01
 `count(@d, S)` is the number of settings of d in S, `count(@d)` of all settings: a canonical numeral for the comparisons; refused only over the budget, naming `occurs`.
 needs: lib/counting/some core/values/comparisons
-module: ?
+module: pcrec
 defined: native (a count over a name's array of settings; no expression of the language counts them)
 - It counts SETTINGS (core/labels/labels-vs-captures/array-vs-passes), those visible where it is written, a bound
   piece's own (array-in-piece): zero on an empty array (readings). `count(@d)` counts every setting (his
@@ -656,33 +675,36 @@ defined: native (a count over a name's array of settings; no expression of the l
   written in place, left of `:` (core/conditions/form/value-left): `(count(@d, "7"): 2)`. Bound alone
   (`n := count(@d, "7")`) it is a compile error at the binding (core/holes/bare-condition/bound-condition).
 - No positional rule forbids it; where it would cost more states than the budget allows, the compiler refuses it
-  and names the `occurs` form; below the budget `occurs` may be recommended as the way to reduce states.
-- A later optimisation may turn `count` into `occurs` where the answers provably do not change.
+  and names the `exactly` / `at_least` / `at_most` form; below the budget those may be recommended as the way to
+  reduce states.
+- A later optimisation may turn `count` into those forms where the answers provably do not change.
 - Through a part used alone, `count(@n.d)` is a compile error, as `some`'s (array-gate; core/labels/rule/one-path).
 Every setting counted: WHOLE `1,2,` HOLDS, `1,,2,` HOLDS, `1,` FAILS / SEARCHED `1, 1,2,` `1,2,`@3 / FIND-ALL `1,2, 3, 4,,5,` [`1,2,`@0, `4,,5,`@8] (`/(?:(?<d>\d)?,)+/ & (count(@d): 2)`)
 WHOLE `7,1,7,` HOLDS, `7,1,` FAILS / SEARCHED `7,7,7,` `7,7,`@0 / FIND-ALL `7,7,7, 1,7,7,` [`7,7,`@0, `1,7,7,`@7] (`/(?:(?<d>\d),)+/ & (count(@d, "7"): 2)`)
 
-### occurs.exactly, .at_least, .at_most, .none   [lib/counting/occurs]   ruled 2026-11-25
-The `occurs` module counts the settings of a label in a set: `exactly(@d, S, n)`, `at_least(@d, S, n)`, `at_most(@d, S, n)`, `none(@d, S)`.
+### exactly, at_least, at_most   [lib/counting/occurs]   ruled 2026-12-01
+`exactly(@d, S, n)`, `at_least(@d, S, n)` and `at_most(@d, S, n)` hold when the number of settings of d in S is exactly, at least or at most n.
 needs: core/labels/labels-vs-captures/array-vs-passes
-module: occurs
+module: pcrec
 defined: native (a count over a name's array of settings, a capped counter; no expression of the language counts them)
 - Its states: a capped counter (n + 2 states) multiplied in.
 - `@d, S` is the array and a set (`exactly(@d, "7", 2)`, his ruling), judged on each setting visible where
   it is written, a bound piece's own (core/labels/labels-vs-captures/array-vs-passes, array-in-piece); n is a
-  constant or a caller parameter; the members' parameter order is a placeholder (a reading).
+  constant or a caller parameter. The argument order is the naming rule's: the thing acted on (the array), then the
+  tested set, then the count.
 - These are FILTERS (counts of matches), not count values; `count(@d, S)`, a canonical numeral, is the other form
   (lib/counting/count). Each member answers as its `count` comparison (`exactly(@d, S, 2)` as
   `(count(@d, S): 2)`, run); it stays native for its states, so it is not refused where `count` is over the budget.
-- The module is reached by `occurs := import("occurs")`.
+- They live in the standard module `pcrec` with `some`, `every` and `count` (one family); there is no `none`:
+  "none" is `!some(@d, S)` (lib/counting/some).
 Exactly two: WHOLE `7,1,7,` HOLDS, `7,1,` FAILS, `7,7,7,` FAILS / SEARCHED `7,7,7,` `7,7,`@0 / FIND-ALL `7,7,7, 1,7,7,` [`7,7,`@0, `1,7,7,`@7] (`/(?:(?<d>\d),)+/ & exactly(@d, "7", 2)`)
 None: WHOLE `1,2,` HOLDS, `7,1,` FAILS / SEARCHED `7, 1,2,` `1,2,`@3 / FIND-ALL `7,1, 2, 3,` [`1,`@2, `2,`@5, `3,`@8] (`/(?:(?<d>\d),)+/ & !some(@d, "7")`)
 
-### every   [lib/counting/every]   ruled 2026-11-25
+### every   [lib/counting/every]   ruled 2026-12-01
 `every(@d, S)` holds when every setting of d is in S: `!some(@d, ~S)`, true on an empty array.
 needs: lib/counting/some lib/counting/occurs
 see: core/model/table/group-truth core/conditions/in-sequence
-module: ?
+module: pcrec
 defined: language (`every(@d, S) := !some(@d, ~S)`)
 - His words: "array-argument: yes including every".
 - It reads SETTINGS: a pass that sets nothing is not judged, so where the label is optional it is not the item
@@ -710,8 +732,8 @@ defined: native (a function over an array's members; no expression of the langua
   (core/labels/paths) unless join is ruled an exception; no printed line uses it. Ordered, fixed: `join`; ordered, repeated: `list_of`.
 WHOLE `ax` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`ab`@6] (`/a[^${join(c)}]/`, c := [x, y], is `a[^xy]`)
 
-### left   [lib/strings/left]   reading 2026-11-19
-`left_of(x, n)` is the IMAGE: the first n characters of each string of rx, applied to each enumerated string in enumerate's order.
+### left_of   [lib/strings/left]   reading 2026-12-01
+`left_of(x, n)` is the IMAGE: the first n characters of each string of x, applied to each enumerated string in enumerate's order.
 needs: core/values/functions lib/builtin/enumerate
 module: ?
 defined: native (a string function; the language has no slicing)
@@ -723,17 +745,18 @@ defined: native (a string function; the language has no slicing)
 WHOLE `fo` HOLDS, `foo` FAILS / SEARCHED `xba` `ba`@1 / FIND-ALL `fo ba` [`fo`@0, `ba`@3] (`left_of(/foobar|bazqux/, 2)` is `fo|ba`)
 WHOLE `12` HOLDS / SEARCHED `x12` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] (`/${left_of(/\d{1,2}?/, 2)}/`: `\d{1,2}?` itself)
 
-### strlen   [lib/strings/strlen]   reading 2026-11-19
-`length_of(x)` is the length of each enumerated string of rx, a canonical numeral: his `length($y)`, the length of the match.
+### length_of   [lib/strings/strlen]   reading 2026-12-01
+`length_of(x)` is the length of each enumerated string of x, a canonical numeral: his `length($y)`, the length of the match.
 needs: core/values/functions core/holes/value core/values/number-domain
 module: ?
 defined: native (a string function; the language has no length of a string as a value)
 - On a read it is computed at run time.
-- The spelling `length_of` keeps the filter `length(S)` (a preimage) apart from this image.
+- The naming rule: the filter takes the bare name (`length(S)`, a preimage), the value adds `_of` (this image), as
+  `weekday_of` does.
 WHOLE `abc-3` HOLDS / SEARCHED `ab-3 abc-3` `abc-3`@5 / FIND-ALL `a-1 ab-3 abcdefghij-10` [`a-1`@0, `abcdefghij-10`@9] (`/(?<y>\w+)-${length_of($y)}/`)
 
-### upperStart   [lib/strings/upper-start]   under-construction 2026-11-19
-`upper_start(x)` is his placeholder for a string function of the `left` kind; nothing defines what it returns.
+### upper_start   [lib/strings/upper-start]   under-construction 2026-12-01
+`upper_start(x)` is his placeholder for a string function of the `left_of` kind; nothing defines what it returns.
 see: lib/strings/left
 module: ?
 defined: ?
@@ -741,9 +764,9 @@ defined: ?
 
 ## Assertions   [lib/assert]
 
-Compile-time checks over sets, written as `@` statements.
+Compile-time checks over sets, written as effect statements.
 
-### assert.some, assert.none, assert.same   [lib/assert/assert]   ruled 2026-11-14
+### assert.nonempty, assert.empty, assert.same   [lib/assert/assert]   ruled 2026-12-01
 The `assert` module checks sets at compile time: `assert.nonempty(X)` X has a string, `assert.empty(X)` X is empty, `assert.same(A, B)` A and B are the same set.
 needs: core/filters/and core/filters/complement core/operators/statements
 module: assert
@@ -967,9 +990,9 @@ defined: native (compile-time tools over spelled arrays; no expression of the la
 - An ordinal is passed by name (`ordinal = "i"`, starting at `start =`, default 1).
 modes: n/a (compile-time tools that build an rx from arrays)
 
-### sort, unique   [lib/structural/sort]   under-construction 2026-11-19
-`sort(X, by := key, order := ..)` is the general sort: it reorders an array's alternatives by a key (`sort(alts, by := "length", order := "desc")`); `unique` keeps each entry's first occurrence.
-needs: core/patterns/alternation
+### sort, unique   [lib/structural/sort]   under-construction 2026-12-01
+`sort(X, by := key, order := ..)` reorders an array's alternatives by a key (`sort(alts, by := "length", order := "desc")`); `unique` keeps each entry's first occurrence.
+needs: core/patterns/alternation core/values/reads
 module: ?
 defined: ?
 - Alternation order is PCRE's priority (`ab|abc` against `abc|ab` on `abcd`), so reordering changes which match is
@@ -982,12 +1005,9 @@ defined: ?
 - The owner's request: "Need a terser sort function for common use."; "a shorthand for sorting by longest so all
   those options don't have to be written out." The placeholder name (the manager's): `longest_first(X)`, to be
   `sort(X, by := "length", order := "desc")` once `sort` is defined.
-
-### sorted, distinct   [lib/structural/sorted]   under-construction 2026-11-19
-`sort` and `unique` would take the ARRAY form of a read (every setting of the name, his `@x`); they are named, not defined.
-needs: core/values/reads
-module: ?
-defined: ?
+- One name per operation: `sort` and `unique` each have two forms by the argument: a pattern array at compile time
+  (reordering alternatives, a priority change) and a label's array `@x` at match time (every setting of the name);
+  `@` at the call shows the array (his "each operation in a compile-time and a run-time form").
 - The array is its own type: comparing it with one value is not a silent choice of some or every.
 
 ## JSON   [lib/json]

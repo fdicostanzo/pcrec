@@ -517,7 +517,7 @@ def respell_line(line, ctx, state):
             prose_new.append(seg)
             head = hm.group(0)
             if not q and not re.search(r'\bhis\s*$', seg):
-                nh = respell_code(head, ctx)
+                nh = respell_code(head + ' :=', ctx)[:-3]  # a head: the ` :=` after it decides `=x` (a reference)
                 if nh != head:
                     changed = True
                     LOG['HEAD'] += 1
@@ -552,7 +552,7 @@ def respell_line(line, ctx, state):
         prose_new.append(seg)
         head = hm.group(0)
         if not q:
-            nh = respell_code(head, ctx)
+            nh = respell_code(head + ' :=', ctx)[:-3]
             if nh != head:
                 changed = True
                 LOG['HEAD'] += 1

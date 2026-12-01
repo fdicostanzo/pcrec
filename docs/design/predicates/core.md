@@ -261,29 +261,39 @@ needs: core/model/places core/model/match
 see: core/labels/labels-vs-captures/array-vs-passes
 - Every enclosing loop's pass enters its body anew, so a bare condition after the pattern reads a label only where
   the last pass of each enclosing loop set it.
-- The group questions (`some`, `count`, `occurs`) and the index `h[k]` are not a view: they read the array of the
+- The group questions (`some`, `count`, `occurs`) and the index `@h[k]` are not a view: they read the array of the
   name's settings, every setting at every depth in order (core/labels/labels-vs-captures/array-vs-passes).
 WHOLE `3;,` HOLDS, `3;,,` FAILS, `3;;,` FAILS / SEARCHED `3;,,` `3;,`@0 / FIND-ALL `3;, 3;;, 4;,` [`3;,`@0, `4;,`@9] (`/(?:(?:(?<h>\d)?;)*,)*/ & (h: <5)`)
 
 ## Patterns   [core/patterns]
 
 ### Literals and regex text   [core/patterns/literals]   ruled 2026-11-22
-An rx literal `/.../` is full PCRE and means what PCRE means under its file's program options; the language adds only two marks inside it, the hole `${` and, under its switch, the operator `&`.
+An rx literal `/.../` is full PCRE under its file's program options; the predicate language adds one form inside it, the hole `${...}`, and nothing else.
 needs: core/model/match
-- The two marks are those of a user's literal; a provided body also writes the label-only group `(?<:x>...)`,
-  under construction (core/labels/label-only-group; a reading).
+- Everything else in a literal is the regex language of pcrec itself (PCRE, plus whatever pcrec proper adds, for
+  every pcrec pattern alike): a form inside rx text whose meaning is not PCRE's is pcrec proper's, never a predicate
+  form (his "the predicate module adds no syntax other than holes").
+- The one exception, named: the label-only group `(?<:x>...)` (core/labels/label-only-group), predicate syntax inside
+  rx text until pcrec proper adopts a label-only group; the syntax summary lists it (core/spellings/syntax-summary).
+- A group name in rx text is a label; a name starting with `_` is private (core/labels/export). That is a rule on
+  label names wherever written, not syntax in the literal.
 - `\/` escapes the delimiter. A one-literal program is a valid program: every PCRE pattern is one (a reading: no
   strict subset, no restriction beyond today's engine choice: lib/builtin/import).
 - Crossings: from rx text to the expression language only by `${...}`; from the expression language to rx only by
-  `/.../`.
-- `${` always opens a hole in rx text, in every position; a literal `$` then `{` is written `$\{` (a reading).
-- `&` in rx text is all or nothing, by a module or option: ON, `&` is the operator exactly where `|` means
-  alternation, PCRE's reading standing everywhere else; OFF, `&` is PCRE's literal. `\&` and `[&]` are a literal
-  `&` under both settings. Off by default (a reading).
+  `/.../`. Inside a hole an rx is written `/.../` again.
+- `${` opens a hole in rx text, except where PCRE reads text literally (`\Q...\E`, a comment under `(?x)`); a literal
+  `$` then `{` is written `$\{` (a reading). A backreference's name may be a hole (`/\k<${n}>/`), under the group-name
+  hole's rule: one name, known at compile time (a reading, the manager's).
+- `&` inside rx text is PCRE's literal `&`; an intersection is written at the language level (`A & B`, `${A & B}`).
+- Flags written directly after the closing slash (`/.../i`) are a defined alias of a leading `(?flags)` over the whole
+  literal (core/patterns/flags).
+- `#` inside a literal is PCRE's: a comment only under `(?x)`; at the language level `#` starts a comment
+  (core/operators/statements).
 - Inside a larger program a literal starts from a strict subset: `\K`, `(*ACCEPT)`, `\G`, the backtracking verbs and
   callouts are refused until their predicate meaning is defined.
 see: core/holes/insert core/holes/no-hole
 WHOLE `a b` HOLDS, `ab` FAILS / SEARCHED `xa b` `a b`@1 / FIND-ALL `c a b ab` [`c`@0, `a b`@2] (`/a b|c/`)
+The ampersand is text: WHOLE `x&y` HOLDS, `ab` FAILS / SEARCHED `1 ab&cd x&y` `ab&cd`@2 / FIND-ALL `1 ab&cd x&y` [`ab&cd`@2, `x&y`@8] (`/[a-z]+&[a-z]+/`)
 
 ### String literals   [core/patterns/strings]   ruled 2026-11-25
 A string has no pattern operators and no holes, every character a literal; `"` or `'` delimits, the other quote a plain character inside.
@@ -340,9 +350,11 @@ WHOLE `aB` HOLDS, `AB` FAILS / SEARCHED `AB aB` `aB`@3 / FIND-ALL `ab aB Ab` [`a
 Through an option hole: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FIND-ALL `ab AB Ab` [`ab`@0, `AB`@3, `Ab`@6] (`/(?${o})${w}/`, o := `"i"`, w := `/ab/` in a library file that sets nothing)
 Another letter through an option hole: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-ALL `a\nb axb` [`axb`@4] (`/(?${o})${w}/`, o := `"s"`, w := `/a.b/` in a library file that sets nothing)
 
-### The sequence operator   [core/patterns/sequence]   ruled 2026-11-17
+### The sequence operator   [core/patterns/sequence]   ruled 2026-12-01
 `A ... B` is regex concatenation, A's text then B's, an assertion at a part's edge seeing its neighbours; it binds tighter than `&` and `|`.
 needs: core/patterns/literals
+- The mark is `...`, one token (three dots, spacing optional: `year...month` is `year ... month`, a reading). Two
+  dots `..` are a compile error naming `...` and `range(..)` (lib/sets/between); no Unicode ellipsis.
 - Each operand is spliced in as one non-capturing group: a quantifier after an operand applies to all of it.
 - There is one sequence operator ("A followed by B"); juxtaposition is not used. Its mark cannot begin an operand
   (a reading), so `A+ ... B` is a postfix `+` then the sequence.
@@ -363,7 +375,7 @@ see: core/filters/and core/labels/one-rule core/arrays/lift
 WHOLE `25` HOLDS (l = `2`), `7` FAILS / SEARCHED `25` `25`@0 / FIND-ALL `25 13` [`25`@0, `13`@3] (`[ab = ([b = /(?<l>\d\d)/] | [a = /(?<l>\d)\d/])] & (ab.l: <20)`)
 
 ### Postfix quantifier operators   [core/patterns/quantifiers]   ruled 2026-11-25
-Nine postfix operators `+ +? ++ * *? *+ ? ?? ?+` and the brace counts are regex's quantifiers on the operand before them; binary `+` is addition.
+Nine postfix operators `+ +? ++ * *? *+ ? ?? ?+` and the brace counts are regex's quantifiers on the operand before them, and only that.
 needs: core/patterns/sequence
 see: lib/rx/repeat core/values/arithmetic
 - The brace counts (`x{a}`, `x{a,b}`, `x{a,}`, `x{,b}`, lazy and possessive after): core/patterns/quantifiers/braces.
@@ -372,16 +384,15 @@ see: lib/rx/repeat core/values/arithmetic
 - A postfix operator binds tightly, to the single operand before it (a name, a literal, a call, a labelled part, a
   parenthesised expression); anything larger is parenthesised. Tightest first: a postfix quantifier; the sequence
   operator; `&`; `|`.
-- The same marks with two operands are arithmetic; nothing is guessed and there is no "did you mean" message. `?` is
-  the optional, so a conditional is spelled otherwise.
-- Read longest first: `x++` is the possessive, `x+?` the lazy; after `+` or `*` a token that can begin an operand
-  makes it binary; postfix operators stack (readings).
+- `+`, `*` and `?` are never binary: arithmetic is calls in the `math` module (`math.add`, core/values/arithmetic).
+  `?` is the optional, so a conditional is spelled otherwise.
+- Read longest first: `x++` is the possessive, `x+?` the lazy; postfix operators stack (readings).
 - On a condition a quantifier is a compile error (core/conditions/quantified).
 see: core/conditions/quantified
 WHOLE `abab` HOLDS, `abb` FAILS / SEARCHED `abbab` `ab`@0 / FIND-ALL `abab x ab` [`abab`@0, `ab`@7] (`("a" ... "b")+` is `(?:ab)+`)
 
 ### Counts in braces   [core/patterns/quantifiers/braces]   ruled 2026-11-25
-A count in braces is a postfix operator on a pattern: `x{a}` (exact, 0 included), `x{a,b}`, `x{a,}`, `x{,b}`, each the repeat head's call of the same shape.
+A count in braces is a postfix operator on a pattern: `x{a}` (exact, 0 included), `x{a,b}`, `x{a,}`, `x{,b}`, with `_` the unspecified count; each the repeat head's call of the same shape.
 needs: core/patterns/quantifiers
 see: lib/rx/repeat core/holes/count core/operators/precedence
 by: core/principles/regex-default
@@ -390,18 +401,24 @@ by: core/principles/regex-default
   `rx.repeat` stays as the named form of the same construct.
 - `?` or `+` after the braces is regex's lazy or possessive form, one token with them, read longest first as `+?`
   and `++` are (a reading); `rx.repeat` gains no lazy parameter.
+- `_` is the unspecified count everywhere a count is taken (the braces, the repeat call, a count hole): `x{3,_}` is
+  `x{3,}` (kept as the shorthand), `x{_,5}` is 0 to 5, `x{_}` an exact count left unspecified, any count (`x*`).
 - A count inside the braces is a value of the expression level (a constant, a binding; an array makes copies as the
-  count hole rules, core/holes/count); a count read at match time (`x{$n}`) is under construction (a reading).
+  count hole rules, core/holes/count); a count read at match time (`x{$n}`) compiles where the value has a finite
+  enumeration and is a compile error otherwise (his "it will fail if it can't figure it out statically"; the
+  manager's reading).
 - `x{}` and `x{,}` are compile errors (`x*` is the spelling); on a condition the braces are the same compile error
-  as any quantifier (core/conditions/quantified); `_` inside the braces is a compile error for now (a reading).
+  as any quantifier (core/conditions/quantified).
 - The braces bind as the nine do, on the ONE operand directly before them; a `{` standing directly after an
-  operand is a count, white space inside the braces is layout (readings). In rx text a count is PCRE's own.
+  operand is a count, white space inside the braces is layout (readings). In rx text a count is PCRE's own text, `_`
+  there only through a hole.
 A range: WHOLE `1` FAILS, `12` HOLDS, `1234` HOLDS, `12345` FAILS / SEARCHED `1 12345678 123` `1234`@2 / FIND-ALL `1 12345678 123` [`1234`@2, `5678`@6, `123`@11] (`rx.digit{2,4}`)
 Lazy: WHOLE `1` FAILS, `12` HOLDS, `1234` HOLDS, `12345` FAILS / SEARCHED `1 12345678 123` `12`@2 / FIND-ALL `1 12345678 123` [`12`@2, `34`@4, `56`@6, `78`@8, `12`@11] (`rx.digit{2,4}?`)
 Exact: WHOLE `1` FAILS, `12` FAILS, `1234` FAILS, `12345` FAILS / SEARCHED `1 12345678 123` `123`@2 / FIND-ALL `1 12345678 123` [`123`@2, `456`@5, `123`@11] (`rx.digit{3}`)
 No maximum: WHOLE `1` FAILS, `12` FAILS, `1234` HOLDS, `12345` HOLDS / SEARCHED `1 12345678 123` `12345678`@2 / FIND-ALL `1 12345678 123` [`12345678`@2, `123`@11] (`rx.digit{3,}`)
 No minimum: WHOLE `1` HOLDS, `12` HOLDS, `1234` FAILS, `12345` FAILS / SEARCHED `1 12345678 123` `1`@0 / FIND-ALL `1 12345678 123` [`1`@0, ``@1, `12`@2, `34`@4, `56`@6, `78`@8, ``@10, `12`@11, `3`@13, ``@14] (`rx.digit{,2}`)
 The braces empty: modes: a compile error (`rx.digit{}`: `x*` is the spelling).
+The unspecified maximum: WHOLE `1` FAILS, `12` FAILS, `1234` HOLDS, `12345` HOLDS / SEARCHED `1 12345678 123` `12345678`@2 / FIND-ALL `1 12345678 123` [`12345678`@2, `123`@11] (`rx.digit{3,_}`, as `rx.digit{3,}`)
 
 ### Atomic parts   [core/patterns/atomic]   ruled 2026-11-22
 An atomic part means what PCRE's atomic group means: no path inside it is retried once it has matched, while a condition written inside it is a piece of it and is tried before it commits.
@@ -428,10 +445,10 @@ needs: core/model/match
 see: core/filters/operand-context
 WHOLE `1234` HOLDS (l = `4`, f = `1`), `4321` FAILS / SEARCHED `4321 1234` `1234`@5 (l = `4`, f = `1`) / FIND-ALL `1234 4321 77` [`1234`@0] (`/(?=\d*(?<l>\d)\b)(?<f>\d)\d*/ & (l: > $f)`)
 
-### The lookahead operator   [core/patterns/lookaround/ahead]   ruled 2026-11-27
+### The lookahead operator   [core/patterns/lookaround/ahead]   ruled 2026-12-01
 `^A` looks ahead, A matching from here and consuming nothing; `!^A` is its negative, A cannot match here; lookbehind has no operator for now.
 needs: core/patterns/lookaround
-see: core/filters/negation core/filters/family lib/control/peek lib/control/when parked/ideas/non-atomic-ahead
+see: core/filters/negation core/filters/family lib/control/when lib/control/atomic parked/ideas/non-atomic-ahead
 - His words: "bang-split: yes. This is clean and what I was looking for."; its line 5: "`^A` looks ahead and `!^A`
   is its negative."; line 6: "Lookbehind gets no operator for now." Rx text writes it: `(?<=..)`, `(?<!..)`.
 - `^A` is a zero-width pattern that can match, usable wherever a pattern is (a sequence, a binding, an argument, a
@@ -446,11 +463,15 @@ see: core/filters/negation core/filters/family lib/control/peek lib/control/when
 - `^A` is atomic, as PCRE's lookahead is: no later piece makes it retry another way of matching A (the non-atomic
   form: parked/ideas/non-atomic-ahead).
 - Outside rx text `^` has no other meaning; in rx text it is PCRE's anchor.
+- The operator is the ONE spelling of a lookahead: there is no `peek(A)`. To reach its labels by a name, label it:
+  `[p = ^A]`, read `p.d`. The family's two named exceptions: atomic is a name, `atomic(X)` (lib/control/atomic), and
+  lookbehind is rx text only; each gains an operator only when a use appears.
 Ahead: WHOLE `x` FAILS, `x1` FAILS / SEARCHED `1x2 x3 4x x` `x`@1 / FIND-ALL `1x2 x3 4x x` [`x`@1, `x`@4] (`"x" ... ^/\d/`)
 Not ahead: WHOLE `x` HOLDS, `x1` FAILS / SEARCHED `1x2 x3 4x x` `x`@8 / FIND-ALL `1x2 x3 4x x` [`x`@8, `x`@10] (`"x" ... !^/\d/`)
 Its labels: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `x73 37` `37`@4 / FIND-ALL `37 73 56` [`37`@0] (`^/(?<d>\d)/ ... /\d\d/ & (d: <5)`)
 Not ahead, its labels: modes: a compile error (`!^/(?<d>\d)/ ... /\w/ & (d: <5)`: `d` is set only inside `!^`, never visible after it; a marked reading).
 Not `^~A`: modes: a compile error (`"x" ... ^~/\d/`: a complement cannot match by itself; the negative lookahead is `!^/\d/`).
+Its labels through a label: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `x73 37` `37`@4 / FIND-ALL `37 73 56` [`37`@0] (`[p = ^/(?<d>\d)/] ... /\d\d/ & (p.d: <5)`)
 
 ## Labels   [core/labels]
 
@@ -1025,7 +1046,7 @@ see: lib/counting/some lib/counting/count lib/counting/occurs lib/counting/every
   pass's (core/values/reads; a reading; "A read inside"); a later pairing by item would change that line.
 - "Same item" is written on the item: label the item only where it meets the condition, then ask a group question
   on that label (the line "Same item, on the item").
-Two depths: Settings: WHOLE `3;4;,5;,` FAILS, `3;,5;,` HOLDS / SEARCHED `x3;4;,5;,` `4;,5;,`@3 / FIND-ALL `3;4;,5;, 3;,5;,` [`4;,5;,`@2, `3;,5;,`@9] (`/(?:(?:(?<h>\d);)+,)+/ & (h[2]: "5")`)
+Two depths: Settings: WHOLE `3;4;,5;,` FAILS, `3;,5;,` HOLDS / SEARCHED `x3;4;,5;,` `4;,5;,`@3 / FIND-ALL `3;4;,5;, 3;,5;,` [`4;,5;,`@2, `3;,5;,`@9] (`/(?:(?:(?<h>\d);)+,)+/ & (@h[2]: "5")`)
 Two in a pass: Settings: WHOLE `71,` HOLDS, `17,` HOLDS / SEARCHED `x71,` `71,`@1 / FIND-ALL `71, 17, 12,` [`71,`@0, `17,`@4] (`/(?:(?<d>\d)(?<d>\d),)+/ & some(@d, "7")`)
 Outside the loop: Settings: WHOLE `7;` HOLDS, `1;7;` HOLDS / SEARCHED `x7;` `7;`@1 / FIND-ALL `7; 1;7; 1;` [`7;`@0, `1;7;`@3] (`/(?<h>\d);(?:(?<h>\d);)*/ & some(@h, "7")`)
 Outside the loop, the label beside it: WHOLE `7;` FAILS, `1;7;` HOLDS / SEARCHED `x7;` FAILS / FIND-ALL `7; 1;7; 1;` [`1;7;`@3] (`/(?<h>\d);(?:(?<h>\d);)*/ & (h: "7")`)
@@ -1035,8 +1056,8 @@ Same item, on the item: WHOLE `5:3,` HOLDS, `5:1,2:3,` FAILS, `5,2:3,` FAILS, `2
 In an `&` operand, one definition (a reading): WHOLE `7` HOLDS, `7;1` HOLDS, `1;7` HOLDS, `1;2` FAILS / SEARCHED `x7;1 1;7` `7;1`@1 / FIND-ALL `7;1 1;7 3;4 7 2;7;5` [`7;1`@0, `1;7`@4, `7`@12, `2;7;5`@14] (`/(?<h>\d)${/(?:;(?<h>\d))*/ & some(@h, "7")}/`)
 An empty array: WHOLE `,` FAILS, `7,` FAILS, `1,` HOLDS / SEARCHED `7, ,` FAILS / FIND-ALL `, 7, 1,` [`1,`@5] (`/(?:(?<d>\d)?,)+/ & some(@d, ~"7")`)
 A count of zero: WHOLE `,` HOLDS, `7,` HOLDS, `1,` FAILS / SEARCHED `1, ,` `,`@1 / FIND-ALL `1, , 7,` [`,`@1, `,`@3, `7,`@5] (`/(?:(?<d>\d)?,)+/ & (count(@d, ~"7"): 0)`)
-A lookahead in a pass: WHOLE `12` HOLDS, `123` HOLDS / SEARCHED `x123` `123`@1 / FIND-ALL `123 12` [`123`@0, `12`@4] (`/(?:(?=\d(?<h>\d))(?<h>\d))+\d/ & (h[2]: "1")`)
-Past the end: WHOLE `3;` HOLDS, `3;;` HOLDS, `3;5;` FAILS / SEARCHED `x3;` `3;`@1 / FIND-ALL `3; 3;5;` [`3;`@0, `3;`@3, `5;`@5] (`/(?:(?<h>\d)?;)+/ & !(h[2]: "5")`)
+A lookahead in a pass: WHOLE `12` HOLDS, `123` HOLDS / SEARCHED `x123` `123`@1 / FIND-ALL `123 12` [`123`@0, `12`@4] (`/(?:(?=\d(?<h>\d))(?<h>\d))+\d/ & (@h[2]: "1")`)
+Past the end: WHOLE `3;` HOLDS, `3;;` HOLDS, `3;5;` FAILS / SEARCHED `x3;` `3;`@1 / FIND-ALL `3; 3;5;` [`3;`@0, `3;`@3, `5;`@5] (`/(?:(?<h>\d)?;)+/ & !(@h[2]: "5")`)
 A read inside: WHOLE `11,23,` FAILS, `12,31,` HOLDS, `12,` FAILS / SEARCHED `x11,23,` `11,`@1 / FIND-ALL `11,23, 12,31, 12,` [`11,`@0, `12,31,`@7] (`/(?:(?<h>\d)(?<m>\d),)+/ & some(@h, $m)`)
 
 ### The label-only group in rx text   [core/labels/label-only-group]   under-construction 2026-11-22
@@ -1110,7 +1131,7 @@ see: core/labels/paths core/holes/bare-condition/nested-scope core/labels/paths/
 WHOLE `7` HOLDS (h unset), `7,3` HOLDS (h = `3`) / SEARCHED `x7 7,3` `7`@1 (h unset) / FIND-ALL `7 7,3` [`7`@0, `7,3`@2] (`A ... B`, A := `/(?<h>\d)/`, B := `/(?:,(?<h>\d))?/`)
 Across `&`, a group question over both sides: WHOLE `12` HOLDS, `21` HOLDS, `33` FAILS / SEARCHED `33 21` `21`@3 / FIND-ALL `12 33 31` [`12`@0, `31`@6] (`/(?<h>\d)\d/ & /\d(?<h>\d)/ & some(@h, "1")`); the plain read `/(?<h>\d)\d/ & /\d(?<h>\d)/ & (h: <2)` is a compile error
 From outside, a chain written in a binding: modes: a compile error (`d & (d.h: "2")`, d := `/(?<h>\d)\d/ & /\d(?<h>\d)/`; d := `[x = /(?<h>\d)\d/] & [y = /\d(?<h>\d)/]` and `[ab = /(?<h>\d)\d/ & /\d(?<h>\d)/] & (ab.h: "2")` alike: two sides of one `&` set h and the read sees both).
-Bare `$h` and the index across `&`: modes: a compile error (`(/(?<h>\d)\d/ & /\d(?<h>\d)/) ... $h`, `/(?<h>\d)\d/ & /\d(?<h>\d)/ & (h[2]: "1")`: the two sides are not ordered).
+Bare `$h` and the index across `&`: modes: a compile error (`(/(?<h>\d)\d/ & /\d(?<h>\d)/) ... $h`, `/(?<h>\d)\d/ & /\d(?<h>\d)/ & (@h[2]: "1")`: the two sides are not ordered).
 One literal: WHOLE `73` HOLDS, `37` FAILS / SEARCHED `37 73` `73`@3 / FIND-ALL `73 37 13` [`73`@0, `13`@6] (`D2 & (D2.c: "3")`, D2 := `/(?<c>\d)(?<c>\d)/`)
 Composed: modes: a compile error (`D1 & (D1.c: "3")`, D1 := `CA ... CB`, CA := `/(?<c>\d)/`, CB := `/(?<c>\d)/`: CA and CB are used alone, so D1 exports no `c`).
 
@@ -1339,7 +1360,7 @@ needs: core/labels/flow core/labels/export
   sides of `&` are not ordered, across the sequence operator the later part's is the last (a reading).
 - An ambiguity is judged where the reference is written: `/(?<h>\d)/ & (/(?<h>\d)/ & (h: ..))` reads the inner
   h only (a reading); through bindings the source names the part, `A & (B & (B.h: ..))`.
-- In a value position `alt.x[1]` stays legal (a reading).
+- In a value position `@alt.x[1]` stays legal (a reading).
 - A binding's name is a prefix of its own: an unlabelled use carries the implicit label of the binding's name,
   protected (core/labels/export, statement 2); placed twice, a plain read through it: core/labels/paths/binding-prefix; a macro's name at its call likewise: core/labels/paths/call-prefix.
 - A part label over an EXPRESSION (`[ab = (B | A)]`) reads, inside the definition, the labels visible in it by the
@@ -1375,7 +1396,7 @@ see: core/labels/flow core/labels/export core/labels/paths/label-reference
 - His words: "settings-counted-where-set: agree counted where set", on: "Counted where set. `twice(A)` places `A` twice, so the name has two settings. The plain read reaches the last, the group question sees both, the index counts both, and the warning (when turned on) fires for the plain read." A name's placements are its label's SETTINGS, counted where the label is set, after an argument follows to its placement in a body (his "Labels are to placements"): `pair(A)` and `twice(A)` place A twice, as `/${A},${A}/` does (the lines "Counted where set"). A symbol a body places twice gives the caller's name two settings alike (core/operators/bindings/label-variables; the manager's reading, run).
 - To read another use than the last, label it (`[left = chars]`, `left.ch`).
 - The prefix reaches the uses written in the referencing definition's own text, not a use nested inside another used binding (a reading, run: the line "A use inside another used binding"); that use is X's, exported only under a part label X writes (`X := [d = D] ... "!"`, `X.d.h`); `X.D.h` is a compile error, D used alone in X (the lines "X's use").
-- The index `A.h[k]` through the prefix is in the order of the settings across sequenced uses, a body's placements included (`A.d[2]` over `twice(A)` is the second placement: the manager's reading, run); through uses joined by `&` it is a compile error for now, the two sides of `&` being unordered (a reading, run: the line "The index through sequenced uses").
+- The index `@A.h[k]` through the prefix is in the order of the settings across sequenced uses, a body's placements included (`@A.d[2]` over `twice(A)` is the second placement: the manager's reading, run); through uses joined by `&` it is a compile error for now, the two sides of `&` being unordered (a reading, run: the line "The index through sequenced uses").
 - Readings: an explicit part label mentioned twice is unchanged (its last mention, core/labels/paths); the prefix reaches nothing private, and nothing under `_` or `[_ = A]` (core/labels/export statements 4 and 7; core/labels/rule line 4); a MACRO's name is a prefix too, under the same two rules (core/labels/paths/call-prefix); a placement written after the read is not reached by it (line 2), a read after all of them reaches the last (line 3).
 His example, every use: WHOLE `ab:cde` HOLDS, `:abcde` HOLDS, `ab:cd` FAILS, `abcdef` FAILS / SEARCHED `ab:cde` `ab:cde`@0 / FIND-ALL `ab:cde 1:23456 xyz` [`ab:cde`@0, ` 1:234`@6] (`chars ... ":" ... chars & (count(@chars.ch, anything): 5)`)
 One use: WHOLE `12` HOLDS, `21` FAILS / SEARCHED `21 12` `12`@3 / FIND-ALL `12 21 10` [`12`@0, `10`@6] (`A & B & (A.h: <2)`, A := `/(?<h>\d)\d/`, B := `/\d(?<h>\d)/`)
@@ -1385,11 +1406,11 @@ the bare last mention, written in place: WHOLE `2219` FAILS, `1222` HOLDS, `1229
 A use inside another used binding: WHOLE `14;23!` HOLDS, `12;34!` FAILS / SEARCHED `12;34! 14;2!` `14;2!`@7 / FIND-ALL `14;23! 12;34! 4;1!` [`14;23!`@0, `4;1!`@14] (`D ... ";" ... X & (D.h: "4")`, D := `/(?<h>\d)+/`, X := `D ... "!"`); `D.h` reads the use written here, not X's
 X's use, labelled in X: WHOLE `14;23!` FAILS, `12;34!` HOLDS, `23;14!` HOLDS / SEARCHED `12;34! 14;24!` `12;34!`@0 / FIND-ALL `14;23! 12;34! 4;14!` [`12;34!`@7, `4;14!`@14] (`D ... ";" ... X & (X.d.h: "4")`, D := `/(?<h>\d)+/`, X := `[d = D] ... "!"`)
 X's use, used alone in X: modes: a compile error (`D ... ";" ... X & (X.D.h: "4")`, X := `D ... "!"`: X exports none of D's labels).
-The index through sequenced uses: WHOLE `7,3,` HOLDS, `3,7,` FAILS / SEARCHED `x7,3,` `7,3,`@1 / FIND-ALL `7,3, 3,7, 1,3,` [`7,3,`@0, `1,3,`@10] (`A ... A & (A.h[2]: "3")`, A := `/(?<h>\d),/`); through `&`-joined uses, `A & A & (A.h[2]: "3")`, a compile error
+The index through sequenced uses: WHOLE `7,3,` HOLDS, `3,7,` FAILS / SEARCHED `x7,3,` `7,3,`@1 / FIND-ALL `7,3, 3,7, 1,3,` [`7,3,`@0, `1,3,`@10] (`A ... A & (@A.h[2]: "3")`, A := `/(?<h>\d),/`); through `&`-joined uses, `A & A & (@A.h[2]: "3")`, a compile error
 Counted where set, written twice: WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8] (`/${A},${A}/ & (A.d: <5)`, A := `/(?<d>\d)/`): two settings, the last; `pair(A) & (A.d: <5)` alike (core/labels/paths/call-prefix, the line "Used twice alone, the last mention")
 Counted where set, a body placing it twice, the plain read: WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8] (`twice(A) & (A.d: <5)`, A := `/(?<d>\d)/`, twice(x) := `x ... "," ... x`): the last of two settings; the warning, when turned on, fires
 Counted where set, the group question: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 8,9 1,2` [`7,3`@0, `1,2`@8] (`twice(A) & some(@A.d, <5)`, A := `/(?<d>\d)/`, twice(x) := `x ... "," ... x`): both settings
-Counted where set, the index: WHOLE `7,3` FAILS, `3,7` HOLDS / SEARCHED `7,3 3,7` `3,7`@4 / FIND-ALL `7,3 3,7 1,2` [`3,7`@4, `1,2`@8] (`twice(A) & (A.d[1]: <5)`, A := `/(?<d>\d)/`, twice(x) := `x ... "," ... x`): the first placement; `A.d[2]` the second, the plain read's answers
+Counted where set, the index: WHOLE `7,3` FAILS, `3,7` HOLDS / SEARCHED `7,3 3,7` `3,7`@4 / FIND-ALL `7,3 3,7 1,2` [`3,7`@4, `1,2`@8] (`twice(A) & (@A.d[1]: <5)`, A := `/(?<d>\d)/`, twice(x) := `x ... "," ... x`): the first placement; `@A.d[2]` the second, the plain read's answers
 A body that reorders its arguments, the body's order (the manager's reading): WHOLE `7,3` HOLDS, `3,7` FAILS / SEARCHED `3,7 7,3` `7,3`@4 / FIND-ALL `7,3 3,7 1,2` [`7,3`@0, `1,2`@8] (`rev(A, A) & (A.d: <5)`, A := `/(?<d>\d)/`, rev(p, q) := `q ... "," ... p`): the last setting is p's, the second digit; the caller's written order would give `7,3` FAILS, `3,7` HOLDS
 Twice used, a plain read: WHOLE `ab:ca` HOLDS, `ab:ac` FAILS, `a:b` FAILS / SEARCHED `xb:a b:c` `xb:a`@0 / FIND-ALL `b:a a:b c:a` [`b:a a:b c:a`@0] (`chars ... ":" ... chars & (chars.ch: "a")`): the last placement (`$chars.ch` alike)
 Placed twice in a body, a read after each: WHOLE `3;4` HOLDS, `3;7` FAILS, `7;3` FAILS / SEARCHED `7;3 3;4` `3;4`@4 / FIND-ALL `3;4 7;3 1;2` [`3;4`@0, `1;2`@8] (`B(A)`, A := `[g = /\d/]`, B(x) := `(x & (x.g: < 5)) ... ";" ... (x & (x.g: < 5))`)
@@ -1624,8 +1645,8 @@ by: core/principles/namespace-at-reference
 see: core/holes/same-name
 WHOLE `733` HOLDS, `737` FAILS / SEARCHED `x737 733` `733`@5 / FIND-ALL `733 737 455` [`733`@0, `455`@8] (`A ... B`, A := `/(?<h>\d)/`, B := `/(?<h>\d)\k<h>/`)
 
-### Numbers name groups only without ambiguity   [core/labels/numbers]   ruled 2026-11-22
-A number names a group only when there is no ambiguity; `0` is never refused and names the match so far (core/conditions/match-so-far).
+### Numbers name groups only without ambiguity   [core/labels/numbers]   ruled 2026-12-01
+A group number is read with a label mark, `$1`, `@1`, `($1: S)`, only when there is no ambiguity; `$0` is never refused and names the match so far.
 needs: core/labels/one-rule core/labels/flow
 by: core/principles/operand-world
 - A number names a group of the condition's pattern only when that pattern is ONE written literal (or an `&` chain
@@ -1635,11 +1656,12 @@ by: core/principles/operand-world
   to each literal. A group's name and its number are two names of one label (naming both is the label-twice error).
 - Under `n` (a program option or the literal's `(?n)`), a plain `( )` is no capture and no numbered label: only
   named groups are numbered (a reading, run; lib/builtin/options).
-- `$1` reads label 1 as `$x` reads a name.
+- `$1` reads label 1 as `$x` reads a name, `@1` its array of settings, `($1: S)` is the condition on it; a bare
+  numeral is always its text (`1` = `"1"` = `/1/`), so a bare numeral left of `:` is a compile error naming `$1`.
 - A number on a group whose name is shared inside one literal is refused too (a reading).
 - The numbered-label warning fires where a condition or a `$` reads a label by number on a pattern NOT written at
   that place (a bound name, an imported element: `t & ($1: <13)`, t := `/(\d\d?):(\d\d)/`); on the literal written
-  there it does not; `0` is exempt. This is its one trigger (core/diagnostics/warnings indexes it).
+  there it does not; `$0` is exempt. This is its one trigger (core/diagnostics/warnings indexes it).
 - Relaxing a refused form later changes no existing answer.
 see: core/conditions/match-so-far core/diagnostics/warnings
 WHOLE `3:5` HOLDS, `5:3` FAILS / SEARCHED `5:3 3:5` `3:5`@4 / FIND-ALL `5:3 3:5 4:9` [`3:5`@4, `4:9`@8] (`/(\d):(\d)/ & ($2: > $1)`)
@@ -1661,7 +1683,7 @@ needs: core/model/match core/labels/paths
   texts in the tuple set R); a record is the product of its entries: `(h: A, m: B)` = `((h, m): (A, B))`; no
   condition stands inside a group question (core/conditions/form/record-in-some).
 - An entry runs to the next comma or the closing parenthesis; inside an entry `&` and `|` bind tighter than `:`.
-- Left of `:` a bare name, a number or a label path is a label; on the value side a bare name is a binding and a label is read `$x`.
+- Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a label path is a label; on the value side a bare name is a binding and a label is read `$x`.
   Left of `:` a path's LAST step is a label (a metadata field alike, `w.index`); its earlier steps are sources,
   each a binding's name, a macro's name or a part label; a bare single name there is a label the definition itself
   writes (a reading, the manager's wording on his caveat, class AGREEMENT: "Agree caveat bindings used to scope labels (A.a: 8)").
@@ -1727,7 +1749,7 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
 - `h+`, `h*` and `(a?, b)` are compile errors for now (the manager's reading (b); his flag asks it).
 - `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)` (reading (c); the line "Under `!`"); `!(h: S)`
   is h absent or outside S, the answers of `(h ?: ~S)` (the manager's reading; the line "Its not, the plain entry").
-- A default with it (`(h = v ?: S)`) can never be used and draws `pcrec.default.unused` (reading (d)); `0` is never
+- A default with it (`(h = v ?: S)`) can never be used and draws `pcrec.default.unused` (reading (d)); `$0` is never
   absent, so `?:` on it draws the same warning (core/conditions/match-so-far).
 - `?:` is one token: a postfix `?` on a value before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)).
 - In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's behaviour
@@ -1827,34 +1849,34 @@ WHOLE `7` HOLDS / SEARCHED `x7` `7`@1 / FIND-ALL `7 3` [`7`@0, `3`@2] ((b), `[h 
 WHOLE `7` FAILS, `3` HOLDS / SEARCHED `x7` FAILS / FIND-ALL `7 3` [`3`@2] (unquantified, `[h = rx.digit] ... (h: <5)`)
 
 ### The match so far   [core/conditions/match-so-far]   ruled 2026-11-23
-`0` in a condition names the match so far, the one name read open: the text its definition has matched from its start to the condition's point; it grows along the path.
+`$0` in a condition names the match so far, the one name read open: the text its definition has matched from its start to the condition's point; it grows along the path.
 needs: core/conditions/in-sequence core/labels/numbers
 by: core/principles/composed-at-point core/principles/binding-fixed
-- This piece decides what `0` denotes, everywhere. After a complete pattern (`A & ($0: S)`) the match so far is the
+- This piece decides what `$0` denotes, everywhere. After a complete pattern (`A & ($0: S)`) the match so far is the
   entire match; a condition written last in a sequence reads the entire match.
-- Within one definition `0` spans all its literals and operands, as composed at the point it is used: the first
-  line below. A definition used inside it counts as its text; a `0` written inside that definition is that
+- Within one definition `$0` spans all its literals and operands, as composed at the point it is used: the first
+  line below. A definition used inside it counts as its text; a `$0` written inside that definition is that
   definition's own (core/holes/bare-condition/nested-scope).
 - A definition is a binding or a macro body (a reading, beside his "bindings define scope"); a program's final
   expression is the outermost definition (a reading).
-- A condition joined by `&` reads its left operand's match as its `0` (`A & B` = `A & ($0: B)`, core/filters/and): in
+- A condition joined by `&` reads its left operand's match as its `$0` (`A & B` = `A & ($0: B)`, core/filters/and): in
   a hole, his example `${A & ($0: 5)}` ("the 0: is bound to A only"), and as a sequence operand (a reading; the line
   "As a sequence operand", the same answers as the hole spelling `/\d${/\d/ & ($0: /\d/)}/`).
 - An expression written in place (an argument, a hole's content) belongs to the definition it is written in (a
-  reading): the argument below is the caller's, so its `0` includes the caller's `\d`. A condition passed as an
-  argument and placed by the body beside `&` reads the left operand's match as its `0` (the manager's reading, by
+  reading): the argument below is the caller's, so its `$0` includes the caller's `\d`. A condition passed as an
+  argument and placed by the body beside `&` reads the left operand's match as its `$0` (the manager's reading, by
   core/principles/operand-world); placed in a sequence or a hole, the match so far of the definition it is written in.
 - Every hole case (a condition alone in a hole, `${A & ($0: S)}`) is core/holes/bare-condition's.
 - His words: "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or
   captures can replace entirely but 0 grows."; ruled: "zero-open: yes all 4".
-- Every other label is read COMPLETE ("A group's close sets its name", core/labels/one-rule); `0` is read OPEN: two
+- Every other label is read COMPLETE ("A group's close sets its name", core/labels/one-rule); `$0` is read OPEN: two
   reads on one path differ, the later extending the earlier (the line "Two reads on one path").
-- Two cases, one name: joined by `&`, `0` is the left operand's match, COMPLETE; in a sequence or a hole it is the
+- Two cases, one name: joined by `&`, `$0` is the left operand's match, COMPLETE; in a sequence or a hole it is the
   open prefix. "Complete" is the `&` case and a condition written last in its definition (the manager's reading (a)).
-- Never absent: a default or the optional entry on `0` never applies and draws `pcrec.default.unused` (reading (b)).
-- No settings, so no array: a group question or an index on `0` is a compile error (the lines below).
+- Never absent: a default or the optional entry on `$0` never applies and draws `pcrec.default.unused` (reading (b)).
+- No settings, so no array: a group question or an index on `$0` is a compile error (the lines below).
 - `$0` is legal and reads the prefix at the point of the read (core/values/reads).
-- A capture request on `0` only where `0` is complete; on an open `0` a compile error for now (lib/structural/capture).
+- A capture request on `$0` only where `$0` is complete; on an open `$0` a compile error for now (lib/structural/capture).
 - Inside a loop body: core/conditions/match-so-far/in-loop.
 see: core/holes/bare-condition core/labels/labels-vs-captures/array-vs-passes core/conditions/form/optional-entry
 WHOLE `73` HOLDS, `37` FAILS / SEARCHED `373` `73`@1 / FIND-ALL `73 77 37` [`73`@0, `77`@3] (`/\d/ ... ($0: /7/) ... /\d/`)
@@ -1863,18 +1885,18 @@ An argument: WHOLE `5xx` HOLDS, `xx` FAILS / SEARCHED `a5xx` `5xx`@1 / FIND-ALL 
 An argument placed beside `&`: WHOLE `ax` HOLDS, `ay` FAILS / SEARCHED `ay ax` `ax`@3 / FIND-ALL `ax ay ax` [`ax`@0, `ax`@6] (`/a/ ... A(($0: /x/), /\w/)`, A(c, B) := `B & c`)
 An argument placed in a sequence: WHOLE `ax` HOLDS, `ay` FAILS / SEARCHED `ay ax` `ax`@3 / FIND-ALL `ax ay ax` [`ax`@0, `ax`@6] (`/a/ ... A2(($0: /ax/), /\w/)`, A2(c, B) := `/${B}${c}/`)
 Two reads on one path: WHOLE `34` HOLDS, `35` FAILS, `44` FAILS / SEARCHED `x34 35` `34`@1 / FIND-ALL `34 35 34` [`34`@0, `34`@6] (`/\d${($0: "3")}\d${($0: "34")}/`)
-A group question on `0`: modes: a compile error (`/(?<d>\d)+/ & some(@0, "1")`: `0` has no settings, so no array).
-An index on `0`: modes: a compile error (`/(?<d>\d)+/ & (0[1]: "1")`: `0` has no settings).
+A group question on `$0`: modes: a compile error (`/(?<d>\d)+/ & some(@0, "1")`: `$0` has no settings, so no array).
+An index on `$0`: modes: a compile error (`/(?<d>\d)+/ & (@0[1]: "1")`: `$0` has no settings).
 
 ### The match so far inside a loop   [core/conditions/match-so-far/in-loop]   ruled 2026-11-23
-Inside a loop body `0` reads the match so far from the start of the definition it is written in, every earlier pass included; a per-pass test is a label on the part (a reading).
+Inside a loop body `$0` reads the match so far from the start of the definition it is written in, every earlier pass included; a per-pass test is a label on the part (a reading).
 needs: core/conditions/match-so-far core/patterns/quantifiers
 by: core/principles/binding-fixed
 - His words: "zero-in-loop: it has to be (b) or it's unusable because you couldn't put 0: in a loop. I'd even
   disagree with your alternative spelling for (b) being (a)."
-- Written first in a pass, `0` reads everything the definition matched before that point, all the earlier passes,
-  empty in the first; not the previous pass alone (a reading, run: the line "`0` first in the pass").
-- The per-item test is a label on the part (his picture of `0`, "after the fact": `[prefix = (/\d/)] seq (prefix:
+- Written first in a pass, `$0` reads everything the definition matched before that point, all the earlier passes,
+  empty in the first; not the previous pass alone (a reading, run: the line "`$0` first in the pass").
+- The per-item test is a label on the part (his picture of `$0`, "after the fact": `[prefix = (/\d/)] seq (prefix:
   /\d/)`); the line "The per-item test, a label on the part".
 - A piece looped by its user measures only itself: each use is a piece of its own (core/principles/binding-fixed).
 `0` first in the pass: WHOLE `3;4;` HOLDS, `3;7;` HOLDS, `7;3;` FAILS, `3;7;4;` FAILS / SEARCHED `3;7;4;` `3;7;`@0 / FIND-ALL `3;7;4; 7;7; 1;2;` [`3;7;`@0, `4;`@4, `7;`@7, `7;`@9, `1;2;`@12] (`(($0: ~contains("7")) ... /\d/ ... ";")+`)
@@ -2000,7 +2022,7 @@ see: lib/structural/capture lib/control/when core/operators/statements core/diag
   compile error (the refusal of the candidate put, generalised).
 - An effect is a form whose meaning is more than which texts it accepts; today the capture request
   (`capture("name")`; the array request, unbuilt) inside an expression; the
-  `@` statements are effects too but stand alone, never under a negation (the manager's reading (a)).
+  compile-time effect statements are effects too but stand alone, never under a negation (the manager's reading (a)).
 - "Under negation": inside the operand of `!` (a condition, a lookaround, a group question) or of `~` (a set, a
   pattern), at any depth (reading (b)): capture-negated applies to `!`, and `~` stands with it, a complement's
   labels never visible outside it (core/filters/complement).
@@ -2088,7 +2110,8 @@ WHOLE `3-3;-3;` FAILS / SEARCHED `3-3;-3;` `3-3;`@0 / FIND-ALL `3-3;-3; 7-7;` [`
 A match is an rx; an operation on values applies to an rx; what cannot be built yet is the under-construction error.
 by: core/principles/build-later
 see: core/diagnostics/under-construction core/arrays/lift
-- ONE type for values, the rx: a set of strings offered in an order. A constant (`5`, `"a"`) is a one-string rx
+- ONE type for values, the rx: a set of strings offered in an order. A constant (`5`, `"a"`; `5`, `"5"` and `/5/`
+  identical) is a one-string rx
   known at compile time; a label read is a one-string rx known at match time; an array the user writes is an
   alternation (core/arrays/lift). A condition and a macro stay their own kinds (a reading).
 - PROPERTIES, not types: an operation or a position may need its operand SINGLE (at most one string), FINITE
@@ -2113,18 +2136,20 @@ see: lib/modifiers/padded parked/ideas/class-base
 WHOLE `0099-100` FAILS / SEARCHED `0099-100 2025-2026` `2025-2026`@9 / FIND-ALL `0099-100 2025-2026 0100-101` [`2025-2026`@9] (`/(?<y>\d{4})-${math.add($y, 1)}/`)
 
 ### Comparisons   [core/values/comparisons]   ruled 2026-11-18
-A comparison `<n`, `<=n`, `>n`, `>=n`, `n` is a set of strings, the canonical numerals in that range, attached by `&` like any rx; the literal decides the reading.
+A comparison `<n`, `<=n`, `>n`, `>=n` is a set of strings, the canonical numerals in that range, attached by `&` like any rx; a bare numeral is its text.
 needs: core/values/number-domain core/filters/and
 see: lib/sets/between lib/modifiers/padded core/operators/precedence
 - Unary only: a comparison between two values is an intersection with a comparison set (`$start & <$end`,
   `math.add($x, $y) & <50`).
 - A prefix comparison takes ONE atom and binds tighter than `&`, `|` and `!`: `x & <256 | >300` is
-  `x & ((<256) | (>300))` (core/operators/precedence).
+  `(x & <256) | >300`, so a two-sided test is written `x & (<256 | >300)` (core/operators/precedence).
+- A bare numeral is its TEXT: `5`, `"5"` and `/5/` are the same one-string rx; there is no `==` (a one-number set is
+  `5`); an inclusive range is `range(lo, hi)` (lib/sets/between).
 - The set holds CANONICAL numerals of any width (the `\d+` shape, no leading zero): `/\d+/ & <20` rejects `020`;
   padded text is compared through `padded(...)`, a visible modifier on the filter.
 - `>` and `>=` are infinite sets: they filter and are never enumerated (a reading).
-- The literal decides: `<256` compares integers; `<"256"` strings, `2.5` exact decimal and other radixes are the
-  draft's readings, not ruled.
+- `<256` and `<"256"` are the same comparison (a numeral is its text); `2.5` exact decimal and other radixes are the
+  draft's readings, not ruled; a more sophisticated number is written as a string (`"-6"`).
 - A tuple atom compares in dictionary order (core/values/tuples).
 WHOLE `19` HOLDS, `020` FAILS, `20` FAILS / SEARCHED `x25` `2`@1 / FIND-ALL `25 7 019` [`2`@0, `5`@1, `7`@3, `0`@5, `19`@6] (`/\d+/ & <20`)
 
@@ -2186,20 +2211,24 @@ His F, a label inside one alternative: WHOLE `87` HOLDS, `9976` FAILS / SEARCHED
 His F, the other position: WHOLE `87` FAILS, `9976` FAILS / SEARCHED `9976 87` FAILS / FIND-ALL `9976 87` [] (`F & (F.c.index: 1)`, F := `[a = "99"] ... [b = "76"] | [c = "87"]`)
 WHOLE `Tue` HOLDS, `Mon` FAILS / SEARCHED `Mon Wed` `Wed`@4 / FIND-ALL `Tue Mon Wed` [`Tue`@0, `Wed`@8] (`/${days}/ & (days.w.index: >= 2)`, days := `[w = {/Mon/, /Tue/, /Wed/}]`)
 
-### Arithmetic   [core/values/arithmetic]   ruled 2026-11-19
-`+ - * %` take the decimal numerals only; any other operand, `% 0` or a negative result yields nothing, with a warning where known at compile time.
+### Arithmetic   [core/values/arithmetic]   ruled 2026-12-01
+Arithmetic is calls in `math` (`math.add`, `math.sub`, `math.mul`, `math.mod`) on the decimal numerals only; any other operand, a modulus 0 or a negative result yields nothing.
 needs: core/values/number-domain core/values/one-type
 by: core/principles/nothing-outside-domain
 see: core/arrays/lift core/operators/precedence core/diagnostics/warnings lib/strings/join
-- Binary `+ - * %`: addition, subtraction, multiplication, remainder, on numerals; a constant expression folds
-  (`math.add(2025, 1)` is `2026`). Their levels: core/operators/precedence.
+- `math.add`, `math.sub`, `math.mul`, `math.mod`: addition, subtraction, multiplication, remainder, on numerals,
+  members of the standard module (`pcrec.math`); a constant expression folds (`math.add(2025, 1)` is `2026`). There
+  are no arithmetic operators: `+ * ?` are only quantifiers, and binary `-` and `%` do not exist
+  (core/patterns/quantifiers).
 - An operand of many strings (an array, a class, any rx `enumerate` accepts) applies member by member, in the
   nested loop over the operands' `enumerate` (core/arrays/lift); a member outside the domain gives nothing and the
   others their results: `math.add(/\w/, 1)` is `math.add(/\d/, 1)` (a reading, run).
-- `% 0` and a negative result are outside the domain: nothing, at compile time as at match time. There is no
-  signed numeral, and a written `% 0` is no compile error of its own.
+- `math.mod(x, 0)` and a negative result are outside the domain: nothing, at compile time as at match time. There is
+  no signed numeral (a more sophisticated number is written as a string, `"-6"`), and a written `math.mod(x, 0)` is no
+  compile error of its own.
 - A result known at compile time to be nothing draws a warning, never an error (core/diagnostics/warnings).
-- `+` never joins strings or patterns. Joining is the sequence operator, or `join` over an array (lib/strings/join).
+- `math.add` never joins strings or patterns. Joining is the sequence operator, or `join` over an array
+  (lib/strings/join).
 WHOLE `8` HOLDS / SEARCHED `x42 8` `42`@1 / FIND-ALL `8 x 42` [`8`@0, `42`@4] (`/${math.add({"7", "x", "41"}, 1)}/` is `(?:8|42)`: the member `x` gives nothing)
 WHOLE `15-5` HOLDS, `5--5` FAILS / SEARCHED `5--5 15-5` `15-5`@5 / FIND-ALL `15-5 5--5 10-0` [`15-5`@0, `10-0`@10] (`/(?<y>\d+)-${math.sub($y, 10)}/`: a negative result is nothing)
 
@@ -2361,7 +2390,8 @@ by: core/principles/positions-own-rules
   only the piece holding the hole; "legal" is this language's rules. Every copy removed: that literal never
   matches, with the can-never-match warning (a reading).
 - The count value zero, `x{${n}}` with n := 0, is `x{0}`: the object is absent and the rest matches (plain regex).
-  The underscore where a body writes an exact count is a compile error (core/operators/bindings/unspecified).
+  The underscore where a body writes an exact count is the unspecified count, any count (`x{_}` is `x{0,}`;
+  core/patterns/quantifiers/braces).
 - A count must have a finite enumeration; an unbounded repeat is written with `_` for the maximum.
 - An unspecified bound (`_` passed for it, core/operators/bindings/unspecified): an unspecified lower bound is 0, an
   unspecified upper bound is no maximum, by meaning, never the empty text; both unspecified is `{0,}`. His words:
@@ -2715,7 +2745,7 @@ see: core/conditions/pass-start-read core/values/computed-labels lib/counting/co
   label-variables); macro types, `B(d & isodate) := (year: < 2100)`, under construction
   (core/operators/bindings/macro-types).
 - A declared reference (his words "param-reference: yes all four"; core/operators/bindings/reference) gives a macro
-  whose body is a condition its target, named in the head: `before2100(=(=year)) := (year: < 2100)` is legal; a
+  whose body is a condition its target, named in the head: `before2100(<-date) := (date.year: < 2100)` is legal; a
   condition bound alone with no parameter, and `lt5(S) := (h: S)`, stay the compile error.
 Written in place: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `7 3 9 66` [`7`@0, `9`@4, `6`@6, `6`@7] (`/(?<h>\d)/ & (h: >5)`; bound alone, `/(?<h>\d)/ & late` with late := `(h: >5)` is a compile error at `late`)
 A set bound alone: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `7 3 9 66` [`7`@0, `9`@4, `6`@6, `6`@7] (`/(?<h>\d)/ & (h: late)`, late := `>5`)
@@ -2763,40 +2793,42 @@ WHOLE `a${x}b` HOLDS, `ab` FAILS / SEARCHED `-a${x}b` `a${x}b`@1 / FIND-ALL `a${
 
 ## Operators   [core/operators]
 
-### Precedence   [core/operators/precedence]   reading 2026-11-27
-Tightest first: field, call and index; postfix quantifiers and brace counts; the prefix operators and comparisons; `* %`; `+ -`; the sequence operator; `&`; the label set; `|`; the entry marks; `:=`.
+### Precedence   [core/operators/precedence]   reading 2026-12-01
+Tightest first: field, call, index; postfix quantifiers and counts; prefix operators and comparisons; `...`; `&`; `|`; the labelling `=`; `:` and `?:`; `,`; then `:=` and `;`.
 needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/values/arithmetic
 | level | operator | fix, associativity | ground |
 |---|---|---|---|
 | 1 | `.` field, call `f(..)`, index `X[..]` | postfix after an OPERAND, left | a reading |
 | 2 | `+ +? ++ * *? *+ ? ?? ?+` and the brace counts `{a,b}` on a pattern | postfix, stacking left to right | postfix and tightest of the four: ruled (core/patterns/quantifiers); stacking a reading |
-| 3 | prefix `!`, `~`, `^`, `!^`, `@`, `< <= > >=` | prefix, on ONE atom with its postfix operators | a reading (bang-split rules no binding strength) |
-| 4 | `* %` on numbers | binary, left | a reading |
-| 5 | `+ -` on numbers | binary, left | a reading |
-| 6 | the sequence operator | binary, n-ary | tighter than `&` and `|`: ruled (core/patterns/sequence) |
-| 7 | `&` | binary, a chain; the left side decides | ruled (core/filters/and) |
-| 8 | the label set `x = E` | inside `[ ]` or directly in `${ }` only | the manager's syntax reading |
-| 9 | `|` | binary, n-ary | ruled |
-| 10 | `=` then `:` or `?:` inside an entry | `p = v: S` is `(p = v): S`; `?:` is one token at `:`'s level, `p = v ?: S` is `(p = v) ?: S` | a reading |
-| head, argument | the symbol mark `->x` (a name and `=` with nothing after it); in a head the reference mark `=date`, `=(=year)` | postfix on ONE name: `l := ->x` is `l := ->x`, the parameter `l` given the symbol `x`; the reference mark prefix | a reading |
-| statement | `:=` | a statement ends before `NAME :=` | a reading |
-- After `+` or `*`, a token that can begin an operand makes it binary; otherwise it is postfix (a reading). The
-  sequence mark cannot begin an operand, so `A+ ... B` is unambiguous.
-- A `(` or `[` is a call or an index only after an operand; after an operator it begins an operand (a reading).
-- Inside a call or a condition `&` and `|` bind tighter than `=` and `:`, so `(x: <200 | >900)` holds ONE entry.
-  Inside `[ ]` the label set binds looser than `&`, tighter than `|`: `{a = A, b = B}` is two labelled entries, and
-  `[ab = (B | A)]` labels the alternation (the line "The label set beside `|`"; the manager's syntax reading on his
-  "the precedence needs clarifying hence []"). `,` also separates entries there, loosest: `{a, b, c}` is
-  `a | b | c` (his "a macro that takes a,b,c and turns it into an array"; a reading).
+| 3 | prefix `!`, `~`, `^`, `!^`, `@`, `$`, `< <= > >=` | prefix, on ONE atom with its postfix operators | a reading (bang-split rules no binding strength) |
+| 4 | the sequence operator `...` | binary, n-ary | tighter than `&` and `|`: ruled (core/patterns/sequence) |
+| 5 | `&` | binary, a chain; the left side decides | ruled (core/filters/and) |
+| 6 | `|` | binary, n-ary | ruled |
+| 7 | the labelling operator `x = E` | binary, loosest of the expression operators, in any bracket or none | ruled (one-equals, one-labelled-alternation) |
+| 8 | `:` or `?:` inside an entry | `p = v: S` is `(p = v): S`; `?:` is one token at `:`'s level | ruled looser than `=` (one-equals) |
+| 9 | `,` | separates arguments, entries and elements | ruled (one-equals) |
+| head, argument | the symbol mark `->x`, the reference mark `<-x` | prefix on ONE name: `l := ->x` gives the parameter `l` the symbol `x` | ruled (one-equals) |
+| statement | `:=` names a value; `;` separates | a statement starts with `NAME :=` (or `{..} :=`) only outside brackets | ruled (statement-end) |
+- `+`, `*` and `?` are only PCRE's quantifiers at the language level; arithmetic is calls (`math.add`,
+  core/values/arithmetic), so a postfix mark is never binary.
+- A postfix mark is written directly after its operand: `x+?` is the lazy quantifier; a blank before a postfix mark
+  (`x+ ?`, `x {2}`) is a compile error (a reading: PCRE's tokens are written whole).
+- After an operand, `(` is a call, `[` an index and `{` a brace count (core/patterns/quantifiers/braces); where an
+  operand begins, `(` and `[` both only group, identically (`[ ]` customary around a label), and `{` is the one
+  constructor of arrays and maps (core/modules/map); `{}` is the empty array (a reading).
+- `=` binds loosest, so `[x = A | B]` labels the alternation and `d := x = A` labels the whole right side; a labelled
+  entry inside an alternation (`[a = A | b = B]`) is a compile error naming `{a = A, b = B}`.
+- `f(x = A)` passes `A` labelled `x`; `f(x := A)` is the named argument; a positional argument whose label equals a
+  parameter name of the callee draws a warning (`pcrec.label.parameter`, a reading).
 - The prefix forms take ONE atom: `!^A ... C` is `(!^A) ... C`, `~A & B` is `(~A) & B`, `!some(@d, S) & P` is
   `(!some(@d, S)) & P`; `@d` marks an array where a group question or the capture request takes one
   (`some(@d, S)`, `capture(@x)`, lib/structural/capture) (readings).
-- A `{` directly after an operand is a brace count (core/patterns/quantifiers/braces); a `{` that begins an operand
-  is a map literal (core/modules/map); `m[key]` is a selection, `m.a` a member (readings).
+- `#` starts a comment to the end of the line outside strings and literals (core/operators/statements).
 - A string runs from its quote to the same quote on its line (core/patterns/strings); nothing inside it is an operator.
 - Inside `/.../` none of this applies: rx text has PCRE's meaning, a hole `${...}` excepted.
 WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, `2`@3, `2`@6] (`"x" ... "1" | "2"` is `(?:x1)|2`)
-The label set beside `|`: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`[ab = [b = /(?<l>\d\d)/] | [a = /(?<l>\d)\d/]] & (ab.l: <20)`)
+The label over `|`: WHOLE `b` HOLDS, `a` FAILS / SEARCHED `xab` `b`@2 / FIND-ALL `ab b` [`b`@1, `b`@3] (`[x = /a/ | /b/] & (x: "b")`)
+One alternative labelled: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`([ab = [b = /(?<l>\d\d)/]] | [a = /(?<l>\d)\d/]) & (ab.l: <20)`)
 
 ### Bindings and macros   [core/operators/bindings]   ruled 2026-11-22
 `name := expression` binds a name to whatever the expression is, an rx or a macro; `m(p1, p2) := body` makes a macro, and a call is the macro applied to one record.
@@ -2804,16 +2836,20 @@ needs: core/values/one-type core/filters/and
 see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation core/values/tuples core/operators/bindings/label-variables core/operators/bindings/macro-types
 - THE OPERAND IS NEVER AN ARGUMENT: it arrives by `&` or by a condition. Every argument is a PARAMETER: positional
   entries first, filling the parameters in declared order, those with defaults included (`range(1, 12)`); then
-  named ones (`join(a, sep := ".")`); any parameter may be named (`range(1, 12)`); a parameter left
+  named ones (`join(a, sep := ".")`); any parameter may be named (`range(lo := 1, hi := 12)`); a parameter left
   unset takes its default (core/operators/bindings/call-forms).
 - A pattern takes no arguments (calling one is a compile error: "write `isodate & (isodate.year: ...)`"); a parameterised
   pattern is a macro: `date_in(years) := isodate & (isodate.year: years)` (core/labels/paths/label-reference).
 - NO PARTIAL APPLICATION: a call binds every required parameter or is a compile error naming the missing one. A
   SECTION, `(& f)`, is the one way to leave the operand open; sections start with `&` only and compose.
-- Typed parameters are not in the first build: a definition head declares names and, as `name = default`, the
+- Typed parameters are not in the first build: a definition head declares names and, as `name := default`, the
   defaults (core/operators/bindings/call-forms); `->a` in a head marks a symbol
-  (core/operators/bindings/label-variables), `=date` and `=(=year)` a label reference
-  (core/operators/bindings/reference); a `:` there is a compile error (a reading).
+  (core/operators/bindings/label-variables), `<-date` a label reference (core/operators/bindings/reference); a `:`
+  there is a compile error (a reading).
+- `:=` gives a NAME to a value (program bindings, named arguments, head defaults, binding lists); `=` gives a LABEL
+  to a part of the match (label sets, map elements, export lists); inside a list a bare name means itself.
+- A name may be shadowed: an inner binding or parameter of any name, a provided one included, hides the outer one
+  inside its scope (ordinary scoping; the documents' examples name a pattern parameter `x`, not `rx`).
 - No alphabetic operators or statement keywords: a word is always a NAME (a function, a label, a binding), without
   exception (the negation is `!`, core/filters/negation).
 - A RECORD (the parentheses of a call or a condition) is never a value: it is laid against fields only; a tuple is
@@ -2851,7 +2887,7 @@ One call placing it twice, the plain read: WHOLE `7,3` HOLDS, `3,7` FAILS / SEAR
 One call placing it twice, a group question: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 8,9 1,2` [`7,3`@0, `1,2`@8] (`D(->x) & some(@x, <5)`, D(->l) := `/(?<:${l}>\d),(?<:${l}>\d)/`): both settings
 Placed twice, the plain read: WHOLE `7,5` HOLDS, `5,7` FAILS, `5,5` HOLDS / SEARCHED `5,7 7,5` `7,5`@4 / FIND-ALL `7,5 5,7 1,5 5,5` [`7,5`@0, `1,5`@8, `5,5`@12] (`A(->x) ... "," ... A(->x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
 Placed twice, a group question: WHOLE `7,5` HOLDS, `5,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,7` `5,7`@4 / FIND-ALL `7,5 5,7 1,2 5,5` [`7,5`@0, `5,7`@4, `5,5`@12] (`A(->x) ... "," ... A(->x) & some(@x, "5")`, A(->l) := `/(?<:${l}>\d+)/`)
-Placed twice, the index: WHOLE `7,5` FAILS, `5,7` HOLDS / SEARCHED `7,5 5,7` `5,7`@4 / FIND-ALL `7,5 5,7 1,5 5,5` [`5,7`@4, `5,5`@12] (`A(->x) ... "," ... A(->x) & (x[1]: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
+Placed twice, the index: WHOLE `7,5` FAILS, `5,7` HOLDS / SEARCHED `7,5 5,7` `5,7`@4 / FIND-ALL `7,5 5,7 1,5 5,5` [`5,7`@4, `5,5`@12] (`A(->x) ... "," ... A(->x) & (@x[1]: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
 Across `&`: modes: a compile error (`A(->x) & A(->x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`: both sides set x, an ambiguous reference (core/labels/flow)).
 The mark in the head only: modes: a compile error (`A(x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`: `x` for the symbol `->l` of A: a symbol is sent marked, `->x` (or `->_` to decline); the fold's reading, from argument-kinds lines 2 and 7).
 The mark at the call only: modes: a compile error (`A(->x) & (x: 5)`, A(l) := `/(?<h>\d+)/`: `->x` is sent as a symbol, but A's parameter `l` is not one; the fold's reading, from argument-kinds lines 2 and 7).
@@ -2974,20 +3010,20 @@ see: core/holes/bare-condition/nested-scope core/holes/bare-condition/bound-cond
   label. A declared array argument (`B(@x)`) is parked." (parked/ideas/array-argument). The kinds are the pattern
   (or binding) argument, the symbol and the label reference.
 - To test a caller's label in a body, pass the condition (`A(c, B) := B & c`, `A((x: 5), /\w/)`), or declare a
-  reference (core/operators/bindings/reference): `=date` or `=(=year)` in the head, never the symbol mark.
+  reference (core/operators/bindings/reference): `<-date` in the head, never the symbol mark.
 - The capture request names its label on the left of an entry (lib/structural/capture), so it takes no reference.
-The reference kind by the label mark: modes: a compile error (`A(->x, /\w/)`, A(->a, B) := `B & (a: 5)`: A reads a symbol it never sets; a reference is declared in the head, `A(=(=a), B)` or `A(=a, B)`).
+The reference kind by the label mark: modes: a compile error (`A(->x, /\w/)`, A(->a, B) := `B & (a: 5)`: A reads a symbol it never sets; a reference is declared in the head, `A(<-a, B)`).
 A path as a marked argument: modes: a compile error (`A(->x.d)`, A(->l) := `/(?<:${l}>\d)/`: a marked argument is one new name).
 A body reading its own label after placing it: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`C(->x)`, C(->l) := `/(?<:${l}>\d)/ & (l: <5)`)
 
-### A label reference, declared   [core/operators/bindings/reference]   ruled 2026-11-28
-A label reference is declared in the head, `=date` (the body reads that label by the name, by the path rules) or `=(=year)` (the listed names, bare); nothing is inferred from the body.
+### A label reference, declared   [core/operators/bindings/reference]   ruled 2026-12-01
+A label reference is declared in the head, `<-date`: the body reads that label by the name and its labels by paths (`date.year`); nothing is inferred from the body.
 needs: core/operators/bindings/label-kinds core/labels/export/export-list
 see: core/operators/bindings/reference-call core/holes/bare-condition/bound-condition core/operators/bindings/macro-types core/holes/bare-condition/nested-scope parked/ideas/reference-kind core/spellings/placeholders
 - His words: "param-reference: yes all four."; lines 1, 2 and 4 as asked (line 3: core/operators/bindings/reference-call): "1. **Declared.** A reference parameter is written in the head as the list of labels it needs: `before2100((=year))`, `weekday_of((=year, =month, =day))`. Two references that need the same label rename it in the list, `((y1 = year), (y2 = year))`, as the export list already allows. 2. **Enforced in the body.** The body reads the listed names bare. It cannot place the parameter, because the parameter has no name to place. It can read nothing of the argument that the head did not list."; line 4: "4. **Nothing inferred.** A plain parameter that a body reads and never places, `A(B) := (B.year: < 2100)`, is an error at the definition, and the message names the list form. A plain parameter that the body places and then reads stays legal, as today."
 - His requirement before it: "I dislike the secret change from pattern to reference. Even if it's detectable, I think it should be declared then enforced." The four lines are the rules label-kinds waited for, for users: "the reference kind can be used by natives but stays off limits for users until we see a valid, safe set of rules for it." (core/operators/bindings/label-kinds). The spellings are placeholders.
 - His words: "argument-kinds: agree all 8"; lines 5, 6 and 8 as asked: "5. **Label reference.** Declared `=date` in the head. It names a label already set where the call is written, an explicit label or the automatic label of a placement. The body reads it by the parameter's name, itself or inside by the ordinary path rules, and never places or sets it. 6. **With a list.** `=(=year)` in the head. The body reads the listed names bare and nothing else. This is yesterday's param-reference, respelled from `((=year))`." Line 8: "In a body, `$n` and `@n` read a reference parameter as they read any label." Line 1's list heads are respelled: `before2100(=(=year))`, `weekday_of(=(=year, =month, =day))`, two renamed `=(y1 = year), =(y2 = year)`.
-- The list has the export list's forms (core/labels/export/export-list): `=(=year)`, renamed `=(y1 = year)`, several `=(=year, =month, =day)`. `=date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading).
+- There are no reference lists: `<-date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading). Two references needing the same label are two parameters, `R(<-d1, <-d2)`.
 - `@date` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
 - A body that places or sets the reference is a compile error at the definition (line 5; the last line).
 - Line 4's "reads and never places" is read as: reads in a condition and never places (a path in pattern position places a part: core/labels/paths/placed-part).
@@ -2996,20 +3032,18 @@ see: core/operators/bindings/reference-call core/holes/bare-condition/bound-cond
 - Cells still open, each with its trigger (a reference beside a label parameter, a reference to a looped label, one inside a group question, the wildcard list forms in a head, an export from a reference call): the details entry.
 - His direction, his words: "I like the direction and the fact that this allows one to bind conditions": a body that is a condition over a declared reference names its target in its head (core/holes/bare-condition/bound-condition).
 - The CALL carries no mark (line 7, core/operators/bindings/reference-call). What the argument may be is THE SENTENCE, "a reference argument is anything a plain read could name at that point" (reference-forms): a path, a reference a body passes on, a symbol's caller name (core/operators/bindings/reference-call).
-Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(=(=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] ... " " ... [e = isodate] & before2100(d) & !before2100(e)`, before2100(=(=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-A label the head did not list: modes: a compile error (`isodate & jan(isodate)`, jan(=(=year)) := `(month: "01")`: at jan's definition: `month` is not in the head's list `{year}`)
-Read and never placed, undeclared: modes: a compile error (`isodate & A(isodate)`, A(B) := `(B.year: < 2100)`: at A's definition: the body reads `B` and never places it: declare the reference in the head, `A(=(=year))`)
+Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
+Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] ... " " ... [e = isodate] & before2100(d) & !before2100(e)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
+Read and never placed, undeclared: modes: a compile error (`isodate & A(isodate)`, A(B) := `(B.year: < 2100)`: at A's definition: the body reads `B` and never places it: declare the reference in the head, `A(<-B)`)
 Placed, then read by the parameter's name: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`checked(isodate)`, checked(B) := `B & (B.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
 Placed, then read bare: modes: a compile error (`checked2(isodate)`, checked2(B) := `B & (year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: at checked2's definition: `year` is not written in its text: no gate; read `B.year`)
 An argument without `year`: modes: a compile error (`checked(nodate)`, checked(B) := `B & (B.year: < 2100)`, nodate := `[y = /\d{4}/]`: at the call: the argument has no `year`, which `B.year` reads)
-The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(date := date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(date := date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-Read as itself: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small(d)`, small(n := n) := `(n: < 5)`)
-Read with `$`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small2(d)`, small2(n := n) := `($n: < 5)`)
-The group question: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 7,7 1,2` [`7,3`@0, `1,2`@8] (`[d = /\d/] ... "," ... [d = /\d/] & anysmall(d)`, anysmall(n := n) := `some(@n, < 5)`): `d` set twice, both settings
-A list, the record's: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & L(d)`, L(=(=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(date := date) := `date ... "!"`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
+The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
+The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
+Read as itself: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small(d)`, small(<-n) := `(n: < 5)`)
+Read with `$`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small2(d)`, small2(<-n) := `($n: < 5)`)
+The group question: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 7,7 1,2` [`7,3`@0, `1,2`@8] (`[d = /\d/] ... "," ... [d = /\d/] & anysmall(d)`, anysmall(<-n) := `some(@n, < 5)`): `d` set twice, both settings
+The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(<-date) := `date ... "!"`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
 
 ### A reference argument at the call   [core/operators/bindings/reference-call]   ruled 2026-11-28
 At the call a label reference is sent plain and is anything a plain read could name there (a label set, a path, a reference passed on); it is read by the caller's own path rules, at the call.
@@ -3018,28 +3052,28 @@ see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-
 - His words: "param-reference: yes all four."; line 3 as asked: "3. **Enforced at the call.** The argument must be a name of something the caller has placed: a label, or a binding as the caller used it. Each listed label is read there, by the caller's own path rules, at the point of the call. A pattern written in place, a missing label, a name used twice, or a read before the match is an error at the call."
 - Line 3 AMENDED 2026-11-28 in its one clause "a name used twice", his words: "reference-placed-twice: last placement." and his principle on the manager's sentence: ""so there is one rule for a read whichever way it is spelled" that is the right way to look at it.": a reference argument naming something the caller placed twice reads the last placement written before the call, as a plain read does (core/labels/flow); the rest of line 3 stands (the line "A name used twice").
 - His question, his words: "Wednesday June 12, 1994 Could you use it to match the Wednesday via day of the week. My guess is no because the date follows the Wednesday". Written after both are matched, as a filter over the whole pattern, it is legal (the line "His example, as a filter"); written at the weekday's own spot, before the date, it is the error "a read before the match" (the manager's reading of "at the point of the call", RUN).
-- `weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head `weekday_of(=(=year, =month, =day))` is his placeholder example of a declared reference; the native is planned over three values (lib/planned/standard), the shape the program calls.
+- `weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head (a reference list) is his placeholder example of a declared reference, the lists now dropped; the native is planned over three values (lib/planned/standard), the shape the program calls.
 - The frozen draft's worked example has the same shape: the test stands after the whole pattern, joined by `&`.
 - His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `=date` as for a list.
 - His words: "reference-forms: agree with lean and sentence"; THE SENTENCE: "a reference argument is anything a plain read could name at that point." The three lines as asked: "1. **A path is a reference.** `small(d.year)` sends the label the path reaches, by the caller's ordinary path rules. A path that is an error as a read is the same error here. 2. **A reference can be passed on.** Inside `R2`, the parameter `n` stands for the caller's label, so `big(n)` sends that same label one call further. Wrappers around wrappers are the library's normal shape. 3. **A symbol's name is a label.** After `S(x=)`, the caller's `x` is a label like one it wrote itself, so `big(x)` is legal. If the symbol was declined there is no name to send." (the lines "A path", "Passed on", "A symbol's name" and their two error twins).
 - A reference sees the settings where they are set (core/labels/paths/binding-prefix): `@n` over `twice(A)`'s `A.d` reads both (the manager's reading, run: the line "Through a body placing it twice").
-- Still open, with its trigger (the details entry): a name both sides of `&` set, sent as a reference. The manager's derivation: a plain-read body gets the ambiguous-reference error and a group-question body is legal (`/(?<h>\d)\d/ & /\d(?<h>\d)/ & anyone(h)`, anyone(n := n) := `some(@n, "1")`: `12` holds, `33` fails), the error reported at the call. THE SENTENCE read literally gives the opposite: no plain read can name `h` there, so the CALL is the error whatever the body reads.
-- OPEN (index-as-reference): whether a caller may send one setting, `twice(A) & anysmall(A.d[2])`, anysmall(n := n) := `some(@n, < 5)`, since an index is a legal plain read: `n` that setting (`7,3` holds, `3,7` fails), `n` the label `A.d` (`3,7` holds too), or a compile error, a reference naming a label (line 5; the evidence engine's answer).
+- Still open, with its trigger (the details entry): a name both sides of `&` set, sent as a reference. The manager's derivation: a plain-read body gets the ambiguous-reference error and a group-question body is legal (`/(?<h>\d)\d/ & /\d(?<h>\d)/ & anyone(h)`, anyone(<-n) := `some(@n, "1")`: `12` holds, `33` fails), the error reported at the call. THE SENTENCE read literally gives the opposite: no plain read can name `h` there, so the CALL is the error whatever the body reads.
+- OPEN (index-as-reference): whether a caller may send one setting, `twice(A) & anysmall(@A.d[2])`, anysmall(<-n) := `some(@n, < 5)`, since an index is a legal plain read: `n` that setting (`7,3` holds, `3,7` fails), `n` the label `A.d` (`3,7` holds too), or a compile error, a reference naming a label (line 5; the evidence engine's answer).
 - Each error of line 3 is a line below, the last three for `=date`.
-His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12, 1994`@25 / FIND-ALL `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` [`Sunday June 12, 1994`@25, `Wednesday June 15, 1994`@47] (`wdname ... " " ... mdy & day_named(wdname, mdy)`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] ... " " ... [day = /\d{1,2}/] ... ", " ... [year = /\d{4}/]`, day_named(=(=wd), =(=year, =month, =day)) := `(wd: weekday_of($year, $month, $day))`)
-At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) ... " " ... mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] ... " " ... [day = /\d{1,2}/] ... ", " ... [year = /\d{4}/]`, day_named(=(=wd), =(=year, =month, =day)) := `(wd: weekday_of($year, $month, $day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
-A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(=(=year)) := `(year: < 2100)`: a reference argument names something the caller placed, not a pattern)
-A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(=(=year)) := `(year: < 2100)`: `yr` exports no `year`, which the head's list `{year}` needs)
-A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate ... " " ... isodate & before2100(isodate)`, before2100(=(=year)) := `(year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`): the second date's `year`, the last placement
-A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(date := date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: `isodate` is not a label set where the call is written)
-A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(date := date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
-A path: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & small(d.year)`, small(n := n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
-A path that is an error as a read: modes: a compile error (`[d = isodate] & small(d.yr)`, small(n := n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: `d.yr`: no label `yr` is reached from `d`, the read's own error)
-Passed on: WHOLE `3` HOLDS, `1` FAILS / SEARCHED `1 3` `3`@2 / FIND-ALL `3 1 2` [`3`@0, `2`@4] (`[d = digit] & fwd(d)`, digit := `/\d/`, fwd(n := n) := `big(n)`, big(n := n) := `(n: > 1)`): his line 2's wrapper, named `fwd` here
-A symbol's name: WHOLE `3` HOLDS, `1` FAILS, `7` FAILS / SEARCHED `1 7 3` `3`@4 / FIND-ALL `3 1 2 7` [`3`@0, `2`@4] (`S(->x) & big(x)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(n := n) := `(n: > 1)`)
-The body's own symbol name: modes: a compile error (`S(->_) & big(a)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(n := n) := `(n: > 1)`: no caller label `a`: `a` is S's own name, internal to its body, sent or declined (core/operators/bindings/symbol-through-call); `S(->x) & big(a)` is the same error)
-Through a body placing it twice: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 8,9 1,2` [`7,3`@0, `1,2`@8] (`twice(A) & anysmall(A.d)`, A := `/(?<d>\d)/`, twice(p) := `p ... "," ... p`, anysmall(n := n) := `some(@n, < 5)`): both settings (the manager's reading)
-A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) ... " " ... d2`, d2 := `isodate`, R(date := date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
+His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12, 1994`@25 / FIND-ALL `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` [`Sunday June 12, 1994`@25, `Wednesday June 15, 1994`@47] (`wdname ... " " ... mdy & day_named(wdname, mdy)`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] ... " " ... [day = /\d{1,2}/] ... ", " ... [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: weekday_of($d.year, $d.month, $d.day))`)
+At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) ... " " ... mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] ... " " ... [day = /\d{1,2}/] ... ", " ... [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: weekday_of($d.year, $d.month, $d.day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
+A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-date) := `(date.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
+A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-date) := `(date.year: < 2100)`: `yr` exports no `year`, which the head's list `{year}` needs)
+A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate ... " " ... isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`): the second date's `year`, the last placement
+A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: `isodate` is not a label set where the call is written)
+A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
+A path: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & small(d.year)`, small(<-n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`)
+A path that is an error as a read: modes: a compile error (`[d = isodate] & small(d.yr)`, small(<-n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: `d.yr`: no label `yr` is reached from `d`, the read's own error)
+Passed on: WHOLE `3` HOLDS, `1` FAILS / SEARCHED `1 3` `3`@2 / FIND-ALL `3 1 2` [`3`@0, `2`@4] (`[d = digit] & fwd(d)`, digit := `/\d/`, fwd(<-n) := `big(n)`, big(<-n) := `(n: > 1)`): his line 2's wrapper, named `fwd` here
+A symbol's name: WHOLE `3` HOLDS, `1` FAILS, `7` FAILS / SEARCHED `1 7 3` `3`@4 / FIND-ALL `3 1 2 7` [`3`@0, `2`@4] (`S(->x) & big(x)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(<-n) := `(n: > 1)`)
+The body's own symbol name: modes: a compile error (`S(->_) & big(a)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(<-n) := `(n: > 1)`: no caller label `a`: `a` is S's own name, internal to its body, sent or declined (core/operators/bindings/symbol-through-call); `S(->x) & big(a)` is the same error)
+Through a body placing it twice: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 8,9 1,2` [`7,3`@0, `1,2`@8] (`twice(A) & anysmall(A.d)`, A := `/(?<d>\d)/`, twice(p) := `p ... "," ... p`, anysmall(<-n) := `some(@n, < 5)`): both settings (the manager's reading)
+A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) ... " " ... d2`, d2 := `isodate`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] ... "-" ... [month = /\d\d/] ... "-" ... [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
 
 ### A label sent inside an argument   [core/operators/bindings/label-in-argument]   ruled 2026-11-23
 A caller may send a label parameter inside an in-place argument (`W(->_, S(->body))`): the name is the caller's own, read bare; nothing on the outer spot closes it (core/labels/rule line 4).
@@ -3085,7 +3119,7 @@ see: parked/ideas/restricted-parameter parked/ideas/declared-labels
   body would have named it through the parameter, `d.year` (a reading, not asked; replaced by param-reference line 2:
   the body reads the listed names bare, the next bullet).
 - What param-reference settles of it (his words "param-reference: yes all four"; core/operators/bindings/reference):
-  meaning (ii)'s promise has a declared form, the head's list (`B(=(=year)) := (year: < 2100)`), checked at the call;
+  meaning (ii)'s promise has a declared form, the head's reference (`B(<-date) := (date.year: < 2100)`), checked at the call;
   a body may name what the list names and nothing else. Still under construction: a parameter restricted to a
   PATTERN (meaning (i), the intersection); the call carries no mark (argument-kinds line 7).
 
@@ -3126,7 +3160,7 @@ No minimum: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` FAILS / SEARCHED `
 An array count, the value per copy: WHOLE `12` HOLDS, `123` FAILS, `1234` HOLDS / SEARCHED `x123` `12`@1 / FIND-ALL `123 1234 12345` [`12`@0, `12`@4, `34`@6, `12`@9, `34`@11] (`rx.repeat(rx.digit, n)`, n := [2, 4], is `(?|\d{2,2}|\d{4,4})` (the reading))
 An array count, a second mention (not taken): WHOLE `12` HOLDS, `123` HOLDS, `1234` HOLDS / SEARCHED `x123` `12`@1 / FIND-ALL `123 1234 12345` [`12`@0, `12`@4, `34`@6, `12`@9, `34`@11] (`rx.repeat(rx.digit, n)`, n := [2, 4], read as `(?|\d{2,2}|\d{2,4}|\d{4,4})`)
 
-### The underscore as an argument   [core/operators/bindings/unspecified]   ruled 2026-11-23
+### The underscore as an argument   [core/operators/bindings/unspecified]   ruled 2026-12-01
 An argument given as `_` says the part is not written: the body means what the construct at that position already means without it; where there is no such form, a compile error.
 needs: core/operators/bindings/call-forms core/operators/bindings/label-omitted core/holes/count
 see: core/holes/option lib/rx/repeat
@@ -3140,37 +3174,47 @@ see: core/holes/option lib/rx/repeat
 - Over the rule, a conservative overlay (the manager's reading, core/principles/conservative-first): a pattern
   position, a set and a comparison bound are compile errors for now, until an example argues a form in. It is not that the rule gives none: `/${a}${b}/` without `a` is `/${b}/`; the overlay may relax later
   without changing a legal answer.
-- His words: "exact-count-unspecified: agree error". The underscore where a body writes an exact count (`{${n}}`)
-  is a compile error (his ruling; the line "An exact count"). The explicit spellings: `0`, the count left out of the
-  body, or `rx.repeat(x, _, _)` (the lines "The count 0", "The count left out of the body", "Both bounds
-  unspecified"). "The quantifier not written" is not its meaning either (the manager's reading). A body that
-  writes both bounds from the one hole, `{${n},${n}}`, has two count bounds: `{0,}` (count-unspecified).
+- `_` is the unspecified count everywhere a count is taken (his "brace-count-underscore: adopt"): where a body
+  writes an exact count (`{${n}}`), `_` is an exact count left unspecified, any count, `{0,}` (the line "An exact
+  count"), as `x{_}` is at the language level (core/patterns/quantifiers/braces). The other spellings: `0`, the
+  count left out of the body, or `rx.repeat(x, _, _)` (the lines "The count 0", "The count left out of the body",
+  "Both bounds unspecified"). A body that writes both bounds from the one hole, `{${n},${n}}`, has two count
+  bounds: `{0,}` (count-unspecified).
 - `_` may be passed to any parameter and is judged at each position the body lays it into (the manager's reading
   (b); the line "Laid into two positions"). It is not "use the default": call-forms line 4 (lib/rx/repeat).
 A label: WHOLE `3!` HOLDS, `7!` HOLDS / SEARCHED `x3!` `3!`@1 / FIND-ALL `3! 7!` [`3!`@0, `7!`@3] (`A(->_) ... "!"`, A(->l) := `/(?<:${l}>\d)/`)
 An option: WHOLE `ab` HOLDS, `AB` FAILS / SEARCHED `x AB ab` `ab`@5 / FIND-ALL `ab AB Ab` [`ab`@0] (`opt(_)`, opt(o) := `/(?${o})ab/`)
 A count bound: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` `1234567`@1 / FIND-ALL `1234567 12` [`1234567`@0] (`rx.repeat(rx.digit, 3, _)`)
 A pattern: modes: a compile error (`P2(_, /b/)`, P2(a, b) := `/${a}${b}/`: a compile error for now, the overlay).
-An exact count: modes: a compile error (`E(rx.digit, _)`, E(x, n) := `/(?:${x}){${n}}/`: his ruling, exact-count-unspecified).
+An exact count: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10] (`E(rx.digit, _)`, E(x, n) := `/(?:${x}){${n}}/`: `{0,}`, brace-count-underscore)
 The count 0: WHOLE `` HOLDS, `12` FAILS, `123` FAILS, `123456` FAILS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [``@0, ``@1, ``@2, ``@3, ``@4, ``@5, ``@6, ``@7, ``@8, ``@9, ``@10] (`E(rx.digit, 0)`, E(x, n) := `/(?:${x}){${n}}/`): the section removed
 The count left out of the body: WHOLE `` FAILS, `12` FAILS, `123` FAILS, `123456` FAILS / SEARCHED `x1234567` `1`@1 / FIND-ALL `1234567 12` [`1`@0, `2`@1, `3`@2, `4`@3, `5`@4, `6`@5, `7`@6, `1`@8, `2`@9] (`E0(rx.digit)`, E0(x) := `/(?:${x})/`)
 Both bounds unspecified: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10] (`rx.repeat(rx.digit, _, _)`)
 Both bounds unspecified, the one hole twice: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10] (`EB(rx.digit, _)`, EB(x, n) := `/(?:${x}){${n},${n}}/`): `{0,}` (count-unspecified)
 Laid into two positions: WHOLE `1b` HOLDS, `bbbb` HOLDS, `1` HOLDS / SEARCHED `x1bb` ``@0 / FIND-ALL `1bb 2 b` [`1bb`@0, ``@3, `2`@4, ``@5, `b`@6, ``@7] (`T(rx.digit, _)`, T(x, n) := `/(?:${x}){${n},}b{0,${n}}/`)
 
-### Program shape and statements   [core/operators/statements]   reading 2026-11-22
-A program is bindings, expressions, calls and `@` statements with ONE final expression, its pattern; a bare rx anywhere else is a compile error.
+### Program shape and statements   [core/operators/statements]   ruled 2026-12-01
+A program is effects, then bindings, separated by `;` where needed; it exports, and states a final pattern only as `return(A)`; a hole's result is its final expression.
 needs: core/operators/bindings
 see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert lib/builtin/eval
-- Newlines are layout; long logic goes in `:=` definitions. A statement ends before `NAME :=`.
-- Only `@` forms (compile-time EFFECTS) stand alone; a bare statement without `@` is a compile error ("unused
-  pattern: bind it or make it the result"). Macros cannot take `@`; `@` statements (compile-time effects) cannot
-  drop it; a match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
-- The BUILT-INS are a closed list, reserved in CALL position only: `import`, `enumerate`, `pattern`, `param`,
-  `file_text`, `records`, and `eval` (the name reserved for the module that alone provides it, lib/builtin/eval);
-  the effects `warn`, `export`, `options.on` (lib/builtin/warn, lib/builtin/export, lib/builtin/options) and the
-  assertions of the `assert` module (lib/assert/assert) after `@` only. A label named like one still works. Every
-  provided name written as a call has its piece in the library (`library.md`), these included.
+- Newlines are layout; long logic goes in `:=` definitions. `;` separates statements: OPTIONAL between bindings
+  (each starts with `NAME :=`, self-delimiting), REQUIRED between bindings (or effects) and a hole's result
+  (`${ d := /\d/ ; d ... "-" ... d }`).
+- A program (a namespace) is effects, usually at the top, then bindings; it EXPORTS (lib/builtin/export) and has no
+  bare result expression: a final pattern is stated by the effect `return(A)` (his placeholder name), at most once
+  (the manager's reading). A hole RETURNS its final expression; a hole with no result is a compile error (his "the
+  warning here would be a hole with no result"; an error by the manager's reading: nothing to insert).
+- An EFFECT is a call standing alone as a statement (`options.on(..)`, `warn.off(..)`, `export(..)`, `return(..)`,
+  `assert.same(..)`); a bare expression standing alone that is not an effect call is a compile error ("unused
+  pattern: bind it or return it"). Whether a standing call is an effect is decided by what its name is. A
+  match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
+- `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
+  inside `/.../` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
+  `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
+- Every provided name lives in the standard module `pcrec`, the one predeclared name; `{*} := pcrec` at the top of a
+  program gives all the standard bindings bare (his ruling), and without it a program writes `pcrec.some(..)`; no
+  word is reserved (the manager's reading). The documents' printed programs are read as if they began
+  `{*} := pcrec`.
 - An undeclared name that is not a label is a compile error with a suggestion; a binding that hides a label
   draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label. Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
@@ -3179,7 +3223,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   a problem of a label from a binding reference hiding another binding").
 - A binding that mentions a match label is match-dependent: legal only where a pattern in it holds the label, an
   ordinary pattern binding (core/holes/bare-condition/bound-condition); otherwise it is pure (compile time).
-- Option values in a call are strings, not bare words (`gaps = "allow"`).
+- A name from outside the language (an option, a warning, a file, a capture name handed out) is a string; option
+  values in a call are strings (`gaps := "allow"`).
 - A definition that cannot be formed (`B := /ab\b/ & /a.*/`, core/filters/operand-context) is a compile error,
   used or not, in the program and in every loaded library (his "unused-definition-error: an error. Otherwise it
   might be kept around presuming it works and error later."); a well-formed unused binding only warns.
@@ -3190,26 +3235,29 @@ modes: n/a (the program's shape; no matching involved)
 A module is reached by `import` and described by its map interface. Every spelling in this section is a
 placeholder (core/spellings/placeholders).
 
-### A module is a map   [core/modules/map]   ruled 2026-11-25
-A map is an array of labelled elements, written `{a = A, b = B}`; as a pattern it is the alternation of its elements in written order; `.` reaches its members.
+### A module is a map   [core/modules/map]   ruled 2026-12-01
+`{ }` is the one constructor of arrays and maps: `{A, B}` an array, `{a = A, b = B}` labels its elements; as a pattern it is the alternation in written order; `.` reaches members.
 needs: core/operators/bindings core/arrays/lift
 see: core/modules/map/access core/values/metadata core/labels/export parked/ideas/export-two-labels parked/ideas/select-by-position
 - His words: "Yes to all seven" (map-creator); a module is described by its map interface, its members its fields,
   reached by the one `.` (the earlier ruling, which stands); what kind of thing a module is is not ruled.
-- The literal enforces the labels: an element with no label is a compile error; a numeral is not a label name.
-  The literal's spelling is a placeholder; the labelled array `{a = A, b = B}` stays legal, unenforced (readings).
+- Labels are not enforced: `{a = A, B}` is legal, its second element unlabelled; a numeral is not a label name. `=`
+  inside the braces is the labelling operator (core/operators/precedence); `{}` is the empty array (a reading).
+- `[ ]` is no constructor: `[A, B]` is a compile error naming `{A, B}`; `[ ]` and `( )` only group (a reading of
+  one-labelled-alternation).
 - As a pattern `m` is `A | B` in written order; each alternative carries its element's label (`m.a` after a match
   reads the alternative `a`, `.index` its position: core/values/metadata).
 - `.` has one meaning: a field of the map interface of the thing on its left (a label, a module member, metadata).
   Only what `.` reaches is reachable from outside: the names the thing exports, by the `_` rule and default-export
   (core/labels/export); `export`'s selection among them is core/modules/export's reading.
-- Left of the bracket, a binding gives members and a label gives settings: `m[1]` on the binding m selects a
-  member, `h[2]` on a label the second setting (core/labels/labels-vs-captures/array-vs-passes).
+- `[k]` indexes by kind: on a pattern (here a bound one) it selects among its alternatives (`m[1]`); a label's
+  settings are an array, read `@h`, so the second setting is `@h[2]`; a bare `h[2]` on a label is a compile error
+  naming `@h[2]` (core/labels/labels-vs-captures/array-vs-passes).
 - An infinite key is under construction (core/diagnostics/under-construction).
 - Open, not ruled: a key read at match time; brackets on a module; the labels under a join; the two `.index`
   edges (a label whose alternative was not taken; nested alternations): listed in the details entry.
 As a pattern: WHOLE `7` HOLDS, `x` HOLDS, `7x` FAILS / SEARCHED `-x7` `x`@1 / FIND-ALL `7x-y` [`7`@0, `x`@1, `y`@3] (`m`, m := `{a = /\d/, b = /[a-z]/}`)
-An element with no label: modes: a compile error (`m`, m := `{a = /x/, /y/}`: the map literal labels every element).
+An element with no label: WHOLE `x` HOLDS, `y` HOLDS, `z` FAILS / SEARCHED `zy` `y`@1 / FIND-ALL `xzy` [`x`@0, `y`@2] (`m`, m := `{a = /x/, /y/}`: legal, the second element unlabelled)
 
 ### Members and selection   [core/modules/map/access]   ruled 2026-11-25
 `m.a` is the member a and must exist, or a compile error; `m[key]` is a search: a numeral a position, any other string a name, every result kept.
@@ -3236,30 +3284,32 @@ Nothing found: WHOLE `q` HOLDS, `7` FAILS, `x` FAILS / SEARCHED `7xq` `q`@2 / FI
 A member the map lacks: modes: a compile error (`m.z`, m := `{a = /x/, b = /y/}`: no member z; `m["z"]` is the search, empty).
 
 ### The named binding list   [core/modules/binding-list]   ruled 2026-11-19
-`{l := left, right} := X` binds `l` to `X.left` and `right` to `X.right`, on any map; `=left` is `left = left`.
+`{l := left, right} := X` binds `l` to `X.left` and `right` to `X.right`, on any map; inside the list a bare name means itself.
 needs: core/modules/map
-- The name LEFT of `=` is the name being defined; the member is on the right. It is sugar: no new meaning beyond
+- The name LEFT of `:=` is the name being defined; the member is on the right. It is sugar: no new meaning beyond
   `:=` and `.`, so a rename for a clash is `{wd := weekday} := import("dates")`.
 - Only what `.` reaches can be bound (the names the map exports).
 - The rule on a binding that hides a label applies to each bound name.
-- One form, two targets, decided by where it stands (a reading): left of `:=` it defines BINDING names from a
-  map's members; left of `=` inside a part label it defines LABEL names from a part's exported labels
-  (core/labels/export/export-list). Bindings and labels are two name spaces; that the hide-label warning is where
-  they meet is the manager's addition (a reading), qualified by his caveat.
+- Two lists, one per name space: this binding list (`:=`, BINDING names from a map's members) and the export list
+  `[{y1 = year} = isodate]` (`=`, LABEL names from a part's exported labels, core/labels/export/export-list); the
+  token after the closing brace decides (`:=` a binding list, `=` inside a label set an export list, else a map
+  literal). That the hide-label warning is where the two name spaces meet is the manager's addition (a reading),
+  qualified by his caveat.
 - His caveat, class AGREEMENT, "Agree caveat bindings used to scope labels (A.a: 8)": a binding's name scopes a label
   by its position in a path (core/conditions/form; the kinds of name: core/modules/names).
 modes: n/a (no matching involved)
 
-### The shorthand in a call   [core/modules/call-shorthand]   ruled 2026-11-19
-In a macro call `f(x := x)` is `f(x := x)`, the same degenerate form as in a binding list.
+### No shorthand in a call   [core/modules/call-shorthand]   ruled 2026-12-01
+A macro call has no shorthand: a named argument is written in full, `f(x := x)`; a bare name inside a binding or export list means itself.
 needs: core/modules/binding-list core/operators/bindings
 modes: n/a (no matching involved)
 
 ### All symbols   [core/modules/all-symbols]   ruled 2026-11-19
-`{*} := X` binds every member `.` reaches on X under its own name; the bare `=` stands first, and named entries after it override.
+`{*} := X` binds every member `.` reaches on X under its own name; `*` stands first, and named entries after it override.
 needs: core/modules/binding-list
 - `{*, l := left} := X` binds the member `left` as `l` and not also as `left` (a reading).
-- A bare `=` anywhere but first is a compile error (a reading).
+- A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error, as is `{year}` (a
+  reading: a name list is not a map literal).
 - "Every member" is every public member (a reading). The hide-label rule fires per name, so a name a library adds
   later can start a warning in a program that used `{*}` (a reading).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
@@ -3267,7 +3317,7 @@ needs: core/modules/binding-list
 modes: n/a (no matching involved)
 
 ### Leaving a member out   [core/modules/leave-out]   ruled 2026-11-19
-In a `{*}` binding, `_ = left` binds the member `left` to the unusable name `_`: it is left out and the name `left` stays free to bind later.
+In a `{*}` binding, `_ := left` binds the member `left` to the unusable name `_`: it is left out and the name `left` stays free to bind later.
 needs: core/modules/all-symbols
 modes: n/a (no matching involved)
 
@@ -3279,21 +3329,21 @@ see: lib/builtin/import
 - The same compile error in the one-name form, `m := import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   reading 2026-11-19
-A default-imported set, holding `peek`, is an ordinary implicit `{*} := import(...)` line before the program, so its names are written bare.
+### The default-imported set   [core/modules/default-set]   reading 2026-12-01
+The standard names live in the module `pcrec`; `{*} := pcrec` at the top of a program gives them bare, an ordinary line of the `{*}` form, no special mechanism.
 needs: core/modules/all-symbols
-see: lib/control/peek
-- That it is an ordinary implicit line of the `{*}` form, no special mechanism: ruled.
-- That the set exists and holds `peek`: his lean. Library pieces in it carry `default: yes`.
-- Examples in these documents call every provided name bare, as if imported; how a `module: ?` name is reached is
-  open (core/modules/default-set/members).
+see: core/operators/statements
+- That it is an ordinary line of the `{*}` form, no special mechanism: ruled; that `pcrec` holds every provided name
+  and is the one predeclared name: the manager's reading of counting-family-home (core/operators/statements).
+- Library pieces of names imported without any line would carry `default: yes`; no piece does today.
+- Examples in these documents call every provided name bare, as if `{*} := pcrec` were written first.
 modes: n/a (no matching involved)
 
-### Which names are in the default set   [core/modules/default-set/members]   open default-imports 2026-11-19
-Which names besides `peek` are in the default-imported set is a question for the owner.
+### Which names are in the default set   [core/modules/default-set/members]   open default-imports 2026-12-01
+Which provided names, if any, are reached bare without the `{*} := pcrec` line is a question for the owner.
 needs: core/modules/default-set
-- Today only `lib/control/peek` carries `default: yes`. Candidates: `peek` alone; every name the core's own pieces
-  point at (`when`, `occurrences`, `some`, ...); a named prelude module.
+- No piece carries `default: yes`. Candidates: none (every program writes the import); every name the core's own
+  pieces point at (`when`, `occurrences`, `some`, ...); the whole `pcrec` module by an implicit line.
 modes: n/a (no matching involved)
 
 ### A positional binding   [core/modules/positional]   open tuple-parts 2026-11-19
@@ -3386,7 +3436,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
   symbol at a call, a mark at one end without the other (the fold's reading), a `when` without `then`, a failed assertion, ...).
 | fires on | piece |
 |---|---|
-| an undeclared name that is not a label (with a suggestion); a bare rx not final; a bare statement without `@` | core/operators/statements |
+| an undeclared name that is not a label (with a suggestion); a bare expression standing alone that is not an effect call; a hole with no result; `..` | core/operators/statements, core/patterns/sequence |
 | a pattern called with arguments; a missing required parameter; a macro in a hole (a condition excepted) | core/operators/bindings |
 | a label named twice in one condition; a bare name, `&` or `|` inside a value left of `:` (for now) | core/conditions/form |
 | a label not written in the referencing definition, read bare (it says to reference it with its source) | core/labels/paths/label-reference |
@@ -3491,7 +3541,7 @@ Every spelling in these documents is a placeholder, settled together in one spel
 | the RX parts (`rx.repeat`, `rx.digit`, the plurals) | lib/rx/repeat, lib/rx/classes |
 | the HIT LIST (`hits(r)`) | lib/search/hits |
 | the SORT and its shorthand for longest first (`sort(...)`, `longest_first(X)`; his `lengthSorted()`) | lib/structural/sort |
-| the ARRAY FORM of a read (his `@x`), under a part label (his `x.@a`; a group question's `@r.a`), its index `h[k]`, the k-th setting (`(h[2]: ..)`) | core/labels/labels-vs-captures, core/values/reads |
+| the ARRAY FORM of a read (his `@x`), under a part label (his `x.@a`; a group question's `@r.a`), its index `@h[k]`, the k-th setting (`(@h[2]: ..)`) | core/labels/labels-vs-captures, core/values/reads |
 | the CARRIED-CAPTURE form where a `$` reads ("even if ugly") | core/values/reads |
 | a part's LABEL PATH (`aa.h`); the private `_` prefix; `[_ = A]`; the part label named for its binding (his `[=year]`, read as `[year = year]`) | core/labels/paths, core/labels/export |
 | the CONDITIONAL (`when(A, B, else := C)`), its argument shape, a `when` operator, the comma-free keyword form; a library name `peek(A)` | lib/control/when, lib/control/peek |
