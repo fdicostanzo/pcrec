@@ -28837,3 +28837,24 @@ Next
   questions: lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text.
 - Also: owner who-orders-shared confirmed -> D193 addendum 6 (main orders shared blocks, integrate as it goes); predicate
   branch merged to P-56; 5 accepted process changes in the critic skill + register line 6c. Next free review: r124.
+
+## 2026-12-01 (session 145, day): owner rulings, three designs reviewed, slow burn ended
+
+- OWNER: lookaround-pause-lift confirm; "no more slow burn"; graph-design-go go; min-fast-go go; l2-go go;
+  e2-placement agree with lean (D164 add. 6: E2 a row). Predicate side (relayed): vm-scope wide, restriction-targets,
+  unused-definition-error.
+- [GRAPH-FORM]: design rev 0 (graphdesign) -> r126 (main, 61 findings, NOT READY: reverse pass undesigned) + r125
+  (predicate, 15) ruled -> rev 1 (graphdesign2; reverse pass as its own case; model 611,290 cases 0 wrong; merged
+  29ea9b08a) -> r130 (predicate re-check: N1, N2 answer-level) in; r129 (main re-check) running. Next: rev 2.
+- [DFA-MIN-FAST]: census (mincensus; 7 causes filed as sub-rows + [KSET-QUAD]); design rev 0 (minfast,
+  Valmari-Lehtinen as PR-1's primitive) -> r128 (algorithm and byte identity HOLD; not buildable as written; B3 split
+  to [REFINE-BY-PRIM]) -> rev 1 lane minfast2 running; then build B1+B2.
+- [VLOOKBEHIND] stage 2: r124 (exponential judging walk) -> rev 5.3 -> r127 (CLEAN mark sound, walk linear) -> rev 5.4
+  merged 2277bab73. Build BLOCKED on owner question lb-budget (refuse needs a cap quantity). K164, K165 filed.
+- [REQ-LOOKAROUND]: L3 found already closed (l3close: S501 plant fixed 0aa8d52be, D3-FLOOR re-pinned a243b8f30).
+  LESSON (re-learned): I read the plan status line instead of the journal/git log and launched a lane for done work.
+  L2 readiness round r131 running.
+- Review numbers used: r124-r131. Next free: r132. Next free K: K166.
+- Process changes accepted, owed to ONE skill-edit lane: r124 (complexity lens on re-checks, readers by role, register
+  on re-check, denied evidence kit), r126, r127 (watchdog -m for generated families), r128 (deferred-write readers,
+  re-time every cell under a lowered budget, relink kit), r125's CRITIC COMPLETE marker.
