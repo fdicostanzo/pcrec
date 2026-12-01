@@ -1602,3 +1602,4 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   Graph-form review chain closed on the predicate side: r121, r123 (arch); r125, r130, r134, r136, r137 (design).
   The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
   default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
+- Main merged P-65; J1-J3 (+ its J5) ride the first unit's brief; main is asking the owner for the build go now.
