@@ -1627,3 +1627,10 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   syntax + respell by script with a token census; r138 FOLD/KEEP + a syntax summary; parked pieces); r117 filed by
   it. Watcher: lanewatch --follow. Open (not in the lane): underscore-group-name (asked), naming items,
   numeral-as-label, hit-name, restriction vocabulary.
+- 2026-12-01 predfold1201 delivered P1 + P4 (lanecheck DONE; merged 548aa703b, lints green): r117 filed; one-scope,
+  case marks fixed/free/weak, restrictions piece lib/builtin/options/restrictions (with R4), building_blocks 73 blocks,
+  six parked pieces. P2 (respell + census + NAME-GRID) and P3 (r138 folds, syntax summary) NOT done: a fresh lane,
+  after the naming-pass answer. Answers changed: `/(?<x>ab),(?i)${pattern($x)}/` on `ab,AB` now HOLDS; `/(?i)${A & A}/`,
+  A := `/(?-i)ab/`, on `AB` now FAILS. Its question (options statement set 1?): the manager's reading: the restriction
+  mechanism is set 1 (size-policy) and lives in options (R4), so the options STATEMENT's shape is set 1; the matching
+  options it can carry (file case etc.) stay category 2. Slip: the lane ran one `rm -rf` on its own empty scratch dir.
