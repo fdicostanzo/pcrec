@@ -914,7 +914,8 @@ fi
 #     set; under `--harness=restore=look` the plain unit again (the set and
 #     the masked run of the base, `harness:look` on all three walk facts);
 #   - `a(?=b)[bc]` (W-S1's row): the byte moves from `a` to `b`;
-#   - W-L4 `bar(?=baz)`: at reach 0 TOP keeps no guard, the run stays `bar`;
+#   - W-L4 `bar(?=baz)`: TOP's AHEAD row (span_arms L2) joins the trailing
+#     lookahead's bytes, `barbaz` at K 0 (at L1 it stayed `bar`);
 #   - W-D1 `foo(?=bar)baz`, W-D2 `(?<=ab)(?<=cb)c`, W-D8 `x[^\x00-\xff]y`
 #     and W-D9 `x(?=[^\x00-\xff])y` (the empty position as an `A_CTX` item,
 #     r55 C; under `-fno-ctx-node` too) list `dead` (`dead` ranks above
@@ -938,7 +939,10 @@ fi
 #     set byte at all, `req_byte` none;
 #   - W-T3's listing row `(?<=a{20})b{20}`: `a^20 b^12` at -20, the FIRST 32
 #     positions (a keep-last `++` states `a^12 b^20`);
-#   - `(?<=foo)bar(?=baz)` stays `foobar` at -3: the `++ rg` clause is L2's;
+#   - `(?<=foo)bar(?=baz)` is `foobarbaz` at -3 under `--engine=vm` (BACK's
+#     `++ rg` clause, span_arms L2), consumed `[3,6)`: `req_byte` stays `b`
+#     (98, never `z`) and the pin `0:3+3` (an unchanged-value row: the pin
+#     claims only what the k-set walk proves, review r132 EXTENT-1);
 #   - W-D2 `(?<=ab)(?<=cb)c` is still `dead`, and its run is now BACK's `bc`
 #     at -1 (D-4's BACK row has no never conjunct; any run is sound for a
 #     pattern that never matches).
@@ -968,6 +972,31 @@ fi
 # plants (CHECK-4): S3482 (no empty-best disjunct, red on `(?<=foo)`),
 # S3483 (no unbounded disjunct, red on `(?<=xyz)a+xyz`), S3484 (no engine
 # clause, red on the `--engine=vm` cells).
+# span arms L2 (span_arms.md §14.4 L2, AHEAD; review r131/r132): a right
+# guard standing at the root joins the consumed tail (the head where the root
+# is one string) as a run reaching past the match end, at the tail's K, its
+# consumed extent the tail's. An AHEAD candidate displaces a consumed run
+# only where its K is bounded, or where BACK's clauses (1)/(2) hold, on EVERY
+# route (R-1). By hand from the census table (rev 3.7), every answer
+# libpcre2's (tests/litscan/spanarms.rxt):
+#   - `bar(?=baz)` `barbaz` at 0 on default and vm; `xyz(?=abc)` `xyzabc`;
+#     `[a-z]?[a-z]a(?=bc)` (W-L9) `[a-z]abc` at K 1; `(?<=foo)bar(?=baz)`
+#     AHEAD's `barbaz` at 0 where `fwd_reentry` holds (default, `--engine=vm
+#     -fprefilter`: BACK refused), `foobarbaz` at -3 elsewhere;
+#   - DISPLACES-1's witnesses `qz\w*x(?=yz)` and `xyz\d*(?=abcd)` keep today's
+#     run at K 0 on default AND `--engine=vm` (the unbounded `xyz` / `abcd`
+#     is refused; plants S3675 always-true, S3677 BACK's `!fwd_reentry`
+#     disjunct given to AHEAD, the latter red on the vm cells); S3676 (the
+#     bounded disjunct dropped) is red on `bar(?=baz)`'s default cell;
+#   - EMPTY-4: `(?=abc)` `abc` at 0 with no consumed byte (`req_byte` none),
+#     `a*(?=bc)` `bc` unbounded, `[a-c]?(?=qz)` `qz` at K 1, `(?<=foo)(?=bar)`
+#     `foobar` at -3 on both routes;
+#   - POP-11's spellings `item(*pla: done)` and `ab(?*cd)` read as `(?=`;
+#   - W-T2 `a{20}(?=b^20)`: `a^20 b^12`, the FIRST 32 positions (S3680, a
+#     keep-last join, states `a^12 b^20`);
+#   - S3673 (BACK's `++ rg` dropped) is red on `(?<=foo)bar(?=baz)`'s vm run
+#     cell; S3674 (BACK's extent `hi = r.n`) on its vm / no-handoff
+#     `req_byte` cells (98 -> 122).
 lbad=""; nlk=0
 if [ ! -x "$HBIN" ]; then
     lbad=" $HBIN is missing (make builds it);"
@@ -984,7 +1013,7 @@ else
         [ "$gwhy" = "$wwhy" ] || lbad="$lbad '$pat'${arm:+ restore=$arm} $fact why [$gwhy], want [$wwhy];"
     done <<'LKEOF'
 p	-	xy(?=bc)[bc]c	req_whole_run	78796263	rate:builtin-prior
-p	-	bar(?=baz)	req_whole_run	626172	rate:builtin-prior
+p	-	bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
 p	-	xy(?=bc)[bc]c	req_set	98,99,120,121	-
 p	-	xy(?=bc)[bc]c	req_set_maxoff	98:2,99:3,120:0,121:1	-
 h	look	xy(?=bc)[bc]c	req_whole_run	78796263/fffffeff	harness:look
@@ -1033,7 +1062,7 @@ p	--engine=vm	(?<=a{32})b	req_byte	98	rate:builtin-prior
 p	-fno-req-handoff	(?<=a{32})b	run_pin	none	-
 p	--engine=vm	(?<=a{20})b{20}	req_whole_run	6161616161616161616161616161616161616161626262626262626262626262	rate:builtin-prior
 p	--engine=vm	(?<=a{20})b{20}	req_landmark_maxoff	-20	-
-p	--engine=vm	(?<=foo)bar(?=baz)	req_whole_run	666f6f626172	rate:builtin-prior
+p	--engine=vm	(?<=foo)bar(?=baz)	req_whole_run	666f6f62617262617a	rate:builtin-prior
 p	-	(?<=foo)bar	req_whole_run	626172	rate:builtin-prior
 p	-	(?<=foo)bar	req_landmark_maxoff	0	-
 p	-	(?<=qz)x?a:	req_whole_run	613a	rate:builtin-prior
@@ -1052,6 +1081,41 @@ p	--engine=vm	(?<=qz)(?:a.|.a)	req_whole_run	717a	rate:builtin-prior
 p	--engine=vm	(?<=qz)(?:a.|.a)	req_landmark_maxoff	-2	-
 p	-	(?<=a)(b)\1x	req_whole_run	6162	rate:builtin-prior
 p	-	(?<=a)(b)\1x	req_landmark_maxoff	-1	-
+p	-	bar(?=baz)	req_landmark_maxoff	0	-
+p	-	bar(?=baz)	req_byte	98	rate:builtin-prior
+p	--engine=vm	bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	-	xyz(?=abc)	req_whole_run	78797a616263	rate:builtin-prior
+p	-	[a-z]?[a-z]a(?=bc)	req_whole_run	[61-7a]616263	rate:builtin-prior
+p	-	[a-z]?[a-z]a(?=bc)	req_landmark_maxoff	1	-
+p	--engine=vm	[a-z]?[a-z]a(?=bc)	req_landmark_maxoff	1	-
+p	-	(?<=foo)bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	-	(?<=foo)bar(?=baz)	req_landmark_maxoff	0	-
+p	--engine=vm -fprefilter	(?<=foo)bar(?=baz)	req_whole_run	62617262617a	rate:builtin-prior
+p	--engine=vm	(?<=foo)bar(?=baz)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_whole_run	666f6f62617262617a	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	req_byte	98	rate:builtin-prior
+p	-fno-req-handoff	(?<=foo)bar(?=baz)	run_pin	0:3+3	-
+p	-	qz\w*x(?=yz)	req_whole_run	717a	rate:builtin-prior
+p	-	qz\w*x(?=yz)	req_landmark_maxoff	0	-
+p	--engine=vm	qz\w*x(?=yz)	req_whole_run	717a	rate:builtin-prior
+p	--engine=vm	qz\w*x(?=yz)	req_landmark_maxoff	0	-
+p	-	xyz\d*(?=abcd)	req_whole_run	78797a	rate:builtin-prior
+p	-	xyz\d*(?=abcd)	req_landmark_maxoff	0	-
+p	--engine=vm	xyz\d*(?=abcd)	req_whole_run	78797a	rate:builtin-prior
+p	--engine=vm	xyz\d*(?=abcd)	req_landmark_maxoff	0	-
+p	-	(?=abc)	req_whole_run	616263	rate:builtin-prior
+p	-	(?=abc)	req_byte	none	-
+p	-	a*(?=bc)	req_whole_run	6263	rate:builtin-prior
+p	-	a*(?=bc)	req_landmark_maxoff	unbounded	decline:unbounded
+p	-	[a-c]?(?=qz)	req_whole_run	717a	rate:builtin-prior
+p	-	[a-c]?(?=qz)	req_landmark_maxoff	1	-
+p	-	(?<=foo)(?=bar)	req_whole_run	666f6f626172	rate:builtin-prior
+p	-	(?<=foo)(?=bar)	req_landmark_maxoff	-3	-
+p	--engine=vm	(?<=foo)(?=bar)	req_whole_run	666f6f626172	rate:builtin-prior
+p	-	item(*pla: done)	req_whole_run	6974656d20646f6e65	rate:builtin-prior
+p	-	ab(?*cd)	req_whole_run	61626364	rate:builtin-prior
+p	-	a{20}(?=bbbbbbbbbbbbbbbbbbbb)	req_whole_run	6161616161616161616161616161616161616161626262626262626262626262	rate:builtin-prior
 LKEOF
     for pat in 'a(?=b)[bc]' 'ab[xy](?=(?<=x)y)[xy]'; do
         nlk=$((nlk + 1))

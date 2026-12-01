@@ -546,6 +546,10 @@ def main():
             ch = ["%s %s->%s" % (k, r["base_stamps"].get(k), r["subj_stamps"].get(k))
                   for k in r["base_stamps"] if r["base_stamps"].get(k) != r["subj_stamps"].get(k)]
             lines.append("    %s: %s" % (esc(r["pat"]), "; ".join(ch) or "-"))
+        with open(os.path.join(out, "observed_movers.tsv"), "w") as h:
+            h.write("# src\tpattern (unicode_escape)\tmoved routes (census_l2.py: subject vs base, run or K)\n")
+            for r in sorted(obsm, key=lambda r: r["srcs"][0]):
+                h.write("%s\t%s\t%s\n" % (r["srcs"][0], esc(r["pat"]), ",".join(omoves(r))))
         lines.append("TWO-SIDED: %d disagreements (unpredicted read movers + unobserved + row diffs)" % sdis)
     verdict = "STOP (0 predicted movers)" if not movers else "PROCEED (%d predicted movers)" % len(movers)
     lines.append("CENSUS-VERDICT: " + verdict)

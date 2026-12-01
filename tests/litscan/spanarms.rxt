@@ -2780,7 +2780,7 @@ ns 3 "xab"
 ns 0 "b"
 ns 1 "b"
 
-# span_arms L3 (READYL2-5): `(?<=foo)bar(?=baz)` stays `foobar` at -3 at L3 (the `++ rg` clause is L2's)
+# span_arms L3 (READYL2-5) and L2: `(?<=foo)bar(?=baz)` was `foobar` at -3 at L3; at L2 BACK's `++ rg` clause gives `foobarbaz` at -3 under `--engine=vm`, AHEAD's `barbaz` at 0 by default (BACK refused where a forward scan re-enters); S3673 (the clause dropped) is caught by tests/codegen/run_facts_checks.sh [facts-look], never by these answers (both runs are sound)
 pattern (?<=foo)bar(?=baz)
 features all
 encoding byte
@@ -2825,7 +2825,7 @@ ns 17 "xfoobarbazfoobarbaz"
 ns 18 "xfoobarbazfoobarbaz"
 ns 19 "xfoobarbazfoobarbaz"
 
-# span_arms L3 (READYL2-5): `(?<=foo)bar(?=baz)` stays `foobar` at -3 at L3 (the `++ rg` clause is L2's) [engine vm]
+# span_arms L3 (READYL2-5) and L2: `(?<=foo)bar(?=baz)` was `foobar` at -3 at L3; at L2 BACK's `++ rg` clause gives `foobarbaz` at -3 under `--engine=vm`, AHEAD's `barbaz` at 0 by default (BACK refused where a forward scan re-enters); S3673 (the clause dropped) is caught by tests/codegen/run_facts_checks.sh [facts-look], never by these answers (both runs are sound) [engine vm]
 pattern (?<=foo)bar(?=baz)
 features all
 encoding byte
@@ -3096,3 +3096,772 @@ ns 3 "xyzxyz"
 ns 4 "xyzxyz"
 ns 5 "xyzxyz"
 ns 6 "xyzxyz"
+
+# span_arms L2: W-L9 (span_arms §14.4 L2): AHEAD's `[a-z]abc` at K 1 on the default (hybrid) route; its K -1 plant (S3678) starts the body late
+pattern [a-z]?[a-z]a(?=bc)
+features all
+encoding byte
+ms 0 "zzabc" 0 3
+ms 1 "zzabc" 1 3
+ns 2 "zzabc"
+ns 3 "zzabc"
+ns 4 "zzabc"
+ns 5 "zzabc"
+ms 0 "zabc" 0 2
+ns 1 "zabc"
+ns 2 "zabc"
+ns 3 "zabc"
+ns 4 "zabc"
+ns 0 "abc"
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abc"
+ns 0 "zzabd"
+ns 1 "zzabd"
+ns 2 "zzabd"
+ns 3 "zzabd"
+ns 4 "zzabd"
+ns 5 "zzabd"
+ms 0 "xyzzabcabc" 2 5
+ms 1 "xyzzabcabc" 2 5
+ms 2 "xyzzabcabc" 2 5
+ms 3 "xyzzabcabc" 3 5
+ms 4 "xyzzabcabc" 5 8
+ms 5 "xyzzabcabc" 5 8
+ms 6 "xyzzabcabc" 6 8
+ns 7 "xyzzabcabc"
+ns 8 "xyzzabcabc"
+ns 9 "xyzzabcabc"
+ns 10 "xyzzabcabc"
+ms 0 "aabcbc" 0 2
+ns 1 "aabcbc"
+ns 2 "aabcbc"
+ns 3 "aabcbc"
+ns 4 "aabcbc"
+ns 5 "aabcbc"
+ns 6 "aabcbc"
+ns 0 "q9abc"
+ns 1 "q9abc"
+ns 2 "q9abc"
+ns 3 "q9abc"
+ns 4 "q9abc"
+ns 5 "q9abc"
+
+# span_arms L2: REENTRY-2's witness (span_arms §14.4 L2): `[0-9]?xyz(?=abc)` keeps the forward `handoff` row at K 1 with `xyzabc`; the K -1 plant (S3678) misses a match whose digit precedes `xyz`
+pattern [0-9]?xyz(?=abc)
+features all
+encoding byte
+ms 0 "0xyzabc" 0 4
+ms 1 "0xyzabc" 1 4
+ns 2 "0xyzabc"
+ns 3 "0xyzabc"
+ns 4 "0xyzabc"
+ns 5 "0xyzabc"
+ns 6 "0xyzabc"
+ns 7 "0xyzabc"
+ms 0 "xyzabc" 0 3
+ns 1 "xyzabc"
+ns 2 "xyzabc"
+ns 3 "xyzabc"
+ns 4 "xyzabc"
+ns 5 "xyzabc"
+ns 6 "xyzabc"
+ms 0 "00xyzabc" 1 5
+ms 1 "00xyzabc" 1 5
+ms 2 "00xyzabc" 2 5
+ns 3 "00xyzabc"
+ns 4 "00xyzabc"
+ns 5 "00xyzabc"
+ns 6 "00xyzabc"
+ns 7 "00xyzabc"
+ns 8 "00xyzabc"
+ns 0 "0xyzab"
+ns 1 "0xyzab"
+ns 2 "0xyzab"
+ns 3 "0xyzab"
+ns 4 "0xyzab"
+ns 5 "0xyzab"
+ns 6 "0xyzab"
+ms 0 "9xyzabcxyzabc" 0 4
+ms 1 "9xyzabcxyzabc" 1 4
+ms 2 "9xyzabcxyzabc" 7 10
+ms 3 "9xyzabcxyzabc" 7 10
+ms 4 "9xyzabcxyzabc" 7 10
+ms 5 "9xyzabcxyzabc" 7 10
+ms 6 "9xyzabcxyzabc" 7 10
+ms 7 "9xyzabcxyzabc" 7 10
+ns 8 "9xyzabcxyzabc"
+ns 9 "9xyzabcxyzabc"
+ns 10 "9xyzabcxyzabc"
+ns 11 "9xyzabcxyzabc"
+ns 12 "9xyzabcxyzabc"
+ns 13 "9xyzabcxyzabc"
+ms 0 "x0xyzabc" 1 5
+ms 1 "x0xyzabc" 1 5
+ms 2 "x0xyzabc" 2 5
+ns 3 "x0xyzabc"
+ns 4 "x0xyzabc"
+ns 5 "x0xyzabc"
+ns 6 "x0xyzabc"
+ns 7 "x0xyzabc"
+ns 8 "x0xyzabc"
+ms 0 "0xyzabd0xyzabc" 7 11
+ms 1 "0xyzabd0xyzabc" 7 11
+ms 2 "0xyzabd0xyzabc" 7 11
+ms 3 "0xyzabd0xyzabc" 7 11
+ms 4 "0xyzabd0xyzabc" 7 11
+ms 5 "0xyzabd0xyzabc" 7 11
+ms 6 "0xyzabd0xyzabc" 7 11
+ms 7 "0xyzabd0xyzabc" 7 11
+ms 8 "0xyzabd0xyzabc" 8 11
+ns 9 "0xyzabd0xyzabc"
+ns 10 "0xyzabd0xyzabc"
+ns 11 "0xyzabd0xyzabc"
+ns 12 "0xyzabd0xyzabc"
+ns 13 "0xyzabd0xyzabc"
+ns 14 "0xyzabd0xyzabc"
+
+# span_arms L2: W-T2a (span_arms §5.7, §14.4 L2): AHEAD's `a^20 b^5 z b^6` keeps the FIRST positions; a keep-last join (S3680) states `a^12 b^5 z b^14` at 0, truly 8
+pattern aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb)
+features all
+encoding byte
+ms 0 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 0 20
+ns 1 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 2 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 3 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 4 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 5 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 6 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 7 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 8 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 9 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 10 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 11 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 12 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 13 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 14 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 15 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 16 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 17 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 18 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 19 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 20 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 21 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 22 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 23 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 24 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 25 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 26 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 27 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 28 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 29 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 30 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 31 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 32 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 33 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 34 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 35 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 36 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 37 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 38 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 39 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 40 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ms 0 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 1 21
+ms 1 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 1 21
+ns 2 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 3 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 4 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 5 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 6 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 7 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 8 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 9 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 10 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 11 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 12 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 13 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 14 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 15 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 16 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 17 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 18 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 19 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 20 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 21 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 22 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 23 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 24 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 25 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 26 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 27 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 28 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 29 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 30 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 31 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 32 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 33 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 34 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 35 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 36 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 37 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 38 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 39 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 40 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 41 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 0 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 1 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 2 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 3 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 4 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 5 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 6 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 7 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 8 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 9 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 10 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 11 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 12 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 13 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 14 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 15 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 16 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 17 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 18 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 19 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 20 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 21 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 22 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 23 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 24 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 25 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 26 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 27 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 28 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 29 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 30 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 31 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 32 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 33 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 34 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 35 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 36 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 37 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 38 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 39 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+
+# span_arms L2: EMPTY-4 (span_arms §14.3 D-6): `(?=abc)` lists `abc` at 0 with an empty consumed extent
+pattern (?=abc)
+features all
+encoding byte
+ms 0 "abc" 0 0
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abc"
+ms 0 "xabcab" 1 1
+ms 1 "xabcab" 1 1
+ns 2 "xabcab"
+ns 3 "xabcab"
+ns 4 "xabcab"
+ns 5 "xabcab"
+ns 6 "xabcab"
+ns 0 "ab"
+ns 1 "ab"
+ns 2 "ab"
+ms 0 "abcabc" 0 0
+ms 1 "abcabc" 3 3
+ms 2 "abcabc" 3 3
+ms 3 "abcabc" 3 3
+ns 4 "abcabc"
+ns 5 "abcabc"
+ns 6 "abcabc"
+
+# span_arms L2: EMPTY-4: `[a-c]?(?=qz)` lists `qz` at K 1, empty extent
+pattern [a-c]?(?=qz)
+features all
+encoding byte
+ms 0 "aqz" 0 1
+ms 1 "aqz" 1 1
+ns 2 "aqz"
+ns 3 "aqz"
+ms 0 "qz" 0 0
+ns 1 "qz"
+ns 2 "qz"
+ms 0 "xaqzqz" 1 2
+ms 1 "xaqzqz" 1 2
+ms 2 "xaqzqz" 2 2
+ms 3 "xaqzqz" 4 4
+ms 4 "xaqzqz" 4 4
+ns 5 "xaqzqz"
+ns 6 "xaqzqz"
+ns 0 "aq"
+ns 1 "aq"
+ns 2 "aq"
+
+# span_arms L2: DISPLACES-1 (span_arms §14.3 D-4): `qz\w*x(?=yz)` keeps `qz` at K 0; the unbounded `xyz` is refused
+pattern qz\w*x(?=yz)
+features all
+encoding byte
+ms 0 "qzxyz" 0 3
+ns 1 "qzxyz"
+ns 2 "qzxyz"
+ns 3 "qzxyz"
+ns 4 "qzxyz"
+ns 5 "qzxyz"
+ms 0 "qzabxyz" 0 5
+ns 1 "qzabxyz"
+ns 2 "qzabxyz"
+ns 3 "qzabxyz"
+ns 4 "qzabxyz"
+ns 5 "qzabxyz"
+ns 6 "qzabxyz"
+ns 7 "qzabxyz"
+ns 0 "qzxy"
+ns 1 "qzxy"
+ns 2 "qzxy"
+ns 3 "qzxy"
+ns 4 "qzxy"
+ms 0 "aqzqzxyzxyz" 1 9
+ms 1 "aqzqzxyzxyz" 1 9
+ms 2 "aqzqzxyzxyz" 3 9
+ms 3 "aqzqzxyzxyz" 3 9
+ns 4 "aqzqzxyzxyz"
+ns 5 "aqzqzxyzxyz"
+ns 6 "aqzqzxyzxyz"
+ns 7 "aqzqzxyzxyz"
+ns 8 "aqzqzxyzxyz"
+ns 9 "aqzqzxyzxyz"
+ns 10 "aqzqzxyzxyz"
+ns 11 "aqzqzxyzxyz"
+
+# span_arms L2: POP-11: `item(*pla: done)` reads as `(?=`
+pattern item(*pla: done)
+features all
+encoding byte
+ms 0 "item done" 0 4
+ns 1 "item done"
+ns 2 "item done"
+ns 3 "item done"
+ns 4 "item done"
+ns 5 "item done"
+ns 6 "item done"
+ns 7 "item done"
+ns 8 "item done"
+ns 9 "item done"
+ms 0 "items done item done" 11 15
+ms 1 "items done item done" 11 15
+ms 2 "items done item done" 11 15
+ms 3 "items done item done" 11 15
+ms 4 "items done item done" 11 15
+ms 5 "items done item done" 11 15
+ms 6 "items done item done" 11 15
+ms 7 "items done item done" 11 15
+ms 8 "items done item done" 11 15
+ms 9 "items done item done" 11 15
+ms 10 "items done item done" 11 15
+ms 11 "items done item done" 11 15
+ns 12 "items done item done"
+ns 13 "items done item done"
+ns 14 "items done item done"
+ns 15 "items done item done"
+ns 16 "items done item done"
+ns 17 "items done item done"
+ns 18 "items done item done"
+ns 19 "items done item done"
+ns 20 "items done item done"
+ns 0 "item don"
+ns 1 "item don"
+ns 2 "item don"
+ns 3 "item don"
+ns 4 "item don"
+ns 5 "item don"
+ns 6 "item don"
+ns 7 "item don"
+ns 8 "item don"
+
+# span_arms L2: W-L9 (span_arms §14.4 L2): AHEAD's `[a-z]abc` at K 1 on the default (hybrid) route; its K -1 plant (S3678) starts the body late [engine vm]
+pattern [a-z]?[a-z]a(?=bc)
+features all
+encoding byte
+engine vm
+ms 0 "zzabc" 0 3
+ms 1 "zzabc" 1 3
+ns 2 "zzabc"
+ns 3 "zzabc"
+ns 4 "zzabc"
+ns 5 "zzabc"
+ms 0 "zabc" 0 2
+ns 1 "zabc"
+ns 2 "zabc"
+ns 3 "zabc"
+ns 4 "zabc"
+ns 0 "abc"
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abc"
+ns 0 "zzabd"
+ns 1 "zzabd"
+ns 2 "zzabd"
+ns 3 "zzabd"
+ns 4 "zzabd"
+ns 5 "zzabd"
+ms 0 "xyzzabcabc" 2 5
+ms 1 "xyzzabcabc" 2 5
+ms 2 "xyzzabcabc" 2 5
+ms 3 "xyzzabcabc" 3 5
+ms 4 "xyzzabcabc" 5 8
+ms 5 "xyzzabcabc" 5 8
+ms 6 "xyzzabcabc" 6 8
+ns 7 "xyzzabcabc"
+ns 8 "xyzzabcabc"
+ns 9 "xyzzabcabc"
+ns 10 "xyzzabcabc"
+ms 0 "aabcbc" 0 2
+ns 1 "aabcbc"
+ns 2 "aabcbc"
+ns 3 "aabcbc"
+ns 4 "aabcbc"
+ns 5 "aabcbc"
+ns 6 "aabcbc"
+ns 0 "q9abc"
+ns 1 "q9abc"
+ns 2 "q9abc"
+ns 3 "q9abc"
+ns 4 "q9abc"
+ns 5 "q9abc"
+
+# span_arms L2: REENTRY-2's witness (span_arms §14.4 L2): `[0-9]?xyz(?=abc)` keeps the forward `handoff` row at K 1 with `xyzabc`; the K -1 plant (S3678) misses a match whose digit precedes `xyz` [engine vm]
+pattern [0-9]?xyz(?=abc)
+features all
+encoding byte
+engine vm
+ms 0 "0xyzabc" 0 4
+ms 1 "0xyzabc" 1 4
+ns 2 "0xyzabc"
+ns 3 "0xyzabc"
+ns 4 "0xyzabc"
+ns 5 "0xyzabc"
+ns 6 "0xyzabc"
+ns 7 "0xyzabc"
+ms 0 "xyzabc" 0 3
+ns 1 "xyzabc"
+ns 2 "xyzabc"
+ns 3 "xyzabc"
+ns 4 "xyzabc"
+ns 5 "xyzabc"
+ns 6 "xyzabc"
+ms 0 "00xyzabc" 1 5
+ms 1 "00xyzabc" 1 5
+ms 2 "00xyzabc" 2 5
+ns 3 "00xyzabc"
+ns 4 "00xyzabc"
+ns 5 "00xyzabc"
+ns 6 "00xyzabc"
+ns 7 "00xyzabc"
+ns 8 "00xyzabc"
+ns 0 "0xyzab"
+ns 1 "0xyzab"
+ns 2 "0xyzab"
+ns 3 "0xyzab"
+ns 4 "0xyzab"
+ns 5 "0xyzab"
+ns 6 "0xyzab"
+ms 0 "9xyzabcxyzabc" 0 4
+ms 1 "9xyzabcxyzabc" 1 4
+ms 2 "9xyzabcxyzabc" 7 10
+ms 3 "9xyzabcxyzabc" 7 10
+ms 4 "9xyzabcxyzabc" 7 10
+ms 5 "9xyzabcxyzabc" 7 10
+ms 6 "9xyzabcxyzabc" 7 10
+ms 7 "9xyzabcxyzabc" 7 10
+ns 8 "9xyzabcxyzabc"
+ns 9 "9xyzabcxyzabc"
+ns 10 "9xyzabcxyzabc"
+ns 11 "9xyzabcxyzabc"
+ns 12 "9xyzabcxyzabc"
+ns 13 "9xyzabcxyzabc"
+ms 0 "x0xyzabc" 1 5
+ms 1 "x0xyzabc" 1 5
+ms 2 "x0xyzabc" 2 5
+ns 3 "x0xyzabc"
+ns 4 "x0xyzabc"
+ns 5 "x0xyzabc"
+ns 6 "x0xyzabc"
+ns 7 "x0xyzabc"
+ns 8 "x0xyzabc"
+ms 0 "0xyzabd0xyzabc" 7 11
+ms 1 "0xyzabd0xyzabc" 7 11
+ms 2 "0xyzabd0xyzabc" 7 11
+ms 3 "0xyzabd0xyzabc" 7 11
+ms 4 "0xyzabd0xyzabc" 7 11
+ms 5 "0xyzabd0xyzabc" 7 11
+ms 6 "0xyzabd0xyzabc" 7 11
+ms 7 "0xyzabd0xyzabc" 7 11
+ms 8 "0xyzabd0xyzabc" 8 11
+ns 9 "0xyzabd0xyzabc"
+ns 10 "0xyzabd0xyzabc"
+ns 11 "0xyzabd0xyzabc"
+ns 12 "0xyzabd0xyzabc"
+ns 13 "0xyzabd0xyzabc"
+ns 14 "0xyzabd0xyzabc"
+
+# span_arms L2: W-T2a (span_arms §5.7, §14.4 L2): AHEAD's `a^20 b^5 z b^6` keeps the FIRST positions; a keep-last join (S3680) states `a^12 b^5 z b^14` at 0, truly 8 [engine vm]
+pattern aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb)
+features all
+encoding byte
+engine vm
+ms 0 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 0 20
+ns 1 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 2 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 3 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 4 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 5 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 6 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 7 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 8 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 9 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 10 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 11 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 12 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 13 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 14 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 15 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 16 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 17 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 18 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 19 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 20 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 21 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 22 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 23 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 24 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 25 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 26 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 27 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 28 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 29 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 30 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 31 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 32 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 33 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 34 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 35 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 36 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 37 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 38 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 39 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 40 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ms 0 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 1 21
+ms 1 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb" 1 21
+ns 2 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 3 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 4 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 5 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 6 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 7 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 8 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 9 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 10 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 11 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 12 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 13 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 14 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 15 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 16 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 17 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 18 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 19 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 20 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 21 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 22 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 23 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 24 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 25 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 26 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 27 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 28 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 29 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 30 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 31 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 32 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 33 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 34 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 35 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 36 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 37 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 38 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 39 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 40 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 41 "xaaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbbb"
+ns 0 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 1 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 2 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 3 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 4 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 5 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 6 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 7 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 8 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 9 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 10 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 11 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 12 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 13 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 14 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 15 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 16 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 17 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 18 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 19 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 20 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 21 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 22 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 23 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 24 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 25 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 26 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 27 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 28 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 29 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 30 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 31 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 32 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 33 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 34 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 35 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 36 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 37 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 38 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+ns 39 "aaaaaaaaaaaaaaaaaaaabbbbbzbbbbbbbbbbbbb"
+
+# span_arms L2: EMPTY-4 (span_arms §14.3 D-6): `(?=abc)` lists `abc` at 0 with an empty consumed extent [engine vm]
+pattern (?=abc)
+features all
+encoding byte
+engine vm
+ms 0 "abc" 0 0
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abc"
+ms 0 "xabcab" 1 1
+ms 1 "xabcab" 1 1
+ns 2 "xabcab"
+ns 3 "xabcab"
+ns 4 "xabcab"
+ns 5 "xabcab"
+ns 6 "xabcab"
+ns 0 "ab"
+ns 1 "ab"
+ns 2 "ab"
+ms 0 "abcabc" 0 0
+ms 1 "abcabc" 3 3
+ms 2 "abcabc" 3 3
+ms 3 "abcabc" 3 3
+ns 4 "abcabc"
+ns 5 "abcabc"
+ns 6 "abcabc"
+
+# span_arms L2: EMPTY-4: `[a-c]?(?=qz)` lists `qz` at K 1, empty extent [engine vm]
+pattern [a-c]?(?=qz)
+features all
+encoding byte
+engine vm
+ms 0 "aqz" 0 1
+ms 1 "aqz" 1 1
+ns 2 "aqz"
+ns 3 "aqz"
+ms 0 "qz" 0 0
+ns 1 "qz"
+ns 2 "qz"
+ms 0 "xaqzqz" 1 2
+ms 1 "xaqzqz" 1 2
+ms 2 "xaqzqz" 2 2
+ms 3 "xaqzqz" 4 4
+ms 4 "xaqzqz" 4 4
+ns 5 "xaqzqz"
+ns 6 "xaqzqz"
+ns 0 "aq"
+ns 1 "aq"
+ns 2 "aq"
+
+# span_arms L2: DISPLACES-1 (span_arms §14.3 D-4): `qz\w*x(?=yz)` keeps `qz` at K 0; the unbounded `xyz` is refused [engine vm]
+pattern qz\w*x(?=yz)
+features all
+encoding byte
+engine vm
+ms 0 "qzxyz" 0 3
+ns 1 "qzxyz"
+ns 2 "qzxyz"
+ns 3 "qzxyz"
+ns 4 "qzxyz"
+ns 5 "qzxyz"
+ms 0 "qzabxyz" 0 5
+ns 1 "qzabxyz"
+ns 2 "qzabxyz"
+ns 3 "qzabxyz"
+ns 4 "qzabxyz"
+ns 5 "qzabxyz"
+ns 6 "qzabxyz"
+ns 7 "qzabxyz"
+ns 0 "qzxy"
+ns 1 "qzxy"
+ns 2 "qzxy"
+ns 3 "qzxy"
+ns 4 "qzxy"
+ms 0 "aqzqzxyzxyz" 1 9
+ms 1 "aqzqzxyzxyz" 1 9
+ms 2 "aqzqzxyzxyz" 3 9
+ms 3 "aqzqzxyzxyz" 3 9
+ns 4 "aqzqzxyzxyz"
+ns 5 "aqzqzxyzxyz"
+ns 6 "aqzqzxyzxyz"
+ns 7 "aqzqzxyzxyz"
+ns 8 "aqzqzxyzxyz"
+ns 9 "aqzqzxyzxyz"
+ns 10 "aqzqzxyzxyz"
+ns 11 "aqzqzxyzxyz"
+
+# span_arms L2: POP-11: `item(*pla: done)` reads as `(?=` [engine vm]
+pattern item(*pla: done)
+features all
+encoding byte
+engine vm
+ms 0 "item done" 0 4
+ns 1 "item done"
+ns 2 "item done"
+ns 3 "item done"
+ns 4 "item done"
+ns 5 "item done"
+ns 6 "item done"
+ns 7 "item done"
+ns 8 "item done"
+ns 9 "item done"
+ms 0 "items done item done" 11 15
+ms 1 "items done item done" 11 15
+ms 2 "items done item done" 11 15
+ms 3 "items done item done" 11 15
+ms 4 "items done item done" 11 15
+ms 5 "items done item done" 11 15
+ms 6 "items done item done" 11 15
+ms 7 "items done item done" 11 15
+ms 8 "items done item done" 11 15
+ms 9 "items done item done" 11 15
+ms 10 "items done item done" 11 15
+ms 11 "items done item done" 11 15
+ns 12 "items done item done"
+ns 13 "items done item done"
+ns 14 "items done item done"
+ns 15 "items done item done"
+ns 16 "items done item done"
+ns 17 "items done item done"
+ns 18 "items done item done"
+ns 19 "items done item done"
+ns 20 "items done item done"
+ns 0 "item don"
+ns 1 "item don"
+ns 2 "item don"
+ns 3 "item don"
+ns 4 "item don"
+ns 5 "item don"
+ns 6 "item don"
+ns 7 "item don"
+ns 8 "item don"
