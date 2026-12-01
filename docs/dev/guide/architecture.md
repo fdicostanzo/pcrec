@@ -598,7 +598,7 @@ commands are in `docs/dev/lanes/archgoals_report.md`). SIZE: S one small lane, M
 L several rounds. GATE: no-mover = answer-identical with a byte-identity gate; abi = an abi event; kit = a kit
 seam event (D146). The stream roadmap's own areas and hubs (`docs/design/stream/roadmap.md` §1-2) are rows by
 reference (row 12); a row below that overlaps one names it.
-KINDS OF ROW. A REMODEL row (rows 1-27 and 33-48 today) is a shape we want. A NOTED DEVIATION row (rows 29-32 and 49-51 today; tier 1, "Judgement") records
+KINDS OF ROW. A REMODEL row (rows 1-27 and 33-48 today) is a shape we want. A NOTED DEVIATION row (rows 6c, 29-32 and 49-51 today; tier 1, "Judgement") records
 a small change that went against a goal or rule, in the same columns: remodel = "NOTED: <what was done>"; shape
 (rule) = the goal or rule it went against; where = file and function, verified by command at the noting commit;
 event = the larger change on that site or the named refactor moment that should correct it; size, gate = why it was

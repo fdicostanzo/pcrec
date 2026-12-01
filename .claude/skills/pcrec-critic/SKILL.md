@@ -39,7 +39,7 @@ and follow them as the coordinator." plus: mode, subject, topic, the scope
 mandate (only the pcrec and pcrec-bench repos; scratch only under
 `$PCREC_TMPDIR/scratch/crit-<topic>/`; no edits to either repo except creating and
 removing the review worktree), and the denylist paths the coordinator cannot
-know (lane report names, earlier reviews of this subject). When the denylist covers a file the subject cites as a REQUIREMENT, say so and QUOTE the cited lines in the launch prompt (r100: three lenses could not verify claims cited from a denied lane report). Say NOTHING about
+know (lane report names, earlier reviews of this subject). When the denylist covers a file the subject cites as a REQUIREMENT, say so and QUOTE the cited lines in the launch prompt (r100: three lenses could not verify claims cited from a denied lane report). An architect lane's `NAME_rulings.md` is the manager's ruling TO the lane, not its output: leave it off the denylist or quote its entries in the launch prompt (r120: R-1 was untestable against its record). Say NOTHING about
 known results. Then go about other work; the coordinator hands back one
 message when the draft is ready.
 
@@ -170,7 +170,7 @@ On a SECTION review (a note reviewing existing sections, not a feature), each su
 On a RE-CHECK of a section review, a NEW unit's claimed effect also goes to first-unit identity (beside its size and gate); the row-kind checks (state, trigger, register columns) go to ONE lens; every sentence of the note's owner-questions section goes to the ruling lens only [r92 memfn-archrev2: G1, G9, G12c each found twice].
 For a MOVE design (a file split, a code relocation): the run kit carries a CUT ASSEMBLER that builds each proposed file from the design's ranges, and a readiness lens `gcc -fsyntax-only`s every assembled file; the gates lens asks which gate EXECUTES each re-pointed binder (a plant no gate runs certifies nothing) and checks that every identity-gate arm REACHES the moved code [r95 memfn-winsplit: the cut did not compile, no gate ran a re-aimed G2 plant, the sweep never reached the V w32 block].
 Every gate a design lists FOR A BOX is checked GREEN at the base ON THAT BOX before the design is called ready; a gate that cannot be green there (a Linux-only target on the Mac) is a finding [r98 memfn-winsplit2: G1's make strict and G3 could not be green on the Mac].
-Arch-mode tree: build the review tree as a `git archive <T>` export under the round dir with the denylisted files removed, and point EVERY lens at it, instead of having each critic `git grep <T>` the repo with its pathspec excludes (r91: 0 leaks, 5 critics in 3-10 min).
+Arch-mode tree: build the review tree as a `git archive <T>` export under the round dir with the denylisted files removed, and point EVERY lens at it, instead of having each critic `git grep <T>` the repo with its pathspec excludes (r91: 0 leaks, 5 critics in 3-10 min). The coordinator builds `build/pcrec` ONCE in that export (`timeout 900 nice make -j2`, outside the repo) before briefing; critics probe with it and never build (r120: about 1 min). COMMON notes that `--emit-facts` prints to stdout and takes no `-o`; compile separately for RX_ENGINE (r120: two critics quoted a refused spelling).
 
 Staffing: a "strong" lens gets opus; with both in scope, at least one strong
 critic on behaviour (emitted code or simulation) and one on design. A subject that moves more than ~5 sabotage rows gets an opus check-adequacy critic, one row per sabotage (2026-11-11 K38-2 review: the sonnet critic was thin).
