@@ -1528,3 +1528,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - predfix118 DELIVERED (lanecheck DONE rc=0) and merged; r118 filed; findings document 964 lines. CORRECTION to
   the owner: I said 35-53% of generated `&`+lookaround programs were refused; the committed counts give 41-47%
   (first spike's three populations) and 27% (tags spike). P-48 done line to main.
+- Owner PROPOSAL proposal-to-proceed (three categories; complete set 1's design, then architecture; core pieces
+  serve pcrec) and RULING first-set-test (decompose into building blocks, group blocks, dependency tree gives
+  phases, leaves-that-are-depended-upon first). Lane predblocks1 (opus) launched from 453292888: blocks.tsv +
+  checker + docs/dev/pred/building_blocks.md (proposed grouping, phases, partial pieces, set-1 open questions).
