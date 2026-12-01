@@ -13782,3 +13782,18 @@ done in the same lane; CLAIMSNUM-9 REJECTED (refuted). Owner questions added to 
 (a) `&` inside regex text, (b) the `!^` operator, (c) a mixed `|`; whether the ruled `^A`/`!^A` is evaluated where
 written or kept until placed. His "what level" question (2026-11-30) is recorded as one main's architecture note
 answers. Fix lane predfix118 files the review as docs/dev/reviews/2026-11-30-r118-predfind1.md.
+
+### 2026-11-30 OWNER PROPOSAL — proposal-to-proceed: three categories, complete the first set's design, then architecture; core pieces serve pcrec itself
+tags: core/principles/all-dfa core/filters/and core/holes/resolve
+His words, verbatim: "proposal to proceed: I feel that we have a good basic understanding on how the predicate
+language works. there are, and will be, outstanding questions however i don't think it is necessary to answer all
+of them before beginning to develop or more accurate begin to begin. i would like to break the design features
+into three categories. 1. core features that must be built together at the beginning. 2. features that are core
+but can be added on later as individual units. 3. the rest which ranges from smaller modification to the core to
+things that can be defined within the predicate language itself. Then, within the first set, i want to focus our
+efforts in completing the design so that it is an understood set that is internally consistent and well defined.
+we can then discuss the architecture changes needed to bring it to fruition. also, the pieces of the core of the
+predicate language need to be integrated into the pcrec compiler such that they can benefit the compiler itself
+not merely exist to server the predicate component. for instance the dfa capture work, the intermediate form work,
+the set manipulation, etc all can benefit the pcrec compiler through better optimizations or added features."
+Class: PROPOSAL (a direction for the work; the sort itself is not yet ruled). Not a build go.
