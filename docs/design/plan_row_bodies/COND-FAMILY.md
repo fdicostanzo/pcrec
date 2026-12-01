@@ -14284,7 +14284,7 @@ new form: an open spelling item for the spellings pass (e.g. a second call or a 
 canonical option names are the manager's to propose from PCRE2's documented option names, at the fold.
 
 ### 2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)
-tags: lib/builtin/options core/principles/one-type
+tags: lib/builtin/options core/principles/general-rules
 Told (the manager's summary of the previous entry): "The options argument is a pattern whose members are strings."
 His words, verbatim: ""The options argument is a pattern whose members are strings." Or any pattern against the
 options list. I like that most everything is a simple pattern and I want to use that everywhere possible. I don't want
