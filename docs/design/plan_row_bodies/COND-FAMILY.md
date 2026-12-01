@@ -14595,3 +14595,15 @@ The manager's readings (to test at the fold): (a) "positive integers": whether 0
 domain is the canonical numerals, 0 included) is read as INCLUDED unless he says otherwise (`range(0, 9)` the digits),
 told; (b) each `range` argument must be a SINGLE one-string value known at compile time (`range(/[57]/, 8)` a compile
 error); (c) `..` is one token, longest match, so `date.year..month` is `date.year .. month`; spacing optional.
+
+### 2026-12-01 OWNER RULING — ellipsis-sequence: `...` is the sequence operator; `..` a compile error (supersedes `..`)
+tags: core/patterns/sequence core/operators/precedence
+His question, verbatim: "Would it be better to ellipsis proper like ... (or the utf) for sequence operator. Less
+likely to be a typo". Asked (the manager's lean): `...` for sequence, `..` deliberately meaningless (a compile error
+naming `...` and `range()`), no Unicode `…` (hard to type, and an ASCII alias would be two spellings); reason: with
+`..` one lost dot turns `year..month` into the field read `year.month`, silent if `year` has a label `month`; with
+`...` one lost dot gives `..`, an error, and a field read needs two slips; cost: three characters; `...` is
+"the rest" in many languages (parked first-rest would need another mark). His words, verbatim:
+"ellipsis-sequence: let's do it."
+Class: RULING. Supersedes the `..` spelling of dotdot-is-sequence (same day); the placeholder `SEQ` is respelled `...`
+at the fold.
