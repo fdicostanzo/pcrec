@@ -1622,3 +1622,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   at-sign-roles, statement-end (`;`; programs export, `return(A)`), index-by-kind, dollar-in-pattern, one-equals
   (adopt all). Proposals: built-ins namespace (naming step). Month map discussion: general value mapping to park.
   Lesson: run pred_doc_lint BEFORE committing a record entry (three red tags today, caught after or before commit).
+- 2026-12-01 18:05 fold lane predfold1201 (opus) launched at the owner's word ("Start the fold lane"): record
+  entries from r117's dispositions (11-30) through plus-quantifier-or-addition (12-01), in four phases (meaning;
+  syntax + respell by script with a token census; r138 FOLD/KEEP + a syntax summary; parked pieces); r117 filed by
+  it. Watcher: lanewatch --follow. Open (not in the lane): underscore-group-name (asked), naming items,
+  numeral-as-label, hit-name, restriction vocabulary.
