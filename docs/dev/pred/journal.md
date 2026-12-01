@@ -1613,3 +1613,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - r138 syntax review back and ruled (58 items; 31 owner questions under G1-G6, asked rule first); filed; P-71
   (S-47 case-mark rename asked of main). Lesson: run pred_doc_lint after every record append (two bad tags lines
   went red unnoticed: S-58).
+- Main's answer to P-74: a label-only group has little value in plain pcrec today (a caller wanting a labelled span
+  asks for a capture, named captures already serve; no-capture readers are naming-only, unmeasured; a pcrec-only
+  dialect fork with no answer behind it). Main files a Boonies row (trigger: the first pcrec-proper reader needing a
+  name without a capture). The predicate literal's label group stays the one named exception. Told to the owner.
