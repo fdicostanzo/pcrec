@@ -2518,6 +2518,23 @@ expected. Next: ONE readiness critic on this text, then the build.
   lists `a^20` (no AHEAD candidate); W-T2 is spelled with its body literal, `a{20}(?=b^20)`, and the limit is a plan
   row for the manager (lane report, PLAN ROWS). The D27 author is chartered by the manager after delivery (R-1 of the
   lane's rulings).
+- `[r140, lane l2fix]` **FIX-UP AS BUILT (2026-12-01).** MOVERS-1: `rb_top` hands each row's `displaces` cell the
+  RUNNING best (the consumed `best`, or an earlier row's candidate), never the consumed best alone, so an unbounded
+  AHEAD run cannot displace a bounded BACK run that already displaced an empty consumed best: `(?<=foo)\w*(?=bar)`
+  keeps `foo` at K −3 on every route (plant S3713). BACK is row 0, so its cell reads what it read before. CHECK-3: AHEAD
+  is ONE form, `tail ++ rg` at `rn_tail_off(maxw, tail.n)`, extent `[0, tail.n)`: the `all` branch was unobservable
+  (below the stored bound the tail is the head at K 0; at or past it neither join stores an `rg` position) and the
+  `hi` clip was dead (`rn_app` only appends); a facts identity sweep confirmed it. REMODEL-3 restated: FORM-11's
+  count is now THREE forms (BACK, BACK with `++ rg` where the root is `all`, AHEAD), not two rows × two. MOVERS-2:
+  the 10 `dead` movers' runs are not unread; they reach `RX_REQ_RUN`, `RX_REQ_WHY`, `RX_REQ_HANDOFF`, the
+  prefilter form and `run_pin`, sound only vacuously (no match exists to contradict them); the lane's 11th is
+  `x(?=[^\x00-\xff])y` under `-e utf8` only (`7879` → `787980/ffffc0`). RESEED-1: every L2 mover whose prefilter
+  moves to `handoff` (16 corpus rows by default, 23 under `--engine=vm -fprefilter`) also moves `RX_VM_RESEED` to
+  `adaptive-dense`, because RETRY's row 4 prices a landmark scan, which proves no candidate byte set, at 1,000,000
+  ppm (`tuning.md` §2.35¶1a states it); the flip predates L2 (every `handoff` hybrid already read it) and was
+  measured by instruction count (lane report, RESEED MEASUREMENT). CHECK-2/CHECK-4 witnesses: `\d*xyz(?=abcd)`
+  (clause (2), S3483 red on it) and `ab\d?c(?=de)` (a non-empty head, plant S3714). The D27 cells moved to
+  `tests/lookaround/d27_l2/` and run in `make test-lookaround`.
 - **Measurement card.** None (no new method).
 - **Deletes.** W-L4's "reach leak" as a sabotage (it is the correct value at L2) `[r131 ROWS-5: that sabotage is S3383,
   deleted by name with its shard row, Tests above]`; the AHEAD half of §8's stale kit dependency.

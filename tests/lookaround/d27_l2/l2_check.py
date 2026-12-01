@@ -17,8 +17,14 @@ ap.add_argument('--update', action='store_true')
 ap.add_argument('--no-match', action='store_true')
 a = ap.parse_args()
 PCREC = os.path.abspath(a.pcrec)
-tmp = os.path.join(os.environ.get('PCREC_TMPDIR', '/var/tmp/pcrec-' + os.environ.get('USER', 'u')), 'scratch', 'l2d27')
-os.makedirs(tmp, exist_ok=True)
+# One private directory per run under the temp root (wired into make test-lookaround by lane l2fix, so two
+# trees' suites may run it at once), removed at exit.
+root = os.environ.get('PCREC_TMPDIR', '/var/tmp/pcrec-' + os.environ.get('USER', 'u'))
+os.makedirs(root, exist_ok=True)
+tmp = tempfile.mkdtemp(prefix='l2_check.', dir=root)
+import atexit
+atexit.register(shutil.rmtree, tmp, True)
+CC = os.environ.get('CC', 'gcc')
 FIELD = {'run': 'req_whole_run', 'K': 'req_landmark_maxoff', 'byte': 'req_byte', 'pin': 'run_pin', 'kinds': 'kinds'}
 
 def sh(args, **kw):
@@ -91,7 +97,7 @@ def check_match(row):
     c = os.path.join(tmp, 'm%d.c' % key); exe = os.path.join(tmp, 'm%d' % key)
     r = sh([PCREC, '--features', 'all', '-p', 'rx', '--emit-main', '-o', c] + row['flags'].split() + ['--pattern', pat])
     if r.returncode != 0: return 'COMPILE-ERROR ' + r.stderr.strip(), 'FAIL'
-    g = sh(['gcc', '-O1', '-o', exe, c])
+    g = sh([CC, '-O1', '-o', exe, c])
     if g.returncode != 0: return 'GCC-ERROR', 'FAIL'
     reflags = pre.I if ' -i' in (' ' + row['flags']) else 0
     if utf8 and not reflags and '--ucp' not in row['flags']: reflags = pre.A  # PCRE2 default: \w \d \b are ASCII without UCP
