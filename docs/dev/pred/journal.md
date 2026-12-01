@@ -1588,3 +1588,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   touched (r130 N1 from F2's fix, r134 M1 from N6's, M3 from N7's): keep re-checks running the full witness set.
 - Main merged P-63; M1/M3/M5 go into graph_form rev 3 with its r133; main's lean on M3: one artifact per mode (WHOLE
   build with the end inside). Waiting for rev 3 (re-check with the full witness set from r125/r130/r134).
+- graph_form.md rev 3 merged on main (bc3fca12a; r134 + r133). Light re-check r136 launched (crit-gfdesign-pred4),
+  full r125/r130/r134 witness set; main's r135 in parallel.
