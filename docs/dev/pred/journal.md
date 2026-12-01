@@ -1536,3 +1536,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   core phases, first candidates char-edge-case-mark, compile-error-refusal, expression-parser. Manager's note: the
   lane's proposal 2 (conditions/lookarounds on the VM first; tagged-dfa-registers cat 2) sits against the owner's
   graph-form-order target ("Design it with captures in dfa as a target") and all-dfa: put to him. r119 launched; P-49.
+- predfix119 DELIVERED (lanecheck DONE rc=0) and merged: r119 filed; categories 32/27/13, builder column, C8 (needs-
+  derived edges, 16 added); stop-rule items: FREEZE-1 recut to avoid a cycle; vm-engine stays set 1 (only the
+  checker call is the opt-in; whether he meant the VM engine itself is OPEN). Owner asked to re-explain
+  explicit-case-category (done, hand-worked examples). P-52 done line.

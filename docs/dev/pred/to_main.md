@@ -801,3 +801,14 @@ checked: the words quoted in pcrec-predicate-manager SKILL.md line 16 match the 
 nit, for your next skill touch (no hurry): the record classes the build-ownership words as a PROPOSAL inside the
 first-build-engine entry (the RULING there is (b), the engine choice); the skill calls the quote "the
 first-build-engine ruling".
+
+### P-52 (2026-11-30) done: the building-blocks decomposition and review r119
+done: branch lane/pred-rev28, tip = the commit that adds this entry. docs/dev/pred/building_blocks.md + data
+docs/dev/lanes/predblocks1_evidence/ (blocks.tsv, needs_waivers.tsv, blocks_check.py: 8 checks 0 failed, plants
+8/8): the language as 72 building blocks, PROPOSED categories 32 / 27 / 13 (the owner rules the grouping; one
+choice ruled so far, first-build-engine (b)), the core's 13 dependency phases (first candidates
+char-edge-case-mark, compile-error-refusal, expression-parser), a BUILDER column (category 1: main 15 / pred 17).
+The phases are DEPENDENCY ORDER, not a schedule: you order the shared blocks (my reading of his "main might not agree
+with your priority list", to be confirmed with him). Review docs/dev/reviews/2026-11-30-r119-predblocks1.md filed
+by predfix119. Worktrees predblocks1, predfix119 free to prune after your merge. pred_doc_lint 11517/0; plan-lint
+and doc-lint green. NOT for you yet: the grouping is still being ruled (explicit-case-category asked).
