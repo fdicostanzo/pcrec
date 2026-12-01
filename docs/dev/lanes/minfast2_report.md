@@ -9,7 +9,7 @@ Lane minfast2 (opus), 2026-12-01. Branch `lane/minfast2`, cut from main d8fb0df6
   - `retime_r1.tsv`: every tests/resource compile under K7_CPU/SIZECAP_CPU, today's build vs the prototype;
   - `wit_r1.tsv`: the witnesses at 30000 for base, prototype and the S-b plant.
 - **Rulings file** `docs/dev/lanes/minfast2_rulings.md`: empty at launch and at every re-read (before each commit and before this report). Last R-n applied: none.
-- **Owed runs**: none.
+OWED: none
 - **Next**: the B1+B2 build lane (owner's go: 2026-12-01 min-fast-go), then the CODE round with a soundness lens on the primitive's contract. No further design round.
 
 ## FINDINGS APPLIED
