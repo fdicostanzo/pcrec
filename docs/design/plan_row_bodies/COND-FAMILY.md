@@ -14689,3 +14689,14 @@ Class: RULING. Supersedes "binary `+` is addition" (core/patterns/quantifiers) a
 arithmetic meanings (core/values/arithmetic, the one number domain) stand, respelled as calls. To park at the fold:
 "bracket math" (his idea: `[ ]` delimits arithmetic syntax, like shell), trigger: arithmetic common enough that calls
 feel heavy; the conflict with `[ ]` as the customary label brackets noted.
+
+### 2026-12-01 OWNER RULING — underscore-group-name: agree with lean (a `_`-named group in rx text stays private: a rule on label names, not syntax in the literal)
+tags: core/labels/export core/patterns/literals
+Asked (r138 S-9(d)): should `(?<_v>...)` in rx text stay private, as the documents have it? `_` has three jobs: the
+blank name (what the writer leaves out), a leading `_` making a label private, and that rule applied to group names
+in rx text. The manager's view: it adds no syntax (`(?<_v>...)` is plain PCRE text; every group name in a literal is
+already a predicate label); privacy is a rule on label names wherever written. Example quoted from the documents'
+runs: `year := /(?<_v>\d{4})/ & (_v: >= 2000)`: WHOLE `2025` holds, `1999` fails; SEARCHED `x1999 2001` `2001` at 6;
+FIND-ALL `1999 2001 2025` `2001` at 5, `2025` at 10; from outside `year._v` is a compile error. Lean: keep; listed in
+the syntax summary as a rule on names. His words, verbatim: "underscore-group-name: agree with lean"
+Class: RULING. The first two jobs of `_` are stated once; the crossed words "private"/"protected" fixed (r138 S-9(c)).
