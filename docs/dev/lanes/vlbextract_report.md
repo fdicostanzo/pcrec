@@ -2,6 +2,8 @@
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 Complete. The rulings file `vlbextract_rulings.md` was empty (no R-n applied). Docs only; nothing
 under src/, cli/, lib/ or tests/ touched. No owed runs.
 
