@@ -1,0 +1,19 @@
+== python re (the oracle), unbounded mid-path lookahead a(?=b*c)b
+SEARCHED 'abc'                    -> (0, 2)   (the tentative accept at end 2 resolves at 3: dist 1)
+SEARCHED 'abbc'                   -> (0, 2)   (the tentative accept at end 2 resolves at 4: dist 2)
+SEARCHED 'abbbbbc'                -> (0, 2)   (the tentative accept at end 2 resolves at 7: dist 5)
+SEARCHED 'abbbbbbbbbbbbbbbbbbbbc' -> (0, 2)   (the tentative accept at end 2 resolves at 22: dist 20)
+FIND-ALL 'abbcabbbbbc' -> [(0, 2), (4, 6)]
+WHOLE a(?=b*c)b*c on 'abbbc' -> True ; on 'abbb' -> False
+== rev 1's rules: the forward machine's state count (cap 400), SEARCHED (dist carried) vs WHOLE (dist absent)
+a(?=b*c)b            SEARCHED CAP    WHOLE 4
+a(?=b*c)b*           SEARCHED 4      WHOLE 4
+a+?(?=a*b)           SEARCHED CAP    WHOLE 4
+(?:a(?!b*c))*        SEARCHED CAP    WHOLE 4
+(?:ab?(?=b*c))+      SEARCHED CAP    WHOLE 5
+a(?=b{0,3}c)b        SEARCHED 6      WHOLE 6
+== answers of the same machines vs python re (SEARCHED, FIND-ALL, WHOLE) on all subjects over 'abc' to length 6
+a(?=b*c)b            subjects 1093 mismatches 0
+a(?=b*c)b*           subjects 1093 mismatches 0
+a+?(?=a*b)           subjects 1093 mismatches 0
+(?:a(?!b*c))*        subjects 1093 mismatches 0

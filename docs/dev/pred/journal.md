@@ -1582,3 +1582,11 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   (host anchors), N4 (per-section room per stage), N6. Owner question queued: default-target-extras (N5).
 - graph_form.md rev 2 merged on main (75fc7d30a; r130 + r129 applied, N5 REQ-OPEN). Light re-check r134 launched:
   one opus critic crit-gfdesign-pred3; main's blind r133 in parallel.
+- r134 back and ruled (all accepted; filed; P-63): rev 2 applied r130 except N7 (changed into a WHOLE post-filter,
+  M3); new answer-level M1 (dead span rows vs PEEK members) and M3; M3's one-artifact question answered by me (no
+  predicate need; main's packaging). Lesson: each fix round has introduced one answer-level defect at the seam it
+  touched (r130 N1 from F2's fix, r134 M1 from N6's, M3 from N7's): keep re-checks running the full witness set.
+- Main merged P-63; M1/M3/M5 go into graph_form rev 3 with its r133; main's lean on M3: one artifact per mode (WHOLE
+  build with the end inside). Waiting for rev 3 (re-check with the full witness set from r125/r130/r134).
+- graph_form.md rev 3 merged on main (bc3fca12a; r134 + r133). Light re-check r136 launched (crit-gfdesign-pred4),
+  full r125/r130/r134 witness set; main's r135 in parallel.
