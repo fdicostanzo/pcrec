@@ -13921,3 +13921,21 @@ Class: RULING. The lean as stated: "set 1, but only the plain request. `capture(
 wrapper form, join set 1. The array request stays under construction, and a first build refuses it with that
 error." effects-capture moves to category 1 (the array request split out, category 2, refused as under
 construction); builder main for the match interface's capture output. To the next building-blocks fold.
+
+### 2026-12-01 OWNER, a QUESTION on r121's second finding (origin decides the evaluation point): PCRE or arbitrary?
+tags: core/holes/resolve core/filters/and core/principles/meaning-not-spelling
+His words, verbatim: "for number 2, this is obscure enough that i am not sure what the "right" decision is. did we
+decide this because it follows expected pcre behavior or was it more arbitrary?"
+Class: QUESTION (no ruling). The manager's answer from the record: the lookaround half is PCRE's (python `re`:
+`(?i)(?![ab]).` on `A` FAILS); the `&`/`~` half has no PCRE behaviour to follow and came from resolve-then-insert's
+model (an explicit `i` applies to the one resolved pattern, "widening by case on the result of `&` or `~`"); the
+split is the named exception to meaning-not-spelling recorded with case-flag-by-spelling. Out of the first build by
+explicit-case-category (category 2); main's note need only keep each node's origin.
+
+### 2026-12-01 OWNER OBSERVATION — predictability, and the case-insensitivity semantics
+tags: core/principles/meaning-not-spelling core/holes/resolve
+His words, verbatim: "there are many principals to consider and predictability is one. i agree with each of those
+individually but seeing the contradiction example is telling. i blame the bizarre case insensitivity semantics"
+Class: OBSERVATION (no ruling). Context: the two spellings `/(?i)${/[abAB]{2}/ & ~/ab/}/` (`ab` HOLDS) and
+`/(?i)${/(?!ab)[abAB]{2}/}/` (`ab` FAILS). The manager carries it to category 2's explicit-case design as its
+first witness (predictability named as a principle at stake).
