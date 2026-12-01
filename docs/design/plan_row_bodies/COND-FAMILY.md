@@ -14217,3 +14217,24 @@ for a mark reads with these names; the rulings are unchanged (and-edge-mark: a l
 either side's is `fixed`; case-free-class-mark: `fixed` only if the flag changes the set; paren-caret-mark: `fixed`;
 "open covers file": an explicit flag at a place reaches `free` and `weak` edges). Main agreed (P-71 reply) and carries
 the names at graph_form.md's next revision and in U8's code.
+
+### 2026-12-01 OWNER RULING — rx-text-boundary, refined: the predicate module adds NO syntax inside rx text other than holes
+tags: core/patterns/literals core/holes/no-hole core/labels/label-only-group
+Asked: rx-text-boundary (r138 G1: inside `/.../` exactly PCRE text plus a short fixed list of language forms, nothing
+whose meaning depends on state outside the literal; settles `&` in rx text (drop, or a switch inside the literal),
+the list of additions (`${`, `(?<:name>`), a backreference-name hole (allow), a parked `^` placeholder; lean:
+adopt, drop `&`). Example (python `re`, plain reading): `/[a-z]+&[a-z]+/` on `1 ab&cd x&y`: WHOLE `x&y` holds,
+SEARCHED `ab&cd` at 2, FIND-ALL `ab&cd` at 2 and `x&y` at 8; under the switch (hand-worked) every subject fails.
+His words, verbatim: "rx-text-boundary: agree but! I would refine to say the predicate module adds no syntax other
+than holes. Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
+Class: RULING (the rule, refined). Ruled: inside a `/.../` literal the PREDICATE language adds exactly one form, the
+hole `${...}`; everything else in a literal is the regex language of pcrec itself (PCRE plus whatever pcrec proper
+adds, for every pcrec pattern alike). So: `&` in rx text under a predicate switch is REMOVED from the predicate
+design; an intersection (or complement `~`) INSIDE regex text, if ever, is a pcrec-proper extension, main's, not a
+predicate feature (an IDEA routed to main). The manager's readings (to test at the fold, and to tell): (1) the
+label-only group `(?<:x>...)` (under construction, his proposal) is predicate syntax inside rx text, so by this ruling
+it leaves rx text: either it becomes a pcrec-proper extension (main's), or the predicate spells it outside the slashes
+(the expression level's `[x = A]` is already its twin, core/labels/label-only-group: "It is to rx text what `[x = A]`
+is to the expression level"), or a hole form; to be ASKED (label-only-group-home). (2) The backreference-name hole
+`/\k<${n}>/` is a hole, so it is allowed under the group-name hole's rule (one name, compile time). (3) The trailing
+flags `/.../i` are outside the slashes and not decided by this ruling (asked separately, trailing-literal-flags).

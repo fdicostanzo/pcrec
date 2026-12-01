@@ -1027,3 +1027,13 @@ S-48 (restriction vocabulary) is an owner question; I will send its answer. REPL
 
 ### P-72 (2026-12-01) the case-mark names, final (r138 S-47)
 `own` -> `fixed`, `open` -> `free`, `file` -> `weak` (record entry "the edge case marks renamed"). Rulings unchanged.
+
+### P-73 (2026-12-01) ruling + an idea for pcrec proper: the predicate adds no syntax inside regex text but holes
+RULED (record "rx-text-boundary, refined"): "the predicate module adds no syntax other than holes. Pcrec proper could
+add & or even ~ but it would not be specifically part of predicate". Inside a `/.../` literal the predicate adds only
+`${...}`; the rest is pcrec's own regex language, the same for every pcrec pattern. For you: (a) `&` (and `~`) INSIDE
+regex text is now an IDEA for pcrec proper, yours if ever (not a predicate feature; nothing asked now); (b) the
+label-only group `(?<:x>...)` (his earlier proposal, under construction, written in 37 predicate programs) is predicate
+syntax in rx text, so it moves out: as a pcrec-proper extension (yours) or spelled outside the slashes; I will ask
+him which and tell you. graph_form.md: any mention of an `&` switch inside regex text (r117 flag-over-text-and) is
+moot on the predicate side.
