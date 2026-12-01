@@ -13,5 +13,6 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=xyz)a+xyz'\'' 
 SAB_REACH_EXPECT="REACH-UNBOUNDED-BEST"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        || (lo < hi && best->off >= PCREC_W_UNBOUNDED);'
+SAB_BEFORE='        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);'
 SAB_AFTER='        || false;   /* SABOTAGE S3483 */'
+# RE-ANCHORED 2026-12-01 (lane l2build, [REQ-CAND-STRUCT]): the candidate travels as one RbCand record { run, lo, hi }. Intent unchanged.

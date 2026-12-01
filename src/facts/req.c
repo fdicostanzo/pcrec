@@ -1654,22 +1654,21 @@ static void rb_walk_at(RbWalk *w, const Ast *a, RbVal *acc, RbVal *t)
 
 /* TOP's candidate rows, a COMBINING table walked in full (`RB_ROW_EACH`): each
  * row whose `when` holds on the root's runs and whose arm is not restored
- * offers a candidate run built from the root's consumed runs and its guards,
- * with its CONSUMED EXTENT `[lo, hi)` (the positions every match consumes),
- * and the run is the best of the consumed `best` and every candidate by the
- * one run choice (`rn_cmp`), its extent kept beside it. The default, outside
+ * offers a candidate (`RbCand`: a run built from the root's consumed runs
+ * and its guards, with its CONSUMED EXTENT `[lo, hi)`, the positions every
+ * match consumes), and the run is the best of the consumed `best` and every
+ * candidate by the one run choice (`rn_cmp`), its extent kept beside it. The default, outside
  * the table, is the consumed `best`, extent `[0, n)`. Every guard no row
  * reads is dropped. L3 adds BACK (`lg ++ head`); L2 adds AHEAD (`tail ++
  * rg`) and BACK's `++ rg` clause, each under the `look` arm. */
 typedef struct {
     bool (*when)(const RbWalk *w, const RbRuns *root);
-    RbRun (*cand)(const RbWalk *w, const RbRuns *root, int *lo, int *hi);
-    /* may the candidate, its consumed extent `[lo, hi)`, displace the
-     * consumed `best` at all (before the run choice compares them)? `set` is
-     * the root's necessary set, whose members are the byte landmarks where
-     * no run is stated */
+    RbCand (*cand)(const RbWalk *w, const RbRuns *root);
+    /* may the candidate `c` displace the consumed `best` at all (before the
+     * run choice compares them)? `set` is the root's necessary set, whose
+     * members are the byte landmarks where no run is stated */
     bool (*displaces)(const RbWalk *w, const RbRun *best, const RbSet *set,
-                      int lo, int hi);
+                      const RbCand *c);
     unsigned arm;   /* the restored arm (walk_arms.def) that passes it over */
 } RbTopRow;
 
@@ -1688,14 +1687,12 @@ static bool rb_top_back_when(const RbWalk *w, const RbRuns *root)
  * join keeps the first `PCREC_MAX_REQ_RUN_SCAN` positions: EMPTY where the
  * head is empty (`(?<=foo)`) or `lg` fills the stored bound (`(?<=a{32})b`),
  * a run with no consumed position (D-6). L2's `++ rg` clause is not here. */
-static RbRun rb_top_back(const RbWalk *w, const RbRuns *root, int *lo, int *hi)
+static RbCand rb_top_back(const RbWalk *w, const RbRuns *root)
 {
     (void)w;
     RbRun r = rn_app(root->lg, root->head);
     r.off = -(long long)root->lg.n;
-    *lo = root->lg.n;
-    *hi = r.n;
-    return r;
+    return (RbCand){ r, root->lg.n, r.n };
 }
 
 /* Does the set state a BYTE LANDMARK at a static bound: some member every
@@ -1724,11 +1721,11 @@ static bool rb_set_bounded_landmark(const RbSet *s)
  * (2) a `best` that begins at no static bound, by a candidate that keeps a
  * consumed position. Where no forward re-entry exists the run choice decides. */
 static bool rb_top_back_displaces(const RbWalk *w, const RbRun *best, const RbSet *set,
-                                  int lo, int hi)
+                                  const RbCand *c)
 {
     return !w->fwd_reentry
         || (best->n == 0 && !rb_set_bounded_landmark(set))
-        || (lo < hi && best->off >= PCREC_W_UNBOUNDED);
+        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);
 }
 
 static const RbTopRow rb_top_rows[] = {
@@ -1736,21 +1733,17 @@ static const RbTopRow rb_top_rows[] = {
 };
 
 /* The run TOP chooses from the root's runs `root` and necessary set `set`,
- * its consumed extent into `[*lo, *hi)`. */
-static RbRun rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
-                    int *lo, int *hi)
+ * with its consumed extent: the consumed `best` (extent `[0, n)`) unless a
+ * candidate row displaces it and wins the run choice. */
+static RbCand rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set)
 {
     size_t i;
-    RbRun best = root->best;
-    *lo = 0;
-    *hi = best.n;
-    int clo, chi;   /* a candidate's extent (outside the body: a macro argument) */
-    RbRun cand;
+    RbCand best = { root->best, 0, root->best.n };
+    RbCand cand;   /* outside the body: a macro argument */
     RB_ROW_EACH(i, w, rb_top_rows, rb_top_rows[i].when(w, root), {
-        cand = rb_top_rows[i].cand(w, root, &clo, &chi);
-        if (rb_top_rows[i].displaces(w, &root->best, set, clo, chi) && rn_cmp(w, &best, &cand) < 0) {
-            best = cand; *lo = clo; *hi = chi;
-        }
+        cand = rb_top_rows[i].cand(w, root);
+        if (rb_top_rows[i].displaces(w, &root->best, set, &cand) && rn_cmp(w, &best.run, &cand.run) < 0)
+            best = cand;
     });
     return best;
 }
@@ -1765,8 +1758,7 @@ static RbRun rb_top(const RbWalk *w, const RbRuns *root, const RbSet *set,
  * the harness lever (span_arms §3.7) and the byte-rate the run choice's tie
  * rows read. */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbRun *run, int *cons_lo, int *cons_hi,
-                    PdDesc *pieces, bool *never)
+                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never)
 {
     RbWalk *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
     w->cx = cx;
@@ -1781,7 +1773,7 @@ void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
     RbVal *v = pcrec_arena_alloc(&cx->arena, sizeof *v);
     rb_walk(w, root, v);
     *set = v->set;
-    *run = rb_top(w, &v->runs, &v->set, cons_lo, cons_hi);
+    *run = rb_top(w, &v->runs, &v->set);
     *pieces = v->desc;
     *never = v->runs.never;
 }

@@ -113,6 +113,16 @@ typedef struct {
     long long off;
 } RbRun;
 
+/* A RUN CANDIDATE: a run with its CONSUMED EXTENT, the positions `[lo, hi)`
+ * of `run` every match consumes (`[0, run.n)` for a run that lies wholly
+ * inside every match; possibly empty). The one record TOP's rows build, its
+ * `displaces` cells read and the walk returns ([REQ-CAND-STRUCT], span_arms
+ * §14.3 D-5), so a run never travels apart from its extent. */
+typedef struct {
+    RbRun run;
+    int lo, hi;
+} RbCand;
+
 static inline bool rb_has(const RbSet *s, int b)
 {
     return b >= 0 && (s->bits[b >> 3] & (unsigned char)(1u << (b & 7))) != 0;
@@ -173,13 +183,12 @@ typedef struct {
  * `p->max_pieces` width groups. span_arms L1: `*never` is the root's NEVER
  * bit (§14.3 D-9), true where the walk proved no attempt can match (an empty
  * meet of two necessary conditions, or an empty class), listed as
- * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `[*cons_lo,
- * *cons_hi)` is the run's CONSUMED EXTENT, the positions of `*run` every
- * match consumes (`[0, run->n)` but where TOP's BACK row chose a run that
- * begins inside a lookbehind; possibly empty). */
+ * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `*run` carries
+ * the run's CONSUMED EXTENT beside it (`RbCand`: `[0, run.n)` but where
+ * TOP's BACK row chose a run that begins inside a lookbehind; possibly
+ * empty). */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbRun *run, int *cons_lo, int *cons_hi,
-                    PdDesc *pieces, bool *never);
+                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never);
                                                         /* src/facts/req.c */
 
 /* THE DERIVED FACTS, speed choices over the core ones, composed in
