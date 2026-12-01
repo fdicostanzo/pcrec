@@ -40,7 +40,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): STEP 1 CENSUS DONE (lane mincensus, docs/dev/lanes/mincensus_report.md): confirmed n^2, 97.6-98.4% self in pcrec_minimize_dfa; 7 other slow phases filed below as sub-rows
+  status (2026-12-01): census done (mincensus); DESIGN rev 0 merged (docs/design/min_fast.md: Valmari-Lehtinen as PR-1's primitive, zero movers by proof + prototype); critic round r128 running
   next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
@@ -79,6 +79,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
     next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
     refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
+    filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
+    status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
   status (2026-12-01): design rev 0 reviewed: r126 (main) NOT READY, 10 answer-level (reverse pass undesigned); r125 (predicate) 15 findings; ruled; rev 1 lane graphdesign2 (opus)
