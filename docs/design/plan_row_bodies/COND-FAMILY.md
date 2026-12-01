@@ -13997,3 +13997,23 @@ compile time against each piece and refuses with the piece, the reason and the w
 can be narrower than "a DFA": a SIMD DFA engine prefers few states and small tables (hand-worked, no run), so a
 target may carry its own size limit, and lockstep (k machines run side by side) is a target question, not a silent
 build choice.
+
+### 2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked
+tags: core/principles/conservative-first core/filters/operand-context lib/builtin/import
+Asked: unused-definition-error (routed from main's r120 RULING-10: is a definition that cannot be formed an error
+when nothing uses it, or only the "unused bindings warn" warning). Example `B := /ab\b/ & /a.*/` then `/a+/` (B breaks
+core/filters/operand-context); `/a+/` on `a aa b` (run, python `re`): WHOLE `aa` holds, `b` fails; SEARCHED `a` at 0;
+FIND-ALL `a` at 0, `aa` at 2. His words, verbatim: "unused-definition-error: an error. Otherwise it might be kept around
+presuming it works and error later.
+The error check should be on program definitions and libraries loaded. Only referenced library components are checked
+or the whole library? The whole library might be easier as you don't know while reading it what might be pulled in."
+Class: RULING (an error: a definition that cannot be formed fails the compile, used or not; the unused warning stays
+for well-formed unused definitions). Also RULED: the check covers the program's definitions AND loaded libraries.
+QUESTION with a LEAN (not ruled): whole library vs referenced components; his lean, the whole library.
+The manager's answer (a reading, told 2026-12-01): two checks, two scopes. WELL-FORMEDNESS (can each definition be
+formed) on the WHOLE loaded library, as he leans: it does not depend on the importer, and a pinned library (import
+pins `sha256`) gives the same verdict every time. The LEVEL check (does an element need more than the program's
+restriction allows, e.g. the VM) on REFERENCED elements only: already ruled 2026-11-17, "if I use a li library
+element that causes non-dfa behavior then it should error out" (lib/builtin/import: "A library element that needs
+more than the level the user asked for ... is a compile error naming the element"); checking it library-wide would
+make a pure-DFA program fail on a library with one unused VM export.
