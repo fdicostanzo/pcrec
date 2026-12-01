@@ -8,7 +8,10 @@ docs/design/span_arms.md §14.4 L2 (rev 3.7, this lane's commit 0; an AS BUILT n
 - Branch tip: the commit carrying this report; the code under test is 752929fb4, and this report adds only
   docs. Last ruling applied: R-1 (D27: the cell was not created; "D27 author:
   chartered by the manager after delivery", not done).
-- Every gate below was read green on the tip's code (GATES). OWED: none. Cloud runs were dispatched as the
+
+OWED: none
+
+- Every gate below was read green on the tip's code (GATES). Cloud runs were dispatched as the
   last act (CLOUD RUNS); their verdicts are the manager's to read.
 - abi: none (no emitted scaffolding moved; the identity gate's non-movers are byte-identical).
 - Commit list (main..TIP): ae2233c50 (0) design text; 8c686dbd0 (1) [REQ-CAND-STRUCT] remodel; 4084ac6ef,
