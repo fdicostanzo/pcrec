@@ -9,7 +9,7 @@ Lane l2rev36, opus, 2026-12-01. Branch `lane/l2rev36`, cut from main `9753d0e8f`
 OWED: none
 
 STATE: done. Rev 3.6 is committed on `lane/l2rev36`. Rulings file `docs/dev/lanes/l2rev36_rulings.md`: empty when I
-re-read it before each commit and before this report, so the last R-n applied is **none**. No runs are owed. Next, as
+re-read it before each commit and before this report, then R-1 arrived; last R-n applied: R-1. No runs are owed. Next, as
 r131 ruled: ONE readiness critic on the changed L2 text (cells, routes, census columns), then the build (the owner's go is
 recorded).
 
@@ -88,7 +88,11 @@ block sits under §14.4 L2's heading.
    loses the VM attempt loop's `c − K` move and keeps only the presence stop. If "keep today's handoff" was meant on
    every route, the cell drops its `!fwd_reentry` disjunct for AHEAD. That is one word in D-4, with no BACK effect. My
    leaning: drop it. Unlike BACK, an unbounded AHEAD K has no move on ANY route, so `fwd_reentry` is not the reason
-   here. I kept the ruled text and flag it for the manager.
+   here. RESOLVED by R-1 (manager, 2026-12-01): the disjunct is DROPPED for AHEAD (BACK unchanged), applied in D-4
+   marked `[r131 DISPLACES-1, R-1]`: AHEAD's cell is `cand K bounded || (1) || (2)` on every route; the census table and
+   the witness rows now expect today's run and handoff under `--engine=vm` too, with a plant that restores the disjunct;
+   since AHEAD can no longer call BACK's whole function, the build factors (1)/(2) into a shared predicate and
+   S3481-S3483 re-aim with it (Tests).
 2. REENTRY-2 is a reading, not a proof. Two critics argued it independently, and emulation shows 0 DIFF with a red
    control. The readiness critic should check the step "the tail cannot straddle `scan_position` in the start state
    (`tail.n <= minw`)" against a pattern whose tail follows an optional part.

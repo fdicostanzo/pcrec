@@ -1577,41 +1577,44 @@ restored and whose `when` holds contributes a candidate), a combining table, not
 | TOP row | when | candidate | its consumed extent | displaces `[r131 DISPLACES-1]` | arm | built by |
 |---|---|---|---|---|---|---|
 | BACK | `lg.n > 0` and `lg.n <= lb_bytes` | `lg ++ head` at offset `−lg.n` (L3); where `all`, `lg ++ head ++ rg` (L2 adds this clause) `[REV 3.1, review r51 READYL2-5]` | `[lg.n, lg.n + head.n)`, which may be EMPTY (D-6) `[REV 3.1, review r51 READYL3-6]`; `hi = min(lg.n + head.n, r.n)` for BOTH forms, never `r.n` `[r131 EXTENT-3]` | built (REV 3.4/3.5, `rb_top_back_displaces`): `!fwd_reentry`, or (1) an EMPTY `best` whose set has no member at a static bound, or (2) a `best` at no static bound by a candidate with a consumed position; UNCHANGED at L2 | `look` | L3; its `++ rg` clause L2 |
-| AHEAD | `rg.n > 0` | `tail ++ rg` at `rn_tail_off(maxw, tail.n)`; where `all`, `head ++ rg` at 0 | `[0, tail.n)` / `[0, head.n)`; `hi = tail.n` / `head.n` (clipped at the stored bound), never `r.n` `[r131 EXTENT-3]` | the candidate's K is BOUNDED, or BACK's condition holds (L2, `[r131 DISPLACES-1]` below) | `look` | L2 |
+| AHEAD | `rg.n > 0` | `tail ++ rg` at `rn_tail_off(maxw, tail.n)`; where `all`, `head ++ rg` at 0 | `[0, tail.n)` / `[0, head.n)`; `hi = tail.n` / `head.n` (clipped at the stored bound), never `r.n` `[r131 EXTENT-3]` | the candidate's K is BOUNDED, or BACK's clause (1) or (2) holds, on EVERY route (no `!fwd_reentry` disjunct, `[r131 DISPLACES-1, R-1]`; L2, below) | `look` | L2 |
 | default | — | the consumed `best`, extent `[0, n)` | — | — | — | today |
 
 `[r131 DISPLACES-1, RULED (c) by the manager 2026-12-01: answer-free, it picks which run the scan uses, never an
 answer]` **AHEAD's `displaces` cell.** `RbTopRow` has carried a MANDATORY `displaces` column since REV 3.4 (req.c:1670-1671
 at the base; `rb_top` calls it with no NULL test at :1751, with `&root->best`, not the running best). This table predated
 the column, so AHEAD had no cell. The cell, in words: **an AHEAD candidate displaces a consumed `best` at a bounded K only
-where the candidate's own K is bounded**; elsewhere it displaces exactly where BACK's built condition does. As one
-predicate: `cand K bounded || !fwd_reentry || (1) || (2)`, (1) and (2) BACK's clauses above. Why each part:
+where the candidate's own K is bounded**, ON EVERY ROUTE; elsewhere it displaces where BACK's clauses (1) and (2) do. As
+one predicate: `cand K bounded || (1) || (2)`, (1) and (2) BACK's clauses above. `[r131 DISPLACES-1, R-1 (manager,
+2026-12-01): the `!fwd_reentry` disjunct is DROPPED for AHEAD; BACK's cell keeps it, unchanged]` Why each part:
 - A bounded AHEAD K keeps the forward re-entry: AHEAD's K is `rn_tail_off(...) >= 0` or 0 (D-7), and at K >= 0 the
   re-entry is sound (REENTRY-2's argument, §14.4 L2). So the candidate trades nothing the consumed `best` had.
 - An UNBOUNDED AHEAD K (a tail after an unbounded part, or an empty tail under an unbounded `maxw`) has no move
-  (`[REQ-PAST-LAST]`), and FIRST's `handoff` row needs a bounded K (`req_handoff_applies`, emit_dfa.c:9120-9121). So
+  on ANY route (`[REQ-PAST-LAST]`: neither the forward scan nor the VM attempt loop moves by `c − K`), and FIRST's `handoff` row needs a bounded K (`req_handoff_applies`, emit_dfa.c:9120-9121). So
   displacing a `best` at a bounded K would lose a K-0 re-entry for a presence stop: REV 3.4's loss shape (×10.3 on
   BACK's analogue) with a different cause. Refused.
 - Over an EMPTY `best` or a `best` at no static bound, an unbounded candidate loses nothing a re-entry keeps, which is
-  exactly BACK's (1) and (2); and where no forward re-entry exists (`!fwd_reentry`) the run choice decides, as for BACK.
+  exactly BACK's (1) and (2). `[R-1]` Unlike BACK, AHEAD reads no `fwd_reentry`: BACK's `!fwd_reentry` disjunct exists
+  because BACK's loss is the forward scan's decline at K < 0, which the VM attempt loop does not have; an unbounded
+  AHEAD K loses the `c − K` move on the VM attempt loop (`handoff-attempts`) too, so there is no route where it trades
+  nothing.
 The witnesses r131 named keep today's run and handoff on the default route (MEASURED today at the base, `build/pcrec -p rx
 --features all --emit-facts --pattern P`, scratch `l2rev36/premise.out`): `qz\w*x(?=yz)` `req_whole_run` `717a`,
 `req_landmark_maxoff` 0, `RX_REQ_HANDOFF "0"`, `RX_DFA_PREFILTER "handoff"`; `xyz\d*(?=abcd)` `78797a`, 0, `"0"`,
 `"handoff"`. At L2 (HAND-DERIVED): AHEAD offers `xyz` (`qz\w*x(?=yz)`: tail `x`, `maxw` unbounded) and `abcd`
 (`xyz\d*(?=abcd)`: tail EMPTY, extent `[0,0)`) at UNBOUNDED K, each more informative than the consumed `best` by
-`rn_more_info` (24 > 16, 32 > 24 bits), and the cell refuses both: no stamp moves. Under `--engine=vm` and
-`-fno-req-handoff` (`!fwd_reentry`) the run choice takes them, as it takes BACK's there (OPEN in the lane report:
-whether the ruling's "keep today's handoff" meant the default route only; `--engine=vm`'s `RX_REQ_HANDOFF "0"` would
-read unbounded). `foo\d+xy(?=zwvu)` and `foo\w*(?=bar)` (r131 READINESS-1, PREMISE-2) are the same shape and keep
-today's run by default (measured today: `666f6f[30-39]` K 0 `RX_REQ_HANDOFF "0"`; `666f6f` K 0).
+`rn_more_info` (24 > 16, 32 > 24 bits), and the cell refuses both on EVERY route: no stamp moves, `--engine=vm`'s
+`RX_REQ_HANDOFF "0"` included (measured today; `[R-1]`). `foo\d+xy(?=zwvu)` and `foo\w*(?=bar)` (r131 READINESS-1, PREMISE-2) are the same shape and keep
+today's run on every route (measured today: `666f6f[30-39]` K 0 `RX_REQ_HANDOFF "0"`; `666f6f` K 0).
 **THE SIGNATURE WIDENS.** The built column is `displaces(w, best, set, lo, hi)`: it never sees the candidate, so "the
 candidate's K is bounded" cannot be written as a cell (nor smuggled through `lo`/`hi`). AHEAD is the column's first
 second user, so L2 widens it to `displaces(w, best, set, cand, lo, hi)`, `cand` the candidate run (`const RbRun *`,
 whose `off` is its K; bounded is `cand->off < PCREC_W_UNBOUNDED`), and `rb_top` passes `&cand` (one call, :1751).
 BACK's function takes the new parameter and does not read it, so NO BUILT L3 OR L1 CELL MOVES (L1 has no rows; every
 BACK candidate has `K = −lg.n < 0`, `lg.n > 0` by its `when`; the brief's STOP rule does not fire, hand-derived, the
-build's identity gate confirms it). AHEAD's cell may be spelled `rb_top_ahead_displaces = cand bounded ||
-rb_top_back_displaces(...)` (one predicate, BACK's reused for the unbounded case) or with the K >= 0 test folded in as
+build's identity gate confirms it). AHEAD's cell may be spelled `rb_top_ahead_displaces = cand bounded || <BACK's (1) or (2)>`, (1) and (2)
+factored out of `rb_top_back_displaces` into one shared predicate that both cells call, BACK's adding `!fwd_reentry`
+(`[R-1]`: AHEAD cannot call BACK's whole function, which carries that disjunct) or with the K >= 0 test folded in as
 "the candidate keeps a forward re-entry" (FORM-11's U3, §14.4 L2): the build's spelling, one declared cell either way.
 The sabotage rows this moves are §14.4 L2's Tests (ROWS-5): S3455's anchor line IS the call the widening edits, so it is
 re-anchored in the same commit whatever the spelling.
@@ -2302,7 +2305,7 @@ expected. Next: ONE readiness critic on this text, then the build.
   | `bar(?=baz)`, `xyz(?=abc)` | `barbaz` / `xyzabc` at 0, extent `[0,3)` | the same |
   | `[a-z]?[a-z]a(?=bc)` (W-L9) | `[a-z]abc` at K 1, extent `[0,2)` | the same |
   | `(?<=foo)bar(?=baz)` | `barbaz` at 0, extent `[0,3)` (BACK refused) | `foobarbaz` at −3, extent `[3,6)` |
-  | `qz\w*x(?=yz)`, `xyz\d*(?=abcd)`, `foo\d+xy(?=zwvu)`, `foo\w*(?=bar)` (DISPLACES-1's witnesses: predicted NON-MOVERS) | today's run, K and HANDOFF | the AHEAD run at UNBOUNDED K (`xyz`, `abcd` with an empty extent, `xyzwvu`, `bar` with an empty extent) where `rn_cmp` prefers it |
+  | `qz\w*x(?=yz)`, `xyz\d*(?=abcd)`, `foo\d+xy(?=zwvu)`, `foo\w*(?=bar)` (DISPLACES-1's witnesses: predicted NON-MOVERS) | today's run, K and HANDOFF | the same (`[R-1]`: no `!fwd_reentry` disjunct for AHEAD) |
   | `(?=abc)`, `a*(?=bc)`, `[a-c]?(?=qz)` (EMPTY-4) | `abc` at 0 / `bc` unbounded / `qz` at K 1, extent empty, WHY `none` → `emitted` | the same |
   | `(?<=foo)(?=bar)` (EMPTY-4) | `foobar` at −3, extent `[3,3)` | the same |
   | `abc(?=d)` (COVER-8: `RX_DFA_SCAN "cover"`, `RX_REQ_RUN "616263@1"` today, measured) | run `61626364` at 0; the `@` stays only if the cover's window holds the whole run (`req_run_in_cover`, emit_dfa.c:16453-16467: `o + whole_len <= e->k`), else it drops to none: a stamp VALUE move, predicted UNKNOWN, read from the census's `RX_REQ_RUN` column | `61626364` at 0 |
@@ -2432,8 +2435,10 @@ expected. Next: ONE readiness critic on this text, then the build.
   - DISPLACES-1's witnesses: `qz\w*x(?=yz)` and `xyz\d*(?=abcd)`, default route: `req_whole_run` `717a` / `78797a`,
     `req_landmark_maxoff` 0, `RX_REQ_HANDOFF "0"`, `RX_DFA_PREFILTER "handoff"` (today's, measured; unchanged at L2),
     with a PLANT passing AHEAD's cell over (always true; S3455's analogue), red on those cells (hand-derived: `xyz` / `abcd`
-    at unbounded K, HANDOFF none); and a PLANT dropping the cell's bounded disjunct (AHEAD reads BACK's condition only),
-    red on W-L4's default-route cell (`bar(?=baz)` stays `626172`).
+    at unbounded K, HANDOFF none); and a PLANT dropping the cell's bounded disjunct (AHEAD reads BACK's clauses only),
+    red on W-L4's default-route cell (`bar(?=baz)` stays `626172`). `[r131 DISPLACES-1, R-1]` The same two witnesses
+    ALSO under `--engine=vm` (`717a` / `78797a`, K 0, `RX_REQ_HANDOFF "0"`, measured today; unchanged at L2), with a
+    PLANT giving AHEAD's cell BACK's `!fwd_reentry` disjunct, red on those `--engine=vm` cells (hand-derived).
   - EMPTY-4: `(?=abc)` and `(?<=foo)(?=bar)` listing rows (default route; `foobar` at −3 also under `--engine=vm`).
   - W-S4b: `("ws4b", "bar(?=baz)", ())` ADDED to tests/*/reqcube_check.py's `WIT` (the flags tuple: default route, since
     AHEAD displaces there; `ws4c` carries `("--engine=vm",)`); its plant is the EXISTING S3413 (`pcrec_req_pick` over the
@@ -2443,8 +2448,9 @@ expected. Next: ONE readiness critic on this text, then the build.
   where `all`, IS L2's value, and its REACH (`req_whole_run` exactly `626172` for `bar(?=baz)`) no longer holds on any
   route under DISPLACES-1 (c). S3409 (`rb_top_back`'s `RbRun r = rn_app(root->lg, root->head);`, req.c:1694) is
   RE-AIMED in the commit that edits that line. S3455 is RE-ANCHORED (its anchor is the `displaces` call the signature
-  widening edits; intent unchanged). S3480-S3484 keep their anchors (BACK's function body is unchanged); if AHEAD's cell
-  calls BACK's, their population grows to AHEAD candidates, so their REACH is re-run ([MECH-REACH]) and each stays red
+  widening edits; intent unchanged). S3480-S3484: if the build factors BACK's clauses (1)/(2) into a shared predicate (`[R-1]`,
+  D-4), S3481-S3483's anchors move with them and are RE-AIMED, their population growing to AHEAD candidates; S3480 and
+  S3484 (the `fwd_reentry` clause, BACK only) keep theirs. Every one's REACH is re-run ([MECH-REACH]) and each stays red
   on its BACK witness. The new plants above take ids from the manager's range at build time (none are taken here).
   `REACH_ONLY=1 bash tests/mech/run_sabotage_matrix.sh` runs before delivery (BOILERPLATE: a widened admission).
 - **Measurement card.** None (no new method).
