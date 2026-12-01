@@ -28802,3 +28802,22 @@ Next
   Assigned review numbers r112 and r113. Pruned 7 worktrees and 11 branches.
 - Next: push once CI on c5d95a2e4 is green; prune f4*, pagebyte and the predicate trees; rewrite wake.md at a
   natural point. Next free review: r114. Sabotage: S3655. K: K164.
+
+## 2026-11-30 (session 145, night): predicate deliveries merged; [GRAPH-FORM] architecture step started
+
+- Wake: CI green at 85610ad5d; the two RED memgate jobs in the queue are the accepted F4 runs (11-27/28). Heartbeat
+  hourly at :13 (slow burn).
+- Merged the predicate branch twice (docs only): up to P-48 (2d5053bca, pushed: r116 fold, graph-form findings +
+  spikes r118, literature review) and up to P-52 (building blocks + r119). Pruned 16 worktrees + 16 branches.
+- Accepted all 15 predicate-proposed skill edits; lane skilledits (sonnet) applied them: critic skill
+  `predicate_rounds.md` (new), general critic rules, BOILERPLATE "nothing will notify you" + rm-over-glob.
+  P-51 class nit fixed: the build-ownership words are a PROPOSAL inside first-build-engine (whose RULING is (b)).
+- Owner asked main to look at the graph form from main's side before design. Answer: the form is today's AST widened
+  (44 consuming .c files), not a new tree; lowers to both engines; reach per the 11-12 captures census (815 VM rows
+  captures-only, 394 lookaround-only); proposed order: note, automaton toolkit (first client [DFA-MIN-FAST]), internal
+  Boolean nodes + equivalence tool, lookarounds by product, tags then DFA captures, case marks + holes last.
+- RULINGS: "graph-arch-start: yes. lookaround-pause: yes". Plan [GRAPH-FORM] started; [VLOOKBEHIND], [REQ-LOOKAROUND]
+  (L2) and [STREAM] (A-REV chain) wait on the note. M-4 to the predicate session. Lane graphform-arch (opus) launched:
+  docs/design/graph_form_arch.md, testing the manager's readings R1-R8.
+- Answered the tickler session (another project on the box): two ~30 s runs OK now; it asks before anything heavier.
+- Next: push the local commits after CI on 2d5053bca; the note, then an arch-mode critic round (next free review r120).

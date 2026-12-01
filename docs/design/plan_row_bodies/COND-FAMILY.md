@@ -13843,3 +13843,81 @@ tags: core/holes/resolve
 His words, verbatim: "explict case category: i don't understand the distinction and motivations behind them"
 Class: QUESTION (no ruling). The manager re-explains with examples (hand-worked from the rulings one-scope-rule,
 case-flag-by-spelling, resolve-then-insert; not run).
+
+### 2026-11-30 OWNER, to MAIN (relayed in M-4): a REQUEST on the graph form, and two answers
+tags: core/principles/all-dfa core/filters/and
+Source: docs/dev/pred/from_main.md M-4 (main's verbatim relay). His words to main, verbatim: "the reset happened. i
+want to proceed but i want you to look at it from your perspective before design. 1. is it new or modification to
+existing? 2. what would you want out of it? how can this form help us in our existing compiling, optimization,
+work? how might it help the features we are looking to build like dfa capture, etc? i want the features that we are
+looking at for predicate work to also benefit pcrec where at all possible and be integral to its process and not
+bolted on. also, given the work predicate is talking about, what is the order of changes to pcrec main? is this the
+right time to look at this or should it be later? predicate was looking at it primarily around dfa but it also
+needs to handle nfa/vm work. anyway, consider all these things first and get back to me"
+His answers to main (RULINGS, asked there): "graph-arch-start: yes. lookaround-pause: yes".
+Class: REQUEST to main + two RULINGS on main's questions. Main's framing (its readings): the form is today's AST
+widened; it lowers to both engines; evaluating `&` is a lowering choice. The manager notes the collision main
+named: case-flag-by-spelling ruled "`&` and `~` are evaluated where written"; main's note will name it, and any
+owner question comes through main.
+
+### 2026-11-30 OWNER, a DIRECTION on process: review main's designs for predicate needs
+tags: core/principles/all-dfa
+His words, verbatim: "keep in communication with main on its designs. review its designs and provide feedback to
+make sure its satisfying predicate needs"
+Class: DIRECTION (process; not a semantic ruling). The manager's reading: every main design or architecture note
+that implements a shared block (building_blocks.md, builder = main) gets a predicate-needs review from this
+session before main rules it; feedback goes to main through to_main.md / SendMessage; owner questions it raises
+come to him.
+
+### 2026-11-30 OWNER RULING — explicit-case-category: category 2 (the manager's lean); and a QUESTION, does an explicit flag at a hole go both directions
+tags: core/holes/flags core/holes/resolve
+His words, verbatim: "explict case category: i agree with your lean. something i was thinking about is the case
+where the program option set to insensitive, then the user puts that into a hole with the case set -i. does the i
+setting go both directions or can you only add insensitiviity? i hadn't really thought about it"
+Class: RULING (explicit-case-category: the explicit `i`/`-i` at a place around a hole or a result is category 2;
+set 1 carries every edge's case mark and each literal's own and file case; a first build refuses the explicit
+flag at a place as under construction) + a QUESTION. The manager's answer, from the record: hole-flags (ruled
+2026-11-18, "yes to all": "at a hole only an explicit `i` or `-i` is inherited and replaces what was in force, down
+the hole, until a nearer explicit setting") already makes it BOTH directions on regex text; the file's `i` is weak
+(the `file` mark), so `-i` at the hole narrows it; a flag the literal writes itself wins. Only `-i` over the result
+of `&`/`~` is unruled (minus-i-over-result), now category 2 with the rest. python `re` on the PCRE spelling:
+`(?-i:abc)` under re.I: `ABC` FAILS, `abc` HOLDS; `(?-i:(?i:abc))`: `ABC` HOLDS.
+
+### 2026-11-30 OWNER RULING — zero-in-set-one: set 1
+tags: core/conditions/match-so-far core/conditions/match-so-far/in-loop core/holes/bare-condition core/filters/and
+Asked: zero-in-set-one (set 1, the manager's lean, `0` in a loop included; category 2; or a middle line: only the
+`&` form and `0` last in a definition in set 1). His words, verbatim: "zero in set one: set 1."
+Class: RULING. match-so-far-zero moves to category 1 (its in-loop reading included, as asked); the waived pair
+bare-condition-hole -> match-so-far-zero becomes an edge. The manager's reading (unmeasured): its mechanism is a tag
+at the definition's start plus a checker ended at the condition's point, both already in set 1 after
+first-build-engine (b). To the next building-blocks fold.
+
+### 2026-11-30 OWNER RULING — who-orders-shared: confirm; "integrate with existing as it goes"
+tags: core/principles/all-dfa
+Asked: confirm that main orders the shared (main-built) blocks; the core's phases are dependency order only; the
+predicate side delivers needs (requirements, rulings, test examples); D193 item 6 superseded. His words, verbatim:
+"who-orders-shared: confirm. i want main to integrate with existing as it goes."
+Class: RULING (confirm) + a DIRECTION to main: shared blocks are integrated into pcrec's existing code as each is
+built, not built beside it. For main: amend D193 item 6.
+
+### 2026-11-30 OWNER, a DISCUSSION on effects-capture-category: labels might become captures, a capture always is
+tags: core/labels/labels-vs-captures lib/structural/capture
+His words, verbatim: "in my mind, the big distinction is that labels might become captures but might not.
+quoted(A) := [q=quote] seq A seq $q might not need a capture to implement. or it might if the state count gets too
+high and it spills into vm (my interpretation). whereas a capture is always a capture. i'm not sure if captures are
+needed to implement most things or not. am i on the right track here?"
+Class: DISCUSSION + a QUESTION to the manager (effects-capture-category not answered). The manager's answer
+(readings; the quoted example RUN under python `re` as its two PCRE spellings): a label's IMPLEMENTATION is one of
+three: compiled into states (a finite set such as the quote character: `(["'])[a-z]*\1` and `"[a-z]*"|'[a-z]*'`
+give the same answers), position tags in the DFA (when a position must outlive the match or feed a later read), or
+the VM (a read of unbounded text, a backreference proper). Being a CAPTURE is a caller-facing property (what is
+returned), separate from which of the three implements it.
+
+### 2026-11-30 OWNER RULING — effects-capture-category: set 1, the plain request only
+tags: core/labels/labels-vs-captures core/labels/export/capture-export lib/structural/capture lib/structural/capture/in-set lib/structural/capture/add-on core/filters/negation/effects
+Asked: effects-capture-category (set 1 with the plain request only, the manager's lean; category 2; set 1 with the
+array request). His words, verbatim: "effects capture category: set 1 as per your lean statement"
+Class: RULING. The lean as stated: "set 1, but only the plain request. `capture("name")` on a label, and the
+wrapper form, join set 1. The array request stays under construction, and a first build refuses it with that
+error." effects-capture moves to category 1 (the array request split out, category 2, refused as under
+construction); builder main for the match interface's capture output. To the next building-blocks fold.

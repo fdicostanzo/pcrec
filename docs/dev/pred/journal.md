@@ -1540,3 +1540,14 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   derived edges, 16 added); stop-rule items: FREEZE-1 recut to avoid a cycle; vm-engine stays set 1 (only the
   checker call is the opt-in; whether he meant the VM engine itself is OPEN). Owner asked to re-explain
   explicit-case-category (done, hand-worked examples). P-52 done line.
+- Owner ruled explicit-case-category: category 2; asked whether a hole's flag goes both directions (answered from
+  hole-flags 2026-11-18: yes, the file's i is weak; own flags win; -i over a result unruled, cat 2). Owner
+  direction: review main's designs for predicate needs (memory; P-53; main agreed). Main delivered
+  docs/design/graph_form_arch.md (lane/graphform-arch cde2d3a5f, its round r120 running); my predicate-needs
+  round r121 (crit-gfarch-pred, small) launched.
+- 2026-12-01: owner ruled zero-in-set-one (set 1), who-orders-shared (confirm; "integrate with existing as it
+  goes"; P-54), effects-capture-category (set 1, plain request); discussion on labels vs captures recorded. r121
+  (predicate needs on main's graph_form_arch.md) back: F1 closure must keep per-edge marks (own flag survives), F3
+  origin not kind decides evaluation point, both RUN; filed; P-55 to main as input to its r120. Next: building-blocks
+  fold (zero, effects-capture, explicit-case cat 2) when the grouping questions settle; size-policy and VM-scope
+  questions after main's r120 rulings.
