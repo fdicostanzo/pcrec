@@ -561,7 +561,7 @@ done
 # 3.7 MB, a resource answer this cell does not ask. The artifact is NOT
 # built or run: gcc takes ~60 s on it, and at the default VM budgets it
 # answers PCREC_ERR_FRAMES on `x` from k ~ 1500, exactly as the
-# lookbehind-free twin `()(\1\1)...x` does (pattern_language.md §9¶3's
+# lookbehind-free twin `()(\1\1)...x` does (pattern_language.md §9's
 # give-up class, not this gate's question). It is also the judging walk's
 # STACK witness (a path 2000 deep, on arena frames).
 g10="$(python3 -c 'print("()" + "".join("(\\%d\\%d)" % (i, i) for i in range(1, 2000)) + "(?<=\\2000)x", end="")')"
