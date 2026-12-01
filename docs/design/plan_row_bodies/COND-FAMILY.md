@@ -13868,3 +13868,17 @@ Class: DIRECTION (process; not a semantic ruling). The manager's reading: every 
 that implements a shared block (building_blocks.md, builder = main) gets a predicate-needs review from this
 session before main rules it; feedback goes to main through to_main.md / SendMessage; owner questions it raises
 come to him.
+
+### 2026-11-30 OWNER RULING — explicit-case-category: category 2 (the manager's lean); and a QUESTION, does an explicit flag at a hole go both directions
+tags: core/holes/flags core/holes/resolve
+His words, verbatim: "explict case category: i agree with your lean. something i was thinking about is the case
+where the program option set to insensitive, then the user puts that into a hole with the case set -i. does the i
+setting go both directions or can you only add insensitiviity? i hadn't really thought about it"
+Class: RULING (explicit-case-category: the explicit `i`/`-i` at a place around a hole or a result is category 2;
+set 1 carries every edge's case mark and each literal's own and file case; a first build refuses the explicit
+flag at a place as under construction) + a QUESTION. The manager's answer, from the record: hole-flags (ruled
+2026-11-18, "yes to all": "at a hole only an explicit `i` or `-i` is inherited and replaces what was in force, down
+the hole, until a nearer explicit setting") already makes it BOTH directions on regex text; the file's `i` is weak
+(the `file` mark), so `-i` at the hole narrows it; a flag the literal writes itself wins. Only `-i` over the result
+of `&`/`~` is unruled (minus-i-over-result), now category 2 with the rest. python `re` on the PCRE spelling:
+`(?-i:abc)` under re.I: `ABC` FAILS, `abc` HOLDS; `(?-i:(?i:abc))`: `ABC` HOLDS.
