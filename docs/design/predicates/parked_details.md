@@ -500,7 +500,7 @@ history:
 
   - 2026-11-17 evening, the owner (COND-FAMILY.md, "OWNER on atomic-search"): `atomic()` keeps PCRE's atomic-group
     meaning; what he wanted from item 14 is "more akin to (*prune) or similar", a backtracking-control VERB; and a
-    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B`). Run on libpcre2
+    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B` [the manager's equation, corrected 2026-12-02: `::` is never atomic, core/patterns/no-go-back]). Run on libpcre2
     the same evening (a time, the verb, then a "not late" test; find-all): the atomic group and `(*PRUNE)` both let
     the search go on to later starts (`9:30` -> a fragment); `(*SKIP)` resumes AFTER the rejected match (`9:30` ->
     nothing; `8:15 9:30 7:00` -> `8:15`, `7:00`): this is item 14's reading; `(*COMMIT)` ends the search (`8:15`

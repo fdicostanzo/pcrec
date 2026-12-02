@@ -1,0 +1,48 @@
+=== PREDFOLD1202F_SABOTAGE=s1
+FAIL SUCC1202F: 1 undeclared, 0 not seen, last predfold1202e_model: 9 checks, 3 failed (SUCC1202E, ANSWERS1202E, HELD1202E)
+predfold1202f_model: 12 checks, 1 failed (SUCC1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s2
+FAIL CENSUS1202F: ['core: 1 unlisted operator `...`']
+predfold1202f_model: 12 checks, 1 failed (CENSUS1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s3
+FAIL NOGOBACK1202F: ["/(?:(?<=a)(?<h>\\d))?x/ :: (h ?: <5) SEARCHED on 'a7x x': printed `x`@2, libpcre2 `x`@4"]
+predfold1202f_model: 12 checks, 1 failed (NOGOBACK1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s4
+FAIL CITES1202F: ['not at core/patterns/sequence: 2026-12-02 OWNER RULING — sequence-mark: `..`']
+predfold1202f_model: 12 checks, 1 failed (CITES1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s5
+FAIL ATOMIC1202F: ['parked_details.md:503']
+predfold1202f_model: 12 checks, 1 failed (ATOMIC1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s6
+FAIL R1_1202F: ['syntax summary']
+predfold1202f_model: 12 checks, 1 failed (R1_1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s7
+FAIL R2_1202F: ['core.md:497 /a|ab/ ::: "c"']
+predfold1202f_model: 12 checks, 1 failed (R2_1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s8
+FAIL R3_1202F: ['core.md:403 wb :: digits .. wb']
+predfold1202f_model: 12 checks, 1 failed (R3_1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s9
+FAIL R4_1202F: ['details reading not marked SUPPORTED']
+predfold1202f_model: 12 checks, 1 failed (R4_1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s10
+FAIL R5_1202F: ['core: 1 answer lines not at the cut: WHOLE `12` HOLDS, `x12` FAILS / SEARCHED `x12 34` `34`@4 / FIND-ALL `12 x34 56` ']
+predfold1202f_model: 12 checks, 1 failed (R5_1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s11
+FAIL HELD1202F: [('bare-label-pattern', 0, 1)]
+predfold1202f_model: 12 checks, 1 failed (HELD1202F)
+rc=1
+=== PREDFOLD1202F_SABOTAGE=s12
+FAIL LINT1202F: pred_doc_lint: checks passed 1, failed 1
+predfold1202f_model: 12 checks, 1 failed (LINT1202F)
+rc=1

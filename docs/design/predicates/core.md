@@ -319,7 +319,7 @@ needs: core/model/match
 - `#` inside a literal is PCRE's: a comment only under `(?x)`; at the language level `#` starts a comment
   (core/operators/statements).
 - Inside a larger program a literal starts from a strict subset: `\K`, `(*ACCEPT)`, `\G`, the backtracking verbs other
-  than a bare `(*SKIP)` (`(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*SKIP:NAME)` and the rest) and callouts are refused until their predicate meaning is defined. A bare `(*SKIP)` is the no-go-back point `::`
+  than a bare `(*SKIP)` (`(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*SKIP:NAME)` and the rest, a reading) and callouts are refused until their predicate meaning is defined. A bare `(*SKIP)` is the no-go-back point `::`
   written in rx text, the same meaning (core/patterns/no-go-back).
 see: core/holes/insert core/holes/no-hole
 WHOLE `a b` HOLDS, `ab` FAILS / SEARCHED `xa b` `a b`@1 / FIND-ALL `c a b ab` [`c`@0, `a b`@2] (`/a b|c/`)
@@ -2946,8 +2946,8 @@ needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/va
 | 9 | `,` | separates arguments, entries and elements | ruled (one-equals) |
 | head, argument | the symbol mark `->x`, the reference mark `<-x` | prefix on ONE name: `l := ->x` gives the parameter `l` the symbol `x` | ruled (one-equals) |
 | statement | `:=` names a value; `;` separates | a statement starts with `NAME :=` (or `{…} :=`) only outside brackets | ruled (statement-end) |
-- Tokens are read longest first, no spacing rule: `..` is never two `.`, `::` never two `:`, `?:` one token; three or
-  more dots, or three or more colons, are a compile error (core/patterns/sequence, core/patterns/no-go-back).
+- Tokens are read longest first, no spacing rule: `..`, `::`, `?:` are one token each; three or more dots or colons
+  are a compile error (core/patterns/sequence, core/patterns/no-go-back; the manager's reading).
 - `+`, `*` and `?` are only PCRE's quantifiers at the language level; arithmetic is calls (`math.add`,
   core/values/arithmetic), so a postfix mark is never binary.
 - A postfix mark is written directly after its operand: `x+?` is the lazy quantifier; a blank before a postfix mark
