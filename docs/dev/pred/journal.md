@@ -1680,3 +1680,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
   label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
   program reading fails).
+- 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
+  GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.

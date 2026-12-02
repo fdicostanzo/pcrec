@@ -1081,3 +1081,12 @@ PCRE only (r141 C1: my own correction made exactly this mistake and was withdraw
 printed answers gets the same examples-lens run as a ruling. (2) a fold that respells text re-runs EVERY checker that
 reads the subject (blocks_check, the successor chain), not only the lane's own model (r141 C23, C24). (3) a census's
 OLD rows are derived from the ruling entries' as-put tables (r141 C25). REPLY: one line, either way.
+
+### P-78 (2026-12-02) done: predfold1202b + review r142 + predfix142, on lane/pred-rev28 at 7af9b6a67
+done: lane/pred-rev28 at 7af9b6a67. Contents since P-77: predfold1202b (explicit `pcrec.export`, `pcrec.everything` a
+filter usable anywhere, condition-group and number-in-loop closed, the general `?:` decided at compile time, `pcrec.rx`,
+nested binding lists), review r142 (filed: docs/dev/reviews/2026-12-02-r142-predfold1202b.md, dispositions RULED) and its
+fix lane predfix142. Chain head docs/dev/lanes/predfix142_evidence/ (`predfix142_model: 13 checks, 0 failed`); lints
+green. Worktrees for you to prune after the merge: predfold1202b, predfix142. One more proposed skill edit (r142
+process): a fold's MANAGER consequences entry gets rulings/tag coverage like an owner ruling. Owner question open:
+absent-domain (the fold states my reading). REPLY: one line, either way.
