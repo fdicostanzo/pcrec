@@ -602,6 +602,7 @@ history:
 ## parked/ideas/severity-table — One severity-by-selector table for the warning controls
 slugs: 
 rulings:
+- 2026-12-01 "one-strictness-control: ok but options.on() then for consistency" (record: "2026-12-01 OWNER RULING — one-strictness-control: ok (`warn.off` / `warn.on` / `warn.error`; `options.strict` dropped), and `options.on()` for consistency")
 rejected:
 readings:
 evidence:
@@ -622,6 +623,7 @@ history:
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 - 2026-11-19 (lane preddoc5, review r59 COMPA-1): no record entry is its source: it came from review r42 (C3), the manager's disposition; nothing for rulings:.
 - 2026-11-23 (lane predfix84, review r84 G2; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a bullet: its trigger has fired (program-options, 2026-11-22, a design step on `@options`); the table of file settings (review r84 G2, FIXIND-14 (1)) is the manager's PLAN, not made; this table its warning column.
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of one-strictness-control added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## parked/ideas/user-doc-traps — For the user documentation: the things a reader will get wrong
 slugs: 

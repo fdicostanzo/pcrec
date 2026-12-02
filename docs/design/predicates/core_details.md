@@ -2128,6 +2128,7 @@ rulings:
 - 2026-11-14 "is somewhat structural because it's combined with the comma. & binds tighter" (record: "2026-11-14 RULING — C22, condition binding")
 - 2026-11-16 (class: DIRECTION) "So I think the issue is that conditions are the bastard child of macros and patterns. What they need is to be themselves. Then we define them mathematically, whatever that means." (record: "2026-11-16 OWNER DIRECTION — conditions are their own kind"); a direction, not a detailed ruling: a condition is its OWN KIND, neither macro nor pattern
 - 2026-11-22 (class: AGREEMENT) "Agree caveat bindings used to scope labels (A.a: 8)" (record: "2026-11-22 OWNER, on the two name spaces: "Agree caveat bindings used to scope labels (A.a: 8)""); the home of the position rule, the manager's wording a reading
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - the diagonal reading of a label named twice — by owner ruling — label-twice ("unofficially parked").
 - `|` between conditions as a Kleene OR (condition-or) — deleted with the three-valued model (regex-settles).
@@ -2148,6 +2149,7 @@ history:
 - 2026-11-22 (lane preddef, export-list folded; record "2026-11-22 OWNER RULING — export-list: yes"): the left-of-`:` bullet gains his caveat (a path's last step is the label), a reading.
 - 2026-11-22 (lane predfix83, review r83 D14; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the caveat's sentence until then: "A path's last step is the label; its earlier steps are sources, a binding's, a macro's name or a part label (a reading, his caveat: core/modules/binding-list)." (a noun lost, pointing away). Now its home is here, the full wording (a metadata field as a last step, `w.index`, included); core/modules/binding-list points here.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/form/value-left — A value left of `:`
 slugs: count-in-set
@@ -2155,6 +2157,7 @@ rulings:
 - 2026-11-22 (class: QUESTION) "label references: the remaining question is to whether it should be _required_ that the label is known textually at reference. ie should ch require chars.ch in the above example. i'm inclined to say yes. thoughts? also, value in conditions: why would (x,y): () form not allow values?" (record: "2026-11-22 OWNER, two points after binding-prefix: should a label be REQUIRED to be known textually at its reference"); his "why would (x,y): () form not allow values?"
 - 2026-11-22 "count-in-set: ok, thats fine. i think your value in the left part of condition as a fantastic addition so b. it suggests $h could go there which is also new. aside: perhaps we will need a syntax to declare the ch in chars. i am wonderings not for correctness but clarity. also, it suggests that bindings could be used under certain rules as label prefixes like chars.ch as that is clear here. chars seq ":" seq chars & (chars.ch: blah) would need defining. respond" (record: "2026-11-22 OWNER RULING — count-in-set: b"); part 2 of the entry: "so b", a value may stand in the left part of a condition entry, written in place; part 3, "it suggests $h could go there which is also new", an OBSERVATION (the base states the `$h` form as a reading)
 - 2026-11-22 (class: QUESTION) "count-in-set: i don't understand your length(S) example: where do you define label ch?" (record: "2026-11-22 OWNER, on count-in-set: "where do you define label ch?""); answered: `ch` is the group of the helper `chars`, which `length`'s body uses; "ok, thats fine" in the ruling accepts it
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - (e) as first stated, "a joint entry stays a label form" — withdrawn by the manager on his question "why would (x,y): () form not allow values?" (record "2026-11-22 OWNER, two points after binding-prefix: should a label be REQUIRED to be known textually at its reference").
 - (a) of count-in-set, a member of `occurs` taking the set (`occurs.in(S, c)`) — by owner ruling — count-in-set: b.
@@ -2175,6 +2178,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER, on optional-label-general: the `?` in conditions "is a special case"; where it sits; `?` for optional macro arguments; a value left of `:` with no label"): a bullet and the line "A value with no label" (his `("Frank": ...)`, "silly but useful for generated code"; a reading, not ruled).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "A value may stand in the left part of a condition entry, written in place: `P & (count((d: "7")): ==2)`, `(($a + $b): <10)`; the entry holds when the value is in its set.".
 - 2026-11-27 (lane predfix111, review r111 F19 (c) (RULING-10 (c)), the manager's dispositions): the condition-argument compile error marked the manager's reading (a) of array-argument (the line's "for now" restored in optional-entry); it was unmarked since lane predfold1125.
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/form/optional-entry — The optional entry operator
 slugs: optional-label optional-place
@@ -2302,6 +2306,7 @@ rulings:
 - 2026-11-23 "binding-fixed: yes." (record: "2026-11-23 OWNER RULING — binding-fixed: yes (what a binding's conditions read never depends on where it is used)"); what a binding's conditions read, its `0` included, never depends on where it is used (core/principles/binding-fixed).
 - 2026-11-23 "zero-open: yes all 4" (record: "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"); the statement and its four consequences as put: `0` is the one name read open, the match so far, growing along the path; never absent; no settings; `$0` legal; a capture request only where `0` is complete.
 - 2026-11-23 (class: OBSERVATION) "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows." (record: "2026-11-23 OWNER, on `0`: "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows.""); DISCUSSION, nothing ruled by these words; zero-open was put on them.
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - the error for now (the manager's leaning) — by owner ruling — zero-in-sequence.
 readings:
@@ -2327,6 +2332,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; R1 of the rulings file): statement until then: "`0` in a condition names the match so far: the text the definition the condition is written in has matched from its start to the condition's point."; status ruled 2026-11-21 to ruled 2026-11-23; `by:` gains binding-fixed; zero-open folded: his words, the open read, the two cases, the four consequences and the lines "Two reads on one path", "A group question on `0`", "An index on `0`"; the bullet "Inside a loop body: core/conditions/match-so-far/in-loop (open)." loses "(open)". His observation is record "2026-11-23 OWNER, on `0`: "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows."" and the ruling "zero-open: yes all 4"; the zero-open entries are recorded on lane/pred-rev28 after this lane's cut, so they are cited here in history only (record "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"), not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge).
 - 2026-11-23 (lane predfix86, review r86 A5, C1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the zero-open ruling and his observation on `0` added as `rulings:` items and the slug zero-open filed here (lane predfold1123 had cited them in history only, the entries then being on the manager's branch; they are in this lane's record); the sentence on a condition passed as an argument beside `&` and its two lines added.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/match-so-far/in-loop — The match so far inside a loop
 slugs: zero-in-loop
@@ -2558,6 +2564,7 @@ rulings:
 - 2026-11-28 (class: DISCUSSION) "1. is a label array a specifically declared requirement or a way to use a passed symbol? 2. what about $y is that another declaration or the use of a label?" (record: "2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal")
 - 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8 as asked (the piece's bullet)
 - 2026-12-01 "dollar-in-pattern: adopt" (record: "2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)")
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - a read is PCRE's capture (`${$y}` = `\k<y>`) — by owner ruling — hole-reads-capture; run: the capture gives `3-3;-3;` HOLDS / `3-3;-3;`@0 / [`3-3;-3;`@0, ``@7, `7-7;`@8, ``@12] against the label's FAILS / `3-3;`@0 (preddoc3b EXreads; the draft's PART HR of rev 28, 2 / 2 / 2 of 21,845; sabotage s1 caught).
 - "No conditions. No &." on a read (his own discussion, part (5)) — by owner ruling — read-is-constant ("we were applying & to $y"): value-filter answered legal (the draft's A5).
@@ -2581,6 +2588,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 C1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the zero-open ruling added as a `rulings:` item (cited until then in history only). Status date 2026-11-22 to 2026-11-23: its `$0` sentence rests on zero-open.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a bullet: `$` and `@` are uses, not kinds (argument-kinds line 8).
 - 2026-11-28 (lane predfix115, review r115 GRID-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the cite of line 8 named "the line "The group question"" only, which reads `@n`; now also the lines "Read with `$`" (a reference) and "Read with `$` by its body" (a symbol, a reading).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/values/one-type — One type: a match is an rx
 slugs: match-is-rx read-is-constant value-is-pattern hole-member-kind
@@ -4307,6 +4315,7 @@ history:
   - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
   - 2026-11-19 (lane preddoc6, review r60 RULING-3): the `rulings:` item quoting the manager's r54 disposition removed (no owner words; the field holds his words): 2026-11-19, the manager's r54 disposition, "the two general forms (one cause-free "known nothing" warning; warnings as rows of form / places / look-alike) PLAN (ideas file)" (record "2026-11-19 MANAGER — review r54 of rev 29: dispositions ruled (no owner words)").
 - 2026-12-01 (lane predfix141, review r141 C9): the selector line and the `pcrec.warn.unused` row split the typo (a compile error) from the control that never fires (the warning); the manager's reading.
+- 2026-12-01 (lane predfix141, review r141 C16): the `pcrec.binding.unused` row's ground said "a reading of his "only warns"", words the record does not have; it now cites the unused-definition-error entry's class line (the manager's words in the record, not his).
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic

@@ -3522,7 +3522,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |
 | `pcrec.test.consumes` | a bare pattern as the test of `when` | core/diagnostics/consuming-test |
-| `pcrec.binding.unused` | a well-formed binding no statement uses (a reading of his "only warns") | core/operators/statements |
+| `pcrec.binding.unused` | a well-formed binding no statement uses (the unused-definition-error entry's class line: "the unused warning stays for well-formed unused definitions") | core/operators/statements |
 | `pcrec.case.fixed` | a letter made by `&` whose `fixed` mark changes an answer (his "Warning confirm") | core/holes/flags |
 | `pcrec.label.parameter` | a label on an argument naming a parameter of the callee (a reading) | core/operators/precedence |
 | `pcrec.class.join` | `[^${c}]` with two or more different values: it points at `[^${join(c)}]` | a reading (core/holes/negated-class) |
