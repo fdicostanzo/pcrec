@@ -121,6 +121,7 @@ history:
 - 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): unused-definition-error's two scopes (one bullet; record "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked").
 - 2026-12-01 (lane predfix141, review r141 C9, C12): "No file matched" now cites the selector rule; "automaton code only by default" marked his lean (vm-scope).
 - 2026-12-01 (lane predfix141, review r141 C20): the example `import("pcrec"|"numbers")` named a FILE `pcrec`, now the predeclared module's name; respelled `import("isodate"|"numbers")`. The library header states the `module:` rule (the manager's reading).
+- 2026-12-01 (lane predfold1202): "automaton code only by default" marked ruled (vm-switch-in-set-one), no longer his lean.
 
 ## lib/builtin/import/filter — A filter inside the import
 was: core/modules/import-filter (2026-11-19, a call-form name: the owner, "all macros "x()" should be in the library document"; the manager's ruling R-1 of lane preddoc4)
@@ -281,29 +282,33 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C15): the rulings item of one-strictness-control added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## lib/builtin/options/restrictions — Restrictions: what a program may compile into
-slugs: vm-scope size-policy restriction-targets default-target-extras
+slugs: vm-scope size-policy restriction-targets default-target-extras vm-switch-in-set-one
 rulings:
 - 2026-12-01 "Vm scope: wide. The idea is that you can specify whether to allow compiles into vm or not. By default, any option or compile that needed the vm would error instead. Then you could choose to option it in and make that available. I could see the option working the other way, being vm permissive by default. The key is that it can be specified" (record: "2026-12-01 OWNER RULING — vm-scope: wide; whether a program may compile into the VM is SPECIFIED by the program")
 - 2026-12-01 "size-policy: the motivation is that i want to eventually try and use a simd dfa engine to drive some of these searches. ... Perhaps the restriction can be better specified to reflect the target. In that light, the important part is the restriction mechanism" (record: "2026-12-01 OWNER — size-policy answered by its motivation: a SIMD/GPU DFA target; "the important part is the restriction mechanism"")
 - 2026-12-01 "restriction-targets: agree with lean. Also bundle switches can be overwritten" (record: "2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden"); "overwritten" read as "overridden".
 - 2026-12-01 "default-target-extras: so the goal is that there is an output of pcrec that we can use down the line on simd dfa engines. ... The concept is the ability of the dfa graph as an midstep. Once that ability is fulfilled, any option or optimization in situ is open and ok" (record: "2026-12-01 OWNER RULING — default-target-extras: the DFA graph is the midstep; each engine realizer optimizes in situ (CPU today: anything)")
 - 2026-12-01 (class: CLARIFICATION) "My thinking was that the restrictions were purely on what patterns or predicates is written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions" (record: "2026-12-01 OWNER — clarification: restrictions are on what is WRITTEN, refused like today's `--engine=dfa`")
+- 2026-12-01 (class: OBSERVATION) "/(\w)\1/: but thats the trick. this doesn't need a vm. it could be aa|bb|cc|etc. thats why its tricky to just list features" (record: "2026-12-01 OWNER — OBSERVATION on vm-switch-in-set-one: "needs the VM" is not a feature list (`/(\w)\1/` is `aa|bb|...`)")
+- 2026-12-01 "vm-switch-in-set-one: agree with lean" (record: "2026-12-01 OWNER RULING — vm-switch-in-set-one: agree with lean ((a): the switch is in set 1, "on" refuses until the VM unit; default "VM not allowed" CONFIRMED)")
 rejected:
 - a silent lockstep at the size cap (the manager's size-policy lean) — by the manager (size-policy's entry: his PROPOSAL that the restriction is by target, not ruled; the manager's reason, lockstep changes the machine a target receives) — NOT adopted.
 - "a switch can only ADD to what the target allows" (the manager's restriction-targets lean) — by owner ruling — his amendment: switches override either way.
 - two restriction layers, the program's and each realizer's; bundles in part realizer properties (the manager's default-target-extras readings 1 and 3) — by owner ruling — WITHDRAWN by his clarification: a restriction is on what is written; a realizer's work after the graph is its own.
+- (b) the VM engine into set 1; (c) no `vm` switch in set 1 — by owner ruling — vm-switch-in-set-one (a).
 readings:
-- vm-engine leaves the first set for category 2 (an opt-in unit), vm-checker-call with it (the manager's reading (1) of vm-scope; the set-1 `vm` switch's role asked, vm-switch-in-set-one) — SUPPORTED by reading (vm-scope: the VM is a specified choice; docs/dev/pred/building_blocks.md moves it; its checker was red at review r141's freeze (C23), green again as carried by lane predfix141: predfix141_evidence/blocks/blocks_check.out).
+- vm-engine leaves the first set for category 2 (an opt-in unit), vm-checker-call with it (the manager's reading (1) of vm-scope, CONFIRMED by vm-switch-in-set-one: the set-1 `vm` switch refuses "on" until the VM unit) — SUPPORTED by reading (vm-scope: the VM is a specified choice; docs/dev/pred/building_blocks.md moves it; its checker was red at review r141's freeze (C23), green again as carried by lane predfix141: predfix141_evidence/blocks/blocks_check.out).
 - vm-scope and size-policy are one mechanism, the VM switch one value of it — SUPPORTED by reading (both rulings and the clarification name one compile-time check on the written program).
 - an override the target's engine cannot carry out is a compile error naming the target and the switch — UNTESTED (no target beyond the default is designed).
 - the accept distance and the priming are expressible on the graph (an accept annotated with its delay; a start table keyed by the bytes before the start) — UNTESTED (hand-worked; a design reading for main, kept by his clarification).
-- the default (no VM) — a LEAN, not ruled ("I could see the option working the other way").
+- the default (no VM) — RULED by vm-switch-in-set-one ("agree with lean", the default CONFIRMED); before it a LEAN ("I could see the option working the other way").
 evidence: none run (compile-time refusals; the record's example runs are pasted in its entries).
 history:
 - 2026-12-01 (lane predfold1201, phase 1; rulings file R4, restriction-word-and-home, ruled on lane/pred-rev28 after this branch's record pin, so cited here and not as a `rulings:` item): the piece placed under lib/builtin/options, restrictions as options (`options.off("vm")`, `options.on("simd-dfa")`), one noun, the stricter of command line and source wins.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new piece: vm-scope, size-policy (the mechanism part), restriction-targets, default-target-extras and his clarification.
 - 2026-12-01 (lane predfix141, review r141 C11 readings, C12 marking, GENERAL-FORM-1/-2/-10): the default per ENTRY (the manager's ruled reading: pcrec proper keeps today's engine choice; a predicate program takes the predicate default); a restriction's reach is the whole program and binds imported elements; no spelling yet for a limit or `options.off` of a target (owner question restriction-limit-spelling); two conflicting bundles in one selection a compile error until ruled; the set-1 default marked his lean and the `vm` switch's set-1 role asked (vm-switch-in-set-one). All the manager's readings, to tell.
 - 2026-12-01 (lane predfix141, review r141 C13): the `rejected:` silent-lockstep line said "by owner ruling"; the record has his PROPOSAL and the manager's reason, NOT adopted.
+- 2026-12-01 (lane predfold1202): vm-switch-in-set-one (a) folded: the `vm` switch in set 1, "on" a compile error requiring the VM unit; the default ruled (its LEAN marks removed); the OBSERVATION (the VM need is a compile verdict, `/(\w)\1/` by expansion, `/(\w+)\1/` refused) added.
 
 ## lib/modifiers/padded — padded
 was: lib/modifiers/unpadded (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))

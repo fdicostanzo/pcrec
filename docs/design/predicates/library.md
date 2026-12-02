@@ -114,8 +114,8 @@ defined: native (it reads library files at compile time)
 - `m := import("isodate")` binds a module to a name; members are `m.year`. Two modules' `year` never collide.
 - The argument is a set of names, as `export`'s is; several files: `import("isodate"|"numbers")` (`pcrec` is the predeclared module, not a file).
 - No file matched is a compile error: the selector rule (lib/builtin/options/names; the manager's reading).
-- A library element that needs more than the program's restrictions allow (automaton code only by default, his
-  lean; lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
+- A library element that needs more than the program's restrictions allow (automaton code only by default, ruled;
+  lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = ...`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
 - A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
@@ -277,7 +277,7 @@ defined: native (compile-time options: what the compiler may produce)
   By default, any option or compile that needed the vm would error instead. Then you could choose to option it in
   and make that available. I could see the option working the other way, being vm permissive by default. The key is
   that it can be specified". The VM engine itself is governed, not only a checker over a span; plain PCRE outside
-  the language is unchanged. The default (no VM) is his LEAN; the specifiability is ruled. The default is per ENTRY (the manager's reading): a pattern given to
+  the language is unchanged. The default, VM not allowed, is ruled, as is the specifiability. The default is per ENTRY (the manager's reading): a pattern given to
   pcrec proper keeps today's engine choice; a program entered as a predicate program takes the predicate default.
 - His words (size-policy): "the important part is the restriction mechanism": the mechanism is in the first set;
   which remedies exist at a size cap (lockstep, lazy DFA, construction fixes, an estimate, a warning, a budget) and
@@ -285,11 +285,11 @@ defined: native (compile-time options: what the compiler may produce)
   lean for it. Without the VM allowed, an overflow cannot fall back to the VM.
 - His words (restriction-targets): "agree with lean. Also bundle switches can be overwritten": a program names a
   target, switches, or both; a switch overrides the bundle either way (on, off, a limit). The refusal names the piece, what it needed, and the target or switch that would allow
-  it. The first set builds the mechanism with the default (a pure fixed DFA, his lean) and the VM switch (the
-  manager's reading of "agree with lean"; whether a set-1 `vm` switch only refuses is asked).
+  it. The first set builds the mechanism with the default (a pure fixed DFA) and the `vm` switch, whose "on" is a
+  compile error saying it requires the VM unit until that unit lands, programs keeping their spelling.
 - His words (restrictions are on what is written): "the restrictions were purely on what patterns or predicates is
   written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like
-  today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions".
+  today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions". Needing the VM is that verdict on the written program in its mode, never a feature list: with the switch off `/(\w)\1/` compiles in ASCII by expansion and `/(\w+)\1/` (the copy language) is refused.
 - His words (default-target-extras): the DFA graph is a midstep, an output a later engine realizer (the CPU as
   today, CPU SIMD, perhaps a GPU) can take; after it "any option or optimization in situ is open and ok". So for the
   CPU a lookahead's accept distance and a lookbehind's priming tables are admitted; what a realizer does after the
