@@ -157,7 +157,7 @@ readings:
 - the export selector is the selector family's member, matched whole over the file's names, one selecting no name a compile error — SUPPORTED (docs/dev/lanes/predfold1202b_evidence/predfold1202b_model.py EXPORT1202B: the grid of selectors over a file's names; a model of the reading, consistency only).
 - no `export(…)` exports nothing, and importing from it is a compile error naming the file — UNTESTABLE (no matching involved; stated by the model's grid row, not derived).
 - the worked example, helpers then one encapsulating binding (`jsonl`) exported alone — SUPPORTED (docs/dev/lanes/predfold1202b_evidence/predfold1202b_model.py EXPORT1202B: `export("jsonl")` exports `jsonl` only).
-- `export("_x")`: the selector matches a name, `_` removal leaves nothing; whether that is an error (it selected nothing exportable) is NOT STATED (a question left; the model prints it as UNDECIDED).
+- `export("_x")`: the selector matches a name, `_` removal leaves nothing; that is the selector's compile error (it selects no exportable name) — SETTLED by the manager from the ruled rules (record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"; before: NOT STATED, UNDECIDED in predfold1202b's model); SUPPORTED as a model of the reading (docs/dev/lanes/predfix142_evidence/predfix142_model.py EXPORT142: the row gives ERROR, by the sentence in lib/builtin/export).
 evidence:
 history:
 - 2026-11-14: import/export as functions (options (a)-(c), lean (b)), its follow-up (lean `@export(names)`).
