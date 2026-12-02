@@ -16,7 +16,8 @@ def elide3(s):
     out, last = [], 0
     for m in DOTS3.finditer(s):
         a = s[m.start() - 1:m.start()]; b = s[m.end():m.end() + 1]
-        if (a and a in '([{,:= ' and b and b in ')]},') or (a and a in '([{') or (b and b in ')]}' and a != ' '):
+        if (a and a in '([{,:= ' and b and b in ')]},') or (a and a in '([{') or (b and b in ')]}' and a != ' ') \
+                or (a and a in '/"' and b and b in '/"'):           # `/.../`, `"..."`: a literal's body left out
             out.append(s[last:m.start()] + '…'); last = m.end()
     return ''.join(out) + s[last:]
 def scan(apply):

@@ -9,8 +9,8 @@ history are in `core_details.md` (this directory) under the same tag; the owner'
 Status words: `ruled` (the owner ruled it), `principle` (under `core/principles` only: the owner STATED it outside a
 slug ruling; its details name the record's class), `reading` (the draft's or the manager's, not ruled), `open <slug>` (a
 question for him: the body is a reading or a summary, with the candidates), `under-construction`, `?` (not yet
-converted from `docs/design/predicates_draft.md`, which stays the source until its section is converted). Every spelling is a
-placeholder (`core/spellings/placeholders`). A body line `skeleton: yes` marks a piece whose statement is verified
+converted from `docs/design/predicates_draft.md`, which stays the source until its section is converted). A spelling the owner
+ruled is the spelling; every other spelling is a placeholder (`core/spellings/placeholders`). A body line `skeleton: yes` marks a piece whose statement is verified
 and whose body is not yet converted. A `see:` line points at a library name the piece mentions (not needed to read it). Examples are run: WHOLE (the whole value), SEARCHED (the first match),
 FIND-ALL (every match, again from the end).
 
@@ -273,7 +273,7 @@ WHOLE `3;,` HOLDS, `3;,,` FAILS, `3;;,` FAILS / SEARCHED `3;,,` `3;,`@0 / FIND-A
 ## Patterns   [core/patterns]
 
 ### Literals and regex text   [core/patterns/literals]   ruled 2026-11-22
-An rx literal `/.../` is full PCRE under its file's program options; the predicate language adds one form inside it, the hole `${…}`, and nothing else.
+An rx literal `/…/` is full PCRE under its file's program options; the predicate language adds one form inside it, the hole `${…}`, and nothing else.
 needs: core/model/match
 - Everything else in a literal is the regex language of pcrec itself (PCRE, plus whatever pcrec proper adds, for
   every pcrec pattern alike): a form inside rx text whose meaning is not PCRE's is pcrec proper's, never a predicate
@@ -285,12 +285,12 @@ needs: core/model/match
 - `\/` escapes the delimiter. A one-literal program is a valid program: every PCRE pattern is one (a reading: no
   strict subset); its default restriction is its entry's (lib/builtin/options/restrictions; the manager's reading).
 - Crossings: from rx text to the expression language only by `${…}`; from the expression language to rx only by
-  `/.../`. Inside a hole an rx is written `/.../` again.
+  `/…/`. Inside a hole an rx is written `/…/` again.
 - `${` opens a hole in rx text, except where PCRE reads text literally (`\Q...\E`, a comment under `(?x)`); a literal
   `$` then `{` is written `$\{` (a reading). A backreference's name may be a hole (`/\k<${n}>/`), under the group-name
   hole's rule: one name, known at compile time (a reading, the manager's).
 - `&` inside rx text is PCRE's literal `&`; an intersection is written at the language level (`A & B`, `${A & B}`).
-- Flags written directly after the closing slash (`/.../i`) are a defined alias of a leading `(?flags)` over the whole
+- Flags written directly after the closing slash (`/…/i`) are a defined alias of a leading `(?flags)` over the whole
   literal (core/patterns/flags).
 - `#` inside a literal is PCRE's: a comment only under `(?x)`; at the language level `#` starts a comment
   (core/operators/statements).
@@ -328,7 +328,7 @@ Not a string escape: modes: a compile error (`"a\d"`: only the escapes of string
 Adjacent strings: modes: a compile error (`"ab" "cd"`: no juxtaposition; `"ab" ... "cd"` is the join).
 
 ### Flags in a literal   [core/patterns/flags]   ruled 2026-12-01
-A literal's flags are the ones it writes (`(?x)`, `(?i)`, `/.../x`), with PCRE's scope, over its file's program options; the predicate opt-in implies none.
+A literal's flags are the ones it writes (`(?x)`, `(?i)`, `/…/x`), with PCRE's scope, over its file's program options; the predicate opt-in implies none.
 needs: core/patterns/literals
 by: core/principles/rx-owns-flags
 - No implicit extended mode beyond the file's program options: unless its file sets `x` (lib/builtin/options),
@@ -336,7 +336,7 @@ by: core/principles/rx-owns-flags
 - Where it is written its file's program options are the literal's defaults (`m`, `s`, `n`, `x`, the weak `i`:
   lib/builtin/options, "program-options: yes"), and the weak `i` its string constants' (options-reach-constants); a
   flag the literal writes for itself wins.
-- EXPLICIT is a flag written in the literal's text (`(?i)`, `(?-i)`, `(?i:…)`, `/.../i`), or an `i` put into
+- EXPLICIT is a flag written in the literal's text (`(?i)`, `(?-i)`, `(?i:…)`, `/…/i`), or an `i` put into
   it by an option hole (his words "option-hole-explicit: explicit"; the line "Through an option hole"; `-i` and
   the other routes to the hole, readings, the manager's (a) of option-hole-explicit), with PCRE's scope inside it;
   a program option is never explicit (the manager's reading (a) of hole-flags' "yes to all"). Another letter an
@@ -2842,7 +2842,7 @@ needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/va
   (`some(@d, S)`, `capture(@x)`, lib/structural/capture) (readings).
 - `#` starts a comment to the end of the line outside strings and literals (core/operators/statements).
 - A string runs from its quote to the same quote on its line (core/patterns/strings); nothing inside it is an operator.
-- Inside `/.../` none of this applies: rx text has PCRE's meaning, a hole `${…}` excepted.
+- Inside `/…/` none of this applies: rx text has PCRE's meaning, a hole `${…}` excepted.
 WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, `2`@3, `2`@6] (`"x" ... "1" | "2"` is `(?:x1)|2`)
 The label over `|`: WHOLE `b` HOLDS, `a` FAILS / SEARCHED `xab` `b`@2 / FIND-ALL `ab b` [`b`@1, `b`@3] (`[x = /a/ | /b/] & (x: "b")`)
 One alternative labelled: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`([ab = [b = /(?<l>\d\d)/]] | [a = /(?<l>\d)\d/]) & (ab.l: <20)`)
@@ -3230,7 +3230,7 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   pattern: bind it or return it"). Whether a standing call is an effect is decided by what its name is. A
   match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
-  inside `/.../` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
+  inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
 - Every provided name lives in the standard module `pcrec`, the one predeclared name (his ruling for the counting
   family; every other provided name, the manager's reading (b)); `{*} := pcrec` at the top of a
@@ -3478,11 +3478,12 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
+| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
-| no file matched by `import`; one member name from two files of one `{*}` import; a bare `=` not first | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
+| no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
 | a library file that exports nothing; a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
 - UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there
   (core/diagnostics/under-construction).
@@ -3592,36 +3593,43 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the LABEL REFERENCE (`<-date` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
 | the CAPTURE REQUEST (`capture("name")`); its array form (not stated: a placeholder in lib/structural/capture/add-on) | lib/structural/capture, lib/structural/capture/add-on |
 | the OPTIONAL ENTRY operator (`?:`, his lean) | core/conditions/form/optional-entry |
+| the COMPARISONS `< <= > >=` (ruled, no `==`); `range(lo, hi, step)` (ruled); `math.add(…)` and its kin (ruled); `pattern(x)` (ruled); `return(A)`, `;`, `#` (ruled) | core/values/comparisons, lib/sets/range, core/values/arithmetic, lib/builtin/pattern, core/operators/statements |
 modes: n/a (spellings)
 
 ### Syntax summary   [core/spellings/syntax-summary]   ruled 2026-12-01
 The ruled syntax in one place, by the piece that defines each form, and the few principled exceptions to "one spelling, one meaning", each with its reason.
 needs: core/spellings/placeholders
 see: core/operators/statements core/operators/precedence core/operators/bindings core/patterns/literals core/patterns/flags core/patterns/sequence core/patterns/quantifiers/braces core/modules/map core/labels/export core/labels/numbers core/labels/label-only-group core/filters/family core/conditions/form
-- A program: statements separated by `;`; `#` comments to the end of the line; `:=` names a value; an effect is a
-  call standing alone (`options.on(…)`, `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the
-  provided names live in `pcrec` (`{*} := pcrec`). Labels: `[x = A]` labels, `=` the loosest labelling operator;
-  `->x` a symbol, `<-x` a reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor.
-- Patterns: `/.../` with trailing flags (`/abc/i`), `"..."` strings, `5` = `"5"` = `/5/`; `...` the sequence,
-  `&`, `|`; `+ * ?` and `{m,n}` only as quantifiers, `_` an unspecified count; holes `${…}` only inside rx text.
+- A program: statements; `;` separates a result from the bindings before it and is optional between bindings; `#`
+  comments to the end of the line; `:=` names a value; an effect is a call standing alone (`options.on(…)`,
+  `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`).
+- Labels: `[x = A]` labels, `=` the loosest labelling operator (`x = A` bare too); `->x` a symbol, `<-x` a
+  reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern.
+- Patterns: `/…/` with trailing flags (`/abc/i`), `"…"` strings, `5` = `"5"` = `/5/`; `...` the sequence (`..` a
+  compile error), `&`, `|`; `^A`, `!^A` the lookahead; `+ * ?` and `{m,n}` only as quantifiers, `_` an unspecified
+  count; holes `${…}` only inside rx text; `range(lo, hi, step)`; arithmetic as calls, `math.add(…)` and its kin.
 - Reads: `$x` the text, `@x` the array (`@h[k]`), `$1` and `@1` a group number, `$0` the match so far; `(x: S)`
-  the condition; parentheses only group.
+  the condition, `< <= > >=` its comparisons (no `==`); parentheses group (a tuple `(9, 30)` aside, asked).
 - THE EXCEPTIONS, each kept for a stated reason:
-  1. Inside `/.../` everything is PCRE's: quantifier tokens longest first, `(?:` beside the condition's `?:`, `^`
+  1. Inside `/…/` everything is PCRE's: quantifier tokens longest first, `(?:` beside the condition's `?:`, `^`
      an anchor there and the lookahead outside, `\Q…\E`, brace counts ("this is pcre so I should try to stay
-     familiar"), `&` a plain character, a string's escapes not rx text's (core/patterns/literals, strings).
-  2. Under one `(?i)` a set written with `&`/`~` and a lookaround written in rx text give two answers: his
-     case-flag-by-spelling (core/patterns/flags); the lookaround half is PCRE's.
-  3. A bare name is a label left of `:` and a binding right of it; a reference argument is a bare name the
-     callee's head declares (core/conditions/form, core/operators/bindings/reference).
-  4. `!` on a set or pattern and `~` on a test are compile errors naming the other (core/filters/family).
-  5. A condition bound alone that names no target is an error, written in place it is legal; `c := ($0: 5)` is
-     refused for now (core/holes/bare-condition/zero-binding).
-  6. `?:` on a joint and on a value left of `:` is refused for now, under his open optional-label-general.
+     familiar"), `&` a plain character, a string's escapes not rx text's (core/patterns/literals, strings). With
+     core/principles/one-scope (an operator is evaluated where written) it is his case-flag-by-spelling: under one
+     `(?i)` a set written with `&`/`~` and its lookaround spelling in rx text answer apart (core/patterns/flags).
+  2. A bare name is a LABEL in a label slot (left of `:` or `?:`, left of the labelling `=`, in an export list, a
+     symbol or reference argument its callee's head declares) and a BINDING elsewhere (core/conditions/form,
+     core/operators/bindings/reference; the slot list, the manager's).
+  3. Kept aliases: `/abc/i` is a leading `(?i)` (trailing-literal-flags); `x{3,}` is `x{3,_}` (brace-count-underscore).
+  4. The zero-width family's two stated exceptions: atomic a name, `atomic(…)`; lookbehind rx text only.
+  5. `{` by the token after it: a map or array `{a = A}`, a binding list `{…} :=`, an export list `[{…} = A]`, a
+     count `x{m,n}`; `*` a quantifier on a pattern and "every member" first in a list (`{*}`).
+  6. `=` the condition default `(h = "0": S)` beside the labelling `=` (default-equals, asked); `[ ]` and `( )` both
+     group, `[ ]` customary around a label.
   7. The label-only group `(?<:x>…)` is rx text that is not PCRE's: a label with no capture
      (core/labels/label-only-group).
   8. `_` alone is what the writer leaves out (a name, an argument, a count); a leading `_` on a label name, a rx
      group name included, makes it private or protected (core/labels/export): a rule on names, not syntax.
+- Refused for now, each error naming the spelling to use (conservative-first): core/diagnostics/errors.
 modes: n/a (no matching involved)
 
 ### A condition keeps its parentheses   [core/spellings/condition-parentheses]   reading 2026-11-19

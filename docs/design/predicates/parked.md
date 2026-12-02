@@ -543,7 +543,7 @@ see: lib/builtin/options/restrictions lib/builtin/import
 modes: n/a (parked: not in the language)
 
 ### Case "free" again within one literal   [parked/ideas/free-within-literal]   parked 2026-12-01
-A spelling, inside one `/.../` literal, that returns the case mark to `free` after a fixed part (PCRE has `(?-i)` and `(?^)`, both `fixed`).
+A spelling, inside one `/…/` literal, that returns the case mark to `free` after a fixed part (PCRE has `(?-i)` and `(?^)`, both `fixed`).
 Trigger: the first program that needs it within one literal.
 Source: paren-caret-mark, his observation "Now there is no way to say open and two ways to say case sensitive" and the manager's reading (the details entry).
 see: core/holes/flags

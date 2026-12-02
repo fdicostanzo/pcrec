@@ -4256,6 +4256,7 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F12, F19(d), F20, F26, the manager's dispositions): the `!`-on-a-set row names `~` (naming `!^` too is a reading); the string-escape row names string-literals line 3's seven escapes; the path row adds an underscore group of rx text (rule 2, group-node), skipping a part used alone, and stepping through a part used more than once (alone-as-middle).
 - 2026-11-28 (lane predfix114, review r114 F16; record "2026-11-28 MANAGER — after lane predfold1129 and review r114: the dispositions; no owner words"): the lines removed or rewritten, verbatim: "| a plain read through a binding's or a macro's prefix, used more than once (it says to label the part); the index through `&`-joined uses (for now) | core/labels/paths/binding-prefix, core/labels/paths/call-prefix |" | "| a path that contains an underscore label or an underscore group not its start (rule 2; group-node), or reads from outside through a part used alone (rule 6); a path that skips a part used alone, or steps through one used more than once (alone-as-middle); the caller's `A.d` where the caller labels the argument itself (condition 4) or references A twice in its text (condition 1) | core/labels/rule/paths, core/labels/paths/argument-default, core/labels/ownership |".
 - 2026-11-28 (lane predfix115, review r115 RULING-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): "a mark at one end without the other" marked the fold's reading (no ruling or manager's reading in the record).
+- 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-5): rows added for `pattern($x)`, a bare numeral left of `:`, a selector matching no name; "a bare `=` not first" respelled "a `*` not first" ({*}, parentheses-transparent).
 
 ## core/diagnostics/under-construction — The under-construction error
 slugs: under-construction-class
@@ -4423,6 +4424,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F20, the manager's dispositions): names the seven escapes of string-literals line 3.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the LABEL PARAMETER row became the SYMBOL row (`_=` the manager's spelling of his `B(_)`) and a LABEL REFERENCE row was added.
+- 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-9): a row for the ruled forms the table lacked (comparisons, `range`, `math.*`, `pattern(x)`, `return`, `;`, `#`); core.md's header legend no longer says every spelling is a placeholder. The one-table general form (a "ruled" column, the summary its projection) is not built: PLAN.
 
 ## core/spellings/syntax-summary — Syntax summary
 slugs: statement-end ellipsis-sequence program-comments
@@ -4436,6 +4438,7 @@ readings:
 evidence: none (no matching involved; each form's runs are its piece's)
 history:
 - 2026-12-01 (lane predrespell1201): a new piece, the syntax summary review r138 asked for (S-52..S-57, the label-only group, `_` privacy, brace counts inside `/.../`).
+- 2026-12-01 (lane predfix141, review r141 C19, C8, C7, GENERAL-FORM-5/-8): the missing forms added (`^A`/`!^A`, `range`, `..` an error, `math.*`, the comparisons and no `==`, `pattern(x)`, the bare label `x = A`); `;` as ruled (optional between bindings); the exceptions restated: old Ex2 folded into Ex1 with one-scope, Ex3 the label-slot rule with its slot list (the manager's), the stated exceptions added (atomic a name and lookbehind rx text only; the aliases `/abc/i` and `x{3,}`; `{` by its next token and `*`; the condition default's `=` (C8, a summary exception now, default-equals asked); `[ ]` and `( )` both grouping); the refusals (old Ex4-Ex6) one line pointing at core/diagnostics/errors; "parentheses only group" qualified by the tuple (tuple-brackets, asked).
 
 ## core/spellings/condition-parentheses — A condition keeps its parentheses
 slugs:
