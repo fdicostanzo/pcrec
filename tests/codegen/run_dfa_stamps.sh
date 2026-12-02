@@ -796,7 +796,16 @@ echo "population: $npat distinct corpus patterns extracted (floor 2620; LC_ALL=C
 # own encoding-aware suites; here they are honest refusals, not eaten
 # population. Ceiling 550 keeps the guard's headroom shape (~1.18x, as 400
 # was to 289).
-[ "$nrefused" -le 550 ] || bad "[population] $nrefused patterns REFUSED (ceiling 550; 468 measured 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
+# CEILING RE-PINNED 2026-12-02 ([VLOOKBEHIND] stage 2, lane vlbbuild, manager
+# ruling R-3): 631 measured. Against base 8ff7e28c9 (526 refused over its own
+# population) the 107 extra refusals are ALL new corpus cells refused by design
+# (the vlbd27 stage-2 refusal cells and the five K167 chain cells), 0 patterns
+# that base accepted are now refused, and 2 base refusals now compile (the
+# stage-2 acceptances `(a)(?<=\1)x`, `(a|bc)(?<=\1)x`). Cause classes: unbounded
+# 43, contains-it 20, duplicated name 11, branch-reset unbuilt 7, the 255 cap /
+# 65535 ceiling 13, variable or consuming callout 5, emitted-code size cap (K167)
+# 5, missing group 3. Ceiling 745 keeps the ~1.18x headroom shape.
+[ "$nrefused" -le 745 ] || bad "[population] $nrefused patterns REFUSED (ceiling 745; 631 measured 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
 echo "artifacts : $ndfa DFA ($nempty of them the empty engine: body is one \`return 0\`), $nvm VM ($nvmhy of them hybrids that inline a DFA scan, $nvmhyempty of THOSE inlining an empty one; $nvmpl plain), $nrefused refused"
 echo "DFA artifacts     prefilter: $(dist "$WORKDIR/seen_pf")"
 echo "DFA artifacts     scan     : $(dist "$WORKDIR/seen_scan")"
