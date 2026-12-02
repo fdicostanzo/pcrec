@@ -403,9 +403,10 @@ void  pcrec_arena_free(Arena *a);
  * holds. So every table it walks ends in a row that always applies (its
  * fallback), and `test` runs at most once per row, in table order, so a test
  * that fills an out-parameter leaves it filled for the row returned (the
- * fallback's test never runs). THE ONE FIRST-ROW WALKER (architecture.md's
- * register row 19, [GRAPH-FORM] U1): a new declared first-match table is
- * walked by it, never by a hand-written loop. An all-rows (COMBINING) walk
+ * fallback's test never runs). THE FIRST-ROW WALKER (architecture.md's
+ * register row 19): a new declared first-match table is walked by it, never
+ * by a hand-written loop; the older hand walkers that remain move onto it as
+ * ride-alongs (row 19 lists them). An all-rows (COMBINING) walk
  * and a table with no fallback row are other shapes (src/facts/req.c's
  * `RB_ROW_EACH`/`RB_ROW_SCAN`). `tab` must be an array, not a pointer. */
 #define PCREC_FIRST_ROW(tab, row, test)                                        \
