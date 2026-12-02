@@ -2,8 +2,11 @@
 
 ## STATE AT HANDOFF
 
-STATE: done. Branch lane/predfold1202g, cut from lane/pred-rev28 at b077f6219. Rulings file: empty at every read
-(before each commit and before this report); last R-n applied: none. Premise verified at the cut: pred_doc_lint
+STATE: done. Branch lane/predfold1202g, cut from lane/pred-rev28 at b077f6219. Rulings file: empty until the last commit's read;
+then R-1 (review r150 EVIDENCE-1), last R-n applied: R-1. It was already met: CITES1202G bounds the record range at
+the pinned END entry the brief names (`LAST_IN_RANGE` = "2026-12-02 MANAGER — predfold1202f merged; a told statement
+of mine WITHDRAWN (`::` does change WHOLE answers)"), never the record's tail, and checks the range is exactly the
+three entries; predfold1202f_model's SUCC1202F red is declared by its own FAIL text. Later record entries are not mine. Premise verified at the cut: pred_doc_lint
 "failed 0"; predfold1202f_model "12 checks, 1 failed (SUCC1202F)" with its FAIL line exactly as the brief gives it.
 Commits: 6191fc890 (respell.py output alone), then the hand fold, the details fold, the model and this report.
 OWED: none
