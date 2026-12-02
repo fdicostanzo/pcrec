@@ -15166,3 +15166,19 @@ spelling: `::` the blocker, a longer colon run kept for a stronger verb; `..` th
 ellipsis-sequence named; alternative `:::` with `...`), joined to sequence-mark (OPEN), not ruled. The manager's notes
 for that question: `A :: B` was his 2026-11-17 placeholder for the no-re-entry sequence, read then as `(?>A)B` (atomic),
 now this verb; `..` is two characters where sequence-mark asked for one; `:` already marks conditions (`(h: S)`, `?:`).
+
+### 2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule
+tags: core/patterns/sequence core/spellings/syntax-summary core/operators/precedence core/patterns/atomic
+Asked: the two marks (the sequence; the no-go-back point ruled this day): (a) `..` / `::` with a rule that member
+access `.` takes no spaces (the manager's lean, so a spaced slip `date . month` is an error), (b) the same without the
+rule, (c) `...` / `:::`, (d) a single character for the sequence. Shown: with `date := [year = /\d{4}/] .. "-" ..
+[month = /\d\d/]`, `month := /\d\d/`, the slip `date.month` for `date..month` places date's month part (python3 -I re:
+intended WHOLE `2024-0112` True / SEARCHED `x2024-0112` `2024-0112`@1 / FIND-ALL `2024-0112 07` [`2024-0112`@0]; slip
+WHOLE False / SEARCHED `20`@1 / FIND-ALL [`20`, `24`, `01`, `12`, `07`]). His words, verbatim: "sequence-mark: lets use
+:: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i
+don't want to start now. we can adjust later if it proves problematic". Class: RULING: (b): `..` is the sequence
+operator, `::` the no-go-back point; NO spacing rule ("no spaces restriction", read with "we don't use whitespace in
+the grammar": the manager's reading of the phrase); the dropped-dot slip is a known risk, to adjust later if it proves
+problematic. Supersedes ellipsis-sequence's `...` (2026-12-01). The manager's readings, to test at the fold: `...`
+becomes a compile error naming `..` (as `..` was, naming `...`); a run of three or more colons is reserved (a compile
+error) for a stronger verb.
