@@ -503,8 +503,11 @@ static void attempt_look_walk(const Ast *a, bool in_body, AttemptLookFacts *f)
                                            a->k == A_CTX ? a->u.ctx.fn : 0))
                 f->bot = true;
             return;
+        /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
+        case A_WCLASS:
+            return;
         case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
-        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL: case A_WCLASS:
+        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
             return;
         case A_LOOK:
             if (a->u.look.behind && carries_checker_row(a)) f->checker_lb = true;

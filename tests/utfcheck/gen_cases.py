@@ -35,7 +35,7 @@ LB_PATTERNS = [
     "(*naplb:..)b", r"(?<=\x{100})b", r"a\Kb", r"(?:\b|(?<=...))b", "b(?<=...)",
     # [GRAPH-FORM] U1 (graph_form.md §2.1): a call in a lookbehind, whose
     # width is settled AFTER the call graph (the deferred raise, LB 3)
-    "(?<=x(?1))b(ab)",
+    "(?<=x(?&n))b(?<n>ab)",
 ]
 
 def unesc(s):

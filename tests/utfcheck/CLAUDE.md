@@ -29,7 +29,7 @@ starts on a character boundary. This suite is the instrument that can.
 
 - `cases_10.46.tsv` — that transcript, COMMITTED (libpcre2 10.46,
   ubuntubudu, 2026-09-30; re-run 2026-12-01 on the Linux dev box's 10.46
-  for [GRAPH-FORM] U1's `(?<=x(?1))b(ab)` LB cell: every earlier row
+  for [GRAPH-FORM] U1's `(?<=x(?&n))b(?<n>ab)` LB cell (a NAMED call: check.py's KW config wraps the pattern in a group, which renumbers a `(?1)`): every earlier row
   byte-identical, 30 rows added). The Mac's 10.48 answers every row identically
   except the meaningless `startchar` of a `-33` BADOFFSET row.
 - `driver.c` — the pcrec side, linked against one `-p rx` artifact: drives
