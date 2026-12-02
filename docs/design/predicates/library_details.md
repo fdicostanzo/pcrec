@@ -97,7 +97,7 @@ history:
 - 2026-11-21 (lane predscope): the manager's two readings tested (above); the printed lines re-run: `[\dA-Fa-f]` 0123456789ABCDEFabcdef (A 11, a 17), `[a-cB]` B a b c (predscope_model.py CLASSV, python `re` over the codepoint range; sabotage s16 caught). The piece unchanged.
 - 2026-11-22 (lane predfix77, review r77 D8 (RULING-10), D11 (GENERAL-10); record "2026-11-22 MANAGER — review r77 (predfold1121): dispositions ruled (no owner words)"): statement until then, verbatim: "A class's members are enumerated in ascending codepoint order, every class alike: "ascending codepoints everywhere makes sense"." His word is "sesne" (read as "sense"), now quoted as he wrote it; "every class" became "every written class". The sort bullet marks his sentence an observation and cites the ruled "Only solution is sorting output when needed." (core/arrays/class-order) instead.
 
-## lib/builtin/import — import
+## lib/builtin/import — sys.import
 was: core/modules/import (2026-11-19, a call-form name: the owner, "all macros "x()" should be in the library document"; the manager's ruling R-1 of lane preddoc4)
 was: parked/import-symbols/import (2026-11-19, ruled by the owner: it is in the language)
 slugs: import-several
@@ -138,7 +138,7 @@ history:
 - 2026-11-19 (lane preddoc4): moved to the library, section `lib/builtin` (the owner's direction of 2026-11-19, R-1).
 - 2026-11-19 (lane preddoc6, review r60 COLD-2): his `search(string)` marked a placeholder in the base: `search` is the name the owner renamed `occurrences` (core/modules/naming); the statement before quoted it as the form.
 
-## lib/builtin/export — export
+## lib/builtin/export — sys.export
 slugs: export-choice
 rulings:
 - 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
@@ -203,7 +203,7 @@ history:
 - 2026-11-23 (lane predfix84, review r84 A6 (4); record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): the flags bullet gains "over an explicit flag at the hole (a reading; ...)" and the line "Under another flag".
 - 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): item 20 pattern-reuse-flags: the flags sentence aligned with core/holes/flags; a new line "No flag at the group" (its answer moved from the earlier reading's FAILS).
 
-## lib/builtin/eval — eval
+## lib/builtin/eval — sys.eval
 slugs:
 rulings:
 - 2026-12-02 (class: MANAGER, no owner words) SETTLED from default-imports (a): `eval` lives in `pcrec` too (`pcrec.eval`); folded by lane predfold1202d (record: "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`")
@@ -220,7 +220,7 @@ history:
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md RULING-2, RULING-5, the manager's form call (b); the predicate manager's dispositions, record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): RULING-2 found already met (predfold1202d: the header says `pcrec.eval`, "`eval` its own module" gone); the MANAGER entry cited as a rulings item; the bullet: the name comes with `{*} := pcrec` and USING it needs `options.on("eval")` (before: "`eval` under `{*} := pcrec`" with no switch named).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md EVAL-1 (i), (iii); the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the statement and bullet drop "the explicit module `pcrec.eval`" (the opt-in is the switch); the refusal is `vm`'s text, "the unit is required" (before: "a compile error naming the option"); the 2026-11-14 reading drops "only as an explicit MODULE ("requires module 'eval'" otherwise)".
 
-## lib/builtin/warn — warn.off, warn.on, warn.error
+## lib/builtin/warn — sys.warn.off, sys.warn.on, sys.warn.error
 slugs:
 rulings:
 - 2026-11-14 "I agree but warnings need names and the user must be able to disable them (wildcard?)" (record: "2026-11-14 RULING — the empty-match hazard"); control via `@` effects, `@warn.off(...)` and its reverse `@warn.error(...)` (the record)
@@ -243,7 +243,7 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C15): the rulings item of one-strictness-control added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 - 2026-12-01 (lane predfold1202b): `everything` named as the every-warning selector beside "no wildcard".
 
-## lib/builtin/options — options.on, options.off
+## lib/builtin/options — sys.options.on, sys.options.off
 slugs: program-options options-position options-reach-constants
 rulings:
 - 2026-11-17 "polarity-rule: warning for both. Warnings are errors given some strictness setting eg @config.strict()" (record: "2026-11-17 OWNER RULING — polarity-rule"); (2) warnings become errors under a strictness setting declared in the source
@@ -339,7 +339,7 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C13): the `rejected:` silent-lockstep line said "by owner ruling"; the record has his PROPOSAL and the manager's reason, NOT adopted.
 - 2026-12-01 (lane predfold1202): vm-switch-in-set-one (a) folded: the `vm` switch in set 1, "on" a compile error requiring the VM unit; the default ruled (its LEAN marks removed); the OBSERVATION (the VM need is a compile verdict, `/(\w)\1/` by expansion, `/(\w+)\1/` refused) added.
 
-## lib/modifiers/padded — padded
+## lib/modifiers/padded — text.padded
 was: lib/modifiers/unpadded (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))
 slugs: padded-width padded-order padded-lazy-sparse cut-unpadded
 rulings:
@@ -381,7 +381,7 @@ history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): call-forms folded: one head per name. The width form moves to a name of its own, lib/modifiers/padded-to (the manager's placeholder name, the record: "padded's width form gets a name of its own, the manager's call as a placeholder"). The statement until then: "`padded(rx)` is the plain macro `/0*${[(=) = rx]}/`; `padded(rx, n)` reaches width n at least, the longer unpadded value tried first." The bullets on the width form and the line `/${padded(/(?:\d\d)+?/, 3)}/` moved there, the line re-spelled `padded_to`.
 - 2026-11-23 (lane predfix88, review r88 A13; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): `needs:` trimmed to what the one-head body uses; `see:` gains lib/modifiers/padded-to.
 
-## lib/modifiers/padded-to — padded_to
+## lib/modifiers/padded-to — text.padded_to
 slugs: call-forms
 rulings:
 - 2026-11-23 "call-forms: yes." (record: "2026-11-23 OWNER RULING — call-forms: yes (one head per name; positional entries first, then named; a default is the macro's own text and may name an earlier parameter; unset takes the default, the underscore does not)"); RULED on the four lines as put: "1. One head per name. There is no overloading; a call is never matched against several bodies. 2. Positional entries first, then named ones. Positional entries fill the parameters in declared order, including those with defaults. Any parameter may be named. A positional entry after a named one is a compile error for now. 3. A default is the macro's own text. It is resolved in the macro's definition, and it may name an earlier parameter, never a later one. 4. Unset and the underscore are different. An argument left unset takes its default. The underscore does not take the default; it means "not written", by the rule you just ruled."; named as NOT part of it: which head `repeat` gets, a map written in place, a user macro that takes a macro.
@@ -397,7 +397,7 @@ history:
 - 2026-11-23 (lane predfix88, review r88 A13, B6; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): status reading to ruled: the width form's rulings stand (padded-width, padded-order, padded-lazy-sparse), the name a placeholder; the line "Three digits at least, two zeros" (the `005` witness). The heading until then: "### padded_to   [lib/modifiers/padded-to]   reading 2026-11-23".
 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""): the bullet on the width `_` and the line "The width unspecified" added (the record: "`padded_to`'s refusal of `_` for its width stands on it").
 
-## lib/modifiers/quoted — quoted
+## lib/modifiers/quoted — text.quoted
 was: lib/modifiers/json-quoted (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))
 slugs: cut-json-quoted
 rulings:
@@ -500,7 +500,7 @@ history:
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: S, the set the count is tested against, is not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`length(S)` reads the stretch's length: `length(S) := chars & (count((chars.ch: /(?s:.)/)): S)`, one setting of `ch` per character, their count tested by S.".
 
-## lib/modifiers/month-numbered — month_numbered
+## lib/modifiers/month-numbered — date.month_numbered
 slugs:
 rulings:
 - 2026-11-22 "cound-condition: mostly confirmed. i leave the c := (0: 5) open" (record: "2026-11-22 OWNER RULING — bound-condition: "mostly confirmed"; `c := (0: 5)` left open"); `mnum`, a value bound alone, is refused at its binding
@@ -1096,7 +1096,7 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-12-01 (lane predfix141, review r141 C21, the manager's DOC ruling): retagged (the old tag spelled a dropped name; the `was:` line above); every reference in the three base/details pairs moved with it; the record keeps the old tag, a previous tag.
 
-## lib/strings/upper-start — upper_start
+## lib/strings/upper-start — text.upper_start
 formerly: ?.upperStart (2026-12-01, naming-pass: snake_case, `upper_start`)
 slugs:
 rulings:
@@ -1144,7 +1144,7 @@ history:
 - 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md EXAMPLES-3; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the `@each(…)` candidate dropped from the statement and the bullet (`@` effects gone, review r141 C22); the lean `assert.each(…)` kept.
 
-## lib/records/records — records
+## lib/records/records — file.records
 slugs:
 rulings:
 rejected:
@@ -1182,7 +1182,7 @@ evidence: the draft §0.3, §12.7.
 history:
 - 2026-11-19 (lane preddoc3c): converted.
 
-## lib/records/file-text — file_text
+## lib/records/file-text — file.file_text
 slugs:
 rulings:
 rejected:
@@ -1202,7 +1202,7 @@ evidence:
 history:
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
 
-## lib/records/file-literals — file_literals
+## lib/records/file-literals — file.file_literals
 slugs:
 rulings:
 rejected:
@@ -1426,7 +1426,7 @@ history:
 - 2026-11-28 (lane predfix115, review r115 RULING-1; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the sentence until then, verbatim: "The sketch's `row` reads its label (`& (l: f)`), so it refuses `_` (a body that reads its label parameter, core/operators/bindings/label-omitted): the caller names one; an open point of the library's design."; symbol-two-names (record "2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case"": "The body reads it freely, declined or not.") closed it: `row` takes `_=`.
 - 2026-12-02 (lane predfold1202c): `module: json` became `module: pcrec.json` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
-## lib/planned/standard — days, weekday_of, days_in, luhn
+## lib/planned/standard — date.days, date.weekday_of, date.days_in, text.luhn
 slugs:
 rulings:
 rejected:
