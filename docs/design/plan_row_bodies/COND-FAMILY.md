@@ -15030,3 +15030,17 @@ the join answer accepted (no change); the rest a DISCUSSION that REOPENS the spe
 2026-12-01) as OPEN: one character wanted, no decision. Kept until he decides: `...` stays in force. History the
 manager gave him: juxtaposition was his preference and judged unworkable (2026-11-17); `..` then `...`, chosen so one
 slip is an error, not the field read `year.month` (ellipsis-sequence's reason). Slug: sequence-mark.
+
+### 2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics
+tags: core/diagnostics/errors core/diagnostics/warnings core/patterns/sequence
+His words, verbatim: "In the early days of C++, particularly around template programming, the error codes produced
+were gibberish at best. This was because they went through so many rewrites and translations that the error it
+produced in the underlying language were not related to the source code that produced them visually. I do have
+concerns with regard to errors in the predicate language. If you were to sequence two stretches of patterns that
+themselves were the result of manipulations like intersection, and that sequence produced an unmatchable pattern, we
+would have to produce an error message that was meaningful to the source while still conveying what the error
+message was". Class: DISCUSSION (a concern). Checked: no piece states what a diagnostic must say; the nearest need is
+r121 F3 (main's graph form: a node's ORIGIN decides its evaluation point). Run (python3 -I re, hand translation of
+`&` as a stretch lookahead): A := `/a(?=b)/ & /[a-z]+/`, `A ... /c/`: no match on `ac`, `abc`, `xac abc`,
+`ac abc ac`; A alone on `ab ac`: [`a`@0]. Asked as source-terms-diagnostics (the manager's proposal: a principle
+plus a graph-form need for main).
