@@ -24,5 +24,5 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (reps == 0) return acc;
             return wm_add(m, acc, wm_mul(m, reps, cwmax_walk(a->l, m)));'
-SAB_AFTER='            if (reps == 0) return m->col == WCOL_HS ? wm_add(m, acc, cwmax_walk(a->l, m)) : acc;   /* SABOTAGE S3776 */
+SAB_AFTER='            if (reps == 0) return m->col == WCOL_HS && !a->u.rep.defonly ? wm_add(m, acc, cwmax_walk(a->l, m)) : acc;   /* SABOTAGE S3776 */
             return wm_add(m, acc, wm_mul(m, reps, cwmax_walk(a->l, m)));'
