@@ -76,7 +76,22 @@ Plan notes for the manager to file (named, NOT filed):
 
 ## GATES
 
-PENDING
+Code under test: 8746a4fa0 (R-3 at 8f49e0f06 plus comment and pin edits); every number below is from that code
+unless a line says otherwise. Logs under `$PCREC_TMPDIR/scratch/l2fix2/` (session scratch, not committed).
+
+| gate | verdict | evidence |
+|---|---|---|
+| (a) R-3 measurement | PASS | RESEED MEASUREMENT: `-fno-req-handoff` tip/main 1.0000 in 64/64 cells, default tip/base 1.0000 in 64/64, `-fno-req-run` 1.0000 in 64/64; reseed_r3_movers.tsv |
+| (b) answers, libpcre2 | PASS, 0 answer diffs | queue job 230: the r140 family (504 patterns) + the 16 RESEED movers, every start of every subject against libpcre2-8 (`famgen_r3.py` variant of l2fix's famgen.py), default and engine-vm blocks under RXTFLAGS ``, `-fprefilter`, `-fno-req-handoff`: 137,935 cases passed, 0 failed on each of `` and `-fno-req-handoff`; under `-fprefilter` 128,350 passed, and all 9,585 "failures" are the documented refusal `-fprefilter requires the VM engine` on default-route DFA blocks (0 answer mismatches; the engine-vm blocks, i.e. route vmpf, all pass). Also: find-all counts agree in all 192 measurement cells; make test (the corpus, the D27 L2 match cells) green |
+| (c) facts movers | PASS | facts sweeps (l2fix's fsweep.sh, critic kit populations): tip vs main under `-fno-req-handoff`: 0 DIFF on the family (504), the lookahead population (531 compiled) and the unique corpus (6,140 compiled). Tip vs c0a86ab50: 0 DIFF on default, `--engine=vm`, `--engine=vm -fprefilter` (all three populations); 56 DIFF under `-fno-req-handoff` (R-3's movers, each now equal to main's). Tip vs lane/l2build (l2base): unique corpus and lookahead population on default 0 DIFF (the census's set unchanged); the family 36 (default) / 70 (vm) / 36 (vmpf) DIFF, EVERY one class (a) (an unbounded AHEAD run replaced by a listed BACK run at K -2 or -3), class (b) (a run lost to an unlisted BACK run) 0 |
+| (d) make strict | PASS | `make strict` clean (rc 0) |
+| (d) make test | PASS | queue job 235 at 8746a4fa0: GREEN (perfrun class=green, section-errors=0, 0 `*** [test-` lines). The first run (233, at 32a3f685e) was red in four sections, all pins, fixed in fd26250a7: test-codegen [SABANCHOR] (S3680/S3714 anchored on the line rb_top_rg changed), test-lookaround (D27 L2-023/036/261, re-judged on R-3's sentence), test-rxtsource and test-startset (lane l2fix's six unpinned r140 witness blocks: census +6 blocks/+322 lines, C3 PASS/VERIFIABLE +322; manifests +2 auto, +4 forced) |
+| (d) identity | PASS | queue job 232: emit_sweep tip 8f49e0f06 vs lane/l2build fa39cf2c7 (8,010 patterns, every stream): 2 keys moved on c-default, c-vm and facts, all `(?<=foo)\w*(?=bar)`, the MOVERS-1 witness lane l2fix added to the corpus (class (a), intended); ident_check against l2fix_evidence/ident_census_l2fix2.tsv: 0 unexplained. (8746a4fa0 differs from 8f49e0f06 in one req.c comment.) |
+| (d) D3-FLOOR | PASS, no loss | re-pinned (tests/memfn/d3_census.tsv, d3_floor.tsv): census members unchanged in all four cells (95/256/139/331), population +3 compiles and +3 records (l2fix's witnesses); re-check green, 60/60 plants ok |
+| (d) D27 L2 cells | PASS | `l2_check.py`: PASS 463, SPEC-SILENT 73, 0 FAIL (and in make test-lookaround) |
+| (d) plants | PASS, all red | queue job 234 at 8746a4fa0: S3673, S3674, S3680, S3713, S3714, S3715, S3716, S3717: 8 rows DETECTED (0 unexpected, 0 undetected, 0 unreached, 0 anomalies); `m6read_check_sab_anchors.py`: all anchors resolve |
+| pins re-pinned | done | rxtsource census, startset manifests, D3 floor, D27 cells, mech shard table (regenerated for S3716/S3717), identity census |
+
 
 ## RESEED MEASUREMENT
 
