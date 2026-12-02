@@ -15269,3 +15269,22 @@ andpoint_run.py), left `\w\w :: c?`: no point WHOLE `bb` True / SEARCHED `abbc` 
 `bb`@6]; global WHOLE True / SEARCHED none / FIND-ALL []; confined WHOLE True / SEARCHED (1,3) / FIND-ALL [`bb`@1,
 `bb`@6]. So under confined `&`'s symmetry sentence needs no qualification for a point inside an operand (r150
 EXAMPLES-2's fix is superseded in that part: the manager's reading).
+
+### 2026-12-02 MANAGER — point-scope applied to `|`: a point is confined to its alternative (reading, told)
+tags: core/patterns/no-go-back core/patterns/alternation
+The lane predfix150 asked whether a `|` operand confines a point. The manager's reading of the ruled "a `::` acts only
+within the operand it is written in": yes, `A :: B | C` is `(A :: B) | C`; when the point fires, that alternative fails
+at this start, `C` is still tried, no skip (so `"a" :: "c" | "ab"` answers as without the point: WHOLE `ab` holds;
+r150 EXAMPLES-1's attempt-wide cut goes to rejected history). CONSEQUENCE told to the owner: PCRE's commonest
+`(*SKIP)` idiom, "Y except inside X" (`X :: !^"" | Y`), is not expressible with a confined `::` (Y would match inside
+X at later starts); it stays parked, needing a stronger, unconfined verb (a candidate for the reserved colon run).
+
+### 2026-12-02 OWNER RULING — colon-lexing: agree with the three rules
+tags: core/operators/precedence core/patterns/no-go-back core/diagnostics/errors
+Asked (r150 RULING-3, GENFORM-8): (1) `?` followed by `::` lexes as the quantifier `?` then the point (a one-character
+look-ahead in the longest-first lexer; no legal program loses: nothing outside rx text begins with a single `:`, and
+inside `/…/` `(?::` stays PCRE's); (2) the extra-colon slip (`(date.month::"12")` for `(date.month: "12")`) gets no rule
+beyond the can-never-match warning, a known risk beside the dropped dot; (3) a `::` beginning an operand is a compile
+error ("nothing before the point"). His question before answering, verbatim: "So rule 1 is because our leder can't
+backtrack. Is there a legal program that could use x?:: interpreted x?: :" (answered: no, outside rx text). His words,
+verbatim: "colon-lexing: agree with three rules." Class: RULING (all three as asked).
