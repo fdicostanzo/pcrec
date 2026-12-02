@@ -15116,3 +15116,10 @@ final pattern with its conditions removed), "final pattern" keeping core/model/m
 core/diagnostics/warnings: a compile-time fact's warning fires where the compiler decides the fact, a stronger compiler
 adds firings and never changes answers, and under `warn.error` acceptance then depends on the compiler's reach (the
 manager's reading, TOLD); eval's option home and scope held behind pcrec-first-level.
+
+### 2026-12-02 MANAGER — predfix149 merged; a reading of mine corrected
+tags: lib/builtin/export core/modules/map
+predfix149 merged (r149 filed). My reading in "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern
+value", "`rx := import("rx")` then `export(rx)`", was NOT SUPPORTED as written: `export` takes a selector of NAMES,
+and bare `rx` is the map itself; SUPPORTED as `export("rx")`. WITHDRAWN as written; the re-export spelling for
+namespace-construction is `rx := import("rx")` then `export("rx")`.

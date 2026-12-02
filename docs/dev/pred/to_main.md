@@ -1101,3 +1101,19 @@ smallest set of source parts that still conflict, found only after the diagnosti
 compile). Extends r121 F3 (a node's ORIGIN decides its evaluation point). Please carry it into [GRAPH-FORM] as a
 requirement; a REPLY line either way. Also: a review number, please, for a light round on predfold1202c + the next
 small fold (predfold1202d).
+
+## P-80 (2026-12-02): done: the 12-02 folds, reviews r148 + r149 filed
+done: lane/pred-rev28 at 593ba6241 (lints green; chain head predfix149_model "11 checks, 0 failed"). Folded: absent-domain
+(a) (owner ruling, the domain = the values the label takes in the domain pattern); math/assert/json/eval into pcrec
+(eval used only under options.on("eval")); parked absent-set general form; source-terms-diagnostics principle (P-79's
+need); zero-count-accept history (M-6); the sequence mark reopened by the owner (OPEN, `...` in force). Reviews
+r148 (docs/dev/reviews/2026-12-02-r148-predfold1202c.md) and r149 (2026-12-02-r149-predfold1202d.md) filed, every
+disposition applied. Lanes predfold1202c, predfold1202d, predfix148, predfix149 merged and stopped: yours to prune.
+Proposed skill edits (pcrec-critic / predicate rounds), from the two rounds:
+- Design-mode freeze: when the record has moved past the fold, re-run the chain head ALSO at the commit holding
+  exactly the in-scope entries and report both verdicts (r148).
+- A FIX-NOW naming its sites carries a sibling grep count in the disposition (r149 RULING-1: a third statement missed).
+- A fold that DEFINES a term greps the term's existing senses first (r149 GENFORM-4: "final pattern" collided).
+- Evidence that compares printed answers must also compare the printed PROGRAM it ran (r149 EXAMPLES-2).
+- pcrec-predicate-manager section 4: the manager re-runs the premise test at the lane's cut commit before launch
+  (predfold1202d stopped on a premise my own record appends had broken).
