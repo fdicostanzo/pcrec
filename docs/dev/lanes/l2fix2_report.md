@@ -7,9 +7,10 @@ report) and this lane's R-3. Review of record: docs/dev/reviews/2026-12-01-r140-
 ## STATE AT HANDOFF
 
 - Last ruling applied: R-3 (reseed-turnoff-flag), from docs/dev/lanes/l2fix2_rulings.md (R-1, R-2, R-3 all read).
-- Code under test: 8f49e0f06 (R-3); aca6e3304 and this report's commit add docs only.
+- Code under test: 8746a4fa0 (R-3 at 8f49e0f06; then a comment fix and test pins). Later commits add test data (the
+  D3 pins, 9812c9cb5) and this report only.
 - Commit list (main..TIP), the fix-up part: 301fa25a1, e439cacb2, c0a86ab50 (lane l2fix), 8f49e0f06, aca6e3304,
-  then this report (lane l2fix2). Below them: lane/l2build (fa39cf2c7) and the l2d27 merge 009482bbb.
+  32a3f685e, fd26250a7, 8746a4fa0, 9812c9cb5, then this report (lane l2fix2). Below them: lane/l2build (fa39cf2c7) and the l2d27 merge 009482bbb.
 - abi: none (no emitted scaffolding moved; facts and stamp VALUES move only on `-fno-req-handoff`, back to main's).
 - Housekeeping: lane l2fix's last process, a `boxlock run --label l2fix-rerun` still waiting for the box (a facts
   and answer sweep of l2fix's own scratch binaries, superseded by this lane's runs), was stopped with
@@ -146,4 +147,10 @@ Results:
 
 ## CLOUD RUNS
 
-PENDING
+Dispatched as the lane's last act on 9812c9cb5 (the code of 8746a4fa0 plus the D3 pins and this report's GATES; the
+commit after it adds this section only), owner main, verdicts via queuewatch (not waited on):
+- `cloud/main/test/l2fix2-test-9812c9c`
+- `cloud/main/mech/l2fix2-mech-9812c9c`
+- `cloud/main/axes/l2fix2-axes-9812c9c`
+
+Proof: `git ls-remote origin 'refs/heads/cloud/main/*/l2fix2*'` lists all three at 9812c9cb561f7e38c37ff4d5d0f9354f215dc25b.
