@@ -17,6 +17,10 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K167 — OPEN (found by lane vlbbuild 2026-12-01, by measurement; filed by the manager; owning row [VLOOKBEHIND]) — the long zero-width doubling chains stage 2 accepts emit 2.3-9.3 MB of C that gcc cannot build in 300 s
+
+CLASS: an accepted pattern whose emitted size grows with a chain length the compiler handles linearly (a sibling of the emit-size caps, register row 6c). `()(\1\1)(\2\2)...(?<=\k)x` at k = 2000 compiles in pcrec's front end (lb-budget side A, owner 2026-12-01) but the default emit-size cap refuses it; with the caps raised, gcc does not finish within 300 s CPU. So the stated divergence ("pcrec compiles what libpcre2 refuses as too complicated") holds at the compile step, not at a built matcher. The 17 cases sit in tests/known_fail/vlb2_chain_emit_size.rxt. Fix shape: an emitted form whose size is not linear in the unrolled chain (a loop over the doubling, or a VM form), or state the divergence as "accepted, then refused by the emit-size cap". Evidence: docs/dev/lanes/vlbbuild_report.md (on lane/vlbbuild until landed).
+
 ## K166 — OPEN (found by review 2026-12-01 r129 graphform2, P1 / COMPLEXITY-5, by measurement; filed by the manager; no plan row: a bug, D203) — today's DFA attempt spends quadratic, uncharged memory on many multi-character lookarounds before the emit-size refusal
 
 CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [GRAPH-FORM] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/graph_form.md §3.11.
