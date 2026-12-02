@@ -5540,7 +5540,9 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row)
  * moments and drifting, and a node that survives a rewrite keeps its offset.
  *
  * A PRODUCER THAT FORGETS TO CALL IT yields nodes claiming BOTH engines, which
- * is the UNSOUND direction on purpose (D67 contract note 2). What catches that
+ * is the UNSOUND direction on purpose (D67 contract note 2) -- EXCEPT for an
+ * A_LOOK, whose unstamped node is a loud internal error at the engine verdict
+ * (plant S3719). What catches the rest
  * is `tests/registry/registry_check.c`'s generic tripwire — every VM_ONLY row
  * with a producer must refuse `--engine=dfa` BY NAME — not a lucky default. */
 void pcrec_ast_stamp(Ast *a, const RegRow *rw, size_t at);

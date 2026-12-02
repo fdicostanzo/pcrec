@@ -167,7 +167,8 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
  *     its `engines` mask, because a copied mask is a second home for a registry
  *     fact and because `why`'s text has to come from the row anyway.
  *   - This analysis ANDs `pcrec_ast_engines()` over the tree. An UNSTAMPED node
- *     contributes ANY_ENGINE, so a forgotten stamp fails in the UNSOUND
+ *     contributes ANY_ENGINE (an unstamped A_LOOK is the exception: a loud
+ *     internal error, plant S3719), so a forgotten stamp fails in the UNSOUND
  *     direction ON PURPOSE (D67 contract note 2): what catches it is the
  *     generic tripwire — every VM_ONLY row with a producer must refuse
  *     `--engine=dfa` BY NAME — and not a lucky default. Sabotage row S96.
