@@ -9,7 +9,8 @@ STATE: delivered. Code tip `3dfe531ad` (`8b5da50f4` plus S3684's plant text; the
 rows and make test on the trees named below; later commits are this report only).
 Rulings file `docs/dev/lanes/gfu1fix_rulings.md`: empty at every read (launch, before the gates, before this
 report): no R-n applied beyond r143's Manager rulings. U1's promise holds: no emitted, stamp or diagnostic byte moved
-(GATES). Owed: nothing local; the cloud runs in CLOUD RUNS report to the manager as CLOUD-DONE.
+(GATES).
+OWED: none (the cloud runs in CLOUD RUNS report their verdicts to the manager as CLOUD-DONE).
 
 For the manager at landing (F12, not edited here): architecture.md register row 19's status cell should read:
 
