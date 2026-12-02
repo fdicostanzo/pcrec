@@ -3437,7 +3437,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfold1128, param-reference).
 
-## core/holes/bare-condition/zero-binding — A condition on `0` bound to a name of its own
+## core/holes/bare-condition/zero-binding — A condition on `$0` bound to a name of its own
 slugs: zero-condition-binding
 rulings:
 - 2026-11-22 "cound-condition: mostly confirmed. i leave the c := (0: 5) open" (record: "2026-11-22 OWNER RULING — bound-condition: "mostly confirmed"; `c := (0: 5)` left open"); the `0` case taken out of the confirmed list by him: neither answer applied
@@ -4014,7 +4014,7 @@ history:
 - 2026-11-22 (lane preddef, export-list folded; record "2026-11-22 OWNER RULING — export-list: yes"): two bullets: one form with two targets, two name spaces (the manager's reading (a), his direction); his caveat "Agree caveat bindings used to scope labels (A.a: 8)" with the manager's wording, a reading; the caveat is class AGREEMENT (record "2026-11-22 OWNER, on the two name spaces: "Agree caveat bindings used to scope labels (A.a: 8)""), noted by review r83 D6.
 - 2026-11-22 (lane predfix83, review r83 D6, D9, D14; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the bullet until then: "Only what `.` reaches can be bound (public names)." (D9). The one-form bullet until then ended "Bindings and labels are two name spaces; the hide-label warning is where they meet." (the last clause not in the sentence he agreed to, and contradicted by the caveat bullet: D6); now marked the manager's addition. The caveat bullet until then: "His caveat, "Agree caveat bindings used to scope labels (A.a: 8)": left of `:` a path's LAST step is a label; its earlier steps are sources, each a binding's name, a macro's name or a part label; a bare single name there is a label the definition itself writes (a reading)." Now a pointer to its home, core/conditions/form (D14), and to core/modules/names.
 
-## core/modules/call-shorthand — The shorthand in a call
+## core/modules/call-shorthand — No shorthand in a call
 slugs:
 rulings:
 - 2026-11-19 "import-symbols: agree with all your statements including macro call." (record: "2026-11-19 OWNER RULING — import-symbols: the named binding list, the shorthand in a macro call, `(=) :=` for all symbols"); statement 6, `f(=x)` means `f(x = x)`

@@ -178,7 +178,7 @@ evidence:
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
 
-## lib/builtin/warn — @warn.off, @warn.error
+## lib/builtin/warn — warn.off, warn.on, warn.error
 slugs:
 rulings:
 - 2026-11-14 "I agree but warnings need names and the user must be able to disable them (wildcard?)" (record: "2026-11-14 RULING — the empty-match hazard"); control via `@` effects, `@warn.off(...)` and its reverse `@warn.error(...)` (the record)
@@ -196,7 +196,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 EFFECTS): a new piece; the selector rule stays stated in core/diagnostics/warnings, this piece is the name.
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "An effect: written after `@` only, as a statement." until then: a compile-time effect (the capture request is a match-time effect written inside an expression, core/filters/negation/effects).
 
-## lib/builtin/options — @options, @options.strict
+## lib/builtin/options — options.on, options.off
 slugs: program-options options-position options-reach-constants
 rulings:
 - 2026-11-17 "polarity-rule: warning for both. Warnings are errors given some strictness setting eg @config.strict()" (record: "2026-11-17 OWNER RULING — polarity-rule"); (2) warnings become errors under a strictness setting declared in the source
@@ -538,7 +538,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "A condition or a `peek(A)` as the test consumes nothing and then starts where the test stands; a bare pattern as the test is consumed and then continues after it.".
 - 2026-11-27 (lane predfix111, review r111 F12 (RULING-6), the manager's dispositions): the bullet until then, verbatim: "`!x` on a bare pattern x is the compile error naming `!^x` (lib/control/when-test/not).": bang-split line 4 names `~`; `!^x` is the manager's reading of the message.
 
-## lib/control/when-test/not — NOT on a bare pattern test
+## lib/control/when-test/not — `!` on a bare pattern test
 slugs: not-test
 rulings:
 - 2026-11-27 "bang-split: yes. This is clean and what I was looking for." (record: "2026-11-27 OWNER RULING — bang-split: yes"); line 4; CLOSED: `when(!x, z)` on a bare pattern is an error
@@ -711,7 +711,8 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F22 (EXAMPLES-8), the manager's dispositions): the bullet until then, verbatim: "The negated test is `~contains(x)`.": `contains(x)` is a pattern, so `~` is right; "test" is now `!`'s word (bang-split line 1).
 
-## lib/search/starts-with — startsWith
+## lib/search/starts-with — starts_with
+formerly: ?.startsWith (2026-12-01, naming-pass: snake_case, `starts_with`)
 slugs:
 rulings:
 - 2026-11-15 "Ok I agree." (record: "2026-11-14 RULINGS on rev 3's contradictions")
@@ -728,7 +729,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-22 (lane predspot, wrapper-export / transform-export folded; record "2026-11-22 OWNER RULING — transform-export: yes (a provided body that places its argument passes its labels on); and two definitions he writes: `hide`, `identity`"): ruled 2026-11-15 re-dated 2026-11-22. Statement until then: "`startsWith(s)` is the plain gap body `/(?:${s})(?s:.*)/`, no anchors of its own."
 
-## lib/search/ends-with — endsWith
+## lib/search/ends-with — ends_with
+formerly: ?.endsWith (2026-12-01, naming-pass: snake_case, `ends_with`)
 was: lib/search/ends-with/lazy-gap (2026-11-19, merged: a second present-tense definition of `endsWith` in the base; its body is a reading line here (review r60 COLD-10))
 slugs:
 rulings:
@@ -794,7 +796,8 @@ history:
 - 2026-11-19 (lane preddoc4): `anything & NOT X` written `anything & !X` (the complement is `!`; review r59 NEGATION).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 
-## lib/sets/between — between
+## lib/sets/between — range
+formerly: ?.between (2026-12-01, range-function: `range(lo, hi, step)`)
 slugs:
 rulings:
 - 2026-11-15 "for numbers there was a critic complaining that \d\d & between(1,12) would only match 10-12 and i said yes, that is correct because the \d\d means two digits." (record: "2026-11-14 RULINGS on rev 3's contradictions")
@@ -811,7 +814,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: its arguments are values compared, not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
 
-## lib/sets/prefix-in — prefix_in, suffix_in, slice_in
+## lib/sets/prefix-in — left, right, slice
+formerly: ?.prefix_in (2026-12-01, naming-pass: the filter is bare, `left`; `suffix_in`, `slice_in` likewise `right`, `slice`)
 slugs:
 rulings:
 rejected:
@@ -827,6 +831,7 @@ history:
 - 2026-11-23 (lane predfix84, review r84 A5; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "`prefix_in(n, S)` accepts a text whose first n characters are a member of S: `/${S & /(?s:.){${n}}/}(?s:.*)/`." Now the body writes the list on S, `[(=) = S]`; needs gains lib/convention/argument-labels; a bullet and the line "S's labels, through the call". The printed line `prefix_in(2, /abc|xy/)` stands (the list moves no match).
 
 ## lib/counting/some — some
+formerly: ?.some (2026-12-01, counting-family-home: `some` in `pcrec`; `none` dropped, written `!some`)
 slugs: all-question some-own
 rulings:
 - 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `some` reads the ARRAY OF SETTINGS of the name, the one outside the loop included; it REVISES this piece's "at least one pass of a loop meets the condition c" (2026-11-15)
@@ -902,7 +907,8 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`count(c)` is the number of settings in the array of c's label that meet c, a canonical numeral for the comparisons; it is refused only over the budget, naming `occurs`.".
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
 
-## lib/counting/occurs — occurs.exactly, .at_least, .at_most, .none
+## lib/counting/occurs — exactly, at_least, at_most
+formerly: occurs.exactly (2026-12-01, counting-family-home: the family lives in `pcrec`, `exactly`, `at_least`, `at_most`)
 slugs:
 rulings:
 - 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `occurs` reads the ARRAY OF SETTINGS (the record entry names lib/counting/occurs among the revised pieces)
@@ -969,7 +975,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-22 (lane predfix82, review r82 FIXIND-6; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): "Joined parts stay reachable by their labels (`c.A`)." marked stale unless join is ruled an exception. Status date 2026-11-19 to 2026-11-22.
 
-## lib/strings/left — left
+## lib/strings/left — left_of
+formerly: ?.left (2026-12-01, naming-pass: a value is `_of`, `left_of`; `left` names the set filter)
 slugs:
 rulings:
 - 2026-11-18 "left(2) is the leftmost two digits of an rx." (record: "2026-11-18 OWNER RULING — match-is-rx: the unifying idea; "Change my answers to match"")
@@ -986,7 +993,8 @@ history:
 - 2026-11-19 (lane predloop): the order bullet and its example added (class-positions).
 - 2026-11-19 (lane predasc): quantified-order. Bullet before: "Its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` keeps `\d{1,2}?`'s own answers (a reading, run)." Reading before, verbatim: "its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` equals `\d{1,2}?` itself (this lane's reading of class-positions) — SUPPORTED (predloop EXleft: 0 / 0 / 0 of 3,906 against `\d{1,2}?`; its results sorted longest first differ, 0 / 3,104 / 3,616; sabotage s14 caught)."
 
-## lib/strings/strlen — strlen
+## lib/strings/strlen — length_of
+formerly: ?.strlen (2026-12-01, naming-pass: a value is `_of`, `length_of`)
 slugs:
 rulings:
 - 2026-11-18 "illustrative: length($y) returns the length of the match." (record: "2026-11-18 OWNER, what "under construction" was about")
@@ -1000,7 +1008,8 @@ history:
 - 2026-11-18: his `length($y)`; rev 28.1: written `strlen($y)` (the draft's A26).
 - 2026-11-19 (lane preddoc3c): converted.
 
-## lib/strings/upper-start — upperStart
+## lib/strings/upper-start — upper_start
+formerly: ?.upperStart (2026-12-01, naming-pass: snake_case, `upper_start`)
 slugs:
 rulings:
 rejected:
@@ -1011,7 +1020,8 @@ history:
 - 2026-11-18: his placeholder beside `left(rx, n)` (match-is-rx).
 - 2026-11-19 (lane preddoc3c): converted.
 
-## lib/assert/assert — assert.some, assert.none, assert.same
+## lib/assert/assert — assert.nonempty, assert.empty, assert.same
+formerly: assert.some (2026-12-01, assert-family: `assert.nonempty`, `assert.empty`, `assert.same`; `assert.none` likewise)
 slugs:
 rulings:
 - 2026-11-14 "I agree with both excepting the spelling ... no alpha operators ... with, check, in ... check is not `x := ...` ... don't want to go into new grammar lightly" (record: "2026-11-14 RULINGS on docs/dev/lanes/predx_report.md §11")

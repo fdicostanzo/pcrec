@@ -546,7 +546,7 @@ defined: language
 WHOLE `xerrx` HOLDS, `er` FAILS / SEARCHED `a err b` `a err b`@0 / FIND-ALL `err err` [`err err`@0] (`contains("err")` is `(?s:.*)(?:err)(?s:.*)`)
 The last occurrence: WHOLE `a1b2` HOLDS (contains.n = `2`), `ab` FAILS / SEARCHED `x a1b2` `x a1b2`@0 / FIND-ALL `a1b2 ab` [`a1b2 ab`@0] (`contains(/(?<n>\d)/)`)
 
-### startsWith   [lib/search/starts-with]   ruled 2026-11-22
+### starts_with   [lib/search/starts-with]   ruled 2026-12-01
 `starts_with(s)` is the plain gap body `/(?:${[{*} = s]})(?s:.*)/`, no anchors of its own, passing s's labels on.
 needs: core/holes/pattern lib/convention/argument-labels
 module: ?
@@ -556,7 +556,7 @@ defined: language
 - Outside a filter it is unanchored, as any rx.
 WHOLE `errx` HOLDS, `xerr` FAILS / SEARCHED `x err!` `err!`@2 / FIND-ALL `err1 err2` [`err1 err2`@0] (`starts_with("err")` is `(?:err)(?s:.*)`)
 
-### endsWith   [lib/search/ends-with]   ruled 2026-11-22
+### ends_with   [lib/search/ends-with]   ruled 2026-12-01
 `ends_with(s)` is the plain gap body `/(?s:.*)(?:${[{*} = s]})/`, no anchors of its own, passing s's labels on.
 needs: core/holes/pattern lib/convention/argument-labels
 module: ?

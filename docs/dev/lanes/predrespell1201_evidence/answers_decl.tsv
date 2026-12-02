@@ -1,0 +1,25 @@
+# file	side	answer-text prefix	kind	note (ANSWERS1201: every base mode-line answer new or gone since 9fb6eec59; R1LOOP: the REFUTED row)
+core.md	NEW	A group question on `$0`: modes: a compile error	RESPELL	the label `0` is spelled `$0` (numeral-as-label); same answer
+core.md	GONE	A group question on `0`: modes: a compile error	RESPELL	the same line, `0` respelled `$0`
+core.md	NEW	An index on `$0`: modes: a compile error	RESPELL	the label `0` is spelled `$0`; same answer
+core.md	GONE	An index on `0`: modes: a compile error	RESPELL	the same line, `0` respelled `$0`
+core.md	NEW	  they match the whole subject number": `/\b${math.add(/\d/, 1)}\b/`	RESPELL	binary `+` respelled `math.add` inside the answer sentence; answers `10`@4 and none unchanged
+core.md	GONE	  they match the whole subject number": `/\b${\d + 1}\b/`	RESPELL	the same sentence before the respell
+core.md	NEW	- `->_` passed for a symbol	RESPELL	`_=` respelled `->_`, `n=` respelled `->n`; prose, the answers unchanged
+core.md	GONE	- `_=` passed for a symbol	RESPELL	the same sentence before the respell
+core.md	NEW	One alternative labelled: WHOLE `25` FAILS, `13` HOLDS	RENAMED	the line "The label set beside `|`" renamed and its program respelled to one labelled alternative; answers unchanged, run (P2RUN1201R)
+core.md	GONE	The label set beside `|`: WHOLE `25` FAILS, `13` HOLDS	RENAMED	now "One alternative labelled"
+core.md	GONE	A label the head did not list: modes: a compile error	REMOVED	reference lists dropped (reference-lists: drop): no list, so no unlisted label; ANSWERS CHANGED
+core.md	GONE	A list, the record's: WHOLE `1999-01-02` HOLDS	REMOVED	reference lists dropped: the program written with a list no longer parses; the same answers by `<-date` (the line "Read as itself")
+core.md	GONE	An exact count: modes: a compile error	MOVED	brace-count-underscore: `_` in an exact count is the unspecified count `{0,}`; ANSWERS CHANGED (the new line run, P2RUN1201R)
+core.md	GONE	An element with no label: modes: a compile error	MOVED	one-constructor: `{a = /x/, /y/}` is legal, labels not enforced; ANSWERS CHANGED (the new line run)
+library.md	GONE	The width unspecified: modes: a compile error	MOVED	brace-count-underscore reaches padded_to's width; ANSWERS CHANGED (the new line run)
+library.md	GONE	Its not: WHOLE `a` HOLDS, `7` FAILS	REMOVED	the peek piece deleted (zero-width-family-spelling); its answer is `!^/\d/ ... /\w/`, the lookahead piece's
+library.md	GONE	WHOLE `37` HOLDS (peek.d = `3`)	REMOVED	the peek piece deleted; `[p = ^A]` reaches the labels (the new line "Its labels through a label")
+library.md	GONE	Through the argument's name: WHOLE `3` HOLDS	REMOVED	the peek piece deleted
+library.md	GONE	Read through the call: WHOLE `37` HOLDS, `73` FAILS	REMOVED	the peek piece deleted; the same answers now "Its labels through a label" (core.md, run)
+library.md	NEW	  `contains(/^err/)` is "starts with `err`" (WHOLE, 0 of 1,365 texts differ from `starts_with("err")`)	RESPELL	`startsWith` respelled `starts_with`; the count unchanged
+library.md	GONE	  `contains(/^err/)` is "starts with `err`" (WHOLE, 0 of 1,365 texts differ from `startsWith("err")`)	RESPELL	before the respell
+parked.md	NEW	- Its run, the model's switch LOOPALT114	RESPELL	named arguments `min = 1, max = _` respelled `:=`; answers unchanged
+parked.md	GONE	- Its run, the model's switch LOOPALT114	RESPELL	before the respell
+core.md	REFUTED	A loop that can match empty	REPORTED	WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] ; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS

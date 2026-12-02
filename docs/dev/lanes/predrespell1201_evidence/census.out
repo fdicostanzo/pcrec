@@ -1,0 +1,103 @@
+# old spelling	file	before	after
+SEQ	core.md	382	6
+@effect	core.md	22	0
+options.strict	core.md	2	0
+occurs.	core.md	6	0
+peek(	core.md	1	1
+between(	core.md	2	0
+==	core.md	11	1
+pattern($	core.md	1	0
+(=)	core.md	77	7
+(=name	core.md	90	7
+name= (symbol)	core.md	114	3
+(N: group number	core.md	37	0
+startsWith/endsWith/upperStart/lengthSorted	core.md	2	0
+strlen	core.md	4	2
+prefix_in/suffix_in/slice_in	core.md	1	0
+rx parameter	core.md	214	10
+binary arithmetic	core.md	42	0
+[a = A | b = B]	core.md	2	1
+named argument NAME = in a call	core.md	19	1
+array [a, b]	core.md	12	2
+SEQ	library.md	22	0
+@effect	library.md	36	1
+options.strict	library.md	3	0
+occurs.	library.md	13	0
+peek(	library.md	9	1
+between(	library.md	8	0
+==	library.md	6	1
+pattern($	library.md	5	1
+label = "	library.md	1	0
+(=)	library.md	43	1
+name= (symbol)	library.md	8	0
+(N: group number	library.md	4	0
+startsWith/endsWith/upperStart/lengthSorted	library.md	18	2
+strlen	library.md	6	1
+prefix_in/suffix_in/slice_in	library.md	13	2
+rx parameter	library.md	23	3
+binary arithmetic	library.md	5	0
+named argument NAME = in a call	library.md	50	0
+array [a, b]	library.md	3	2
+@effect	parked.md	5	0
+(=)	parked.md	5	1
+(=name	parked.md	2	0
+name= (symbol)	parked.md	2	0
+(N: group number	parked.md	1	0
+rx parameter	parked.md	4	0
+binary arithmetic	parked.md	1	0
+named argument NAME = in a call	parked.md	3	0
+SEQ	core_details.md	177	179
+@effect	core_details.md	21	21
+options.strict	core_details.md	2	2
+occurs.	core_details.md	18	18
+peek(	core_details.md	12	37
+between(	core_details.md	6	6
+==	core_details.md	8	12
+pattern($	core_details.md	2	2
+(=)	core_details.md	103	107
+(=name	core_details.md	68	68
+name= (symbol)	core_details.md	59	59
+(N: group number	core_details.md	55	55
+startsWith/endsWith/upperStart/lengthSorted	core_details.md	7	7
+strlen	core_details.md	3	3
+prefix_in/suffix_in/slice_in	core_details.md	2	2
+rx parameter	core_details.md	243	243
+binary arithmetic	core_details.md	51	51
+[a = A | b = B]	core_details.md	7	7
+named argument NAME = in a call	core_details.md	19	19
+array [a, b]	core_details.md	18	18
+SEQ	library_details.md	15	13
+@effect	library_details.md	51	47
+options.strict	library_details.md	8	7
+occurs.	library_details.md	29	29
+peek(	library_details.md	40	15
+between(	library_details.md	11	11
+==	library_details.md	13	14
+pattern($	library_details.md	4	4
+label = "	library_details.md	1	1
+(=)	library_details.md	49	45
+name= (symbol)	library_details.md	2	2
+(N: group number	library_details.md	3	3
+startsWith/endsWith/upperStart/lengthSorted	library_details.md	22	22
+strlen	library_details.md	7	7
+prefix_in/suffix_in/slice_in	library_details.md	14	14
+rx parameter	library_details.md	51	51
+binary arithmetic	library_details.md	15	15
+named argument NAME = in a call	library_details.md	42	42
+array [a, b]	library_details.md	5	5
+SEQ	parked_details.md	8	8
+@effect	parked_details.md	17	17
+options.strict	parked_details.md	3	3
+occurs.	parked_details.md	1	1
+peek(	parked_details.md	2	2
+between(	parked_details.md	3	3
+==	parked_details.md	1	1
+(=)	parked_details.md	2	2
+(=name	parked_details.md	6	6
+name= (symbol)	parked_details.md	7	7
+(N: group number	parked_details.md	2	2
+rx parameter	parked_details.md	6	5
+binary arithmetic	parked_details.md	4	4
+named argument NAME = in a call	parked_details.md	8	8
+array [a, b]	parked_details.md	3	3
+census: base remaining {'HIS': 1, 'OLD-NAMED': 8, 'QUOTE': 24}; details files not respelled (the reasoning record); every remaining base occurrence classed
