@@ -568,18 +568,21 @@ see: core/conditions/defaults core/conditions/form/optional-entry core/condition
   `!(h: S)` = `(h ?: ~S)` only where the domain meets S, resp. its complement).
 - UNLOCK: parked default-set becomes an explicit D (its mechanism is now built). TRIGGER: its own
   (parked/ideas/default-set).
-- UNLOCK: per-part D inside `math.*`. TRIGGER: the first refusal by ability a real program meets
-  (core/conditions/form/optional-edges' compile error asking for an explicit default); that refusal's remedy, how an
-  explicit default is written inside a computed value, is not yet stated (queued for the spellings pass).
-- UNLOCK: one compile-time "values of an expression" analysis serving `?:` and the four warnings on one fact:
-  `pcrec.test.never`, `pcrec.test.always`, `pcrec.match.never` (a `label:` set alternative meeting no value) and
-  `pcrec.default.unused` (generalised, a reading: a default or `?:` on a left part that can never be absent). TRIGGER: the first of them
-  built. Its block: label-domain (docs/dev/pred/building_blocks.md).
+- UNLOCK: per-part D inside `math.*`. TRIGGER: the spellings pass stating how an explicit default is written inside
+  a computed value (queued), the remedy core/conditions/form/optional-edges' refusal by ability asks for; until then
+  that refusal's remedy, how an explicit default is written inside a computed value, is not yet stated.
+- UNLOCK: one compile-time "values of an expression" analysis whose result per label is a pair (presence, domain):
+  whether it can be absent where read, and its values. The domain serves `?:`, `pcrec.test.never`,
+  `pcrec.test.always` and `pcrec.match.never` (a `label:` set alternative meeting no value); the presence serves
+  `pcrec.default.unused` (generalised, a reading: a default or `?:` on a left part that can never be absent) and
+  `pcrec.label.unset` (a set never holds absence: core/principles/no-absence). TRIGGER: the first of them built. Its
+  block: label-domain (docs/dev/pred/building_blocks.md).
 - A QUANTIFIER (parked): an absent part stands for (Q, D), Q `some` or `every`: a default is (some, {v}), `?:`
   (some, the domain), the plain entry (some, {}); `!` maps (some, D, S) to (every, D, ~S), which is the two `!`
   qualifications without a case split (run on the domains `0` to `9`, `5` to `9` and none). "With neither D is
   empty" holds under `some` only: under `every` an empty D holds. UNLOCK: default-set's every-value form as
-  (every, D), `!` stated once. TRIGGER: default-set's own, or the first `!` over a joint or a computed value.
+  (every, D), `!` stated once. TRIGGER: default-set's own, or the first `!` identity a joint or a computed value needs (a rewrite, a printed
+  equivalence) that the per-presence case split cannot state.
 - A PROJECTION (parked): a left part f(parts) holds when some completion of its absent parts by members of their D
   puts f in S; per presence pattern that is a set over the present parts, all-absent its corner (a truth value).
   The `!` qualification is then per presence pattern: `!((a, b) ?: ("5", "3"))` and `((a, b): ~("5", "3"))` part on

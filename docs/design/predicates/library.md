@@ -186,13 +186,12 @@ No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `a
 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-ALL `ab,AB AB,Ab` [`ab,AB`@0, `AB,Ab`@6] (`/(?i)(?<x>ab),(?-i)${pattern(x)}/`)
 
 ### eval   [lib/builtin/eval]   under-construction 2026-11-19
-`eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, that only the explicit module `pcrec.eval` would provide.
+`eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, usable only under the switch `options.on("eval")`.
 module: pcrec.eval
 defined: ?
-- The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `pcrec.eval`, with
-  a budget, never by default. The name comes with `{*} := pcrec`; USING it needs `options.on("eval")`, as the `vm`
-  switch does: "on" is accepted only once its unit lands, until then a compile error naming the option (the
-  manager's reading).
+- The output would stop being self-contained (it links a pcrec runtime): with a budget, never by default. The name
+  comes with `{*} := pcrec`; USING it needs `options.on("eval")`, as the `vm` switch does: "on" is accepted only once
+  its unit lands, until then the compile error saying the unit is required, `vm`'s text (the manager's reading).
 
 ### warn.off, warn.on, warn.error   [lib/builtin/warn]   ruled 2026-12-01
 `warn.off(sel)`, `warn.on(sel)` and `warn.error(sel)` switch off, switch on, and make errors of the warnings whose names the selector `sel`, a pattern, matches whole.

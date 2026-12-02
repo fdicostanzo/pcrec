@@ -189,8 +189,9 @@ see: core/diagnostics/errors core/diagnostics/warnings
   program's SOURCE, never the lowered form", in three points.
 - (1) "ORIGIN SURVIVES EVERY REWRITE: each piece of the compiled pattern keeps where it came from (the binding, the
   line, the operation that made it: intersection, sequence, hole)"; the point goes on "sent to main as a graph-form
-  requirement (every node keeps its source origin through closure, intersection, minimisation)": a requirement on
-  main's graph form, main's to build, not a rule of this language.
+  requirement (every node keeps its source origin through closure, intersection, minimisation)". The manager's
+  reading: KEEPING the origin is main's to build, a requirement on its graph form; NAMING the origin in a message is
+  this principle's.
 - (2) "NAME THE CONFLICTING PARTS, not the result: on a combination that cannot match, the compiler searches the
   smallest set of source parts that still cannot match together and names those", the asked sketch: "line 5: A ...
   /c/ can never match / A requires the next character to be 'b' (the (?=b) in A's first side, line 2) / /c/ begins
@@ -1811,7 +1812,7 @@ One entry: WHOLE `x` FAILS, `3x` FAILS, `8x` FAILS / SEARCHED `3x x` FAILS / FIN
 Inside a group question: modes: a compile error (`/(?<h>\d);(?:(?<h>\d);)*/ & some((h ?: "7"))`: a group question takes the array, `some(@h, "7")`; for now, a reading).
 
 ### The edges of the optional entry   [core/conditions/form/optional-edges]   ruled 2026-12-01
-`?:` is legal on a joint left part and on a computed value: their absent parts may be any value their groups could match, the absent case decided once at compile time.
+`?:` is legal on a joint left part and on a computed value: their absent parts may be any value of their domains, the absent case decided once at compile time.
 needs: core/conditions/form/optional-entry
 see: core/conditions/form core/conditions/form/value-left core/values/tuples core/diagnostics/warnings
 - The absent case is decided once at compile time over the absent parts' domains (core/conditions/form/optional-entry),
@@ -1852,7 +1853,7 @@ Two digits: WHOLE `x` HOLDS, `10x` HOLDS, `05x` FAILS, `11x` FAILS / SEARCHED `0
 A read in the set: modes: a compile error for now (`/(?<a>\d)(?<h>\d)?x/ & (h ?: <$a)`: the absent case would differ between `0x` and `5x`; a reading)
 
 ### Special form or general case   [core/conditions/form/optional-general]   ruled 2026-12-02
-The optional entry is the general case: `?:` says that absent parts may be any value their group could match, on a label, a joint left part and a computed value alike.
+The optional entry is the general case: `?:` says that absent parts may be any value of their domain, on a label, a joint left part and a computed value alike.
 needs: core/conditions/form/optional-entry
 see: core/conditions/form/value-left core/conditions/form/optional-edges core/conditions/defaults parked/ideas/optional-arguments
 - The entry holds when some such value satisfies the test; for one label `(h ?: S)` is `(h = v: S)` for any v of the
@@ -1860,14 +1861,15 @@ see: core/conditions/form/value-left core/conditions/form/optional-edges core/co
   decided once at compile time (core/conditions/form/optional-edges).
 - With `?:` there is no mark on a label to generalise, so `h+` / `h*` do not arise and `(a?, b)` is not a form (the
   manager's thought (b) on optional-place).
-- "Any value their group could match" is the label's DOMAIN, ruled (absent-domain): the values it holds in some
-  match of the pattern, conditions excluded (core/conditions/form/optional-entry).
-- The pattern is the FINAL pattern of the definition holding the condition: every `&` pattern operand, `~` and
-  lookaround applied, conditions excluded (the manager's reading, told to him, from his "applying a lookaround over
-  a pattern to get the final pattern. ultimately, thats what the intersection operation is"). So a second `&`
-  operand or a `~` narrows the domain as a lookaround does, and each answers as the plain spelling
-  `/(?:(?<h>[5-9]))?x/` (the lines "A second `&` operand", "A `~` operand"). The domain is the definition's own,
-  never its use site's (core/principles/binding-fixed).
+- "Any value their group could match" (the general form as first put) is the label's DOMAIN, ruled (absent-domain):
+  the values it holds in some match of the pattern, conditions excluded (core/conditions/form/optional-entry).
+- The pattern is the DOMAIN PATTERN: the final pattern of the definition holding the condition (core/model/modes'
+  sense, conditions included) with its conditions removed, every `&` pattern operand, `~` and lookaround applied
+  (the manager's reading, told to him, from his "applying a lookaround over a pattern to get the final pattern.
+  ultimately, thats what the intersection operation is"). So a second `&` operand or a `~` narrows the domain as a
+  lookaround does, and each of the two lines answers as the plain spelling `/(?:(?<h>[5-9]))?x/` (the lines "A
+  second `&` operand", "A `~` operand"). The domain is the definition's own, never its use site's
+  (core/principles/binding-fixed).
 - A condition does not narrow the domain: `(h ?: >4)` before `(h ?: <5)` leaves it `0` to `9`, so that program holds
   on `x` where the same narrowing written in the regex never holds (the line "A narrowing written as a condition"
   against "The same labels, spelled plainly" in core/conditions/form/optional-entry); with `(h: >4)` the answers
@@ -1876,7 +1878,7 @@ see: core/conditions/form/value-left core/conditions/form/optional-edges core/co
   and inside it reaches a read after the loop with the loop's values only (core/labels/one-rule; the line "A label
   at two depths").
 - One form over a default, `?:` and the plain entry: parked/ideas/absent-set.
-A second `&` operand: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?<h>\d)?x/ & /(?:[5-9])?x/ & (h ?: <5)`: h holds `5` to `9` in the final pattern; `pcrec.test.never`)
+A second `&` operand: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?<h>\d)?x/ & /(?:[5-9])?x/ & (h ?: <5)`: h holds `5` to `9` in the domain pattern; `pcrec.test.never`)
 A `~` operand: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?<h>\d)?x/ & ~/[0-4]x/ & (h ?: <5)`, `pcrec.test.never`)
 A narrowing written as a condition: WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h ?: >4) & (h ?: <5)`)
 A label at two depths: WHOLE `3` FAILS, `3,7` FAILS / SEARCHED `3,7 4` FAILS / FIND-ALL `3 3,7` [] (`/(?<h>[0-4])(?:,(?<h>[5-9]))*/ & (h ?: <5)`: only `5` to `9` reach the read; `pcrec.test.never`)
@@ -2009,8 +2011,9 @@ needs: core/conditions/two-valued
 - A default outside the test's set reads exactly as no default at every polarity.
 - "Present and not under 5" is `(h: ~<5)`, or a default chosen outside the set: `(h = "x": ~<5)`.
 - A default's regex model is PCRE's conditional group on the label, `(?(<h>)test-h|test-v)` (a model, not the mechanism).
-- `?:` is shorthand for a default inside the set: `(h ?: <5)` answers as `(h = "0": <5)`, any value of h's domain in
-  the set serving (core/conditions/form/optional-general; the domain: core/conditions/form/optional-entry).
+- `?:` is shorthand for a default inside the set: `(h ?: S)` answers as `(h = v: S)`, v any value of h's domain in S
+  (`"0"` for `<5` on `/(?<h>\d)?x/`); with none it never holds (core/conditions/form/optional-general; the domain:
+  core/conditions/form/optional-entry).
 - The entry's own way to hold on an absent label is `?:` (core/conditions/form/optional-entry); a default written
   with it, or on `0` (never absent: core/conditions/match-so-far), can never be used: `pcrec.default.unused`.
 WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h = "x": ~<5)`)
@@ -2412,7 +2415,7 @@ see: core/holes/zero-values core/operators/bindings/unspecified
 | position | piece | several values | zero values | `_` |
 |---|---|---|---|---|
 | a pattern position (an atom, a sequence part) | core/holes/pattern | one alternation, no copies | `(?!)` (a reading) | a compile error for now (a reading) |
-| a count (a quantifier bound) | core/holes/count | one copy of the literal per combination | every copy removed (a reading) | a bound: lower 0, upper no maximum; a whole count `{${n}}` any count, `{0,}` (his ruling, brace-count-underscore) |
+| a count (a quantifier bound) | core/holes/count | one copy of the literal per combination | no combination: the literal never matches (a reading) | a bound: lower 0, upper no maximum; a whole count `{${n}}` any count, `{0,}` (his ruling, brace-count-underscore) |
 | a group name | core/holes/name | a compile error | a compile error (a reading) | through a label parameter: a label-only group is `(?:…)`, a capturing group's whole name `(…)` (each a reading); a partial name a compile error for now (a reading) |
 | a class member; a negated class; a range end | core/holes/class, core/holes/negated-class, core/holes/range-end | an alternation of the class, one per value | the never-matching rx (a reading) | a compile error for now (a reading) |
 | an option's value | core/holes/option | a compile error | a compile error | no option group, as `""` |
@@ -2434,7 +2437,7 @@ see: lib/search/anchored
 - `/xxx${/foo/}yyy/` is `/xxx(?:foo)yyy/`; a quantifier after the hole applies to the whole inserted pattern.
 - An assertion at the inserted pattern's edge crosses the border and reads its neighbours' text; one that can
   never hold beside its neighbour draws the can-never-match warning where the compiler can decide it (the manager's
-  reading: the warning names pieces known at compile time; core/diagnostics/warnings).
+  reading: the warning names pieces known at compile time; the general rule: core/diagnostics/warnings).
 - The hole and the sequence operator are one reading (pattern positions).
 - X must be an rx that can match: a filter-only rx (a complement) here is the compile error.
 - Several values, `${{a, b}}`: an ALTERNATION inside the one group, in the values' order (the lift's loop:
@@ -2472,7 +2475,7 @@ Its own flag survives: WHOLE `ab` HOLDS, `AB` FAILS, `aB` FAILS / SEARCHED `AB a
 A side that is not regular, under an explicit `i`: modes: a compile error (`/(?i)${/([a-z]+)\1/ & /[a-z]+/}/`: an `&` under an explicit `i` whose side `([a-z]+)\1` has no automaton (a text written twice, unbounded) cannot be formed into one pattern: a limitation)
 
 ### The count hole   [core/holes/count]   ruled 2026-11-23
-A count hole takes values that produce counts; several values make one copy of the literal per combination, first hole slowest, an illegal copy removed whole.
+A count hole takes values that produce counts; several values make one copy of the literal per combination, first hole slowest, the copy of an illegal combination removed whole.
 needs: core/arrays/lift
 see: lib/rx/repeat core/operators/bindings/unspecified
 by: core/principles/positions-own-rules
@@ -2602,7 +2605,7 @@ needs: core/holes/zero-values core/holes/pattern
 WHOLE `a` FAILS, `b` HOLDS / SEARCHED `ab` `b`@1 / FIND-ALL `a b ab` [`b`@2, `b`@5] (`/a${{}}|b/` is `a(?!)|b`)
 
 ### Zero values in a count hole   [core/holes/zero-values/count]   reading 2026-11-19
-In a count position zero values remove every copy: that literal never matches, with the can-never-match warning.
+In a count position zero values leave no combination: that literal never matches, with the can-never-match warning naming the empty hole.
 needs: core/holes/zero-values core/holes/count
 WHOLE `` FAILS, `b` HOLDS / SEARCHED `ab` `b`@1 / FIND-ALL `a b` [`b`@2] (`/a{${n}}/ | /b/`, n := `[]`: the literal `/a{${n}}/` never matches)
 
@@ -3596,7 +3599,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `options.on("vm")` until the VM unit lands (it says the unit is required); `options.on("eval")` likewise until its unit | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions |
+| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `options.on("vm")` until the VM unit lands (it says the unit is required); `options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3604,8 +3607,8 @@ see: core/principles/source-terms-diagnostics
 | no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
 | an import from a file that exports nothing (it names the file; the manager's reading); a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
 - UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there (core/diagnostics/under-construction).
-- Four candidates whose only ground was "probably a mistake" are warnings: an empty search, a test that can never
-  pass, a nullable hit argument, the `$x & S` form.
+- Every row's text follows core/principles/source-terms-diagnostics: it names the written parts and the operations that made them, never the lowered form (the manager's reading; the wording at build).
+- Four candidates whose only ground was "probably a mistake" are warnings: an empty search, a test that can never pass, a nullable hit argument, the `$x & S` form.
 modes: n/a (compile errors)
 
 ### The under-construction error   [core/diagnostics/under-construction]   reading 2026-11-18
@@ -3625,9 +3628,16 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
   `warn.error(/.*/)`; one matching no warning name is a compile error and a control whose selected warnings never
   fire draws `pcrec.warn.unused` (the manager's reading, lib/builtin/options/names); `warn.error(…)` makes
   the selected warnings errors.
+- Every row's text follows core/principles/source-terms-diagnostics: it names the written parts that cause it and,
+  where the cause is a narrowing (an `&` operand, a `~`, a lookaround, a `label:` set), the narrowing part (the
+  manager's reading; the wording at build).
+- A warning on a compile-time fact fires where the compiler decides the fact; one it cannot decide is not given, so a
+  stronger compiler adds firings and never changes an answer (the manager's reading; the precedent: the refusal by
+  ability, core/conditions/form/optional-edges). Under `warn.error` acceptance then depends on the compiler's reach,
+  and `pcrec.warn.unused` fires by it too (the manager's reading, told to him).
 | name (placeholder) | fires on | ground |
 |---|---|---|
-| `pcrec.test.never`, `pcrec.test.always` | a test whose outcome is fixed: one that can never pass (a test on a label no match can set included, `:` and `?:` alike); one that can never fail; at any polarity | polarity-rule |
+| `pcrec.test.never`, `pcrec.test.always` | a test whose outcome is fixed: one that can never pass (a test on a label no match can set included, `:` and `?:` alike); one that can never fail; at any polarity; it names the parts that fix the outcome, a narrowing part included (an `&` operand, a `~`, a loop's re-setting) | polarity-rule |
 | `pcrec.search.empty` | a searched program that can report an empty find; it names the written parts that can match empty | empty-search-error |
 | `pcrec.label.unset` | a label a condition names can be absent where it is read, with no default | the accepted list; core/conditions/two-valued |
 | `pcrec.default.unused` | a default that can never be used: one beside `?:`, one on `$0`; `?:` on `$0` | default-unused; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
@@ -3636,7 +3646,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
 | `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := import(…)` (a reading, core/operators/statements) | name resolution |
-| `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, a literal whose count holes' every combination of values is illegal (it names the holes and values), a hole of zero values or all members removed (pattern, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
+| `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, a literal whose count holes' every combination of values is illegal (it names the holes and values), a hole of zero values or all members removed (pattern, count, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |
 | `pcrec.test.consumes` | a bare pattern as the test of `when` | core/diagnostics/consuming-test |
