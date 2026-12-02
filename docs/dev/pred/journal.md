@@ -1683,3 +1683,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
   GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.
 - 2026-12-02 main merged P-78 clean; branch synced with main.
+
+2026-12-02 absent-domain RULED (a) by the owner (record entry "2026-12-02 OWNER RULING — absent-domain"); folded
+directly (core.md domain bullet Ruled; core_details rulings item, readings line, history line); pred_doc_lint green.
+Evidence: predfix142_model now 13 checks, 2 failed (SUCC142, DOMAIN142): DOMAIN142 "sentence missing: The DOMAIN (the
+manager's reading, put t" (the fold changed that sentence), CITES141 in the chain (1 RULING entry to cite: this one).
+Both reds are this fold's text moves; the successor declaration goes to the next fold lane (predfold1202c), launched next.

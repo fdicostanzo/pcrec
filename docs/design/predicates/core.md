@@ -1763,7 +1763,7 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
 - It is the general form (core/conditions/form/optional-general): `(h ?: <5)` answers as `(h = "0": <5)`; where h's
   domain meets S nowhere it can never hold, `pcrec.test.never` (the line "No value of the group in the set"). Joint
   and value: core/conditions/form/optional-edges; a group question takes no entry (lib/counting/some).
-- The DOMAIN (the manager's reading, put to him as absent-domain): the values the label holds in some match of the
+- Ruled (absent-domain): the DOMAIN is the values the label holds in some match of the
   pattern, conditions excluded, not its group read alone; a label of several groups, the values it holds at the read;
   a label no match can set has none. So a group narrowed by its context answers as its plain spelling (read alone,
   `\d` would meet `<5`: the lines "A group narrowed by its context", "The same labels, spelled plainly").

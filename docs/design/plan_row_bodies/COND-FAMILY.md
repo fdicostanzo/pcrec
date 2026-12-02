@@ -14950,3 +14950,17 @@ ruled rules): `export("_x")` selects no exportable name, the selector compile er
 no arithmetic is the intersection case (decidable); `math`, `assert`, `json` live in `pcrec` as `rx` does
 (default-imports (a)), folded next. QUEUED for the spellings pass: how an explicit default is written inside a computed
 value (`math.add(...)`).
+
+### 2026-12-02 OWNER RULING — absent-domain: (a), the values the label really takes in the pattern
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Asked (r142 GENFORM-1): under optional-general's "absent parts may be any value their group could match", is the
+domain (a) the values the label holds in some match of the pattern, conditions excluded (the manager's leaning), or
+(b) the group read alone? Example run (python3 -I re, hand translation, scratch absent_domain_run.py):
+`/(?:(?<h>\d)(?<=[5-9]))?x/ & (h ?: <5)`: (b) WHOLE `x` holds; SEARCHED `7x x` `x`@1; FIND-ALL `7x 3x x` [`x`@1,
+`x`@4, `x`@6]; (a) fails / no match / []; `/(?:(?<h>[5-9]))?x/` fails everywhere under both. His words, verbatim:
+"absent domain: set (a). this is part of the functionality we need to build. applying a lookaround over a pattern to
+get the final pattern. ultimately, thats what the intersection operation is." Class: RULING ((a)); OBSERVATION (the
+domain is computed by applying the lookarounds to the pattern, i.e. the intersection operation; building_blocks.md
+already carries it: "the set manipulation" row, D196 addendum 2, lookarounds lowered to intersections). Settles r142
+EXAMPLES-3 by the same rule (the manager's reading): an absent `\d\d` number takes only the values the label holds, so
+`00`..`09` count only as text the label can hold, read by the number-domain sentence.
