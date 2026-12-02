@@ -105,6 +105,27 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [DFA-MIN-FAST] B1 — the partition-refinement primitive (src/ir/partition.c)
+# against its contract clauses (a)-(e) on literals and against a pair-table
+# reference written from the DEFINITION of the coarsest stable partition
+# (docs/design/min_fast.md §B1). Sabotage S3663 (labels ignored) and S3665
+# (canonical numbering by highest element) red here. See the check's header.
+# ---------------------------------------------------------------------------
+BINP="$WORKDIR/partition_check"
+if ! unit_build "$BINP" "$SCRIPT_DIR/partition_check.c"; then
+    echo "core: FAILED TO BUILD partition_check.c" >&2
+    exit 1
+fi
+OUTP="$WORKDIR/partition_check.out"
+"$BINP" 2>&1 | tee "$OUTP"
+binp_rc="${PIPESTATUS[0]}"
+if [ "$binp_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTP")" -ge 14 ]; then
+    ok "partition_check: $(grep -c '^PASS' "$OUTP") sub-checks green"
+else
+    bad "partition_check: rc $binp_rc, $(grep -c '^PASS' "$OUTP") passed (floor 14), $(grep -c '^FAIL' "$OUTP") failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [REVW.2] wave 2, EP2 step 10 / lens 1 X8 — `pcrec_sb_stampf`/`pcrec_sb_stampwf`/
 # `pcrec_sb_stamp_str`, the artifact-stamp primitives. UNLIKE `pcrec_sb_fragf` above,
 # every byte these write lands in the emitted `.c`, so the four byte-identity

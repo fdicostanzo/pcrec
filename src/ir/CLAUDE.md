@@ -25,6 +25,7 @@ AST -> priority Thompson NFA (nfa.c) -> DFA via priority subset construction (df
 ## Files
 
 - nfa.c — Thompson NFA construction; reverse compile (D7), `pcrec_nfa_wrap_unanchored`, iterative CAT/ALT spine flattening (R1 R-2), prefix trie for flat alternations (trie_build/trie_key; reverse mode factors suffixes), `A_CALL` splice.
+- partition.c — [DFA-MIN-FAST] PR-1, THE partition-refinement primitive ([VL08]/[Val12]): a refinable partition over caller storage (mark/split/refine_by/canon) and `pcrec_refine_coarsest`, the coarsest partition stable under a labelled PARTIAL function, allocating from the caller's Scope. Contract (a)-(e) in its header (all-marked block does not split, nonempty cords, idempotent mark, tie rule, lowest-element numbering); `tests/core/partition_check.c`; S3663-S3665. Callers today: `src/opt/minimize.c`; `refine_by` joins at [REFINE-BY-PRIM]. No `malloc(`-family text in it, comments included (tests/resource Section 0).
 - dfa.c — priority subset construction, byte equivalence classes, closure walk, EOL/end variants, per-engine state caps (R1 A-3), `PCREC_MAX_SUBSET_ELEMS` charge in `intern()`; the machine-level empty tests `pcrec_dfa_accepts_nowhere` / `pcrec_dfa_pair_matches_nothing` ([NEVER-MATCH]: the empty LOCATE row's and the `never_matches` fact's one derivation).
 
 ## Pointers

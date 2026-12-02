@@ -1862,7 +1862,7 @@ see the FIXED marker above.
 
 ---
 
-## K58 — INFRASTRUCTURE, deferred (2026-09-16, sixty-sixth session, filed from the sixty-fifth session's Linux merge-battery verdict): the resource/codegen size-cap checks' 45s CPU budget has ~11s of headroom on a QUIET box and NONE under battery load
+## K58 — CLOSED with K25 (lane minbuild, 2026-12-01: the cells it names now cost under 0.2 s of CPU against a 10 s K7_CPU) — INFRASTRUCTURE, deferred (2026-09-16, sixty-sixth session, filed from the sixty-fifth session's Linux merge-battery verdict): the resource/codegen size-cap checks' 45s CPU budget has ~11s of headroom on a QUIET box and NONE under battery load
 
 Filed 2026-09-16 from `dev_journal.md`'s 2026-09-15 evening "sixty-fifth
 session CLOSE" entry: `battery_20260915_152035` (ubuntubudu,
@@ -4306,7 +4306,16 @@ head-to-head, the sweep tables and the reproduction recipe), alongside the
 bisect lane's k24_bisect_note.md that the fix answers.
 
 
-## K25 — OPEN, found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
+## K25 — FIXED at [DFA-MIN-FAST] B2 (lane minbuild, 2026-12-01), found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
+
+**FIXED.** `pcrec_minimize_dfa` now runs on the n log n partition-refinement
+primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/min_fast.md),
+byte-identical output (emit_sweep movers 0). `[a-z]{0,30000}` and
+`(?:a|b){1,31000}` under `--engine=dfa` went from 20.8 s / ~14 s of CPU to
+about 0.05 s; tests/resource Section 1d now asserts them under 1 s of CPU
+(sabotage S3664, the larger-half plant, is its reach proof), and K7_CPU came
+back down from 45 s to 10 s as its comment asked. Numbers:
+docs/dev/lanes/minbuild_report.md. The text below is the original record.
 
 DFA MINIMIZATION, not construction, is what a long-chain pattern spends its
 compile time on, and its cost is quadratic in the state count with nothing

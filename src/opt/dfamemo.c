@@ -149,10 +149,12 @@ void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     const long long before = cx->subset_elems;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, root, optional);
     if (d->overflowed) return;   /* not minimized, and not memoized */
-    /* [UCP] U3 an island machine is not minimized: minimize.c's partition
-     * refinement reads byte classes only, and an island state's character
-     * cells are columns it does not know (ucp_design.md §3.1 GEN-3, a
-     * follow-up). Unminimized is the same language, more states. */
+    /* [UCP] U3 an island machine is not minimized: minimize.c builds its
+     * transition labels from the byte classes only, and an island state's
+     * character cells are columns it does not read (ucp_design.md §3.1
+     * GEN-3, a follow-up: the primitive takes any label count, but
+     * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
+     * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
     if (!m) return;
 
