@@ -15288,3 +15288,14 @@ beyond the can-never-match warning, a known risk beside the dropped dot; (3) a `
 error ("nothing before the point"). His question before answering, verbatim: "So rule 1 is because our leder can't
 backtrack. Is there a legal program that could use x?:: interpreted x?: :" (answered: no, outside rx text). His words,
 verbatim: "colon-lexing: agree with three rules." Class: RULING (all three as asked).
+
+### 2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)"
+tags: core/patterns/no-go-back parked/ideas/atomic
+His words, verbatim: "From your example, it seems like what we're missing is the (*fail)". Class: DISCUSSION. The
+manager's answer, run (libpcre2 via ctypes, no-auto-possess + no-start-optimize, FIND-ALL on `say "hello world" now`):
+`!^""` is `(?!)` = PCRE's `(*FAIL)`, already in the language; global point with `(*FAIL)` or `(?!)`: [`say`, `now`];
+confined (a called subroutine) with either: [`say`, `hello`, `world`, `now`]: the fail is present, the REACH differs.
+Proposed reframing (an IDEA, not asked): "skip and fail" is a SEARCH-level rule, "wherever X matches, step over it;
+never start a match inside X", e.g. `skip_over(X, Y)` (a placeholder), beside the search modes, needing no unconfined
+point. Offered: park it with the trigger "the first program that must find something except inside strings, comments
+or tags", or discuss its shape now.
