@@ -4433,8 +4433,8 @@ struct Ctx {
     /* [VLOOKBEHIND] stage 2 THE GROUP TABLE (`PcrecGroupTab`, declared with
      * the width entries), or NULL when the pattern has neither a call nor a
      * deferred lookbehind. WRITER: `pcrec_callgraph_build`, the only one.
-     * READERS, through the accessor `pcrec_group_table`: `pcrec_postresolve`,
-     * the judging walk (src/parse/mod_lookaround.c) and the lookbehind
+     * READERS, through the accessor `pcrec_group_table`: the judging walk
+     * (src/parse/mod_lookaround.c, at `pcrec_postresolve`) and the lookbehind
      * entries (src/opt/mrl.c, by parameter). */
     const PcrecGroupTab *grouptab;
     /* [VLOOKBEHIND] stage 2: how many lookbehind bodies the parser is inside
@@ -6628,6 +6628,9 @@ bool        pcrec_callgraph_spliced(const struct CallGraph *cg, int i);
  * (K127's `pcrec_callgraph_lookbehind_recurses` retired into that walk.) */
 const PcrecGroupTab *pcrec_group_table(const Ctx *cx);
 const Ast  *pcrec_group_root(const PcrecGroupTab *tab, int g);
+/* The table's highest group number (0 for a NULL table): the size of a
+ * per-group array a reader keys by group number (r146 STRUCTURE-8). */
+int         pcrec_group_count(const PcrecGroupTab *tab);
 
 /* src/parse/mod_uprops.c — module `unicode-props` (MOD-0.6 phase 2). No
  * producer: `\p`/`\P` always REFUSE, but with a REFINED, load-bearing-offset
@@ -8518,21 +8521,23 @@ long long pcrec_wclamp_mul(long long a, long long b);   /* src/opt/mrl.c */
  * `pcrec_group_root` only, never this layout) and the lookbehind entries
  * below (src/opt/mrl.c, which read the columns).
  *
- * Its columns: the OPAQUE columns `minw` and `cwmax` over the call targets
- * (references opaque; published onto `A_CALL` nodes for the global readers)
- * and the FOLLOWED column `lo`/`hi`/`hs` over the rows a deferred
+ * Its columns: the FOLLOWED column `lo`/`hi`/`hs` over the rows a deferred
  * lookbehind's width path reaches (references and calls followed; published
  * nowhere). A followed value is a BOUND ENCODING of its own: a finite value
  * clamps at `PCREC_W_UNBOUNDED - 1` and `PCREC_W_UNBOUNDED` means unbounded
  * (src/facts/facts.h [BOUND-ENCODINGS]). `row[g]`: g is a row of the
- * followed column; `settled[g]`: its values are final. */
+ * followed column; `settled[g]`: its values are final. The OPAQUE columns
+ * `minw` and `cwmax` over the call targets (references opaque) are computed
+ * by the same loop but LIVE ON THE SITES, published onto each `A_CALL`
+ * (`u.call.minw`/`u.call.cwmax`) for their readers; the table holds no copy
+ * (r146 STRUCTURE-3: a copy nobody read, and its arena zero for a
+ * non-target was the unsound `cwmax` direction). */
 struct PcrecGroupTab {
     int          ncap;
     const Ast  **root;      /* region root by group number (the A_CAP; 0: the tree) */
     unsigned char *row;     /* followed-column membership */
     unsigned char *settled; /* followed values final */
     long long   *lo, *hi, *hs;   /* the followed column, characters */
-    long long   *minw, *cwmax;   /* the opaque columns (call targets only) */
 };
 
 /* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES: a branch's least length

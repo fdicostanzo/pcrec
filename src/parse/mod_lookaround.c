@@ -736,8 +736,8 @@ static bool lj_dupname(struct LbJudge *j, const Ast *x)
 {
     Ctx *cx = j->cx;
     const PcrecGroupTab *tab = j->tab;
-    const int ncap = tab ? tab->ncap : 0;
-    unsigned char *seen = pcrec_arena_alloc(&cx->arena, (size_t)ncap + 1);
+    unsigned char *seen = pcrec_arena_alloc(&cx->arena,
+                                            (size_t)pcrec_group_count(tab) + 1);
     const Ast **stk = NULL;
     int ns = 0, cs = 0;
     lj_vpush(cx, &stk, &ns, &cs, x->l);
@@ -755,7 +755,7 @@ static bool lj_dupname(struct LbJudge *j, const Ast *x)
         case A_CALL: {
             const int g = a->u.call.target;
             const Ast *r = pcrec_group_root(tab, g);
-            if (r && g >= 0 && g <= ncap && !seen[g]) { seen[g] = 1; lj_vpush(cx, &stk, &ns, &cs, r); }
+            if (r && !seen[g]) { seen[g] = 1; lj_vpush(cx, &stk, &ns, &cs, r); }
             continue;
         }
         case A_LOOK:

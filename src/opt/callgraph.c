@@ -278,7 +278,7 @@ static void cg_bind(void *ud, const Ast *a)
  *     saturating a followed component is exact"). THAT ARGUMENT HAS TWO
  *     DEPENDENCIES, and this file is one of their readers: (D1) every edge
  *     of the followed column is an edge of the judging walk
- *     (src/parse/mod_lookaround.c, `lb_judge`) — `cg_wedges` below must
+ *     (src/parse/mod_lookaround.c, `lj_walk`) — `cg_wedges` below must
  *     follow no edge the walk does not; (D2) every row lies in the edge
  *     closure of some deferred lookbehind's body, and the walk judges every
  *     deferred lookbehind. A change that breaks either breaks the shortcut.
@@ -1043,8 +1043,6 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
     tab->lo    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->lo);
     tab->hi    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->hi);
     tab->hs    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->hs);
-    tab->minw  = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->minw);
-    tab->cwmax = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->cwmax);
     cx->grouptab = tab;
 
     if (sc.ncall > 0) {
@@ -1165,10 +1163,6 @@ void pcrec_callgraph_build(Ctx *cx, Ast *root)
                          "maximum-width", &o };
             cg_loop(&l);
         }
-        for (int i = 0; i < n; i++) {
-            tab->minw[cg->target[i]]  = mv[i];
-            tab->cwmax[cg->target[i]] = xv[i];
-        }
     }
 
     /* ---- THE FOLLOWED COLUMN, only when a lookbehind waits for it. */
@@ -1187,6 +1181,12 @@ const PcrecGroupTab *pcrec_group_table(const Ctx *cx)
 const Ast *pcrec_group_root(const PcrecGroupTab *tab, int g)
 {
     return (tab && g >= 0 && g <= tab->ncap) ? tab->root[g] : NULL;
+}
+
+/* The table's highest group number, or 0 for a NULL table. */
+int pcrec_group_count(const PcrecGroupTab *tab)
+{
+    return tab ? tab->ncap : 0;
 }
 
 /* Target count, or 0 for a NULL graph (a call-free pattern). */

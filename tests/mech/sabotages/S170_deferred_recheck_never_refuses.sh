@@ -34,6 +34,11 @@
 # every refusal the deferred walk makes is accepted with zero widths (the
 # refused lookbehind and the walk resumed), so a recursive or unbounded callee
 # inside a lookbehind COMPILES.
+# RE-ANCHORED 2026-12-02 (lane vlbfix, review r146 STRUCTURE-6): the postresolve
+# judge is now `pcrec_lookaround_judge_pending`, the one pending driver's
+# final-tree ask. Same plant: each refused lookbehind gets zero widths and the
+# driver runs again (each round judges one more, so it ends), so a recursive
+# or unbounded callee inside a lookbehind COMPILES.
 SAB_ID="S170-deferred-recheck-never-refuses"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
@@ -41,13 +46,10 @@ SAB_HARNESS_TARGET="tests/recursion/inlookaround.rxt"
 SAB_DESC='the deferred judge walks each lookbehind and then accepts it whatever it found, with zero widths, so a recursive or unbounded callee inside a lookbehind COMPILES instead of being refused'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/recursion/inlookaround.rxt 3 FAIL cases (49 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='    const LbRefusal r = lj_walk(j, a);
+SAB_BEFORE='    const LbRefusal r = lj_judge_pending(cx, root, true);
     if (r.x) pcrec_ctx_fail(cx, r.x->u.look.at, "%s", r.msg);'
-SAB_AFTER='    LbRefusal r = lj_walk(j, a);
+SAB_AFTER='    LbRefusal r = lj_judge_pending(cx, root, true);
     while (r.x) {   /* SABOTAGE S170: the deferred judge never refuses */
         r.x->u.look.widths = pcrec_arena_alloc(&cx->arena, (size_t)r.x->u.look.nbranch * sizeof(LookWidth));
-        j->nfr = 0;
-        memset(j->onpath, 0, (size_t)j->n);
-        if (!pcrec_lookaround_width_pending(a)) break;
-        r = lj_walk(j, a);
+        r = lj_judge_pending(cx, root, true);
     }'
