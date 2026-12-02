@@ -118,7 +118,7 @@ modes: n/a (parked: not in the language)
 Every place a program stands as a (text, mode) row with a column for what crosses its boundary; taken up as core/model/places.
 see: core/model/places
 Trigger: the owner unparks **whole-text**; a second nested place gains conditions (a positive lookahead's labels, a
-  `records` item with `!`); the per-place prose drifts again.
+  `file.records` item with `!`); the per-place prose drifts again.
 Source: the ideas file item 16 (its whole text in the details entry); a review's general-form note, filed by the manager.
 modes: n/a (parked: the idea; its first cut is the core piece)
 
@@ -145,7 +145,7 @@ Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### Capability opt-ins declared in the source   [parked/ideas/capability-optins]   parked 2026-11-19
-Opt-ins declared in the source (`options.on(…)`, a placeholder) for capabilities outside plain regex.
+Opt-ins declared in the source (`sys.options.on(…)`, a placeholder) for capabilities outside plain regex.
 Trigger: the atomic discussion (item 19), or the first build step that has to say how an opt-in is given.
 Source: the ideas file item 20 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
@@ -167,10 +167,10 @@ modes: n/a (parked: the idea; the core piece is the table)
 
 ### One severity-by-selector table for the warning controls   [parked/ideas/severity-table]   parked 2026-11-19
 One table of severity by selector for the three warning controls.
-Trigger: the next design step on warnings or on `options.on` (item 20), or any build of one of the three controls,
+Trigger: the next design step on warnings or on `sys.options.on` (item 20), or any build of one of the three controls,
   whichever comes first.
 Source: the ideas file item 23 (its whole text in the details entry).
-- Its trigger has fired: the program options (lib/builtin/options) were a design step on `options.on`. The table is
+- Its trigger has fired: the program options (lib/builtin/options) were a design step on `sys.options.on`. The table is
   not made; its general form, one table of the file settings (what each governs, its reach, whether it crosses an
   import or a hole, its strength), is planned, this table its warning column.
 modes: n/a (parked: not in the language)
@@ -195,7 +195,7 @@ Source: the ideas file item 25 (its whole text in the details entry).
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
   binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
   name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
-  import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
+  sys.import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
 
@@ -245,7 +245,7 @@ see: core/labels/export/named-list core/operators/bindings/reference lib/convent
 - Unlocks, each with its trigger: `checked` and his named-list purpose (a date-shaped argument) get one spelling,
   placed and declared (the answer to reference-example-checked); macro-types' meaning (ii) closes as "the interface is
   a binding's export set" (macro-types next asked); the head's list against the place's list, settled once (the call
-  carries no mark: core/operators/bindings/reference-call) (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
+  carries no mark: core/operators/bindings/reference-call) (the spelling step); `date.weekday_of` written as a user macro (the planned natives defined).
 modes: n/a (parked: not in the language)
 
 ### A label pre-defined as a symbol   [parked/ideas/label-symbol]   parked 2026-11-23
@@ -372,7 +372,7 @@ Source: the ideas file item 35 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### `limited(x, n)`: a length limit as a macro   [parked/ideas/limited]   parked 2026-11-19
-`limited(x, n)` (a placeholder name): a length limit as a macro, composed with `padded` (his proposal).
+`limited(x, n)` (a placeholder name): a length limit as a macro, composed with `text.padded` (his proposal).
 see: lib/modifiers/limited
 Trigger: the library's macro list being specified; not before (his direction: no deep dives into one macro).
 Source: the ideas file item 36 (its whole text in the details entry).
@@ -533,7 +533,7 @@ see: lib/builtin/options/restrictions parked/ideas/capability-optins
 - The manager's readings, each to test: candidate search and prematch on a GPU DFA with the finalizer in main memory using the VM; answers unchanged while the earlier sections only NARROW candidates; whether his sections map onto pcrec's own locate/finish split is unchecked (main's).
 - An unlock (a proposal, not a ruling): with settings as named values over a selector, a section is a name PREFIX
   (`search.vm`, a placeholder), so a per-section restriction is an ordinary option the ANY-pattern selector already
-  picks (`options.off(/.*\.vm/)`); reach becomes one column of the settings table (parked/ideas/severity-table).
+  picks (`sys.options.off(/.*\.vm/)`); reach becomes one column of the settings table (parked/ideas/severity-table).
 modes: n/a (parked: not in the language)
 
 ### A restriction per definition   [parked/ideas/restriction-per-definition]   parked 2026-12-01
@@ -541,7 +541,7 @@ A definition, a library piece for instance, declares its own restriction ("needs
 Trigger: the first library element whose needs the importer should see declared rather than discover at its compile error.
 Source: restriction-targets, the manager's reading (3), "per-definition restrictions ... remain a later question" (the details entry).
 see: lib/builtin/options/restrictions lib/builtin/import
-- An unlock (a proposal, not a ruling): a library file's own `options.on("vm")` (a library keeps its own options),
+- An unlock (a proposal, not a ruling): a library file's own `sys.options.on("vm")` (a library keeps its own options),
   read as a DECLARATION met with the importer's restrictions rather than a widening, is this piece, seen at the
   import line; it needs only the settings table's cross-import cell, "meet; the refusal names the declaration".
 modes: n/a (parked: not in the language)

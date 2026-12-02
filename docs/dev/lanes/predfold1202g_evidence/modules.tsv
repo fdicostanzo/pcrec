@@ -1,0 +1,63 @@
+# predfold1202g: every library piece's module, by pcrec-first-level (tag<TAB>module<TAB>source)
+# source: TABLE = the asked table ("first level ...", `sys`, the families, `rx`/`math`/`assert` as today);
+#         READING = the manager's reading by the criterion (a name the table did not place, or a piece that is no name)
+lib/convention/argument-labels	pcrec	READING: a convention of every provided body, no name of its own; the tree's root
+lib/builtin/enumerate	pcrec	READING: enumerate, not placed; used inside patterns and holes (`.index`, delimiters), no family
+lib/builtin/enumerate/class-value	pcrec	READING: a part of enumerate's order
+lib/builtin/import	pcrec.sys	TABLE
+lib/builtin/import/filter	pcrec.sys	TABLE: import's own argument
+lib/builtin/export	pcrec.sys	TABLE
+lib/builtin/return	pcrec	TABLE
+lib/builtin/pattern	pcrec	TABLE
+lib/builtin/eval	pcrec.sys	TABLE
+lib/builtin/warn	pcrec.sys	TABLE
+lib/builtin/options	pcrec.sys	TABLE
+lib/builtin/options/names	pcrec.sys	TABLE: options' names; `everything` in it is first level (READING)
+lib/builtin/options/restrictions	pcrec.sys	TABLE: restrictions are options
+lib/modifiers/padded	pcrec.text	TABLE
+lib/modifiers/padded-to	pcrec.text	TABLE
+lib/modifiers/quoted	pcrec.text	TABLE
+lib/modifiers/any-case	pcrec	TABLE
+lib/modifiers/limited	pcrec	READING: limited, not placed; a length limit, kin of the first-level `length`
+lib/modifiers/length	pcrec	TABLE
+lib/modifiers/month-numbered	pcrec.date	TABLE
+lib/control/when	pcrec	TABLE
+lib/control/when-test	pcrec	TABLE: when's test
+lib/control/when-test/not	pcrec	TABLE: when's test
+lib/control/atomic	pcrec	TABLE
+lib/search/occurrences	pcrec	TABLE
+lib/search/hits	pcrec	TABLE
+lib/search/contains	pcrec	TABLE
+lib/search/starts-with	pcrec	TABLE
+lib/search/ends-with	pcrec	TABLE
+lib/search/anchored	pcrec	TABLE
+lib/search/within	pcrec	TABLE
+lib/sets/anything	pcrec	TABLE
+lib/sets/range	pcrec	TABLE
+lib/sets/left	pcrec	TABLE
+lib/counting/some	pcrec	TABLE
+lib/counting/count	pcrec	TABLE
+lib/counting/exactly	pcrec	TABLE
+lib/counting/every	pcrec	TABLE
+lib/math/arithmetic	pcrec.math	TABLE
+lib/strings/join	pcrec	TABLE
+lib/strings/left	pcrec	READING: left_of, not placed; kin of the first-level `left` and `length_of`
+lib/strings/length-of	pcrec	TABLE
+lib/strings/upper-start	pcrec.text	TABLE
+lib/assert/assert	pcrec.assert	TABLE
+lib/assert/each	pcrec.assert	TABLE
+lib/records/records	pcrec.file	TABLE
+lib/records/list-of	pcrec	READING: list_of, not placed; a separated list is what ordinary patterns write, kin of `join`
+lib/records/param	pcrec	READING: param, not placed; `sys` is ruled at five names and no family holds caller inputs
+lib/records/file-text	pcrec.file	TABLE
+lib/records/any-order	pcrec	TABLE
+lib/records/file-literals	pcrec.file	TABLE
+lib/rx/classes	pcrec.rx	TABLE
+lib/rx/repeat	pcrec.rx	TABLE
+lib/structural/capture	pcrec	TABLE
+lib/structural/capture/in-set	pcrec	TABLE: capture's
+lib/structural/capture/add-on	pcrec	TABLE: capture's
+lib/structural/each	pcrec	READING: each, each_group, where, where_group, not placed; compile-time array tools beside the first-level sort, unique
+lib/structural/sort	pcrec	TABLE
+lib/json/members	pcrec.json	TABLE
+lib/planned/standard	pcrec.date	TABLE: days, weekday_of, days_in; luhn in the same piece is pcrec.text (the piece says so)

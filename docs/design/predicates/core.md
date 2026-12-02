@@ -280,7 +280,7 @@ by: core/principles/operand-world
 | a part label `[x = A]` | A in place | as the place it stands in | as A's place | core/labels/paths |
 | an `occurrences` argument; a hit list | its stretch; the hit list atomic | can match | yes; the hit list no | lib/search/occurrences |
 | the test of a conditional | at the conditional's point | a test | no for a lookahead | lib/control/when-test |
-| a `records` item | a compile-time find-all | can match, condition-free | no | lib/records/records |
+| a `file.records` item | a compile-time find-all | can match, condition-free | no | lib/records/records |
 - A place with no row here is not a place a program or a part can stand in.
 modes: n/a (the table of places; each place's piece has its example)
 
@@ -486,8 +486,10 @@ needs: core/patterns/sequence core/patterns/atomic
   `A :: B & C` is `(A :: B) & C` (the manager's reading).
 - Not atomic: an atomic part is not re-entered from outside, while the search still retries its own start; this
   point gives up every path through the text before it, so a search's next start is the point itself.
-- It changes a WHOLE answer too, where a path before the point would have let the rest match: `/a|ab/ :: "c"`
-  fails on `abc`, which `/a|ab/ .. "c"` holds.
+- It changes a WHOLE answer too: it also forbids going back INTO A's own choices, his "don't go back into A", as
+  well as resuming after the point, so where another path through A would have let the rest match it fails.
+  `/a|ab/ :: "c"` fails on `abc` (`a|ab` cannot retry as `ab`), which `/a|ab/ .. "c"` holds (the two lines "Into
+  A's choices").
 - A run of three or more colons is reserved, a compile error, for a stronger verb (the manager's reading).
 - It does not by itself push a program onto the VM: the search restarts at the point (the manager's reading,
   core/principles/all-dfa; not tested here).
@@ -495,6 +497,8 @@ see: core/conditions/in-sequence parked/ideas/atomic core/conditions/form/option
 WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@4 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ :: (h ?: <5)`)
 Without it: WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`)
 Before alternatives: WHOLE `abc` FAILS, `ac` HOLDS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `abc ac abc` [`ac`@4] (`/a|ab/ :: "c"`)
+Into A's choices: WHOLE `abc` FAILS / SEARCHED `xabc` FAILS / FIND-ALL `abc abc` [] (`/a|ab/ :: "c"`)
+Into A's choices, without it: WHOLE `abc` HOLDS / SEARCHED `xabc` `abc`@1 / FIND-ALL `abc abc` [`abc`@0, `abc`@4] (`/a|ab/ .. "c"`)
 
 ### Lookaround   [core/patterns/lookaround]   ruled 2026-11-18
 Labels set inside a lookahead are visible after it, read by the usual label rules, as in PCRE.
@@ -2259,7 +2263,7 @@ see: lib/modifiers/padded parked/ideas/class-base
 - Canonical: no leading zeros (`0` itself is one), no sign or point unless the literal writes them.
 - A member outside the domain is removed at compile time and yields nothing at match time (the position fails).
 - Every arithmetic result is the canonical numeral, whatever the width of what was read (`math.sub(10, 1)` is `9`);
-  padding is the writer's request, through `padded`.
+  padding is the writer's request, through `text.padded`.
 - Numbers over another ordered set of symbols (a base given by a class) are an idea (parked/ideas/class-base).
 WHOLE `0099-100` FAILS / SEARCHED `0099-100 2025-2026` `2025-2026`@9 / FIND-ALL `0099-100 2025-2026 0100-101` [`2025-2026`@9] (`/(?<y>\d{4})-${math.add($y, 1)}/`)
 
@@ -2274,7 +2278,7 @@ see: lib/sets/range lib/modifiers/padded core/operators/precedence
 - A bare numeral is its TEXT: `5`, `"5"` and `/5/` are the same one-string rx; there is no `==` (a one-number set is
   `5`); an inclusive range is `range(lo, hi)` (lib/sets/range).
 - The set holds CANONICAL numerals of any width (the `\d+` shape, no leading zero): `/\d+/ & <20` rejects `020`;
-  padded text is compared through `padded(…)`, a visible modifier on the filter.
+  padded text is compared through `text.padded(…)`, a visible modifier on the filter.
 - `>` and `>=` are infinite sets: they filter and are never enumerated (a reading).
 - `<256` and `<"256"` are the same comparison (a numeral is its text); `2.5` exact decimal and other radixes are the
   draft's readings, not ruled; a more sophisticated number is written as a string (`"-6"`).
@@ -2298,7 +2302,7 @@ see: core/modules/positional parked/ideas/first-rest
 - Two orders, both legal: `>= (9, 30)` compares the whole tuple in DICTIONARY ORDER (the first components, then the
   next only where every earlier one is equal; each component read by its literal, in its literal's domain);
   `(>= 9, >= 30)` compares each part on its own. `10:15` is in the first and not the second.
-- A modifier around a set of tuples acts on every part: `padded(>= (9, 30))` reads h and m both padded; a per-part
+- A modifier around a set of tuples acts on every part: `text.padded(>= (9, 30))` reads h and m both padded; a per-part
   modifier is parked (parked/ideas/partial-transforms).
 - Taking ONE tuple apart (`{a, b} := lo`) is open (core/modules/positional); a first/rest walk (a tuple's first
   part and the rest, recursively) is parked (parked/ideas/first-rest).
@@ -2490,7 +2494,7 @@ needs: core/holes/pattern core/filters/and core/filters/complement
 see: core/holes/flags core/holes/flags/in-filter core/holes/and-in-hole core/operators/bindings lib/modifiers/any-case core/filters/operand-context
 - His words: "resolve-then-insert: yes.", on the five lines as asked: "1. A macro's pattern argument and a hole's expression each resolve to one pattern in their own environment, and that pattern is sent or placed. 2. An explicit `i` around the place applies to that pattern: PCRE's rule where it is regex text, and widening by case where it is the result of `&` or `~`. A flag the pattern writes for itself still wins." (line 3, on the rule it replaces: the details entry) "4. Where an operation cannot yield a pattern, it is a compile error naming the limitation. 5. `any_case(rx) := /(?i:${[(=) = rx]})/` is the definition, and the native is dropped."
 - His principle, one rule for macros and holes: "The rules I'm talking about are true for macros as well as holes. A macro taking a pattern argument resolves to a pattern and that pattern is sent to the macro. A hole is the same. If the pattern can't be placed in the hole (eg a complement pattern) then that's an error."; his model: "A is a single regex when it gets to Bs scope." and macros "more like functions with local scope"; the hole: "Whatever expression is in the hole is resolved in the current environment (for I that's program options) and then the resulting regex is inserted into the hole".
-- Its own environment: each literal of the expression under its own file's defaults, a flag it writes winning (core/holes/flags); an argument in the caller's definition (core/operators/bindings). A binding resolves where it is WRITTEN, under the options of the file it is written in as they stand there (core/principles/one-scope): a program file opening `options.on("case-insensitive")` writes `/id-${C}/`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing; on `id-BLAH` it FAILS (the line "Bound in a library" in core/holes/flags/in-filter); C bound in the program file below its options statement HOLDS.
+- Its own environment: each literal of the expression under its own file's defaults, a flag it writes winning (core/holes/flags); an argument in the caller's definition (core/operators/bindings). A binding resolves where it is WRITTEN, under the options of the file it is written in as they stand there (core/principles/one-scope): a program file opening `sys.options.on("case-insensitive")` writes `/id-${C}/`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing; on `id-BLAH` it FAILS (the line "Bound in a library" in core/holes/flags/in-filter); C bound in the program file below its options statement HOLDS.
 - Regex text keeps PCRE's rule under the explicit `i`, lookarounds included: `(?i)` over an inserted `/x(?!ab)../` refuses `xab`, as PCRE would (told with the ruling; the line "Regex text").
 - The result of `&` or `~` is widened by case: a text holds iff some re-casing of it is a member of the resolved result (the manager's reading of "widening by case", run by brute force over re-casings). So `/[a-z]x/ & /[A-Z]x/`, nothing, stays nothing under `i`; and a complement is resolved as written: "The exclusion is resolved case-sensitively and the widening brings it back. To exclude it in every case, the writer puts the flag inside the complement." (told with the ruling; the lines "A complement" and "The flag inside the complement").
 - The named exception to core/principles/meaning-not-spelling, his "case-flag-by-spelling: yes": operators you
@@ -2668,7 +2672,7 @@ needs: core/values/reads core/values/one-type core/values/number-domain core/arr
 - An UNSET read is the regex that matches nothing: an alternative beside it survives, an optional around it is
   skipped, text after it or arithmetic on it fails that path.
 - `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text.
-- A number's text is the canonical numeral; padding is the explicit `padded(…)` wrap.
+- A number's text is the canonical numeral; padding is the explicit `text.padded(…)` wrap.
 - In a loop the read is where the hole is written: after its group the current pass's, before it the previous.
 - The array form `${@y}` is not defined: written today it is a compile error.
 - A read in another position: core/holes/value/other-positions.
@@ -2701,7 +2705,7 @@ see: core/holes/same-name lib/builtin/options core/holes/resolve
 - A weak value does not propagate: not through a hole, not across an import. A pattern that needs `m` or `s` writes
   it, or its file sets it as a program option (the lines "An `s` the inserted literal does not write").
 - This holds for a direct literal and for a binding alike, at any depth. A binding of the SAME file inserted in a
-  hole of that file has the same defaults, so nothing visible changes there, where no `options.on` statement stands
+  hole of that file has the same defaults, so nothing visible changes there, where no `sys.options.on` statement stands
   between the binding and the hole (the manager's reading (e)); one may stand there, applying from the statement
   on (a reading following the ruled program-options, lib/builtin/options; the line "Mid-file").
 - The inserted literal is parsed alone: its comments, its `\Q`, its group numbers and its recursion are its own.
@@ -2717,8 +2721,8 @@ see: core/holes/same-name lib/builtin/options core/holes/resolve
   (core/holes/flags/in-filter). Every explicit flag at a place is category 2: a first build refuses it as under
   construction.
 WHOLE `id-BLAH` HOLDS, `ID-blah` HOLDS / SEARCHED `x ID-BLAH` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-blah` [`id-blah`@0, `ID-BLAH`@8, `Id-blah`@16] (`/(?i)id-${/blah/}/`)
-A library word under a weakly insensitive program: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` FAILS / SEARCHED `x ID-ABC id-abc` `id-abc`@9 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `Id-ab`@12] (`/id-${word}/` in a program file opening `options.on("case-insensitive")`, word := `/[a-z]+/` in a library file that sets nothing)
-The program writes the flag: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` HOLDS / SEARCHED `x ID-ABC id-abc` `ID-ABC`@2 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `ID-AB`@6, `Id-ab`@12] (`/(?i)id-${word}/` in a program file opening `options.on("case-insensitive")`, word := `/[a-z]+/` in a library file that sets nothing)
+A library word under a weakly insensitive program: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` FAILS / SEARCHED `x ID-ABC id-abc` `id-abc`@9 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `Id-ab`@12] (`/id-${word}/` in a program file opening `sys.options.on("case-insensitive")`, word := `/[a-z]+/` in a library file that sets nothing)
+The program writes the flag: WHOLE `id-abc` HOLDS, `ID-abc` HOLDS, `ID-ABC` HOLDS / SEARCHED `x ID-ABC id-abc` `ID-ABC`@2 / FIND-ALL `id-ab ID-AB Id-ab` [`id-ab`@0, `ID-AB`@6, `Id-ab`@12] (`/(?i)id-${word}/` in a program file opening `sys.options.on("case-insensitive")`, word := `/[a-z]+/` in a library file that sets nothing)
 An `s` the inserted literal does not write: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-ALL `a\nb axb ayb` [`axb`@4, `ayb`@8] (`/(?s)a${dot}b/`, dot := `/./`)
 Written in the inserted literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb ayb` [`a\nb`@0, `axb`@4, `ayb`@8] (`/(?s)a${dot}b/`, dot := `/(?s)./`)
 
@@ -2745,9 +2749,9 @@ see: core/holes/and-in-hole
   free".
 WHOLE `ID-BLAH` HOLDS, `id-blah` HOLDS / SEARCHED `x ID-BLAH id-blah` `ID-BLAH`@2 / FIND-ALL `id-blah ID-BLAH Id-Blah` [`id-blah`@0, `ID-BLAH`@8, `Id-Blah`@16] (`/(?i)id-${/[a-z]+/ & /b.*/}/`)
 WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-ax Ax` FAILS / FIND-ALL `ax AX 7x` [] (`/(?i)${C}/`, C := `/[a-z]x/ & /[A-Z]x/`; `C` as a program: WHOLE `ax` FAILS, `AX` FAILS): resolved, nothing; widened, nothing
-Bound in a library: WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16] (`/id-${C}/` in a program file opening `options.on("case-insensitive")`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing)
-Written in the hole: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${/[a-z]+/ & /b.*/}/` in a program file opening `options.on("case-insensitive")`)
-Bound below the options: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${C}/` in a program file opening `options.on("case-insensitive")`, C := `/[a-z]+/ & /b.*/` bound in that file below it)
+Bound in a library: WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16] (`/id-${C}/` in a program file opening `sys.options.on("case-insensitive")`, C := `/[a-z]+/ & /b.*/` in a library file that sets nothing)
+Written in the hole: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${/[a-z]+/ & /b.*/}/` in a program file opening `sys.options.on("case-insensitive")`)
+Bound below the options: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16] (`/id-${C}/` in a program file opening `sys.options.on("case-insensitive")`, C := `/[a-z]+/ & /b.*/` bound in that file below it)
 Either side fixed: WHOLE `ab` HOLDS, `aB` HOLDS, `Ab` FAILS, `AB` FAILS / SEARCHED `AB Ab aB` `aB`@6 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6] (`/(?i)${/ab/ & /(?-i)a./}/`)
 Its class free: WHOLE `aB` HOLDS, `AB` FAILS / SEARCHED `AB aB` `aB`@3 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6] (`/(?i)${/(?-i)a./ & /ab/}/`)
 
@@ -2868,7 +2872,7 @@ see: core/conditions/pass-start-read core/values/computed-labels lib/counting/co
   bound alone (`late := >5`, used `(h: late)`): it names no label; a binding whose body USES a pattern that
   holds the label (`length`'s body uses `chars`; the line "A binding that holds its label"), by core/labels/export.
 - The refused definitions are written in place: pass-start-read's test in its hole, `(math.add($a, $b): <10)`,
-  `(count(@d, "7"): 2)`, `length`'s `(count(@chars.ch, /(?s:.)/): S)`, `month_numbered`'s
+  `(count(@d, "7"): 2)`, `length`'s `(count(@chars.ch, /(?s:.)/): S)`, `date.month_numbered`'s
   `(months.mname.index: S)`.
 - The general form (a reading, the manager's, in the shape of his words "has no target"): every label a binding's
   body names has its target in that binding, so a SET that reads a label, `lim := <math.sub(10, $b)`, bound alone is the
@@ -3193,7 +3197,7 @@ see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-
 - His words: "param-reference: yes all four."; line 3 as asked: "3. **Enforced at the call.** The argument must be a name of something the caller has placed: a label, or a binding as the caller used it. Each listed label is read there, by the caller's own path rules, at the point of the call. A pattern written in place, a missing label, a name used twice, or a read before the match is an error at the call."
 - Line 3 AMENDED 2026-11-28 in its one clause "a name used twice", his words: "reference-placed-twice: last placement." and his principle on the manager's sentence: ""so there is one rule for a read whichever way it is spelled" that is the right way to look at it.": a reference argument naming something the caller placed twice reads the last placement written before the call, as a plain read does (core/labels/flow); the rest of line 3 stands (the line "A name used twice").
 - His question, his words: "Wednesday June 12, 1994 Could you use it to match the Wednesday via day of the week. My guess is no because the date follows the Wednesday". Written after both are matched, as a filter over the whole pattern, it is legal (the line "His example, as a filter"); written at the weekday's own spot, before the date, it is the error "a read before the match" (the manager's reading of "at the point of the call", RUN).
-- `weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head (a reference list) is his placeholder example of a declared reference, the lists now dropped; the native is planned over three values (lib/planned/standard), the shape the program calls.
+- `date.weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head (a reference list) is his placeholder example of a declared reference, the lists now dropped; the native is planned over three values (lib/planned/standard), the shape the program calls.
 - The frozen draft's worked example has the same shape: the test stands after the whole pattern, joined by `&`.
 - His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `<-date` (reference lists are dropped).
 - His words: "reference-forms: agree with lean and sentence"; THE SENTENCE: "a reference argument is anything a plain read could name at that point." The three lines as asked: "1. **A path is a reference.** `small(d.year)` sends the label the path reaches, by the caller's ordinary path rules. A path that is an error as a read is the same error here. 2. **A reference can be passed on.** Inside `R2`, the parameter `n` stands for the caller's label, so `big(n)` sends that same label one call further. Wrappers around wrappers are the library's normal shape. 3. **A symbol's name is a label.** After `S(x=)`, the caller's `x` is a label like one it wrote itself, so `big(x)` is legal. If the symbol was declined there is no name to send." (the lines "A path", "Passed on", "A symbol's name" and their two error twins).
@@ -3201,8 +3205,8 @@ see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-
 - Still open, with its trigger (the details entry): a name both sides of `&` set, sent as a reference. The manager's derivation: a plain-read body gets the ambiguous-reference error and a group-question body is legal (`/(?<h>\d)\d/ & /\d(?<h>\d)/ & anyone(h)`, anyone(<-n) := `some(@n, "1")`: `12` holds, `33` fails), the error reported at the call. THE SENTENCE read literally gives the opposite: no plain read can name `h` there, so the CALL is the error whatever the body reads.
 - OPEN (index-as-reference): whether a caller may send one setting, `twice(A) & anysmall(@A.d[2])`, anysmall(<-n) := `some(@n, < 5)`, since an index is a legal plain read: `n` that setting (`7,3` holds, `3,7` fails), `n` the label `A.d` (`3,7` holds too), or a compile error, a reference naming a label (line 5; the evidence engine's answer).
 - Each error of line 3 is a line below, the last three for `<-date`.
-His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12, 1994`@25 / FIND-ALL `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` [`Sunday June 12, 1994`@25, `Wednesday June 15, 1994`@47] (`wdname .. " " .. mdy & day_named(wdname, mdy)`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: weekday_of($d.year, $d.month, $d.day))`)
-At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) .. " " .. mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: weekday_of($d.year, $d.month, $d.day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
+His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12, 1994`@25 / FIND-ALL `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` [`Sunday June 12, 1994`@25, `Wednesday June 15, 1994`@47] (`wdname .. " " .. mdy & day_named(wdname, mdy)`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: date.weekday_of($d.year, $d.month, $d.day))`)
+At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) .. " " .. mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: date.weekday_of($d.year, $d.month, $d.day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
 A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-date) := `(date.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
 A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-date) := `(date.year: < 2100)`: `yr` exports no `year`, which the body's path `date.year` reads)
 A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate .. " " .. isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`): the second date's `year`, the last placement
@@ -3277,7 +3281,7 @@ see: lib/rx/repeat lib/modifiers/padded lib/modifiers/padded-to core/operators/b
   parameter, never a later one."
   "4. Unset and the underscore are different. An argument left unset takes its default. The underscore does not
   take the default; it means "not written", by the rule you just ruled."
-- So `rx.repeat` has one head (lib/rx/repeat) and `padded`'s width form is a name of its own
+- So `rx.repeat` has one head (lib/rx/repeat) and `text.padded`'s width form is a name of its own
   (lib/modifiers/padded-to).
 - A parameter filled twice, or named with a name the head does not have, is a compile error (the manager's
   reading (a), run); a default naming a later parameter is a compile error at the definition (a reading of "never a
@@ -3349,24 +3353,23 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   bare result expression: a final pattern is stated by the effect `return(A)` (his placeholder name), at most once
   (the manager's reading). A hole RETURNS its final expression; a hole with no result is a compile error (his "the
   warning here would be a hole with no result"; an error by the manager's reading: nothing to insert).
-- An EFFECT is a call standing alone as a statement (`options.on(…)`, `warn.off(…)`, `export(…)`, `return(…)`,
+- An EFFECT is a call standing alone as a statement (`sys.options.on(…)`, `sys.warn.off(…)`, `sys.export(…)`, `return(…)`,
   `assert.same(…)`); a bare expression standing alone that is not an effect call is a compile error ("unused
   pattern: bind it or return it"). Whether a standing call is an effect is decided by what its name is. A
   match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
-- Every provided name lives in the standard module `pcrec` (his ruling for the counting family; the rx parts as
-  `pcrec.rx`, told under default-imports, and `pcrec.math`, `pcrec.assert`, `pcrec.json`, `pcrec.eval` likewise, settled by the
-  manager; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
-  `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
-  `pcrec.some(…)`, `pcrec.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
+- Every provided name lives in the standard module `pcrec`, a short first level with `sys` and the families one
+  level down (his ruling pcrec-first-level, core/modules/default-set); `pcrec` is the one predeclared name and nothing else is bare:
+  `{*} := pcrec` at the top of a program gives the first level bare, and without it a program writes
+  `pcrec.some(…)`, `pcrec.sys.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
   or `pcrec.NAME`); a binding that hides a label
   draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label. Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
-  binding of the same name, and for binding names on a library adding one under `{*} := import(…)`
+  binding of the same name, and for binding names on a library adding one under `{*} := sys.import(…)`
   (core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
   a problem of a label from a binding reference hiding another binding").
 - A binding that mentions a match label is match-dependent: legal only where a pattern in it holds the label, an
@@ -3380,7 +3383,7 @@ modes: n/a (the program's shape; no matching involved)
 
 ## Modules   [core/modules]
 
-A module is reached by `import` and described by its map interface. Every spelling in this section is a
+A module is reached by `sys.import` and described by its map interface. Every spelling in this section is a
 placeholder (core/spellings/placeholders).
 
 ### A module is a map   [core/modules/map]   ruled 2026-12-01
@@ -3398,7 +3401,7 @@ see: core/modules/map/access core/values/metadata core/labels/export parked/idea
   reads the alternative `a`, `.index` its position: core/values/metadata).
 - `.` has one meaning: a field of the map interface of the thing on its left (a label, a module member, metadata).
   Only what `.` reaches is reachable from outside: the names the thing exports, by the `_` rule and default-export
-  (core/labels/export); on an imported file, what its `export(…)` selects (core/modules/export).
+  (core/labels/export); on an imported file, what its `sys.export(…)` selects (core/modules/export).
 - `[k]` indexes by kind: on a pattern (here a bound one) it selects among its alternatives (`m[1]`); a label's
   settings are an array, read `@h`, so the second setting is `@h[2]`; a bare `h[2]` on a label is a compile error
   naming `@h[2]` (core/labels/labels-vs-captures/array-vs-passes).
@@ -3436,7 +3439,7 @@ A member the map lacks: modes: a compile error (`m.z`, m := `{a = /x/, b = /y/}`
 `{l := left, right} := X` binds `l` to `X.left` and `right` to `X.right`, on any map; inside the list a bare name means itself, and a list may nest.
 needs: core/modules/map
 - The name LEFT of `:=` is the name being defined; the member is on the right. It is sugar: no new meaning beyond
-  `:=` and `.`, so a rename for a clash is `{wd := weekday} := import("dates")`.
+  `:=` and `.`, so a rename for a clash is `{wd := weekday} := sys.import("dates")`.
 - NESTING is pure sugar (ruled, low priority: fold now, build later): inside a binding list, `{…} := m` takes the
   member m apart the same way. `{*, {*} := rx} := pcrec` is the two lines `{*} := pcrec` then `{*} := rx`; both
   bring `range` (pcrec's numeric `range(lo, hi, step)` and `rx.range` for characters), so it is the two-spreads
@@ -3467,7 +3470,7 @@ needs: core/modules/binding-list
   `_ := range` (core/modules/leave-out) or a rename (ruled, nested-binding-list).
 - A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error (a
   reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
-- "Every member" is every member `.` reaches: on an imported file, what its `export(…)` selects (core/modules/export;
+- "Every member" is every member `.` reaches: on an imported file, what its `sys.export(…)` selects (core/modules/export;
   a reading). The hide-label rule fires per name, so a name a library adds
   later can start a warning in a program that used `{*}` (a reading).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
@@ -3480,37 +3483,56 @@ needs: core/modules/all-symbols
 modes: n/a (no matching involved)
 
 ### Conflicts between files   [core/modules/conflicts]   ruled 2026-11-19
-A member name carried by two files of one `{*} := import(…)` is a compile error; such files are imported in separate bindings.
+A member name carried by two files of one `{*} := sys.import(…)` is a compile error; such files are imported in separate bindings.
 needs: core/modules/all-symbols
 see: lib/builtin/import
 - Separate bindings bring a shared name twice, the two-spreads compile error (core/modules/all-symbols), unless
   explicit entries handle it: `_ := year` or a rename in one of them (nested-binding-list (2), applied here by the
   predicate manager).
-- The same compile error in the one-name form, `m := import("a"|"b")` (a reading).
+- The same compile error in the one-name form, `m := sys.import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   ruled 2026-12-01
-The standard names live in the module `pcrec`, the one predeclared name; `{*} := pcrec` at the top of a program gives them bare, an ordinary line of the `{*}` form.
+### The default-imported set   [core/modules/default-set]   ruled 2026-12-02
+The standard names live in `pcrec`, the one predeclared name: a short first level, `sys` and a few families one level down; `{*} := pcrec` at the top of a program gives the first level bare.
 needs: core/modules/all-symbols
-see: core/operators/statements
+see: core/operators/statements lib/builtin/eval
 - That it is an ordinary line of the `{*}` form, no special mechanism: ruled; that `pcrec` is the one predeclared
-  name and nothing else is bare: ruled (core/modules/default-set/members); that `pcrec` holds every provided name:
-  the manager's reading (core/operators/statements).
-- No library piece carries `default: yes`: no provided name is imported without the line.
-- Every example in these documents assumes `{*} := pcrec` first and calls provided names bare.
+  name and nothing else is bare: ruled (core/modules/default-set/members).
+- His words: "pcrec-first-level: adopt", on the criterion as asked: "first level = what ordinary conditions and
+  patterns use in many programs", and its table (below, as asked). One level of families, never deeper; a family
+  only with several members; `export` under `sys` with `import`.
+| where | names |
+|---|---|
+| first level | `some every count exactly at_least at_most`, `range`, `pattern`, `when`, `within`, `contains`, `starts_with`, `ends_with`, `length`, `length_of`, `left`, `right`, `slice`, `join`, `sort`, `unique`, `occurrences`, `hits`, `anchored`, `anything`, `any_case`, `any_order`, `atomic`, `capture`, `return`, plus the sub-namespace names below |
+| as today | `rx`, `math`, `assert` |
+| `sys` | `import`, `export`, `options`, `warn`, `eval` |
+| family `date` | `days`, `weekday_of`, `days_in`, `month_numbered` |
+| family `json` | its members (`json.row`, `json.string`) |
+| family `file` | `file_text`, `file_literals`, `records` |
+| family `text` | `quoted`, `padded`, `padded_to`, `upper_start`, `luhn` |
+- Under the line a first-level name is bare and the rest go through their sub-namespace: `some(…)`,
+  `sys.options.on(…)`, `date.weekday_of(…)`, `text.padded(…)`, `rx.digit`. `{*} := pcrec.sys` gives the control
+  names bare (`options.on(…)`, `export(…)`); a family the same way (`{*} := pcrec.date`).
+- The family memberships, and the names the table did not place, are the manager's reading, by the criterion:
+  `enumerate`, `each`, `each_group`, `where`, `where_group`, `list_of`, `left_of`, `limited`, `param` and
+  `everything` (his `pcrec.everything`) at the first level; every library piece names its module (`module:`).
+- `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
-  to his "pcrec.rx ?", told under default-imports). `math`, `assert` and `json` live there the same way
-  (`pcrec.math.add`, `math.add` under the line; settled by the manager from default-imports (a)). So does `eval`
-  (`pcrec.eval`, settled by the manager the same way).
+  to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
+- No library piece carries `default: yes`: no provided name is imported without the line.
+- Every example in these documents assumes `{*} := pcrec` first and calls the first level bare.
 modes: n/a (no matching involved)
 
-### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01
-No provided name is reached bare without the `{*} := pcrec` line: nothing is bare except `pcrec` itself.
+### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-02
+No provided name is reached bare without the `{*} := pcrec` line; with it, the first level and the sub-namespace names are bare, nothing deeper.
 needs: core/modules/default-set
-- Without the line a program writes `pcrec.some(…)`, `pcrec.options.on(…)`; no piece carries `default: yes`.
+- Without the line a program writes `pcrec.some(…)`, `pcrec.sys.options.on(…)`; no piece carries `default: yes`.
 - A standard name written bare without the line is a compile error naming it and suggesting `{*} := pcrec` or
   `pcrec.NAME` (`/(?<h>\d+):${some(…)}/ & (h: <5)` with no import line names `some`).
+- The members are the table's (core/modules/default-set): under the line `some` is bare, `options` is not; a name
+  one level down written bare (`options.on(…)` under `{*} := pcrec` only) is the same compile error, its
+  suggestion naming the full spelling, `sys.options.on` (the manager's reading).
 modes: n/a (no matching involved)
 
 ### A positional binding   [core/modules/positional]   open tuple-parts 2026-11-19
@@ -3531,21 +3553,21 @@ see: parked/ideas/first-rest
 modes: n/a (no matching involved)
 
 ### Export   [core/modules/export]   ruled 2026-12-01
-A library file exports only what an explicit `pcrec.export(sel)` selects among its names, a `_` name never; a file with no export exports nothing.
+A library file exports only what an explicit `pcrec.sys.export(sel)` selects among its names, a `_` name never; a file with no export exports nothing.
 needs: core/modules/map
 see: lib/builtin/export
-- Ruled: the choice is an explicit call, `pcrec.export(sel)` (`export(sel)` under `{*} := pcrec`);
-  `pcrec.export(pcrec.everything)` exports every name; a name
+- Ruled: the choice is an explicit call, `pcrec.sys.export(sel)` (`sys.export(sel)` under `{*} := pcrec`);
+  `pcrec.sys.export(pcrec.everything)` exports every name; a name
   beginning with `_` is removed from any export AUTOMATICALLY, even when the selector matches it.
 - The selector is a pattern matched whole over the file's names (the manager's reading, lib/builtin/export); one that
-  selects no exportable name (`export("_x")`: only `_` names) is the selector's compile error (settled by the
+  selects no exportable name (`sys.export("_x")`: only `_` names) is the selector's compile error (settled by the
   manager from the ruled rules).
 - What `.` reaches on an imported file is what it exports: never a `_` name (core/labels/export), and of the rest
   only the selected ones (a reading).
-- A file with no `export(…)` exports nothing; that is no error of its own, and importing from it is a compile error
+- A file with no `sys.export(…)` exports nothing; that is no error of its own, and importing from it is a compile error
   naming the file (the manager's reading).
 - The expected library shape is his: helper bindings with chosen labels, then one binding that encapsulates them
-  (`jsonl`); that it is exported alone by `export("jsonl")`, the documents' worked example, is the manager's reading;
+  (`jsonl`); that it is exported alone by `sys.export("jsonl")`, the documents' worked example, is the manager's reading;
   the helpers need no `_` (lib/builtin/export).
 modes: n/a (no matching involved)
 
@@ -3553,15 +3575,15 @@ modes: n/a (no matching involved)
 A standard library of provided modules for what users often match (dates, IP addresses, e-mail, ...) is a follow-up after the base: content, not mechanism.
 needs: core/modules/map
 see: core/modules/naming
-- Its members are modules reached by `import`; names the worked examples (the frozen draft §12) call and nothing
-  defines yet (`days`, `weekday_of`, `days_in`, `luhn`) are its planned content.
+- Its members are modules reached by `sys.import`; names the worked examples (the frozen draft §12) call and nothing
+  defines yet (`date.days`, `date.weekday_of`, `date.days_in`, `text.luhn`) are its planned content.
 - BLESSED CALLOUTS: a member may be emitted C code (pure, bounded, total, oracle-tested) that declares a regular
   twin where one exists, the compiler choosing the automaton or the compiler-emitted callout, never a callout
   written in rx text (a lean, its own plan row).
 modes: n/a (no matching involved)
 
 ### Names of provided transforms   [core/modules/naming]   ruled 2026-11-15
-A provided transform is named for what it does to the FILTER, not to the subject: `padded`, `anchored`, `occurrences`, never `unpad`, `trim` or `search`.
+A provided transform is named for what it does to the FILTER, not to the subject: `text.padded`, `anchored`, `occurrences`, never `unpad`, `trim` or `search`.
 needs: core/modules/map
 see: lib/modifiers/padded lib/search/anchored lib/search/occurrences
 - A transform changes what a filter accepts; it never rewrites the subject. A name that reads as an operation on
@@ -3636,12 +3658,12 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `options.on("vm")` until the VM unit lands (it says the unit is required); `options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
-| no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
+| no file matched by `sys.import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
 | an import from a file that exports nothing (it names the file; the manager's reading); a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
 - UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there (core/diagnostics/under-construction).
 - Every row's text follows core/principles/source-terms-diagnostics: it names the written parts and the operations that made them, never the lowered form (the manager's reading; the wording at build).
@@ -3661,16 +3683,16 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 - NAMES: the compiler's carry the prefix `pcrec.`; a library's are named by its path (`compare.width.variable_width`).
   Every name below is a placeholder, one order: `pcrec.<subject>.<state>`; the names and wordings are the
   manager's call, not yet made. A selector names warnings as strings or patterns (lib/builtin/warn).
-- A SELECTOR is a set of names written as an rx, matched whole: `warn.off(/compare\.width\..*/)`,
-  `warn.error(/.*/)`; one matching no warning name is a compile error and a control whose selected warnings never
-  fire draws `pcrec.warn.unused` (the manager's reading, lib/builtin/options/names); `warn.error(…)` makes
+- A SELECTOR is a set of names written as an rx, matched whole: `sys.warn.off(/compare\.width\..*/)`,
+  `sys.warn.error(/.*/)`; one matching no warning name is a compile error and a control whose selected warnings never
+  fire draws `pcrec.warn.unused` (the manager's reading, lib/builtin/options/names); `sys.warn.error(…)` makes
   the selected warnings errors.
 - Every row's text follows core/principles/source-terms-diagnostics: it names the written parts that cause it and,
   where the cause is a narrowing (an `&` operand, a `~`, a lookaround, a `label:` set), the narrowing part (the
   manager's reading; the wording at build).
 - A warning on a compile-time fact fires where the compiler decides the fact; one it cannot decide is not given, so a
   stronger compiler adds firings and never changes an answer (the manager's reading; the precedent: the refusal by
-  ability, core/conditions/form/optional-edges). Under `warn.error` acceptance then depends on the compiler's reach,
+  ability, core/conditions/form/optional-edges). Under `sys.warn.error` acceptance then depends on the compiler's reach,
   and `pcrec.warn.unused` fires by it too (the manager's reading, told to him).
 | name (placeholder) | fires on | ground |
 |---|---|---|
@@ -3682,7 +3704,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.anchor.whole` | an explicit anchor that provably sits at the edge of a filter role's stretch, named where it is written (in a macro body: there, and the call that placed it) | anchor-warn-scope; core/filters/and |
 | `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
-| `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := import(…)` (a reading, core/operators/statements) | name resolution |
+| `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := sys.import(…)` (a reading, core/operators/statements) | name resolution |
 | `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, a literal whose count holes' every combination of values is illegal (it names the holes and values), a hole of zero values or all members removed (pattern, count, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |
@@ -3743,13 +3765,13 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the condition's parentheses (`($0: rx.digit)`) | core/spellings/condition-parentheses |
 | the ANY-TEXT pattern (`anything`); a constant for the never-matching rx | lib/sets/anything, parked/ideas/never-constant |
 | the EXPLICIT PRODUCT (`cartesian(…)`), if adopted | parked/ideas/cartesian |
-| the STRING FUNCTIONS (`left_of`, `length_of`, `upper_start`, ruled: snake_case, a value `_of`) and `left`/`right`/`slice`; `join` | lib/strings/left, lib/strings/length-of, lib/strings/upper-start, lib/sets/left, lib/strings/join; the rule: core/values/functions |
-| `padded`'s pad parameter; `padded_to` (the name, the manager's) and its width | lib/modifiers/padded, lib/modifiers/padded-to |
+| the STRING FUNCTIONS (`left_of`, `length_of`, `text.upper_start`, ruled: snake_case, a value `_of`) and `left`/`right`/`slice`; `join` | lib/strings/left, lib/strings/length-of, lib/strings/upper-start, lib/sets/left, lib/strings/join; the rule: core/values/functions |
+| `text.padded`'s pad parameter; `text.padded_to` (the name, the manager's) and its width | lib/modifiers/padded, lib/modifiers/padded-to |
 | the LABEL-ONLY group (his `(?<:x>foo)`) | core/labels/label-only-group |
-| STRICTNESS (`warn.error(…)`, ruled: the one control); the suppression form (`warn.off(…)`, ruled) | lib/builtin/options/names, lib/builtin/warn, core/diagnostics/warnings, parked/ideas/capability-optins |
-| the PROGRAM OPTIONS statement (`options.on(…)`/`options.off(…)` with named options, ruled); whether it may appear more than once | lib/builtin/options, core/patterns/flags |
+| STRICTNESS (`sys.warn.error(…)`, ruled: the one control); the suppression form (`sys.warn.off(…)`, ruled) | lib/builtin/options/names, lib/builtin/warn, core/diagnostics/warnings, parked/ideas/capability-optins |
+| the PROGRAM OPTIONS statement (`sys.options.on(…)`/`sys.options.off(…)` with named options, ruled); whether it may appear more than once | lib/builtin/options, core/patterns/flags |
 | every WARNING name (`pcrec.test.never`, `pcrec.dollar.filter`, ...) and the under-construction error's name | core/diagnostics/warnings, core/diagnostics/under-construction |
-| `import(…)`, `export(…)`, the filter inside the import | lib/builtin/import, lib/builtin/export, core/modules/export, lib/builtin/import/filter |
+| `sys.import(…)`, `sys.export(…)`, the filter inside the import | lib/builtin/import, lib/builtin/export, core/modules/export, lib/builtin/import/filter |
 | the BINDING LIST left of `:=` (`{l := left, right}`, ruled), `{*}`, the unusable name `_`; a positional binding `{a, b} := X` | core/modules/binding-list, core/modules/call-shorthand, core/modules/all-symbols, core/modules/leave-out, core/modules/positional |
 | the EXPORT LIST on a part label (`[{year} = isodate]`, ruled) | core/labels/export/export-list |
 | the LABEL SET `[a = A]` and `=` the loosest labelling operator (ruled); `{a, b, c}`; `@A[k]` | core/operators/precedence, core/labels/paths |
@@ -3765,9 +3787,9 @@ The ruled syntax in one place, by the piece that defines each form, and the few 
 needs: core/spellings/placeholders
 see: core/operators/statements core/operators/precedence core/operators/bindings core/patterns/literals core/patterns/flags core/patterns/sequence core/patterns/no-go-back core/patterns/quantifiers/braces core/modules/map core/labels/export core/labels/numbers core/labels/label-only-group core/filters/family core/conditions/form
 - A program: statements; `;` separates a result from the bindings before it and is optional between bindings; `#`
-  comments to the end of the line; `:=` names a value; an effect is a call standing alone (`options.on(…)`,
-  `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`),
-  the rx parts in `pcrec.rx`; a library exports what `export(…)` selects, `export(everything)` every name but `_` ones.
+  comments to the end of the line; `:=` names a value; an effect is a call standing alone (`sys.options.on(…)`,
+  `sys.warn.off(…)`, `sys.export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`),
+  the rx parts in `pcrec.rx`; a library exports what `sys.export(…)` selects, `sys.export(everything)` every name but `_` ones.
 - Labels: `[x = A]` labels, `=` the loosest labelling operator (`x = A` bare too); `->x` a symbol, `<-x` a
   reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern;
   a condition's default `(h = "x": S)` is the labelling `=` (h the label, `"x"` its stand-in text).

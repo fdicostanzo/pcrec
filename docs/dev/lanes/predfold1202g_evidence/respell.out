@@ -1,0 +1,430 @@
+core.md:283	RESPELL x1	`records`	->	`file.records`
+core.md:2262	RESPELL x1	`padded`	->	`text.padded`
+core.md:2277	RESPELL x1	`padded(…)`	->	`text.padded(…)`
+core.md:2301	RESPELL x1	`padded(>= (9, 30))`	->	`text.padded(>= (9, 30))`
+core.md:2336	DEF	days	`days := [w = {/Mon/, /Tue/, /Wed/}]`
+core.md:2340	USER	days	`days`
+core.md:2340	USER	days	`days.w.index`
+core.md:2343	USER	days	`/${days}/ & (days.w.index: >= 2)`
+core.md:2343	USER	days	`/${days}/ & (days.w.index: >= 2)`
+core.md:2493	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2671	RESPELL x1	`padded(…)`	->	`text.padded(…)`
+core.md:2704	RESPELL x1	`options.on`	->	`sys.options.on`
+core.md:2720	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2721	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2748	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2749	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2750	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+core.md:2871	RESPELL x1	`month_numbered`	->	`date.month_numbered`
+core.md:3164	QUOTE	`weekday_of((=year, =month, =day))`
+core.md:3166	KEEP (his line 1's list head, respelled for the list form only: a definition head quoted from his words)	`weekday_of(=(=year, =month, =day))`
+core.md:3196	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+core.md:3204	RESPELL x1	`(w.wd: weekday_of($d.year, $d.month, $d.day))`	->	`(w.wd: date.weekday_of($d.year, $d.month, $d.day))`
+core.md:3205	RESPELL x1	`(w.wd: weekday_of($d.year, $d.month, $d.day))`	->	`(w.wd: date.weekday_of($d.year, $d.month, $d.day))`
+core.md:3280	RESPELL x1	`padded`	->	`text.padded`
+core.md:3352	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+core.md:3352	RESPELL x1	`warn.off(…)`	->	`sys.warn.off(…)`
+core.md:3352	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3360	RESPELL x1	`pcrec.eval`	->	`pcrec.sys.eval`
+core.md:3363	RESPELL x1	`pcrec.options.on(…)`	->	`pcrec.sys.options.on(…)`
+core.md:3369	RESPELL x1	`{*} := import(…)`	->	`{*} := sys.import(…)`
+core.md:3383	RESPELL x1	`import`	->	`sys.import`
+core.md:3401	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3439	RESPELL x1	`{wd := weekday} := import("dates")`	->	`{wd := weekday} := sys.import("dates")`
+core.md:3470	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3483	RESPELL x1	`{*} := import(…)`	->	`{*} := sys.import(…)`
+core.md:3489	RESPELL x1	`m := import("a"|"b")`	->	`m := sys.import("a"|"b")`
+core.md:3504	RESPELL x1	`eval`	->	`sys.eval`
+core.md:3505	RESPELL x1	`pcrec.eval`	->	`pcrec.sys.eval`
+core.md:3511	RESPELL x1	`pcrec.options.on(…)`	->	`pcrec.sys.options.on(…)`
+core.md:3534	RESPELL x1	`pcrec.export(sel)`	->	`pcrec.sys.export(sel)`
+core.md:3537	RESPELL x1	`pcrec.export(sel)`	->	`pcrec.sys.export(sel)`
+core.md:3537	RESPELL x1	`export(sel)`	->	`sys.export(sel)`
+core.md:3538	RESPELL x1	`pcrec.export(pcrec.everything)`	->	`pcrec.sys.export(pcrec.everything)`
+core.md:3541	RESPELL x1	`export("_x")`	->	`sys.export("_x")`
+core.md:3545	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3548	RESPELL x1	`export("jsonl")`	->	`sys.export("jsonl")`
+core.md:3556	RESPELL x1	`import`	->	`sys.import`
+core.md:3557	RESPELL x1	`days`	->	`date.days`
+core.md:3557	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+core.md:3557	RESPELL x1	`days_in`	->	`date.days_in`
+core.md:3557	RESPELL x1	`luhn`	->	`text.luhn`
+core.md:3564	RESPELL x1	`padded`	->	`text.padded`
+core.md:3639	RESPELL x1	`options.on("vm")`	->	`sys.options.on("vm")`
+core.md:3639	RESPELL x1	`options.on("eval")`	->	`sys.options.on("eval")`
+core.md:3644	RESPELL x1	`import`	->	`sys.import`
+core.md:3664	RESPELL x1	`warn.off(/compare\.width\..*/)`	->	`sys.warn.off(/compare\.width\..*/)`
+core.md:3665	RESPELL x1	`warn.error(/.*/)`	->	`sys.warn.error(/.*/)`
+core.md:3666	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+core.md:3666	RESPELL x1	`warn.error(…)`	->	`sys.warn.error(…)`
+core.md:3673	RESPELL x1	`warn.error`	->	`sys.warn.error`
+core.md:3674	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+core.md:3683	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+core.md:3685	RESPELL x1	`{*} := import(…)`	->	`{*} := sys.import(…)`
+core.md:3746	RESPELL x1	`upper_start`	->	`text.upper_start`
+core.md:3747	RESPELL x1	`padded`	->	`text.padded`
+core.md:3747	RESPELL x1	`padded_to`	->	`text.padded_to`
+core.md:3749	RESPELL x1	`warn.error(…)`	->	`sys.warn.error(…)`
+core.md:3749	RESPELL x1	`warn.off(…)`	->	`sys.warn.off(…)`
+core.md:3750	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+core.md:3750	RESPELL x1	`options.off(…)`	->	`sys.options.off(…)`
+core.md:3752	RESPELL x1	`import(…)`	->	`sys.import(…)`
+core.md:3752	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3768	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+core.md:3769	RESPELL x1	`warn.off(…)`	->	`sys.warn.off(…)`
+core.md:3769	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3770	RESPELL x1	`export(…)`	->	`sys.export(…)`
+core.md:3770	RESPELL x1	`export(everything)`	->	`sys.export(everything)`
+== core.md: 67 spans respelled
+library.md:9	RESPELL x1	`days`	->	`date.days`
+library.md:9	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+library.md:9	RESPELL x1	`days_in`	->	`date.days_in`
+library.md:9	RESPELL x1	`luhn`	->	`text.luhn`
+library.md:14	RESPELL x1	`export`	->	`sys.export`
+library.md:16	RESPELL x1	`pcrec.eval`	->	`pcrec.sys.eval`
+library.md:41	RESPELL x1	`month_numbered`	->	`date.month_numbered`
+library.md:67	RESPELL x1	`file_text`	->	`file.file_text`
+library.md:67	RESPELL x1	`records`	->	`file.records`
+library.md:112	RESPELL x1	`import(names)`	->	`sys.import(names)`
+library.md:117	RESPELL x1	`m := import("isodate")`	->	`m := sys.import("isodate")`
+library.md:118	RESPELL x1	`export`	->	`sys.export`
+library.md:118	RESPELL x1	`import("isodate"|"numbers")`	->	`sys.import("isodate"|"numbers")`
+library.md:133	KEEP (his example, quoted as he wrote it)	`import("file1"|"file2", search(string))`
+library.md:134	RESPELL x1	`import("file1"|"file2", <a filter over names>)`	->	`sys.import("file1"|"file2", <a filter over names>)`
+library.md:138	RESPELL x1	`pcrec.export(sel)`	->	`pcrec.sys.export(sel)`
+library.md:138	RESPELL x1	`pcrec.export(pcrec.everything)`	->	`pcrec.sys.export(pcrec.everything)`
+library.md:143	RESPELL x1	`export(everything)`	->	`sys.export(everything)`
+library.md:147	RESPELL x1	`export("leap" | "weekday_of")`	->	`sys.export("leap" | "weekday_of")`
+library.md:149	RESPELL x1	`export("_x")`	->	`sys.export("_x")`
+library.md:150	RESPELL x1	`export(…)`	->	`sys.export(…)`
+library.md:154	RESPELL x1	`export("jsonl")`	->	`sys.export("jsonl")`
+library.md:189	RESPELL x1	`eval(…)`	->	`sys.eval(…)`
+library.md:189	RESPELL x1	`options.on("eval")`	->	`sys.options.on("eval")`
+library.md:193	RESPELL x1	`options.on("eval")`	->	`sys.options.on("eval")`
+library.md:197	RESPELL x1	`warn.off(sel)`	->	`sys.warn.off(sel)`
+library.md:197	RESPELL x1	`warn.on(sel)`	->	`sys.warn.on(sel)`
+library.md:197	RESPELL x1	`warn.error(sel)`	->	`sys.warn.error(sel)`
+library.md:202	RESPELL x1	`warn.off(/compare\.width\..*/)`	->	`sys.warn.off(/compare\.width\..*/)`
+library.md:202	RESPELL x1	`warn.error(/.*/)`	->	`sys.warn.error(/.*/)`
+library.md:203	RESPELL x1	`warn.on(sel)`	->	`sys.warn.on(sel)`
+library.md:208	RESPELL x1	`warn.error(everything)`	->	`sys.warn.error(everything)`
+library.md:210	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+library.md:217	RESPELL x1	`options.on(sel)`	->	`sys.options.on(sel)`
+library.md:217	RESPELL x1	`options.off(sel)`	->	`sys.options.off(sel)`
+library.md:222	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+library.md:226	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+library.md:233	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+library.md:235	RESPELL x1	`options.off(…)`	->	`sys.options.off(…)`
+library.md:235	RESPELL x1	`options.off("dot-all")`	->	`sys.options.off("dot-all")`
+library.md:250	RESPELL x1	`options.on("dot-all")`	->	`sys.options.on("dot-all")`
+library.md:251	RESPELL x1	`options.on("dot-all")`	->	`sys.options.on("dot-all")`
+library.md:252	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+library.md:253	RESPELL x1	`options.on("case-insensitive")`	->	`sys.options.on("case-insensitive")`
+library.md:254	RESPELL x1	`options.on("dot-all")`	->	`sys.options.on("dot-all")`
+library.md:255	RESPELL x1	`options.on("dot-all")`	->	`sys.options.on("dot-all")`
+library.md:265	RESPELL x1	`options.on("case-insensitive" | "extended-pattern-literals")`	->	`sys.options.on("case-insensitive" | "extended-pattern-literals")`
+library.md:273	RESPELL x1	`warn.off(everything)`	->	`sys.warn.off(everything)`
+library.md:274	RESPELL x1	`export(everything)`	->	`sys.export(everything)`
+library.md:275	RESPELL x1	`warn.error(sel)`	->	`sys.warn.error(sel)`
+library.md:285	RESPELL x1	`options.off("vm")`	->	`sys.options.off("vm")`
+library.md:286	RESPELL x1	`options.on("simd-dfa")`	->	`sys.options.on("simd-dfa")`
+library.md:313	RESPELL x1	`options.on("vm")`	->	`sys.options.on("vm")`
+library.md:314	RESPELL x1	`options.off`	->	`sys.options.off`
+library.md:321	RESPELL x1	`padded(x)`	->	`text.padded(x)`
+library.md:326	DEF	padded	`padded(x) := /0*${[{*} = x]}/`
+library.md:329	RESPELL x1	`padded(/^5/)`	->	`text.padded(/^5/)`
+library.md:330	RESPELL x1	`padded("5")`	->	`text.padded("5")`
+library.md:331	RESPELL x1	`padded(range(0, 255))`	->	`text.padded(range(0, 255))`
+library.md:331	RESPELL x1	`padded(range(1, 12))`	->	`text.padded(range(1, 12))`
+library.md:332	RESPELL x1	`padded`	->	`text.padded`
+library.md:334	RESPELL x1	`/${padded("5")}/`	->	`/${text.padded("5")}/`
+library.md:337	DEF	padded_to	`padded_to(x, n) := ([{*} = x] & /(?s:.){${n},}/) | (/0*${[{*} = x]}/ & /(?s:.){${n}}/)`
+library.md:341	KEEP (his spelling, quoted ("his `padded(blah, 4)`"))	`padded(blah, 4)`
+library.md:352	RESPELL x1	`padded_to(rx.digit, _)`	->	`text.padded_to(rx.digit, _)`
+library.md:353	RESPELL x1	`/${padded_to(/(?:\d\d)+?/, 3)}/`	->	`/${text.padded_to(/(?:\d\d)+?/, 3)}/`
+library.md:354	RESPELL x1	`padded_to(rx.digit, 2)`	->	`text.padded_to(rx.digit, 2)`
+library.md:355	RESPELL x1	`padded_to(rx.digit, 3)`	->	`text.padded_to(rx.digit, 3)`
+library.md:358	RESPELL x1	`quoted(S)`	->	`text.quoted(S)`
+library.md:363	RESPELL x1	`quoted(/^a\w*/)`	->	`text.quoted(/^a\w*/)`
+library.md:367	RESPELL x1	`quoted(/^a\w*/)`	->	`text.quoted(/^a\w*/)`
+library.md:397	RESPELL x1	`padded`	->	`text.padded`
+library.md:401	KEEP (his uses, quoted ("His uses:"))	`limited(padded(digits), 5)`
+library.md:401	KEEP (his uses, quoted ("His uses:"))	`padded(limited(digits, 5))`
+library.md:422	RESPELL x1	`month_numbered(S)`	->	`date.month_numbered(S)`
+library.md:422	DEF	month_numbered	`month_numbered(S) := months & (months.mname.index: S)`
+library.md:432	RESPELL x1	`month_numbered.mname`	->	`date.month_numbered.mname`
+library.md:435	RESPELL x1	`month_numbered(range(1, 6))`	->	`date.month_numbered(range(1, 6))`
+library.md:640	RESPELL x1	`padded`	->	`text.padded`
+library.md:650	RESPELL x1	`/\d\d/ & padded(range(1, 12))`	->	`/\d\d/ & text.padded(range(1, 12))`
+library.md:810	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+library.md:814	RESPELL x1	`upper_start(x)`	->	`text.upper_start(x)`
+library.md:852	RESPELL x1	`records(text, x)`	->	`file.records(text, x)`
+library.md:886	RESPELL x1	`file_text(path, sha256 := …)`	->	`file.file_text(path, sha256 := …)`
+library.md:889	RESPELL x1	`records`	->	`file.records`
+library.md:889	RESPELL x2	`records(file_text("w.txt", sha256 := …), lines)`	->	`file.records(file.file_text("w.txt", sha256 := …), lines)`
+library.md:901	RESPELL x1	`file_literals(p)`	->	`file.file_literals(p)`
+library.md:901	RESPELL x1	`records`	->	`file.records`
+library.md:905	KEEP (its use in the record, quoted)	`file_literals("w.txt")[~starts_with("#") & length(<=20)]`
+library.md:1103	RESPELL x1	`days`	->	`date.days`
+library.md:1103	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+library.md:1103	RESPELL x1	`days_in`	->	`date.days_in`
+library.md:1103	RESPELL x1	`luhn`	->	`text.luhn`
+library.md:1107	KEEP (the frozen draft's worked example, quoted and kept as found (the piece says so))	`d := math.sub(days($b), days($a))`
+library.md:1107	KEEP (the frozen draft's worked example, quoted and kept as found (the piece says so))	`wd := weekday_of($rest.year, $rest.month, $rest.day)`
+library.md:1108	KEEP (the frozen draft's worked example, quoted and kept as found (the piece says so))	`dim := days_in($year, $month)`
+library.md:1108	KEEP (the frozen draft's worked example, quoted and kept as found (the piece says so))	`card := /\d{4}( ?\d{4}){3}/ & luhn & starts_with("4")`
+library.md:1112	RESPELL x1	`luhn`	->	`text.luhn`
+library.md:1112	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+library.md:1112	RESPELL x1	`days_in`	->	`date.days_in`
+library.md:111	HEADING x1	import	->	sys.import
+library.md:137	HEADING x1	export	->	sys.export
+library.md:188	HEADING x1	eval	->	sys.eval
+library.md:196	HEADING x3	warn.off, warn.on, warn.error	->	sys.warn.off, sys.warn.on, sys.warn.error
+library.md:216	HEADING x2	options.on, options.off	->	sys.options.on, sys.options.off
+library.md:320	HEADING x1	padded	->	text.padded
+library.md:336	HEADING x1	padded_to	->	text.padded_to
+library.md:357	HEADING x1	quoted	->	text.quoted
+library.md:421	HEADING x1	month_numbered	->	date.month_numbered
+library.md:813	HEADING x1	upper_start	->	text.upper_start
+library.md:851	HEADING x1	records	->	file.records
+library.md:885	HEADING x1	file_text	->	file.file_text
+library.md:900	HEADING x1	file_literals	->	file.file_literals
+library.md:1102	HEADING x4	days, weekday_of, days_in, luhn	->	date.days, date.weekday_of, date.days_in, text.luhn
+== library.md: 101 spans respelled
+parked.md:121	RESPELL x1	`records`	->	`file.records`
+parked.md:148	RESPELL x1	`options.on(…)`	->	`sys.options.on(…)`
+parked.md:170	RESPELL x1	`options.on`	->	`sys.options.on`
+parked.md:173	RESPELL x1	`options.on`	->	`sys.options.on`
+parked.md:197	RESPELL x1	`{*} :=   import(…)`	->	`{*} :=   sys.import(…)`
+parked.md:248	RESPELL x1	`weekday_of`	->	`date.weekday_of`
+parked.md:271	KEEP (his spelling, quoted ("his `padded(blah)` and `padded(blah, 4)`"))	`padded(blah)`
+parked.md:271	KEEP (his spelling, quoted ("his `padded(blah)` and `padded(blah, 4)`"))	`padded(blah, 4)`
+parked.md:375	RESPELL x1	`padded`	->	`text.padded`
+parked.md:536	RESPELL x1	`options.off(/.*\.vm/)`	->	`sys.options.off(/.*\.vm/)`
+parked.md:544	RESPELL x1	`options.on("vm")`	->	`sys.options.on("vm")`
+== parked.md: 9 spans respelled
+core_details.md:244	QUOTE	`padded`
+core_details.md:287	DETAILS	`limited(padded(digits), 5)`
+core_details.md:294	QUOTE	`padded`
+core_details.md:748	DETAILS	`(left,right) := import("blah", /left|right/)`
+core_details.md:748	DETAILS	`parked/import-symbols/import`
+core_details.md:1516	QUOTE	`pcrec.export(...)`
+core_details.md:1528	DETAILS	`days.w.index`
+core_details.md:1873	DETAILS	`days`
+core_details.md:1873	DETAILS	`days.w.index`
+core_details.md:1875	DETAILS	`days.w.index`
+core_details.md:1878	DETAILS	`month_numbered`
+core_details.md:1882	DETAILS	`month_numbered`
+core_details.md:2774	DETAILS	`padded($y - 1, strlen($y))`
+core_details.md:2793	DETAILS	`padded`
+core_details.md:2835	DETAILS	`padded`
+core_details.md:2881	DETAILS	`/${days}/ & (w.index: >= 2)`
+core_details.md:2885	DETAILS	`/${days}/ & (w.index: >= 2)`
+core_details.md:2885	DETAILS	`/${days}/ & (days.w.index: >= 2)`
+core_details.md:3626	DETAILS	`month_numbered`
+core_details.md:4030	DETAILS	`weekday_of`
+core_details.md:4106	QUOTE	`padded(rx)`
+core_details.md:4106	QUOTE	`padded(rx, n)`
+core_details.md:4153	DETAILS	`(=) := import(..)`
+core_details.md:4159	DETAILS	`eval`
+core_details.md:4165	DETAILS	`pcrec.options.on(…)`
+core_details.md:4167	DETAILS	`pcrec.eval`
+core_details.md:4167	QUOTE	`eval`
+core_details.md:4180	QUOTE	`rx := import("rx")`
+core_details.md:4180	QUOTE	`export(rx)`
+core_details.md:4180	DETAILS	`rx := import("rx")`
+core_details.md:4180	DETAILS	`export("rx")`
+core_details.md:4198	DETAILS	`export(…)`
+core_details.md:4198	QUOTE	`export`
+core_details.md:4229	DETAILS	`(left,right) := import("blah", /left|right/)`
+core_details.md:4230	DETAILS	`(left, right) := import("blah")`
+core_details.md:4267	DETAILS	`(=) := import(<the default module>)`
+core_details.md:4275	QUOTE	`export(…)`
+core_details.md:4303	DETAILS	`{*} := import(…)`
+core_details.md:4312	DETAILS	`eval`
+core_details.md:4312	DETAILS	`pcrec.eval`
+core_details.md:4312	QUOTE	`eval`
+core_details.md:4313	DETAILS	`eval`
+core_details.md:4325	DETAILS	`eval`
+core_details.md:4325	DETAILS	`pcrec.eval`
+core_details.md:4325	QUOTE	`eval`
+core_details.md:4325	DETAILS	`eval`
+core_details.md:4326	QUOTE	`eval`
+core_details.md:4332	DETAILS	`eval`
+core_details.md:4334	DETAILS	`options`
+core_details.md:4334	DETAILS	`warn`
+core_details.md:4374	QUOTE	`pcrec.export(...)`
+core_details.md:4376	DETAILS	`export([leap])`
+core_details.md:4377	DETAILS	`export(leap, weekday)`
+core_details.md:4378	DETAILS	`export`
+core_details.md:4380	DETAILS	`export(["leap", !startsWith("_")])`
+core_details.md:4388	DETAILS	`export("_x")`
+core_details.md:4397	DETAILS	`days`
+core_details.md:4397	DETAILS	`weekday_of`
+core_details.md:4397	DETAILS	`days_in`
+core_details.md:4397	DETAILS	`luhn`
+core_details.md:4410	DETAILS	`padded`
+core_details.md:4476	DETAILS	`options.on("vm")`
+core_details.md:4480	DETAILS	`options.on("eval")`
+core_details.md:4480	DETAILS	`options.on("vm")`
+core_details.md:4482	DETAILS	`eval`
+core_details.md:4482	QUOTE	`options.on("eval")`
+core_details.md:4517	DETAILS	`warn.error`
+core_details.md:4520	DETAILS	`warn.unused`
+core_details.md:4524	DETAILS	`padded(/^5/)`
+core_details.md:4541	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+core_details.md:4558	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+core_details.md:4564	DETAILS	`warn.error`
+core_details.md:4656	DETAILS	`padded_to`
+== core_details.md: 0 spans respelled
+library_details.md:111	DETAILS	`import weekday as wd`
+library_details.md:118	DETAILS	`d := import("isodate")`
+library_details.md:124	DETAILS	`import("pcrec"|"numbers")`
+library_details.md:124	DETAILS	`import("isodate"|"numbers")`
+library_details.md:137	DETAILS	`import("blah", /left|right/)`
+library_details.md:146	QUOTE	`pcrec.export(...)`
+library_details.md:148	DETAILS	`export("_x")`
+library_details.md:150	QUOTE	`rx := import("rx")`
+library_details.md:150	QUOTE	`export(rx)`
+library_details.md:150	DETAILS	`rx := import("rx")`
+library_details.md:150	DETAILS	`export("rx")`
+library_details.md:152	DETAILS	`export([leap])`
+library_details.md:153	DETAILS	`export(leap, weekday)`
+library_details.md:154	DETAILS	`export`
+library_details.md:156	DETAILS	`export([leap = leap, ...])`
+library_details.md:156	DETAILS	`export(leap, weekday)`
+library_details.md:157	DETAILS	`export(["leap", /[^_].*/])`
+library_details.md:157	DETAILS	`export(/[^_].*/)`
+library_details.md:157	DETAILS	`export(["leap", !startsWith("_")])`
+library_details.md:161	DETAILS	`export(…)`
+library_details.md:162	DETAILS	`export("jsonl")`
+library_details.md:163	DETAILS	`export("_x")`
+library_details.md:164	QUOTE	`rx := import("rx")`
+library_details.md:164	QUOTE	`export(rx)`
+library_details.md:164	DETAILS	`export("rx")`
+library_details.md:171	QUOTE	`export(names)`
+library_details.md:172	DETAILS	`export("_x")`
+library_details.md:209	DETAILS	`eval`
+library_details.md:209	DETAILS	`pcrec.eval`
+library_details.md:209	QUOTE	`eval`
+library_details.md:214	QUOTE	`x := eval(...)`
+library_details.md:214	DETAILS	`records()`
+library_details.md:215	DETAILS	`options.on("eval")`
+library_details.md:219	DETAILS	`module: eval`
+library_details.md:219	DETAILS	`module: pcrec.eval`
+library_details.md:219	QUOTE	`eval`
+library_details.md:219	DETAILS	`pcrec.eval`
+library_details.md:219	QUOTE	`eval`
+library_details.md:220	QUOTE	`eval`
+library_details.md:220	DETAILS	`pcrec.eval`
+library_details.md:220	QUOTE	`eval`
+library_details.md:220	DETAILS	`options.on("eval")`
+library_details.md:220	QUOTE	`eval`
+library_details.md:221	QUOTE	`pcrec.eval`
+library_details.md:230	QUOTE	`warn.off`
+library_details.md:230	QUOTE	`warn.on`
+library_details.md:230	QUOTE	`warn.error`
+library_details.md:230	QUOTE	`options.strict`
+library_details.md:230	QUOTE	`options.on()`
+library_details.md:233	DETAILS	`warn.unused`
+library_details.md:236	DETAILS	`warn.off(sel)`
+library_details.md:242	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+library_details.md:260	QUOTE	`warn.off`
+library_details.md:260	QUOTE	`warn.on`
+library_details.md:260	QUOTE	`warn.error`
+library_details.md:260	QUOTE	`options.strict`
+library_details.md:260	QUOTE	`options.on()`
+library_details.md:297	QUOTE	`warn.off`
+library_details.md:297	QUOTE	`warn.on`
+library_details.md:297	QUOTE	`warn.error`
+library_details.md:297	QUOTE	`options.strict`
+library_details.md:297	QUOTE	`options.on()`
+library_details.md:298	QUOTE	`pcrec.export(...)`
+library_details.md:308	WARNNAME	pcrec.warn.unused`	`pcrec.warn.unused`
+library_details.md:336	DETAILS	`options.off("vm")`
+library_details.md:336	DETAILS	`options.on("simd-dfa")`
+library_details.md:338	DETAILS	`options.off`
+library_details.md:346	QUOTE	`padded`
+library_details.md:346	DEF	padded	`padded(rx) := /0*${rx}/`
+library_details.md:349	QUOTE	`padded`
+library_details.md:358	DETAILS	`padded(/^5/)`
+library_details.md:358	DETAILS	`padded("5")`
+library_details.md:360	DETAILS	`/(?<h>\d{1,2}):(?<m>\d\d)/ & (h: padded(between(9, 10)))`
+library_details.md:363	DEF	padded	`padded(rx, n) := (rx & /(?s:.){${n},}/) | (/0*${rx}/ & /(?s:.){${n}}/)`
+library_details.md:364	DETAILS	`padded(/^5/)`
+library_details.md:364	DETAILS	`padded(between(0, 255))`
+library_details.md:364	DETAILS	`padded(between(1, 12))`
+library_details.md:365	DETAILS	`padded`
+library_details.md:380	QUOTE	`padded(rx)`
+library_details.md:380	QUOTE	`padded(rx, n)`
+library_details.md:380	DEF	padded	`padded(rx) := /0*${rx}/`
+library_details.md:380	DEF	padded	`padded(rx, n) := (rx & /(?s:.){${n},}/) | (/0*${rx}/ & /(?s:.){${n}}/)`
+library_details.md:381	QUOTE	`padded(rx)`
+library_details.md:381	QUOTE	`padded(rx, n)`
+library_details.md:381	DETAILS	`/${padded(/(?:\d\d)+?/, 3)}/`
+library_details.md:381	DETAILS	`padded_to`
+library_details.md:390	DETAILS	`padded(rx, n = _)`
+library_details.md:392	DETAILS	`padded_to`
+library_details.md:398	QUOTE	`padded_to`
+library_details.md:407	DEF	quoted	`quoted(S) := /"(?:${S})"/`
+library_details.md:407	DETAILS	`quoted(/^a\w*/)`
+library_details.md:412	DETAILS	`padded`
+library_details.md:412	DETAILS	`quoted`
+library_details.md:412	DETAILS	`month_numbered`
+library_details.md:421	QUOTE	`quoted(S)`
+library_details.md:465	DETAILS	`limited(padded(digits), 5)`
+library_details.md:465	DETAILS	`padded(digits)`
+library_details.md:468	QUOTE	`padded`
+library_details.md:511	DETAILS	`month_numbered(between(1, 6))`
+library_details.md:521	QUOTE	`month_numbered(S)`
+library_details.md:876	DETAILS	`padded`
+library_details.md:1035	QUOTE	`eval`
+library_details.md:1100	DETAILS	`upper_start`
+library_details.md:1121	DETAILS	`assert := import("assert")`
+library_details.md:1124	DETAILS	`assert := import("assert")`
+library_details.md:1133	QUOTE	`assert := import("assert")`
+library_details.md:1210	DETAILS	`alts := file_literals("...")`
+library_details.md:1210	QUOTE	`file_literals`
+library_details.md:1210	QUOTE	`records(file_text(p), lines)`
+library_details.md:1299	DETAILS	`export capture(x) := ...`
+library_details.md:1434	QUOTE	`days_in`
+library_details.md:1439	DETAILS	`weekday_of`
+library_details.md:1440	DETAILS	`d := days($b) - days($a)`
+library_details.md:100	HEADING x1	import	->	sys.import
+library_details.md:141	HEADING x1	export	->	sys.export
+library_details.md:206	HEADING x1	eval	->	sys.eval
+library_details.md:223	HEADING x3	warn.off, warn.on, warn.error	->	sys.warn.off, sys.warn.on, sys.warn.error
+library_details.md:246	HEADING x2	options.on, options.off	->	sys.options.on, sys.options.off
+library_details.md:342	HEADING x1	padded	->	text.padded
+library_details.md:384	HEADING x1	padded_to	->	text.padded_to
+library_details.md:400	HEADING x1	quoted	->	text.quoted
+library_details.md:503	HEADING x1	month_numbered	->	date.month_numbered
+library_details.md:1099	HEADING x1	upper_start	->	text.upper_start
+library_details.md:1147	HEADING x1	records	->	file.records
+library_details.md:1185	HEADING x1	file_text	->	file.file_text
+library_details.md:1205	HEADING x1	file_literals	->	file.file_literals
+library_details.md:1429	HEADING x4	days, weekday_of, days_in, luhn	->	date.days, date.weekday_of, date.days_in, text.luhn
+== library_details.md: 14 spans respelled
+parked_details.md:43	DETAILS	`padded`
+parked_details.md:51	DETAILS	`((h, name): padded(>= (9, "M")))`
+parked_details.md:52	DETAILS	`(padded(S), T)`
+parked_details.md:406	DETAILS	`records`
+parked_details.md:417	DETAILS	`records`
+parked_details.md:433	DETAILS	`records`
+parked_details.md:462	DETAILS	`t2 & ((h, m): padded(>= (9, 30)))`
+parked_details.md:531	DETAILS	`eval`
+parked_details.md:603	DETAILS	`records`
+parked_details.md:621	QUOTE	`warn.off`
+parked_details.md:621	QUOTE	`warn.on`
+parked_details.md:621	QUOTE	`warn.error`
+parked_details.md:621	QUOTE	`options.strict`
+parked_details.md:621	QUOTE	`options.on()`
+parked_details.md:1226	QUOTE	`padded`
+parked_details.md:1231	QUOTE	`padded`
+parked_details.md:1233	QUOTE	`padded`
+parked_details.md:1234	DETAILS	`limited(padded(digits), 5)`
+parked_details.md:1234	DETAILS	`padded(limited(digits, 5))`
+parked_details.md:1234	DETAILS	`padded`
+parked_details.md:1236	DETAILS	`padded`
+parked_details.md:1482	DETAILS	`options.on("vm")`
+== parked_details.md: 0 spans respelled
