@@ -130,8 +130,9 @@ that live here because an error in them is silent (wrong answers, no warning).
   (D27-blinded corpus; `maxw_check.c`, `cwmax_check.c`), tests/core/sat_arith_check.c.
 - scanedge.c — [OPT-5] DFA SCAN EDGE: after `pcrec_minimize_dfa`, DELETES scan-shaped state chains (a run over a byte-class SET, one class = size one, [SCANEDGE-SET]); eight preconditions, each a decline; gate `-fno-scan-edge` (docs/spec/tuning.md §2.18). Full entry in NOTES.md.
 - dfamemo.c — [OPT-RETRY-REUSE] MACHINE MEMO: `pcrec_build_min_dfa` (build +
-  minimize), every DFA build site in compile.c goes through it; memoized across retry
-  attempts by content key; only clean builds stored; compile_driver's local.
+  minimize) per a BUILD-SITE row (`pcrec_bs_*`: cap, prune, direction, mandatory/optional;
+  [GRAPH-FORM] graph_form.md §3.1), memoized across retry attempts by content key (checker-
+  bearing builds bypass it); env `PCREC_DFA_BUILD_TRACE` prints one DFABUILD line per build.
 - minimize.c — DFA minimization on the shared primitive (`src/ir/partition.c`,
   [DFA-MIN-FAST]); rebuild kept verbatim. Full entry in NOTES.md.
 - startanch.c, endwin.c — MOVED to `src/facts/` ([PATFACTS] step 3.0, D126); entries in

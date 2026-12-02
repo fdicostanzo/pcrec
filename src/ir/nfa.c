@@ -1333,6 +1333,12 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         int key = work[head++], s = key / w, d = key % w, ns = map[key];
         const NState *o = &old[s];
         int d1 = d;
+        /* [GRAPH-FORM] U2 a marked build lowers ERASE (graph_form.md §3.1's
+         * declared non-combination: no machine carries B3's distance set
+         * and a checker), so it never holds a checker node: LOUD. */
+        if (o->k == N_CHK)
+            pcrec_ctx_fail(cx, 0, "internal error: the end mark's pair "
+                           "construction met a checker node (N_CHK)");
         if (o->k == N_CLASS && o->tail) {
             if (d + 1 > maxd) return -1;
             d1 = d + 1;

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# S3728 ([GRAPH-FORM] U2 stage A, lane gfu2; docs/design/graph_form.md §3.6, r129 A5) -- the rev-end form W's by-name AXIS D lookup names the wrong candidate (`seeded` for `constant`)
+# Detector: tests/endmark/b3_rows.rxt (endmark arm): a form-W walk whose reverse form is the `seeded` initializer reads a seed table form W never emits.
+# Reach: `\B$` takes form one-seed (--emit-facts' end_mark), the form-W walk whose reverse form the lookup sets. The row
+# guards the reader graph_form.md §3.6 names: the positional `&dfa_seeds[1]` it replaced would have been re-aimed silently by a
+# prepended `primed` row; the by-name lookup makes that re-aim a one-word edit this plant performs.
+SAB_ID='S3728-formw-seed-by-name-wrong'
+SAB_FILE='src/gen/emit_dfa.c'
+SAB_SUITES='endmark'
+SAB_DESC='the rev-end form W'\''s by-name AXIS D lookup names `seeded` instead of `constant`'
+SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3728.'
+SAB_REACH='"$PCREC" --emit-facts --features all --pattern "\\B$" | grep -F "form=one-seed" >/dev/null && echo REACH-FORM'
+SAB_REACH_EXPECT='REACH-FORM'
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='    if (formw) rev.seed = DFA_CAND_NAMED(DfaSeed, cx, dfa_seeds, "constant");'
+SAB_AFTER='    if (formw) rev.seed = DFA_CAND_NAMED(DfaSeed, cx, dfa_seeds, "seeded");   /* SABOTAGE S3728 */'

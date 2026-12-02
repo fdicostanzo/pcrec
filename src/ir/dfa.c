@@ -1897,6 +1897,14 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * with where `pos` sits in the subject. All it wants is the second
          * family of START states below. */
         case N_GSTART: has_gst = true; break;
+        /* [GRAPH-FORM] U2 stage A: no build lowers a checker node yet, so
+         * one here is a skipped stage, LOUD at the build's entry, before
+         * `eps_cyclic` (whose N_CHK arm is an epsilon, the answer once the
+         * mechanism lands) or any closure (whose arm is loud too). */
+        case N_CHK:
+            DFA_INVARIANT(cx, false, "a DFA build met a checker node (N_CHK) "
+                          "before the checker mechanism landed");
+            break;
         default: break;
         }
     }
