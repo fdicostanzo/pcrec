@@ -935,6 +935,7 @@ tests/lookaround/d27/vlb2_match.rxt:996	--features all	283f692928617c626329283f3
 tests/recursion/inlookaround_self.rxt:107	--features recursion,lookaround	28283f3c3d283f32292961292862283f3d283f31292929
 tests/recursion/inlookaround_self.rxt:116	--features recursion,lookaround	28283f3c3d283f322929292861283f3d283f31292929
 tests/recursion/inlookaround_self.rxt:123	--features recursion,lookaround	28283f3c3d283f322929292861283f21283f31292929
+tests/recursion/inlookaround_self.rxt:50	--features recursion,lookaround	28283f3c3d283f31297b307d297829
 # vlbfix2 (2026-12-02, owner ruling zero-count-accept: width): census_s1.py's own arm/vhat functions on the lane build over the 16 new P10 blocks of tests/lookaround/d27/vlb2_match.rxt (no other row moves: the blocks are appended, the 12 removed vlb2_refuse.rxt perr rows never compiled). +11 -0.
 tests/lookaround/d27/vlb2_match.rxt:1837	--features all	28612b29283f3c3d5c317b307d782979
 tests/lookaround/d27/vlb2_match.rxt:1848	--features all	28283f3a612b297b307d6229283f3c3d5c312978
