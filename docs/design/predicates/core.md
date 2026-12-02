@@ -486,9 +486,10 @@ needs: core/patterns/sequence core/patterns/atomic
   `A :: B & C` is `(A :: B) & C` (the manager's reading).
 - Not atomic: an atomic part is not re-entered from outside, while the search still retries its own start; this
   point gives up every path through the text before it, so a search's next start is the point itself.
-- It also forbids going back INTO A's own choices, his "don't go back into A", as well as resuming after the point:
-  so it changes a WHOLE answer too, where another path through A would have let the rest match. `/a|ab/ :: "c"`
-  fails on `abc` (`a|ab` cannot retry as `ab`), which `/a|ab/ .. "c"` holds (the two lines "Into A's choices").
+- It changes a WHOLE answer too: it also forbids going back INTO A's own choices, his "don't go back into A", as
+  well as resuming after the point, so where another path through A would have let the rest match it fails.
+  `/a|ab/ :: "c"` fails on `abc` (`a|ab` cannot retry as `ab`), which `/a|ab/ .. "c"` holds (the two lines "Into
+  A's choices").
 - A run of three or more colons is reserved, a compile error, for a stronger verb (the manager's reading).
 - It does not by itself push a program onto the VM: the search restarts at the point (the manager's reading,
   core/principles/all-dfa; not tested here).
