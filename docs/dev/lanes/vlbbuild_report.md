@@ -197,6 +197,15 @@ so). No EXPECTED value was changed.
     the 120,001-byte subject take 1.57 s against libpcre2's 21.96 s. Own subjects over
     4,096 bytes now run as written without the derived variants, counted in a REACH line
     (6 subjects). The one block then passes in 2.3 s.
+  - test-rxtsource C3: the python verifier's population pins re-derived from this check
+    (PASS 39494 -> 39631, SKIP 77483 -> 78166, pcre2-only 36297 -> 36973, no-python 3329 ->
+    3337, perr-python-accepts 14 -> 13, verifiable 42837 -> 42981).
+  - **A false GREEN, this lane's fault:** the two section re-run jobs (`5-vlbbuild-sections`,
+    `5-vlbbuild-rxts`) wrote each section's rc to a scratch file, always exited 0, and
+    declared `expect none`. The queue's verdict reads the job's exit and its own log, so
+    both scored GREEN while sections were red. The verdicts above come from each section's
+    own log (make's `*** [...test-X] Error` lines). The make test job below runs make as
+    its last command, so its rc and output are the queue's.
   - test-lookaround: the §1 pin 117 -> 118 (`lookbehind_variable.rxt`'s `(a|bc)(?<=\1)x`
     answers since 0be688409; the extractor's diff against base is that one row).
   - test-startset: the mover manifests re-derived by census_s1.py on the lane build
