@@ -15207,3 +15207,13 @@ asked, `export` under `sys`). Family names and membership are the manager's to a
 the manager's reading. Settles r149 EVAL-1's held (ii)/(iv) (eval's switch lives with `sys.options`). Names the table
 did not place (e.g. `each`, `where`, `quoted` kin, `param`, `limited`, `list_of`, `enumerate`): placed by the
 criterion at the fold as the manager's reading.
+
+### 2026-12-02 MANAGER — predfold1202f merged; a told statement of mine WITHDRAWN (`::` does change WHOLE answers)
+tags: core/patterns/no-go-back core/patterns/sequence
+predfold1202f merged (no-go-back piece core/patterns/no-go-back; `...` respelled `..`; lints green). WITHDRAWN: my
+told line in asking no-go-back, "WHOLE never changes: with one stretch there's no later start to resume at". The
+lane's pool refuted it (81 of 7623 WHOLE answers differ) and I re-ran its witness (libpcre2 via ctypes):
+`(?:a|ab)c` WHOLE `abc` (0,3) / SEARCHED `xabc` (1,4) / SEARCHED `abc abc` (0,3); `(?:a|ab)(*SKIP)c` WHOLE `abc`
+none / SEARCHED `xabc` none / SEARCHED `abc abc` none. `(*SKIP)` also forbids going back INTO the left part's choices
+(here `a|ab` cannot retry as `ab`), which is his 2026-11-17 "don't go back into A", as well as resuming after it.
+Told to him; the ruled meaning (PCRE's (*SKIP)) stands.
