@@ -72,3 +72,13 @@ tests/known_fail/vlb2_chain_emit_size.rxt: stage 2 accepts them, but their
 emitted C is past the size cap and gcc's budget. A re-run of vlb2_gen.py
 regenerates them here; move them back out until that defect is fixed.
 Disputed cells and the author's findings: docs/dev/lanes/vlbbuild_report.md.
+
+P10 ZERO-COUNT CELLS (lane vlbfix2, 2026-12-02, the owner's ruling
+"zero-count-accept: width": inside a lookbehind `{0}` counts as width 0).
+Twelve `perr` blocks of `vlb2_refuse.rxt` (R010, R021-R029, R038, R053) are
+withdrawn, and 16 `P10-zero-count` answer blocks are appended to
+`vlb2_match.rxt` (now 180 blocks; `vlb2_refuse.rxt` now 95), written by the
+lane, NOT by the D27 author: each is `# pcre2-only` (rxt_format.md §3¶3,
+libpcre2 10.46 refuses every one with error 125, U28) and names its oracle,
+python `re` or HAND (python `re` on the `{0}`-deleted reduction); vlb2_gen.py
+holds them as its P10 section.
