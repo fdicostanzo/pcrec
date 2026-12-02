@@ -35,9 +35,12 @@
  * `Ast.u.look.behind` was always set from the table — what wave D added here
  * is §2.5's WIDTH RULE, and nothing else.
  *
- * §2.5's WIDTH RULE, WHICH IS THIS FILE's THIRD AND LAST CHECK. A lookbehind
+ * §2.5's WIDTH RULE, WHICH IS THIS FILE's THIRD AND LAST CHECK. (Since
+ * [VLOOKBEHIND] stages 1-2 a branch may VARY up to the 255 cap and the
+ * widths are the entries `pcrec_lbw_lo`/`_hi`/`_hs`; `la_widths`' header is
+ * the rule today. The fixed-width text below is wave D's.) A lookbehind
  * body's every TOP-LEVEL BRANCH must have a FIXED width in CHARACTERS —
- * `pcrec_cwmin(branch) == pcrec_cwmax(branch)`, both finite ([M5.0] stage 2:
+ * its least and greatest widths equal, both finite ([M5.0] stage 2:
  * 10.46 measures lookbehind length in characters, utf8_design.md §5.6, and
  * the seam's `back_step` walks characters). Widths may DIFFER between branches —
  * `(?<=a|bc)x` ships and is a python `re` ERROR (design §7 G1) — and a body

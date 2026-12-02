@@ -1,5 +1,15 @@
 /* tests/mrl/cwmax_check.c — [M6.6.2 wave A; re-aimed at [M5.0] stage 2] the
- * CHARACTER width pair `pcrec_cwmin`/`pcrec_cwmax` against the corpus.
+ * CHARACTER width analyses against the corpus.
+ *
+ * **RE-AIMED AT THE PRODUCTION PAIR ([VLOOKBEHIND] stage 2, review r146
+ * STRUCTURE-10, lane vlbfix).** The lookbehind rule reads the width entries
+ * `pcrec_lbw_lo`/`pcrec_lbw_hi` (src/opt/mrl.c), not `pcrec_cwmin`, which
+ * then had no production reader and was deleted. This file parses only, so
+ * it calls the entries with no group table (`tab` NULL, the parse timing's
+ * ask). The LOWER end is `lo`; the UPPER end is checked TWICE, as `hi` (the
+ * lookbehind's reading) and as the global `pcrec_cwmax` (endwin/startanch's),
+ * and every sabotage below corrupts BOTH upper readings, so each leg has a
+ * failing direction. "cwmin" below means `lo`.
  *
  * BORN `maxw_check.c`, sweeping the BYTE pair; when stage 2 re-aimed the cwmax
  * chain into characters (utf8_design.md §5.6.2 — `pcrec_cwmax` retired, its
@@ -125,14 +135,33 @@
 enum { SAB_NONE = 0, SAB_ZERO, SAB_UNBOUNDED, SAB_SWAP };
 static int sabotage;
 
-static long long cwmax_of(const Ast *a)
+/* The lower end the check reads: the lookbehind entry `lo` with no table. */
+static long long cwmin_of(const Ast *a)
+{
+    return pcrec_lbw_lo(a, NULL);
+}
+
+/* An upper reading `v` of node `a`, through the sabotage channel. */
+static long long upper(const Ast *a, long long v)
 {
     switch (sabotage) {
     case SAB_ZERO:      return 0;
     case SAB_UNBOUNDED: return PCREC_W_UNBOUNDED;
-    case SAB_SWAP:      return pcrec_cwmin(a);
-    default:            return pcrec_cwmax(a);
+    case SAB_SWAP:      return cwmin_of(a);
+    default:            return v;
     }
+}
+
+/* The global maximum `pcrec_cwmax` (endwin/startanch read it). */
+static long long cwmax_of(const Ast *a)
+{
+    return upper(a, pcrec_cwmax(a));
+}
+
+/* The lookbehind entry `hi` with no table (the rule's reading). */
+static long long cwhi_of(const Ast *a)
+{
+    return upper(a, pcrec_lbw_hi(a, NULL));
 }
 
 /* ---- counters -------------------------------------------------------------- */
@@ -180,16 +209,17 @@ static void sweep(const Ast *root, const char *file, int line, const char *pat)
     push(&s, root);
     while (s.n) {
         const Ast *a = s.v[--s.n];
-        long long mn = pcrec_cwmin(a), mx = cwmax_of(a);
+        long long mn = cwmin_of(a), mx = cwmax_of(a), hi = cwhi_of(a);
         n_nodes++;
-        if (mn < 0 || mx < 0) {
+        if (mn < 0 || mx < 0 || hi < 0) {
             if (n_neg < 20)
                 fprintf(stderr, "FAIL %s:%d: negative width (cwmin=%lld cwmax=%lld) "
                         "pattern '%s'\n", file, line, mn, mx, pat);
             n_neg++;
         }
         if (mx < mn) viol_order(file, line, pat, mn, mx, (int)a->k);
-        if (mx < PCREC_W_UNBOUNDED) n_bounded_nodes++;
+        if (hi < mn) viol_order(file, line, pat, mn, hi, (int)a->k);
+        if (mx < PCREC_W_UNBOUNDED && hi < PCREC_W_UNBOUNDED) n_bounded_nodes++;
         push(&s, a->l);
         push(&s, a->r);
     }
@@ -407,7 +437,8 @@ static void block_run(Block *b, const char *path, const char *default_features)
     const bool chars = (b->encoding != PCREC_ENC_BYTE);
     if (chars) n_utf8_blocks++;
 
-    long long mx = cwmax_of(root);
+    long long mx = cwmax_of(root), hi = cwhi_of(root);
+    if (hi < mx) mx = hi;       /* the span must fit under BOTH readings */
     for (size_t i = 0; i < b->nsp; i++) {
         long wb = b->sp_bytes[i], wc = b->sp_chars[i];
         long w;

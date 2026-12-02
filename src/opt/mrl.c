@@ -2,8 +2,8 @@
  *
  * THREE WALKS LIVE HERE, in two units. `pcrec_minw` is [M4.6d]'s BYTE
  * minimum and is what this header describes. `cwmin_walk`/`cwmax_walk`
- * (further down) are the CHARACTER pair: the global entries
- * `pcrec_cwmin`/`pcrec_cwmax` (the call graph's published `cwmax`,
+ * (further down) are the CHARACTER pair: the global entry
+ * `pcrec_cwmax` (the call graph's published `cwmax`,
  * src/facts/endwin.c, startanch.c) and [VLOOKBEHIND] stage 2's lookbehind
  * entries `pcrec_lbw_lo`/`_hi`/`_hs`, which the width rule and the group
  * table read — same exhaustive-switch obligation, and for `cwmax` the
@@ -539,7 +539,6 @@ typedef struct {
 enum { WCOL_LO, WCOL_HI, WCOL_HS };
 
 static const WMode wm_global_max = { NULL, PCREC_W_UNBOUNDED, false, false, WCOL_HI };
-static const WMode wm_global_min = { NULL, 0, false, false, WCOL_LO };
 
 /* The mode's sum: the clamped pair or the plain one. */
 static long long wm_add(const WMode *m, long long a, long long b)
@@ -815,9 +814,11 @@ long long pcrec_cwmax(const Ast *a)
 }
 
 /* [M5.0 stage 2] THE MINIMUM WIDTH IN CHARACTERS — `pcrec_cwmax`'s partner
- * and `pcrec_minw`'s twin one unit over (utf8_design.md §5.6.3). Its readers
- * are the lookbehind entry `lo` below (with the group table) and the global
- * `pcrec_cwmin` (tests/mrl/cwmax_check.c, which parses only). There the
+ * and `pcrec_minw`'s twin one unit over (utf8_design.md §5.6.3). Its one
+ * reader is the lookbehind entry `lo` below (with the group table, or
+ * none at parse; tests/mrl/cwmax_check.c sweeps it with none). The global
+ * `pcrec_cwmin` had no production reader left and was deleted (r146
+ * STRUCTURE-10). There the
  * answer must be EXACT ([VLOOKBEHIND] vlookbehind.md §5.2): an under-estimate
  * opens the pair (`lo != hi`), which moves a one-length branch to the
  * candidate range (moved bytes) and switches the 255 cap on (refusals
@@ -901,13 +902,6 @@ static long long cwmin_walk(const Ast *a, const WMode *m)
          * estimates, which for THIS reader means refuse). */
         return 0;
     }
-}
-
-/* The least width in CHARACTERS, the global entry: no table, plain
- * arithmetic (`cwmin_walk`'s header). */
-long long pcrec_cwmin(const Ast *a)
-{
-    return cwmin_walk(a, &wm_global_min);
 }
 
 /* [VLOOKBEHIND] stage 2 THE LOOKBEHIND ENTRIES (vlookbehind.md §6.2.3): the

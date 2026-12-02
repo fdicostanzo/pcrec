@@ -1266,7 +1266,7 @@ typedef enum {
      * rather than because it was inherited (design §3.1(d)). A LOOKAHEAD
      * inspects bytes ahead of the cursor and consumes none; a LOOKBEHIND's
      * bytes are BEHIND the cursor, and `pcrec_minw` (bytes) and the character
-     * pair `pcrec_cwmin`/`pcrec_cwmax` all count what is still to be
+     * analyses `pcrec_cwmax` and `pcrec_lbw_lo`/`_hi`/`_hs` all count what is still to be
      * CONSUMED. `pcrec_nullable` must answer TRUE for the same fact,
      * or a quantified lookaround loses its empty-iteration guard — and design
      * §2.6 measured that quantified lookaround SHIPS (all fourteen forms
@@ -1606,7 +1606,7 @@ static inline bool ctxfn_reads_membership(uint16_t fn)
     return false;
 }
 /* [VLOOKBEHIND] One lookbehind branch's width in CHARACTERS, an EXACT range
- * (`pcrec_cwmin`, `pcrec_cwmax`): `lo == hi` is a one-length branch, `lo <
+ * (`pcrec_lbw_lo`, `pcrec_lbw_hi`): `lo == hi` is a one-length branch, `lo <
  * hi` a varying one (vlookbehind.md §5.2). */
 typedef struct { int lo, hi; } LookWidth;
 
@@ -8511,16 +8511,16 @@ long long pcrec_sat_mul(long long a, long long b, long long cap);  /* src/opt/mr
  * the whole chain — §5.6.2; under `byte` the units coincide and nothing
  * observable moved.)
  *
- * The global entries take no table: a backreference is ANY (0 / unbounded),
- * a call reads its published `cwmax` (and 0 for the minimum). Their readers
- * are the call graph's published `cwmax`, src/facts/endwin.c and
- * startanch.c, and tests/mrl/cwmax_check.c.
+ * The global maximum takes no table: a backreference is ANY (unbounded), a
+ * call reads its published `cwmax`. Its readers are the call graph's
+ * published `cwmax`, src/facts/endwin.c and startanch.c, and
+ * tests/mrl/cwmax_check.c. The minimum is read only through the lookbehind
+ * entry `pcrec_lbw_lo` below (the global `pcrec_cwmin` was deleted, r146
+ * STRUCTURE-10).
  *
- * `cwmax(a) >= cwmin(a)` for every node of every tree, and that is checked
- * rather than asserted: tests/mrl/cwmax_check.c sweeps it over every node of
- * every pattern in the whole `.rxt` corpus. */
-long long pcrec_cwmin(const Ast *a);                 /* src/opt/mrl.c */
-
+ * `cwmax(a) >= lo(a)` and `hi(a) >= lo(a)` (no table) for every node of every
+ * tree, and that is checked rather than asserted: tests/mrl/cwmax_check.c
+ * sweeps it over every node of every pattern in the whole `.rxt` corpus. */
 long long pcrec_cwmax(const Ast *a);                 /* src/opt/mrl.c */
 
 /* [VLOOKBEHIND] stage 2 THE CLAMPED PAIR (vlookbehind.md §6.2.1, "The

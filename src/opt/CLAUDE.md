@@ -123,7 +123,7 @@ that live here because an error in them is silent (wrong answers, no warning).
   DECLINES (correctness requirement). Tests tests/rungselect/; sabotage S50-S52.
 - mrl.c — [M4.6d] width analyses: `pcrec_minw` (BYTES, MRL prune, exhaustive switch,
   saturating at `PCREC_MINW_MAX`; `A_CALL` reads `u.call.minw`; `A_BREF` contributes
-  0, exact), `pcrec_cwmin`/`pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
+  0, exact), `pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
   into `cwmax`), `pcrec_lbw_lo/hi/hs` (lookbehind entries), `pcrec_nullable`
   ([PATFACTS] 3.5, one owner), `pcrec_sat_add`/`pcrec_sat_mul` ([PATFACTS] 3.6).
   `PCREC_W_UNBOUNDED == PCREC_MINW_MAX` so unbounded absorbs. Tests tests/mrl/
