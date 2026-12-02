@@ -14781,3 +14781,15 @@ re-ran it by ctypes: `(?:(?<h>\d)?)*x` on `7x` gives h=(0,1), on `73x` h=(1,2). 
 its last setting; `(h ?: <5)`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL
 `7x 3x x` [`x`@1, `3x`@3, `x`@6]. Class: CORRECTION of a false fact about PCRE (the piece's premise is PCRE's
 behaviour); no ruling moves. Told to the owner.
+
+### 2026-12-01 MANAGER — WITHDRAWN: the empty-loop correction (review r141 C1); the label reading stands
+tags: core/conditions/form/optional-entry core/labels/labels-vs-captures core/labels/one-rule
+The entry "2026-12-01 MANAGER — correction: a loop that can match empty keeps the label's last setting (libpcre2)"
+is WITHDRAWN. It certified PCRE's CAPTURE, but the line reads the LABEL: core/labels/labels-vs-captures (ruled
+2026-11-22) "A label read after a loop is the last pass's own value, unset where that pass did not set it; a capture
+is PCRE's carried value"; core/labels/one-rule (ruled 2026-11-17) "the empty last pass enters the body's optional,
+which resets". Review r141's coordinator re-ran libpcre2 10.46 with a per-pass marker group: label `?:` WHOLE `x`
+HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6], the
+pre-correction line exactly; the capture gives the withdrawn answers. My ctypes run read the capture's ovector, so it
+certified PCRE only. Class: CORRECTION WITHDRAWN; the printed line returns to the label answers (fix lane of r141).
+Told to the owner.
