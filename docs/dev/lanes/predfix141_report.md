@@ -17,6 +17,8 @@ memfn/ tests/ scripts/ was edited.
   `make -s test-plan-lint` and `make -s test-doc-lint` green; blocks checker "8 checks, 0 failed; plants 8/8 caught; OK".
 - Next step: the manager reviews and merges. The owner questions below are the manager's to ask.
 
+OWED: none
+
 ## RULINGS FOLDED
 
 Source: the review's "Dispositions RULED" section (appended verbatim to the filed review) and the record.
