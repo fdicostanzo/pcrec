@@ -1,10 +1,12 @@
 # vlb2_chain_emit_size.rxt -- five D27 chain blocks of tests/lookaround/d27/vlb2_match.rxt, moved here VERBATIM
 # (lane vlbbuild, 2026-12-01; no EXPECTED value changed). Stage 2's lookbehind judgment ACCEPTS each of them (the
 # extract's §5 class 6 and S(2000)), but the whole compile does not produce a usable matcher at default limits:
-# pcrec refuses each with "pattern too large" (2.3 MB to 9.3 MB of emitted C against the 500,000-byte cap), and with
-# the caps raised gcc -O1 does not compile them inside 300 s of CPU (measured; the D45 budget is 10 s). The cells are
-# right; the size of the emitted matcher is the deferred defect: K167 (docs/dev/known_issues.md; owning row
-# [VLOOKBEHIND]). vlb2_gen.py regenerates these blocks into vlb2_match.rxt; move them back
+# pcrec refuses each with "pattern too large" (2.3 MB to 9.3 MB of emitted C against the 500,000-byte cap). The size is
+# the PRE-EXISTING LINEAR VM emission per group (~440 B) and per reference (~715 B), not a lookbehind cost: the
+# lookbehind-free twin emits the same bytes less ~1.9 KB (review r146 COMPLEXITY-1, re-cut by lane vlbfix). With the
+# caps raised gcc -O1 builds S(2000) in 19.86 s and D(2000) in 51 s (past the D45 budget of 10 s), and the built
+# matcher gives up with PCREC_ERR_FRAMES on every subject (r146 CONTRACT-1). The cells are held as R-3 ruled; the
+# deferred defect is K167 (docs/dev/known_issues.md; owning row [VLOOKBEHIND]). vlb2_gen.py regenerates these blocks into vlb2_match.rxt; move them back
 # here when re-running it until the size defect is fixed.
 # description stage-2 lookbehind references: chain cells held for emitted-code size (D27, blinded author)
 # tag suite=vlb-stage2, author=d27-blinded

@@ -17,6 +17,25 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K168 — OPEN (found by review 2026-12-02 r146 vlbcode, CONTRACT-5, by measurement; filed by lane vlbfix per the manager's ruling; owning row [VLOOKBEHIND]) — `rx_VALID_LB` counts a lookbehind held in a `(?(DEFINE)...)` body inside another lookbehind; libpcre2's MAXLOOKBEHIND does not
+
+CLASS: the LB fold does not apply libpcre2's DEFINE-in-lookbehind skip (the same skip pattern_language.md §9¶2 describes for refusals, U26). PRE-EXISTING at stage 1 for reference-free patterns; stage 2 extends it to reference lookbehinds, which stage 1 refused. Siblings: every LB reader (the `-futf-check` validity window, the startpos back-reads). Gate 3 compares VALID_LB with MAXLOOKBEHIND but holds no cell of this shape.
+**Repro** (lane vlbfix tree, 2026-12-02; libpcre2 10.46 via docs/design/eng_brep_measurements/probes/pcre2_ctypes.py `max_lookbehind()`):
+- `build/pcrec --features all -p rx -o o.c --pattern '(?<=a(?(DEFINE)(?<=bcd)))x'` then `grep rx_VALID_LB o.c`: 3; libpcre2: 1.
+- `(ab|b)(?<=\1a(?(DEFINE)(?<=\g{1}bc)))x`: pcrec 4, libpcre2 3 (new with stage 2).
+- Observable (critic-measured): under `-e utf8 -futf-check`, `rx_search("\xff\xffax", 4, 3, caps)` on the first pattern gives PCREC_ERR_UTF; libpcre2 (PCRE2_UTF) from 3 matches (3,4). A top-level `(?(DEFINE)(?<=bcd))x` agrees (3 vs 3).
+Fix shape: skip a DEFINE-held lookbehind inside a lookbehind in the LB fold (or state the divergence); add a gate-3 EXTRA cell. match_api.md §9.4¶2 ("dead code (a `(?(DEFINE)…)` body) counts") is corrected WITH this fix, not before (manager, r146).
+
+## K169 — OPEN (found by lane vlbbuild 2026-12-01, test-rxtsource C1; filed by lane vlbfix per review r146's rulings; owning row [VLOOKBEHIND] until a harness row takes it) — the harness's own `pattern-esc` decoders read a `\xHH` byte >= 0x80 as a latin-1 CHARACTER and re-encode it in UTF-8
+
+CLASS: a test-side decoder of the `.rxt` escape table that works in characters where the format means bytes (docs/spec/rxt_format.md §1.5¶3, `\xHH` is one byte). Two sites, both `chr(int(HH, 16))` into a str: tests/rxtsource/esc_decode.py `decode_quoted` (C1's leg-B projection) and tests/harness/verify_rxt.py `parse_quoted` (the python-oracle leg). pcrec's own decoder (`--list-source`, rxt_source.c) is right. LATENT: no corpus file carries a `pattern-esc` high byte today (lane vlbbuild rewrote its 7 as raw UTF-8 `pattern` lines with the same bytes).
+**Repro** (lane vlbfix tree, 2026-12-02): a file `k169.rxt` holding `pattern-esc "\xc3\xa9a"` and `m "\xc3\xa9a" 0 3`; `printf '%s\t1\n' k169.rxt > keys; bash tests/harness/run.sh --dump k169.rxt | grep '^block' | python3 -I tests/rxtsource/esc_decode.py keys | cut -f6 | od -An -tx1` prints `c3 83 c2 a9 61` (Ã©a); `build/pcrec --list-source k169.rxt | grep '^pattern' | cut -f5 | od -An -tx1` prints `c3 a9 61` (éa). verify_rxt.py's `parse_quoted('"\\xc3\\xa9a"')` returns `'Ã©a'`.
+Fix shape: decode `\xHH` to a byte (bytes/surrogateescape end to end) in both decoders; then a `pattern-esc` high-byte cell can return to the corpus.
+
+## K167 — OPEN (found by lane vlbbuild 2026-12-01, by measurement; filed by the manager; owning row [VLOOKBEHIND]; class and times re-cut by lane vlbfix 2026-12-02 per review r146 COMPLEXITY-1) — the long zero-width doubling chains stage 2 accepts emit 2.3-9.3 MB of C, refused by the default emit-size cap
+
+CLASS (re-cut, measured by review r146's complexity critic): the PRE-EXISTING LINEAR size of VM emission per capture group (about 440 B) and per backreference (about 715 B), not a lookbehind cost. BASE (stage 1) emits the same bytes for the lookbehind-free twin (`x` in place of `(?<=\k)x`: S(2000) 2,304,630 B against 2,306,550 B with the lookbehind); the lookbehind adds about 1.9 KB. `()(\1\1)(\2\2)...(?<=\k)x` at k = 2000 passes the lookbehind check (lb-budget side A, owner 2026-12-01) and the default emit-size cap refuses it cleanly ("pattern too large"), as pattern_language.md §7.4¶5 states. With the caps raised, gcc -O1 builds S(2000) in 19.86 s and D(2000) in 51 s (the earlier "300 s" figure was wrong); only D(5000) plausibly passes 300 s. Built, the matcher gives up with PCREC_ERR_FRAMES on every subject, with or without the lookbehind (r146 CONTRACT-1; §7.4¶5). The held cells stay held (D45's 10 s budget; R-3): tests/known_fail/vlb2_chain_emit_size.rxt. Whether a K entry is owed at all for a linear size the cap refuses cleanly is the manager's call (r146). Fix shape: an emitted form for a chain of groups and references whose size is not linear in the unrolled chain (a loop over the doubling, or a shared per-reference routine), measured against the emit cap; with it (r146 PINS-1) split the known_fail file per cell, so one failing block does not hide the others, and add a live mid-size answer cell (D(200) or S(300) agree with libpcre2). Evidence: docs/dev/lanes/vlbbuild_report.md; docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-1, CONTRACT-1, PINS-1).
+
 ## K166 — OPEN (found by review 2026-12-01 r129 graphform2, P1 / COMPLEXITY-5, by measurement; filed by the manager; no plan row: a bug, D203) — today's DFA attempt spends quadratic, uncharged memory on many multi-character lookarounds before the emit-size refusal
 
 CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [GRAPH-FORM] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/graph_form.md §3.11.
@@ -86,6 +105,7 @@ The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 
 **Repro:** `make && python3 -I tests/growth/run_growth.py --doubling --doubling-only spine/lit,spine/uni` (serial; REPORT lines name each step over x3.0).
 **Not diagnosed:** a walk quadratic in the spine length that a later size-keyed path replaces above n=4000 to 8000 (SUSPECTED, the drop at 8000 is the sign); no profile taken, no src/ read. The cost at the largest accepted n is small (a few seconds), so this is a measured superlinear step, not a limit failure.
 **Owner ruling that applies:** growth-time-bound ("fix first" for superlinear compile steps); the fix waits for the owner's go.
+**Addendum (review 2026-12-02 r146, COMPLEXITY-3, pre-existing; filed by lane vlbfix):** the "not a limit failure" sentence is false for MEMORY. With a leading capture group the AUTO route's DFA attempt is quadratic in memory: `(a)a` + `b`×n + `x`, features all, default engine: n = 1000 / 2000 / 4000 → maxrss 142 / 545 / 2,150 MB (x3.8-3.9 per doubling); n = 8000 (an 8,005-byte pattern) and 16000 are killed by a 6 GB watchdog (peak 6.63 GB) at stage 1 and stage 2 alike; n = 32000 and 64000 compile (36, 65 MB: a budget declines the attempt). A limit failure, D203 class: an uncharged per-state store (sibling of K166). Repro and numbers: docs/dev/reviews/2026-12-02-r146-vlbcode.md (COMPLEXITY-3).
 
 ## K161 — OPEN (found by lane grow9's per-doubling report, 2026-11-23; filed by lane grow9fix; plan row [GROWTH-AXES] names the axes; not scheduled) — possessive and star depth nests cost x12 to x15 per doubling of depth, 27 to 45 s CPU at the shipped depth limit
 
@@ -1858,7 +1878,7 @@ see the FIXED marker above.
 
 ---
 
-## K58 — INFRASTRUCTURE, deferred (2026-09-16, sixty-sixth session, filed from the sixty-fifth session's Linux merge-battery verdict): the resource/codegen size-cap checks' 45s CPU budget has ~11s of headroom on a QUIET box and NONE under battery load
+## K58 — CLOSED with K25 (lane minbuild, 2026-12-01: the cells it names now cost under 0.2 s of CPU against a 10 s K7_CPU) — INFRASTRUCTURE, deferred (2026-09-16, sixty-sixth session, filed from the sixty-fifth session's Linux merge-battery verdict): the resource/codegen size-cap checks' 45s CPU budget has ~11s of headroom on a QUIET box and NONE under battery load
 
 Filed 2026-09-16 from `dev_journal.md`'s 2026-09-15 evening "sixty-fifth
 session CLOSE" entry: `battery_20260915_152035` (ubuntubudu,
@@ -4302,7 +4322,16 @@ head-to-head, the sweep tables and the reproduction recipe), alongside the
 bisect lane's k24_bisect_note.md that the fix answers.
 
 
-## K25 — OPEN, found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
+## K25 — FIXED at [DFA-MIN-FAST] B2 (lane minbuild, 2026-12-01), found 2026-08-18 ([M4.7b], while pinning K7's resource bounds)
+
+**FIXED.** `pcrec_minimize_dfa` now runs on the n log n partition-refinement
+primitive (`src/ir/partition.c`, [VL08]/[Val12]; docs/design/min_fast.md),
+byte-identical output (emit_sweep movers 0). `[a-z]{0,30000}` and
+`(?:a|b){1,31000}` under `--engine=dfa` went from 20.8 s / ~14 s of CPU to
+about 0.05 s; tests/resource Section 1d now asserts them under 1 s of CPU
+(sabotage S3664, the larger-half plant, is its reach proof), and K7_CPU came
+back down from 45 s to 10 s as its comment asked. Numbers:
+docs/dev/lanes/minbuild_report.md. The text below is the original record.
 
 DFA MINIMIZATION, not construction, is what a long-chain pattern spends its
 compile time on, and its cost is quadratic in the state count with nothing

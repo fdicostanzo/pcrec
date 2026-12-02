@@ -40,8 +40,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 ## Active
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-12-01): B1+B2 BUILT on lane/minbuild (0 movers; witnesses 20 s -> 0.06 s; K7_CPU 10 s; SIZECAP deleted); cloud test/mech/axes dispatched; code round r139 running
-  next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
+  status (2026-12-02): B1+B2 LANDED 8abd4fb73 (minbuild + minfix; review r139: 7.6M primitive cases and a side-by-side Moore build, 0 mismatch; 0 byte moved); cloud test/mech of minfix owed (runner backlog)
+  next: close the row (move to plan_completed.md) once the minfix cloud verdicts are green; [GRAPH-FORM] U3 is unblocked on this side
   refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
   Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
   - [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
@@ -91,9 +91,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-01): BUILD GO U1-U3 (owner, graph-build-go); U1 lane gfu1; U3 waits on [DFA-MIN-FAST] B1+B2 + the 6.2 re-count; r130 N5 closed (default-target-extras, P-66); and-edge-mark RULED (b) (P-68); U9 waits on minus-i-over-result
-  waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
-  next: U1 lands (code round), U2, U3; U8's brief applies case-free-class-mark (P-69: own only if the flag changes the set; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`) and paren-caret-mark (P-70: `(?^)` = `(?-i)`)
+  status (2026-12-02): U1 LANDED 8c40e11ae (gfu1 + gfu1fix + rider; reviews r143, r145: 0 byte moved; F3 stripped the U2/U4 rows nothing reached, re-added by those units); U3 waits on the 6.2 re-count ([DFA-MIN-FAST] landed)
+  next: U2, then U3; U8's brief applies case-free-class-mark (P-69: own only if the flag changes the set; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`) and paren-caret-mark (P-70: `(?^)` = `(?-i)`)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
@@ -293,6 +292,27 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: BUILD lane vlbbuild (opus) running stage 2 (side A, no cap; spec divergence sentence; the 2,000-link chain test); then a code round
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
   Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
+  Review r146 PLAN items held elsewhere (2026-12-02): CONTRACT-5 is K168 (LB counts a DEFINE-held lookbehind inside a lookbehind; match_api §9.4¶2 rides its fix); COMPLEXITY-3 is a K162 addendum; PINS-1 (split the known_fail file per cell) rides K167's fix; K169 (pattern-esc high bytes in the harness projections) is owned here until a harness row takes it.
+  - [VLB-PERR-PIN] STATE:not-started — a `perr` block pins no refusal shape or offset (rxt_format.md §1.5¶6)
+    filed: 2026-12-02 manager (review r146, spec gap 1 of lane vlbbuild's report; ruled PLAN)
+    status (2026-12-02): filed; today only `vlb2_gen.py` (outside `make test`) checks the shape and offset the d27 refusal cells promise in their `# tag` lines; the 7 DISPUTED cells of r146 are what that hid
+    next: design a `perr` form that pins the offset (and, where promised, a sentence substring), spec it in rxt_format.md §1.5¶6, then promote the vlb2_refuse.rxt tags
+    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; docs/dev/lanes/vlbbuild_report.md (author finding 1); tests/lookaround/d27/vlb2_gen.py
+  - [VLB-WIDTH-EDGES] STATE:not-started — one `pcrec_width_edges` step for the width path's edges, spelled three times today
+    filed: 2026-12-02 manager (review r146 STRUCTURE-9, ruled PLAN)
+    status (2026-12-02): filed; `cg_wedges` (by the READS column), `lj_walk` and `lj_dupname` (by kind) agree because only A_BREF and A_CALL carry REFS/TARGET; the saturation shortcut's D1 rests on that agreement
+    trigger: the change that adds the next kind with a REFS or TARGET row (a conditional's group test, or [BRANCH-RESET]'s row 2) builds the one step in the same change
+    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; src/opt/callgraph.c; src/parse/mod_lookaround.c
+  - [VLB-FOLLOWED-GENERAL] STATE:not-started — `cg_loop` as the general evaluator of per-group composed facts (followed columns)
+    filed: 2026-12-02 manager (review r146 STRUCTURE-4 + STRUCTURE-12, ruled PLAN; nothing to build now)
+    status (2026-12-02): filed; members: `cg_eligibility`'s `exp` and `vm_memo_region_costs` (O(n^3) ready-scans), possessify arm B's FIRST memo (UNMEASURED cap PCREC_MAX_POSS_REF_DEPTH 64), the followed column for lookbehind-free patterns
+    trigger: (b) the splice/cost loops ride K164's fix; (a) arm B becomes a followed column when one measured pattern hits the 64 cap (instrument F->depth); (c) the lookbehind-free followed column when a facts reader measurably loses to an unbounded backreference width (D77)
+    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; K164; src/opt/callgraph.c (cg_loop)
+  - [VLB-REFUSE-WHY] STATE:not-started — vlb_accept.py compares each `refuse:WHY` label with pcrec's sentence
+    filed: 2026-12-02 manager (review r146 PINS-3, ruled PLAN, small)
+    status (2026-12-02): filed; 74 of the 107 refusal cells pin only "exits 1"; all 57 sentences measured are right today; about 10 lines (a WHY -> sentence-substring table)
+    next: when the next lookbehind refusal row is added or re-ordered, or with [VLB-PERR-PIN]
+    refs: docs/dev/reviews/2026-12-02-r146-vlbcode.md; tests/lookaround/vlb_accept.py
 - [RUN-POS-SET] STATE:started — required runs read one alternation normal form (folds are alternations; positions as sets at seam)
   filed: 2026-11-04 Frank ("Let's file it"), from his question on how a caseless position's set is built per encoding
   status (2026-11-18): stages 1, 2p, 2b LANDED (f77ed1130, abi 97); stage 3 + the kit's R-38 Part D + R-41 LANDED 2026-11-14 as set S2 (merge 9cecc3caa, abi 106; closed 11-14/15 with rule (1) on, abi 107); 2a census-first and 3m follow
@@ -403,8 +423,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: decisions D201 add. 5; [BSPAN-SCALAR-RISK]
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
-  status (2026-12-01): L1 LANDED d68a1294c; L3 LANDED d92d672be (abi 112) and CLOSED: D3-FLOOR re-pinned a243b8f30, mech S501 plant fixed 0aa8d52be, axes/mech green on main (lane l3close); L2 designed (span_arms §14), not built
-  next: L2 BUILT on lane/l2build (fa39cf2c7: 33 predicted movers, 0 answer change, cloud runs dispatched); code round r140 + D27 author l2d27 running; then landing
+  status (2026-12-02): L1, L3 LANDED; L2 LANDED 9bbe34428 (l2build + l2d27 cells + fix-ups l2fix/l2fix2/l2fix3; reviews r140, r144: 0 answer change; R-3 gate byte-identical to main under -fno-req-handoff)
+  next: cloud verdicts of l2fix3; then CLOSE once three notes are filed: [OPT-HYB-RESEED-LANDMARK], the [L3-BOUNDED-RUN-REFINE] perf-cell note, and r144 FIXES-3 (instruction-count check on the default route's longer needle, e.g. `(?:a|bc)*bar(?=baz)`, trigger >2%)
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
   NOTE (2026-11-21 close): L3 (lane/l3tri4 cc96bb7a8; cloud tables on lane/l3pop fcf710c02): planted bugs 16/17 detected + S3407 declared, cloud mech GREEN; cloud axes RED = stale D3-FLOOR pin (lane/l3axtri, class b, re-pin owed); re-time queued for 01:00 11-22; lands after both, rebased on U2, at abi 111
@@ -706,7 +726,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: lane/s2land s2tri_report.md (test-island row); docs/spec/limits.md §8.4¶2b; [RUN-POS-SET] (set runs add handoff/verify bytes)
 - [BACKREF-FINITE] STATE:not-started — a backreference to a FINITE group is regular: enumerate and substitute instead of the VM
   filed: 2026-11-14 Frank (agreed lean on predx_report.md §11 Q10: a general engine question, not #6)
-  status (2026-11-14): filed, unscheduled; e.g. `(\d\d)\1` or `(a|b)x\1` could leave the VM; budget by the group's finite language size; changes engine choice, so answers must stay identical
+  status (2026-12-01): unscheduled; a SECOND client (pred P-76): predicate programs default to no VM, so `/(\w)\1/` compiles only if the DFA side expands it (63 doubled ASCII letters); also serves --engine=dfa; budget = the size policy; answers must stay identical
   next: when scheduled: census corpus patterns whose every backreferenced group is finite and small; measure VM vs enumerated DFA speed; design the budget
 - [PRED-SPLIT] STATE:not-started — automatically demote an exploding predicate to a verify step; DFA keeps the rest
   filed: 2026-11-13 manager (Frank: "isolate expensive operations ... DFA for most of it but this one check is VM ... a non-manual method?"; "file away for later optimization")
@@ -858,7 +878,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   Shape (manager's leaning, owner agreed): the `--engine=dfa` refusal lists EVERY DFA-blocking construct (pattern offset, construct, the adjustment that would keep the DFA), not the first; the same list is a --facts engine section so `auto` users see it unforced; every conditions-family member states its reason text (a column in the survey's member table). D193 adds group 0's: "group 0 inside an alternation needs capture tracking; use one top-level group 0 to keep the DFA". Spec hunk in the same change (D80).
 - [BRANCH-RESET] STATE:not-started — `(?|...)`: alternatives reuse capture numbers (module `branch-reset`, registry row planned/unbuilt)
   filed: 2026-11-09 Frank ("Yes"), after asking whether pcrec supports `(?|...)`; libpcre2 10.46 accepts it, pcrec refuses "requires module 'branch-reset'" (docs/pcre2_compliance.md, 2026-11-06 entry)
-  status (2026-11-09): UNSCHEDULED. Expected mostly front end: group numbering restarts per alternative, groups after the construct continue from the largest branch count; engines already treat captures as numbered slots
+  status (2026-12-02): UNSCHEDULED; mostly front end (numbering restarts per alternative). Note (r146 gap 5): the shape `(?|` gives a lookbehind reference (the 7 latent vlb2 cells) is this row's to settle
   trigger: (D77) a caller or corpus pattern refused for it, or a compliance push that takes the unbuilt planned modules
   refs: docs/pcre2_compliance.md (`(?|...)`); src registry row `branch-reset`; [ARRAY-CAPTURE] (another capture-numbering extension); [COND-FAMILY] (umbrella; D193: the name table M2 is built by whichever of this row or the product comes first)
   Scope: parser numbering; group-count and rx_info.groups facts; backreferences and subroutine calls into a reset group; NAMED groups (Frank 2026-11-09: names are bound by ORDER inside the construct: the k-th group of every branch is one number, so a name attaches to that number, so `(?|(?<a>x)|(y))` gives `a` for BOTH branches' group (the name is the NUMBER's; Frank 2026-11-09); differing names for the same number are PCRE2's error case as the manager understands it; confirm every naming rule against libpcre2 as the oracle before building, and route any rule only its source shows through a pcre2-reader note, D181); an oracle-checked .rxt set (byte and utf8). Build note (2026-11-09): Frank's explicit group numbering `(?<N>...)` ([POSTFACT] body, the group-0 entry) would make branch reset sugar for one general mechanism; if that is ruled in first, build this row on it.
@@ -1147,6 +1167,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [PRED-CLI-OPTIONS] STATE:not-started — the CLI side of predicate restrictions: flags and source statements combine, the stricter winning
+  filed: 2026-12-01 owner via the predicate manager (P-75): restrictions are options (`options.off("vm")`, a target as a named bundle `options.on("simd-dfa")`, placeholder names); a CLI flag such as `--engine=dfa` can only restrict further; a program needing what either side forbids is refused, naming the side that forbids it; `{*} := pcrec` at the top of a program OR an .rxt file (predicate programs inside .rxt)
+  status (2026-12-01): unscheduled; nothing asked; triggers with the predicate front end's first build (and [IFACE-PUSH] for the flag surface)
+  next: none until the predicate front end is chartered
+  refs: [COND-FAMILY]; [GRAPH-FORM] 3.7 (restriction); docs/spec/rxt_format.md; [IFACE-PUSH]
 - [L1-COUNTED-LOOK] STATE:not-started — a counted repeat inside a lookahead body states no item terms (`a{20}(?=b{20})`)
   filed: 2026-12-01 manager (lane l2build's report: an L1 limit, not L2's)
   status (2026-12-01): filed; no measured need; L2 landed without it
