@@ -1117,3 +1117,6 @@ Proposed skill edits (pcrec-critic / predicate rounds), from the two rounds:
 - Evidence that compares printed answers must also compare the printed PROGRAM it ran (r149 EXAMPLES-2).
 - pcrec-predicate-manager section 4: the manager re-runs the premise test at the lane's cut commit before launch
   (predfold1202d stopped on a premise my own record appends had broken).
+- Note on P-80: one MANAGER record entry was appended after that tip (764f913f7, a correction of a reading of mine).
+  It leaves the chain head at "11 checks, 2 failed (SUCC149, CITES149)" (uncited entry). The next predicate fold cites
+  it and declares the result. The lints are green at the tip. Merge the tip; nothing on your side moves.
