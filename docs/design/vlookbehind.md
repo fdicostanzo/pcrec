@@ -3991,7 +3991,12 @@ rider above deletes code rather than adding a copy.
   Every item is already ruled except lb-budget; the build lane drafts the text in its report and
   the manager writes it.
 
-- **abi and identity.** No abi event. No artifact that compiles today moves a byte. New artifacts
+- **abi and identity.** No abi event. No artifact that compiles today moves a byte, with ONE
+  counted exception (review r146 CONTRACT-3, manager ruling 2026-12-02: not an R-3 stop): an
+  unbounded repeat whose body holds a `{0}` item inside a lookbehind (`(?<=(?:a{0})*b)x`,
+  `(a{0})(?<=\1*b)x`) compiled at stage 1 and is refused at stage 2 by §6.2.1's lexical rule ("a
+  maximum of 0 counts as 1"), as libpcre2 refuses it (error 125); 0 of 6,198 corpus patterns are
+  in the class (pattern_language.md §7.4¶5 states it). New artifacts
   are new output for newly compiling patterns (§14's argument for stage 1). Newly refused
   patterns move no bytes. `[vlb3 G1, G11]` The DEFINE mark and the folded loops are not emitted
   and move no published value (gate 2's DEFINE and call populations check it). Gate 2's re-pin is

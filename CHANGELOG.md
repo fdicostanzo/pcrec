@@ -13,6 +13,12 @@ scaffolding version, which changes far more often than a release does. See
 
 ### Changed
 
+- **A lookbehind alternative holding an unbounded repeat whose body has a
+  `{0}` item is now refused**, as libpcre2 refuses it (its error 125):
+  `(?<=(?:a{0})*b)x`, `(a{0})(?<=\1*b)x`. Such a pattern compiled before; a
+  repeat of a body with no character-matching item at all (`(?<=(?:)*a)x`)
+  still compiles (`docs/spec/pattern_language.md` §7.4¶5).
+
 - **`--fast-or-fail` is renamed `--size-cap=refuse|degrade`** (default
   `degrade`, today's behaviour). The old spelling is retired with no alias
   (pre-1.0); the library bit 41 is `PCREC_SIZE_CAP_REFUSE`. The scope is
