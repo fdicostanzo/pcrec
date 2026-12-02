@@ -1700,7 +1700,7 @@ static bool rb_top_back_when(const RbWalk *w, const RbRuns *root)
  * `rg`, a positive lookahead's bytes past the match end, only where a
  * handoff row may take the run (`w->handoff`); else none. A run reaching
  * past the match end pays only through a handoff scan; elsewhere its longer
- * prefilter needle cost up to x1.37 the L3 run's instructions on a dense
+ * prefilter needle cost up to x1.29 the L3 run's instructions on a dense
  * subject (l2fix_report.md RESEED MEASUREMENT), so under
  * `-fno-req-handoff` TOP states the run L3 states (`z(?=abc)` keeps `z`'s
  * landmark, `(?<=foo)bar(?=baz)` lists `666f6f626172`). The one condition

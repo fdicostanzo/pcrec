@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # S3716 (lane l2fix2, 2026-12-01; review r140 RESEED-1, the manager's ruling l2fix R-3) -- `rb_top_rg` drops its
 # handoff test, so TOP joins a lookahead's bytes past the match end under `-fno-req-handoff`, where no handoff row
-# pays for that run: `z(?=abc)` lists `7a616263` (the prefilter's longer needle, x1.26-1.37 the instructions of L3's
+# pays for that run: `z(?=abc)` lists `7a616263` (the prefilter's longer needle, x1.26-1.29 the instructions of L3's
 # run on a dense subject) where L3 lists none. NO ANSWER MOVES.
 # Detector: tests/codegen/run_facts_checks.sh [facts-look], the `-fno-req-handoff` `z(?=abc)` and `bar(?=baz)` cells.
 SAB_ID="S3716-top-rg-ignores-handoff"

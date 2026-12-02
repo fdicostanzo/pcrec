@@ -80,7 +80,54 @@ PENDING
 
 ## RESEED MEASUREMENT
 
-PENDING
+Method: lane l2fix's exactly (docs/dev/lanes/l2fix_evidence/: `mksubj.py` subjects, 1 MB each, absent / rare (the
+sample every 64 KB) / common (every 64 bytes) / decoy (the old scan byte every 16 bytes); `fa.c` find-all driver; gcc
+-O2; `perf stat -e instructions:u -r 5`, `taskset -c 7`), extended to three configs by `measure_r3.sh`: each of main
+(the l2fix scratch build of main), base (lane/l2fix's tip c0a86ab50) and tip (8f49e0f06) is compiled under the SAME
+flag. The full table, 16 movers x 4 subjects x 3 configs = 192 cells with the stamps, every instruction count and the
+find-all answers, is committed as docs/dev/lanes/l2fix_evidence/reseed_r3_movers.tsv.
+
+Results:
+- R-3's gate, `-fno-req-handoff`: tip/main = 1.0000 in all 64 cells (16 movers x 4 subjects; the 10 live movers on
+  the common subject included), main compiled under the same flag, stamps `"adaptive" "memchr"` on both sides. Facts
+  under the flag equal main's for every pattern of the family, the lookahead population and the whole unique corpus
+  (GATES).
+- READ THIS ONE (a comparison-baseline note, not a stop): lane l2fix's R-2 numbers (x1.26-1.37) compared the flagged
+  tip with main's DEFAULT compile. Against main's default, 8 of the 10 live movers are at 1.0000 under the flag, but
+  167 `(?<=foo)(?=bar)b` and 171 `(?<=ab)(?=ba)b` are at x1.2468 and x1.3685, and MAIN ITSELF is at exactly those
+  ratios under the flag (main-nrh/main-default 1.2468, 1.3685): for these two lookbehind patterns the flag denies a
+  handoff main already uses (its BACK run at K -3), so main's own turn-off costs that much. No L2 change can recover it.
+  With the flag held the same on both sides (one variable), all ten equal main's. Before R-3 (base, under the flag)
+  the 8 `z`-headed live movers were at x1.26-1.29 of main under the flag, and 167/171 at 1.0137/1.0000.
+- The default route is unchanged from c0a86ab50: tip/base = 1.0000 in all 64 default cells (the trade R-2 accepted
+  stands: common x1.04-1.08 instructions on the 10 live movers, decoy x4-15 fewer, the 6 `dead` movers x0.44 on common).
+- `-fno-req-run`, the full turn-off: tip/main = 1.0000 in all 64 cells.
+- Answers: the find-all count agrees across main, base and tip in all 192 cells.
+- What R-3 gives up: under `-fno-req-handoff` only, the 6 `dead` movers (`(?=abc)z` and kin, no match exists) lose
+  base's x0.44 on common (tip = main's count), as the ruling's "the run is what main states" requires.
+- The cause (R-2's account, unchanged): the prefilter form moves `memchr` -> `handoff` (the landmark verify); the
+  reseed flip `adaptive` -> `adaptive-dense` rides it (instructions under adaptive vs adaptive-dense equal, lane l2fix).
+  Under `-fno-req-handoff` before R-3 the stamps were main's but the longer run's prefilter needle cost the x1.26-1.37.
+
+| id | pattern | default, common: tip/main | default, decoy: tip/main | default: tip/base, 4 subjects | `-fno-req-handoff`: tip/main, 4 subjects | `-fno-req-run`: tip/main, 4 subjects |
+|---|---|---|---|---|---|---|
+| 167 | `(?<=foo)(?=bar)b` | 1.0510 | 0.0641 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 171 | `(?<=ab)(?=ba)b` | 1.0365 | 0.0641 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 194 | `(?=abc)z` | 0.4431 | 0.1978 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 195 | `z(?=abc)` | 1.0696 | 0.2473 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 199 | `((?=abc)z)` | 0.4459 | 0.1841 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 200 | `(?>(?=abc)z)` | 0.4431 | 0.1978 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 202 | `z(?=ab\|cd)` | 1.0721 | 0.2820 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 216 | `z(?=(a))` | 1.0845 | 0.2488 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 223 | `z(?=a(?!b))` | 1.0780 | 0.2488 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 257 | `(?*abc)z` | 0.4431 | 0.1978 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 258 | `z(?*abc)` | 1.0497 | 0.2473 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 262 | `((?*abc)z)` | 0.4459 | 0.1841 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 263 | `(?>(?*abc)z)` | 0.4431 | 0.1978 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 265 | `z(?*ab\|cd)` | 1.0721 | 0.2819 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 279 | `z(?*(a))` | 1.0845 | 0.2488 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+| 286 | `z(?*a(?!b))` | 1.0585 | 0.2488 | 1.0000-1.0000 | 1.0000-1.0000 | 1.0000-1.0000 |
+
 
 ## CLOUD RUNS
 

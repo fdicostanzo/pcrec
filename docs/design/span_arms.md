@@ -2541,7 +2541,7 @@ expected. Next: ONE readiness critic on this text, then the build.
   through ONE accessor, `rb_top_rg`: `rg` only where a handoff row may take the run (`ReqWalkParams.handoff`, i.e. no
   `-fno-req-handoff`), else none, read by BACK's `++ rg` clause and AHEAD's `when` and join alike. So under
   `-fno-req-handoff` every run is L3's (`z(?=abc)` lists none, `(?<=foo)bar(?=baz)` `foobar` at −3) and the 16 RESEED
-  movers' instruction counts equal main's (ratio 1.0000 on all four subjects; the longer run had cost ×1.26-1.37 on
+  movers' instruction counts equal main's (ratio 1.0000 on all four subjects; the longer run had cost ×1.26-1.29 on
   the common subject there). `--engine=vm` keeps AHEAD: its attempt-loop handoff rows take it. Plants S3716 (the
   condition dropped), S3717 (BACK reading `rg` past the accessor); evidence `docs/dev/lanes/l2fix_evidence/`
   (`reseed_r3_movers.tsv`, `measure_r3.sh`), report `docs/dev/lanes/l2fix2_report.md`.
