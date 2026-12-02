@@ -764,7 +764,9 @@ static bool lj_dupname(struct LbJudge *j, const Ast *x)
             break;
         case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
         case A_KRESET: case A_VAR: case A_CALLOUT: case A_CAP: case A_ATOMIC:
-        case A_WCLASS: case A_CAT: case A_ALT:
+        case A_CAT: case A_ALT:
+            break;
+        case A_WCLASS:      /* its byte child is walked below, like any kid */
             break;
         }
         const Ast *k[2];
@@ -985,7 +987,9 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             continue;
         }
         case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
-        case A_KRESET: case A_VAR: case A_CALLOUT: case A_WCLASS:
+        case A_KRESET: case A_VAR: case A_CALLOUT:
+            break;
+        case A_WCLASS:      /* one character; its width is the item's check below */
             break;
         }
         /* A leaf, a CLEAN group, a definition-only node: the item's checks. */

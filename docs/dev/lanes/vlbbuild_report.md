@@ -212,7 +212,7 @@ so). No EXPECTED value was changed.
      (an unset group fails the reference) is the promise, and the loop-shaped positives pass.
   - Also: 9 (a numbered reference to a duplicated name) is the spec's own §7.3¶6 example
     and passes. 10 (size) is the HELD item. 11 (`features all`) is accepted by the harness.
-    12: about 260 new `# pcre2-only` marks rest on python `re`'s fixed-width lookbehind.
+    12: 244 new `# pcre2-only` marks (239 in the corpus, 5 held) rest on python `re`'s fixed-width lookbehind.
     rxt_format.md §3¶3 asks for an upstream_issues.md entry for that divergence. That
     file is the manager's, and the entry is OWED there, not by this lane.
 

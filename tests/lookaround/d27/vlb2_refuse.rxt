@@ -3,8 +3,8 @@
 # A perr block pins ONLY "pcrec exits 1" (rxt_format.md 1.5 para 6): the format cannot state the refusal SHAPE or
 # the pattern OFFSET.  Both are promised, so each block carries tag shape=... and offset=... and the TSV
 # (vlb2_oracle.tsv) states them; vlb2_gen.py re-checks them against a build (the "today" column shows how).
-description stage-2 lookbehind references: refusal cells (D27, blinded author)
-tag suite=vlb-stage2, author=d27-blinded
+# description stage-2 lookbehind references: refusal cells (D27, blinded author)
+# tag suite=vlb-stage2, author=d27-blinded
 
 # R-unbounded
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -12,8 +12,8 @@ tag suite=vlb-stage2, author=d27-blinded
 pattern (a+)(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=4
-oracle pcre2/10.46
+# tag shape=unbounded, offset=4
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @9 (length of lookbehind assertion is not limited)
@@ -21,8 +21,8 @@ oracle pcre2/10.46
 pattern (a+)(b\1)(?<=\2)x
 features all
 perr
-tag shape=unbounded, offset=9
-oracle pcre2/10.46
+# tag shape=unbounded, offset=9
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @6 (length of lookbehind assertion is not limited)
@@ -30,8 +30,8 @@ oracle pcre2/10.46
 pattern (a|bc)(?<=\1{2,})x
 features all
 perr
-tag shape=unbounded, offset=6
-oracle pcre2/10.46
+# tag shape=unbounded, offset=6
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -39,8 +39,8 @@ oracle pcre2/10.46
 pattern (a*)(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=4
-oracle pcre2/10.46
+# tag shape=unbounded, offset=4
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @7 (length of lookbehind assertion is not limited)
@@ -48,8 +48,8 @@ oracle pcre2/10.46
 pattern (a{2,})(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=7
-oracle pcre2/10.46
+# tag shape=unbounded, offset=7
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -57,8 +57,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\1+)x
 features all
 perr
-tag shape=unbounded, offset=3
-oracle pcre2/10.46
+# tag shape=unbounded, offset=3
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -66,8 +66,8 @@ oracle pcre2/10.46
 pattern (?<=\1*)(a)
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded -- stage-1 reason kept (RUN today)
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -75,8 +75,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\1|b+)x
 features all
 perr
-tag shape=unbounded, offset=3
-oracle pcre2/10.46
+# tag shape=unbounded, offset=3
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @8 (length of lookbehind assertion is not limited)
@@ -84,8 +84,8 @@ oracle pcre2/10.46
 pattern (a(?1)?)(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=8
-oracle pcre2/10.46
+# tag shape=unbounded, offset=8
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @21 (length of lookbehind assertion is not limited)
@@ -93,8 +93,8 @@ oracle pcre2/10.46
 pattern (a(?2){0})(b(?2)?){0}(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=21
-oracle pcre2/10.46
+# tag shape=unbounded, offset=21
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -102,8 +102,8 @@ oracle pcre2/10.46
 pattern (?<=(a\1))x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @7 (length of lookbehind assertion is not limited)
@@ -111,8 +111,8 @@ oracle pcre2/10.46
 pattern (a|b\1)(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=7
-oracle pcre2/10.46
+# tag shape=unbounded, offset=7
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @7 (length of lookbehind assertion is not limited)
@@ -120,8 +120,8 @@ oracle pcre2/10.46
 pattern (a\1?)x(?<=\1)
 features all
 perr
-tag shape=unbounded, offset=7
-oracle pcre2/10.46
+# tag shape=unbounded, offset=7
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @12 (length of lookbehind assertion is not limited)
@@ -129,8 +129,8 @@ oracle pcre2/10.46
 pattern (a|\2)(b|\1)(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=12
-oracle pcre2/10.46
+# tag shape=unbounded, offset=12
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @12 (length of lookbehind assertion is not limited)
@@ -138,8 +138,8 @@ oracle pcre2/10.46
 pattern (a\2)?(b\1)?(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=12
-oracle pcre2/10.46
+# tag shape=unbounded, offset=12
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @13 (length of lookbehind assertion is not limited)
@@ -147,8 +147,8 @@ oracle pcre2/10.46
 pattern (a(?2)?)(b\1)(?<=\2)x
 features all
 perr
-tag shape=unbounded, offset=13
-oracle pcre2/10.46
+# tag shape=unbounded, offset=13
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @24 (length of lookbehind assertion is not limited)
@@ -156,8 +156,8 @@ oracle pcre2/10.46
 pattern (?(DEFINE)(?<g>a\2))(b+)(?<=(?&g))x
 features all
 perr
-tag shape=unbounded, offset=24
-oracle pcre2/10.46
+# tag shape=unbounded, offset=24
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @20 (length of lookbehind assertion is not limited)
@@ -165,8 +165,8 @@ oracle pcre2/10.46
 pattern (?(DEFINE)(?<g>a\1))(?<=(?&g))x
 features all
 perr
-tag shape=unbounded, offset=20
-oracle pcre2/10.46
+# tag shape=unbounded, offset=20
+# oracle pcre2/10.46
 
 # R-unbounded -- g IS group 1
 # libpcre2 10.46: err 125 @22 (length of lookbehind assertion is not limited)
@@ -174,8 +174,8 @@ oracle pcre2/10.46
 pattern (?(DEFINE)(?<g>\1))(a)(?<=(?&g))x
 features all
 perr
-tag shape=unbounded, offset=22
-oracle pcre2/10.46
+# tag shape=unbounded, offset=22
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -183,8 +183,8 @@ oracle pcre2/10.46
 pattern (?<=(a(?2)))x(b\1)?
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @10 (length of lookbehind assertion is not limited)
@@ -192,8 +192,8 @@ oracle pcre2/10.46
 pattern (a(?1){0})(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=10
-oracle pcre2/10.46
+# tag shape=unbounded, offset=10
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @8 (length of lookbehind assertion is not limited)
@@ -201,8 +201,8 @@ oracle pcre2/10.46
 pattern (a\1{0})(?<=\1)x
 features all
 perr
-tag shape=unbounded, offset=8
-oracle pcre2/10.46
+# tag shape=unbounded, offset=8
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @10 (length of lookbehind assertion is not limited)
@@ -210,8 +210,8 @@ oracle pcre2/10.46
 pattern (a(?1){0})(?<=(?1))x
 features all
 perr
-tag shape=unbounded, offset=10
-oracle pcre2/10.46
+# tag shape=unbounded, offset=10
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @26 (length of lookbehind assertion is not limited)
@@ -219,8 +219,8 @@ oracle pcre2/10.46
 pattern (?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x
 features all
 perr
-tag shape=unbounded, offset=26
-oracle pcre2/10.46
+# tag shape=unbounded, offset=26
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @8 (length of lookbehind assertion is not limited)
@@ -228,8 +228,8 @@ oracle pcre2/10.46
 pattern (a(?1)?)(?<=(?1){0}x)y
 features all
 perr
-tag shape=unbounded, offset=8
-oracle pcre2/10.46
+# tag shape=unbounded, offset=8
+# oracle pcre2/10.46
 
 # R-unbounded -- PROMISED: today compiles it
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -237,8 +237,8 @@ oracle pcre2/10.46
 pattern (a+)(?<=\1{0}x)y
 features all
 perr
-tag shape=unbounded, offset=4
-oracle pcre2/10.46
+# tag shape=unbounded, offset=4
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -246,8 +246,8 @@ oracle pcre2/10.46
 pattern (?<=(?:\1+){0}x)(b)y
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded -- PROMISED: today compiles it; no reference at all
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -255,8 +255,8 @@ oracle pcre2/10.46
 pattern (?<=(?:a+){0}x)y
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded -- PROMISED: today compiles it
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -264,8 +264,8 @@ oracle pcre2/10.46
 pattern (?<=a(?:b+){0})x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded -- pcrec-only: an alternative unbounded without the variable
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -273,8 +273,8 @@ oracle pcre2/10.46
 pattern (?<=a+|${v})x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -282,8 +282,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\1|b{1,2}|c+)x
 features all
 perr
-tag shape=unbounded, offset=3
-oracle pcre2/10.46
+# tag shape=unbounded, offset=3
+# oracle pcre2/10.46
 
 # R-unbounded
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -291,8 +291,8 @@ oracle pcre2/10.46
 pattern (a)(?<=(?:\1)+)x
 features all
 perr
-tag shape=unbounded, offset=3
-oracle pcre2/10.46
+# tag shape=unbounded, offset=3
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @2 (length of lookbehind assertion is not limited)
@@ -300,8 +300,8 @@ oracle pcre2/10.46
 pattern (a(?<=\1))x
 features all
 perr
-tag shape=contains, offset=2
-oracle pcre2/10.46
+# tag shape=contains, offset=2
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @2 (length of lookbehind assertion is not limited)
@@ -309,8 +309,8 @@ oracle pcre2/10.46
 pattern (a(?<=\1)|b)x
 features all
 perr
-tag shape=contains, offset=2
-oracle pcre2/10.46
+# tag shape=contains, offset=2
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @6 (length of lookbehind assertion is not limited)
@@ -318,8 +318,8 @@ oracle pcre2/10.46
 pattern (?<=(a(?<=\1)))x
 features all
 perr
-tag shape=contains, offset=6
-oracle pcre2/10.46
+# tag shape=contains, offset=6
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -327,8 +327,8 @@ oracle pcre2/10.46
 pattern ((?<=\2)a)(b(?1))?x
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -336,8 +336,8 @@ oracle pcre2/10.46
 pattern ((?<=(?1))a)x
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -345,8 +345,8 @@ oracle pcre2/10.46
 pattern ((?<=x(?:\1){0})a)
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @17 (length of lookbehind assertion is not limited)
@@ -354,8 +354,8 @@ oracle pcre2/10.46
 pattern (a(?(DEFINE)(?<g>(?<=\1)b)))x
 features all
 perr
-tag shape=contains, offset=17
-oracle pcre2/10.46
+# tag shape=contains, offset=17
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @5 (length of lookbehind assertion is not limited)
@@ -363,8 +363,8 @@ oracle pcre2/10.46
 pattern (a(?=(?<=\1)))x
 features all
 perr
-tag shape=contains, offset=5
-oracle pcre2/10.46
+# tag shape=contains, offset=5
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -372,8 +372,8 @@ oracle pcre2/10.46
 pattern ((?=(?<=\2)))(a(?=(?<=\1)))
 features all
 perr
-tag shape=contains, offset=4
-oracle pcre2/10.46
+# tag shape=contains, offset=4
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -381,8 +381,8 @@ oracle pcre2/10.46
 pattern ((?=(?<=(?2))))(a(?=(?<=(?1))))
 features all
 perr
-tag shape=contains, offset=4
-oracle pcre2/10.46
+# tag shape=contains, offset=4
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -390,8 +390,8 @@ oracle pcre2/10.46
 pattern ((?<=\2))(a(?=(?=(?<=\1))))
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -399,8 +399,8 @@ oracle pcre2/10.46
 pattern ((?<=\2))(a(?=(?(DEFINE)(?<=\1))))
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains -- call to the whole pattern, which contains the lookbehind
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -408,8 +408,8 @@ oracle pcre2/10.46
 pattern (?<=(?R))x
 features all
 perr
-tag shape=contains, offset=0
-oracle pcre2/10.46
+# tag shape=contains, offset=0
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -417,8 +417,8 @@ oracle pcre2/10.46
 pattern ((?<=(?2))a)(b|(?1))
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -426,8 +426,8 @@ oracle pcre2/10.46
 pattern ((?<=(?1))a)
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-contains -- call inside a lookbehind nested in it
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -435,8 +435,8 @@ oracle pcre2/10.46
 pattern ((?<=(?2)))(a(?<=(?1)))
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @23 (length of lookbehind assertion is not limited)
@@ -444,8 +444,8 @@ oracle pcre2/10.46
 pattern (?J)(?:(?<n>a)|(?<n>b))(?<=\k<n>)x
 features all
 perr
-tag shape=dupname, offset=23
-oracle pcre2/10.46
+# tag shape=dupname, offset=23
+# oracle pcre2/10.46
 
 # R-dupname -- same widths: still refused
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -453,8 +453,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>a)?(?<=\k<n>)x
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @41 (length of lookbehind assertion is not limited)
@@ -462,8 +462,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?(DEFINE)(?<g>\k<n>))(?<=(?&g))x
 features all
 perr
-tag shape=dupname, offset=41
-oracle pcre2/10.46
+# tag shape=dupname, offset=41
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @27 (length of lookbehind assertion is not limited)
@@ -471,8 +471,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(c\k<n>)(?<=\3)x
 features all
 perr
-tag shape=dupname, offset=27
-oracle pcre2/10.46
+# tag shape=dupname, offset=27
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -480,8 +480,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -489,8 +489,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=\k<n>)x
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -498,8 +498,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=\k'n')x
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -507,8 +507,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=(?P=n))x
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-dupname
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -516,8 +516,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=\g{n})x
 features all
 perr
-tag shape=dupname, offset=19
-oracle pcre2/10.46
+# tag shape=dupname, offset=19
+# oracle pcre2/10.46
 
 # R-branchreset-latent -- today refused for module branch-reset (a different reason); the promise is for the day (?| is built. shape not asserted
 # libpcre2 10.46: err 125 @11 (length of lookbehind assertion is not limited)
@@ -525,8 +525,8 @@ oracle pcre2/10.46
 pattern (?|(a)|(b))(?<=\1)x
 features all
 perr
-tag shape=reset, offset=11, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=11, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -534,8 +534,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\1)(?|b|c)x
 features all
 perr
-tag shape=reset, offset=3, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=3, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 125 @31 (length of lookbehind assertion is not limited)
@@ -543,8 +543,8 @@ oracle pcre2/10.46
 pattern (?|(a)|(bc))(?(DEFINE)(?<g>\1))(?<=(?&g))x
 features all
 perr
-tag shape=reset, offset=31, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=31, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 125 @17 (length of lookbehind assertion is not limited)
@@ -552,8 +552,8 @@ oracle pcre2/10.46
 pattern (?|(a)|(bc))(d\1)(?<=\2)x
 features all
 perr
-tag shape=reset, offset=17, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=17, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -561,8 +561,8 @@ oracle pcre2/10.46
 pattern (?<=(?|(a)|(b+))(?1))x
 features all
 perr
-tag shape=reset, offset=0, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=0, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 125 @13 (length of lookbehind assertion is not limited)
@@ -570,8 +570,8 @@ oracle pcre2/10.46
 pattern (?<=(?|(a)|(b(?<=c+)))d+(?1))x
 features all
 perr
-tag shape=reset, offset=13, latent
-oracle pcre2/10.46
+# tag shape=reset, offset=13, latent
+# oracle pcre2/10.46
 
 # R-branchreset-latent
 # libpcre2 10.46: err 187 @0 (lookbehind assertion is too long)
@@ -579,8 +579,8 @@ oracle pcre2/10.46
 pattern (?<=(?|(a)|(b{40000}))c{30000}(?1))x
 features all
 perr
-tag shape=ceiling, offset=0, latent
-oracle pcre2/10.46
+# tag shape=ceiling, offset=0, latent
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- stage-1 reason kept
 # libpcre2 10.46: err 200 @10 (branch too long in variable-length lookbehind assertion)
@@ -588,8 +588,8 @@ oracle pcre2/10.46
 pattern (a{1,128})(?<=\1\1)x
 features all
 perr
-tag shape=cap, offset=10
-oracle pcre2/10.46
+# tag shape=cap, offset=10
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 200 @8 (branch too long in variable-length lookbehind assertion)
@@ -597,8 +597,8 @@ oracle pcre2/10.46
 pattern (a{300})(?<=\1|b{1,2})x
 features all
 perr
-tag shape=cap, offset=8
-oracle pcre2/10.46
+# tag shape=cap, offset=8
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 200 @10 (branch too long in variable-length lookbehind assertion)
@@ -606,8 +606,8 @@ oracle pcre2/10.46
 pattern (a{1,256})(?<=\1)x
 features all
 perr
-tag shape=cap, offset=10
-oracle pcre2/10.46
+# tag shape=cap, offset=10
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 200 @29 (branch too long in variable-length lookbehind assertion)
@@ -615,8 +615,8 @@ oracle pcre2/10.46
 pattern (a)(?(DEFINE)(?<g>\1{1,300}))(?<=(?&g))x
 features all
 perr
-tag shape=cap, offset=29
-oracle pcre2/10.46
+# tag shape=cap, offset=29
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 187 @10 (lookbehind assertion is too long)
@@ -624,8 +624,8 @@ oracle pcre2/10.46
 pattern (a{65535})(?<=\1b)x
 features all
 perr
-tag shape=ceiling, offset=10
-oracle pcre2/10.46
+# tag shape=ceiling, offset=10
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 187 @10 (lookbehind assertion is too long)
@@ -633,8 +633,8 @@ oracle pcre2/10.46
 pattern (a{40000})(?<=\1\1)x
 features all
 perr
-tag shape=ceiling, offset=10
-oracle pcre2/10.46
+# tag shape=ceiling, offset=10
+# oracle pcre2/10.46
 
 # R-cap-ceiling
 # libpcre2 10.46: err 187 @22 (lookbehind assertion is too long)
@@ -642,8 +642,8 @@ oracle pcre2/10.46
 pattern (a{65535})(\1\1)(\2\2)(?<=\3)x
 features all
 perr
-tag shape=ceiling, offset=22
-oracle pcre2/10.46
+# tag shape=ceiling, offset=22
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- true length 131070
 # libpcre2 10.46: err 187 @16 (lookbehind assertion is too long)
@@ -651,8 +651,8 @@ oracle pcre2/10.46
 pattern (a{65535})(\1\1)(?<=\2)x
 features all
 perr
-tag shape=ceiling, offset=16
-oracle pcre2/10.46
+# tag shape=ceiling, offset=16
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- finite past 2^40 with no reference; today says unbounded, which the promise forbids
 # libpcre2 10.46: err 187 @0 (lookbehind assertion is too long)
@@ -660,8 +660,8 @@ oracle pcre2/10.46
 pattern (?<=(?:(?:a{65535}){65535}){65535})x
 features all
 perr
-tag shape=ceiling, offset=0
-oracle pcre2/10.46
+# tag shape=ceiling, offset=0
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- doubling chain past 255 is refused for the cap, not for complexity
 # libpcre2 10.46: err 200 @48 (branch too long in variable-length lookbehind assertion)
@@ -669,8 +669,8 @@ oracle pcre2/10.46
 pattern (a|bc)(\1\1)(\2\2)(\3\3)(\4\4)(\5\5)(\6\6)(\7\7)(?<=\8)x
 features all
 perr
-tag shape=cap, offset=48
-oracle pcre2/10.46
+# tag shape=cap, offset=48
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- 3*127 = 381 > 255
 # libpcre2 10.46: err 200 @10 (branch too long in variable-length lookbehind assertion)
@@ -678,8 +678,8 @@ oracle pcre2/10.46
 pattern (a{1,127})(?<=\1\1\1)x
 features all
 perr
-tag shape=cap, offset=10
-oracle pcre2/10.46
+# tag shape=cap, offset=10
+# oracle pcre2/10.46
 
 # R-cap-ceiling -- stage-1 ceiling baseline, no reference
 # libpcre2 10.46: err 187 @0 (lookbehind assertion is too long)
@@ -687,8 +687,8 @@ oracle pcre2/10.46
 pattern (?<=a{30000}b{40000})x
 features all
 perr
-tag shape=ceiling, offset=0
-oracle pcre2/10.46
+# tag shape=ceiling, offset=0
+# oracle pcre2/10.46
 
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
@@ -696,8 +696,8 @@ oracle pcre2/10.46
 pattern (${v})(?<=\1)x
 features all
 perr
-tag shape=var, offset=5
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=5
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 4); pcrec refuses by the promise
@@ -705,8 +705,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (a)(?<=\1${v})x
 features all
 perr
-tag shape=var, offset=3
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=3
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
@@ -714,8 +714,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (${v})(?<=(?1))x
 features all
 perr
-tag shape=var, offset=5
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=5
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
@@ -723,8 +723,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (?(DEFINE)(?<g>${v}))(?<=(?&g))x
 features all
 perr
-tag shape=var, offset=21
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=21
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
@@ -732,8 +732,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (?<=${v})x
 features all
 perr
-tag shape=var, offset=0
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=0
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout -- a consuming callout, direct
 # libpcre2 10.46 ACCEPTS this pattern (lb 1); pcrec refuses by the promise
@@ -741,8 +741,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (?<=a(?C"c,consume"))x
 features all
 perr
-tag shape=var, offset=0
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=var, offset=0
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- inner fault written first
 # libpcre2 10.46: err 125 @7 (length of lookbehind assertion is not limited)
@@ -750,8 +750,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (a(?<=b(?<=\1)))x
 features all
 perr
-tag shape=contains, offset=7
-oracle pcre2/10.46
+# tag shape=contains, offset=7
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @24 (length of lookbehind assertion is not limited)
@@ -759,8 +759,8 @@ oracle pcre2/10.46
 pattern (?J)(?<n>a)(?<n>b)?(?<=c(?<=\k<n>))x
 features all
 perr
-tag shape=dupname, offset=24
-oracle pcre2/10.46
+# tag shape=dupname, offset=24
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @7 (length of lookbehind assertion is not limited)
@@ -768,8 +768,8 @@ oracle pcre2/10.46
 pattern (a(?<=b(?<=(?1))))x
 features all
 perr
-tag shape=contains, offset=7
-oracle pcre2/10.46
+# tag shape=contains, offset=7
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @12 (length of lookbehind assertion is not limited)
@@ -777,8 +777,8 @@ oracle pcre2/10.46
 pattern (?<=x(a(?<=b(?<=\1))))y
 features all
 perr
-tag shape=contains, offset=12
-oracle pcre2/10.46
+# tag shape=contains, offset=12
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @5 (length of lookbehind assertion is not limited)
@@ -786,8 +786,8 @@ oracle pcre2/10.46
 pattern (?<=b(?<=(a\1)))x
 features all
 perr
-tag shape=unbounded, offset=5
-oracle pcre2/10.46
+# tag shape=unbounded, offset=5
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
@@ -795,8 +795,8 @@ oracle pcre2/10.46
 pattern (?<=(?<=c+)a{1,300})x
 features all
 perr
-tag shape=unbounded, offset=4
-oracle pcre2/10.46
+# tag shape=unbounded, offset=4
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- OUTER fault written first
 # libpcre2 10.46: err 125 @2 (length of lookbehind assertion is not limited)
@@ -804,8 +804,8 @@ oracle pcre2/10.46
 pattern (a(?<=b+(?<=(?1))))x
 features all
 perr
-tag shape=unbounded, offset=2
-oracle pcre2/10.46
+# tag shape=unbounded, offset=2
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @3 (length of lookbehind assertion is not limited)
@@ -813,8 +813,8 @@ oracle pcre2/10.46
 pattern (a)(?<=b+(?<=\1+))x
 features all
 perr
-tag shape=unbounded, offset=3
-oracle pcre2/10.46
+# tag shape=unbounded, offset=3
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -822,8 +822,8 @@ oracle pcre2/10.46
 pattern (?<=b+(?<=c+))x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -831,8 +831,8 @@ oracle pcre2/10.46
 pattern (?<=b+|(?<=c+))x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 187 @0 (lookbehind assertion is too long)
@@ -840,8 +840,8 @@ oracle pcre2/10.46
 pattern (?<=a{60000}b{6000}(?<=c+))x
 features all
 perr
-tag shape=ceiling, offset=0
-oracle pcre2/10.46
+# tag shape=ceiling, offset=0
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- the 255 limit waits for the alternatives: the inner is reported
 # libpcre2 10.46: err 125 @12 (length of lookbehind assertion is not limited)
@@ -849,8 +849,8 @@ oracle pcre2/10.46
 pattern (?<=a{1,300}(?<=c+))x
 features all
 perr
-tag shape=unbounded, offset=12
-oracle pcre2/10.46
+# tag shape=unbounded, offset=12
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- met in a reached group
 # libpcre2 10.46: err 125 @28 (length of lookbehind assertion is not limited)
@@ -858,8 +858,8 @@ oracle pcre2/10.46
 pattern (?J)(?<=\3)(?<n>a)(?<n>b)?(c(?<=\k<n>))x
 features all
 perr
-tag shape=dupname, offset=28
-oracle pcre2/10.46
+# tag shape=dupname, offset=28
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @9 (length of lookbehind assertion is not limited)
@@ -867,8 +867,8 @@ oracle pcre2/10.46
 pattern (?<=\1)(c(?<=\1))x
 features all
 perr
-tag shape=contains, offset=9
-oracle pcre2/10.46
+# tag shape=contains, offset=9
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @11 (length of lookbehind assertion is not limited)
@@ -876,8 +876,8 @@ oracle pcre2/10.46
 pattern (?<=\1b+)(c(?<=\1))x
 features all
 perr
-tag shape=unbounded, offset=11
-oracle pcre2/10.46
+# tag shape=unbounded, offset=11
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
@@ -885,8 +885,8 @@ oracle pcre2/10.46
 pattern ((?<=\2))(a(?<=\1))
 features all
 perr
-tag shape=contains, offset=1
-oracle pcre2/10.46
+# tag shape=contains, offset=1
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- the third
 # libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
@@ -894,8 +894,8 @@ oracle pcre2/10.46
 pattern (?<=\1)(b(?<=\2))(c(?<=\1))x
 features all
 perr
-tag shape=contains, offset=19
-oracle pcre2/10.46
+# tag shape=contains, offset=19
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- a lookbehind inside DEFINE is judged after its holder: the holder (c+) first
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -903,8 +903,8 @@ oracle pcre2/10.46
 pattern (?<=a(?(DEFINE)(?<=b+))c+)x
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- 5.5: libpcre2 ACCEPTS; pcrec refuses (RUN today @15)
 # libpcre2 10.46 ACCEPTS this pattern (lb 1); pcrec refuses by the promise
@@ -912,8 +912,8 @@ oracle pcre2/10.46
 pattern (?<=a(?(DEFINE)(?<=b+)))x
 features all
 perr
-tag shape=unbounded, offset=15
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=unbounded, offset=15
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- 5.5: libpcre2 accepts and answers wrongly; pcrec refuses at the inner lookbehind
 # libpcre2 10.46 ACCEPTS this pattern (lb 1); pcrec refuses by the promise
@@ -921,8 +921,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)
 features all
 perr
-tag shape=unbounded, offset=0
-oracle none libpcre2 accepts; refusal is pcrec-specific per extract
+# tag shape=unbounded, offset=0
+# oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- cycle through a group holding a nested lookbehind (the inner)
 # libpcre2 10.46: err 125 @6 (length of lookbehind assertion is not limited)
@@ -930,8 +930,8 @@ oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 pattern (?<=(x(?<=\2)))(b\1)y
 features all
 perr
-tag shape=contains, offset=6
-oracle pcre2/10.46
+# tag shape=contains, offset=6
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- the outer, unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
@@ -939,8 +939,8 @@ oracle pcre2/10.46
 pattern (?<=(x\2(?<=c+)))(b\1)y
 features all
 perr
-tag shape=unbounded, offset=0
-oracle pcre2/10.46
+# tag shape=unbounded, offset=0
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- a reference to a group that does not exist: the reference error, not a lookbehind refusal (libpcre2 err 115)
 # libpcre2 10.46: err 115 @8 (reference to non-existent subpattern)
@@ -948,8 +948,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\2)x
 features all
 perr
-tag shape=refnum, offset=8
-oracle pcre2/10.46
+# tag shape=refnum, offset=8
+# oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 115 @11 (reference to non-existent subpattern)
@@ -957,8 +957,8 @@ oracle pcre2/10.46
 pattern (a)(?<=\g{3})x
 features all
 perr
-tag shape=refnum, offset=11
-oracle pcre2/10.46
+# tag shape=refnum, offset=11
+# oracle pcre2/10.46
 
 # R-first-fault-offset -- unknown group name
 # libpcre2 10.46: err 115 @7 (reference to non-existent subpattern)
@@ -966,6 +966,6 @@ oracle pcre2/10.46
 pattern (?<=\k<nope>)x
 features all
 perr
-tag shape=refnum, offset=7
-oracle pcre2/10.46
+# tag shape=refnum, offset=7
+# oracle pcre2/10.46
 

@@ -272,9 +272,13 @@ PY
 # alpha_spellings.rxt +1 (`(*plb:(a|bc))x`), lookbehind_group_alt.rxt +4;
 # then 85 -> 117: lookbehind_variable_witness.rxt's 32 answer-bearing
 # sabotage witnesses (W1-W16). Re-derived from the extractor over the tree.
+# [VLOOKBEHIND] stage 2 117 -> 118: lookbehind_variable.rxt's
+# `(a|bc)(?<=\1)x`, a `perr` until stage 2, now answers, and python refuses
+# it (lane vlbbuild; the extractor's diff against base 8ff7e28c9 is exactly
+# that one row).
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 117 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 117 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+if [ "$NPO" -ne 118 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 118 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do
