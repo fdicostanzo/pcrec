@@ -1651,3 +1651,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   C24: the pre-respell successor chain retired. New owner questions: tuple-brackets, default-equals,
   vm-switch-in-set-one, restriction-limit-spelling. Launched predfix141 (opus). LESSON: a libpcre2 certification of
   a LABEL answer reads a per-pass marker, never the capture's ovector.
+- 2026-12-01 predfix141 delivered (tip 48a9c89ea; merged; lints green; model 10/0, plants 10/10; blocks 8/8): r141
+  filed; C1 label answers restored (R1LOOP141 per-pass marker); C24 chain retired. default-equals settled by
+  one-equals (`:=`), my call, recorded. Asking tuple-brackets next.

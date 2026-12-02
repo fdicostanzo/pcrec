@@ -14793,3 +14793,10 @@ HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL 
 pre-correction line exactly; the capture gives the withdrawn answers. My ctypes run read the capture's ovector, so it
 certified PCRE only. Class: CORRECTION WITHDRAWN; the printed line returns to the label answers (fix lane of r141).
 Told to the owner.
+
+### 2026-12-01 MANAGER — default-equals settled by one-equals (the condition default is spelled `:=`), not asked
+tags: core/conditions/defaults core/spellings/syntax-summary
+Review r141 C8 proposed asking how the condition default `(h = v: S)` is spelled, since one-equals made `=` the label
+operator. The manager's call (a spelling, answers unchanged): one-equals, adopted in full, says `:=` names a VALUE and
+`=` names a LABEL; a default gives a value, so it is `(h := "x": ~<5)`; the printed answers do not move. Not asked
+(syntax details are the manager's; his ruling decides it). Folded with the next revision; told to the owner.
