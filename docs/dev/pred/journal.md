@@ -1643,3 +1643,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   hand folds, census 0 unexplained, syntax summary (8 exceptions), r138 FOLD items, 6 answers moved, the empty-loop
   line corrected to libpcre2 (record correction entry). Predecessor chain red (predfold1125 reads `else = //`),
   declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
+- 2026-12-01 main assigned r141; launched coordinator crit-predfold1201 (opus, design mode) on lane/pred-rev28 at
+  c491d5601: the whole 12-01 fold; standing lenses RULING, EXAMPLES, GENERAL FORM/UNLOCKS; denylist both lane reports.
