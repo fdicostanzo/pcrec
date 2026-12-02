@@ -35,6 +35,25 @@ libpcre2 10.46 library probe; `cells.out`, every cell rev 1 adds). PCRE2 facts c
 installed libpcre2-8 10.46 used as a library and from public docs. The pinned source copy was not
 opened (D181). One question for a pcre2-reader is in §12.
 
+## REVISION (owner ruling 2026-12-02, "zero-count-accept: width") — read first
+
+The owner ruled that inside a lookbehind a `{0}` section is judged by its real width: it vanishes
+from the match ("a(?:b){0}c in lookbehind is effectively ac"), so pcrec accepts more than PCRE2
+here (D26 floor addendum, 2026-11-06), stated in pattern_language.md §7.4¶5 beside the `(?:)*`
+class. This SUPERSEDES the lexical bound wherever the text below states it (§0 G1 [vlb2 F5],
+§6.2.1's "a maximum of 0 counts as 1", the SV3 sabotage, review r146's CONTRACT-3 ruling): `hs`
+counts a repeat maximum of 0 as 0, arithmetic like `hi`, and differs from `hi` only in counting a
+match-time length as one character. Built by lane vlbfix2 (docs/dev/lanes/vlbfix2_report.md) in
+three places, the text below NOT rewritten: mrl.c's `A_REP` arm (the `lexical` walk flag deleted);
+callgraph.c's `cg_wedges`, which no longer follows an edge under `{0}`, so a cycle closed only
+under `{0}` (`(a(?1){0})`) is not a component and settles to its true width, and "a cycle saturates
+to UNBOUNDED with no cycle test" stays exact (every cycle the column sees passes a count of at
+least 1); and the judging walk, which no longer enters a `{0}` body (its ceiling-free flag deleted),
+SEARCHES a plain one for lookbehinds as it searches a lookahead, and skips a DEFINITION-ONLY one
+(the mark's one reader left). The 65535 ceiling is unchanged: pcrec never sums a `{0}` body, and
+libpcre2's per-body lexical ceiling stays §0 G1's stated divergence. SV3 (S3695) is retired with
+its site; S3776-S3779 plant the four sites.
+
 ## REVISION 5.4 (fix-induced check r127 vlb6, ruled) — read first
 
 Stage 2 only, text only. Changes are marked inline as `[r127 <ID>]`. Review r127 vlb6 checked rev
@@ -3991,12 +4010,9 @@ rider above deletes code rather than adding a copy.
   Every item is already ruled except lb-budget; the build lane drafts the text in its report and
   the manager writes it.
 
-- **abi and identity.** No abi event. No artifact that compiles today moves a byte, with ONE
-  counted exception (review r146 CONTRACT-3, manager ruling 2026-12-02: not an R-3 stop): an
-  unbounded repeat whose body holds a `{0}` item inside a lookbehind (`(?<=(?:a{0})*b)x`,
-  `(a{0})(?<=\1*b)x`) compiled at stage 1 and is refused at stage 2 by §6.2.1's lexical rule ("a
-  maximum of 0 counts as 1"), as libpcre2 refuses it (error 125); 0 of 6,198 corpus patterns are
-  in the class (pattern_language.md §7.4¶5 states it). New artifacts
+- **abi and identity.** No abi event. No artifact that compiles today moves a byte (the
+  CONTRACT-3 exception of review r146 was withdrawn by the owner's "zero-count-accept: width"
+  REVISION block). New artifacts
   are new output for newly compiling patterns (§14's argument for stage 1). Newly refused
   patterns move no bytes. `[vlb3 G1, G11]` The DEFINE mark and the folded loops are not emitted
   and move no published value (gate 2's DEFINE and call populations check it). Gate 2's re-pin is
