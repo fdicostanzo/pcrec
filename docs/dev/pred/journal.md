@@ -1695,3 +1695,4 @@ eval into pcrec settled (record MANAGER entry), queued for the next fold with th
 the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
 2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.
 2026-12-02 source-terms-diagnostics RULED (agree); P-79 to main (graph-form origin need + review number asked). Lane predfold1202d launched (principle, eval, every line, history lines).
+2026-12-02 main carried P-79 into [GRAPH-FORM] (836e19ecc). Numbers: r148 (light round on the absent-domain fold + predfold1202c; coordinator crit-predfold1202c launched), r149 (for predfold1202d, after it lands).
