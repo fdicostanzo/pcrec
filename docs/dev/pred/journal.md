@@ -1703,3 +1703,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
 2026-12-02 predfix149 merged (model 11/0 re-run, lints green); r149 filed. Delivered to main as P-80. My re-export reading withdrawn as written (export("rx")).
 2026-12-02 main merged P-80 (07768da42); branch synced with main. Lanes to main's prune batch; skill edits in main's queue.
+2026-12-02 domain-context RULED (b). Lane predfold1202e launched (premise run by me at the cut: predfix149_model 11/2, the three uncited entries). Next question: no-go-back.
