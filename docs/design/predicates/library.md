@@ -7,15 +7,14 @@ the syntax and meaning that is not a name and refers here as needed. Ideas not i
 Details per tag: `library_details.md`. Every name is a placeholder spelling. Names an example program binds with
 `:=` (`isodate`, `leap`, `tagged`, ...) are examples, not provided names, and have no piece. The WORKED EXAMPLES are
 the acceptance cases of the frozen draft (`docs/design/predicates_draft.md` §12); names they CALL but nothing defines (`date.days`, `date.weekday_of`, `date.days_in`, `text.luhn`) are the planned content of the standard
-library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, under
-`{*} := pcrec` (core/modules/default-set); a `module: ?` name is reached through `pcrec` like every provided name
-(core/modules/default-set/members).
-`module:` names the module a name is a member of (the manager's reading of counting-family-home):
-`pcrec` where his ruling homes the name (the counting family, `range`, `sys.export`); `pcrec.rx` for the rx parts (one
-module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); `pcrec.math`,
-`pcrec.assert`, `pcrec.json` as `rx` (settled by the manager from default-imports (a)); `pcrec.sys.eval` the same
-(lib/builtin/eval, settled by the manager from the same ruling); `?` where only the manager's reading (b) homes it in `pcrec` (every other
-provided name, the built-ins and effects included).
+library (lib/planned/standard, core/modules/standard-library). Examples assume `{*} := pcrec` first
+(core/modules/default-set): a first-level name is called bare, any other through its sub-namespace (`sys.export(…)`,
+`date.weekday_of(…)`, `rx.digit`), and a piece's heading spells its name that way.
+`module:` names the module a name is a member of, by his ruling pcrec-first-level (core/modules/default-set): `pcrec`
+for the first level; `pcrec.sys` for `import`, `export`, `options`, `warn`, `eval`; `pcrec.rx`, `pcrec.math`,
+`pcrec.assert` as before; the families `pcrec.date`, `pcrec.json`, `pcrec.file`, `pcrec.text`. Where the table did not
+place a name, or a family's membership, the module is the manager's reading by the criterion (the details entry says
+which).
 
 ## Conventions of the provided bodies   [lib/convention]
 
@@ -25,7 +24,7 @@ How the provided bodies treat what they are given: a convention for provided bod
 A provided body that places its argument in the match passes that argument's labels on, by the export list on each spot, unless its piece says otherwise.
 needs: core/labels/export/export-list core/labels/paths/argument-default
 see: parked/ideas/user-doc-traps core/principles/label-names-spot
-module: ?
+module: pcrec
 - His words: "transform-export: yes." on the statement above, as put to him; before it, on the wrappers, "wrapper-export:
   agree (a). I was worried you'd say peek() doesn't work. It's just a definition change."
 - The spot is each place a body lays its argument into its pattern; the list on it, `[{*} = x]`, is the door
@@ -70,7 +69,7 @@ kind below. `param`, `file.file_text` and `file.records` are under lib/records.
 `enumerate(x)` lists a finite rx's strings one per entry, in PCRE's priority order, a class ascending; an edge assertion in it, or an infinite or over-budget rx, is a compile error.
 needs: core/arrays/lift core/arrays/class-order
 see: lib/builtin/enumerate/class-value
-module: ?
+module: pcrec
 defined: native (it lists an rx's strings; no expression of the language walks an rx)
 - A built-in. PRIORITY ORDER: at each choice point the first alternative first, and for a greedy repeat one more
   copy first (a lazy repeat one fewer); so re-joining the entries reports the match the rx itself reports.
@@ -93,7 +92,7 @@ WHOLE `10` HOLDS / SEARCHED `x10` `1`@1 / FIND-ALL `10 3 11` [`1`@0, `3`@3, `1`@
 A class's members are enumerated in ascending codepoint order, every written class alike: "ascending codepoints everywhere makes sesne" (sense).
 needs: lib/builtin/enumerate
 see: parked/ideas/class-base lib/structural/sort
-module: ?
+module: pcrec
 defined: native (a part of `enumerate`'s order)
 - For digits the codepoint order is the digits' own: `enumerate(/\d/)` is [`0`, .., `9`].
 - For any other class the same: `enumerate(/[abc]/)` is [`a`, `b`, `c`] and `.index` counts from the bottom (`a` is 1);
@@ -112,7 +111,7 @@ modes: n/a (no defined function on letters gives competing results; the order is
 `sys.import(names)` takes a constant set of names, an rx over file names; it may resolve to several files, and bound to one name its value is their combined map.
 needs: core/modules/map
 see: core/modules/conflicts lib/builtin/import/filter
-module: ?
+module: pcrec.sys
 defined: native (it reads library files at compile time)
 - `m := sys.import("isodate")` binds a module to a name; members are `m.year`. Two modules' `year` never collide.
 - The argument is a set of names, as `sys.export`'s is; several files: `sys.import("isodate"|"numbers")` (`pcrec` is the predeclared module, not a file).
@@ -128,17 +127,17 @@ modes: n/a (no matching involved)
 ### A filter inside the import   [lib/builtin/import/filter]   under-construction 2026-11-19
 A filter over the imported names, written inside the import as a further argument, is a direction acknowledged, not defined.
 needs: lib/builtin/import
-module: ?
+module: pcrec.sys
 defined: ?
 - His example, `import("file1"|"file2", search(string))`, is a placeholder: `search` is no provided name (core/modules/naming);
   read it as `sys.import("file1"|"file2", <a filter over names>)`.
 - Not stated: whether it applies before the conflict check (so that it can remove a conflict).
 
 ### sys.export   [lib/builtin/export]   ruled 2026-12-01
-`pcrec.sys.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `pcrec.sys.export(pcrec.everything)` exports every other name.
+`sys.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `sys.export(everything)` exports every other name.
 needs: core/modules/map core/labels/export
 see: core/modules/export lib/builtin/options/names
-module: pcrec
+module: pcrec.sys
 defined: native (a compile-time effect on the file's names)
 - Ruled: an explicit call; `sys.export(everything)` (under `{*} := pcrec`) gives every name; a `_` name is removed
   AUTOMATICALLY from any export, even when the selector matches it (his "it should automatically remove _
@@ -158,7 +157,7 @@ modes: n/a (a selection over the file's names; no matching involved)
 ### return   [lib/builtin/return]   ruled 2026-12-01
 `return(A)` states a program's final pattern explicitly: an effect standing alone, at most once; a hole's result is its final expression instead.
 needs: core/operators/statements
-module: ?
+module: pcrec
 defined: native (a compile-time effect: which pattern the program states)
 - His words (forgotten-semicolon-warning): "I'd have a return(A) (or some name) which is an explicit final pattern
   for use by programs where appropriate. (Not sure what that would be)": the explicit result is ruled; the name
@@ -171,7 +170,7 @@ modes: n/a (an effect: it states the program's pattern, whose modes are that pat
 ### pattern   [lib/builtin/pattern]   ruled 2026-12-01
 `pattern(x)` is the static pattern of the group the label x names, inserted where it is used; it reads no match, so it is a compile-time value.
 needs: core/values/reads core/holes/pattern
-module: ?
+module: pcrec
 defined: native (it reads a group's written pattern, which no expression of the language reaches)
 - `/(?<x>\d+),${pattern(x)}/` reuses x's pattern; `\k<x>` would repeat x's text instead.
 - Its parameter is a label reference (`pattern(<-x)`, core/operators/bindings/reference), called with the label's
@@ -187,17 +186,22 @@ Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED
 
 ### sys.eval   [lib/builtin/eval]   under-construction 2026-11-19
 `sys.eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, usable only under the switch `sys.options.on("eval")`.
-module: pcrec.eval
+module: pcrec.sys
 defined: ?
-- The output would stop being self-contained (it links a pcrec runtime): with a budget, never by default. The name
-  comes with `{*} := pcrec`; USING it needs `sys.options.on("eval")`, as the `vm` switch does: "on" is accepted only once
-  its unit lands, until then the compile error saying the unit is required, `vm`'s text (the manager's reading).
+- The output would stop being self-contained (it links a pcrec runtime): with a budget, never by default.
+- Its home is `sys` (his ruling pcrec-first-level): `sys.eval` under `{*} := pcrec`, `pcrec.sys.eval` without the
+  line, bare `eval` only under `{*} := pcrec.sys`; it is not a first-level name.
+- USING it needs `sys.options.on("eval")`, as the `vm` switch does: "on" is accepted only once its unit lands, until
+  then the compile error saying the unit is required, `vm`'s text (the manager's reading).
+- The switch's HOME is `sys.options`, a restriction switch beside `vm` (lib/builtin/options/restrictions), by the
+  same ruling; its SCOPE is a restriction's, not a program option's: the whole program, the file's last statement
+  for it decides, and a library file's own `sys.options.on("eval")` lifts nothing (the manager's reading, as for `vm`).
 
 ### sys.warn.off, sys.warn.on, sys.warn.error   [lib/builtin/warn]   ruled 2026-12-01
 `sys.warn.off(sel)`, `sys.warn.on(sel)` and `sys.warn.error(sel)` switch off, switch on, and make errors of the warnings whose names the selector `sel`, a pattern, matches whole.
 needs: core/operators/statements
 see: core/diagnostics/warnings lib/builtin/options
-module: ?
+module: pcrec.sys
 defined: native (a compile-time effect on the compiler's diagnostics)
 - `sys.warn.off(/compare\.width\..*/)` switches off a library's family; `sys.warn.error(/.*/)` makes every warning an error;
   `sys.warn.on(sel)` turns on a warning that is off by default. A warning name is a string; the dots in a selector are
@@ -217,7 +221,7 @@ modes: n/a (a compile-time effect; no matching involved)
 `sys.options.on(sel)` and `sys.options.off(sel)` turn on or off, for the literals written after them in the file, the options whose names the pattern `sel` selects.
 needs: core/operators/statements core/patterns/flags
 see: core/diagnostics/warnings lib/builtin/warn parked/ideas/capability-optins parked/ideas/severity-table core/holes/flags core/labels/numbers
-module: ?
+module: pcrec.sys
 defined: native (compile-time effects: how a file's literals are read; the compiler's diagnostics)
 - PROGRAM OPTIONS ("program-options: yes"): `sys.options.on(…)` applies to the literals written after it in the same
   file, from the statement on: `m`, `s`, `n`, `x` and the weak `i`; never across an import (a library file keeps its
@@ -258,7 +262,7 @@ Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-A
 An option is named by a spelled-out string, its PCRE letter an alias (his lean); `sel` is any pattern, selecting the options whose names or aliases it matches whole.
 needs: lib/builtin/options
 see: lib/builtin/warn lib/builtin/export
-module: ?
+module: pcrec.sys
 defined: native (a compile-time selection over the options list)
 - The PCRE letters are kept as aliases (his LEAN, "I could see "i" aliases for historical
   reasons"); `sel` is ANY pattern (ruled), selecting the options whose names (or aliases) it matches whole in the options
@@ -270,7 +274,8 @@ defined: native (a compile-time selection over the options list)
   named list, and one that matches no name on its list is a compile error, a typo (the manager's reading). The later
   statement wins for the same option.
 - `pcrec.everything` is a provided filter that matches everything (ruled), the same set as `/(?s:.*)/` over names
-  (the manager's reading), usable in any selector or wherever a filter is taken: `sys.warn.off(everything)`,
+  (the manager's reading); a first-level name, `everything` under `{*} := pcrec` (the manager's reading, his
+  spelling `pcrec.everything`), usable in any selector or wherever a filter is taken: `sys.warn.off(everything)`,
   `sys.export(everything)`. Removing `_` names is export's own rule, not the filter's (lib/builtin/export).
 - Making warnings errors is `sys.warn.error(sel)` (lib/builtin/warn); there is no strictness option.
 modes: n/a (a selection over the options list, not over a subject)
@@ -280,7 +285,7 @@ A restriction is an option limiting what a program may compile into, a target a 
 needs: lib/builtin/options
 by: core/principles/all-dfa core/principles/conservative-first
 see: lib/builtin/import parked/ideas/capability-optins
-module: ?
+module: pcrec.sys
 defined: native (compile-time options: what the compiler may produce)
 - His words (restriction-word-and-home): "agree with lean in full": a SWITCH is an option (`sys.options.off("vm")`), a
   TARGET a named bundle of options turned on the same way (`sys.options.on("simd-dfa")`; names placeholders); the later
@@ -310,7 +315,8 @@ defined: native (compile-time options: what the compiler may produce)
 - Readings (the manager's, each to test): an override the target's engine cannot carry out is a compile error
   naming the target and the switch; the distance and the priming are expressible on the graph. A restriction governs
   the whole program, not the literals after it: the file's last statement for it decides, and it binds imported
-  elements (a library file's own `sys.options.on("vm")` lifts nothing; parked/ideas/restriction-per-definition). A limit
+  elements (a library file's own `sys.options.on("vm")` lifts nothing; parked/ideas/restriction-per-definition); the
+  `eval` switch is one of them, with the same scope (lib/builtin/eval). A limit
   and `sys.options.off` of a target have no spelling yet (asked); one selection of two conflicting bundles is a compile
   error until ruled. "The stricter wins" is stated for restrictions only; one settings table: parked/ideas/severity-table.
 modes: n/a (a compile-time refusal; no matching involved)
@@ -321,7 +327,7 @@ modes: n/a (a compile-time refusal; no matching involved)
 `text.padded(x)` is the plain macro `/0*${[{*} = x]}/`: any number of zeros before the value.
 needs: core/holes/pattern lib/convention/argument-labels
 see: lib/sets/range lib/modifiers/limited lib/modifiers/padded-to
-module: ?
+module: pcrec.text
 defined: language
 - The body: `padded(x) := /0*${[{*} = x]}/`, the argument in a hole (one entry: `/0*(?:${[{*} = x]})/` writes
   out the same); the spot carries the list (lib/convention/argument-labels).
@@ -336,7 +342,7 @@ WHOLE `005` HOLDS, `50` FAILS / SEARCHED `x05` `05`@1 / FIND-ALL `5 x005 50` [`5
 ### text.padded_to   [lib/modifiers/padded-to]   ruled 2026-11-23
 `padded_to(x, n) := ([{*} = x] & /(?s:.){${n},}/) | (/0*${[{*} = x]}/ & /(?s:.){${n}}/)`: zeros reach width n at least, the longer unpadded value tried first.
 needs: lib/modifiers/padded core/holes/count core/filters/and core/patterns/alternation core/operators/bindings/call-forms
-module: ?
+module: pcrec.text
 defined: language
 - The width form of padded under a name of its own, by call-forms' one head per name (his `padded(blah, 4)` had
   the width by position): the width form's rulings stand (padded-width, padded-order, padded-lazy-sparse); the
@@ -357,7 +363,7 @@ Three digits at least, two zeros: WHOLE `005` HOLDS, `05` FAILS, `0005` FAILS / 
 ### text.quoted   [lib/modifiers/quoted]   reading 2026-11-22
 `text.quoted(S)` reads only the text inside double quotes: the body `/"${[{*} = S] & /[^"]*/}"/`, S matched whole on that text.
 needs: core/holes/pattern core/filters/and lib/convention/argument-labels
-module: ?
+module: pcrec.text
 defined: language
 - The name is ruled (a filter modifier named for what it reads); the body is a reading.
 - S stands in a filter role over the quoted text: a `^` in S reads that text's start, so `text.quoted(/^a\w*/)` holds
@@ -369,7 +375,7 @@ WHOLE `"ab"` HOLDS, `"ba"` FAILS / SEARCHED `x "ab"` `"ab"`@2 / FIND-ALL `"a" "b
 ### any_case   [lib/modifiers/any-case]   ruled 2026-11-28
 `any_case(p) := /(?i:${[{*} = p]})/`: rx resolves to one pattern under the body's `i`: PCRE's caseless match on regex text; on a result of `&` or `~`, a text holds iff a re-casing is a member.
 needs: core/holes/flags core/holes/resolve core/filters/and lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - His words: "resolve-then-insert: yes."; its line 5 as asked: "`any_case(rx) := /(?i:${[(=) = rx]})/` is the
   definition, and the native is dropped." His proposal: "My thinking was that any case is defined with the body
@@ -396,7 +402,7 @@ Sides differing only in case: WHOLE `ax` FAILS, `AX` FAILS / SEARCHED `-Ax` FAIL
 ### limited   [lib/modifiers/limited]   under-construction 2026-11-19
 `limited(x, n)` is a length limit the owner wants as a macro, composed either way round with `text.padded`; it is not defined.
 see: lib/modifiers/padded
-module: ?
+module: pcrec
 defined: ?
 - His uses: `limited(padded(digits), 5)` and `padded(limited(digits, 5))` ("the padding could be infinite").
 - Whether the limit is "at most n" or "exactly n" is not settled by his words.
@@ -405,7 +411,7 @@ defined: ?
 `length(S)` reads the stretch's length: `length(S) := chars & (count(@chars.ch, /(?s:.)/): S)`, one setting of `ch` per character, their count tested by S.
 needs: core/filters/and core/values/reads core/conditions/form/value-left
 see: lib/counting/count core/labels/paths/label-reference
-module: ?
+module: pcrec
 defined: language
 - The helper: `chars := ([ch = /(?s:.)/])*`; the count, a canonical numeral, is a value written in place left of
   `:` (core/conditions/form/value-left). `ch` has its target in the binding: the body USES `chars`, which holds it
@@ -421,7 +427,7 @@ WHOLE `abc` HOLDS, `ab` FAILS / SEARCHED `abcd` `abc`@0 / FIND-ALL `abcdefg` [`a
 ### date.month_numbered   [lib/modifiers/month-numbered]   reading 2026-11-22
 `date.month_numbered(S)` reads a month name as its number: `month_numbered(S) := months & (months.mname.index: S)`, the 1-based index of the name matched.
 needs: core/filters/and core/values/reads core/conditions/form/value-left core/values/metadata
-module: ?
+module: pcrec.date
 defined: language
 - `months := [mname = {/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/,
   /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/}]` (an array is an alternation;
@@ -442,7 +448,7 @@ The conditional and the name of the atomic part. Each is a body over the core's 
 The conditional is the guarded form, `when(test, then, else := //) := ([{*} = test] .. [{*} = then]) | (!^test .. [{*} = else])`: else is never tried where the test holds.
 needs: core/patterns/lookaround/ahead core/patterns/sequence core/conditions/in-sequence core/filters/negation lib/convention/argument-labels
 see: lib/control/when-test core/filters/negation/effects core/principles/all-dfa
-module: ?
+module: pcrec
 defined: language
 - His words: "bang-split: yes"; its line 5: "`when(T, B, C) := T seq B | !^T seq C`": the guard is `!^test` for
   every kind of test, one body serving a condition and a pattern alike (lib/control/when-test).
@@ -475,7 +481,7 @@ The caller's own label: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND
 ### The test of `when`   [lib/control/when-test]   ruled 2026-11-27
 A condition or a lookahead `^A` as the test consumes nothing and then starts where the test stands; a bare pattern as the test is consumed and then continues after it.
 needs: lib/control/when
-module: ?
+module: pcrec
 defined: language
 - These are when's body read per kind of test: `[{*} = test] .. [{*} = then]` consumes what the test consumes (the
   list moves no match). The else guard,
@@ -492,7 +498,7 @@ WHOLE `12` FAILS, `123` HOLDS / SEARCHED `x123` `x`@0 / FIND-ALL `12 x 123 1x 7`
 ### `!` on a bare pattern test   [lib/control/when-test/not]   ruled 2026-11-27
 In `when(!x, z)` with x a bare pattern, `!x` is `!` on a pattern: a compile error naming `~` (bang-split line 4); its message names `!^x` too (a reading).
 needs: lib/control/when-test core/filters/negation
-module: ?
+module: pcrec
 defined: language
 - His words: "bang-split: yes"; its line 4: "`!` on a set or pattern is an error naming `~`": the message names
   `~x`, the complement; that it names `!^x` too, the form a test wants, is the manager's reading of the message.
@@ -504,7 +510,7 @@ On a bare pattern: modes: a compile error (`when(!/x/, /\w/)`: `!` on a pattern;
 ### atomic   [lib/control/atomic]   reading 2026-11-22
 `atomic(X) := /(?>${[{*} = X]})/`: PCRE's atomic group around a pattern hole, so X keeps PCRE's atomic meaning and passes its labels on.
 needs: core/patterns/atomic core/holes/pattern lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - The rule an atomic part follows (a condition inside it is tried before it commits; one outside never re-enters
   it) is the core's (core/patterns/atomic); this piece is only the name.
@@ -520,7 +526,7 @@ Through the argument's name: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 /
 `occurrences(x, min := 0)` is the lazy-gap loop `/(?:(?s:.*?)(?<:hit>${[{*} = x]})){${min},}(?s:.*)/` (its list the manager's call, transform-export): each hit one pass of `hit`.
 needs: core/holes/pattern core/holes/count core/patterns/quantifiers
 see: core/diagnostics/nullable-hit core/labels/label-only-group core/labels/paths/call-prefix
-module: ?
+module: pcrec
 defined: language
 - A rewrite: x goes into the hole of the loop template, like any hole. Its first path has a plain search's hits, leftmost and non-overlapping, along PCRE's own parse. `min := n` means at least n hits, for any n; there is no `max`.
 - A condition inside x after its group reads that hit's own labels; one BEFORE the group reads the previous hit's value (it carries). Writing the condition after the label gives the plain search's hits.
@@ -539,7 +545,7 @@ The argument's group, `hit` skipped: modes: a compile error (`occurrences(/(?<n>
 ### hits   [lib/search/hits]   ruled 2026-11-22
 `hits(r)` is the one-pattern search made atomic and anchored to the text it is applied to: a fixed list of hits, judged after it.
 needs: lib/search/occurrences core/patterns/atomic
-module: ?
+module: pcrec
 defined: language
 - The body: `hits(r) := /\A(?>(?:(?s:.*?)(?<:hit>${[{*} = r]}))*[\s\S]*)\z/` (the list under `hit` the manager's call under
   transform-export, hits-through-hit): an atomic group around the WHOLE loop.
@@ -574,7 +580,7 @@ Every number tested after the call: WHOLE `4 3` HOLDS (hits [`4`, `3`]), `3 4` F
 ### contains   [lib/search/contains]   ruled 2026-11-22
 `contains(s)` is the plain gap body `/(?s:.*)(?:${[{*} = s]})(?s:.*)/`: no anchors of its own; in a filter role it accepts a value holding s.
 needs: core/holes/pattern core/filters/and lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - The gaps cross line breaks. Inside the argument `^` and `$` are the ends of the value filtered:
   `contains(/^err/)` is "starts with `err`" (WHOLE, 0 of 1,365 texts differ from `starts_with("err")`).
@@ -587,7 +593,7 @@ The last occurrence: WHOLE `a1b2` HOLDS (contains.n = `2`), `ab` FAILS / SEARCHE
 ### starts_with   [lib/search/starts-with]   ruled 2026-12-01
 `starts_with(s)` is the plain gap body `/(?:${[{*} = s]})(?s:.*)/`, no anchors of its own, passing s's labels on.
 needs: core/holes/pattern lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - In a filter role it accepts a value starting with s (`starts_with("5")` accepts `57`); `/^${s}/` would not
   (in a filter it means exactly s).
@@ -597,7 +603,7 @@ WHOLE `errx` HOLDS, `xerr` FAILS / SEARCHED `x err!` `err!`@2 / FIND-ALL `err1 e
 ### ends_with   [lib/search/ends-with]   ruled 2026-12-01
 `ends_with(s)` is the plain gap body `/(?s:.*)(?:${[{*} = s]})/`, no anchors of its own, passing s's labels on.
 needs: core/holes/pattern lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - The gap is greedy as the owner wrote it: the argument starts as far RIGHT as it can (`ends_with(/(?<n>\d+)/)`
   on `ab123`: n = `3`, read by the caller as `ends_with.n`, lib/convention/argument-labels).
@@ -606,7 +612,7 @@ WHOLE `ab123` HOLDS / SEARCHED `x12 34` `x12 34`@0 / FIND-ALL `a1 b2` [`a1 b2`@0
 ### anchored   [lib/search/anchored]   ruled 2026-11-22
 `anchored(s)` is the plain macro `/\A(?:${[{*} = s]})\z/`: s matched whole on its scoped match, with exact ends, its labels passed on.
 needs: core/holes/pattern lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - Exact ends: `anchored(/foo/)` as a final pattern does not match `foo` followed by a newline.
 - No special case anywhere: in a hole it never matches (`/x${anchored(/a/)}/` on `xa`, as `/x\Aa\z/`), with no
@@ -618,7 +624,7 @@ WHOLE `a` HOLDS, `ab` FAILS / SEARCHED `ab` FAILS / FIND-ALL `b` [`b`@0] (`ancho
 
 ### within   [lib/search/within]   under-construction 2026-11-22
 `within(n, of := d)` (a placeholder) is a date within n days of a date d; the worked example names it and nothing defines it.
-module: ?
+module: pcrec
 defined: ?
 - Its use: `isodate & within(15, of := c)` with c a compile-time date, and `within(15, of := ref)` with
   `ref := param(isodate)` (a run-time input).
@@ -630,7 +636,7 @@ defined: ?
 ### anything   [lib/sets/anything]   ruled 2026-11-19
 `anything` is `[\s\S]*`: any text, newlines included, greedy, and no flag changes it.
 needs: core/patterns/literals core/patterns/flags
-module: ?
+module: pcrec
 defined: language
 - It holds WHOLE on the empty text, `12` and a multi-line text, alone and under `(?s)`, `(?i)`, `(?m)`, `(?x)`.
 - It is nullable: `anything & ~X` SEARCHED or FIND-ALL holds on an empty stretch; it is a whole-value tool.
@@ -656,7 +662,7 @@ With a step: WHOLE `8` HOLDS, `10` HOLDS, `7` FAILS, `04` FAILS / SEARCHED `x13 
 ### left, right, slice   [lib/sets/left]   reading 2026-12-01
 `left(S, n)` accepts a text whose first n characters are a member of S: `/${[{*} = S] & /(?s:.){${n}}/}(?s:.*)/`.
 needs: core/holes/pattern core/holes/count core/filters/and lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - `right(S, n)` and `slice(S, i, n)` alike; positions are characters per the encoding mode (bytes or characters,
   open as for `left_of`); out of range is not stated.
@@ -779,7 +785,7 @@ WHOLE `12` HOLDS, `6` FAILS / SEARCHED `x12 8` `12`@1 / FIND-ALL `8 12 6` [`8`@0
 ### join   [lib/strings/join]   reading 2026-11-22
 `join(a, sep := s)` is one value: the members of a finite array in their order, s between them; with no `sep`, nothing between.
 needs: lib/builtin/enumerate core/holes/class
-module: ?
+module: pcrec
 defined: native (a function over an array's members; no expression of the language walks an array)
 - "None of these" is written with it: `[^${join(c)}]`, c := {"x", "y"}, is `[^xy]` (several values in `[^${c}]` stay
   the alternation of the class).
@@ -790,7 +796,7 @@ WHOLE `ax` FAILS, `ab` HOLDS / SEARCHED `ax ab` `ab`@3 / FIND-ALL `ax ay ab` [`a
 ### left_of   [lib/strings/left]   reading 2026-12-01
 `left_of(x, n)` is the IMAGE: the first n characters of each string of x, applied to each enumerated string in enumerate's order.
 needs: core/values/functions lib/builtin/enumerate
-module: ?
+module: pcrec
 defined: native (a string function; the language has no slicing)
 - Built for an rx `enumerate` accepts (`left_of(/foobar|bazqux/, 2)` is `fo|ba`); on any other rx (`left_of(/\d+/, 2)`)
   it is under construction.
@@ -803,7 +809,7 @@ WHOLE `12` HOLDS / SEARCHED `x12` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] 
 ### length_of   [lib/strings/length-of]   reading 2026-12-01
 `length_of(x)` is the length of each enumerated string of x, a canonical numeral: his `length($y)`, the length of the match.
 needs: core/values/functions core/holes/value core/values/number-domain
-module: ?
+module: pcrec
 defined: native (a string function; the language has no length of a string as a value)
 - On a read it is computed at run time.
 - The naming rule: the filter takes the bare name (`length(S)`, a preimage), the value adds `_of` (this image), as
@@ -813,7 +819,7 @@ WHOLE `abc-3` HOLDS / SEARCHED `ab-3 abc-3` `abc-3`@5 / FIND-ALL `a-1 ab-3 abcde
 ### text.upper_start   [lib/strings/upper-start]   under-construction 2026-12-01
 `text.upper_start(x)` is his placeholder for a string function of the `left_of` kind; nothing defines what it returns.
 see: lib/strings/left
-module: ?
+module: pcrec.text
 defined: ?
 - It falls under the rule of single-value functions (core/values/functions) once defined.
 
@@ -851,7 +857,7 @@ defined: ?
 ### file.records   [lib/records/records]   reading 2026-11-19
 `file.records(text, x)` is an rx whose array has one item per compile-time match of the item rx over a compile-time text.
 needs: lib/builtin/enumerate
-module: ?
+module: pcrec.file
 defined: native (a compile-time search over a text)
 - The item rx is SEARCHED in the text (its `^`/`$` read the text);
   each item is the item rx narrowed to that one match, its labels reachable by the map interface (`r.word`).
@@ -861,7 +867,7 @@ modes: n/a (a compile-time tool over a file's text; it builds an array, it match
 ### list_of   [lib/records/list-of]   reading 2026-11-27
 `list_of(X, sep := S)` is the separated list `/(?:${[{*} = X]}${[{*} = S]})*${[{*} = X]}/`: a label on its argument reads the last item, its array every item.
 needs: core/holes/pattern core/labels/one-rule lib/convention/argument-labels
-module: ?
+module: pcrec
 defined: language
 - One item or more; written this way the label and the array are right at every length (one copy of X before
   the loop would leave the label unset on one item).
@@ -876,7 +882,7 @@ The last item, by a label on the argument: WHOLE `7,3,5` HOLDS, `7,5,3` FAILS / 
 
 ### param   [lib/records/param]   reading 2026-11-19
 `param(x)` is a run-time input: an rx whose string the caller fixes per match, read-only, validated against rx.
-module: ?
+module: pcrec
 defined: native (the caller supplies it at run time)
 - The caller supplies it (`limit := param(/\d{1,4}/)`, `ref := param(isodate)`).
 - What kind of value it is and how it is passed are not settled.
@@ -884,7 +890,7 @@ modes: n/a (a caller's input; no subject example)
 
 ### file.file_text   [lib/records/file-text]   reading 2026-11-19
 `file.file_text(path, sha256 := …)` is the whole file as one compile-time string, pinned by its hash.
-module: ?
+module: pcrec.file
 defined: native (it reads a file at compile time)
 - Used with `file.records` (`file.records(file.file_text("w.txt", sha256 := …), lines)`).
 modes: n/a (a compile-time string; it matches no subject)
@@ -892,7 +898,7 @@ modes: n/a (a compile-time string; it matches no subject)
 ### any_order   [lib/records/any-order]   under-construction 2026-11-19
 `any_order(a, sep := …)` is candidate sugar for a fixed set of parts written in any order; nothing defines it.
 see: lib/records/list-of lib/strings/join
-module: ?
+module: pcrec
 defined: ?
 - The family it would complete: in order and fixed, `join`; in order and repeated, `list_of`; in any order and
   fixed, today the `&` of labelled parts.
@@ -900,7 +906,7 @@ defined: ?
 ### file.file_literals   [lib/records/file-literals]   under-construction 2026-11-19
 `file.file_literals(p)` is library sugar over `file.records` with a NAMED item rx, no hidden default; its body is not written.
 needs: lib/records/records lib/records/file-text
-module: ?
+module: pcrec.file
 defined: ?
 - Its use in the record: `file_literals("w.txt")[~starts_with("#") & length(<=20)]`, an array filtered by indexing: a third meaning of `[ ]` beside a position or a name (core/modules/map/access), unruled; its spelling settles with the body.
 
@@ -965,7 +971,7 @@ The compile-time tools over spelled arrays and the macro that names a capture.
 `capture("name")` on the set side of an entry asks for the label on its left as the caller's capture `name`; `p & capture("name")` captures the stretch.
 needs: core/conditions/form core/conditions/form/optional-entry core/labels/export
 see: lib/structural/capture/add-on core/filters/negation/effects core/conditions/match-so-far core/labels/export/capture-export
-module: ?
+module: pcrec
 defined: ?
 - His words: "optional-label: yes." answered the statement that the request's shape is `(h: capture("h"))`, the
   label required, `(h?: capture("h"))` (written `(h ?: …)` here, his later lean), if present, and
@@ -1005,7 +1011,7 @@ After a loop: WHOLE `3;;` HOLDS (h unset), `3;` HOLDS (h = `3`), `3;4;` HOLDS (h
 A capture request inside a set built with `|` or `&` (right of `:`) is a compile error; with a value left of `:` and inside a group question it is a compile error too, for now.
 needs: lib/structural/capture
 see: core/filters/negation/effects core/conditions/form/optional-edges parked/ideas/effect-form
-module: ?
+module: pcrec
 defined: ?
 - His words: "capture-in-set: error."
 - The two other cases, a value left of `:` and inside a group question: compile errors for now (the manager's
@@ -1019,7 +1025,7 @@ The plain request: WHOLE `3x` HOLDS, `5x` HOLDS, `x` FAILS / SEARCHED `5x 3x` `5
 ### Making a label a capture   [lib/structural/capture/add-on]   under-construction 2026-11-23
 A label is made the caller's capture after the fact by the request (lib/structural/capture); the request for every setting of a looped label, the array request, is ruled and unbuilt.
 needs: lib/structural/capture core/labels/export
-module: ?
+module: pcrec
 defined: ?
 - His requirement, "an add on component that converted a label into a capture is needed", is met by the request:
   after the fact, `[d = digits] & (d: capture("d"))`; as a wrapper, `digits & capture("d")`: his two methods are one
@@ -1039,7 +1045,7 @@ defined: ?
 ### each, each_group, where, where_group   [lib/structural/each]   reading 2026-11-19
 `each(f, A)` applies a macro or filter f to every entry of a spelled array A, keeping labels and order; several arrays zip by position.
 needs: lib/builtin/enumerate core/operators/bindings
-module: ?
+module: pcrec
 defined: native (compile-time tools over spelled arrays; no expression of the language walks an array)
 - They work over spelled arrays, never over a loop's passes.
 - f is a macro whose parameters the entries fill, or a filter passed as a section (`each((& isodate), dates)`).
@@ -1052,7 +1058,7 @@ modes: n/a (compile-time tools that build an rx from arrays)
 ### sort, unique   [lib/structural/sort]   under-construction 2026-12-01
 `sort(X, by := key, order := …)` reorders an array's alternatives by a key (`sort(alts, by := "length", order := "desc")`); `unique` keeps each entry's first occurrence.
 needs: core/patterns/alternation core/values/reads
-module: ?
+module: pcrec
 defined: ?
 - Alternation order is PCRE's priority (`ab|abc` against `abc|ab` on `abcd`), so reordering changes which match is
   reported: a sort is a meaning, never a speed-up (priority-preserving tries need none).
@@ -1102,7 +1108,7 @@ Several keys: WHOLE `{"a":3}` HOLDS (x = `3`), `{"b":3}` HOLDS (x = `3`), `{"a":
 ### date.days, date.weekday_of, date.days_in, text.luhn   [lib/planned/standard]   under-construction 2026-11-22
 `date.days`, `date.weekday_of`, `date.days_in` and `text.luhn` are called by the worked examples and defined nowhere: planned content of the standard library.
 see: core/modules/standard-library
-module: ?
+module: pcrec.date
 defined: ?
 - The uses: `d := math.sub(days($b), days($a))`, `wd := weekday_of($rest.year, $rest.month, $rest.day)`,
   `dim := days_in($year, $month)` (computed labels), `card := /\d{4}( ?\d{4}){3}/ & luhn & starts_with("4")`.
@@ -1110,3 +1116,5 @@ defined: ?
   bound-condition (2026-11-22), which refuses a computed value bound alone; restated when the standard library is
   designed.
 - A REGULAR TWIN (an automaton form beside a callout) is the lean for `text.luhn`, `date.weekday_of` and `date.days_in`.
+- Homes (his ruling pcrec-first-level): `days`, `weekday_of`, `days_in` in the family `date` (the module line);
+  `luhn` in the family `text`.

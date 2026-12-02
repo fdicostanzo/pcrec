@@ -486,8 +486,9 @@ needs: core/patterns/sequence core/patterns/atomic
   `A :: B & C` is `(A :: B) & C` (the manager's reading).
 - Not atomic: an atomic part is not re-entered from outside, while the search still retries its own start; this
   point gives up every path through the text before it, so a search's next start is the point itself.
-- It changes a WHOLE answer too, where a path before the point would have let the rest match: `/a|ab/ :: "c"`
-  fails on `abc`, which `/a|ab/ .. "c"` holds.
+- It also forbids going back INTO A's own choices, his "don't go back into A", as well as resuming after the point:
+  so it changes a WHOLE answer too, where another path through A would have let the rest match. `/a|ab/ :: "c"`
+  fails on `abc` (`a|ab` cannot retry as `ab`), which `/a|ab/ .. "c"` holds (the two lines "Into A's choices").
 - A run of three or more colons is reserved, a compile error, for a stronger verb (the manager's reading).
 - It does not by itself push a program onto the VM: the search restarts at the point (the manager's reading,
   core/principles/all-dfa; not tested here).
@@ -495,6 +496,8 @@ see: core/conditions/in-sequence parked/ideas/atomic core/conditions/form/option
 WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@4 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ :: (h ?: <5)`)
 Without it: WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`)
 Before alternatives: WHOLE `abc` FAILS, `ac` HOLDS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `abc ac abc` [`ac`@4] (`/a|ab/ :: "c"`)
+Into A's choices: WHOLE `abc` FAILS / SEARCHED `xabc` FAILS / FIND-ALL `abc abc` [] (`/a|ab/ :: "c"`)
+Into A's choices, without it: WHOLE `abc` HOLDS / SEARCHED `xabc` `abc`@1 / FIND-ALL `abc abc` [`abc`@0, `abc`@4] (`/a|ab/ .. "c"`)
 
 ### Lookaround   [core/patterns/lookaround]   ruled 2026-11-18
 Labels set inside a lookahead are visible after it, read by the usual label rules, as in PCRE.
@@ -3356,10 +3359,9 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
-- Every provided name lives in the standard module `pcrec` (his ruling for the counting family; the rx parts as
-  `pcrec.rx`, told under default-imports, and `pcrec.math`, `pcrec.assert`, `pcrec.json`, `pcrec.sys.eval` likewise, settled by the
-  manager; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
-  `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
+- Every provided name lives in the standard module `pcrec`, a short first level with `sys` and the families one
+  level down (his ruling pcrec-first-level, core/modules/default-set); `pcrec` is the one predeclared name and nothing else is bare:
+  `{*} := pcrec` at the top of a program gives the first level bare, and without it a program writes
   `pcrec.some(…)`, `pcrec.sys.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
@@ -3489,28 +3491,47 @@ see: lib/builtin/import
 - The same compile error in the one-name form, `m := sys.import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   ruled 2026-12-01
-The standard names live in the module `pcrec`, the one predeclared name; `{*} := pcrec` at the top of a program gives them bare, an ordinary line of the `{*}` form.
+### The default-imported set   [core/modules/default-set]   ruled 2026-12-02
+The standard names live in `pcrec`, the one predeclared name: a short first level, `sys` and a few families one level down; `{*} := pcrec` at the top of a program gives the first level bare.
 needs: core/modules/all-symbols
-see: core/operators/statements
+see: core/operators/statements lib/builtin/eval
 - That it is an ordinary line of the `{*}` form, no special mechanism: ruled; that `pcrec` is the one predeclared
-  name and nothing else is bare: ruled (core/modules/default-set/members); that `pcrec` holds every provided name:
-  the manager's reading (core/operators/statements).
-- No library piece carries `default: yes`: no provided name is imported without the line.
-- Every example in these documents assumes `{*} := pcrec` first and calls provided names bare.
+  name and nothing else is bare: ruled (core/modules/default-set/members).
+- His words: "pcrec-first-level: adopt", on the criterion as asked: "first level = what ordinary conditions and
+  patterns use in many programs", and its table (below, as asked). One level of families, never deeper; a family
+  only with several members; `export` under `sys` with `import`.
+| where | names |
+|---|---|
+| first level | `some every count exactly at_least at_most`, `range`, `pattern`, `when`, `within`, `contains`, `starts_with`, `ends_with`, `length`, `length_of`, `left`, `right`, `slice`, `join`, `sort`, `unique`, `occurrences`, `hits`, `anchored`, `anything`, `any_case`, `any_order`, `atomic`, `capture`, `return`, plus the sub-namespace names below |
+| as today | `rx`, `math`, `assert` |
+| `sys` | `import`, `export`, `options`, `warn`, `eval` |
+| family `date` | `days`, `weekday_of`, `days_in`, `month_numbered` |
+| family `json` | its members (`json.row`, `json.string`) |
+| family `file` | `file_text`, `file_literals`, `records` |
+| family `text` | `quoted`, `padded`, `padded_to`, `upper_start`, `luhn` |
+- Under the line a first-level name is bare and the rest go through their sub-namespace: `some(…)`,
+  `sys.options.on(…)`, `date.weekday_of(…)`, `text.padded(…)`, `rx.digit`. `{*} := pcrec.sys` gives the control
+  names bare (`options.on(…)`, `export(…)`); a family the same way (`{*} := pcrec.date`).
+- The family memberships, and the names the table did not place, are the manager's reading, by the criterion:
+  `enumerate`, `each`, `each_group`, `where`, `where_group`, `list_of`, `left_of`, `limited`, `param` and
+  `everything` (his `pcrec.everything`) at the first level; every library piece names its module (`module:`).
+- `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
-  to his "pcrec.rx ?", told under default-imports). `math`, `assert` and `json` live there the same way
-  (`pcrec.math.add`, `math.add` under the line; settled by the manager from default-imports (a)). So does `sys.eval`
-  (`pcrec.sys.eval`, settled by the manager the same way).
+  to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
+- No library piece carries `default: yes`: no provided name is imported without the line.
+- Every example in these documents assumes `{*} := pcrec` first and calls the first level bare.
 modes: n/a (no matching involved)
 
-### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01
-No provided name is reached bare without the `{*} := pcrec` line: nothing is bare except `pcrec` itself.
+### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-02
+No provided name is reached bare without the `{*} := pcrec` line; with it, the first level and the sub-namespace names are bare, nothing deeper.
 needs: core/modules/default-set
 - Without the line a program writes `pcrec.some(…)`, `pcrec.sys.options.on(…)`; no piece carries `default: yes`.
 - A standard name written bare without the line is a compile error naming it and suggesting `{*} := pcrec` or
   `pcrec.NAME` (`/(?<h>\d+):${some(…)}/ & (h: <5)` with no import line names `some`).
+- The members are the table's (core/modules/default-set): under the line `some` is bare, `options` is not; a name
+  one level down written bare (`options.on(…)` under `{*} := pcrec` only) is the same compile error, its
+  suggestion naming the full spelling, `sys.options.on` (the manager's reading).
 modes: n/a (no matching involved)
 
 ### A positional binding   [core/modules/positional]   open tuple-parts 2026-11-19
