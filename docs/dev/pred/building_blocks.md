@@ -201,11 +201,11 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | runtime-compare | a computed value either side of `:`; `<$end` | match-time-read, arithmetic, numeral-range-set, condition-record | pred |
 | defaults-optional | the default `h = v` and the optional entry `?:` | condition-record | pred |
 | joint-tuples | tuples and joint entries in dictionary order | condition-record, numeral-range-set | pred |
-| label-array | `@h`, every setting in order; `h[k]` | label-tags-runtime, path-resolver | pred |
+| label-array | `@h`, every setting in order; `@h[k]` | label-tags-runtime, path-resolver | pred |
 | group-questions | `some`, `count`, `exactly`/`at_least`/`at_most`; group truth | label-array, label-test, condition-record, numeral-range-set | pred |
 | effects-capture-array | the ARRAY capture request, refused as under construction by a first build (effects-capture-category) | effects-capture, label-array | main |
-| symbol-params | a symbol parameter `a=` | macro-call, argument-labels, bare-condition-hole | pred |
-| reference-params | a label reference parameter `=date` | symbol-params, path-resolver | pred |
+| symbol-params | a symbol parameter `->a` | macro-call, argument-labels, bare-condition-hole | pred |
+| reference-params | a label reference parameter `<-date` | symbol-params, path-resolver | pred |
 | map-value | `{a = A}`, `.` and `[key]` | set-value, definition-scope, path-resolver, lift-arrays | pred |
 | module-import | `import`, binding lists, `{*}`, the default set, exports | map-value, definition-scope | pred |
 | warning-framework | named warnings, selectors, `warn.off`/`warn.on`/`warn.error` | compile-error-refusal, expression-parser | pred |
