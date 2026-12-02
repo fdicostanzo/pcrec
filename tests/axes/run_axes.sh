@@ -1228,12 +1228,19 @@ declare -A GIVEUP1_ALLOWANCE=(
 # 46915801915, shards 2/9/11 red at :109/:119/:126). The six keys are now the
 # TEXT keys sr_depth.rxt's rows use (`file@pattern ... :: case`, giveup1_text_id),
 # so a comment edit above them cannot unname them again; same six cases.
-    ["-fno-req-byte|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2))a)(b(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-req-byte leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
-    ["-fno-req-run|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2))a)(b(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-req-run leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
-    ["-fno-start-set|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2)))(a(?=(?1))) :: n \"a\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
-    ["-fno-start-set|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2)))(a(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
-    ["-fno-start-set|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2)))(a(?!(?1))) :: n \"a\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
-    ["-fno-start-set|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2)))(a(?!(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+# FILE-FREE 2026-12-02 (lane vlbfix4, the manager's ruling R-1 "file-free-key"):
+# the same pattern, subject and arm are the same computation, so the cause
+# belongs to the case, not the file. The keys drop their file part
+# (`@pattern ... :: case`, matched in ANY file by giveup1_named) and so also
+# name the vlbd27 duplicate of the first (a=)-shape `n "a"` case,
+# tests/lookaround/d27/vlb2_match.rxt (cloud axes 46953469679 shard 2), with
+# no seventh row.
+    ["-fno-req-byte|@pattern ((?<=(?2))a)(b(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-req-byte leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+    ["-fno-req-run|@pattern ((?<=(?2))a)(b(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-req-run leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+    ["-fno-start-set|@pattern ((?<=(?2)))(a(?=(?1))) :: n \"a\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+    ["-fno-start-set|@pattern ((?<=(?2)))(a(?=(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+    ["-fno-start-set|@pattern ((?<=(?2)))(a(?!(?1))) :: n \"a\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
+    ["-fno-start-set|@pattern ((?<=(?2)))(a(?!(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
 )
 
 # GROUP J — the FIRST `--harness=no-min-width` row (lane vlbfix2, 2026-12-02,
@@ -1267,7 +1274,9 @@ giveup1_text_id() {
 
 # giveup1_named FLAGS KEY — exit 0 when GIVEUP1_ALLOWANCE names the case
 # for FLAGS (or, for a multi-flag job, any one component flag), by its
-# `file:line` key or its text identity.
+# `file:line` key, its text identity, or its FILE-FREE text identity
+# (`@pattern ... :: case`, the text identity with the file part dropped:
+# the same case in any file; GROUP I).
 giveup1_named() {
     local flags="$1" key="$2" relkey tid c
     relkey="${key#"$ROOT_DIR"/}"
@@ -1275,6 +1284,7 @@ giveup1_named() {
     for c in "$flags" ${flags}; do
         [ -n "${GIVEUP1_ALLOWANCE[$c|$relkey]:-}" ] && return 0
         [ -n "$tid" ] && [ -n "${GIVEUP1_ALLOWANCE[$c|$tid]:-}" ] && return 0
+        [ -n "$tid" ] && [ -n "${GIVEUP1_ALLOWANCE[$c|@${tid#*@}]:-}" ] && return 0
     done
     return 1
 }

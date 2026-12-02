@@ -16,6 +16,9 @@
 #      resolves at its case in the real file, not at the block's match case
 #      beside it, not for another flag, and not once its subject is one
 #      character shorter.
+#   5. (lane vlbfix4) GROUP I's FILE-FREE keys (`@pattern ... :: case`):
+#      one key names its case in inlookaround_self.rxt AND its D27 duplicate
+#      in vlb2_match.rxt, not for another flag, not with a changed subject.
 # Sabotage S1853 plants a line-number lookup and loses (2).
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -82,6 +85,40 @@ if giveup1_named "$JFLAG" "$TMP/$JREL:$jl"; then
     bad "the no-min-width row still names its case with a one-shorter subject"
 else
     ok "the no-min-width row does not name a one-shorter subject"
+fi
+# 5. GROUP I's FILE-FREE keys (lane vlbfix4, ruling R-1 "file-free-key"):
+#    `@pattern ... :: case` names the case in ANY file, and only that case.
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+IKEYS=$(printf '%s\n' "${!GIVEUP1_ALLOWANCE[@]}" | grep -c '^-fno-[a-z-]*|@pattern ')
+[ "$IKEYS" -eq 6 ] && ok "the table holds 6 file-free GROUP I keys" \
+    || bad "the table holds $IKEYS file-free GROUP I keys, want 6"
+IREL=tests/recursion/inlookaround_self.rxt
+DREL=tests/lookaround/d27/vlb2_match.rxt
+IPAT='^pattern ((?<=(?2)))(a(?=(?1)))$'
+il=$(grep -n "$IPAT" "$ROOT_DIR/$IREL" | head -1 | cut -d: -f1)
+dl=$(grep -n "$IPAT" "$ROOT_DIR/$DREL" | head -1 | cut -d: -f1)
+il=$(awk -v s="${il:-0}" 'NR>s && /^n "a"$/{print NR; exit}' "$ROOT_DIR/$IREL")
+dl=$(awk -v s="${dl:-0}" 'NR>s && /^n "a"$/{print NR; exit}' "$ROOT_DIR/$DREL")
+if [ -n "$il" ] && [ -n "$dl" ] \
+   && giveup1_named "-fno-start-set" "$ROOT_DIR/$IREL:$il" \
+   && giveup1_named "-fno-start-set" "$ROOT_DIR/$DREL:$dl" \
+   && giveup1_named "--engine=vm -fno-start-set" "$ROOT_DIR/$DREL:$dl"; then
+    ok "one file-free key names n \"a\" in both $IREL:$il and its D27 duplicate $DREL:$dl"
+else
+    bad "the file-free key does not name n \"a\" in both files ($IREL:${il:-?}, $DREL:${dl:-?})"
+fi
+if [ -n "$dl" ] && ! giveup1_named "-fno-req-byte" "$ROOT_DIR/$DREL:$dl"; then
+    ok "the file-free key does not name the case for another flag"
+else
+    bad "the file-free key names the D27 case for -fno-req-byte"
+fi
+mkdir -p "$TMP/tests/lookaround/d27"
+sed "${dl:-1}s/^n \"a\"$/n \"aa\"/" "$ROOT_DIR/$DREL" > "$TMP/$DREL"
+ROOT_DIR="$TMP"
+if giveup1_named "-fno-start-set" "$TMP/$DREL:${dl:-1}"; then
+    bad "the file-free key still names the D27 case with a changed subject (n \"aa\")"
+else
+    ok "the file-free key does not name a changed subject (n \"aa\")"
 fi
 echo "checks passed: $pass"
 echo "checks failed: $fail"
