@@ -14920,3 +14920,18 @@ asking for an explicit default `($a = "0": ...)`, by his "it will fail if it can
 words, verbatim: "optional general: agree with lean (a). also: pcrec.rx ?"
 Class: RULING (a) as refined; optional-label-general and optional-entry-edges both CLOSED. His "pcrec.rx ?" is a
 QUESTION (answered by the manager in reply).
+
+### 2026-12-01 OWNER — "pcrec.rx ?" answered; nested-binding-list: agree, lower priority
+tags: core/modules/binding-list core/modules/all-symbols core/modules/default-set lib/rx
+His question "pcrec.rx ?" (with optional-general). The manager's answer (told, not asked; he did not object): by
+default-imports (a), `rx` lives inside `pcrec` (`pcrec.rx.digit`; `{*} := pcrec` gives `rx` bare; `{rx} := pcrec` just
+the rx parts); the documents' "module: rx" becomes `pcrec.rx`, one module tree, `pcrec` the only predeclared name.
+Then his question, verbatim: "does this currently work: {*,{*} := rx} = pcrec with the intention to load rx.* into the
+current namespace?" The manager: not today (it needs `:=`, `=` reads as labelling; a list inside a binding list is not
+defined); today two lines `{*} := pcrec` then `{*} := rx`; both modules have a `range` (pcrec's numeric
+`range(lo, hi, step)`, `rx.range` for characters), and two spreads bringing one name is unstated. Asked:
+nested-binding-list: (1) nesting is pure sugar: inside a binding list `{...} := m` takes the member m apart the same way;
+(2) a name brought by two spreads is a compile error naming both, fixed by `_ := range` or a rename; "named entries
+override `*`" stays for explicitly written names only. His words, verbatim: "nested-binding-list: agree. but lower
+priority". Class: RULING (both points), LOW PRIORITY (fold when convenient; build later). `pcrec.rx`: the manager's
+reading told under a ruling (default-imports); folded with the next batch.
