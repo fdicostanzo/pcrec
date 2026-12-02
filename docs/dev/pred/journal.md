@@ -1657,3 +1657,26 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
   default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
   main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.
+- 2026-12-01 predfold1202 merged (12/0; braces-vs-tuples and the (\w)\1 alternation SUPPORTED by run); I respelled the
+  last three building_blocks cells + blocks.tsv (blocks_check byte-identical; model re-run identical). Delivered the
+  whole 12-01 fold to main as P-77 (tip 4c88e9715 with the notice) + SendMessage; three r141 lessons proposed as skill
+  edits. Slip: a SendMessage to the stopped predfold1202 RESUMED it; stopped again at once (lesson: never message a
+  stopped lane; the reply belongs in the journal).
+- 2026-12-01 main merged P-77 at e662c54bd; my branch brought up to date with main. The four 12-01 worktrees will be pruned
+  at main's next sweep; the r141 skill edits are queued in main's skill-edit lane.
+- 2026-12-01 noted: main's docs/design/min_fast.md ([DFA-MIN-FAST], rev 1, design closed by main's r128 ruling; an
+  answer-identical speed change to minimization, not announced to me). Predicate need to raise when the graph form's
+  tag/case-mark edges reach minimization: the partition must keep per-edge case marks and tag operations distinct
+  (graph_form F1). No action now; a line to main if its B3 [REFINE-BY-PRIM] or a predicate client touches it.
+- 2026-12-01/02 ruled: export-choice (explicit pcrec.export; pcrec.everything a filter usable anywhere; _ removed);
+  condition-group + number-in-loop closed by later rulings; optional-general (a) refined (compile-time absent case);
+  nested-binding-list (agree, low priority); pcrec.rx told. Launched predfold1202b (opus) to fold them. Deferred:
+  tuple-parts, zero-bound-alone, restriction-limit-spelling (their own triggers).
+- 2026-12-02 predfold1202b merged (model 8/0; lints green); consequences told (absent vs empty label; `(h ?: S)` never
+  holds where the group cannot meet S; `!` identities narrowed); lane questions settled in the record. main assigned r142;
+  launched light coordinator crit-predfold1202b (RULING+EXAMPLES, GENERAL FORM+CONSEQUENCES).
+- 2026-12-02 r142 draft ruled (2 answer, 2 design, 8 doc, 1 maintenance; all accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r142_dispositions.md: GENFORM-6 fixed now by ABILITY within the budget, his "fail if
+  it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
+  label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
+  program reading fails).

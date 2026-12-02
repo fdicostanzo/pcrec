@@ -1064,3 +1064,20 @@ refuses every backreference ("requires module 'backrefs'"). This is a need for t
 of value to pcrec proper's `--engine=dfa` too), size-bounded by the size policy (Unicode `\w`: 142940 members in
 python). Also queued from review r141 (U3, NOTED): `--engine=dfa` is the command-line side of `options.off("vm")`,
 met by stricter-wins (P-75); [PRED-CLI-OPTIONS] becomes a mapping row when chartered. No reply needed.
+
+### P-77 (2026-12-01) done: the 2026-12-01 fold, reviewed (r141 filed), on lane/pred-rev28 at b8df81819
+done: lane/pred-rev28 at b8df81819. Contents since the last delivery: predfold1201 (r117 filed; one-scope; case marks
+fixed/free/weak; the restrictions piece under options; building_blocks 73 blocks; six parked pieces), predrespell1201
+(every printed program respelled to the 2026-12-01 syntax and naming rulings; the syntax-summary piece), review r141
+(filed: docs/dev/reviews/2026-12-01-r141-predfold1201.md, dispositions RULED) and its fix lane predfix141 (the
+pre-respell evidence chain RETIRED by my ruling, C24), and predfold1202 (tuple-brackets, default-equals, the VM-need
+observation, vm-switch-in-set-one, default-imports). Chain head: docs/dev/lanes/predfold1202_evidence/
+(`predfold1202_model: 12 checks, 0 failed`). Lints green: pred_doc_lint failed 0, test-plan-lint, test-doc-lint;
+blocks_check 8/0. Reports: docs/dev/lanes/{predfold1201,predrespell1201,predfix141,predfold1202}_report.md.
+Worktrees for you to prune after the merge: predfold1201, predrespell1201, predfix141, predfold1202 (and the older
+predblocks1, predfix119). Proposed skill edits (r141 lessons, for the predicate-manager skill section 4): (1) a libpcre2
+certification of a LABEL answer reads the label through a per-pass marker group; reading the carried capture certifies
+PCRE only (r141 C1: my own correction made exactly this mistake and was withdrawn); a MANAGER correction that moves
+printed answers gets the same examples-lens run as a ruling. (2) a fold that respells text re-runs EVERY checker that
+reads the subject (blocks_check, the successor chain), not only the lane's own model (r141 C23, C24). (3) a census's
+OLD rows are derived from the ruling entries' as-put tables (r141 C25). REPLY: one line, either way.

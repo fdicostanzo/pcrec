@@ -14860,3 +14860,93 @@ the line. Lean (a). Example (no matching involved): `/(?<h>\d+):${some(...)}/ & 
 Class: RULING. Consequences (the manager's, as put): the documents state that every example assumes `{*} := pcrec`
 first; program examples print the line once; an unknown standard name's error suggests both spellings. `pcrec` is the
 one predeclared name (the reading of counting-family-home, now ruled by this answer).
+
+### 2026-12-01 OWNER RULING — export-choice: an explicit `pcrec.export(...)`; "everything" is a selector; `_` bindings always removed
+tags: lib/builtin/export core/modules/export core/labels/export lib/builtin/options/names
+Asked: how a library file chooses what other files can import: (a) an explicit `export(names)`, a selector over the
+file's public names (a file with no export exports nothing, the documents' reading: a compile error); (b) the `_` rule
+alone (every public binding exported); (c) both (all public by default, `export` narrowing). Lean (b). Example: a file
+`dates` with `leap`, `weekday_of`, `_month_days`, imported by `{*} := import("dates")`. His words, verbatim:
+"export choice: i suspect most library programs will be a series of bindings with carefully chosen labels and then a
+single binding that encapsulates them all like \"jsonl\". it would be inconvenient if all the local bindings had to be
+called _A or similar to avoid exporting. i'd say that we use an pcrec.export() function, and if the behavior your
+describing is wanted, they can pcrec.export(pcrec.everything) or similar. it should automatically remove _ bindings."
+Class: RULING (a), with his two additions: (1) a provided selector meaning every name (his spelling
+`pcrec.everything`, a placeholder) gives (b)'s behaviour on request; (2) `_` bindings are removed AUTOMATICALLY from
+any export, even when a selector matches them. The manager's readings, to fold and test: the export selector is the
+ruled selector family's member (a pattern matched whole over the file's names; one selecting no name is a compile
+error); a library with no `export(...)` exports nothing, and importing from it is a compile error naming the file;
+`pcrec.everything` is a name for the selector that matches every name (whether it is a value usable by the other
+selectors too is open); his expected library shape (helpers plus one encapsulating binding such as `jsonl`, exported
+alone) is the documents' worked example.
+
+### 2026-12-01 OWNER — `pcrec.everything` is a filter matching everything, usable wherever wanted
+tags: lib/builtin/export lib/builtin/options/names lib/builtin/warn
+On the manager's open point (whether `pcrec.everything` is a value the other selectors can use too, e.g.
+`warn.off(pcrec.everything)`; lean yes), his words, verbatim: "pcrec.everything is just a filter that matches
+everything in my mind so use where wanted". Class: RULING (answers the point as put): `pcrec.everything` is a
+provided filter that matches everything (the manager's reading: the same set as `/(?s:.*)/` over names), usable in
+any selector or wherever a filter is taken; the `_` removal is export's own rule, not part of the filter.
+
+### 2026-12-01 OWNER RULING — condition-group and number-in-loop CLOSED by later rulings (yes)
+tags: core/conditions/quantified/group core/labels/numbers/in-loop core/labels/numbers
+Asked (the manager's re-examination of the older open questions): (1) condition-group: by parentheses-transparent
+(parentheses only group), `((h: <5))` IS the condition `(h: <5)`, so a quantifier on it is the ruled quantified-condition
+compile error (the documents' reading (a)); likewise a sequence holding only conditions (`((h: <5) ... (h: <5))*`).
+(2) number-in-loop: by numeral-as-label ("`$1` reads label 1 as `$x` reads a name") and labels-vs-captures (a name read
+after a loop is the last pass's own value), `$1` reads the LABEL: `/(?:(\d)?;)*/ & ($1: <5)` WHOLE `3;;` FAILS, `3;`
+HOLDS; SEARCHED `3;;` `3;`@0; FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (PCRE's capture would hold on `3;;`). His words,
+verbatim: "1,2: yes." Class: RULING (both closed: condition-group (a); number-in-loop the label).
+Also from the re-examination (the manager's, to ask next as ONE question): optional-label-general and
+optional-entry-edges reframed: `?:` as shorthand for a default inside the set (`(h ?: <5)` answers as `(h = "0": <5)`,
+printed in optional-entry), the edges then following from defaults per part. A syntax-summary note: `(?: ...)` in a
+condition resembles PCRE's non-capturing group (harmless; predicate code is not rx text).
+
+### 2026-12-01 OWNER RULING — optional-general: (a), refined: `?:` = absent parts may be any value their group could match, decided once at compile time
+tags: core/conditions/form/optional-general core/conditions/form/optional-edges core/conditions/form/optional-entry core/conditions/defaults
+Asked (reframing optional-label-general + optional-entry-edges): (a) general: `?:` is shorthand for "absent parts may
+stand for any value their group could match" (holds when some such value satisfies the test; for one label the printed
+`(h ?: <5)` = `(h = "0": <5)`), legal on pairs and computed values; (b) single labels only (pairs and values stay
+compile errors); (c) "any part absent holds" (breaks the pair identity). Runs (python3 -I, hand-modelled,
+`/(?<a>\d)?,(?<b>\d)?/`, absent parts over the digits): `((a, b) ?: ("5", "3"))` and `(a ?: "5", b ?: "3")` alike: WHOLE
+holds on `5,3`, `,3`, `5,`, `,`, fails `,9`, `5,9`; SEARCHED `5,9 ,9` `5,`@0; FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4,
+`5,3`@7]; (c) adds `,9` (FIND-ALL [`5,`@0, `,9`@4, `5,3`@7]); `((a, b) ?: >= (5, 3))` parts on `4,` (general fails, (c)
+holds). His words: "optional-general: i like it but my concern is that we basically have to determine if a default
+could be successfull. [a = digit? ] ... (math.add(a,5)?: <4) would always fail even if absent, right?" The manager:
+yes (a + 5 is 5..14, never < 4: always false, a can-never-hold warning); the refinement: the absent case is a constant of
+the program, decided once at compile time (a label against a set: the intersection of its group and the set; a pair:
+the product; a computed value over a finite group: enumerate; over an unbounded group with arithmetic: a compile error
+asking for an explicit default `($a = "0": ...)`, by his "it will fail if it can't figure it out statically"). His
+words, verbatim: "optional general: agree with lean (a). also: pcrec.rx ?"
+Class: RULING (a) as refined; optional-label-general and optional-entry-edges both CLOSED. His "pcrec.rx ?" is a
+QUESTION (answered by the manager in reply).
+
+### 2026-12-01 OWNER — "pcrec.rx ?" answered; nested-binding-list: agree, lower priority
+tags: core/modules/binding-list core/modules/all-symbols core/modules/default-set lib/rx
+His question "pcrec.rx ?" (with optional-general). The manager's answer (told, not asked; he did not object): by
+default-imports (a), `rx` lives inside `pcrec` (`pcrec.rx.digit`; `{*} := pcrec` gives `rx` bare; `{rx} := pcrec` just
+the rx parts); the documents' "module: rx" becomes `pcrec.rx`, one module tree, `pcrec` the only predeclared name.
+Then his question, verbatim: "does this currently work: {*,{*} := rx} = pcrec with the intention to load rx.* into the
+current namespace?" The manager: not today (it needs `:=`, `=` reads as labelling; a list inside a binding list is not
+defined); today two lines `{*} := pcrec` then `{*} := rx`; both modules have a `range` (pcrec's numeric
+`range(lo, hi, step)`, `rx.range` for characters), and two spreads bringing one name is unstated. Asked:
+nested-binding-list: (1) nesting is pure sugar: inside a binding list `{...} := m` takes the member m apart the same way;
+(2) a name brought by two spreads is a compile error naming both, fixed by `_ := range` or a rename; "named entries
+override `*`" stays for explicitly written names only. His words, verbatim: "nested-binding-list: agree. but lower
+priority". Class: RULING (both points), LOW PRIORITY (fold when convenient; build later). `pcrec.rx`: the manager's
+reading told under a ruling (default-imports); folded with the next batch.
+
+### 2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled
+tags: core/conditions/form/optional-entry core/conditions/form/optional-edges lib/builtin/export core/modules/default-set
+Lane predfold1202b folded export-choice through nested-binding-list (merged; lints green). TOLD to the owner:
+(1) `[a = rx.digit?]` (his example) labels the whole optional, so a is never ABSENT: it holds the empty text (regex's
+`(?<a>\d?)`); absent is `[a = rx.digit]?`; in his example `math.add($a, 5)` on the empty text gives nothing, and `?:`
+covers absent parts only, so it still never holds (run by the lane). (2) An answer moved by optional-general: where h's
+group can never match S, `(h ?: S)` now never holds when h is absent (it held before): `/(?<h>\d)?x/ & (h ?: "x")`
+was WHOLE `x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL [`x`@1, `x`@3], now WHOLE `x` FAILS / SEARCHED FAILS /
+FIND-ALL [] with the warning `pcrec.test.never`; and the `!` identities `!(h ?: S)` = `(h: ~S)`, `!(h: S)` = `(h ?: ~S)`
+now hold only where the group meets S (resp. its complement); no printed run moves. SETTLED by the manager (follow from
+ruled rules): `export("_x")` selects no exportable name, the selector compile error; `?:` over an unbounded group with
+no arithmetic is the intersection case (decidable); `math`, `assert`, `json` live in `pcrec` as `rx` does
+(default-imports (a)), folded next. QUEUED for the spellings pass: how an explicit default is written inside a computed
+value (`math.add(...)`).

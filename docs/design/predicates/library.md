@@ -7,11 +7,13 @@ the syntax and meaning that is not a name and refers here as needed. Ideas not i
 Details per tag: `library_details.md`. Every name is a placeholder spelling. Names an example program binds with
 `:=` (`isodate`, `leap`, `tagged`, ...) are examples, not provided names, and have no piece. The WORKED EXAMPLES are
 the acceptance cases of the frozen draft (`docs/design/predicates_draft.md` §12); names they CALL but nothing defines (`days`, `weekday_of`, `days_in`, `luhn`) are the planned content of the standard
-library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, as if
-imported; how a `module: ?` name is reached is open (core/modules/default-set/members).
+library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, under
+`{*} := pcrec` (core/modules/default-set); a `module: ?` name is reached through `pcrec` like every provided name
+(core/modules/default-set/members).
 `module:` names the module a name is a member of (the manager's reading of counting-family-home):
-`pcrec` where his ruling homes the name (the counting family, `range`); a member module of `pcrec` by its own name
-(`assert`, `rx`, `math`, `json`, `eval`); `?` where only the manager's reading (b) homes it in `pcrec` (every other
+`pcrec` where his ruling homes the name (the counting family, `range`, `export`); `pcrec.rx` for the rx parts (one
+module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); a member module of
+`pcrec` by its own name (`assert`, `math`, `json`, `eval`); `?` where only the manager's reading (b) homes it in `pcrec` (every other
 provided name, the built-ins and effects included).
 
 ## Conventions of the provided bodies   [lib/convention]
@@ -131,21 +133,26 @@ defined: ?
   read it as `import("file1"|"file2", <a filter over names>)`.
 - Not stated: whether it applies before the conflict check (so that it can remove a conflict).
 
-### export   [lib/builtin/export]   open export-choice 2026-11-19
-Is a library file's export written `export(names)`, a set of names selecting among its public names, or is the `_` rule alone (every public binding exported) the export?
+### export   [lib/builtin/export]   ruled 2026-12-01
+`pcrec.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `pcrec.export(pcrec.everything)` exports every other name.
 needs: core/modules/map core/labels/export
-see: core/modules/export
-module: ?
-defined: native (a compile-time effect on the file's public names)
-- The reading today: `export(names)` exports every binding whose name is in the rx `names`: `export("leap")`,
-  `export({"leap", /[^_].*/})`, `export(/[^_].*/)`; the names are a set of strings, not a filter with no target;
-  an edge assertion in it is the edge-assertion error; a selector matching no public name is a compile error (the
-  selector rule, lib/builtin/options/names; the manager's reading).
-- Candidates: (a) `export(names)` as above, selecting among the public names; (b) no call: every public binding
-  (the `_` rule, core/labels/export) is exported.
-- A compile-time effect: a call standing alone as a statement (core/operators/statements); the selector is a pattern
-  over the file's public names, the same mechanism as the options and warning selectors (a reading).
-modes: n/a (a question; no matching involved)
+see: core/modules/export lib/builtin/options/names
+module: pcrec
+defined: native (a compile-time effect on the file's names)
+- Ruled: an explicit call; `export(everything)` (under `{*} := pcrec`) gives every name; a `_` name is removed
+  AUTOMATICALLY from any export, even when the selector matches it (his "it should automatically remove _
+  bindings"), so helpers need no `_`.
+- The selector is the selector family's member: a pattern matched whole over the file's names, a string, an
+  alternation or `everything` (`export("leap" | "weekday_of")`); one that matches no name is a compile error (the
+  selector rule, lib/builtin/options/names; the manager's reading), and so is one that selects no exportable name
+  (`export("_x")`: only `_` names; settled by the manager from the ruled rules).
+- A file with no `export(…)` exports nothing, and importing from it is a compile error naming the file (the
+  manager's reading, core/modules/export).
+- His expected library shape: helpers with carefully chosen labels, then one binding that encapsulates them; exported
+  alone, the worked example (the manager's reading):
+  `row := …` `field := …` `jsonl := …` then `export("jsonl")`: an importer reaches `jsonl` and no helper.
+- A compile-time effect: a call standing alone as a statement (core/operators/statements).
+modes: n/a (a selection over the file's names; no matching involved)
 
 ### return   [lib/builtin/return]   ruled 2026-12-01
 `return(A)` states a program's final pattern explicitly: an effect standing alone, at most once; a hole's result is its final expression instead.
@@ -195,7 +202,8 @@ defined: native (a compile-time effect on the compiler's diagnostics)
   escaped (`/pcrec\.test\.never/`), since `.` in rx text matches any character.
 - One family, three levels: the parked severity table's warning column (parked/ideas/severity-table). The later
   statement wins for the same warning (a reading).
-- No wildcard: `"*"` is the literal name `*`, which matches no warning.
+- No wildcard: `"*"` is the literal name `*`, which matches no warning; every warning is `everything`
+  (`warn.error(everything)`, the provided filter: lib/builtin/options/names).
 - A selector that matches no warning name is a compile error (the selector rule, lib/builtin/options/names); a
   control whose selected warnings never fire draws `pcrec.warn.unused` (core/diagnostics/warnings; the manager's reading).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
@@ -244,7 +252,7 @@ A string from a library file: WHOLE `xab` HOLDS, `XAB` FAILS, `Xab` HOLDS / SEAR
 An argument literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb`@0 / FIND-ALL `a\nb axb` [`a\nb`@0, `axb`@4] (`atomic(/a.b/)` in a program file opening `options.on("dot-all")`, atomic(X) := `/(?>${[{*} = X]})/` in a library file)
 Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-ALL `x\ny xay xby` [`xay`@4, `xby`@8] (`/x${a}y/` in a program file writing a := `/./`, then `options.on("dot-all")`, then the program)
 
-### Option names and the selector   [lib/builtin/options/names]   ruled 2026-12-01
+### Option names, the selector and everything   [lib/builtin/options/names]   ruled 2026-12-01
 An option is named by a spelled-out string, its PCRE letter an alias (his lean); `sel` is any pattern, selecting the options whose names or aliases it matches whole.
 needs: lib/builtin/options
 see: lib/builtin/warn lib/builtin/export
@@ -259,6 +267,9 @@ defined: native (a compile-time selection over the options list)
 - One rule for the four selectors (options, warnings, export, import): a selector is a pattern matched whole over a
   named list, and one that matches no name on its list is a compile error, a typo (the manager's reading). The later
   statement wins for the same option.
+- `pcrec.everything` is a provided filter that matches everything (ruled), the same set as `/(?s:.*)/` over names
+  (the manager's reading), usable in any selector or wherever a filter is taken: `warn.off(everything)`,
+  `export(everything)`. Removing `_` names is export's own rule, not the filter's (lib/builtin/export).
 - Making warnings errors is `warn.error(sel)` (lib/builtin/warn); there is no strictness option.
 modes: n/a (a selection over the options list, not over a subject)
 
@@ -889,10 +900,10 @@ defined: ?
 ## The rx parts   [lib/rx]
 
 ### Character parts: rx.digit, rx.digits, rx.letter, rx.any_of, rx.range, rx.none_of, ...   [lib/rx/classes]   reading 2026-11-19
-The rx module's singular character parts are one-line bodies over literals and holes; its plurals are one-line bodies over `rx.repeat`.
+The `pcrec.rx` module's singular character parts are one-line bodies over literals and holes; its plurals are one-line bodies over `rx.repeat`.
 needs: core/patterns/literals core/holes/class core/holes/range-end
 see: lib/rx/repeat
-module: rx
+module: pcrec.rx
 defined: language
 - `rx.digit := /\d/`; `rx.word_char`, `rx.space`, `rx.any`, `rx.any_but_newline` are `\w`, `\s`, `(?s:.)`, `.`.
 - `rx.letter`: `[[:alpha:]]`, following the program's UCP setting (PCRE's Unicode-property mode for classes) as a literal does.
@@ -906,7 +917,7 @@ WHOLE `123` HOLDS, `12a` FAILS / SEARCHED `ab12` `12`@2 / FIND-ALL `1 23` [`1`@0
 ### rx.repeat   [lib/rx/repeat]   ruled 2026-11-23
 One `repeat` construct does all counting, one head: `repeat(x, min := _, max := min) := /(?:${[{*} = x]}){${min},${max}}/`; one count is exact, `_` leaves a bound out.
 needs: core/patterns/quantifiers core/patterns/quantifiers/braces core/holes/count core/arrays/lift core/operators/bindings/call-forms core/operators/bindings/unspecified
-module: rx
+module: pcrec.rx
 defined: language
 - His words: "repeat-head: agree with your lean" (head (i), as put to him: `repeat(x, min := _, max := min)`).
 - One head (core/operators/bindings/call-forms): one count is EXACT, 0 included (`repeat(x, 3)` is `{3,3}`,
@@ -956,7 +967,8 @@ defined: ?
 - A capture is made only where the program asks for one (core/labels/export/capture-export); a named group in a
   part makes none.
 - Read as a set, `capture("name")` is `anything` with a request: as an entry it requires the label, so it filters
-  (the line "Requires the label"); with `?:` it never rejects (the line "If present").
+  (the line "Requires the label"); with `?:` it never rejects (the line "If present"),
+  except on a label no match can set, which has no value (core/conditions/form/optional-entry).
 - The label is named where conditions name labels, by its path (`isodate.year`): no label parameter of the
   reference kind (core/operators/bindings/label-kinds).
 - The caller's name is the argument (capture-name: the last step with an optional rename; the rename is now always
@@ -1008,7 +1020,9 @@ defined: ?
 - His reason: "isodate and all the other libraries don't want to presume everyone is interested in every label
   being a capture."
 - The array request: "array-capture: yes ... unbuilt as you say" (`capture(@x)` as put to him); under the request's
-  shape its spelling is not stated (a placeholder: `(@x.year ?: capture("years"))`). It is a client of the plan's
+  shape its spelling is not stated (a placeholder, `(@x.year ?: capture("years"))`, marked: as
+  written it is no legal entry, an array read being no single value left of `:` (core/conditions/form/value-left)
+  and a group question taking no entry). It is a client of the plan's
   array-capture rows; their "no unbounded" meets the unbounded array of a `+` loop: a point for the build.
 - The request names its label by the visibility rules, so a `_` label cannot be captured outside its binding (a
   reading); a `_` label "cannot become exported captures".

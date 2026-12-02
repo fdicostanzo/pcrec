@@ -25,7 +25,9 @@ modes: n/a (parked: not in the language)
 ### A default that is a set of several strings   [parked/ideas/default-set]   parked 2026-11-19
 A default written `some(…)` (or an every-value form): a missing field means any of these, or does not matter.
 - `all` is retired (lib/counting/some); a one-string default and the optional entry `?:` are the author's
-  controls on an absent label today (core/conditions/defaults, core/conditions/form/optional-entry).
+  controls on an absent label today (core/conditions/defaults, core/conditions/form/optional-entry). `?:` already
+  lets an absent label stand for any value of its domain (optional-general (a)), so what is left of this idea is
+  the author's own set written out, with `?:`'s mechanism (the manager's reading).
 Trigger: a problem where a missing field means "any of these" or "does not matter" and the explicit alternative (`|
   (h: 10)`) is not enough.
 Source: the ideas file item 3 (its whole text in the details entry).
@@ -87,8 +89,9 @@ A library macro raising a warning on a property of its arguments' constant sets.
 Trigger: a second library-macro diagnostic wanted beside the mark-in-none one, or the first predicate build go (the
   diagnostics list is then designed as a whole, item 10's explainer with it).
 Source: the ideas file item 12 (its whole text in the details entry).
-- The mark-in-none diagnostic the trigger names left the language with the per-part mark (the optional entry
-  `?:` is a different, one-row test); the trigger reads as a first library-macro diagnostic wanted (details).
+- The mark-in-none diagnostic the trigger names left the language with the per-part mark; the optional entry `?:`
+  carries the mark's existential again, per entry over the label's domain, but stands in no group question, where
+  mark-in-none lived; the trigger reads as a first library-macro diagnostic wanted (details).
 modes: n/a (parked: not in the language)
 
 ### One nested-relation statement for spans, passes and occurrence hits   [parked/ideas/nested-relation]   parked 2026-11-19

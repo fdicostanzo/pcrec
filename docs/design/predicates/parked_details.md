@@ -84,6 +84,7 @@ history:
 - 2026-11-19 (lane preddoc5, review r59 EXAMPLE-2): the base piece says `all` is retired and the mark is out.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; records "2026-11-23 OWNER RULING — optional-label: yes (`(h?: S)` holds when h is absent or in S); and a FLAG: is it a special form or the general case of an expression left of `:`", "2026-11-23 OWNER, on optional-place: "Before the colon"; and a proposal: an alternative operator to the colon, `:` and `?:`"): the sentence "there is no optional mark" corrected: the optional entry `?:` (core/conditions/form/optional-entry) is in the language; the mark "Drop-mark: yes" dropped was the per-part `((h, m?): R)`.
 - 2026-12-01 (lane predfix141, review r141 C26): review r117 item 23 (default-is-alternation, a default of several strings) was RULED "Parked": it stays here, this piece, as r117 proposed ("leave parked; mention when its trigger fires"); the trace the r117 fold left out.
+- 2026-12-02 (lane predfix142, review r142 GENFORM-4; the predicate manager's dispositions): after optional-general (a), `?:` is the existential ("some value would do") over the label's domain; the bullet now says so: what is left of the idea is an explicit set.
 
 ## parked/ideas/unset-member — An "unset" member in a value set
 slugs: 
@@ -299,6 +300,7 @@ history:
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 - 2026-11-19 (lane preddoc5, review r59 EXAMPLE-2): the base piece says the mark-in-none diagnostic left with the mark.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; records "2026-11-23 OWNER RULING — optional-label: yes (`(h?: S)` holds when h is absent or in S); and a FLAG: is it a special form or the general case of an expression left of `:`", "2026-11-23 OWNER, on optional-place: "Before the colon"; and a proposal: an alternative operator to the colon, `:` and `?:`"): the sentence "there is no optional mark" corrected: the optional entry `?:` (core/conditions/form/optional-entry) is in the language; the mark "Drop-mark: yes" dropped was the per-part `((h, m?): R)`.
+- 2026-12-02 (lane predfix142, review r142 GENFORM-4; the predicate manager's dispositions): "`?:` is a different, one-row test" was false after optional-general (a) (it is the dropped mark's existential, per entry); the bullet now says why mark-in-none still does not return (no `?:` in a group question).
 
 ## parked/ideas/nested-relation — One nested-relation statement for spans, passes and occurrence hits
 slugs: 
