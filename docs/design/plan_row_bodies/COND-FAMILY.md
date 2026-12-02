@@ -14887,3 +14887,17 @@ On the manager's open point (whether `pcrec.everything` is a value the other sel
 everything in my mind so use where wanted". Class: RULING (answers the point as put): `pcrec.everything` is a
 provided filter that matches everything (the manager's reading: the same set as `/(?s:.*)/` over names), usable in
 any selector or wherever a filter is taken; the `_` removal is export's own rule, not part of the filter.
+
+### 2026-12-01 OWNER RULING — condition-group and number-in-loop CLOSED by later rulings (yes)
+tags: core/conditions/quantified/group core/labels/numbers/in-loop core/labels/numbers
+Asked (the manager's re-examination of the older open questions): (1) condition-group: by parentheses-transparent
+(parentheses only group), `((h: <5))` IS the condition `(h: <5)`, so a quantifier on it is the ruled quantified-condition
+compile error (the documents' reading (a)); likewise a sequence holding only conditions (`((h: <5) ... (h: <5))*`).
+(2) number-in-loop: by numeral-as-label ("`$1` reads label 1 as `$x` reads a name") and labels-vs-captures (a name read
+after a loop is the last pass's own value), `$1` reads the LABEL: `/(?:(\d)?;)*/ & ($1: <5)` WHOLE `3;;` FAILS, `3;`
+HOLDS; SEARCHED `3;;` `3;`@0; FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (PCRE's capture would hold on `3;;`). His words,
+verbatim: "1,2: yes." Class: RULING (both closed: condition-group (a); number-in-loop the label).
+Also from the re-examination (the manager's, to ask next as ONE question): optional-label-general and
+optional-entry-edges reframed: `?:` as shorthand for a default inside the set (`(h ?: <5)` answers as `(h = "0": <5)`,
+printed in optional-entry), the edges then following from defaults per part. A syntax-summary note: `(?: ...)` in a
+condition resembles PCRE's non-capturing group (harmless; predicate code is not rx text).
