@@ -3,6 +3,7 @@
 ## STATE AT HANDOFF
 
 Branch lane/gfu1land (from lane/gfu1fix 768355583), rider commit 7a92eb0d2. The rulings file was empty; no R-n applied.
+OWED: none
 Comments, docs and one check's REACH only; no emitted byte moved.
 
 ## FINDINGS APPLIED
