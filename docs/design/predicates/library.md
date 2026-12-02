@@ -13,8 +13,8 @@ library (lib/planned/standard, core/modules/standard-library). Examples call eve
 `module:` names the module a name is a member of (the manager's reading of counting-family-home):
 `pcrec` where his ruling homes the name (the counting family, `range`, `export`); `pcrec.rx` for the rx parts (one
 module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); `pcrec.math`,
-`pcrec.assert`, `pcrec.json` as `rx` (settled by the manager from default-imports (a)); `eval` its own module
-(lib/builtin/eval); `?` where only the manager's reading (b) homes it in `pcrec` (every other
+`pcrec.assert`, `pcrec.json` as `rx` (settled by the manager from default-imports (a)); `pcrec.eval` the same
+(lib/builtin/eval, settled by the manager from the same ruling); `?` where only the manager's reading (b) homes it in `pcrec` (every other
 provided name, the built-ins and effects included).
 
 ## Conventions of the provided bodies   [lib/convention]
@@ -186,11 +186,11 @@ No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `a
 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-ALL `ab,AB AB,Ab` [`ab,AB`@0, `AB,Ab`@6] (`/(?i)(?<x>ab),(?-i)${pattern(x)}/`)
 
 ### eval   [lib/builtin/eval]   under-construction 2026-11-19
-`eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, that only a named module would provide.
-module: eval
+`eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, that only the explicit module `pcrec.eval` would provide.
+module: pcrec.eval
 defined: ?
-- The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `eval`, with a
-  budget, never by default.
+- The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `pcrec.eval` (`eval`
+  under `{*} := pcrec`), with a budget, never by default.
 
 ### warn.off, warn.on, warn.error   [lib/builtin/warn]   ruled 2026-12-01
 `warn.off(sel)`, `warn.on(sel)` and `warn.error(sel)` switch off, switch on, and make errors of the warnings whose names the selector `sel`, a pattern, matches whole.
@@ -748,12 +748,16 @@ defined: language (`every(@d, S) := !some(@d, ~S)`)
   no pass parts nothing, both true there (the two "No pass" lines).
 - "Set at least once and every setting in S" is `some(@d, S) & every(@d, S)`.
 - Through a part used alone, `every(@n.d, S)` is a compile error, as `some`'s (array-gate; core/labels/rule/one-path).
+- With `?:` the item form answers as `every` wherever d's domain meets S (the line "The item form, `?:`"): a
+  pass that sets nothing holds it. Where the domain meets S nowhere the item never holds (`pcrec.test.never`), and
+  `every` still holds where no pass sets d.
 Every setting: WHOLE `7,7,` HOLDS, `7,,` HOLDS, `7,1,` FAILS, `,` HOLDS / SEARCHED `1, 7,,` `,`@1 / FIND-ALL `7,, 7,1, 7,7,` [`7,,`@0, `7,`@4, `,`@7, `7,7,`@9] (`/(?:(?<d>\d)?,)+/ & every(@d, "7")`)
 Set at least once: WHOLE `7,7,` HOLDS, `7,,` HOLDS, `7,1,` FAILS / SEARCHED `7,, 7,7,` `7,,`@0 / FIND-ALL `7,, 7,1, 7,7,` [`7,,`@0, `7,`@4, `7,7,`@9] (`/(?:(?<d>\d)?,)+/ & some(@d, "7") & every(@d, "7")`)
 No pass, set at least once: WHOLE `x` FAILS, `7,x` HOLDS / SEARCHED `-x` FAILS / FIND-ALL `x 7,x 1,x` [`7,x`@2] (`/(?:(?<d>\d),)*x/ & some(@d, "7") & every(@d, "7")`)
 No pass: WHOLE `x` HOLDS, `7,x` HOLDS, `1,x` FAILS / SEARCHED `-x` `x`@1 / FIND-ALL `x 7,x 1,x` [`x`@0, `7,x`@2, `x`@8] (`/(?:(?<d>\d),)*x/ & every(@d, "7")`)
 The item form: WHOLE `7,7,` HOLDS, `7,,` FAILS, `7,1,` FAILS / SEARCHED `7,, 7,7,` `7,`@0 / FIND-ALL `7,, 7,1, 7,7,` [`7,`@0, `7,`@4, `7,7,`@9] (`/(?:(?<d>\d)?${(d: "7")},)+/`)
 No pass, the item form: WHOLE `x` HOLDS, `7,x` HOLDS / SEARCHED `-x` `x`@1 / FIND-ALL `x 7,x 1,x` [`x`@0, `7,x`@2, `x`@8] (`/(?:(?<d>\d)${(d: "7")},)*x/`)
+The item form, `?:`: WHOLE `7,7,` HOLDS, `7,,` HOLDS, `7,1,` FAILS, `,` HOLDS / SEARCHED `1, 7,,` `,`@1 / FIND-ALL `7,, 7,1, 7,7,` [`7,,`@0, `7,`@4, `,`@7, `7,7,`@9] (`/(?:(?<d>\d)?${(d ?: "7")},)+/`)
 
 ## Arithmetic   [lib/math]
 

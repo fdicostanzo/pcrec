@@ -51,6 +51,7 @@ rulings:
 - 2026-12-01 "parentheses-transparent: adopt whole set" (record: "2026-12-01 OWNER RULING — parentheses-transparent: adopt the whole set (parentheses only group; reference lists dropped; name lists in braces)")
 - 2026-11-30 "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph form because i want to make sure it's possible and/or see its limits as those may become language design decisions. Fully a spike and the final design may be different but i want to know it's possible because frankly I've been operating on faith that it is." (record: "2026-11-30 OWNER RULING — case-flag-by-spelling: "yes" (option (a) in the graph form: operators written are evaluated where written, lookarounds in regex text where placed; an explicit `i` widens only the open edges; own flags survive) — and a REQUEST: a spike of the graph form")
 - 2026-12-01 "case-free-class-mark: confirm" (record: "2026-12-01 OWNER RULING — case-free-class-mark: confirm (an edge is `own` only if the flag changes its SET)")
+- 2026-12-02 "zero-count-accept: a 0 width section on a lookbehind means the section disappears effectively from the match? a(?:b){0}c in lookbehind is effectively ac ?", then "zero-count-accept: width", then "And let predicate know" (record: "2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it")
 rejected:
 - the group-text domain for the mark (read from the label's own text) — by run — it reads the spelling: 5 of 10 vs 0 of 10 on two spellings of one pattern (record, mark-domain entry).
 readings:
@@ -61,6 +62,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 A10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): a marked bullet and the line "A used binding": where a used binding contributes the name, the composed and the one-literal spellings part (core/labels/flow qualified).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 9, the derivation under one-scope-rule stated as the manager's, OPEN as spelling-by-scope; the line "By its path" run.
 - 2026-12-01 (lane predfix141, review r141 C14): the piece names its ruled exception (case-flag-by-spelling) and its application (case-free-class-mark), both tagged here by the record and carried by neither until now; their rulings items added.
+- 2026-12-02 (lane predfold1202d; record "2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it"): cited (the entry tags this piece); history only: the manager's lean to meaning, withdrawn on his concern, is not needed: a filled 0 is a written 0 (core/holes/count).
 
 ## core/principles/no-absence — A set never contains absence
 slugs: absent-rule absent-holds
@@ -352,6 +354,20 @@ history:
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new principle piece; the five pieces gain `by:` lines; review r117 item 1 (2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words).
 - 2026-12-01 (lane predfix141, review r141 C13): "Its worked examples" marked the manager's reading (the grouping, stated-behaviour added); the five pieces it lists, decided before it, carry `see: core/principles/one-scope` instead of `by:` (a `by:` asserted a decision order that did not happen).
 
+## core/principles/source-terms-diagnostics — Diagnostics speak the source
+slugs: source-terms-diagnostics
+rulings:
+- 2026-12-02 (class: DISCUSSION, a concern) "In the early days of C++, particularly around template programming, the error codes produced were gibberish at best. This was because they went through so many rewrites and translations that the error it produced in the underlying language were not related to the source code that produced them visually. I do have concerns with regard to errors in the predicate language. If you were to sequence two stretches of patterns that themselves were the result of manipulations like intersection, and that sequence produced an unmatchable pattern, we would have to produce an error message that was meaningful to the source while still conveying what the error message was" (record: "2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics")
+- 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
+rejected:
+readings:
+- point 1 is a requirement on main's graph form, not a rule of this language: main's block (P-79 in docs/dev/pred/to_main.md, [GRAPH-FORM]), sent as "every node keeps its source origin through closure, intersection, minimisation" — SUPPORTED by the record (the ruled statement says "sent to main as a graph-form requirement"); the manager's brief names it main's block.
+- points 2 and 3 are a direction, the message wording settled at build — SUPPORTED by the record (the asked statement's own words).
+- the existing diagnostic pieces checked against it (report only, no meaning moved): lane predfold1202d's report, section WHAT MOVED, lists each whose stated trigger or message is in lowered terms.
+evidence: docs/dev/lanes/predfold1202d_evidence/ predfold1202d_model.py PRINCIPLE1202D.
+history:
+- 2026-12-02 (lane predfold1202d): a new principle piece, the ruling folded; core/diagnostics/errors and core/diagnostics/warnings point at it with `see:` (decided before it, so not `by:`, the r141 C13 precedent).
+
 ## core/model/match — What a match is
 slugs: row-is-match condition-kind source-row searched-complement
 rulings:
@@ -556,6 +572,7 @@ readings:
 evidence: preddoc3a_model.py SEQ (the draft's PART RX1 line; `\b\d+\b` agrees; the printed answers reproduced). PART RX of predspec25.
 history:
 - the draft R.1.14. `predicates_future.md` item 21 (the rx module) is this section's (in the language, not parked).
+- 2026-12-02 (lane predfold1202d): history only, no meaning moves. Record "2026-12-02 OWNER — "It's fine" (the join observation); the sequence mark reopened (OPEN, no decision)": the join answer accepted (no change; record "2026-12-02 OWNER — lookarounds at a sequence join (observation); answered from the record"); the sequence mark reopened (OPEN, no decision): one character wanted, `...` stays in force until he decides; the slug sequence-mark is an owner question left.
 
 ## core/patterns/alternation — Alternation
 slugs:
@@ -3006,6 +3023,7 @@ rulings:
 - 2026-11-23 "I agree the count semantics should work that way and that solves this issue. The bigger decision was if the arguments rules we are discussing get in the way or otherwise require us to define things like repeat holes in a "meet me half way" fashion." (record: "2026-11-23 OWNER RULING — count-unspecified: "I agree the count semantics should work that way"; and the bigger question: do the argument rules force positions to be defined "meet me half way""); RULED on the count position: an unspecified lower bound is 0, an unspecified upper bound is no maximum, by meaning, never the empty text; both unspecified `{0,}`.
 - 2026-11-23 "exact-count-unspecified: agree error" (record: "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""); the underscore where a body writes an exact count is a compile error (core/operators/bindings/unspecified).
 - 2026-12-01 "brace-count-underscore: adopt" (record: "2026-12-01 OWNER QUESTIONS + RULING — sort's two forms; a computed count; brace-count-underscore: adopt (`_` the unspecified count value everywhere a count is taken)")
+- 2026-12-02 "zero-count-accept: a 0 width section on a lookbehind means the section disappears effectively from the match? a(?:b){0}c in lookbehind is effectively ac ?", then "zero-count-accept: width", then "And let predicate know" (record: "2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it")
 rejected:
 - remove only the piece holding the hole — by owner ruling — removal: the run he was shown, `/a|\d{${m},${M}}/`, m := [5], M := [2]: whole copy, nothing matches, not even `a`; the piece, `a` matches (PART P P4 of predspec26).
 - first hole fastest — by owner ruling — product-order (2) (PART D D1 of predspec251: 8 / 0 / 0 of 364 on labels x, y).
@@ -3024,6 +3042,7 @@ history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): count-unspecified folded: one bullet and the line "Both bounds unspecified"; status date 2026-11-19 to 2026-11-23.
 - 2026-11-23 (lane predfix88, review r88 A12; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): "an unbounded repeat gives no maximum" now "an unbounded repeat is written with `_` for the maximum".
 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""): a sentence added after the count value zero: the underscore at an exact count is a compile error.
+- 2026-12-02 (lane predfold1202d; record "2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it"): history only, no sentence moves. Main's ruling: inside a lookbehind a `{0}` section vanishes before the bounded check (accepted by width, beyond PCRE2). A count hole filled with 0 gives the text of a written 0 (`x{0}`, the line "The count value zero"), so a variable 0 and a written 0 behave alike (his stated concern met); zero-count-lookbehind is closed by it with no rule of ours.
 
 ## core/holes/name — The group-name hole
 slugs: name-hole label-hole-full
@@ -4061,6 +4080,7 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C13): the whole-library check marked his lean + the manager's answer; "every provided name lives in `pcrec`" marked: his ruling for the counting family, the manager's reading (b) beyond it.
 - 2026-12-01 (lane predfold1202): default-imports (a): `pcrec` the one predeclared name and nothing else bare, `pcrec.options.on(…)` without the line; the suggestion names `{*} := pcrec` or `pcrec.NAME` (record "2026-12-01 OWNER RULING — default-imports: (a) nothing is bare except `pcrec`").
 - 2026-12-01 (lane predfold1202b): `pcrec.rx` named among the provided names' home.
+- 2026-12-02 (lane predfold1202d): `pcrec.eval` named with `pcrec.math`, `pcrec.assert`, `pcrec.json` (record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`").
 
 ## core/modules/map — A module is a map
 slugs:
@@ -4213,6 +4233,7 @@ history:
 - 2026-12-01 (lane predfold1202): default-imports (a) folded: status reading to ruled; `pcrec` the one predeclared name ruled; every example assumes `{*} := pcrec` first. The record's "program examples print the line once" is read as: the line is stated once, here, and every example assumes it (the lane's reading; no example was respelled).
 - 2026-12-01 (lane predfold1202b): the rx parts live in `pcrec` (`pcrec.rx`), one module tree (the manager's answer to "pcrec.rx ?").
 - 2026-12-02 (lane predfold1202c): `math`, `assert`, `json` live in `pcrec` as `rx` does (`pcrec.math`, ...), the SETTLED item folded (record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed program respelled: every one assumes `{*} := pcrec` (census: docs/dev/lanes/predfold1202c_evidence/census.tsv).
+- 2026-12-02 (lane predfold1202d): `eval` lives in `pcrec` as `math`, `assert`, `json` do (`pcrec.eval`), the SETTLED item folded (record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"); no printed program names `eval`.
 
 ## core/modules/default-set/members — Which names are in the default set
 slugs: default-imports
@@ -4330,6 +4351,7 @@ slugs:
 rulings:
 - 2026-11-17 "polarity-rule: warning for both. Warnings are errors given some strictness setting eg @config.strict()" (record: "2026-11-17 OWNER RULING — polarity-rule"); a never-passing test is no longer an error
 - 2026-11-17 "Agree with all three." (record: "2026-11-17 OWNER RULING — the three remaining error-or-warning candidates"); label-twice stays an error, min-values none
+- 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
 rejected:
 - the empty-ENTRY error (`["", "M"]`) — by owner ruling — "2026-11-14 RULING — the empty-match hazard": it rejected legitimate optional parts and missed `/\d*/`.
 - the empty-search ERROR in predicate programs — by owner ruling — empty-search-error: a warning (`pcrec.empty.search`).
@@ -4362,6 +4384,7 @@ history:
 - 2026-12-01 (lane predfold1202): three cells extended: a standard name's suggestion (default-imports), `[A, B]` where one pattern is expected (tuple-brackets), `options.on("vm")` until the VM unit lands (vm-switch-in-set-one).
 - 2026-12-01 (lane predfold1202b): cells: two spreads bringing one name; an import from a file that exports nothing (replacing "a library file that exports nothing"); `?:` over an unbounded group under arithmetic.
 - 2026-12-02 (lane predfix142, review r142 GENFORM-6, GENFORM-3; the predicate manager's dispositions): the `?:` row said "on a computed value whose absent part's group is unbounded under arithmetic" (a SHAPE); now "whose absent case the compiler cannot decide within the budget" (his "if it can't figure it out statically", by ability), and the `$` read in a `?:` set (for now).
+- 2026-12-02 (lane predfold1202d; record "2026-12-02 OWNER RULING — source-terms-diagnostics: agree"): `see: core/principles/source-terms-diagnostics` added; no row, cell or status moved.
 
 ## core/diagnostics/under-construction — The under-construction error
 slugs: under-construction-class
@@ -4393,6 +4416,7 @@ rulings:
 - 2026-11-23 "zero-open: yes all 4" (record: "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"); never absent: a default or the optional entry on `0` draws the unused warning (consequence 1).
 - 2026-11-28 (class: PROPOSAL) "My thinking was that any case is defined with the body but the semantics mean that the argument is resolved to a single regex through the binding and then that is inserted into the hole. That may mean some i rulings are overturned idk. Row one agrees with body column Row two agrees with native column Row three agrees with native column. Also, the hole is sort of a macro semantic as well. Whatever expression is in the hole is resolved in the current environment (for I that's program options) and then the resulting regex is inserted into the hole What disagrees with above?" (record: "2026-11-28 OWNER PROPOSAL — resolve, then insert: an argument and a hole's expression are resolved to a single regex in their own environment, and the result is inserted; "That may mean some i rulings are overturned idk"")
 - 2026-11-28 "resolve-then-insert: yes." (record: "2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)")
+- 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
 rejected:
 - the warning `pcrec.flags.filter` (flags-warning, "when it works") — by owner ruling — resolve-then-insert line 3: "This replaces "each side takes the flag first" (2026-11-19), and the warning that went with it is withdrawn."
 - a `*` wildcard in a selector — by owner ruling — the amendment: `"*"` is the literal name and draws `warn.unused`.
@@ -4435,6 +4459,7 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C9): the selector line and the `pcrec.warn.unused` row split the typo (a compile error) from the control that never fires (the warning); the manager's reading.
 - 2026-12-01 (lane predfix141, review r141 C16): the `pcrec.binding.unused` row's ground said "a reading of his "only warns"", words the record does not have; it now cites the unused-definition-error entry's class line (the manager's words in the record, not his).
 - 2026-12-02 (lane predfix142, review r142 GENFORM-5; the predicate manager's dispositions): the `pcrec.test.never` row now says "a test whose outcome is fixed" and names `:` and `?:` alike for a label no match can set (it has no value to stand in).
+- 2026-12-02 (lane predfold1202d; record "2026-12-02 OWNER RULING — source-terms-diagnostics: agree"): `see: core/principles/source-terms-diagnostics` added; no row, cell or status moved.
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic

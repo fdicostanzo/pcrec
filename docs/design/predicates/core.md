@@ -182,6 +182,24 @@ Everything written in a definition is settled where it is written; a use receive
   written in place (hit-carry); whether a pattern sent BY NAME to a looping body carries is open
   (bound-argument-in-loop, lib/search/occurrences).
 
+### Diagnostics speak the source (the manager's name)   [core/principles/source-terms-diagnostics]   ruled 2026-12-02
+Every error and warning speaks the program's source, never the lowered form: where each part came from, the parts that conflict, and the chain of operations that made them.
+see: core/diagnostics/errors core/diagnostics/warnings
+- His words: "source-terms-diagnostics: agree", on the principle as asked: "every error and warning speaks the
+  program's SOURCE, never the lowered form", in three points.
+- (1) "ORIGIN SURVIVES EVERY REWRITE: each piece of the compiled pattern keeps where it came from (the binding, the
+  line, the operation that made it: intersection, sequence, hole)"; the point goes on "sent to main as a graph-form
+  requirement (every node keeps its source origin through closure, intersection, minimisation)": a requirement on
+  main's graph form, main's to build, not a rule of this language.
+- (2) "NAME THE CONFLICTING PARTS, not the result: on a combination that cannot match, the compiler searches the
+  smallest set of source parts that still cannot match together and names those", the asked sketch: "line 5: A ...
+  /c/ can never match / A requires the next character to be 'b' (the (?=b) in A's first side, line 2) / /c/ begins
+  with 'c' (line 5)".
+- (3) "THE CHAIN OF OPERATIONS, not the compiler's steps ("A, an intersection of X (line 1) and Y (line 2),
+  sequenced with B (line 4)")".
+- Points 2 and 3 are a direction: "the message wording settled at build" (the asked statement's words).
+- His concern behind it (the C++ template errors, a message meaningful to the source): its details entry.
+
 ## The model   [core/model]
 
 ### What a match is   [core/model/match]   ruled 2026-11-17
@@ -3281,7 +3299,7 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
 - Every provided name lives in the standard module `pcrec` (his ruling for the counting family; the rx parts as
-  `pcrec.rx`, told under default-imports, and `pcrec.math`, `pcrec.assert`, `pcrec.json` likewise, settled by the
+  `pcrec.rx`, told under default-imports, and `pcrec.math`, `pcrec.assert`, `pcrec.json`, `pcrec.eval` likewise, settled by the
   manager; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
   `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
   `pcrec.some(…)`, `pcrec.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
@@ -3425,7 +3443,8 @@ see: core/operators/statements
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports). `math`, `assert` and `json` live there the same way
-  (`pcrec.math.add`, `math.add` under the line; settled by the manager from default-imports (a)).
+  (`pcrec.math.add`, `math.add` under the line; settled by the manager from default-imports (a)). So does `eval`
+  (`pcrec.eval`, settled by the manager the same way).
 modes: n/a (no matching involved)
 
 ### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01
@@ -3533,6 +3552,7 @@ modes: n/a (a table of names; no matching involved)
 ### Compile errors   [core/diagnostics/errors]   reading 2026-11-27
 A program whose meaning is refused is a compile error, and no setting disables one; what is only probably a mistake is a warning instead (core/diagnostics/warnings).
 needs: core/values/functions core/operators/statements core/modules/conflicts
+see: core/principles/source-terms-diagnostics
 - Each error below is ruled or read in its own piece; this index is PARTIAL: more compile errors are stated in
   their pieces only (a free name, a `:` in a head, a body reading a symbol it never sets, a path sent as a
   symbol at a call, a mark at one end without the other (the fold's reading), a `when` without `then`, a failed assertion, ...).
@@ -3565,8 +3585,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
 | no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
 | an import from a file that exports nothing (it names the file; the manager's reading); a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
-- UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there
-  (core/diagnostics/under-construction).
+- UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there (core/diagnostics/under-construction).
 - Four candidates whose only ground was "probably a mistake" are warnings: an empty search, a test that can never
   pass, a nullable hit argument, the `$x & S` form.
 modes: n/a (compile errors)
@@ -3580,7 +3599,7 @@ modes: n/a (a compile error)
 Every warning is structural or defined by a library, has one stable name and can be switched off or made an error by a selector; a warning moves no answer.
 needs: core/values/arithmetic
 by: core/principles/structural-warnings
-see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas/severity-table
+see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas/severity-table core/principles/source-terms-diagnostics
 - NAMES: the compiler's carry the prefix `pcrec.`; a library's are named by its path (`compare.width.variable_width`).
   Every name below is a placeholder, one order: `pcrec.<subject>.<state>`; the names and wordings are the
   manager's call, not yet made. A selector names warnings as strings or patterns (lib/builtin/warn).
