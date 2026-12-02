@@ -14860,3 +14860,22 @@ the line. Lean (a). Example (no matching involved): `/(?<h>\d+):${some(...)}/ & 
 Class: RULING. Consequences (the manager's, as put): the documents state that every example assumes `{*} := pcrec`
 first; program examples print the line once; an unknown standard name's error suggests both spellings. `pcrec` is the
 one predeclared name (the reading of counting-family-home, now ruled by this answer).
+
+### 2026-12-01 OWNER RULING — export-choice: an explicit `pcrec.export(...)`; "everything" is a selector; `_` bindings always removed
+tags: lib/builtin/export core/modules/export core/labels/export lib/builtin/options/names
+Asked: how a library file chooses what other files can import: (a) an explicit `export(names)`, a selector over the
+file's public names (a file with no export exports nothing, the documents' reading: a compile error); (b) the `_` rule
+alone (every public binding exported); (c) both (all public by default, `export` narrowing). Lean (b). Example: a file
+`dates` with `leap`, `weekday_of`, `_month_days`, imported by `{*} := import("dates")`. His words, verbatim:
+"export choice: i suspect most library programs will be a series of bindings with carefully chosen labels and then a
+single binding that encapsulates them all like \"jsonl\". it would be inconvenient if all the local bindings had to be
+called _A or similar to avoid exporting. i'd say that we use an pcrec.export() function, and if the behavior your
+describing is wanted, they can pcrec.export(pcrec.everything) or similar. it should automatically remove _ bindings."
+Class: RULING (a), with his two additions: (1) a provided selector meaning every name (his spelling
+`pcrec.everything`, a placeholder) gives (b)'s behaviour on request; (2) `_` bindings are removed AUTOMATICALLY from
+any export, even when a selector matches them. The manager's readings, to fold and test: the export selector is the
+ruled selector family's member (a pattern matched whole over the file's names; one selecting no name is a compile
+error); a library with no `export(...)` exports nothing, and importing from it is a compile error naming the file;
+`pcrec.everything` is a name for the selector that matches every name (whether it is a value usable by the other
+selectors too is open); his expected library shape (helpers plus one encapsulating binding such as `jsonl`, exported
+alone) is the documents' worked example.
