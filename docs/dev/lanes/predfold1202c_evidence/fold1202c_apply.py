@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """predfold1202c: the document edits as applied (record only; refuses to run twice: each `old` must occur once).
-Run from the worktree root: python3 -I -B <this dir>/fold1202c_apply.py"""
+Run from the worktree root: python3 -I -B <this dir>/fold1202c_apply.py
+Applied once; then two hand fixes (in the report): the optional-general history line moved after predfold1202b's, and
+the default-set history line joined onto one line. The parked piece and its details entry were appended by heredoc."""
 import sys
 P = 'docs/design/predicates/'
 MGR = '2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane\'s questions settled'
