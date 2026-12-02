@@ -1,0 +1,8 @@
+s1: predfold1202b_model: 8 checks, 1 failed (SUCC1202B)
+s2: predfold1202b_model: 8 checks, 1 failed (OPTIONAL1202B)
+s3: predfold1202b_model: 8 checks, 1 failed (INLOOP1202B)
+s4: predfold1202b_model: 8 checks, 1 failed (EXPORT1202B)
+s5: predfold1202b_model: 8 checks, 1 failed (NAMEGRID1202B)
+s6: predfold1202b_model: 8 checks, 1 failed (FOLDS1202B)
+s7: predfold1202b_model: 8 checks, 1 failed (CITES1202B)
+s8: predfold1202b_model: 8 checks, 1 failed (BLOCKS1202B)

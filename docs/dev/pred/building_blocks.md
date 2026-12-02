@@ -492,7 +492,6 @@ attachment of each, not a fact of the record (r119 RULING-3).
 | 9 | path-resolver | direct-first | core/labels/flow, core/labels/rule/gate-beside-optional |
 | 9, 10 | path-resolver, argument-labels | listed-place-own-name | core/labels/rule/gates |
 | 12 | condition-placement, lookahead-operator | quantified-test (its `^A` half came into set 1 with (b)) | core/conditions/quantified |
-| 12 | condition-placement | condition-group | core/conditions/quantified/group |
 | 12 | lookahead-operator | ahead-placement, flag-over-not-ahead | core/patterns/lookaround/ahead |
 | 14 | bare-condition-hole | zero-bound-alone: the derivation from one-scope-rule gives "never holds", but the for-now error is his own ruling (core/principles/one-scope's details) | core/holes/bare-condition/zero-binding |
 
@@ -510,11 +509,11 @@ Section 8 item 1 is RULED (category 2), so these go with `explicit-case-at-place
 widened-labels, flag-over-text-and, flag-over-not-ahead (also carried by lookahead-operator, in set 1),
 case-flag-mixed, no-flag-nonregular-and, case-over-backreference, class-member-case, case-flag-in-condition,
 flag-reach-criterion. With items 5-7 and the other category-2 blocks: infinite-operand-tier (enumerate-finite);
-count-member-edge (hole-count); optional-entry-edges, optional-label-general (defaults-optional); tuple-parts
+count-member-edge (hole-count); tuple-parts
 (joint-tuples, module-import); index-as-reference and grid3-d-where (reference-params; grid3-d-where is named in
-docs/dev/lanes/predfold1132_report.md, not in the record); export-choice (module-import; default-imports RULED
-2026-12-01);
-number-in-loop (group-numbers, category 3). With (b), ahead-placement and quantified-test's `^A` half are now IN
+docs/dev/lanes/predfold1132_report.md, not in the record). RULED 2026-12-01 and so no longer open: condition-group
+(condition-placement, set 1), optional-entry-edges and optional-label-general (defaults-optional), export-choice
+(module-import, with default-imports and nested-binding-list), number-in-loop (group-numbers, category 3). With (b), ahead-placement and quantified-test's `^A` half are now IN
 the first set (section 10.1).
 
 ### 10.3 Main's questions in category 1 (architecture)
