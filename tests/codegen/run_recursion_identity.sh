@@ -50,7 +50,9 @@
 # `\g<`/`\g'` family, wave D) — `run_atomic_identity.sh`'s shape and its
 # reasoning transfers exactly: the module adds a node kind (`A_CALL`)
 # nothing constructs for a call-free pattern, a call graph pass that returns
-# immediately when `pcrec_has_call` is false, and emitter machinery gated on
+# immediately when the pattern has no call and no deferred lookbehind (one
+# with a deferred lookbehind gets only the group table, which no emitter
+# reads; [VLOOKBEHIND] stage 2), and emitter machinery gated on
 # the same predicate. There is no refined alphabet and no interned state for
 # a call-free pattern to pay for.
 #

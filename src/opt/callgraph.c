@@ -1,8 +1,21 @@
 /* callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what each
- * callee reaches, and the two things that cannot be answered without it.
+ * callee reaches, and the two things that cannot be answered without it;
+ * and ([VLOOKBEHIND] stage 2) THE GROUP TABLE, the per-group facts whose
+ * value composes through a group's body and reads other groups' values.
  *
  * Design: docs/design/subroutines_design.md §4.2 (`.body`), §4.3 (marking),
- * §4.4 (the back-edge rule), §4.4b (the `minw` fixpoint), §6.3 (the linkage).
+ * §4.4 (the back-edge rule), §4.4b (the `minw` fixpoint), §6.3 (the linkage);
+ * docs/design/vlookbehind.md §6.2.1 (the group table and its columns).
+ *
+ * TWO PRODUCTS, ONE PASS. The CALL GRAPH (`cx->callgraph`) exists only for
+ * a pattern with a call. The GROUP TABLE (`cx->grouptab`) exists for a
+ * pattern with a call OR a deferred lookbehind — so a call-FREE pattern
+ * whose lookbehind holds a backreference (`(a)(?<=\1)x`) gets the table and
+ * its FOLLOWED column (`lo`/`hi`/`hs`, references and calls as edges) and no
+ * call graph; the OPAQUE columns (`minw`, `cwmax`) are the call graph's,
+ * published onto the `A_CALL` sites. All columns are filled by ONE loop
+ * (`cg_loop`, "the columns" below); a pattern with neither a call nor a
+ * deferred lookbehind returns from the first scan.
  *
  * WHY THIS FILE EXISTS AT ALL, in one sentence: `Ast.u.call.body` is the AST's
  * first `Ast*` -> `Ast*` BACK EDGE, and every walker in `src/` is a bare
@@ -10,7 +23,8 @@
  * question whose answer for a call genuinely IS the callee's ("how wide is
  * this?", "can it match empty?") is not expressible at the walker at all. It
  * needs a memoised fixpoint over the SCC-condensed graph, and that is what is
- * here. A WHOLE-TREE PREDICATE, by contrast, needs none of this and must not
+ * here (the opaque columns iterate such a fixpoint; the followed column
+ * saturates its cycles, "the columns" below). A WHOLE-TREE PREDICATE, by contrast, needs none of this and must not
  * follow the edge: it already visits the callee at the callee's own lexical
  * position, so following it is redundant AND non-terminating (`(a(?1))` hangs
  * the COMPILER, in predicates asked of every pattern).
@@ -64,7 +78,7 @@
  * there too, for the reason that its recurrence (`vm_nullable`) was `static`
  * to the emitter; [PATFACTS] 3.5 exported the recurrence as `pcrec_nullable`
  * and K69 (known_issues.md) brought the field HERE, read off `minw`'s own
- * fixpoint (`cg_minw_publish`) rather than iterated a second time — a second
+ * fixpoint (`cg_publish`) rather than iterated a second time — a second
  * iteration would be a second answer to "can this match empty", which is the
  * failure mode `vm_marked`, `vm_cuts` and `vm_cursor_fits` are each ONE
  * predicate to avoid. So what stays in the emitter is:
@@ -76,9 +90,12 @@
  *     standing hazard for exactly this family.
  *
  * What this file DOES own is the GRAPH `W`'s fixpoint iterates over, and
- * it exports it (`pcrec_callgraph_targets`, `_body`, `_calls`) rather than
- * letting the emitter re-derive "which groups are called and what does each
- * one reach" — that half genuinely is one mechanism with three consumers. */
+ * it exports it (`pcrec_callgraph_ntargets`, `_target`, `_body`, `_reaches`
+ * and friends, core/internal.h) rather than letting the emitter re-derive
+ * "which groups are called and what does each one reach" — that half
+ * genuinely is one mechanism with three consumers. It also owns the group
+ * table (`pcrec_group_table`, `_root`, `_count`), read by the lookbehind
+ * judging walk and the lookbehind width entries (src/opt/mrl.c). */
 
 #include <string.h>
 

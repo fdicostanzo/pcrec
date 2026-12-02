@@ -3017,10 +3017,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * the question before the graph existed is what made wave E's answer
          * "every call-bearing pattern is VM-only with no prefilter", which §8.3
          * measured at 21x-350x. A CALL-FREE PATTERN IS UNAFFECTED BY THE MOVE:
-         * `pcrec_callgraph_build` returns at its first scan with `cx.callgraph`
-         * NULL, having written nothing, so selection sees the identical tree it
-         * saw before — which is what keeps the identity gate's call-free
-         * population byte-identical.
+         * `pcrec_callgraph_build` leaves `cx.callgraph` NULL and writes nothing
+         * selection reads (a call-free pattern with a deferred lookbehind gets
+         * only `cx.grouptab`, which nothing here reads), so selection sees the
+         * identical tree it saw before — which is what keeps the identity
+         * gate's call-free population byte-identical.
          *
          * [SEL-1] On the retry (`cx.dfa_disabled`), this is where the
          * overflow's own result is consumed: `forces_dfa_overflow`

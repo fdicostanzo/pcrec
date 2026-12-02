@@ -1,5 +1,5 @@
 # S319 — K69, [PATFACTS] step 3.5: NO CALL READS NULLABLE
-# (src/opt/callgraph.c, `cg_minw_publish`): the published
+# (src/opt/callgraph.c, `cg_publish`): the published
 # `u.call.nonnullable` is `true` for every call instead of `minw != 0`.
 #
 # S318's opposite, and the UNSAFE direction: a quantifier over a callee that

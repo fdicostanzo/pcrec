@@ -531,7 +531,13 @@ bool pcrec_lookaround_width_pending(const Ast *a)
  * is as deep as the group count, which nothing bounds, and a refusal at a
  * depth would be one libpcre2 does not make. Cost: each group body is walked
  * at most once per compile (plus once in the one walk that stops), each
- * lookbehind once; O(D·N + R + C) items with D the lookahead factor. */
+ * lookbehind once; O((Dlook + Dgroup)·N + R + C) items, Dlook the lookahead
+ * factor and Dgroup the inline-group nesting inside the lookbehind: an
+ * un-referenced inline group's item check (`lj_check`'s `pcrec_lbw_hs`/`_hi`)
+ * re-walks the group's subtree, so an item at group depth k is walked 1 + 2k
+ * times. Dgroup is bounded by the parser's nesting limit (249); r146
+ * COMPLEXITY-5 measured about 3.5x the depth-1 cost at the cap. Carrying the
+ * child sums up instead would remove it; not needed today. */
 
 typedef enum { JF_LOOK, JF_ALT, JF_SEQ, JF_SEARCH } JfKind;
 
@@ -789,35 +795,65 @@ static bool lj_reentry_holds(const struct LbJudge *j, int target, const Ast *x)
     return false;
 }
 
-/* THE RULE TABLE's first-match: the sentence for refusing lookbehind `x`
- * after a stop of kind `stop` (JS_NONE: its walk ended and the width table
- * refused), rows in §6.2.2's order:
- *   1 duplicate name    `lj_dupname`
- *   2 branch reset      LATENT: every `(?|` is refused by module
- *                       `branch-reset` today, so the predicate has no
- *                       producer and answers false; its cells wait for that
- *                       module (`pattern_language.md` §8.1)
- *   3 re-entry          a re-entry stop and `lj_reentry_holds`
- *   4-8 the width table `la_widths` (with the table)
- * A stop no row covers is an INTERNAL ERROR, never a silent pass. Writes the
- * sentence into `buf`. */
+/* ORDER 2's predicate, LATENT: does a backreference on `x`'s width path sit
+ * in a pattern that uses `(?|`? Every `(?|` is refused by module
+ * `branch-reset` today, so this row has no producer and answers false; its
+ * cells and its predicate wait for that module (vlookbehind.md §6.2.2 row 2,
+ * pattern_language.md §8.1). Named and in the table so that module's day is
+ * one predicate, not a selector edit. */
+static bool lj_breset(struct LbJudge *j, Ast *x, JStop stop, int target)
+{
+    (void)j; (void)x; (void)stop; (void)target;
+    return false;
+}
+
+/* ORDER 1's row: `lj_dupname` in the table's predicate shape. */
+static bool lj_row_dupname(struct LbJudge *j, Ast *x, JStop stop, int target)
+{
+    (void)stop; (void)target;
+    return lj_dupname(j, x);
+}
+
+/* ORDER 3's row: a re-entry stop whose target or path holds `x`. */
+static bool lj_row_reentry(struct LbJudge *j, Ast *x, JStop stop, int target)
+{
+    return stop == JS_REENTRY && lj_reentry_holds(j, target, x);
+}
+
+/* THE RULE TABLE, rows 1-3 in §6.2.2's order, walked first-match by
+ * `lb_sentence`; rows 4-8 are the width table (`la_widths`), asked when no
+ * row here holds. A new verdict is a new row. */
+typedef bool (*LbRowPred)(struct LbJudge *j, Ast *x, JStop stop, int target);
+static const struct {
+    const char *name;
+    LbRowPred   holds;
+    LbVerdict   why;
+} lb_rows[] = {
+    { "duplicate name", lj_row_dupname, LBW_DUPNAME },
+    { "branch reset",   lj_breset,      LBW_BRESET  },
+    { "re-entry",       lj_row_reentry, LBW_REENTRY },
+};
+
+/* The sentence for refusing lookbehind `x` after a stop of kind `stop`
+ * (JS_NONE: its walk ended and the width table refused): the first row of
+ * `lb_rows` that holds, else the width table's verdict (orders 4-8, with the
+ * table). A stop no row covers is an INTERNAL ERROR, never a silent pass.
+ * Writes the sentence into `buf`. */
 static void lb_sentence(struct LbJudge *j, Ast *x, JStop stop, int target,
                         char *buf, size_t n)
 {
-    LbVerdict why;
     long long bad = 0;
-    if (lj_dupname(j, x)) {
-        why = LBW_DUPNAME;
-    } else if (stop == JS_REENTRY && lj_reentry_holds(j, target, x)) {
-        why = LBW_REENTRY;
-    } else {
-        LookWidth *w = pcrec_arena_alloc(&j->cx->arena,
-                                         (size_t)x->u.look.nbranch * sizeof *w);
-        why = la_widths(j->cx, j->tab, x->l, x->u.look.nbranch, w, &bad);
-        if (why == LBW_OK)
-            pcrec_ctx_fail(j->cx, x->u.look.at, "internal error: a lookbehind's "
-                            "walk stopped with no rule to report");
-    }
+    for (size_t r = 0; r < sizeof lb_rows / sizeof *lb_rows; r++)
+        if (lb_rows[r].holds(j, x, stop, target)) {
+            la_width_refusal(buf, n, lb_rows[r].why, bad);
+            return;
+        }
+    LookWidth *w = pcrec_arena_alloc(&j->cx->arena,
+                                     (size_t)x->u.look.nbranch * sizeof *w);
+    const LbVerdict why = la_widths(j->cx, j->tab, x->l, x->u.look.nbranch, w, &bad);
+    if (why == LBW_OK)
+        pcrec_ctx_fail(j->cx, x->u.look.at, "internal error: a lookbehind's "
+                        "walk stopped with no rule to report");
     la_width_refusal(buf, n, why, bad);
 }
 
@@ -836,7 +872,10 @@ static LbRefusal lj_stop(struct LbJudge *j, Ast *x, JStop stop, int target)
 /* The item's own checks in its branch frame `f` (the SEQ on top of the
  * stack): its `hs` unbounded, then the running `hi` past the ceiling while
  * the sum is finite and not under a repeat of maximum 0. Returns true on a
- * stop. */
+ * stop. NOT A PURE PREDICATE: it also TAKES the item into `f` (adds its
+ * `hi` to the running sum, or clears `finite` on an unbounded `hi`), so each
+ * item is passed exactly once; its three callers (`lj_pop`, `lj_edge`'s
+ * CLEAN arm, the leaf arm of `lj_walk`) each own one item. */
 static bool lj_check(struct LbJudge *j, JFrame *f, const Ast *item)
 {
     if (pcrec_lbw_hs(item, j->tab) >= PCREC_W_UNBOUNDED) return true;
@@ -1112,10 +1151,10 @@ bool pcrec_lookaround_any_pending(const Ast *root)
  * `(?<`-tail split happens, so no second port can decide it differently.
  * Saves/restores the scoped inline-option state around the body exactly as
  * a plain group does, refuses a body carrying `\K` (§2.7, permanent per
- * Frank's ruling), and — for a lookbehind whose body has no call — settles
- * the §2.5 fixed-width rule immediately; a call-bearing body instead
- * records its offset for `pcrec_postresolve` to re-ask once the call graph
- * exists. */
+ * Frank's ruling), and records every lookbehind for its width rule: an
+ * OUTERMOST one whose body holds no reference and no call is judged at its
+ * close; every other waits for `pcrec_postresolve`, which judges it with the
+ * group table ([VLOOKBEHIND] stage 2). */
 ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
                              size_t at, size_t from)
 {
@@ -1232,10 +1271,13 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * this port can honestly name is the construct it is refusing. D26 puts
      * the OFFSET convention in tier 2 and the WORDING in tier 3.
      *
-     * [VLOOKBEHIND] stage 1: EVERY REFUSAL HERE BUT ONE IS ONE PCRE2 MAKES TOO
-     * (unbounded, the 65535 ceiling, the 255 cap once a branch varies); the
-     * one, a backreference or variable inside, is pcrec's capability (shape
-     * 5, `la_widths`' rule 0). All are worded by what is refused, never as
+     * EVERY WIDTH REFUSAL BUT ONE IS ONE PCRE2 MAKES TOO (unbounded, the
+     * 65535 ceiling, the 255 cap once a branch varies, and stage 2's
+     * duplicate-name and re-entry verdicts); the one, a length that depends
+     * on a variable or a consuming callout (directly or through a
+     * backreference or a call), is pcrec's capability (shape 5,
+     * `la_widths`' order 8). A backreference inside is ACCEPTED since
+     * [VLOOKBEHIND] stage 2. All are worded by what is refused, never as
      * "requires module 'lookaround'":
      * the module is enabled, and saying "enable the module" to a caller who
      * already has would be an actionable-sounding lie (D33's distinction). */

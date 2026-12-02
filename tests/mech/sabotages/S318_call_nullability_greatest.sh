@@ -1,5 +1,5 @@
 # S318 — K69, [PATFACTS] step 3.5: EVERY CALL READS NULLABLE
-# (src/opt/callgraph.c, `cg_minw_publish`): the published
+# (src/opt/callgraph.c, `cg_publish`): the published
 # `u.call.nonnullable` is `false` for every call instead of `minw != 0`.
 #
 # That is the arena zero left standing, and on the population K69 is about it
