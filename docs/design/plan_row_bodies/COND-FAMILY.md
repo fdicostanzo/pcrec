@@ -15091,14 +15091,14 @@ criterion for `pcrec` and sub-namespaces (`sys`: import, options, ...; eval kept
 (pcrec-first-level). Both queued after domain-context.
 
 ### 2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value
-tags: core/modules/map lib/builtin/import lib/builtin/export core/labels/paths/part-of-argument lib/builtin/pattern
+tags: core/modules/map lib/builtin/import lib/builtin/export core/labels/paths/placed-part lib/builtin/pattern
 His words, verbatim: "for discussion: 1. a namespace binding can refer to other namespaces. so pcrec.rx.random is
 pcrec namespace refering to rx namespace refering to random binding. i don't know the details on how that is
 constructed. labels are grouped by patterns. bindings are provided by exporting them. i'm not sure how the rx namespace
 is created specifically. do they all have to be in the same file? probably. alternatively you can export into another
 namespace. idk. 2. the point was that (illustrative:) Y := pcrec.isodate.year only works when Y produces a pattern- not
 a label to a placement which pcrec.isodate.year would not be". Class: DISCUSSION. The manager's answer:
-(2) already ruled by part-of-argument (2026-11-2x, core.md "A path in pattern position (`isodate.year`) places the part
+(2) already ruled by part-of-argument (2026-11-28, core/labels/paths/placed-part: "A path in pattern position (`isodate.year`) places the part
 it names, as written under its label: its text only"): `Y := isodate.year` gives Y the part's pattern (a fresh
 placement), never a reference into isodate's placement; proposal 3's remaining case is a BARE label inside one
 definition (bare-label-pattern). (1) a GAP found: `import` binds a file's exports as a map (`m := import("isodate")`),
