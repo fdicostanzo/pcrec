@@ -9,7 +9,7 @@ SAB_FILE="src/facts/req.c"
 SAB_SUITES="facts"
 SAB_DESC='TOP joins the right guard under -fno-req-handoff, so a run reaches past the match end where no handoff row takes it'
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/l2fix2_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3716."
-SAB_REACH='"$PCREC" --features all -fno-req-handoff --emit-facts --pattern '\''z(?=abc)'\'' | grep -qP '\''^byte\treq_byte\t([^\t]*\t){4}122\t'\'' && echo REACH-NRH-RG'
+SAB_REACH='"$PCREC" --features all -fno-req-handoff --emit-facts --pattern '\''z(?=abc)'\'' | grep -qP '\''^byte\treq_whole_run\t([^\t]*\t){4}none\t'\'' && echo REACH-NRH-RG'
 SAB_REACH_EXPECT="REACH-NRH-RG"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

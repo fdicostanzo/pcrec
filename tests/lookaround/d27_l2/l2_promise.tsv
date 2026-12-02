@@ -77,7 +77,8 @@ L2-069	facts	.?bar(?=baz)	-e utf8		§4.1.2¶8b: "`req_landmark_maxoff` is ... wh
 L2-070	facts	(?s).{0,2}日(?=本)	-e utf8		§4.1.2¶8b: "`req_landmark_maxoff` is ... where a run shipped, the maximum byte offset from the attempt start of the whole run's position 0"	run=e697a5e69cac;K=8	run=e697a5e69cac;K=8;byte=165;pin=none;handoff=8;why=rate:none(utf8)->rightmost	PASS
 L2-071	facts	x{0,1000}bar(?=baz)			§4.1.2¶8b: "`req_landmark_maxoff` is ... where a run shipped, the maximum byte offset from the attempt start of the whole run's position 0"	run=62617262617a;K=1000	run=62617262617a;K=1000;byte=98;pin=none;handoff=1000;why=rate:builtin-prior	PASS
 L2-072	facts	x{1,4}bar(?=baz)			§4.1.2¶8b: "`req_landmark_maxoff` is ... where a run shipped, the maximum byte offset from the attempt start of the whole run's position 0"	run=7862617262617a;K=3	run=7862617262617a;K=3;byte=120;pin=none;handoff=3;why=rate:builtin-prior	PASS
-L2-073	facts	x{0,2}bar(?=baz)(?:xx)?			silent: an optional consumed tail after the lookahead position (it could only match by contradicting the lookahead)	SILENT	run=626172;K=2;byte=98;pin=none;handoff=2;why=rate:builtin-prior	SPEC-SILENT
+# RE-JUDGED (lane l2fix3, review r144 FIXES-2): L2-073/182/186/192/194/195 were SPEC-SILENT observe-only cells; the rewritten §4.1.2¶8 now states each (quoted in its claim column), so each is judged against that sentence (EXPECTED = the sentence's run).
+L2-073	facts	x{0,2}bar(?=baz)(?:xx)?			§4.1.2¶8: "a consumed part that may follow it or not (`bar(?=baz)x?`, `x{0,2}bar(?=baz)(?:xx)?`) ... adds none of its bytes, and each lists `626172`"	run=626172	run=626172;K=2;byte=98;pin=none;handoff=2;why=rate:builtin-prior	PASS
 L2-074	facts	x{0,1000000}bar(?=baz)			spec does not state this case (§4.1.2¶8 gives only the listed examples)	SILENT	ERROR: pcrec: number too big in {m,n} quantifier (pattern offset 11)	SPEC-SILENT
 L2-075	facts	x{0,65536}bar(?=baz)			spec does not state this case (§4.1.2¶8 gives only the listed examples)	SILENT	ERROR: pcrec: number too big in {m,n} quantifier (pattern offset 9)	SPEC-SILENT
 L2-076	facts	qrst.{0,2}bar(?=baz)			§4.1.2¶8: "A run that extends into a lookahead is chosen over the consumed part's own landmark only where its K is bounded"	run=62617262617a;K=6	run=62617262617a;K=6;byte=98;pin=none;handoff=6;why=rate:builtin-prior	PASS
@@ -186,20 +187,20 @@ L2-178	facts	bar(?=baz|qux)			silent: alternation inside the lookahead, no commo
 L2-179	facts	bar(?=baz|bar)			silent: alternation inside the lookahead, common head of two bytes	SILENT	run=626172626172/fffffffffff7;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-180	facts	(?:bar|qux)(?=baz)			silent: alternation consumed, common lookahead	SILENT	run=[6271][6175][7278]62617a;K=0;byte=none;pin=none;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-181	facts	(?:bar(?=baz)|bar(?=bax))			silent: alternation of extended runs	SILENT	run=626172626178/fffffffffffd;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
-L2-182	facts	(?:bar(?=baz)|bar)			silent: one branch with, one without, lookahead	SILENT	run=626172;K=0;byte=98;pin=0;handoff=none;why=rate:builtin-prior	SPEC-SILENT
+L2-182	facts	(?:bar(?=baz)|bar)			§4.1.2¶8: "a lookahead ... in one branch only (`(?:bar(?=baz)|bar)`) adds none of its bytes, and each lists `626172`"	run=626172	run=626172;K=0;byte=98;pin=0;handoff=none;why=rate:builtin-prior	PASS
 L2-183	facts	(?>bar)(?=baz)			silent: atomic group before lookahead	SILENT	run=62617262617a;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-184	facts	(?>bar(?=baz))			silent: atomic group around both	SILENT	run=62617262617a;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-185	facts	(?:bar(?=baz)){2}			silent: counted repeat of consumed+lookahead	SILENT	run=62617262617262617a;K=0;byte=98;pin=0:0+6;handoff=0;why=dead	SPEC-SILENT
-L2-186	facts	(?:bar(?=baz))+			silent: plus repeat of consumed+lookahead	SILENT	run=626172;K=0;byte=98;pin=0;handoff=none;why=rate:builtin-prior	SPEC-SILENT
+L2-186	facts	(?:bar(?=baz))+			§4.1.2¶8: "a lookahead inside a repeat of varying count (`(?:bar(?=baz))+`) ... adds none of its bytes, and each lists `626172`"	run=626172	run=626172;K=0;byte=98;pin=0;handoff=none;why=rate:builtin-prior	PASS
 L2-187	facts	(?:ab(?=cd))+x			silent: plus repeat then literal	SILENT	run=61627864;K=unbounded;byte=120;pin=0:0+2;handoff=none;why=dead	SPEC-SILENT
 L2-188	facts	bar(?=ba[zx])			silent: two-member cube class in lookahead	SILENT	run=626172626178/fffffffffffd;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-189	facts	bar(?=ba[zq])			silent: non-cube class in lookahead	SILENT	run=6261726261[717a];K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-190	facts	bar(?=ba[a-z])			silent: wide class in lookahead	SILENT	run=6261726261[61-7a];K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-191	facts	bar(?=[a-z]az)			silent: wide class first in lookahead	SILENT	run=626172[61-7a]617a;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
-L2-192	facts	bar(?=ba.)			silent: dot in lookahead	SILENT	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
+L2-192	facts	bar(?=ba.)			§4.1.2¶8: "A position of more than 128 bytes stops it as it stops a consumed run (`bar(?=ba.)` lists `6261726261`, as `barba.` does)"	run=6261726261	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	PASS
 L2-193	facts	bar(?=ba.z)			silent: dot between lookahead bytes	SILENT	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
-L2-194	facts	bar(?=ba{2}z)			silent: counted repeat in lookahead body	SILENT	run=62617262;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
-L2-195	facts	bar(?=baz*)			silent: star repeat at end of lookahead body	SILENT	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
+L2-194	facts	bar(?=ba{2}z)			§4.1.2¶8: "it STOPS at the body's first repeat of any kind, an exact one included ... `bar(?=ba{2}z)` `62617262`"	run=62617262	run=62617262;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	PASS
+L2-195	facts	bar(?=baz*)			§4.1.2¶8: "it STOPS at the body's first repeat of any kind ... `bar(?=baz*)` lists `6261726261`"	run=6261726261	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	PASS
 L2-196	facts	bar(?=baz+)			silent: plus repeat at end of lookahead body	SILENT	run=6261726261;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-197	facts	bar(?=ba?z)			silent: optional in lookahead body	SILENT	run=62617262;K=0;byte=98;pin=0:0+3;handoff=0;why=rate:builtin-prior	SPEC-SILENT
 L2-198	facts	bar(?=\d)			silent: one-char class lookahead (a context node)	SILENT	run=626172[30-39];K=0;byte=98;pin=0:0+3;handoff=none;why=rate:builtin-prior	SPEC-SILENT

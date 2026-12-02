@@ -171,10 +171,9 @@ typedef struct {
      * `-fno-req-handoff` (no handoff row). Read only by TOP's BACK row's
      * `displaces`. */
     bool fwd_reentry;
-    /* l2fix R-3 (span_arms §14.4 L2): may a HANDOFF row take the run on
-     * some route (`-fno-req-handoff` absent)? The one reader that pays for a
-     * run reaching past the match end, so TOP joins the right guard only
-     * where this holds (`rb_top_rg`). */
+    /* l2fix R-3 (span_arms §14.4 L2): are the `handoff` rows not denied
+     * (`-fno-req-handoff` absent)? The route flag, not a per-artifact fact:
+     * TOP joins the right guard only where this holds (`rb_top_rg`). */
     bool handoff;
 } ReqWalkParams;
 
