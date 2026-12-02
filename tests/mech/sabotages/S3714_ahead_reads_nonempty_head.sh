@@ -15,5 +15,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''ab\d?
 SAB_REACH_EXPECT="REACH-CHECK4"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    RbRun r = rn_app(root->tail, root->rg);'
-SAB_AFTER='    RbRun r = rn_app(root->head.n > 0 ? root->head : root->tail, root->rg);   /* SABOTAGE S3714 */'
+SAB_BEFORE='    RbRun r = rn_app(root->tail, rb_top_rg(w, root));'
+SAB_AFTER='    RbRun r = rn_app(root->head.n > 0 ? root->head : root->tail, rb_top_rg(w, root));   /* SABOTAGE S3714 */'

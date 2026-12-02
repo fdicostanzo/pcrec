@@ -809,3 +809,7 @@ tests/litscan/spanarms.rxt:3533	--features all --encoding=byte --engine=vm	5b302
 tests/litscan/spanarms.rxt:3608	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
 tests/litscan/spanarms.rxt:3787	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
 tests/litscan/spanarms.rxt:3824	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529
+# lane l2fix2 (2026-12-01): +2 rows, every one a block lane l2fix added (spanarms.rxt's review r140 CHECK-2/CHECK-4
+# witnesses, engine vm blocks); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
+tests/litscan/spanarms.rxt:4046	--features all --encoding=byte --engine=vm	61625c643f63283f3d646529
+tests/litscan/spanarms.rxt:4170	--features all --encoding=byte --engine=vm	5c642a78797a283f3d6162636429
