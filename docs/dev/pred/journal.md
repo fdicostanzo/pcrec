@@ -1708,3 +1708,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 sequence-mark RULED (.. / ::, no spacing rule); predfold1202f launched (premise run by me at the cut: predfold1202e_model 9/1 SUCC1202E). r150 assigned by main for 1202e+1202f.
 2026-12-02 predfold1202f merged (model 12/0 at its merge; lints green). My told 'WHOLE never changes' WITHDRAWN (lane pool + my libpcre2 re-run). Launched predfold1202g (pcrec-first-level respell; premise run by me at b077f6219: 1202f_model 12/1 SUCC1202F) and r150 (on 1202e+1202f, frozen at 2f38a37e6).
 2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
+2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
