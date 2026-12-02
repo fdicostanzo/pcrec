@@ -15021,3 +15021,12 @@ A := `/\d+/`, B := `/(?<=5)x/`: WHOLE `15x` True / SEARCHED `16x 25x` `25x`@4 / 
 (a useful cross). The manager's reading: detecting "can never match" is the emptiness of the joined pattern's
 automaton, the same intersection machinery as absent-domain; where a side is not regular (a backreference) the
 compiler may not decide, and a warning that cannot be decided is simply not given.
+
+### 2026-12-02 OWNER — "It's fine" (the join observation); the sequence mark reopened (OPEN, no decision)
+tags: core/patterns/sequence core/spellings/syntax-summary
+His words, verbatim: "It's fine. Also, I'm having second thoughts on our sequence operator. With spacing it's 5 bytes.
+Too much. Not a critical but it needs to be a single character. No decisions yet but it's open." Class: "It's fine" =
+the join answer accepted (no change); the rest a DISCUSSION that REOPENS the spelling of ellipsis-sequence (ruled
+2026-12-01) as OPEN: one character wanted, no decision. Kept until he decides: `...` stays in force. History the
+manager gave him: juxtaposition was his preference and judged unworkable (2026-11-17); `..` then `...`, chosen so one
+slip is an error, not the field read `year.month` (ellipsis-sequence's reason). Slug: sequence-mark.
