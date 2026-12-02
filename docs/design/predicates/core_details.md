@@ -493,6 +493,7 @@ rulings:
 - 2026-12-01 "trailing-literal-flags: keep" (record: "2026-12-01 OWNER RULING — trailing-literal-flags: keep (a defined alias of a leading `(?flags)`)")
 - 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
 - 2026-12-01 "underscore-group-name: agree with lean" (record: "2026-12-01 OWNER RULING — underscore-group-name: agree with lean (a `_`-named group in rx text stays private: a rule on label names, not syntax in the literal)")
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
 rejected:
 - implicit extended mode under the predicate opt-in — by owner ruling — C2.
 - `&` an operator in rx text only right before a `${` hole — by owner — "5. no. I thought we were going to add & to pcre but conditionally with a module or option? Also, fully yes or no." (the record's 2026-11-15 entry "the five open items", a bold opener inside a paragraph, so not a citable title; ruled there: `&` in rx text is all or nothing, by a module or option).
@@ -508,6 +509,8 @@ history:
 - 2026-11-22 (lane predfix82, review r82 DES-2; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: a provided body also writes the label-only group (a reading). Status date 2026-11-14 to 2026-11-22.
 - 2026-11-23 (lane predfix84, review r84 A3; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "An rx literal `/.../` is full PCRE and means exactly what PCRE means; the predicate language adds only two marks inside it, the hole `${` and, under its switch, the operator `&`." Now conditioned on the file's program options ("the language" for "the predicate language", the 200-character cap). The consequence, for the owner (review r84 A3): a library literal's meaning is no longer readable off the literal alone; its file's `@options` statement above it is part of it.
 - 2026-12-01 (lane predfix141, review r141 C11, GENERAL-FORM-10): a one-literal program's default restriction is its entry's (the manager's reading); "no restriction beyond today's engine choice" held only for pcrec proper's entry.
+- 2026-12-02 (lane predfold1202f; record "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence"): the strict-subset bullet narrowed: a bare `(*SKIP)` is admitted inside a larger program with the meaning of `::`; until then "`\K`, `(*ACCEPT)`, `\G`, the backtracking verbs and callouts are refused until their predicate meaning is defined." Status date 2026-11-22 to 2026-12-02.
+
 
 ## core/patterns/strings — String literals
 slugs: string-literals
@@ -567,24 +570,31 @@ history:
 - 2026-11-30 (lane predfix116, review r116 F-8; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "- The flags at a point of a literal, in order (the manager's reading, composing four pieces): its own text; an" | "explicit `i` or `-i` in force at the hole it is inserted in (core/holes/flags); its file's program options from" | "the statement on (lib/builtin/options); the file default."
 - 2026-11-30 (lane predfix116, review r116 F-7; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): the reading's order follows the base bullet; until then, verbatim: "ONE statement of the flags at a point of a literal: the literal's own text, then an explicit `i` or `-i` in force at the hole it is inserted in, then its file's program options from the statement on, then the file default"
 ## core/patterns/sequence — The sequence operator
-slugs: sequence-operator sequence-precedence sequence-reading
+slugs: sequence-operator sequence-precedence sequence-reading sequence-mark
 rulings:
 - 2026-11-17 "sequence-reading: splice." (record: "2026-11-17 OWNER RULING — sequence-reading: splice; and the hole reopened")
 - 2026-11-17 "sequence-precedence: binds tighter than & and | / sequence-operator: is there a reason why not? I expect rx construction and concatenation is common enough there." (record: "2026-11-17 OWNER RULINGS — the rx module: sequence-precedence and sequence-operator")
 - 2026-12-01 "1. 5 means "5" which is /5/. They should be considered semantically identical. 2. what about 5 >=>9 which means {5,6,7,8,9}. It's a bit messy but is consistent with the other gte operators. Plus it frees .. ok I don't even like >=> 3. but we need a seq operator 4. between could be range() which might have an run type arg so range(2,10,2) 2 thru 10 by 2 4. I'm otherwise ok with the proposal" (record: "2026-12-01 OWNER RULING — number-or-text-literal: `5` is `"5"` is `/5/`; `==` dropped; ranges are `range(lo, hi, step)`; `..` freed (for the sequence operator)")
 - 2026-12-01 "range: step is not run time. I mean run like "rise and run". I'd say range is limited to positive integers. Numbers: any more sophisticated numbers, should we use, would be "-6" range(/5/, "8") odd but legal dotdot-is-sequence: use .. as sequence operator. Ranges will be less common so range() is fine. Seq is a common operation. Using .. as seq is unobtrusive and looks nice." (record: "2026-12-01 OWNER RULING — dotdot-is-sequence: `..` IS the sequence operator; range-step: the step is a fixed "run"; range over positive integers; other numbers as strings")
 - 2026-12-01 "ellipsis-sequence: let's do it." (record: "2026-12-01 OWNER RULING — ellipsis-sequence: `...` is the sequence operator; `..` a compile error (supersedes `..`)")
+- 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
 rejected:
 - juxtaposition as the sequence (`A B`) — by owner — "A B isn't legal so its the addition form" (core/patterns/quantifiers).
 - a string paste of the operands — by owner ruling — sequence-reading, splice.
 - no concatenation operator (the manager's 2026-11-13 lean, the draft §2.5: sequencing only inside a literal or by `join`), with `concat(x, y)` as the library name for value concatenation — by owner ruling — sequence-operator ("is there a reason why not? I expect rx construction and concatenation is common enough there"), after his rx-module proposal reopened it (the draft R.9).
+- `...` / `:::` (his alternative, candidate (c)), a single character (d), and a rule that member access `.` takes no spaces (a) — by owner ruling — sequence-mark (b): "no spaces restriction ... we don't use whitespace in the grammar and i don't want to start now".
 readings:
 - the sequence mark cannot begin an operand (the draft R.1.14) — UNTESTED.
+- three or more dots (`...`) are a compile error naming `..` (the manager's, from the record's sequence-mark entry) — SUPPORTED as a rule consistent with every printed program: none uses `...` as the operator after the respell (docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py CENSUS1202F, R1_1202F).
+- the dropped-dot slip `date.month` for `date..month` is legal and places date's month part alone (the record's run: intended WHOLE `2024-0112` True, slip WHOLE False / SEARCHED `20`@1) — a known risk, his "adjust later"; not re-run here (the record's python3 -I re run).
 evidence: preddoc3a_model.py SEQ (the draft's PART RX1 line; `\b\d+\b` agrees; the printed answers reproduced). PART RX of predspec25.
 history:
 - the draft R.1.14. `predicates_future.md` item 21 (the rx module) is this section's (in the language, not parked).
 - 2026-12-02 (lane predfold1202d): history only, no meaning moves. Record "2026-12-02 OWNER — "It's fine" (the join observation); the sequence mark reopened (OPEN, no decision)": the join answer accepted (no change; record "2026-12-02 OWNER — lookarounds at a sequence join (observation); answered from the record"); the sequence mark reopened (OPEN, no decision): one character wanted, `...` stays in force until he decides; the slug sequence-mark is an owner question left.
 - 2026-12-02 (lane predfix148, citation only; record "2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics"): DISCUSSION (a concern) whose example is a sequence; asked as source-terms-diagnostics.
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): the mark respelled `...` to `..` (sequence-mark (b)); the bullet until then, verbatim: "The mark is `...`, one token (three dots, spacing optional: `year...month` is `year ... month`, a reading). Two dots `..` are a compile error naming `...` and `range(…)` (lib/sets/range); no Unicode ellipsis." Now: `..`, no spacing rule, `...` the error naming `..`; the dropped-dot risk and the `::` pointer added. Every printed program and rule sentence of the six predicate files respelled by script (docs/dev/lanes/predfold1202f_evidence/respell.py; census.py), no answer moved (R5_1202F). Status date 2026-12-01 to 2026-12-02.
+
 
 ## core/patterns/alternation — Alternation
 slugs:
@@ -649,6 +659,8 @@ rulings:
 - 2026-11-17 "Atomic as used by say atomic() would provide pcre behavior." (record: "2026-11-17 OWNER on atomic-search")
 - 2026-12-01 "zero-width-family-spelling: agree with lean" (record: "2026-12-01 OWNER RULING — zero-width-family-spelling: agree with lean (`peek` dropped; lookahead the operator `^A`/`!^A` only; atomic a name, lookbehind rx text, the stated exceptions)")
 - 2026-12-02 (class: DISCUSSION) "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)" (record: "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"); domain-context not answered there ("finding the x is right" read by the manager as leaning (b), since ruled (b)); the "don't go back" operator is an IDEA, his `:::` a placeholder: parked/ideas/atomic, a question to come (no-go-back)
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
+- 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
 rejected:
 - an atomic pattern stopping the search at later starts (his item-14 reading "returns nothing") — by owner — atomic-search: "what I was looking for was more akin to (*prune) or similar".
 readings:
@@ -663,6 +675,27 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; records "2026-11-23 OWNER RULING — argument-label: yes (a label the caller writes inside an argument is the caller's own); and: these mechanisms ease his concern about the default hiding", "2026-11-22 OWNER, on the spelling `[a = A]`: his interpretation: `[ ]` is an array of one rx, acting as `( )`; `a = A` is the label set, usable in an expression; `[a = A | b = B]`"; review r84 A4 for the same shape): the bullet until then ended "a part label written on the argument (`atomic([ab = B | A])`, then `ab.l`) labels a template, a compile error (core/labels/paths/argument-default)."; now legal, the caller's own (argument-label), re-spelled `[ab = (B | A)]` (the label set binds tighter than `|`, the manager's syntax reading); the line "A part label over an expression in an argument" added.
 - 2026-11-27 (lane predfold1125, R-5 alone-as-middle): its line `atomic([ab = (B | A)]) & (ab.l: <20)` skipped through a part used alone, now a compile error; re-spelled with written labels (`b`, `a`), which rule 4 still skips, its answers unchanged (predfold1125_model.py SWEEP11, RESPELL11).
 - 2026-11-28 (lane predfold1129, label-names-gate; record "2026-11-28 OWNER RULING — label-names-gate"): the line "A part label over an expression in an argument" had A and B as bindings under `b` and `a`; re-spelled with the text in place, answers equal, run.
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): the bullet "the backtracking verbs and a no-re-entry sequence are ideas (parked)" became: the no-go-back point `::` (PCRE's `(*SKIP)`) is not atomic (core/patterns/no-go-back); the other verbs and a stronger verb parked. His 2026-11-17 `A :: B` placeholder (read then as `(?>A)B`) now names that verb. Atomic's meaning unchanged. Status date 2026-11-22 to 2026-12-02.
+
+
+## core/patterns/no-go-back — The no-go-back point
+slugs: no-go-back
+rulings:
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
+- 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
+rejected:
+- his `:::` with `...` (the alternative in his words) — by owner ruling — sequence-mark (b), `::` and `..`.
+- `A :: B` read as `(?>A)B`, atomic (his 2026-11-17 placeholder's reading then) — by owner ruling — no-go-back: the point is PCRE's `(*SKIP)`, and atomic does not stop later starts (core/patterns/atomic).
+- a possessive `?+` for his example — by run — the `x`@2 is a new START, not a backtrack: possessive gives the answers of the plain `&` form (record "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)").
+- `(*COMMIT)` at the point — by owner ruling — no-go-back, as asked: `(*COMMIT)` and `(*PRUNE)` stay parked; `(*COMMIT)` would end the search (SEARCHED none, FIND-ALL [`3x`@1], the record's run).
+readings:
+- no-go-back never changes a WHOLE answer (one stretch, no later start) (the manager's, brief predfold1202f R4) — NOT SUPPORTED: over a pool it changes WHOLE wherever a path before the point would have let the rest match; witness `/a|ab/ :: "c"` on `abc` (holds without, fails with; libpcre2), printed as the piece's line "Before alternatives" (docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py R4_1202F). His example's WHOLE does not change.
+- `::` binds like `..`, a point inside a sequence — SUPPORTED (the precedence entry; docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py R3_1202F).
+- a run of three or more colons is reserved, a compile error, for a stronger verb (the manager's, the record's sequence-mark entry) — SUPPORTED as consistent: no printed program holds one outside rx text (docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py R2_1202F).
+- the point does not push a program onto the VM, the search restarts at it (the manager's, from the record's 2026-11-13 callout/verb entry) — UNTESTED (no automaton build here; the WHOLE witness shows it cuts paths by their order, as an atomic group does).
+evidence: docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py NOGOBACK1202F (the printed lines re-run through libpcre2 as `(*SKIP)`; the program parentheticals compared with what is run).
+history:
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): new piece, the ruled meaning as asked (one operator, `(*SKIP)` at the point written, wherever a sequence puts a point, `(*SKIP)` admitted in rx text, `(*COMMIT)`/`(*PRUNE)` parked, only where written), spelled `::` by sequence-mark.
 
 ## core/patterns/lookaround — Lookaround
 slugs: lookahead-labels
@@ -3678,6 +3711,7 @@ rulings:
 - 2026-12-01 "one-equals: adopt all" (record: "2026-12-01 OWNER RULING — one-equals: adopt all (`:=` names a value; `=` names a label; `->` symbol, `<-` reference)")
 - 2026-12-01 "one-labelled-alternation: adopt as proposed." (record: "2026-12-01 OWNER RULING — one-labelled-alternation: adopt as proposed (`=` the labelling operator; `{}` the one constructor; `[]` and `()` identical grouping; a warning on a positional label named like a parameter)")
 - 2026-12-01 "ellipsis-sequence: let's do it." (record: "2026-12-01 OWNER RULING — ellipsis-sequence: `...` is the sequence operator; `..` a compile error (supersedes `..`)")
+- 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
 rejected:
 - `&` right-associative as a pipeline (`x & unpad & between(1, 12)`; the manager's 2026-11-14 lean) — by owner ruling — OWN-1 (record "2026-11-14 RULING — OWN-1, transforms are FILTER MODIFIERS"): a transform is a macro on its filter argument, `&` is pure and grouping-free.
 - `|` tighter than the sequence operator (`x(?:1|2)`) — by owner ruling — sequence-precedence; run: `2` FAILS, `x2` HOLDS under it (preddoc3b EXprec; sabotage s12 caught).
@@ -3687,6 +3721,8 @@ readings:
 - the parse rule for `+`/`*` binary or postfix (the manager's, "MINE" in the quantifier-operators entry) — UNTESTED.
 - (the manager's syntax reading on his "the precedence needs clarifying hence []") the label set binds looser than `&`, tighter than `|`: `[a = A | b = B]` two labelled entries — SUPPORTED as modelled (docs/dev/lanes/predfold1123_evidence/ predfold1123_model.py ARGSHAPES: `[ab = B | A]` and `[ab = (B | A)]` give different answers, the line printed). NOT ruled; an owner question.
 - the prefix forms on ONE atom (`!^A SEQ C` is `(!^A) SEQ C`) — SUPPORTED (READINGS11 r-prefix).
+- `::` binds like `..`, a point inside the sequence (level 4), so `A :: B & C` is `(A :: B) & C` (the manager's, brief predfold1202f) — SUPPORTED: no printed program changes reading under it (no program outside rx text holds `::` except the no-go-back piece's, all parsed at level 4; docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py R3_1202F).
+- tokens read longest first with no spacing rule; three or more dots or colons a compile error (the manager's, the record's sequence-mark entry) — SUPPORTED as consistent (docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py R1_1202F, R2_1202F).
 evidence: preddoc3b EXprec.
 history:
 - 2026-11-14: OWN-1 replaced the right-associative lean. 2026-11-17: sequence-precedence, quantifier operators; the draft §5.4 THE ONE OPERATOR TABLE (rev 25.1) replaced the fragmentary statements (§2.2, R.1.14, §5.1, the entry extent).
@@ -3698,6 +3734,8 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F16, the manager's dispositions): row 3's ground is a reading (bang-split rules no binding strength); the `@` clause names group questions and `capture(@x)`.
 - 2026-11-28 (lane predfold1129, label-names-gate; record "2026-11-28 OWNER RULING — label-names-gate"): the line "The label set beside `|`" had A and B as bindings under `b` and `a`; re-spelled with the text in place, answers equal, run.
 - 2026-12-01 (lane predfix141, review r141 C26): the `#` line corrected (inside a hole in a literal `#` is the language's comment); a blank after a prefix mark stated as layout (`<5` and `< 5` both printed; the manager's reading).
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): level 4 became `..` and `::` (was `...` alone); the longest-first token bullet added. Status date 2026-12-01 to 2026-12-02.
+
 
 ## core/operators/bindings — Bindings and macros
 slugs:
@@ -4442,6 +4480,8 @@ history:
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md the manager's form call (b); the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the errors row names `options.on("eval")` beside `options.on("vm")` until its unit lands.
 - 2026-12-02 (lane predfix148, citation only; record "2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics"): DISCUSSION (a concern), asked as source-terms-diagnostics (ruled: core/principles/source-terms-diagnostics).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md GENFORM-3, EVAL-1; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): a general sentence: every row's text follows core/principles/source-terms-diagnostics (the last bullet joined onto one line to keep the piece at its 40-line cap); the `eval` clause marked the manager's reading, "the same text" as `vm`'s, its piece lib/builtin/eval added (before: "`options.on("eval")` likewise until its unit", unmarked). Its home in lib/builtin/options/restrictions (EVAL-1 (ii)) is HELD behind pcrec-first-level.
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): the row's "`..`" became three or more dots (naming `..`) and three or more colons (reserved). Status date 2026-11-27 to 2026-12-02.
+
 
 ## core/diagnostics/under-construction — The under-construction error
 slugs: under-construction-class
@@ -4619,6 +4659,8 @@ history:
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the LABEL PARAMETER row became the SYMBOL row (`_=` the manager's spelling of his `B(_)`) and a LABEL REFERENCE row was added.
 - 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-9): a row for the ruled forms the table lacked (comparisons, `range`, `math.*`, `pattern(x)`, `return`, `;`, `#`); core.md's header legend no longer says every spelling is a placeholder. The one-table general form (a "ruled" column, the summary its projection) is not built: PLAN.
 - 2026-12-01 (lane predfix141, review r141 C26): the `->_` row said "the manager's"; the spelling was ruled with one-equals (its row "declining").
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): the SEQUENCE row respelled (`..` ruled, `...` the error); the ATOMIC row's "the no-re-entry sequence (his `A :: B`); the skip-past verb (PCRE's `(*SKIP)`)" became the ruled NO-GO-BACK point `::` with the colon run reserved and `(*COMMIT)`, `(*PRUNE)` parked. The statement's "a spelling the owner ruled on 2026-12-01" lost its date. Status date 2026-12-01 to 2026-12-02.
+
 
 ## core/spellings/syntax-summary — Syntax summary
 slugs: statement-end ellipsis-sequence program-comments
@@ -4628,6 +4670,7 @@ rulings:
 - 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
 - 2026-12-01 "i would think it was = because h is a label" (record: "2026-12-01 OWNER — default-equals: `=`, "because h is a label"; the manager's `:=` call WITHDRAWN"); exception 6's default clause dropped: not an exception
 - 2026-12-01 "tuple-brackets: agree a the comma is the tuple. which is interesting. {a,b,c} is a tuple in curly brackets. are there implications?" (record: "2026-12-01 OWNER RULING — tuple-brackets: (a) the comma makes the tuple, in either grouping bracket")
+- 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
 rejected:
 readings:
 - exceptions 1-6 are review r138's KEEP-DOCUMENT rows (S-57, S-52, S-53, S-54, S-55, S-56); 7 and 8 the label-only group and the `_` name rule its fold named; each cites its own piece's rulings — a gathering, no new meaning (lane predrespell1201)
@@ -4638,6 +4681,8 @@ history:
 - 2026-12-01 (lane predfold1202): exception 6's condition-default clause dropped (default-equals: the labelling operator's own use) and the default stated under Labels; "parentheses group (a tuple `(9, 30)` aside, asked)" replaced by the tuple-brackets rule (the comma makes the tuple in either bracket; braces separate array entries); exception 6 keeps the brackets.
 - 2026-12-01 (lane predfold1202b): the closures entry's note (`(?:` in a condition resembles PCRE's non-capturing group; harmless), export and `pcrec.rx` in the program line, nesting in exception 5.
 - 2026-12-02 (lane predfix148, citation only; record "2026-12-02 OWNER — "It's fine" (the join observation); the sequence mark reopened (OPEN, no decision)"): the sequence mark reopened, OPEN (sequence-mark): `...` stays in force until he decides; no sentence moves.
+- 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): Patterns: "`...` the sequence (`..` a compile error)" became "`..` the sequence (`...` a compile error; no spacing rule), `::` the no-go-back point"; exception 9 added (`.`/`..`, `:`/`::`, no spacing rule, the dropped dot). ellipsis-sequence (this entry's slug) is superseded by sequence-mark. Status date 2026-12-01 to 2026-12-02.
+
 
 ## core/spellings/condition-parentheses — A condition keeps its parentheses
 slugs:

@@ -645,7 +645,7 @@ defined: language
   0 included (the manager's reading: the number domain's canonical numerals, `range(0, 9)` the digits); a more
   sophisticated number is written as a string. Each argument is ONE string known at compile time (`range(/[57]/, 8)`
   is a compile error, the manager's reading); `range(/5/, "8")` is legal (`5`, `"5"`, `/5/` are one value).
-- There is no `between`, no `==` and no `..` range: `..` is a compile error (core/patterns/sequence).
+- There is no `between`, no `==` and no `..` range: `..` is the sequence operator (core/patterns/sequence).
 - `/\d\d/ & range(1, 12)` is {`10`, `11`, `12`}: the `\d\d` means two digits; months are
   `/\d\d/ & padded(range(1, 12))` or `/\d{1,2}/ & range(1, 12)`.
 - With step 1, `range(lo, hi)` is `>= lo & <= hi` (a reading); "inclusive" and the two-digit example are ruled.

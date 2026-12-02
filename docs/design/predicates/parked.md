@@ -140,7 +140,7 @@ modes: n/a (parked: not in the language)
 A pattern that is not backtracked into once it has matched, and how to spell it.
 see: core/patterns/atomic
 Trigger: "the start of a different discussion" (his words); raise it when the next revision is stable or when he asks.
-It has returned with domain-context, as a "don't go back" operator (his spelling a placeholder); a question to come (the details entry).
+It returned with domain-context as a "don't go back" operator, now in the language: the no-go-back point `::`, PCRE's `(*SKIP)` (core/patterns/no-go-back), not atomic. Atomic stays here as it was; `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a run of three or more colons, reserved) are parked with it.
 Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
@@ -195,7 +195,7 @@ Source: the ideas file item 25 (its whole text in the details entry).
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
   binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
   name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
-  import(..)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
+  import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
 

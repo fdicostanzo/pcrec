@@ -296,7 +296,7 @@ WHOLE `3;,` HOLDS, `3;,,` FAILS, `3;;,` FAILS / SEARCHED `3;,,` `3;,`@0 / FIND-A
 
 ## Patterns   [core/patterns]
 
-### Literals and regex text   [core/patterns/literals]   ruled 2026-11-22
+### Literals and regex text   [core/patterns/literals]   ruled 2026-12-02
 An rx literal `/…/` is full PCRE under its file's program options; the predicate language adds one form inside it, the hole `${…}`, and nothing else.
 needs: core/model/match
 - Everything else in a literal is the regex language of pcrec itself (PCRE, plus whatever pcrec proper adds, for
@@ -318,8 +318,9 @@ needs: core/model/match
   literal (core/patterns/flags).
 - `#` inside a literal is PCRE's: a comment only under `(?x)`; at the language level `#` starts a comment
   (core/operators/statements).
-- Inside a larger program a literal starts from a strict subset: `\K`, `(*ACCEPT)`, `\G`, the backtracking verbs and
-  callouts are refused until their predicate meaning is defined.
+- Inside a larger program a literal starts from a strict subset: `\K`, `(*ACCEPT)`, `\G`, the backtracking verbs other
+  than a bare `(*SKIP)` (`(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*SKIP:NAME)` and the rest) and callouts are refused until their predicate meaning is defined. A bare `(*SKIP)` is the no-go-back point `::`
+  written in rx text, the same meaning (core/patterns/no-go-back).
 see: core/holes/insert core/holes/no-hole
 WHOLE `a b` HOLDS, `ab` FAILS / SEARCHED `xa b` `a b`@1 / FIND-ALL `c a b ab` [`c`@0, `a b`@2] (`/a b|c/`)
 The ampersand is text: WHOLE `x&y` HOLDS, `ab` FAILS / SEARCHED `1 ab&cd x&y` `ab&cd`@2 / FIND-ALL `1 ab&cd x&y` [`ab&cd`@2, `x&y`@8] (`/[a-z]+&[a-z]+/`)
@@ -383,11 +384,15 @@ The trailing flags: WHOLE `ABC` HOLDS, `xy` FAILS / SEARCHED `ABC xAbc abc` `ABC
 Through an option hole: WHOLE `ab` HOLDS, `AB` HOLDS / SEARCHED `x AB ab` `AB`@2 / FIND-ALL `ab AB Ab` [`ab`@0, `AB`@3, `Ab`@6] (`/(?${o})${w}/`, o := `"i"`, w := `/ab/` in a library file that sets nothing)
 Another letter through an option hole: WHOLE `a\nb` FAILS, `axb` HOLDS / SEARCHED `a\nb axb` `axb`@4 / FIND-ALL `a\nb axb` [`axb`@4] (`/(?${o})${w}/`, o := `"s"`, w := `/a.b/` in a library file that sets nothing)
 
-### The sequence operator   [core/patterns/sequence]   ruled 2026-12-01
+### The sequence operator   [core/patterns/sequence]   ruled 2026-12-02
 `A .. B` is regex concatenation, A's text then B's, an assertion at a part's edge seeing its neighbours; it binds tighter than `&` and `|`.
 needs: core/patterns/literals
-- The mark is `...`, one token (three dots, spacing optional: `year..month` is `year .. month`, a reading). Two
-  dots `..` are a compile error naming `...` and `range(…)` (lib/sets/range); no Unicode ellipsis.
+- The mark is `..`, one token (two dots); no spacing rule, the grammar uses no whitespace: `year..month` is
+  `year .. month`. Three or more dots (`...`) are a compile error naming `..` (the manager's reading); no Unicode
+  ellipsis; there is no `..` range (`range(…)`, lib/sets/range).
+- A known risk, kept: a dropped dot (`date.month` written for `date..month`) is a member access, legal, and places
+  date's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
+- The no-go-back point `::` stands where `..` stands, a point inside the sequence (core/patterns/no-go-back).
 - Each operand is spliced in as one non-capturing group: a quantifier after an operand applies to all of it.
 - There is one sequence operator ("A followed by B"); juxtaposition is not used. Its mark cannot begin an operand
   (a reading), so `A+ .. B` is a postfix `+` then the sequence.
@@ -453,19 +458,43 @@ No minimum: WHOLE `1` HOLDS, `12` HOLDS, `1234` FAILS, `12345` FAILS / SEARCHED 
 The braces empty: modes: a compile error (`rx.digit{}`: `x*` is the spelling).
 The unspecified maximum: WHOLE `1` FAILS, `12` FAILS, `1234` HOLDS, `12345` HOLDS / SEARCHED `1 12345678 123` `12345678`@2 / FIND-ALL `1 12345678 123` [`12345678`@2, `123`@11] (`rx.digit{3,_}`, as `rx.digit{3,}`)
 
-### Atomic parts   [core/patterns/atomic]   ruled 2026-11-22
+### Atomic parts   [core/patterns/atomic]   ruled 2026-12-02
 An atomic part means what PCRE's atomic group means: no path inside it is retried once it has matched, while a condition written inside it is a piece of it and is tried before it commits.
 needs: core/model/match core/model/table
 - A condition outside an atomic part never re-enters it.
 - In a search an atomic part does not stop the search going on to later starts.
-- The name `atomic(X)` used here is the library's body around PCRE's atomic group (lib/control/atomic); the
-  backtracking verbs and a no-re-entry sequence are ideas (parked).
+- The name `atomic(X)` used here is the library's body around PCRE's atomic group (lib/control/atomic). The
+  no-go-back point `::` (PCRE's `(*SKIP)`) is a different thing, not atomic: it ends the search's retries at a
+  point and resumes after it (core/patterns/no-go-back); the other backtracking verbs and a stronger verb (a longer
+  colon run, reserved) are ideas (parked).
 - `atomic(X)` passes X's labels on at its spot (lib/control/atomic, lib/convention/argument-labels): the caller
   reads them after it through the call, `atomic.l`; a part label written on the argument (`atomic([ab = (B | A)])`,
   then `ab.l`) is the caller's own (core/labels/export/arguments; the line "A part label over an expression").
 see: lib/control/atomic parked/ideas/atomic
 WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`atomic(/(?<l>\d\d)/ | /(?<l>\d)\d/) & (atomic.l: <20)`)
 A part label over an expression in an argument: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`atomic([ab = ([b = /(?<l>\d\d)/] | [a = /(?<l>\d)\d/])]) & (ab.l: <20)`)
+
+### The no-go-back point   [core/patterns/no-go-back]   ruled 2026-12-02
+`A :: B` is `A .. B` with PCRE's `(*SKIP)` at the point: once A has matched up to it, if B rejects, nothing before the point is retried; a search resumes after it.
+needs: core/patterns/sequence core/patterns/atomic
+- It stands wherever a sequence puts a point: between sequence parts, or between a pattern and its conditions
+  (his example below, the condition a sequence operand, core/conditions/in-sequence).
+- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals); `(*COMMIT)`,
+  `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
+- It changes answers, so it applies only where written; never added by the compiler.
+- It binds like `..` (core/operators/precedence): `A :: B .. C` is one sequence with a point after A, and
+  `A :: B & C` is `(A :: B) & C` (the manager's reading).
+- Not atomic: an atomic part is not re-entered from outside, while the search still retries its own start; this
+  point gives up every path through the text before it, so a search's next start is the point itself.
+- It changes a WHOLE answer too, where a path before the point would have let the rest match: `/a|ab/ :: "c"`
+  fails on `abc`, which `/a|ab/ .. "c"` holds.
+- A run of three or more colons is reserved, a compile error, for a stronger verb (the manager's reading).
+- It does not by itself push a program onto the VM: the search restarts at the point (the manager's reading,
+  core/principles/all-dfa; not tested here).
+see: core/conditions/in-sequence parked/ideas/atomic core/conditions/form/optional-general
+WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@4 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ :: (h ?: <5)`)
+Without it: WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`)
+Before alternatives: WHOLE `abc` FAILS, `ac` HOLDS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `abc ac abc` [`ac`@4] (`/a|ab/ :: "c"`)
 
 ### Lookaround   [core/patterns/lookaround]   ruled 2026-11-18
 Labels set inside a lookahead are visible after it, read by the usual label rules, as in PCRE.
@@ -2901,15 +2930,15 @@ WHOLE `a${x}b` HOLDS, `ab` FAILS / SEARCHED `-a${x}b` `a${x}b`@1 / FIND-ALL `a${
 
 ## Operators   [core/operators]
 
-### Precedence   [core/operators/precedence]   reading 2026-12-01
-Tightest first: field, call, index; postfix quantifiers and counts; prefix operators and comparisons; `...`; `&`; `|`; the labelling `=`; `:` and `?:`; `,`; then `:=` and `;`.
+### Precedence   [core/operators/precedence]   reading 2026-12-02
+Tightest first: field, call, index; postfix quantifiers and counts; prefix operators and comparisons; `..` and `::`; `&`; `|`; the labelling `=`; `:` and `?:`; `,`; then `:=` and `;`.
 needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/values/arithmetic
 | level | operator | fix, associativity | ground |
 |---|---|---|---|
 | 1 | `.` field, call `f(…)`, index `X[…]` | postfix after an OPERAND, left | a reading |
 | 2 | `+ +? ++ * *? *+ ? ?? ?+` and the brace counts `{a,b}` on a pattern | postfix, stacking left to right | postfix and tightest of the four: ruled (core/patterns/quantifiers); stacking a reading |
 | 3 | prefix `!`, `~`, `^`, `!^`, `@`, `$`, `< <= > >=` | prefix, on ONE atom with its postfix operators | a reading (bang-split rules no binding strength) |
-| 4 | the sequence operator `...` | binary, n-ary | tighter than `&` and `|`: ruled (core/patterns/sequence) |
+| 4 | the sequence operator `..`; the no-go-back point `::` | binary, n-ary, one level: `::` is a point inside the sequence | tighter than `&` and `|`: ruled (core/patterns/sequence); `::` at `..`'s level: the manager's reading (core/patterns/no-go-back) |
 | 5 | `&` | binary, a chain; the left side decides | ruled (core/filters/and) |
 | 6 | `|` | binary, n-ary | ruled |
 | 7 | the labelling operator `x = E` | binary, loosest of the expression operators, in any bracket or none | ruled (one-equals, one-labelled-alternation) |
@@ -2917,6 +2946,8 @@ needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/va
 | 9 | `,` | separates arguments, entries and elements | ruled (one-equals) |
 | head, argument | the symbol mark `->x`, the reference mark `<-x` | prefix on ONE name: `l := ->x` gives the parameter `l` the symbol `x` | ruled (one-equals) |
 | statement | `:=` names a value; `;` separates | a statement starts with `NAME :=` (or `{…} :=`) only outside brackets | ruled (statement-end) |
+- Tokens are read longest first, no spacing rule: `..` is never two `.`, `::` never two `:`, `?:` one token; three or
+  more dots, or three or more colons, are a compile error (core/patterns/sequence, core/patterns/no-go-back).
 - `+`, `*` and `?` are only PCRE's quantifiers at the language level; arithmetic is calls (`math.add`,
   core/values/arithmetic), so a postfix mark is never binary.
 - A postfix mark is written directly after its operand: `x+?` is the lazy quantifier; a blank before a postfix mark
@@ -3576,7 +3607,7 @@ modes: n/a (a table of names; no matching involved)
 
 ## Diagnostics   [core/diagnostics]
 
-### Compile errors   [core/diagnostics/errors]   reading 2026-11-27
+### Compile errors   [core/diagnostics/errors]   reading 2026-12-02
 A program whose meaning is refused is a compile error, and no setting disables one; what is only probably a mistake is a warning instead (core/diagnostics/warnings).
 needs: core/values/functions core/operators/statements core/modules/conflicts
 see: core/principles/source-terms-diagnostics
@@ -3585,7 +3616,7 @@ see: core/principles/source-terms-diagnostics
   symbol at a call, a mark at one end without the other (the fold's reading), a `when` without `then`, a failed assertion, ...).
 | fires on | piece |
 |---|---|
-| an undeclared name that is not a label (with a suggestion; a standard name's: `{*} := pcrec` or `pcrec.NAME`); a bare expression standing alone that is not an effect call; a hole with no result; `..` | core/operators/statements, core/patterns/sequence |
+| an undeclared name that is not a label (with a suggestion; a standard name's: `{*} := pcrec` or `pcrec.NAME`); a bare expression standing alone that is not an effect call; a hole with no result; three or more dots, `...` (it names `..`); three or more colons (reserved for a stronger verb) | core/operators/statements, core/patterns/sequence, core/patterns/no-go-back |
 | a pattern called with arguments; a missing required parameter; a macro in a hole (a condition excepted) | core/operators/bindings |
 | a label named twice in one condition; a bare name, `&` or `|` inside a value left of `:` (for now) | core/conditions/form |
 | a label not written in the referencing definition, read bare (it says to reference it with its source) | core/labels/paths/label-reference |
@@ -3691,15 +3722,15 @@ WHOLE `6:0,5:3,` HOLDS, `1:0,5:3,` FAILS / SEARCHED `1:0,5:3,6:0,` `5:3,6:0,`@4 
 
 ## Spellings   [core/spellings]
 
-### Every placeholder spelling   [core/spellings/placeholders]   ruled 2026-12-01
-The table names each thing spelled and where its meaning is; a spelling the owner ruled on 2026-12-01 is the spelling, the rest stay placeholders.
+### Every placeholder spelling   [core/spellings/placeholders]   ruled 2026-12-02
+The table names each thing spelled and where its meaning is; a spelling the owner ruled is the spelling, the rest stay placeholders.
 - A spelling never changes a meaning already settled. The MEANINGS are in the pieces named; the ruled syntax in one
   place: core/spellings/syntax-summary.
 | the thing to spell (the placeholder here) | its meaning |
 |---|---|
-| the SEQUENCE operator `...` (ruled); it cannot begin an operand; `..` a compile error | core/patterns/sequence |
+| the SEQUENCE operator `..` (ruled, no spacing rule); it cannot begin an operand; `...` a compile error | core/patterns/sequence |
 | the nine POSTFIX QUANTIFIERS (`+ * ?`, ruled: quantifiers only; arithmetic is `math.add` ...); the parse readings | core/patterns/quantifiers, core/operators/precedence |
-| ATOMIC (`atomic(…)`); the no-re-entry sequence (his `A :: B`); the skip-past verb (PCRE's `(*SKIP)`) | core/patterns/atomic, parked/ideas/atomic |
+| ATOMIC (`atomic(…)`); the NO-GO-BACK point `::` (ruled: PCRE's `(*SKIP)`); a run of three or more colons reserved for a stronger verb; `(*COMMIT)`, `(*PRUNE)` (parked) | core/patterns/atomic, core/patterns/no-go-back, parked/ideas/atomic |
 | the RX parts (`rx.repeat`, `rx.digit`, the plurals) | lib/rx/repeat, lib/rx/classes |
 | the HIT LIST (`hits(r)`) | lib/search/hits |
 | the SORT (`sort`, `unique`, ruled: one name per operation) and its shorthand for longest first (`longest_first(X)`) | lib/structural/sort |
@@ -3729,10 +3760,10 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the COMPARISONS `< <= > >=` (ruled, no `==`); `range(lo, hi, step)` (ruled); `math.add(…)` and its kin (ruled); `pattern(x)` (ruled); `return(A)` (the explicit result ruled, the name his placeholder), `;`, `#` (ruled) | core/values/comparisons, lib/sets/range, core/values/arithmetic, lib/builtin/pattern, core/operators/statements |
 modes: n/a (spellings)
 
-### Syntax summary   [core/spellings/syntax-summary]   ruled 2026-12-01
+### Syntax summary   [core/spellings/syntax-summary]   ruled 2026-12-02
 The ruled syntax in one place, by the piece that defines each form, and the few principled exceptions to "one spelling, one meaning", each with its reason.
 needs: core/spellings/placeholders
-see: core/operators/statements core/operators/precedence core/operators/bindings core/patterns/literals core/patterns/flags core/patterns/sequence core/patterns/quantifiers/braces core/modules/map core/labels/export core/labels/numbers core/labels/label-only-group core/filters/family core/conditions/form
+see: core/operators/statements core/operators/precedence core/operators/bindings core/patterns/literals core/patterns/flags core/patterns/sequence core/patterns/no-go-back core/patterns/quantifiers/braces core/modules/map core/labels/export core/labels/numbers core/labels/label-only-group core/filters/family core/conditions/form
 - A program: statements; `;` separates a result from the bindings before it and is optional between bindings; `#`
   comments to the end of the line; `:=` names a value; an effect is a call standing alone (`options.on(…)`,
   `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`),
@@ -3740,8 +3771,8 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
 - Labels: `[x = A]` labels, `=` the loosest labelling operator (`x = A` bare too); `->x` a symbol, `<-x` a
   reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern;
   a condition's default `(h = "x": S)` is the labelling `=` (h the label, `"x"` its stand-in text).
-- Patterns: `/…/` with trailing flags (`/abc/i`), `"…"` strings, `5` = `"5"` = `/5/`; `...` the sequence (`..` a
-  compile error), `&`, `|`; `^A`, `!^A` the lookahead; `+ * ?` and `{m,n}` only as quantifiers, `_` an unspecified
+- Patterns: `/…/` with trailing flags (`/abc/i`), `"…"` strings, `5` = `"5"` = `/5/`; `..` the sequence (`...` a
+  compile error; no spacing rule), `::` the no-go-back point (PCRE's `(*SKIP)`), `&`, `|`; `^A`, `!^A` the lookahead; `+ * ?` and `{m,n}` only as quantifiers, `_` an unspecified
   count; holes `${…}` only inside rx text; `range(lo, hi, step)`; arithmetic as calls, `math.add(…)` and its kin.
 - Reads: `$x` the text, `@x` the array (`@h[k]`), `$1` and `@1` a group number, `$0` the match so far; `(x: S)`
   the condition, `< <= > >=` its comparisons (no `==`); `( )` and `[ ]` group, and a comma inside either makes a
@@ -3765,6 +3796,8 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
      (core/labels/label-only-group).
   8. `_` alone is what the writer leaves out (a name, an argument, a count); a leading `_` on a label name, a rx
      group name included, makes it private or protected (core/labels/export): a rule on names, not syntax.
+  9. `.` member access and `..` the sequence, `:` the condition and `::` the no-go-back point: distinct tokens read
+     longest first, no spacing rule (his "we don't use whitespace in the grammar"); a dropped dot a known risk.
 - Refused for now, each error naming the spelling to use (conservative-first): core/diagnostics/errors.
 modes: n/a (no matching involved)
 
