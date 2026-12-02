@@ -7,9 +7,10 @@ report this file replaces is in git history (`git show c44649a69:docs/dev/lanes/
 
 ## STATE AT HANDOFF
 
-- **Last R-n applied: R-3** (`vlbbuild_rulings.md`: R-1 the sabotage range S3693-S3712 and
+- **Last R-n applied: R-4** (`vlbbuild_rulings.md`: R-1 the sabotage range S3693-S3712 and
   V7 is the manager's; R-2 merge and wire the vlbd27 cells; R-3 K167 for the held chain
-  cells and the refused-ceiling condition). Re-read at every checkpoint; nothing after R-3.
+  cells and the refused-ceiling condition; R-4 (by message, recorded here) the ceiling's slack
+  stays 24: 655). Re-read at every checkpoint; nothing after R-4.
 - **OWED: none** from this lane. Cloud runs dispatched as the last act (CLOUD RUNS
   below); their verdicts are the manager's to read.
 - **V7 (the D27 stage-0 author): chartered by the manager.** Per R-1 the branch lands
@@ -192,7 +193,7 @@ so). No EXPECTED value was changed.
     unbounded 43, contains-it 20, duplicated name 11, branch-reset unbuilt 7, the cap or
     ceiling 13, variable or consuming callout 5, K167 size 5, and missing group 3. **0
     previously accepted patterns are refused**, and 2 base refusals now compile (the
-    predicted acceptances). Ceiling 550 -> 745.
+    predicted acceptances). Ceiling 550 -> 655 (**R-4**, manager, 2026-12-02: 745 left 114 of slack where the old pin had 24 over base's 526; the script has no formula, so the pin is the measured 631 + 24).
 - **DISPUTED (7 perr cells; shape/offset tags only, so `make test` is green on them):**
   - R077 `(${v})(?<=\1)x` and R079 `(${v})(?<=(?1))x`: the cells say @5, pcrec says @6. Extract
     §2: "A lookbehind is refused (at the lookbehind's own offset)". The lookbehind opens at

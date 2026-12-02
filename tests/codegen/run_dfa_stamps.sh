@@ -804,8 +804,10 @@ echo "population: $npat distinct corpus patterns extracted (floor 2620; LC_ALL=C
 # stage-2 acceptances `(a)(?<=\1)x`, `(a|bc)(?<=\1)x`). Cause classes: unbounded
 # 43, contains-it 20, duplicated name 11, branch-reset unbuilt 7, the 255 cap /
 # 65535 ceiling 13, variable or consuming callout 5, emitted-code size cap (K167)
-# 5, missing group 3. Ceiling 745 keeps the ~1.18x headroom shape.
-[ "$nrefused" -le 745 ] || bad "[population] $nrefused patterns REFUSED (ceiling 745; 631 measured 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
+# 5, missing group 3. Ceiling 655 (manager ruling R-4): the measured 631 plus
+# the slack the old pin had over base's own count (550 - 526 = 24). There is
+# no formula; a wider ceiling would hide that many future regressions.
+[ "$nrefused" -le 655 ] || bad "[population] $nrefused patterns REFUSED (ceiling 655; 631 measured 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
 echo "artifacts : $ndfa DFA ($nempty of them the empty engine: body is one \`return 0\`), $nvm VM ($nvmhy of them hybrids that inline a DFA scan, $nvmhyempty of THOSE inlining an empty one; $nvmpl plain), $nrefused refused"
 echo "DFA artifacts     prefilter: $(dist "$WORKDIR/seen_pf")"
 echo "DFA artifacts     scan     : $(dist "$WORKDIR/seen_scan")"
