@@ -4,7 +4,9 @@
 
 Branch `lane/gfu2fix` (cut from `lane/gfu2` 473803f31); code commit `2558c92fe`, report commit on top. STATE: delivered, validation OWED (queued, below). Rulings file `docs/dev/lanes/gfu2fix_rulings.md` was empty at every re-read: last R-n applied = none. No plan item, no abi bump, no emitted byte moved by construction (the only code edits are trace output on stderr, an env-gated read, a by-name lookup returning the same object, and a loud trailing return). Nothing needed a design decision; no stop-rule trigger.
 
-OWED boxqueue jobs (owner gfu2fix, batch b202612021108011615638), each exits nonzero on red:
+OWED: none. The deliver file declares none; the queued gate jobs below are the manager's to read, no lane waits on them.
+
+Box queue jobs (owner gfu2fix, batch b202612021108011615638), each exits nonzero on red:
 - `200-gfu2fix-b202612021108011615638.strict`
 - `201-gfu2fix-b202612021108011615638.sweep1` emit_sweep `--ref f979cbfbd`, corpus plus the 77 witness lines (copied from gfu2's w.txt)
 - `202-gfu2fix-b202612021108011615638.sweep2` same with `--no-captures`
