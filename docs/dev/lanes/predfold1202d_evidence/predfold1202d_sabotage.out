@@ -1,0 +1,9 @@
+== PREDFOLD1202D_SABOTAGE=s1
+FAIL SUCC1202D: 37 differing, 1 undeclared, 0 declared but not seen (its reds: SUCC1202C, MODULE1202C, BLOCKS1202C)
+predfold1202d_model: 8 checks, 1 failed (SUCC1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s2
+FAIL PRINCIPLE1202D: ['no see: link at core/diagnostics/warnings']
+predfold1202d_model: 8 checks, 1 failed (PRINCIPLE1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s3
