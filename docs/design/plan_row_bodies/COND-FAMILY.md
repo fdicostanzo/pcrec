@@ -14848,3 +14848,15 @@ engine into set 1; (c) no switch in set 1. Example: with the switch off, `/(\w)\
 (4,8); FIND-ALL `aa abab xy` (0,2), (3,7)). His words, verbatim: "vm-switch-in-set-one: agree with lean"
 Class: RULING (a) + the default CONFIRMED (no longer a lean: VM not allowed by default). The manager's reading
 (1) of vm-scope (the VM engine for predicates is category 2) is thereby confirmed.
+
+### 2026-12-01 OWNER RULING — default-imports: (a) nothing is bare except `pcrec`
+tags: core/modules/default-set/members core/modules/default-set core/operators/statements
+Asked: which standard names, if any, are reached without `{*} := pcrec`. (a) nothing bare except `pcrec`: without the
+line a program writes `pcrec.some(...)`, `pcrec.options.on(...)`; (b) everything bare, as if every program began with
+the line, the user's definitions shadowing; (c) a small core bare (`options`, `warn`, `return`, `pcrec`), the rest by
+the line. Lean (a). Example (no matching involved): `/(?<h>\d+):${some(...)}/ & (h: <5)` with no import line: under
+(a) a compile error naming `some` and suggesting `{*} := pcrec` or `pcrec.some`. His words, verbatim: "default-imports:
+(a)"
+Class: RULING. Consequences (the manager's, as put): the documents state that every example assumes `{*} := pcrec`
+first; program examples print the line once; an unknown standard name's error suggests both spellings. `pcrec` is the
+one predeclared name (the reading of counting-family-home, now ruled by this answer).
