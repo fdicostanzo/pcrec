@@ -15069,3 +15069,23 @@ alone or over any surrounding text. Run (python3 -I re, hand translation, scratc
 `/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: stretch alone (domain {}): WHOLE holds on none of `x`, `3x` / SEARCHED `a7x x`
 none / FIND-ALL `a3x a7x x` [`3x`@1]; any surrounding text (domain 0-9): WHOLE `x` / SEARCHED `x`@2 / FIND-ALL [`3x`@1,
 `x`@6, `x`@8].
+
+### 2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec
+tags: core/modules/map core/modules/default-set core/modules/default-set/members core/modules/names lib/builtin/pattern lib/builtin/eval core/principles/namespace-at-reference
+His words, verbatim: "proposals: 1. not sure we covered this but namespace is a set of bindings. 2. somehow, a
+namespace binding can refer to other bindings. 3. if a binding ever refers to a pattern label, then it refers to that
+pattern label as if pattern(label) had been written around it. 4.  for eval and maybe others, we could stick them into
+sub namespaces like how rx is in its own namespace. i feel that eval is too controversial to have be a first level
+pcrec symbol. first level bindings from pcrec should be pretty commonly used. not sure what qualifies. even import and
+options might be in a sub binding like sys. i don't want to over organize but am concerned that the default from {*}
+:= pcrec will take in too much". Class: PROPOSALS (none a ruling). The manager's checks against the documents:
+(1) mostly stated: a module is a map (core/modules/map, his "Yes to all seven"), a program is a namespace of effects
+and bindings (core/operators/statements); "set" vs the map's written order (as a pattern it is the alternation in
+written order) is the one difference. (2) stated by namespace-at-reference (ruled 2026-11-18): a member's body
+resolves where it is written, so a module member refers to its siblings in its own module whatever imports it.
+(3) NEW: today a bare name outside a label slot is a BINDING, and a name that is only a label there is a compile
+error; `pattern(x)` is written explicitly (dollar-in-pattern, ruled). Run (python3 -I re, the spliced text) of what
+the proposal would give `/(?<x>\d+),/ ... x` = `(?:(?<x>\d+),)(?:\d+)`: WHOLE `12,345` True / SEARCHED `a,1 7,8`
+`7,8`@4 / FIND-ALL `1,2 x,3 45,6` [`1,2`@0, `45,6`@8]. To be asked (bare-label-pattern). (4) NEW: a first-level
+criterion for `pcrec` and sub-namespaces (`sys`: import, options, ...; eval kept out of `{*}`'s reach); to be asked
+(pcrec-first-level). Both queued after domain-context.
