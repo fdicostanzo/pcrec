@@ -140,6 +140,7 @@ modes: n/a (parked: not in the language)
 A pattern that is not backtracked into once it has matched, and how to spell it.
 see: core/patterns/atomic
 Trigger: "the start of a different discussion" (his words); raise it when the next revision is stable or when he asks.
+It has returned with domain-context, as a "don't go back" operator (his `:::` a placeholder); a question to come (the details entry).
 Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 

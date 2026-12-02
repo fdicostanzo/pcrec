@@ -475,6 +475,7 @@ slugs:
 rulings:
 - 2026-11-17 (class: RULING; the spelling OPEN) "branch-scope: yes. I like that. Also, that makes me like 9:30 choice from yesterday more as well because if we have atomic, you can get the alternative I mentioned. I don't like your spelling for atomic as it opens a bunch of questions about rx grammar in predicate language but I don't know what it should be." (record: "2026-11-17 OWNER RULING — branch-scope: reading (ii); atomic wanted, its spelling OPEN (Frank, to session 138, box clock about 11:35)")
 - 2026-11-17 (class: OWNER; RULED part (1), IDEA part (3)) "Atomic as used by say atomic() would provide pcre behavior. We might have other forms like A :: B which might be a concatenation which says match A then B but don't go back into A" (record: "2026-11-17 OWNER on atomic-search")
+- 2026-12-02 (class: DISCUSSION) "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)" (record: "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"); domain-context not answered there ("finding the x is right" read by the manager as leaning (b), since ruled (b)); the "don't go back" operator is an IDEA, his `:::` a placeholder: parked/ideas/atomic, a question to come (no-go-back)
 rejected:
 readings:
 evidence:
@@ -505,6 +506,11 @@ history:
     only). So the discussion has THREE things to name, all regex notions: an atomic group, a no-re-entry sequence,
     and a skip-past-on-reject verb.
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
+- 2026-12-02 (lane predfold1202e; record "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"): THE IDEA HAS RETURNED, a question to come (no-go-back; nothing ruled, no meaning changed). His words: "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)". His `:::` is a placeholder. The record's run, re-run by the lane (libpcre2 through pcre2h; `(h ?: <5)` under domain-context (b) written as the regex conditional `(?(<h>)(?<=[0-4]x)|)` after `/(?:(?<=a)(?<h>\d))?x/`; WHOLE `x` / SEARCHED `a7x x` / FIND-ALL `a3x a7x x`; docs/dev/lanes/predfold1202e_evidence/predfold1202e_model.py HISTORY1202E):
+  - as written: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8]
+  - possessive `?+`: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8] (the `x`@2 is a new START, not a backtrack)
+  - `(*SKIP)` after `x`: WHOLE `x` HOLDS / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8]
+  - `(*COMMIT)` after `x`: WHOLE `x` HOLDS / SEARCHED FAILS / FIND-ALL [`3x`@1]
 
 ## parked/ideas/capability-optins — Capability opt-ins declared in the source
 slugs: 

@@ -1783,9 +1783,9 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
   h's domain in S (`"0"` for `<5` on `/(?<h>\d)?x/`); with none it never holds, `pcrec.test.never` (the line "No value
   of the group in the set"). Joint, value: core/conditions/form/optional-edges; a group question takes no entry (lib/counting/some).
 - Ruled (absent-domain): the DOMAIN is the values the label holds in some match of the pattern, conditions excluded,
-  not its group read alone (which pattern: core/conditions/form/optional-general); the manager's reading: a label of
-  several groups, the values it holds at the read; a label no match can set has none. So a group narrowed by its
-  context answers as its plain spelling (the lines "A group narrowed by its context", "The same labels, spelled plainly").
+  not its group read alone (which pattern, with what text around: core/conditions/form/optional-general); the manager's
+  reading: a label of several groups, the values it holds at the read; a label no match can set has none. So a group
+  narrowed by its context answers as its plain spelling (the lines "A group narrowed by its context", "The same labels, spelled plainly").
 - Each entry is its own witness (the manager's reading, from "Two tests may give one label different defaults"): the
   lines "Two entries" and "One entry"; inside one entry, one value (core/conditions/form/optional-edges).
 - `h+`, `h*` and `(a?, b)` are compile errors (the manager's reading (b)); `?:` is one token: a postfix `?` on a value
@@ -1863,6 +1863,10 @@ see: core/conditions/form/value-left core/conditions/form/optional-edges core/co
   manager's thought (b) on optional-place).
 - "Any value their group could match" (the general form as first put) is the label's DOMAIN, ruled (absent-domain):
   the values it holds in some match of the pattern, conditions excluded (core/conditions/form/optional-entry).
+  Ruled (domain-context): a match with any surrounding text, never the stretch alone, so a lookaround reaching outside
+  the stretch may see text there; one domain for every mode, decided once at compile time (the line "A lookbehind
+  outside the stretch"). The manager's reading: where no surrounding text lets a match set the label, the domain is
+  empty and the entry never holds (the line "No text lets the label be set").
 - The pattern is the DOMAIN PATTERN: the final pattern of the definition holding the condition (core/model/modes'
   sense, conditions included) with its conditions removed, every `&` pattern operand, `~` and lookaround applied
   (the manager's reading, told to him, from his "applying a lookaround over a pattern to get the final pattern.
@@ -1882,6 +1886,8 @@ A second `&` operand: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` 
 A `~` operand: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?<h>\d)?x/ & ~/[0-4]x/ & (h ?: <5)`, `pcrec.test.never`)
 A narrowing written as a condition: WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h ?: >4) & (h ?: <5)`)
 A label at two depths: WHOLE `3` FAILS, `3,7` FAILS / SEARCHED `3,7 4` FAILS / FIND-ALL `3 3,7` [] (`/(?<h>[0-4])(?:,(?<h>[5-9]))*/ & (h ?: <5)`: only `5` to `9` reach the read; `pcrec.test.never`)
+A lookbehind outside the stretch: WHOLE `x` HOLDS, `3x` FAILS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: h holds `0` to `9` where an `a` precedes the stretch; over the stretch alone it would hold none)
+No text lets the label be set: WHOLE `x` FAILS, `3x` FAILS / SEARCHED `a7x x` FAILS / FIND-ALL `a3x a7x x` [] (`/\b(?:(?<=a)(?<h>\d))?x\b/ & (h ?: <5)`: the domain is empty, the manager's reading; `pcrec.test.never`)
 
 ### A record inside a group question   [core/conditions/form/record-in-some]   reading 2026-11-25
 No record stands inside a group question: a call takes one array and a set, so "some h is 5 and some m is 3" is two calls, `some(@h, "5") & some(@m, "3")`.
