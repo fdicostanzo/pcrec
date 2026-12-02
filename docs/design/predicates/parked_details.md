@@ -3,6 +3,10 @@
 One entry per tag of `parked.md`, in the same order. `history:` names the ideas-file item (the
 source, the sketch and the trigger are there).
 
+SPELLINGS (review r141 C22): spellings in `readings:`, `rejected:` and `history:` are those of their date (the
+2026-12-01 respell left the details files as the record of runs); the current spelling is the base piece's; the map
+is core/spellings/syntax-summary. A reading a later ruling contradicts is marked SUPERSEDED where found.
+
 ## parked/ideas/first-rest — First/rest binding with recursion
 slugs: first-rest
 rulings:
@@ -79,6 +83,7 @@ history:
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 - 2026-11-19 (lane preddoc5, review r59 EXAMPLE-2): the base piece says `all` is retired and the mark is out.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; records "2026-11-23 OWNER RULING — optional-label: yes (`(h?: S)` holds when h is absent or in S); and a FLAG: is it a special form or the general case of an expression left of `:`", "2026-11-23 OWNER, on optional-place: "Before the colon"; and a proposal: an alternative operator to the colon, `:` and `?:`"): the sentence "there is no optional mark" corrected: the optional entry `?:` (core/conditions/form/optional-entry) is in the language; the mark "Drop-mark: yes" dropped was the per-part `((h, m?): R)`.
+- 2026-12-01 (lane predfix141, review r141 C26): review r117 item 23 (default-is-alternation, a default of several strings) was RULED "Parked": it stays here, this piece, as r117 proposed ("leave parked; mention when its trigger fires"); the trace the r117 fold left out.
 
 ## parked/ideas/unset-member — An "unset" member in a value set
 slugs: 
@@ -932,7 +937,7 @@ rulings:
 - 2026-11-23 (class: REMARK) "With proper ?: spelling And different semantics for repeat holes...lol" (record: "2026-11-23 OWNER, on his own repeat sketch: "With proper ?: spelling And different semantics for repeat holes...lol""); the spelling note.
 rejected:
 readings:
-- (the manager's, on the sketch) the language has the test (`@assert.some`) but no expression that chooses on it — UNTESTED (nothing to run).
+- (the manager's, on the sketch) the language has the test (`@assert.some`, SUPERSEDED: now `assert.nonempty`, `@` effects gone, review r141 C22) but no expression that chooses on it — UNTESTED (nothing to run).
 evidence:
 history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): a new parked piece, at repeat-head's direction: "a compile-time conditional in an expression stays an idea (to park, with the trigger \"the first default or body that cannot be written without it\"; its `?` `:` spelling meets the optional entry operator: the spellings review)".

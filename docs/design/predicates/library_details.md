@@ -3,6 +3,10 @@
 One entry per tag of `library.md`, in the same order (fields as in `core_details.md`). The record
 is `docs/design/plan_row_bodies/COND-FAMILY.md`; a skeleton entry's source is `predicates_draft.md` revision 29.1.
 
+SPELLINGS (review r141 C22): spellings in `readings:`, `rejected:` and `history:` are those of their date (the
+2026-12-01 respell left the details files as the record of runs); the current spelling is the base piece's; the map
+is core/spellings/syntax-summary. A reading a later ruling contradicts is marked SUPERSEDED where found.
+
 ## lib/convention/argument-labels — An argument's labels pass on at its spot
 slugs: wrapper-export transform-export
 rulings:
@@ -172,7 +176,7 @@ rejected:
 readings:
 - the built-in `pattern($x)`, the group's static pattern, PURE although it mentions a label; union of duplicate definitions; flags as compiled in place; inner named groups as fields; "not self-contained" an error — the manager's leaning in the record's 2026-11-14 00:10 notes (his question: how to get the group's PATTERN without its match); LEAN in the draft (§13 O48), OUT of phase 1 (the draft's census, CF:889).
 - `/(?<x>\d+),${pattern($x)}/` is `(?<x>\d+),(?:\d+)`: WHOLE `12,345` HOLDS / SEARCHED `1,2`@1 / FIND-ALL [`1,22`@0, `3,4`@5] — SUPPORTED (preddoc4 PART PT; sabotage s12, the backreference, caught).
-- for a part label `[x = A]` (no group in rx text) `pattern($x)` is A's pattern (review r77 FIXIND-8) — UNTESTED (a reading).
+- for a part label `[x = A]` (no group in rx text) `pattern($x)` is A's pattern (review r77 FIXIND-8) — SUPERSEDED by dollar-in-pattern (`pattern(x)`; `pattern($x)` a compile error naming it; the part-label reading stands as `pattern(x)`, review r141 C22).
 - (review r84 A6 (4), a reading of the piece's own sentence "the flags in force where the group is written come along") they come along over an explicit flag at the hole: `/(?i)(?<x>ab),(?-i)${pattern($x)}/` holds on `ab,AB` — SUPPORTED as run (docs/dev/lanes/predfix84_evidence/ predfix84_model.py PATFLAGS, the line "Under another flag").
 - placed as any placed pattern (inline flags at the group its own, an explicit flag at the hole reaching its other edges) — the manager's alignment with core/holes/flags (review r117 item 20 pattern-reuse-flags, DOC); RUN (docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201, the line "No flag at the group": `ab,AB` HOLDS, where the reading before it gave FAILS).
 evidence: docs/dev/lanes/preddoc4_evidence/ PART PT.
@@ -889,7 +893,7 @@ readings:
 - the printed line under the settings reading — the SAME answers as under the passes (one setting per pass, none outside the loop): `WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8] (`/(?:(?<d>\d),)+/ & some((d: "7"))`)` — SUPPORTED (predarr CHANGED; sabotage s12, the last setting only, caught).
 - `some` is native to the language: it walks a pass table no body can reach (review r59 PLACE-3) — the lane's reading under R-1 (`defined: native`); since array-vs-passes it walks a name's array of settings, still native.
 - a group question over a body that places its argument twice reads both settings (`twice(A) & some(@A.d, <5)`) — SUPPORTED, RUN (docs/dev/lanes/predfold1132_evidence/ predfold1132_model.py RULE1132; core/labels/paths/binding-prefix, the line "Counted where set, the group question").
-- `some(@d, S)` is `!occurs.none(@d, S)` — SUPPORTED, RUN (docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201, every printed line of some, both spellings, all modes).
+- `some(@d, S)` is `!occurs.none(@d, S)` (written by lane predfold1201 in a spelling counting-family-home dropped: `none` is gone, `!some(@d, S)`; review r141 C22) — SUPPORTED, RUN (docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201, every printed line of some, both spellings, all modes).
 evidence: docs/dev/lanes/preddoc4_evidence/ PART SO (its "every pass" wording superseded by array-vs-passes; the line's answers stand); docs/dev/lanes/predarr_evidence/ CHANGED, EMPTY; the draft §4.3, R.4.
 history:
 - 2026-11-19 (lane preddoc4): a new piece: ruled pieces used `some` with no piece (review r59 PRIMITIVES-MISSING, READ-6).

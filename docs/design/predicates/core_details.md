@@ -7,6 +7,10 @@ rulings); the frozen source of every skeleton piece is `docs/design/predicates_d
 draft", by its section). Evidence directories are under `docs/dev/lanes/`; "PART X of predspecNN" is a block of
 that lane's committed `predspecNN_model.out`. The pilot's own runs are `preddoc1_evidence/` (PART EX, R1-R12, LT).
 
+SPELLINGS (review r141 C22): spellings in `readings:`, `rejected:` and `history:` are those of their date (the
+2026-12-01 respell left the details files as the record of runs); the current spelling is the base piece's; the map
+is core/spellings/syntax-summary. A reading a later ruling contradicts is marked SUPERSEDED where found.
+
 shared: when-peek other-holes binding-as-label count-unspecified label-doors spot-read-name call-forms repeat-head shorthand-is-callers list-is-label path-rules bang-split
 
 ## core/principles/regex-default — Regex behaviour wins
@@ -213,6 +217,7 @@ evidence: none (a stated goal).
 history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): a new piece, the GOAL folded as a candidate principle in his words, marked stated-not-ruled, as the GOAL entry asks ("a candidate principle for core/principles at the next fold").
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a pointer to lib/builtin/options/restrictions.
+- 2026-12-01 (lane predfix141, review r141 C26): the broken sentence "restrictions allow / asked for" (a phase-1 edit) repaired; no meaning moved.
 
 ## core/principles/left-decides — The left side decides
 slugs: join-order
@@ -1307,7 +1312,7 @@ readings:
 - `h[k]` past the array's end is an absent value: a test on it fails, NOT of it holds (review r77 MODES-8) — SUPPORTED as a run of the reading (predfix77 ARRORDER: `/(?:(?<h>\d)?;)+/ & NOT (h[2]: "5")` WHOLE against a direct count, 0 of 781 texts differ); the error reading has no line.
 - a `$` read inside a group question's set reads the label as it stands where written (core/values/reads), the last pass's (review r77 MODES-10) — SUPPORTED as a run of the reading (predfix77 ARRORDER, the line "A read inside"); the promise "can be allowed later without changing an answer" is narrowed to JOINT entries, since a later pairing by item would change that line (`11,23,` would hold).
 - the record inside a group question parting from its joint form: now the open core/conditions/form/record-in-some (review r77 A9).
-- (c) of array-in-piece: the ruling covers `some`, `count`, `occurs` and the index `h[k]` alike — SUPPORTED as a run of the reading for `some` and `h[k]` (predfix77 ARRREAD: `(h[1]: "7")` bound first against `\d;7(?:;\d)*`, in place against `7(?:;\d)*`, 0 / 0 / 0); `count` and `occurs` follow by the same array (not run).
+- (c) of array-in-piece: the ruling covers `some`, `count`, `occurs` and the index `h[k]` alike — SUPERSEDED for the index by index-by-kind (a label's settings are indexed `@h[k]`; bare `h[2]` a compile error naming `@h[2]`) and for `occurs` by counting-family-home (review r141 C22); was SUPPORTED as a run of the reading for `some` and `h[k]` (predfix77 ARRREAD: `(h[1]: "7")` bound first against `\d;7(?:;\d)*`, in place against `7(?:;\d)*`, 0 / 0 / 0); `count` and `occurs` follow by the same array (not run).
 - (d) of array-in-piece (review r77 A2): a group question written in an `&` operand inside ONE definition reads the settings visible in that definition at that point; with his "or A SEQ /B definition/", in place in an `&` operand the array holds both sides' settings — SUPPORTED as a run of the reading (predfix77 ARRREAD: the line "In an `&` operand, one definition" against `(?:7|\d(?:;\d)*;7)(?:;\d)*`; the rival, the operand's own stretch only, against `\d(?:;\d)*;7(?:;\d)*`, both 0 / 0 / 0; sabotage s3 caught); not separately ruled. A plain read of a name both sides surface stays the ambiguous reference (core/labels/flow), untouched by his words.
 - (a) a condition as the argument is a compile error naming the array form — SUPPORTED as a refusal (ERRSWEEP11).
 - (c) the set may read a label as it stands (`some(@h, $m)`) — SUPPORTED (SWEEP11: the line "A read inside").
@@ -2861,7 +2866,7 @@ rulings:
 - 2026-11-17 "and its more than two kinds. the kinds are all the various places it can be inserted" (record: "2026-11-17 OWNER RULING — two kinds of hole; illegal combinations are removed")
 - 2026-11-18 "Name-hole: this is why each target area of the hole is a different thing with its own rules." (record: "2026-11-18 OWNER RULING — name-hole: an array in a group-name hole is a compile error")
 - 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
-- 2026-12-01 "forgotten-semicolon- warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
+- 2026-12-01 "forgotten-semicolon-warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
 rejected:
 - `${}` as a string insert — by owner ruling — "it is a context aware rx insert".
 - "two kinds of hole" (pattern / value) — by owner ruling — the addendum: as many kinds as positions.
@@ -3175,7 +3180,7 @@ history:
 - 2026-11-19 (lane preddoc4): a new sub-piece: the base pointed a reader at the frozen draft for the current rule (review r59 READ-9).
 
 ## core/holes/flags — Flags at a hole
-slugs: hole-flags flags-propagate flags-scope weak-meets-weak case-free-class-mark paren-caret-mark
+slugs: hole-flags flags-propagate flags-scope weak-meets-weak case-free-class-mark paren-caret-mark explicit-case-category
 rulings:
 - 2026-11-18 "hole-flags: i have heard you say both that the ${} gets the flags in force and also that a hole has its own flags. i agree with your interpretation of flags and holes. a hole takes the flags in force at the hole. each regex literal has its own flags. do the flags propagate down though? /(?i)${/blah/}/ is blah case insensitive?" (record: "2026-11-18 OWNER RULING — hole-flags: a hole takes the flags in force at the hole; each regex literal has its own flags; and his question, do flags propagate down"); NARROWED by hole-flags' "yes to all" (2026-11-22, the item below): a hole takes only an explicit `i` or `-i` in force at it, not `m`, `s` or a weak `i` (review r84 C1, C6: the slug hole-flags names two rulings, told apart by their dates).
 - 2026-11-18 "flags-propagate: yes" (record: "2026-11-18 OWNER RULING — flags-propagate: yes"); NARROWED by hole-flags (2026-11-22): what propagates down is an explicit `i` or `-i` only (review r84 C6).
@@ -3228,6 +3233,7 @@ history:
 - 2026-11-30 (lane predfix116, review r116 F-8, F-6; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "What is inserted in a hole starts from its own file's defaults; only an explicit `i` or `-i` in force at the hole is inherited, replacing them; `m`, `s`, `x`, `xx`, `n`, `U` are not." | "are those its literals are resolved under, and the explicit `i` or `-i` at the hole is what reaches that pattern."
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): the case marks stated in one bullet (case-free-class-mark, paren-caret-mark, and-edge-mark, explicit-case-category).
 - 2026-12-01 (lane predfix141, review r141 C13): the explicit flag reaching `weak` edges marked the manager's reading (r122, routed from main); `-i` over a result marked open (minus-i-over-result, NOT ruled).
+- 2026-12-01 (lane predfix141, review r141 C26): `slugs:` gains explicit-case-category (its rulings item was already here).
 ## core/holes/flags/in-filter — Flags of an `&` inside a hole
 slugs: flags-in-filter flags-before-and flags-warning and-edge-mark
 rulings:
@@ -3562,6 +3568,7 @@ history:
 - 2026-11-27 (lane predfold1125, R-5 alone-as-middle): its line `[ab = B | A] & (ab.l: <20)` skipped through a part used alone, now a compile error; re-spelled with written labels (`b`, `a`), which rule 4 still skips, its answers unchanged (predfold1125_model.py SWEEP11, RESPELL11).
 - 2026-11-27 (lane predfix111, review r111 F16, the manager's dispositions): row 3's ground is a reading (bang-split rules no binding strength); the `@` clause names group questions and `capture(@x)`.
 - 2026-11-28 (lane predfold1129, label-names-gate; record "2026-11-28 OWNER RULING — label-names-gate"): the line "The label set beside `|`" had A and B as bindings under `b` and `a`; re-spelled with the text in place, answers equal, run.
+- 2026-12-01 (lane predfix141, review r141 C26): the `#` line corrected (inside a hole in a literal `#` is the language's comment); a blank after a prefix mark stated as layout (`<5` and `< 5` both printed; the manager's reading).
 
 ## core/operators/bindings — Bindings and macros
 slugs:
@@ -3818,7 +3825,7 @@ readings:
 - `@n` reads every setting visible where the CALL is written — SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py RULE1131: anysmall over `d` set twice, the record's run)
 - open cell, `$n` in a body's value hole (`E(=n) := /,${$n}/`, `[d = /\d/] SEQ E(d)`): a read, or a placing that line 5 forbids — UNDECIDED by any sentence; the read reading's answers RUN (docs/dev/lanes/predfix115_evidence/ predfix115_model.py READINGS115: WHOLE `3,3` HOLDS, `3,4` FAILS; review r115 GRID-4) (trigger: the first library body that inserts a reference's text into its pattern).
 - `$n` in a condition reads a reference as any label (line 8): the line "Read with `$`", `small2(=n) := ($n: < 5)` — SUPPORTED as run (predfix115_model.py RULE115, SWEEP115).
-- a list reference `=(=year)` over a label lacking `year` is the error at the call already printed — SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py ERRSWEEP1131: "A missing label")
+- a list reference `=(=year)` over a label lacking `year` is the error at the call already printed — SUPERSEDED by parentheses-transparent (no reference lists; `<-date` and a missing `date.year`, review r141 C22); was SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py ERRSWEEP1131: "A missing label")
 evidence: docs/dev/lanes/predbang_evidence/ paramref.py; docs/dev/lanes/predfold1128_evidence/ predfold1128_model.py REF128, SWEEP128, ERRSWEEP128.
 history:
 - 2026-11-27 (lane predfold1128): a new ruled piece.
@@ -3966,7 +3973,7 @@ rulings:
 - 2026-12-01 "unused-definition-error: an error. Otherwise it might be kept around presuming it works and error later. The error check should be on program definitions and libraries loaded." (record: "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked"); his question on the whole library vs referenced components is a LEAN, the whole library.
 - 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
 - 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
-- 2026-12-01 "forgotten-semicolon- warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
+- 2026-12-01 "forgotten-semicolon-warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
 - 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 - 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
 rejected:
@@ -4076,7 +4083,7 @@ readings:
 - a bare `=` not first is a compile error (the manager's) — UNTESTED.
 - "all symbols" = the public members (the manager's) — UNTESTED.
 - a later library name can start a warning in a `(=)` program; the 2026-11-14 lean accepts that shape ("a later library member of the same name breaks the build, never silently rebinds") — UNTESTED.
-- the default set is `(=) := import(<the default module>)` (the manager's) — see core/modules/default-set.
+- the default set is `(=) := import(<the default module>)` (the manager's) — SUPERSEDED by counting-family-home (`{*} := pcrec`, review r141 C22); see core/modules/default-set.
 - with `(=)` a reader cannot tell from the file alone whether a bare name is a label or an import (the manager's, "Told to him as the cost of the form, not an objection") — UNTESTED (no matching involved).
 evidence:
 history:
@@ -4425,6 +4432,7 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F20, the manager's dispositions): names the seven escapes of string-literals line 3.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the LABEL PARAMETER row became the SYMBOL row (`_=` the manager's spelling of his `B(_)`) and a LABEL REFERENCE row was added.
 - 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-9): a row for the ruled forms the table lacked (comparisons, `range`, `math.*`, `pattern(x)`, `return`, `;`, `#`); core.md's header legend no longer says every spelling is a placeholder. The one-table general form (a "ruled" column, the summary its projection) is not built: PLAN.
+- 2026-12-01 (lane predfix141, review r141 C26): the `->_` row said "the manager's"; the spelling was ruled with one-equals (its row "declining").
 
 ## core/spellings/syntax-summary — Syntax summary
 slugs: statement-end ellipsis-sequence program-comments

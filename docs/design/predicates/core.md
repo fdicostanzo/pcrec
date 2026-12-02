@@ -105,7 +105,7 @@ No rule of one hole position carries to another by default.
 - His standing request with it: each feature discussed carries its DFA category, "yes dfa, no not dfa under any
   circumstances, and maybe under certain circumstances with a weight between the two ends for the maybe."
 - The mechanism already in the documents (the manager's reading): an element needing more than the program's restrictions allow
-  asked for is a compile error naming it, never a silent lift (lib/builtin/import); so the goal is a requirement on
+  is a compile error naming it, never a silent lift (lib/builtin/import); so the goal is a requirement on
   the build, the lookarounds `when` uses compiled into the automaton.
 - The categories as told to him for the negation, complement and lookahead forms: core/filters/family.
 - How a program says otherwise: a restriction, an option (lib/builtin/options/restrictions).
@@ -2840,7 +2840,9 @@ needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/va
 - The prefix forms take ONE atom: `!^A ... C` is `(!^A) ... C`, `~A & B` is `(~A) & B`, `!some(@d, S) & P` is
   `(!some(@d, S)) & P`; `@d` marks an array where a group question or the capture request takes one
   (`some(@d, S)`, `capture(@x)`, lib/structural/capture) (readings).
-- `#` starts a comment to the end of the line outside strings and literals (core/operators/statements).
+- `#` starts a comment to the end of the line at the language level, a hole inside a literal included; inside a
+  string it is a character, inside rx text PCRE's (core/operators/statements).
+- A blank after a prefix mark is layout: `< 5` is `<5`, `! A` is `!A` (the manager's reading).
 - A string runs from its quote to the same quote on its line (core/patterns/strings); nothing inside it is an operator.
 - Inside `/…/` none of this applies: rx text has PCRE's meaning, a hole `${…}` excepted.
 WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, `2`@3, `2`@6] (`"x" ... "1" | "2"` is `(?:x1)|2`)
@@ -3589,7 +3591,7 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the BINDING LIST left of `:=` (`{l := left, right}`, ruled), `{*}`, the unusable name `_`; a positional binding `{a, b} := X` | core/modules/binding-list, core/modules/call-shorthand, core/modules/all-symbols, core/modules/leave-out, core/modules/positional |
 | the EXPORT LIST on a part label (`[{year} = isodate]`, ruled) | core/labels/export/export-list |
 | the LABEL SET `[a = A]` and `=` the loosest labelling operator (ruled); `{a, b, c}`; `@A[k]` | core/operators/precedence, core/labels/paths |
-| the SYMBOL (`->x` in a head and at a call, ruled; `->_` to decline, the manager's for his `B(_)`; `l := ->ts` by name) | core/operators/bindings/label-variables, core/operators/bindings/label-omitted, core/operators/bindings/label-default |
+| the SYMBOL (`->x` in a head and at a call, ruled; `->_` to decline, ruled with one-equals, for his `B(_)`; `l := ->ts` by name) | core/operators/bindings/label-variables, core/operators/bindings/label-omitted, core/operators/bindings/label-default |
 | the LABEL REFERENCE (`<-date` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
 | the CAPTURE REQUEST (`capture("name")`); its array form (not stated: a placeholder in lib/structural/capture/add-on) | lib/structural/capture, lib/structural/capture/add-on |
 | the OPTIONAL ENTRY operator (`?:`, his lean) | core/conditions/form/optional-entry |
