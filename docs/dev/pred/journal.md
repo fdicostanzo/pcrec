@@ -1710,3 +1710,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
 2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
 2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.
+2026-12-02 main merged P-81 (ef30dacf0, pushed); branch synced; wake.md rewritten at a natural pause.

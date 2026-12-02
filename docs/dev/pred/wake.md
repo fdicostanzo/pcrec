@@ -1,57 +1,53 @@
 # Predicate-language manager: wake-up brief
 
-Rewritten 2026-12-01, at a PAUSE of the twelfth session (the owner went afk). NOTHING IS IN FLIGHT on the
-predicate side: no lane, no round, no cron. Committed docs win on any disagreement.
+Rewritten 2026-12-02 (evening), thirteenth session. NOTHING IS IN FLIGHT on the predicate side: no lane, no round,
+no cron. Committed docs win on any disagreement.
 
 ## State
 
-- Branch `lane/pred-rev28` (worktree `worktrees/pred`); plan-lint, doc-lint, pred_doc_lint green.
-- MAIN merged through P-48 (pushed 2d5053bca) and P-52 locally; it will merge the rest when its r120 closes.
-- Main is designing the shared graph form: `docs/design/graph_form_arch.md` (lane/graphform-arch), its round r120;
-  my predicate-needs review r121 is filed and delivered as P-55 (F1 closure must keep per-edge case marks, own flag
-  survives; F3 a node's ORIGIN decides its evaluation point; F5 withdraws main's when-means-scope; F11 rewords
-  vm-fallback-per-front-end). Main rules F1/F3/F5/F11 with r120. Owner questions from the note come through main.
-- Standing direction (owner 2026-11-30): review every main design of a shared block for predicate needs before
-  main rules it (memory pcrec-pred-reviews-main-designs; P-53; main agreed and recorded it on [GRAPH-FORM]).
-- Build ownership: shared blocks = I specify needs, main builds and ORDERS, integrating into existing code as it
-  goes (D193 add. 6 on main); predicate-particular blocks may be built by a predicate lane after a build go.
+- Branch `lane/pred-rev28` (worktree `worktrees/pred`), synced with main after main merged P-81 (ef30dacf0, pushed).
+  plan-lint, doc-lint, pred_doc_lint green. Chain head: docs/dev/lanes/predfix150_evidence/predfix150_model.py
+  ("16 checks, 0 failed"); chain models pin their record range at an END entry (r150 EVIDENCE-1).
+- Delivered today: P-79 (graph-form source-origin need; main carried it into [GRAPH-FORM]), P-80, P-81. Reviews
+  r148, r149, r150 filed. Main prunes lanes predfold1202c..g, predfix148..150.
 
-## Ruled 2026-11-30 / 12-01 (the record wins)
+## Ruled 2026-12-02 (the record wins; COND-FAMILY.md)
 
-one-scope-rule; case-flag-by-spelling; graph-form-order (steps 1+2 done: findings doc + spikes, P-48);
-first-set-test (building blocks, dependency phases); first-build-engine (b) (tag registers, label tests in the
-product, the lookahead in the product in set 1; size policy a set-1 question; the VM an opt-in);
-explicit-case-category = category 2; zero-in-set-one = set 1; who-orders-shared = confirm; effects-capture-category
-= set 1 (plain request; the array request under construction). Observation (12-01): predictability, "i blame the
-bizarre case insensitivity semantics"; my direction for category 2: case-folding a result spelled `any_case(...)`,
-`(?i)` purely PCRE's on regex text (told as a direction, not asked).
+absent-domain (a) (the values the label holds in the DOMAIN PATTERN: the definition's final pattern with its
+conditions removed, control constructs kept); domain-context (b) (over any surrounding text, one domain for every
+mode); source-terms-diagnostics (every diagnostic speaks the source; origins survive rewrites, main's block);
+zero-count-accept (main's side, M-6: a `{0}` section vanishes before the lookbehind bound check);
+no-go-back (`::` = PCRE's (*SKIP)); point-scope CONFINED (to the operand written in, `|` alternatives included: the
+manager's reading, told); sequence-mark (`..` the sequence, `...` an error, no spacing rule, dropped-dot slip a known
+risk); colon-lexing (`x?::y`; extra-colon slip to the warning; a leading `::` an error); pcrec-first-level (short
+first level; `sys` = import/export/options/warn/eval; families date/json/file/text; eval only under
+`sys.options.on("eval")`). Settled by the manager: math/assert/json/eval into `pcrec` (then by first-level).
+Ideas parked: absent-set (general form of an absent part), skip-over (a search-level "step over X").
 
-## NOT FOLDED (the next fold)
+## Question queue (one per turn; /q)
 
-- Into docs/design/predicates/: one-scope-rule, case-flag-by-spelling, r117's DOC items; file r117 (draft scratch
-  crit-predconsist/review.md).
-- Into building_blocks.md: explicit-case-category (cat 2), zero-in-set-one (match-so-far-zero to cat 1; the waived
-  pair becomes an edge), effects-capture-category (effects-capture to cat 1, the array request split out to cat 2),
-  who-orders-shared (confirmed). One fold lane can do both documents.
+1. rx-skip-scope: does confined bind a `(*SKIP)` written inside rx text (`/"[^"]*"(*SKIP)(*FAIL)|\w+/` gives PCRE's
+   [`say`, `now`] alone, every word as a `|` operand)? predfix150's report lists the contradictions.
+2. bare-label-pattern (his proposal 3: a bare label in a binding position read as `pattern(label)`; paths already
+   place the part, ruled 2026-11-28).
+3. namespace-construction (sub-namespaces: a file imported and re-exported with `export("rx")` now; an inline
+   namespace literal with `:=` entries later).
+Deferred by their own triggers: tuple-parts, zero-bound-alone, restriction-limit-spelling, the explicit-default
+spelling inside a computed value (spellings pass).
 
-## Question queue (one per turn)
+## For the next fold
 
-1. CLEAR TO ASK (main ruled r120, filed docs/dev/reviews/2026-11-30-r120-graph_form.md, pushed 8a0e410fc;
-   revision lane graphform-arch2 applying r120+r121): ROUTED TO ME: unused-definition-error (main's Q3); Q4's cap half
-   folds into size-policy; Q5 dropped. vm-scope ANSWERED 2026-12-01 (wide; specified by the program; default a lean); was: (did "the VM an opt-in" mean only the span checker, or the VM engine itself;
-   combine with main's vm-fallback-per-front-end as reworded by r121 F11); size-policy (set 1).
-2. and-edge-mark (now with r121's two-character witness `/(?i)${/ab/ & /(?-i)a./}/` on `AB`; category 2 now).
-3. r117's list; widened-labels; look-label-past-stretch; the right side's labels one pass or two.
-4. Main's own questions 1-2 (lookaround-pause-lift, compare-means) are MAIN's to ask; unused-definition-error is now mine (item 1).
+r150 RULING-9 (doc nit: "the label's domain" at first use; "domain" also names the number domain).
 
 ## Housekeeping
 
-- worktree `predref` has uncommitted changes (old): mine to resolve; look before touching.
-- Worktrees predblocks1, predfix119 for main to prune after its merge.
-- r114 F21 (no blank line inside a bullet lint clause) returned to me: pred_doc_lint code.
+- worktree `predref` has old uncommitted changes: mine to resolve; look before touching.
+- r114 F21 (no blank line inside a bullet lint clause): pred_doc_lint code, a scripts lane (main's).
 
-## Lessons
+## Lessons (this session)
 
-- A lane brief's ruling summary must quote the asked statement; my FREEZE-1 wording would have made a cycle.
-- Run the plain-regex spelling before telling him a case answer (did so for hole-flags and quoted).
-- Say "proposal" not "ruling" for words he did not give as an answer (P-51 nit).
+- Re-run the premise test MYSELF at a lane's cut commit before launching; my own record appends broke one premise.
+- A record entry I append after a lane's cut is out of its range: say so in its rulings file at once.
+- Never tell the owner a property I have not run on a pool ("WHOLE never changes" was false).
+- libpcre2 runs on backtracking-control questions: compile with no-auto-possess and no-start-optimize.
+- Never SendMessage a stopped lane unless I want it resumed (it was wanted once today: predfold1202d).
