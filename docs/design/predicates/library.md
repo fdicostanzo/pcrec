@@ -7,8 +7,9 @@ the syntax and meaning that is not a name and refers here as needed. Ideas not i
 Details per tag: `library_details.md`. Every name is a placeholder spelling. Names an example program binds with
 `:=` (`isodate`, `leap`, `tagged`, ...) are examples, not provided names, and have no piece. The WORKED EXAMPLES are
 the acceptance cases of the frozen draft (`docs/design/predicates_draft.md` §12); names they CALL but nothing defines (`days`, `weekday_of`, `days_in`, `luhn`) are the planned content of the standard
-library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, as if
-imported; how a `module: ?` name is reached is open (core/modules/default-set/members).
+library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, under
+`{*} := pcrec` (core/modules/default-set); a `module: ?` name is reached through `pcrec` like every provided name
+(core/modules/default-set/members).
 `module:` names the module a name is a member of (the manager's reading of counting-family-home):
 `pcrec` where his ruling homes the name (the counting family, `range`, `export`); `pcrec.rx` for the rx parts (one
 module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); a member module of
@@ -133,7 +134,7 @@ defined: ?
 - Not stated: whether it applies before the conflict check (so that it can remove a conflict).
 
 ### export   [lib/builtin/export]   ruled 2026-12-01
-`pcrec.export(sel)` exports the file's names the selector `sel` matches whole, less every name beginning with `_`; `pcrec.export(pcrec.everything)` exports every other name.
+`pcrec.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `pcrec.export(pcrec.everything)` exports every other name.
 needs: core/modules/map core/labels/export
 see: core/modules/export lib/builtin/options/names
 module: pcrec
@@ -143,11 +144,12 @@ defined: native (a compile-time effect on the file's names)
   bindings"), so helpers need no `_`.
 - The selector is the selector family's member: a pattern matched whole over the file's names, a string, an
   alternation or `everything` (`export("leap" | "weekday_of")`); one that matches no name is a compile error (the
-  selector rule, lib/builtin/options/names; the manager's reading).
+  selector rule, lib/builtin/options/names; the manager's reading), and so is one that selects no exportable name
+  (`export("_x")`: only `_` names; settled by the manager from the ruled rules).
 - A file with no `export(…)` exports nothing, and importing from it is a compile error naming the file (the
   manager's reading, core/modules/export).
-- His expected library shape, the worked example: helpers with carefully chosen labels, then one binding that
-  encapsulates them, exported alone:
+- His expected library shape: helpers with carefully chosen labels, then one binding that encapsulates them; exported
+  alone, the worked example (the manager's reading):
   `row := …` `field := …` `jsonl := …` then `export("jsonl")`: an importer reaches `jsonl` and no helper.
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
 modes: n/a (a selection over the file's names; no matching involved)
@@ -965,7 +967,8 @@ defined: ?
 - A capture is made only where the program asks for one (core/labels/export/capture-export); a named group in a
   part makes none.
 - Read as a set, `capture("name")` is `anything` with a request: as an entry it requires the label, so it filters
-  (the line "Requires the label"); with `?:` it never rejects (the line "If present").
+  (the line "Requires the label"); with `?:` it never rejects (the line "If present"),
+  except on a label no match can set, which has no value (core/conditions/form/optional-entry).
 - The label is named where conditions name labels, by its path (`isodate.year`): no label parameter of the
   reference kind (core/operators/bindings/label-kinds).
 - The caller's name is the argument (capture-name: the last step with an optional rename; the rename is now always
@@ -1017,7 +1020,9 @@ defined: ?
 - His reason: "isodate and all the other libraries don't want to presume everyone is interested in every label
   being a capture."
 - The array request: "array-capture: yes ... unbuilt as you say" (`capture(@x)` as put to him); under the request's
-  shape its spelling is not stated (a placeholder: `(@x.year ?: capture("years"))`). It is a client of the plan's
+  shape its spelling is not stated (a placeholder, `(@x.year ?: capture("years"))`, marked: as
+  written it is no legal entry, an array read being no single value left of `:` (core/conditions/form/value-left)
+  and a group question taking no entry). It is a client of the plan's
   array-capture rows; their "no unbounded" meets the unbounded array of a `+` loop: a point for the build.
 - The request names its label by the visibility rules, so a `_` label cannot be captured outside its binding (a
   reading); a `_` label "cannot become exported captures".

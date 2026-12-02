@@ -1109,8 +1109,9 @@ needs: core/model/match core/labels/labels-vs-captures
 - A name set before a loop and inside it does not survive the loop: the separated list `/(?<h>\d)(?:,(?<h>\d))*/`
   on `7` leaves h unset; `/(?:(?<h>\d),)*(?<h>\d)/` gives `7`.
 - Repeated means set in a loop by its operand regex (a reading).
-- A test on a label no match can set draws a warning, not an error: it is a test that can never pass
-  (`pcrec.test.never`, core/diagnostics/warnings).
+- A test on a label no match can set draws a warning, not an error: its outcome is fixed, `pcrec.test.never` where it
+  can never pass (`:` and `?:` alike: such a label has no value, core/conditions/form/optional-entry) and
+  `pcrec.test.always` under `!` (core/diagnostics/warnings).
 see: core/diagnostics/warnings
 WHOLE `3qxx` FAILS, `q3xx` HOLDS (a = `3`), `7q3xx` HOLDS (a = `3`) / SEARCHED `3qxx` FAILS / FIND-ALL `3qxx q3xx 7q3xx` [`q3xx`@5, `7q3xx`@10] (`/(?:(?<a>\d)|(?<b>[a-z]))*xx/ & (a: <5)`)
 
@@ -1689,7 +1690,7 @@ needs: core/labels/numbers
 - By numeral-as-label (`$1` reads label 1 as `$x` reads a name) and labels-vs-captures (a name read after a loop is
   the last pass's own value). PCRE's capture would hold on `3;;` (group 1 keeps `3`); the label fails there, the
   last pass having set nothing.
-WHOLE `3;;` FAILS, `3;` HOLDS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (`/(?:(\d)?;)*/ & ($1: <5)`)
+WHOLE `3;;` FAILS, `3;` HOLDS, `4;` HOLDS, `5;` FAILS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (`/(?:(\d)?;)*/ & ($1: <5)`)
 
 ## Conditions   [core/conditions]
 
@@ -1759,22 +1760,25 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
   two different meanings".
 - Ruled: the mark is the entry's, before the colon (his answer on the place, taken as the ruling, told to him so he
   can object). The second entry operator `?:` is his lean, a placeholder; `?` stays regex's optional and nothing else.
-- It is the general form (core/conditions/form/optional-general): `(h ?: <5)` answers as `(h = "0": <5)`, a default
-  inside the set; where h's group meets S nowhere the entry can never hold, `pcrec.test.never`
-  (`/(?<h>\d)?x/ & (h ?: "x")` holds nowhere). On a joint left part and a value: core/conditions/form/optional-edges.
-  A group question takes no entry (lib/counting/some), and a setting is never absent.
-- `h+`, `h*` and `(a?, b)` are compile errors (the manager's reading (b)).
-- `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)`, wherever h's group meets S (reading (c); the line
-  "Under `!`"); `!(h: S)` is h absent or outside S, the answers of `(h ?: ~S)` wherever the group has a value
+- It is the general form (core/conditions/form/optional-general): `(h ?: <5)` answers as `(h = "0": <5)`; where h's
+  domain meets S nowhere it can never hold, `pcrec.test.never` (the line "No value of the group in the set"). Joint
+  and value: core/conditions/form/optional-edges; a group question takes no entry (lib/counting/some).
+- The DOMAIN (the manager's reading, put to him as absent-domain): the values the label holds in some match of the
+  pattern, conditions excluded, not its group read alone; a label of several groups, the values it holds at the read;
+  a label no match can set has none. So a group narrowed by its context answers as its plain spelling (read alone,
+  `\d` would meet `<5`: the lines "A group narrowed by its context", "The same labels, spelled plainly").
+- Each entry is its own witness (the manager's reading, from "Two tests may give one label different defaults"): the
+  lines "Two entries" and "One entry"; inside one entry, one value (core/conditions/form/optional-edges).
+- `h+`, `h*` and `(a?, b)` are compile errors (the manager's reading (b)); `?:` is one token: a postfix `?` on a value
+  before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)); a setting is never absent.
+- `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)`, wherever h's domain meets S (reading (c); the line
+  "Under `!`"); `!(h: S)` is h absent or outside S, the answers of `(h ?: ~S)` wherever the domain has a value
   outside S (the manager's reading; the line "Its not, the plain entry"). Every printed run meets both.
-- A default with it (`(h = v ?: S)`) can never be used and draws `pcrec.default.unused` (reading (d)); `$0` is never
-  absent, so `?:` on it draws the same warning (core/conditions/match-so-far).
-- `?:` is one token: a postfix `?` on a value before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)).
-- In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's behaviour
-  (a reading, run).
+- A default with it (`(h = v ?: S)`) can never be used, `pcrec.default.unused` (reading (d)); `$0` is never absent, so
+  `?:` on it draws the same (core/conditions/match-so-far). The capture request: `(h ?: capture("h"))`.
+- In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's (a reading, run).
 - On a loop whose body can match empty, the label is the last pass's, PCRE's trailing empty pass, which left it unset
   (PCRE's capture keeps `7`), so `?:` holds on `7x` (run through libpcre2 with a per-pass marker; the line below).
-- The capture request with it: `(h ?: capture("h"))` (lib/structural/capture).
 The entry `?:`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h ?: <5)`)
 The plain entry: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [`3x`@3] (`/(?<h>\d)?x/ & (h: <5)`)
 The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h = "0": <5)`)
@@ -1782,28 +1786,51 @@ Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FI
 A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
 No value of the group in the set: WHOLE `x` FAILS, `3x` FAILS / SEARCHED `3x x` FAILS / FIND-ALL `3x x` [] (`/(?<h>\d)?x/ & (h ?: "x")`, `pcrec.test.never`)
 Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x 7x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & !(h: <5)`)
+A group narrowed by its context: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?:(?<h>\d)(?<=[5-9]))?x/ & (h ?: <5)`: h holds `5` to `9` in every match; `pcrec.test.never`)
+The same labels, spelled plainly: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [] (`/(?:(?<h>[5-9]))?x/ & (h ?: <5)`, `pcrec.test.never`)
+Two entries: WHOLE `x` HOLDS, `3x` FAILS, `8x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x x 8x` [`x`@1, `x`@3, `x`@6] (`/(?<h>\d)?x/ & (h ?: <5) & (h ?: >7)`)
+One entry: WHOLE `x` FAILS, `3x` FAILS, `8x` FAILS / SEARCHED `3x x` FAILS / FIND-ALL `3x x 8x` [] (`/(?<h>\d)?x/ & (h ?: <5 & >7)`, `pcrec.test.never`)
 Inside a group question: modes: a compile error (`/(?<h>\d);(?:(?<h>\d);)*/ & some((h ?: "7"))`: a group question takes the array, `some(@h, "7")`; for now, a reading).
 
 ### The edges of the optional entry   [core/conditions/form/optional-edges]   ruled 2026-12-01
 `?:` is legal on a joint left part and on a computed value: their absent parts may be any value their groups could match, the absent case decided once at compile time.
 needs: core/conditions/form/optional-entry
 see: core/conditions/form core/conditions/form/value-left core/values/tuples core/diagnostics/warnings
-- The absent case is a constant of the program, decided once at compile time: for a label against a set, the
-  intersection of its group and the set; for a joint left part, the product of the parts' groups; for a computed
-  value over finite groups, every value enumerated; over an unbounded group under arithmetic, a compile error asking
-  for an explicit default (his "it will fail if it can't figure it out statically").
+- The absent case is a constant of the program, decided once at compile time over the absent parts' domains
+  (core/conditions/form/optional-entry): for a label against a set, the intersection of its domain and the set, an
+  unbounded group with no arithmetic included (settled by the manager; the line "An unbounded group, no
+  arithmetic"); for a joint left part, the product of the parts' domains; for a computed value, the values it takes
+  over them.
+- Where the compiler cannot decide the absent case within the budget (no number stated), the entry is a compile
+  error asking for an explicit default: his "it will fail if it can't figure it out statically", by ABILITY, not by
+  the group's shape, as count's budget rule (lib/counting/count; the manager's reading). A finite group may be over
+  it (`\d{1,20}`), an unbounded one decided (the line "Over an unbounded group": a + 5 >= 5, an interval).
+- A `$` read in a `?:` set (`(h ?: <$a)`) is a compile error for now (the manager's reading, conservative-first, told
+  to him): the absent case would depend on the match (the line "A read in the set"); the alternative, a compile-time
+  function of the set's reads, would answer only where the refusal now stands.
+- One absent label stands for ONE value across its occurrences in an entry (the manager's reading): `math.add($a,
+  $a)` is even whatever value stands in (the line "One label read twice"). Naming a label in two entries of one
+  condition is core/conditions/form's compile error, a different rule.
+- An absent part ranges over the TEXTS its group can set (`\d\d`: `00` to `99`); their numeric reading is the number
+  domain's (core/values/number-domain): `00` to `09` are no numbers, so `math.add` on them gives nothing (the
+  manager's reading; the line "Two digits").
 - The identity `(h: A, m: B)` = `((h, m): (A, B))` holds for `?:` too: `((a, b) ?: ("5", "3"))` and
   `(a ?: "5", b ?: "3")` answer alike (the first two lines below).
 - When no value passes, the entry can never hold: `pcrec.test.never` (his example, the last lines).
 - A label over an optional pattern, `[a = rx.digit?]`, is never absent: it holds the empty text when no digit
-  matched (regex's `(?<a>\d?)`), and `math.add` on it gives nothing; the absent label is `[a = rx.digit]?` (a reading).
+  matched (regex's `(?<a>\d?)`), and `math.add` on it gives nothing; the absent label is `[a = rx.digit]?` (a reading,
+  told to him).
 The joint: WHOLE `5,3` HOLDS, `,3` HOLDS, `5,` HOLDS, `,` HOLDS, `,9` FAILS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: ("5", "3"))`)
 The record of the same entries: WHOLE `5,3` HOLDS, `,3` HOLDS, `5,` HOLDS, `,` HOLDS, `,9` FAILS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & (a ?: "5", b ?: "3")`)
 A joint left part against a bound: WHOLE `6,1` HOLDS, `5,3` HOLDS, `5,1` FAILS, `,1` HOLDS, `,9` HOLDS, `5,` HOLDS, `2,` FAILS, `4,` FAILS, `,` HOLDS / SEARCHED `5,1 ,1 6,0` `5,`@0 / FIND-ALL `5,1 5,4 ,1 2, 7,` [`5,`@0, `5,4`@4, `,1`@8, `,`@12, `7,`@14] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`)
 A computed value: WHOLE `1,1` HOLDS, `2,2` FAILS, `,2` HOLDS, `,3` FAILS, `4,` FAILS, `,` HOLDS / SEARCHED `4, ,3 ,2` `,`@1 / FIND-ALL `4, ,3 ,2 1,1` [`,`@1, `,`@3, `,2`@6, `1,1`@9] (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <3)`)
 His example, never holding: WHOLE `` FAILS, `2` FAILS, `3` FAILS, `9` FAILS / SEARCHED `9 2` FAILS / FIND-ALL `9 2 3` [] (`[a = rx.digit?] ... (math.add($a, 5) ?: <4)`: a + 5 is 5 to 14 present, nothing on the empty text; `pcrec.test.never`)
 The absent label, against `< 8`: WHOLE `x` HOLDS, `2x` HOLDS, `3x` FAILS, `9x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x 2x x` [`x`@1, `2x`@3, `x`@6] (`[a = rx.digit]? ... "x" ... (math.add($a, 5) ?: <8)`: absent, a + 5 can be 5 to 7)
-Over an unbounded group: modes: a compile error (`/(?<a>\d+)?x/ & (math.add($a, 5) ?: <8)`: the absent case cannot be decided; it asks for an explicit default).
+Over an unbounded group: WHOLE `x` HOLDS, `2x` HOLDS, `3x` FAILS, `02x` FAILS, `12x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x 2x x` [`x`@1, `2x`@3, `x`@6] (`/(?<a>\d+)?x/ & (math.add($a, 5) ?: <8)`: decided by an interval; a compiler that cannot decide it within the budget refuses it, asking for an explicit default)
+An unbounded group, no arithmetic: WHOLE `x` HOLDS, `7x` HOLDS, `12x` FAILS, `07x` FAILS / SEARCHED `9x x` `x`@1 / FIND-ALL `9x 7x x` [`x`@1, `7x`@3, `x`@6] (`/(?<a>\d+)?x/ & (a ?: <8)`)
+One label read twice: WHOLE `x` FAILS, `1x` FAILS, `2x` FAILS / SEARCHED `1x x` FAILS / FIND-ALL `1x x 2x` [] (`/(?<a>\d)?x/ & (math.add($a, $a) ?: 3)`: a + a is even, `pcrec.test.never`; one value per occurrence would hold on `x`, 1 + 2)
+Two digits: WHOLE `x` HOLDS, `10x` HOLDS, `05x` FAILS, `11x` FAILS / SEARCHED `05x x` `x`@2 / FIND-ALL `05x 11x 10x x` [`x`@2, `x`@6, `10x`@8, `x`@12] (`/(?<a>\d\d)?x/ & (math.add($a, 5) ?: <16)`: absent, a = `10` serves; `05` is no number)
+A read in the set: modes: a compile error for now (`/(?<a>\d)(?<h>\d)?x/ & (h ?: <$a)`: the absent case would differ between `0x` and `5x`; a reading)
 
 ### Special form or general case   [core/conditions/form/optional-general]   ruled 2026-12-01
 The optional entry is the general case: `?:` says that absent parts may be any value their group could match, on a label, a joint left part and a computed value alike.
@@ -1944,8 +1971,8 @@ needs: core/conditions/two-valued
 - A default outside the test's set reads exactly as no default at every polarity.
 - "Present and not under 5" is `(h: ~<5)`, or a default chosen outside the set: `(h = "x": ~<5)`.
 - A default's regex model is PCRE's conditional group on the label, `(?(<h>)test-h|test-v)` (a model, not the mechanism).
-- `?:` is shorthand for a default inside the set: `(h ?: <5)` answers as `(h = "0": <5)`, any value of h's group in
-  the set serving (core/conditions/form/optional-general).
+- `?:` is shorthand for a default inside the set: `(h ?: <5)` answers as `(h = "0": <5)`, any value of h's domain in
+  the set serving (core/conditions/form/optional-general; the domain: core/conditions/form/optional-entry).
 - The entry's own way to hold on an absent label is `?:` (core/conditions/form/optional-entry); a default written
   with it, or on `0` (never absent: core/conditions/match-so-far), can never be used: `pcrec.default.unused`.
 WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h = "x": ~<5)`)
@@ -1995,7 +2022,7 @@ see: core/filters/kinds core/filters/family lib/sets/anything
 - A complement inside an `occurrences` argument rejects a path like any piece; the loop tries the next (a reading).
 A pattern difference: WHOLE `123` HOLDS, `712` FAILS / SEARCHED `a7 12` `12`@3 / FIND-ALL `7 12 77 37` [`12`@2, `37`@8] (`/\d+/ & ~/7\d*/`)
 Present and outside: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `x 3x 7x` `7x`@5 / FIND-ALL `x 3x 7x` [`7x`@5] (`/(?<h>\d)?x/ & (h: ~<5)`)
-Absent or outside: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x 7x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `x`@3, `7x`@5] (`/(?<h>\d)?x/ & (h ?: ~<5)`)
+Outside, or absent with a group value outside: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x 7x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `x`@3, `7x`@5] (`/(?<h>\d)?x/ & (h ?: ~<5)`)
 Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x 7x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `x`@3, `7x`@5] (`/(?<h>\d)?x/ & !(h: <5)`)
 `~` on a test: modes: a compile error (`/(?<h>\d)/ & ~(h: <5)`: the logical not of a test is `!(h: <5)`).
 
@@ -3360,7 +3387,8 @@ needs: core/modules/binding-list
   `_ := range` (core/modules/leave-out) or a rename (ruled, nested-binding-list).
 - A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error (a
   reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
-- "Every member" is every public member (a reading). The hide-label rule fires per name, so a name a library adds
+- "Every member" is every member `.` reaches: on an imported file, what its `export(…)` selects (core/modules/export;
+  a reading). The hide-label rule fires per name, so a name a library adds
   later can start a warning in a program that used `{*}` (a reading).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
   reading: the cost of the form told to him, not an objection).
@@ -3375,7 +3403,9 @@ modes: n/a (no matching involved)
 A member name carried by two files of one `{*} := import(…)` is a compile error; such files are imported in separate bindings.
 needs: core/modules/all-symbols
 see: lib/builtin/import
-- In separate bindings the override entries handle a shared name.
+- Separate bindings bring a shared name twice, the two-spreads compile error (core/modules/all-symbols), unless
+  explicit entries handle it: `_ := year` or a rename in one of them (nested-binding-list (2), applied here by the
+  predicate manager).
 - The same compile error in the one-name form, `m := import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
@@ -3422,15 +3452,19 @@ modes: n/a (no matching involved)
 A library file exports only what an explicit `pcrec.export(sel)` selects among its names, a `_` name never; a file with no export exports nothing.
 needs: core/modules/map
 see: lib/builtin/export
-- Ruled: the choice is an explicit call, `pcrec.export(sel)` (`export(sel)` under `{*} := pcrec`); the selector is
-  a pattern over the file's names (lib/builtin/export); `pcrec.export(pcrec.everything)` exports every name; a name
+- Ruled: the choice is an explicit call, `pcrec.export(sel)` (`export(sel)` under `{*} := pcrec`);
+  `pcrec.export(pcrec.everything)` exports every name; a name
   beginning with `_` is removed from any export AUTOMATICALLY, even when the selector matches it.
+- The selector is a pattern matched whole over the file's names (the manager's reading, lib/builtin/export); one that
+  selects no exportable name (`export("_x")`: only `_` names) is the selector's compile error (settled by the
+  manager from the ruled rules).
 - What `.` reaches on an imported file is what it exports: never a `_` name (core/labels/export), and of the rest
   only the selected ones (a reading).
 - A file with no `export(…)` exports nothing; that is no error of its own, and importing from it is a compile error
   naming the file (the manager's reading).
-- The expected library shape, his: helper bindings with chosen labels, then one binding that encapsulates them
-  (`jsonl`), exported alone by `export("jsonl")`; the helpers need no `_` (lib/builtin/export).
+- The expected library shape is his: helper bindings with chosen labels, then one binding that encapsulates them
+  (`jsonl`); that it is exported alone by `export("jsonl")`, the documents' worked example, is the manager's reading;
+  the helpers need no `_` (lib/builtin/export).
 modes: n/a (no matching involved)
 
 ### The standard library   [core/modules/standard-library]   reading 2026-11-19
@@ -3513,7 +3547,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a separately defined piece naming a label it does not hold, at its definition | core/holes/bare-condition/nested-scope |
 | a condition, computed value or set bound alone naming a label with no target in its binding, at the binding; a condition naming only `0` bound alone (for now) | core/holes/bare-condition/bound-condition, core/holes/bare-condition/zero-binding |
 | a group question or an index on `0`; a capture request on an open `0` (for now); an effect under `!` or `~`, `when`'s test included (a reading) | core/conditions/match-so-far, lib/structural/capture, core/filters/negation/effects |
-| a value of several strings left of `:` (for now); `?:` on a computed value whose absent part's group is unbounded under arithmetic (it asks for an explicit default) | core/conditions/form/value-left, core/conditions/form/optional-edges |
+| a value of several strings left of `:` (for now); `?:` whose absent case the compiler cannot decide within the budget (it asks for an explicit default); a `$` read in a `?:` set (for now) | core/conditions/form/value-left, core/conditions/form/optional-edges |
 | a read that skips a gate (it names the full path and the read from the gate, label-names-gate); a skip reaching two different full paths (it names both, same-path-last 2); a plain read of a name both sides of `&` place; the index through `&`-joined uses (for now) | core/labels/rule/gates, core/labels/rule/one-path, core/labels/paths/binding-prefix, core/labels/paths/call-prefix |
 | a path that contains an underscore label or an underscore group not its start (rule 2; group-node), or reads from outside through a part used alone (rule 6); a path that skips a part used alone (alone-as-middle); the caller's `A.d` where the caller labels the argument itself (condition 4) | core/labels/rule/paths, core/labels/paths/argument-default, core/labels/ownership |
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
@@ -3551,7 +3585,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
   the selected warnings errors.
 | name (placeholder) | fires on | ground |
 |---|---|---|
-| `pcrec.test.never`, `pcrec.test.always` | a test that can never pass (a test on a label no match can set included); one that can never fail; at any polarity | polarity-rule |
+| `pcrec.test.never`, `pcrec.test.always` | a test whose outcome is fixed: one that can never pass (a test on a label no match can set included, `:` and `?:` alike); one that can never fail; at any polarity | polarity-rule |
 | `pcrec.search.empty` | a searched final pattern that can report an empty find | empty-search-error |
 | `pcrec.label.unset` | a label a condition names can be absent where it is read, with no default | the accepted list; core/conditions/two-valued |
 | `pcrec.default.unused` | a default that can never be used: one beside `?:`, one on `$0`; `?:` on `$0` | default-unused; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
