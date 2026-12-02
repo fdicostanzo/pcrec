@@ -1,0 +1,36 @@
+== SUCC1202E: predfix149_model.py re-run
+   predfix149_model.py rc 1; last line: predfix149_model: 11 checks, 3 failed (SUCC149, ANSWERS149, HELD149)
+   FAIL lines 3: declared 3, undeclared 0, declared but not seen 0
+PASS SUCC1202E: 3 FAIL lines, all declared by their text (its reds: SUCC149, ANSWERS149, HELD149)
+== RULED1202E: domain-context (b) folded
+PASS RULED1202E: the clause in the domain bullet, the pointer in optional-entry, his words at both tags, (a) rejected
+== PROGRAM1202E: the printed line run under (b)
+   A lookbehind outside the stretch   program as run; (b) domain 0123456789; answers reproduced
+   the record's modes: (b) WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8]
+   ALT (a) the stretch alone, domain {}: WHOLE `x` FAILS / SEARCHED `a7x x` FAILS / FIND-ALL `a3x a7x x` [`3x`@1]
+PASS PROGRAM1202E: the printed program equals the one run; (b) answers reproduced (the record's: WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8]); (a) parts from it
+== READING1202E: the manager's reading, an empty domain
+   No text lets the label be set: program as run; (b) domain {}, (a) domain {}; answers reproduced
+   over the pool (30941 subjects searched): the entry holds on 0
+PASS READING1202E: the domain empty under (b) as under (a); never holds over the pool; the line and bullet marked the manager's reading, `pcrec.test.never`
+== HISTORY1202E: the no-go-back discussion in parked/ideas/atomic
+   as written             run: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8]
+   possessive `?+`        run: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8]
+   `(*SKIP)` after `x`    run: WHOLE `x` HOLDS / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8]
+   `(*COMMIT)` after `x`  run: WHOLE `x` HOLDS / SEARCHED FAILS / FIND-ALL [`3x`@1]
+PASS HISTORY1202E: his words verbatim; the four-row no-go-back table re-run and equal to the printed one; DISCUSSION, nothing ruled
+== CITES1202E: the record entries cited
+   record entries in the range: 3; tag citations found: 7
+PASS CITES1202E: 3 entries cited at all 7 tags with their classes; the correction at lib/builtin/export's reading
+== ANSWERS1202E: no earlier answer moved
+   core.md: 636 answer lines at dc2a49d03, 638 now, 2 diff lines
+   library.md: 111 answer lines at dc2a49d03, 111 now, 0 diff lines
+   parked.md: 1 answer lines at dc2a49d03, 1 now, 0 diff lines
+PASS ANSWERS1202E: every earlier answer line unchanged; exactly the two new lines added
+== HELD1202E: the unruled items held
+   held phrases in the base files at dc2a49d03 -> now: no-go-back 0, bare-label-pattern 0, pcrec-first-level 0, namespace-construction 0, sequence-mark 0, tuple-parts 1, zero-bound-alone 0, restriction-limit-spelling 0, explicit default is written inside a computed value 1, ::: 0
+PASS HELD1202E: 10 NOT RULED phrases unchanged in the base files; the atomic pieces keep their meaning (one pointer line added to the parked one)
+== LINT1202E: pred_doc_lint
+   pred_doc_lint: checks passed 12726, failed 0
+PASS LINT1202E: pred_doc_lint: checks passed 12726, failed 0
+predfold1202e_model: 9 checks, 0 failed
