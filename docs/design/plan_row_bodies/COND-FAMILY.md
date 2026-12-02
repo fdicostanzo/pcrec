@@ -14964,3 +14964,11 @@ domain is computed by applying the lookarounds to the pattern, i.e. the intersec
 already carries it: "the set manipulation" row, D196 addendum 2, lookarounds lowered to intersections). Settles r142
 EXAMPLES-3 by the same rule (the manager's reading): an absent `\d\d` number takes only the values the label holds, so
 `00`..`09` count only as text the label can hold, read by the number-domain sentence.
+
+### 2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`
+tags: core/modules/default-set lib/builtin/eval
+Lane predfold1202c merged (absent-domain cited at both tags; math, assert, json now `pcrec.math`, `pcrec.assert`,
+`pcrec.json`, no printed answer moved; parked/ideas/absent-set added; chain head predfold1202c_model 5 checks, 0 failed).
+SETTLED by the manager (follows from default-imports (a), "nothing is bare except pcrec", as math/assert/json did):
+`eval` lives in `pcrec` too (`pcrec.eval`); folded next. QUEUED with it: r142 GENFORM-7's line in `every`'s piece on
+its item-form `?:` equivalence (PLAN). No owner words.
