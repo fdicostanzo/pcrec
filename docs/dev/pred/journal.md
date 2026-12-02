@@ -1702,3 +1702,11 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 predfix148 merged (lanecheck DONE; model 12/0 and lints re-run by me). r148 filed. r149 launching on predfold1202d + predfix148.
 2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
 2026-12-02 predfix149 merged (model 11/0 re-run, lints green); r149 filed. Delivered to main as P-80. My re-export reading withdrawn as written (export("rx")).
+2026-12-02 main merged P-80 (07768da42); branch synced with main. Lanes to main's prune batch; skill edits in main's queue.
+2026-12-02 domain-context RULED (b). Lane predfold1202e launched (premise run by me at the cut: predfix149_model 11/2, the three uncited entries). Next question: no-go-back.
+2026-12-02 predfold1202e merged (domain-context (b) folded; lanecheck DONE; lints green). Chain head at my tip: 9 checks, 1 failed (SUCC1202E), from the no-go-back RULING entry appended after its range (R-1): the next fold (no-go-back + sequence-mark) cites it. Review of 1202e owed, with that fold.
+2026-12-02 sequence-mark RULED (.. / ::, no spacing rule); predfold1202f launched (premise run by me at the cut: predfold1202e_model 9/1 SUCC1202E). r150 assigned by main for 1202e+1202f.
+2026-12-02 predfold1202f merged (model 12/0 at its merge; lints green). My told 'WHOLE never changes' WITHDRAWN (lane pool + my libpcre2 re-run). Launched predfold1202g (pcrec-first-level respell; premise run by me at b077f6219: 1202f_model 12/1 SUCC1202F) and r150 (on 1202e+1202f, frozen at 2f38a37e6).
+2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
+2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
+2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.

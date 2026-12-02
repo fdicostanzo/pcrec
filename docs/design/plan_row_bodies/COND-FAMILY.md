@@ -15123,3 +15123,185 @@ predfix149 merged (r149 filed). My reading in "2026-12-02 OWNER DISCUSSION — n
 value", "`rx := import("rx")` then `export(rx)`", was NOT SUPPORTED as written: `export` takes a selector of NAMES,
 and bare `rx` is the map itself; SUPPORTED as `export("rx")`. WITHDRAWN as written; the re-export spelling for
 namespace-construction is `rx := import("rx")` then `export("rx")`.
+
+### 2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)
+tags: core/conditions/form/optional-general parked/ideas/atomic core/patterns/atomic
+His words, verbatim: "domain context: what i am trying to figure out is how would one express this in a way that
+preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where
+the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and
+reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator
+like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go
+back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)". Class: DISCUSSION (domain-context not answered; "finding the x is
+right" read by the manager as leaning (b), to confirm); IDEA (a no-go-back operator, his `:::` a placeholder). It is
+the parked atomic discussion (parked/ideas/atomic; 2026-11-17 "more akin to (*prune) or similar", the manager's
+reading (*SKIP)), whose trigger includes "when he asks". Run (libpcre2 10.x via ctypes, scratch nogoback_run.py;
+`(h ?: <5)` under (b) written as the conditional `(?(<h>)(?<=[0-4]x)|)`): as written and with possessive `?+`: WHOLE
+`x` holds / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (possessive does not help: the x@2
+is a new START, not a backtrack); `(*SKIP)` after `x`: WHOLE `x` / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8];
+`(*COMMIT)` after `x`: WHOLE `x` / SEARCHED none / FIND-ALL [`3x`@1].
+
+### 2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Asked (r148 GENFORM-3): when a lookaround reaches outside the stretch, is the domain of an absent part (a) over the
+stretch alone or (b) over a match with any surrounding text (the manager's lean)? Example (runs in "2026-12-02 MANAGER —
+review r148 ...: domain-context asked"): `/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: (a) domain {}, WHOLE `x` fails / SEARCHED
+`a7x x` none / FIND-ALL `a3x a7x x` [`3x`@1]; (b) domain 0-9, WHOLE `x` holds / SEARCHED `x`@2 / FIND-ALL [`3x`@1,
+`x`@6, `x`@8]; one domain for every mode (decided once at compile time). His words, verbatim: "domain-context: b. yes
+its right, but its tricky." Class: RULING ((b)); "tricky" an OBSERVATION, taken up by the no-go-back operator idea
+(the entry before this one), to be asked next. The manager's reading: where no surrounding text lets a match set the
+label (`\b` before `(?<=a)\d`), the domain is empty under (b) as under (a).
+
+### 2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence
+tags: core/patterns/sequence parked/ideas/atomic core/patterns/atomic core/patterns/literals
+Asked: an operator meaning "once the pattern has matched up to here, if what follows rejects, do not retry inside
+this text; resume the search after it" = PCRE's `(*SKIP)` at the point written; the manager's lean: one operator,
+allowed wherever a sequence can put a point (between a pattern and its conditions, his example, or between sequence
+parts); `(*SKIP)` in rx text admitted with the same meaning; `(*COMMIT)`, `(*PRUNE)` stay parked; answer-changing, so
+only where written. Example (libpcre2; `(h ?: <5)` under (b)): without it WHOLE `x` holds / SEARCHED `a7x x` `x`@2 /
+FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8]; with it after the `x`: WHOLE `x` / SEARCHED `x`@4 / FIND-ALL [`3x`@1,
+`x`@8]. His words, verbatim: "no go back: yes. that would help. i like :: as the blocker because it allows something
+stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone.
+alternative is ::: and ..." Class: RULING (the meaning, as asked, the manager's lean taken with "yes"); LEAN (the
+spelling: `::` the blocker, a longer colon run kept for a stronger verb; `..` the sequence again despite the slip risk
+ellipsis-sequence named; alternative `:::` with `...`), joined to sequence-mark (OPEN), not ruled. The manager's notes
+for that question: `A :: B` was his 2026-11-17 placeholder for the no-re-entry sequence, read then as `(?>A)B` (atomic),
+now this verb; `..` is two characters where sequence-mark asked for one; `:` already marks conditions (`(h: S)`, `?:`).
+
+### 2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule
+tags: core/patterns/sequence core/spellings/syntax-summary core/operators/precedence core/patterns/atomic
+Asked: the two marks (the sequence; the no-go-back point ruled this day): (a) `..` / `::` with a rule that member
+access `.` takes no spaces (the manager's lean, so a spaced slip `date . month` is an error), (b) the same without the
+rule, (c) `...` / `:::`, (d) a single character for the sequence. Shown: with `date := [year = /\d{4}/] .. "-" ..
+[month = /\d\d/]`, `month := /\d\d/`, the slip `date.month` for `date..month` places date's month part (python3 -I re:
+intended WHOLE `2024-0112` True / SEARCHED `x2024-0112` `2024-0112`@1 / FIND-ALL `2024-0112 07` [`2024-0112`@0]; slip
+WHOLE False / SEARCHED `20`@1 / FIND-ALL [`20`, `24`, `01`, `12`, `07`]). His words, verbatim: "sequence-mark: lets use
+:: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i
+don't want to start now. we can adjust later if it proves problematic". Class: RULING: (b): `..` is the sequence
+operator, `::` the no-go-back point; NO spacing rule ("no spaces restriction", read with "we don't use whitespace in
+the grammar": the manager's reading of the phrase); the dropped-dot slip is a known risk, to adjust later if it proves
+problematic. Supersedes ellipsis-sequence's `...` (2026-12-01). The manager's readings, to test at the fold: `...`
+becomes a compile error naming `..` (as `..` was, naming `...`); a run of three or more colons is reserved (a compile
+error) for a stronger verb.
+
+### 2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)
+tags: parked/ideas/atomic core/patterns/atomic
+His question, verbatim: "for your "history A :: B" did you mean we were discussing it as atomic?" Answered: no. On
+2026-11-17 he set `A :: B` APART from atomic ("Atomic as used by say atomic() would provide pcre behavior. We might
+have other forms like A :: B ... don't go back into A"); the line "`A :: B` as described is `(?>A)B`" in that entry is
+the MANAGER'S equation, not his words. It is CORRECTED: within one attempt the two agree, but `(?>A)B` lets the search
+start again at a later position inside A's text (the possessive row of the no-go-back runs: `x`@2 inside `a7x`), while
+the ruled `::` (no-go-back, PCRE's (*SKIP)) resumes after it. `::` is never to be read as atomic.
+
+### 2026-12-02 OWNER RULING — pcrec-first-level: adopt (a short first level; `sys` and families one level down)
+tags: core/modules/default-set core/modules/default-set/members lib/builtin/eval lib/builtin/import lib/builtin/export lib/builtin/options lib/builtin/warn
+Asked (from his proposal (4) of this day): the criterion "first level = what ordinary conditions and patterns use in
+many programs", and the table: FIRST LEVEL `some every count exactly at_least at_most`, `range`, `pattern`, `when`,
+`within`, `contains`, `starts_with`, `ends_with`, `length`, `length_of`, `left`, `right`, `slice`, `join`, `sort`,
+`unique`, `occurrences`, `hits`, `anchored`, `anything`, `any_case`, `any_order`, `atomic`, `capture`, `return`, plus
+the sub-namespace names; `rx`, `math`, `assert` as today; `sys`: `import`, `export`, `options`, `warn`, `eval`;
+families `date` (`days`, `weekday_of`, `days_in`, `month_numbered`), `json`, `file` (`file_text`, `file_literals`,
+`records`), `text` (`quoted`, `padded`, `padded_to`, `upper_start`, `luhn`); one level of families, never deeper, a
+family only with several members; `{*} := pcrec.sys` gives the control names bare; the manager's lean: `export` under
+`sys` with `import`. His words, verbatim: "pcrec-first-level: adopt". Class: RULING (the criterion and the table as
+asked, `export` under `sys`). Family names and membership are the manager's to adjust at the fold, each list marked
+the manager's reading. Settles r149 EVAL-1's held (ii)/(iv) (eval's switch lives with `sys.options`). Names the table
+did not place (e.g. `each`, `where`, `quoted` kin, `param`, `limited`, `list_of`, `enumerate`): placed by the
+criterion at the fold as the manager's reading.
+
+### 2026-12-02 MANAGER — predfold1202f merged; a told statement of mine WITHDRAWN (`::` does change WHOLE answers)
+tags: core/patterns/no-go-back core/patterns/sequence
+predfold1202f merged (no-go-back piece core/patterns/no-go-back; `...` respelled `..`; lints green). WITHDRAWN: my
+told line in asking no-go-back, "WHOLE never changes: with one stretch there's no later start to resume at". The
+lane's pool refuted it (81 of 7623 WHOLE answers differ) and I re-ran its witness (libpcre2 via ctypes):
+`(?:a|ab)c` WHOLE `abc` (0,3) / SEARCHED `xabc` (1,4) / SEARCHED `abc abc` (0,3); `(?:a|ab)(*SKIP)c` WHOLE `abc`
+none / SEARCHED `xabc` none / SEARCHED `abc abc` none. `(*SKIP)` also forbids going back INTO the left part's choices
+(here `a|ab` cannot retry as `ab`), which is his 2026-11-17 "don't go back into A", as well as resuming after it.
+Told to him; the ruled meaning (PCRE's (*SKIP)) stands.
+
+### 2026-12-02 OWNER DISCUSSION — `::` after an alternation: order longest first, or sort by length
+tags: core/patterns/no-go-back lib/structural/sort
+His words, verbatim: "/a|ab/ :: "c" could be handled by ordering longest first in the literal or
+sort_length(/a|ab/) :: "c"". Class: DISCUSSION (`sort_length` a placeholder; it is his earlier request for "a terser
+sort function for common use", lib/structural/sort, under construction: `sort(alts, by := "length", order := "desc")`
+over an ARRAY of patterns, so `{/a/, /ab/}`, not the rx text `/a|ab/`). Run (libpcre2 via ctypes):
+`(?:a|ab)(*SKIP)c` WHOLE `abc` False / SEARCHED `xabc` none / FIND-ALL `abc ac abbc` [`ac`@4];
+`(?:ab|a)(*SKIP)c` WHOLE True / SEARCHED (1,4) / FIND-ALL [`abc`@0, `ac`@4] = `(?:ab|a)c` without `::`. The manager's
+caveat, run: longest-first is not always enough: `(?:ab|a)(*SKIP)bc` WHOLE `abc` False / SEARCHED none / FIND-ALL
+[`abbc`@7], where `(?:ab|a)bc` gives True / (1,4) / [`abc`@0, `abbc`@7]: when what follows needs the shorter choice,
+`::` has already committed to the longer one. So `::` belongs after a part that is complete on its own (a "word").
+
+### 2026-12-02 OWNER OBSERVATION — a pattern seen as an array is its top-level alternatives; my `{}` remark corrected
+tags: lib/structural/sort core/modules/map/access
+His words, verbatim: "/a|ab/ ahh but this is an array of a and ab in the sense that if you're interfacing a pattern as
+an array it will look like one via its top level alterations". Class: OBSERVATION, which index-by-kind (RULED
+2026-12-01, "on a pattern, `[k]` selects among its alternatives") already decides. CORRECTED: my line in the previous
+answer that sort "would be written over `{/a/, /ab/}`", not `/a|ab/`: a pattern used where an array is expected is the
+array of its top-level alternatives, so `sort(/a|ab/, by := "length", order := "desc") :: "c"` is the spelling
+(`sort` under construction). The manager's readings, to test at the next fold: only the TOP level counts
+(`/(?:a|ab)/` and `/x(?:a|ab)/` are arrays of one); reordering rx-text alternatives that hold numbered groups renumbers
+them, so a sort over rx text reads its labels by name only.
+
+### 2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask
+tags: core/patterns/no-go-back core/filters/and core/operators/precedence
+Dispositions (scratch r150_dispositions.md, filed with the review by the fix lane). Answer-level, fixed as marked
+readings: `::` cuts every earlier choice of the attempt, later alternatives of an enclosing `|` included (`"a" :: "c" |
+"ab"`: WHOLE `ab` fails, SEARCHED `xab` none, FIND-ALL `ab ac` [`ac`@3], against `ab` holding without the point); a
+rejection by a later `&` operand cuts at the point too, so `&`'s symmetry holds only without a point on the left or in
+WHOLE; the domain pattern keeps control constructs (the point, atomic, possessive) with its conditions removed.
+To ASK: point-scope (is a point confined to the operand it is written in, as PCRE confines a subroutine call, or
+global as a textual splice; inside a lookaround, atomic, a loop, a binding, an argument) and colon-lexing (`x?::y`
+lexes `?:` then `:`; the doubled-colon slip `(month::"12")`; whether `::` may begin an operand).
+
+### 2026-12-02 OWNER RULING — point-scope: confined (a `::` acts only within the operand it is written in)
+tags: core/patterns/no-go-back core/filters/and core/operators/bindings core/holes/pattern core/patterns/lookaround core/patterns/atomic
+Asked (r150 RULING-6, GENFORM-2/4/5): a point inside something placed elsewhere (a binding, an argument, a
+lookaround, a loop, `atomic`) acts only within it (confined, as PCRE confines a point in a called subroutine) or on the
+whole enclosing attempt (global, a textual splice). Example `p := /a|ab/ :: "c"`, `p | /abc/` (libpcre2): global
+WHOLE `abc` fails / SEARCHED `xabc` none / FIND-ALL `abc ac` [`ac`@4]; confined WHOLE holds / SEARCHED (1,4) /
+FIND-ALL [`abc`@0, `ac`@4], the same as no point. The manager's lean: confined (within the binding's or argument's own
+pattern, the lookaround, the `atomic(…)`, one pass of a loop; written directly in a sequence it acts on that sequence).
+His words, verbatim: "Point scope: confined How would it be affected: (A :: B) & C". Class: RULING (confined, as
+asked); a QUESTION answered by the manager: with `(A :: B) & C` the parentheses make `(A :: B)` the left operand, so
+the point is confined to it: it still cuts A's choices inside the operand, but a rejection by C fails that start and
+the search goes on normally, never skipping past A's text. Run (libpcre2 via ctypes, `&` emulated by a callout that
+holds iff C = `"bb"` matches the left stretch whole; compile options no-auto-possess, no-start-optimize; scratch
+andpoint_run.py), left `\w\w :: c?`: no point WHOLE `bb` True / SEARCHED `abbc` (1,3) / FIND-ALL `abbc xbb` [`bb`@1,
+`bb`@6]; global WHOLE True / SEARCHED none / FIND-ALL []; confined WHOLE True / SEARCHED (1,3) / FIND-ALL [`bb`@1,
+`bb`@6]. So under confined `&`'s symmetry sentence needs no qualification for a point inside an operand (r150
+EXAMPLES-2's fix is superseded in that part: the manager's reading).
+
+### 2026-12-02 MANAGER — point-scope applied to `|`: a point is confined to its alternative (reading, told)
+tags: core/patterns/no-go-back core/patterns/alternation
+The lane predfix150 asked whether a `|` operand confines a point. The manager's reading of the ruled "a `::` acts only
+within the operand it is written in": yes, `A :: B | C` is `(A :: B) | C`; when the point fires, that alternative fails
+at this start, `C` is still tried, no skip (so `"a" :: "c" | "ab"` answers as without the point: WHOLE `ab` holds;
+r150 EXAMPLES-1's attempt-wide cut goes to rejected history). CONSEQUENCE told to the owner: PCRE's commonest
+`(*SKIP)` idiom, "Y except inside X" (`X :: !^"" | Y`), is not expressible with a confined `::` (Y would match inside
+X at later starts); it stays parked, needing a stronger, unconfined verb (a candidate for the reserved colon run).
+
+### 2026-12-02 OWNER RULING — colon-lexing: agree with the three rules
+tags: core/operators/precedence core/patterns/no-go-back core/diagnostics/errors
+Asked (r150 RULING-3, GENFORM-8): (1) `?` followed by `::` lexes as the quantifier `?` then the point (a one-character
+look-ahead in the longest-first lexer; no legal program loses: nothing outside rx text begins with a single `:`, and
+inside `/…/` `(?::` stays PCRE's); (2) the extra-colon slip (`(date.month::"12")` for `(date.month: "12")`) gets no rule
+beyond the can-never-match warning, a known risk beside the dropped dot; (3) a `::` beginning an operand is a compile
+error ("nothing before the point"). His question before answering, verbatim: "So rule 1 is because our leder can't
+backtrack. Is there a legal program that could use x?:: interpreted x?: :" (answered: no, outside rx text). His words,
+verbatim: "colon-lexing: agree with three rules." Class: RULING (all three as asked).
+
+### 2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)"
+tags: core/patterns/no-go-back parked/ideas/atomic
+His words, verbatim: "From your example, it seems like what we're missing is the (*fail)". Class: DISCUSSION. The
+manager's answer, run (libpcre2 via ctypes, no-auto-possess + no-start-optimize, FIND-ALL on `say "hello world" now`):
+`!^""` is `(?!)` = PCRE's `(*FAIL)`, already in the language; global point with `(*FAIL)` or `(?!)`: [`say`, `now`];
+confined (a called subroutine) with either: [`say`, `hello`, `world`, `now`]: the fail is present, the REACH differs.
+Proposed reframing (an IDEA, not asked): "skip and fail" is a SEARCH-level rule, "wherever X matches, step over it;
+never start a match inside X", e.g. `skip_over(X, Y)` (a placeholder), beside the search modes, needing no unconfined
+point. Offered: park it with the trigger "the first program that must find something except inside strings, comments
+or tags", or discuss its shape now.
+
+### 2026-12-02 OWNER — "Log idea." (skip_over parked)
+tags: parked/ideas/atomic
+His words, verbatim: "Log idea." Class: IDEA logged: the search-level "skip over X" rule of the entry before
+("wherever X matches, step over it; never start a match inside X"; `skip_over(X, Y)` a placeholder), parked with the
+trigger "the first program that must find something except inside strings, comments or tags".

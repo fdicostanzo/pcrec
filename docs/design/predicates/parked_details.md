@@ -475,8 +475,14 @@ slugs:
 rulings:
 - 2026-11-17 (class: RULING; the spelling OPEN) "branch-scope: yes. I like that. Also, that makes me like 9:30 choice from yesterday more as well because if we have atomic, you can get the alternative I mentioned. I don't like your spelling for atomic as it opens a bunch of questions about rx grammar in predicate language but I don't know what it should be." (record: "2026-11-17 OWNER RULING — branch-scope: reading (ii); atomic wanted, its spelling OPEN (Frank, to session 138, box clock about 11:35)")
 - 2026-11-17 (class: OWNER; RULED part (1), IDEA part (3)) "Atomic as used by say atomic() would provide pcre behavior. We might have other forms like A :: B which might be a concatenation which says match A then B but don't go back into A" (record: "2026-11-17 OWNER on atomic-search")
+- 2026-12-02 (class: DISCUSSION) "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)" (record: "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"); domain-context not answered there ("finding the x is right" read by the manager as leaning (b), since ruled (b)); the "don't go back" operator is an IDEA, his `:::` a placeholder: parked/ideas/atomic, a question to come (no-go-back)
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
+- 2026-12-02 (class: MANAGER, his question) "for your "history A :: B" did you mean we were discussing it as atomic?" (record: "2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)"); answered no: the line "`A :: B` as described is `(?>A)B`" was the manager's equation, corrected 2026-12-02, not his words: `::` is never to be read as atomic (core/patterns/no-go-back); cited, no meaning moved
+- 2026-12-02 "From your example, it seems like what we're missing is the (*fail)" (record: "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)""); here: the fail is in the language, the reach differs; the search-level reframing parked as parked/ideas/skip-over.
+- 2026-12-02 "Log idea." (record: "2026-12-02 OWNER — "Log idea." (skip_over parked)"); here: the reframing parked as parked/ideas/skip-over, not a verb on this ladder.
 rejected:
 readings:
+- the cut-scope ladder (possessive and atomic < `(*THEN)` < `(*PRUNE)` < `(*SKIP)`/`::` < `(*COMMIT)`) is PCRE2's documented order of the verbs (review r150 GENFORM-9) — UNTESTED (a table, no run); in Raku `:`/`::`/`:::` are the atom, alternation and rule cuts, his remembered `::` the THEN rung — SUSPECTED (from knowledge, not run).
 evidence:
 history:
 - the ideas file (`docs/design/predicates_future.md`) item 19, "Atomic: a pattern that is not backtracked into once it has matched, and how to spell it", whole:
@@ -498,13 +504,22 @@ history:
 
   - 2026-11-17 evening, the owner (COND-FAMILY.md, "OWNER on atomic-search"): `atomic()` keeps PCRE's atomic-group
     meaning; what he wanted from item 14 is "more akin to (*prune) or similar", a backtracking-control VERB; and a
-    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B`). Run on libpcre2
+    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B` [the manager's equation, corrected 2026-12-02: `::` is never atomic, core/patterns/no-go-back]). Run on libpcre2
     the same evening (a time, the verb, then a "not late" test; find-all): the atomic group and `(*PRUNE)` both let
     the search go on to later starts (`9:30` -> a fragment); `(*SKIP)` resumes AFTER the rejected match (`9:30` ->
     nothing; `8:15 9:30 7:00` -> `8:15`, `7:00`): this is item 14's reading; `(*COMMIT)` ends the search (`8:15`
     only). So the discussion has THREE things to name, all regex notions: an atomic group, a no-re-entry sequence,
     and a skip-past-on-reject verb.
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
+- 2026-12-02 (lane predfold1202e; record "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"): THE IDEA HAS RETURNED, a question to come (no-go-back; nothing ruled, no meaning changed). His words: "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)". His `:::` is a placeholder. The record's run, re-run by the lane (libpcre2 through pcre2h; `(h ?: <5)` under domain-context (b) written as the regex conditional `(?(<h>)(?<=[0-4]x)|)` after `/(?:(?<=a)(?<h>\d))?x/`; WHOLE `x` / SEARCHED `a7x x` / FIND-ALL `a3x a7x x`; docs/dev/lanes/predfold1202e_evidence/predfold1202e_model.py HISTORY1202E):
+  - as written: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8]
+  - possessive `?+`: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8] (the `x`@2 is a new START, not a backtrack)
+  - `(*SKIP)` after `x`: WHOLE `x` HOLDS / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8]
+  - `(*COMMIT)` after `x`: WHOLE `x` HOLDS / SEARCHED FAILS / FIND-ALL [`3x`@1]
+- 2026-12-02 (lane predfold1202f; record "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence"): the trigger line "It has returned with domain-context, as a "don't go back" operator (his spelling a placeholder); a question to come (the details entry)." became: the no-go-back point is in the language (core/patterns/no-go-back), not atomic; atomic stays parked as it was, with `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a colon run, reserved).
+- 2026-12-02 (lane predfold1202g; record "2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)"): citation only; the atomic-regex line keeps its correction mark (docs/dev/lanes/predfold1202g_evidence/predfold1202g_model.py ATOMIC1202G).
+- 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): status date 2026-11-19 to 2026-12-02; "Atomic stays here as it was" became "Atomic itself is in the language; the other verbs stay here" (RULING-5, `(*THEN)` named), the colon run marked the manager's reading (RULING-2); the cut-scope ladder table with its trigger and the Raku difference (GENFORM-9, PLAN).
+
 
 ## parked/ideas/capability-optins — Capability opt-ins declared in the source
 slugs: 
@@ -1497,3 +1512,29 @@ history:
 - 2026-12-02 (lane predfold1202c): a new parked piece, from review r142 (docs/dev/reviews/2026-12-02-r142-predfold1202b.md, "General form + unlocks (GENFORM-7)", PROPOSED: PLAN, ruled PLAN as proposed by the predicate manager): the general form, the three facts and the three unlocks with their triggers as the review lists them; parked, not folded into core.md as a rule.
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md GENFORM-2, GENFORM-6, GENFORM-7, RULING-4; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the statement restored to the critics' words ("and with neither D is empty"; the proposed home one statement in core/conditions/defaults, now a bullet); the D-entry sentence and the trigger marked readings; the quote of core/conditions/defaults completed ("at every polarity"); scope ONE label; the four warnings named; the GENFORM-6 trigger cites its rule, its unstated remedy named; the quantifier (Q, D) with the `!` duality and the projection over present parts added as parked forms with unlocks and triggers; the `every` line now points at lib/counting/every (folded by predfold1202d).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md GENFORM-8, GENFORM-9; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the values-of-an-expression unlock's result is (presence, domain) per label, `pcrec.label.unset` listed beside `pcrec.default.unused` (before: "the four warnings on one fact"); the (Q, D) trigger restated as the problem it solves (before: "the first `!` over a joint or a computed value", a program legal today); the `math.*` trigger is the spellings-pass item (before: "the first refusal by ability a real program meets").
+
+## parked/ideas/skip-fail — "Y except inside X": the skip-fail idiom as a library name
+slugs: none
+rulings:
+rejected:
+readings:
+- inside one rx literal the idiom works today, `/"[^"]*"(*SKIP)(?!)|\w+/` FIND-ALL `"ab" cd "e" f` [`cd`@5, `f`@12]; the language spelling `X :: !^"" | Y` (here `/"[^"]*"/ :: !^"" | /\w+/`) under point-scope, the point confined to its `|` operand, finds [`ab`@1, `cd`@5, `e`@9, `f`@12], so it is NOT the idiom (the manager's reading of the `|` operand, R-2) — SUPPORTED as run (docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPFAIL150, libpcre2; the confined form a subroutine call).
+evidence: docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPFAIL150
+history:
+- 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): new parked piece from EXAMPLES-1 + GENFORM-1, disposed "PLAN the skip-fail idiom ("Y except inside X") as a parked library candidate with its trigger"; trigger as proposed (a program asking for "not inside quotes/comments").
+- 2026-12-02 (lane predfix150, R-1 of its rulings file; record "2026-12-02 OWNER RULING — point-scope: confined (a `::` acts only within the operand it is written in)"): the statement until then: "A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today as `X :: !^"" | Y`."; under point-scope that spelling confines the point, so the piece now says the idiom is written only inside one rx literal.
+- 2026-12-02 (lane predfix150, R-2 of its rulings file, the manager's reading): the bullet says the idiom is not expressible with a confined `::` and needs a stronger, unconfined verb, a candidate for the reserved colon run; trigger unchanged.
+- 2026-12-02 (lane predfix150, R-4 of its rulings file; the manager's request, no record entry): the bullet states the literal is the whole program; as an operand it is confined at its edge (rx-skip-scope open).
+- 2026-12-02 (lane predfix150, R-5 of its rulings file; records "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)"" and "2026-12-02 OWNER — "Log idea." (skip_over parked)"): a bullet points at parked/ideas/skip-over; see: gains it.
+
+## parked/ideas/skip-over — "Skip over X": a search-level rule, never start a match inside X
+slugs: none
+rulings:
+- 2026-12-02 "From your example, it seems like what we're missing is the (*fail)" (record: "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)""); here: the manager's proposed reframing, a search-level rule (an IDEA, not asked).
+- 2026-12-02 "Log idea." (record: "2026-12-02 OWNER — "Log idea." (skip_over parked)"); here: parked, with the trigger above.
+rejected:
+readings:
+- the discussion's runs (libpcre2 via ctypes, no-auto-possess + no-start-optimize; re-run by this lane under both option sets, equal), FIND-ALL `say "hello world" now`: with a global point, `/"[^"]*"(*SKIP)(*FAIL)|\w+/` and `/"[^"]*"(*SKIP)(?!)|\w+/` both [`say`@0, `now`@18]; confined (a called subroutine), both [`say`@0, `hello`@5, `world`@11, `now`@18]: the fail present, the reach different — SUPPORTED as run (docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPOVER150).
+evidence: docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPOVER150
+history:
+- 2026-12-02 (lane predfix150, R-5 of its rulings file; records "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)"" and "2026-12-02 OWNER — "Log idea." (skip_over parked)"): the piece added.

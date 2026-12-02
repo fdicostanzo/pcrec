@@ -118,7 +118,7 @@ modes: n/a (parked: not in the language)
 Every place a program stands as a (text, mode) row with a column for what crosses its boundary; taken up as core/model/places.
 see: core/model/places
 Trigger: the owner unparks **whole-text**; a second nested place gains conditions (a positive lookahead's labels, a
-  `records` item with `!`); the per-place prose drifts again.
+  `file.records` item with `!`); the per-place prose drifts again.
 Source: the ideas file item 16 (its whole text in the details entry); a review's general-form note, filed by the manager.
 modes: n/a (parked: the idea; its first cut is the core piece)
 
@@ -136,15 +136,28 @@ Trigger: the owner's answer to **record-under-not** (predicates_draft.md §R.8 i
 Source: the ideas file item 18 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
-### Atomic: not backtracked into once matched, and its spelling   [parked/ideas/atomic]   parked 2026-11-19
+### Atomic: not backtracked into once matched, and its spelling   [parked/ideas/atomic]   parked 2026-12-02
 A pattern that is not backtracked into once it has matched, and how to spell it.
 see: core/patterns/atomic
 Trigger: "the start of a different discussion" (his words); raise it when the next revision is stable or when he asks.
+It returned with domain-context as a "don't go back" operator, now in the language: the no-go-back point `::`, PCRE's `(*SKIP)` (core/patterns/no-go-back), not atomic. Atomic itself is in the language (core/patterns/atomic); the other verbs stay here: `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` and a stronger verb (a run of three or more colons, reserved: the manager's reading), all parked.
+- THE CUT-SCOPE LADDER (critics' general form; PLAN): how much a rejection abandons, weakest first; "longer is
+  stronger" leaves room for colon runs only above `::`, one colon being the condition.
+| rung | abandons | the search goes on at | spelling |
+|---|---|---|---|
+| possessive `x++`, atomic | backtracking into the part | the same attempt, before the part | in the language |
+| `(*THEN)` | the enclosing alternative | its next alternative | none (parked) |
+| `(*PRUNE)` | this start | the next start | none (parked) |
+| `(*SKIP)` | this start and the text before the point | the point | `::` (in the language) |
+| `(*COMMIT)` | the whole search | nowhere: no match | none (parked); a colon run, reserved |
+- In Perl 6 (Raku) the colons are cuts of other rungs: `::` there fails the enclosing alternation, the `(*THEN)`
+  rung (parked here), while pcrec's `::` is `(*SKIP)` (SUSPECTED, from knowledge, not run). Trigger for the ladder: the owner
+  asks for `(*COMMIT)` or `(*PRUNE)` (parked), `(*THEN)` or "fail this alternative"; tell him the Raku difference then.
 Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### Capability opt-ins declared in the source   [parked/ideas/capability-optins]   parked 2026-11-19
-Opt-ins declared in the source (`options.on(…)`, a placeholder) for capabilities outside plain regex.
+Opt-ins declared in the source (`sys.options.on(…)`, a placeholder) for capabilities outside plain regex.
 Trigger: the atomic discussion (item 19), or the first build step that has to say how an opt-in is given.
 Source: the ideas file item 20 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
@@ -166,10 +179,10 @@ modes: n/a (parked: the idea; the core piece is the table)
 
 ### One severity-by-selector table for the warning controls   [parked/ideas/severity-table]   parked 2026-11-19
 One table of severity by selector for the three warning controls.
-Trigger: the next design step on warnings or on `options.on` (item 20), or any build of one of the three controls,
+Trigger: the next design step on warnings or on `sys.options.on` (item 20), or any build of one of the three controls,
   whichever comes first.
 Source: the ideas file item 23 (its whole text in the details entry).
-- Its trigger has fired: the program options (lib/builtin/options) were a design step on `options.on`. The table is
+- Its trigger has fired: the program options (lib/builtin/options) were a design step on `sys.options.on`. The table is
   not made; its general form, one table of the file settings (what each governs, its reach, whether it crosses an
   import or a hole, its strength), is planned, this table its warning column.
 modes: n/a (parked: not in the language)
@@ -194,7 +207,7 @@ Source: the ideas file item 25 (its whole text in the details entry).
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
   binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
   name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
-  import(..)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
+  sys.import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
 
@@ -244,7 +257,7 @@ see: core/labels/export/named-list core/operators/bindings/reference lib/convent
 - Unlocks, each with its trigger: `checked` and his named-list purpose (a date-shaped argument) get one spelling,
   placed and declared (the answer to reference-example-checked); macro-types' meaning (ii) closes as "the interface is
   a binding's export set" (macro-types next asked); the head's list against the place's list, settled once (the call
-  carries no mark: core/operators/bindings/reference-call) (the spelling step); `weekday_of` written as a user macro (the planned natives defined).
+  carries no mark: core/operators/bindings/reference-call) (the spelling step); `date.weekday_of` written as a user macro (the planned natives defined).
 modes: n/a (parked: not in the language)
 
 ### A label pre-defined as a symbol   [parked/ideas/label-symbol]   parked 2026-11-23
@@ -335,7 +348,7 @@ Source: the ideas file item 33 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### A parameter restricted by `&` in a definition's head   [parked/ideas/restricted-parameter]   parked 2026-11-22
-`example(g & /\d+/) := ...` (his placeholder): a restricted parameter; the same to limit or overload operators.
+`example(g & /\d+/) := …` (his placeholder): a restricted parameter; the same to limit or overload operators.
 Trigger: typed parameters taken up (phase two), or a second meaning wanted for an operator on non-numbers.
 Source: the ideas file item 34 (its whole text in the details entry).
 see: core/operators/bindings/macro-types
@@ -371,7 +384,7 @@ Source: the ideas file item 35 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### `limited(x, n)`: a length limit as a macro   [parked/ideas/limited]   parked 2026-11-19
-`limited(x, n)` (a placeholder name): a length limit as a macro, composed with `padded` (his proposal).
+`limited(x, n)` (a placeholder name): a length limit as a macro, composed with `text.padded` (his proposal).
 see: lib/modifiers/limited
 Trigger: the library's macro list being specified; not before (his direction: no deep dives into one macro).
 Source: the ideas file item 36 (its whole text in the details entry).
@@ -407,7 +420,7 @@ see: core/labels/export lib/modifiers/length core/labels/paths/binding-prefix
 modes: n/a (parked: not in the language)
 
 ### Unqualified labels after a binding defined above   [parked/ideas/unqualified-after-definition]   parked 2026-11-22
-A binding defined above in the same program (`isodate := ...`) would let its later uses refer to its labels without qualification; parked by the owner himself.
+A binding defined above in the same program (`isodate := …`) would let its later uses refer to its labels without qualification; parked by the owner himself.
 Trigger: his taking it up, or the idiom `isodate & (isodate.year: …)` proving too heavy in the worked examples.
 Source: the record, the label-reference ruling entry (his words in the details entry).
 see: core/labels/paths/label-reference
@@ -494,7 +507,7 @@ see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
 modes: n/a (parked: not in the language)
 
 ### A declared array argument, `B(@x)`   [parked/ideas/array-argument]   parked 2026-11-28
-A parameter declared to receive a label's array of settings, `B(@x) := ...`, called `B(@b)`.
+A parameter declared to receive a label's array of settings, `B(@x) := …`, called `B(@b)`.
 Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads
@@ -532,7 +545,7 @@ see: lib/builtin/options/restrictions parked/ideas/capability-optins
 - The manager's readings, each to test: candidate search and prematch on a GPU DFA with the finalizer in main memory using the VM; answers unchanged while the earlier sections only NARROW candidates; whether his sections map onto pcrec's own locate/finish split is unchecked (main's).
 - An unlock (a proposal, not a ruling): with settings as named values over a selector, a section is a name PREFIX
   (`search.vm`, a placeholder), so a per-section restriction is an ordinary option the ANY-pattern selector already
-  picks (`options.off(/.*\.vm/)`); reach becomes one column of the settings table (parked/ideas/severity-table).
+  picks (`sys.options.off(/.*\.vm/)`); reach becomes one column of the settings table (parked/ideas/severity-table).
 modes: n/a (parked: not in the language)
 
 ### A restriction per definition   [parked/ideas/restriction-per-definition]   parked 2026-12-01
@@ -540,7 +553,7 @@ A definition, a library piece for instance, declares its own restriction ("needs
 Trigger: the first library element whose needs the importer should see declared rather than discover at its compile error.
 Source: restriction-targets, the manager's reading (3), "per-definition restrictions ... remain a later question" (the details entry).
 see: lib/builtin/options/restrictions lib/builtin/import
-- An unlock (a proposal, not a ruling): a library file's own `options.on("vm")` (a library keeps its own options),
+- An unlock (a proposal, not a ruling): a library file's own `sys.options.on("vm")` (a library keeps its own options),
   read as a DECLARATION met with the importer's restrictions rather than a widening, is this piece, seen at the
   import line; it needs only the settings table's cross-import cell, "meet; the refusal names the declaration".
 modes: n/a (parked: not in the language)
@@ -589,4 +602,32 @@ see: core/conditions/defaults core/conditions/form/optional-entry core/condition
   `4,` and `,9` (run). UNLOCK: the read-in-set refusal (core/conditions/form/optional-edges, the line "A read in the
   set") lifts on the same machinery, the read a present part. TRIGGER: the first program that meets that refusal.
 - `every`'s item-form `?:` line: lib/counting/every.
+modes: n/a (parked: not in the language)
+
+### "Y except inside X": the skip-fail idiom as a library name   [parked/ideas/skip-fail]   parked 2026-12-02
+A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today only inside one rx literal.
+Trigger: a program asking for "not inside quotes" or "not inside comments" (a reading).
+Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), disposed PLAN by the predicate manager (the details entry).
+see: core/patterns/no-go-back core/patterns/lookaround/ahead parked/ideas/skip-over
+- Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
+  acting within its literal, on the literal's own alternatives (the run: the details entry), the literal the whole
+  program: as an operand it is confined at its edge (core/patterns/no-go-back; rx-skip-scope open). The language spelling
+  `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
+  so Y still matches inside X at later starts: with `::` it is not expressible, and needs a stronger, unconfined
+  verb, a candidate for the reserved colon run (parked/ideas/atomic; the manager's reading). The name (`outside(X,
+  Y)` a placeholder), its module and whether it is native are open.
+- The reach could come from the search instead of a verb: parked/ideas/skip-over.
+modes: n/a (parked: not in the language)
+
+### "Skip over X": a search-level rule, never start a match inside X   [parked/ideas/skip-over]   parked 2026-12-02
+A search-level rule beside the search modes: wherever X matches, step over it; never start a match inside X (`skip_over(X, Y)` a placeholder).
+Trigger: the first program that must find something except inside strings, comments or tags.
+Source: the owner's discussion of the skip-fail idiom and his "Log idea." (the details entry).
+see: parked/ideas/skip-fail core/patterns/no-go-back core/model/modes
+- It needs no unconfined point: the search, not a pattern, steps over X, so the reach a confined `::` lacks
+  (parked/ideas/skip-fail) is the search's own (an idea, not asked).
+- The fail is already in the language: `!^""` is PCRE's `(?!)`, its `(*FAIL)`; with either, PCRE's idiom with a
+  global point finds [`say`@0, `now`@18] in `say "hello world" now`, a confined point every word: the reach
+  differs, not the fail (the runs: the details entry).
+- Its shape (a search mode, a function or a filter), its name and its module are open.
 modes: n/a (parked: not in the language)

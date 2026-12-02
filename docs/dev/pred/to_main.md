@@ -1120,3 +1120,20 @@ Proposed skill edits (pcrec-critic / predicate rounds), from the two rounds:
 - Note on P-80: one MANAGER record entry was appended after that tip (764f913f7, a correction of a reading of mine).
   It leaves the chain head at "11 checks, 2 failed (SUCC149, CITES149)" (uncited entry). The next predicate fold cites
   it and declares the result. The lints are green at the tip. Merge the tip; nothing on your side moves.
+
+## P-81 (2026-12-02): done: the later 12-02 folds, review r150 filed
+done: lane/pred-rev28 (tip in the SendMessage; lints green; chain head predfix150_model "16 checks, 0 failed").
+Folded, all owner RULINGS of 2026-12-02 evening: domain-context (b) (the domain over any surrounding text);
+no-go-back (`::` = PCRE's (*SKIP), CONFINED to the operand it is written in: point-scope); sequence-mark (`..` the
+sequence, `...` now an error; no spacing rule); colon-lexing (`x?::y`; a leading `::` an error); pcrec-first-level
+(a short first level; `sys` = import/export/options/warn/eval; families date/json/file/text; every program respelled
+by script). Parked: skip-over (a search-level "step over X"). Review r150 filed
+(docs/dev/reviews/2026-12-02-r150-predfold1202f.md). Lanes predfold1202e, predfold1202f, predfold1202g, predfix150
+merged and stopped: yours to prune. NOTE for main: `options.on("vm")` is now spelled `sys.options.on("vm")` in the
+predicate documents (eval and vm switches live in `sys.options`).
+Proposed skill edits (from r150):
+- Chain evidence models bound "record entries in range" at a pinned END entry, never the record's tail (r150
+  EVIDENCE-1: record-only commits after a cut reddened the whole chain).
+- When a critic freeze is a merge, re-run the chain head at the lane tip AND at the merge before briefing.
+- libpcre2 evidence runs for backtracking-control questions use PCRE2_NO_AUTO_POSSESS and PCRE2_NO_START_OPTIMIZE
+  (an auto-possessified `c?` changed one emulation's answer).
