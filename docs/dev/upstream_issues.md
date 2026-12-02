@@ -1174,3 +1174,18 @@ not a regression; see `tests/rxtsource/run_rxtsource_tests.sh`'s own
 - **Repro** (interpreter, no JIT; 10.46 and 10.49 library identical): `/\z/utf,match_invalid_utf` on `aÿ` (also with `\=offset=1`) = No match, expected offset 2; `aÃ©` finds offset 3. Global `x*` on `aÿ`: 10.46 loop 3 matches, 10.49 `pcre2_next_match()` loop (pcre2test /g, `pcre2_substitute`) 2.
 - **Impact on pcrec**: none; pcrec keeps the 10.46 answer (the 3 matches) and the subst/d27 cells stay a recorded oracle difference.
 
+
+## U28 — python `re`: lookbehind must be fixed-width, so it cannot oracle variable-width lookbehind cells ([VLOOKBEHIND] stage 2, lane vlbbuild 2026-12-01; filed by lane vlbfix per review r146's rulings)
+
+- **Status**: divergence-by-design (python documents that a lookbehind
+  must match a fixed-width string; PCRE2 10.46 accepts bounded
+  variable-width lookbehind).
+- **Repro**: `re.compile(r'(?<=a{1,3})b')` and `re.compile(r'(a|bc)(?<=\1)x')`
+  raise `re.error` ("look-behind requires fixed-width pattern"); libpcre2
+  10.46 compiles both, and pcrec follows it.
+- **Impact**: python `re` accepts only fixed-width lookbehind, so it cannot
+  oracle variable-width cells; libpcre2 is their oracle. 244 `# pcre2-only`
+  marks rest on this (239 in tests/lookaround/d27/vlb2_match.rxt and
+  vlb2_refuse.rxt, 5 in tests/known_fail/vlb2_chain_emit_size.rxt), as
+  docs/spec/rxt_format.md §3¶3 provides for a block correct for PCRE2 but
+  not python-verifiable.

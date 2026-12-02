@@ -401,6 +401,11 @@ def pcrec_judge(pcrec, mode, pat):
             "--max-emit-code-bytes=100000000", "--warn-emit-bytes=0",
             "--pattern", pat]
     r = subprocess.run(base + ["-o", "-"], capture_output=True, timeout=60)
+    # A CRASH is never a refusal (review r146 SAB-3): a signal (rc < 0) or a
+    # shell-style signal code (rc >= 128) scores BAD on every cell, or a crash
+    # on a `refuse:*` cell would pass as the expected refusal.
+    if r.returncode < 0 or r.returncode >= 128:
+        return "CRASH", None
     if r.returncode != 0:
         return None, None
     m = VALID_LB.search(r.stdout.decode("utf-8", "replace"))
@@ -431,6 +436,10 @@ def main():
     for mode, pat, cls in population():
         total += 1
         mine, mylb = pcrec_judge(pcrec, mode, pat)
+        if mine == "CRASH":
+            bad += 1
+            print("CRASH\t%s\t%s\tpcrec crashed" % (mode, pat))
+            continue
         theirs = pcre2_accepts(mode, pat, None)
         if mine is None:
             if theirs is not None:

@@ -1,6 +1,7 @@
 # S3709 — [VLOOKBEHIND] stage 2's sabotage SV18 (docs/design/vlookbehind.md
 # §6.2.7; ids from lane vlbbuild's range S3693-S3712, rulings R-1).
-# Witness: (a(?<=b+(?<=(?1))))x refused @7, (?<=b+(?<=c+))x @6
+# Witness: (a(?<=b+(?<=(?1))))x refused @8 (the nested lookbehind; the design's
+# @7 was miscounted, review r146 SAB-5), (?<=b+(?<=c+))x @6
 # Detector: gate 7 (its rows pin @2 and @0)
 # SAB_REACH runs each witness on the CLEAN tree and asserts its honest answer
 # (the refusal and its offset, or the compile and its LB), so a witness that

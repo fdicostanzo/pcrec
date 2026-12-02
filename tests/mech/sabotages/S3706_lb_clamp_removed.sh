@@ -5,6 +5,11 @@
 # SAB_REACH runs each witness on the CLEAN tree and asserts its honest answer
 # (the refusal and its offset, or the compile and its LB), so a witness that
 # stops reaching its site is a REACH failure, not a silent UNDETECTED.
+# SV15's SECOND plant (the clamp put back at 65536 instead of removed) has no
+# row of its own: by reading, gate 7's row (a{65535})(\1\1)(?<=\2)x, which pins
+# "(this one has 131070) (pattern offset 16)" (tests/reject/
+# run_reject_tests.sh), turns red under it too, since that plant prints 65536
+# there (review r146 SAB-7, DOC; lane vlbfix 2026-12-02).
 SAB_ID="S3706-lb-clamp-removed"
 SAB_FILE="src/opt/mrl.c"
 SAB_FILE2="src/opt/mrl.c"

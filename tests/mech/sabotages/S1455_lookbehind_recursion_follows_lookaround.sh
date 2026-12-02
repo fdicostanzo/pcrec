@@ -6,8 +6,10 @@
 # [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored to the judging walk's lookahead arm (the K127 walk is
 # the judging walk, and the table's edge walk changes no VALUE by following a
 # lookahead: its width is 0): a lookahead met in a lookbehind's walk is walked
-# for its references. SV8 joins it (R-1): (a(?<=b(?=\1)))x refused (re-entry)
-# and (?J)(?<n>a)(?<n>b)?(?<=x(?=\k<n>))y refused (duplicate name), both
+# for its references. SV8 joins it (R-1): (a(?<=b(?=\1)))x refused (re-entry
+# @2) and (?J)(?<n>a)(?<n>b)?(?<=x(?=\k<n>))y moved to the walk's no-rule
+# INTERNAL ERROR @19, not the duplicate-name refusal (review r146 SAB-6,
+# re-measured by lane vlbfix 2026-12-02 with tools/review/plant.sh); both are
 # libpcre2-accepted at lb 1.
 SAB_ID="S1455-lookbehind-recursion-follows-lookaround"
 SAB_FILE="src/parse/mod_lookaround.c"
