@@ -189,8 +189,10 @@ Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED
 `eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, that only the explicit module `pcrec.eval` would provide.
 module: pcrec.eval
 defined: ?
-- The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `pcrec.eval` (`eval`
-  under `{*} := pcrec`), with a budget, never by default.
+- The output would stop being self-contained (it links a pcrec runtime): only as the explicit module `pcrec.eval`, with
+  a budget, never by default. The name comes with `{*} := pcrec`; USING it needs `options.on("eval")`, as the `vm`
+  switch does: "on" is accepted only once its unit lands, until then a compile error naming the option (the
+  manager's reading).
 
 ### warn.off, warn.on, warn.error   [lib/builtin/warn]   ruled 2026-12-01
 `warn.off(sel)`, `warn.on(sel)` and `warn.error(sel)` switch off, switch on, and make errors of the warnings whose names the selector `sel`, a pattern, matches whole.
@@ -838,12 +840,12 @@ defined: native (a compile-time check of a set's emptiness, not a pattern)
 modes: n/a (compile-time checks; no matching involved)
 
 ### assert.each   [lib/assert/each]   under-construction 2026-11-19
-A per-entry assertion over an array, one assertion for each entry, is named and not defined; its spelling is open (`@each(…)`, the lean `assert.each(…)`).
+A per-entry assertion over an array, one assertion for each entry, is named and not defined; its spelling is open (the lean `assert.each(…)`).
 needs: lib/assert/assert
 module: pcrec.assert
 defined: ?
-- `@each(…)` would reuse the name of the structural macro `each` (lib/structural/each); hence the lean, a member of
-  the assert module.
+- A bare `each(…)` would reuse the name of the structural macro `each` (lib/structural/each); hence the lean, a
+  member of the assert module. Effects are calls; there is no `@` form.
 
 ## Records   [lib/records]
 
