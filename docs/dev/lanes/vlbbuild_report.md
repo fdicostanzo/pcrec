@@ -320,4 +320,16 @@ its stage-2 measurement; docs/testing.md's lbsweep paragraph.
 
 ## CLOUD RUNS
 
-PENDING-CLOUD
+Dispatched with `scripts/cloudrun --owner main --kind K --name vlbbuild-a279ecb7e --ref
+a279ecb7ec51b34a135702d03d2ccea1c4abdb4e` (the code tip; this report's later commit
+changes only this section), each `cloudrun: DONE rc=0`. Verdicts reach main as CLOUD-DONE;
+not waited for. Proof, `git ls-remote origin 'refs/heads/cloud/main/*/vlbbuild*'`:
+
+    a279ecb7ec51b34a135702d03d2ccea1c4abdb4e	refs/heads/cloud/main/axes/vlbbuild-a279ecb7e
+    a279ecb7ec51b34a135702d03d2ccea1c4abdb4e	refs/heads/cloud/main/mech/vlbbuild-a279ecb7e
+    a279ecb7ec51b34a135702d03d2ccea1c4abdb4e	refs/heads/cloud/main/test/vlbbuild-a279ecb7e
+
+- test: `cloud/main/test/vlbbuild-a279ecb7e`
+- mech: `cloud/main/mech/vlbbuild-a279ecb7e` (the matrix figure for S3693-S3712 and the
+  re-anchored rows is read there)
+- axes: `cloud/main/axes/vlbbuild-a279ecb7e`
