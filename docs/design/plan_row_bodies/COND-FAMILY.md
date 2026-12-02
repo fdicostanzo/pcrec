@@ -15007,3 +15007,17 @@ accepted, beyond PCRE2 (a stated divergence). For the predicate language: zero-c
 no rule of ours. A count hole filled with 0 gives the same text as a written 0, and that text is now accepted by
 width, so a variable 0 and a literal 0 behave alike (his stated concern of 2026-12-02 met). The manager's reading: no
 predicate document sentence moves; a history line on core/holes/count names the ruling at the next fold.
+
+### 2026-12-02 OWNER — lookarounds at a sequence join (observation); answered from the record
+tags: core/patterns/sequence core/holes/pattern
+His words, verbatim: "We have a sequence operator. If I sequence patterns A and B and they have lookarounds at either
+or both the join ends, those can poke into the other patterns. Those might result in a pattern that can't match."
+Class: OBSERVATION. The manager's answer, from the record (2026-11-17 hole ruling, items 2, 3 and 5, and
+core/patterns/sequence's statement): an edge assertion crosses the join and reads the neighbour, as in the written-out
+regex; the hole and the sequence are one reading; one that can never hold beside its neighbour is the can-never-match
+WARNING, not an error. Runs (python3 -I re, the spliced text): A := `/a(?=b)/`, B := `/c/`, `A ... B` =
+`(?:a(?=b))(?:c)`: WHOLE `ac` False / SEARCHED `xac abc` none / FIND-ALL `ac abc ac` [] (never matches: the warning);
+A := `/\d+/`, B := `/(?<=5)x/`: WHOLE `15x` True / SEARCHED `16x 25x` `25x`@4 / FIND-ALL `15x 16x 5x` [`15x`@0, `5x`@8]
+(a useful cross). The manager's reading: detecting "can never match" is the emptiness of the joined pattern's
+automaton, the same intersection machinery as absent-domain; where a side is not regular (a backreference) the
+compiler may not decide, and a warning that cannot be decided is simply not given.
