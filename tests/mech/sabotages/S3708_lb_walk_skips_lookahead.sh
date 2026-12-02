@@ -16,7 +16,7 @@ SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV17): ((?=(?<=\2)))(a(?=(?<=\1))) com
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (!it->u.look.behind) {
-                JFrame *s = lj_push(j, JF_SEARCH, blame, zero);
+                JFrame *s = lj_push(j, JF_SEARCH, blame);
                 lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
             } else'
 SAB_AFTER='            if (!it->u.look.behind) {   /* SABOTAGE S3708: a lookahead skipped whole */

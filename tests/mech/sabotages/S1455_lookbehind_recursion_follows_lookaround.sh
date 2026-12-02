@@ -19,7 +19,7 @@ SAB_DESC='the judging walk walks a lookahead'\''s body for its references and ca
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/recursion/inlookaround_self.rxt 9 FAIL cases (25 pass); SV8'\''s witnesses: (a(?<=b(?=\1)))x refused re-entry @2, and (?J)(?<n>a)(?<n>b)?(?<=x(?=\k<n>))y refused with an internal error @19 (the duplicate-name predicate keeps the lookahead off the path, so the stop finds no rule; design §6.2.7 predicted the duplicate-name sentence). Both compile on the clean tree (libpcre2 lb 1). The matrix figure is owed at the slot.'
 SAB_COUNT=1
 SAB_BEFORE='            if (!it->u.look.behind) {
-                JFrame *s = lj_push(j, JF_SEARCH, blame, zero);
+                JFrame *s = lj_push(j, JF_SEARCH, blame);
                 lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
             } else'
 SAB_AFTER='            if (!it->u.look.behind) {   /* SABOTAGE S1455: a lookahead'\''s references are followed */

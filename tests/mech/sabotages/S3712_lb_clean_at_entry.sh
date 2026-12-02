@@ -14,10 +14,10 @@ SAB_REACH_EXPECT='(pattern offset 6)'
 SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV21): (?<=(x(?<=\2)))(b\1)y compiles. Detector: gate 7 (its row pins @6, order 3). HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): the witness compiles, LB 2 (a silent accept). Re-aimed from the design'\''s site: the judging walk tests the PATH before the mark at a reference (lj_edge), so a mark set at entry there is never read before the path bit; the inline-group arm (A_CAP) is the site where an entry-time mark is read, and the witness'\''s group 1 is entered there. Canonical figure owed from run_sabotage_matrix.sh S3712.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            JFrame *g = lj_push_alt(j, it->l, blame, zero);
+SAB_BEFORE='            JFrame *g = lj_push_alt(j, it->l, blame);
             g->item = it;
             g->mark = id;'
-SAB_AFTER='            JFrame *g = lj_push_alt(j, it->l, blame, zero);
+SAB_AFTER='            JFrame *g = lj_push_alt(j, it->l, blame);
             g->item = it;
             g->mark = id;
             if (id >= 0) j->clean[id] = 1;   /* SABOTAGE S3712: CLEAN at entry */'

@@ -17,7 +17,7 @@ SAB_COUNT=1
 SAB_BEFORE='        case A_BREF: {
             if (it->u.bref.nrefs > 1) return lj_stop(j, blame, JS_FAULT, -1);
             int target = -1;
-            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, zero, &target);
+            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, &target);
             if (st != JS_NONE) return lj_stop(j, blame, st, target);
             continue;
         }'

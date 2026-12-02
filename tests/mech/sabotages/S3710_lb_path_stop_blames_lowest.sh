@@ -14,7 +14,7 @@ SAB_REACH_EXPECT='(pattern offset 19)'
 SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV19): (?<=\1)(b(?<=\2))(c(?<=\1))x refused @0. Detector: gate 7 (its row pins @19). [r124 V3-5] @0 is also an answer a naive order gives, so read this red with gate 7'\''s pin, not alone. HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): the witness turns into an internal error @0 (@0 blamed, and @0'\''s own rule finds nothing). Canonical figure owed from run_sabotage_matrix.sh S3710.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, zero, &target);
+SAB_BEFORE='            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, &target);
             if (st != JS_NONE) return lj_stop(j, blame, st, target);'
-SAB_AFTER='            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, zero, &target);
+SAB_AFTER='            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, &target);
             if (st != JS_NONE) return lj_stop(j, st == JS_REENTRY && j->onpath[target] ? j->fr[base].blame : blame, st, target);   /* SABOTAGE S3710 */'
