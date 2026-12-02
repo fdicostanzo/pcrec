@@ -200,13 +200,16 @@ history:
 ## lib/builtin/eval — eval
 slugs:
 rulings:
+- 2026-12-02 (class: MANAGER, no owner words) SETTLED from default-imports (a): `eval` lives in `pcrec` too (`pcrec.eval`); folded by lane predfold1202d (record: "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`")
 rejected:
 readings:
 - the record's "2026-11-14 — runtime eval (Frank: with the dynamic automaton and pcrec as a library, `x := eval(...)` for a dynamic rx; restriction DFA; opaque; effectively a callout)": an IDEA; only as an explicit MODULE ("requires module 'eval'" otherwise) with a BUDGET; the same automaton code as compile-time `records()` — named, not defined: `under-construction`.
+- the name comes with `{*} := pcrec`; USING it needs `options.on("eval")`, as the `vm` switch does, "on" a compile error naming the option until its unit lands; "never by default" stays true (the manager's form call (b)) — UNTESTABLE (no matching involved).
 evidence:
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
 - 2026-12-02 (lane predfold1202d): `module: eval` became `module: pcrec.eval`; the statement's "a named module" and the bullet's "the explicit module `eval`" now name `pcrec.eval` (one module tree, `pcrec` the only predeclared name, as `rx`, `math`, `assert`, `json` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"); the opt-in it names is unchanged; no printed answer moved.
+- 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md RULING-2, RULING-5, the manager's form call (b); the predicate manager's dispositions, record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): RULING-2 found already met (predfold1202d: the header says `pcrec.eval`, "`eval` its own module" gone); the MANAGER entry cited as a rulings item; the bullet: the name comes with `{*} := pcrec` and USING it needs `options.on("eval")` (before: "`eval` under `{*} := pcrec`" with no switch named).
 
 ## lib/builtin/warn — warn.off, warn.on, warn.error
 slugs:
@@ -1129,6 +1132,7 @@ evidence:
 history:
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-2, COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
 - 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
+- 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md EXAMPLES-3; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the `@each(…)` candidate dropped from the statement and the bullet (`@` effects gone, review r141 C22); the lean `assert.each(…)` kept.
 
 ## lib/records/records — records
 slugs:
