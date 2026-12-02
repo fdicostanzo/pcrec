@@ -1,0 +1,6 @@
+# predfix141_answers_decl.tsv: file<TAB>NEW|GONE<TAB>answer prefix<TAB>class (RUN, RESPELL, MOVED)<TAB>note
+core.md	NEW	A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS	MOVED	r141 C1: the label answers restored (the withdrawn correction's capture answers gone); RUN by R1LOOP141 through a per-pass marker; told to the owner by the manager
+core.md	GONE	A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS	MOVED	r141 C1: the withdrawn correction's line (PCRE's carried capture, not the label)
+core.md	NEW	- `->_` passed for a symbol that fills a capturing group's WHOLE name	RESPELL	r141 C18: a bullet naming WHOLE; `(?<${n}>...)` elided as `(?<${n}>…)`, no answer
+core.md	GONE	- `->_` passed for a symbol that fills a capturing group's WHOLE name	RESPELL	r141 C18: the same bullet before the elision
+library.md	NEW	WHOLE `12` HOLDS, `6` FAILS / SEARCHED `x12 8` `12`@1	RUN	r141 C20: the new lib/math/arithmetic piece's example; P2RUN141

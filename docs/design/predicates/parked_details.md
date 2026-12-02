@@ -3,6 +3,10 @@
 One entry per tag of `parked.md`, in the same order. `history:` names the ideas-file item (the
 source, the sketch and the trigger are there).
 
+SPELLINGS (review r141 C22): spellings in `readings:`, `rejected:` and `history:` are those of their date (the
+2026-12-01 respell left the details files as the record of runs); the current spelling is the base piece's; the map
+is core/spellings/syntax-summary. A reading a later ruling contradicts is marked SUPERSEDED where found.
+
 ## parked/ideas/first-rest — First/rest binding with recursion
 slugs: first-rest
 rulings:
@@ -79,6 +83,7 @@ history:
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 - 2026-11-19 (lane preddoc5, review r59 EXAMPLE-2): the base piece says `all` is retired and the mark is out.
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; records "2026-11-23 OWNER RULING — optional-label: yes (`(h?: S)` holds when h is absent or in S); and a FLAG: is it a special form or the general case of an expression left of `:`", "2026-11-23 OWNER, on optional-place: "Before the colon"; and a proposal: an alternative operator to the colon, `:` and `?:`"): the sentence "there is no optional mark" corrected: the optional entry `?:` (core/conditions/form/optional-entry) is in the language; the mark "Drop-mark: yes" dropped was the per-part `((h, m?): R)`.
+- 2026-12-01 (lane predfix141, review r141 C26): review r117 item 23 (default-is-alternation, a default of several strings) was RULED "Parked": it stays here, this piece, as r117 proposed ("leave parked; mention when its trigger fires"); the trace the r117 fold left out.
 
 ## parked/ideas/unset-member — An "unset" member in a value set
 slugs: 
@@ -602,6 +607,7 @@ history:
 ## parked/ideas/severity-table — One severity-by-selector table for the warning controls
 slugs: 
 rulings:
+- 2026-12-01 "one-strictness-control: ok but options.on() then for consistency" (record: "2026-12-01 OWNER RULING — one-strictness-control: ok (`warn.off` / `warn.on` / `warn.error`; `options.strict` dropped), and `options.on()` for consistency")
 rejected:
 readings:
 evidence:
@@ -622,6 +628,7 @@ history:
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 - 2026-11-19 (lane preddoc5, review r59 COMPA-1): no record entry is its source: it came from review r42 (C3), the manager's disposition; nothing for rulings:.
 - 2026-11-23 (lane predfix84, review r84 G2; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a bullet: its trigger has fired (program-options, 2026-11-22, a design step on `@options`); the table of file settings (review r84 G2, FIXIND-14 (1)) is the manager's PLAN, not made; this table its warning column.
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of one-strictness-control added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## parked/ideas/user-doc-traps — For the user documentation: the things a reader will get wrong
 slugs: 
@@ -818,6 +825,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 RULING-5): the gloss names label-flow's revision of the same evening ("across `&`, a name that both sides surface is an AMBIGUOUS REFERENCE and an error where it is referenced (not an error for merely existing: the shared-label ruling so revised)"), which already makes a collision nobody references harmless and so eases this item's problem; the ideas file's "One label name on both sides of `&` is refused" above is that item's text as written before it.
 - 2026-11-22 (lane predfix82, review r82 FIXIND-8, GENERAL-11; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: partly overtaken by label-reference, call-prefix, label-only-group and declared-labels. Status date 2026-11-19 to 2026-11-22.
 - 2026-11-22 (lane predfix83, review r83 D11; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): record-directed (the entry "2026-11-22 OWNER, an observation: the textually-visible rule solves a label from a used binding hiding another binding", his words "The textually visible rules solves a problem of a label from a binding reference hiding another binding", which directs the r83 fix lane): a bullet restating what is left of hiding (a reading, the manager's check), with default-export and export-list as the part-grain siblings of declared-labels.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## parked/ideas/label-parameter — A condition with a label parameter
 slugs: 
@@ -929,7 +937,7 @@ rulings:
 - 2026-11-23 (class: REMARK) "With proper ?: spelling And different semantics for repeat holes...lol" (record: "2026-11-23 OWNER, on his own repeat sketch: "With proper ?: spelling And different semantics for repeat holes...lol""); the spelling note.
 rejected:
 readings:
-- (the manager's, on the sketch) the language has the test (`@assert.some`) but no expression that chooses on it — UNTESTED (nothing to run).
+- (the manager's, on the sketch) the language has the test (`@assert.some`, SUPERSEDED: now `assert.nonempty`, `@` effects gone, review r141 C22) but no expression that chooses on it — UNTESTED (nothing to run).
 evidence:
 history:
 - 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): a new parked piece, at repeat-head's direction: "a compile-time conditional in an expression stays an idea (to park, with the trigger \"the first default or body that cannot be written without it\"; its `?` `:` spelling meets the optional entry operator: the spellings review)".
@@ -1307,6 +1315,7 @@ readings:
 evidence: none (parked).
 history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): a new parked piece.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## parked/ideas/triple-quote — The triple-quote string
 slugs:
@@ -1449,6 +1458,7 @@ readings:
 evidence: none (parked)
 history:
 - 2026-12-01 (lane predfold1201, phase 4): a new parked piece.
+- 2026-12-01 (lane predfix141, review r141 U2 = GENERAL-FORM-12, NOTED, attached here by the manager's ruling): the unlock bullet (a section as a name prefix under the ANY-pattern selector); TRIGGER this piece's own.
 
 ## parked/ideas/restriction-per-definition — A restriction per definition
 slugs: none
@@ -1458,6 +1468,7 @@ readings:
 evidence: none (parked)
 history:
 - 2026-12-01 (lane predfold1201, phase 4): a new parked piece. From restriction-targets' reading (3) (record "2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden").
+- 2026-12-01 (lane predfix141, review r141 U2 = GENERAL-FORM-12, NOTED, attached here by the manager's ruling): the unlock bullet (a library's own `options.on("vm")` read as a declaration met with the importer's restrictions); TRIGGER this piece's own.
 
 ## parked/ideas/free-within-literal — Case "free" again within one literal
 slugs: none

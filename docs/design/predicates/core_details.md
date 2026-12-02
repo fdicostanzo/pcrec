@@ -7,6 +7,10 @@ rulings); the frozen source of every skeleton piece is `docs/design/predicates_d
 draft", by its section). Evidence directories are under `docs/dev/lanes/`; "PART X of predspecNN" is a block of
 that lane's committed `predspecNN_model.out`. The pilot's own runs are `preddoc1_evidence/` (PART EX, R1-R12, LT).
 
+SPELLINGS (review r141 C22): spellings in `readings:`, `rejected:` and `history:` are those of their date (the
+2026-12-01 respell left the details files as the record of runs); the current spelling is the base piece's; the map
+is core/spellings/syntax-summary. A reading a later ruling contradicts is marked SUPERSEDED where found.
+
 shared: when-peek other-holes binding-as-label count-unspecified label-doors spot-read-name call-forms repeat-head shorthand-is-callers list-is-label path-rules bang-split
 
 ## core/principles/regex-default — Regex behaviour wins
@@ -45,6 +49,8 @@ rulings:
 - 2026-11-16 "mark-domain: if it is possible, the semantic rules should not not depend on the spelling of the regex but on the resulting (graph, behavior, semantics, string set)? Not sure the exact phrasing." (record: "2026-11-16 OWNER RULING — mark-domain, as a PRINCIPLE")
 - 2026-11-16 "spelling-phrasing: that sounds good. I agree. Put an asterisk next to it in case it needs adjustment" (record: "2026-11-16 OWNER RULING — spelling-phrasing")
 - 2026-12-01 "parentheses-transparent: adopt whole set" (record: "2026-12-01 OWNER RULING — parentheses-transparent: adopt the whole set (parentheses only group; reference lists dropped; name lists in braces)")
+- 2026-11-30 "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph form because i want to make sure it's possible and/or see its limits as those may become language design decisions. Fully a spike and the final design may be different but i want to know it's possible because frankly I've been operating on faith that it is." (record: "2026-11-30 OWNER RULING — case-flag-by-spelling: "yes" (option (a) in the graph form: operators written are evaluated where written, lookarounds in regex text where placed; an explicit `i` widens only the open edges; own flags survive) — and a REQUEST: a spike of the graph form")
+- 2026-12-01 "case-free-class-mark: confirm" (record: "2026-12-01 OWNER RULING — case-free-class-mark: confirm (an edge is `own` only if the flag changes its SET)")
 rejected:
 - the group-text domain for the mark (read from the label's own text) — by run — it reads the spelling: 5 of 10 vs 0 of 10 on two spellings of one pattern (record, mark-domain entry).
 readings:
@@ -54,6 +60,7 @@ history:
 - 2026-11-16: ruled as a principle with his qualifier "if it is possible"; the sentence (*) is provisional wording, the principle is ruled.
 - 2026-11-23 (lane predfix86, review r86 A10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): a marked bullet and the line "A used binding": where a used binding contributes the name, the composed and the one-literal spellings part (core/labels/flow qualified).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 9, the derivation under one-scope-rule stated as the manager's, OPEN as spelling-by-scope; the line "By its path" run.
+- 2026-12-01 (lane predfix141, review r141 C14): the piece names its ruled exception (case-flag-by-spelling) and its application (case-free-class-mark), both tagged here by the record and carried by neither until now; their rulings items added.
 
 ## core/principles/no-absence — A set never contains absence
 slugs: absent-rule absent-holds
@@ -126,6 +133,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 DAMAGE-2): the `was:` line's why now says the previous tag was DELETED, not moved (doc_format's DELETE form): the reader presented the deletion of "rules are stated exactly" as a rename into this principle.
 - 2026-11-22 (lane predfix77, review r77 D2; record "2026-11-22 MANAGER — review r77 (predfold1121): dispositions ruled (no owner words)"): a scope note added (one definition: zero-in-definition and bare-nested-scope case 2, both ruled 2026-11-21); status date 2026-11-19 to 2026-11-21. Its quote unchanged. A "sealed definitions" principle (review r77 GENERAL-2) is PLAN: a principle needs his words.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:`).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/namespace-at-reference — The namespace at the point of reference
 slugs:
@@ -137,6 +145,7 @@ evidence:
 history:
 - 2026-11-18: decided by it (census B5 P8): backref-across-parts, free-name, label-flow, same-name-twice.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:` and one line).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/operand-world — An operand's whole world
 slugs:
@@ -149,6 +158,7 @@ evidence: preddoc1 PART R12; EX-bare-and.
 history:
 - 2026-11-17: decided zero-place; 2026-11-19 it gives `${A & (0: digit)}` its `0` = A only.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:` and one line).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/positions-own-rules — Each hole position has its own rules
 slugs:
@@ -207,6 +217,7 @@ evidence: none (a stated goal).
 history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): a new piece, the GOAL folded as a candidate principle in his words, marked stated-not-ruled, as the GOAL entry asks ("a candidate principle for core/principles at the next fold").
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a pointer to lib/builtin/options/restrictions.
+- 2026-12-01 (lane predfix141, review r141 C26): the broken sentence "restrictions allow / asked for" (a phase-1 edit) repaired; no meaning moved.
 
 ## core/principles/left-decides — The left side decides
 slugs: join-order
@@ -232,6 +243,7 @@ history:
 - 2026-11-19: the phrase was the manager's (padded-order's lean); the owner used it himself in padded-lazy-sparse ("stated behavior"). The census found no owner quote only because it searched the British spelling.
 - 2026-11-19 (lane preddoc4): `ruled` to `reading`; the manager's words left the second rulings item; lib/modifiers/padded no longer names this piece in `by:` (review r59 RULING-1).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 24 call-is-body, DOC: a consequence of core/holes/resolve (one line, `by:`).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/nothing-outside-domain — Nothing, not an error
 slugs:
@@ -314,6 +326,7 @@ evidence: docs/dev/lanes/predfold1123_evidence/ predfold1123_model.py PRINCIPLE,
 history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23): a new principle piece, the statement put to him quoted as its first line, his answer and his earlier position; the name the manager's.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): the open list read under core/principles/one-scope (a bullet replaces the list sentence); `by:`.
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/one-scope — Settled where written
 slugs: one-scope-rule
@@ -333,6 +346,7 @@ readings:
 evidence: docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201.
 history:
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new principle piece; the five pieces gain `by:` lines; review r117 item 1 (2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words).
+- 2026-12-01 (lane predfix141, review r141 C13): "Its worked examples" marked the manager's reading (the grouping, stated-behaviour added); the five pieces it lists, decided before it, carry `see: core/principles/one-scope` instead of `by:` (a `by:` asserted a decision order that did not happen).
 
 ## core/model/match — What a match is
 slugs: row-is-match condition-kind source-row searched-complement
@@ -462,6 +476,7 @@ history:
 - 2026-11-15: `&` in rx text all or nothing; which `&` under ON.
 - 2026-11-22 (lane predfix82, review r82 DES-2; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: a provided body also writes the label-only group (a reading). Status date 2026-11-14 to 2026-11-22.
 - 2026-11-23 (lane predfix84, review r84 A3; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "An rx literal `/.../` is full PCRE and means exactly what PCRE means; the predicate language adds only two marks inside it, the hole `${` and, under its switch, the operator `&`." Now conditioned on the file's program options ("the language" for "the predicate language", the 200-character cap). The consequence, for the owner (review r84 A3): a library literal's meaning is no longer readable off the literal alone; its file's `@options` statement above it is part of it.
+- 2026-12-01 (lane predfix141, review r141 C11, GENERAL-FORM-10): a one-literal program's default restriction is its entry's (the manager's reading); "no restriction beyond today's engine choice" held only for pcrec proper's entry.
 
 ## core/patterns/strings — String literals
 slugs: string-literals
@@ -1297,7 +1312,7 @@ readings:
 - `h[k]` past the array's end is an absent value: a test on it fails, NOT of it holds (review r77 MODES-8) — SUPPORTED as a run of the reading (predfix77 ARRORDER: `/(?:(?<h>\d)?;)+/ & NOT (h[2]: "5")` WHOLE against a direct count, 0 of 781 texts differ); the error reading has no line.
 - a `$` read inside a group question's set reads the label as it stands where written (core/values/reads), the last pass's (review r77 MODES-10) — SUPPORTED as a run of the reading (predfix77 ARRORDER, the line "A read inside"); the promise "can be allowed later without changing an answer" is narrowed to JOINT entries, since a later pairing by item would change that line (`11,23,` would hold).
 - the record inside a group question parting from its joint form: now the open core/conditions/form/record-in-some (review r77 A9).
-- (c) of array-in-piece: the ruling covers `some`, `count`, `occurs` and the index `h[k]` alike — SUPPORTED as a run of the reading for `some` and `h[k]` (predfix77 ARRREAD: `(h[1]: "7")` bound first against `\d;7(?:;\d)*`, in place against `7(?:;\d)*`, 0 / 0 / 0); `count` and `occurs` follow by the same array (not run).
+- (c) of array-in-piece: the ruling covers `some`, `count`, `occurs` and the index `h[k]` alike — SUPERSEDED for the index by index-by-kind (a label's settings are indexed `@h[k]`; bare `h[2]` a compile error naming `@h[2]`) and for `occurs` by counting-family-home (review r141 C22); was SUPPORTED as a run of the reading for `some` and `h[k]` (predfix77 ARRREAD: `(h[1]: "7")` bound first against `\d;7(?:;\d)*`, in place against `7(?:;\d)*`, 0 / 0 / 0); `count` and `occurs` follow by the same array (not run).
 - (d) of array-in-piece (review r77 A2): a group question written in an `&` operand inside ONE definition reads the settings visible in that definition at that point; with his "or A SEQ /B definition/", in place in an `&` operand the array holds both sides' settings — SUPPORTED as a run of the reading (predfix77 ARRREAD: the line "In an `&` operand, one definition" against `(?:7|\d(?:;\d)*;7)(?:;\d)*`; the rival, the operand's own stretch only, against `\d(?:;\d)*;7(?:;\d)*`, both 0 / 0 / 0; sabotage s3 caught); not separately ruled. A plain read of a name both sides surface stays the ambiguous reference (core/labels/flow), untouched by his words.
 - (a) a condition as the argument is a compile error naming the array form — SUPPORTED as a refusal (ERRSWEEP11).
 - (c) the set may read a label as it stands (`some(@h, $m)`) — SUPPORTED (SWEEP11: the line "A read inside").
@@ -1580,6 +1595,7 @@ history:
 - 2026-11-23 (lane predfix84, review r84 D3; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): the refusal line until then ended "; `[(=l) = atomic(B | A)]` alike: the call exports no such label, so the list cannot take it)." (atomic used its argument alone before wrapper-export); now the B case keeps that reason and the atomic case names its own (a part used alone in the argument exports nothing); the positive line "Through a call that passes its argument's labels on" added.
 - 2026-11-23 (lane predfix86, review r86 C11; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the line "Through a call that uses its argument alone" pointed at lib/convention/argument-labels for its ground, which no longer holds the sentence (moved to core/labels/export/arguments by lane predfold1123); the pointer moved.
 - 2026-11-27 (lane predfix113, review r113 RULING-2, the manager's dispositions): the bullet "A listed name the binding also writes itself is the same label, the last mention" is for a part; on a parameter's place the list is the door, not labels of the body's own (that bullet on a place gave the rejected answer for `Bo`: `3-7` FAILS where the door reads HOLDS).
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/labels/export/arguments — What the caller writes inside an argument
 slugs: argument-label argument-export closing-own-label
@@ -1621,6 +1637,7 @@ history:
 - 2026-11-28 (lane predfold1130, argument-level-names; record "2026-11-28 OWNER RULING — argument-level-names: "yes to the table" (a label on a use sets the level's name, never adds a level)"): the lines removed or rewritten, verbatim: "| `identity([a = A])`, `identity.a.h` | `a.h` too, by path through the call (statement 3) | a reading |" | "Through the call, by path: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`identity([a = A]) & (identity.a.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`)".
 - 2026-11-30 (lane predfix116, review r116 F-15; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "| `identity([a = A])`, `identity.h` | A's labels through the list, by the body's name of the one level; `identity.a.h` a compile error | argument-level-names |" | "Through the call, the caller's name: modes, a compile error (`identity([a = A]) & (identity.a.h: <5)`, A := `/(?<h>\d)/`, identity(x) := `/${[(=) = x]}/`: `identity.a.h`: no label `a` is reached from `identity`: the caller's `a` adds no level (argument-level-names): write `identity.h`, or `a.h`)"
 - 2026-11-30 (lane predfix116, review r116 F-14; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): the bullet points at the last placement (core/labels/flow); until then, verbatim: "- Placed once by the body it is set once; twice, the same-label-twice rules; never, the never-pass warning."
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 ## core/labels/export/named-list — A named list on a parameter's place
 slugs: named-list-use named-list-body-read
 rulings:
@@ -2118,6 +2135,7 @@ rulings:
 - 2026-11-14 "is somewhat structural because it's combined with the comma. & binds tighter" (record: "2026-11-14 RULING — C22, condition binding")
 - 2026-11-16 (class: DIRECTION) "So I think the issue is that conditions are the bastard child of macros and patterns. What they need is to be themselves. Then we define them mathematically, whatever that means." (record: "2026-11-16 OWNER DIRECTION — conditions are their own kind"); a direction, not a detailed ruling: a condition is its OWN KIND, neither macro nor pattern
 - 2026-11-22 (class: AGREEMENT) "Agree caveat bindings used to scope labels (A.a: 8)" (record: "2026-11-22 OWNER, on the two name spaces: "Agree caveat bindings used to scope labels (A.a: 8)""); the home of the position rule, the manager's wording a reading
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - the diagonal reading of a label named twice — by owner ruling — label-twice ("unofficially parked").
 - `|` between conditions as a Kleene OR (condition-or) — deleted with the three-valued model (regex-settles).
@@ -2138,6 +2156,7 @@ history:
 - 2026-11-22 (lane preddef, export-list folded; record "2026-11-22 OWNER RULING — export-list: yes"): the left-of-`:` bullet gains his caveat (a path's last step is the label), a reading.
 - 2026-11-22 (lane predfix83, review r83 D14; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the caveat's sentence until then: "A path's last step is the label; its earlier steps are sources, a binding's, a macro's name or a part label (a reading, his caveat: core/modules/binding-list)." (a noun lost, pointing away). Now its home is here, the full wording (a metadata field as a last step, `w.index`, included); core/modules/binding-list points here.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/form/value-left — A value left of `:`
 slugs: count-in-set
@@ -2145,6 +2164,7 @@ rulings:
 - 2026-11-22 (class: QUESTION) "label references: the remaining question is to whether it should be _required_ that the label is known textually at reference. ie should ch require chars.ch in the above example. i'm inclined to say yes. thoughts? also, value in conditions: why would (x,y): () form not allow values?" (record: "2026-11-22 OWNER, two points after binding-prefix: should a label be REQUIRED to be known textually at its reference"); his "why would (x,y): () form not allow values?"
 - 2026-11-22 "count-in-set: ok, thats fine. i think your value in the left part of condition as a fantastic addition so b. it suggests $h could go there which is also new. aside: perhaps we will need a syntax to declare the ch in chars. i am wonderings not for correctness but clarity. also, it suggests that bindings could be used under certain rules as label prefixes like chars.ch as that is clear here. chars seq ":" seq chars & (chars.ch: blah) would need defining. respond" (record: "2026-11-22 OWNER RULING — count-in-set: b"); part 2 of the entry: "so b", a value may stand in the left part of a condition entry, written in place; part 3, "it suggests $h could go there which is also new", an OBSERVATION (the base states the `$h` form as a reading)
 - 2026-11-22 (class: QUESTION) "count-in-set: i don't understand your length(S) example: where do you define label ch?" (record: "2026-11-22 OWNER, on count-in-set: "where do you define label ch?""); answered: `ch` is the group of the helper `chars`, which `length`'s body uses; "ok, thats fine" in the ruling accepts it
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - (e) as first stated, "a joint entry stays a label form" — withdrawn by the manager on his question "why would (x,y): () form not allow values?" (record "2026-11-22 OWNER, two points after binding-prefix: should a label be REQUIRED to be known textually at its reference").
 - (a) of count-in-set, a member of `occurs` taking the set (`occurs.in(S, c)`) — by owner ruling — count-in-set: b.
@@ -2165,6 +2185,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER, on optional-label-general: the `?` in conditions "is a special case"; where it sits; `?` for optional macro arguments; a value left of `:` with no label"): a bullet and the line "A value with no label" (his `("Frank": ...)`, "silly but useful for generated code"; a reading, not ruled).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "A value may stand in the left part of a condition entry, written in place: `P & (count((d: "7")): ==2)`, `(($a + $b): <10)`; the entry holds when the value is in its set.".
 - 2026-11-27 (lane predfix111, review r111 F19 (c) (RULING-10 (c)), the manager's dispositions): the condition-argument compile error marked the manager's reading (a) of array-argument (the line's "for now" restored in optional-entry); it was unmarked since lane predfold1125.
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/form/optional-entry — The optional entry operator
 slugs: optional-label optional-place
@@ -2187,7 +2208,8 @@ history:
 - 2026-11-23 (lane predfix86, review r86 A1, A7, C7, C10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the conservative edges of the statement he answered restored as compile errors for now (the joint and value lines were printed legal from the manager's reading (a), which the dispositions withdraw: those lines are now the candidate (b) lines of core/conditions/form/optional-edges); optional-label-general re-opened (it had been closed on the manager's thought (b): core/conditions/form/optional-general); the qualifier on the place restored; the statement narrowed from "its left part" to the label; the empty-pass sentence and line added. Moved here from `rejected:` (a lean decides nothing: grounds are owner ruling, run or review): the mark on the label, `(h?: S)` (the shape ruled as optional-label) — by his lean on optional-place ("then we aren't using ? For two different meanings") — the earlier spelling goes to history; the meaning is the same. Moved here from `readings:`: (a) nothing about the left part changes; a joint holds when a part is absent, a value when it is nothing — SUPPORTED as run (docs/dev/lanes/predfold1123_evidence/ predfold1123_model.py OPTENTRY: `((a, b) ?: >= (5, 3))` and `(($a + $b) ?: <10)`, the record's run of the joint reproduced in every mode); marked readings, his words do not rule the joint and value cases. (b) `h+`, `h*`, `(a?, b)` are not forms — UNTESTABLE (no form to run; the parse refuses them). The third rulings item moved to core/conditions/form/optional-general.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F19 (c) (RULING-10 (c)), the manager's dispositions): the condition-argument compile error marked the manager's reading (a) of array-argument (the line's "for now" restored in optional-entry); it was unmarked since lane predfold1125.
-- 2026-12-01 (lane predrespell1201, rulings-file R1 (a), the manager's answer "fold it"): CORRECTED: libpcre2 10.46 keeps the label's last setting through a loop's trailing empty pass (`(?:(?<h>\d)?)*x` on `7x`: h = `7`), so the bullet "PCRE's trailing empty pass leaves the label unset" was false; the line "A loop that can match empty" now has libpcre2's answers (`7x` FAILS under `?:`). Evidence: predrespell1201_model.py R1LOOP.
+- 2026-12-01 (lane predrespell1201, rulings-file R1 (a), the manager's answer "fold it"): CORRECTED (WITHDRAWN by the next line: it read the capture, not the label): libpcre2 10.46 keeps the label's last setting through a loop's trailing empty pass (`(?:(?<h>\d)?)*x` on `7x`: h = `7`), so the bullet "PCRE's trailing empty pass leaves the label unset" was false; the line "A loop that can match empty" now has libpcre2's answers (`7x` FAILS under `?:`). Evidence: predrespell1201_model.py R1LOOP.
+- 2026-12-01 (lane predfix141, review r141 C1; record "2026-12-01 MANAGER — WITHDRAWN: the empty-loop correction (review r141 C1); the label reading stands"): the CORRECTED line above is WITHDRAWN: it certified PCRE's CAPTURE (the ovector), but the line reads the LABEL (core/labels/labels-vs-captures, core/labels/one-rule). Read through a per-pass marker group, libpcre2 10.46 gives the label unset after the trailing empty pass on `7x` (the capture keeps `7`), so the label answers are restored (`7x` HOLDS under `?:`) with the bullet, now naming the capture beside the label. Evidence: predfix141_model.py R1LOOP.
 
 ## core/conditions/form/optional-edges — The edges of the optional entry
 slugs: optional-entry-edges
@@ -2291,6 +2313,7 @@ rulings:
 - 2026-11-23 "binding-fixed: yes." (record: "2026-11-23 OWNER RULING — binding-fixed: yes (what a binding's conditions read never depends on where it is used)"); what a binding's conditions read, its `0` included, never depends on where it is used (core/principles/binding-fixed).
 - 2026-11-23 "zero-open: yes all 4" (record: "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"); the statement and its four consequences as put: `0` is the one name read open, the match so far, growing along the path; never absent; no settings; `$0` legal; a capture request only where `0` is complete.
 - 2026-11-23 (class: OBSERVATION) "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows." (record: "2026-11-23 OWNER, on `0`: "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows.""); DISCUSSION, nothing ruled by these words; zero-open was put on them.
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - the error for now (the manager's leaning) — by owner ruling — zero-in-sequence.
 readings:
@@ -2316,6 +2339,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; R1 of the rulings file): statement until then: "`0` in a condition names the match so far: the text the definition the condition is written in has matched from its start to the condition's point."; status ruled 2026-11-21 to ruled 2026-11-23; `by:` gains binding-fixed; zero-open folded: his words, the open read, the two cases, the four consequences and the lines "Two reads on one path", "A group question on `0`", "An index on `0`"; the bullet "Inside a loop body: core/conditions/match-so-far/in-loop (open)." loses "(open)". His observation is record "2026-11-23 OWNER, on `0`: "All other labels are completed at the condition. 0 is not. $0 is provisional. Later labels or captures can replace entirely but 0 grows."" and the ruling "zero-open: yes all 4"; the zero-open entries are recorded on lane/pred-rev28 after this lane's cut, so they are cited here in history only (record "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"), not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge).
 - 2026-11-23 (lane predfix86, review r86 A5, C1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the zero-open ruling and his observation on `0` added as `rulings:` items and the slug zero-open filed here (lane predfold1123 had cited them in history only, the entries then being on the manager's branch; they are in this lane's record); the sentence on a condition passed as an argument beside `&` and its two lines added.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/conditions/match-so-far/in-loop — The match so far inside a loop
 slugs: zero-in-loop
@@ -2547,6 +2571,7 @@ rulings:
 - 2026-11-28 (class: DISCUSSION) "1. is a label array a specifically declared requirement or a way to use a passed symbol? 2. what about $y is that another declaration or the use of a label?" (record: "2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal")
 - 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8 as asked (the piece's bullet)
 - 2026-12-01 "dollar-in-pattern: adopt" (record: "2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)")
+- 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
 rejected:
 - a read is PCRE's capture (`${$y}` = `\k<y>`) — by owner ruling — hole-reads-capture; run: the capture gives `3-3;-3;` HOLDS / `3-3;-3;`@0 / [`3-3;-3;`@0, ``@7, `7-7;`@8, ``@12] against the label's FAILS / `3-3;`@0 (preddoc3b EXreads; the draft's PART HR of rev 28, 2 / 2 / 2 of 21,845; sabotage s1 caught).
 - "No conditions. No &." on a read (his own discussion, part (5)) — by owner ruling — read-is-constant ("we were applying & to $y"): value-filter answered legal (the draft's A5).
@@ -2570,6 +2595,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 C1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the zero-open ruling added as a `rulings:` item (cited until then in history only). Status date 2026-11-22 to 2026-11-23: its `$0` sentence rests on zero-open.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a bullet: `$` and `@` are uses, not kinds (argument-kinds line 8).
 - 2026-11-28 (lane predfix115, review r115 GRID-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the cite of line 8 named "the line "The group question"" only, which reads `@n`; now also the lines "Read with `$`" (a reference) and "Read with `$` by its body" (a symbol, a reading).
+- 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
 
 ## core/values/one-type — One type: a match is an rx
 slugs: match-is-rx read-is-constant value-is-pattern hole-member-kind
@@ -2755,6 +2781,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 COLD-6): the statement said "accepts an rx exactly where `enumerate` accepts it ... any other rx is under construction", against its own clause 1 (an outward-looking assertion is enumerate's compile error, not under construction); rewritten to state the clauses as the rule. Statement before: "A single-value function accepts an rx exactly where `enumerate` accepts it, applied to each enumerated string in its order; any other rx is under construction."
 - 2026-11-19 (lane predloop): `\d+? + \d+` added to clause 2's examples (class-positions).
 - 2026-11-19 (lane preddoc6, review r60 FIXVER-5): the bullet restating `left`'s definition ("`left(rx, n)` is the IMAGE (the first n characters of each string) ...") replaced by a pointer: the definition is lib/strings/left's (every call-form name is a library piece).
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/arrays/lift — Arrays are alternations; operations lift
 slugs: array-lift lift-order macro-arguments
@@ -2839,7 +2866,7 @@ rulings:
 - 2026-11-17 "and its more than two kinds. the kinds are all the various places it can be inserted" (record: "2026-11-17 OWNER RULING — two kinds of hole; illegal combinations are removed")
 - 2026-11-18 "Name-hole: this is why each target area of the hole is a different thing with its own rules." (record: "2026-11-18 OWNER RULING — name-hole: an array in a group-name hole is a compile error")
 - 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
-- 2026-12-01 "forgotten-semicolon- warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
+- 2026-12-01 "forgotten-semicolon-warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
 rejected:
 - `${}` as a string insert — by owner ruling — "it is a context aware rx insert".
 - "two kinds of hole" (pattern / value) — by owner ruling — the addendum: as many kinds as positions.
@@ -2850,6 +2877,8 @@ history:
 - 2026-11-17: two kinds, then "more than two kinds"; the draft revision 25.1 had one table with one product column for every position; revision 26 split it (R.1.0 HOLE POSITIONS).
 - 2026-11-23 (lane predfix88, review r88 A16 (G4); record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): one per-position table: one value, several values, zero values, `_`; it absorbs A2's and A11's cells.
 - 2026-11-25 (lane predfix90, review r90 B1; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the count row's `_` cell cites the ruling exact-count-unspecified ("exact-count-unspecified: agree error", record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""), for the whole count `{${n}}`; the text until then, verbatim: "a bound: lower 0, upper no maximum; a whole count `{${n}}` a compile error for now (a reading; open exact-count-unspecified)".
+- 2026-12-01 (lane predfix141, review r141 C5): the count row's `_` cell said "a whole count `{${n}}` a compile error (his ruling, exact-count-unspecified)", superseded by name by brace-count-underscore; now `{0,}`. The backreference rows split (review r141 C3): the name follows core/holes/name.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/pattern — The pattern hole
 slugs: hole-reading product-order
@@ -2991,6 +3020,7 @@ history:
 - 2026-11-21 (the manager, one ruling): class-hole-order RULED (a). Status `open class-hole-order 2026-11-19` to `ruled 2026-11-21`. Statement before: "Under a lift, are the values of a class-member hole taken in written order, as the alternation of one class per value, or as one class, lowest to highest?" Its candidates before: "(a) written order, the alternation of classes; (b) one ascending class." Candidate (b)'s line is kept as the hand-written class `[09]`, which it equals.
 - 2026-11-21 (the manager, the owner's correction): the example program was printed `/${[${c}] + 1}/`, which is not legal ("[${c}] is not legal predicate language": inside `${...}` the text is the expression language, where `${` is no hole and `[..]` is an array); it is `/${/[${c}]/ + 1}/`, the class written as a literal inside the hole. The answers are unchanged (the model lifted the class with its hole, predfix61 FH; re-run 2026-11-21).
 - 2026-11-19 (lane predfix61, review r61 F-H, GENERAL-6): a new open sub-piece at the manager's ruling of review r61.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/negated-class — The negated class hole
 slugs: negated-class-hole
@@ -3021,6 +3051,7 @@ readings:
 evidence: preddoc1 EX-range, PARTS R3, R4.
 history:
 - 2026-11-18: the draft had no reading for a range end (review r47 B6) and "a range whose ends are out of order: a compile error" (THE DRAFT'S READING, revision 25.1 had removal).
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/option — The option hole
 slugs: other-holes
@@ -3045,6 +3076,7 @@ history:
 - 2026-11-23 (lane predfix88, review r88 A11; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): a `see:` and a `_` bullet (no letters: the options in force).
 - 2026-11-23 (lane predfold1124, R-2 of its rulings file; record "2026-11-23 OWNER RULING — option-hole-explicit: explicit (an `i` given through an option hole is explicit)", recorded on lane/pred-rev28 after this lane's cut, so cited here in history only, not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge) [CORRECTED 2026-11-25 (lane predfix90, review r90 B6): added as a `rulings:` item by lane predfix90]): a bullet: an `i` or `-i` the hole puts into the literal is explicit, however the value reaches it (the manager's reading (a)).
 - 2026-11-25 (lane predfix90, review r90 B6; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the option-hole-explicit `rulings:` item added (the base cites it); the predfold1124 history note corrected by a bracket; the text until then, verbatim: "(no option-hole-explicit item)".
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/zero-values — Zero values in a hole
 slugs:
@@ -3058,6 +3090,7 @@ history:
 - 2026-11-19: the other-holes entry's reading (c); "I miss-read the statement" (his) and the count observation.
 - 2026-11-19 (lane preddoc2): split into one sub-piece per position (one piece, one status: the option cell is ruled, the rest are readings); the pilot's one table and its class-member example went to the sub-pieces.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 4 zero-from-several, DOC: the hub states the one rule; each sub-piece is its instance (no answer moved).
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/zero-values/pattern — Zero values in a pattern hole
 slugs:
@@ -3069,6 +3102,7 @@ readings:
 evidence: preddoc2 PART ZV.
 history:
 - 2026-11-19: the pattern cell of the pilot's zero-values table.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/zero-values/count — Zero values in a count hole
 slugs:
@@ -3101,6 +3135,7 @@ readings:
 evidence: preddoc1 EX-zero-values, PART R3; preddoc2 PART ZV.
 history:
 - 2026-11-19: the class-member and range-end cell of the pilot's zero-values table, with the pilot's example.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/holes/zero-values/option — Zero values in an option hole
 slugs:
@@ -3145,7 +3180,7 @@ history:
 - 2026-11-19 (lane preddoc4): a new sub-piece: the base pointed a reader at the frozen draft for the current rule (review r59 READ-9).
 
 ## core/holes/flags — Flags at a hole
-slugs: hole-flags flags-propagate flags-scope weak-meets-weak case-free-class-mark paren-caret-mark
+slugs: hole-flags flags-propagate flags-scope weak-meets-weak case-free-class-mark paren-caret-mark explicit-case-category
 rulings:
 - 2026-11-18 "hole-flags: i have heard you say both that the ${} gets the flags in force and also that a hole has its own flags. i agree with your interpretation of flags and holes. a hole takes the flags in force at the hole. each regex literal has its own flags. do the flags propagate down though? /(?i)${/blah/}/ is blah case insensitive?" (record: "2026-11-18 OWNER RULING — hole-flags: a hole takes the flags in force at the hole; each regex literal has its own flags; and his question, do flags propagate down"); NARROWED by hole-flags' "yes to all" (2026-11-22, the item below): a hole takes only an explicit `i` or `-i` in force at it, not `m`, `s` or a weak `i` (review r84 C1, C6: the slug hole-flags names two rulings, told apart by their dates).
 - 2026-11-18 "flags-propagate: yes" (record: "2026-11-18 OWNER RULING — flags-propagate: yes"); NARROWED by hole-flags (2026-11-22): what propagates down is an explicit `i` or `-i` only (review r84 C6).
@@ -3197,6 +3232,8 @@ history:
 - 2026-11-28 (lane predfold1132; record "2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)"): a pointer to core/holes/resolve: the expression is resolved first; hole-flags (2026-11-22) stands.
 - 2026-11-30 (lane predfix116, review r116 F-8, F-6; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "What is inserted in a hole starts from its own file's defaults; only an explicit `i` or `-i` in force at the hole is inherited, replacing them; `m`, `s`, `x`, `xx`, `n`, `U` are not." | "are those its literals are resolved under, and the explicit `i` or `-i` at the hole is what reaches that pattern."
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): the case marks stated in one bullet (case-free-class-mark, paren-caret-mark, and-edge-mark, explicit-case-category).
+- 2026-12-01 (lane predfix141, review r141 C13): the explicit flag reaching `weak` edges marked the manager's reading (r122, routed from main); `-i` over a result marked open (minus-i-over-result, NOT ruled).
+- 2026-12-01 (lane predfix141, review r141 C26): `slugs:` gains explicit-case-category (its rulings item was already here).
 ## core/holes/flags/in-filter — Flags of an `&` inside a hole
 slugs: flags-in-filter flags-before-and flags-warning and-edge-mark
 rulings:
@@ -3496,11 +3533,13 @@ rulings:
 - 2026-12-01 "rx-text-boundary: agree but! I would refine to say the predicate module adds no syntax other than holes. Pcrec proper could add & or even ~ but it would not be specifically part of predicate" (record: "2026-12-01 OWNER RULING — rx-text-boundary, refined: the predicate module adds NO syntax inside rx text other than holes")
 rejected:
 readings:
-- a backreference's name or number takes no hole: a compile error (the draft's, revision 25.1; RULE-AS-CODE row `backreference`, PART P P6 of predspec261) — UNTESTED (a refusal).
+- a backreference's name or number takes no hole: a compile error (the draft's, revision 25.1; RULE-AS-CODE row `backreference`, PART P P6 of predspec261) — SUPERSEDED for the name by the manager's reading (2) of rx-text-boundary (review r141 C3); for the number, UNTESTED (a refusal).
+- a backreference's name may be a hole, under the group-name hole's rule (one name, compile time): the manager's reading (2) of rx-text-boundary, folded by lane predfix141 (review r141 C3) — UNTESTED (the manager's reading; no answer moves: a name known at compile time is the literal name).
 - inside `\Q..\E` the hole is not a hole (the draft's, revision 25.1) — SUPPORTED as PCRE's behaviour (preddoc1 EX-quoted: libpcre2 matches `a${x}b` literally; sabotage xEX-quoted caught).
 evidence: preddoc1 EX-quoted.
 history:
 - revision 25.1: both rows; kept in R.1.0 since.
+- 2026-12-01 (lane predfix141, review r141 C3, the manager's ruling: rx-text-boundary's reading (2)): the backreference's NAME leaves this piece's refusal (core/patterns/literals had already allowed it; this piece, the core/holes/insert table and core/diagnostics/errors said a compile error); the number stays refused.
 
 ## core/operators/precedence — Precedence
 slugs:
@@ -3529,6 +3568,7 @@ history:
 - 2026-11-27 (lane predfold1125, R-5 alone-as-middle): its line `[ab = B | A] & (ab.l: <20)` skipped through a part used alone, now a compile error; re-spelled with written labels (`b`, `a`), which rule 4 still skips, its answers unchanged (predfold1125_model.py SWEEP11, RESPELL11).
 - 2026-11-27 (lane predfix111, review r111 F16, the manager's dispositions): row 3's ground is a reading (bang-split rules no binding strength); the `@` clause names group questions and `capture(@x)`.
 - 2026-11-28 (lane predfold1129, label-names-gate; record "2026-11-28 OWNER RULING — label-names-gate"): the line "The label set beside `|`" had A and B as bindings under `b` and `a`; re-spelled with the text in place, answers equal, run.
+- 2026-12-01 (lane predfix141, review r141 C26): the `#` line corrected (inside a hole in a literal `#` is the language's comment); a blank after a prefix mark stated as layout (`<5` and `< 5` both printed; the manager's reading).
 
 ## core/operators/bindings — Bindings and macros
 slugs:
@@ -3785,7 +3825,7 @@ readings:
 - `@n` reads every setting visible where the CALL is written — SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py RULE1131: anysmall over `d` set twice, the record's run)
 - open cell, `$n` in a body's value hole (`E(=n) := /,${$n}/`, `[d = /\d/] SEQ E(d)`): a read, or a placing that line 5 forbids — UNDECIDED by any sentence; the read reading's answers RUN (docs/dev/lanes/predfix115_evidence/ predfix115_model.py READINGS115: WHOLE `3,3` HOLDS, `3,4` FAILS; review r115 GRID-4) (trigger: the first library body that inserts a reference's text into its pattern).
 - `$n` in a condition reads a reference as any label (line 8): the line "Read with `$`", `small2(=n) := ($n: < 5)` — SUPPORTED as run (predfix115_model.py RULE115, SWEEP115).
-- a list reference `=(=year)` over a label lacking `year` is the error at the call already printed — SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py ERRSWEEP1131: "A missing label")
+- a list reference `=(=year)` over a label lacking `year` is the error at the call already printed — SUPERSEDED by parentheses-transparent (no reference lists; `<-date` and a missing `date.year`, review r141 C22); was SUPPORTED as run (docs/dev/lanes/predfold1131_evidence/ predfold1131_model.py ERRSWEEP1131: "A missing label")
 evidence: docs/dev/lanes/predbang_evidence/ paramref.py; docs/dev/lanes/predfold1128_evidence/ predfold1128_model.py REF128, SWEEP128, ERRSWEEP128.
 history:
 - 2026-11-27 (lane predfold1128): a new ruled piece.
@@ -3827,6 +3867,7 @@ history:
 - 2026-11-28 (lane predfold1132; record "2026-11-28 OWNER RULING — reference-forms: "agree with lean and sentence" (a reference argument is anything a plain read could name at that point)"): the bullet "Not closed yet, open cells with triggers (readings, run: the details entry): a path as the argument (`small(d.year)`), a reference a body forwards (`R2(=n) := big(n)`, the library's wrapper shape), a symbol's caller name (`S(x=) & big(x)`), and a name both sides of `&` set; each read legal by the reading." became THE SENTENCE and its three lines (ruled), with five lines run (a path, its error twin, passed on, a symbol's name, a declined symbol) and the `@n` reading; the passed-on wrapper is printed as `fwd` (the record's name reads as a review id to the lint); review r115 GRID-3 (a), (b), (c) settled, (d) open.
 - 2026-11-28 (lane predfold1132, review r115 GENERAL-6, PLAN done in this fold; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the amended line 3's "as a plain read does" points to core/labels/flow (was core/labels/paths/one-use-read).
 - 2026-11-30 (lane predfix116, review r116 F-7, F-10, F-17, F-19; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "At the call a label reference is sent plain and names a label the caller has set; it is read there by the caller's own path rules, at the point of the call." | "- Still open, with its trigger (the details entry): a name both sides of `&` set, sent as a reference (by the sentence a plain-read body gets the ambiguous-reference error and a group-question body is legal; that the error is reported at the call is the manager's reading)." | "A declined symbol: modes, a compile error (`S(_=) & big(a)`, S(a=) := `[a = /\d/] & (a: < 5)`, big(=n) := `(n: > 1)`: `a` is not a label set where the call is written: the symbol was declined, there is no name to send)"
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 ## core/operators/bindings/label-in-argument — A label sent inside an argument
 slugs: label-in-argument
 rulings:
@@ -3923,6 +3964,7 @@ history:
 - 2026-11-23 (lane predfix88, review r88 A2; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): one rule plus a visible conservative overlay (the manager's reading): a pattern position, a set, a whole count and a comparison bound are compile errors for now; the pattern line re-grounded as the overlay, not "no form"; open exact-count-unspecified with its two candidates (the line "Candidate (a)"); `_` passed to any parameter (reading (b)) stated.
 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""): open exact-count-unspecified ruled. The overlay bullet until then listed "a pattern position, a set, a whole count and a comparison bound"; the bullet until then: "A whole count `{${n}}` with `_` (open exact-count-unspecified): (a) `{0,}`, both bounds unspecified by the ruled bound sentence, as `{${n},${n}}` gives (the line \"Candidate (a)\"); (b) a compile error, the overlay (in force for now; the line \"An exact count\")." The line "An exact count" until then ended "a compile error for now, the overlay; candidate (b) of exact-count-unspecified"; "Candidate (a)" moved to `rejected:`; three lines added: "The count 0", "The count left out of the body", "Both bounds unspecified".
 - 2026-11-25 (lane predfix90, review r90 A10; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the EB line live again beside "Both bounds unspecified"; the `rejected:` item reworded as the meaning "an exact count read as both bounds".
+- 2026-12-01 (lane predfix141, review r141 C5, GENERAL-FORM-7, DOC): the bullet on the two readings of `_` (ABSENT and UNCONSTRAINED, parting at a count; PCRE's `x{}` literal text, run in predfix141_model.py XBRACE) added, the manager's reading.
 
 ## core/operators/statements — Program shape and statements
 slugs: unused-definition-error
@@ -3931,7 +3973,7 @@ rulings:
 - 2026-12-01 "unused-definition-error: an error. Otherwise it might be kept around presuming it works and error later. The error check should be on program definitions and libraries loaded." (record: "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked"); his question on the whole library vs referenced components is a LEAN, the whole library.
 - 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
 - 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
-- 2026-12-01 "forgotten-semicolon- warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
+- 2026-12-01 "forgotten-semicolon-warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
 - 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 - 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
 rejected:
@@ -3951,6 +3993,7 @@ history:
 - 2026-11-22 (lane predfix83, review r83 D11; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the hide-label sentence until then: "an undeclared name that is not a label is a compile error with a suggestion; a binding that hides a label draws a warning, and `$x` still reaches the label." Now it names `pcrec.label.hidden` and its trigger restated (a reading).
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "Macros cannot take `@`; effects cannot drop it." until then: now `@` statements (compile-time effects) cannot drop it; a match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): unused-definition-error folded (one bullet).
+- 2026-12-01 (lane predfix141, review r141 C13): the whole-library check marked his lean + the manager's answer; "every provided name lives in `pcrec`" marked: his ruling for the counting family, the manager's reading (b) beyond it.
 
 ## core/modules/map — A module is a map
 slugs:
@@ -4040,12 +4083,13 @@ readings:
 - a bare `=` not first is a compile error (the manager's) — UNTESTED.
 - "all symbols" = the public members (the manager's) — UNTESTED.
 - a later library name can start a warning in a `(=)` program; the 2026-11-14 lean accepts that shape ("a later library member of the same name breaks the build, never silently rebinds") — UNTESTED.
-- the default set is `(=) := import(<the default module>)` (the manager's) — see core/modules/default-set.
+- the default set is `(=) := import(<the default module>)` (the manager's) — SUPERSEDED by counting-family-home (`{*} := pcrec`, review r141 C22); see core/modules/default-set.
 - with `(=)` a reader cannot tell from the file alone whether a bare name is a label or an import (the manager's, "Told to him as the cost of the form, not an objection") — UNTESTED (no matching involved).
 evidence:
 history:
 - 2026-11-19: the ruling's addition, then the addition on `=` first.
 - 2026-11-19 (lane preddoc6, review r60 RULING-8a): the base bullet on a reader not telling a label from an import marked a reading; the record has it among "The manager's readings of the addition, FOR A LANE TO CHECK", "Told to him as the cost of the form, not an objection".
+- 2026-12-01 (lane predfix141, review r141 C4): ", as is `{year}`" dropped: it came from the manager's answer inside parentheses-transparent (when a map required labels); one-labelled-alternation dropped label enforcement, so `{year}` is a one-element array (core/modules/map).
 
 ## core/modules/leave-out — Leaving a member out
 slugs:
@@ -4184,6 +4228,7 @@ history:
 - 2026-11-22 (lane predspot, program-options folded; record "2026-11-22 OWNER RULING — program-options: yes; and a PROPOSAL: `i` keeps inheriting, with a "weak" value the program sets"): the "capture only" cell gains "(none under `n`)", the "neither" cell "a plain `( )` under `n`" (the lane's reading, at the brief; its letter "(f)" dropped by review r84 C7).
 - 2026-11-23 (lane predfix86, review r86 C8; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the reference-kinds table: "a group in a literal (also a capture)" until then (capture-export: a capture in a one-literal program, or where the program asks); "a label parameter, a typed parameter (both under construction)" until then (the label parameter's rules are ruled, the kind under construction); "an argument at a call: a template, never labelled; ..." until then (argument-label: a label the caller writes on or in it is the caller's own).
 - 2026-11-28 (lane predfix115, review r115 RULING-5; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the parameter row until then, verbatim: "| binding | a macro's parameter: plain (built), a label parameter (its rules ruled, the kind under construction), a typed parameter (under construction) | `rx` in `B(rx)`; `x:`; `B(d & isodate)` | core/operators/bindings, core/operators/bindings/label-variables, core/operators/bindings/macro-types |"
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## core/diagnostics/errors — Compile errors
 slugs:
@@ -4218,6 +4263,7 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F12, F19(d), F20, F26, the manager's dispositions): the `!`-on-a-set row names `~` (naming `!^` too is a reading); the string-escape row names string-literals line 3's seven escapes; the path row adds an underscore group of rx text (rule 2, group-node), skipping a part used alone, and stepping through a part used more than once (alone-as-middle).
 - 2026-11-28 (lane predfix114, review r114 F16; record "2026-11-28 MANAGER — after lane predfold1129 and review r114: the dispositions; no owner words"): the lines removed or rewritten, verbatim: "| a plain read through a binding's or a macro's prefix, used more than once (it says to label the part); the index through `&`-joined uses (for now) | core/labels/paths/binding-prefix, core/labels/paths/call-prefix |" | "| a path that contains an underscore label or an underscore group not its start (rule 2; group-node), or reads from outside through a part used alone (rule 6); a path that skips a part used alone, or steps through one used more than once (alone-as-middle); the caller's `A.d` where the caller labels the argument itself (condition 4) or references A twice in its text (condition 1) | core/labels/rule/paths, core/labels/paths/argument-default, core/labels/ownership |".
 - 2026-11-28 (lane predfix115, review r115 RULING-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): "a mark at one end without the other" marked the fold's reading (no ruling or manager's reading in the record).
+- 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-5): rows added for `pattern($x)`, a bare numeral left of `:`, a selector matching no name; "a bare `=` not first" respelled "a `*` not first" ({*}, parentheses-transparent).
 
 ## core/diagnostics/under-construction — The under-construction error
 slugs: under-construction-class
@@ -4288,6 +4334,8 @@ history:
     - TRIGGER: naming the arithmetic warning and the dollar warning (the manager's owed call), or a fourth such case.
   - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
   - 2026-11-19 (lane preddoc6, review r60 RULING-3): the `rulings:` item quoting the manager's r54 disposition removed (no owner words; the field holds his words): 2026-11-19, the manager's r54 disposition, "the two general forms (one cause-free "known nothing" warning; warnings as rows of form / places / look-alike) PLAN (ideas file)" (record "2026-11-19 MANAGER — review r54 of rev 29: dispositions ruled (no owner words)").
+- 2026-12-01 (lane predfix141, review r141 C9): the selector line and the `pcrec.warn.unused` row split the typo (a compile error) from the control that never fires (the warning); the manager's reading.
+- 2026-12-01 (lane predfix141, review r141 C16): the `pcrec.binding.unused` row's ground said "a reading of his "only warns"", words the record does not have; it now cites the unused-definition-error entry's class line (the manager's words in the record, not his).
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic
@@ -4383,6 +4431,8 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F20, the manager's dispositions): names the seven escapes of string-literals line 3.
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the LABEL PARAMETER row became the SYMBOL row (`_=` the manager's spelling of his `B(_)`) and a LABEL REFERENCE row was added.
+- 2026-12-01 (lane predfix141, review r141 C19, GENERAL-FORM-9): a row for the ruled forms the table lacked (comparisons, `range`, `math.*`, `pattern(x)`, `return`, `;`, `#`); core.md's header legend no longer says every spelling is a placeholder. The one-table general form (a "ruled" column, the summary its projection) is not built: PLAN.
+- 2026-12-01 (lane predfix141, review r141 C26): the `->_` row said "the manager's"; the spelling was ruled with one-equals (its row "declining").
 
 ## core/spellings/syntax-summary — Syntax summary
 slugs: statement-end ellipsis-sequence program-comments
@@ -4396,6 +4446,7 @@ readings:
 evidence: none (no matching involved; each form's runs are its piece's)
 history:
 - 2026-12-01 (lane predrespell1201): a new piece, the syntax summary review r138 asked for (S-52..S-57, the label-only group, `_` privacy, brace counts inside `/.../`).
+- 2026-12-01 (lane predfix141, review r141 C19, C8, C7, GENERAL-FORM-5/-8): the missing forms added (`^A`/`!^A`, `range`, `..` an error, `math.*`, the comparisons and no `==`, `pattern(x)`, the bare label `x = A`); `;` as ruled (optional between bindings); the exceptions restated: old Ex2 folded into Ex1 with one-scope, Ex3 the label-slot rule with its slot list (the manager's), the stated exceptions added (atomic a name and lookbehind rx text only; the aliases `/abc/i` and `x{3,}`; `{` by its next token and `*`; the condition default's `=` (C8, a summary exception now, default-equals asked); `[ ]` and `( )` both grouping); the refusals (old Ex4-Ex6) one line pointing at core/diagnostics/errors; "parentheses only group" qualified by the tuple (tuple-brackets, asked).
 
 ## core/spellings/condition-parentheses — A condition keeps its parentheses
 slugs:
