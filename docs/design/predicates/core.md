@@ -392,6 +392,8 @@ needs: core/patterns/literals
   ellipsis; there is no `..` range (`range(…)`, lib/sets/range).
 - A known risk, kept: a dropped dot (`date.month` written for `date..month`) is a member access, legal, and places
   date's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
+  Beside it the extra colon (`(date.month::"12")` for `(date.month: "12")`): no rule but the can-never-match
+  warning where decidable (ruled, colon-lexing).
 - The no-go-back point `::` stands where `..` stands, a point inside the sequence (core/patterns/no-go-back).
 - Each operand is spliced in as one non-capturing group: a quantifier after an operand applies to all of it.
 - There is one sequence operator ("A followed by B"); juxtaposition is not used. Its mark cannot begin an operand
@@ -409,6 +411,8 @@ needs: core/model/match core/patterns/sequence
   the left side deciding which stretch is reported (core/filters/and).
 - Between conditions `c | d` is this same `|`: an alternation of two zero-width tests at one place.
 - Entering an alternation resets the labels inside it (core/labels/one-rule).
+- A point `::` inside an alternative acts only within it: when it fires that alternative fails at this start and
+  the next is tried, no skip (the manager's reading of point-scope, core/patterns/no-go-back).
 see: core/filters/and core/labels/one-rule core/arrays/lift
 WHOLE `25` HOLDS (l = `2`), `7` FAILS / SEARCHED `25` `25`@0 / FIND-ALL `25 13` [`25`@0, `13`@3] (`[ab = ([b = /(?<l>\d\d)/] | [a = /(?<l>\d)\d/])] & (ab.l: <20)`)
 
@@ -486,9 +490,13 @@ needs: core/patterns/sequence core/patterns/atomic
   Every composition (binding, hole, argument, array lift) confines its points, as PCRE confines a point in a called
   subroutine: one that fires fails its operand at this start, with no skip (the line "A binding"). An operand of
   `&` or `|` confines it too (the manager's readings: core/filters/and; the line "A later alternative").
-- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal
-  (a reading); `(*COMMIT)`,
-  `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
+- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal:
+  inside it PCRE's own, the literal's whole pattern its scope, its own `|` not confining it; the literal, an operand,
+  confines it at its edge (the manager's reading; rx-skip-scope open). So `/"[^"]*"(*SKIP)(*FAIL)|\w+/` alone,
+  FIND-ALL `say "hello world" now` [`say`@0, `now`@18]; `/"[^"]*"(*SKIP)(?!)|\w+/ | "x"` finds every word.
+  `(*COMMIT)`, `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
+- Ruled (colon-lexing): `x?::y` is `x?` then the point; a `::` beginning an operand is a compile error, "nothing
+  before the point" (core/diagnostics/errors).
 - It changes answers, so it applies only where written; never added by the compiler.
 - It binds like `..` (core/operators/precedence): `A :: B .. C` is one sequence with a point after A, and
   `A :: B & C` is `(A :: B) & C` (the manager's reading), the point confined to the left operand.
@@ -2978,7 +2986,7 @@ needs: core/patterns/sequence core/patterns/quantifiers core/filters/and core/va
 | head, argument | the symbol mark `->x`, the reference mark `<-x` | prefix on ONE name: `l := ->x` gives the parameter `l` the symbol `x` | ruled (one-equals) |
 | statement | `:=` names a value; `;` separates | a statement starts with `NAME :=` (or `{…} :=`) only outside brackets | ruled (statement-end) |
 - Tokens are read longest first, no spacing rule: `..`, `::`, `?:` one token each; three or more dots or colons a
-  compile error; `A?::B` is `A`, `?:`, `:`, `B`, an error naming `(A?) :: B` (readings; colon-lexing open).
+  compile error (readings); a `?` before `::` is `?` then `::`, `x?::y` (ruled, colon-lexing).
 - `+`, `*` and `?` are only PCRE's quantifiers at the language level; arithmetic is calls (`math.add`,
   core/values/arithmetic), so a postfix mark is never binary.
 - A postfix mark is written directly after its operand: `x+?` is the lazy quantifier; a blank before a postfix mark
@@ -3670,7 +3678,7 @@ see: core/principles/source-terms-diagnostics
   symbol at a call, a mark at one end without the other (the fold's reading), a `when` without `then`, a failed assertion, ...).
 | fires on | piece |
 |---|---|
-| an undeclared name that is not a label (with a suggestion; a standard name's: `{*} := pcrec` or `pcrec.NAME`); a bare expression standing alone that is not an effect call; a hole with no result; three or more dots, `...` (it names `..`; a reading); three or more colons (reserved for a stronger verb; a reading); `A?::B`, read `?:` then `:` (it names `(A?) :: B`; a reading, colon-lexing open) | core/operators/statements, core/patterns/sequence, core/patterns/no-go-back, core/operators/precedence |
+| an undeclared name that is not a label (with a suggestion; a standard name's: `{*} := pcrec` or `pcrec.NAME`); a bare expression standing alone that is not an effect call; a hole with no result; three or more dots, `...` (it names `..`; a reading); three or more colons (reserved for a stronger verb; a reading); a `::` beginning an operand, "nothing before the point" (ruled, colon-lexing) | core/operators/statements, core/patterns/sequence, core/patterns/no-go-back, core/operators/precedence |
 | a pattern called with arguments; a missing required parameter; a macro in a hole (a condition excepted) | core/operators/bindings |
 | a label named twice in one condition; a bare name, `&` or `|` inside a value left of `:` (for now) | core/conditions/form |
 | a label not written in the referencing definition, read bare (it says to reference it with its source) | core/labels/paths/label-reference |

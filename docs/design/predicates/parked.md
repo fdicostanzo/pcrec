@@ -608,11 +608,26 @@ modes: n/a (parked: not in the language)
 A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today only inside one rx literal.
 Trigger: a program asking for "not inside quotes" or "not inside comments" (a reading).
 Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), disposed PLAN by the predicate manager (the details entry).
-see: core/patterns/no-go-back core/patterns/lookaround/ahead
+see: core/patterns/no-go-back core/patterns/lookaround/ahead parked/ideas/skip-over
 - Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
-  acting within its literal, on the literal's own alternatives (the run: the details entry). The language spelling
+  acting within its literal, on the literal's own alternatives (the run: the details entry), the literal the whole
+  program: as an operand it is confined at its edge (core/patterns/no-go-back; rx-skip-scope open). The language spelling
   `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
   so Y still matches inside X at later starts: with `::` it is not expressible, and needs a stronger, unconfined
   verb, a candidate for the reserved colon run (parked/ideas/atomic; the manager's reading). The name (`outside(X,
   Y)` a placeholder), its module and whether it is native are open.
+- The reach could come from the search instead of a verb: parked/ideas/skip-over.
+modes: n/a (parked: not in the language)
+
+### "Skip over X": a search-level rule, never start a match inside X   [parked/ideas/skip-over]   parked 2026-12-02
+A search-level rule beside the search modes: wherever X matches, step over it; never start a match inside X (`skip_over(X, Y)` a placeholder).
+Trigger: the first program that must find something except inside strings, comments or tags.
+Source: the owner's discussion of the skip-fail idiom and his "Log idea." (the details entry).
+see: parked/ideas/skip-fail core/patterns/no-go-back core/model/modes
+- It needs no unconfined point: the search, not a pattern, steps over X, so the reach a confined `::` lacks
+  (parked/ideas/skip-fail) is the search's own (an idea, not asked).
+- The fail is already in the language: `!^""` is PCRE's `(?!)`, its `(*FAIL)`; with either, PCRE's idiom with a
+  global point finds [`say`@0, `now`@18] in `say "hello world" now`, a confined point every word: the reach
+  differs, not the fail (the runs: the details entry).
+- Its shape (a search mode, a function or a filter), its name and its module are open.
 modes: n/a (parked: not in the language)

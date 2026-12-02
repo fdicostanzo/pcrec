@@ -4,8 +4,8 @@ r"""predfix150_model.py -- lane predfix150's evidence, the NEW CHAIN HEAD (succe
 Cut 93715b1c4 (lane/pred-rev28); record-only merge of 5da0f81f9 (the point-scope ruling, R-1). Premise (verified at
 the cut): pred_doc_lint "failed 0"; predfold1202g_model "11 checks, 0 failed". The fold is review r150's ruled
 dispositions (fold.py, details_fold.py), then R-1 point-scope CONFINED (fold2.py, details_fold2.py), then R-2 (fold3.py).
-The record range this lane cites is PINNED: from TD (the DISCUSSION) through END = TP (the point-scope ruling, R-1
-extends the brief's END there), never the record's tail.
+The record range this lane cites is PINNED: from TD (the DISCUSSION) through END = TL (the "Log idea." entry; R-1, R-3
+and R-5 extend the brief's END there), never the record's tail.
 
 Checks (one sabotage plant per check, PREDFIX150_SABOTAGE=sN; plants on the documents' text in memory where the check
 reads the documents):
@@ -39,8 +39,8 @@ reads the documents):
   SKIPFAIL150 the skip-fail idiom: inside one literal `"[^"]*"(*SKIP)(?!)|\w+` FIND-ALL `"ab" cd "e" f` [`cd`@5,
               `f`@12]; the language spelling with the point confined to its `|` operand finds 4; the parked piece says
               it is not expressible with a confined `::`.            plant s7 (document): "NOT the idiom" removed
-  LEX150      a longest-first tokenizer over the stated tokens: `A?::B` -> `A ?: : B`; `A+?::B`, `A??::B`,
-              `A*?::B` -> `::`; the precedence bullet and the errors row state it, marked a reading, colon-lexing open.
+  LEX150      colon-lexing RULED (R-3): a longest-first tokenizer with the ruled look-ahead: `x?::y` -> `x ? :: y`,
+              `h?:x` keeps `?:`, `A+?::B` etc. -> `::`; the three rules stated in the base; no open reading left.
                                                                   plant s8: `::` dropped from the token list
   MARKS150    every DOC/FIX-NOW mark of the dispositions present: RULING-1 (three REVERSED marks, the slug),
               RULING-2 (the five sites marked), RULING-4 (SUPERSEDED), RULING-5 (parked atomic: status date, "the
@@ -51,7 +51,7 @@ reads the documents):
   SHADOW150   core/modules/default-set states the shadowing reading; every printed program binding a family name
               (`date :=`, …) or a head with such a parameter uses no member of that family in the same piece.
                                                                   plant s10 (document): `date.days(` added beside `date :=`
-  CITES150    the record range pinned at TP is exactly [TD, TO, TM, TP]; each cited `(record: "<title>")` in the
+  CITES150    the record range pinned at END = TL (R-5) is exactly [TD, TO, TM, TP, TA, TC, TS, TL]; each cited `(record: "<title>")` in the
               rulings field of EVERY tag its `tags:` line gives; the point-scope ruling with his words verbatim; the
               slug point-scope on core/patterns/no-go-back.          plant s11 (document): one citation dropped
   REVIEW150   the filed review: the draft's findings, a "Dispositions RULED" section quoting r150_dispositions.md
@@ -59,7 +59,15 @@ reads the documents):
                                                                   plant s12 (document): one quoted line altered
   HELD150     the NOT RULED phrases counted in the base files at the cut and now: unchanged; `(*COMMIT)`, `(*PRUNE)`,
               `(*THEN)` only parked or refused.                     plant s13: one slug written in
-  LINT150     pred_doc_lint ends "failed 0".                        plant s14: the verdict line replaced
+  RXSKIP150   R-4: the no-go-back bullet on a `(*SKIP)` inside rx text: the literal alone (PCRE's idiom, its printed
+              FIND-ALL) and as a `|` operand (every word) run through libpcre2 under both option sets, with the two
+              controls (its own `|` confining; spliced globally); the skip-fail piece's edge clause.
+                                                                  plant s15 (document): the printed FIND-ALL altered
+  SKIPOVER150 R-5: parked/ideas/skip-over present (statement, the trigger verbatim, its details' citations of TS and
+              TL); the discussion's four FIND-ALL runs (global/confined x `(*FAIL)`/`(?!)`) re-run under both option
+              sets equal to the piece and its details; the skip-fail piece points at it.
+                                                                  plant s16 (document): the piece's trigger altered
+  LINT150     pred_doc_lint ends "failed 0".                        plant s14: the verdict line replaced (s15 is RXSKIP150's)
 Verdict: the last line `predfix150_model: N checks, F failed`; exit non-zero iff F > 0.
 Run from the worktree root: timeout 900 python3 -I -B <this file>
 """
@@ -86,7 +94,11 @@ TD = "2026-12-02 OWNER DISCUSSION — `::` after an alternation: order longest f
 TO = "2026-12-02 OWNER OBSERVATION — a pattern seen as an array is its top-level alternatives; my `{}` remark corrected"
 TM = "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"
 TP = "2026-12-02 OWNER RULING — point-scope: confined (a `::` acts only within the operand it is written in)"
-END = TP
+TA = "2026-12-02 MANAGER — point-scope applied to `|`: a point is confined to its alternative (reading, told)"
+TC = "2026-12-02 OWNER RULING — colon-lexing: agree with the three rules"
+TS = '2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we\'re missing is the (*fail)"'
+TL = '2026-12-02 OWNER — "Log idea." (skip_over parked)'
+END = TL
 NGB = 'core/patterns/no-go-back'
 RESULTS = []
 def check(name, ok, detail=''):
@@ -375,7 +387,7 @@ def nogoback():
               'the search restarts at the point, and within an attempt it cuts paths by their order'):
         if s not in n: bad.append('missing: ' + s)
     for nm in BASE:
-        if re.search(r'OPEN \(point-scope|scope open', NOW[nm]): bad.append('%s: an OPEN point-scope mark left' % nm)
+        if re.search(r'OPEN \(point-scope|(?<!rx-skip-)scope open', NOW[nm]): bad.append('%s: an OPEN point-scope mark left' % nm)
     for d in stats['optdiff']: print('   OPTION DIFFERENCE: ' + d)
     check('NOGOBACK150', not bad, '%d printed lines, %d answers re-run through libpcre2 %s (%d of them parenthetical controls), programs equal to the declared runs; default options: %d differences' % (len(ls), stats['n'], P.version(), stats['ctl'], len(stats['optdiff'])) if not bad else str(bad[:6]))
 
@@ -493,23 +505,30 @@ def skipfail():
 # ---------- LEX150 ----------
 TOKENS = ['?:', '::', '..', '+?', '??', '*?', '++', '?+', '*+', '+', '*', '?', ':', '.']
 def lex(s, toks):
+    """longest first, with the ruled one-character look-ahead (colon-lexing rule 1): `?:` followed by `:` is `?`."""
     out, i = [], 0
     while i < len(s):
         for t in sorted(toks, key=len, reverse=True):
-            if s.startswith(t, i): out.append(t); i += len(t); break
+            if s.startswith(t, i):
+                if t == '?:' and s.startswith('::', i + 1) and '::' in toks: t = '?'
+                out.append(t); i += len(t); break
         else: out.append(s[i]); i += 1
     return out
 def lex_check():
     toks = [t for t in TOKENS if not (sab('s8') and t == '::')]
     bad = []
-    if lex('A?::B', toks) != ['A', '?:', ':', 'B']: bad.append('A?::B -> %s' % lex('A?::B', toks))
-    for s, q in (('A+?::B', '+?'), ('A??::B', '??'), ('A*?::B', '*?')):
-        if lex(s, toks) != ['A', q, '::', 'B']: bad.append('%s -> %s' % (s, lex(s, toks)))
-    pc = norm(piece(NOW['core'], 'core/operators/precedence'))
-    if '`A?::B` is `A`, `?:`, `:`, `B`, an error naming `(A?) :: B` (readings; colon-lexing open)' not in pc: bad.append('precedence lacks it')
-    er = norm(piece(NOW['core'], 'core/diagnostics/errors'))
-    if '`A?::B`, read `?:` then `:` (it names `(A?) :: B`; a reading, colon-lexing open)' not in er: bad.append('errors row lacks it')
-    check('LEX150', not bad, 'SUPPORTED as consistent: `A?::B` lexes `A ?: : B` under longest first; `+?::`, `??::`, `*?::` lex `::`; stated in precedence and the errors index' if not bad else str(bad))
+    for s, want in (('x?::y', ['x', '?', '::', 'y']), ('A+?::B', ['A', '+?', '::', 'B']), ('A??::B', ['A', '??', '::', 'B']),
+                    ('A*?::B', ['A', '*?', '::', 'B']), ('h?:x', ['h', '?:', 'x']), ('A::B', ['A', '::', 'B']), ('A..B', ['A', '..', 'B'])):
+        if lex(s, toks) != want: bad.append('%s -> %s' % (s, lex(s, toks)))
+    c = NOW['core']
+    for tag, s in (('core/operators/precedence', 'a `?` before `::` is `?` then `::`, `x?::y` (ruled, colon-lexing)'),
+                   ('core/diagnostics/errors', 'a `::` beginning an operand, "nothing before the point" (ruled, colon-lexing)'),
+                   ('core/patterns/sequence', 'Beside it the extra colon (`(date.month::"12")` for `(date.month: "12")`): no rule but the can-never-match warning where decidable (ruled, colon-lexing)'),
+                   (NGB, 'Ruled (colon-lexing): `x?::y` is `x?` then the point; a `::` beginning an operand is a compile error, "nothing before the point"')):
+        if s not in norm(piece(c, tag)): bad.append('%s lacks rule text' % tag)
+    for nm in BASE:
+        if 'colon-lexing open' in NOW[nm] or '`A?::B`' in NOW[nm]: bad.append('%s: the open reading left' % nm)
+    check('LEX150', not bad, 'RULED rules folded: a longest-first lexer with the one-character look-ahead gives `x?::y` -> `x ? :: y`, `h?:x` still `?:`, `+?::`/`??::`/`*?::` -> `::`; the three rules stated at precedence, no-go-back, the errors index, sequence; no open reading left' if not bad else str(bad))
 
 # ---------- MARKS150 ----------
 def marks():
@@ -575,16 +594,17 @@ def cites():
     if sab('s11'): det['core'] = det['core'].replace('(record: "%s"); here: the symmetry' % TM, '(record: "x"); here: the symmetry', 1)
     bad, n = [], 0
     rng = rec_range()
-    if rng != [TD, TO, TM, TP]: bad.append('range is %s' % rng)
+    if rng != [TD, TO, TM, TP, TA, TC, TS, TL]: bad.append('range is %s' % rng)
     for t in rng:
         for tag in re.search(r'^tags: (.*)$', recblock(t), re.M).group(1).split():
             e = entry(det[tag.split('/')[0]], tag)
             item = [l for l in field(e or '', 'rulings').split('\n') if '(record: "%s")' % t in l]
             if not item: bad.append('not at %s: %s' % (tag, t[:50])); continue
             if t == TP and not item[0].startswith('- 2026-12-02 "Point scope: confined How would it be affected: (A :: B) & C" (record:'): bad.append('his words not verbatim at %s' % tag); continue
+            if t == TC and not item[0].startswith('- 2026-12-02 "colon-lexing: agree with three rules." (record:'): bad.append('his words not verbatim at %s' % tag); continue
             n += 1
     if not re.search(r'^slugs: .*\bpoint-scope\b', entry(det['core'], NGB), re.M): bad.append('slug point-scope missing')
-    check('CITES150', not bad, '%d record entries in range (%s .. %s, END pinned at the point-scope ruling) cited at all %d tags' % (len(rng), rng[0][:30], rng[-1][:30], n) if not bad else str(bad))
+    check('CITES150', not bad, '%d record entries in range (%s .. %s, END pinned) cited at all %d tags (END pinned at the "Log idea." entry, R-5)' % (len(rng), rng[0][:30], rng[-1][:30], n) if not bad else str(bad))
 
 # ---------- REVIEW150 ----------
 DISP = '/var/tmp/pcrec-pcrec/scratch/pred/r150_dispositions.md'
@@ -621,6 +641,63 @@ def held():
                 if not re.search(r'parked|refused', t[m.start():m.start() + 160]): moved.append(v + ' not parked: ' + t[m.start():m.start() + 60])
     check('HELD150', not moved, 'NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused' if not moved else str(moved[:4]))
 
+# ---------- RXSKIP150 (R-4) ----------
+def rxskip():
+    core = NOW['core']
+    if sab('s15'): core = core.replace('FIND-ALL `say "hello world" now` [`say`@0, `now`@18]', 'FIND-ALL `say "hello world" now` [`say`@0, `hello`@5, `now`@18]', 1)
+    pc = norm(piece(core, NGB)); bad = []
+    m = re.search(r'So `/(.*?)/` alone, FIND-ALL `([^`]*)` (\[[^\]]*\]); `/(.*?)/ \| "x"` finds every word\.', pc)
+    if not m: check('RXSKIP150', False, 'the rx-text bullet not found'); return
+    alone, s, printed, operand = m.groups()
+    if 'acting within its literal: inside it PCRE\'s own, the literal\'s whole pattern its scope, its own `|` not confining it; the literal, an operand, confines it at its edge (the manager\'s reading; rx-skip-scope open)' not in pc: bad.append('the reading text')
+    words = '[' + ', '.join('`%s`@%d' % (w.group(), w.start()) for w in re.finditer(r'\w+', s)) + ']'
+    keep = P.BASE_OPTS; res = {}
+    try:
+        for o, on in ((keep, 'no-auto-possess'), (0, 'default')):
+            P.BASE_OPTS = o
+            res[on] = (fmt_fa(P.Pcre(alone), s),                                                        # the literal alone: PCRE's own
+                       fmt_fa(P.Pcre(r'(?:(?&g1)|x)(?(DEFINE)(?<g1>%s))' % operand), s),                # an operand of `|`, confined at its edge
+                       fmt_fa(P.Pcre(r'(?:(?&g1)|%s)(?(DEFINE)(?<g1>%s))' % tuple(reversed(top_split(alone)))), s),  # its own `|` confining (the rejected-by-reading form)
+                       fmt_fa(P.Pcre(r'(?:%s|x)' % operand), s))                                         # spliced globally
+    finally:
+        P.BASE_OPTS = keep
+    a, b, c, d = res['no-auto-possess']
+    if a != printed: bad.append('alone: printed %s, libpcre2 %s' % (printed, a))
+    if b != words: bad.append('operand: libpcre2 %s, not every word %s' % (b, words))
+    if c != words or d != printed: bad.append('controls: own-| %s, global %s' % (c, d))
+    if res['default'] != res['no-auto-possess']: bad.append('option sets differ: %s' % (res,))
+    if 'rx-skip-scope open' not in norm(piece(NOW['parked'], 'parked/ideas/skip-fail')): bad.append('skip-fail piece lacks the edge clause')
+    check('RXSKIP150', not bad, 'the reading stated; libpcre2 (both option sets): the literal alone %s (PCRE: `say`, `now`), as a `|` operand %s, its own `|` confining %s, spliced %s' % (a, b, c, d) if not bad else str(bad))
+
+# ---------- SKIPOVER150 (R-5) ----------
+def skipover():
+    parked = NOW['parked']
+    if sab('s16'): parked = parked.replace('Trigger: the first program that must find something except inside strings, comments or tags.', 'Trigger: a program asking for it.', 1)
+    bad = []
+    pc = piece(parked, 'parked/ideas/skip-over'); n = norm(pc)
+    for s in ('wherever X matches, step over it; never start a match inside X (`skip_over(X, Y)` a placeholder)',
+              'Trigger: the first program that must find something except inside strings, comments or tags.', 'It needs no unconfined point'):
+        if s not in n: bad.append('piece lacks: ' + s[:50])
+    if 'parked/ideas/skip-over' not in norm(piece(parked, 'parked/ideas/skip-fail')): bad.append('skip-fail does not point at it')
+    e = entry(NOW['parked_details'], 'parked/ideas/skip-over') or ''
+    for title in (TS, TL):
+        if '(record: "%s")' % title not in field(e, 'rulings'): bad.append('details lack ' + title[:40])
+    s = 'say "hello world" now'; words = '[`say`@0, `hello`@5, `world`@11, `now`@18]'; outside = '[`say`@0, `now`@18]'
+    keep = P.BASE_OPTS; got = {}
+    try:
+        for o, on in ((keep, 'nap'), (0, 'default')):
+            P.BASE_OPTS = o
+            for f in ('(*FAIL)', '(?!)'):
+                got[(on, f, 'global')] = fmt_fa(P.Pcre(r'"[^"]*"(*SKIP)%s|\w+' % f), s)
+                got[(on, f, 'confined')] = fmt_fa(P.Pcre(r'(?:(?&g1)|\w+)(?(DEFINE)(?<g1>"[^"]*"(*SKIP)%s))' % f), s)
+    finally:
+        P.BASE_OPTS = keep
+    for (on, f, m), v in got.items():
+        if v != (outside if m == 'global' else words): bad.append('%s %s %s: %s' % (on, f, m, v))
+    if 'global point finds [`say`@0, `now`@18] in `say "hello world" now`, a confined point every word' not in n: bad.append('piece answers')
+    if 'both [`say`@0, `now`@18]; confined (a called subroutine), both %s' % words not in e: bad.append('details answers')
+    check('SKIPOVER150', not bad, 'the piece, its trigger and citations present; 8 FIND-ALL runs (global/confined x `(*FAIL)`/`(?!)` x two option sets): global %s, confined every word, as printed' % outside if not bad else str(bad))
+
 # ---------- LINT150 ----------
 def lint():
     p = subprocess.run([sys.executable, '-I', 'scripts/pred_doc_lint.py'], cwd=ROOT, capture_output=True, text=True, timeout=600)
@@ -630,7 +707,7 @@ def lint():
 
 for name, f in (('SUCC150', succ), ('NOGOBACK150', nogoback), ('AND150', and_table), ('LOOK150', look), ('DOMAIN150', domain_check),
                 ('SORT150', sort_check), ('SKIPFAIL150', skipfail), ('LEX150', lex_check), ('MARKS150', marks), ('SHADOW150', shadow),
-                ('CITES150', cites), ('REVIEW150', review), ('HELD150', held), ('LINT150', lint)):
+                ('CITES150', cites), ('RXSKIP150', rxskip), ('SKIPOVER150', skipover), ('REVIEW150', review), ('HELD150', held), ('LINT150', lint)):
     print('== ' + name)
     try:
         f()

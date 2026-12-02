@@ -18,17 +18,21 @@ PASS SORT150: SUPPORTED: only the top level splits (5 rx texts, the parts' alter
 == SKIPFAIL150
 PASS SKIPFAIL150: inside one literal [`cd`@5, `f`@12]; `X :: !^"" | Y` confined finds 4 (not the idiom); the parked piece says so
 == LEX150
-PASS LEX150: SUPPORTED as consistent: `A?::B` lexes `A ?: : B` under longest first; `+?::`, `??::`, `*?::` lex `::`; stated in precedence and the errors index
+PASS LEX150: RULED rules folded: a longest-first lexer with the one-character look-ahead gives `x?::y` -> `x ? :: y`, `h?:x` still `?:`, `+?::`/`??::`/`*?::` -> `::`; the three rules stated at precedence, no-go-back, the errors index, sequence; no open reading left
 == MARKS150
 PASS MARKS150: RULING-1 (3 marks, slug), RULING-2 (6 sites), RULING-4, RULING-5, RULING-7, EXAMPLES-3, EXAMPLES-4, GENFORM-7 (DOMAIN150), GENFORM-9, the skip-fail piece: present; no base line equates `::` with atomic
 == SHADOW150
 PASS SHADOW150: SUPPORTED as consistent: 3 pieces bind a family name or take it as a parameter, none uses that family's member through it; the reading stated
 == CITES150
-PASS CITES150: 4 record entries in range (2026-12-02 OWNER DISCUSSION —  .. 2026-12-02 OWNER RULING — poin, END pinned at the point-scope ruling) cited at all 13 tags
+PASS CITES150: 8 record entries in range (2026-12-02 OWNER DISCUSSION —  .. 2026-12-02 OWNER — "Log idea.", END pinned) cited at all 21 tags (END pinned at the "Log idea." entry, R-5)
+== RXSKIP150
+PASS RXSKIP150: the reading stated; libpcre2 (both option sets): the literal alone [`say`@0, `now`@18] (PCRE: `say`, `now`), as a `|` operand [`say`@0, `hello`@5, `world`@11, `now`@18], its own `|` confining [`say`@0, `hello`@5, `world`@11, `now`@18], spliced [`say`@0, `now`@18]
+== SKIPOVER150
+PASS SKIPOVER150: the piece, its trigger and citations present; 8 FIND-ALL runs (global/confined x `(*FAIL)`/`(?!)` x two option sets): global [`say`@0, `now`@18], confined every word, as printed
 == REVIEW150
 PASS REVIEW150: filed with 11 quoted disposition lines equal to the scratch file, 5 files in its directory, the INDEX line
 == HELD150
 PASS HELD150: NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
 == LINT150
-PASS LINT150: pred_doc_lint: checks passed 12962, failed 0
-predfix150_model: 14 checks, 0 failed
+PASS LINT150: pred_doc_lint: checks passed 13014, failed 0
+predfix150_model: 16 checks, 0 failed
