@@ -5,7 +5,8 @@ Branch `lane/gfu1fix` from `lane/gfu1` tip `4d5f7e45a`; base of U1 `139ec8a97`. 
 
 ## STATE AT HANDOFF
 
-STATE: delivered. Code tip `8b5da50f4` (every gate below ran on that code; later commits are this report only).
+STATE: delivered. Code tip `3dfe531ad` (`8b5da50f4` plus S3684's plant text; the sweeps ran on `8b5da50f4`, the mech
+rows and make test on the trees named below; later commits are this report only).
 Rulings file `docs/dev/lanes/gfu1fix_rulings.md`: empty at every read (launch, before the gates, before this
 report): no R-n applied beyond r143's Manager rulings. U1's promise holds: no emitted, stamp or diagnostic byte moved
 (GATES). Owed: nothing local; the cloud runs in CLOUD RUNS report to the manager as CLOUD-DONE.
@@ -86,8 +87,33 @@ today's two rows, the mask and CHARACTERS reach columns), `engine_answer_rows[]`
 
 ## GATES
 
-PENDING (filled in below when the queue jobs end).
+All box-queue jobs, owner gfu1fix; logs under `worktrees/.boxqueue/done/`.
+
+| gate | job / command | result |
+|---|---|---|
+| emit sweep, default | `200-gfu1fix-b202612020155143871950.sweep1`: `emit_sweep.py --ref 139ec8a97 --patterns-file` (corpus + 56 witness lines: gfu1's 43 + r143's) on `8b5da50f4` | GREEN: argv 7,655 both_ok, **0 movers**, 0 asymmetric on every stream; composition 468 files (38 producing, 88 artifacts) 0 movers; dumps 7/7 identical; `emit_sweep: DONE rc=0` (152 s) |
+| emit sweep, `--no-captures` | `201-...sweep2`: same, `--extra=--no-captures --streams c-default,c-vm,emit-ir,dumps,facts,emit-ir-auto,stderr` (no composition stream: its DELIVER witness is known-broken under `--no-captures`) | GREEN: 7,655 both_ok, **0 movers** on every stream; `emit_sweep: DONE rc=0` (165 s) |
+| make strict | by hand on `46c216913` (code unchanged since but for comments and one plant text) | clean (`strict: whole tree compiles clean with -Werror -Wshadow`) |
+| anchors | `python3 -I scripts/m6read_check_sab_anchors.py` | 1,449 sabotages, 1,511 anchor sites, all anchors resolve; 81 runner plants apply |
+| REACH | `REACH_ONLY=1` over the 14 rows | 12 reached, 2 no-probe (S126, S3689, as declared) |
+| mech | `202-...mech` (13 rows) + `200-gfu1fix-b202612020328123035644.mech` (S3684 re-run) | all 14 **DETECTED**: S3683 (prefilter), S3684 (startset/codegen/recdiff), S3685 (reject 2 fail), S3686 (corpus 39 fail), S3687 (utfcheck 73), S3688 (corpus 2,175 + lookaround 9), S3689 (registry 4 + compliance), S3718 (corpus 39), S3719 (corpus 39), S342 (ctxnode), S126, S413 (utfcheck 934), S746, S1638 |
+| make test | `201-gfu1fix-b202612020328123035644.test`, `scripts/perfrun` on `3dfe531ad` | GREEN: 0 `*** [test-` lines, `perfrun: DONE rc=0 wall 2685s ... section-errors=0 class=green contaminated=no` |
+
+The first mech job was RED for one row: S3684 BUILD-FAILED. Its plant swapped the `splice` row's answer for
+`pcrec_ast_engines`, whose type no longer fits once the mask column takes the Ctx (my re-anchor miss, not a
+detection miss). Re-aimed onto `ear_stamp` (the stamp's answer, the same mutation) and re-run: DETECTED. The first
+make test job was CANCELLED behind that red (never ran), and was re-run green above.
+
+New plants checked in the failing direction by these runs: S3718 (deleting `look-row`: before r143, 0 of 14
+compares differed, coordinator plant V1; now every A_LOOK refuses) and S3719 (unstamped A_LOOK: a named refusal, no
+NULL read).
 
 ## CLOUD RUNS
 
-PENDING.
+Dispatched as the lane's last act on the commit carrying this report (the branch tip at hand-back), owner gfu1fix,
+name `gfu1fix-final`: kinds `test`, `mech`, `axes` (`scripts/cloudrun --owner gfu1fix --kind K --name gfu1fix-final
+--ref <tip sha>`). Branches `cloud/gfu1fix/{test,mech,axes}/gfu1fix-final`; proof is `git ls-remote origin` in the
+hand-back message. Verdicts arrive as CLOUD-DONE through queuewatch. Note: `tests/ci/cloud_mech_shards.tsv` does not list
+the U1 rows (S3683-S3689) or S3718/S3719, nor several older rows (the population check
+`tests/ci/cloud_mech_check.sh` already reports DROPPED ids on main's table), and it still lists the retired S1640; if
+the cloud mech kind reads that table strictly, its verdict will name those, not a detection miss.
