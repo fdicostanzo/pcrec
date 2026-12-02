@@ -527,6 +527,9 @@ Trigger: the design of a target beyond the default (then asked as restriction-pe
 Source: his nuance to restriction-targets, and his correction "Those were my names." (the details entry).
 see: lib/builtin/options/restrictions parked/ideas/capability-optins
 - The manager's readings, each to test: candidate search and prematch on a GPU DFA with the finalizer in main memory using the VM; answers unchanged while the earlier sections only NARROW candidates; whether his sections map onto pcrec's own locate/finish split is unchecked (main's).
+- An unlock (a proposal, not a ruling): with settings as named values over a selector, a section is a name PREFIX
+  (`search.vm`, a placeholder), so a per-section restriction is an ordinary option the ANY-pattern selector already
+  picks (`options.off(/.*\.vm/)`); reach becomes one column of the settings table (parked/ideas/severity-table).
 modes: n/a (parked: not in the language)
 
 ### A restriction per definition   [parked/ideas/restriction-per-definition]   parked 2026-12-01
@@ -534,6 +537,9 @@ A definition, a library piece for instance, declares its own restriction ("needs
 Trigger: the first library element whose needs the importer should see declared rather than discover at its compile error.
 Source: restriction-targets, the manager's reading (3), "per-definition restrictions ... remain a later question" (the details entry).
 see: lib/builtin/options/restrictions lib/builtin/import
+- An unlock (a proposal, not a ruling): a library file's own `options.on("vm")` (a library keeps its own options),
+  read as a DECLARATION met with the importer's restrictions rather than a widening, is this piece, seen at the
+  import line; it needs only the settings table's cross-import cell, "meet; the refusal names the declaration".
 modes: n/a (parked: not in the language)
 
 ### Case "free" again within one literal   [parked/ideas/free-within-literal]   parked 2026-12-01

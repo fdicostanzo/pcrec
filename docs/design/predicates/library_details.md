@@ -115,6 +115,7 @@ history:
 - 2026-11-19 (lane preddoc4): moved to the library, section `lib/builtin` (the owner's direction of 2026-11-19, R-1).
 - 2026-11-19 (lane preddoc5): the level bullet added with its ruling (review r59 COMPA-8); the 2026-11-14 addendum item ("import(...)'s argument is a set of names ...", the record's paraphrase, not his words) moved from `rulings:` to the readings (review r59 RULING-4).
 - 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): unused-definition-error's two scopes (one bullet; record "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked").
+- 2026-12-01 (lane predfix141, review r141 C9, C12): "No file matched" now cites the selector rule; "automaton code only by default" marked his lean (vm-scope).
 
 ## lib/builtin/import/filter — A filter inside the import
 was: core/modules/import-filter (2026-11-19, a call-form name: the owner, "all macros "x()" should be in the library document"; the manager's ruling R-1 of lane preddoc4)
@@ -148,6 +149,7 @@ history:
 - 2026-11-14: import/export as functions (options (a)-(c), lean (b)), its follow-up (lean `@export(names)`).
 - 2026-11-19 (lane preddoc6, review r60 EFFECTS / COLD-1 / FIXVER-6 / RECOUNT-3 / RULING-7): a new piece. The core sentence "Every provided name written as a call has its piece in the library, these included" (core/operators/statements) named `@export`, `@warn`, `@options` with no library piece; the predicate manager ruled (2026-11-19) the `@` effects call-form names, so each has its library piece, `defined: native`, status by the record. `@export(names)` was defined in core/modules/export, which keeps the meaning (what a file exports is chosen among its public names).
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "An effect: written after `@` only, as a statement." until then: a compile-time effect (the capture request is a match-time effect written inside an expression, core/filters/negation/effects).
+- 2026-12-01 (lane predfix141, review r141 C9): the empty selection stated (a compile error, the selector rule; the manager's reading).
 
 ## lib/builtin/pattern — pattern
 slugs:
@@ -195,6 +197,7 @@ history:
 - 2026-11-14: the empty-match hazard ruling and its amendment; 2026-11-17: the names, the library path, the `pcrec.` prefix (core/diagnostics/warnings).
 - 2026-11-19 (lane preddoc6, review r60 EFFECTS): a new piece; the selector rule stays stated in core/diagnostics/warnings, this piece is the name.
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "An effect: written after `@` only, as a statement." until then: a compile-time effect (the capture request is a match-time effect written inside an expression, core/filters/negation/effects).
+- 2026-12-01 (lane predfix141, review r141 C9): "A selector that selects nothing draws `pcrec.warn.unused`" split into the typo (a compile error, the selector rule) and the control that never fires (the warning); the manager's reading.
 
 ## lib/builtin/options — options.on, options.off
 slugs: program-options options-position options-reach-constants
@@ -238,6 +241,7 @@ history:
 - 2026-11-23 (lane predfold1124, R-1 of its rulings file): options-reach-constants RULED, "options-reach-constants: yes" (record "2026-11-23 OWNER RULING — options-reach-constants: yes (a file's weak `i` reaches a string constant)"), recorded on lane/pred-rev28 after this lane's cut, so cited here in history only, not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge) [CORRECTED 2026-11-25 (lane predfix90, review r90 B6): it is a `rulings:` item]. The open bullet until then: "Do program options reach a string constant (`\"ab\"`)? (open options-reach-constants: \"Candidate (a)\", they do, and \"Candidate (b)\", they do not, a line each.)" Now ruled, with the manager's three readings; the line "Candidate (a) of options-reach-constants" for `"ab"` renamed "A string constant" (answers unchanged), its (b) line to `rejected:`; the line "A string from a library file" added; the argument bullet marked "told to him, not his words" (the record: "he did not object: a closure, not his words").
 - 2026-11-25 (lane predfix90, review r90 B6; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): three stale open readings marked (the constant half ruled; options-position closed on the record; options-reach-constants answered); the predfold1124 history note corrected by a bracket; the text until then, verbatim: "The CONSTANT half (`\"ab\"` under `@options(i)`) is still asked: both candidate lines kept.; - (review r84 A1, A6 (5)) open options-position: ...; - (review r84 A6 (3)) open options-reach-constants: ...".
 - 2026-11-25 (lane predfix90, review r90 B9; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the string-constant bullet narrowed to the asked case (a file's weak `i`), the other options marked a reading; the text until then, verbatim: "- Program options reach a string constant written after the statement in that file, as they reach its rx literals: his words \"options-reach-constants: yes\"; `x` never applies to a string (the line \"A string constant\").".
+- 2026-12-01 (lane predfix141, review r141 C10, GENERAL-FORM-4): every selector, string or rx, is read with no program options, its own written flags applying (the manager's reading; library.md's exemption had named strings only).
 
 ## lib/builtin/options/names — Option names and the selector
 slugs: words-and-strings one-strictness-control
@@ -251,6 +255,7 @@ readings:
 evidence: docs/dev/lanes/predrespell1201_evidence/
 history:
 - 2026-12-01 (lane predrespell1201): a new piece, split from lib/builtin/options (the 40-line cap) when words-and-strings, options-any-pattern and one-strictness-control were folded.
+- 2026-12-01 (lane predfix141, review r141 C9, GENERAL-FORM-3, the manager's ruling to mark as his reading): one selector rule for FOUR selectors (import added): no name on the list matched is a compile error everywhere; a warning control whose selected warnings never fire draws `pcrec.warn.unused` (a different fact). Told, not asked.
 
 ## lib/builtin/options/restrictions — Restrictions: what a program may compile into
 slugs: vm-scope size-policy restriction-targets default-target-extras
@@ -274,6 +279,7 @@ evidence: none run (compile-time refusals; the record's example runs are pasted 
 history:
 - 2026-12-01 (lane predfold1201, phase 1; rulings file R4, restriction-word-and-home, ruled on lane/pred-rev28 after this branch's record pin, so cited here and not as a `rulings:` item): the piece placed under lib/builtin/options, restrictions as options (`options.off("vm")`, `options.on("simd-dfa")`), one noun, the stricter of command line and source wins.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new piece: vm-scope, size-policy (the mechanism part), restriction-targets, default-target-extras and his clarification.
+- 2026-12-01 (lane predfix141, review r141 C11 readings, C12 marking, GENERAL-FORM-1/-2/-10): the default per ENTRY (the manager's ruled reading: pcrec proper keeps today's engine choice; a predicate program takes the predicate default); a restriction's reach is the whole program and binds imported elements; no spelling yet for a limit or `options.off` of a target (owner question restriction-limit-spelling); two conflicting bundles in one selection a compile error until ruled; the set-1 default marked his lean and the `vm` switch's set-1 role asked (vm-switch-in-set-one). All the manager's readings, to tell.
 
 ## lib/modifiers/padded — padded
 was: lib/modifiers/unpadded (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))

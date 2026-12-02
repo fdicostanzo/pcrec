@@ -278,7 +278,7 @@ needs: core/model/match
 - A group name in rx text is a label; a name starting with `_` is private (core/labels/export). That is a rule on
   label names wherever written, not syntax in the literal.
 - `\/` escapes the delimiter. A one-literal program is a valid program: every PCRE pattern is one (a reading: no
-  strict subset, no restriction beyond today's engine choice: lib/builtin/import).
+  strict subset); its default restriction is its entry's (lib/builtin/options/restrictions; the manager's reading).
 - Crossings: from rx text to the expression language only by `${...}`; from the expression language to rx only by
   `/.../`. Inside a hole an rx is written `/.../` again.
 - `${` opens a hole in rx text, except where PCRE reads text literally (`\Q...\E`, a comment under `(?x)`); a literal
@@ -3497,7 +3497,8 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
   Every name below is a placeholder, one order: `pcrec.<subject>.<state>`; the names and wordings are the
   manager's call, not yet made. A selector names warnings as strings or patterns (lib/builtin/warn).
 - A SELECTOR is a set of names written as an rx, matched whole: `warn.off(/compare\.width\..*/)`,
-  `warn.error(/.*/)`; a `warn.off` that suppresses nothing draws `pcrec.warn.unused`; `warn.error(...)` makes
+  `warn.error(/.*/)`; one matching no warning name is a compile error and a control whose selected warnings never
+  fire draws `pcrec.warn.unused` (the manager's reading, lib/builtin/options/names); `warn.error(...)` makes
   the selected warnings errors.
 | name (placeholder) | fires on | ground |
 |---|---|---|
@@ -3507,7 +3508,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.default.unused` | a default that can never be used: one beside `?:`, one on `$0`; `?:` on `$0` | default-unused; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
 | `pcrec.label.ambiguous` | an ambiguous label in the author's own pattern text | the accepted list |
 | `pcrec.anchor.whole` | an explicit anchor that provably sits at the edge of a filter role's stretch | anchor-warn-scope; core/filters/and |
-| `pcrec.warn.unused` | a `warn.off` that suppresses nothing | the accepted list; the selector rule above |
+| `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
 | `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := import(..)` (a reading, core/operators/statements) | name resolution |
 | `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, every copy of a product removed, a hole of zero values or all members removed (pattern, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |

@@ -1449,6 +1449,7 @@ readings:
 evidence: none (parked)
 history:
 - 2026-12-01 (lane predfold1201, phase 4): a new parked piece.
+- 2026-12-01 (lane predfix141, review r141 U2 = GENERAL-FORM-12, NOTED, attached here by the manager's ruling): the unlock bullet (a section as a name prefix under the ANY-pattern selector); TRIGGER this piece's own.
 
 ## parked/ideas/restriction-per-definition — A restriction per definition
 slugs: none
@@ -1458,6 +1459,7 @@ readings:
 evidence: none (parked)
 history:
 - 2026-12-01 (lane predfold1201, phase 4): a new parked piece. From restriction-targets' reading (3) (record "2026-12-01 OWNER RULING — restriction-targets: both (targets are named bundles of switches); a bundle's switches can be overridden").
+- 2026-12-01 (lane predfix141, review r141 U2 = GENERAL-FORM-12, NOTED, attached here by the manager's ruling): the unlock bullet (a library's own `options.on("vm")` read as a declaration met with the importer's restrictions); TRIGGER this piece's own.
 
 ## parked/ideas/free-within-literal — Case "free" again within one literal
 slugs: none

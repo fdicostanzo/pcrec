@@ -109,9 +109,9 @@ module: ?
 defined: native (it reads library files at compile time)
 - `m := import("isodate")` binds a module to a name; members are `m.year`. Two modules' `year` never collide.
 - The argument is a set of names, as `export`'s is; several files: `import("pcrec"|"numbers")`.
-- No file matched is a compile error (a reading).
-- A library element that needs more than the program's restrictions allow (automaton code only by default;
-  lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
+- No file matched is a compile error: the selector rule (lib/builtin/options/names; the manager's reading).
+- A library element that needs more than the program's restrictions allow (automaton code only by default, his
+  lean; lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = ...`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
 - A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
@@ -135,7 +135,8 @@ module: ?
 defined: native (a compile-time effect on the file's public names)
 - The reading today: `export(names)` exports every binding whose name is in the rx `names`: `export("leap")`,
   `export({"leap", /[^_].*/})`, `export(/[^_].*/)`; the names are a set of strings, not a filter with no target;
-  an edge assertion in it is the edge-assertion error.
+  an edge assertion in it is the edge-assertion error; a selector matching no public name is a compile error (the
+  selector rule, lib/builtin/options/names; the manager's reading).
 - Candidates: (a) `export(names)` as above, selecting among the public names; (b) no call: every public binding
   (the `_` rule, core/labels/export) is exported.
 - A compile-time effect: a call standing alone as a statement (core/operators/statements); the selector is a pattern
@@ -178,7 +179,8 @@ defined: native (a compile-time effect on the compiler's diagnostics)
 - One family, three levels: the parked severity table's warning column (parked/ideas/severity-table). The later
   statement wins for the same warning (a reading).
 - No wildcard: `"*"` is the literal name `*`, which matches no warning.
-- A selector that selects nothing draws `pcrec.warn.unused` (core/diagnostics/warnings).
+- A selector that matches no warning name is a compile error (the selector rule, lib/builtin/options/names); a
+  control whose selected warnings never fire draws `pcrec.warn.unused` (core/diagnostics/warnings; the manager's reading).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
   option are readings.
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
@@ -212,7 +214,8 @@ defined: native (compile-time effects: how a file's literals are read; the compi
   Readings (the manager's): `m`, `s`, `n` have nothing to act on in a string; the weak value on a string does not
   propagate through a hole or across an import (the line "A string from a library file"); a string used as a name
   not matched against the subject (`capture("name")`, a warning selector's names) is unaffected (a parameter's name
-  is a name, never a string);
+  is a name, never a string); so is every SELECTOR, string or rx (options, warnings, export, import): it is read
+  with no program options, its own written flags applying (the manager's reading);
   a key or separator that is matched (`row(->m, "msg")`, `sep := ","`) follows the file's `i`.
 - Restrictions are options (lib/builtin/options/restrictions); one table for the controls of one fact is
   parked/ideas/severity-table.
@@ -236,9 +239,9 @@ defined: native (a compile-time selection over the options list)
   a program may bind the pattern to a name and pass it (his "consistency is its own goal"). The names, the
   manager's from PCRE2's options: `case-insensitive` (`i`), `multi-line` (`m`), `dot-all` (`s`),
   `extended-pattern-literals` (`x`), `no-auto-capture` (`n`); a reading, his two examples included.
-- A selector that selects no option is a compile error (the manager's reading); the later statement wins for the
-  same option. One rule for the three selectors: a selector is a pattern over a named list (options, warnings,
-  export) (the manager's reading).
+- One rule for the four selectors (options, warnings, export, import): a selector is a pattern matched whole over a
+  named list, and one that matches no name on its list is a compile error, a typo (the manager's reading). The later
+  statement wins for the same option.
 - Making warnings errors is `warn.error(sel)` (lib/builtin/warn); there is no strictness option.
 modes: n/a (a selection over the options list, not over a subject)
 
@@ -257,14 +260,16 @@ defined: native (compile-time options: what the compiler may produce)
   By default, any option or compile that needed the vm would error instead. Then you could choose to option it in
   and make that available. I could see the option working the other way, being vm permissive by default. The key is
   that it can be specified". The VM engine itself is governed, not only a checker over a span; plain PCRE outside
-  the language is unchanged. The default (no VM) is his LEAN; the specifiability is ruled.
+  the language is unchanged. The default (no VM) is his LEAN; the specifiability is ruled. The default is per ENTRY (the manager's reading): a pattern given to
+  pcrec proper keeps today's engine choice; a program entered as a predicate program takes the predicate default.
 - His words (size-policy): "the important part is the restriction mechanism": the mechanism is in the first set;
   which remedies exist at a size cap (lockstep, lazy DFA, construction fixes, an estimate, a warning, a budget) and
   which targets admit them are not ruled. His motivation: a SIMD DFA engine on the CPU, perhaps a GPU; pure DFA his
   lean for it. Without the VM allowed, an overflow cannot fall back to the VM.
 - His words (restriction-targets): "agree with lean. Also bundle switches can be overwritten": a program names a
   target, switches, or both; a switch overrides the bundle either way (on, off, a limit). The refusal names the piece, what it needed, and the target or switch that would allow
-  it. The first set builds the mechanism with the default (a pure fixed DFA) and the VM switch.
+  it. The first set builds the mechanism with the default (a pure fixed DFA, his lean) and the VM switch (the
+  manager's reading of "agree with lean"; whether a set-1 `vm` switch only refuses is asked).
 - His words (restrictions are on what is written): "the restrictions were purely on what patterns or predicates is
   written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like
   today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions".
@@ -273,8 +278,11 @@ defined: native (compile-time options: what the compiler may produce)
   CPU a lookahead's accept distance and a lookbehind's priming tables are admitted; what a realizer does after the
   graph is not a restriction.
 - Readings (the manager's, each to test): an override the target's engine cannot carry out is a compile error
-  naming the target and the switch; the distance and the priming are expressible on the graph. Per section and per
-  definition: parked/ideas/restriction-per-section, parked/ideas/restriction-per-definition.
+  naming the target and the switch; the distance and the priming are expressible on the graph. A restriction governs
+  the whole program, not the literals after it: the file's last statement for it decides, and it binds imported
+  elements (a library file's own `options.on("vm")` lifts nothing; parked/ideas/restriction-per-definition). A limit
+  and `options.off` of a target have no spelling yet (asked); one selection of two conflicting bundles is a compile
+  error until ruled. "The stricter wins" is stated for restrictions only; one settings table: parked/ideas/severity-table.
 modes: n/a (a compile-time refusal; no matching involved)
 
 ## Modifiers   [lib/modifiers]

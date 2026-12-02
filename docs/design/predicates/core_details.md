@@ -462,6 +462,7 @@ history:
 - 2026-11-15: `&` in rx text all or nothing; which `&` under ON.
 - 2026-11-22 (lane predfix82, review r82 DES-2; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: a provided body also writes the label-only group (a reading). Status date 2026-11-14 to 2026-11-22.
 - 2026-11-23 (lane predfix84, review r84 A3; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "An rx literal `/.../` is full PCRE and means exactly what PCRE means; the predicate language adds only two marks inside it, the hole `${` and, under its switch, the operator `&`." Now conditioned on the file's program options ("the language" for "the predicate language", the 200-character cap). The consequence, for the owner (review r84 A3): a library literal's meaning is no longer readable off the literal alone; its file's `@options` statement above it is part of it.
+- 2026-12-01 (lane predfix141, review r141 C11, GENERAL-FORM-10): a one-literal program's default restriction is its entry's (the manager's reading); "no restriction beyond today's engine choice" held only for pcrec proper's entry.
 
 ## core/patterns/strings — String literals
 slugs: string-literals
@@ -4294,6 +4295,7 @@ history:
     - TRIGGER: naming the arithmetic warning and the dollar warning (the manager's owed call), or a fourth such case.
   - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
   - 2026-11-19 (lane preddoc6, review r60 RULING-3): the `rulings:` item quoting the manager's r54 disposition removed (no owner words; the field holds his words): 2026-11-19, the manager's r54 disposition, "the two general forms (one cause-free "known nothing" warning; warnings as rows of form / places / look-alike) PLAN (ideas file)" (record "2026-11-19 MANAGER — review r54 of rev 29: dispositions ruled (no owner words)").
+- 2026-12-01 (lane predfix141, review r141 C9): the selector line and the `pcrec.warn.unused` row split the typo (a compile error) from the control that never fires (the warning); the manager's reading.
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic
