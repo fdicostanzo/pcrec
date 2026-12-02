@@ -1,0 +1,94 @@
+== P2RUN141: example lines run
+   ok   The ampersand is text        /[a-z]+&[a-z]+/: `&` a PCRE literal
+   ok   The trailing flags           /abc/i as (?i)abc
+   ok   The unspecified maximum      rx.digit{3,_} as \d{3,}
+   ok   Its labels through a label   [p = ^/(?<d>\d)/] ... /\d\d/ & (p.d: <5)
+   ok   The label over `|`           [x = /a/ | /b/] & (x: "b")
+   ok   One alternative labelled     ab.l set only by alternative 1
+   ok   An exact count               E(rx.digit, _) = {0,}
+   ok   An element with no label     {a = /x/, /y/}
+   ok   The width unspecified        padded_to(rx.digit, _) as /\d|0*\d/
+   ok   With a step                  /\d+/ & range(2, 10, 2)
+   ok   (unlabelled)                 /${math.mul({"2", "3"}, 4)}/ is (?:8|12) (r141 C20, new)
+   ok   (unlabelled)                 /a${{}}|b/ is a(?!)|b (C17 respell of ${[]})
+   ok   (unlabelled)                 /a[${{}}x]|b/ is a(?!)|b (C17 respell)
+   ok   (unlabelled)                 c := {"9", "0"}: (?:10|1) (C17 respell)
+   ok   (unlabelled)                 lo := {"a", "x"}: x-m removed, [a-m] (C17 respell)
+PASS P2RUN141: 15 rows; not as printed: none
+== R1LOOP141: "A loop that can match empty", the label through a per-pass marker
+   libpcre2 10.46 2025-08-27 label ?:: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6]
+   libpcre2 10.46 2025-08-27 label :: with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS
+   libpcre2 the carried capture on `7x`: h = '7'
+   the printed line EQUALS libpcre2's label; the bullet holds
+PASS R1LOOP141: the label certified through a per-pass marker
+== XBRACE141: PCRE's x{}
+   libpcre2 `x{}`: whole `x{}` True, whole `x` False; the sentence stands: True
+PASS XBRACE141: literal text, as printed
+== ANSWERS141: every answer that moved since ab8ba7598, declared
+PASS ANSWERS141: declared {'MOVED': 2, 'RESPELL': 2, 'RUN': 1}; undeclared 0; stale none
+== NAMEGRID141: spelling x occurrences x read kind
+   (h: <5)         condition none on `x`: FAILS                        by cond,absent
+   (h: <5)         condition one  on `3,x`: HOLDS                        by cond
+   (h: <5)         condition two  on `3,7,x`: FAILS                        by cond
+   ($1: <5)        condition none on `x`: FAILS                        by cond,num,absent
+   ($1: <5)        condition one  on `3,x`: HOLDS                        by cond,num
+   ($1: <5)        condition two  on `3,7,x`: FAILS                        by cond,num
+   $h              text      none on `x`: absent                       by text,absent
+   $h              text      one  on `3,x`: '3'                          by text
+   $h              text      two  on `3,7,x`: '7'                          by text
+   $1              text      none on `x`: absent                       by text,num,absent
+   $1              text      one  on `3,x`: '3'                          by text,num
+   $1              text      two  on `3,7,x`: '7'                          by text,num
+   @h              array     none on `x`: []                           by array
+   @h              array     one  on `3,x`: ['3']                        by array
+   @h              array     two  on `3,7,x`: ['3', '7']                   by array
+   @1              array     none on `x`: []                           by array,num
+   @1              array     one  on `3,x`: ['3']                        by array,num
+   @1              array     two  on `3,7,x`: ['3', '7']                   by array,num
+   @h[2]           index     none on `x`: absent                       by index1,past
+   @h[2]           index     one  on `3,x`: absent                       by index1,past
+   @h[2]           index     two  on `3,7,x`: '7'                          by index1
+   (1: <5)         condition none on `x`: compile error naming `$1`    by bare
+   (1: <5)         condition one  on `3,x`: compile error naming `$1`    by bare
+   (1: <5)         condition two  on `3,7,x`: compile error naming `$1`    by bare
+   $0              text      none on `x`: 'x'                          by zero
+   $0              text      one  on `3,x`: '3,x'                        by zero
+   $0              text      two  on `3,7,x`: '3,7,x'                      by zero
+   @0              array     none on `x`: compile error                by zeroarr
+   @0              array     one  on `3,x`: compile error                by zeroarr
+   @0              array     two  on `3,7,x`: compile error                by zeroarr
+   @0[1]           index     none on `x`: compile error                by zeroarr
+   @0[1]           index     one  on `3,x`: compile error                by zeroarr
+   @0[1]           index     two  on `3,7,x`: compile error                by zeroarr
+   <-d, d.h        reference none on `x`: absent                       by ref
+   <-d, d.h        reference one  on `3,x`: '3'                          by ref
+   <-d, d.h        reference two  on `3,7,x`: '7'                          by ref
+   {h}             value     none on `x`: ['h'] (the name, one element) by onearr
+   {h}             value     one  on `3,x`: ['h'] (the name, one element) by onearr
+   {h}             value     two  on `3,7,x`: ['h'] (the name, one element) by onearr
+   ${{}}           hole      none on `x`: never matches                by empty
+   ${{}}           hole      one  on `3,x`: never matches                by empty
+   ${{}}           hole      two  on `3,7,x`: never matches                by empty
+   @h[k] (parked)  index     none on `x`: the index form               by pindex
+   @h[k] (parked)  index     one  on `3,x`: the index form               by pindex
+   @h[k] (parked)  index     two  on `3,7,x`: the index form               by pindex
+PASS NAMEGRID141: 15 spellings x 3 occurrences; undecided none
+== CENSUS141: the old-spelling census, rows from the as-put tables
+   census141: 33 rows from 14 entries; occurrences {'CLASSED': 13, 'QUOTE': 2}; unexplained 0; stale 0; bad rows 0
+PASS CENSUS141: census141.py exit 0
+== ELIDE141: no prose ellipsis in a code span
+   elide: 0 spans changed, 11 kept (dry run)
+PASS ELIDE141: 0 prose ellipses left in code spans
+== CITES141: every RULING entry cited
+   add_rulings: 0 items (dry run); RULING entries with no words: 0
+PASS CITES141: every RULING entry of the range cited (0 to add, 0 without words)
+== BLOCKS141: the building-blocks checker
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS141: blocks_check exit 0
+== SUCCESSOR141: the chain head's declarations
+   covered by the retirement: a non-declarable class (traceback) in predrespell1201_succ_decl.tsv: predfold1201	FAIL SUCCESSOR1201: a traceback is never declarable	the respell changed the p
+   covered by the retirement: a non-declarable class (UNDECLARED) in predfold1201_succ_decl.tsv: predfix116	FAIL SUCCESSOR116: 1 model read (predfold1132, which reads the 28 before it), 4
+   RETIRED    predfold1201_evidence/predfold1201_model.py: the successor chain before predrespell1201: predfold1201_model.py and the 30 models it re-runs (predfix116, pr
+   SUPERSEDED predrespell1201_evidence/predrespell1201_model.py: predrespell1201's model: its live-text checks (P2RUN, NAMEGRID, the census, the answers) are re-run here; its 
+PASS SUCCESSOR141: 2 declarations; retired 2; problems none
+predfix141_model: 10 checks, 0 failed
