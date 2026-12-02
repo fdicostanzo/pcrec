@@ -1683,13 +1683,13 @@ by: core/principles/operand-world
 see: core/conditions/match-so-far core/diagnostics/warnings
 WHOLE `3:5` HOLDS, `5:3` FAILS / SEARCHED `5:3 3:5` `3:5`@4 / FIND-ALL `5:3 3:5 4:9` [`3:5`@4, `4:9`@8] (`/(\d):(\d)/ & ($2: > $1)`)
 
-### A number on a group optional in a loop   [core/labels/numbers/in-loop]   open number-in-loop 2026-11-19
-On one literal whose group is optional in a loop, does a number read regex's capture, the label, or is it refused?
+### A number on a group optional in a loop   [core/labels/numbers/in-loop]   ruled 2026-12-01
+On one literal whose group is optional in a loop, a number reads the LABEL, as a name does: after the loop, the last pass's own value.
 needs: core/labels/numbers
-The reading today: THE LABEL (numbers and names read alike). Candidates: (a) the label; (b) regex's capture ("ONE
-WRITTEN LITERAL, with the regex meaning"); (c) refused, under "only when there is no ambiguity". They part: WHOLE
-`3;;`: the label FAILS, the capture HOLDS (group 1 keeps `3`).
-WHOLE `3;;` FAILS, `3;` HOLDS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (`/(?:(\d)?;)*/ & ($1: <5)`, the label reading)
+- By numeral-as-label (`$1` reads label 1 as `$x` reads a name) and labels-vs-captures (a name read after a loop is
+  the last pass's own value). PCRE's capture would hold on `3;;` (group 1 keeps `3`); the label fails there, the
+  last pass having set nothing.
+WHOLE `3;;` FAILS, `3;` HOLDS / SEARCHED `3;;` `3;`@0 / FIND-ALL `3;; 7;3;` [`3;`@0, `7;3;`@4] (`/(?:(\d)?;)*/ & ($1: <5)`)
 
 ## Conditions   [core/conditions]
 
@@ -1750,8 +1750,8 @@ Inside a group question: modes: a compile error (`/(?<h>\d);(?:(?<h>\d);)*/ & so
 A value with no label: WHOLE `x` HOLDS / SEARCHED `ax` `x`@1 / FIND-ALL `x x` [`x`@0, `x`@2] (`/x/ & ("Frank": /F.*/)`)
 A joint entry with a value: WHOLE `3+4=7` HOLDS, `7+8=1` FAILS, `1+2=34` FAILS / SEARCHED `7+8=1 2+2=4` `2+2=4`@6 / FIND-ALL `1+1=2 9+9=1 5+4=12` [`1+1=2`@0, `5+4=1`@12] (`/(?<a>\d)\+(?<b>\d)=(?<c>\d+)/ & ((math.add($a, $b), c): (<10, /\d/))`)
 
-### The optional entry operator   [core/conditions/form/optional-entry]   ruled 2026-11-23
-An entry written with `?:` on a label (`(h ?: S)`) holds when h is absent or its value is in S; with `:` h must be present and in S.
+### The optional entry operator   [core/conditions/form/optional-entry]   ruled 2026-12-01
+`(h ?: S)` holds when h is in S, or when h is absent and some value its group could match is in S (decided once at compile time); with `:` h must be present and in S.
 needs: core/conditions/form core/conditions/form/value-left
 see: core/conditions/two-valued core/conditions/defaults core/conditions/match-so-far lib/structural/capture core/diagnostics/warnings core/spellings/placeholders
 - His words: "optional-label: yes."; on where the mark sits: "Before the colon: then perhaps it's an alternative
@@ -1759,13 +1759,14 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
   two different meanings".
 - Ruled: the mark is the entry's, before the colon (his answer on the place, taken as the ruling, told to him so he
   can object). The second entry operator `?:` is his lean, a placeholder; `?` stays regex's optional and nothing else.
-- The edges of the statement he answered stand: `?:` on a joint entry's left part and on a value left of `:` are
-  compile errors for now (the lines below; open: core/conditions/form/optional-edges); a group question takes no
-  entry (lib/counting/some), and a setting is never absent.
-- Special form or general case: his flag, open (core/conditions/form/optional-general).
-- `h+`, `h*` and `(a?, b)` are compile errors for now (the manager's reading (b); his flag asks it).
-- `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)` (reading (c); the line "Under `!`"); `!(h: S)`
-  is h absent or outside S, the answers of `(h ?: ~S)` (the manager's reading; the line "Its not, the plain entry").
+- It is the general form (core/conditions/form/optional-general): `(h ?: <5)` answers as `(h = "0": <5)`, a default
+  inside the set; where h's group meets S nowhere the entry can never hold, `pcrec.test.never`
+  (`/(?<h>\d)?x/ & (h ?: "x")` holds nowhere). On a joint left part and a value: core/conditions/form/optional-edges.
+  A group question takes no entry (lib/counting/some), and a setting is never absent.
+- `h+`, `h*` and `(a?, b)` are compile errors (the manager's reading (b)).
+- `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)`, wherever h's group meets S (reading (c); the line
+  "Under `!`"); `!(h: S)` is h absent or outside S, the answers of `(h ?: ~S)` wherever the group has a value
+  outside S (the manager's reading; the line "Its not, the plain entry"). Every printed run meets both.
 - A default with it (`(h = v ?: S)`) can never be used and draws `pcrec.default.unused` (reading (d)); `$0` is never
   absent, so `?:` on it draws the same warning (core/conditions/match-so-far).
 - `?:` is one token: a postfix `?` on a value before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)).
@@ -1779,38 +1780,41 @@ The plain entry: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` FAILS
 The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h = "0": <5)`)
 Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0] (`/(?<h>\d)?x/ & !(h ?: <5)`)
 A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
-A joint left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`).
-A value left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <10)`).
+No value of the group in the set: WHOLE `x` FAILS, `3x` FAILS / SEARCHED `3x x` FAILS / FIND-ALL `3x x` [] (`/(?<h>\d)?x/ & (h ?: "x")`, `pcrec.test.never`)
 Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x 7x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & !(h: <5)`)
 Inside a group question: modes: a compile error (`/(?<h>\d);(?:(?<h>\d);)*/ & some((h ?: "7"))`: a group question takes the array, `some(@h, "7")`; for now, a reading).
 
-### The edges of the optional entry   [core/conditions/form/optional-edges]   open optional-entry-edges 2026-11-23
-Is `?:` legal on a joint left part and on a value left of `:`, and what does it mean there? For now both are compile errors.
+### The edges of the optional entry   [core/conditions/form/optional-edges]   ruled 2026-12-01
+`?:` is legal on a joint left part and on a computed value: their absent parts may be any value their groups could match, the absent case decided once at compile time.
 needs: core/conditions/form/optional-entry
-see: core/conditions/form core/conditions/form/value-left core/values/tuples
-- The definition today: the statement he answered with "optional-label: yes." made `?` on a joint entry's label, on
-  a value left of `:` and inside a group question compile errors for now; his answer on the place left the joint and
-  value cases unruled.
-- Candidate (a): keep the compile errors.
-- Candidate (b): nothing about the left part changes: a joint holds when a part has no value, a value when it is
-  nothing (the manager's reading (a) on optional-place). Its cost: it breaks the ruled identity
-  `(h: A, m: B)` = `((h, m): (A, B))` for `?:`, on `,9` (the joint holds, the record of the same entries fails).
-Candidate (b) of optional-entry-edges, a joint left part: WHOLE `6,1` HOLDS, `5,3` HOLDS, `5,1` FAILS, `,1` HOLDS, `,9` HOLDS, `5,` HOLDS, `2,` HOLDS, `,` HOLDS / SEARCHED `5,1 ,1 6,0` `5,`@0 / FIND-ALL `5,1 5,4 ,1 2, 7,` [`5,`@0, `5,4`@4, `,1`@8, `2,`@11, `7,`@14] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`)
-Candidate (b) of optional-entry-edges, the joint: WHOLE `,9` HOLDS, `5,3` HOLDS, `,3` HOLDS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,9`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: ("5", "3"))`)
-The record of the same entries: WHOLE `,9` FAILS, `5,3` HOLDS, `,3` HOLDS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & (a ?: "5", b ?: "3")`)
-Candidate (b) of optional-entry-edges, a value left part: WHOLE `3,4` HOLDS, `6,7` FAILS, `,4` HOLDS, `3,` HOLDS / SEARCHED `6,7 3,` `6,`@0 / FIND-ALL `6,7 3,4 ,4` [`6,`@0, `3,4`@4, `,4`@8] (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <10)`)
+see: core/conditions/form core/conditions/form/value-left core/values/tuples core/diagnostics/warnings
+- The absent case is a constant of the program, decided once at compile time: for a label against a set, the
+  intersection of its group and the set; for a joint left part, the product of the parts' groups; for a computed
+  value over finite groups, every value enumerated; over an unbounded group under arithmetic, a compile error asking
+  for an explicit default (his "it will fail if it can't figure it out statically").
+- The identity `(h: A, m: B)` = `((h, m): (A, B))` holds for `?:` too: `((a, b) ?: ("5", "3"))` and
+  `(a ?: "5", b ?: "3")` answer alike (the first two lines below).
+- When no value passes, the entry can never hold: `pcrec.test.never` (his example, the last lines).
+- A label over an optional pattern, `[a = rx.digit?]`, is never absent: it holds the empty text when no digit
+  matched (regex's `(?<a>\d?)`), and `math.add` on it gives nothing; the absent label is `[a = rx.digit]?` (a reading).
+The joint: WHOLE `5,3` HOLDS, `,3` HOLDS, `5,` HOLDS, `,` HOLDS, `,9` FAILS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: ("5", "3"))`)
+The record of the same entries: WHOLE `5,3` HOLDS, `,3` HOLDS, `5,` HOLDS, `,` HOLDS, `,9` FAILS, `5,9` FAILS / SEARCHED `5,9 ,9` `5,`@0 / FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4, `5,3`@7] (`/(?<a>\d)?,(?<b>\d)?/ & (a ?: "5", b ?: "3")`)
+A joint left part against a bound: WHOLE `6,1` HOLDS, `5,3` HOLDS, `5,1` FAILS, `,1` HOLDS, `,9` HOLDS, `5,` HOLDS, `2,` FAILS, `4,` FAILS, `,` HOLDS / SEARCHED `5,1 ,1 6,0` `5,`@0 / FIND-ALL `5,1 5,4 ,1 2, 7,` [`5,`@0, `5,4`@4, `,1`@8, `,`@12, `7,`@14] (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`)
+A computed value: WHOLE `1,1` HOLDS, `2,2` FAILS, `,2` HOLDS, `,3` FAILS, `4,` FAILS, `,` HOLDS / SEARCHED `4, ,3 ,2` `,`@1 / FIND-ALL `4, ,3 ,2 1,1` [`,`@1, `,`@3, `,2`@6, `1,1`@9] (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <3)`)
+His example, never holding: WHOLE `` FAILS, `2` FAILS, `3` FAILS, `9` FAILS / SEARCHED `9 2` FAILS / FIND-ALL `9 2 3` [] (`[a = rx.digit?] ... (math.add($a, 5) ?: <4)`: a + 5 is 5 to 14 present, nothing on the empty text; `pcrec.test.never`)
+The absent label, against `< 8`: WHOLE `x` HOLDS, `2x` HOLDS, `3x` FAILS, `9x` FAILS / SEARCHED `3x x` `x`@1 / FIND-ALL `3x 2x x` [`x`@1, `2x`@3, `x`@6] (`[a = rx.digit]? ... "x" ... (math.add($a, 5) ?: <8)`: absent, a + 5 can be 5 to 7)
+Over an unbounded group: modes: a compile error (`/(?<a>\d+)?x/ & (math.add($a, 5) ?: <8)`: the absent case cannot be decided; it asks for an explicit default).
 
-### Special form or general case   [core/conditions/form/optional-general]   open optional-label-general 2026-11-23
-Is the optional entry a special form, or the general case of an expression left of `:`? His flag; nothing is ruled.
+### Special form or general case   [core/conditions/form/optional-general]   ruled 2026-12-01
+The optional entry is the general case: `?:` says that absent parts may be any value their group could match, on a label, a joint left part and a computed value alike.
 needs: core/conditions/form/optional-entry
-see: core/conditions/form/value-left core/conditions/form/optional-edges parked/ideas/optional-arguments
-- His flag: "flag an item to see if this is a special form or general."
-- Its standing state, his two leans: "I think the ? In conditions is a special case, but I'm trying to figure out
-  how special."; and the operator spelling: "then perhaps it's an alternative operator to the colon like :  ?:
-  rather than a separate operator".
-- The manager's thought (b) on optional-place, not ruled: with `?:` there is no mark on a label to generalise, so
-  `h+` / `h*` do not arise and `(a?, b)` is not a form.
-modes: n/a (a question about the form; the runs are the optional entry's and its edges')
+see: core/conditions/form/value-left core/conditions/form/optional-edges core/conditions/defaults parked/ideas/optional-arguments
+- The entry holds when some such value satisfies the test; for one label `(h ?: <5)` is `(h = "0": <5)`, a default
+  inside the set (core/conditions/defaults). The absent case is decided once at compile time
+  (core/conditions/form/optional-edges).
+- With `?:` there is no mark on a label to generalise, so `h+` / `h*` do not arise and `(a?, b)` is not a form (the
+  manager's thought (b) on optional-place).
+modes: n/a (the form; the runs are the optional entry's and its edges')
 
 ### A record inside a group question   [core/conditions/form/record-in-some]   reading 2026-11-25
 No record stands inside a group question: a call takes one array and a set, so "some h is 5 and some m is 3" is two calls, `some(@h, "5") & some(@m, "3")`.
@@ -1855,14 +1859,13 @@ WHOLE `3;4;` HOLDS, `7;3;` FAILS / SEARCHED `7;3;` `3;`@2 / FIND-ALL `3;7;4; 2;`
 A postfix quantifier on a condition is a compile error.
 modes: n/a (a compile error)
 
-### A group holding only conditions   [core/conditions/quantified/group]   open condition-group 2026-11-19
-Is a group holding ONLY conditions (`((h: <5))?`, `((h: <5) ... (h: <5))*`) a condition for the quantifier's compile error, or a group quantified as regex?
+### A group holding only conditions   [core/conditions/quantified/group]   ruled 2026-12-01
+A group holding ONLY conditions (`((h: <5))?`, `((h: <5) ... (h: <5))*`) is a condition, so a quantifier on it is the quantified-condition compile error.
 needs: core/conditions/quantified core/conditions/in-sequence
-- The reading today: (a) a condition, so a quantifier on it is the same compile error as on one condition.
-- Candidates: (a) the compile error: a quantified test is never silently dropped; (b) a group quantified as regex:
-  the test vanishes, so `[h = rx.digit] ... ((h: <5))?` is `rx.digit`.
+- By parentheses-transparent (parentheses only group), `((h: <5))` IS the condition `(h: <5)`; a sequence holding
+  only conditions is one too. A quantified test is never silently dropped.
 - A group holding a condition together with pattern text quantifies a pattern and is not this case.
-WHOLE `7` HOLDS / SEARCHED `x7` `7`@1 / FIND-ALL `7 3` [`7`@0, `3`@2] ((b), `[h = rx.digit] ... ((h: <5))?`; under (a) a compile error)
+A quantified group of conditions: modes: a compile error (`[h = rx.digit] ... ((h: <5))?`; read as regex the test would vanish: WHOLE `7` HOLDS)
 WHOLE `7` FAILS, `3` HOLDS / SEARCHED `x7` FAILS / FIND-ALL `7 3` [`3`@2] (unquantified, `[h = rx.digit] ... (h: <5)`)
 
 ### The match so far   [core/conditions/match-so-far]   ruled 2026-11-23
@@ -1941,6 +1944,8 @@ needs: core/conditions/two-valued
 - A default outside the test's set reads exactly as no default at every polarity.
 - "Present and not under 5" is `(h: ~<5)`, or a default chosen outside the set: `(h = "x": ~<5)`.
 - A default's regex model is PCRE's conditional group on the label, `(?(<h>)test-h|test-v)` (a model, not the mechanism).
+- `?:` is shorthand for a default inside the set: `(h ?: <5)` answers as `(h = "0": <5)`, any value of h's group in
+  the set serving (core/conditions/form/optional-general).
 - The entry's own way to hold on an absent label is `?:` (core/conditions/form/optional-entry); a default written
   with it, or on `0` (never absent: core/conditions/match-so-far), can never be used: `pcrec.default.unused`.
 WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h = "x": ~<5)`)
@@ -1979,7 +1984,7 @@ see: core/filters/kinds core/filters/family lib/sets/anything
   today: `(h: ~S)`, `(h ?: ~S)`, `A & ~B`."
 - `A & ~B` is pattern difference: the paths of A whose stretch B does not match whole. `~B & A` = `A & ~B`.
 - After `label:` the label's text is its left operand: `(h: ~S)` is h present and outside S; `(h ?: ~S)` is h
-  absent or outside S (the manager's readings); on a set alone, the complement over every text.
+  outside S, or absent with a value of its group outside S (the manager's readings; core/conditions/form/optional-entry); on a set alone, the complement over every text.
 - `~` on a test is a compile error naming `!` (core/filters/negation); `~<200` and `>=200` differ on a target with
   non-canonical numerals.
 - `~` and `!` in rx text keep PCRE's meaning (`/!foo/` matches `!foo`).
@@ -3245,8 +3250,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
-- Every provided name lives in the standard module `pcrec` (his ruling for the counting family; every other
-  provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
+- Every provided name lives in the standard module `pcrec` (his ruling for the counting family; the rx parts as
+  `pcrec.rx`, told under default-imports; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
   `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
   `pcrec.some(…)`, `pcrec.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
@@ -3286,7 +3291,7 @@ see: core/modules/map/access core/values/metadata core/labels/export parked/idea
   reads the alternative `a`, `.index` its position: core/values/metadata).
 - `.` has one meaning: a field of the map interface of the thing on its left (a label, a module member, metadata).
   Only what `.` reaches is reachable from outside: the names the thing exports, by the `_` rule and default-export
-  (core/labels/export); `export`'s selection among them is core/modules/export's reading.
+  (core/labels/export); on an imported file, what its `export(…)` selects (core/modules/export).
 - `[k]` indexes by kind: on a pattern (here a bound one) it selects among its alternatives (`m[1]`); a label's
   settings are an array, read `@h`, so the second setting is `@h[2]`; a bare `h[2]` on a label is a compile error
   naming `@h[2]` (core/labels/labels-vs-captures/array-vs-passes).
@@ -3320,11 +3325,16 @@ A search by position: WHOLE `7` FAILS, `x` HOLDS / SEARCHED `7x` `x`@1 / FIND-AL
 Nothing found: WHOLE `q` HOLDS, `7` FAILS, `x` FAILS / SEARCHED `7xq` `q`@2 / FIND-ALL `7 q x` [`q`@2] (`m["z"] | "q"`, m := `{a = /\d/, b = /[a-z]/}`)
 A member the map lacks: modes: a compile error (`m.z`, m := `{a = /x/, b = /y/}`: no member z; `m["z"]` is the search, empty).
 
-### The named binding list   [core/modules/binding-list]   ruled 2026-11-19
-`{l := left, right} := X` binds `l` to `X.left` and `right` to `X.right`, on any map; inside the list a bare name means itself.
+### The named binding list   [core/modules/binding-list]   ruled 2026-12-01
+`{l := left, right} := X` binds `l` to `X.left` and `right` to `X.right`, on any map; inside the list a bare name means itself, and a list may nest.
 needs: core/modules/map
 - The name LEFT of `:=` is the name being defined; the member is on the right. It is sugar: no new meaning beyond
   `:=` and `.`, so a rename for a clash is `{wd := weekday} := import("dates")`.
+- NESTING is pure sugar (ruled, low priority: fold now, build later): inside a binding list, `{…} := m` takes the
+  member m apart the same way. `{*, {*} := rx} := pcrec` is the two lines `{*} := pcrec` then `{*} := rx`; both
+  bring `range` (pcrec's numeric `range(lo, hi, step)` and `rx.range` for characters), so it is the two-spreads
+  compile error (core/modules/all-symbols); `{*, {*, _ := range} := rx} := pcrec` or a rename
+  (`{*, {*, char_range := range} := rx} := pcrec`) is legal.
 - Only what `.` reaches can be bound (the names the map exports).
 - The rule on a binding that hides a label applies to each bound name.
 - Two lists, one per name space: this binding list (`:=`, BINDING names from a map's members) and the export list
@@ -3341,10 +3351,13 @@ A macro call has no shorthand: a named argument is written in full, `f(x := x)`;
 needs: core/modules/binding-list core/operators/bindings
 modes: n/a (no matching involved)
 
-### All symbols   [core/modules/all-symbols]   ruled 2026-11-19
+### All symbols   [core/modules/all-symbols]   ruled 2026-12-01
 `{*} := X` binds every member `.` reaches on X under its own name; `*` stands first, and named entries after it override.
 needs: core/modules/binding-list
 - `{*, l := left} := X` binds the member `left` as `l` and not also as `left` (a reading).
+- "Named entries override `*`" holds for names written explicitly only. A name brought by two spreads (two `*`, a
+  nested list's included: core/modules/binding-list) is a compile error naming both sources; the fix is
+  `_ := range` (core/modules/leave-out) or a rename (ruled, nested-binding-list).
 - A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error (a
   reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
 - "Every member" is every public member (a reading). The hide-label rule fires per name, so a name a library adds
@@ -3375,6 +3388,9 @@ see: core/operators/statements
   the manager's reading (core/operators/statements).
 - No library piece carries `default: yes`: no provided name is imported without the line.
 - Every example in these documents assumes `{*} := pcrec` first and calls provided names bare.
+- One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
+  (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
+  to his "pcrec.rx ?", told under default-imports).
 modes: n/a (no matching involved)
 
 ### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01
@@ -3402,13 +3418,19 @@ see: parked/ideas/first-rest
   tuple, taking one apart would naturally be `(a, b) := lo`; to be asked with this question.
 modes: n/a (no matching involved)
 
-### Export   [core/modules/export]   reading 2026-11-19
-What a library file exports is chosen among its public names, the names `.` reaches by the `_` rule; a file that exports nothing is a compile error.
+### Export   [core/modules/export]   ruled 2026-12-01
+A library file exports only what an explicit `pcrec.export(sel)` selects among its names, a `_` name never; a file with no export exports nothing.
 needs: core/modules/map
 see: lib/builtin/export
-- What `.` reaches on a module is its public names (core/labels/export): ruled.
-- How the choice is written, `export(names)` or no call, is open (lib/builtin/export).
-- A file that exports nothing is a compile error (a reading).
+- Ruled: the choice is an explicit call, `pcrec.export(sel)` (`export(sel)` under `{*} := pcrec`); the selector is
+  a pattern over the file's names (lib/builtin/export); `pcrec.export(pcrec.everything)` exports every name; a name
+  beginning with `_` is removed from any export AUTOMATICALLY, even when the selector matches it.
+- What `.` reaches on an imported file is what it exports: never a `_` name (core/labels/export), and of the rest
+  only the selected ones (a reading).
+- A file with no `export(…)` exports nothing; that is no error of its own, and importing from it is a compile error
+  naming the file (the manager's reading).
+- The expected library shape, his: helper bindings with chosen labels, then one binding that encapsulates them
+  (`jsonl`), exported alone by `export("jsonl")`; the helpers need no `_` (lib/builtin/export).
 modes: n/a (no matching involved)
 
 ### The standard library   [core/modules/standard-library]   reading 2026-11-19
@@ -3491,7 +3513,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a separately defined piece naming a label it does not hold, at its definition | core/holes/bare-condition/nested-scope |
 | a condition, computed value or set bound alone naming a label with no target in its binding, at the binding; a condition naming only `0` bound alone (for now) | core/holes/bare-condition/bound-condition, core/holes/bare-condition/zero-binding |
 | a group question or an index on `0`; a capture request on an open `0` (for now); an effect under `!` or `~`, `when`'s test included (a reading) | core/conditions/match-so-far, lib/structural/capture, core/filters/negation/effects |
-| a value of several strings left of `:` (for now) | core/conditions/form/value-left |
+| a value of several strings left of `:` (for now); `?:` on a computed value whose absent part's group is unbounded under arithmetic (it asks for an explicit default) | core/conditions/form/value-left, core/conditions/form/optional-edges |
 | a read that skips a gate (it names the full path and the read from the gate, label-names-gate); a skip reaching two different full paths (it names both, same-path-last 2); a plain read of a name both sides of `&` place; the index through `&`-joined uses (for now) | core/labels/rule/gates, core/labels/rule/one-path, core/labels/paths/binding-prefix, core/labels/paths/call-prefix |
 | a path that contains an underscore label or an underscore group not its start (rule 2; group-node), or reads from outside through a part used alone (rule 6); a path that skips a part used alone (alone-as-middle); the caller's `A.d` where the caller labels the argument itself (condition 4) | core/labels/rule/paths, core/labels/paths/argument-default, core/labels/ownership |
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
@@ -3502,8 +3524,8 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
-| no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
-| a library file that exports nothing; a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
+| no file matched by `import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
+| an import from a file that exports nothing (it names the file; the manager's reading); a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
 - UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there
   (core/diagnostics/under-construction).
 - Four candidates whose only ground was "probably a mistake" are warnings: an empty search, a test that can never
@@ -3621,7 +3643,8 @@ needs: core/spellings/placeholders
 see: core/operators/statements core/operators/precedence core/operators/bindings core/patterns/literals core/patterns/flags core/patterns/sequence core/patterns/quantifiers/braces core/modules/map core/labels/export core/labels/numbers core/labels/label-only-group core/filters/family core/conditions/form
 - A program: statements; `;` separates a result from the bindings before it and is optional between bindings; `#`
   comments to the end of the line; `:=` names a value; an effect is a call standing alone (`options.on(…)`,
-  `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`).
+  `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`),
+  the rx parts in `pcrec.rx`; a library exports what `export(…)` selects, `export(everything)` every name but `_` ones.
 - Labels: `[x = A]` labels, `=` the loosest labelling operator (`x = A` bare too); `->x` a symbol, `<-x` a
   reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern;
   a condition's default `(h = "x": S)` is the labelling `=` (h the label, `"x"` its stand-in text).
@@ -3633,7 +3656,8 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
   tuple (`[9, 30]` = `(9, 30)`); inside braces the comma separates array entries (`{(9, 30), (10, 15)}` a set of rows).
 - THE EXCEPTIONS, each kept for a stated reason:
   1. Inside `/…/` everything is PCRE's: quantifier tokens longest first, `(?:` beside the condition's `?:`, `^`
-     an anchor there and the lookahead outside, `\Q…\E`, brace counts ("this is pcre so I should try to stay
+     an anchor there and the lookahead outside (a condition's `(… ?: …)` resembles PCRE's non-capturing group
+     `(?:…)`: harmless, predicate code is not rx text), `\Q…\E`, brace counts ("this is pcre so I should try to stay
      familiar"), `&` a plain character, a string's escapes not rx text's (core/patterns/literals, strings). With
      core/principles/one-scope (an operator is evaluated where written) it is his case-flag-by-spelling: under one
      `(?i)` a set written with `&`/`~` and its lookaround spelling in rx text answer apart (core/patterns/flags).
@@ -3642,7 +3666,7 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
      core/operators/bindings/reference; the slot list, the manager's).
   3. Kept aliases: `/abc/i` is a leading `(?i)` (trailing-literal-flags); `x{3,}` is `x{3,_}` (brace-count-underscore).
   4. The zero-width family's two stated exceptions: atomic a name, `atomic(…)`; lookbehind rx text only.
-  5. `{` by the token after it: a map or array `{a = A}`, a binding list `{…} :=`, an export list `[{…} = A]`, a
+  5. `{` by the token after it: a map or array `{a = A}`, a binding list `{…} :=` (nesting inside one), an export list `[{…} = A]`, a
      count `x{m,n}`; `*` a quantifier on a pattern and "every member" first in a list (`{*}`).
   6. `[ ]` and `( )` both group, `[ ]` customary around a label; the comma makes the tuple in either.
   7. The label-only group `(?<:x>…)` is rx text that is not PCRE's: a label with no capture
