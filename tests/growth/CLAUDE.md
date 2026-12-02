@@ -101,7 +101,8 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   raise 1: the doubling, single-reference and forward reference chains, `manylbrev` (L and G halves) and the mid-base
   bidirectional chain (the one nontrivial component). `VLB2_REFUSING` names the three refused at every size (libpcre2 too): their
   refusal is the measured outcome, not a FAIL. Measured 2026-12-01: every step x1.4-x2.0 except `manylbrev.G` x2.91/x3.50 at
-  0.06/0.22 s (under the 0.25 s floor; the call graph's eligibility term, K164).
+  0.06/0.22 s (under the 0.25 s floor; the call graph's eligibility term, K164). Since review r146 COMPLEXITY-2 `VLB2_TOPS`
+  runs the G half on to 16000 (0.73 / 2.93 s, 337 MB / 1.3 GB at 8000 / 16000), so that term reaches the report.
 - OCCASIONAL tier = `Cell.occasional` = the ids in `OCCASIONAL_COSTLY` (cells MEASURED costly by nature; EMPTY today). The 107
   compile-only cells (cells.tsv 15 + the 92 matrix `+` edges) measured <= 25 s CPU after K159, so they are in the default tier and
   the shard table (r89 R89-11). An occasional cell is excluded from the default tier, `--list`, the shard table and the cloud;

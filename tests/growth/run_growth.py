@@ -788,6 +788,10 @@ DOUBLING_ROWS_OTHER = ("first.lit", "last.lit")
 # at every size (libpcre2 refuses it too): its refusal is the measured outcome, not a FAIL.  The doubling chain is
 # also gate 10 (a)'s cell at k = 2000 (tests/lookaround/run_lookaround_diff.sh §8 (c)).
 VLB2_TOP = 4000                  # the design's "to 4000 under side A"
+# [r146 COMPLEXITY-2] the G half of manylbrev runs on to 16000: at 4000 its point is 0.17-0.22 s, under the report's
+# DOUBLING_MIN_CPU floor, so the axis could never report the super-quadratic K164 term it exists to watch.  Measured
+# by r146's complexity critic: 8000 / 16000 -> 0.73 / 2.93 s CPU, 337 / 1,291 MB.
+VLB2_TOPS = {"vlb2/manylbrev.G": 16000}
 VLB2_G, VLB2_L = 400, 2000       # manylbrev's fixed halves (r124 COMPLEXITY-6's measured shape)
 
 
@@ -821,7 +825,7 @@ def doubling_axes(budget, depth):
     axes = []
     for name, fn in VLB2_FAMILIES:
         sizes, k = [], DOUBLING_START
-        while k <= VLB2_TOP:
+        while k <= VLB2_TOPS.get(name, VLB2_TOP):
             sizes.append(k)
             k *= 2
         axes.append((name, [(k, fn(k), budget, 1) for k in sizes]))

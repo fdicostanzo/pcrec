@@ -131,6 +131,13 @@ def own_subjects(bid):
 
 LONG_OWN = 4096        # a bound on the sweep's cost, not a measurement of anything
 LONG_SKIPPED = []
+# [r146 PINS-5] the skip is per (block x config), about 3x the number of
+# DISTINCT subjects it covers; the distinct count is printed and PINNED (an
+# unsharded run only), so a subject that quietly joins or leaves the skipped
+# set is a FAIL, not a moved number. Measured 2026-12-02 (lane vlbfix, by
+# reading the manifests): vm 4 (vlb2_match.rxt's own subjects of 30,001,
+# 60,001, 65,535 and 65,536 bytes; none pre-existing), dfa 0.
+LONG_DISTINCT_PIN = int(os.environ.get("LONG_DISTINCT_PIN", "0" if HAT == "dfa" else "4"))
 
 
 def subjects(pat, S, own, utf8, ctx=()):
@@ -164,7 +171,7 @@ def subjects(pat, S, own, utf8, ctx=()):
         # hour per arm, where libpcre2 is 14x slower still) are skipped and
         # COUNTED in the summary line, never silently.
         if len(o) > LONG_OWN:
-            LONG_SKIPPED.append(len(o))
+            LONG_SKIPPED.append(o)
             continue
         for j in range(1, 4):
             out.add(bytes(outside or [0x20]) * j + o)
@@ -342,8 +349,13 @@ def main():
           % (tot["pairs"], len(jobs), per, tot["cells"], tot["same"], tot["allow"], tot["matches"], tot["checked"], FLOOR))
     print("REACH: %d pairs with at least one match (floor %d); %d with none%s"
           % (tot["matching"], FLOOR_MATCHING, len(nomatch), (": " + ", ".join(nomatch[:8])) if nomatch else ""))
-    print("REACH: %d own subjects over %d bytes ran without their derived variants (lengths %s)"
-          % (len(LONG_SKIPPED), LONG_OWN, sorted(set(LONG_SKIPPED))))
+    long_distinct = set(LONG_SKIPPED)
+    print("REACH: %d own subjects over %d bytes ran without their derived variants (%d distinct; lengths %s)"
+          % (len(LONG_SKIPPED), LONG_OWN, len(long_distinct), sorted(len(o) for o in long_distinct)))
+    if not os.environ.get("SHARD") and len(long_distinct) != LONG_DISTINCT_PIN:
+        failed += 1
+        print("FAIL: [%s-diff] %d distinct own subjects over %d bytes skipped their derived variants, pinned %d"
+              % (HAT, len(long_distinct), LONG_OWN, LONG_DISTINCT_PIN))
     if tot["pairs"] < FLOOR:
         failed += 1
         print("FAIL: [%s-diff] %d pairs ran, below the floor %d" % (HAT, tot["pairs"], FLOOR))
