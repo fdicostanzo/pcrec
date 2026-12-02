@@ -1694,3 +1694,4 @@ Both reds are this fold's text moves; the successor declaration goes to the next
 eval into pcrec settled (record MANAGER entry), queued for the next fold with the every-item-form line. This fold and
 the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
 2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.
+2026-12-02 source-terms-diagnostics RULED (agree); P-79 to main (graph-form origin need + review number asked). Lane predfold1202d launched (principle, eval, every line, history lines).
