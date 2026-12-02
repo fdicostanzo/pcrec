@@ -7,3 +7,26 @@ FAIL PRINCIPLE1202D: ['no see: link at core/diagnostics/warnings']
 predfold1202d_model: 8 checks, 1 failed (PRINCIPLE1202D)
 exit 1
 == PREDFOLD1202D_SABOTAGE=s3
+FAIL EVAL1202D: ["module lines ['eval']"]
+predfold1202d_model: 8 checks, 1 failed (EVAL1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s4
+FAIL EVERY1202D: ['differs: S="7" (True, 1, \'\')', 'differs: S="7" (True, 0, \'x\')', "differs: S=<5 (True, 1, '')", "differs: S=<5 (True, 0, 'x')", 'the printed line', 'libpcre2 differs from every by definition on the printed subjects']
+predfold1202d_model: 8 checks, 1 failed (EVERY1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s5
+FAIL HISTORY1202D: ['count history']
+predfold1202d_model: 8 checks, 1 failed (HISTORY1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s6
+FAIL CITES1202D: ['not cited at core/principles/source-terms-diagnostics: 2026-12-02 OWNER RULING — source-terms-d']
+predfold1202d_model: 8 checks, 1 failed (CITES1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s7
+FAIL JOIN1202D: ['the record join runs']
+predfold1202d_model: 8 checks, 1 failed (JOIN1202D)
+exit 1
+== PREDFOLD1202D_SABOTAGE=s8
+FAIL BLOCKS1202D: blocks_check exit 1
+predfold1202d_model: 8 checks, 1 failed (BLOCKS1202D)
+exit 1
