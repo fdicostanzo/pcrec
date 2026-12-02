@@ -1700,3 +1700,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 predfold1202d merged (lanecheck DONE, model 8/0 re-run by me, lints green). Form calls ruled for predfix148: qualify core/holes/pattern's edge warning by 'where the compiler can decide'; eval: the name comes with {*}, using it needs options.on("eval") as the VM does (manager's reading, told); the five lowered-form diagnostics restated in source terms now.
 2026-12-02 predfix148 launched (r148 dispositions + form calls; files r148). Premise checked by me at the cut (model 8/0, lint 0).
 2026-12-02 predfix148 merged (lanecheck DONE; model 12/0 and lints re-run by me). r148 filed. r149 launching on predfold1202d + predfix148.
+2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
