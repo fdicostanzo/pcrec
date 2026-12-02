@@ -1201,7 +1201,7 @@ history:
     has a meaning when the operands are typed as members of such a set, not as bare written strings.
 - 2026-11-19 (lane preddoc3c): its trigger and source written into the base piece; the item's text copied here.
 
-## parked/ideas/limited — `limited(rx, n)`: a length limit as a macro
+## parked/ideas/limited — `limited(x, n)`: a length limit as a macro
 slugs: 
 rulings:
 - 2026-11-19 (class: REMARK, in a ruling's message) "we need a limited(rx, 5) macro so limited(padded(digits), 5) which would cover all digits 00000 through 99999 which i think the way it would work mostly in the field." (record: "2026-11-19 OWNER RULING — padded-lazy-sparse; with remarks on `padded`'s width, a `limited` macro, and a direction on macros")

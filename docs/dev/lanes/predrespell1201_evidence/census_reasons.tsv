@@ -1,0 +1,9 @@
+# file:line:span	why the old spelling stays (census.py OLD-NAMED; keyed by line: regenerate after an edit above it)
+core.md:470:peek(A)	names the dropped form: "there is no `peek(A)`" (zero-width-family-spelling)
+core.md:2153:==	names the dropped form: "there is no `==`" (numeral-is-text)
+core.md:2827:[a = A | b = B]	the compile error's own case: an all-labelled alternation naming `{a = A, b = B}` (one-labelled-alternation)
+core.md:2859:rx	names the convention: examples name a pattern parameter `x`, not `rx` (naming-pass)
+core.md:3032:before2100(=(=year))	his words: param-reference line 1 as asked (record), quoted
+core.md:3032:weekday_of(=(=year, =month, =day))	his words: param-reference line 1 as asked (record), quoted
+library.md:152:pattern($x)	names the refused form: "`pattern($x)` is a compile error naming `pattern(x)`"
+library.md:610:==	names the dropped form: "no `==`" (range piece)

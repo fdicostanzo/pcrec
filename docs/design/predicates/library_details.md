@@ -100,6 +100,7 @@ slugs: import-several
 rulings:
 - 2026-11-19 "import-several: yes. if you can bind multiple arguments simultaneously, thent this is more expressive. before you could only bind one so what did multiple files mean? although, good point, if the binding is just 1 symbol, then its a map of all the values of the files combined." (record: "2026-11-19 OWNER RULING — import-several: an import may name several files; one name bound to it is the combined map")
 - 2026-11-17 "So if I use a li library element that causes non-dfa behavior then it should error out" (record: "2026-11-17 OWNER — a library element beyond the user's level is an ERROR"); RULED for libraries (the record): a library element that needs more than the level the user asked for is a compile error, never a silent lift; his "good ideas" on scope and a host cap are not ruled
+- 2026-12-01 "restriction-word-and-home: agree with lean in full" (record: "2026-12-01 OWNER RULING — restriction-word-and-home: agree with lean in full (restrictions are options; targets are option bundles; one noun "restriction"; command line and source: the stricter wins)")
 rejected:
 - it must resolve to EXACTLY ONE file; several matches a compile error (the 2026-11-14 addendum; the draft §7) — by owner ruling — import-several ("before you could only bind one so what did multiple files mean?").
 - `import weekday as wd` for a clash (the manager's 2026-11-14 lean) — by owner ruling — no alphabetic keywords; the rename is now `(wd = weekday) := ...` (core/modules/binding-list).
@@ -132,6 +133,8 @@ history:
 ## lib/builtin/export — export
 slugs: export-choice
 rulings:
+- 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
+- 2026-12-01 "Consider: effect calls are less common and at the top of most programs. Then a program is a series of bindings. Then the last binding, if present, is the "result". There are two structures: in the hole and in a namespace, somehow. The first one, the hole, is only different in that it returns a result. It tends not to have bindings. The program does not return a result generally but exports. So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results. That's where the ; comes in. It's optional between bindings but required between bindings and a result" (record: "2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return")
 rejected:
 - `export([leap])`, an array of names (`[leap, weekday]` is `leap | weekday`, names lost) — by the manager's 2026-11-14 analysis, (3) (record: "2026-11-14 — import/export as functions").
 - `export(leap, weekday)` receiving names (a macro seeing argument expressions) — by the manager's 2026-11-14 analysis ("a meta feature; avoid").
@@ -149,6 +152,7 @@ history:
 ## lib/builtin/pattern — pattern
 slugs:
 rulings:
+- 2026-12-01 "dollar-in-pattern: adopt" (record: "2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)")
 rejected:
 - a coercion inside a macro body (`pattern(arg)` turning a caller's `$x` into the group's shape) — by the record (the manager's leaning, "no silent conversions") — a parameter kind `pure` marks the need instead (parked with typed parameters).
 readings:
@@ -174,12 +178,13 @@ evidence:
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
 
-## lib/builtin/warn — @warn.off, @warn.error
+## lib/builtin/warn — warn.off, warn.on, warn.error
 slugs:
 rulings:
 - 2026-11-14 "I agree but warnings need names and the user must be able to disable them (wildcard?)" (record: "2026-11-14 RULING — the empty-match hazard"); control via `@` effects, `@warn.off(...)` and its reverse `@warn.error(...)` (the record)
 - 2026-11-14 "use an rx instead of wild card purely for consistency" (record: "2026-11-14 RULING — the empty-match hazard"); its amendment: a selector is a set of names as an rx, no `*` wildcard
 - 2026-11-17 "The suppression could be @config.warn.off(/compare\.width\..*/)" (record: "2026-11-17 OWNER RULING — warnings: the list accepted; library warnings are named by the library path"); suppression selects by a pattern over the names (his spellings placeholders)
+- 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
 rejected:
 - a `*` wildcard in a selector — by owner ruling — the amendment: `"*"` is the literal name and draws `warn.unused`.
 readings:
@@ -191,7 +196,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 EFFECTS): a new piece; the selector rule stays stated in core/diagnostics/warnings, this piece is the name.
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "An effect: written after `@` only, as a statement." until then: a compile-time effect (the capture request is a match-time effect written inside an expression, core/filters/negation/effects).
 
-## lib/builtin/options — @options, @options.strict
+## lib/builtin/options — options.on, options.off
 slugs: program-options options-position options-reach-constants
 rulings:
 - 2026-11-17 "polarity-rule: warning for both. Warnings are errors given some strictness setting eg @config.strict()" (record: "2026-11-17 OWNER RULING — polarity-rule"); (2) warnings become errors under a strictness setting declared in the source
@@ -201,6 +206,10 @@ rulings:
 - 2026-11-22 "hole-flags: yes to all. What i like about the i weak behavior is that it's consistent to the other program level settings that only affect literals in program scope." (record: "2026-11-22 OWNER RULING — hole-flags: yes to all (weak values do not propagate; only an explicit `i` is inherited at a hole; `m` and `s` are no longer inherited)"); the weak `i` is a program option of its file, never explicit.
 - 2026-11-23 (class: MANAGER, no owner words) the position half of options-position and the argument half of options-reach-constants closed on the record (record: "2026-11-23 MANAGER — three queued questions closed on the record, not asked (stacked-chain; the position half of options-position; the argument half of options-reach-constants); no owner words"): each ruled sentence applied literally: program-options' "applies to the literals written after it in the same file", told to him in one line each; he may object.
 - 2026-11-23 "options-reach-constants: yes" (record: "2026-11-23 OWNER RULING — options-reach-constants: yes (a file's weak `i` reaches a string constant)"); as put to him: "Does a file's weak `i` reach a string constant?"; "The `x` option never applies to a string under either answer".
+- 2026-12-01 "trailing-literal-flags: adopt. Options should accept named flags via patterns which includes "" strings. Someone could name a pattern binding and use that. Options should be spelled out like "case-insensitive" but I could see "i" aliases for historical reasons. options("case-insensitive"|"extended-pattern-literals")" (record: "2026-12-01 OWNER RULING — words-and-strings: adopt; option names spelled out, given as a pattern over strings")
+- 2026-12-01 ""The options argument is a pattern whose members are strings." Or any pattern against the options list. I like that most everything is a simple pattern and I want to use that everywhere possible. I don't want options to be unnecessarily constrained. It might not be needed to have patterns against options but consistency is its own goal." (record: "2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)")
+- 2026-12-01 "at-sign-roles: agree. Concern is syntactic ambiguity" (record: "2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity")
+- 2026-12-01 "restriction-word-and-home: agree with lean in full" (record: "2026-12-01 OWNER RULING — restriction-word-and-home: agree with lean in full (restrictions are options; targets are option bundles; one noun "restriction"; command line and source: the stricter wins)")
 rejected:
 - the strictness setting covering every warning by default (the manager's reading) — by owner ruling — the polarity-rule addendum (`@options.strict(/no-fail/)`).
 - candidate (b) of options-position, `@options` only at the top of a file — by the ruled sentence applied (record: "2026-11-23 MANAGER — three queued questions closed on the record, not asked (stacked-chain; the position half of options-position; the argument half of options-reach-constants); no owner words"); its line until then: "Candidate (b) of options-position: modes: a compile error (`/x${a}y/` in a program file writing a := `/./`, then `@options(s)`, then the program: `@options` below a binding)".
@@ -229,6 +238,19 @@ history:
 - 2026-11-23 (lane predfold1124, R-1 of its rulings file): options-reach-constants RULED, "options-reach-constants: yes" (record "2026-11-23 OWNER RULING — options-reach-constants: yes (a file's weak `i` reaches a string constant)"), recorded on lane/pred-rev28 after this lane's cut, so cited here in history only, not as a `rulings:` item (lint L4 would fail on this worktree's record; to add at the merge) [CORRECTED 2026-11-25 (lane predfix90, review r90 B6): it is a `rulings:` item]. The open bullet until then: "Do program options reach a string constant (`\"ab\"`)? (open options-reach-constants: \"Candidate (a)\", they do, and \"Candidate (b)\", they do not, a line each.)" Now ruled, with the manager's three readings; the line "Candidate (a) of options-reach-constants" for `"ab"` renamed "A string constant" (answers unchanged), its (b) line to `rejected:`; the line "A string from a library file" added; the argument bullet marked "told to him, not his words" (the record: "he did not object: a closure, not his words").
 - 2026-11-25 (lane predfix90, review r90 B6; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): three stale open readings marked (the constant half ruled; options-position closed on the record; options-reach-constants answered); the predfold1124 history note corrected by a bracket; the text until then, verbatim: "The CONSTANT half (`\"ab\"` under `@options(i)`) is still asked: both candidate lines kept.; - (review r84 A1, A6 (5)) open options-position: ...; - (review r84 A6 (3)) open options-reach-constants: ...".
 - 2026-11-25 (lane predfix90, review r90 B9; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the string-constant bullet narrowed to the asked case (a file's weak `i`), the other options marked a reading; the text until then, verbatim: "- Program options reach a string constant written after the statement in that file, as they reach its rx literals: his words \"options-reach-constants: yes\"; `x` never applies to a string (the line \"A string constant\").".
+
+## lib/builtin/options/names — Option names and the selector
+slugs: words-and-strings one-strictness-control
+rulings:
+- 2026-12-01 "trailing-literal-flags: adopt. Options should accept named flags via patterns which includes "" strings. Someone could name a pattern binding and use that. Options should be spelled out like "case-insensitive" but I could see "i" aliases for historical reasons. options("case-insensitive"|"extended-pattern-literals")" (record: "2026-12-01 OWNER RULING — words-and-strings: adopt; option names spelled out, given as a pattern over strings")
+- 2026-12-01 ""The options argument is a pattern whose members are strings." Or any pattern against the options list. I like that most everything is a simple pattern and I want to use that everywhere possible. I don't want options to be unnecessarily constrained. It might not be needed to have patterns against options but consistency is its own goal." (record: "2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)")
+rejected:
+readings:
+- a selector that selects no option is a compile error; the later statement wins; one rule for the three selectors — UNTESTED (design readings, the manager's; record "2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)")
+- the canonical names `case-insensitive`, `multi-line`, `dot-all`, `extended-pattern-literals`, `no-auto-capture` — a reading (his two examples; the rest the manager's from PCRE2's option list, lane predrespell1201)
+evidence: docs/dev/lanes/predrespell1201_evidence/
+history:
+- 2026-12-01 (lane predrespell1201): a new piece, split from lib/builtin/options (the 40-line cap) when words-and-strings, options-any-pattern and one-strictness-control were folded.
 
 ## lib/builtin/options/restrictions — Restrictions: what a program may compile into
 slugs: vm-scope size-policy restriction-targets default-target-extras
@@ -388,6 +410,7 @@ rulings:
 - 2026-11-22 "cound-condition: mostly confirmed. i leave the c := (0: 5) open" (record: "2026-11-22 OWNER RULING — bound-condition: "mostly confirmed"; `c := (0: 5)` left open"); `nchars`, a count bound alone, is refused at its binding
 - 2026-11-22 "count-in-set: ok, thats fine. i think your value in the left part of condition as a fantastic addition so b. it suggests $h could go there which is also new. aside: perhaps we will need a syntax to declare the ch in chars. i am wonderings not for correctness but clarity. also, it suggests that bindings could be used under certain rules as label prefixes like chars.ch as that is clear here. chars seq ":" seq chars & (chars.ch: blah) would need defining. respond" (record: "2026-11-22 OWNER RULING — count-in-set: b"); the count written in place left of `:`
 - 2026-11-14 "The problem is the name. Trim or unpad imply they are doing something to the subject. But they are not. They are changing the filter to ignore elements of the subject." (record: "2026-11-14 RULING — OWN-1, transforms are FILTER MODIFIERS")
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 - `length(<=20)` read as an IMAGE function — by owner ruling — OWN-1 superseded the image forms (`unpad(S)`, `length(<=20)`).
 readings:
@@ -437,42 +460,6 @@ history:
 - 2026-11-22 (lane predfix83, review r83 D5; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the bullet until then: "The name is ruled; the body is a reading. The label `mname` is visible in the result; `[mname = ...]` makes no capture (pure-label)." (the unfixed sibling of length's corrected sentence). Now: the call exports no `mname`; `months` exports it.
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: S, the set the index is tested against, is not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
 
-## lib/control/peek — peek
-was: core/conditional/peek (2026-11-19, the owner: core document macros are defined in the library unless primitive; since refined the same day: every call-form name is a library piece, the "primitive" designation withdrawn)
-slugs: when-peek peek-name
-rulings:
-- 2026-11-18 "When: I agree peek A. Automatic or enforced? peek() transform" (record: "2026-11-18 OWNER RULING — when-test: A is a peek; and his question, automatic or enforced")
-- 2026-11-18 "When peek: warn. A test pattern does consume and warns that it is." (record: "2026-11-18 OWNER RULING — when-peek: a bare pattern as the test CONSUMES, with a warning; `peek()` makes it a peek")
-- 2026-11-22 "wrapper-export: agree (a). I was worried you'd say peek() doesn't work. It's just a definition change. Do transforms in general then pass their labels on? Padded, etc." (record: "2026-11-22 OWNER RULING — wrapper-export: agree (a) (the provided wrappers pass their argument's labels on); and a question: do transforms in general"); answer (a): this body writes the export list on its spot (lib/convention/argument-labels).
-- [REVISED IN PART 2026-11-23 by shorthand-is-callers (record "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""): the reading "by anyone on that use, the body included" WITHDRAWN; the table's rows for a body that labels or closes the spot REVERSED (`A.d` legal); the four conditions stand] 2026-11-23 "binding-as-label: yes" (record: "2026-11-23 OWNER RULING — binding-as-label: yes (a path is canonically a chain of labels; a binding's name is a shorthand for a skipped label, under four conditions)"); RULED on the statement as put: "A binding's name may be used in a path as shorthand for a skipped label where: 1. the binding is referenced unambiguously; 2. a label could have been set on it there; 3. the reference reads as though through that label; 4. no label has already been made on it there."; with the reading that "already been made" is by anyone on that use, the body included, and the table for `B(A)`: alone `A.d` LEGAL; labelled a compile error, read `B.p.d`; closed a compile error; the caller labels it: `a.d`, `A.d` a compile error.
-- 2026-11-23 "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target. This has been a good trajectory. We started out all open, then moved to mostly all closed. Now we are seeing the balance. Very Buddha" (record: "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""); RULED on the statement as put: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand."; the closing body included.
-- 2026-11-27 "Peek name: keep. We can review choice later. I'm not sure either." (record: "2026-11-27 OWNER RULING — peek-name: keep"); RULED on the question as asked, "does the library still provide `peek(A)` as a named form of it, or is `^A` the only spelling?": keep, candidate (a), `peek(A) := ^[(=) = A]`, in the default set; he marks it reviewable. His idea in the same message (`map(fn, A)`), set aside by him for peek, as no different than `peek(A)`: not applied.
-rejected:
-- drop the name, `^A` the one spelling (candidate (b) of peek-name) — by owner ruling — peek-name: "keep"; the choice reviewable later.
-- the test peeked automatically (a bare pattern silently a peek) — by owner ruling — when-peek: a bare pattern consumes; the user writes `peek()`.
-readings:
-- the body `peek(A) := /(?=${A})/` reproduces every ruled example that uses `peek` (the when-test table's peek column, lookahead-labels on `37`, R.1.10's peek rows and `when(NOT peek(x), z)`) — SUPPORTED (preddoc2 PARTS PE, W1, WT, WD, WN; each with its sabotage caught).
-- `NOT peek(A)` is the negative lookahead (the draft's reading, R.1.10 (8)) — SUPPORTED as a lowering (preddoc2 PART WN against the draft's printed answers and the semantic model).
-- `default: yes` (in the default-imported set) — the owner's LEAN, not a ruling ("there can be a special imported by default set which includes peek()"); the rest of the set is NOT stated (owner question default-set).
-- `module: ?`: no module is stated; `sys` in his `sys.peek()` is his example, not a ruling.
-- drop-not's `!peek(A)` error is gone: `!` on a lookaround is a test — SUPPORTED (SPECLINES "Its not", answers equal to `!^/\d/ SEQ /\w/`).
-- [ANSWERED 2026-11-27 by peek-name: keep] `peek(A)` stays only if a ruled text needs it — the when body does not; the question listed as peek-name (a lane's ground, not his: review r111 F10).
-evidence: preddoc2 PARTS PE, W1, WT, WD, WN; the draft R.1.10 (3), (4); rev 26.1's PART COND (the draft's own runs); docs/dev/lanes/predspot_evidence/ predspot_model.py SWEEP (lane predspot).; docs/dev/lanes/predfold1123b_evidence/ predfold1123b_model.py LIBLINES; docs/dev/lanes/predfold1124_evidence/ predfold1124_model.py LIBLINES (the read against its written-out `[A = A]` form; sabotage p7 caught)
-history:
-- 2026-11-18: `peek()` is his placeholder for the transform (when-test), made THE way to test without consuming by when-peek.
-- 2026-11-19: the owner, after reading the pilot: "there is nothing particular about peek() other than its a useful transform"; "there can be a special imported by default set which includes peek()" (record: "2026-11-19 OWNER, after reading the pilot documents (doc-shape)"). Moved to the library with a body (lane preddoc2).
-- 2026-11-19: his aside on importing symbols so a call is not `sys.peek()` (`(left,right) := import("blah", /left|right/)`) is an IDEA to discuss, owner question import-symbols; carried then by the parked piece `parked/import-symbols/import`, deleted the same day by the manager's brief (lane preddoc3c); no piece carries it now.
-- 2026-11-22 (lane preddef, default-export folded; record "2026-11-22 OWNER RULING — default-export: protected"): the bullet until then: "Labels A sets are readable after it, as after any lookahead and through any hole (only A's public labels)." Now: readable by the caller that wrote A, awaits argument-default (the body uses A alone); the line marked.
-- 2026-11-22 (lane predfix83, review r83 D6; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): "the call exports none of them" marked as the manager's reading (e) of default-export.
-- 2026-11-22 (lane predspot, wrapper-export folded; record "2026-11-22 OWNER RULING — wrapper-export: agree (a) (the provided wrappers pass their argument's labels on); and a question: do transforms in general"): ruled 2026-11-18 re-dated 2026-11-22. Statement until then: "`peek(A)` tests A where it stands without consuming it: the macro `/(?=${A})/`, a lookahead around a pattern hole."; the body `/(?=${A})/`; the labels bullet until then: "Labels A sets are readable after it by the caller that wrote A, as after any lookahead (awaits argument-default: the body uses A alone, so by the manager's reading (e) of default-export the call exports none of them, core/labels/paths/argument-default)."; the line's annotation `(d = `3`)` to `(peek.d = `3`)`, its "(awaits argument-default)" mark dropped; the line "Read through the call" added (predspot_model.py SPOT).
-- 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER RULING — argument-label: yes (a label the caller writes inside an argument is the caller's own); and: these mechanisms ease his concern about the default hiding"): "the caller's `d` written in A is a template's, not its own to read bare." now the caller's own, read bare (argument-label).
-- 2026-11-23 (lane predfold1123b, the fold of the 2026-11-23 rulings after zero-open): ANSWER CHANGED by binding-as-label: a sentence and the line "Through the argument's name": a binding passed whole is read through the call, `peek.d`; `peek(A) & (A.d: ..)` was legal under closed-argument's reading (the list passes the labels on) and is now a compile error (the manager's reading (b)).
-- 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""): the bullet until then: "A binding passed whole is read through the call, `peek.d`, not by its own name: the list is a label made on the spot (core/labels/ownership; ...)"; the line "Through the argument's name" (a compile error until then, on `peek(A) SEQ /\d/ & (A.d: <5)`) is legal.
-- 2026-11-25 (lane predfix90, review r90 B2; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the binding-as-label `rulings:` item marked revised in part by shorthand-is-callers; the text until then, verbatim: "- 2026-11-23 \"binding-as-label: yes\" (record: \"2026-11-23 OWNER RULING — binding-as-label: yes (a path is canonically a chain of labels; a binding's name is a shorthand for a skipped label, under four conditions)\"); RULED on the statement as put: ...".
-- 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`peek(A)` tests A where it stands without consuming it: the macro `/(?=${[(=) = A]})/`, a lookahead around a pattern hole that passes A's labels on.".
-- 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): ruled became open peek-name: no ruled text needs the name once `when`'s guard is `!^test`; the statement and body kept as candidate (a).
-- 2026-11-27 (lane predfix111, review r111 F10 and the ruling peek-name; record "2026-11-27 OWNER RULING — peek-name: keep ("We can review choice later"); an IDEA set aside, `map(fn, A)`"): open peek-name became ruled 2026-11-27, bodied over `^`. The statement until then, verbatim: "Does the library keep `peek(A)` as a name for the lookahead `^A`, `peek(A) := ^[(=) = A]`, or is `^A` the one spelling?"; the bullets until then, verbatim: "No ruled text needs the name: the `when` body is written with `^` (bang-split line 5); its earlier body `/(?=${[(=) = A]})/` is `^A` with the argument list's labels passed through the call (`peek.d`)." / "Candidates: (a) keep `peek` as the named form, as `rx.repeat` stays beside the braces (the manager's lean, by that parallel); (b) drop it, `^A` alone. The default-imported set's lean "holding `peek`" goes with (a)." / "The negative is `!^A` either way. Under (a) `!peek(A)` is `!` on a lookaround, a test (bang-split line 1), so it is `!^A` and no longer an error (the manager's reading; the line "Its not")."
-
 ## lib/control/when — when
 was: core/conditional/when (2026-11-19, the owner: core document macros are defined in the library unless primitive; since refined the same day: every call-form name is a library piece, the "primitive" designation withdrawn)
 slugs: when-meaning when-default when-alone
@@ -488,6 +475,7 @@ rulings:
 - 2026-11-23 "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target. This has been a good trajectory. We started out all open, then moved to mostly all closed. Now we are seeing the balance. Very Buddha" (record: "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""); RULED on the statement as put: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand."; the closing body included.
 - 2026-11-27 "bang-split: yes. This is clean and what I was looking for." (record: "2026-11-27 OWNER RULING — bang-split: yes"); line 5: the body `when(T, B, C) := T seq B | !^T seq C`
 - [REVISED 2026-11-28 by same-path-last: the statement counts distinct full paths, "exactly one path possible from the start"] 2026-11-27 "one-path: yes all five" (record: "2026-11-27 OWNER RULING — one-path: "yes all five""); RULED on the statement as asked: "a step in a path may be skipped only when exactly one label of that name is visible from the start."; a name the test and the then branch both hold is two through the call.
+- 2026-12-01 "brace-count-underscore: adopt" (record: "2026-12-01 OWNER QUESTIONS + RULING — sort's two forms; a computed count; brace-count-underscore: adopt (`_` the unspecified count value everywhere a count is taken)")
 rejected:
 - the naive form `(A|B|fail)|C`, falling through to C when A holds and B does not — by run — whole `1` holds through C where an if-then-else must fail (the record, "2026-11-18 OWNER, a question on the conditional form").
 - the missing else FAILS (`when(A, B)` = `A then B`) — by owner ruling — when-default.
@@ -550,7 +538,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "A condition or a `peek(A)` as the test consumes nothing and then starts where the test stands; a bare pattern as the test is consumed and then continues after it.".
 - 2026-11-27 (lane predfix111, review r111 F12 (RULING-6), the manager's dispositions): the bullet until then, verbatim: "`!x` on a bare pattern x is the compile error naming `!^x` (lib/control/when-test/not).": bang-split line 4 names `~`; `!^x` is the manager's reading of the message.
 
-## lib/control/when-test/not — NOT on a bare pattern test
+## lib/control/when-test/not — `!` on a bare pattern test
 slugs: not-test
 rulings:
 - 2026-11-27 "bang-split: yes. This is clean and what I was looking for." (record: "2026-11-27 OWNER RULING — bang-split: yes"); line 4; CLOSED: `when(!x, z)` on a bare pattern is an error
@@ -572,6 +560,7 @@ rulings:
 - 2026-11-17 "Atomic as used by say atomic() would provide pcre behavior." (record: "2026-11-17 OWNER on atomic-search")
 - [REVISED IN PART 2026-11-23 by shorthand-is-callers (record "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""): the reading "by anyone on that use, the body included" WITHDRAWN; the table's rows for a body that labels or closes the spot REVERSED (`A.d` legal); the four conditions stand] 2026-11-23 "binding-as-label: yes" (record: "2026-11-23 OWNER RULING — binding-as-label: yes (a path is canonically a chain of labels; a binding's name is a shorthand for a skipped label, under four conditions)"); RULED on the statement as put: "A binding's name may be used in a path as shorthand for a skipped label where: 1. the binding is referenced unambiguously; 2. a label could have been set on it there; 3. the reference reads as though through that label; 4. no label has already been made on it there."; with the reading that "already been made" is by anyone on that use, the body included, and the table for `B(A)`: alone `A.d` LEGAL; labelled a compile error, read `B.p.d`; closed a compile error; the caller labels it: `a.d`, `A.d` a compile error.
 - 2026-11-23 "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target. This has been a good trajectory. We started out all open, then moved to mostly all closed. Now we are seeing the balance. Very Buddha" (record: "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""); RULED on the statement as put: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand."; the closing body included.
+- 2026-12-01 "zero-width-family-spelling: agree with lean" (record: "2026-12-01 OWNER RULING — zero-width-family-spelling: agree with lean (`peek` dropped; lookahead the operator `^A`/`!^A` only; atomic a name, lookbehind rx text, the stated exceptions)")
 rejected:
 readings:
 - the body `atomic(X) := /(?>${X})/` reproduces its example: `atomic(/a|ab/) SEQ "c"` WHOLE `ac` HOLDS, `abc` FAILS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `ac abc ac` [`ac`@0, `ac`@7] — SUPPORTED (preddoc4 PART AT, built from the body's text; sabotage: the group not atomic).
@@ -601,6 +590,7 @@ rulings:
 - [REVISED IN PART 2026-11-23 by shorthand-is-callers (record "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""): the reading "by anyone on that use, the body included" WITHDRAWN; the table's rows for a body that labels or closes the spot REVERSED (`A.d` legal); the four conditions stand] 2026-11-23 "binding-as-label: yes" (record: "2026-11-23 OWNER RULING — binding-as-label: yes (a path is canonically a chain of labels; a binding's name is a shorthand for a skipped label, under four conditions)"); RULED on the statement as put: "A binding's name may be used in a path as shorthand for a skipped label where: 1. the binding is referenced unambiguously; 2. a label could have been set on it there; 3. the reference reads as though through that label; 4. no label has already been made on it there."; with the reading that "already been made" is by anyone on that use, the body included, and the table for `B(A)`: alone `A.d` LEGAL; labelled a compile error, read `B.p.d`; closed a compile error; the caller labels it: `a.d`, `A.d` a compile error.
 - 2026-11-23 "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target. This has been a good trajectory. We started out all open, then moved to mostly all closed. Now we are seeing the balance. Very Buddha" (record: "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""); RULED on the statement as put: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand."; the closing body included.
 - 2026-11-27 hits-through-hit: THE MANAGER'S CALL (record: "2026-11-27 OWNER, a DIRECTION: "Let's stop questions for tonight. Fold now""); the body carries `[(=) = x]` under `hit`, so `occurrences.hit.n` keeps its answers
+- 2026-12-01 "hit-name-or-call-label: agree with lean" (record: "2026-12-01 OWNER RULING — hit-name-or-call-label: agree with lean (labelling the call is the per-call hit name; the name argument dropped)")
 rejected:
 - "its hits are those of a plain search" (R.1.9, unqualified) — by owner ruling — hit-carry NARROWED it to an argument with no condition before its group (the draft R.9 row 41).
 - the name `search` (a verb acting on the subject) — by owner ruling — renamed `occurrences`.
@@ -721,11 +711,13 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F22 (EXAMPLES-8), the manager's dispositions): the bullet until then, verbatim: "The negated test is `~contains(x)`.": `contains(x)` is a pattern, so `~` is right; "test" is now `!`'s word (bang-split line 1).
 
-## lib/search/starts-with — startsWith
+## lib/search/starts-with — starts_with
+formerly: ?.startsWith (2026-12-01, naming-pass: snake_case, `starts_with`)
 slugs:
 rulings:
 - 2026-11-15 "Ok I agree." (record: "2026-11-14 RULINGS on rev 3's contradictions")
 - 2026-11-22 "transform-export: yes. hide(x) := /${x}/ identity(x) := /${[(=) = x]}/" (record: "2026-11-22 OWNER RULING — transform-export: yes (a provided body that places its argument passes its labels on); and two definitions he writes: `hide`, `identity`"); the convention for provided bodies: this body writes the export list on each spot (lib/convention/argument-labels).
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 - his first sketch `startsWith(rx) := /^${rx}/` — by owner ruling (the advice he agreed to) — in filter position it means exactly rx: `/^5/` rejects `57` (preddoc3c PART SW, sabotage s7 caught).
 - folding `startsWith`/`endsWith` into `occurrences` with an anchored argument (the manager's lean) — by owner ruling — withdrawn in the same entry.
@@ -737,7 +729,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-22 (lane predspot, wrapper-export / transform-export folded; record "2026-11-22 OWNER RULING — transform-export: yes (a provided body that places its argument passes its labels on); and two definitions he writes: `hide`, `identity`"): ruled 2026-11-15 re-dated 2026-11-22. Statement until then: "`startsWith(s)` is the plain gap body `/(?:${s})(?s:.*)/`, no anchors of its own."
 
-## lib/search/ends-with — endsWith
+## lib/search/ends-with — ends_with
+formerly: ?.endsWith (2026-12-01, naming-pass: snake_case, `ends_with`)
 was: lib/search/ends-with/lazy-gap (2026-11-19, merged: a second present-tense definition of `endsWith` in the base; its body is a reading line here (review r60 COLD-10))
 slugs:
 rulings:
@@ -803,10 +796,13 @@ history:
 - 2026-11-19 (lane preddoc4): `anything & NOT X` written `anything & !X` (the complement is `!`; review r59 NEGATION).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 
-## lib/sets/between — between
+## lib/sets/between — range
+formerly: ?.between (2026-12-01, range-function: `range(lo, hi, step)`)
 slugs:
 rulings:
 - 2026-11-15 "for numbers there was a critic complaining that \d\d & between(1,12) would only match 10-12 and i said yes, that is correct because the \d\d means two digits." (record: "2026-11-14 RULINGS on rev 3's contradictions")
+- 2026-12-01 "1. 5 means "5" which is /5/. They should be considered semantically identical. 2. what about 5 >=>9 which means {5,6,7,8,9}. It's a bit messy but is consistent with the other gte operators. Plus it frees .. ok I don't even like >=> 3. but we need a seq operator 4. between could be range() which might have an run type arg so range(2,10,2) 2 thru 10 by 2 4. I'm otherwise ok with the proposal" (record: "2026-12-01 OWNER RULING — number-or-text-literal: `5` is `"5"` is `/5/`; `==` dropped; ranges are `range(lo, hi, step)`; `..` freed (for the sequence operator)")
+- 2026-12-01 "range: step is not run time. I mean run like "rise and run". I'd say range is limited to positive integers. Numbers: any more sophisticated numbers, should we use, would be "-6" range(/5/, "8") odd but legal dotdot-is-sequence: use .. as sequence operator. Ranges will be less common so range() is fine. Seq is a common operation. Using .. as seq is unobtrusive and looks nice." (record: "2026-12-01 OWNER RULING — dotdot-is-sequence: `..` IS the sequence operator; range-step: the step is a fixed "run"; range over positive integers; other numbers as strings")
 rejected:
 - a "compares by value" reading (`/\d\d/ & between(1, 12)` accepting `05`) — by owner ruling — the string-set reading stands.
 readings:
@@ -818,7 +814,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: its arguments are values compared, not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
 
-## lib/sets/prefix-in — prefix_in, suffix_in, slice_in
+## lib/sets/prefix-in — left, right, slice
+formerly: ?.prefix_in (2026-12-01, naming-pass: the filter is bare, `left`; `suffix_in`, `slice_in` likewise `right`, `slice`)
 slugs:
 rulings:
 rejected:
@@ -834,6 +831,7 @@ history:
 - 2026-11-23 (lane predfix84, review r84 A5; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "`prefix_in(n, S)` accepts a text whose first n characters are a member of S: `/${S & /(?s:.){${n}}/}(?s:.*)/`." Now the body writes the list on S, `[(=) = S]`; needs gains lib/convention/argument-labels; a bullet and the line "S's labels, through the call". The printed line `prefix_in(2, /abc|xy/)` stands (the list moves no match).
 
 ## lib/counting/some — some
+formerly: ?.some (2026-12-01, counting-family-home: `some` in `pcrec`; `none` dropped, written `!some`)
 slugs: all-question some-own
 rulings:
 - 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `some` reads the ARRAY OF SETTINGS of the name, the one outside the loop included; it REVISES this piece's "at least one pass of a loop meets the condition c" (2026-11-15)
@@ -849,6 +847,7 @@ rulings:
 - 2026-11-28 (class: DISCUSSION) "1. is a label array a specifically declared requirement or a way to use a passed symbol? 2. what about $y is that another declaration or the use of a label?" (record: "2026-11-28 OWNER, DISCUSSION on argument-kinds (NOT answered): the label array and `$y` belong to the whole proposal")
 - 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8 as asked: `@n` of a reference parameter
 - 2026-11-28 "settings-counted-where-set: agree counted where set" (record: "2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set"")
+- 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 rejected:
 - `all` as a group question — by owner ruling — all-question: retire [REVERSED IN PART 2026-11-25 by array-argument: a question over every SETTING is `every`, lib/counting/every].
 - `occurs.some` — by the draft (rev 7's, removed, not aliased) — `some(c)` is the one spelling.
@@ -887,6 +886,7 @@ rulings:
 - 2026-11-22 "array-in-piece: if it was written A & /B-defintion/ then the some(h) would see the h from A. but because B is bound first, its internal references refer only to what can be seen at that point." (record: "2026-11-22 OWNER RULING — array-in-piece: b (a group question inside a bound piece reads only what that piece can see)")
 - 2026-11-25 "array-argument: yes including every" (record: "2026-11-25 OWNER RULING — array-argument: "yes including every"")
 - 2026-11-27 "array-gate: error. Agree with lean" (record: "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean""); the array form through a part used alone is a compile error, a gate never skipped (core/labels/rule/one-path).
+- 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 rejected:
 - a count bound to a name of its own and read like a label (`n := count((d: "7"))`, `(n: ==2)`) — by owner ruling — bound-condition (the computed label bound alone, confirmed) and count-in-set: b (the value written in place).
 - `count()` refused in a set position by rule (the manager's "until you can't" reading) — by owner ruling — "by BUDGET, not by rule" (the reading WITHDRAWN in the record).
@@ -907,13 +907,16 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`count(c)` is the number of settings in the array of c's label that meet c, a canonical numeral for the comparisons; it is refused only over the budget, naming `occurs`.".
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
 
-## lib/counting/occurs — occurs.exactly, .at_least, .at_most, .none
+## lib/counting/occurs — exactly, at_least, at_most
+formerly: occurs.exactly (2026-12-01, counting-family-home: the family lives in `pcrec`, `exactly`, `at_least`, `at_most`)
 slugs:
 rulings:
 - 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `occurs` reads the ARRAY OF SETTINGS (the record entry names lib/counting/occurs among the revised pieces)
 - 2026-11-14 "more obscure but valuable" (record: "2026-11-14 RULING — counting occurrences")
 - 2026-11-22 "array-in-piece: if it was written A & /B-defintion/ then the some(h) would see the h from A. but because B is bound first, its internal references refer only to what can be seen at that point." (record: "2026-11-22 OWNER RULING — array-in-piece: b (a group question inside a bound piece reads only what that piece can see)")
 - 2026-11-25 "array-argument: yes including every" (record: "2026-11-25 OWNER RULING — array-argument: "yes including every"")
+- 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 - `occurs.some` and `occurs.all` — by the draft (rev 7's, removed, not aliased; LEAN) — `some(c)` is the one spelling; `all` was retired (all-question) [REVERSED IN PART 2026-11-25 by array-argument: over the array, `every`, lib/counting/every].
 - a namespace `label` (`label.exactly(1, ...)`) — by the record — it clashes with element metadata `x.label`.
@@ -939,6 +942,7 @@ rulings:
 - 2026-11-17 "last-pass-default: regex. I want to have the method of achieving the alternative meanings defined and tested so we don't lose that functionality." (record: "2026-11-17 OWNER RULING — last-pass-default: regex"); the standing instruction: every meaning the draft could express before (every pass with and without at-least-one, not-every, some / count / occurs, ...) has its spelling DEFINED and TESTED
 - 2026-11-25 "array-argument: yes including every" (record: "2026-11-25 OWNER RULING — array-argument: "yes including every""); its fifth line, `every(@d, S)` as told: "every setting of d is in S ... true when there are no settings"; CLOSES every-pass-spelling
 - 2026-11-27 "array-gate: error. Agree with lean" (record: "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean""); the array form through a part used alone is a compile error, a gate never skipped (core/labels/rule/one-path).
+- 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 rejected:
 readings:
 - OPEN in the draft (§R.8, row every-pass-home: "the conditioned item inside `repeat` is the item form"; the draft R.4's W1a, W1b); the owner, the evening of 2026-11-16 as the draft quotes him: "assign the condition inside the loop to get the all behavior" — the item form, today's way; whether a name exists is not asked.
@@ -971,7 +975,8 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-22 (lane predfix82, review r82 FIXIND-6; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): "Joined parts stay reachable by their labels (`c.A`)." marked stale unless join is ruled an exception. Status date 2026-11-19 to 2026-11-22.
 
-## lib/strings/left — left
+## lib/strings/left — left_of
+formerly: ?.left (2026-12-01, naming-pass: a value is `_of`, `left_of`; `left` names the set filter)
 slugs:
 rulings:
 - 2026-11-18 "left(2) is the leftmost two digits of an rx." (record: "2026-11-18 OWNER RULING — match-is-rx: the unifying idea; "Change my answers to match"")
@@ -988,10 +993,12 @@ history:
 - 2026-11-19 (lane predloop): the order bullet and its example added (class-positions).
 - 2026-11-19 (lane predasc): quantified-order. Bullet before: "Its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` keeps `\d{1,2}?`'s own answers (a reading, run)." Reading before, verbatim: "its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` equals `\d{1,2}?` itself (this lane's reading of class-positions) — SUPPORTED (predloop EXleft: 0 / 0 / 0 of 3,906 against `\d{1,2}?`; its results sorted longest first differ, 0 / 3,104 / 3,616; sabotage s14 caught)."
 
-## lib/strings/strlen — strlen
+## lib/strings/strlen — length_of
+formerly: ?.strlen (2026-12-01, naming-pass: a value is `_of`, `length_of`)
 slugs:
 rulings:
 - 2026-11-18 "illustrative: length($y) returns the length of the match." (record: "2026-11-18 OWNER, what "under construction" was about")
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 readings:
 - `/(?<y>\w+)-${strlen($y)}/`: WHOLE `abc-3` HOLDS / `abc-3`@5 / [`a-1`@0, `abcdefghij-10`@9] (the draft's rev 28 PART CN) — SUPPORTED (preddoc3c PART SL; sabotage s16 caught).
@@ -1001,7 +1008,8 @@ history:
 - 2026-11-18: his `length($y)`; rev 28.1: written `strlen($y)` (the draft's A26).
 - 2026-11-19 (lane preddoc3c): converted.
 
-## lib/strings/upper-start — upperStart
+## lib/strings/upper-start — upper_start
+formerly: ?.upperStart (2026-12-01, naming-pass: snake_case, `upper_start`)
 slugs:
 rulings:
 rejected:
@@ -1012,12 +1020,14 @@ history:
 - 2026-11-18: his placeholder beside `left(rx, n)` (match-is-rx).
 - 2026-11-19 (lane preddoc3c): converted.
 
-## lib/assert/assert — assert.some, assert.none, assert.same
+## lib/assert/assert — assert.nonempty, assert.empty, assert.same
+formerly: assert.some (2026-12-01, assert-family: `assert.nonempty`, `assert.empty`, `assert.same`; `assert.none` likewise)
 slugs:
 rulings:
 - 2026-11-14 "I agree with both excepting the spelling ... no alpha operators ... with, check, in ... check is not `x := ...` ... don't want to go into new grammar lightly" (record: "2026-11-14 RULINGS on docs/dev/lanes/predx_report.md §11")
 - 2026-11-22 (class: OBSERVATION) "nice. critical is the @assert macros to test that it does what was intended" (record: "2026-11-22 OWNER, after the second hits example was checked: "critical is the @assert macros to test that it does what was intended""); a priority stated, nothing ruled; no meaning folded
 - 2026-11-15 "If someone is writing ambiguous rx they need to think about what that means and validate it with @check()" (record: "2026-11-14 RULINGS on rev 3's contradictions"); under its bold line "2026-11-15 RULINGS — ONE reading everywhere (PCRE's); ambiguity is the author's to validate; no `max` on search for now"
+- 2026-12-01 "counting-family-home: agree accept they should go into pcrec module. (*) := pcrec At the top of a program or rxt file would give all the standard bindings." (record: "2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings")
 rejected:
 - `check` as a keyword or statement form, `x := check ...` — by owner ruling — "no alpha operators", "check is not `x := ...`" (Q9).
 - the `assert_some(...)` built-ins and `check A == B` — by owner ruling — the assertion library form (`assert := import("assert")`, `assert.some(...)`; the draft §5.6 STATUS: "SUPERSEDES `check A == B` and the `assert_some(...)` built-ins").
@@ -1185,6 +1195,7 @@ rulings:
 - 2026-11-23 "array-capture: yes and i think it was a plan item to allow array captures in the future. unbuilt as you say. so then capture-as-pcre: as last label ?" (record: "2026-11-23 OWNER RULING — array-capture: yes (`capture(x)` the label, `capture(@x)` the array, unbuilt); capture-as-pcre dropped; capture-loop-value closed as the label"); capture-as-pcre dropped; capture-loop-value closed as the label (the manager's "yes" to his question).
 - 2026-11-23 "zero-open: yes all 4" (record: "2026-11-23 OWNER RULING — zero-open: yes, all four (`0` is the one name read open; never absent; no settings; `$0` legal; a capture request only where `0` is complete)"); a capture request on `0` only where `0` is complete (consequence 4).
 - 2026-11-23 "capture-in-set: error." (record: "2026-11-23 OWNER RULING — capture-in-set: error; and a DISCUSSION: "we are already pushing it by using the operators that we are ... it's a tool not a logical proofs language""); a capture request inside a set built with `|` or `&` (right of `:`) is a compile error; the two other cases were not in the question (lib/structural/capture/in-set).
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 - the `capture(path)` operand (capture-place, his lean (a) of the morning, `[d = digits] & capture(d)`) and the `name =` keyword — by owner ruling — optional-label: yes, replacing them.
 - `capture(name, x) := /(?<${name}>${[(=) = x]})/`, the wrapper in its literal form — by owner ruling — the same: `x & capture("name")` is the wrapper and the after-the-fact form in one (its line: WHOLE `12` HOLDS (d = `12`) / SEARCHED `x12` `12`@1 / FIND-ALL `1 23` [`1`@0, `23`@2]).
@@ -1270,16 +1281,20 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 RECOUNT-2): `where(p, X)` added to the heading and body: the history line above claimed it (census row `where`) and the piece did not carry it. The draft §5.3: "`where(p, X)` = SELECT entries by a compile-time STRUCTURAL property (the selecting twin of `each`; not the filter role, §0.3)"; its name table: "`where`, `where_group`, `each_group` | none | LEAN (§3.2, §5.3); candidate cut" — a reading, as the piece.
 
 ## lib/structural/sort — sort, unique
+was: lib/structural/sorted (2026-12-01, merged: naming-pass, one name per operation; `sorted`/`distinct` dropped, `sort`/`unique` take both forms)
 slugs:
 rulings:
 - 2026-11-19 (class: IDEA) "Perhaps then we need a lengthSorted() transform." (record: "2026-11-19 OWNER, discussing class-positions: the nested-loop rule, as if against `fn()`; a `lengthSorted()` transform"); his "Perhaps", an IDEA, not ruled (the ruling's entry lists it under NOT RULED)
 - 2026-11-19 (class: PRINCIPLE) "Only solution is sorting output when needed." (record: "2026-11-19 OWNER RULING — quantified-order: PCRE's priority order; and classes lowest to highest; sorting only when asked"); for a lift's order: no built-in length order; the user sorts
 - 2026-11-19 (class: REQUEST) "Need a terser sort function for common use." (record: "2026-11-19 OWNER RULING — quantified-order: PCRE's priority order; and classes lowest to highest; sorting only when asked"); a provided name shorter than this piece's `sort` call; its name is a spelling, the manager's to propose; nothing named or defined here
 - 2026-11-19 (class: LEAN and REQUEST) "the existing sort function is lean: good as the general purpose sort. Helpful: a shorthand for sorting by longest so all those options don't have to be written out." (record: "2026-11-19 OWNER, on the sort function: the existing one is the general sort; a shorthand for longest first would help"); the name `longest_first` is the manager's placeholder, not his words
+- 2026-12-01 "brace-count-underscore: adopt" (record: "2026-12-01 OWNER QUESTIONS + RULING — sort's two forms; a computed count; brace-count-underscore: adopt (`_` the unspecified count value everywhere a count is taken)")
+- 2026-12-01 "Adopt the set" (record: "2026-12-01 OWNER RULING — naming-pass: adopt the set")
 rejected:
 readings:
 - SORT IS SEMANTICS: the record's lean ("`sort(alts, by: length, desc)` exists only as the deliberate leftmost-longest choice. `unique` keeps the first occurrence", record: "2026-11-14 — literals from a file"); the draft §7 — a lean, UNTESTED.
 - his `lengthSorted()` is this piece's `sort(alts, by = "length", order = "desc")` under another placeholder name (the record's note under his proposal) — UNTESTED (an idea: nothing is defined).
+- "`sorted` and `distinct` take the array form" is the MANAGER's text in the pass-list-read entry ("MINE, to be checked", record: "2026-11-17 OWNER RULING — pass-list-read"), carried by the draft (R.1.7) — UNTESTED; the array as its own type is the owner's point (3), cited on core/values/reads.
 evidence:
 history:
 - 2026-11-19 (lane predfix61, review r61 F-L: GENERAL-8, RULING-9): the statement until then: "`sort(alts, by = "length", order = "desc")` reorders an array's alternatives, only as the deliberate leftmost-longest choice; `unique` keeps each entry's first occurrence." ("only as" stood against his "good as the general purpose sort"; the record's 2026-11-14 lean stays above as a reading.) The reading "entries of equal length keeping their order" (the manager's, a stable sort) dropped: two different strings of one length never tie at one position, so it is not observable (review r61 RULING-9). `longest_first` and `lengthSorted()` added to core/spellings/placeholders.
@@ -1287,17 +1302,9 @@ history:
 - 2026-11-19 (lane predloop): his idea `lengthSorted()` noted on the piece (class-positions); nothing defined.
 - 2026-11-19 (lane predasc): quantified-order: his principle "Only solution is sorting output when needed." and his request for a terser sort function added as two bullets; nothing named or defined; status unchanged.
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
-
-## lib/structural/sorted — sorted, distinct
-slugs:
-rulings:
-rejected:
-readings:
-- "`sorted` and `distinct` take the array form" is the MANAGER's text in the pass-list-read entry ("MINE, to be checked", record: "2026-11-17 OWNER RULING — pass-list-read"), carried by the draft (R.1.7) — UNTESTED; the array as its own type is the owner's point (3), cited on core/values/reads.
-evidence:
-history:
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
 - 2026-11-21 (lane predarr, array-vs-passes ruled): the statement's "(the other passes, his `@x`)" became "(every setting of the name, his `@x`)": the array is the settings, not the passes.
+
 ## lib/json/members — json.row, json.string
 slugs: json-picture
 rulings:

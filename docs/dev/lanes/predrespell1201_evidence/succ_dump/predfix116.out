@@ -1,0 +1,43 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+Traceback (most recent call last):
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1201_evidence/../predfix116_evidence/predfix116_model.py", line 49, in <module>
+    exec(compile(_src1132[:_a116], P1132, "exec"), globals())    # noqa: S102  predfold1132's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1132_evidence/predfold1132_model.py", line 60, in <module>
+    exec(compile(_src115[:_a1132], P115, "exec"), globals())     # noqa: S102  predfix115's engines and helpers, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfix115_evidence/predfix115_model.py", line 55, in <module>
+    exec(compile(_src1131[:_a115], P1131, "exec"), globals())   # noqa: S102  predfold1131's engines and sweep, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1131_evidence/predfold1131_model.py", line 61, in <module>
+    exec(compile(_src1130[:_a1131], P1130, "exec"), globals())   # noqa: S102  predfold1130's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1130_evidence/predfold1130_model.py", line 61, in <module>
+    exec(compile(_src114[:_a1130], P114, "exec"), globals())     # noqa: S102  predfix114's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfix114_evidence/predfix114_model.py", line 64, in <module>
+    exec(compile(_src129[:_a114], P129, "exec"), globals())      # noqa: S102  predfold1129's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1129_evidence/predfold1129_model.py", line 59, in <module>
+    exec(compile(_src113[:_a129], P113, "exec"), globals())      # noqa: S102  predfix113's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfix113_evidence/predfix113_model.py", line 53, in <module>
+    exec(compile(_src128[:_a113], P128, "exec"), globals())      # noqa: S102  predfold1128's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1128_evidence/predfold1128_model.py", line 58, in <module>
+    exec(compile(_src112[:_a128], P112, "exec"), globals())      # noqa: S102  predfix112's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfix112_evidence/predfix112_model.py", line 49, in <module>
+    exec(compile(_src1127[:_a112], P1127, "exec"), globals())    # noqa: S102  predfold1127's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1127_evidence/predfold1127_model.py", line 44, in <module>
+    exec(compile(_src111[:_a1127], P111, "exec"), globals())     # noqa: S102  predfix111's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfix111_evidence/predfix111_model.py", line 50, in <module>
+    exec(compile(_src11[:_a111], P1125, "exec"), globals())      # noqa: S102  predfold1125's engines, unchanged
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/pcrec/projects/pcrec/worktrees/predrespell1201/docs/dev/lanes/predfold1125_evidence/predfold1125_model.py", line 857, in <module>
+    WHEN11 = re.search(r"`(when\(test, then, else = //\) := [^`]*)`", NOWS["library.md"]).group(1)   # noqa: F821  READ
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'
