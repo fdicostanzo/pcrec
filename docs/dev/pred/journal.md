@@ -1693,3 +1693,4 @@ Both reds are this fold's text moves; the successor declaration goes to the next
 2026-12-02 predfold1202c delivered and merged (lanecheck DONE; model 5/0 re-run by me; plan/doc/pred lints green).
 eval into pcrec settled (record MANAGER entry), queued for the next fold with the every-item-form line. This fold and
 the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
+2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.

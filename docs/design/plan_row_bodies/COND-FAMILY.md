@@ -14996,3 +14996,14 @@ Class: DISCUSSION (not a ruling). The manager's answer (from docs/design/vlookbe
 is not 1; the emitted width still counts `{0}` as 0. Only the ALLOWED-OR-REFUSED test counts a maximum of 0 as 1, so
 that pcrec refuses exactly what libpcre2 refuses (libpcre2 refuses `(?<=(?:a+){0}x)y` etc., err 125, its check being on
 the text). The manager withdraws the lean to meaning on his concern; re-asked with the consistent options.
+
+### 2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it
+tags: core/holes/count core/principles/meaning-not-spelling
+His words to main, verbatim (docs/dev/pred/from_main.md M-6): "zero-count-accept: a 0 width section on a lookbehind
+means the section disappears effectively from the match? a(?:b){0}c in lookbehind is effectively ac ?", then
+"zero-count-accept: width", then "And let predicate know". Class: RULING (plain regex, main's question). Effect: inside
+a lookbehind a `{0}` section vanishes before the bounded check; `(?<=(?:a{0})*b)x` and `(?<=a(?:b*){0}c)x` are
+accepted, beyond PCRE2 (a stated divergence). For the predicate language: zero-count-lookbehind is CLOSED by it with
+no rule of ours. A count hole filled with 0 gives the same text as a written 0, and that text is now accepted by
+width, so a variable 0 and a literal 0 behave alike (his stated concern of 2026-12-02 met). The manager's reading: no
+predicate document sentence moves; a history line on core/holes/count names the ruling at the next fold.
