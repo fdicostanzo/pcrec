@@ -18,5 +18,5 @@ SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=ba
 SAB_REACH_EXPECT='REACH-LOOK-VM'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='static unsigned ear_row(const Ast *a)    { return a->u.look.row->mask; }'
-SAB_AFTER='static unsigned ear_row(const Ast *a)    { (void)a; return ENGM_DFA | ENGM_VM; }   /* SABOTAGE S3688 */'
+SAB_BEFORE='static unsigned ear_row(Ctx *cx, const Ast *a) { return pcrec_look_row_of(cx, a)->mask; }'
+SAB_AFTER='static unsigned ear_row(Ctx *cx, const Ast *a) { (void)cx; (void)a; return ENGM_DFA | ENGM_VM; }   /* SABOTAGE S3688 */'

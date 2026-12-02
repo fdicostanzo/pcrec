@@ -20,7 +20,7 @@ SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c"
 SAB_REACH_EXPECT="REACH-LB2"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_lb_raise(cx, pcrec_look_reach_chars(a));
+SAB_BEFORE='    pcrec_lb_raise(cx, pcrec_look_reach_chars(cx, a));
     pcrec_ast_stamp(a, in->rw, in->at);'
 SAB_AFTER='    /* SABOTAGE S413 */
     pcrec_ast_stamp(a, in->rw, in->at);'

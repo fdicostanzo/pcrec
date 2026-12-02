@@ -19,5 +19,5 @@ SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c"
 SAB_REACH_EXPECT='REACH-DEFERRED-LB3'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    pcrec_lb_raise(cx, pcrec_look_reach_chars(a));'
+SAB_BEFORE='    pcrec_lb_raise(cx, pcrec_look_reach_chars(cx, a));'
 SAB_AFTER='    /* SABOTAGE S3687: the deferred raise skipped */'
