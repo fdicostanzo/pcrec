@@ -2187,7 +2187,8 @@ history:
 - 2026-11-23 (lane predfix86, review r86 A1, A7, C7, C10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the conservative edges of the statement he answered restored as compile errors for now (the joint and value lines were printed legal from the manager's reading (a), which the dispositions withdraw: those lines are now the candidate (b) lines of core/conditions/form/optional-edges); optional-label-general re-opened (it had been closed on the manager's thought (b): core/conditions/form/optional-general); the qualifier on the place restored; the statement narrowed from "its left part" to the label; the empty-pass sentence and line added. Moved here from `rejected:` (a lean decides nothing: grounds are owner ruling, run or review): the mark on the label, `(h?: S)` (the shape ruled as optional-label) — by his lean on optional-place ("then we aren't using ? For two different meanings") — the earlier spelling goes to history; the meaning is the same. Moved here from `readings:`: (a) nothing about the left part changes; a joint holds when a part is absent, a value when it is nothing — SUPPORTED as run (docs/dev/lanes/predfold1123_evidence/ predfold1123_model.py OPTENTRY: `((a, b) ?: >= (5, 3))` and `(($a + $b) ?: <10)`, the record's run of the joint reproduced in every mode); marked readings, his words do not rule the joint and value cases. (b) `h+`, `h*`, `(a?, b)` are not forms — UNTESTABLE (no form to run; the parse refuses them). The third rulings item moved to core/conditions/form/optional-general.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-11-27 (lane predfix111, review r111 F19 (c) (RULING-10 (c)), the manager's dispositions): the condition-argument compile error marked the manager's reading (a) of array-argument (the line's "for now" restored in optional-entry); it was unmarked since lane predfold1125.
-- 2026-12-01 (lane predrespell1201, rulings-file R1 (a), the manager's answer "fold it"): CORRECTED: libpcre2 10.46 keeps the label's last setting through a loop's trailing empty pass (`(?:(?<h>\d)?)*x` on `7x`: h = `7`), so the bullet "PCRE's trailing empty pass leaves the label unset" was false; the line "A loop that can match empty" now has libpcre2's answers (`7x` FAILS under `?:`). Evidence: predrespell1201_model.py R1LOOP.
+- 2026-12-01 (lane predrespell1201, rulings-file R1 (a), the manager's answer "fold it"): CORRECTED (WITHDRAWN by the next line: it read the capture, not the label): libpcre2 10.46 keeps the label's last setting through a loop's trailing empty pass (`(?:(?<h>\d)?)*x` on `7x`: h = `7`), so the bullet "PCRE's trailing empty pass leaves the label unset" was false; the line "A loop that can match empty" now has libpcre2's answers (`7x` FAILS under `?:`). Evidence: predrespell1201_model.py R1LOOP.
+- 2026-12-01 (lane predfix141, review r141 C1; record "2026-12-01 MANAGER — WITHDRAWN: the empty-loop correction (review r141 C1); the label reading stands"): the CORRECTED line above is WITHDRAWN: it certified PCRE's CAPTURE (the ovector), but the line reads the LABEL (core/labels/labels-vs-captures, core/labels/one-rule). Read through a per-pass marker group, libpcre2 10.46 gives the label unset after the trailing empty pass on `7x` (the capture keeps `7`), so the label answers are restored (`7x` HOLDS under `?:`) with the bullet, now naming the capture beside the label. Evidence: predfix141_model.py R1LOOP.
 
 ## core/conditions/form/optional-edges — The edges of the optional entry
 slugs: optional-entry-edges
@@ -2850,6 +2851,7 @@ history:
 - 2026-11-17: two kinds, then "more than two kinds"; the draft revision 25.1 had one table with one product column for every position; revision 26 split it (R.1.0 HOLE POSITIONS).
 - 2026-11-23 (lane predfix88, review r88 A16 (G4); record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): one per-position table: one value, several values, zero values, `_`; it absorbs A2's and A11's cells.
 - 2026-11-25 (lane predfix90, review r90 B1; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the count row's `_` cell cites the ruling exact-count-unspecified ("exact-count-unspecified: agree error", record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""), for the whole count `{${n}}`; the text until then, verbatim: "a bound: lower 0, upper no maximum; a whole count `{${n}}` a compile error for now (a reading; open exact-count-unspecified)".
+- 2026-12-01 (lane predfix141, review r141 C5): the count row's `_` cell said "a whole count `{${n}}` a compile error (his ruling, exact-count-unspecified)", superseded by name by brace-count-underscore; now `{0,}`. The backreference rows split (review r141 C3): the name follows core/holes/name.
 
 ## core/holes/pattern — The pattern hole
 slugs: hole-reading product-order
@@ -3496,11 +3498,13 @@ rulings:
 - 2026-12-01 "rx-text-boundary: agree but! I would refine to say the predicate module adds no syntax other than holes. Pcrec proper could add & or even ~ but it would not be specifically part of predicate" (record: "2026-12-01 OWNER RULING — rx-text-boundary, refined: the predicate module adds NO syntax inside rx text other than holes")
 rejected:
 readings:
-- a backreference's name or number takes no hole: a compile error (the draft's, revision 25.1; RULE-AS-CODE row `backreference`, PART P P6 of predspec261) — UNTESTED (a refusal).
+- a backreference's name or number takes no hole: a compile error (the draft's, revision 25.1; RULE-AS-CODE row `backreference`, PART P P6 of predspec261) — SUPERSEDED for the name by the manager's reading (2) of rx-text-boundary (review r141 C3); for the number, UNTESTED (a refusal).
+- a backreference's name may be a hole, under the group-name hole's rule (one name, compile time): the manager's reading (2) of rx-text-boundary, folded by lane predfix141 (review r141 C3) — UNTESTED (the manager's reading; no answer moves: a name known at compile time is the literal name).
 - inside `\Q..\E` the hole is not a hole (the draft's, revision 25.1) — SUPPORTED as PCRE's behaviour (preddoc1 EX-quoted: libpcre2 matches `a${x}b` literally; sabotage xEX-quoted caught).
 evidence: preddoc1 EX-quoted.
 history:
 - revision 25.1: both rows; kept in R.1.0 since.
+- 2026-12-01 (lane predfix141, review r141 C3, the manager's ruling: rx-text-boundary's reading (2)): the backreference's NAME leaves this piece's refusal (core/patterns/literals had already allowed it; this piece, the core/holes/insert table and core/diagnostics/errors said a compile error); the number stays refused.
 
 ## core/operators/precedence — Precedence
 slugs:
@@ -3923,6 +3927,7 @@ history:
 - 2026-11-23 (lane predfix88, review r88 A2; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): one rule plus a visible conservative overlay (the manager's reading): a pattern position, a set, a whole count and a comparison bound are compile errors for now; the pattern line re-grounded as the overlay, not "no form"; open exact-count-unspecified with its two candidates (the line "Candidate (a)"); `_` passed to any parameter (reading (b)) stated.
 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — exact-count-unspecified: "agree error""): open exact-count-unspecified ruled. The overlay bullet until then listed "a pattern position, a set, a whole count and a comparison bound"; the bullet until then: "A whole count `{${n}}` with `_` (open exact-count-unspecified): (a) `{0,}`, both bounds unspecified by the ruled bound sentence, as `{${n},${n}}` gives (the line \"Candidate (a)\"); (b) a compile error, the overlay (in force for now; the line \"An exact count\")." The line "An exact count" until then ended "a compile error for now, the overlay; candidate (b) of exact-count-unspecified"; "Candidate (a)" moved to `rejected:`; three lines added: "The count 0", "The count left out of the body", "Both bounds unspecified".
 - 2026-11-25 (lane predfix90, review r90 A10; record "2026-11-25 MANAGER — review r90 (predfold1124): the dispositions; no owner words"): the EB line live again beside "Both bounds unspecified"; the `rejected:` item reworded as the meaning "an exact count read as both bounds".
+- 2026-12-01 (lane predfix141, review r141 C5, GENERAL-FORM-7, DOC): the bullet on the two readings of `_` (ABSENT and UNCONSTRAINED, parting at a count; PCRE's `x{}` literal text, run in predfix141_model.py XBRACE) added, the manager's reading.
 
 ## core/operators/statements — Program shape and statements
 slugs: unused-definition-error
@@ -4046,6 +4051,7 @@ evidence:
 history:
 - 2026-11-19: the ruling's addition, then the addition on `=` first.
 - 2026-11-19 (lane preddoc6, review r60 RULING-8a): the base bullet on a reader not telling a label from an import marked a reading; the record has it among "The manager's readings of the addition, FOR A LANE TO CHECK", "Told to him as the cost of the form, not an objection".
+- 2026-12-01 (lane predfix141, review r141 C4): ", as is `{year}`" dropped: it came from the manager's answer inside parentheses-transparent (when a map required labels); one-labelled-alternation dropped label enforcement, so `{year}` is a one-element array (core/modules/map).
 
 ## core/modules/leave-out — Leaving a member out
 slugs:

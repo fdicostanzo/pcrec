@@ -813,6 +813,7 @@ history:
 - 2026-11-14: a standard library set; 2026-11-15: the string-set confirmation; rev 20: tuple atoms.
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: its arguments are values compared, not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
+- 2026-12-01 (lane predfix141, review r141 C6): the line "Its bounds may be tuples (dictionary order, every component read)", kept from `between`, dropped: dotdot-is-sequence limits `range` to positive integers and each argument is ONE string value.
 
 ## lib/sets/prefix-in — left, right, slice
 formerly: ?.prefix_in (2026-12-01, naming-pass: the filter is bare, `left`; `suffix_in`, `slice_in` likewise `right`, `slice`)

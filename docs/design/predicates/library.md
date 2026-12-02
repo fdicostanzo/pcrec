@@ -610,7 +610,6 @@ defined: language
 - There is no `between`, no `==` and no `..` range: `..` is a compile error (core/patterns/sequence).
 - `/\d\d/ & range(1, 12)` is {`10`, `11`, `12`}: the `\d\d` means two digits; months are
   `/\d\d/ & padded(range(1, 12))` or `/\d{1,2}/ & range(1, 12)`.
-- Its bounds may be tuples (dictionary order, every component read).
 - With step 1, `range(lo, hi)` is `>= lo & <= hi` (a reading); "inclusive" and the two-digit example are ruled.
 - Its arguments are values compared, not placed in the match: no labels pass on (lib/convention/argument-labels).
 WHOLE `12` HOLDS, `05` FAILS / SEARCHED `x05 11` `11`@4 / FIND-ALL `10 3 12 13` [`10`@0, `12`@5] (`/\d\d/ & range(1, 12)`)

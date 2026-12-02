@@ -1761,14 +1761,14 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
 - `?:` is one token: a postfix `?` on a value before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)).
 - In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's behaviour
   (a reading, run).
-- On a loop whose body can match empty, the label keeps its last setting through PCRE's trailing empty pass, so
-  `?:` rejects `7x` as `:` does (run through libpcre2; the line "A loop that can match empty").
+- On a loop whose body can match empty, the label is the last pass's, PCRE's trailing empty pass, which left it unset
+  (PCRE's capture keeps `7`), so `?:` holds on `7x` (run through libpcre2 with a per-pass marker; the line below).
 - The capture request with it: `(h ?: capture("h"))` (lib/structural/capture).
 The entry `?:`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h ?: <5)`)
 The plain entry: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [`3x`@3] (`/(?<h>\d)?x/ & (h: <5)`)
 The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h = "0": <5)`)
 Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0] (`/(?<h>\d)?x/ & !(h ?: <5)`)
-A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
+A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
 A joint left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`).
 A value left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <10)`).
 Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x 7x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & !(h: <5)`)
@@ -2326,12 +2326,13 @@ see: core/holes/zero-values core/operators/bindings/unspecified
 | position | piece | several values | zero values | `_` |
 |---|---|---|---|---|
 | a pattern position (an atom, a sequence part) | core/holes/pattern | one alternation, no copies | `(?!)` (a reading) | a compile error for now (a reading) |
-| a count (a quantifier bound) | core/holes/count | one copy of the literal per combination | every copy removed (a reading) | a bound: lower 0, upper no maximum; a whole count `{${n}}` a compile error (his ruling, exact-count-unspecified) |
+| a count (a quantifier bound) | core/holes/count | one copy of the literal per combination | every copy removed (a reading) | a bound: lower 0, upper no maximum; a whole count `{${n}}` any count, `{0,}` (his ruling, brace-count-underscore) |
 | a group name | core/holes/name | a compile error | a compile error (a reading) | through a label parameter: a label-only group is `(?:...)`, a capturing group's whole name `(...)` (each a reading); a partial name a compile error for now (a reading) |
 | a class member; a negated class; a range end | core/holes/class, core/holes/negated-class, core/holes/range-end | an alternation of the class, one per value | the never-matching rx (a reading) | a compile error for now (a reading) |
 | an option's value | core/holes/option | a compile error | a compile error | no option group, as `""` |
 | a value (an expression over reads and constants) in a pattern position | core/holes/value | the alternation of its strings | it fails at the hole | a compile error for now (a reading) |
-| a backreference's name or number; inside `\Q..\E` | core/holes/no-hole | no hole | no hole | no hole |
+| a backreference's name | core/holes/no-hole, under core/holes/name | a compile error | a compile error | a compile error (a reading) |
+| a backreference's number; inside `\Q..\E` | core/holes/no-hole | no hole | no hole | no hole |
 A position with no row here is a compile error (a reading). A label parameter's spot `[l = v]` with `_` is the part
 with no label (core/operators/bindings/label-omitted); a condition's set or comparison bound with `_`, a compile
 error for now (a reading).
@@ -2794,8 +2795,11 @@ see: core/holes/resolve
 WHOLE `99945999` HOLDS, `999450999` FAILS / SEARCHED `x99945999` `99945999`@1 / FIND-ALL `99945999 999450999 9997999` [`99945999`@0, `9997999`@19] (`/999${/\d+/ & <100}999/`)
 
 ### Where a hole is not a hole   [core/holes/no-hole]   reading 2026-11-19
-A backreference's name or number takes no hole (a compile error), and inside `\Q..\E` a `${...}` is literal text.
+Inside `\Q..\E` a `${...}` is literal text, and a backreference's number takes no hole; its name may (core/patterns/literals).
 needs: core/holes/insert
+see: core/patterns/literals core/holes/name
+- A backreference's name from a hole (`/\k<${n}>/`) is allowed under the group-name hole's rule: one name, known at
+  compile time (the manager's reading (2) of rx-text-boundary). Its number from a hole is a compile error (a reading).
 WHOLE `a${x}b` HOLDS, `ab` FAILS / SEARCHED `-a${x}b` `a${x}b`@1 / FIND-ALL `a${x}b a${x}b` [`a${x}b`@0, `a${x}b`@7] (`/a\Q${x}\Eb/`)
 
 ## Operators   [core/operators]
@@ -3187,6 +3191,10 @@ see: core/holes/option lib/rx/repeat
   count left out of the body, or `rx.repeat(x, _, _)` (the lines "The count 0", "The count left out of the body",
   "Both bounds unspecified"). A body that writes both bounds from the one hole, `{${n},${n}}`, has two count
   bounds: `{0,}` (count-unspecified).
+- `_` has two readings that part at a count: the part ABSENT, and the position UNCONSTRAINED; PCRE's own `x{}` is
+  literal text (run), so a count takes the unconstrained value. Stated whole: the position's unconstrained value; for a
+  name, label, option or argument that is the part left out. A pattern position, refused, is where the two part (the
+  manager's reading).
 - `_` may be passed to any parameter and is judged at each position the body lays it into (the manager's reading
   (b); the line "Laid into two positions"). It is not "use the default": call-forms line 4 (lib/rx/repeat).
 A label: WHOLE `3!` HOLDS, `7!` HOLDS / SEARCHED `x3!` `3!`@1 / FIND-ALL `3! 7!` [`3!`@0, `7!`@3] (`A(->_) ... "!"`, A(->l) := `/(?<:${l}>\d)/`)
@@ -3315,8 +3323,8 @@ modes: n/a (no matching involved)
 `{*} := X` binds every member `.` reaches on X under its own name; `*` stands first, and named entries after it override.
 needs: core/modules/binding-list
 - `{*, l := left} := X` binds the member `left` as `l` and not also as `left` (a reading).
-- A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error, as is `{year}` (a
-  reading: a name list is not a map literal).
+- A `*` anywhere but first is a compile error (a reading). `{*}` as a value is a compile error (a
+  reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
 - "Every member" is every public member (a reading). The hide-label rule fires per name, so a name a library adds
   later can start a warning in a program that used `{*}` (a reading).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
@@ -3464,7 +3472,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
-| a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference name or number from a hole | core/holes/insert and its position pieces |
+| a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
 | no file matched by `import`; one member name from two files of one `{*}` import; a bare `=` not first | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
