@@ -15191,3 +15191,19 @@ have other forms like A :: B ... don't go back into A"); the line "`A :: B` as d
 the MANAGER'S equation, not his words. It is CORRECTED: within one attempt the two agree, but `(?>A)B` lets the search
 start again at a later position inside A's text (the possessive row of the no-go-back runs: `x`@2 inside `a7x`), while
 the ruled `::` (no-go-back, PCRE's (*SKIP)) resumes after it. `::` is never to be read as atomic.
+
+### 2026-12-02 OWNER RULING — pcrec-first-level: adopt (a short first level; `sys` and families one level down)
+tags: core/modules/default-set core/modules/default-set/members lib/builtin/eval lib/builtin/import lib/builtin/export lib/builtin/options lib/builtin/warn
+Asked (from his proposal (4) of this day): the criterion "first level = what ordinary conditions and patterns use in
+many programs", and the table: FIRST LEVEL `some every count exactly at_least at_most`, `range`, `pattern`, `when`,
+`within`, `contains`, `starts_with`, `ends_with`, `length`, `length_of`, `left`, `right`, `slice`, `join`, `sort`,
+`unique`, `occurrences`, `hits`, `anchored`, `anything`, `any_case`, `any_order`, `atomic`, `capture`, `return`, plus
+the sub-namespace names; `rx`, `math`, `assert` as today; `sys`: `import`, `export`, `options`, `warn`, `eval`;
+families `date` (`days`, `weekday_of`, `days_in`, `month_numbered`), `json`, `file` (`file_text`, `file_literals`,
+`records`), `text` (`quoted`, `padded`, `padded_to`, `upper_start`, `luhn`); one level of families, never deeper, a
+family only with several members; `{*} := pcrec.sys` gives the control names bare; the manager's lean: `export` under
+`sys` with `import`. His words, verbatim: "pcrec-first-level: adopt". Class: RULING (the criterion and the table as
+asked, `export` under `sys`). Family names and membership are the manager's to adjust at the fold, each list marked
+the manager's reading. Settles r149 EVAL-1's held (ii)/(iv) (eval's switch lives with `sys.options`). Names the table
+did not place (e.g. `each`, `where`, `quoted` kin, `param`, `limited`, `list_of`, `enumerate`): placed by the
+criterion at the fold as the manager's reading.
