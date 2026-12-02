@@ -14985,3 +14985,14 @@ lowering. Plain regex text is PCRE's ("Plain rx in particular should work like p
 does. A count FILLED BY A HOLE is the predicate's own construct; meaning-not-spelling ("if it is possible") leans to
 lowering `x{0}` away before the check, so the filled program is judged as `(?<=b)x`. Not ruled: to be asked as
 zero-count-lookbehind.
+
+### 2026-12-02 OWNER — zero-count-lookbehind: a question back, and a concern
+tags: core/holes/count core/principles/meaning-not-spelling
+Asked zero-count-lookbehind (a count hole filled with 0 inside a lookbehind's repeat, `/(?<=(?:a{${n}})*b)x/` with
+`n := 0`: judged by meaning, lowered to `(?<=b)x`, or by its text, refused as libpcre2 refuses the written form; the
+manager leaned meaning). His words, verbatim: "zero-count-lookbehind: I don't understand why it sets a width of 1 when
+the count is 0. My concern with approving is the 0 from variable vs 0 written in literal having different behavior".
+Class: DISCUSSION (not a ruling). The manager's answer (from docs/design/vlookbehind.md, main's, ~line 277): the width
+is not 1; the emitted width still counts `{0}` as 0. Only the ALLOWED-OR-REFUSED test counts a maximum of 0 as 1, so
+that pcrec refuses exactly what libpcre2 refuses (libpcre2 refuses `(?<=(?:a+){0}x)y` etc., err 125, its check being on
+the text). The manager withdraws the lean to meaning on his concern; re-asked with the consistent options.
