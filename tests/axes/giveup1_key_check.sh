@@ -10,7 +10,12 @@
 #   2. the same file with comment lines inserted above still resolves
 #      (the property the key exists for);
 #   3. a case whose subject text changed does NOT resolve (admission is by
-#      the case, not by the file or the line number alone).
+#      the case, not by the file or the line number alone);
+#   4. (lane vlbfix2) GROUP J, the one `--harness=no-min-width` row, whose
+#      65,535-character subject run_axes.sh spells by construction: it
+#      resolves at its case in the real file, not at the block's match case
+#      beside it, not for another flag, and not once its subject is one
+#      character shorter.
 # Sabotage S1853 plants a line-number lookup and loses (2).
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -55,6 +60,27 @@ if giveup1_named "$FLAG" "$TMP/$REL:100"; then
     bad "a case whose subject changed (n \"bbbb\") is still named"
 else
     ok "a case whose subject changed is not named"
+fi
+# 4. GROUP J (lane vlbfix2)
+ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+JREL=tests/lookaround/d27/vlb2_match.rxt
+JFLAG=--harness=no-min-width
+jl=$(grep -n '^pattern (a{65535})(?<=\\1)x$' "$ROOT_DIR/$JREL" | head -1 | cut -d: -f1)
+jl=$(( ${jl:-0} + 4 ))     # pattern, features, oracle, m, then the n case
+if giveup1_named "$JFLAG" "$ROOT_DIR/$JREL:$jl" \
+   && ! giveup1_named "$JFLAG" "$ROOT_DIR/$JREL:$((jl - 1))" \
+   && ! giveup1_named "-fno-start-set" "$ROOT_DIR/$JREL:$jl"; then
+    ok "the no-min-width row names its case ($JREL:$jl) and nothing beside it"
+else
+    bad "the no-min-width row does not name exactly its case at $JREL:$jl"
+fi
+mkdir -p "$TMP/tests/lookaround/d27"
+sed "${jl}s/^n \"a/n \"/" "$ROOT_DIR/$JREL" > "$TMP/$JREL"
+ROOT_DIR="$TMP"
+if giveup1_named "$JFLAG" "$TMP/$JREL:$jl"; then
+    bad "the no-min-width row still names its case with a one-shorter subject"
+else
+    ok "the no-min-width row does not name a one-shorter subject"
 fi
 echo "checks passed: $pass"
 echo "checks failed: $fail"

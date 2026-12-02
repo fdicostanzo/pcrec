@@ -1236,6 +1236,23 @@ declare -A GIVEUP1_ALLOWANCE=(
     ["-fno-start-set|tests/recursion/inlookaround_self.rxt@pattern ((?<=(?2)))(a(?!(?1))) :: n \"ba\""]="tuning.md §2.5/§2.42 (Groups E/F/F5 mechanism): tests/recursion/inlookaround_self.rxt is ACCEPTED corpus (K127) whose self-recursion through a lookaround reaches the documented recursion-loop give-up (match_api.md §3.1) -- default answers nomatch, the denied fno-start-set leaves the matcher to run into it (trc=3 frames); one-sided give-up, mismatches=0"
 )
 
+# GROUP J — the FIRST `--harness=no-min-width` row (lane vlbfix2, 2026-12-02,
+# the manager's ruling on vlbfix's TRIAGE): tests/lookaround/d27/vlb2_match.rxt's
+# `(a{65535})(?<=\1)x` on 65,534 `a` then `x` (no match). DEFAULT answers
+# nomatch through the minimum-width stop (tuning.md §2.55: no start leaves
+# 65,536 bytes); the arm declines that stop, so every start reads up to 65,535
+# characters before failing (quadratic in the subject) and the VM gives up
+# (work). PRE-EXISTING and not the lookbehind's: the lookbehind-free twin
+# `(a{65535})x` on the same subject gives up under this arm on main f979cbfbd's
+# harness too, and answers nomatch at the default (measured by lane vlbfix2,
+# tests/harness/run.sh with PCREC=build/pcrec-harness, both trees). The key is
+# the case's TEXT identity (giveup1_text_id); its 65,535-character subject is
+# spelled here by construction, not read from the file, so the row names
+# exactly this case and nothing an edit of the corpus could move into it.
+_gj_subj="$(printf '%*s' 65534 '' | tr ' ' a)x"
+GIVEUP1_ALLOWANCE["--harness=no-min-width|tests/lookaround/d27/vlb2_match.rxt@pattern (a{65535})(?<=\\1)x :: n \"$_gj_subj\""]="tuning.md §2.55: the arm declines the minimum-width stop, so a 65535-character counted repeat on a 65,535-byte no-match subject is quadratic and the VM gives up (work); the lookbehind-free twin (a{65535})x gives up the same on main f979cbfbd -- default nomatch, one-sided give-up, mismatches=0"
+unset _gj_subj
+
 # giveup1_text_id KEY — the stable identity of the case at KEY (`file:line`,
 # absolute or ROOT-relative): `<relfile>@<governing pattern line> :: <case
 # line>`. A file that shifts under a comment edit keeps its manifest entries
