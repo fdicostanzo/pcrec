@@ -3,8 +3,8 @@
 # extract's §5 class 6 and S(2000)), but the whole compile does not produce a usable matcher at default limits:
 # pcrec refuses each with "pattern too large" (2.3 MB to 9.3 MB of emitted C against the 500,000-byte cap), and with
 # the caps raised gcc -O1 does not compile them inside 300 s of CPU (measured; the D45 budget is 10 s). The cells are
-# right; the size of the emitted matcher is the deferred defect. K number and owning row: the manager assigns
-# (vlbbuild_report.md, R-2 DISPUTED / HELD). vlb2_gen.py regenerates these blocks into vlb2_match.rxt; move them back
+# right; the size of the emitted matcher is the deferred defect: K167 (docs/dev/known_issues.md; owning row
+# [VLOOKBEHIND]). vlb2_gen.py regenerates these blocks into vlb2_match.rxt; move them back
 # here when re-running it until the size defect is fixed.
 # description stage-2 lookbehind references: chain cells held for emitted-code size (D27, blinded author)
 # tag suite=vlb-stage2, author=d27-blinded
