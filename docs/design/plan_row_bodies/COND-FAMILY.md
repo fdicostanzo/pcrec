@@ -15150,3 +15150,19 @@ review r148 ...: domain-context asked"): `/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: (
 its right, but its tricky." Class: RULING ((b)); "tricky" an OBSERVATION, taken up by the no-go-back operator idea
 (the entry before this one), to be asked next. The manager's reading: where no surrounding text lets a match set the
 label (`\b` before `(?<=a)\d`), the domain is empty under (b) as under (a).
+
+### 2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence
+tags: core/patterns/sequence parked/ideas/atomic core/patterns/atomic core/patterns/literals
+Asked: an operator meaning "once the pattern has matched up to here, if what follows rejects, do not retry inside
+this text; resume the search after it" = PCRE's `(*SKIP)` at the point written; the manager's lean: one operator,
+allowed wherever a sequence can put a point (between a pattern and its conditions, his example, or between sequence
+parts); `(*SKIP)` in rx text admitted with the same meaning; `(*COMMIT)`, `(*PRUNE)` stay parked; answer-changing, so
+only where written. Example (libpcre2; `(h ?: <5)` under (b)): without it WHOLE `x` holds / SEARCHED `a7x x` `x`@2 /
+FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8]; with it after the `x`: WHOLE `x` / SEARCHED `x`@4 / FIND-ALL [`3x`@1,
+`x`@8]. His words, verbatim: "no go back: yes. that would help. i like :: as the blocker because it allows something
+stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone.
+alternative is ::: and ..." Class: RULING (the meaning, as asked, the manager's lean taken with "yes"); LEAN (the
+spelling: `::` the blocker, a longer colon run kept for a stronger verb; `..` the sequence again despite the slip risk
+ellipsis-sequence named; alternative `:::` with `...`), joined to sequence-mark (OPEN), not ruled. The manager's notes
+for that question: `A :: B` was his 2026-11-17 placeholder for the no-re-entry sequence, read then as `(?>A)B` (atomic),
+now this verb; `..` is two characters where sequence-mark asked for one; `:` already marks conditions (`(h: S)`, `?:`).
