@@ -842,6 +842,20 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
+/* A lookaround's lowering, read off the node's LOWERING ROW ([GRAPH-FORM],
+ * graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
+ * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
+ * number is tested and nothing is re-decided here. The row comes through
+ * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
+ * selection read it first). A leaf, marked for the mark's second use (kept
+ * out of the dispatcher's frame). */
+static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
+{
+    const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
+    b->nfa->erased |= pcrec_look_erased(row);
+    return frag_single(b, N_EPS);
+}
+
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 {
     Frag f = frag_single(b, N_CLASS);
@@ -1027,7 +1041,7 @@ static Frag compile_ast(NB *b, const Ast *a)
      * recognizer — is chartered as `[ENG-LOOK]` and is not this arm.
      * Reversal is identity for the same trivial reason `\K`'s is: an epsilon
      * has nothing to reverse. */
-    case A_LOOK:   return frag_row(b, a);   /* [INLINE-C] 1a: its row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
+    case A_LOOK:   return nfa_look(b, a);   /* its LOWERING row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
     case A_CAT: return nfa_cat(b, a);
     case A_ALT: return nfa_alt(b, a);
     case A_REP: return nfa_rep(b, a);
@@ -1250,8 +1264,8 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root)
  * character" (`^`, `\A`, `(?m)^`) -- `pcrec_nfa_has_bot`'s two kinds? */
 static void start_anchor_visit(void *ud, const Ast *a)
 {
-    if (a->k == A_GSTART ||
-        (a->k == A_CTX && ctxfn_reads_absent_prev(a->u.ctx.fn)))
+    if (pcrec_bot_node(a->k == A_GSTART, a->k == A_CTX,
+                       a->k == A_CTX ? a->u.ctx.fn : 0))
         keep_leftmost((const Ast **)ud, a);
 }
 
@@ -1544,12 +1558,13 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa)
 bool pcrec_nfa_has_bot(const Nfa *nfa)
 {
     for (int i = 0; i < nfa->n; i++)
-        if (nfa->st[i].k == N_GSTART ||
-            /* [DD-11.5] a context row that reads "no previous character"
-             * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
-             * node for this file's reason: the reverse machine would need it
-             * at its termination boundary. */
-            (nfa->st[i].k == N_CTX && ctxfn_reads_absent_prev(nfa->st[i].ctxfn)))
+        /* [DD-11.5] a context row that reads "no previous character"
+         * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
+         * node for this file's reason: the reverse machine would need it
+         * at its termination boundary. The per-node test is the one the
+         * AST's start-anchor walk shares (`pcrec_bot_node`). */
+        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,
+                           nfa->st[i].ctxfn))
             return true;
     return false;
 }

@@ -28,8 +28,10 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
 - `predmodel.py` — rev 4 (adopted from r136's `design_rev3.py`, lane graphdesign5): the PREDICATE-level model (a thread
   simulation of the text's `&`/`~` SPAN rules against pgraph, `docs/dev/lanes/predgraph1_evidence/pgraph.py`); arms in
   the environment (`PEEK_MODE`, `PEEK_LIFE`, `PEEK_READ`, `RES_MODE`, ...); `PEEK_LIFE=scope` is rev 4's K1 rule, `keep`
-  its plant. Drivers `pred_hostcaret.py` (90 host-`^` programs), `pred_peeklife.py` (state counts), `pred_witnesses.py`
-  (r125/r130/r134/r136 witnesses): `PTREE=<tree> PEEK_MODE=member PEEK_LIFE=scope python3 -I -B pred_<x>.py`.
+  its plant; since r137 J1/J2 (lane gfu1) the innermost span claims a host `^` and the defaults ARE rev 4's rule
+  (`member`/`scope`). Drivers `pred_hostcaret.py` (96 host-`^` programs: 90 + r137's 6 nested/sequential),
+  `pred_peeklife.py` (state counts), `pred_witnesses.py` (r125/r130/r134/r136 witnesses), each ending on one `VERDICT`
+  line (r137 J3): `PTREE=<tree> python3 -I -B pred_<x>.py`; outputs `out/u1/`.
 - `boracle2.c` — `boracle.c` plus option letters (A anchored, N notempty-at-start, E end-anchored); build it into
   your scratch dir like `boracle.c`, never here. Rev 3's runs: the `BORACLE2`/`BORACLE` env vars point at them.
 - `boracle.c` — the batch libpcre2 oracle; build it into your scratch dir

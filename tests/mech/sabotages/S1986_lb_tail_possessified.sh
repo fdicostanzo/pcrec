@@ -10,10 +10,10 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a lookbehind branch that is or ends in a quantifier gets it possessified, so the end-check cannot make it give one back'
 SAB_DOC_FIGURE='MEASURED (lane vlbfix, tools/review/plant.sh + harness on the target): 53 pass / 1 fail, W3b alone (line 33: (?<=a{1,2})a on aaa [1-2] -> [2-3], the design'\''s predicted [2-3] only); clean 54/0.'
 SAB_COUNT=1
-SAB_BEFORE='        a->u.look.nbranch = info.nbr;
-        la_lb_raise(cx, w, info.nbr);'
-SAB_AFTER='        a->u.look.nbranch = info.nbr;
-        la_lb_raise(cx, w, info.nbr);
+SAB_BEFORE='        widths  = w;
+        nbranch = info.nbr;'
+SAB_AFTER='        widths  = w;
+        nbranch = info.nbr;
         for (const Ast *t = body; ; t = t->l) {   /* SABOTAGE S1986 */
             const Ast *b = t->k == A_ALT ? t->r : t;
             if (b->k == A_REP) ((Ast *)b)->u.rep.possessive = true;

@@ -10,10 +10,10 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a two-branch lookbehind body tries its longer branch first (the branches and their widths swapped at the parse hook)'
 SAB_DOC_FIGURE='MEASURED (lane vlbfix, tools/review/plant.sh + harness on the target): 52 pass / 2 fail, W10 (line 116: g1 (1,2) -> unset, g2 unset -> (0,2)); clean 54/0.'
 SAB_COUNT=1
-SAB_BEFORE='        a->u.look.nbranch = info.nbr;
-        la_lb_raise(cx, w, info.nbr);'
-SAB_AFTER='        a->u.look.nbranch = info.nbr;
-        la_lb_raise(cx, w, info.nbr);
+SAB_BEFORE='        widths  = w;
+        nbranch = info.nbr;'
+SAB_AFTER='        widths  = w;
+        nbranch = info.nbr;
         if (info.nbr == 2 && w[1].hi > w[0].hi) {   /* SABOTAGE S1987: the longer branch first */
             Ast *t = body->l; body->l = body->r; body->r = t;
             LookWidth x = w[0]; w[0] = w[1]; w[1] = x;

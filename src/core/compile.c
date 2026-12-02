@@ -1619,9 +1619,7 @@ static const PflwRow pflw_rows[] = {
 /* T3's walk: the first row that applies (the last always does). */
 static const PflwRow *pflw_walk(const PflwSel *s)
 {
-    size_t i = 0;
-    while (i + 1 < sizeof pflw_rows / sizeof pflw_rows[0] && !pflw_rows[i].applies(s)) i++;
-    return &pflw_rows[i];
+    return PCREC_FIRST_ROW(pflw_rows, r, r->applies(s));
 }
 
 /* The `VM_PREFILTER_LANG_WHY` value row `r` writes under rung reason `cr`. */
@@ -1694,9 +1692,8 @@ static const FitRung *fit_ukw_row(void)
 /* T4's walk: the token of the first row that applies (the last always does). */
 static const char *st_why_walk(const StWhySel *s)
 {
-    size_t i = 0;
-    while (i + 1 < sizeof st_whys / sizeof st_whys[0] && !st_whys[i].applies(s)) i++;
-    return st_whys[i].ladder_cell ? fit_ukw_row()->ukw : st_whys[i].tok;
+    const StWhy *w = PCREC_FIRST_ROW(st_whys, r, r->applies(s));
+    return w->ladder_cell ? fit_ukw_row()->ukw : w->tok;
 }
 
 /* [DEC-FALLBACK] B6: the cell of `l[0..n)` listed under (`axis`, `order`), and
