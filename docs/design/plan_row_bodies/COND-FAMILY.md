@@ -14879,3 +14879,11 @@ error); a library with no `export(...)` exports nothing, and importing from it i
 `pcrec.everything` is a name for the selector that matches every name (whether it is a value usable by the other
 selectors too is open); his expected library shape (helpers plus one encapsulating binding such as `jsonl`, exported
 alone) is the documents' worked example.
+
+### 2026-12-01 OWNER — `pcrec.everything` is a filter matching everything, usable wherever wanted
+tags: lib/builtin/export lib/builtin/options/names lib/builtin/warn
+On the manager's open point (whether `pcrec.everything` is a value the other selectors can use too, e.g.
+`warn.off(pcrec.everything)`; lean yes), his words, verbatim: "pcrec.everything is just a filter that matches
+everything in my mind so use where wanted". Class: RULING (answers the point as put): `pcrec.everything` is a
+provided filter that matches everything (the manager's reading: the same set as `/(?s:.*)/` over names), usable in
+any selector or wherever a filter is taken; the `_` removal is export's own rule, not part of the filter.
