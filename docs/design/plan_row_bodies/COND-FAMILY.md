@@ -14972,3 +14972,16 @@ Lane predfold1202c merged (absent-domain cited at both tags; math, assert, json 
 SETTLED by the manager (follows from default-imports (a), "nothing is bare except pcrec", as math/assert/json did):
 `eval` lives in `pcrec` too (`pcrec.eval`); folded next. QUEUED with it: r142 GENFORM-7's line in `every`'s piece on
 its item-form `?:` equivalence (PLAN). No owner words.
+
+### 2026-12-02 OWNER (via main, M-5) — a zero count inside a lookbehind's repeat
+tags: core/holes/count core/principles/meaning-not-spelling
+His words to main, verbatim (from docs/dev/pred/from_main.md M-5): "(?<=(?:a{0})*b)x: this might be another predicate
+needed change. I'd discussed with with predicate before and we were going to just a count of zero to mean don't
+include. Is that what this refers to?" Class: DISCUSSION (a question to main). Context: [VLOOKBEHIND] stage 2 now
+refuses `(?<=(?:a{0})*b)x` and its class (lexical boundedness: a maximum of 0 counts as 1; libpcre2 refuses the same,
+err 125). The manager's reading, sent to main: the two agree on what `x{0}` MATCHES (core/holes/count: "the object is
+absent and the rest matches (plain regex)"); the documents say nothing about lookbehind boundedness or the order of
+lowering. Plain regex text is PCRE's ("Plain rx in particular should work like pcre when we can"): refused as libpcre2
+does. A count FILLED BY A HOLE is the predicate's own construct; meaning-not-spelling ("if it is possible") leans to
+lowering `x{0}` away before the check, so the filled program is judged as `(?<=b)x`. Not ruled: to be asked as
+zero-count-lookbehind.
