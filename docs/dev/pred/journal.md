@@ -1682,3 +1682,4 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   program reading fails).
 - 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
   GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.
+- 2026-12-02 main merged P-78 clean; branch synced with main.
