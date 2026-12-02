@@ -15107,3 +15107,12 @@ not stated); but a map literal's entries are LABELLED values (`{a = A}`), not bi
 namespace of macros inline in one file. Options put to him for discussion: a file per namespace with re-export now; an
 inline namespace literal with `:=` entries (`rx := {digit := /\d/; repeat(x, min) := ...}`) later. Queued with
 pcrec-first-level as namespace-construction.
+
+### 2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled
+tags: core/conditions/defaults core/conditions/form/optional-general core/diagnostics/warnings lib/builtin/eval
+All PROPOSED dispositions accepted (scratch r149_dispositions.md; filed with the review by the fix lane). No
+answer-level finding stood. Choices: the domain's pattern is named apart as "the domain pattern" (the definition's
+final pattern with its conditions removed), "final pattern" keeping core/model/modes' sense; a general sentence in
+core/diagnostics/warnings: a compile-time fact's warning fires where the compiler decides the fact, a stronger compiler
+adds firings and never changes answers, and under `warn.error` acceptance then depends on the compiler's reach (the
+manager's reading, TOLD); eval's option home and scope held behind pcrec-first-level.
