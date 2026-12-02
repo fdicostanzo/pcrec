@@ -15044,3 +15044,15 @@ r121 F3 (main's graph form: a node's ORIGIN decides its evaluation point). Run (
 `&` as a stretch lookahead): A := `/a(?=b)/ & /[a-z]+/`, `A ... /c/`: no match on `ac`, `abc`, `xac abc`,
 `ac abc ac`; A alone on `ab ac`: [`a`@0]. Asked as source-terms-diagnostics (the manager's proposal: a principle
 plus a graph-form need for main).
+
+### 2026-12-02 OWNER RULING — source-terms-diagnostics: agree
+tags: core/diagnostics/errors core/diagnostics/warnings core/principles/source-terms-diagnostics
+Asked: adopt as a principle that every error and warning speaks the program's SOURCE, never the lowered form:
+(1) ORIGIN SURVIVES EVERY REWRITE: each piece of the compiled pattern keeps where it came from (the binding, the line,
+the operation that made it: intersection, sequence, hole); sent to main as a graph-form requirement (every node keeps
+its source origin through closure, intersection, minimisation); (2) NAME THE CONFLICTING PARTS, not the result: on a
+combination that cannot match, the compiler searches the smallest set of source parts that still cannot match together
+and names those (the asked sketch: "line 5: A ... /c/ can never match / A requires the next character to be 'b' (the
+(?=b) in A's first side, line 2) / /c/ begins with 'c' (line 5)"); (3) THE CHAIN OF OPERATIONS, not the compiler's
+steps ("A, an intersection of X (line 1) and Y (line 2), sequenced with B (line 4)"); points 2 and 3 a direction, the
+message wording settled at build. His words, verbatim: "source-terms-diagnostics: agree". Class: RULING (a principle).

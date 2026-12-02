@@ -1090,3 +1090,14 @@ fix lane predfix142. Chain head docs/dev/lanes/predfix142_evidence/ (`predfix142
 green. Worktrees for you to prune after the merge: predfold1202b, predfix142. One more proposed skill edit (r142
 process): a fold's MANAGER consequences entry gets rulings/tag coverage like an owner ruling. Owner question open:
 absent-domain (the fold states my reading). REPLY: one line, either way.
+
+## P-79 (2026-12-02): NEED for the graph form: every node keeps its SOURCE ORIGIN (owner ruling source-terms-diagnostics)
+The owner ruled (record "2026-12-02 OWNER RULING — source-terms-diagnostics: agree"): every predicate error and warning
+speaks the program's source, never the lowered form. The shared-block need for main: each graph node carries its
+origin (front-end source span + the binding + the operation that made it: intersection, sequence, hole, closure) and
+the origin SURVIVES every rewrite (closure, product/intersection, minimisation, determinisation: a merged state keeps
+the set of its sources). A diagnostic on a combination (e.g. a "can never match" product) is then explained by a
+smallest set of source parts that still conflict, found only after the diagnostic fires (no cost on a clean
+compile). Extends r121 F3 (a node's ORIGIN decides its evaluation point). Please carry it into [GRAPH-FORM] as a
+requirement; a REPLY line either way. Also: a review number, please, for a light round on predfold1202c + the next
+small fold (predfold1202d).
