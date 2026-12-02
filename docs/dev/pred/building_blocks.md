@@ -35,6 +35,11 @@ feature list, and default-imports (RULED: nothing bare except `pcrec`). The data
 `docs/dev/lanes/predfold1202_evidence/blocks/` (carried from predfix141's by `../blocks_fold1202.py`, the same
 checker, its output `blocks_check.out`); no block, edge or category moved.
 
+CARRIED by lane predfold1202c (2026-12-02): the new parked piece parked/ideas/absent-set (a noblock row; it extends
+defaults-optional on its trigger) and `assert`'s home `pcrec.assert`. The data is now
+`docs/dev/lanes/predfold1202c_evidence/blocks/` (carried from predfold1202b's by `../blocks_fold1202c.py`, the same
+checker, its output `blocks_check.out`); no block, edge or category moved.
+
 ## 1. The owner's words
 
 From the record (`docs/design/plan_row_bodies/COND-FAMILY.md`), word for word.

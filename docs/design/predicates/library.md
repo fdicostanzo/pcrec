@@ -12,8 +12,9 @@ library (lib/planned/standard, core/modules/standard-library). Examples call eve
 (core/modules/default-set/members).
 `module:` names the module a name is a member of (the manager's reading of counting-family-home):
 `pcrec` where his ruling homes the name (the counting family, `range`, `export`); `pcrec.rx` for the rx parts (one
-module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); a member module of
-`pcrec` by its own name (`assert`, `math`, `json`, `eval`); `?` where only the manager's reading (b) homes it in `pcrec` (every other
+module tree, `pcrec` the only predeclared name: the manager's answer to his "pcrec.rx ?"); `pcrec.math`,
+`pcrec.assert`, `pcrec.json` as `rx` (settled by the manager from default-imports (a)); `eval` its own module
+(lib/builtin/eval); `?` where only the manager's reading (b) homes it in `pcrec` (every other
 provided name, the built-ins and effects included).
 
 ## Conventions of the provided bodies   [lib/convention]
@@ -756,13 +757,13 @@ No pass, the item form: WHOLE `x` HOLDS, `7,x` HOLDS / SEARCHED `-x` `x`@1 / FIN
 
 ## Arithmetic   [lib/math]
 
-The arithmetic calls, members of `math` in the standard module (`pcrec.math`); their meaning is core/values/arithmetic.
+The arithmetic calls, members of `pcrec.math` (`math` bare under `{*} := pcrec`); their meaning is core/values/arithmetic.
 
 ### math.add, math.sub, math.mul, math.mod   [lib/math/arithmetic]   ruled 2026-12-01
 `math.add`, `math.sub`, `math.mul` and `math.mod` are addition, subtraction, multiplication and remainder on the decimal numerals, member by member.
 needs: core/values/arithmetic
 see: core/arrays/lift core/patterns/quantifiers
-module: math
+module: pcrec.math
 defined: native (numeral arithmetic over strings, which no pattern operator writes)
 - His words: "plus-quantifier-or-addition: confirm": `+ * ?` are only quantifiers; arithmetic is these calls.
 - The domain, the lift over many strings, `math.mod(x, 0)` and a negative result (nothing): core/values/arithmetic.
@@ -813,17 +814,18 @@ defined: ?
 
 ## Assertions   [lib/assert]
 
-Compile-time checks over sets, written as effect statements.
+Compile-time checks over sets, written as effect statements; members of `pcrec.assert` (`assert` bare under `{*} := pcrec`).
 
 ### assert.nonempty, assert.empty, assert.same   [lib/assert/assert]   ruled 2026-12-01
 The `assert` module checks sets at compile time: `assert.nonempty(X)` X has a string, `assert.empty(X)` X is empty, `assert.same(A, B)` A and B are the same set.
 needs: core/filters/and core/filters/complement core/operators/statements
-module: assert
+module: pcrec.assert
 defined: native (a compile-time check of a set's emptiness, not a pattern)
 - Membership is `&` (`"2024" & leap` is {`2024`} or empty); inclusion is `A & ~B` empty; `same` is both
   differences empty.
 - The argument is a compile-time set position: an edge assertion in it is the edge-assertion error.
-- Reached by `assert := import("assert")`; a failed assertion is a compile error naming it.
+- Reached through `pcrec`: `pcrec.assert.same(…)`, or `assert.same(…)` under `{*} := pcrec` (`{assert} := pcrec`
+  for it alone); a failed assertion is a compile error naming it.
 - It is how an author validates what an ambiguous rx means under PCRE's one reading.
 - Not the group question `some(c)` (lib/counting/some): that one asks about a label's settings in a match.
 - His remark after the second `hits` example: "nice. critical is the @assert macros to test that it does what was
@@ -834,7 +836,7 @@ modes: n/a (compile-time checks; no matching involved)
 ### assert.each   [lib/assert/each]   under-construction 2026-11-19
 A per-entry assertion over an array, one assertion for each entry, is named and not defined; its spelling is open (`@each(…)`, the lean `assert.each(…)`).
 needs: lib/assert/assert
-module: assert
+module: pcrec.assert
 defined: ?
 - `@each(…)` would reuse the name of the structural macro `each` (lib/structural/each); hence the lean, a member of
   the assert module.
@@ -1064,12 +1066,12 @@ defined: ?
 
 ## JSON   [lib/json]
 
-The `json` module's members, as the draft's JSONL example uses them.
+The `pcrec.json` module's members (`json` bare under `{*} := pcrec`), as the draft's JSONL example uses them.
 
 ### json.row, json.string   [lib/json/members]   under-construction 2026-11-23
 The `json` module provides `json.row(->l, key, filter)` and `json.string`, the rx of a JSON string literal read as its raw text; neither body is ruled.
 see: core/operators/bindings/label-forward core/operators/bindings/label-in-argument core/labels/export/arguments
-module: json
+module: pcrec.json
 defined: ?
 - The record example's use, written before the label argument: `json.row("msg", json.string & contains("timeout"))`;
   with the one head, `json.row(->_, "msg", json.string & contains("timeout"))`; rows joined by `&` in any key order.

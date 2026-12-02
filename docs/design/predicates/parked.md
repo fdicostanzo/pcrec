@@ -552,3 +552,23 @@ Source: paren-caret-mark, his observation "Now there is no way to say open and t
 see: core/holes/flags
 - Across literals it exists: two literals in sequence, the second written with no flag.
 modes: n/a (parked: not in the language)
+
+### An absent part as a set D   [parked/ideas/absent-set]   parked 2026-12-02
+One general form for an absent part: an absent part stands for a set D: a default is D = {v}, `?:` is D = the label's domain (now ruled: absent-domain (a)), with neither D is empty.
+Trigger: the first of the unlocks below to meet its own trigger.
+Source: a critic round's general form and unlocks (GENFORM-7), disposed PLAN by the predicate manager, over the optional-general ruling (the details entry).
+see: core/conditions/defaults core/conditions/form/optional-entry core/conditions/form/optional-general core/conditions/form/optional-edges parked/ideas/default-set
+- An entry holds when the label is present and in S, or absent and some member of D is in S; parked, not a rule of
+  the core: the three forms stay stated each in its own piece.
+- The three facts it makes one (each then derived): the default-outside-S sentence ("A default outside the test's
+  set reads exactly as no default", core/conditions/defaults), `?:`-never-holds (where the domain meets S nowhere,
+  `pcrec.test.never`, core/conditions/form/optional-entry), and the `!` qualifications (`!(h ?: S)` = `(h: ~S)` and
+  `!(h: S)` = `(h ?: ~S)` only where the domain meets S, resp. its complement).
+- UNLOCK: parked default-set becomes an explicit D (its mechanism is now built). TRIGGER: its own
+  (parked/ideas/default-set).
+- UNLOCK: per-part D inside `math.*`. TRIGGER: the first GENFORM-6 refusal a real program meets (the compile error
+  by ability, core/conditions/form/optional-edges).
+- UNLOCK: one compile-time "values of an expression" analysis serving `?:` and the four warnings. TRIGGER: the first
+  of them built.
+- The review also lists a line in `every`'s piece on its item-form `?:` equivalence (not applied here).
+modes: n/a (parked: not in the language)

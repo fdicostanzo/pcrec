@@ -1841,6 +1841,9 @@ see: core/conditions/form/value-left core/conditions/form/optional-edges core/co
   (core/conditions/form/optional-edges).
 - With `?:` there is no mark on a label to generalise, so `h+` / `h*` do not arise and `(a?, b)` is not a form (the
   manager's thought (b) on optional-place).
+- "Any value their group could match" is the label's DOMAIN, ruled (absent-domain): the values it holds in some
+  match of the pattern, conditions excluded (core/conditions/form/optional-entry). One form over a default, `?:` and
+  the plain entry: parked/ideas/absent-set.
 modes: n/a (the form; the runs are the optional entry's and its edges')
 
 ### A record inside a group question   [core/conditions/form/record-in-some]   reading 2026-11-25
@@ -3278,7 +3281,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
 - Every provided name lives in the standard module `pcrec` (his ruling for the counting family; the rx parts as
-  `pcrec.rx`, told under default-imports; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
+  `pcrec.rx`, told under default-imports, and `pcrec.math`, `pcrec.assert`, `pcrec.json` likewise, settled by the
+  manager; every other provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
   `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
   `pcrec.some(…)`, `pcrec.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
@@ -3420,7 +3424,8 @@ see: core/operators/statements
 - Every example in these documents assumes `{*} := pcrec` first and calls provided names bare.
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
-  to his "pcrec.rx ?", told under default-imports).
+  to his "pcrec.rx ?", told under default-imports). `math`, `assert` and `json` live there the same way
+  (`pcrec.math.add`, `math.add` under the line; settled by the manager from default-imports (a)).
 modes: n/a (no matching involved)
 
 ### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01

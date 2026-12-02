@@ -1481,3 +1481,15 @@ readings:
 evidence: none (parked)
 history:
 - 2026-12-01 (lane predfold1201, phase 4): a new parked piece. The manager's reading parked it (trigger as recorded); its spelling "juxtaposition" corrected to the sequence operator (record "2026-12-01 MANAGER — correction: the paren-caret-mark reading's "juxtaposition" (r138 S-49); no owner words").
+
+## parked/ideas/absent-set — An absent part as a set D
+slugs: none
+rulings:
+- 2026-12-01 "optional general: agree with lean (a). also: pcrec.rx ?" (record: "2026-12-01 OWNER RULING — optional-general: (a), refined: `?:` = absent parts may be any value their group could match, decided once at compile time"); the ruling whose `?:` is the D = domain row
+- 2026-12-02 "absent domain: set (a). this is part of the functionality we need to build. applying a lookaround over a pattern to get the final pattern. ultimately, thats what the intersection operation is." (record: "2026-12-02 OWNER RULING — absent-domain: (a), the values the label really takes in the pattern"); the domain D is the values the label holds in the pattern
+rejected:
+readings:
+- the three facts follow from the one form (D = {v}, D = domain, D empty) — SUPPORTED as run (docs/dev/lanes/predfold1202c_evidence/predfold1202c_model.py GENFORM1202C: seven printed lines of core/conditions/defaults and core/conditions/form/optional-entry reproduced from the one D-entry through libpcre2).
+evidence: docs/dev/lanes/predfold1202c_evidence/predfold1202c_model.py GENFORM1202C
+history:
+- 2026-12-02 (lane predfold1202c): a new parked piece, from review r142 (docs/dev/reviews/2026-12-02-r142-predfold1202b.md, "General form + unlocks (GENFORM-7)", PROPOSED: PLAN, ruled PLAN as proposed by the predicate manager): the general form, the three facts and the three unlocks with their triggers as the review lists them; parked, not folded into core.md as a rule.

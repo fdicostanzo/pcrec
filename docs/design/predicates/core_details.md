@@ -2266,6 +2266,7 @@ rulings:
 - 2026-11-23 (class: LEAN) "I think the ? In conditions is a special case, but I'm trying to figure out how special." (record: "2026-11-23 OWNER, on optional-label-general: the `?` in conditions "is a special case"; where it sits; `?` for optional macro arguments; a value left of `:` with no label"); DISCUSSION, nothing ruled.
 - 2026-11-23 (class: PROPOSAL) "Before the colon: then perhaps it's an alternative operator to the colon like :  ?:  rather than a separate operator. I like that because then we aren't using ? For two different meanings" (record: "2026-11-23 OWNER, on optional-place: "Before the colon"; and a proposal: an alternative operator to the colon, `:` and `?:`"); the operator form is his lean, his "perhaps"; not ruled.
 - 2026-12-01 "optional general: agree with lean (a). also: pcrec.rx ?" (record: "2026-12-01 OWNER RULING — optional-general: (a), refined: `?:` = absent parts may be any value their group could match, decided once at compile time")
+- 2026-12-02 "absent domain: set (a). this is part of the functionality we need to build. applying a lookaround over a pattern to get the final pattern. ultimately, thats what the intersection operation is." (record: "2026-12-02 OWNER RULING — absent-domain: (a), the values the label really takes in the pattern"); the domain of "any value their group could match" (core/conditions/form/optional-entry)
 rejected:
 - (b) single labels only, pairs and values compile errors; (c) "any part absent holds" — by owner ruling — optional-general (a): (c) breaks the pair identity on `,9` (the joint holds, the record of the same entries fails) and holds `((a, b) ?: >= (5, 3))` on `4,`.
 readings:
@@ -2274,6 +2275,7 @@ readings:
 history:
 - 2026-11-23 (lane predfix86, review r86 A1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): re-opened as a piece of its own. Lane predfold1123 had filed the slug under core/conditions/form/optional-entry with the item of his lean (now under `rulings:` here) closed by the manager's thought (b) ("his `?:` closes optional-label-general as "special, and not a quantifier""); the flag is the owner's and stays open.
 - 2026-12-01 (lane predfold1202b): optional-general ruled (a) as refined: open to ruled. The statement before: "Is the optional entry a special form, or the general case of an expression left of `:`? His flag; nothing is ruled." His two 2026-11-23 leans ("a special case"; the `?:` operator) are history: the operator stands, the special-case lean is superseded by his "agree with lean (a)".
+- 2026-12-02 (lane predfold1202c): absent-domain (a) cited here too (its record entry tags this piece); a bullet names the domain's home; the general form "an absent part stands for a set D" parked (parked/ideas/absent-set, review r142 GENFORM-7).
 
 ## core/conditions/form/record-in-some — A record inside a group question
 slugs: record-in-some
@@ -4210,6 +4212,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 COLD-11): the bullet that examples call provided names bare, as if imported, added: built mechanically most examples otherwise call a `module: ?` name with no import line; the bullet decides nothing of default-imports.
 - 2026-12-01 (lane predfold1202): default-imports (a) folded: status reading to ruled; `pcrec` the one predeclared name ruled; every example assumes `{*} := pcrec` first. The record's "program examples print the line once" is read as: the line is stated once, here, and every example assumes it (the lane's reading; no example was respelled).
 - 2026-12-01 (lane predfold1202b): the rx parts live in `pcrec` (`pcrec.rx`), one module tree (the manager's answer to "pcrec.rx ?").
+- 2026-12-02 (lane predfold1202c): `math`, `assert`, `json` live in `pcrec` as `rx` does (`pcrec.math`, ...), the SETTLED item folded (record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed program respelled: every one assumes `{*} := pcrec` (census: docs/dev/lanes/predfold1202c_evidence/census.tsv).
 
 ## core/modules/default-set/members — Which names are in the default set
 slugs: default-imports

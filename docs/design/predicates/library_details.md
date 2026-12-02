@@ -1028,6 +1028,7 @@ readings:
 evidence: predfix141_model.py P2RUN141 (the example line, python3 -I `re`).
 history:
 - 2026-12-01 (lane predfix141, review r141 C20): a new piece: doc_format's "every call-form name is a library piece"; the four calls (55 uses in core.md) had none.
+- 2026-12-02 (lane predfold1202c): `module: math` became `module: pcrec.math` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
 ## lib/strings/join — join
 slugs:
@@ -1114,6 +1115,7 @@ history:
 - 2026-11-21 (lane predarr, array-vs-passes ruled): the last bullet's "that one asks about a loop's passes in a match" became "about a label's settings in a match".
 - 2026-11-22 (lane predcall, call-prefix case 1 folded): one bullet quoting his remark and naming the two gaps as a reading. No rule changed, so the status date stays 2026-11-14.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved; "Reached by `assert := import("assert")`" became reached through `pcrec`.
 
 ## lib/assert/each — assert.each
 slugs:
@@ -1124,6 +1126,7 @@ readings:
 evidence:
 history:
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-2, COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
+- 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
 ## lib/records/records — records
 slugs:
@@ -1405,6 +1408,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 C9, C10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the base quoted the record TITLE's paraphrase ("the row's label argument is set to the unquoted portion") as his words; now his words, "the row() label arg would be set to the unquoted portion of the string". The class word DIRECTION until then; the record's is "a CLARIFICATION of his own remark (DISCUSSION ...)".
 - 2026-11-23 (lane predfix86, review r86 A2 (R2); record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the bullet until then: "A filter inside the argument and a test on the label agree in every mode (`row(_:, "msg", contains("timeout"))` and `row(_x:, "msg") & (_x: contains("timeout"))`; a reading, run).": under reading (c) of label-parameter-omitted (restored by r86 A2; R2 of the lane's rulings file, the manager's ruling on this lane's STOP) the sketch's `row`, which reads its label, refuses `_`; re-spelled with a named label, the line "A filter inside the argument" printed from the run; the refusal noted as an open point of the library's design.
 - 2026-11-28 (lane predfix115, review r115 RULING-1; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the sentence until then, verbatim: "The sketch's `row` reads its label (`& (l: f)`), so it refuses `_` (a body that reads its label parameter, core/operators/bindings/label-omitted): the caller names one; an open point of the library's design."; symbol-two-names (record "2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case"": "The body reads it freely, declined or not.") closed it: `row` takes `_=`.
+- 2026-12-02 (lane predfold1202c): `module: json` became `module: pcrec.json` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
 ## lib/planned/standard — days, weekday_of, days_in, luhn
 slugs:
