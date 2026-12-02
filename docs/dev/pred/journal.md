@@ -1675,3 +1675,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - 2026-12-02 predfold1202b merged (model 8/0; lints green); consequences told (absent vs empty label; `(h ?: S)` never
   holds where the group cannot meet S; `!` identities narrowed); lane questions settled in the record. main assigned r142;
   launched light coordinator crit-predfold1202b (RULING+EXAMPLES, GENERAL FORM+CONSEQUENCES).
+- 2026-12-02 r142 draft ruled (2 answer, 2 design, 8 doc, 1 maintenance; all accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r142_dispositions.md: GENFORM-6 fixed now by ABILITY within the budget, his "fail if
+  it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
+  label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
+  program reading fails).
