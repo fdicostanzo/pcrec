@@ -35,25 +35,28 @@
  * meets a call), and a second occurrence must extend a list rather than
  * invent a second post-graph timing.
  *
- * WHAT EACH SIDE OWNS. This file owns the WALK and the ORDER and knows nothing
- * about lookbehind widths; module `lookaround` owns the RULE and its three
- * refusal sentences and knows nothing about the call graph. Inlining the rule
- * here would be a SECOND derivation of "is this branch fixed-width" for the
- * hook's own to disagree with — which is the failure `Ast.u.look.widths` is
- * stored to prevent, one level down.
+ * WHAT EACH SIDE OWNS. This file owns the TIMING: the one moment after the
+ * group table exists. Module `lookaround` owns everything else of its rule:
+ * the collection of the pending lookbehinds, their ORDER, the judging walk
+ * (which reads the group table `pcrec_callgraph_build` builds) and the
+ * refusal sentences, in ONE pending driver its parse hook calls too
+ * ([VLOOKBEHIND] stage 2, r146 STRUCTURE-6). Inlining any of it here would
+ * be a SECOND derivation of the rule for the hook's own to disagree with —
+ * which is the failure `Ast.u.look.widths` is stored to prevent, one level
+ * down.
  *
  * ================================================================
  * ORDER IS PART OF THE CONTRACT
  * ================================================================
  *
- * The recorded constructs are visited in ASCENDING PATTERN OFFSET, so a
+ * The recorded constructs are judged in ASCENDING PATTERN OFFSET, so a
  * pattern with two offending lookbehinds refuses at the FIRST — which is what
  * the parse hook would have done, and what every other diagnostic in this
- * compiler does. The walk order is NOT that order and is not close to it: a
- * flat concatenation is LEFT-NESTED, so a spine walk reaches the RIGHTMOST
- * element first and would report the LAST offending construct in the pattern.
- * Sorting is two lines and the alternative is a diagnostic whose choice of
- * offset is an artifact of the tree shape.
+ * compiler does; a lookbehind the walk of an earlier one MEETS is judged
+ * there, inside that ascending step (vlookbehind.md §6.2.2). The visit order
+ * is NOT that order and is not close to it: a flat concatenation is
+ * LEFT-NESTED, so a spine visit reaches the RIGHTMOST element first and would
+ * report the LAST offending construct in the pattern. The driver sorts once.
  *
  * ================================================================
  * WHAT MAKES A SKIPPED PASS LOUD
@@ -67,94 +70,35 @@
 
 #include "core/internal.h"
 
-/* ---- the final-tree walk ------------------------------------------------
+/* ---- the final-tree visit -----------------------------------------------
  *
- * Runs through `pcrec_ast_visit` (core/internal.h) — the generic pre-order
- * walk this file's own `pr_walk` and callgraph.c's `cg_walk` used to
- * duplicate byte for byte, merged at [L1-X2] (2026-09-17 code review): both
- * followed identical edges. `revdet.c`/`possessify.c`/`select_engine.c`/
- * `altcls.c` each still carry their OWN descent, because what varies
- * between THEM is precisely which edges they follow and what they thread
- * (rebuild, thread FOLLOW, reverse) — that is the house style this pair was
- * not an instance of.
+ * The driver collects through `pcrec_ast_visit` (core/internal.h), the
+ * generic pre-order walk. IT DOES NOT FOLLOW `u.call.body`, and here that is
+ * load-bearing twice over. Following it is design §4.4's non-terminating
+ * compile (`(a(?1))` hangs the COMPILER); and it is also redundant, because a
+ * lookbehind written inside a called group is visited at its own LEXICAL
+ * position, and its width table is a property of the node rather than of the
+ * path that reached it. */
+
+/* ---- customer 1: module `lookaround`'s width rule -------------------------
  *
- * IT DOES NOT FOLLOW `u.call.body`, and here that is load-bearing twice
- * over. Following it is design §4.4's non-terminating compile (`(a(?1))`
- * hangs the COMPILER); and it is also redundant, because a lookbehind
- * written inside a called group is visited at its own LEXICAL position by
- * this same walk, and its width table is a property of the node rather
- * than of the path that reached it. Descending the edge would visit some
- * nodes twice and never terminate on the recursive ones. */
+ * [VLOOKBEHIND] stage 2 (r146 COMPLEXITY-6 + STRUCTURE-6): the collection,
+ * the ascending ORDER and the judging all live in module `lookaround`'s ONE
+ * pending driver (`pcrec_lookaround_judge_pending`, src/parse/
+ * mod_lookaround.c), which the parse hook calls too: this pass is the TIMING,
+ * the driver is the procedure. It sorts once (O(L log L)); the insertion
+ * sort that stood here was quadratic, because the visit reaches a flat
+ * spine's elements right to left. */
 
-/* ---- customer 1: module `lookaround`'s §2.5 width rule ------------------- */
-
-typedef struct { int n; Ast **at; } PrPend;
-
-/* pcrec_ast_visit callback: counts nodes whose lookaround width is still
- * deferred (pcrec_lookaround_width_pending). */
-static void pr_count(void *ud, const Ast *a)
-{
-    PrPend *p = ud;
-    if (pcrec_lookaround_width_pending(a)) p->n++;
-}
-
-/* Collected in ASCENDING `u.look.at` by insertion — see the file header on
- * order. The array is at most the pattern's lookaround count, so the quadratic
- * insert is bounded by a term the parser already bounds and needs no cap of
- * its own; a pattern with enough lookbehinds for it to matter has already paid
- * far more for its parse. */
-static void pr_collect(void *ud, const Ast *a)
-{
-    PrPend *p = ud;
-    if (!pcrec_lookaround_width_pending(a)) return;
-    Ast *n = (Ast *)a;          /* the tree is this compile's own arena */
-    int i = p->n++;
-    while (i > 0 && p->at[i - 1]->u.look.at > n->u.look.at) {
-        p->at[i] = p->at[i - 1];
-        i--;
-    }
-    p->at[i] = n;
-}
-
-/* ------------------------------------------------------------------------- */
-
-/* Resolves every deferred lookaround width fixup: a free
- * count-then-early-return for a call-free pattern (nothing is recorded,
- * nothing is touched), then a second walk collecting the pending nodes in
- * ascending u.look.at order and calling pcrec_lookaround_fix_widths on each.
- * Asserts the two walks agree on the count (they visit the same tree with the
- * same predicate; disagreement would mean a lookbehind reaches the emitter
- * unresolved). */
+/* Resolves every deferred lookbehind of the final tree, ascending
+ * `u.look.at`, with the group table `pcrec_callgraph_build` built, or
+ * refuses at the first. NOTHING IS ALLOCATED OR TOUCHED for a pattern that
+ * recorded nothing (the driver's one visit finds no pending node and
+ * returns), so such a pattern compiles byte-identically to one compiled
+ * before this pass existed. Since stage 2 a lookbehind is recorded when its
+ * body holds a call OR a backreference (or when it is nested in such a one),
+ * so `(a)(?<=\1)x` is judged here although it is call-free. */
 void pcrec_postresolve(Ctx *cx, Ast *root)
 {
-    /* ONE COUNTING WALK FIRST, and the early return is what makes this pass
-     * free for every pattern that records nothing — which is every call-free
-     * pattern in the corpus, since a lookbehind is only ever recorded when its
-     * body carries an `A_CALL`. Nothing here allocates or touches a node
-     * before that return, so a pattern compiled before this pass existed is
-     * compiled byte-identically after it. */
-    PrPend p = { 0, NULL };
-    pcrec_ast_visit(root, pr_count, &p);
-    if (p.n == 0) return;
-
-    const int want = p.n;
-    p.at = pcrec_arena_alloc(&cx->arena, (size_t)want * sizeof *p.at);
-    p.n = 0;
-    pcrec_ast_visit(root, pr_collect, &p);
-    if (p.n != want)
-        /* UNREACHABLE: the two walks visit the same tree with the same
-         * predicate. Loud rather than silent because the only way here is a
-         * walk that is not deterministic over one tree, and the consequence of
-         * shrugging would be a recorded lookbehind reaching the emitter
-         * unresolved. */
-        pcrec_ctx_fail(cx, 0, "internal error: the post-resolution walk found %d "
-                        "deferred checks and then collected %d", want, p.n);
-
-    /* [VLOOKBEHIND] stage 2: ONE judge for the pass — the tree numbered
-     * once and the CLEAN mark shared by every lookbehind (vlookbehind.md
-     * §6.2.2) — and a lookbehind an earlier walk already judged (met on the
-     * way) is a no-op in `pcrec_lookaround_fix_widths`. */
-    struct LbJudge *j = pcrec_lookaround_judge_begin(cx, root, pcrec_group_table(cx));
-    for (int i = 0; i < want; i++)
-        pcrec_lookaround_fix_widths(cx, j, p.at[i]);
+    pcrec_lookaround_judge_pending(cx, root);
 }

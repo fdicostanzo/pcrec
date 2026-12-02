@@ -85,6 +85,7 @@
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
@@ -998,7 +999,9 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
     return pass;
 }
 
-/* A judge for the parse hook: no table, no numbering, no mark. */
+/* A judge with no table, no numbering and no mark: the parse hook's (a
+ * subtree settled at parse holds no reference and no call, so there is no
+ * edge, no path and nothing to mark). */
 static struct LbJudge *lj_parse_judge(Ctx *cx)
 {
     struct LbJudge *j = pcrec_arena_alloc(&cx->arena, sizeof *j);
@@ -1007,61 +1010,99 @@ static struct LbJudge *lj_parse_judge(Ctx *cx)
     return j;
 }
 
-/* The lookbehinds still pending in `a`'s subtree, ASCENDING `u.look.at`. */
-typedef struct { Ctx *cx; const Ast **v; int n, cap; } LjPend;
+/* One pending lookbehind and its place in the visit, the sort's tie-break. */
+typedef struct { const Ast *a; int seq; } LjPendItem;
 
-/* pcrec_ast_visit callback: collects a pending lookbehind, insertion-sorted
- * by `u.look.at` (the visit reaches a spine's elements right to left). */
+/* The pending lookbehinds of a subtree, in VISIT order. */
+typedef struct { Ctx *cx; LjPendItem *v; int n, cap; } LjPend;
+
+/* pcrec_ast_visit callback: appends a pending lookbehind (growing the arena
+ * array by doubling). */
 static void lj_pend(void *ud, const Ast *a)
 {
     LjPend *p = ud;
     if (!pcrec_lookaround_width_pending(a)) return;
-    lj_vpush(p->cx, &p->v, &p->n, &p->cap, a);
-    for (int i = p->n - 1; i > 0 && p->v[i - 1]->u.look.at > a->u.look.at; i--) {
-        p->v[i] = p->v[i - 1];
-        p->v[i - 1] = a;
+    if (p->n == p->cap) {
+        int nc = p->cap ? 2 * p->cap : 16;
+        LjPendItem *nv = pcrec_arena_alloc(&p->cx->arena, (size_t)nc * sizeof *nv);
+        if (p->n) memcpy(nv, p->v, (size_t)p->n * sizeof *nv);
+        p->v = nv;
+        p->cap = nc;
     }
+    p->v[p->n].a = a;
+    p->v[p->n].seq = p->n;
+    p->n++;
 }
 
-/* THE PARSE-TIME JUDGE (§6.2.2 step 5): outermost lookbehind `a`, whose
- * subtree holds no reference and no call, is walked (judging every
- * lookbehind it meets), then every lookbehind in its subtree the walk did
- * not meet (one in a DEFINE on the length path) is judged, ascending. The
- * first refusal is returned. */
-static LbRefusal lj_judge_at_parse(Ctx *cx, Ast *a)
+/* qsort order: ascending `u.look.at`, visit order between equal offsets (so
+ * the sort is the stable one the insertion it replaced was). */
+static int lj_pend_cmp(const void *x, const void *y)
 {
-    struct LbJudge *j = lj_parse_judge(cx);
-    LbRefusal r = lj_walk(j, a);
-    if (r.x) return r;
+    const LjPendItem *a = x, *b = y;
+    if (a->a->u.look.at != b->a->u.look.at)
+        return a->a->u.look.at < b->a->u.look.at ? -1 : 1;
+    return (a->seq > b->seq) - (a->seq < b->seq);
+}
+
+/* THE PENDING DRIVER, ONE FOR BOTH TIMINGS (r146 COMPLEXITY-6 + STRUCTURE-6):
+ * judges every lookbehind still pending in `sub`'s subtree (`sub` included)
+ * in ASCENDING `u.look.at`, libpcre2's written order, skipping one an
+ * earlier walk of the list already judged (met on the way), and returns the
+ * first refusal (`x` NULL on a pass). `final` false is the parse hook's ask
+ * (of an outermost lookbehind: no table, no numbering; `sub` itself has the
+ * lowest offset, so it is walked first); true is `pcrec_postresolve`'s (the
+ * group table, the final tree numbered once, the CLEAN mark shared by the
+ * pass).
+ * ALLOCATES NOTHING when nothing is pending, which is what keeps a pattern
+ * that records nothing byte-identical. COST: the nodes are collected in visit
+ * order and sorted once, O(L log L) in L pending lookbehinds; the visit
+ * reaches a flat spine's elements RIGHT TO LEFT, so an insertion into
+ * ascending order shifted the whole prefix each time (quadratic: r146
+ * measured 65% of a 32,000-lookbehind compile there). */
+static LbRefusal lj_judge_pending(Ctx *cx, Ast *sub, bool final)
+{
+    LbRefusal r = { NULL, NULL };
     LjPend p = { cx, NULL, 0, 0 };
-    pcrec_ast_visit(a->l, lj_pend, &p);
+    pcrec_ast_visit(sub, lj_pend, &p);
+    if (!p.n) return r;
+    qsort(p.v, (size_t)p.n, sizeof *p.v, lj_pend_cmp);
+    struct LbJudge *j = lj_parse_judge(cx);
+    if (final) {
+        j->tab = pcrec_group_table(cx);
+        lj_number(j, sub);
+    }
     for (int i = 0; i < p.n; i++) {
-        if (!pcrec_lookaround_width_pending(p.v[i])) continue;
-        r = lj_walk(j, (Ast *)p.v[i]);
+        if (!pcrec_lookaround_width_pending(p.v[i].a)) continue;
+        r = lj_walk(j, (Ast *)p.v[i].a);
         if (r.x) return r;
     }
     return r;
 }
 
-/* The postresolve judge: numbers the final tree and allocates the CLEAN
- * mark and the path bits, shared by every lookbehind of the pass. */
-struct LbJudge *pcrec_lookaround_judge_begin(Ctx *cx, Ast *root,
-                                             const PcrecGroupTab *tab)
+/* Judges every deferred lookbehind of the final tree at `pcrec_postresolve`
+ * with the group table, or refuses at the offset of the innermost
+ * lookbehind being walked. */
+void pcrec_lookaround_judge_pending(Ctx *cx, Ast *root)
 {
-    struct LbJudge *j = lj_parse_judge(cx);
-    j->tab = tab;
-    lj_number(j, root);
-    return j;
+    const LbRefusal r = lj_judge_pending(cx, root, true);
+    if (r.x) pcrec_ctx_fail(cx, r.x->u.look.at, "%s", r.msg);
 }
 
-/* Judges deferred lookbehind `a` at `pcrec_postresolve`, or refuses at the
- * offset of the innermost lookbehind being walked. A NO-OP on anything
- * `_pending` declines (a lookbehind an earlier walk already judged). */
-void pcrec_lookaround_fix_widths(Ctx *cx, struct LbJudge *j, Ast *a)
+/* Does `root`'s tree hold a deferred lookbehind (one `pcrec_postresolve`
+ * would judge)? pcrec_ast_visit callback setting a flag. */
+static void lj_any(void *ud, const Ast *a)
 {
-    if (!pcrec_lookaround_width_pending(a)) return;
-    const LbRefusal r = lj_walk(j, a);
-    if (r.x) pcrec_ctx_fail(cx, r.x->u.look.at, "%s", r.msg);
+    if (pcrec_lookaround_width_pending(a)) *(bool *)ud = true;
+}
+
+/* The describe route's early-stop ask (compile_driver's DESCRIBE STOP):
+ * does the tree hold a lookbehind still waiting for `pcrec_postresolve`?
+ * O(N). */
+bool pcrec_lookaround_any_pending(const Ast *root)
+{
+    bool any = false;
+    pcrec_ast_visit(root, lj_any, &any);
+    return any;
 }
 
 /* ONE group port for all six lookaround registry rows (three lookaheads,
@@ -1233,7 +1274,7 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
         a->u.look.widths  = NULL;
         a->u.look.nbranch = info.nbr;
         if (cx->lb_open == 0 && !pcrec_has_call(body) && !pcrec_has_bref(body)) {
-            const LbRefusal rf = lj_judge_at_parse(cx, a);
+            const LbRefusal rf = lj_judge_pending(cx, a, false);
             if (rf.x) REFUSE(rf.x->u.look.at, "%s", rf.msg);
         }
     }

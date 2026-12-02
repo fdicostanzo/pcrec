@@ -6306,35 +6306,34 @@ const RegDef *pcrec_def_resolve_operand(const Ctx *cx, const RegRow *rw,
 /* [DD-14.LB] MODULE `lookaround`'s HALF OF THE DEFERRED WIDTH RE-CHECK — the
  * §2.5 fixed-width rule, asked a SECOND TIME, at a second TIMING.
  *
- * THE RULE STAYS IN THE MODULE AND THE TIMING LIVES IN THE PASS. That split
- * is the whole point of these two declarations: `pcrec_postresolve` knows
- * WHEN the graph exists and in what ORDER to visit, and knows nothing about
- * lookbehind widths; this file's implementation knows the width rule and its
- * three refusal sentences, and knows nothing about the call graph. A pass
- * that inlined the rule would be a SECOND derivation of "is this branch
- * fixed-width" for the hook's to disagree with — the failure `u.look.widths`
- * is stored to prevent one level down.
+ * THE RULE STAYS IN THE MODULE AND THE TIMING LIVES IN THE PASS:
+ * `pcrec_postresolve` knows WHEN the group table exists; this module's
+ * implementation owns the rest (the pending lookbehinds' collection and
+ * ascending ORDER, the judging walk, the refusal sentences), in one driver
+ * both timings call. A pass that inlined the rule would be a SECOND
+ * derivation of the rule for the hook's to disagree with — the failure
+ * `u.look.widths` is stored to prevent one level down.
  *
- * `_pending` answers "did the hook defer this node": true exactly for an
- * `A_LOOK` that is a lookbehind whose `widths` is still NULL. `_fix_widths`
- * resolves such a node — filling `u.look.widths` — or refuses via `pcrec_ctx_fail`
- * at `u.look.at` with the hook's own wording, BYTE FOR BYTE (the doorway
- * epilogue `pcrec_ext_finish` is itself `pcrec_ctx_fail(cx, at, "%s", msg)`, so the
- * two paths render identically by construction and not by transcription). It
- * is a no-op on any node `_pending` declines, so a future second caller
- * cannot use it to re-derive an already-resolved table. */
+ * `_pending` answers "is this lookbehind not yet JUDGED": true exactly for
+ * an `A_LOOK` that is a lookbehind whose `widths` is still NULL. A refusal
+ * at either timing renders with the hook's own wording, BYTE FOR BYTE (the
+ * doorway epilogue `pcrec_ext_finish` is itself `pcrec_ctx_fail(cx, at, "%s",
+ * msg)`, so the two paths render identically by construction and not by
+ * transcription). */
 bool pcrec_lookaround_width_pending(const Ast *a);
 /* [VLOOKBEHIND] stage 2 THE JUDGING WALK's postresolve entry
- * (vlookbehind.md §6.2.2): `_judge_begin` numbers the final tree once and
- * allocates the CLEAN mark, shared by every lookbehind of the pass;
- * `_fix_widths` judges lookbehind `a` with it — walks it in libpcre2's
- * written order (meeting and judging the lookbehinds on the way), then
- * fills `u.look.widths` or refuses at the offset of the INNERMOST lookbehind
- * being walked. A no-op on a lookbehind already judged (a walk met it). */
-struct LbJudge;
-struct LbJudge *pcrec_lookaround_judge_begin(Ctx *cx, Ast *root,
-                                             const PcrecGroupTab *tab);
-void pcrec_lookaround_fix_widths(Ctx *cx, struct LbJudge *j, Ast *a);
+ * (vlookbehind.md §6.2.2): judges every lookbehind still pending in the
+ * final tree `root`, in ASCENDING `u.look.at`, with the group table — each
+ * walked in libpcre2's written order, meeting and judging the lookbehinds on
+ * the way — and fills each `u.look.widths`, or refuses (`pcrec_ctx_fail`)
+ * at the offset of the INNERMOST lookbehind being walked. It is the parse
+ * hook's own pending driver run at the later timing (r146 STRUCTURE-6), and
+ * a no-op that allocates nothing when nothing is pending. */
+void pcrec_lookaround_judge_pending(Ctx *cx, Ast *root);
+/* Does `root`'s tree hold a lookbehind still pending (one
+ * `pcrec_lookaround_judge_pending` would judge)? O(N); the describe route's
+ * early-stop ask (compile_driver). */
+bool pcrec_lookaround_any_pending(const Ast *root);
 
 /* K123: splits a lookbehind body into its `nbr` TOP-LEVEL branches, written
  * order, into `out[0..nbr-1]`. `nbr` (the parse's `AltInfo.nbr`, stored as
