@@ -1668,3 +1668,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   answer-identical speed change to minimization, not announced to me). Predicate need to raise when the graph form's
   tag/case-mark edges reach minimization: the partition must keep per-edge case marks and tag operations distinct
   (graph_form F1). No action now; a line to main if its B3 [REFINE-BY-PRIM] or a predicate client touches it.
+- 2026-12-01/02 ruled: export-choice (explicit pcrec.export; pcrec.everything a filter usable anywhere; _ removed);
+  condition-group + number-in-loop closed by later rulings; optional-general (a) refined (compile-time absent case);
+  nested-binding-list (agree, low priority); pcrec.rx told. Launched predfold1202b (opus) to fold them. Deferred:
+  tuple-parts, zero-bound-alone, restriction-limit-spelling (their own triggers).
