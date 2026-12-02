@@ -40,6 +40,12 @@ defaults-optional on its trigger) and `assert`'s home `pcrec.assert`. The data i
 `docs/dev/lanes/predfold1202c_evidence/blocks/` (carried from predfold1202b's by `../blocks_fold1202c.py`, the same
 checker, its output `blocks_check.out`); no block, edge or category moved.
 
+CARRIED by lane predfold1202d (2026-12-02): the new principle piece
+core/principles/source-terms-diagnostics joins compile-error-refusal and warning-framework (the messages it governs;
+its point 1 is main's graph-form requirement, P-79), and the noblock lib/builtin/eval names `pcrec.eval`. The data is
+now `docs/dev/lanes/predfold1202d_evidence/blocks/` (carried from predfold1202c's by `../blocks_fold1202d.py`, the
+same checker, its output `blocks_check.out`); no block, edge or category moved.
+
 ## 1. The owner's words
 
 From the record (`docs/design/plan_row_bodies/COND-FAMILY.md`), word for word.

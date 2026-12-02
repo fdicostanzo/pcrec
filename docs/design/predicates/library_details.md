@@ -206,6 +206,7 @@ readings:
 evidence:
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
+- 2026-12-02 (lane predfold1202d): `module: eval` became `module: pcrec.eval`; the statement's "a named module" and the bullet's "the explicit module `eval`" now name `pcrec.eval` (one module tree, `pcrec` the only predeclared name, as `rx`, `math`, `assert`, `json` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"); the opt-in it names is unchanged; no printed answer moved.
 
 ## lib/builtin/warn — warn.off, warn.on, warn.error
 slugs:
@@ -1018,6 +1019,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): the open piece every-pass moved here, ruled; its statement until then, verbatim: "Is there a named question for "every pass meets c", or is every pass written only with the condition on the item?"; candidates (a) to (c) closed by (b)'s settings form.
 - 2026-11-27 (lane predfix111, review r111 F5 (EXAMPLES-1), the manager's dispositions): the bullet until then, verbatim: "It reads SETTINGS: a pass that sets nothing is not judged, so where the label is optional, or the loop can make no pass, it is not the item form, the condition written inside the loop (the lines below)."
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
+- 2026-12-02 (lane predfold1202d; review docs/dev/reviews/2026-12-02-r142-predfold1202b.md GENFORM-7, "Also a line in `every`'s piece on its item-form `?:` equivalence", QUEUED by record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): a bullet and the line "The item form, `?:`"; run (predfold1202d_model.py EVERY1202D): the item form `${(d ?: S)}` through libpcre2 against `every` by its definition, every string to length 6 on `7`, `1`, `,`, `x`, four loop shapes: S = `"7"` and `<5` 0 differing; S = `"x"` (the domain meets it nowhere) differs where a pass sets nothing.
 
 ## lib/math/arithmetic — math.add, math.sub, math.mul, math.mod
 slugs:
