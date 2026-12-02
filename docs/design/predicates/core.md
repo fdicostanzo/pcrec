@@ -108,7 +108,12 @@ No rule of one hole position carries to another by default.
   is a compile error naming it, never a silent lift (lib/builtin/import); so the goal is a requirement on
   the build, the lookarounds `when` uses compiled into the automaton.
 - The categories as told to him for the negation, complement and lookahead forms: core/filters/family.
-- How a program says otherwise: a restriction, an option (lib/builtin/options/restrictions).
+- How a program says otherwise: a restriction, an option (lib/builtin/options/restrictions); the `vm` switch is in
+  set 1, turning it on a compile error requiring the VM unit until that unit lands; by default the VM is not allowed.
+- Needing the VM is the compiler's verdict on the written program in its mode, never a feature list (his
+  observation): `/(\w)\1/` is the 63-way alternation `aa|bb|…` in ASCII and compiles to a DFA (a size question
+  under Unicode); the copy language `(\w+)\1` can never be a DFA. A feature these documents list as needing the VM
+  reads "the build decides; may need it".
 
 ### The left side decides (the manager's name)   [core/principles/left-decides]   ruled 2026-11-17
 "join-order: left side decides. That's always how I thought of it. In concedes the logical purity that you seemed to be going for for the reality that regex is not pure."
@@ -1732,7 +1737,7 @@ see: core/values/reads core/values/computed-labels lib/counting/count core/value
   argument is a compile error naming the array form (the manager's reading (a) of array-argument; the line "Inside
   a group question").
 - Each component of a joint entry's left part may be a value, each single (a reading; the line "A joint entry with
-  a value"); a default (`h = v`) stays a label form (a reading, the manager's answer to his question).
+  a value"); a default (`h = v`) is a label form, the labelling `=` (ruled: core/conditions/defaults).
 - His observation, "it suggests $h could go there which is also new": the `$h` form, the line below (a reading).
 - A value reads zero or more labels; with none (`("Frank": S)`, his "silly but useful for generated code") it is
   fixed at compile time and draws `pcrec.test.always` or `pcrec.test.never` (the manager's reading (d), not ruled).
@@ -1926,11 +1931,13 @@ needs: core/conditions/in-sequence core/labels/one-rule
 - A bare condition after the pattern reads the last pass's own value (core/labels/labels-vs-captures).
 WHOLE `3;4;7;` HOLDS, `3;7;4;` FAILS / SEARCHED `3;7;4;` `3;7;`@0 / FIND-ALL `3;7;4; 9;1;` [`3;7;`@0, `4;`@4, ``@6, `9;`@7, `1;`@9, ``@11] (`/(?:(?=(?<n>\d))${!(h: /\d/) | (n: >= $h)}(?<h>\d);)*/`)
 
-### Defaults and absent labels   [core/conditions/defaults]   ruled 2026-11-16
+### Defaults and absent labels   [core/conditions/defaults]   ruled 2026-12-01
 A default `h = v` written in a test stands in for an absent h in that one test only; `$h` reads the real label.
 needs: core/conditions/two-valued
 - A default is one string; a default of several strings is a compile error.
 - Two tests may give one label different defaults.
+- A default is spelled with the labelling `=`: in `(h = "x": ~<5)` h is the label and `"x"` its stand-in text, the
+  operator's own use, not an exception.
 - A default outside the test's set reads exactly as no default at every polarity.
 - "Present and not under 5" is `(h: ~<5)`, or a default chosen outside the set: `(h = "x": ~<5)`.
 - A default's regex model is PCRE's conditional group on the label, `(?(<h>)test-h|test-v)` (a model, not the mechanism).
@@ -2053,7 +2060,8 @@ Three prefix operators: `!` the logical not of a test, `~` the complement of a s
 needs: core/filters/negation core/filters/complement core/patterns/lookaround/ahead
 see: core/principles/all-dfa core/filters/kinds core/operators/precedence
 - The table is the bang-split ruling laid out (lines 1-6); the DFA column is the category told to him with the
-  goal (core/principles/all-dfa), not ruled; "maybe" carries the told weight.
+  goal (core/principles/all-dfa), not ruled; "maybe" carries the told weight. A column entry is an estimate per
+  form; whether a written program needs the VM is the compile verdict on that program (core/principles/all-dfa).
 
 | form | operand | meaning | can match / filter | DFA |
 |---|---|---|---|---|
@@ -2165,11 +2173,14 @@ see: lib/sets/range lib/modifiers/padded core/operators/precedence
 - A tuple atom compares in dictionary order (core/values/tuples).
 WHOLE `19` HOLDS, `020` FAILS, `20` FAILS / SEARCHED `x25` `2`@1 / FIND-ALL `25 7 019` [`2`@0, `5`@1, `7`@3, `0`@5, `19`@6] (`/\d+/ & <20`)
 
-### Tuples   [core/values/tuples]   ruled 2026-11-22
+### Tuples   [core/values/tuples]   ruled 2026-12-01
 A tuple `(9, 30)` is a value, the one-tuple set of arity 2; every set carries a fixed arity, and a comparison on a tuple atom is in dictionary order.
 needs: core/values/comparisons core/conditions/form
 see: core/modules/positional parked/ideas/first-rest
 - A tuple is used as a value wherever values are used: bound, passed, returned.
+- The comma makes the tuple, in either grouping bracket: `[9, 30]` is `(9, 30)`. Inside braces the comma separates
+  array entries: `{9, 10}` is an array of two arity-1 entries, `{(9, 30), (10, 15)}` an array of tuples (a set of
+  rows of arity 2).
 - ARITY: one set kind with an arity fixed at compile time; `|`, `&` and array entries need equal arity; the labels
   left of a joint entry's colon number the set's arity; only an arity-1 set has text (a pattern, a hole, `&` with
   a pattern).
@@ -3234,12 +3245,13 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
   inside `/…/` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
-- Every provided name lives in the standard module `pcrec`, the one predeclared name (his ruling for the counting
-  family; every other provided name, the manager's reading (b)); `{*} := pcrec` at the top of a
-  program gives all the standard bindings bare (his ruling), and without it a program writes `pcrec.some(…)`; no
-  word is reserved (the manager's reading). The documents' printed programs are read as if they began
-  `{*} := pcrec`.
-- An undeclared name that is not a label is a compile error with a suggestion; a binding that hides a label
+- Every provided name lives in the standard module `pcrec` (his ruling for the counting family; every other
+  provided name, the manager's reading (b)); `pcrec` is the one predeclared name and nothing else is bare:
+  `{*} := pcrec` at the top of a program gives all the standard bindings bare, and without it a program writes
+  `pcrec.some(…)`, `pcrec.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
+  reading). Every printed program in these documents assumes `{*} := pcrec` first.
+- An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
+  or `pcrec.NAME`); a binding that hides a label
   draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label. Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
   binding of the same name, and for binding names on a library adding one under `{*} := import(…)`
@@ -3267,8 +3279,9 @@ see: core/modules/map/access core/values/metadata core/labels/export parked/idea
   reached by the one `.` (the earlier ruling, which stands); what kind of thing a module is is not ruled.
 - Labels are not enforced: `{a = A, B}` is legal, its second element unlabelled; a numeral is not a label name. `=`
   inside the braces is the labelling operator (core/operators/precedence); `{}` is the empty array (a reading).
-- `[ ]` is no constructor: `[A, B]` is a compile error naming `{A, B}`; `[ ]` and `( )` only group (a reading of
-  one-labelled-alternation).
+- `[ ]` is no constructor: `[A, B]`, as `(A, B)`, is a pair of patterns (the comma makes the tuple,
+  core/values/tuples); where one pattern is expected it is the arity error "only an arity-1 set has text", its
+  message naming `{A, B}`; `[ ]` and `( )` otherwise only group.
 - As a pattern `m` is `A | B` in written order; each alternative carries its element's label (`m.a` after a match
   reads the alternative `a`, `.index` its position: core/values/metadata).
 - `.` has one meaning: a field of the map interface of the thing on its left (a label, a module member, metadata).
@@ -3353,21 +3366,23 @@ see: lib/builtin/import
 - The same compile error in the one-name form, `m := import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   reading 2026-12-01
-The standard names live in the module `pcrec`; `{*} := pcrec` at the top of a program gives them bare, an ordinary line of the `{*}` form, no special mechanism.
+### The default-imported set   [core/modules/default-set]   ruled 2026-12-01
+The standard names live in the module `pcrec`, the one predeclared name; `{*} := pcrec` at the top of a program gives them bare, an ordinary line of the `{*}` form.
 needs: core/modules/all-symbols
 see: core/operators/statements
-- That it is an ordinary line of the `{*}` form, no special mechanism: ruled; that `pcrec` holds every provided name
-  and is the one predeclared name: the manager's reading of counting-family-home (core/operators/statements).
-- Library pieces of names imported without any line would carry `default: yes`; no piece does today.
-- Examples in these documents call every provided name bare, as if `{*} := pcrec` were written first.
+- That it is an ordinary line of the `{*}` form, no special mechanism: ruled; that `pcrec` is the one predeclared
+  name and nothing else is bare: ruled (core/modules/default-set/members); that `pcrec` holds every provided name:
+  the manager's reading (core/operators/statements).
+- No library piece carries `default: yes`: no provided name is imported without the line.
+- Every example in these documents assumes `{*} := pcrec` first and calls provided names bare.
 modes: n/a (no matching involved)
 
-### Which names are in the default set   [core/modules/default-set/members]   open default-imports 2026-12-01
-Which provided names, if any, are reached bare without the `{*} := pcrec` line is a question for the owner.
+### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-01
+No provided name is reached bare without the `{*} := pcrec` line: nothing is bare except `pcrec` itself.
 needs: core/modules/default-set
-- No piece carries `default: yes`. Candidates: none (every program writes the import); every name the core's own
-  pieces point at (`when`, `occurrences`, `some`, ...); the whole `pcrec` module by an implicit line.
+- Without the line a program writes `pcrec.some(…)`, `pcrec.options.on(…)`; no piece carries `default: yes`.
+- A standard name written bare without the line is a compile error naming it and suggesting `{*} := pcrec` or
+  `pcrec.NAME` (`/(?<h>\d+):${some(…)}/ & (h: <5)` with no import line names `some`).
 modes: n/a (no matching involved)
 
 ### A positional binding   [core/modules/positional]   open tuple-parts 2026-11-19
@@ -3383,6 +3398,8 @@ see: parked/ideas/first-rest
 - Nothing uses either answer while the first/rest binding is parked (parked/ideas/first-rest). Asked again when
   that item is taken up, or an example needs one part of a tuple value.
 - By-name selection from a map is always marked by `=` (the binding list, ruled) and is not part of this question.
+- A CANDIDATE spelling for (B1), the manager's suggestion told to him, NOT a ruling: since the comma makes the
+  tuple, taking one apart would naturally be `(a, b) := lo`; to be asked with this question.
 modes: n/a (no matching involved)
 
 ### Export   [core/modules/export]   reading 2026-11-19
@@ -3460,7 +3477,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
   symbol at a call, a mark at one end without the other (the fold's reading), a `when` without `then`, a failed assertion, ...).
 | fires on | piece |
 |---|---|
-| an undeclared name that is not a label (with a suggestion); a bare expression standing alone that is not an effect call; a hole with no result; `..` | core/operators/statements, core/patterns/sequence |
+| an undeclared name that is not a label (with a suggestion; a standard name's: `{*} := pcrec` or `pcrec.NAME`); a bare expression standing alone that is not an effect call; a hole with no result; `..` | core/operators/statements, core/patterns/sequence |
 | a pattern called with arguments; a missing required parameter; a macro in a hole (a condition excepted) | core/operators/bindings |
 | a label named twice in one condition; a bare name, `&` or `|` inside a value left of `:` (for now) | core/conditions/form |
 | a label not written in the referencing definition, read bare (it says to reference it with its source) | core/labels/paths/label-reference |
@@ -3470,7 +3487,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | an export list naming a label the part does not export (`[{hour} = isodate]`; `[{d} = B(A)]`, B's body using its argument alone); the cross case `{year} := isodate` (for now) (readings) | core/labels/export/export-list |
 | a condition as a group question's argument (it names the array form); pairing two arrays in one call (for now) | core/labels/labels-vs-captures/array-vs-passes, lib/counting/some |
 | `!` on a set or pattern (it names `~`; that it names `!^` too, a reading); `~` on a test (it names `!`); `^~A` (it names `!^A`); `x{}` and `x{,}`; braces on a condition | core/filters/negation, core/filters/complement, core/patterns/lookaround/ahead, core/patterns/quantifiers/braces |
-| a string escape not among string-literals line 3's (that it names the rx form, a reading); a raw line end in a string; adjacent strings; a map member `m.a` the map lacks; a numeral as a label name in a map literal | core/patterns/strings, core/modules/map, core/modules/map/access |
+| a string escape not among string-literals line 3's (that it names the rx form, a reading); a raw line end in a string; adjacent strings; a map member `m.a` the map lacks; a numeral as a label name in a map literal; `[A, B]` where one pattern is expected (the arity error, naming `{A, B}`) | core/patterns/strings, core/modules/map, core/modules/map/access |
 | a separately defined piece naming a label it does not hold, at its definition | core/holes/bare-condition/nested-scope |
 | a condition, computed value or set bound alone naming a label with no target in its binding, at the binding; a condition naming only `0` bound alone (for now) | core/holes/bare-condition/bound-condition, core/holes/bare-condition/zero-binding |
 | a group question or an index on `0`; a capture request on an open `0` (for now); an effect under `!` or `~`, `when`'s test included (a reading) | core/conditions/match-so-far, lib/structural/capture, core/filters/negation/effects |
@@ -3480,7 +3497,7 @@ needs: core/values/functions core/operators/statements core/modules/conflicts
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names |
+| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `options.on("vm")` until the VM unit lands (it says the unit is required) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3606,12 +3623,14 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
   comments to the end of the line; `:=` names a value; an effect is a call standing alone (`options.on(…)`,
   `warn.off(…)`, `export(…)`, `return(A)`, `assert.same(…)`); the provided names live in `pcrec` (`{*} := pcrec`).
 - Labels: `[x = A]` labels, `=` the loosest labelling operator (`x = A` bare too); `->x` a symbol, `<-x` a
-  reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern.
+  reference; name lists in braces, `{l := left, right} := X`; `{}` the one constructor; `pattern(x)` a group's pattern;
+  a condition's default `(h = "x": S)` is the labelling `=` (h the label, `"x"` its stand-in text).
 - Patterns: `/…/` with trailing flags (`/abc/i`), `"…"` strings, `5` = `"5"` = `/5/`; `...` the sequence (`..` a
   compile error), `&`, `|`; `^A`, `!^A` the lookahead; `+ * ?` and `{m,n}` only as quantifiers, `_` an unspecified
   count; holes `${…}` only inside rx text; `range(lo, hi, step)`; arithmetic as calls, `math.add(…)` and its kin.
 - Reads: `$x` the text, `@x` the array (`@h[k]`), `$1` and `@1` a group number, `$0` the match so far; `(x: S)`
-  the condition, `< <= > >=` its comparisons (no `==`); parentheses group (a tuple `(9, 30)` aside, asked).
+  the condition, `< <= > >=` its comparisons (no `==`); `( )` and `[ ]` group, and a comma inside either makes a
+  tuple (`[9, 30]` = `(9, 30)`); inside braces the comma separates array entries (`{(9, 30), (10, 15)}` a set of rows).
 - THE EXCEPTIONS, each kept for a stated reason:
   1. Inside `/…/` everything is PCRE's: quantifier tokens longest first, `(?:` beside the condition's `?:`, `^`
      an anchor there and the lookahead outside, `\Q…\E`, brace counts ("this is pcre so I should try to stay
@@ -3625,8 +3644,7 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
   4. The zero-width family's two stated exceptions: atomic a name, `atomic(…)`; lookbehind rx text only.
   5. `{` by the token after it: a map or array `{a = A}`, a binding list `{…} :=`, an export list `[{…} = A]`, a
      count `x{m,n}`; `*` a quantifier on a pattern and "every member" first in a list (`{*}`).
-  6. `=` the condition default `(h = "0": S)` beside the labelling `=` (default-equals, asked); `[ ]` and `( )` both
-     group, `[ ]` customary around a label.
+  6. `[ ]` and `( )` both group, `[ ]` customary around a label; the comma makes the tuple in either.
   7. The label-only group `(?<:x>…)` is rx text that is not PCRE's: a label with no capture
      (core/labels/label-only-group).
   8. `_` alone is what the writer leaves out (a name, an argument, a count); a leading `_` on a label name, a rx

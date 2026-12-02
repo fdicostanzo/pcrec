@@ -28,6 +28,13 @@ now `docs/dev/lanes/predfix141_evidence/blocks/` (`blocks.tsv` and `needs_waiver
 by `../blocks_fix141.py`, the same checker, its output `blocks_check.out`: 8 checks, 0 failed, plants 8/8). Every
 count below is that output's.
 
+FOLDED by lane predfold1202 (2026-12-01): vm-switch-in-set-one (RULED: the `vm` switch is in set 1, turning it on a
+compile error requiring the VM unit until it lands; the default "VM not allowed" ruled, confirming the manager's
+reading (1) of vm-scope), his OBSERVATION that needing the VM is a compile verdict on the written program, never a
+feature list, and default-imports (RULED: nothing bare except `pcrec`). The data is now
+`docs/dev/lanes/predfold1202_evidence/blocks/` (carried from predfix141's by `../blocks_fold1202.py`, the same
+checker, its output `blocks_check.out`); no block, edge or category moved.
+
 ## 1. The owner's words
 
 From the record (`docs/design/plan_row_bodies/COND-FAMILY.md`), word for word.
@@ -184,7 +191,7 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | emptiness-equivalence | is a set empty; are two sets equal (`assert`) | checker-product, subset-dfa-min, expression-parser | main |
 | back-to-text | the form printed as predicate or PCRE text | syntax-graph, checker-product | main |
 | numeral-range-set | canonical numerals; `<n` as a set | set-value | pred |
-| match-time-read | `$y` as a one-string rx known at match time | label-tags-runtime, vm-engine, path-resolver, condition-placement | main |
+| match-time-read | `$y` as a one-string rx known at match time (may need the VM: the build decides) | label-tags-runtime, vm-engine, path-resolver, condition-placement | main |
 | enumerate-finite | a finite rx's strings in PCRE's order, refused when infinite | priority-nfa, state-cap-behaviour, set-value | pred |
 | lift-arrays | arrays are alternations; operations lift over enumerations | enumerate-finite, set-value | pred |
 | hole-count | the count hole; array counts and `_` in braces | lift-arrays, hole-pattern, pattern-combinators | pred |
@@ -202,7 +209,7 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | map-value | `{a = A}`, `.` and `[key]` | set-value, definition-scope, path-resolver, lift-arrays | pred |
 | module-import | `import`, binding lists, `{*}`, the default set, exports | map-value, definition-scope | pred |
 | warning-framework | named warnings, selectors, `warn.off`/`warn.on`/`warn.error` | compile-error-refusal, expression-parser | pred |
-| atomic-with-conditions | a condition inside an atomic part | condition-placement, vm-engine | pred |
+| atomic-with-conditions | a condition inside an atomic part (may need the VM: the build decides) | condition-placement, vm-engine | pred |
 
 ### 3.3 Category 3 (13): small modifications, and what the language defines itself
 
@@ -367,7 +374,8 @@ condition track, where the TSV names no pcrec client on the record (operand-cont
 ## 8. What the grouping proposes, and the choices inside it
 
 Items 2, 3 and part of 10 are RULED by first-build-engine (b), items 1, 8 and 9 by the 2026-11-30 rulings, and item
-2's VM half and item 10's mechanism by vm-scope and size-policy (2026-12-01); the rest are the lane's proposals, each a place he may
+2's VM half and item 10's mechanism by vm-scope and size-policy (2026-12-01), item 2's set-1 `vm` switch by
+vm-switch-in-set-one (2026-12-01); the rest are the lane's proposals, each a place he may
 rule differently.
 
 1. **The explicit case flag at a place is category 2; the case mark on the leaf is category 1** (RULED,
@@ -392,8 +400,12 @@ rule differently.
    default level. It also honours his goal "I don't want "when" to force vm" (record 2026-11-25): lib-control now
    depends on label-test-in-product, so `when((y: 1492), B)` runs in the product. By vm-scope (RULED 2026-12-01,
    "Vm scope: wide") the VM ENGINE itself is the opt-in the program specifies: `vm-engine` is category 2 and
-   mode-driver runs the modes over the DFA in set 1 (the manager's reading (1) of vm-scope; the set-1 `vm` switch,
-   whose engine is then category 2, is a refuse-only switch or a contradiction: asked, vm-switch-in-set-one).
+   mode-driver runs the modes over the DFA in set 1 (the manager's reading (1) of vm-scope, CONFIRMED by
+   vm-switch-in-set-one, RULED 2026-12-01: the `vm` switch is in set 1 and turning it on is a compile error
+   requiring the VM unit until that unit lands; the default, VM not allowed, is ruled). Which written programs need
+   the VM is the compiler's verdict on each program in its mode, never a feature list (his OBSERVATION, 2026-12-01:
+   `/(\w)\1/` is `aa|bb|…` in ASCII; the copy language `(\w+)\1` can never be a DFA): an edge to `vm-engine`
+   (match-time-read, atomic-with-conditions, vm-checker-call) says the build may need the VM there, and decides.
 3. **Lookarounds and `^A` are judged in the product in set 1** (RULED, first-build-engine (b)): lookahead-obligation
    and lookahead-operator are category 1. This now agrees with D193 item 1 ("Speed leads. ... The shared
    checker-product piece comes first, for capture-free lookarounds ([ENG-LOOK])"): [ENG-LOOK]'s row sits in set 1
@@ -500,7 +512,8 @@ case-flag-mixed, no-flag-nonregular-and, case-over-backreference, class-member-c
 flag-reach-criterion. With items 5-7 and the other category-2 blocks: infinite-operand-tier (enumerate-finite);
 count-member-edge (hole-count); optional-entry-edges, optional-label-general (defaults-optional); tuple-parts
 (joint-tuples, module-import); index-as-reference and grid3-d-where (reference-params; grid3-d-where is named in
-docs/dev/lanes/predfold1132_report.md, not in the record); export-choice, default-imports (module-import);
+docs/dev/lanes/predfold1132_report.md, not in the record); export-choice (module-import; default-imports RULED
+2026-12-01);
 number-in-loop (group-numbers, category 3). With (b), ahead-placement and quantified-test's `^A` half are now IN
 the first set (section 10.1).
 
@@ -511,7 +524,8 @@ before it, or between AST and NFA); where the case mark lives against D23 (char-
 identity the first build carries (tag-edges) and the register allocation (tagged-dfa-registers); one merged product
 or lockstep (checker-product); the lookaround direction and mechanism (lookahead-obligation, in set 1 since (b));
 whether product-region edges can keep their case mark (checker-product, section 8 item 1). Which constructs the
-first build judges on the VM is no longer a set-1 question: none, unless the program opts in (vm-checker-call).
+first build judges on the VM is no longer a set-1 question: none, unless the program opts in (vm-checker-call);
+whether a written program needs the VM at all is the compile verdict on it.
 
 ## 11. What is NOT decided
 
