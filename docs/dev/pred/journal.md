@@ -1672,3 +1672,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   condition-group + number-in-loop closed by later rulings; optional-general (a) refined (compile-time absent case);
   nested-binding-list (agree, low priority); pcrec.rx told. Launched predfold1202b (opus) to fold them. Deferred:
   tuple-parts, zero-bound-alone, restriction-limit-spelling (their own triggers).
+- 2026-12-02 predfold1202b merged (model 8/0; lints green); consequences told (absent vs empty label; `(h ?: S)` never
+  holds where the group cannot meet S; `!` identities narrowed); lane questions settled in the record. main assigned r142;
+  launched light coordinator crit-predfold1202b (RULING+EXAMPLES, GENERAL FORM+CONSEQUENCES).
