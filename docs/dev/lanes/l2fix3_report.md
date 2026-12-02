@@ -1,6 +1,7 @@
 # l2fix3 report (r144 XS fix-ups on lane/l2fix2)
 
 ## STATE AT HANDOFF
+OWED: none
 Base 1e48fd96c (lane/l2fix2). Rulings file l2fix3_rulings.md was empty throughout: no R-n applied beyond r144's Manager rulings. Code tip of the fixes: 54a126d2e (this report is the only later commit). No src behaviour change; two src comments reworded (src/facts/req.c rb_top_rg, src/facts/facts_derive.h ReqWalkParams.handoff).
 
 ## FINDINGS APPLIED
