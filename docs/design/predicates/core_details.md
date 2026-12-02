@@ -2393,7 +2393,7 @@ slugs: condition-group
 rulings:
 - 2026-12-01 "1,2: yes." (record: "2026-12-01 OWNER RULING — condition-group and number-in-loop CLOSED by later rulings (yes)")
 rejected:
-- (b) a group quantified as regex — by owner ruling — condition-group (a): the test would vanish (`[h = rx.digit] ... ((h: <5))?` WHOLE `7` HOLDS).
+- (b) a group quantified as regex — by owner ruling — condition-group (a): the test would vanish (`[h = rx.digit] .. ((h: <5))?` WHOLE `7` HOLDS).
 readings:
 - (a), the same compile error, is THE DRAFT'S READING (rev 26.1, review r47 B4): "a GROUP holding ONLY conditions (`((h: <5))?`, `(c1 SEQ c2)*`) IS a condition for this rule, so a quantifier on it is the same compile error; read as regex it is exactly what the punt keeps out: `[h = rx.digit] SEQ ((h: <5))?` WHOLE `7` HOLDS (the test vanishes), `((h: <5) SEQ (h: <5))*` likewise, unquantified WHOLE `7` FAILS (rev 26.1's PART R47 B4; RULE-AS-CODE PART CS CS4's new row; sabotage s22 caught)" (the draft §R.1.14); the §R.8 row: "a condition: the same COMPILE ERROR", candidate regex with SEARCHED `x7` `7`@1 / FIND-ALL `7 3` [`7`@0, `3`@2] HAND-WORKED from the run there — re-run here (preddoc6 PART CG).
 - open in the draft §R.8 ("condition-group"); put to the owner 2026-12-01 and ruled (a) (record "2026-12-01 OWNER RULING — condition-group and number-in-loop CLOSED by later rulings (yes)").

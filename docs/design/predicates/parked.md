@@ -336,7 +336,7 @@ Source: the ideas file item 33 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### A parameter restricted by `&` in a definition's head   [parked/ideas/restricted-parameter]   parked 2026-11-22
-`example(g & /\d+/) := ...` (his placeholder): a restricted parameter; the same to limit or overload operators.
+`example(g & /\d+/) := …` (his placeholder): a restricted parameter; the same to limit or overload operators.
 Trigger: typed parameters taken up (phase two), or a second meaning wanted for an operator on non-numbers.
 Source: the ideas file item 34 (its whole text in the details entry).
 see: core/operators/bindings/macro-types
@@ -408,7 +408,7 @@ see: core/labels/export lib/modifiers/length core/labels/paths/binding-prefix
 modes: n/a (parked: not in the language)
 
 ### Unqualified labels after a binding defined above   [parked/ideas/unqualified-after-definition]   parked 2026-11-22
-A binding defined above in the same program (`isodate := ...`) would let its later uses refer to its labels without qualification; parked by the owner himself.
+A binding defined above in the same program (`isodate := …`) would let its later uses refer to its labels without qualification; parked by the owner himself.
 Trigger: his taking it up, or the idiom `isodate & (isodate.year: …)` proving too heavy in the worked examples.
 Source: the record, the label-reference ruling entry (his words in the details entry).
 see: core/labels/paths/label-reference
@@ -495,7 +495,7 @@ see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
 modes: n/a (parked: not in the language)
 
 ### A declared array argument, `B(@x)`   [parked/ideas/array-argument]   parked 2026-11-28
-A parameter declared to receive a label's array of settings, `B(@x) := ...`, called `B(@b)`.
+A parameter declared to receive a label's array of settings, `B(@x) := …`, called `B(@b)`.
 Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads
