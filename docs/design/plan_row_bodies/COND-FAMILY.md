@@ -15139,3 +15139,14 @@ reading (*SKIP)), whose trigger includes "when he asks". Run (libpcre2 10.x via 
 `x` holds / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (possessive does not help: the x@2
 is a new START, not a backtrack); `(*SKIP)` after `x`: WHOLE `x` / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8];
 `(*COMMIT)` after `x`: WHOLE `x` / SEARCHED none / FIND-ALL [`3x`@1].
+
+### 2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Asked (r148 GENFORM-3): when a lookaround reaches outside the stretch, is the domain of an absent part (a) over the
+stretch alone or (b) over a match with any surrounding text (the manager's lean)? Example (runs in "2026-12-02 MANAGER —
+review r148 ...: domain-context asked"): `/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: (a) domain {}, WHOLE `x` fails / SEARCHED
+`a7x x` none / FIND-ALL `a3x a7x x` [`3x`@1]; (b) domain 0-9, WHOLE `x` holds / SEARCHED `x`@2 / FIND-ALL [`3x`@1,
+`x`@6, `x`@8]; one domain for every mode (decided once at compile time). His words, verbatim: "domain-context: b. yes
+its right, but its tricky." Class: RULING ((b)); "tricky" an OBSERVATION, taken up by the no-go-back operator idea
+(the entry before this one), to be asked next. The manager's reading: where no surrounding text lets a match set the
+label (`\b` before `(?<=a)\d`), the domain is empty under (b) as under (a).
