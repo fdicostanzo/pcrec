@@ -1,0 +1,34 @@
+== SUCC150
+   PLAIN: rc 1; last line: AttributeError: 'NoneType' object has no attribute 'group'
+   PLAIN: FAIL lines 1: declared 1, undeclared 0, declared but not seen 0
+   SKIPNGB: rc 1; last line: predfold1202g_model: 10 checks, 2 failed (SUCC1202G, R1_1202G)
+   SKIPNGB: FAIL lines 2: declared 2, undeclared 0, declared but not seen 0
+PASS SUCC150: every FAIL line and the last line declared by their text (PLAIN 1 FAIL, last "AttributeError: 'NoneType' object has no attribute 'group'"; SKIPNGB 2 FAIL, last "predfold1202g_model: 10 checks, 2 failed (SUCC1202G, R1_1202G)")
+== NOGOBACK150
+PASS NOGOBACK150: 8 printed lines, 66 answers re-run through libpcre2 10.46 2025-08-27 (5 of them parenthetical controls), programs equal to the declared runs; default options: 0 differences
+== AND150
+PASS AND150: 4 table rows, 12 answers re-run (`&` by a callout, no-auto-possess); the symmetry sentence unqualified, the confined reading stated
+== LOOK150
+PASS LOOK150: 23 answers re-run (3 global controls); the lookaround and atomic readings stated
+== DOMAIN150
+   domain of h: point kept [], with `..` ['q']
+PASS DOMAIN150: the domain of h empty with the point, `q` with `..`; 10 answers re-run; a reported match leaves h unset where a path sets it (GENFORM-7)
+== SORT150
+PASS SORT150: SUPPORTED: only the top level splits (5 rx texts, the parts' alternation answers as the whole over a pool); reordering renumbers group 1, names stay
+== SKIPFAIL150
+PASS SKIPFAIL150: inside one literal [`cd`@5, `f`@12]; `X :: !^"" | Y` confined finds 4 (not the idiom); the parked piece says so
+== LEX150
+PASS LEX150: SUPPORTED as consistent: `A?::B` lexes `A ?: : B` under longest first; `+?::`, `??::`, `*?::` lex `::`; stated in precedence and the errors index
+== MARKS150
+PASS MARKS150: RULING-1 (3 marks, slug), RULING-2 (6 sites), RULING-4, RULING-5, RULING-7, EXAMPLES-3, EXAMPLES-4, GENFORM-7 (DOMAIN150), GENFORM-9, the skip-fail piece: present; no base line equates `::` with atomic
+== SHADOW150
+PASS SHADOW150: SUPPORTED as consistent: 3 pieces bind a family name or take it as a parameter, none uses that family's member through it; the reading stated
+== CITES150
+PASS CITES150: 4 record entries in range (2026-12-02 OWNER DISCUSSION —  .. 2026-12-02 OWNER RULING — poin, END pinned at the point-scope ruling) cited at all 13 tags
+== REVIEW150
+PASS REVIEW150: filed with 11 quoted disposition lines equal to the scratch file, 5 files in its directory, the INDEX line
+== HELD150
+PASS HELD150: NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
+== LINT150
+PASS LINT150: pred_doc_lint: checks passed 12962, failed 0
+predfix150_model: 14 checks, 0 failed

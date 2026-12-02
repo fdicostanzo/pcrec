@@ -157,7 +157,7 @@ E('parked.md',
 | `(*SKIP)` | this start and the text before the point | the point | `::` (in the language) |
 | `(*COMMIT)` | the whole search | nowhere: no match | none (parked); a colon run, reserved |
 - In Perl 6 (Raku) the colons are cuts of other rungs: `::` there fails the enclosing alternation, the `(*THEN)`
-  rung, which pcrec spells `::` for `(*SKIP)` (SUSPECTED, from knowledge, not run). Trigger for the ladder: the owner
+  rung (parked here), while pcrec's `::` is `(*SKIP)` (SUSPECTED, from knowledge, not run). Trigger for the ladder: the owner
   asks for `(*COMMIT)` or `(*PRUNE)` (parked), `(*THEN)` or "fail this alternative"; tell him the Raku difference then.
 """)
 # ---- parked.md: a new piece, the skip-fail idiom (EXAMPLES-1 + GENFORM-1, PLAN)
