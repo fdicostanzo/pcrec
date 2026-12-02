@@ -14935,3 +14935,18 @@ nested-binding-list: (1) nesting is pure sugar: inside a binding list `{...} := 
 override `*`" stays for explicitly written names only. His words, verbatim: "nested-binding-list: agree. but lower
 priority". Class: RULING (both points), LOW PRIORITY (fold when convenient; build later). `pcrec.rx`: the manager's
 reading told under a ruling (default-imports); folded with the next batch.
+
+### 2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled
+tags: core/conditions/form/optional-entry core/conditions/form/optional-edges lib/builtin/export core/modules/default-set
+Lane predfold1202b folded export-choice through nested-binding-list (merged; lints green). TOLD to the owner:
+(1) `[a = rx.digit?]` (his example) labels the whole optional, so a is never ABSENT: it holds the empty text (regex's
+`(?<a>\d?)`); absent is `[a = rx.digit]?`; in his example `math.add($a, 5)` on the empty text gives nothing, and `?:`
+covers absent parts only, so it still never holds (run by the lane). (2) An answer moved by optional-general: where h's
+group can never match S, `(h ?: S)` now never holds when h is absent (it held before): `/(?<h>\d)?x/ & (h ?: "x")`
+was WHOLE `x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL [`x`@1, `x`@3], now WHOLE `x` FAILS / SEARCHED FAILS /
+FIND-ALL [] with the warning `pcrec.test.never`; and the `!` identities `!(h ?: S)` = `(h: ~S)`, `!(h: S)` = `(h ?: ~S)`
+now hold only where the group meets S (resp. its complement); no printed run moves. SETTLED by the manager (follow from
+ruled rules): `export("_x")` selects no exportable name, the selector compile error; `?:` over an unbounded group with
+no arithmetic is the intersection case (decidable); `math`, `assert`, `json` live in `pcrec` as `rx` does
+(default-imports (a)), folded next. QUEUED for the spellings pass: how an explicit default is written inside a computed
+value (`math.add(...)`).
