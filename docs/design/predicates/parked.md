@@ -612,6 +612,7 @@ see: core/patterns/no-go-back core/patterns/lookaround/ahead
 - Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
   acting within its literal, on the literal's own alternatives (the run: the details entry). The language spelling
   `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
-  so Y still matches inside X at later starts. The name (`outside(X, Y)` a placeholder), its module and whether it
-  is native are open.
+  so Y still matches inside X at later starts: with `::` it is not expressible, and needs a stronger, unconfined
+  verb, a candidate for the reserved colon run (parked/ideas/atomic; the manager's reading). The name (`outside(X,
+  Y)` a placeholder), its module and whether it is native are open.
 modes: n/a (parked: not in the language)
