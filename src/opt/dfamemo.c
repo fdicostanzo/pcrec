@@ -17,7 +17,9 @@
  * builds. That is the whole mechanism: no per-rung clause anywhere.
  *
  * THE KEY (entry_matches), and a new input must join it. `pcrec_build_dfa`
- * (src/ir/dfa.c) reads the NFA's states and count, its six parameters, and
+ * (src/ir/dfa.c) reads the NFA's states and count (an N_CLASS's case `mark`
+ * among their fields), the NFA build's lowering record (`Nfa.look`, the
+ * [GRAPH-FORM] U2 member), its six parameters, and
  * four option fields: `encoding` (the context-set contributors), `engine` and
  * the two element budgets (`intern`'s refusals). It reads `subset_elems` as a
  * running budget, so the PRIOR value is keyed too: an identical machine
@@ -38,10 +40,54 @@
  * shape a fresh build leaves: `st` on the heap (job_cleanup frees it), every
  * per-state array in the attempt's arena, and no `tab` — the interning hash is
  * dead once construction ends (only `intern` reads it). */
+#include <limits.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
+
+/* [GRAPH-FORM] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, graph_form.md
+ * §3.1's table). Rows follow the table's order; the checker build and the
+ * priming walk join with the mechanism that builds them. */
+const PcrecBuildSite pcrec_bs_search =        /* compile.c, ENG_UNANCH */
+    { "search", BUILD_CAP_TABLE, true, false, false, NULL };
+const PcrecBuildSite pcrec_bs_attempt =       /* compile.c, ENG_ATTEMPT */
+    { "attempt", BUILD_CAP_GOTO, true, false, false, NULL };
+const PcrecBuildSite pcrec_bs_match_here =    /* build_anchored_dfa, Job.adfa */
+    { "match-here", BUILD_CAP_ANCHORED, true, false, true,
+      "the search-and-filter `_match` over the forward search" };
+const PcrecBuildSite pcrec_bs_retry =         /* build_notempty_dfa, Job.nedfa */
+    { "retry", BUILD_CAP_TABLE, true, false, false, NULL };
+const PcrecBuildSite pcrec_bs_reverse =       /* compile.c, Job.rdfa */
+    { "reverse", BUILD_CAP_TABLE, false, true, false, NULL };
+const PcrecBuildSite pcrec_bs_revend_forward = /* revend_build_marked, Job.xdfa */
+    { "revend-forward", BUILD_CAP_TABLE, true, false, true, "today's machines (endmark.md §R.5)" };
+const PcrecBuildSite pcrec_bs_revend_reverse = /* ... Job.xrdfa */
+    { "revend-reverse", BUILD_CAP_TABLE, false, true, true, "today's machines (endmark.md §R.5)" };
+const PcrecBuildSite pcrec_bs_revend_match_here = /* ... Job.xadfa */
+    { "revend-match-here", BUILD_CAP_ANCHORED, true, false, true, "today's machines (endmark.md §R.5)" };
+const PcrecBuildSite pcrec_bs_landmark =      /* lmwalk_build, Job.lmdfa */
+    { "landmark", BUILD_CAP_TABLE, false, true, true, "the POST row `machine`'s decline" };
+
+/* `pcrec_build_site_cap` (internal.h): the cap a row names, with the
+ * raise-only per-compile override where the cap has one ([LIM-2] N1),
+ * clamped rather than truncated: a caller who raised it past INT_MAX asked
+ * for "as large as this parameter can express", not for wraparound. */
+int pcrec_build_site_cap(const Ctx *cx, const PcrecBuildSite *site)
+{
+    switch (site->cap) {
+    case BUILD_CAP_TABLE:    return PCREC_MAX_DFA_STATES_TABLE;
+    case BUILD_CAP_ANCHORED: return PCREC_ANCHORED_MAX_STATES;
+    case BUILD_CAP_GOTO: {
+        unsigned long long v = cx->opt->max_dfa_states_goto
+                              ? cx->opt->max_dfa_states_goto
+                              : (unsigned long long)PCREC_MAX_DFA_STATES_GOTO;
+        return v > (unsigned long long)INT_MAX ? INT_MAX : (int)v;
+    }
+    }
+    return PCREC_MAX_DFA_STATES_TABLE;
+}
 
 struct DfaMemoEnt {
     DfaMemoEnt *next;
@@ -51,21 +97,27 @@ struct DfaMemoEnt {
     int         root, maxstates;
     bool        prune, reverse, optional;
     bool        notempty;        /* the caller's Dfa.notempty input */
+    NfaLook     look;            /* [GRAPH-FORM] U2 the build record's `look` */
     int         encoding, engine;
     uint64_t    max_subset_elems, max_auto_dfa_elems;
     long long   subset_before;
     /* the value */
     Dfa         d;               /* every pointer into the memo's arena */
     long long   subset_charge;
+    int         built_n;         /* the interned (pre-minimization) count */
 };
 
 /* True iff two NFA states are the same state, field by field (a memcmp would
- * also compare the struct's padding, which nothing initializes). */
+ * also compare the struct's padding, which nothing initializes). An N_CHK's
+ * `chk`/`side`/`pol` are not compared, by construction: an NFA holding one
+ * belongs to a build with a non-empty checker list, and such a build bypasses
+ * this memo (graph_form.md §3.2 item 6), so no two compared states are one. */
 static bool nstate_same(const NState *a, const NState *b)
 {
     return a->k == b->k && a->t1 == b->t1 && a->t2 == b->t2 &&
            a->loop == b->loop && a->exit_is_t2 == b->exit_is_t2 &&
            a->ctxfn == b->ctxfn && a->tail == b->tail && a->dist == b->dist &&
+           a->mark == b->mark &&
            memcmp(a->cls, b->cls, sizeof a->cls) == 0;
 }
 
@@ -76,7 +128,7 @@ static bool entry_matches(const DfaMemoEnt *e, const Ctx *cx, const Nfa *nfa,
 {
     if (e->nn != nfa->n || e->root != root || e->maxstates != maxstates ||
         e->prune != prune || e->reverse != reverse || e->optional != optional ||
-        e->notempty != notempty ||
+        e->notempty != notempty || e->look != nfa->look ||
         e->encoding != cx->opt->encoding || e->engine != cx->opt->engine ||
         e->max_subset_elems != cx->opt->max_subset_elems ||
         e->max_auto_dfa_elems != cx->opt->max_auto_dfa_elems ||
@@ -123,9 +175,29 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
     }
 }
 
-void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                         int maxstates, int root, bool optional)
+/* [GRAPH-FORM] U2 `PCREC_DFA_BUILD_TRACE` (graph_form.md §3.11, ruled r135
+ * (2): env-gated, writes nothing unless set, no public flag): one line per
+ * build naming its site, the interned count before minimization, the
+ * elements it charged to the subset counter (which BOTH element budgets
+ * read, the auto route's first), the minimized count, and whether the memo
+ * answered. The count pins of §3.11 read it. */
+static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
+                        int built_n, long long charged, bool hit)
 {
+    if (!getenv("PCREC_DFA_BUILD_TRACE")) return;
+    fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
+            "minimized=%d\t%s\n", site->name, built_n, charged,
+            d->overflowed ? -1 : d->n,
+            hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
+    (void)cx;
+}
+
+void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
+                         int root)
+{
+    const bool prune = site->prune, reverse = site->reverse,
+               optional = site->optional;
+    const int maxstates = pcrec_build_site_cap(cx, site);
     /* [UCP] U3 an ISLAND machine bypasses the memo, both ways: its states
      * name code-point lists the attempt's AST owns (`NState.wiv`, keyed here
      * only by pointer) and its segment tables live in the attempt's arena
@@ -134,7 +206,13 @@ void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * `(*UCP)\b\w{9000}\b`, review r4 ucpu3 EMIT-6); it pays the build
      * instead of risking a restore into freed storage. Keying and copying
      * those by content is the change that would earn the memo back. */
-    DfaMemo *m = nfa->island ? NULL : cx->dfa_memo;
+    /* [GRAPH-FORM] U2 A CHECKER-BEARING machine bypasses it too, for the
+     * island's reason (graph_form.md §3.2 item 6): its payload table, `gchk`
+     * tuples and construction-local checkers live in the attempt's arena, so
+     * a restore into a later attempt would point at freed storage. It pays
+     * the rebuild on a retry ladder; content-keyed deep copy is the later
+     * form, its trigger a measured rebuild cost on a retrying lever compile. */
+    DfaMemo *m = nfa->island || nfa->nchk ? NULL : cx->dfa_memo;
     for (const DfaMemoEnt *e = m ? m->head : NULL; e; e = e->next) {
         if (!entry_matches(e, cx, nfa, prune, reverse, maxstates, root, optional,
                            d->notempty))
@@ -143,12 +221,17 @@ void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         if (!st) pcrec_ctx_nomem(cx);
         dfa_copy(d, st, &e->d, &cx->arena);
         cx->subset_elems += e->subset_charge;
+        build_trace(cx, site, d, e->built_n, e->subset_charge, true);
         return;
     }
 
     const long long before = cx->subset_elems;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, root, optional);
-    if (d->overflowed) return;   /* not minimized, and not memoized */
+    const int built_n = d->n;
+    if (d->overflowed) {         /* not minimized, and not memoized */
+        build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
+        return;
+    }
     /* [UCP] U3 an island machine is not minimized: minimize.c builds its
      * transition labels from the byte classes only, and an island state's
      * character cells are columns it does not read (ucp_design.md §3.1
@@ -156,6 +239,7 @@ void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
+    build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
     if (!m) return;
 
     /* The entry is linked only once it is whole, so an allocation failure
@@ -170,12 +254,14 @@ void pcrec_build_min_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     e->reverse = reverse;
     e->optional = optional;
     e->notempty = d->notempty;
+    e->look = nfa->look;
     e->encoding = cx->opt->encoding;
     e->engine = cx->opt->engine;
     e->max_subset_elems = cx->opt->max_subset_elems;
     e->max_auto_dfa_elems = cx->opt->max_auto_dfa_elems;
     e->subset_before = before;
     e->subset_charge = cx->subset_elems - before;
+    e->built_n = built_n;
     DState *st = pcrec_arena_alloc(&m->arena,
                                    (size_t)(d->n ? d->n : 1) * sizeof(DState));
     dfa_copy(&e->d, st, d, &m->arena);

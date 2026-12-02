@@ -71,7 +71,7 @@ typedef struct {
     /* D164 B3 the end mark's lowering (`pcrec_build_nfa_marked`): the tail
      * `$`/`\Z` nodes and the tail they build; `in_tail` is the depth of the
      * tail build in progress, under which every new state is marked `tail`. */
-    const EolLower *lower;
+    const NfaLower *lower;
     int  in_tail;
     /* [UCP] U3 an ISLAND machine's build (`pcrec_build_nfa_island`): an
      * `A_WCLASS` is one `N_WCHAR` over its code points instead of its byte
@@ -852,7 +852,7 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
 static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
 {
     const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
-    b->nfa->erased |= pcrec_look_erased(row);
+    b->nfa->erased |= pcrec_look_erased(row, b->lower);
     return frag_single(b, N_EPS);
 }
 
@@ -873,14 +873,12 @@ static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 
 static PCREC_OWN_FRAME Frag nfa_eol(NB *b, const Ast *a)
 {
-    if (b->lower) {
-        for (int i = 0; i < b->lower->ntails; i++) {
-            if (b->lower->tails[i] != a) continue;
-            b->in_tail++;
-            Frag t = compile_ast(b, b->lower->body);
-            b->in_tail--;
-            return t;
-        }
+    for (int i = 0; i < b->lower->ntails; i++) {
+        if (b->lower->tails[i] != a) continue;
+        b->in_tail++;
+        Frag t = compile_ast(b, b->lower->body);
+        b->in_tail--;
+        return t;
     }
     return frag_single(b, N_EOL);
 }
@@ -1193,7 +1191,12 @@ static Frag compile_ast(NB *b, const Ast *a)
  * array so a second, collapsed build costs no allocation). Sets nfa->start and
  * nfa->anch_start to the pattern's own compiled start (before any unanchored
  * wrap). */
-void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
+/* The two records of a build that lowers no end-mark tail (internal.h). */
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT };
+
+void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
+                     const NfaLower *lower)
 {
     /* [OPT-4] REBUILDABLE IN PLACE. `compile.c`'s build gate measures the
      * exact machine and then, above the knee, rebuilds it collapsed into the
@@ -1203,7 +1206,9 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
     nfa->n = 0;
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
     nfa->island = false;
-    NB b = { cx, nfa, reverse, 0, collapse, NULL, 0, false };
+    nfa->look = lower->look;
+    nfa->nchk = 0;
+    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, false };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1219,12 +1224,15 @@ static const PcrecCpRange island_non_ascii = { 0x80u, 0x10FFFFu };
  * every wide class one `N_WCHAR` and every context set whole, for a pattern
  * T4 routes to the character-stepped DFA. Never collapsed: the island is the
  * engine, so its language is exact. */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse)
+void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
+                            const NfaLower *lower)
 {
     nfa->n = 0;
     nfa->erased = 0;
     nfa->island = true;
-    NB b = { cx, nfa, reverse, 0, false, NULL, 0, true };
+    nfa->look = lower->look;
+    nfa->nchk = 0;
+    NB b = { cx, nfa, reverse, 0, false, lower, 0, true };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1282,11 +1290,13 @@ const Ast *pcrec_start_anchor_of(const Ast *root)
  * mark's tails lowered, then the pair construction. Never collapsed: its
  * machines answer the end, so they are exact. */
 void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const EolLower *lower)
+                            const NfaLower *lower)
 {
     nfa->n = 0;
     nfa->erased = 0;
     nfa->island = false;
+    nfa->look = lower->look;
+    nfa->nchk = 0;
     NB b = { cx, nfa, reverse, 0, false, lower, 0, false };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
@@ -1337,6 +1347,10 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         q->ctxfn = o->ctxfn;
         q->tail = o->tail;
         q->dist = o->k == N_ACCEPT ? (uint8_t)d : 0;
+        q->mark = o->mark;     /* [GRAPH-FORM] U2 the pair is a copy of its */
+        q->side = o->side;     /* state: a zero-width N_CHK keeps d, its */
+        q->pol = o->pol;       /* class edge its mark */
+        q->chk = o->chk;
         q->t1 = t1;
         q->t2 = t2;
     }

@@ -6111,6 +6111,26 @@ static const void *dfa_select(const void *list, size_t n, size_t sz,
     ((const T *)dfa_select((list), sizeof(list) / sizeof((list)[0]),          \
                            sizeof((list)[0]), (sel), (flags)))
 
+/* The candidate of an axis list whose listed NAME is `name`, found by object
+ * rather than by position ([GRAPH-FORM] U2, graph_form.md 3.6): a reader that
+ * needs one specific candidate names it, so a row prepended to the list
+ * (`primed` ahead of AXIS D's `seeded`) cannot silently re-aim it. A name
+ * absent from the list is an internal error, never a fallback. */
+static const void *dfa_cand_named(Ctx *cx, const void *list, size_t n, size_t sz,
+                                  const char *name)
+{
+    const char *base = (const char *)list;
+    for (size_t i = 0; i < n; i++) {
+        const DfaCand *cand = (const DfaCand *)(const void *)(base + i * sz);
+        if (!strcmp(cand->name, name)) return (const void *)(base + i * sz);
+    }
+    pcrec_ctx_fail(cx, 0, "internal error: no axis candidate named '%s'", name);
+    return NULL;
+}
+#define DFA_CAND_NAMED(T, cx, list, name)                                     \
+    ((const T *)dfa_cand_named((cx), (list), sizeof(list) / sizeof((list)[0]), \
+                               sizeof((list)[0]), (name)))
+
 /* The total fallback every candidate list ends with. `dfa_select` returning
  * NULL is unreachable BECAUSE of these: a list missing one would crash the
  * walk rather than emit a machine with a hole in it. */
@@ -15030,7 +15050,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* ... and no seed table: its seed states are compile-time constants
      * (`revend_seed_state`), so the axis's `constant` object is the form. */
-    if (formw) rev.seed = &dfa_seeds[1];
+    if (formw) rev.seed = DFA_CAND_NAMED(DfaSeed, cx, dfa_seeds, "constant");
     /* The walk's front where its body is the entry: PRESENCE, which its own
      * `whole` dominates, so no pre-check is emitted ahead of it (X7). */
     if (entry && req_admit_emits(req_admit(cx)))

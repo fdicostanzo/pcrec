@@ -150,6 +150,9 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
          * because the absent `default:` above requires every kind to be
          * classified, and an unreachable kind still has a right answer. */
         case N_CSTART:
+        /* [GRAPH-FORM] U2 a checker row is an assertion too, and passing it
+         * is this file's sound direction (a wider frontier skips less). */
+        case N_CHK:
             w->asrt = true;
             if (pass) wpush(w, st->t1);
             else      w->defer[(*ndefer)++] = st->t1;

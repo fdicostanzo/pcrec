@@ -13,4 +13,4 @@ SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, &lo);'
-SAB_AFTER='    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, NULL);   /* SABOTAGE S890 */'
+SAB_AFTER='    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, &pcrec_nfa_lower_erase);   /* SABOTAGE S890 */'

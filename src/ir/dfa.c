@@ -946,7 +946,10 @@ static int eps_edge(const NState *st, int i)
     case N_EOL:
     case N_CTX:
     case N_GSTART:
-    case N_CSTART:  return i == 0 ? st->t1 : -2;
+    case N_CSTART:
+    /* [GRAPH-FORM] U2 a checker row consumes nothing: an epsilon here, and
+     * counted passable like every assertion (the over-approximation above). */
+    case N_CHK:     return i == 0 ? st->t1 : -2;
     }
     return -2;
 }
@@ -1324,6 +1327,17 @@ static void clo_walk(Clo *cl, int s)
                 if (!cl->end_ok && ctx_bit(cl->right, cl->ns_bit)) break;
                 s = st->t1;
                 continue;
+            /* [GRAPH-FORM] U2 a checker row (graph_form.md §3.4's N_CHK
+             * table). No build reaches this closure with one yet: an N_CHK
+             * is lowered only for a row hosted as checker components under
+             * a PRODUCT record, and no such row is admitted until the
+             * closure's payload and the checker builder land. Loud, never a
+             * silent pass (which would erase the condition: a superset). */
+            case N_CHK:
+                DFA_INVARIANT(cl->cx, false,
+                              "a checker node (N_CHK) reached a DFA closure "
+                              "with no checker mechanism");
+                break;
             }
             break;   /* the path ends here */
         }

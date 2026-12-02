@@ -16,5 +16,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "\\w{1,2}
 SAB_REACH_EXPECT='REACH-LOOK-HYBRID'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    b->nfa->erased |= pcrec_look_erased(row);'
+SAB_BEFORE='    b->nfa->erased |= pcrec_look_erased(row, b->lower);'
 SAB_AFTER='    /* SABOTAGE S746: the erasure is not recorded */'
