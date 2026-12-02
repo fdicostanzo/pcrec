@@ -15056,3 +15056,16 @@ and names those (the asked sketch: "line 5: A ... /c/ can never match / A requir
 (?=b) in A's first side, line 2) / /c/ begins with 'c' (line 5)"); (3) THE CHAIN OF OPERATIONS, not the compiler's
 steps ("A, an intersection of X (line 1) and Y (line 2), sequenced with B (line 4)"); points 2 and 3 a direction, the
 message wording settled at build. His words, verbatim: "source-terms-diagnostics: agree". Class: RULING (a principle).
+
+### 2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Dispositions (scratch r148_dispositions.md; filed with the review by the fix lane): FIX-NOW GENFORM-1 (the
+`(h = "0": <5)` identity qualified by the domain), EXAMPLES-1/GENFORM-4 as the manager's reading TOLD to the owner:
+the domain is over the FINAL pattern of the definition holding the condition (every `&` pattern operand, `~` and
+lookaround applied; conditions excluded), from his "applying a lookaround over a pattern to get the final pattern";
+the per-use-site variant is not taken, by binding-fixed (2026-11-23). RULING-1..3 and -5 fixed; the rest DOC/PLAN.
+ASKED: domain-context (r148 GENFORM-3): a lookbehind that reaches outside the stretch; the domain over the stretch
+alone or over any surrounding text. Run (python3 -I re, hand translation, scratch domain_context_run.py):
+`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: stretch alone (domain {}): WHOLE holds on none of `x`, `3x` / SEARCHED `a7x x`
+none / FIND-ALL `a3x a7x x` [`3x`@1]; any surrounding text (domain 0-9): WHOLE `x` / SEARCHED `x`@2 / FIND-ALL [`3x`@1,
+`x`@6, `x`@8].
