@@ -706,7 +706,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: lane/s2land s2tri_report.md (test-island row); docs/spec/limits.md §8.4¶2b; [RUN-POS-SET] (set runs add handoff/verify bytes)
 - [BACKREF-FINITE] STATE:not-started — a backreference to a FINITE group is regular: enumerate and substitute instead of the VM
   filed: 2026-11-14 Frank (agreed lean on predx_report.md §11 Q10: a general engine question, not #6)
-  status (2026-11-14): filed, unscheduled; e.g. `(\d\d)\1` or `(a|b)x\1` could leave the VM; budget by the group's finite language size; changes engine choice, so answers must stay identical
+  status (2026-12-01): unscheduled; a SECOND client (pred P-76): predicate programs default to no VM, so `/(\w)\1/` compiles only if the DFA side expands it (63 doubled ASCII letters); also serves --engine=dfa; budget = the size policy; answers must stay identical
   next: when scheduled: census corpus patterns whose every backreferenced group is finite and small; measure VM vs enumerated DFA speed; design the budget
 - [PRED-SPLIT] STATE:not-started — automatically demote an exploding predicate to a verify step; DFA keeps the rest
   filed: 2026-11-13 manager (Frank: "isolate expensive operations ... DFA for most of it but this one check is VM ... a non-manual method?"; "file away for later optimization")
