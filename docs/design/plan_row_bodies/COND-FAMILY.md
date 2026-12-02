@@ -15278,3 +15278,13 @@ at this start, `C` is still tried, no skip (so `"a" :: "c" | "ab"` answers as wi
 r150 EXAMPLES-1's attempt-wide cut goes to rejected history). CONSEQUENCE told to the owner: PCRE's commonest
 `(*SKIP)` idiom, "Y except inside X" (`X :: !^"" | Y`), is not expressible with a confined `::` (Y would match inside
 X at later starts); it stays parked, needing a stronger, unconfined verb (a candidate for the reserved colon run).
+
+### 2026-12-02 OWNER RULING — colon-lexing: agree with the three rules
+tags: core/operators/precedence core/patterns/no-go-back core/diagnostics/errors
+Asked (r150 RULING-3, GENFORM-8): (1) `?` followed by `::` lexes as the quantifier `?` then the point (a one-character
+look-ahead in the longest-first lexer; no legal program loses: nothing outside rx text begins with a single `:`, and
+inside `/…/` `(?::` stays PCRE's); (2) the extra-colon slip (`(date.month::"12")` for `(date.month: "12")`) gets no rule
+beyond the can-never-match warning, a known risk beside the dropped dot; (3) a `::` beginning an operand is a compile
+error ("nothing before the point"). His question before answering, verbatim: "So rule 1 is because our leder can't
+backtrack. Is there a legal program that could use x?:: interpreted x?: :" (answered: no, outside rx text). His words,
+verbatim: "colon-lexing: agree with three rules." Class: RULING (all three as asked).
