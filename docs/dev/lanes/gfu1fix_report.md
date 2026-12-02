@@ -111,10 +111,14 @@ NULL read).
 
 ## CLOUD RUNS
 
-Dispatched as the lane's last act on the commit carrying this report (the branch tip at hand-back), owner gfu1fix,
-name `gfu1fix-final`: kinds `test`, `mech`, `axes` (`scripts/cloudrun --owner gfu1fix --kind K --name gfu1fix-final
---ref <tip sha>`). Branches `cloud/gfu1fix/{test,mech,axes}/gfu1fix-final`; proof is `git ls-remote origin` in the
-hand-back message. Verdicts arrive as CLOUD-DONE through queuewatch. Note: `tests/ci/cloud_mech_shards.tsv` does not list
-the U1 rows (S3683-S3689) or S3718/S3719, nor several older rows (the population check
-`tests/ci/cloud_mech_check.sh` already reports DROPPED ids on main's table), and it still lists the retired S1640; if
-the cloud mech kind reads that table strictly, its verdict will name those, not a detection miss.
+- First dispatch, on `e2c192036`, owner gfu1fix: kinds `test`, `mech`, `axes`, branches
+  `cloud/gfu1fix/{test,mech,axes}/gfu1fix-final`. The test and axes runs stand. The mech run is superseded, because
+  that commit's `tests/ci/cloud_mech_shards.tsv` lacked S3683-S3689 and S3718/S3719 and still listed the retired S1640.
+- The mech shard table was regenerated (`make cloud-reweight KIND=mech`, from the committed `measured_mech.tsv`):
+  `cloud_mech_check.sh` PASS, 90 shards holding the 1,449 sabotage ids exactly once. `make cloud-check`: 16 passed and
+  1 failed. The failure is kind axes' population check: DROPPED plan jobs and passes for the memfn `span-vector` kit row.
+  It is not this lane's: `cloud_axes_shards.tsv` is byte-identical to U1's base `139ec8a97` (neither U1 nor this
+  fix-up touches it). The already-dispatched axes run may read that.
+- Mech re-dispatched on the commit carrying this text, owner main, name `gfu1fix-mech`, branch
+  `cloud/main/mech/gfu1fix-mech`. Proof is `git ls-remote origin` in the hand-back message. Verdict as CLOUD-DONE via
+  queuewatch.
