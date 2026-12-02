@@ -811,8 +811,9 @@ history:
 - 2026-11-19 (lane preddoc4): `anything & NOT X` written `anything & !X` (the complement is `!`; review r59 NEGATION).
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 
-## lib/sets/between — range
-formerly: ?.between (2026-12-01, range-function: `range(lo, hi, step)`)
+## lib/sets/range — range
+was: lib/sets/between (2026-12-01, review r141 C21: the old tag spelled a dropped name; `range` replaced `between`)
+formerly: ?.between (2026-12-01, number-or-text-literal and dotdot-is-sequence: `range(lo, hi, step)`)
 slugs:
 rulings:
 - 2026-11-15 "for numbers there was a critic complaining that \d\d & between(1,12) would only match 10-12 and i said yes, that is correct because the \d\d means two digits." (record: "2026-11-14 RULINGS on rev 3's contradictions")
@@ -829,8 +830,11 @@ history:
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-23 (lane predfix84, review r84 D6; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): a clause: its arguments are values compared, not placed, so no labels pass on (an exemption of lib/convention/argument-labels, said in the piece as the convention's "unless its piece says otherwise" asks).
 - 2026-12-01 (lane predfix141, review r141 C6): the line "Its bounds may be tuples (dictionary order, every component read)", kept from `between`, dropped: dotdot-is-sequence limits `range` to positive integers and each argument is ONE string value.
+- 2026-12-01 (lane predfix141, review r141 C21, the manager's DOC ruling): retagged (the old tag spelled a dropped name; the `was:` line above); every reference in the three base/details pairs moved with it; the record keeps the old tag, a previous tag.
+- 2026-12-01 (lane predfix141, review r141 C21): the `formerly:` line cited `range-function`, a slug the record does not have; now number-or-text-literal and dotdot-is-sequence.
 
-## lib/sets/prefix-in — left, right, slice
+## lib/sets/left — left, right, slice
+was: lib/sets/prefix-in (2026-12-01, review r141 C21: the old tag spelled a dropped name; `left`, `right`, `slice` replaced `prefix_in`, `suffix_in`, `slice_in`)
 formerly: ?.prefix_in (2026-12-01, naming-pass: the filter is bare, `left`; `suffix_in`, `slice_in` likewise `right`, `slice`)
 slugs:
 rulings:
@@ -845,6 +849,7 @@ history:
 - 2026-11-15 (rev 15): `left/right/mid` with a body; 2026-11-18 (rev 27.1): renamed.
 - 2026-11-19 (lane preddoc3c): converted.
 - 2026-11-23 (lane predfix84, review r84 A5; record "2026-11-23 MANAGER — review r84 (predspot1122): the dispositions, ruled with the 2026-11-23 rulings in hand; no owner words"): statement until then: "`prefix_in(n, S)` accepts a text whose first n characters are a member of S: `/${S & /(?s:.){${n}}/}(?s:.*)/`." Now the body writes the list on S, `[(=) = S]`; needs gains lib/convention/argument-labels; a bullet and the line "S's labels, through the call". The printed line `prefix_in(2, /abc|xy/)` stands (the list moves no match).
+- 2026-12-01 (lane predfix141, review r141 C21, the manager's DOC ruling): retagged (the old tag spelled a dropped name; the `was:` line above); every reference in the three base/details pairs moved with it; the record keeps the old tag, a previous tag.
 
 ## lib/counting/some — some
 formerly: ?.some (2026-12-01, counting-family-home: `some` in `pcrec`; `none` dropped, written `!some`)
@@ -923,11 +928,12 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "`count(c)` is the number of settings in the array of c's label that meet c, a canonical numeral for the comparisons; it is refused only over the budget, naming `occurs`.".
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
 
-## lib/counting/occurs — exactly, at_least, at_most
+## lib/counting/exactly — exactly, at_least, at_most
+was: lib/counting/occurs (2026-12-01, review r141 C21: the old tag spelled a dropped name; the `occurs` module dropped; `exactly`, `at_least`, `at_most`)
 formerly: occurs.exactly (2026-12-01, counting-family-home: the family lives in `pcrec`, `exactly`, `at_least`, `at_most`)
 slugs:
 rulings:
-- 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `occurs` reads the ARRAY OF SETTINGS (the record entry names lib/counting/occurs among the revised pieces)
+- 2026-11-21 "they chose to use the same labels and therefore that has to have a meaning. for simplicity, and due to the fact that the other interpretations can be otherwise spelled, i think option "a"" (record: "2026-11-21 OWNER RULING — array-vs-passes: a"); `occurs` reads the ARRAY OF SETTINGS (the record entry names lib/counting/exactly among the revised pieces)
 - 2026-11-14 "more obscure but valuable" (record: "2026-11-14 RULING — counting occurrences")
 - 2026-11-22 "array-in-piece: if it was written A & /B-defintion/ then the some(h) would see the h from A. but because B is bound first, its internal references refer only to what can be seen at that point." (record: "2026-11-22 OWNER RULING — array-in-piece: b (a group question inside a bound piece reads only what that piece can see)")
 - 2026-11-25 "array-argument: yes including every" (record: "2026-11-25 OWNER RULING — array-argument: "yes including every"")
@@ -950,6 +956,7 @@ history:
 - 2026-11-22 (lane predfix77, R-1): array-in-piece folded where the piece states the array (those visible in the definition the question is written in, a bound piece's own); status date 2026-11-21 to 2026-11-22.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): restated by the rulings named in its rulings field. The statement until then, verbatim: "The `occurs` module counts the settings of a label meeting a condition: `exactly(n, c)`, `at_least(n, c)`, `at_most(n, c)`, `none(c)`.".
 - 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): item 17 settings-natives, DOC: the `count` equivalence and its budget note (one sentence); kept native.
+- 2026-12-01 (lane predfix141, review r141 C21, the manager's DOC ruling): retagged (the old tag spelled a dropped name; the `was:` line above); every reference in the three base/details pairs moved with it; the record keeps the old tag, a previous tag.
 
 ## lib/counting/every — every
 was: lib/counting/every-pass (2026-11-27, array-argument named it `every`, a question over settings)
@@ -1001,7 +1008,7 @@ readings:
 - built for an rx `enumerate` accepts, under construction otherwise (construction-line, core/values/functions): `left(/foobar|bazqux/, 2)` = `fo|ba` — SUPPORTED (preddoc3c PART LF).
 - string-level manipulation of any rx (`left(/\d+/, 2)`) is parked/ideas/string-level-rx.
 - its order is enumerate's, a class ascending, nothing sorted by length: `left(/\d{1,2}?/, 2)` equals `\d{1,2}?` itself (lane predloop's reading of class-positions, re-run under quantified-order) — SUPPORTED (predasc EXleft: 0 / 0 / 0 of 3,906 against `\d{1,2}?`; its results sorted longest first differ, 0 / 3,104 / 3,616; the line unchanged; sabotage s14 caught).
-- its kin `right` and `mid`: the owner's question "What about string operators like left, right, mid?" (record bullet STRING OPERATIONS, 2026-11-13) and the draft R.1.16 T9's "and kin" name them; neither is defined; their FILTER names are rejected under lib/sets/prefix-in — named, not defined (no piece of their own: they would be pieces of this kind once one is wanted).
+- its kin `right` and `mid`: the owner's question "What about string operators like left, right, mid?" (record bullet STRING OPERATIONS, 2026-11-13) and the draft R.1.16 T9's "and kin" name them; neither is defined; their FILTER names are rejected under lib/sets/left — named, not defined (no piece of their own: they would be pieces of this kind once one is wanted).
 evidence: preddoc3c PART LF; the draft R.1.16 T9; predloop (superseded by predasc: predloop's model asserts the retired descending order and is red at the tip by design) EXleft; predasc EXleft.
 history:
 - 2026-11-18: match-is-rx; construction-line.
@@ -1009,7 +1016,8 @@ history:
 - 2026-11-19 (lane predloop): the order bullet and its example added (class-positions).
 - 2026-11-19 (lane predasc): quantified-order. Bullet before: "Its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` keeps `\d{1,2}?`'s own answers (a reading, run)." Reading before, verbatim: "its order is enumerate's, a class descending, nothing sorted by length: `left(/\d{1,2}?/, 2)` equals `\d{1,2}?` itself (this lane's reading of class-positions) — SUPPORTED (predloop EXleft: 0 / 0 / 0 of 3,906 against `\d{1,2}?`; its results sorted longest first differ, 0 / 3,104 / 3,616; sabotage s14 caught)."
 
-## lib/strings/strlen — length_of
+## lib/strings/length-of — length_of
+was: lib/strings/strlen (2026-12-01, review r141 C21: the old tag spelled a dropped name; `length_of` replaced `strlen`)
 formerly: ?.strlen (2026-12-01, naming-pass: a value is `_of`, `length_of`)
 slugs:
 rulings:
@@ -1023,6 +1031,7 @@ evidence: preddoc3c PART SL.
 history:
 - 2026-11-18: his `length($y)`; rev 28.1: written `strlen($y)` (the draft's A26).
 - 2026-11-19 (lane preddoc3c): converted.
+- 2026-12-01 (lane predfix141, review r141 C21, the manager's DOC ruling): retagged (the old tag spelled a dropped name; the `was:` line above); every reference in the three base/details pairs moved with it; the record keeps the old tag, a previous tag.
 
 ## lib/strings/upper-start — upper_start
 formerly: ?.upperStart (2026-12-01, naming-pass: snake_case, `upper_start`)

@@ -23,7 +23,7 @@ Source: the ideas file item 2 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### A default that is a set of several strings   [parked/ideas/default-set]   parked 2026-11-19
-A default written `some(...)` (or an every-value form): a missing field means any of these, or does not matter.
+A default written `some(…)` (or an every-value form): a missing field means any of these, or does not matter.
 - `all` is retired (lib/counting/some); a one-string default and the optional entry `?:` are the author's
   controls on an absent label today (core/conditions/defaults, core/conditions/form/optional-entry).
 Trigger: a problem where a missing field means "any of these" or "does not matter" and the explicit alternative (`|
@@ -141,7 +141,7 @@ Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### Capability opt-ins declared in the source   [parked/ideas/capability-optins]   parked 2026-11-19
-Opt-ins declared in the source (`options.on(...)`, a placeholder) for capabilities outside plain regex.
+Opt-ins declared in the source (`options.on(…)`, a placeholder) for capabilities outside plain regex.
 Trigger: the atomic discussion (item 19), or the first build step that has to say how an opt-in is given.
 Source: the ideas file item 20 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
@@ -208,7 +208,7 @@ see: core/operators/bindings/label-variables
 modes: n/a (parked: not in the language)
 
 ### An empty argument position   [parked/ideas/empty-argument]   parked 2026-11-23
-A call that leaves a position empty, `row(,"level", ..)`, in place of passing every argument.
+A call that leaves a position empty, `row(,"level", …)`, in place of passing every argument.
 Trigger: the first macro whose callers mostly leave one position unused.
 Source: his words on label-parameter-omitted, "if we choose to allow that" (the details entry).
 see: core/operators/bindings/label-omitted core/operators/bindings/call-forms core/operators/bindings/unspecified
@@ -283,7 +283,7 @@ see: core/operators/bindings/call-forms core/modules/binding-list core/values/tu
 modes: n/a (parked: not in the language)
 
 ### An explicit product of arrays   [parked/ideas/cartesian]   parked 2026-11-19
-`cartesian(xx, yy, ...)` (a placeholder): an explicit product of arrays.
+`cartesian(xx, yy, …)` (a placeholder): an explicit product of arrays.
 Trigger: the next revision's hole-position table (it must say which positions take an implicit product), or the first
   library needing a product of parts. Half met: the lift (core/arrays/lift) is the implicit product of every
   operation's operands; which hole positions take one is still the table's.
@@ -405,7 +405,7 @@ modes: n/a (parked: not in the language)
 
 ### Unqualified labels after a binding defined above   [parked/ideas/unqualified-after-definition]   parked 2026-11-22
 A binding defined above in the same program (`isodate := ...`) would let its later uses refer to its labels without qualification; parked by the owner himself.
-Trigger: his taking it up, or the idiom `isodate & (isodate.year: ..)` proving too heavy in the worked examples.
+Trigger: his taking it up, or the idiom `isodate & (isodate.year: …)` proving too heavy in the worked examples.
 Source: the record, the label-reference ruling entry (his words in the details entry).
 see: core/labels/paths/label-reference
 modes: n/a (parked: not in the language)
