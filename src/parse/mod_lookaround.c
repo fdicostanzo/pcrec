@@ -474,8 +474,8 @@ void pcrec_lookaround_fix_widths(Ctx *cx, Ast *a, bool recurses)
     }
     a->u.look.widths = w;
     /* [UTF-VALID] the deferred raise, through the node's row's CHARACTERS
-     * column ([GRAPH-FORM] U1: one column, two timings). */
-    pcrec_lb_raise(cx, pcrec_look_reach_chars(a));
+     * column (one column, two timings, graph_form.md §2.1). */
+    pcrec_lb_raise(cx, pcrec_look_reach_chars(cx, a));
 }
 
 /* ONE group port for all six lookaround registry rows (three lookaheads,

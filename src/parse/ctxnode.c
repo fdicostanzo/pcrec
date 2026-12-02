@@ -22,9 +22,10 @@
  * THE TABLE (§0.1's rule): an ordered first-match list of rows, each a name,
  * a deny flag, a one-line predicate and its test, walked by `pcrec_look_lower`
  * (`PCREC_FIRST_ROW`); a denied or non-applying row is transparent and the
- * last row is always true. Since [GRAPH-FORM] U1 each row also carries its
- * ACTION (every row builds its node, the fallback's A_LOOK included) and its
- * per-host columns (graph_form.md §2.1). `--list-axes`' `ctx-node` rows are a plain read of it
+ * last row is always true. Each row also carries its ACTION (every row
+ * builds its node, the fallback's A_LOOK included) and its per-host columns
+ * (graph_form.md §2.1); a node's row is read back only through
+ * `pcrec_look_row_of`. `--list-axes`' `ctx-node` rows are a plain read of it
  * (src/dump/axes_dump.c).
  *
  * THE BYTE-EXPRESSIBILITY CONJUNCT IS U2's, NOT THE DESIGN'S LANGUAGE ROW.
@@ -116,9 +117,8 @@ static bool t3_always(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
     return true;
 }
 
-/* [GRAPH-FORM] U1 (graph_form.md §2.1): the table with today's two rows
- * admitting and `end-mark`/`product` present as rows NOTHING ADMITS yet
- * (`applies` NULL: U4, U2/U3 give them their tests). The last row always
+/* [GRAPH-FORM] (graph_form.md §2.1): today's two rows; `product` (U2) and
+ * `end-mark` (U4) join with the units that admit them. The last row always
  * applies. ENGM_* spelled out: the registry's `ANY_ENGINE`/`VM_ONLY` are
  * registry.c's own. The `lookaround` row's mask is THE ONE SOURCE of the
  * lookaround's VM_ONLY decision (the engine verdict's `look-row`, §2.3);
@@ -131,12 +131,6 @@ const PcrecLookRow pcrec_look_rows[] = {
       "(ucp_design.md §2.3)",
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
       ENGM_DFA | ENGM_VM, LOOK_REACH_ONE },
-    { "end-mark", 0, NULL, NULL,
-      LOOK_BUILD_LOOK, LOOK_DFA_ENDMARK, LOOK_VM_ENDMARK,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_NONE },
-    { "product", 0, NULL, NULL,
-      LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_CWMAX },
     { "lookaround", 0,
       "always (fallback) — today's A_LOOK lowering: a VM sub-match",
       t3_always, LOOK_BUILD_LOOK, LOOK_DFA_NONE, LOOK_VM_INLINE,
@@ -145,21 +139,17 @@ const PcrecLookRow pcrec_look_rows[] = {
 const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_rows[0]);
 
 /* The CHARACTERS reach column of row `r` for a lookaround of direction
- * `behind` over `body` with width table `w[0..nbr)`: what `pcrec_lb_raise`
+ * `behind` with width table `w[0..nbr)`: what `pcrec_lb_raise`
  * takes (PCRE2's `max_lookbehind`, per assertion, never summed through
  * nesting, utf_valid_design.md §1.4). A lookahead reaches 0 characters
  * before; a pending width table (NULL) reaches 0 until its deferred raise. */
-static int look_reach(const PcrecLookRow *r, bool behind, const Ast *body,
-                      const LookWidth *w, int nbr)
+static int look_reach(const PcrecLookRow *r, bool behind, const LookWidth *w,
+                      int nbr)
 {
     if (!behind) return 0;
     switch (r->reach) {
     case LOOK_REACH_ONE:
         return 1;
-    case LOOK_REACH_NONE:
-        return 0;
-    case LOOK_REACH_CWMAX:
-        return (int)pcrec_cwmax(body);
     case LOOK_REACH_WIDTHS: {
         int hi = 0;
         for (int i = 0; w && i < nbr; i++)
@@ -170,22 +160,31 @@ static int look_reach(const PcrecLookRow *r, bool behind, const Ast *body,
     return 0;   /* unreachable under -Wswitch (make strict) */
 }
 
+/* `pcrec_look_row_of` (internal.h): the lowering row recorded on an A_LOOK,
+ * the ONE read of the field; the first reader in pass order (the reach raise,
+ * then engine selection) fails loudly on a skipped writer or a non-lookaround. */
+const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a)
+{
+    if (a->k != A_LOOK || !a->u.look.row)
+        pcrec_ctx_fail(cx, 0, "internal error: a lookaround's lowering row was "
+                       "read from a node that has none");
+    return a->u.look.row;
+}
+
 /* `pcrec_look_reach_chars` (internal.h): the column read through the node's
  * own row, at whichever timing has the width (the port, or
  * `pcrec_lookaround_fix_widths` after the call graph). */
-int pcrec_look_reach_chars(const Ast *look)
+int pcrec_look_reach_chars(Ctx *cx, const Ast *look)
 {
-    return look_reach(look->u.look.row, look->u.look.behind, look->l,
+    return look_reach(pcrec_look_row_of(cx, look), look->u.look.behind,
                       look->u.look.widths, look->u.look.nbranch);
 }
 
-/* Does row `r` admit `body` under `cx`: a row nothing admits yet never does,
- * a denied row is TRANSPARENT (the walk continues past it), else its test,
- * which fills `ev`. */
+/* Does row `r` admit `body` under `cx`: a denied row is TRANSPARENT (the walk
+ * continues past it), else its test, which fills `ev`. */
 static bool look_row_admits(Ctx *cx, const PcrecLookRow *r, const Ast *body,
                             PcrecLookEvidence *ev)
 {
-    if (!r->applies) return false;
     if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;
     return r->applies(cx, body, ev);
 }
@@ -199,7 +198,7 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
                            const PcrecLookEvidence *ev)
 {
     Ast *cn = pcrec_ast_ctx(cx, ev->set.iv, ev->set.n, look_fn(in->behind, in->neg));
-    pcrec_lb_raise(cx, look_reach(r, in->behind, in->body, in->widths, in->nbranch));
+    pcrec_lb_raise(cx, look_reach(r, in->behind, in->widths, in->nbranch));
     if (!in->atomic) {
         Ast *w = pcrec_ast_node(cx, A_LOOK);
         w->l = in->body;
@@ -230,7 +229,7 @@ static Ast *look_build_look(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *i
     a->u.look.widths  = in->widths;
     a->u.look.nbranch = in->nbranch;
     a->u.look.row     = r;
-    pcrec_lb_raise(cx, pcrec_look_reach_chars(a));
+    pcrec_lb_raise(cx, pcrec_look_reach_chars(cx, a));
     pcrec_ast_stamp(a, in->rw, in->at);
     return a;
 }

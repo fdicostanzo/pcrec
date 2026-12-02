@@ -842,22 +842,16 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
-/* [GRAPH-FORM] U1 a lookaround's lowering, read off the node's LOWERING ROW
- * (graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
+/* A lookaround's lowering, read off the node's LOWERING ROW ([GRAPH-FORM],
+ * graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
  * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
- * number is tested and nothing is re-decided here. A node with no row is a
- * skipped writer, and a row whose DFA host is a checker has no machine before
- * U2: both are loud internal errors, never a silent superset. A leaf, marked
- * for the mark's second use (kept out of the dispatcher's frame). */
+ * number is tested and nothing is re-decided here. The row comes through
+ * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
+ * selection read it first). A leaf, marked for the mark's second use (kept
+ * out of the dispatcher's frame). */
 static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
 {
-    const PcrecLookRow *row = a->u.look.row;
-    if (!row)
-        pcrec_ctx_fail(b->cx, 0, "internal error: a lookaround reached the machine "
-                       "builder with no lowering row");
-    if (row->dfa_host == LOOK_DFA_CHECKER)
-        pcrec_ctx_fail(b->cx, 0, "internal error: a lookaround whose DFA host is a "
-                       "checker reached a build with no checker");
+    const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
     b->nfa->erased |= pcrec_look_erased(row);
     return frag_single(b, N_EPS);
 }
@@ -1047,7 +1041,7 @@ static Frag compile_ast(NB *b, const Ast *a)
      * recognizer — is chartered as `[ENG-LOOK]` and is not this arm.
      * Reversal is identity for the same trivial reason `\K`'s is: an epsilon
      * has nothing to reverse. */
-    case A_LOOK:   return nfa_look(b, a);   /* [GRAPH-FORM] U1: its LOWERING row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
+    case A_LOOK:   return nfa_look(b, a);   /* its LOWERING row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
     case A_CAT: return nfa_cat(b, a);
     case A_ALT: return nfa_alt(b, a);
     case A_REP: return nfa_rep(b, a);
@@ -1567,8 +1561,8 @@ bool pcrec_nfa_has_bot(const Nfa *nfa)
         /* [DD-11.5] a context row that reads "no previous character"
          * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
          * node for this file's reason: the reverse machine would need it
-         * at its termination boundary. The per-node test is the one
-         * selection's AST walks share (`pcrec_bot_node`). */
+         * at its termination boundary. The per-node test is the one the
+         * AST's start-anchor walk shares (`pcrec_bot_node`). */
         if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,
                            nfa->st[i].ctxfn))
             return true;

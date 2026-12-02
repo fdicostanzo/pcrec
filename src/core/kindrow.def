@@ -38,8 +38,7 @@
  *
  * ERASE is the `NFA_ERASED_*` bit the prefilter lowering (src/ir/nfa.c)
  * records when it lowers this kind to something WIDER than its language,
- * 0 where the lowering is exact or where a per-node row decides it
- * (A_LOOK: its lowering row, `pcrec_look_erased`). A kind the lowering never meets
+ * 0 where the lowering is exact. A kind the lowering never meets
  * (a backreference, a variable: the engine selector declines the prefilter
  * first) writes 0, and nothing reads it.
  *
@@ -89,10 +88,11 @@ KIND_ROW(A_CAP,     OWN,  TRANSPARENT, NONE,   0, BODY)
 /* lowered transparently: the cut is erased, a superset (nfa.c's arm) */
 KIND_ROW(A_ATOMIC,  OWN,  TRANSPARENT, NONE,   NFA_ERASED_ATOMIC, BODY)
 KIND_ROW(A_BREF,    ANY,  OPAQUE,      REFS,   0, NO)
-/* ERASE 0: the lowering ROW decides, per node ([GRAPH-FORM] U1: nfa.c's
- * arm records `pcrec_look_erased(u.look.row)`, a superset where the row's DFA
- * host is not a checker); no reader asks this cell for A_LOOK */
-KIND_ROW(A_LOOK,    ZERO, GATE,        NONE,   0, BODY)
+/* lowered to epsilon, body and all: the filter is erased, a superset. No
+ * reader asks this ERASE cell for A_LOOK (nfa.c's arm records its lowering
+ * row's derived erase, `pcrec_look_erased`); it is kept as the SOUND default
+ * for a reader that would, never 0 (review r143 F5) */
+KIND_ROW(A_LOOK,    ZERO, GATE,        NONE,   NFA_ERASED_LOOK, BODY)
 KIND_ROW(A_CALL,    OWN,  OPAQUE,      TARGET, 0, NO)
 KIND_ROW(A_VAR,     ANY,  OPAQUE,      NONE,   0, NO)
 KIND_ROW(A_WCLASS,  OWN,  TRANSPARENT, NONE,   0, NO)

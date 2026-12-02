@@ -1606,9 +1606,9 @@ static inline bool ctxfn_reads_absent_prev(uint16_t fn)
 /* Is a node a BOT-family node, the routing's own per-node predicate: `\G`
  * (`gstart`), or a context (`ctx`) whose truth function reads "no previous
  * character" (`^`, `\A`, `(?m)^`)? ONE predicate, asked by two walks: the
- * NFA's (`pcrec_nfa_has_bot`, routing to ENG_ATTEMPT) and the AST's at
- * selection (`pcrec_start_anchor_of`; [GRAPH-FORM]'s `attempt-look` row,
- * src/opt/select_engine.c), so "has a start anchor" has one definition. */
+ * NFA's (`pcrec_nfa_has_bot`, routing to ENG_ATTEMPT) and the AST's
+ * (`start_anchor_visit`, src/ir/nfa.c, behind `pcrec_start_anchor_of`), so
+ * "has a start anchor" has one definition. */
 static inline bool pcrec_bot_node(bool gstart, bool ctx, uint16_t fn)
 {
     return gstart || (ctx && ctxfn_reads_absent_prev(fn));
@@ -1679,6 +1679,10 @@ struct Ast {
      * from "the first DFA-excluding node's ROW" — so a mask alone would have
      * needed a second stamp beside it anyway. `pcrec_ast_engines()` below is
      * the one reader, and it is the only thing that may interpret this field.
+     * FOR AN A_LOOK the stamp carries the NAME and OFFSET only: its engines
+     * are its lowering row's mask (read by the `look-row` row,
+     * src/opt/select_engine.c), and an unstamped A_LOOK is a loud internal
+     * error at the engine verdict, not a node claiming both engines.
      *
      * NULL MEANS ANY_ENGINE, which is D67 contract note 2's requirement that a
      * FORGOTTEN STAMP FAIL IN THE UNSOUND DIRECTION: the arena zeroes, so a
@@ -2071,14 +2075,16 @@ struct Ast {
              * lookaround and a conditionally-valid field is a field a later
              * reader gets wrong. */
             size_t      at;
-            /* [GRAPH-FORM] U1 THE LOWERING ROW that built this node
+            /* [GRAPH-FORM] THE LOWERING ROW that built this node
              * (`pcrec_look_rows`, src/parse/ctxnode.c; graph_form.md §2.1):
              * WRITTEN by the row's own action for every A_LOOK it builds,
-             * READ through the row's columns only (the machine builder's
-             * erase, `pcrec_look_erased`; the engine verdict's `look-row`;
-             * the CHARACTERS reach, `pcrec_look_reach_chars`), never by its
-             * position in the table. NULL reaching the machine builder is a
-             * loud internal error there (the writer was skipped). */
+             * READ ONLY through `pcrec_look_row_of` and then by its columns
+             * (the CHARACTERS reach, `pcrec_look_reach_chars`; the engine
+             * verdict's `look-row`; the machine builder's erase,
+             * `pcrec_look_erased`), never by its position in the table. A
+             * POINTER to the row, not the design's index + 1: NULL is the
+             * arena's UNDECIDED all the same, and the accessor fails loudly on
+             * it at the first reader in pass order (the reach raise). */
             const struct PcrecLookRow *row;
         } look;
 
@@ -5441,31 +5447,27 @@ Ast *pcrec_ast_ctx(Ctx *cx, const PcrecCpRange *iv, int n, uint16_t fn);
  * CTXFN_SUBJECT_END) as the context node: no set, spelled as an anchor. */
 Ast *pcrec_ast_pin(Ctx *cx, uint16_t fn);
 
-/* [GRAPH-FORM] U1 THE ONE LOWERING TABLE of a lookaround (src/parse/ctxnode.c;
+/* [GRAPH-FORM] THE ONE LOWERING TABLE of a lookaround (src/parse/ctxnode.c;
  * docs/design/graph_form.md §2.1, widened from [UCP] U2's T3): ordered
  * first-match rows, walked by `PCREC_FIRST_ROW`; each row is DATA (name, deny
  * flag, one-line predicate, its test) plus its ACTION record (what it builds)
- * and its per-host columns, read by name through the node's `u.look.row`,
- * never by position. A row whose `applies` is NULL is a row NOTHING ADMITS
- * yet (its unit has not landed: `end-mark` U4, `product` U2/U3); the walk
- * passes it and `--list-axes` does not list it. */
+ * and its per-host columns, read off a built node through
+ * `pcrec_look_row_of`, never by position. Rows `ctx-node` and `lookaround`;
+ * `product` (U2) and `end-mark` (U4) join with the units that admit them,
+ * with their host and reach values. */
 typedef enum {
     LOOK_BUILD_CTX,     /* replaces the lookaround with an A_CTX */
     LOOK_BUILD_LOOK     /* builds the A_LOOK, stamped and carrying its row */
 } PcrecLookAct;
-/* What runs the node on the DFA. A build ERASES the node (an epsilon, a
- * superset, `NFA_ERASED_LOOK`) unless its host is a checker: the erase is
- * DERIVED from this column (`pcrec_look_erased`), never declared. */
+/* What runs the node on the DFA. The erase a build records is DERIVED from
+ * this column (`pcrec_look_erased`), never declared. */
 typedef enum {
     LOOK_DFA_CTX,       /* the A_CTX the row builds */
-    LOOK_DFA_ENDMARK,   /* the product's path-final case (U4) */
-    LOOK_DFA_CHECKER,   /* checker components (U2) */
     LOOK_DFA_NONE       /* excluded: the DFA erases it */
 } PcrecLookDfaHost;
 /* What runs the node on the VM. */
 typedef enum {
     LOOK_VM_CTX,        /* the A_CTX the row builds */
-    LOOK_VM_ENDMARK,    /* E1's A_ENDMARK rewrite (U4) */
     LOOK_VM_INLINE      /* `vm_look`/`vm_look_behind`, today's inline code */
 } PcrecLookVmHost;
 /* The CHARACTERS reach before the position (PCRE2's `max_lookbehind`, the
@@ -5473,8 +5475,6 @@ typedef enum {
  * columns land with their first readers (U2). */
 typedef enum {
     LOOK_REACH_ONE,     /* one character (a lookbehind) */
-    LOOK_REACH_NONE,    /* none */
-    LOOK_REACH_CWMAX,   /* `pcrec_cwmax` of the body (a lookbehind) */
     LOOK_REACH_WIDTHS   /* the widest branch of the width table, 0 pending */
 } PcrecLookReach;
 /* What a row's test fills when it admits: the context node's set. */
@@ -5509,13 +5509,23 @@ extern const int pcrec_look_nrows;
 /* The node the first admitting, undenied row builds for the lookaround `in`
  * (an A_CTX, or the A_LOOK carrying its row). */
 Ast *pcrec_look_lower(Ctx *cx, const PcrecLookIn *in);
+/* The lowering row an A_LOOK records, the ONE read of its `row` field; a loud
+ * internal error on a node with none (a skipped writer) or on a non-A_LOOK. */
+const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a);
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
-int pcrec_look_reach_chars(const Ast *look);
-/* The erase bit a build records for a node lowered by `row`:
- * `NFA_ERASED_LOOK` unless the row's DFA host is a checker. */
+int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
+/* The erase bit a build records for a node lowered by `row`, from its DFA-host
+ * column: every host before U2 lowers the node to an epsilon, a superset,
+ * so `NFA_ERASED_LOOK`; U2's checker host is the one that will not. No
+ * `default:`, so the new host is a -Wswitch decision (mrl.c:18-24's rule). */
 static inline unsigned pcrec_look_erased(const PcrecLookRow *row)
 {
-    return row->dfa_host == LOOK_DFA_CHECKER ? 0u : NFA_ERASED_LOOK;
+    switch (row->dfa_host) {
+    case LOOK_DFA_CTX:
+    case LOOK_DFA_NONE:
+        return NFA_ERASED_LOOK;
+    }
+    return NFA_ERASED_LOOK;
 }
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.
  *
@@ -6067,7 +6077,9 @@ struct RegRow {
 
 /* [M6.4.2 / SR-8] The engines mask a node contributes to the pattern-wide AND.
  * ONE reader of `Ast.reg`, so "an unstamped node claims both engines" is
- * written once rather than at every consultation site. */
+ * written once rather than at every consultation site. Not asked for an
+ * A_LOOK: its engines are its lowering row's mask (the engine verdict's
+ * `look-row`, src/opt/select_engine.c); its stamp names it. */
 static inline unsigned pcrec_ast_engines(const Ast *a)
 {
     return a->reg ? a->reg->engines : (ENGM_DFA | ENGM_VM);
