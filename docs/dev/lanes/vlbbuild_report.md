@@ -126,7 +126,7 @@ lbsweep); one flagged mover, judged predicted (STATE item 1); no slowdown.
 | 10 (b) | `run_growth.py --doubling --doubling-only vlb2` | 24 points, 0 REPORT, 0 FAIL; every step x1.4-x2.0 except `manylbrev.G` x2.91 / x3.50 at 0.06 / 0.22 s (under the 0.25 s floor; the call graph's eligibility term, K164). Doubling chain 0.020 -> 0.147 s at 500 -> 4000; the bidirectional chain (the nontrivial component) 0.003 -> 0.018 s, linear under the saturation shortcut |
 | lbsweep | `make test-recursion-lbsweep` | 1,406 patterns, 20,108 cells, all agree; pcrec_refuses 0, both_refuse 492, pcrec_only 0 |
 | strict | `make strict` | clean |
-| make test | box lock | PENDING-MT |
+| make test | boxqueue `5-vlbbuild-maketest` | GREEN at 2490c26d1: RUN-STAMP tree=2490c26d1 (clean) sections=87/87 duration=6114s; 0 `*** [...test-X] Error` lines; corpus 117,873 cases passed, 0 failed (the first run at 9a262f154 was red in six sections, triaged in the R-2 section) |
 
 **Describe path (§6.2.4, gate 10 (c)); the cost the brief asked for.** `--count-groups`
 used to stop after parse; it now runs to `pcrec_postresolve`, so it pays the call
