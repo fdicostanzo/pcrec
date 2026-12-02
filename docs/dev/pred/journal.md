@@ -1645,3 +1645,9 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
 - 2026-12-01 main assigned r141; launched coordinator crit-predfold1201 (opus, design mode) on lane/pred-rev28 at
   c491d5601: the whole 12-01 fold; standing lenses RULING, EXAMPLES, GENERAL FORM/UNLOCKS; denylist both lane reports.
+- 2026-12-01 r141 draft (58 findings -> 26 items + 3 unlocks) RULED (all proposed dispositions accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r141_dispositions.md, filed by the fix lane). C1: MY empty-loop correction was
+  wrong (I certified the capture, the line reads the label); withdrawn in the record (ab8ba7598); told the owner.
+  C24: the pre-respell successor chain retired. New owner questions: tuple-brackets, default-equals,
+  vm-switch-in-set-one, restriction-limit-spelling. Launched predfix141 (opus). LESSON: a libpcre2 certification of
+  a LABEL answer reads a per-pass marker, never the capture's ovector.
