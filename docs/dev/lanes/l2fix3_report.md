@@ -18,3 +18,4 @@ Base 1e48fd96c (lane/l2fix2). Rulings file l2fix3_rulings.md was empty throughou
 
 ## CLOUD RUNS
 See final message / ls-remote proof below.
+Dispatched at de917655b (explicit sha), proven by `git ls-remote origin 'refs/heads/cloud/main/*/l2fix3*'`: cloud/main/test/l2fix3-test and cloud/main/mech/l2fix3-mech both at de917655b. Owner main; verdicts via queuewatch (not waited on).
