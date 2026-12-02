@@ -1,0 +1,93 @@
+# Lane gfu1fix: review r143's fix-ups to [GRAPH-FORM] U1
+
+Branch `lane/gfu1fix` from `lane/gfu1` tip `4d5f7e45a`; base of U1 `139ec8a97`. Review:
+`docs/dev/reviews/2026-12-02-r143-gfu1.md` (Manager rulings). Tier opus.
+
+## STATE AT HANDOFF
+
+STATE: delivered. Code tip `8b5da50f4` (every gate below ran on that code; later commits are this report only).
+Rulings file `docs/dev/lanes/gfu1fix_rulings.md`: empty at every read (launch, before the gates, before this
+report): no R-n applied beyond r143's Manager rulings. U1's promise holds: no emitted, stamp or diagnostic byte moved
+(GATES). Owed: nothing local; the cloud runs in CLOUD RUNS report to the manager as CLOUD-DONE.
+
+For the manager at landing (F12, not edited here): architecture.md register row 19's status cell should read:
+
+> done for the three named sites (`pflw_walk`, `st_why_walk`, `pf_admit_walk`) and walks `engine_answer_rows[]` and
+> `pcrec_look_rows[]` (lane gfu1, [GRAPH-FORM] U1); remaining hand first-match walkers, each a ride-along on its
+> file's next edit (findings.c first): findings.c's walker (the macro's shape verbatim, testing its last row),
+> emit_dfa.c `pcrec_revend_form` and `dfa_select`, emit_iter.c `iter_retry_rows`, compile.c `fit_walk`, entries.c's
+> walker, and req.c's `RB_ROW_SCAN` (a second first-row macro differing in fallback policy: the general form is one
+> walker parameterised by fallback policy, LAST-ROW-UNTESTED or NONE). Unlocks register row 46.
+
+The `PCREC_FIRST_ROW` comment no longer calls itself "THE ONE FIRST-ROW WALKER" (it names the remaining walkers as
+row 19's ride-alongs).
+
+Not applied, by ruling: F13 (optional, not in the FIX-NOW list), F15 (NOTED; the "since [GRAPH-FORM] U1" phrasings
+in comments this lane touched were rewritten as invariants), F16/F17 (PLAN), F18 (its two answer-moving points went
+with F3's strip; the rest is PLAN: `look_reach`'s `!behind` and ONE arms and `pcrec_bot_node`'s island caller still
+have no row). D67 addendum for "the stamp is name and offset only for A_LOOK" (F6): the manager's call; not written.
+
+## FINDINGS APPLIED
+
+- F1 + F2 (accessor; loud at the first reader): `pcrec_look_row_of(cx, a)` (src/parse/ctxnode.c, declared in
+  internal.h) is the ONE read of the node's row; it fails with "internal error: a lookaround's lowering row was read
+  from a node that has none" on a NULL row or a non-A_LOOK. Every reader goes through it: the reach column
+  (`pcrec_look_reach_chars(cx, a)`, now taking the Ctx), the engine verdict's `ear_row`, nfa.c's `nfa_look`. G2's
+  grep `git grep -nE 'u\.look\.row\b' -- src` lists ctxnode.c only (the accessor and the two row actions that write
+  it). The first reader in pass order is the `lookaround` row action's own reach raise, so a skipped writer fails
+  there (S3686, re-described). nfa.c's two dead internal errors are gone. Design note on pointer-vs-index added to
+  graph_form.md §1.2 ("As built").
+- F4 (VM_ONLY a real single source): `engine_answer_rows[]`' `stamp` row is now `ear_stamp`, which refuses an A_LOOK
+  ("internal error: a lookaround reached the engine verdict's stamp row"), so deleting `look-row` is loud. Deletion
+  plant S3718 (new).
+- F5: kindrow.def's A_LOOK ERASE cell restored to `NFA_ERASED_LOOK`, commented "no reader asks it for A_LOOK; kept
+  as the SOUND default". S1638's anchor returns to its base text.
+- F6: `forces_registry` (where `why_of_node` was folded back) fails loudly on a DFA-excluding node with no stamp
+  ("internal error: a DFA-excluding node carries no registry stamp to name it"); the comments now say the stamp is
+  name and offset only for an A_LOOK: internal.h's `Ast.reg` block, `pcrec_ast_engines`' comment,
+  src/parse/NOTES.md's stamp line. New row S3719 anchors the A_LOOK stamp call (none did).
+- F7: S3683 re-described: the shared macro plant makes `engine_answer_rows[]` (walked per node) send every node to
+  `look-row`, whose accessor refuses a non-lookaround, so every compile is a named internal error (was a SIGSEGV).
+  A per-table plant would need a per-site walker, which is what the one walker removed.
+- F8: S342 re-planted in the unsound class: the denied `ctx-node` row ADMITS every lookaround with an erased
+  (any-byte) context set; header, DESC re-written. Its DOC_FIGURE (`(?<=a|b)x` on "cx" matches) holds again.
+- F9: S1640 RETIRED (file deleted; the reason is in S746's header): nothing reads the kind row's cell for A_LOOK, and
+  its re-aim planted S746's mutation a second time. S746's stale "6 of 53" figure is annotated with r143's by-hand
+  figure (1 pattern, 4 cells) and its anchor history.
+- F10: S126 (line 1 now names the mask column; the `(?=a)b` witness dropped from DOC_FIGURE, its header's stale
+  parts named, the per-spelling plant pointed at S3689); S3685 (DESC/header: refuses through a downstream internal
+  error, not "compiles"); `pcrec_bot_node`'s comment (two callers: `pcrec_nfa_has_bot` and `start_anchor_visit`;
+  no `attempt-look` client).
+- F11: moot after F3 (the table is two rows again, so tuning.md §2.32¶1's "a first-match table of two rows" is
+  true; `--list-axes` unchanged byte for byte, axes_dump.c is back at its base text).
+- F12: see STATE AT HANDOFF (row 19's text for the manager) and the macro comment.
+- F14: select_engine.c's COMBINING RULE comment says what `forces_registry` does (the earliest excluding node's
+  mask, which is the AND because every excluding mask is ENGM_VM today).
+
+## STRIPPED AND WHERE IT GOES
+
+Per r143 F3 (STRIP) and graph_form.md's units table:
+
+| removed from U1 | where it was | re-added by |
+|---|---|---|
+| `analyses[]`' `attempt-look` row: `forces_attempt_look`, `attempt_look_walk`, `AttemptLookFacts` | select_engine.c | U2 (units table U2 row, "§3.10 ... `analyses[]`'s `attempt-look` row [r133 SEEDS-3]"), with a failable plant there |
+| `carries_checker_row` and `earliest_dfa_excluding`'s `checker` parameter (the ONE WHY walk's checker term) | select_engine.c | U2, with the `attempt-look` row |
+| `why_of_node` as a separate function (folded back into `forces_registry`) | select_engine.c | U2, if `attempt-look` needs the shared WHY text |
+| the `product` row (`LOOK_DFA_CHECKER`, `LOOK_REACH_CWMAX`, its raise through `pcrec_lb_raise`) | ctxnode.c, internal.h | U2 (present behind its test-only lever), U3 (default admission) |
+| the `end-mark` row (`LOOK_DFA_ENDMARK`, `LOOK_VM_ENDMARK`, `LOOK_REACH_NONE`) | ctxnode.c, internal.h | U4 |
+| `look_row_admits`' `!r->applies` exit (rows nothing admits) | ctxnode.c | not needed: a row lands with its test |
+| axes_dump.c's skip-and-renumber of rows nothing admits | src/dump/axes_dump.c | U2 (its declared `--list-axes` delta adds the `product` row) |
+| nfa.c's "DFA host is a checker" internal error | nfa.c | U2 (the PRODUCT branch of `pcrec_look_erased(row, lower)`); `pcrec_look_erased` is now an exhaustive switch over the DFA-host column with no `default:`, so U2's checker host is a -Wswitch decision |
+| `look_reach`'s `body` parameter (only `cwmax` read it) | ctxnode.c | U2, with `LOOK_REACH_CWMAX` |
+
+Kept: the record (`row` on A_LOOK, the action record, the evidence struct, `PcrecLookIn`, the per-host columns for
+today's two rows, the mask and CHARACTERS reach columns), `engine_answer_rows[]` (`splice`, `look-row`, `stamp`),
+`PCREC_FIRST_ROW` and its three walkers, `pcrec_bot_node` (two existing callers), the 18-row registry tie.
+
+## GATES
+
+PENDING (filled in below when the queue jobs end).
+
+## CLOUD RUNS
+
+PENDING.
