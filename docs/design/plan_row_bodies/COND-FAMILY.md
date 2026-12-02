@@ -14837,3 +14837,14 @@ mode, never a feature list. Run (python3 -I re, ASCII): `(\w)\1` and the 63-way 
 agree on every 2-character printable subject (0 differ); `aa bb cd ee`: SEARCHED (0,2) both, FIND-ALL (0,2),(3,5),(9,11)
 both. Under Unicode `\w` has 142940 members (python's `\w`; PCRE's UCP set differs, not run): the same pattern is a
 size-policy question there. A pattern that truly cannot be a DFA: `(\w+)\1` (the copy language).
+
+### 2026-12-01 OWNER RULING — vm-switch-in-set-one: agree with lean ((a): the switch is in set 1, "on" refuses until the VM unit; default "VM not allowed" CONFIRMED)
+tags: lib/builtin/options/restrictions core/principles/all-dfa
+Asked (r141 C12, restated after his correction "needing the VM is a compile verdict, not a feature list"): (a) the
+`vm` switch is in set 1; turning it on is a compile error saying it requires the VM unit (the house "requires module
+X" shape) until that unit lands, programs keeping their spelling; the default "VM not allowed" confirmed; (b) the VM
+engine into set 1; (c) no switch in set 1. Example: with the switch off, `/(\w)\1/` compiles in ASCII by expansion,
+`/(\w+)\1/` is refused (run, python3 -I re, once compiled: WHOLE `abab`, `aa` hold, `abc` fails; SEARCHED `xyz abab`
+(4,8); FIND-ALL `aa abab xy` (0,2), (3,7)). His words, verbatim: "vm-switch-in-set-one: agree with lean"
+Class: RULING (a) + the default CONFIRMED (no longer a lean: VM not allowed by default). The manager's reading
+(1) of vm-scope (the VM engine for predicates is category 2) is thereby confirmed.

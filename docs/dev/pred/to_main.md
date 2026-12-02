@@ -1053,3 +1053,14 @@ RULED (record "restriction-word-and-home", his words "agree with lean in full"):
 further; a program that needs what either side forbids is refused, the message naming the side that forbids it. Also
 for later (main's format): the owner said `{*} := pcrec` would sit "At the top of a program or rxt file", i.e.
 predicate programs inside .rxt files; nothing asked now. No reply needed.
+
+### P-76 (2026-12-01) a need for a shared block: short backreferences expanded into a DFA (owner's observation)
+The owner: "/(\w)\1/: but thats the trick. this doesn't need a vm. it could be aa|bb|cc|etc. thats why its tricky to
+just list features" (record entry "OBSERVATION on vm-switch-in-set-one"). With his rulings (restrictions are on what is
+WRITTEN; vm-switch-in-set-one: the default is VM not allowed, the switch refuses "on" until the VM unit), a predicate
+program's `/(\w)\1/` compiles only if the DFA side can expand a backreference to a finite group into alternatives
+(ASCII `\w`: 63 doubled letters; run: python3 -I re, 0 of all 2-character printable subjects differ). Today pcrec
+refuses every backreference ("requires module 'backrefs'"). This is a need for the shared DFA side (yours to order,
+of value to pcrec proper's `--engine=dfa` too), size-bounded by the size policy (Unicode `\w`: 142940 members in
+python). Also queued from review r141 (U3, NOTED): `--engine=dfa` is the command-line side of `options.off("vm")`,
+met by stricter-wins (P-75); [PRED-CLI-OPTIONS] becomes a mapping row when chartered. No reply needed.
