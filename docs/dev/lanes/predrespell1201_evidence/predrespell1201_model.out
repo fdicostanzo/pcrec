@@ -13,10 +13,10 @@ PASS P2RUN1201R: 10 rows; not as printed: none
 == R1LOOP: "A loop that can match empty" through libpcre2
    libpcre2 10.46 2025-08-27 ?:: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6]
    libpcre2 10.46 2025-08-27 :: with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS
-   the printed line DIFFERS FROM libpcre2; the refutation DECLARED with these answers in answers_decl.tsv
-PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+   the printed line EQUALS libpcre2
+PASS R1LOOP: certified
 == ANSWERS1201: every answer that moved, declared
-PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 5}; undeclared none; stale none
 == NAMEGRID1201: spelling x occurrences x read kind
    (h: <5)   condition none on `x`: FAILS                        by cond,absent
    (h: <5)   condition one  on `3,x`: HOLDS                        by cond

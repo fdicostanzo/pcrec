@@ -1761,14 +1761,14 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
 - `?:` is one token: a postfix `?` on a value before a colon needs parentheses; rx text's `(?:` is untouched (reading (e)).
 - In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's behaviour
   (a reading, run).
-- On a loop whose body can match empty, PCRE's trailing empty pass leaves the label unset, so `?:` never rejects
-  there and an "if present" request returns unset (run through libpcre2; the line "A loop that can match empty").
+- On a loop whose body can match empty, the label keeps its last setting through PCRE's trailing empty pass, so
+  `?:` rejects `7x` as `:` does (run through libpcre2; the line "A loop that can match empty").
 - The capture request with it: `(h ?: capture("h"))` (lib/structural/capture).
 The entry `?:`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h ?: <5)`)
 The plain entry: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` [`3x`@3] (`/(?<h>\d)?x/ & (h: <5)`)
 The default inside the set: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?<h>\d)?x/ & (h = "0": <5)`)
 Under `!`: WHOLE `x` FAILS, `3x` FAILS, `7x` HOLDS / SEARCHED `7x x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0] (`/(?<h>\d)?x/ & !(h ?: <5)`)
-A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
+A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] (`/(?:(?<h>\d)?)*x/ & (h ?: <5)`; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS)
 A joint left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & ((a, b) ?: >= (5, 3))`).
 A value left part: modes: a compile error for now (`/(?<a>\d)?,(?<b>\d)?/ & (math.add($a, $b) ?: <10)`).
 Its not, the plain entry: WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x 7x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & !(h: <5)`)

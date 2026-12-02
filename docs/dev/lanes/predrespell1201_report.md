@@ -14,7 +14,8 @@ OWED: none
   base files, the before/after token census, the NAME-GRID check) and P3 (r138's FOLD items, the syntax summary piece
   core/spellings/syntax-summary, the placeholders table at the ruled spellings).
 - Rulings file: re-read before each WIP commit, before the full model run and before this report. Last entry
-  applied: R1 ((a) done: REFUTED, reported, not folded; (b) not applied, listed under OWNER QUESTIONS LEFT).
+  applied: R1 ((a) done: REFUTED, then folded on the manager's later answer; (b) not applied, listed under OWNER
+  QUESTIONS LEFT, confirmed by the manager).
 - Premise: `pred_doc_lint` failed 0 at the branch point; predfold1201's model re-ran in full to `predfold1201_model:
   4 checks, 0 failed`, byte-identical to its committed output (about 25 minutes).
 - At the tip: `pred_doc_lint` failed 0; `make -s test-plan-lint` and `make -s test-doc-lint` green; the model 6
@@ -65,8 +66,7 @@ items, add_rulings.py):
   definition; folded as readings, record "dotdot-is-sequence ... range over positive integers").
 - `[p = ^A]` reaches the lookahead's labels: run ("Its labels through a label", the deleted peek line's answers).
 - "A loop that can match empty" (R1 (a), FLAGS-C3): REFUTED by libpcre2 10.46 through pcre2h.py: after
-  `(?:(?<h>\d)?)*x` on `7x` h stays `7`; the `?:` line's answers would be WHOLE `7x` FAILS / SEARCHED `7x 3x` `x`@1 /
-  FIND-ALL [`x`@1, `3x`@3, `x`@6] (the `:` half agrees). NOT folded (R1); declared in answers_decl.tsv.
+  `(?:(?<h>\d)?)*x` on `7x` h stays `7`. Folded on the manager's answer ("fold it"); R1LOOP now certifies the line.
 - Options selected by whole match, a selector selecting nothing an error, `return` an effect, `{}` the empty array,
   `...` one token, `pcrec` holding every provided name, a match-time brace count a compile error without a finite
   enumeration, the option-name table: UNTESTABLE (no subject answer); folded as marked readings.
@@ -80,7 +80,9 @@ items, add_rulings.py):
   "The width unspecified".
 - Reference lists dropped: the lines "A label the head did not list" (an error) and "A list, the record's" removed.
 - A bare numeral left of `:` is now a compile error naming `$1` (was group 1).
-- Proposed, NOT folded: "A loop that can match empty" (above).
+- "A loop that can match empty", a correction: the earlier libpcre2 claim was false. Under `?:` WHOLE `7x` now FAILS,
+  SEARCHED `7x 3x` `x`@1 (was `7x`@0), FIND-ALL [`x`@1, `3x`@3, `x`@6] (was `7x`@0 first); the bullet now says the
+  label keeps its last setting.
 
 ## WHAT MOVED
 
@@ -108,7 +110,6 @@ items, add_rulings.py):
   stands; only the spelling moved (`c := ($0: 5)`).
 - restriction-per-definition, restriction-per-section: unruled, kept.
 - Which names, if any, are reached without `{*} := pcrec` (core/modules/default-set/members).
-- "A loop that can match empty": fold libpcre2's answer (`7x` FAILS under `?:`) or keep the printed line?
 - The open "to confirm" readings above (option names, warning names, `{}` empty).
 
 ## EVIDENCE AND COMMANDS
@@ -116,7 +117,7 @@ items, add_rulings.py):
 Evidence: docs/dev/lanes/predrespell1201_evidence/ (its CLAUDE.md lists each file).
 - Model: `PREDRESPELL1201_SUCCDIR=$S/succ1 timeout 15000 python3 -I -B
   docs/dev/lanes/predrespell1201_evidence/predrespell1201_model.py` -> `predrespell1201_model: 6 checks, 0 failed`
-  (P2RUN1201R 10 rows; R1LOOP refuted and declared; ANSWERS1201 23 declared; NAMEGRID1201 11 spellings x 3; CENSUS1201;
+  (P2RUN1201R 10 rows; R1LOOP certified; ANSWERS1201 25 declared; NAMEGRID1201 11 spellings x 3; CENSUS1201;
   SUCCESSOR1201R 1 red declared). Plants s1..s6 each fail exactly their check (predrespell1201_sabotage.out).
 - The successor red, declared verbatim: `FAIL SUCCESSOR1201: a traceback is never declarable` — predfold1125's model
   (line 857) reads library.md for `when(test, then, else = //)`, now `else := //`; every later model execs that

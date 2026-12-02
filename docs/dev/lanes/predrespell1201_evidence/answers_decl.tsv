@@ -22,4 +22,5 @@ library.md	NEW	  `contains(/^err/)` is "starts with `err`" (WHOLE, 0 of 1,365 te
 library.md	GONE	  `contains(/^err/)` is "starts with `err`" (WHOLE, 0 of 1,365 texts differ from `startsWith("err")`)	RESPELL	before the respell
 parked.md	NEW	- Its run, the model's switch LOOPALT114	RESPELL	named arguments `min = 1, max = _` respelled `:=`; answers unchanged
 parked.md	GONE	- Its run, the model's switch LOOPALT114	RESPELL	before the respell
-core.md	REFUTED	A loop that can match empty	REPORTED	WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6] ; with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS
+core.md	NEW	A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS	MOVED	a correction: the earlier libpcre2 claim was false; libpcre2 10.46 keeps h after the empty pass (R1LOOP certifies the new line)
+core.md	GONE	A loop that can match empty: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS	MOVED	the false line, corrected (manager's answer to R1 (a))

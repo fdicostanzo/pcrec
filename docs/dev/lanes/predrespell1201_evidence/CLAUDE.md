@@ -22,7 +22,7 @@ only; nothing here rules and no check under `make` reads it.
   (DIR an existing EMPTY scratch directory); `PREDRESPELL1201_LIGHT=1` skips the successor; `..._READDUMP=1` reads
   DIR/predfold1201.out; `PREDRESPELL1201_SABOTAGE=sN` plants one fault.
 - `answers_decl.tsv`: every mode-line answer new or gone since the branch point, declared (RUN, RESPELL, RENAMED,
-  REMOVED, MOVED) and the R1 REFUTED row with libpcre2's answers.
+  REMOVED, MOVED); R1LOOP reads a REFUTED row there if the printed line ever differs from libpcre2 (none now).
 - `predrespell1201_succ_decl.tsv`: the successor's one red, declared verbatim with its reason.
 - `predrespell1201_model.out` (the committed run, successor read from the dump of the full run),
   `predrespell1201_sabotage.out` (each plant fires exactly its check), `succ_dump/` (predfold1201.out, predfix116.out
