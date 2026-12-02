@@ -71,3 +71,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-02 r144 l2fix (code, light): L2 fix-up lane/l2fix2; 0 answer change, R-3 gate byte-identical; XS text/test fix-ups -> l2fix3, then land
 - 2026-12-02 r145 gfu1fix (code, light): U1 fix-up lane/gfu1fix; rulings met, ~9,000 compiles 0 byte moved; XS rider gfu1land then land
 - 2026-12-02 r147 gfu2a (code, small): [GRAPH-FORM] U2 stage A on lane/gfu2; ~2,400 compiles 0 byte moved; 3 FIX-NOW (build trace blind on mandatory overflow, positional edge reader, S3728 header) + docs -> gfu2fix; 9 PLAN to U2b-U2f briefs
+- 2026-12-02 r146 vlbcode (code): [VLOOKBEHIND] stage 2 on lane/vlbbuild; 0 movers over 4,060 compiles; 18 FIX-NOW (postresolve quadratic sort -> one judge-pending helper; describe-route early stop; spec/comment/sabotage text) -> vlbfix; 7 disputed perr cells ruled for pcrec; K168, K169
