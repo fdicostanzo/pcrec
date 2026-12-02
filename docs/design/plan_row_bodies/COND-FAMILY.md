@@ -15269,3 +15269,12 @@ andpoint_run.py), left `\w\w :: c?`: no point WHOLE `bb` True / SEARCHED `abbc` 
 `bb`@6]; global WHOLE True / SEARCHED none / FIND-ALL []; confined WHOLE True / SEARCHED (1,3) / FIND-ALL [`bb`@1,
 `bb`@6]. So under confined `&`'s symmetry sentence needs no qualification for a point inside an operand (r150
 EXAMPLES-2's fix is superseded in that part: the manager's reading).
+
+### 2026-12-02 MANAGER — point-scope applied to `|`: a point is confined to its alternative (reading, told)
+tags: core/patterns/no-go-back core/patterns/alternation
+The lane predfix150 asked whether a `|` operand confines a point. The manager's reading of the ruled "a `::` acts only
+within the operand it is written in": yes, `A :: B | C` is `(A :: B) | C`; when the point fires, that alternative fails
+at this start, `C` is still tried, no skip (so `"a" :: "c" | "ab"` answers as without the point: WHOLE `ab` holds;
+r150 EXAMPLES-1's attempt-wide cut goes to rejected history). CONSEQUENCE told to the owner: PCRE's commonest
+`(*SKIP)` idiom, "Y except inside X" (`X :: !^"" | Y`), is not expressible with a confined `::` (Y would match inside
+X at later starts); it stays parked, needing a stronger, unconfined verb (a candidate for the reserved colon run).
