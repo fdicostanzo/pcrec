@@ -15251,3 +15251,21 @@ WHOLE; the domain pattern keeps control constructs (the point, atomic, possessiv
 To ASK: point-scope (is a point confined to the operand it is written in, as PCRE confines a subroutine call, or
 global as a textual splice; inside a lookaround, atomic, a loop, a binding, an argument) and colon-lexing (`x?::y`
 lexes `?:` then `:`; the doubled-colon slip `(month::"12")`; whether `::` may begin an operand).
+
+### 2026-12-02 OWNER RULING — point-scope: confined (a `::` acts only within the operand it is written in)
+tags: core/patterns/no-go-back core/filters/and core/operators/bindings core/holes/pattern core/patterns/lookaround core/patterns/atomic
+Asked (r150 RULING-6, GENFORM-2/4/5): a point inside something placed elsewhere (a binding, an argument, a
+lookaround, a loop, `atomic`) acts only within it (confined, as PCRE confines a point in a called subroutine) or on the
+whole enclosing attempt (global, a textual splice). Example `p := /a|ab/ :: "c"`, `p | /abc/` (libpcre2): global
+WHOLE `abc` fails / SEARCHED `xabc` none / FIND-ALL `abc ac` [`ac`@4]; confined WHOLE holds / SEARCHED (1,4) /
+FIND-ALL [`abc`@0, `ac`@4], the same as no point. The manager's lean: confined (within the binding's or argument's own
+pattern, the lookaround, the `atomic(…)`, one pass of a loop; written directly in a sequence it acts on that sequence).
+His words, verbatim: "Point scope: confined How would it be affected: (A :: B) & C". Class: RULING (confined, as
+asked); a QUESTION answered by the manager: with `(A :: B) & C` the parentheses make `(A :: B)` the left operand, so
+the point is confined to it: it still cuts A's choices inside the operand, but a rejection by C fails that start and
+the search goes on normally, never skipping past A's text. Run (libpcre2 via ctypes, `&` emulated by a callout that
+holds iff C = `"bb"` matches the left stretch whole; compile options no-auto-possess, no-start-optimize; scratch
+andpoint_run.py), left `\w\w :: c?`: no point WHOLE `bb` True / SEARCHED `abbc` (1,3) / FIND-ALL `abbc xbb` [`bb`@1,
+`bb`@6]; global WHOLE True / SEARCHED none / FIND-ALL []; confined WHOLE True / SEARCHED (1,3) / FIND-ALL [`bb`@1,
+`bb`@6]. So under confined `&`'s symmetry sentence needs no qualification for a point inside an operand (r150
+EXAMPLES-2's fix is superseded in that part: the manager's reading).
