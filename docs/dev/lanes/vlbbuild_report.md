@@ -7,9 +7,9 @@ report this file replaces is in git history (`git show c44649a69:docs/dev/lanes/
 
 ## STATE AT HANDOFF
 
-- **Last R-n applied: R-2** (`vlbbuild_rulings.md`: R-1 the sabotage range S3693-S3712 and
-  V7 is the manager's; R-2 merge and wire the vlbd27 cells). Re-read at every checkpoint;
-  nothing after R-2.
+- **Last R-n applied: R-3** (`vlbbuild_rulings.md`: R-1 the sabotage range S3693-S3712 and
+  V7 is the manager's; R-2 merge and wire the vlbd27 cells; R-3 K167 for the held chain
+  cells and the refused-ceiling condition). Re-read at every checkpoint; nothing after R-3.
 - **OWED: none** from this lane. Cloud runs dispatched as the last act (CLOUD RUNS
   below); their verdicts are the manager's to read.
 - **V7 (the D27 stage-0 author): chartered by the manager.** Per R-1 the branch lands
@@ -167,8 +167,32 @@ so). No EXPECTED value was changed.
   ("k=2000 compiles and matches correctly") promise more than the pipeline delivers.
   Main refused all five too (the stage-1 backreference sentence), so no
   libpcre2-compiled pattern lost an answer. S(2000) and D(2000) are libpcre2-compiled patterns
-  pcrec still refuses, now for size. A K number and owning row are the manager's to assign
-  (the emitted matcher is linear in the chain; it is the K158/K161/K162 growth family).
+  pcrec still refuses, now for size. **K167** (R-3; owning row [VLOOKBEHIND]), cited in the
+  held file and in pattern_language.md §7.4¶5 and §9 (its divergence list) (the lookbehind check accepts; the
+  default emit-size cap then refuses, shape 6).
+- **R-2/R-3 make test triage** (the first full run at 9a262f154 was red in six sections):
+  - test-cpset-structure (wclass census 5b): this lane's two judging-walk switches ran
+    A_WCLASS in one arm with A_CLASS; each now has its own arm (8f1cdbe10, no emitted
+    change; the identity self-pin moved there).
+  - test-corpus: the old D27 `refusals.rxt` still held `(a)(?<=\1)x` and `(a|bc)(?<=\1)x`
+    as `perr`. They are the predicted acceptances and now answer from libpcre2 10.46, via
+    `gen_refusals.py` spliced block by block (stage 1's precedent, d27/README.md).
+  - test-rxtsource and verify_rxt.py: the vlbd27 files used file-head `description`/`tag`
+    and per-block `oracle` lines, which the corpus has never carried (verify_rxt.py reads
+    bodies only; the keyword census reads them as collisions). Demoted to `# ` comments;
+    no expectation changed. Census pins re-derived from this run.
+  - test-lookaround: the §1 pin 117 -> 118 (`lookbehind_variable.rxt`'s `(a|bc)(?<=\1)x`
+    answers since 0be688409; the extractor's diff against base is that one row).
+  - test-startset: the mover manifests re-derived by census_s1.py on the lane build
+    (corpus rows only, bench rows untouched): auto +136/-3, forced +166/-15. The added rows
+    are the vlb2 cells and refusals.rxt's two rows, plus re-keyed rows; every removed row is
+    an id move (same pattern and options, new line).
+  - test-codegen (DD-13): the refused ceiling. Per R-3, against base 8ff7e28c9 (526 refused)
+    the branch refuses 631. All 107 extra refusals are new corpus cells refused by design:
+    unbounded 43, contains-it 20, duplicated name 11, branch-reset unbuilt 7, the cap or
+    ceiling 13, variable or consuming callout 5, K167 size 5, and missing group 3. **0
+    previously accepted patterns are refused**, and 2 base refusals now compile (the
+    predicted acceptances). Ceiling 550 -> 745.
 - **DISPUTED (7 perr cells; shape/offset tags only, so `make test` is green on them):**
   - R077 `(${v})(?<=\1)x` and R079 `(${v})(?<=(?1))x`: the cells say @5, pcrec says @6. Extract
     §2: "A lookbehind is refused (at the lookbehind's own offset)". The lookbehind opens at
