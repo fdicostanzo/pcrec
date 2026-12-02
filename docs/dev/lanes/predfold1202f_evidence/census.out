@@ -1,0 +1,415 @@
+# predfold1202f census: `...` (exactly three dots), `..` (exactly two), `…` per file, at the cut and now;
+# every remaining `...` with its class (CENSUS1202F rules, predfold1202f_model.py)
+core.md: `...` 398 -> 19; `..` 12 -> 402; `…` 111 -> 111; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 6, his-words 3, prose 10
+  core.md:313	code-elision-or-named	\Q...\E
+  core.md:391	code-elision-or-named	...
+  core.md:3040	code-elision-or-named	[l = ...]
+  core.md:3619	code-elision-or-named	...
+  core.md:3731	code-elision-or-named	...
+  core.md:3774	code-elision-or-named	...
+  core.md:99	prose	erms no normal imperative language is." ... "it's a matching la
+  core.md:132	prose	The following can be delayed in build." ... "I'd like to consid
+  core.md:196	prose	es those", the asked sketch: "line 5: A ...
+  core.md:607	his-words	and its four rows (the lines "One level ..." below; 's caller r
+  core.md:930	prose	element to the target ... [a= [(=) = [p = rx]
+  core.md:1129	his-words	p-captures: 1. i propose the form (?<:x>...) for a label only g
+  core.md:3085	prose	row(,"level", ...) if we choose to al
+  core.md:3130	his-words	n an optional parameter. i lean towards ..., l =
+  core.md:3131	prose	ts:) ... spelling for consis
+  core.md:3553	prose	ten match (dates, IP addresses, e-mail, ...) is a follow-up aft
+  core.md:3616	prose	ding), a  without , a failed assertion, ...).
+  core.md:3732	prose	ruled: quantifiers only; arithmetic is  ...); the parse reading
+  core.md:3751	prose	| every WARNING name (, , ...) and the under-cons
+library.md: `...` 22 -> 4; `..` 7 -> 24; `…` 28 -> 29; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 1, his-words 1, prose 2
+  library.md:529	code-elision-or-named	[ hits = occurences(...) ] & (hits.hit: <5)
+  library.md:8	prose	(, , , ...) are examples, not
+  library.md:909	prose	etter, rx.any_of, rx.range, rx.none_of, ...   [lib/rx/classes]
+  library.md:1029	his-words	The array request: "array-capture: yes ... unbuilt as you say"
+parked.md: `...` 5 -> 2; `..` 2 -> 1; `…` 6 -> 10; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 0, his-words 2, prose 0
+  parked.md:458	his-words	, drop-not's reading line 4 ("NOT taken ... its own question, n
+  parked.md:542	his-words	ading (3), "per-definition restrictions ... remain a later ques
+core_details.md: `...` 244 -> 262; `..` 88 -> 136; `…` 7 -> 8; now: operator-kept 3, operator-UNLISTED 0, code-elision-or-named 66, his-words 186, prose 7
+  core_details.md:217	code-elision-or-named	aa|bb|...
+  core_details.md:510	code-rx-or-string	/.../
+  core_details.md:554	code-rx-or-string	/.../i
+  core_details.md:564	code-rx-or-string	/.../x
+  core_details.md:569	code-rx-or-string	/.../i
+  core_details.md:579	code-elision-or-named	...
+  core_details.md:586	code-elision-or-named	...
+  core_details.md:589	code-elision-or-named	...
+  core_details.md:589	code-elision-or-named	...
+  core_details.md:594	code-elision-or-named	...
+  core_details.md:596	code-elision-or-named	...
+  core_details.md:596	code-elision-or-named	...
+  core_details.md:596	operator-kept: the sequence piece's bullet until this fold, quoted verbatim in its history	year...month
+  core_details.md:596	operator-kept: the sequence piece's bullet until this fold, quoted verbatim in its history	year ... month
+  core_details.md:596	code-elision-or-named	...
+  core_details.md:596	code-elision-or-named	...
+  core_details.md:687	code-elision-or-named	...
+  core_details.md:1299	code-elision-or-named	(?<:x>...)
+  core_details.md:1351	code-elision-or-named	(h, m): ...
+  core_details.md:1401	code-elision-or-named	(?<:x>...)
+  core_details.md:1402	code-elision-or-named	(?<:x>...)
+  core_details.md:1410	code-elision-or-named	(?<:hit>...)
+  core_details.md:1410	code-elision-or-named	(?<hit>...)
+  core_details.md:1412	code-elision-or-named	(?<:hit>...)
+  core_details.md:1416	code-elision-or-named	(?<:x>...)
+  core_details.md:1422	code-elision-or-named	(?<x>...)
+  core_details.md:1426	code-elision-or-named	(?<x>...)
+  core_details.md:1503	code-elision-or-named	(?<:x>...)
+  core_details.md:1516	code-elision-or-named	pcrec.export(...)
+  core_details.md:1924	code-rx-or-string	modes: n/a (a question ...)
+  core_details.md:1970	code-rx-or-string	modes: n/a (a question ...)
+  core_details.md:2106	code-elision-or-named	[ hits = occurences(...) ] & (hits.hit: <5)
+  core_details.md:2233	code-elision-or-named	(label: S, ...)
+  core_details.md:2264	code-elision-or-named	("Frank": ...)
+  core_details.md:2318	operator-kept: his program, quoted as he wrote it before sequence-mark	[a = digit? ] ... (math.add(a,5)?: <4)
+  core_details.md:2524	code-elision-or-named	some(...)
+  core_details.md:2534	code-elision-or-named	some(...)
+  core_details.md:2658	code-elision-or-named	NOT peek(...)
+  core_details.md:2705	code-elision-or-named	aa|bb|...
+  core_details.md:2852	code-elision-or-named	x := ...
+  core_details.md:3114	code-elision-or-named	(?|...)
+  core_details.md:3138	code-elision-or-named	(?<f_${i}>...)
+  core_details.md:3139	code-elision-or-named	(...)
+  core_details.md:3182	code-elision-or-named	${...}
+  core_details.md:3369	code-elision-or-named	(?^ims:...)
+  core_details.md:3713	code-elision-or-named	...
+  core_details.md:3730	code-elision-or-named	[ ... ]
+  core_details.md:3737	code-elision-or-named	...
+  core_details.md:3761	code-elision-or-named	isodate & (year: ...)
+  core_details.md:3778	code-elision-or-named	isodate & (year: ...)
+  core_details.md:3778	code-elision-or-named	isodate & (isodate.year: ...)
+  core_details.md:3809	code-elision-or-named	(?<:${a}>...)
+  core_details.md:3822	code-elision-or-named	[l = ...]
+  core_details.md:3823	code-elision-or-named	[l = ...]
+  core_details.md:3823	code-elision-or-named	(?<:${l}>...)
+  core_details.md:3834	code-elision-or-named	[l = ...]
+  core_details.md:3840	code-elision-or-named	(?<:${l}>...)
+  core_details.md:3841	code-elision-or-named	(?<${n}>...)
+  core_details.md:3845	code-elision-or-named	[l = ...]
+  core_details.md:3895	code-elision-or-named	(?<:${l}>...)
+  core_details.md:4183	code-elision-or-named	type(...)
+  core_details.md:4358	code-rx-or-string	(x, y) := rx ~ /.../
+  core_details.md:4374	code-elision-or-named	pcrec.export(...)
+  core_details.md:4662	code-elision-or-named	...
+  core_details.md:4669	code-elision-or-named	...
+  core_details.md:4679	code-rx-or-string	/.../
+  core_details.md:4683	code-elision-or-named	...
+  core_details.md:4684	code-elision-or-named	...
+  core_details.md:4684	code-elision-or-named	...
+  core_details.md:114	his-words	coped options:  setting flags (m, s, n, ...) for the literals o
+  core_details.md:121	his-words	d; the sentence "Narrowed by hole-flags ..." added (the inherit
+  core_details.md:122	his-words	's word: "a POSITION on inheritance (4: ...)"); the base senten
+  core_details.md:122	his-words	an rx built up inside another inherits ..." now "As core/holes
+  core_details.md:122	his-words	..." now "As core/holes/flags rules it: ..." (the base carries
+  core_details.md:131	his-words	- number-names' "0 ... is always the entir
+  core_details.md:273	his-words	2) is the leftmost two digits of an rx. ... We can create funct
+  core_details.md:304	his-words	he exported space will get more filled. ... i say the strategy
+  core_details.md:320	his-words	quote "It's not a piece of the pattern. ..." gains its antecede
+  core_details.md:374	his-words	le error, a side that "has no automaton ... cannot be formed in
+  core_details.md:392	his-words	break from the SQL model we were using ... However, it is in l
+  core_details.md:489	his-words	- 2026-11-14 "I agree... I was mostly thinki
+  core_details.md:489	his-words	tly what PCRE means, NO implicit x-mode ...; extended mode is p
+  core_details.md:496	his-words	its error prone. alternative is ::: and ..." (record: "2026-12-
+  core_details.md:541	his-words	- 2026-11-14 "I agree... I was mostly thinki
+  core_details.md:541	his-words	); RULING C2 there, "NO implicit x-mode ...; extended mode is p
+  core_details.md:567	his-words	r84 A6 (2)) open option-hole-explicit: ...".
+  core_details.md:581	his-words	its error prone. alternative is ::: and ..." (record: "2026-12-
+  core_details.md:586	his-words	quence-mark (b): "no spaces restriction ... we don't use whites
+  core_details.md:662	his-words	its error prone. alternative is ::: and ..." (record: "2026-12-
+  core_details.md:684	his-words	its error prone. alternative is ::: and ..." (record: "2026-12-
+  core_details.md:754	his-words	ade on the spot (core/labels/ownership; ...)"; the line "Throug
+  core_details.md:755	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:774	his-words	by rule 2] (a) of label-doors: "stacked ... with nothing betwee
+  core_details.md:792	his-words	covering paths within a single binding: ... Which we should ext
+  core_details.md:817	his-words	l, a start under the body's wall" (was "... a start whatever th
+  core_details.md:819	his-words	e "'Unambiguously' is the existing rule ..." replaced by a one-
+  core_details.md:830	his-words	:  "as if just [p=rx]";  "let's discuss ... the outer export wo
+  core_details.md:831	his-words	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:838	his-words	DISCUSSION) "a placement isn't a label" ... "Labels are to plac
+  core_details.md:842	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  core_details.md:868	his-words	and its four rows (the lines "One level ..." below; 's caller r
+  core_details.md:883	his-words	there is nothing inside year to export ... branch-in-loop: err
+  core_details.md:916	his-words	e in view"; the bullets "It is rule 4's ..." and "Visible ..."
+  core_details.md:916	his-words	llets "It is rule 4's ..." and "Visible ..." and "What moved ..
+  core_details.md:916	his-words	..." and "Visible ..." and "What moved ..." re-derived; the li
+  core_details.md:946	his-words	covering paths within a single binding: ... Which we should ext
+  core_details.md:1065	his-words	/ SEARCHED  @4 / FIND-ALL  [@0, @8] (, ...): a's , a marked re
+  core_details.md:1115	his-words	DISCUSSION) "a placement isn't a label" ... "Labels are to plac
+  core_details.md:1136	his-words	e is ONE level with a name on each side ... the body's name (it
+  core_details.md:1142	his-words	d from the export rx as well. ((=,_=d)=..." (record: "2026-11-
+  core_details.md:1144	his-words	:  "as if just [p=rx]";  "let's discuss ... the outer export wo
+  core_details.md:1149	prose	:  "as if just [p=rx]";  "let's discuss ... the outer export wo
+  core_details.md:1188	his-words	:  "as if just [p=rx]";  "let's discuss ... the outer export wo
+  core_details.md:1189	his-words	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1190	his-words	there is nothing inside year to export ... branch-in-loop: err
+  core_details.md:1193	prose	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1194	prose	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1195	prose	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1196	prose	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1204	his-words	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1264	his-words	n, verbatim: "| a written part label  | ... | yes (path-rules 4
+  core_details.md:1264	his-words	art label  | ... | yes (path-rules 4) | ...", "| a part used al
+  core_details.md:1264	his-words	ules 4) | ...", "| a part used alone  | ... | no, a gate (alone
+  core_details.md:1264	his-words	| ... | no, a gate (alone-as-middle) | ...", "| a named group
+  core_details.md:1264	his-words	| ...", "| a named group of rx text  | ... | yes (group-node)
+  core_details.md:1264	his-words	of rx text  | ... | yes (group-node) | ..." (the other cells u
+  core_details.md:1268	his-words	the bullet "The two place rows rest on ..." (marked) now names
+  core_details.md:1290	his-words	manager's reading (c); the line below); ...". The line "A blank
+  core_details.md:1344	his-words	en in rx text is a label and a capture; ..." (capture-export (1
+  core_details.md:1344	his-words	-pass value, is not stated (a reading); ..." (array-capture clo
+  core_details.md:1354	his-words	gree adopt. "On a binding, m[1] selects ...": the distinction i
+  core_details.md:1390	his-words	re labelled "Two depths, (a): Settings: ...", "Two depths, (b):
+  core_details.md:1390	his-words	ttings: ...", "Two depths, (b): Passes: ..." and so on; the (a)
+  core_details.md:1390	his-words	a) lines stay as "Two depths: Settings: ..." (the same answers,
+  core_details.md:1401	his-words	p-captures: 1. i propose the form (?<:x>...) for a label only g
+  core_details.md:1419	his-words	8 evening (COND-FAMILY, "a RECOLLECTION ... the label-only grou
+  core_details.md:1549	his-words	part label or "; now "nor, through it, ..." with the pointer t
+  core_details.md:1579	his-words	on: the ruled ambiguity is across  only ...; across  the branch
+  core_details.md:1580	his-words	one step, core/labels/rule line 5; run: ...)": now path-rules r
+  core_details.md:1607	his-words	s for an unreferenced shared label" to "... shared capture"; st
+  core_details.md:1643	his-words	:  "as if just [p=rx]";  "let's discuss ... the outer export wo
+  core_details.md:1644	his-words	rovides [no] path element to the target ... p is hidden from ou
+  core_details.md:1645	his-words	there is nothing inside year to export ... branch-in-loop: err
+  core_details.md:1700	his-words	re; any other is reached through a door ...; closing a door clo
+  core_details.md:1705	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:1723	his-words	ther reading (the ruled edge "set twice ... reads the last" rea
+  core_details.md:1749	his-words	— by owner — "I mean, harmless I guess ... so I agree the last
+  core_details.md:1773	his-words	t a part whose labels the body may name ... does not license "
+  core_details.md:1788	his-words	DISCUSSION) "a placement isn't a label" ... "Labels are to plac
+  core_details.md:1815	his-words	wice in a body, a read after each" and "... one read at the end
+  core_details.md:1834	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:1836	his-words	compile error). Until then, verbatim: "..., where , the list b
+  core_details.md:1864	his-words	an idea that if you defined isodate := ... above the binding t
+  core_details.md:1864	his-words	rce; his stance, "we can relax it later ... although i'm not in
+  core_details.md:1886	his-words	nding exports". Their text until then: "... from an argument th
+  core_details.md:1886	his-words	losed-argument); from a typed parameter ..." and "- It revises
+  core_details.md:1889	his-words	t a binding exports), and his example 1 ..."; now "It applies t
+  core_details.md:1889	his-words	his example 1 ..."; now "It applies to ..." (the base carries
+  core_details.md:1891	his-words	bel is made on its spot (the shorthand, ...), else through the
+  core_details.md:1929	his-words	read bare (; awaits argument-default); ...". The line "A's own
+  core_details.md:1930	his-words	y by argument-default: legal only where ..." Now "by closed-arg
+  core_details.md:1930	his-words	and argument-default: legal only where ..." (C2: case 2 is REV
+  core_details.md:1936	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:1938	his-words	:= , B(rx) := )"; "By the macro's name: ... (, the same A and B
+  core_details.md:1938	his-words	/ SEARCHED  @4 / FIND-ALL  [@0, @8] (, ...)"; the bullet "- An
+  core_details.md:1938	his-words	sed twice: with the list on both spots (...) the caller reads ,
+  core_details.md:1938	his-words	the manager's answer on wrapper-export; ...)".
+  core_details.md:1970	his-words	ter on his confirmation, NOT YET RULED: ..." (now the ruling's
+  core_details.md:1975	his-words	last mention as it reaches the caller (...); the error is at t
+  core_details.md:1975	his-words	sible is open (awaits argument-default, ...);  and a  part labe
+  core_details.md:1978	his-words	d): only where the body labels the spot ..."; the mark fixed: c
+  core_details.md:1981	his-words	/labels/paths/argument-default, ruled). ..."; "It settles call-
+  core_details.md:1983	his-words	ents: a\", on the statement put to him: ... His \"binding-as-la
+  core_details.md:1983	his-words	l (core/labels/paths/argument-default). ...". Legality changed
+  core_details.md:1984	his-words	ing as run: where B closes its argument ...".
+  core_details.md:1997	his-words	ent-default (2026-11-22) are WITHDRAWN; ... his ruled error ()
+  core_details.md:2020	his-words	ore/holes/bare-condition/nested-scope): ..." now "His example 1
+  core_details.md:2020	his-words	nested-scope): ..." now "His example 1 (...): ..." (the base ca
+  core_details.md:2020	his-words	-scope): ..." now "His example 1 (...): ..." (the base carries
+  core_details.md:2020	his-words	all-prefix case 2 and closed-argument's ... in the strict sense
+  core_details.md:2027	his-words	as-label: yes\", on the four conditions ... and the table for :
+  core_details.md:2028	his-words	nt-label item's quoted "his ruled error ... stands" marked reve
+  core_details.md:2079	his-words	hat default-export changes (a reading): ... the second shape, a
+  core_details.md:2081	his-words	ed to his item (the record: "a QUESTION ... (not a new ruling)"
+  core_details.md:2107	his-words	entence for this lane (review r84 C8): "... his point 4 of the
+  core_details.md:2107	his-words	his point 4 of the label-flow proposal (...) is revised by it."
+  core_details.md:2107	his-words	proposal (...) is revised by it." now "... holds for more than
+  core_details.md:2109	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:2120	his-words	DISCUSSION) "a placement isn't a label" ... "Labels are to plac
+  core_details.md:2124	his-words	— by owner ruling — "part-of-argument: ... limited to a bindin
+  core_details.md:2166	his-words	— zero-in-sequence"); the statement's " ... names the match so
+  core_details.md:2170	his-words	coped options:  setting flags (m, s, n, ...) for the literals o
+  core_details.md:2185	his-words	he record's word: "two OBSERVATIONS (1: ...)"); the reading's "
+  core_details.md:2212	his-words	scope: yes with refinement: (a, b = c): ... the 'c' is a bindin
+  core_details.md:2361	his-words	e: "the FINAL pattern of the definition ... conditions excluded
+  core_details.md:2469	his-words	serted part": for a condition bare, yes ..." and "yes, thanks:
+  core_details.md:2523	his-words	scope: yes with refinement: (a, b = c): ... the 'c' is a bindin
+  core_details.md:2524	his-words	ng; his "Then there is a = some(between(...))" is an idea (park
+  core_details.md:2682	his-words	n (the manager's reading (a)) and " or  ... at any depth" (read
+  core_details.md:2696	prose	! out of the language and use ^ ^! ~ ~! ... the alternative is
+  core_details.md:2852	his-words	agree with both excepting the spelling ... no alpha operators
+  core_details.md:2852	his-words	ing the spelling ... no alpha operators ... with, check, in ...
+  core_details.md:2852	his-words	no alpha operators ... with, check, in ... check is not  ... d
+  core_details.md:2852	his-words	s ... with, check, in ... check is not  ... don't want to go in
+  core_details.md:2854	his-words	ondition: "a computed label bound alone ... is the same form an
+  core_details.md:2931	his-words	accepts an rx exactly where  accepts it ... any other rx is und
+  core_details.md:2933	his-words	(the first n characters of each string) ...") replaced by a poi
+  core_details.md:2962	his-words	s the user sorts (lib/structural/sort); ...". The example line
+  core_details.md:3010	his-words	oint order" became "every written class ...; a class holding a
+  core_details.md:3065	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  core_details.md:3070	his-words	pike to design and test this graph form ..." (record: "2026-11-
+  core_details.md:3120	his-words	ource terms: "Every combination illegal ... naming its count ho
+  core_details.md:3123	his-words	restated (before: "every copy removed: ...").
+  core_details.md:3147	his-words	ner ruling — "alternations on the class ... like patterns"; by
+  core_details.md:3357	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  core_details.md:3362	his-words	ree-class-mark: my concern is spelling. ... The rule should cov
+  core_details.md:3390	his-words	): the reading (e) bullet scoped (A1): "... so nothing visible
+  core_details.md:3407	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  core_details.md:3445	his-words	rning fires at the hole "when it works" ..."; it owned the trig
+  core_details.md:3472	his-words	nt-default, B using the argument alone, ..." (the base carries
+  core_details.md:3475	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:3476	his-words	ence ("where B labels or lists the spot ...  is a compile error
+  core_details.md:3514	his-words	-11-19: zero-in-sequence, then his "yes ... but not", his confi
+  core_details.md:3518	his-words	ng whose whole body is a bare condition ... asked as zero-condi
+  core_details.md:3520	his-words	t "A condition naming only  bound alone ...: left open by him"
+  core_details.md:3539	his-words	became "Two definitions: WHOLE  FAILS ..." (predscope CLOSEDB
+  core_details.md:3562	his-words	2026-11-28 "reference-example-checked: ... This is error becau
+  core_details.md:3562	his-words	from? No gate. rx.d would be the gate. ... This is the explici
+  core_details.md:3566	his-words	("in a loop around the insides of the B ... the first time thro
+  core_details.md:3570	his-words	026-11-21 OWNER, his "issue definition" ..." entry; review r77
+  core_details.md:3598	his-words	ile error" now "under argument-default (...): a compile error"
+  core_details.md:3601	his-words	ons)\"); RULED on the statement as put: ...".
+  core_details.md:3744	his-words	6-11-13 "Then macro binding is m(x) := /.../ & x" (record: "202
+  core_details.md:3749	his-words	agree with both excepting the spelling ... no alpha operators
+  core_details.md:3749	his-words	ing the spelling ... no alpha operators ... with, check, in ...
+  core_details.md:3749	his-words	no alpha operators ... with, check, in ..." (record: "2026-11-
+  core_details.md:3753	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  core_details.md:3780	his-words	reading)" now "marks a label parameter ..., any other  there i
+  core_details.md:3869	his-words	s. they can be omitted by row(,"level", ...) if we choose to al
+  core_details.md:3897	his-words	anager's reading (c); the second line); ..." removed (rejected
+  core_details.md:3911	his-words	gument-level-names' "named  in the body ... " is a label the bo
+  core_details.md:3920	his-words	n an optional parameter. i lean towards ..., l = ts:) ... spell
+  core_details.md:3920	his-words	parameter. i lean towards ..., l = ts:) ... spelling for consis
+  core_details.md:3963	his-words	secret change from pattern to reference ... it should be declar
+  core_details.md:4010	his-words	; his question "Wednesday June 12, 1994 ..." answered by the ru
+  core_details.md:4065	his-words	IFICATION of his own remark (DISCUSSION ...)".
+  core_details.md:4106	his-words	two names, one per call form: , , ; , . ..."; "Two of those bod
+  core_details.md:4174	prose	ld not deduplicate. This is two results ... it's a search which
+  core_details.md:4175	his-words	gree adopt. "On a binding, m[1] selects ...": the distinction i
+  core_details.md:4206	his-words	ld not deduplicate. This is two results ... it's a search which
+  core_details.md:4207	his-words	gree adopt. "On a binding, m[1] selects ...": the distinction i
+  core_details.md:4223	his-words	acro call. further, special form (=) := ... imports all symbols
+  core_details.md:4224	his-words	19 "it might also be (=left, =right) := ... which looks odd but
+  core_details.md:4255	his-words	026-11-19 "further, special form (=) := ... imports all symbols
+  core_details.md:4256	his-words	an override names after (=,l = left) := ... to handle conflicts
+  core_details.md:4324	his-words	edfold1202c): , ,  live in  as  does (, ...), the SETTLED item
+  core_details.md:4351	his-words	- "a bare positional  is left undefined ... the language does n
+  core_details.md:4437	his-words	at a call: a template, never labelled; ..." until then (argume
+  core_details.md:4529	his-words	) — SUPPORTED by the record ("the names ... to the spellings re
+  core_details.md:4544	his-words	ent in a hole that inherits a flag" to "... that inherits an ex
+  core_details.md:4621	his-words	t-loops (3), then after-loop-read (2323 ...)") was WRONG: recor
+  core_details.md:4625	his-words	el (proposed to him twice, not answered ...)" (record "2026-11-
+library_details.md: `...` 84 -> 84; `..` 39 -> 42; `…` 3 -> 3; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 37, his-words 43, prose 4
+  library_details.md:111	code-elision-or-named	(wd = weekday) := ...
+  library_details.md:146	code-elision-or-named	pcrec.export(...)
+  library_details.md:156	code-elision-or-named	export([leap = leap, ...])
+  library_details.md:214	code-elision-or-named	x := eval(...)
+  library_details.md:226	code-elision-or-named	@warn.off(...)
+  library_details.md:226	code-elision-or-named	@warn.error(...)
+  library_details.md:268	code-elision-or-named	@options.strict(...)
+  library_details.md:298	code-elision-or-named	pcrec.export(...)
+  library_details.md:321	code-elision-or-named	aa|bb|...
+  library_details.md:517	code-elision-or-named	join([...])
+  library_details.md:518	code-elision-or-named	...
+  library_details.md:519	code-elision-or-named	[mname = ...]
+  library_details.md:524	code-elision-or-named	[mname = ...]
+  library_details.md:631	code-elision-or-named	atomic(...)
+  library_details.md:634	code-elision-or-named	atomic(...)
+  library_details.md:645	code-elision-or-named	(?<:x>...)
+  library_details.md:646	code-elision-or-named	(?<:x>...)
+  library_details.md:690	code-elision-or-named	[hits = occurrences(/\d+/)] & ...
+  library_details.md:705	code-elision-or-named	...
+  library_details.md:710	code-elision-or-named	(?<:x>...)
+  library_details.md:723	code-elision-or-named	[h = hits(/\d+/)] & ...
+  library_details.md:844	code-elision-or-named	within(15, of = ...)
+  library_details.md:995	code-elision-or-named	label.exactly(1, ...)
+  library_details.md:1060	code-elision-or-named	join([name = rx, ...], sep = ...)
+  library_details.md:1060	code-elision-or-named	join([name = rx, ...], sep = ...)
+  library_details.md:1115	code-elision-or-named	x := ...
+  library_details.md:1120	code-elision-or-named	x := check ...
+  library_details.md:1120	code-elision-or-named	x := ...
+  library_details.md:1121	code-elision-or-named	assert_some(...)
+  library_details.md:1121	code-elision-or-named	assert.some(...)
+  library_details.md:1121	code-elision-or-named	assert_some(...)
+  library_details.md:1122	code-elision-or-named	@assert.finds(p, "256.1.1.1", ...)
+  library_details.md:1140	code-elision-or-named	@each(...)
+  library_details.md:1140	code-elision-or-named	@assert.each(...)
+  library_details.md:1210	code-rx-or-string	alts := file_literals("...")
+  library_details.md:1299	code-elision-or-named	export capture(x) := ...
+  library_details.md:1349	code-elision-or-named	(?<:x>...)
+  library_details.md:34	his-words	wrapper-export ("the set arguments (, , ...)"),  leaving it (A5
+  library_details.md:38	his-words	the target.""): the bullet until then: "... never by its own na
+  library_details.md:39	his-words	ons)\"); RULED on the statement as put: ...".
+  library_details.md:75	his-words	oint order" became "Every written class ...; a class holding a
+  library_details.md:121	his-words	; the 2026-11-14 addendum item ("import(...)'s argument is a se
+  library_details.md:121	his-words	mport(...)'s argument is a set of names ...", the record's para
+  library_details.md:203	his-words	n explicit flag at the hole (a reading; ...)" and the line "Und
+  library_details.md:250	his-words	"One reading of mine: the setting covers...": @options.strict(/
+  library_details.md:252	his-words	coped options:  setting flags (m, s, n, ...) for the literals o
+  library_details.md:287	his-words	r84 A1, A6 (5)) open options-position: ...; - (review r84 A6 (
+  library_details.md:287	his-words	4 A6 (3)) open options-reach-constants: ...".
+  library_details.md:317	his-words	engine to drive some of these searches. ... Perhaps the restric
+  library_details.md:319	his-words	use down the line on simd dfa engines. ... The concept is the
+  library_details.md:380	his-words	rst."; the bodies bullet until then: ", ... ", each spot now wi
+  library_details.md:428	his-words	CIPLE) "Hold up. A "macro" like B(A) := ... resolves the expres
+  library_details.md:468	his-words	way it would work mostly in the field. ... you could also say
+  library_details.md:495	his-words	item " is a computed count bound alone ... UNTESTED" replaced
+  library_details.md:549	prose	nly took conditions. consuming might be ..."; corrected twice t
+  library_details.md:552	his-words	body: predspot's header, "Not modelled ...: "); they rest on a
+  library_details.md:574	his-words	ons)\"); RULED on the statement as put: ...".
+  library_details.md:639	his-words	ons)\"); RULED on the statement as put: ...".
+  library_details.md:646	his-words	n label the results [ hits = occurences(...) ] & (hits.hit: <5)
+  library_details.md:689	his-words	el), against his reason for the add-on: ... Whether a helper's
+  library_details.md:695	his-words	h the spot the body labels, , not bare (...; core/labels/paths/
+  library_details.md:698	his-words	ons)\"); RULED on the statement as put: ...".
+  library_details.md:701	his-words	removed from the  bullet; "Called twice ..., a plain read throu
+  library_details.md:745	his-words	ons)\"); RULED on the statement as put: ...".
+  library_details.md:1016	his-words	-one, not-every, some / count / occurs, ...) has its spelling D
+  library_details.md:1017	his-words	,  as told: "every setting of d is in S ... true when there are
+  library_details.md:1031	his-words	optional, or the loop can make no pass, ..."; the two lines "No
+  library_details.md:1115	his-words	agree with both excepting the spelling ... no alpha operators
+  library_details.md:1115	his-words	ing the spelling ... no alpha operators ... with, check, in ...
+  library_details.md:1115	his-words	no alpha operators ... with, check, in ... check is not  ... d
+  library_details.md:1115	his-words	s ... with, check, in ... check is not  ... don't want to go in
+  library_details.md:1216	prose	etter, rx.any_of, rx.range, rx.none_of, ...
+  library_details.md:1227	his-words	ter parts the draft names (R.1.14, ", , ..."), written "..." in
+  library_details.md:1227	his-words	aft names (R.1.14, ", , ..."), written "..." in the heading; it
+  library_details.md:1292	his-words	g it by using the operators that we are ... it's a tool not a l
+  library_details.md:1332	his-words	g it by using the operators that we are ... it's a tool not a l
+  library_details.md:1337	prose	g it by using the operators that we are ... it's a tool not a l
+  library_details.md:1338	prose	g it by using the operators that we are ... it's a tool not a l
+  library_details.md:1343	his-words	g it by using the operators that we are ... it's a tool not a l
+  library_details.md:1343	his-words	The line "Inside a union" until then: "... (; ,  and  alike: f
+  library_details.md:1344	his-words	reading, a compile error for now — RUN ...; - candidate (b)'s
+  library_details.md:1344	his-words	; - candidate (b)'s match answers — RUN ...; - a value left of
+  library_details.md:1344	his-words	manager's conservative readings) — RUN ...".
+  library_details.md:1424	his-words	IFICATION of his own remark (DISCUSSION ...)".
+parked_details.md: `...` 35 -> 36; `..` 6 -> 9; `…` 0 -> 0; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 18, his-words 16, prose 2
+  parked_details.md:23	code-elision-or-named	ge((b, r...)) := (> b, all(r)...) | (== b, ge(r)...)
+  parked_details.md:23	code-elision-or-named	ge((b, r...)) := (> b, all(r)...) | (== b, ge(r)...)
+  parked_details.md:23	code-elision-or-named	ge((b, r...)) := (> b, all(r)...) | (== b, ge(r)...)
+  parked_details.md:62	code-elision-or-named	some(...)
+  parked_details.md:62	code-elision-or-named	some(...)
+  parked_details.md:67	code-elision-or-named	some(...)
+  parked_details.md:67	code-elision-or-named	all(...)
+  parked_details.md:71	code-elision-or-named	some(...)
+  parked_details.md:101	code-elision-or-named	... | (h: S)
+  parked_details.md:281	code-elision-or-named	@warn.off(...)
+  parked_details.md:281	code-elision-or-named	@warn.error(...)
+  parked_details.md:457	code-elision-or-named	((p1, ..., pk): R)
+  parked_details.md:493	code-elision-or-named	(?>...)
+  parked_details.md:496	code-rx-or-string	/.../
+  parked_details.md:528	code-elision-or-named	@options(...)
+  parked_details.md:554	code-elision-or-named	@options(...)
+  parked_details.md:978	code-elision-or-named	cartesian(xx, yy, ...)
+  parked_details.md:1164	code-elision-or-named	example(g & /\d+/) := ...
+  parked_details.md:62	his-words	onsider. Then there is a = some(between(...))" (record: "2026-1
+  parked_details.md:74	prose	onsider. Then there is a = some(between(...))". A several-strin
+  parked_details.md:103	his-words	"If we had a 'unset' (epsilon?) matcher ..."), raised under
+  parked_details.md:267	his-words	might put together @compiler.warn(cond, ...)" (record: "2026-11
+  parked_details.md:280	prose	@compiler.warn(cond, ...)". Not ruled, nothi
+  parked_details.md:479	his-words	its error prone. alternative is ::: and ..." (record: "2026-12-
+  parked_details.md:844	his-words	"); "(4) OBSERVATION, his, not a ruling ... Added to predicates
+  parked_details.md:873	his-words	me, "(4) OBSERVATION, his, not a ruling ... Added to predicates
+  parked_details.md:884	his-words	) "they can be omitted by row(,"level", ...) if we choose to al
+  parked_details.md:948	his-words	And different semantics for repeat holes...lol" (record: "2026-
+  parked_details.md:948	his-words	And different semantics for repeat holes...lol""); the spelling
+  parked_details.md:1103	his-words	er ruled review r48's NOTED list ("file ... as one item (unlock
+  parked_details.md:1191	his-words	g it by using the operators that we are ... it's a tool not a l
+  parked_details.md:1197	his-words	g it by using the operators that we are ... it's a tool not a l
+  parked_details.md:1301	his-words	an idea that if you defined isodate := ... above the binding t
+  parked_details.md:1301	his-words	an idea that if you defined isodate := ... above the binding t
+  parked_details.md:1334	his-words	imiter for multi line strings? Thereby "..." strings are a sing
+  parked_details.md:1424	his-words	em 3, "declare an label array: B(@x) := ... Call with B(@b)"

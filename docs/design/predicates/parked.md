@@ -140,7 +140,7 @@ modes: n/a (parked: not in the language)
 A pattern that is not backtracked into once it has matched, and how to spell it.
 see: core/patterns/atomic
 Trigger: "the start of a different discussion" (his words); raise it when the next revision is stable or when he asks.
-It has returned with domain-context, as a "don't go back" operator (his spelling a placeholder); a question to come (the details entry).
+It returned with domain-context as a "don't go back" operator, now in the language: the no-go-back point `::`, PCRE's `(*SKIP)` (core/patterns/no-go-back), not atomic. Atomic stays here as it was; `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a run of three or more colons, reserved) are parked with it.
 Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
@@ -195,7 +195,7 @@ Source: the ideas file item 25 (its whole text in the details entry).
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
   binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
   name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
-  import(..)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
+  import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
 
@@ -336,7 +336,7 @@ Source: the ideas file item 33 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
 ### A parameter restricted by `&` in a definition's head   [parked/ideas/restricted-parameter]   parked 2026-11-22
-`example(g & /\d+/) := ...` (his placeholder): a restricted parameter; the same to limit or overload operators.
+`example(g & /\d+/) := …` (his placeholder): a restricted parameter; the same to limit or overload operators.
 Trigger: typed parameters taken up (phase two), or a second meaning wanted for an operator on non-numbers.
 Source: the ideas file item 34 (its whole text in the details entry).
 see: core/operators/bindings/macro-types
@@ -408,7 +408,7 @@ see: core/labels/export lib/modifiers/length core/labels/paths/binding-prefix
 modes: n/a (parked: not in the language)
 
 ### Unqualified labels after a binding defined above   [parked/ideas/unqualified-after-definition]   parked 2026-11-22
-A binding defined above in the same program (`isodate := ...`) would let its later uses refer to its labels without qualification; parked by the owner himself.
+A binding defined above in the same program (`isodate := …`) would let its later uses refer to its labels without qualification; parked by the owner himself.
 Trigger: his taking it up, or the idiom `isodate & (isodate.year: …)` proving too heavy in the worked examples.
 Source: the record, the label-reference ruling entry (his words in the details entry).
 see: core/labels/paths/label-reference
@@ -495,7 +495,7 @@ see: core/labels/rule/stacked-chain core/operators/bindings/label-variables
 modes: n/a (parked: not in the language)
 
 ### A declared array argument, `B(@x)`   [parked/ideas/array-argument]   parked 2026-11-28
-A parameter declared to receive a label's array of settings, `B(@x) := ...`, called `B(@b)`.
+A parameter declared to receive a label's array of settings, `B(@x) := …`, called `B(@b)`.
 Trigger: a user macro that needs to receive an array it cannot get through a reference (as told with argument-kinds); the manager's reading of it: a computed array (a lift's result, a tuple of values), not the settings of a label the caller placed, which a reference already carries.
 Source: his proposal on symbol and label-reference arguments, item 3; parked by argument-kinds line 8 (the details entry).
 see: core/operators/bindings/reference lib/counting/some core/values/reads

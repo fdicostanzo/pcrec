@@ -476,6 +476,7 @@ rulings:
 - 2026-11-17 (class: RULING; the spelling OPEN) "branch-scope: yes. I like that. Also, that makes me like 9:30 choice from yesterday more as well because if we have atomic, you can get the alternative I mentioned. I don't like your spelling for atomic as it opens a bunch of questions about rx grammar in predicate language but I don't know what it should be." (record: "2026-11-17 OWNER RULING — branch-scope: reading (ii); atomic wanted, its spelling OPEN (Frank, to session 138, box clock about 11:35)")
 - 2026-11-17 (class: OWNER; RULED part (1), IDEA part (3)) "Atomic as used by say atomic() would provide pcre behavior. We might have other forms like A :: B which might be a concatenation which says match A then B but don't go back into A" (record: "2026-11-17 OWNER on atomic-search")
 - 2026-12-02 (class: DISCUSSION) "domain context: what i am trying to figure out is how would one express this in a way that preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)" (record: "2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)"); domain-context not answered there ("finding the x is right" read by the manager as leaning (b), since ruled (b)); the "don't go back" operator is an IDEA, his `:::` a placeholder: parked/ideas/atomic, a question to come (no-go-back)
+- 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
 rejected:
 readings:
 evidence:
@@ -499,7 +500,7 @@ history:
 
   - 2026-11-17 evening, the owner (COND-FAMILY.md, "OWNER on atomic-search"): `atomic()` keeps PCRE's atomic-group
     meaning; what he wanted from item 14 is "more akin to (*prune) or similar", a backtracking-control VERB; and a
-    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B`). Run on libpcre2
+    sequence form that never re-enters its left side (`A :: B`, placeholder; as regex `(?>A)B` [the manager's equation, corrected 2026-12-02: `::` is never atomic, core/patterns/no-go-back]). Run on libpcre2
     the same evening (a time, the verb, then a "not late" test; find-all): the atomic group and `(*PRUNE)` both let
     the search go on to later starts (`9:30` -> a fragment); `(*SKIP)` resumes AFTER the rejected match (`9:30` ->
     nothing; `8:15 9:30 7:00` -> `8:15`, `7:00`): this is item 14's reading; `(*COMMIT)` ends the search (`8:15`
@@ -511,6 +512,8 @@ history:
   - possessive `?+`: WHOLE `x` HOLDS / SEARCHED `x`@2 / FIND-ALL [`3x`@1, `x`@6, `x`@8] (the `x`@2 is a new START, not a backtrack)
   - `(*SKIP)` after `x`: WHOLE `x` HOLDS / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8]
   - `(*COMMIT)` after `x`: WHOLE `x` HOLDS / SEARCHED FAILS / FIND-ALL [`3x`@1]
+- 2026-12-02 (lane predfold1202f; record "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence"): the trigger line "It has returned with domain-context, as a "don't go back" operator (his spelling a placeholder); a question to come (the details entry)." became: the no-go-back point is in the language (core/patterns/no-go-back), not atomic; atomic stays parked as it was, with `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a colon run, reserved).
+
 
 ## parked/ideas/capability-optins — Capability opt-ins declared in the source
 slugs: 
