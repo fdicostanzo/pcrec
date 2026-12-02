@@ -46,6 +46,13 @@ its point 1 is main's graph-form requirement, P-79), and the noblock lib/builtin
 now `docs/dev/lanes/predfold1202d_evidence/blocks/` (carried from predfold1202c's by `../blocks_fold1202d.py`, the
 same checker, its output `blocks_check.out`); no block, edge or category moved.
 
+CARRIED by lane predfix148 (2026-12-02, review r148 GENFORM-5, PLAN): a new category-2 block `label-domain`, a
+label's value set over the final pattern (the product projected onto the label, met with a test's set), between the
+product and defaults-optional, which now depends on it: the owner's "this is part of the functionality we need to
+build" (absent-domain) as an edge; its builder main (the manager's reading). The data is now
+`docs/dev/lanes/predfix148_evidence/blocks/` (carried from predfold1202d's by `../blocks_fix148.py`, the same
+checker, its output `blocks_check.out`); one block and two edges added, no category moved.
+
 ## 1. The owner's words
 
 From the record (`docs/design/plan_row_bodies/COND-FAMILY.md`), word for word.
@@ -149,7 +156,7 @@ might not agree with your priority list", main orders the shared work (who-order
 
 ## 3. The blocks, by category
 
-73 blocks: 33 in category 1, 27 in category 2, 13 in category 3. Meaning in one line each; the TSV carries the
+74 blocks: 33 in category 1, 28 in category 2, 13 in category 3. Meaning in one line each; the TSV carries the
 pieces, the reason for the category, the pcrec benefit, the design status and the builder's reason.
 
 ### 3.1 Category 1 (33): core, built together
@@ -190,7 +197,7 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | match-so-far-zero | `0`, the match so far from its definition's start (zero-in-set-one, RULED set 1) | condition-placement, label-tags-runtime | pred |
 | bare-condition-hole | a condition alone in a hole; a bound condition naming no label of its own refused | condition-placement, hole-pattern, match-so-far-zero | pred |
 
-### 3.2 Category 2 (27): core, added later as units
+### 3.2 Category 2 (28): core, added later as units
 
 | block | what it is | depends on | builder |
 |---|---|---|---|
@@ -210,7 +217,8 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | hole-value | a hole holding an expression over reads | match-time-read, hole-pattern, lift-arrays, numeral-range-set | pred |
 | arithmetic | `math.add`, `math.sub`, `math.mul`, `math.mod` on numerals, nothing outside the domain | lift-arrays, numeral-range-set | pred |
 | runtime-compare | a computed value either side of `:`; `<$end` | match-time-read, arithmetic, numeral-range-set, condition-record | pred |
-| defaults-optional | the default `h = v` and the optional entry `?:` | condition-record | pred |
+| label-domain | a label's value set over the final pattern (`&` operands, `~`, lookarounds applied; conditions excluded), met with a set | checker-product, lookahead-obligation, label-tags-runtime, enumerate-finite, numeral-range-set | main |
+| defaults-optional | the default `h = v` and the optional entry `?:` | condition-record, label-domain | pred |
 | joint-tuples | tuples and joint entries in dictionary order | condition-record, numeral-range-set | pred |
 | label-array | `@h`, every setting in order; `@h[k]` | label-tags-runtime, path-resolver | pred |
 | group-questions | `some`, `count`, `exactly`/`at_least`/`at_most`; group truth | label-array, label-test, condition-record, numeral-range-set | pred |
