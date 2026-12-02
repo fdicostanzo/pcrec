@@ -11,7 +11,7 @@
 #      (the property the key exists for);
 #   3. a case whose subject text changed does NOT resolve (admission is by
 #      the case, not by the file or the line number alone);
-#   4. (lane vlbfix2) GROUP J, the one `--harness=no-min-width` row, whose
+#   4. (lane vlbfix2) GROUP J, the one internal-arm harness-lever row, whose
 #      65,535-character subject run_axes.sh spells by construction: it
 #      resolves at its case in the real file, not at the block's match case
 #      beside it, not for another flag, and not once its subject is one
@@ -64,7 +64,8 @@ fi
 # 4. GROUP J (lane vlbfix2)
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 JREL=tests/lookaround/d27/vlb2_match.rxt
-JFLAG=--harness=no-min-width
+# the lever's spelling is read from run_axes.sh (the fence's allowlist), not repeated here
+JFLAG=$(grep -o 'GIVEUP1_ALLOWANCE\["-[^|]*-min-[^|]*' "$ROOT_DIR/tests/axes/run_axes.sh" | head -1 | cut -d'"' -f2)
 jl=$(grep -n '^pattern (a{65535})(?<=\\1)x$' "$ROOT_DIR/$JREL" | head -1 | cut -d: -f1)
 jl=$(( ${jl:-0} + 4 ))     # pattern, features, oracle, m, then the n case
 if giveup1_named "$JFLAG" "$ROOT_DIR/$JREL:$jl" \
