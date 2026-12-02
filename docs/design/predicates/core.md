@@ -2227,7 +2227,7 @@ WHOLE `Tue` HOLDS, `Mon` FAILS / SEARCHED `Mon Wed` `Wed`@4 / FIND-ALL `Tue Mon 
 Arithmetic is calls in `math` (`math.add`, `math.sub`, `math.mul`, `math.mod`) on the decimal numerals only; any other operand, a modulus 0 or a negative result yields nothing.
 needs: core/values/number-domain core/values/one-type
 by: core/principles/nothing-outside-domain
-see: core/arrays/lift core/operators/precedence core/diagnostics/warnings lib/strings/join
+see: core/arrays/lift core/operators/precedence core/diagnostics/warnings lib/strings/join lib/math/arithmetic
 - `math.add`, `math.sub`, `math.mul`, `math.mod`: addition, subtraction, multiplication, remainder, on numerals,
   members of the standard module (`pcrec.math`); a constant expression folds (`math.add(2025, 1)` is `2026`). There
   are no arithmetic operators: `+ * ?` are only quantifiers, and binary `-` and `%` do not exist
@@ -3217,7 +3217,7 @@ Laid into two positions: WHOLE `1b` HOLDS, `bbbb` HOLDS, `1` HOLDS / SEARCHED `x
 ### Program shape and statements   [core/operators/statements]   ruled 2026-12-01
 A program is effects, then bindings, separated by `;` where needed; it exports, and states a final pattern only as `return(A)`; a hole's result is its final expression.
 needs: core/operators/bindings
-see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert lib/builtin/eval
+see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert lib/builtin/eval lib/builtin/return
 - Newlines are layout; long logic goes in `:=` definitions. `;` separates statements: OPTIONAL between bindings
   (each starts with `NAME :=`, self-delimiting), REQUIRED between bindings (or effects) and a hole's result
   (`${ d := /\d/ ; d ... "-" ... d }`).
@@ -3593,7 +3593,7 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the LABEL REFERENCE (`<-date` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
 | the CAPTURE REQUEST (`capture("name")`); its array form (not stated: a placeholder in lib/structural/capture/add-on) | lib/structural/capture, lib/structural/capture/add-on |
 | the OPTIONAL ENTRY operator (`?:`, his lean) | core/conditions/form/optional-entry |
-| the COMPARISONS `< <= > >=` (ruled, no `==`); `range(lo, hi, step)` (ruled); `math.add(…)` and its kin (ruled); `pattern(x)` (ruled); `return(A)`, `;`, `#` (ruled) | core/values/comparisons, lib/sets/range, core/values/arithmetic, lib/builtin/pattern, core/operators/statements |
+| the COMPARISONS `< <= > >=` (ruled, no `==`); `range(lo, hi, step)` (ruled); `math.add(…)` and its kin (ruled); `pattern(x)` (ruled); `return(A)` (the explicit result ruled, the name his placeholder), `;`, `#` (ruled) | core/values/comparisons, lib/sets/range, core/values/arithmetic, lib/builtin/pattern, core/operators/statements |
 modes: n/a (spellings)
 
 ### Syntax summary   [core/spellings/syntax-summary]   ruled 2026-12-01

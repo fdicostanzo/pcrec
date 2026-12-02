@@ -116,6 +116,7 @@ history:
 - 2026-11-19 (lane preddoc5): the level bullet added with its ruling (review r59 COMPA-8); the 2026-11-14 addendum item ("import(...)'s argument is a set of names ...", the record's paraphrase, not his words) moved from `rulings:` to the readings (review r59 RULING-4).
 - 2026-12-01 (lane predfold1201, phase 1; record "2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words"): unused-definition-error's two scopes (one bullet; record "2026-12-01 OWNER RULING — unused-definition-error: an error; and a question on how much of a loaded library is checked").
 - 2026-12-01 (lane predfix141, review r141 C9, C12): "No file matched" now cites the selector rule; "automaton code only by default" marked his lean (vm-scope).
+- 2026-12-01 (lane predfix141, review r141 C20): the example `import("pcrec"|"numbers")` named a FILE `pcrec`, now the predeclared module's name; respelled `import("isodate"|"numbers")`. The library header states the `module:` rule (the manager's reading).
 
 ## lib/builtin/import/filter — A filter inside the import
 was: core/modules/import-filter (2026-11-19, a call-form name: the owner, "all macros "x()" should be in the library document"; the manager's ruling R-1 of lane preddoc4)
@@ -150,6 +151,17 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 EFFECTS / COLD-1 / FIXVER-6 / RECOUNT-3 / RULING-7): a new piece. The core sentence "Every provided name written as a call has its piece in the library, these included" (core/operators/statements) named `@export`, `@warn`, `@options` with no library piece; the predicate manager ruled (2026-11-19) the `@` effects call-form names, so each has its library piece, `defined: native`, status by the record. `@export(names)` was defined in core/modules/export, which keeps the meaning (what a file exports is chosen among its public names).
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "An effect: written after `@` only, as a statement." until then: a compile-time effect (the capture request is a match-time effect written inside an expression, core/filters/negation/effects).
 - 2026-12-01 (lane predfix141, review r141 C9): the empty selection stated (a compile error, the selector rule; the manager's reading).
+
+## lib/builtin/return — return
+slugs: forgotten-semicolon-warning
+rulings:
+- 2026-12-01 "forgotten-semicolon-warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding. I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not sure what that would be)" (record: "2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`")
+rejected:
+readings:
+- at most one per program, never inside a hole; the compile entry compiles it when present, else an exported name an option chooses (main's): the manager's readings (b), (c) of the entry — UNTESTED (compile-time shape).
+evidence:
+history:
+- 2026-12-01 (lane predfix141, review r141 C20): a new piece: doc_format's "every call-form name is a library piece"; `return(A)` had none.
 
 ## lib/builtin/pattern — pattern
 slugs:
@@ -981,6 +993,16 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): the open piece every-pass moved here, ruled; its statement until then, verbatim: "Is there a named question for "every pass meets c", or is every pass written only with the condition on the item?"; candidates (a) to (c) closed by (b)'s settings form.
 - 2026-11-27 (lane predfix111, review r111 F5 (EXAMPLES-1), the manager's dispositions): the bullet until then, verbatim: "It reads SETTINGS: a pass that sets nothing is not judged, so where the label is optional, or the loop can make no pass, it is not the item form, the condition written inside the loop (the lines below)."
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
+
+## lib/math/arithmetic — math.add, math.sub, math.mul, math.mod
+slugs:
+rulings:
+- 2026-12-01 "plus-quantifier-or-addition: confirm" (record: "2026-12-01 OWNER RULING — plus-quantifier-or-addition: confirm (quantifiers only; arithmetic as `math.*` calls; the bracket-math idea parked)")
+rejected:
+readings:
+evidence: predfix141_model.py P2RUN141 (the example line, python3 -I `re`).
+history:
+- 2026-12-01 (lane predfix141, review r141 C20): a new piece: doc_format's "every call-form name is a library piece"; the four calls (55 uses in core.md) had none.
 
 ## lib/strings/join — join
 slugs:

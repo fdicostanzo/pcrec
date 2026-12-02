@@ -9,6 +9,10 @@ Details per tag: `library_details.md`. Every name is a placeholder spelling. Nam
 the acceptance cases of the frozen draft (`docs/design/predicates_draft.md` §12); names they CALL but nothing defines (`days`, `weekday_of`, `days_in`, `luhn`) are the planned content of the standard
 library (lib/planned/standard, core/modules/standard-library). Examples call every provided name bare, as if
 imported; how a `module: ?` name is reached is open (core/modules/default-set/members).
+`module:` names the module a name is a member of (the manager's reading of counting-family-home):
+`pcrec` where his ruling homes the name (the counting family, `range`); a member module of `pcrec` by its own name
+(`assert`, `rx`, `math`, `json`, `eval`); `?` where only the manager's reading (b) homes it in `pcrec` (every other
+provided name, the built-ins and effects included).
 
 ## Conventions of the provided bodies   [lib/convention]
 
@@ -108,7 +112,7 @@ see: core/modules/conflicts lib/builtin/import/filter
 module: ?
 defined: native (it reads library files at compile time)
 - `m := import("isodate")` binds a module to a name; members are `m.year`. Two modules' `year` never collide.
-- The argument is a set of names, as `export`'s is; several files: `import("pcrec"|"numbers")`.
+- The argument is a set of names, as `export`'s is; several files: `import("isodate"|"numbers")` (`pcrec` is the predeclared module, not a file).
 - No file matched is a compile error: the selector rule (lib/builtin/options/names; the manager's reading).
 - A library element that needs more than the program's restrictions allow (automaton code only by default, his
   lean; lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
@@ -142,6 +146,19 @@ defined: native (a compile-time effect on the file's public names)
 - A compile-time effect: a call standing alone as a statement (core/operators/statements); the selector is a pattern
   over the file's public names, the same mechanism as the options and warning selectors (a reading).
 modes: n/a (a question; no matching involved)
+
+### return   [lib/builtin/return]   ruled 2026-12-01
+`return(A)` states a program's final pattern explicitly: an effect standing alone, at most once; a hole's result is its final expression instead.
+needs: core/operators/statements
+module: ?
+defined: native (a compile-time effect: which pattern the program states)
+- His words (forgotten-semicolon-warning): "I'd have a return(A) (or some name) which is an explicit final pattern
+  for use by programs where appropriate. (Not sure what that would be)": the explicit result is ruled; the name
+  `return` is his placeholder (core/spellings/placeholders).
+- A program has no bare result expression (core/operators/statements). Readings (the manager's, from the record):
+  at most one per program, never inside a hole; the compile entry compiles it when present, else an exported name an
+  option chooses (main's).
+modes: n/a (an effect: it states the program's pattern, whose modes are that pattern's)
 
 ### pattern   [lib/builtin/pattern]   ruled 2026-12-01
 `pattern(x)` is the static pattern of the group the label x names, inserted where it is used; it reads no match, so it is a compile-time value.
@@ -725,6 +742,20 @@ No pass, set at least once: WHOLE `x` FAILS, `7,x` HOLDS / SEARCHED `-x` FAILS /
 No pass: WHOLE `x` HOLDS, `7,x` HOLDS, `1,x` FAILS / SEARCHED `-x` `x`@1 / FIND-ALL `x 7,x 1,x` [`x`@0, `7,x`@2, `x`@8] (`/(?:(?<d>\d),)*x/ & every(@d, "7")`)
 The item form: WHOLE `7,7,` HOLDS, `7,,` FAILS, `7,1,` FAILS / SEARCHED `7,, 7,7,` `7,`@0 / FIND-ALL `7,, 7,1, 7,7,` [`7,`@0, `7,`@4, `7,7,`@9] (`/(?:(?<d>\d)?${(d: "7")},)+/`)
 No pass, the item form: WHOLE `x` HOLDS, `7,x` HOLDS / SEARCHED `-x` `x`@1 / FIND-ALL `x 7,x 1,x` [`x`@0, `7,x`@2, `x`@8] (`/(?:(?<d>\d)${(d: "7")},)*x/`)
+
+## Arithmetic   [lib/math]
+
+The arithmetic calls, members of `math` in the standard module (`pcrec.math`); their meaning is core/values/arithmetic.
+
+### math.add, math.sub, math.mul, math.mod   [lib/math/arithmetic]   ruled 2026-12-01
+`math.add`, `math.sub`, `math.mul` and `math.mod` are addition, subtraction, multiplication and remainder on the decimal numerals, member by member.
+needs: core/values/arithmetic
+see: core/arrays/lift core/patterns/quantifiers
+module: math
+defined: native (numeral arithmetic over strings, which no pattern operator writes)
+- His words: "plus-quantifier-or-addition: confirm": `+ * ?` are only quantifiers; arithmetic is these calls.
+- The domain, the lift over many strings, `math.mod(x, 0)` and a negative result (nothing): core/values/arithmetic.
+WHOLE `12` HOLDS, `6` FAILS / SEARCHED `x12 8` `12`@1 / FIND-ALL `8 12 6` [`8`@0, `12`@2] (`/${math.mul({"2", "3"}, 4)}/` is `(?:8|12)`)
 
 ## Strings   [lib/strings]
 
