@@ -30,6 +30,8 @@ vlbbuild's own go.
   - Main is 190 commits past this branch's base, and vlbbuild never touched
     these files. So the landing merge sees changes on one side only.
   - K167 existed on main only, so this step was needed.
+OWED: none (the owed runs are queued and dispatched, not waited on, as the brief directs).
+
 - **Owed runs are queued and dispatched; none was waited on** (see GATES and
   CLOUD RUNS).
   - The local mech jobs archive HEAD when they start. If one starts after
