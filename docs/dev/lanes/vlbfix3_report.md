@@ -4,7 +4,7 @@ Branch `lane/vlbfix3`, cut from lane/vlbfix2 8e25b56a5. Code sha for every gate 
 
 ## STATE AT HANDOFF
 
-- OWED: the box batch `b202612021433191633263` (build, strict, test, mech) and the two cloud runs below.
+- OWED: none (the deliver file declares none). Queued, not waited on: the box batch `b202612021433191633263` (build, strict, test, mech) and the two cloud runs below.
   Nothing was waited on.
 - Rulings file `vlbfix3_rulings.md`: empty at every checkpoint; no ruling applied.
 - Commits: baeb0e493 (G7 fence), 6e570d50e (re-pins), then this report.
