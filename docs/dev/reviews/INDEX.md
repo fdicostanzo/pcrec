@@ -70,3 +70,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-02 r143 gfu1 (code): [GRAPH-FORM] U1 on lane/gfu1; promise holds (~5,000 compares, 0 diffs); accessor/guard/single-source/sabotage fix-ups; F3 strip unreachable U2/U4 code -> gfu1fix
 - 2026-12-02 r144 l2fix (code, light): L2 fix-up lane/l2fix2; 0 answer change, R-3 gate byte-identical; XS text/test fix-ups -> l2fix3, then land
 - 2026-12-02 r145 gfu1fix (code, light): U1 fix-up lane/gfu1fix; rulings met, ~9,000 compiles 0 byte moved; XS rider gfu1land then land
+- 2026-12-02 r147 gfu2a (code, small): [GRAPH-FORM] U2 stage A on lane/gfu2; ~2,400 compiles 0 byte moved; 3 FIX-NOW (build trace blind on mandatory overflow, positional edge reader, S3728 header) + docs -> gfu2fix; 9 PLAN to U2b-U2f briefs
