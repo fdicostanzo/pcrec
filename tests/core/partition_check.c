@@ -94,6 +94,16 @@ static void drill_literals(void)
     int want_e[] = { 0, 1, 1, 1, 0 };
     expect(nc == 2 && p.blk[0] == 1 && same(out, want_e, 5),
            "(e) canon renumbers a block whose index is not its rank");
+    /* A tie split gives the MARKED part the new index: blk = 1,0,0,1. Lowest-
+     * element ranking gives 0,1,1,0; ranking by each block's FIRST STORED
+     * element or by its HIGHEST gives 1,0,0,1 (r139 CHECKS-4). */
+    lit_init(&p, 4);
+    int m6[] = { 3, 0 };
+    pcrec_partition_refine_by(&p, m6, 2);
+    nc = pcrec_partition_canon(&p, out);
+    int want_f[] = { 0, 1, 1, 0 };
+    expect(nc == 2 && same(out, want_f, 4),
+           "(e) canon ranks by lowest element, not first stored or highest");
 
     /* (a) an all-marked block does not split, keeps its index, clears marks. */
     lit_init(&p, 6);

@@ -88,14 +88,17 @@ K7_SECS="${K7_SECS:-120}"
 # (K25: O(n) rounds on an n-state chain); [DFA-MIN-FAST] B2 moved minimization
 # onto the n log n partition primitive (src/ir/partition.c) and the budget came
 # back down to the ~10 s this comment always named as "what the construction
-# side alone would need". MEASURED (docs/design/min_fast/retime_r1.tsv, every
+# side alone would need" (for every cell this budget bounds). MEASURED (docs/design/min_fast/retime_r1.tsv, every
 # cell this budget bounds, dev box 7700X, on the B1+B2 prototype; re-run on the
 # built tree in docs/dev/lanes/minbuild_report.md): the slowest cell is
 # 0.43 s (`a{65535} --engine=dfa`, the wording cell, not minimization), then
-# 0.28 s (the auto fallback); every minimization cell is 0.02-0.12 s. 10 s is
-# 23x that on the dev box, ~9x on ubuntubudu (2.3-2.6x slower single core) and
-# still ~4x under the >2x `make -j12` CPU inflation D45's calibration note
-# records. The performance assertion is NOT this budget: Section 1d's
+# 0.28 s (the auto fallback); every minimization cell is 0.02-0.12 s. RE-MEASURED
+# at load 8-16 on 16 cores (review r139 COMPLEXITY-3): the slowest cell reads
+# 0.60 s (BASE 0.59, the subject does not move it), so 10 s is ~17x that on the
+# dev box (~23x on a quiet one), ~6x on ubuntubudu (2.3-2.6x slower single
+# core) and still ~3x under the >2x `make -j12` CPU inflation D45's
+# calibration note records. The load guard excuses only load/nproc > 2.0, so a
+# `make -j<nproc>` beside the suite is NOT excused. The performance assertion is NOT this budget: Section 1d's
 # witnesses carry it at 1 s.
 K7_CPU="${K7_CPU:-10}"
 
@@ -1193,9 +1196,18 @@ echo
 #   (?:a|b){1,31000}     14.34 s  0.04 s   17.80 s
 #
 # THE BOUND IS 1 s OF CPU, the owner's "at least under a second" (Frank
-# 2026-11-13): 16x over the fixed code (still ~6x on ubuntubudu's 2.6x slower
-# core), 14-20x under Moore, and 17.5x under the S3664 plant that processes
-# the LARGER half of every split (correct answers, quadratic cost):
+# 2026-11-13): 16x over the fixed code on a quiet box (re-measured at load
+# 8-16: 0.09-0.11 s and 0.07 s, so ~9x and ~14x; ~3.5x and ~5.5x projected on
+# ubuntubudu's 2.6x slower core; the constructed worst, 2.6x times D45's 2x
+# inflation, is ~0.57 s, still under 1 s; review r139 COMPLEXITY-3),
+# 14-20x under Moore, and 17.5x under the S3664 plant that processes
+# the LARGER half of every split (correct answers, quadratic cost). WHAT THE
+# BOUND CATCHES (r139 COMPLEXITY-2): an ALGORITHMIC quadratic of the
+# smaller-half class S3664 models, not a cheap (~1-2 ns/pair) quadratic
+# housekeeping pass such as canon scanning all n per block, which measured
+# 0.9-1.5 s and may pass. The general form is a doubling-ratio witness
+# (n=15000 vs 30000, ratio < ~3, with repeats); build it only if a change
+# touching canon/group_by_key/split ever proposes such a pass (D77):
 # S3664 is this section's reach proof ([MECH-REACH]); a witness that stopped
 # reaching minimization would pass forever without it.
 #

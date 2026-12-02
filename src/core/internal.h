@@ -8110,7 +8110,9 @@ int    pcrec_partition_canon(const PcrecPartition *p, int *out);   /* blocks ran
  * the labelled PARTIAL function given as m transitions (tail, label, head);
  * labels are opaque ints 0..nlabel-1 the caller interns, an unused one makes
  * no cord. Its RESULT assumes at most one transition per (tail, label); any
- * input is memory-safe. Writes the canonical numbering; allocates from `sc`,
+ * input whose ids are in range (init[e] < ninit, label[t] < nlabel, tail[t]
+ * and head[t] < n) is memory-safe; an out-of-range id is a heap overflow and
+ * is NOT checked (one caller, ids in range by construction). Writes the canonical numbering; allocates from `sc`,
  * the caller's innermost open scope. */
 typedef struct {
     int n;  const int *init;  int ninit;   /* initial block of each element, 0..ninit-1 */

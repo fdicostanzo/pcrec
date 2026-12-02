@@ -13,7 +13,7 @@
 # arm is the row's designed witness; the corpus count is recorded here only.
 SAB_ID="S3663-refine-labels-ignored"
 SAB_FILE="src/ir/partition.c"
-SAB_SUITES="core"
+SAB_SUITES="core harness"
 SAB_DESC="pcrec_refine_coarsest leaves the cord partition as one block over all transitions (labels ignored): minimization under-refines and merges states with different targets; partition_check's pair-table drill sees it"
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3663."
 SAB_REACH_POP="tests/core/partition_check.c|run_one\\(a, n, L, tr, init, ninit, lmap, nlabel, 1\\)|1"

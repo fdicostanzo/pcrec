@@ -119,7 +119,11 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
     int nparts = pcrec_refine_coarsest(&sc, &in, part);
 
     if (nparts < n) {
-        /* renumber classes by first occurrence, rebuild states compactly */
+        /* renumber classes by first occurrence, rebuild states compactly.
+         * Under clause (e) (canon ranks blocks by LOWEST element) an
+         * ascending scan meets each block first at its lowest member, in rank
+         * order, so seq[k] == k: this renumbering is the IDENTITY. It is kept
+         * so the rebuild below stays BASE-verbatim (r139 COMPLEXITY-4). */
         int m = nparts;
         int *seq = pcrec_scope_malloc(&sc, (size_t)m * sizeof(int));
         DState *ns = pcrec_scope_calloc(&sc, (size_t)m, sizeof(DState));
