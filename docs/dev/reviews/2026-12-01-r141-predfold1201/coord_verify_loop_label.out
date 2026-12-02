@@ -1,0 +1,6 @@
+label ?: WHOLE `x` HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6]
+label : WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `7x 3x x` [`3x`@3]
+capture ?: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6]
+capture : WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `7x 3x x` [`3x`@3]
+label (?:(?<h>\d)?;)+ (h ?: <5) on 7;; WHOLE `7;;` HOLDS, `7;` FAILS, `3;;` HOLDS / SEARCHED `7;;` `7;;`@0 / FIND-ALL `7;; 3;` [`7;;`@0, ``@3, `3;`@4, ``@6]
+capture (?:(?<h>\d)?;)+ (h ?: <5) on 7;; WHOLE `7;;` FAILS, `7;` FAILS, `3;;` HOLDS / SEARCHED `7;;` ``@0 / FIND-ALL `7;; 3;` [``@0, `;;`@1, ``@3, `3;`@4, ``@6]
