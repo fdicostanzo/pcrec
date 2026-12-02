@@ -15229,3 +15229,14 @@ over an ARRAY of patterns, so `{/a/, /ab/}`, not the rx text `/a|ab/`). Run (lib
 caveat, run: longest-first is not always enough: `(?:ab|a)(*SKIP)bc` WHOLE `abc` False / SEARCHED none / FIND-ALL
 [`abbc`@7], where `(?:ab|a)bc` gives True / (1,4) / [`abc`@0, `abbc`@7]: when what follows needs the shorter choice,
 `::` has already committed to the longer one. So `::` belongs after a part that is complete on its own (a "word").
+
+### 2026-12-02 OWNER OBSERVATION — a pattern seen as an array is its top-level alternatives; my `{}` remark corrected
+tags: lib/structural/sort core/modules/map/access
+His words, verbatim: "/a|ab/ ahh but this is an array of a and ab in the sense that if you're interfacing a pattern as
+an array it will look like one via its top level alterations". Class: OBSERVATION, which index-by-kind (RULED
+2026-12-01, "on a pattern, `[k]` selects among its alternatives") already decides. CORRECTED: my line in the previous
+answer that sort "would be written over `{/a/, /ab/}`", not `/a|ab/`: a pattern used where an array is expected is the
+array of its top-level alternatives, so `sort(/a|ab/, by := "length", order := "desc") :: "c"` is the spelling
+(`sort` under construction). The manager's readings, to test at the next fold: only the TOP level counts
+(`/(?:a|ab)/` and `/x(?:a|ab)/` are arrays of one); reordering rx-text alternatives that hold numbered groups renumbers
+them, so a sort over rx text reads its labels by name only.
