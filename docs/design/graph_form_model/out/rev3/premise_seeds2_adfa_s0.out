@@ -1,0 +1,2 @@
+(?<!ab)c                       cases=  2005 wrong=  102 states=(6, 3) minwit=(3, 'aba', 2, 'OOB', None)
+TOTAL site=adfa gen=exh cases=2005 wrong=102 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} deadgate=s0

@@ -38,6 +38,63 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
+  filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
+  status (2026-12-01): B1+B2 BUILT on lane/minbuild (0 movers; witnesses 20 s -> 0.06 s; K7_CPU 10 s; SIZECAP deleted); cloud test/mech/axes dispatched; code round r139 running
+  next: GO (owner 2026-12-01, min-fast-go: "go"): design (lane minfast, opus; PR-1 rides it), design critic round, build; zero movers
+  refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
+  Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
+  - [SUBSET-WIDE] STATE:not-started — subset construction make_state grows n^1.7 on wide literal alternations
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witness 512 random words (?:w1|...) 0.66 s; 1024 words 1.7 s then refused
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [REFUSE-EARLY] STATE:not-started — refusals burn the whole build first; return in microseconds
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: 4096-word alternation 11.4 s then refused; depth-6 count nest 1.9 s; .*a x4096 1.0 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [DFA-ATTEMPT-PLATEAU] STATE:not-started — auto's abandoned DFA attempt costs a flat ~0.28 s before the VM
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witnesses a{16384}b, ((a)|ab){16384}c (0.6 s with captures)
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [FACTS-POSMASS] STATE:not-started — pcrec_find_pos_mass/req_cube/software popcount superlinear on long literals
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: a x4096 1.4 s (n^1.5); (?<=a{16384})x 0.75 s (46 us/char); witness a x2048 0.56 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [COVER-WALK-QUAD] STATE:not-started — cc_width/kn_walk in known.c quadratic on repeated .*a
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: witnesses .*a x2048 2.1 s (p ~ 1.95), a*b x2048 1.4 s
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [CLASS-UTF8-FLOOR] STATE:not-started — utf8 property classes cost a 0.2 s compile floor
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: [^\p{L}]{2,3} 0.2 s; 53 corpus classes rows 0.17-0.24 s; \p{L}{n} n^1.3
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [CENSUS-BENCH-ROOT] STATE:not-started — cls_identity.py BENCH_ROOT is the Mac path: the census skips bench here
+    filed: 2026-12-01 manager, from lane mincensus ([DFA-MIN-FAST] step 1; Frank 2026-11-13 "look at other long compiles as well")
+    status (2026-12-01): measured, not designed: bench = 1,424 triples, 93 of the 184 slow rows; make the root per box (CLAUDE.md MANDATE paths)
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/mincensus_report.md PROPOSED ROWS
+  - [REFINE-BY-PRIM] STATE:not-started — refine_by onto the shared partition primitive (min_fast.md B3)
+    filed: 2026-12-01 manager, ruling on review r128
+    status (2026-12-01): designed as min_fast.md B3; split off by r128's ruling: needs the dedupe of repeated sets ([^a]{0,31000} +26% without it) and the island fix
+    next: after B1+B2 land; its own design check (dedupe of repeated sets; isl_na readers; a sweep that sees island machines)
+    refs: docs/design/min_fast.md (B3); docs/dev/reviews/2026-12-01-r128-minfast.md (COMPLEXITY-2, SOUNDNESS-1/-2, READINESS-5)
+  - [KSET-QUAD] STATE:not-started — kset.c's wdrain/wclose quadratic on counted word alternations
+    filed: 2026-12-01 manager, from lane minfast (found after the minimization prototype removed the larger cost)
+    status (2026-12-01): measured, not designed: (?:get|post|...){1,k} 7.25 s at k=2000; also non-merging (?:[^"]|\\")\{1,n\} (r128 COMPLEXITY-4)
+    next: after [DFA-MIN-FAST] step 2, by cost; a tests/resource compile-time witness with the fix
+    refs: docs/dev/lanes/minfast_report.md
+- [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
+  filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
+  status (2026-12-01): BUILD GO U1-U3 (owner, graph-build-go); U1 lane gfu1; U3 waits on [DFA-MIN-FAST] B1+B2 + the 6.2 re-count; r130 N5 closed (default-target-extras, P-66); and-edge-mark RULED (b) (P-68); U9 waits on minus-i-over-result
+  waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
+  next: U1 lands (code round), U2, U3; U8's brief applies case-free-class-mark (P-69: own only if the flag changes the set; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`) and paren-caret-mark (P-70: `(?^)` = `(?-i)`)
+  refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
   status (2026-11-18): A1-A5 DONE; A6 pilot ran (r49/r50, design r51), write-up in the body file, skill edits applied; owner KEPT the step and the size trigger (D200); A6 retro test owed
@@ -232,9 +289,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   vars (pcrec-only) is in no NAMED family but IS in `all` (Frank 2026-10-27); `all` and `none` stay as the unfrozen ends. Spec note: basic is roughly RE2's feature set (linear time). Interface work: rides [IFACE-PUSH] if it needs a new stamp or option field.
 - [VLOOKBEHIND] STATE:started — PCRE2 gap rank 1: variable-width (bounded) lookbehind, e.g. `(?<=a{1,3})b`, `(?<=(a|bc))b`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 1
-  status (2026-11-07): stage 1 LANDED at c44649a69 (lane vlbland; bounded variable-width lookbehind, abi 96, D189); row stays started for stage 2
-  waits: the re-check critic round on the stage 2 design (build go: Frank 2026-11-10)
-  next: re-check critic round (fix-induced on F1/F12 + readiness), then build stage 2 (build go: Frank 2026-11-10)
+  status (2026-12-01): stage 2 design rev 5.4 merged 2277bab73 (r127 applied); lb-budget ANSWERED (owner 2026-12-01, "lb-budget: accept", under the D26 floor addendum of 2026-11-06): no cap; a stated accepts-more divergence
+  next: BUILD lane vlbbuild (opus) running stage 2 (side A, no cap; spec divergence sentence; the 2,000-link chain test); then a code round
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (lookbehind removal by \K with an earlier scan + floor; exact for fixed-length A); docs/dev/lanes/scoreboard_report.md; docs/dev/lanes/vlbinv_report.md; docs/dev/lanes/vlbdesign_report.md; docs/dev/reviews/2026-11-05-r3-vlookbehind.md; docs/dev/lanes/vlbrev1_report.md; [LB-EXIST]; docs/pcre2_compliance.md; [ENG-LOOK]; [LANDWALK-ALLACC]; [LANDWALK-VM]; src/opt/altcls.c (waits for this row: a lookbehind's alternatives); docs/dev/reviews/2026-11-10-r3-vlb2.md; docs/dev/lanes/vlbrev5_report.md; docs/design/vlb_d27_extract.md; known_issues K140-K143
   Stage-2 note (2026-11-10, review r3 vlb2, ruled; supersedes the 2026-11-07 note): a backreference reached THROUGH A CALL is NOT a wording-tier item: libpcre2 ACCEPTS the bounded case (`(a)(\1)(?<=(?2))x` lb 1, `(a)(?(DEFINE)(?<g>\1b))(?<=(?&g))x` lb 2), so it is in stage 2's accept set (F2 (a), vlookbehind.md §6.2.1). `(a+)(?<=\1)x` moves from rule 0 (shape 5) to the unbounded refusal (shape 7, err 125 on both sides). Design: vlookbehind.md rev 5 §6.2 (lane vlbrev5); D27 extract docs/design/vlb_d27_extract.md; owner build go 2026-11-10; build lane after rev 5's fixes are checked.
 - [RUN-POS-SET] STATE:started — required runs read one alternation normal form (folds are alternations; positions as sets at seam)
@@ -347,8 +403,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: decisions D201 add. 5; [BSPAN-SCALAR-RISK]
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
-  status (2026-11-22): L1 LANDED d68a1294c; L3 remodels 1c26d77ea; L3 FEATURE LANDED PENDING CLOUD: merge d92d672be (lane l3land) at abi 112, owner 2026-11-22 "land it with your lean"; cloud runs + D3-FLOOR re-pin owed (l3land_report.md)
-  next: the cloud verdicts and the D3-FLOOR re-pin for L3, then L2
+  status (2026-12-01): L1 LANDED d68a1294c; L3 LANDED d92d672be (abi 112) and CLOSED: D3-FLOOR re-pinned a243b8f30, mech S501 plant fixed 0aa8d52be, axes/mech green on main (lane l3close); L2 designed (span_arms §14), not built
+  next: L2 BUILT on lane/l2build (fa39cf2c7: 33 predicted movers, 0 answer change, cloud runs dispatched); code round r140 + D27 author l2d27 running; then landing
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
   NOTE (2026-11-21 close): L3 (lane/l3tri4 cc96bb7a8; cloud tables on lane/l3pop fcf710c02): planted bugs 16/17 detected + S3407 declared, cloud mech GREEN; cloud axes RED = stale D3-FLOOR pin (lane/l3axtri, class b, re-pin owed); re-time queued for 01:00 11-22; lands after both, rebased on U2, at abi 111
@@ -650,7 +706,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: lane/s2land s2tri_report.md (test-island row); docs/spec/limits.md §8.4¶2b; [RUN-POS-SET] (set runs add handoff/verify bytes)
 - [BACKREF-FINITE] STATE:not-started — a backreference to a FINITE group is regular: enumerate and substitute instead of the VM
   filed: 2026-11-14 Frank (agreed lean on predx_report.md §11 Q10: a general engine question, not #6)
-  status (2026-11-14): filed, unscheduled; e.g. `(\d\d)\1` or `(a|b)x\1` could leave the VM; budget by the group's finite language size; changes engine choice, so answers must stay identical
+  status (2026-12-01): unscheduled; a SECOND client (pred P-76): predicate programs default to no VM, so `/(\w)\1/` compiles only if the DFA side expands it (63 doubled ASCII letters); also serves --engine=dfa; budget = the size policy; answers must stay identical
   next: when scheduled: census corpus patterns whose every backreferenced group is finite and small; measure VM vs enumerated DFA speed; design the budget
 - [PRED-SPLIT] STATE:not-started — automatically demote an exploding predicate to a verify step; DFA keeps the rest
   filed: 2026-11-13 manager (Frank: "isolate expensive operations ... DFA for most of it but this one check is VM ... a non-manual method?"; "file away for later optimization")
@@ -670,12 +726,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [DFA-MIN-FAST]; [COND-FAMILY]; D196 add. 2 (internal Boolean operators, lookaround lowering); D153 remodel-first; docs/design/plan_row_bodies/AUTOMATON-KIT.md (loop-in-loop rewrite, 2026-11-22); survey facts in the row's charter text below
   Survey 2026-11-13: no product/intersection/complement/dominators/graph reversal; 3 epsilon-closure walks (dfa.c clo_walk, kset.c wdrain, nfa.c cstart_check_omission), 4 hand-written hash tables, per-file seen[] arrays, 2 callgraph cycle detections, partition refinement twice (dfa.c refine_by static, minimize.c Moore); ~350 lines of context/island special cases inline in dfa.c, minimize declines islands; lookaround lowered to epsilon (a sound superset, UNSOUND under complement: &! needs exact operands); only direction (sides_of) and context-as-atoms are generic today.
   Unlock (Frank 2026-11-13, "a pure dfa graph could be used to randomly generate matchable strings"): uniform sampling by path counting; uses: subjects not from the author's alphabet (transition-covering sets; near misses via complement; oracle still checks), example strings in messages (ambiguity witness, cost tool, D196 --compare counterexample), library test data. Caveat: today's DFA is a lookaround superset (filter by the real matcher, or sample the exact automaton). Trigger: the kit exists AND the equivalence tool or a coverage push wants it.
-- [DFA-MIN-FAST] STATE:not-started — DFA minimization is quadratic on large counted repeats; make it n log n
-  filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
-  status (2026-11-13): MEASURED on main: (?:a|b){1,n} compiles in 0.08/0.31/0.80/3.10/12.2 s at n = 1875/3750/7500/15000/30000 (x4 per doubling), 99.9% in pcrec_minimize_dfa; n = 60000 skips the DFA (VM) in 0.04 s
-  next: after S2: (1) census EVERY long compile (compile_time_census.py, corpus + stress shapes): per-phase profile and growth vs size, naming each nonlinear phase; (2) fix minimization; others filed per cause; zero movers
-  refs: [LOOP-FIXW] (the counted-repeat shape itself); src/ir (pcrec_minimize_dfa); lane rps3c report (the dTLB/memcmp finding)
-  Frank 2026-11-13: "Have the row look at other long compiles as well". Compile time should be microseconds, at worst under a second; each slow phase gets a compile-time witness in tests/resource.
 - [LOOP-FIXW] STATE:not-started — fixed-width loops by pointer arithmetic; survey of related loop ideas
   filed: 2026-11-13 manager (Frank: "for long counts like that in vm: 1. pointer arithmetic instead of frames ... fixed width 2. set the capture after the loop runs and on fallback"; "Have the item look at other general loop ideas related")
   status (2026-11-13): filed; context = (a|b){1,30000} (S2 cloud red, ~12.5 s compile on main at BOTH engines, so the time is pre-engine analysis, a separate anomaly)
@@ -1096,6 +1146,32 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   TRIGGER: the growth diagnosis. Round-3 overlap: shares the view-edge site with K81 (3b-8), so file/diagnose before K81 is designed.
 
 ## Backlog
+
+- [PRED-CLI-OPTIONS] STATE:not-started — the CLI side of predicate restrictions: flags and source statements combine, the stricter winning
+  filed: 2026-12-01 owner via the predicate manager (P-75): restrictions are options (`options.off("vm")`, a target as a named bundle `options.on("simd-dfa")`, placeholder names); a CLI flag such as `--engine=dfa` can only restrict further; a program needing what either side forbids is refused, naming the side that forbids it; `{*} := pcrec` at the top of a program OR an .rxt file (predicate programs inside .rxt)
+  status (2026-12-01): unscheduled; nothing asked; triggers with the predicate front end's first build (and [IFACE-PUSH] for the flag surface)
+  next: none until the predicate front end is chartered
+  refs: [COND-FAMILY]; [GRAPH-FORM] 3.7 (restriction); docs/spec/rxt_format.md; [IFACE-PUSH]
+- [L1-COUNTED-LOOK] STATE:not-started — a counted repeat inside a lookahead body states no item terms (`a{20}(?=b{20})`)
+  filed: 2026-12-01 manager (lane l2build's report: an L1 limit, not L2's)
+  status (2026-12-01): filed; no measured need; L2 landed without it
+  next: a census row when a bench or corpus pattern shows the loss
+  refs: docs/dev/lanes/l2build_report.md; docs/design/span_arms.md §14 (L1); [REQ-LOOKAROUND]
+- [DFA-GRAPH-OUT] STATE:not-started — the DFA graph as a pcrec output later realizers (SIMD DFA engines, GPU) can take
+  filed: 2026-12-01 owner via the predicate manager (P-66, default-target-extras ruling): "an output of pcrec that we can use down the line on simd dfa engines"; restrictions are purely a compile-time check on what is written (a feature that cannot become a DFA, or costs too many states), refused like today's --engine=dfa; what a realizer does after the graph is its own in-situ business ("any option or optimization in situ is open and ok" for today's CPU) (P-67 corrects P-66)
+  status (2026-12-01): unscheduled; a requirement on [GRAPH-FORM]'s machines. Predicate manager's READING (not ruled): distance (`adist`) and priming must be expressible ON the graph, not only as CPU-loop bookkeeping; [GRAPH-FORM] U2's code round checks it
+  next: when a second realizer is chartered, design the graph's text form (memory: plan-as-text seam)
+  refs: [GRAPH-FORM]; docs/design/graph_form.md (r130 N5, now closed); [SIMD-DFA] rows if any; D196
+- [EQUIV-REPORTED] STATE:not-started — a reported-match equivalence mode beside the set-equivalence tool (priority-aware product)
+  filed: 2026-12-01 manager (owner on compare-means: "this is you asking about your own feature ... does it do what you need?"; main's answer: the set mode alone does not prove a leftmost-first rewrite safe)
+  status (2026-12-01): unscheduled; waits for the first optimizer rewrite that changes the built machine and needs a machine-checked proof
+  next: when that rewrite is designed, design the priority-aware construction (witness: `a|ab` vs `ab|a` on `ab` reports 0-1 vs 0-2, so it must say NOT equivalent)
+  refs: D196 add. 2; docs/design/graph_form_arch.md (compare-means); [GRAPH-FORM]
+- [DFA-WIDE-STATES] STATE:not-started — table DFAs above 32,000 states: a wider state number, its speed cost and the cache cliff
+  filed: 2026-12-01 Frank, UNSCHEDULED: "We might need to be able to support more than 32000 states. Do we currently allow one to specify higher and widen the state int type? Also, I'd be curious what the speed penalty is for such an engine and when the cpu cache drop off might occur as well as remedies (eg organizing state tables around common paths for cache)"
+  status (2026-12-01): unscheduled. Today PCREC_MAX_DFA_STATES_TABLE (32000) is NOT raisable: the emitted cell is a 16-bit short (src/core/limits.def); the goto engine's 10000 and the NFA cap are raisable by flag. Nothing measured on speed or the cache cliff.
+  next: when scheduled, a measurement lane first: ns/B vs table bytes (states x classes x cell width) on this box's L1/L2/L3 sizes; then the options (32-bit cell above 32000, a cell width chosen per artifact, hot-path state ordering, row dedupe)
+  refs: src/core/limits.def PCREC_MAX_DFA_STATES_TABLE; src/gen/emit_dfa.c; [DFA-MIN-FAST]; [GRAPH-FORM] (lookaround products meet the cap); vm-fallback-regex-text (owner confirm 2026-12-01)
 - [W7-SITE-TALLY] STATE:not-started — W7's stride-4 scope window has no distinct-failure-site count (period-4 aliasing)
   filed: 2026-11-25 manager (review r104 CHECKS-7, lane arenafix)
   status (2026-11-25): filed; SUSPECTED only: stride 4 on scope-window points could alias a period-4 allocation pattern, and nothing counts the distinct failure sites the strided run reaches
@@ -2315,6 +2391,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [STREAM] STATE:not-started — ONE INSTRUCTION STREAM: the agreed end state, reached by ride-along migration steps
   filed: 2026-11-01 Frank (manager wrote the row; lane stream4 drafted it)
   status (2026-11-06): no step built. Frank GO (2026-11-06): A-REV's chain runs NEXT after lookbehind stage 1 + alternation land: S1 record, S1M, [ROWCONJ], vlookbehind's adopting revision, then the reverse-DFA proof step. VM-base frame OPEN
+  waits: A-REV S3 only (the VM-hosted reverse DFA), on [GRAPH-FORM]'s design (owner 2026-12-01, lookaround-pause-lift: "confirm"; S1-S2 lifted)
   next: the manager confirms the roadmap; then each step is proposed when its ride-along trigger fires, and built only on Frank's go for that step
   refs: docs/design/stream/manifesto.md; docs/design/stream/roadmap.md; docs/design/stream/approach.md; docs/dev/reviews/2026-11-01-r3-stream3.md; decisions D182 D185
   THE AGREED END STATE (manifesto.md): every artifact is one program of typed instruction records (VM control, automaton components, kit sites) chosen per point in the pattern; parts with contracts; seams with a run-time hand and a plan-time card carrying facts both ways; crossings deliberate and negotiated through declared seams; "dfa"/"vm" become derived stamps; hubs get owners and declared extension shapes. Frank: "This project is more than simply its stated goal. It's an effort to produce a viable long term project that can grow."
@@ -2432,6 +2509,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a corpus or bench pattern with a nested lookbehind whose guard reaches past the widest single lookbehind
   refs: docs/dev/reviews/2026-11-20-r65-l3feat.md I; src/facts/facts_derive.h `ReqWalkParams.lb_bytes`
   `lb_bytes` follows PCRE2's max_lookbehind (a max over nesting) while the walk's guard sums, so `(?<=(?<=x)a)b` (true run `xab` at -2) is declined; the design's §5.5 says why the cap exists before it moves.
+- [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
+  filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
+  status (2026-12-01): BOONIES. Manager's judgment: little value today: a caller-reported labelled span IS a capture (named captures exist); the no-capture readers (callout/span-helper names, WHY text, facts listing) are naming-only, none measured; pcrec-only syntax (PCRE2 has none)
+  trigger: the first pcrec-proper reader that needs a name without a capture slot (a region-naming span helper; a no-captures mode reporting labelled spans)
+  refs: [REGEX-BOOL-OPS]; [COND-FAMILY]; D26 floor addendum; [SPAN-HELPERS]
+- [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
+  filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
+  status (2026-12-01): BOONIES, an idea; nothing asked. The mechanism exists once [GRAPH-FORM] U7 (`A_BOOL`) lands; the open part is the syntax (no PCRE2 spelling) and the label-only group `(?<:x>...)` the predicate manager may route here
+  next: none until the owner raises it
+  refs: [GRAPH-FORM] U7; D196 add. 2 (mechanism untethered from syntax); [COND-FAMILY]
 - [RUN-LOWINFO-HEAD] STATE:not-started — run's head position is a low-information class tail (`\w+`) after rule (1)
   filed: 2026-11-15 manager (review 2026-11-15 r1 posts2 EMITTED-1, NOTED; filed by lane fixposts2)
   status (2026-11-15): NOTED, unmeasured (a suspected speed cost, very low); the answer is sound and the scan byte is unchanged.

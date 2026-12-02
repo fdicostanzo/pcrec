@@ -17,6 +17,18 @@ longjmp to one setjmp, so there is no local error path).
 
 ---
 
+## K166 — OPEN (found by review 2026-12-01 r129 graphform2, P1 / COMPLEXITY-5, by measurement; filed by the manager; no plan row: a bug, D203) — today's DFA attempt spends quadratic, uncharged memory on many multi-character lookarounds before the emit-size refusal
+
+CLASS: an uncharged per-state store (a sibling of K7's budget and of K165 / [REFUSE-EARLY]: work done before a size refusal). Fix shape: charge the store to an existing cap, or bound it before the attempt. Seen by [GRAPH-FORM] U2's RSS pin. Repro and numbers: docs/dev/reviews/2026-12-01-r129-graphform2/COMPLEXITY.md; docs/design/graph_form.md §3.11.
+
+## K164 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-3, by measurement; filed by the manager; no plan row: a bug, D203) — `pcrec_callgraph_build` is cubic in call targets
+
+The Warshall closure and `cg_eligibility`'s rounds cost O(T^3): 5.7 s at T=2000 call targets. The header's "SCC-condensed" fixpoint claim and the "the parser bounds" premise (callgraph.c, postresolve.c) are false. CLASS: a whole-graph fixpoint over a call graph without its SCC condensation; fix shape: reverse topological order over the condensation, iterating only inside a nontrivial SCC (the same shape r124 rules for [VLOOKBEHIND] stage 2's followed column). Rides the growth sweep. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md. Also (r127 PLAN): callgraph.c's opaque `minw` term, whose comment states the wrong safe direction (r127 COST-5).
+
+## K165 — OPEN (found by review 2026-12-01 r124 vlb5, COMPLEXITY-4, by measurement; filed by the manager; no plan row: a bug, D203) — possessify's K93 call-site fixpoint is O(T*N) in time and arena memory
+
+1.78 GB of arena on a refused 60 KB pattern, all spent before the refusal. CLASS: work done before a size refusal (sibling of K151 and of [REFUSE-EARLY]); fix shape: a size bound checked before the fixpoint, or a fixpoint whose memory does not scale with T*N. For [GROWTH-SWEEP]. Repro and numbers: docs/dev/reviews/2026-12-01-r124-vlb5/COMPLEXITY.md.
+
 ## K163 — FIXED at [ARENA-SCOPES] F4 (lane f4, 2026-11-27; CONFIRMED by the census C0(d), lane arenabuild: 54 lent uses over tests/compound/split.rxt, all at the copy, each stranding; found by review 2026-11-24 r100 arenaarch, finding C4, by reading; filed by lane arenaarch2 per r100's RULED section; no plan row: a bug, D203) — an out-of-memory inside a nested part compile's facts copy longjmps to the OUTER compile and strands the inner compile's Job, arena and memo
 
 **Where:** `walk_part` (src/core/compound.c) points `w->facts[i].into` at the OUTER attempt's arena (`&w->cx->arena`) and runs `part_compile`, which is a whole inner `pcrec_compile_driver` on its own `Ctx` with its own `setjmp`, Job, arena and `DfaMemo`. On the inner compile's success path, `compile_driver` (src/core/compile.c, the `[COMPOUND] A PART's FACTS` block) copies into that handle, `pf->memfn_forms = pcrec_sb_fragf(pf->into, "%s", cx.job->memfn_forms)`. That happens BEFORE its own `job_cleanup(&cx)` and `pcrec_dfa_memo_free(&dmemo)`. `pcrec_sb_fragf` allocates with `pcrec_arena_alloc(pf->into, ...)`. If that call needs a new block and `malloc` fails, `pcrec_arena_alloc` calls `pcrec_ctx_nomem(a->cx)`, and `a->cx` is the OUTER Ctx. The longjmp lands at the outer `compile_driver`'s `setjmp`. The inner frame is abandoned, and nothing frees the inner Job (its machines, its `csb`/`hsb`/`vmsb`/`irsb`, the `out_*` strings), the inner arena or the inner memo. The outer compile is diagnosed ("out of memory") correctly; only the inner compile's heap is lost.

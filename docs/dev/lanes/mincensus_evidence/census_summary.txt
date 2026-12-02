@@ -1,0 +1,6 @@
+/home/pcrec/projects/pcrec/worktrees/mincensus/scripts/compile_time_census.py:10: SyntaxWarning: "\p" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\p"? A raw string is also an option.
+  every `\p{X}` name the corpus uses in five shapes, and that script's
+[census] population {'corpus-asw': 6719, 'corpus-x': 21178, 'bench': 1424, 'classes': 3290, 'witnesses': 68} = 25959 distinct triples (floor 14000), binaries ['bin0']
+[census] bin0: total cpu 215.91 s over 25959 rows, 0 timed out
+[census] bin0: by population: bench 101.00 s, classes 29.11 s, corpus-asw 28.09 s, corpus-x 57.06 s, witnesses 0.65 s
+[census] bin0: ladder population 100 rows, 25.17 s (11.7% of total)

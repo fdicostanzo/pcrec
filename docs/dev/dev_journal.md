@@ -28802,3 +28802,84 @@ Next
   Assigned review numbers r112 and r113. Pruned 7 worktrees and 11 branches.
 - Next: push once CI on c5d95a2e4 is green; prune f4*, pagebyte and the predicate trees; rewrite wake.md at a
   natural point. Next free review: r114. Sabotage: S3655. K: K164.
+
+## 2026-11-30 (session 145, night): predicate deliveries merged; [GRAPH-FORM] architecture step started
+
+- Wake: CI green at 85610ad5d; the two RED memgate jobs in the queue are the accepted F4 runs (11-27/28). Heartbeat
+  hourly at :13 (slow burn).
+- Merged the predicate branch twice (docs only): up to P-48 (2d5053bca, pushed: r116 fold, graph-form findings +
+  spikes r118, literature review) and up to P-52 (building blocks + r119). Pruned 16 worktrees + 16 branches.
+- Accepted all 15 predicate-proposed skill edits; lane skilledits (sonnet) applied them: critic skill
+  `predicate_rounds.md` (new), general critic rules, BOILERPLATE "nothing will notify you" + rm-over-glob.
+  P-51 class nit fixed: the build-ownership words are a PROPOSAL inside first-build-engine (whose RULING is (b)).
+- Owner asked main to look at the graph form from main's side before design. Answer: the form is today's AST widened
+  (44 consuming .c files), not a new tree; lowers to both engines; reach per the 11-12 captures census (815 VM rows
+  captures-only, 394 lookaround-only); proposed order: note, automaton toolkit (first client [DFA-MIN-FAST]), internal
+  Boolean nodes + equivalence tool, lookarounds by product, tags then DFA captures, case marks + holes last.
+- RULINGS: "graph-arch-start: yes. lookaround-pause: yes". Plan [GRAPH-FORM] started; [VLOOKBEHIND], [REQ-LOOKAROUND]
+  (L2) and [STREAM] (A-REV chain) wait on the note. M-4 to the predicate session. Lane graphform-arch (opus) launched:
+  docs/design/graph_form_arch.md, testing the manager's readings R1-R8.
+- Answered the tickler session (another project on the box): two ~30 s runs OK now; it asks before anything heavier.
+- Next: push the local commits after CI on 2d5053bca; the note, then an arch-mode critic round (next free review r120).
+
+## 2026-12-01 (session 145, early morning): [GRAPH-FORM] architecture note ACCEPTED
+
+- Rev 0 (lane graphform-arch, opus) tested the manager's readings R1-R8: R1 (AST widened), R6-R8 supported; R2 with
+  collisions; R4/R5 partly. Review r120 (arch, 5 critics + verifier, 18 findings, 0 answer-level, 1 engine-moving:
+  RM-2 "after the call graph" moves `(?>a+)(?=b)` dfa->vm) and the predicate manager's r121 (predicate needs: 2
+  answer-level case-mark findings). Ruled: revise; lands-first set EMPTY (F2: both remodels -> register rows with
+  triggers; [DFA-MIN-FAST] on its own need); owner questions trimmed.
+- Rev 1 (lane graphform-arch2, fresh opus architect): all 34 dispositions applied. Re-checks r122 (main, 3 critics:
+  ready with text fixes; FIRSTUNIT-2 another engine move via br_strip_caps) and r123 (predicate: N1, `-i` over a result
+  marked REQ-OPEN). Ruling FAMILY-3 (a): the first checker machine is A-REV S1M's trigger (arev.md §2.4), no interim field.
+- Rev 2 (lane graphform-arch3): text fixes; RULING-5 answered by the predicate manager ("open" covers `file`, its
+  reading, category 2). Manager acceptance check by diff; note ACCEPTED, merged. [GRAPH-FORM] waits on four owner
+  questions: lookaround-pause-lift, compare-means, e2-placement, vm-fallback-regex-text.
+- Also: owner who-orders-shared confirmed -> D193 addendum 6 (main orders shared blocks, integrate as it goes); predicate
+  branch merged to P-56; 5 accepted process changes in the critic skill + register line 6c. Next free review: r124.
+
+## 2026-12-01 (session 145, day): owner rulings, three designs reviewed, slow burn ended
+
+- OWNER: lookaround-pause-lift confirm; "no more slow burn"; graph-design-go go; min-fast-go go; l2-go go;
+  e2-placement agree with lean (D164 add. 6: E2 a row). Predicate side (relayed): vm-scope wide, restriction-targets,
+  unused-definition-error.
+- [GRAPH-FORM]: design rev 0 (graphdesign) -> r126 (main, 61 findings, NOT READY: reverse pass undesigned) + r125
+  (predicate, 15) ruled -> rev 1 (graphdesign2; reverse pass as its own case; model 611,290 cases 0 wrong; merged
+  29ea9b08a) -> r130 (predicate re-check: N1, N2 answer-level) in; r129 (main re-check) running. Next: rev 2.
+- [DFA-MIN-FAST]: census (mincensus; 7 causes filed as sub-rows + [KSET-QUAD]); design rev 0 (minfast,
+  Valmari-Lehtinen as PR-1's primitive) -> r128 (algorithm and byte identity HOLD; not buildable as written; B3 split
+  to [REFINE-BY-PRIM]) -> rev 1 lane minfast2 running; then build B1+B2.
+- [VLOOKBEHIND] stage 2: r124 (exponential judging walk) -> rev 5.3 -> r127 (CLEAN mark sound, walk linear) -> rev 5.4
+  merged 2277bab73. Build BLOCKED on owner question lb-budget (refuse needs a cap quantity). K164, K165 filed.
+- [REQ-LOOKAROUND]: L3 found already closed (l3close: S501 plant fixed 0aa8d52be, D3-FLOOR re-pinned a243b8f30).
+  LESSON (re-learned): I read the plan status line instead of the journal/git log and launched a lane for done work.
+  L2 readiness round r131 running.
+- Review numbers used: r124-r131. Next free: r132. Next free K: K166.
+- Process changes accepted, owed to ONE skill-edit lane: r124 (complexity lens on re-checks, readers by role, register
+  on re-check, denied evidence kit), r126, r127 (watchdog -m for generated families), r128 (deferred-write readers,
+  re-time every cell under a lowered budget, relink kit), r125's CRITIC COMPLETE marker.
+
+## 2026-12-01 (session 145, afternoon)
+
+- r129 (graphform2) and r131 (l2ready) filed and ruled; rev lanes graphdesign3 and l2rev36 delivered and merged
+  (75fc7d30a, L2 rev 3.6 with R-1: AHEAD `displaces` = `cand K bounded || BACK(1) || BACK(2)` on every route).
+- r132 (l2ready2): READY with text fixes; [REQ-CAND-STRUCT] rides L2 first. BUILD lane l2build launched (S3673-S3682).
+- K166 filed (r129 P1). Light re-checks of graph_form rev 2: r133 (crit-graphform3) running; r134 at pcrec-predicate.
+- minbuild interim: B1+B2 committed, emit sweep 0 movers on 8 streams; witnesses 20.26 s -> 0.06 s; chain running.
+- Next: rule r133 + r134 -> graph-form build-go question to the owner; land minbuild after its code round; land l2build.
+
+## 2026-12-01 (session 145, evening)
+
+- Owner rulings: lb-budget accept (D26 floor addendum already said so; I should have found it), vm-fallback-regex-text
+  confirm, graph-build-go go (U1-U3), compare-means returned to me (my own feature: set mode now, [EQUIV-REPORTED]
+  filed). Filed [DFA-WIDE-STATES] (owner idea: >32000 states, cache), [DFA-GRAPH-OUT] (via pred P-66/67),
+  [REGEX-BOOL-OPS], [LABEL-GROUP-PROPER] (boonies), [L1-COUNTED-LOOK].
+- graph_form: revs 3 and 4 merged (r133/r134, r135/r136/r137); READY; U1 lane gfu1 built, validating.
+- minbuild DONE (0 movers; 20 s -> 0.06 s); code round r139 running.
+- L2: built (l2build), r140 code round (0 answer change; MOVERS-1); D27 author l2d27 (536 cells; 3 FAILs = spec
+  wording). Fix-up l2fix stopped twice: back-run-floor (ruled: judge vs running best only if listable) and the
+  turn-off flag (`-fno-req-handoff` 1.26-1.37x worse than main on dense subjects; ruled R-3: AHEAD extension only where
+  handoff can take it). Fresh lane l2fix2 finishing from c0a86ab50 (I committed l2fix's uncommitted R-1 work after
+  TaskStop: a lane stopped mid-commit leaves its tree dirty; check `git status` before re-cutting).
+- Lookbehind stage 2: vlbbuild building; extract re-cut (vlbextract) and D27 author vlbd27 (650 checks, libpcre2
+  oracle) delivered; R-2 merges the cells into the build.

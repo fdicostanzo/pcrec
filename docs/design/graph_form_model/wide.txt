@@ -1,0 +1,4 @@
+bar(?=baz)
+(?<=foo)bar
+x(?!ab)..
+(?<=fo|o)ba?r

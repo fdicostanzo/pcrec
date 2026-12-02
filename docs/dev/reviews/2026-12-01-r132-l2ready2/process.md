@@ -1,0 +1,12 @@
+# r132 l2ready2 process log (coordinator, opus)
+- 11:51 freeze: subject span_arms.md @32a34750d (rev 3.6), main HEAD 1c27455f7 (build tree), rulings decisions/plan @8d67347aa. rev 3.5 = 9753d0e8f.
+- src/cli/lib/memfn/tests/scripts identical ad8297a11..HEAD (r131 build tree): kit reused, repointed, sanity-run (qz\w*x(?=yz) facts default+vm; tri bar(?=baz) AGREE).
+- FREEZE NOTE: R-1 (AHEAD displaces drops !fwd_reentry) has no record outside the subject's own [R-1] markers and the launcher's brief (manager message).
+- Review worktree worktrees/crit-l2ready2 built 11:52 (nice -j2, unlocked; box lock held by minbuild emit_sweep).
+- Proto tree simulate/proto/tree: git archive HEAD + review build/ (incremental), denied lane files removed; coordinator-granted exception: simulate may run `make build/pcrec` THERE ONLY (outside the repo) to build an L2 prototype and its plant variants.
+- 11:54 launched readiness (opus) + simulate (opus), background, unnamed. Both returned ~12:04 (9.4 / 9.9 min), files complete, lanecheck DONE (.done present). Final replies undeliverable (expected).
+- Inline verification (coordinator): rn_tail_off/req_k_reentry_sound (req.c:753-756, emit_dfa.c:9452-9454) HOLD; req.c:1697 *hi, 1671-1672 member HOLD; plan row [REQ-CAND-STRUCT] trigger: REQ-CAND-STRUCT trigger HOLD; bench lines 254/256 HOLD; SIMULATE-1 re-run on build-BACK_HI_RN: run_pin 0:3+3, req_byte 122 HOLD; item(*pla: done) proto 6974656d20646f6e65 vs HEAD 6974656d HOLD; shard table GENERATED header + check text HOLD; REACH_ONLY exit at :1727 HOLD.
+- One overlap: READINESS-4 = SIMULATE-2 (route column). No contradictions.
+- Freeze drift: main -> f6dc74ad4, plan.md [GRAPH-FORM] status only. None for L2.
+- Process observations: the prototype (coordinator-granted make in a scratch archive) was the round's strongest tool: 33M answer cells + every plant executed in ~10 min, and it caught a hand-derived "red" detector that cannot fail. Two critics sufficed; no verifier agent needed.
+- Proposed change: skill §5 design mode, the prototype paragraph (in review.md Lessons). Framework note: coordinator + 2 narrow opus lenses + inline verify is the right size for a re-check of a small unit.

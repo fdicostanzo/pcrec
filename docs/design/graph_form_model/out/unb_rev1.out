@@ -1,0 +1,8 @@
+(?:a(?=a*b))*                adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+a+(?=a*b)                    adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+a(?=b+c)|ab                  adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+(?:a(?!b*c))*                adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+a*(?=a*b)c?                  adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+(?:ab?(?=b*c))+              adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+a+?(?=a*b)                   adm=N cases=  2734 wrong=    0 endwrong=0 fwdstates=skip payloads=- minwit=-
+TOTAL cases=19138 wrong=0 opts={'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'}

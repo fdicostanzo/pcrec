@@ -1,0 +1,11 @@
+# r129 D1 growth sweep: RESOLVE phase size vs lookbehind reach (count=1 only)
+(?<=ab{2})b*
+(?<=ab{4})b*
+(?<=ab{8})b*
+(?<=ab{16})b*
+(?<=ab{32})b*
+(?<=ab{64})b*
+(?:(?<!ab{2})a|b(?<=aab{2}))+
+(?:(?<!ab{4})a|b(?<=aab{4}))+
+(?:(?<!ab{8})a|b(?<=aab{8}))+
+(?:(?<!ab{16})a|b(?<=aab{16}))+

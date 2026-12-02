@@ -1,0 +1,8 @@
+(?:a(?=a*b))*                SKIP not admitted (unbounded body)
+a+(?=a*b)                    SKIP not admitted (unbounded body)
+a(?=b+c)|ab                  SKIP not admitted (unbounded body)
+(?:a(?!b*c))*                SKIP not admitted (unbounded body)
+a*(?=a*b)c?                  SKIP not admitted (unbounded body)
+(?:ab?(?=b*c))+              SKIP not admitted (unbounded body)
+a+?(?=a*b)                   SKIP not admitted (unbounded body)
+TOTAL cases=0 wrong=0 skipped=7 opts={'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past', 'twin': 'joint', 'switch': 'tent'}
