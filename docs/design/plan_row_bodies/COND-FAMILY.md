@@ -15217,3 +15217,15 @@ lane's pool refuted it (81 of 7623 WHOLE answers differ) and I re-ran its witnes
 none / SEARCHED `xabc` none / SEARCHED `abc abc` none. `(*SKIP)` also forbids going back INTO the left part's choices
 (here `a|ab` cannot retry as `ab`), which is his 2026-11-17 "don't go back into A", as well as resuming after it.
 Told to him; the ruled meaning (PCRE's (*SKIP)) stands.
+
+### 2026-12-02 OWNER DISCUSSION — `::` after an alternation: order longest first, or sort by length
+tags: core/patterns/no-go-back lib/structural/sort
+His words, verbatim: "/a|ab/ :: "c" could be handled by ordering longest first in the literal or
+sort_length(/a|ab/) :: "c"". Class: DISCUSSION (`sort_length` a placeholder; it is his earlier request for "a terser
+sort function for common use", lib/structural/sort, under construction: `sort(alts, by := "length", order := "desc")`
+over an ARRAY of patterns, so `{/a/, /ab/}`, not the rx text `/a|ab/`). Run (libpcre2 via ctypes):
+`(?:a|ab)(*SKIP)c` WHOLE `abc` False / SEARCHED `xabc` none / FIND-ALL `abc ac abbc` [`ac`@4];
+`(?:ab|a)(*SKIP)c` WHOLE True / SEARCHED (1,4) / FIND-ALL [`abc`@0, `ac`@4] = `(?:ab|a)c` without `::`. The manager's
+caveat, run: longest-first is not always enough: `(?:ab|a)(*SKIP)bc` WHOLE `abc` False / SEARCHED none / FIND-ALL
+[`abbc`@7], where `(?:ab|a)bc` gives True / (1,4) / [`abc`@0, `abbc`@7]: when what follows needs the shorter choice,
+`::` has already committed to the longer one. So `::` belongs after a part that is complete on its own (a "word").
