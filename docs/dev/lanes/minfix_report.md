@@ -5,7 +5,7 @@ Lane minfix (sonnet), 2026-12-01/02. Branch `lane/minfix` = lane/minbuild tip a9
 ## STATE AT HANDOFF
 
 - Done. Commits: 601ee8a82 (all edits; S3663 temporarily on the harness arm for the re-measure), 4b0cb6bc3 (S3663 back to core, reason recorded); the report commit follows. Rulings file `minfix_rulings.md` was empty: no R-n applied.
-- Nothing owed except the cloud verdicts (CLOUD RUNS).
+- OWED: none (the cloud verdicts arrive as CLOUD-DONE to owner minfix).
 
 ## FINDINGS APPLIED
 
@@ -27,4 +27,4 @@ Lane minfix (sonnet), 2026-12-01/02. Branch `lane/minfix` = lane/minbuild tip a9
 
 ## CLOUD RUNS
 
-Dispatched on the final tip with `scripts/cloudrun` (kinds test, mech); names, sha and the `git ls-remote` proof are in the handback message and the cloud ledger. Verdicts reach owner minfix as CLOUD-DONE; OWED to the manager.
+Dispatched on dbfa4d07e (the final code tip; the only later commit is this report's OWED line) with `scripts/cloudrun` (kinds test, mech); branches `cloud/minfix/test/minfix-test` and `cloud/minfix/mech/minfix-mech`, both seen by `git ls-remote origin` at dbfa4d07e. Verdicts reach owner minfix as CLOUD-DONE; OWED to the manager.
