@@ -605,11 +605,13 @@ see: core/conditions/defaults core/conditions/form/optional-entry core/condition
 modes: n/a (parked: not in the language)
 
 ### "Y except inside X": the skip-fail idiom as a library name   [parked/ideas/skip-fail]   parked 2026-12-02
-A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today as `X :: !^"" | Y`.
+A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today only inside one rx literal.
 Trigger: a program asking for "not inside quotes" or "not inside comments" (a reading).
 Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), disposed PLAN by the predicate manager (the details entry).
 see: core/patterns/no-go-back core/patterns/lookaround/ahead
-- It needs nothing new: `!^""` never matches, so every X found is skipped whole and Y is tried only outside it (the
-  run: words outside quotes, the details entry). The name (`outside(X, Y)` is a placeholder) and its module are
-  open; it inherits point-scope (core/patterns/no-go-back) once X or Y is an argument.
+- Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
+  acting within its literal, on the literal's own alternatives (the run: the details entry). The language spelling
+  `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
+  so Y still matches inside X at later starts. The name (`outside(X, Y)` a placeholder), its module and whether it
+  is native are open.
 modes: n/a (parked: not in the language)

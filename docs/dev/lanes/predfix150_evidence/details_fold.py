@@ -114,7 +114,7 @@ def parked(t):
            '- `X :: !^"" | Y` is PCRE\'s skip-fail idiom `X(*SKIP)(*FAIL)|Y` and needs nothing new (review r150 GENFORM-1\'s unlock) — SUPPORTED as run (%s SKIPFAIL150: `/"[^"]*"/ :: !^"" | /\\w+/`, as `"[^"]*"(*SKIP)(?!)|\\w+`, FIND-ALL `"ab" cd "e" f` [`cd`@5, `f`@12]: words outside quotes, through libpcre2).\n'
            'evidence: %s SKIPFAIL150\n'
            'history:\n'
-           '%snew parked piece from EXAMPLES-1 + GENFORM-1, disposed "PLAN the skip-fail idiom (\\"Y except inside X\\") as a parked library candidate with its trigger"; trigger as proposed (a program asking for "not inside quotes/comments").\n') % (EV, EV, HIST)
+           '%snew parked piece from EXAMPLES-1 + GENFORM-1, disposed "PLAN the skip-fail idiom ("Y except inside X") as a parked library candidate with its trigger"; trigger as proposed (a program asking for "not inside quotes/comments").\n') % (EV, EV, HIST)
     assert '## parked/ideas/skip-fail' not in t
     t = t.rstrip('\n') + '\n' + new
     return t

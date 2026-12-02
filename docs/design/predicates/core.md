@@ -466,31 +466,32 @@ needs: core/model/match core/model/table
 - The name `atomic(X)` used here is the library's body around PCRE's atomic group (lib/control/atomic). The
   no-go-back point `::` (PCRE's `(*SKIP)`) is a different thing, not atomic: it ends the search's retries at a
   point and resumes after it (core/patterns/no-go-back); the other backtracking verbs and a stronger verb (a longer
-  colon run, reserved: the manager's reading) are ideas (parked).
+  colon run, reserved: the manager's reading) are ideas (parked). A point inside `atomic(…)` acts only within it
+  (point-scope; the line "A point inside").
 - `atomic(X)` passes X's labels on at its spot (lib/control/atomic, lib/convention/argument-labels): the caller
   reads them after it through the call, `atomic.l`; a part label written on the argument (`atomic([ab = (B | A)])`,
   then `ab.l`) is the caller's own (core/labels/export/arguments; the line "A part label over an expression").
 see: lib/control/atomic parked/ideas/atomic
 WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`atomic(/(?<l>\d\d)/ | /(?<l>\d)\d/) & (atomic.l: <20)`)
 A part label over an expression in an argument: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`atomic([ab = ([b = /(?<l>\d\d)/] | [a = /(?<l>\d)\d/])]) & (ab.l: <20)`)
+A point inside: WHOLE `abc` FAILS, `a` HOLDS / SEARCHED `xab` `a`@1 / FIND-ALL `ab abc` [`a`@0, `a`@3] (`atomic(/a|ab/ :: "c") | "a"`: confined, the atomic part fails and `"a"` is tried; spliced globally WHOLE `a` FAILS, FIND-ALL [])
 
 ### The no-go-back point   [core/patterns/no-go-back]   ruled 2026-12-02
-`A :: B` is `A .. B` with PCRE's `(*SKIP)` at the point: a rejection that backtracks across it retries no earlier choice of the attempt (a reading); a search resumes after it.
+`A :: B` is `A .. B` with PCRE's `(*SKIP)` at the point, acting only within the operand it is written in: a rejection across it retries no earlier choice there; a search resumes after it.
 needs: core/patterns/sequence core/patterns/atomic
 - It stands wherever a sequence puts a point: between sequence parts, or between a pattern and its conditions
   (his example below, the condition a sequence operand, core/conditions/in-sequence).
-- What it cuts (the manager's reading, run): every choice made earlier in this attempt, alternatives of an enclosing
-  `|` not yet tried included, on ANY rejection that backtracks across the point, B's or a later `&` operand's or
-  condition's: `"a" :: "c" | "ab"` never tries `"ab"` once `a` has passed the point (the line "A later
-  alternative"; the `&` pair: core/filters/and).
-- OPEN (point-scope, asked; the manager's marking): a point inside `^A` or `!^A`, inside `atomic(…)`, in a loop, or
-  in a binding or argument spliced into a body. There PCRE's `(*SKIP)` acts on the enclosing attempt; the lines "In
-  a loop", "Two points" and "Inside atomic" print PCRE's answer, the scope open.
-- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals); `(*COMMIT)`,
+- Ruled (point-scope: confined): a point acts only within the operand it is written in, a binding's or argument's
+  own pattern, a lookaround, `atomic(…)`, one pass of a loop; written directly in a sequence, on that sequence.
+  Every composition (binding, hole, argument, array lift) confines its points, as PCRE confines a point in a called
+  subroutine: one that fires fails its operand at this start, with no skip (the line "A binding"). An operand of
+  `&` or `|` confines it too (the manager's readings: core/filters/and; the line "A later alternative").
+- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal
+  (a reading); `(*COMMIT)`,
   `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
 - It changes answers, so it applies only where written; never added by the compiler.
 - It binds like `..` (core/operators/precedence): `A :: B .. C` is one sequence with a point after A, and
-  `A :: B & C` is `(A :: B) & C` (the manager's reading).
+  `A :: B & C` is `(A :: B) & C` (the manager's reading), the point confined to the left operand.
 - Not atomic: an atomic part is not re-entered from outside, while the search still retries its own start; this
   point gives up every path through the text before it, so a search's next start is the point itself.
 - It changes a WHOLE answer too: it also forbids going back INTO A's own choices, his "don't go back into A", as
@@ -506,10 +507,9 @@ Without it: WHOLE `x` HOLDS / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x
 Before alternatives: WHOLE `abc` FAILS, `ac` HOLDS / SEARCHED `xabc ac` `ac`@5 / FIND-ALL `abc ac abc` [`ac`@4] (`/a|ab/ :: "c"`)
 Into A's choices: WHOLE `abc` FAILS / SEARCHED `xabc` FAILS / FIND-ALL `abc abc` [] (`/a|ab/ :: "c"`)
 Into A's choices, without it: WHOLE `abc` HOLDS / SEARCHED `xabc` `abc`@1 / FIND-ALL `abc abc` [`abc`@0, `abc`@4] (`/a|ab/ .. "c"`)
-A later alternative: WHOLE `ab` FAILS, `ac` HOLDS / SEARCHED `xab` FAILS / FIND-ALL `ab ac` [`ac`@3] (`"a" :: "c" | "ab"`; with `..` for `::`: WHOLE `ab` HOLDS, SEARCHED `xab` `ab`@1, FIND-ALL [`ab`@0, `ac`@3])
-In a loop: WHOLE `aax` FAILS / SEARCHED `aax bx` FAILS / FIND-ALL `aax bx` [] (`(/\w/ :: "")+ .. "x"`: PCRE's answer, scope open; with `..` for `::`: FIND-ALL [`aax`@0, `bx`@4])
-Two points: WHOLE `abc` HOLDS, `abdc` FAILS / SEARCHED `abdc` FAILS / FIND-ALL `abdc abc` [`abc`@5] (`/\w/ :: /\w/ :: "c"`: PCRE's answer, scope open; with `..` for the second `::`: SEARCHED `abdc` `bdc`@1)
-Inside atomic: WHOLE `abc` HOLDS, `abbc` FAILS / SEARCHED `abbc` `bbc`@1 / FIND-ALL `abbc abc` [`bbc`@1, `abc`@5] (`atomic(/\w\w/ :: "") .. "c"`: PCRE's answer, scope open: the point in a completed atomic part is inert; without `atomic`: SEARCHED `abbc` FAILS)
+A binding: WHOLE `abc` HOLDS / SEARCHED `xabc` `abc`@1 / FIND-ALL `abc ac` [`abc`@0, `ac`@4] (`p | /abc/`, p := `/a|ab/ :: "c"`: confined, as without the point; spliced globally WHOLE `abc` FAILS, FIND-ALL [`ac`@4])
+A later alternative: WHOLE `ab` HOLDS, `ac` HOLDS / SEARCHED `xab` `ab`@1 / FIND-ALL `ab ac` [`ab`@0, `ac`@3] (`"a" :: "c" | "ab"`: the point confined to `"a" :: "c"`, as without it; spliced globally WHOLE `ab` FAILS, FIND-ALL [`ac`@3])
+Two points: WHOLE `abc` HOLDS, `abdc` FAILS / SEARCHED `abdc` FAILS / FIND-ALL `abdc abc` [`abc`@5] (`/\w/ :: /\w/ :: "c"`: one sequence, the later point decides where the search resumes, a reading; with `..` for the second `::`: SEARCHED `abdc` `bdc`@1)
 
 ### Lookaround   [core/patterns/lookaround]   ruled 2026-11-18
 Labels set inside a lookahead are visible after it, read by the usual label rules, as in PCRE.
@@ -519,8 +519,11 @@ needs: core/model/match
 - A label set in a lookahead may lie outside the matched text.
 - A lookbehind's labels are visible the same way (a reading).
 - In a filter operand a lookaround that can reach outside the stretch is the compile error (core/filters/operand-context).
+- A point `::` inside a lookaround acts only within it (point-scope): it cuts the lookaround's own choices, never the
+  outer search's, so a negative lookahead tries every inner path its points leave (the manager's reading).
 see: core/filters/operand-context
 WHOLE `1234` HOLDS (l = `4`, f = `1`), `4321` FAILS / SEARCHED `4321 1234` `1234`@5 (l = `4`, f = `1`) / FIND-ALL `1234 4321 77` [`1234`@0] (`/(?=\d*(?<l>\d)\b)(?<f>\d)\d*/ & (l: > $f)`)
+A point inside: WHOLE `x` HOLDS / SEARCHED `xabc` `x`@0 / FIND-ALL `xabc` [`x`@0, `a`@1, `b`@2, `c`@3] (`"x" .. ^(/a|ab/ :: "c") | /./`: confined, the lookahead fails and `/./` takes `x`; spliced globally SEARCHED `xabc` `b`@2)
 
 ### The lookahead operator   [core/patterns/lookaround/ahead]   ruled 2026-12-01
 `^A` looks ahead, A matching from here and consuming nothing; `!^A` is its negative, A cannot match here; lookbehind has no operator for now.
@@ -2080,17 +2083,21 @@ by: core/principles/left-decides core/principles/operand-world
 - Both sides match the same stretch whole; where it sits is decided by what surrounds the `&`.
 - `^`, `$`, `\A`, `\z`, `\Z` in an operand mean the stretch's ends; at the operand's edges they are redundant (a
   warning).
-- `&` is symmetric for whether a program holds (in WHOLE, or without a point `::` in the left operand: a rejection
-  by Q crosses P's point, the manager's reading, the two lines below) and left to right for what is reported: P's
-  first path with every path of Q, then P's next; so the order decides which labels and, with a lazy operand, which
-  stretch are reported.
+- `&` is symmetric for whether a program holds and left to right for what is reported: P's first path with every
+  path of Q, then P's next; so the order decides which labels and, with a lazy operand, which stretch are reported.
+- A point `::` inside an operand acts only within it (point-scope, core/patterns/no-go-back): a rejection by the other
+  operand fails that start with no skip, so the symmetry holds with a point too (the manager's reading; the table).
 - `A & B` holds exactly when `A & ($0: B)` holds, on the same stretch; `&` also joins B's labels.
 - A condition written in an `&` chain stands after every pattern operand of that chain: `(a: "1") & P` = `P & (a: "1")`.
 - A hole inside an operand is filled first, then the operand judged (core/holes/in-filter).
 see: core/holes/in-filter
 WHOLE `1` HOLDS, `12` FAILS / SEARCHED `a12 1` `1`@1 / FIND-ALL `12 3` [`1`@0, `2`@1, `3`@3] (`/\d+/ & /^\d$/`)
-A point in the left operand: WHOLE `bb` HOLDS, `abbc` FAILS / SEARCHED `abbc` FAILS / FIND-ALL `abbc bb` [`bb`@5] (`/\w\w/ :: /c?/ & "bb"`: `"bb"` rejects the stretch `ab`, the rejection crosses the point and the search resumes at 2; with `..` for `::`: SEARCHED `abbc` `bb`@1)
-The operands swapped: WHOLE `bb` HOLDS, `abbc` FAILS / SEARCHED `abbc` `bb`@1 / FIND-ALL `abbc bb` [`bb`@1, `bb`@5] (`"bb" & /\w\w/ :: /c?/`)
+| `(A :: B) & C` | WHOLE `bb` | SEARCHED `abbc` | FIND-ALL `abbc xbb` |
+|---|---|---|---|
+| `(/\w\w/ :: /c?/) & "bb"`, confined | HOLDS | `bb`@1 | [`bb`@1, `bb`@6] |
+| `"bb" & (/\w\w/ :: /c?/)`, swapped | HOLDS | `bb`@1 | [`bb`@1, `bb`@6] |
+| `/\w\w/ .. /c?/ & "bb"`, no point | HOLDS | `bb`@1 | [`bb`@1, `bb`@6] |
+| `(/\w\w/ :: /c?/) & "bb"` spliced globally, not the rule | HOLDS | FAILS | [] |
 
 ### What a filter operand may contain   [core/filters/operand-context]   ruled 2026-11-17
 In a filter operand, any piece that might look outside the matched text is a compile error.
@@ -2492,6 +2499,8 @@ needs: core/patterns/sequence core/filters/kinds
 by: core/principles/positions-own-rules
 see: lib/search/anchored
 - `/xxx${/foo/}yyy/` is `/xxx(?:foo)yyy/`; a quantifier after the hole applies to the whole inserted pattern.
+- A point `::` in the inserted pattern acts only within it (point-scope, ruled), as in a called subroutine, not in
+  `(?:X)` (the manager's reading of the group form; core/patterns/no-go-back).
 - An assertion at the inserted pattern's edge crosses the border and reads its neighbours' text; one that can
   never hold beside its neighbour draws the can-never-match warning where the compiler can decide it (the manager's
   reading: the warning names pieces known at compile time; the general rule: core/diagnostics/warnings).
@@ -3013,6 +3022,8 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
   to a part of the match (label sets, map elements, export lists); inside a list a bare name means itself.
 - A name may be shadowed: an inner binding or parameter of any name, a provided one included, hides the outer one
   inside its scope (ordinary scoping; the documents' examples name a pattern parameter `x`, not `rx`).
+- A point `::` in a binding's body or an argument acts only within it wherever it is used (point-scope, ruled;
+  core/patterns/no-go-back, the line "A binding").
 - No alphabetic operators or statement keywords: a word is always a NAME (a function, a label, a binding), without
   exception (the negation is `!`, core/filters/negation).
 - A RECORD (the parentheses of a call or a condition) is never a value: it is laid against fields only; a tuple is
