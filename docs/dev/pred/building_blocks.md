@@ -53,6 +53,16 @@ build" (absent-domain) as an edge; its builder main (the manager's reading). The
 `docs/dev/lanes/predfix148_evidence/blocks/` (carried from predfold1202d's by `../blocks_fix148.py`, the same
 checker, its output `blocks_check.out`); one block and two edges added, no category moved.
 
+CARRIED by lane predfix149 (2026-12-02, review r149 GENFORM-7 and GENFORM-8, PLAN): `label-domain` now depends on
+`emptiness-equivalence` (meeting a domain with a set and asking whether the result is empty is that block's
+question; the smaller of the two changes the disposition allowed, the other one "set facts over the product"
+block), its pieces are the two that define the domain (core/conditions/form/optional-entry and /optional-general),
+it carries the label's PRESENCE beside its domain (the analysis's result is a pair), and its reason names its
+siblings: the join's and a `label:` set's `pcrec.match.never`, `pcrec.test.never`/`always`, `pcrec.default.unused`
+and `pcrec.label.unset`. The data is now `docs/dev/lanes/predfix149_evidence/blocks/` (carried from predfix148's
+by `../blocks_fix149.py`, the same checker, its output `blocks_check.out`); one edge and five C8 read-order
+waivers (the pieces cell's derived pairs, each with its reason) added, no block or category moved.
+
 ## 1. The owner's words
 
 From the record (`docs/design/plan_row_bodies/COND-FAMILY.md`), word for word.
@@ -217,7 +227,7 @@ pieces, the reason for the category, the pcrec benefit, the design status and th
 | hole-value | a hole holding an expression over reads | match-time-read, hole-pattern, lift-arrays, numeral-range-set | pred |
 | arithmetic | `math.add`, `math.sub`, `math.mul`, `math.mod` on numerals, nothing outside the domain | lift-arrays, numeral-range-set | pred |
 | runtime-compare | a computed value either side of `:`; `<$end` | match-time-read, arithmetic, numeral-range-set, condition-record | pred |
-| label-domain | a label's value set over the final pattern (`&` operands, `~`, lookarounds applied; conditions excluded), met with a set | checker-product, lookahead-obligation, label-tags-runtime, enumerate-finite, numeral-range-set | main |
+| label-domain | a label's value set over the domain pattern (`&` operands, `~`, lookarounds applied; conditions removed) and whether it can be absent where read, met with a set | checker-product, lookahead-obligation, label-tags-runtime, enumerate-finite, numeral-range-set, emptiness-equivalence | main |
 | defaults-optional | the default `h = v` and the optional entry `?:` | condition-record, label-domain | pred |
 | joint-tuples | tuples and joint entries in dictionary order | condition-record, numeral-range-set | pred |
 | label-array | `@h`, every setting in order; `@h[k]` | label-tags-runtime, path-resolver | pred |
