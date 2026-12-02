@@ -403,8 +403,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: decisions D201 add. 5; [BSPAN-SCALAR-RISK]
 - [REQ-LOOKAROUND] STATE:started — runs and span checks see through POSITIVE lookarounds into their fixed part
   filed: 2026-11-05 Frank ("we should schedule it"; "the run can go partially into a variable look around (the fixed part)")
-  status (2026-12-01): L1 LANDED d68a1294c; L3 LANDED d92d672be (abi 112) and CLOSED: D3-FLOOR re-pinned a243b8f30, mech S501 plant fixed 0aa8d52be, axes/mech green on main (lane l3close); L2 designed (span_arms §14), not built
-  next: L2 BUILT on lane/l2build (fa39cf2c7: 33 predicted movers, 0 answer change, cloud runs dispatched); code round r140 + D27 author l2d27 running; then landing
+  status (2026-12-02): L1, L3 LANDED; L2 LANDED 9bbe34428 (l2build + l2d27 cells + fix-ups l2fix/l2fix2/l2fix3; reviews r140, r144: 0 answer change; R-3 gate byte-identical to main under -fno-req-handoff)
+  next: cloud verdicts of l2fix3; then CLOSE once three notes are filed: [OPT-HYB-RESEED-LANDMARK], the [L3-BOUNDED-RUN-REFINE] perf-cell note, and r144 FIXES-3 (instruction-count check on the default route's longer needle, e.g. `(?:a|bc)*bar(?=baz)`, trigger >2%)
   refs: docs/design/plan_row_bodies/POSTFACT.md 2026-11-08 (span intersection: lookahead removal + lookahead to DFA, a general form of this row); docs/design/alt_normal_form.md; docs/dev/reviews/2026-11-05-r2-alt-normal-form.md (SLOT-6 general form); [CTX-PREFILTER] (its one-character prefilter case, a reader of this fact); D172 (spans carry negative start offsets); src/facts/req.c
   NOTE (2026-11-21): abi numbers RESERVED by main (revised 2026-11-22): 110 = U2/U2b, 111 = U3 (landed first), 112 = L3 (lane l3land); a later lander re-pins to the next free number in the same change
   NOTE (2026-11-21 close): L3 (lane/l3tri4 cc96bb7a8; cloud tables on lane/l3pop fcf710c02): planted bugs 16/17 detected + S3407 declared, cloud mech GREEN; cloud axes RED = stale D3-FLOOR pin (lane/l3axtri, class b, re-pin owed); re-time queued for 01:00 11-22; lands after both, rebased on U2, at abi 111
