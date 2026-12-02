@@ -19,7 +19,7 @@ SAB_REACH='printf W1:; "$PCREC" --features lookaround,backrefs,named-groups,recu
 SAB_REACH_EXPECT='W1:define rx_VALID_LB 1
 W2:define rx_VALID_LB 1
 W3:define rx_VALID_LB 1'
-SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3776): see the lane report. Canonical figure owed from run_sabotage_matrix.sh S3776.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3776, the SAB_REACH witnesses on the planted compiler): (?<=(?:a+){0}x)y and (?<=(?:a{0})*b)x refused unbounded @0, (a(?1){0})(?<=\1)x refused unbounded @10; the definition-only control (?<=a(?(DEFINE)(?<g>b+)))x still compiles. Canonical figure owed from run_sabotage_matrix.sh S3776.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (reps == 0) return acc;

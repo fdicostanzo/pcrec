@@ -18,7 +18,7 @@ SAB_DESC='the followed column follows an edge under a repeat of maximum 0: (a(?1
 SAB_REACH='printf W1:; "$PCREC" --features lookaround,backrefs,named-groups,recursion,modifiers,callouts,vars -p rx -o "$REACH_TMP/o.c" --pattern '\''(a(?1){0})(?<=\1)x'\'' 2>&1 | head -1 || true; grep -o "define rx_VALID_LB [0-9]*" "$REACH_TMP/o.c" 2>/dev/null; rm -f "$REACH_TMP/o.c"; printf W2:; "$PCREC" --features lookaround,backrefs,named-groups,recursion,modifiers,callouts,vars -p rx -o "$REACH_TMP/o.c" --pattern '\''(a(?1){0})(?<=(?1))x'\'' 2>&1 | head -1 || true; grep -o "define rx_VALID_LB [0-9]*" "$REACH_TMP/o.c" 2>/dev/null; rm -f "$REACH_TMP/o.c"'
 SAB_REACH_EXPECT='W1:define rx_VALID_LB 1
 W2:define rx_VALID_LB 1'
-SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3778): see the lane report. Canonical figure owed from run_sabotage_matrix.sh S3778.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3778): (a(?1){0})(?<=\1)x and (a(?1){0})(?<=(?1))x refused unbounded @10 (the saturated one-row cycle); the reference-free {0} cells compile. Canonical figure owed from run_sabotage_matrix.sh S3778.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (a->u.rep.rmax == 0) return;'

@@ -19,7 +19,7 @@ SAB_REACH='printf W1:; "$PCREC" --features lookaround,backrefs,named-groups,recu
 SAB_REACH_EXPECT='W1:define rx_VALID_LB 1
 W2:define rx_VALID_LB 1
 W3:define rx_VALID_LB 1'
-SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3777): see the lane report. Canonical figure owed from run_sabotage_matrix.sh S3777.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbfix2 2026-12-02 (tools/review/plant.sh S3777): ((?<=x(?:\1){0})a) refused re-entry @1; (a(?1){0})(?<=\1)x @10 and (?<=(?:a{30000}b{35536}){0}x)y @0 stop with the walk'\''s no-rule INTERNAL ERROR (the walk stops inside the {0} body; the width table, which reads it as width 0, finds nothing to report); each is a refusal of a pattern the clean tree compiles. Canonical figure owed from run_sabotage_matrix.sh S3777.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            if (it->u.rep.rmax != 0) {'
