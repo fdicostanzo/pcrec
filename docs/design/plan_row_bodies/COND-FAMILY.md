@@ -14901,3 +14901,22 @@ Also from the re-examination (the manager's, to ask next as ONE question): optio
 optional-entry-edges reframed: `?:` as shorthand for a default inside the set (`(h ?: <5)` answers as `(h = "0": <5)`,
 printed in optional-entry), the edges then following from defaults per part. A syntax-summary note: `(?: ...)` in a
 condition resembles PCRE's non-capturing group (harmless; predicate code is not rx text).
+
+### 2026-12-01 OWNER RULING — optional-general: (a), refined: `?:` = absent parts may be any value their group could match, decided once at compile time
+tags: core/conditions/form/optional-general core/conditions/form/optional-edges core/conditions/form/optional-entry core/conditions/defaults
+Asked (reframing optional-label-general + optional-entry-edges): (a) general: `?:` is shorthand for "absent parts may
+stand for any value their group could match" (holds when some such value satisfies the test; for one label the printed
+`(h ?: <5)` = `(h = "0": <5)`), legal on pairs and computed values; (b) single labels only (pairs and values stay
+compile errors); (c) "any part absent holds" (breaks the pair identity). Runs (python3 -I, hand-modelled,
+`/(?<a>\d)?,(?<b>\d)?/`, absent parts over the digits): `((a, b) ?: ("5", "3"))` and `(a ?: "5", b ?: "3")` alike: WHOLE
+holds on `5,3`, `,3`, `5,`, `,`, fails `,9`, `5,9`; SEARCHED `5,9 ,9` `5,`@0; FIND-ALL `5,9 ,9 5,3` [`5,`@0, `,`@4,
+`5,3`@7]; (c) adds `,9` (FIND-ALL [`5,`@0, `,9`@4, `5,3`@7]); `((a, b) ?: >= (5, 3))` parts on `4,` (general fails, (c)
+holds). His words: "optional-general: i like it but my concern is that we basically have to determine if a default
+could be successfull. [a = digit? ] ... (math.add(a,5)?: <4) would always fail even if absent, right?" The manager:
+yes (a + 5 is 5..14, never < 4: always false, a can-never-hold warning); the refinement: the absent case is a constant of
+the program, decided once at compile time (a label against a set: the intersection of its group and the set; a pair:
+the product; a computed value over a finite group: enumerate; over an unbounded group with arithmetic: a compile error
+asking for an explicit default `($a = "0": ...)`, by his "it will fail if it can't figure it out statically"). His
+words, verbatim: "optional general: agree with lean (a). also: pcrec.rx ?"
+Class: RULING (a) as refined; optional-label-general and optional-entry-edges both CLOSED. His "pcrec.rx ?" is a
+QUESTION (answered by the manager in reply).
