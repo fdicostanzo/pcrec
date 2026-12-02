@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	90	0	5327	487	0	452	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-byte/c-vm	251	0	5328	486	0	1372	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-utf8/c-default	133	0	5398	416	0	603	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-utf8/c-vm	325	0	5375	439	0	1495	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
+byte/c-default	95	0	5338	487	0	488	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+byte/c-vm	256	0	5339	486	0	1403	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+utf8/c-default	139	0	5409	416	0	637	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+utf8/c-vm	331	0	5386	439	0	1526	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)

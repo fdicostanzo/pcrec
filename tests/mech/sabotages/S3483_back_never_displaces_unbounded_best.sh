@@ -3,7 +3,8 @@
 # -- BACK's `displaces` loses its unbounded-best disjunct, so a consumed run at no static bound (which no
 # forward re-entry keeps) is never displaced: `(?<=xyz)a+xyz` lists BASE's unbounded run for BACK's
 # `78797a61` at -3 (the 0.33-0.82 win lost). NO ANSWER MOVES. The narrowing direction of the rule.
-# Detector: tests/codegen/run_facts_checks.sh [facts-look], the default-route `(?<=xyz)a+xyz` cells.
+# Detector: tests/codegen/run_facts_checks.sh [facts-look], the default-route `(?<=xyz)a+xyz` cells (BACK),
+# and the `\d*xyz(?=abcd)` cells (AHEAD's clause (2) witness, review r140 CHECK-2, lane l2fix).
 SAB_ID="S3483-back-never-displaces-unbounded-best"
 SAB_FILE="src/facts/req.c"
 SAB_SUITES="facts"
@@ -13,5 +14,7 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=xyz)a+xyz'\'' 
 SAB_REACH_EXPECT="REACH-UNBOUNDED-BEST"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        || (lo < hi && best->off >= PCREC_W_UNBOUNDED);'
+SAB_BEFORE='        || (c->lo < c->hi && best->off >= PCREC_W_UNBOUNDED);'
 SAB_AFTER='        || false;   /* SABOTAGE S3483 */'
+# RE-ANCHORED 2026-12-01 (lane l2build, [REQ-CAND-STRUCT]): the candidate travels as one RbCand record { run, lo, hi }. Intent unchanged.
+# RE-AIMED (anchor line unchanged) 2026-12-01 (lane l2build, span_arms L2, R-1): BACK's clauses (1)/(2) are factored into `rb_top_landmark_free`, which AHEAD's `displaces` cell also reads, so the plant's population grows to AHEAD candidates; still red on its BACK witness. Intent unchanged.

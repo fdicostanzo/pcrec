@@ -1,0 +1,11 @@
+id	pattern	subject	flag	main_instr	tip_flag_instr	ratio	answers
+167	(?<=foo)(?=bar)b	common	-fno-req-run	3850967	3850963	1.0000	AGREE
+171	(?<=ab)(?=ba)b	common	-fno-req-run	4489934	4489935	1.0000	AGREE
+195	z(?=abc)	common	-fno-req-run	3293907	3293909	1.0000	AGREE
+202	z(?=ab|cd)	common	-fno-req-run	3408602	3408604	1.0000	AGREE
+216	z(?=(a))	common	-fno-req-run	3293911	3293910	1.0000	AGREE
+223	z(?=a(?!b))	common	-fno-req-run	3359445	3359443	1.0000	AGREE
+258	z(?*abc)	common	-fno-req-run	3293910	3293909	1.0000	AGREE
+265	z(?*ab|cd)	common	-fno-req-run	3408598	3408598	1.0000	AGREE
+279	z(?*(a))	common	-fno-req-run	3293912	3293909	1.0000	AGREE
+286	z(?*a(?!b))	common	-fno-req-run	3359448	3359443	1.0000	AGREE

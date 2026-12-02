@@ -1,0 +1,11 @@
+id	pattern	subject	tip_stamps_under_flag	main_instr	tip_flag_instr	ratio	answers
+167	(?<=foo)(?=bar)b	common	"adaptive" "memchr" 	3850966	4866725	1.2638	AGREE
+171	(?<=ab)(?=ba)b	common	"adaptive" "memchr" 	4489934	6144636	1.3685	AGREE
+195	z(?=abc)	common	"adaptive" "memchr" 	3293908	4244134	1.2885	AGREE
+202	z(?=ab|cd)	common	"adaptive" "memchr" 	3408599	4407969	1.2932	AGREE
+216	z(?=(a))	common	"adaptive" "memchr" 	3293909	4260511	1.2935	AGREE
+223	z(?=a(?!b))	common	"adaptive" "memchr" 	3359443	4309666	1.2829	AGREE
+258	z(?*abc)	common	"adaptive" "memchr" 	3293913	4211364	1.2785	AGREE
+265	z(?*ab|cd)	common	"adaptive" "memchr" 	3408598	4407975	1.2932	AGREE
+279	z(?*(a))	common	"adaptive" "memchr" 	3293909	4260509	1.2935	AGREE
+286	z(?*a(?!b))	common	"adaptive" "memchr" 	3359443	4244123	1.2633	AGREE

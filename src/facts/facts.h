@@ -113,10 +113,11 @@ typedef struct {
      * pre-check's first hit (after it, at K < 0). Since R-38 K38-2 it is K
      * wherever a run is the landmark. */
     long long whole_maxoff;
-    /* span_arms L3 (§14.3 D-5) THE CONSUMED EXTENT: the positions `[cons_lo,
-     * cons_hi)` of the run every match CONSUMES; the rest lie inside a
-     * lookbehind, before the attempt start. `[0, whole_len)` for every run
-     * but one TOP's BACK row chose, and possibly EMPTY there (`(?<=foo)`).
+    /* span_arms L3, L2 (§14.3 D-5) THE CONSUMED EXTENT: the positions
+     * `[cons_lo, cons_hi)` of the run every match CONSUMES; the rest lie
+     * inside a lookbehind, before the attempt start, or inside a lookahead,
+     * past the match end. `[0, whole_len)` for every run but one a TOP row
+     * (BACK, AHEAD) chose, and possibly EMPTY there (`(?<=foo)`, `(?=abc)`).
      * Read through `pcrec_run_cons` only: `req_byte`'s pick and the run pin
      * lie inside it (D-6); the kit may scan any run position (D191.2). */
     int cons_lo, cons_hi;

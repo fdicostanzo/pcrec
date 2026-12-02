@@ -7995,7 +7995,9 @@ static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
  * sound past an in-flight thread the start state carries there: equal DFA
  * states have equal futures over CONSUMED bytes, so a completion of that
  * thread implies a fresh match at some `s'' >= scan_position`, whose run
- * lies at or after `s''` (K >= 0: the run is consumed), which the kit's
+ * begins at or after `s''` (K >= 0: its bytes are consumed or, on an AHEAD
+ * run, a lookahead's past the match end, which the completed thread and the
+ * fresh match share; span_arms §14.4 L2 REENTRY-2), which the kit's
  * floor finds; the move lands at `h - K <= s''` for that hit `h`, so it
  * never passes the fresh match's start. At K < 0 the run begins inside a
  * lookbehind, outside the machine's language, and the argument fails, so
@@ -14184,8 +14186,8 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
          * from `search_from` it moves nothing). K >= 0 only: the forward
          * scan's `handoff` row is declined at K < 0 (`req_k_reentry_sound`,
          * span_arms §14.4 L3's REV 3.3 addendum), so no prefilter keeps a
-         * site there; L2 brings its own init with a witness if it re-enters
-         * on a negative K. */
+         * site there. L2 adds none: an AHEAD run's K is never negative and
+         * BACK's `++ rg` run is declined there like any BACK run. */
         if (pcrec_bound_negative(req_handoff_k(cx)))
             pcrec_ctx_fail(cx, 0, "internal error: a prefilter keeps a re-entry "
                                   "site at a negative K");

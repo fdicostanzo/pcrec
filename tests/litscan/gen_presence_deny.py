@@ -100,6 +100,15 @@ CASES = [
   "a TOP `++` that kept the LAST positions states `a^12 b^20` at -20, found 8 bytes "
   "late: the body starts past the match and answers NOMATCH",
   ("", "vm")),
+ ("a{20}(?=bbbbbbbbbbbbbbbbbbbb)", "byte",
+  ["a" * 20 + "b" * 20, "x" + "a" * 20 + "b" * 20 + "x", "a" * 20 + "b" * 19,
+   "a" * 21 + "b" * 20, "a" * 20 + "b" * 12],
+  "W-T2 (span_arms §5.7 and §14.4 L2, span arms L2): the run `a^20 b^12` reaches 12 "
+  "bytes past every match into the lookahead (K 0); under --memfn=no-fd-pres-pick the "
+  "pre-check tests the WHOLE run, and a TOP `++` that kept the LAST positions (S3680) "
+  "states `a^12 b^20` at 0, truly 8 (the lookahead body is spelled literally: a "
+  "counted repeat in a lookahead body states no item terms)",
+  ("", "vm")),
 ]
 
 

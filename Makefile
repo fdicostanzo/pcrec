@@ -1244,6 +1244,9 @@ test-backrefs-identity: all
 # answers ride test-corpus (`d27_l1/l1d27_witnesses.rxt`). 88 compiles, seconds.
 # [span_arms L3] the same checker over `d27_l3/` (lane l3wire; 453 compiles, one
 # per witness x encoding x config; answers ride test-corpus, `l3d27_witnesses.rxt`).
+# [span_arms L2] the D27 L2 promise cells (`d27_l2/l2_check.py`, author l2d27, wired by
+# lane l2fix): 263 listing cells (every non-SPEC-SILENT one must PASS) and 273 match
+# cells compiled with $(CC) and compared to python `re`, its own oracle.
 #
 # It SKIPS LOUDLY without libpcre2, like every other oracle-dependent script
 # here, and it parallelizes internally on PROCS (default tests/lib/
@@ -1256,6 +1259,7 @@ test-lookaround: all
 	bash tests/lookaround/run_expansion_diff.sh
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
+	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it

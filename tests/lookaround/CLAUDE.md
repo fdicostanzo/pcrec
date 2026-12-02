@@ -39,6 +39,7 @@ going down is the module landing.
 - `d27/` — the [M6.6.3] BLINDED corpus (D27): 7 .rxt files (457 blocks, 1,819 harness cases after acceptance triage) written from the design extract and the oracles only, ...
 - `d27_l1/` — span_arms L1's D27 BLINDED witnesses (lane l1d27, 88; answers ride test-corpus) and their listing check in `make test-lookaround`; own CLAUDE.md.
 - `d27_l3/` — span_arms L3's D27 BLINDED witnesses (lane l3d27, 136; answers ride test-corpus) and their listing check (the same `d27_l1/check_listing.py`, given this directory) in `make test-lookaround`; own CLAUDE.md.
+- `d27_l2/` — span_arms L2's D27 BLINDED promise cells (lane l2d27, 536: listing + answers vs python `re`) and their own checker `l2_check.py`, run by `make test-lookaround`; own CLAUDE.md.
 - `run_expansion_diff.sh`, `expand_corpus.py` — section "`run_expansion_diff.sh` + `expand_corpus.py` — THE SUBSTITUTION DRIVER (wave E2)" (history file)
 
 ## What this directory does NOT hold
