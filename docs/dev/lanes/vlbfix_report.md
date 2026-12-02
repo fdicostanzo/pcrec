@@ -1,8 +1,8 @@
 # Lane vlbfix: review r146's fixes on [VLOOKBEHIND] stage 2
 
 Lane vlbfix (opus), 2026-12-02. Branch `lane/vlbfix`, cut from `lane/vlbbuild`
-991640768. The code is complete at e0ab37515; this report is the only later
-commit. Review: docs/dev/reviews/2026-12-02-r146-vlbcode.md, with its manager
+991640768. The compiler code is complete at e0ab37515. The one later code
+commit is 5735e0684, a test-script re-key from main's triage round (below). Review: docs/dev/reviews/2026-12-02-r146-vlbcode.md, with its manager
 rulings. Build go: owner 2026-12-01 ("lookaround-pause-lift: confirm") plus
 vlbbuild's own go.
 
@@ -15,13 +15,14 @@ vlbbuild's own go.
   - U28, K168 and K169, plus the K167 re-cut and the K162 addendum;
   - both DOC items;
   - the plan children and triggers, and the branch-reset gap-5 note.
-- **No STOP fired.** No pre-existing pattern changed its answer: the gate
-  sweeps are queued, and my hand probes moved nothing. COMPLEXITY-4's proof
+- **No STOP fired.** No pre-existing pattern changed its answer. The identity
+  sweeps against 991640768 read 0 movers and 0 asymmetric in every stream and
+  every cell (see GATES). COMPLEXITY-4's proof
   held. No item needed a design decision.
 - **No abi event.** No item moves emitted text. The sweeps below are the
   check.
 - **Rulings file:** `docs/dev/lanes/vlbfix_rulings.md` was empty at every
-  checkpoint (the last re-read was after the final code commit). The last
+  checkpoint (the last re-read was after the triage round). The last
   R-n is: none.
 - **IDs:** no new sabotage rows. S3768-S3775 are unused, because every SAB
   item was a correction to an existing row. K168 and K169 are filed.
@@ -33,10 +34,57 @@ vlbbuild's own go.
 OWED: none (the owed runs are queued and dispatched, not waited on, as the brief directs).
 
 - **Owed runs are queued and dispatched; none was waited on** (see GATES and
-  CLOUD RUNS).
+  CLOUD RUNS). The first batch was cancelled after sweep2's red, and the gates
+  were re-queued as batch b202612021230471747148 at 5735e0684.
   - The local mech jobs archive HEAD when they start. If one starts after
-    this report's commit, it measures a tree that differs from e0ab37515
+    this report's commit, it measures a tree that differs from 5735e0684
     only by this report file.
+
+## TRIAGE (main's message, 2026-12-02)
+
+1. **sweep2 RED (`202-vlbfix-b202612021144383076084.sweep2`, rc 1). Not an
+   identity failure.** Every cell and stream read `movers=0 asymmetric=0`.
+   The red is two of the instrument's PINNED TAG FLOORS:
+   - `lowsize`/`lowboth` byte, `emit-ir-auto` streams: `no-callout 44 < 45`;
+   - `lowboth` byte, `-fno-prefilter`: `no-dfa-overflow 1 < 3`.
+
+   Both sides fail them identically: side a is BASE 991640768, which is
+   vlbbuild. `scripts/emit_sweep.py`'s pins are the same on main and on this
+   branch's base, and main's own sweep2 (gfu2fix) is green. So the floor drop
+   comes from vlbbuild's tree, not from these fixes. Which corpus pattern
+   crossed the lowered caps is NOT diagnosed: my probe of 11153e36e against
+   991640768 queued behind a 28,000 s axes job, and I stopped it. A floor
+   re-pin by the instrument's own `--emit-pins` procedure is owed at the
+   landing. The re-queued sweep2 runs with `--no-variant-floor`: identity
+   only, floors printed and waived. It still exits nonzero on any mover.
+2. **vlbbuild's cloud axes reds (run 46915801915).**
+   - **inlookaround_self.rxt:109, :119, :126** (`-fno-req-run`,
+     `-fno-start-set`). Cause: stage 2's build. vlbbuild added one header line
+     to the file, which moved Group I's line-keyed allowances (:108, :117,
+     :124) off their cases. The give-ups themselves are the documented
+     recursion-loop class: main's build and 991640768 give the same harness
+     results under both flags. This branch had the same red.
+   - FIXED in 5735e0684 by changing the key form, not by adding rows. Group
+     I's six keys become TEXT keys (`file@pattern ... :: case`), the mechanism
+     `giveup1_text_id` already uses for sr_depth.rxt. That mechanism was built
+     after trailgc's header shift caused the same red (rule 7: no third row
+     for one cause).
+   - Checks: the lookup admits :109/:118/:119/:125/:126 on the current file
+     and refuses :120; `tests/axes/giveup1_key_check.sh` passes 4/4.
+   - Cloud axes is re-dispatched at 5735e0684.
+   - **vlb2_match.rxt:527** (`--harness=no-min-width`; `(a{65535})(?<=\1)x`
+     on 65,539 `a`s). NOT FIXED, REPORTED. The cell is new with stage 2, but
+     the give-up is not stage 2's:
+     - the lookbehind-free twin `(a{65535})x` on the same subject also gives
+       up under that arm, on this build and on main's build;
+     - without the minimum-width stop, every start reads up to 65,535
+       characters, which is quadratic in the subject.
+
+     So it is the arm's own class, and the allowlist has no
+     `--harness=no-min-width` row today. The choice is the manager's: either
+     a first allowance row for "no-min-width on a long subject under a huge
+     counted repeat" (the case text key), or a shorter subject in the cell.
+     This branch still has it.
 
 ## FIXES
 
@@ -293,19 +341,22 @@ The harness passes `vlb2_refuse.rxt`: 107 passed, 0 failed.
 | tests/mrl/run_mrl_tests.sh (S-10) | rc 0; CHECK 1/2 0 violations; sabotages zero/unbounded/swap each caught |
 | vlb_accept.py (gate 3) after SAB-3 | unchanged pins, `bad=0` |
 | harness on vlb2_refuse.rxt | 107 pass, 0 fail |
-| identity sweep BASE 991640768 vs e0ab37515 | QUEUED as box jobs `201-vlbfix-b202612021144383076084.sweep1` (the four streams) and `202-...sweep2` (`--variant all`). `emit_sweep.py` exits 1 on any mover. Hand probes: no answer moved on any pre-existing pattern I ran. |
+| identity sweep BASE 991640768 vs e0ab37515, four streams | GREEN: box job `201-vlbfix-b202612021144383076084.sweep1`, 0 movers |
+| identity sweep `--variant all` | `202-vlbfix-b202612021144383076084.sweep2` RED, but on pinned TAG FLOORS only. 0 movers and 0 asymmetric in every cell; side a (BASE) fails the floors identically (TRIAGE 1). Re-queued with `--no-variant-floor` |
+| axes allowlist re-key (5735e0684) | `giveup1_key_check.sh` 4/4; the lookup admits the six current case lines |
 | growth witnesses | see GROWTH WITNESSES; 4/4 PASS on this build, base FAILs two |
 
-Queued box jobs, owner vlbfix, batch b202612021144383076084. Each stage waits
-for the one before it to go green, and each exits nonzero on a red:
+Re-queued box jobs at 5735e0684, owner vlbfix, batch b202612021230471747148.
+Each stage waits for the one before it to go green, and each exits nonzero on
+a red. The first batch's test/mech/reachonly jobs were cancelled.
 
 | key | stage |
 |---|---|
-| `200-vlbfix-b202612021144383076084.build` | `make -j16` |
-| `201-...sweep1`, `202-...sweep2` | the identity sweeps; `emit_sweep.py` exits 1 on a mover |
-| `203-...test` | `make test` through `scripts/perfrun`; its verdict reads make's `***` lines |
-| `204-...mech1`, `205-...mech2`, `206-...mech3` | mech on the 77 touched rows in three shards; the matrix exits nonzero on an UNDETECTED/UNEXPECTED row or on anomalies over the ceiling |
-| `207-...reachonly` | `REACH_ONLY=1` on the 12 edited rows |
+| `200-vlbfix-b202612021230471747148.build` | `make -j16` |
+| `201-...sweep2` | `--variant all --no-variant-floor`; `emit_sweep.py` exits 1 on any mover |
+| `202-...test` | `make test` through `scripts/perfrun`; its verdict reads make's `***` lines |
+| `203-...mech1`, `204-...mech2`, `205-...mech3` | mech on the 77 touched rows in three shards; the matrix exits nonzero on an UNDETECTED/UNEXPECTED row or on anomalies over the ceiling |
+| `206-...reachonly` | `REACH_ONLY=1` on the 12 edited rows |
 
 How the 77 touched rows were chosen:
 - `rows_for.sh` over mod_lookaround.c, postresolve.c, callgraph.c, mrl.c,
@@ -345,6 +396,13 @@ Proof (`git ls-remote origin 'refs/heads/cloud/main/*/vlbfix*'`):
 
     e0ab3751521f4eec1ca3ef09e4a6dee21f029ced	refs/heads/cloud/main/mech/vlbfix-e0ab375
     e0ab3751521f4eec1ca3ef09e4a6dee21f029ced	refs/heads/cloud/main/test/vlbfix-e0ab375
+
+Plus, after main's triage message, `--kind axes --name vlbfix-5735e06 --ref
+5735e0684c235526c5b96a372b7e82077b73d4f3` → `cloud/main/axes/vlbfix-5735e06`
+(ls-remote: `5735e0684c235526c5b96a372b7e82077b73d4f3
+refs/heads/cloud/main/axes/vlbfix-5735e06`). It re-checks the re-keyed
+allowances. vlb2_match.rxt:527 will stay red there until the manager rules on
+it (TRIAGE 2).
 
 The verdicts reach main as CLOUD-DONE through queuewatch. Nothing waits on
 them.
