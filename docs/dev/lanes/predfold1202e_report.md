@@ -6,7 +6,8 @@ STATE: done. Branch lane/predfold1202e, cut from lane/pred-rev28 at dc2a49d03. R
 range ends at "2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text"; the later
 "no-go-back: yes" entry is out of scope and is not in this worktree's record). Premise verified at the cut:
 pred_doc_lint "failed 0"; predfix149_model "11 checks, 2 failed (SUCC149, CITES149)", with the FAIL lines exactly as
-the brief gives them. Owed runs: none.
+the brief gives them.
+OWED: none
 
 ## RULINGS FOLDED
 
