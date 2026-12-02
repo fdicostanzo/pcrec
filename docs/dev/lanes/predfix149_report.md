@@ -9,7 +9,9 @@ STATE: delivered. Every ruled disposition of review r149 is applied (FIX-NOW, DO
 lane: GENFORM-7, GENFORM-8, EXAMPLES-2); EVAL-1 (ii) and (iv) stay HELD behind pcrec-first-level. The review is filed
 as docs/dev/reviews/2026-12-02-r149-predfold1202d.md with its critic files and an INDEX line. The three record
 entries in range are cited at every tag. Rulings file docs/dev/lanes/predfix149_rulings.md: empty at every re-read
-(before each commit and before this report): last R-n applied: none. OWED runs: none.
+(before each commit and before this report): last R-n applied: none.
+
+OWED: none
 
 Verdicts: `python3 -I scripts/pred_doc_lint.py` "checks passed 12705, failed 0"; `make -s test-doc-lint` and
 `make -s test-plan-lint` green; chain head `predfix149_model: 11 checks, 0 failed`; sabotage 11/11 plants caught,
