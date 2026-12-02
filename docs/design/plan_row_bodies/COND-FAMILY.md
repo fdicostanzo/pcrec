@@ -14057,3 +14057,806 @@ Class: OBSERVATION (a correction). "candidate search", "prematch" and "finalizer
 D193 addendum 4), not pcrec's terms. The previous entry's "The sections are pcrec's artifact structure (locate/finish,
 D156)" is WITHDRAWN as a statement of fact; it stands only as the manager's reading that his three sections may map
 onto pcrec's split, unchecked.
+
+### 2026-12-01 OWNER RULING — default-target-extras: the DFA graph is the midstep; each engine realizer optimizes in situ (CPU today: anything)
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Asked: default-target-extras (r130 N5; does the default "pure fixed DFA" admit the product's two run-time extras, a
+tentative-accept DISTANCE for a lookahead and PRIMING tables for a lookbehind; lean: include both, a SIMD target
+subtracts them by name). Examples (run, python `re`): `a(?=bc)` on `abc abd abc`: WHOLE `a` fails, SEARCHED `a` at
+0, FIND-ALL `a` at 0 and 8; `(?<=ab)c` on `abc xbc abc`: WHOLE `c` fails, SEARCHED `c` at 2, FIND-ALL `c` at 2 and 10.
+His words, verbatim: "default-target-extras: so the goal is that there is an output of pcrec that we can use down the
+line on simd dfa engines. The way I look at it is that we have the dfa graph at some point then it goes to the actual
+engine realizer which could be the cpu as today, the cpu simd which has its own restrictions, or maybe the gpu. Each
+has restrictions and when it gets it will do different things to optimize it for that environment.
+For the cpu as today, once the dfa graph is built, I'm ok with it taking that and doing any optimization it wants to
+render it. The concept is the ability of the dfa graph as an midstep. Once that ability is fulfilled, any option or
+optimization in situ is open and ok"
+Class: RULING (answers default-target-extras by reframing it): the default restriction is about REACHING A DFA GRAPH
+(the midstep); after the graph, the ENGINE REALIZER for the target (the CPU as today; CPU SIMD; perhaps GPU) may do
+any option or optimization in situ, within its own restrictions. For the CPU as today: anything, so the distance and
+the priming are ADMITTED (the lean holds for the CPU). Also stated (a REQUIREMENT on the build, his goal): "an output
+of pcrec that we can use down the line on simd dfa engines": the DFA graph exists as a midstep a later realizer can
+take. The manager's readings (to test): (1) a restriction then has two layers: the program's (what may reach the
+graph: no VM by default, etc.) and each realizer's (what it can render: a SIMD realizer may refuse a graph needing
+distance or priming, or render it its own way); (2) the distance and the priming must be expressible ON the graph
+(an accept annotated with its delay; a start table keyed by the bytes before the start), not only as CPU-loop
+bookkeeping, so a SIMD realizer sees them (hand-worked); (3) restriction-targets' bundles become, in part, realizer
+properties; (4) the midstep as an output matches the plan-as-text seam (Frank 2026-11-04) and POSTFACT's "any DFA
+consumer, e.g. a GPU" (main's).
+
+### 2026-12-01 OWNER — clarification: restrictions are on what is WRITTEN, refused like today's `--engine=dfa`
+tags: core/principles/all-dfa parked/ideas/capability-optins
+Said after the default-target-extras ruling and the manager's readings told with it. His words, verbatim: "My
+thinking was that the restrictions were purely on what patterns or predicates is written whether the feature cannot
+be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa, that simply says
+the pattern or predicate can't be built as written given the restrictions"
+Class: CLARIFICATION of his rulings (vm-scope, size-policy, restriction-targets, default-target-extras); not a new
+question. A restriction is PURELY a compile-time check on the WRITTEN pattern or predicate: a feature that cannot be
+turned into a DFA at all, or that costs too many states; when it fails, the compile refuses ("can't be built as
+written given the restrictions"), the shape of today's `--engine=dfa` refusal. WITHDRAWN: the manager's readings (1)
+"a restriction has two layers, the program's and each realizer's" and (3) "bundles become, in part, realizer
+properties" of the default-target-extras entry. What a realizer does after the DFA graph is not a restriction; it is
+the realizer's own business (that entry's ruling: "any option or optimization in situ is open and ok"). Kept: reading
+(2) (distance and priming expressible on the graph, so the midstep carries them), as a design reading for main.
+
+### 2026-12-01 OWNER RULING — and-edge-mark: (b), `own` if either side is `own`; and a question: add a warning?
+tags: core/filters/and core/holes/flags core/diagnostics/warnings
+Asked: and-edge-mark (whose case mark a letter made by `&` carries; (a) the left side's, (b) `own` if either side's
+is `own`, (c) a compile error or warning when they differ; lean (b)). Witness (reference model pgraph, both rules,
+r125 `f12_ref.out`): `/(?i)${/ab/ & /(?-i)a./}/`: (a) WHOLE `AB` `aB` `Ab` `ab` all hold, SEARCHED `AB` at 0; (b)
+`AB` fails, `aB` holds, `Ab` fails, `ab` holds, SEARCHED `AB` none; swapped operands: (a) `AB` and `Ab` fail, (b)
+unchanged. Category 2 (explicit-case-category). His words, verbatim: "and-edge-mark: agree with lean. Add a warning?"
+Class: RULING (b). The rest is a QUESTION to the manager (not ruled). The manager's answer (told 2026-12-01, a
+LEAN for him to confirm): yes, a warning, but only where the rule CHANGES an answer: an explicit `i` (or `-i`) at a
+place would have changed a letter of the result from the open/file side, and the other side's `own` mark stops it
+(the witness: the place's `i` would accept `A` from `/ab/`, `/(?-i)a./`'s own `a` stops it). No warning for a mark
+difference no flag acts on. It joins the warning family (core/diagnostics/warnings; suppressible by the `@warn.off`
+placeholder). Category 2 with the rule.
+
+### 2026-12-01 OWNER RULING — and-edge-mark's warning: confirmed
+tags: core/filters/and core/diagnostics/warnings
+Asked (as a confirm of the manager's lean in the entry above): a warning only where and-edge-mark's rule CHANGES an
+answer (an explicit `i`/`-i` at a place would have changed a letter from the open/file side and the other side's
+`own` mark stops it); none for a mark difference no flag acts on; in the warning family, suppressible. His words,
+verbatim: "Warning confirm"
+Class: RULING (confirm). Category 2 with and-edge-mark.
+
+### 2026-12-01 OWNER — case-free-class-mark: the rule must not depend on SPELLING
+tags: core/holes/flags core/principles/meaning-not-spelling core/filters/and
+Asked: case-free-class-mark (under an inline flag, is a class whose set is unchanged by case, `.` `\d` `[aA]`, marked
+`own` or `open`; lean: `open`, by the general rule "an edge is `own` only if the flag changes its set"). Witness
+(r125, both writers): `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`: holds if `.` is `open`, fails if `own`. His words,
+verbatim: "case-free-class-mark: my concern is spelling. The mark . is a class of (most) all characters. If I spell
+match all characters a different way do I get different behavior. What about [0-9] vs \d or  \w vs [a-zA-Z]. The rule
+should cover both."
+Class: REQUIREMENT (RULED as a constraint on the answer: equal sets must get equal marks, whatever the spelling); the
+choice itself is put back to him as a confirm. The manager's answer: the set rule meets it BY CONSTRUCTION (the mark
+reads the SET, not the spelling). RUN (python `re`, every code point, set under the flag vs under `i`): ASCII mode:
+`.` `[\s\S]` `[^\n]` `\d` `[0-9]` `\w` `[a-zA-Z0-9_]` `[a-zA-Z]` `[aA]` `[kK]` unchanged -> `open`; `[a-z]`, `a`
+change -> `own`. Unicode mode: `.` `[\s\S]` `[^\n]` `\d` `[0-9]` `\w` `[aA]` -> `open`; `[a-zA-Z]`, `[a-zA-Z0-9_]`,
+`[kK]` change under Unicode case folding (they gain `İ` `ı` `ſ` and the Kelvin sign `K`) -> `own`; `[a-z]`, `a` ->
+`own`. So in Unicode mode `\w` and `[a-zA-Z0-9_]` differ, but as SETS (python `re`'s `\w` already holds those
+letters), not as spellings; `[a-zA-Z]` and `\w` were never one set (digits, underscore).
+
+### 2026-12-01 OWNER RULING — case-free-class-mark: confirm (an edge is `own` only if the flag changes its SET)
+tags: core/holes/flags core/principles/meaning-not-spelling core/filters/and
+Asked (as a confirm, after his spelling requirement, entry above): the set rule, "under an inline flag an edge is
+marked `own` only if the flag changes its set (its set under `i` differs from its set under `-i`); otherwise `open`";
+equal sets get equal marks whatever the spelling. His words, verbatim: "case-free-class-mark: confirm"
+Class: RULING. Consequence (witness, r125): `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB` HOLDS. The sets are the engine's
+own (PCRE2's case folding in the mode in force: `[a-zA-Z]` is `open` in ASCII mode, `own` under Unicode folding).
+Category 2 (explicit-case-category).
+
+### 2026-12-01 OWNER RULING — paren-caret-mark: `own` (as `(?-i)`), because PCRE does so; and an observation: no way to say "open"
+tags: core/holes/flags core/principles/regex-default
+Asked: paren-caret-mark (which case mark the edges after PCRE's `(?^)` reset carry inside a predicate program: `own`,
+as `(?-i)`, or `open`; lean `own`). RUN (libpcre2, the installed library): `(?^)ab` with the CASELESS compile option
+on `AB`: WHOLE fails, SEARCHED none, FIND-ALL none (`ab` with CASELESS holds); `(?i)(?^)ab` on `AB` fails;
+`(?i)a(?^)b`: `Ab` holds, `AB` fails, FIND-ALL on `Ab aB AB ab` gives `Ab` at 0 and `ab` at 9. His words, verbatim:
+"paren-caret-mark: I agree own. Only because pcre does that honestly. Otherwise I'd say open. Now there is no way to
+say open and two ways to say case sensitive"
+Class: RULING (`own`, exactly as `(?-i)`; the set rule of case-free-class-mark applies). Reason given: PCRE's own
+behaviour (the reset beats the compile option), not preference ("Otherwise I'd say open"). OBSERVATION: inside a
+pattern there is no spelling for "open" (unset), and two for case-sensitive (`(?-i)`, `(?^)`). The manager's
+reading (told; to test): at the LANGUAGE level "open" is reachable by not writing a flag, since a `/.../` literal
+inherits no flags ("No inherited flags" for literals), so a pattern needing open after a fixed part can be written as
+two literals concatenated (e.g. `/(?-i)a/` then `/b/`, juxtaposition; spelling a placeholder); what is missing is
+"back to open" WITHIN one literal: an IDEA for parked.md (trigger: the first program that needs it in one literal).
+Category 2 (explicit-case-category).
+
+### 2026-12-01 OWNER, a REQUEST: a SYNTAX review for consistency and simplicity
+tags: core/operators/precedence core/principles/meaning-not-spelling
+His words, verbatim: "We've been building the language incrementally and, as the semantics review you did before, I
+want to review the syntax for consistency and simplicity. I'd want to know if there are exceptions or inconsistent
+anomalies that snuck in. Some might be ok but we should know about them. Avoid "it spells like this most of the time
+except in this circumstance" which should be reviewed"
+Class: REQUEST (a review, the syntax sibling of the 2026-11-30 consistency review, r117). Not a ruling: the review
+LISTS exceptions and anomalies with their sources; each one kept or changed is his to rule. The manager's scope:
+every spelling in docs/design/predicates/ (core, library, parked) and the record's spellings since the last fold;
+spellings marked placeholders (D193 addendum 4) are reviewed too, labelled as such. This is the long-standing
+"spellings review" the record defers many spellings to.
+
+### 2026-12-01 OWNER PROPOSAL — the sequence operator spelled `..`
+tags: core/patterns/sequence core/operators/precedence
+His words, verbatim: "Also, a suggestion for sequencing operator. I was considering   .."
+Class: PROPOSAL (a spelling for core/patterns/sequence, today the placeholder `SEQ`, 211 uses in core.md; not asked,
+not ruled). Arrived while the syntax review r138 runs (its subject is frozen at 5070662899; carried into its
+dispositions, not sent to the running round). The manager's notes told to him (readings, not run): for: Lua spells
+string concatenation `..`, the ruled rule "its mark cannot begin an operand" holds, short; against or to check: `..`
+is a RANGE in many languages (Rust, Ruby, Perl, Kotlin, Haskell) and the record has range placeholders (`\d<0..255>`,
+"an even number in 100..999"), so `1..12` would read as a range and mean the text `112`; member access is `.`
+(`a.b.h`, `m.year`), so `date.year.."!"` sits one dot from `date.year."!"`; the documents use `..` as a prose
+ellipsis (`peek(..)`) and would switch to another.
+
+### 2026-12-01 OWNER LEAN — `..` for numeric RANGES instead (so not the sequence operator)
+tags: lib/sets/between core/conditions/form core/patterns/sequence
+Said right after the `..`-sequence proposal and the manager's note that `..` reads as a range. His words, verbatim:
+"I was just thinking of the range issue. We use numeric ranges and (a: <= 5..7) would be cleaner than two conditions"
+Class: LEAN (not asked, not ruled): `..` spells an inclusive numeric range in a set position, e.g. a label test
+`(a: 5..7)` for today's `(a: >= 5 & <= 7)` / `between(5, 7)` (lib/sets/between, "inclusive" ruled). The manager's
+reading of the example: `(a: 5..7)`; the `<=` before it read as a slip (to confirm with him). Consequence: the
+earlier `..`-for-sequence PROPOSAL (entry above) is superseded in his own next words; the sequence operator keeps
+its placeholder `SEQ` and its spelling goes with the r138 syntax review. Open with it (not asked): open-ended forms
+(`5..` for `>= 5`, `..7` for `<= 7`), and whether `..` is also allowed for character ranges or tuples (between's
+bounds may be tuples).
+
+### 2026-12-01 MANAGER — correction: the paren-caret-mark reading's "juxtaposition" (r138 S-49); no owner words
+tags: core/patterns/sequence core/holes/flags
+The paren-caret-mark entry's reading wrote "two literals concatenated (e.g. `/(?-i)a/` then `/b/`, juxtaposition;
+spelling a placeholder)". The documents rule juxtaposition out (core/patterns/sequence: "There is one sequence
+operator ...; juxtaposition is not used"). Corrected reading: `/(?-i)a/ SEQ /b/` (the sequence mark itself a
+placeholder, sequence-mark). Told to the owner with the r138 results.
+
+### 2026-12-01 MANAGER — the edge case marks renamed (r138 S-47): `own` -> `fixed`, `open` -> `free`, `file` -> `weak`; no owner words
+tags: core/holes/flags core/filters/and
+The case-mark names collided with other words of the documents (label ownership, a piece status, program and library
+files). Internal vocabulary, not language syntax: the manager's call. New names: `fixed` (the pattern's own flag set
+its case; an outer explicit flag cannot change it), `free` (nothing set it), `weak` (case only from the file's weak
+`i`; "weak" is already the documents' word for it). Every 2026-11-30 / 12-01 entry that says `own` / `open` / `file`
+for a mark reads with these names; the rulings are unchanged (and-edge-mark: a letter made by `&` is `fixed` if
+either side's is `fixed`; case-free-class-mark: `fixed` only if the flag changes the set; paren-caret-mark: `fixed`;
+"open covers file": an explicit flag at a place reaches `free` and `weak` edges). Main agreed (P-71 reply) and carries
+the names at graph_form.md's next revision and in U8's code.
+
+### 2026-12-01 OWNER RULING — rx-text-boundary, refined: the predicate module adds NO syntax inside rx text other than holes
+tags: core/patterns/literals core/holes/no-hole core/labels/label-only-group
+Asked: rx-text-boundary (r138 G1: inside `/.../` exactly PCRE text plus a short fixed list of language forms, nothing
+whose meaning depends on state outside the literal; settles `&` in rx text (drop, or a switch inside the literal),
+the list of additions (`${`, `(?<:name>`), a backreference-name hole (allow), a parked `^` placeholder; lean:
+adopt, drop `&`). Example (python `re`, plain reading): `/[a-z]+&[a-z]+/` on `1 ab&cd x&y`: WHOLE `x&y` holds,
+SEARCHED `ab&cd` at 2, FIND-ALL `ab&cd` at 2 and `x&y` at 8; under the switch (hand-worked) every subject fails.
+His words, verbatim: "rx-text-boundary: agree but! I would refine to say the predicate module adds no syntax other
+than holes. Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
+Class: RULING (the rule, refined). Ruled: inside a `/.../` literal the PREDICATE language adds exactly one form, the
+hole `${...}`; everything else in a literal is the regex language of pcrec itself (PCRE plus whatever pcrec proper
+adds, for every pcrec pattern alike). So: `&` in rx text under a predicate switch is REMOVED from the predicate
+design; an intersection (or complement `~`) INSIDE regex text, if ever, is a pcrec-proper extension, main's, not a
+predicate feature (an IDEA routed to main). The manager's readings (to test at the fold, and to tell): (1) the
+label-only group `(?<:x>...)` (under construction, his proposal) is predicate syntax inside rx text, so by this ruling
+it leaves rx text: either it becomes a pcrec-proper extension (main's), or the predicate spells it outside the slashes
+(the expression level's `[x = A]` is already its twin, core/labels/label-only-group: "It is to rx text what `[x = A]`
+is to the expression level"), or a hole form; to be ASKED (label-only-group-home). (2) The backreference-name hole
+`/\k<${n}>/` is a hole, so it is allowed under the group-name hole's rule (one name, compile time). (3) The trailing
+flags `/.../i` are outside the slashes and not decided by this ruling (asked separately, trailing-literal-flags).
+
+### 2026-12-01 OWNER RULING — label-only-group-home: the label-only group STAYS; better if it had value in pcrec proper
+tags: core/labels/label-only-group core/patterns/literals
+Asked (as the consequence of rx-text-boundary's refinement): where the label-only group `(?<:x>...)` goes (pcrec
+proper; outside the slashes as `[x = A]`; a hole form). His words, verbatim: "And label only groups can stay. Not sure
+if those have value in pcrec proper or not. Would be good if they did."
+Class: RULING (it stays in rx text) with a LEAN/hope (that it has value in pcrec proper). The manager's reading (told):
+until pcrec proper adopts it, it is the ONE named exception to "the predicate adds no syntax inside rx text other than
+holes", stated as such in the syntax summary (his request: exceptions must be known); if main adopts a label-only
+(named, non-capturing) group as pcrec-proper syntax, the exception disappears and the predicate's rule holds with no
+asterisk. Routed to main: does it have value in pcrec proper? (P-74.) The spelling `(?<:x>...)` stays a placeholder.
+
+### 2026-12-01 OWNER RULING — trailing-literal-flags: keep (a defined alias of a leading `(?flags)`)
+tags: core/patterns/flags core/patterns/literals
+Asked: trailing-literal-flags (r138 S-26: keep `/.../i` beside `(?i)`, or drop; lean: keep, stated as "exactly a
+leading `(?flags)` over the whole literal; PCRE's inline letters; written directly after the closing slash, no
+space"). Examples (python `re`): `/abc/i` as `(?i)abc` on `ABC xAbc abc`: WHOLE `ABC` holds, SEARCHED `ABC` at 0,
+FIND-ALL `ABC` at 0, `Abc` at 5, `abc` at 9; `/a(?-i)b/i` (run as `(?i)a(?-i:b)`) on `Ab AB ab`: WHOLE `AB` fails,
+SEARCHED `Ab` at 0, FIND-ALL `Ab` at 0, `ab` at 6. His words, verbatim: "trailing-literal-flags: keep"
+Class: RULING (keep, with the lean's alias rule). The suffix is explicit (as before); a kept, stated alias, listed in
+the syntax summary. Which letters exactly (PCRE's `i m s x n`, `xx`) is the fold's to state from PCRE's inline set.
+
+### 2026-12-01 OWNER RULING — words-and-strings: adopt; option names spelled out, given as a pattern over strings
+tags: lib/builtin/options core/operators/bindings core/holes/option
+Asked: words-and-strings (r138 G3: a bare word is always a name the program defines; anything named from outside
+the language (option letters, capture names handed out, files, warning names) is a string; settles `@options("i")`,
+quoted array words, `.index`/`.label` no longer reserved, the per-call name argument dropped for labelling the call,
+the sequence operator a symbol (asked separately); lean: adopt). His answer was headed with the previous slug; the
+manager reads it as the answer to words-and-strings (trailing-literal-flags was already answered "keep"; this
+answer's content is the options question). His words, verbatim: "trailing-literal-flags: adopt. Options should accept
+named flags via patterns which includes "" strings. Someone could name a pattern binding and use that. Options should
+be spelled out like "case-insensitive" but I could see "i" aliases for historical reasons.
+options("case-insensitive"|"extended-pattern-literals")"
+Class: RULING (words-and-strings adopted) with a refinement: option names are SPELLED-OUT strings (`"case-insensitive"`,
+`"extended-pattern-literals"`), the PCRE letters (`"i"`, `"x"`) kept as ALIASES "for historical reasons" (his "I could
+see": a LEAN on the aliases); the options argument is a PATTERN whose members are strings, so several options are an
+alternation `"case-insensitive"|"extended-pattern-literals"`, and a program may bind that pattern to a name and pass the
+binding. His `options(...)` without `@` is a placeholder spelling (the `@` question is one-role-per-sigil, next).
+The manager's readings (to test at the fold; to tell): (1) the option set turned on is the set of names the pattern
+DENOTES, so the pattern must denote a finite set of known option names, and an unknown name is a compile error;
+whether a non-literal pattern (`/case-.*/`) is admitted is not stated (the warning selectors are rx, so it would be
+consistent; asked only if a use appears). (2) Turning an option OFF (today `@options(-s)`) has no spelling under the
+new form: an open spelling item for the spellings pass (e.g. a second call or a `no-` name), not asked now. (3) The
+canonical option names are the manager's to propose from PCRE2's documented option names, at the fold.
+
+### 2026-12-01 OWNER RULING — options take ANY pattern against the options list (refines words-and-strings)
+tags: lib/builtin/options core/principles/general-rules
+Told (the manager's summary of the previous entry): "The options argument is a pattern whose members are strings."
+His words, verbatim: ""The options argument is a pattern whose members are strings." Or any pattern against the
+options list. I like that most everything is a simple pattern and I want to use that everywhere possible. I don't want
+options to be unnecessarily constrained. It might not be needed to have patterns against options but consistency is
+its own goal."
+Class: RULING (a correction of the manager's summary, given as his answer). The options argument is ANY pattern; it
+selects the options whose names it matches in the options list. Withdrawn: the manager's reading (1) of the previous
+entry ("must denote a finite set of known names"). His principle, stated: "most everything is a simple pattern ...
+use that everywhere possible"; "consistency is its own goal".
+Run (python3 -I re, each pattern WHOLE against an illustrative list `case-insensitive extended-pattern-literals
+dot-all multi-line i x s m`; names placeholders): `case-insensitive|extended-pattern-literals` -> both;
+`case-.*` -> `case-insensitive`; `.*-.*` -> the four long names; `.` -> `i x s m`.
+The manager's readings (to test at the fold): (a) a name is selected when the pattern matches it WHOLE (as the warning
+selectors read dotted names); (b) the aliases are entries of the list, so a pattern can select by alias (`.` above
+selects the four letter aliases, i.e. the four options again); (c) a pattern that selects no option is a compile
+error (a typo would otherwise silently do nothing; the same reasoning as unused-definition-error); (d) the warning
+selectors (`@warn.off(/.../)`) and `@export` patterns are the same mechanism over other lists: one rule, "a selector
+is a pattern over a named list", to state once.
+
+### 2026-12-01 OWNER RULING — at-sign-roles: agree (`@` the array read only; effects are calls standing alone); his concern: syntactic ambiguity
+tags: core/operators/statements lib/builtin/options lib/builtin/warn lib/builtin/export
+Asked: at-sign-roles (r138 G4/S-11: `@` only the array read; an effect is a call standing alone as a statement,
+`options(..)`, `warn.off(..)`, `export(..)`; effect names singular (manager's); lean adopt; the array on a path `@n.d`
+as printed, a fold item). His words, verbatim: "at-sign-roles: agree. Concern is syntactic ambiguity"
+Class: RULING (agree) + OBSERVATION (the concern). The manager's reading of the concern (told): today a statement
+starts with `NAME :=` or `@` (core/operators/statements: "A statement ends before `NAME :=`"; "Only `@` forms ... stand
+alone"); without `@`, an effect statement starts with a NAME. A name directly after a complete operand cannot continue
+an expression, because two rulings forbid it: no juxtaposition (core/patterns/sequence) and no word operators
+(words-and-strings, 2026-12-01). So removing `@` adds no ambiguity, and whether a standing call is an effect or the
+"unused pattern" error is decided by what the name is (name resolution), not by the parser. The REAL, pre-existing
+hazard the concern points at: a line starting with `(`, `[` or `{` after a complete expression can continue it as a
+call, an index or a count (`x := f` then a line `[a = B]` reads `f[a = B]`). Not caused by this ruling; the
+statement-end rule is to be ASKED (statement-end).
+
+### 2026-12-01 OWNER PROPOSAL — the built-ins in a default namespace (`pcrec.import`, `pcrec.option`), imported locally with `(=) := pcrec`; perhaps for the naming step
+tags: core/operators/statements core/modules/all-symbols
+Context: after at-sign-roles (effects as calls standing alone) and the manager's note on statement boundaries. His
+words, verbatim: "Perhaps saved for naming but we might want to have a namespace for import, option, etc by default
+like sys.import or pcrec.import(). One could
+(=) := pcrec
+To import them locally"
+Class: PROPOSAL (he defers it: "Perhaps saved for naming"; `sys`/`pcrec` both his placeholders). Not applied. The
+manager's readings (for the naming step): (1) it replaces today's closed list of built-ins "reserved in CALL position
+only" (`import`, `enumerate`, `pattern`, `param`, `file_text`, `records`, `eval`, and the effects) by ONE predeclared
+name, the namespace, so no other word is reserved anywhere: it completes words-and-strings; (2) the namespace's name
+itself is then the language's one predeclared name (its bootstrap: `pcrec.import` cannot be imported); (3)
+`(=) := pcrec` is the existing all-symbols form (core/modules/all-symbols), whose ruled cost applies: with `(=)` "a
+reader cannot tell from the file alone whether a bare name is a label or an imported name" (r138 S-13); (4) a program
+that does not write `(=) := pcrec` spells every effect `pcrec.option(..)`, which also makes each effect statement
+visibly an effect (his ambiguity concern). Carried to the naming step with name-case-convention and
+counting-family-home (r138 G5).
+
+### 2026-12-01 OWNER RULING — statement-end: `;` separates; optional between bindings, required between bindings and a result; programs export, holes return
+tags: core/operators/statements core/holes/insert lib/builtin/export
+Asked: statement-end (where a statement ends now that `@` no longer marks effects; hazard `x := f` then a line
+`[a = B] | C` reads `x := f[a = B] | C`; choices (a) a newline ends a statement unless the line is unfinished, (b) an
+explicit terminator `;`, (c) newlines layout plus a warning; lean (a); the documents print every program on one line).
+His words, verbatim: "Consider: effect calls are less common and at the top of most programs.
+Then a program is a series of bindings.
+Then the last binding, if present, is the "result".
+There are two structures: in the hole and in a namespace, somehow.
+The first one, the hole, is only different in that it returns a result. It tends not to have bindings.
+The program does not return a result generally but exports.
+So: in a hole, expect no bindings or effects but if there are, use a separator of some form to indicate the results.
+That's where the ; comes in. It's optional between bindings but required between bindings and a result"
+Class: RULING (his design, given as the answer; neither the lean nor (b) as asked). Ruled: newlines stay layout; `;`
+is the separator, OPTIONAL between bindings (each starts with `NAME :=`, self-delimiting), REQUIRED between the
+bindings and a result. A program (a namespace) is effects, usually at the top, then bindings, and generally
+EXPORTS rather than returning a result; a hole RETURNS a result and usually has no bindings.
+The manager's readings (to confirm or test): (1) "the last binding, if present, is the result" is read as: the
+final EXPRESSION, if present, after a `;`, is the result (a binding's value is not itself the result); TO CONFIRM.
+(2) The same rule for a program and a hole ("only different in that it returns a result"): a program MAY end in a
+result (today's "ONE final expression, its pattern", core/operators/statements, becomes optional: a file with no
+result is a namespace that exports; one with a result has a pattern to compile); the CLI/compile entry's choice of
+pattern when there is no result is main's (an exported name, an option). (3) `;` is also required between an
+EFFECT and a result (`option("i")` then a line `[a = B]` would read as an index of the call), and optional between
+effects and bindings. (4) A forgotten `;` still parses the surprising way when the result starts with `(`, `[` or `{`
+(`x := f` then `[a = B] | C` is one binding and no result): the manager proposes a warning on a binding whose
+expression continues onto a line beginning with `(`, `[` or `{`; TO CONFIRM. Example (spellings placeholders):
+`${ d := /\d/ ; d SEQ "-" SEQ d }`.
+
+### 2026-12-01 OWNER RULING — forgotten-semicolon-warning: agree, reshaped: the diagnostic is a HOLE with no result; a program's result is an explicit `return(A)`
+tags: core/operators/statements core/holes/insert
+Asked: forgotten-semicolon-warning (a warning on a binding whose expression continues onto a line starting with `(`,
+`[` or `{`; witness `x := f` then `[a = B] | C`, one binding, no result). His words, verbatim: "forgotten-semicolon-
+warning: agree but the warning here would be a hole with no result. In a program this would be part of the binding.
+I'd have a return(A) (or some name) which is an explicit final pattern for use by programs where appropriate. (Not
+sure what that would be)"
+Class: RULING (agree, reshaped) + PROPOSAL (the name `return`, his placeholder: "Not sure what that would be").
+Ruled: in a PROGRAM the witness is simply one binding (`x := f[a = B] | C`), as written; no line-start warning. In a
+HOLE, the same slip leaves a hole with no result, and THAT is the diagnostic. A program has NO bare result
+expression: where a program has a final pattern, it states it explicitly with a call `return(A)` (spelling a
+placeholder). Supersedes the manager's readings (2) and (3) of statement-end (a program "may end in a result"; `;`
+between an effect and a result): a program's result is the `return(..)` effect, a hole's is its final expression
+after `;` (reading (1) of statement-end, for holes: stands, matching this answer).
+The manager's readings (to test or tell): (a) a hole with no result has nothing to insert, so the diagnostic is a
+compile ERROR (his "warning" read as "the diagnostic"; TO TELL); (b) `return(..)` is an effect (a call standing
+alone), at most one per program, legal anywhere a statement is; whether it may appear inside a hole is no (a hole's
+result is its final expression); (c) the CLI/compile entry compiles the `return` pattern when present, otherwise an
+exported name chosen by an option (main's); (d) the name joins the built-ins namespace proposal (`pcrec.return`).
+
+### 2026-12-01 OWNER RULING — index-by-kind: adopt (`[k]` indexes an array; a label's settings `@h[k]`); "on a pattern", not "on a binding"
+tags: core/modules/map core/labels/labels-vs-captures/array-vs-passes core/modules/map/access
+Asked: index-by-kind (r138 S-13: `[k]` always indexes an array, a map/alternation the array of its alternatives, `@h`
+the array of h's settings; `m[1]` unchanged, `h[2]` becomes `@h[2]`; a bare `h[2]` on a label a compile error for now
+naming `@h[2]`; example quoted from the documents, `/(?:(?:(?<h>\d);)+,)+/ & (h[2]: "5")`, every answer the same as
+`(@h[2]: "5")`). His words, verbatim: "index-by-kind: agree adopt.
+"On a binding, m[1] selects ...": the distinction is more "on a pattern". It's just that the pattern is bound here.
+Although I see how you're comparing to labels."
+Class: RULING (adopt) + a correction of the manager's wording: `m[1]` selects among the alternatives of a PATTERN
+(here a bound one); the documents' "Left of the bracket, a binding gives members" (core/modules/map) is reworded at
+the fold to "on a pattern, `[k]` selects among its alternatives; on a label's array `@h`, among its settings".
+
+### 2026-12-01 OWNER DISCUSSION — a multi-language month map that yields the month NUMBER, as the ISO date model does
+tags: core/modules/map core/values/metadata lib/modifiers/month-numbered
+His words, verbatim: "also: I was thinking of a problem. I think I came up with a solution to the problem, but I
+wanna hear what you think. Let's say you're defining a pattern for date parsing. It uses the name of the month. You
+want to be able to have it use a bunch of different options for each month which are translations of that month in
+many different languages. It would seem a map would be a good way to define all of those months. You'd want it to
+return the number one for January, regardless of the exact spelling used for January. A map can tie a label to an
+piece of the pattern. But that label has to be a word. So the question is, how would you define this map so that
+your date parlor would return a number like is returned in the iso date model"
+Class: DISCUSSION (he has a solution of his own, not yet given; asked for the manager's first). "parlor" read as
+"parser" (autocorrect). The manager's answer and run follow in the next entry.
+
+### 2026-12-01 MANAGER — answer to the month-map discussion (told; no owner words)
+tags: core/values/metadata lib/modifiers/month-numbered lib/structural/capture
+Told: the number comes from POSITION, not from the label: `.index` is ruled as the 1-based position of the alternative
+taken (core/values/metadata), and lib/modifiers/month-numbered already does this for English. Write the map in
+calendar order, each element an alternation of its spellings, labels as plain names (`january = ...`); a label over
+the whole map (`[month = months]`) gives `month.index`, 1 for every January spelling. The gap is the hand-off: a
+capture gives the caller a SPAN of text; ISO's month is "01" because its text is the number, but here the text is
+`janvier` and the number is metadata. No ruled form hands a computed value to the caller (a "value capture", e.g.
+`capture(month = month.index)`, a placeholder; a new result kind for main's API). Numeral labels (`{1 = ...}`) were
+advised against: a numeral left of `:` already names a PCRE group (`(1: S)`, r138 S-23). A wrinkle shown: within an
+element the alternative order matters in a search. Run (python3 -I re; the twelve elements as numbered groups,
+English/French/Spanish/German spellings; `lastindex` stands for `.index`): WHOLE `janvier` -> 1, `Januar` -> 1,
+`Juli` -> 7, `juillet` -> 7, `Jul` -> 7; SEARCHED `x enero 3` -> `enero` at 2, index 1; FIND-ALL `März, octubre, Dec`
+-> `März` at 0 index 3, `octubre` at 6 index 10, `Dec` at 15 index 12; FIND-ALL `mars juillet Juni dic` (the matches
+whose index is <= 6, filtered after matching) -> `mars` at 0 index 3, `Jun` at 13 index 6 (the `Juni` text
+matched only `Jun`, because `June?` comes first in its element).
+
+### 2026-12-01 OWNER OBSERVATION — the month map: "Same thing"; position-only mapping is a limitation, taken up unscheduled
+tags: core/values/metadata lib/modifiers/month-numbered
+His words, verbatim: "Same thing.  If you wrapped it properly, it could be used like an isodate for leap year or day
+of week conditions.
+It's not a general mapping though and requires data be structured in just that way. I'm fine with that for now but
+it's a limitation to be taken up unscheduled"
+Class: OBSERVATION (his solution is the manager's: position via `.index`) + a direction: the limitation (a map yields
+only its element's POSITION, so data must be laid out in that order; no general pattern-to-value mapping) is to be
+PARKED, unscheduled. To park at the next fold (parked.md piece + details entry; the manager's wording): "general
+value mapping": a map element carries an arbitrary value, not only its position; trigger: a use whose values are
+not 1..n in a usable order (e.g. names to non-contiguous codes). With it, the manager's open item "value capture"
+(handing a computed value such as `month.index` to the caller; main's API) is parked beside it, trigger: a caller
+needing a value that is not the matched text. "Wrapped properly" (a module whose month member yields the number, so
+the date conditions such as leap year and day of week take it as isodate's does) is the manager's reading of his
+use, consistent with the documents.
+
+### 2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)
+tags: lib/builtin/pattern core/operators/bindings/label-kinds core/values/reads
+Asked: dollar-in-pattern (r138 S-17: `pattern($x)` reads no match, against "`$y` at a call sends a value to an
+ordinary parameter" (argument-kinds); declare `pattern` with a reference parameter, called `pattern(x)`; five
+spellings move; `pattern($x)` an error naming `pattern(x)`; lean adopt). Run (python3 -I re): `(?<x>\d+),(?:\d+)`
+(pattern reuse) WHOLE `12,345` holds, `12,12` holds, SEARCHED `a1,2` `1,2` at 1, FIND-ALL `1,22 3,3` `1,22` at 0,
+`3,3` at 5; `(?<x>\d+),\k<x>` (text reuse) WHOLE `12,345` fails, `12,12` holds, SEARCHED `a1,2` no match, FIND-ALL
+`1,22 3,3` `3,3` at 5. His words, verbatim: "dollar-in-pattern: adopt"
+Class: RULING. `$` keeps one meaning, the text read.
+
+### 2026-12-01 OWNER PROPOSAL — arguments are bindings, so `:=` (during one-equals)
+tags: core/operators/bindings core/modules/binding-list core/operators/precedence
+Context: the manager's whole one-equals proposal (every `=` role; symbol `->`, reference `<-`); his reply before
+ruling, verbatim: "Arguments could be binding := because args are basically binds"; and before that, verbatim: "I
+like this direction but I need the whole proposal with what the other syntaxes are. Symbols/references are homeless"
+Class: PROPOSAL, folded into the revised question below.
+
+### 2026-12-01 OWNER RULING — one-equals: adopt all (`:=` names a value; `=` names a label; `->` symbol, `<-` reference)
+tags: core/operators/bindings core/operators/precedence core/modules/binding-list core/modules/call-shorthand core/modules/all-symbols core/modules/leave-out core/labels/export/export-list core/operators/bindings/label-kinds core/operators/bindings/reference core/operators/bindings/label-variables core/operators/bindings/label-omitted core/operators/bindings/label-default
+Asked (r138 G2; S-3, S-6, S-7, S-8, part of S-9), the revised whole proposal as put: "`:=` gives a NAME to a value,
+in the binding namespace: program bindings, named arguments, head defaults and binding lists. `=` gives a LABEL to a
+part of the match, in the label namespace: label sets, map elements, export lists and reference renames." Inside a
+list a bare name means itself. The table as put:
+- program binding `x := A`: same
+- named argument `when(c, then = A | B)` -> `when(c, then := A | B)`
+- head default `f(n = 3)` -> `f(n := 3)`
+- binding list `(l = left, =right) := X` -> `(l := left, right) := X`
+- every member `(=) := pcrec` -> `(*) := pcrec`
+- leaving a member out `(=, _ = left) := X` -> `(*, _ := left) := X`
+- call shorthand `f(=x)` (no uses) -> dropped
+- label set `[x = A]`: same
+- two labelled entries `[a = A | b = B]` -> `[a = A, b = B]` or the map
+- map element `{a = A, b = B}`: same
+- export list `[(=year) = isodate]` -> `[(year) = isodate]`
+- symbol, head / call `A(l=)` / `A(x=)` -> `A(->l)` / `A(->x)`
+- symbol as a named argument `l = x=` -> `l := ->x`
+- declining / its default `A(_=)` / `l = _=` -> `A(->_)` / `A(->l := _)`
+- reference in the head `R(=date)`, `B(=(=year))` -> `R(<-date)`, `B(<-(year))`
+- renamed references `=(y1 = year)` -> `<-(y1 = year)` (a label alias)
+- binding strength: `=` and `:=` inside brackets bind looser than every operator, only `:`/`?:` and `,` looser; a
+  statement starts with `NAME :=` only outside brackets.
+Answers moved: only the strength; run (python3 -I re, the match filtered after it is found, hand-checked):
+`[x = /a/ | /b/] & (x: "b")` today (`[x = /a/] | /b/`) WHOLE `b` fails, SEARCHED `xab` no match, FIND-ALL `ab b`
+none; adopted (`[x = /a/ | /b/]`) WHOLE `b` holds, SEARCHED `xab` `b` at 2, FIND-ALL `ab b` `b` at 1, `b` at 3. A
+labelled entry inside an alternation (`[a = A | b = B]`, now `a` over `A | b = B`) is a compile error naming
+`[a = A, b = B]`. The symbol's documents' run is unchanged in answers (`A(->x) & (x: 5)`, `A(->l) :=
+/(?<:${l}>\d+)/`: WHOLE `5` holds, `55` fails; SEARCHED `7 5` `5` at 2; FIND-ALL `5 7 56 15` `5` at 0, 4, 8).
+His words, verbatim: "one-equals: adopt all"
+Class: RULING (every row). Supersedes: the binding-list piece's "one form, two targets, decided by where it stands";
+the call shorthand (ruled 2026-11-19, now dropped by his ruling); `x=`, `=date`, `=(=year)`, `_=` spellings of
+argument-kinds/param-reference (the meanings stand). The spellings stay placeholders for the spellings pass
+(core/spellings/placeholders), now each with one meaning.
+
+### 2026-12-01 OWNER RULING — parentheses-transparent: adopt the whole set (parentheses only group; reference lists dropped; name lists in braces)
+tags: core/labels/export core/labels/export/arguments core/labels/export/export-list core/modules/binding-list core/modules/all-symbols core/modules/leave-out core/operators/bindings/reference core/principles/meaning-not-spelling
+Asked (r138 G6/S-18): bare parentheses group only, `(X)` is `X` everywhere (no label spot, no expression boundary);
+named rx-text groups unchanged; example quoted from the documents' runs: `identity(A) & (identity.h: <5)`, A :=
+`/(?<h>\d)/`: WHOLE `3` holds, `7` fails; SEARCHED `7 3` `3` at 2; FIND-ALL `3 7 4` `3` at 0, `4` at 4; today
+`identity((A))` is a compile error, adopted it gives the same answers. His question, verbatim: "parentheses-transparent:
+how would reference lists work wrt your last proposal." The manager showed the conflict (in one-equals, parentheses
+delimit name lists, where `(year)` and `year` differ) and proposed braces for name lists. His proposal, verbatim:
+"Consider: drop reference lists. With the reference, you can get at labels. It was a brittle relationship anyway."
+The manager agreed: a reference reaches labels by paths; the documents' run `[d = isodate] & R(d)`, `R(<-date) :=
+(date.year: < 2100)` (respelled from `R(=date)`): WHOLE `1999-01-02` holds, `2200-01-02` fails; SEARCHED
+`2200-01-02 1999-01-02` `1999-01-02` at 11; FIND-ALL `1999-01-02` at 0, `2024-05-06` at 22, the list form's answers.
+His question, verbatim: "Does that interfere with map construction?" The manager: no; the token after the closing
+brace decides (`:=` a binding list, `=` inside a label set an export list, else a map literal; a count only after an
+operand); one balanced-brace lookahead ("cover grammar"); `{y1 = year}` builds in a value position and takes apart
+in an export list, both reading "y1 is year"; `{year}` as a value and `{*}` as a value are compile errors.
+His words, verbatim: "parentheses-transparent: adopt whole set"
+Class: RULING. The set: (1) bare parentheses group only, everywhere; (2) reference LISTS dropped (`<-(year)`,
+`<-(y1 = year)`, the "reads only the listed names, bare" rule and the "label the head did not list" check removed;
+a reference `<-date` reads labels by path; an argument lacking a read path's label stays an error at the call);
+(3) name lists in braces: binding list `{l := left, right} := X`, every member `{*} := pcrec`, leaving one out
+`{*, _ := left} := X`, export list `[{year} = isodate]`. Supersedes param-reference lines 1-2 (the list form) and the
+corresponding rows of one-equals. Spellings remain placeholders.
+
+### 2026-12-01 OWNER DISCUSSION — one-labelled-alternation: drop `[]` as the array constructor; `{}` builds both; `[]` a second grouping; the label set any bracket
+tags: core/modules/map core/operators/precedence core/labels/export
+Asked: one-labelled-alternation (r138 S-14: the map `{a = A, b = B}` the only labelled alternation; `[ ]` one label
+set or unlabelled values; a mix a compile error; lean adopt). His words, verbatim: "This one needs some
+consideration. The [] form is basically the same as the {} excepting the label enforcement. It'd be curious to say
+"no you can't label that array argument" for no other reason than our desire for single purpose.
+Half baked: what if we dropped one of either [] or {} and used the other one for both. It would mean dropping label
+enforcement. Let's say we drop [] as an array constructor.
+Then we use [] as another () in the same location. Postfix, () means macro call. Postfix [] means array/map access.
+Then label setting is just using whichever parentheses but customarily [].
+Two ways to look at double precedence operators:
+1. allows one to not have a lisp like mess of (((())))
+2. the specific behavior inside each can have a certain useful variation. Although idk what"
+Class: DISCUSSION ("Half baked"); not ruled. The manager's analysis follows in the next entry.
+
+### 2026-12-01 OWNER RULING — one-labelled-alternation: adopt as proposed (`=` the labelling operator; `{}` the one constructor; `[]` and `()` identical grouping; a warning on a positional label named like a parameter)
+tags: core/modules/map core/modules/map/access core/operators/precedence core/labels/export core/arrays/lift
+Asked (the manager's working-out of his half-baked sketch, as put): "`x = A` is an expression: `=` is the labelling
+operator, binding loosest, and brackets only group it"; `[x = A]`, `(x = A)` and `${x = A}` the same label set, `[ ]`
+customary; arrays and maps one constructor `{ }` (`{A, B}` an array, `{a = A, b = B}` labels its elements,
+`{a = A, B}` legal; label enforcement dropped); postfix `f(..)` a call, `m[..]` access; prefix `(` and `[` both
+grouping, identical now, a variation reserved; the labelled argument `f(x = A)` legal, distinct from the named
+argument `f(x := A)`; a warning when a positional argument carries a label equal to a parameter name of the callee;
+`[A, B]` arrays respelled `{A, B}` (e.g. `[mname = {/Jan/, ...}]`). His words, verbatim: "one-labelled-alternation:
+adopt as proposed."
+Class: RULING (every point as put). Supersedes: the map literal's label enforcement (core/modules/map, "an element
+with no label is a compile error"); "the label set ... inside `[ ]` or directly in `${ }` only" (precedence row 8);
+`[ ]` as the plain array constructor ("`[a, b, c]` is `a | b | c`" becomes `{a, b, c}`); the respelling of his
+`B(x=A)` as `B([x = A])` (his spelling is legal as written). The warning's name and wording are the manager's.
+The manager's readings (to test at the fold): a `{` after an operand is still a brace count; `{}` empty is the empty
+array (the never-matching rx as a pattern, core/holes/zero-values); `x = A` at the top of a binding (`d := x = A`)
+labels the whole right side.
+
+### 2026-12-01 OWNER RULING — number-or-text-literal: `5` is `"5"` is `/5/`; `==` dropped; ranges are `range(lo, hi, step)`; `..` freed (for the sequence operator)
+tags: core/values/one-type core/values/comparisons core/patterns/sequence lib/sets/between core/patterns/quantifiers/braces
+Asked (r138 S-22 + his `..` lean): a bare numeral a number written canonically (`05` a compile error); `==` dropped;
+`"5"` only where text is meant; `a..b` the inclusive range replacing `between`; `<` `<=` `>` `>=` kept for one-sided
+bounds; brace counts keep PCRE's comma; example `/\d+/ & 5..7` (python3 -I, by enumeration, canonical numerals):
+WHOLE `6` holds, `07` fails, `8` fails; SEARCHED `x17 6` `7` at 2; FIND-ALL `5 07 8 6` `5` at 0, `7` at 3, `6` at 7.
+His words, verbatim: "1. 5 means "5" which is /5/. They should be considered semantically identical.
+2. what about 5 >=>9 which means {5,6,7,8,9}. It's a bit messy but is consistent with the other gte operators. Plus
+it frees ..  ok I don't even like >=>
+3. but we need a seq operator
+4. between could be range() which might have an run type arg so range(2,10,2) 2 thru 10 by 2
+4. I'm otherwise ok with the proposal"
+Class: RULING. (1) A bare numeral is its TEXT: `5`, `"5"` and `/5/` are semantically identical (as one-type rules);
+the manager's "canonical, `05` a compile error" is WITHDRAWN: `05` is the text `05`. (2) `>=>` considered and
+rejected by him. (3)+(4) Ranges are a call `range(lo, hi)` with an optional step, `range(2, 10, 2)` = 2 through 10 by
+2, inclusive, replacing `between`; `..` is NOT the range. Otherwise as proposed: `==` dropped; `<` `<=` `>` `>=` kept;
+brace counts keep PCRE's comma. "an run type arg" is read as an optional (third) argument, the step; TO CONFIRM
+lightly if a run-time step was meant.
+The manager's readings: (a) "it frees .. / but we need a seq operator" read as: `..` becomes the SEQUENCE operator
+(his own 2026-12-01 PROPOSAL, restored now that ranges do not take it); TO CONFIRM. (b) `range` gives canonical
+numerals, like the comparisons (so `04` is not in `range(2, 10, 2)`). Run (python3 -I, by enumeration):
+`/\d+/ & range(2, 10, 2)` is the set 2 4 6 8 10: WHOLE `8` holds, `10` holds, `7` fails, `04` fails; SEARCHED
+`x13 6` `6` at 4; FIND-ALL `10 3 04 12` `10` at 0, `4` at 6, `2` at 9.
+
+### 2026-12-01 OWNER RULING — dotdot-is-sequence: `..` IS the sequence operator; range-step: the step is a fixed "run"; range over positive integers; other numbers as strings
+tags: core/patterns/sequence lib/sets/between core/values/comparisons core/values/number-domain
+Asked: dotdot-is-sequence (read "it frees `..`" + "we need a seq operator" as `..` the sequence operator, e.g.
+`year .. "-" .. month`); range-step (the optional third argument the step; a run-time step?). His words, verbatim:
+"range: step is not run time. I mean run like "rise and run". I'd say range is limited to positive integers.
+Numbers: any more sophisticated numbers, should we use, would be "-6"
+range(/5/, "8") odd but legal
+dotdot-is-sequence: use .. as sequence operator. Ranges will be less common so range() is fine. Seq is a common
+operation. Using .. as seq is unobtrusive and looks nice."
+Class: RULING. (1) `..` is the sequence operator, replacing the placeholder `SEQ` everywhere (his spelling, given as a
+ruling with his reason: "Seq is a common operation. Using .. as seq is unobtrusive and looks nice"). (2) `range`'s
+third argument is the step ("run" as in rise and run), a compile-time constant. (3) `range` is limited to positive
+integers. (4) Any more sophisticated number (negative, decimal, ...) is written as a string, `"-6"`. (5)
+`range(/5/, "8")` is legal (`5`, `"5"`, `/5/` identical).
+The manager's readings (to test at the fold): (a) "positive integers": whether 0 is in range's domain (the number
+domain is the canonical numerals, 0 included) is read as INCLUDED unless he says otherwise (`range(0, 9)` the digits),
+told; (b) each `range` argument must be a SINGLE one-string value known at compile time (`range(/[57]/, 8)` a compile
+error); (c) `..` is one token, longest match, so `date.year..month` is `date.year .. month`; spacing optional.
+
+### 2026-12-01 OWNER RULING — ellipsis-sequence: `...` is the sequence operator; `..` a compile error (supersedes `..`)
+tags: core/patterns/sequence core/operators/precedence
+His question, verbatim: "Would it be better to ellipsis proper like ... (or the utf) for sequence operator. Less
+likely to be a typo". Asked (the manager's lean): `...` for sequence, `..` deliberately meaningless (a compile error
+naming `...` and `range()`), no Unicode `…` (hard to type, and an ASCII alias would be two spellings); reason: with
+`..` one lost dot turns `year..month` into the field read `year.month`, silent if `year` has a label `month`; with
+`...` one lost dot gives `..`, an error, and a field read needs two slips; cost: three characters; `...` is
+"the rest" in many languages (parked first-rest would need another mark). His words, verbatim:
+"ellipsis-sequence: let's do it."
+Class: RULING. Supersedes the `..` spelling of dotdot-is-sequence (same day); the placeholder `SEQ` is respelled `...`
+at the fold.
+
+### 2026-12-01 OWNER RULING — one-strictness-control: ok (`warn.off` / `warn.on` / `warn.error`; `options.strict` dropped), and `options.on()` for consistency
+tags: lib/builtin/warn lib/builtin/options parked/ideas/severity-table
+Asked (r138 S-44 + S-45): one family `warn.off(sel)`, `warn.on(sel)`, `warn.error(sel)`, each a pattern over the
+warning names (a selector that selects nothing flagged, as today); `options.strict` dropped (the same fact as
+`warn.error`); the later statement wins for the same warning (a reading); the parked severity table stays parked,
+these three its warning column; alternative `options.warnings(sel, level)`; lean the `warn` family. His words,
+verbatim: "one-strictness-control: ok but options.on() then for consistency"
+Class: RULING (the `warn` family; `options.strict` dropped) + a consistency direction: options take the same shape,
+`options.on(sel)`. The manager's readings (TO TELL): `options.on(sel)` and `options.off(sel)` turn on / off the
+options the pattern selects (this answers the open spelling item "turning an option off", today's `@options(-s)`);
+the bare `options(sel)` is dropped for `options.on(sel)` (one spelling per meaning); the later statement wins for the
+same option, as for warnings.
+
+### 2026-12-01 OWNER RULING — counting-family-home: agree; the family goes into the `pcrec` module; `{*} := pcrec` at the top gives all the standard bindings
+tags: lib/counting/some lib/counting/count lib/counting/occurs lib/counting/every lib/assert/assert core/modules/all-symbols core/operators/statements
+Asked (r138 S-38): one family `some`, `every`, `count`, `exactly(n, @d, S)`, `at_least(n, @d, S)`, `at_most(n, @d, S)`,
+all bare (into the namespace if adopted at the naming step); `occurs` module dropped; `none` dropped (`!some(@d, S)`);
+`assert` members renamed `assert.nonempty(X)`, `assert.empty(X)`, `assert.same(A, B)`; example quoted from the
+documents: `/(?:(?<d>\d),)+/ & occurs.none(@d, "7")`, the same as `& !some(@d, "7")`: WHOLE `1,2,` holds, `7,1,`
+fails; SEARCHED `7, 1,2,` `1,2,` at 3; FIND-ALL `7,1, 2, 3,` `1,` at 2, `2,` at 5, `3,` at 8. His words, verbatim:
+"counting-family-home: agree accept they should go into pcrec module.
+(*) := pcrec
+At the top of a program or rxt file would give all the standard bindings."
+Class: RULING (the family, `none` dropped, `assert` renamed) + the HOME: the counting family lives in the `pcrec`
+module, not bare. This takes up the built-ins namespace PROPOSAL (same day) for the standard bindings: `pcrec` is the
+module of the standard names, and a program (or an .rxt file) that writes `{*} := pcrec` at its top has them all bare.
+The manager's readings (TO TELL): (a) his `(*) := pcrec` is read in the braces spelling ruled the same day
+(parentheses-transparent: name lists in braces), `{*} := pcrec`; (b) every provided name (built-ins, effects such as
+`warn.*` and `options.*`, the counting family, `assert`, `range`, `return`) lives in `pcrec`, and `pcrec` is the one
+predeclared name, so no word is reserved; without the import a program writes `pcrec.some(..)`; (c) "or rxt file":
+predicate programs inside pcrec's .rxt test files are main's format question, relayed.
+
+### 2026-12-01 OWNER RULING — zero-width-family-spelling: agree with lean (`peek` dropped; lookahead the operator `^A`/`!^A` only; atomic a name, lookbehind rx text, the stated exceptions)
+tags: lib/control/peek core/patterns/lookaround/ahead core/filters/family lib/control/atomic core/patterns/atomic
+Asked (r138 S-40): lookahead one spelling, `^A` and `!^A`; `peek` dropped (to reach its labels by a name, label it:
+`[p = ^A]`, read `p.d`); atomic (`atomic(X)`, a name) and lookbehind (rx text only, "Lookbehind gets no operator for
+now") stated as the family's two exceptions, each given an operator only when a use appears; alternative names only
+(reopens the not/complement/lookahead ruling). Example quoted from the documents' runs: `peek(/(?<d>\d)/) ... /\d\d/`,
+the same as `^/(?<d>\d)/ ... /\d\d/`: WHOLE `37` holds, `3` fails; SEARCHED `x37` `37` at 1; FIND-ALL `37 4 56` `37`
+at 0, `56` at 5. His words, verbatim: "zero-width-family-spelling: agree with lean"
+Class: RULING. Supersedes "Peek name: keep. We can review choice later." (lib/control/peek, his flagged review done).
+
+### 2026-12-01 OWNER RULING — program-comments: `#` to end of line
+tags: core/operators/statements core/patterns/literals core/patterns/strings
+Asked (r138 S-27): `#` starts a comment to the end of the line anywhere at the language level; a plain character
+inside a string; inside `/.../` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
+`/a${x # note}b/` swallows the `}` and is the "unclosed hole" compile error; no block comments for now. His question
+(headed with the previous slug, read as program-comments), verbatim: "zero-width-family-spelling: what about # to end
+of line or end of hole?" The manager advised against ending at a hole's `}`: comment prose may hold braces, so ending
+at the first `}` or counting braces lets a comment's text move where the hole ends, silently (`${x # like {a = A} }`);
+with end of line the slip is always the loud error; a one-line hole's comment goes on a named binding instead.
+His words, verbatim: "program-comments: # to end of line"
+Class: RULING (`#` to end of line only; ending at a hole's brace not adopted).
+
+### 2026-12-01 OWNER LEAN + IDEA — plus-quantifier-or-addition: `+` is the quantifier; arithmetic as calls (`math.add()`); crazy: `[]` delimiting math syntax
+tags: core/patterns/quantifiers core/values/arithmetic core/arrays/lift
+Asked (r138 S-4): (a) spacing decides (postfix attaches, binary spaced, else an error), (b) other marks for
+arithmetic, (c) keep the next-token rule; example (python3 -I re): `x\d+1` (quantifier) WHOLE `x51` holds, `x10`
+fails, SEARCHED `x51` `x51` at 0, FIND-ALL `x51 x10 x7` `x51` at 0; x then 1..10 (addition, numeric order, a reading)
+WHOLE `x51` fails, `x10` holds, SEARCHED `x51` `x5` at 0, FIND-ALL `x5` at 0, `x1` at 4, `x7` at 8; lean (a). His
+words, verbatim: "plus-quantifier-or-addition: using + as quantifier is common and addition unusual.
+1. lean: I'd say math.add().
+2. crazy: [] delimit math expression syntax like shell"
+Class: LEAN (1) and IDEA (2); not yet ruled (to confirm). The manager's reading of (1): `+` and `*` (and `?`) are only
+the PCRE quantifiers at the language level; arithmetic is calls in the standard module (`math.add`, `math.sub`,
+`math.mul`, `math.mod`, under `pcrec`); binary `-` and `%` go too (one rule for all arithmetic); `${$y + 1}` becomes
+`${math.add($y, 1)}`, `\d + 1` becomes `math.add(\d, 1)` written with the rx in a literal; the comparisons (`<5`)
+stay. On (2): `[ ]` was ruled the same day identical to `( )` with a variation reserved; arithmetic inside `[ ]`
+would take quantifiers away inside the customary label brackets (`[x = /a/+]`); to PARK with that conflict noted.
+
+### 2026-12-01 OWNER RULING — plus-quantifier-or-addition: confirm (quantifiers only; arithmetic as `math.*` calls; the bracket-math idea parked)
+tags: core/patterns/quantifiers core/values/arithmetic core/arrays/lift
+Asked (to confirm, as put): `+`, `*` and `?` are only PCRE's quantifiers at the language level; all arithmetic is
+calls in the standard module (`math.add`, `math.sub`, `math.mul`, `math.mod`, inside `pcrec`); binary `-` and `%` go
+too; `${$y + 1}` becomes `${math.add($y, 1)}`, `\d + 1` becomes `math.add(/\d/, 1)`; the comparisons stay; then
+`rx.digit+1` is "digits, then 1"; the `[ ]` math idea parked with its conflict (`[x = /a/+]`). His words, verbatim:
+"plus-quantifier-or-addition: confirm"
+Class: RULING. Supersedes "binary `+` is addition" (core/patterns/quantifiers) and the next-token rule; the
+arithmetic meanings (core/values/arithmetic, the one number domain) stand, respelled as calls. To park at the fold:
+"bracket math" (his idea: `[ ]` delimits arithmetic syntax, like shell), trigger: arithmetic common enough that calls
+feel heavy; the conflict with `[ ]` as the customary label brackets noted.
+
+### 2026-12-01 OWNER RULING — underscore-group-name: agree with lean (a `_`-named group in rx text stays private: a rule on label names, not syntax in the literal)
+tags: core/labels/export core/patterns/literals
+Asked (r138 S-9(d)): should `(?<_v>...)` in rx text stay private, as the documents have it? `_` has three jobs: the
+blank name (what the writer leaves out), a leading `_` making a label private, and that rule applied to group names
+in rx text. The manager's view: it adds no syntax (`(?<_v>...)` is plain PCRE text; every group name in a literal is
+already a predicate label); privacy is a rule on label names wherever written. Example quoted from the documents'
+runs: `year := /(?<_v>\d{4})/ & (_v: >= 2000)`: WHOLE `2025` holds, `1999` fails; SEARCHED `x1999 2001` `2001` at 6;
+FIND-ALL `1999 2001 2025` `2001` at 5, `2025` at 10; from outside `year._v` is a compile error. Lean: keep; listed in
+the syntax summary as a rule on names. His words, verbatim: "underscore-group-name: agree with lean"
+Class: RULING. The first two jobs of `_` are stated once; the crossed words "private"/"protected" fixed (r138 S-9(c)).
+
+### 2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)
+tags: core/conditions/form core/conditions/form/value-left core/conditions/match-so-far core/values/reads
+Asked (r138 S-23, re-derived after number-or-text-literal): a bare numeral is always its text (`1` = `"1"` = `/1/`); group
+numbers are read with the label marks, `$1`/`$0` the text, `@1` the array of group 1's settings; `(1: S)` becomes
+`($1: S)`; a bare numeral left of `:` a compile error naming `$1`. Example from the documents' run, respelled:
+`/(?:(\d)?;)*/ & ($1: <5)` (was `(1: <5)`): WHOLE `3;;` fails, `3;` holds; SEARCHED `3;;` `3;` at 0; FIND-ALL `3;; 7;3;`
+`3;` at 0, `7;3;` at 4 (the same answers by "`$y` reads the label, everywhere", reasoned, not separately run). His
+words, verbatim: "numeral-as-label: adopt. Good idea."
+Class: RULING. Supersedes "Left of `:` a bare name, a number or a label path is a label" (numbers leave the list).
+
+### 2026-12-01 OWNER RULING — hit-name-or-call-label: agree with lean (labelling the call is the per-call hit name; the name argument dropped)
+tags: lib/search/occurrences core/labels/paths/call-prefix
+Asked (r138 S-20): (a) labelling the call is the per-call hit name ruled 2026-11-15 (`[a = occurrences(..)]`, read
+`a.hit`); the `label = "foo"` argument dropped; the ambiguity error's message says "label each call"; (b) a symbol
+argument `occurrences(x, ->h)` (needs a default and a change to symbol-through-call); lean (a). Example from the
+documents' run: `[hits = occurrences(/\d+/)] & (hits.hit: <5)`: WHOLE `a1b3`, `a9b3`, `a3b9`, `a1b22` hold, `ab`
+fails; SEARCHED `x9 3` `x9 3` at 0; FIND-ALL `a9b3 c7` `a9b3 c7` at 0. His words, verbatim: "hit-name-or-call-label:
+agree with lean"
+Class: RULING. Fulfils the 2026-11-15 per-call hit name ruling by an existing mechanism; his `label =` spelling retired.
+
+### 2026-12-01 OWNER RULING — restriction-word-and-home: agree with lean in full (restrictions are options; targets are option bundles; one noun "restriction"; command line and source: the stricter wins)
+tags: lib/builtin/options lib/builtin/import core/principles/all-dfa
+Asked (r138 S-48): a switch is an option (`options.off("vm")`, `options.on("captures")`, names placeholders); a target
+is a named bundle of options turned on the same way (`options.on("simd-dfa")`); override is the options rule (the
+later statement wins: `options.on("simd-dfa")` then `options.on("vm")` re-allows the VM); one noun in the documents,
+"restriction" (his word), for an option that limits what the program may compile into, "capability level" folded
+into it; a command-line flag and the source combine by "the stricter wins" (the flag only restricts further; a
+program needing what either side forbids is refused, naming the side); costs told: matching options and engine
+restrictions share one namespace (name prefixes such as `engine.vm` at the naming step), and a flag cannot re-allow
+the VM for one build (alternative: "the command line wins"). His words, verbatim: "restriction-word-and-home: agree
+with lean in full"
+Class: RULING (every point). The command-line half is main's surface (its flags): relayed to main as a requirement.
+
+### 2026-12-01 OWNER QUESTIONS + RULING — sort's two forms; a computed count; brace-count-underscore: adopt (`_` the unspecified count value everywhere a count is taken)
+tags: lib/structural/sort core/patterns/quantifiers/braces core/holes/count core/operators/bindings/unspecified lib/control/when
+His questions on the naming set, verbatim: "1. So sort would take either a pattern array or a label array?
+2. how would
+B ... A{when((length(B): <10), length(B), _)}
+work?" The manager answered: (1) one `sort`, two forms by the argument (a pattern array at compile time reorders
+alternatives, a priority change; a label's array `@x` at match time), his "each operation in a compile-time and a
+run-time form"; `sort` under construction. (2) `length(B)` is the filter, the value is `length_of($b)` with B labelled;
+`when` is a pattern conditional; `_` meant nothing as a branch; a count from a match-time value works because `<10`
+makes it finite; rewrite `[b = B] ... "-" ... when((length_of($b): <10), A{length_of($b)}, A*)`, simulated (python3 -I,
+B = `/\w+/`, A = `/x/`, B greedy and backtracking): WHOLE `ab-xx` holds, `ab-x` fails, `ab-xxx` fails,
+`abcdefghijk-` holds, `abcdefghijk-xxxxx` holds; SEARCHED `q ab-xxx` `ab-xx` at 2; FIND-ALL `ab-xx c-x dd-x` `ab-xx` at
+0, `c-x` at 6, `d-x` at 11; a brace count from a match-time read is a reading, not ruled. His words, verbatim: "That's
+fine for my example, (it will fail if it can't figure it out statically), but the question was more 1. would I ever
+need to put the _ in count position 2. could I put the _ in count form ?" Asked (brace-count-underscore): `_` is the
+"unspecified" count value everywhere a count is taken (braces at the language level, the repeat call, count holes):
+`A{3,_}` = PCRE's `A{3,}` (kept as the shorthand), `A{_,5}` 0 to 5, `A{_}` an exact count left unspecified = any count
+`{_,_}` = `{0,}` = `A*` (changing the reading that `_` as an exact count is an error); inside `/.../` braces stay PCRE
+text, `_` only through a hole. His words, verbatim: "brace-count-underscore: adopt"
+Class: RULING (brace-count-underscore) + OBSERVATION (a count from a match-time value: "it will fail if it can't figure
+it out statically": the manager's reading, a compile error when no finite enumeration is found). Supersedes "`_`
+inside the braces is a compile error for now" and "The underscore where a body writes an exact count is a compile
+error". The naming set (casing, value/filter names, one name per operation, argument order, shadowing, capture names)
+is still asked.
+
+### 2026-12-01 OWNER RULING — naming-pass: adopt the set
+tags: lib/search/starts-with lib/modifiers/length lib/strings/strlen lib/structural/sort lib/structural/sorted lib/counting/occurs lib/structural/capture
+Asked (r138 S-33..S-37, S-39; the naming set, as put): (1) name casing: multiword provided names are lowercase words
+joined by an underscore (`starts_with`, `ends_with`, `upper_start`, `length_sorted`); (2) value vs filter names: the
+filter takes the bare name (`length(<=20)`), the value adds `_of`, as `weekday_of` already does (`length_of($y)`
+replacing `strlen`, `left_of(x, n)`; `prefix_in` respelled by the same rule); (3) one name per operation (`sort`,
+`unique`; `sorted`/`distinct` dropped), `@` at the call showing the array (sort's two forms, answered the same day);
+(4) argument order: the thing acted on first, then what is tested, then the count (`exactly(@d, S, 2)`; his example
+`occurs.exactly(2, @d, "7")` had the count first, its position a placeholder); (5) `rx` as a parameter name: users may
+shadow any name, the inner one winning (ordinary scoping); the documents' examples use `x`; (6) capture names stay
+strings (`capture("year")`), the one sentence calling a parameter name a string fixed; (7) braces and the underscore:
+ruled separately (brace-count-underscore). His words, verbatim: "Adopt the set"
+Class: RULING (every line).
+
+### 2026-12-01 MANAGER — correction: a loop that can match empty keeps the label's last setting (libpcre2)
+tags: core/conditions/form/optional-entry
+The printed line "A loop that can match empty" and its bullet said PCRE's trailing empty pass leaves the label unset,
+claimed as run through libpcre2. Lane predrespell1201 refuted it (libpcre2 10.46, its R1LOOP check) and the manager
+re-ran it by ctypes: `(?:(?<h>\d)?)*x` on `7x` gives h=(0,1), on `73x` h=(1,2). Folded (tip d66c6afd6): the label keeps
+its last setting; `(h ?: <5)`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL
+`7x 3x x` [`x`@1, `3x`@3, `x`@6]. Class: CORRECTION of a false fact about PCRE (the piece's premise is PCRE's
+behaviour); no ruling moves. Told to the owner.
+
+### 2026-12-01 MANAGER — WITHDRAWN: the empty-loop correction (review r141 C1); the label reading stands
+tags: core/conditions/form/optional-entry core/labels/labels-vs-captures core/labels/one-rule
+The entry "2026-12-01 MANAGER — correction: a loop that can match empty keeps the label's last setting (libpcre2)"
+is WITHDRAWN. It certified PCRE's CAPTURE, but the line reads the LABEL: core/labels/labels-vs-captures (ruled
+2026-11-22) "A label read after a loop is the last pass's own value, unset where that pass did not set it; a capture
+is PCRE's carried value"; core/labels/one-rule (ruled 2026-11-17) "the empty last pass enters the body's optional,
+which resets". Review r141's coordinator re-ran libpcre2 10.46 with a per-pass marker group: label `?:` WHOLE `x`
+HOLDS, `3x` HOLDS, `7x` HOLDS, `73x` HOLDS / SEARCHED `7x 3x` `7x`@0 / FIND-ALL `7x 3x x` [`7x`@0, `3x`@3, `x`@6], the
+pre-correction line exactly; the capture gives the withdrawn answers. My ctypes run read the capture's ovector, so it
+certified PCRE only. Class: CORRECTION WITHDRAWN; the printed line returns to the label answers (fix lane of r141).
+Told to the owner.
+
+### 2026-12-01 MANAGER — default-equals settled by one-equals (the condition default is spelled `:=`), not asked
+tags: core/conditions/defaults core/spellings/syntax-summary
+Review r141 C8 proposed asking how the condition default `(h = v: S)` is spelled, since one-equals made `=` the label
+operator. The manager's call (a spelling, answers unchanged): one-equals, adopted in full, says `:=` names a VALUE and
+`=` names a LABEL; a default gives a value, so it is `(h := "x": ~<5)`; the printed answers do not move. Not asked
+(syntax details are the manager's; his ruling decides it). Folded with the next revision; told to the owner.
+
+### 2026-12-01 OWNER — default-equals: `=`, "because h is a label"; the manager's `:=` call WITHDRAWN
+tags: core/conditions/defaults core/spellings/syntax-summary
+On the manager's told call (entry "default-equals settled by one-equals ... `:=`"), his words, verbatim: "\"(:= names a
+value, = names a label), the condition default is a value, so it's spelled (h := \"x\": ~<5)\" i would think it was =
+because h is a label". The manager's `:=` call is WITHDRAWN: it also contradicted the documents' own earlier answer
+(core.md "a default (`h = v`) stays a label form (a reading, the manager's answer to his question)"). Class: RULING
+(he overrides a call told to him; the manager's reading, told back to him): the default keeps `=`; `(h = "x": ~<5)`
+is the labelling operator's own use (h is the label, "x" its stand-in text), so it is NOT an exception: the syntax
+summary's item "`=` the condition default ... beside the labelling `=` (default-equals, asked)" is dropped at the next
+fold. No printed answer moves.
+
+### 2026-12-01 OWNER RULING — tuple-brackets: (a) the comma makes the tuple, in either grouping bracket
+tags: core/values/tuples core/spellings/syntax-summary core/modules/map
+Asked (r141 C7): `()` and `[]` are ruled identical, yet `(9, 30)` is a tuple and `[A, B]` a compile error naming
+`{A, B}`. (a) the comma makes the tuple in either bracket (`[9, 30]` = `(9, 30)`; `[A, B]` a pair of patterns, used
+where one pattern is expected the arity error "only an arity-1 set has text", its message still naming `{A, B}`);
+(b) only `()` makes tuples, an exception; (c) `tuple(9, 30)`. Lean (a). Example run (python3 -I, components compared as
+numbers): `/(?<h>\d+):(?<m>\d+)/ & ((h, m): >= (9, 30))`: WHOLE `10:15`, `9:30` hold, `9:05`, `8:45` fail; SEARCHED
+`8:45 9:05 10:15` `10:15`@10; FIND-ALL `9:30 8:45 10:15` [`9:30`@0, `10:15`@10]. His words, verbatim: "tuple-brackets:
+agree a the comma is the tuple. which is interesting. {a,b,c} is a tuple in curly brackets. are there implications?"
+Class: RULING (a). His follow-up ("{a,b,c} is a tuple in curly brackets") is a QUESTION: answered by the manager (next
+entry or reply): inside braces the comma separates ARRAY entries, not tuple parts (one-labelled-alternation: `{}` the
+array/map constructor); run: `(h: {9, 10})` holds on `9:05`, `((h, m): {(9, 30), (10, 15)})` does not.
+
+### 2026-12-01 OWNER — OBSERVATION on vm-switch-in-set-one: "needs the VM" is not a feature list (`/(\w)\1/` is `aa|bb|...`)
+tags: core/principles/all-dfa lib/builtin/options/restrictions
+Asked: vm-switch-in-set-one ((a) the switch in set 1 refusing "on" until the VM unit; (b) the VM engine into set 1;
+(c) no switch in set 1; and confirm the default "VM not allowed"); its example said `/(\w)\1/` needs the VM. His words,
+verbatim: "/(\w)\1/: but thats the trick. this doesn't need a vm. it could be aa|bb|cc|etc. thats why its tricky to
+just list features". Class: OBSERVATION (a correction of the manager's example; the question stays open). The manager's
+answer: agreed, and it is his clarification "restrictions are on what is WRITTEN" ("whether the feature cannot be turned
+into dfa at all or it costs too many states"): needing the VM is the compiler's verdict on the written program in its
+mode, never a feature list. Run (python3 -I re, ASCII): `(\w)\1` and the 63-way alternation of doubled `\w` letters
+agree on every 2-character printable subject (0 differ); `aa bb cd ee`: SEARCHED (0,2) both, FIND-ALL (0,2),(3,5),(9,11)
+both. Under Unicode `\w` has 142940 members (python's `\w`; PCRE's UCP set differs, not run): the same pattern is a
+size-policy question there. A pattern that truly cannot be a DFA: `(\w+)\1` (the copy language).
+
+### 2026-12-01 OWNER RULING — vm-switch-in-set-one: agree with lean ((a): the switch is in set 1, "on" refuses until the VM unit; default "VM not allowed" CONFIRMED)
+tags: lib/builtin/options/restrictions core/principles/all-dfa
+Asked (r141 C12, restated after his correction "needing the VM is a compile verdict, not a feature list"): (a) the
+`vm` switch is in set 1; turning it on is a compile error saying it requires the VM unit (the house "requires module
+X" shape) until that unit lands, programs keeping their spelling; the default "VM not allowed" confirmed; (b) the VM
+engine into set 1; (c) no switch in set 1. Example: with the switch off, `/(\w)\1/` compiles in ASCII by expansion,
+`/(\w+)\1/` is refused (run, python3 -I re, once compiled: WHOLE `abab`, `aa` hold, `abc` fails; SEARCHED `xyz abab`
+(4,8); FIND-ALL `aa abab xy` (0,2), (3,7)). His words, verbatim: "vm-switch-in-set-one: agree with lean"
+Class: RULING (a) + the default CONFIRMED (no longer a lean: VM not allowed by default). The manager's reading
+(1) of vm-scope (the VM engine for predicates is category 2) is thereby confirmed.
+
+### 2026-12-01 OWNER RULING — default-imports: (a) nothing is bare except `pcrec`
+tags: core/modules/default-set/members core/modules/default-set core/operators/statements
+Asked: which standard names, if any, are reached without `{*} := pcrec`. (a) nothing bare except `pcrec`: without the
+line a program writes `pcrec.some(...)`, `pcrec.options.on(...)`; (b) everything bare, as if every program began with
+the line, the user's definitions shadowing; (c) a small core bare (`options`, `warn`, `return`, `pcrec`), the rest by
+the line. Lean (a). Example (no matching involved): `/(?<h>\d+):${some(...)}/ & (h: <5)` with no import line: under
+(a) a compile error naming `some` and suggesting `{*} := pcrec` or `pcrec.some`. His words, verbatim: "default-imports:
+(a)"
+Class: RULING. Consequences (the manager's, as put): the documents state that every example assumes `{*} := pcrec`
+first; program examples print the line once; an unknown standard name's error suggests both spellings. `pcrec` is the
+one predeclared name (the reading of counting-family-home, now ruled by this answer).

@@ -1,0 +1,11 @@
+# predfold1202's successor declarations for predfix141_model.py (the chain head before this lane).
+# kind<TAB>model<TAB>line text (verbatim)<TAB>why
+# LAUNCH: a red seen on the LAUNCH tree (301b9bc3a), recorded; not expected at this lane's tip (the fold cures it).
+# DECLARED: a line that differs from the committed .out at this lane's tip, with its reason (the CENSUS141 red: tuple-brackets).
+LAUNCH	predfix141_evidence/predfix141_model.py	FAIL CITES141: every RULING entry of the range cited (8 to add, 0 without words)	the record gained three RULING entries after predfix141's tip (tuple-brackets, vm-switch-in-set-one, default-imports; 8 tagged pieces uncited); this lane adds the 8 items (fold1202_apply.py, then add_rulings.py --apply)
+DECLARED	predfix141_evidence/predfix141_model.py	   census141: 33 rows from 14 entries; occurrences {'CLASSED': 13, 'QUOTE': 2}; unexplained 0; stale 0; bad rows 0	the committed line (gone)
+DECLARED	predfix141_evidence/predfix141_model.py	PASS CENSUS141: census141.py exit 0	the committed line (gone)
+DECLARED	predfix141_evidence/predfix141_model.py	   census141: 33 rows from 14 entries; occurrences {'CLASSED': 12, 'QUOTE': 2}; unexplained 2; stale 1; bad rows 0	tuple-brackets (a) made `[A, B]` legal (a pair of patterns): its reasons row (the dropped constructor's refusal) is stale and the two lines naming the new arity error are not in predfix141's reasons file (historical, never edited); CENSUS1202 re-runs the census with the reasons carried (census/)
+DECLARED	predfix141_evidence/predfix141_model.py	FAIL CENSUS141: census141.py exit 1	as above: CENSUS1202 carries the census
+DECLARED	predfix141_evidence/predfix141_model.py	predfix141_model: 10 checks, 0 failed	the committed verdict line (gone)
+DECLARED	predfix141_evidence/predfix141_model.py	predfix141_model: 10 checks, 1 failed (CENSUS141)	the one red is CENSUS141, declared above; every other line byte-identical

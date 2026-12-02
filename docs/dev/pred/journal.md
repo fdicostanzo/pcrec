@@ -1598,3 +1598,62 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - graph_form.md rev 4 merged on main (bae396b09; K1-K4 + r135 text). Main: the last gate before it asks the owner for
   the build go. Seam check r137 launched (crit-gfdesign-pred5): the rev 3->4 diff, K1-K4, the full witness set,
   main's adopted predmodel.py and its plant.
+- r137 seam check: rev 4 MEETS the predicate needs for a build go (filed; P-65). DOC J1-J3 ride the first unit.
+  Graph-form review chain closed on the predicate side: r121, r123 (arch); r125, r130, r134, r136, r137 (design).
+  The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
+  default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
+- Main merged P-65; J1-J3 (+ its J5) ride the first unit's brief; main is asking the owner for the build go now.
+- Owner rulings today (all recorded; to main P-57..P-70): vm-scope, size-policy, unused-definition-error,
+  restriction-targets (+ per-section idea, names his), default-target-extras (+ restrictions are on what is written),
+  and-edge-mark (b) + warning, case-free-class-mark (set rule), paren-caret-mark (own). Parked idea to file at the
+  next fold: "back to open" within one literal. NEXT FOLD LANE carries all of these + the earlier unfolded list.
+- Owner requested a SYNTAX consistency review (record entry). r138 (from main) launched: coordinator crit-predsyntax
+  (opus), subject the documents at 5070662899 + record entries after the last fold; lenses inventory, exception
+  hunt, general form, ruling; denylist the r117 draft.
+- r138 syntax review back and ruled (58 items; 31 owner questions under G1-G6, asked rule first); filed; P-71
+  (S-47 case-mark rename asked of main). Lesson: run pred_doc_lint after every record append (two bad tags lines
+  went red unnoticed: S-58).
+- Main's answer to P-74: a label-only group has little value in plain pcrec today (a caller wanting a labelled span
+  asks for a capture, named captures already serve; no-capture readers are naming-only, unmeasured; a pcrec-only
+  dialect fork with no answer behind it). Main files a Boonies row (trigger: the first pcrec-proper reader needing a
+  name without a capture). The predicate literal's label group stays the one named exception. Told to the owner.
+- 2026-12-01 syntax rulings from r138: rx-text-boundary (holes only; label-only group the one exception; main: no
+  pcrec-proper value now, Boonies), trailing-literal-flags keep, words-and-strings (+ options by any pattern),
+  at-sign-roles, statement-end (`;`; programs export, `return(A)`), index-by-kind, dollar-in-pattern, one-equals
+  (adopt all). Proposals: built-ins namespace (naming step). Month map discussion: general value mapping to park.
+  Lesson: run pred_doc_lint BEFORE committing a record entry (three red tags today, caught after or before commit).
+- 2026-12-01 18:05 fold lane predfold1201 (opus) launched at the owner's word ("Start the fold lane"): record
+  entries from r117's dispositions (11-30) through plus-quantifier-or-addition (12-01), in four phases (meaning;
+  syntax + respell by script with a token census; r138 FOLD/KEEP + a syntax summary; parked pieces); r117 filed by
+  it. Watcher: lanewatch --follow. Open (not in the lane): underscore-group-name (asked), naming items,
+  numeral-as-label, hit-name, restriction vocabulary.
+- 2026-12-01 predfold1201 delivered P1 + P4 (lanecheck DONE; merged 548aa703b, lints green): r117 filed; one-scope,
+  case marks fixed/free/weak, restrictions piece lib/builtin/options/restrictions (with R4), building_blocks 73 blocks,
+  six parked pieces. P2 (respell + census + NAME-GRID) and P3 (r138 folds, syntax summary) NOT done: a fresh lane,
+  after the naming-pass answer. Answers changed: `/(?<x>ab),(?i)${pattern($x)}/` on `ab,AB` now HOLDS; `/(?i)${A & A}/`,
+  A := `/(?-i)ab/`, on `AB` now FAILS. Its question (options statement set 1?): the manager's reading: the restriction
+  mechanism is set 1 (size-policy) and lives in options (R4), so the options STATEMENT's shape is set 1; the matching
+  options it can carry (file case etc.) stay category 2. Slip: the lane ran one `rm -rf` on its own empty scratch dir.
+- 2026-12-01 ruled: hit-name-or-call-label (label the call), restriction-word-and-home (options; stricter wins; P-75
+  to main), brace-count-underscore (`_` the unspecified count everywhere), naming-pass (adopt the set). Every r138
+  owner question is now answered. Launched predrespell1201 (opus; worktree cut at 9fb6eec59): predfold1201's P2
+  respell + P3 r138 folds and syntax summary, all of today's syntax/naming rulings. Watcher armed. Next: on delivery,
+  merge, ask main for a review number, critic round on the fold, deliver.
+- 2026-12-01 predrespell1201 delivered P2 + P3 (tip d66c6afd6; merged f963d383b; lints green): respell 774 lines +
+  hand folds, census 0 unexplained, syntax summary (8 exceptions), r138 FOLD items, 6 answers moved, the empty-loop
+  line corrected to libpcre2 (record correction entry). Predecessor chain red (predfold1125 reads `else = //`),
+  declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
+- 2026-12-01 main assigned r141; launched coordinator crit-predfold1201 (opus, design mode) on lane/pred-rev28 at
+  c491d5601: the whole 12-01 fold; standing lenses RULING, EXAMPLES, GENERAL FORM/UNLOCKS; denylist both lane reports.
+- 2026-12-01 r141 draft (58 findings -> 26 items + 3 unlocks) RULED (all proposed dispositions accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r141_dispositions.md, filed by the fix lane). C1: MY empty-loop correction was
+  wrong (I certified the capture, the line reads the label); withdrawn in the record (ab8ba7598); told the owner.
+  C24: the pre-respell successor chain retired. New owner questions: tuple-brackets, default-equals,
+  vm-switch-in-set-one, restriction-limit-spelling. Launched predfix141 (opus). LESSON: a libpcre2 certification of
+  a LABEL answer reads a per-pass marker, never the capture's ovector.
+- 2026-12-01 predfix141 delivered (tip 48a9c89ea; merged; lints green; model 10/0, plants 10/10; blocks 8/8): r141
+  filed; C1 label answers restored (R1LOOP141 per-pass marker); C24 chain retired. default-equals settled by
+  one-equals (`:=`), my call, recorded. Asking tuple-brackets next.
+- 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
+  default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
+  main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.

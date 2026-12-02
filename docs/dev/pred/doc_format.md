@@ -107,6 +107,15 @@ are. The old draft `predicates_draft.md` is FROZEN at its last revision; the det
 - The base never carries history: no revision marks, review ids, "withdrawn", "reversed", `was:`/`formerly:` lines, dates
   other than the status date. Everything of that kind is in the details entry.
 - A principle piece quotes the owner; a name the manager gave it ("stated behaviour") is marked as the manager's.
+- ELISION IN CODE (review r141 C18): inside an inline code span, text left out is written `…` (U+2026, one
+  character), never `..` or `...`: `...` is the sequence operator and `..` a compile error, while the language has no
+  Unicode ellipsis, so `…` can never be read as program text (`options.on(…)`, `${…}`, `[year = …]`). Exempt: regex
+  text whose dots are regex (`/x(?!ab)../`), his words quoted verbatim, and a span that IS the operator under
+  discussion (`...`, `..`). Not yet a lint row (scripts/pred_doc_lint.py is outside the predicate lanes' write scope;
+  the row is proposed); lane predfix141's model checks it (ELIDE141).
+- RENAMED PIECES (review r141 C21): a piece whose NAME changes takes a new tag when the old tag spells the dropped
+  name (`lib/sets/between` for `range`); a tag that still describes the piece may stay. The new tag's details entry
+  carries the `was:` line; `formerly:` cites a record slug that exists.
 
 ## The lint (scripts/pred_doc_lint.py)
 
@@ -209,3 +218,5 @@ the open pieces.
 - 2026-11-19 OWNER, refining where provided names live: every `x()` in the library, marked defined in the language or
   not (COND-FAMILY, that entry; lanes preddoc4 and preddoc5, review r59 PLACE-1 replaced by it): the core holds syntax
   and meaning, every call-form name is a library piece with its `defined:` line.
+- Review r141 (lane predfix141, 2026-12-01; the manager's DOC rulings C18, C21): the elision convention in code spans
+  (`…`), and the rename rule for tags that spell a dropped name.

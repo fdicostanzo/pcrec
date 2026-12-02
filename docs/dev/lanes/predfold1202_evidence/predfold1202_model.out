@@ -1,0 +1,46 @@
+== SUCC1202: predfix141_model.py re-run
+   LAUNCH   predfix141_evidence/predfix141_model.py: FAIL CITES141: every RULING entry of the range cited (8 to add, 0 without words)
+   DECLARED predfix141_evidence/predfix141_model.py:    census141: 33 rows from 14 entries; occurrences {'CLASSED': 13, 'QUOTE': 2}; unexplained 0; stale
+   DECLARED predfix141_evidence/predfix141_model.py: PASS CENSUS141: census141.py exit 0
+   DECLARED predfix141_evidence/predfix141_model.py:    census141: 33 rows from 14 entries; occurrences {'CLASSED': 12, 'QUOTE': 2}; unexplained 2; stale
+   DECLARED predfix141_evidence/predfix141_model.py: FAIL CENSUS141: census141.py exit 1
+   DECLARED predfix141_evidence/predfix141_model.py: predfix141_model: 10 checks, 0 failed
+   DECLARED predfix141_evidence/predfix141_model.py: predfix141_model: 10 checks, 1 failed (CENSUS141)
+   predfix141_model.py rc 1; last line: predfix141_model: 10 checks, 1 failed (CENSUS141); differing lines 6 (undeclared 0)
+PASS SUCC1202: 6 differing, 0 undeclared
+== BRACES1202: tuple-brackets and the braces answer, libpcre2, the label through a per-pass marker
+   libpcre2 10.46 `((h, m): >= (9, 30))`: WHOLE `10:15` HOLDS, `9:30` HOLDS, `9:05` FAILS, `8:45` FAILS / SEARCHED `8:45 9:05 10:15` `10:15`@10 / FIND-ALL `9:30 8:45 10:15` [`9:30`@0, `10:15`@10]
+   libpcre2 10.46 `((h, m): >= [9, 30])`: WHOLE `10:15` HOLDS, `9:30` HOLDS, `9:05` FAILS, `8:45` FAILS / SEARCHED `8:45 9:05 10:15` `10:15`@10 / FIND-ALL `9:30 8:45 10:15` [`9:30`@0, `10:15`@10]
+   `(h: {9, 10})` on `9:05`: True (the manager's answer: holds)
+   `(h, m: {(9, 30), (10, 15)})` on `9:05`: False (the manager's answer: does not hold)
+PASS BRACES1202: the record's answers for `(9, 30)` and `[9, 30]`; the braces answer SUPPORTED
+== ALT63: `(\w)\1` against the 63-way alternation
+   members 63; 2-character printable subjects 9025, differ 0; SEARCHED (0, 2) / (0, 2); FIND-ALL [(0, 2), (3, 5), (9, 11)] / [(0, 2), (3, 5), (9, 11)]
+PASS ALT63: `(\w)\1` is the 63-way alternation (ASCII): SUPPORTED
+== NAMEGRID1202: spelling x read kind
+   (9, 30)                tuple of arity 2                              by comma
+   [9, 30]                tuple of arity 2                              by comma
+   {9, 30}                array of 2 rows, arity 1                      by braces
+   {(9, 30), (10, 15)}    array of 2 rows, arity 2                      by braces
+   [A, B] as one pattern  arity 2: the arity error naming `{A, B}`      by pair,arity
+   (h = "x": S)           h the label; "x" its stand-in (the labelling `=`) by default
+PASS NAMEGRID1202: 6 spellings; undecided none
+== the folds
+PASS DEFEQ1202: present 3/3, stale left 0
+   the positional piece is still open, the candidate marked not a ruling: True
+PASS TUPLE1202: present 2/2, stale left 0
+   vm-engine dependents in blocks.tsv: ['vm-checker-call', 'match-time-read', 'atomic-with-conditions']; unmarked none
+PASS VERDICT1202: present 9/9, stale left 0
+PASS VMSWITCH1202: present 6/6, stale left 0
+   restrictions piece: "lean" 3 times (the restriction-targets and size-policy quotes and the size lean only); import piece "his lean" on the level: False
+PASS IMPORTS1202: present 5/5, stale left 0
+== CITES1202: the five entries cited
+   5 entries, 12 tagged pieces
+PASS CITES1202: every tagged piece cites its entry
+== CENSUS1202: the old-spelling census, its reasons carried
+   census141: 33 rows from 14 entries; occurrences {'CLASSED': 14, 'QUOTE': 2}; unexplained 0; stale 0; bad rows 0
+PASS CENSUS1202: census141.py (verbatim copy) with its reasons carried through tuple-brackets: exit 0
+== BLOCKS1202: the building-blocks checker
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS1202: blocks_check exit 0
+predfold1202_model: 12 checks, 0 failed
