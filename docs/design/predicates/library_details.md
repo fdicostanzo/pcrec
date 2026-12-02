@@ -293,7 +293,7 @@ rejected:
 - "a switch can only ADD to what the target allows" (the manager's restriction-targets lean) — by owner ruling — his amendment: switches override either way.
 - two restriction layers, the program's and each realizer's; bundles in part realizer properties (the manager's default-target-extras readings 1 and 3) — by owner ruling — WITHDRAWN by his clarification: a restriction is on what is written; a realizer's work after the graph is its own.
 readings:
-- vm-engine leaves the first set for category 2 (an opt-in unit), vm-checker-call with it — SUPPORTED by reading (vm-scope: the VM is a specified choice; docs/dev/pred/building_blocks.md moves it, its checker green).
+- vm-engine leaves the first set for category 2 (an opt-in unit), vm-checker-call with it (the manager's reading (1) of vm-scope; the set-1 `vm` switch's role asked, vm-switch-in-set-one) — SUPPORTED by reading (vm-scope: the VM is a specified choice; docs/dev/pred/building_blocks.md moves it; its checker was red at review r141's freeze (C23), green again as carried by lane predfix141: predfix141_evidence/blocks/blocks_check.out).
 - vm-scope and size-policy are one mechanism, the VM switch one value of it — SUPPORTED by reading (both rulings and the clarification name one compile-time check on the written program).
 - an override the target's engine cannot carry out is a compile error naming the target and the switch — UNTESTED (no target beyond the default is designed).
 - the accept distance and the priming are expressible on the graph (an accept annotated with its delay; a start table keyed by the bytes before the start) — UNTESTED (hand-worked; a design reading for main, kept by his clarification).
