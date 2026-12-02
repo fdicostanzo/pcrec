@@ -228,14 +228,14 @@ An argument literal: WHOLE `a\nb` HOLDS, `axb` HOLDS / SEARCHED `a\nb axb` `a\nb
 Mid-file: WHOLE `x\ny` FAILS, `xay` HOLDS / SEARCHED `x\ny xay` `xay`@4 / FIND-ALL `x\ny xay xby` [`xay`@4, `xby`@8] (`/x${a}y/` in a program file writing a := `/./`, then `options.on("dot-all")`, then the program)
 
 ### Option names and the selector   [lib/builtin/options/names]   ruled 2026-12-01
-An option is named by a spelled-out string, its PCRE letter an alias; `sel` is any pattern, selecting the options whose names or aliases it matches whole.
+An option is named by a spelled-out string, its PCRE letter an alias (his lean); `sel` is any pattern, selecting the options whose names or aliases it matches whole.
 needs: lib/builtin/options
 see: lib/builtin/warn lib/builtin/export
 module: ?
 defined: native (a compile-time selection over the options list)
-- The PCRE letters are kept as aliases (his "I could see "i" aliases for historical
-  reasons"); `sel` is ANY pattern, selecting the options whose names (or aliases) it matches whole in the options
-  list, so several options are an alternation (`options.on("case-insensitive" | "extended-pattern-literals")`) and
+- The PCRE letters are kept as aliases (his LEAN, "I could see "i" aliases for historical
+  reasons"); `sel` is ANY pattern (ruled), selecting the options whose names (or aliases) it matches whole in the options
+  list (the manager's reading (b)), so several options are an alternation (`options.on("case-insensitive" | "extended-pattern-literals")`) and
   a program may bind the pattern to a name and pass it (his "consistency is its own goal"). The names, the
   manager's from PCRE2's options: `case-insensitive` (`i`), `multi-line` (`m`), `dot-all` (`s`),
   `extended-pattern-literals` (`x`), `no-auto-capture` (`n`); a reading, his two examples included.

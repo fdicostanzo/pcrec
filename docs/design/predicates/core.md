@@ -35,6 +35,11 @@ same way answer every condition alike" (*).
 - Under core/principles/one-scope a separately bound piece is a scope whose labels are named by their path, so the
   parting is a difference of meaning, not of spelling (the manager's derivation, OPEN as spelling-by-scope): read
   by its path, `A.h`, the composed program answers as the one literal (the line "By its path").
+- Its one ruled exception, his "case-flag-by-spelling: yes": operators written are evaluated where written,
+  lookarounds in regex text where placed, as PCRE does, so under an explicit `i` one set can answer by its spelling
+  (core/holes/resolve).
+- Its application to the case mark, his "case-free-class-mark: confirm": an edge is `fixed` only if the flag changes
+  its SET, so equal sets get equal marks whatever the spelling (`.`, `\d`, `[0-9]`, `[aA]`; core/holes/flags).
 A used binding: WHOLE `1,7` HOLDS, `7,1` FAILS / SEARCHED `7,1 1,7` `1,7`@4 / FIND-ALL `1,7 7,1 1,2 9,9` [`1,7`@0, `1,2`@8] (`/(?<h>\d)/ ... A & (h: <5)`, A := `/,(?<h>\d)/`; the one literal `/(?<h>\d),(?<h>\d)/ & (h: <5)` WHOLE `1,7` FAILS, `7,1` HOLDS)
 By its path: WHOLE `1,7` FAILS, `7,1` HOLDS / SEARCHED `1,7 7,1` `7,1`@4 / FIND-ALL `1,7 7,1 1,2 9,9` [`7,1`@4, `1,2`@8] (`/(?<h>\d)/ ... A & (A.h: <5)`, A := `/,(?<h>\d)/`; the one literal answers alike)
 
@@ -63,21 +68,21 @@ a file's program options set its own literals' defaults (lib/builtin/options).
 
 ### Composed at the point of use (the manager's name)   [core/principles/composed-at-point]   ruled 2026-11-21
 "the condition is always sees the regex composed at the point it is used. so the 0: is the match so far"
-by: core/principles/one-scope
+see: core/principles/one-scope
 - Its scope is one definition: the composition a condition sees is that of the definition it is written in; a
   separately defined piece reads its own settings and its own match so far (core/conditions/match-so-far,
   core/holes/bare-condition/nested-scope).
 
 ### The namespace at the point of reference (the manager's name)   [core/principles/namespace-at-reference]   ruled 2026-11-18
 "a reference should use the namespace as it is defined at the point of reference"
-by: core/principles/one-scope
+see: core/principles/one-scope
 A worked example of core/principles/one-scope: a name is settled where it is written.
 
 ### An operand's whole world (the manager's name)   [core/principles/operand-world]   ruled 2026-11-17
 "For A & B: from the perspective of B, the subject is now whatever A matched. There is no outside subject (unless we allow context, etc). That's its whole world."
 "So all numbers are labels of groups in that world. Also, not recommended to use group numbers as it's confusing on
 bound values you can't see".
-by: core/principles/one-scope
+see: core/principles/one-scope
 A worked example of core/principles/one-scope: regex at its edges is what crosses, the stretch is the subject.
 
 ### Each hole position has its own rules (the manager's name)   [core/principles/positions-own-rules]   ruled 2026-11-18
@@ -110,7 +115,7 @@ No rule of one hole position carries to another by default.
 
 ### Stated behaviour (his words, the manager's coinage first)   [core/principles/stated-behaviour]   reading 2026-11-19
 A macro body's documented behaviour on an odd argument is accepted, not made an error: the manager's general form of his "padded-lazy-sparse: stated behavior."
-by: core/principles/one-scope
+see: core/principles/one-scope
 A consequence of core/holes/resolve (lines 1 and 5): a call is its body applied to the resolved argument, so what the body states is what the call does.
 
 ### Nothing, not an error (the manager's name)   [core/principles/nothing-outside-domain]   ruled 2026-11-19
@@ -143,7 +148,7 @@ like a written one, is on the spot where the body places the template.
 ### A binding is fixed where it is defined (the manager's name)   [core/principles/binding-fixed]   principle 2026-11-23
 "What a binding's conditions read (its labels, its `0`, its arrays) never depends on where the binding is used. What its regex text matches follows regex at its edges."
 His answer: "binding-fixed: yes." His position before it: "the behavior defined in a binding should not change due to how it's used".
-by: core/principles/one-scope
+see: core/principles/one-scope
 Two uses of one piece are two pieces (core/holes/bare-condition/nested-scope, the lines "A user's loop" and "Written
 out"). A worked example of core/principles/one-scope.
 - Where use changes what the REGEX TEXT matches, read under core/principles/one-scope (the manager's reading): regex
@@ -160,7 +165,7 @@ Everything written in a definition is settled where it is written; a use receive
 - After his first check, in his terms: "a literal takes the options of the file it is written in, as they stand
   where it is written. A binding, an argument, or a hole only moves the finished pattern." After his second: the
   explicit case flag is "applied to the finished pattern and never to the literals inside it" (core/holes/resolve).
-- Its worked examples, each its own piece: composed-at-point (a condition sees its own definition's composition),
+- Its worked examples (the manager's reading; each its own piece, ruled before this one): composed-at-point (a condition sees its own definition's composition),
   namespace-at-reference (a name resolves where it is written), operand-world (an operand's subject is its
   stretch), binding-fixed (a binding's conditions never depend on its use), core/holes/resolve (a hole's
   expression and an argument resolve to one pattern, then are placed) and stated-behaviour (a call is its body).
@@ -2584,7 +2589,8 @@ see: core/holes/same-name lib/builtin/options core/holes/resolve
   (c)); `J` has no effect across a hole (core/holes/same-name).
 - THE CASE MARK of each letter edge (the names the manager's): `fixed` (the pattern's own flag set its case),
   `free` (nothing set it), `weak` (only its file's weak `i`). An explicit `i` or `-i` at a place reaches `free` and
-  `weak` edges, never `fixed` ones. Under an inline flag an edge is `fixed` only if the flag changes its SET, so
+  `weak` edges, never `fixed` ones (`weak`: the manager's reading, routed from main; `-i` over a result: open,
+  minus-i-over-result). Under an inline flag an edge is `fixed` only if the flag changes its SET, so
   equal sets get equal marks whatever the spelling (`.` `\d` `[aA]` stay `free`; `[a-zA-Z]` is `free` in ASCII
   mode, `fixed` under Unicode folding); PCRE's `(?^)` marks as `(?-i)` does, `fixed`, his "Only because pcre does
   that"; a letter made by `&` is `fixed` if either side's is, with a warning where that stops a flag at a place
@@ -3226,7 +3232,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - `#` starts a comment to the end of the line anywhere at the language level; inside a string it is a character,
   inside `/.../` PCRE's (a comment only under `(?x)`); inside a hole the language's rule, so a one-line
   `/a${x # note}b/` swallows the `}` and is the unclosed-hole compile error. No block comments.
-- Every provided name lives in the standard module `pcrec`, the one predeclared name; `{*} := pcrec` at the top of a
+- Every provided name lives in the standard module `pcrec`, the one predeclared name (his ruling for the counting
+  family; every other provided name, the manager's reading (b)); `{*} := pcrec` at the top of a
   program gives all the standard bindings bare (his ruling), and without it a program writes `pcrec.some(..)`; no
   word is reserved (the manager's reading). The documents' printed programs are read as if they began
   `{*} := pcrec`.
@@ -3241,7 +3248,7 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - A name from outside the language (an option, a warning, a file, a capture name handed out) is a string; option
   values in a call are strings (`gaps := "allow"`).
 - A definition that cannot be formed (`B := /ab\b/ & /a.*/`, core/filters/operand-context) is a compile error,
-  used or not, in the program and in every loaded library (his "unused-definition-error: an error. Otherwise it
+  used or not, in the program and in every loaded library (the whole library: his lean and the manager's answer; his "unused-definition-error: an error. Otherwise it
   might be kept around presuming it works and error later."); a well-formed unused binding only warns.
 modes: n/a (the program's shape; no matching involved)
 

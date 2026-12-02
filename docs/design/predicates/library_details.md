@@ -256,6 +256,7 @@ evidence: docs/dev/lanes/predrespell1201_evidence/
 history:
 - 2026-12-01 (lane predrespell1201): a new piece, split from lib/builtin/options (the 40-line cap) when words-and-strings, options-any-pattern and one-strictness-control were folded.
 - 2026-12-01 (lane predfix141, review r141 C9, GENERAL-FORM-3, the manager's ruling to mark as his reading): one selector rule for FOUR selectors (import added): no name on the list matched is a compile error everywhere; a warning control whose selected warnings never fire draws `pcrec.warn.unused` (a different fact). Told, not asked.
+- 2026-12-01 (lane predfix141, review r141 C13): the PCRE-letter aliases marked his LEAN ("I could see"); selecting by names or aliases marked the manager's reading (b).
 
 ## lib/builtin/options/restrictions — Restrictions: what a program may compile into
 slugs: vm-scope size-policy restriction-targets default-target-extras
@@ -266,7 +267,7 @@ rulings:
 - 2026-12-01 "default-target-extras: so the goal is that there is an output of pcrec that we can use down the line on simd dfa engines. ... The concept is the ability of the dfa graph as an midstep. Once that ability is fulfilled, any option or optimization in situ is open and ok" (record: "2026-12-01 OWNER RULING — default-target-extras: the DFA graph is the midstep; each engine realizer optimizes in situ (CPU today: anything)")
 - 2026-12-01 (class: CLARIFICATION) "My thinking was that the restrictions were purely on what patterns or predicates is written whether the feature cannot be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa, that simply says the pattern or predicate can't be built as written given the restrictions" (record: "2026-12-01 OWNER — clarification: restrictions are on what is WRITTEN, refused like today's `--engine=dfa`")
 rejected:
-- a silent lockstep at the size cap (the manager's size-policy lean) — by owner ruling (size-policy: the restriction is by target; lockstep changes the machine a target receives) — not adopted.
+- a silent lockstep at the size cap (the manager's size-policy lean) — by the manager (size-policy's entry: his PROPOSAL that the restriction is by target, not ruled; the manager's reason, lockstep changes the machine a target receives) — NOT adopted.
 - "a switch can only ADD to what the target allows" (the manager's restriction-targets lean) — by owner ruling — his amendment: switches override either way.
 - two restriction layers, the program's and each realizer's; bundles in part realizer properties (the manager's default-target-extras readings 1 and 3) — by owner ruling — WITHDRAWN by his clarification: a restriction is on what is written; a realizer's work after the graph is its own.
 readings:
@@ -280,6 +281,7 @@ history:
 - 2026-12-01 (lane predfold1201, phase 1; rulings file R4, restriction-word-and-home, ruled on lane/pred-rev28 after this branch's record pin, so cited here and not as a `rulings:` item): the piece placed under lib/builtin/options, restrictions as options (`options.off("vm")`, `options.on("simd-dfa")`), one noun, the stricter of command line and source wins.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new piece: vm-scope, size-policy (the mechanism part), restriction-targets, default-target-extras and his clarification.
 - 2026-12-01 (lane predfix141, review r141 C11 readings, C12 marking, GENERAL-FORM-1/-2/-10): the default per ENTRY (the manager's ruled reading: pcrec proper keeps today's engine choice; a predicate program takes the predicate default); a restriction's reach is the whole program and binds imported elements; no spelling yet for a limit or `options.off` of a target (owner question restriction-limit-spelling); two conflicting bundles in one selection a compile error until ruled; the set-1 default marked his lean and the `vm` switch's set-1 role asked (vm-switch-in-set-one). All the manager's readings, to tell.
+- 2026-12-01 (lane predfix141, review r141 C13): the `rejected:` silent-lockstep line said "by owner ruling"; the record has his PROPOSAL and the manager's reason, NOT adopted.
 
 ## lib/modifiers/padded — padded
 was: lib/modifiers/unpadded (2026-11-19, a piece that only said the name is not provided; its content is a rejected line here (review r59 READ-13))

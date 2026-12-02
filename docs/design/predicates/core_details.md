@@ -45,6 +45,8 @@ rulings:
 - 2026-11-16 "mark-domain: if it is possible, the semantic rules should not not depend on the spelling of the regex but on the resulting (graph, behavior, semantics, string set)? Not sure the exact phrasing." (record: "2026-11-16 OWNER RULING — mark-domain, as a PRINCIPLE")
 - 2026-11-16 "spelling-phrasing: that sounds good. I agree. Put an asterisk next to it in case it needs adjustment" (record: "2026-11-16 OWNER RULING — spelling-phrasing")
 - 2026-12-01 "parentheses-transparent: adopt whole set" (record: "2026-12-01 OWNER RULING — parentheses-transparent: adopt the whole set (parentheses only group; reference lists dropped; name lists in braces)")
+- 2026-11-30 "case-flag-by-spelling: yes. But we need to divert to a spike to design and test this graph form because i want to make sure it's possible and/or see its limits as those may become language design decisions. Fully a spike and the final design may be different but i want to know it's possible because frankly I've been operating on faith that it is." (record: "2026-11-30 OWNER RULING — case-flag-by-spelling: "yes" (option (a) in the graph form: operators written are evaluated where written, lookarounds in regex text where placed; an explicit `i` widens only the open edges; own flags survive) — and a REQUEST: a spike of the graph form")
+- 2026-12-01 "case-free-class-mark: confirm" (record: "2026-12-01 OWNER RULING — case-free-class-mark: confirm (an edge is `own` only if the flag changes its SET)")
 rejected:
 - the group-text domain for the mark (read from the label's own text) — by run — it reads the spelling: 5 of 10 vs 0 of 10 on two spellings of one pattern (record, mark-domain entry).
 readings:
@@ -54,6 +56,7 @@ history:
 - 2026-11-16: ruled as a principle with his qualifier "if it is possible"; the sentence (*) is provisional wording, the principle is ruled.
 - 2026-11-23 (lane predfix86, review r86 A10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): a marked bullet and the line "A used binding": where a used binding contributes the name, the composed and the one-literal spellings part (core/labels/flow qualified).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 9, the derivation under one-scope-rule stated as the manager's, OPEN as spelling-by-scope; the line "By its path" run.
+- 2026-12-01 (lane predfix141, review r141 C14): the piece names its ruled exception (case-flag-by-spelling) and its application (case-free-class-mark), both tagged here by the record and carried by neither until now; their rulings items added.
 
 ## core/principles/no-absence — A set never contains absence
 slugs: absent-rule absent-holds
@@ -126,6 +129,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 DAMAGE-2): the `was:` line's why now says the previous tag was DELETED, not moved (doc_format's DELETE form): the reader presented the deletion of "rules are stated exactly" as a rename into this principle.
 - 2026-11-22 (lane predfix77, review r77 D2; record "2026-11-22 MANAGER — review r77 (predfold1121): dispositions ruled (no owner words)"): a scope note added (one definition: zero-in-definition and bare-nested-scope case 2, both ruled 2026-11-21); status date 2026-11-19 to 2026-11-21. Its quote unchanged. A "sealed definitions" principle (review r77 GENERAL-2) is PLAN: a principle needs his words.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:`).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/namespace-at-reference — The namespace at the point of reference
 slugs:
@@ -137,6 +141,7 @@ evidence:
 history:
 - 2026-11-18: decided by it (census B5 P8): backref-across-parts, free-name, label-flow, same-name-twice.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:` and one line).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/operand-world — An operand's whole world
 slugs:
@@ -149,6 +154,7 @@ evidence: preddoc1 PART R12; EX-bare-and.
 history:
 - 2026-11-17: decided zero-place; 2026-11-19 it gives `${A & (0: digit)}` its `0` = A only.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a worked example of core/principles/one-scope (`by:` and one line).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/positions-own-rules — Each hole position has its own rules
 slugs:
@@ -232,6 +238,7 @@ history:
 - 2026-11-19: the phrase was the manager's (padded-order's lean); the owner used it himself in padded-lazy-sparse ("stated behavior"). The census found no owner quote only because it searched the British spelling.
 - 2026-11-19 (lane preddoc4): `ruled` to `reading`; the manager's words left the second rulings item; lib/modifiers/padded no longer names this piece in `by:` (review r59 RULING-1).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): review r117 item 24 call-is-body, DOC: a consequence of core/holes/resolve (one line, `by:`).
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/nothing-outside-domain — Nothing, not an error
 slugs:
@@ -314,6 +321,7 @@ evidence: docs/dev/lanes/predfold1123_evidence/ predfold1123_model.py PRINCIPLE,
 history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23): a new principle piece, the statement put to him quoted as its first line, his answer and his earlier position; the name the manager's.
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): the open list read under core/principles/one-scope (a bullet replaces the list sentence); `by:`.
+- 2026-12-01 (lane predfix141, review r141 C13): `by: core/principles/one-scope` became `see:` (this piece was decided before one-scope).
 
 ## core/principles/one-scope — Settled where written
 slugs: one-scope-rule
@@ -333,6 +341,7 @@ readings:
 evidence: docs/dev/lanes/predfold1201_evidence/ predfold1201_model.py P1RUN1201.
 history:
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): a new principle piece; the five pieces gain `by:` lines; review r117 item 1 (2026-11-30 MANAGER — review r117 (predconsist, the consistency audit he asked for): the dispositions, ruled; no owner words).
+- 2026-12-01 (lane predfix141, review r141 C13): "Its worked examples" marked the manager's reading (the grouping, stated-behaviour added); the five pieces it lists, decided before it, carry `see: core/principles/one-scope` instead of `by:` (a `by:` asserted a decision order that did not happen).
 
 ## core/model/match — What a match is
 slugs: row-is-match condition-kind source-row searched-complement
@@ -3200,6 +3209,7 @@ history:
 - 2026-11-28 (lane predfold1132; record "2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)"): a pointer to core/holes/resolve: the expression is resolved first; hole-flags (2026-11-22) stands.
 - 2026-11-30 (lane predfix116, review r116 F-8, F-6; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "What is inserted in a hole starts from its own file's defaults; only an explicit `i` or `-i` in force at the hole is inherited, replacing them; `m`, `s`, `x`, `xx`, `n`, `U` are not." | "are those its literals are resolved under, and the explicit `i` or `-i` at the hole is what reaches that pattern."
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): the case marks stated in one bullet (case-free-class-mark, paren-caret-mark, and-edge-mark, explicit-case-category).
+- 2026-12-01 (lane predfix141, review r141 C13): the explicit flag reaching `weak` edges marked the manager's reading (r122, routed from main); `-i` over a result marked open (minus-i-over-result, NOT ruled).
 ## core/holes/flags/in-filter — Flags of an `&` inside a hole
 slugs: flags-in-filter flags-before-and flags-warning and-edge-mark
 rulings:
@@ -3957,6 +3967,7 @@ history:
 - 2026-11-22 (lane predfix83, review r83 D11; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the hide-label sentence until then: "an undeclared name that is not a label is a compile error with a suggestion; a binding that hides a label draws a warning, and `$x` still reaches the label." Now it names `pcrec.label.hidden` and its trigger restated (a reading).
 - 2026-11-23 (lane predfix86, review r86 A12; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): "Macros cannot take `@`; effects cannot drop it." until then: now `@` statements (compile-time effects) cannot drop it; a match-time effect (the capture request) is written inside an expression (core/filters/negation/effects).
 - 2026-12-01 (lane predfold1201, the fold of the 2026-11-30/12-01 rulings, phase 1): unused-definition-error folded (one bullet).
+- 2026-12-01 (lane predfix141, review r141 C13): the whole-library check marked his lean + the manager's answer; "every provided name lives in `pcrec`" marked: his ruling for the counting family, the manager's reading (b) beyond it.
 
 ## core/modules/map — A module is a map
 slugs:
