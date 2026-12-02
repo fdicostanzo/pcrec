@@ -15299,3 +15299,9 @@ Proposed reframing (an IDEA, not asked): "skip and fail" is a SEARCH-level rule,
 never start a match inside X", e.g. `skip_over(X, Y)` (a placeholder), beside the search modes, needing no unconfined
 point. Offered: park it with the trigger "the first program that must find something except inside strings, comments
 or tags", or discuss its shape now.
+
+### 2026-12-02 OWNER — "Log idea." (skip_over parked)
+tags: parked/ideas/atomic
+His words, verbatim: "Log idea." Class: IDEA logged: the search-level "skip over X" rule of the entry before
+("wherever X matches, step over it; never start a match inside X"; `skip_over(X, Y)` a placeholder), parked with the
+trigger "the first program that must find something except inside strings, comments or tags".
