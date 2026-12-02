@@ -15240,3 +15240,14 @@ array of its top-level alternatives, so `sort(/a|ab/, by := "length", order := "
 (`sort` under construction). The manager's readings, to test at the next fold: only the TOP level counts
 (`/(?:a|ab)/` and `/x(?:a|ab)/` are arrays of one); reordering rx-text alternatives that hold numbered groups renumbers
 them, so a sort over rx text reads its labels by name only.
+
+### 2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask
+tags: core/patterns/no-go-back core/filters/and core/operators/precedence
+Dispositions (scratch r150_dispositions.md, filed with the review by the fix lane). Answer-level, fixed as marked
+readings: `::` cuts every earlier choice of the attempt, later alternatives of an enclosing `|` included (`"a" :: "c" |
+"ab"`: WHOLE `ab` fails, SEARCHED `xab` none, FIND-ALL `ab ac` [`ac`@3], against `ab` holding without the point); a
+rejection by a later `&` operand cuts at the point too, so `&`'s symmetry holds only without a point on the left or in
+WHOLE; the domain pattern keeps control constructs (the point, atomic, possessive) with its conditions removed.
+To ASK: point-scope (is a point confined to the operand it is written in, as PCRE confines a subroutine call, or
+global as a textual splice; inside a lookaround, atomic, a loop, a binding, an argument) and colon-lexing (`x?::y`
+lexes `?:` then `:`; the doubled-colon slip `(month::"12")`; whether `::` may begin an operand).
