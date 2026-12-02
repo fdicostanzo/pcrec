@@ -1689,3 +1689,4 @@ directly (core.md domain bullet Ruled; core_details rulings item, readings line,
 Evidence: predfix142_model now 13 checks, 2 failed (SUCC142, DOMAIN142): DOMAIN142 "sentence missing: The DOMAIN (the
 manager's reading, put t" (the fold changed that sentence), CITES141 in the chain (1 RULING entry to cite: this one).
 Both reds are this fold's text moves; the successor declaration goes to the next fold lane (predfold1202c), launched next.
+2026-12-02 lane predfold1202c launched (opus; worktree worktrees/predfold1202c): evidence re-green after absent-domain, math/assert/json into pcrec, GENFORM-7 parked piece.
