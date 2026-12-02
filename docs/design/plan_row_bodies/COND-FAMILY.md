@@ -14811,3 +14811,16 @@ because h is a label". The manager's `:=` call is WITHDRAWN: it also contradicte
 is the labelling operator's own use (h is the label, "x" its stand-in text), so it is NOT an exception: the syntax
 summary's item "`=` the condition default ... beside the labelling `=` (default-equals, asked)" is dropped at the next
 fold. No printed answer moves.
+
+### 2026-12-01 OWNER RULING — tuple-brackets: (a) the comma makes the tuple, in either grouping bracket
+tags: core/values/tuples core/spellings/syntax-summary core/modules/map
+Asked (r141 C7): `()` and `[]` are ruled identical, yet `(9, 30)` is a tuple and `[A, B]` a compile error naming
+`{A, B}`. (a) the comma makes the tuple in either bracket (`[9, 30]` = `(9, 30)`; `[A, B]` a pair of patterns, used
+where one pattern is expected the arity error "only an arity-1 set has text", its message still naming `{A, B}`);
+(b) only `()` makes tuples, an exception; (c) `tuple(9, 30)`. Lean (a). Example run (python3 -I, components compared as
+numbers): `/(?<h>\d+):(?<m>\d+)/ & ((h, m): >= (9, 30))`: WHOLE `10:15`, `9:30` hold, `9:05`, `8:45` fail; SEARCHED
+`8:45 9:05 10:15` `10:15`@10; FIND-ALL `9:30 8:45 10:15` [`9:30`@0, `10:15`@10]. His words, verbatim: "tuple-brackets:
+agree a the comma is the tuple. which is interesting. {a,b,c} is a tuple in curly brackets. are there implications?"
+Class: RULING (a). His follow-up ("{a,b,c} is a tuple in curly brackets") is a QUESTION: answered by the manager (next
+entry or reply): inside braces the comma separates ARRAY entries, not tuple parts (one-labelled-alternation: `{}` the
+array/map constructor); run: `(h: {9, 10})` holds on `9:05`, `((h, m): {(9, 30), (10, 15)})` does not.
