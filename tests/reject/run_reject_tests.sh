@@ -1995,24 +1995,31 @@ LB2D="a lookbehind may not contain a backreference by a duplicated group name"
 LB2U="every alternative of a lookbehind must have a bounded length (this one is unbounded)"
 LB2R="a lookbehind's length may not depend on a group that contains it"
 LB2N="a lookbehind whose length depends on a variable or a consuming callout, directly or through a backreference or a call, is not implemented (its length is known only when matching)"
-# order 1, DUPLICATE NAME: direct, through a call, through a reference, under {0}
+# order 1, DUPLICATE NAME: direct, through a call, through a reference (one
+# under {0} is width 0 and compiles since the owner's ruling 2026-12-02,
+# "zero-count-accept: width": tests/lookaround/d27/vlb2_match.rxt P10)
 reject_gated "$LB2F" '(?J)(?:(?<n>a)|(?<n>b))(?<=\k<n>)x' "$LB2D (pattern offset 23)"
 reject_gated "$LB2F" '(?J)(?<n>a)(?<n>b)?(?(DEFINE)(?<g>\k<n>))(?<=(?&g))x' "$LB2D (pattern offset 41)"
 reject_gated "$LB2F" '(?J)(?<n>a)(?<n>b)?(c\k<n>)(?<=\3)x' "$LB2D (pattern offset 27)"
-reject_gated "$LB2F" '(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y' "$LB2D (pattern offset 19)"
-# order 4, the BOUND: an unbounded group, a recursive one (with and without
-# {0}), a self-reference, a mutual cycle, a cycle through a call
+# ... and one under {0} is off the width path, so a lookbehind refused for
+# another branch gets that branch's sentence, not order 1's (S3779's witness)
+reject_gated "$LB2F" '(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0}|c+)y' "$LB2U (pattern offset 19)"
+# order 4, the BOUND: an unbounded group, a recursive one (optional and
+# plain: a REAL cycle still saturates; under {0} the self-call is width 0
+# and `(a(?1){0})(?<=\1)x` compiles, vlb2_match.rxt P10), a self-reference,
+# a mutual cycle, a cycle through a call
 reject_gated "$LB2F" '(a+)(?<=\1)x' "$LB2U (pattern offset 4)"
 reject_gated "$LB2F" '(a(?1)?)(?<=\1)x' "$LB2U (pattern offset 8)"
-reject_gated "$LB2F" '(a(?1){0})(?<=\1)x' "$LB2U (pattern offset 10)"
+reject_gated "$LB2F" '(a(?1))(?<=\1)x' "$LB2U (pattern offset 7)"
 reject_gated "$LB2F" '(?<=(a\1))x' "$LB2U (pattern offset 0)"
 reject_gated "$LB2F" '(a|\2)(b|\1)(?<=\1)x' "$LB2U (pattern offset 12)"
 reject_gated "$LB2F" '(a(?2)?)(b\1)(?<=\2)x' "$LB2U (pattern offset 13)"
 # order 3, RE-ENTRY (its own sentence, [vlb3 G9]): through a reference, through a call
 reject_gated "$LB2F" '(a(?<=\1))x' "$LB2R (pattern offset 2)"
 reject_gated "$LB2F" '((?<=(?1))a)x' "$LB2R (pattern offset 1)"
-# the LEXICAL bound ([vlb2 F5]): an unbounded construct hidden under {0}
-reject_gated "$LB2F" '(?<=(?:a+){0}x)y' "$LB2U (pattern offset 0)"
+# (the LEXICAL bound's row, `(?<=(?:a+){0}x)y`, left with the owner's ruling
+# 2026-12-02 "zero-count-accept: width": a `{0}` section is width 0, so it
+# compiles, width 1; tests/lookaround/d27/vlb2_match.rxt P10)
 # the DEFINE region search: a lookbehind written in a DEFINE inside its own group
 reject_gated "$LB2F" '(a(?(DEFINE)(?<g>(?<=\1)b)))x' "$LB2R (pattern offset 17)"
 # the CAPABILITY tier (shape 5): a length known only when matching -- a
@@ -2065,10 +2072,10 @@ reject_gated "$LB2F" '(a)(?<=\1|b+)(?<=c+)x' "$LB2U (pattern offset 13)"
 reject_gated "$LB2F" '(a)(?<=\1|b+)x\2' "\2 refers to capture group 2, but this pattern has 1 (pattern offset 14)"
 reject_gated "$LB2F" '(a)(?<=\1|b+(?C1))x' "a callout inside a lookbehind is not supported (pattern offset 12)"
 reject_gated "$LB2F" '(a)(?<=\2|b+)x' "\2 refers to capture group 2, but this pattern has 1 (pattern offset 7)"
-# K142: libpcre2 says 187 here (the ceiling); stage 2's lexical bound says
-# unbounded first (order 4 tests `hs` first, [vlb4 RDY-5]) -- a reason move
-# on purpose
-reject_gated "$LB2F" '(?<=(?:a{40000}){2}(?:a+){0})y' "$LB2U (pattern offset 0)"
+# K142's stage-2 witness: a `{0}` section is width 0 (the owner's ruling
+# 2026-12-02), so the branch is 80000 by width and pcrec gives libpcre2's
+# reason, the ceiling (187 @0)
+reject_gated "$LB2F" '(?<=(?:a{40000}){2}(?:a+){0})y' "every alternative of a lookbehind must match at most 65535 characters (this one has 80000) (pattern offset 0)"
 # the CLEAN mark's order witness (SV21: a mark set at entry COMPILES it), and
 # rev 5.3's cell, a plain row
 reject_gated "$LB2F" '(?<=(x(?<=\2)))(b\1)y' "$LB2R (pattern offset 6)"

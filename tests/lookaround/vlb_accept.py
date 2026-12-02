@@ -39,6 +39,11 @@ class, written here and never derived from either answer at run time:
                counted with the BODIES' zero-width class in `divergent`
   ceil0        a STATED divergence (G4): a `{0}` body over 65535 characters
                (pcrec accepts, libpcre2 187)
+  zc           a STATED divergence (the owner's ruling 2026-12-02,
+               "zero-count-accept: width"): a `{0}` section is width 0, so
+               an unbounded body, a reference or a call under it adds
+               nothing (pcrec accepts, libpcre2 125; pattern_language.md
+               §7.4)
   budget       a STATED divergence (lb-budget, side A): the zero-width
                doubling chain at k = 2001 (pcrec accepts, libpcre2 135)
   pcre2bug     a lookbehind in a DEFINE inside a lookbehind (libpcre2
@@ -55,7 +60,7 @@ Also counted, never failed: patterns libpcre2 accepts and pcrec refuses
 
 Usage: vlb_accept.py <pcrec>     (needs PCREC_PCRE2_PATH like every oracle user)
 Prints `vlb_accept: total=N both=N divergent=N pcre2only=N bad=N` and a second
-line `vlb_accept2: lb=N ceil0=N budget=N pcre2bug=N refuse=CLASS:N,...` last;
+line `vlb_accept2: lb=N ceil0=N zc=N budget=N pcre2bug=N refuse=CLASS:N,...` last;
 every bad cell above them. Exit 1 on any bad cell.
 """
 import os
@@ -96,11 +101,11 @@ BODIES = [
     ("(?:a{1000}){65}|b{1,2}", False),
     ("(?:)*", True), ("(?:\\b)*", True), ("(?:)+", True),
     ("(?:(?=b))*", True), ("a(?:)*", True),
-    # [VLOOKBEHIND] stage 2: NOT the zero-width class any more. `a{0}` is a
-    # repeat of maximum 0 whose body has a length, and stage 2's bound is
-    # LEXICAL (vlookbehind.md §0 G1 [vlb2 F5]: a maximum of 0 counts as 1),
-    # so `(?:a{0})*` is unbounded and refused, as libpcre2 refuses it (125).
-    ("(?:a{0})*", False),
+    # [VLOOKBEHIND] the zero-width class: `a{0}` is width 0 (the owner's
+    # ruling 2026-12-02, "zero-count-accept: width", which superseded stage
+    # 2's lexical bound), so `(?:a{0})*` is an unbounded repeat of a
+    # zero-width body; libpcre2's lexical bound refuses it (125).
+    ("(?:a{0})*", True),
     ("(?:(?=b))*a{1,2}", True), ("a{1,2}(?:\\b)+", True),
 ]
 
@@ -152,7 +157,7 @@ STAGE2 = [
     ('(?J)(?<n>a)(?<n>b)?(c\\k<n>)(?<=\\3)x', 'refuse:dup'),
     ('(?J)(?<n>a)(?<n>b)?(?<=x(?=\\k<n>))y', 'accept'),
     ('(?J)(?<n>a)(?<n>b)?(?<=x(?(DEFINE)\\k<n>))y', 'accept'),
-    ('(?J)(?<n>a)(?<n>b)?(?<=x(?:\\k<n>){0})y', 'refuse:dup'),
+    ('(?J)(?<n>a)(?<n>b)?(?<=x(?:\\k<n>){0})y', 'zc'),
     ('(?|(a)|(bc))(?<=(?1))x', 'latent'),
     ('(?|(bc)|(a))(?<=(?1))x', 'latent'),
     ('(?<=(?|(a)|(b)))\\1x', 'latent'),
@@ -160,14 +165,14 @@ STAGE2 = [
     ('(a+)(b\\1)(?<=\\2)x', 'refuse:bound'),
     ('(a|bc)(?<=\\1{2,})x', 'refuse:bound'),
     ('(a(?1)?)(?<=\\1)x', 'refuse:bound'),
-    ('(a(?1){0})(?<=\\1)x', 'refuse:bound'),
-    ('(a(?2){0})(b(?2)?){0}(?<=\\1)x', 'refuse:bound'),
+    ('(a(?1){0})(?<=\\1)x', 'zc'),
+    ('(a(?2){0})(b(?2)?){0}(?<=\\1)x', 'zc'),
     ('(?<=(a\\1))x', 'refuse:bound'),
     ('(a|b\\1)(?<=\\1)x', 'refuse:bound'),
     ('(a(?:\\1)?)(?<=\\1)x', 'refuse:bound'),
     ('(a\\1?)x(?<=\\1)', 'refuse:bound'),
-    ('(a\\1{0})(?<=\\1)x', 'refuse:bound'),
-    ('(a(?:\\1){0})(?<=\\1)x', 'refuse:bound'),
+    ('(a\\1{0})(?<=\\1)x', 'zc'),
+    ('(a(?:\\1){0})(?<=\\1)x', 'zc'),
     ('(a(?=\\1)|b)(?<=\\1)x', 'accept'),
     ('(a(?=\\1))(?<=\\1)x', 'accept'),
     ('(a(?=(?1)))(?<=\\1)x', 'accept'),
@@ -176,7 +181,7 @@ STAGE2 = [
     ('(a|\\2)(b|\\1)(?<=\\1)x', 'refuse:bound'),
     ('(a|\\2)(b|\\1)(?<=\\2)x', 'refuse:bound'),
     ('(a\\2)(b\\1)(?<=\\1)x', 'refuse:bound'),
-    ('(a(?:\\2){0})(b\\1)(?<=\\2)x', 'refuse:bound'),
+    ('(a(?:\\2){0})(b\\1)(?<=\\2)x', 'zc'),
     ('(a|\\3)(b|\\1)(c)(?<=\\3)x', 'accept'),
     ('(a(?2)?)(b\\1)(?<=\\2)x', 'refuse:bound'),
     ('(a)(\\1)(?<=\\2)x', 'accept'),
@@ -206,9 +211,9 @@ STAGE2 = [
     ('(?<=(a(?2)))x(b\\1)?', 'refuse:bound'),
     ('(?<=(a(?2)))x(?(DEFINE)(b\\1))', 'refuse:bound'),
     ('(a)(?(DEFINE)(?<g>\\1{1,300}))(?<=(?&g))x', 'refuse:cap'),
-    ('(a(?1){0})(?<=(?1))x', 'refuse:bound'),
-    ('(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x', 'refuse:bound'),
-    ('(a(?1)?)(?<=(?1){0}x)y', 'refuse:bound'),
+    ('(a(?1){0})(?<=(?1))x', 'zc'),
+    ('(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x', 'zc'),
+    ('(a(?1)?)(?<=(?1){0}x)y', 'zc'),
     ('(?<=(?1))(a(?2){0})(b)x', 'accept'),
     ('(a)(?<=(?1))x', 'accept'),
     ('(a)(?<=\\1(?1))x', 'accept'),
@@ -289,13 +294,13 @@ STAGE2 = [
     ('(?<=\\1)(a(?=(?<=b)))x', 'accept'),
     ('(?<=a(?(DEFINE)(?<=b+)))x', 'pcre2bug'),
     ('(?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)', 'pcre2bug'),
-    ('(?<=(?:a+){0}x)y', 'refuse:bound'),
-    ('(?<=(a+){0}x)y', 'refuse:bound'),
-    ('(?<=(?:a|b+){0}x)y', 'refuse:bound'),
-    ('(a+)(?<=\\1{0}x)y', 'refuse:bound'),
-    ('(?<=(?:\\1+){0}x)(b)y', 'refuse:bound'),
-    ('((?<=x(?:\\1){0})a)', 'refuse:reentry'),
-    ('((?<=x(?:(?1)){0})a)', 'refuse:reentry'),
+    ('(?<=(?:a+){0}x)y', 'zc'),
+    ('(?<=(a+){0}x)y', 'zc'),
+    ('(?<=(?:a|b+){0}x)y', 'zc'),
+    ('(a+)(?<=\\1{0}x)y', 'zc'),
+    ('(?<=(?:\\1+){0}x)(b)y', 'zc'),
+    ('((?<=x(?:\\1){0})a)', 'zc'),
+    ('((?<=x(?:(?1)){0})a)', 'zc'),
     ('(a)(?<=\\1{0}x)y', 'accept'),
     ('(?<=(?:a{0,2}){0}x)y', 'accept'),
     ('(?<=(?:a{1,300}){0}x|b{1,2})y', 'accept'),
@@ -304,7 +309,7 @@ STAGE2 = [
     ('(?<=a(?(DEFINE)b+))x', 'accept'),
     ('(?<=a(?(DEFINE)(?<g>(?&g)b)))x', 'accept'),
     ('(?<=(?(DEFINE)a+)x)y', 'accept'),
-    ('(?<=a(?:b+){0})x', 'refuse:bound'),
+    ('(?<=a(?:b+){0})x', 'zc'),
     ('(a(?(DEFINE)(?<g>b+)))(?<=\\1)x', 'accept'),
     ('(?<=(?1))(a(?(DEFINE)(b+)))x', 'accept'),
     ('(a(?(DEFINE)(?<g>\\1)))(?<=\\1)x', 'accept'),
@@ -352,8 +357,8 @@ STAGE2 = [
     ('(a)(?<=\\2|b+)x', 'refuse:resolve'),
     ('(?=(a(*ACCEPT)bc))\\w+(?<=\\1)x', 'latent'),
     ('(?<=(?:b{60000}){2}|c+)x', 'refuse:bound'),
-    ('(?<=(?:a{40000}){2}(?:a+){0})y', 'refuse:bound'),
-    ('(?<=(?:a+){0}(?:a{40000}){2})y', 'refuse:bound'),
+    ('(?<=(?:a{40000}){2}(?:a+){0})y', 'refuse:ceiling'),   # vlbfix2: 80000 by width once the {0} is 0
+    ('(?<=(?:a+){0}(?:a{40000}){2})y', 'refuse:ceiling'),   # vlbfix2: 80000 by width once the {0} is 0
 ]
 
 # The zero-width doubling chain `()(\\1\\1)...(?<=\\k)x` (§6.2.5, COMPLEXITY-1):
@@ -431,7 +436,7 @@ def main():
     pcrec = sys.argv[1]
     total = both = divergent = pcre2only = bad = 0
     lbn = 0
-    stated = {"ceil0": 0, "budget": 0, "pcre2bug": 0}
+    stated = {"ceil0": 0, "zc": 0, "budget": 0, "pcre2bug": 0}
     refuse = {}
     for mode, pat, cls in population():
         total += 1
@@ -463,7 +468,7 @@ def main():
         if theirs is None:
             if cls == "zw":
                 divergent += 1
-            elif cls in ("ceil0", "budget"):
+            elif cls in ("ceil0", "zc", "budget"):
                 stated[cls] += 1
             else:
                 bad += 1
@@ -496,8 +501,8 @@ def main():
                   % (mode, pat, mine, at0))
     print("vlb_accept: total=%d both=%d divergent=%d pcre2only=%d bad=%d"
           % (total, both, divergent, pcre2only, bad))
-    print("vlb_accept2: lb=%d ceil0=%d budget=%d pcre2bug=%d refuse=%s"
-          % (lbn, stated["ceil0"], stated["budget"], stated["pcre2bug"],
+    print("vlb_accept2: lb=%d ceil0=%d zc=%d budget=%d pcre2bug=%d refuse=%s"
+          % (lbn, stated["ceil0"], stated["zc"], stated["budget"], stated["pcre2bug"],
              ",".join("%s:%d" % kv for kv in sorted(refuse.items()))))
     sys.exit(1 if bad else 0)
 

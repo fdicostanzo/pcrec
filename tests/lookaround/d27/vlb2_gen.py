@@ -355,7 +355,6 @@ r(P, r'(a)(?<=\1+)x', 'unbounded')
 r(P, r'(?<=\1*)(a)', 'unbounded')
 r(P, r'(a)(?<=\1|b+)x', 'unbounded', 3, note='stage-1 reason kept (RUN today)')
 r(P, r'(a(?1)?)(?<=\1)x', 'unbounded')
-r(P, r'(a(?2){0})(b(?2)?){0}(?<=\1)x', 'unbounded')
 r(P, r'(?<=(a\1))x', 'unbounded')
 r(P, r'(a|b\1)(?<=\1)x', 'unbounded')
 r(P, r'(a\1?)x(?<=\1)', 'unbounded')
@@ -366,15 +365,6 @@ r(P, r'(?(DEFINE)(?<g>a\2))(b+)(?<=(?&g))x', 'unbounded')
 r(P, r'(?(DEFINE)(?<g>a\1))(?<=(?&g))x', 'unbounded')
 r(P, r'(?(DEFINE)(?<g>\1))(a)(?<=(?&g))x', 'unbounded', note='g IS group 1')
 r(P, r'(?<=(a(?2)))x(b\1)?', 'unbounded')
-r(P, r'(a(?1){0})(?<=\1)x', 'unbounded', 10)
-r(P, r'(a\1{0})(?<=\1)x', 'unbounded')
-r(P, r'(a(?1){0})(?<=(?1))x', 'unbounded', 10)
-r(P, r'(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x', 'unbounded')
-r(P, r'(a(?1)?)(?<=(?1){0}x)y', 'unbounded')
-r(P, r'(a+)(?<=\1{0}x)y', 'unbounded', note='PROMISED: today compiles it')
-r(P, r'(?<=(?:\1+){0}x)(b)y', 'unbounded', 0)
-r(P, r'(?<=(?:a+){0}x)y', 'unbounded', 0, note='PROMISED: today compiles it; no reference at all')
-r(P, r'(?<=a(?:b+){0})x', 'unbounded', 0, note='PROMISED: today compiles it')
 r(P, r'(?<=a+|${v})x', 'unbounded', 0, note='pcrec-only: an alternative unbounded without the variable')
 r(P, r'(a)(?<=\1|b{1,2}|c+)x', 'unbounded', 3)
 r(P, r'(a)(?<=(?:\1)+)x', 'unbounded')
@@ -385,7 +375,6 @@ r(P, r'(a(?<=\1)|b)x', 'contains')
 r(P, r'(?<=(a(?<=\1)))x', 'contains', 6)
 r(P, r'((?<=\2)a)(b(?1))?x', 'contains')
 r(P, r'((?<=(?1))a)x', 'contains', 1)
-r(P, r'((?<=x(?:\1){0})a)', 'contains', 1)
 r(P, r'(a(?(DEFINE)(?<g>(?<=\1)b)))x', 'contains', 17)
 r(P, r'(a(?=(?<=\1)))x', 'contains', 5)
 r(P, r'((?=(?<=\2)))(a(?=(?<=\1)))', 'contains', 4)
@@ -402,7 +391,6 @@ r(P, r'(?J)(?:(?<n>a)|(?<n>b))(?<=\k<n>)x', 'dupname')
 r(P, r'(?J)(?<n>a)(?<n>a)?(?<=\k<n>)x', 'dupname', note='same widths: still refused')
 r(P, r'(?J)(?<n>a)(?<n>b)?(?(DEFINE)(?<g>\k<n>))(?<=(?&g))x', 'dupname')
 r(P, r'(?J)(?<n>a)(?<n>b)?(c\k<n>)(?<=\3)x', 'dupname', 27)
-r(P, r'(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y', 'dupname', 19)
 r(P, r'(?J)(?<n>a)(?<n>b)?(?<=\k<n>)x', 'dupname')
 r(P, r"(?J)(?<n>a)(?<n>b)?(?<=\k'n')x", 'dupname')
 r(P, r'(?J)(?<n>a)(?<n>b)?(?<=(?P=n))x', 'dupname')
@@ -465,6 +453,44 @@ r(P, r'(?<=(x\2(?<=c+)))(b\1)y', 'unbounded', 0, note='the outer, unbounded')
 r(P, r'(a)(?<=\2)x', 'refnum', 7, note="a reference to a group that does not exist: the reference error, not a lookbehind refusal (libpcre2 err 115 @8; r146 ruling: pcrec's reference error at the escape, extract §2, pattern_language.md §7.3¶3)")
 r(P, r'(a)(?<=\g{3})x', 'refnum', 7, note="r146 ruling: the reference error at the escape (libpcre2 @11), extract §2, pattern_language.md §7.3¶3")
 r(P, r'(?<=\k<nope>)x', 'refnum', 4, note="unknown group name (r146 ruling: the reference error at the escape, libpcre2 @7; extract §2, pattern_language.md §7.3¶3)")
+
+# ===== P10 a {0} section is width 0 inside a lookbehind (the owner's ruling 2026-12-02,
+# "zero-count-accept: width"; lane vlbfix2, NOT the blinded author). libpcre2 refuses every
+# pattern here (err 125, its lexical bound); pcrec accepts more (pattern_language.md §7.4). Hand
+# oracle: python re on the pattern where it compiles, else on the {0}-deleted reduction.
+P = 'P10-zero-count'
+m(P, r'(?<=(?:a{0})*b)x', ['bx', 'abx', 'x', 'axbx', 'b'], hand={'bx': (1, 2), 'abx': (2, 3), 'x': None, 'axbx': (3, 4), 'b': None},
+  note='a {0} body under * is width 0')
+m(P, r'(?<=a(?:b*){0}c)x', ['acx', 'abcx', 'cx', 'xacx'], hand={'acx': (2, 3), 'abcx': None, 'cx': None, 'xacx': (3, 4)},
+  note='a(?:b*){0}c is effectively ac')
+m(P, r'(?<=(?:a+){0}x)y', ['xy', 'y', 'axy', 'ay'], hand={'xy': (1, 2), 'y': None, 'axy': (2, 3), 'ay': None},
+  note='unbounded body under {0}; no reference')
+m(P, r'(?<=a(?:b+){0})x', ['ax', 'abx', 'x'], hand={'ax': (1, 2), 'abx': None, 'x': None},
+  note='unbounded body under {0}, last item')
+m(P, r'(a+)(?<=\1{0}x)y', ['axy', 'ay', 'xy', 'aaxy'], hand={'axy': None, 'ay': None, 'xy': None, 'aaxy': None},
+  note='a reference under {0}: width 0')
+m(P, r'((?:a+){0}b)(?<=\1)x', ['bx', 'abx', 'x', 'bbx'], hand={'bx': (0, 2), 'abx': (1, 3), 'x': None, 'bbx': (1, 3)},
+  note='cycle-free reference to a group holding an unbounded {0} body')
+m(P, r'((?:a+){0}b)(?<=(?1))x', ['bx', 'abx', 'x', 'bbx'], hand={'bx': (0, 2), 'abx': (1, 3), 'x': None, 'bbx': (1, 3)},
+  note='the call twin')
+m(P, r'(a(?1){0})(?<=\1)x', ['ax', 'aax', 'x', 'bax'], hand={'ax': (0, 2), 'aax': (1, 3), 'x': None, 'bax': (1, 3)},
+  note='a self-call under {0}: group 1 has width 1, no cycle')
+m(P, r'(a\1{0})(?<=\1)x', ['ax', 'aax', 'x', 'bax'], hand={'ax': (0, 2), 'aax': (1, 3), 'x': None, 'bax': (1, 3)},
+  note='a self-reference under {0}')
+m(P, r'(a(?1){0})(?<=(?1))x', ['ax', 'aax', 'x', 'bax'], hand={'ax': (0, 2), 'aax': (1, 3), 'x': None, 'bax': (1, 3)},
+  note='the call twin')
+m(P, r'(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x', ['ax', 'x', 'bx', 'aax'], hand={'ax': (1, 2), 'x': None, 'bx': None, 'aax': (2, 3)},
+  note='a DEFINE group calling itself under {0}')
+m(P, r'(a(?2){0})(b(?2)?){0}(?<=\1)x', ['ax', 'aax', 'x', 'bax'], hand={'ax': (0, 2), 'aax': (1, 3), 'x': None, 'bax': (1, 3)},
+  note='a recursive group reached only under {0}')
+m(P, r'(a(?1)?)(?<=(?1){0}x)y', ['axy', 'ay', 'xy', 'aaxy'], hand={'axy': None, 'ay': None, 'xy': None, 'aaxy': None},
+  note='an unbounded call under {0}')
+m(P, r'(?<=(?:\1+){0}x)(b)y', ['xby', 'by', 'axby', 'xy'], hand={'xby': (1, 3), 'by': None, 'axby': (2, 4), 'xy': None},
+  note='a forward reference under {0}')
+m(P, r'((?<=x(?:\1){0})a)', ['xa', 'a', 'bxa', 'xxa'], hand={'xa': (1, 2), 'a': None, 'bxa': (2, 3), 'xxa': (2, 3)},
+  note='a reference to the enclosing group under {0}: no re-entry')
+m(P, r'(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y', ['axy', 'abxy', 'ay', 'xy'], hand={'axy': None, 'abxy': None, 'ay': None, 'xy': None},
+  note='a reference by a duplicated name under {0}')
 
 # --count-groups rows (cli.md 2.13): (pattern, expected) -- expected is 'N' (count) or 'refuse:SHAPE'
 COUNTG.extend([

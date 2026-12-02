@@ -538,6 +538,70 @@ M168	P9-chain	match	byte	(a)(\1)(\2)(\3)(\4)(\5)(\6)(\7)(\8)(\9)(\10)(\11)(\12)(
 M169	P9-chain	match	byte	(a)(\1)(\2)(\3)(\4)(\5)(\6)(\7)(\8)(\9)(\10)(\11)(\12)(\13)(\14)(\15)(\16)(\17)(\18)(\19)(\20)(\21)(...(len 12907)	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...(len 2002)	[0-2002)	hand	refused: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is known only when matching) (pattern offset	N
 M169	P9-chain	match	byte	(a)(\1)(\2)(\3)(\4)(\5)(\6)(\7)(\8)(\9)(\10)(\11)(\12)(\13)(\14)(\15)(\16)(\17)(\18)(\19)(\20)(\21)(...(len 12907)	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...(len 2001)	nomatch	hand	refused: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is known only when matching) (pattern offset	N
 M169	P9-chain	match	byte	(a)(\1)(\2)(\3)(\4)(\5)(\6)(\7)(\8)(\9)(\10)(\11)(\12)(\13)(\14)(\15)(\16)(\17)(\18)(\19)(\20)(\21)(...(len 12907)	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...(len 2003)	[1-2003)	hand	refused: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is known only when matching) (pattern offset	N
+M170	P10-zero-count	match	byte	(?<=(?:a{0})*b)x	bx	[1-2)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M170	P10-zero-count	match	byte	(?<=(?:a{0})*b)x	abx	[2-3)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M170	P10-zero-count	match	byte	(?<=(?:a{0})*b)x	x	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M170	P10-zero-count	match	byte	(?<=(?:a{0})*b)x	axbx	[3-4)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M170	P10-zero-count	match	byte	(?<=(?:a{0})*b)x	b	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M171	P10-zero-count	match	byte	(?<=a(?:b*){0}c)x	acx	[2-3)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M171	P10-zero-count	match	byte	(?<=a(?:b*){0}c)x	abcx	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M171	P10-zero-count	match	byte	(?<=a(?:b*){0}c)x	cx	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M171	P10-zero-count	match	byte	(?<=a(?:b*){0}c)x	xacx	[3-4)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M172	P10-zero-count	match	byte	(?<=(?:a+){0}x)y	xy	[1-2)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M172	P10-zero-count	match	byte	(?<=(?:a+){0}x)y	y	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M172	P10-zero-count	match	byte	(?<=(?:a+){0}x)y	axy	[2-3)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M172	P10-zero-count	match	byte	(?<=(?:a+){0}x)y	ay	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M173	P10-zero-count	match	byte	(?<=a(?:b+){0})x	ax	[1-2)	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M173	P10-zero-count	match	byte	(?<=a(?:b+){0})x	abx	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M173	P10-zero-count	match	byte	(?<=a(?:b+){0})x	x	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M174	P10-zero-count	match	byte	(a+)(?<=\1{0}x)y	axy	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @4)	Y
+M174	P10-zero-count	match	byte	(a+)(?<=\1{0}x)y	ay	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @4)	Y
+M174	P10-zero-count	match	byte	(a+)(?<=\1{0}x)y	xy	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @4)	Y
+M174	P10-zero-count	match	byte	(a+)(?<=\1{0}x)y	aaxy	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @4)	Y
+M175	P10-zero-count	match	byte	((?:a+){0}b)(?<=\1)x	bx	[0-2)	python-re	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M175	P10-zero-count	match	byte	((?:a+){0}b)(?<=\1)x	abx	[1-3)	python-re	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M175	P10-zero-count	match	byte	((?:a+){0}b)(?<=\1)x	x	nomatch	python-re	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M175	P10-zero-count	match	byte	((?:a+){0}b)(?<=\1)x	bbx	[1-3)	python-re	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M176	P10-zero-count	match	byte	((?:a+){0}b)(?<=(?1))x	bx	[0-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M176	P10-zero-count	match	byte	((?:a+){0}b)(?<=(?1))x	abx	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M176	P10-zero-count	match	byte	((?:a+){0}b)(?<=(?1))x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M176	P10-zero-count	match	byte	((?:a+){0}b)(?<=(?1))x	bbx	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @12)	Y
+M177	P10-zero-count	match	byte	(a(?1){0})(?<=\1)x	ax	[0-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M177	P10-zero-count	match	byte	(a(?1){0})(?<=\1)x	aax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M177	P10-zero-count	match	byte	(a(?1){0})(?<=\1)x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M177	P10-zero-count	match	byte	(a(?1){0})(?<=\1)x	bax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M178	P10-zero-count	match	byte	(a\1{0})(?<=\1)x	ax	[0-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M178	P10-zero-count	match	byte	(a\1{0})(?<=\1)x	aax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M178	P10-zero-count	match	byte	(a\1{0})(?<=\1)x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M178	P10-zero-count	match	byte	(a\1{0})(?<=\1)x	bax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M179	P10-zero-count	match	byte	(a(?1){0})(?<=(?1))x	ax	[0-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M179	P10-zero-count	match	byte	(a(?1){0})(?<=(?1))x	aax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M179	P10-zero-count	match	byte	(a(?1){0})(?<=(?1))x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M179	P10-zero-count	match	byte	(a(?1){0})(?<=(?1))x	bax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @10)	Y
+M180	P10-zero-count	match	byte	(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x	ax	[1-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @26)	Y
+M180	P10-zero-count	match	byte	(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @26)	Y
+M180	P10-zero-count	match	byte	(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x	bx	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @26)	Y
+M180	P10-zero-count	match	byte	(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x	aax	[2-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @26)	Y
+M181	P10-zero-count	match	byte	(a(?2){0})(b(?2)?){0}(?<=\1)x	ax	[0-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @21)	Y
+M181	P10-zero-count	match	byte	(a(?2){0})(b(?2)?){0}(?<=\1)x	aax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @21)	Y
+M181	P10-zero-count	match	byte	(a(?2){0})(b(?2)?){0}(?<=\1)x	x	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @21)	Y
+M181	P10-zero-count	match	byte	(a(?2){0})(b(?2)?){0}(?<=\1)x	bax	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @21)	Y
+M182	P10-zero-count	match	byte	(a(?1)?)(?<=(?1){0}x)y	axy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M182	P10-zero-count	match	byte	(a(?1)?)(?<=(?1){0}x)y	ay	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M182	P10-zero-count	match	byte	(a(?1)?)(?<=(?1){0}x)y	xy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M182	P10-zero-count	match	byte	(a(?1)?)(?<=(?1){0}x)y	aaxy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @8)	Y
+M183	P10-zero-count	match	byte	(?<=(?:\1+){0}x)(b)y	xby	[1-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M183	P10-zero-count	match	byte	(?<=(?:\1+){0}x)(b)y	by	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M183	P10-zero-count	match	byte	(?<=(?:\1+){0}x)(b)y	axby	[2-4)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M183	P10-zero-count	match	byte	(?<=(?:\1+){0}x)(b)y	xy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @0)	Y
+M184	P10-zero-count	match	byte	((?<=x(?:\1){0})a)	xa	[1-2)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @1)	Y
+M184	P10-zero-count	match	byte	((?<=x(?:\1){0})a)	a	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @1)	Y
+M184	P10-zero-count	match	byte	((?<=x(?:\1){0})a)	bxa	[2-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @1)	Y
+M184	P10-zero-count	match	byte	((?<=x(?:\1){0})a)	xxa	[2-3)	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @1)	Y
+M185	P10-zero-count	match	byte	(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y	axy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @19)	Y
+M185	P10-zero-count	match	byte	(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y	abxy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @19)	Y
+M185	P10-zero-count	match	byte	(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y	ay	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @19)	Y
+M185	P10-zero-count	match	byte	(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y	xy	nomatch	hand ({0}-deleted reduction, python re)	compiled (vlbfix2; libpcre2 err 125 @19)	Y
 R001	R-unbounded	perr	byte	(a+)(?<=\1)x	-	refuse shape=unbounded offset=4	pcre2 err 125 @4	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R002	R-unbounded	perr	byte	(a+)(b\1)(?<=\2)x	-	refuse shape=unbounded offset=9	pcre2 err 125 @9	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R003	R-unbounded	perr	byte	(a|bc)(?<=\1{2,})x	-	refuse shape=unbounded offset=6	pcre2 err 125 @6	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 6)	Y
@@ -547,7 +611,6 @@ R006	R-unbounded	perr	byte	(a)(?<=\1+)x	-	refuse shape=unbounded offset=3	pcre2 
 R007	R-unbounded	perr	byte	(?<=\1*)(a)	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 0)	Y
 R008	R-unbounded	perr	byte	(a)(?<=\1|b+)x	-	refuse shape=unbounded offset=3	pcre2 err 125 @3	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 3)	Y
 R009	R-unbounded	perr	byte	(a(?1)?)(?<=\1)x	-	refuse shape=unbounded offset=8	pcre2 err 125 @8	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
-R010	R-unbounded	perr	byte	(a(?2){0})(b(?2)?){0}(?<=\1)x	-	refuse shape=unbounded offset=21	pcre2 err 125 @21	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R011	R-unbounded	perr	byte	(?<=(a\1))x	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R012	R-unbounded	perr	byte	(a|b\1)(?<=\1)x	-	refuse shape=unbounded offset=7	pcre2 err 125 @7	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R013	R-unbounded	perr	byte	(a\1?)x(?<=\1)	-	refuse shape=unbounded offset=7	pcre2 err 125 @7	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
@@ -558,15 +621,6 @@ R017	R-unbounded	perr	byte	(?(DEFINE)(?<g>a\2))(b+)(?<=(?&g))x	-	refuse shape=un
 R018	R-unbounded	perr	byte	(?(DEFINE)(?<g>a\1))(?<=(?&g))x	-	refuse shape=unbounded offset=20	pcre2 err 125 @20	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 20)	Y
 R019	R-unbounded	perr	byte	(?(DEFINE)(?<g>\1))(a)(?<=(?&g))x	-	refuse shape=unbounded offset=22	pcre2 err 125 @22	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 22)	Y
 R020	R-unbounded	perr	byte	(?<=(a(?2)))x(b\1)?	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 0)	Y
-R021	R-unbounded	perr	byte	(a(?1){0})(?<=\1)x	-	refuse shape=unbounded offset=10	pcre2 err 125 @10	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
-R022	R-unbounded	perr	byte	(a\1{0})(?<=\1)x	-	refuse shape=unbounded offset=8	pcre2 err 125 @8	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
-R023	R-unbounded	perr	byte	(a(?1){0})(?<=(?1))x	-	refuse shape=unbounded offset=10	pcre2 err 125 @10	ACCEPTED	N
-R024	R-unbounded	perr	byte	(?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x	-	refuse shape=unbounded offset=26	pcre2 err 125 @26	ACCEPTED	N
-R025	R-unbounded	perr	byte	(a(?1)?)(?<=(?1){0}x)y	-	refuse shape=unbounded offset=8	pcre2 err 125 @8	ACCEPTED	N
-R026	R-unbounded	perr	byte	(a+)(?<=\1{0}x)y	-	refuse shape=unbounded offset=4	pcre2 err 125 @4	ACCEPTED	N
-R027	R-unbounded	perr	byte	(?<=(?:\1+){0}x)(b)y	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	ACCEPTED	N
-R028	R-unbounded	perr	byte	(?<=(?:a+){0}x)y	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	ACCEPTED	N
-R029	R-unbounded	perr	byte	(?<=a(?:b+){0})x	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	ACCEPTED	N
 R030	R-unbounded	perr	byte	(?<=a+|${v})x	-	refuse shape=unbounded offset=0	pcre2 err 125 @0	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 0)	Y
 R031	R-unbounded	perr	byte	(a)(?<=\1|b{1,2}|c+)x	-	refuse shape=unbounded offset=3	pcre2 err 125 @3	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 3)	Y
 R032	R-unbounded	perr	byte	(a)(?<=(?:\1)+)x	-	refuse shape=unbounded offset=3	pcre2 err 125 @3	refused: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 3)	Y
@@ -575,7 +629,6 @@ R034	R-contains	perr	byte	(a(?<=\1)|b)x	-	refuse shape=contains offset=2	pcre2 e
 R035	R-contains	perr	byte	(?<=(a(?<=\1)))x	-	refuse shape=contains offset=6	pcre2 err 125 @6	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R036	R-contains	perr	byte	((?<=\2)a)(b(?1))?x	-	refuse shape=contains offset=1	pcre2 err 125 @1	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R037	R-contains	perr	byte	((?<=(?1))a)x	-	refuse shape=contains offset=1	pcre2 err 125 @1	refused [shape differs]: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 1)	N
-R038	R-contains	perr	byte	((?<=x(?:\1){0})a)	-	refuse shape=contains offset=1	pcre2 err 125 @1	ACCEPTED	N
 R039	R-contains	perr	byte	(a(?(DEFINE)(?<g>(?<=\1)b)))x	-	refuse shape=contains offset=17	pcre2 err 125 @17	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R040	R-contains	perr	byte	(a(?=(?<=\1)))x	-	refuse shape=contains offset=5	pcre2 err 125 @5	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R041	R-contains	perr	byte	((?=(?<=\2)))(a(?=(?<=\1)))	-	refuse shape=contains offset=4	pcre2 err 125 @4	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
@@ -590,7 +643,6 @@ R049	R-dupname	perr	byte	(?J)(?:(?<n>a)|(?<n>b))(?<=\k<n>)x	-	refuse shape=dupna
 R050	R-dupname	perr	byte	(?J)(?<n>a)(?<n>a)?(?<=\k<n>)x	-	refuse shape=dupname offset=19	pcre2 err 125 @19	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R051	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(?(DEFINE)(?<g>\k<n>))(?<=(?&g))x	-	refuse shape=dupname offset=41	pcre2 err 125 @41	refused [shape differs]: every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset 41)	N
 R052	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(c\k<n>)(?<=\3)x	-	refuse shape=dupname offset=27	pcre2 err 125 @27	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
-R053	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y	-	refuse shape=dupname offset=19	pcre2 err 125 @19	ACCEPTED	N
 R054	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(?<=\k<n>)x	-	refuse shape=dupname offset=19	pcre2 err 125 @19	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R055	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(?<=\k'n')x	-	refuse shape=dupname offset=19	pcre2 err 125 @19	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N
 R056	R-dupname	perr	byte	(?J)(?<n>a)(?<n>b)?(?<=(?P=n))x	-	refuse shape=dupname offset=19	pcre2 err 125 @19	refused [shape differs]: a lookbehind containing a backreference, a variable or a consuming callout is not implemented (its length is k	N

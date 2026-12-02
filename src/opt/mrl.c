@@ -29,12 +29,13 @@
  * class, so the prune bound counts real encoded bytes with no arm changing.
  * The character pair serves the lookbehind width rule, asked of the
  * UN-lowered tree — where a class is one CHARACTER by definition.
- * [VLOOKBEHIND] stage 2's walk MODE (`WMode`: the group table, the lexical
- * flag, the clamped arithmetic) is not a unit either, and does not break
- * this rule: every arm still answers one question, the width in characters;
- * the table and the lexical flag change only what an edge (`A_BREF`,
- * `A_CALL`) or a `{0}` repeat reads, and the arithmetic only where a finite
- * value saturates (at U - 1, distinguishable from unbounded, or at U).
+ * [VLOOKBEHIND] stage 2's walk MODE (`WMode`: the group table, the value a
+ * match-time length counts, the clamped arithmetic) is not a unit either,
+ * and does not break this rule: every arm still answers one question, the
+ * width in characters; the table changes only what an edge (`A_BREF`,
+ * `A_CALL`) reads, `any` only what a match-time length counts, and the
+ * arithmetic only where a finite value saturates (at U - 1,
+ * distinguishable from unbounded, or at U).
  *
  * docs/design/k23_impl/k23_design.md §4.3, adopted by D51 ruling 1 as K23's
  * fix of record. `pcrec_minw(a)` is the least number of subject bytes any
@@ -514,16 +515,17 @@ long long pcrec_wclamp_mul(long long a, long long b)
     return pcrec_sat_mul(a, b, PCREC_W_UNBOUNDED - 1);
 }
 
-/* THE WALK'S MODE: the three parameters that travel together (§6.2.3), plus
- * `any`. None of them is a UNIT — every arm still answers one question, the
- * width in characters — they change only what an edge (`A_BREF`, `A_CALL`)
- * or a `{0}` repeat reads and where a finite value saturates.
+/* THE WALK'S MODE: the parameters that travel together (§6.2.3). None of
+ * them is a UNIT — every arm still answers one question, the width in
+ * characters — they change only what an edge (`A_BREF`, `A_CALL`) or a
+ * match-time length reads and where a finite value saturates. A repeat's
+ * maximum of 0 is 0 in EVERY mode (the owner's ruling 2026-12-02,
+ * "zero-count-accept: width": a `{0}` section is width 0 inside a
+ * lookbehind too, so `hs` is arithmetic like `hi`; vlookbehind.md's
+ * REVISION note).
  *   - `tab`: the group table (src/opt/callgraph.c); NULL for every global
  *     entry. With it, a backreference reads its group's row and a call its
  *     target's row.
- *   - `lexical`: `hs`, the BOUND, which is lexical in libpcre2: a repeat's
- *     maximum of 0 counts as 1, except on a DEFINITION-ONLY node, which
- *     counts 0 and is not entered (`u.rep.defonly`).
  *   - `clamp`: the arithmetic, `pcrec_wclamp_*` (finite saturates at U - 1)
  *     or `pcrec_sat_*` at `MRL_MINW_MAX` (finite saturates at U).
  *   - `any`: what a node whose kind row says ANY counts (`row_cwmax`).
@@ -531,14 +533,13 @@ long long pcrec_wclamp_mul(long long a, long long b)
 typedef struct {
     const PcrecGroupTab *tab;
     long long any;
-    bool      lexical;
     bool      clamp;
     int       col;
 } WMode;
 
 enum { WCOL_LO, WCOL_HI, WCOL_HS };
 
-static const WMode wm_global_max = { NULL, PCREC_W_UNBOUNDED, false, false, WCOL_HI };
+static const WMode wm_global_max = { NULL, PCREC_W_UNBOUNDED, false, WCOL_HI };
 
 /* The mode's sum: the clamped pair or the plain one. */
 static long long wm_add(const WMode *m, long long a, long long b)
@@ -594,7 +595,7 @@ static bool wm_cap_row(const WMode *m, const Ast *a, long long *out)
 
 /* The widest character count of a node whose kind row answers for its
  * text: none for ZERO, `any` for ANY (a match-time length: unbounded for
- * `pcrec_cwmax` and `hi`, 1 for the lexical `hs`). An OWN kind has its own
+ * `pcrec_cwmax` and `hi`, 1 for the bound `hs`). An OWN kind has its own
  * arm and never asks; it would get the safe top. */
 static long long row_cwmax(const Ast *a, long long any)
 {
@@ -710,7 +711,7 @@ static long long cwmax_walk(const Ast *a, const WMode *m)
             /* [INLINE-C] 1a: the kind's ROW answers (`row_cwmax`): its text
              * column is ZERO for every kind above the variable and ANY for
              * the variable and a consuming callout (`any`: unbounded for a
-             * maximum, 1 for the lexical bound). */
+             * maximum, 1 for the bound `hs`). */
             return wm_add(m, acc, row_cwmax(a, m->any));
         /* A backreference: its group's row with the table, the kind row's ANY
          * without one — see the header. */
@@ -784,15 +785,14 @@ static long long cwmax_walk(const Ast *a, const WMode *m)
              * repeated any number of times still consumes nothing, and a
              * lookbehind branch made of them is legitimately fixed-width.
              *
-             * [VLOOKBEHIND] stage 2 THE LEXICAL BOUND (`hs`, §6.2.1): a
-             * maximum of 0 counts as 1, so an unbounded body hidden under
-             * `{0}` stays unbounded (`(?<=(?:a+){0}x)y` is libpcre2's err
-             * 125), except on a DEFINITION-ONLY node, which libpcre2 skips:
-             * it counts 0 and its body is not entered. A count of 0 answers
-             * without walking the body: `0 * x` is 0 in both pairs. */
-            long long reps = a->u.rep.rmax < 0 ? PCREC_W_UNBOUNDED
-                                               : (long long)a->u.rep.rmax;
-            if (reps == 0 && m->lexical && !a->u.rep.defonly) reps = 1;
+             * A count of 0 answers without walking the body: `0 * x` is 0
+             * in both pairs. In EVERY mode, the bound `hs` included
+             * ([VLOOKBEHIND], the owner's ruling 2026-12-02,
+             * "zero-count-accept: width"): `(?<=(?:a+){0}x)y` is width 1
+             * and compiles, where libpcre2's lexical check refuses it
+             * (err 125) -- pcrec accepts more (pattern_language.md §7.4). */
+            const long long reps = a->u.rep.rmax < 0 ? PCREC_W_UNBOUNDED
+                                                     : (long long)a->u.rep.rmax;
             if (reps == 0) return acc;
             return wm_add(m, acc, wm_mul(m, reps, cwmax_walk(a->l, m)));
         }
@@ -913,27 +913,27 @@ static long long cwmin_walk(const Ast *a, const WMode *m)
  * (src/opt/callgraph.c).
  *   - `lo`: the least length (`cwmin_walk`);
  *   - `hi`: the greatest length, a match-time length unbounded;
- *   - `hs`: the LEXICAL BOUND: `hi`'s recurrence with a repeat maximum of 0
- *     counted as 1 (except on a definition-only node, counted 0 and not
- *     entered) and a match-time length counted as one character. It
+ *   - `hs`: the BOUND: `hi`'s recurrence with a match-time length counted
+ *     as one character (a repeat maximum of 0 is 0, as in `hi`: the
+ *     owner's ruling 2026-12-02, "zero-count-accept: width"). It
  *     replaces `pcrec_cwmax_static` (folded and deleted): `hs` unbounded is
  *     the unbounded refusal, `hi` unbounded with `hs` finite is rule 0. */
 long long pcrec_lbw_lo(const Ast *a, const PcrecGroupTab *tab)
 {
-    const WMode m = { tab, 0, false, true, WCOL_LO };
+    const WMode m = { tab, 0, true, WCOL_LO };
     return cwmin_walk(a, &m);
 }
 
 /* `hi`: see `pcrec_lbw_lo`'s header. */
 long long pcrec_lbw_hi(const Ast *a, const PcrecGroupTab *tab)
 {
-    const WMode m = { tab, PCREC_W_UNBOUNDED, false, true, WCOL_HI };
+    const WMode m = { tab, PCREC_W_UNBOUNDED, true, WCOL_HI };
     return cwmax_walk(a, &m);
 }
 
 /* `hs`: see `pcrec_lbw_lo`'s header. */
 long long pcrec_lbw_hs(const Ast *a, const PcrecGroupTab *tab)
 {
-    const WMode m = { tab, 1, true, true, WCOL_HS };
+    const WMode m = { tab, 1, true, WCOL_HS };
     return cwmax_walk(a, &m);
 }

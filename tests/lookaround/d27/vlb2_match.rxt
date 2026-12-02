@@ -1786,3 +1786,179 @@ n "aaaaaaaaaaaaaaaaaaax"
 m "aaaaaaaaaaaaaaaaaaaaax" 1 22
 n "x"
 
+
+# P10-zero-count -- a {0} body under * is width 0 (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @0 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?<=(?:a{0})*b)x
+features all
+# oracle python re
+m "bx" 1 2
+m "abx" 2 3
+n "x"
+m "axbx" 3 4
+n "b"
+
+# P10-zero-count -- a(?:b*){0}c is effectively ac (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @0 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?<=a(?:b*){0}c)x
+features all
+# oracle python re
+m "acx" 2 3
+n "abcx"
+n "cx"
+m "xacx" 3 4
+
+# P10-zero-count -- unbounded body under {0}; no reference (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @0 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?<=(?:a+){0}x)y
+features all
+# oracle python re
+m "xy" 1 2
+n "y"
+m "axy" 2 3
+n "ay"
+
+# P10-zero-count -- unbounded body under {0}, last item (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @0 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?<=a(?:b+){0})x
+features all
+# oracle python re
+m "ax" 1 2
+n "abx"
+n "x"
+
+# P10-zero-count -- a reference under {0}: width 0 (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @4 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a+)(?<=\1{0}x)y
+features all
+# oracle python re
+n "axy"
+n "ay"
+n "xy"
+n "aaxy"
+
+# P10-zero-count -- cycle-free reference to a group holding an unbounded {0} body (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @12 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern ((?:a+){0}b)(?<=\1)x
+features all
+# oracle python re
+m "bx" 0 2
+m "abx" 1 3
+n "x"
+m "bbx" 1 3
+
+# P10-zero-count -- the call twin (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @12 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern ((?:a+){0}b)(?<=(?1))x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (b)(?<=b)x
+m "bx" 0 2
+m "abx" 1 3
+n "x"
+m "bbx" 1 3
+
+# P10-zero-count -- a self-call under {0}: group 1 has width 1, no cycle (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @10 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a(?1){0})(?<=\1)x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a)(?<=\1)x
+m "ax" 0 2
+m "aax" 1 3
+n "x"
+m "bax" 1 3
+
+# P10-zero-count -- a self-reference under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @8 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a\1{0})(?<=\1)x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a)(?<=\1)x
+m "ax" 0 2
+m "aax" 1 3
+n "x"
+m "bax" 1 3
+
+# P10-zero-count -- the call twin (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @10 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a(?1){0})(?<=(?1))x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a)(?<=a)x
+m "ax" 0 2
+m "aax" 1 3
+n "x"
+m "bax" 1 3
+
+# P10-zero-count -- a DEFINE group calling itself under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @26 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (?<=a)x
+m "ax" 1 2
+n "x"
+n "bx"
+m "aax" 2 3
+
+# P10-zero-count -- a recursive group reached only under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @21 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a(?2){0})(b(?2)?){0}(?<=\1)x
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a)(?<=\1)x
+m "ax" 0 2
+m "aax" 1 3
+n "x"
+m "bax" 1 3
+
+# P10-zero-count -- an unbounded call under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @8 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (a(?1)?)(?<=(?1){0}x)y
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a+)(?<=x)y
+n "axy"
+n "ay"
+n "xy"
+n "aaxy"
+
+# P10-zero-count -- a forward reference under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @0 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?<=(?:\1+){0}x)(b)y
+features all
+# oracle HAND: python re on the {0}-deleted reduction (?<=x)(b)y
+m "xby" 1 3
+n "by"
+m "axby" 2 4
+n "xy"
+
+# P10-zero-count -- a reference to the enclosing group under {0}: no re-entry (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @1 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern ((?<=x(?:\1){0})a)
+features all
+# oracle HAND: python re on the {0}-deleted reduction ((?<=x)a)
+m "xa" 1 2
+n "a"
+m "bxa" 2 3
+m "xxa" 2 3
+
+# P10-zero-count -- a reference by a duplicated name under {0} (owner ruling 2026-12-02 "zero-count-accept: width"; vlbfix2)
+# libpcre2 refuses this pattern: err 125 @19 (length of lookbehind assertion is not limited); pcrec accepts more, a {0} section is width 0 (pattern_language.md §7.4)
+# pcre2-only
+pattern (?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y
+features all
+# oracle HAND: python re on the {0}-deleted reduction (a)(b)?(?<=x)y
+n "axy"
+n "abxy"
+n "ay"
+n "xy"

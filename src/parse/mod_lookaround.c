@@ -285,7 +285,7 @@ static bool la_has_kreset(const Ast *a)
  * it rather than re-deriving it (D24).
  *
  * THE VALUES are the lookbehind entries' (src/opt/mrl.c): `lo`, `hi` and the
- * LEXICAL bound `hs`, with the group table `tab` (NULL for a lookbehind
+ * bound `hs`, with the group table `tab` (NULL for a lookbehind
  * settled at parse, which holds no reference and no call) and the clamped
  * arithmetic, so a finite length is never read as unbounded. A
  * backreference reads its group's row and a call its target's: libpcre2
@@ -294,8 +294,10 @@ static bool la_has_kreset(const Ast *a)
  * THE RULE IS PCRE2's, MEASURED AGAINST libpcre2 10.46, IN CHARACTERS (bytes
  * under `byte`), and every refusal it makes PCRE2 makes too but one:
  *   4. every branch must be BOUNDED, read on `hs` and tested FIRST, whatever
- *      the branch's `hi` (err 125; `(?<=(?:a+){0}x)y`, `hi` 1 and `hs`
- *      unbounded, refuses here);
+ *      the branch's `hi` (err 125; `(?<=a+|${v})x` refuses here). A `{0}`
+ *      section is width 0 in `hs` too, so `(?<=(?:a+){0}x)y` is width 1 and
+ *      compiles where libpcre2 refuses it (the owner's ruling 2026-12-02,
+ *      "zero-count-accept: width"; pattern_language.md §7.4);
  *   5. a branch whose `hi` is unbounded and `hs` finite — its length
  *      depends on a match-time length (a variable, a consuming callout,
  *      directly or through a backreference or a call) — is MARKED and
@@ -507,12 +509,19 @@ bool pcrec_lookaround_width_pending(const Ast *a)
  *     fault of the innermost lookbehind being walked;
  *   - a reference or call to any other group: if the group's region root is
  *     CLEAN it is not entered; otherwise the walk enters its body and adds
- *     the group to the path. A DEFINITION-ONLY node is never entered;
+ *     the group to the path;
+ *   - a repeat of maximum 0 (a DEFINITION-ONLY node included) is not
+ *     entered: its section is width 0 and vanishes from L's length (the
+ *     owner's ruling 2026-12-02, "zero-count-accept: width"), so nothing
+ *     in it is a reference, a call, a re-entry or a ceiling term of L.
+ *     A plain `{0}` body is SEARCHED for lookbehinds, as a lookahead is,
+ *     so a lookbehind written there is still judged in written order; a
+ *     DEFINITION-ONLY body is not (its lookbehinds are judged on their own);
  *   - then the item's own checks: its `hs` unbounded; a reference by a
  *     duplicated name (checked before entering); and the branch's running
- *     `hi` past 65535, checked only while the sum is finite and never under
- *     a repeat of maximum 0, where a branch contributes nothing to L
- *     (libpcre2's per-`{0}` ceiling is a stated divergence, §0 G1).
+ *     `hi` past 65535, checked only while the sum is finite (libpcre2's
+ *     per-`{0}` ceiling is a stated divergence, §0 G1: pcrec never sums a
+ *     `{0}` body).
  * After L's branches come L's cap and rule 0 (the width table). Running sums
  * are per branch, at every level.
  *
@@ -554,7 +563,6 @@ typedef struct {
     int          n, i, cap;
     long long    sum;
     bool         finite;   /* the running sum is still checked */
-    bool         zero;     /* under a repeat of maximum 0: no ceiling check */
     Ast         *blame;    /* the innermost lookbehind being walked */
     int          mark;     /* node id marked CLEAN at pop, or -1 */
     int          path;     /* node id leaving the path at pop, or -1 */
@@ -694,7 +702,7 @@ static void lj_number(struct LbJudge *j, const Ast *root)
 
 /* Pushes a frame (the stack grows in the arena; a frame pointer held across
  * a push is stale) and returns it zeroed but for the defaults. */
-static JFrame *lj_push(struct LbJudge *j, JfKind k, Ast *blame, bool zero)
+static JFrame *lj_push(struct LbJudge *j, JfKind k, Ast *blame)
 {
     if (j->nfr == j->capfr) {
         int nc = j->capfr ? 2 * j->capfr : 32;
@@ -707,7 +715,6 @@ static JFrame *lj_push(struct LbJudge *j, JfKind k, Ast *blame, bool zero)
     memset(f, 0, sizeof *f);
     f->k = k;
     f->blame = blame;
-    f->zero = zero;
     f->finite = true;
     f->mark = -1;
     f->path = -1;
@@ -716,9 +723,9 @@ static JFrame *lj_push(struct LbJudge *j, JfKind k, Ast *blame, bool zero)
 
 /* Pushes the ALT frame over `node`'s alternatives (one entry when `node` is
  * not an alternation): a group body, a repeat's body, an atomic body. */
-static JFrame *lj_push_alt(struct LbJudge *j, const Ast *node, Ast *blame, bool zero)
+static JFrame *lj_push_alt(struct LbJudge *j, const Ast *node, Ast *blame)
 {
-    JFrame *f = lj_push(j, JF_ALT, blame, zero);
+    JFrame *f = lj_push(j, JF_ALT, blame);
     f->n = pcrec_spine_flatten(j->cx, node, A_ALT, (Ast ***)&f->v);
     return f;
 }
@@ -731,7 +738,7 @@ static void lj_push_look(struct LbJudge *j, Ast *m)
     if (nbr < 1)
         pcrec_ctx_fail(j->cx, 0, "internal error: a lookbehind carries no branch "
                         "count");
-    JFrame *f = lj_push(j, JF_LOOK, m, false);
+    JFrame *f = lj_push(j, JF_LOOK, m);
     f->v = pcrec_arena_alloc(&j->cx->arena, (size_t)nbr * sizeof *f->v);
     pcrec_lookbehind_branches(j->cx, m->l, nbr, f->v);
     f->n = nbr;
@@ -770,7 +777,7 @@ static bool lj_dupname(struct LbJudge *j, const Ast *x)
         case A_LOOK:
             continue;
         case A_REP:
-            if (a->u.rep.defonly) continue;
+            if (a->u.rep.rmax == 0) continue;   /* width 0: off the path */
             break;
         case A_CLASS: case A_EMPTY: case A_EOL: case A_CTX: case A_GSTART:
         case A_KRESET: case A_VAR: case A_CALLOUT: case A_CAP: case A_ATOMIC:
@@ -874,7 +881,7 @@ static LbRefusal lj_stop(struct LbJudge *j, Ast *x, JStop stop, int target)
 
 /* The item's own checks in its branch frame `f` (the SEQ on top of the
  * stack): its `hs` unbounded, then the running `hi` past the ceiling while
- * the sum is finite and not under a repeat of maximum 0. Returns true on a
+ * the sum is finite. Returns true on a
  * stop. NOT A PURE PREDICATE: it also TAKES the item into `f` (adds its
  * `hi` to the running sum, or clears `finite` on an unbounded `hi`), so each
  * item is passed exactly once; its three callers (`lj_pop`, `lj_edge`'s
@@ -886,7 +893,7 @@ static bool lj_check(struct LbJudge *j, JFrame *f, const Ast *item)
     const long long hi = pcrec_lbw_hi(item, j->tab);
     if (hi >= PCREC_W_UNBOUNDED) { f->finite = false; return false; }
     f->sum = pcrec_wclamp_add(f->sum, hi);
-    return !f->zero && f->sum > LA_LOOKBEHIND_BRANCH_MAX;
+    return f->sum > LA_LOOKBEHIND_BRANCH_MAX;
 }
 
 /* Pops the top frame: its node leaves the path and/or becomes CLEAN, and its
@@ -901,11 +908,11 @@ static bool lj_pop(struct LbJudge *j)
 }
 
 /* A reference or call `item` to group `g`, met in the SEQ on top (blamed
- * `blame`, ceiling-free when `zero`). Returns JS_REENTRY (with `*target`)
+ * `blame`). Returns JS_REENTRY (with `*target`)
  * on the enclosure or path stop, JS_FAULT on its own checks' stop, JS_NONE
  * otherwise (the group skipped as CLEAN, or entered). */
 static JStop lj_edge(struct LbJudge *j, const Ast *item, int g, Ast *blame,
-                     bool zero, int *target)
+                     int *target)
 {
     const Ast *root = pcrec_group_root(j->tab, g);
     const int rid = lj_id(j, root);
@@ -919,7 +926,7 @@ static JStop lj_edge(struct LbJudge *j, const Ast *item, int g, Ast *blame,
     if (j->clean[rid])
         return lj_check(j, &j->fr[j->nfr - 1], item) ? JS_FAULT : JS_NONE;
     j->onpath[rid] = 1;
-    JFrame *f = lj_push_alt(j, g == 0 ? root : root->l, blame, zero);
+    JFrame *f = lj_push_alt(j, g == 0 ? root : root->l, blame);
     f->mark = rid;
     f->path = rid;
     f->item = item;
@@ -941,7 +948,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             if (f->i < f->n) {
                 const Ast *br = f->v[f->i++];
                 Ast *blame = f->blame;
-                JFrame *s = lj_push(j, JF_SEQ, blame, false);
+                JFrame *s = lj_push(j, JF_SEQ, blame);
                 s->n = pcrec_spine_flatten(j->cx, br, A_CAT, (Ast ***)&s->v);
                 continue;
             } else {
@@ -962,8 +969,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
             if (f->i < f->n) {
                 const Ast *br = f->v[f->i++];
                 Ast *blame = f->blame;
-                const bool zero = f->zero;
-                JFrame *s = lj_push(j, JF_SEQ, blame, zero);
+                JFrame *s = lj_push(j, JF_SEQ, blame);
                 s->n = pcrec_spine_flatten(j->cx, br, A_CAT, (Ast ***)&s->v);
                 continue;
             }
@@ -991,26 +997,35 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
         }
         const Ast *it = f->v[f->i++];
         Ast *blame = f->blame;
-        const bool zero = f->zero;
         switch (it->k) {
         case A_CAT: case A_ALT: case A_ATOMIC:
-            lj_push_alt(j, it->k == A_ATOMIC ? it->l : it, blame, zero)->item = it;
+            lj_push_alt(j, it->k == A_ATOMIC ? it->l : it, blame)->item = it;
             continue;
         case A_CAP: {
             const int id = lj_id(j, it);
             if (id >= 0 && j->clean[id]) break;
-            JFrame *g = lj_push_alt(j, it->l, blame, zero);
+            JFrame *g = lj_push_alt(j, it->l, blame);
             g->item = it;
             g->mark = id;
             continue;
         }
         case A_REP:
-            if (it->u.rep.defonly) break;
-            lj_push_alt(j, it->l, blame, zero || it->u.rep.rmax == 0)->item = it;
+            if (it->u.rep.rmax != 0) {
+                lj_push_alt(j, it->l, blame)->item = it;
+                continue;
+            }
+            /* Width 0 (the header): the item takes its checks now (it
+             * adds 0), then a plain `{0}` body is searched for lookbehinds
+             * as a lookahead is. A DEFINITION-ONLY body is not. */
+            if (lj_check(j, &j->fr[j->nfr - 1], it)) return lj_stop(j, blame, JS_FAULT, -1);
+            if (!it->u.rep.defonly) {
+                JFrame *s = lj_push(j, JF_SEARCH, blame);
+                lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
+            }
             continue;
         case A_LOOK:
             if (!it->u.look.behind) {
-                JFrame *s = lj_push(j, JF_SEARCH, blame, zero);
+                JFrame *s = lj_push(j, JF_SEARCH, blame);
                 lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
             } else if (pcrec_lookaround_width_pending(it)) {
                 lj_push_look(j, (Ast *)it);
@@ -1019,13 +1034,13 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
         case A_BREF: {
             if (it->u.bref.nrefs > 1) return lj_stop(j, blame, JS_FAULT, -1);
             int target = -1;
-            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, zero, &target);
+            const JStop st = lj_edge(j, it, it->u.bref.refs[0], blame, &target);
             if (st != JS_NONE) return lj_stop(j, blame, st, target);
             continue;
         }
         case A_CALL: {
             int target = -1;
-            const JStop st = lj_edge(j, it, it->u.call.target, blame, zero, &target);
+            const JStop st = lj_edge(j, it, it->u.call.target, blame, &target);
             if (st != JS_NONE) return lj_stop(j, blame, st, target);
             continue;
         }
@@ -1035,7 +1050,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
         case A_WCLASS:      /* one character; its width is the item's check below */
             break;
         }
-        /* A leaf, a CLEAN group, a definition-only node: the item's checks. */
+        /* A leaf or a CLEAN group: the item's checks. */
         if (lj_check(j, &j->fr[j->nfr - 1], it)) return lj_stop(j, blame, JS_FAULT, -1);
     }
     return pass;

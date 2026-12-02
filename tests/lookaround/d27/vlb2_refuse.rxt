@@ -88,15 +88,6 @@ perr
 # oracle pcre2/10.46
 
 # R-unbounded
-# libpcre2 10.46: err 125 @21 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a(?2){0})(b(?2)?){0}(?<=\1)x
-features all
-perr
-# tag shape=unbounded, offset=21
-# oracle pcre2/10.46
-
-# R-unbounded
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
 # pcre2-only
 pattern (?<=(a\1))x
@@ -186,87 +177,6 @@ perr
 # tag shape=unbounded, offset=0
 # oracle pcre2/10.46
 
-# R-unbounded
-# libpcre2 10.46: err 125 @10 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a(?1){0})(?<=\1)x
-features all
-perr
-# tag shape=unbounded, offset=10
-# oracle pcre2/10.46
-
-# R-unbounded
-# libpcre2 10.46: err 125 @8 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a\1{0})(?<=\1)x
-features all
-perr
-# tag shape=unbounded, offset=8
-# oracle pcre2/10.46
-
-# R-unbounded
-# libpcre2 10.46: err 125 @10 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a(?1){0})(?<=(?1))x
-features all
-perr
-# tag shape=unbounded, offset=10
-# oracle pcre2/10.46
-
-# R-unbounded
-# libpcre2 10.46: err 125 @26 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (?(DEFINE)(?<g>a(?&g){0}))(?<=(?&g))x
-features all
-perr
-# tag shape=unbounded, offset=26
-# oracle pcre2/10.46
-
-# R-unbounded
-# libpcre2 10.46: err 125 @8 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a(?1)?)(?<=(?1){0}x)y
-features all
-perr
-# tag shape=unbounded, offset=8
-# oracle pcre2/10.46
-
-# R-unbounded -- PROMISED: today compiles it
-# libpcre2 10.46: err 125 @4 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (a+)(?<=\1{0}x)y
-features all
-perr
-# tag shape=unbounded, offset=4
-# oracle pcre2/10.46
-
-# R-unbounded
-# libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (?<=(?:\1+){0}x)(b)y
-features all
-perr
-# tag shape=unbounded, offset=0
-# oracle pcre2/10.46
-
-# R-unbounded -- PROMISED: today compiles it; no reference at all
-# libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (?<=(?:a+){0}x)y
-features all
-perr
-# tag shape=unbounded, offset=0
-# oracle pcre2/10.46
-
-# R-unbounded -- PROMISED: today compiles it
-# libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (?<=a(?:b+){0})x
-features all
-perr
-# tag shape=unbounded, offset=0
-# oracle pcre2/10.46
-
 # R-unbounded -- pcrec-only: an alternative unbounded without the variable
 # libpcre2 10.46: err 125 @0 (length of lookbehind assertion is not limited)
 # pcre2-only
@@ -334,15 +244,6 @@ perr
 # libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
 # pcre2-only
 pattern ((?<=(?1))a)x
-features all
-perr
-# tag shape=contains, offset=1
-# oracle pcre2/10.46
-
-# R-contains
-# libpcre2 10.46: err 125 @1 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern ((?<=x(?:\1){0})a)
 features all
 perr
 # tag shape=contains, offset=1
@@ -472,15 +373,6 @@ pattern (?J)(?<n>a)(?<n>b)?(c\k<n>)(?<=\3)x
 features all
 perr
 # tag shape=dupname, offset=27
-# oracle pcre2/10.46
-
-# R-dupname
-# libpcre2 10.46: err 125 @19 (length of lookbehind assertion is not limited)
-# pcre2-only
-pattern (?J)(?<n>a)(?<n>b)?(?<=x(?:\k<n>){0})y
-features all
-perr
-# tag shape=dupname, offset=19
 # oracle pcre2/10.46
 
 # R-dupname

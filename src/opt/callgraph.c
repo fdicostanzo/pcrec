@@ -511,9 +511,13 @@ static void cg_opaque_top(CgLoop *l, int i)
  * NOT followed: a lookaround body (a lookahead contributes 0; a nested
  * lookbehind is its own row source and is met by the judging walk, which
  * follows its edges on top — dependency D1 runs that way only), and a
- * DEFINITION-ONLY node (`u.rep.defonly`: libpcre2 skips a DEFINE body). A
- * repeat of maximum 0 IS followed (the bound is lexical). Recursion is per
- * spine ELEMENT, bounded by paren nesting (K20). */
+ * repeat of maximum 0, a DEFINITION-ONLY node included: its width is 0 in
+ * every column, whatever its body reads (the owner's ruling 2026-12-02,
+ * "zero-count-accept: width"), so an edge under it reaches no value. Not
+ * following it is also what keeps a cycle closed only under `{0}`
+ * (`(a(?1){0})`) out of the condensation, so the saturation shortcut stays
+ * exact: every cycle left passes through a count of at least 1. Recursion
+ * is per spine ELEMENT, bounded by paren nesting (K20). */
 typedef struct {
     Ctx  *cx;
     int  *v;            /* the group numbers met, in order */
@@ -556,7 +560,7 @@ static void cg_wedges(const Ast *a, CgW *w)
         case A_LOOK:
             return;
         case A_REP:
-            if (a->u.rep.defonly) return;
+            if (a->u.rep.rmax == 0) return;
             a = a->l;
             continue;
         case A_CAP: case A_ATOMIC: case A_WCLASS:
