@@ -14800,3 +14800,14 @@ Review r141 C8 proposed asking how the condition default `(h = v: S)` is spelled
 operator. The manager's call (a spelling, answers unchanged): one-equals, adopted in full, says `:=` names a VALUE and
 `=` names a LABEL; a default gives a value, so it is `(h := "x": ~<5)`; the printed answers do not move. Not asked
 (syntax details are the manager's; his ruling decides it). Folded with the next revision; told to the owner.
+
+### 2026-12-01 OWNER — default-equals: `=`, "because h is a label"; the manager's `:=` call WITHDRAWN
+tags: core/conditions/defaults core/spellings/syntax-summary
+On the manager's told call (entry "default-equals settled by one-equals ... `:=`"), his words, verbatim: "\"(:= names a
+value, = names a label), the condition default is a value, so it's spelled (h := \"x\": ~<5)\" i would think it was =
+because h is a label". The manager's `:=` call is WITHDRAWN: it also contradicted the documents' own earlier answer
+(core.md "a default (`h = v`) stays a label form (a reading, the manager's answer to his question)"). Class: RULING
+(he overrides a call told to him; the manager's reading, told back to him): the default keeps `=`; `(h = "x": ~<5)`
+is the labelling operator's own use (h is the label, "x" its stand-in text), so it is NOT an exception: the syntax
+summary's item "`=` the condition default ... beside the labelling `=` (default-equals, asked)" is dropped at the next
+fold. No printed answer moves.
