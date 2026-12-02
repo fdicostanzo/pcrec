@@ -820,6 +820,7 @@ history:
 - 2026-11-19 (lane preddoc6, review r60 RULING-5): the gloss names label-flow's revision of the same evening ("across `&`, a name that both sides surface is an AMBIGUOUS REFERENCE and an error where it is referenced (not an error for merely existing: the shared-label ruling so revised)"), which already makes a collision nobody references harmless and so eases this item's problem; the ideas file's "One label name on both sides of `&` is refused" above is that item's text as written before it.
 - 2026-11-22 (lane predfix82, review r82 FIXIND-8, GENERAL-11; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: partly overtaken by label-reference, call-prefix, label-only-group and declared-labels. Status date 2026-11-19 to 2026-11-22.
 - 2026-11-22 (lane predfix83, review r83 D11; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): record-directed (the entry "2026-11-22 OWNER, an observation: the textually-visible rule solves a label from a used binding hiding another binding", his words "The textually visible rules solves a problem of a label from a binding reference hiding another binding", which directs the r83 fix lane): a bullet restating what is left of hiding (a reading, the manager's check), with default-export and export-list as the part-grain siblings of declared-labels.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## parked/ideas/label-parameter — A condition with a label parameter
 slugs: 
@@ -1309,6 +1310,7 @@ readings:
 evidence: none (parked).
 history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): a new parked piece.
+- 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
 
 ## parked/ideas/triple-quote — The triple-quote string
 slugs:

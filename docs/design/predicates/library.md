@@ -492,7 +492,7 @@ needs: core/holes/pattern core/holes/count core/patterns/quantifiers
 see: core/diagnostics/nullable-hit core/labels/label-only-group core/labels/paths/call-prefix
 module: ?
 defined: language
-- A rewrite: x goes into the hole of the loop template, like any hole. Its first path has a plain search's hits, leftmost and non-overlapping, along PCRE's own parse. `min = n` means at least n hits, for any n; there is no `max`.
+- A rewrite: x goes into the hole of the loop template, like any hole. Its first path has a plain search's hits, leftmost and non-overlapping, along PCRE's own parse. `min := n` means at least n hits, for any n; there is no `max`.
 - A condition inside x after its group reads that hit's own labels; one BEFORE the group reads the previous hit's value (it carries). Writing the condition after the label gives the plain search's hits.
 - The hits are re-split whenever a condition rejects: `occurrences(/(?<n>\d+)/ & (n: <100))` on `1234` HOLDS with the hits `12`, `34` (a read inside the argument beside its own group travels with the template: legal, the manager's reading (c) of argument-default, run).
 - A nullable argument draws a warning. Its hits (a reading of the ruled premise): the plain search's hits up to and including the first empty hit, which ends the loop; the first `min` hits are always taken and may be empty (`occurrences(/\d*/)` on `1a`: [`1`@0, ``@1]).
@@ -994,7 +994,7 @@ defined: native (compile-time tools over spelled arrays; no expression of the la
 - `where(p, X)` selects the entries of a spelled array X by a compile-time structural property p, the selecting
   twin of `each` (not a filter role); `where_group(p, X)` does the same over the map interface.
 - `each_group` zips by label; `where`, `where_group` and `each_group` return an rx (an array in group order).
-- An ordinal is passed by name (`ordinal = "i"`, starting at `start =`, default 1).
+- An ordinal is passed by name (`ordinal := "i"`, starting at `start := 1`, the default).
 modes: n/a (compile-time tools that build an rx from arrays)
 
 ### sort, unique   [lib/structural/sort]   under-construction 2026-12-01

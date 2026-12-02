@@ -190,7 +190,7 @@ Source: the ideas file item 25 (its whole text in the details entry).
   parked/ideas/declared-labels. What stays parked: whether a collision left is worth a rule.
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
   binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
-  name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `(=) :=
+  name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
   import(..)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
@@ -419,7 +419,7 @@ modes: n/a (parked: not in the language)
 
 ### A selection of an array's settings by position   [parked/ideas/select-by-position]   parked 2026-11-25
 A form that picks some of a label's settings by their position (the conditions on different sets of groups) before a group question asks over them.
-Trigger: adapting a library's labels from the user's side, as for export-two-labels; or a program the index `h[k]` cannot write.
+Trigger: adapting a library's labels from the user's side, as for export-two-labels; or a program the index `@h[k]` cannot write.
 Source: the record, the owner's IDEA on arrays (2026-11-25), parked by the manager with array-argument.
 see: core/labels/labels-vs-captures/array-vs-passes core/modules/map/access
 modes: n/a (parked: not in the language)
