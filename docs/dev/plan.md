@@ -92,7 +92,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
   status (2026-12-02): U1 LANDED 8c40e11ae (gfu1 + gfu1fix + rider; reviews r143, r145: 0 byte moved; F3 stripped the U2/U4 rows nothing reached, re-added by those units); U3 waits on the 6.2 re-count ([DFA-MIN-FAST] landed)
-  waits: owner — compare-means, vm-fallback-regex-text (the design marks each REQ-OPEN until answered)
   next: U2, then U3; U8's brief applies case-free-class-mark (P-69: own only if the flag changes the set; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`) and paren-caret-mark (P-70: `(?^)` = `(?-i)`)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
