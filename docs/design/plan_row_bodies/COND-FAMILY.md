@@ -14772,3 +14772,12 @@ shadow any name, the inner one winning (ordinary scoping); the documents' exampl
 strings (`capture("year")`), the one sentence calling a parameter name a string fixed; (7) braces and the underscore:
 ruled separately (brace-count-underscore). His words, verbatim: "Adopt the set"
 Class: RULING (every line).
+
+### 2026-12-01 MANAGER — correction: a loop that can match empty keeps the label's last setting (libpcre2)
+tags: core/conditions/form/optional-entry
+The printed line "A loop that can match empty" and its bullet said PCRE's trailing empty pass leaves the label unset,
+claimed as run through libpcre2. Lane predrespell1201 refuted it (libpcre2 10.46, its R1LOOP check) and the manager
+re-ran it by ctypes: `(?:(?<h>\d)?)*x` on `7x` gives h=(0,1), on `73x` h=(1,2). Folded (tip d66c6afd6): the label keeps
+its last setting; `(h ?: <5)`: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL
+`7x 3x x` [`x`@1, `3x`@3, `x`@6]. Class: CORRECTION of a false fact about PCRE (the piece's premise is PCRE's
+behaviour); no ruling moves. Told to the owner.

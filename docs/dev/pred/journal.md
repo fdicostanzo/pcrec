@@ -1639,3 +1639,7 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   owner question is now answered. Launched predrespell1201 (opus; worktree cut at 9fb6eec59): predfold1201's P2
   respell + P3 r138 folds and syntax summary, all of today's syntax/naming rulings. Watcher armed. Next: on delivery,
   merge, ask main for a review number, critic round on the fold, deliver.
+- 2026-12-01 predrespell1201 delivered P2 + P3 (tip d66c6afd6; merged f963d383b; lints green): respell 774 lines +
+  hand folds, census 0 unexplained, syntax summary (8 exceptions), r138 FOLD items, 6 answers moved, the empty-loop
+  line corrected to libpcre2 (record correction entry). Predecessor chain red (predfold1125 reads `else = //`),
+  declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
