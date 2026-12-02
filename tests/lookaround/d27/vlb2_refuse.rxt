@@ -693,10 +693,11 @@ perr
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
 # pcre2-only
+# r146 ruling: @6, extract §2 'at the lookbehind's own offset'
 pattern (${v})(?<=\1)x
 features all
 perr
-# tag shape=var, offset=5
+# tag shape=var, offset=6
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -711,10 +712,11 @@ perr
 # R-var-callout
 # libpcre2 10.46 ACCEPTS this pattern (lb 3); pcrec refuses by the promise
 # pcre2-only
+# r146 ruling: @6, extract §2 'at the lookbehind's own offset'
 pattern (${v})(?<=(?1))x
 features all
 perr
-# tag shape=var, offset=5
+# tag shape=var, offset=6
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-var-callout
@@ -873,10 +875,11 @@ perr
 # R-first-fault-offset
 # libpcre2 10.46: err 125 @11 (length of lookbehind assertion is not limited)
 # pcre2-only
+# r146 ruling: shape not promised (extract §2's last paragraph, §6); offset kept, pcrec's shape recorded
 pattern (?<=\1b+)(c(?<=\1))x
 features all
 perr
-# tag shape=unbounded, offset=11
+# tag shape=contains, offset=11
 # oracle pcre2/10.46
 
 # R-first-fault-offset
@@ -918,10 +921,11 @@ perr
 # R-first-fault-offset -- 5.5: libpcre2 accepts and answers wrongly; pcrec refuses at the inner lookbehind
 # libpcre2 10.46 ACCEPTS this pattern (lb 1); pcrec refuses by the promise
 # pcre2-only
+# r146 ruling: @20, extract §5 class 5 'at the inner lookbehind's offset'
 pattern (?<=a(?(DEFINE)(?<g>(?<=b+))))x(?&g)
 features all
 perr
-# tag shape=unbounded, offset=0
+# tag shape=unbounded, offset=20
 # oracle none libpcre2 accepts; refusal is pcrec-specific per extract
 
 # R-first-fault-offset -- cycle through a group holding a nested lookbehind (the inner)
@@ -945,27 +949,30 @@ perr
 # R-first-fault-offset -- a reference to a group that does not exist: the reference error, not a lookbehind refusal (libpcre2 err 115)
 # libpcre2 10.46: err 115 @8 (reference to non-existent subpattern)
 # pcre2-only
+# r146 ruling: pcrec's reference error at the escape (@7; libpcre2 err 115 @8), extract §2, pattern_language.md §7.3¶3
 pattern (a)(?<=\2)x
 features all
 perr
-# tag shape=refnum, offset=8
+# tag shape=refnum, offset=7
 # oracle pcre2/10.46
 
 # R-first-fault-offset
 # libpcre2 10.46: err 115 @11 (reference to non-existent subpattern)
 # pcre2-only
+# r146 ruling: pcrec's reference error at the escape (@7; libpcre2 err 115 @11), extract §2, pattern_language.md §7.3¶3
 pattern (a)(?<=\g{3})x
 features all
 perr
-# tag shape=refnum, offset=11
+# tag shape=refnum, offset=7
 # oracle pcre2/10.46
 
 # R-first-fault-offset -- unknown group name
 # libpcre2 10.46: err 115 @7 (reference to non-existent subpattern)
 # pcre2-only
+# r146 ruling: pcrec's reference error at the escape (@4; libpcre2 err 115 @7), extract §2, pattern_language.md §7.3¶3
 pattern (?<=\k<nope>)x
 features all
 perr
-# tag shape=refnum, offset=7
+# tag shape=refnum, offset=4
 # oracle pcre2/10.46
 
