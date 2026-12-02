@@ -1654,3 +1654,6 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - 2026-12-01 predfix141 delivered (tip 48a9c89ea; merged; lints green; model 10/0, plants 10/10; blocks 8/8): r141
   filed; C1 label answers restored (R1LOOP141 per-pass marker); C24 chain retired. default-equals settled by
   one-equals (`:=`), my call, recorded. Asking tuple-brackets next.
+- 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
+  default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
+  main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.
