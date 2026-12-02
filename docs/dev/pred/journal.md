@@ -1657,3 +1657,8 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
   default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
   main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.
+- 2026-12-01 predfold1202 merged (12/0; braces-vs-tuples and the (\w)\1 alternation SUPPORTED by run); I respelled the
+  last three building_blocks cells + blocks.tsv (blocks_check byte-identical; model re-run identical). Delivered the
+  whole 12-01 fold to main as P-77 (tip 4c88e9715 with the notice) + SendMessage; three r141 lessons proposed as skill
+  edits. Slip: a SendMessage to the stopped predfold1202 RESUMED it; stopped again at once (lesson: never message a
+  stopped lane; the reply belongs in the journal).
