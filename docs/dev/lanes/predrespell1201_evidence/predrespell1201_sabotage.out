@@ -1,0 +1,49 @@
+== plant s1
+FAIL P2RUN1201R: 10 rows; not as printed: [('The ampersand is text', 'The ampersand is text: WHOLE `x&y` FAILS, `ab` FAILS / SEARCHED `1 ab&cd x&y` `ab&cd`@2 / FIND-ALL `1 ab&cd x&y` [`ab&cd`@2, `x&y`
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+PASS CENSUS1201: census.py exit 0
+predrespell1201_model: 5 checks, 1 failed (P2RUN1201R)
+exit 1
+== plant s2
+PASS P2RUN1201R: 10 rows; not as printed: none
+FAIL R1LOOP: refuted and undeclared
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+PASS CENSUS1201: census.py exit 0
+predrespell1201_model: 5 checks, 1 failed (R1LOOP)
+exit 1
+== plant s3
+PASS P2RUN1201R: 10 rows; not as printed: none
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+FAIL ANSWERS1201: declared {'RESPELL': 11, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared [('core.md', 'NEW', 'A group question on `$0`: modes: a compile error')]; stale none
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+PASS CENSUS1201: census.py exit 0
+predrespell1201_model: 5 checks, 1 failed (ANSWERS1201)
+exit 1
+== plant s4
+PASS P2RUN1201R: 10 rows; not as printed: none
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+FAIL NAMEGRID1201: 11 spellings x 3 occurrences; undecided [('@h[2]', 'none', ['past']), ('@h[2]', 'one', ['past'])]
+PASS CENSUS1201: census.py exit 0
+predrespell1201_model: 5 checks, 1 failed (NAMEGRID1201)
+exit 1
+== plant s5
+PASS P2RUN1201R: 10 rows; not as printed: none
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+FAIL CENSUS1201: census.py exit 1
+predrespell1201_model: 5 checks, 1 failed (CENSUS1201)
+exit 1
+== plant s6 (READDUMP of the full run)
+PASS P2RUN1201R: 10 rows; not as printed: none
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+PASS CENSUS1201: census.py exit 0
+FAIL SUCCESSOR1201R: 1 reds, 0 declared; undeclared 1, stale 0
+predrespell1201_model: 6 checks, 1 failed (SUCCESSOR1201R)
+exit 1

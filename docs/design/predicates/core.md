@@ -3002,7 +3002,7 @@ see: core/spellings/placeholders
   spellings review). A DECLARED default is this piece; leaving out a symbol with none waits (label-variables).
 Passed by name: WHOLE `5` HOLDS, `55` FAILS, `7` FAILS / SEARCHED `7 5` `5`@2 / FIND-ALL `5 7 56 15` [`5`@0, `5`@4, `5`@8] (`A2(l := ->x) & (x: 5)`, A2(->l := _) := `/(?<:${l}>\d+)/`)
 Left out, the default `_`: WHOLE `5` HOLDS, `55` HOLDS, `x` FAILS / SEARCHED `x5` `5`@1 / FIND-ALL `5 7` [`5`@0, `7`@2] (`A2()`, A2(->l := _) := `/(?<:${l}>\d+)/`)
-A default naming a label: modes: a compile error (`A2() & (ts: 5)`, A2(l := ->ts := `/(?<:${l}>\d+)/`: for now the head default is `_` only).
+A default naming a label: modes: a compile error (`A2() & (ts: 5)`, A2(l := ->ts) := `/(?<:${l}>\d+)/`: for now the head default is `_` only).
 
 ### One mark, one kind   [core/operators/bindings/label-kinds]   ruled 2026-12-01
 The symbol mark `->` is the setting kind only: a call names one new label; a body reading a symbol it never sets is a compile error at its definition; a reference is declared `<-date`.

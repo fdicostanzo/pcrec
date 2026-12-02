@@ -1,0 +1,62 @@
+== P2RUN1201R: the lane's new or changed example lines, run
+   ok   The ampersand is text        /[a-z]+&[a-z]+/: `&` a PCRE literal
+   ok   The trailing flags           /abc/i as (?i)abc
+   ok   The unspecified maximum      rx.digit{3,_} as \d{3,}
+   ok   Its labels through a label   [p = ^/(?<d>\d)/] ... /\d\d/ & (p.d: <5): the lookahead digit is the first
+   ok   The label over `|`           [x = /a/ | /b/] & (x: "b"): x is the alternation's text
+   ok   One alternative labelled     ab.l set only by alternative 1 (\d\d); alternative 2 leaves ab.l absent: the test fails
+   ok   An exact count               E(rx.digit, _) = /(?:\d){_}/ = {0,}
+   ok   An element with no label     {a = /x/, /y/}: the alternation of the elements
+   ok   The width unspecified        padded_to(rx.digit, _) as /\d|0*\d/
+   ok   With a step                  /\d+/ & range(2, 10, 2): the text one of 2 4 6 8 10
+PASS P2RUN1201R: 10 rows; not as printed: none
+== R1LOOP: "A loop that can match empty" through libpcre2
+   libpcre2 10.46 2025-08-27 ?:: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS / SEARCHED `7x 3x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `3x`@3, `x`@6]
+   libpcre2 10.46 2025-08-27 :: with `:` WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS, `73x` HOLDS
+   the printed line DIFFERS FROM libpcre2; the refutation DECLARED with these answers in answers_decl.tsv
+PASS R1LOOP: refuted, declared (reported, not folded: rulings-file R1)
+== ANSWERS1201: every answer that moved, declared
+PASS ANSWERS1201: declared {'RESPELL': 12, 'RENAMED': 2, 'REMOVED': 6, 'MOVED': 3}; undeclared none; stale none
+== NAMEGRID1201: spelling x occurrences x read kind
+   (h: <5)   condition none on `x`: FAILS                        by cond,absent
+   (h: <5)   condition one  on `3,x`: HOLDS                        by cond
+   (h: <5)   condition two  on `3,7,x`: FAILS                        by cond
+   ($1: <5)  condition none on `x`: FAILS                        by cond,num,absent
+   ($1: <5)  condition one  on `3,x`: HOLDS                        by cond,num
+   ($1: <5)  condition two  on `3,7,x`: FAILS                        by cond,num
+   $h        text      none on `x`: absent                       by text,absent
+   $h        text      one  on `3,x`: '3'                          by text
+   $h        text      two  on `3,7,x`: '7'                          by text
+   $1        text      none on `x`: absent                       by text,num,absent
+   $1        text      one  on `3,x`: '3'                          by text,num
+   $1        text      two  on `3,7,x`: '7'                          by text,num
+   @h        array     none on `x`: []                           by array
+   @h        array     one  on `3,x`: ['3']                        by array
+   @h        array     two  on `3,7,x`: ['3', '7']                   by array
+   @1        array     none on `x`: []                           by array,num
+   @1        array     one  on `3,x`: ['3']                        by array,num
+   @1        array     two  on `3,7,x`: ['3', '7']                   by array,num
+   @h[2]     index     none on `x`: absent                       by index1,past
+   @h[2]     index     one  on `3,x`: absent                       by index1,past
+   @h[2]     index     two  on `3,7,x`: '7'                          by index1
+   (1: <5)   condition none on `x`: compile error naming `$1`    by bare
+   (1: <5)   condition one  on `3,x`: compile error naming `$1`    by bare
+   (1: <5)   condition two  on `3,7,x`: compile error naming `$1`    by bare
+   $0        text      none on `x`: 'x'                          by zero
+   $0        text      one  on `3,x`: '3,x'                        by zero
+   $0        text      two  on `3,7,x`: '3,7,x'                      by zero
+   @0        array     none on `x`: compile error                by zeroarr
+   @0        array     one  on `3,x`: compile error                by zeroarr
+   @0        array     two  on `3,7,x`: compile error                by zeroarr
+   @0[1]     index     none on `x`: compile error                by zeroarr
+   @0[1]     index     one  on `3,x`: compile error                by zeroarr
+   @0[1]     index     two  on `3,7,x`: compile error                by zeroarr
+PASS NAMEGRID1201: 11 spellings x 3 occurrences; undecided none
+== CENSUS1201: the old-spelling census
+   census: base remaining {'HIS': 1, 'OLD-NAMED': 8, 'QUOTE': 24}; details files not respelled (the reasoning record); every remaining base occurrence classed
+PASS CENSUS1201: census.py exit 0
+== SUCCESSOR1201R: predfold1201 in full (it re-runs predfix116, predfold1132 and the 28 before it)
+   predfold1201  last line: predfold1201_model: 4 checks, 1 failed (SUCCESSOR1201)
+   red: FAIL SUCCESSOR1201: a traceback is never declarable  [declared]
+PASS SUCCESSOR1201R: 1 reds, 1 declared; undeclared 0, stale 0
+predrespell1201_model: 6 checks, 0 failed
