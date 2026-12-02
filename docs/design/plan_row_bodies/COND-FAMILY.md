@@ -15182,3 +15182,12 @@ the grammar": the manager's reading of the phrase); the dropped-dot slip is a kn
 problematic. Supersedes ellipsis-sequence's `...` (2026-12-01). The manager's readings, to test at the fold: `...`
 becomes a compile error naming `..` (as `..` was, naming `...`); a run of three or more colons is reserved (a compile
 error) for a stronger verb.
+
+### 2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)
+tags: parked/ideas/atomic core/patterns/atomic
+His question, verbatim: "for your "history A :: B" did you mean we were discussing it as atomic?" Answered: no. On
+2026-11-17 he set `A :: B` APART from atomic ("Atomic as used by say atomic() would provide pcre behavior. We might
+have other forms like A :: B ... don't go back into A"); the line "`A :: B` as described is `(?>A)B`" in that entry is
+the MANAGER'S equation, not his words. It is CORRECTED: within one attempt the two agree, but `(?>A)B` lets the search
+start again at a later position inside A's text (the possessive row of the no-go-back runs: `x`@2 inside `a7x`), while
+the ruled `::` (no-go-back, PCRE's (*SKIP)) resumes after it. `::` is never to be read as atomic.
