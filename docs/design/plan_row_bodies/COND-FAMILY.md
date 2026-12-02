@@ -14824,3 +14824,16 @@ agree a the comma is the tuple. which is interesting. {a,b,c} is a tuple in curl
 Class: RULING (a). His follow-up ("{a,b,c} is a tuple in curly brackets") is a QUESTION: answered by the manager (next
 entry or reply): inside braces the comma separates ARRAY entries, not tuple parts (one-labelled-alternation: `{}` the
 array/map constructor); run: `(h: {9, 10})` holds on `9:05`, `((h, m): {(9, 30), (10, 15)})` does not.
+
+### 2026-12-01 OWNER — OBSERVATION on vm-switch-in-set-one: "needs the VM" is not a feature list (`/(\w)\1/` is `aa|bb|...`)
+tags: core/principles/all-dfa lib/builtin/options/restrictions
+Asked: vm-switch-in-set-one ((a) the switch in set 1 refusing "on" until the VM unit; (b) the VM engine into set 1;
+(c) no switch in set 1; and confirm the default "VM not allowed"); its example said `/(\w)\1/` needs the VM. His words,
+verbatim: "/(\w)\1/: but thats the trick. this doesn't need a vm. it could be aa|bb|cc|etc. thats why its tricky to
+just list features". Class: OBSERVATION (a correction of the manager's example; the question stays open). The manager's
+answer: agreed, and it is his clarification "restrictions are on what is WRITTEN" ("whether the feature cannot be turned
+into dfa at all or it costs too many states"): needing the VM is the compiler's verdict on the written program in its
+mode, never a feature list. Run (python3 -I re, ASCII): `(\w)\1` and the 63-way alternation of doubled `\w` letters
+agree on every 2-character printable subject (0 differ); `aa bb cd ee`: SEARCHED (0,2) both, FIND-ALL (0,2),(3,5),(9,11)
+both. Under Unicode `\w` has 142940 members (python's `\w`; PCRE's UCP set differs, not run): the same pattern is a
+size-policy question there. A pattern that truly cannot be a DFA: `(\w+)\1` (the copy language).
