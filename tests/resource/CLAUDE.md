@@ -8,7 +8,7 @@ could see.
 
 ## Files
 
-- **run_resource_tests.sh** — the [M4.7b] K7 pin, now SEVEN sections (this list itself was stale — missing 1b — until [SIZECAP-CPU] below; 1c is [K67]'s): 0. **[REVW.U** ...
+- **run_resource_tests.sh** — the [M4.7b] K7 pin, now EIGHT sections (this list itself was stale — missing 1b — until [SIZECAP-CPU] below; 1c is [K67]'s; 1d is [VLOOKBEHIND] stage 2's two compile-time growth witnesses, review r146, budget `VLBGROW_CPU` default 1 s): 0. **[REVW.U** ...
 
 ## Env
 

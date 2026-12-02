@@ -2067,7 +2067,25 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
  * cheap and read only by emission, and splitting them would be a second
  * list of what a compile checks. Captures stay OFF on this route (the count
  * is the parser's either way, and `pcrec_bref_resolve` keeps every `A_CAP` a
- * reference or call names). */
+ * reference or call names).
+ *
+ * IT STOPS EARLY, BEFORE `pcrec_callgraph_build`, WHEN NO LOOKBEHIND IS
+ * DEFERRED (r146 COMPLEXITY-4: the call graph's n x n arrays made a
+ * lookbehind-free `--count-groups` quadratic in its call targets, 0.3 s at
+ * 6,000). THE PROOF THAT THE EARLY STOP LOSES NO REFUSAL, by grep of every
+ * non-internal `pcrec_ctx_fail` in the passes it skips (src/opt, src/facts,
+ * src/ir; r146 vlbfix report): the route's inputs are FIXED — default
+ * options (engine auto, no flag bits), the byte encoding, no `.rxt`
+ * definitions, no compose or derive hook — and under them
+ *   - `pcrec_callgraph_build` refuses only a DELIVERING call, which names an
+ *     `.rxt` definition (`(?&=n)` naming a group is refused at parse);
+ *   - `pcrec_select_engine` refuses only an engine override, a prefilter
+ *     flag, or the `island` row, whose context set exceeds the encoding's
+ *     one-byte range (impossible under `byte`);
+ *   - the facts seal, possessify, revdet and mrl raise internal errors only;
+ *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
+ * A pass added between parse and `pcrec_postresolve` that can refuse a
+ * pattern under these inputs moves this stop or its condition. */
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
@@ -2957,9 +2975,22 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * callee REGION from the stale subtree and the LEXICAL occurrence from the
          * new one: two programs for one group.
          *
-         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION, and a call-free
-         * pattern returns from it having allocated one array and walked the tree
-         * once — `cx.callgraph` stays NULL and nothing downstream changes. */
+         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION. A pattern with
+         * no call and no deferred lookbehind returns from it having walked the
+         * tree once — `cx.callgraph` and `cx.grouptab` stay NULL and nothing
+         * downstream changes. A call-free pattern WITH a deferred lookbehind
+         * (`(a)(?<=\1)x`) gets the group table and no call graph
+         * ([VLOOKBEHIND] stage 2). */
+        /* THE DESCRIBE STOP, EARLY (r146 COMPLEXITY-4, header): with no
+         * deferred lookbehind, no pass from here to `pcrec_postresolve` can
+         * refuse a pattern on the describe route, so the route stops before
+         * the call graph's quadratic arrays (K164) instead of after them. */
+        if (describe_ncap && !pcrec_lookaround_any_pending(root)) {
+            *describe_ncap = (int)cx.ncap;
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return 0;
+        }
         pcrec_callgraph_build(&cx, root);
 
         /* [PATFACTS] THE E1 SEAL: the structural facts (the kind mask,
@@ -3916,7 +3947,9 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
  * §18.1's "constructs pcrec refuses terminate the compile, so their count
  * contribution never matters". Before stage 2 this entry ran the parse alone,
  * so a refusal only postresolve raises (a lookbehind whose width reads a call)
- * printed a count; one driver, one `setjmp`, closes that hole.
+ * printed a count; one driver, one `setjmp`, closes that hole. With no
+ * deferred lookbehind the route stops before the call graph (the driver's
+ * header has the proof), so its cost is the parse's, linear.
  *
  * THE GATE IS HANDED OVER, never read from the process global ([REL-1.11]):
  * `features` is the caller's resolved spec (the CLI passes its
