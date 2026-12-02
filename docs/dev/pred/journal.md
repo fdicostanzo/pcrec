@@ -1662,3 +1662,5 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   whole 12-01 fold to main as P-77 (tip 4c88e9715 with the notice) + SendMessage; three r141 lessons proposed as skill
   edits. Slip: a SendMessage to the stopped predfold1202 RESUMED it; stopped again at once (lesson: never message a
   stopped lane; the reply belongs in the journal).
+- 2026-12-01 main merged P-77 at e662c54bd; my branch brought up to date with main. The four 12-01 worktrees will be pruned
+  at main's next sweep; the r141 skill edits are queued in main's skill-edit lane.
