@@ -182,6 +182,21 @@ so). No EXPECTED value was changed.
     and per-block `oracle` lines, which the corpus has never carried (verify_rxt.py reads
     bodies only; the keyword census reads them as collisions). Demoted to `# ` comments;
     no expectation changed. Census pins re-derived from this run.
+  - test-rxtsource C1 (leg A != leg B): the 7 vlbd27 `pattern-esc "...\xc3\xa9..."` lines,
+    the corpus's first `pattern-esc` with bytes >= 0x80. `run.sh --dump` and
+    `verify_rxt.py --dump` project those bytes as latin-1 characters re-encoded in UTF-8
+    (`Ã©`), while pcrec's `--list-source` gives the bytes (`é`). Raw UTF-8 `pattern` lines
+    agree on all three legs. The 7 lines are rewritten as `pattern` with the same bytes
+    (no expectation changed; harness and verifier green). **FINDING for the manager:** the
+    two `--dump` projections mishandle a `pattern-esc` high byte. It is latent and
+    pre-existing, and not fixed here.
+  - test-startset (vmhat diff): the vlbd27 cell `(a{30000})(?<=\1\1)x` timed out (120 s)
+    on every arm. The diff searches every subject at EVERY startpos, so a subject's cost is
+    quadratic in its length, and the derived variants of the 60,001-byte own subject are
+    120,001 bytes: about half an hour per arm. pcrec is not slow here: 121 searches over
+    the 120,001-byte subject take 1.57 s against libpcre2's 21.96 s. Own subjects over
+    4,096 bytes now run as written without the derived variants, counted in a REACH line
+    (6 subjects). The one block then passes in 2.3 s.
   - test-lookaround: the §1 pin 117 -> 118 (`lookbehind_variable.rxt`'s `(a|bc)(?<=\1)x`
     answers since 0be688409; the extractor's diff against base is that one row).
   - test-startset: the mover manifests re-derived by census_s1.py on the lane build

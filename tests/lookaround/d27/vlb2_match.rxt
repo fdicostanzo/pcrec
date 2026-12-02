@@ -1536,7 +1536,7 @@ ns 3 "baax"
 # P8-utf -- 2-byte capture; lengths in characters
 # libpcre2 lb=2
 # pcre2-only
-pattern-esc "(\xc3\xa9|ab)(?<=\\1)x"
+pattern (é|ab)(?<=\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1551,7 +1551,7 @@ n "\xc3\xa9bx"
 # P8-utf -- 3-byte characters
 # libpcre2 lb=2
 # pcre2-only
-pattern-esc "(\xe6\x97\xa5\xe6\x9c\xac)(?<=\\1)x"
+pattern (日本)(?<=\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1562,7 +1562,7 @@ n "x"
 # P8-utf
 # libpcre2 lb=2
 # pcre2-only
-pattern-esc "(?<=(\xc3\xa9)\\1)x"
+pattern (?<=(é)\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1620,7 +1620,7 @@ gp 2 3 6
 # P8-utf
 # libpcre2 lb=4
 # pcre2-only
-pattern-esc "(\xc3\xa9|\xe6\x97\xa5\xe6\x9c\xac)(?<=\\1\\1)x"
+pattern (é|日本)(?<=\1\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1664,7 +1664,7 @@ gp 1 1 2
 # P8-utf
 # libpcre2 lb=1
 # pcre2-only
-pattern-esc "(?i)(\xc3\xa9)(?<=\\1)x"
+pattern (?i)(é)(?<=\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1678,7 +1678,7 @@ gp 1 2 4
 # P8-utf
 # libpcre2 lb=4
 # pcre2-only
-pattern-esc "(?i)(\xc3\xa9|bc)(?<=\\1\\1)x"
+pattern (?i)(é|bc)(?<=\1\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46
@@ -1725,7 +1725,7 @@ gp 1 2 3
 # P8-utf -- startpos is in bytes (0, 1 and 3 are character boundaries)
 # libpcre2 lb=2
 # pcre2-only
-pattern-esc "(\xc3\xa9)(?<=b\\1)x"
+pattern (é)(?<=b\1)x
 features all
 encoding utf8
 # oracle pcre2/10.46

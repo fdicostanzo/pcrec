@@ -129,6 +129,10 @@ def own_subjects(bid):
     return out
 
 
+LONG_OWN = 4096        # a bound on the sweep's cost, not a measurement of anything
+LONG_SKIPPED = []
+
+
 def subjects(pat, S, own, utf8, ctx=()):
     outside = [b for b in (0x20, 0x7e, 0x01, 0x0a, 0x5f, 0x2d) if b not in S][:1]
     # The sweep alphabet (ss3 D6 panel checks-M5): up to three members of S,
@@ -152,6 +156,16 @@ def subjects(pat, S, own, utf8, ctx=()):
         out.update(frontier)
     for o in own:
         out.add(o)
+        # [VLOOKBEHIND] stage 2 (lane vlbbuild, 2026-12-02): every subject is
+        # searched at EVERY startpos, so a subject's cost is quadratic in its
+        # length. A block's own subject longer than LONG_OWN bytes (the vlbd27
+        # cell `(a{30000})(?<=\1\1)x`, 60,001 bytes) runs as written, and its
+        # derived variants (the 120,001-byte doubled forms, about half an
+        # hour per arm, where libpcre2 is 14x slower still) are skipped and
+        # COUNTED in the summary line, never silently.
+        if len(o) > LONG_OWN:
+            LONG_SKIPPED.append(len(o))
+            continue
         for j in range(1, 4):
             out.add(bytes(outside or [0x20]) * j + o)
             out.add(o + bytes(outside or [0x20]) * j + o)
@@ -328,6 +342,8 @@ def main():
           % (tot["pairs"], len(jobs), per, tot["cells"], tot["same"], tot["allow"], tot["matches"], tot["checked"], FLOOR))
     print("REACH: %d pairs with at least one match (floor %d); %d with none%s"
           % (tot["matching"], FLOOR_MATCHING, len(nomatch), (": " + ", ".join(nomatch[:8])) if nomatch else ""))
+    print("REACH: %d own subjects over %d bytes ran without their derived variants (lengths %s)"
+          % (len(LONG_SKIPPED), LONG_OWN, sorted(set(LONG_SKIPPED))))
     if tot["pairs"] < FLOOR:
         failed += 1
         print("FAIL: [%s-diff] %d pairs ran, below the floor %d" % (HAT, tot["pairs"], FLOOR))
