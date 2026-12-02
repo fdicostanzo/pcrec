@@ -136,11 +136,23 @@ Trigger: the owner's answer to **record-under-not** (predicates_draft.md §R.8 i
 Source: the ideas file item 18 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
-### Atomic: not backtracked into once matched, and its spelling   [parked/ideas/atomic]   parked 2026-11-19
+### Atomic: not backtracked into once matched, and its spelling   [parked/ideas/atomic]   parked 2026-12-02
 A pattern that is not backtracked into once it has matched, and how to spell it.
 see: core/patterns/atomic
 Trigger: "the start of a different discussion" (his words); raise it when the next revision is stable or when he asks.
-It returned with domain-context as a "don't go back" operator, now in the language: the no-go-back point `::`, PCRE's `(*SKIP)` (core/patterns/no-go-back), not atomic. Atomic stays here as it was; `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a run of three or more colons, reserved) are parked with it.
+It returned with domain-context as a "don't go back" operator, now in the language: the no-go-back point `::`, PCRE's `(*SKIP)` (core/patterns/no-go-back), not atomic. Atomic itself is in the language (core/patterns/atomic); the other verbs stay here: `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` and a stronger verb (a run of three or more colons, reserved: the manager's reading), all parked.
+- THE CUT-SCOPE LADDER (critics' general form; PLAN): how much a rejection abandons, weakest first; "longer is
+  stronger" leaves room for colon runs only above `::`, one colon being the condition.
+| rung | abandons | the search goes on at | spelling |
+|---|---|---|---|
+| possessive `x++`, atomic | backtracking into the part | the same attempt, before the part | in the language |
+| `(*THEN)` | the enclosing alternative | its next alternative | none (parked) |
+| `(*PRUNE)` | this start | the next start | none (parked) |
+| `(*SKIP)` | this start and the text before the point | the point | `::` (in the language) |
+| `(*COMMIT)` | the whole search | nowhere: no match | none (parked); a colon run, reserved |
+- In Perl 6 (Raku) the colons are cuts of other rungs: `::` there fails the enclosing alternation, the `(*THEN)`
+  rung, which pcrec spells `::` for `(*SKIP)` (SUSPECTED, from knowledge, not run). Trigger for the ladder: the owner
+  asks for `(*COMMIT)` or `(*PRUNE)` (parked), `(*THEN)` or "fail this alternative"; tell him the Raku difference then.
 Source: the ideas file item 19 (its whole text in the details entry).
 modes: n/a (parked: not in the language)
 
@@ -590,4 +602,14 @@ see: core/conditions/defaults core/conditions/form/optional-entry core/condition
   `4,` and `,9` (run). UNLOCK: the read-in-set refusal (core/conditions/form/optional-edges, the line "A read in the
   set") lifts on the same machinery, the read a present part. TRIGGER: the first program that meets that refusal.
 - `every`'s item-form `?:` line: lib/counting/every.
+modes: n/a (parked: not in the language)
+
+### "Y except inside X": the skip-fail idiom as a library name   [parked/ideas/skip-fail]   parked 2026-12-02
+A library name for "Y except inside X", PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y`, written today as `X :: !^"" | Y`.
+Trigger: a program asking for "not inside quotes" or "not inside comments" (a reading).
+Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), disposed PLAN by the predicate manager (the details entry).
+see: core/patterns/no-go-back core/patterns/lookaround/ahead
+- It needs nothing new: `!^""` never matches, so every X found is skipped whole and Y is tried only outside it (the
+  run: words outside quotes, the details entry). The name (`outside(X, Y)` is a placeholder) and its module are
+  open; it inherits point-scope (core/patterns/no-go-back) once X or Y is an argument.
 modes: n/a (parked: not in the language)

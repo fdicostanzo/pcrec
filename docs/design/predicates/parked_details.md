@@ -480,6 +480,7 @@ rulings:
 - 2026-12-02 (class: MANAGER, his question) "for your "history A :: B" did you mean we were discussing it as atomic?" (record: "2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)"); answered no: the line "`A :: B` as described is `(?>A)B`" was the manager's equation, corrected 2026-12-02, not his words: `::` is never to be read as atomic (core/patterns/no-go-back); cited, no meaning moved
 rejected:
 readings:
+- the cut-scope ladder (possessive and atomic < `(*THEN)` < `(*PRUNE)` < `(*SKIP)`/`::` < `(*COMMIT)`) is PCRE2's documented order of the verbs (review r150 GENFORM-9) — UNTESTED (a table, no run); in Raku `:`/`::`/`:::` are the atom, alternation and rule cuts, his remembered `::` the THEN rung — SUSPECTED (from knowledge, not run).
 evidence:
 history:
 - the ideas file (`docs/design/predicates_future.md`) item 19, "Atomic: a pattern that is not backtracked into once it has matched, and how to spell it", whole:
@@ -515,6 +516,7 @@ history:
   - `(*COMMIT)` after `x`: WHOLE `x` HOLDS / SEARCHED FAILS / FIND-ALL [`3x`@1]
 - 2026-12-02 (lane predfold1202f; record "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence"): the trigger line "It has returned with domain-context, as a "don't go back" operator (his spelling a placeholder); a question to come (the details entry)." became: the no-go-back point is in the language (core/patterns/no-go-back), not atomic; atomic stays parked as it was, with `(*COMMIT)`, `(*PRUNE)` and a stronger verb (a colon run, reserved).
 - 2026-12-02 (lane predfold1202g; record "2026-12-02 MANAGER — `A :: B` of 2026-11-17 was not atomic: my equation corrected (his question)"): citation only; the atomic-regex line keeps its correction mark (docs/dev/lanes/predfold1202g_evidence/predfold1202g_model.py ATOMIC1202G).
+- 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): status date 2026-11-19 to 2026-12-02; "Atomic stays here as it was" became "Atomic itself is in the language; the other verbs stay here" (RULING-5, `(*THEN)` named), the colon run marked the manager's reading (RULING-2); the cut-scope ladder table with its trigger and the Raku difference (GENFORM-9, PLAN).
 
 
 ## parked/ideas/capability-optins — Capability opt-ins declared in the source
@@ -1508,3 +1510,13 @@ history:
 - 2026-12-02 (lane predfold1202c): a new parked piece, from review r142 (docs/dev/reviews/2026-12-02-r142-predfold1202b.md, "General form + unlocks (GENFORM-7)", PROPOSED: PLAN, ruled PLAN as proposed by the predicate manager): the general form, the three facts and the three unlocks with their triggers as the review lists them; parked, not folded into core.md as a rule.
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md GENFORM-2, GENFORM-6, GENFORM-7, RULING-4; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the statement restored to the critics' words ("and with neither D is empty"; the proposed home one statement in core/conditions/defaults, now a bullet); the D-entry sentence and the trigger marked readings; the quote of core/conditions/defaults completed ("at every polarity"); scope ONE label; the four warnings named; the GENFORM-6 trigger cites its rule, its unstated remedy named; the quantifier (Q, D) with the `!` duality and the projection over present parts added as parked forms with unlocks and triggers; the `every` line now points at lib/counting/every (folded by predfold1202d).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md GENFORM-8, GENFORM-9; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the values-of-an-expression unlock's result is (presence, domain) per label, `pcrec.label.unset` listed beside `pcrec.default.unused` (before: "the four warnings on one fact"); the (Q, D) trigger restated as the problem it solves (before: "the first `!` over a joint or a computed value", a program legal today); the `math.*` trigger is the spellings-pass item (before: "the first refusal by ability a real program meets").
+
+## parked/ideas/skip-fail — "Y except inside X": the skip-fail idiom as a library name
+slugs: none
+rulings:
+rejected:
+readings:
+- `X :: !^"" | Y` is PCRE's skip-fail idiom `X(*SKIP)(*FAIL)|Y` and needs nothing new (review r150 GENFORM-1's unlock) — SUPPORTED as run (docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPFAIL150: `/"[^"]*"/ :: !^"" | /\w+/`, as `"[^"]*"(*SKIP)(?!)|\w+`, FIND-ALL `"ab" cd "e" f` [`cd`@5, `f`@12]: words outside quotes, through libpcre2).
+evidence: docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPFAIL150
+history:
+- 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): new parked piece from EXAMPLES-1 + GENFORM-1, disposed "PLAN the skip-fail idiom (\"Y except inside X\") as a parked library candidate with its trigger"; trigger as proposed (a program asking for "not inside quotes/comments").

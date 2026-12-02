@@ -74,11 +74,11 @@ defined: native (it lists an rx's strings; no expression of the language walks a
 - A built-in. PRIORITY ORDER: at each choice point the first alternative first, and for a greedy repeat one more
   copy first (a lazy repeat one fewer); so re-joining the entries reports the match the rx itself reports.
 - A class gives its members lowest to highest ("classes change to lowest to highest unless pcre priority order
-  disagrees"), in the array and in a lift alike: `enumerate(/\d/)` is [`0`, `1`, .., `9`], so `.index` counts
+  disagrees"), in the array and in a lift alike: `enumerate(/\d/)` is [`0`, `1`, …, `9`], so `.index` counts
   from the bottom and `math.add(enumerate(/\d/), 1)` is `math.add(/\d/, 1)` (core/arrays/class-order). Every written class is in
   ascending codepoint order (lib/builtin/enumerate/class-value); a class holding a hole is an alternation of
   classes (core/holes/class).
-- Positions nest in text order, each class ascending: `enumerate(/[ab]\d/)` is [`a0`, `a1`, .., `a9`, `b0`, .., `b9`]
+- Positions nest in text order, each class ascending: `enumerate(/[ab]\d/)` is [`a0`, `a1`, …, `a9`, `b0`, …, `b9`]
   (a reading, run; the letters' order is class-value's, ruled). Equal strings from two paths are one entry (a reading).
 - Its argument is a compile-time set position: an assertion at its edge is the edge-assertion error
   (`enumerate(/(?<=a)[bc]/)`). A BUDGET bounds it: an infinite or over-budget rx is a compile error giving the
@@ -94,7 +94,7 @@ needs: lib/builtin/enumerate
 see: parked/ideas/class-base lib/structural/sort
 module: pcrec
 defined: native (a part of `enumerate`'s order)
-- For digits the codepoint order is the digits' own: `enumerate(/\d/)` is [`0`, .., `9`].
+- For digits the codepoint order is the digits' own: `enumerate(/\d/)` is [`0`, …, `9`].
 - For any other class the same: `enumerate(/[abc]/)` is [`a`, `b`, `c`] and `.index` counts from the bottom (`a` is 1);
   `enumerate(/[\dA-Fa-f]/)` is `0123456789ABCDEFabcdef`, so `A` is 11 and `a` is 17; `[a-cB]` gives `B`, `a`,
   `b`, `c` (run).
@@ -1074,6 +1074,10 @@ defined: ?
   (reordering alternatives, a priority change) and a label's array `@x` at match time (every setting of the name);
   `@` at the call shows the array (his "each operation in a compile-time and a run-time form").
 - The array is its own type: comparing it with one value is not a silent choice of some or every.
+- A pattern given where an array is expected is the array of its TOP-LEVEL alternatives (index-by-kind, his "via its
+  top level alterations"): `sort(/a|ab/, by := "length", order := "desc") :: "c"`; `/(?:a|ab)/` and `/x(?:a|ab)/`
+  are arrays of one; reordering rx-text alternatives renumbers their numbered groups, so a sort over rx text reads
+  its labels by name only (the manager's readings, run).
 
 ## JSON   [lib/json]
 
