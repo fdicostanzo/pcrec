@@ -4014,10 +4014,9 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st);
  * for its class (axis I, below), named by `pcrec_clskit_test_name` -- one
  * expression, never a second reading of the class. */
 static const char *dfa_scan_body_name(Ctx *cx, const Dfa *d, int st);
-/* Is `e` the region axis's FIRST candidate, i.e. did this state take an
- * edge? Spelled once here rather than compared against `&dfa_edges[0]` at
- * three call sites, two of which are above that array's definition. */
-static bool dfa_edge_taken(const DfaEdge *e);
+/* Is `e` the scan-edge candidate, i.e. did this state take an edge? Asked by
+ * NAME (not `&dfa_edges[0]`), at three call sites, two above that array. */
+static bool dfa_edge_taken(Ctx *cx, const DfaEdge *e);
 
 /* ---- [CC-DIFF] STEP 1 (b): THE UNIFORM-TABLE FOLD ------------------------
  *
@@ -5096,7 +5095,7 @@ static const char *scan_edge_of(Ctx *cx, const Dfa *d, const char *so_far)
          * no body to name. Then AXIS I's chosen object's own `c.name` IS the
          * value (D82 rule 2) -- never a second reading of the predicate that
          * chose it. */
-        if (!dfa_edge_taken(dfa_edge_of(cx, d, i))) continue;
+        if (!dfa_edge_taken(cx, dfa_edge_of(cx, d, i))) continue;
         const char *v = dfa_scan_body_name(cx, d, i);
         if (!strcmp(so_far, "none")) so_far = v;
         else if (strcmp(so_far, v)) return "mixed";
@@ -13214,9 +13213,13 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st)
 }
 
 /* Did this state take an edge at all — the edge axis's first candidate,
- * asked once here rather than compared against the array at three sites, two
- * of which sit above it. */
-static bool dfa_edge_taken(const DfaEdge *e) { return e == &dfa_edges[0]; }
+ * asked once here, by the candidate's NAME (not its position: a row prepended
+ * to `dfa_edges` cannot re-aim it), rather than compared against the array at
+ * three sites, two of which sit above it. */
+static bool dfa_edge_taken(Ctx *cx, const DfaEdge *e)
+{
+    return e == DFA_CAND_NAMED(DfaEdge, cx, dfa_edges, "scan-edge");
+}
 
 /* [CHK-2]'s generic walk over axis H. It sits HERE rather than with the
  * other six accessors ~150 lines above because that block is written before
@@ -13493,7 +13496,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * two lists are disjoint by construction and the emitted `if` chains
      * cannot both fire at one state. */
     for (int i = 0; i < d->n && f->nscan < PCREC_MAX_SCAN_EDGES; i++)
-        if (dfa_edge_taken(dfa_edge_of(cx, d, i))) f->scan[f->nscan++] = i;
+        if (dfa_edge_taken(cx, dfa_edge_of(cx, d, i))) f->scan[f->nscan++] = i;
     /* [OPT-EDGE] STEP 1 — THE TWO LAYOUT FACTS THE LOOP RESTS ON ARE CHECKED
      * HERE RATHER THAN ASSUMED, and the check is worth having precisely
      * because it CANNOT share a source with what it checks: both facts are

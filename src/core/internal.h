@@ -2607,10 +2607,10 @@ typedef enum {
      * THIS machine's direction (consumed: a lookbehind forward, a lookahead
      * reverse; upcoming: the other two, the one place direction appears in
      * the NFA, as `sides_of` is for N_CTX), `pol` whether the node holds
-     * when the checker accepts or when it does not. Built only by a
-     * lookaround whose lowering row hosts it as checker components, in a
-     * build whose record says `look = PRODUCT` (`NfaLower`); every other
-     * build holds none. Placed last so no earlier kind's value moves. */
+     * when the checker accepts or when it does not. (U2 later stage:) built
+     * only by a lookaround whose lowering row hosts it as checker components,
+     * in a build whose record says `look = PRODUCT` (`NfaLower`); no writer
+     * exists at stage A, so every build holds none. Placed last so no earlier kind's value moves. */
     N_CHK
 } NKind;
 
@@ -2651,9 +2651,9 @@ typedef struct {
      * every machine today). `side`/`pol`/`chk`: an N_CHK's checker row
      * (`ChkSide`, `ChkPol`, an index into the build's checker list); zero
      * on every other kind. */
-    uint8_t mark;
-    uint8_t side;
-    uint8_t pol;
+    uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
+    uint8_t side;       /* a `ChkSide`, likewise cast */
+    uint8_t pol;        /* a `ChkPol`, likewise cast */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -2699,11 +2699,14 @@ typedef struct {
      * (`NfaLower`), recorded by each build: a construction input the DFA
      * memo keys (src/opt/dfamemo.c), as `erased` is a fact of the build. */
     NfaLook look;
-    /* [GRAPH-FORM] U2 the build's CHECKER LIST length: the `N_CHK` nodes it
-     * lowered (graph_form.md §3.1). Zero on every build that lowers none,
-     * which is every build until the product row is admitted; a non-zero
-     * list makes the DFA build bypass the memo (§3.2 item 6). Reset by each
-     * build. */
+    /* [GRAPH-FORM] U2 the build's CHECKER LIST length: the number of checker
+     * entries it made (graph_form.md §3.1), the ONE definition. A checker's
+     * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
+     * `nchk`; the invariant is `nchk != 0` iff some state is `N_CHK`, which
+     * nothing yet asserts (the first `N_CHK` writer adds the entry-scan
+     * assert, U2b). Zero on every build until the product row is admitted; a
+     * non-zero list makes the DFA build bypass the memo (§3.2 item 6) and the
+     * frontier walk refuse. Reset by each build. */
     int nchk;
 } Nfa;
 
@@ -4490,6 +4493,9 @@ struct Ctx {
      * site reads the `pfwhy` cell. Grown by `fit_record` since B3. */
     const FitCells *const *fit_seq;
     int                  fit_nseq;
+    /* [GRAPH-FORM] U2 the site of the build in progress (set by
+     * `pcrec_build_min_dfa`), read only by `pcrec_build_trace_refused`. */
+    const char          *build_site;
     bool                 dfa_overflowed;
     char                 dfa_overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [LIM-2] N1: true iff THIS overflow is the auto-route work-budget
@@ -8329,7 +8335,8 @@ typedef struct DfaMemo {
     DfaMemoEnt *head;
 } DfaMemo;
 /* [GRAPH-FORM] U2 THE BUILD-SITE TABLE (docs/design/graph_form.md §3.1,
- * r133 BOUNDS-11 (a)): ONE declaration per machine-building call site of
+ * r133 BOUNDS-11 (a)): ONE declaration per `pcrec_build_min_dfa` call site
+ * (the `mark_prio` probe's `pcrec_build_dfa` is driver-local, §3.3) of
  * what the build reads besides its NFA — prune and direction, the STATE CAP
  * the build is charged to, and whether the machine is MANDATORY (an
  * overflow is the artifact's overflow: `--engine=auto` declines to the VM,
@@ -8352,7 +8359,11 @@ extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
     pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
     pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark;
 /* The state cap `site` charges its build to, this compile's override read. */
-int pcrec_build_site_cap(const Ctx *cx, const PcrecBuildSite *site);
+int pcrec_build_site_cap(Ctx *cx, const PcrecBuildSite *site);
+/* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
+ * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
+ * before the exit (an after-call hook never runs). */
+void pcrec_build_trace_refused(const Ctx *cx);
 /* Builds and minimizes `d` over `nfa` rooted at `root` as `site` declares,
  * through the memo. */
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,

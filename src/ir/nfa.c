@@ -1354,8 +1354,8 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         q->tail = o->tail;
         q->dist = o->k == N_ACCEPT ? (uint8_t)d : 0;
         q->mark = o->mark;     /* [GRAPH-FORM] U2 the pair is a copy of its */
-        q->side = o->side;     /* state: a zero-width N_CHK keeps d, its */
-        q->pol = o->pol;       /* class edge its mark */
+        q->side = o->side;     /* state: a class edge keeps its mark (an N_CHK */
+        q->pol = o->pol;       /* never reaches here: LOUD above) */
         q->chk = o->chk;
         q->t1 = t1;
         q->t2 = t2;

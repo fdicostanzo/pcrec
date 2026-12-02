@@ -18,8 +18,7 @@
  *
  * THE KEY (entry_matches), and a new input must join it. `pcrec_build_dfa`
  * (src/ir/dfa.c) reads the NFA's states and count (an N_CLASS's case `mark`
- * among their fields), the NFA build's lowering record (`Nfa.look`, the
- * [GRAPH-FORM] U2 member), its six parameters, and
+ * among their fields), its six parameters, and
  * four option fields: `encoding` (the context-set contributors), `engine` and
  * the two element budgets (`intern`'s refusals). It reads `subset_elems` as a
  * running budget, so the PRIOR value is keyed too: an identical machine
@@ -29,6 +28,12 @@
  * either file that this key does not name is a stale-memo miscompile, which
  * the identity gates (scripts/emit_sweep.py, scripts/cls_identity.py) are
  * what would see.
+ *
+ * `Nfa.look` (the [GRAPH-FORM] U2 build record's member) is keyed too but NOT
+ * read by `pcrec_build_dfa`: it reaches a machine only through `N_CHK`
+ * content, and such a build bypasses the memo, so it is a DEFENSIVE TAG (a
+ * later reader of `look` cannot go stale). Cost: two attempts with different
+ * records over one checker-free NFA miss where BASE hit (time only).
  *
  * THE VALUE is the minimized machine plus the `subset_elems` it charged, and
  * only a CLEAN build is stored: an optional machine that overflowed records
@@ -74,7 +79,7 @@ const PcrecBuildSite pcrec_bs_landmark =      /* lmwalk_build, Job.lmdfa */
  * raise-only per-compile override where the cap has one ([LIM-2] N1),
  * clamped rather than truncated: a caller who raised it past INT_MAX asked
  * for "as large as this parameter can express", not for wraparound. */
-int pcrec_build_site_cap(const Ctx *cx, const PcrecBuildSite *site)
+int pcrec_build_site_cap(Ctx *cx, const PcrecBuildSite *site)
 {
     switch (site->cap) {
     case BUILD_CAP_TABLE:    return PCREC_MAX_DFA_STATES_TABLE;
@@ -86,7 +91,8 @@ int pcrec_build_site_cap(const Ctx *cx, const PcrecBuildSite *site)
         return v > (unsigned long long)INT_MAX ? INT_MAX : (int)v;
     }
     }
-    return PCREC_MAX_DFA_STATES_TABLE;
+    pcrec_ctx_fail(cx, 0, "internal error: build site `%s` names an unknown cap",
+                   site->name);
 }
 
 struct DfaMemoEnt {
@@ -181,10 +187,24 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
  * elements it charged to the subset counter (which BOTH element budgets
  * read, the auto route's first), the minimized count, and whether the memo
  * answered. The count pins of §3.11 read it. */
+static bool trace_on(void)
+{
+    const char *e = getenv("PCREC_DFA_BUILD_TRACE");
+    return e && strcmp(e, "0") != 0;     /* `=0` disables, like unset */
+}
+
+/* A mandatory overflow's line: the build never returns, so the refusal
+ * record calls this before `pcrec_ctx_fail`. */
+void pcrec_build_trace_refused(const Ctx *cx)
+{
+    if (!trace_on() || !cx->build_site) return;
+    fprintf(stderr, "DFABUILD\tsite=%s\trefused\n", cx->build_site);
+}
+
 static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
                         int built_n, long long charged, bool hit)
 {
-    if (!getenv("PCREC_DFA_BUILD_TRACE")) return;
+    if (!trace_on()) return;
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
             "minimized=%d\t%s\n", site->name, built_n, charged,
             d->overflowed ? -1 : d->n,
@@ -207,7 +227,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * instead of risking a restore into freed storage. Keying and copying
      * those by content is the change that would earn the memo back. */
     /* [GRAPH-FORM] U2 A CHECKER-BEARING machine bypasses it too, for the
-     * island's reason (graph_form.md §3.2 item 6): its payload table, `gchk`
+     * island's reason (graph_form.md §3.2 item 6; no build is checker-bearing
+     * at stage A, U2 later stage): its payload table, `gchk`
      * tuples and construction-local checkers live in the attempt's arena, so
      * a restore into a later attempt would point at freed storage. It pays
      * the rebuild on a retry ladder; content-keyed deep copy is the later
@@ -226,7 +247,9 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     }
 
     const long long before = cx->subset_elems;
+    cx->build_site = site->name;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, root, optional);
+    cx->build_site = NULL;
     const int built_n = d->n;
     if (d->overflowed) {         /* not minimized, and not memoized */
         build_trace(cx, site, d, built_n, cx->subset_elems - before, false);

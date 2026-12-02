@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # S3728 ([GRAPH-FORM] U2 stage A, lane gfu2; docs/design/graph_form.md §3.6, r129 A5) -- the rev-end form W's by-name AXIS D lookup names the wrong candidate (`seeded` for `constant`)
-# Detector: tests/endmark/b3_rows.rxt (endmark arm): a form-W walk whose reverse form is the `seeded` initializer reads a seed table form W never emits.
+# Detector: the harness's `-Werror` (r147 S3728-WERROR): the plant moves no answer (16 cells AGREE); the emitted form-W walk then carries an unused `rx_reverse_seed_state` seed table, which fails the harness's compile under `-Werror`. No structural check reads form W's seed text yet (run_b3_checks.sh G4 compares forward and anchored tables only; extending it to reverse seed tables is PLAN, U2e).
 # Reach: `\B$` takes form one-seed (--emit-facts' end_mark), the form-W walk whose reverse form the lookup sets. The row
 # guards the reader graph_form.md §3.6 names: the positional `&dfa_seeds[1]` it replaced would have been re-aimed silently by a
 # prepended `primed` row; the by-name lookup makes that re-aim a one-word edit this plant performs.

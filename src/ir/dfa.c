@@ -253,6 +253,7 @@ static void ctx_decline(Ctx *cx, Dfa *d, const char *what, int limit)
     snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
              "dfa overflowed: >%d %s", limit, what);
     if (d->optional) { d->overflowed = true; return; }
+    pcrec_build_trace_refused(cx);
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %d "
                    "%s on one machine; %s)", limit, what, dfa_way_out(d));
 }
@@ -1514,6 +1515,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
          * `Ctx.dfa_overflowed` does not mean what it says here; it saves and
          * restores that record around the build (src/core/compile.c). */
         if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
+        pcrec_build_trace_refused(cx);
         pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%d states; "
                  "%s)", d->maxstates, dfa_way_out(d));
     }
@@ -1572,6 +1574,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
             snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
                      "dfa overflowed: subset construction exceeds %lld "
                      "elements (N1 auto budget)", max_auto_dfa_elems);
+            pcrec_build_trace_refused(cx);
             pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
                      "(%lld state-set elements; raise with "
                      "--max-auto-dfa-elems, or use --engine=dfa for the "
@@ -1593,6 +1596,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
          * what the construction spends. Building the MANDATORY machines FIRST
          * is what keeps this from refusing a pattern that compiles today. */
         if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
+        pcrec_build_trace_refused(cx);
         pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
                  "construction exceeds %lld state-set elements; "
                  "%s, or raise with --max-subset-elems)",
