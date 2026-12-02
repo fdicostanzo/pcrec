@@ -15123,3 +15123,19 @@ predfix149 merged (r149 filed). My reading in "2026-12-02 OWNER DISCUSSION — n
 value", "`rx := import("rx")` then `export(rx)`", was NOT SUPPORTED as written: `export` takes a selector of NAMES,
 and bare `rx` is the map itself; SUPPORTED as `export("rx")`. WITHDRAWN as written; the re-export spelling for
 namespace-construction is `rx := import("rx")` then `export("rx")`.
+
+### 2026-12-02 OWNER DISCUSSION — domain-context: a "don't go back" operator (the parked verb idea returns)
+tags: core/conditions/form/optional-general parked/ideas/atomic core/patterns/atomic
+His words, verbatim: "domain context: what i am trying to figure out is how would one express this in a way that
+preserves their meaning. a7x searching finding the x is right but not intuitive. i think i'd break it into words where
+the form matched then filter those words which the rx seems to do. the fact that it goes back is the issue and
+reconsiders, which is completely legit rx, is the tricky part here. what would be needed is a don't go back operator
+like atomic. PERL6 i remember discussed such a beast. i think they used colons to denote places the rx could not go
+back like /(?:(?<=a)(?<h>\d))?x/ ::: (h ?: <5)". Class: DISCUSSION (domain-context not answered; "finding the x is
+right" read by the manager as leaning (b), to confirm); IDEA (a no-go-back operator, his `:::` a placeholder). It is
+the parked atomic discussion (parked/ideas/atomic; 2026-11-17 "more akin to (*prune) or similar", the manager's
+reading (*SKIP)), whose trigger includes "when he asks". Run (libpcre2 10.x via ctypes, scratch nogoback_run.py;
+`(h ?: <5)` under (b) written as the conditional `(?(<h>)(?<=[0-4]x)|)`): as written and with possessive `?+`: WHOLE
+`x` holds / SEARCHED `a7x x` `x`@2 / FIND-ALL `a3x a7x x` [`3x`@1, `x`@6, `x`@8] (possessive does not help: the x@2
+is a new START, not a backtrack); `(*SKIP)` after `x`: WHOLE `x` / SEARCHED `x`@4 / FIND-ALL [`3x`@1, `x`@8];
+`(*COMMIT)` after `x`: WHOLE `x` / SEARCHED none / FIND-ALL [`3x`@1].
