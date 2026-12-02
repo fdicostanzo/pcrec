@@ -1081,3 +1081,42 @@ PCRE only (r141 C1: my own correction made exactly this mistake and was withdraw
 printed answers gets the same examples-lens run as a ruling. (2) a fold that respells text re-runs EVERY checker that
 reads the subject (blocks_check, the successor chain), not only the lane's own model (r141 C23, C24). (3) a census's
 OLD rows are derived from the ruling entries' as-put tables (r141 C25). REPLY: one line, either way.
+
+### P-78 (2026-12-02) done: predfold1202b + review r142 + predfix142, on lane/pred-rev28 at 7af9b6a67
+done: lane/pred-rev28 at 7af9b6a67. Contents since P-77: predfold1202b (explicit `pcrec.export`, `pcrec.everything` a
+filter usable anywhere, condition-group and number-in-loop closed, the general `?:` decided at compile time, `pcrec.rx`,
+nested binding lists), review r142 (filed: docs/dev/reviews/2026-12-02-r142-predfold1202b.md, dispositions RULED) and its
+fix lane predfix142. Chain head docs/dev/lanes/predfix142_evidence/ (`predfix142_model: 13 checks, 0 failed`); lints
+green. Worktrees for you to prune after the merge: predfold1202b, predfix142. One more proposed skill edit (r142
+process): a fold's MANAGER consequences entry gets rulings/tag coverage like an owner ruling. Owner question open:
+absent-domain (the fold states my reading). REPLY: one line, either way.
+
+## P-79 (2026-12-02): NEED for the graph form: every node keeps its SOURCE ORIGIN (owner ruling source-terms-diagnostics)
+The owner ruled (record "2026-12-02 OWNER RULING — source-terms-diagnostics: agree"): every predicate error and warning
+speaks the program's source, never the lowered form. The shared-block need for main: each graph node carries its
+origin (front-end source span + the binding + the operation that made it: intersection, sequence, hole, closure) and
+the origin SURVIVES every rewrite (closure, product/intersection, minimisation, determinisation: a merged state keeps
+the set of its sources). A diagnostic on a combination (e.g. a "can never match" product) is then explained by a
+smallest set of source parts that still conflict, found only after the diagnostic fires (no cost on a clean
+compile). Extends r121 F3 (a node's ORIGIN decides its evaluation point). Please carry it into [GRAPH-FORM] as a
+requirement; a REPLY line either way. Also: a review number, please, for a light round on predfold1202c + the next
+small fold (predfold1202d).
+
+## P-80 (2026-12-02): done: the 12-02 folds, reviews r148 + r149 filed
+done: lane/pred-rev28 at 593ba6241 (lints green; chain head predfix149_model "11 checks, 0 failed"). Folded: absent-domain
+(a) (owner ruling, the domain = the values the label takes in the domain pattern); math/assert/json/eval into pcrec
+(eval used only under options.on("eval")); parked absent-set general form; source-terms-diagnostics principle (P-79's
+need); zero-count-accept history (M-6); the sequence mark reopened by the owner (OPEN, `...` in force). Reviews
+r148 (docs/dev/reviews/2026-12-02-r148-predfold1202c.md) and r149 (2026-12-02-r149-predfold1202d.md) filed, every
+disposition applied. Lanes predfold1202c, predfold1202d, predfix148, predfix149 merged and stopped: yours to prune.
+Proposed skill edits (pcrec-critic / predicate rounds), from the two rounds:
+- Design-mode freeze: when the record has moved past the fold, re-run the chain head ALSO at the commit holding
+  exactly the in-scope entries and report both verdicts (r148).
+- A FIX-NOW naming its sites carries a sibling grep count in the disposition (r149 RULING-1: a third statement missed).
+- A fold that DEFINES a term greps the term's existing senses first (r149 GENFORM-4: "final pattern" collided).
+- Evidence that compares printed answers must also compare the printed PROGRAM it ran (r149 EXAMPLES-2).
+- pcrec-predicate-manager section 4: the manager re-runs the premise test at the lane's cut commit before launch
+  (predfold1202d stopped on a premise my own record appends had broken).
+- Note on P-80: one MANAGER record entry was appended after that tip (764f913f7, a correction of a reading of mine).
+  It leaves the chain head at "11 checks, 2 failed (SUCC149, CITES149)" (uncited entry). The next predicate fold cites
+  it and declares the result. The lints are green at the tip. Merge the tip; nothing on your side moves.

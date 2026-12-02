@@ -14950,3 +14950,176 @@ ruled rules): `export("_x")` selects no exportable name, the selector compile er
 no arithmetic is the intersection case (decidable); `math`, `assert`, `json` live in `pcrec` as `rx` does
 (default-imports (a)), folded next. QUEUED for the spellings pass: how an explicit default is written inside a computed
 value (`math.add(...)`).
+
+### 2026-12-02 OWNER RULING — absent-domain: (a), the values the label really takes in the pattern
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Asked (r142 GENFORM-1): under optional-general's "absent parts may be any value their group could match", is the
+domain (a) the values the label holds in some match of the pattern, conditions excluded (the manager's leaning), or
+(b) the group read alone? Example run (python3 -I re, hand translation, scratch absent_domain_run.py):
+`/(?:(?<h>\d)(?<=[5-9]))?x/ & (h ?: <5)`: (b) WHOLE `x` holds; SEARCHED `7x x` `x`@1; FIND-ALL `7x 3x x` [`x`@1,
+`x`@4, `x`@6]; (a) fails / no match / []; `/(?:(?<h>[5-9]))?x/` fails everywhere under both. His words, verbatim:
+"absent domain: set (a). this is part of the functionality we need to build. applying a lookaround over a pattern to
+get the final pattern. ultimately, thats what the intersection operation is." Class: RULING ((a)); OBSERVATION (the
+domain is computed by applying the lookarounds to the pattern, i.e. the intersection operation; building_blocks.md
+already carries it: "the set manipulation" row, D196 addendum 2, lookarounds lowered to intersections). Settles r142
+EXAMPLES-3 by the same rule (the manager's reading): an absent `\d\d` number takes only the values the label holds, so
+`00`..`09` count only as text the label can hold, read by the number-domain sentence.
+
+### 2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`
+tags: core/modules/default-set lib/builtin/eval
+Lane predfold1202c merged (absent-domain cited at both tags; math, assert, json now `pcrec.math`, `pcrec.assert`,
+`pcrec.json`, no printed answer moved; parked/ideas/absent-set added; chain head predfold1202c_model 5 checks, 0 failed).
+SETTLED by the manager (follows from default-imports (a), "nothing is bare except pcrec", as math/assert/json did):
+`eval` lives in `pcrec` too (`pcrec.eval`); folded next. QUEUED with it: r142 GENFORM-7's line in `every`'s piece on
+its item-form `?:` equivalence (PLAN). No owner words.
+
+### 2026-12-02 OWNER (via main, M-5) — a zero count inside a lookbehind's repeat
+tags: core/holes/count core/principles/meaning-not-spelling
+His words to main, verbatim (from docs/dev/pred/from_main.md M-5): "(?<=(?:a{0})*b)x: this might be another predicate
+needed change. I'd discussed with with predicate before and we were going to just a count of zero to mean don't
+include. Is that what this refers to?" Class: DISCUSSION (a question to main). Context: [VLOOKBEHIND] stage 2 now
+refuses `(?<=(?:a{0})*b)x` and its class (lexical boundedness: a maximum of 0 counts as 1; libpcre2 refuses the same,
+err 125). The manager's reading, sent to main: the two agree on what `x{0}` MATCHES (core/holes/count: "the object is
+absent and the rest matches (plain regex)"); the documents say nothing about lookbehind boundedness or the order of
+lowering. Plain regex text is PCRE's ("Plain rx in particular should work like pcre when we can"): refused as libpcre2
+does. A count FILLED BY A HOLE is the predicate's own construct; meaning-not-spelling ("if it is possible") leans to
+lowering `x{0}` away before the check, so the filled program is judged as `(?<=b)x`. Not ruled: to be asked as
+zero-count-lookbehind.
+
+### 2026-12-02 OWNER — zero-count-lookbehind: a question back, and a concern
+tags: core/holes/count core/principles/meaning-not-spelling
+Asked zero-count-lookbehind (a count hole filled with 0 inside a lookbehind's repeat, `/(?<=(?:a{${n}})*b)x/` with
+`n := 0`: judged by meaning, lowered to `(?<=b)x`, or by its text, refused as libpcre2 refuses the written form; the
+manager leaned meaning). His words, verbatim: "zero-count-lookbehind: I don't understand why it sets a width of 1 when
+the count is 0. My concern with approving is the 0 from variable vs 0 written in literal having different behavior".
+Class: DISCUSSION (not a ruling). The manager's answer (from docs/design/vlookbehind.md, main's, ~line 277): the width
+is not 1; the emitted width still counts `{0}` as 0. Only the ALLOWED-OR-REFUSED test counts a maximum of 0 as 1, so
+that pcrec refuses exactly what libpcre2 refuses (libpcre2 refuses `(?<=(?:a+){0}x)y` etc., err 125, its check being on
+the text). The manager withdraws the lean to meaning on his concern; re-asked with the consistent options.
+
+### 2026-12-02 OWNER RULING (on main's side, via M-6) — zero-count-accept: width; zero-count-lookbehind CLOSED by it
+tags: core/holes/count core/principles/meaning-not-spelling
+His words to main, verbatim (docs/dev/pred/from_main.md M-6): "zero-count-accept: a 0 width section on a lookbehind
+means the section disappears effectively from the match? a(?:b){0}c in lookbehind is effectively ac ?", then
+"zero-count-accept: width", then "And let predicate know". Class: RULING (plain regex, main's question). Effect: inside
+a lookbehind a `{0}` section vanishes before the bounded check; `(?<=(?:a{0})*b)x` and `(?<=a(?:b*){0}c)x` are
+accepted, beyond PCRE2 (a stated divergence). For the predicate language: zero-count-lookbehind is CLOSED by it with
+no rule of ours. A count hole filled with 0 gives the same text as a written 0, and that text is now accepted by
+width, so a variable 0 and a literal 0 behave alike (his stated concern of 2026-12-02 met). The manager's reading: no
+predicate document sentence moves; a history line on core/holes/count names the ruling at the next fold.
+
+### 2026-12-02 OWNER — lookarounds at a sequence join (observation); answered from the record
+tags: core/patterns/sequence core/holes/pattern
+His words, verbatim: "We have a sequence operator. If I sequence patterns A and B and they have lookarounds at either
+or both the join ends, those can poke into the other patterns. Those might result in a pattern that can't match."
+Class: OBSERVATION. The manager's answer, from the record (2026-11-17 hole ruling, items 2, 3 and 5, and
+core/patterns/sequence's statement): an edge assertion crosses the join and reads the neighbour, as in the written-out
+regex; the hole and the sequence are one reading; one that can never hold beside its neighbour is the can-never-match
+WARNING, not an error. Runs (python3 -I re, the spliced text): A := `/a(?=b)/`, B := `/c/`, `A ... B` =
+`(?:a(?=b))(?:c)`: WHOLE `ac` False / SEARCHED `xac abc` none / FIND-ALL `ac abc ac` [] (never matches: the warning);
+A := `/\d+/`, B := `/(?<=5)x/`: WHOLE `15x` True / SEARCHED `16x 25x` `25x`@4 / FIND-ALL `15x 16x 5x` [`15x`@0, `5x`@8]
+(a useful cross). The manager's reading: detecting "can never match" is the emptiness of the joined pattern's
+automaton, the same intersection machinery as absent-domain; where a side is not regular (a backreference) the
+compiler may not decide, and a warning that cannot be decided is simply not given.
+
+### 2026-12-02 OWNER — "It's fine" (the join observation); the sequence mark reopened (OPEN, no decision)
+tags: core/patterns/sequence core/spellings/syntax-summary
+His words, verbatim: "It's fine. Also, I'm having second thoughts on our sequence operator. With spacing it's 5 bytes.
+Too much. Not a critical but it needs to be a single character. No decisions yet but it's open." Class: "It's fine" =
+the join answer accepted (no change); the rest a DISCUSSION that REOPENS the spelling of ellipsis-sequence (ruled
+2026-12-01) as OPEN: one character wanted, no decision. Kept until he decides: `...` stays in force. History the
+manager gave him: juxtaposition was his preference and judged unworkable (2026-11-17); `..` then `...`, chosen so one
+slip is an error, not the field read `year.month` (ellipsis-sequence's reason). Slug: sequence-mark.
+
+### 2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics
+tags: core/diagnostics/errors core/diagnostics/warnings core/patterns/sequence
+His words, verbatim: "In the early days of C++, particularly around template programming, the error codes produced
+were gibberish at best. This was because they went through so many rewrites and translations that the error it
+produced in the underlying language were not related to the source code that produced them visually. I do have
+concerns with regard to errors in the predicate language. If you were to sequence two stretches of patterns that
+themselves were the result of manipulations like intersection, and that sequence produced an unmatchable pattern, we
+would have to produce an error message that was meaningful to the source while still conveying what the error
+message was". Class: DISCUSSION (a concern). Checked: no piece states what a diagnostic must say; the nearest need is
+r121 F3 (main's graph form: a node's ORIGIN decides its evaluation point). Run (python3 -I re, hand translation of
+`&` as a stretch lookahead): A := `/a(?=b)/ & /[a-z]+/`, `A ... /c/`: no match on `ac`, `abc`, `xac abc`,
+`ac abc ac`; A alone on `ab ac`: [`a`@0]. Asked as source-terms-diagnostics (the manager's proposal: a principle
+plus a graph-form need for main).
+
+### 2026-12-02 OWNER RULING — source-terms-diagnostics: agree
+tags: core/diagnostics/errors core/diagnostics/warnings core/principles/source-terms-diagnostics
+Asked: adopt as a principle that every error and warning speaks the program's SOURCE, never the lowered form:
+(1) ORIGIN SURVIVES EVERY REWRITE: each piece of the compiled pattern keeps where it came from (the binding, the line,
+the operation that made it: intersection, sequence, hole); sent to main as a graph-form requirement (every node keeps
+its source origin through closure, intersection, minimisation); (2) NAME THE CONFLICTING PARTS, not the result: on a
+combination that cannot match, the compiler searches the smallest set of source parts that still cannot match together
+and names those (the asked sketch: "line 5: A ... /c/ can never match / A requires the next character to be 'b' (the
+(?=b) in A's first side, line 2) / /c/ begins with 'c' (line 5)"); (3) THE CHAIN OF OPERATIONS, not the compiler's
+steps ("A, an intersection of X (line 1) and Y (line 2), sequenced with B (line 4)"); points 2 and 3 a direction, the
+message wording settled at build. His words, verbatim: "source-terms-diagnostics: agree". Class: RULING (a principle).
+
+### 2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked
+tags: core/conditions/form/optional-general core/conditions/form/optional-entry
+Dispositions (scratch r148_dispositions.md; filed with the review by the fix lane): FIX-NOW GENFORM-1 (the
+`(h = "0": <5)` identity qualified by the domain), EXAMPLES-1/GENFORM-4 as the manager's reading TOLD to the owner:
+the domain is over the FINAL pattern of the definition holding the condition (every `&` pattern operand, `~` and
+lookaround applied; conditions excluded), from his "applying a lookaround over a pattern to get the final pattern";
+the per-use-site variant is not taken, by binding-fixed (2026-11-23). RULING-1..3 and -5 fixed; the rest DOC/PLAN.
+ASKED: domain-context (r148 GENFORM-3): a lookbehind that reaches outside the stretch; the domain over the stretch
+alone or over any surrounding text. Run (python3 -I re, hand translation, scratch domain_context_run.py):
+`/(?:(?<=a)(?<h>\d))?x/ & (h ?: <5)`: stretch alone (domain {}): WHOLE holds on none of `x`, `3x` / SEARCHED `a7x x`
+none / FIND-ALL `a3x a7x x` [`3x`@1]; any surrounding text (domain 0-9): WHOLE `x` / SEARCHED `x`@2 / FIND-ALL [`3x`@1,
+`x`@6, `x`@8].
+
+### 2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec
+tags: core/modules/map core/modules/default-set core/modules/default-set/members core/modules/names lib/builtin/pattern lib/builtin/eval core/principles/namespace-at-reference
+His words, verbatim: "proposals: 1. not sure we covered this but namespace is a set of bindings. 2. somehow, a
+namespace binding can refer to other bindings. 3. if a binding ever refers to a pattern label, then it refers to that
+pattern label as if pattern(label) had been written around it. 4.  for eval and maybe others, we could stick them into
+sub namespaces like how rx is in its own namespace. i feel that eval is too controversial to have be a first level
+pcrec symbol. first level bindings from pcrec should be pretty commonly used. not sure what qualifies. even import and
+options might be in a sub binding like sys. i don't want to over organize but am concerned that the default from {*}
+:= pcrec will take in too much". Class: PROPOSALS (none a ruling). The manager's checks against the documents:
+(1) mostly stated: a module is a map (core/modules/map, his "Yes to all seven"), a program is a namespace of effects
+and bindings (core/operators/statements); "set" vs the map's written order (as a pattern it is the alternation in
+written order) is the one difference. (2) stated by namespace-at-reference (ruled 2026-11-18): a member's body
+resolves where it is written, so a module member refers to its siblings in its own module whatever imports it.
+(3) NEW: today a bare name outside a label slot is a BINDING, and a name that is only a label there is a compile
+error; `pattern(x)` is written explicitly (dollar-in-pattern, ruled). Run (python3 -I re, the spliced text) of what
+the proposal would give `/(?<x>\d+),/ ... x` = `(?:(?<x>\d+),)(?:\d+)`: WHOLE `12,345` True / SEARCHED `a,1 7,8`
+`7,8`@4 / FIND-ALL `1,2 x,3 45,6` [`1,2`@0, `45,6`@8]. To be asked (bare-label-pattern). (4) NEW: a first-level
+criterion for `pcrec` and sub-namespaces (`sys`: import, options, ...; eval kept out of `{*}`'s reach); to be asked
+(pcrec-first-level). Both queued after domain-context.
+
+### 2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value
+tags: core/modules/map lib/builtin/import lib/builtin/export core/labels/paths/placed-part lib/builtin/pattern
+His words, verbatim: "for discussion: 1. a namespace binding can refer to other namespaces. so pcrec.rx.random is
+pcrec namespace refering to rx namespace refering to random binding. i don't know the details on how that is
+constructed. labels are grouped by patterns. bindings are provided by exporting them. i'm not sure how the rx namespace
+is created specifically. do they all have to be in the same file? probably. alternatively you can export into another
+namespace. idk. 2. the point was that (illustrative:) Y := pcrec.isodate.year only works when Y produces a pattern- not
+a label to a placement which pcrec.isodate.year would not be". Class: DISCUSSION. The manager's answer:
+(2) already ruled by part-of-argument (2026-11-28, core/labels/paths/placed-part: "A path in pattern position (`isodate.year`) places the part
+it names, as written under its label: its text only"): `Y := isodate.year` gives Y the part's pattern (a fresh
+placement), never a reference into isodate's placement; proposal 3's remaining case is a BARE label inside one
+definition (bare-label-pattern). (1) a GAP found: `import` binds a file's exports as a map (`m := import("isodate")`),
+so a sub-namespace can be a file bound and re-exported (`rx := import("rx")` then `export(rx)`: the manager's reading,
+not stated); but a map literal's entries are LABELLED values (`{a = A}`), not bindings, so no spelling writes a
+namespace of macros inline in one file. Options put to him for discussion: a file per namespace with re-export now; an
+inline namespace literal with `:=` entries (`rx := {digit := /\d/; repeat(x, min) := ...}`) later. Queued with
+pcrec-first-level as namespace-construction.
+
+### 2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled
+tags: core/conditions/defaults core/conditions/form/optional-general core/diagnostics/warnings lib/builtin/eval
+All PROPOSED dispositions accepted (scratch r149_dispositions.md; filed with the review by the fix lane). No
+answer-level finding stood. Choices: the domain's pattern is named apart as "the domain pattern" (the definition's
+final pattern with its conditions removed), "final pattern" keeping core/model/modes' sense; a general sentence in
+core/diagnostics/warnings: a compile-time fact's warning fires where the compiler decides the fact, a stronger compiler
+adds firings and never changes answers, and under `warn.error` acceptance then depends on the compiler's reach (the
+manager's reading, TOLD); eval's option home and scope held behind pcrec-first-level.
+
+### 2026-12-02 MANAGER — predfix149 merged; a reading of mine corrected
+tags: lib/builtin/export core/modules/map
+predfix149 merged (r149 filed). My reading in "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern
+value", "`rx := import("rx")` then `export(rx)`", was NOT SUPPORTED as written: `export` takes a selector of NAMES,
+and bare `rx` is the map itself; SUPPORTED as `export("rx")`. WITHDRAWN as written; the re-export spelling for
+namespace-construction is `rx := import("rx")` then `export("rx")`.

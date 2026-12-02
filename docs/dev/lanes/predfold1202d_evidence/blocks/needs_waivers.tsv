@@ -1,0 +1,88 @@
+block	target	class	reason
+bare-condition-hole	match-time-read	LATER	a `$a` read inside a bare condition is match-time-read's; the first build refuses it (r119 COVERAGE, held)
+bare-condition-hole	runtime-compare	LATER	a value left of `:` inside a bound condition is runtime-compare's; the first build refuses it (r119 COVERAGE, held)
+char-edge-case-mark	hole-pattern	READ	core/holes/flags cites the hole to say where the inserted pattern's own defaults apply; the leaf's mark is designed first and the hole uses it
+char-edge-case-mark	pcre-literal-parse	READ	the flag pieces cite the literal they sit in; the mark is the leaf the parser fills, not a client of it
+checker-product	condition-record	READ	core/filters/complement cites two-valued conditions and core/filters/family the `!` of a condition as the operators' siblings; the product is built without the condition record
+checker-product	group-questions	SHARED	core/filters/family -> core/filters/negation: the `!` of a group question is group-questions' part; the product carries `~` only
+checker-product	hole-pattern	RULED	r119 COVERAGE-4: an `&` in a hole is judged on whatever stretch bounds it; the product is built without the hole, and the hole places the product's result as one pattern (resolve-then-insert needs the node only)
+checker-product	lookahead-operator	SHARED	core/filters/family lists `^A` beside `~`; `^A` is lookahead-operator's part
+checker-product	mode-driver	READ	core/filters/and cites the modes to state its examples in each; the product is mode-free
+checker-product	pattern-combinators	SHARED	core/patterns/alternation is pattern-combinators' (the operator) and checker-product's (its `&` reading); the sequence it cites is pattern-combinators' part
+compile-error-refusal	enumerate-finite	READ	the error index lists every block's errors; the error mechanism is built before the blocks that raise them
+compile-error-refusal	expression-parser	READ	the error index cites statements as one error site; the mechanism does not parse
+compile-error-refusal	module-import	READ	the error index cites module conflicts as one error site
+compile-error-refusal	single-value-functions	READ	the error index cites the functions as one error site
+condition-placement	mode-driver	READ	core/model/table (shared with priority-nfa) states each mode's answer; placing a condition is mode-free
+condition-record	group-questions	SHARED	core/filters/family -> negation: the `!` of a group question is group-questions' part
+condition-record	lookahead-operator	SHARED	core/filters/negation and family: the `!` of a lookaround is lookahead-operator's part
+defaults-optional	runtime-compare	LATER	an optional entry with a computed value left of `:` arrives with runtime-compare; a constant entry needs nothing of it
+definition-scope	bare-condition-hole	SHARED	core/holes/bare-condition/nested-scope is definition-scope's (a definition's own scope) and bare-condition-hole's (the condition alone); the label part is bare-condition-hole's
+definition-scope	checker-product	RULED	r119 COVERAGE-4: resolve-then-insert needs the product's NODE only: a binding carries one finished pattern whatever produced it; evaluating `&`/`~` is the product's, so the name track does not wait for the product
+definition-scope	hole-pattern	SHARED	core/holes/resolve is definition-scope's (where it resolves) and hole-pattern's (the placing); the placing part is hole-pattern's
+definition-scope	match-so-far-zero	SHARED	core/holes/bare-condition/nested-scope's "its `0` is its own match so far" is bare-condition-hole's part (which carries zero-in-set-one); an edge here would close a cycle through the label hub
+definition-scope	match-time-read	LATER	nested-scope's own label reads by `$y` are match-time-read's; the first build refuses them
+effects-capture	defaults-optional	READ	lib/structural/capture cites the optional entry as the other entry form beside the capture request (the lane's reading)
+effects-capture	group-questions	SHARED	core/filters/negation/effects -> negation: the `!` of a group question is group-questions' part
+effects-capture	lookahead-operator	SHARED	core/filters/negation/effects -> negation: the `!` of a lookaround is lookahead-operator's part
+enumerate-finite	lift-arrays	READ	lib/builtin/enumerate's result is an array whose operations are lift-arrays'; enumerating builds the list without lifting (lift-arrays depends on enumerate-finite)
+explicit-case-at-place	argument-labels	SHARED	lib/modifiers/any-case is partial: its body's use of the argument convention is lib-derived's part, which reaches argument-labels
+explicit-case-at-place	lib-wrappers	SHARED	lib/modifiers/any-case is partial: its body is lib-derived's part, which depends on lib-wrappers
+export-visibility	argument-labels	READ	the label hub's pieces cite each other both ways (named-list, argument-door); the block order is export before resolution (OPEN: the hub may be one block, report)
+export-visibility	path-resolver	READ	sent-label-wall cites the path rule it walls; the hub's block order is export before resolution (see export-visibility -> argument-labels)
+expression-parser	arithmetic	READ	the precedence table lists `+ -` as rows; the parser reads the spelling, not arithmetic's meaning (r119 COVERAGE, held)
+expression-parser	checker-product	READ	the precedence table lists `&`; the parser builds the node, the product evaluates it
+expression-parser	definition-scope	READ	core/operators/statements cites bindings; the parser reads a binding's text, definition-scope settles it
+expression-parser	macro-call	READ	core/operators/statements cites bindings; the parser reads a call's text, macro-call gives it meaning
+expression-parser	pattern-combinators	READ	the precedence table lists quantifiers and the sequence; pattern-combinators gives them meaning over the parser's tree
+expression-parser	pcre-literal-parse	READ	core/patterns/strings cites literals; the parser delimits a `/.../` literal, pcre-literal-parse reads inside it
+file-options	pcre-literal-parse	SHARED	core/patterns/flags is pcre-literal-parse's (inline flags) and char-edge-case-mark's (the mark); `options.on(…)` sets the mark's `weak` value, which file-options reaches
+group-questions	condition-placement	SHARED	core/model/table (priority-nfa's and condition-placement's): group truth reads the table's rows, priority-nfa's part, which group-questions reaches
+group-questions	lookahead-operator	SHARED	core/filters/negation: the `!` of a lookaround is lookahead-operator's part
+hole-pattern	checker-product	RULED	r119 COVERAGE-4: resolve-then-insert needs the product's NODE only (see definition-scope -> checker-product)
+hole-pattern	export-visibility	SHARED	core/holes/labels is hole-pattern's (labels inside a placed pattern) and label-dag's; its export part is the label hub's
+hole-pattern	pattern-combinators	READ	core/holes/pattern cites the sequence a placed `(?:X)` sits in; the hole is placed by node, not by the operator
+hole-value	hole-class	LATER	core/holes/value/other-positions (a reading) is the value hole AT a class position; it arrives when both exist
+hole-value	hole-count	LATER	other-positions at a count position; arrives when both exist
+hole-value	hole-option	LATER	other-positions at an option position; arrives when both exist
+kind-check	checker-product	READ	core/filters/kinds defines "can filter" by the operand of `&`/`~`: the operator's node, not the product built (as r119 COVERAGE-4)
+kind-check	mode-driver	READ	core/model/places cites the modes to state where each place answers; the place table is mode-free
+kind-check	priority-nfa	READ	core/model/places cites the match model; the kinds are checked on the form, before any automaton
+label-array	effects-capture	SHARED	core/labels/labels-vs-captures is label-tags-runtime's (the value) and effects-capture's (the caller's result); `@h` needs the value part
+label-dag	effects-capture	SHARED	core/labels/one-rule -> labels-vs-captures: the value part (label-tags-runtime), not the caller's capture
+label-dag	export-visibility	READ	core/holes/labels cites the export rule; the hub's block order is the DAG before export (see export-visibility -> argument-labels)
+label-dag	label-tags-runtime	SHARED	core/labels/one-rule is label-dag's (the compile-time rule) and label-tags-runtime's (the run-time value); the DAG uses the rule part
+label-dag	path-resolver	READ	the kinds, group-node and equivalence pieces cite the path rule; the DAG is built before paths resolve over it (see export-visibility -> argument-labels)
+label-dag	pattern-combinators	READ	core/labels/flow cites the sequence to state how labels flow; the DAG is over definitions, not operators
+label-dag	priority-nfa	READ	core/labels/rule and one-rule cite the match model; the DAG is compile-time
+label-tags-runtime	effects-capture	SHARED	labels-vs-captures and label-only-group: the caller's capture part is effects-capture's
+label-tags-runtime	kind-check	READ	core/model/places/outermost-view cites the place table for "after the pattern"; the last-pass value rule is the runtime's
+lib-control	group-questions	SHARED	lib/control/when and when-test/not -> negation: `!` over a condition (condition-record), not over a group question
+lib-counted	atomic-with-conditions	SHARED	core/patterns/atomic is pcre-literal-parse's (atomic regex text) and atomic-with-conditions'; `hits` needs atomic regex text, which it reaches
+lib-natives-compile-time	match-time-read	READ	lib/builtin/pattern "reads no match": it cites reads to say it is compile-time
+lib-wrappers	atomic-with-conditions	SHARED	lib/control/atomic needs atomic regex text (pcre-literal-parse's part), which it reaches
+lib-wrappers	label-tags-runtime	SHARED	lib/records/list-of -> one-rule: the compile-time rule part (label-dag's), which it reaches through argument-labels
+lookahead-operator	group-questions	SHARED	core/filters/family -> negation: the `!` of a group question is group-questions' part
+lookahead-operator	lookahead-obligation	RULED	r119 COVERAGE-2: `^A` is a spelling and placement rule over the lookaround node (PCRE's meaning); judging it in the product is lookahead-obligation's, and both are set 1 (first-build-engine (b))
+macro-call	checker-product	RULED	r119 COVERAGE-4: a pattern argument resolves to one pattern; the call needs the node only (see definition-scope -> checker-product)
+macro-call	hole-count	LATER	`_` in a count position is hole-count's; the first build refuses it (r119 COVERAGE, held)
+macro-call	symbol-params	LATER	core/operators/bindings/unspecified cites the omitted label of a symbol parameter; that part arrives with symbol-params
+match-so-far-zero	group-numbers	READ	core/labels/numbers states that `0` names the match so far; match-so-far-zero carries the meaning, group-numbers the ambiguity rule for other numbers
+match-time-read	effects-capture	SHARED	core/values/reads -> labels-vs-captures: the value part (label-tags-runtime), which it reaches
+numeral-range-set	checker-product	READ	core/values/comparisons cites `&` as where a comparison is used; a comparison is a set generator, built without the product
+path-resolver	label-array	LATER	core/labels/paths/binding-prefix cites `@h` for a prefix read of every setting; that part arrives with label-array
+pattern-combinators	pcre-literal-parse	READ	core/patterns/sequence cites literals as its operands; the operator joins any nodes
+pattern-combinators	priority-nfa	READ	core/patterns/alternation cites the match model for its order; the operator builds the node, priority-nfa gives the order
+pcre-literal-parse	condition-placement	SHARED	core/patterns/atomic -> core/model/table: the table's rows are priority-nfa's part (shared piece)
+pcre-literal-parse	effects-capture	SHARED	backreferences and label-only-group -> labels-vs-captures: the value part (label-tags-runtime), not the caller's capture
+pcre-literal-parse	label-dag	READ	core/labels/backreferences cites label flow for which label a backreference names; the parser builds the node
+pcre-literal-parse	label-tags-runtime	READ	backreferences and label-only-group cite the run-time value; the parser builds the node, the value is matched at run time
+pcre-literal-parse	priority-nfa	READ	literals, atomic and lookaround cite the match model; the parser builds the form, the NFA gives it meaning
+priority-nfa	mode-driver	READ	core/model/table (shared) states each mode's answer; the NFA is built without the driver (mode-driver depends on it)
+single-value-functions	hole-value	READ	lib/strings/length-of cites a value hole as where a length is used
+warning-framework	arithmetic	READ	core/diagnostics/warnings lists arithmetic warnings as rows; the framework does not compute
+warning-framework	char-edge-case-mark	SHARED	lib/builtin/options is file-options' (the flags) and warning-framework's (`warn.*` selectors); the flag part is file-options'
+warning-framework	pcre-literal-parse	SHARED	lib/builtin/options: the flag part is file-options'
+state-cap-behaviour	file-options	SHARED	lib/builtin/options/restrictions needs lib/builtin/options for the options STATEMENT (restriction-word-and-home: restrictions are options, `options.off("vm")`); the restriction mechanism is set 1 (size-policy), the file options and warnings are category 2: a first build reads a restriction statement without them (lane predfold1201's reading, for the manager)
+state-cap-behaviour	warning-framework	SHARED	lib/builtin/options/restrictions needs lib/builtin/options for the options STATEMENT (restriction-word-and-home: restrictions are options, `options.off("vm")`); the restriction mechanism is set 1 (size-policy), the file options and warnings are category 2: a first build reads a restriction statement without them (lane predfold1201's reading, for the manager)
+file-options	warning-framework	SHARED	lib/builtin/options is file-options' (the flags) and warning-framework's (the warning selectors); lib/builtin/options/names (r141 C23: covered by file-options) selects options only, the flag part, which file-options holds

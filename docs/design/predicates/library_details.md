@@ -105,6 +105,7 @@ rulings:
 - 2026-11-19 "import-several: yes. if you can bind multiple arguments simultaneously, thent this is more expressive. before you could only bind one so what did multiple files mean? although, good point, if the binding is just 1 symbol, then its a map of all the values of the files combined." (record: "2026-11-19 OWNER RULING — import-several: an import may name several files; one name bound to it is the combined map")
 - 2026-11-17 "So if I use a li library element that causes non-dfa behavior then it should error out" (record: "2026-11-17 OWNER — a library element beyond the user's level is an ERROR"); RULED for libraries (the record): a library element that needs more than the level the user asked for is a compile error, never a silent lift; his "good ideas" on scope and a host cap are not ruled
 - 2026-12-01 "restriction-word-and-home: agree with lean in full" (record: "2026-12-01 OWNER RULING — restriction-word-and-home: agree with lean in full (restrictions are options; targets are option bundles; one noun "restriction"; command line and source: the stricter wins)")
+- 2026-12-02 (class: DISCUSSION) "1. a namespace binding can refer to other namespaces. so pcrec.rx.random is pcrec namespace refering to rx namespace refering to random binding. i don't know the details on how that is constructed. labels are grouped by patterns. bindings are provided by exporting them. i'm not sure how the rx namespace is created specifically. do they all have to be in the same file? probably. alternatively you can export into another namespace. idk." (record: "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value"); the manager's answer: a sub-namespace can be a file bound and re-exported (the manager's reading, tested in lib/builtin/export's readings); inline construction queued as namespace-construction (not asked); cited, no meaning moved.
 rejected:
 - it must resolve to EXACTLY ONE file; several matches a compile error (the 2026-11-14 addendum; the draft §7) — by owner ruling — import-several ("before you could only bind one so what did multiple files mean?").
 - `import weekday as wd` for a clash (the manager's 2026-11-14 lean) — by owner ruling — no alphabetic keywords; the rename is now `(wd = weekday) := ...` (core/modules/binding-list).
@@ -145,6 +146,7 @@ rulings:
 - 2026-12-01 "export choice: i suspect most library programs will be a series of bindings with carefully chosen labels and then a single binding that encapsulates them all like \"jsonl\". it would be inconvenient if all the local bindings had to be called _A or similar to avoid exporting. i'd say that we use an pcrec.export() function, and if the behavior your describing is wanted, they can pcrec.export(pcrec.everything) or similar. it should automatically remove _ bindings." (record: "2026-12-01 OWNER RULING — export-choice: an explicit `pcrec.export(...)`; "everything" is a selector; `_` bindings always removed")
 - 2026-12-01 (class: RULING) "pcrec.everything is just a filter that matches everything in my mind so use where wanted" (record: "2026-12-01 OWNER — `pcrec.everything` is a filter matching everything, usable wherever wanted")
 - 2026-12-02 (class: MANAGER, no owner words) SETTLED from the ruled rules: `export("_x")` selects no exportable name, the selector compile error (record: "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled")
+- 2026-12-02 (class: DISCUSSION) "1. a namespace binding can refer to other namespaces. so pcrec.rx.random is pcrec namespace refering to rx namespace refering to random binding. i don't know the details on how that is constructed. labels are grouped by patterns. bindings are provided by exporting them. i'm not sure how the rx namespace is created specifically. do they all have to be in the same file? probably. alternatively you can export into another namespace. idk." (record: "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value"); the manager's answer: a sub-namespace can be a file bound and re-exported (the manager's reading, tested in lib/builtin/export's readings); inline construction queued as namespace-construction (not asked); cited, no meaning moved.
 rejected:
 - `export([leap])`, an array of names (`[leap, weekday]` is `leap | weekday`, names lost) — by the manager's 2026-11-14 analysis, (3) (record: "2026-11-14 — import/export as functions").
 - `export(leap, weekday)` receiving names (a macro seeing argument expressions) — by the manager's 2026-11-14 analysis ("a meta feature; avoid").
@@ -158,6 +160,7 @@ readings:
 - no `export(…)` exports nothing, and importing from it is a compile error naming the file — UNTESTABLE (no matching involved; stated by the model's grid row, not derived).
 - the worked example, helpers then one encapsulating binding (`jsonl`) exported alone — SUPPORTED (docs/dev/lanes/predfold1202b_evidence/predfold1202b_model.py EXPORT1202B: `export("jsonl")` exports `jsonl` only).
 - `export("_x")`: the selector matches a name, `_` removal leaves nothing; that is the selector's compile error (it selects no exportable name) — SETTLED by the manager from the ruled rules (record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"; before: NOT STATED, UNDECIDED in predfold1202b's model); SUPPORTED as a model of the reading (docs/dev/lanes/predfix142_evidence/predfix142_model.py EXPORT142: the row gives ERROR, by the sentence in lib/builtin/export).
+- a sub-namespace as a file bound and re-exported, "`rx := import("rx")` then `export(rx)`" (the manager's reading, record "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value") — SUPPORTED in the spelling `export("rx")`: lib/builtin/import binds a file's exports as a map to a name, this piece exports a binding by its name, and `.` reaches a member's field (core/modules/map; `pcrec.rx.digit`, core/modules/default-set); NOT SUPPORTED as written: a selector is a set of NAMES, and a bare `rx` there is the bound map, as a pattern the alternation of its members (core/modules/map), so it selects the names its members' patterns match, not `rx` (lane predfix149; no matching involved).
 evidence:
 history:
 - 2026-11-14: import/export as functions (options (a)-(c), lean (b)), its follow-up (lean `@export(names)`).
@@ -182,6 +185,8 @@ history:
 slugs:
 rulings:
 - 2026-12-01 "dollar-in-pattern: adopt" (record: "2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)")
+- 2026-12-02 (class: PROPOSALS, none a ruling) "3. if a binding ever refers to a pattern label, then it refers to that pattern label as if pattern(label) had been written around it." (record: "2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec"); the manager's run of what it would give: `/(?<x>\d+),/ ... x` = `(?:(?<x>\d+),)(?:\d+)`; today `pattern(x)` is written explicitly; queued as bare-label-pattern (not asked); cited, no meaning moved.
+- 2026-12-02 (class: DISCUSSION) "2. the point was that (illustrative:) Y := pcrec.isodate.year only works when Y produces a pattern- not a label to a placement which pcrec.isodate.year would not be" (record: "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value"); the manager's answer: ruled already by part-of-argument (core/labels/paths/placed-part); the case left is a BARE label inside one definition (bare-label-pattern); cited, no meaning moved.
 rejected:
 - a coercion inside a macro body (`pattern(arg)` turning a caller's `$x` into the group's shape) — by the record (the manager's leaning, "no silent conversions") — a parameter kind `pure` marks the need instead (parked with typed parameters).
 readings:
@@ -200,12 +205,19 @@ history:
 ## lib/builtin/eval — eval
 slugs:
 rulings:
+- 2026-12-02 (class: MANAGER, no owner words) SETTLED from default-imports (a): `eval` lives in `pcrec` too (`pcrec.eval`); folded by lane predfold1202d (record: "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`")
+- 2026-12-02 (class: PROPOSALS, none a ruling) "4.  for eval and maybe others, we could stick them into sub namespaces like how rx is in its own namespace. i feel that eval is too controversial to have be a first level pcrec symbol. first level bindings from pcrec should be pretty commonly used. not sure what qualifies. even import and options might be in a sub binding like sys. i don't want to over organize but am concerned that the default from {*} := pcrec will take in too much" (record: "2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec"); queued as pcrec-first-level (not asked); the switch's home and scope (review r149 EVAL-1 (ii), (iv)) HELD behind it; cited, no meaning moved.
+- 2026-12-02 (class: MANAGER, no owner words) review r149's dispositions ruled, all as proposed: one refusal text, `vm`'s; "explicit module" dropped (EVAL-1 (i)-(iii)); eval's option home and scope HELD behind pcrec-first-level (EVAL-1 (ii), (iv)) (record: "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled")
 rejected:
 readings:
-- the record's "2026-11-14 — runtime eval (Frank: with the dynamic automaton and pcrec as a library, `x := eval(...)` for a dynamic rx; restriction DFA; opaque; effectively a callout)": an IDEA; only as an explicit MODULE ("requires module 'eval'" otherwise) with a BUDGET; the same automaton code as compile-time `records()` — named, not defined: `under-construction`.
+- the record's "2026-11-14 — runtime eval (Frank: with the dynamic automaton and pcrec as a library, `x := eval(...)` for a dynamic rx; restriction DFA; opaque; effectively a callout)": an IDEA; with a BUDGET; the same automaton code as compile-time `records()` — named, not defined: `under-construction`.
+- the name comes with `{*} := pcrec`; USING it needs `options.on("eval")`, as the `vm` switch does, "on" the compile error saying the unit is required, `vm`'s text, until its unit lands; "never by default" stays true (the manager's form call (b)) — UNTESTABLE (no matching involved).
 evidence:
 history:
 - 2026-11-19 (lane preddoc4): a new piece: a name on the closed built-in list with no piece (review r59 COMPB-3).
+- 2026-12-02 (lane predfold1202d): `module: eval` became `module: pcrec.eval`; the statement's "a named module" and the bullet's "the explicit module `eval`" now name `pcrec.eval` (one module tree, `pcrec` the only predeclared name, as `rx`, `math`, `assert`, `json` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"); the opt-in it names is unchanged; no printed answer moved.
+- 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md RULING-2, RULING-5, the manager's form call (b); the predicate manager's dispositions, record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): RULING-2 found already met (predfold1202d: the header says `pcrec.eval`, "`eval` its own module" gone); the MANAGER entry cited as a rulings item; the bullet: the name comes with `{*} := pcrec` and USING it needs `options.on("eval")` (before: "`eval` under `{*} := pcrec`" with no switch named).
+- 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md EVAL-1 (i), (iii); the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the statement and bullet drop "the explicit module `pcrec.eval`" (the opt-in is the switch); the refusal is `vm`'s text, "the unit is required" (before: "a compile error naming the option"); the 2026-11-14 reading drops "only as an explicit MODULE ("requires module 'eval'" otherwise)".
 
 ## lib/builtin/warn — warn.off, warn.on, warn.error
 slugs:
@@ -1018,6 +1030,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): the open piece every-pass moved here, ruled; its statement until then, verbatim: "Is there a named question for "every pass meets c", or is every pass written only with the condition on the item?"; candidates (a) to (c) closed by (b)'s settings form.
 - 2026-11-27 (lane predfix111, review r111 F5 (EXAMPLES-1), the manager's dispositions): the bullet until then, verbatim: "It reads SETTINGS: a pass that sets nothing is not judged, so where the label is optional, or the loop can make no pass, it is not the item form, the condition written inside the loop (the lines below)."
 - 2026-11-27 (lane predfix112, review r112 applied with array-gate and body-own-name; records "2026-11-27 OWNER RULING — array-gate: "error. Agree with lean"" and "2026-11-27 OWNER RULING — body-own-name: "agree"; his read of the call case ("rx as an arg cant be directly on a path")"): a bullet added: through a part used alone the array form is a compile error (array-gate; review r112 F7 (c)).
+- 2026-12-02 (lane predfold1202d; review docs/dev/reviews/2026-12-02-r142-predfold1202b.md GENFORM-7, "Also a line in `every`'s piece on its item-form `?:` equivalence", QUEUED by record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): a bullet and the line "The item form, `?:`"; run (predfold1202d_model.py EVERY1202D): the item form `${(d ?: S)}` through libpcre2 against `every` by its definition, every string to length 6 on `7`, `1`, `,`, `x`, four loop shapes: S = `"7"` and `<5` 0 differing; S = `"x"` (the domain meets it nowhere) differs where a pass sets nothing.
 
 ## lib/math/arithmetic — math.add, math.sub, math.mul, math.mod
 slugs:
@@ -1028,6 +1041,7 @@ readings:
 evidence: predfix141_model.py P2RUN141 (the example line, python3 -I `re`).
 history:
 - 2026-12-01 (lane predfix141, review r141 C20): a new piece: doc_format's "every call-form name is a library piece"; the four calls (55 uses in core.md) had none.
+- 2026-12-02 (lane predfold1202c): `module: math` became `module: pcrec.math` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
 ## lib/strings/join — join
 slugs:
@@ -1114,6 +1128,7 @@ history:
 - 2026-11-21 (lane predarr, array-vs-passes ruled): the last bullet's "that one asks about a loop's passes in a match" became "about a label's settings in a match".
 - 2026-11-22 (lane predcall, call-prefix case 1 folded): one bullet quoting his remark and naming the two gaps as a reading. No rule changed, so the status date stays 2026-11-14.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved; "Reached by `assert := import("assert")`" became reached through `pcrec`.
 
 ## lib/assert/each — assert.each
 slugs:
@@ -1124,6 +1139,8 @@ readings:
 evidence:
 history:
 - 2026-11-19 (lane preddoc5): a new piece (review r59 COMPB-2, COMPB-8); the owner's direction of 2026-11-19 puts every call-form name in the library, marked defined or not.
+- 2026-12-02 (lane predfold1202c): `module: assert` became `module: pcrec.assert` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
+- 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md EXAMPLES-3; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the `@each(…)` candidate dropped from the statement and the bullet (`@` effects gone, review r141 C22); the lean `assert.each(…)` kept.
 
 ## lib/records/records — records
 slugs:
@@ -1405,6 +1422,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 C9, C10; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the base quoted the record TITLE's paraphrase ("the row's label argument is set to the unquoted portion") as his words; now his words, "the row() label arg would be set to the unquoted portion of the string". The class word DIRECTION until then; the record's is "a CLARIFICATION of his own remark (DISCUSSION ...)".
 - 2026-11-23 (lane predfix86, review r86 A2 (R2); record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the bullet until then: "A filter inside the argument and a test on the label agree in every mode (`row(_:, "msg", contains("timeout"))` and `row(_x:, "msg") & (_x: contains("timeout"))`; a reading, run).": under reading (c) of label-parameter-omitted (restored by r86 A2; R2 of the lane's rulings file, the manager's ruling on this lane's STOP) the sketch's `row`, which reads its label, refuses `_`; re-spelled with a named label, the line "A filter inside the argument" printed from the run; the refusal noted as an open point of the library's design.
 - 2026-11-28 (lane predfix115, review r115 RULING-1; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the sentence until then, verbatim: "The sketch's `row` reads its label (`& (l: f)`), so it refuses `_` (a body that reads its label parameter, core/operators/bindings/label-omitted): the caller names one; an open point of the library's design."; symbol-two-names (record "2026-11-28 OWNER RULING — symbol-two-names: "yes I like that solution. Drop chain until we find a use case"": "The body reads it freely, declined or not.") closed it: `row` takes `_=`.
+- 2026-12-02 (lane predfold1202c): `module: json` became `module: pcrec.json` (one module tree, `pcrec` the only predeclared name, as `rx` did; SETTLED by the manager from default-imports (a), record "2026-12-02 MANAGER — predfold1202b merged; consequences of optional-general told; the lane's questions settled"); no printed answer moved.
 
 ## lib/planned/standard — days, weekday_of, days_in, luhn
 slugs:

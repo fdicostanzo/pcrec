@@ -552,3 +552,41 @@ Source: paren-caret-mark, his observation "Now there is no way to say open and t
 see: core/holes/flags
 - Across literals it exists: two literals in sequence, the second written with no flag.
 modes: n/a (parked: not in the language)
+
+### An absent part as a set D   [parked/ideas/absent-set]   parked 2026-12-02
+An absent part stands for a set D: a default is D = {v}, `?:` is D = the label's domain, and with neither D is empty (the critics' statement).
+Trigger: the first of the unlocks below to meet its own trigger (a reading).
+Source: two critic rounds' general forms and unlocks (GENFORM-7, then GENFORM-2 and GENFORM-7), disposed PLAN by the predicate manager, over the optional-general ruling (the details entry).
+see: core/conditions/defaults core/conditions/form/optional-entry core/conditions/form/optional-general core/conditions/form/optional-edges parked/ideas/default-set
+- Its proposed home: one statement in core/conditions/defaults. `?:`'s D is now ruled (absent-domain (a)). Its scope
+  is ONE label (the manager's reading); several parts: the projection below.
+- An entry holds when the label is present and in S, or absent and some member of D is in S (a reading); parked, not
+  a rule of the core: the three forms stay stated each in its own piece.
+- The three facts it makes one (each then derived): the default-outside-S sentence ("A default outside the test's
+  set reads exactly as no default at every polarity", core/conditions/defaults), `?:`-never-holds (where the domain meets S nowhere,
+  `pcrec.test.never`, core/conditions/form/optional-entry), and the `!` qualifications (`!(h ?: S)` = `(h: ~S)` and
+  `!(h: S)` = `(h ?: ~S)` only where the domain meets S, resp. its complement).
+- UNLOCK: parked default-set becomes an explicit D (its mechanism is now built). TRIGGER: its own
+  (parked/ideas/default-set).
+- UNLOCK: per-part D inside `math.*`. TRIGGER: the spellings pass stating how an explicit default is written inside
+  a computed value (queued), the remedy core/conditions/form/optional-edges' refusal by ability asks for; until then
+  that refusal's remedy, how an explicit default is written inside a computed value, is not yet stated.
+- UNLOCK: one compile-time "values of an expression" analysis whose result per label is a pair (presence, domain):
+  whether it can be absent where read, and its values. The domain serves `?:`, `pcrec.test.never`,
+  `pcrec.test.always` and `pcrec.match.never` (a `label:` set alternative meeting no value); the presence serves
+  `pcrec.default.unused` (generalised, a reading: a default or `?:` on a left part that can never be absent) and
+  `pcrec.label.unset` (a set never holds absence: core/principles/no-absence). TRIGGER: the first of them built. Its
+  block: label-domain (docs/dev/pred/building_blocks.md).
+- A QUANTIFIER (parked): an absent part stands for (Q, D), Q `some` or `every`: a default is (some, {v}), `?:`
+  (some, the domain), the plain entry (some, {}); `!` maps (some, D, S) to (every, D, ~S), which is the two `!`
+  qualifications without a case split (run on the domains `0` to `9`, `5` to `9` and none). "With neither D is
+  empty" holds under `some` only: under `every` an empty D holds. UNLOCK: default-set's every-value form as
+  (every, D), `!` stated once. TRIGGER: default-set's own, or the first `!` identity a joint or a computed value needs (a rewrite, a printed
+  equivalence) that the per-presence case split cannot state.
+- A PROJECTION (parked): a left part f(parts) holds when some completion of its absent parts by members of their D
+  puts f in S; per presence pattern that is a set over the present parts, all-absent its corner (a truth value).
+  The `!` qualification is then per presence pattern: `!((a, b) ?: ("5", "3"))` and `((a, b): ~("5", "3"))` part on
+  `4,` and `,9` (run). UNLOCK: the read-in-set refusal (core/conditions/form/optional-edges, the line "A read in the
+  set") lifts on the same machinery, the read a present part. TRIGGER: the first program that meets that refusal.
+- `every`'s item-form `?:` line: lib/counting/every.
+modes: n/a (parked: not in the language)

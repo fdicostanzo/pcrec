@@ -1,0 +1,49 @@
+== SUCC148: predfold1202d_model.py re-run
+   predfold1202d_model.py rc 1; last line: predfold1202d_model: 8 checks, 5 failed (SUCC1202D, PRINCIPLE1202D, EVAL1202D, HISTORY1202D, JOIN1202D)
+   FAIL lines 5: declared 5, undeclared 0, declared but not seen 0
+PASS SUCC148: 5 FAIL lines, all declared by their text (its reds: SUCC1202D, PRINCIPLE1202D, EVAL1202D, HISTORY1202D, JOIN1202D)
+== FIX148: each r148 finding's fix
+   pred_doc_lint: checks passed 12661, failed 0
+   fixes present 18 of 18; stale phrases left 0 of 9
+PASS FIX148: 18 fix phrases present, 9 stale phrases gone, lint failed 0
+== FORM148: the manager's three form calls
+PASS FORM148: (a) qualified; (b) `options.on("eval")` in the piece and the errors row; (c) 5 causes in source terms, 0 lowered left
+== DOMAIN148: R1 (the FINAL pattern) and R2 (binding-fixed)
+   domains: final pattern with `&` ['5', '6', '7', '8', '9'], with `~` ['5', '6', '7', '8', '9']; left operand alone ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+   `&` line: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` []
+   left operand alone: WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6]
+   R2 census: printed `?:` lines with a binding (`:=`): 0
+PASS DOMAIN148: R1: `&` and `~` lines reproduced, = the plain spelling; the left-operand reading differs on `x`; R2: 0 printed lines contradict
+== COND148: a condition does not narrow the domain
+   condition line: WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6]
+PASS COND148: printed line reproduced (domain 0-9); `(h: >4)` and the regex spelling answer alike
+== IDENT148: the `(h = v: S)` identity
+   narrowed `?:`: WHOLE `x` FAILS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` FAILS / FIND-ALL `7x 3x x` []
+   `= "0"`: WHOLE `x` HOLDS, `3x` FAILS, `7x` FAILS / SEARCHED `7x x` `x`@1 / FIND-ALL `7x 3x x` [`x`@1, `x`@4, `x`@6]
+PASS IDENT148: `(h = "0": <5)` parts from `?:` on WHOLE `x`; v = `5` (in the domain) answers as `?:`
+== TWODEPTH148: a label at two depths
+   domain at the read ['5', '6', '7', '8', '9'], every group ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']; line: WHOLE `3` FAILS, `3,7` FAILS / SEARCHED `3,7 4` FAILS / FIND-ALL `3 3,7` []
+PASS TWODEPTH148: printed line reproduced (domain at the read 5-9); every group would hold on `3`; model limit stated
+== PARKED148: the quantifier and the projection
+   D 0-9 !(h ?: <5) = every-form: True
+   D 5-9 !(h ?: <5) = every-form: True
+   D {}  !(h ?: <5) = every-form: True
+   !((a, b) ?: ("5","3")): WHOLE `4,` HOLDS, `,9` HOLDS, `4,1` HOLDS, `5,` FAILS, `,3` FAILS, `,` FAILS
+   ((a, b): ~("5","3")):  WHOLE `4,` FAILS, `,9` FAILS, `4,1` HOLDS, `5,` FAILS, `,3` FAILS, `,` FAILS
+PASS PARKED148: the `!` dual on 3 domains; the projection parts on `4,` and `,9`; both forms parked with unlock and trigger
+== ANSWERS148: no answer line moved
+   core.md: 632 answer lines at 6f02b5ebe, 636 now, 4 differing
+   library.md: 111 answer lines at 6f02b5ebe, 111 now, 0 differing
+   parked.md: 1 answer lines at 6f02b5ebe, 1 now, 0 differing
+PASS ANSWERS148: 0 answer lines moved or removed; 4 added (the r148 lines)
+== CITES148: the record entries cited
+   record entries in the range: 10; tag citations found: 22; MANAGER rulings items: 4
+PASS CITES148: 10 entries cited at all 22 tags; 4 MANAGER rulings items
+== REVIEW148: the filed review
+   dispositions quoted whole: equal to the scratch file
+   finding ids: 19, dispositioned in the quote: 19
+PASS REVIEW148: filed with its Dispositions RULED quote, 19 ids, 4 critic files, INDEX line
+== BLOCKS148: the carried building-blocks table
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+PASS BLOCKS148: blocks_check exit 0; label-domain between the product and defaults-optional
+predfix148_model: 12 checks, 0 failed

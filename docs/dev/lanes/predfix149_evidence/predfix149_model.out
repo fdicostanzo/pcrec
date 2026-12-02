@@ -1,0 +1,49 @@
+== SUCC149: predfix148_model.py re-run
+   predfix148_model.py rc 1; last line: predfix148_model: 12 checks, 4 failed (SUCC148, FIX148, FORM148, PARKED148)
+   FAIL lines 4: declared 4, undeclared 0, declared but not seen 0
+PASS SUCC149: 4 FAIL lines, all declared by their text (its reds: SUCC148, FIX148, FORM148, PARKED148)
+== FIX149: the FIX-NOW items
+   identity statements outside history and printed lines: 1; unqualified: 0
+   core.md lines naming "final pattern" besides the domain bullet: 4 (modes, statements, his quote)
+   pred_doc_lint: checks passed 12705, failed 0
+PASS FIX149: RULING-1 at defaults and the reading (1 statements, 0 unqualified); GENFORM-4 "the domain pattern"; lint failed 0
+== DOC149: the DOC set
+PASS DOC149: RULING-2, -4, -5, EXAMPLES-1, GENFORM-2, -3, -6, -9, -10, EVAL-1 (i)-(iii): 23 phrases present, 13 stale gone
+== PLAN149: GENFORM-7, GENFORM-8
+   blocks_check: 8 checks, 0 failed; plants 8/8 caught; OK
+   label-domain depends: checker-product lookahead-obligation label-tags-runtime enumerate-finite numeral-range-set emptiness-equivalence; pieces: core/conditions/form/optional-entry core/conditions/form/optional-general
+PASS PLAN149: blocks_check exit 0; label-domain -> emptiness-equivalence, pieces filled, presence carried, siblings named; parked unlock (presence, domain)
+== PROGRAM149: EXAMPLES-2, the printed programs run from the document
+   A second `&` operand                 program as run, answers reproduced
+   A `~` operand                        program as run, answers reproduced
+   A narrowing written as a condition   program as run, answers reproduced
+   A label at two depths                program as run, answers reproduced
+   A group narrowed by its context      program as run, answers reproduced
+   The same labels, spelled plainly     program as run, answers reproduced
+   The entry `?:`                       program as run, answers reproduced
+   The plain entry                      program as run, answers reproduced
+   The default inside the set           program as run, answers reproduced
+   Two entries                          program as run, answers reproduced
+PASS PROGRAM149: 10 printed lines: each program parsed from the document equals the one run, its answers reproduced
+== IDENT149: the `(h = v: S)` identity, run
+   on /(?<h>\d)?x/ (domain 0123456789): `= "0"` = `?:`
+   narrowed: `= "5"` = `?:`: True; `= "0"` parts: True
+PASS IDENT149: "0" serves where the domain holds it, a domain value serves on the narrowed pattern, "0" does not there
+== ANSWERS149: no answer moved
+   core.md: 636 answer lines at 531241dbe, 636 now, 2 diff lines
+   library.md: 111 answer lines at 531241dbe, 111 now, 0 diff lines
+   parked.md: 1 answer lines at 531241dbe, 1 now, 0 diff lines
+PASS ANSWERS149: every answer part unchanged; one program parenthetical reworded ("in the domain pattern")
+== CITES149: the record entries cited
+   record entries in the range: 13; tag citations found: 38
+PASS CITES149: 13 entries cited at all 38 tags; PROPOSALS/DISCUSSION as class items, MANAGER r149 as rulings items
+== REVIEW149: the filed review
+   dispositions quoted whole: equal to the scratch file
+   finding ids: 19, dispositioned in By-id completeness: 19
+PASS REVIEW149: filed with its Dispositions RULED quote, 19 ids, 5 critic/process files, INDEX line
+== READING149: the manager's reading tested
+PASS READING149: tested in lib/builtin/export's readings (SUPPORTED as `export("rx")`, NOT SUPPORTED as written); in no base file
+== HELD149: the held and unruled items
+   held phrases in the base files at 531241dbe -> now: domain-context 0, bare-label-pattern 0, pcrec-first-level 0, namespace-construction 0, sequence-mark 0, tuple-parts 1, zero-bound-alone 0, restriction-limit-spelling 0, `sys` 0, pattern(label) 0, sub-namespace 0, as if pattern( 0
+PASS HELD149: EVAL-1 (ii), (iv) held (no `eval` in the options pieces); 12 NOT RULED phrases unchanged in the base files
+predfix149_model: 11 checks, 0 failed

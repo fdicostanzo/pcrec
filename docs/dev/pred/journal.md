@@ -1680,3 +1680,25 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
   it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
   label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
   program reading fails).
+- 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
+  GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.
+- 2026-12-02 main merged P-78 clean; branch synced with main.
+
+2026-12-02 absent-domain RULED (a) by the owner (record entry "2026-12-02 OWNER RULING — absent-domain"); folded
+directly (core.md domain bullet Ruled; core_details rulings item, readings line, history line); pred_doc_lint green.
+Evidence: predfix142_model now 13 checks, 2 failed (SUCC142, DOMAIN142): DOMAIN142 "sentence missing: The DOMAIN (the
+manager's reading, put t" (the fold changed that sentence), CITES141 in the chain (1 RULING entry to cite: this one).
+Both reds are this fold's text moves; the successor declaration goes to the next fold lane (predfold1202c), launched next.
+2026-12-02 lane predfold1202c launched (opus; worktree worktrees/predfold1202c): evidence re-green after absent-domain, math/assert/json into pcrec, GENFORM-7 parked piece.
+2026-12-02 predfold1202c delivered and merged (lanecheck DONE; model 5/0 re-run by me; plan/doc/pred lints green).
+eval into pcrec settled (record MANAGER entry), queued for the next fold with the every-item-form line. This fold and
+the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
+2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.
+2026-12-02 source-terms-diagnostics RULED (agree); P-79 to main (graph-form origin need + review number asked). Lane predfold1202d launched (principle, eval, every line, history lines).
+2026-12-02 main carried P-79 into [GRAPH-FORM] (836e19ecc). Numbers: r148 (light round on the absent-domain fold + predfold1202c; coordinator crit-predfold1202c launched), r149 (for predfold1202d, after it lands).
+2026-12-02 predfold1202d STOPPED on its premise (my error: record entries appended after predfold1202c made the chain head red and an uncited tag failed lint L5; the extractor misses 'His words to main, verbatim'). Restarted under R-1 (re-worded premise; extractor-side fix; record untouched). r148 coordinator told: judge the evidence at 41c4fe113. Lesson: a brief's premise test must be re-run by me at the cut commit, not assumed from the last delivery.
+2026-12-02 predfold1202d merged (lanecheck DONE, model 8/0 re-run by me, lints green). Form calls ruled for predfix148: qualify core/holes/pattern's edge warning by 'where the compiler can decide'; eval: the name comes with {*}, using it needs options.on("eval") as the VM does (manager's reading, told); the five lowered-form diagnostics restated in source terms now.
+2026-12-02 predfix148 launched (r148 dispositions + form calls; files r148). Premise checked by me at the cut (model 8/0, lint 0).
+2026-12-02 predfix148 merged (lanecheck DONE; model 12/0 and lints re-run by me). r148 filed. r149 launching on predfold1202d + predfix148.
+2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
+2026-12-02 predfix149 merged (model 11/0 re-run, lints green); r149 filed. Delivered to main as P-80. My re-export reading withdrawn as written (export("rx")).
