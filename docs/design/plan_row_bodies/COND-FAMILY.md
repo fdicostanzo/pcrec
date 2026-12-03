@@ -15414,3 +15414,14 @@ WITHDRAWN: core/conditions/form/optional-edges (ruled 2026-12-01) makes `?:` leg
 "any value of their domains", and a `$` read is a value (value-left), so `($h ?: <5)` answers as `(h ?: <5)` (the
 manager's reading of the ruled text; not run as a program). What stays the label's alone: a default (`h = v`, "a label
 form, the labelling `=`", ruled: core/conditions/defaults), paths into it (`x.d`), and the array `@h` behind it.
+
+### 2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set
+tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnostics/warnings
+His words, verbatim: "aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed".
+Class: QUESTION. The manager's answer from the documents: neither, today. `pcrec.default.unused` covers only "a default
+that can never be used: one beside `?:`, one on `$0`; `?:` on `$0`" (the warnings index); `$0` is the one label the
+documents call never absent. A label the pattern always sets (`[d = digit]`, no optional around it) is not covered, for
+`?:` or for a default. Proposed (to confirm, slug optional-on-always-set): the general form of that warning: `?:` or a
+default on a label the compiler proves always set (wherever it can decide, as the hole-edge warning) draws
+`pcrec.default.unused`; `$0` becomes its first case, not a special one. A warning, not an error: the program means the
+same with or without the `?`.
