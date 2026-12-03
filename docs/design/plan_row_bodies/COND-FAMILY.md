@@ -15571,3 +15571,58 @@ correct: a function's parameter names are in scope only inside its own definitio
 nothing; the imported function's own NAME (`range` under `{*}`) is in the caller's scope and is covered; (2) yes: a
 symbol parameter `->l` is a parameter, so `->l` may not reuse a name in scope where its definition is written, and the
 caller's `->x` sets a label `x` in the caller, already under one-label-rule and one-kind-per-name.
+
+### 2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)
+tags: core/operators/bindings core/operators/bindings/label-variables core/modules/default-set core/diagnostics/errors
+Asked (after the same day's DISCUSSION, the rule as stated for confirmation): within any scope, a binding, a parameter
+(symbols included) or a label may not reuse a name already in scope where it is written; names inside another
+definition (an imported function's parameters; a named argument at a call names the callee's parameter) are not in the
+caller's scope; an imported function's own name (`range` under `{*}`) is. Setting one label twice stays legal (one
+label, two settings, not shadowing). Reverses naming-pass (2026-12-01) item (5) "users may shadow any name, the inner one
+winning". Example (DISCUSSION entry): `n := /\d+/`, `pair(n) := /${n}-${n}/`, `pair(/[a-z]/) .. ":" .. n` (legal before:
+WHOLE `a-b:12` HOLDS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6 / FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12])
+becomes a compile error at `pair(n)`; `count := /\d+/` under `{*} := pcrec` likewise.
+His words, verbatim: "no-shadowing: yes. It's a ruling that can be relaxed." (two lines in his message)
+Class: RULING (no-shadowing, as stated) + OBSERVATION (conservative-first: the error may be relaxed later). The manager's
+readings, to test: the message names the outer name and asks for a rename; a recursive macro's own name in its body is
+not shadowing (own-name recursion stays UNDER CONSTRUCTION); printed programs that shadow are renamed, no answer moves.
+
+### 2026-12-03 OWNER RULING — binding-names-own-group: error (a binding's own name is in scope in its body for name clashes)
+tags: core/operators/bindings lib/builtin/pattern core/labels/paths/argument-default core/diagnostics/errors
+Asked (r152 A6): may a binding's own pattern hold a group named after the binding, `year := /(?<year>\d{4})/`? Legal, it
+runs as `(?P<year>\d{4})`: `year & (year.year: < 2000)` WHOLE `1999` HOLDS, `2025` FAILS / SEARCHED `2025 1999`
+`1999`@5 / FIND-ALL `1999 2025 1850` [`1999`@0, `1850`@10] (scratch pred/q_bnog.py); the bare `(year: …)` would be
+ambiguous (the binding's placement or a skip to the inner group; with `year := /(?<year>\d{4})-\d\d/` the two part,
+hand-worked: `2025-01` against `2025`). Forces put: the PCRE idiom and pasted text; one name one kind; conservative-first
+(his "It's a ruling that can be relaxed", same day); the rename costs a word (`yr := /(?<year>\d{4})/`). The manager's
+lean: the error, counting the binding's own name in scope inside its body, so one-label-rule decides it.
+His words, verbatim: "binding-names-own-group: error"
+Class: RULING (the example is a compile error). The manager's readings, to test: the binding's own name is in scope in
+its body for name clashes only (one-label-rule, one-kind-per-name, no-shadowing), what a self-reference MEANS stays
+binding-own-name, under construction; a part label `[year = …]` in the body and a symbol or label-only group
+`(?<:year>…)` are the same error; the message names the binding and asks to rename the group or the binding.
+
+### 2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask
+tags: core/operators/bindings core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/errors core/modules/default-set
+No owner words. Ruled (scratch crit-predfold1203b/dispositions.md): A1 FIX-NOW (the manager's reading, to tell: a symbol
+is the label its body sets, "one label with two names", so the body's `[a = …]` under `->a` is that label set, not a
+reuse; the exemption names no-shadowing too); A2 FIX-NOW (a binding's own name is in scope in its body; what a use of it
+there MEANS is binding-own-name, not stated: the record's "under construction" for it was the manager's phrasing, to
+tell); A3, A4, A6, A7, A9, A10, A11, A12 FIX-NOW (marks; outer-name lists; fold census of details programs, rulings
+lines and the `{*}` cost sentences; library heads reusing a pcrec name renamed, the manager's reading; overlapping
+messages; the ruled examples printed as error lines; evidence arms that cannot fail); A5 ASKED as label-paths (two
+labels of one last name under different parents in one definition: six printed legal lines rest on no sentence); A8
+PLAN (a declared name-clash table and a relaxation record, next fold lane).
+
+### 2026-12-03 OWNER RULING — label-paths: two labels (a label is in scope by its full path; `b.x` and `c.x` are not a reuse)
+tags: core/operators/bindings core/labels/rule/one-path core/labels/paths/binding-prefix
+Asked (r157 A5): in one definition, are two labels of one last name under different parents (`pair := [b = /(?<x>\d)/]
+| [c = /a(?<x>\d)/]`, `pair.b.x` and `pair.c.x`) two labels, or is the second a reuse under no-shadowing? Example,
+printed ("Across `|`"), re-run (scratch pred/q_lpaths.py): `pair & (pair.x: <5)` WHOLE `3` HOLDS, `a3` HOLDS, `a7`
+FAILS / SEARCHED `a7 a3` `a3`@3 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]; six printed lines rest on it. Forces put: labels
+named by full path (one-path, same-path-last, the skip read); the PCRE duplicate-name habit; an ambiguous bare read
+already same-path-last's error; the strict reading makes all six errors. The manager's lean: two labels, not a reuse; a
+label is in scope by its full path; `x` written twice under one `b` is one label set twice (legal, as ruled).
+His words, verbatim: "label-paths: agree with lean"
+Class: RULING (the lean as stated: a label is in scope by its full path; two labels of one last name under different
+parents are two labels, neither a reuse; the six printed lines stay legal with their answers).

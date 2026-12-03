@@ -781,9 +781,9 @@ history:
     25. A NAME IS PRIVATE WHEN IT STARTS WITH `_`, AND `[_ = A]` HIDES ALL OF A's NAMES (export-rule, ruled
         2026-11-18). A PART USED ALONE EXPORTS NOTHING (default-export, ruled 2026-11-22): outside a binding only its
         own names and what its public part labels pass are seen, a hole and the sequence operator alike; outside
-        `date := [y = year] SEQ "-" SEQ [m = month]`, `date.v` is a compile error (one-path, 2026-11-27; before it the
-        last mention, flat-read-outside, 2026-11-21; the bare `v` refused since label-reference, 2026-11-22): write `date.m.v`; outside
-        `date := year SEQ "-" SEQ month` there is no `v` at all. Spellings are placeholders. Added by lane
+        `ymd := [y = year] SEQ "-" SEQ [m = month]`, `ymd.v` is a compile error (one-path, 2026-11-27; before it the
+        last mention, flat-read-outside, 2026-11-21; the bare `v` refused since label-reference, 2026-11-22): write `ymd.m.v`; outside
+        `ymd := year SEQ "-" SEQ month` there is no `v` at all. Spellings are placeholders. Added by lane
         predspec26; restated by lane predfix61; restated by lane predfix83 (review r83 D9: it taught hole-export's
         "a part's public labels pass through", reversed for an unlabelled part by default-export).
     26. A PART CANNOT REFER TO A NAME IT DOES NOT DEFINE (free-name, ruled 2026-11-18: "Catastrophic. The rx should
@@ -814,6 +814,7 @@ history:
 - 2026-11-22 (lane predfix82, review r82 FIXIND-1; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): items 13, 15, 21, 25, 30 restated under binding-prefix, bound-condition and label-reference (details text only).
 - 2026-11-22 (lane predfix83, review r83 D9; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): item 25 restated under default-export (it still taught that a part's public labels pass through a hole and the sequence operator).
 - 2026-11-22 (lane predspot, transform-export folded; record "2026-11-22 OWNER RULING — transform-export: yes (a provided body that places its argument passes its labels on); and two definitions he writes: `hide`, `identity`"): parked 2026-11-19 re-dated 2026-11-22; a bullet added to the base: a user's macro passes none of its argument's labels on unless its author writes the list (`hide`, `identity`).
+- 2026-12-03 (lane predfix157, review r157 A6 (EX-1); record "2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask"): 3 line(s) of this entry renamed, program text only (`date` to `ymd`, a parameter `rx` to `x`): under `{*} := pcrec` the old name is in scope (no-shadowing); each changed line is the cut's (05e78dac4) with only those tokens changed (fix.py; predfix157_model.py RENAME157); no answer moves
 
 ## parked/ideas/label-hygiene — Label hygiene for libraries
 slugs: 
@@ -911,6 +912,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER RULING — label-kinds: yes, one mark, one meaning; the reference kind is for natives, off limits for users for now"): a new parked piece.
 - 2026-11-27 (lane predfix113, review r113 RULING-5, the manager's dispositions): narrowed to the label-mark form: its trigger ("a valid, safe set of rules for it", his words) met by param-reference for the declared list. Until then, verbatim: "### A reference kind of label parameter for users   [parked/ideas/reference-kind]   parked 2026-11-23" / "A macro parameter naming a label the caller already has, read but never placed by the body." / "Trigger: a valid, safe set of rules for it (his words), or a user macro that cannot be written by passing a condition."
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the statement verbatim until then: "A label parameter naming a label the caller already has (`A(a:, B) := B & (a: 5)`), read but never placed: the label mark as a reference; users declare a reference as a list in the head."
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)"): printed `date` (a program binding, a parameter `Y(date)`, a reference `<-date`) renamed `ymd`: under `{*} := pcrec` `date` is a name in scope, the no-shadowing compile error. Each changed line is the cut's (9d1d5d06c) with `ymd` for `date` and nothing else (rename.py); no answer moved (predfold1203b_model.py RENAME1203B).
 
 ## parked/ideas/label-interface — A declared label interface
 slugs:
@@ -1400,6 +1402,7 @@ readings:
 evidence: none (parked).
 history:
 - 2026-11-28 (lane predfold1130, rulings R-1; record "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""): a new parked piece.
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)"): printed `date` (a program binding, a parameter `Y(date)`, a reference `<-date`) renamed `ymd`: under `{*} := pcrec` `date` is a name in scope, the no-shadowing compile error. Each changed line is the cut's (9d1d5d06c) with `ymd` for `date` and nothing else (rename.py); no answer moved (predfold1203b_model.py RENAME1203B).
 
 ## parked/ideas/branch-last-pass — The branch of a loop's last pass
 slugs: branch-in-loop
@@ -1566,10 +1569,11 @@ slugs: -
 rulings:
 rejected:
 readings:
-- (review r151 F12 (c), the GENFORM lens) a namespace is a map node however built; core/modules/map's "a member whose value is a module stays a module" already makes a map-valued export a one-file sub-namespace for pattern-valued members; the edges (file-name collisions between libraries, import cycles, a library `rx` hiding pcrec's `rx`) unstated — PARKED with the critic's trigger "the first library with two sub-namespaces sharing a helper" (the manager's PLAN); UNTESTED.
+- (review r151 F12 (c), the GENFORM lens) a namespace is a map node however built; core/modules/map's "a member whose value is a module stays a module" already makes a map-valued export a one-file sub-namespace for pattern-valued members; the edges (file-name collisions between libraries, import cycles, a library `rx` hiding pcrec's `rx`) unstated — PARKED with the critic's trigger "the first library with two sub-namespaces sharing a helper" (the manager's PLAN); UNTESTED. [its `rx` edge REVERSED 2026-12-03 by no-shadowing: no hiding is left; restated in the base, the manager's reading]
 evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, review r151 F12 (c); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)"): the statement until then, verbatim: "A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's."; the bullet until then, verbatim: "Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides pcrec's `rx` without a word."; both restated: no hiding is left (the manager's reading).
 
 ## parked/ideas/skip-warning-site — Where the skip-in-a-literal warning fires
 slugs: -
@@ -1592,4 +1596,5 @@ evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, R-5; record "2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options"): a new parked piece.
 - 2026-12-03 (lane predfix152, review r152 A3 (GEN-8); record "2026-12-03 MANAGER — review r152 (predfold1203): dispositions ruled; one-kind-per-name to ask"): widened to the named group (one-label-rule); until then, verbatim: "- Today a spread name is a binding in scope like any other, and setting a label of its name is a compile error (ruled, clash-spread-names)"
+- 2026-12-03 (lane predfix157, review r157 A6 (GEN-5); record "2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask"): the Today bullet counts bindings, parameters and symbols (no-shadowing); until then, verbatim: "(`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); the option's spelling and reach are open."
 

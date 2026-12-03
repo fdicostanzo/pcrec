@@ -233,7 +233,7 @@ see: core/operators/bindings/label-omitted core/operators/bindings/call-forms co
 modes: n/a (parked: not in the language)
 
 ### A reference by the label mark, for users   [parked/ideas/reference-kind]   parked 2026-11-27
-A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `<-date`.
+A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `<-ymd`.
 Trigger: a user macro that the declared reference (core/operators/bindings/reference) cannot write and the label mark can.
 Source: his label-kinds ruling and his param-reference ruling (the details entry).
 see: core/operators/bindings/label-kinds core/operators/bindings/reference core/holes/bare-condition/bound-condition
@@ -480,8 +480,8 @@ see: core/labels/rule core/labels/rule/kinds core/labels/ownership core/diagnost
 modes: n/a (parked: a restructuring, not a construct)
 
 ### A placed path's implicit name is the path   [parked/ideas/placed-path-name]   parked 2026-11-28
-A placed path (`date.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `date.year`, reads the part.
-Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = date.year]`, `Y.y`).
+A placed path (`ymd.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `ymd.year`, reads the part.
+Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = ymd.year]`, `Y.y`).
 Source: the record, caller-reads-placed-part statement 3 ("Parked"), one idea with part-of-argument line 5 (the implicit label "limited to a binding or arg but not a path").
 - Relaxing later changes no answer; it only makes some errors legal (the lean he agreed with): the lines "The caller's read, the part placed" and "Placed, read bare" in core/labels/paths/placed-part.
 see: core/labels/paths/placed-part
@@ -653,15 +653,16 @@ see: lib/builtin/pattern core/diagnostics/errors
 modes: n/a (parked: not in the language)
 
 ### A namespace is one map node, however built   [parked/ideas/namespace-node]   parked 2026-12-02
-A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's.
+A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` beside pcrec's.
 Trigger: the first library with two sub-namespaces sharing a helper.
 Source: a critic's general form on namespace-construction, disposed PLAN by the predicate manager (the details entry).
 see: core/modules/map lib/builtin/export lib/builtin/import parked/ideas/namespace-in-file
 - core/modules/map's member "whose value is a module stays a module" already makes a map-valued export a one-file
   sub-namespace for pattern-valued members, partly meeting parked/ideas/namespace-in-file's trigger (the critic's
   reading, not asked).
-- Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides
-  pcrec's `rx` without a word.
+- Unstated today: two libraries with a file of one name, an import cycle. A library binding `rx` no longer hides
+  pcrec's without a word (no-shadowing, ruled): it is the error in a library file that spreads pcrec, and a program
+  spreading both has the two-spreads error (the manager's reading; a file is checked against its own names).
 modes: n/a (parked: not in the language)
 
 ### Where the skip-in-a-literal warning fires   [parked/ideas/skip-warning-site]   parked 2026-12-02
@@ -679,5 +680,5 @@ Trigger: the first test suite that hits a spread-name clash.
 Source: his words in clash-spread-names, an idea he named beside the ruling, not ruled (the details entry).
 see: core/modules/default-set core/modules/all-symbols lib/builtin/options
 - Today a spread name is a binding in scope like any other, and setting a label of its name, by any spelling
-  (`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); the option's spelling and reach are open.
+  (`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); so is a binding, a parameter or a symbol of its name (ruled, no-shadowing), a larger population a release adding a name can break; whether the option reaches those too is open (the manager's reading), as are its spelling and reach.
 modes: n/a (parked: not in the language)

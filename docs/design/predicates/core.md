@@ -395,9 +395,9 @@ needs: core/patterns/literals
 - The mark is `..`, one token (two dots); no spacing rule, the grammar uses no whitespace: `year..month` is
   `year .. month`. Three or more dots (`...`) are a compile error naming `..` (the manager's reading); no Unicode
   ellipsis; there is no `..` range (`range(…)`, lib/sets/range).
-- A known risk, kept: a dropped dot (`date.month` written for `date..month`) is a member access, legal, and places
-  date's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
-  Beside it the extra colon (`(date.month::"12")` for `(date.month: "12")`): no rule but the can-never-match
+- A known risk, kept: a dropped dot (`ymd.month` written for `ymd..month`) is a member access, legal, and places
+  ymd's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
+  Beside it the extra colon (`(ymd.month::"12")` for `(ymd.month: "12")`): no rule but the can-never-match
   warning where decidable (ruled, colon-lexing).
 - The no-go-back point `::` stands where `..` stands, a point inside the sequence (core/patterns/no-go-back).
 - Each operand is spliced in as one non-capturing group: a quantifier after an operand applies to all of it.
@@ -663,7 +663,7 @@ see: core/labels/rule/skip-past-wall core/labels/rule/alone-as-middle core/label
 - It is rule 4's "unambiguously" for a skipped read (core/labels/rule/paths): one full path reached twice reads by the last placement (core/labels/flow); two full paths are a compile error naming both (same-path-last).
 - Visible (readings, run): a wall hides its labels (core/labels/rule/skip-past-wall); a gate is never skipped (core/labels/rule/gates), so a skip that would pass one is the gate's error. A step is any node between the start and the target: a label, a group, a gate, a list's alias.
 - Nothing skipped (body-own-name): two settings of the name itself (`D2.c` over `/(?<c>\d)(?<c>\d)/`, two `[aa = …]` read `aa.h`) are label flow, the last mention; a target directly under the step is read and those reached by a skip beside it are not counted: `c.d` and `B.d` over a body and an argument that each set `d` read the body's own (the argument's is `A.d`), `X.d` over `[a = P] .. /;(?<d>\d)/` X's own, and a gated target beside it too, his words: "gate-beside-direct: legal" (the line "A direct target beside a gate"). A bare read is no path (core/labels/paths/two-sources).
-- One full path reached twice reads the last mention: `W.h` over two listed arguments, `pair.d` over one argument listed twice, `list_of.h`, each printed at its piece; `date.v` over `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]` reaches `date.y.v` and `date.m.v`, a compile error naming both; `c.d` and both `B.d` read the body's own.
+- One full path reached twice reads the last mention: `W.h` over two listed arguments, `pair.d` over one argument listed twice, `list_of.h`, each printed at its piece; `ymd.v` over `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]` reaches `ymd.y.v` and `ymd.m.v`, a compile error naming both; `c.d` and both `B.d` read the body's own.
 - The array form through a gate: a compile error, a gate is never skipped, array or not (his words: "array-gate: error. Agree with lean"; lib/counting/some).
 - A gate beside a direct target in another branch of `|`, his words: "gate-beside-direct-branch: error": a gate is
   never skipped, also in the branch where nothing else of that name is visible: over `[n = (P | /a(?<d>\d)/)]`,
@@ -1041,7 +1041,7 @@ see: core/labels/rule/alone-as-middle core/labels/export core/labels/export/argu
   | an underscore group `(?<_g>X)` | yes, as `_g` (group-node) | no (group-node) | no (group-node) | no (group-node) | no (export 3) |
   | a list's alias `[{*} = a]` in a body | no, it has no name (a reading) | no, it has no name (a reading) | always passed, a node between (one-path, a reading) | through the call (transform-export) | its argument's labels (transform-export) |
   | an argument's place (`${p}` in a body) | yes, by the parameter's name inside the body (`p.g`, argument-is-gate 3) | yes, a gate (argument-is-gate 1) | no, a gate (label-names-gate 1); a target across it beside a direct one is not counted (body-own-name) | through the body's label on it (`B.p.h`, argument-is-gate 2); unlabelled, a wall (argument-is-gate 3) | through the body's label on it or a list (argument-is-gate 2, 5) |
-  | a placed path (`date.year` in pattern position) | no implicit label: label it (the manager's reading of his line 5 of part-of-argument) | as its label (a reading) | no, a gate (part-of-argument line 2: gates named) | as its label (a reading) | as its label (a reading) |
+  | a placed path (`ymd.year` in pattern position) | no implicit label: label it (the manager's reading of his line 5 of part-of-argument) | as its label (a reading) | no, a gate (part-of-argument line 2: gates named) | as its label (a reading) | as its label (a reading) |
 - A path is inside while it crosses no call boundary: past a call, the body's labels are reached from outside, and
   an argument's own uses below the call are crossed as from outside (a marked reading; so `pub.A.h` for
   `[pub = B(A)]` is refused while `n.Q.d` is legal in one definition).
@@ -1289,8 +1289,8 @@ see: core/labels/paths core/labels/one-rule core/labels/paths/label-reference
   B := A & A   C := B & (B.a: 9) here B.a is always an error.": B exports no `a` (the line "His example"). With
   each use labelled, `B := [x = A] & [y = A]` exports `x.a` and `y.a` (the lines "Each use labelled").
 Across `|`: WHOLE `3` HOLDS, `a3` HOLDS, `a7` FAILS / SEARCHED `a7 a3` `a3`@3 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5] (`pair & (pair.x: <5)`, pair := `[b = /(?<x>\d)/] | [c = /a(?<x>\d)/]`)
-Across a sequence: modes: a compile error (`date & (date.v: <5)`, date := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`: two labels `v` are visible from `date`: write `date.y.v` or `date.m.v`).
-Across a sequence, the full path: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `3-7 7-3` `7-3`@4 / FIND-ALL `7-3 3-7 1-2` [`7-3`@0, `1-2`@8] (`date & (date.m.v: <5)`, date := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`)
+Across a sequence: modes: a compile error (`ymd & (ymd.v: <5)`, ymd := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`: two labels `v` are visible from `ymd`: write `ymd.y.v` or `ymd.m.v`).
+Across a sequence, the full path: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `3-7 7-3` `7-3`@4 / FIND-ALL `7-3 3-7 1-2` [`7-3`@0, `1-2`@8] (`ymd & (ymd.m.v: <5)`, ymd := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`)
 Through a part label inside the binding: WHOLE `3` HOLDS, `a3` FAILS, `7` FAILS / SEARCHED `a3 7 3` `3`@1 / FIND-ALL `3 a3 4 a4` [`3`@0, `3`@3, `4`@5, `4`@8] (`pair & (pair.b.x: <5)`, pair := `[b = /(?<x>\d)/] | [c = /a(?<x>\d)/]`)
 His example: modes: a compile error (`C`, C := `B & (B.a: 9)`, B := `A & A`, A := `/(?<a>\d)/`; `B & some(@B.a, "9")` alike: B exports no `a`).
 Each use labelled, x: WHOLE `9` HOLDS, `7` FAILS / SEARCHED `x7 9` `9`@3 / FIND-ALL `9 7 99 9` [`9`@0, `9`@4, `9`@5, `9`@7] (`B & (B.x.a: 9)`, B := `[x = A] & [y = A]`, A := `/(?<a>\d)/`)
@@ -1352,15 +1352,15 @@ see: core/labels/paths core/spellings/placeholders core/modules/binding-list
 - The cross case, a binding list over a part's labels (`{year} := isodate`), is a compile error for now (a reading).
 - Inside the binding the part is reached through the list only: the part's own prefix (`isodate.year`) and a listed
   part label's path (`q.a.h`) are compile errors (a reading, run: model LISTCOLL).
-- The list gives the part no path name: `date.isodate.month` is no label (a reading, run).
+- The list gives the part no path name: `ymd.isodate.month` is no label (a reading, run).
 - Only an EXPORTED label of the part can be listed; a `_` label or one the part keeps protected is a compile error
   at the list (a reading, run: `[{hour} = isodate]`).
 - A list is a nameless step, always passed and never ending a path; a list that passes nothing (`[{*} = [year = /\d{4}/]]`) is a compile error where it
   is written, his reason "there is nothing inside year to export" (core/labels/rule/list-over-label).
-date.year, from outside: WHOLE `2025-01-02!` HOLDS, `1999-01-02!` FAILS / SEARCHED `1999-01-02! 2025-03-04!` `2025-03-04!`@12 / FIND-ALL `2025-01-02! 1999-01-02! 2001-12-31!` [`2025-01-02!`@0, `2001-12-31!`@24] (`date & (date.year: >= 2000)`, date := `[{year} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
-date.month, from outside: modes: a compile error (`date & (date.month: "01")`, the same date: the list takes `year` only).
+ymd.year, from outside: WHOLE `2025-01-02!` HOLDS, `1999-01-02!` FAILS / SEARCHED `1999-01-02! 2025-03-04!` `2025-03-04!`@12 / FIND-ALL `2025-01-02! 1999-01-02! 2001-12-31!` [`2025-01-02!`@0, `2001-12-31!`@24] (`ymd & (ymd.year: >= 2000)`, ymd := `[{year} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+ymd.month, from outside: modes: a compile error (`ymd & (ymd.month: "01")`, the same ymd: the list takes `year` only).
 Through a call that uses its argument alone: modes: a compile error (`[{d} = B(A)] & (d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`: the call exports no such label, so the list cannot take it); `[{l} = atomic(B | A)]` alike, B and A bindings used alone in the argument (an argument exports what its own text writes, a part used alone in it nothing: core/labels/export/arguments).
-All but one: WHOLE `2025-01-02!` HOLDS, `1999-02-03!` FAILS / SEARCHED `1999-02-03! 2025-01-02!` `2025-01-02!`@12 / FIND-ALL `2025-01-02! 1999-02-03! 2001-01-02!` [`2025-01-02!`@0, `2001-01-02!`@24] (`date & (date.day: "02")`, date := `[{*, _ = month} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+All but one: WHOLE `2025-01-02!` HOLDS, `1999-02-03!` FAILS / SEARCHED `1999-02-03! 2025-01-02!` `2025-01-02!`@12 / FIND-ALL `2025-01-02! 1999-02-03! 2001-01-02!` [`2025-01-02!`@0, `2001-01-02!`@24] (`ymd & (ymd.day: "02")`, ymd := `[{*, _ = month} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 Through a call that passes its argument's labels on: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `x73` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[{l} = atomic(/(?<l>\d)/)] & (l: <5)`)
 
 ### What the caller writes inside an argument   [core/labels/export/arguments]   ruled 2026-11-23
@@ -1708,11 +1708,11 @@ A path in pattern position (`isodate.year`) places the part it names, as written
 needs: core/labels/paths core/labels/rule/gates
 see: core/operators/bindings/reference core/labels/backreferences core/values/reads core/labels/rule/kinds
 - His words: "part-of-argument: agree 1-4 although I don't like 3 but I understand it. 5. refers to the local implicit label which we could simply say for now is limited to a binding or arg but not a path.", on: "1. A path in pattern position places the part the path names, as written under its label. It works on a binding as well as an argument: `isodate.year` anywhere. 2. The path follows the ordinary path rules: gates named, exactly one such label. A label the argument lacks is an error at the call. 3. You get the part's text, not its surroundings. A filter or condition written outside the part does not come along (with `date := isodate & (year: < 2100)`, `date.year` is still any four digits). 4. A part that refers outside itself, such as a `\k<x>` to a group not in the part, is a compile error. 5. The placement is a gate like any other. I would name it by the last step, so `Y(isodate) & (year: < 2100)` reads it in the body, unless you write a label on it." His dislike of line 3 is his, recorded; no change asked.
-- Line 5, his answer: the implicit label is "limited to a binding or arg but not a path". A placed path makes no label (the manager's reading): to read a placed part, label it (`[y = date.year]`, `y`); a bare read of its last step is a compile error for now (the line "Placed, read bare").
-- Line 3's example runs with the condition written over the labelled part, `date`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits.
-- The dollar form `$date.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
+- Line 5, his answer: the implicit label is "limited to a binding or arg but not a path". A placed path makes no label (the manager's reading): to read a placed part, label it (`[y = ymd.year]`, `y`); a bare read of its last step is a compile error for now (the line "Placed, read bare").
+- Line 3's example runs with the condition written over the labelled part, `ymd`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits. His `date` is printed `ymd`: under `{*} := pcrec` `date` is in scope (no-shadowing; the manager's rename).
+- The dollar form `$ymd.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
 - The labels inside a placed part come with it, behind its gate, nameless until labelled; a part under a loop or an optional places its text once, the quantifier outside it (the manager's readings, not run).
-- A parameter's path in a body (`Y(date) := [y = date.year] .. "!"`) places the argument's part (line 1; the line "An argument's part").
+- A parameter's path in a body (`Y(ymd) := [y = ymd.year] .. "!"`) places the argument's part (line 1; the line "An argument's part").
 - His words: "caller-reads-placed-part: agree with lean and three statements", on: "1. An argument never placed:
   reads of it or its labels are errors. 2. An argument whose part is placed by a path: the argument itself is not
   placed, so the same error for now; label the part to read it. 3. Parked: a placed path's implicit name is the
@@ -1720,15 +1720,15 @@ see: core/operators/bindings/reference core/labels/backreferences core/values/re
   it: "a placement isn't a label"; "Labels are to placements": the caller's name of an argument follows it to its
   placement in the body (the lines "The caller's read, the part placed" and "The caller's read, never placed").
 Placed: WHOLE `2024!` HOLDS, `2024-01-02!` FAILS, `24!` FAILS / SEARCHED `x 1999! 2024` `1999!`@2 / FIND-ALL `2024! 1999! 12!` [`2024!`@0, `1999!`@6] (`isodate.year .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
-The context left behind: WHOLE `2024!` HOLDS, `2150!` HOLDS / SEARCHED `x 2150!` `2150!`@2 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `2150!`@6, `1999!`@12] (`date.year .. "!"`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
-Placed and labelled: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `x 2150! 2024!` `2024!`@8 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`[y = date.year] .. "!" & (y: < 2100)`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
-Placed, read bare: modes: a compile error (`date.year .. "!" & (year: < 2100)`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`: `year` is no label here: a placed path makes no implicit label (line 5); label it)
+The context left behind: WHOLE `2024!` HOLDS, `2150!` HOLDS / SEARCHED `x 2150!` `2150!`@2 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `2150!`@6, `1999!`@12] (`ymd.year .. "!"`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+Placed and labelled: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `x 2150! 2024!` `2024!`@8 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`[y = ymd.year] .. "!" & (y: < 2100)`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+Placed, read bare: modes: a compile error (`ymd.year .. "!" & (year: < 2100)`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`: `year` is no label here: a placed path makes no implicit label (line 5); label it)
 Past a gate: modes: a compile error (`X.year .. "!"`, X := `[d = isodate] .. ";"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: the path `X.year` placed: `X.year`: a `year` sits behind a gate, which is never skipped: write `X.d.year` (a compile error, label-names-gate))
 Past a gate, the gate named: WHOLE `2024!` HOLDS, `24!` FAILS / SEARCHED `x 2024!` `2024!`@2 / FIND-ALL `2024! 1999!` [`2024!`@0, `1999!`@6] (`X.d.year .. "!"`, X := `[d = isodate] .. ";"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 A part that refers outside itself: modes: a compile error (`X.b`, X := `/(?<a>\d)(?<b>\k<a>)x/`: the part `X.b` refers outside itself (`\k<a>`): a compile error (part-of-argument 4))
-The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `date.year .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y's body places only a part of its argument (`date.year`), not the argument, so `isodate` follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, `[y = date.year]` read as `Y.y`)
-The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `/x/`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y never places its argument `date`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
-An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(date) := `[y = date.year] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(ymd) := `ymd.year .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y's body places only a part of its argument (`ymd.year`), not the argument, so `isodate` follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, `[y = ymd.year]` read as `Y.y`)
+The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(ymd) := `/x/`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y never places its argument `ymd`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
+An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(ymd) := `[y = ymd.year] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 
 ### Backreferences   [core/labels/backreferences]   ruled 2026-12-02
 `\k<y>` reads PCRE's capture; a backreference to a name two groups of one literal carry is a compile error unless the literal says `(?J)`.
@@ -2941,7 +2941,7 @@ see: core/conditions/pass-start-read core/values/computed-labels lib/counting/co
   label-variables); macro types, `B(d & isodate) := (year: < 2100)`, under construction
   (core/operators/bindings/macro-types).
 - A declared reference (his words "param-reference: yes all four"; core/operators/bindings/reference) gives a macro
-  whose body is a condition its target, named in the head: `before2100(<-date) := (date.year: < 2100)` is legal; a
+  whose body is a condition its target, named in the head: `before2100(<-ymd) := (ymd.year: < 2100)` is legal; a
   condition bound alone with no parameter, and `lt5(S) := (h: S)`, stay the compile error.
 Written in place: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `7 3 9 66` [`7`@0, `9`@4, `6`@6, `6`@7] (`/(?<h>\d)/ & (h: >5)`; bound alone, `/(?<h>\d)/ & late` with late := `(h: >5)` is a compile error at `late`)
 A set bound alone: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `7 3 9 66` [`7`@0, `9`@4, `6`@6, `6`@7] (`/(?<h>\d)/ & (h: late)`, late := `>5`)
@@ -3033,7 +3033,7 @@ WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, 
 The label over `|`: WHOLE `b` HOLDS, `a` FAILS / SEARCHED `xab` `b`@2 / FIND-ALL `ab b` [`b`@1, `b`@3] (`[x = /a/ | /b/] & (x: "b")`)
 One alternative labelled: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`([ab = [b = /(?<l>\d\d)/]] | [a = /(?<l>\d)\d/]) & (ab.l: <20)`)
 
-### Bindings and macros   [core/operators/bindings]   ruled 2026-11-22
+### Bindings and macros   [core/operators/bindings]   ruled 2026-12-03
 `name := expression` binds a name to whatever the expression is, an rx or a macro; `m(p1, p2) := body` makes a macro, and a call is the macro applied to one record.
 needs: core/values/one-type core/filters/and
 see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation core/values/tuples core/operators/bindings/label-variables core/operators/bindings/macro-types
@@ -3047,12 +3047,15 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
   SECTION, `(& f)`, is the one way to leave the operand open; sections start with `&` only and compose.
 - Typed parameters are not in the first build: a definition head declares names and, as `name := default`, the
   defaults (core/operators/bindings/call-forms); `->a` in a head marks a symbol
-  (core/operators/bindings/label-variables), `<-date` a label reference (core/operators/bindings/reference); a `:`
+  (core/operators/bindings/label-variables), `<-ymd` a label reference (core/operators/bindings/reference); a `:`
   there is a compile error (a reading).
 - `:=` gives a NAME to a value (program bindings, named arguments, head defaults, binding lists); `=` gives a LABEL
   to a part of the match (label sets, map elements, export lists); inside a list a bare name means itself.
-- A name may be shadowed: an inner binding or parameter of any name, a provided one included, hides the outer one
-  inside its scope (ordinary scoping; the documents' examples name a pattern parameter `x`, not `rx`).
+- No shadowing (ruled, no-shadowing): in any scope a binding, a parameter (`->a`, `<-r` too) or a label may not reuse
+  a name in scope where it is written (an imported name, a `{*}` name or a named import; `pcrec`; a program binding; a macro's name; an enclosing parameter or hole binding; a label set in scope; `pcrec` and a hole binding by the manager's reading): a
+  compile error naming the outer name, asking for a rename (the manager's reading). A callee's parameters and a named
+  argument's name (`range(lo := 1)`) are not in the caller's scope (ruled, as asked). One label set twice is no reuse (ruled, as asked: "one label, two settings, not shadowing"); nor is a symbol's own setting in its body, a symbol being the label its body sets (the manager's reading; core/operators/bindings/label-variables); nor is a use of a name, a recursive macro's own name in its body included (the manager's reading). A label is in scope by its full path (ruled, label-paths): two labels of one last name under different parents in one definition (`[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`) are two labels, neither a reuse; one name written twice at one path is one label set twice. One name bound twice in one program (`x := /a/` and `x := /b/`) is the error, a program's bindings being in scope throughout (core/operators/statements; the manager's reading). `rx` being a `{*}` name, no parameter is named `rx`; examples name it `x`.
+  A binding's own name is in scope in its body (core/operators/statements; the manager's reading): `year := /(?<year>\d{4})/` is the error (ruled, binding-names-own-group; lib/builtin/pattern); what a use of the name there means is binding-own-name, not stated.
 - A point `::` in a binding's body or an argument acts only within it wherever it is used (point-scope, ruled;
   core/patterns/no-go-back, the line "A binding").
 - No alphabetic operators or statement keywords: a word is always a NAME (a function, a label, a binding), without
@@ -3068,8 +3071,10 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
 - A pattern argument resolves to one pattern in the caller's environment and that pattern is sent; the body
   places it as it places any pattern (core/holes/resolve; his "more like functions with local scope").
 WHOLE `1,2` HOLDS / SEARCHED `x1,2` `1,2`@1 / FIND-ALL `1,2 3,3` [`1,2`@0, `3,3`@4] (`pair(p) := /${p},${p}/`, `pair(/\d/)` is `(?:\d),(?:\d)`)
+A parameter reusing a binding: modes: a compile error (`pair(/[a-z]/) .. ":" .. n`, n := `/\d+/`, pair(n) := `/${n}-${n}/`: at pair's head, `n` is a binding in scope: rename the parameter)
+The parameter renamed: WHOLE `a-b:12` HOLDS, `a-b:x` FAILS, `1-2:12` FAILS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6 / FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12] (`pair(/[a-z]/) .. ":" .. n`, n := `/\d+/`, pair(p) := `/${p}-${p}/`)
 
-### A symbol: the caller gets a label set in the callee   [core/operators/bindings/label-variables]   ruled 2026-11-28
+### A symbol: the caller gets a label set in the callee   [core/operators/bindings/label-variables]   ruled 2026-12-03
 A symbol parameter, `->a` in the head and `->x` at the call, is one label with two names: `a` inside the body, the caller's `x` (or none, `->_`) outside; the body sets it.
 needs: core/operators/bindings core/holes/bare-condition/bound-condition
 see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/labels/one-rule lib/json/members core/operators/bindings/reference parked/ideas/chain-setting
@@ -3081,8 +3086,9 @@ see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/la
 - The rx-text form `(?<:${a}>…)` sets the body's `a` inside and the caller's name outside, like any symbol (the manager's reading, run: the line "The group-name form").
 - A mark at one end without the other, `->a` in the head and a plain argument at the call or the reverse, is a compile error at the call (the fold's reading, from argument-kinds lines 2 and 7, run; the last two lines).
 - Leaving a symbol out where the head declares no default is a compile error today, a parameter with no default being never omitted (core/operators/bindings/label-omitted); whether leaving it out should mean `->_` waits for the rule on omitted arguments (told, not ruled; a declared default: core/operators/bindings/label-default). A path through the call by the symbol's own name (`S.a`) is a compile error (core/operators/bindings/symbol-through-call).
-- Declining, `->_`: core/operators/bindings/label-omitted; the mark's rule: core/operators/bindings/label-needs-mark. A symbol is the label its body sets, not a binding there: one-label-rule and one-kind-per-name do not reach the body's own setting of it (the manager's reading).
+- Declining, `->_`: core/operators/bindings/label-omitted; the mark's rule: core/operators/bindings/label-needs-mark. A symbol is the label its body sets, not a binding there: one-label-rule, one-kind-per-name and no-shadowing do not reach the body's own setting of it, that setting being the one label, not a reuse (the manager's reading; the asked "one label, two settings, not shadowing").
 - After `S(->x)` the caller's `x` is a label like one it wrote itself: a reference argument may send it, and a declined symbol has no name to send (reference-forms line 3; core/operators/bindings/reference-call).
+- A symbol is a parameter: `->a` may not reuse a name in scope where its definition is written (ruled, no-shadowing, his "It would include label symbols"); the caller's `->x` sets a label `x` in the caller, under one-label-rule and one-kind-per-name (the manager's reading). Two symbols sent one name set one label twice: not shadowing (ruled, as asked).
 His example: WHOLE `5` HOLDS, `55` FAILS, `7` FAILS / SEARCHED `7 5` `5`@2 / FIND-ALL `5 7 56 15` [`5`@0, `5`@4, `5`@8] (`A(->x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
 Read by its body and by the caller: WHOLE `3` HOLDS, `4` FAILS, `7` FAILS / SEARCHED `7 4 3` `3`@4 / FIND-ALL `3 7 4 3` [`3`@0, `3`@6] (`S(->x) & (x: 3)`, S(->a) := `[a = /\d/] & (a: < 5)`)
 Read with `$` by its body: WHOLE `3` HOLDS, `4` FAILS, `7` FAILS / SEARCHED `7 4 3` `3`@4 / FIND-ALL `3 7 4 3` [`3`@0, `3`@6] (`S3(->x) & (x: 3)`, S3(->a) := `[a = /\d/] & ($a: < 5)`): the manager's reading (run by hand translation)
@@ -3113,7 +3119,7 @@ see: core/holes/name core/labels/rule/sent-label-wall
 - A body's own label that shares no name with a parameter is untouched; a parameter marked `->l` is unchanged (the
   manager's readings).
 - It is one-label-rule's row for a parameter (a binding in the body's scope) set as a label, its message the mark's;
-  a symbol `->l` is the label the body sets, not a binding there, so neither rule reaches it (the manager's readings;
+  a symbol `->l` is the label the body sets, not a binding there, so neither rule, nor no-shadowing, reaches it (the manager's readings;
   core/labels/paths/argument-default).
 The label parameter not marked: modes: a compile error (`R(x, A)`, A := `/(?<h>\d)/`, R(l, v) := `/${[l = v]}xx/`: the body places the parameter `l` as a label; a symbol is marked `->l` in the head).
 The group-name form not marked: modes: a compile error (`A(x)`, A(l) := `/(?<:${l}>\d+)/`: the body places the parameter `l` as a label; a symbol is marked `->l` in the head).
@@ -3206,7 +3212,7 @@ Left out, the default `_`: WHOLE `5` HOLDS, `55` HOLDS, `x` FAILS / SEARCHED `x5
 A default naming a label: modes: a compile error (`A2() & (ts: 5)`, A2(l := ->ts) := `/(?<:${l}>\d+)/`: for now the head default is `_` only).
 
 ### One mark, one kind   [core/operators/bindings/label-kinds]   ruled 2026-12-01
-The symbol mark `->` is the setting kind only: a call names one new label; a body reading a symbol it never sets is a compile error at its definition; a reference is declared `<-date`.
+The symbol mark `->` is the setting kind only: a call names one new label; a body reading a symbol it never sets is a compile error at its definition; a reference is declared `<-ymd`.
 needs: core/operators/bindings/label-variables
 see: core/holes/bare-condition/nested-scope core/holes/bare-condition/bound-condition lib/structural/capture parked/ideas/reference-kind
 - His words: "label-kinds: yes, one mark meaning. the reference kind can be used by natives but stays off limits
@@ -3218,21 +3224,21 @@ see: core/holes/bare-condition/nested-scope core/holes/bare-condition/bound-cond
   label. A declared array argument (`B(@x)`) is parked." (parked/ideas/array-argument). The kinds are the pattern
   (or binding) argument, the symbol and the label reference.
 - To test a caller's label in a body, pass the condition (`A(c, B) := B & c`, `A((x: 5), /\w/)`), or declare a
-  reference (core/operators/bindings/reference): `<-date` in the head, never the symbol mark.
+  reference (core/operators/bindings/reference): `<-ymd` in the head, never the symbol mark.
 - The capture request names its label on the left of an entry (lib/structural/capture), so it takes no reference.
 The reference kind by the label mark: modes: a compile error (`A(->x, /\w/)`, A(->a, B) := `B & (a: 5)`: A reads a symbol it never sets; a reference is declared in the head, `A(<-a, B)`).
 A path as a marked argument: modes: a compile error (`A(->x.d)`, A(->l) := `/(?<:${l}>\d)/`: a marked argument is one new name).
 A body reading its own label after placing it: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`C(->x)`, C(->l) := `/(?<:${l}>\d)/ & (l: <5)`)
 
 ### A label reference, declared   [core/operators/bindings/reference]   ruled 2026-12-01
-A label reference is declared in the head, `<-date`: the body reads that label by the name and its labels by paths (`date.year`); nothing is inferred from the body.
+A label reference is declared in the head, `<-ymd`: the body reads that label by the name and its labels by paths (`ymd.year`); nothing is inferred from the body.
 needs: core/operators/bindings/label-kinds core/labels/export/export-list
 see: core/operators/bindings/reference-call core/holes/bare-condition/bound-condition core/operators/bindings/macro-types core/holes/bare-condition/nested-scope parked/ideas/reference-kind core/spellings/placeholders
 - His words: "param-reference: yes all four."; lines 1, 2 and 4 as asked (line 3: core/operators/bindings/reference-call): "1. **Declared.** A reference parameter is written in the head as the list of labels it needs: `before2100((=year))`, `weekday_of((=year, =month, =day))`. Two references that need the same label rename it in the list, `((y1 = year), (y2 = year))`, as the export list already allows. 2. **Enforced in the body.** The body reads the listed names bare. It cannot place the parameter, because the parameter has no name to place. It can read nothing of the argument that the head did not list."; line 4: "4. **Nothing inferred.** A plain parameter that a body reads and never places, `A(B) := (B.year: < 2100)`, is an error at the definition, and the message names the list form. A plain parameter that the body places and then reads stays legal, as today."
 - His requirement before it: "I dislike the secret change from pattern to reference. Even if it's detectable, I think it should be declared then enforced." The four lines are the rules label-kinds waited for, for users: "the reference kind can be used by natives but stays off limits for users until we see a valid, safe set of rules for it." (core/operators/bindings/label-kinds). The spellings are placeholders.
 - His words: "argument-kinds: agree all 8"; lines 5, 6 and 8 as asked: "5. **Label reference.** Declared `=date` in the head. It names a label already set where the call is written, an explicit label or the automatic label of a placement. The body reads it by the parameter's name, itself or inside by the ordinary path rules, and never places or sets it. 6. **With a list.** `=(=year)` in the head. The body reads the listed names bare and nothing else. This is yesterday's param-reference, respelled from `((=year))`." Line 8: "In a body, `$n` and `@n` read a reference parameter as they read any label." Line 1's list heads are respelled: `before2100(=(=year))`, `weekday_of(=(=year, =month, =day))`, two renamed `=(y1 = year), =(y2 = year)`.
-- There are no reference lists: `<-date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading). Two references needing the same label are two parameters, `R(<-d1, <-d2)`.
-- `@date` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
+- There are no reference lists: `<-ymd` reads the label itself (the line "Read as itself") or its paths (`ymd.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading). Two references needing the same label are two parameters, `R(<-d1, <-d2)`.
+- `@ymd` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
 - A body that places or sets the reference is a compile error at the definition (line 5; the last line).
 - Line 4's "reads and never places" is read as: reads in a condition and never places (a path in pattern position places a part: core/labels/paths/placed-part).
 - His words: "reference-example-checked: checked(B) := B & (B.year: < 2100) Originally this was an example in reference but here it's just a pattern arg. The pattern is placed then the year is checked. B.year uses the temp label that's created locally for binding B": line 4's second sentence stands. A body that places a parameter reads its labels through the parameter's name (`B.year`, the local implicit label made where it is placed) or its own label on the place (`dd.d`); a bare `year` is a compile error, his "No gate" (the line "Placed, then read bare"); a gate: core/labels/rule/argument-place.
@@ -3240,18 +3246,18 @@ see: core/operators/bindings/reference-call core/holes/bare-condition/bound-cond
 - Cells still open, each with its trigger (a reference beside a label parameter, a reference to a looped label, one inside a group question, the wildcard list forms in a head, an export from a reference call): the details entry.
 - His direction, his words: "I like the direction and the fact that this allows one to bind conditions": a body that is a condition over a declared reference names its target in its head (core/holes/bare-condition/bound-condition).
 - The CALL carries no mark (line 7, core/operators/bindings/reference-call). What the argument may be is THE SENTENCE, "a reference argument is anything a plain read could name at that point" (reference-forms): a path, a reference a body passes on, a symbol's caller name (core/operators/bindings/reference-call).
-Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
-Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] .. " " .. [e = isodate] & before2100(d) & !before2100(e)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] .. " " .. [e = isodate] & before2100(d) & !before2100(e)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 Read and never placed, undeclared: modes: a compile error (`isodate & A(isodate)`, A(B) := `(B.year: < 2100)`: at A's definition: the body reads `B` and never places it: declare the reference in the head, `A(<-B)`)
 Placed, then read by the parameter's name: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`checked(isodate)`, checked(B) := `B & (B.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 Placed, then read bare: modes: a compile error (`checked2(isodate)`, checked2(B) := `B & (year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: at checked2's definition: `year` is not written in its text: no gate; read `B.year`)
 An argument without `year`: modes: a compile error (`checked(nodate)`, checked(B) := `B & (B.year: < 2100)`, nodate := `[y = /\d{4}/]`: at the call: the argument has no `year`, which `B.year` reads)
-The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
-The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 Read as itself: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small(d)`, small(<-n) := `(n: < 5)`)
 Read with `$`: WHOLE `3` HOLDS, `7` FAILS / SEARCHED `7 3` `3`@2 / FIND-ALL `3 7 4` [`3`@0, `4`@4] (`[d = /\d/] & small2(d)`, small2(<-n) := `($n: < 5)`)
 The group question: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 7,7 1,2` [`7,3`@0, `1,2`@8] (`[d = /\d/] .. "," .. [d = /\d/] & anysmall(d)`, anysmall(<-n) := `some(@n, < 5)`): `d` set twice, both settings
-The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(<-date) := `date .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
+The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(<-ymd) := `ymd .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
 
 ### A reference argument at the call   [core/operators/bindings/reference-call]   ruled 2026-11-28
 At the call a label reference is sent plain and is anything a plain read could name there (a label set, a path, a reference passed on); it is read by the caller's own path rules, at the call.
@@ -3262,26 +3268,26 @@ see: lib/planned/standard core/values/computed-labels core/labels/paths/one-use-
 - His question, his words: "Wednesday June 12, 1994 Could you use it to match the Wednesday via day of the week. My guess is no because the date follows the Wednesday". Written after both are matched, as a filter over the whole pattern, it is legal (the line "His example, as a filter"); written at the weekday's own spot, before the date, it is the error "a read before the match" (the manager's reading of "at the point of the call", RUN).
 - `date.weekday_of` is planned and defined nowhere (lib/planned/standard); in the runs python's `datetime` stands in for it, taking the month's name and giving the weekday's: a stand-in, not the planned native. Line 1's head (a reference list) is his placeholder example of a declared reference, the lists now dropped; the native is planned over three values (lib/planned/standard), the shape the program calls.
 - The frozen draft's worked example has the same shape: the test stands after the whole pattern, joined by `&`.
-- His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `<-date` (reference lists are dropped).
+- His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `<-ymd` (reference lists are dropped).
 - His words: "reference-forms: agree with lean and sentence"; THE SENTENCE: "a reference argument is anything a plain read could name at that point." The three lines as asked: "1. **A path is a reference.** `small(d.year)` sends the label the path reaches, by the caller's ordinary path rules. A path that is an error as a read is the same error here. 2. **A reference can be passed on.** Inside `R2`, the parameter `n` stands for the caller's label, so `big(n)` sends that same label one call further. Wrappers around wrappers are the library's normal shape. 3. **A symbol's name is a label.** After `S(x=)`, the caller's `x` is a label like one it wrote itself, so `big(x)` is legal. If the symbol was declined there is no name to send." (the lines "A path", "Passed on", "A symbol's name" and their two error twins).
 - A reference sees the settings where they are set (core/labels/paths/binding-prefix): `@n` over `twice(A)`'s `A.d` reads both (the manager's reading, run: the line "Through a body placing it twice").
 - Still open, with its trigger (the details entry): a name both sides of `&` set, sent as a reference. The manager's derivation: a plain-read body gets the ambiguous-reference error and a group-question body is legal (`/(?<h>\d)\d/ & /\d(?<h>\d)/ & anyone(h)`, anyone(<-n) := `some(@n, "1")`: `12` holds, `33` fails), the error reported at the call. THE SENTENCE read literally gives the opposite: no plain read can name `h` there, so the CALL is the error whatever the body reads.
 - OPEN (index-as-reference): whether a caller may send one setting, `twice(A) & anysmall(@A.d[2])`, anysmall(<-n) := `some(@n, < 5)`, since an index is a legal plain read: `n` that setting (`7,3` holds, `3,7` fails), `n` the label `A.d` (`3,7` holds too), or a compile error, a reference naming a label (line 5; the evidence engine's answer).
-- Each error of line 3 is a line below, the last three for `<-date`.
+- Each error of line 3 is a line below, the last three for `<-ymd`.
 His example, as a filter: WHOLE `Wednesday June 12, 1994` FAILS, `Sunday June 12, 1994` HOLDS, `Wednesday June 15, 1994` HOLDS / SEARCHED `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` `Sunday June 12, 1994`@25 / FIND-ALL `Wednesday June 12, 1994; Sunday June 12, 1994; Wednesday June 15, 1994` [`Sunday June 12, 1994`@25, `Wednesday June 15, 1994`@47] (`wdname .. " " .. mdy & day_named(wdname, mdy)`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: date.weekday_of($d.year, $d.month, $d.day))`)
 At the weekday's own spot: modes: a compile error (`(wdname & day_named(wdname, mdy)) .. " " .. mdy`, wdname := `[wd = /[A-Z][a-z]+day/]`, mdy := `[month = /[A-Z][a-z]+/] .. " " .. [day = /\d{1,2}/] .. ", " .. [year = /\d{4}/]`, day_named(<-w, <-d) := `(w.wd: date.weekday_of($d.year, $d.month, $d.day))`: a read before the match: `mdy` is matched after the call; write the call as a filter over the whole, the line above)
-A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-date) := `(date.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
-A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-date) := `(date.year: < 2100)`: `yr` exports no `year`, which the body's path `date.year` reads)
-A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate .. " " .. isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`): the second date's `year`, the last placement
-A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate` is not a label set where the call is written)
-A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
+A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-ymd) := `(ymd.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
+A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-ymd) := `(ymd.year: < 2100)`: `yr` exports no `year`, which the body's path `ymd.year` reads)
+A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate .. " " .. isodate & before2100(isodate)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`): the second date's `year`, the last placement
+A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate` is not a label set where the call is written)
+A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
 A path: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & small(d.year)`, small(<-n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 A path that is an error as a read: modes: a compile error (`[d = isodate] & small(d.yr)`, small(<-n) := `(n: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `d.yr`: no label `yr` is reached from `d`, the read's own error)
 Passed on: WHOLE `3` HOLDS, `1` FAILS / SEARCHED `1 3` `3`@2 / FIND-ALL `3 1 2` [`3`@0, `2`@4] (`[d = digit] & fwd(d)`, digit := `/\d/`, fwd(<-n) := `big(n)`, big(<-n) := `(n: > 1)`): his line 2's wrapper, named `fwd` here
 A symbol's name: WHOLE `3` HOLDS, `1` FAILS, `7` FAILS / SEARCHED `1 7 3` `3`@4 / FIND-ALL `3 1 2 7` [`3`@0, `2`@4] (`S(->x) & big(x)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(<-n) := `(n: > 1)`)
 The body's own symbol name: modes: a compile error (`S(->_) & big(a)`, S(->a) := `[a = /\d/] & (a: < 5)`, big(<-n) := `(n: > 1)`: no caller label `a`: `a` is S's own name, internal to its body, sent or declined (core/operators/bindings/symbol-through-call); `S(->x) & big(a)` is the same error)
 Through a body placing it twice: WHOLE `7,3` HOLDS, `3,7` HOLDS, `7,7` FAILS / SEARCHED `7,7 5,3` `5,3`@4 / FIND-ALL `7,3 8,9 1,2` [`7,3`@0, `1,2`@8] (`twice(A) & anysmall(A.d)`, A := `/(?<d>\d)/`, twice(p) := `p .. "," .. p`, anysmall(<-n) := `some(@n, < 5)`): both settings (the manager's reading)
-A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) .. " " .. d2`, d2 := `isodate`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
+A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) .. " " .. d2`, d2 := `isodate`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
 
 ### A label sent inside an argument   [core/operators/bindings/label-in-argument]   ruled 2026-11-23
 A caller may send a label parameter inside an in-place argument (`W(->_, S(->body))`): the name is the caller's own, read bare; nothing on the outer spot closes it (core/labels/rule line 4).
@@ -3327,7 +3333,7 @@ see: parked/ideas/restricted-parameter parked/ideas/declared-labels
   body would have named it through the parameter, `d.year` (a reading, not asked; replaced by param-reference line 2:
   the body reads the listed names bare, the next bullet).
 - What param-reference settles of it (his words "param-reference: yes all four"; core/operators/bindings/reference):
-  meaning (ii)'s promise has a declared form, the head's reference (`B(<-date) := (date.year: < 2100)`), checked at the call;
+  meaning (ii)'s promise has a declared form, the head's reference (`B(<-ymd) := (ymd.year: < 2100)`), checked at the call;
   a body may name what the list names and nothing else. Still under construction: a parameter restricted to a
   PATTERN (meaning (i), the intersection); the call carries no mark (argument-kinds line 7).
 
@@ -3360,7 +3366,7 @@ Named after positional: WHOLE `1` FAILS, `12` HOLDS, `123456` FAILS / SEARCHED `
 A positional entry after a named one: modes: a compile error (`rx.repeat(rx.digit, max := 5, 2)`: a compile error for now).
 A parameter filled twice: modes: a compile error (`rx.repeat(rx.digit, 3, min := 2)`: `min` by position and by name).
 A default naming a later parameter: modes: a compile error (`R(rx.digit)`, R(x, min := max, max := _) := `/(?:${x}){${min},${max}}/`: a default may name an earlier parameter only).
-Two heads for one name: modes: a compile error (`R(rx.digit)`, R(x) := `/${x}/`, R(x, y) := `/${x}${y}/`: one head per name, no overloading).
+Two heads for one name: modes: a compile error (`R(rx.digit)`, R(x) := `/${x}/`, R(x, y) := `/${x}${y}/`: one head per name, no overloading; the general rule is no-shadowing, core/operators/bindings, this line its message: the manager's reading).
 No count: WHOLE `` HOLDS, `12` HOLDS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` ``@0 / FIND-ALL `1234567 12` [`1234567`@0, ``@7, `12`@8, ``@10] (`rx.repeat(rx.digit)`)
 One count, exact: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` FAILS / SEARCHED `x1234567` `123`@1 / FIND-ALL `1234567 12` [`123`@0, `456`@3] (`rx.repeat(rx.digit, 3)`)
 No maximum: WHOLE `` FAILS, `12` FAILS, `123` HOLDS, `123456` HOLDS / SEARCHED `x1234567` `1234567`@1 / FIND-ALL `1234567 12` [`1234567`@0] (`rx.repeat(rx.digit, 3, _)`)
@@ -3426,8 +3432,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
 - Every provided name lives in the standard module `pcrec`, a short first level with `sys` and the families one
   level down (his ruling pcrec-first-level, core/modules/default-set); `pcrec` is the one predeclared name and nothing else is bare:
   `{*} := pcrec` at the top of a program gives the first level bare, and without it a program writes
-  `pcrec.some(…)`, `pcrec.sys.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
-  reading). Every printed program in these documents assumes `{*} := pcrec` first.
+  `pcrec.some(…)`, `pcrec.sys.options.on(…)` (core/modules/default-set/members); no keyword is reserved, and `pcrec` can never be reused (no-shadowing) (the manager's
+  readings). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
   or `pcrec.NAME`). In any scope a name has one kind (ruled, one-kind-per-name): a label set to the name of a binding
   in scope is a compile error however it is set (one-label-rule, core/labels/paths/argument-default), and so is a
@@ -3538,7 +3544,7 @@ needs: core/modules/binding-list
   reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
 - "Every member" is every member `.` reaches: on an imported file, what its `sys.export(…)` selects (core/modules/export;
   a reading). A name a library adds later is a binding in scope under `{*}`, so
-  it can break a program that used `{*}`: a label set to that name (`[range = …]`, `(?<range>…)`) becomes a compile error (ruled, clash-spread-names and one-label-rule: the accepted cost of `{*}`, core/modules/default-set).
+  it can break a program that used `{*}`: a binding, a parameter or a label of that name (`count := …`, `[range = …]`, `(?<range>…)`) becomes a compile error (ruled, clash-spread-names, one-label-rule and no-shadowing: the accepted cost of `{*}`, core/modules/default-set).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
   reading: the cost of the form told to him, not an objection).
 modes: n/a (no matching involved)
@@ -3558,7 +3564,7 @@ see: lib/builtin/import
 - The same compile error in the one-name form, `m := sys.import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   ruled 2026-12-02
+### The default-imported set   [core/modules/default-set]   ruled 2026-12-03
 The standard names live in `pcrec`, the one predeclared name: a short first level, `sys` and a few families one level down; `{*} := pcrec` at the top of a program gives the first level bare.
 needs: core/modules/all-symbols
 see: core/operators/statements lib/builtin/eval
@@ -3583,16 +3589,18 @@ see: core/operators/statements lib/builtin/eval
   `enumerate`, `each`, `each_group`, `where`, `where_group`, `list_of`, `left_of`, `limited`, `param` and
   `everything` (his `pcrec.everything`) at the first level; every library piece names its module (`module:`).
 - `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
-- A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`) hides
-  it, by the shadow rule (the inner name wins, core/operators/bindings): legal, and not the two-spreads error. A
+- A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`), or like a name a named import list brings (`{sys, rx, range} := pcrec`, then `range := …`), is a
+  compile error, not the two-spreads error (ruled, no-shadowing: core/operators/bindings; `pcrec` alike, a reading); pcrec's own library file has its own names in scope, so a provided head names no parameter after one (the manager's reading);
+  its message names the brought name and asks for a rename or a named import list (the manager's reading). A
   label is never set under a name the line brings (one-label-rule, the next bullet), so a bare name is never both a
   label and a binding in scope (ruled, one-kind-per-name; bare-label-clash has no case left: lib/builtin/pattern).
-- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`, and a named group `(?<range>…)` in rx text alike: one-label-rule), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
+- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`, and a named group `(?<range>…)` in rx text alike: one-label-rule), and a name a later release adds can so break a `{*}` program, through a binding, a parameter or a label of its name (one-label-rule, no-shadowing): the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
 - No library piece carries `default: yes`: no provided name is imported without the line.
 - Every example in these documents assumes `{*} := pcrec` first and calls the first level bare.
+A binding named like a brought name: modes: a compile error (`count .. " items"`, count := `/\d+/`: under `{*} := pcrec` `count` is a name the line brings: rename the binding or name the imports)
 modes: n/a (no matching involved)
 
 ### Which names are in the default set   [core/modules/default-set/members]   ruled 2026-12-02
@@ -3677,7 +3685,7 @@ see: core/labels/labels-vs-captures core/labels/numbers core/values/metadata cor
 | label | a metadata field of a member | `w.index`, `w.label` | core/values/metadata |
 | binding | a definition | `name := expression` | core/operators/bindings |
 | binding | a macro's name | `B(p) := …` | core/operators/bindings |
-| binding | a macro's parameter: plain (built), a symbol (ruled), a label reference (ruled), a typed parameter (under construction) | `p` in `B(p)`; `->x`; `<-date`; `B(d & isodate)` | core/operators/bindings, core/operators/bindings/label-variables, core/operators/bindings/reference, core/operators/bindings/macro-types |
+| binding | a macro's parameter: plain (built), a symbol (ruled), a label reference (ruled), a typed parameter (under construction) | `p` in `B(p)`; `->x`; `<-ymd`; `B(d & isodate)` | core/operators/bindings, core/operators/bindings/label-variables, core/operators/bindings/reference, core/operators/bindings/macro-types |
 | binding | a module member | `m.year` | core/modules/map |
 | binding | a provided name | the built-ins, the library's names | core/operators/statements, core/modules/default-set |
 | binding | a parameter name at a call | `sep := ","` | core/operators/bindings |
@@ -3729,7 +3737,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a name given two kinds in one scope (ruled, one-kind-per-name; bare-label-clash has no case left): a label set to the name of a binding in scope, however set (`B([A = A])`, a named group `(?<A>…)`; one-label-rule; the label-only group `(?<:A>…)` alike, the manager's reading) (for `B([A = A])` it says "write B(A): the placed binding is read as A", ruled, label-rhs-binding; for a named group its message is not stated), or a binding made where a label of its name is set (it names the label and asks to rename the binding: the manager's reading); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/operators/statements, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a name given two kinds in one scope (ruled, one-kind-per-name; bare-label-clash has no case left): a label set to the name of a binding in scope, however set (`B([A = A])`, a named group `(?<A>…)`, the binding's own body included, `year := /(?<year>\d{4})/`, ruled, binding-names-own-group; one-label-rule; the label-only group `(?<:A>…)` alike, the manager's reading) (for `B([A = A])` it says "write B(A): the placed binding is read as A", ruled, label-rhs-binding; for a named group its message is not stated), or a binding made where a label of its name is set (it names the label and asks to rename the binding: the manager's reading); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading); a name reused where it is already in scope: a binding or a parameter (a symbol, a reference) over an imported name (a `{*}` name or a named import), `pcrec`, a program binding, a macro's name, or an enclosing parameter or hole binding (ruled, no-shadowing; it names the outer name and asks for a rename, the manager's reading; a label over a name in scope is one-label-rule's clause above) | lib/builtin/pattern, core/labels/paths/argument-default, core/operators/statements, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval, core/operators/bindings, core/modules/default-set |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3847,7 +3855,7 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the EXPORT LIST on a part label (`[{year} = isodate]`, ruled) | core/labels/export/export-list |
 | the LABEL SET `[a = A]` and `=` the loosest labelling operator (ruled); `{a, b, c}`; `@A[k]` | core/operators/precedence, core/labels/paths |
 | the SYMBOL (`->x` in a head and at a call, ruled; `->_` to decline, ruled with one-equals, for his `B(_)`; `l := ->ts` by name) | core/operators/bindings/label-variables, core/operators/bindings/label-omitted, core/operators/bindings/label-default |
-| the LABEL REFERENCE (`<-date` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
+| the LABEL REFERENCE (`<-ymd` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
 | the CAPTURE REQUEST (`capture("name")`); its array form (not stated: a placeholder in lib/structural/capture/add-on) | lib/structural/capture, lib/structural/capture/add-on |
 | the OPTIONAL ENTRY operator (`?:`, his lean) | core/conditions/form/optional-entry |
 | the COMPARISONS `< <= > >=` (ruled, no `==`); `range(lo, hi, step)` (ruled); `math.add(…)` and its kin (ruled); `pattern(x)` (ruled); `return(A)` (the explicit result ruled, the name his placeholder), `;`, `#` (ruled) | core/values/comparisons, lib/sets/range, core/values/arithmetic, lib/builtin/pattern, core/operators/statements |

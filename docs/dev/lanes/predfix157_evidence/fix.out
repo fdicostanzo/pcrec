@@ -1,0 +1,66 @@
+REPLACE core x1 core/operators/bindings A1, A2, A3 (RUL-1, RUL-2), A4, A5, A7 (GEN-6 (b)), U1
+REPLACE core x1 core/operators/bindings/label-variables A1
+REPLACE core x1 core/operators/bindings/label-variables A3 (RUL-2)
+REPLACE core x1 core/operators/bindings/label-needs-mark A1 (lesson 1)
+REPLACE core x1 core/operators/statements A7 (GEN-6 (c))
+REPLACE core x1 core/operators/bindings/call-forms A7 (GEN-6 (a))
+REPLACE core x1 core/modules/all-symbols A6 (GEN-5)
+REPLACE core x1 core/modules/default-set A4, A6 (GEN-3)
+REPLACE core x1 core/modules/default-set A6 (GEN-5)
+REPLACE core x1 core/modules/default-set A9
+REPLACE core x1 core/diagnostics/errors A4, A7 (GEN-4)
+REPLACE library x1 lib/builtin/pattern A2, A3 (RUL-8)
+REPLACE library x1 lib/builtin/pattern A9
+REPLACE library x1 lib/records/records A6 (GEN-3)
+REPLACE parked x1 parked/ideas/spread-names-yield A6 (GEN-5)
+REPLACE core_details x4 A6 GEN-1 x4
+REPLACE library_details x1 A6 GEN-1 x1
+REPLACE core_details x1 A6 GEN-2 (a)
+REPLACE core_details x1 A6 GEN-2 (b)
+REPLACE core_details x1 A3 RUL-1
+REPLACE core_details x1 A3 RUL-6 default-set
+REPLACE core_details x1 A3 RUL-6 bindings history
+REPLACE core_details x1 A10 reading 2 verdict word
+REPLACE core_details x1 A10/A2 reading 2 ground
+REPLACE core_details x1 A6 GEN-3 reading 4
+INSERT core_details core/operators/bindings readings: 7 items (A1, A2, A5, A11 x2, A7, A6)
+REPLACE library_details x1 A2/A10 BNOG reading 1
+REPLACE library_details x1 A3 RUL-7 BNOG reading 2
+RENAME core_details line 600 (A6 (EX-1))
+RENAME core_details line 1590 (A6 (EX-1))
+RENAME core_details line 1723 (A6 (EX-1))
+RENAME core_details line 2240 (A6 (EX-1))
+RENAME core_details line 2241 (A6 (EX-1))
+RENAME core_details line 2243 (A6 (GEN-3; his `date := isodate …` kept, his words))
+RENAME core_details line 4205 (A6 (GEN-3))
+RENAME parked_details line 784 (A6 (EX-1))
+RENAME parked_details line 785 (A6 (EX-1))
+RENAME parked_details line 786 (A6 (EX-1))
+RENAME library_details line 460 (A6 (GEN-3))
+REPLACE core_details x16 A12 x16
+REPLACE parked_details x3 A12 x3
+HISTORY core_details core/operators/bindings
+HISTORY core_details core/operators/bindings/label-variables
+HISTORY core_details core/operators/bindings/label-needs-mark
+HISTORY core_details core/operators/statements
+HISTORY core_details core/operators/bindings/call-forms
+HISTORY core_details core/modules/all-symbols
+HISTORY core_details core/modules/default-set
+HISTORY core_details core/diagnostics/errors
+HISTORY library_details lib/builtin/pattern
+HISTORY library_details lib/records/records
+HISTORY parked_details parked/ideas/spread-names-yield
+HISTORY core_details core/operators/bindings
+HISTORY core_details core/modules/default-set
+HISTORY core_details core/labels/paths/argument-default
+HISTORY core_details core/diagnostics/errors
+HISTORY core_details core/diagnostics/warnings
+HISTORY library_details lib/builtin/pattern
+HISTORY core_details core/patterns/sequence
+HISTORY core_details core/labels/export
+HISTORY core_details core/labels/export/export-list
+HISTORY core_details core/labels/paths/placed-part
+HISTORY core_details core/operators/bindings/reference
+HISTORY parked_details parked/ideas/user-doc-traps
+HISTORY library_details lib/modifiers/padded
+fix.py: 65 operations, 11 renamed lines, 24 history lines
