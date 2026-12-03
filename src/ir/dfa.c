@@ -1753,7 +1753,7 @@ static bool clo_accept(Clo *cl, int s, int pid)
  *
  * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
  * this body is instantiated twice (via `make_state_plain` / `make_state_prod`,
- * `make_state_of[]`) and the build picks one once (`Mach.make`), so a
+ * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
  * checker-free closure WALK carries no product test (r155 COST-1). */
 static inline __attribute__((always_inline))
 void clo_walk(Clo *cl, int s, int pid, const bool prod)
@@ -2283,8 +2283,8 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
  * today (D7: the reverse machine is the non-pruning one) and deriving one from
  * the other would be a coincidence load-bearing for correctness. */
 struct Mach;
-/* [GRAPH-FORM] r154 CHECKER-FREE-COST one make_state instance (see
- * make_state_of): a build's choice of closure, declared once. */
+/* [GRAPH-FORM] r154 CHECKER-FREE-COST one make_state instance (a build
+ * kind's `make`, `build_kinds`): a build's choice of closure, declared once. */
 typedef int MakeFn(Ctx *, Nfa *, Dfa *, const struct Mach *, const int *,
                    const int *, int, int, bool, bool, int, CloScratch *);
 
@@ -2300,7 +2300,7 @@ typedef struct Mach {
                                  EDGE ACCEPT: reverse, an upcoming checker */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
-    MakeFn *make;             /* r154 the make_state instance (make_state_of) */
+    MakeFn *make;             /* r154 the make_state instance (its build kind's) */
 } Mach;
 
 /* Map a machine's (consumed, upcoming) context-atom pair onto the SUBJECT-
@@ -2405,10 +2405,10 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
  *    claim tests/codegen/run_wordctx_identity.sh gates.
  *
  * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a compile-time constant:
- * the body is instantiated per build kind (make_state_of) and the build
- * declares its instance once (`Mach.make`), so a checker-free closure walk
- * runs with no product test; the build's transition loop still tests
- * `if (sc.pr)` once per (state x byte class) transition (r155 COST-2). */
+ * the body is instantiated per build kind (`build_kinds`' `make`) and the
+ * build declares its instance once (`Mach.make`), so a checker-free closure
+ * walk runs with no product test; the transition loop's step is the kind's
+ * too (`step`), so no per-transition product test either (r155 COST-2). */
 static inline __attribute__((always_inline))
 int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                  const int *pre, const int *prepay, int npre, int gchk,
@@ -2487,25 +2487,24 @@ static int make_state_plain(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                         gst_ok, cons_atom, sc, false);
 }
 
-/* A checker product's states: payloads, tentative accepts, `N_CHK` rows. */
+/* A checker product's states: payloads, tentative accepts, `N_CHK` rows.
+ * Its build kind's row is the only one naming it, and that row applies only
+ * where the build opened a product (`build_kinds`); a build reaching it
+ * without one is diagnosed here rather than dereferencing NULL (r155 COST-4). */
 static int make_state_prod(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                            const int *pre, const int *prepay, int npre,
                            int gchk, bool bot_ok, bool gst_ok, int cons_atom,
                            CloScratch *sc)
 {
+    DFA_INVARIANT(cx, sc->pr != NULL,
+                  "a product build kind reached a build that opened no "
+                  "checker product");
     return make_state_t(cx, nfa, d, m, pre, prepay, npre, gchk, bot_ok,
                         gst_ok, cons_atom, sc, true);
 }
 
-/* Which make_state instance a build uses, by whether it has a checker
- * product. */
-static MakeFn *const make_state_of[2] = {
-    [false] = make_state_plain,
-    [true]  = make_state_prod,
-};
-
 /* Build (and intern) the DFA state for pre-closure set `pre` through the
- * build's declared instance (`Mach.make`); -1 = dead. */
+ * build's declared instance (its build kind's `make`); -1 = dead. */
 static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                       const int *pre, const int *prepay, int npre, int gchk,
                       bool bot_ok, bool gst_ok, int cons_atom, CloScratch *sc)
@@ -2544,15 +2543,6 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
     d->st[si].tr[d->isl_na] = PCREC_DFA_DEAD;
 }
 
-/* [GRAPH-FORM] U2b the notempty root's accept admission, by whether the
- * build has an UPCOMING checker (graph_form.md §3.9's sibling paragraph,
- * r133 SEEDS-1): today's zero-after on every checker-free machine, NO_NEW
- * where a tentative accept could resolve to the empty match. */
-static const AccAdmit notempty_adm[2] = {
-    [false] = ACC_ZERO_AFTER,
-    [true]  = ACC_NO_NEW,
-};
-
 /* [GRAPH-FORM] U2b the pre-set of a product step on byte `b` from view
  * `src`, into `*pre`/`*prepay` (grown to `*cap`, arena): a consuming thread
  * that admits `b` moves to its successor, a TENTATIVE accept (an
@@ -2589,6 +2579,91 @@ static int prod_pre(Arena *ar, Prod *pr, const DView *src, unsigned b,
     }
     return n;
 }
+
+/* A transition's pre-set under construction: the NFA states a byte reaches
+ * and, on a product build, each one's payload (`prepay`, NULL otherwise),
+ * both grown to `cap` from the build's arena. */
+typedef struct {
+    int *pre, *prepay;
+    int  cap;
+} PreSet;
+
+/* The pre-set of state `st`'s step on byte `b` from its view `cu` into `ps`,
+ * with the target's consumed-side checker tuple in `*gchk`; returns the
+ * count. One per build kind (`BuildKind.step`). */
+typedef int StepFn(Ctx *cx, const Nfa *nfa, CloScratch *sc, const DState *st,
+                   int cu, unsigned b, PreSet *ps, int *gchk);
+
+/* A checker-free step: every thread whose class admits `b` moves to its
+ * successor; no payload, tuple 0. */
+static int step_plain(Ctx *cx, const Nfa *nfa, CloScratch *sc,
+                      const DState *st, int cu, unsigned b, PreSet *ps,
+                      int *gchk)
+{
+    (void)cx; (void)sc;
+    const int *src = st->up[cu].list;
+    int nsrc = st->up[cu].nlist, npre = 0;
+    for (int j = 0; j < nsrc; j++) {
+        int ns = src[j];
+        if (cls_has(nfa->st[ns].cls, b)) ps->pre[npre++] = nfa->st[ns].t1;
+    }
+    *gchk = 0;
+    return npre;
+}
+
+/* [GRAPH-FORM] U2b a product step (§3.4's transition): every thread's
+ * payload steps with it, a tentative accept ages in place, and the
+ * consumed-side tuple steps (first, as the budget charges it). */
+static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
+                     const DState *st, int cu, unsigned b, PreSet *ps,
+                     int *gchk)
+{
+    (void)nfa;
+    *gchk = gchk_step(sc->pr, st->gchk, b);
+    return prod_pre(&cx->arena, sc->pr, &st->up[cu], b, &ps->pre, &ps->prepay,
+                    &ps->cap);
+}
+
+/* [GRAPH-FORM] r155 COST-4 THE BUILD KINDS: what a build's checker product
+ * (or its absence) decides, declared once and selected once at
+ * `pcrec_build_dfa`'s entry, so no reader below asks `sc.pr` again.
+ *
+ *   make      the make_state instance (r154 CHECKER-FREE-COST: the closure
+ *             compiled per kind, its product arms dead in `plain`)
+ *   step      a transition's pre-set (`StepFn`)
+ *   notempty  the notempty root's accept admission (graph_form.md §3.9's
+ *             sibling paragraph, r133 SEEDS-1): zero-after where no
+ *             tentative accept can exist, NO_NEW where one could resolve to
+ *             the empty match (an UPCOMING checker; r153 NONEMPTY-KEY)
+ *   edge      a REVERSE machine's views carry the EDGE ACCEPT (r153 REV-EDGE:
+ *             an upcoming checker)
+ *   payloads  the closure buffers and the pre-set carry a payload column
+ *
+ * First-match (`PCREC_FIRST_ROW`); the last row is the fallback. A new
+ * product hook (U2c's priming, the projection) is a column here. */
+typedef struct {
+    const char *name;
+    bool      (*applies)(const Prod *pr);
+    MakeFn     *make;
+    StepFn     *step;
+    AccAdmit    notempty;
+    bool        edge;
+    bool        payloads;
+} BuildKind;
+
+/* No checker product was opened. */
+static bool bk_checker_free(const Prod *pr) { return pr == NULL; }
+/* Some checker is UPCOMING-side (`pr` is open: the row above declined). */
+static bool bk_upcoming(const Prod *pr) { return pr->upcoming; }
+
+static const BuildKind build_kinds[] = {
+    { "checker-free",     bk_checker_free, make_state_plain, step_plain,
+      ACC_ZERO_AFTER, false, false },
+    { "product-upcoming", bk_upcoming,     make_state_prod,  step_prod,
+      ACC_NO_NEW,     true,  true  },
+    { "product-consumed", NULL,            make_state_prod,  step_prod,
+      ACC_ZERO_AFTER, false, true  },   /* fallback: consumed-side only */
+};
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
  * for the ordinary unanchored machine, `nfa->anch_start` for the anchored
@@ -2733,10 +2808,10 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * make_state decide how many are actually written. */
     int *scratch = pcrec_arena_alloc(&cx->arena,
                                (size_t)nfa->n * 3 * d->natoms * sizeof(int));
-    int *pre = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
-    /* [GRAPH-FORM] U2b the product's tables, its payload columns and its
-     * growable pre-set (NULL / unused on a checker-free build). */
+    /* [GRAPH-FORM] U2b the product's tables (NULL on a checker-free build),
+     * the build's kind, its payload columns and its growable pre-set. */
     sc.pr = prod_open(cx, nfa, d);
+    const BuildKind *bk = PCREC_FIRST_ROW(build_kinds, r, r->applies(sc.pr));
     sc.tmemo.ar = sc.temit.ar = &cx->arena;
     sc.tmemo.cx = sc.temit.cx = cx;
     sc.tmemo.d = sc.temit.d = d;
@@ -2745,27 +2820,28 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     for (int k = 0; k < 3 * d->natoms; k++) {
         sc.vb[k].list = scratch + (size_t)k * nfa->n;
         sc.vb[k].cap = nfa->n;
-        sc.vb[k].pay = sc.pr ? pcrec_arena_alloc(&cx->arena,
-                                                 (size_t)nfa->n * sizeof(int))
-                             : NULL;
+        sc.vb[k].pay = bk->payloads ? pcrec_arena_alloc(&cx->arena,
+                                                     (size_t)nfa->n * sizeof(int))
+                                 : NULL;
     }
-    int *prepay = sc.pr ? pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int))
-                        : NULL;
-    int precap = nfa->n;
+    PreSet ps = { pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int)),
+                  bk->payloads ? pcrec_arena_alloc(&cx->arena,
+                                                        (size_t)nfa->n * sizeof(int))
+                                    : NULL,
+                  nfa->n };
 
     Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
                .has_end = has_end, .has_gst = has_gst,
-               .edge = reverse && sc.pr && sc.pr->upcoming,
+               .edge = reverse && bk->edge,
                .natoms = d->natoms, .atomvec = d->atomvec,
-               .make = make_state_of[sc.pr != NULL] };
+               .make = bk->make };
     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
      * every thread below an empty accept survives, and never accepting, so
      * the empty matches at the start are gone (Dfa.notempty). [GRAPH-FORM]
-     * U2b how "never accepting" is said, by whether the build has an
-     * UPCOMING checker (notempty_adm). */
+     * U2b how "never accepting" is said, by the build kind (`notempty`). */
     Mach ne = m;
     ne.prune = false;
-    ne.adm = notempty_adm[sc.pr && sc.pr->upcoming];
+    ne.adm = bk->notempty;
     const Mach *sm = d->notempty ? &ne : &m;
     sc.cbit = cbit;
     sc.ns_bit = -1;
@@ -2864,25 +2940,13 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * Both are compile-time facts of the class, so the emitted
              * transition is the pre-wave single table read. */
             int cu = upc_of_class(d, c);
-            /* Read the source list ONCE, here, and never across the
-             * make_state below — that call can realloc `d->st` out from under
-             * a held pointer, which is what the pre-wave code's re-read at
-             * every access was guarding against. */
-            const int *src = d->st[si].up[cu].list;
-            int nsrc = d->st[si].up[cu].nlist;
-            int npre = 0, g = 0;
-            if (sc.pr) {
-                /* [GRAPH-FORM] U2b the product's step (§3.4's transition):
-                 * every thread's payload steps with it, a tentative accept
-                 * ages in place, and the consumed-side tuple steps. */
-                g = gchk_step(sc.pr, d->st[si].gchk, b);
-                npre = prod_pre(&cx->arena, sc.pr, &d->st[si].up[cu], b,
-                                &pre, &prepay, &precap);
-            } else
-            for (int j = 0; j < nsrc; j++) {
-                int ns = src[j];
-                if (cls_has(nfa->st[ns].cls, b)) pre[npre++] = nfa->st[ns].t1;
-            }
+            /* The step reads the source view ONCE, before the make_state
+             * below — that call can realloc `d->st` out from under a held
+             * pointer, which is what the pre-wave code's re-read at every
+             * access was guarding against. The build kind's step, chosen
+             * at entry (r155 COST-2: no per-transition product test). */
+            int g;
+            int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
              * no case to consider: one transition means one byte consumed,
              * so `pos > startpos` unconditionally. That single `false` is
@@ -2890,11 +2954,11 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * special case anywhere — the branch simply dies in the closure
              * (§4.2's last paragraph, and `a\Gb` is measured never-matching
              * against libpcre2 at every startpos this wave swept). */
-            int tgt = make_state(cx, nfa, d, &m, pre, prepay, npre, g, false,
-                                 false, cu, &sc);
+            int tgt = make_state(cx, nfa, d, &m, ps.pre, ps.prepay, npre, g,
+                                 false, false, cu, &sc);
             d->st[si].tr[c] = tgt;
         }
-        if (d->island) island_cells(cx, nfa, d, &m, si, wsi, pre, &sc);
+        if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
     /* D164 B3 (endmark.md §R.3): an untagged machine's accept values are the
      * set {0} or nothing, which is what lets the value compares stand for the

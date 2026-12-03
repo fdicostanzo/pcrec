@@ -12,5 +12,5 @@ SAB_DESC='view_edge reads every surviving tentative accept at distance 0 instead
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3801."
 SAB_REACH_POP="tests/core/product_check.c|\(\?<!ab\)c|1"
 SAB_COUNT=1
-SAB_BEFORE='        int dist = pr->pe[p].dist;'
-SAB_AFTER='        int dist = 0 * pr->pe[p].dist; /* SABOTAGE S3801 */'
+SAB_BEFORE='        int dist = pay_dist(pr, p);'
+SAB_AFTER='        int dist = 0 * pay_dist(pr, p); /* SABOTAGE S3801 */'
