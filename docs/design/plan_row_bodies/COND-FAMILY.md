@@ -15425,3 +15425,9 @@ documents call never absent. A label the pattern always sets (`[d = digit]`, no 
 default on a label the compiler proves always set (wherever it can decide, as the hole-edge warning) draws
 `pcrec.default.unused`; `$0` becomes its first case, not a special one. A warning, not an error: the program means the
 same with or without the `?`.
+
+### 2026-12-02 OWNER RULING — optional-on-always-set: yes
+tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnostics/warnings
+His words, verbatim: "optional on always set: yes". Class: RULING, as proposed in the entry before: `?:` or a default on
+a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`; `$0` is its first case.
+A warning, not an error.
