@@ -15613,3 +15613,16 @@ lines and the `{*}` cost sentences; library heads reusing a pcrec name renamed, 
 messages; the ruled examples printed as error lines; evidence arms that cannot fail); A5 ASKED as label-paths (two
 labels of one last name under different parents in one definition: six printed legal lines rest on no sentence); A8
 PLAN (a declared name-clash table and a relaxation record, next fold lane).
+
+### 2026-12-03 OWNER RULING — label-paths: two labels (a label is in scope by its full path; `b.x` and `c.x` are not a reuse)
+tags: core/operators/bindings core/labels/rule/one-path core/labels/paths/binding-prefix
+Asked (r157 A5): in one definition, are two labels of one last name under different parents (`pair := [b = /(?<x>\d)/]
+| [c = /a(?<x>\d)/]`, `pair.b.x` and `pair.c.x`) two labels, or is the second a reuse under no-shadowing? Example,
+printed ("Across `|`"), re-run (scratch pred/q_lpaths.py): `pair & (pair.x: <5)` WHOLE `3` HOLDS, `a3` HOLDS, `a7`
+FAILS / SEARCHED `a7 a3` `a3`@3 / FIND-ALL `3 a7 a4` [`3`@0, `a4`@5]; six printed lines rest on it. Forces put: labels
+named by full path (one-path, same-path-last, the skip read); the PCRE duplicate-name habit; an ambiguous bare read
+already same-path-last's error; the strict reading makes all six errors. The manager's lean: two labels, not a reuse; a
+label is in scope by its full path; `x` written twice under one `b` is one label set twice (legal, as ruled).
+His words, verbatim: "label-paths: agree with lean"
+Class: RULING (the lean as stated: a label is in scope by its full path; two labels of one last name under different
+parents are two labels, neither a reuse; the six printed lines stay legal with their answers).
