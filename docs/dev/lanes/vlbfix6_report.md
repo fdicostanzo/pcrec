@@ -16,3 +16,5 @@ Reworded that string to "the hostile compile path of that gate" (no allowlist or
 
 ## CLOUD RUNS
 See below / commit message.
+
+Cloud test run pushed: 0d5feac5c -> cloud/vlbfix6/test/vlbfix6 (ls-remote confirmed, not the cloud/main/ path the brief named). Verdict owed via CLOUD-DONE.
