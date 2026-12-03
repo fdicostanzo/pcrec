@@ -15525,3 +15525,15 @@ pattern-position hole `${x}` its pattern, as in every pattern position and on th
 His words, verbatim: "bare-name-in-hole: agree. the label would be a pattern in the hole". Class: RULING. NOT ruled by
 it (the manager's reading, told with the question): in the other hole positions (count, class member, option) a bare
 label is a compile error naming `$x`.
+
+### 2026-12-03 MANAGER — review r152 (predfold1203): dispositions ruled; one-kind-per-name to ask
+tags: core/labels/paths/argument-default core/labels/paths/binding-prefix core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/warnings
+No owner words. Ruled (scratch crit-predfold1203/dispositions.md): A1 FIX-NOW (the manager's reading, to tell: a symbol
+parameter `->l` is the label its body sets, not a binding at that setting, so one-label-rule does not reach it; an
+unmarked parameter set as a label is label-needs-mark's error, one-label-rule's row with the mark's message); A2, A3,
+A5, A7 FIX-NOW (stale "wins, with the hide-label warning" and clash sentences; ruled-vs-reading marks; evidence arms);
+A4 (a): the owner was asked "share", the folds wrote "set"; the difference is a binding introduced where a label of its
+name is already set (a hole's own binding): put to him as one-kind-per-name (the mirror rule); (b), (c) FIX-NOW; A6
+three undecided cells written, binding-names-own-group planned as a question; A8 NOTED. RUL-7: the reading told with
+bare-name-in-hole ("a compile error naming `$x`" in the other hole positions) is restated: a compile error, but its
+message cannot offer `$x` (a read is under construction or refused there): to tell.
