@@ -15586,3 +15586,18 @@ His words, verbatim: "no-shadowing: yes. It's a ruling that can be relaxed." (tw
 Class: RULING (no-shadowing, as stated) + OBSERVATION (conservative-first: the error may be relaxed later). The manager's
 readings, to test: the message names the outer name and asks for a rename; a recursive macro's own name in its body is
 not shadowing (own-name recursion stays UNDER CONSTRUCTION); printed programs that shadow are renamed, no answer moves.
+
+### 2026-12-03 OWNER RULING — binding-names-own-group: error (a binding's own name is in scope in its body for name clashes)
+tags: core/operators/bindings lib/builtin/pattern core/labels/paths/argument-default core/diagnostics/errors
+Asked (r152 A6): may a binding's own pattern hold a group named after the binding, `year := /(?<year>\d{4})/`? Legal, it
+runs as `(?P<year>\d{4})`: `year & (year.year: < 2000)` WHOLE `1999` HOLDS, `2025` FAILS / SEARCHED `2025 1999`
+`1999`@5 / FIND-ALL `1999 2025 1850` [`1999`@0, `1850`@10] (scratch pred/q_bnog.py); the bare `(year: …)` would be
+ambiguous (the binding's placement or a skip to the inner group; with `year := /(?<year>\d{4})-\d\d/` the two part,
+hand-worked: `2025-01` against `2025`). Forces put: the PCRE idiom and pasted text; one name one kind; conservative-first
+(his "It's a ruling that can be relaxed", same day); the rename costs a word (`yr := /(?<year>\d{4})/`). The manager's
+lean: the error, counting the binding's own name in scope inside its body, so one-label-rule decides it.
+His words, verbatim: "binding-names-own-group: error"
+Class: RULING (the example is a compile error). The manager's readings, to test: the binding's own name is in scope in
+its body for name clashes only (one-label-rule, one-kind-per-name, no-shadowing), what a self-reference MEANS stays
+binding-own-name, under construction; a part label `[year = …]` in the body and a symbol or label-only group
+`(?<:year>…)` are the same error; the message names the binding and asks to rename the group or the binding.
