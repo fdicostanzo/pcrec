@@ -15431,3 +15431,40 @@ tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnost
 His words, verbatim: "optional on always set: yes". Class: RULING, as proposed in the entry before: `?:` or a default on
 a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`; `$0` is its first case.
 A warning, not an error.
+
+### 2026-12-02 OWNER RULING — label-rhs-binding: a label may not be SET to the name of a binding in scope
+tags: core/labels/paths/argument-default core/labels/paths lib/builtin/pattern core/modules/default-set core/labels/export
+Asked: in `[A = A]` (the written-out shorthand of shorthand-is-callers, `B(A)` = `B([A = A])`), is the inner `A` the
+binding or the label being defined (tonight's own-name recursion and the clash both claimed it; ~9 printed lines
+contradicted)? Options: (a) the binding wins in its own label's right-hand side (the lean); (b) recursion wins; (c) the
+clash wins. His words, verbatim: "label rhs binding: proposal: we just say you can't _set_ a label to the same name as a
+current binding. it would solve several problems. you can use a placed binding as a label but its not actually set as
+the label." Class: RULING (his answer to the asked question, a fourth option; he calls it a proposal). The rule: setting
+a label (`[A = …]`) whose name is a binding in scope is a compile error. The manager's readings (to test at the fold):
+(1) the binding-as-label shorthand stays (binding-as-label, ruled 2026-11-23, + shorthand-is-callers): `B(A)` read
+through `A.d` reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is
+dropped as its meaning and is now the compile error (17 `[A = A]` and 2 `[year = year]` printed in core.md); (2) his
+`[=A]` / `[=year]` (read `[A = A]` today) becomes "the placed binding under its own name", not a setting; (3) with no
+label ever named like a binding, the clash rule (bare-label-clash) has no case left inside a definition except names
+that enter scope from outside (`{*} := pcrec`): that is clash-spread-names, still to ask; (4) own-name recursion is
+unchanged where it can occur (no binding of the name).
+
+### 2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options
+tags: core/modules/default-set core/modules/all-symbols lib/builtin/options lib/builtin/warn core/labels/paths
+Asked: under label-rhs-binding, do names spread in by `{*} := pcrec` (`range`, `count`, `left`, …) count as "a current
+binding", so `[range = …]` is an error and a name a later release adds breaks a program? The manager's lean: no (only
+written or named bindings count; a spread name loses to the label, with a warning). His words, verbatim:
+"clash-spread-names: in SQL there is "SELECT *" which against some random table is discouraged as bad engineering
+because the tables names can change and you don't know what that means to your statement. but we allow it because its
+handy in general test/ad hoc situations. i view {*} kind of like that. for examples and testing its a convenient
+shorthand. but good engineering means before you finalize, you convert to {sys, rx, range} := pcrec. i'd like to say we
+have a "use strict" type mode that would not allow such constructs. one could put pcrec.sys.options.on("strict") and it
+would error at {*}. so i say keep it regular but use options to control. you could also have an option to provide the
+functionality you want but then you'd have to do that before the {*}". Class: RULING: keep it regular: a spread name is
+a binding in scope like any other, so setting a label of its name is the compile error (against the manager's lean);
+`{*}` is the ad hoc / test convenience, finished code names its imports (`{sys, rx, range} := pcrec`); a strict mode
+refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder). IDEA (not ruled): an option, given before the
+`{*}`, under which spread names yield to labels. The manager's note, TO TELL: one-strictness-control (2026-12-01) dropped
+`options.strict` as "the same fact as `warn.error`"; the reading that fits both rulings: `{*}` draws a warning
+(off by default, so tests stay quiet), and strict is making it an error (`sys.warn.error(…)`), possibly under a named
+bundle "strict"; to confirm (strict-spelling).
