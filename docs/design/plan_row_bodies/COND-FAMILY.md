@@ -15537,3 +15537,20 @@ name is already set (a hole's own binding): put to him as one-kind-per-name (the
 three undecided cells written, binding-names-own-group planned as a question; A8 NOTED. RUL-7: the reading told with
 bare-name-in-hole ("a compile error naming `$x`" in the other hole positions) is restated: a compile error, but its
 message cannot offer `$x` (a read is under construction or refused there): to tell.
+
+### 2026-12-03 OWNER RULING — one-kind-per-name: yes (a binding may not be made where a label of its name is set; in any scope a name has one kind)
+tags: core/labels/paths/argument-default core/diagnostics/warnings core/diagnostics/errors lib/builtin/pattern core/operators/bindings
+Asked (r152 A4 (a), the mirror of one-label-rule): may a binding be made where a label of the same name is already
+set (a hole's own binding), or does "in any scope a name has one kind" hold both ways? Example:
+`[x = /\d+/] .. "," .. /${ x := /\w/ ; x }/`, today legal with `pcrec.label.hidden`, run as `(?P<x>\d+),(?:\w)`:
+WHOLE `12,a` HOLDS, `12,345` FAILS / SEARCHED `x ,a 12,b` `12,b`@5 (x = `12`) / FIND-ALL `1,a 22,b 3,` [`1,a`@0
+(x = `1`), `22,b`@4 (x = `22`)] (scratch pred/q_okpn.py). Forces put: his own reason for one-label-rule (the meaning
+depends on spelling and scope edges); conservative-first; a pasted helper's common local name (`x`, `n`) would clash;
+under yes bare-label-clash, `pcrec.label.hidden` and the bare-name-conditions "both" rows have no case left. The
+manager's lean: yes. His words, verbatim: "one-kind-per-name: yes. I can't think of a legitimate need for shadowing
+names"
+Class: RULING (one-kind-per-name: the example is a compile error; the manager's reading: the message names the label
+and asks for a rename of the binding) + OBSERVATION ("I can't think of a legitimate need for shadowing names"). The
+observation reaches past the question: naming-pass (2026-12-01) item (5) ruled "users may shadow any name, the inner
+one winning (ordinary scoping)", which core/operators/bindings states ("A name may be shadowed"). NOT applied: put to
+him as a question (no-shadowing: binding over binding, a parameter over a provided name, `{*}` names included).
