@@ -26,12 +26,8 @@ Ideas parked: absent-set (general form of an absent part), skip-over (a search-l
 
 ## Question queue (one per turn; /q)
 
-1. (ANSWERED 2026-12-02: rx-skip-scope (a); fold the warning row at the next fold.)
-   [`say`, `now`] alone, every word as a `|` operand)? predfix150's report lists the contradictions.
-2. bare-label-pattern (his proposal 3: a bare label in a binding position read as `pattern(label)`; paths already
-   place the part, ruled 2026-11-28).
-3. namespace-construction (sub-namespaces: a file imported and re-exported with `export("rx")` now; an inline
-   namespace literal with `:=` entries later).
+ALL ANSWERED 2026-12-02 (rx-skip-scope (a); bare-label-pattern adopt; bare-label-clash error; own-name recursion
+(under construction); namespace-construction (a), (b) later): folded by lane predfold1202h.
 Deferred by their own triggers: tuple-parts, zero-bound-alone, restriction-limit-spelling, the explicit-default
 spelling inside a computed value (spellings pass).
 
