@@ -15474,3 +15474,18 @@ tags: lib/builtin/warn lib/builtin/options core/modules/default-set
 His words, verbatim: "strict-spelling: yes." Class: RULING, as put to him: `{*}` draws a warning, off by default (tests
 and examples stay quiet); "strict" is making it an error with `sys.warn.error(…)`; "strict" may be a named bundle that
 turns a set of such warnings into errors; no strictness mechanism beside the warnings (one-strictness-control kept).
+
+### 2026-12-03 OWNER RULING — named-group-binding-name: no (a named group in rx text is not covered by label-rhs-binding)
+tags: core/labels/paths/argument-default core/modules/default-set core/diagnostics/errors
+Asked: does label-rhs-binding ("you can't _set_ a label to the same name as a current binding") also cover a named
+group in rx text, `(?<count>…)` with `count` a binding in scope (under `{*} := pcrec`, every first-level name)? The
+asked example, run (python `re`, path by path; scratch q_ngb.py): `/(?<count>\d+) items/ & (count: <5)` WHOLE `3 items`
+HOLDS, `12 items` FAILS / SEARCHED `12 items` `2 items`@1 / FIND-ALL `12 items, 3 items, 7 items` [`2 items`@1,
+`3 items`@10]; a compile error in every mode if covered. The manager's lean: no. His words, verbatim:
+"named-group-binding-name: no". Class: RULING (his answer to the question asked as one). The rule: label-rhs-binding
+covers the part label `[x = …]` only; a named group in rx text is PCRE's and legal whatever bindings are in scope. The
+manager's readings (to test at the next fold lane): (1) read left of `:`, the group's name is its placement
+(bare-name-conditions), the group; (2) a bare use in pattern position of a name that is both such a group and a binding
+is bare-label-clash's compile error (unchanged); (3) a path through such a name (`date.year`, `date` both a group and
+the `pcrec.date` family) is a compile error naming the clash. NOT ruled: a warning, off by default, on a group named
+like a binding (offered as "maybe" in the lean; his "no" answered the question, not this).
