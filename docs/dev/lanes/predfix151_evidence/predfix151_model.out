@@ -3,7 +3,7 @@
    FAIL lines 6: declared 6, undeclared 0, declared but not seen 0
 PASS SUCC151: predfold1202h_model: 6 FAIL lines, each declared by its text with a reason; last "predfold1202h_model: 12 checks, 6 failed (SUCC1202H, BARE1202H, CAPCOPY1202H, READINGS1202H, NAMESPACE1202H, NAMEGRID1202H)"; tracked tree unchanged by the run
 == F1_151
-PASS F1_151: R-4: the nine written-out lines of the cut: dropped 3, error 1, held 1, respelled 4; 5 lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the held line's own answers); every statement of the four readings; no pending mark left
+PASS F1_151: R-4: the nine written-out lines of the cut: dropped 3, error 1, renamed 1, respelled 4; 5 lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the R-8 renamed line); every statement of the four readings; no pending mark left
 == F2_151
 PASS F2_151: "a label of the definition" gone from the base files; "a label written in the definition (a part label or a named group…)" at 5 sites (pattern x2, default-set, the errors row, syntax-summary exception 2)
 == F3_151
@@ -63,5 +63,5 @@ PASS HELD151: NOT RULED phrases unchanged in the base files; label-rhs-binding a
 == SPREAD151
 PASS SPREAD151: R-5/R-7 stated (default-set, all-symbols, warn, the row `pcrec.names.spread`, the parked option with its trigger); R-6: 4 label settings named like a spread name left in the base files, 3 of them a line ABOUT the error (call-prefix's "A part label named like the macro", now a compile error), the rest his quoted example; 2 printed lines renamed `hits` -> `found`, each the cut line renamed; 2 prose examples renamed (`left` -> `l`, `date` -> `dt`)
 == LINT151
-PASS LINT151: pred_doc_lint: checks passed 13275, failed 0
+PASS LINT151: pred_doc_lint: checks passed 13277, failed 0
 predfix151_model: 20 checks, 0 failed

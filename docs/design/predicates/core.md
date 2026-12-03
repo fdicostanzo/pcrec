@@ -1650,13 +1650,15 @@ see: core/labels/rule/kinds
 - Through the call's label `pub` the path passes the place's gate `p`, `pub.p.h`, like `Y.c.p.h`, and the shorthand
   adds no level (core/labels/rule/caller-label; core/labels/rule/gates, a level and its names; the second and third lines). The
   written-out `[pub = B([A = A])]` is a compile error (ruled, label-rhs-binding: core/labels/paths/argument-default).
-- The two part from a binding that uses the caller: the written label is exported with its exports, `X.A.h`
-  (core/labels/rule/caller-label), the shorthand is not (the last two lines). The not-taken
+- The two part from a binding that uses the caller: the written label is exported with its exports, `X.a.h`
+  (core/labels/rule/caller-label), the shorthand is not (the last two lines). A public export of an argument's
+  labels needs a written label of a name that is not a binding; the shorthand stays protected (a reading, his rule
+  label-rhs-binding applied). The not-taken
   candidate is in the details entry.
 From outside: modes: a compile error (`[pub = B(A)] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: the shorthand label is protected: it adds no export).
 From outside, the body's path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B(A)] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`)
 From outside, both names: modes: a compile error (`[pub = B(A)] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the shorthand adds no level (core/labels/rule/gates, a level and its names): write `pub.p.h`)
-From a binding that uses the caller, written out: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B([A = A])] .. "!"`) (a compile error under label-rhs-binding; no shorthand spelling keeps these answers: held for the manager)
+From a binding that uses the caller, labelled: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`X & (X.a.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B([a = A])] .. "!"`)
 From a binding that uses the caller, the shorthand: modes: a compile error (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B(A)] .. "!"`: the shorthand label is protected: it adds no export)
 
 ### A name with two sources   [core/labels/paths/two-sources]   ruled 2026-11-27

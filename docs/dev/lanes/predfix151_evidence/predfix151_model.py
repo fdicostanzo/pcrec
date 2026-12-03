@@ -15,8 +15,8 @@ Checks (one plant per check, PREDFIX151_SABOTAGE=sN; document plants alter the d
                                                            plant s1: an undeclared FAIL line
   F1_151        F1 then R-4 (label-rhs-binding RULED): of the nine written-out `[A = A]` lines at the cut, one is now
                 the compile error, three dropped (each equal to an existing shorthand line), four respelled `B(A)`
-                with the cut's answers (re-run), one held (no respelling keeps its answers); the shorthand lines
-                re-run; the statements; no "pending label-rhs-binding" left.  plant s2 (document): a mark put back
+                with the cut's answers (re-run), one held and then (R-8) renamed; the shorthand lines
+                re-run; R-8: the held one renamed `[a = A]`, `X.a.h`, re-run; the statements; no pending mark.  plant s2 (document): a mark put back
   F2_151        F2: "a label of the definition" gone from the base files; "a label written in the definition (a part
                 label or a named group" at the five sites.   plant s3 (document): one site reverted
   F3_151        F3, then R-5: default-set's clause marked ruled (clash-spread-names); all-symbols' sentence; the
@@ -234,7 +234,7 @@ F1FATE = (('core/labels/paths/argument-default', 'Written out', 'error', None),
           ('core/labels/paths/shorthand-outside', "From outside, written out, through the call's label", 'dropped', 'From outside'),
           ('core/labels/paths/shorthand-outside', 'From outside, written out, the full path', 'respelled', "From outside, the body's path"),
           ('core/labels/paths/shorthand-outside', 'From outside, written out, both names', 'respelled', 'From outside, both names'),
-          ('core/labels/paths/shorthand-outside', 'From a binding\n that uses the caller, written out', 'held', 'From a binding that uses the caller, written out'))
+          ('core/labels/paths/shorthand-outside', 'From a binding\n that uses the caller, written out', 'renamed', 'From a binding that uses the caller, labelled'))
 def line0(pc, name):  # the line of that name, or None
     ls = [l for l in pc.split('\n') if l.startswith(name + ':')]; return ls[0] if len(ls) == 1 else None
 def rest(l):  # a line after its name
@@ -262,15 +262,15 @@ def f1():
         elif what == 'respelled':
             want = rest(o[:-len(MARK)]).replace('B([A = A])', 'B(A)').replace("the caller's `A` adds no level", 'the shorthand adds no level')
             if not n or rest(n) != want: bad.append('%s: "%s" not the cut line respelled' % (tag[-16:], now_name))
-        elif what == 'held':
-            if not n or rest(n) != rest(o[:-len(MARK)]) + HOLDMARK: bad.append('the held line')
+        elif what == 'renamed':  # R-8: held under R-4, then its written label renamed `a`
+            if not n or rest(n) != rest(o[:-len(MARK)]).replace('`X & (X.A.h: <5)`', '`X & (X.a.h: <5)`').replace('B([A = A])', 'B([a = A])'): bad.append('the renamed line')
         fate[what] = fate.get(what, 0) + 1
     # re-runs: the respelled path line and the shorthand lines R-4's reading (1) rests on
     runs = ((('core/labels/paths/argument-default', "From outside, the body's path"), CondRx(r'(?P<h>\d)xx', lt5('h'))),
             (('core/labels/paths/shorthand-outside', "From outside, the body's path"), CondRx(r'(?P<h>\d)xx', lt5('h'))),
             (('core/labels/paths/argument-default', "The caller's read through the shorthand"), CondRx(r'(?P<d>\d)xx', lt5('d'))),
             (('core/labels/paths/argument-default', 'Alone first'), CondRx(r'(?P<d0>\d)-(?P<d>\d)', lt5('d'))),
-            (('core/labels/paths/shorthand-outside', 'From a binding that uses the caller, written out'), CondRx(r'(?P<h>\d)xx!', lt5('h'))))
+            (('core/labels/paths/shorthand-outside', 'From a binding that uses the caller, labelled'), CondRx(r'(?P<h>\d)xx!', lt5('h'))))
     nrun = 0
     for (tag, name), rx in runs:
         l = line0(piece(core, tag), name)
@@ -288,9 +288,10 @@ def f1():
               '`pub.p.h` for `[pub = B(A)]`'):
         if norm(s) not in C: bad.append('core lacks: ' + s[:60])
     if 'A label SET to the name of a binding in scope (`[A = A]`) is a compile error before any clash (ruled, label-rhs-binding' not in Lb: bad.append('lib/builtin/pattern\'s clash bullet')
-    left = [l for l in core.split('\n') if '[A = A]' in l and (' WHOLE ' in l or ': modes: ' in l) and not l.startswith('- ') and HOLDMARK not in l and 'a compile error (`B([A = A])' not in l]
+    if 'A public export of an argument\'s labels needs a written label of a name that is not a binding; the shorthand stays protected (a reading, his rule label-rhs-binding applied).' not in C: bad.append('R-8\'s reading')
+    left = [l for l in core.split('\n') if '[A = A]' in l and (' WHOLE ' in l or ': modes: ' in l) and not l.startswith('- ') and 'a compile error (`B([A = A])' not in l]
     if left: bad.append('%d printed lines still use `[A = A]` unexplained' % len(left))
-    check('F1_151', not bad, 'R-4: the nine written-out lines of the cut: %s; %d lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the held line\'s own answers); every statement of the four readings; no pending mark left' % (', '.join('%s %d' % kv for kv in sorted(fate.items())), nrun) if not bad else str(bad))
+    check('F1_151', not bad, 'R-4: the nine written-out lines of the cut: %s; %d lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the R-8 renamed line); every statement of the four readings; no pending mark left' % (', '.join('%s %d' % kv for kv in sorted(fate.items())), nrun) if not bad else str(bad))
 
 # ---------- F2_151 ----------
 NEWPH = 'a label written in the definition (a part label or a named group'
