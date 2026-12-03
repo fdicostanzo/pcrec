@@ -226,9 +226,15 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
     (void)cx;
 }
 
-/* [GRAPH-FORM] U2b the kinds a checker BODY's NFA may hold: the ones
- * `product`'s admission leaves (graph_form.md §1/§6.1: regular, bounded,
- * free of atomic groups, nested lookarounds and context nodes). A first-match
+/* [GRAPH-FORM] U2b the NFA KINDS a checker body may hold: a STRUCTURAL
+ * invariant of the checker build (no assertion, context node, nested
+ * checker or character edge reaches a byte-level membership DFA), NOT
+ * `product`'s admission. It is not a copy of that admission and does not
+ * enforce it (r153 ADMISSION-COPY): it says nothing about boundedness (an
+ * unbounded body builds and meets the state cap's ordinary diagnostic) or
+ * captures (`x(?=(a)b)`, which §6.1 does not admit, passes: a capture
+ * lowers to nothing here). The admission's one home is the `product`
+ * row's `applies` (U2c), which the builder will assert. A first-match
  * table over NKind, no `default:`, so a new kind is a -Wswitch decision. */
 static bool checker_kind_ok(NKind k)
 {

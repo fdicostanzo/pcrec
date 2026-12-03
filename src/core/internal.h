@@ -2684,12 +2684,15 @@ typedef struct PcrecChkMachine {
 } PcrecChkMachine;
 
 /* [GRAPH-FORM] U2b one entry of a build's CHECKER LIST (graph_form.md §3.1):
- * the lookaround it hosts (its body is `look->l`), the side and polarity its
- * `N_CHK` carries, and the checker machine, filled by the build site before
- * the subset construction reads it (`pcrec_build_min_dfa`). The SOURCE
- * ORIGIN of every obligation and `gchk` component a product state holds is
- * this entry's `look` (its `reg_at` the pattern offset; P-79's hook, see
- * docs/dev/lanes/gfu2b_report.md "SOURCE ORIGIN"). */
+ * the lookaround it hosts (its body is `look->l`), its side and polarity
+ * (the ONE home of both: an `N_CHK` carries only its index, r153
+ * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
+ * before the subset construction reads it (`pcrec_build_min_dfa`), once
+ * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
+ * component names its entry, so during construction its lookaround (and
+ * its `reg_at`) is reachable. It is not a source-origin record that
+ * survives minimization: that is answered by on-demand replay
+ * (graph_form.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
 typedef struct {
     const struct Ast      *look;
     uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
@@ -3033,8 +3036,12 @@ typedef struct {
     /* [GRAPH-FORM] U2b the GLOBAL checker vector `gchk` (graph_form.md §3.2
      * item 4): the interned tuple of the consumed-side checkers' states, part
      * of the state's identity; 0 on a machine with no consumed-side checker
-     * (and the start tuple on one with). Construction-only: minimization
-     * zeroes it (the priming table that reads it is U2c's). */
+     * (and the start tuple on one with). Construction-only, and NOT zeroed
+     * by minimization in general (r153 GCHK-ZERO-CLAIM): only a rebuild that
+     * merges states (`nparts < n`) starts from zeroed storage; a machine of
+     * at most one state, one with no merge, and an unminimized one keep
+     * their tuples. No reader after construction exists; U2c's priming
+     * reader must not rely on either value. */
     int      gchk;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).

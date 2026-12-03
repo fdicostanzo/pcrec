@@ -996,9 +996,11 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
  *
  * Every new payload's and tuple's cells are charged to `cx->subset_elems`
  * AT INTERNING (§3.2 items 3-4), so the element budgets `intern` tests
- * bound them like the state lists. SOURCE ORIGIN (P-79): an obligation's and
- * a component's checker index names `Nfa.chks[c].look`, the lookaround it
- * came from, so a payload's sources are the set of its obligations' entries. */
+ * bound them like the state lists. An obligation's and a component's checker
+ * index names `Nfa.chks[c].look`, the lookaround it came from, during
+ * construction (a back-pointer; minimization keeps no payload, so a
+ * minimized state's sources are recovered by replay, graph_form.md
+ * ORIGIN-LOST). */
 
 /* What an obligation's checker state says (§3.4's resolution table's middle
  * column): LIVE = still undecided. */
