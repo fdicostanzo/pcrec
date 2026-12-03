@@ -15514,3 +15514,14 @@ name is a binding in scope is a compile error whatever spelling sets it (`[x = â
 the binding and offers a rename or naming the imports; (2) bare-label-clash keeps a case only where a label and a
 binding of one name meet without the label being set in that binding's scope (whether any such case remains is to be
 tested); (3) a name a later release adds can now break a `{*}` program through a named group too (the accepted cost).
+
+### 2026-12-03 OWNER RULING â€” bare-name-in-hole: agree (a bare label in a pattern-position hole is its pattern)
+tags: lib/builtin/pattern core/holes/pattern core/holes/value
+Asked (as answered by the record, his confirmation asked either way): is a bare label (no binding of the name) inside a
+pattern-position hole `${x}` its pattern, as in every pattern position and on the value side of `:`
+(bare-name-conditions; bare-label-pattern)? The example, run (python `re`): `[x = /\d+/] .. "," .. /${x}/`, `${x}` as
+`(?:\d+)`: WHOLE `12,345` HOLDS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0,
+`3,3`@4, `45,6`@8]; `${$x}` the exact text: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `7,7`@9 / FIND-ALL [`3,3`@4].
+His words, verbatim: "bare-name-in-hole: agree. the label would be a pattern in the hole". Class: RULING. NOT ruled by
+it (the manager's reading, told with the question): in the other hole positions (count, class member, option) a bare
+label is a compile error naming `$x`.
