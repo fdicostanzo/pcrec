@@ -15554,3 +15554,20 @@ and asks for a rename of the binding) + OBSERVATION ("I can't think of a legitim
 observation reaches past the question: naming-pass (2026-12-01) item (5) ruled "users may shadow any name, the inner
 one winning (ordinary scoping)", which core/operators/bindings states ("A name may be shadowed"). NOT applied: put to
 him as a question (no-shadowing: binding over binding, a parameter over a provided name, `{*}` names included).
+
+### 2026-12-03 OWNER DISCUSSION — no-shadowing: scope of the ban (imported functions' argument names out; label symbols in)
+tags: core/operators/bindings core/operators/bindings/label-variables core/modules/default-set
+Asked (no-shadowing): should no name ever hide another of its spelling, a binding or parameter never reusing a name in
+scope (the program's own, or one `{*} := pcrec` brings), reversing naming-pass (5) "users may shadow any name, the inner
+one winning"? Example: `n := /\d+/`, `pair(n) := /${n}-${n}/`, `pair(/[a-z]/) .. ":" .. n`, today legal as
+`(?:[a-z])-(?:[a-z]):(?:\d+)`: WHOLE `a-b:12` HOLDS, `a-b:x` FAILS, `1-2:12` FAILS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6
+/ FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12] (scratch pred/q_noshadow.py); and `count := /\d+/` under
+`{*}` (legal today) beside `[count = /\d+/]` (the one-label-rule error). The manager's lean: yes, a full ban.
+His words, verbatim: "no-shadowing: this does not include argument names provided by imported functions correct? It
+would include label symbols"
+Class: DISCUSSION (two scope questions, not yet a ruling). The manager's answer (a reading, to be confirmed): (1)
+correct: a function's parameter names are in scope only inside its own definition, and a named argument at a call
+(`range(lo := 1)`) names the callee's parameter, not a binding of the caller's scope, so a caller's `lo` clashes with
+nothing; the imported function's own NAME (`range` under `{*}`) is in the caller's scope and is covered; (2) yes: a
+symbol parameter `->l` is a parameter, so `->l` may not reuse a name in scope where its definition is written, and the
+caller's `->x` sets a label `x` in the caller, already under one-label-rule and one-kind-per-name.
