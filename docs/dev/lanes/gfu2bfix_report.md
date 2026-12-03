@@ -15,7 +15,9 @@ Review: docs/dev/reviews/2026-12-03-r153-gfu2b.md. Rulings file: R-1 (main, 03:3
   - `581162ce5`: a W6 re-pin, reverted by the next commit.
   - `938828858`: R-1(a), the allocation fold.
 - The mechanism is still DARK. Default output is byte-identical by construction (checker-free machines take no new branch, mix, refine or allocation). This is measured below: spot checks are local and done; the sweeps are queued.
-- Owed by this lane: none. Verdicts that are still pending:
+OWED: none
+
+- Verdicts that are still pending:
   - the box batch `b202612030340463829108` (strict already green);
   - three cloud runs. All of them reach main.
 
