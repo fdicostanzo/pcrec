@@ -15383,3 +15383,13 @@ label is the PLACEMENT (the group where it is set, its match); everywhere else a
 next fold (a reading): the documents use "place"/"placed part" for putting a part's pattern in position
 (core/labels/paths/placed-part); his "placement" is the labelled group where it is set; the documents' wording should
 not use "placement" for the pattern sense.
+
+### 2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask
+tags: core/labels/paths/placed-part lib/builtin/pattern core/modules/default-set core/labels/paths
+Ruled (scratch r151_dispositions.md): F1 ASK label-rhs-binding (the written-out shorthand `[A = A]`, `B(A)` = `B([A = A])`
+by shorthand-is-callers, is by the letter both the clash and own-name recursion: ~9 printed lines contradicted; marked
+pending); F2/F4/F5/F6/F7 doc fixes; F3 mark + ASK clash-spread-names (names spread in by `{*}`: do they clash with a
+label?); F8 readings (a bare label nested in a placed group is its pattern, not a call; any label cycle or forward use is
+recursion, under construction); F9 doc + plan; F10: the manager's reading (3) of "bare labels are effectively subroutine
+calls" ("the placed copy sets no labels") is WITHDRAWN: it contradicts the ruled placed-part ("The labels inside a placed
+part come with it, behind its gate"); a bare label is the one-step path (a reading, told); F11/F12 plan.
