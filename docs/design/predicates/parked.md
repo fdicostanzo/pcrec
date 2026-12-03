@@ -653,15 +653,16 @@ see: lib/builtin/pattern core/diagnostics/errors
 modes: n/a (parked: not in the language)
 
 ### A namespace is one map node, however built   [parked/ideas/namespace-node]   parked 2026-12-02
-A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's.
+A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` beside pcrec's.
 Trigger: the first library with two sub-namespaces sharing a helper.
 Source: a critic's general form on namespace-construction, disposed PLAN by the predicate manager (the details entry).
 see: core/modules/map lib/builtin/export lib/builtin/import parked/ideas/namespace-in-file
 - core/modules/map's member "whose value is a module stays a module" already makes a map-valued export a one-file
   sub-namespace for pattern-valued members, partly meeting parked/ideas/namespace-in-file's trigger (the critic's
   reading, not asked).
-- Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides
-  pcrec's `rx` without a word.
+- Unstated today: two libraries with a file of one name, an import cycle. A library binding `rx` no longer hides
+  pcrec's without a word (no-shadowing, ruled): it is the error in a library file that spreads pcrec, and a program
+  spreading both has the two-spreads error (the manager's reading; a file is checked against its own names).
 modes: n/a (parked: not in the language)
 
 ### Where the skip-in-a-literal warning fires   [parked/ideas/skip-warning-site]   parked 2026-12-02

@@ -1709,7 +1709,7 @@ needs: core/labels/paths core/labels/rule/gates
 see: core/operators/bindings/reference core/labels/backreferences core/values/reads core/labels/rule/kinds
 - His words: "part-of-argument: agree 1-4 although I don't like 3 but I understand it. 5. refers to the local implicit label which we could simply say for now is limited to a binding or arg but not a path.", on: "1. A path in pattern position places the part the path names, as written under its label. It works on a binding as well as an argument: `isodate.year` anywhere. 2. The path follows the ordinary path rules: gates named, exactly one such label. A label the argument lacks is an error at the call. 3. You get the part's text, not its surroundings. A filter or condition written outside the part does not come along (with `date := isodate & (year: < 2100)`, `date.year` is still any four digits). 4. A part that refers outside itself, such as a `\k<x>` to a group not in the part, is a compile error. 5. The placement is a gate like any other. I would name it by the last step, so `Y(isodate) & (year: < 2100)` reads it in the body, unless you write a label on it." His dislike of line 3 is his, recorded; no change asked.
 - Line 5, his answer: the implicit label is "limited to a binding or arg but not a path". A placed path makes no label (the manager's reading): to read a placed part, label it (`[y = ymd.year]`, `y`); a bare read of its last step is a compile error for now (the line "Placed, read bare").
-- Line 3's example runs with the condition written over the labelled part, `ymd`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits.
+- Line 3's example runs with the condition written over the labelled part, `ymd`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits. His `date` is printed `ymd`: under `{*} := pcrec` `date` is in scope (no-shadowing; the manager's rename).
 - The dollar form `$ymd.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
 - The labels inside a placed part come with it, behind its gate, nameless until labelled; a part under a loop or an optional places its text once, the quantifier outside it (the manager's readings, not run).
 - A parameter's path in a body (`Y(ymd) := [y = ymd.year] .. "!"`) places the argument's part (line 1; the line "An argument's part").
@@ -3033,7 +3033,7 @@ WHOLE `2` HOLDS, `x2` FAILS / SEARCHED `x2` `2`@1 / FIND-ALL `x1 2 x2` [`x1`@0, 
 The label over `|`: WHOLE `b` HOLDS, `a` FAILS / SEARCHED `xab` `b`@2 / FIND-ALL `ab b` [`b`@1, `b`@3] (`[x = /a/ | /b/] & (x: "b")`)
 One alternative labelled: WHOLE `25` FAILS, `13` HOLDS / SEARCHED `25` FAILS / FIND-ALL `25 13` [`13`@3] (`([ab = [b = /(?<l>\d\d)/]] | [a = /(?<l>\d)\d/]) & (ab.l: <20)`)
 
-### Bindings and macros   [core/operators/bindings]   ruled 2026-11-22
+### Bindings and macros   [core/operators/bindings]   ruled 2026-12-03
 `name := expression` binds a name to whatever the expression is, an rx or a macro; `m(p1, p2) := body` makes a macro, and a call is the macro applied to one record.
 needs: core/values/one-type core/filters/and
 see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation core/values/tuples core/operators/bindings/label-variables core/operators/bindings/macro-types
@@ -3051,8 +3051,11 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
   there is a compile error (a reading).
 - `:=` gives a NAME to a value (program bindings, named arguments, head defaults, binding lists); `=` gives a LABEL
   to a part of the match (label sets, map elements, export lists); inside a list a bare name means itself.
-- A name may be shadowed: an inner binding or parameter of any name, a provided one included, hides the outer one
-  inside its scope (ordinary scoping; the documents' examples name a pattern parameter `x`, not `rx`).
+- No shadowing (ruled, no-shadowing): in any scope a binding, a parameter (`->a`, `<-r` too) or a label may not reuse
+  a name in scope where it is written (a program binding, a macro's name, a `{*}` name, an enclosing parameter): a
+  compile error naming the outer name, asking for a rename (the manager's reading). A callee's parameters and a named
+  argument's name (`range(lo := 1)`) are not in the caller's scope; one label set twice, and a recursive macro's own
+  name in its body (under construction), are no reuse (the manager's reading). Examples name a parameter `x`, not `rx`.
 - A point `::` in a binding's body or an argument acts only within it wherever it is used (point-scope, ruled;
   core/patterns/no-go-back, the line "A binding").
 - No alphabetic operators or statement keywords: a word is always a NAME (a function, a label, a binding), without
@@ -3068,8 +3071,10 @@ see: core/modules/call-shorthand core/holes/bare-condition core/filters/negation
 - A pattern argument resolves to one pattern in the caller's environment and that pattern is sent; the body
   places it as it places any pattern (core/holes/resolve; his "more like functions with local scope").
 WHOLE `1,2` HOLDS / SEARCHED `x1,2` `1,2`@1 / FIND-ALL `1,2 3,3` [`1,2`@0, `3,3`@4] (`pair(p) := /${p},${p}/`, `pair(/\d/)` is `(?:\d),(?:\d)`)
+A parameter reusing a binding: modes: a compile error (`pair(/[a-z]/) .. ":" .. n`, n := `/\d+/`, pair(n) := `/${n}-${n}/`: at pair's head, `n` is a binding in scope: rename the parameter)
+The parameter renamed: WHOLE `a-b:12` HOLDS, `a-b:x` FAILS, `1-2:12` FAILS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6 / FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12] (`pair(/[a-z]/) .. ":" .. n`, n := `/\d+/`, pair(p) := `/${p}-${p}/`)
 
-### A symbol: the caller gets a label set in the callee   [core/operators/bindings/label-variables]   ruled 2026-11-28
+### A symbol: the caller gets a label set in the callee   [core/operators/bindings/label-variables]   ruled 2026-12-03
 A symbol parameter, `->a` in the head and `->x` at the call, is one label with two names: `a` inside the body, the caller's `x` (or none, `->_`) outside; the body sets it.
 needs: core/operators/bindings core/holes/bare-condition/bound-condition
 see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/labels/one-rule lib/json/members core/operators/bindings/reference parked/ideas/chain-setting
@@ -3083,6 +3088,7 @@ see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/la
 - Leaving a symbol out where the head declares no default is a compile error today, a parameter with no default being never omitted (core/operators/bindings/label-omitted); whether leaving it out should mean `->_` waits for the rule on omitted arguments (told, not ruled; a declared default: core/operators/bindings/label-default). A path through the call by the symbol's own name (`S.a`) is a compile error (core/operators/bindings/symbol-through-call).
 - Declining, `->_`: core/operators/bindings/label-omitted; the mark's rule: core/operators/bindings/label-needs-mark. A symbol is the label its body sets, not a binding there: one-label-rule and one-kind-per-name do not reach the body's own setting of it (the manager's reading).
 - After `S(->x)` the caller's `x` is a label like one it wrote itself: a reference argument may send it, and a declined symbol has no name to send (reference-forms line 3; core/operators/bindings/reference-call).
+- A symbol is a parameter: `->a` may not reuse a name in scope where its definition is written (ruled, no-shadowing, his "It would include label symbols"); the caller's `->x` sets a label `x` in the caller, under one-label-rule and one-kind-per-name (the manager's reading). Two symbols sent one name set one label twice: not shadowing.
 His example: WHOLE `5` HOLDS, `55` FAILS, `7` FAILS / SEARCHED `7 5` `5`@2 / FIND-ALL `5 7 56 15` [`5`@0, `5`@4, `5`@8] (`A(->x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
 Read by its body and by the caller: WHOLE `3` HOLDS, `4` FAILS, `7` FAILS / SEARCHED `7 4 3` `3`@4 / FIND-ALL `3 7 4 3` [`3`@0, `3`@6] (`S(->x) & (x: 3)`, S(->a) := `[a = /\d/] & (a: < 5)`)
 Read with `$` by its body: WHOLE `3` HOLDS, `4` FAILS, `7` FAILS / SEARCHED `7 4 3` `3`@4 / FIND-ALL `3 7 4 3` [`3`@0, `3`@6] (`S3(->x) & (x: 3)`, S3(->a) := `[a = /\d/] & ($a: < 5)`): the manager's reading (run by hand translation)
@@ -3558,7 +3564,7 @@ see: lib/builtin/import
 - The same compile error in the one-name form, `m := sys.import("a"|"b")` (a reading).
 modes: n/a (no matching involved)
 
-### The default-imported set   [core/modules/default-set]   ruled 2026-12-02
+### The default-imported set   [core/modules/default-set]   ruled 2026-12-03
 The standard names live in `pcrec`, the one predeclared name: a short first level, `sys` and a few families one level down; `{*} := pcrec` at the top of a program gives the first level bare.
 needs: core/modules/all-symbols
 see: core/operators/statements lib/builtin/eval
@@ -3583,8 +3589,9 @@ see: core/operators/statements lib/builtin/eval
   `enumerate`, `each`, `each_group`, `where`, `where_group`, `list_of`, `left_of`, `limited`, `param` and
   `everything` (his `pcrec.everything`) at the first level; every library piece names its module (`module:`).
 - `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
-- A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`) hides
-  it, by the shadow rule (the inner name wins, core/operators/bindings): legal, and not the two-spreads error. A
+- A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`) is a
+  compile error, not the two-spreads error (ruled, no-shadowing: core/operators/bindings; `pcrec` alike, a reading);
+  its message names the brought name and asks for a rename or a named import list (the manager's reading). A
   label is never set under a name the line brings (one-label-rule, the next bullet), so a bare name is never both a
   label and a binding in scope (ruled, one-kind-per-name; bare-label-clash has no case left: lib/builtin/pattern).
 - Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`, and a named group `(?<range>…)` in rx text alike: one-label-rule), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
@@ -3729,7 +3736,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a name given two kinds in one scope (ruled, one-kind-per-name; bare-label-clash has no case left): a label set to the name of a binding in scope, however set (`B([A = A])`, a named group `(?<A>…)`; one-label-rule; the label-only group `(?<:A>…)` alike, the manager's reading) (for `B([A = A])` it says "write B(A): the placed binding is read as A", ruled, label-rhs-binding; for a named group its message is not stated), or a binding made where a label of its name is set (it names the label and asks to rename the binding: the manager's reading); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/operators/statements, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a name given two kinds in one scope (ruled, one-kind-per-name; bare-label-clash has no case left): a label set to the name of a binding in scope, however set (`B([A = A])`, a named group `(?<A>…)`; one-label-rule; the label-only group `(?<:A>…)` alike, the manager's reading) (for `B([A = A])` it says "write B(A): the placed binding is read as A", ruled, label-rhs-binding; for a named group its message is not stated), or a binding made where a label of its name is set (it names the label and asks to rename the binding: the manager's reading); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading); a name reused where it is already in scope: a binding, a parameter (a symbol, a reference) or a label over a program binding, a macro's name, a name `{*}` brings or an enclosing definition's parameter (ruled, no-shadowing; it names the outer name and asks for a rename, the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/operators/statements, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval, core/operators/bindings, core/modules/default-set |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |

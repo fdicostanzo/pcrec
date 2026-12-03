@@ -911,6 +911,7 @@ history:
 - 2026-11-23 (lane predfold1123, the fold of 2026-11-22 late and 2026-11-23; record "2026-11-23 OWNER RULING — label-kinds: yes, one mark, one meaning; the reference kind is for natives, off limits for users for now"): a new parked piece.
 - 2026-11-27 (lane predfix113, review r113 RULING-5, the manager's dispositions): narrowed to the label-mark form: its trigger ("a valid, safe set of rules for it", his words) met by param-reference for the declared list. Until then, verbatim: "### A reference kind of label parameter for users   [parked/ideas/reference-kind]   parked 2026-11-23" / "A macro parameter naming a label the caller already has, read but never placed by the body." / "Trigger: a valid, safe set of rules for it (his words), or a user macro that cannot be written by passing a condition."
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): the statement verbatim until then: "A label parameter naming a label the caller already has (`A(a:, B) := B & (a: 5)`), read but never placed: the label mark as a reference; users declare a reference as a list in the head."
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)")): printed `date` (a program binding, a parameter `Y(date)`, a reference `<-date`) renamed `ymd`: under `{*} := pcrec` `date` is a name in scope, the no-shadowing compile error. Each changed line is the cut's (9d1d5d06c) with `ymd` for `date` and nothing else (rename.py); no answer moved (predfold1203b_model.py RENAME1203B).
 
 ## parked/ideas/label-interface — A declared label interface
 slugs:
@@ -1400,6 +1401,7 @@ readings:
 evidence: none (parked).
 history:
 - 2026-11-28 (lane predfold1130, rulings R-1; record "2026-11-28 OWNER RULING — caller-reads-placed-part: "agree with lean and three statements""): a new parked piece.
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)")): printed `date` (a program binding, a parameter `Y(date)`, a reference `<-date`) renamed `ymd`: under `{*} := pcrec` `date` is a name in scope, the no-shadowing compile error. Each changed line is the cut's (9d1d5d06c) with `ymd` for `date` and nothing else (rename.py); no answer moved (predfold1203b_model.py RENAME1203B).
 
 ## parked/ideas/branch-last-pass — The branch of a loop's last pass
 slugs: branch-in-loop
@@ -1570,6 +1572,7 @@ readings:
 evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, review r151 F12 (c); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
+- 2026-12-03 (lane predfold1203b; record "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)")): the statement until then, verbatim: "A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's."; the bullet until then, verbatim: "Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides pcrec's `rx` without a word."; both restated: no hiding is left (the manager's reading).
 
 ## parked/ideas/skip-warning-site — Where the skip-in-a-literal warning fires
 slugs: -
