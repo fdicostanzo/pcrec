@@ -15362,7 +15362,7 @@ The clash rule applies unchanged (a binding x in scope as well: compile error). 
 the VM's (vm-scope), which is one reason it waits.
 
 ### 2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later
-tags: lib/builtin/export lib/builtin/import core/modules/map parked/ideas/namespace-literal
+tags: lib/builtin/export lib/builtin/import core/modules/map
 Asked: how a library builds a sub-namespace (`lib.rx.digit`): (a) a file per namespace, imported and re-exported
 (`rx := sys.import("rx"); sys.export("rx")`; one reading: an exported binding whose value is a module stays a module,
 read through by paths); (b) an inline namespace literal (`rx := { digit := /\d/; repeat(x, min) := … }`; `{}` a third
