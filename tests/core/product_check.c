@@ -92,7 +92,10 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
 
 /* ---- the families ------------------------------------------------------- */
 
-typedef struct { const char *pat, *alpha; } Case;
+/* `plain`: a CHECKER-FREE control (no lookaround hosted as a checker), run
+ * through the same simulation so a reading of a view that is wrong for
+ * every machine (r153 REV-EDGE's `bc\z`) shows without a checker. */
+typedef struct { const char *pat, *alpha; bool plain; } Case;
 
 /* Every body here is longer than one character: a one-character body is
  * the `ctx-node` row's (an A_CTX, never an A_LOOK), which this check's
@@ -101,35 +104,41 @@ typedef struct { const char *pat, *alpha; } Case;
  * §3.4's bounded controls, §3.9/§3.10's witnesses and §3.11's families at
  * small sizes, each over the alphabet its bytes need. */
 static const Case cases[] = {
-    { "a(?=bc)b?",                                  "abc"  },
-    { "(?:a(?=a{0,3}b))*",                          "ab"   },
-    { "(?:a(?=a{0,8}b))*",                          "ab"   },
-    { "x(?!ab)..",                                  "xab"  },
-    { "a+(?=a?b)",                                  "ab"   },
-    { "a+?(?=a?b)",                                 "ab"   },
-    { "a(?=b{1,3}c)|ab",                            "abc"  },
-    { "xa+(?=bc)|ya+(?=bb)",                        "xyabc" },
-    { "(?:a|ab)(?!ab)",                             "ab"   },
-    { "a(?!bc)",                                    "abc"  },
-    { "a(?=[ab]{3}c)",                              "abc"  },
-    { "x(?=.{4})",                                  "xa"   },
-    { "bar(?=baz)",                                 "barz" },
-    { "(?=ab)|a",                                   "ab"   },
-    { "(?<=ab)c",                                   "abc"  },
-    { "(?<!ab)c",                                   "abc"  },
-    { "(?<=foo)bar",                                "fobar" },
-    { "(?<=a[ab]{3})x",                             "abx"  },
-    { "(?:ab(?<=ab)){3}",                           "ab"   },
-    { "(?<=[^a]{2})a|(?<=[^b]{2})b|(?<=[^c]{2})c|d", "abcd" },
-    { "(?<=c|zca)a*",                               "zca"  },
-    { "(?<=ab?)b*",                                 "ab"   },
-    { "(?<!ab)b+",                                  "ab"   },
-    { "(?<=ba)d|ba[cd]",                            "abcd" },
-    { "(?:(?<=ab)xy)??",                            "abxy" },
-    { "(?<=bb)|(?<!ab)a",                           "ab"   },
-    { "(?<!ab)b(?!cb)",                             "abc"  },
-    { "(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c",        "abc"  },
-    { "(?<!ba)(?=ab)a(?<=ba)",                      "ab"   },
+    { "a(?=bc)b?",                                  "abc", false },
+    { "(?:a(?=a{0,3}b))*",                          "ab", false },
+    { "(?:a(?=a{0,8}b))*",                          "ab", false },
+    { "x(?!ab)..",                                  "xab", false },
+    { "a+(?=a?b)",                                  "ab", false },
+    { "a+?(?=a?b)",                                 "ab", false },
+    { "a(?=b{1,3}c)|ab",                            "abc", false },
+    { "xa+(?=bc)|ya+(?=bb)",                        "xyabc", false },
+    { "(?:a|ab)(?!ab)",                             "ab", false },
+    { "a(?!bc)",                                    "abc", false },
+    { "a(?=[ab]{3}c)",                              "abc", false },
+    { "x(?=.{4})",                                  "xa", false },
+    { "bar(?=baz)",                                 "barz", false },
+    { "(?=ab)|a",                                   "ab", false },
+    { "(?<=ab)c",                                   "abc", false },
+    { "(?<!ab)c",                                   "abc", false },
+    { "(?<=foo)bar",                                "fobar", false },
+    { "(?<=a[ab]{3})x",                             "abx", false },
+    { "(?:ab(?<=ab)){3}",                           "ab", false },
+    { "(?<=[^a]{2})a|(?<=[^b]{2})b|(?<=[^c]{2})c|d", "abcd", false },
+    { "(?<=c|zca)a*",                               "zca", false },
+    { "(?<=ab?)b*",                                 "ab", false },
+    { "(?<!ab)b+",                                  "ab", false },
+    { "(?<=ba)d|ba[cd]",                            "abcd", false },
+    { "(?:(?<=ab)xy)??",                            "abxy", false },
+    { "(?<=bb)|(?<!ab)a",                           "ab", false },
+    { "(?<!ab)b(?!cb)",                             "abc", false },
+    { "(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c",        "abc", false },
+    { "(?<!ba)(?=ab)a(?<=ba)",                      "ab", false },
+    /* r153 REV-EDGE: a lookbehind in a `$`/`\z` host, where the reverse
+     * INIT boundary (END view) and the termination (EDGE ACCEPT) are
+     * opposite subject edges; and a checker-free reverse END read */
+    { "(?<!ab)c\\z",                                "abc", false },
+    { "ab(?<=ab)$",                                 "ab", false },
+    { "bc\\z",                                      "abc", true },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -159,39 +168,62 @@ static bool hook_ran;
 
 /* ---- simulation ---------------------------------------------------------- */
 
-/* The view read at a position: the END view at the walk's last position
- * (`endvar`, relative to the EOL view), else the state itself. */
-static int view_at(const Dfa *d, int s, bool atend)
+/* The POSITION view of state `s` at subject position `pos` (the emitter's
+ * three-way rule, both directions): the END view at `pos == n` (`endvar`,
+ * relative to the EOL view), the EOL view before a final newline, else the
+ * state itself. */
+static int view_at(const Dfa *d, int s, int pos, const uint8_t *subj, int n)
 {
-    if (!atend) return s;
     int v = d->st[s].eolvar >= 0 ? d->st[s].eolvar : s;
-    return d->st[s].endvar >= 0 ? d->st[s].endvar : v;
+    if (pos == n) return d->st[s].endvar >= 0 ? d->st[s].endvar : v;
+    if (pos == n - 1 && subj[pos] == '\n') return v;
+    return s;
 }
 
-/* The forward scan from `start` over s[0..n): the last recorded end. */
+/* The context atom of the byte at `i`, or atom 0 (the empty vector) where
+ * there is none. */
+static int atom_at(const Dfa *d, const uint8_t *s, int n, int i)
+{
+    return i >= 0 && i < n ? d->catom[d->clsmap[s[i]]] : 0;
+}
+
+/* The forward scan from `start` over s[0..n): the last recorded end, each
+ * position's accept read in its view, under the atom of the byte AFTER it. */
 static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
 {
     int last = -1, S = start;
     for (int pos = 0; S >= 0; pos++) {
-        int v = view_at(d, S, pos == n);
-        if (pcrec_dfa_view_accept(d, v, 0))
-            last = pos - pcrec_dfa_view_adist(d, v, 0);
+        int v = view_at(d, S, pos, s, n), u = atom_at(d, s, n, pos);
+        if (pcrec_dfa_view_accept(d, v, u))
+            last = pos - pcrec_dfa_view_adist(d, v, u);
         if (pos == n) break;
         S = d->st[S].tr[d->clsmap[s[pos]]];
     }
     return last;
 }
 
-/* The reverse scan from `e` down to 0: the least `pos + adist`. */
+/* The reverse scan from `e` down to 0: the least `pos + adist`. It starts in
+ * the start state's POSITION view at `e` (the END state when e == n: the
+ * reverse INIT boundary, where `\z`/`$` pass and no lookbehind obligation
+ * resolves), steps from that view, reads each position's accept under the
+ * atom of the byte BEFORE it, and at subject position 0, the termination,
+ * reads the EDGE ACCEPT (graph_form.md §3.4, r153 REV-EDGE). */
 static int rev_start(const Dfa *d, const uint8_t *s, int n, int e)
 {
-    int best = -1, S = e == n ? d->s0 : d->s1u[0];
+    int S = e == n ? d->s0 : d->s1u[atom_at(d, s, n, e)];
+    if (S < 0) return -1;
+    S = view_at(d, S, e, s, n);
+    int best = -1;
     for (int pos = e; S >= 0; pos--) {
-        int v = view_at(d, S, pos == 0);
-        if (pcrec_dfa_view_accept(d, v, 0)) {
-            int c = pos + pcrec_dfa_view_adist(d, v, 0);
-            if (best < 0 || c < best) best = c;
+        int u = atom_at(d, s, n, pos - 1);
+        int c = -1;
+        if (pos == 0) {
+            int ed = pcrec_dfa_view_edge(d, S, u);
+            if (ed >= 0) c = ed;
+        } else if (pcrec_dfa_view_accept(d, S, u)) {
+            c = pcrec_dfa_view_adist(d, S, u);
         }
+        if (c >= 0 && (best < 0 || pos + c < best)) best = pos + c;
         if (pos == 0) break;
         S = d->st[S].tr[d->clsmap[s[pos - 1]]];
     }
@@ -335,7 +367,12 @@ static void run_case(Ctx *cx, Ast *root)
                 "this check's simulation\n", k->pat);
         fail_n++;
     }
-    if (!built_chk) { fprintf(stderr, "FAIL: %s: no checker lowered\n", k->pat); fail_n++; }
+    if (built_chk == k->plain) {
+        fprintf(stderr, "FAIL: %s: %s\n", k->pat,
+                k->plain ? "a checker lowered in a checker-free control"
+                         : "no checker lowered");
+        fail_n++;
+    }
     if (top != 0) { fprintf(stderr, "FAIL: %s: marked walk top %d\n", k->pat, top); fail_n++; }
     if (pmin != emin || pmax != emax) {
         fprintf(stderr, "FAIL: %s: width walk %lld..%lld vs erase %lld..%lld\n",
@@ -367,7 +404,8 @@ static Ast *hook(Ctx *cx, Ast *root)
 
 int main(int argc, char **argv)
 {
-    Case one = { argc > 2 ? argv[1] : NULL, argc > 2 ? argv[2] : NULL };
+    Case one = { argc > 2 ? argv[1] : NULL, argc > 2 ? argv[2] : NULL,
+                 argc > 3 && strcmp(argv[3], "plain") == 0 };
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"

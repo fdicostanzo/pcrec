@@ -1543,6 +1543,12 @@ typedef struct {
      * empty vector already says "not in any set". */
     bool      left_abs;
     bool      right_abs;
+    /* [GRAPH-FORM] r153 REV-EDGE is THIS machine's UPCOMING side absent here
+     * (graph_form.md §3.4's boundary table): forward the right (`end_ok`),
+     * reverse the left, which no closure position has (the reverse edge is
+     * the EDGE ACCEPT, read at the termination). Where it holds, a pending
+     * obligation resolves as if its checker died. Set by `sides_of`. */
+    bool      up_abs;
     const int8_t *cbit;   /* per NFA state: its A_CTX set's list index, or -1 */
     int       ns_bit;     /* list index of the non-start set, or -1 */
     bool      prune;
@@ -1888,7 +1894,7 @@ static void clo_walk(Clo *cl, int s, int pid)
                     continue;
                 }
                 case CHK_UPCOMING:
-                    pid = pay_add(cl->pr, pid, c, cl->end_ok);
+                    pid = pay_add(cl->pr, pid, c, cl->up_abs);
                     if (pid < 0) break;
                     s = st->t1;
                     continue;
@@ -1915,6 +1921,7 @@ static void clo_walk(Clo *cl, int s, int pid)
 typedef struct {
     uint32_t left, right;
     bool     left_abs, right_abs;
+    bool     up_abs;   /* the machine's upcoming side, see Clo.up_abs */
 } Sides;
 
 /* Computes the epsilon closure of pre[0..npre) under class-view flags
@@ -1947,7 +1954,7 @@ static void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
     Clo cl = { sc->cx, nfa, &sc->ctxs, &sc->memo, &sc->ks,
                sc->seen.mark, sc->emit.mark, sc->seen.gen,
                vb->list, 0, 0, -1, eol_ok, end_ok, gst_ok,
-               sd.left, sd.right, sd.left_abs, sd.right_abs,
+               sd.left, sd.right, sd.left_abs, sd.right_abs, sd.up_abs,
                sc->cbit, sc->ns_bit, prune,
                sc->lcyc,
                /* [GRAPH-FORM] U2b the product's inputs; a checker-free
@@ -1965,9 +1972,10 @@ static void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
     for (int i = 0; i < npre; i++) {
         if (prune && cl.accept) break;
         int pid = prepay ? prepay[i] : 0;
-        /* at the END view a pending obligation resolves as if its checker
-         * died (§3.4), before the thread walks on */
-        if (pid != 0 && end_ok) pid = pay_end(sc->pr, pid);
+        /* where the upcoming side is absent (forward: the END view) a
+         * pending obligation resolves as if its checker died (§3.4), before
+         * the thread walks on */
+        if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
         if (pid < 0) continue;
         clo_walk(&cl, pre[i], pid);
     }
@@ -1993,7 +2001,8 @@ static void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
  * `pcrec_dfa_view_adist`) minimization's partition. */
 static bool accept_same(const DView *a, const DView *b)
 {
-    return a->accept == b->accept && a->adist == b->adist;
+    return a->accept == b->accept && a->adist == b->adist &&
+           a->edge == b->edge;
 }
 
 /* [GRAPH-FORM] U2b ... and THE ONE HASH of it, the per-view salt; the
@@ -2005,6 +2014,7 @@ static uint32_t accept_hash(uint32_t h, const DView *v, int u)
      * fnv1a_32_mix header says why. */
     h = fnv1a_32_mix(h, (uint32_t)v->accept + 0x9e37u + (uint32_t)u * 0x2545u);
     if (v->adist) h = fnv1a_32_mix(h, (uint32_t)v->adist);
+    if (v->edge) h = fnv1a_32_mix(h, (uint32_t)v->edge + 0x7f4au);
     return h;
 }
 
@@ -2248,6 +2258,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
         s->up[u].nlist  = n;
         s->up[u].accept = up[u].accept;
         s->up[u].adist  = up[u].adist;
+        s->up[u].edge   = up[u].edge;
         if (owner[u] != u) {
             s->up[u].list = s->up[owner[u]].list;
             s->up[u].pay  = s->up[owner[u]].pay;
@@ -2290,6 +2301,8 @@ typedef struct {
                                  ZERO_AFTER, or NO_NEW on a product build) */
     bool has_end;             /* a `pos == n`-only view must be computed */
     bool has_gst;             /* [wave D] a `\G` start family must be closed */
+    bool edge;                /* [GRAPH-FORM] r153 REV-EDGE the views carry the
+                                 EDGE ACCEPT: reverse, an upcoming checker */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
 } Mach;
@@ -2323,7 +2336,32 @@ static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
     sd.right = m->atomvec[rgt];
     sd.left_abs  = m->reverse ? false : bot_ok;
     sd.right_abs = end_ok;
+    /* [GRAPH-FORM] r153 REV-EDGE the UPCOMING side is the right forward and
+     * the left reverse; reverse it is never absent at a closure position */
+    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
     return sd;
+}
+
+/* [GRAPH-FORM] r153 REV-EDGE view `v`'s EDGE ACCEPT column (graph_form.md
+ * §3.4): the least distance over its certain accept and every TENTATIVE
+ * accept entry (an `N_ACCEPT` thread with pending obligations) whose
+ * payload survives `pay_end`, the resolution "as if every checker died";
+ * encoded 0 when that is the view's own (`accept`, `adist`), else 1 + the
+ * distance. Read from the entries, not by another closure: the resolution
+ * is per obligation and order-free, the reverse closure prunes nothing,
+ * and no other entry can accept without another byte. */
+static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
+{
+    int best = v->accept ? v->adist : -1;
+    for (int i = 0; v->pay && i < v->nlist; i++) {
+        if (nfa->st[v->list[i]].k != N_ACCEPT || v->pay[i] == 0) continue;
+        int p = pay_end(pr, v->pay[i]);
+        if (p < 0) continue;
+        int dist = pr->pe[p].dist;
+        if (best < 0 || dist < best) best = dist;
+    }
+    if (best < 0 || (v->accept && best == v->adist)) return 0;
+    return best + 1;
 }
 
 /* Build (and intern) the DFA state for pre-closure set `pre`; -1 = dead.
@@ -2397,6 +2435,8 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
             vw[v][u].nlist  = nout;
             vw[v][u].accept = m->adm == ACC_ZERO_AFTER ? 0 : acc;
             vw[v][u].adist  = m->adm == ACC_ZERO_AFTER ? 0 : ad;
+            vw[v][u].edge   = m->edge && u == UPC_PLAIN
+                              ? view_edge(sc->pr, nfa, &vw[v][u]) : 0;
             /* D164 B3 `mark_prio`'s probe (endmark.md §R.1.4): at a pre-set's
              * END closure (`pos == n`, no byte to the right) holding two or
              * more distances, the one priority reaches first. */
@@ -2669,6 +2709,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 
     Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
                .has_end = has_end, .has_gst = has_gst,
+               .edge = reverse && sc.pr && sc.pr->upcoming,
                .natoms = d->natoms, .atomvec = d->atomvec };
     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
      * every thread below an empty accept survives, and never accepting, so
@@ -2820,7 +2861,10 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 }
 
 /* [NEVER-MATCH] True when no state of `d` accepts in any view: nothing the
- * machine reads can end in a match. The end and eol views are states of `d`
+ * machine reads can end in a match. A reverse product's EDGE ACCEPT
+ * (graph_form.md §3.4/§3.8, r153 REV-EDGE) is an accept too, read through
+ * its accessor: on every machine without the column it is the `accept`
+ * truth this test read before. The end and eol views are states of `d`
  * too, so their accepts are covered; `d->n == 0` (no live state at all) is
  * the vacuous case. The empty engine's test on the attempt route and the
  * forward half of `pcrec_dfa_pair_matches_nothing` ([PFFIX], pffix_report.md). */
@@ -2828,7 +2872,7 @@ bool pcrec_dfa_accepts_nowhere(const Dfa *d)
 {
     for (int s = 0; s < d->n; s++)
         for (int u = 0; u < d->natoms; u++)
-            if (d->st[s].up[u].accept) return false;
+            if (pcrec_dfa_view_edge(d, s, u) >= 0) return false;
     return true;
 }
 
@@ -2858,4 +2902,11 @@ bool pcrec_dfa_view_accept(const Dfa *d, int s, int u)
 int pcrec_dfa_view_adist(const Dfa *d, int s, int u)
 {
     return d->st[s].up[u].adist;
+}
+
+int pcrec_dfa_view_edge(const Dfa *d, int s, int u)
+{
+    const DView *v = &d->st[s].up[u];
+    if (v->edge) return v->edge - 1;
+    return v->accept ? v->adist : -1;
 }

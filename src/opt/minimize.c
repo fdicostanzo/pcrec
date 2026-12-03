@@ -41,12 +41,27 @@
 
 #include "core/internal.h"
 
-/* [GRAPH-FORM] U2b orders (adist, state) pairs by distance, then state. */
-static int adist_cmp(const void *a, const void *b)
+/* [GRAPH-FORM] U2b orders (value, state) pairs by value, then state. */
+static int value_cmp(const void *a, const void *b)
 {
     const int *x = a, *y = b;
     if (x[0] != y[0]) return x[0] < y[0] ? -1 : 1;
     return (x[1] > y[1]) - (x[1] < y[1]);
+}
+
+/* [GRAPH-FORM] U2b refines `p` by `k` (value, state) pairs in `byv`: one
+ * refining set per distinct value, so states the pairs give different
+ * values end in different blocks. `members` is scratch of n ints. The one
+ * loop for every integer accept OUTPUT (`adist`, the EDGE ACCEPT). */
+static void refine_by_values(PcrecPartition *p, int *byv, int k, int *members)
+{
+    qsort(byv, (size_t)k, 2 * sizeof(int), value_cmp);
+    for (int lo = 0; lo < k;) {
+        int hi = lo, m = 0;
+        while (hi < k && byv[2 * hi] == byv[2 * lo]) members[m++] = byv[2 * hi++ + 1];
+        pcrec_partition_refine_by(p, members, m);
+        lo = hi;
+    }
 }
 
 /* The initial partition: states keyed by their accept VALUE over every atom,
@@ -95,13 +110,22 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
             int v = pcrec_dfa_view_adist(d, i, u);
             if (v) { byv[2 * k] = v; byv[2 * k + 1] = i; k++; }
         }
-        qsort(byv, (size_t)k, 2 * sizeof(int), adist_cmp);
-        for (int lo = 0; lo < k;) {
-            int hi = lo, m = 0;
-            while (hi < k && byv[2 * hi] == byv[2 * lo]) members[m++] = byv[2 * hi++ + 1];
-            pcrec_partition_refine_by(&p, members, m);
-            lo = hi;
+        refine_by_values(&p, byv, k, members);
+    }
+    /* [GRAPH-FORM] r153 REV-EDGE the reverse product's EDGE ACCEPT is an
+     * output too (graph_form.md §3.4): the states whose edge read differs
+     * from their own (`accept`, `adist`), keyed by it. The blocks above
+     * already separate (`accept`, `adist`), so these sets are exactly what
+     * splits two states with different edge reads; none on a machine
+     * without the column, whose partition is the one above. */
+    for (int u = 0; u < d->natoms; u++) {
+        int k = 0;
+        for (int i = 0; i < n; i++) {
+            int e = pcrec_dfa_view_edge(d, i, u);
+            int a = pcrec_dfa_view_accept(d, i, u) ? pcrec_dfa_view_adist(d, i, u) : -1;
+            if (e != a) { byv[2 * k] = e; byv[2 * k + 1] = i; k++; }
         }
+        refine_by_values(&p, byv, k, members);
     }
     return pcrec_partition_canon(&p, init);
 }
@@ -173,10 +197,12 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
             ns[c].up = pcrec_arena_alloc(&cx->arena,
                                          (size_t)d->natoms * sizeof(DView));
             for (int u = 0; u < d->natoms; u++) {
-                ns[c].up[u].accept = o->up[u].accept;
-                ns[c].up[u].adist  = pcrec_dfa_view_adist(d, i, u);
+                /* every accept OUTPUT member is kept by the copy (`accept`,
+                 * `adist`, the EDGE ACCEPT); the thread columns are not */
+                ns[c].up[u] = o->up[u];
                 ns[c].up[u].nlist  = 0;
                 ns[c].up[u].list   = NULL;
+                ns[c].up[u].pay    = NULL;
             }
             ns[c].tr = pcrec_arena_alloc(&cx->arena, (size_t)d->ncls * sizeof(int));
             for (int cl = 0; cl < d->ncls; cl++) {

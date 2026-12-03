@@ -2941,6 +2941,14 @@ typedef struct {
      * dfa.c through `pcrec_dfa_view_adist` (PR-4's accessor). */
     int     *pay;
     int      adist;
+    /* [GRAPH-FORM] r153 REV-EDGE (graph_form.md §3.4, "The EDGE ACCEPT"):
+     * the accept this view reports at the reverse walk's TERMINATION at
+     * subject position 0, where every pending (lookbehind) obligation
+     * resolves as if its checker died. 0 = the same as (`accept`, `adist`),
+     * the value on every forward and every checker-free machine, so their
+     * bytes cannot move; else 1 + the edge distance. Read only through
+     * `pcrec_dfa_view_edge`. */
+    int      edge;
 } DView;
 
 typedef struct {
@@ -8343,6 +8351,11 @@ bool pcrec_dfa_accepts_nowhere(const Dfa *d);
  * through these from its first line. */
 bool pcrec_dfa_view_accept(const Dfa *d, int s, int u);
 int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
+/* [GRAPH-FORM] r153 REV-EDGE the EDGE ACCEPT of view `u` of state `s`
+ * (graph_form.md §3.4): the distance its accept reports when read at the
+ * reverse walk's termination at subject position 0, or -1 for no accept
+ * there. Equals `accept ? adist : -1` on every machine without the column. */
+int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 
 /* [ENG-ABS] What `intern` returns to an OPTIONAL machine that has overflowed:
