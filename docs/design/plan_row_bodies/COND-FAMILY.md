@@ -15468,3 +15468,9 @@ refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder). IDEA (no
 `options.strict` as "the same fact as `warn.error`"; the reading that fits both rulings: `{*}` draws a warning
 (off by default, so tests stay quiet), and strict is making it an error (`sys.warn.error(…)`), possibly under a named
 bundle "strict"; to confirm (strict-spelling).
+
+### 2026-12-02 OWNER RULING — strict-spelling: yes (strict = warnings made errors)
+tags: lib/builtin/warn lib/builtin/options core/modules/default-set
+His words, verbatim: "strict-spelling: yes." Class: RULING, as put to him: `{*}` draws a warning, off by default (tests
+and examples stay quiet); "strict" is making it an error with `sys.warn.error(…)`; "strict" may be a named bundle that
+turns a set of such warnings into errors; no strictness mechanism beside the warnings (one-strictness-control kept).
