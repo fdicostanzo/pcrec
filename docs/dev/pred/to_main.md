@@ -1152,3 +1152,18 @@ Proposed skill edits:
 - A predicate lane that backgrounds a long run must poll it with bounded waits (the brief says so); predfix151 idled
   ~4 h on a finished sabotage run waiting for a notice that never came. Consider adding a lanewatch nudge to the
   manager's routine when a lane is idle with a finished run log.
+
+## P-83 (2026-12-03): done: 12-03 rulings folded (predfold1203 direct folds + predfix152), review r152 filed
+done: lane/pred-rev28 at eb316f51d (lints green; chain head predfix152_model "9 checks, 0 failed"; it declares
+predfold1203's reds by FAIL-line text). Folded, owner RULINGS of 12-03: one-label-rule (a label may not share a
+binding's name in scope, however set; named-group-binding-name reversed); bare-name-in-hole; one-kind-per-name (a
+binding may not be made where a label of its name is set: bare-label-clash and `pcrec.label.hidden` retired). Review
+r152 filed (docs/dev/reviews/2026-12-03-r152-predfold1203.md, INDEX line). Lanes predfold1203, predfix152 merged and
+stopped, round dir crit-predfold1203: yours to prune. Open with the owner: no-shadowing (discussion recorded),
+binding-names-own-group.
+Proposed skill edits (predicate_rounds.md), from r152's lessons:
+- FOLD CENSUS: a fold that narrows or widens a diagnostic's population also greps the diagnostic's OLD trigger words and
+  prose synonyms ("hide-label warning", "wins", "hiding") over all six files, parked included; a tag census misses
+  untagged pieces (r152 A2, A3: seven stale sites).
+- NAME KINDS: a reading that classifies a name kind is checked against every kind the documents distinguish under that
+  name (marked/unmarked parameter, symbol, reference), each its own grid row (r152 A1).

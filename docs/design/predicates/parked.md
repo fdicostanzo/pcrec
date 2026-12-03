@@ -205,9 +205,9 @@ Source: the ideas file item 25 (its whole text in the details entry).
   groups are labels only (core/labels/label-only-group); a pattern exposing only what it declares is
   parked/ideas/declared-labels. What stays parked: whether a collision left is worth a rule.
 - His observation, "The textually visible rules solves a problem of a label from a binding reference hiding another
-  binding": what is left of hiding (a reading): a label written in the definition against a binding of the same
-  name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} :=
-  sys.import(…)` (core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
+  binding": no hiding is left (the manager's reading): in any scope a name has one kind (ruled, one-kind-per-name:
+  core/operators/statements), so a label never meets a binding of its name, a name a library adds under `{*} :=
+  sys.import(…)` included (the setting is then a compile error: core/modules/all-symbols). At the part grain default-export (a part used alone exports nothing) and
   export-list (a part's labels taken one by one) narrow what can meet (core/labels/export/export-list).
 modes: n/a (parked: not in the language)
 
@@ -678,6 +678,6 @@ An option, given before the `{*}` line, under which a name spread in yields to a
 Trigger: the first test suite that hits a spread-name clash.
 Source: his words in clash-spread-names, an idea he named beside the ruling, not ruled (the details entry).
 see: core/modules/default-set core/modules/all-symbols lib/builtin/options
-- Today a spread name is a binding in scope like any other, and setting a label of its name is a compile error
-  (ruled, clash-spread-names); the option's spelling and reach are open.
+- Today a spread name is a binding in scope like any other, and setting a label of its name, by any spelling
+  (`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); the option's spelling and reach are open.
 modes: n/a (parked: not in the language)

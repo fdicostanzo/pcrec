@@ -1488,7 +1488,7 @@ see: core/labels/flow core/labels/export core/labels/paths/label-reference
 - His words: "binding-prefix" 1. yes. 2. i agree with your lean (a)"; his example, "chars SEQ ":" SEQ chars & (count(chars.ch): ==5) says all chars must total 5" (his `count(chars.ch)` written `count(@chars.ch, anything)`).
 - His words: "last-placement: 1. yes but local implicit. 2,3,4,5 agree.", on: "1. A placement makes a label of the thing's own name; a reference is a read of a label. This is your sentence. 2. Placed more than once, a plain read reaches the last placement written before the read, exactly as an explicit label mentioned twice does. 3. A read written after all of them, such as a filter at the end, reaches the last one. 4. The group questions are unchanged: `some(@rx.g, ..)` reads every placement, in order. 5. From outside the definition nothing changes: an unlabelled placement exports nothing." His amendment to line 1: the label is the LOCAL implicit one (line 5).
 - The definition he liked: an unlabelled use carries the implicit label of the binding's name, protected (core/labels/export, statement 2); with ONE use `A.h` reads as `aa.h` does under `[aa = A]` (the lines "One use"): legal, ruled by default-export (core/labels/paths/one-use-read).
-- The name reaches the UNLABELLED uses only; a labelled use is reached by its label and is not counted (a reading, the manager's, the shorthand's "through the shorthand in that binding"; run: the line "The unlabelled use"; `[a = A] .. "!" & (A.h: <5)` is a compile error, no unlabelled use). A part label written in the definition with the binding's own name wins, with the hide-label warning.
+- The name reaches the UNLABELLED uses only; a labelled use is reached by its label and is not counted (a reading, the manager's, the shorthand's "through the shorthand in that binding"; run: the line "The unlabelled use"; `[a = A] .. "!" & (A.h: <5)` is a compile error, no unlabelled use). A part label set to the binding's own name is a compile error (ruled, label-rhs-binding and one-label-rule: core/labels/paths/argument-default).
 - Through a call it is the same rule: a binding passed whole is read by its name, the caller's shorthand label, whatever the body does with its spot (core/labels/rule line 3; core/labels/ownership); "used more than once" is the shorthand's condition 1 ("the binding is referenced unambiguously").
 - His words: "last-placement-warning: warning off by default but available to turn on.": a plain read after two or more placements of one name, reaching only the last (`A .. "-" .. A & (A.h: < 5)`), can raise a warning; it is OFF by default and can be turned on; no answer changes; it counts the settings, counted where set (core/labels/paths/warning-count). NOT ruled: how it is turned on (a spelling, under construction); that it covers an explicit label mentioned twice too, and that its message names the array form `all(@A.h, <5)` (the manager's readings).
 - His words: "settings-counted-where-set: agree counted where set", on: "Counted where set. `twice(A)` places `A` twice, so the name has two settings. The plain read reaches the last, the group question sees both, the index counts both, and the warning (when turned on) fires for the plain read." A name's placements are its label's SETTINGS, counted where the label is set, after an argument follows to its placement in a body (his "Labels are to placements"): `pair(A)` and `twice(A)` place A twice, as `/${A},${A}/` does (the lines "Counted where set"). A symbol a body places twice gives the caller's name two settings alike (core/operators/bindings/label-variables; the manager's reading, run).
@@ -1620,7 +1620,7 @@ The caller reads the labels of an argument's binding through its name (`A.d` in 
 needs: core/labels/paths/closed-argument core/labels/export core/principles/label-names-spot
 see: core/labels/paths/call-prefix core/labels/paths/two-sources core/holes/bare-condition/nested-scope lib/convention/argument-labels core/labels/rule/kinds
 - His words: "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.", on: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand." The four conditions: core/labels/rule line 3 ("binding-as-label: yes").
-- The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Ruled (label-rhs-binding): the shorthand reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is no longer its meaning and is a compile error, a label set to the name of a binding in scope (it says "write B(A): the placed binding is read as A"; the line "Written out").
+- The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Ruled (label-rhs-binding): the shorthand reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is no longer its meaning and is a compile error, a label set to the name of a binding in scope (it says "write B(A): the placed binding is read as A"; the line "Written out"). Ruled (one-label-rule): the rule holds however the label is set: a named group in rx text (`(?<count>…)` under `{*} := pcrec`) named like a binding in scope is the same compile error as `[count = …]` (the label-only group `(?<:x>…)` alike, the manager's reading).
 - Placed twice, or alone and labelled, the caller's shorthand label is set at every spot, each a setting counted where set (core/labels/paths/binding-prefix), read by the last placement (core/labels/flow) (the manager's reading; the lines "Both uses" and "Alone first"); never placed, the never-pass warning (a reading, not run).
 - The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label it is refused (the line "From outside"); through the call's label the body's own name reads the place, `pub.p.h`, and the shorthand adds no level (the lines "From outside, the body's path" and "From outside, both names"; core/labels/rule/caller-label; core/labels/rule/gates, a level and its names).
 - Condition 1: the binding placed more than once, counted where set (core/labels/paths/binding-prefix), read by the last placement (core/labels/flow). Condition 4 counts the caller's own labels: the caller's own `B([a = A])` makes `A.d` a compile error (the line "The caller's label, then the binding's name" of core/labels/ownership).
@@ -1629,7 +1629,7 @@ see: core/labels/paths/call-prefix core/labels/paths/two-sources core/holes/bare
 - Readings of it (the manager's, each run): (c) a condition INSIDE the argument beside its own group travels with the template (`occurrences(/(?<n>\d+)/ & (n: <100))`, lib/search/occurrences); (d) a label the body writes on the spot names the place's gate: `B.dd.d` reads the argument's `d` by that gate, `A.d` by the caller's shorthand (core/labels/rule/argument-place).
 - A binding used alone in a definition IS placed: its name stands for its spot there (core/labels/paths/binding-prefix).
 - To read a placement other than the last, label the uses (core/labels/paths/binding-prefix).
-- With no label ever set to a binding's name, the clash rule (bare-label-clash, lib/builtin/pattern) keeps only names that enter scope from outside the definition (the manager's reading); the names `{*}` spreads are bindings (clash-spread-names, core/modules/default-set), so a label set to one is this error too. Own-name recursion is unchanged where no binding of the name exists (the manager's reading).
+- Ruled (one-kind-per-name): in any scope a name has one kind, so a binding made where a label of its name is set is a compile error too (`[x = /\d+/] .. "," .. /${ x := /\w/ ; x }/`; its message names the label and asks to rename the binding: the manager's reading); a bare name is never both a label and a binding, and the clash rule (bare-label-clash, lib/builtin/pattern) has no case left (the manager's reading). The names `{*}` spreads are bindings (clash-spread-names, core/modules/default-set), so a label set to one is this error too. A symbol `->l` is the label its body sets, not a binding at that setting; an unmarked parameter set as a label is label-needs-mark's error, this rule's row with the mark's message (core/operators/bindings/label-needs-mark; the manager's readings). Own-name recursion is unchanged where no binding of the name exists (the manager's reading).
 Used twice in the caller's text, the last placement: WHOLE `7xx3` HOLDS, `3xx7` FAILS / SEARCHED `3xx7 7xx3` `7xx3`@5 / FIND-ALL `7xx3 3xx7 9xx1` [`7xx3`@0, `9xx1`@10] (`B(A) .. A & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`)
 The caller's read through the shorthand: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`)
 Written out: modes: a compile error (`B([A = A]) & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`: a label set to `A`, the name of a binding in scope (label-rhs-binding): "write B(A): the placed binding is read as A")
@@ -1788,7 +1788,7 @@ needs: core/model/match core/labels/paths
   Left of `:` a path's LAST step is a label (a metadata field alike, `w.index`); its earlier steps are sources,
   each a binding's name, a macro's name or a part label; a bare single name there is a label the definition itself
   writes (a reading, the manager's wording on his caveat, class AGREEMENT: "Agree caveat bindings used to scope labels (A.a: 8)").
-- Ruled (bare-name-conditions), his table: left of `:` a bare label is the PLACEMENT, the group where it is set, its text tested; a name only a binding there is a compile error; a name both is the placement; a label's own name inside `[x = …]` is its own placement, as the condition written outside (`[x = /\d/ & (x: <5)]` as `[x = /\d/] & (x: <5)`). On the value side a bare name only a label is its PATTERN, a binding its value, both the clash compile error, the label's own name recursion (under construction). The lines "A label's pattern on the value side", "Its text on the value side".
+- Ruled (bare-name-conditions), his table: left of `:` a bare label is the PLACEMENT, the group where it is set, its text tested; a name only a binding there is a compile error; a label's own name inside `[x = …]` is its own placement, as the condition written outside (`[x = /\d/ & (x: <5)]` as `[x = /\d/] & (x: <5)`). On the value side a bare name only a label is its PATTERN, a binding its value, the label's own name recursion (under construction). His rows for a name both a label and a binding have no case: in any scope a name has one kind (ruled, one-kind-per-name). The lines "A label's pattern on the value side", "Its text on the value side".
 - A label named twice in one condition is a compile error, `$h` and `h` alike (`($h: <5, h: >2)`: a reading).
 - Inside a value left of `:`, a bare name (`(math.add(n, 1): <5)`) and `&` or `|` (`((h | m): <5)`) are compile errors
   for now (readings, run: model GAPS).
@@ -2527,6 +2527,8 @@ needs: core/patterns/sequence core/filters/kinds
 by: core/principles/positions-own-rules
 see: lib/search/anchored
 - `/xxx${/foo/}yyy/` is `/xxx(?:foo)yyy/`; a quantifier after the hole applies to the whole inserted pattern.
+- A bare label (no binding of the name) in the hole is its pattern, `/${x}/` as `x` (ruled, bare-name-in-hole:
+  lib/builtin/pattern, the line "A bare label in a hole").
 - A point `::` in the inserted pattern acts only within it (point-scope, ruled), as in a called subroutine, not in
   `(?:X)` (the manager's reading of the group form; core/patterns/no-go-back).
 - An assertion at the inserted pattern's edge crosses the border and reads its neighbours' text; one that can
@@ -2726,7 +2728,8 @@ needs: core/values/reads core/values/one-type core/values/number-domain core/arr
   as at every hole (core/holes/flags; review's derivation from hole-flags, the manager's).
 - An UNSET read is the regex that matches nothing: an alternative beside it survives, an optional around it is
   skipped, text after it or arithmetic on it fails that path.
-- `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text.
+- `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text. A bare label `${x}` (no binding
+  of the name) is its pattern, not its text (ruled, bare-name-in-hole: lib/builtin/pattern).
 - A number's text is the canonical numeral; padding is the explicit `text.padded(…)` wrap.
 - In a loop the read is where the hole is written: after its group the current pass's, before it the previous.
 - The array form `${@y}` is not defined: written today it is a compile error.
@@ -3078,7 +3081,7 @@ see: parked/ideas/label-parameter core/holes/bare-condition/nested-scope core/la
 - The rx-text form `(?<:${a}>…)` sets the body's `a` inside and the caller's name outside, like any symbol (the manager's reading, run: the line "The group-name form").
 - A mark at one end without the other, `->a` in the head and a plain argument at the call or the reverse, is a compile error at the call (the fold's reading, from argument-kinds lines 2 and 7, run; the last two lines).
 - Leaving a symbol out where the head declares no default is a compile error today, a parameter with no default being never omitted (core/operators/bindings/label-omitted); whether leaving it out should mean `->_` waits for the rule on omitted arguments (told, not ruled; a declared default: core/operators/bindings/label-default). A path through the call by the symbol's own name (`S.a`) is a compile error (core/operators/bindings/symbol-through-call).
-- Declining, `->_`: core/operators/bindings/label-omitted; the mark's rule: core/operators/bindings/label-needs-mark.
+- Declining, `->_`: core/operators/bindings/label-omitted; the mark's rule: core/operators/bindings/label-needs-mark. A symbol is the label its body sets, not a binding there: one-label-rule and one-kind-per-name do not reach the body's own setting of it (the manager's reading).
 - After `S(->x)` the caller's `x` is a label like one it wrote itself: a reference argument may send it, and a declined symbol has no name to send (reference-forms line 3; core/operators/bindings/reference-call).
 His example: WHOLE `5` HOLDS, `55` FAILS, `7` FAILS / SEARCHED `7 5` `5`@2 / FIND-ALL `5 7 56 15` [`5`@0, `5`@4, `5`@8] (`A(->x) & (x: 5)`, A(->l) := `/(?<:${l}>\d+)/`)
 Read by its body and by the caller: WHOLE `3` HOLDS, `4` FAILS, `7` FAILS / SEARCHED `7 4 3` `3`@4 / FIND-ALL `3 7 4 3` [`3`@0, `3`@6] (`S(->x) & (x: 3)`, S(->a) := `[a = /\d/] & (a: < 5)`)
@@ -3109,6 +3112,9 @@ see: core/holes/name core/labels/rule/sent-label-wall
   capturing group, the unspecified label" (core/holes/name).
 - A body's own label that shares no name with a parameter is untouched; a parameter marked `->l` is unchanged (the
   manager's readings).
+- It is one-label-rule's row for a parameter (a binding in the body's scope) set as a label, its message the mark's;
+  a symbol `->l` is the label the body sets, not a binding there, so neither rule reaches it (the manager's readings;
+  core/labels/paths/argument-default).
 The label parameter not marked: modes: a compile error (`R(x, A)`, A := `/(?<h>\d)/`, R(l, v) := `/${[l = v]}xx/`: the body places the parameter `l` as a label; a symbol is marked `->l` in the head).
 The group-name form not marked: modes: a compile error (`A(x)`, A(l) := `/(?<:${l}>\d+)/`: the body places the parameter `l` as a label; a symbol is marked `->l` in the head).
 The mark written: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`R(->x, A) & (x.h: <5)`, A := `/(?<h>\d)/`, R(->l, v) := `/${[l = v]}xx/`)
@@ -3423,13 +3429,13 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   `pcrec.some(…)`, `pcrec.sys.options.on(…)` (core/modules/default-set/members); no word is reserved (the manager's
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
-  or `pcrec.NAME`); a binding that hides a label
-  draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label; in pattern position and on the value side of `:` a bare label with no
-  binding of its name is `pattern(x)`, and with one the compile error (ruled, lib/builtin/pattern; the value side: bare-name-conditions). Since label-reference only the labels a
-  definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
-  binding of the same name, and for binding names on a library adding one under `{*} := sys.import(…)`
-  (core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
-  a problem of a label from a binding reference hiding another binding").
+  or `pcrec.NAME`). In any scope a name has one kind (ruled, one-kind-per-name): a label set to the name of a binding
+  in scope is a compile error however it is set (one-label-rule, core/labels/paths/argument-default), and so is a
+  binding made where a label of its name is set (a hole's own binding, `/${ x := /\w/ ; x }/` beside `[x = …]`); in
+  pattern position and on the value side of `:` a bare label is `pattern(x)` (ruled, lib/builtin/pattern; the value
+  side: bare-name-conditions).
+- A program's bindings are its namespace: each is in scope over the whole program, before its own line as after, a
+  `{*} := sys.import(…)` name included; a hole's own binding is in scope inside its hole only (the manager's readings).
 - A binding that mentions a match label is match-dependent: legal only where a pattern in it holds the label, an
   ordinary pattern binding (core/holes/bare-condition/bound-condition); otherwise it is pure (compile time).
 - A name from outside the language (an option, a warning, a file, a capture name handed out) is a string; option
@@ -3506,12 +3512,12 @@ needs: core/modules/map
   compile error (core/modules/all-symbols); `{*, {*, _ := range} := rx} := pcrec` or a rename
   (`{*, {*, char_range := range} := rx} := pcrec`) is legal.
 - Only what `.` reaches can be bound (the names the map exports).
-- The rule on a binding that hides a label applies to each bound name.
+- One kind per name applies to each bound name: a name bound where a label of it is set is a compile error (ruled, one-kind-per-name: core/operators/statements).
 - Two lists, one per name space: this binding list (`:=`, BINDING names from a map's members) and the export list
   `[{y1 = year} = isodate]` (`=`, LABEL names from a part's exported labels, core/labels/export/export-list); the
   token after the closing brace decides (`:=` a binding list, `=` inside a label set an export list, else a map
-  literal). That the hide-label warning is where the two name spaces meet is the manager's addition (a reading),
-  qualified by his caveat.
+  literal). Where the two name spaces meet a name has one kind in any scope (ruled, one-kind-per-name), qualified
+  by his caveat.
 - His caveat, class AGREEMENT, "Agree caveat bindings used to scope labels (A.a: 8)": a binding's name scopes a label
   by its position in a path (core/conditions/form; the kinds of name: core/modules/names).
 modes: n/a (no matching involved)
@@ -3532,7 +3538,7 @@ needs: core/modules/binding-list
   reading: a name list is not a map literal); `{year}` as a value is a one-element array (core/modules/map).
 - "Every member" is every member `.` reaches: on an imported file, what its `sys.export(…)` selects (core/modules/export;
   a reading). A name a library adds later is a binding in scope under `{*}`, so
-  it can break a program that used `{*}`: a label set to that name, or a bare name in pattern position, becomes a compile error (ruled, clash-spread-names: the accepted cost of `{*}`, core/modules/default-set).
+  it can break a program that used `{*}`: a label set to that name (`[range = …]`, `(?<range>…)`) becomes a compile error (ruled, clash-spread-names and one-label-rule: the accepted cost of `{*}`, core/modules/default-set).
 - With `{*}` a reader cannot tell from the file alone whether a bare name is a label or an imported name (a
   reading: the cost of the form told to him, not an objection).
 modes: n/a (no matching involved)
@@ -3578,11 +3584,10 @@ see: core/operators/statements lib/builtin/eval
   `everything` (his `pcrec.everything`) at the first level; every library piece names its module (`module:`).
 - `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
 - A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`) hides
-  it, by the shadow rule (the inner name wins, core/operators/bindings): legal, and not the two-spreads error;
-  `pcrec.label.hidden` only where its own case applies, a label hidden (the manager's reading). In pattern position
-  a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope, one this line brings included (ruled, clash-spread-names), is the
-  compile error naming `pattern(x)` or a rename (ruled, bare-label-clash: lib/builtin/pattern).
-- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
+  it, by the shadow rule (the inner name wins, core/operators/bindings): legal, and not the two-spreads error. A
+  label is never set under a name the line brings (one-label-rule, the next bullet), so a bare name is never both a
+  label and a binding in scope (ruled, one-kind-per-name; bare-label-clash has no case left: lib/builtin/pattern).
+- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`, and a named group `(?<range>…)` in rx text alike: one-label-rule), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
@@ -3724,7 +3729,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position or on the value side of `:` both a label written in the definition (a part label or a named group; the manager's reading) and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a label set to the name of a binding in scope, `B([A = A])` (it says "write B(A): the placed binding is read as A"; ruled, label-rhs-binding); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a name given two kinds in one scope (ruled, one-kind-per-name; bare-label-clash has no case left): a label set to the name of a binding in scope, however set (`B([A = A])`, a named group `(?<A>…)`; one-label-rule; the label-only group `(?<:A>…)` alike, the manager's reading) (for `B([A = A])` it says "write B(A): the placed binding is read as A", ruled, label-rhs-binding; for a named group its message is not stated), or a binding made where a label of its name is set (it names the label and asks to rename the binding: the manager's reading); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/operators/statements, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3769,7 +3774,6 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.anchor.whole` | an explicit anchor that provably sits at the edge of a filter role's stretch, named where it is written (in a macro body: there, and the call that placed it) | anchor-warn-scope; core/filters/and |
 | `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
-| `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := sys.import(…)` (a reading, core/operators/statements) | name resolution |
 | `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, a literal whose count holes' every combination of values is illegal (it names the holes and values), a hole of zero values or all members removed (pattern, count, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |

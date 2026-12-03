@@ -1,0 +1,20 @@
+# predfold1203_model.py plants s1..s9, PREDFOLD1203_SABOTAGE=sN, each run once from outside the worktree (the model needs no cwd); each line: plant, exit status, its FAIL lines (cut at 220 chars), then the verdict line
+s1 rc=1 FAIL SUCC1203: ['1 undeclared, 0 not seen, last predfix151_model: 20 checks, 4 failed (F1_151, PLACEMENT151, HELD151, SPREAD151)'] 
+   predfold1203_model: 9 checks, 1 failed (SUCC1203)
+s2 rc=1 FAIL CITES1203: ['not at core/holes/pattern: 2026-12-03 OWNER RULING — bare-name-in-hole: agree'] 
+   predfold1203_model: 9 checks, 1 failed (CITES1203)
+s3 rc=1 FAIL READINGS1203: ['quoted sentence not in core/holes/class: hole values are text'] 
+   predfold1203_model: 9 checks, 1 failed (READINGS1203)
+s4 rc=1 FAIL NAMEGRID1203: ['[x = …] x label + binding in scope x pattern position: deciding sentence missing: Ruled (one-label-rule): the rule holds however the label is ', '(?<x>…) x label + binding in scope x pattern position 
+   predfold1203_model: 9 checks, 1 failed (NAMEGRID1203)
+s5 rc=1 FAIL HOLE1203: ["A bare label in a hole: run ['HOLDS', 'HOLDS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]'], printed ['HOLDS', 'FAILS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]']", "A bare label in a hole: libpcre2  
+   predfold1203_model: 9 checks, 1 failed (HOLE1203)
+s6 rc=1 FAIL SWEEP1203: ['core  line 21 sets `count` (printed): 1 / FIND-ALL `3 items` [`3 items`@0] (`/(?<count>\\d+) items/ & (count: <5)`)'] 
+   predfold1203_model: 9 checks, 1 failed (SWEEP1203)
+s7 rc=1 FAIL HELD1203: ["the other hole positions not marked the manager's reading"] 
+   predfold1203_model: 9 checks, 1 failed (HELD1203)
+s8 rc=1 FAIL PLACEMENT1203: ['library lib/builtin/pattern moved +1 undeclared'] 
+   predfold1203_model: 9 checks, 1 failed (PLACEMENT1203)
+s9 rc=1 FAIL LINT1203: pred_doc_lint: checks passed 1, failed 1 
+   predfold1203_model: 9 checks, 1 failed (LINT1203)
+SABOTAGE-DONE

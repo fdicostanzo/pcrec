@@ -15474,3 +15474,100 @@ tags: lib/builtin/warn lib/builtin/options core/modules/default-set
 His words, verbatim: "strict-spelling: yes." Class: RULING, as put to him: `{*}` draws a warning, off by default (tests
 and examples stay quiet); "strict" is making it an error with `sys.warn.error(…)`; "strict" may be a named bundle that
 turns a set of such warnings into errors; no strictness mechanism beside the warnings (one-strictness-control kept).
+
+### 2026-12-03 OWNER RULING — named-group-binding-name: no (a named group in rx text is not covered by label-rhs-binding)
+tags: core/labels/paths/argument-default core/modules/default-set core/diagnostics/errors
+Asked: does label-rhs-binding ("you can't _set_ a label to the same name as a current binding") also cover a named
+group in rx text, `(?<count>…)` with `count` a binding in scope (under `{*} := pcrec`, every first-level name)? The
+asked example, run (python `re`, path by path; scratch q_ngb.py): `/(?<count>\d+) items/ & (count: <5)` WHOLE `3 items`
+HOLDS, `12 items` FAILS / SEARCHED `12 items` `2 items`@1 / FIND-ALL `12 items, 3 items, 7 items` [`2 items`@1,
+`3 items`@10]; a compile error in every mode if covered. The manager's lean: no. His words, verbatim:
+"named-group-binding-name: no". Class: RULING (his answer to the question asked as one). The rule: label-rhs-binding
+covers the part label `[x = …]` only; a named group in rx text is PCRE's and legal whatever bindings are in scope. The
+manager's readings (to test at the next fold lane): (1) read left of `:`, the group's name is its placement
+(bare-name-conditions), the group; (2) a bare use in pattern position of a name that is both such a group and a binding
+is bare-label-clash's compile error (unchanged); (3) a path through such a name (`date.year`, `date` both a group and
+the `pcrec.date` family) is a compile error naming the clash. NOT ruled: a warning, off by default, on a group named
+like a binding (offered as "maybe" in the lean; his "no" answered the question, not this).
+
+### 2026-12-03 OWNER DISCUSSION — named-group-binding-name: reservations (legality depends on the spelling of the label setting)
+tags: core/labels/paths/argument-default core/principles/meaning-not-spelling
+His words, verbatim: "named-group-binding-name: I admit I have reservations about this one. It means the behavior
+depends on how you spell the label setting". Class: DISCUSSION (a reservation on his own ruling of the same morning;
+not a reversal: the ruling "no" stands until he rules again). The manager's note: under the ruling, `(?<count>\d+)`
+and `[count = /\d+/]` set the same label, one legal and one a compile error under `{*} := pcrec`; asked again as
+one-label-rule.
+
+### 2026-12-03 OWNER RULING — one-label-rule: yes (a label may not share a binding's name in scope, however it is set; named-group-binding-name reversed)
+tags: core/labels/paths/argument-default core/modules/default-set core/diagnostics/errors core/principles/meaning-not-spelling
+Asked: should label-rhs-binding read "a label may not share a binding's name in scope, however the label is set",
+covering the named group `(?<x>…)` in rx text as well as the part label `[x = …]`? Example: under `{*} := pcrec`,
+`/(?<count>\d+) items/ & (count: <5)` (legal under named-group-binding-name: WHOLE `3 items` HOLDS, `12 items` FAILS /
+SEARCHED `12 items` `2 items`@1 / FIND-ALL `12 items, 3 items, 7 items` [`2 items`@1, `3 items`@10]) and
+`[count = /\d+/] .. " items" & (count: <5)` (a compile error) set the same label. Forces put: meaning-not-spelling;
+conservative-first (an error can be relaxed later, a legal form cannot be withdrawn); the pasted-PCRE cost bounded by
+named imports and the accepted `{*}` cost, relief parked as spread-names-yield. The manager's lean: yes (reversing his
+own lean of the morning). His words, verbatim: "one-label-rule: yes." Class: RULING. The rule: setting a label whose
+name is a binding in scope is a compile error whatever spelling sets it (`[x = …]`, `(?<x>…)`; the label-only group
+`(?<:x>…)` alike, the manager's reading); the example above is now a compile error in every mode; named-group-binding-name
+("no", 2026-12-03) is REVERSED. The manager's readings (to test at the next fold lane): (1) the compile error names
+the binding and offers a rename or naming the imports; (2) bare-label-clash keeps a case only where a label and a
+binding of one name meet without the label being set in that binding's scope (whether any such case remains is to be
+tested); (3) a name a later release adds can now break a `{*}` program through a named group too (the accepted cost).
+
+### 2026-12-03 OWNER RULING — bare-name-in-hole: agree (a bare label in a pattern-position hole is its pattern)
+tags: lib/builtin/pattern core/holes/pattern core/holes/value
+Asked (as answered by the record, his confirmation asked either way): is a bare label (no binding of the name) inside a
+pattern-position hole `${x}` its pattern, as in every pattern position and on the value side of `:`
+(bare-name-conditions; bare-label-pattern)? The example, run (python `re`): `[x = /\d+/] .. "," .. /${x}/`, `${x}` as
+`(?:\d+)`: WHOLE `12,345` HOLDS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0,
+`3,3`@4, `45,6`@8]; `${$x}` the exact text: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `7,7`@9 / FIND-ALL [`3,3`@4].
+His words, verbatim: "bare-name-in-hole: agree. the label would be a pattern in the hole". Class: RULING. NOT ruled by
+it (the manager's reading, told with the question): in the other hole positions (count, class member, option) a bare
+label is a compile error naming `$x`.
+
+### 2026-12-03 MANAGER — review r152 (predfold1203): dispositions ruled; one-kind-per-name to ask
+tags: core/labels/paths/argument-default core/labels/paths/binding-prefix core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/warnings
+No owner words. Ruled (scratch crit-predfold1203/dispositions.md): A1 FIX-NOW (the manager's reading, to tell: a symbol
+parameter `->l` is the label its body sets, not a binding at that setting, so one-label-rule does not reach it; an
+unmarked parameter set as a label is label-needs-mark's error, one-label-rule's row with the mark's message); A2, A3,
+A5, A7 FIX-NOW (stale "wins, with the hide-label warning" and clash sentences; ruled-vs-reading marks; evidence arms);
+A4 (a): the owner was asked "share", the folds wrote "set"; the difference is a binding introduced where a label of its
+name is already set (a hole's own binding): put to him as one-kind-per-name (the mirror rule); (b), (c) FIX-NOW; A6
+three undecided cells written, binding-names-own-group planned as a question; A8 NOTED. RUL-7: the reading told with
+bare-name-in-hole ("a compile error naming `$x`" in the other hole positions) is restated: a compile error, but its
+message cannot offer `$x` (a read is under construction or refused there): to tell.
+
+### 2026-12-03 OWNER RULING — one-kind-per-name: yes (a binding may not be made where a label of its name is set; in any scope a name has one kind)
+tags: core/labels/paths/argument-default core/diagnostics/warnings core/diagnostics/errors lib/builtin/pattern core/operators/bindings
+Asked (r152 A4 (a), the mirror of one-label-rule): may a binding be made where a label of the same name is already
+set (a hole's own binding), or does "in any scope a name has one kind" hold both ways? Example:
+`[x = /\d+/] .. "," .. /${ x := /\w/ ; x }/`, today legal with `pcrec.label.hidden`, run as `(?P<x>\d+),(?:\w)`:
+WHOLE `12,a` HOLDS, `12,345` FAILS / SEARCHED `x ,a 12,b` `12,b`@5 (x = `12`) / FIND-ALL `1,a 22,b 3,` [`1,a`@0
+(x = `1`), `22,b`@4 (x = `22`)] (scratch pred/q_okpn.py). Forces put: his own reason for one-label-rule (the meaning
+depends on spelling and scope edges); conservative-first; a pasted helper's common local name (`x`, `n`) would clash;
+under yes bare-label-clash, `pcrec.label.hidden` and the bare-name-conditions "both" rows have no case left. The
+manager's lean: yes. His words, verbatim: "one-kind-per-name: yes. I can't think of a legitimate need for shadowing
+names"
+Class: RULING (one-kind-per-name: the example is a compile error; the manager's reading: the message names the label
+and asks for a rename of the binding) + OBSERVATION ("I can't think of a legitimate need for shadowing names"). The
+observation reaches past the question: naming-pass (2026-12-01) item (5) ruled "users may shadow any name, the inner
+one winning (ordinary scoping)", which core/operators/bindings states ("A name may be shadowed"). NOT applied: put to
+him as a question (no-shadowing: binding over binding, a parameter over a provided name, `{*}` names included).
+
+### 2026-12-03 OWNER DISCUSSION — no-shadowing: scope of the ban (imported functions' argument names out; label symbols in)
+tags: core/operators/bindings core/operators/bindings/label-variables core/modules/default-set
+Asked (no-shadowing): should no name ever hide another of its spelling, a binding or parameter never reusing a name in
+scope (the program's own, or one `{*} := pcrec` brings), reversing naming-pass (5) "users may shadow any name, the inner
+one winning"? Example: `n := /\d+/`, `pair(n) := /${n}-${n}/`, `pair(/[a-z]/) .. ":" .. n`, today legal as
+`(?:[a-z])-(?:[a-z]):(?:\d+)`: WHOLE `a-b:12` HOLDS, `a-b:x` FAILS, `1-2:12` FAILS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6
+/ FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12] (scratch pred/q_noshadow.py); and `count := /\d+/` under
+`{*}` (legal today) beside `[count = /\d+/]` (the one-label-rule error). The manager's lean: yes, a full ban.
+His words, verbatim: "no-shadowing: this does not include argument names provided by imported functions correct? It
+would include label symbols"
+Class: DISCUSSION (two scope questions, not yet a ruling). The manager's answer (a reading, to be confirmed): (1)
+correct: a function's parameter names are in scope only inside its own definition, and a named argument at a call
+(`range(lo := 1)`) names the callee's parameter, not a binding of the caller's scope, so a caller's `lo` clashes with
+nothing; the imported function's own NAME (`range` under `{*}`) is in the caller's scope and is covered; (2) yes: a
+symbol parameter `->l` is a parameter, so `->l` may not reuse a name in scope where its definition is written, and the
+caller's `->x` sets a label `x` in the caller, already under one-label-rule and one-kind-per-name.

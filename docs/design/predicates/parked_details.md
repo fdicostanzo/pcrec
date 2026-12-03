@@ -843,6 +843,7 @@ history:
 - 2026-11-22 (lane predfix82, review r82 FIXIND-8, GENERAL-11; record "2026-11-22 MANAGER — review r82 (predfold1122): dispositions ruled; two corrections of record entries (no owner words)"): a bullet: partly overtaken by label-reference, call-prefix, label-only-group and declared-labels. Status date 2026-11-19 to 2026-11-22.
 - 2026-11-22 (lane predfix83, review r83 D11; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): record-directed (the entry "2026-11-22 OWNER, an observation: the textually-visible rule solves a label from a used binding hiding another binding", his words "The textually visible rules solves a problem of a label from a binding reference hiding another binding", which directs the r83 fix lane): a bullet restating what is left of hiding (a reading, the manager's check), with default-export and export-list as the part-grain siblings of declared-labels.
 - 2026-12-01 (lane predfix141, review r141 C17): superseded spellings left by the respell, respelled (one-equals, parentheses-transparent, one-labelled-alternation, naming-pass, plus-quantifier-or-addition, index-by-kind): see the lane's census (predfix141_model.py CENSUS141); no answer moves.
+- 2026-12-03 (lane predfix152, review r152 A3; record "2026-12-03 OWNER RULING — one-kind-per-name: yes (a binding may not be made where a label of its name is set; in any scope a name has one kind)"): "what is left of hiding" restated: nothing (one-kind-per-name); until then, verbatim: "binding": what is left of hiding (a reading): a label written in the definition against a binding of the same name (`pcrec.label.hidden`, core/operators/statements), and a binding name a library adds under `{*} := sys.import(…)` (core/modules/all-symbols). At the part grain"
 
 ## parked/ideas/label-parameter — A condition with a label parameter
 slugs: 
@@ -1590,3 +1591,5 @@ readings:
 evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, R-5; record "2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options"): a new parked piece.
+- 2026-12-03 (lane predfix152, review r152 A3 (GEN-8); record "2026-12-03 MANAGER — review r152 (predfold1203): dispositions ruled; one-kind-per-name to ask"): widened to the named group (one-label-rule); until then, verbatim: "- Today a spread name is a binding in scope like any other, and setting a label of its name is a compile error (ruled, clash-spread-names)"
+
