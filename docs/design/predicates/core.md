@@ -2527,6 +2527,8 @@ needs: core/patterns/sequence core/filters/kinds
 by: core/principles/positions-own-rules
 see: lib/search/anchored
 - `/xxx${/foo/}yyy/` is `/xxx(?:foo)yyy/`; a quantifier after the hole applies to the whole inserted pattern.
+- A bare label in the hole is its pattern, `/${x}/` as `x` (ruled, bare-name-in-hole: lib/builtin/pattern, the line
+  "A bare label in a hole").
 - A point `::` in the inserted pattern acts only within it (point-scope, ruled), as in a called subroutine, not in
   `(?:X)` (the manager's reading of the group form; core/patterns/no-go-back).
 - An assertion at the inserted pattern's edge crosses the border and reads its neighbours' text; one that can
@@ -2726,7 +2728,8 @@ needs: core/values/reads core/values/one-type core/values/number-domain core/arr
   as at every hole (core/holes/flags; review's derivation from hole-flags, the manager's).
 - An UNSET read is the regex that matches nothing: an alternative beside it survives, an optional around it is
   skipped, text after it or arithmetic on it fails that path.
-- `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text.
+- `$y` in a hole reads the LABEL, as everywhere; PCRE's capture is `\k<y>` in rx text. A bare label `${x}` is its
+  pattern, not its text (ruled, bare-name-in-hole: lib/builtin/pattern).
 - A number's text is the canonical numeral; padding is the explicit `text.padded(…)` wrap.
 - In a loop the read is where the hole is written: after its group the current pass's, before it the previous.
 - The array form `${@y}` is not defined: written today it is a compile error.
@@ -3427,8 +3430,9 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label; in pattern position and on the value side of `:` a bare label with no
   binding of its name is `pattern(x)`, and with one the compile error (ruled, lib/builtin/pattern; the value side: bare-name-conditions). Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
-  binding of the same name, and for binding names on a library adding one under `{*} := sys.import(…)`
-  (core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
+  binding of the same name whose scope does not reach the label's setting, a hole's own binding its one case
+  today (set in the binding's scope, a `{*} := sys.import(…)` name included, it is the one-label-rule compile error;
+  core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
   a problem of a label from a binding reference hiding another binding").
 - A binding that mentions a match label is match-dependent: legal only where a pattern in it holds the label, an
   ordinary pattern binding (core/holes/bare-condition/bound-condition); otherwise it is pure (compile time).
@@ -3769,7 +3773,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.anchor.whole` | an explicit anchor that provably sits at the edge of a filter role's stretch, named where it is written (in a macro body: there, and the call that placed it) | anchor-warn-scope; core/filters/and |
 | `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |
 | `pcrec.label.numbered` | a label read by number on a pattern not written there (core/labels/numbers) | accepted |
-| `pcrec.label.hidden` | a label written in the definition against a binding of the same name; a binding name a library adds under `{*} := sys.import(…)` (a reading, core/operators/statements) | name resolution |
+| `pcrec.label.hidden` | a label written in the definition against a binding of the same name whose scope does not reach the label's setting, a hole's own binding; set where the binding is in scope (a name a library adds under `{*} := sys.import(…)` included) it is the compile error instead, one-label-rule (a reading, core/operators/statements) | name resolution |
 | `pcrec.match.never` | ONE warning for every piece known at compile time never to match, its cause in its text: an alternative of a narrowing site (an `&` operand, a `label:` set), an inserted edge that can never hold beside its neighbour, a literal whose count holes' every combination of values is illegal (it names the holes and values), a hole of zero values or all members removed (pattern, count, class, range end), a map search finding nothing, an arithmetic result that is nothing | the accepted list; known-nothing (its trigger met, the manager's call) |
 | `pcrec.dollar.filter` | the form `$x & S` | core/diagnostics/dollar-form |
 | `pcrec.hit.nullable` | a hit argument that can match empty | core/diagnostics/nullable-hit |
