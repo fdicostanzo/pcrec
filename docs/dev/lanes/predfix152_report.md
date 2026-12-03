@@ -8,7 +8,9 @@ scope a name has one kind)". Design documents only: nothing under src/ cli/ lib/
 
 ## STATE AT HANDOFF
 
-STATE: delivered. Last commit on lane/predfix152 is this report's commit (WIP commits cb01c7b8f, 75916818a, and the
+STATE: delivered.
+OWED: none
+Last commit on lane/predfix152 is this report's commit (WIP commits cb01c7b8f, 75916818a, and the
 filing commit before it). Rulings file docs/dev/lanes/predfix152_rulings.md: EMPTY at every checkpoint (launch, each
 commit, before the sabotage runs, before this report); last R-n applied: none. No box jobs, no suites; nothing owed.
 
