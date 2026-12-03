@@ -15305,3 +15305,17 @@ tags: parked/ideas/atomic
 His words, verbatim: "Log idea." Class: IDEA logged: the search-level "skip over X" rule of the entry before
 ("wherever X matches, step over it; never start a match inside X"; `skip_over(X, Y)` a placeholder), parked with the
 trigger "the first program that must find something except inside strings, comments or tags".
+
+### 2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)
+tags: core/patterns/no-go-back core/patterns/literals core/diagnostics/warnings
+Asked: does confined bind a `(*SKIP)` written inside rx text? `L := /"[^"]*"(*SKIP)(*FAIL)|\w+/` (libpcre2, no-auto-possess +
+no-start-optimize): alone WHOLE `hello` holds / SEARCHED `"hi" x` `x`@5 / FIND-ALL `say "hello world" now` [`say`, `now`];
+`L | "zz"` confined at L's edge: holds / `hi`@1 / [`say`, `hello`, `world`, `now`]; unconfined: holds / `x`@5 / [`say`,
+`now`]. Options: (a) PCRE's inside the literal, confined at its edge, plus a warning when such a literal is placed inside a
+larger program ("the skip in this literal stops at its edge"); (b) unconfined for rx text; (c) admitted only in a
+one-literal program. The manager's lean: (a). His words, verbatim: "rx-skip-scope: (a) Does this mean that :: is not
+backed by pattern but is something new?" Class: RULING (a), as asked; and a QUESTION answered by the manager: `::` is
+still PCRE's `(*SKIP)`; confined means each operand behaves as a PCRE subroutine call (the operand as a `(?(DEFINE)…)`
+group called with `(?&name)`), and every confined table in this record was run in exactly that PCRE spelling. What is
+ours is only WHERE the operand edges fall (the predicate's grouping decides them), not a new matching mechanism.
+For the next fold: the warning row; (c)'s narrower `(*FAIL)` note stays as the documents have it.

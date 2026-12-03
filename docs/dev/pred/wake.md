@@ -26,7 +26,7 @@ Ideas parked: absent-set (general form of an absent part), skip-over (a search-l
 
 ## Question queue (one per turn; /q)
 
-1. rx-skip-scope: does confined bind a `(*SKIP)` written inside rx text (`/"[^"]*"(*SKIP)(*FAIL)|\w+/` gives PCRE's
+1. (ANSWERED 2026-12-02: rx-skip-scope (a); fold the warning row at the next fold.)
    [`say`, `now`] alone, every word as a `|` operand)? predfix150's report lists the contradictions.
 2. bare-label-pattern (his proposal 3: a bare label in a binding position read as `pattern(label)`; paths already
    place the part, ruled 2026-11-28).
