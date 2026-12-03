@@ -28883,3 +28883,25 @@ Next
   TaskStop: a lane stopped mid-commit leaves its tree dirty; check `git status` before re-cutting).
 - Lookbehind stage 2: vlbbuild building; extract re-cut (vlbextract) and D27 author vlbd27 (650 checks, libpcre2
   oracle) delivered; R-2 merges the cells into the build.
+
+## 2026-12-02/03 (session 145 continued, overnight; owner lifted the evening hold)
+
+- Owner: zero-count-accept: width (a `{0}` section vanishes inside a lookbehind; beyond PCRE2; relayed to pred M-6);
+  no hold tonight; conditionals-followup ([CONDITIONALS] built on the predicate infrastructure once it is in place);
+  asked for pred process management -> lane predproc (pcrec-predicate-manager §1 step 0 heartbeat `7,37`, §4a,
+  `gestalt --owner pred`), landed 42b529911, relayed M-7; pred now runs it.
+- [GRAPH-FORM] U2 STAGE A LANDED 9d0d54698 (box axes 27,609 s green). U2b (forward checker product, dark): gfu2b
+  (subset) -> r153 (REV-EDGE: the reverse machine resolved lookbehind on the RIGHT edge, a design sentence; 15 FIX-NOW)
+  -> gfu2bfix (EDGE ACCEPT column; alloc red was one extra scope alloc, folded) -> r154 (checker-free builds +5.9%
+  instructions: ruled FIX-NOW) -> gfu2bfix2 (fast path chosen once per build, all rows within 1%; one accept compare)
+  -> r155 -> gfu2bfix3 (6 small). All box gates GREEN; cloud test GREEN; cloud mech queued. P-79 source origin:
+  on-demand replay row (r153 ORIGIN-LOST).
+- [VLOOKBEHIND] stage 2: reds triaged through vlbfix3 (stale pins), vlbfix4 (R-1 file-free-key GROUP I keys; R-2 D3
+  re-pin for the kit), vlbfix5 (S1969 via a reject row, S3780, S3707/S1455 re-anchored, S3711 runaway capped), vlbfix6
+  (K37 data string), vlbland (VARIANT_PINS re-pin pre-existing on main, S3711 bound in vlb_accept, DD-13 642). A trial
+  merge into main hit 17 conflicts (base 11153e36e, 343 behind): vlbmerge merged main in; r156 (light): both parents
+  kept, 0 answer findings. All box gates + cloud test/axes GREEN; cloud mech queued.
+- Pred: P-80..P-84 merged (folds, r148-r152, r157); reviews given through r157.
+- Lessons: a lane branch living many days needs main merged in BEFORE its landing gates (17 conflicts at the end);
+  idle notifications from finished agents repeat their hand-back (no action); cloud mech runs queue for hours behind
+  superseded fix-lane runs: cancel superseded cloud runs at each re-cut.
