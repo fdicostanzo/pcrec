@@ -15489,3 +15489,28 @@ manager's readings (to test at the next fold lane): (1) read left of `:`, the gr
 is bare-label-clash's compile error (unchanged); (3) a path through such a name (`date.year`, `date` both a group and
 the `pcrec.date` family) is a compile error naming the clash. NOT ruled: a warning, off by default, on a group named
 like a binding (offered as "maybe" in the lean; his "no" answered the question, not this).
+
+### 2026-12-03 OWNER DISCUSSION — named-group-binding-name: reservations (legality depends on the spelling of the label setting)
+tags: core/labels/paths/argument-default core/principles/meaning-not-spelling
+His words, verbatim: "named-group-binding-name: I admit I have reservations about this one. It means the behavior
+depends on how you spell the label setting". Class: DISCUSSION (a reservation on his own ruling of the same morning;
+not a reversal: the ruling "no" stands until he rules again). The manager's note: under the ruling, `(?<count>\d+)`
+and `[count = /\d+/]` set the same label, one legal and one a compile error under `{*} := pcrec`; asked again as
+one-label-rule.
+
+### 2026-12-03 OWNER RULING — one-label-rule: yes (a label may not share a binding's name in scope, however it is set; named-group-binding-name reversed)
+tags: core/labels/paths/argument-default core/modules/default-set core/diagnostics/errors core/principles/meaning-not-spelling
+Asked: should label-rhs-binding read "a label may not share a binding's name in scope, however the label is set",
+covering the named group `(?<x>…)` in rx text as well as the part label `[x = …]`? Example: under `{*} := pcrec`,
+`/(?<count>\d+) items/ & (count: <5)` (legal under named-group-binding-name: WHOLE `3 items` HOLDS, `12 items` FAILS /
+SEARCHED `12 items` `2 items`@1 / FIND-ALL `12 items, 3 items, 7 items` [`2 items`@1, `3 items`@10]) and
+`[count = /\d+/] .. " items" & (count: <5)` (a compile error) set the same label. Forces put: meaning-not-spelling;
+conservative-first (an error can be relaxed later, a legal form cannot be withdrawn); the pasted-PCRE cost bounded by
+named imports and the accepted `{*}` cost, relief parked as spread-names-yield. The manager's lean: yes (reversing his
+own lean of the morning). His words, verbatim: "one-label-rule: yes." Class: RULING. The rule: setting a label whose
+name is a binding in scope is a compile error whatever spelling sets it (`[x = …]`, `(?<x>…)`; the label-only group
+`(?<:x>…)` alike, the manager's reading); the example above is now a compile error in every mode; named-group-binding-name
+("no", 2026-12-03) is REVERSED. The manager's readings (to test at the next fold lane): (1) the compile error names
+the binding and offers a rename or naming the imports; (2) bare-label-clash keeps a case only where a label and a
+binding of one name meet without the label being set in that binding's scope (whether any such case remains is to be
+tested); (3) a name a later release adds can now break a `{*}` program through a named group too (the accepted cost).
