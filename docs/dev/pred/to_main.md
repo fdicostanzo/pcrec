@@ -1167,3 +1167,19 @@ Proposed skill edits (predicate_rounds.md), from r152's lessons:
   untagged pieces (r152 A2, A3: seven stale sites).
 - NAME KINDS: a reading that classifies a name kind is checked against every kind the documents distinguish under that
   name (marked/unmarked parameter, symbol, reference), each its own grid row (r152 A1).
+
+## P-84 (2026-12-03): done: no-shadowing, binding-names-own-group, label-paths folded; review r157 filed
+done: lane/pred-rev28 at fa1bd61f6 (lints green; chain head predfix157_model "10 checks, 0 failed"; mutation gate 47/48,
+Q2 named). Folded, owner RULINGS of 12-03: no-shadowing (no name in scope is reused; naming-pass (5) reversed; 47
+printed `date` renamed `ymd`, no answer moved); binding-names-own-group (error); label-paths (a label is in scope by its
+full path). Review r157 filed (docs/dev/reviews/2026-12-03-r157-predfold1203b.md, INDEX line). Lanes predfold1203b,
+predfix157 merged and stopped, round dir crit-predfold1203b: yours to prune. PLANNED next (manager): A8, a declared
+name-clash table + a relaxation record.
+Proposed skill edits (predicate_rounds.md), from r157's lessons:
+- EXEMPTIONS FOLLOW NEW RULES: when a fold adds a rule beside older rules with stated exemptions, the ruling and grid
+  lenses check each exemption names the NEW rule too (r157 A1: ~20 printed lines at risk).
+- FOLD CENSUS COVERS STATE CLAIMS AND DETAILS PROGRAMS: grep `rulings:` lines for state words about the reversed text
+  ("stays as written", "pending", "asked as") and rename program text in details readings and parked restated rules
+  (r157 A6).
+- A GRID'S VERDICTS ARE DATA: pin a NAMEGRID cell table and its count, tie each verdict to its sentence, never cite such
+  a grid as SUPPORT for a reading; a round's mutation driver is the fix lane's acceptance gate (r157 A10).

@@ -1731,3 +1731,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 - 2026-12-03 10:15 r157 from main; coordinator crit-predfold1203b (opus) launched on fe46abdd4.
 - 2026-12-03 10:36 r157 draft ruled (dispositions in scratch; record 05e78dac4); predfix157 (opus) launched; coordinator stopped; label-paths asked.
 - 2026-12-03 label-paths: agree with lean, recorded (0145c22fb); sent to predfix157 as R-1.
+- 2026-12-03 predfix157 accepted (model 10/0 re-run; lints green), merged fa1bd61f6 (ff), stopped. P-84 to main.
