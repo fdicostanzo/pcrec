@@ -6,6 +6,9 @@
 #
 # [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored: the parse hook's settle arm is gone; every lookbehind
 # is settled at the end of its judging walk (lj_walk's JF_LOOK arm).
+# DEFERRED TIMING (r156 F4, vlbtidy): the plant acts at BOTH timings of the walk, but
+# the witness file lookbehind_variable_witness.rxt holds only parse-timing cases, so the
+# deferred timing has NO witness here. A deferred witness is owed if the deferred timing's branch order is to be pinned.
 SAB_ID="S1987-lb-longest-branch-first"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
