@@ -937,7 +937,7 @@ see: core/labels/export core/labels/export/arguments core/labels/paths/shorthand
 - His second sentence: the sender keeps it in by an underscore label, `[_a = A]`, private as any underscore label
   (core/labels/export statement 6).
 - In the sender's own text `A.h`, `a.h` read the spot; a path that names the call's label passes the place's gate
-  and reads on by the body's name: `pub.p.h` for `[pub = B([A = A])]` (core/labels/paths/shorthand-outside),
+  and reads on by the body's name: `pub.p.h` for `[pub = B(A)]` (core/labels/paths/shorthand-outside),
   `c.p.h`, `B.p.h` (argument-level-names, run).
 - A label above the call's label, `k.a.h` over `[k = [c = B([a = A])]]`: `k` is the upper label, `c` the call's
   gate; the path does not enter the call and reads the sender's `a` (label-above-call, the manager's reading, run:
@@ -1253,7 +1253,7 @@ see: core/labels/rule/kinds core/labels/backreferences core/labels/export/flat-r
   | the form | his word | exported to the bindings that use it | the local name |
   |---|---|---|---|
   | `[a = A]` | public | A's exported labels, `pub.a.h` (statement 3) | `a.h` (statement 2) |
-  | `[=A]`, read `[A = A]` | public, under its own name (a reading; contradicted pending label-rhs-binding) | A's exported labels, `pub.A.h` | `A.h` |
+  | `[=A]`, the placed binding A under its own name, no label set | public, under its own name (a reading; label-rhs-binding) | A's exported labels, `pub.A.h` | `A.h` |
   | `[_a = A]` | protected | none (statement 6) | `_a.h` (statement 6) |
   | `A` alone | protected, "with different access locally" | none (statement 3) | `A.h` (statement 2) |
   | `[_ = A]` | private | none (statement 7) | none, "not accessible locally to the binding" (statement 7) |
@@ -1450,9 +1450,9 @@ A part label `[x = A]` names part A; `x.h` is the label h as part A exports it, 
 needs: core/labels/flow core/labels/export
 - `[x = A]` makes a label and no capture: "setting labels is just the label using the group-label-not-capture
   syntax"; a named group in pattern text is a label and also a capture (core/labels/labels-vs-captures).
-- His `[=year]` is read as `[year = year]`, the part label named for the binding it holds (a reading; a
+- His `[=year]` is the placed binding `year` under its own name, no label set (a reading of label-rhs-binding; a
   placeholder spelling, core/spellings/placeholders); it is the short way to export a part under its own name
-  (`pub := [=A] .. "!"` gives `pub.A.h`; a reading, run as `[A = A]`; contradicted pending label-rhs-binding).
+  (`pub := [=A] .. "!"` gives `pub.A.h`; a reading, its answers those of the run as `[A = A]` before label-rhs-binding).
 - `x.h` is read under the one label rule inside A (a branching inside A resets `x.h`) (a reading).
 - A reference is ambiguous when the last mention of the name among the patterns it can see is not unique; the two
   sides of `&` are not ordered, across the sequence operator the later part's is the last (a reading).
@@ -1620,26 +1620,24 @@ The caller reads the labels of an argument's binding through its name (`A.d` in 
 needs: core/labels/paths/closed-argument core/labels/export core/principles/label-names-spot
 see: core/labels/paths/call-prefix core/labels/paths/two-sources core/holes/bare-condition/nested-scope lib/convention/argument-labels core/labels/rule/kinds
 - His words: "shorthand-is-callers: yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.", on: "The shorthand label is the caller's own: `B(A)` read through `A.d` means `B([A = A])`, whatever B's body does with the spot. Condition 4 counts only labels made in the text that writes the shorthand." The four conditions: core/labels/rule line 3 ("binding-as-label: yes").
-- The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Written out, `B(A)` is `B([A = A])` for every body, for the read through `A.d` (his sentence; the lines "Written out" and "Alone first, written out").
+- The shorthand label is on the spot where the body places the template, as a written one would be (core/principles/label-names-spot). Ruled (label-rhs-binding): the shorthand reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is no longer its meaning and is a compile error, a label set to the name of a binding in scope (it says "write B(A): the placed binding is read as A"; the line "Written out").
 - Placed twice, or alone and labelled, the caller's shorthand label is set at every spot, each a setting counted where set (core/labels/paths/binding-prefix), read by the last placement (core/labels/flow) (the manager's reading; the lines "Both uses" and "Alone first"); never placed, the never-pass warning (a reading, not run).
-- The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label both are refused now, the written one by the place (the line "From outside"); written out, `[pub = B([A = A])]`, the label `A` is the caller's own name of the place's level: through the call's label `pub.p.h` reads it, by the body's name (the line "From outside, written out"; core/labels/rule/caller-label; core/labels/rule/gates, a level and its names).
+- The shorthand label is protected, as statement 2's implicit label is (core/labels/export): it adds no export the caller did not write, so the expansion is the same READ, not the same export (his ruling, shorthand-outside: core/labels/paths/shorthand-outside); through the call's label it is refused (the line "From outside"); through the call's label the body's own name reads the place, `pub.p.h`, and the shorthand adds no level (the lines "From outside, the body's path" and "From outside, both names"; core/labels/rule/caller-label; core/labels/rule/gates, a level and its names).
 - Condition 1: the binding placed more than once, counted where set (core/labels/paths/binding-prefix), read by the last placement (core/labels/flow). Condition 4 counts the caller's own labels: the caller's own `B([a = A])` makes `A.d` a compile error (the line "The caller's label, then the binding's name" of core/labels/ownership).
 - His example 1, `C := B(A) & (A.d: <100)`, B(x) := `/${x}xx/`, is legal (core/holes/bare-condition/nested-scope).
 - A label the caller writes in its own text inside the argument is the caller's own (argument-label, ruled: core/labels/export/arguments): `B([a = A]) & (a.d: …)` is legal (the line "A label written on the argument").
 - Readings of it (the manager's, each run): (c) a condition INSIDE the argument beside its own group travels with the template (`occurrences(/(?<n>\d+)/ & (n: <100))`, lib/search/occurrences); (d) a label the body writes on the spot names the place's gate: `B.dd.d` reads the argument's `d` by that gate, `A.d` by the caller's shorthand (core/labels/rule/argument-place).
 - A binding used alone in a definition IS placed: its name stands for its spot there (core/labels/paths/binding-prefix).
 - To read a placement other than the last, label the uses (core/labels/paths/binding-prefix).
-- Pending label-rhs-binding: by the letter of bare-label-clash and own-name recursion (lib/builtin/pattern), the written-out `[A = A]` is both the clash and recursion; the lines written out with it keep their answers, each marked.
+- With no label ever set to a binding's name, the clash rule (bare-label-clash, lib/builtin/pattern) keeps only names that enter scope from outside the definition (the manager's reading); the names `{*}` spreads are bindings (clash-spread-names, core/modules/default-set), so a label set to one is this error too. Own-name recursion is unchanged where no binding of the name exists (the manager's reading).
 Used twice in the caller's text, the last placement: WHOLE `7xx3` HOLDS, `3xx7` FAILS / SEARCHED `3xx7 7xx3` `7xx3`@5 / FIND-ALL `7xx3 3xx7 9xx1` [`7xx3`@0, `9xx1`@10] (`B(A) .. A & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`)
 The caller's read through the shorthand: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B(A) & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`)
-Written out: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`B([A = A]) & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`) (contradicted pending label-rhs-binding)
+Written out: modes: a compile error (`B([A = A]) & (A.d: <5)`, A := `/(?<d>\d)/`, B(x) := `/${x}xx/`: a label set to `A`, the name of a binding in scope (label-rhs-binding): "write B(A): the placed binding is read as A")
 Both uses: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8] (`B(A) & (A.d: <5)`, B(x) := `/${[p = x]}-${x}/`, A := `/(?<d>\d)/`)
 Alone first: WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8] (`B(A) & (A.d: <5)`, B(x) := `/${x}-${[p = x]}/`, A := `/(?<d>\d)/`): the last mention, the labelled spot
-Alone first, written out: WHOLE `3-7` FAILS, `7-3` HOLDS / SEARCHED `7-3 3-7` `7-3`@0 / FIND-ALL `7-3 3-7 1-2 9-9` [`7-3`@0, `1-2`@8] (`B([A = A]) & (A.d: <5)`, B(x) := `/${x}-${[p = x]}/`, A := `/(?<d>\d)/`) (contradicted pending label-rhs-binding)
 From outside: modes: a compile error (`[pub = B(A)] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: the shorthand label is protected: it adds no export (core/labels/paths/shorthand-outside)).
-From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.A.h`: no label `A` is reached from `pub`: through the call the place's level is named `p` (core/labels/rule/gates, a level and its names): write `pub.p.h`) (contradicted pending label-rhs-binding)
-From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`) (contradicted pending label-rhs-binding)
-From outside, written out, both names: modes: a compile error (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the caller's `A` adds no level (core/labels/rule/gates, a level and its names): write `pub.p.h`) (contradicted pending label-rhs-binding)
+From outside, the body's path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B(A)] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`)
+From outside, both names: modes: a compile error (`[pub = B(A)] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the shorthand adds no level (core/labels/rule/gates, a level and its names): write `pub.p.h`)
 A label written on the argument: WHOLE `42xx` HOLDS, `100xx` FAILS, `042xx` FAILS / SEARCHED `x100xx 42xx` `0xx`@3 / FIND-ALL `100xx 42xx 7xx 300xx` [`0xx`@2, `42xx`@6, `7xx`@11, `0xx`@17] (`B([a = A]) & (a.d: <100)`, A := `[d = rx.digits]`, B(x) := `/${x}xx/`)
 Through a part label in the body: WHOLE `42xx` HOLDS, `100xx` FAILS, `042xx` FAILS / SEARCHED `x100xx 42xx` `0xx`@3 / FIND-ALL `100xx 42xx 7xx 300xx` [`0xx`@2, `42xx`@6, `7xx`@11, `0xx`@17] (`B(A) & (B.dd.d: <100)`, A := `[d = rx.digits]`, B(x) := `/${[dd = x]}xx/`)
 
@@ -1649,18 +1647,16 @@ needs: core/labels/paths/argument-default
 see: core/labels/rule/kinds
 - His words: "shorthand-outside: error. Agree."; the lean as put: "An implicit name, whether from a part used
   alone or from an argument passed by name, behaves one way: named inside, invisible outside."
-- Written out, `[pub = B([A = A])]`, the label `A` is the caller's own text, written as the whole argument: it
-  is the caller's name of the place's level (core/labels/rule/gates, a level and its names); through the call's label `pub` the path
-  passes the place's gate `p`, `pub.p.h`, like `Y.c.p.h` (core/labels/rule/caller-label; the second and third lines).
+- Through the call's label `pub` the path passes the place's gate `p`, `pub.p.h`, like `Y.c.p.h`, and the shorthand
+  adds no level (core/labels/rule/caller-label; core/labels/rule/gates, a level and its names; the second and third lines). The
+  written-out `[pub = B([A = A])]` is a compile error (ruled, label-rhs-binding: core/labels/paths/argument-default).
 - The two part from a binding that uses the caller: the written label is exported with its exports, `X.A.h`
   (core/labels/rule/caller-label), the shorthand is not (the last two lines). The not-taken
   candidate is in the details entry.
 From outside: modes: a compile error (`[pub = B(A)] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: the shorthand label is protected: it adds no export).
-From outside, written out, through the call's label: modes: a compile error (`[pub = B([A = A])] & (pub.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.A.h`: no label `A` is reached from `pub`: through the call the place's level is named `p` (core/labels/rule/gates, a level and its names): write `pub.p.h`) (contradicted pending label-rhs-binding)
-From outside, written out, the full path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B([A = A])] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`) (contradicted pending label-rhs-binding)
-From outside, written out, both names: modes: a compile error (`[pub = B([A = A])] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the caller's `A` adds no level (core/labels/rule/gates, a level and its names): write `pub.p.h`) (contradicted pending label-rhs-binding)
-From a binding
- that uses the caller, written out: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B([A = A])] .. "!"`) (contradicted pending label-rhs-binding)
+From outside, the body's path: WHOLE `3xx` HOLDS, `7xx` FAILS / SEARCHED `7xx 3xx` `3xx`@4 / FIND-ALL `3xx 7xx 4xx` [`3xx`@0, `4xx`@8] (`[pub = B(A)] & (pub.p.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`)
+From outside, both names: modes: a compile error (`[pub = B(A)] & (pub.p.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`: `pub.p.A.h`: no label `A` is reached from `pub.p`: the shorthand adds no level (core/labels/rule/gates, a level and its names): write `pub.p.h`)
+From a binding that uses the caller, written out: WHOLE `3xx!` HOLDS, `7xx!` FAILS / SEARCHED `7xx! 3xx!` `3xx!`@5 / FIND-ALL `3xx! 7xx! 4xx!` [`3xx!`@0, `4xx!`@10] (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B([A = A])] .. "!"`) (a compile error under label-rhs-binding; no shorthand spelling keeps these answers: held for the manager)
 From a binding that uses the caller, the shorthand: modes: a compile error (`X & (X.A.h: <5)`, A := `/(?<h>\d)/`, B(x) := `/${[p = x]}xx/`, X := `[pub = B(A)] .. "!"`: the shorthand label is protected: it adds no export)
 
 ### A name with two sources   [core/labels/paths/two-sources]   ruled 2026-11-27
@@ -3584,7 +3580,7 @@ see: core/operators/statements lib/builtin/eval
   `pcrec.label.hidden` only where its own case applies, a label hidden (the manager's reading). In pattern position
   a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope, one this line brings included (ruled, clash-spread-names), is the
   compile error naming `pattern(x)` or a rename (ruled, bare-label-clash: lib/builtin/pattern).
-- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is a compile error (`[range = …]` under `{*} := pcrec`), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
+- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error (`[range = …]` under `{*} := pcrec`), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
@@ -3726,7 +3722,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position or on the value side of `:` both a label written in the definition (a part label or a named group; the manager's reading) and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position or on the value side of `:` both a label written in the definition (a part label or a named group; the manager's reading) and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a label set to the name of a binding in scope, `B([A = A])` (it says "write B(A): the placed binding is read as A"; ruled, label-rhs-binding); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/paths/argument-default, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3827,7 +3823,7 @@ The table names each thing spelled and where its meaning is; a spelling the owne
 | the SORT (`sort`, `unique`, ruled: one name per operation) and its shorthand for longest first (`longest_first(X)`) | lib/structural/sort |
 | the ARRAY FORM of a read `@x` (ruled: `@` only the array read), under a part label (`@r.a`), its index `@h[k]` (ruled), a group's `@1` | core/labels/labels-vs-captures, core/values/reads |
 | the CARRIED-CAPTURE form where a `$` reads ("even if ugly") | core/values/reads |
-| a part's LABEL PATH (`aa.h`); the private `_` prefix; `[_ = A]`; the part label named for its binding (his `[=year]`, read as `[year = year]`) | core/labels/paths, core/labels/export |
+| a part's LABEL PATH (`aa.h`); the private `_` prefix; `[_ = A]`; the part label named for its binding (his `[=year]`, the placed binding under its own name, no label set) | core/labels/paths, core/labels/export |
 | the CONDITIONAL (`when(A, B, else := C)`), its argument shape, a `when` operator, the comma-free keyword form | lib/control/when |
 | the NOT `!X`, the COMPLEMENT `~X`, the LOOKAHEAD `^A`, `!^A` (ruled: no `peek`); the GROUP QUESTION's `@d` and `every`; the BRACE COUNTS and `_` (ruled) | core/filters/family, core/patterns/lookaround/ahead, lib/counting/some, lib/counting/every, core/patterns/quantifiers/braces |
 | the MAP literal `{a = A}` (ruled: `{}` the one constructor), `m.a`, `m[key]`; the STRING delimiters, the seven escapes of string-literals line 3, the reserved triple quote | core/modules/map, core/modules/map/access, core/patterns/strings |

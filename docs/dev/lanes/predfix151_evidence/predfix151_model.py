@@ -4,20 +4,22 @@ r"""predfix151_model.py -- lane predfix151's evidence, the NEW CHAIN HEAD (succe
 Cut 36aeb4c3a (lane/pred-rev28). Premise (verified at the cut): pred_doc_lint "failed 0"; predfold1202h_model
 "12 checks, 0 failed". The work: review r151's ruled dispositions (F1-F12), the "placement" vocabulary, the filed
 review, and the rulings-file items R-1 (bare-name-conditions RULED), R-2 (`?:` on `$h`), R-3 (optional-on-always-set
-RULED). Edits: fold.py, details_fold.py, rulings_fold.py, rulings_fold2.py (each run once, in order). The record range
-is PINNED: from TD (bare-name-conditions DISCUSSION) through END = RR (optional-on-always-set RULING), never the
-record's tail.
+RULED), R-5/R-6 (clash-spread-names RULED; renames), R-7 (strict-spelling RULED), R-4 (label-rhs-binding RULED;
+folded last). Edits: fold.py, details_fold.py, rulings_fold.py .. rulings_fold5.py (each run once, in order). The
+record range is PINNED: from TD (bare-name-conditions DISCUSSION) through END = RT (strict-spelling RULING), never
+the record's tail.
 
 Checks (one plant per check, PREDFIX151_SABOTAGE=sN; document plants alter the documents' text in memory):
   SUCC151       predfold1202h_model.py re-run; every FAIL line and its last line declared by their own text in
                 predfix151_succ_decl.tsv with a reason, none declared but unseen; the tracked tree unchanged.
                                                            plant s1: an undeclared FAIL line
-  F1_151        F1: the nine written-out `[A = A]` lines marked "contradicted pending label-rhs-binding", each
-                otherwise byte-equal to its line at the cut (answers kept); the bullet, `[=year]`, the table row,
-                the clash bullet's pending clause.           plant s2 (document): one mark removed
+  F1_151        F1 then R-4 (label-rhs-binding RULED): of the nine written-out `[A = A]` lines at the cut, one is now
+                the compile error, three dropped (each equal to an existing shorthand line), four respelled `B(A)`
+                with the cut's answers (re-run), one held (no respelling keeps its answers); the shorthand lines
+                re-run; the statements; no "pending label-rhs-binding" left.  plant s2 (document): a mark put back
   F2_151        F2: "a label of the definition" gone from the base files; "a label written in the definition (a part
                 label or a named group" at the five sites.   plant s3 (document): one site reverted
-  F3_151        F3: default-set's clause marked a reading pending clash-spread-names; all-symbols' sentence; the
+  F3_151        F3, then R-5: default-set's clause marked ruled (clash-spread-names); all-symbols' sentence; the
                 slug and the reading in the details.         plant s4 (document): the mark removed
   CALL151       F4: what a bare label shares with PCRE's call and where it differs, stated; PCRE's runs (libpcre2,
                 both option sets) equal to the details' printed answers.   plant s5 (document): `ab` FAILS -> HOLDS
@@ -52,9 +54,9 @@ Checks (one plant per check, PREDFIX151_SABOTAGE=sN; document plants alter the d
                 the warnings row and its three sites.        plant s16 (document): the warnings row reverted
   REVIEW151     the filed review: the draft body, "Dispositions RULED" quoting r151_dispositions.md whole, the critic
                 files, the INDEX line.                       plant s17 (document): the F10 quote line dropped
-  HELD151       NOT RULED phrases unchanged vs the cut; the asks pending, never ruled (label-rhs-binding,
-                clash-spread-names; bare-name-in-hole, binding-own-name to ask later); `(*COMMIT)`, `(*PRUNE)`,
-                `(*THEN)` only parked or refused.             plant s18 (document): "Ruled (label-rhs-binding" written in
+  HELD151       NOT RULED phrases unchanged vs the cut; no pending mark for a ruled ask; never ruled:
+                bare-name-in-hole, binding-own-name to ask later); `(*COMMIT)`, `(*PRUNE)`,
+                `(*THEN)` only parked or refused.             plant s18 (document): "Ruled (bare-name-in-hole" written in
   SPREAD151     R-5 clash-spread-names, R-7 strict-spelling stated; R-6: no printed program or example sets a label named
                 like a spread name unless the line is about the error; the renamed lines equal the cut's renamed.
                                                            plant s20 (document): `[hits =` written back
@@ -92,7 +94,7 @@ LRB = '2026-12-02 OWNER RULING — label-rhs-binding: a label may not be SET to 
 RS = '2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options'
 RT = '2026-12-02 OWNER RULING — strict-spelling: yes (strict = warnings made errors)'
 END = RT
-NOT_FOLDED = {LRB: 'in range, NOT FOLDED: no R-n for it reached this lane (asked of the manager); F1 stays pending'}
+NOT_FOLDED = {}
 WORDS = {TD: ['bare name-conditions. please provide a table of label contexts. when is it what using your leans. my read: a bare label is a placement now only in a condition left of :.',
               'your understanding of "placement" is different than mine. placement to me is the group as labeled in the place it is set. your table reads it as the pattern'],
          RB: ['bare name conditions: agree with your table. please provide an example that illustrates the difference between (x: ...) and ($x: ...)'],
@@ -222,25 +224,73 @@ def succ():
 
 # ---------- F1_151 ----------
 MARK = ' (contradicted pending label-rhs-binding)'
+HOLDMARK = ' (a compile error under label-rhs-binding; no shorthand spelling keeps these answers: held for the manager)'
+# the cut's nine written-out lines, by their names, and what R-4 made of each
+F1FATE = (('core/labels/paths/argument-default', 'Written out', 'error', None),
+          ('core/labels/paths/argument-default', 'Alone first, written out', 'dropped', 'Alone first'),
+          ('core/labels/paths/argument-default', "From outside, written out, through the call's label", 'dropped', 'From outside'),
+          ('core/labels/paths/argument-default', 'From outside, written out, the full path', 'respelled', "From outside, the body's path"),
+          ('core/labels/paths/argument-default', 'From outside, written out, both names', 'respelled', 'From outside, both names'),
+          ('core/labels/paths/shorthand-outside', "From outside, written out, through the call's label", 'dropped', 'From outside'),
+          ('core/labels/paths/shorthand-outside', 'From outside, written out, the full path', 'respelled', "From outside, the body's path"),
+          ('core/labels/paths/shorthand-outside', 'From outside, written out, both names', 'respelled', 'From outside, both names'),
+          ('core/labels/paths/shorthand-outside', 'From a binding\n that uses the caller, written out', 'held', 'From a binding that uses the caller, written out'))
+def line0(pc, name):  # the line of that name, or None
+    ls = [l for l in pc.split('\n') if l.startswith(name + ':')]; return ls[0] if len(ls) == 1 else None
+def rest(l):  # a line after its name
+    return l[l.index(':') + 1:]
 def f1():
     core, lib = NOW['core'], NOW['library']
-    if sab('s2'): core = core.replace('`/${[p = x]}xx/`)' + MARK, '`/${[p = x]}xx/`)', 1)
-    bad, marked = [], []
-    old_lines = set(OLD['core'].split('\n'))
-    for tag in ('core/labels/paths/argument-default', 'core/labels/paths/shorthand-outside'):
-        for l in piece(core, tag).split('\n'):
-            if '[A = A]' in l and (' WHOLE ' in l or ': modes: ' in l) and not l.startswith('- '):
-                if not l.endswith(MARK): bad.append('unmarked: ' + l[:70]); continue
-                if l[:-len(MARK)] not in old_lines: bad.append('changed beyond the mark: ' + l[:70]); continue
-                marked.append(l)
-    if len(marked) != 9: bad.append('%d lines marked, expected 9' % len(marked))
+    if sab('s2'): core = core.replace("(`[pub = B(A)] & (pub.p.h: <5)`, A := `/(?<h>\\d)/`, B(x) := `/${[p = x]}xx/`)", "(`[pub = B(A)] & (pub.p.h: <5)`, A := `/(?<h>\\d)/`, B(x) := `/${[p = x]}xx/`)" + MARK, 1)
+    bad, fate = [], {}
+    lt5 = lambda g: (lambda m: int(m.group(g)) < 5)
+    for tag, name, what, now_name in F1FATE:
+        o = line0(piece(OLD['core'], tag), name)
+        if name.startswith('From a binding\n'): o = [l for l in piece(OLD['core'], tag).split('\n') if l.startswith(' that uses the caller, written out')][0]
+        if not o or o.endswith(MARK) or '[A = A]' not in o: bad.append('cut line %s/%s not a written-out line' % (tag[-16:], name[:30])); continue
+        o = o + MARK  # the cut's line as this lane first marked it (F1); the comparisons below strip the mark
+        pc = piece(core, tag)
+        if MARK in pc: bad.append('%s: a pending mark left' % tag)
+        n = line0(pc, now_name) if now_name else None
+        if what == 'error':
+            n = line0(pc, name)
+            if not (n and ': modes: a compile error (`B([A = A]) & (A.d: <5)`' in n and '(label-rhs-binding): "write B(A): the placed binding is read as A"' in n): bad.append('the error line')
+        elif what == 'dropped':
+            if line0(pc, name): bad.append('%s: "%s" still printed' % (tag[-16:], name))
+            elif not n or prog_of(n) != prog_of(o).replace('B([A = A])', 'B(A)'): bad.append('%s: "%s" has no shorthand twin' % (tag[-16:], name))
+            elif (claims(n) if ' WHOLE ' in n else 'error') != (claims(o) if ' WHOLE ' in o else 'error') or (' WHOLE ' not in n and ': modes: a compile error' not in n): bad.append('%s: "%s": its twin answers otherwise' % (tag[-16:], name))
+        elif what == 'respelled':
+            want = rest(o[:-len(MARK)]).replace('B([A = A])', 'B(A)').replace("the caller's `A` adds no level", 'the shorthand adds no level')
+            if not n or rest(n) != want: bad.append('%s: "%s" not the cut line respelled' % (tag[-16:], now_name))
+        elif what == 'held':
+            if not n or rest(n) != rest(o[:-len(MARK)]) + HOLDMARK: bad.append('the held line')
+        fate[what] = fate.get(what, 0) + 1
+    # re-runs: the respelled path line and the shorthand lines R-4's reading (1) rests on
+    runs = ((('core/labels/paths/argument-default', "From outside, the body's path"), CondRx(r'(?P<h>\d)xx', lt5('h'))),
+            (('core/labels/paths/shorthand-outside', "From outside, the body's path"), CondRx(r'(?P<h>\d)xx', lt5('h'))),
+            (('core/labels/paths/argument-default', "The caller's read through the shorthand"), CondRx(r'(?P<d>\d)xx', lt5('d'))),
+            (('core/labels/paths/argument-default', 'Alone first'), CondRx(r'(?P<d0>\d)-(?P<d>\d)', lt5('d'))),
+            (('core/labels/paths/shorthand-outside', 'From a binding that uses the caller, written out'), CondRx(r'(?P<h>\d)xx!', lt5('h'))))
+    nrun = 0
+    for (tag, name), rx in runs:
+        l = line0(piece(core, tag), name)
+        if not l: bad.append('no line ' + name); continue
+        got, want = run_line(rx, l)
+        if got != want: bad.append('%s: run %s, printed %s' % (name, got, want))
+        nrun += 1
     C, Lb = norm(core), norm(lib)
-    for s in ('- Pending label-rhs-binding: by the letter of bare-label-clash and own-name recursion (lib/builtin/pattern), the written-out `[A = A]` is both the clash and recursion; the lines written out with it keep their answers, each marked.',
-              '(`pub := [=A] .. "!"` gives `pub.A.h`; a reading, run as `[A = A]`; contradicted pending label-rhs-binding).',
-              '| `[=A]`, read `[A = A]` | public, under its own name (a reading; contradicted pending label-rhs-binding) |'):
+    for s in ('Ruled (label-rhs-binding): the shorthand reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is no longer its meaning and is a compile error',
+              'the clash rule (bare-label-clash, lib/builtin/pattern) keeps only names that enter scope from outside the definition (the manager\'s reading)',
+              'Own-name recursion is unchanged where no binding of the name exists (the manager\'s reading).',
+              '| `[=A]`, the placed binding A under its own name, no label set |',
+              'His `[=year]` is the placed binding `year` under its own name, no label set',
+              'a label set to the name of a binding in scope, `B([A = A])` (it says "write B(A): the placed binding is read as A"; ruled, label-rhs-binding)',
+              '`pub.p.h` for `[pub = B(A)]`'):
         if norm(s) not in C: bad.append('core lacks: ' + s[:60])
-    if 'Whether it reaches the right-hand side of a label slot, the written-out shorthand `[A = A]` (core/labels/paths/argument-default), is pending label-rhs-binding.' not in Lb: bad.append('the clash bullet lacks the pending clause')
-    check('F1_151', not bad, '9 written-out `[A = A]` lines marked "contradicted pending label-rhs-binding", each byte-equal to its line at the cut otherwise (answers kept); the bullet, `[=year]`, the table row and the clash bullet marked' if not bad else str(bad))
+    if 'A label SET to the name of a binding in scope (`[A = A]`) is a compile error before any clash (ruled, label-rhs-binding' not in Lb: bad.append('lib/builtin/pattern\'s clash bullet')
+    left = [l for l in core.split('\n') if '[A = A]' in l and (' WHOLE ' in l or ': modes: ' in l) and not l.startswith('- ') and HOLDMARK not in l and 'a compile error (`B([A = A])' not in l]
+    if left: bad.append('%d printed lines still use `[A = A]` unexplained' % len(left))
+    check('F1_151', not bad, 'R-4: the nine written-out lines of the cut: %s; %d lines re-run equal (the two respelled path lines, the shorthand and "Alone first", the held line\'s own answers); every statement of the four readings; no pending mark left' % (', '.join('%s %d' % kv for kv in sorted(fate.items())), nrun) if not bad else str(bad))
 
 # ---------- F2_151 ----------
 NEWPH = 'a label written in the definition (a part label or a named group'
@@ -490,7 +540,7 @@ def cites():
     now = dict(NOW)
     if sab('s13'): now['core_details'] = now['core_details'].replace('(record: "%s")' % RB, '(record: "x")', 1)
     bad, n = [], 0
-    WORDS[RS] = [his_words(RS)]
+    WORDS[RS] = [his_words(RS)]; WORDS[LRB] = [his_words(LRB)]
     rng = rec_range()
     if rng != [TD, TM, RB, RQ, RA, RR, LRB, RS, RT]: bad.append('range is %s' % rng)
     for t in rng:
@@ -512,7 +562,7 @@ def cites():
             n += 1
     for tag, s in (('lib/builtin/pattern', 'label-rhs-binding'), ('core/modules/default-set', 'clash-spread-names'), ('core/conditions/form', 'bare-name-conditions'), ('core/conditions/defaults', 'optional-on-always-set'), ('core/modules/default-set', 'strict-spelling')):
         if not re.search(r'^slugs: .*\b%s\b' % s, entry(det_of(tag, now), tag), re.M): bad.append('slug %s missing at %s' % (s, tag))
-    check('CITES151', not bad, '%d record entries in range (%s .. %s, END pinned at strict-spelling, extended by R-1..R-7) cited at all %d tags of the %d folded, his words verbatim; label-rhs-binding in range and NOT FOLDED (no R-n), declared; the 5 slugs placed' % (len(rng), rng[0][:40], rng[-1][:45], n, len(rng) - len(NOT_FOLDED)) if not bad else str(bad))
+    check('CITES151', not bad, '%d record entries in range (%s .. %s, END pinned at strict-spelling, extended by R-1..R-7) cited at all %d tags of the %d folded, his words verbatim; the 5 slugs placed' % (len(rng), rng[0][:40], rng[-1][:45], n, len(rng) - len(NOT_FOLDED)) if not bad else str(bad))
 
 # ---------- NAMEGRID151 ----------
 VAL_P = '/(?<h>\\d)(?<s>[5-9])/ & (h: s)'
@@ -647,22 +697,21 @@ def review():
 HELD = ('tuple-parts', 'zero-bound-alone', 'restriction-limit-spelling', 'explicit default is written inside a computed value')
 def held():
     base = {n: NOW[n] for n in BASE}
-    if sab('s18'): base['library'] = base['library'] + '\n- Ruled (label-rhs-binding): x\n'
+    if sab('s18'): base['library'] = base['library'] + '\n- Ruled (bare-name-in-hole): x\n'
     bad = []
     for h in HELD:
         a = sum(OLD[n].count(h) for n in BASE); b = sum(t.count(h) for t in base.values())
         if a != b: bad.append((h, a, b))
     B = ' '.join(norm(t) for t in base.values())
-    for s in ('label-rhs-binding', 'bare-name-in-hole', 'binding-own-name'):
+    for s in ('bare-name-in-hole', 'binding-own-name'):
         if re.search(r'(?i)ruled[^.;]{0,3}\(?' + s, B) or ('Ruled (%s' % s) in B: bad.append(s + ' written as ruled')
-    for s, k in (('pending label-rhs-binding', 4),):
-        if B.count(s) < k: bad.append('%s: %d, at least %d' % (s, B.count(s), k))
+    if 'pending label-rhs-binding' in B or 'pending clash-spread-names' in B: bad.append('a pending mark left for a ruled ask')
     if 'binding-own-name, to ask when recursion\'s meaning is built' not in B: bad.append('binding-own-name not marked to ask')
     for v in ('(*COMMIT)', '(*PRUNE)', '(*THEN)'):
         for t in base.values():
             for m in re.finditer(re.escape(v), t):
                 if not re.search(r'parked|refused', t[m.start():m.start() + 160]): bad.append(v + ' not parked')
-    check('HELD151', not bad, 'NOT RULED phrases unchanged in the base files; label-rhs-binding pending (its record ruling not folded: no R-n), bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused' if not bad else str(bad[:4]))
+    check('HELD151', not bad, 'NOT RULED phrases unchanged in the base files; label-rhs-binding and clash-spread-names ruled (no pending mark left), bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused' if not bad else str(bad[:4]))
 
 # ---------- SPREAD151 ----------
 FIRST = ('some every count exactly at_least at_most range pattern when within contains starts_with ends_with length length_of left '
@@ -699,7 +748,7 @@ def spread():
     if not line(cp, 'A part label named like the macro').startswith('A part label named like the macro: modes: a compile error (`[hits = occurrences(/\\d+/)] & hits(/\\d/) & (hits.hit: <5)`: under `{*} := pcrec` `hits` is a binding in scope'):
         bad.append('the call-prefix line not the compile error')
     C, Lb, Pk = norm(base['core']), norm(base['library']), base['parked']
-    for s in ('Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is a compile error',
+    for s in ('Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is the label-rhs-binding compile error',
               'finished code names its imports, `{sys, rx, range} := pcrec`',
               'ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it',
               '| `pcrec.names.spread` | a `{*}` binding list; OFF by default, and strict is `sys.warn.error(…)` on it'):
