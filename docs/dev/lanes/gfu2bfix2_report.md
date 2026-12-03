@@ -5,6 +5,8 @@ Governing text: main's docs/dev/reviews/2026-12-03-r154-gfu2bfix.md, "Manager ru
 
 ## STATE AT HANDOFF
 
+OWED: none (the box batch and cloud runs below are dispatched; their verdicts go to their owners).
+
 - Every r154 item is done. CHECKER-FREE-COST reached its target: every heavy row is within 1% of BASE.
 - U2b is still dark: no row admits `N_CHK`, and `sc.pr == NULL` on every shipped build. Byte identity against adec08455 was spot-checked locally (24 cells, 0 diffs). The sweeps are queued.
 - Local checks are green on the final tree:
@@ -130,4 +132,3 @@ $ git ls-remote origin 'refs/heads/cloud/main/*/gfu2bfix2*'
 113f630caabff40cca01eda3aeeaba7ea2462b8d	refs/heads/cloud/main/test/gfu2bfix2-113f630
 ```
 
-owed: none
