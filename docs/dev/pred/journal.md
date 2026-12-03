@@ -1725,3 +1725,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 - 2026-12-03 09:30 predfix152 (opus) launched from 2d53b18cd: r152 A1-A7 + one-kind-per-name; heartbeat recreated (7,37); lanewatch armed.
 - 2026-12-03 predfix152 accepted (tip 3fd4d80ea; model 9/0 re-run by me; lints green), merged eb316f51d, stopped. P-83 to main. no-shadowing: discussion recorded (9caa054e7); asked to confirm the stated rule.
 - 2026-12-03 main merged P-83 as ef17fc9b1 (prunes and skill edits taken). Nothing in flight: heartbeat DROPPED.
+- 2026-12-03 09:46 no-shadowing: yes recorded (9d1d5d06c); predfold1203b (opus) launched from it; heartbeat recreated; lanewatch armed.
