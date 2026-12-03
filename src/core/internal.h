@@ -5721,14 +5721,14 @@ typedef struct {
 } PcrecLookEvidence;
 /* The lookaround the port parsed, handed to the row action: the body, the
  * three flags, the offset and dispatching registry row (the stamp's NAME and
- * OFFSET carrier, K110), and the width table the port settled (NULL with
- * `nbranch` set: pending, for `pcrec_postresolve`). */
+ * OFFSET carrier, K110), and `nbranch`. There is no width-table input: every
+ * lookbehind is PENDING at lowering and the judging walk settles the table,
+ * so the A_LOOK action writes `widths = NULL`. */
 typedef struct {
     Ast             *body;
     bool             behind, neg, atomic;
     size_t           at;
     const RegRow    *rw;
-    const LookWidth *widths;
     int              nbranch;
 } PcrecLookIn;
 typedef struct PcrecLookRow {

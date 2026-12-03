@@ -1,5 +1,5 @@
 # S413 — [UTF-VALID] A PARSE-TIME LOOKBEHIND STOPS RAISING LB
-# (src/parse/mod_lookaround.c, `pcrec_laport_group`): a call-free
+# (src/parse/mod_lookaround.c, `lj_walk`'s JF_LOOK arm, parse timing): a call-free
 # lookbehind's width table is settled but never raised into `Ctx.lb_max`,
 # so `(?<=..)b` steps back 0 characters instead of PCRE2's 2. The check then
 # starts AT startpos and misses an ill-formed byte in the lookbehind's
@@ -15,6 +15,11 @@
 # [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored (review r124 V3-7): the one remaining raise is at the end
 # of the judging walk (lj_walk's JF_LOOK arm), at parse and at postresolve; the
 # reach (?<=..)b still reads LB 2.
+#
+# r156 F3 (vlbtidy): the plant is the PARSE-TIME mirror of S3687: `if (j->tab)` skips the
+# raise exactly when the walk runs at parse (j->tab is NULL there: a fresh judge per
+# lj_judge_pending call, only the postresolve ask sets it), so a deferred lookbehind
+# keeps its raise and S3687's witness is not this row's.
 #
 # vlbmerge (main's [GRAPH-FORM] U1 merged into stage 2, 2026-12-03): main had
 # moved this row to the lowering row's raise in src/parse/ctxnode.c. On the
@@ -32,4 +37,4 @@ SAB_REACH_EXPECT="REACH-LB2"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));'
-SAB_AFTER='                /* SABOTAGE S413 */'
+SAB_AFTER='                if (j->tab) pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));   /* SABOTAGE S413: the parse-time raise skipped */'

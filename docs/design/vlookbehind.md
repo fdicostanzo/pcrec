@@ -1539,7 +1539,7 @@ What the rows mean:
 - In pcrec the run-time work budget, not the cap, bounds the work (§5.5). PCRE2's cost grows with
   the cap: measured O(n·hi²) per scan, 0.22 s at hi=255 and 22.6 s at hi=4000 on a 4000-byte
   subject.
-- `lb_max` takes the widest branch maximum (`la_lb_raise`), which is PCRE2's `max_lookbehind`.
+- `lb_max` takes the widest branch maximum, raised by the judging walk (`lj_walk`) when it settles a table, through the node's row's reach column; that is PCRE2's `max_lookbehind`.
 - The refusal sentence for bounded bodies is deleted: the special case is retired.
 
 **The range must be EXACT wherever it decides the cap or the emission row `[r3 F2]`.**

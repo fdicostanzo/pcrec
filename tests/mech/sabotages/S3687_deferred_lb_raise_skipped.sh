@@ -7,10 +7,9 @@
 # before U1.
 #
 # vlbmerge (2026-12-03, [VLOOKBEHIND] stage 2 merged with U1): both timings now
-# raise at ONE line, the end of the judging walk (lj_walk's JF_LOOK arm), which
-# S413 removes outright. This row keeps its own claim by skipping the raise at
-# the deferred timing ONLY (`j->tab` is set at postresolve, NULL at parse), so
-# S413's parse-time witness is unaffected and this row's witness is what sees it.
+# raise at ONE line, the end of the judging walk (lj_walk's JF_LOOK arm). This row skips
+# the raise at the deferred timing ONLY (`j->tab` is set at postresolve, NULL at
+# parse); S413 is its parse-time mirror (r156 F3), so the two rows are disjoint.
 #
 # THE SABOTAGE drops it. Witness: `(?<=x(?&n))b(?<n>ab)` under `-e utf8 -futf-check`
 # is `rx_VALID_LB 3` today (libpcre2 PCRE2_INFO_MAXLOOKBEHIND 3); under the

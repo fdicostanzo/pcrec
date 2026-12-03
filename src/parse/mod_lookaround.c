@@ -1278,9 +1278,9 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * contributes width.
      *
      * The lowering row runs on the PENDING table (`widths` NULL): the
-     * `ctx-node` row's reach is one character whatever the table, and the
-     * `lookaround` row's reach column reads 0 for a pending table, so the
-     * judging walk's raise through the same column (`lj_walk`) is the
+     * `ctx-node` row's reach is one character whatever the table (it raises
+     * that 1 itself), and the `lookaround` row raises nothing, so the judging
+     * walk's raise through the row's column (`lj_walk`) is every other
      * lookbehind's one contribution to LB ([GRAPH-FORM] U1, graph_form.md
      * §2.1: one column, two timings). */
     const int nbranch = k->behind ? info.nbr : 0;
@@ -1295,11 +1295,11 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * (`ctx-node`: a body whose LANGUAGE is a set of single byte-expressible
      * characters, which both engines implement directly) or the A_LOOK
      * carrying its row, stamped with the row this port was dispatched on
-     * (`rw`, SR-8/D67: STAMP EVERY NODE THE PORT BUILDS; it builds one) and
-     * its reach raised through the row's column. The `\K` refusal above runs
-     * first for every row. */
+     * (`rw`, SR-8/D67: STAMP EVERY NODE THE PORT BUILDS; it builds one);
+     * the ctx-node row also raises its width-independent reach. The `\K`
+     * refusal above runs first for every row. */
     const PcrecLookIn in = { body, k->behind, k->neg, k->atomic, at, rw,
-                             NULL, nbranch };
+                             nbranch };
     Ast *a = pcrec_look_lower(cx, &in);
 
     /* The parse-time timing of the judging walk, on the node the row built

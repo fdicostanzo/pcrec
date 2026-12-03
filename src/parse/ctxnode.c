@@ -142,7 +142,8 @@ const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_ro
  * `behind` with width table `w[0..nbr)`: what `pcrec_lb_raise`
  * takes (PCRE2's `max_lookbehind`, per assertion, never summed through
  * nesting, utf_valid_design.md §1.4). A lookahead reaches 0 characters
- * before; a pending width table (NULL) reaches 0 until its deferred raise. */
+ * before; a pending width table (NULL) reaches 0 until the judging walk
+ * settles it and raises. */
 static int look_reach(const PcrecLookRow *r, bool behind, const LookWidth *w,
                       int nbr)
 {
@@ -172,9 +173,9 @@ const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a)
 }
 
 /* `pcrec_look_reach_chars` (internal.h): the column read through the node's
- * own row, at whichever timing has the width (the lowering row, where a
- * pending table reads 0, or the judging walk in src/parse/mod_lookaround.c,
- * at either of its timings). */
+ * own row; its raising caller is the judging walk in
+ * src/parse/mod_lookaround.c (`lj_walk`, at either of its timings), the only
+ * place a lookbehind's width table is settled. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look)
 {
     return look_reach(pcrec_look_row_of(cx, look), look->u.look.behind,
@@ -191,7 +192,7 @@ static bool look_row_admits(Ctx *cx, const PcrecLookRow *r, const Ast *body,
 }
 
 /* `LOOK_BUILD_CTX`'s action: the context node over the admitted set, the
- * reach raised, and the as-written lookaround recorded for
+ * reach raised (the ctx-node's width-independent 1), and the as-written lookaround recorded for
  * `pcrec_callout_sites`' `once` rule (internal.h `u.ctx.written`). Unstamped:
  * the lookaround rows' VM_ONLY is a per-ROW conservative fact and this node's
  * per-PATTERN answer is "any engine". */
@@ -199,7 +200,7 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
                            const PcrecLookEvidence *ev)
 {
     Ast *cn = pcrec_ast_ctx(cx, ev->set.iv, ev->set.n, look_fn(in->behind, in->neg));
-    pcrec_lb_raise(cx, look_reach(r, in->behind, in->widths, in->nbranch));
+    pcrec_lb_raise(cx, look_reach(r, in->behind, NULL, in->nbranch));
     if (!in->atomic) {
         Ast *w = pcrec_ast_node(cx, A_LOOK);
         w->l = in->body;
@@ -214,9 +215,8 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
 }
 
 /* `LOOK_BUILD_LOOK`'s action: the A_LOOK, its three flags (D62 state, read by
- * `vm_look`), its offset and width table, its ROW, the reach raised through
- * the row's column, and the stamp from the DISPATCHING registry row (SR-8/D67:
- * the row's `syntax` names the construct in `RX_ENGINE_WHY` and the
+ * `vm_look`), its offset, its ROW, and the stamp from the DISPATCHING registry
+ * row (SR-8/D67: the row's `syntax` names the construct in `RX_ENGINE_WHY` and the
  * `--engine=dfa` refusal, and `reg_at` is its offset, K110; the VM_ONLY
  * DECISION is the row's `mask`, not the stamp's). */
 static Ast *look_build_look(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in)
@@ -227,10 +227,9 @@ static Ast *look_build_look(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *i
     a->u.look.neg     = in->neg;
     a->u.look.atomic  = in->atomic;
     a->u.look.at      = in->at;
-    a->u.look.widths  = in->widths;
+    a->u.look.widths  = NULL;   /* pending: the judging walk settles it */
     a->u.look.nbranch = in->nbranch;
     a->u.look.row     = r;
-    pcrec_lb_raise(cx, pcrec_look_reach_chars(cx, a));
     pcrec_ast_stamp(a, in->rw, in->at);
     return a;
 }
