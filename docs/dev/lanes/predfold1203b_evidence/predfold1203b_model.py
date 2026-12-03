@@ -10,7 +10,8 @@ Checks (one plant per check, PREDFOLD1203B_SABOTAGE=<id>; document plants alter 
   SUCC1203B     predfix152_model.py re-run (it re-runs the chain below it); every FAIL line and its last line declared
                 by their own text in predfold1203b_succ_decl.tsv with a reason, none declared but unseen; the tracked
                 tree unchanged by the run.                               plant s1: an undeclared FAIL line
-  CITES1203B    the record range DISC..END is exactly [DISC, RUL]; RUL cited in `rulings:` at every tag its `tags:` line
+  CITES1203B    the record range DISC..END is exactly [DISC, RUL, BNOG] (BNOG: binding-names-own-group, R-1);
+                BNOG cited in `rulings:` at its four tags, the slug binding-names-own-group at lib/builtin/pattern; RUL cited in `rulings:` at every tag its `tags:` line
                 names, his words verbatim (equal to the words pinned here); DISC cited in `rulings:` (class DISCUSSION)
                 at every tag of its `tags:` line; the naming-pass item (5) cited and marked REVERSED at
                 core/operators/bindings; the slug no-shadowing placed once. plant s2 (document): one RUL citation dropped
@@ -33,7 +34,8 @@ Checks (one plant per check, PREDFOLD1203B_SABOTAGE=<id>; document plants alter 
                 (a program binding, a macro's name, a `{*}` name, `pcrec`, an enclosing parameter, a label set in
                 scope, a callee's parameter / named argument, another file's name, the same label set again, its own
                 name used in its body): each cell names its deciding sentence looked up in ITS piece, or prints
-                UNDECIDED / NO PRINTED CASE; legal cells with a printed line RUN.   plant s6: arm B's `(?P<x>…)` body altered
+                UNDECIDED / NO PRINTED CASE; legal cells with a printed line RUN. (A2) the binding being defined, its
+                own name set in its body, 5 spellings x 5 read kinds: the error (binding-names-own-group).   plant s6: arm B's `(?P<x>…)` body altered
   RENAME1203B   every line rename.py changed: the current line is the cut's line with `ymd` for `date` and nothing
                 else, `ymd` free in the cut's line, found once in the current file; every renamed line carrying
                 WHOLE/SEARCHED/FIND-ALL answers RUN from its program text (a small interpreter: bindings, part
@@ -42,7 +44,8 @@ Checks (one plant per check, PREDFOLD1203B_SABOTAGE=<id>; document plants alter 
                                                                          plant s7 (document): one renamed answer altered
   SWEEP1203B    the census rerun: every printed program and prose unit in the base files, each binding / parameter /
                 hole binding reusing a name in scope (a `{*} := pcrec` name, a binding or macro of the same unit, an
-                enclosing parameter); allowed only (a) on a `modes: a compile error` line, (b) in a sentence about the
+                enclosing parameter), and every binding whose body sets a label of its own name
+                (binding-names-own-group); allowed only (a) on a `modes: a compile error` line, (b) in a sentence about the
                 error, (c) inside his quoted words, (d) a provided name's own definition in library.md / parked.md
                 (pcrec's own file: reading 4).                           plant s8 (document): a printed line with
                                                                          answers binding `count := …`
@@ -72,8 +75,9 @@ REC = R('docs/design/plan_row_bodies/COND-FAMILY.md')
 DISC = "2026-12-03 OWNER DISCUSSION — no-shadowing: scope of the ban (imported functions' argument names out; label symbols in)"
 RUL = "2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)"
 NP = "2026-12-01 OWNER RULING — naming-pass: adopt the set"
-END = RUL
-WORDS = {RUL: "no-shadowing: yes. It's a ruling that can be relaxed.",
+BNOG = "2026-12-03 OWNER RULING — binding-names-own-group: error (a binding's own name is in scope in its body for name clashes)"
+END = BNOG
+WORDS = {RUL: "no-shadowing: yes. It's a ruling that can be relaxed.", BNOG: "binding-names-own-group: error",
          DISC: "no-shadowing: this does not include argument names provided by imported functions correct? It would include label symbols"}
 RESULTS = []
 def check(name, ok, detail=''):
@@ -314,23 +318,27 @@ def cites():
     if sab('s2'): now['core_details'] = now['core_details'].replace('(record: "%s")' % RUL, '(record: "x")', 1)
     bad, nr, nd = [], 0, 0
     heads = re.findall(r'^### (.*)$', REC, re.M); i, j = heads.index(DISC), heads.index(END); rng, tail = heads[i:j + 1], heads[-1]
-    if rng != [DISC, RUL]: bad.append('range is %s' % rng)
+    if rng != [DISC, RUL, BNOG]: bad.append('range is %s' % rng)
+    nb = 0
     for t in rng:
         if norm(his_words(t)) != norm(WORDS[t]): bad.append('the record\'s words differ from the pinned: %s' % his_words(t))
         tags = re.search(r'^tags: (.*)$', recblock(t), re.M).group(1).split()
         for tag in tags:
             e = entry(det_of(tag, now), tag) or ''
             it = [x for x in items(field(e, 'rulings')) if '(record: "%s")' % t in x]
-            want = '- 2026-12-03 "%s"' % WORDS[t] if t == RUL else '- 2026-12-03 (class: DISCUSSION) "%s"' % WORDS[t]
-            if not it or not it[0].startswith(want): bad.append('%s not cited verbatim at %s' % ('RUL' if t == RUL else 'DISC', tag)); continue
+            want = '- 2026-12-03 (class: DISCUSSION) "%s"' % WORDS[t] if t == DISC else '- 2026-12-03 "%s"' % WORDS[t]
+            if not it or not it[0].startswith(want): bad.append('%s not cited verbatim at %s' % ({RUL: 'RUL', DISC: 'DISC'}.get(t, 'BNOG'), tag)); continue
             if t == RUL: nr += 1
-            else: nd += 1
+            elif t == DISC: nd += 1
+            else: nb += 1
     e = entry(now['core_details'], 'core/operators/bindings')
     npi = [x for x in items(field(e, 'rulings')) if '(record: "%s")' % NP in x]
     if len(npi) != 1 or 'item (5)' not in npi[0] or 'REVERSED 2026-12-03 by no-shadowing' not in npi[0]: bad.append('naming-pass (5) not cited and marked REVERSED at core/operators/bindings')
     sl = [tg for d in DETS for tg, sl_ in re.findall(r'^## (\S+) — .*\nslugs: (.*)$', now[d], re.M) if 'no-shadowing' in sl_.split()]
     if sl != ['core/operators/bindings']: bad.append('slug no-shadowing placed at %s' % sl)
-    check('CITES1203B', not bad, 'range [DISC, RUL] (END pinned; the record\'s tail at this run: %s); RUL in rulings at %d tags and DISC (class DISCUSSION) at %d, his words verbatim; naming-pass item (5) marked REVERSED at core/operators/bindings; slug no-shadowing at core/operators/bindings' % ('END' if tail == END else 'a LATER entry', nr, nd) if not bad else str(bad))
+    sb = [tg for d in DETS for tg, sl_ in re.findall(r'^## (\S+) — .*\nslugs: (.*)$', now[d], re.M) if 'binding-names-own-group' in sl_.split()]
+    if sb != ['lib/builtin/pattern']: bad.append('slug binding-names-own-group placed at %s' % sb)
+    check('CITES1203B', not bad, 'range [DISC, RUL, BNOG] (END pinned; the record\'s tail at this run: %s); RUL in rulings at %d tags, DISC (class DISCUSSION) at %d, BNOG at %d, his words verbatim; naming-pass item (5) marked REVERSED at core/operators/bindings; slug no-shadowing at core/operators/bindings, binding-names-own-group at lib/builtin/pattern' % ('END' if tail == END else 'a LATER entry', nr, nd, nb) if not bad else str(bad))
 
 # ---------- RETIRE1203B ----------
 OLDWORDS = ('may be shadowed', 'hides the outer', 'the shadow rule', 'inner name wins', 'inner one winning', 'ordinary scoping', 'hiding pcrec', '`rx` that hides')
@@ -350,7 +358,7 @@ def retire():
                     ndet += 1
                     if re.search(MARKS, it): nmark += 1
                     else: bad.append('%s %s: an unmarked readings item: %s' % (d, seg.split(' — ')[0][3:], it[:110]))
-    check('RETIRE1203B', not bad, 'the old trigger words (%s) in the base files: %d; details readings items carrying them (or "shadow" beside stands/legal/NOT APPLIED/pending): %d, each marked (%d)' % ('; '.join(OLDWORDS), nbase, ndet, nmark) if not bad else str(bad[:6]))
+    check('RETIRE1203B', not bad, 'the old trigger words (%s) in the base files: %d; details readings items carrying them (or "the shadow rule", "hide(s) a family / the outer", "stays as written"): %d, each marked (%d)' % ('; '.join(OLDWORDS), nbase, ndet, nmark) if not bad else str(bad[:6]))
 
 # ---------- BASE1203B ----------
 NEWBASE = (('core/operators/bindings', 'No shadowing (ruled, no-shadowing): in any scope a binding, a parameter (`->a`, `<-r` too) or a label may not reuse a name in scope where it is written'),
@@ -367,6 +375,10 @@ NEWBASE = (('core/operators/bindings', 'No shadowing (ruled, no-shadowing): in a
            ('core/operators/bindings/reference', 'A label reference is declared in the head, `<-ymd`'),
            ('core/labels/paths/placed-part', 'His `date` is printed `ymd`: under `{*} := pcrec` `date` is in scope (no-shadowing; the manager\'s rename).'),
            ('parked/ideas/namespace-node', 'a library `rx` beside pcrec\'s.'),
+           ('lib/builtin/pattern', 'A binding naming its own group (`year := /(?<year>\\d{4})/`) is a compile error (ruled, binding-names-own-group)'),
+           ('lib/builtin/pattern', "a part label `[year = …]` or a label-only group `(?<:year>…)` in the body alike"),
+           ('core/operators/bindings', "A binding's own name is in scope in its body for these clashes: `year := /(?<year>\\d{4})/` is the error (ruled, binding-names-own-group"),
+           ('core/diagnostics/errors', "the binding's own body included, `year := /(?<year>\\d{4})/`, ruled, binding-names-own-group"),
            ('parked/ideas/namespace-node', "it is the error in a library file that spreads pcrec, and a program spreading both has the two-spreads error (the manager's reading"))
 def basecheck():
     now = dict(NOW)
@@ -384,7 +396,11 @@ VERDICTS = (('core/operators/bindings', "(no-shadowing, the manager's reading 1)
             ('core/operators/bindings', '(no-shadowing, reading 5) a symbol parameter `->l` named like a binding or a `{*}` name in scope at its definition is the error'),
             ('core/operators/bindings', '[SUPERSEDED 2026-12-03: applied by the ruling no-shadowing'),
             ('core/operators/bindings/label-variables', '(no-shadowing, reading 5) `->a` named like a binding or a `{*}` name in scope at its definition is the error'),
-            ('core/modules/default-set', '[REVERSED 2026-12-03 by no-shadowing: such a binding or parameter is the compile error; no shadow rule is left]'))
+            ('core/modules/default-set', '[REVERSED 2026-12-03 by no-shadowing: such a binding or parameter is the compile error; no shadow rule is left]'),
+            ('lib/builtin/pattern', "(binding-names-own-group, the manager's reading 1) the binding's own name is in scope in its body for name clashes only; what a self-reference MEANS stays binding-own-name (under construction) — SUPPORTED"),
+            ('lib/builtin/pattern', '(binding-names-own-group, reading 2) a part label `[year = …]` in the body and a symbol or label-only group `(?<:year>…)` are the same error — SUPPORTED'),
+            ('lib/builtin/pattern', '(binding-names-own-group, reading 3) the message names the binding and asks to rename the group or the binding — UNTESTED'),
+            ('core/labels/paths/argument-default', '[RULED 2026-12-03 by binding-names-own-group: the error]'))
 def readings():
     now = dict(NOW)
     if sab('s5'): now['core_details'] = now['core_details'].replace('reading 2) a recursive macro\'s own name in its body is not shadowing — SUPPORTED', 'reading 2) a recursive macro\'s own name in its body is not shadowing', 1)
@@ -392,7 +408,7 @@ def readings():
     for tag, v in VERDICTS:
         rd = norm(field(entry(det_of(tag, now), tag), 'readings'))
         if norm(v) not in rd: bad.append('verdict missing at %s: %s' % (tag, v[:60]))
-    check('READINGS1203B', not bad, '%d verdicts and marks stated in their entries (readings 1-5; the NOT APPLIED item SUPERSEDED; default-set\'s shadow item REVERSED)' % len(VERDICTS) if not bad else str(bad))
+    check('READINGS1203B', not bad, '%d verdicts and marks stated in their entries (no-shadowing readings 1-5; binding-names-own-group readings 1-3; the NOT APPLIED item SUPERSEDED; default-set\'s shadow item REVERSED; argument-default\'s r152 A6 item RULED)' % len(VERDICTS) if not bad else str(bad))
 
 # ---------- NAMEGRID1203B ----------
 SPELLS = ('[x = …]', '(?<x>…)', '(?<:x>…)', '(?P<x>…)', "(?'x'…)")
@@ -499,6 +515,11 @@ def namegrid():
     a = run_claims(CondRx(r'(?P<a>\d),(?P<b>\d)', lambda m: int(m.group('a')) < 5 and int(m.group('b')) == 5), cl); nrun += 1
     if a != want: bad.append('two symbols one name: %s printed %s' % (a, want))
     cell('`B(->x, ->x)`', 'one label set twice by a call', 'left of `:`', S('core/operators/bindings/label-variables', 'Two symbols sent one name set one label twice: not shadowing.'), 'arm A: %s (= the printed line "Two symbols sent one name")' % ' / '.join(a))
+    # ---- (A2) the binding being defined, its own name set as a label in its body: the error, every spelling and read
+    OWNG = S('lib/builtin/pattern', 'A binding naming its own group (`year := /(?<year>\\d{4})/`) is a compile error (ruled, binding-names-own-group)')
+    for sp in SPELLS:
+        for kind in KINDS:
+            nerr += 1; cell(sp.replace('x', 'year'), 'inside `year := …` (its own body)', kind, OWNG, 'compile error at the setting: one-label-rule, the binding\'s own name in scope in its body (binding-names-own-group)')
     # ---- (B) every name kind written x every outer name in scope
     NOSH = S('core/operators/bindings', 'No shadowing (ruled, no-shadowing): in any scope a binding, a parameter (`->a`, `<-r` too) or a label may not reuse a name in scope where it is written')
     OUTSC = S('core/operators/bindings', "A callee's parameters and a named argument's name (`range(lo := 1)`) are not in the caller's scope")
@@ -509,7 +530,7 @@ def namegrid():
     BOL = S('core/operators/statements', 'and so is a binding made where a label of its name is set')
     NEEDMARK = S('core/operators/bindings/label-needs-mark', "It is one-label-rule's row for a parameter (a binding in the body's scope) set as a label, its message the mark's")
     HOLE = S('core/operators/statements', "a hole's own binding is in scope inside its hole only")
-    OWNG = S('lib/builtin/pattern', 'a binding naming its own group (`year := /(?<year>\\d{4})/`, binding-names-own-group, a question for the owner)')
+    OWNG = S('lib/builtin/pattern', 'A binding naming its own group (`year := /(?<year>\\d{4})/`) is a compile error (ruled, binding-names-own-group)')
     OWNR = S('lib/builtin/pattern', 'Ruled, UNDER CONSTRUCTION (own-name recursion)')
     R4 = S('lib/builtin/options', 'A library keeps its own options')
     WRITTEN = ('a binding `n := …`', 'an unmarked parameter `f(n)`', 'a parameter with a default `f(n := …)`', 'a symbol `f(->n)`',
@@ -524,7 +545,7 @@ def namegrid():
             elif o.startswith("another file"): v, d = 'legal (that file is checked against its own names: reading 4, SUPPORTED by the documents)', R4
             elif o.startswith('n used in its own body'):
                 if w in PARAMS or isspread or w.startswith('a binding-list'): v, d = 'n/a (no body of n here)', '-'
-                elif w.startswith('a binding') or w.startswith("a hole"): v, d = 'UNDECIDED for a pattern binding naming itself (binding-names-own-group); a recursive macro\'s own name: a use, not a reuse (reading 2); recursion UNDER CONSTRUCTION', OWNG + ' / ' + OWNR; nund += 1
+                elif w.startswith('a binding') or w.startswith("a hole"): v, d = 'a label or group of its name in its body: compile error (binding-names-own-group); a self-reference (a use): binding-own-name, UNDER CONSTRUCTION; a recursive macro\'s own name: a use, not a reuse (reading 2)', OWNG + ' / ' + OWNR
                 else: v, d = 'UNDER CONSTRUCTION (own-name recursion); not a reuse', OWNR
             elif islab:
                 if o.startswith('a label'): v, d = 'legal: one label set twice (part A)', DEC_TWICE
@@ -556,7 +577,7 @@ def namegrid():
     if a != want or any(v != want for v in b.values()): bad.append('caller label vs callee parameter: A %s B %s printed %s' % (a, b, want))
     cell('a label `[a = …]` at the call', "the callee's parameter `a`", '-', OUTSC, 'RUN arm A %s; arm B %s (= the printed line "The caller\'s own label")' % (' / '.join(a), ' / '.join(list(b.values())[-1])))
     for r in cells: print('   %-36s | %-52s | %-16s | %s | %s' % (r[0][:36], r[1][:52], r[2], r[3][:100], r[4][:220]))
-    check('NAMEGRID1203B', not bad, '%d cells: (A) 5 spellings x 2 occurrences x 5 read kinds + the printed two-symbols line; (B) %d name kinds written x %d outer names + 2 run lines; %d runs (arm A python3 -I re; arm B libpcre2 %s on each rx-text spelling verbatim, the label-only group non-capturing by callouts, `(?J)` for a name set twice), each equal to the printed line or the pinned hand-derived answers; %d compile-error cells, each its deciding sentence in its piece; %d UNDECIDED / NO PRINTED CASE cells printed' % (len(cells), len(WRITTEN), len(OUTER), nrun, P.version(), nerr, nund) if not bad else str(bad[:6]))
+    check('NAMEGRID1203B', not bad, '%d cells: (A) 5 spellings x 2 occurrences x 5 read kinds + the printed two-symbols line; (A2) the binding\'s own body, 5 spellings x 5 read kinds; (B) %d name kinds written x %d outer names + 2 run lines; %d runs (arm A python3 -I re; arm B libpcre2 %s on each rx-text spelling verbatim, the label-only group non-capturing by callouts, `(?J)` for a name set twice), each equal to the printed line or the pinned hand-derived answers; %d compile-error cells, each its deciding sentence in its piece; %d UNDECIDED / NO PRINTED CASE cells printed' % (len(cells), len(WRITTEN), len(OUTER), nrun, P.version(), nerr, nund) if not bad else str(bad[:6]))
 
 # ---------- RENAME1203B ----------
 def rename_lines():
@@ -643,7 +664,7 @@ def scan(u):
         if seg.count('(') - seg.count(')') or seg.count('[') - seg.count(']') or seg.count('{') - seg.count('}'): continue
         binds.setdefault(m.group(1), j)
     return defs, params, binds, holeb, qu
-ABOUT = ('compile error', 'no-shadowing', 'is the error', 'the error in')
+ABOUT = ('compile error', 'no-shadowing', 'is the error', 'the error in', 'binding-names-own-group')
 def sweep():
     base = {n: NOW[n] for n in BASE}
     if sab('s8'): base['core'] = base['core'].replace('\n### ', '\nPlanted: WHOLE `12` HOLDS / SEARCHED `x 12` `12`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] (`count`, count := `/\\d+/`)\n\n### ', 1)
@@ -664,6 +685,10 @@ def sweep():
                 elif p in prog: found.append(('parameter %s%s of %s' % (mark, p, mac), p, 'a binding or macro of the program', pos))
             for h, pos in holeb.items():
                 if h in prog or h in FIRST or h in {p[0] for p in params}: found.append(("a hole's binding", h, 'an outer name', pos))
+            for b, pos in binds.items():   # binding-names-own-group: a binding whose body sets a label of its own name
+                body = re.match(r'\s*`?([^`]*)', u[u.index(':=', pos) + 2:]).group(1)
+                if re.search(r'\[\s*%s\s*=(?!=)|\(\?<:?%s>|\(\?P<%s>|\(\?\'%s\'' % ((re.escape(b),) * 4), body):
+                    found.append(('a binding setting its own name in its body', b, 'the binding itself', pos))
             for kind, nm, why, pos in found:
                 sent = [s for s in re.split(r'(?<=[.;])\s+(?=[-A-Z(`])', u) if nm in s]
                 if printed and 'modes: a compile error' in u: ok = 'printed: the error line'

@@ -173,7 +173,7 @@ defined: native (a compile-time effect: which pattern the program states)
   option chooses (main's).
 modes: n/a (an effect: it states the program's pattern, whose modes are that pattern's)
 
-### pattern   [lib/builtin/pattern]   ruled 2026-12-02
+### pattern   [lib/builtin/pattern]   ruled 2026-12-03
 `pattern(x)` is the static pattern of the group the label x names, inserted where it is used; a bare label in pattern position means it; it reads no match: a compile-time value.
 needs: core/values/reads core/holes/pattern
 module: pcrec
@@ -197,7 +197,7 @@ defined: native (it reads a group's written pattern, which no expression of the 
 - Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the inner bare `x` is x itself, recursively
   (PCRE's `(?<x>…(?&x)…)`); for now the diagnostic "recursion: under construction", never "illegal"
   (core/diagnostics/under-construction). A binding x in scope as well makes the setting the one-label-rule
-  compile error (the manager's reading). The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built). Not decided either: a label's own name in a hole inside its setting (`[x = "a" .. /${x}/? .. "b"]`) and a binding naming its own group (`year := /(?<year>\d{4})/`, binding-names-own-group, a question for the owner).
+  compile error (the manager's reading). The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built). Not decided either: a label's own name in a hole inside its setting (`[x = "a" .. /${x}/? .. "b"]`). A binding naming its own group (`year := /(?<year>\d{4})/`) is a compile error (ruled, binding-names-own-group): the binding's own name is in scope in its body for name clashes, so one-label-rule decides it, a part label `[year = …]` or a label-only group `(?<:year>…)` in the body alike; the message names the binding and asks to rename the group or the binding (the manager's readings); what a self-reference means stays binding-own-name.
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern(x)}/` is `(?<x>\d+),(?:\d+)`)
 No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern(x)}/` is `(?<x>ab),(?i:ab)`)
