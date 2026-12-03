@@ -186,7 +186,7 @@ defined: native (it reads a group's written pattern, which no expression of the 
   an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
 - For a part label `[x = A]` (no group in rx text) the pattern is A's (a reading).
 - Ruled (bare-label-pattern): in pattern position a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words), with no binding of
-  that name in scope, is `pattern(x)`; the same text is `$x` (core/values/reads). The lines "A bare label", "The
+  that name in scope, is `pattern(x)`; the same text is `$x` (core/values/reads); on the value side of `:` the same (ruled, bare-name-conditions: core/conditions/form). The lines "A bare label", "The
   same text".
 - Ruled (bare-label-clash): a bare name that is both a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope is a compile
   error naming `pattern(x)` or a rename (core/diagnostics/errors). Whether it reaches the right-hand side of a label slot, the written-out shorthand `[A = A]` (core/labels/paths/argument-default), is pending label-rhs-binding.

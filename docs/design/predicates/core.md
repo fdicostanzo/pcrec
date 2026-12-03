@@ -1217,7 +1217,7 @@ needs: core/labels/one-rule core/patterns/sequence
   read through a label over the composition (`[ab = (B | A)]`, `ab.l`); one part's prefix (`A.h`) reads that part's
   own label (a reading; core/labels/paths/label-reference).
 - A label's own name inside its definition (ruled, under construction): in `[x = …x…]` the inner bare `x` is x
-  itself, recursively, never a name outside it, with x set only after (lib/builtin/pattern, the line "Own name, the meaning to come").
+  itself, recursively, never a name outside it, with x set only after (lib/builtin/pattern, the line "Own name, the meaning to come"); left of `:` inside its own setting it is its own placement, as the condition written outside (ruled, bare-name-conditions: core/conditions/form).
 - The exception (ruled): what a separately defined piece reads INSIDE itself is its own settings only
   (core/holes/bare-condition/nested-scope). For the piece's USER default-export narrows "the same label behavior"
   too (a consequence, the manager's reading): the user reads only what the piece exports, so a binding composed from
@@ -1779,18 +1779,18 @@ WHOLE `3;;` FAILS, `3;` HOLDS, `4;` HOLDS, `5;` FAILS / SEARCHED `3;;` `3;`@0 / 
 
 ## Conditions   [core/conditions]
 
-### The condition form   [core/conditions/form]   ruled 2026-11-22
+### The condition form   [core/conditions/form]   ruled 2026-12-02
 A condition is a record `(label: S, …)` laid against the labels of the pattern it meets; it holds when every entry's left part, a label's text or a value, is in its set.
 needs: core/model/match core/labels/paths
 - An entry is `p: S`, p a label path or a value written in place (core/conditions/form/value-left); `(h, m): R` is a joint entry (the tuple of the labels'
   texts in the tuple set R); a record is the product of its entries: `(h: A, m: B)` = `((h, m): (A, B))`; no
   condition stands inside a group question (core/conditions/form/record-in-some).
 - An entry runs to the next comma or the closing parenthesis; inside an entry `&` and `|` bind tighter than `:`.
-- Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a label path is a label; on the value side a bare name is a binding and a label is read `$x`; in pattern position a bare label is its pattern (lib/builtin/pattern).
+- Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a label path is a label; on the value side a bare name is a binding, or a label's pattern (below), and a label's text is read `$x`; in pattern position a bare label is its pattern (lib/builtin/pattern).
   Left of `:` a path's LAST step is a label (a metadata field alike, `w.index`); its earlier steps are sources,
   each a binding's name, a macro's name or a part label; a bare single name there is a label the definition itself
   writes (a reading, the manager's wording on his caveat, class AGREEMENT: "Agree caveat bindings used to scope labels (A.a: 8)").
-- Pending bare-name-conditions (asked): a bare name on the value side that is only a label, and a label's own name inside its own setting, left of `:` or on the value side (`[x = /\d/ & (x: <5)]`). His read: "a bare label is a placement now only in a condition left of :.", his placement the group as labelled where it is set.
+- Ruled (bare-name-conditions), his table: left of `:` a bare label is the PLACEMENT, the group where it is set, its text tested; a name only a binding there is a compile error; a name both is the placement; a label's own name inside `[x = …]` is its own placement, as the condition written outside (`[x = /\d/ & (x: <5)]` as `[x = /\d/] & (x: <5)`). On the value side a bare name only a label is its PATTERN, a binding its value, both the clash compile error, the label's own name recursion (under construction). The lines "A label's pattern on the value side", "Its text on the value side".
 - A label named twice in one condition is a compile error, `$h` and `h` alike (`($h: <5, h: >2)`: a reading).
 - Inside a value left of `:`, a bare name (`(math.add(n, 1): <5)`) and `&` or `|` (`((h | m): <5)`) are compile errors
   for now (readings, run: model GAPS).
@@ -1805,6 +1805,8 @@ needs: core/model/match core/labels/paths
   is a compile error whose message names the array form (the manager's reading (a) of array-argument).
 see: core/values/number-domain core/diagnostics/dollar-form core/spellings/condition-parentheses core/conditions/two-valued core/values/comparisons core/values/tuples core/conditions/form/value-left
 WHOLE `10:15` HOLDS, `9:15` FAILS, `10:45` FAILS / SEARCHED `9:15 10:15` `10:15`@5 / FIND-ALL `10:15 9:15 11:20` [`10:15`@0, `11:20`@11] (`/(?<h>\d{1,2}):(?<m>\d\d)/ & (h: >= 10, m: <30)`)
+A label's pattern on the value side: WHOLE `75` HOLDS, `88` HOLDS, `38` FAILS / SEARCHED `17 75 88` `75`@3 / FIND-ALL `75 38 66 95` [`75`@0, `66`@6, `95`@9] (`/(?<h>\d)(?<s>[5-9])/ & (h: s)`: h's text in s's pattern, `[5-9]`)
+Its text on the value side: WHOLE `75` FAILS, `88` HOLDS, `38` FAILS / SEARCHED `17 75 88` `88`@6 / FIND-ALL `75 38 66 95` [`66`@6] (`/(?<h>\d)(?<s>[5-9])/ & (h: $s)`: h's text equal to s's)
 
 ### A value left of `:`   [core/conditions/form/value-left]   ruled 2026-11-22
 A value may stand in the left part of a condition entry, written in place: `P & (count(@d, "7"): 2)`, `(math.add($a, $b): <10)`; the entry holds when the value is in its set.
@@ -1826,6 +1828,7 @@ see: core/values/reads core/values/computed-labels lib/counting/count core/value
 - Each component of a joint entry's left part may be a value, each single (a reading; the line "A joint entry with
   a value"); a default (`h = v`) is a label form, the labelling `=` (ruled: core/conditions/defaults).
 - His observation, "it suggests $h could go there which is also new": the `$h` form, the line below (a reading).
+- `?:` on a `$` read (the manager's reading where this piece meets core/conditions/form/optional-edges, told): `($h ?: S)` answers as `(h ?: S)`, a `$` read a value whose absent part ranges over h's domain; the label form's alone: a default (`h = v`, core/conditions/defaults), a path into it, the array `@h` (the lines "`?:` on the label", "`?:` on its text").
 - A value reads zero or more labels; with none (`("Frank": S)`, his "silly but useful for generated code") it is
   fixed at compile time and draws `pcrec.test.always` or `pcrec.test.never` (the manager's reading (d), not ruled).
 WHOLE `7,1,7,` HOLDS, `7,1,` FAILS / SEARCHED `7,7,7,` `7,7,`@0 / FIND-ALL `7,7,7, 1,7,7,` [`7,7,`@0, `1,7,7,`@7] (`/(?:(?<d>\d),)+/ & (count(@d, "7"): 2)`)
@@ -1833,6 +1836,9 @@ WHOLE `3+4` HOLDS, `7+8` FAILS / SEARCHED `7+8 2+2` `2+2`@4 / FIND-ALL `1+1 9+9 
 Nothing fails the entry: WHOLE `7` HOLDS, `3` FAILS / SEARCHED `x3 7` `7`@3 / FIND-ALL `3 7 5 1` [`7`@2, `5`@4] (`/(?<a>\d)/ & (math.sub($a, 5): >= 0)`: `math.sub(3, 5)` is nothing)
 Its not holds on nothing: WHOLE `7` FAILS, `3` HOLDS / SEARCHED `x3 7` `3`@1 / FIND-ALL `3 7 5 1` [`3`@0, `1`@6] (`/(?<a>\d)/ & !(math.sub($a, 5): >= 0)`)
 A read on the left: WHOLE `3x` HOLDS, `x` FAILS, `7x` FAILS / SEARCHED `7x 3x` `3x`@3 / FIND-ALL `3x x 7x` [`3x`@0] (`/(?<h>\d)?x/ & ($h: <5)`, as `(h: <5)`)
+`?:` on the label: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x 3x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `3x`@2, `x`@6] (`/(?<h>\d)?x/ & (h ?: <5)`)
+`?:` on its text: WHOLE `x` HOLDS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x 3x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `3x`@2, `x`@6] (`/(?<h>\d)?x/ & ($h ?: <5)`: absent, h's domain `\d` meets `<5`)
+`:` on the label or its text: WHOLE `x` FAILS, `3x` HOLDS, `7x` FAILS / SEARCHED `7x x 3x` `3x`@5 / FIND-ALL `x 3x 7x` [`3x`@2] (`/(?<h>\d)?x/ & (h: <5)`; `($h: <5)` alike)
 Inside a group question: modes: a compile error (`/(?<h>\d);(?:(?<h>\d);)*/ & some(($h: "7"))`: a group question takes the array, `some(@h, "7")`; `count((math.add($a, $b): <10))` alike; a reading).
 A value with no label: WHOLE `x` HOLDS / SEARCHED `ax` `x`@1 / FIND-ALL `x x` [`x`@0, `x`@2] (`/x/ & ("Frank": /F.*/)`)
 A joint entry with a value: WHOLE `3+4=7` HOLDS, `7+8=1` FAILS, `1+2=34` FAILS / SEARCHED `7+8=1 2+2=4` `2+2=4`@6 / FIND-ALL `1+1=2 9+9=1 5+4=12` [`1+1=2`@0, `5+4=1`@12] (`/(?<a>\d)\+(?<b>\d)=(?<c>\d+)/ & ((math.add($a, $b), c): (<10, /\d/))`)
@@ -3418,8 +3424,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
   or `pcrec.NAME`); a binding that hides a label
-  draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label; in pattern position a bare label with no
-  binding of its name is `pattern(x)`, and with one the compile error (ruled, lib/builtin/pattern). Since label-reference only the labels a
+  draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label; in pattern position and on the value side of `:` a bare label with no
+  binding of its name is `pattern(x)`, and with one the compile error (ruled, lib/builtin/pattern; the value side: bare-name-conditions). Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
   binding of the same name, and for binding names on a library adding one under `{*} := sys.import(…)`
   (core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
@@ -3718,7 +3724,7 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position both a label written in the definition (a part label or a named group; the manager's reading) and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position or on the value side of `:` both a label written in the definition (a part label or a named group; the manager's reading) and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
@@ -3868,7 +3874,7 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
      core/principles/one-scope (an operator is evaluated where written) it is his case-flag-by-spelling: under one
      `(?i)` a set written with `&`/`~` and its lookaround spelling in rx text answer apart (core/patterns/flags).
   2. A bare name is a LABEL in a label slot (left of `:` or `?:`, left of the labelling `=`, in an export list, a
-     symbol or reference argument its callee's head declares) and a BINDING elsewhere, except in pattern position a
+     symbol or reference argument its callee's head declares) and a BINDING elsewhere, except in pattern position and on the value side of `:` a
      label written in the definition (a part label or a named group; the manager's reading) with no binding of its name: `pattern(x)` (ruled, lib/builtin/pattern) (core/conditions/form, core/operators/bindings/reference; the slot list, the manager's).
   3. Kept aliases: `/abc/i` is a leading `(?i)` (trailing-literal-flags); `x{3,}` is `x{3,_}` (brace-count-underscore).
   4. The zero-width family's two stated exceptions: atomic a name, `atomic(…)`; lookbehind rx text only.
