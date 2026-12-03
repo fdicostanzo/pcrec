@@ -126,6 +126,31 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [GRAPH-FORM] U2b — the checker product (src/ir/dfa.c), dark: no row admits
+# it, so this check points a test-local row at every lookaround through a
+# compose hook and compares each machine (search minimized and not, reverse,
+# match-here, the notempty retry, the marked walk) with libpcre2 over a
+# generated subject set, plus the width walk over the product NFA against the
+# ERASE NFA's. Exit 77 = libpcre2-8-0 absent: a loud SKIP, never a PASS.
+# Sabotage S3781-S3792 red here. See the check's header.
+# ---------------------------------------------------------------------------
+BINX="$WORKDIR/product_check"
+if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
+    echo "core: FAILED TO BUILD product_check.c" >&2
+    exit 1
+fi
+OUTX="$WORKDIR/product_check.out"
+"$BINX" 2>&1 | tee "$OUTX"
+binx_rc="${PIPESTATUS[0]}"
+if [ "$binx_rc" -eq 77 ]; then
+    echo "SKIP: product_check: libpcre2-8-0 absent (not a pass)"
+elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -ge 190 ]; then
+    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green"
+else
+    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (floor 190), $(grep -c '^FAIL' "$OUTX") failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [REVW.2] wave 2, EP2 step 10 / lens 1 X8 — `pcrec_sb_stampf`/`pcrec_sb_stampwf`/
 # `pcrec_sb_stamp_str`, the artifact-stamp primitives. UNLIKE `pcrec_sb_fragf` above,
 # every byte these write lands in the emitted `.c`, so the four byte-identity
