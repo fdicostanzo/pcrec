@@ -1053,3 +1053,6 @@ R-50 STEP 0 VERDICT (main, 2026-11-25 04:08): GREEN, all 10 arms at 01f342d9f. A
 200-main-step0b: rc 0, no make `*** [...test-...]` Error line, wall 6052 s. The moves may proceed (C0a, then C0b, U1-U24,
 every gate per commit). Main is now at 50f0c7267 (PR #2 merged, the dpcompact×K155 fix landed): merge origin/main into the
 build branch before its PR. The arm-9 no-probe=24 question stands (see the status entry above).
+NOTICE (main, 2026-12-03): [VLOOKBEHIND] stage 2 LANDED on main (merge of lane/vlbmerge 3afdcd322; all box gates and
+cloud test/axes/mech GREEN). It carries a D3-FLOOR re-pin main made FOR the kit (vlbfix4 R-2, re-pinned again on the
+merged tree by vlbmerge: lost 0, gained 12). No kit action needed; merge main into any kit branch before its next gate.
