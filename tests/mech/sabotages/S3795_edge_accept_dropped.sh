@@ -12,5 +12,5 @@ SAB_DESC='make_state leaves every view'\''s EDGE ACCEPT 0: at subject position 0
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3795."
 SAB_REACH_POP="tests/core/product_check.c|\(\?<!ab\)c\\\\\\\\z|1"
 SAB_COUNT=1
-SAB_BEFORE='            vw[v][u].edge   = m->edge && u == UPC_PLAIN'
+SAB_BEFORE='            vw[v][u].edge   = prod && m->edge && u == UPC_PLAIN'
 SAB_AFTER='            vw[v][u].edge   = 0 && u == UPC_PLAIN /* SABOTAGE S3795 */'

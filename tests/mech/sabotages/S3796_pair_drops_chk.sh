@@ -2,7 +2,7 @@
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree
-# (lane gfu2bfix, 2026-12-03): 43 lines red, each the iff's internal error.
+# (lane gfu2bfix, 2026-12-03): 44 lines red then (the header said 43, review r154 S3796-FIGURE); 47 on lane gfu2bfix2's case list (r154), each the iff's internal error.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3796
 SAB_ID="S3796-pair-drops-chk"

@@ -139,8 +139,15 @@ fi
 # with no positive subject, an unreached reverse (U2c/U2d's priming) or no
 # reverse machine (ENG_ATTEMPT's route): never a pass. Re-pin both with the
 # case list, in the same change.
-PRODUCT_CHECK_PASS=269
-PRODUCT_CHECK_NOTE=47
+PRODUCT_CHECK_PASS=309
+PRODUCT_CHECK_NOTE=49
+# Under AddressSanitizer the decline row (its own address-space bound, which
+# the shadow reservation refuses) is a NOTE, not a PASS (r154 DECLINE-ROW):
+# one row moves from one pin to the other, by name, never a floor.
+case "${SANFLAGS:-}" in
+    *-fsanitize=address*) PRODUCT_CHECK_PASS=$((PRODUCT_CHECK_PASS - 1))
+                          PRODUCT_CHECK_NOTE=$((PRODUCT_CHECK_NOTE + 1)) ;;
+esac
 BINX="$WORKDIR/product_check"
 if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
     echo "core: FAILED TO BUILD product_check.c" >&2
@@ -148,10 +155,12 @@ if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
 fi
 OUTX="$WORKDIR/product_check.out"
 # Held under `ulimit -v` (r153 lesson 1: an in-process growth family is
-# bounded by the process, never by the box): its decline row
-# (CHARGE-UNTESTED's pin) must refuse on K7's budget at ~350 MB, so a budget
-# charged but not tested ends here in an allocation failure, red. Not under
-# a sanitizer, whose shadow reservation a virtual-memory limit refuses.
+# bounded by the process, never by the box). The decline row
+# (CHARGE-UNTESTED's pin) does NOT depend on it: it runs in a forked child
+# under the child's own 2 GB bound (product_check.c's decline_row, r154
+# DECLINE-ROW), so its K7-vs-allocation-failure verdict holds under ubsan
+# too, where this ulimit is dropped (a sanitizer's shadow reservation is
+# refused by a virtual-memory limit).
 (
     if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
     exec "$BINX"

@@ -36,12 +36,16 @@
  *              marking) equals its value over the ERASE NFA (kset's
  *              frontier passes an N_CHK).
  *
- * Each position's accept is read in its POSITION view (END at n, EOL before
- * a final newline) under the context atom of the byte the machine reads
- * next, so mixed ctx-node + checker hosts are simulated; the reverse walk
- * starts in the END view at e == n (its INIT boundary) and reads the EDGE
- * ACCEPT at subject position 0 (graph_form.md §3.4, r153 REV-EDGE). A
- * start-anchored host has no reverse machine (ENG_ATTEMPT's route), a NOTE.
+ * Each position is simulated in its POSITION view (END at n, EOL before a
+ * final newline), in both directions and for BOTH reads the emitter makes
+ * there: the accept, under the context atom of the byte the machine reads
+ * next, AND the step out of the position (the emitter steps a final newline
+ * through the EOL view's `$`-gated row, r154 EOL-VIEW-UNCHECKED), so mixed
+ * ctx-node + checker hosts and `$`/`\Z` hosts on a newline alphabet are
+ * simulated; the reverse walk starts in the END view at e == n (its INIT
+ * boundary) and reads the EDGE ACCEPT at subject position 0 (graph_form.md
+ * §3.4, r153 REV-EDGE). A start-anchored host has no reverse machine
+ * (ENG_ATTEMPT's route), a NOTE.
  *
  * Every line prints its POSITIVE count (subjects libpcre2 matches); a line
  * with none is a NOTE, never a pass (it is green for an always-reject
@@ -56,6 +60,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 #include "core/internal.h"
 #include "facts/facts_derive.h"
@@ -122,10 +129,11 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               wrong for every machine (r153 REV-EDGE's `bc\z`) shows;
  *   CK_DECLINE  a growth family that must REFUSE cleanly on K7's element
  *               budget (graph_form.md §3.11, r153 CHARGE-UNTESTED's pin):
- *               PASS iff the compile refuses with K7's message. The runner
- *               holds the process under `ulimit -v`, so a budget charged
- *               but not tested ends in an allocation failure (another
- *               message), never in a box-wide blow-up. */
+ *               PASS iff the compile refuses with K7's message. It runs in
+ *               a forked child under the child's OWN address-space bound
+ *               (decline_row, r154 DECLINE-ROW), so a budget charged but
+ *               not tested ends in an allocation failure (another message),
+ *               never in a box-wide blow-up, whatever the runner's ulimit. */
 typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
@@ -172,6 +180,20 @@ static const Case cases[] = {
     { "ab(?<=ab)$",                                 "ab", CK_PRODUCT },
     { "(?<=ab)\\z",                                 "xab", CK_PRODUCT },   /* r153 REV-EDGE: reverse upcoming side is the LEFT */
     { "bc\\z",                                      "abc", CK_PLAIN },
+    /* r154 EOL-VIEW-UNCHECKED: `$`/`\Z` hosts on a NEWLINE alphabet, where
+     * the EOL view (before a final newline) is read AND stepped from: two
+     * checker-free controls (the simulation's own reading of the view, both
+     * directions) and checker hosts in that view */
+    { "b*$",                                        "b\n", CK_PLAIN },
+    { "a\\Z",                                       "a\n", CK_PLAIN },
+    { "a$\\n",                                      "a\n", CK_PLAIN },   /* `$` inside: the reverse loop's view */
+    { "(?<!ab)\\Z",                                 "ab\n", CK_PRODUCT },
+    { "(?<!b\\n)$",                                  "ab\n", CK_PRODUCT },
+    /* r154 EDGE-MIN-UNWITNESSED: two reverse states equal in transitions,
+     * `accept` and `adist` but not in their EDGE ACCEPT; the `|c` branch
+     * makes the merged machine undershoot a TRUE start the reverse line
+     * reads (r154 lesson 2) */
+    { "(?<!ab)xc|(?<=[^b]|[^a]b)yc|c",              "abcxy", CK_PRODUCT },
     /* r153 CHECK-SHAPES: mixed ctx-node + checker hosts (a one-character
      * lookaround or `\b` stays an A_CTX beside a checker: a class axis) */
     { "(?<=a)b(?=cd)",                              "abcd", CK_PRODUCT },
@@ -251,7 +273,9 @@ static int atom_at(const Dfa *d, const uint8_t *s, int n, int i)
 }
 
 /* The forward scan from `start` over s[0..n): the last recorded end, each
- * position's accept read in its view, under the atom of the byte AFTER it. */
+ * position's accept read in its view, under the atom of the byte AFTER it,
+ * and the step taken FROM that view (r154 EOL-VIEW-UNCHECKED: the emitter
+ * steps a final newline through the EOL view's row). */
 static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
 {
     int last = -1, S = start;
@@ -260,24 +284,26 @@ static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
         if (pcrec_dfa_view_accept(d, v, u))
             last = pos - pcrec_dfa_view_adist(d, v, u);
         if (pos == n) break;
-        S = d->st[S].tr[d->clsmap[s[pos]]];
+        S = d->st[v].tr[d->clsmap[s[pos]]];
     }
     return last;
 }
 
 /* The reverse scan from `e` down to 0: the least `pos + adist`. It starts in
- * the start state's POSITION view at `e` (the END state when e == n: the
- * reverse INIT boundary, where `\z`/`$` pass and no lookbehind obligation
- * resolves), steps from that view, reads each position's accept under the
- * atom of the byte BEFORE it, and at subject position 0, the termination,
- * reads the EDGE ACCEPT (graph_form.md §3.4, r153 REV-EDGE). */
+ * the start state at `e` (the END state when e == n: the reverse INIT
+ * boundary, where `\z`/`$` pass and no lookbehind obligation resolves), and
+ * at EVERY position, as the emitter's reverse loop does (r154
+ * EOL-VIEW-UNCHECKED), reads and steps from the state's POSITION view,
+ * each accept under the atom of the byte BEFORE it; at subject position 0,
+ * the termination, it reads the EDGE ACCEPT (graph_form.md §3.4, r153
+ * REV-EDGE). */
 static int rev_start(const Dfa *d, const uint8_t *s, int n, int e)
 {
     int S = e == n ? d->s0 : d->s1u[atom_at(d, s, n, e)];
     if (S < 0) return -1;
-    S = view_at(d, S, e, s, n);
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
+        S = view_at(d, S, pos, s, n);
         int u = atom_at(d, s, n, pos - 1);
         int c = -1;
         if (pos == 0) {
@@ -302,13 +328,15 @@ static const char *const mname[M_N] = {
 
 /* One machine's line: subjects compared, wrong, POSITIVES (libpcre2 found a
  * match: a line with none passes for an always-reject machine, r153
- * ZERO-POSITIVE, so it is a NOTE and never counted) and inconclusive
- * reference calls skipped (P2-ERRORS). */
-typedef struct { long cases, bad, pos, skip; char first[160]; } Tally;
+ * ZERO-POSITIVE, so it is a NOTE and never counted) and INCONCLUSIVE
+ * subjects, whose reference call hit a limit (P2-ERRORS): not compared,
+ * counted per line. ("skipped" is the summary's word for a CASE libpcre2
+ * does not compile, r154 INCONCLUSIVE-PATH: one word per meaning.) */
+typedef struct { long cases, bad, pos, inc; char first[160]; } Tally;
 
 static void tally(Tally *t, bool ok, const char *subj, int got, int want)
 {
-    if (want == P2_INCONCLUSIVE) { t->skip++; return; }
+    if (want == P2_INCONCLUSIVE) { t->inc++; return; }
     t->cases++;
     if (want >= 0) t->pos++;
     if (ok) return;
@@ -317,58 +345,80 @@ static void tally(Tally *t, bool ok, const char *subj, int got, int want)
                  subj, got, want);
 }
 
-/* Builds every machine of the current case from `root` and checks it. */
+/* The current case's heap builds and libpcre2 handles, owned by main and
+ * freed there after the driver returns, on BOTH paths (coding.md §1.6's
+ * CALLER-OWNS rule, r154 DECLINE-ROW): a refusal is a `pcrec_ctx_fail`
+ * longjmp out of a build, which leaves run_case mid-way and strands every
+ * local it held. */
+typedef struct {
+    Nfa   fn, mn, en, rn;
+    Dfa   fd, fr, ad, ne, md2, rd;
+    void *code, *md;
+} Builds;
+static Builds B;
+
+/* Frees the current case's builds and handles and clears them. */
+static void builds_free(void)
+{
+    Nfa *ns[] = { &B.fn, &B.mn, &B.en, &B.rn };
+    for (size_t i = 0; i < sizeof ns / sizeof ns[0]; i++) free(ns[i]->st);
+    Dfa *ds[] = { &B.fd, &B.fr, &B.ad, &B.ne, &B.md2, &B.rd };
+    for (size_t i = 0; i < sizeof ds / sizeof ds[0]; i++) { free(ds[i]->st); free(ds[i]->tab); }
+    if (B.md) p2_md_free(B.md);
+    if (B.code) p2_code_free(B.code);
+    memset(&B, 0, sizeof B);
+}
+
+/* Builds every machine of the current case from `root` into `B` and checks
+ * it. */
 static void run_case(Ctx *cx, Ast *root)
 {
     const Case *k = cur;
     int erc; size_t eoff;
-    void *code = p2_compile((const uint8_t *)k->pat, strlen(k->pat), 0, &erc, &eoff, NULL);
+    void *code = B.code = p2_compile((const uint8_t *)k->pat, strlen(k->pat), 0, &erc, &eoff, NULL);
     if (!code) {
         printf("SKIP: %s: libpcre2 does not compile it (error %d)\n", k->pat, erc);
         skip_n++;
         return;
     }
-    void *md = p2_md(code, NULL);
+    void *md = B.md = p2_md(code, NULL);
 
     SaveList sl = { .n = 0 };
     pcrec_ast_visit(root, save_look, &sl);
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
 
     /* forward: the wrapped product, as the driver's ENG_UNANCH build */
-    Nfa fn; Dfa fd, fr, ad, ne, md2; Nfa mn, en, rn; Dfa rd;
-    memset(&fn, 0, sizeof fn); memset(&fd, 0, sizeof fd); memset(&fr, 0, sizeof fr);
-    memset(&ad, 0, sizeof ad); memset(&ne, 0, sizeof ne); memset(&md2, 0, sizeof md2);
-    memset(&mn, 0, sizeof mn); memset(&en, 0, sizeof en); memset(&rn, 0, sizeof rn);
-    memset(&rd, 0, sizeof rd);
-    pcrec_build_nfa(cx, root, &fn, false, false, &pcrec_nfa_lower_product);
-    bool built_chk = fn.nchk > 0;
-    pcrec_nfa_wrap_unanchored(cx, &fn);
-    pcrec_build_min_dfa(cx, &pcrec_bs_search, &fn, &fd, fn.start);
-    pcrec_build_dfa(cx, &fn, &fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
-                    fn.start, false);
-    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &fn, &ad, fn.anch_start);
-    ne.notempty = true;
-    pcrec_build_min_dfa(cx, &pcrec_bs_retry, &fn, &ne, fn.anch_start);
+    Nfa *fn = &B.fn, *mn = &B.mn, *en = &B.en, *rn = &B.rn;
+    Dfa *fd = &B.fd, *fr = &B.fr, *ad = &B.ad, *ne = &B.ne, *md2 = &B.md2, *rd = &B.rd;
+    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
+    bool built_chk = fn->nchk > 0;
+    pcrec_nfa_wrap_unanchored(cx, fn);
+    pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
+                    fn->start, false);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
+    ne->notempty = true;
+    pcrec_build_min_dfa(cx, &pcrec_bs_retry, fn, ne, fn->anch_start);
     /* the marked walk over the unwrapped product (no tail: d stays 0); the
      * width walk reads the PLAIN product NFA, before marking (r153
      * WIDTH-INPUT: walking the marked one let a mark_distances defect
      * read as a width failure) */
-    pcrec_build_nfa(cx, root, &mn, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, mn, false, false, &pcrec_nfa_lower_product);
     long long pmin, pmax, emin, emax;
-    pcrec_width_walk(cx, &mn, &pmin, &pmax);
-    int top = pcrec_nfa_mark_distances(cx, &mn, 0);
-    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &mn, &md2, mn.anch_start);
+    pcrec_width_walk(cx, mn, &pmin, &pmax);
+    int top = pcrec_nfa_mark_distances(cx, mn, 0);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, mn, md2, mn->anch_start);
     /* reverse: none on a start-anchored host, whose route (ENG_ATTEMPT,
      * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
-    pcrec_build_nfa(cx, root, &rn, true, false, &pcrec_nfa_lower_product);
-    const bool has_rev = !pcrec_nfa_has_bot(&rn);
+    pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product);
+    const bool has_rev = !pcrec_nfa_has_bot(rn);
     bool rev_cons = false;
-    for (int c = 0; c < rn.nchk; c++)
-        rev_cons |= (ChkSide)rn.chks[c].side == CHK_CONSUMED;
-    if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &rn, &rd, rn.start);
+    for (int c = 0; c < rn->nchk; c++)
+        rev_cons |= (ChkSide)rn->chks[c].side == CHK_CONSUMED;
+    if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
     /* width: the product NFA's walk equals the ERASE NFA's */
-    pcrec_build_nfa(cx, root, &en, false, false, &pcrec_nfa_lower_erase);
-    pcrec_width_walk(cx, &en, &emin, &emax);
+    pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase);
+    pcrec_width_walk(cx, en, &emin, &emax);
 
     Tally t[M_N];
     memset(t, 0, sizeof t);
@@ -407,34 +457,42 @@ static void run_case(Ctx *cx, Ast *root)
         p2_run(code, md, s, n, 0, &ps, &pe);
         p2_run(code, md, s, n, P2_ANCHORED, &as, &ae);
         p2_run(code, md, s, n, P2_ANCHORED | P2_NOTEMPTY_ATSTART, &rs, &re);
-        int g = fwd_end(&fd, fd.s0, s, n);
+        int g = fwd_end(fd, fd->s0, s, n);
         tally(&t[M_SEARCH], g == pe, buf, g, pe);
-        g = fwd_end(&fr, fr.s0, s, n);
+        g = fwd_end(fr, fr->s0, s, n);
         tally(&t[M_SEARCH_RAW], g == pe, buf, g, pe);
-        g = fwd_end(&ad, ad.s0, s, n);
+        g = fwd_end(ad, ad->s0, s, n);
         tally(&t[M_HERE], g == ae, buf, g, ae);
-        g = fwd_end(&ne, ne.s0, s, n);
+        g = fwd_end(ne, ne->s0, s, n);
         tally(&t[M_RETRY], g == re, buf, g, re);
-        g = fwd_end(&md2, md2.s0, s, n);
+        g = fwd_end(md2, md2->s0, s, n);
         tally(&t[M_MARKED], g == ae, buf, g, ae);
         if (has_rev && pe >= 0 && ps >= 0 && (!rev_cons || pe == n)) {
-            g = rev_start(&rd, s, n, pe);
+            g = rev_start(rd, s, n, pe);
             tally(&t[M_REVERSE], g == ps, buf, g, ps);
+        } else if (has_rev && pe == P2_INCONCLUSIVE) {
+            t[M_REVERSE].inc++;   /* its reference is the search's (r154) */
         }
     }
 
     for (int m = 0; m < M_N; m++) {
         if (t[m].bad == 0 && t[m].pos > 0) {
-            printf("PASS: %-46s %-18s %ld subjects, %ld positive, %ld skipped\n",
-                   k->pat, mname[m], t[m].cases, t[m].pos, t[m].skip);
+            printf("PASS: %-46s %-18s %ld subjects, %ld positive, %ld inconclusive\n",
+                   k->pat, mname[m], t[m].cases, t[m].pos, t[m].inc);
             pass_n++;
         } else if (t[m].bad == 0) {
-            printf("NOTE: %-46s %-18s %s\n", k->pat, mname[m],
+            /* the reason by CAUSE, first match (r154 INCONCLUSIVE-PATH) */
+            printf("NOTE: %-46s %-18s %s (%ld inconclusive)\n", k->pat, mname[m],
                    m == M_REVERSE && !has_rev
                        ? "no reverse machine (a start anchor: ENG_ATTEMPT's route)"
-                   : t[m].cases == 0
+                   : t[m].cases == 0 && t[m].inc > 0
+                       ? "no subject compared: every reference call inconclusive"
+                   : t[m].cases == 0 && m == M_REVERSE
                        ? "not reached (reverse priming is U2c/U2d's)"
-                       : "no positive subject: green for an always-reject machine, not counted");
+                   : t[m].cases == 0
+                       ? "no subject compared"
+                       : "no positive subject: green for an always-reject machine, not counted",
+                   t[m].inc);
             note_n++;
         } else {
             fprintf(stderr, "FAIL: %s %s: %ld of %ld wrong; first %s\n", k->pat,
@@ -458,15 +516,10 @@ static void run_case(Ctx *cx, Ast *root)
         printf("PASS: %-46s width walk %lld..%lld\n", k->pat, pmin, pmax);
     }
     printf("INFO: %-46s states search %d (unminimized %d) reverse %d "
-           "match-here %d retry %d atoms %d\n", k->pat, fd.n, fr.n, rd.n, ad.n,
-           ne.n, fd.natoms);
+           "match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n, rd->n, ad->n,
+           ne->n, fd->natoms);
 
-    free(fn.st); free(mn.st); free(en.st); free(rn.st);
-    Dfa *ds[] = { &fd, &fr, &ad, &ne, &md2, &rd };
-    for (size_t i = 0; i < sizeof ds / sizeof ds[0]; i++) { free(ds[i]->st); free(ds[i]->tab); }
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
-    p2_md_free(md);
-    p2_code_free(code);
 }
 
 static Ast *hook(Ctx *cx, Ast *root)
@@ -476,6 +529,83 @@ static Ast *hook(Ctx *cx, Ast *root)
         run_case(cx, root);
     }
     return root;
+}
+
+/* r154 DECLINE-ROW: a decline row's address-space bound, the CHILD's own
+ * (setrlimit), so the K7-vs-allocation-failure verdict depends on no
+ * runner `ulimit` (which a sanitizer run drops). And the least k a decline
+ * row may have: S3797 (a charge added but not tested) still PASSES at
+ * k = 20 under 2 GB and goes red from k = 22 (measured r154), so a smaller
+ * row would pass every pin while witnessing nothing. */
+#define DECLINE_AS_BYTES (2000000000L)
+#define DECLINE_MIN_K    22
+
+/* The number of lookaheads `(?=` in `pat` (a decline row's k). */
+static int count_looks(const char *pat)
+{
+    int k = 0;
+    for (const char *p = pat; (p = strstr(p, "(?=")) != NULL; p += 3) k++;
+    return k;
+}
+
+/* Runs decline row `ci` in a forked child under its own address-space
+ * bound: PASS iff the compile refuses on K7's element budget. The child's
+ * heap dies with it. Under AddressSanitizer, whose shadow reservation an
+ * address-space bound refuses, the row is a NOTE: not run, never a pass. */
+static void decline_row(const Case *ci, const pcrec_options *o)
+{
+    int k = count_looks(ci->pat);
+    if (k < DECLINE_MIN_K) {
+        fprintf(stderr, "FAIL: %.46s...: k = %d lookaheads, below %d: cannot "
+                "witness an untested charge under the child's bound\n",
+                ci->pat, k, DECLINE_MIN_K);
+        fail_n++;
+        return;
+    }
+#ifdef __SANITIZE_ADDRESS__
+    (void)o;
+    printf("NOTE: %.46s... decline row not run under AddressSanitizer (no "
+           "address-space bound)\n", ci->pat);
+    note_n++;
+#else
+    fflush(stdout);
+    fflush(stderr);
+    pid_t pid = fork();
+    if (pid < 0) { fprintf(stderr, "FAIL: decline row: fork failed\n"); fail_n++; return; }
+    if (pid == 0) {
+        struct rlimit rl;
+        if (getrlimit(RLIMIT_AS, &rl) == 0 &&
+            (rl.rlim_cur == RLIM_INFINITY || rl.rlim_cur > (rlim_t)DECLINE_AS_BYTES)) {
+            rl.rlim_cur = (rlim_t)DECLINE_AS_BYTES;
+            if (setrlimit(RLIMIT_AS, &rl) != 0) _exit(3);
+        }
+        pcrec_output out;
+        pcrec_error err;
+        memset(&out, 0, sizeof out);
+        cur = ci;
+        hook_ran = false;
+        int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
+                                      hook, NULL, NULL, NULL);
+        builds_free();
+        bool k7 = rc != 0 && strstr(err.msg, "subset construction exceeds") &&
+                  strstr(err.msg, "state-set elements");
+        if (!k7) fprintf(stderr, "decline row: %s\n", rc ? err.msg : "compiled: no budget refusal");
+        if (rc == 0) pcrec_output_free(&out);
+        fflush(stderr);
+        _exit(k7 ? 0 : 1);
+    }
+    int st = 0;
+    if (waitpid(pid, &st, 0) == pid && WIFEXITED(st) && WEXITSTATUS(st) == 0) {
+        printf("PASS: %.46s... declines on K7's budget (k = %d, child bound %ld bytes)\n",
+               ci->pat, k, DECLINE_AS_BYTES);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %.46s...: no K7 refusal (child %s %d)\n", ci->pat,
+                WIFSIGNALED(st) ? "signal" : "exit",
+                WIFSIGNALED(st) ? WTERMSIG(st) : WEXITSTATUS(st));
+        fail_n++;
+    }
+#endif
 }
 
 int main(int argc, char **argv)
@@ -498,25 +628,13 @@ int main(int argc, char **argv)
         pcrec_default_options(&o);
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
+        if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
         cur = ci;
         hook_ran = false;
         memset(&out, 0, sizeof out);
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
-        if (ci->kind == CK_DECLINE) {
-            bool k7 = rc != 0 && strstr(err.msg, "subset construction exceeds") &&
-                      strstr(err.msg, "state-set elements");
-            if (k7) {
-                printf("PASS: %.46s... declines on K7's budget\n", ci->pat);
-                pass_n++;
-            } else {
-                fprintf(stderr, "FAIL: %.46s...: %s\n", ci->pat,
-                        rc ? err.msg : "compiled: no budget refusal");
-                fail_n++;
-            }
-            if (rc == 0) pcrec_output_free(&out);
-            continue;
-        }
+        builds_free();   /* both paths: a refusal strands them (DECLINE-ROW) */
         if (rc != 0) {
             fprintf(stderr, "FAIL: %s: compile: %s\n", ci->pat, err.msg);
             fail_n++;

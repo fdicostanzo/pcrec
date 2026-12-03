@@ -29,7 +29,7 @@
  * the identity gates (scripts/emit_sweep.py, scripts/cls_identity.py) are
  * what would see.
  *
- * `Nfa.look` (the [GRAPH-FORM] U2 build record's member) is keyed too but NOT
+ * `Nfa.lower.look` (the [GRAPH-FORM] U2 build record's member) is keyed too but NOT
  * read by `pcrec_build_dfa`: it reaches a machine only through `N_CHK`
  * content, and such a build bypasses the memo, so it is a DEFENSIVE TAG (a
  * later reader of `look` cannot go stale). Cost: two attempts with different

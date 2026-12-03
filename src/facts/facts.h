@@ -482,7 +482,7 @@ typedef enum {
     PF_WHY_PIECES_WALL,
     PF_WHY_PIECES_OVER,
     PF_WHY_PIECES_ONE,
-    /* [UCP] U3 a byte walk over an ISLAND NFA (`Nfa.island`): its character
+    /* [UCP] U3 a byte walk over an ISLAND NFA (`Nfa.lower.island`): its character
      * edges consume one to four bytes, so no byte position is stated. */
     PF_WHY_ISLAND,
     /* span_arms L1 (§14.3 D-9): `req_whole_run`'s walk proved no attempt can

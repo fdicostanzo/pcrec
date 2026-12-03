@@ -3100,7 +3100,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (pcrec_artifact_has_dfa_scan(&cx)) {
             /* [UCP] U3 T4 row 1: a context set this encoding cannot express
              * byte by byte has no all-byte machine, so both NFAs are ISLAND
-             * builds (character edges, `Nfa.island`). Selection's `island`
+             * builds (character edges, `Nfa.lower.island`). Selection's `island`
              * row decided it (`Ctx.island_route`, src/opt/select_engine.c)
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */

@@ -117,7 +117,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
         switch (st->k) {
         case N_CLASS:
         /* [UCP] U3 unreachable: every entry below declines an island NFA,
-         * whose character edges are not one byte (`Nfa.island`). Listed for
+         * whose character edges are not one byte (`Nfa.lower.island`). Listed for
          * the absent `default:`'s reason above. */
         case N_WCHAR:
             w->cur[w->ncur++] = s;

@@ -2988,6 +2988,32 @@ typedef struct {
     int      edge;
 } DView;
 
+/* [GRAPH-FORM] r154 ACCEPT-TWO-HOMES THE ONE ORDER of a view's accept
+ * OUTPUT (graph_form.md §3.2 item 5): `accept`, then `adist`, then the EDGE
+ * ACCEPT, as stored; 0 = the same output. The intern table (dfa.c's
+ * `view_same`) and minimization's initial partition (src/opt/minimize.c)
+ * both key on it, so a new accept member joins here, once, and both see it.
+ * An all-zero view is the "accepts nothing" key. */
+static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
+{
+    if (a->accept != b->accept) return a->accept < b->accept ? -1 : 1;
+    if (a->adist != b->adist) return a->adist < b->adist ? -1 : 1;
+    if (a->edge != b->edge) return a->edge < b->edge ? -1 : 1;
+    return 0;
+}
+
+/* ... and THE ONE HASH of it, view `u`'s salted mix into `h`; the product
+ * members join only where nonzero, so a checker-free machine's probe
+ * sequences are the pre-product ones. The salt is not part of FNV-1a and
+ * stays open-coded (fnv1a_32_mix's header says why). */
+static inline uint32_t pcrec_dview_accept_hash(uint32_t h, const DView *v, int u)
+{
+    h = fnv1a_32_mix(h, (uint32_t)v->accept + 0x9e37u + (uint32_t)u * 0x2545u);
+    if (v->adist) h = fnv1a_32_mix(h, (uint32_t)v->adist);
+    if (v->edge) h = fnv1a_32_mix(h, (uint32_t)v->edge + 0x7f4au);
+    return h;
+}
+
 typedef struct {
     /* [M6.2 wave B, generalized in wave C] THE CLASS VIEWS — the SAME pre-set
      * closed once per class-axis context (assertions_design.md §3.5/§3.6).
