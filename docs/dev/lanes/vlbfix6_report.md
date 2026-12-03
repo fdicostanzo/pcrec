@@ -1,6 +1,7 @@
 # vlbfix6 report
 
 ## STATE AT HANDOFF
+OWED: none
 Fix committed on lane/vlbfix6. Rulings file empty (no entries applied).
 
 ## CAUSE
