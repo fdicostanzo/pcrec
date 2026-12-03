@@ -15448,3 +15448,23 @@ dropped as its meaning and is now the compile error (17 `[A = A]` and 2 `[year =
 label ever named like a binding, the clash rule (bare-label-clash) has no case left inside a definition except names
 that enter scope from outside (`{*} := pcrec`): that is clash-spread-names, still to ask; (4) own-name recursion is
 unchanged where it can occur (no binding of the name).
+
+### 2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options
+tags: core/modules/default-set core/modules/all-symbols lib/builtin/options lib/builtin/warn core/labels/paths
+Asked: under label-rhs-binding, do names spread in by `{*} := pcrec` (`range`, `count`, `left`, …) count as "a current
+binding", so `[range = …]` is an error and a name a later release adds breaks a program? The manager's lean: no (only
+written or named bindings count; a spread name loses to the label, with a warning). His words, verbatim:
+"clash-spread-names: in SQL there is "SELECT *" which against some random table is discouraged as bad engineering
+because the tables names can change and you don't know what that means to your statement. but we allow it because its
+handy in general test/ad hoc situations. i view {*} kind of like that. for examples and testing its a convenient
+shorthand. but good engineering means before you finalize, you convert to {sys, rx, range} := pcrec. i'd like to say we
+have a "use strict" type mode that would not allow such constructs. one could put pcrec.sys.options.on("strict") and it
+would error at {*}. so i say keep it regular but use options to control. you could also have an option to provide the
+functionality you want but then you'd have to do that before the {*}". Class: RULING: keep it regular: a spread name is
+a binding in scope like any other, so setting a label of its name is the compile error (against the manager's lean);
+`{*}` is the ad hoc / test convenience, finished code names its imports (`{sys, rx, range} := pcrec`); a strict mode
+refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder). IDEA (not ruled): an option, given before the
+`{*}`, under which spread names yield to labels. The manager's note, TO TELL: one-strictness-control (2026-12-01) dropped
+`options.strict` as "the same fact as `warn.error`"; the reading that fits both rulings: `{*}` draws a warning
+(off by default, so tests stay quiet), and strict is making it an error (`sys.warn.error(…)`), possibly under a named
+bundle "strict"; to confirm (strict-spelling).
