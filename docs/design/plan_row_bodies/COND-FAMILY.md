@@ -15331,3 +15331,20 @@ His words, verbatim: "bare-label-pattern: $x would match the exact value". Class
 ADOPT: a bare label is its pattern, and the same-text case is `$x`, which core/values/reads (ruled 2026-11-23) already
 makes a one-string rx of the label's text, so `[x = /\d+/] .. "," .. $x` is the second row. The guard was the
 manager's lean, not addressed by his words: asked to confirm (bare-label-clash).
+
+### 2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)
+tags: lib/builtin/pattern core/modules/default-set core/diagnostics/errors
+His words, verbatim: "bare-label-clash: agree with compiler error. This means bare labels are effectively subroutine
+calls". Class: RULING (as asked: a bare name that is both a label of the definition and a binding in scope is a compile
+error naming `pattern(x)` or a rename); and an OBSERVATION, answered by the manager in the next entry.
+
+### 2026-12-02 MANAGER — "bare labels are effectively subroutine calls": yes, with three edges (readings)
+tags: lib/builtin/pattern core/patterns/no-go-back
+The manager's answer to his observation: yes, a bare label (`pattern(x)`) is PCRE's subroutine call `(?&x)` in effect:
+it places the group's PATTERN, not its text; it carries the flags in force where the group is written
+(lib/builtin/pattern); and a `::` inside it stays inside it (point-scope, confined: the same as PCRE confines a verb in a
+call). Three edges, the manager's readings for the next fold: (1) a group that refers outside itself is a compile
+error for `pattern(x)` (stated), where PCRE's call allows it; (2) `pattern(x)` inside x's own group (recursion) is not
+stated; reading: a compile error for now (conservative); (3) labels inside the placed copy: PCRE discards a call's
+captures (run, libpcre2: `(?<x>(?<d>\d)+),(?&x)` on `12,345` WHOLE: rc 3, d = `2`, the first group's, not the call's
+`5`); the documents do not say; reading: as PCRE, the placed copy sets no labels (label the placement to read anything).
