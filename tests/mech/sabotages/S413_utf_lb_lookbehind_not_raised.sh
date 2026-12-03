@@ -31,7 +31,7 @@ SAB_ID="S413-utf-lb-lookbehind-not-raised"
 SAB_FILE='src/parse/mod_lookaround.c'
 SAB_SUITES="utfcheck"
 SAB_DESC="a multi-character lookbehind no longer raises the LB fact at parse time, so <prefix>_valid_upto steps back too little and -futf-check misses ill-formed bytes in the lookbehind's window that PCRE2_UTF refuses"
-SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): (?<=..)b under -e utf8 -futf-check no longer defines rx_VALID_LB 2. The matrix figure is owed at the slot.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbtidy 2026-12-03 at the r156 F3 re-plant (`if (j->tab)`; tools/review/plant.sh, then tests/utfcheck/run_utfcheck.sh on the planted compiler): 3 checks pass, 934 fail; (?<=..)b under -e utf8 -futf-check no longer defines rx_VALID_LB 2; the deferred witness (?<=x(?&n))b(?<n>ab) is not among the failures. The matrix figure is owed at the slot.'
 SAB_REACH='"$PCREC" -p rx -e utf8 -futf-check --features all -o "$REACH_TMP/o.c" --pattern "(?<=..)b" && grep -qF "#define rx_VALID_LB 2" "$REACH_TMP/o.c" && echo REACH-LB2'
 SAB_REACH_EXPECT="REACH-LB2"
 SAB_EXPECT=DETECTED
