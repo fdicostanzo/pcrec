@@ -807,7 +807,10 @@ echo "population: $npat distinct corpus patterns extracted (floor 2620; LC_ALL=C
 # 5, missing group 3. Ceiling 655 (manager ruling R-4): the measured 631 plus
 # the slack the old pin had over base's own count (550 - 526 = 24). There is
 # no formula; a wider ceiling would hide that many future regressions.
-[ "$nrefused" -le 655 ] || bad "[population] $nrefused patterns REFUSED (ceiling 655; 631 measured 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
+# RE-PINNED AGAIN 2026-12-03 (lane vlbland, landing check): 618 measured by
+# vlbfix4's make test (its box job 304-...test; the lane's later fixes only
+# removed refusals), ceiling 642 = 618 + the same 24.
+[ "$nrefused" -le 642 ] || bad "[population] $nrefused patterns REFUSED (ceiling 642; 618 measured 2026-12-03, 631 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
 echo "artifacts : $ndfa DFA ($nempty of them the empty engine: body is one \`return 0\`), $nvm VM ($nvmhy of them hybrids that inline a DFA scan, $nvmhyempty of THOSE inlining an empty one; $nvmpl plain), $nrefused refused"
 echo "DFA artifacts     prefilter: $(dist "$WORKDIR/seen_pf")"
 echo "DFA artifacts     scan     : $(dist "$WORKDIR/seen_scan")"
