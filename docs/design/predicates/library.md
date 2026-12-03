@@ -237,7 +237,7 @@ defined: native (a compile-time effect on the compiler's diagnostics)
   control whose selected warnings never fire draws `pcrec.warn.unused` (core/diagnostics/warnings; the manager's reading).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
   option are readings.
-- Ruled (clash-spread-names): a strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.import.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled (core/modules/default-set).
+- Ruled (clash-spread-names): a strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled (core/modules/default-set).
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
 modes: n/a (a compile-time effect; no matching involved)
 

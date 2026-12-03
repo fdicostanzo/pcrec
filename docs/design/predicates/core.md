@@ -3584,7 +3584,7 @@ see: core/operators/statements lib/builtin/eval
   `pcrec.label.hidden` only where its own case applies, a label hidden (the manager's reading). In pattern position
   a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope, one this line brings included (ruled, clash-spread-names), is the
   compile error naming `pattern(x)` or a rename (ruled, bare-label-clash: lib/builtin/pattern).
-- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is a compile error (`[range = …]` under `{*} := pcrec`), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.import.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
+- Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is a compile error (`[range = …]` under `{*} := pcrec`), and a name a later release adds can so break a `{*}` program: the accepted cost, `{*}` being the ad hoc and test convenience; finished code names its imports, `{sys, rx, range} := pcrec`. A strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled. Spread names yielding to labels under an option: parked/ideas/spread-names-yield.
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
@@ -3780,7 +3780,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.case.fixed` | an `&` side whose own case flag keeps a letter of the result `fixed`, where that changes an answer (his "Warning confirm"); it names that side and its flag | core/holes/flags |
 | `pcrec.label.parameter` | a label on an argument naming a parameter of the callee (a reading) | core/operators/precedence |
 | `pcrec.class.join` | `[^${c}]` with two or more different values: it points at `[^${join(c)}]` | a reading (core/holes/negated-class) |
-| `pcrec.import.spread` | a `{*}` binding list; OFF by default, and strict is `sys.warn.error(…)` on it (a name the manager's) | strict-spelling; core/modules/default-set, lib/builtin/warn |
+| `pcrec.names.spread` | a `{*}` binding list; OFF by default, and strict is `sys.warn.error(…)` on it (a name the manager's) | strict-spelling; core/modules/default-set, lib/builtin/warn |
 | `pcrec.skip.literal` | a literal holding a bare `(*SKIP)` placed inside a larger program: "the skip in this literal stops at its edge" | rx-skip-scope (core/patterns/literals) |
 modes: n/a (warnings)
 

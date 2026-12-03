@@ -7,7 +7,7 @@ PASS F1_151: 9 written-out `[A = A]` lines marked "contradicted pending label-rh
 == F2_151
 PASS F2_151: "a label of the definition" gone from the base files; "a label written in the definition (a part label or a named group…)" at 5 sites (pattern x2, default-set, the errors row, syntax-summary exception 2)
 == F3_151
-PASS F3_151: default-set's clause marked a reading pending clash-spread-names; all-symbols "a warning, or in pattern position the clash error"; slug and reading in the details
+PASS F3_151: default-set's clause first marked a reading pending clash-spread-names, then (R-5) ruled; all-symbols states the later-addition cost; slug and reading in the details
 == CALL151
 PASS CALL151: the shares/differs sentence stated; libpcre2 10.46 2025-08-27, both option sets: `(?<x>ab),(?i)(?&x)` WHOLE `ab,AB` FAILS where pcrec places `(?<x>ab),(?i:ab)`, HOLDS; `(?J)(?:(?'x'a)|(?'x'b))(?&x)` WHOLE `ab` FAILS, `ba` HOLDS, `aa` HOLDS
 == F5_151
@@ -37,7 +37,8 @@ PASS PLAN151: F9 PLAN binding-own-name and F11 site lines (the hole to ask later
    library_details  lib/builtin/pattern                      +7  the DISCUSSION citation: his words (3), the record title (1), "the placement (the group where it is set" (1); R-1's item "the label is the placement" (1); the history item quoting the removed pattern-sense text (1)
 PASS PLACEMENT151: the six files: 234 occurrences of "placement" in 53 (file, piece) cells; 10 cells moved against the cut, each declared (1 pattern-sense use removed; the rest his sense or his words quoted); no pattern-sense phrase
 == CITES151
-PASS CITES151: 6 record entries in range (2026-12-02 OWNER DISCUSSION — bare-name- .. 2026-12-02 OWNER RULING — optional-on-always-, END pinned at optional-on-always-set, extended by R-1..R-3) cited at all 19 tags, his words verbatim; the 4 slugs placed
+   2026-12-02 OWNER RULING — label-rhs-binding: a label may not: in range, NOT FOLDED: no R-n for it reached this lane (asked of the manager); F1 stays pending (cited 0 times)
+PASS CITES151: 9 record entries in range (2026-12-02 OWNER DISCUSSION — bare-name- .. 2026-12-02 OWNER RULING — strict-spelling: ye, END pinned at strict-spelling, extended by R-1..R-7) cited at all 27 tags of the 8 folded, his words verbatim; label-rhs-binding in range and NOT FOLDED (no R-n), declared; the 5 slugs placed
 == NAMEGRID151
    label only   x pattern position | "in pattern position a bare name that is a label written in t…" | `[x = /\d+/] .. "," .. x`: WHOLE `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
    binding only x pattern position | "A bare name is a LABEL in a label slot (left of `:` or `?:`,…" | `A .. "," .. A`, A := `/\d+/`: WHOLE `12,345` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
@@ -59,7 +60,9 @@ PASS ALWAYS151: `[d = rx.digit] .. (d ?: "4")` and `(d: "4")` re-run (python3 -I
 == REVIEW151
 PASS REVIEW151: filed: the draft body verbatim, "Dispositions RULED" quoting all 14 lines of r151_dispositions.md (scratch), 5 critic/coordinator files, the INDEX line
 == HELD151
-PASS HELD151: NOT RULED phrases unchanged in the base files; label-rhs-binding and clash-spread-names pending, bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
+PASS HELD151: NOT RULED phrases unchanged in the base files; label-rhs-binding pending (its record ruling not folded: no R-n), bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
+== SPREAD151
+PASS SPREAD151: R-5/R-7 stated (default-set, all-symbols, warn, the row `pcrec.names.spread`, the parked option with its trigger); R-6: 4 label settings named like a spread name left in the base files, 3 of them a line ABOUT the error (call-prefix's "A part label named like the macro", now a compile error), the rest his quoted example; 2 printed lines renamed `hits` -> `found`, each the cut line renamed; 2 prose examples renamed (`left` -> `l`, `date` -> `dt`)
 == LINT151
-PASS LINT151: pred_doc_lint: checks passed 13227, failed 0
-predfix151_model: 19 checks, 0 failed
+PASS LINT151: pred_doc_lint: checks passed 13270, failed 0
+predfix151_model: 20 checks, 0 failed

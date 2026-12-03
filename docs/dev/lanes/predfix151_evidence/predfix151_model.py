@@ -55,6 +55,9 @@ Checks (one plant per check, PREDFIX151_SABOTAGE=sN; document plants alter the d
   HELD151       NOT RULED phrases unchanged vs the cut; the asks pending, never ruled (label-rhs-binding,
                 clash-spread-names; bare-name-in-hole, binding-own-name to ask later); `(*COMMIT)`, `(*PRUNE)`,
                 `(*THEN)` only parked or refused.             plant s18 (document): "Ruled (label-rhs-binding" written in
+  SPREAD151     R-5 clash-spread-names, R-7 strict-spelling stated; R-6: no printed program or example sets a label named
+                like a spread name unless the line is about the error; the renamed lines equal the cut's renamed.
+                                                           plant s20 (document): `[hits =` written back
   LINT151       pred_doc_lint ends "failed 0".             plant s19: the verdict line replaced
 Verdict: the last line `predfix151_model: N checks, F failed`; exit non-zero iff F > 0.
 Run from the worktree root: timeout 900 python3 -I -B <this file>
@@ -85,14 +88,22 @@ RB = '2026-12-02 OWNER RULING — bare-name-conditions: agree with the table'
 RQ = '2026-12-02 MANAGER — `(x: …)` vs `($x: …)`: a told statement WITHDRAWN (`?:` is legal on `$h`)'
 RA = '2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set'
 RR = '2026-12-02 OWNER RULING — optional-on-always-set: yes'
-END = RR
+LRB = '2026-12-02 OWNER RULING — label-rhs-binding: a label may not be SET to the name of a binding in scope'
+RS = '2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options'
+RT = '2026-12-02 OWNER RULING — strict-spelling: yes (strict = warnings made errors)'
+END = RT
+NOT_FOLDED = {LRB: 'in range, NOT FOLDED: no R-n for it reached this lane (asked of the manager); F1 stays pending'}
 WORDS = {TD: ['bare name-conditions. please provide a table of label contexts. when is it what using your leans. my read: a bare label is a placement now only in a condition left of :.',
               'your understanding of "placement" is different than mine. placement to me is the group as labeled in the place it is set. your table reads it as the pattern'],
          RB: ['bare name conditions: agree with your table. please provide an example that illustrates the difference between (x: ...) and ($x: ...)'],
          RQ: ['or is it now allowed as its a pattern not a placement?'],
          RA: ["aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed"],
          RR: ['optional on always set: yes'],
+         RS: None, RT: ['strict-spelling: yes.'],
          TM: None}
+def his_words(title):
+    b = recblock(title); k = b.index('His words, verbatim:') + len('His words, verbatim:')
+    k = b.index('"', k) + 1; return b[k:re.compile(r'"\.?\s+Class:').search(b, k).start()].replace('\n', ' ')
 RESULTS = []
 def check(name, ok, detail=''):
     RESULTS.append((name, ok)); print('%s %s%s' % ('PASS' if ok else 'FAIL', name, (': ' + detail) if detail else ''))
@@ -249,14 +260,14 @@ def f2():
 # ---------- F3_151 ----------
 def f3():
     core = NOW['core']
-    if sab('s4'): core = core.replace('one this line brings included (a reading, pending clash-spread-names)', 'one this line brings included', 1)
+    if sab('s4'): core = core.replace('one this line brings included (ruled, clash-spread-names)', 'one this line brings included', 1)
     bad = []
-    if 'one this line brings included (a reading, pending clash-spread-names)' not in norm(piece(core, 'core/modules/default-set')): bad.append('default-set unmarked')
-    if 'can start a warning, or in pattern position the clash error (core/modules/default-set; pending clash-spread-names), in a program that used `{*}`' not in norm(piece(core, 'core/modules/all-symbols')): bad.append('all-symbols sentence')
+    if 'one this line brings included (ruled, clash-spread-names)' not in norm(piece(core, 'core/modules/default-set')): bad.append('default-set unmarked')
+    if 'a label set to that name, or a bare name in pattern position, becomes a compile error (ruled, clash-spread-names: the accepted cost of `{*}`, core/modules/default-set)' not in norm(piece(core, 'core/modules/all-symbols')): bad.append('all-symbols sentence')
     e = entry(NOW['core_details'], 'core/modules/default-set')
     if not re.search(r'^slugs: .*\bclash-spread-names\b', e, re.M): bad.append('slug missing')
-    if '(r151 F3) "one this line brings included"' not in field(e, 'readings') or 'PENDING clash-spread-names' not in field(e, 'readings'): bad.append('the reading missing')
-    check('F3_151', not bad, 'default-set\'s clause marked a reading pending clash-spread-names; all-symbols "a warning, or in pattern position the clash error"; slug and reading in the details' if not bad else str(bad))
+    if '(r151 F3) "one this line brings included"' not in field(e, 'readings') or 'then RULED the same day by clash-spread-names' not in field(e, 'readings'): bad.append('the reading missing')
+    check('F3_151', not bad, 'default-set\'s clause first marked a reading pending clash-spread-names, then (R-5) ruled; all-symbols states the later-addition cost; slug and reading in the details' if not bad else str(bad))
 
 # ---------- CALL151 ----------
 def call():
@@ -479,9 +490,15 @@ def cites():
     now = dict(NOW)
     if sab('s13'): now['core_details'] = now['core_details'].replace('(record: "%s")' % RB, '(record: "x")', 1)
     bad, n = [], 0
+    WORDS[RS] = [his_words(RS)]
     rng = rec_range()
-    if rng != [TD, TM, RB, RQ, RA, RR]: bad.append('range is %s' % rng)
+    if rng != [TD, TM, RB, RQ, RA, RR, LRB, RS, RT]: bad.append('range is %s' % rng)
     for t in rng:
+        if t in NOT_FOLDED:
+            cited = sum(NOW[d].count('(record: "%s")' % t) for d in ('core_details', 'library_details', 'parked_details'))
+            print('   %s: %s (cited %d times)' % (t[:60], NOT_FOLDED[t], cited))
+            if cited: bad.append('declared not folded but cited: ' + t[:50])
+            continue
         blk = norm(recblock(t))
         for w in WORDS[t] or []:
             if norm(w) not in blk: bad.append('the record moved: %s' % w[:40])
@@ -491,11 +508,11 @@ def cites():
             if not item: bad.append('not at %s: %s' % (tag, t[:50])); continue
             if WORDS[t] is None:
                 if not item[0].startswith('- 2026-12-02 (class: MANAGER, no owner words) (record:'): bad.append('the MANAGER entry not marked at %s' % tag); continue
-            elif not all('"%s"' % w in item[0] for w in WORDS[t]): bad.append('his words not verbatim at %s: %s' % (tag, t[:40])); continue
+            elif not all('"%s"' % norm(w) in norm(item[0]) for w in WORDS[t]): bad.append('his words not verbatim at %s: %s' % (tag, t[:40])); continue
             n += 1
-    for tag, s in (('lib/builtin/pattern', 'label-rhs-binding'), ('core/modules/default-set', 'clash-spread-names'), ('core/conditions/form', 'bare-name-conditions'), ('core/conditions/defaults', 'optional-on-always-set')):
+    for tag, s in (('lib/builtin/pattern', 'label-rhs-binding'), ('core/modules/default-set', 'clash-spread-names'), ('core/conditions/form', 'bare-name-conditions'), ('core/conditions/defaults', 'optional-on-always-set'), ('core/modules/default-set', 'strict-spelling')):
         if not re.search(r'^slugs: .*\b%s\b' % s, entry(det_of(tag, now), tag), re.M): bad.append('slug %s missing at %s' % (s, tag))
-    check('CITES151', not bad, '%d record entries in range (%s .. %s, END pinned at optional-on-always-set, extended by R-1..R-3) cited at all %d tags, his words verbatim; the 4 slugs placed' % (len(rng), rng[0][:40], rng[-1][:45], n) if not bad else str(bad))
+    check('CITES151', not bad, '%d record entries in range (%s .. %s, END pinned at strict-spelling, extended by R-1..R-7) cited at all %d tags of the %d folded, his words verbatim; label-rhs-binding in range and NOT FOLDED (no R-n), declared; the 5 slugs placed' % (len(rng), rng[0][:40], rng[-1][:45], n, len(rng) - len(NOT_FOLDED)) if not bad else str(bad))
 
 # ---------- NAMEGRID151 ----------
 VAL_P = '/(?<h>\\d)(?<s>[5-9])/ & (h: s)'
@@ -636,16 +653,63 @@ def held():
         a = sum(OLD[n].count(h) for n in BASE); b = sum(t.count(h) for t in base.values())
         if a != b: bad.append((h, a, b))
     B = ' '.join(norm(t) for t in base.values())
-    for s in ('label-rhs-binding', 'clash-spread-names', 'bare-name-in-hole', 'binding-own-name'):
+    for s in ('label-rhs-binding', 'bare-name-in-hole', 'binding-own-name'):
         if re.search(r'(?i)ruled[^.;]{0,3}\(?' + s, B) or ('Ruled (%s' % s) in B: bad.append(s + ' written as ruled')
-    for s, k in (('pending label-rhs-binding', 4), ('pending clash-spread-names', 2)):
+    for s, k in (('pending label-rhs-binding', 4),):
         if B.count(s) < k: bad.append('%s: %d, at least %d' % (s, B.count(s), k))
     if 'binding-own-name, to ask when recursion\'s meaning is built' not in B: bad.append('binding-own-name not marked to ask')
     for v in ('(*COMMIT)', '(*PRUNE)', '(*THEN)'):
         for t in base.values():
             for m in re.finditer(re.escape(v), t):
                 if not re.search(r'parked|refused', t[m.start():m.start() + 160]): bad.append(v + ' not parked')
-    check('HELD151', not bad, 'NOT RULED phrases unchanged in the base files; label-rhs-binding and clash-spread-names pending, bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused' if not bad else str(bad[:4]))
+    check('HELD151', not bad, 'NOT RULED phrases unchanged in the base files; label-rhs-binding pending (its record ruling not folded: no R-n), bare-name-in-hole and binding-own-name to ask later, none written as ruled; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused' if not bad else str(bad[:4]))
+
+# ---------- SPREAD151 ----------
+FIRST = ('some every count exactly at_least at_most range pattern when within contains starts_with ends_with length length_of left '
+         'right slice join sort unique occurrences hits anchored anything any_case any_order atomic capture return rx math assert sys '
+         'date json file text enumerate each each_group where where_group list_of left_of limited param everything').split()
+RENAMES = (('library', 'lib/search/occurrences', 'Plain read, the last hit', 'found', 'hits'),
+           ('library', 'lib/search/occurrences', 'Every hit, a group question', 'found', 'hits'))
+PROSE_RENAMES = (('core', '(`[l = chars]`, `l.ch`)', '(`[left = chars]`, `left.ch`)'),
+                 ('core', '`M([x = [dt = isodate]])` gives the body `q.dt.year`', '`M([x = [date = isodate]])` gives the body `q.date.year`'))
+def spread():
+    base = {n: NOW[n] for n in BASE}
+    if sab('s20'): base['library'] = base['library'].replace('(`[found = occurrences(/\\d+/)] & (found.hit: <5)`)', '(`[hits = occurrences(/\\d+/)] & (hits.hit: <5)`)', 1)
+    bad, hits_ = [], []
+    # every label SET in a printed program or a prose example, named like a name `{*} := pcrec` spreads
+    for f, txt in base.items():
+        tag = ''
+        for l in txt.split('\n'):
+            m = re.match(r'^### .*\[(\S+)\]', l)
+            if m: tag = m.group(1)
+            for mm in re.finditer(r"\[\s*(\w+)\s*=(?!=)|\(\?<(\w+)>|\(\?P<(\w+)>|\(\?'(\w+)'", l):
+                nm = [g for g in mm.groups() if g][0]
+                if nm in FIRST:
+                    about = 'compile error' in l and 'clash-spread-names' in l
+                    hits_.append((f, tag, nm, about))
+                    if not about and not l.startswith('His words') and 'his example: `[ hits = occurences' not in l:
+                        bad.append('%s %s sets a label `%s`: %s' % (f, tag, nm, l[max(0, mm.start() - 30):mm.end() + 30]))
+    for f, tag, nm_line, new, old in RENAMES:
+        l = line(piece(base[f], tag), nm_line)
+        o = line(piece(OLD[f], tag), nm_line)
+        if re.sub(r'\b%s\b' % new, old, l) != o: bad.append('%s: not the cut line renamed' % nm_line)
+    for f, new, old in PROSE_RENAMES:
+        if new not in base[f] or old not in OLD[f]: bad.append('prose rename %s' % new[:30])
+    cp = piece(base['core'], 'core/labels/paths/call-prefix')
+    if not line(cp, 'A part label named like the macro').startswith('A part label named like the macro: modes: a compile error (`[hits = occurrences(/\\d+/)] & hits(/\\d/) & (hits.hit: <5)`: under `{*} := pcrec` `hits` is a binding in scope'):
+        bad.append('the call-prefix line not the compile error')
+    C, Lb, Pk = norm(base['core']), norm(base['library']), base['parked']
+    for s in ('Ruled (clash-spread-names): a name spread in by `{*}` is a binding in scope like any other, so setting a label of its name is a compile error',
+              'finished code names its imports, `{sys, rx, range} := pcrec`',
+              'ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it',
+              '| `pcrec.names.spread` | a `{*}` binding list; OFF by default, and strict is `sys.warn.error(…)` on it'):
+        if s not in C: bad.append('core lacks: ' + s[:60])
+    if 'Ruled (clash-spread-names): a strict mode refuses `{*}`' not in Lb or 'ruled (strict-spelling)' not in Lb: bad.append('lib/builtin/warn lacks the strict mode')
+    for s in ('to confirm (strict-spelling)',):
+        if s in C or s in Lb: bad.append('"%s" left' % s)
+    if 'Trigger: the first test suite that hits a spread-name clash.' not in piece(Pk, 'parked/ideas/spread-names-yield'): bad.append('the parked option\'s trigger')
+    n_about = sum(1 for h in hits_ if h[3])
+    check('SPREAD151', not bad, 'R-5/R-7 stated (default-set, all-symbols, warn, the row `pcrec.names.spread`, the parked option with its trigger); R-6: %d label settings named like a spread name left in the base files, %d of them a line ABOUT the error (call-prefix\'s "A part label named like the macro", now a compile error), the rest his quoted example; 2 printed lines renamed `hits` -> `found`, each the cut line renamed; 2 prose examples renamed (`left` -> `l`, `date` -> `dt`)' % (len(hits_), n_about) if not bad else str(bad))
 
 # ---------- LINT151 ----------
 def lint():
@@ -657,7 +721,7 @@ def lint():
 for name, f in (('SUCC151', succ), ('F1_151', f1), ('F2_151', f2), ('F3_151', f3), ('CALL151', call), ('F5_151', f5), ('F6_151', f6),
                 ('F7_151', f7), ('EDGES151', edges), ('PLACED151', placed), ('PLAN151', plan), ('PLACEMENT151', placement),
                 ('CITES151', cites), ('NAMEGRID151', namegrid), ('OPTDOLLAR151', optdollar), ('ALWAYS151', always),
-                ('REVIEW151', review), ('HELD151', held), ('LINT151', lint)):
+                ('REVIEW151', review), ('HELD151', held), ('SPREAD151', spread), ('LINT151', lint)):
     print('== ' + name)
     try:
         f()
