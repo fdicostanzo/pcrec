@@ -15348,3 +15348,15 @@ error for `pattern(x)` (stated), where PCRE's call allows it; (2) `pattern(x)` i
 stated; reading: a compile error for now (conservative); (3) labels inside the placed copy: PCRE discards a call's
 captures (run, libpcre2: `(?<x>(?<d>\d)+),(?&x)` on `12,345` WHOLE: rc 3, d = `2`, the first group's, not the call's
 `5`); the documents do not say; reading: as PCRE, the placed copy sets no labels (label the placement to read anything).
+
+### 2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)
+tags: lib/builtin/pattern core/labels/flow core/diagnostics/errors
+His words, verbatim: "Labels: [x = ...x...]:  is the x label set first so it's visible inside the setting making the
+inner x recursive or no meaning it refers outside and the x label is set after? I say recursive, which can remain
+"under construction"." Class: RULING (he says so), replacing the manager's reading (2) of the entry before ("a compile
+error for now"): inside `[x = …x…]` the inner bare `x` is x itself, recursively (PCRE's `(?<x>…(?&x)…)`); for now it is
+UNDER CONSTRUCTION (a clean "recursion: under construction" diagnostic, a direction acknowledged, never "illegal").
+The clash rule applies unchanged (a binding x in scope as well: compile error). Run of the meaning (libpcre2), `[x = "a"
+.. x? .. "b"]` as `(?<x>a(?&x)?b)`: WHOLE `aabb` True, `aab` False / SEARCHED `xaaabbb` (1,7) / FIND-ALL `ab aabb aab`
+[`ab`@0, `aabb`@3, `ab`@9]. The manager's note: recursion is not regular, so it can never take the DFA engine; it is
+the VM's (vm-scope), which is one reason it waits.
