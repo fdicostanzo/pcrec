@@ -86,7 +86,13 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
 {
     int n = d->n;
     int *st = pcrec_scope_malloc(sc, pcrec_partition_words(n) * sizeof(int));
-    int *members = pcrec_scope_malloc(sc, (size_t)n * sizeof(int));
+    /* ONE scope allocation for both scratch arrays (`members`, n ints, and
+     * the value pairs `byv` below, 2n): the allocation shape of a checker-
+     * free minimize call stays main's, so the allocation-failure injector's
+     * compound-walk pin (tests/core/alloc_check.c W6) does not move [r153
+     * gfu2bfix R-1: a second scope allocation here was the whole of W6's
+     * 1080 -> 1088 move, measured by folding it back] */
+    int *members = pcrec_scope_malloc(sc, (size_t)n * 3 * sizeof(int));
     PcrecPartition p;
     pcrec_partition_init(&p, n, st);
     for (int u = 0; u < d->natoms; u++)
@@ -103,7 +109,7 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
      * witness `a+?(?=a?b)`). One refining set per distinct nonzero value
      * per atom; none on a checker-free machine, where every `adist` is 0,
      * so its partition is the one above. */
-    int *byv = pcrec_scope_malloc(sc, (size_t)n * 2 * sizeof(int));
+    int *byv = members + n;   /* 2n ints, the allocation above */
     for (int u = 0; u < d->natoms; u++) {
         int k = 0;
         for (int i = 0; i < n; i++) {

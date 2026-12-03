@@ -1161,15 +1161,8 @@ int main(int argc, char **argv)
          * THE ABSORPTION PIN IS BY DESIGN, not a filed defect: a part that
          * refuses ends the compound row and the compile falls back to the
          * plain artifact (compound.c: "Nothing here refuses the compile"),
-         * so single-shot failures inside a part's compile succeed (1088 of
-         * 1151 at [GRAPH-FORM] U2b, lanes gfu2b/gfu2bfix, 2026-12-03: the
-         * partition's refinement by output VALUES (`adist`, the reverse
-         * EDGE ACCEPT; minimize.c `byv`) is one scope allocation per minimize
-         * call, two injector points each: the part compiles' four
-         * minimizations add 8 absorbed points, the outer one 2 diagnosed;
-         * measured against main adec08455's 1080 of 1141, same build, by
-         * source file (+8 arena.c, every other file equal); re-pinned UP from
-         * 1080 of 1141 at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01: minimization's
+         * so single-shot failures inside a part's compile succeed (1080 of
+         * 1141 at [DFA-MIN-FAST] B2, lane minbuild, 2026-12-01: minimization's
          * scope now holds the partition primitive's tables, 14 heap entries
          * per call where Moore had 5 plus a freed key list, so every
          * minimize call in a part compile adds absorbed points and every one
@@ -1188,7 +1181,7 @@ int main(int argc, char **argv)
          * pin is exact (D110); allocation-shape churn on the compound path
          * re-pins it. `min_total` floor: 504 (half of 1008, kept). */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1088, 0,
+          504, 1080, 0,
           "the compound row's by-design fallback: a refused part compile "
           "leaves the plain artifact (compound.c)", NULL, 0, 0 },
     };
