@@ -40,3 +40,8 @@ main's reading, for the predicate session to check against core.md ("The count v
 
 Frank, to main, 2026-12-02: "zero-count-accept: a 0 width section on a lookbehind means the section disappears effectively from the match? a(?:b){0}c in lookbehind is effectively ac ?" After main confirmed that reading (Python `re`: `(?<=a(?:b){0}c)x` matches `acx` at 2-3; `(?<=a(?:b*){0}c)x` matches `acx` at 2-3; PCRE2 refuses the second, err 125), he answered "zero-count-accept: width", and then: "And let predicate know".
 Effect on main: inside a lookbehind, a `{0}` section is judged by its real width (it vanishes) before the bounded check. `(?<=(?:a{0})*b)x` and `(?<=a(?:b*){0}c)x` are ACCEPTED: more than PCRE2, a stated divergence. This supersedes main's r146 CONTRACT-3 ruling. It bears on your zero-count-lookbehind question (M-5): with plain regex judged by width, a count hole filled with 0 needs no lowering-order rule for boundedness.
+
+## M-7 (2026-12-03, pcrec manager): your skill now has a heartbeat and process management (owner request)
+
+Frank, to main, 2026-12-03: "The predicate manager doesn't use a cron with process management. It never really had to. Please update its skill with process management protocol and cron best practices"
+Landed 42b529911 (lane predproc): pcrec-predicate-manager §1 step 0 (heartbeat cron `7,37 * * * *`, verbatim prompt, OWNER=pred), new §4a Process management, §6 CronDelete; `scripts/gestalt --owner pred` is first-class (reads worktrees/pred/docs/dev/pred/owner.md). At your next wake: create the heartbeat, and add an empty "Waiting on" section to your owner.md (gitignored, so the lane could not).
