@@ -743,16 +743,19 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
  * Id 0 is RESERVED: it is the tuple `idtab_open` interns first (the empty
  * context, the empty payload, the start tuple). Ids are INSERTION ORDER;
  * the hash picks only a probe sequence, so no id, and no emitted byte,
- * depends on it. Every new tuple's cells (its length plus the table's
- * per-entry `hdr`) are charged through the ONE charge hook, `subset_charge`
- * (r153 CHARGE-UNTESTED), at the one place a tuple comes to exist. Tuples
- * live back to back in `pool`; `off[id]` .. `off[id + 1]` is tuple `id`.
- * Arena-backed for the reason `arena_regrow` states. */
+ * depends on it. A CHARGED table's every new tuple (its length plus the
+ * table's per-entry `hdr` cells) is charged through the ONE charge hook,
+ * `subset_charge` (r153 CHARGE-UNTESTED), at the one place a tuple comes to
+ * exist; `charged` is `Memo`'s flag, and an uncharged table (the open-loop
+ * contexts, which no budget has ever counted: r158 CTX-CHARGE) charges
+ * nothing. Tuples live back to back in `pool`; `off[id]` .. `off[id + 1]` is
+ * tuple `id`. Arena-backed for the reason `arena_regrow` states. */
 static bool subset_charge(Ctx *cx, const Dfa *d, long long n);
 
 typedef struct {
     Ctx       *cx;       /* the compile: its arena, and the charge's budget */
     const Dfa *d;        /* the machine the charge is for (its `optional`) */
+    bool       charged;  /* new tuples are charged to the subset budget */
     int        hdr;      /* cells charged per tuple beyond its own length */
     int       *pool;     /* every tuple, in id order */
     size_t     pooln, poolcap;
@@ -774,11 +777,30 @@ static inline int idtab_len(const IdTab *t, int id)
     return t->off[id + 1] - t->off[id];
 }
 
+/* The slot of PAIR `(a, b)` in `t`'s id table: `idtab_slot`'s fast path for
+ * two-cell tuples, hashed as one packed 64-bit key (`hash_slot`) and compared
+ * cell by cell with no loop. Every open-loop context is a pair, and the
+ * generic FNV hash and compare loop cost the nested-loop family up to +20%
+ * `instructions:u` (r158 CTX-COST); this is the base's packed-key table's
+ * hash and compare, inside the one table. */
+static inline size_t idtab_slot2(const IdTab *t, int a, int b)
+{
+    size_t i = hash_slot(((uint64_t)(uint32_t)a << 32) | (uint32_t)b, t->tabcap);
+    for (;; i = (i + 1) & (t->tabcap - 1)) {
+        int id = t->tab[i];
+        if (id < 0) return i;
+        const int *e = t->pool + t->off[id];
+        if (t->off[id + 1] - t->off[id] == 2 && e[0] == a && e[1] == b) return i;
+    }
+}
+
 /* The slot of tuple `v[0..len)` in `t`'s id table: the one holding its id,
  * or the empty slot it would take (FNV over the cells, `hash_slot`'s
- * finalizer so every bit reaches the mask, linear probing). */
+ * finalizer so every bit reaches the mask, linear probing; a pair takes
+ * `idtab_slot2`). */
 static size_t idtab_slot(const IdTab *t, const int *v, int len)
 {
+    if (len == 2) return idtab_slot2(t, v[0], v[1]);
     uint32_t h = fnv1a_32_init();
     for (int i = 0; i < len; i++) h = fnv1a_32_mix(h, (uint32_t)v[i]);
     size_t i = hash_slot(((uint64_t)(uint32_t)len << 32) | h, t->tabcap);
@@ -830,28 +852,46 @@ static int idtab_intern(IdTab *t, const int *v, int len)
     t->off[t->n] = (int)t->pooln;
     t->pooln = need;
     t->off[t->n + 1] = (int)need;
-    (void)subset_charge(t->cx, t->d, (long long)len + t->hdr);
+    if (t->charged) (void)subset_charge(t->cx, t->d, (long long)len + t->hdr);
     t->tab[i] = t->n;
     return t->n++;
 }
 
-/* Opens `t` for machine `d` with tuple `v0[0..len0)` as the reserved id 0. */
-static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, int hdr,
+/* The id of PAIR `(a, b)`, interning (and charging) it if new: the pair
+ * fast path's lookup inline at its caller, the insert `idtab_intern`'s
+ * (r158 CTX-COST: the hit is the hot case, one per context push). */
+static inline int idtab_intern2(IdTab *t, int a, int b)
+{
+    if (t->tabcap != 0 && (size_t)(t->n + 1) * 2 < t->tabcap) {
+        int id = t->tab[idtab_slot2(t, a, b)];
+        if (id >= 0) return id;
+    }
+    const int v[2] = { a, b };
+    return idtab_intern(t, v, 2);
+}
+
+/* Opens `t` for machine `d` with tuple `v0[0..len0)` as the reserved id 0;
+ * a `charged` table charges each new tuple `len + hdr` cells. */
+static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
                        const int *v0, int len0)
 {
     memset(t, 0, sizeof *t);
     t->cx = cx;
     t->d = d;
+    t->charged = charged;
     t->hdr = hdr;
     (void)idtab_intern(t, v0, len0);
 }
 
-/* THE OPEN-LOOP CONTEXTS, an `IdTab` of (parent, loop) pairs: the context
- * reached by opening `loop` on top of `parent`. Id 0 is the empty stack,
- * (-1, -1), opened on the first push (a pattern that never opens a loop
- * never touches it, and is charged nothing); `hdr` 1 counts the pair's
- * `off` cell. Interning makes context equality one integer comparison,
- * which is what lets the memo key be two ints wide. */
+/* THE OPEN-LOOP CONTEXTS, an UNCHARGED `IdTab` of (parent, loop) pairs: the
+ * context reached by opening `loop` on top of `parent`. Id 0 is the empty
+ * stack, (-1, -1), opened on the first push (a pattern that never opens a
+ * loop never touches it). Uncharged because no budget has ever counted
+ * contexts: charging them moved the auto route's engine at the budget
+ * boundary (r158 CTX-CHARGE, witness `(?:(?:a*b*)*c?){1825}d`), and that
+ * re-pricing is its own ruled, measured change, not a refactor's. Interning
+ * makes context equality one integer comparison, which is what lets the memo
+ * key be two ints wide. */
 enum { LCTX_PARENT = 0, LCTX_LOOP = 1 };
 
 /* The context reached by opening `loop` on top of `parent`. */
@@ -859,10 +899,9 @@ static int lctx_intern(IdTab *t, int parent, int loop)
 {
     if (t->n == 0) {
         const int empty[2] = { -1, -1 };
-        idtab_open(t, t->cx, t->d, 1, empty, 2);
+        idtab_open(t, t->cx, t->d, false, 0, empty, 2);
     }
-    const int v[2] = { parent, loop };
-    return idtab_intern(t, v, 2);
+    return idtab_intern2(t, parent, loop);
 }
 
 /* The context `ctx` was opened on top of. */
@@ -1316,10 +1355,10 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
     }
     prod_tmp(pr, pr->ncons > PAY_OBL ? pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
-    idtab_open(&pr->pay, cx, d, 2, pr->tmp, PAY_OBL);
+    idtab_open(&pr->pay, cx, d, true, 2, pr->tmp, PAY_OBL);
     for (int c = 0; c < nfa->nchk; c++)
         if (pr->slot[c] >= 0) pr->tmp[pr->slot[c]] = nfa->chks[c].m->start;
-    idtab_open(&pr->gchk, cx, d, 0, pr->tmp, pr->ncons);
+    idtab_open(&pr->gchk, cx, d, true, 0, pr->tmp, pr->ncons);
     return pr;
 }
 
