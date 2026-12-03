@@ -74,8 +74,8 @@ that live here because an error in them is silent (wrong answers, no warning).
   M (merge, adjacency test via desc.h `PdHead`), P, S, to a fixpoint, created
   lists re-run; bound `PCREC_MAX_ALTNF_WORK`. Callers altcls, UTF-8 lowering.
 - callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what they reach;
-  sole writer of `.body`; Kleene fixpoints for `minw`, `maxw` ([DD-14.LB], no cycle
-  test: saturation absorbs), `cwmin`; publishes `nonnullable` off `minw` ([K69],
+  sole writer of `.body`; one loop `cg_loop` (SCCs): `minw`, `cwmax`, the group
+  table (`pcrec_group_table`); publishes `nonnullable` off `minw` ([K69],
   least fixpoint); `cg_eligibility` decides `CALL_SPLICE` per TARGET (not in a
   cycle, expansion within `PCREC_MAX_SPLICE_NODES`, composing over nested splices,
   saturating; `-fno-splice-calls` returns before any of it). Does NOT compute
@@ -123,8 +123,8 @@ that live here because an error in them is silent (wrong answers, no warning).
   DECLINES (correctness requirement). Tests tests/rungselect/; sabotage S50-S52.
 - mrl.c — [M4.6d] width analyses: `pcrec_minw` (BYTES, MRL prune, exhaustive switch,
   saturating at `PCREC_MINW_MAX`; `A_CALL` reads `u.call.minw`; `A_BREF` contributes
-  0, exact), `pcrec_cwmin`/`pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
-  into `cwmax`; only caller is module `lookaround`'s width rule), `pcrec_nullable`
+  0, exact), `pcrec_cwmax` (CHARACTERS; `A_CLASS` = 1; `maxw` retired
+  into `cwmax`), `pcrec_lbw_lo/hi/hs` (lookbehind entries), `pcrec_nullable`
   ([PATFACTS] 3.5, one owner), `pcrec_sat_add`/`pcrec_sat_mul` ([PATFACTS] 3.6).
   `PCREC_W_UNBOUNDED == PCREC_MINW_MAX` so unbounded absorbs. Tests tests/mrl/
   (D27-blinded corpus; `maxw_check.c`, `cwmax_check.c`), tests/core/sat_arith_check.c.

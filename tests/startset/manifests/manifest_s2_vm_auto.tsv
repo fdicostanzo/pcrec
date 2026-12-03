@@ -527,9 +527,6 @@ tests/named_groups/utf8_names.rxt:22	--features named-groups,backrefs --encoding
 tests/named_groups/utf8_names.rxt:30	--features named-groups,backrefs --encoding=utf8	283f27c3a9276129283f503dc3a929
 tests/named_groups/utf8_names.rxt:37	--features named-groups,backrefs --encoding=utf8	283f503c61c3a9313e61295c677b61c3a9317d
 tests/named_groups/utf8_names.rxt:44	--features named-groups,backrefs --encoding=utf8	283f3ce697a5e69cac3e61295c6b7be697a5e69cac7d
-tests/recursion/inlookaround_self.rxt:106	--features recursion,lookaround	28283f3c3d283f32292961292862283f3d283f31292929
-tests/recursion/inlookaround_self.rxt:115	--features recursion,lookaround	28283f3c3d283f322929292861283f3d283f31292929
-tests/recursion/inlookaround_self.rxt:122	--features recursion,lookaround	28283f3c3d283f322929292861283f21283f31292929
 # reqvm1 (2026-10-27, [REQRUN-VM]): +12 rows, every one a tests/litscan/handoff_vm.rxt block (the lane's new file; its (text, options) twins already pinned under their first id are not repeated); the VM hat row read off each block's own compile on the lane build, no existing row moved.
 tests/litscan/handoff_vm.rxt:15	--features all --encoding=byte --engine=vm	28617c6161297b302c31307d6378797a
 tests/litscan/handoff_vm.rxt:90	--features all --encoding=byte --engine=vm	283f3a78787c7929616263
@@ -801,6 +798,156 @@ tests/lookaround/d27_l3/l3d27_witnesses.rxt:13269	--features lookaround --engine
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:13573	--features lookaround --engine=vm	61283f3c3d62612962
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:13927	--features lookaround --engine=vm	622a283f3c3d61622963
 tests/lookaround/d27_l3/l3d27_witnesses.rxt:14143	--features lookaround --engine=vm	283f3c3d616229283f3c3d62622961
+# vlbbuild (2026-12-02, [VLOOKBEHIND] stage 2): census_s1.py on the lane build, corpus rows only, bench rows untouched: +136 -3. Added: the vlbd27 stage-2 cells (tests/lookaround/d27/vlb2_match.rxt) and d27/refusals.rxt's two backreference rows, now compiled, plus re-keyed rows; every removed row is an id move (same pattern and options, a new line in a file the lane edited).
+tests/lookaround/d27/refusals.rxt:186	--features lookaround,backrefs	286129283f3c3d5c312978
+tests/lookaround/d27/refusals.rxt:206	--features lookaround,backrefs	28617c626329283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:101	--features all	283f3c3d5c312861292978
+tests/lookaround/d27/vlb2_match.rxt:1014	-i --features all	28617c626329283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1024	--features all	283f6929286129283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1037	--features all	283f692928617c626329283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:1050	--features all	283f6929283f3c3d28617c6263295c312978
+tests/lookaround/d27/vlb2_match.rxt:1089	--features all	283f3c3d61283f28444546494e4529283f3c673e283f2667296229292978
+tests/lookaround/d27/vlb2_match.rxt:1108	--features all	2861283f28444546494e4529283f3c673e622b292929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:112	--features all	283f3c3d5c3129286129
+tests/lookaround/d27/vlb2_match.rxt:1128	--features all	2861283f28444546494e4529283f3c673e5c31292929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1137	--features all	28283f3c3d78283f28444546494e45295c3129296129
+tests/lookaround/d27/vlb2_match.rxt:1147	--features all	28283f3c3d78283f28444546494e4529283f312929296129
+tests/lookaround/d27/vlb2_match.rxt:1156	--features all	2861283f28444546494e4529283f3c673e627b34303030307d637b34303030307d292929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1164	--features all	286129283f3c3d5c317b307d782979
+tests/lookaround/d27/vlb2_match.rxt:1196	--features all	28617b312c3330307d29283f3c3d5c317b307d787c627b312c327d2979
+tests/lookaround/d27/vlb2_match.rxt:12	--features all	28617c626329283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:122	--features all	283f3c3d5c677b2b317d2928612978
+tests/lookaround/d27/vlb2_match.rxt:1239	--features all	2861283f3d5c31297c6229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1254	--features all	2861283f3d5c312929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1263	--features all	2861283f3d283f31292929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1273	--features all	2861283f3d5c32292928625c31293f283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1283	--features all	2861283f3c3d62283f3d5c3129292978
+tests/lookaround/d27/vlb2_match.rxt:1292	--features all	286129283f3c3d61283f3d5c31292978
+tests/lookaround/d27/vlb2_match.rxt:1302	--features all	2861283f3c3d5c322929286229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:131	--features all	283f3c3d5c312928617b3330307d2978
+tests/lookaround/d27/vlb2_match.rxt:1311	--features all	2861292862283f3c3d5c312929283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:1321	--features all	283f3c3d5c32292861292862283f3c3d5c31292978
+tests/lookaround/d27/vlb2_match.rxt:1331	--features all	28283f3c3d5c3229292861283f3d5c312929
+tests/lookaround/d27/vlb2_match.rxt:1341	--features all	28283f3c3d283f322929292861283f3d283f31292929
+tests/lookaround/d27/vlb2_match.rxt:1350	--features all	28283f3d283f3c3d5c322929292861283f3d5c312929
+tests/lookaround/d27/vlb2_match.rxt:1360	--features all	28283f3c3d5c3229292861283f28444546494e4529283f3c3d5c31292929
+tests/lookaround/d27/vlb2_match.rxt:1369	--features all	28283f3c3d283f322929292861283f28444546494e4529283f3c3d283f3129292929
+tests/lookaround/d27/vlb2_match.rxt:1378	--features all	283f4a29283f3c6e3e6129283f3c6e3e62293f283f3c3d78283f3d5c6b3c6e3e292979
+tests/lookaround/d27/vlb2_match.rxt:1389	--features all	283f4a29283f3c6e3e6129283f3c6e3e62293f283f3c3d78283f28444546494e45295c6b3c6e3e292979
+tests/lookaround/d27/vlb2_match.rxt:140	--features all	283f3a283f3c3d5c3129627c286129292b
+tests/lookaround/d27/vlb2_match.rxt:1400	--features all	283f4a29283f3c6e3e61297c283f3c6e3e626329283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1461	--features all	28283f3a292a29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1471	--features all	28283f3a292a6129283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1481	--features all	2861283f3a5c62292a29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1501	--features all	28617b34303030307d627b34303030307d29283f3c3d5c317b307d782979
+tests/lookaround/d27/vlb2_match.rxt:1510	--features all	2861283f3a627b34303030307d637b34303030307d297b307d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1539	--features all --encoding=utf8	28c3a97c616229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1554	--features all --encoding=utf8	28e697a5e69cac29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:156	--features all	283f3a283f3c3d5c3129283f3a637c6263297c28617c6229292b
+tests/lookaround/d27/vlb2_match.rxt:1565	--features all --encoding=utf8	283f3c3d28c3a9295c312978
+tests/lookaround/d27/vlb2_match.rxt:1578	--features all --encoding=utf8	282e29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1595	--features all --encoding=utf8	282e7b327d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1608	--features all --encoding=utf8	282e29285c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:1623	--features all --encoding=utf8	28c3a97ce697a5e69cac29283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:1634	--features all --encoding=utf8	283f6929286b29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1651	--features all --encoding=utf8	283f6929287329283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1667	--features all --encoding=utf8	283f692928c3a929283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1681	--features all --encoding=utf8	283f692928c3a97c626329283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:169	--features all	28617c626329283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:1692	-i --features all --encoding=utf8	282e29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1704	--features all --encoding=utf8	283f3c3d5c3129282e2978
+tests/lookaround/d27/vlb2_match.rxt:1714	--features all --encoding=utf8	283f3a282e297c6229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1728	--features all --encoding=utf8	28c3a929283f3c3d625c312978
+tests/lookaround/d27/vlb2_match.rxt:1770	--features all	286129285c3129285c3229283f3c3d5c332978
+tests/lookaround/d27/vlb2_match.rxt:1781	--features all	286129285c3129285c3229285c3329285c3429285c3529285c3629285c3729285c3829285c3929285c313029285c313129285c313229285c313329285c313429285c313529285c313629285c313729285c313829285c313929283f3c3d5c32302978
+tests/lookaround/d27/vlb2_match.rxt:180	--features all	283f3c3d5c316129283f3a2862297c63292b78
+tests/lookaround/d27/vlb2_match.rxt:188	--features all	286129285c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:202	--features all	28612928625c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:216	--features all	28617c62632928645c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:231	--features all	2828617c6263295c3229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:248	--features all	283f3c3d28617c62632928645c31292978
+tests/lookaround/d27/vlb2_match.rxt:262	--features all	28617c626329285c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:28	--features all	286129283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:304	--features all	28617b3330307d29285c3129283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:314	--features all	28615c32293f286229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:334	--features all	28625c3229286129283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:361	--features all	2861283f3229292862297b307d283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:375	--features all	283f3a2861297c62285c3129297b327d283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:385	--features all	286129285c3129283f3c3d283f32292978
+tests/lookaround/d27/vlb2_match.rxt:399	--features all	286129283f28444546494e4529283f3c673e5c31622929283f3c3d283f2667292978
+tests/lookaround/d27/vlb2_match.rxt:409	--features all	283f28444546494e4529283f3c673e615c322929286229283f3c3d283f2667292978
+tests/lookaround/d27/vlb2_match.rxt:41	--features all	28617b3330307d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:423	--features all	283f28444546494e4529283f3c673e615c32292928627c636429283f3c3d283f2667292978
+tests/lookaround/d27/vlb2_match.rxt:434	--features all	286229283f28444546494e4529283f3c673e615c312929283f3c3d283f2667292978
+tests/lookaround/d27/vlb2_match.rxt:474	--features all	286129283f3c3d5c31283f31292978
+tests/lookaround/d27/vlb2_match.rxt:484	--features all	28617c626329283f3c3d5c31283f31292978
+tests/lookaround/d27/vlb2_match.rxt:495	--features all	283f3a28617c626329285c317c6229297b327d283f3c3d283f32292978
+tests/lookaround/d27/vlb2_match.rxt:503	--features all	28617b312c3235357d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:514	--features all	28617b312c3132377d29283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:52	--features all	286129283f3c3d5c317c627b3330307d2978
+tests/lookaround/d27/vlb2_match.rxt:523	--features all	28617b36353533357d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:531	--features all	28617b33303030307d29283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:539	--features all	28617b3230307d29283f3c3d5c315c312978
+tests/lookaround/d27/vlb2_match.rxt:549	--features all	28617c626329283f3c3d5c317b327d2978
+tests/lookaround/d27/vlb2_match.rxt:560	--features all	28617c626329283f3c3d5c313f2978
+tests/lookaround/d27/vlb2_match.rxt:570	--features all	2829283f3c3d5c31612978
+tests/lookaround/d27/vlb2_match.rxt:579	--features all	28617b307d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:588	--features all	28613f29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:601	--features all	28617c626329285c315c3129285c325c3229285c335c3329285c345c3429285c355c3529285c365c3629283f3c3d5c372978
+tests/lookaround/d27/vlb2_match.rxt:609	--features all	283f3a2861297c6229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:61	--features all	2861293f283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:619	--features all	2861297c62283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:629	--features all	283f3a2861297c28622929283f3c3d5c322978
+tests/lookaround/d27/vlb2_match.rxt:637	--features all	283f3a2861297c6229283f3c215c312978
+tests/lookaround/d27/vlb2_match.rxt:658	--features all	28617c626329283f3c3d5c67312978
+tests/lookaround/d27/vlb2_match.rxt:669	--features all	28617c626329283f3c3d5c677b317d2978
+tests/lookaround/d27/vlb2_match.rxt:680	--features all	28617c626329283f3c3d5c677b2d317d2978
+tests/lookaround/d27/vlb2_match.rxt:691	--features all	283f3c3d5c677b2b317d2928617c62632978
+tests/lookaround/d27/vlb2_match.rxt:700	--features all	283f3c6e3e617c626329283f3c3d5c6b3c6e3e2978
+tests/lookaround/d27/vlb2_match.rxt:711	--features all	283f3c6e3e617c626329283f3c3d5c6b276e272978
+tests/lookaround/d27/vlb2_match.rxt:722	--features all	283f3c6e3e617c626329283f3c3d5c6b7b6e7d2978
+tests/lookaround/d27/vlb2_match.rxt:733	--features all	283f3c6e3e617c626329283f3c3d283f503d6e292978
+tests/lookaround/d27/vlb2_match.rxt:74	--features all	283f3c3d28617c6263295c312978
+tests/lookaround/d27/vlb2_match.rxt:744	--features all	283f3c6e3e617c626329283f3c3d5c677b6e7d2978
+tests/lookaround/d27/vlb2_match.rxt:755	--features all	283f503c6e3e617c626329283f3c3d5c6b3c6e3e2978
+tests/lookaround/d27/vlb2_match.rxt:765	--features all	283f276e27617c626329283f3c3d5c677b6e7d2978
+tests/lookaround/d27/vlb2_match.rxt:775	--features all	28617c626329283f3c215c312978
+tests/lookaround/d27/vlb2_match.rxt:786	--features all	28617c626329283f3c2a5c312978
+tests/lookaround/d27/vlb2_match.rxt:799	--features all	28617c626329283f3c215c315c312978
+tests/lookaround/d27/vlb2_match.rxt:811	--features all	286129283f3c21625c312978
+tests/lookaround/d27/vlb2_match.rxt:822	--features all	28617c626329283f3c21625c312978
+tests/lookaround/d27/vlb2_match.rxt:833	--features all	28617c626329282a706c623a5c312978
+tests/lookaround/d27/vlb2_match.rxt:843	--features all	28617c626329282a706f7369746976655f6c6f6f6b626568696e643a5c312978
+tests/lookaround/d27/vlb2_match.rxt:853	--features all	28617c626329282a6e6c623a5c312978
+tests/lookaround/d27/vlb2_match.rxt:862	--features all	28617c626329282a6e656761746976655f6c6f6f6b626568696e643a5c312978
+tests/lookaround/d27/vlb2_match.rxt:871	--features all	28617c626329282a6e61706c623a5c312978
+tests/lookaround/d27/vlb2_match.rxt:884	--features all	28617c626329282a6e6f6e5f61746f6d69635f706f7369746976655f6c6f6f6b626568696e643a5c312978
+tests/lookaround/d27/vlb2_match.rxt:89	--features all	283f3c3d2861295c312978
+tests/lookaround/d27/vlb2_match.rxt:894	--features all	286129283f3c3d625c3129283f3d7829
+tests/lookaround/d27/vlb2_match.rxt:902	--features all	286129283f3c3d283f3c2163295c312978
+tests/lookaround/d27/vlb2_match.rxt:911	--features all	286129286229283f3c3d283f3c3d5c3129622978
+tests/lookaround/d27/vlb2_match.rxt:924	--features all	286129283f3c3d5c31283f3c3d5c31292978
+tests/lookaround/d27/vlb2_match.rxt:933	--features all	28617c626329283f3c3d283f3c3d61295c317c785c312979
+tests/lookaround/d27/vlb2_match.rxt:944	--features all	28617c626329283f3c3d785c317c795c31297a
+tests/lookaround/d27/vlb2_match.rxt:955	--features all	283f3c3d28617c6263297c5c31782979
+tests/lookaround/d27/vlb2_match.rxt:976	--features all	286129283f3c3d625c312978
+tests/lookaround/d27/vlb2_match.rxt:996	--features all	283f692928617c626329283f3c3d5c312978
+tests/recursion/inlookaround_self.rxt:107	--features recursion,lookaround	28283f3c3d283f32292961292862283f3d283f31292929
+tests/recursion/inlookaround_self.rxt:116	--features recursion,lookaround	28283f3c3d283f322929292861283f3d283f31292929
+tests/recursion/inlookaround_self.rxt:123	--features recursion,lookaround	28283f3c3d283f322929292861283f21283f31292929
+tests/recursion/inlookaround_self.rxt:50	--features recursion,lookaround	28283f3c3d283f31297b307d297829
+# vlbfix2 (2026-12-02, owner ruling zero-count-accept: width): census_s1.py's own arm/vhat functions on the lane build over the 16 new P10 blocks of tests/lookaround/d27/vlb2_match.rxt (no other row moves: the blocks are appended, the 12 removed vlb2_refuse.rxt perr rows never compiled). +11 -0.
+tests/lookaround/d27/vlb2_match.rxt:1837	--features all	28612b29283f3c3d5c317b307d782979
+tests/lookaround/d27/vlb2_match.rxt:1848	--features all	28283f3a612b297b307d6229283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1870	--features all	2861283f31297b307d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1881	--features all	28615c317b307d29283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1892	--features all	2861283f31297b307d29283f3c3d283f31292978
+tests/lookaround/d27/vlb2_match.rxt:1903	--features all	283f28444546494e4529283f3c673e61283f2667297b307d2929283f3c3d283f2667292978
+tests/lookaround/d27/vlb2_match.rxt:1914	--features all	2861283f32297b307d292862283f32293f297b307d283f3c3d5c312978
+tests/lookaround/d27/vlb2_match.rxt:1925	--features all	2861283f31293f29283f3c3d283f31297b307d782979
+tests/lookaround/d27/vlb2_match.rxt:1936	--features all	283f3c3d283f3a5c312b297b307d782928622979
+tests/lookaround/d27/vlb2_match.rxt:1947	--features all	28283f3c3d78283f3a5c31297b307d296129
+tests/lookaround/d27/vlb2_match.rxt:1958	--features all	283f4a29283f3c6e3e6129283f3c6e3e62293f283f3c3d78283f3a5c6b3c6e3e297b307d2979
 # lane l2build (2026-12-01): +6 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
 # presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
 tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229

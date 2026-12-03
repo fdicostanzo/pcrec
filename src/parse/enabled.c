@@ -45,11 +45,13 @@
  * than reading a global. Everything below this comment is UNCHANGED and
  * stays the mechanism for this file's OTHER customers, none of which goes
  * through `pcrec_compile`: the CLI's own query surfaces
- * (--probe-ask/--count-groups/--list-source/--explain, installed once in
+ * (--probe-ask/--list-source/--explain, installed once in
  * cli/main.c before mode dispatch, exactly as before) and
  * `--list-syntax`'s built-status probe (src/dump/syntax_dump.c's
  * save/force/restore dance) — both keep reading `pcrec_enabled_mask()`
- * into their own throwaway `Ctx`es. */
+ * into their own throwaway `Ctx`es. (`--count-groups` left this list at
+ * [VLOOKBEHIND] stage 2: it drives the compile's front half and is handed
+ * `opt.features`, like `pcrec_compile`.) */
 
 #include <stdio.h>
 #include <string.h>

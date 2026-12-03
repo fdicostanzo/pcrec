@@ -564,7 +564,11 @@ Ast *pcrec_discharge_atomic(Ctx *cx, Ast *root)
  * them rather than a silent inheritance. These two make it five.
  *
  * BOTH ARE ASKED OF THE POST-DISCHARGE TREE, exactly as `pcrec_has_atomic`
- * is. Nothing discharges a backreference today — §6.3 measured the
+ * is, by their readers here and in src/opt/select_engine.c; `pcrec_has_bref`
+ * (and `pcrec_has_call`) is ALSO asked at parse, of a lookbehind body's
+ * un-discharged subtree, by module `lookaround`'s deferral test
+ * ([VLOOKBEHIND] stage 2) — a subtree question the discharge cannot change,
+ * since no discharge removes a reference or a call. Nothing discharges a backreference today — §6.3 measured the
  * finite-language expansion and DECLINED to ship it, because its only possible
  * customer is a `--no-captures` build and the size boundary is a source-size
  * judgement no corpus exists to make yet — but asking the tree rather than a

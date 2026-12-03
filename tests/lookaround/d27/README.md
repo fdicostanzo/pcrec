@@ -48,3 +48,37 @@ class 1). The unbounded rows and the backreference rows stay refusals. The
 checker's two `no 'features' line` reports on each file's FIRST block
 predate the flip (it reads triage class 1's moved `features` lines one
 block late).
+
+FLIPPED AGAIN ([VLOOKBEHIND] stage 2, lane vlbbuild, 2026-12-01): the two
+backreference rows of refusals.rxt (`(a)(?<=\1)x`, `(a|bc)(?<=\1)x`)
+answer, the predicted stage-2 acceptances. `gen_refusals.py` emits them as
+answer blocks over `VARLB_SUBJECTS` from libpcre2 10.46, spliced block by
+block with `features` after `pattern` (triage class 1); the fixed-width row
+is python-verifiable and carries no `# pcre2-only` mark.
+
+STAGE 2 CELLS ([VLOOKBEHIND] stage 2, D27 author vlbd27, 2026-12-01;
+wired by lane vlbbuild under R-2): `vlb2_match.rxt` (164 blocks) and
+`vlb2_refuse.rxt` (107 `perr` blocks) were written blind from
+docs/design/vlb_d27_extract.md (rev 5.4 cut); `vlb2_oracle.tsv` holds each
+case's oracle (libpcre2 10.46, python `re` or HAND) and its promised refusal
+SHAPE and OFFSET, which a `perr` line cannot carry: `python3 -I
+vlb2_gen.py PATH/build/pcrec`, run in a scratch COPY of this directory (it
+rewrites all three files), re-checks them. The answers ride test-corpus with
+no expectation edited; the author's `description`, `tag` and `oracle`
+lines are demoted to `# ` comments (the corpus has no head-bearing answer
+files, and verify_rxt.py reads bodies only). Five chain blocks (D(2000), D(2001), D(5000),
+S(2000), S(2001)) moved verbatim to
+tests/known_fail/vlb2_chain_emit_size.rxt: stage 2 accepts them, but their
+emitted C is past the size cap and gcc's budget. A re-run of vlb2_gen.py
+regenerates them here; move them back out until that defect is fixed.
+Disputed cells and the author's findings: docs/dev/lanes/vlbbuild_report.md.
+
+P10 ZERO-COUNT CELLS (lane vlbfix2, 2026-12-02, the owner's ruling
+"zero-count-accept: width": inside a lookbehind `{0}` counts as width 0).
+Twelve `perr` blocks of `vlb2_refuse.rxt` (R010, R021-R029, R038, R053) are
+withdrawn, and 16 `P10-zero-count` answer blocks are appended to
+`vlb2_match.rxt` (now 180 blocks; `vlb2_refuse.rxt` now 95), written by the
+lane, NOT by the D27 author: each is `# pcre2-only` (rxt_format.md §3¶3,
+libpcre2 10.46 refuses every one with error 125, U28) and names its oracle,
+python `re` or HAND (python `re` on the `{0}`-deleted reduction); vlb2_gen.py
+holds them as its P10 section.

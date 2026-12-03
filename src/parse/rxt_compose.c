@@ -773,7 +773,10 @@ static void rc_assign(Composer *co, Bound *bd)
      * "X{0}: matches empty, no code") but is set from the SAME scoped
      * `(?U)` state `p_rep` and the DEFINE port both read, so the injected
      * shape and the textual `(?(DEFINE)…)` control produce structurally
-     * identical trees and a check can ASSERT that rather than assume it. */
+     * identical trees and a check can ASSERT that rather than assume it.
+     * That includes [VLOOKBEHIND] stage 2's DEFINITION-ONLY mark
+     * (`u.rep.defonly`): it is one fact about the node, so every builder of
+     * the node sets it (vlookbehind.md §6.2.1, RDY-6). */
     Ast *cap = pcrec_ast_node(cx, A_CAP);
     cap->l = bd->body;
     cap->u.cap.no = base;
@@ -783,6 +786,7 @@ static void rc_assign(Composer *co, Bound *bd)
     rep->u.rep.rmin = 0;
     rep->u.rep.rmax = 0;
     rep->u.rep.greedy = !cx->mods->ungreedy;
+    rep->u.rep.defonly = true;
     bd->inject = rep;
 }
 

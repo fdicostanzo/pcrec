@@ -5,19 +5,23 @@
 # site; the count pass and the emitter both read the AST, so no slot drift),
 # so the body's first success is its only one. vlbbuild found no one-edit
 # EMITTER plant (the cut is the body's frame structure); the AST is the site.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored: the parse hook's settle arm is gone; every lookbehind
+# is settled at the end of its judging walk (lj_walk's JF_LOOK arm), at
+# parse and at postresolve alike.
 SAB_ID="S1985-lb-body-never-backtracked"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a one-branch lookbehind body is made atomic at the parse hook, so the end-check never backtracks into it'
-SAB_DOC_FIGURE='MEASURED (lane vlbfix, tools/review/plant.sh + harness on the target): 49 pass / 5 fail, W3 (line 25: match 3 4 -> nomatch), W3b (line 33: [1-2] -> [2-3]) and W1 (line 12: g1 (0,2) -> (1,2)); clean 54/0.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 5 FAIL cases (49 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='        widths  = w;
-        nbranch = info.nbr;'
-SAB_AFTER='        widths  = w;
-        nbranch = info.nbr;
-        if (info.nbr == 1) {   /* SABOTAGE S1985: the body is never backtracked into */
-            Ast *g = pcrec_ast_node(cx, A_ATOMIC);
-            g->l = body;
-            body = g;
-        }'
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+                j->nfr--;'
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+                j->nfr--;
+                if (nbr == 1) {   /* SABOTAGE S1985: the body is never backtracked into */
+                    Ast *g = pcrec_ast_node(j->cx, A_ATOMIC);
+                    g->l = x->l;
+                    x->l = g;
+                }'

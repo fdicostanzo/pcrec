@@ -10805,7 +10805,7 @@ static void vm_init(Vm *v, Ctx *cx, Ast *root, GenNames *g)
      * `pcrec_nullable`, which `vm_cost`, `vm_count_slots`, `vm_lifts` and the
      * emitter all consult, reads `u.call.nonnullable` for a call. The emitter
      * used to run that fixpoint here, first; since K69 it is published by
-     * `pcrec_callgraph_build` (`cg_minw_publish`, read off `minw`), before the
+     * `pcrec_callgraph_build` (`cg_publish`, read off `minw`), before the
      * E1 seal, so every walk below reads the settled answer. */
     v->cg = cx->callgraph;
     v->has_calls = v->cg != NULL;

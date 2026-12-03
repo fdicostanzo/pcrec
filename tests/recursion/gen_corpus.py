@@ -1608,6 +1608,19 @@ MRL = [
                "case exists, so nothing matches at ANY length, and a fix "
                "that 'never answers infinity' would get this wrong."),
     ]),
+    ("THE ROUND BOUND ([VLOOKBEHIND] stage 2, vlookbehind.md SS6.2.7 S171, "
+     "review r127 COST-1): `minw` over a FIVE-GROUP cycle settles at "
+     "{3,2,1,2,3} in four Gauss-Seidel rounds, and after ONE round either "
+     "root order leaves two rows at infinity, published on a reachable "
+     "call. The one loop iterates a nontrivial component to its first "
+     "unchanged round; a loop cut at one round reads infinity here and "
+     "the MRL prune refuses the subject that matches.", [
+        B(r"(?(DEFINE)(x(?2))(x(?3)|x(?1))(a|x(?4)|x(?2))(x(?5)|x(?3))(x(?4)))(?1)(?5)",
+          [('m', "xxaxxa"), ('n', "xxaxx"), ('n', "axa")],
+          RC, groups=5,
+          note="MEASURED: the one-round plant (S171) answers no match on "
+               "xxaxxa."),
+    ]),
 ]
 
 # ===========================================================================

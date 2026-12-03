@@ -2055,12 +2055,42 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
  * how it is reused. `pcrec_compile` and `pcrec_emit_ir` are both thin
  * callers of this one function, differing in whether the emitted C is kept
  * or thrown away, per engine_m4.md §10's "a listing describes a compile
- * that really happened" guarantee. */
+ * that really happened" guarantee.
+ *
+ * THE DESCRIBE STOP ([VLOOKBEHIND] stage 2, vlookbehind.md §6.2.4): a
+ * non-NULL `describe_ncap` is `pcrec_count_groups`' route. The attempt runs
+ * the compile's own passes through `pcrec_postresolve`, so its refusal set is
+ * the compile's by construction (a deferred lookbehind is judged there), then
+ * writes the parser's group count and returns, emitting nothing (`out` may
+ * be NULL). Every pre-parse resolution still runs: each either can refuse a
+ * pattern (and the describe contract is the compile's refusal set) or is
+ * cheap and read only by emission, and splitting them would be a second
+ * list of what a compile checks. Captures stay OFF on this route (the count
+ * is the parser's either way, and `pcrec_bref_resolve` keeps every `A_CAP` a
+ * reference or call names).
+ *
+ * IT STOPS EARLY, BEFORE `pcrec_callgraph_build`, WHEN NO LOOKBEHIND IS
+ * DEFERRED (r146 COMPLEXITY-4: the call graph's n x n arrays made a
+ * lookbehind-free `--count-groups` quadratic in its call targets, 0.3 s at
+ * 6,000). THE PROOF THAT THE EARLY STOP LOSES NO REFUSAL, by grep of every
+ * non-internal `pcrec_ctx_fail` in the passes it skips (src/opt, src/facts,
+ * src/ir; r146 vlbfix report): the route's inputs are FIXED — default
+ * options (engine auto, no flag bits), the byte encoding, no `.rxt`
+ * definitions, no compose or derive hook — and under them
+ *   - `pcrec_callgraph_build` refuses only a DELIVERING call, which names an
+ *     `.rxt` definition (`(?&=n)` naming a group is refused at parse);
+ *   - `pcrec_select_engine` refuses only an engine override, a prefilter
+ *     flag, or the `island` row, whose context set exceeds the encoding's
+ *     one-byte range (impossible under `byte`);
+ *   - the facts seal, possessify, revdet and mrl raise internal errors only;
+ *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
+ * A pass added between parse and `pcrec_postresolve` that can refuse a
+ * pattern under these inputs moves this stop or its condition. */
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
                           PcrecFactsHook facts_hook, void *facts_ud,
-                          const PcrecEmitIn *emit_in)
+                          const PcrecEmitIn *emit_in, int *describe_ncap)
 {
     pcrec_options defo;
     pcrec_default_options(&defo);
@@ -2446,7 +2476,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * This one bool is read at exactly one place (parse.c's capturing-`(`
          * hook) and is what makes "--no-captures reproduces today's AST, and
          * therefore today's bytes" true by construction rather than by audit. */
-        cx.want_caps = !pcrec_flags_has(defo.flags, PCREC_NO_CAPTURES);
+        cx.want_caps = !describe_ncap && !pcrec_flags_has(defo.flags, PCREC_NO_CAPTURES);
         /* [DD-13b.W1.3] THE DEFINITION SET, and the ONE flag read from it.
          * NULL on every entry but `pcrec_compile_defs`, so the composer call
          * below is one pointer test and every artifact a non-`--source`
@@ -2531,7 +2561,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 pcrec_sb_comments(&cx.job->scr_test, cmt);
             }
         }
-        if (!cx.job || !out || !pattern) {
+        if (!cx.job || (!out && !describe_ncap) || !pattern) {
             job_cleanup(&cx);
             if (err) snprintf(err->msg, sizeof(err->msg), "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -2945,9 +2975,22 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * callee REGION from the stale subtree and the LEXICAL occurrence from the
          * new one: two programs for one group.
          *
-         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION, and a call-free
-         * pattern returns from it having allocated one array and walked the tree
-         * once — `cx.callgraph` stays NULL and nothing downstream changes. */
+         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION. A pattern with
+         * no call and no deferred lookbehind returns from it having walked the
+         * tree once — `cx.callgraph` and `cx.grouptab` stay NULL and nothing
+         * downstream changes. A call-free pattern WITH a deferred lookbehind
+         * (`(a)(?<=\1)x`) gets the group table and no call graph
+         * ([VLOOKBEHIND] stage 2). */
+        /* THE DESCRIBE STOP, EARLY (r146 COMPLEXITY-4, header): with no
+         * deferred lookbehind, no pass from here to `pcrec_postresolve` can
+         * refuse a pattern on the describe route, so the route stops before
+         * the call graph's quadratic arrays (K164) instead of after them. */
+        if (describe_ncap && !pcrec_lookaround_any_pending(root)) {
+            *describe_ncap = (int)cx.ncap;
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return 0;
+        }
         pcrec_callgraph_build(&cx, root);
 
         /* [PATFACTS] THE E1 SEAL: the structural facts (the kind mask,
@@ -2974,10 +3017,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * the question before the graph existed is what made wave E's answer
          * "every call-bearing pattern is VM-only with no prefilter", which §8.3
          * measured at 21x-350x. A CALL-FREE PATTERN IS UNAFFECTED BY THE MOVE:
-         * `pcrec_callgraph_build` returns at its first scan with `cx.callgraph`
-         * NULL, having written nothing, so selection sees the identical tree it
-         * saw before — which is what keeps the identity gate's call-free
-         * population byte-identical.
+         * `pcrec_callgraph_build` leaves `cx.callgraph` NULL and writes nothing
+         * selection reads (a call-free pattern with a deferred lookbehind gets
+         * only `cx.grouptab`, which nothing here reads), so selection sees the
+         * identical tree it saw before — which is what keeps the identity
+         * gate's call-free population byte-identical.
          *
          * [SEL-1] On the retry (`cx.dfa_disabled`), this is where the
          * overflow's own result is consumed: `forces_dfa_overflow`
@@ -2998,12 +3042,21 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * mechanism: every rule that must refuse AT A PATTERN OFFSET and cannot be
          * decided until the graph exists is asked HERE, from the offsets the parse
          * hooks recorded on the nodes. Today the list is module `lookaround`'s
-         * §2.5 fixed-width rule for a lookbehind whose body carries a call —
-         * `pcrec_cwmax`'s `A_CALL` arm cannot answer at parse time, because the
-         * callee is bound by the line above. It runs BEFORE the machine builds so
+         * width rule for a lookbehind whose body carries a call or a
+         * backreference ([VLOOKBEHIND] stage 2): its width reads the group
+         * table, built by `pcrec_callgraph_build` above. It runs BEFORE the machine builds so
          * a refused pattern still costs no automaton, and it is a walk and an
          * early return for every pattern that recorded nothing. */
         pcrec_postresolve(&cx, root);
+
+        /* THE DESCRIBE STOP (header): the compile's refusals have all been
+         * asked; what follows only builds and emits. */
+        if (describe_ncap) {
+            *describe_ncap = (int)cx.ncap;
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return 0;
+        }
 
         /* [M5.0] THE ENCODING LOWERING, and its POSITION IS THE DESIGN rather
          * than a convenience (docs/design/utf8_design.md §2.1.2; the full
@@ -3804,7 +3857,7 @@ int pcrec_compile(const char *pattern, const pcrec_options *opt,
                   pcrec_output *out, pcrec_error *err)
 {
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          NULL);
+                          NULL, NULL);
 }
 
 /* [COMPOUND] THE HARNESS LEVER's ENTRY (compound.md §A.11, D163 add. 2 item
@@ -3820,7 +3873,7 @@ int pcrec_harness_compile(const char *pattern, const pcrec_options *opt,
 {
     const PcrecEmitIn in = { .bound = PCREC_PB_UNSTATED, .harness = hopt };
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          hopt ? &in : NULL);
+                          hopt ? &in : NULL, NULL);
 }
 
 /* [INLINE-C] the CLI's compile of a `--pattern` with a driver emission
@@ -3834,7 +3887,7 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
                      pcrec_error *err)
 {
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          in);
+                          in, NULL);
 }
 
 /* [REVW.3] THE DRIVER'S ONE EXPORTED FACE, and the only reason it exists is
@@ -3856,7 +3909,7 @@ int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          const PcrecEmitIn *emit_in)
 {
     return compile_driver(pattern, opt, out, err, ir_out, defs, compose,
-                          facts_hook, facts_ud, emit_in);
+                          facts_hook, facts_ud, emit_in, NULL);
 }
 
 /* DD-8's listing entry. It runs a REAL compile and throws the C away, because
@@ -3881,7 +3934,7 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
     defo.allow_code = pcrec_code_describe_grant();
 
     if (compile_driver(pattern, &defo, &out, err, &text, NULL,
-                             NULL, NULL, NULL, in) != 0) {
+                             NULL, NULL, NULL, in, NULL) != 0) {
         free(text);
         return NULL;
     }
@@ -3889,59 +3942,38 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
     return text;
 }
 
-/* Parse-only entry for the running capture count (MOD-0.1, §18.1): the
- * count-scan IS the real parser — there is no scanner — so this runs the
- * parse stage alone and reports Ctx.ncap's end-of-parse value. The refusal
- * behaviour is pcrec_compile's exactly (leftmost refusal, same diagnostics):
- * a pattern containing an unimplemented construct reports that refusal, not
- * a count, which is §18.1's "constructs pcrec refuses terminate the compile,
- * so their count contribution never matters". Internal, like the syntax
- * dumps: the CLI's --count-groups and the test suite are the consumers, and
- * tests/spec_mod0/check02 compares the channel against libpcre2's
- * CAPTURECOUNT and err-115 boundary. */
-int pcrec_count_groups(const char *pattern, pcrec_error *err)
+/* The describe entry for the running capture count (MOD-0.1, §18.1): it
+ * drives `compile_driver`'s front half in its DESCRIBE STOP ([VLOOKBEHIND]
+ * stage 2, vlookbehind.md §6.2.4) — the compile's own passes through
+ * `pcrec_postresolve`, nothing emitted — and reports Ctx.ncap. So the refusal
+ * behaviour is pcrec_compile's by construction (leftmost refusal, same
+ * diagnostics, the deferred lookbehind checks included): a pattern
+ * containing a refused construct reports that refusal, not a count, which is
+ * §18.1's "constructs pcrec refuses terminate the compile, so their count
+ * contribution never matters". Before stage 2 this entry ran the parse alone,
+ * so a refusal only postresolve raises (a lookbehind whose width reads a call)
+ * printed a count; one driver, one `setjmp`, closes that hole. With no
+ * deferred lookbehind the route stops before the call graph (the driver's
+ * header has the proof), so its cost is the parse's, linear.
+ *
+ * THE GATE IS HANDED OVER, never read from the process global ([REL-1.11]):
+ * `features` is the caller's resolved spec (the CLI passes its
+ * `opt.features`), NULL the empty mask as for `pcrec_compile`; the code grant
+ * is the describe grant (`pcrec_emit_ir`'s), since nothing is compiled.
+ * Internal, like the syntax dumps: the CLI's --count-groups and the test
+ * suite are the consumers, and tests/spec_mod0/check02 compares the channel
+ * against libpcre2's CAPTURECOUNT and err-115 boundary. */
+int pcrec_count_groups(const char *pattern, const char *features,
+                       pcrec_error *err)
 {
     pcrec_options defo;
     pcrec_default_options(&defo);
-    if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
-
-    Ctx cx;
-    memset(&cx, 0, sizeof(cx));
-    cx.pat = pattern;
-    cx.patlen = pattern ? strlen(pattern) : 0;
-    cx.err = err;
-    cx.opt = &defo;
-    /* [REL-1.11] `--count-groups` is a CLI query surface, not a
-     * `pcrec_compile()` caller (it builds its own throwaway `defo` above
-     * and ignores whatever `--features` the CLI parsed) — it inherits the
-     * process-global gate exactly as it always has, unchanged by this row.
-     * See src/parse/enabled.c's own top comment for the customer list. */
-    cx.enabled_features = pcrec_enabled_mask();
-    /* [INLINE-C] stage 2 a DESCRIBE entry (inline_c.md §5.9): counting
-     * parses embedded code and emits nothing, so every code language's
-     * module is open here without the invoker's grant. */
-    cx.enabled_features |= pcrec_code_describe_mask();
-    /* Parse-only: nothing is emitted, so no capture node is wanted and the
-     * tree stays exactly D31's. This matters beyond tidiness — --count-groups
-     * pins its refusal behaviour to pcrec_compile's, and an AST that differed
-     * between the two would be one more way for them to drift apart. */
-    cx.want_caps = false;
-    cx.first_cap_pos = (size_t)-1;
-    cx.arena.cx = &cx;   /* [M4.7b/K7] parse OOM diagnoses; see compile_driver */
-    if (!pattern) {
-        if (err) snprintf(err->msg, sizeof(err->msg), "invalid arguments");
+    defo.features = features;
+    defo.allow_code = pcrec_code_describe_grant();
+    int n = -1;
+    if (compile_driver(pattern, &defo, NULL, err, NULL, NULL, NULL, NULL,
+                       NULL, NULL, &n) != 0)
         return -1;
-    }
-
-    if (setjmp(cx.jb)) {
-        job_cleanup(&cx);
-        return -1;
-    }
-
-    pcrec_parse_mods_init(&cx);
-    pcrec_parse(&cx);
-    int n = (int)cx.ncap;
-    job_cleanup(&cx);
     return n;
 }
 

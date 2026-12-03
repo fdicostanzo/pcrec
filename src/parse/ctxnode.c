@@ -172,8 +172,9 @@ const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a)
 }
 
 /* `pcrec_look_reach_chars` (internal.h): the column read through the node's
- * own row, at whichever timing has the width (the port, or
- * `pcrec_lookaround_fix_widths` after the call graph). */
+ * own row, at whichever timing has the width (the lowering row, where a
+ * pending table reads 0, or the judging walk in src/parse/mod_lookaround.c,
+ * at either of its timings). */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look)
 {
     return look_reach(pcrec_look_row_of(cx, look), look->u.look.behind,

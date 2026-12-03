@@ -425,6 +425,11 @@ diagnostic naming the wrong module. What DOES fail the run: a span
 refuses — the direction that would mean the width rule had gone soft), a build
 failure, or a give-up. Measured at the wave: 9,240 cells, 9,240 agree, 0
 disagree, 220 pcrec-refuses with bad_refusal 0, 268 both-refuse, 0 pcrec-only.
+Since [VLOOKBEHIND] stage 1 (D189) a pcrec refusal of a pattern libpcre2
+compiles FAILS the run (the ruled limit is gone; the paragraph above is the
+wave's history), and stage 2 adds three callees holding a backreference
+(fixed, varying, unbounded). Measured at stage 2 (2026-12-01): 1,406 patterns,
+20,108 cells, 20,108 agree, 0 pcrec-refuses, 492 both-refuse, 0 pcrec-only.
 
 **[ENG-BREP] (2026-08-16) — the D45 positive control needed `-fno-revdet`, and
 that is D46's own scenario reached from the outside.** `run_gen_timeout_tests.sh`

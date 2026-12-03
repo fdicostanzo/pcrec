@@ -447,7 +447,7 @@ pcrec --pattern-esc -o out.c --pattern '"a\tb\x41"'   # compiles a<TAB>bA
 <a id="s2-13"></a>
 ### 2.13 `--count-groups --pattern PATTERN`
 
-<a id="s2-13-p1"></a>[2.13¶1] Runs the real parser, parse only, nothing emitted, and prints the capturing-group count (`--count-groups --pattern 'a(b)(c(d))'` prints `3`). A pattern pcrec refuses is refused with the diagnostic a compile would give.
+<a id="s2-13-p1"></a>[2.13¶1] Runs the real parser and the compile's checks that follow it, up to (not including) building and emitting the matcher, and prints the capturing-group count (`--count-groups --pattern 'a(b)(c(d))'` prints `3`). A pattern pcrec refuses is refused with the diagnostic a compile would give. Its cost is the parse's, linear in the pattern, unless the pattern holds a lookbehind whose length reads a backreference or a call; such a pattern also builds the call graph, as a compile does.
 
 <a id="s2-14"></a>
 ### 2.14 `--probe-ask WANT CONSTRUCT`

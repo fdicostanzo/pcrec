@@ -9,6 +9,13 @@
 # FIRST -- which is what module `lookaround`'s parse hook would have done for a
 # call-free body, and what every other diagnostic in this compiler does.
 #
+# [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.7, [vlb4 RDY-4]): ascending is
+# libpcre2's order for lookbehinds no walk meets; a lookbehind met inside
+# another's walk (nested in it, or in a group its length reads) is judged
+# THERE, by the judging walk (§6.2.2), and the pass's later visit of it is a
+# no-op. This row's witnesses are two non-nested lookbehinds, which tells pass
+# order from the in-walk judging that S3707 (SV16) plants. Anchor unchanged.
+#
 # WALK ORDER IS NOT THAT ORDER AND IS NOT CLOSE TO IT. A flat concatenation is
 # LEFT-NESTED, so a spine walk reaches the RIGHTMOST element first; an unsorted
 # pass blames the LAST offending lookbehind in the pattern. The sabotage is the
@@ -30,8 +37,15 @@
 # ALL THREE EXPECTED OFFSETS ARE LIBPCRE2 10.46's OWN (33, 33, 45; err 125
 # each), so this row defends agreement with the oracle on the tier-2 fact D26
 # puts the OFFSET convention in, not merely internal consistency.
+# RE-ANCHORED 2026-12-02 (lane vlbfix, review r146 COMPLEXITY-6 + STRUCTURE-6):
+# the collection and its order moved into module `lookaround`'s ONE pending
+# driver (`lj_judge_pending`, src/parse/mod_lookaround.c), which both timings
+# call, and the insertion became one qsort. Same claim, same plant (the
+# ascending order dropped: the visit's right-to-left order is judged), same
+# witnesses. The plant now also reaches the parse-time ask, whose own subtree
+# order is visit order too; the detector is still `reject`'s offsets.
 SAB_ID="S172-postresolve-walk-order"
-SAB_FILE="src/opt/postresolve.c"
+SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="reject"
 SAB_DESC="the post-resolution pass collects deferred checks in walk order instead of ascending pattern offset, so a pattern with two offending lookbehinds is blamed on the LAST one rather than the first"
 SAB_DOC_FIGURE="PREDICTED ([DD-14.LB]): the TWO both-refusable rows among tests/reject/'s five [DD-14.LB] gated rows report offset 45 where 33 is pinned (and where libpcre2 10.46 also answers 33); the other three are unmoved, and every .rxt cell still passes because a perr block cannot see an offset. MEASURED at [DD-14.LB]: reject:2fail/575pass, DETECTED -- exactly the two both-refusable rows."
@@ -48,10 +62,5 @@ SAB_REACH='"$PCREC" --features recursion,lookaround,named-groups -p rx -o "$REAC
 SAB_REACH_EXPECT="(this one is unbounded) (pattern offset 33)
 (this one is unbounded) (pattern offset 45)"
 SAB_COUNT=1
-SAB_BEFORE='    int i = p->n++;
-    while (i > 0 && p->at[i - 1]->u.look.at > n->u.look.at) {
-        p->at[i] = p->at[i - 1];
-        i--;
-    }
-    p->at[i] = n;'
-SAB_AFTER='    p->at[p->n++] = n;   /* SABOTAGE S172: walk order, not offset order */'
+SAB_BEFORE='    qsort(p.v, (size_t)p.n, sizeof *p.v, lj_pend_cmp);'
+SAB_AFTER='    /* SABOTAGE S172: visit order, not offset order */'

@@ -1,7 +1,7 @@
 /* [PATFACTS] step 3.2 — THE ROOT NULLABILITY: can the pattern match the empty
  * string? (docs/design/patfacts/design.md §1, §3). The root byte `minw` (E2)
  * joins this file when a step moves its reader; the node-grain widths
- * (`pcrec_minw`, `pcrec_cwmin`, `pcrec_cwmax`) stay in `src/opt/mrl.c`
+ * (`pcrec_minw`, `pcrec_cwmax`, `pcrec_lbw_*`) stay in `src/opt/mrl.c`
  * (design §4.3).
  *
  * `pcrec_nullable(root)` AND NOTHING ELSE — the one node-nullability

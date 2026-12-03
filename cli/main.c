@@ -451,7 +451,8 @@ static void usage(FILE *f)
           "  --flavour NAME    restrict either query to a flavour (only 'pcre2'\n"
           "                    exists today; a second one arrives with SR-7)\n"
           "  --count-groups --pattern PATTERN\n"
-          "                    parse only; print the number of capturing\n"
+          "                    check the pattern as a compile does, emit\n"
+          "                    nothing, and print the number of capturing\n"
           "                    groups. A pattern pcrec refuses is refused\n"
           "                    here too, with the same diagnostic\n"
           "  --callout N:ATTRS declare numbered callout N's attributes for\n"
@@ -2964,9 +2965,10 @@ static int cli_dispatch(CliState st)
     const unsigned modes     = cli_modes_active(&st);
 
     /* --count-groups is the one query that TAKES a pattern — it runs the real
-     * parser (parse only, nothing emitted) and prints the running capture
-     * count's end-of-parse value (§18.1; the channel tests/spec_mod0/check02
-     * compares against libpcre2). A pattern pcrec refuses is refused here
+     * parser and the compile's checks after it (`pcrec_count_groups`,
+     * compile_driver's DESCRIBE STOP; nothing emitted) and prints the running
+     * capture count's end-of-parse value (§18.1; the channel
+     * tests/spec_mod0/check02 compares against libpcre2). A pattern pcrec refuses is refused here
      * with pcrec_compile's exact diagnostic — leftmost refusal, so a count is
      * never reported for a pattern whose constructs pcrec does not know. */
     /* --features installs the enabled set BEFORE anything consults the gate
@@ -3312,7 +3314,10 @@ static int cli_dispatch(CliState st)
             return 1;
         }
         pcrec_error err;
-        int n = pcrec_count_groups(pattern, &err);
+        /* [VLOOKBEHIND] stage 2: the resolved gate is HANDED OVER (the
+         * route drives the compile's front half, which reads only
+         * `opt.features`, never the global installed above). */
+        int n = pcrec_count_groups(pattern, opt.features, &err);
         if (n < 0) {
             cli_err("%s (pattern offset %zu)", err.msg, err.pos);
             return 1;

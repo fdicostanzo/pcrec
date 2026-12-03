@@ -64,7 +64,11 @@ static inline PfBound pcrec_bound_none(void)
  * spells "a bound that may be none or unbounded" three ways: `PfBound` here,
  * `WidthIv` (`bmin == bmax == -1` none, `bmax == PCREC_W_UNBOUNDED`
  * unbounded) and `Ast.u.call.cwmax` + `cwmax_known`, with `EndMark.width`'s
- * -1 a weaker fourth (no unbounded state) ([BOUND-ENCODINGS]). */
+ * -1 a weaker fourth (no unbounded state) and the group table's FOLLOWED
+ * column (`PcrecGroupTab.lo`/`hi`/`hs`, [VLOOKBEHIND] stage 2) a fifth: no
+ * none state, `PCREC_W_UNBOUNDED` unbounded, and a FINITE value clamped at
+ * `PCREC_W_UNBOUNDED - 1` so it is never read as unbounded
+ * ([BOUND-ENCODINGS]). */
 PfBound pcrec_bound_of(long long off);
 /* Is anything stated? */
 static inline bool pcrec_bound_stated(PfBound b) { return b.st != PF_OFF_NONE; }

@@ -402,7 +402,7 @@ void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
  * `PCREC_W_UNBOUNDED` where a frontier is still live past the NFA's state
  * count: every consuming state consumes one byte, so a path that long repeats
  * a state, which is a cycle. `bmin` is -1 where no depth accepts. BYTES, from
- * the NFA, never `pcrec_cwmin`/`pcrec_cwmax` (characters, §3.1's table).
+ * the NFA, never `pcrec_cwmax`/`pcrec_lbw_*` (characters, §3.1's table).
  *
  * [K159] THE REPEATED-FRONTIER STOP. The walk's carried state is the closed
  * frontier's consuming SET `w.cur` alone: `wadvance` reads nothing else (the

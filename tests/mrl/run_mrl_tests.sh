@@ -509,8 +509,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# 8. [M6.6.2 wave A / M5.0 stage 2] THE CHARACTER WIDTH PAIR `pcrec_cwmin`/
-#    `pcrec_cwmax` OVER THE WHOLE .rxt CORPUS (cwmax_check.c).
+# 8. [M6.6.2 wave A / M5.0 stage 2] THE CHARACTER WIDTH ANALYSES OVER THE
+#    WHOLE .rxt CORPUS (cwmax_check.c): since review r146 the lower end is the
+#    lookbehind entry `pcrec_lbw_lo` and the upper end both `pcrec_lbw_hi`
+#    and the global `pcrec_cwmax` (`pcrec_cwmin` deleted).
 #
 # The only check in this directory that reads a number the compiler never
 # emits directly. The lookaround width rule consumes the pair; nothing above —

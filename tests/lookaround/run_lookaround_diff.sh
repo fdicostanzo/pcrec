@@ -272,9 +272,13 @@ PY
 # alpha_spellings.rxt +1 (`(*plb:(a|bc))x`), lookbehind_group_alt.rxt +4;
 # then 85 -> 117: lookbehind_variable_witness.rxt's 32 answer-bearing
 # sabotage witnesses (W1-W16). Re-derived from the extractor over the tree.
+# [VLOOKBEHIND] stage 2 117 -> 118: lookbehind_variable.rxt's
+# `(a|bc)(?<=\1)x`, a `perr` until stage 2, now answers, and python refuses
+# it (lane vlbbuild; the extractor's diff against base 8ff7e28c9 is exactly
+# that one row).
 NPO=$(grep -c . "$WORKDIR/po_pats" || true)
-if [ "$NPO" -ne 117 ]; then
-    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 117 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
+if [ "$NPO" -ne 118 ]; then
+    die "§1's population is $NPO pcre2-only answer-bearing blocks, not the 118 this guard is computed against — a cell was added or lost. Re-derive the number from this run and change it DELIBERATELY; do not relax it to a floor"
 fi
 po_cells=0; po_bad=0
 while IFS=$'\t' read -r f pat; do
@@ -437,17 +441,28 @@ fi
 # §6 THE ACCEPT SET AND THE CLASSIFICATION CONTROL ([VLOOKBEHIND] gate 3)
 # =========================================================================
 # tests/lookaround/vlb_accept.py: every lookbehind pcrec compiles, libpcre2
-# compiles (one stated divergence, the zero-width unbounded repeat, counted
-# on its own), and pcrec's per-branch `width LO..HI` judgment holds exactly
-# where libpcre2 at max_varlookbehind = 0 refuses. Its population and every
-# bucket are pinned EXACTLY (K35): a bucket that moved is a decision.
-VLB_ACC_EXPECT="vlb_accept: total=234 both=154 divergent=32 pcre2only=2 bad=0"
+# compiles (the stated divergences counted on their own: the zero-width
+# unbounded repeat and a reference to a group holding one, a `{0}` body over
+# the ceiling, a `{0}` section's width of 0 (`zc`, the owner's ruling
+# 2026-12-02 "zero-count-accept: width", lane vlbfix2: 17 rows that refused
+# `bound`/`dup`/`reentry` under stage 2's lexical bound; two more moved
+# `bound` -> `ceiling`, 80000 by width; the four `(?:a{0})*` BODIES rows moved
+# s1 -> divergent), the k = 2001 doubling chain libpcre2 finds too complicated),
+# pcrec's per-branch 'width LO..HI' judgment holds exactly where libpcre2 at
+# max_varlookbehind = 0 refuses, and ([VLOOKBEHIND] stage 2) rx_VALID_LB
+# equals libpcre2's PCRE2_INFO_MAXLOOKBEHIND on every shared accept. Its
+# population and every bucket are pinned EXACTLY (K35): a bucket that moved
+# is a decision. `pcre2only` is the four LATENT rows (modules `branch-reset`
+# and `verbs`), `pcre2bug` the two DEFINE-in-a-lookbehind cells (§0 G1).
+VLB_ACC_EXPECT="vlb_accept: total=472 both=255 divergent=35 pcre2only=4 bad=0"
+VLB_ACC_EXPECT2="vlb_accept2: lb=255 ceil0=3 zc=17 budget=1 pcre2bug=2 refuse=bound:45,callout:2,cap:6,ceiling:11,dup:8,reentry:31,resolve:6,s1:46"
 "$TIMEOUT_BIN" 1800 python3 "$SCRIPT_DIR/vlb_accept.py" "$PCREC" > "$WORKDIR/vlb_acc" 2>&1
-vlb_acc_last="$(tail -1 "$WORKDIR/vlb_acc")"
-if [ "$vlb_acc_last" = "$VLB_ACC_EXPECT" ]; then
-    ok "§6 the accept set: 234 cells, pcrec's accepts inside libpcre2's (32 zero-width-repeat cells the stated divergence, 2 backreference rows libpcre2 alone accepts until stage 2), and on all 154 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0"
+vlb_acc_last="$(tail -2 "$WORKDIR/vlb_acc" | head -1)"
+vlb_acc_last2="$(tail -1 "$WORKDIR/vlb_acc")"
+if [ "$vlb_acc_last" = "$VLB_ACC_EXPECT" ] && [ "$vlb_acc_last2" = "$VLB_ACC_EXPECT2" ]; then
+    ok "§6 the accept set: 472 cells, pcrec's accepts inside libpcre2's (35 zero-width-repeat cells, 3 \`{0}\`-ceiling cells, 17 \`{0}\`-width cells and the k = 2001 chain the stated divergences; 4 latent rows libpcre2 alone accepts until modules branch-reset/verbs; 2 DEFINE-in-a-lookbehind cells pcrec refuses, §0 G1), on all 255 shared accepts pcrec's 'width LO..HI' judgment equals libpcre2's refusal at max_varlookbehind = 0 and rx_VALID_LB equals PCRE2_INFO_MAXLOOKBEHIND"
 else
-    bad "§6 the accept set: '$vlb_acc_last', not '$VLB_ACC_EXPECT'"
+    bad "§6 the accept set: '$vlb_acc_last' / '$vlb_acc_last2', not '$VLB_ACC_EXPECT' / '$VLB_ACC_EXPECT2'"
     head -10 "$WORKDIR/vlb_acc" >&2
 fi
 
@@ -489,6 +504,95 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
 done
 if [ "$g4_bad" -eq 0 ]; then
     ok "§7 the budget cell: the common path answers nomatch (= libpcre2) at 60,000 bytes; the worst case answers at 4,000 and gives up with PCREC_ERR_STEPS/WORK at 20,000 (measured boundary 7,890), never PCREC_ERR_FRAMES"
+fi
+
+# =========================================================================
+# §8 [VLOOKBEHIND] STAGE 2: BACKREFERENCES INSIDE A LOOKBEHIND
+#    (vlookbehind.md §6.2.6 gates 1, 8 and 10(a))
+# =========================================================================
+# (a) GATE 1, the oracle differential. tests/lookaround/vlb2_cells.py crosses
+# the reference's position, the referenced group's class, the ten spellings,
+# (?i) and the three polarities (pairwise, its docstring), drops the cells
+# libpcre2 refuses (counted), and each pattern runs through §5's vlb_one.sh
+# over its own subject set: span and every group, every startpos. K35: the
+# population is pinned EXACTLY, the swept cells floored. MEASURED 2026-12-01
+# (lane vlbbuild): byte 129,408, utf8 4,770, utf8-invalid 261 cells; each
+# floor is that less one percent.
+VLB2_POP_EXPECT="vlb2_cells: byte=96 utf8=90 utf8-invalid=9 dropped=1"
+export VLB_SUBJ="$WORKDIR/vlb2subj"
+if ! python3 "$SCRIPT_DIR/vlb2_cells.py" "$WORKDIR/vlb2_pats" "$VLB_SUBJ" \
+        2>"$WORKDIR/vlb2_pop"; then
+    bad "§8 the stage-2 cell generator failed: $(head -2 "$WORKDIR/vlb2_pop")"
+elif [ "$(tail -1 "$WORKDIR/vlb2_pop")" != "$VLB2_POP_EXPECT" ]; then
+    bad "§8 the stage-2 population is '$(tail -1 "$WORKDIR/vlb2_pop")', not '$VLB2_POP_EXPECT' — re-derive the pin DELIBERATELY"
+else
+    tr '\n' '\0' < "$WORKDIR/vlb2_pats" \
+        | xargs -0 -n 1 -P "${PROCS:-8}" bash "$SCRIPT_DIR/vlb_one.sh" \
+        > "$WORKDIR/vlb2_out"
+    v2_fail=$(grep -c '^FAIL' "$WORKDIR/vlb2_out" || true)
+    v2_n=$(grep -c . "$WORKDIR/vlb2_out" || true)
+    if [ "$v2_fail" -ne 0 ] || [ "$v2_n" -ne "$(grep -c . "$WORKDIR/vlb2_pats")" ]; then
+        bad "§8 $v2_fail of $v2_n stage-2 patterns disagree with libpcre2 (or did not report)"
+        grep '^FAIL' "$WORKDIR/vlb2_out" | head -10 >&2
+    else
+        read -r v2b v2u v2i <<< "$(awk -F'\t' '{ c[$2] += $3 }
+            END { printf "%d %d %d", c["byte"], c["utf8"], c["utf8-invalid"] }' "$WORKDIR/vlb2_out")"
+        if [ "$v2b" -lt 128113 ] || [ "$v2u" -lt 4722 ] || [ "$v2i" -lt 258 ]; then
+            bad "§8 a stage-2 mode swept too few cells: byte=$v2b utf8=$v2u utf8-invalid=$v2i (floors 128113/4722/258)"
+        else
+            ok "§8 backreferences in a lookbehind: $v2_n patterns, byte=$v2b utf8=$v2u utf8-invalid=$v2i cells, every startpos and every group span, 0 disagreements with libpcre2 10.46"
+        fi
+    fi
+fi
+
+# (b) GATE 8, the facts control (F3): the reference width is read by the
+# lookbehind rule only, so no end-window fact learns it. The first cell is
+# the plain control (no deferred lookbehind, no table); the second is SV4's
+# witness, which a scoping leak turns into a finite window.
+f8_bad=0
+for f8pat in '(a|bc)\1$' '(a|bc)(?<=\1)\1$'; do
+    f8="$(pcrec_run "$PCREC" --features "$FEATS" --emit-facts --pattern "$f8pat" 2>&1 | awk -F'\t' '$2 == "RX_END_WINDOW" { print $3 }')"
+    if [ "$f8" != '"none"' ]; then
+        bad "§8 facts: $f8pat has RX_END_WINDOW '$f8', not \"none\" (the reference width leaked out of the lookbehind rule)"
+        f8_bad=$((f8_bad + 1))
+    fi
+done
+[ "$f8_bad" -eq 0 ] && ok "§8 facts: (a|bc)\\1\$ and (a|bc)(?<=\\1)\\1\$ keep RX_END_WINDOW \"none\""
+
+# (c) GATE 10(a), the EXPONENTIAL growth witness: ONE COMPILE of the
+# zero-width doubling chain at k = 2000 (21,787 bytes, generated here). A
+# walk without the CLEAN mark enters about 2^2000 bodies and never ends; the
+# marked walk is linear (MEASURED 2026-12-01: 0.09 s for the whole compile).
+# The firing bound (time or memory) is the red, and any bound discriminates
+# exponential from linear. Under lb-budget side A it COMPILES with length 0
+# (`rx_VALID_LB 0`). The emitted-size caps are raised: the artifact is
+# 3.7 MB, a resource answer this cell does not ask. The artifact is NOT
+# built or run: gcc takes ~60 s on it, and at the default VM budgets it
+# answers PCREC_ERR_FRAMES on `x` from k ~ 1500, exactly as the
+# lookbehind-free twin `()(\1\1)...x` does (pattern_language.md §9's
+# give-up class, not this gate's question). It is also the judging walk's
+# STACK witness (a path 2000 deep, on arena frames).
+# THE BOUND IS MEMORY AS WELL AS TIME (lane vlbfix5, 2026-12-02): the walk
+# without the CLEAN mark pushes its frames into the arena, so the
+# exponential walk is a RUNAWAY ALLOCATION before it is a timeout -- MEASURED
+# on mech row S3711's plant: 3.2 GB peak RSS at 5 s, 6.4 GB at 10 s (~640
+# MB/s; the clean compile: 0.07 s, 50 MB). A bare 60 s timeout let it reach
+# tens of GB: cloud mech shard 66 (run 46986844589) lost its runner to it.
+# So the compile goes through `pcrec_run --hostile` (tests/lib/gen_timeout.sh,
+# K37's runaway-allocation path: scripts/watchdog's wall + tree-RSS + CPU,
+# PCRECRUNMEM default 512m), which kills it at the RSS cap in under a second.
+g10="$(python3 -c 'print("()" + "".join("(\\%d\\%d)" % (i, i) for i in range(1, 2000)) + "(?<=\\2000)x", end="")')"
+g10d="$WORKDIR/g10"; mkdir -p "$g10d"
+if [ "${#g10}" -ne 21787 ]; then
+    bad "§8 gate 10(a): the generated chain is ${#g10} bytes, not 21,787"
+elif ! pcrec_run --hostile "$PCREC" --features "$FEATS" -p rx --max-emit-bytes=100000000 \
+        --max-emit-code-bytes=100000000 --warn-emit-bytes=0 -o "$g10d/gen.c" \
+        --pattern "$g10" 2>"$g10d/err"; then
+    bad "§8 gate 10(a): the k = 2000 doubling chain did not compile inside pcrec_run's hostile bound (wall, CPU, ${PCRECRUNMEM:-512m} RSS): $(head -1 "$g10d/err")"
+elif ! cat "$g10d/gen.c" "$g10d/gen.h" 2>/dev/null | grep -qx '#define rx_VALID_LB 0'; then
+    bad "§8 gate 10(a): the k = 2000 artifact's lookbehind reach is not 0"
+else
+    ok "§8 gate 10(a): the k = 2000 zero-width doubling chain compiles inside the timeout (lb-budget side A), lookbehind length 0"
 fi
 
 finish

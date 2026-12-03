@@ -3,20 +3,23 @@
 # branch that is, or ends in, a quantifier gets it marked possessive (no
 # frame inside it), the design's own sabotage wording. Narrower than S1985,
 # which takes every backtrack; this takes only the tail's give-back.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored: the parse hook's settle arm is gone; every lookbehind
+# is settled at the end of its judging walk (lj_walk's JF_LOOK arm).
 SAB_ID="S1986-lb-tail-possessified"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a lookbehind branch that is or ends in a quantifier gets it possessified, so the end-check cannot make it give one back'
-SAB_DOC_FIGURE='MEASURED (lane vlbfix, tools/review/plant.sh + harness on the target): 53 pass / 1 fail, W3b alone (line 33: (?<=a{1,2})a on aaa [1-2] -> [2-3], the design'\''s predicted [2-3] only); clean 54/0.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 1 FAIL case (53 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='        widths  = w;
-        nbranch = info.nbr;'
-SAB_AFTER='        widths  = w;
-        nbranch = info.nbr;
-        for (const Ast *t = body; ; t = t->l) {   /* SABOTAGE S1986 */
-            const Ast *b = t->k == A_ALT ? t->r : t;
-            if (b->k == A_REP) ((Ast *)b)->u.rep.possessive = true;
-            if (b->k == A_CAT && b->r->k == A_REP) ((Ast *)b->r)->u.rep.possessive = true;
-            if (t->k != A_ALT) break;
-        }'
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+                j->nfr--;'
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
+                j->nfr--;
+                for (const Ast *t = x->l; ; t = t->l) {   /* SABOTAGE S1986 */
+                    const Ast *b = t->k == A_ALT ? t->r : t;
+                    if (b->k == A_REP) ((Ast *)b)->u.rep.possessive = true;
+                    if (b->k == A_CAT && b->r->k == A_REP) ((Ast *)b->r)->u.rep.possessive = true;
+                    if (t->k != A_ALT) break;
+                }'

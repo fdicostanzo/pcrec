@@ -29,9 +29,10 @@ THE CLASSIFICATION IS THE POINT, not the pass count. Four outcomes per pattern:
     PCREC-REFUSES  libpcre2 compiles it, pcrec does not: an OVER-REFUSAL,
                    and a FAILURE since [VLOOKBEHIND] stage 1 (D189 superseded
                    [DD-14.LB]'s ruled refusal; review r4 F3). Every callee
-                   below is bounded or recursive and none holds a
-                   backreference (stage 2's one remaining refusal), so pcrec
-                   must compile every pattern libpcre2 does. `bad_refusal`
+                   below is bounded or recursive, and since [VLOOKBEHIND]
+                   stage 2 three of them hold a backreference (measured
+                   through the called group's own row), so pcrec must
+                   compile every pattern libpcre2 does. `bad_refusal`
                    still names a refusal that is not even a width sentence
                    (a crash, an internal error, the wrong module).
     BOTH-REFUSE    the recursive-callee family (libpcre2 err 125) and the
@@ -47,6 +48,11 @@ ruled limit and passed), 908 distinct patterns x 22 subjects:
                        every refused callee is variable-width: `a?`, `a|bc`,
                        `a*`, or a body built from one)
     both_refuse 268   pcrec_only 0   cc_fail 0   give-ups 0
+MEASURED at [VLOOKBEHIND] stage 2 (2026-12-01, lane vlbbuild; the three
+backreference callees added), 1406 distinct patterns x 22 subjects:
+    cells 20108   agree 20108   disagree 0
+    pcrec_refuses 0   bad_refusal 0   both_refuse 492
+    pcrec_only 0   cc_fail 0   give-ups 0
 """
 import collections
 import os
@@ -75,7 +81,8 @@ TMP = os.environ.get("SWEEP_TMP", os.path.join(os.environ.get("TMPDIR", "/var/tm
 
 # (name, callee body). The WIDTH CLASS of each is what the sweep is varying:
 # three fixed, one fixed-through-an-alternation, one variable-by-alternation,
-# one nullable, one unbounded, one recursive, one nested-lookaround.
+# one nullable, one unbounded, one recursive, one nested-lookaround, and three
+# holding a backreference (fixed, varying, unbounded).
 CALLEES = [
     ("fix1", "a"), ("fix2", "ab"), ("fix3", "abc"),
     ("alt_same", "aa|bb"),          # 2 branches, SAME width -> still fixed
@@ -86,6 +93,11 @@ CALLEES = [
     ("cls", "[abc]"),
     ("exact", "a{3}"),
     ("nested_la", "a(?=b)"),        # width 1; the nested lookahead adds 0
+    # [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.9 V5): a callee holding a
+    # backreference to its own inner group, read through a call.
+    ("bref_fix", "(ab)\\g{-1}"),     # 4
+    ("bref_var", "(a|bc)\\g{-1}"),   # 2..4
+    ("bref_star", "(a*)\\g{-1}"),    # unbounded: both refuse (err 125)
 ]
 # Lookbehind BODY templates. `{C}` calls the primary callee, `{D}` the
 # secondary. The set varies what SURROUNDS the call: nothing, a literal on

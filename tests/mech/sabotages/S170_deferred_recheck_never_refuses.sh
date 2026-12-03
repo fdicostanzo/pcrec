@@ -29,18 +29,27 @@
 # a verdict (LbVerdict) and a figure, and the refusal is la_width_refusal(why,
 # bad); same site, same plant (the verdict ignored). The (a|ab) callee is no
 # longer refused, so the detector is the three unbounded perr blocks.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored to the judge's refusal in pcrec_lookaround_fix_widths:
+# every refusal the deferred walk makes is accepted with zero widths (the
+# refused lookbehind and the walk resumed), so a recursive or unbounded callee
+# inside a lookbehind COMPILES.
+# RE-ANCHORED 2026-12-02 (lane vlbfix, review r146 STRUCTURE-6): the postresolve
+# judge is now `pcrec_lookaround_judge_pending`, the one pending driver's
+# final-tree ask. Same plant: each refused lookbehind gets zero widths and the
+# driver runs again (each round judges one more, so it ends), so a recursive
+# or unbounded callee inside a lookbehind COMPILES.
 SAB_ID="S170-deferred-recheck-never-refuses"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness"
 SAB_HARNESS_TARGET="tests/recursion/inlookaround.rxt"
-SAB_DESC="the deferred width re-check computes each branch width through the call graph and then accepts the lookbehind whatever it measured, so a recursive callee inside a lookbehind COMPILES instead of being refused"
-SAB_DOC_FIGURE="PREDICTED ([DD-14.LB]): the four perr blocks in tests/recursion/inlookaround.rxt fail -- three of them (recursive callee, mutual recursion, acyclic callee that reaches a cycle) now COMPILE where libpcre2 answers err 125, and the fourth (the ruled 1..2 capability limit) compiles too. The seven match blocks still pass, since their widths were resolvable anyway. MEASURED at [DD-14.LB], FINAL corpus: harness corpus:4fail/46pass, DETECTED -- exactly the four perr blocks, and NO match cell moved, which is the half that makes this row S169's complement rather than its duplicate."
+SAB_DESC='the deferred judge walks each lookbehind and then accepts it whatever it found, with zero widths, so a recursive or unbounded callee inside a lookbehind COMPILES instead of being refused'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/recursion/inlookaround.rxt 3 FAIL cases (49 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='    const LbVerdict why = la_widths(cx, a->l, nbr, w, &bad);
-    if (why != LBW_OK) {
-        char buf[LA_MSG_MAX];
-        la_width_refusal(buf, sizeof buf, why, bad);
-        pcrec_ctx_fail(cx, a->u.look.at, "%s", buf);
+SAB_BEFORE='    const LbRefusal r = lj_judge_pending(cx, root, true);
+    if (r.x) pcrec_ctx_fail(cx, r.x->u.look.at, "%s", r.msg);'
+SAB_AFTER='    LbRefusal r = lj_judge_pending(cx, root, true);
+    while (r.x) {   /* SABOTAGE S170: the deferred judge never refuses */
+        r.x->u.look.widths = pcrec_arena_alloc(&cx->arena, (size_t)r.x->u.look.nbranch * sizeof(LookWidth));
+        r = lj_judge_pending(cx, root, true);
     }'
-SAB_AFTER='    const LbVerdict why = la_widths(cx, a->l, nbr, w, &bad);
-    (void)why;   /* SABOTAGE S170 */'

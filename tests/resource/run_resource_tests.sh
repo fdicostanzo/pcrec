@@ -1246,6 +1246,67 @@ minfast_case() {   # $1 pattern
 minfast_case '[a-z]{0,30000}'
 minfast_case '(?:a|b){1,31000}'
 
+# ---------------------------------------------------------------------------
+# Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
+# (review r146 COMPLEXITY-6 and COMPLEXITY-4, lane vlbfix 2026-12-02; the
+# owner's standard, 2026-11-13: "It should be microseconds or at least under a
+# second"). Each is timed under ONE budget, VLBGROW_CPU (default 1 s):
+#
+#   lb N     `(a)` + `(?<=\1)y` x N + `(?<=\1+)z`: N deferred lookbehinds and a
+#            refusing tail, so the compile stops at `pcrec_postresolve` and
+#            the time is the front half alone. The pending lookbehinds were
+#            insertion-sorted (quadratic: the visit meets them right to left);
+#            one driver now sorts once. N = 32000 is the ruled cell; 64000 is
+#            the one the pre-fix binary fails on this box (measured on the
+#            dev box: pre-fix 0.41 s / 1.83 s, fixed 0.05 s / 0.34 s).
+#   cg N     `--count-groups` on `(a)((?1))((?2))...((?N))x`, NO lookbehind:
+#            the describe route built the call graph's n x n arrays (K164)
+#            for every pattern. It now stops before the graph when no
+#            lookbehind is deferred (compile_driver's header has the proof).
+#            Pre-fix 0.30 s / 1.6 s (723 MB) at 6000 / 12000; fixed 0.00 s.
+#
+# Both must also still REFUSE / COUNT as before (the answer is checked, so a
+# witness that stopped reaching its site is red, [MECH-REACH]). The pattern
+# goes through a file: lb 64000 is 512 KB, past one argv string's limit.
+# ---------------------------------------------------------------------------
+VLBGROW_CPU="${VLBGROW_CPU:-1}"
+echo "== [VLOOKBEHIND] r146 COMPILE-TIME GROWTH WITNESSES (CPU budget ${VLBGROW_CPU}s per compile) =="
+vlbgrow_case() {   # $1 lb|cg, $2 N
+    local kind="$1" n="$2" f="$WORKDIR/vlbgrow.$1.$2" log rc want
+    if [ "$kind" = lb ]; then
+        python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("pattern (a)" + "(?<=\\1)y" * n + "(?<=\\1+)z\nfeatures all\n")' "$n" > "$f.rxt"
+        want="every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset $((3 + 8 * n)))"
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+        rc=$?
+        [ "$rc" -eq 1 ] && case "$log" in *"$want"*) rc=0 ;; esac
+    else
+        python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("(a)" + "".join("((?%d))" % (i + 1) for i in range(n)) + "x")' "$n" > "$f.txt"
+        want="$((n + 1))"
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow cg $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all --count-groups --pattern "$(cat "$f.txt")" 2>&1)"   # [K37]
+        rc=$?
+        [ "$rc" -eq 0 ] && [ "$log" != "$want" ] && rc=1
+    fi
+    case $rc in
+        0)   ok "[VLBGROW] $kind $n answers as before within ${VLBGROW_CPU}s of CPU" ;;
+        123) if load_guard_tripped; then
+                 inc "[VLBGROW] $kind $n EXCEEDED ${VLBGROW_CPU}s of CPU, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[VLBGROW] $kind $n EXCEEDED ${VLBGROW_CPU}s of CPU — the pending-lookbehind sort (lb) or the describe route's early stop (cg) has regressed (review r146)"
+             fi ;;
+        124) if load_guard_tripped; then
+                 inc "[VLBGROW] $kind $n EXCEEDED ${K7_SECS}s of wall time, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[VLBGROW] $kind $n EXCEEDED ${K7_SECS}s of wall time (stuck, not working)"
+             fi ;;
+        122) bad "[VLBGROW] $kind $n EXCEEDED $K7_MEM of memory — the describe route is building the call graph's n x n arrays again (cg), or the front half grew (lb)" ;;
+        *)   bad "[VLBGROW] $kind $n no longer answers as before (want: $want): $(printf '%s' "$log" | head -1 | cut -c1-300)" ;;
+    esac
+}
+vlbgrow_case lb 32000
+vlbgrow_case lb 64000
+vlbgrow_case cg 6000
+vlbgrow_case cg 12000
+
 echo
 
 # ---------------------------------------------------------------------------

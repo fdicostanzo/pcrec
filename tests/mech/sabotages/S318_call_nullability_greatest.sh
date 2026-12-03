@@ -1,5 +1,5 @@
 # S318 — K69, [PATFACTS] step 3.5: EVERY CALL READS NULLABLE
-# (src/opt/callgraph.c, `cg_minw_publish`): the published
+# (src/opt/callgraph.c, `cg_publish`): the published
 # `u.call.nonnullable` is `false` for every call instead of `minw != 0`.
 #
 # That is the arena zero left standing, and on the population K69 is about it
@@ -14,6 +14,8 @@
 # fact composes `pcrec_nullable`, whose `A_CALL` arm reads this field. The
 # two `yes` rows stay green (they are nullable either way). S319 is the
 # opposite plant.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored: the publish moved into cg_publish (the one loop's site list).
 SAB_ID="S318-call-nullability-greatest"
 SAB_FILE="src/opt/callgraph.c"
 SAB_SUITES="facts"
@@ -26,5 +28,5 @@ SAB_REACH_EXPECT="REACH-CALL-NOT-NULLABLE"
 SAB_REACH_POP="tests/codegen/run_facts_checks.sh|^    'E1W[[:space:]].*\(\?[1&].*[[:space:]]no'|4"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    ((Ast *)a)->u.call.nonnullable = a->u.call.minw != 0;'
-SAB_AFTER='    ((Ast *)a)->u.call.nonnullable = false;   /* SABOTAGE S318: every call nullable */'
+SAB_BEFORE='            n->u.call.nonnullable = o->val[i] != 0;'
+SAB_AFTER='            n->u.call.nonnullable = false;   /* SABOTAGE S318: every call nullable */'

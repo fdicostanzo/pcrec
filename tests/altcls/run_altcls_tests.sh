@@ -239,8 +239,8 @@ fi
 # ---------------------------------------------------------------------------
 cg_on="$(pcrec_run "$PCREC" --count-groups --pattern 'frank|fred|brad|bobby|janet' 2>/dev/null)"
 cg_off="$(pcrec_run "$PCREC" --count-groups --pattern 'frank|fred|brad|bobby|janet' 2>/dev/null)"
-# --count-groups has no -fno-altcls-* passthrough (it is parse-only and the
-# pass never runs there — see src/core/compile.c's pcrec_count_groups), so
+# --count-groups has no -fno-altcls-* passthrough (it runs the compile's
+# passes at the default options — src/core/compile.c's pcrec_count_groups), so
 # the real assertion is against the EMITTED artifact's own RX_NCAPS, which
 # is what a caller actually observes.
 gen ncaps_on  '(frank|fred|brad|bobby|janet)'

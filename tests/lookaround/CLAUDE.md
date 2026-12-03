@@ -33,10 +33,11 @@ going down is the module landing.
 - **gated.rxt** — the module gate and D65's `built` column, cell by cell: the closed gate, the wrong module, the three lookbehind rows' enabled-but-unbuilt refusal (the ...
 - **alpha_spellings.rxt** — ALL TWELVE `(*` alpha spellings ([M6.6.2] wave F; design §2.1, §10.2), 26 blocks / 55 cells / 1 `perr`, and `# pcre2-only` in its ENTIRETY — ...
 - **prefilter.rxt** — §10.1(1)'s qualifying shapes, and the ONE file in this directory whose cells were chosen by MEASURING A COMPILER rather than by reading the design.
-- **run_lookaround_diff.sh** — the behavioural instrument, `make test-lookaround`, seven sections; §5-§7 are [VLOOKBEHIND] stage 1's gates 1, 3 and 4 (`docs/design/vlookbehind.md` §6).
+- **run_lookaround_diff.sh** — the behavioural instrument, `make test-lookaround`, eight sections; §5-§7 are [VLOOKBEHIND] stage 1's gates 1, 3 and 4 (`docs/design/vlookbehind.md` §6), §6 also stage 2's gate 3, and §8 stage 2's gates 1, 8 and 10 (a) (§6.2.6).
 - **vlb_cells.py** / **vlb_one.sh** — §5's cell set (bounded variable lookbehind, four oracle modes, counted per mode) and its per-pattern compare against libpcre2.
 - **vlb_accept.py** — §6: the accept set inside libpcre2's, and the `width LO..HI` judgment against libpcre2 at `max_varlookbehind = 0`.
-- `d27/` — the [M6.6.3] BLINDED corpus (D27): 7 .rxt files (457 blocks, 1,819 harness cases after acceptance triage) written from the design extract and the oracles only, ...
+- **vlb2_cells.py** — §8 (a): [VLOOKBEHIND] stage 2's cell set (backreferences in a lookbehind: position x class, spellings/case/polarity rotated; three modes, population pinned), compared through `vlb_one.sh`.
+- `d27/` — the [M6.6.3] BLINDED corpus (D27): 7 .rxt files (457 blocks, 1,819 harness cases after acceptance triage) written from the design extract and the oracles only, ... Since [VLOOKBEHIND] stage 2 it also holds the stage-2 blinded cells `vlb2_*` (lane vlbd27; README.md).
 - `d27_l1/` — span_arms L1's D27 BLINDED witnesses (lane l1d27, 88; answers ride test-corpus) and their listing check in `make test-lookaround`; own CLAUDE.md.
 - `d27_l3/` — span_arms L3's D27 BLINDED witnesses (lane l3d27, 136; answers ride test-corpus) and their listing check (the same `d27_l1/check_listing.py`, given this directory) in `make test-lookaround`; own CLAUDE.md.
 - `d27_l2/` — span_arms L2's D27 BLINDED promise cells (lane l2d27, 536: listing + answers vs python `re`) and their own checker `l2_check.py`, run by `make test-lookaround`; own CLAUDE.md.
