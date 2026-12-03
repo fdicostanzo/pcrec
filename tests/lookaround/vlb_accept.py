@@ -392,6 +392,36 @@ def population():
     return rows
 
 
+# [K37] The compile of a LONG pattern (the k = 2000/2001 doubling chains, 21 KB)
+# is the one a planted compiler turns into a RUNAWAY ALLOCATION (S3711: 4 GB in
+# 8 s, ~640 MB/s): a bare subprocess timeout let it reach tens of GB and killed
+# cloud mech shard 66's runner (run 47027275422). So a long pattern goes
+# through the SAME scripts/watchdog bound pcrec_run --hostile uses
+# (tests/lib/gen_timeout.sh: wall 60 s, CPU 20 s, tree RSS PCRECRUNMEM = 512m).
+# Short patterns keep the bare call: watchdog costs ~170 ms a call (measured,
+# gen_timeout.sh), far too much for the other 470 cells, and the doubling
+# blow-up needs the long chain. A watchdog kill (122 memory, 123 CPU, 124 wall)
+# is a CRASH, never a refusal.
+HOSTILE_LEN = 4096
+WATCHDOG = os.path.join(ROOT, "scripts", "watchdog")
+WD_KILLED = (122, 123, 124)
+
+
+def run_pcrec(argv, pat):
+    """(returncode, stdout) of one pcrec invocation; returncode -1 is a kill
+    the bare timeout made, WD_KILLED a kill the hostile path made."""
+    if len(pat) > HOSTILE_LEN:
+        argv = [WATCHDOG, "-l", "vlb_accept", "-S", "vlb_accept",
+                "-s", "60", "-c", "20",
+                "-m", os.environ.get("PCRECRUNMEM", "512m"),
+                "-L", os.path.join(ROOT, "build", "watchdog.log"), "--"] + argv
+    try:
+        r = subprocess.run(argv, capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return -1, b""
+    return r.returncode, r.stdout
+
+
 def pcrec_judge(pcrec, mode, pat):
     """(None, None) if pcrec refuses (the DEFAULT route, `-o -`), else
     (judgment, rx_VALID_LB). The judgment is True/False:
@@ -405,21 +435,22 @@ def pcrec_judge(pcrec, mode, pat):
     base = [pcrec, "--features", FEATS, "-e", enc, "--max-emit-bytes=100000000",
             "--max-emit-code-bytes=100000000", "--warn-emit-bytes=0",
             "--pattern", pat]
-    r = subprocess.run(base + ["-o", "-"], capture_output=True, timeout=60)
+    rc, out = run_pcrec(base + ["-o", "-"], pat)
     # A CRASH is never a refusal (review r146 SAB-3): a signal (rc < 0) or a
     # shell-style signal code (rc >= 128) scores BAD on every cell, or a crash
     # on a `refuse:*` cell would pass as the expected refusal.
-    if r.returncode < 0 or r.returncode >= 128:
+    if rc < 0 or rc >= 128 or rc in WD_KILLED:
         return "CRASH", None
-    if r.returncode != 0:
+    if rc != 0:
         return None, None
-    m = VALID_LB.search(r.stdout.decode("utf-8", "replace"))
+    m = VALID_LB.search(out.decode("utf-8", "replace"))
     lb = int(m.group(1)) if m else None
-    r = subprocess.run(base + ["--engine=vm", "--emit-ir"],
-                       capture_output=True, timeout=60)
-    if r.returncode != 0:
+    rc, out = run_pcrec(base + ["--engine=vm", "--emit-ir"], pat)
+    if rc < 0 or rc in WD_KILLED:
+        return "CRASH", lb
+    if rc != 0:
         return "NOJUDGE", lb
-    return bool(VARIES.search(r.stdout.decode("utf-8", "replace"))), lb
+    return bool(VARIES.search(out.decode("utf-8", "replace"))), lb
 
 
 def pcre2_accepts(mode, pat, mvlb):
