@@ -170,6 +170,7 @@ static const Case cases[] = {
      * opposite subject edges; and a checker-free reverse END read */
     { "(?<!ab)c\\z",                                "abc", CK_PRODUCT },
     { "ab(?<=ab)$",                                 "ab", CK_PRODUCT },
+    { "(?<=ab)\\z",                                 "xab", CK_PRODUCT },   /* r153 REV-EDGE: reverse upcoming side is the LEFT */
     { "bc\\z",                                      "abc", CK_PLAIN },
     /* r153 CHECK-SHAPES: mixed ctx-node + checker hosts (a one-character
      * lookaround or `\b` stays an A_CTX beside a checker: a class axis) */
@@ -187,7 +188,7 @@ static const Case cases[] = {
     { "(?<=b?)a",                                   "ab",   CK_PRODUCT },
     /* r153 PAYCMP-UNPLANTED: `view_same`'s payload compare is reached on a
      * SLOT collision (linear probing), not only a hash collision; these two
-     * go red with the compare planted to "equal" (V1, now S3795) */
+     * go red with the compare planted to "equal" (V1, now S3793) */
     { "(?:a(?=[ab]{4}c)|b(?=[ab]{3}a))+",           "abc",  CK_PRODUCT },
     { "a(?=[ab]{6}c)",                              "abc",  CK_PRODUCT },
     /* r153 CHARGE-UNTESTED: k = 26 optional lookaheads, 2^(upcoming

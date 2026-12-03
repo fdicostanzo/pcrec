@@ -132,15 +132,15 @@ fi
 # match-here, the notempty retry, the marked walk) with libpcre2 over a
 # generated subject set, plus the width walk over the product NFA against the
 # ERASE NFA's. Exit 77 = libpcre2-8-0 absent: a loud SKIP, never a PASS.
-# Sabotage S3781-S3792 and S3793-S3810 (r153) red here. See the check's header.
+# Sabotage S3781-S3792 and S3793-S3798 (r153) red here. See the check's header.
 # ---------------------------------------------------------------------------
 # The output is deterministic, so both counts are EXACT pins (r153
 # FLOOR-SLACK: a floor let lines turn into NOTEs silently). A NOTE is a line
 # with no positive subject, an unreached reverse (U2c/U2d's priming) or no
 # reverse machine (ENG_ATTEMPT's route): never a pass. Re-pin both with the
 # case list, in the same change.
-PRODUCT_CHECK_PASS=265
-PRODUCT_CHECK_NOTE=44
+PRODUCT_CHECK_PASS=269
+PRODUCT_CHECK_NOTE=47
 BINX="$WORKDIR/product_check"
 if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
     echo "core: FAILED TO BUILD product_check.c" >&2
