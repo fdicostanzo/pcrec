@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	90	0	5327	487	0	452	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-byte/c-vm	251	0	5328	486	0	1372	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-utf8/c-default	133	0	5398	416	0	603	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
-utf8/c-vm	325	0	5375	439	0	1495	0	repin L3 landing d92d672be (abi 112): l3d27 witnesses + L3 c-vm +7 + main span_seed.rxt (U1) + K146/K147 corpus rows
+byte/c-default	93	0	5498	579	0	509	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
+byte/c-vm	254	0	5499	578	0	1451	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
+utf8/c-default	136	0	5569	508	0	661	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
+utf8/c-vm	328	0	5546	531	0	1574	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
