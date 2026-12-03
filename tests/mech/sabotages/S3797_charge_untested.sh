@@ -6,15 +6,17 @@
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3797
 #
-# TWO EDITS, one defect: SAB_BEFORE replaces all four mid-closure calls
-# (SAB_COUNT=4) with an add-only macro; SAB_BEFORE2 defines it.
+# TWO EDITS, one defect: SAB_BEFORE replaces all three mid-closure calls
+# (SAB_COUNT=3 since lane u2c1's INTERN-FAMILY: the one IdTab charge hook
+# serves payload, gchk and lctx interning; memo_grow; clo_emit) with an
+# add-only macro; SAB_BEFORE2 defines it.
 SAB_ID="S3797-charge-untested"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
-SAB_DESC='the four mid-closure charge sites add to cx->subset_elems without the one charge-and-test helper: only intern tests the budget, so the k optional lookaheads family grows inside one closure until the allocator fails (under ulimit) instead of declining on K7'
+SAB_DESC='the three mid-closure charge sites add to cx->subset_elems without the one charge-and-test helper: only intern tests the budget, so the k optional lookaheads family grows inside one closure until the allocator fails (under ulimit) instead of declining on K7'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3797."
 SAB_REACH_POP="tests/core/product_check.c|\(\?:\(\?=a\{25\}b\)\|\)|1"
-SAB_COUNT=4
+SAB_COUNT=3
 SAB_BEFORE='(void)subset_charge('
 SAB_AFTER='(void)SABOTAGE_S3797_ADD_ONLY('
 SAB_FILE2="src/ir/dfa.c"

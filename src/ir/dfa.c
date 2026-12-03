@@ -696,20 +696,6 @@ static void marks_next(Marks *mk)
 #define DFA_INVARIANT(cx, cond, msg) \
     do { if (!(cond)) pcrec_ctx_fail((cx), 0, "internal error: %s", (msg)); } while (0)
 
-typedef struct {
-    int parent;   /* enclosing context; -1 marks the reserved empty id 0 */
-    int loop;     /* the loop-entry state this context opens */
-    int depth;    /* chain length; ctx 0 has depth 0 */
-} LCtx;
-
-typedef struct {
-    Arena  *ar;
-    LCtx   *v;
-    int     n, cap;
-    int    *tab;      /* open-addressed (parent,loop) -> id, -1 = empty */
-    size_t  tabcap;
-} LCtxTab;
-
 /* Geometric regrow out of the ARENA rather than realloc(). Every table in
  * this section is a local of pcrec_build_dfa and intern() can pcrec_ctx_fail (i.e.
  * longjmp) straight past it, so heap ownership here would leak on the error
@@ -745,88 +731,182 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
     return (size_t)k & (cap - 1);
 }
 
-/* Open-addressed hash slot for (parent,loop) in `t`'s table (hash_slot,
- * linear probing) -- the slot to read for lookup or write
- * for insertion. */
-static size_t lctx_slot(const LCtxTab *t, int parent, int loop)
+/* ---- [GRAPH-FORM] r153 INTERN-FAMILY THE ONE INTERNED-TUPLE TABLE ----
+ *
+ * An `IdTab` maps a tuple of ints to a dense id, interning it on first
+ * sight, so tuple equality is one integer compare everywhere its readers
+ * look. Its users are the open-loop contexts (`lctx`), the checker
+ * product's payloads and its `gchk` tuples (graph_form.md §3.2 items 3-4);
+ * a new interned tuple (U2c's priming table is the next) is one more
+ * `IdTab`, never a fourth hand-written table.
+ *
+ * Id 0 is RESERVED: it is the tuple `idtab_open` interns first (the empty
+ * context, the empty payload, the start tuple). Ids are INSERTION ORDER;
+ * the hash picks only a probe sequence, so no id, and no emitted byte,
+ * depends on it. Every new tuple's cells (its length plus the table's
+ * per-entry `hdr`) are charged through the ONE charge hook, `subset_charge`
+ * (r153 CHARGE-UNTESTED), at the one place a tuple comes to exist. Tuples
+ * live back to back in `pool`; `off[id]` .. `off[id + 1]` is tuple `id`.
+ * Arena-backed for the reason `arena_regrow` states. */
+static bool subset_charge(Ctx *cx, const Dfa *d, long long n);
+
+typedef struct {
+    Ctx       *cx;       /* the compile: its arena, and the charge's budget */
+    const Dfa *d;        /* the machine the charge is for (its `optional`) */
+    int        hdr;      /* cells charged per tuple beyond its own length */
+    int       *pool;     /* every tuple, in id order */
+    size_t     pooln, poolcap;
+    int       *off;      /* n + 1 starts: tuple id is pool[off[id] .. off[id+1]) */
+    int        n, offcap;
+    int       *tab;      /* open-addressed id table (hash_slot), -1 empty */
+    size_t     tabcap;
+} IdTab;
+
+/* Tuple `id`'s first cell. */
+static inline const int *idtab_at(const IdTab *t, int id)
 {
-    uint64_t k = ((uint64_t)(uint32_t)parent << 32) | (uint32_t)loop;
-    size_t i = hash_slot(k, t->tabcap);
-    while (t->tab[i] >= 0 &&
-           !(t->v[t->tab[i]].parent == parent && t->v[t->tab[i]].loop == loop))
-        i = (i + 1) & (t->tabcap - 1);
-    return i;
+    return t->pool + t->off[id];
 }
 
-/* Doubles `t`'s table (from 256) and re-inserts every interned context (id 0,
- * the empty stack, is never a key). */
-static void lctx_rehash(LCtxTab *t)
+/* Tuple `id`'s length. */
+static inline int idtab_len(const IdTab *t, int id)
 {
-    t->tabcap = t->tabcap ? t->tabcap * 2 : 256;
-    t->tab = pcrec_arena_alloc(t->ar, t->tabcap * sizeof(int));
+    return t->off[id + 1] - t->off[id];
+}
+
+/* The slot of tuple `v[0..len)` in `t`'s id table: the one holding its id,
+ * or the empty slot it would take (FNV over the cells, `hash_slot`'s
+ * finalizer so every bit reaches the mask, linear probing). */
+static size_t idtab_slot(const IdTab *t, const int *v, int len)
+{
+    uint32_t h = fnv1a_32_init();
+    for (int i = 0; i < len; i++) h = fnv1a_32_mix(h, (uint32_t)v[i]);
+    size_t i = hash_slot(((uint64_t)(uint32_t)len << 32) | h, t->tabcap);
+    for (;; i = (i + 1) & (t->tabcap - 1)) {
+        int id = t->tab[i];
+        if (id < 0) return i;
+        if (idtab_len(t, id) == len &&
+            (len == 0 || memcmp(idtab_at(t, id), v, (size_t)len * sizeof(int)) == 0))
+            return i;
+    }
+}
+
+/* Doubles `t`'s id table (from 64) and re-inserts every tuple. */
+static void idtab_rehash(IdTab *t)
+{
+    t->tabcap = t->tabcap ? t->tabcap * 2 : 64;
+    t->tab = pcrec_arena_alloc(&t->cx->arena, t->tabcap * sizeof(int));
     for (size_t i = 0; i < t->tabcap; i++) t->tab[i] = -1;
-    for (int i = 1; i < t->n; i++)   /* id 0 is the empty stack: never a key */
-        t->tab[lctx_slot(t, t->v[i].parent, t->v[i].loop)] = i;
+    for (int id = 0; id < t->n; id++)
+        t->tab[idtab_slot(t, idtab_at(t, id), idtab_len(t, id))] = id;
 }
 
-/* The context reached by opening `loop` on top of `parent`. Interning makes
- * context equality one integer comparison, which is what lets the memo key be
- * two ints wide. */
-static int lctx_intern(LCtxTab *t, int parent, int loop)
+/* The id of tuple `v[0..len)`, interning (and charging) it if new. `v` must
+ * not point into `t`'s own pool. */
+static int idtab_intern(IdTab *t, const int *v, int len)
 {
-    if (t->n == 0) {                 /* reserve id 0 for the empty stack */
-        t->cap = 64;
-        t->v = pcrec_arena_alloc(t->ar, (size_t)t->cap * sizeof(LCtx));
-        t->v[0].parent = -1;
-        t->v[0].loop = -1;
-        t->v[0].depth = 0;
-        t->n = 1;
+    if (t->tabcap == 0 || (size_t)(t->n + 1) * 2 >= t->tabcap) idtab_rehash(t);
+    size_t i = idtab_slot(t, v, len);
+    if (t->tab[i] >= 0) return t->tab[i];
+    if (t->n + 2 > t->offcap) {
+        int ncap = t->offcap ? t->offcap * 2 : 64;
+        t->off = arena_regrow(&t->cx->arena, t->off, (size_t)t->offcap * sizeof(int),
+                              (size_t)ncap * sizeof(int));
+        t->offcap = ncap;
     }
-    if (t->tabcap == 0 || (size_t)(t->n + 1) * 2 >= t->tabcap) lctx_rehash(t);
-    size_t slot = lctx_slot(t, parent, loop);
-    if (t->tab[slot] >= 0) return t->tab[slot];
-    if (t->n == t->cap) {
-        int ncap = t->cap * 2;
-        t->v = arena_regrow(t->ar, t->v, (size_t)t->cap * sizeof(LCtx),
-                            (size_t)ncap * sizeof(LCtx));
-        t->cap = ncap;
+    size_t need = t->pooln + (size_t)len;
+    if (need > t->poolcap) {
+        size_t ncap = t->poolcap ? t->poolcap : 256;
+        while (ncap < need) ncap *= 2;
+        t->pool = arena_regrow(&t->cx->arena, t->pool, t->poolcap * sizeof(int),
+                               ncap * sizeof(int));
+        t->poolcap = ncap;
     }
-    t->v[t->n].parent = parent;
-    t->v[t->n].loop = loop;
-    t->v[t->n].depth = t->v[parent].depth + 1;
-    t->tab[slot] = t->n;
+    if (len) memcpy(t->pool + t->pooln, v, (size_t)len * sizeof(int));
+    t->off[t->n] = (int)t->pooln;
+    t->pooln = need;
+    t->off[t->n + 1] = (int)need;
+    (void)subset_charge(t->cx, t->d, (long long)len + t->hdr);
+    t->tab[i] = t->n;
     return t->n++;
+}
+
+/* Opens `t` for machine `d` with tuple `v0[0..len0)` as the reserved id 0. */
+static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, int hdr,
+                       const int *v0, int len0)
+{
+    memset(t, 0, sizeof *t);
+    t->cx = cx;
+    t->d = d;
+    t->hdr = hdr;
+    (void)idtab_intern(t, v0, len0);
+}
+
+/* THE OPEN-LOOP CONTEXTS, an `IdTab` of (parent, loop) pairs: the context
+ * reached by opening `loop` on top of `parent`. Id 0 is the empty stack,
+ * (-1, -1), opened on the first push (a pattern that never opens a loop
+ * never touches it, and is charged nothing); `hdr` 1 counts the pair's
+ * `off` cell. Interning makes context equality one integer comparison,
+ * which is what lets the memo key be two ints wide. */
+enum { LCTX_PARENT = 0, LCTX_LOOP = 1 };
+
+/* The context reached by opening `loop` on top of `parent`. */
+static int lctx_intern(IdTab *t, int parent, int loop)
+{
+    if (t->n == 0) {
+        const int empty[2] = { -1, -1 };
+        idtab_open(t, t->cx, t->d, 1, empty, 2);
+    }
+    const int v[2] = { parent, loop };
+    return idtab_intern(t, v, 2);
+}
+
+/* The context `ctx` was opened on top of. */
+static inline int lctx_parent(const IdTab *t, int ctx)
+{
+    return idtab_at(t, ctx)[LCTX_PARENT];
 }
 
 /* The nearest enclosing context that opened `s`, or -1. Walking the parent
  * chain IS the open-loop stack scan, and it visits entries innermost-first --
  * the order the redirect's truncate-to-this-loop's-position needs. */
-static int lctx_find(const LCtxTab *t, int ctx, int s)
+static int lctx_find(const IdTab *t, int ctx, int s)
 {
     while (ctx > 0) {
-        if (t->v[ctx].loop == s) return ctx;
-        ctx = t->v[ctx].parent;
+        const int *v = idtab_at(t, ctx);
+        if (v[LCTX_LOOP] == s) return ctx;
+        ctx = v[LCTX_PARENT];
     }
     return -1;
 }
 
-/* The (state, ctx) memo for NON-EMPTY contexts, generation-stamped so a
- * closure resets in O(1) exactly as the per-state mark array does. Contexts
- * are a property of the NFA's loop nesting, so the tables are per-DFA-build:
- * re-found on every closure, not rebuilt. */
+/* THE GENERATION MEMO, keyed (NFA state, open-loop context, payload)
+ * (r153 INTERN-FAMILY: one memo where the walk's (state, ctx) memo and the
+ * product's (state, ctx, payload) memo were two). Generation-stamped, so a
+ * closure resets it in O(1) exactly as the per-state mark array does. Its
+ * instances: the walk's memo for NON-EMPTY contexts (payload 0 always:
+ * every payload-0 key at ctx 0 is the stamp array, `seen0`), and a product
+ * walk's two, the walk's for keys with a payload and the output's (ctx -1).
+ * Contexts are a property of the NFA's loop nesting, so the tables are
+ * per-DFA-build: re-found on every closure, not rebuilt. `charged`: its
+ * growth is charged through `subset_charge` (the product's two, r153
+ * CHARGE-UNTESTED); the walk's memo is not, as before this table. */
 typedef struct {
     Arena    *ar;
-    uint64_t *key;    /* (state << 32) | ctx */
+    Ctx      *cx;       /* the charge's compile (charged instances) */
+    const Dfa *d;       /* the charge's machine (charged instances) */
+    bool      charged;
+    uint64_t *key;      /* (state << 32) | ctx */
+    uint32_t *pid;
     uint32_t *gen;
     size_t    cap;
-    size_t    used;   /* live entries THIS generation */
+    size_t    used;     /* live entries THIS generation */
     uint32_t  g;
-} PMemo;
+} Memo;
 
-/* Advances the (state,ctx) memo's generation, resetting `used` and clearing
- * the stamp array only on the rare uint32 wrap -- lctx's own O(1)-amortized
- * reset shape, one table over. */
-static inline void pmemo_next(PMemo *m)
+/* Advances the memo's generation, resetting `used` and clearing the stamp
+ * array only on the rare uint32 wrap. */
+static inline void memo_next(Memo *m)
 {
     m->used = 0;
     if (++m->g == 0) {          /* wrap: stale stamps could alias, so clear */
@@ -835,52 +915,61 @@ static inline void pmemo_next(PMemo *m)
     }
 }
 
-/* Open-addressed hash slot for key `k` in the current generation of `m`
+/* Open-addressed hash slot for key (k, p) in the current generation of `m`
  * (hash_slot, linear probing within this generation's live entries). */
-static size_t pmemo_slot(const PMemo *m, uint64_t k)
+static inline size_t memo_slot(const Memo *m, uint64_t k, uint32_t p)
 {
-    size_t i = hash_slot(k, m->cap);
-    while (m->gen[i] == m->g && m->key[i] != k) i = (i + 1) & (m->cap - 1);
+    size_t i = hash_slot(k ^ ((uint64_t)p * 0x9e3779b97f4a7c15ull), m->cap);
+    while (m->gen[i] == m->g && (m->key[i] != k || m->pid[i] != p))
+        i = (i + 1) & (m->cap - 1);
     return i;
 }
 
-/* The table MUST grow. A fixed-capacity open-addressed table whose live set
+/* Doubles `m` (from 256), keeping this generation's keys; a charged memo's
+ * new cells (a 2-word key, the payload id and the stamp per slot) are
+ * charged first.
+ *
+ * The table MUST grow. A fixed-capacity open-addressed table whose live set
  * outgrows it does not merely slow down, it does not terminate: every slot
  * carries the current generation and none matches the key, so the probe never
  * finds a free one. The design lane's first prototype had exactly that bug and
  * it presented as a compile that ran forever at 17 nested nullable stars while
  * 16 finished instantly -- a cliff sharp enough to read as an algorithmic
  * explosion when it was a full hash table (note §7). */
-static void pmemo_grow(PMemo *m)
+static void memo_grow(Memo *m)
 {
-    PMemo nm = *m;
+    Memo nm = *m;
     nm.cap = m->cap ? m->cap * 2 : 256;
+    if (m->charged) (void)subset_charge(m->cx, m->d, 4LL * (long long)nm.cap);
     nm.key = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint64_t));
+    nm.pid = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
     nm.gen = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));  /* zeroed != g */
     for (size_t i = 0; i < m->cap; i++) {
         if (m->gen[i] != m->g) continue;
-        size_t j = pmemo_slot(&nm, m->key[i]);
+        size_t j = memo_slot(&nm, m->key[i], m->pid[i]);
         nm.gen[j] = m->g;
         nm.key[j] = m->key[i];
+        nm.pid[j] = m->pid[i];
     }
     *m = nm;
 }
 
-/* true if newly inserted, i.e. this (state, ctx) has not been expanded in
- * this closure. Allocated on first use: a pattern that never opens a loop
- * (353 of the corpus's 555, note §2a) never touches this table at all. */
-static bool pmemo_add(PMemo *m, int s, int ctx)
+/* true if newly inserted, i.e. (state, ctx, payload) has not been expanded
+ * in this closure. Allocated on first use: a pattern that never opens a loop
+ * (353 of the corpus's 555, note §2a) never touches the walk's memo at all. */
+static inline bool memo_add(Memo *m, int s, int ctx, int pid)
 {
     uint64_t k = ((uint64_t)(uint32_t)s << 32) | (uint32_t)ctx;
-    if (m->cap == 0) pmemo_grow(m);
-    size_t i = pmemo_slot(m, k);
+    if (m->cap == 0) memo_grow(m);
+    size_t i = memo_slot(m, k, (uint32_t)pid);
     if (m->gen[i] == m->g) return false;
     if ((m->used + 1) * 2 >= m->cap) {
-        pmemo_grow(m);
-        i = pmemo_slot(m, k);
+        memo_grow(m);
+        i = memo_slot(m, k, (uint32_t)pid);
     }
     m->gen[i] = m->g;
     m->key[i] = k;
+    m->pid[i] = (uint32_t)pid;
     m->used++;
     return true;
 }
@@ -1017,9 +1106,13 @@ static const ChkResolve chk_resolve[2][3] = {
     [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
 };
 
-typedef struct {
-    int off, nobl, dist;   /* obl = pool[off .. off + 2*nobl), (chk, q) pairs */
-} PayEnt;
+/* The product's tables. A payload is the `IdTab` tuple
+ * (dist, c0, q0, c1, q1, ...): `dist`, then its obligations as sorted
+ * (checker, checker state) pairs; `hdr` 2 keeps the per-payload charge at
+ * its two bookkeeping cells beyond the tuple (an `off`, and the count the
+ * length now carries). A `gchk` is the tuple of `ncons` consumed-side
+ * checker states, `hdr` 0. */
+enum { PAY_DIST = 0, PAY_OBL = 1 };
 
 typedef struct {
     Ctx           *cx;
@@ -1028,18 +1121,8 @@ typedef struct {
     int            ncons;      /* consumed-side checkers: `gchk`'s width */
     int           *slot;       /* per checker: its `gchk` component, or -1 */
     bool           upcoming;   /* some checker is UPCOMING-side */
-    /* the payload table */
-    PayEnt        *pe;
-    int            npe, pecap;
-    int           *pool;
-    size_t         pooln, poolcap;
-    int           *ptab;       /* open-addressed id table, -1 empty */
-    size_t         ptabcap;
-    /* the `gchk` tuple table, `ncons` ints per tuple */
-    int           *gt;
-    int            ngt, gtcap;
-    int           *gtab;
-    size_t         gtabcap;
+    IdTab          pay;        /* the payload table */
+    IdTab          gchk;       /* the `gchk` tuple table */
     /* scratch for one payload or tuple under construction */
     int           *tmp;
     int            tmpcap;
@@ -1074,74 +1157,25 @@ static void prod_tmp(Prod *pr, int n)
     pr->tmpcap = ncap;
 }
 
-/* FNV-1a over `n` ints and a salt: the payload and tuple tables' slot hash. */
-static uint32_t ints_hash(const int *v, int n, int salt)
+/* Payload `pid`'s distance since a tentative accept. */
+static inline int pay_dist(const Prod *pr, int pid)
 {
-    uint32_t h = fnv1a_32_init();
-    for (int i = 0; i < n; i++) h = fnv1a_32_mix(h, (uint32_t)v[i]);
-    return fnv1a_32_mix(h, (uint32_t)salt + 0x9e37u);
+    return idtab_at(&pr->pay, pid)[PAY_DIST];
 }
 
-/* Is payload `id` the one with these members? */
-static bool pay_is(const Prod *pr, int id, const int *obl, int nobl, int dist)
+/* Payload `pid`'s obligation count. */
+static inline int pay_nobl(const Prod *pr, int pid)
 {
-    const PayEnt *e = &pr->pe[id];
-    return e->nobl == nobl && e->dist == dist &&
-           (nobl == 0 || memcmp(pr->pool + e->off, obl,
-                                (size_t)nobl * 2 * sizeof(int)) == 0);
+    return (idtab_len(&pr->pay, pid) - PAY_OBL) / 2;
 }
 
-/* Re-inserts every payload into a table twice the size (from 64). */
-static void pay_rehash(Prod *pr)
+/* The id of the payload whose obligations are `pr->tmp[PAY_OBL ..]`'s first
+ * `nobl` pairs (sorted, duplicate-free) and whose distance is `dist`,
+ * interning it if new (the one place a payload comes to exist). */
+static int pay_make(Prod *pr, int nobl, int dist)
 {
-    pr->ptabcap = pr->ptabcap ? pr->ptabcap * 2 : 64;
-    pr->ptab = pcrec_arena_alloc(&pr->cx->arena, pr->ptabcap * sizeof(int));
-    for (size_t i = 0; i < pr->ptabcap; i++) pr->ptab[i] = -1;
-    for (int id = 0; id < pr->npe; id++) {
-        const PayEnt *e = &pr->pe[id];
-        size_t i = ints_hash(pr->pool + e->off, 2 * e->nobl, e->dist)
-                   & (pr->ptabcap - 1);
-        while (pr->ptab[i] >= 0) i = (i + 1) & (pr->ptabcap - 1);
-        pr->ptab[i] = id;
-    }
-}
-
-/* The id of the payload (`obl[0..2*nobl)` sorted and duplicate-free, `dist`),
- * interning it if new: its cells are charged to the subset budget here, the
- * one place a payload comes to exist (§3.2 item 3). */
-static int pay_intern(Prod *pr, const int *obl, int nobl, int dist)
-{
-    if (pr->ptabcap == 0 || (size_t)(pr->npe + 1) * 2 >= pr->ptabcap)
-        pay_rehash(pr);
-    size_t i = ints_hash(obl, 2 * nobl, dist) & (pr->ptabcap - 1);
-    while (pr->ptab[i] >= 0) {
-        if (pay_is(pr, pr->ptab[i], obl, nobl, dist)) return pr->ptab[i];
-        i = (i + 1) & (pr->ptabcap - 1);
-    }
-    if (pr->npe == pr->pecap) {
-        int ncap = pr->pecap ? pr->pecap * 2 : 64;
-        pr->pe = arena_regrow(&pr->cx->arena, pr->pe,
-                              (size_t)pr->pecap * sizeof(PayEnt),
-                              (size_t)ncap * sizeof(PayEnt));
-        pr->pecap = ncap;
-    }
-    size_t need = pr->pooln + (size_t)nobl * 2;
-    if (need > pr->poolcap) {
-        size_t ncap = pr->poolcap ? pr->poolcap : 256;
-        while (ncap < need) ncap *= 2;
-        pr->pool = arena_regrow(&pr->cx->arena, pr->pool,
-                                pr->poolcap * sizeof(int), ncap * sizeof(int));
-        pr->poolcap = ncap;
-    }
-    PayEnt *e = &pr->pe[pr->npe];
-    e->off = (int)pr->pooln;
-    e->nobl = nobl;
-    e->dist = dist;
-    if (nobl) memcpy(pr->pool + pr->pooln, obl, (size_t)nobl * 2 * sizeof(int));
-    pr->pooln = need;
-    (void)subset_charge(pr->cx, pr->d, 2LL * nobl + 3);   /* obl, dist, header */
-    pr->ptab[i] = pr->npe;
-    return pr->npe++;
+    pr->tmp[PAY_DIST] = dist;
+    return idtab_intern(&pr->pay, pr->tmp, PAY_OBL + 2 * nobl);
 }
 
 /* Inserts (c, q) into the sorted pair list `tmp[0..2*n)` unless present;
@@ -1158,27 +1192,52 @@ static int obl_insert(int *tmp, int n, int c, int q)
     return n + 1;
 }
 
+/* Resolves obligation (checker `c`, state `q`) by §3.4's table into the
+ * sorted pair list `tmp[0..2*n)`: KEEP inserts it, DISCHARGE drops it.
+ * Returns the new count, or -1 when the thread dies. `end` reads a LIVE
+ * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY): the
+ * span rows (U7) and the PEEK row (§7.5) land here once. */
+static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
+{
+    switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, end)]) {
+    case RS_KEEP:      return obl_insert(tmp, n, c, q);
+    case RS_DISCHARGE: return n;
+    case RS_DIE:       return -1;
+    }
+    return -1;   /* unreachable: the switch is exhaustive */
+}
+
 /* Does payload `pid` hold a pending obligation? (A thread reaching ACCEPT
  * with one holds a TENTATIVE accept, §3.4.) */
 static bool pay_pending(const Prod *pr, int pid)
 {
-    return pr->pe[pid].nobl > 0;
+    return idtab_len(&pr->pay, pid) > PAY_OBL;
+}
+
+/* The payload `pid` becomes after its obligations resolve: each checker
+ * stepped on byte `b` (or, `end`, at the END view, as if it died, §3.4),
+ * `dist` grown by `ages`. -1 = the thread dies. */
+static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
+{
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int n = 0;
+    for (int i = 0; i < nobl; i++) {
+        int c = o[2 * i];
+        int q = end ? o[2 * i + 1] : chk_step(pr, c, o[2 * i + 1], b);
+        n = resolve_into(pr, pr->tmp + PAY_OBL, n, c, q, end);
+        if (n < 0) return -1;
+    }
+    return pay_make(pr, n, pay_dist(pr, pid) + ages);
 }
 
 /* The payload `pid` becomes at the END view: every pending obligation
  * resolved as if its checker died (§3.4). -1 = the thread dies. */
 static int pay_end(Prod *pr, int pid)
 {
-    const PayEnt e = pr->pe[pid];
-    if (e.nobl == 0) return pid;
-    for (int i = 0; i < e.nobl; i++) {
-        int c = pr->pool[e.off + 2 * i];
-        int q = pr->pool[e.off + 2 * i + 1];
-        if (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, true)]
-            == RS_DIE)
-            return -1;
-    }
-    return pay_intern(pr, NULL, 0, e.dist);
+    if (!pay_pending(pr, pid)) return pid;
+    return pay_resolve(pr, pid, 0, true, 0);
 }
 
 /* The payload `pid` becomes after one byte `b`: each obligation's checker
@@ -1186,20 +1245,8 @@ static int pay_end(Prod *pr, int pid)
  * tentative accept's own entry). -1 = the thread dies. */
 static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
 {
-    const PayEnt e = pr->pe[pid];
-    if (e.nobl == 0 && !ages) return pid;
-    prod_tmp(pr, 2 * e.nobl + 2);
-    int n = 0;
-    for (int i = 0; i < e.nobl; i++) {
-        int c = pr->pool[e.off + 2 * i];
-        int q = chk_step(pr, c, pr->pool[e.off + 2 * i + 1], b);
-        switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, false)]) {
-        case RS_KEEP:      n = obl_insert(pr->tmp, n, c, q); break;
-        case RS_DISCHARGE: break;
-        case RS_DIE:       return -1;
-        }
-    }
-    return pay_intern(pr, pr->tmp, n, e.dist + (ages ? 1 : 0));
+    if (!pay_pending(pr, pid) && !ages) return pid;
+    return pay_resolve(pr, pid, b, false, ages ? 1 : 0);
 }
 
 /* The payload `pid` becomes when its thread crosses checker `c`'s UPCOMING
@@ -1208,65 +1255,22 @@ static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
  * then resolved as if its checker died. -1 = the thread dies. */
 static int pay_add(Prod *pr, int pid, int c, bool end)
 {
-    const PayEnt e = pr->pe[pid];
-    prod_tmp(pr, 2 * e.nobl + 2);
-    if (e.nobl)
-        memcpy(pr->tmp, pr->pool + e.off, (size_t)e.nobl * 2 * sizeof(int));
-    int n = e.nobl;
-    int q = pr->nfa->chks[c].m->start;
-    switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, false)]) {
-    case RS_KEEP:      n = obl_insert(pr->tmp, n, c, q); break;
-    case RS_DISCHARGE: break;
-    case RS_DIE:       return -1;
-    }
-    int id = pay_intern(pr, pr->tmp, n, e.dist);
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
+    if (nobl)
+        memcpy(pr->tmp + PAY_OBL, idtab_at(&pr->pay, pid) + PAY_OBL,
+               (size_t)nobl * 2 * sizeof(int));
+    int n = resolve_into(pr, pr->tmp + PAY_OBL, nobl, c,
+                         pr->nfa->chks[c].m->start, false);
+    if (n < 0) return -1;
+    int id = pay_make(pr, n, pay_dist(pr, pid));
     return end ? pay_end(pr, id) : id;
-}
-
-/* Re-inserts every `gchk` tuple into a table twice the size (from 64). */
-static void gchk_rehash(Prod *pr)
-{
-    pr->gtabcap = pr->gtabcap ? pr->gtabcap * 2 : 64;
-    pr->gtab = pcrec_arena_alloc(&pr->cx->arena, pr->gtabcap * sizeof(int));
-    for (size_t i = 0; i < pr->gtabcap; i++) pr->gtab[i] = -1;
-    for (int id = 0; id < pr->ngt; id++) {
-        size_t i = ints_hash(pr->gt + (size_t)id * (size_t)pr->ncons, pr->ncons, 0)
-                   & (pr->gtabcap - 1);
-        while (pr->gtab[i] >= 0) i = (i + 1) & (pr->gtabcap - 1);
-        pr->gtab[i] = id;
-    }
-}
-
-/* The id of tuple `v[0..ncons)`, interning (and charging) it if new. */
-static int gchk_intern(Prod *pr, const int *v)
-{
-    const int w = pr->ncons;
-    if (pr->gtabcap == 0 || (size_t)(pr->ngt + 1) * 2 >= pr->gtabcap)
-        gchk_rehash(pr);
-    size_t i = ints_hash(v, w, 0) & (pr->gtabcap - 1);
-    while (pr->gtab[i] >= 0) {
-        if (w == 0 || memcmp(pr->gt + (size_t)pr->gtab[i] * (size_t)w, v,
-                             (size_t)w * sizeof(int)) == 0)
-            return pr->gtab[i];
-        i = (i + 1) & (pr->gtabcap - 1);
-    }
-    if (pr->ngt == pr->gtcap) {
-        int ncap = pr->gtcap ? pr->gtcap * 2 : 64;
-        pr->gt = arena_regrow(&pr->cx->arena, pr->gt,
-                              (size_t)pr->gtcap * (size_t)(w ? w : 1) * sizeof(int),
-                              (size_t)ncap * (size_t)(w ? w : 1) * sizeof(int));
-        pr->gtcap = ncap;
-    }
-    if (w) memcpy(pr->gt + (size_t)pr->ngt * (size_t)w, v, (size_t)w * sizeof(int));
-    (void)subset_charge(pr->cx, pr->d, w);
-    pr->gtab[i] = pr->ngt;
-    return pr->ngt++;
 }
 
 /* Checker `c`'s component of tuple `g` (`c` consumed-side). */
 static int gchk_get(const Prod *pr, int g, int c)
 {
-    return pr->gt[(size_t)g * (size_t)pr->ncons + (size_t)pr->slot[c]];
+    return idtab_at(&pr->gchk, g)[pr->slot[c]];
 }
 
 /* `gchk' = step(gchk, b)` per consumed-side checker (§3.4's transition). */
@@ -1277,7 +1281,7 @@ static int gchk_step(Prod *pr, int g, unsigned b)
     for (int c = 0; c < pr->nfa->nchk; c++)
         if (pr->slot[c] >= 0)
             pr->tmp[pr->slot[c]] = chk_step(pr, c, gchk_get(pr, g, c), b);
-    return gchk_intern(pr, pr->tmp);
+    return idtab_intern(&pr->gchk, pr->tmp, pr->ncons);
 }
 
 /* The product tables of checker-bearing `nfa` (NULL when it bears none),
@@ -1299,87 +1303,13 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
         pr->slot[c] = cons ? pr->ncons++ : -1;
         pr->upcoming |= !cons;
     }
-    (void)pay_intern(pr, NULL, 0, 0);
-    prod_tmp(pr, pr->ncons);
+    prod_tmp(pr, pr->ncons > PAY_OBL ? pr->ncons : PAY_OBL);
+    pr->tmp[PAY_DIST] = 0;
+    idtab_open(&pr->pay, cx, d, 2, pr->tmp, PAY_OBL);
     for (int c = 0; c < nfa->nchk; c++)
         if (pr->slot[c] >= 0) pr->tmp[pr->slot[c]] = nfa->chks[c].m->start;
-    (void)gchk_intern(pr, pr->tmp);
+    idtab_open(&pr->gchk, cx, d, 0, pr->tmp, pr->ncons);
     return pr;
-}
-
-/* The (state, open-loop context, payload) memo of a checker-bearing walk,
- * for every key whose payload is not the empty one (those keep the K18
- * memo, `seen0`/`PMemo`, exactly as a checker-free walk does): the dedup
- * sites (i) and (ii) of §3.2 item 1, keyed on (NFA state, payload) as the
- * payload falsifies "a thread's future depends only on its NFA state". The
- * output dedup uses it with `ctx` = -1. Generation-stamped like `PMemo`. */
-typedef struct {
-    Arena    *ar;
-    Prod     *pr;     /* r153 CHARGE-UNTESTED: its growth is charged */
-    uint64_t *key;    /* (state << 32) | ctx */
-    uint32_t *pid;
-    uint32_t *gen;
-    size_t    cap, used;
-    uint32_t  g;
-} TMemo;
-
-/* Starts a new closure's generation of `m`. */
-static void tmemo_next(TMemo *m)
-{
-    m->used = 0;
-    if (++m->g == 0) {
-        if (m->cap) memset(m->gen, 0, m->cap * sizeof(uint32_t));
-        m->g = 1;
-    }
-}
-
-/* The slot of key (k, p) in this generation (linear probing). */
-static size_t tmemo_slot(const TMemo *m, uint64_t k, uint32_t p)
-{
-    size_t i = hash_slot(k ^ ((uint64_t)p * 0x9e3779b97f4a7c15ull), m->cap);
-    while (m->gen[i] == m->g && (m->key[i] != k || m->pid[i] != p))
-        i = (i + 1) & (m->cap - 1);
-    return i;
-}
-
-/* Doubles `m` (from 256), keeping this generation's keys (PMemo's reason:
- * a full open-addressed table never terminates a probe). The new table's
- * cells (a 2-word key, the payload id and the stamp per slot) are charged
- * first (r153 CHARGE-UNTESTED: the doubling was the one uncharged growth). */
-static void tmemo_grow(TMemo *m)
-{
-    TMemo nm = *m;
-    nm.cap = m->cap ? m->cap * 2 : 256;
-    (void)subset_charge(m->pr->cx, m->pr->d, 4LL * (long long)nm.cap);
-    nm.key = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint64_t));
-    nm.pid = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
-    nm.gen = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
-    for (size_t i = 0; i < m->cap; i++) {
-        if (m->gen[i] != m->g) continue;
-        size_t j = tmemo_slot(&nm, m->key[i], m->pid[i]);
-        nm.gen[j] = m->g;
-        nm.key[j] = m->key[i];
-        nm.pid[j] = m->pid[i];
-    }
-    *m = nm;
-}
-
-/* True if (s, ctx, pid) is new in this closure (and records it). */
-static bool tmemo_add(TMemo *m, int s, int ctx, int pid)
-{
-    uint64_t k = ((uint64_t)(uint32_t)s << 32) | (uint32_t)ctx;
-    if (m->cap == 0) tmemo_grow(m);
-    size_t i = tmemo_slot(m, k, (uint32_t)pid);
-    if (m->gen[i] == m->g) return false;
-    if ((m->used + 1) * 2 >= m->cap) {
-        tmemo_grow(m);
-        i = tmemo_slot(m, k, (uint32_t)pid);
-    }
-    m->gen[i] = m->g;
-    m->key[i] = k;
-    m->pid[i] = (uint32_t)pid;
-    m->used++;
-    return true;
 }
 
 /* A DEFERRED BRANCH: the split edge the walk has not taken yet, with the
@@ -1539,8 +1469,8 @@ typedef struct {
     Ctx      *cx;     /* K61: the owning compile, for DFA_INVARIANT's refusal */
     Marks     seen;   /* ctx-0 memo: the pre-K18 per-state stamp array */
     Marks     emit;   /* global per-state dedup for the emitted thread list */
-    PMemo     memo;   /* (state, ctx) memo, ctx != 0 only */
-    LCtxTab   ctxs;
+    Memo      memo;   /* (state, ctx) memo, ctx != 0 only (payload 0) */
+    IdTab     ctxs;   /* the open-loop contexts (lctx) */
     ContStack ks;
     /* [UCP] U2 the machine's context-list facts the closure's arms read. */
     const int8_t *cbit;
@@ -1549,7 +1479,7 @@ typedef struct {
     /* [GRAPH-FORM] U2b the checker product (NULL on a checker-free build)
      * and its two (state, ctx, payload) memos, the walk's and the output's. */
     Prod     *pr;
-    TMemo     tmemo, temit;
+    Memo      tmemo, temit;
     /* the closure OUTPUT buffers, one per (position view, atom) */
     VBuf     *vb;
 } CloScratch;
@@ -1568,8 +1498,8 @@ typedef enum { ACC_ADMIT, ACC_ZERO_AFTER, ACC_NO_NEW } AccAdmit;
 typedef struct {
     Ctx      *cx;     /* K61: the owning compile, for DFA_INVARIANT's refusal */
     Nfa      *nfa;
-    LCtxTab  *ctxs;
-    PMemo    *memo;
+    IdTab    *ctxs;
+    Memo     *memo;
     ContStack *ks;
     uint32_t *seen0;   /* the empty-context fast path's stamp array */
     uint32_t *emitted; /* global per-state dedup for `out` */
@@ -1656,7 +1586,7 @@ typedef struct {
  * its checker died. Set from `sides_of`. */
 typedef struct CloProd {
     Prod     *pr;
-    TMemo    *tmemo, *temit;
+    Memo     *tmemo, *temit;
     int      *pay;
     int       cap;
     int       gchk;
@@ -1707,7 +1637,7 @@ static void clo_emit(Clo *cl, int s, int pid)
     if (pid == 0) {
         if (cl->emitted[s] == cl->gen) return;
         cl->emitted[s] = cl->gen;
-    } else if (!tmemo_add(cl->p->temit, s, -1, pid)) {
+    } else if (!memo_add(cl->p->temit, s, -1, pid)) {
         return;
     }
     CloProd *cp = cl->p;
@@ -1734,12 +1664,21 @@ static void clo_emit(Clo *cl, int s, int pid)
  * TENTATIVE keeps the thread (ACCEPT, payload) as an entry and prunes
  * nothing: the threads below it are its SHADOW. */
 typedef enum { AE_REFUSE, AE_CERTAIN_STOP, AE_CERTAIN_GO, AE_TENTATIVE } AccEffect;
-static const AccEffect acc_effect[3][2][2] = {
-    /*                     reverse (no prune)              forward (prune)       */
-    /*                     certain        pending          certain          pending */
-    [ACC_ADMIT]      = { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } },
-    [ACC_ZERO_AFTER] = { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } },
-    [ACC_NO_NEW]     = { { AE_REFUSE,     AE_REFUSE    }, { AE_REFUSE,       AE_REFUSE    } },
+/* One row per admission (r153 INTERN-FAMILY: ZERO_AFTER's meaning lives in
+ * its row, not at the reader): `effect` is the product walk's arm by
+ * (direction, obligation pending), and `zero_after` zeroes the views'
+ * accept AFTER the closure (`make_state_t`), every machine's reader, with
+ * or without a product. ZERO_AFTER walks as ADMIT does and is then zeroed. */
+typedef struct {
+    AccEffect effect[2][2];
+    bool      zero_after;
+} AccAdmitRow;
+static const AccAdmitRow acc_admit[3] = {
+    /*                       reverse (no prune)              forward (prune)          zero after */
+    /*                       certain        pending          certain          pending */
+    [ACC_ADMIT]      = { { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } }, false },
+    [ACC_ZERO_AFTER] = { { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } }, true  },
+    [ACC_NO_NEW]     = { { { AE_REFUSE,     AE_REFUSE    }, { AE_REFUSE,       AE_REFUSE    } }, false },
 };
 
 /* [GRAPH-FORM] U2b the `N_ACCEPT` arm of a product walk; true when the walk
@@ -1747,7 +1686,7 @@ static const AccEffect acc_effect[3][2][2] = {
 static bool clo_accept(Clo *cl, int s, int pid)
 {
     CloProd *cp = cl->p;
-    switch (acc_effect[cp->adm][cl->prune][pay_pending(cp->pr, pid)]) {
+    switch (acc_admit[cp->adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
     case AE_REFUSE:
         return false;
     case AE_TENTATIVE:
@@ -1755,7 +1694,7 @@ static bool clo_accept(Clo *cl, int s, int pid)
         return false;
     case AE_CERTAIN_STOP:
     case AE_CERTAIN_GO: {
-        int d = cp->pr->pe[pid].dist;
+        int d = pay_dist(cp->pr, pid);
         cl->accept |= 1u;   /* `NState.dist` is 0: §3.1's non-combination */
         if (cl->first < 0) cl->first = 0;
         if (cp->adist < 0 || d < cp->adist) cp->adist = d;
@@ -1849,7 +1788,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
                                   "DFA closure found an open loop that is "
                                   "not the walk's open-loop-context stack "
                                   "top (loop nesting is not proper)");
-                    ctx = cl->ctxs->v[at].parent;
+                    ctx = lctx_parent(cl->ctxs, at);
                     s = st->exit_is_t2 ? st->t2 : st->t1;
                     continue;
                 }
@@ -1867,12 +1806,12 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
             /* [GRAPH-FORM] U2b a path carrying a payload is its own key:
              * (state, ctx, payload), §3.2 item 1's site (i). */
             if (prod && pid != 0) {
-                if (!tmemo_add(cl->p->tmemo, s, ctx, pid)) break;
+                if (!memo_add(cl->p->tmemo, s, ctx, pid)) break;
             } else
             if (ctx == 0) {
                 if (cl->seen0[s] == cl->gen) break;
                 cl->seen0[s] = cl->gen;
-            } else if (!pmemo_add(cl->memo, s, ctx)) {
+            } else if (!memo_add(cl->memo, s, ctx, 0)) {
                 break;
             }
 
@@ -2039,7 +1978,7 @@ typedef struct {
  * N_CLASS/N_CSTART states into `out`/`*nout` and whether the closure accepts
  * into `*accept`; `prune` stops early once an accepting path is found. Resets
  * the closure's own scratch generations (marks_next x2, kept in lockstep --
- * see the comment above -- and pmemo_next) and the deferred-branch stack at
+ * see the comment above -- and memo_next) and the deferred-branch stack at
  * the top of every call. `prod` is clo_walk's compile-time constant (see
  * make_state's instances): a checker-free closure sets up no product scratch
  * and reads no payload. */
@@ -2062,7 +2001,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
     DFA_INVARIANT(sc->cx, sc->seen.gen == sc->emit.gen,
                   "DFA closure's seen/emit stamp generations diverged "
                   "(the two scratch arrays fell out of lockstep)");
-    pmemo_next(&sc->memo);
+    memo_next(&sc->memo);
     sc->ks.n = 0;
 
     Clo cl = { sc->cx, nfa, &sc->ctxs, &sc->memo, &sc->ks,
@@ -2076,8 +2015,8 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
     CloProd cp = { sc->pr, &sc->tmemo, &sc->temit, vb->pay, vb->cap, gchk,
                    -1, adm, sd.up_abs };
     if (prod) {
-        tmemo_next(&sc->tmemo);
-        tmemo_next(&sc->temit);
+        memo_next(&sc->tmemo);
+        memo_next(&sc->temit);
         cl.p = &cp;
     }
     for (int i = 0; i < npre; i++) {
@@ -2401,7 +2340,7 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
         if (nfa->st[v->list[i]].k != N_ACCEPT || v->pay[i] == 0) continue;
         int p = pay_end(pr, v->pay[i]);
         if (p < 0) continue;
-        int dist = pr->pe[p].dist;
+        int dist = pay_dist(pr, p);
         if (best < 0 || dist < best) best = dist;
     }
     if (best < 0 || (v->accept && best == v->adist)) return 0;
@@ -2485,8 +2424,8 @@ int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
             vw[v][u].list   = vb->list;
             vw[v][u].pay    = vb->pay;
             vw[v][u].nlist  = nout;
-            vw[v][u].accept = m->adm == ACC_ZERO_AFTER ? 0 : acc;
-            vw[v][u].adist  = m->adm == ACC_ZERO_AFTER ? 0 : ad;
+            vw[v][u].accept = acc_admit[m->adm].zero_after ? 0 : acc;
+            vw[v][u].adist  = acc_admit[m->adm].zero_after ? 0 : ad;
             vw[v][u].edge   = prod && m->edge && u == UPC_PLAIN
                               ? view_edge(sc->pr, nfa, &vw[v][u]) : 0;
             /* D164 B3 `mark_prio`'s probe (endmark.md §R.1.4): at a pre-set's
@@ -2768,7 +2707,9 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.seen.n = nfa->n;
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
-    sc.memo.ar = sc.ctxs.ar = sc.ks.ar = &cx->arena;
+    sc.memo.ar = sc.ks.ar = &cx->arena;
+    sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
+    sc.ctxs.d = d;
     sc.lcyc = eps_cyclic(&cx->arena, nfa);
 
     /* [M6.2 wave A] THREE closure buffers, not two — make_state computes
@@ -2784,7 +2725,9 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * growable pre-set (NULL / unused on a checker-free build). */
     sc.pr = prod_open(cx, nfa, d);
     sc.tmemo.ar = sc.temit.ar = &cx->arena;
-    sc.tmemo.pr = sc.temit.pr = sc.pr;
+    sc.tmemo.cx = sc.temit.cx = cx;
+    sc.tmemo.d = sc.temit.d = d;
+    sc.tmemo.charged = sc.temit.charged = true;   /* r153 CHARGE-UNTESTED */
     sc.vb = pcrec_arena_alloc(&cx->arena, (size_t)3 * d->natoms * sizeof(VBuf));
     for (int k = 0; k < 3 * d->natoms; k++) {
         sc.vb[k].list = scratch + (size_t)k * nfa->n;
