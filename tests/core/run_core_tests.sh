@@ -141,15 +141,21 @@ fi
 # case list, in the same change.
 PRODUCT_CHECK_PASS=309
 PRODUCT_CHECK_NOTE=49
-# Under AddressSanitizer the decline row (its own address-space bound, which
-# the shadow reservation refuses) is a NOTE, not a PASS (r154 DECLINE-ROW):
-# one row moves from one pin to the other, by name, never a floor.
+# The inconclusive count (reference calls libpcre2 could not answer, summed
+# over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
+# inconclusive subjects stays a PASS while one positive remains, so only a
+# pin shows a population quietly turning inconclusive. Today 0.
+PRODUCT_CHECK_INC=0
+# The decline row bounds its OWN child (tests/lib/heapcap.h, growth_driver's
+# mechanism): RLIMIT_DATA, or under AddressSanitizer a live-heap budget built
+# with the same flags run_growth.sh gives its ASan driver (r155 FIXES-1), so
+# the row RUNS, and is a PASS, on every build; the pins do not move.
+PC_CAPFLAGS=""
 case "${SANFLAGS:-}" in
-    *-fsanitize=address*) PRODUCT_CHECK_PASS=$((PRODUCT_CHECK_PASS - 1))
-                          PRODUCT_CHECK_NOTE=$((PRODUCT_CHECK_NOTE + 1)) ;;
+    *-fsanitize=address*) PC_CAPFLAGS="-DGROWTH_HEAPCAP -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free" ;;
 esac
 BINX="$WORKDIR/product_check"
-if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
+if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl $PC_CAPFLAGS; then
     echo "core: FAILED TO BUILD product_check.c" >&2
     exit 1
 fi
@@ -158,9 +164,9 @@ OUTX="$WORKDIR/product_check.out"
 # bounded by the process, never by the box). The decline row
 # (CHARGE-UNTESTED's pin) does NOT depend on it: it runs in a forked child
 # under the child's own 2 GB bound (product_check.c's decline_row, r154
-# DECLINE-ROW), so its K7-vs-allocation-failure verdict holds under ubsan
-# too, where this ulimit is dropped (a sanitizer's shadow reservation is
-# refused by a virtual-memory limit).
+# DECLINE-ROW, r155 FIXES-1), so its K7-vs-allocation-failure verdict holds
+# under every sanitizer build, where this ulimit is dropped (a sanitizer's
+# shadow reservation is refused by a virtual-memory limit).
 (
     if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
     exec "$BINX"
@@ -169,10 +175,11 @@ binx_rc="${PIPESTATUS[0]}"
 if [ "$binx_rc" -eq 77 ]; then
     echo "SKIP: product_check: libpcre2-8-0 absent (not a pass)"
 elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -eq "$PRODUCT_CHECK_PASS" ] &&
-     [ "$(grep -c '^NOTE' "$OUTX")" -eq "$PRODUCT_CHECK_NOTE" ]; then
-    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes (both pinned)"
+     [ "$(grep -c '^NOTE' "$OUTX")" -eq "$PRODUCT_CHECK_NOTE" ] &&
+     [ "$(awk '/^(PASS|NOTE):/ && match($0, /[0-9]+ inconclusive\)?$/) { n += substr($0, RSTART) + 0 } END { print n + 0 }' "$OUTX")" -eq "$PRODUCT_CHECK_INC" ]; then
+    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes, $PRODUCT_CHECK_INC inconclusive (all pinned)"
 else
-    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), $(grep -c '^FAIL' "$OUTX") failed — see above"
+    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), inconclusive pinned $PRODUCT_CHECK_INC, $(grep -c '^FAIL' "$OUTX") failed — see above"
 fi
 
 # ---------------------------------------------------------------------------

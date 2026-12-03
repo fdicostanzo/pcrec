@@ -1,7 +1,8 @@
 # S3800 -- [GRAPH-FORM] U2b r154 (lane gfu2bfix2, 2026-12-03): the minimizer's initial partition groups its sorted keys by `accept` ALONE (review r154's V2, the minimizer-only half of the accept family; r154 ACCEPT-TWO-HOMES's defect class: a hand-keyed copy of the one order that forgets a member): states equal in `accept` but not in `adist` or the EDGE ACCEPT share a refining set and merge where transitions allow.
 #
-# Witness: tests/core/product_check.c (core): the adist witnesses
-# (`a+?(?=a?b)`) and the edge witness (`(?<!ab)xc|(?<=[^b]|[^a]b)yc|c`).
+# Minimizer-only by construction (r155 ACCEPT-1: its red equals a compare-
+# only plant's; the intern half is S3784's, compare AND hash). Witness:
+# tests/core/product_check.c (core): the adist witnesses (`a+?(?=a?b)`).
 # Drilled on a scratch copy of the lane's tree (lane gfu2bfix2,
 # 2026-12-03); read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3800

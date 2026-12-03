@@ -1787,7 +1787,7 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * t2 and is popped first -- so the thread list is identical, which is checked
  * by emitted-source diff rather than argued. What changes is that C-stack
  * depth no longer depends on the pattern at all, the Theta(d^2) frames become
- * 12 bytes each of arena, and pcrec_compile() on a caller's thread stops
+ * 16 bytes each of arena, and pcrec_compile() on a caller's thread stops
  * caring how big that thread's stack is (TS-3).
  *
  * Carrying `ctx` in the deferred branch is also what discharges the design's
@@ -1800,9 +1800,9 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * interned chain that nothing can rewrite.
  *
  * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
- * this body is instantiated twice (clo_walk_plain, clo_walk_prod below) and
- * the build picks one once (`Mach.close`), so a checker-free walk carries no
- * product test at all. */
+ * this body is instantiated twice (via `make_state_plain` / `make_state_prod`,
+ * `make_state_of[]`) and the build picks one once (`Mach.make`), so a
+ * checker-free closure WALK carries no product test (r155 COST-1). */
 static inline __attribute__((always_inline))
 void clo_walk(Clo *cl, int s, int pid, const bool prod)
 {
@@ -2454,8 +2454,9 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
  *
  * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a compile-time constant:
  * the body is instantiated per build kind (make_state_of) and the build
- * declares its instance once (`Mach.make`), so a checker-free construction
- * runs today's closure with no product test on any step. */
+ * declares its instance once (`Mach.make`), so a checker-free closure walk
+ * runs with no product test; the build's transition loop still tests
+ * `if (sc.pr)` once per (state x byte class) transition (r155 COST-2). */
 static inline __attribute__((always_inline))
 int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                  const int *pre, const int *prepay, int npre, int gchk,
@@ -2965,10 +2966,9 @@ bool pcrec_dfa_accepts_nowhere(const Dfa *d)
 {
     for (int s = 0; s < d->n; s++)
         for (int u = 0; u < d->natoms; u++)
-            /* `pcrec_dfa_view_edge(d, s, u) >= 0`, spelled on the members:
-             * a nonzero `edge` is an edge accept, else the edge read IS
-             * `accept`. Not the call: this scan runs on every machine. */
-            if (d->st[s].up[u].accept || d->st[s].up[u].edge) return false;
+            /* The shared accept helper (r155 ACCEPT-2), not the accessor
+             * call: this scan runs on every machine. */
+            if (pcrec_dview_accepts(&d->st[s].up[u])) return false;
     return true;
 }
 

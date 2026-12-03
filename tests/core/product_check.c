@@ -66,6 +66,7 @@
 
 #include "core/internal.h"
 #include "facts/facts_derive.h"
+#include "../lib/heapcap.h"   /* set_cap: the decline row's bound (growth_driver's mechanism) */
 
 static int pass_n, fail_n, skip_n, note_n;
 
@@ -130,7 +131,7 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *   CK_DECLINE  a growth family that must REFUSE cleanly on K7's element
  *               budget (graph_form.md §3.11, r153 CHARGE-UNTESTED's pin):
  *               PASS iff the compile refuses with K7's message. It runs in
- *               a forked child under the child's OWN address-space bound
+ *               a forked child under the child's OWN allocation bound
  *               (decline_row, r154 DECLINE-ROW), so a budget charged but
  *               not tested ends in an allocation failure (another message),
  *               never in a box-wide blow-up, whatever the runner's ulimit. */
@@ -531,13 +532,20 @@ static Ast *hook(Ctx *cx, Ast *root)
     return root;
 }
 
-/* r154 DECLINE-ROW: a decline row's address-space bound, the CHILD's own
- * (setrlimit), so the K7-vs-allocation-failure verdict depends on no
- * runner `ulimit` (which a sanitizer run drops). And the least k a decline
+/* r154 DECLINE-ROW, r155 FIXES-1: a decline row's allocation bound, the
+ * CHILD's own, so the K7-vs-allocation-failure verdict depends on no runner
+ * `ulimit` (which a sanitizer run drops). The bound is growth_driver's
+ * mechanism, tests/lib/heapcap.h's `set_cap`: RLIMIT_DATA, or under ASan
+ * (-DGROWTH_HEAPCAP, linked with --wrap, set by run_core_tests.sh) a
+ * live-heap budget, so the row RUNS on every build the suite runs. Linux
+ * only: a Mac does not enforce RLIMIT_DATA, so on the Mac the row is
+ * UNTESTED (an unbound child; K7 still refuses, the allocation-failure
+ * half of the verdict is not witnessed there). And the least k a decline
  * row may have: S3797 (a charge added but not tested) still PASSES at
- * k = 20 under 2 GB and goes red from k = 22 (measured r154), so a smaller
- * row would pass every pin while witnessing nothing. */
-#define DECLINE_AS_BYTES (2000000000L)
+ * k = 20 under 2 GB and goes red from k = 22 (measured r154 under an
+ * address-space bound; re-measured under this one, r155), so a smaller row
+ * would pass every pin while witnessing nothing. */
+#define DECLINE_CAP_BYTES (2000000000L)
 #define DECLINE_MIN_K    22
 
 /* The number of lookaheads `(?=` in `pat` (a decline row's k). */
@@ -548,10 +556,9 @@ static int count_looks(const char *pat)
     return k;
 }
 
-/* Runs decline row `ci` in a forked child under its own address-space
- * bound: PASS iff the compile refuses on K7's element budget. The child's
- * heap dies with it. Under AddressSanitizer, whose shadow reservation an
- * address-space bound refuses, the row is a NOTE: not run, never a pass. */
+/* Runs decline row `ci` in a forked child under its own allocation bound:
+ * PASS iff the compile refuses on K7's element budget. The child's heap
+ * dies with it. */
 static void decline_row(const Case *ci, const pcrec_options *o)
 {
     int k = count_looks(ci->pat);
@@ -562,23 +569,12 @@ static void decline_row(const Case *ci, const pcrec_options *o)
         fail_n++;
         return;
     }
-#ifdef __SANITIZE_ADDRESS__
-    (void)o;
-    printf("NOTE: %.46s... decline row not run under AddressSanitizer (no "
-           "address-space bound)\n", ci->pat);
-    note_n++;
-#else
     fflush(stdout);
     fflush(stderr);
     pid_t pid = fork();
     if (pid < 0) { fprintf(stderr, "FAIL: decline row: fork failed\n"); fail_n++; return; }
     if (pid == 0) {
-        struct rlimit rl;
-        if (getrlimit(RLIMIT_AS, &rl) == 0 &&
-            (rl.rlim_cur == RLIM_INFINITY || rl.rlim_cur > (rlim_t)DECLINE_AS_BYTES)) {
-            rl.rlim_cur = (rlim_t)DECLINE_AS_BYTES;
-            if (setrlimit(RLIMIT_AS, &rl) != 0) _exit(3);
-        }
+        if (set_cap((size_t)DECLINE_CAP_BYTES) != 0) _exit(3);
         pcrec_output out;
         pcrec_error err;
         memset(&out, 0, sizeof out);
@@ -597,7 +593,7 @@ static void decline_row(const Case *ci, const pcrec_options *o)
     int st = 0;
     if (waitpid(pid, &st, 0) == pid && WIFEXITED(st) && WEXITSTATUS(st) == 0) {
         printf("PASS: %.46s... declines on K7's budget (k = %d, child bound %ld bytes)\n",
-               ci->pat, k, DECLINE_AS_BYTES);
+               ci->pat, k, DECLINE_CAP_BYTES);
         pass_n++;
     } else {
         fprintf(stderr, "FAIL: %.46s...: no K7 refusal (child %s %d)\n", ci->pat,
@@ -605,7 +601,6 @@ static void decline_row(const Case *ci, const pcrec_options *o)
                 WIFSIGNALED(st) ? WTERMSIG(st) : WEXITSTATUS(st));
         fail_n++;
     }
-#endif
 }
 
 int main(int argc, char **argv)

@@ -3002,6 +3002,16 @@ static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
     return 0;
 }
 
+/* True when the view accepts anything: its output differs from the all-zero
+ * "accepts nothing" key, by the order above (r155 ACCEPT-2: read by
+ * minimization's filter and `pcrec_dfa_accepts_nowhere`, so no accept member
+ * is listed by hand at either). */
+static inline bool pcrec_dview_accepts(const DView *v)
+{
+    const DView none = {0};
+    return pcrec_dview_accept_cmp(v, &none) != 0;
+}
+
 /* ... and THE ONE HASH of it, view `u`'s salted mix into `h`; the product
  * members join only where nonzero, so a checker-free machine's probe
  * sequences are the pre-product ones. The salt is not part of FNV-1a and

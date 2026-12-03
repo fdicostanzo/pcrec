@@ -57,9 +57,6 @@ static int acckey_cmp(const void *a, const void *b)
     return c ? c : (x->i > y->i) - (x->i < y->i);
 }
 
-/* The "accepts nothing" output: every accept member zero. */
-static const DView no_accept;
-
 /* The initial partition: states keyed by their accept VALUE over every atom,
  * written to `init` in lowest-member order; returns the block count.
  *
@@ -104,7 +101,7 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
         int k = 0;
         for (int i = 0; i < n; i++) {
             const DView *v = &d->st[i].up[u];
-            if (pcrec_dview_accept_cmp(v, &no_accept) != 0)
+            if (pcrec_dview_accepts(v))
                 key[k++] = (AccKey){ v, i };
         }
         qsort(key, (size_t)k, sizeof *key, acckey_cmp);

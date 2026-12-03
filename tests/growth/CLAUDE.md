@@ -30,7 +30,7 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   `FIXED-RED` (the ratchet) and a summary; `--lib` is library mode; `--list`, `--pairs`, `--selftest` (the crossing-over alert, both ways),
   `--shard K/N [--table T]` (the cloud kind's cells; `--shard-check` is its population check; `--units FILE` records per-cell seconds), `--only FAMILY[,FAMILY]` (an unknown family or an empty selection exits nonzero), `--cells ID[,ID]`, `-j/--jobs N` (default nproc/2: a cell can hold GBs; the pool is ordered, so `-j 1` and `-j N` print identical verdict lines, `-j 1` is the serial control), `--tier default|occasional|all`, `--doubling [--doubling-only SUBSTR]`, `--bounds`, `--no-ladder`, `--verbose`, `--keep`, `--pattern ID`, `--depth-only`; env `GROWTH_CPUS`, `GROWTH_TIER`, `GROWTH_LIB_DRIVER`, `GROWTH_CFLAGS`, `CC`, `LIBPCREC`, `PCREC`, `PCREC_TMPDIR`.
 - `growth_driver.c` — one `pcrec_compile` on a painted, guarded thread under an
-  optional RLIMIT_DATA cap (`one` mode), or a whole series in ONE process
+  optional RLIMIT_DATA cap (`one` mode; the cap is `tests/lib/heapcap.h`, shared with tests/core/product_check.c), or a whole series in ONE process
   (`lib` mode, plus a control compiled before and after).
 - `depth_families.tsv` — THE depth table (absorbed from tests/thread's
   DEPTH_FAMILIES; each row = a `limit` cell at depth 250 and its `stability`
