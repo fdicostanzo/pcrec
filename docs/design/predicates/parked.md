@@ -611,7 +611,7 @@ Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), d
 see: core/patterns/no-go-back core/patterns/lookaround/ahead parked/ideas/skip-over
 - Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
   acting within its literal, on the literal's own alternatives (the run: the details entry), the literal the whole
-  program: as an operand it is confined at its edge (core/patterns/no-go-back; rx-skip-scope open). The language spelling
+  program: as an operand it is confined at its edge (core/patterns/no-go-back; ruled, rx-skip-scope). The language spelling
   `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
   so Y still matches inside X at later starts: with `::` it is not expressible, and needs a stronger, unconfined
   verb, a candidate for the reserved colon run (parked/ideas/atomic; the manager's reading). The name (`outside(X,
@@ -630,4 +630,15 @@ see: parked/ideas/skip-fail core/patterns/no-go-back core/model/modes
   global point finds [`say`@0, `now`@18] in `say "hello world" now`, a confined point every word: the reach
   differs, not the fail (the runs: the details entry).
 - Its shape (a search mode, a function or a filter), its name and its module are open.
+modes: n/a (parked: not in the language)
+
+### A sub-namespace written in one file   [parked/ideas/namespace-in-file]   parked 2026-12-02
+A library building a sub-namespace inside one file, by an inline namespace literal or by exporting into a namespace; today a sub-namespace is a file of its own, re-exported.
+Trigger: the first library that wants a sub-namespace in one file.
+Source: namespace-construction, its options (b) and (c), parked by his ruling (the details entry).
+see: lib/builtin/export lib/builtin/import core/modules/map
+- (b) an inline namespace literal, `rx := { digit := /\d/; repeat(x, min) := … }`: `{}` in a third role, the `_`
+  privacy and sibling rules inside. His lean, for when the trigger fires: "probably (b) later".
+- (c) export into a namespace: `sys.export("digit", into := "rx")`.
+- No match answer moves under (a), (b) or (c) (as asked).
 modes: n/a (parked: not in the language)

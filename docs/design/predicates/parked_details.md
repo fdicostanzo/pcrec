@@ -1538,3 +1538,14 @@ readings:
 evidence: docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPOVER150
 history:
 - 2026-12-02 (lane predfix150, R-5 of its rulings file; records "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)"" and "2026-12-02 OWNER — "Log idea." (skip_over parked)"): the piece added.
+
+## parked/ideas/namespace-in-file — A sub-namespace written in one file
+slugs: -
+rulings:
+- 2026-12-02 "namespace-construction: agree with lean but probably (b) later" (record: "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"); the lean as asked: (a) now, a file per namespace imported and re-exported (the record's spelling, `rx := sys.import(…); sys.export(…)`), an exported binding whose value is a module staying a module, read through by paths (`lib.rx.digit`); (b) the inline namespace literal and (c) export into a namespace parked (parked/ideas/namespace-in-file), his "probably (b) later" a LEAN
+rejected:
+readings:
+- (b) an inline namespace literal (`rx := { digit := /\d/; repeat(x, min) := … }`; `{}` a third role, `_` privacy and sibling rules inside) and (c) export into a namespace (`sys.export("digit", into := "rx")`), the record's options as asked — PARKED with the trigger "the first library that wants a sub-namespace in one file" (the manager's lean, taken); (b) his favourite when it fires, a LEAN.
+evidence: docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py NAMESPACE1202H (the piece, its trigger and source present)
+history:
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"): a new parked piece, the options (b) and (c) of namespace-construction.

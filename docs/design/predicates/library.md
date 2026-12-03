@@ -107,7 +107,7 @@ defined: native (a part of `enumerate`'s order)
   and its `.index`, and in a lift only through a function whose results compete (a reading).
 modes: n/a (no defined function on letters gives competing results; the order is the array's)
 
-### sys.import   [lib/builtin/import]   ruled 2026-11-19
+### sys.import   [lib/builtin/import]   ruled 2026-12-02
 `sys.import(names)` takes a constant set of names, an rx over file names; it may resolve to several files, and bound to one name its value is their combined map.
 needs: core/modules/map
 see: core/modules/conflicts lib/builtin/import/filter
@@ -120,6 +120,8 @@ defined: native (it reads library files at compile time)
   lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = …`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
+- A member whose value is a module, a file the library imported and re-exported, stays a module: `lib.rx.digit`
+  reads through it (ruled, namespace-construction: lib/builtin/export).
 - A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
   checked on the whole library (his lean), while the level check above is on referenced elements only (a reading).
 modes: n/a (no matching involved)
@@ -133,10 +135,10 @@ defined: ?
   read it as `sys.import("file1"|"file2", <a filter over names>)`.
 - Not stated: whether it applies before the conflict check (so that it can remove a conflict).
 
-### sys.export   [lib/builtin/export]   ruled 2026-12-01
+### sys.export   [lib/builtin/export]   ruled 2026-12-02
 `sys.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `sys.export(everything)` exports every other name.
 needs: core/modules/map core/labels/export
-see: core/modules/export lib/builtin/options/names
+see: core/modules/export lib/builtin/options/names parked/ideas/namespace-in-file
 module: pcrec.sys
 defined: native (a compile-time effect on the file's names)
 - Ruled: an explicit call; `sys.export(everything)` (under `{*} := pcrec`) gives every name; a `_` name is removed
@@ -152,6 +154,10 @@ defined: native (a compile-time effect on the file's names)
   alone, the worked example (the manager's reading):
   `row := …` `field := …` `jsonl := …` then `sys.export("jsonl")`: an importer reaches `jsonl` and no helper.
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
+- Ruled (namespace-construction (a)): a sub-namespace is a file of its own, imported and re-exported,
+  `rx := sys.import("rx"); sys.export("rx")`; an exported binding whose value is a module stays a module and paths
+  read through it (`lib.rx.digit`; the manager's reading, now the ruled mechanism). An inline namespace literal and
+  export into a namespace are parked (parked/ideas/namespace-in-file).
 modes: n/a (a selection over the file's names; no matching involved)
 
 ### return   [lib/builtin/return]   ruled 2026-12-01
@@ -167,8 +173,8 @@ defined: native (a compile-time effect: which pattern the program states)
   option chooses (main's).
 modes: n/a (an effect: it states the program's pattern, whose modes are that pattern's)
 
-### pattern   [lib/builtin/pattern]   ruled 2026-12-01
-`pattern(x)` is the static pattern of the group the label x names, inserted where it is used; it reads no match, so it is a compile-time value.
+### pattern   [lib/builtin/pattern]   ruled 2026-12-02
+`pattern(x)` is the static pattern of the group the label x names, inserted where it is used; a bare label in pattern position means it; it reads no match: a compile-time value.
 needs: core/values/reads core/holes/pattern
 module: pcrec
 defined: native (it reads a group's written pattern, which no expression of the language reaches)
@@ -179,10 +185,27 @@ defined: native (it reads a group's written pattern, which no expression of the 
   an inline flag in force where the group is written is its own and comes along (the line "Under another flag"),
   an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
 - For a part label `[x = A]` (no group in rx text) the pattern is A's (a reading).
+- Ruled (bare-label-pattern): in pattern position a bare name that is a label of the definition, with no binding of
+  that name in scope, is `pattern(x)`; the same text is `$x` (core/values/reads). The lines "A bare label", "The
+  same text".
+- Ruled (bare-label-clash): a bare name that is both a label of the definition and a binding in scope is a compile
+  error naming `pattern(x)` or a rename (core/diagnostics/errors).
+- A bare label is PCRE's subroutine call `(?&x)` in effect: it places the pattern, not the text, with the flags in
+  force where the group is written, and a `::` inside it stays inside it (core/patterns/no-go-back). The placed copy
+  sets no labels, as PCRE discards a call's captures: label the placement to read anything (the manager's reading;
+  the line "Labels inside a placed copy").
+- Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the inner bare `x` is x itself, recursively
+  (PCRE's `(?<x>…(?&x)…)`); for now the diagnostic "recursion: under construction", never "illegal"
+  (core/diagnostics/under-construction). The clash rule applies unchanged: a binding x in scope as well is the
+  compile error. The line "Own name, the meaning to come".
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern(x)}/` is `(?<x>\d+),(?:\d+)`)
 No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern(x)}/` is `(?<x>ab),(?i:ab)`)
 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-ALL `ab,AB AB,Ab` [`ab,AB`@0, `AB,Ab`@6] (`/(?i)(?<x>ab),(?-i)${pattern(x)}/`)
+A bare label: WHOLE `12,345` HOLDS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8] (`[x = /\d+/] .. "," .. x` is `(?<x>\d+),(?:\d+)`)
+The same text: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `7,7`@9 / FIND-ALL `1,2 3,3 45,6` [`3,3`@4] (`[x = /\d+/] .. "," .. $x` is `(?<x>\d+),\k<x>`)
+Labels inside a placed copy: WHOLE `12,345` HOLDS (d = `2`) / SEARCHED `x12,345` `12,345`@1 (d = `2`) / FIND-ALL `12,345 7,8` [`12,345`@0, `7,8`@7] (`/(?<x>(?<d>\d)+),/ .. x` is `(?<x>(?<d>\d)+),(?&x)`: d is the group's setting, never the copy's `5`)
+Own name, the meaning to come (under construction): WHOLE `aabb` HOLDS, `aab` FAILS / SEARCHED `xaaabbb` `aaabbb`@1 / FIND-ALL `ab aabb aab` [`ab`@0, `aabb`@3, `ab`@9] (`[x = "a" .. x? .. "b"]` is `(?<x>a(?&x)?b)`; today the diagnostic "recursion: under construction")
 
 ### sys.eval   [lib/builtin/eval]   under-construction 2026-11-19
 `sys.eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, usable only under the switch `sys.options.on("eval")`.
