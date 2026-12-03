@@ -1568,7 +1568,7 @@ slugs: -
 rulings:
 rejected:
 readings:
-- (review r151 F12 (c), the GENFORM lens) a namespace is a map node however built; core/modules/map's "a member whose value is a module stays a module" already makes a map-valued export a one-file sub-namespace for pattern-valued members; the edges (file-name collisions between libraries, import cycles, a library `rx` hiding pcrec's `rx`) unstated — PARKED with the critic's trigger "the first library with two sub-namespaces sharing a helper" (the manager's PLAN); UNTESTED.
+- (review r151 F12 (c), the GENFORM lens) a namespace is a map node however built; core/modules/map's "a member whose value is a module stays a module" already makes a map-valued export a one-file sub-namespace for pattern-valued members; the edges (file-name collisions between libraries, import cycles, a library `rx` hiding pcrec's `rx`) unstated — PARKED with the critic's trigger "the first library with two sub-namespaces sharing a helper" (the manager's PLAN); UNTESTED. [its `rx` edge REVERSED 2026-12-03 by no-shadowing: no hiding is left; restated in the base, the manager's reading]
 evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, review r151 F12 (c); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
