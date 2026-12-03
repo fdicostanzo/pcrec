@@ -28905,3 +28905,11 @@ Next
 - Lessons: a lane branch living many days needs main merged in BEFORE its landing gates (17 conflicts at the end);
   idle notifications from finished agents repeat their hand-back (no action); cloud mech runs queue for hours behind
   superseded fix-lane runs: cancel superseded cloud runs at each re-cut.
+
+## 2026-12-03 (session 146)
+
+- Owner: the predicate manager stays closed (graph form is designed); proceed with lookbehind stage 2 and the graph form; week token end near, economy.
+- LANDED: [VLOOKBEHIND] stage 2 (lane/vlbmerge) and [GRAPH-FORM] U2b dark (lane/gfu2bfix3), gated together on merged main (identity sweep 0 movers, 27 plants, make test GREEN), pushed d4c955bb2; kit told of the D3-FLOOR re-pin. vlbtidy (r156 F1-F4; K170, K171 filed) 37690da08. skilledit1203 (38 accepted process edits; watchdog: a DETACHED child escapes -m, `exec timeout` does not) 8e207227c.
+- [GRAPH-FORM] U2c split U2c-1 (byte-identical refactors) / U2c-2 (emission, priming, lever row, projection). U2c-1: first agent died on a login expiry (resumed as u2c1b from its WIP commit); r158 (light, 3 opus critics) found CTX-CHARGE: the shared IdTab newly charged loop contexts to the subset budget, so `(?:(?:a*b*)*c?){1825}d` fell from DFA to VM at the budget edge (8,204-row sweep 0 DIFF: no row near the edge), and CTX-COST +9..+20% instructions on nested loops (the 14-row heavy list missed it). Ruled: lctx uncharged; cost within 1%. u2c1fix: both fixed (nested loops now -0.6..-1.4%), 3 compare+hash plants; make test red on one test-side allowlist entry (NO_RAISE sentinel; u2c1tri). LANDED cb43b08c7.
+- Lessons: an identity claim on a change that touches a budget charge needs a growth family driven to that budget's boundary on both trees (r158 process change, for the skill-edit lane); a cost gate's heavy-row list must include the family the change's data structure serves.
+- Next: U2c-2 brief (CHARGE-UNTESTED optional half needs a design sentence first; ADMISSION-COPY; EDGE-EMIT/ACCEPT-UNIFORM if triggered; `(?<=a|^)b` must decline). Prune u2c1/u2c1fix/u2c1tri/vlbtidy/skilledit1203.
