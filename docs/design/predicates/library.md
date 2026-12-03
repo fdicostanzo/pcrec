@@ -237,6 +237,7 @@ defined: native (a compile-time effect on the compiler's diagnostics)
   control whose selected warnings never fire draws `pcrec.warn.unused` (core/diagnostics/warnings; the manager's reading).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
   option are readings.
+- Ruled (clash-spread-names): a strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); the manager's reading, to confirm (strict-spelling): a warning on `{*}`, off by default, that `sys.warn.error(…)` makes an error (core/modules/default-set).
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
 modes: n/a (a compile-time effect; no matching involved)
 
@@ -560,8 +561,8 @@ defined: language
 - The per-call hit name is the label on the call (`[a = occurrences(…)]`, read `a.hit`); the call takes no name argument. Called twice in one definition, a plain read through the macro's name reads the last call written before it (binding-prefix, last-placement); to read another, label the call (`a.hit`, `b.hit`), and the ambiguity error's message says "label each call"; a group question through the name reads every call's settings, in order, joined by `..` or by `&` alike; only the index `@h[k]` across `&` is refused for now (core/labels/paths/call-prefix, core/labels/paths/binding-prefix; a reading for `&`).
 - A check of the whole text: `J & C & occurrences(M)` matched WHOLE, a parse J of the whole text, a check C on it, M's matches read through the hit list; no `fail` piece is needed. Its SEARCHED shape (each match of M reported as a match of the program) has no ruled spelling.
 WHOLE `1a2` HOLDS, `12` HOLDS, `1` FAILS / SEARCHED `x1y2` `x1y2`@0 / FIND-ALL `1 2 x 3` [`1 2 x 3`@0] (`occurrences(/\d+/, min := 2)`)
-Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[hits = occurrences(/\d+/)] & (hits.hit: <5)`)
-Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[hits = occurrences(/\d+/)] & !some(@hits.hit, >= 5)`)
+Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[found = occurrences(/\d+/)] & (found.hit: <5)`)
+Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[found = occurrences(/\d+/)] & !some(@found.hit, >= 5)`)
 The argument's group, through the hit: WHOLE `a1b3` HOLDS, `a3b1` HOLDS, `ab` FAILS / SEARCHED `x1 3` `x1 3`@0 / FIND-ALL `a3 b1 3` [`a3 b1 3`@0] (`occurrences(/(?<n>\d+)/) & (occurrences.hit.n: "3")`)
 The argument's group, `hit` skipped: modes: a compile error (`occurrences(/(?<n>\d+)/) & (occurrences.n: "3")`: `occurrences.n`: an `n` sits behind a gate, which is never skipped: `hit`, the group exactly around the hole, is the label on that use (group-over-hole) and the list under it opens one step (list-over-label): write `occurrences.hit.n`, the line "The argument's group, through the hit")
 

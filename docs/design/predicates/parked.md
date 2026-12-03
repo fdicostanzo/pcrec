@@ -672,3 +672,12 @@ see: core/diagnostics/warnings core/patterns/literals lib/builtin/warn
 - The warning row as ruled (rx-skip-scope (a)): a literal holding a bare `(*SKIP)` placed inside a larger program
   (core/diagnostics/warnings); its site and reach are not stated.
 modes: n/a (parked: not in the language)
+
+### Spread names yielding to labels   [parked/ideas/spread-names-yield]   parked 2026-12-02
+An option, given before the `{*}` line, under which a name spread in yields to a label of its name: the label is set and wins instead of the compile error.
+Trigger: the first test suite that hits a spread-name clash.
+Source: his words in clash-spread-names, an idea he named beside the ruling, not ruled (the details entry).
+see: core/modules/default-set core/modules/all-symbols lib/builtin/options
+- Today a spread name is a binding in scope like any other, and setting a label of its name is a compile error
+  (ruled, clash-spread-names); the option's spelling and reach are open.
+modes: n/a (parked: not in the language)

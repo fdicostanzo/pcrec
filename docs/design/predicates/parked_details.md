@@ -1579,3 +1579,14 @@ readings:
 evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
 history:
 - 2026-12-02 (lane predfix151, review r151 F12 (d); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
+
+## parked/ideas/spread-names-yield — Spread names yielding to labels
+slugs: -
+rulings:
+- 2026-12-02 "clash-spread-names: in SQL there is "SELECT *" which against some random table is discouraged as bad engineering because the tables names can change and you don't know what that means to your statement. but we allow it because its handy in general test/ad hoc situations. i view {*} kind of like that. for examples and testing its a convenient shorthand. but good engineering means before you finalize, you convert to {sys, rx, range} := pcrec. i'd like to say we have a "use strict" type mode that would not allow such constructs. one could put pcrec.sys.options.on("strict") and it would error at {*}. so i say keep it regular but use options to control. you could also have an option to provide the functionality you want but then you'd have to do that before the {*}" (record: "2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options"); the IDEA in it, not ruled: "you could also have an option to provide the functionality you want but then you'd have to do that before the {*}"
+rejected:
+readings:
+- an option before the `{*}` under which spread names yield to labels — PARKED with the manager's trigger "the first test suite that hits a spread-name clash" (R-5 of lane predfix151); UNTESTED.
+evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
+history:
+- 2026-12-02 (lane predfix151, R-5; record "2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options"): a new parked piece.
