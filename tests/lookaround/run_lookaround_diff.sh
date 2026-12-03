@@ -563,8 +563,8 @@ done
 # zero-width doubling chain at k = 2000 (21,787 bytes, generated here). A
 # walk without the CLEAN mark enters about 2^2000 bodies and never ends; the
 # marked walk is linear (MEASURED 2026-12-01: 0.09 s for the whole compile).
-# The firing timeout is the red, and any timeout discriminates exponential
-# from linear. Under lb-budget side A it COMPILES with length 0
+# The firing bound (time or memory) is the red, and any bound discriminates
+# exponential from linear. Under lb-budget side A it COMPILES with length 0
 # (`rx_VALID_LB 0`). The emitted-size caps are raised: the artifact is
 # 3.7 MB, a resource answer this cell does not ask. The artifact is NOT
 # built or run: gcc takes ~60 s on it, and at the default VM budgets it
@@ -572,14 +572,23 @@ done
 # lookbehind-free twin `()(\1\1)...x` does (pattern_language.md §9's
 # give-up class, not this gate's question). It is also the judging walk's
 # STACK witness (a path 2000 deep, on arena frames).
+# THE BOUND IS MEMORY AS WELL AS TIME (lane vlbfix5, 2026-12-02): the walk
+# without the CLEAN mark pushes its frames into the arena, so the
+# exponential walk is a RUNAWAY ALLOCATION before it is a timeout -- MEASURED
+# on mech row S3711's plant: 3.2 GB peak RSS at 5 s, 6.4 GB at 10 s (~640
+# MB/s; the clean compile: 0.07 s, 50 MB). A bare 60 s timeout let it reach
+# tens of GB: cloud mech shard 66 (run 46986844589) lost its runner to it.
+# So the compile goes through `pcrec_run --hostile` (tests/lib/gen_timeout.sh,
+# K37's runaway-allocation path: scripts/watchdog's wall + tree-RSS + CPU,
+# PCRECRUNMEM default 512m), which kills it at the RSS cap in under a second.
 g10="$(python3 -c 'print("()" + "".join("(\\%d\\%d)" % (i, i) for i in range(1, 2000)) + "(?<=\\2000)x", end="")')"
 g10d="$WORKDIR/g10"; mkdir -p "$g10d"
 if [ "${#g10}" -ne 21787 ]; then
     bad "§8 gate 10(a): the generated chain is ${#g10} bytes, not 21,787"
-elif ! "$TIMEOUT_BIN" 60 "$PCREC" --features "$FEATS" -p rx --max-emit-bytes=100000000 \
+elif ! pcrec_run --hostile "$PCREC" --features "$FEATS" -p rx --max-emit-bytes=100000000 \
         --max-emit-code-bytes=100000000 --warn-emit-bytes=0 -o "$g10d/gen.c" \
         --pattern "$g10" 2>"$g10d/err"; then
-    bad "§8 gate 10(a): the k = 2000 doubling chain did not compile within 60 s: $(head -1 "$g10d/err")"
+    bad "§8 gate 10(a): the k = 2000 doubling chain did not compile inside pcrec_run's hostile bound (wall, CPU, ${PCRECRUNMEM:-512m} RSS): $(head -1 "$g10d/err")"
 elif ! cat "$g10d/gen.c" "$g10d/gen.h" 2>/dev/null | grep -qx '#define rx_VALID_LB 0'; then
     bad "§8 gate 10(a): the k = 2000 artifact's lookbehind reach is not 0"
 else

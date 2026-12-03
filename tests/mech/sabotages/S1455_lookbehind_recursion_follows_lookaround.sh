@@ -11,6 +11,12 @@
 # INTERNAL ERROR @19, not the duplicate-name refusal (review r146 SAB-6,
 # re-measured by lane vlbfix 2026-12-02 with tools/review/plant.sh); both are
 # libpcre2-accepted at lb 1.
+#
+# Lane vlbfix5: the plant's lj_push_alt lost its `zero` argument when vlbfix2
+# deleted the walk's zero flag (the zero-count-width ruling), so the old AFTER
+# text no longer compiled (ANOMALY BUILD-FAILED, cloud mech shard 87). The
+# body is pushed as an item-less ALT: its references are followed and it adds
+# no width to the outer's sum (a lookahead is width 0), the same defect.
 SAB_ID="S1455-lookbehind-recursion-follows-lookaround"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness lookaround"
@@ -23,5 +29,5 @@ SAB_BEFORE='            if (!it->u.look.behind) {
                 lj_vpush(j->cx, &s->v, &s->n, &s->cap, it->l);
             } else'
 SAB_AFTER='            if (!it->u.look.behind) {   /* SABOTAGE S1455: a lookahead'\''s references are followed */
-                lj_push_alt(j, it->l, blame, true);
+                lj_push_alt(j, it->l, blame);
             } else'
