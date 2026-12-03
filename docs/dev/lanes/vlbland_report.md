@@ -2,7 +2,8 @@
 
 ## STATE AT HANDOFF
 Code commits are final at 103c9abe7 (three: S3711 bound, DD-13 ceiling, floor re-pin). Rulings file was empty throughout (no entries applied).
-OWED: the box batch `b202612030049493234833` (build, strict, test, floors, mech) and the three cloud runs. Verdicts are not read yet.
+OWED: none
+Queued, verdicts NOT read yet (watched by queuewatch/monread, owner vlbland): box batch `b202612030049493234833` (build, strict, test, floors, mech) and the three cloud runs under CLOUD RUNS.
 
 ## FLOOR REPIN
 Commit 103c9abe7. `VARIANT_PINS` in scripts/emit_sweep.py is re-pinned from a measurement ON THIS TREE (62c938174, corpus 7,880 rows), not from vlbfix2's scratch numbers: those are for main f979cbfbd, whose corpus differs, and vlbfix2's `floors_base` run never wrote a pins file.
