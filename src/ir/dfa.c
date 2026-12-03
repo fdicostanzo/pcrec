@@ -785,9 +785,13 @@ static size_t idtab_slot(const IdTab *t, const int *v, int len)
     for (;; i = (i + 1) & (t->tabcap - 1)) {
         int id = t->tab[i];
         if (id < 0) return i;
-        if (idtab_len(t, id) == len &&
-            (len == 0 || memcmp(idtab_at(t, id), v, (size_t)len * sizeof(int)) == 0))
-            return i;
+        if (idtab_len(t, id) != len) continue;
+        const int *e = idtab_at(t, id);
+        int j = 0;
+        while (j < len && e[j] == v[j]) j++;   /* short tuples: no memcmp call
+                                                 * (measured: the call was 2.5%
+                                                 * of `(?:\p{L}?)+`'s compile) */
+        if (j == len) return i;
     }
 }
 
@@ -935,8 +939,11 @@ static inline size_t memo_slot(const Memo *m, uint64_t k, uint32_t p)
  * finds a free one. The design lane's first prototype had exactly that bug and
  * it presented as a compile that ran forever at 17 nested nullable stars while
  * 16 finished instantly -- a cliff sharp enough to read as an algorithmic
- * explosion when it was a full hash table (note §7). */
-static void memo_grow(Memo *m)
+ * explosion when it was a full hash table (note §7).
+ *
+ * Cold and out of line, so `memo_add`'s hot path carries no call frame for
+ * it (r154 CHECKER-FREE-COST; measured with `memo_add` below). */
+static __attribute__((noinline, cold)) void memo_grow(Memo *m)
 {
     Memo nm = *m;
     nm.cap = m->cap ? m->cap * 2 : 256;
@@ -956,8 +963,14 @@ static void memo_grow(Memo *m)
 
 /* true if newly inserted, i.e. (state, ctx, payload) has not been expanded
  * in this closure. Allocated on first use: a pattern that never opens a loop
- * (353 of the corpus's 555, note §2a) never touches the walk's memo at all. */
-static inline bool memo_add(Memo *m, int s, int ctx, int pid)
+ * (353 of the corpus's 555, note §2a) never touches the walk's memo at all.
+ *
+ * NEVER inlined (r154 CHECKER-FREE-COST, measured in instructions against
+ * the two memos' base, lane u2c1): inlined into the walk it cost the
+ * checker-free closure's hot loop +2.5% on `(?:\w+\s){2}\w+` (register
+ * pressure on every step, memo or not); out of line with `memo_grow` cold
+ * both heavy rows sit within 0.5% of the two-memo base. */
+static __attribute__((noinline)) bool memo_add(Memo *m, int s, int ctx, int pid)
 {
     uint64_t k = ((uint64_t)(uint32_t)s << 32) | (uint32_t)ctx;
     if (m->cap == 0) memo_grow(m);
