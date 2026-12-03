@@ -11,5 +11,5 @@ SAB_DESC='the minimizer'\''s initial partition does not split on adist (graph_fo
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3784."
 SAB_REACH_POP="tests/core/product_check.c|a\+\?\(\?=a\?b\)|1"
 SAB_COUNT=1
-SAB_BEFORE='            pcrec_partition_refine_by(&p, members, m);'
-SAB_AFTER='            (void)m; /* SABOTAGE S3784: no adist split */'
+SAB_BEFORE='            if (v) { byv[2 * k] = v; byv[2 * k + 1] = i; k++; }'
+SAB_AFTER='            (void)v; /* SABOTAGE S3784: no adist split */'

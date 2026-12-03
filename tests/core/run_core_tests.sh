@@ -132,22 +132,38 @@ fi
 # match-here, the notempty retry, the marked walk) with libpcre2 over a
 # generated subject set, plus the width walk over the product NFA against the
 # ERASE NFA's. Exit 77 = libpcre2-8-0 absent: a loud SKIP, never a PASS.
-# Sabotage S3781-S3792 red here. See the check's header.
+# Sabotage S3781-S3792 and S3793-S3810 (r153) red here. See the check's header.
 # ---------------------------------------------------------------------------
+# The output is deterministic, so both counts are EXACT pins (r153
+# FLOOR-SLACK: a floor let lines turn into NOTEs silently). A NOTE is a line
+# with no positive subject, an unreached reverse (U2c/U2d's priming) or no
+# reverse machine (ENG_ATTEMPT's route): never a pass. Re-pin both with the
+# case list, in the same change.
+PRODUCT_CHECK_PASS=265
+PRODUCT_CHECK_NOTE=44
 BINX="$WORKDIR/product_check"
 if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl; then
     echo "core: FAILED TO BUILD product_check.c" >&2
     exit 1
 fi
 OUTX="$WORKDIR/product_check.out"
-"$BINX" 2>&1 | tee "$OUTX"
+# Held under `ulimit -v` (r153 lesson 1: an in-process growth family is
+# bounded by the process, never by the box): its decline row
+# (CHARGE-UNTESTED's pin) must refuse on K7's budget at ~350 MB, so a budget
+# charged but not tested ends here in an allocation failure, red. Not under
+# a sanitizer, whose shadow reservation a virtual-memory limit refuses.
+(
+    if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
+    exec "$BINX"
+) 2>&1 | tee "$OUTX"
 binx_rc="${PIPESTATUS[0]}"
 if [ "$binx_rc" -eq 77 ]; then
     echo "SKIP: product_check: libpcre2-8-0 absent (not a pass)"
-elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -ge 190 ]; then
-    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green"
+elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -eq "$PRODUCT_CHECK_PASS" ] &&
+     [ "$(grep -c '^NOTE' "$OUTX")" -eq "$PRODUCT_CHECK_NOTE" ]; then
+    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes (both pinned)"
 else
-    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (floor 190), $(grep -c '^FAIL' "$OUTX") failed — see above"
+    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), $(grep -c '^FAIL' "$OUTX") failed — see above"
 fi
 
 # ---------------------------------------------------------------------------

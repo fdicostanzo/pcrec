@@ -32,8 +32,22 @@
  *              checker) vs libpcre2 ANCHORED|NOTEMPTY_ATSTART;
  *   marked     the anchored machine rebuilt through `pcrec_nfa_mark_distances`
  *              (its N_CHK arm is zero-width), vs ANCHORED;
- *   width      `pcrec_width_walk` over the product NFA equals its value over
- *              the ERASE NFA (kset's frontier passes an N_CHK).
+ *   width      `pcrec_width_walk` over the plain product NFA (before
+ *              marking) equals its value over the ERASE NFA (kset's
+ *              frontier passes an N_CHK).
+ *
+ * Each position's accept is read in its POSITION view (END at n, EOL before
+ * a final newline) under the context atom of the byte the machine reads
+ * next, so mixed ctx-node + checker hosts are simulated; the reverse walk
+ * starts in the END view at e == n (its INIT boundary) and reads the EDGE
+ * ACCEPT at subject position 0 (graph_form.md §3.4, r153 REV-EDGE). A
+ * start-anchored host has no reverse machine (ENG_ATTEMPT's route), a NOTE.
+ *
+ * Every line prints its POSITIVE count (subjects libpcre2 matches); a line
+ * with none is a NOTE, never a pass (it is green for an always-reject
+ * machine, r153 ZERO-POSITIVE). A libpcre2 call that hits a limit is
+ * INCONCLUSIVE, skipped and counted, never "no match" (P2-ERRORS). The
+ * runner pins the PASS and NOTE counts exactly (FLOOR-SLACK).
  *
  * What it cannot see: priming (U2c), the RESOLVE twin (U2d), a subject
  * searched from a position other than 0, UTF-8 (a checker build refuses a
@@ -46,7 +60,7 @@
 #include "core/internal.h"
 #include "facts/facts_derive.h"
 
-static int pass_n, fail_n, skip_n;
+static int pass_n, fail_n, skip_n, note_n;
 
 /* ---- libpcre2, by dlsym ------------------------------------------------- */
 
@@ -79,12 +93,21 @@ static bool p2_open(void)
     return p2_compile && p2_md && p2_match && p2_ov && p2_code_free && p2_md_free;
 }
 
-/* libpcre2's (start, end) for `s` from 0 under `opts`, or (-1, -1). */
+/* libpcre2's (start, end) for `s` from 0 under `opts`: (-1, -1) for NO
+ * MATCH (rc == -1, PCRE2_ERROR_NOMATCH), and (-2, -2) for an INCONCLUSIVE
+ * call (any other negative rc: a match, depth or heap limit hit, r153
+ * P2-ERRORS), which is never a reference answer: the subject is skipped for
+ * every machine that reads it and counted on that machine's line. */
+enum { P2_NOMATCH = -1, P2_INCONCLUSIVE = -2 };
+
 static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
                    int *st, int *en)
 {
     int rc = p2_match(code, s, (size_t)n, 0, opts, md, NULL);
-    if (rc < 0) { *st = *en = -1; return; }
+    if (rc < 0) {
+        *st = *en = rc == P2_NOMATCH ? P2_NOMATCH : P2_INCONCLUSIVE;
+        return;
+    }
     size_t *ov = p2_ov(md);
     *st = (int)ov[0];
     *en = (int)ov[1];
@@ -92,53 +115,92 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
 
 /* ---- the families ------------------------------------------------------- */
 
-/* `plain`: a CHECKER-FREE control (no lookaround hosted as a checker), run
- * through the same simulation so a reading of a view that is wrong for
- * every machine (r153 REV-EDGE's `bc\z`) shows without a checker. */
-typedef struct { const char *pat, *alpha; bool plain; } Case;
+/* What a case is:
+ *   CK_PRODUCT  a checker-bearing pattern, every machine simulated;
+ *   CK_PLAIN    a CHECKER-FREE control (no lookaround hosted as a checker),
+ *               through the same simulation, so a reading of a view that is
+ *               wrong for every machine (r153 REV-EDGE's `bc\z`) shows;
+ *   CK_DECLINE  a growth family that must REFUSE cleanly on K7's element
+ *               budget (graph_form.md §3.11, r153 CHARGE-UNTESTED's pin):
+ *               PASS iff the compile refuses with K7's message. The runner
+ *               holds the process under `ulimit -v`, so a budget charged
+ *               but not tested ends in an allocation failure (another
+ *               message), never in a box-wide blow-up. */
+typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE } CaseKind;
+typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
-/* Every body here is longer than one character: a one-character body is
- * the `ctx-node` row's (an A_CTX, never an A_LOOK), which this check's
- * simulation (atom 0 only) does not model; `run_case` fails a case whose
- * machine came back multi-atom, so the list cannot drift into that row.
- * §3.4's bounded controls, §3.9/§3.10's witnesses and §3.11's families at
- * small sizes, each over the alphabet its bytes need. */
+/* Every lookaround a case means as a checker has a body longer than one
+ * character: a one-character body is the `ctx-node` row's (an A_CTX, never
+ * an A_LOOK), and the mixed rows below hold one ON PURPOSE (a class axis
+ * beside a checker). §3.4's bounded controls, §3.9/§3.10's witnesses,
+ * §3.11's families at small sizes and r153's added shapes, each over the
+ * alphabet its bytes need. */
 static const Case cases[] = {
-    { "a(?=bc)b?",                                  "abc", false },
-    { "(?:a(?=a{0,3}b))*",                          "ab", false },
-    { "(?:a(?=a{0,8}b))*",                          "ab", false },
-    { "x(?!ab)..",                                  "xab", false },
-    { "a+(?=a?b)",                                  "ab", false },
-    { "a+?(?=a?b)",                                 "ab", false },
-    { "a(?=b{1,3}c)|ab",                            "abc", false },
-    { "xa+(?=bc)|ya+(?=bb)",                        "xyabc", false },
-    { "(?:a|ab)(?!ab)",                             "ab", false },
-    { "a(?!bc)",                                    "abc", false },
-    { "a(?=[ab]{3}c)",                              "abc", false },
-    { "x(?=.{4})",                                  "xa", false },
-    { "bar(?=baz)",                                 "barz", false },
-    { "(?=ab)|a",                                   "ab", false },
-    { "(?<=ab)c",                                   "abc", false },
-    { "(?<!ab)c",                                   "abc", false },
-    { "(?<=foo)bar",                                "fobar", false },
-    { "(?<=a[ab]{3})x",                             "abx", false },
-    { "(?:ab(?<=ab)){3}",                           "ab", false },
-    { "(?<=[^a]{2})a|(?<=[^b]{2})b|(?<=[^c]{2})c|d", "abcd", false },
-    { "(?<=c|zca)a*",                               "zca", false },
-    { "(?<=ab?)b*",                                 "ab", false },
-    { "(?<!ab)b+",                                  "ab", false },
-    { "(?<=ba)d|ba[cd]",                            "abcd", false },
-    { "(?:(?<=ab)xy)??",                            "abxy", false },
-    { "(?<=bb)|(?<!ab)a",                           "ab", false },
-    { "(?<!ab)b(?!cb)",                             "abc", false },
-    { "(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c",        "abc", false },
-    { "(?<!ba)(?=ab)a(?<=ba)",                      "ab", false },
+    { "a(?=bc)b?",                                  "abc", CK_PRODUCT },
+    { "(?:a(?=a{0,3}b))*",                          "ab", CK_PRODUCT },
+    { "(?:a(?=a{0,8}b))*",                          "ab", CK_PRODUCT },
+    { "x(?!ab)..",                                  "xab", CK_PRODUCT },
+    { "a+(?=a?b)",                                  "ab", CK_PRODUCT },
+    { "a+?(?=a?b)",                                 "ab", CK_PRODUCT },
+    { "a(?=b{1,3}c)|ab",                            "abc", CK_PRODUCT },
+    { "xa+(?=bc)|ya+(?=bb)",                        "xyabc", CK_PRODUCT },
+    { "(?:a|ab)(?!ab)",                             "ab", CK_PRODUCT },
+    { "a(?!bc)",                                    "abc", CK_PRODUCT },
+    { "a(?=[ab]{3}c)",                              "abc", CK_PRODUCT },
+    { "x(?=.{4})",                                  "xa", CK_PRODUCT },
+    { "bar(?=baz)",                                 "barz", CK_PRODUCT },
+    { "(?=ab)|a",                                   "ab", CK_PRODUCT },
+    { "(?<=ab)c",                                   "abc", CK_PRODUCT },
+    { "(?<!ab)c",                                   "abc", CK_PRODUCT },
+    { "(?<=foo)bar",                                "fobar", CK_PRODUCT },
+    { "(?<=a[ab]{3})x",                             "abx", CK_PRODUCT },
+    { "(?:ab(?<=ab)){3}",                           "ab", CK_PRODUCT },
+    { "(?<=[^a]{2})a|(?<=[^b]{2})b|(?<=[^c]{2})c|d", "abcd", CK_PRODUCT },
+    { "(?<=c|zca)a*",                               "zca", CK_PRODUCT },
+    { "(?<=ab?)b*",                                 "ab", CK_PRODUCT },
+    { "(?<!ab)b+",                                  "ab", CK_PRODUCT },
+    { "(?<=ba)d|ba[cd]",                            "abcd", CK_PRODUCT },
+    { "(?:(?<=ab)xy)??",                            "abxy", CK_PRODUCT },
+    { "(?<=bb)|(?<!ab)a",                           "ab", CK_PRODUCT },
+    { "(?<!ab)b(?!cb)",                             "abc", CK_PRODUCT },
+    { "(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c",        "abc", CK_PRODUCT },
+    { "(?<!ba)(?=ab)a(?<=ba)",                      "ab", CK_PRODUCT },
     /* r153 REV-EDGE: a lookbehind in a `$`/`\z` host, where the reverse
      * INIT boundary (END view) and the termination (EDGE ACCEPT) are
      * opposite subject edges; and a checker-free reverse END read */
-    { "(?<!ab)c\\z",                                "abc", false },
-    { "ab(?<=ab)$",                                 "ab", false },
-    { "bc\\z",                                      "abc", true },
+    { "(?<!ab)c\\z",                                "abc", CK_PRODUCT },
+    { "ab(?<=ab)$",                                 "ab", CK_PRODUCT },
+    { "bc\\z",                                      "abc", CK_PLAIN },
+    /* r153 CHECK-SHAPES: mixed ctx-node + checker hosts (a one-character
+     * lookaround or `\b` stays an A_CTX beside a checker: a class axis) */
+    { "(?<=a)b(?=cd)",                              "abcd", CK_PRODUCT },
+    { "(?<=b )\\bc",                                "ab c", CK_PRODUCT },
+    { "x(?=a)(?!ab)",                               "xab",  CK_PRODUCT },
+    /* ... start-anchored hosts (ENG_ATTEMPT's route: no reverse machine) */
+    { "^a(?=bc)",                                   "abc",  CK_PRODUCT },
+    { "(?m)^a(?!bc)",                               "abc\n", CK_PRODUCT },
+    /* ... a caseless body, a newline alphabet, nullable bodies */
+    { "(?i)a(?=bc)",                                "aAbBc", CK_PRODUCT },
+    { "a(?=.b)",                                    "a\nb", CK_PRODUCT },
+    { "(?<=\\n.)a",                                 "a\nb", CK_PRODUCT },
+    { "a(?=b?c?)x?",                                "abcx", CK_PRODUCT },
+    { "(?<=b?)a",                                   "ab",   CK_PRODUCT },
+    /* r153 PAYCMP-UNPLANTED: `view_same`'s payload compare is reached on a
+     * SLOT collision (linear probing), not only a hash collision; these two
+     * go red with the compare planted to "equal" (V1, now S3795) */
+    { "(?:a(?=[ab]{4}c)|b(?=[ab]{3}a))+",           "abc",  CK_PRODUCT },
+    { "a(?=[ab]{6}c)",                              "abc",  CK_PRODUCT },
+    /* r153 CHARGE-UNTESTED: k = 26 optional lookaheads, 2^(upcoming
+     * checkers on one epsilon path) payloads in one closure; K7 binds at
+     * k ~ 16 (0.6 s, ~350 MB measured); before the one charge-and-test
+     * helper this family charged without testing and k = 26 reached 25 GB
+     * (r153 BOUND-1) */
+    { "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
+      "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
+      "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
+      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)"
+      "(?:(?=a{21}b)|)(?:(?=a{22}b)|)(?:(?=a{23}b)|)(?:(?=a{24}b)|)(?:(?=a{25}b)|)"
+      "(?:(?=a{26}b)|)a",                           "ab",   CK_DECLINE },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -237,11 +299,17 @@ static const char *const mname[M_N] = {
     "search", "search-unminimized", "reverse", "match-here", "retry", "marked"
 };
 
-typedef struct { long cases, bad; char first[160]; } Tally;
+/* One machine's line: subjects compared, wrong, POSITIVES (libpcre2 found a
+ * match: a line with none passes for an always-reject machine, r153
+ * ZERO-POSITIVE, so it is a NOTE and never counted) and inconclusive
+ * reference calls skipped (P2-ERRORS). */
+typedef struct { long cases, bad, pos, skip; char first[160]; } Tally;
 
 static void tally(Tally *t, bool ok, const char *subj, int got, int want)
 {
+    if (want == P2_INCONCLUSIVE) { t->skip++; return; }
     t->cases++;
+    if (want >= 0) t->pos++;
     if (ok) return;
     if (t->bad++ == 0)
         snprintf(t->first, sizeof t->first, "subject \"%s\": got %d, libpcre2 %d",
@@ -280,19 +348,24 @@ static void run_case(Ctx *cx, Ast *root)
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &fn, &ad, fn.anch_start);
     ne.notempty = true;
     pcrec_build_min_dfa(cx, &pcrec_bs_retry, &fn, &ne, fn.anch_start);
-    /* the marked walk over the unwrapped product (no tail: d stays 0) */
+    /* the marked walk over the unwrapped product (no tail: d stays 0); the
+     * width walk reads the PLAIN product NFA, before marking (r153
+     * WIDTH-INPUT: walking the marked one let a mark_distances defect
+     * read as a width failure) */
     pcrec_build_nfa(cx, root, &mn, false, false, &pcrec_nfa_lower_product);
+    long long pmin, pmax, emin, emax;
+    pcrec_width_walk(cx, &mn, &pmin, &pmax);
     int top = pcrec_nfa_mark_distances(cx, &mn, 0);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &mn, &md2, mn.anch_start);
-    /* reverse */
+    /* reverse: none on a start-anchored host, whose route (ENG_ATTEMPT,
+     * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, &rn, true, false, &pcrec_nfa_lower_product);
+    const bool has_rev = !pcrec_nfa_has_bot(&rn);
     bool rev_cons = false;
     for (int c = 0; c < rn.nchk; c++)
         rev_cons |= (ChkSide)rn.chks[c].side == CHK_CONSUMED;
-    pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &rn, &rd, rn.start);
+    if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &rn, &rd, rn.start);
     /* width: the product NFA's walk equals the ERASE NFA's */
-    long long pmin, pmax, emin, emax;
-    pcrec_width_walk(cx, &mn, &pmin, &pmax);
     pcrec_build_nfa(cx, root, &en, false, false, &pcrec_nfa_lower_erase);
     pcrec_width_walk(cx, &en, &emin, &emax);
 
@@ -343,34 +416,35 @@ static void run_case(Ctx *cx, Ast *root)
         tally(&t[M_RETRY], g == re, buf, g, re);
         g = fwd_end(&md2, md2.s0, s, n);
         tally(&t[M_MARKED], g == ae, buf, g, ae);
-        if (pe >= 0 && (!rev_cons || pe == n)) {
+        if (has_rev && pe >= 0 && ps >= 0 && (!rev_cons || pe == n)) {
             g = rev_start(&rd, s, n, pe);
             tally(&t[M_REVERSE], g == ps, buf, g, ps);
         }
     }
 
     for (int m = 0; m < M_N; m++) {
-        if (t[m].bad == 0 && t[m].cases > 0) {
-            printf("PASS: %-46s %-18s %ld subjects\n", k->pat, mname[m], t[m].cases);
+        if (t[m].bad == 0 && t[m].pos > 0) {
+            printf("PASS: %-46s %-18s %ld subjects, %ld positive, %ld skipped\n",
+                   k->pat, mname[m], t[m].cases, t[m].pos, t[m].skip);
             pass_n++;
-        } else if (t[m].cases == 0) {
-            printf("NOTE: %-46s %-18s not reached (reverse priming is U2c/U2d's)\n",
-                   k->pat, mname[m]);
+        } else if (t[m].bad == 0) {
+            printf("NOTE: %-46s %-18s %s\n", k->pat, mname[m],
+                   m == M_REVERSE && !has_rev
+                       ? "no reverse machine (a start anchor: ENG_ATTEMPT's route)"
+                   : t[m].cases == 0
+                       ? "not reached (reverse priming is U2c/U2d's)"
+                       : "no positive subject: green for an always-reject machine, not counted");
+            note_n++;
         } else {
             fprintf(stderr, "FAIL: %s %s: %ld of %ld wrong; first %s\n", k->pat,
                     mname[m], t[m].bad, t[m].cases, t[m].first);
             fail_n++;
         }
     }
-    if (fd.natoms != 1) {
-        fprintf(stderr, "FAIL: %s: a multi-atom machine (a ctx-node row): outside "
-                "this check's simulation\n", k->pat);
-        fail_n++;
-    }
-    if (built_chk == k->plain) {
+    if (built_chk == (k->kind == CK_PLAIN)) {
         fprintf(stderr, "FAIL: %s: %s\n", k->pat,
-                k->plain ? "a checker lowered in a checker-free control"
-                         : "no checker lowered");
+                k->kind == CK_PLAIN ? "a checker lowered in a checker-free control"
+                                    : "no checker lowered");
         fail_n++;
     }
     if (top != 0) { fprintf(stderr, "FAIL: %s: marked walk top %d\n", k->pat, top); fail_n++; }
@@ -383,7 +457,8 @@ static void run_case(Ctx *cx, Ast *root)
         printf("PASS: %-46s width walk %lld..%lld\n", k->pat, pmin, pmax);
     }
     printf("INFO: %-46s states search %d (unminimized %d) reverse %d "
-           "match-here %d retry %d\n", k->pat, fd.n, fr.n, rd.n, ad.n, ne.n);
+           "match-here %d retry %d atoms %d\n", k->pat, fd.n, fr.n, rd.n, ad.n,
+           ne.n, fd.natoms);
 
     free(fn.st); free(mn.st); free(en.st); free(rn.st);
     Dfa *ds[] = { &fd, &fr, &ad, &ne, &md2, &rd };
@@ -405,7 +480,9 @@ static Ast *hook(Ctx *cx, Ast *root)
 int main(int argc, char **argv)
 {
     Case one = { argc > 2 ? argv[1] : NULL, argc > 2 ? argv[2] : NULL,
-                 argc > 3 && strcmp(argv[3], "plain") == 0 };
+                 argc > 3 && strcmp(argv[3], "plain") == 0 ? CK_PLAIN
+                 : argc > 3 && strcmp(argv[3], "decline") == 0 ? CK_DECLINE
+                 : CK_PRODUCT };
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"
@@ -425,6 +502,20 @@ int main(int argc, char **argv)
         memset(&out, 0, sizeof out);
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
+        if (ci->kind == CK_DECLINE) {
+            bool k7 = rc != 0 && strstr(err.msg, "subset construction exceeds") &&
+                      strstr(err.msg, "state-set elements");
+            if (k7) {
+                printf("PASS: %.46s... declines on K7's budget\n", ci->pat);
+                pass_n++;
+            } else {
+                fprintf(stderr, "FAIL: %.46s...: %s\n", ci->pat,
+                        rc ? err.msg : "compiled: no budget refusal");
+                fail_n++;
+            }
+            if (rc == 0) pcrec_output_free(&out);
+            continue;
+        }
         if (rc != 0) {
             fprintf(stderr, "FAIL: %s: compile: %s\n", ci->pat, err.msg);
             fail_n++;
@@ -433,6 +524,7 @@ int main(int argc, char **argv)
         pcrec_output_free(&out);
         if (!hook_ran) { fprintf(stderr, "FAIL: %s: hook not run\n", ci->pat); fail_n++; }
     }
-    printf("product_check: %d passed, %d failed, %d skipped\n", pass_n, fail_n, skip_n);
+    printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
+           pass_n, fail_n, skip_n, note_n);
     return fail_n ? 1 : 0;
 }

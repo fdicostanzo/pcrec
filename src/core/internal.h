@@ -2596,7 +2596,7 @@ typedef enum {
     /* [UCP] U3 consume ONE CHARACTER, goto t1: an ASCII byte in `cls`, a
      * whole non-ASCII character whose code point is in `wiv`/`wn`, or (when
      * `bot`) one ill-formed byte, the ⊥ rule (ucp_design.md §3.5). Built only
-     * by an ISLAND machine's NFA (`pcrec_build_nfa_island`), whose every
+     * by an ISLAND machine's NFA (`NfaLower.island`), whose every
      * non-ASCII consumer is one of these and whose `N_CLASS` states are
      * ASCII-only; no byte-level NFA holds one. */
     N_WCHAR,
@@ -2631,6 +2631,40 @@ typedef enum {
     NFA_LOOK_ERASE,     /* a checker-hosted lookaround lowers to epsilon */
     NFA_LOOK_PRODUCT    /* ... to an `N_CHK` (the product, §3.1) */
 } NfaLook;
+
+/* [GRAPH-FORM] U2 THE BUILD's LOWERING RECORD (docs/design/graph_form.md
+ * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
+ * variant constructs lower in that build. Three members:
+ *
+ *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
+ *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
+ *    read off `\Z`'s definitions row (`pcrec_eol_tail`), with every byte it
+ *    consumes marked `NState.tail`; `ntails == 0` builds none (every site
+ *    but the rev-end marked builds'). Then the PAIR construction
+ *    (`pcrec_nfa_mark_distances`) gives each thread its distance.
+ *  - `look`: how a lookaround whose lowering row hosts it in the DFA as
+ *    CHECKER COMPONENTS lowers here: ERASE (an epsilon, a superset, today's
+ *    lowering and the one every OPTIONAL machine §3.10 declines builds) or
+ *    PRODUCT (an `N_CHK` over the build's checker list). Only a row whose
+ *    DFA host is the checker reads it (`pcrec_look_erased`); for every other
+ *    row the member changes nothing.
+ *  - `island` ([UCP] U3; r147/r153 ISLAND-VARIANT, the third variant as a
+ *    member, not a builder): an ISLAND build, every `A_WCLASS` one
+ *    `N_WCHAR` over its code points and every `A_CTX` whole (ucp_design.md
+ *    §3.1), so every DFA built from it is character-stepped.
+ *
+ * Each build site states its record (§3.1's build-site table); none is
+ * defaulted. ONE builder reads it (`pcrec_build_nfa`), and the build keeps
+ * a copy (`Nfa.lower`), so a later reader (the checker build's "the host's
+ * record minus `look`", graph_form.md §3.3) reads the record, never a
+ * constant. */
+typedef struct NfaLower {
+    const struct Ast *const *tails;
+    int                      ntails;
+    const struct Ast        *body;
+    NfaLook                  look;
+    bool                     island;
+} NfaLower;
 
 /* [GRAPH-FORM] U2b a CHECKER (graph_form.md §3.3): one lookaround body's
  * minimized DFA, CONSTRUCTION-LOCAL (arena-owned for the host build, never
@@ -2673,17 +2707,17 @@ typedef struct {
      * on an N_CLASS consumed by a LOWERED `$`/`\Z` tail, where each byte adds
      * one to the thread's mark distance; `dist` on an N_ACCEPT, the distance
      * the accept reports (the closure records bit `dist`). Both 0 on every
-     * machine built without the mark (`pcrec_build_nfa_marked`). */
+     * machine built without the mark (a record with no tails). */
     uint8_t tail;
     uint8_t dist;
     /* [GRAPH-FORM] U2 `mark`: an N_CLASS's case mark (`CaseMark`), lowered
      * from its class's AST mark (UNRECORDED until U8's writer, so zero on
-     * every machine today). `side`/`pol`/`chk`: an N_CHK's checker row
-     * (`ChkSide`, `ChkPol`, an index into the build's checker list); zero
-     * on every other kind. */
+     * every machine today). `chk`: an N_CHK's index into the build's
+     * checker list, the ONE home of its row: side and polarity are read
+     * from `Nfa.chks[chk]` (r153 SIDE-POL-TWO-HOMES: the node's own copies
+     * were written by one writer and read beside the entry's, unchecked);
+     * zero on every other kind. */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
-    uint8_t side;       /* a `ChkSide`, likewise cast */
-    uint8_t pol;        /* a `ChkPol`, likewise cast */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -2720,15 +2754,15 @@ typedef struct {
      * erasures a reader must keep in step with the lowering
      * (`pcrec_vm_prefilter_window`). Reset by each build. */
     unsigned erased;
-    /* [UCP] U3 built by `pcrec_build_nfa_island`: non-ASCII text is consumed
-     * only by `N_WCHAR` (whole characters) and context sets keep their
-     * non-ASCII members, so every DFA built from it is character-stepped.
-     * Reset by each build. */
-    bool island;
-    /* [GRAPH-FORM] U2 the `look` member of the build's lowering record
-     * (`NfaLower`), recorded by each build: a construction input the DFA
-     * memo keys (src/opt/dfamemo.c), as `erased` is a fact of the build. */
-    NfaLook look;
+    /* [GRAPH-FORM] r153 ISLAND-VARIANT the build's LOWERING RECORD
+     * (`NfaLower`), copied by each build: `lower.island` ([UCP] U3: non-ASCII
+     * text is consumed only by `N_WCHAR`, whole characters, and context sets
+     * keep their non-ASCII members, so every DFA built from it is
+     * character-stepped) and `lower.look` (a construction input the DFA memo
+     * keys, src/opt/dfamemo.c) are its members, read here; the checker build
+     * reads the whole record (graph_form.md §3.3). Its `tails`/`body` point
+     * into the attempt's AST. */
+    NfaLower lower;
     /* [GRAPH-FORM] U2 the build's CHECKER LIST length: the number of checker
      * entries it made (graph_form.md §3.1), the ONE definition. A checker's
      * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
@@ -8263,34 +8297,11 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
  * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
 const Ast *pcrec_start_anchor_of(const Ast *root);
-/* [GRAPH-FORM] U2 THE BUILD's LOWERING RECORD (docs/design/graph_form.md
- * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
- * variant constructs lower in that build. Two members:
- *
- *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
- *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
- *    read off `\Z`'s definitions row (`pcrec_eol_tail`), with every byte it
- *    consumes marked `NState.tail`; `ntails == 0` builds none (every site
- *    but `pcrec_build_nfa_marked`'s). Then the PAIR construction
- *    (`pcrec_nfa_mark_distances`) gives each thread its distance.
- *  - `look`: how a lookaround whose lowering row hosts it in the DFA as
- *    CHECKER COMPONENTS lowers here: ERASE (an epsilon, a superset, today's
- *    lowering and the one every OPTIONAL machine §3.10 declines builds) or
- *    PRODUCT (an `N_CHK` over the build's checker list). Only a row whose
- *    DFA host is the checker reads it (`pcrec_look_erased`); for every other
- *    row the member changes nothing.
- *
- * Each build site states its record (§3.1's build-site table); none is
- * defaulted. */
-typedef struct NfaLower {
-    const struct Ast *const *tails;
-    int                      ntails;
-    const struct Ast        *body;
-    NfaLook                  look;
-} NfaLower;
-/* The record of a build that lowers no end-mark tail, by its `look`. */
+/* The records of a build that lowers no end-mark tail: by its `look`, and
+ * the island build's (ERASE: 6.1's island row excludes the product). */
 extern const NfaLower pcrec_nfa_lower_erase;
 extern const NfaLower pcrec_nfa_lower_product;
+extern const NfaLower pcrec_nfa_lower_island;
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
                      bool reverse, bool collapse, const NfaLower *lower);
 /* The erase bit a build records for a node lowered by `row` under the
@@ -8315,12 +8326,6 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
     }
     return NFA_ERASED_LOOK;
 }
-void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const NfaLower *lower);
-/* [UCP] U3 the ISLAND build of `root` (`Nfa.island`): wide classes as
- * `N_WCHAR` character edges, context sets whole (src/ir/nfa.c). */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const NfaLower *lower);
 /* D164 B3 the thread distance as NFA state (endmark.md §R.1.2): rebuilds
  * `nfa` in place as its reachable pairs (state, d), d in 0..maxd, where a
  * `tail` byte steps d by one and each N_ACCEPT reports its pair's d

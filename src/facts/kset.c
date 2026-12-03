@@ -238,7 +238,7 @@ void pcrec_kset_walk(Ctx *cx, const Nfa *nfa, KsetWalk *o)
     /* [UCP] U3 an island NFA's character edges are not one byte each, so it
      * has no byte offsets to state: the walk says nothing (`nwalk == 0`). */
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n ||
-        nfa->island)
+        nfa->lower.island)
         return;
 
     Walk w;
@@ -428,7 +428,7 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
         return;
     /* [UCP] U3 an island NFA counts characters, not bytes: the only byte
      * bounds it proves are the trivial ones, [0, unbounded]. */
-    if (nfa->island) {
+    if (nfa->lower.island) {
         *bmin = 0;
         *bmax = PCREC_W_UNBOUNDED;
         return;
@@ -588,7 +588,7 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
     *wide = false;
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n)
         return PF_WHY_DEAD_START;
-    if (nfa->island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
+    if (nfa->lower.island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
     LandWalk L;
     memset(&L, 0, sizeof L);
     L.scls = e->start_cls;

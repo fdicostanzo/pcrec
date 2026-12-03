@@ -11,5 +11,5 @@ SAB_DESC='closure does not resolve pending obligations at the END view (a lookah
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3785."
 SAB_REACH_POP="tests/core/product_check.c|\(\?:a\|ab\)\(\?!ab\)|1"
 SAB_COUNT=1
-SAB_BEFORE='        if (pid != 0 && end_ok) pid = pay_end(sc->pr, pid);'
+SAB_BEFORE='        if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);'
 SAB_AFTER='        /* SABOTAGE S3785: no END resolution */'

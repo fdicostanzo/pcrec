@@ -278,14 +278,14 @@ static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
              * character's membership is its atom's, read off `iv`. */
             const PcrecCpRange *iv = NULL;
             int niv = 0;
-            if (nfa->island) {
+            if (nfa->lower.island) {
                 memset(bits + 16, 0, 16);
                 if (r == CTXROW_CTX) { iv = st->wiv; niv = st->wn; }
             }
             int k = 0;
             while (k < d->nctx &&
                    !ctx_same(&d->ctx[k], bits, iv, niv,
-                             nfa->island ? r : d->ctx[k].row)) k++;
+                             nfa->lower.island ? r : d->ctx[k].row)) k++;
             if (k == d->nctx) {
                 if (d->nctx == PCREC_MAX_CTX_SETS) {
                     ctx_decline(cx, d, "context sets", PCREC_MAX_CTX_SETS);
@@ -885,6 +885,86 @@ static bool pmemo_add(PMemo *m, int s, int ctx)
     return true;
 }
 
+/* [GRAPH-FORM] r153 CHARGE-UNTESTED THE ONE CHARGE of the subset budget:
+ * adds `n` elements to `cx->subset_elems` AND tests both element budgets
+ * there, in today's order (the auto route's PCREC_MAX_AUTO_DFA_ELEMS for a
+ * mandatory machine under `--engine=auto`, then K7's cap). The defect class
+ * it closes is "a budget charged at one site and tested at another": the
+ * product's payload, `gchk`, closure-buffer and memo growth were charged
+ * where they happen but tested only at `intern`, after a closure had run,
+ * so a k-optional-lookahead family allocated gigabytes before the refusal
+ * (§3.11's row). A MANDATORY machine refuses here, at once. An OPTIONAL
+ * machine over the cap gets `true` and the caller decides: `intern` marks
+ * the overflow and returns dead (today's shape); a mid-closure caller
+ * ignores it and `intern`'s next call takes the exit (an optional machine's
+ * mid-closure exit is a PLAN row, graph_form.md §3.11). */
+static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
+{
+    cx->subset_elems += n;
+    /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
+     * default) for BOTH the hard cap below and the new AUTO-only work
+     * budget right after it — the same shape the two ART-SIZE emit-byte
+     * caps use, generalized through cli/main.c's `raise_only_limits[]`. */
+    const long long max_subset_elems = cx->opt->max_subset_elems
+                                      ? (long long)cx->opt->max_subset_elems
+                                      : PCREC_MAX_SUBSET_ELEMS;
+    /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
+     * same site, a SMALLER threshold that applies ONLY to a MANDATORY
+     * machine (`!d->optional` — an optional machine's overflow already never
+     * refuses, so this budget can only ever cost it nothing) built under
+     * `--engine=auto` (`cx->opt->engine == PCREC_ENGINE_AUTO` — an explicit
+     * `--engine=dfa` request pays the full cap below in full: the caller
+     * asked for the DFA engine specifically and accepts its cost). Checked
+     * BEFORE the hard cap so an auto compile that is going to fall back to
+     * the VM anyway does so at the CHEAPER threshold rather than grinding on
+     * toward the more expensive one first. Default sized (docs/dev/lanes/
+     * n1budget_report.md) above every corpus/bench artifact's measured
+     * spend, so this is a fallback for construction the CURRENT corpus never
+     * reaches, not a lowered cap on what compiles today. */
+    if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
+        const long long max_auto_dfa_elems = cx->opt->max_auto_dfa_elems
+                                            ? (long long)cx->opt->max_auto_dfa_elems
+                                            : PCREC_MAX_AUTO_DFA_ELEMS;
+        if (cx->subset_elems > max_auto_dfa_elems) {
+            /* [SEL-1] Same recording shape as every other overflow site in
+             * this function: unconditional, read only by compile_driver's
+             * one-shot auto-mode retry (`forces_dfa_overflow`). */
+            cx->dfa_overflowed = true;
+            cx->dfa_overflow_is_budget = true;
+            snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
+                     "dfa overflowed: subset construction exceeds %lld "
+                     "elements (N1 auto budget)", max_auto_dfa_elems);
+            pcrec_build_trace_refused(cx);
+            pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
+                     "(%lld state-set elements; raise with "
+                     "--max-auto-dfa-elems, or use --engine=dfa for the "
+                     "full %lld-element cap)",
+                     max_auto_dfa_elems, max_subset_elems);
+        }
+    }
+    if (cx->subset_elems > max_subset_elems) {
+        /* [SEL-1] Same shape as the state-count site in `intern`: recorded
+         * unconditionally, read only by an auto-mode retry. */
+        cx->dfa_overflowed = true;
+        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
+                 "dfa overflowed: subset construction exceeds %lld "
+                 "state-set elements (K7)", max_subset_elems);
+        /* [ENG-ABS] Same one line as the state-count site, for the same
+         * reason and with the same placement. Note that `cx->subset_elems` is
+         * a per-COMPILE budget and is NOT rolled back by the optional build's
+         * caller: the memory really was spent, and K7's bound is a claim about
+         * what the construction spends. Building the MANDATORY machines FIRST
+         * is what keeps this from refusing a pattern that compiles today. */
+        if (d->optional) return true;
+        pcrec_build_trace_refused(cx);
+        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
+                 "construction exceeds %lld state-set elements; "
+                 "%s, or raise with --max-subset-elems)",
+                 max_subset_elems, dfa_way_out(d));
+    }
+    return false;
+}
+
 /* ---- [GRAPH-FORM] U2b the checker product's tables (graph_form.md §3.2) ----
  *
  * A checker-bearing build (`Nfa.nchk > 0`) widens a thread from an NFA state
@@ -942,6 +1022,7 @@ typedef struct {
 typedef struct {
     Ctx           *cx;
     const Nfa     *nfa;
+    const Dfa     *d;          /* the machine being built: its budgets' outcome */
     int            ncons;      /* consumed-side checkers: `gchk`'s width */
     int           *slot;       /* per checker: its `gchk` component, or -1 */
     bool           upcoming;   /* some checker is UPCOMING-side */
@@ -1056,7 +1137,7 @@ static int pay_intern(Prod *pr, const int *obl, int nobl, int dist)
     e->dist = dist;
     if (nobl) memcpy(pr->pool + pr->pooln, obl, (size_t)nobl * 2 * sizeof(int));
     pr->pooln = need;
-    pr->cx->subset_elems += 2 * nobl + 3;   /* obl, dist and the header */
+    (void)subset_charge(pr->cx, pr->d, 2LL * nobl + 3);   /* obl, dist, header */
     pr->ptab[i] = pr->npe;
     return pr->npe++;
 }
@@ -1175,7 +1256,7 @@ static int gchk_intern(Prod *pr, const int *v)
         pr->gtcap = ncap;
     }
     if (w) memcpy(pr->gt + (size_t)pr->ngt * (size_t)w, v, (size_t)w * sizeof(int));
-    pr->cx->subset_elems += w;
+    (void)subset_charge(pr->cx, pr->d, w);
     pr->gtab[i] = pr->ngt;
     return pr->ngt++;
 }
@@ -1200,12 +1281,13 @@ static int gchk_step(Prod *pr, int g, unsigned b)
 /* The product tables of checker-bearing `nfa` (NULL when it bears none),
  * with the empty payload as id 0 and the start tuple as `gchk` 0. Every
  * checker must already be built (the build site's job, src/opt/dfamemo.c). */
-static Prod *prod_open(Ctx *cx, const Nfa *nfa)
+static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
 {
     if (nfa->nchk == 0) return NULL;
     Prod *pr = pcrec_arena_alloc(&cx->arena, sizeof *pr);
     pr->cx = cx;
     pr->nfa = nfa;
+    pr->d = d;
     pr->slot = pcrec_arena_alloc(&cx->arena, (size_t)nfa->nchk * sizeof(int));
     for (int c = 0; c < nfa->nchk; c++) {
         DFA_INVARIANT(cx, nfa->chks[c].m != NULL,
@@ -1231,6 +1313,7 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa)
  * output dedup uses it with `ctx` = -1. Generation-stamped like `PMemo`. */
 typedef struct {
     Arena    *ar;
+    Prod     *pr;     /* r153 CHARGE-UNTESTED: its growth is charged */
     uint64_t *key;    /* (state << 32) | ctx */
     uint32_t *pid;
     uint32_t *gen;
@@ -1258,11 +1341,14 @@ static size_t tmemo_slot(const TMemo *m, uint64_t k, uint32_t p)
 }
 
 /* Doubles `m` (from 256), keeping this generation's keys (PMemo's reason:
- * a full open-addressed table never terminates a probe). */
+ * a full open-addressed table never terminates a probe). The new table's
+ * cells (a 2-word key, the payload id and the stamp per slot) are charged
+ * first (r153 CHARGE-UNTESTED: the doubling was the one uncharged growth). */
 static void tmemo_grow(TMemo *m)
 {
     TMemo nm = *m;
     nm.cap = m->cap ? m->cap * 2 : 256;
+    (void)subset_charge(m->pr->cx, m->pr->d, 4LL * (long long)nm.cap);
     nm.key = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint64_t));
     nm.pid = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
     nm.gen = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
@@ -1611,7 +1697,7 @@ static void clo_emit(Clo *cl, int s, int pid)
     }
     if (cl->nout == cl->cap) {
         int ncap = cl->cap * 2;
-        cl->cx->subset_elems += 2LL * cl->cap;   /* the grown list + column */
+        (void)subset_charge(cl->cx, cl->pr->d, 2LL * cl->cap);   /* list + column */
         cl->out = arena_regrow(&cl->cx->arena, cl->out, (size_t)cl->cap * sizeof(int),
                                (size_t)ncap * sizeof(int));
         cl->pay = arena_regrow(&cl->cx->arena, cl->pay, (size_t)cl->cap * sizeof(int),
@@ -1885,11 +1971,12 @@ static void clo_walk(Clo *cl, int s, int pid)
                               "a checker node (N_CHK) reached a closure with "
                               "no checker product (Nfa.nchk was not set)");
                 const int c = st->chk;
-                switch ((ChkSide)st->side) {
+                const PcrecChk *ce = &cl->nfa->chks[c];
+                switch ((ChkSide)ce->side) {
                 case CHK_CONSUMED: {
                     int q = gchk_get(cl->pr, cl->gchk, c);
                     bool acc = chk_state(cl->pr, c, q, false) == CK_ACCEPTING;
-                    if (acc == ((ChkPol)st->pol == CHK_HOLDS_OUT)) break;
+                    if (acc == ((ChkPol)ce->pol == CHK_HOLDS_OUT)) break;
                     s = st->t1;
                     continue;
                 }
@@ -2164,69 +2251,13 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
      * multiplying the charge would have widened the cap it never touched.
      * Zero extra on every machine with no class axis, where all three views
      * are one list. */
+    long long charge = 0;
     for (int u = 0; u < d->natoms; u++)
-        if (owner[u] == u) cx->subset_elems += up[u].pay ? 2LL * up[u].nlist
-                                                         : up[u].nlist;
-    /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
-     * default) for BOTH the hard cap below and the new AUTO-only work
-     * budget right after it — the same shape the two ART-SIZE emit-byte
-     * caps use, generalized through cli/main.c's `raise_only_limits[]`. */
-    const long long max_subset_elems = cx->opt->max_subset_elems
-                                      ? (long long)cx->opt->max_subset_elems
-                                      : PCREC_MAX_SUBSET_ELEMS;
-    /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
-     * same site, a SMALLER threshold that applies ONLY to a MANDATORY
-     * machine (`!d->optional` — an optional machine's overflow already never
-     * refuses, so this budget can only ever cost it nothing) built under
-     * `--engine=auto` (`cx->opt->engine == PCREC_ENGINE_AUTO` — an explicit
-     * `--engine=dfa` request pays the full cap below in full: the caller
-     * asked for the DFA engine specifically and accepts its cost). Checked
-     * BEFORE the hard cap so an auto compile that is going to fall back to
-     * the VM anyway does so at the CHEAPER threshold rather than grinding on
-     * toward the more expensive one first. Default sized (docs/dev/lanes/
-     * n1budget_report.md) above every corpus/bench artifact's measured
-     * spend, so this is a fallback for construction the CURRENT corpus never
-     * reaches, not a lowered cap on what compiles today. */
-    if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
-        const long long max_auto_dfa_elems = cx->opt->max_auto_dfa_elems
-                                            ? (long long)cx->opt->max_auto_dfa_elems
-                                            : PCREC_MAX_AUTO_DFA_ELEMS;
-        if (cx->subset_elems > max_auto_dfa_elems) {
-            /* [SEL-1] Same recording shape as every other overflow site in
-             * this function: unconditional, read only by compile_driver's
-             * one-shot auto-mode retry (`forces_dfa_overflow`). */
-            cx->dfa_overflowed = true;
-            cx->dfa_overflow_is_budget = true;
-            snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                     "dfa overflowed: subset construction exceeds %lld "
-                     "elements (N1 auto budget)", max_auto_dfa_elems);
-            pcrec_build_trace_refused(cx);
-            pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
-                     "(%lld state-set elements; raise with "
-                     "--max-auto-dfa-elems, or use --engine=dfa for the "
-                     "full %lld-element cap)",
-                     max_auto_dfa_elems, max_subset_elems);
-        }
-    }
-    if (cx->subset_elems > max_subset_elems) {
-        /* [SEL-1] Same shape as the state-count site above: recorded
-         * unconditionally, read only by an auto-mode retry. */
-        cx->dfa_overflowed = true;
-        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                 "dfa overflowed: subset construction exceeds %lld "
-                 "state-set elements (K7)", max_subset_elems);
-        /* [ENG-ABS] Same one line as the state-count site above, for the same
-         * reason and with the same placement. Note that `cx->subset_elems` is
-         * a per-COMPILE budget and is NOT rolled back by the optional build's
-         * caller: the memory really was spent, and K7's bound is a claim about
-         * what the construction spends. Building the MANDATORY machines FIRST
-         * is what keeps this from refusing a pattern that compiles today. */
-        if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
-        pcrec_build_trace_refused(cx);
-        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
-                 "construction exceeds %lld state-set elements; "
-                 "%s, or raise with --max-subset-elems)",
-                 max_subset_elems, dfa_way_out(d));
+        if (owner[u] == u) charge += up[u].pay ? 2LL * up[u].nlist
+                                               : up[u].nlist;
+    if (subset_charge(cx, d, charge)) {
+        d->overflowed = true;
+        return PCREC_DFA_DEAD;
     }
     if (d->n == d->cap) {
         int ncap = d->cap ? d->cap * 2 : 64;
@@ -2615,21 +2646,21 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * with where `pos` sits in the subject. All it wants is the second
          * family of START states below. */
         case N_GSTART: has_gst = true; break;
-        /* [GRAPH-FORM] U2 stage A: no build lowers a checker node yet, so
-         * one here is a skipped stage, LOUD at the build's entry, before
-         * `eps_cyclic` (whose N_CHK arm is an epsilon, the answer once the
-         * mechanism lands) or any closure (whose arm is loud too). */
         /* [GRAPH-FORM] U2b a checker node: its index must name the
          * build's list (the NCHK invariant, r147 NCHK-UNCHECKED, with the
-         * count below), and an UPCOMING one makes the `pos == n` view live:
-         * a pending lookahead resolves there as if its checker died (§3.4),
-         * which no other view can say. */
+         * count below), and a FORWARD build's UPCOMING one makes the
+         * `pos == n` view live: a pending lookahead resolves there as if its
+         * checker died (§3.4), which no other view can say. A reverse
+         * build's upcoming side is the left, resolved by the EDGE ACCEPT,
+         * not by a view (r153 REV-EDGE). */
         case N_CHK:
             nchk_nodes++;
             DFA_INVARIANT(cx, nfa->st[i].chk >= 0 && nfa->st[i].chk < nfa->nchk,
                           "a checker node (N_CHK) names no entry of its "
                           "build's checker list");
-            if ((ChkSide)nfa->st[i].side == CHK_UPCOMING) has_end = true;
+            if (!reverse &&
+                (ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_UPCOMING)
+                has_end = true;
             break;
         default: break;
         }
@@ -2639,7 +2670,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                   "(nchk != 0 iff some state is N_CHK)");
     /* §3.1's non-combinations, held where the machine is built: B3's tagged
      * accepts, the island's character steps (6.1's island row) */
-    DFA_INVARIANT(cx, nfa->nchk == 0 || (!d->tagged && !nfa->island),
+    DFA_INVARIANT(cx, nfa->nchk == 0 || (!d->tagged && !nfa->lower.island),
                   "a checker-bearing build that is also tagged or an island");
 
     /* [UCP] U2 THE CLASS AXIS: the context-set list (the contributor table
@@ -2652,7 +2683,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* [UCP] U3 T4 row 1 (ucp_design.md §0.1): an island NFA builds a
      * character-stepped machine — the fact is the NFA's, recorded by its
      * builder, so no caller can pair an island NFA with a byte machine. */
-    d->island = nfa->island;
+    d->island = nfa->lower.island;
     d->nchr = 0;
     d->niset = 0;
     int8_t *wsi = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->n ? nfa->n : 1));
@@ -2693,8 +2724,9 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     int *pre = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
     /* [GRAPH-FORM] U2b the product's tables, its payload columns and its
      * growable pre-set (NULL / unused on a checker-free build). */
-    sc.pr = prod_open(cx, nfa);
+    sc.pr = prod_open(cx, nfa, d);
     sc.tmemo.ar = sc.temit.ar = &cx->arena;
+    sc.tmemo.pr = sc.temit.pr = sc.pr;
     sc.vb = pcrec_arena_alloc(&cx->arena, (size_t)3 * d->natoms * sizeof(VBuf));
     for (int k = 0; k < 3 * d->natoms; k++) {
         sc.vb[k].list = scratch + (size_t)k * nfa->n;

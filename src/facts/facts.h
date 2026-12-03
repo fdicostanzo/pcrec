@@ -319,7 +319,7 @@ typedef struct {
 /* D164 B3 THE END MARK's TAILS (fact `end_mark`, E2 derived,
  * docs/design/endmark.md §1.1, §R.2): the path-final non-multiline `$`/`\Z`
  * nodes of the lowered tree (`tail[0..ntails)`, arena), which the NFA builder
- * lowers to the tail `T` under the mark when asked (`pcrec_build_nfa_marked`); and
+ * lowers to the tail `T` under the mark when asked (`NfaLower`'s tails); and
  * `complete`, true where lowering them leaves every match ending at `\z`
  * (every `eol` pin is a tail), the precondition of the one-walk `tagged`
  * form. Declined (empty: no tails) where the pin is not `eol`, or where the

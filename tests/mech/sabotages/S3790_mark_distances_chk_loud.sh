@@ -11,6 +11,6 @@ SAB_DESC='pcrec_nfa_mark_distances refuses an N_CHK again (stage A'\''s loud arm
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3790."
 SAB_REACH_POP="tests/core/product_check.c|pcrec_nfa_mark_distances\(cx, &mn, 0\)|1"
 SAB_COUNT=1
-SAB_BEFORE='         * at the record (`pcrec_build_nfa_marked`), not by this walk. */'
-SAB_AFTER='         * at the record (`pcrec_build_nfa_marked`), not by this walk. */
+SAB_BEFORE='         * record (`pcrec_build_nfa`'"'"'s tails test), not by this walk. */'
+SAB_AFTER='         * record (`pcrec_build_nfa`'"'"'s tails test), not by this walk. */
         if (o->k == N_CHK) return -1; /* SABOTAGE S3790 */'

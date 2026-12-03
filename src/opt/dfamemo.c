@@ -129,7 +129,7 @@ struct DfaMemoEnt {
 
 /* True iff two NFA states are the same state, field by field (a memcmp would
  * also compare the struct's padding, which nothing initializes). An N_CHK's
- * `chk`/`side`/`pol` are not compared, by construction: an NFA holding one
+ * `chk` is not compared, by construction: an NFA holding one
  * belongs to a build with a non-empty checker list, and such a build bypasses
  * this memo (graph_form.md §3.2 item 6), so no two compared states are one. */
 static bool nstate_same(const NState *a, const NState *b)
@@ -148,7 +148,7 @@ static bool entry_matches(const DfaMemoEnt *e, const Ctx *cx, const Nfa *nfa,
 {
     if (e->nn != nfa->n || e->root != root || e->maxstates != maxstates ||
         e->prune != prune || e->reverse != reverse || e->optional != optional ||
-        e->notempty != notempty || e->look != nfa->look ||
+        e->notempty != notempty || e->look != nfa->lower.look ||
         e->encoding != cx->opt->encoding || e->engine != cx->opt->engine ||
         e->max_subset_elems != cx->opt->max_subset_elems ||
         e->max_auto_dfa_elems != cx->opt->max_auto_dfa_elems ||
@@ -253,8 +253,8 @@ static bool checker_kind_ok(NKind k)
  * edge) or a start-gated encoding (the wrap's `gate` parameter, §3.1, lands
  * with the first utf8 checker) is an INTERNAL ERROR: no row admits it, so
  * reaching here with one is a skipped admission, never a pattern's fault. */
-static const PcrecChkMachine *checker_build(Ctx *cx, const PcrecChk *c,
-                                            bool reverse)
+static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
+                                            const PcrecChk *c, bool reverse)
 {
     Nfa *bn = &cx->job->chknfa;
     Dfa *bd = &cx->job->chkdfa;
@@ -263,7 +263,13 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const PcrecChk *c,
         pcrec_ctx_fail(cx, 0, "internal error: a checker build under a "
                        "start-gated encoding (the wrap's gate parameter is "
                        "not built yet)");
-    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &pcrec_nfa_lower_erase);
+    /* the HOST's record minus `look` (§3.3; r153 CHECKER-RECORD-CONST): a
+     * body's own lookarounds are refused below, and every other member (the
+     * island, a later `tags`) is the host build's, never a constant that
+     * would drop a new member silently */
+    NfaLower lo = host->lower;
+    lo.look = NFA_LOOK_ERASE;
+    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
     if (!ok)
@@ -328,7 +334,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * form, its trigger a measured rebuild cost on a retrying lever compile. */
     /* [GRAPH-FORM] U2b and a row whose `memo` column says so (the checker
      * builds, whose own NFA holds no `N_CHK`: r147 LATER-ROWS-FIT (ii)). */
-    DfaMemo *m = !site->memo || nfa->island || nfa->nchk ? NULL : cx->dfa_memo;
+    DfaMemo *m = !site->memo || nfa->lower.island || nfa->nchk ? NULL : cx->dfa_memo;
     for (const DfaMemoEnt *e = m ? m->head : NULL; e; e = e->next) {
         if (!entry_matches(e, cx, nfa, prune, reverse, maxstates, root, optional,
                            d->notempty))
@@ -344,9 +350,15 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     /* [GRAPH-FORM] U2b a checker-bearing build's checkers first, each its own
      * build (and trace line), before this build's charge is counted. The
      * site name is SAVED, not cleared: a checker build nests inside its
-     * host's call. */
+     * host's call. ONCE PER NFA ENTRY (r153 CHECKER-REBUILT): the search,
+     * match-here and retry machines are three hosts over one Nfa, and a
+     * checker is a function of its entry (body, side) and the Nfa's
+     * direction, which every host build over that Nfa shares, so the entry
+     * keeps its machine (nfa_chk writes it NULL at each NFA build) and is
+     * built and charged once, not once per host. */
     for (int i = 0; i < nfa->nchk; i++)
-        nfa->chks[i].m = checker_build(cx, &nfa->chks[i], reverse);
+        if (!nfa->chks[i].m)
+            nfa->chks[i].m = checker_build(cx, nfa, &nfa->chks[i], reverse);
     const long long before = cx->subset_elems;
     const char *outer = cx->build_site;
     cx->build_site = site->name;
@@ -379,7 +391,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     e->reverse = reverse;
     e->optional = optional;
     e->notempty = d->notempty;
-    e->look = nfa->look;
+    e->look = nfa->lower.look;
     e->encoding = cx->opt->encoding;
     e->engine = cx->opt->engine;
     e->max_subset_elems = cx->opt->max_subset_elems;
