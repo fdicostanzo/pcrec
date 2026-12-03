@@ -15371,3 +15371,15 @@ answers move under none. The manager's lean: (a) now, (b) and (c) parked with th
 a sub-namespace in one file", (b) the favourite. His words, verbatim: "namespace-construction: agree with lean but
 probably (b) later". Class: RULING (the lean: (a) now, stated as a piece; (b) and (c) parked); his preference for (b)
 when the trigger fires is a LEAN, recorded in the parked piece.
+
+### 2026-12-02 OWNER DISCUSSION — bare-name-conditions: his word "placement" (the group as labelled where it is set)
+tags: core/labels/paths/placed-part lib/builtin/pattern core/conditions/form
+His words, verbatim: "bare name-conditions. please provide a table of label contexts. when is it what using your
+leans. my read: a bare label is a placement now only in a condition left of :." and, after the manager's table (which
+used "placement" for the label's PATTERN put in place): "your understanding of "placement" is different than mine.
+placement to me is the group as labeled in the place it is set. your table reads it as the pattern". Class:
+DISCUSSION (vocabulary). The manager's reading: in his terms his read and the manager's table agree: left of `:` a bare
+label is the PLACEMENT (the group where it is set, its match); everywhere else a bare label is its PATTERN. Note for the
+next fold (a reading): the documents use "place"/"placed part" for putting a part's pattern in position
+(core/labels/paths/placed-part); his "placement" is the labelled group where it is set; the documents' wording should
+not use "placement" for the pattern sense.
