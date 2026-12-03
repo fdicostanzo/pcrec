@@ -2,7 +2,8 @@
 
 ## STATE AT HANDOFF
 
-STATE: delivered locally; validation gates OWED (queued, see GATES). Code commit ab32efa11 (+ this report). Rulings file empty at every re-read (no R-n applied).
+STATE: delivered; local validation done, gate verdicts pending (queued, see GATES). Code commit ab32efa11 (+ this report). Rulings file empty at every re-read (no R-n applied).
+OWED: none (the box batch and cloud runs below are dispatched, their verdicts go to their owners: the batch's to this lane's owner gfu2bfix3 key, the cloud runs' to main).
 Scope note: one slip, disclosed: a mistyped `make build/libpcrec.a` ran once in the MAIN tree (a failed `cd` in a subshell), rebuilding main's gitignored build/ at main's own HEAD; no tracked file changed. The mech matrix (run without `. scripts/tmpdir.sh`) also made its own scratch under /tmp for three plant rows.
 
 ## FIXES BY ID
