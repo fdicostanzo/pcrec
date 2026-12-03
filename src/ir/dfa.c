@@ -1254,7 +1254,10 @@ static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
     case RS_DISCHARGE: return n;
     case RS_DIE:       return -1;
     }
-    return -1;   /* unreachable: the switch is exhaustive */
+    /* Out of range (-Wswitch covers a missing case): fails loudly, since -1
+     * is the LEGAL "thread dies" answer (r158 RESOLVE-DEFAULT). */
+    pcrec_ctx_fail(pr->cx, 0, "internal error: a checker resolution cell "
+                   "outside RS_KEEP/RS_DISCHARGE/RS_DIE");
 }
 
 /* Does payload `pid` hold a pending obligation? (A thread reaching ACCEPT

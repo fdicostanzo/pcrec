@@ -148,5 +148,24 @@ else
         || bad "raise-only (shipped): refused for the wrong reason: $(cat "$WORK/shiplow.err")"
 fi
 
+# --- 7. THE OPEN-LOOP CONTEXTS ARE NOT CHARGED (review r158 CTX-CHARGE) -----
+# No budget has ever counted the closure's open-loop contexts; lane u2c1
+# charged them (3 cells each, (depth+1)^2 per nested loop) and that moved the
+# auto route's engine at the shipped budget's boundary
+# (`(?:(?:a*b*)*c?){1825}d`: DFA -> VM). The ruling keeps them uncharged; a
+# re-pricing is its own measured change with its own spec hunk. Witness: 32
+# nested `(?:...)*` around `a*`. Uncharged, the three mandatory machines spend
+# 3 + 2 + 2 elements, far under the reference's 2,000; with the contexts
+# charged the search machine alone spends 1,689 and the reverse 1,688, so the
+# lowered reference falls back to the VM (drilled, lane u2c1fix 2026-12-03).
+NEST="$(printf '(?:%.0s' $(seq 32))a*$(printf ')*%.0s' $(seq 32))b"
+if pcrec_run "$REF" -p rx --features all -o "$WORK/nest.c" --pattern "$NEST" 2>"$WORK/nest.err"; then
+    got="$(stamp ENGINE "$WORK/nest.c" | tr -d '"')"
+    [ "$got" = "dfa" ] && ok "32 nested loops stay on the DFA under the 2,000 budget: open-loop contexts are not charged to the subset budget" \
+                       || bad "32 nested loops fell back to \"$got\" under the 2,000 budget: the open-loop contexts are being charged (r158 CTX-CHARGE)"
+else
+    bad "32 nested loops REFUSED under the lowered reference: $(head -3 "$WORK/nest.err")"
+fi
+
 echo "checks passed: $pass  checks failed: $fail"
 [ "$fail" -eq 0 ]

@@ -8,8 +8,11 @@
 #
 # TWO EDITS, one defect: SAB_BEFORE replaces all three mid-closure calls
 # (SAB_COUNT=3 since lane u2c1's INTERN-FAMILY: the one IdTab charge hook
-# serves payload, gchk and lctx interning; memo_grow; clo_emit) with an
-# add-only macro; SAB_BEFORE2 defines it.
+# serves the charged tables, payload and gchk interning (lctx is uncharged,
+# r158 CTX-CHARGE); memo_grow; clo_emit) with an add-only macro;
+# SAB_BEFORE2 defines it, on subset_charge's PROTOTYPE, which precedes every
+# planted use (r158 S3797-UNBUILT: anchored on the definition, the macro
+# landed after two uses and the plant did not compile).
 SAB_ID="S3797-charge-untested"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
@@ -21,8 +24,8 @@ SAB_BEFORE='(void)subset_charge('
 SAB_AFTER='(void)SABOTAGE_S3797_ADD_ONLY('
 SAB_FILE2="src/ir/dfa.c"
 SAB_COUNT2=1
-SAB_BEFORE2='static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
+SAB_BEFORE2='static bool subset_charge(Ctx *cx, const Dfa *d, long long n);
 '
 SAB_AFTER2='#define SABOTAGE_S3797_ADD_ONLY(c, d, n) ((c)->subset_elems += (n))
-static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
+static bool subset_charge(Ctx *cx, const Dfa *d, long long n);
 '
