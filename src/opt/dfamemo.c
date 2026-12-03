@@ -57,25 +57,30 @@
 /* [GRAPH-FORM] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, graph_form.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)
  * joins with the mechanism that builds it. */
+/* The limit columns' rows (internal.h `PcrecBuildSite`), spelled once. */
+#define LIM_TABLE PCREC_LIMIT_ID(PCREC_MAX_DFA_STATES_TABLE)
+#define LIM_GOTO  PCREC_LIMIT_ID(PCREC_MAX_DFA_STATES_GOTO)
+#define LIM_ANCH  PCREC_LIMIT_ID(PCREC_ANCHORED_MAX_STATES)
+#define LIM_CELLS PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES)
 const PcrecBuildSite pcrec_bs_search =        /* compile.c, ENG_UNANCH */
-    { "search", BUILD_CAP_TABLE, true, false, false, NULL, true };
+    { "search", LIM_TABLE, LIM_CELLS, true, false, false, NULL, true };
 const PcrecBuildSite pcrec_bs_attempt =       /* compile.c, ENG_ATTEMPT */
-    { "attempt", BUILD_CAP_GOTO, true, false, false, NULL, true };
+    { "attempt", LIM_GOTO, LIM_CELLS, true, false, false, NULL, true };
 const PcrecBuildSite pcrec_bs_match_here =    /* build_anchored_dfa, Job.adfa */
-    { "match-here", BUILD_CAP_ANCHORED, true, false, true,
+    { "match-here", LIM_ANCH, LIM_CELLS, true, false, true,
       "the search-and-filter `_match` over the forward search", true };
 const PcrecBuildSite pcrec_bs_retry =         /* build_notempty_dfa, Job.nedfa */
-    { "retry", BUILD_CAP_TABLE, true, false, false, NULL, true };
+    { "retry", LIM_TABLE, LIM_CELLS, true, false, false, NULL, true };
 const PcrecBuildSite pcrec_bs_reverse =       /* compile.c, Job.rdfa */
-    { "reverse", BUILD_CAP_TABLE, false, true, false, NULL, true };
+    { "reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, true };
 const PcrecBuildSite pcrec_bs_revend_forward = /* revend_build_marked, Job.xdfa */
-    { "revend-forward", BUILD_CAP_TABLE, true, false, true, "today's machines (endmark.md §R.5)", true };
+    { "revend-forward", LIM_TABLE, LIM_CELLS, true, false, true, "today's machines (endmark.md §R.5)", true };
 const PcrecBuildSite pcrec_bs_revend_reverse = /* ... Job.xrdfa */
-    { "revend-reverse", BUILD_CAP_TABLE, false, true, true, "today's machines (endmark.md §R.5)", true };
+    { "revend-reverse", LIM_TABLE, LIM_CELLS, false, true, true, "today's machines (endmark.md §R.5)", true };
 const PcrecBuildSite pcrec_bs_revend_match_here = /* ... Job.xadfa */
-    { "revend-match-here", BUILD_CAP_ANCHORED, true, false, true, "today's machines (endmark.md §R.5)", true };
+    { "revend-match-here", LIM_ANCH, LIM_CELLS, true, false, true, "today's machines (endmark.md §R.5)", true };
 const PcrecBuildSite pcrec_bs_landmark =      /* lmwalk_build, Job.lmdfa */
-    { "landmark", BUILD_CAP_TABLE, false, true, true, "the POST row `machine`'s decline", true };
+    { "landmark", LIM_TABLE, LIM_CELLS, false, true, true, "the POST row `machine`'s decline", true };
 
 /* [GRAPH-FORM] U2b THE CHECKER BUILD (graph_form.md §3.1's `checker_build`
  * row, §3.3), one object per DIRECTION (r147 LATER-ROWS-FIT (i): a
@@ -85,28 +90,17 @@ const PcrecBuildSite pcrec_bs_landmark =      /* lmwalk_build, Job.lmdfa */
  * truncated machine), and OUTSIDE THE MEMO by its `memo` column (LATER-ROWS-
  * FIT (ii): its own NFA holds no `N_CHK`, so `nchk` cannot be the reason). */
 const PcrecBuildSite pcrec_bs_checker_forward =
-    { "checker-forward", BUILD_CAP_TABLE, false, false, false, NULL, false };
+    { "checker-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
 const PcrecBuildSite pcrec_bs_checker_reverse =
-    { "checker-reverse", BUILD_CAP_TABLE, false, true, false, NULL, false };
+    { "checker-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
 
-/* `pcrec_build_site_cap` (internal.h): the cap a row names, with the
- * raise-only per-compile override where the cap has one ([LIM-2] N1),
- * clamped rather than truncated: a caller who raised it past INT_MAX asked
- * for "as large as this parameter can express", not for wraparound. */
-int pcrec_build_site_cap(Ctx *cx, const PcrecBuildSite *site)
+/* A limit column's value as a build's `int` bound, clamped rather than
+ * truncated: a caller who raised it past INT_MAX asked for "as large as
+ * this parameter can express", not for wraparound. */
+static int build_limit(Ctx *cx, PcrecLimitId id)
 {
-    switch (site->cap) {
-    case BUILD_CAP_TABLE:    return PCREC_MAX_DFA_STATES_TABLE;
-    case BUILD_CAP_ANCHORED: return PCREC_ANCHORED_MAX_STATES;
-    case BUILD_CAP_GOTO: {
-        unsigned long long v = cx->opt->max_dfa_states_goto
-                              ? cx->opt->max_dfa_states_goto
-                              : (unsigned long long)PCREC_MAX_DFA_STATES_GOTO;
-        return v > (unsigned long long)INT_MAX ? INT_MAX : (int)v;
-    }
-    }
-    pcrec_ctx_fail(cx, 0, "internal error: build site `%s` names an unknown cap",
-                   site->name);
+    uint64_t v = pcrec_limit_value(cx, id);
+    return v > (uint64_t)INT_MAX ? INT_MAX : (int)v;
 }
 
 struct DfaMemoEnt {
@@ -114,7 +108,7 @@ struct DfaMemoEnt {
     /* the key */
     NState     *nst;             /* the NFA's states, copied */
     int         nn;
-    int         root, maxstates;
+    int         root, maxstates, maxcells;
     bool        prune, reverse, optional;
     bool        notempty;        /* the caller's Dfa.notempty input */
     NfaLook     look;            /* [GRAPH-FORM] U2 the build record's `look` */
@@ -143,10 +137,11 @@ static bool nstate_same(const NState *a, const NState *b)
 
 /* True iff entry `e` was built from exactly these inputs (see THE KEY). */
 static bool entry_matches(const DfaMemoEnt *e, const Ctx *cx, const Nfa *nfa,
-                          bool prune, bool reverse, int maxstates, int root,
-                          bool optional, bool notempty)
+                          bool prune, bool reverse, int maxstates, int maxcells,
+                          int root, bool optional, bool notempty)
 {
     if (e->nn != nfa->n || e->root != root || e->maxstates != maxstates ||
+        e->maxcells != maxcells ||
         e->prune != prune || e->reverse != reverse || e->optional != optional ||
         e->notempty != notempty || e->look != nfa->lower.look ||
         e->encoding != cx->opt->encoding || e->engine != cx->opt->engine ||
@@ -317,7 +312,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
 {
     const bool prune = site->prune, reverse = site->reverse,
                optional = site->optional;
-    const int maxstates = pcrec_build_site_cap(cx, site);
+    const int maxstates = build_limit(cx, site->cap);
+    const int maxcells = build_limit(cx, site->cells);
     /* r147 NEXT-PROSE: the one bit `optional` and `next` both state */
     if ((site->next != NULL) != optional)
         pcrec_ctx_fail(cx, 0, "internal error: build-site row '%s' has a "
@@ -342,8 +338,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * builds, whose own NFA holds no `N_CHK`: r147 LATER-ROWS-FIT (ii)). */
     DfaMemo *m = !site->memo || nfa->lower.island || nfa->nchk ? NULL : cx->dfa_memo;
     for (const DfaMemoEnt *e = m ? m->head : NULL; e; e = e->next) {
-        if (!entry_matches(e, cx, nfa, prune, reverse, maxstates, root, optional,
-                           d->notempty))
+        if (!entry_matches(e, cx, nfa, prune, reverse, maxstates, maxcells,
+                           root, optional, d->notempty))
             continue;
         DState *st = malloc((size_t)(e->d.n ? e->d.n : 1) * sizeof(DState));
         if (!st) pcrec_ctx_nomem(cx);
@@ -368,7 +364,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     const long long before = cx->subset_elems;
     const char *outer = cx->build_site;
     cx->build_site = site->name;
-    pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, root, optional);
+    pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
+                    optional);
     cx->build_site = outer;
     const int built_n = d->n;
     if (d->overflowed) {         /* not minimized, and not memoized */
@@ -393,6 +390,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     e->nn = nfa->n;
     e->root = root;
     e->maxstates = maxstates;
+    e->maxcells = maxcells;
     e->prune = prune;
     e->reverse = reverse;
     e->optional = optional;

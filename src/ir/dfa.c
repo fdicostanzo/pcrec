@@ -1005,11 +1005,10 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
     cx->subset_elems += n;
     /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
      * default) for BOTH the hard cap below and the new AUTO-only work
-     * budget right after it — the same shape the two ART-SIZE emit-byte
-     * caps use, generalized through cli/main.c's `raise_only_limits[]`. */
-    const long long max_subset_elems = cx->opt->max_subset_elems
-                                      ? (long long)cx->opt->max_subset_elems
-                                      : PCREC_MAX_SUBSET_ELEMS;
+     * budget right after it, read through the one limit accessor (r147
+     * CAP-NARROWED's general form). */
+    const long long max_subset_elems =
+        (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
     /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
      * same site, a SMALLER threshold that applies ONLY to a MANDATORY
      * machine (`!d->optional` — an optional machine's overflow already never
@@ -1024,9 +1023,8 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
      * spend, so this is a fallback for construction the CURRENT corpus never
      * reaches, not a lowered cap on what compiles today. */
     if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
-        const long long max_auto_dfa_elems = cx->opt->max_auto_dfa_elems
-                                            ? (long long)cx->opt->max_auto_dfa_elems
-                                            : PCREC_MAX_AUTO_DFA_ELEMS;
+        const long long max_auto_dfa_elems =
+            (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
         if (cx->subset_elems > max_auto_dfa_elems) {
             /* [SEL-1] Same recording shape as every other overflow site in
              * this function: unconditional, read only by compile_driver's
@@ -2684,7 +2682,7 @@ static const BuildKind build_kinds[] = {
  * `cx->subset_elems` all match. Reading any OTHER input here — another option
  * field, any `Ctx` state — must add it to that key in the same change. */
 void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                     int maxstates, int root, bool optional)
+                     int maxstates, int maxcells, int root, bool optional)
 {
     /* [ENG-ABS] `optional` is placed on the MACHINE before anything can
      * overflow, because `intern` is where it is read and `intern` is reachable
@@ -2781,8 +2779,8 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * table entries (gcc time is flat in data size), not state count alone */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
     d->maxstates = maxstates;
-    if (d->maxstates > PCREC_MAX_TABLE_ENTRIES / ncell)
-        d->maxstates = PCREC_MAX_TABLE_ENTRIES / ncell;
+    if (d->maxstates > maxcells / ncell)
+        d->maxstates = maxcells / ncell;
 
     /* Per-compile closure scratch: an automatic local, every buffer from this
      * compile's arena, nothing shared between compiles (see CloScratch).

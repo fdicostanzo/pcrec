@@ -520,7 +520,9 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
         memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
         job->xprio.prio_probe = true;
         pcrec_build_dfa(cx, &job->xnfa, &job->xprio, false, false,
-                        PCREC_MARK_PRIO_MAX_STATES, job->xnfa.anch_start, true);
+                        PCREC_MARK_PRIO_MAX_STATES,
+                        (int)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES)),
+                        job->xnfa.anch_start, true);
         cx->dfa_overflowed = saved_overflowed;
         memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
         unsigned seen = job->xprio.prio_seen;
@@ -3358,7 +3360,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    "selection's `island` row");
                 cx.job->engine = PCREC_ENG_ATTEMPT;
                 /* [LIM-2] N1: the cap is the GOTO row's, with the
-                 * raise-only per-compile override (`pcrec_build_site_cap`). */
+                 * raise-only per-compile override (`pcrec_limit_value`). */
                 pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
                 build_notempty_dfa(&cx);

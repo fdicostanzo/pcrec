@@ -2927,6 +2927,20 @@ static inline bool pcrec_never_by_row(Ctx *cx, KindNever n, bool any, bool every
     enum { name = (value) };
 #include "core/limits.def"
 #undef PCREC_LIMIT_INTERNAL_H
+
+/* [GRAPH-FORM] r147 CAP-NARROWED's general form: EVERY limits.def row's ID,
+ * so a table naming a limit names its row (`PCREC_LIMIT_ID(PCREC_MAX_...)`)
+ * rather than a narrowed copy of it, and reads it through ONE accessor,
+ * `pcrec_limit_value` (src/core/limits.c). Generated from the full row
+ * macro, so a new row has an ID with no edit here. */
+#define PCREC_LIMIT(name, value, unit, kind, override, anchor, desc, home) \
+    PCREC_LIMID_##name,
+typedef enum {
+#include "core/limits.def"
+    PCREC_LIMID_N_
+} PcrecLimitId;
+#undef PCREC_LIMIT
+#define PCREC_LIMIT_ID(name) PCREC_LIMID_##name
 /* MEASURED (make strict): gcc's enum-widening extension picks an UNSIGNED
  * underlying type for PCREC_MINW_MAX's enumerator (1LL << 40 exceeds
  * UINT_MAX, and gcc's "smallest sufficient type" rule prefers unsigned for
@@ -8448,7 +8462,7 @@ bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT 
  * what makes the anchored MATCH-HERE machine a parameter of this function and
  * not a copy of it. `optional` is documented on `Dfa.optional`. */
 void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
-                     bool prune, bool reverse, int maxstates,
+                     bool prune, bool reverse, int maxstates, int maxcells,
                      int root, bool optional);
 
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
@@ -8542,14 +8556,13 @@ typedef struct DfaMemo {
  * is checked at `pcrec_build_min_dfa`'s entry.
  * A new machine role adds an object here, never a hand argument at its call
  * site. Each object is named; no reader takes a position. */
-typedef enum {
-    BUILD_CAP_TABLE,     /* PCREC_MAX_DFA_STATES_TABLE (a table machine) */
-    BUILD_CAP_ANCHORED,  /* PCREC_ANCHORED_MAX_STATES (the match-here form) */
-    BUILD_CAP_GOTO       /* PCREC_MAX_DFA_STATES_GOTO, raise-only per compile */
-} PcrecBuildCap;
 typedef struct {
     const char   *name;      /* the site, as `PCREC_DFA_BUILD_TRACE` names it */
-    PcrecBuildCap cap;
+    /* the LIMIT COLUMNS (r147 CAP-NARROWED, graph_form.md's LATER-ROWS-FIT
+     * (iii)): each names a limits.def row by ID, read through
+     * `pcrec_limit_value` (its raise-only override included) */
+    PcrecLimitId  cap;       /* the build's states */
+    PcrecLimitId  cells;     /* its states x classes (table entries) */
     bool          prune, reverse, optional;
     const char   *next;      /* an optional machine's decline, as prose (unread) */
     bool          memo;      /* may the machine memo store and restore it */
@@ -8558,8 +8571,11 @@ extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
     pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
     pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark,
     pcrec_bs_checker_forward, pcrec_bs_checker_reverse;
-/* The state cap `site` charges its build to, this compile's override read. */
-int pcrec_build_site_cap(Ctx *cx, const PcrecBuildSite *site);
+/* The value of limits.def row `id` for this compile: its built-in value, or
+ * the compile's raise-only override where the row has one (`pcrec_options`'
+ * field, 0 = the built-in). A row read by ID is declared in src/core/
+ * limits.c's reader table; reading an undeclared one is an internal error. */
+uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id);
 /* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
  * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
  * before the exit (an after-call hook never runs). */
