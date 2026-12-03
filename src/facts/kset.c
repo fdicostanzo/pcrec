@@ -150,6 +150,9 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
          * because the absent `default:` above requires every kind to be
          * classified, and an unreachable kind still has a right answer. */
         case N_CSTART:
+        /* [GRAPH-FORM] U2 a checker row is an assertion too, and passing it
+         * is this file's sound direction (a wider frontier skips less). */
+        case N_CHK:
             w->asrt = true;
             if (pass) wpush(w, st->t1);
             else      w->defer[(*ndefer)++] = st->t1;
@@ -185,6 +188,14 @@ static void wclose(Walk *w, const int *seeds, int nseeds)
  * no generation) and closes it over the pattern's own anchored start. */
 static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
 {
+    /* [GRAPH-FORM] U2 stage A: no build lowers an N_CHK yet (the product
+     * row is not admitted), so a walk meeting one is a skipped stage, LOUD
+     * here at entry; wdrain's N_CHK arm (passed as an assertion, this
+     * file's sound direction) is the classification -Wswitch requires and
+     * the answer once the row lands, behind this check until then. */
+    if (nfa->nchk)
+        pcrec_ctx_fail(cx, 0, "internal error: a frontier walk met a checker "
+                       "node (N_CHK) before the checker mechanism landed");
     w->nfa = nfa;
     w->gen = 0;
     w->seen  = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n);

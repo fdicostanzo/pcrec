@@ -33,4 +33,5 @@ AST -> priority Thompson NFA (nfa.c) -> DFA via priority subset construction (df
 `docs/design/locate_finish.md`, `engine_m4.md`, `ucp_design.md` §2.4, `assertions_design.md`, `lookaround_design.md`, `subroutines_design.md`, `k18_memo_design.md`, `ctx_span.md` (DD-11.5), `anchored_match_unwrapped.md`, `utf8_design.md`; decisions D3, D7, D9, D10, D31.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__ir.md
+- [GRAPH-FORM] U2 stage A: every NFA build takes its LOWERING RECORD (`NfaLower`: end-mark tails + `look` ERASE/PRODUCT, graph_form.md §3.1), recorded as `Nfa.look`; `N_CHK` (checker row, appended last to NKind) has an arm at every reader, LOUD until the mechanism lands (dfa.c build entry and closure, kset `wstart`, `pcrec_nfa_mark_distances`); `NState.mark` is an N_CLASS's `CaseMark`, UNRECORDED until U8.
 - **dfa.c notempty root** ([FINDALL-NEXT] I0): `Dfa.notempty` builds start states without accepting threads; detail in NOTES.md.

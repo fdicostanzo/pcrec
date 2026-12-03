@@ -253,6 +253,7 @@ static void ctx_decline(Ctx *cx, Dfa *d, const char *what, int limit)
     snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
              "dfa overflowed: >%d %s", limit, what);
     if (d->optional) { d->overflowed = true; return; }
+    pcrec_build_trace_refused(cx);
     pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %d "
                    "%s on one machine; %s)", limit, what, dfa_way_out(d));
 }
@@ -946,7 +947,10 @@ static int eps_edge(const NState *st, int i)
     case N_EOL:
     case N_CTX:
     case N_GSTART:
-    case N_CSTART:  return i == 0 ? st->t1 : -2;
+    case N_CSTART:
+    /* [GRAPH-FORM] U2 a checker row consumes nothing: an epsilon here, and
+     * counted passable like every assertion (the over-approximation above). */
+    case N_CHK:     return i == 0 ? st->t1 : -2;
     }
     return -2;
 }
@@ -1324,6 +1328,17 @@ static void clo_walk(Clo *cl, int s)
                 if (!cl->end_ok && ctx_bit(cl->right, cl->ns_bit)) break;
                 s = st->t1;
                 continue;
+            /* [GRAPH-FORM] U2 a checker row (graph_form.md §3.4's N_CHK
+             * table). No build reaches this closure with one yet: an N_CHK
+             * is lowered only for a row hosted as checker components under
+             * a PRODUCT record, and no such row is admitted until the
+             * closure's payload and the checker builder land. Loud, never a
+             * silent pass (which would erase the condition: a superset). */
+            case N_CHK:
+                DFA_INVARIANT(cl->cx, false,
+                              "a checker node (N_CHK) reached a DFA closure "
+                              "with no checker mechanism");
+                break;
             }
             break;   /* the path ends here */
         }
@@ -1500,6 +1515,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
          * `Ctx.dfa_overflowed` does not mean what it says here; it saves and
          * restores that record around the build (src/core/compile.c). */
         if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
+        pcrec_build_trace_refused(cx);
         pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%d states; "
                  "%s)", d->maxstates, dfa_way_out(d));
     }
@@ -1558,6 +1574,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
             snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
                      "dfa overflowed: subset construction exceeds %lld "
                      "elements (N1 auto budget)", max_auto_dfa_elems);
+            pcrec_build_trace_refused(cx);
             pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
                      "(%lld state-set elements; raise with "
                      "--max-auto-dfa-elems, or use --engine=dfa for the "
@@ -1579,6 +1596,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
          * what the construction spends. Building the MANDATORY machines FIRST
          * is what keeps this from refusing a pattern that compiles today. */
         if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
+        pcrec_build_trace_refused(cx);
         pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
                  "construction exceeds %lld state-set elements; "
                  "%s, or raise with --max-subset-elems)",
@@ -1883,6 +1901,14 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * with where `pos` sits in the subject. All it wants is the second
          * family of START states below. */
         case N_GSTART: has_gst = true; break;
+        /* [GRAPH-FORM] U2 stage A: no build lowers a checker node yet, so
+         * one here is a skipped stage, LOUD at the build's entry, before
+         * `eps_cyclic` (whose N_CHK arm is an epsilon, the answer once the
+         * mechanism lands) or any closure (whose arm is loud too). */
+        case N_CHK:
+            DFA_INVARIANT(cx, false, "a DFA build met a checker node (N_CHK) "
+                          "before the checker mechanism landed");
+            break;
         default: break;
         }
     }

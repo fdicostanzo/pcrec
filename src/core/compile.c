@@ -402,9 +402,8 @@ static void build_anchored_dfa(Ctx *cx)
      * the `cover` route's exact stretch (docs/design/cover_cap.md §3.1).
      * tests/codegen/run_anchored_match.sh lowers it to drive the overflow
      * arm. */
-    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->adfa, true, false,
-                        PCREC_ANCHORED_MAX_STATES,
-                        cx->job->nfa.anch_start, true);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,
+                        cx->job->nfa.anch_start);
 
     cx->dfa_overflowed = saved_overflowed;
     memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
@@ -439,8 +438,8 @@ static void build_notempty_dfa(Ctx *cx)
 {
     if (!(pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA)) return;
     cx->job->nedfa.notempty = true;
-    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->nedfa, true, false,
-                        PCREC_MAX_DFA_STATES_TABLE, cx->job->nfa.anch_start, false);
+    pcrec_build_min_dfa(cx, &pcrec_bs_retry, &cx->job->nfa, &cx->job->nedfa,
+                        cx->job->nfa.anch_start);
     /* [UCP] U3 no scan edge on an island machine (hazard H2) */
     if (!cx->job->nedfa.island)
         pcrec_scanedge_dfa(cx, &cx->job->nedfa,
@@ -453,13 +452,13 @@ static void build_notempty_dfa(Ctx *cx)
  * caller then keeps today's machines (§R.5, a decline, never a refusal). The
  * overflow RECORD is saved and restored, `build_anchored_dfa`'s rule: only
  * this optional machine overflowed, not the DFA engine. */
-static bool revend_build_one(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                             int cap, int root, bool forward)
+static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
+                             Dfa *d, int root, bool forward)
 {
     bool saved_overflowed = cx->dfa_overflowed;
     char saved_why[sizeof cx->dfa_overflow_why];
     memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
-    pcrec_build_min_dfa(cx, nfa, d, prune, reverse, cap, root, true);
+    pcrec_build_min_dfa(cx, site, nfa, d, root);
     cx->dfa_overflowed = saved_overflowed;
     memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
     if (d->overflowed) return false;
@@ -481,7 +480,9 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
 {
     Job *job = cx->job;
     long long subset_before = cx->subset_elems;
-    EolLower lo = { em->tail, em->ntails, em->body };
+    /* graph_form.md §3.1: the rev-end marked machines are OPTIONAL and
+     * declined for a product lookaround (`resolves`, §3.10), so ERASE. */
+    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE };
     int ld;
 
     job->revend_built = true;
@@ -492,13 +493,13 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     pcrec_nfa_wrap_unanchored(cx, &job->xnfa);
     pcrec_build_nfa_marked(cx, root, &job->xrnfa, true, &lo);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
-    if (!revend_build_one(cx, &job->xnfa, &job->xdfa, true, false,
-                          PCREC_MAX_DFA_STATES_TABLE, job->xnfa.start, true)) goto out;
-    if (!revend_build_one(cx, &job->xrnfa, &job->xrdfa, false, true,
-                          PCREC_MAX_DFA_STATES_TABLE, job->xrnfa.start, false)) goto out;
+    if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
+                          job->xnfa.start, true)) goto out;
+    if (!revend_build_one(cx, &pcrec_bs_revend_reverse, &job->xrnfa, &job->xrdfa,
+                          job->xrnfa.start, false)) goto out;
     if (job->anchored_ok &&
-        !revend_build_one(cx, &job->xnfa, &job->xadfa, true, false,
-                          PCREC_ANCHORED_MAX_STATES, job->xnfa.anch_start, true)) goto out;
+        !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
+                          job->xnfa.anch_start, true)) goto out;
     job->revend_fit = true;
     job->revend_tie = false;
     for (int s = 0; s < job->xrdfa.n && !job->revend_tie; s++)
@@ -552,10 +553,12 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     long long subset_before = cx->subset_elems;
     job->lm_built = false;
     if (!pcrec_lmwalk_admits(cx, root)) return;
-    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false);
+    /* graph_form.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
+    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
+                    &pcrec_nfa_lower_erase);
     if (job->lmnfa.erased == 0 &&
-        revend_build_one(cx, &job->lmnfa, &job->lmdfa, false, true,
-                         PCREC_MAX_DFA_STATES_TABLE, job->lmnfa.start, false))
+        revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
+                         job->lmnfa.start, false))
         job->lm_built = true;
     cx->subset_elems = subset_before;
 }
@@ -3098,8 +3101,19 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            if (island) pcrec_build_nfa_island(&cx, root, &cx.job->nfa, false);
-            else        pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false);
+            /* [GRAPH-FORM] U2 the exact pair's lowering record (graph_form.md
+             * §3.1's build-site table): PRODUCT where the DFA is the engine
+             * (the search, and the match-here and retry machines built over
+             * the same NFA), ERASE where the pair is a VM artifact's
+             * prefilter (a superset, today's). The island builds keep
+             * today's lowering: 6.1's island row excludes the product. */
+            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+                                       ? &pcrec_nfa_lower_product
+                                       : &pcrec_nfa_lower_erase;
+            if (island) pcrec_build_nfa_island(&cx, root, &cx.job->nfa, false,
+                                               &pcrec_nfa_lower_erase);
+            else        pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                        exact_lo);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
              * sits HERE, between the exact build and everything downstream,
@@ -3217,7 +3231,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 (const char *const[]){ "exact", "no-rep", "nullable", "forced",
                                        "sel1", "sizecap" }[cx.job->fit.prefilter_lang_why]);
             if (collapse)
-                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, true);
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, true,
+                                &pcrec_nfa_lower_erase);
             cx.job->fit.prefilter_collapsed = collapse;
             if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
@@ -3227,14 +3242,15 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
                  * seals it. The first E3 ask is scanedge's, just below. */
                 pcrec_facts_seal_e3(&cx);
-                if (island) pcrec_build_nfa_island(&cx, root, &cx.job->rnfa, true);
-                else        pcrec_build_nfa(&cx, root, &cx.job->rnfa, true, collapse);
-                pcrec_build_min_dfa(&cx, &cx.job->nfa, &cx.job->dfa, true,
-                                    false, PCREC_MAX_DFA_STATES_TABLE,
-                                    cx.job->nfa.start, false);
-                pcrec_build_min_dfa(&cx, &cx.job->rnfa, &cx.job->rdfa, false,
-                                    true, PCREC_MAX_DFA_STATES_TABLE,
-                                    cx.job->rnfa.start, false);
+                if (island) pcrec_build_nfa_island(&cx, root, &cx.job->rnfa, true,
+                                                   &pcrec_nfa_lower_erase);
+                else        pcrec_build_nfa(&cx, root, &cx.job->rnfa, true, collapse,
+                                            collapse ? &pcrec_nfa_lower_erase
+                                                     : exact_lo);
+                pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
+                pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
+                                    &cx.job->rdfa, cx.job->rnfa.start);
                 /* [OPT-5] The scan edge is a property of the FINAL transition
                  * table, so it runs after minimization on each machine and
                  * before anything reads one. The reverse pass gets it on the
@@ -3287,19 +3303,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    "reached the character-stepped DFA past "
                                    "selection's `island` row");
                 cx.job->engine = PCREC_ENG_ATTEMPT;
-                /* [LIM-2] N1: raise-only per-compile override (0 = the
-                 * built-in default). `pcrec_build_dfa`'s `maxstates` is an
-                 * `int`; clamped rather than truncated, since a caller who
-                 * raised the cap past INT_MAX asked for "as large as this
-                 * parameter can express", not for wraparound. */
-                {
-                    unsigned long long v = defo.max_dfa_states_goto
-                                          ? defo.max_dfa_states_goto
-                                          : (unsigned long long)PCREC_MAX_DFA_STATES_GOTO;
-                    int mg = v > (unsigned long long)INT_MAX ? INT_MAX : (int)v;
-                    pcrec_build_min_dfa(&cx, &cx.job->nfa, &cx.job->dfa, true,
-                                        false, mg, cx.job->nfa.start, false);
-                }
+                /* [LIM-2] N1: the cap is the GOTO row's, with the
+                 * raise-only per-compile override (`pcrec_build_site_cap`). */
+                pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
                 build_notempty_dfa(&cx);
                 /* [OPT-5] NOT run on ENG_ATTEMPT's machine, and the reason is
                  * [OPT-3]'s own for exempting that engine one row earlier:
