@@ -15393,3 +15393,12 @@ label?); F8 readings (a bare label nested in a placed group is its pattern, not 
 recursion, under construction); F9 doc + plan; F10: the manager's reading (3) of "bare labels are effectively subroutine
 calls" ("the placed copy sets no labels") is WITHDRAWN: it contradicts the ruled placed-part ("The labels inside a placed
 part come with it, behind its gate"); a bare label is the one-step path (a reading, told); F11/F12 plan.
+
+### 2026-12-02 OWNER RULING — bare-name-conditions: agree with the table
+tags: core/conditions/form lib/builtin/pattern core/labels/flow
+His words, verbatim: "bare name conditions: agree with your table. please provide an example that illustrates the
+difference between (x: ...) and ($x: ...)". Class: RULING, as the corrected table (his vocabulary): left of `:` a bare
+label is the PLACEMENT (the group where it is set; its text is tested), a binding-only name there an error, a name both
+the placement, the own name inside `[x = …]` its own placement (as the condition written outside); on the value side a
+label-only bare name is its PATTERN, a binding its value, both an error, the own name recursion (under construction).
+The example asked for: answered by the manager in the conversation (the next fold may print it).
