@@ -1,6 +1,7 @@
 # predproc report
 
 ## STATE AT HANDOFF
+OWED: none
 Complete. Rulings file `predproc_rulings.md` was empty at start and at the end. No box suites run, nothing owed.
 
 ## SKILL EDITS
@@ -23,5 +24,5 @@ Verified: `--owner main`, `--owner kit` and `--owner pred` all rc 0. Main's outp
 
 ## CHECKS
 - `make -s test-plan-lint`: PASS (2 checks, 0 failed).
-- `scripts/check_claudemd_size.sh --all`: see handback line.
+- `scripts/check_claudemd_size.sh --all`: 483 files within limits.
 - `bash -n scripts/gestalt`: ok.
