@@ -1729,3 +1729,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 - 2026-12-03 binding-names-own-group: error recorded (5e6791d8d); sent to predfold1203b as R-1 (rulings file). Question queue empty.
 - 2026-12-03 10:14 predfold1203b accepted (model 9/0 re-run; lints green), merged fe46abdd4 (ff), stopped. Review number asked of main for crit-predfold1203b.
 - 2026-12-03 10:15 r157 from main; coordinator crit-predfold1203b (opus) launched on fe46abdd4.
+- 2026-12-03 10:36 r157 draft ruled (dispositions in scratch; record 05e78dac4); predfix157 (opus) launched; coordinator stopped; label-paths asked.
