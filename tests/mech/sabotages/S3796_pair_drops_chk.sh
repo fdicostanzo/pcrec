@@ -10,7 +10,7 @@ SAB_FILE="src/ir/nfa.c"
 SAB_SUITES="core"
 SAB_DESC='the mark_distances pair copy turns an N_CHK into N_EPS: the rewritten NFA has nchk > 0 and no checker node, and the NCHK iff at pcrec_build_dfa'\''s entry refuses the build (its live half; S3789 plants the index-range half)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3796."
-SAB_REACH_POP="tests/core/product_check.c|pcrec_nfa_mark_distances\(cx, &mn, 0\)|1"
+SAB_REACH_POP="tests/core/product_check.c|pcrec_nfa_mark_distances\(cx, mn, 0\)|1"
 SAB_COUNT=1
 SAB_BEFORE='        *q = *o;
 '
