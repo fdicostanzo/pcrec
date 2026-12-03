@@ -15360,3 +15360,14 @@ The clash rule applies unchanged (a binding x in scope as well: compile error). 
 .. x? .. "b"]` as `(?<x>a(?&x)?b)`: WHOLE `aabb` True, `aab` False / SEARCHED `xaaabbb` (1,7) / FIND-ALL `ab aabb aab`
 [`ab`@0, `aabb`@3, `ab`@9]. The manager's note: recursion is not regular, so it can never take the DFA engine; it is
 the VM's (vm-scope), which is one reason it waits.
+
+### 2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later
+tags: lib/builtin/export lib/builtin/import core/modules/map parked/ideas/namespace-literal
+Asked: how a library builds a sub-namespace (`lib.rx.digit`): (a) a file per namespace, imported and re-exported
+(`rx := sys.import("rx"); sys.export("rx")`; one reading: an exported binding whose value is a module stays a module,
+read through by paths); (b) an inline namespace literal (`rx := { digit := /\d/; repeat(x, min) := … }`; `{}` a third
+role, `_` privacy and sibling rules inside); (c) export into a namespace (`sys.export("digit", into := "rx")`). Match
+answers move under none. The manager's lean: (a) now, (b) and (c) parked with the trigger "the first library that wants
+a sub-namespace in one file", (b) the favourite. His words, verbatim: "namespace-construction: agree with lean but
+probably (b) later". Class: RULING (the lean: (a) now, stated as a piece; (b) and (c) parked); his preference for (b)
+when the trigger fires is a LEAN, recorded in the parked piece.
