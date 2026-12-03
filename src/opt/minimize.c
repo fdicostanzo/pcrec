@@ -41,6 +41,14 @@
 
 #include "core/internal.h"
 
+/* [GRAPH-FORM] U2b orders (adist, state) pairs by distance, then state. */
+static int adist_cmp(const void *a, const void *b)
+{
+    const int *x = a, *y = b;
+    if (x[0] != y[0]) return x[0] < y[0] ? -1 : 1;
+    return (x[1] > y[1]) - (x[1] < y[1]);
+}
+
 /* The initial partition: states keyed by their accept VALUE over every atom,
  * written to `init` in lowest-member order; returns the block count.
  *
@@ -73,6 +81,28 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
                 if (d->st[i].up[u].accept >> b & 1) members[k++] = i;
             if (k) pcrec_partition_refine_by(&p, members, k);
         }
+    /* [GRAPH-FORM] U2b THE DISTANCE IS AN OUTPUT TOO (graph_form.md §3.2
+     * item 5, the minimization input contract): a checker product's accept
+     * reports `adist`, the bytes since its end, and two states equal in
+     * `accept` but not in `adist` answer different match ends (M2-2's
+     * witness `a+?(?=a?b)`). One refining set per distinct nonzero value
+     * per atom; none on a checker-free machine, where every `adist` is 0,
+     * so its partition is the one above. */
+    int *byv = pcrec_scope_malloc(sc, (size_t)n * 2 * sizeof(int));
+    for (int u = 0; u < d->natoms; u++) {
+        int k = 0;
+        for (int i = 0; i < n; i++) {
+            int v = pcrec_dfa_view_adist(d, i, u);
+            if (v) { byv[2 * k] = v; byv[2 * k + 1] = i; k++; }
+        }
+        qsort(byv, (size_t)k, 2 * sizeof(int), adist_cmp);
+        for (int lo = 0; lo < k;) {
+            int hi = lo, m = 0;
+            while (hi < k && byv[2 * hi] == byv[2 * lo]) members[m++] = byv[2 * hi++ + 1];
+            pcrec_partition_refine_by(&p, members, m);
+            lo = hi;
+        }
+    }
     return pcrec_partition_canon(&p, init);
 }
 
@@ -144,6 +174,7 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
                                          (size_t)d->natoms * sizeof(DView));
             for (int u = 0; u < d->natoms; u++) {
                 ns[c].up[u].accept = o->up[u].accept;
+                ns[c].up[u].adist  = pcrec_dfa_view_adist(d, i, u);
                 ns[c].up[u].nlist  = 0;
                 ns[c].up[u].list   = NULL;
             }

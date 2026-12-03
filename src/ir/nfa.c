@@ -842,6 +842,35 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
+/* [GRAPH-FORM] U2b a lookaround hosted as CHECKER COMPONENTS under a
+ * PRODUCT record (graph_form.md §3.1): one `N_CHK` and one entry of the
+ * build's checker list. The SIDE is relative to THIS build's direction (a
+ * lookbehind forward and a lookahead reverse read text already consumed),
+ * the polarity is the node's. The checker machine itself is built by the
+ * build site before the subset construction (`pcrec_build_min_dfa`). */
+static Frag nfa_chk(NB *b, const Ast *a)
+{
+    Nfa *nfa = b->nfa;
+    if (nfa->nchk == nfa->chkcap) {
+        int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
+        PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
+        if (nfa->nchk) memcpy(nc, nfa->chks, (size_t)nfa->nchk * sizeof *nc);
+        nfa->chks = nc;
+        nfa->chkcap = ncap;
+    }
+    PcrecChk *c = &nfa->chks[nfa->nchk];
+    c->look = a;
+    c->side = (uint8_t)(a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING);
+    c->pol  = (uint8_t)(a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
+    c->m = NULL;
+    Frag f = frag_single(b, N_CHK);
+    NState *st = &nfa->st[f.start];
+    st->chk = nfa->nchk++;
+    st->side = c->side;
+    st->pol = c->pol;
+    return f;
+}
+
 /* A lookaround's lowering, read off the node's LOWERING ROW ([GRAPH-FORM],
  * graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
  * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
@@ -852,8 +881,10 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
 static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
 {
     const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
-    b->nfa->erased |= pcrec_look_erased(row, b->lower);
-    return frag_single(b, N_EPS);
+    unsigned er = pcrec_look_erased(row, b->lower);
+    b->nfa->erased |= er;
+    if (er) return frag_single(b, N_EPS);
+    return nfa_chk(b, a);
 }
 
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
@@ -1297,6 +1328,13 @@ void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
     nfa->island = false;
     nfa->look = lower->look;
     nfa->nchk = 0;
+    /* [GRAPH-FORM] U2b §3.1's DECLARED NON-COMBINATION, held at the record
+     * (it was mark_distances' loud arm at stage A): a build that lowers
+     * end-mark tails lowers its checker-hosted lookarounds ERASE, so no
+     * machine carries B3's distance set and a tentative distance at once. */
+    if (lower->ntails > 0 && lower->look == NFA_LOOK_PRODUCT)
+        pcrec_ctx_fail(cx, 0, "internal error: a lowering record with end-mark "
+                       "tails and look = PRODUCT (graph_form.md §3.1)");
     NB b = { cx, nfa, reverse, 0, false, lower, 0, false };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
@@ -1333,12 +1371,10 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         int key = work[head++], s = key / w, d = key % w, ns = map[key];
         const NState *o = &old[s];
         int d1 = d;
-        /* [GRAPH-FORM] U2 a marked build lowers ERASE (graph_form.md §3.1's
-         * declared non-combination: no machine carries B3's distance set
-         * and a checker), so it never holds a checker node: LOUD. */
-        if (o->k == N_CHK)
-            pcrec_ctx_fail(cx, 0, "internal error: the end mark's pair "
-                           "construction met a checker node (N_CHK)");
+        /* [GRAPH-FORM] U2b an N_CHK is ZERO-WIDTH here, like every
+         * assertion: it reads no byte, so its pair keeps `d` (the copy below,
+         * `side`/`pol`/`chk` included). The non-combination of §3.1 is held
+         * at the record (`pcrec_build_nfa_marked`), not by this walk. */
         if (o->k == N_CLASS && o->tail) {
             if (d + 1 > maxd) return -1;
             d1 = d + 1;
@@ -1354,8 +1390,8 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         q->tail = o->tail;
         q->dist = o->k == N_ACCEPT ? (uint8_t)d : 0;
         q->mark = o->mark;     /* [GRAPH-FORM] U2 the pair is a copy of its */
-        q->side = o->side;     /* state: a class edge keeps its mark (an N_CHK */
-        q->pol = o->pol;       /* never reaches here: LOUD above) */
+        q->side = o->side;     /* state: a class edge keeps its mark, an N_CHK */
+        q->pol = o->pol;       /* its checker row */
         q->chk = o->chk;
         q->t1 = t1;
         q->t2 = t2;

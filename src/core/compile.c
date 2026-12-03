@@ -303,6 +303,10 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->xadfa.tab);
         free(cx->job->xprio.st);
         free(cx->job->xprio.tab);
+        /* [GRAPH-FORM] U2b the checker builds' scratch machine. */
+        free(cx->job->chknfa.st);
+        free(cx->job->chkdfa.st);
+        free(cx->job->chkdfa.tab);
         /* [LANDWALK] the landmark machine and the NFA its gate reused. */
         free(cx->job->lmnfa.st);
         free(cx->job->lmdfa.st);
