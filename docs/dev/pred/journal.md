@@ -1727,3 +1727,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 - 2026-12-03 main merged P-83 as ef17fc9b1 (prunes and skill edits taken). Nothing in flight: heartbeat DROPPED.
 - 2026-12-03 09:46 no-shadowing: yes recorded (9d1d5d06c); predfold1203b (opus) launched from it; heartbeat recreated; lanewatch armed.
 - 2026-12-03 binding-names-own-group: error recorded (5e6791d8d); sent to predfold1203b as R-1 (rulings file). Question queue empty.
+- 2026-12-03 10:14 predfold1203b accepted (model 9/0 re-run; lints green), merged fe46abdd4 (ff), stopped. Review number asked of main for crit-predfold1203b.
