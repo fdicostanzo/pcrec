@@ -8413,7 +8413,11 @@ typedef struct DfaMemo {
  * the build is charged to, and whether the machine is MANDATORY (an
  * overflow is the artifact's overflow: `--engine=auto` declines to the VM,
  * `--engine=dfa` refuses) or OPTIONAL (an overflow is recorded on
- * `Dfa.overflowed` and the machine DECLINES to the next row `next` names).
+ * `Dfa.overflowed` and the machine DECLINES). `next` is PROSE naming what
+ * runs instead, for a human and the docs: no code reads it, and the "named
+ * next row" form (an outcome column with a target row) waits for its first
+ * reader (r147 NEXT-PROSE, D77). Its one rule, `next` set iff `optional`,
+ * is checked at `pcrec_build_min_dfa`'s entry.
  * A new machine role adds an object here, never a hand argument at its call
  * site. Each object is named; no reader takes a position. */
 typedef enum {
@@ -8425,7 +8429,7 @@ typedef struct {
     const char   *name;      /* the site, as `PCREC_DFA_BUILD_TRACE` names it */
     PcrecBuildCap cap;
     bool          prune, reverse, optional;
-    const char   *next;      /* an optional machine's decline: what runs instead */
+    const char   *next;      /* an optional machine's decline, as prose (unread) */
     bool          memo;      /* may the machine memo store and restore it */
 } PcrecBuildSite;
 extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,

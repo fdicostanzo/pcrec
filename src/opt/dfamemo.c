@@ -306,6 +306,11 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     const bool prune = site->prune, reverse = site->reverse,
                optional = site->optional;
     const int maxstates = pcrec_build_site_cap(cx, site);
+    /* r147 NEXT-PROSE: the one bit `optional` and `next` both state */
+    if ((site->next != NULL) != optional)
+        pcrec_ctx_fail(cx, 0, "internal error: build-site row '%s' has a "
+                       "decline (`next`) iff it is optional, and this one "
+                       "disagrees", site->name);
     /* [UCP] U3 an ISLAND machine bypasses the memo, both ways: its states
      * name code-point lists the attempt's AST owns (`NState.wiv`, keyed here
      * only by pointer) and its segment tables live in the attempt's arena
