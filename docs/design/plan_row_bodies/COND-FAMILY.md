@@ -15601,3 +15601,15 @@ Class: RULING (the example is a compile error). The manager's readings, to test:
 its body for name clashes only (one-label-rule, one-kind-per-name, no-shadowing), what a self-reference MEANS stays
 binding-own-name, under construction; a part label `[year = …]` in the body and a symbol or label-only group
 `(?<:year>…)` are the same error; the message names the binding and asks to rename the group or the binding.
+
+### 2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask
+tags: core/operators/bindings core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/errors core/modules/default-set
+No owner words. Ruled (scratch crit-predfold1203b/dispositions.md): A1 FIX-NOW (the manager's reading, to tell: a symbol
+is the label its body sets, "one label with two names", so the body's `[a = …]` under `->a` is that label set, not a
+reuse; the exemption names no-shadowing too); A2 FIX-NOW (a binding's own name is in scope in its body; what a use of it
+there MEANS is binding-own-name, not stated: the record's "under construction" for it was the manager's phrasing, to
+tell); A3, A4, A6, A7, A9, A10, A11, A12 FIX-NOW (marks; outer-name lists; fold census of details programs, rulings
+lines and the `{*}` cost sentences; library heads reusing a pcrec name renamed, the manager's reading; overlapping
+messages; the ruled examples printed as error lines; evidence arms that cannot fail); A5 ASKED as label-paths (two
+labels of one last name under different parents in one definition: six printed legal lines rest on no sentence); A8
+PLAN (a declared name-clash table and a relaxation record, next fold lane).
