@@ -68,4 +68,6 @@ Applied the accepted process items of reviews r122 (one item, just outside the r
 Reversals checked: r139 (a critic never owns a boxlock sweep) vs SKILL §3.2 "NEVER under boxlock" (about the review-tree BUILD; kept, now says so); r127/r153 (bare `timeout` for generated families) vs `grep -n 'timeout 120|bare .timeout' .claude/skills/pcrec-critic/*.md docs/dev/guide/critics.md`: 0 stale hits; the new text is the only mention. Detached-child rule vs RUNS.md:46-48 (`nohup ... & disown`, chainrun setsid): no conflict (those detach the chain, with watchdog inside the unit; BOILERPLATE now says so). Monitoring ladder "quiet > 20-25 min" (monitoring.md §3) kept for a quiet lane; the new line covers only a finished run log. `grep -n watchdog` over the skill dirs, BOILERPLATE.md, RUNS.md and learnings.md found no other rule on `-m`/`exec timeout`. No stale hits remain.
 
 ## STATE AT HANDOFF
-Complete. Last ruling applied from the rulings file: none (file empty at launch and at the final re-read). Branch lane/skilledit1203; make test-doc-lint 18/0, pred_doc_lint 13374/0. OWED: none. Experiment scratch: /var/tmp/pcrec-pcrec/scratch/skilledit1203/ (hog.py, wd.log).
+Complete. Last ruling applied from the rulings file: none (file empty at launch and at the final re-read). Branch lane/skilledit1203; make test-doc-lint 18/0, pred_doc_lint 13374/0.
+OWED: none
+Experiment scratch: /var/tmp/pcrec-pcrec/scratch/skilledit1203/ (hog.py, wd.log).
