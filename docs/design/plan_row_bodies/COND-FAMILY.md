@@ -15319,3 +15319,15 @@ still PCRE's `(*SKIP)`; confined means each operand behaves as a PCRE subroutine
 group called with `(?&name)`), and every confined table in this record was run in exactly that PCRE spelling. What is
 ours is only WHERE the operand edges fall (the predicate's grouping decides them), not a new matching mechanism.
 For the next fold: the warning row; (c)'s narrower `(*FAIL)` note stays as the documents have it.
+
+### 2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)
+tags: lib/builtin/pattern core/values/reads core/labels/backreferences core/modules/default-set
+Asked: inside one definition, does a bare label in pattern position mean `pattern(label)` (his proposal 3)? Example
+`[x = /\d+/] .. "," .. x` (python3 -I re, spliced): as `pattern(x)` WHOLE `12,345` True, `12,12` True / SEARCHED
+`a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]; as the same text (`\k<x>`) WHOLE
+`12,345` False, `12,12` True / SEARCHED `7,7`@9 / FIND-ALL [`3,3`@4]. The manager's lean: adopt, with a guard (a bare
+name that is both a label of the definition and a binding in scope is a compile error naming `pattern(x)` or a rename).
+His words, verbatim: "bare-label-pattern: $x would match the exact value". Class: RULING, read by the manager as
+ADOPT: a bare label is its pattern, and the same-text case is `$x`, which core/values/reads (ruled 2026-11-23) already
+makes a one-string rx of the label's text, so `[x = /\d+/] .. "," .. $x` is the second row. The guard was the
+manager's lean, not addressed by his words: asked to confirm (bare-label-clash).
