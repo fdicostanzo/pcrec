@@ -1399,7 +1399,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CONDITIONALS] STATE:not-started — PCRE2 gap rank 2: conditional groups `(?(1)a|b)`, `(?(<n>)..)`, `(?(R)..)`, `(?(?=a)..)`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 2
   status (2026-11-05): PARKED, a separate effort (Frank 2026-11-05); investigation done (docs/dev/lanes/condinv_report.md): no outside demand; one general condition node when designed
-  next: Frank's word on a design lane (four plain-words questions at the end of docs/dev/lanes/condinv_report.md)
+  next: FOLLOW-UP (owner 2026-12-02: "ok saying that it is a followup item once everything else is in place"): built on the predicate infrastructure ([GRAPH-FORM] + the first predicate build) once that is in place; then the four questions in condinv_report.md
   refs: docs/dev/lanes/scoreboard_report.md; docs/pcre2_compliance.md; [COND-FAMILY] (umbrella)
 - [PCRE2-GAPS-TBD] STATE:not-started — PCRE2 gap rank 4 (catch-all, TBD): the remaining refused constructs, each 0-1 uses
   filed: 2026-11-05 Frank ("one rank 4 item as a catch all group rank 4 'tbd'"), from the completeness scoreboard
