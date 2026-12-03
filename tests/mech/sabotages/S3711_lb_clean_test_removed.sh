@@ -14,7 +14,7 @@ SAB_ID="S3711-lb-clean-test-removed"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="lookaround"
 SAB_DESC='the CLEAN test removed: every group is entered at every reference (rev 5.2'\''s walk), exponential on a doubling chain'
-SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV20): the zero-width doubling chain at k = 2000 does not finish. Detector: gate 10 (a) (run_lookaround_diff.sh §8(c)): its bound is the red (since lane vlbfix5: pcrec_run --hostile, the 512m RSS cap; the plant reaches 3.2 GB RSS in 5 s). HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): not hand-measured (the red is a timeout of gate 10 (a)); the matrix measures it. Canonical figure owed from run_sabotage_matrix.sh S3711.'
+SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV20): the zero-width doubling chain at k = 2000 does not finish. Detector: gate 10 (a) (run_lookaround_diff.sh §8(c)): its bound is the red (since lane vlbfix5: the hostile compile path of that gate, the 512m RSS cap; the plant reaches 3.2 GB RSS in 5 s). HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): not hand-measured (the red is a timeout of gate 10 (a)); the matrix measures it. Canonical figure owed from run_sabotage_matrix.sh S3711.'
 # [MECH-REACH] (review r146 SAB-8, lane vlbfix 2026-12-02): the probe builds
 # gate 10 (a)'s own witness (the k = 2000 chain, 21,787 bytes, groups 1..1999
 # then (?<=\2000)x) and compiles it on the CLEAN tree as gate 10 (a) does,
