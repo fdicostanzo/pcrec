@@ -1,0 +1,142 @@
+core.md:398
+  - - A known risk, kept: a dropped dot (`date.month` written for `date..month`) is a member access, legal, and places
+  + - A known risk, kept: a dropped dot (`ymd.month` written for `ymd..month`) is a member access, legal, and places
+core.md:399
+  -   date's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
+  +   ymd's `month` part alone (the run in the details entry); to adjust later if it proves problematic (his words).
+core.md:400
+  -   Beside it the extra colon (`(date.month::"12")` for `(date.month: "12")`): no rule but the can-never-match
+  +   Beside it the extra colon (`(ymd.month::"12")` for `(ymd.month: "12")`): no rule but the can-never-match
+core.md:666
+  - - One full path reached twice reads the last mention: `W.h` over two listed arguments, `pair.d` over one argument listed twice, `list_of.h`, each printed at its piece; `date.v` over `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]` reaches `date.y.v` and `date.m.v`, a compile error naming both; `c.d` and both `B.d` read the body's own.
+  + - One full path reached twice reads the last mention: `W.h` over two listed arguments, `pair.d` over one argument listed twice, `list_of.h`, each printed at its piece; `ymd.v` over `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]` reaches `ymd.y.v` and `ymd.m.v`, a compile error naming both; `c.d` and both `B.d` read the body's own.
+core.md:1044
+  -   | a placed path (`date.year` in pattern position) | no implicit label: label it (the manager's reading of his line 5 of part-of-argument) | as its label (a reading) | no, a gate (part-of-argument line 2: gates named) | as its label (a reading) | as its label (a reading) |
+  +   | a placed path (`ymd.year` in pattern position) | no implicit label: label it (the manager's reading of his line 5 of part-of-argument) | as its label (a reading) | no, a gate (part-of-argument line 2: gates named) | as its label (a reading) | as its label (a reading) |
+core.md:1292
+  - Across a sequence: modes: a compile error (`date & (date.v: <5)`, date := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`: two labels `v` are visible from `date`: write `date.y.v` or `date.m.v`).
+  + Across a sequence: modes: a compile error (`ymd & (ymd.v: <5)`, ymd := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`: two labels `v` are visible from `ymd`: write `ymd.y.v` or `ymd.m.v`).
+core.md:1293
+  - Across a sequence, the full path: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `3-7 7-3` `7-3`@4 / FIND-ALL `7-3 3-7 1-2` [`7-3`@0, `1-2`@8] (`date & (date.m.v: <5)`, date := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`)
+  + Across a sequence, the full path: WHOLE `7-3` HOLDS, `3-7` FAILS / SEARCHED `3-7 7-3` `7-3`@4 / FIND-ALL `7-3 3-7 1-2` [`7-3`@0, `1-2`@8] (`ymd & (ymd.m.v: <5)`, ymd := `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/]`)
+core.md:1355
+  - - The list gives the part no path name: `date.isodate.month` is no label (a reading, run).
+  + - The list gives the part no path name: `ymd.isodate.month` is no label (a reading, run).
+core.md:1360
+  - date.year, from outside: WHOLE `2025-01-02!` HOLDS, `1999-01-02!` FAILS / SEARCHED `1999-01-02! 2025-03-04!` `2025-03-04!`@12 / FIND-ALL `2025-01-02! 1999-01-02! 2001-12-31!` [`2025-01-02!`@0, `2001-12-31!`@24] (`date & (date.year: >= 2000)`, date := `[{year} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + ymd.year, from outside: WHOLE `2025-01-02!` HOLDS, `1999-01-02!` FAILS / SEARCHED `1999-01-02! 2025-03-04!` `2025-03-04!`@12 / FIND-ALL `2025-01-02! 1999-01-02! 2001-12-31!` [`2025-01-02!`@0, `2001-12-31!`@24] (`ymd & (ymd.year: >= 2000)`, ymd := `[{year} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:1361
+  - date.month, from outside: modes: a compile error (`date & (date.month: "01")`, the same date: the list takes `year` only).
+  + ymd.month, from outside: modes: a compile error (`ymd & (ymd.month: "01")`, the same ymd: the list takes `year` only).
+core.md:1363
+  - All but one: WHOLE `2025-01-02!` HOLDS, `1999-02-03!` FAILS / SEARCHED `1999-02-03! 2025-01-02!` `2025-01-02!`@12 / FIND-ALL `2025-01-02! 1999-02-03! 2001-01-02!` [`2025-01-02!`@0, `2001-01-02!`@24] (`date & (date.day: "02")`, date := `[{*, _ = month} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + All but one: WHOLE `2025-01-02!` HOLDS, `1999-02-03!` FAILS / SEARCHED `1999-02-03! 2025-01-02!` `2025-01-02!`@12 / FIND-ALL `2025-01-02! 1999-02-03! 2001-01-02!` [`2025-01-02!`@0, `2001-01-02!`@24] (`ymd & (ymd.day: "02")`, ymd := `[{*, _ = month} = isodate] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:1711
+  - - Line 5, his answer: the implicit label is "limited to a binding or arg but not a path". A placed path makes no label (the manager's reading): to read a placed part, label it (`[y = date.year]`, `y`); a bare read of its last step is a compile error for now (the line "Placed, read bare").
+  + - Line 5, his answer: the implicit label is "limited to a binding or arg but not a path". A placed path makes no label (the manager's reading): to read a placed part, label it (`[y = ymd.year]`, `y`); a bare read of its last step is a compile error for now (the line "Placed, read bare").
+core.md:1712
+  - - Line 3's example runs with the condition written over the labelled part, `date`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits.
+  + - Line 3's example runs with the condition written over the labelled part, `ymd`'s own `year`, in place (a program must name `isodate.year` under label-reference): the placed part is still any four digits.
+core.md:1713
+  - - The dollar form `$date.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
+  + - The dollar form `$ymd.year` stays the VALUE read (core/values/reads; the manager's reading, not run).
+core.md:1715
+  - - A parameter's path in a body (`Y(date) := [y = date.year] .. "!"`) places the argument's part (line 1; the line "An argument's part").
+  + - A parameter's path in a body (`Y(ymd) := [y = ymd.year] .. "!"`) places the argument's part (line 1; the line "An argument's part").
+core.md:1723
+  - The context left behind: WHOLE `2024!` HOLDS, `2150!` HOLDS / SEARCHED `x 2150!` `2150!`@2 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `2150!`@6, `1999!`@12] (`date.year .. "!"`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+  + The context left behind: WHOLE `2024!` HOLDS, `2150!` HOLDS / SEARCHED `x 2150!` `2150!`@2 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `2150!`@6, `1999!`@12] (`ymd.year .. "!"`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+core.md:1724
+  - Placed and labelled: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `x 2150! 2024!` `2024!`@8 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`[y = date.year] .. "!" & (y: < 2100)`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+  + Placed and labelled: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `x 2150! 2024!` `2024!`@8 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`[y = ymd.year] .. "!" & (y: < 2100)`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`)
+core.md:1725
+  - Placed, read bare: modes: a compile error (`date.year .. "!" & (year: < 2100)`, date := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`: `year` is no label here: a placed path makes no implicit label (line 5); label it)
+  + Placed, read bare: modes: a compile error (`ymd.year .. "!" & (year: < 2100)`, ymd := `[year = /\d{4}/] .. "-" .. /\d\d-\d\d/ & (year: < 2100)`: `year` is no label here: a placed path makes no implicit label (line 5); label it)
+core.md:1729
+  - The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `date.year .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y's body places only a part of its argument (`date.year`), not the argument, so `isodate` follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, `[y = date.year]` read as `Y.y`)
+  + The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(ymd) := `ymd.year .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y's body places only a part of its argument (`ymd.year`), not the argument, so `isodate` follows it nowhere (caller-reads-placed-part 2, for now): label the part to read it, `[y = ymd.year]` read as `Y.y`)
+core.md:1730
+  - The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `/x/`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y never places its argument `date`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
+  + The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(ymd) := `/x/`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y never places its argument `ymd`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
+core.md:1731
+  - An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(date) := `[y = date.year] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(ymd) := `[y = ymd.year] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:2944
+  -   whose body is a condition its target, named in the head: `before2100(<-date) := (date.year: < 2100)` is legal; a
+  +   whose body is a condition its target, named in the head: `before2100(<-ymd) := (ymd.year: < 2100)` is legal; a
+core.md:3050
+  -   (core/operators/bindings/label-variables), `<-date` a label reference (core/operators/bindings/reference); a `:`
+  +   (core/operators/bindings/label-variables), `<-ymd` a label reference (core/operators/bindings/reference); a `:`
+core.md:3209
+  - The symbol mark `->` is the setting kind only: a call names one new label; a body reading a symbol it never sets is a compile error at its definition; a reference is declared `<-date`.
+  + The symbol mark `->` is the setting kind only: a call names one new label; a body reading a symbol it never sets is a compile error at its definition; a reference is declared `<-ymd`.
+core.md:3221
+  -   reference (core/operators/bindings/reference): `<-date` in the head, never the symbol mark.
+  +   reference (core/operators/bindings/reference): `<-ymd` in the head, never the symbol mark.
+core.md:3228
+  - A label reference is declared in the head, `<-date`: the body reads that label by the name and its labels by paths (`date.year`); nothing is inferred from the body.
+  + A label reference is declared in the head, `<-ymd`: the body reads that label by the name and its labels by paths (`ymd.year`); nothing is inferred from the body.
+core.md:3234
+  - - There are no reference lists: `<-date` reads the label itself (the line "Read as itself") or its paths (`date.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading). Two references needing the same label are two parameters, `R(<-d1, <-d2)`.
+  + - There are no reference lists: `<-ymd` reads the label itself (the line "Read as itself") or its paths (`ymd.year`); the paths follow argument-level-names, a reference being the level's case where the caller set it (core/labels/rule/gates, a level and its names; a reading). Two references needing the same label are two parameters, `R(<-d1, <-d2)`.
+core.md:3235
+  - - `@date` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
+  + - `@ymd` reads every setting visible where the CALL is written (a manager's reading, run: the line "The group question"); a plain read of a label set twice reads the last placement (core/labels/flow; reference-placed-twice).
+core.md:3243
+  - Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + Declared, read bare: WHOLE `2024-02-29` HOLDS, `2150-01-01` FAILS / SEARCHED `x 2150-01-01 1999-12-31` `1999-12-31`@13 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31` [`2024-02-29`@0, `1999-12-31`@22] (`isodate & before2100(isodate)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:3244
+  - Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] .. " " .. [e = isodate] & before2100(d) & !before2100(e)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + Two uses, each labelled: WHOLE `2024-02-29 2150-01-01` HOLDS, `2150-01-01 2024-02-29` FAILS, `2024-02-29 2025-03-01` FAILS / SEARCHED `2150-01-01 2024-02-29 2150-01-01` `2024-02-29 2150-01-01`@11 / FIND-ALL `2024-02-29 2150-01-01 1999-12-31 2200-05-05` [`2024-02-29 2150-01-01`@0, `1999-12-31 2200-05-05`@22] (`[d = isodate] .. " " .. [e = isodate] & before2100(d) & !before2100(e)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:3249
+  - The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + The whole label, an explicit label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`[d = isodate] & R(d)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:3250
+  - The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+  + The whole label, a placement's automatic label: WHOLE `1999-01-02` HOLDS, `2200-01-02` FAILS / SEARCHED `2200-01-02 1999-01-02` `1999-01-02`@11 / FIND-ALL `1999-01-02 2200-01-02 2024-05-06` [`1999-01-02`@0, `2024-05-06`@22] (`isodate & R(isodate)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
+core.md:3254
+  - The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(<-date) := `date .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
+  + The body places its reference: modes: a compile error (`[d = isodate] & P(d)`, P(<-ymd) := `ymd .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: at P's definition: a label reference is read, never placed or set)
+core.md:3265
+  - - His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `<-date` (reference lists are dropped).
+  + - His words: "argument-kinds: agree all 8"; line 7 as asked: "7. **Sent plain.** A reference carries no mark at the call. A pattern written in place, a name not placed, or a read before the match is an error at the call, as already ruled." His reason (the proposal): "send a label reference plain in calls because macros otherwise take bindings or patterns so the distinction is in the type". The errors hold for `<-ymd` (reference lists are dropped).
+core.md:3270
+  - - Each error of line 3 is a line below, the last three for `<-date`.
+  + - Each error of line 3 is a line below, the last three for `<-ymd`.
+core.md:3273
+  - A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-date) := `(date.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
+  + A pattern written in place: modes: a compile error (`/(?<year>\d{4})/ & before2100(/(?<year>\d{4})/)`, before2100(<-ymd) := `(ymd.year: < 2100)`: a reference argument names something the caller placed, not a pattern)
+core.md:3274
+  - A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-date) := `(date.year: < 2100)`: `yr` exports no `year`, which the body's path `date.year` reads)
+  + A missing label: modes: a compile error (`yr & before2100(yr)`, yr := `/(?<y>\d{4})/`, before2100(<-ymd) := `(ymd.year: < 2100)`: `yr` exports no `year`, which the body's path `ymd.year` reads)
+core.md:3275
+  - A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate .. " " .. isodate & before2100(isodate)`, before2100(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`): the second date's `year`, the last placement
+  + A name used twice: WHOLE `2200-01-01 1999-01-01` HOLDS, `1999-01-01 2200-01-01` FAILS / SEARCHED `1999-01-01 2200-01-01 2000-01-01` `2200-01-01 2000-01-01`@11 / FIND-ALL `2200-01-01 1999-01-01 2000-01-01 2001-01-01` [`2200-01-01 1999-01-01`@0, `2000-01-01 2001-01-01`@22] (`isodate .. " " .. isodate & before2100(isodate)`, before2100(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`): the second date's `year`, the last placement
+core.md:3276
+  - A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate` is not a label set where the call is written)
+  + A name not placed, the whole label: modes: a compile error (`R(isodate)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate` is not a label set where the call is written)
+core.md:3277
+  - A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
+  + A pattern in place, the whole label: modes: a compile error (`isodate & R(/(?<year>\d{4})/)`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a label reference names a label set where the call is written, not a pattern)
+core.md:3284
+  - A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) .. " " .. d2`, d2 := `isodate`, R(<-date) := `(date.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
+  + A read before the match, the whole label: modes: a compile error (`(isodate & R(d2)) .. " " .. d2`, d2 := `isodate`, R(<-ymd) := `(ymd.year: < 2100)`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: a read before the match: `d2` is matched after the call)
+core.md:3330
+  -   meaning (ii)'s promise has a declared form, the head's reference (`B(<-date) := (date.year: < 2100)`), checked at the call;
+  +   meaning (ii)'s promise has a declared form, the head's reference (`B(<-ymd) := (ymd.year: < 2100)`), checked at the call;
+core.md:3680
+  - | binding | a macro's parameter: plain (built), a symbol (ruled), a label reference (ruled), a typed parameter (under construction) | `p` in `B(p)`; `->x`; `<-date`; `B(d & isodate)` | core/operators/bindings, core/operators/bindings/label-variables, core/operators/bindings/reference, core/operators/bindings/macro-types |
+  + | binding | a macro's parameter: plain (built), a symbol (ruled), a label reference (ruled), a typed parameter (under construction) | `p` in `B(p)`; `->x`; `<-ymd`; `B(d & isodate)` | core/operators/bindings, core/operators/bindings/label-variables, core/operators/bindings/reference, core/operators/bindings/macro-types |
+core.md:3850
+  - | the LABEL REFERENCE (`<-date` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
+  + | the LABEL REFERENCE (`<-ymd` in a head, ruled; sent plain; no reference lists) | core/operators/bindings/reference, core/operators/bindings/reference-call |
+parked.md:236
+  - A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `<-date`.
+  + A symbol naming a label the caller already has (`A(->a, B) := B & (a: 5)`), read but never set: the symbol mark as a reference; users declare a reference in the head, `<-ymd`.
+parked.md:483
+  - A placed path (`date.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `date.year`, reads the part.
+  + A placed path (`ymd.year`) is named by the path itself, inside the body and for the caller alike: `isodate.year` over `Y(isodate)`, Y placing `ymd.year`, reads the part.
+parked.md:484
+  - Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = date.year]`, `Y.y`).
+  + Trigger: a body that places a parameter's part and a caller that wants to read it without the body's writer labelling the part (`[y = ymd.year]`, `Y.y`).
+rename.py: 47 lines renamed
