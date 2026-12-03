@@ -82,6 +82,6 @@ Queued (owner main, prio 120, tree worktrees/u2c1, stages /var/tmp/pcrec-pcrec/s
 
 STATE: delivered; all four items done. Local validation is done; the gate verdicts are pending (queued). Code tip 8a1b3cb3c plus the docs/report commit. Rulings file empty at every re-read (before each commit, before queueing, before this report): last R-n applied: none.
 OWED: none (the queued batch below is dispatched; its verdicts go to main).
-Queued keys: KEYS-PENDING
+Queued keys: 120-main-b202612031515472659647.sweep1, 121-main-b202612031515472659647.sweep2, 122-main-b202612031515472659647.mech1, 123-main-b202612031515472659647.mech2, 124-main-b202612031515472659647.test (batch b202612031515472659647; each waits for the one before it to go green)
 Not done, by design: U2c-2 (emission, the priming table and its build-site row, the lever row, the projection, ADMISSION-COPY, CHARGE-UNTESTED's optional half). `dfa_select` onto `PCREC_FIRST_ROW` (register row 19's ride-along at the `primed` prepend, per r147's ruling). A `cells` plant (BUILD-SITE-CAP above).
 Bugs found: none in shipped code. One stale anchor from the first agent's WIP (S3801), fixed here.
