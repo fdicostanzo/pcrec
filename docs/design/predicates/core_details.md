@@ -494,6 +494,7 @@ rulings:
 - 2026-12-01 "program-comments: # to end of line" (record: "2026-12-01 OWNER RULING — program-comments: `#` to end of line")
 - 2026-12-01 "underscore-group-name: agree with lean" (record: "2026-12-01 OWNER RULING — underscore-group-name: agree with lean (a `_`-named group in rx text stays private: a rule on label names, not syntax in the literal)")
 - 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
+- 2026-12-02 "rx-skip-scope: (a) Does this mean that :: is not backed by pattern but is something new?" (record: "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"); as asked: (a), PCRE's inside the literal, confined at its edge, with a warning when the literal is placed inside a larger program, worded "the skip in this literal stops at its edge"; his question, whether `::` "is not backed by pattern but is something new?", answered by the manager there: `::` is still PCRE's `(*SKIP)`, confined means each operand behaves as a PCRE subroutine call
 rejected:
 - implicit extended mode under the predicate opt-in — by owner ruling — C2.
 - `&` an operator in rx text only right before a `${` hole — by owner — "5. no. I thought we were going to add & to pcre but conditionally with a module or option? Also, fully yes or no." (the record's 2026-11-15 entry "the five open items", a bold opener inside a paragraph, so not a citable title; ruled there: `&` in rx text is all or nothing, by a module or option).
@@ -502,7 +503,9 @@ readings:
 - [SUPERSEDED IN PART 2026-12-02 by no-go-back: a bare `(*SKIP)` is admitted, core/patterns/no-go-back; the other verbs stay refused] the strict subset inside a larger program (`\K`, `(*ACCEPT)`, `\G`, verbs, callouts refused) — the draft §11 STATUS: "Literal leanings incl. the strict subset: RULED" on an informal 2026-11-13 entry ("I like your suggestions") that has no title of its own — UNTESTED.
 - `&` OFF by default (the manager's lean, the draft §13 O60) — UNTESTED.
 - `${` opens a hole in every position, `$\{` is a literal (the draft §11) — UNTESTED.
+- `(*FAIL)` and `(?!)` answer alike in the three rows (this lane's check, both run) — SUPPORTED (docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py RXSKIP1202H).
 evidence: preddoc3a_model.py LIT (`/a b|c/` keeps its space; python `re` agrees).
+docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py RXSKIP1202H
 history:
 - 2026-11-14: C2 superseded "the predicate opt-in implies x-mode".
 - 2026-11-15: `&` in rx text all or nothing; which `&` under ON.
@@ -511,7 +514,7 @@ history:
 - 2026-12-01 (lane predfix141, review r141 C11, GENERAL-FORM-10): a one-literal program's default restriction is its entry's (the manager's reading); "no restriction beyond today's engine choice" held only for pcrec proper's entry.
 - 2026-12-02 (lane predfold1202f; record "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence"): the strict-subset bullet narrowed: a bare `(*SKIP)` is admitted inside a larger program with the meaning of `::`; until then "`\K`, `(*ACCEPT)`, `\G`, the backtracking verbs and callouts are refused until their predicate meaning is defined." Status date 2026-11-22 to 2026-12-02.
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): the strict-subset reading marked SUPERSEDED IN PART by no-go-back (RULING-4); the base text already admitted `(*SKIP)`.
-
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"): the `(*SKIP)` sentence gains the ruled scope and the warning; the lines "Rx text, the literal alone" and "Rx text, an operand" (with the unconfined control) print the record's three-row table, the fail spelled `(?!)` (the record ran `(*FAIL)`; a larger program refuses that verb by the strict subset, and the record's "(c)'s narrower `(*FAIL)` note stays as the documents have it"; `(?!)` and `(*FAIL)` give the same answers, re-run).
 
 ## core/patterns/strings — String literals
 slugs: string-literals
@@ -694,7 +697,7 @@ history:
 
 
 ## core/patterns/no-go-back — The no-go-back point
-slugs: no-go-back point-scope
+slugs: no-go-back point-scope rx-skip-scope
 rulings:
 - 2026-12-02 "no go back: yes. that would help. i like :: as the blocker because it allows something stronger if we need it, it also lends the idea of .. being the simply sequence operator even if its error prone. alternative is ::: and ..." (record: "2026-12-02 OWNER RULING — no-go-back: yes (PCRE's (*SKIP) at the written point); spelling lean `::`, with `..` for the sequence")
 - 2026-12-02 "sequence-mark: lets use :: and .. and no spaces restriction. to me, the date..month is clear. also, we don't use whitespace in the grammar and i don't want to start now. we can adjust later if it proves problematic" (record: "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule")
@@ -705,6 +708,8 @@ rulings:
 - 2026-12-02 "colon-lexing: agree with three rules." (record: "2026-12-02 OWNER RULING — colon-lexing: agree with the three rules"); here: rules (1) and (3): `x?::y` is `x?` then the point; a `::` beginning an operand is a compile error.
 - 2026-12-02 (class: MANAGER, no owner words) (record: "2026-12-02 MANAGER — point-scope applied to `|`: a point is confined to its alternative (reading, told)"); here: a point inside an alternative is confined to it, `A :: B | C` is `(A :: B) | C`; the skip-fail idiom not expressible (parked/ideas/skip-fail).
 - 2026-12-02 "From your example, it seems like what we're missing is the (*fail)" (record: "2026-12-02 OWNER DISCUSSION — the skip-fail idiom: "what we're missing is the (*fail)""); here: the fail is in the language (`!^""`, PCRE's `(?!)`); a confined point lacks the reach, a search-level rule parked (parked/ideas/skip-over).
+- 2026-12-02 "rx-skip-scope: (a) Does this mean that :: is not backed by pattern but is something new?" (record: "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"); as asked: (a), PCRE's inside the literal, confined at its edge, with a warning when the literal is placed inside a larger program, worded "the skip in this literal stops at its edge"; his question, whether `::` "is not backed by pattern but is something new?", answered by the manager there: `::` is still PCRE's `(*SKIP)`, confined means each operand behaves as a PCRE subroutine call
+- 2026-12-02 (class: MANAGER, no owner words) (record: "2026-12-02 MANAGER — "bare labels are effectively subroutine calls": yes, with three edges (readings)"); the manager's readings, not rulings: (1) a group referring outside itself stays the "not self-contained" error (stated); (3) the placed copy sets no labels, as PCRE (folded as a reading); (2) recursion a compile error for now: SUPERSEDED the same day by the own-name ruling, not folded
 rejected:
 - his `:::` with `...` (the alternative in his words) — by owner ruling — sequence-mark (b), `::` and `..`.
 - `A :: B` read as `(?>A)B`, atomic (the manager's equation of 2026-11-17, corrected 2026-12-02; his words set `A :: B` apart from atomic) — by owner ruling — no-go-back: the point is PCRE's `(*SKIP)`; `(?>A)B` lets the search start again inside A's text (the possessive run: `x`@2 inside `a7x`), `::` resumes after it.
@@ -723,9 +728,11 @@ readings:
 - two points written in one sequence: the later point passed decides where the search resumes (review r150 GENFORM-5) — SUPPORTED as run (docs/dev/lanes/predfix150_evidence/predfix150_model.py NOGOBACK150, the line "Two points": `\w(*SKIP)\w(*SKIP)c` and its first-point control).
 - a bare `(*SKIP)` in rx text acts within its literal (the lane's reading of R-1: a literal is an operand) — UNTESTED beyond one literal at the top (docs/dev/lanes/predfix150_evidence/predfix150_model.py SKIPFAIL150).
 - a bare `(*SKIP)` in rx text keeps PCRE's own scope inside its literal (the literal's whole pattern; the literal's own `|` does not confine it) and is confined at the literal's edge when the literal is an operand (the manager's reading asked by R-4; the record states only "the same meaning" and the point-scope rule; rx-skip-scope OPEN) — SUPPORTED as run (docs/dev/lanes/predfix150_evidence/predfix150_model.py RXSKIP150, libpcre2 under no-auto-possess/no-start-optimize and default options, equal): `/"[^"]*"(*SKIP)(*FAIL)|\w+/` FIND-ALL `say "hello world" now` [`say`@0, `now`@18]; the literal as a `|` operand (`/"[^"]*"(*SKIP)(?!)|\w+/ | "x"`, a subroutine call) [`say`@0, `hello`@5, `world`@11, `now`@18]; "the same meaning" read with the `|` reading inside rx text (the literal's first alternative a subroutine) also [`say`@0, `hello`@5, `world`@11, `now`@18], PCRE's idiom broken; spliced globally [`say`@0, `now`@18].
+- the rx-text reading above (PCRE's own inside the literal, confined at its edge) — RULED 2026-12-02 (rx-skip-scope (a)); the three-row table re-run (docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py RXSKIP1202H).
 evidence: docs/dev/lanes/predfold1202f_evidence/predfold1202f_model.py NOGOBACK1202F (the printed lines re-run through libpcre2 as `(*SKIP)`; the program parentheticals compared with what is run).
 docs/dev/lanes/predfold1202g_evidence/predfold1202g_model.py NOGOBACK1202G (the two lines "Into A's choices" re-run through libpcre2, the program compared)
 docs/dev/lanes/predfix150_evidence/predfix150_model.py NOGOBACK150 (the nine printed lines re-run through libpcre2, each program compared with the program run, the parenthetical controls included)
+docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py RXSKIP1202H (the lines "Rx text", libpcre2, both option sets)
 history:
 - 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): new piece, the ruled meaning as asked (one operator, `(*SKIP)` at the point written, wherever a sequence puts a point, `(*SKIP)` admitted in rx text, `(*COMMIT)`/`(*PRUNE)` parked, only where written), spelled `::` by sequence-mark.
 - 2026-12-02 (lane predfold1202g; record "2026-12-02 MANAGER — predfold1202f merged; a told statement of mine WITHDRAWN (`::` does change WHOLE answers)"): the WHOLE bullet now says `::` forbids going back INTO A's choices as well as resuming after it (before: "where a path before the point would have let the rest match"); the two lines "Into A's choices" added, the entry's witness on `abc` run through libpcre2. The record's no-go-back and sequence-mark entries name the tags they had when written; this piece is newer, and both are cited here (rulings above), the record unedited.
@@ -734,6 +741,7 @@ history:
 - 2026-12-02 (lane predfix150, R-2 of its rulings file, the manager's reading): a `|` operand confines a point (the lane's proposal, applied with R-1, confirmed); no text moved.
 - 2026-12-02 (lane predfix150, R-3 of its rulings file; record "2026-12-02 OWNER RULING — colon-lexing: agree with the three rules"): the ruling folded.
 - 2026-12-02 (lane predfix150, R-4 of its rulings file; the manager's request, no record entry): the rx-text bullet until then: "A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal (a reading); `(*COMMIT)`, `(*PRUNE)` and the rest stay parked (parked/ideas/atomic)."
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"): the rx-text bullet until then: "A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal: inside it PCRE's own, the literal's whole pattern its scope, its own `|` not confining it; the literal, an operand, confines it at its edge (the manager's reading; rx-skip-scope open). So `/"[^"]*"(*SKIP)(*FAIL)|\w+/` alone, FIND-ALL `say "hello world" now` [`say`@0, `now`@18]; `/"[^"]*"(*SKIP)(?!)|\w+/ | "x"` finds every word." Now ruled; the example moved to core/patterns/literals as the lines "Rx text" (the entry's three-row table).
 
 ## core/patterns/lookaround — Lookaround
 slugs: lookahead-labels
@@ -1504,6 +1512,7 @@ rulings:
 - 2026-11-28 "same-path-last: yes all three" (record: "2026-11-28 OWNER RULING — same-path-last: "yes all three""); a skip to one full path reached twice reads the last mention; two full paths an error naming both (the sequence bullet).
 - 2026-11-28 "last-placement-warning: warning off by default but available to turn on." (record: "2026-11-28 OWNER RULING — last-placement-warning: "warning off by default but available to turn on""); a warning only, off by default (core/labels/paths/binding-prefix); no read here changes.
 - 2026-11-28 "settings-counted-where-set: agree counted where set" (record: "2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set"")
+- 2026-12-02 "Labels: [x = ...x...]:  is the x label set first so it's visible inside the setting making the inner x recursive or no meaning it refers outside and the x label is set after? I say recursive, which can remain "under construction"." (record: "2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)"); RULED (he says so): inside `[x = …x…]` the inner bare `x` is x itself, recursively, under construction, the diagnostic "recursion: under construction" and never "illegal"; the clash rule unchanged
 rejected:
 - across the sequence operator a name both parts set is ambiguous (point 2 of his proposal) — by owner — withdrawn by his adjustment ("a compose and a literal rx have the same label behavior").
 - the manager's readings (a) "names inside a part are resolved in that part, before the splice" and (d) "renaming groups apart before splicing" as the RULE — by owner — his clarification "it should be the last reference as labels" and free-name; renaming stays the evidence's model (the draft R.9).
@@ -1535,6 +1544,8 @@ history:
 - 2026-11-28 (lane predfold1132; record "2026-11-28 OWNER RULING — settings-counted-where-set: "agree counted where set""): the settings a read reaches are counted where set (core/labels/paths/binding-prefix).
 - 2026-11-28 (lane predfold1132, review r115 GENERAL-6, PLAN done in this fold; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the bullet "THE LAST PLACEMENT" added (his principle "one rule for a read whichever way it is spelled" quoted; the sentence the manager's assembly of the rulings it cites); the prefix bullet's "a plain read with A placed more than once reads the last placement" points to it; no answer moves (SWEEP1132).
 - 2026-11-30 (lane predfix116, review r116 F-3, F-14; record "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words"): lines rewritten or joined (no printed answer moved; a compile-error line may print a new program; printed-line keywords lower-cased here so no sweep reads this history as a printed line); the lines until then, verbatim: "- THE LAST PLACEMENT, his principle "one rule for a read whichever way it is spelled" (reference-placed-twice), in" | "one sentence (the manager's assembly of the rulings it cites: last-placement, same-path-last," | "reference-placed-twice, settings-counted-where-set; not his words): every plain read of a name, bare, through a" | "prefix, through a skip that reaches one full path twice, by a symbol's sent name or by a reference argument," | "reads the setting written last before the read, settings counted where set (core/labels/paths/binding-prefix)," | "unset where that setting's branch or optional was not taken; a group question reads every setting in order;" | "across `&` a plain read is the ambiguous reference. The pieces that use it point here."
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)"): a bullet: a label's own name inside its definition is recursive, under construction (lib/builtin/pattern).
+
 ## core/labels/export — Export and private labels
 slugs: export-rule export-scope free-name filter-captures hole-export
 was: core/holes/labels/hole-export (2026-11-19, merged: the question is answered here)
@@ -1931,6 +1942,7 @@ history:
 - 2026-11-23 (lane predfix88, review r88 A1; record "2026-11-23 MANAGER — review r88 (predfold1123b): the dispositions; no owner words"): an argument that is a binding: the shorthand where no label is made on the spot, otherwise the call's path; pointer to core/labels/ownership.
 - 2026-11-23 (lane predfold1124, the fold of the 2026-11-23 rulings after review r88; record "2026-11-23 OWNER RULING — shorthand-is-callers: "yes thats it exactly. Setting a label closes a path (through the shorthand in that binding) but doesn't block out the target.""): the argument clause until then: "through the binding's name where no label is made on its spot (the shorthand, ...), else through the call's path".
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): a bullet: such a bare name in pattern position places the label's pattern (ruled bare-label-pattern, lib/builtin/pattern).
 
 ## core/labels/paths/call-prefix — The source of a label from a call or an argument
 slugs: call-prefix
@@ -2187,6 +2199,7 @@ rulings:
 - 2026-11-18 "backref-across-parts: which is to say, it should be the last reference as labels" (record: "2026-11-18 OWNER, clarifying backref-across-parts — a backreference reads as labels do: the last mention at its point")
 - 2026-11-18 "backref-across-parts: I agree with error." (record: "2026-11-18 OWNER RULING — free-name: a reference to a name the rx does not define is an error")
 - 2026-11-28 "part-of-argument: agree 1-4 although I don't like 3 but I understand it." (record: "2026-11-28 OWNER RULING — part-of-argument: "agree 1-4 although I don't like 3 but I understand it"; line 5: the implicit label "limited to a binding or arg but not a path""); line 4: a part whose `\k<x>` names a group outside it is a compile error.
+- 2026-12-02 "bare-label-pattern: $x would match the exact value" (record: "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"); read by the manager as ADOPT: a bare label in pattern position is `pattern(label)`, the same-text case `$x` (core/values/reads, ruled 2026-11-23): `[x = /\d+/] .. "," .. x` vs `.. $x`
 rejected:
 - "inside rx text a backreference already reads the last-set capture" (rev 25) — by the draft (rev 25.1, R.9 row 37) — WITHDRAWN: false under `(?J)` (a backreference there reads the first set group); backref-across-parts asked, then free-name ruled.
 - a backreference that reads the label (reset on entry) — by owner ruling — backref-label: capture.
@@ -2198,6 +2211,7 @@ evidence: preddoc3a_model.py BREF (the draft's PART REF REF2 line; printed answe
 history:
 - 2026-11-18: backref-across-parts, its clarification, free-name, backref-label, same-name-twice.
 - 2026-11-19 (lane preddoc6, review r60 RECOUNT-6): the draft R.9 candidate for this piece, PARTIAL at r59 and left unchanged by preddoc5, now has its own `rejected:` line.
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): a bullet: outside rx text the same text is `$x`, a bare label its pattern.
 
 ## core/labels/numbers — Numbers name groups only without ambiguity
 slugs: number-names zero-place numbered-label-warning numbered-duplicate sequence-numbers
@@ -2277,6 +2291,7 @@ history:
 - 2026-11-22 (lane predfix83, review r83 D14; record "2026-11-22 MANAGER — review r83 (preddef1122): dispositions ruled; one correction; idiom-confirm closed on default-export (no owner words)"): the caveat's sentence until then: "A path's last step is the label; its earlier steps are sources, a binding's, a macro's name or a part label (a reading, his caveat: core/modules/binding-list)." (a noun lost, pointing away). Now its home is here, the full wording (a metadata field as a last step, `w.index`, included); core/modules/binding-list points here.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): the bare-name bullet: in pattern position a bare label is its pattern (ruled bare-label-pattern, lib/builtin/pattern).
 
 ## core/conditions/form/value-left — A value left of `:`
 slugs: count-in-set
@@ -2404,6 +2419,7 @@ history:
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md RULING-1, RULING-2, GENFORM-4, EXAMPLES-1; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the statement says "any value of their domain" (before: "any value their group could match", the rejected wording on a scan); the domain's pattern named "the domain pattern", the final pattern with its conditions removed (before: "the FINAL pattern of the definition ... conditions excluded", colliding with core/model/modes' final pattern, conditions included); "each of the two lines answers as the plain spelling" (before: "each answers as", read as general: an operand narrowing a sibling group leaves h's domain whole); the printed line "A second `&` operand" says "in the domain pattern" (before: "in the final pattern"; its answers unchanged); the readings item on the `"0"` identity scoped to a domain holding `0`.
 - 2026-12-02 (lane predfold1202e; record "2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text"): domain-context ruled (b): the domain bullet gains the clause (a match with any surrounding text, one domain for every mode, decided once at compile time) and the manager's reading on an empty domain; two new printed lines, "A lookbehind outside the stretch" and "No text lets the label be set" (before: none). No earlier printed line moves. The OWNER DISCUSSION entry before it cited (class: DISCUSSION).
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): the DOMAIN PATTERN bullet gains "The pattern's own control stays ...: only its conditions are removed" (GENFORM-6) and the absent-domain bullet "a match is a path" (GENFORM-7, DOC); the line "A point in the domain pattern" added. Both told with point-scope.
+- 2026-12-02 (lane predfold1202h; review docs/dev/reviews/2026-12-02-r150-predfold1202f.md RULING-9, DOC): "the label's domain" at first use in domain-context's sentence, since "domain" also names the number domain (before: "Ruled (domain-context): a match with any surrounding text, …").
 
 ## core/conditions/form/record-in-some — A record inside a group question
 slugs: record-in-some
@@ -2768,6 +2784,7 @@ rulings:
 - 2026-11-28 "argument-kinds: agree all 8" (record: "2026-11-28 OWNER RULING — argument-kinds: "agree all 8" (pattern, symbol `a=`, label reference `=date`; `$` and `@` are uses)"); line 8 as asked (the piece's bullet)
 - 2026-12-01 "dollar-in-pattern: adopt" (record: "2026-12-01 OWNER RULING — dollar-in-pattern: adopt (`pattern(x)`, a reference parameter)")
 - 2026-12-01 "numeral-as-label: adopt. Good idea." (record: "2026-12-01 OWNER RULING — numeral-as-label: adopt (`$1`, `$0`, `@1` read group numbers; a bare numeral is always its text)")
+- 2026-12-02 "bare-label-pattern: $x would match the exact value" (record: "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"); read by the manager as ADOPT: a bare label in pattern position is `pattern(label)`, the same-text case `$x` (core/values/reads, ruled 2026-11-23): `[x = /\d+/] .. "," .. x` vs `.. $x`
 rejected:
 - a read is PCRE's capture (`${$y}` = `\k<y>`) — by owner ruling — hole-reads-capture; run: the capture gives `3-3;-3;` HOLDS / `3-3;-3;`@0 / [`3-3;-3;`@0, ``@7, `7-7;`@8, ``@12] against the label's FAILS / `3-3;`@0 (preddoc3b EXreads; the draft's PART HR of rev 28, 2 / 2 / 2 of 21,845; sabotage s1 caught).
 - "No conditions. No &." on a read (his own discussion, part (5)) — by owner ruling — read-is-constant ("we were applying & to $y"): value-filter answered legal (the draft's A5).
@@ -2792,6 +2809,7 @@ history:
 - 2026-11-28 (lane predfold1131, argument-kinds and symbol-two-names folded; chain-setting parked): a bullet: `$` and `@` are uses, not kinds (argument-kinds line 8).
 - 2026-11-28 (lane predfix115, review r115 GRID-4; record "2026-11-28 MANAGER — after review r115 (the two evening folds): the dispositions; no owner words"): the cite of line 8 named "the line "The group question"" only, which reads `@n`; now also the lines "Read with `$`" (a reference) and "Read with `$` by its body" (a symbol, a reading).
 - 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): a bullet: in pattern position `$x` is the text, a bare label its pattern (lib/builtin/pattern).
 
 ## core/values/one-type — One type: a match is an rx
 slugs: match-is-rx read-is-constant value-is-pattern hole-member-kind
@@ -4232,6 +4250,7 @@ history:
 - 2026-12-01 (lane predfold1202b): `pcrec.rx` named among the provided names' home.
 - 2026-12-02 (lane predfold1202d): `pcrec.eval` named with `pcrec.math`, `pcrec.assert`, `pcrec.json` (record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`").
 - 2026-12-02 (lane predfold1202g; record "2026-12-02 OWNER RULING — pcrec-first-level: adopt (a short first level; `sys` and families one level down)"): the bullet on where provided names live names the first level and `sys`/the families (before: "the rx parts as `pcrec.rx`, … `pcrec.eval` likewise, settled by the manager; every other provided name, the manager's reading (b)" and "gives all the standard bindings bare"); its printed effects respelled by respell.py.
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): the name-resolution bullet: in pattern position a bare label with no binding of its name is `pattern(x)`, with one the compile error (ruled bare-label-pattern, lib/builtin/pattern).
 
 ## core/modules/map — A module is a map
 slugs:
@@ -4245,6 +4264,7 @@ rulings:
 - 2026-12-02 (class: PROPOSALS, none a ruling) "1. not sure we covered this but namespace is a set of bindings." (record: "2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec"); the manager's check: mostly stated (a module is a map; a program a namespace of effects and bindings); "set" against the map's written order the one difference; cited, no meaning moved.
 - 2026-12-02 (class: DISCUSSION) "1. a namespace binding can refer to other namespaces. so pcrec.rx.random is pcrec namespace refering to rx namespace refering to random binding. i don't know the details on how that is constructed. labels are grouped by patterns. bindings are provided by exporting them. i'm not sure how the rx namespace is created specifically. do they all have to be in the same file? probably. alternatively you can export into another namespace. idk." (record: "2026-12-02 OWNER DISCUSSION — nested namespaces; a path as a pattern value"); the manager's answer: a GAP, no spelling writes a namespace of macros inline in one file (a map literal's entries are labelled values, not bindings); queued as namespace-construction (not asked); cited, no meaning moved.
 - 2026-12-02 (class: MANAGER, no owner words) CORRECTED: the manager's re-export reading "`rx := import("rx")` then `export(rx)`" was NOT SUPPORTED as written, a selector takes NAMES and bare `rx` is the map itself; WITHDRAWN as written, the re-export spelling for namespace-construction is `rx := import("rx")` then `export("rx")` (record: "2026-12-02 MANAGER — predfix149 merged; a reading of mine corrected")
+- 2026-12-02 "namespace-construction: agree with lean but probably (b) later" (record: "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"); the lean as asked: (a) now, a file per namespace imported and re-exported (the record's spelling, `rx := sys.import(…); sys.export(…)`), an exported binding whose value is a module staying a module, read through by paths (`lib.rx.digit`); (b) the inline namespace literal and (c) export into a namespace parked (parked/ideas/namespace-in-file), his "probably (b) later" a LEAN
 rejected:
 - a module as a third value kind, a namespace (the manager's 2026-11-14 lean (1)) — by owner ruling — the follow-up (MODULE = MAP) and "what import is is less important than that its interface is a map".
 - DECLARED TYPES (`type(...)`, `isodate: date`), TYPE MEMBERS declared with a type, SCOPE-LIMITED UFCS (`d.weekday` resolving to a scoped macro), `types()` (and the record's `kind()`) in the first spec — by owner ruling — the §9 cut (predx Q8, the draft §9 STATUS "RULED (CF:583, predx Q8)"); declared types may return as library packaging after a build.
@@ -4254,6 +4274,7 @@ readings:
 - (a) the literal's spelling a placeholder, `[a = A | b = B]` legal and unenforced — UNTESTED.
 - as a pattern the alternation in written order, no deduplication — SUPPORTED (MAP11; SPECLINES).
 evidence:
+docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py NAMESPACE1202H
 history:
 - 2026-11-14: import/export as functions, its follow-up (module = map); 2026-11-15: the interface ruled; the draft §7 MODULES.
 - 2026-11-19 (lane preddoc4): the base bullet "Members of a TYPE travel with the type" removed (a lean inside a ruled piece, and "type" against the one-type ruling; types, interfaces and members were cut from the first spec, Q8 of the 2026-11-14 predx entry); it stays a reading above (review r59 READ-12).
@@ -4263,6 +4284,7 @@ history:
 - 2026-11-27 (lane predfix111, review r111 F13, F14, the manager's dispositions): the no-deduplication bullet and its line (`{a = "x", b = "x"}`) left the piece: his words are of a SEARCH's results (map-creator line 4), now in core/modules/map/access; the open `.index` edges named as asked (a label whose alternative was not taken; nested alternations).
 - 2026-12-01 (lane predfold1202): tuple-brackets (a): `[A, B]` is no longer "a compile error naming `{A, B}`" (a reading of one-labelled-alternation) but a pair of patterns, the arity error where one pattern is expected, its message still naming `{A, B}`.
 - 2026-12-01 (lane predfold1202b): what `.` reaches on an imported file is what its `export(…)` selects (export-choice); the line before ended "`export`'s selection among them is core/modules/export's reading".
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"): the ruled mechanism stated (a sub-namespace is a file re-exported; a module member stays a module, read through by paths).
 
 ## core/modules/map/access — Members and selection
 slugs: map-creator key-order
@@ -4381,6 +4403,8 @@ rulings:
 - 2026-12-02 (class: MANAGER, no owner words) SETTLED from default-imports (a): `eval` lives in `pcrec` too (`pcrec.eval`); folded by lane predfold1202d (record: "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`")
 - 2026-12-02 (class: PROPOSALS, none a ruling) "4.  for eval and maybe others, we could stick them into sub namespaces like how rx is in its own namespace. i feel that eval is too controversial to have be a first level pcrec symbol. first level bindings from pcrec should be pretty commonly used. not sure what qualifies. even import and options might be in a sub binding like sys. i don't want to over organize but am concerned that the default from {*} := pcrec will take in too much" (record: "2026-12-02 OWNER PROPOSALS — namespaces as sets of bindings; a bare label as pattern(label); sub-namespaces under pcrec"); the manager's check: NEW, a first-level criterion for `pcrec` and sub-namespaces (`eval` kept out of `{*}`'s reach); queued as pcrec-first-level (not asked); cited, no meaning moved.
 - 2026-12-02 "pcrec-first-level: adopt" (record: "2026-12-02 OWNER RULING — pcrec-first-level: adopt (a short first level; `sys` and families one level down)"); on the criterion and table as asked: "first level = what ordinary conditions and patterns use in many programs"; the table (FIRST LEVEL, `rx`/`math`/`assert` as today, `sys` = `import`, `export`, `options`, `warn`, `eval`, the families `date`, `json`, `file`, `text`), one level of families, never deeper, a family only with several members, `{*} := pcrec.sys` gives the control names bare; `export` under `sys` (the manager's lean, taken)
+- 2026-12-02 "bare-label-pattern: $x would match the exact value" (record: "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"); read by the manager as ADOPT: a bare label in pattern position is `pattern(label)`, the same-text case `$x` (core/values/reads, ruled 2026-11-23): `[x = /\d+/] .. "," .. x` vs `.. $x`
+- 2026-12-02 "bare-label-clash: agree with compiler error. This means bare labels are effectively subroutine calls" (record: "2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)"); as asked: a bare name that is both a label of the definition and a binding in scope is a compile error naming `pattern(x)` or a rename; his observation answered in the next entry
 rejected:
 readings:
 - "there can be a special imported by default set which includes peek()" (record "2026-11-19 OWNER, after reading the pilot documents", item 2) is a LEAN, not asked: so the piece is a `reading`.
@@ -4401,6 +4425,7 @@ history:
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md RULING-3, RULING-5; the predicate manager's dispositions, record "2026-12-02 MANAGER — predfold1202c merged; `eval` settled into `pcrec`"): the predfold1202b rulings item no longer says math/assert/json are "folded next" (folded by lane predfold1202c); the eval MANAGER entry cited as a rulings item.
 - 2026-12-02 (lane predfold1202g; record "2026-12-02 OWNER RULING — pcrec-first-level: adopt (a short first level; `sys` and families one level down)"): status date 2026-12-01 to 2026-12-02; the statement and body rewritten for the short first level: his criterion quoted, the table as asked, `{*} := pcrec.sys`, the placements the manager's reading; the bullets "`math`, `assert` and `json` live there the same way … So does `eval` (`pcrec.eval`, …)" and "that `pcrec` holds every provided name: the manager's reading" replaced by the table (before: every provided name bare under `{*} := pcrec`).
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): the bullet "A program's own binding or parameter named like a name the line brings ... hides it" added (brief predfix150 item 4).
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)"): the shadow bullet gains the clash compile error for a bare name in pattern position that is also a label of the definition.
 
 ## core/modules/default-set/members — Which names are in the default set
 slugs: default-imports
@@ -4525,6 +4550,8 @@ rulings:
 - 2026-11-17 "Agree with all three." (record: "2026-11-17 OWNER RULING — the three remaining error-or-warning candidates"); label-twice stays an error, min-values none
 - 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
 - 2026-12-02 "colon-lexing: agree with three rules." (record: "2026-12-02 OWNER RULING — colon-lexing: agree with the three rules"); here: rule (3): a `::` beginning an operand is a compile error, "nothing before the point".
+- 2026-12-02 "bare-label-clash: agree with compiler error. This means bare labels are effectively subroutine calls" (record: "2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)"); as asked: a bare name that is both a label of the definition and a binding in scope is a compile error naming `pattern(x)` or a rename; his observation answered in the next entry
+- 2026-12-02 "Labels: [x = ...x...]:  is the x label set first so it's visible inside the setting making the inner x recursive or no meaning it refers outside and the x label is set after? I say recursive, which can remain "under construction"." (record: "2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)"); RULED (he says so): inside `[x = …x…]` the inner bare `x` is x itself, recursively, under construction, the diagnostic "recursion: under construction" and never "illegal"; the clash rule unchanged
 rejected:
 - the empty-ENTRY error (`["", "M"]`) — by owner ruling — "2026-11-14 RULING — the empty-match hazard": it rejected legitimate optional parts and missed `/\d*/`.
 - the empty-search ERROR in predicate programs — by owner ruling — empty-search-error: a warning (`pcrec.empty.search`).
@@ -4564,7 +4591,7 @@ history:
 - 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): the row's "`..`" became three or more dots (naming `..`) and three or more colons (reserved). Status date 2026-11-27 to 2026-12-02.
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): row 1: "three or more dots" and "three or more colons" marked readings (RULING-2); the `A?::B` lexing added as a reading, colon-lexing open (RULING-3, GENFORM-8); until then the row ended "three or more dots, `...` (it names `..`); three or more colons (reserved for a stronger verb)".
 - 2026-12-02 (lane predfix150, R-3 of its rulings file; record "2026-12-02 OWNER RULING — colon-lexing: agree with the three rules"): the ruling folded. The errors row's clause until then: "`A?::B`, read `?:` then `:` (it names `(A?) :: B`; a reading, colon-lexing open)".
-
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)"): the `pattern($x)` row gains the clash error; the UNDER CONSTRUCTION bullet names own-name recursion (record "2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)").
 
 ## core/diagnostics/under-construction — The under-construction error
 slugs: under-construction-class
@@ -4598,6 +4625,7 @@ rulings:
 - 2026-11-28 "resolve-then-insert: yes." (record: "2026-11-28 OWNER RULING — resolve-then-insert: "yes" (an argument and a hole's expression resolve to one pattern; an explicit `i` applies to that pattern; `any_case` is its body)")
 - 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
 - 2026-12-02 (class: MANAGER, no owner words) review r149's dispositions ruled, all as proposed: a general sentence: a compile-time fact's warning fires where the compiler decides the fact, a stronger compiler adds firings and never changes answers, and under `warn.error` acceptance then depends on the compiler's reach (the manager's reading, TOLD; GENFORM-6); the source-terms sentence (GENFORM-3) (record: "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled")
+- 2026-12-02 "rx-skip-scope: (a) Does this mean that :: is not backed by pattern but is something new?" (record: "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"); as asked: (a), PCRE's inside the literal, confined at its edge, with a warning when the literal is placed inside a larger program, worded "the skip in this literal stops at its edge"; his question, whether `::` "is not backed by pattern but is something new?", answered by the manager there: `::` is still PCRE's `(*SKIP)`, confined means each operand behaves as a PCRE subroutine call
 rejected:
 - the warning `pcrec.flags.filter` (flags-warning, "when it works") — by owner ruling — resolve-then-insert line 3: "This replaces "each side takes the flag first" (2026-11-19), and the warning that went with it is withdrawn."
 - a `*` wildcard in a selector — by owner ruling — the amendment: `"*"` is the literal name and draws `warn.unused`.
@@ -4616,6 +4644,7 @@ readings:
 - his observation that a selector can catch a compiler warning and a library's of the same last component ("helpful or dangerous") is NOT ruled.
 - the causes of `pcrec.match.never` (the count holes' copies), `pcrec.case.fixed`, `pcrec.search.empty` and `pcrec.anchor.whole` stated in source terms (the manager's form call (c), core/principles/source-terms-diagnostics; meanings unchanged) — UNTESTABLE (wording; no answer moves, docs/dev/lanes/predfix148_evidence/predfix148_model.py ANSWERS148).
 evidence:
+docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py RXSKIP1202H (the row present)
 history:
 - 2026-11-19: the row `pcrec.flags.filter` added (flags-warning; the name the manager's placeholder).
 - 2026-11-14: names in dotted families, `@warn.off`; 2026-11-17: the principle, the list, the library path, the `pcrec.` prefix, polarity-rule, empty-search-error, numbered-label; 2026-11-19: dollar-diagnostic, plus-operands.
@@ -4645,6 +4674,7 @@ history:
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md the manager's form call (c); the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): four rows' causes in source terms (before: `pcrec.match.never` "every copy of a product removed"; `pcrec.case.fixed` "a letter made by `&` whose `fixed` mark changes an answer"; `pcrec.search.empty` "a searched final pattern that can report an empty find"; `pcrec.anchor.whole` with no place named); meanings unchanged.
 - 2026-12-02 (lane predfix148, citation only; record "2026-12-02 OWNER — diagnostics must speak the source (concern); asked as source-terms-diagnostics"): DISCUSSION (a concern), asked as source-terms-diagnostics (ruled: core/principles/source-terms-diagnostics).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md GENFORM-2, GENFORM-3, GENFORM-6; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): two general sentences: every row follows source-terms-diagnostics, a narrowing named; a compile-time fact's warning fires where the compiler decides it, and the `warn.error` consequence (the manager's reading, told); `pcrec.test.never` names the parts that fix the outcome; `pcrec.match.never`'s zero-values list gains "count" (before: "(pattern, class, range end)"). No answer moves.
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"): the row `pcrec.skip.literal` (a placeholder name, the manager's call at build) with his asked wording "the skip in this literal stops at its edge".
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic
@@ -4758,6 +4788,7 @@ rulings:
 rejected:
 readings:
 - exceptions 1-6 are review r138's KEEP-DOCUMENT rows (S-57, S-52, S-53, S-54, S-55, S-56); 7 and 8 the label-only group and the `_` name rule its fold named; each cites its own piece's rulings — a gathering, no new meaning (lane predrespell1201)
+- the bare-name cells (label only, binding only, both, own name) x (pattern position, left of `:`, the value side), each with its deciding sentence; three cells undecided (label only and own name on the value side, own name left of `:`) — printed by docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py NAMEGRID1202H, listed as owner questions in docs/dev/lanes/predfold1202h_report.md.
 evidence: none (no matching involved; each form's runs are its piece's)
 history:
 - 2026-12-01 (lane predrespell1201): a new piece, the syntax summary review r138 asked for (S-52..S-57, the label-only group, `_` privacy, brace counts inside `/.../`).
@@ -4768,7 +4799,7 @@ history:
 - 2026-12-02 (lane predfold1202f; records "2026-12-02 OWNER RULING — no-go-back: yes" and "2026-12-02 OWNER RULING — sequence-mark: `..` the sequence, `::` no-go-back, no spacing rule"): Patterns: "`...` the sequence (`..` a compile error)" became "`..` the sequence (`...` a compile error; no spacing rule), `::` the no-go-back point"; exception 9 added (`.`/`..`, `:`/`::`, no spacing rule, the dropped dot). ellipsis-sequence (this entry's slug) is superseded by sequence-mark. Status date 2026-12-01 to 2026-12-02.
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): the ellipsis-sequence rulings item marked REVERSED by sequence-mark (RULING-1); no meaning moved.
 - 2026-12-02 (lane predfix150, review docs/dev/reviews/2026-12-02-r150-predfold1202f.md; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r150 (predfold1202e + predfold1202f): dispositions ruled; point-scope and colon-lexing to ask"): the slugs line lists sequence-mark (shared with core/patterns/sequence, RULING-1); the Patterns bullet marks "`...` a compile error" a reading (RULING-2): until then "`..` the sequence (`...` a compile error; no spacing rule)".
-
+- 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)"): exception 2: a label of the definition with no binding of its name, in pattern position, is `pattern(x)` (before: "a BINDING elsewhere" without the exception, which made such a name a free name) (ruled bare-label-pattern, lib/builtin/pattern).
 
 ## core/spellings/condition-parentheses — A condition keeps its parentheses
 slugs:

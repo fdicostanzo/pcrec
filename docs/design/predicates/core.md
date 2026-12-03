@@ -320,10 +320,15 @@ needs: core/model/match
   (core/operators/statements).
 - Inside a larger program a literal starts from a strict subset: `\K`, `(*ACCEPT)`, `\G`, the backtracking verbs other
   than a bare `(*SKIP)` (`(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*SKIP:NAME)` and the rest, a reading) and callouts are refused until their predicate meaning is defined. A bare `(*SKIP)` is the no-go-back point `::`
-  written in rx text, the same meaning (core/patterns/no-go-back).
+  written in rx text, the same meaning (core/patterns/no-go-back). Ruled (rx-skip-scope): it is PCRE's own inside
+  its literal and confined at the literal's edge; a literal holding one placed inside a larger program draws the
+  warning "the skip in this literal stops at its edge" (`pcrec.skip.literal`, core/diagnostics/warnings). The lines
+  "Rx text" spell the fail `(?!)`, PCRE's `(*FAIL)`, which a larger program refuses (the subset above).
 see: core/holes/insert core/holes/no-hole
 WHOLE `a b` HOLDS, `ab` FAILS / SEARCHED `xa b` `a b`@1 / FIND-ALL `c a b ab` [`c`@0, `a b`@2] (`/a b|c/`)
 The ampersand is text: WHOLE `x&y` HOLDS, `ab` FAILS / SEARCHED `1 ab&cd x&y` `ab&cd`@2 / FIND-ALL `1 ab&cd x&y` [`ab&cd`@2, `x&y`@8] (`/[a-z]+&[a-z]+/`)
+Rx text, the literal alone: WHOLE `hello` HOLDS / SEARCHED `"hi" x` `x`@5 / FIND-ALL `say "hello world" now` [`say`@0, `now`@18] (`L`, L := `/"[^"]*"(*SKIP)(?!)|\w+/`: PCRE's own skip-fail idiom)
+Rx text, an operand: WHOLE `hello` HOLDS / SEARCHED `"hi" x` `hi`@1 / FIND-ALL `say "hello world" now` [`say`@0, `hello`@5, `world`@11, `now`@18] (`L | "zz"`, L := `/"[^"]*"(*SKIP)(?!)|\w+/`: confined at L's edge, with the warning; unconfined, rx-skip-scope's option (b), spliced globally: WHOLE `hello` HOLDS, SEARCHED `"hi" x` `x`@5, FIND-ALL [`say`@0, `now`@18])
 
 ### String literals   [core/patterns/strings]   ruled 2026-11-25
 A string has no pattern operators and no holes, every character a literal; `"` or `'` delimits, the other quote a plain character inside.
@@ -490,11 +495,10 @@ needs: core/patterns/sequence core/patterns/atomic
   Every composition (binding, hole, argument, array lift) confines its points, as PCRE confines a point in a called
   subroutine: one that fires fails its operand at this start, with no skip (the line "A binding"). An operand of
   `&` or `|` confines it too (the manager's readings: core/filters/and; the line "A later alternative").
-- A bare `(*SKIP)` in rx text is admitted with the same meaning (core/patterns/literals), acting within its literal:
-  inside it PCRE's own, the literal's whole pattern its scope, its own `|` not confining it; the literal, an operand,
-  confines it at its edge (the manager's reading; rx-skip-scope open). So `/"[^"]*"(*SKIP)(*FAIL)|\w+/` alone,
-  FIND-ALL `say "hello world" now` [`say`@0, `now`@18]; `/"[^"]*"(*SKIP)(?!)|\w+/ | "x"` finds every word.
-  `(*COMMIT)`, `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
+- Ruled (rx-skip-scope): a bare `(*SKIP)` in rx text has the same meaning (core/patterns/literals): PCRE's own
+  inside its literal, the literal's whole pattern its scope, its own `|` not confining it; confined at the
+  literal's edge, with the warning `pcrec.skip.literal` where the literal is placed inside a larger program (the
+  lines "Rx text", core/patterns/literals). `(*COMMIT)`, `(*PRUNE)` and the rest stay parked (parked/ideas/atomic).
 - Ruled (colon-lexing): `x?::y` is `x?` then the point; a `::` beginning an operand is a compile error, "nothing
   before the point" (core/diagnostics/errors).
 - It changes answers, so it applies only where written; never added by the compiler.
@@ -1189,7 +1193,7 @@ needs: core/model/match core/labels/labels-vs-captures
 see: core/diagnostics/warnings
 WHOLE `3qxx` FAILS, `q3xx` HOLDS (a = `3`), `7q3xx` HOLDS (a = `3`) / SEARCHED `3qxx` FAILS / FIND-ALL `3qxx q3xx 7q3xx` [`q3xx`@5, `7q3xx`@10] (`/(?:(?<a>\d)|(?<b>[a-z]))*xx/ & (a: <5)`)
 
-### Labels across composed parts   [core/labels/flow]   ruled 2026-11-27
+### Labels across composed parts   [core/labels/flow]   ruled 2026-12-02
 A label from a pattern is whatever label it shows where it is read; for names written in the definition a composed pattern and a literal behave alike (the last mention wins, nothing skipped).
 needs: core/labels/one-rule core/patterns/sequence
 - A part SURFACES a name where the name is visible in the definition, its protected labels included; what a
@@ -1212,6 +1216,8 @@ needs: core/labels/one-rule core/patterns/sequence
 - Under label-reference these rules judge a name read bare in the definition that writes the parts in place, or
   read through a label over the composition (`[ab = (B | A)]`, `ab.l`); one part's prefix (`A.h`) reads that part's
   own label (a reading; core/labels/paths/label-reference).
+- A label's own name inside its definition (ruled, under construction): in `[x = …x…]` the inner bare `x` is x
+  itself, recursively, never a label outside set after (lib/builtin/pattern, the line "Own name, the meaning to come").
 - The exception (ruled): what a separately defined piece reads INSIDE itself is its own settings only
   (core/holes/bare-condition/nested-scope). For the piece's USER default-export narrows "the same label behavior"
   too (a consequence, the manager's reading): the user reads only what the piece exports, so a binding composed from
@@ -1547,6 +1553,8 @@ see: lib/modifiers/length core/labels/export core/holes/bare-condition/nested-sc
   meant is what `binding.x` means.
 - Every printed program obeys it: no answer changes, only spellings (a reading, run on every re-spelled line).
   In a rule sentence a lone capital (`P`, `X`) stands for a pattern written in place (a reading).
+- Such a bare name in pattern position places the label's pattern, `pattern(x)` (ruled, bare-label-pattern:
+  lib/builtin/pattern).
 With its source: WHOLE `abc` HOLDS, `ab` FAILS / SEARCHED `abcd` `abc`@0 / FIND-ALL `abcdefg` [`abc`@0, `def`@3] (`chars & (count(@chars.ch, /(?s:.)/): 3)`)
 Bare: modes: a compile error (`chars & (count(@ch, /(?s:.)/): 3)`: `ch` is not written in it).
 
@@ -1723,7 +1731,7 @@ The caller's read, the part placed: modes: a compile error (`Y(isodate) & (isoda
 The caller's read, never placed: modes: a compile error (`Y(isodate) & (isodate.year: < 2100)`, Y(date) := `/x/`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`: `isodate.year`: Y never places its argument `date`, so `isodate` follows it nowhere: a read of it or its labels is a compile error (caller-reads-placed-part 1))
 An argument's part: WHOLE `2024!` HOLDS, `2150!` FAILS / SEARCHED `2150! 1999!` `1999!`@6 / FIND-ALL `2024! 2150! 1999!` [`2024!`@0, `1999!`@12] (`Y(isodate) & (Y.y: < 2100)`, Y(date) := `[y = date.year] .. "!"`, isodate := `[year = /\d{4}/] .. "-" .. [month = /\d\d/] .. "-" .. [day = /\d\d/]`)
 
-### Backreferences   [core/labels/backreferences]   ruled 2026-11-18
+### Backreferences   [core/labels/backreferences]   ruled 2026-12-02
 `\k<y>` reads PCRE's capture; a backreference to a name two groups of one literal carry is a compile error unless the literal says `(?J)`.
 needs: core/labels/labels-vs-captures core/labels/flow
 by: core/principles/namespace-at-reference
@@ -1732,6 +1740,8 @@ by: core/principles/namespace-at-reference
 - A reference inside an rx to a name that rx does not define is a compile error, never a look into the
   surroundings; a name crosses from one rx to another only by the defining rx exporting it.
 - Under `(?J)` the backreference reads PCRE's first set group of the name.
+- Outside rx text the same text is `$x`, and a bare label `x` places its pattern instead (ruled, bare-label-pattern:
+  core/values/reads, lib/builtin/pattern).
 - A reference to a name unset at that point fails, as regex's does (a reading).
 - Through a hole: core/holes/same-name.
 see: core/holes/same-name
@@ -1775,7 +1785,7 @@ needs: core/model/match core/labels/paths
   texts in the tuple set R); a record is the product of its entries: `(h: A, m: B)` = `((h, m): (A, B))`; no
   condition stands inside a group question (core/conditions/form/record-in-some).
 - An entry runs to the next comma or the closing parenthesis; inside an entry `&` and `|` bind tighter than `:`.
-- Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a label path is a label; on the value side a bare name is a binding and a label is read `$x`.
+- Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a label path is a label; on the value side a bare name is a binding and a label is read `$x`; in pattern position a bare label is its pattern (lib/builtin/pattern).
   Left of `:` a path's LAST step is a label (a metadata field alike, `w.index`); its earlier steps are sources,
   each a binding's name, a macro's name or a part label; a bare single name there is a label the definition itself
   writes (a reading, the manager's wording on his caveat, class AGREEMENT: "Agree caveat bindings used to scope labels (A.a: 8)").
@@ -1919,7 +1929,7 @@ see: core/conditions/form/value-left core/conditions/form/optional-edges core/co
 - "Any value their group could match" (the general form as first put) is the label's DOMAIN, ruled (absent-domain):
   the values it holds in some match of the pattern, conditions excluded (core/conditions/form/optional-entry); a
   match is a path (core/model/match): a label set only on a later path counts (the manager's reading).
-  Ruled (domain-context): a match with any surrounding text, never the stretch alone, so a lookaround reaching outside
+  Ruled (domain-context): the label's domain is taken over a match with any surrounding text, never the stretch alone, so a lookaround reaching outside
   the stretch may see text there; one domain for every mode, decided once at compile time (the line "A lookbehind
   outside the stretch"). The manager's reading: where no surrounding text lets a match set the label, the domain is
   empty and the entry never holds (the line "No text lets the label be set").
@@ -2241,7 +2251,7 @@ Kinds: WHOLE `123` HOLDS, `812` FAILS / SEARCHED `7 8 12` `12`@4 / FIND-ALL `12 
 
 ## Values   [core/values]
 
-### Reading a label   [core/values/reads]   ruled 2026-11-23
+### Reading a label   [core/values/reads]   ruled 2026-12-02
 `$y` reads the label, everywhere, holes included; a read is a one-string rx known at match time.
 needs: core/labels/labels-vs-captures core/labels/backreferences core/conditions/pass-start-read
 see: core/holes/value core/diagnostics/dollar-form core/values/one-type core/holes/bare-condition/labels
@@ -2254,6 +2264,8 @@ see: core/holes/value core/diagnostics/dollar-form core/values/one-type core/hol
   value hole it is literal text, as any read there (the manager's reading (c); the line "`$0` in a value hole").
 - PCRE's capture (its value for the name: core/labels/labels-vs-captures) is `\k<y>` inside rx text; where a `$` reads, the form
   that reads the capture is still to be spelled (core/spellings/placeholders).
+- In pattern position `$x` is the label's text and a bare label `x` its pattern (ruled, bare-label-pattern:
+  lib/builtin/pattern; the line "The same text" there).
 - A `$` read resolves in the namespace at the point it is written: in an `&` operand, the chain's labels; in a
   value hole, every label visible in the definition the hole is written in (core/labels/export) as it stands at
   the hole; a separately defined piece names only labels it holds and reads only its own settings
@@ -3404,7 +3416,8 @@ see: lib/builtin/warn lib/builtin/export lib/builtin/options lib/assert/assert l
   reading). Every printed program in these documents assumes `{*} := pcrec` first.
 - An undeclared name that is not a label is a compile error with a suggestion (for a standard name: `{*} := pcrec`
   or `pcrec.NAME`); a binding that hides a label
-  draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label. Since label-reference only the labels a
+  draws a warning (`pcrec.label.hidden`), and `$x` still reaches the label; in pattern position a bare label with no
+  binding of its name is `pattern(x)`, and with one the compile error (ruled, lib/builtin/pattern). Since label-reference only the labels a
   definition itself writes can meet a binding's name, so it fires on a label written in the definition against a
   binding of the same name, and for binding names on a library adding one under `{*} := sys.import(…)`
   (core/modules/all-symbols) (a reading, the manager's, on his observation that "The textually visible rules solves
@@ -3423,7 +3436,7 @@ modes: n/a (the program's shape; no matching involved)
 A module is reached by `sys.import` and described by its map interface. Every spelling in this section is a
 placeholder (core/spellings/placeholders).
 
-### A module is a map   [core/modules/map]   ruled 2026-12-01
+### A module is a map   [core/modules/map]   ruled 2026-12-02
 `{ }` is the one constructor of arrays and maps: `{A, B}` an array, `{a = A, b = B}` labels its elements; as a pattern it is the alternation in written order; `.` reaches members.
 needs: core/operators/bindings core/arrays/lift
 see: core/modules/map/access core/values/metadata core/labels/export parked/ideas/export-two-labels parked/ideas/select-by-position
@@ -3443,6 +3456,8 @@ see: core/modules/map/access core/values/metadata core/labels/export parked/idea
   settings are an array, read `@h`, so the second setting is `@h[2]`; a bare `h[2]` on a label is a compile error
   naming `@h[2]` (core/labels/labels-vs-captures/array-vs-passes).
 - An infinite key is under construction (core/diagnostics/under-construction).
+- A member whose value is a module stays a module, so a path reads through it (`lib.rx.digit`); how a library
+  builds one: ruled, namespace-construction (lib/builtin/export).
 - Open, not ruled: a key read at match time; brackets on a module; the labels under a join; the two `.index`
   edges (a label whose alternative was not taken; nested alternations): listed in the details entry.
 As a pattern: WHOLE `7` HOLDS, `x` HOLDS, `7x` FAILS / SEARCHED `-x7` `x`@1 / FIND-ALL `7x-y` [`7`@0, `x`@1, `y`@3] (`m`, m := `{a = /\d/, b = /[a-z]/}`)
@@ -3556,7 +3571,9 @@ see: core/operators/statements lib/builtin/eval
 - `sys.eval` is used only under `sys.options.on("eval")` (lib/builtin/eval).
 - A program's own binding or parameter named like a name the line brings (`date := …`, a parameter `text`) hides
   it, by the shadow rule (the inner name wins, core/operators/bindings): legal, and not the two-spreads error;
-  `pcrec.label.hidden` only where its own case applies, a label hidden (the manager's reading).
+  `pcrec.label.hidden` only where its own case applies, a label hidden (the manager's reading). In pattern position
+  a bare name that is a label of the definition and a binding in scope, one this line brings included, is the
+  compile error naming `pattern(x)` or a rename (ruled, bare-label-clash: lib/builtin/pattern).
 - One module tree: the rx parts live inside `pcrec` (`pcrec.rx.digit`); `{*} := pcrec` gives `rx` bare
   (`rx.digit`), `{rx} := pcrec` only the rx parts, and `digit` bare needs `{*} := rx` after it (the manager's answer
   to his "pcrec.rx ?", told under default-imports); every sub-namespace the same way (`pcrec.math.add`).
@@ -3698,14 +3715,14 @@ see: core/principles/source-terms-diagnostics
 | a positional entry after a named one (for now); a parameter filled twice or a name the head lacks; two heads for one name; a default naming a later parameter; `_` where the construct has no form without the part | core/operators/bindings/call-forms, core/operators/bindings/unspecified |
 | a quantifier on a condition; a piece of a filter operand that might look outside the matched text | core/conditions/quantified, core/filters/operand-context |
 | an rx where the other kind is needed (can match, can filter) | core/filters/kinds |
-| `pattern($x)` (it names `pattern(x)`); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
+| `pattern($x)` (it names `pattern(x)`); a bare name in pattern position both a label of the definition and a binding in scope (it names `pattern(x)` or a rename; ruled, bare-label-clash); a bare numeral left of `:` (it names `$1`); a selector matching no name on its list (options, warnings, export, import; the manager's reading); `sys.options.on("vm")` until the VM unit lands (it says the unit is required); `sys.options.on("eval")` until its unit lands, the same text (the manager's reading) | lib/builtin/pattern, core/labels/numbers, lib/builtin/options/names, lib/builtin/options/restrictions, lib/builtin/eval |
 | `\k<h>` to a name two groups of one literal carry, without `(?J)`; a number naming a group ambiguously | core/labels/backreferences, core/labels/numbers |
 | a hole position with no rule; an array in a group-name hole; a member that is not a count; a range written out of order; an option hole that is not one legal value; a backreference number from a hole, or a name hole that is not one name | core/holes/insert and its position pieces |
 | `${@y}`, not defined; a single-value function on an operand with an assertion looking outside | core/holes/value (the idea: parked/ideas/array-in-hole), core/values/functions |
 | an edge assertion in `enumerate`'s argument; an infinite or over-budget argument | lib/builtin/enumerate |
 | no file matched by `sys.import`; one member name from two files of one `{*}` import; a `*` not first; one name brought by two spreads (it names both) | lib/builtin/import, core/modules/conflicts, core/modules/all-symbols |
 | an import from a file that exports nothing (it names the file; the manager's reading); a recursion through a parameterised definition other than one integer literal parameter strictly decreasing to a literal base case | core/modules/export, (a reading; no piece) |
-- UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there (core/diagnostics/under-construction).
+- UNDER CONSTRUCTION is a class of its own: the meaning is defined, the build is not there (core/diagnostics/under-construction); a label's own name inside its definition, `[x = …x…]`, is one: "recursion: under construction" (lib/builtin/pattern).
 - Every row's text follows core/principles/source-terms-diagnostics: it names the written parts and the operations that made them, never the lowered form (the manager's reading; the wording at build).
 - Four candidates whose only ground was "probably a mistake" are warnings: an empty search, a test that can never pass, a nullable hit argument, the `$x & S` form.
 modes: n/a (compile errors)
@@ -3715,7 +3732,7 @@ The under-construction error keeps its own class, worded as under construction (
 by: core/principles/build-later
 modes: n/a (a compile error)
 
-### Warnings   [core/diagnostics/warnings]   ruled 2026-11-22
+### Warnings   [core/diagnostics/warnings]   ruled 2026-12-02
 Every warning is structural or defined by a library, has one stable name and can be switched off or made an error by a selector; a warning moves no answer.
 needs: core/values/arithmetic
 by: core/principles/structural-warnings
@@ -3753,6 +3770,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.case.fixed` | an `&` side whose own case flag keeps a letter of the result `fixed`, where that changes an answer (his "Warning confirm"); it names that side and its flag | core/holes/flags |
 | `pcrec.label.parameter` | a label on an argument naming a parameter of the callee (a reading) | core/operators/precedence |
 | `pcrec.class.join` | `[^${c}]` with two or more different values: it points at `[^${join(c)}]` | a reading (core/holes/negated-class) |
+| `pcrec.skip.literal` | a literal holding a bare `(*SKIP)` placed inside a larger program: "the skip in this literal stops at its edge" | rx-skip-scope (core/patterns/literals) |
 modes: n/a (warnings)
 
 ### The `$x & S` warning   [core/diagnostics/dollar-form]   ruled 2026-11-19
@@ -3847,8 +3865,8 @@ see: core/operators/statements core/operators/precedence core/operators/bindings
      core/principles/one-scope (an operator is evaluated where written) it is his case-flag-by-spelling: under one
      `(?i)` a set written with `&`/`~` and its lookaround spelling in rx text answer apart (core/patterns/flags).
   2. A bare name is a LABEL in a label slot (left of `:` or `?:`, left of the labelling `=`, in an export list, a
-     symbol or reference argument its callee's head declares) and a BINDING elsewhere (core/conditions/form,
-     core/operators/bindings/reference; the slot list, the manager's).
+     symbol or reference argument its callee's head declares) and a BINDING elsewhere, except in pattern position a
+     label of the definition with no binding of its name: `pattern(x)` (ruled, lib/builtin/pattern) (core/conditions/form, core/operators/bindings/reference; the slot list, the manager's).
   3. Kept aliases: `/abc/i` is a leading `(?i)` (trailing-literal-flags); `x{3,}` is `x{3,_}` (brace-count-underscore).
   4. The zero-width family's two stated exceptions: atomic a name, `atomic(…)`; lookbehind rx text only.
   5. `{` by the token after it: a map or array `{a = A}`, a binding list `{…} :=` (nesting inside one), an export list `[{…} = A]`, a
