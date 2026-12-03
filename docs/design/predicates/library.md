@@ -197,7 +197,7 @@ defined: native (it reads a group's written pattern, which no expression of the 
 - Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the inner bare `x` is x itself, recursively
   (PCRE's `(?<x>…(?&x)…)`); for now the diagnostic "recursion: under construction", never "illegal"
   (core/diagnostics/under-construction). A binding x in scope as well makes the setting the one-label-rule
-  compile error (the manager's reading). The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built). Not decided either: a label's own name in a hole inside its setting (`[x = "a" .. /${x}/? .. "b"]`). A binding naming its own group (`year := /(?<year>\d{4})/`) is a compile error (ruled, binding-names-own-group): the binding's own name is in scope in its body for name clashes, so one-label-rule decides it, a part label `[year = …]` or a label-only group `(?<:year>…)` in the body alike; the message names the binding and asks to rename the group or the binding (the manager's readings); what a self-reference means stays binding-own-name.
+  compile error (the manager's reading). The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built). Not decided either: a label's own name in a hole inside its setting (`[x = "a" .. /${x}/? .. "b"]`). A binding naming its own group (`year := /(?<year>\d{4})/`) is a compile error (ruled, binding-names-own-group; the line "A binding naming its own group"): the binding's own name is in scope in its body (core/operators/statements), so one-label-rule decides it, a part label `[year = …]` or a label-only group `(?<:year>…)` in the body alike; the message names the binding and asks to rename the group or the binding (the manager's readings); what a use of the name there means is binding-own-name, not stated.
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern(x)}/` is `(?<x>\d+),(?:\d+)`)
 No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern(x)}/` is `(?<x>ab),(?i:ab)`)
@@ -209,6 +209,7 @@ Its text in a hole: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `a 12,345 7,7
 Labels inside a placed copy: WHOLE `12,345` HOLDS (d = `2`) / SEARCHED `x12,345` `12,345`@1 (d = `2`) / FIND-ALL `12,345 7,8` [`12,345`@0, `7,8`@7] (`/(?<x>(?<d>\d)+),/ .. x` is `(?<x>(?<d>\d)+),(?&x)`: d is the group's setting, never the copy's `5`)
 A label read beside the copy: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `73 37` `37`@3 / FIND-ALL `37 73 41` [`37`@0, `41`@6] (`[x = /(?<d>\d)/] .. x & (d: <5)`: the bare `d` reads the group's setting, the copy's sits behind its gate; PCRE's `(?<x>(?<d>\d))(?&x)` sets d the same)
 Own name, the meaning to come (under construction): WHOLE `aabb` HOLDS, `aab` FAILS / SEARCHED `xaaabbb` `aaabbb`@1 / FIND-ALL `ab aabb aab` [`ab`@0, `aabb`@3, `ab`@9] (`[x = "a" .. x? .. "b"]` is `(?<x>a(?&x)?b)`; today the diagnostic "recursion: under construction")
+A binding naming its own group: modes: a compile error (`year & (year.year: < 2000)`, year := `/(?<year>\d{4})/`: the group `year` is set inside the binding `year`, whose own name is in scope in its body: rename the group or the binding)
 
 ### sys.eval   [lib/builtin/eval]   under-construction 2026-11-19
 `sys.eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, usable only under the switch `sys.options.on("eval")`.
@@ -882,7 +883,7 @@ defined: ?
 ## Records   [lib/records]
 
 ### file.records   [lib/records/records]   reading 2026-11-19
-`file.records(text, x)` is an rx whose array has one item per compile-time match of the item rx over a compile-time text.
+`file.records(t, x)` is an rx whose array has one item per compile-time match of the item rx `x` over a compile-time text `t`.
 needs: lib/builtin/enumerate
 module: pcrec.file
 defined: native (a compile-time search over a text)

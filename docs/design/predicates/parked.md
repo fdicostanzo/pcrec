@@ -680,5 +680,5 @@ Trigger: the first test suite that hits a spread-name clash.
 Source: his words in clash-spread-names, an idea he named beside the ruling, not ruled (the details entry).
 see: core/modules/default-set core/modules/all-symbols lib/builtin/options
 - Today a spread name is a binding in scope like any other, and setting a label of its name, by any spelling
-  (`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); the option's spelling and reach are open.
+  (`[range = …]`, `(?<range>…)`: one-label-rule), is a compile error (ruled, clash-spread-names); so is a binding, a parameter or a symbol of its name (ruled, no-shadowing), a larger population a release adding a name can break; whether the option reaches those too is open (the manager's reading), as are its spelling and reach.
 modes: n/a (parked: not in the language)
