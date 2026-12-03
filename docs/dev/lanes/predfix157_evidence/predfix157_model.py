@@ -2,7 +2,7 @@
 r"""predfix157_model.py -- lane predfix157's evidence, the NEW CHAIN HEAD (successor of predfold1203b_model.py).
 
 Cut 05e78dac4 (lane/pred-rev28): review r157's ruled dispositions (scratch crit-predfold1203b/dispositions.md; record
-"2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask") applied by fix.py, run once.
+"2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask") applied by fix.py, then fix2.py, each run once.
 Premise (verified at the cut): pred_doc_lint "failed 0"; predfold1203b_model "9 checks, 0 failed". The record range is
 PINNED: from the entry after BNOG (binding-names-own-group) through END = MGR157, the record's tail at the cut.
 
@@ -23,7 +23,7 @@ Checks (plants: PREDFIX157_SABOTAGE=<id>; document plants alter the documents' t
                                                                                        plant s5 (document): a ground replaced
   NAMEGRID157  the name grid as PINNED DATA. (A) label spelling x occurrences x read kind, RUN (python3 -I re and
                libpcre2 on each rx-text spelling verbatim), from predfold1203b. (A2) the binding's own body, 5 spellings x
-               5 read kinds: the error. (B) 10 name kinds written x 14 outer names (140 cells), each cell a verdict
+               5 read kinds: the error, its pinned verdict compared to its key's polarity. (B) 10 name kinds written x 14 outer names (140 cells), each cell a verdict
                (E error, L legal, U undecided, C under construction, n/a) and the KEYS of its deciding sentences; every key
                a fragment found in its piece (or details entry) carrying its sense word, every key of a cell of the cell's
                polarity (or a neutral scope fact); cell, row and column counts pinned; no base sentence CONTRARY to the
@@ -38,11 +38,12 @@ Checks (plants: PREDFIX157_SABOTAGE=<id>; document plants alter the documents' t
                binding-list name / label reusing a name in scope (a `{*}` name, a binding or macro of the unit, an
                enclosing hole binding), one name bound twice in a printed program, a binding or macro whose body sets a
                label of its own name; allowed only (a) on a `modes: a compile error` line, (b) in a sentence about the
-               error, (c) inside his quoted words, (d) a provided name's own definition in pcrec's file. One plant PER ARM
-               (w1..w11), each caught by its own arm.
+               error, (c) inside his quoted words, (d) a provided name's own definition in pcrec's file. A parameter piece it cannot read (marks
+               `->`, `<-`, `@`, `=`) is a FAIL, never skipped. Each arm's witness (the plant's
+               program) is scanned on EVERY run and must reach its arm; one plant PER ARM (w1..w11), each caught by its arm.
   NEGSWEEP157  the same scanner over all six files' live units (details: not `history:`, `rulings:`, `rejected:`): no
                program reuses a name in scope except as allowed, (e) a details readings item at a tag the dated item
-               (core/operators/bindings, review r157 A6) lists; the list equals the census.
+               (core/operators/bindings, review r157 A6) lists; (f) an item marked WITHDRAWN/REVERSED/...; the list equals the census.
                                                                                        plant s9 (document): a reading binding `date`
   LINT157      pred_doc_lint ends "failed 0".                                         plant s10: the verdict line replaced
 Verdict: the last line `predfix157_model: N checks, F failed`; exit non-zero iff F > 0.
@@ -450,7 +451,7 @@ VERDICTS = (
  ('core/operators/bindings', '- (no-shadowing, reading 2)', "— SUPPORTED by the documents' words (no run): the rule names what is WRITTEN"),
  ('core/operators/bindings', '- (no-shadowing, reading 3)', '— SUPPORTED (predfold1203b_model.py RENAME1203B'),
  ('core/operators/bindings', '- (no-shadowing, reading 4)', "[review r157 A6 (GEN-3), the manager's reading: pcrec's own library file has its own names in scope"),
- ('core/operators/bindings', '- (no-shadowing, reading 5)', "SUPPORTED by his words \"It would include label symbols\""),
+ ('core/operators/bindings', '- (no-shadowing, reading 5)', "in scope at its definition is the error, the caller's `->x` remaining under one-label-rule and one-kind-per-name — SUPPORTED by his words \"It would include label symbols\""),
  ('lib/builtin/pattern', "- (binding-names-own-group, the manager's reading 1)", "— SUPPORTED by the record (the RULING's class line: the example is a compile error)"),
  ('lib/builtin/pattern', '- (binding-names-own-group, reading 2)', "— SUPPORTED by the documents' words (no run): one-label-rule covers every spelling"),
  ('lib/builtin/pattern', '- (binding-names-own-group, reading 3)', '— UNTESTED (no build; the D26 tier)'),
@@ -557,6 +558,7 @@ GRID = {
  9: [_E('CALLER', 'OLR'), _E('CALLER', 'THRU'), _E('CALLER'), _E('CALLER', 'CSN'), _E('CALLER'), _U('PCRECU'), NA('a call written at program level has no enclosing parameter'),
      _L('TWOSYM'), _U('LPATH'), NA('the caller\'s name is the caller\'s'), NA('a call has no body'), NA('a call has no body'), NA('a call is no hole binding'), NA('a call is no hole binding')],
 }
+A2V = 'E'   # (A2): every spelling x read kind of a label named like its binding, set in the binding's own body
 PIN = {'rows': 10, 'cols': 14, 'B': 140, 'tally': {'E': 75, 'L': 13, 'U': 10, 'C': 1, 'n/a': 41}, 'A': 51, 'A2': 25, 'all': 216}
 def run_line(rx, l):
     cl = claims(l); want = [v for _, _, v in cl]; got = run_claims(rx, cl); return got, want
@@ -626,8 +628,8 @@ def namegrid():
     n2 = 0
     for sp in SPELLS:
         for kind in KINDS:
-            n2 += 1; cells.append((sp.replace('x', 'year'), 'inside `year := …`', kind, 'E', S('OWNG'), 'compile error at the setting'))
-            if not keyok['OWNG'] or KEYS['OWNG'][3] != 'E': bad.append('(A2) %s x %s: its key is not an error sentence' % (sp, kind))
+            n2 += 1; cells.append((sp.replace('x', 'year'), 'inside `year := …`', kind, A2V, S('OWNG'), 'the setting inside its own binding'))
+            if not keyok['OWNG'] or KEYS['OWNG'][3] != A2V: bad.append('(A2) %s x %s: verdict %s, its key OWNG of polarity %s' % (sp, kind, A2V, KEYS['OWNG'][3]))
     # ---- (B) the pinned data
     tally = {}
     if len(grid) != PIN['rows'] or len(ROWS) != PIN['rows'] or len(COLS) != PIN['cols']: bad.append('grid shape %d rows / %d labels / %d cols, pinned %d x %d' % (len(grid), len(ROWS), len(COLS), PIN['rows'], PIN['cols']))
@@ -800,14 +802,16 @@ def holes(u):
 ARMS = ('binding over a {*} name', 'macro name over a {*} name', 'parameter over a {*} name', 'parameter over a binding or macro of the unit',
         "hole binding over an outer name", 'hole binding over an enclosing hole binding', 'body sets a label of its own name',
         'one name bound twice', 'label over a {*} name', 'label over a binding or macro of the unit')
+UNPARSED = []   # parameter pieces the scanner could not read: any is a FAIL (a parameter the arms never saw)
 def scan(u, printed, FIRST):
     ins = inspan(u); qu = quoted(u, ins); found = []   # (arm, name, pos)
     defs, params, binds, holeb = {}, [], [], {}
     for m in DEF.finditer(u):
         defs.setdefault(m.group(1), m.start())
         for p in re.split(r',\s*', m.group(2)):
-            mm = re.match(r'\s*(->|<-)?(\w+)', p)
+            mm = re.match(r'\s*(->|<-|@|=)?(\w+)', p)
             if mm: params.append((mm.group(2), m.group(1), m.start()))
+            elif p.strip(): UNPARSED.append((p, u[:80]))
         if owngroup(m.group(1), body_after(u, ins, m.end())): found.append((ARMS[6], m.group(1), m.start()))
     for m in re.finditer(r'(?<![\w.$>-])(\w+) :=', u):
         j = m.start()
@@ -896,13 +900,17 @@ def sweep():
         if sab(w): base['core'] = base['core'].replace('\n### ', '\n' + PL % prog, 1)
     FIRST = first_level(base['core'])
     hits, nunits = sweepcore(base, FIRST, BASE, False, None)
+    reach = []   # every arm reached on every run: its witness (the plant's program, scanned in memory) must hit it
+    for w, (arm, prog) in SWPLANT.items():
+        if arm not in [a for a, _, _ in scan((PL % prog)[:-6], True, FIRST)[0]]: reach.append('%s does not reach its arm: %s' % (w, arm))
     bad = [h for h in hits if h[5] == 'NOT ALLOWED']
+    unp = list(UNPARSED); del UNPARSED[:]
     for h in hits: print('   %-7s %5d %-40s %-46s `%s` | %s' % h[:6])
     tally = {}
     for h in hits: tally[h[5]] = tally.get(h[5], 0) + 1
-    check('SWEEP157', not bad, '%d units scanned in the base files, %d arms (%s); %d first-level names read from default-set; %d hits, each allowed (%s)' % (
-        nunits, len(ARMS), '; '.join(ARMS), len(FIRST), len(hits), ', '.join('%s %d' % kv for kv in sorted(tally.items()))) if not bad else
-        str(['%s:%d %s `%s` [%s]' % (h[0], h[1], h[3], h[4], h[6][:80]) for h in bad[:5]]))
+    check('SWEEP157', not bad and not unp and not reach, '%d units scanned in the base files, %d arms (%s); %d first-level names read from default-set; %d witnesses, each reaching its arm; %d hits, each allowed (%s)' % (
+        nunits, len(ARMS), '; '.join(ARMS), len(FIRST), len(SWPLANT), len(hits), ', '.join('%s %d' % kv for kv in sorted(tally.items()))) if not bad and not unp and not reach else
+        str(['%s:%d %s `%s` [%s]' % (h[0], h[1], h[3], h[4], h[6][:80]) for h in bad[:5]] + ['unparsed parameter %r in %s' % x for x in unp[:3]] + reach))
 def negsweep():
     now = dict(NOW)
     if sab('s9'):
@@ -911,6 +919,7 @@ def negsweep():
     bad = []
     if not dated: bad.append('the dated readings item (core/operators/bindings, review r157 A6) or its residue list is missing'); dated = []
     hits, nunits = sweepcore(now, FIRST, NAMES, True, dated)
+    bad += ['unparsed parameter %r in %s' % x for x in UNPARSED[:3]]; del UNPARSED[:]
     bad += ['%s:%d %s %s `%s` [%s]' % (h[0], h[1], h[2], h[3], h[4], h[6][:80]) for h in hits if h[5] == 'NOT ALLOWED']
     etags = sorted({h[2] for h in hits if h[5].startswith('(e)')})
     if etags != sorted(dated): bad.append('the dated item lists %s; the census reads renamed at %s' % (sorted(dated), etags))

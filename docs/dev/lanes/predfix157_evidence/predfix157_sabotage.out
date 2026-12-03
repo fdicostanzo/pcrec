@@ -1,4 +1,4 @@
-# predfix157_model.py sabotage run: PREDFIX157_SABOTAGE=<plant>; each plant must fail exactly its own check
+# predfix157_model.py sabotage run: PREDFIX157_SABOTAGE=<plant>; each plant must fail exactly its own check (the sweep plants: by their own arm)
 s1 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SUCC157)
     FAIL SUCC157: ['1 undeclared, 0 not seen, last predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)']
 s2 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (CITES157)
