@@ -396,7 +396,7 @@ static void run_case(Ctx *cx, Ast *root)
     pcrec_nfa_wrap_unanchored(cx, fn);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
-                    fn->start, false);
+                    PCREC_MAX_TABLE_ENTRIES, fn->start, false);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
     ne->notempty = true;
     pcrec_build_min_dfa(cx, &pcrec_bs_retry, fn, ne, fn->anch_start);

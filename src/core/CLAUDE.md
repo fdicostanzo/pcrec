@@ -36,7 +36,7 @@ Maintenance: update this file when files are added/removed or their roles change
 - `kindrow.def` — the per-kind attribute row ([INLINE-C] 1a): TEXT/PATH/READS/ERASE/NEVER per `AKind`, read via `pcrec_kind_row`/`pcrec_ast_row` (NEVER, the never family's one propagation, via `pcrec_never_by_row`; span_arms RM-6); a kind without a row fails to compile (`tests/core/kindrow_check.sh`).
 - `part_layout.def` — part-layout vocabulary X-macros (`PL_CLASS/VALUE/RANK/WHY`).
 - `axes.def` — optimization-axis table (deny/force tokens, `-fno-X`/`-fX` spellings, default polarity).
-- `limits.h` / `limits.def` — every accept/reject/promise number, provenance-tiered.
+- `limits.h` / `limits.def` — every accept/reject/promise number, provenance-tiered; `limits.c` reads one by ID.
 - `internal.h` — shared types (Arena, StrBuf, Ctx, Job, Nfa, Dfa, Ast union, RegRow vocabulary, VerbName/PosixName tables, ExtPort types, BufSurface, CompPart/PcrecEmitIn, fit/ladder types) and layer-grouped declarations.
 - `compile.c` — pipeline driver (`compile_driver`, retry/fit ladder, tune application, composer/tree hooks, compound walk, `pcrec_ctx_fail`, `pcrec_default_options`, `pcrec_count_groups`, `pcrec_compile_driver` exported face).
 - `compile_defs.c` — `pcrec_compile_defs` (`--source` composition entry) and nothing else.
@@ -54,7 +54,7 @@ Maintenance: update this file when files are added/removed or their roles change
 
 ## Pointers
 
-`APPROACH.md`; `docs/design/utf8_design.md` (§2.2 cpset, §4 folds); `docs/design/subroutines_design.md`; `docs/design/findings/design.md` §6; `docs/design/compound.md`; `docs/design/dec_fallback.md`; `docs/design/ctx_span.md`; `docs/design/measure_sets.md`; `docs/design/compound_entries.md`; `docs/design/variables_common.md`; `docs/spec/limits.md` §8; `docs/spec/tuning.md`; `docs/spec/measures.md`; `docs/spec/findings.md`; `docs/dev/coding_guide.md`; decisions D26, D31, D46, D58, D62, D65, D67, D70, D76, D77, D80, D81, D82, D94, D103, D108, D111/D112, D126, D135, D146/D147, D157. See `src/gen/CLAUDE.md`, `src/opt/CLAUDE.md`, `src/parse/CLAUDE.md`.
+`APPROACH.md`; `docs/design/utf8_design.md` (§2.2 cpset, §4 folds); `docs/design/subroutines_design.md`; `docs/design/findings/design.md` §6; `docs/design/compound.md`; `docs/design/dec_fallback.md`; `docs/design/ctx_span.md`; `docs/design/measure_sets.md`; `docs/design/compound_entries.md`; `docs/design/variables_common.md`; `docs/spec/limits.md` §8; `docs/spec/tuning.md`; `docs/spec/measures.md`; `docs/spec/findings.md`; `docs/dev/guide/`; decisions D26, D31, D46, D58, D62, D65, D67, D70, D76, D77, D80, D81, D82, D94, D103, D108, D111/D112, D126, D135, D146/D147, D157. See `src/gen/CLAUDE.md`, `src/opt/CLAUDE.md`, `src/parse/CLAUDE.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__core.md
 

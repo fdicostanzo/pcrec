@@ -4014,9 +4014,9 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st);
  * for its class (axis I, below), named by `pcrec_clskit_test_name` -- one
  * expression, never a second reading of the class. */
 static const char *dfa_scan_body_name(Ctx *cx, const Dfa *d, int st);
-/* Is `e` the scan-edge candidate, i.e. did this state take an edge? Asked by
- * NAME (not `&dfa_edges[0]`), at three call sites, two above that array. */
-static bool dfa_edge_taken(Ctx *cx, const DfaEdge *e);
+/* Did this state take an edge: the selected row's `takes` column (defined
+ * below `dfa_edges`; both call sites sit above it). */
+static bool dfa_edge_taken(const DfaEdge *e);
 
 /* ---- [CC-DIFF] STEP 1 (b): THE UNIFORM-TABLE FOLD ------------------------
  *
@@ -4724,6 +4724,11 @@ typedef struct {
                           * accept was not the one evaluated -> every skip is
                           * bounded at n-1 and the prefilter loses its early-out */
     bool empty;          /* nothing can match: the whole body is one `return 0` */
+    bool formw;          /* D164 B3 FORM W (endmark.md §R.4.6): a one-walk
+                          * reverse form whose seed states are compile-time
+                          * constants, so AXIS D's `seeded` declines and its
+                          * `constant` is the selected form (r147
+                          * CAND-NAMED-WALKER) */
     DfaPfKind kind;      /* the prefilter the forward scan carries */
     CandSet   cand;      /* D63's candidate set; meaningful when kind != NONE */
     /* [OPT-K] THE K-SET WALK (the `kset_walk` fact) the window statement
@@ -5095,7 +5100,7 @@ static const char *scan_edge_of(Ctx *cx, const Dfa *d, const char *so_far)
          * no body to name. Then AXIS I's chosen object's own `c.name` IS the
          * value (D82 rule 2) -- never a second reading of the predicate that
          * chose it. */
-        if (!dfa_edge_taken(cx, dfa_edge_of(cx, d, i))) continue;
+        if (!dfa_edge_taken(dfa_edge_of(cx, d, i))) continue;
         const char *v = dfa_scan_body_name(cx, d, i);
         if (!strcmp(so_far, "none")) so_far = v;
         else if (strcmp(so_far, v)) return "mixed";
@@ -6110,26 +6115,6 @@ static const void *dfa_select(const void *list, size_t n, size_t sz,
     ((const T *)dfa_select((list), sizeof(list) / sizeof((list)[0]),          \
                            sizeof((list)[0]), (sel), (flags)))
 
-/* The candidate of an axis list whose listed NAME is `name`, found by object
- * rather than by position ([GRAPH-FORM] U2, graph_form.md 3.6): a reader that
- * needs one specific candidate names it, so a row prepended to the list
- * (`primed` ahead of AXIS D's `seeded`) cannot silently re-aim it. A name
- * absent from the list is an internal error, never a fallback. */
-static const void *dfa_cand_named(Ctx *cx, const void *list, size_t n, size_t sz,
-                                  const char *name)
-{
-    const char *base = (const char *)list;
-    for (size_t i = 0; i < n; i++) {
-        const DfaCand *cand = (const DfaCand *)(const void *)(base + i * sz);
-        if (!strcmp(cand->name, name)) return (const void *)(base + i * sz);
-    }
-    pcrec_ctx_fail(cx, 0, "internal error: no axis candidate named '%s'", name);
-    return NULL;
-}
-#define DFA_CAND_NAMED(T, cx, list, name)                                     \
-    ((const T *)dfa_cand_named((cx), (list), sizeof(list) / sizeof((list)[0]), \
-                               sizeof((list)[0]), (name)))
-
 /* The total fallback every candidate list ends with. `dfa_select` returning
  * NULL is unreachable BECAUSE of these: a list missing one would crash the
  * walk rather than emit a machine with a hole in it. */
@@ -6582,8 +6567,11 @@ static const DfaView dfa_views[] = {
 /* ---- AXIS D: the start seed --------------------------------------------- */
 
 /* AXIS D's first candidate: does this machine need mechanism 4's start
- * seeding — a start state chosen from the CONTEXT BYTE rather than fixed? */
-static bool seed_applies(const CandSel *s) { return dfa_start_from_context(s->d); }
+ * seeding — a start state chosen from the CONTEXT BYTE rather than fixed?
+ * Never on a FORM W reverse form, whose seeds are compile-time constants
+ * (`UnanchStart.formw`). */
+static bool seed_applies(const CandSel *s)
+{ const UnanchStart *u = s->us; return !u->formw && dfa_start_from_context(s->d); }
 
 /* The start state's cell, the dead cell when `s0` is dead. [UCP] U2: a
  * REVERSE machine's `s0` ("no character to the right") is dead for a pattern
@@ -13098,6 +13086,8 @@ size_t pcrec_dfa_axis_direction_cands(PcrecAxisCand *out, size_t cap)
  * reporting 0 there would tell a caller the axis has no knob. */
 struct DfaEdge {
     DfaCand c;
+    bool    takes;   /* the state takes an edge (the scan loop), as against
+                      * the table walk; read by `dfa_edge_taken` */
 };
 
 /* The scan-edge axis's first candidate: did `src/opt/scanedge.c` annotate
@@ -13109,8 +13099,8 @@ static bool edge_applies(const CandSel *s)
 }
 
 static const DfaEdge dfa_edges[] = {
-    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies } },
-    { { "table-walk", 0,                  cand_always  } },
+    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, true  },
+    { { "table-walk", 0,                  cand_always  }, false },
 };
 
 /* ---- AXIS I: THE EDGE'S RUN TEST — THE CLASS TABLE'S ANSWER ------------
@@ -13212,13 +13202,14 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st)
     return DFA_SELECT(DfaEdge, dfa_edges, &s, cx->opt->flags);
 }
 
-/* Did this state take an edge at all — the edge axis's first candidate,
- * asked once here, by the candidate's NAME (not its position: a row prepended
- * to `dfa_edges` cannot re-aim it), rather than compared against the array at
- * three sites, two of which sit above it. */
-static bool dfa_edge_taken(Ctx *cx, const DfaEdge *e)
+/* Did this state take an edge at all: the selected row's own `takes`
+ * column (r147 CAND-NAMED-WALKER: a row's property is a column, never a
+ * lookup of the row by name or position, so a row prepended to `dfa_edges`
+ * cannot re-aim it), asked once here rather than at its two call sites,
+ * both of which sit above it. */
+static bool dfa_edge_taken(const DfaEdge *e)
 {
-    return e == DFA_CAND_NAMED(DfaEdge, cx, dfa_edges, "scan-edge");
+    return e->takes;
 }
 
 /* [CHK-2]'s generic walk over axis H. It sits HERE rather than with the
@@ -13496,7 +13487,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * two lists are disjoint by construction and the emitted `if` chains
      * cannot both fire at one state. */
     for (int i = 0; i < d->n && f->nscan < PCREC_MAX_SCAN_EDGES; i++)
-        if (dfa_edge_taken(cx, dfa_edge_of(cx, d, i))) f->scan[f->nscan++] = i;
+        if (dfa_edge_taken(dfa_edge_of(cx, d, i))) f->scan[f->nscan++] = i;
     /* [OPT-EDGE] STEP 1 — THE TWO LAYOUT FACTS THE LOOP RESTS ON ARE CHECKED
      * HERE RATHER THAN ASSUMED, and the check is worth having precisely
      * because it CANNOT share a source with what it checks: both facts are
@@ -15050,10 +15041,11 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
                  (tagged && !relocate && !dfa_has_eolvar(&job->rdfa));
     UnanchStart rus = us;
     if (formw) rus.eol = rus.endv = rus.viewsel = rus.views = false;
-    dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* ... and no seed table: its seed states are compile-time constants
-     * (`revend_seed_state`), so the axis's `constant` object is the form. */
-    if (formw) rev.seed = DFA_CAND_NAMED(DfaSeed, cx, dfa_seeds, "constant");
+     * (`revend_seed_state`), so AXIS D's `seeded` declines for it and the
+     * selection takes `constant` (r147 CAND-NAMED-WALKER). */
+    rus.formw = formw;
+    dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* The walk's front where its body is the entry: PRESENCE, which its own
      * `whole` dominates, so no pre-check is emitted ahead of it (X7). */
     if (entry && req_admit_emits(req_admit(cx)))

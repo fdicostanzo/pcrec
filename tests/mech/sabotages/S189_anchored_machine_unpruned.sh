@@ -52,5 +52,5 @@ SAB_COUNT=1
 # Re-anchored by lane gfu2 ([GRAPH-FORM] U2, 2026-12-02): the prune bit moved
 # from the call's hand argument into the match-here row of the build-site
 # table (graph_form.md §3.1), so the plant edits that row.
-SAB_BEFORE='    { "match-here", BUILD_CAP_ANCHORED, true, false, true,'
-SAB_AFTER='    { "match-here", BUILD_CAP_ANCHORED, false, false, true,   /* SABOTAGE S189 */'
+SAB_BEFORE='    { "match-here", LIM_ANCH, LIM_CELLS, true, false, true,'
+SAB_AFTER='    { "match-here", LIM_ANCH, LIM_CELLS, false, false, true,   /* SABOTAGE S189 */'

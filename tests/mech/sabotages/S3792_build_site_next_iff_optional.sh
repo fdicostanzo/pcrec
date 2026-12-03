@@ -12,5 +12,5 @@ SAB_DESC="the retry build-site row is optional with no decline prose (next NULL)
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3792."
 SAB_REACH_POP="tests/core/product_check.c|pcrec_build_min_dfa\(cx, &pcrec_bs_retry, fn, ne, fn->anch_start\)|1"
 SAB_COUNT=1
-SAB_BEFORE='    { "retry", BUILD_CAP_TABLE, true, false, false, NULL, true };'
-SAB_AFTER='    { "retry", BUILD_CAP_TABLE, true, false, true, NULL, true };   /* SABOTAGE S3792 */'
+SAB_BEFORE='    { "retry", LIM_TABLE, LIM_CELLS, true, false, false, NULL, true };'
+SAB_AFTER='    { "retry", LIM_TABLE, LIM_CELLS, true, false, true, NULL, true };   /* SABOTAGE S3792 */'
