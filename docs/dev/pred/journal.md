@@ -1723,3 +1723,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-03 heartbeat DROPPED (nothing in flight; waiting on the owner: one-kind-per-name, then binding-names-own-group; the r152 fix lane waits on the first). Recreate the cron when a lane or round starts.
 - 2026-12-03 09:25 one-kind-per-name: yes, recorded verbatim. His remark "I can't think of a legitimate need for shadowing names" reaches naming-pass (5) (shadowing legal): recorded as OBSERVATION, queued as no-shadowing. Next: launch the r152 fix lane (A1-A7 + one-kind-per-name).
 - 2026-12-03 09:30 predfix152 (opus) launched from 2d53b18cd: r152 A1-A7 + one-kind-per-name; heartbeat recreated (7,37); lanewatch armed.
+- 2026-12-03 predfix152 accepted (tip 3fd4d80ea; model 9/0 re-run by me; lints green), merged eb316f51d, stopped. P-83 to main. no-shadowing: discussion recorded (9caa054e7); asked to confirm the stated rule.
