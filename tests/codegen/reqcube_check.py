@@ -300,6 +300,13 @@ WIT = [
     # (review r65 A: under `--engine=vm`, where no forward scan re-enters and
     # BACK is chosen; by default the consumed `ab` is kept)
     ("ws4c", "(?<=qz)ab", ("--engine=vm",)),
+    # span_arms L2 W-S4b (§14.4 L2, review r132 AHEADHI-10): the run `barbaz`
+    # ends 3 bytes inside the lookahead; RX_REQ_BYTE is picked over the
+    # CONSUMED extent (`bar`), so it lies in req_set {97,98,114}; an AHEAD
+    # extent that reached the whole run (plant S3679) or a pick over it
+    # (S3413) takes `z` (122): check 4 red. Default route: AHEAD's K 0 is
+    # bounded, so it displaces there.
+    ("ws4b", "bar(?=baz)", ()),
 ]
 
 n_whole_route = 0

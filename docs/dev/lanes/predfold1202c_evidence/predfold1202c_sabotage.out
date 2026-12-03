@@ -1,0 +1,20 @@
+== PREDFOLD1202C_SABOTAGE=s1
+rc 1
+FAIL SUCC1202C: 34 differing, 1 undeclared, 0 declared but not seen (its reds: SUCC142, DOMAIN142, BLOCKS142)
+predfold1202c_model: 5 checks, 1 failed (SUCC1202C)
+== PREDFOLD1202C_SABOTAGE=s2
+rc 1
+FAIL DOMAIN1202C: ['not cited at core/conditions/form/optional-general']
+predfold1202c_model: 5 checks, 1 failed (DOMAIN1202C)
+== PREDFOLD1202C_SABOTAGE=s3
+rc 1
+FAIL MODULE1202C: ["module lines ['math', 'pcrec.assert', 'pcrec.assert', 'pcrec.json']"]
+predfold1202c_model: 5 checks, 1 failed (MODULE1202C)
+== PREDFOLD1202C_SABOTAGE=s4
+rc 1
+FAIL GENFORM1202C: ['differs: /(?<h>\\d)?x/ & (h ?: <5)', 'differs: /(?<h>\\d)?x/ & !(h ?: <5)']
+predfold1202c_model: 5 checks, 1 failed (GENFORM1202C)
+== PREDFOLD1202C_SABOTAGE=s5
+rc 1
+FAIL BLOCKS1202C: blocks_check exit 1
+predfold1202c_model: 5 checks, 1 failed (BLOCKS1202C)

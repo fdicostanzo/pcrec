@@ -464,16 +464,6 @@ static void la_width_refusal(char *buf, size_t n, LbVerdict why, long long bad)
     snprintf(buf, n, "internal error: no lookbehind width refusal to report");
 }
 
-/* [UTF-VALID] Raises LB (`Ctx.lb_max`) to this lookbehind's widest branch
- * in characters — PCRE2's `max_lookbehind`, taken per assertion and never
- * summed through nesting (utf_valid_design.md §1.4). Called wherever a
- * width table is settled, at parse time or deferred, so both timings
- * contribute exactly once. */
-static void la_lb_raise(Ctx *cx, const LookWidth *w, int nbr)
-{
-    for (int i = 0; i < nbr; i++) pcrec_lb_raise(cx, w[i].hi);
-}
-
 /* [DD-14.LB] `_pending` IS THE `widths == NULL` STATE READ OUT LOUD: a
  * lookbehind not yet JUDGED. It is a function rather than an open-coded test
  * at the pass because the encoding of "pending" is this module's business.
@@ -961,7 +951,9 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
                 if (la_widths(j->cx, j->tab, x->l, nbr, w, &bad) != LBW_OK)
                     return lj_stop(j, x, JS_NONE, -1);
                 x->u.look.widths = w;
-                la_lb_raise(j->cx, w, nbr);
+                /* [UTF-VALID] the raise, through the node's row's CHARACTERS
+                 * column (one column, two timings, graph_form.md §2.1). */
+                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 continue;
             }
@@ -1236,52 +1228,15 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * `(?:(?!))|a` is (0,1)). The cells are in the corpus because "legal" is
      * the surprising answer, not because the code has an arm for them. */
 
-    /* [UCP] U2 T3 FIRST (src/parse/ctxnode.c): a body whose LANGUAGE is a
-     * set of single byte-expressible characters becomes the context node,
-     * which both engines implement directly — unstamped, because the
-     * lookaround rows' VM_ONLY mask is a per-ROW conservative fact and this
-     * node's per-PATTERN answer is "any engine" (`(?>`'s free discharge is
-     * the precedent: the tree says the per-pattern answer). No width rule is
-     * asked of it: one character is fixed-width by construction. */
-    {
-        Ast *cn = pcrec_look_t3(cx, body, k->behind, k->neg);
-        if (cn) {
-            /* [UTF-VALID] a one-character lookbehind is width 1 toward LB
-             * whatever node it becomes (utf_valid_design.md §1.4). */
-            if (k->behind) pcrec_lb_raise(cx, 1);
-            if (!k->atomic) {
-                /* The as-written lookaround, for `pcrec_callout_sites`'
-                 * `once` rule (internal.h `u.ctx.written`). */
-                Ast *w = pcrec_ast_node(cx, A_LOOK);
-                w->l = body;
-                w->u.look.behind = k->behind;
-                w->u.look.neg    = k->neg;
-                w->u.look.atomic = false;
-                w->u.look.at     = at;
-                cn->u.ctx.written = w;
-            }
-            ExtResult cres = { .what = EXT_NODE, .at = at, .msg = "",
-                               .answered_at = want };
-            cres.node = cn;
-            cres.end = end;
-            return cres;
-        }
-    }
-
-    Ast *a = pcrec_ast_node(cx, A_LOOK);
-    a->l = body;
-    /* `r` is unused for this kind — internal.h's A_LOOK comment. */
-
-    /* THE THREE FLAGS, D62 state: resolved HERE, by the position that knows,
-     * and read by `vm_look` alone. */
-    a->u.look.behind = k->behind;
-    a->u.look.neg    = k->neg;
-    a->u.look.atomic = k->atomic;
-
     /* THE WIDTH TABLE (§2.5/§3.1(c)), and it is the LOOKBEHIND's alone. A
      * LOOKAHEAD has no width rule — any body is legal, measured in both
      * oracles — so NULL/0 is the ANSWER there and not a placeholder; the two
-     * fields are written together because they are one fact.
+     * values are one fact. A lookbehind's table is settled by the JUDGING
+     * WALK, never by the lowering row: the row action receives the pending
+     * table and no refusal channel crosses into ctxnode.c ([GRAPH-FORM] U1,
+     * graph_form.md §2.1); the walk's refusal is raised by this port (`REFUSE`,
+     * an `ExtResult`) or by `pcrec_postresolve`. A body the `ctx-node` row
+     * admits is one character per branch, so it never refuses.
      *
      * REFUSED AT THE ASSERTION's OWN OFFSET, and `at` rather than the
      * offending branch's start for the reason §2.7's `\K` refusal gives:
@@ -1299,56 +1254,61 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * "requires module 'lookaround'":
      * the module is enabled, and saying "enable the module" to a caller who
      * already has would be an actionable-sounding lie (D33's distinction). */
-    /* [DD-14.LB] AND THE OFFSET, for EVERY A_LOOK — see `u.look.at`. It is
-     * written before the branch below because the deferred arm needs it and
-     * "the offset this construct was parsed at" is true of the other two. */
-    a->u.look.at = at;
-
-    if (!k->behind) {
-        a->u.look.widths  = NULL;
-        a->u.look.nbranch = 0;
-    } else {
-        /* [VLOOKBEHIND] stage 2 THE TWO TIMINGS (§6.2.2 step 5, §6.2.4).
-         * Every lookbehind is RECORDED here (`widths` NULL = pending,
-         * `nbranch` and `at` set) and JUDGED later by the judging walk:
-         *   - an OUTERMOST lookbehind (inside no other lookbehind's body,
-         *     lookaheads included) whose subtree holds no reference and no
-         *     call is judged NOW, at its close, with no table: its walk
-         *     judges the lookbehinds nested in it in written order, so a
-         *     nested refusal is HELD until here and `(?<=b+(?<=c+))x`
-         *     reports @0, libpcre2's offset, not @6;
-         *   - every other waits for `pcrec_postresolve`, which judges it with
-         *     the group table once the graph exists: a body with a
-         *     reference or a call cannot be measured HERE (a call's callee is
-         *     not bound and a forward one not even parsed; a reference's
-         *     width is its group's row), and a nested one is judged in its
-         *     outermost's walk.
-         * THE DEFERRAL PREDICATE IS THIS MODULE's OWN, `pcrec_has_call ||
-         * pcrec_has_bref`, NOT a widened `pcrec_has_call` (possessify reads
-         * that one). It asks a SUBTREE, so it cannot read the sealed root
-         * bit instead. It OVER-DEFERS, KNOWINGLY AND HARMLESSLY: a reference
-         * or call inside a NESTED lookahead (`(?<=a(?=\1))`) contributes 0,
-         * so the hook could have answered; the deferred ask returns the
-         * identical table, and a narrower predicate would be a third place
-         * this module decides what contributes width. */
-        a->u.look.widths  = NULL;
-        a->u.look.nbranch = info.nbr;
-        if (cx->lb_open == 0 && !pcrec_has_call(body) && !pcrec_has_bref(body)) {
-            const LbRefusal rf = lj_judge_pending(cx, a, false);
-            if (rf.x) REFUSE(rf.x->u.look.at, "%s", rf.msg);
-        }
-    }
+    /* [VLOOKBEHIND] stage 2 THE TWO TIMINGS (§6.2.2 step 5, §6.2.4).
+     * Every lookbehind is RECORDED here (`widths` NULL = pending, `nbranch`
+     * and `at` set) and JUDGED later by the judging walk:
+     *   - an OUTERMOST lookbehind (inside no other lookbehind's body,
+     *     lookaheads included) whose subtree holds no reference and no call
+     *     is judged NOW, at its close, with no table: its walk judges the
+     *     lookbehinds nested in it in written order, so a nested refusal is
+     *     HELD until here and `(?<=b+(?<=c+))x` reports @0, libpcre2's
+     *     offset, not @6;
+     *   - every other waits for `pcrec_postresolve`, which judges it with the
+     *     group table once the graph exists: a body with a reference or a
+     *     call cannot be measured HERE (a call's callee is not bound and a
+     *     forward one not even parsed; a reference's width is its group's
+     *     row), and a nested one is judged in its outermost's walk.
+     * THE DEFERRAL PREDICATE IS THIS MODULE's OWN, `pcrec_has_call ||
+     * pcrec_has_bref`, NOT a widened `pcrec_has_call` (possessify reads that
+     * one). It asks a SUBTREE, so it cannot read the sealed root bit
+     * instead. It OVER-DEFERS, KNOWINGLY AND HARMLESSLY: a reference or call
+     * inside a NESTED lookahead (`(?<=a(?=\1))`) contributes 0, so the hook
+     * could have answered; the deferred ask returns the identical table, and
+     * a narrower predicate would be a third place this module decides what
+     * contributes width.
+     *
+     * The lowering row runs on the PENDING table (`widths` NULL): the
+     * `ctx-node` row's reach is one character whatever the table, and the
+     * `lookaround` row's reach column reads 0 for a pending table, so the
+     * judging walk's raise through the same column (`lj_walk`) is the
+     * lookbehind's one contribution to LB ([GRAPH-FORM] U1, graph_form.md
+     * §2.1: one column, two timings). */
+    const int nbranch = k->behind ? info.nbr : 0;
 
     /* `not_repeatable` stays the arena's false (K124): a lookaround is a
      * repeatable item whatever its body — `(?=(?i))*` COMPILES in libpcre2
      * 10.46, as `((?i))*` and `(?>(?i))*` do — so the body's flag is not
      * copied up. */
 
-    /* SR-8/D67: the stamp, from the row this port was dispatched on — the ROW
-     * and not a copy of its mask, so `engines` keeps exactly one home and
-     * src/opt/select_engine.c can also name the construct. D67 also says
-     * STAMP EVERY NODE THE PORT BUILDS; this port builds exactly one. */
-    pcrec_ast_stamp(a, rw, at);
+    /* [GRAPH-FORM] U1 THE LOWERING ROW BUILDS THE NODE (src/parse/ctxnode.c,
+     * graph_form.md §2.1): the first admitting row's action, an A_CTX
+     * (`ctx-node`: a body whose LANGUAGE is a set of single byte-expressible
+     * characters, which both engines implement directly) or the A_LOOK
+     * carrying its row, stamped with the row this port was dispatched on
+     * (`rw`, SR-8/D67: STAMP EVERY NODE THE PORT BUILDS; it builds one) and
+     * its reach raised through the row's column. The `\K` refusal above runs
+     * first for every row. */
+    const PcrecLookIn in = { body, k->behind, k->neg, k->atomic, at, rw,
+                             NULL, nbranch };
+    Ast *a = pcrec_look_lower(cx, &in);
+
+    /* The parse-time timing of the judging walk, on the node the row built
+     * (an A_CTX is one character per branch and is never judged). */
+    if (a->k == A_LOOK && k->behind && cx->lb_open == 0
+        && !pcrec_has_call(body) && !pcrec_has_bref(body)) {
+        const LbRefusal rf = lj_judge_pending(cx, a, false);
+        if (rf.x) REFUSE(rf.x->u.look.at, "%s", rf.msg);
+    }
 
     ExtResult res = { .what = EXT_NODE, .at = at, .msg = "",
                       .answered_at = want };

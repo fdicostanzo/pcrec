@@ -1,0 +1,38 @@
+# predfold1202e_model.py sabotage: PREDFOLD1202E_SABOTAGE=sN, run from the worktree root; each plant's FAIL lines and last line
+== s1
+FAIL SUCC1202E: 1 undeclared, 0 not seen, last predfix149_model: 11 checks, 3 failed (SUCC149, ANSWERS149, HELD149)
+predfold1202e_model: 9 checks, 1 failed (SUCC1202E)
+rc=1
+== s2
+FAIL RULED1202E: ['clause at optional-general']
+predfold1202e_model: 9 checks, 1 failed (RULED1202E)
+rc=1
+== s3
+FAIL PROGRAM1202E: ['program: A lookbehind outside the stretch', 'answers: A lookbehind outside the stretch', 'record (b) answers not reproduced', 'record (a) answers not reproduced', '(a) and (b) do not part']
+predfold1202e_model: 9 checks, 1 failed (PROGRAM1202E)
+rc=1
+== s4
+FAIL READING1202E: ["base bullet not marked the manager's reading"]
+predfold1202e_model: 9 checks, 1 failed (READING1202E)
+rc=1
+== s5
+FAIL HISTORY1202E: ['table row: `(*SKIP)` after `x`']
+predfold1202e_model: 9 checks, 1 failed (HISTORY1202E)
+rc=1
+== s6
+FAIL CITES1202E: ['not at core/modules/map: 2026-12-02 MANAGER — predfix149 merged; ']
+predfold1202e_model: 9 checks, 1 failed (CITES1202E)
+rc=1
+== s7
+FAIL ANSWERS1202E: ['core.md: an earlier answer line moved', "added: ['A used binding: WHOLE `1,7` FAILS, `7,1`', 'A lookbehind outside the stretch: WHOLE ', 'No text lets the label be set: WHOLE `x`']"]
+predfold1202e_model: 9 checks, 1 failed (ANSWERS1202E)
+rc=1
+== s8
+FAIL HELD1202E: ["moved: [('no-go-back', 0, 1)]"]
+predfold1202e_model: 9 checks, 1 failed (HELD1202E)
+rc=1
+== s9
+FAIL LINT1202E: pred_doc_lint: checks passed 1, failed 1
+predfold1202e_model: 9 checks, 1 failed (LINT1202E)
+rc=1
+plants caught: 9/9 (each reds exactly its own check)

@@ -150,6 +150,9 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
          * because the absent `default:` above requires every kind to be
          * classified, and an unreachable kind still has a right answer. */
         case N_CSTART:
+        /* [GRAPH-FORM] U2 a checker row is an assertion too, and passing it
+         * is this file's sound direction (a wider frontier skips less). */
+        case N_CHK:
             w->asrt = true;
             if (pass) wpush(w, st->t1);
             else      w->defer[(*ndefer)++] = st->t1;
@@ -185,6 +188,14 @@ static void wclose(Walk *w, const int *seeds, int nseeds)
  * no generation) and closes it over the pattern's own anchored start. */
 static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
 {
+    /* [GRAPH-FORM] U2 stage A: no build lowers an N_CHK yet (the product
+     * row is not admitted), so a walk meeting one is a skipped stage, LOUD
+     * here at entry; wdrain's N_CHK arm (passed as an assertion, this
+     * file's sound direction) is the classification -Wswitch requires and
+     * the answer once the row lands, behind this check until then. */
+    if (nfa->nchk)
+        pcrec_ctx_fail(cx, 0, "internal error: a frontier walk met a checker "
+                       "node (N_CHK) before the checker mechanism landed");
     w->nfa = nfa;
     w->gen = 0;
     w->seen  = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n);
@@ -290,12 +301,12 @@ static bool pin_proved(const KsetWalk *o, const ReqRun *r, int k, int j)
 
 /* The pin of the stretch around run position `x` of `r` (an exact one) into
  * `*pin`, unpinned where none: the maximal exact stretch `[s0, e0)` holding
- * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3, D-6: a
- * position inside a lookbehind is no consumed byte, so no pin claims it),
- * placed at every walk offset `ro` for its start; at each placement the
- * pinned part is the LONGEST sub-stretch around `x` the walk proves
- * (`pin_proved`), and the pin is the longest over every placement, ties to
- * the smallest offset. Where the whole stretch is proved that is exactly the
+ * `x` inside the run's consumed extent `[clo, chi)` (span_arms L3/L2, D-6: a
+ * position inside a lookbehind or a lookahead is no consumed byte, so no pin
+ * claims it), placed at every walk offset `ro` for its start; at each
+ * placement the pinned part is the LONGEST sub-stretch around `x` the walk
+ * proves (`pin_proved`), and the pin is the longest over every placement,
+ * ties to the smallest offset. Where the whole stretch is proved that is exactly the
  * whole-or-nothing pin (review r55 B), and it is never shorter. */
 static void pin_around(const KsetWalk *o, const ReqRun *r, int x, RunPin *pin)
 {
@@ -355,11 +366,11 @@ static void pin_around(const KsetWalk *o, const ReqRun *r, int x, RunPin *pin)
  * is unchanged; a position the walk cannot prove no longer takes the pick
  * from one it can.
  *
- * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3): the pick's candidates
+ * ONLY THE CONSUMED EXTENT (span_arms §14.3 D-6, L3/L2): the pick's candidates
  * and the stretch lie inside `pcrec_run_cons`'s `[lo, hi)`, so a run that
- * begins inside a lookbehind pins only bytes a match consumes (an empty
- * extent pins nothing); the gen readers' widening (`walk_proves`' `d >= 0`
- * refusal) keeps the stated span consumed too. */
+ * begins inside a lookbehind or ends inside a lookahead pins only bytes a
+ * match consumes (an empty extent pins nothing); the gen readers' widening
+ * (`walk_proves`' `d >= 0` refusal) keeps the stated span consumed too. */
 void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
                    RunPin *pin)
 {

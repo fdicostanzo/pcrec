@@ -9,6 +9,9 @@
 # SAB_REACH runs each witness on the CLEAN tree and asserts its honest answer
 # (the refusal and its offset, or the compile and its LB), so a witness that
 # stops reaching its site is a REACH failure, not a silent UNDETECTED.
+# vlbmerge (2026-12-03): re-anchored, intent unchanged: on the merged tree the
+# parse-time judge runs after the lowering row, and its condition spans two
+# lines; the plant still drops the reference arm of the deferral predicate.
 SAB_ID="S3701-lb-deferral-has-call-only"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="lookaround reject"
@@ -18,5 +21,5 @@ SAB_REACH_EXPECT='define rx_VALID_LB 1'
 SAB_DOC_FIGURE='PREDICTED (design §6.2.7 SV10): (?<=\1)(a) refused at parse. Detector: gate 3, gate 1. HAND-MEASURED by lane vlbbuild 2026-12-01 (tools/review/plant.sh, the SAB_REACH witnesses on the planted compiler): the compiler SEGFAULTS on (?<=\1)(a) (the parse-time walk meets a reference whose group is not parsed yet: no table, refs unresolved); a crash, not a clean refusal. Canonical figure owed from run_sabotage_matrix.sh S3701.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (cx->lb_open == 0 && !pcrec_has_call(body) && !pcrec_has_bref(body)) {'
-SAB_AFTER='        if (cx->lb_open == 0 && !pcrec_has_call(body)) {   /* SABOTAGE S3701 */'
+SAB_BEFORE='        && !pcrec_has_call(body) && !pcrec_has_bref(body)) {'
+SAB_AFTER='        && !pcrec_has_call(body)) {   /* SABOTAGE S3701 */'

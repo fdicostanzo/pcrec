@@ -3,7 +3,8 @@ docs/dev/reviews/2026-12-01-r136-gfdesign-pred4/; rules and defaults unchanged, 
   PEEK_LIFE=scope -- graph_form.md REV 4's rule [r136 K1]: a PEEK-read member lives to the end of its scope and is
   then dropped (the host `^`/`\\A` member at its SPAN TEST, as `drop`), never counts toward ACCEPT's "obl empty"
   test, and re-entering a span starts a fresh member (any older member of that checker is removed at SPAN START).
-  Run with PEEK_MODE=member (the text read literally). `keep` (+ PEEK_READ=all) is kept as rev 3's plant.
+  The defaults ARE rev 4's rule (PEEK_MODE=member PEEK_LIFE=scope, r137 J2). r137 J1 (applied, keyed): the INNERMOST
+  span claims a host `^` and a PEEK reads only its own checker's member (graph_form.md 1.3). `keep` (+ PEEK_READ=all) is kept as rev 3's plant.
   (`verdict` and `0`, 7.5's other PEEK members, are not modelled here: hand-worked.)
 Original header follows.
 design_rev3.py -- critic r136 (light re-check, predicate needs): graph_form.md REV 3's stated rules, implemented
@@ -13,7 +14,7 @@ rev 2 arm is kept so the r134 runs reproduce. Line cites are to graph_form_rev3.
 Rev 3 changes implemented:
 - 3.4 :322 the PEEK row FIRST: "span-pending, PEEK-read ... dead -> kept ... never a thread death" and :323-324 the two
   dead rows restricted to TESTED span obligations (the SPAN checker, the host `$`/`\\z`/`\\Z` member).
-  PEEK_MODE (default now 'exempt'):
+  PEEK_MODE (default 'member' with PEEK_LIFE 'scope', rev 4's rule, since r137 J2; 'exempt' was the default before):
     exempt : r134's arm, rev 3's rule as r134 modelled it: the host `^` holds iff no byte since START (no member kept).
     member : rev 3's TEXT read literally (1.3 :160): a PEEK-read member (chk, state) is ADDED at SPAN START, steps on
              each byte, is KEPT when dead (3.4 :322), and the `^` PEEK reads it. Rev 3 does not state the member's
@@ -38,8 +39,8 @@ import pgraph as P
 sys.argv = _a
 RES_MODE = os.environ.get("RES_MODE", "rev2")
 HOST_ANCHOR = os.environ.get("HOST_ANCHOR", "rev2")
-PEEK_MODE = os.environ.get("PEEK_MODE", "exempt")
-PEEK_LIFE = os.environ.get("PEEK_LIFE", "drop")
+PEEK_MODE = os.environ.get("PEEK_MODE", "member")   # r137 J2: the defaults are rev 4's rule
+PEEK_LIFE = os.environ.get("PEEK_LIFE", "scope")
 PEEK_READ = os.environ.get("PEEK_READ", "any")
 QUERY = os.environ.get("QUERY", "rev2")
 SUBSUME = os.environ.get("SUBSUME", "1") == "1"
@@ -55,7 +56,7 @@ class OperandContext(Exception): pass
 
 class Machine:
     def __init__(self):
-        self.n = P.NFA(); self.chk = []; self.lb = {}; self.lbreach = {}; self.ctxset = {}; self.peek = set()
+        self.n = P.NFA(); self.chk = []; self.lb = {}; self.lbreach = {}; self.ctxset = {}; self.peek = set(); self.peekof = {}
         self.capb = 1
     def add_chk(self, d, kind):
         self.chk.append((d, kind)); return len(self.chk) - 1
@@ -115,7 +116,7 @@ def build(expr):
             emit(host, s1, s2)
             for s in range(lo, len(n.E)):
                 for x in n.E[s]:
-                    if x[0] == 'a' and x[1] == 'A': M.peek.add(k)
+                    if x[0] == 'a' and x[1] == 'A' and id(x) not in M.peekof: M.peek.add(k); M.peekof[id(x)] = k   # r137 J1: the INNERMOST span claims its host `^`
             n.E[s2].append(('st', k, neg, b))
     n.start, n.final = n.st(), n.st()
     emit(expr, n.start, n.final)
@@ -241,7 +242,7 @@ def closure(M, seeds, pos, n_end, prune=True):
                     if PEEK_MODE == 'span':
                         if any(o[0] == 'P' and o[2] == 0 for o in obl): walk(x[2], obl, dist, st, fresh)
                     elif PEEK_MODE == 'member':
-                        mem = [o for o in obl if o[0] == 'P']
+                        mem = [o for o in obl if o[0] == 'P' and o[1] == M.peekof.get(id(x))]   # r137 J1: a PEEK reads its own checker's member
                         ok = any(o[2] == 0 for o in mem) if PEEK_READ == 'any' else (bool(mem) and all(o[2] == 0 for o in mem))
                         if ok: walk(x[2], obl, dist, st, fresh)
                     else:

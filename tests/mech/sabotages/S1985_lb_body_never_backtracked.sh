@@ -16,11 +16,9 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a one-branch lookbehind body is made atomic at the parse hook, so the end-check never backtracks into it'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 5 FAIL cases (49 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='                x->u.look.widths = w;
-                la_lb_raise(j->cx, w, nbr);
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;'
-SAB_AFTER='                x->u.look.widths = w;
-                la_lb_raise(j->cx, w, nbr);
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 if (nbr == 1) {   /* SABOTAGE S1985: the body is never backtracked into */
                     Ast *g = pcrec_ast_node(j->cx, A_ATOMIC);

@@ -3294,7 +3294,9 @@ at the measured shape) — owed at the next merge/close battery alongside
 finding D45 did not anticipate: CPU-TIME ACCOUNTING ITSELF inflates under
 real contention (memory-subsystem thrash, reduced instructions-per-cycle
 under SMT/cache pressure), not merely wall stretching around fixed work.
-`tests/resource`'s 45s compile-CPU cap (`K7_CPU`, already wired through
+`tests/resource`'s 45s compile-CPU cap (`K7_CPU`; 10s since [DFA-MIN-FAST]
+B2 removed the K25 minimization cost it priced, and the 45s/15.4s figures in
+this section are that era's record; already wired through
 `scripts/watchdog -c` — CPU summed across the process tree, not wall) still
 went RED under real load: on a box at load average 31 on 12 cores (ratio
 2.58), the cap failed at a MEASURED 53s of CPU, and the A/B control (the
@@ -5175,8 +5177,9 @@ its last row (an unreachable table checks nothing). Its static complement is
 census of compile-path heap builders, which sees the sites no witness
 reaches. Witness W6 (`^abc|x+$`, review r96) runs the compound walk, the one
 fixed shape (a callee's heap result handed to the arena) the scan cannot
-see: BASE strands a part's text on 10 refusals, the fix 0; its 1016
-of 1061 (`make alloc`, [ARENA-SCOPES] F4: per part, a second hold and the forms
+see: BASE strands a part's text on 10 refusals, the fix 0; its 1080
+of 1141 ([DFA-MIN-FAST] B2: minimization's scope holds the partition
+primitive's tables; 1016 of 1061 at [ARENA-SCOPES] F4: per part, a second hold and the forms
 string's heap copy through the part's own channel, K163; 1014 of 1057 at F3;
 1010 of 1045 at F1, 982 of 1008 before F1's registry
 records; a one-array registry, tried and reverted, read 984; F3's S11

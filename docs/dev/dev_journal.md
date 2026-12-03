@@ -28867,3 +28867,19 @@ Next
 - K166 filed (r129 P1). Light re-checks of graph_form rev 2: r133 (crit-graphform3) running; r134 at pcrec-predicate.
 - minbuild interim: B1+B2 committed, emit sweep 0 movers on 8 streams; witnesses 20.26 s -> 0.06 s; chain running.
 - Next: rule r133 + r134 -> graph-form build-go question to the owner; land minbuild after its code round; land l2build.
+
+## 2026-12-01 (session 145, evening)
+
+- Owner rulings: lb-budget accept (D26 floor addendum already said so; I should have found it), vm-fallback-regex-text
+  confirm, graph-build-go go (U1-U3), compare-means returned to me (my own feature: set mode now, [EQUIV-REPORTED]
+  filed). Filed [DFA-WIDE-STATES] (owner idea: >32000 states, cache), [DFA-GRAPH-OUT] (via pred P-66/67),
+  [REGEX-BOOL-OPS], [LABEL-GROUP-PROPER] (boonies), [L1-COUNTED-LOOK].
+- graph_form: revs 3 and 4 merged (r133/r134, r135/r136/r137); READY; U1 lane gfu1 built, validating.
+- minbuild DONE (0 movers; 20 s -> 0.06 s); code round r139 running.
+- L2: built (l2build), r140 code round (0 answer change; MOVERS-1); D27 author l2d27 (536 cells; 3 FAILs = spec
+  wording). Fix-up l2fix stopped twice: back-run-floor (ruled: judge vs running best only if listable) and the
+  turn-off flag (`-fno-req-handoff` 1.26-1.37x worse than main on dense subjects; ruled R-3: AHEAD extension only where
+  handoff can take it). Fresh lane l2fix2 finishing from c0a86ab50 (I committed l2fix's uncommitted R-1 work after
+  TaskStop: a lane stopped mid-commit leaves its tree dirty; check `git status` before re-cutting).
+- Lookbehind stage 2: vlbbuild building; extract re-cut (vlbextract) and D27 author vlbd27 (650 checks, libpcre2
+  oracle) delivered; R-2 merges the cells into the build.

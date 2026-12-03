@@ -13,5 +13,6 @@ SAB_REACH='"$PCREC" --features all --emit-facts --pattern '\''(?<=foo)'\'' | gre
 SAB_REACH_EXPECT="REACH-EMPTY-BEST"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        || (best->n == 0 && !rb_set_bounded_landmark(set))'
-SAB_AFTER='        || false   /* SABOTAGE S3482 */'
+SAB_BEFORE='    return (best->n == 0 && !rb_set_bounded_landmark(set))'
+SAB_AFTER='    return false   /* SABOTAGE S3482 */'
+# RE-AIMED 2026-12-01 (lane l2build, span_arms L2, R-1): BACK's clauses (1)/(2) are factored into `rb_top_landmark_free`, which AHEAD's `displaces` cell also reads, so the plant's population grows to AHEAD candidates; still red on its BACK witness. Intent unchanged.

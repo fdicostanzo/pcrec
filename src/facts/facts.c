@@ -259,13 +259,16 @@ static void pf_derive_req_walk(Ctx *cx)
         .fwd_reentry = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF) &&
                        (cx->opt->engine != PCREC_ENGINE_VM ||
                         pcrec_opt_has(cx->opt, PCREC_FORCE_PREFILTER)),
+        /* l2fix R-3: a handoff row exists to take a run past the match end */
+        .handoff     = !pcrec_opt_has(cx->opt, PCREC_NO_REQ_HANDOFF),
     };
     RbSet set;
-    RbRun run;
+    RbCand top;
     PdDesc pieces;
     bool never;
-    int bits = 0, cons_lo, cons_hi;
-    pcrec_req_walk(cx, pf->root, &p, &set, &run, &cons_lo, &cons_hi, &pieces, &never);
+    int bits = 0;
+    pcrec_req_walk(cx, pf->root, &p, &set, &top, &pieces, &never);
+    const RbRun run = top.run;
     for (int i = 0; i < run.n; i++) bits += pcrec_req_info(run.pos[i]);
     if (pf_enter(cx, PF_REQ_SET, false)) {
         memcpy(pf->req_set.bits, set.bits, sizeof set.bits);
@@ -294,8 +297,8 @@ static void pf_derive_req_walk(Ctx *cx)
              * where it begins inside a lookbehind, span_arms L3) */
             pf->req_run.whole_maxoff = run.off;
             /* span_arms L3 (D-5): the positions every match consumes */
-            pf->req_run.cons_lo = cons_lo;
-            pf->req_run.cons_hi = cons_hi;
+            pf->req_run.cons_lo = top.lo;
+            pf->req_run.cons_hi = top.hi;
         }
         /* span_arms L1 (D-9): the walk's root NEVER bit is this fact's why
          * `dead`, ahead of the rate rule (facts_listing.md §4.1.3¶1) */

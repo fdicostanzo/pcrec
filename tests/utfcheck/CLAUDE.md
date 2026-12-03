@@ -28,7 +28,9 @@ starts on a character boundary. This suite is the instrument that can.
         'd=$(mktemp -d); cat > $d/in; awk "/^__SRC__\$/{m=1;next} /^__Q__\$/{m=2;next} m==1{print > \"$d/p.c\"} m==2{print > \"$d/q.tsv\"}" $d/in; gcc -O1 -o $d/probe $d/p.c $(pcre2-config --cflags --libs8); $d/probe < $d/q.tsv; rm -rf $d' > cases_10.46.tsv
 
 - `cases_10.46.tsv` — that transcript, COMMITTED (libpcre2 10.46,
-  ubuntubudu, 2026-09-30). The Mac's 10.48 answers every row identically
+  ubuntubudu, 2026-09-30; re-run 2026-12-01 on the Linux dev box's 10.46
+  for [GRAPH-FORM] U1's `(?<=x(?&n))b(?<n>ab)` LB cell (a NAMED call: check.py's KW config wraps the pattern in a group, which renumbers a `(?1)`): every earlier row
+  byte-identical, 30 rows added). The Mac's 10.48 answers every row identically
   except the meaningless `startchar` of a `-33` BADOFFSET row.
 - `driver.c` — the pcrec side, linked against one `-p rx` artifact: drives
   every entry that takes a subject (`_search`/`_search_in`, `_match`/

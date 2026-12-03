@@ -13,11 +13,9 @@ SAB_HARNESS_TARGET="tests/lookaround/lookbehind_variable_witness.rxt"
 SAB_DESC='a lookbehind branch that is or ends in a quantifier gets it possessified, so the end-check cannot make it give one back'
 SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround/lookbehind_variable_witness.rxt 1 FAIL case (53 pass). The matrix figure is owed at the slot.'
 SAB_COUNT=1
-SAB_BEFORE='                x->u.look.widths = w;
-                la_lb_raise(j->cx, w, nbr);
+SAB_BEFORE='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;'
-SAB_AFTER='                x->u.look.widths = w;
-                la_lb_raise(j->cx, w, nbr);
+SAB_AFTER='                pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 for (const Ast *t = x->l; ; t = t->l) {   /* SABOTAGE S1986 */
                     const Ast *b = t->k == A_ALT ? t->r : t;

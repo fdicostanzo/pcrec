@@ -25,6 +25,7 @@ AST -> priority Thompson NFA (nfa.c) -> DFA via priority subset construction (df
 ## Files
 
 - nfa.c — Thompson NFA construction; reverse compile (D7), `pcrec_nfa_wrap_unanchored`, iterative CAT/ALT spine flattening (R1 R-2), prefix trie for flat alternations (trie_build/trie_key; reverse mode factors suffixes), `A_CALL` splice.
+- partition.c — [DFA-MIN-FAST] PR-1, THE partition-refinement primitive ([VL08]/[Val12]): a refinable partition over caller storage (mark/split/refine_by/canon) and `pcrec_refine_coarsest`, the coarsest partition stable under a labelled PARTIAL function, allocating from the caller's Scope. Contract (a)-(e) in its header (all-marked block does not split, nonempty cords, idempotent mark, tie rule, lowest-element numbering); `tests/core/partition_check.c`; S3663-S3665. Callers today: `src/opt/minimize.c`; `refine_by` joins at [REFINE-BY-PRIM]. No `malloc(`-family text in it, comments included (tests/resource Section 0).
 - dfa.c — priority subset construction, byte equivalence classes, closure walk, EOL/end variants, per-engine state caps (R1 A-3), `PCREC_MAX_SUBSET_ELEMS` charge in `intern()`; the machine-level empty tests `pcrec_dfa_accepts_nowhere` / `pcrec_dfa_pair_matches_nothing` ([NEVER-MATCH]: the empty LOCATE row's and the `never_matches` fact's one derivation).
 
 ## Pointers
@@ -32,4 +33,5 @@ AST -> priority Thompson NFA (nfa.c) -> DFA via priority subset construction (df
 `docs/design/locate_finish.md`, `engine_m4.md`, `ucp_design.md` §2.4, `assertions_design.md`, `lookaround_design.md`, `subroutines_design.md`, `k18_memo_design.md`, `ctx_span.md` (DD-11.5), `anchored_match_unwrapped.md`, `utf8_design.md`; decisions D3, D7, D9, D10, D31.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/src__ir.md
+- [GRAPH-FORM] U2 stage A: every NFA build takes its LOWERING RECORD (`NfaLower`: end-mark tails + `look` ERASE/PRODUCT, graph_form.md §3.1), recorded as `Nfa.look`; `N_CHK` (checker row, appended last to NKind) has an arm at every reader, LOUD until the mechanism lands (dfa.c build entry and closure, kset `wstart`, `pcrec_nfa_mark_distances`); `NState.mark` is an N_CLASS's `CaseMark`, UNRECORDED until U8.
 - **dfa.c notempty root** ([FINDALL-NEXT] I0): `Dfa.notempty` builds start states without accepting threads; detail in NOTES.md.

@@ -1598,3 +1598,119 @@ wake.md says (read the draft WHOLE first; A4 is a ruled-words finding: read his 
 - graph_form.md rev 4 merged on main (bae396b09; K1-K4 + r135 text). Main: the last gate before it asks the owner for
   the build go. Seam check r137 launched (crit-gfdesign-pred5): the rev 3->4 diff, K1-K4, the full witness set,
   main's adopted predmodel.py and its plant.
+- r137 seam check: rev 4 MEETS the predicate needs for a build go (filed; P-65). DOC J1-J3 ride the first unit.
+  Graph-form review chain closed on the predicate side: r121, r123 (arch); r125, r130, r134, r136, r137 (design).
+  The build go is the owner's, asked by main. Open owner questions still REQ-OPEN in the design:
+  default-target-extras (set 1), and-edge-mark, case-free-class-mark, paren-caret-mark (category 2).
+- Main merged P-65; J1-J3 (+ its J5) ride the first unit's brief; main is asking the owner for the build go now.
+- Owner rulings today (all recorded; to main P-57..P-70): vm-scope, size-policy, unused-definition-error,
+  restriction-targets (+ per-section idea, names his), default-target-extras (+ restrictions are on what is written),
+  and-edge-mark (b) + warning, case-free-class-mark (set rule), paren-caret-mark (own). Parked idea to file at the
+  next fold: "back to open" within one literal. NEXT FOLD LANE carries all of these + the earlier unfolded list.
+- Owner requested a SYNTAX consistency review (record entry). r138 (from main) launched: coordinator crit-predsyntax
+  (opus), subject the documents at 5070662899 + record entries after the last fold; lenses inventory, exception
+  hunt, general form, ruling; denylist the r117 draft.
+- r138 syntax review back and ruled (58 items; 31 owner questions under G1-G6, asked rule first); filed; P-71
+  (S-47 case-mark rename asked of main). Lesson: run pred_doc_lint after every record append (two bad tags lines
+  went red unnoticed: S-58).
+- Main's answer to P-74: a label-only group has little value in plain pcrec today (a caller wanting a labelled span
+  asks for a capture, named captures already serve; no-capture readers are naming-only, unmeasured; a pcrec-only
+  dialect fork with no answer behind it). Main files a Boonies row (trigger: the first pcrec-proper reader needing a
+  name without a capture). The predicate literal's label group stays the one named exception. Told to the owner.
+- 2026-12-01 syntax rulings from r138: rx-text-boundary (holes only; label-only group the one exception; main: no
+  pcrec-proper value now, Boonies), trailing-literal-flags keep, words-and-strings (+ options by any pattern),
+  at-sign-roles, statement-end (`;`; programs export, `return(A)`), index-by-kind, dollar-in-pattern, one-equals
+  (adopt all). Proposals: built-ins namespace (naming step). Month map discussion: general value mapping to park.
+  Lesson: run pred_doc_lint BEFORE committing a record entry (three red tags today, caught after or before commit).
+- 2026-12-01 18:05 fold lane predfold1201 (opus) launched at the owner's word ("Start the fold lane"): record
+  entries from r117's dispositions (11-30) through plus-quantifier-or-addition (12-01), in four phases (meaning;
+  syntax + respell by script with a token census; r138 FOLD/KEEP + a syntax summary; parked pieces); r117 filed by
+  it. Watcher: lanewatch --follow. Open (not in the lane): underscore-group-name (asked), naming items,
+  numeral-as-label, hit-name, restriction vocabulary.
+- 2026-12-01 predfold1201 delivered P1 + P4 (lanecheck DONE; merged 548aa703b, lints green): r117 filed; one-scope,
+  case marks fixed/free/weak, restrictions piece lib/builtin/options/restrictions (with R4), building_blocks 73 blocks,
+  six parked pieces. P2 (respell + census + NAME-GRID) and P3 (r138 folds, syntax summary) NOT done: a fresh lane,
+  after the naming-pass answer. Answers changed: `/(?<x>ab),(?i)${pattern($x)}/` on `ab,AB` now HOLDS; `/(?i)${A & A}/`,
+  A := `/(?-i)ab/`, on `AB` now FAILS. Its question (options statement set 1?): the manager's reading: the restriction
+  mechanism is set 1 (size-policy) and lives in options (R4), so the options STATEMENT's shape is set 1; the matching
+  options it can carry (file case etc.) stay category 2. Slip: the lane ran one `rm -rf` on its own empty scratch dir.
+- 2026-12-01 ruled: hit-name-or-call-label (label the call), restriction-word-and-home (options; stricter wins; P-75
+  to main), brace-count-underscore (`_` the unspecified count everywhere), naming-pass (adopt the set). Every r138
+  owner question is now answered. Launched predrespell1201 (opus; worktree cut at 9fb6eec59): predfold1201's P2
+  respell + P3 r138 folds and syntax summary, all of today's syntax/naming rulings. Watcher armed. Next: on delivery,
+  merge, ask main for a review number, critic round on the fold, deliver.
+- 2026-12-01 predrespell1201 delivered P2 + P3 (tip d66c6afd6; merged f963d383b; lints green): respell 774 lines +
+  hand folds, census 0 unexplained, syntax summary (8 exceptions), r138 FOLD items, 6 answers moved, the empty-loop
+  line corrected to libpcre2 (record correction entry). Predecessor chain red (predfold1125 reads `else = //`),
+  declared verbatim. Next: review number from main, critic round on the whole 12-01 fold (predfold1201 + respell).
+- 2026-12-01 main assigned r141; launched coordinator crit-predfold1201 (opus, design mode) on lane/pred-rev28 at
+  c491d5601: the whole 12-01 fold; standing lenses RULING, EXAMPLES, GENERAL FORM/UNLOCKS; denylist both lane reports.
+- 2026-12-01 r141 draft (58 findings -> 26 items + 3 unlocks) RULED (all proposed dispositions accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r141_dispositions.md, filed by the fix lane). C1: MY empty-loop correction was
+  wrong (I certified the capture, the line reads the label); withdrawn in the record (ab8ba7598); told the owner.
+  C24: the pre-respell successor chain retired. New owner questions: tuple-brackets, default-equals,
+  vm-switch-in-set-one, restriction-limit-spelling. Launched predfix141 (opus). LESSON: a libpcre2 certification of
+  a LABEL answer reads a per-pass marker, never the capture's ovector.
+- 2026-12-01 predfix141 delivered (tip 48a9c89ea; merged; lints green; model 10/0, plants 10/10; blocks 8/8): r141
+  filed; C1 label answers restored (R1LOOP141 per-pass marker); C24 chain retired. default-equals settled by
+  one-equals (`:=`), my call, recorded. Asking tuple-brackets next.
+- 2026-12-01 ruled: tuple-brackets (a); default-equals (= kept, his; my := call withdrawn); vm-switch-in-set-one (a),
+  default no VM CONFIRMED; default-imports (a). Observation: VM need is a compile verdict (`(\w)\1` = aa|bb|..), P-76 to
+  main. Launched predfold1202 (opus) to fold these five; then deliver the whole 12-01 fold (r141 filed) to main.
+- 2026-12-01 predfold1202 merged (12/0; braces-vs-tuples and the (\w)\1 alternation SUPPORTED by run); I respelled the
+  last three building_blocks cells + blocks.tsv (blocks_check byte-identical; model re-run identical). Delivered the
+  whole 12-01 fold to main as P-77 (tip 4c88e9715 with the notice) + SendMessage; three r141 lessons proposed as skill
+  edits. Slip: a SendMessage to the stopped predfold1202 RESUMED it; stopped again at once (lesson: never message a
+  stopped lane; the reply belongs in the journal).
+- 2026-12-01 main merged P-77 at e662c54bd; my branch brought up to date with main. The four 12-01 worktrees will be pruned
+  at main's next sweep; the r141 skill edits are queued in main's skill-edit lane.
+- 2026-12-01 noted: main's docs/design/min_fast.md ([DFA-MIN-FAST], rev 1, design closed by main's r128 ruling; an
+  answer-identical speed change to minimization, not announced to me). Predicate need to raise when the graph form's
+  tag/case-mark edges reach minimization: the partition must keep per-edge case marks and tag operations distinct
+  (graph_form F1). No action now; a line to main if its B3 [REFINE-BY-PRIM] or a predicate client touches it.
+- 2026-12-01/02 ruled: export-choice (explicit pcrec.export; pcrec.everything a filter usable anywhere; _ removed);
+  condition-group + number-in-loop closed by later rulings; optional-general (a) refined (compile-time absent case);
+  nested-binding-list (agree, low priority); pcrec.rx told. Launched predfold1202b (opus) to fold them. Deferred:
+  tuple-parts, zero-bound-alone, restriction-limit-spelling (their own triggers).
+- 2026-12-02 predfold1202b merged (model 8/0; lints green); consequences told (absent vs empty label; `(h ?: S)` never
+  holds where the group cannot meet S; `!` identities narrowed); lane questions settled in the record. main assigned r142;
+  launched light coordinator crit-predfold1202b (RULING+EXAMPLES, GENERAL FORM+CONSEQUENCES).
+- 2026-12-02 r142 draft ruled (2 answer, 2 design, 8 doc, 1 maintenance; all accepted; choices in
+  /var/tmp/pcrec-pcrec/scratch/pred/r142_dispositions.md: GENFORM-6 fixed now by ABILITY within the budget, his "fail if
+  it can't figure it out statically"; GENFORM-3 `$` in a `?:` set a compile error for now; GENFORM-8 one value per absent
+  label). Launched predfix142 (opus). Asking the owner absent-domain (W1 pair run: isolation reading holds on `x`,
+  program reading fails).
+- 2026-12-02 predfix142 merged (13/0; lints green; the `\d+` + 5 < 8 line now decided by interval). Delivered P-78.
+  GENFORM-7 (one "absent part = a set D" statement) has no home yet: give it a parked piece at the next fold.
+- 2026-12-02 main merged P-78 clean; branch synced with main.
+
+2026-12-02 absent-domain RULED (a) by the owner (record entry "2026-12-02 OWNER RULING — absent-domain"); folded
+directly (core.md domain bullet Ruled; core_details rulings item, readings line, history line); pred_doc_lint green.
+Evidence: predfix142_model now 13 checks, 2 failed (SUCC142, DOMAIN142): DOMAIN142 "sentence missing: The DOMAIN (the
+manager's reading, put t" (the fold changed that sentence), CITES141 in the chain (1 RULING entry to cite: this one).
+Both reds are this fold's text moves; the successor declaration goes to the next fold lane (predfold1202c), launched next.
+2026-12-02 lane predfold1202c launched (opus; worktree worktrees/predfold1202c): evidence re-green after absent-domain, math/assert/json into pcrec, GENFORM-7 parked piece.
+2026-12-02 predfold1202c delivered and merged (lanecheck DONE; model 5/0 re-run by me; plan/doc/pred lints green).
+eval into pcrec settled (record MANAGER entry), queued for the next fold with the every-item-form line. This fold and
+the absent-domain direct fold are not yet reviewed: a light critic round goes with the next fold before delivery to main.
+2026-12-02 M-5/M-6: zero-count-lookbehind asked, then closed by the owner's main-side ruling zero-count-accept: width (recorded); history line queued for the next fold.
+2026-12-02 source-terms-diagnostics RULED (agree); P-79 to main (graph-form origin need + review number asked). Lane predfold1202d launched (principle, eval, every line, history lines).
+2026-12-02 main carried P-79 into [GRAPH-FORM] (836e19ecc). Numbers: r148 (light round on the absent-domain fold + predfold1202c; coordinator crit-predfold1202c launched), r149 (for predfold1202d, after it lands).
+2026-12-02 predfold1202d STOPPED on its premise (my error: record entries appended after predfold1202c made the chain head red and an uncited tag failed lint L5; the extractor misses 'His words to main, verbatim'). Restarted under R-1 (re-worded premise; extractor-side fix; record untouched). r148 coordinator told: judge the evidence at 41c4fe113. Lesson: a brief's premise test must be re-run by me at the cut commit, not assumed from the last delivery.
+2026-12-02 predfold1202d merged (lanecheck DONE, model 8/0 re-run by me, lints green). Form calls ruled for predfix148: qualify core/holes/pattern's edge warning by 'where the compiler can decide'; eval: the name comes with {*}, using it needs options.on("eval") as the VM does (manager's reading, told); the five lowered-form diagnostics restated in source terms now.
+2026-12-02 predfix148 launched (r148 dispositions + form calls; files r148). Premise checked by me at the cut (model 8/0, lint 0).
+2026-12-02 predfix148 merged (lanecheck DONE; model 12/0 and lints re-run by me). r148 filed. r149 launching on predfold1202d + predfix148.
+2026-12-02 r149 back (no answer-level finding); all dispositions ruled; predfix149 launched (premise checked at cut: predfix148_model 12/1 CITES148, the three new entries).
+2026-12-02 predfix149 merged (model 11/0 re-run, lints green); r149 filed. Delivered to main as P-80. My re-export reading withdrawn as written (export("rx")).
+2026-12-02 main merged P-80 (07768da42); branch synced with main. Lanes to main's prune batch; skill edits in main's queue.
+2026-12-02 domain-context RULED (b). Lane predfold1202e launched (premise run by me at the cut: predfix149_model 11/2, the three uncited entries). Next question: no-go-back.
+2026-12-02 predfold1202e merged (domain-context (b) folded; lanecheck DONE; lints green). Chain head at my tip: 9 checks, 1 failed (SUCC1202E), from the no-go-back RULING entry appended after its range (R-1): the next fold (no-go-back + sequence-mark) cites it. Review of 1202e owed, with that fold.
+2026-12-02 sequence-mark RULED (.. / ::, no spacing rule); predfold1202f launched (premise run by me at the cut: predfold1202e_model 9/1 SUCC1202E). r150 assigned by main for 1202e+1202f.
+2026-12-02 predfold1202f merged (model 12/0 at its merge; lints green). My told 'WHOLE never changes' WITHDRAWN (lane pool + my libpcre2 re-run). Launched predfold1202g (pcrec-first-level respell; premise run by me at b077f6219: 1202f_model 12/1 SUCC1202F) and r150 (on 1202e+1202f, frozen at 2f38a37e6).
+2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
+2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
+2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.
+2026-12-02 main merged P-81 (ef30dacf0, pushed); branch synced; wake.md rewritten at a natural pause.
+2026-12-02 rulings: rx-skip-scope (a), bare-label-pattern, bare-label-clash, own-name recursion (under construction), namespace-construction (a)/(b) later. predfold1202h launched (cut c66447a16; premise predfix150_model 16/0 after fixing an unknown tag in my own record entry). Question queue empty.
+2026-12-02 predfold1202h merged (fa8694bf9; model 12/0; lints green). NAME-GRID left 3 cells undecided (label-only bare name on a condition's value side; own name left of : and on the value side): queued as owner question bare-name-conditions. Review number asked of main.
+2026-12-03 predfix151 merged (a3543ad81; r151 filed; model 20/0; lints green); one answer moved (call-prefix part label named like the macro: now an error). P-82 delivered. Session closing on /close; wake.md rewritten.

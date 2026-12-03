@@ -1,0 +1,34 @@
+== SUCC1202F
+   predfold1202e_model.py rc 1; last line: predfold1202e_model: 9 checks, 3 failed (SUCC1202E, ANSWERS1202E, HELD1202E)
+   FAIL lines 3: declared 3, undeclared 0, declared but not seen 0
+PASS SUCC1202F: 3 FAIL lines, all declared by their text (last: predfold1202e_model: 9 checks, 3 failed (SUCC1202E, ANSWERS1202E, HELD1202E))
+== CENSUS1202F
+   core.md: `...` 398 -> 19; `..` 12 -> 402; `…` 111 -> 111; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 6, his-words 3, prose 10
+   library.md: `...` 22 -> 4; `..` 7 -> 24; `…` 28 -> 29; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 1, his-words 1, prose 2
+   parked.md: `...` 5 -> 2; `..` 2 -> 1; `…` 6 -> 10; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 0, his-words 2, prose 0
+   core_details.md: `...` 244 -> 262; `..` 88 -> 136; `…` 7 -> 8; now: operator-kept 3, operator-UNLISTED 0, code-elision-or-named 66, his-words 186, prose 7
+   library_details.md: `...` 84 -> 84; `..` 39 -> 42; `…` 3 -> 3; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 37, his-words 43, prose 4
+   parked_details.md: `...` 35 -> 36; `..` 6 -> 9; `…` 0 -> 0; now: operator-kept 0, operator-UNLISTED 0, code-elision-or-named 18, his-words 16, prose 2
+PASS CENSUS1202F: no unlisted operator `...` in the six files; every remaining one classified (census.out)
+== NOGOBACK1202F
+PASS NOGOBACK1202F: 3 printed lines, 10 answers re-run through libpcre2 10.46 2025-08-27, programs equal to the run
+== CITES1202F
+PASS CITES1202F: 2 RULING entries cited with his words verbatim at all 10 tags (their record tags + core/patterns/no-go-back)
+== ATOMIC1202F
+PASS ATOMIC1202F: 3 `(?>A)B` lines, each marked the manager's equation, corrected; no base line equates `::` with atomic
+== R1_1202F
+PASS R1_1202F: SUPPORTED as a rule: no operator `...` in a base file; stated in the sequence piece, the errors index, the summary
+== R2_1202F
+PASS R2_1202F: SUPPORTED as consistent: no 3+ colon run in program text; stated in the piece and the errors index
+== R3_1202F
+PASS R3_1202F: SUPPORTED: 3 printed programs hold `::`, each read at level 4 as run; 16 spans name the mark; no other program holds it
+== R4_1202F
+   pool: 9 P x 7 Q x 121 subjects = 7623 WHOLE answers, 81 differ (first: P='a|ab' Q='c' on 'abc'); his example: 0 of the pool to length 3 differ
+PASS R4_1202F: the reading NOT SUPPORTED by the run (81 of 7623 WHOLE answers differ); the documents record it; his example unchanged
+== R5_1202F
+PASS R5_1202F: SUPPORTED: 226 lines changed by the respell commit, each by the mark only; every base answer line now was one at the cut (`...` -> `..`) but the three new ones
+== HELD1202F
+PASS HELD1202F: NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)` only parked or refused
+== LINT1202F
+PASS LINT1202F: pred_doc_lint: checks passed 12794, failed 0
+predfold1202f_model: 12 checks, 0 failed

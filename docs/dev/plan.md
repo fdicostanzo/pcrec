@@ -91,8 +91,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [GRAPH-FORM] STATE:started — the graph form shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 graph-form proposals and the findings delivered by the predicate session (P-48)
-  status (2026-12-02): U1 LANDED 8c40e11ae (gfu1 + gfu1fix + rider; reviews r143, r145: 0 byte moved; F3 stripped the U2/U4 rows nothing reached, re-added by those units); U3 waits on the 6.2 re-count ([DFA-MIN-FAST] landed)
-  next: U2, then U3; U8's brief applies case-free-class-mark (P-69: own only if the flag changes the set; witness `/(?i)${/(?-i)a./ & /ab/}/` WHOLE `aB`) and paren-caret-mark (P-70: `(?^)` = `(?-i)`)
+  status (2026-12-02): U1 LANDED 8c40e11ae; U2 STAGE A LANDED 9d0d54698 (gfu2 + gfu2fix; review r147: 0 byte moved; box+cloud gates GREEN); U2 split into U2b-U2f (gfu2_report.md); U3 waits on the 6.2 re-count
+  next: U2b-U2f (stage A on lane/gfu2fix), then U3; U8's brief applies P-69 case-free-class-mark and P-70 paren-caret-mark; the U2b-U2f briefs + next graph_form.md revision carry P-79 source-origin (every node keeps its source set; owner source-terms-diagnostics 12-02)
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
@@ -1420,7 +1420,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [CONDITIONALS] STATE:not-started — PCRE2 gap rank 2: conditional groups `(?(1)a|b)`, `(?(<n>)..)`, `(?(R)..)`, `(?(?=a)..)`
   filed: 2026-11-05 Frank ("create tracking items at ranks 1-3"), from the completeness scoreboard rank 2
   status (2026-11-05): PARKED, a separate effort (Frank 2026-11-05); investigation done (docs/dev/lanes/condinv_report.md): no outside demand; one general condition node when designed
-  next: Frank's word on a design lane (four plain-words questions at the end of docs/dev/lanes/condinv_report.md)
+  next: FOLLOW-UP (owner 2026-12-02: "ok saying that it is a followup item once everything else is in place"): built on the predicate infrastructure ([GRAPH-FORM] + the first predicate build) once that is in place; then the four questions in condinv_report.md
   refs: docs/dev/lanes/scoreboard_report.md; docs/pcre2_compliance.md; [COND-FAMILY] (umbrella)
 - [PCRE2-GAPS-TBD] STATE:not-started — PCRE2 gap rank 4 (catch-all, TBD): the remaining refused constructs, each 0-1 uses
   filed: 2026-11-05 Frank ("one rank 4 item as a catch all group rank 4 'tbd'"), from the completeness scoreboard

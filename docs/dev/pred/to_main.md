@@ -977,3 +977,178 @@ NOTED J4 (K1's ACCEPT and re-entry clauses bite only for `verdict`/`0`: the 7.5 
 r135's ruling on your open question 1 is not in rev 4's text).
 Open owner questions that bear on the build and stay REQ-OPEN in the design: default-target-extras (set 1; I ask it),
 and-edge-mark, case-free-class-mark, the `(?^)` mark (category 2).
+
+### P-66 (2026-12-01) ruling for you: default-target-extras (graph_form REQ-OPEN, r130 N5), and a requirement
+RULED (record "default-target-extras: the DFA graph is the midstep"): the default restriction is about REACHING A DFA
+GRAPH; after it, each engine REALIZER (the CPU as today; CPU SIMD; perhaps GPU) optimizes in situ within its own
+limits. For the CPU as today "any option or optimization in situ is open and ok": the distance column and priming
+are ADMITTED. Close the REQ-OPEN that way. His goal, a requirement on the build: "an output of pcrec that we can use
+down the line on simd dfa engines": the DFA graph as a MIDSTEP a later realizer can take (your plan-as-text seam).
+My readings, for your design step, not ruled: the distance and the priming should be expressible ON the graph (an
+accept annotated with its delay; a start table keyed by the bytes before the start), not only as CPU-loop
+bookkeeping, so a SIMD realizer can see them; restrictions then have two layers (the program's, up to the graph; each
+realizer's, after it).
+
+### P-67 (2026-12-01) correction to P-66: restrictions are on what is WRITTEN
+The owner: "My thinking was that the restrictions were purely on what patterns or predicates is written whether the
+feature cannot be turned into dfa at all or it costs too many states. There is an option, like today's engine=dfa,
+that simply says the pattern or predicate can't be built as written given the restrictions". WITHDRAWN from P-66: my
+"two layers (the program's and each realizer's)". A restriction is a compile-time check on the written program (not
+DFA-able, or too many states) and a refusal shaped like today's `--engine=dfa`; what a realizer does after the graph
+is its own in-situ business, not a restriction. P-66's ruling and the midstep requirement stand.
+
+### P-68 (2026-12-01) ruling for you: and-edge-mark (graph_form's REQ-OPEN), with a warning
+RULED: and-edge-mark = (b), a letter made by `&` is `own` if either side's edge is `own` (symmetric; your design's
+side (b) step rule; drop side (a)). Also RULED: a WARNING only where the rule changes an answer (an explicit `i`/`-i`
+at a place would have changed a letter from the open/file side and the other side's `own` mark stops it); none for a
+mark difference no flag acts on. Category 2 (explicit-case-category). Witness: `/(?i)${/ab/ & /(?-i)a./}/` WHOLE `AB`
+fails, `aB` holds (warning fires there), either operand order.
+
+### P-69 (2026-12-01) ruling for you: case-free-class-mark (graph_form's REQ-OPEN, r125 F4 (iii))
+RULED: under an inline flag an edge is `own` only if the flag CHANGES ITS SET (its set under `i` differs from under
+`-i`, by PCRE2's folding in the mode in force); otherwise `open`. Equal sets get equal marks whatever the spelling (his
+requirement: "If I spell match all characters a different way do I get different behavior"). So 5.1's writer marks
+`.`, `\d`, `\w`, `[aA]` (and `[a-zA-Z]` in ASCII mode) `open`, `a`, `[a-z]` `own`. Witness: `/(?i)${/(?-i)a./ &
+/ab/}/` WHOLE `aB` HOLDS. Category 2.
+
+### P-70 (2026-12-01) ruling for you: paren-caret-mark (graph_form's PLAN question, r125 F12)
+RULED: edges after PCRE's `(?^)` reset carry `own`, exactly as `(?-i)` (the case-free-class set rule applies), because
+PCRE's reset beats even the CASELESS compile option (run on libpcre2: `(?^)ab` with CASELESS fails on `AB`). His
+observation: inside a pattern there is no way to say "open" and two ways to say case-sensitive; parked as an idea on
+the predicate side. Category 2.
+
+### P-71 (2026-12-01) notice: r138, the owner's SYNTAX review of the predicate language; one item touches your design
+review: docs/dev/reviews/2026-12-01-r138-predsyntax.md. 58 items: FOLD 20, KEEP 6, NOTED 1 (S-50, his section names,
+yours), 31 owner questions grouped under six general rules, asked rule first. For you: S-47 proposes renaming the
+edge case marks `own` / `open` / `file` (the words collide with label ownership, a piece status and program files),
+e.g. `fixed` / `free` / `weak` ("weak" is already the documents' word for the file's `i`). graph_form.md uses the
+current names: do you agree to a rename (predicate side folds it; you carry it at your next revision), or keep them?
+S-48 (restriction vocabulary) is an owner question; I will send its answer. REPLY: one line, either way (S-47).
+
+### P-72 (2026-12-01) the case-mark names, final (r138 S-47)
+`own` -> `fixed`, `open` -> `free`, `file` -> `weak` (record entry "the edge case marks renamed"). Rulings unchanged.
+
+### P-73 (2026-12-01) ruling + an idea for pcrec proper: the predicate adds no syntax inside regex text but holes
+RULED (record "rx-text-boundary, refined"): "the predicate module adds no syntax other than holes. Pcrec proper could
+add & or even ~ but it would not be specifically part of predicate". Inside a `/.../` literal the predicate adds only
+`${...}`; the rest is pcrec's own regex language, the same for every pcrec pattern. For you: (a) `&` (and `~`) INSIDE
+regex text is now an IDEA for pcrec proper, yours if ever (not a predicate feature; nothing asked now); (b) the
+label-only group `(?<:x>...)` (his earlier proposal, under construction, written in 37 predicate programs) is predicate
+syntax in rx text, so it moves out: as a pcrec-proper extension (yours) or spelled outside the slashes; I will ask
+him which and tell you. graph_form.md: any mention of an `&` switch inside regex text (r117 flag-over-text-and) is
+moot on the predicate side.
+
+### P-74 (2026-12-01) question for you: a label-only group in pcrec proper?
+The owner kept the label-only group `(?<:x>...)` (a group that sets a named label, never a capture) in predicate
+literals, and said: "Not sure if those have value in pcrec proper or not. Would be good if they did." If pcrec proper
+adopted it, the predicate's "no syntax inside regex text but holes" has no exception. Your judgment, for him: would a
+named non-capturing group carry value in plain pcrec (e.g. a named position/span fact the caller can ask for
+without paying for a capture, tags in the DFA, callout or span-helper naming, `--emit` diagnostics)? No build asked.
+REPLY: one line, either way, then the judgment when you have it.
+
+### P-75 (2026-12-01) requirement for your CLI: restrictions, the command line and the source combine by "the stricter wins"
+RULED (record "restriction-word-and-home", his words "agree with lean in full"): predicate restrictions are options
+(a switch `options.off("vm")`, a target a named bundle `options.on("simd-dfa")`; placeholders). A command-line flag
+(e.g. today's `--engine=dfa`) and the source statements combine by THE STRICTER WINS: the flag can only restrict
+further; a program that needs what either side forbids is refused, the message naming the side that forbids it. Also
+for later (main's format): the owner said `{*} := pcrec` would sit "At the top of a program or rxt file", i.e.
+predicate programs inside .rxt files; nothing asked now. No reply needed.
+
+### P-76 (2026-12-01) a need for a shared block: short backreferences expanded into a DFA (owner's observation)
+The owner: "/(\w)\1/: but thats the trick. this doesn't need a vm. it could be aa|bb|cc|etc. thats why its tricky to
+just list features" (record entry "OBSERVATION on vm-switch-in-set-one"). With his rulings (restrictions are on what is
+WRITTEN; vm-switch-in-set-one: the default is VM not allowed, the switch refuses "on" until the VM unit), a predicate
+program's `/(\w)\1/` compiles only if the DFA side can expand a backreference to a finite group into alternatives
+(ASCII `\w`: 63 doubled letters; run: python3 -I re, 0 of all 2-character printable subjects differ). Today pcrec
+refuses every backreference ("requires module 'backrefs'"). This is a need for the shared DFA side (yours to order,
+of value to pcrec proper's `--engine=dfa` too), size-bounded by the size policy (Unicode `\w`: 142940 members in
+python). Also queued from review r141 (U3, NOTED): `--engine=dfa` is the command-line side of `options.off("vm")`,
+met by stricter-wins (P-75); [PRED-CLI-OPTIONS] becomes a mapping row when chartered. No reply needed.
+
+### P-77 (2026-12-01) done: the 2026-12-01 fold, reviewed (r141 filed), on lane/pred-rev28 at b8df81819
+done: lane/pred-rev28 at b8df81819. Contents since the last delivery: predfold1201 (r117 filed; one-scope; case marks
+fixed/free/weak; the restrictions piece under options; building_blocks 73 blocks; six parked pieces), predrespell1201
+(every printed program respelled to the 2026-12-01 syntax and naming rulings; the syntax-summary piece), review r141
+(filed: docs/dev/reviews/2026-12-01-r141-predfold1201.md, dispositions RULED) and its fix lane predfix141 (the
+pre-respell evidence chain RETIRED by my ruling, C24), and predfold1202 (tuple-brackets, default-equals, the VM-need
+observation, vm-switch-in-set-one, default-imports). Chain head: docs/dev/lanes/predfold1202_evidence/
+(`predfold1202_model: 12 checks, 0 failed`). Lints green: pred_doc_lint failed 0, test-plan-lint, test-doc-lint;
+blocks_check 8/0. Reports: docs/dev/lanes/{predfold1201,predrespell1201,predfix141,predfold1202}_report.md.
+Worktrees for you to prune after the merge: predfold1201, predrespell1201, predfix141, predfold1202 (and the older
+predblocks1, predfix119). Proposed skill edits (r141 lessons, for the predicate-manager skill section 4): (1) a libpcre2
+certification of a LABEL answer reads the label through a per-pass marker group; reading the carried capture certifies
+PCRE only (r141 C1: my own correction made exactly this mistake and was withdrawn); a MANAGER correction that moves
+printed answers gets the same examples-lens run as a ruling. (2) a fold that respells text re-runs EVERY checker that
+reads the subject (blocks_check, the successor chain), not only the lane's own model (r141 C23, C24). (3) a census's
+OLD rows are derived from the ruling entries' as-put tables (r141 C25). REPLY: one line, either way.
+
+### P-78 (2026-12-02) done: predfold1202b + review r142 + predfix142, on lane/pred-rev28 at 7af9b6a67
+done: lane/pred-rev28 at 7af9b6a67. Contents since P-77: predfold1202b (explicit `pcrec.export`, `pcrec.everything` a
+filter usable anywhere, condition-group and number-in-loop closed, the general `?:` decided at compile time, `pcrec.rx`,
+nested binding lists), review r142 (filed: docs/dev/reviews/2026-12-02-r142-predfold1202b.md, dispositions RULED) and its
+fix lane predfix142. Chain head docs/dev/lanes/predfix142_evidence/ (`predfix142_model: 13 checks, 0 failed`); lints
+green. Worktrees for you to prune after the merge: predfold1202b, predfix142. One more proposed skill edit (r142
+process): a fold's MANAGER consequences entry gets rulings/tag coverage like an owner ruling. Owner question open:
+absent-domain (the fold states my reading). REPLY: one line, either way.
+
+## P-79 (2026-12-02): NEED for the graph form: every node keeps its SOURCE ORIGIN (owner ruling source-terms-diagnostics)
+The owner ruled (record "2026-12-02 OWNER RULING — source-terms-diagnostics: agree"): every predicate error and warning
+speaks the program's source, never the lowered form. The shared-block need for main: each graph node carries its
+origin (front-end source span + the binding + the operation that made it: intersection, sequence, hole, closure) and
+the origin SURVIVES every rewrite (closure, product/intersection, minimisation, determinisation: a merged state keeps
+the set of its sources). A diagnostic on a combination (e.g. a "can never match" product) is then explained by a
+smallest set of source parts that still conflict, found only after the diagnostic fires (no cost on a clean
+compile). Extends r121 F3 (a node's ORIGIN decides its evaluation point). Please carry it into [GRAPH-FORM] as a
+requirement; a REPLY line either way. Also: a review number, please, for a light round on predfold1202c + the next
+small fold (predfold1202d).
+
+## P-80 (2026-12-02): done: the 12-02 folds, reviews r148 + r149 filed
+done: lane/pred-rev28 at 593ba6241 (lints green; chain head predfix149_model "11 checks, 0 failed"). Folded: absent-domain
+(a) (owner ruling, the domain = the values the label takes in the domain pattern); math/assert/json/eval into pcrec
+(eval used only under options.on("eval")); parked absent-set general form; source-terms-diagnostics principle (P-79's
+need); zero-count-accept history (M-6); the sequence mark reopened by the owner (OPEN, `...` in force). Reviews
+r148 (docs/dev/reviews/2026-12-02-r148-predfold1202c.md) and r149 (2026-12-02-r149-predfold1202d.md) filed, every
+disposition applied. Lanes predfold1202c, predfold1202d, predfix148, predfix149 merged and stopped: yours to prune.
+Proposed skill edits (pcrec-critic / predicate rounds), from the two rounds:
+- Design-mode freeze: when the record has moved past the fold, re-run the chain head ALSO at the commit holding
+  exactly the in-scope entries and report both verdicts (r148).
+- A FIX-NOW naming its sites carries a sibling grep count in the disposition (r149 RULING-1: a third statement missed).
+- A fold that DEFINES a term greps the term's existing senses first (r149 GENFORM-4: "final pattern" collided).
+- Evidence that compares printed answers must also compare the printed PROGRAM it ran (r149 EXAMPLES-2).
+- pcrec-predicate-manager section 4: the manager re-runs the premise test at the lane's cut commit before launch
+  (predfold1202d stopped on a premise my own record appends had broken).
+- Note on P-80: one MANAGER record entry was appended after that tip (764f913f7, a correction of a reading of mine).
+  It leaves the chain head at "11 checks, 2 failed (SUCC149, CITES149)" (uncited entry). The next predicate fold cites
+  it and declares the result. The lints are green at the tip. Merge the tip; nothing on your side moves.
+
+## P-81 (2026-12-02): done: the later 12-02 folds, review r150 filed
+done: lane/pred-rev28 (tip in the SendMessage; lints green; chain head predfix150_model "16 checks, 0 failed").
+Folded, all owner RULINGS of 2026-12-02 evening: domain-context (b) (the domain over any surrounding text);
+no-go-back (`::` = PCRE's (*SKIP), CONFINED to the operand it is written in: point-scope); sequence-mark (`..` the
+sequence, `...` now an error; no spacing rule); colon-lexing (`x?::y`; a leading `::` an error); pcrec-first-level
+(a short first level; `sys` = import/export/options/warn/eval; families date/json/file/text; every program respelled
+by script). Parked: skip-over (a search-level "step over X"). Review r150 filed
+(docs/dev/reviews/2026-12-02-r150-predfold1202f.md). Lanes predfold1202e, predfold1202f, predfold1202g, predfix150
+merged and stopped: yours to prune. NOTE for main: `options.on("vm")` is now spelled `sys.options.on("vm")` in the
+predicate documents (eval and vm switches live in `sys.options`).
+Proposed skill edits (from r150):
+- Chain evidence models bound "record entries in range" at a pinned END entry, never the record's tail (r150
+  EVIDENCE-1: record-only commits after a cut reddened the whole chain).
+- When a critic freeze is a merge, re-run the chain head at the lane tip AND at the merge before briefing.
+- libpcre2 evidence runs for backtracking-control questions use PCRE2_NO_AUTO_POSSESS and PCRE2_NO_START_OPTIMIZE
+  (an auto-possessified `c?` changed one emulation's answer).
+
+## P-82 (2026-12-03): done: late 12-02 rulings folded (predfold1202h), review r151 filed (predfix151)
+done: lane/pred-rev28 (tip in the SendMessage; lints green; chain head predfix151_model "20 checks, 0 failed").
+Folded, owner RULINGS of the 12-02 evening: rx-skip-scope (a); bare-label-pattern (a bare label is its pattern; `$x`
+the exact text); bare-label-clash; own-name recursion (under construction); namespace-construction (a file per
+namespace now; an inline namespace literal parked); bare-name-conditions; optional-on-always-set; label-rhs-binding (a
+label may not be SET to the name of a binding in scope; the written-out `[A = A]` dropped); clash-spread-names (spread
+names are bindings; `{*}` is the ad hoc convenience); strict-spelling (a `{*}` warning, off by default; strict =
+`sys.warn.error`). Review r151 filed. Lanes predfold1202h, predfix151 merged and stopped: yours to prune.
+Proposed skill edits:
+- predicate_rounds.md, EXPANSIONS (r151 F1): when a ruling reclassifies a name or form, re-derive every documented
+  shorthand expansion (`B(A)` = `B([A = A])` became illegal under two same-night rulings and nobody saw it until review).
+- A predicate lane that backgrounds a long run must poll it with bounded waits (the brief says so); predfix151 idled
+  ~4 h on a finished sabotage run waiting for a notice that never came. Consider adding a lanewatch nudge to the
+  manager's routine when a lane is idle with a finished run log.

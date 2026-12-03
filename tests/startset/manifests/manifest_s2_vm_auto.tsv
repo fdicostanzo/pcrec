@@ -948,3 +948,15 @@ tests/lookaround/d27/vlb2_match.rxt:1925	--features all	2861283f31293f29283f3c3d
 tests/lookaround/d27/vlb2_match.rxt:1936	--features all	283f3c3d283f3a5c312b297b307d782928622979
 tests/lookaround/d27/vlb2_match.rxt:1947	--features all	28283f3c3d78283f3a5c31297b307d296129
 tests/lookaround/d27/vlb2_match.rxt:1958	--features all	283f4a29283f3c6e3e6129283f3c6e3e62293f283f3c3d78283f3a5c6b3c6e3e297b307d2979
+# lane l2build (2026-12-01): +6 rows, every one a block span_arms L2 added (spanarms.rxt's L2 answer blocks,
+# presence_deny.rxt's W-T2); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
+tests/litscan/presence_deny.rxt:1499	--features all --encoding=byte --engine=vm	617b32307d283f3d626262626262626262626262626262626262626229
+tests/litscan/spanarms.rxt:3482	--features all --encoding=byte --engine=vm	5b612d7a5d3f5b612d7a5d61283f3d626329
+tests/litscan/spanarms.rxt:3533	--features all --encoding=byte --engine=vm	5b302d395d3f78797a283f3d61626329
+tests/litscan/spanarms.rxt:3608	--features all --encoding=byte --engine=vm	6161616161616161616161616161616161616161283f3d62626262627a626262626262626262626262626229
+tests/litscan/spanarms.rxt:3787	--features all --encoding=byte --engine=vm	717a5c772a78283f3d797a29
+tests/litscan/spanarms.rxt:3824	--features all --encoding=byte --engine=vm	6974656d282a706c613a20646f6e6529
+# lane l2fix2 (2026-12-01): +2 rows, every one a block lane l2fix added (spanarms.rxt's review r140 CHECK-2/CHECK-4
+# witnesses, engine vm blocks); no existing row moved (tests/startset/vmhat_checks.py, every mover listed).
+tests/litscan/spanarms.rxt:4046	--features all --encoding=byte --engine=vm	61625c643f63283f3d646529
+tests/litscan/spanarms.rxt:4170	--features all --encoding=byte --engine=vm	5c642a78797a283f3d6162636429

@@ -88,4 +88,4 @@ for pat, subs in (("(?:a|ab)(?!ab)", ["ab", "a", "abab"]), ("a|ab", ["ab", "a"])
     for s in subs:
         print("%-18s %-6r python fullmatch %-5s | rev 3 WHOLE build (inside) %-5s | plant post-filter %-5s | plant anchored entry + end==n %s"
               % (pat, s, rx.fullmatch(s) is not None, D.wholein(M, s), D.wholerun(M, s), D.anchored_post(M, s)))
-print("%s | pgraph comparisons: %d subject lines, %d DIFF" % (tag, ndiff[0], ndiff[1]))
+print("VERDICT %s | pgraph comparisons: %d subject lines, %d DIFF" % (tag, ndiff[0], ndiff[1]))   # r137 J3

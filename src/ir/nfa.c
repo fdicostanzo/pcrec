@@ -71,7 +71,7 @@ typedef struct {
     /* D164 B3 the end mark's lowering (`pcrec_build_nfa_marked`): the tail
      * `$`/`\Z` nodes and the tail they build; `in_tail` is the depth of the
      * tail build in progress, under which every new state is marked `tail`. */
-    const EolLower *lower;
+    const NfaLower *lower;
     int  in_tail;
     /* [UCP] U3 an ISLAND machine's build (`pcrec_build_nfa_island`): an
      * `A_WCLASS` is one `N_WCHAR` over its code points instead of its byte
@@ -842,6 +842,20 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
+/* A lookaround's lowering, read off the node's LOWERING ROW ([GRAPH-FORM],
+ * graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
+ * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
+ * number is tested and nothing is re-decided here. The row comes through
+ * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
+ * selection read it first). A leaf, marked for the mark's second use (kept
+ * out of the dispatcher's frame). */
+static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
+{
+    const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
+    b->nfa->erased |= pcrec_look_erased(row, b->lower);
+    return frag_single(b, N_EPS);
+}
+
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 {
     Frag f = frag_single(b, N_CLASS);
@@ -859,14 +873,12 @@ static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 
 static PCREC_OWN_FRAME Frag nfa_eol(NB *b, const Ast *a)
 {
-    if (b->lower) {
-        for (int i = 0; i < b->lower->ntails; i++) {
-            if (b->lower->tails[i] != a) continue;
-            b->in_tail++;
-            Frag t = compile_ast(b, b->lower->body);
-            b->in_tail--;
-            return t;
-        }
+    for (int i = 0; i < b->lower->ntails; i++) {
+        if (b->lower->tails[i] != a) continue;
+        b->in_tail++;
+        Frag t = compile_ast(b, b->lower->body);
+        b->in_tail--;
+        return t;
     }
     return frag_single(b, N_EOL);
 }
@@ -1027,7 +1039,7 @@ static Frag compile_ast(NB *b, const Ast *a)
      * recognizer — is chartered as `[ENG-LOOK]` and is not this arm.
      * Reversal is identity for the same trivial reason `\K`'s is: an epsilon
      * has nothing to reverse. */
-    case A_LOOK:   return frag_row(b, a);   /* [INLINE-C] 1a: its row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
+    case A_LOOK:   return nfa_look(b, a);   /* its LOWERING row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
     case A_CAT: return nfa_cat(b, a);
     case A_ALT: return nfa_alt(b, a);
     case A_REP: return nfa_rep(b, a);
@@ -1179,7 +1191,12 @@ static Frag compile_ast(NB *b, const Ast *a)
  * array so a second, collapsed build costs no allocation). Sets nfa->start and
  * nfa->anch_start to the pattern's own compiled start (before any unanchored
  * wrap). */
-void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
+/* The two records of a build that lowers no end-mark tail (internal.h). */
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT };
+
+void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
+                     const NfaLower *lower)
 {
     /* [OPT-4] REBUILDABLE IN PLACE. `compile.c`'s build gate measures the
      * exact machine and then, above the knee, rebuilds it collapsed into the
@@ -1189,7 +1206,9 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
     nfa->n = 0;
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
     nfa->island = false;
-    NB b = { cx, nfa, reverse, 0, collapse, NULL, 0, false };
+    nfa->look = lower->look;
+    nfa->nchk = 0;
+    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, false };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1205,12 +1224,15 @@ static const PcrecCpRange island_non_ascii = { 0x80u, 0x10FFFFu };
  * every wide class one `N_WCHAR` and every context set whole, for a pattern
  * T4 routes to the character-stepped DFA. Never collapsed: the island is the
  * engine, so its language is exact. */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse)
+void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
+                            const NfaLower *lower)
 {
     nfa->n = 0;
     nfa->erased = 0;
     nfa->island = true;
-    NB b = { cx, nfa, reverse, 0, false, NULL, 0, true };
+    nfa->look = lower->look;
+    nfa->nchk = 0;
+    NB b = { cx, nfa, reverse, 0, false, lower, 0, true };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1250,8 +1272,8 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root)
  * character" (`^`, `\A`, `(?m)^`) -- `pcrec_nfa_has_bot`'s two kinds? */
 static void start_anchor_visit(void *ud, const Ast *a)
 {
-    if (a->k == A_GSTART ||
-        (a->k == A_CTX && ctxfn_reads_absent_prev(a->u.ctx.fn)))
+    if (pcrec_bot_node(a->k == A_GSTART, a->k == A_CTX,
+                       a->k == A_CTX ? a->u.ctx.fn : 0))
         keep_leftmost((const Ast **)ud, a);
 }
 
@@ -1268,11 +1290,13 @@ const Ast *pcrec_start_anchor_of(const Ast *root)
  * mark's tails lowered, then the pair construction. Never collapsed: its
  * machines answer the end, so they are exact. */
 void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const EolLower *lower)
+                            const NfaLower *lower)
 {
     nfa->n = 0;
     nfa->erased = 0;
     nfa->island = false;
+    nfa->look = lower->look;
+    nfa->nchk = 0;
     NB b = { cx, nfa, reverse, 0, false, lower, 0, false };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
@@ -1309,6 +1333,12 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         int key = work[head++], s = key / w, d = key % w, ns = map[key];
         const NState *o = &old[s];
         int d1 = d;
+        /* [GRAPH-FORM] U2 a marked build lowers ERASE (graph_form.md §3.1's
+         * declared non-combination: no machine carries B3's distance set
+         * and a checker), so it never holds a checker node: LOUD. */
+        if (o->k == N_CHK)
+            pcrec_ctx_fail(cx, 0, "internal error: the end mark's pair "
+                           "construction met a checker node (N_CHK)");
         if (o->k == N_CLASS && o->tail) {
             if (d + 1 > maxd) return -1;
             d1 = d + 1;
@@ -1323,6 +1353,10 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         q->ctxfn = o->ctxfn;
         q->tail = o->tail;
         q->dist = o->k == N_ACCEPT ? (uint8_t)d : 0;
+        q->mark = o->mark;     /* [GRAPH-FORM] U2 the pair is a copy of its */
+        q->side = o->side;     /* state: a class edge keeps its mark (an N_CHK */
+        q->pol = o->pol;       /* never reaches here: LOUD above) */
+        q->chk = o->chk;
         q->t1 = t1;
         q->t2 = t2;
     }
@@ -1544,12 +1578,13 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa)
 bool pcrec_nfa_has_bot(const Nfa *nfa)
 {
     for (int i = 0; i < nfa->n; i++)
-        if (nfa->st[i].k == N_GSTART ||
-            /* [DD-11.5] a context row that reads "no previous character"
-             * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
-             * node for this file's reason: the reverse machine would need it
-             * at its termination boundary. */
-            (nfa->st[i].k == N_CTX && ctxfn_reads_absent_prev(nfa->st[i].ctxfn)))
+        /* [DD-11.5] a context row that reads "no previous character"
+         * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
+         * node for this file's reason: the reverse machine would need it
+         * at its termination boundary. The per-node test is the one the
+         * AST's start-anchor walk shares (`pcrec_bot_node`). */
+        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,
+                           nfa->st[i].ctxfn))
             return true;
     return false;
 }

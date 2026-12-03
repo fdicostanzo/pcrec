@@ -64,7 +64,7 @@ A10k	A	(?=r(?=ne))[a-z]{3}	byte	'rne rnx rnerne'=>0-3 8-11 11-14; 'rn'=>none; 'x
 A11k	A	(?=[a-z]{2}(?<=xy))[a-z]{2}z	byte	'xyz xyw xyzxyz'=>0-3 8-11 11-14; 'yz'=>none; 'axyzb'=>1-4	yes	yes	none		run contains 78797a; sound in every match; not dead	FAIL	RUN listing=none expected(spec-allowed, contained)=78797a
 A14k	A	(?:(?=ln)[a-z]{2}){2}	byte	'lnln lnlx lnlnlnln'=>0-4 10-14 14-18; 'ln'=>none; 'xlnlnx'=>1-5	yes	yes	6c6e6c6e	rate:builtin-prior	run contains 6c6e6c6e; sound in every match; not dead	PASS	
 A18k	A	bu[a-z]{2}(?<=ck)	byte	'buck bucx buckbuck'=>0-4 10-14 14-18; 'buc'=>none; 'abucky'=>1-5	yes	yes	6275636b	rate:builtin-prior	run contains 6275636b; sound in every match; not dead	PASS	
-A21k	A	[a-z]{2}(?=wvz)[a-z]{2}	byte	'abwvz abwvy cdwvzwvz'=>0-4 12-16; 'abwv'=>none; 'wvwvz'=>0-4	yes	yes	[61-7a][61-7a]7776	rate:builtin-prior	run contains 7776; sound in every match; not dead	PASS	
+A21k	A	[a-z]{2}(?=wvz)[a-z]{2}	byte	'abwvz abwvy cdwvzwvz'=>0-4 12-16; 'abwv'=>none; 'wvwvz'=>0-4	yes	yes	[61-7a][61-7a]77767a	rate:builtin-prior	run contains 7776; sound in every match; not dead	PASS	
 A23k	A	[a-z]m(?<=jm)k	byte	'jmk xmk jmkjmk'=>0-3 8-11 11-14; 'mk'=>none; 'ajmkb'=>1-4	yes	yes	6a6d6b	rate:builtin-prior	run contains 6a6d6b; sound in every match; not dead	PASS	
 A24k	A	(?=\x{e9})[\x{e0}-\x{ff}]e	utf8	'ée èe éeée'=>0-3 8-11 11-14; 'é'=>none; 'xéex'=>1-4	yes	yes	c3a965	rate:none(utf8)->rightmost	run contains c3a965; sound in every match; not dead	PASS	
 A25k	A	(?:x|y)(?=cb)[a-c]{2}z	byte	'xcbz ycbz zcbz xcbzycbz'=>0-4 5-9 15-19 19-23; 'xcb'=>none; 'axcbza'=>1-5	yes	yes	7863627a/feffffff	rate:builtin-prior	run contains 63627a or [7879]63627a or 7863627a/feffffff; sound in every match; not dead	PASS	

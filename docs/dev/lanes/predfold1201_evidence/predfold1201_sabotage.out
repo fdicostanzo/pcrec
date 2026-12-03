@@ -1,0 +1,15 @@
+== plant s1: rc=1; FAIL P1RUN1201: 10 rows run, NOT in the documents: bound-library 
+   predfold1201_model: 4 checks, 1 failed (P1RUN1201)
+== plant s2: rc=1; FAIL P1RUN1201: 10 rows run, NOT in the documents: own-flag-survives 
+   predfold1201_model: 4 checks, 1 failed (P1RUN1201)
+== plant s3: rc=1; FAIL P1RUN1201: 10 rows run, NOT in the documents: either-side-fixed 
+   predfold1201_model: 4 checks, 1 failed (P1RUN1201)
+== plant s4: rc=1; FAIL P1RUN1201: 10 rows run, NOT in the documents: no-flag-at-group 
+   predfold1201_model: 4 checks, 1 failed (P1RUN1201)
+== plant s5: rc=1; FAIL MARKS1201: ascii . unicode . 
+   predfold1201_model: 4 checks, 1 failed (MARKS1201)
+== plant s6: rc=1; FAIL TAGS1201: 13 entries; missing cite:one-scope-rule: "yes" 
+   predfold1201_model: 4 checks, 1 failed (TAGS1201)
+== plant s7: rc=1; FAIL SUCCESSOR1201: 4 reds, 3 declared; undeclared 1, stale 0 
+   predfold1201_model: 4 checks, 1 failed (SUCCESSOR1201)
+PLANTS1201: 7 plants, caught 7

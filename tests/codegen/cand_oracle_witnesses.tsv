@@ -34,7 +34,11 @@ composite	-fno-landmark-walk	[a-z]+@x
 composite	-	^a
 window	-	(abc)$
 window-none	-	a(b|c)+d
-presence-none	-	[a-z](?=the)
+# RE-AIMED 2026-12-01 (lane l2build, span_arms L2): `[a-z](?=the)` became a `handoff` artifact (L2 lists
+# `[a-z]the`), so presence-none and adaptive-dense read `[a-z](?=[a-z][a-z])` (a body under the run floor).
+# Stamps moved on the old witness (lane l2fix, review r140 RESEED-1): `RX_DFA_PREFILTER` `byte-class` ->
+# `handoff` and `RX_REQ_RUN` "none" -> `[61-7a]746865`; `RX_VM_RESEED` stayed `adaptive-dense`.
+presence-none	-	[a-z](?=[a-z][a-z])
 one-attempt	-	^(a)(b|c)
 dominated	--memfn=no-window-search	foo\b
 # ([RUN-POS-SET] S2, set positions up to 128 members: `(?:é|ü){2,5}` became
@@ -102,7 +106,7 @@ next-none	--engine=vm -fno-start-set	I
 exact	-	a(b|c)+d
 clamped	-e utf8	[^b]*+c
 retry-anchored	-	^(?(DEFINE)(?<g>a{1,3}))(?>(?&g))aa$
-adaptive-dense	-	[a-z](?=the)
+adaptive-dense	-	[a-z](?=[a-z][a-z])
 adaptive	-	[^b]*+c
 fixed	-fno-hyb-reseed	[^b]*+c
 bot	-	^(a)(b|c)

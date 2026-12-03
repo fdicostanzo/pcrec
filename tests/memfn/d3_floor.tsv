@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	93	0	5498	579	0	509	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
-byte/c-vm	254	0	5499	578	0	1451	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
-utf8/c-default	136	0	5569	508	0	661	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
-utf8/c-vm	328	0	5546	531	0	1574	0	repin vlbfix4 (R-2): [VLOOKBEHIND] stage 2 corpus growth (vlb2_match/vlb2_refuse + zero-count cells), 00642648e, 2026-12-02
+byte/c-default	95	0	5338	487	0	488	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+byte/c-vm	256	0	5339	486	0	1403	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+utf8/c-default	139	0	5409	416	0	637	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)
+utf8/c-vm	331	0	5386	439	0	1526	0	repin lane l2fix2: census members unchanged; population +3 compiles/+3 records, lane l2fix's r140 witnesses (spanarms.rxt)

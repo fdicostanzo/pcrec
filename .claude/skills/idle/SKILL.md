@@ -30,5 +30,5 @@ in one line saying which, and keep the heartbeat. Frank's argument after
    entry for anything done since the last one, committed. Nothing a
    compaction could lose may live only in the conversation.
 2. `CronList`, then `CronDelete` the heartbeat (the 30-minute off-minute
-   cron). Load the tools with ToolSearch if they are deferred.
+   cron; main, kit or pred). Load the tools with ToolSearch if they are deferred.
 3. Confirm in one line: note written, heartbeat deleted, now idle.
