@@ -15441,7 +15441,7 @@ clash wins. His words, verbatim: "label rhs binding: proposal: we just say you c
 current binding. it would solve several problems. you can use a placed binding as a label but its not actually set as
 the label." Class: RULING (his answer to the asked question, a fourth option; he calls it a proposal). The rule: setting
 a label (`[A = …]`) whose name is a binding in scope is a compile error. The manager's readings (to test at the fold):
-(1) the binding-as-label shorthand stays (ruled 2026-11-2x, binding-as-label + shorthand-is-callers): `B(A)` read
+(1) the binding-as-label shorthand stays (binding-as-label, ruled 2026-11-23, + shorthand-is-callers): `B(A)` read
 through `A.d` reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is
 dropped as its meaning and is now the compile error (17 `[A = A]` and 2 `[year = year]` printed in core.md); (2) his
 `[=A]` / `[=year]` (read `[A = A]` today) becomes "the placed binding under its own name", not a setting; (3) with no
