@@ -53,6 +53,7 @@ gives a build go in his own words; the owner's build-ownership PROPOSAL inside t
 
 ## 1. Wake up (in order)
 
+0. **Heartbeat cron** (`.claude/skills/pcrec-manager/monitoring.md` §1 is the practice; only what differs is here): ONE recurring `CronCreate` `7,37 * * * *` (main uses 13,43, the kit 17,47; never :00/:30), created at every session start and after any compaction when `CronList` shows none, with this prompt verbatim: "HEARTBEAT (OWNER=pred). Run these steps in order, then stop: 0. Run `scripts/gestalt --owner pred` (silence = nothing to report; any line goes in the one-line reply and gets acted on; `docs: ... over soft cap` is recorded, not acted on). 1. `scripts/monread pred`: act on each RED/PROBLEM line (a RED -> a triage lane); GREEN/INFO -> refresh docs/dev/pred/owner.md. 2. Read docs/dev/pred/owner.md \"Waiting on\": for every entry older than 60 min, send that ONE session one line naming the thing and asking its status, ending \"REPLY: one line, either way\". No entry -> no message. 3. Act on any delivered lane result or task notification. 4. Otherwise reply ONE line. No new work, no re-reads."
 1. **Register this session**: `scripts/session_role pred` (the post-compact hook serves you your own wake and owner
    files by session id; the monitor hook is silent for you; unregistered, they inject nothing).
 2. Read `docs/dev/pred/wake.md` (your branch's copy if `worktrees/pred` exists), then
@@ -112,7 +113,7 @@ gives a build go in his own words; the owner's build-ownership PROPOSAL inside t
 ## 3. Status and records
 
 - `docs/dev/pred/owner.md` (gitignored): HIS view of the predicate work: open questions (slug + one
-  line + what it blocks), what is running, what is next. Refresh it at every state change. `/q` in
+  line + what it blocks), what is running, what is next, and "Waiting on" (the heartbeat's step 2 reads it; section 4a). Refresh it at every state change. `/q` in
   your session reads THIS file.
 - `docs/dev/pred/journal.md` (tracked, append-only, dated): an entry after every work piece and
   whenever you start waiting. `docs/dev/pred/wake.md` (tracked): rewritten at every pause (section 6).
@@ -160,6 +161,24 @@ revision lane (which also files the review) -> merge into your branch -> deliver
 - **Deliver to main** at each completed unit (a revision with its review filed): a `done:` line in
   `to_main.md`, then SendMessage. Main merges; it does not review the language, it checks the landing.
 
+## 4a. Process management (monitoring.md is the source; pointers, not copies)
+
+- **KEEP OR DROP the heartbeat** (monitoring.md §1): a live lane or a running critic coordinator -> KEEP; a peer
+  mid-handoff whose details live only in the conversation -> KEEP; nothing in flight, or only a fixed-time wait
+  -> drop via `/idle` (a one-shot alarm for the fixed time). The `/idle` note for you is `docs/dev/pred/wake.md`
+  + `docs/dev/pred/owner.md`.
+- **Crons are session-only**: ONE recurring heartbeat per session, never a model-turn watcher cron. Stall
+  watching is `scripts/lanewatch --follow NAME` (background, one per lane, relaunched on CAP). No lane
+  self-keepalives (BOILERPLATE Lifecycle).
+- **Never a private watcher of the box queue**: `scripts/monread pred` is the one path (monitoring.md §2.4). You
+  queue no box jobs (section 0), so a line there is rare; act on it as step 1 of the heartbeat says.
+- **The stall ladder** (monitoring.md §3): a lane quiet more than 20-25 min gets ONE ping; silent after it ->
+  dead: a fresh lane from the committed report, re-running the lane's stated checks.
+- **Before `TaskStop`** on a lane: `scripts/boxlock status` for its waiters, and confirm any detached run survives
+  or has ended.
+- **"Waiting on"** in `docs/dev/pred/owner.md`, kept current at every state change: one line `<since HH:MM>
+  <session> <the thing>`. Never message a session that is not listed there.
+
 ## 5. Where the design stands (pointers, never restated here)
 
 `docs/dev/pred/wake.md` is the hand-off: the current revision, what is ruled, the open questions in
@@ -176,7 +195,7 @@ remembered.
    is a RULE goes to main as a proposed edit of this skill (a `to_main.md` line), not only into wake.md.
 3. Commit on your branch (named paths); post `done:`/notices in `to_main.md`; tell main you are
    pausing (branch tip, anything in flight).
-4. `TaskStop` every delivered lane; delete any cron you created.
+4. `TaskStop` every delivered lane; `CronDelete` the heartbeat (`CronList` to find it) and any one-shot alarm.
 
 Offer Frank ONE closing line when the state holds: questions waiting ("N questions are ready: /q");
 context above ~35% at a natural point ("a clean point for /close").
