@@ -1542,10 +1542,40 @@ history:
 ## parked/ideas/namespace-in-file — A sub-namespace written in one file
 slugs: -
 rulings:
-- 2026-12-02 "namespace-construction: agree with lean but probably (b) later" (record: "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"); the lean as asked: (a) now, a file per namespace imported and re-exported (the record's spelling, `rx := sys.import(…); sys.export(…)`), an exported binding whose value is a module staying a module, read through by paths (`lib.rx.digit`); (b) the inline namespace literal and (c) export into a namespace parked (parked/ideas/namespace-in-file), his "probably (b) later" a LEAN
+- 2026-12-02 "namespace-construction: agree with lean but probably (b) later" (record: "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"); the lean as asked: (a) now, a file per namespace imported and re-exported (the record's spelling, `rx := sys.import(…); sys.export(…)`), an exported binding whose value is a module staying a module, read through by paths (`lib.rx.digit`) (the reading inside (a), taken with it; his words do not address it); (b) the inline namespace literal and (c) export into a namespace parked (parked/ideas/namespace-in-file), his "probably (b) later" a LEAN
 rejected:
 readings:
 - (b) an inline namespace literal (`rx := { digit := /\d/; repeat(x, min) := … }`; `{}` a third role, `_` privacy and sibling rules inside) and (c) export into a namespace (`sys.export("digit", into := "rx")`), the record's options as asked — PARKED with the trigger "the first library that wants a sub-namespace in one file" (the manager's lean, taken); (b) his favourite when it fires, a LEAN.
 evidence: docs/dev/lanes/predfold1202h_evidence/predfold1202h_model.py NAMESPACE1202H (the piece, its trigger and source present)
 history:
 - 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later"): a new parked piece, the options (b) and (c) of namespace-construction.
+
+## parked/ideas/recursion-kinds — Recursion as one property of a definition
+slugs: -
+rulings:
+rejected:
+readings:
+- (review r151 F12 (b), the GENFORM lens) recursion as one property of a definition, bounded (unrolled, regular, the DFA's) or subject-dependent (the VM's), whatever spells it — PARKED with the critic's trigger "the first `json` member that nests" (the manager's PLAN, record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"); UNTESTED.
+evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151 (the piece, its trigger and source present)
+history:
+- 2026-12-02 (lane predfix151, review r151 F12 (b); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
+
+## parked/ideas/namespace-node — A namespace is one map node, however built
+slugs: -
+rulings:
+rejected:
+readings:
+- (review r151 F12 (c), the GENFORM lens) a namespace is a map node however built; core/modules/map's "a member whose value is a module stays a module" already makes a map-valued export a one-file sub-namespace for pattern-valued members; the edges (file-name collisions between libraries, import cycles, a library `rx` hiding pcrec's `rx`) unstated — PARKED with the critic's trigger "the first library with two sub-namespaces sharing a helper" (the manager's PLAN); UNTESTED.
+evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
+history:
+- 2026-12-02 (lane predfix151, review r151 F12 (c); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.
+
+## parked/ideas/skip-warning-site — Where the skip-in-a-literal warning fires
+slugs: -
+rulings:
+rejected:
+readings:
+- (review r151 F12 (d), the GENFORM lens) the `(*SKIP)` warning's site: per literal or per use; a library literal used alone by the user; whether `sys.warn.off` reaches it — PARKED with the critic's trigger "the first library literal carrying `(*SKIP)`" (the manager's PLAN); UNTESTED.
+evidence: docs/dev/lanes/predfix151_evidence/predfix151_model.py PLAN151
+history:
+- 2026-12-02 (lane predfix151, review r151 F12 (d); record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): a new parked piece.

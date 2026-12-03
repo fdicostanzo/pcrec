@@ -121,7 +121,7 @@ defined: native (it reads library files at compile time)
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = …`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
 - A member whose value is a module, a file the library imported and re-exported, stays a module: `lib.rx.digit`
-  reads through it (ruled, namespace-construction: lib/builtin/export).
+  reads through it (the reading inside namespace-construction (a), taken with it: lib/builtin/export).
 - A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
   checked on the whole library (his lean), while the level check above is on referenced elements only (a reading).
 modes: n/a (no matching involved)
@@ -156,7 +156,7 @@ defined: native (a compile-time effect on the file's names)
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
 - Ruled (namespace-construction (a)): a sub-namespace is a file of its own, imported and re-exported,
   `rx := sys.import("rx"); sys.export("rx")`; an exported binding whose value is a module stays a module and paths
-  read through it (`lib.rx.digit`; the manager's reading, now the ruled mechanism). An inline namespace literal and
+  read through it (`lib.rx.digit`; the reading inside (a), taken with it). An inline namespace literal and
   export into a namespace are parked (parked/ideas/namespace-in-file).
 modes: n/a (a selection over the file's names; no matching involved)
 
@@ -185,19 +185,18 @@ defined: native (it reads a group's written pattern, which no expression of the 
   an inline flag in force where the group is written is its own and comes along (the line "Under another flag"),
   an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
 - For a part label `[x = A]` (no group in rx text) the pattern is A's (a reading).
-- Ruled (bare-label-pattern): in pattern position a bare name that is a label of the definition, with no binding of
+- Ruled (bare-label-pattern): in pattern position a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words), with no binding of
   that name in scope, is `pattern(x)`; the same text is `$x` (core/values/reads). The lines "A bare label", "The
   same text".
-- Ruled (bare-label-clash): a bare name that is both a label of the definition and a binding in scope is a compile
-  error naming `pattern(x)` or a rename (core/diagnostics/errors).
-- A bare label is PCRE's subroutine call `(?&x)` in effect: it places the pattern, not the text, with the flags in
-  force where the group is written, and a `::` inside it stays inside it (core/patterns/no-go-back). The placed copy
-  sets no labels, as PCRE discards a call's captures: label the placement to read anything (the manager's reading;
-  the line "Labels inside a placed copy").
+- Ruled (bare-label-clash): a bare name that is both a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope is a compile
+  error naming `pattern(x)` or a rename (core/diagnostics/errors). Whether it reaches the right-hand side of a label slot, the written-out shorthand `[A = A]` (core/labels/paths/argument-default), is pending label-rhs-binding.
+- A bare label shares three things with PCRE's subroutine call `(?&x)`: it places the pattern, not the text; the flags in force where the group is written come along; a `::` inside it stays inside it (core/patterns/no-go-back). Unlike PCRE's call, an explicit flag in force where it is used reaches it (the line "No flag at the group"), and two groups of one name give the union of their patterns, where PCRE's call takes the first group (the manager's reading; PCRE's runs: the details entry).
+- The labels inside the placed copy come with it, behind its gate, nameless until labelled: a bare label is the one-step path, so core/labels/paths/placed-part applies (the manager's reading). A read never passes that gate and a direct setting beside it is read (core/labels/rule/gate-beside-optional), so a bare `d` reads the group's own setting (the lines "Labels inside a placed copy", "A label read beside the copy"); to read the copy's, label it, `[y = x]` and `y.d` (a reading, not run).
+- A bare label nested in a group that is itself placed (`[d = /\d/] .. [r = d .. "-" .. d] .. r`) is resolved statically, its pattern written in, never a call, so `r` stays self-contained; a cycle of labels (`[x = "a" .. y?] .. [y = "b" .. x?]`) and a bare label used before its group are recursion, "recursion: under construction", never illegal (the manager's readings).
 - Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the inner bare `x` is x itself, recursively
   (PCRE's `(?<x>…(?&x)…)`); for now the diagnostic "recursion: under construction", never "illegal"
   (core/diagnostics/under-construction). The clash rule applies unchanged: a binding x in scope as well is the
-  compile error. The line "Own name, the meaning to come".
+  compile error. The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built).
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern(x)}/` is `(?<x>\d+),(?:\d+)`)
 No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern(x)}/` is `(?<x>ab),(?i:ab)`)
@@ -205,6 +204,7 @@ Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED
 A bare label: WHOLE `12,345` HOLDS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8] (`[x = /\d+/] .. "," .. x` is `(?<x>\d+),(?:\d+)`)
 The same text: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `7,7`@9 / FIND-ALL `1,2 3,3 45,6` [`3,3`@4] (`[x = /\d+/] .. "," .. $x` is `(?<x>\d+),\k<x>`)
 Labels inside a placed copy: WHOLE `12,345` HOLDS (d = `2`) / SEARCHED `x12,345` `12,345`@1 (d = `2`) / FIND-ALL `12,345 7,8` [`12,345`@0, `7,8`@7] (`/(?<x>(?<d>\d)+),/ .. x` is `(?<x>(?<d>\d)+),(?&x)`: d is the group's setting, never the copy's `5`)
+A label read beside the copy: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `73 37` `37`@3 / FIND-ALL `37 73 41` [`37`@0, `41`@6] (`[x = /(?<d>\d)/] .. x & (d: <5)`: the bare `d` reads the group's setting, the copy's sits behind its gate; PCRE's `(?<x>(?<d>\d))(?&x)` sets d the same)
 Own name, the meaning to come (under construction): WHOLE `aabb` HOLDS, `aab` FAILS / SEARCHED `xaaabbb` `aaabbb`@1 / FIND-ALL `ab aabb aab` [`ab`@0, `aabb`@3, `ab`@9] (`[x = "a" .. x? .. "b"]` is `(?<x>a(?&x)?b)`; today the diagnostic "recursion: under construction")
 
 ### sys.eval   [lib/builtin/eval]   under-construction 2026-11-19

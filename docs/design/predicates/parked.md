@@ -642,3 +642,33 @@ see: lib/builtin/export lib/builtin/import core/modules/map
 - (c) export into a namespace: `sys.export("digit", into := "rx")`.
 - No match answer moves under (a), (b) or (c) (as asked).
 modes: n/a (parked: not in the language)
+
+### Recursion as one property of a definition   [parked/ideas/recursion-kinds]   parked 2026-12-02
+Recursion as one property of a definition, classed bounded (unrollable, regular) or subject-dependent (the VM's), however it is spelled: an own name, a cycle of labels, a binding naming itself.
+Trigger: the first `json` member that nests.
+Source: a critic's general form on the bare-label rulings, disposed PLAN by the predicate manager (the details entry).
+see: lib/builtin/pattern core/diagnostics/errors
+- Today every spelling is "recursion: under construction" (lib/builtin/pattern); a binding naming itself is not
+  stated (binding-own-name, to ask when recursion's meaning is built).
+modes: n/a (parked: not in the language)
+
+### A namespace is one map node, however built   [parked/ideas/namespace-node]   parked 2026-12-02
+A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's.
+Trigger: the first library with two sub-namespaces sharing a helper.
+Source: a critic's general form on namespace-construction, disposed PLAN by the predicate manager (the details entry).
+see: core/modules/map lib/builtin/export lib/builtin/import parked/ideas/namespace-in-file
+- core/modules/map's member "whose value is a module stays a module" already makes a map-valued export a one-file
+  sub-namespace for pattern-valued members, partly meeting parked/ideas/namespace-in-file's trigger (the critic's
+  reading, not asked).
+- Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides
+  pcrec's `rx` without a word.
+modes: n/a (parked: not in the language)
+
+### Where the skip-in-a-literal warning fires   [parked/ideas/skip-warning-site]   parked 2026-12-02
+Where `pcrec.skip.literal` fires: per literal or per use, on a library literal a user places alone, and whether a user's warning selector reaches a library's literal.
+Trigger: the first library literal carrying `(*SKIP)`.
+Source: a critic's reach question on rx-skip-scope, disposed PLAN by the predicate manager (the details entry).
+see: core/diagnostics/warnings core/patterns/literals lib/builtin/warn
+- The warning row as ruled (rx-skip-scope (a)): a literal holding a bare `(*SKIP)` placed inside a larger program
+  (core/diagnostics/warnings); its site and reach are not stated.
+modes: n/a (parked: not in the language)
