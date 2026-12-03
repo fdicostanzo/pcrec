@@ -2,7 +2,7 @@
    predfold1203b_model: rc 1; last line: predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)
 PASS SUCC157: predfold1203b_model: 4 FAIL lines, each declared by its text with a reason; last "predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)"; tracked tree unchanged by the run
 == CITES157
-PASS CITES157: range after BNOG = [MGR157] (END pinned; later entries at this run: none); MGR157 cited in the history of all 5 tags of its tags: line (core/operators/bindings core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/errors core/modules/default-set); no owner words in it
+PASS CITES157: range after BNOG = [MGR157, LPR] (END pinned; later entries at this run: none); MGR157 cited in the history of all 5 tags of its tags: line (core/operators/bindings core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/errors core/modules/default-set), no owner words in it; LPR cited in rulings with his words "label-paths: agree with lean" at all 3 tags (core/operators/bindings core/labels/rule/one-path core/labels/paths/binding-prefix)
 == RETIRE157
 PASS RETIRE157: old words and synonyms (13) in the base files: 0 (no CONTRARY sentence); details readings/rulings items carrying them: 11, each marked by a bracket naming no-shadowing (11)
 == BASE157
@@ -206,7 +206,7 @@ PASS READINGS157: 17 readings, each its verdict and ground present (pinned 17); 
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | f: `pcrec`                                       | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a label named `pcrec…" | 
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | g: an enclosing parameter n                      | -                | E   | core/operators/bindings/label-needs-mark E: "A body that writes a label under the name of a p…" | 
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | h: the same label n (one path) set again         | -                | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | 
-   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | i: a label of last name n at another path, same  | -                | U   | core/operators/bindings U: "Two labels of one last name under different pare…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | i: a label of last name n at another path, same  | -                | L   | core/operators/bindings L: "A label is in scope by its full path (ruled, lab…" | 
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | k1: a label of its own name set in its own body  | -                | n/a | - | a label set inside its own setting is column h
    a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | k2: its own name used in its own body            | -                | C   | lib/builtin/pattern C: "Ruled, UNDER CONSTRUCTION (own-name recursion)…" | 
@@ -220,7 +220,7 @@ PASS READINGS157: 17 readings, each its verdict and ground present (pinned 17); 
    the caller's `->n` at a call             | f: `pcrec`                                       | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a label named `pcrec…" | 
    the caller's `->n` at a call             | g: an enclosing parameter n                      | -                | n/a | - | a call written at program level has no enclosing parameter
    the caller's `->n` at a call             | h: the same label n (one path) set again         | -                | L   | core/operators/bindings/label-variables L: "Two symbols sent one name set one label twice: n…" | 
-   the caller's `->n` at a call             | i: a label of last name n at another path, same  | -                | U   | core/operators/bindings U: "Two labels of one last name under different pare…" | 
+   the caller's `->n` at a call             | i: a label of last name n at another path, same  | -                | L   | core/operators/bindings L: "A label is in scope by its full path (ruled, lab…" | 
    the caller's `->n` at a call             | j: a callee's parameter n / a named argument `f( | -                | n/a | - | the caller's name is the caller's
    the caller's `->n` at a call             | k1: a label of its own name set in its own body  | -                | n/a | - | a call has no body
    the caller's `->n` at a call             | k2: its own name used in its own body            | -                | n/a | - | a call has no body
@@ -229,14 +229,15 @@ PASS READINGS157: 17 readings, each its verdict and ground present (pinned 17); 
    RUN param x a (renamed, legal): "The parameter renamed" HOLDS / FAILS / FAILS / `a-b:34`@6 / [`a-b:1`@0, `e-f:22`@12]
    RUN label x j: "The caller's own label" A HOLDS / FAILS / `3`@2 / [`3`@0, `4`@4]
    RUN symbol x k1 (A1): "Read by its body and by the caller" HOLDS / FAILS / FAILS / `3`@4 / [`3`@0, `3`@6]
+   RUN label x i (legal, label-paths ruled; constructed `[y = /(?<v>\d)/] .. "-" .. [m = /(?<v>\d)/] & (m.v: < 5)`, the base example read at its full path): HOLDS / FAILS / `2-3`@6 / [`1-3`@0, `5-2`@8]
    RUN hole x l (constructed `/${ x := /a/ ; x }-${ x := /b/ ; x }/` as `(?:a)-(?:b)`): HOLDS / FAILS / `a-b`@2 / [`a-b`@0, `a-b`@8]
-   RUN label x i (UNDECIDED, label-paths): "A part label over an expression in an argument" (core/patterns/atomic) FAILS / HOLDS / FAILS / [`13`@3]
-   RUN label x i (UNDECIDED, label-paths): "A loop around an alternation, the array form" (core/labels/rule/one-path) HOLDS / HOLDS / `3x7`@3 / [`x73`@0, `3x7`@4, `x12`@8]
-   RUN label x i (UNDECIDED, label-paths): "Across `|`" (core/labels/export/flat-read-outside) HOLDS / HOLDS / FAILS / `a3`@3 / [`3`@0, `a4`@5]
-   RUN label x i (UNDECIDED, label-paths): "Across a sequence, the full path" (core/labels/export/flat-read-outside) HOLDS / FAILS / `7-3`@4 / [`7-3`@0, `1-2`@8]
-   RUN label x i (UNDECIDED, label-paths): "Through a part label inside the binding" (core/labels/export/flat-read-outside) HOLDS / FAILS / FAILS / `3`@1 / [`3`@0, `3`@3, `4`@5, `4`@8]
-   RUN label x i (UNDECIDED, label-paths): "One alternative labelled" (core/operators/precedence) FAILS / HOLDS / FAILS / [`13`@3]
-PASS NAMEGRID157: 216 cells (pinned): (A) 51 label cells RUN, (A2) 25 own-body cells, (B) 140 = 10 name kinds written x 14 outer names, tally {'E': 75, 'n/a': 41, 'L': 13, 'U': 10, 'C': 1}, every verdict of its keys' polarity, 30 keys each found in its piece with its sense word; 51 runs (arm A python3 -I re; arm B libpcre2 10.46 2025-08-27), each equal to its printed line or pinned run; no base sentence contrary to the ban
+   RUN label x i (legal, label-paths ruled): "A part label over an expression in an argument" (core/patterns/atomic) FAILS / HOLDS / FAILS / [`13`@3]
+   RUN label x i (legal, label-paths ruled): "A loop around an alternation, the array form" (core/labels/rule/one-path) HOLDS / HOLDS / `3x7`@3 / [`x73`@0, `3x7`@4, `x12`@8]
+   RUN label x i (legal, label-paths ruled): "Across `|`" (core/labels/export/flat-read-outside) HOLDS / HOLDS / FAILS / `a3`@3 / [`3`@0, `a4`@5]
+   RUN label x i (legal, label-paths ruled): "Across a sequence, the full path" (core/labels/export/flat-read-outside) HOLDS / FAILS / `7-3`@4 / [`7-3`@0, `1-2`@8]
+   RUN label x i (legal, label-paths ruled): "Through a part label inside the binding" (core/labels/export/flat-read-outside) HOLDS / FAILS / FAILS / `3`@1 / [`3`@0, `3`@3, `4`@5, `4`@8]
+   RUN label x i (legal, label-paths ruled): "One alternative labelled" (core/operators/precedence) FAILS / HOLDS / FAILS / [`13`@3]
+PASS NAMEGRID157: 216 cells (pinned): (A) 51 label cells RUN, (A2) 25 own-body cells, (B) 140 = 10 name kinds written x 14 outer names, tally {'E': 75, 'n/a': 41, 'L': 15, 'U': 8, 'C': 1}, every verdict of its keys' polarity, 30 keys each found in its piece with its sense word; 52 runs (arm A python3 -I re; arm B libpcre2 10.46 2025-08-27), each equal to its printed line or pinned run; no base sentence contrary to the ban
 == RENAME157
 PASS RENAME157: (i) 47 predfold1203b renames found among the base lines carrying `ymd` (46 as written, 1 extended), 0 new lines pinned, no other; 11 renamed answer lines RUN by the interpreter; (ii) 11 renames of this lane (renames.tsv), each a token rename (date->ymd, rx->x, text->t), equal to the renames found in the diff cut 05e78dac4..now
 == SWEEP157
@@ -288,34 +289,34 @@ PASS SWEEP157: 1593 units scanned in the base files, 10 arms (binding over a {*}
    core_details      909 core/labels/rule/gates                   label over a {*} name                          `date` | (e) read renamed by the dated item
    core_details      909 core/labels/rule/gates                   label over a {*} name                          `date` | (e) read renamed by the dated item
    core_details      913 core/labels/rule/gates                   parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details      957 core/labels/rule/one-path                parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     1185 core/labels/rule/argument-place          parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     1795 core/labels/export/named-list            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     1833 core/labels/paths                        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     2001 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     2002 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     2003 core/labels/paths/call-prefix            label over a {*} name                          `hits` | (e) read renamed by the dated item
-   core_details     2049 core/labels/paths/closed-argument        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     2107 core/labels/paths/argument-default       label over a {*} name                          `count` | (f) a marked (retired) item
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
-   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
-   core_details     2109 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
-   core_details     2111 core/labels/paths/argument-default       body sets a label of its own name              `x` | (b) prose about the error
-   core_details     2111 core/labels/paths/argument-default       body sets a label of its own name              `year` | (b) prose about the error
-   core_details     2247 core/labels/paths/placed-part            binding over a {*} name                        `date` | (c) his quoted words
-   core_details     2598 core/conditions/match-so-far             parameter over a {*} name                      `rx` | (e) read renamed by the dated item
-   core_details     3963 core/operators/bindings                  macro name over a {*} name                     `some` | (b) prose about the error
-   core_details     3963 core/operators/bindings                  macro name over a {*} name                     `atomic` | (b) prose about the error
-   core_details     3969 core/operators/bindings                  label over a {*} name                          `pcrec` | (b) prose about the error
-   core_details     4102 core/operators/bindings/label-omitted    parameter over a binding or macro of the unit  `A` | (c) his quoted words
-   core_details     4210 core/operators/bindings/reference        parameter over a {*} name                      `date` | (e) read renamed by the dated item
-   core_details     4577 core/modules/default-set                 binding over a {*} name                        `date` | (b) prose about the error
-   core_details     4579 core/modules/default-set                 binding over a {*} name                        `date` | (f) a marked (retired) item
+   core_details      958 core/labels/rule/one-path                parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1187 core/labels/rule/argument-place          parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1797 core/labels/export/named-list            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1835 core/labels/paths                        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2005 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2006 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2007 core/labels/paths/call-prefix            label over a {*} name                          `hits` | (e) read renamed by the dated item
+   core_details     2053 core/labels/paths/closed-argument        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2111 core/labels/paths/argument-default       label over a {*} name                          `count` | (f) a marked (retired) item
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
+   core_details     2112 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
+   core_details     2113 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
+   core_details     2115 core/labels/paths/argument-default       body sets a label of its own name              `x` | (b) prose about the error
+   core_details     2115 core/labels/paths/argument-default       body sets a label of its own name              `year` | (b) prose about the error
+   core_details     2251 core/labels/paths/placed-part            binding over a {*} name                        `date` | (c) his quoted words
+   core_details     2602 core/conditions/match-so-far             parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     3968 core/operators/bindings                  macro name over a {*} name                     `some` | (b) prose about the error
+   core_details     3968 core/operators/bindings                  macro name over a {*} name                     `atomic` | (b) prose about the error
+   core_details     3974 core/operators/bindings                  label over a {*} name                          `pcrec` | (b) prose about the error
+   core_details     4108 core/operators/bindings/label-omitted    parameter over a binding or macro of the unit  `A` | (c) his quoted words
+   core_details     4216 core/operators/bindings/reference        parameter over a {*} name                      `date` | (e) read renamed by the dated item
+   core_details     4583 core/modules/default-set                 binding over a {*} name                        `date` | (b) prose about the error
+   core_details     4585 core/modules/default-set                 binding over a {*} name                        `date` | (f) a marked (retired) item
    library_details   182 lib/builtin/export                       binding over a {*} name                        `rx` | (c) his quoted words
    library_details   663 lib/control/when                         macro name over a {*} name                     `when` | (d) a provided name's own definition, pcrec's file
    library_details   744 lib/control/atomic                       macro name over a {*} name                     `atomic` | (d) a provided name's own definition, pcrec's file
@@ -328,5 +329,5 @@ PASS SWEEP157: 1593 units scanned in the base files, 10 arms (binding over a {*}
    parked_details   1552 parked/ideas/namespace-in-file           binding over a {*} name                        `rx` | (d) a provided name's own definition, pcrec's file
 PASS NEGSWEEP157: 2040 live units scanned in all six files (details: not history, rulings, rejected); 84 hits, each allowed ((a) the error line 10, (b) prose about the error 28, (c) his quoted words 14, (d) a provided name's own definition, pcrec's file 17, (e) read renamed by the dated item 13, (f) a marked (retired) item 2); the dated item's 9 tags equal the census
 == LINT157
-PASS LINT157: pred_doc_lint: checks passed 13367, failed 0
+PASS LINT157: pred_doc_lint: checks passed 13374, failed 0
 predfix157_model: 10 checks, 0 failed

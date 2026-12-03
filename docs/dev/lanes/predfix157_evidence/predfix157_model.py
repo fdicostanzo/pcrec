@@ -4,14 +4,16 @@ r"""predfix157_model.py -- lane predfix157's evidence, the NEW CHAIN HEAD (succe
 Cut 05e78dac4 (lane/pred-rev28): review r157's ruled dispositions (scratch crit-predfold1203b/dispositions.md; record
 "2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask") applied by fix.py, then fix2.py, each run once.
 Premise (verified at the cut): pred_doc_lint "failed 0"; predfold1203b_model "9 checks, 0 failed". The record range is
-PINNED: from the entry after BNOG (binding-names-own-group) through END = MGR157, the record's tail at the cut.
+PINNED: from the entry after BNOG (binding-names-own-group) through END = LPR (label-paths, ruled after the cut and
+merged from lane/pred-rev28 on the rulings file's R-1; fix3.py folds it).
 
 Checks (plants: PREDFIX157_SABOTAGE=<id>; document plants alter the documents' text in memory only):
   SUCC157      predfold1203b_model.py re-run (it re-runs the chain below it); every FAIL line and its last line declared
                by their own text in predfix157_succ_decl.tsv with a reason, none declared but unseen; the tracked tree
                unchanged by the run.                                                     plant s1: an undeclared FAIL line
-  CITES157     the record range after BNOG is exactly [MGR157] (END pinned; a later entry, e.g. a label-paths ruling, is
-               reported); MGR157 cited in a history item at every tag of its `tags:` line; no owner words in it.
+  CITES157     the record range after BNOG is exactly [MGR157, LPR] (END pinned; a later entry is reported); MGR157
+               cited in a history item at every tag of its `tags:` line, no owner words in it; LPR cited in `rulings:`
+               with his words verbatim at every tag of its `tags:` line.
                                                                                        plant s2 (document): one cite dropped
   RETIRE157    the fold census of the reversed rule with the synonyms r157 found ("may shadow", "the inner name winning",
                "overrides the outer", "hiding it", ...): none in a base file (a CONTRARY sentence: "may reuse", "may
@@ -28,7 +30,7 @@ Checks (plants: PREDFIX157_SABOTAGE=<id>; document plants alter the documents' t
                a fragment found in its piece (or details entry) carrying its sense word, every key of a cell of the cell's
                polarity (or a neutral scope fact); cell, row and column counts pinned; no base sentence CONTRARY to the
                ban; the legal cells with a printed line RUN, the six printed lines of the label-paths cell RUN, the
-               sibling-hole cell RUN (constructed).   plant s6: arm B's `(?P<x>…)` body altered; plant s6v: a verdict flipped
+               sibling-hole cell and the two-path cell RUN (constructed).   plant s6: arm B's `(?P<x>…)` body altered; plant s6v: a verdict flipped
   RENAME157    (i) predfold1203b's 47 `date`->`ymd` lines: every base line now carrying `ymd` is one of them (the cut
                9d1d5d06c's line with `ymd` for `date` only) or one of the pinned lines the fold wrote new; the one extended
                line pinned by name; (ii) this lane's renames (renames.tsv): each the cut's (05e78dac4) line with only
@@ -75,7 +77,8 @@ for _f, _o, _n in json.loads(os.environ.get('MUT_DOC', '[]')):      # the mutati
 REC = R('docs/design/plan_row_bodies/COND-FAMILY.md')
 BNOG = "2026-12-03 OWNER RULING — binding-names-own-group: error (a binding's own name is in scope in its body for name clashes)"
 MGR157 = "2026-12-03 MANAGER — review r157 (predfold1203b): dispositions ruled; label-paths to ask"
-END = MGR157
+LPR = "2026-12-03 OWNER RULING — label-paths: two labels (a label is in scope by its full path; `b.x` and `c.x` are not a reuse)"
+END = LPR
 RESULTS = []
 def check(name, ok, detail=''):
     RESULTS.append((name, ok)); print('%s %s%s' % ('PASS' if ok else 'FAIL', name, (': ' + detail) if detail else ''))
@@ -362,9 +365,7 @@ def cites():
     bad = []
     heads = re.findall(r'^### (.*)$', REC, re.M); i, j = heads.index(BNOG), heads.index(END)
     rng, later = heads[i + 1:j + 1], heads[j + 1:]
-    if rng != [MGR157]: bad.append('range after BNOG is %s' % rng)
-    for t in later:
-        if 'label-paths' in t: bad.append('a later record entry names label-paths, not folded: %s' % t)
+    if rng != [MGR157, LPR]: bad.append('range after BNOG is %s' % rng)
     blk = recblock(MGR157)
     if 'No owner words' not in blk: bad.append('MGR157 carries owner words')
     tags = re.search(r'^tags: (.*)$', blk, re.M).group(1).split(); n = 0
@@ -372,7 +373,11 @@ def cites():
         e = entry(det_of(tag, now), tag) or ''
         if '"%s"' % MGR157 not in field(e, 'history'): bad.append('MGR157 not cited in the history of %s' % tag)
         else: n += 1
-    check('CITES157', not bad, 'range after BNOG = [MGR157] (END pinned; later entries at this run: %s); MGR157 cited in the history of all %d tags of its tags: line (%s); no owner words in it' % (later or 'none', n, ' '.join(tags)) if not bad else str(bad))
+    lb = recblock(LPR); words = re.search(r'^His words, verbatim: "(.*)"$', lb, re.M).group(1); lt = re.search(r'^tags: (.*)$', lb, re.M).group(1).split(); m = 0
+    for tag in lt:
+        if not [x for x in items(field(entry(det_of(tag, now), tag) or '', 'rulings')) if '"%s" (record: "%s")' % (words, LPR) in x]: bad.append('LPR not cited with his words in the rulings of %s' % tag)
+        else: m += 1
+    check('CITES157', not bad, 'range after BNOG = [MGR157, LPR] (END pinned; later entries at this run: %s); MGR157 cited in the history of all %d tags of its tags: line (%s), no owner words in it; LPR cited in rulings with his words "%s" at all %d tags (%s)' % (later or 'none', n, ' '.join(tags), words, m, ' '.join(lt)) if not bad else str(bad))
 
 # ---------- RETIRE157 ----------
 OLDWORDS = ('may be shadowed', 'hides the outer', 'the shadow rule', 'inner name wins', 'inner one winning', 'ordinary scoping', 'hiding pcrec', '`rx` that hides',
@@ -407,7 +412,7 @@ NEWBASE = (
  ('core/operators/bindings', 'One label set twice is no reuse (ruled, as asked: "one label, two settings, not shadowing")'),
  ('core/operators/bindings', "nor is a symbol's own setting in its body, a symbol being the label its body sets (the manager's reading; core/operators/bindings/label-variables)"),
  ('core/operators/bindings', "nor is a use of a name, a recursive macro's own name in its body included (the manager's reading)"),
- ('core/operators/bindings', 'Two labels of one last name under different parents in one definition (`[y = /(?<v>\\d)/] .. "-" .. [m = /(?<v>\\d)/]`) are UNDECIDED (label-paths, asked; six printed lines rest on it: the details entry)'),
+ ('core/operators/bindings', 'A label is in scope by its full path (ruled, label-paths): two labels of one last name under different parents in one definition (`[y = /(?<v>\\d)/] .. "-" .. [m = /(?<v>\\d)/]`) are two labels, neither a reuse; one name written twice at one path is one label set twice.'),
  ('core/operators/bindings', "One name bound twice in one program (`x := /a/` and `x := /b/`) is the error, a program's bindings being in scope throughout (core/operators/statements; the manager's reading)"),
  ('core/operators/bindings', "`rx` being a `{*}` name, no parameter is named `rx`; examples name it `x`."),
  ('core/operators/bindings', "A binding's own name is in scope in its body (core/operators/statements; the manager's reading): `year := /(?<year>\\d{4})/` is the error (ruled, binding-names-own-group; lib/builtin/pattern); what a use of the name there means is binding-own-name, not stated."),
@@ -442,7 +447,7 @@ def basecheck():
 VERDICTS = (
  ('core/operators/bindings', '- (review r157 A1, the manager\'s reading, to tell)', "— SUPPORTED by the documents' words (no run): the asked \"one label, two settings, not shadowing\""),
  ('core/operators/bindings', '- (review r157 A2, the manager\'s reading, to tell)', "— SUPPORTED by the documents' words (no run): lib/builtin/pattern's"),
- ('core/operators/bindings', '- UNDECIDED (review r157 A5; asked as label-paths)', 'Six printed legal lines rest on it'),
+ ('core/operators/bindings', '- [ANSWERED 2026-12-03 by label-paths (ruled): two labels, neither a reuse; the six lines below stay legal, unchanged] (review r157 A5; asked as label-paths)', 'Six printed legal lines rest on it'),
  ('core/operators/bindings', '- UNDECIDED (review r157 A11) a parameter of a nested definition', 'no definition inside a definition is defined or printed'),
  ('core/operators/bindings', '- UNDECIDED (review r157 A11) a label named `pcrec`', '`pcrec` is a binding only by inference'),
  ('core/operators/bindings', '- (review r157 A7 (GEN-6 (b)), the manager\'s reading)', "— SUPPORTED by the documents' words (no run)."),
@@ -502,7 +507,7 @@ KEYS = {
  'TWICE': ('base', 'core/operators/bindings', 'One label set twice is no reuse (ruled, as asked', 'L', 'no reuse'),
  'SYMOWN': ('base', 'core/operators/bindings', "nor is a symbol's own setting in its body, a symbol being the label its body sets", 'L', 'nor is'),
  'SYMOWN2': ('base', 'core/operators/bindings/label-variables', "one-label-rule, one-kind-per-name and no-shadowing do not reach the body's own setting of it, that setting being the one label, not a reuse", 'L', 'do not reach'),
- 'LPATH': ('base', 'core/operators/bindings', 'Two labels of one last name under different parents in one definition (`[y = /(?<v>\\d)/] .. "-" .. [m = /(?<v>\\d)/]`) are UNDECIDED (label-paths, asked', 'U', 'UNDECIDED'),
+ 'LPATH': ('base', 'core/operators/bindings', 'A label is in scope by its full path (ruled, label-paths): two labels of one last name under different parents in one definition (`[y = /(?<v>\\d)/] .. "-" .. [m = /(?<v>\\d)/]`) are two labels, neither a reuse', 'L', 'neither a reuse'),
  'TWICEB': ('base', 'core/operators/bindings', 'One name bound twice in one program (`x := /a/` and `x := /b/`) is the error', 'E', 'is the error'),
  'OWN': ('base', 'core/operators/bindings', "A binding's own name is in scope in its body (core/operators/statements; the manager's reading): `year := /(?<year>\\d{4})/` is the error", 'E', 'is the error'),
  'PAIR': ('base', 'core/operators/bindings', 'A parameter reusing a binding: modes: a compile error', 'E', 'compile error'),
@@ -554,12 +559,12 @@ GRID = {
  7: [_E('SPR'), _E('SPR', 'THRU'), _E('SPR'), _E('TWOSP'), _E('SPR'), _E('SPRP'), NA('a spread line is a program statement'),
      _E('CSN'), _E('CSN'), _L('OUT'), NA('a spread line has no body'), NA('a spread line has no body'), NA('a spread line is a program statement'), NA('a spread line is a program statement')],
  8: [_E('OLR'), _E('OLR', 'THRU'), _E('OLR'), _E('CSN'), _E('OLR'), _U('PCRECU'), _E('LNM'),
-     _L('TWICE', 'FLOW'), _U('LPATH'), _L('OUT'), NA('a label set inside its own setting is column h'), ('C', ('OWNREC',)), _E('OKN'), NA('the label is the outer name of row f, column m is a hole binding\'s')],
+     _L('TWICE', 'FLOW'), _L('LPATH'), _L('OUT'), NA('a label set inside its own setting is column h'), ('C', ('OWNREC',)), _E('OKN'), NA('the label is the outer name of row f, column m is a hole binding\'s')],
  9: [_E('CALLER', 'OLR'), _E('CALLER', 'THRU'), _E('CALLER'), _E('CALLER', 'CSN'), _E('CALLER'), _U('PCRECU'), NA('a call written at program level has no enclosing parameter'),
-     _L('TWOSYM'), _U('LPATH'), NA('the caller\'s name is the caller\'s'), NA('a call has no body'), NA('a call has no body'), NA('a call is no hole binding'), NA('a call is no hole binding')],
+     _L('TWOSYM'), _L('LPATH'), NA('the caller\'s name is the caller\'s'), NA('a call has no body'), NA('a call has no body'), NA('a call is no hole binding'), NA('a call is no hole binding')],
 }
 A2V = 'E'   # (A2): every spelling x read kind of a label named like its binding, set in the binding's own body
-PIN = {'rows': 10, 'cols': 14, 'B': 140, 'tally': {'E': 75, 'L': 13, 'U': 10, 'C': 1, 'n/a': 41}, 'A': 51, 'A2': 25, 'all': 216}
+PIN = {'rows': 10, 'cols': 14, 'B': 140, 'tally': {'E': 75, 'L': 15, 'U': 8, 'C': 1, 'n/a': 41}, 'A': 51, 'A2': 25, 'all': 216}
 def run_line(rx, l):
     cl = claims(l); want = [v for _, _, v in cl]; got = run_claims(rx, cl); return got, want
 LPATH_LINES = (   # the six printed lines resting on the label-paths cell, each RUN by its hand translation (python3 -I re)
@@ -570,6 +575,7 @@ LPATH_LINES = (   # the six printed lines resting on the label-paths cell, each 
  ('core/labels/export/flat-read-outside', 'Through a part label inside the binding', CondRx(r'(?P<bx>\d)|a(?P<cx>\d)', lambda m: m.group('bx') is not None and int(m.group('bx')) < 5)),
  ('core/operators/precedence', 'One alternative labelled', CondRx(r'(?P<b>\d\d)|(?P<a>\d)\d', lambda m: m.group('b') is not None and int(m.group('b')) < 20)),
 )
+TWOPATH = [('WHOLE', '1-3', 'HOLDS'), ('WHOLE', '1-7', 'FAILS'), ('SEARCHED', 'x 1-7 2-3', '`2-3`@6'), ('FIND-ALL', '1-3 4-8 5-2', '[`1-3`@0, `5-2`@8]')]
 SIBLING = ([('WHOLE', 'a-b', 'HOLDS'), ('WHOLE', 'a-a', 'FAILS'), ('SEARCHED', 'x a-b', '`a-b`@2'), ('FIND-ALL', 'a-b b-b a-b', '[`a-b`@0, `a-b`@8]')])
 def namegrid():
     now = dict(NOW); C = now['core']; L = now['library']
@@ -661,13 +667,16 @@ def namegrid():
     got, want = run_line(CondRx(r'(?P<a>\d)', lambda m: int(m.group('a')) < 5 and int(m.group('a')) == 3), line(lv, 'Read by its body and by the caller')); nrun += 1
     if got != want: bad.append('symbol own setting: %s printed %s' % (got, want))
     runs.append('symbol x k1 (A1): "Read by its body and by the caller" ' + ' / '.join(got))
+    got = run_claims(CondRx(r'(?P<yv>\d)-(?P<mv>\d)', lambda m: int(m.group('mv')) < 5), TWOPATH); nrun += 1
+    if got != [v for _, _, v in TWOPATH]: bad.append('two paths: %s' % got)
+    runs.append('label x i (legal, label-paths ruled; constructed `[y = /(?<v>\\d)/] .. "-" .. [m = /(?<v>\\d)/] & (m.v: < 5)`, the base example read at its full path): ' + ' / '.join(got))
     got = run_claims(CondRx(r'(?:a)-(?:b)'), SIBLING); nrun += 1
     if got != [v for _, _, v in SIBLING]: bad.append('sibling holes: %s' % got)
     runs.append('hole x l (constructed `/${ x := /a/ ; x }-${ x := /b/ ; x }/` as `(?:a)-(?:b)`): ' + ' / '.join(got))
     for tag, nm, rx in LPATH_LINES:
         got, want = run_line(rx, line(piece(base_of(tag, now), tag), nm)); nrun += 1
         if got != want: bad.append('label-paths line %s: %s printed %s' % (nm, got, want))
-        runs.append('label x i (UNDECIDED, label-paths): "%s" (%s) %s' % (nm, tag, ' / '.join(got)))
+        runs.append('label x i (legal, label-paths ruled): "%s" (%s) %s' % (nm, tag, ' / '.join(got)))
     for r in cells: print('   %-40s | %-48s | %-16s | %-3s | %s | %s' % (r[0][:40], r[1][:48], r[2], r[3], r[4][:110], r[5][:120]))
     for r in runs: print('   RUN ' + r)
     check('NAMEGRID157', not bad, '%d cells (pinned): (A) %d label cells RUN, (A2) %d own-body cells, (B) %d = %d name kinds written x %d outer names, tally %s, every verdict of its keys\' polarity, %d keys each found in its piece with its sense word; %d runs (arm A python3 -I re; arm B libpcre2 %s), each equal to its printed line or pinned run; no base sentence contrary to the ban' % (

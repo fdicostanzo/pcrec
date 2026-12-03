@@ -12,11 +12,11 @@ s5 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (READINGS157)
 s6 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NAMEGRID157)
     FAIL NAMEGRID157: ["once arm B (?P<x>…) x pattern position (no-auto-possess+no-start-optimize): ['FAILS', 'HOLDS', '`12,34`@2', '[]'], expected ['HOLDS', 'HOLDS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]']", "once arm B (?P<x>…) x patter
 s6v rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NAMEGRID157)
-    FAIL NAMEGRID157: ["cell a binding `n := …` x k2: its own name used in its o: verdict L, keys ('BON',) of polarity ['U']", "(B) 140 cells, tally {'E': 76, 'n/a': 41, 'L': 14, 'U': 8, 'C': 1}; pinned 140, {'E': 75, 'L': 13, 'U': 10, 'C': 1, 
+    FAIL NAMEGRID157: ["cell a binding `n := …` x k2: its own name used in its o: verdict L, keys ('BON',) of polarity ['U']", "(B) 140 cells, tally {'E': 76, 'n/a': 41, 'L': 16, 'U': 6, 'C': 1}; pinned 140, {'E': 75, 'L': 15, 'U': 8, 'C': 1, '
 s7 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (RENAME157)
     FAIL RENAME157: ['core_details: declared rename not found once (cut 1, now 0): - a placed PATH makes no implicit label; to read a placed part, label ']
 s9 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NEGSWEEP157)
-    FAIL NEGSWEEP157: ['core_details:1533 core/labels/flow binding over a {*} name `date` [- a planted reading: `date := /\\d/` is legal (RUN) — SUPPORTED.]']
+    FAIL NEGSWEEP157: ['core_details:1535 core/labels/flow binding over a {*} name `date` [- a planted reading: `date := /\\d/` is legal (RUN) — SUPPORTED.]']
 s10 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (LINT157)
     FAIL LINT157: pred_doc_lint: checks passed 1, failed 1
 w1 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)

@@ -9,7 +9,8 @@ evidence CHAIN HEAD, successor of ../predfold1203b_evidence/predfold1203b_model.
 
 - `fix.py`: every edit, run once from the cut 05e78dac4 (anchors asserted); `fix.out` its output. It writes
   `renames.tsv` (file, old line, new line: the token renames `date`->`ymd`, `rx`->`x`, `text`->`t`). Then `fix2.py`,
-  run once: one more residue reading (a reference parameter `=date`) the model's unparsed-parameter guard found.
+  run once: one more residue reading (a reference parameter `=date`) the model's unparsed-parameter guard found. Then
+  `fix3.py`, run once after merging lane/pred-rev28: label-paths, ruled during the lane (rulings file R-1).
 - `predfix157_model.py`: 10 checks (its docstring says each); plants s1..s7, s6v, s9, s10 and the sweep's
   per-arm plants w1..w11, `PREDFIX157_SABOTAGE=<id>`. Run: `timeout 900 python3 -I -B <this dir>/predfix157_model.py`
   (any cwd; about 16 s). It re-runs predfold1203b_model once (which re-runs the chain below it) and checks the
