@@ -1711,3 +1711,4 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
 2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.
 2026-12-02 main merged P-81 (ef30dacf0, pushed); branch synced; wake.md rewritten at a natural pause.
+2026-12-02 rulings: rx-skip-scope (a), bare-label-pattern, bare-label-clash, own-name recursion (under construction), namespace-construction (a)/(b) later. predfold1202h launched (cut c66447a16; premise predfix150_model 16/0 after fixing an unknown tag in my own record entry). Question queue empty.
