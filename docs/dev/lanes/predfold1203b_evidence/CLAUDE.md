@@ -9,8 +9,8 @@ predicate documents, with a successor evidence model. Design evidence only; noth
 
 - `rename.py` (the census's renames: `date` to `ymd` in 47 lines, program text only), then `fold.py` (the
   restatements, the details items, history lines with the replaced text verbatim), then `fold2.py` (two details
-  readings items the fold census found unmarked). Each run once, in that order, from the cut 9d1d5d06c;
-  `rename.out`, `fold.out`, `fold2.out` their output.
+  readings items the fold census found unmarked), then (after merging lane/pred-rev28 for R-1) `fold3.py`
+  (binding-names-own-group). Each run once, in that order, from the cut 9d1d5d06c; the `.out` files their output.
 - `predfold1203b_model.py`: 9 checks (its docstring says each); plants s1..s9, `PREDFOLD1203B_SABOTAGE=sN`. Run:
   `timeout 900 python3 -I -B <this dir>/predfold1203b_model.py` (any cwd; about 15 s). It re-runs predfix152_model
   once (which re-runs the chain below it) and checks the tracked tree is unchanged.

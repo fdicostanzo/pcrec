@@ -10,9 +10,11 @@ ruling reverses. Design documents only: nothing under src/ cli/ lib/ memfn/ test
 
 STATE: delivered.
 OWED: none
-Last commit on lane/predfold1203b is this report's commit (WIP commits daaee05b3, f60f589e0, 77a2fbb56 before it).
-Rulings file docs/dev/lanes/predfold1203b_rulings.md: EMPTY at every checkpoint (launch, each commit, before the
-sabotage runs, before this report); last R-n applied: none. No box jobs, no suites.
+Last commit on lane/predfold1203b is this report's commit (WIP commits daaee05b3, f60f589e0, 77a2fbb56, 6c145346b,
+the merge of lane/pred-rev28 at 5e6791d8d, 23b76a600 before it). Rulings file docs/dev/lanes/predfold1203b_rulings.md:
+empty until the first report draft. At the check before the final lints it held R-1 (fold binding-names-own-group;
+merge lane/pred-rev28 for its record entry). R-1 is applied: the merge, fold3.py, and the model's range extended to it.
+Re-read before this report's commit: R-1 is the last entry. Last R-n applied: R-1. No box jobs, no suites.
 
 Premise test at the cut (passed): predfix152_model last line "predfix152_model: 9 checks, 0 failed"; pred_doc_lint
 "checks passed 13334, failed 0". The record ends at the no-shadowing RULING entry and agrees with the brief: no stop.
@@ -44,9 +46,18 @@ Premise test at the cut (passed): predfix152_model last line "predfix152_model: 
     label twice, which is not shadowing. Status date 2026-12-03.
   - parked/ideas/namespace-node: "a library `rx` hiding pcrec's" is restated (no hiding is left: an error in a file
     that spreads pcrec, or two spreads in a program that spreads both; the manager's reading).
+- R-1: binding-names-own-group (2026-12-03), his words verbatim: "binding-names-own-group: error" (record
+  "2026-12-03 OWNER RULING — binding-names-own-group: error (a binding's own name is in scope in its body for name
+  clashes)"). It is cited at its four tags (core/operators/bindings, lib/builtin/pattern,
+  core/labels/paths/argument-default, core/diagnostics/errors), and the slug is placed at lib/builtin/pattern.
+  - lib/builtin/pattern: the UNDECIDED sentence "… and a binding naming its own group (`year := /(?<year>\d{4})/`,
+    binding-names-own-group, a question for the owner)" is now the ruled error, with the manager's three readings.
+    Status date 2026-12-03.
+  - The no-shadowing bullet's last line and the errors table's one-kind row gain the case.
+  - argument-default's r152 A6 UNDECIDED readings item is marked RULED.
 - Earlier rulings in force, unchanged: one-label-rule, one-kind-per-name, bare-name-in-hole, clash-spread-names.
-- NOT RULED and still not ruled: binding-names-own-group stays UNDECIDED; own-name recursion stays UNDER
-  CONSTRUCTION.
+- Still not ruled: own-name recursion stays UNDER CONSTRUCTION. binding-own-name (what a binding's self-reference
+  MEANS) stays as it was. binding-names-own-group was UNDECIDED at launch and is ruled by R-1.
 
 ## MANAGER READINGS TESTED
 
@@ -76,6 +87,15 @@ Each is checked by docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.py 
    UNTESTED: no printed program writes a head where a label is in scope, because at program level labels are set
    inside definitions. The grid prints that cell as NO PRINTED CASE.
 
+Readings of R-1 (binding-names-own-group; verdicts in library_details lib/builtin/pattern):
+6. The binding's own name is in scope in its body for name clashes only; what a self-reference MEANS stays
+   binding-own-name (under construction): SUPPORTED by the record (the RULING's class line) and by the grid's A2
+   block (the binding being defined, 5 spellings x 5 read kinds, each the error). The own-name use row stays UNDER
+   CONSTRUCTION.
+7. A part label `[year = …]` in the body and a symbol or label-only group `(?<:year>…)` are the same error:
+   SUPPORTED. one-label-rule covers every label spelling, and the grid has all five spellings.
+8. The message names the binding and asks to rename the group or the binding: UNTESTED (no build; the D26 tier).
+
 ## ANSWERS CHANGED
 
 1. His example in the record, `n := /\d+/`, `pair(n) := /${n}-${n}/`, `pair(/[a-z]/) .. ":" .. n`, was legal
@@ -96,7 +116,11 @@ Each is checked by docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.py 
    core/spellings/placeholders, parked/ideas/reference-kind and parked/ideas/placed-path-name. A history item is on
    each of their entries. Every renamed line with answers gives the same answers in both spellings; no
    WHOLE/SEARCHED/FIND-ALL value moved.
-4. Kept verbatim and NOT renamed, because they are his words: `date := isodate & (year: < 2100)` (part-of-argument
+4. R-1: `year := /(?<year>\d{4})/` was legal (the record's run: `year & (year.year: < 2000)` WHOLE `1999` HOLDS,
+   `2025` FAILS / SEARCHED `1999`@5 / FIND-ALL [`1999`@0, `1850`@10]) and is now a compile error. The census
+   (SWEEP1203B's own-group arm over the base files) finds no printed program with answers that has a binding setting
+   a label of its own name. Its 3 hits are the sentences stating the error. No printed answer moved.
+5. Kept verbatim and NOT renamed, because they are his words: `date := isodate & (year: < 2100)` (part-of-argument
    line 3), `=date` (argument-kinds line 5), `Y(date)` in his questions in the details, `A(l:,A)` (label-doors; already
    printed as `P`), and `any_case(rx)`, `padded(rx)`, `startsWith(rx)` (his sketches). Under the ruling, each of
    these reuses a name in scope. The placed-part bullet says his `date` is printed `ymd`.
@@ -107,6 +131,8 @@ Each is checked by docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.py 
   core/modules/default-set (the bullet, the date); core/diagnostics/errors (the one-kind row);
   core/operators/bindings/label-variables (a bullet, the date); core/labels/paths/placed-part (a sentence); 44 lines
   renamed across 14 pieces (rename.py).
+- docs/design/predicates/library.md, library_details.md (R-1): lib/builtin/pattern (the own-group sentence, the date;
+  rulings, slug, readings 6-8, history).
 - docs/design/predicates/parked.md: parked/ideas/namespace-node (the statement and a bullet); 3 lines renamed
   (reference-kind, placed-path-name).
 - docs/design/predicates/core_details.md: bindings (slug, the RULING, the DISCUSSION, the naming-pass item marked
@@ -115,7 +141,7 @@ Each is checked by docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.py 
   "hide a family" sentence marked REVERSED); placed-part; one history item on each renamed piece.
 - docs/design/predicates/parked_details.md: namespace-node (history with the replaced texts verbatim; its GENFORM
   readings item marked); history items on the two renamed parked pieces.
-- library.md and library_details.md: unchanged. Their hits are provided names' own definitions or his words.
+- library.md and library_details.md: no renames. Their sweep hits are provided names' own definitions or his words.
 - Evidence: docs/dev/lanes/predfold1203b_evidence/ (rename.py, fold.py, fold2.py and their .out files, the model, the
   succession table, the model and sabotage .out files, CLAUDE.md); the lanes history index line
   (docs/dev/history/claude_md/docs__dev__lanes.md).
@@ -136,8 +162,10 @@ All are marked "the manager's reading" in the documents:
 
 ## OWNER QUESTIONS LEFT
 
-- binding-names-own-group (planned, NOT ruled): is a binding in scope inside its own definition, so that
-  `year := /(?<year>\d{4})/` is an error? It is unchanged, printed UNDECIDED (NAMEGRID1203B's own-name cells).
+- binding-names-own-group: ruled by R-1 during this lane; no question is left on it. binding-own-name (the meaning of
+  a self-reference) waits for recursion's build, as before.
+- Still printed UNDECIDED, not asked: a label's own name in a hole inside its own setting (`[x = "a" .. /${x}/? ..
+  "b"]`), at lib/builtin/pattern.
 - A label in scope where a macro head is written (a definition inside a hole beside a label): no printed case.
   Reading 5's label half is untested; ask only when a printed program needs it.
 - To tell (no question):
@@ -149,18 +177,20 @@ All are marked "the manager's reading" in the documents:
 ## EVIDENCE AND COMMANDS
 
 - `python3 -I docs/dev/lanes/predfold1203b_evidence/rename.py` and then `fold.py` and `fold2.py`, each run once from
-  the cut; their output is in rename.out, fold.out and fold2.out.
+  the cut. Then `git merge lane/pred-rev28` (R-1, run alone, clean) and `fold3.py`. Their output is in rename.out,
+  fold.out, fold2.out and fold3.out.
 - `timeout 900 python3 -I -B docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.py` — last line
   "predfold1203b_model: 9 checks, 0 failed" (docs/dev/lanes/predfold1203b_evidence/predfold1203b_model.out).
-  - SUCC1203B: predfix152_model "9 checks, 2 failed (SUCC152, BASE152)". Each FAIL line is declared by its text with
-    a reason in predfold1203b_succ_decl.tsv. BASE152 pinned the shadow sentence as NOT ruled; it is now ruled and
-    replaced. The tracked tree is unchanged by the run.
-  - CITES1203B: RUL is cited at 4 tags and DISC at 3.
-  - NAMEGRID1203B: 134 cells and 43 runs (python3 -I re; libpcre2 10.46); 46 compile-error cells, each with its
-    deciding sentence in its piece; 6 UNDECIDED / NO PRINTED CASE cells.
+  - SUCC1203B: predfix152_model "9 checks, 4 failed (SUCC152, BASE152, READINGS152, NAMEGRID152)". Each FAIL line
+    is declared by its text with a reason in predfold1203b_succ_decl.tsv. Each one pinned either the shadow sentence
+    (NOT ruled at the time) or the UNDECIDED own-group cell, and both are now ruled. The tracked tree is unchanged by
+    the run.
+  - CITES1203B: RUL is cited at 4 tags, DISC at 3 and BNOG at 4.
+  - NAMEGRID1203B: 159 cells and 43 runs (python3 -I re; libpcre2 10.46); 71 compile-error cells, each with its
+    deciding sentence in its piece; the UNDECIDED / NO PRINTED CASE cells are printed.
   - RENAME1203B: 47 lines, 22 runs.
-  - SWEEP1203B: 653 units and 19 hits, all of them allowed (10 provided definitions, 7 his words, 1 the error line,
-    1 prose about the error).
+  - SWEEP1203B: 654 units and 22 hits, all of them allowed (10 provided definitions, 7 his words, 1 the error line,
+    4 prose about the error).
 - Plants s1..s9 (`PREDFOLD1203B_SABOTAGE=sN`), each run once on the committed tree. Each fails exactly its own check
   (docs/dev/lanes/predfold1203b_evidence/predfold1203b_sabotage.out). s7 alters one renamed answer (`1-2`@8 → @9);
   s8 plants a printed line with answers binding `count := …`.
