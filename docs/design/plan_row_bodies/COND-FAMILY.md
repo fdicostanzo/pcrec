@@ -15571,3 +15571,18 @@ correct: a function's parameter names are in scope only inside its own definitio
 nothing; the imported function's own NAME (`range` under `{*}`) is in the caller's scope and is covered; (2) yes: a
 symbol parameter `->l` is a parameter, so `->l` may not reuse a name in scope where its definition is written, and the
 caller's `->x` sets a label `x` in the caller, already under one-label-rule and one-kind-per-name.
+
+### 2026-12-03 OWNER RULING — no-shadowing: yes (no name in scope is reused; naming-pass (5) reversed; relaxable)
+tags: core/operators/bindings core/operators/bindings/label-variables core/modules/default-set core/diagnostics/errors
+Asked (after the same day's DISCUSSION, the rule as stated for confirmation): within any scope, a binding, a parameter
+(symbols included) or a label may not reuse a name already in scope where it is written; names inside another
+definition (an imported function's parameters; a named argument at a call names the callee's parameter) are not in the
+caller's scope; an imported function's own name (`range` under `{*}`) is. Setting one label twice stays legal (one
+label, two settings, not shadowing). Reverses naming-pass (2026-12-01) item (5) "users may shadow any name, the inner one
+winning". Example (DISCUSSION entry): `n := /\d+/`, `pair(n) := /${n}-${n}/`, `pair(/[a-z]/) .. ":" .. n` (legal before:
+WHOLE `a-b:12` HOLDS / SEARCHED `x-1:2 a-b:34` `a-b:34`@6 / FIND-ALL `a-b:1 c-d:x e-f:22` [`a-b:1`@0, `e-f:22`@12])
+becomes a compile error at `pair(n)`; `count := /\d+/` under `{*} := pcrec` likewise.
+His words, verbatim: "no-shadowing: yes. It's a ruling that can be relaxed." (two lines in his message)
+Class: RULING (no-shadowing, as stated) + OBSERVATION (conservative-first: the error may be relaxed later). The manager's
+readings, to test: the message names the outer name and asks for a rename; a recursive macro's own name in its body is
+not shadowing (own-name recursion stays UNDER CONSTRUCTION); printed programs that shadow are renamed, no answer moves.
