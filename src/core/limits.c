@@ -34,6 +34,14 @@ static const bool raisable[PCREC_LIMID_N_] = {
 };
 #undef PCREC_LIMIT
 
+/* Each row's name, for the diagnostic. */
+#define PCREC_LIMIT(name, value, unit, kind, override, anchor, desc, home) \
+    [PCREC_LIMID_##name] = #name,
+static const char *const limit_name[PCREC_LIMID_N_] = {
+#include "core/limits.def"
+};
+#undef PCREC_LIMIT
+
 enum { NO_RAISE = -1 };
 
 /* One row read by ID: declared, its built-in value, and the offset of the
@@ -55,13 +63,14 @@ static const LimitRead limit_reads[PCREC_LIMID_N_] = {
 };
 #undef READ
 
+/* `pcrec_limit_value` (internal.h): row `id`'s value for this compile. */
 uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id)
 {
     const LimitRead *r = &limit_reads[id];
     if (!r->declared || (r->raise != NO_RAISE) != raisable[id])
-        pcrec_ctx_fail(cx, 0, "internal error: limits.def row %d is read by ID "
+        pcrec_ctx_fail(cx, 0, "internal error: limits.def row %s is read by ID "
                        "without a reader declaration that agrees with its "
-                       "override column (src/core/limits.c)", (int)id);
+                       "override column (src/core/limits.c)", limit_name[id]);
     if (r->raise != NO_RAISE) {
         uint64_t v = *(const uint64_t *)(const void *)
                      ((const char *)cx->opt + r->raise);
