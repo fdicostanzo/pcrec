@@ -15402,3 +15402,15 @@ label is the PLACEMENT (the group where it is set; its text is tested), a bindin
 the placement, the own name inside `[x = …]` its own placement (as the condition written outside); on the value side a
 label-only bare name is its PATTERN, a binding its value, both an error, the own name recursion (under construction).
 The example asked for: answered by the manager in the conversation (the next fold may print it).
+
+### 2026-12-02 MANAGER — `(x: …)` vs `($x: …)`: a told statement WITHDRAWN (`?:` is legal on `$h`)
+tags: core/conditions/form/value-left core/conditions/form/optional-edges core/conditions/defaults
+The manager told him, illustrating `(x: …)` vs `($x: …)` (run, python3 -I re by hand translation, `/(?<h>\d)?x/`): `(h ?:
+<5)` WHOLE `x` holds, `3x` holds, `7x` fails / SEARCHED `7x x 3x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `3x`@2, `x`@6];
+`(h: <5)` and `($h: <5)` WHOLE `x` fails, `3x` holds, `7x` fails / `3x`@5 / [`3x`@2]; and said "only the label form can
+tell unset from set, because `?:` is written on the placement". His words, verbatim: "or is it now allowed as its a
+pattern not a placement?" Class: QUESTION; the manager's answer: yes, it is allowed, and the told statement is
+WITHDRAWN: core/conditions/form/optional-edges (ruled 2026-12-01) makes `?:` legal on a computed value, its absent parts
+"any value of their domains", and a `$` read is a value (value-left), so `($h ?: <5)` answers as `(h ?: <5)` (the
+manager's reading of the ruled text; not run as a program). What stays the label's alone: a default (`h = v`, "a label
+form, the labelling `=`", ruled: core/conditions/defaults), paths into it (`x.d`), and the array `@h` behind it.
