@@ -258,7 +258,7 @@ static bool cc_anchored(CoverSt *st)
 {
     Job *job = st->cx->job;
     if (job->nfa.erased) { st->detail = "erased"; return false; }
-    if (job->nfa.island) { st->detail = "island"; return false; }
+    if (job->nfa.lower.island) { st->detail = "island"; return false; }
     if (!job->anchored_ok || job->adfa.n <= 0) return false;
     st->d = &job->adfa;
     st->w.d = st->d;

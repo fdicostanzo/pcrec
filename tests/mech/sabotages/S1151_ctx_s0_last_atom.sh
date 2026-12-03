@@ -17,5 +17,5 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o0.c" --pattern "(?<![a-
 SAB_REACH_EXPECT="1"
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    d->s0 = make_state(cx, nfa, d, sm, &root, 1, true, true, UPC_PLAIN,'
-SAB_AFTER='    d->s0 = make_state(cx, nfa, d, sm, &root, 1, true, true, m.natoms - 1,   /* SABOTAGE S1151 */'
+SAB_BEFORE='    d->s0 = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, true, true, UPC_PLAIN,'
+SAB_AFTER='    d->s0 = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, true, true, m.natoms - 1,   /* SABOTAGE S1151 */'

@@ -41,6 +41,22 @@
 
 #include "core/internal.h"
 
+/* [GRAPH-FORM] r154 ACCEPT-TWO-HOMES one state's view under one atom, for
+ * the sort below. */
+typedef struct {
+    const DView *v;
+    int          i;
+} AccKey;
+
+/* Orders keys by the one accept order (pcrec_dview_accept_cmp), then by
+ * state, so a group of equal outputs is one run. */
+static int acckey_cmp(const void *a, const void *b)
+{
+    const AccKey *x = a, *y = b;
+    int c = pcrec_dview_accept_cmp(x->v, y->v);
+    return c ? c : (x->i > y->i) - (x->i < y->i);
+}
+
 /* The initial partition: states keyed by their accept VALUE over every atom,
  * written to `init` in lowest-member order; returns the block count.
  *
@@ -56,23 +72,47 @@
  * (endmark.md §R.3): on a tagged machine a value is a distance set and two
  * different sets are two outputs; on every untagged machine it is 0/1.
  *
- * Two states have equal value vectors iff they agree on every bit of every
- * atom, so refining one block by {states with bit b of atom u set} for every
- * (u, b) gives exactly the key-equality partition, with no key list. */
+ * [GRAPH-FORM] THE VALUE IS THE WHOLE ACCEPT OUTPUT, keyed by the one
+ * order the intern table keys on (pcrec_dview_accept_cmp, r154
+ * ACCEPT-TWO-HOMES): `accept`, then a checker product's `adist` (the bytes
+ * since the match end; M2-2's witness `a+?(?=a?b)`), then the reverse
+ * product's EDGE ACCEPT (graph_form.md §3.2 item 5, §3.4). No member is
+ * keyed by hand here.
+ *
+ * Per atom, the states with any accept output are sorted by it and each run
+ * of equal outputs refines the partition; the rest (no output) are what is
+ * left. Two states end in one block iff their outputs are equal on every
+ * atom, the key-equality partition. Only accepting states are sorted. */
 static int accept_partition(Scope *sc, const Dfa *d, int *init)
 {
     int n = d->n;
     int *st = pcrec_scope_malloc(sc, pcrec_partition_words(n) * sizeof(int));
-    int *members = pcrec_scope_malloc(sc, (size_t)n * sizeof(int));
+    /* ONE scope allocation for both scratch arrays (the keys, then
+     * `members`): the allocation shape of a minimize call stays main's, so
+     * the allocation-failure injector's compound-walk pin
+     * (tests/core/alloc_check.c W6) does not move [r153 gfu2bfix R-1: a
+     * second scope allocation here was the whole of W6's 1080 -> 1088
+     * move, measured by folding it back] */
+    AccKey *key = pcrec_scope_malloc(sc, (size_t)n * (sizeof(AccKey) + sizeof(int)));
+    int *members = (int *)(key + n);
     PcrecPartition p;
     pcrec_partition_init(&p, n, st);
-    for (int u = 0; u < d->natoms; u++)
-        for (int b = 0; b < 8; b++) {
-            int k = 0;
-            for (int i = 0; i < n; i++)
-                if (d->st[i].up[u].accept >> b & 1) members[k++] = i;
-            if (k) pcrec_partition_refine_by(&p, members, k);
+    for (int u = 0; u < d->natoms; u++) {
+        int k = 0;
+        for (int i = 0; i < n; i++) {
+            const DView *v = &d->st[i].up[u];
+            if (pcrec_dview_accepts(v))
+                key[k++] = (AccKey){ v, i };
         }
+        qsort(key, (size_t)k, sizeof *key, acckey_cmp);
+        for (int lo = 0; lo < k;) {
+            int hi = lo, m = 0;
+            while (hi < k && pcrec_dview_accept_cmp(key[hi].v, key[lo].v) == 0)
+                members[m++] = key[hi++].i;
+            pcrec_partition_refine_by(&p, members, m);
+            lo = hi;
+        }
+    }
     return pcrec_partition_canon(&p, init);
 }
 
@@ -143,9 +183,12 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
             ns[c].up = pcrec_arena_alloc(&cx->arena,
                                          (size_t)d->natoms * sizeof(DView));
             for (int u = 0; u < d->natoms; u++) {
-                ns[c].up[u].accept = o->up[u].accept;
+                /* every accept OUTPUT member is kept by the copy (`accept`,
+                 * `adist`, the EDGE ACCEPT); the thread columns are not */
+                ns[c].up[u] = o->up[u];
                 ns[c].up[u].nlist  = 0;
                 ns[c].up[u].list   = NULL;
+                ns[c].up[u].pay    = NULL;
             }
             ns[c].tr = pcrec_arena_alloc(&cx->arena, (size_t)d->ncls * sizeof(int));
             for (int cl = 0; cl < d->ncls; cl++) {

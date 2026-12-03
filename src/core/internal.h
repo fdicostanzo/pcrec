@@ -2613,7 +2613,7 @@ typedef enum {
     /* [UCP] U3 consume ONE CHARACTER, goto t1: an ASCII byte in `cls`, a
      * whole non-ASCII character whose code point is in `wiv`/`wn`, or (when
      * `bot`) one ill-formed byte, the ⊥ rule (ucp_design.md §3.5). Built only
-     * by an ISLAND machine's NFA (`pcrec_build_nfa_island`), whose every
+     * by an ISLAND machine's NFA (`NfaLower.island`), whose every
      * non-ASCII consumer is one of these and whose `N_CLASS` states are
      * ASCII-only; no byte-level NFA holds one. */
     N_WCHAR,
@@ -2649,6 +2649,73 @@ typedef enum {
     NFA_LOOK_PRODUCT    /* ... to an `N_CHK` (the product, §3.1) */
 } NfaLook;
 
+/* [GRAPH-FORM] U2 THE BUILD's LOWERING RECORD (docs/design/graph_form.md
+ * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
+ * variant constructs lower in that build. Three members:
+ *
+ *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
+ *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
+ *    read off `\Z`'s definitions row (`pcrec_eol_tail`), with every byte it
+ *    consumes marked `NState.tail`; `ntails == 0` builds none (every site
+ *    but the rev-end marked builds'). Then the PAIR construction
+ *    (`pcrec_nfa_mark_distances`) gives each thread its distance.
+ *  - `look`: how a lookaround whose lowering row hosts it in the DFA as
+ *    CHECKER COMPONENTS lowers here: ERASE (an epsilon, a superset, today's
+ *    lowering and the one every OPTIONAL machine §3.10 declines builds) or
+ *    PRODUCT (an `N_CHK` over the build's checker list). Only a row whose
+ *    DFA host is the checker reads it (`pcrec_look_erased`); for every other
+ *    row the member changes nothing.
+ *  - `island` ([UCP] U3; r147/r153 ISLAND-VARIANT, the third variant as a
+ *    member, not a builder): an ISLAND build, every `A_WCLASS` one
+ *    `N_WCHAR` over its code points and every `A_CTX` whole (ucp_design.md
+ *    §3.1), so every DFA built from it is character-stepped.
+ *
+ * Each build site states its record (§3.1's build-site table); none is
+ * defaulted. ONE builder reads it (`pcrec_build_nfa`), and the build keeps
+ * a copy (`Nfa.lower`), so a later reader (the checker build's "the host's
+ * record minus `look`", graph_form.md §3.3) reads the record, never a
+ * constant. */
+typedef struct NfaLower {
+    const struct Ast *const *tails;
+    int                      ntails;
+    const struct Ast        *body;
+    NfaLook                  look;
+    bool                     island;
+} NfaLower;
+
+/* [GRAPH-FORM] U2b a CHECKER (graph_form.md §3.3): one lookaround body's
+ * minimized DFA, CONSTRUCTION-LOCAL (arena-owned for the host build, never
+ * emitted or walked on its own: its states fold into the product's
+ * identity). Its own byte classes (`clsmap`, `ncls`; they refine the host's
+ * alphabet, §3.5), `n` states, `tr[q * ncls + class]` the next state or -1
+ * (dead, absorbing), `acc[q]` nonzero when state q accepts, `start` the
+ * state before any byte (-1: the body matches nothing). The form (SUFFIX
+ * Σ*·X for a consumed side, ANCHORED X for an upcoming one) and the body's
+ * direction are the host build's, fixed when it was built
+ * (`pcrec_build_min_dfa`, src/opt/dfamemo.c). */
+typedef struct PcrecChkMachine {
+    int      n, start, ncls;
+    uint8_t  clsmap[256];
+    int     *tr;
+    uint8_t *acc;
+} PcrecChkMachine;
+
+/* [GRAPH-FORM] U2b one entry of a build's CHECKER LIST (graph_form.md §3.1):
+ * the lookaround it hosts (its body is `look->l`), its side and polarity
+ * (the ONE home of both: an `N_CHK` carries only its index, r153
+ * SIDE-POL-TWO-HOMES), and the checker machine, filled by the build site
+ * before the subset construction reads it (`pcrec_build_min_dfa`), once
+ * per entry. `look` is a CONSTRUCTION back-pointer: an obligation or `gchk`
+ * component names its entry, so during construction its lookaround (and
+ * its `reg_at`) is reachable. It is not a source-origin record that
+ * survives minimization: that is answered by on-demand replay
+ * (graph_form.md's carried-items table, ORIGIN-LOST, trigger U7/S24). */
+typedef struct {
+    const struct Ast      *look;
+    uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
+    const PcrecChkMachine *m;
+} PcrecChk;
+
 typedef struct {
     NKind   k;
     uint8_t cls[32];
@@ -2660,17 +2727,17 @@ typedef struct {
      * on an N_CLASS consumed by a LOWERED `$`/`\Z` tail, where each byte adds
      * one to the thread's mark distance; `dist` on an N_ACCEPT, the distance
      * the accept reports (the closure records bit `dist`). Both 0 on every
-     * machine built without the mark (`pcrec_build_nfa_marked`). */
+     * machine built without the mark (a record with no tails). */
     uint8_t tail;
     uint8_t dist;
     /* [GRAPH-FORM] U2 `mark`: an N_CLASS's case mark (`CaseMark`), lowered
      * from its class's AST mark (UNRECORDED until U8's writer, so zero on
-     * every machine today). `side`/`pol`/`chk`: an N_CHK's checker row
-     * (`ChkSide`, `ChkPol`, an index into the build's checker list); zero
-     * on every other kind. */
+     * every machine today). `chk`: an N_CHK's index into the build's
+     * checker list, the ONE home of its row: side and polarity are read
+     * from `Nfa.chks[chk]` (r153 SIDE-POL-TWO-HOMES: the node's own copies
+     * were written by one writer and read beside the entry's, unchecked);
+     * zero on every other kind. */
     uint8_t mark;       /* a `CaseMark`; readers switch on `(CaseMark)st->mark` */
-    uint8_t side;       /* a `ChkSide`, likewise cast */
-    uint8_t pol;        /* a `ChkPol`, likewise cast */
     int     chk;
     /* [UCP] U3 an island machine's NON-ASCII set: the code points an
      * `N_WCHAR` consumes as whole characters, or the set an `N_CTX` reads
@@ -2707,24 +2774,26 @@ typedef struct {
      * erasures a reader must keep in step with the lowering
      * (`pcrec_vm_prefilter_window`). Reset by each build. */
     unsigned erased;
-    /* [UCP] U3 built by `pcrec_build_nfa_island`: non-ASCII text is consumed
-     * only by `N_WCHAR` (whole characters) and context sets keep their
-     * non-ASCII members, so every DFA built from it is character-stepped.
-     * Reset by each build. */
-    bool island;
-    /* [GRAPH-FORM] U2 the `look` member of the build's lowering record
-     * (`NfaLower`), recorded by each build: a construction input the DFA
-     * memo keys (src/opt/dfamemo.c), as `erased` is a fact of the build. */
-    NfaLook look;
+    /* [GRAPH-FORM] r153 ISLAND-VARIANT the build's LOWERING RECORD
+     * (`NfaLower`), copied by each build: `lower.island` ([UCP] U3: non-ASCII
+     * text is consumed only by `N_WCHAR`, whole characters, and context sets
+     * keep their non-ASCII members, so every DFA built from it is
+     * character-stepped) and `lower.look` (a construction input the DFA memo
+     * keys, src/opt/dfamemo.c) are its members, read here; the checker build
+     * reads the whole record (graph_form.md §3.3). Its `tails`/`body` point
+     * into the attempt's AST. */
+    NfaLower lower;
     /* [GRAPH-FORM] U2 the build's CHECKER LIST length: the number of checker
      * entries it made (graph_form.md §3.1), the ONE definition. A checker's
      * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
-     * `nchk`; the invariant is `nchk != 0` iff some state is `N_CHK`, which
-     * nothing yet asserts (the first `N_CHK` writer adds the entry-scan
-     * assert, U2b). Zero on every build until the product row is admitted; a
-     * non-zero list makes the DFA build bypass the memo (§3.2 item 6) and the
-     * frontier walk refuse. Reset by each build. */
+     * `nchk`; the invariant is `nchk != 0` iff some state is `N_CHK`
+     * (asserted at `pcrec_build_dfa`'s entry scan). Zero on every build until
+     * the product row is admitted; a non-zero list makes the DFA build bypass
+     * the memo (§3.2 item 6). Reset by each build. `chks[0..nchk)` the list
+     * itself (arena; `chkcap` its capacity), written by nfa.c's checker arm. */
     int nchk;
+    PcrecChk *chks;
+    int chkcap;
 } Nfa;
 
 /* [OPT-REVEND] L0 the erasure kinds `Nfa.erased` records (src/ir/nfa.c). A
@@ -2915,7 +2984,62 @@ typedef struct {
     int     *list;     /* priority-ordered N_CLASS state ids (arena) */
     int      nlist;
     uint8_t  accept;   /* match ends here */
+    /* [GRAPH-FORM] U2b (graph_form.md §3.2 items 1, 5) two columns a
+     * checker-free machine leaves zero/NULL, so its bytes cannot move:
+     * `pay[i]`, the PAYLOAD id of thread `list[i]` (its pending obligations
+     * and, on a tentative accept, the bytes read since it: dfa.c's payload
+     * table; NULL when every thread's payload is the empty one), and
+     * `adist`, the distance in BYTES of the accept `accept` reports (the
+     * match ended `adist` bytes before this position; forward the first
+     * certain accept in priority order, reverse the least). Read outside
+     * dfa.c through `pcrec_dfa_view_adist` (PR-4's accessor). */
+    int     *pay;
+    int      adist;
+    /* [GRAPH-FORM] r153 REV-EDGE (graph_form.md §3.4, "The EDGE ACCEPT"):
+     * the accept this view reports at the reverse walk's TERMINATION at
+     * subject position 0, where every pending (lookbehind) obligation
+     * resolves as if its checker died. 0 = the same as (`accept`, `adist`),
+     * the value on every forward and every checker-free machine, so their
+     * bytes cannot move; else 1 + the edge distance. Read only through
+     * `pcrec_dfa_view_edge`. */
+    int      edge;
 } DView;
+
+/* [GRAPH-FORM] r154 ACCEPT-TWO-HOMES THE ONE ORDER of a view's accept
+ * OUTPUT (graph_form.md §3.2 item 5): `accept`, then `adist`, then the EDGE
+ * ACCEPT, as stored; 0 = the same output. The intern table (dfa.c's
+ * `view_same`) and minimization's initial partition (src/opt/minimize.c)
+ * both key on it, so a new accept member joins here, once, and both see it.
+ * An all-zero view is the "accepts nothing" key. */
+static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
+{
+    if (a->accept != b->accept) return a->accept < b->accept ? -1 : 1;
+    if (a->adist != b->adist) return a->adist < b->adist ? -1 : 1;
+    if (a->edge != b->edge) return a->edge < b->edge ? -1 : 1;
+    return 0;
+}
+
+/* True when the view accepts anything: its output differs from the all-zero
+ * "accepts nothing" key, by the order above (r155 ACCEPT-2: read by
+ * minimization's filter and `pcrec_dfa_accepts_nowhere`, so no accept member
+ * is listed by hand at either). */
+static inline bool pcrec_dview_accepts(const DView *v)
+{
+    const DView none = {0};
+    return pcrec_dview_accept_cmp(v, &none) != 0;
+}
+
+/* ... and THE ONE HASH of it, view `u`'s salted mix into `h`; the product
+ * members join only where nonzero, so a checker-free machine's probe
+ * sequences are the pre-product ones. The salt is not part of FNV-1a and
+ * stays open-coded (fnv1a_32_mix's header says why). */
+static inline uint32_t pcrec_dview_accept_hash(uint32_t h, const DView *v, int u)
+{
+    h = fnv1a_32_mix(h, (uint32_t)v->accept + 0x9e37u + (uint32_t)u * 0x2545u);
+    if (v->adist) h = fnv1a_32_mix(h, (uint32_t)v->adist);
+    if (v->edge) h = fnv1a_32_mix(h, (uint32_t)v->edge + 0x7f4au);
+    return h;
+}
 
 typedef struct {
     /* [M6.2 wave B, generalized in wave C] THE CLASS VIEWS — the SAME pre-set
@@ -2962,6 +3086,16 @@ typedef struct {
      * exact opposite of the zero-regression property this convention buys.
      * tests/codegen/run_endvar_identity.sh is the check that says so. */
     int      endvar;
+    /* [GRAPH-FORM] U2b the GLOBAL checker vector `gchk` (graph_form.md §3.2
+     * item 4): the interned tuple of the consumed-side checkers' states, part
+     * of the state's identity; 0 on a machine with no consumed-side checker
+     * (and the start tuple on one with). Construction-only, and NOT zeroed
+     * by minimization in general (r153 GCHK-ZERO-CLAIM): only a rebuild that
+     * merges states (`nparts < n`) starts from zeroed storage; a machine of
+     * at most one state, one with no merge, and an unminimized one keep
+     * their tuples. No reader after construction exists; U2c's priming
+     * reader must not rely on either value. */
+    int      gchk;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
@@ -3870,6 +4004,13 @@ typedef struct {
     Nfa    lmnfa;
     Dfa    lmdfa;
     bool   lm_built;
+    /* [GRAPH-FORM] U2b the CHECKER BUILDS' scratch (graph_form.md §3.3):
+     * each checker of a product build is built here (`pcrec_build_min_dfa`,
+     * src/opt/dfamemo.c) and copied out into the compile's arena as a
+     * `PcrecChkMachine` before the next; heap-held like the machines above,
+     * freed by `job_cleanup`, so a refusal mid-build strands nothing. */
+    Nfa    chknfa;
+    Dfa    chkdfa;
     /* the tree the gate read (the driver's `root`, NULL before the gate) */
     struct Ast *lm_root;
     int    engine;   /* PCREC_ENG_*: which DFA SHAPE (unanch/attempt) */
@@ -5554,7 +5695,13 @@ typedef enum {
  * this column (`pcrec_look_erased`), never declared. */
 typedef enum {
     LOOK_DFA_CTX,       /* the A_CTX the row builds */
-    LOOK_DFA_NONE       /* excluded: the DFA erases it */
+    LOOK_DFA_NONE,      /* excluded: the DFA erases it */
+    /* [GRAPH-FORM] U2b CHECKER COMPONENTS (graph_form.md §3): under a
+     * PRODUCT record the node lowers to an `N_CHK` over the build's checker
+     * list, under ERASE to an epsilon. No row of `pcrec_look_rows[]` names
+     * it yet (the `product` row is U2c's), so only a caller that points a
+     * node at its own row reaches it (tests/core/product_check.c). */
+    LOOK_DFA_CHECKER
 } PcrecLookDfaHost;
 /* What runs the node on the VM. */
 typedef enum {
@@ -8254,34 +8401,11 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root);
  * `(?m)^`: what `pcrec_nfa_has_bot` finds in an NFA), or NULL. Selection's
  * `island` row reads it (src/opt/select_engine.c). */
 const Ast *pcrec_start_anchor_of(const Ast *root);
-/* [GRAPH-FORM] U2 THE BUILD's LOWERING RECORD (docs/design/graph_form.md
- * §3.1, ARCH S26): one record per NFA build CALL SITE, naming how the
- * variant constructs lower in that build. Two members:
- *
- *  - the END MARK's tails (D164 B3, endmark.md §R.2): the tail `$`/`\Z` nodes
- *    (`tails[0..ntails)`, the `end_mark` fact's) build `body`, the tail `T`
- *    read off `\Z`'s definitions row (`pcrec_eol_tail`), with every byte it
- *    consumes marked `NState.tail`; `ntails == 0` builds none (every site
- *    but `pcrec_build_nfa_marked`'s). Then the PAIR construction
- *    (`pcrec_nfa_mark_distances`) gives each thread its distance.
- *  - `look`: how a lookaround whose lowering row hosts it in the DFA as
- *    CHECKER COMPONENTS lowers here: ERASE (an epsilon, a superset, today's
- *    lowering and the one every OPTIONAL machine §3.10 declines builds) or
- *    PRODUCT (an `N_CHK` over the build's checker list). Only a row whose
- *    DFA host is the checker reads it (`pcrec_look_erased`); for every other
- *    row the member changes nothing.
- *
- * Each build site states its record (§3.1's build-site table); none is
- * defaulted. */
-typedef struct NfaLower {
-    const struct Ast *const *tails;
-    int                      ntails;
-    const struct Ast        *body;
-    NfaLook                  look;
-} NfaLower;
-/* The record of a build that lowers no end-mark tail, by its `look`. */
+/* The records of a build that lowers no end-mark tail: by its `look`, and
+ * the island build's (ERASE: 6.1's island row excludes the product). */
 extern const NfaLower pcrec_nfa_lower_erase;
 extern const NfaLower pcrec_nfa_lower_product;
+extern const NfaLower pcrec_nfa_lower_island;
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
                      bool reverse, bool collapse, const NfaLower *lower);
 /* The erase bit a build records for a node lowered by `row` under the
@@ -8294,20 +8418,18 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
 static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
                                          const NfaLower *lower)
 {
-    (void)lower;   /* read by the checker host's arm, with that host */
     switch (row->dfa_host) {
     case LOOK_DFA_CTX:
     case LOOK_DFA_NONE:
         return NFA_ERASED_LOOK;
+    case LOOK_DFA_CHECKER:   /* the one host whose erase the record decides */
+        switch (lower->look) {
+        case NFA_LOOK_ERASE:   return NFA_ERASED_LOOK;
+        case NFA_LOOK_PRODUCT: return 0;
+        }
     }
     return NFA_ERASED_LOOK;
 }
-void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const NfaLower *lower);
-/* [UCP] U3 the ISLAND build of `root` (`Nfa.island`): wide classes as
- * `N_WCHAR` character edges, context sets whole (src/ir/nfa.c). */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const NfaLower *lower);
 /* D164 B3 the thread distance as NFA state (endmark.md §R.1.2): rebuilds
  * `nfa` in place as its reachable pairs (state, d), d in 0..maxd, where a
  * `tail` byte steps d by one and each N_ACCEPT reports its pair's d
@@ -8332,6 +8454,17 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
  * state accepts; the unanchored pair admits no match. */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d);
+/* [GRAPH-FORM] U2b PR-4's accessor pair (graph_form.md §3.2 item 5): view
+ * `u` of state `s` accepts (truth), and the distance in bytes its accept
+ * reports (0 on every checker-free machine). Every reader of `adist` goes
+ * through these from its first line. */
+bool pcrec_dfa_view_accept(const Dfa *d, int s, int u);
+int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
+/* [GRAPH-FORM] r153 REV-EDGE the EDGE ACCEPT of view `u` of state `s`
+ * (graph_form.md §3.4): the distance its accept reports when read at the
+ * reverse walk's termination at subject position 0, or -1 for no accept
+ * there. Equals `accept ? adist : -1` on every machine without the column. */
+int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 
 /* [ENG-ABS] What `intern` returns to an OPTIONAL machine that has overflowed:
@@ -8402,7 +8535,11 @@ typedef struct DfaMemo {
  * the build is charged to, and whether the machine is MANDATORY (an
  * overflow is the artifact's overflow: `--engine=auto` declines to the VM,
  * `--engine=dfa` refuses) or OPTIONAL (an overflow is recorded on
- * `Dfa.overflowed` and the machine DECLINES to the next row `next` names).
+ * `Dfa.overflowed` and the machine DECLINES). `next` is PROSE naming what
+ * runs instead, for a human and the docs: no code reads it, and the "named
+ * next row" form (an outcome column with a target row) waits for its first
+ * reader (r147 NEXT-PROSE, D77). Its one rule, `next` set iff `optional`,
+ * is checked at `pcrec_build_min_dfa`'s entry.
  * A new machine role adds an object here, never a hand argument at its call
  * site. Each object is named; no reader takes a position. */
 typedef enum {
@@ -8414,11 +8551,13 @@ typedef struct {
     const char   *name;      /* the site, as `PCREC_DFA_BUILD_TRACE` names it */
     PcrecBuildCap cap;
     bool          prune, reverse, optional;
-    const char   *next;      /* an optional machine's decline: what runs instead */
+    const char   *next;      /* an optional machine's decline, as prose (unread) */
+    bool          memo;      /* may the machine memo store and restore it */
 } PcrecBuildSite;
 extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
     pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
-    pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark;
+    pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark,
+    pcrec_bs_checker_forward, pcrec_bs_checker_reverse;
 /* The state cap `site` charges its build to, this compile's override read. */
 int pcrec_build_site_cap(Ctx *cx, const PcrecBuildSite *site);
 /* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow

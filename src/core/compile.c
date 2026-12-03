@@ -303,6 +303,10 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->xadfa.tab);
         free(cx->job->xprio.st);
         free(cx->job->xprio.tab);
+        /* [GRAPH-FORM] U2b the checker builds' scratch machine. */
+        free(cx->job->chknfa.st);
+        free(cx->job->chkdfa.st);
+        free(cx->job->chkdfa.tab);
         /* [LANDWALK] the landmark machine and the NFA its gate reused. */
         free(cx->job->lmnfa.st);
         free(cx->job->lmdfa.st);
@@ -469,7 +473,7 @@ static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
 /* D164 B3 THE LOWERED MACHINES (docs/design/endmark.md §R.2): the forward,
  * reverse and (where today's was built) anchored machines over the NFA with
  * the end mark's tails lowered to `T` and each thread's mark distance as
- * state (`pcrec_build_nfa_marked`, `pcrec_nfa_mark_distances`), all OPTIONAL
+ * state (a tails record, `pcrec_nfa_mark_distances`), all OPTIONAL
  * (§R.5), into the Job's `x*` set; then the tie fact off the tagged reverse
  * machine (§R.1.2: some state and context atom with two or more distances)
  * and, where it holds, `mark_prio` off the unpruned anchored machine
@@ -482,16 +486,16 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     long long subset_before = cx->subset_elems;
     /* graph_form.md §3.1: the rev-end marked machines are OPTIONAL and
      * declined for a product lookaround (`resolves`, §3.10), so ERASE. */
-    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE };
+    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false };
     int ld;
 
     job->revend_built = true;
     job->revend_fit = false;
-    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, &lo);
+    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo);
     ld = pcrec_nfa_mark_distances(cx, &job->xnfa, 7);
     if (ld < 0) goto out;
     pcrec_nfa_wrap_unanchored(cx, &job->xnfa);
-    pcrec_build_nfa_marked(cx, root, &job->xrnfa, true, &lo);
+    pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
                           job->xnfa.start, true)) goto out;
@@ -3149,7 +3153,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (pcrec_artifact_has_dfa_scan(&cx)) {
             /* [UCP] U3 T4 row 1: a context set this encoding cannot express
              * byte by byte has no all-byte machine, so both NFAs are ISLAND
-             * builds (character edges, `Nfa.island`). Selection's `island`
+             * builds (character edges, `Nfa.lower.island`). Selection's `island`
              * row decided it (`Ctx.island_route`, src/opt/select_engine.c)
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
@@ -3163,10 +3167,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
                                        ? &pcrec_nfa_lower_product
                                        : &pcrec_nfa_lower_erase;
-            if (island) pcrec_build_nfa_island(&cx, root, &cx.job->nfa, false,
-                                               &pcrec_nfa_lower_erase);
-            else        pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
-                                        exact_lo);
+            pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                            island ? &pcrec_nfa_lower_island : exact_lo);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
              * sits HERE, between the exact build and everything downstream,
@@ -3295,11 +3297,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
                  * seals it. The first E3 ask is scanedge's, just below. */
                 pcrec_facts_seal_e3(&cx);
-                if (island) pcrec_build_nfa_island(&cx, root, &cx.job->rnfa, true,
-                                                   &pcrec_nfa_lower_erase);
-                else        pcrec_build_nfa(&cx, root, &cx.job->rnfa, true, collapse,
-                                            collapse ? &pcrec_nfa_lower_erase
-                                                     : exact_lo);
+                pcrec_build_nfa(&cx, root, &cx.job->rnfa, true,
+                                island ? false : collapse,
+                                island ? &pcrec_nfa_lower_island
+                                : collapse ? &pcrec_nfa_lower_erase : exact_lo);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
@@ -3454,7 +3455,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * A1 declines a VM P), so the engine test is not a second gate. */
         /* [UCP] U3 a compound's parts are byte machines: none for an
          * island artifact. */
-        if (comp_state == COMP_WALK && !cx.job->nfa.island) {
+        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
         }

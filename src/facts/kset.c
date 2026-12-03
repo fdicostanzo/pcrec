@@ -117,7 +117,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
         switch (st->k) {
         case N_CLASS:
         /* [UCP] U3 unreachable: every entry below declines an island NFA,
-         * whose character edges are not one byte (`Nfa.island`). Listed for
+         * whose character edges are not one byte (`Nfa.lower.island`). Listed for
          * the absent `default:`'s reason above. */
         case N_WCHAR:
             w->cur[w->ncur++] = s;
@@ -188,14 +188,11 @@ static void wclose(Walk *w, const int *seeds, int nseeds)
  * no generation) and closes it over the pattern's own anchored start. */
 static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
 {
-    /* [GRAPH-FORM] U2 stage A: no build lowers an N_CHK yet (the product
-     * row is not admitted), so a walk meeting one is a skipped stage, LOUD
-     * here at entry; wdrain's N_CHK arm (passed as an assertion, this
-     * file's sound direction) is the classification -Wswitch requires and
-     * the answer once the row lands, behind this check until then. */
-    if (nfa->nchk)
-        pcrec_ctx_fail(cx, 0, "internal error: a frontier walk met a checker "
-                       "node (N_CHK) before the checker mechanism landed");
+    /* [GRAPH-FORM] U2b a checker-bearing NFA walks like any other: wdrain
+     * PASSES an N_CHK as an assertion, so the frontier is the ERASE
+     * lowering's superset, the walk every reader of this file has today
+     * (graph_form.md §3.10's decline readers are U2e's, and a wider frontier
+     * only skips less). */
     w->nfa = nfa;
     w->gen = 0;
     w->seen  = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n);
@@ -241,7 +238,7 @@ void pcrec_kset_walk(Ctx *cx, const Nfa *nfa, KsetWalk *o)
     /* [UCP] U3 an island NFA's character edges are not one byte each, so it
      * has no byte offsets to state: the walk says nothing (`nwalk == 0`). */
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n ||
-        nfa->island)
+        nfa->lower.island)
         return;
 
     Walk w;
@@ -431,7 +428,7 @@ void pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax)
         return;
     /* [UCP] U3 an island NFA counts characters, not bytes: the only byte
      * bounds it proves are the trivial ones, [0, unbounded]. */
-    if (nfa->island) {
+    if (nfa->lower.island) {
         *bmin = 0;
         *bmax = PCREC_W_UNBOUNDED;
         return;
@@ -591,7 +588,7 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
     *wide = false;
     if (nfa->n <= 0 || nfa->anch_start < 0 || nfa->anch_start >= nfa->n)
         return PF_WHY_DEAD_START;
-    if (nfa->island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
+    if (nfa->lower.island) return PF_WHY_ISLAND;   /* [UCP] U3: not byte-stepped */
     LandWalk L;
     memset(&L, 0, sizeof L);
     L.scls = e->start_cls;
