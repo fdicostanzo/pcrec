@@ -1866,8 +1866,8 @@ see: core/conditions/two-valued core/conditions/defaults core/conditions/match-s
 - `!(h ?: S)` is h present and outside S, the answers of `(h: ~S)`, wherever h's domain meets S (reading (c); the line
   "Under `!`"); `!(h: S)` is h absent or outside S, the answers of `(h ?: ~S)` wherever the domain has a value
   outside S (the manager's reading; the line "Its not, the plain entry"). Every printed run meets both.
-- A default with it (`(h = v ?: S)`) can never be used, `pcrec.default.unused` (reading (d)); `$0` is never absent, so
-  `?:` on it draws the same (core/conditions/match-so-far). The capture request: `(h ?: capture("h"))`.
+- A default with it (`(h = v ?: S)`) can never be used, `pcrec.default.unused` (reading (d)); `?:` or a default on a label the
+  compiler proves always set, wherever it can decide, draws the same, `$0` its first case (ruled, optional-on-always-set; core/conditions/match-so-far, core/conditions/defaults). The capture request: `(h ?: capture("h"))`.
 - In a search the pattern may drop an optional group so the entry passes (`5,1` reports `5,`): regex's (a reading, run).
 - On a loop whose body can match empty, the label is the last pass's, PCRE's trailing empty pass, which left it unset
   (PCRE's capture keeps `7`), so `?:` holds on `7x` (run through libpcre2 with a per-pass marker; the line below).
@@ -2042,7 +2042,7 @@ by: core/principles/composed-at-point core/principles/binding-fixed
   reads on one path differ, the later extending the earlier (the line "Two reads on one path").
 - Two cases, one name: joined by `&`, `$0` is the left operand's match, COMPLETE; in a sequence or a hole it is the
   open prefix. "Complete" is the `&` case and a condition written last in its definition (the manager's reading (a)).
-- Never absent: a default or the optional entry on `$0` never applies and draws `pcrec.default.unused` (reading (b)).
+- Never absent: a default or the optional entry on `$0` never applies and draws `pcrec.default.unused` (reading (b)); it is the first case of the rule for any label the compiler proves always set (ruled, optional-on-always-set: core/conditions/defaults).
 - No settings, so no array: a group question or an index on `$0` is a compile error (the lines below).
 - `$0` is legal and reads the prefix at the point of the read (core/values/reads).
 - A capture request on `$0` only where `$0` is complete; on an open `$0` a compile error for now (lib/structural/capture).
@@ -2083,7 +2083,7 @@ needs: core/conditions/in-sequence core/labels/one-rule
 - A bare condition after the pattern reads the last pass's own value (core/labels/labels-vs-captures).
 WHOLE `3;4;7;` HOLDS, `3;7;4;` FAILS / SEARCHED `3;7;4;` `3;7;`@0 / FIND-ALL `3;7;4; 9;1;` [`3;7;`@0, `4;`@4, ``@6, `9;`@7, `1;`@9, ``@11] (`/(?:(?=(?<n>\d))${!(h: /\d/) | (n: >= $h)}(?<h>\d);)*/`)
 
-### Defaults and absent labels   [core/conditions/defaults]   ruled 2026-12-01
+### Defaults and absent labels   [core/conditions/defaults]   ruled 2026-12-02
 A default `h = v` written in a test stands in for an absent h in that one test only; `$h` reads the real label.
 needs: core/conditions/two-valued
 - A default is one string; a default of several strings is a compile error.
@@ -2097,8 +2097,10 @@ needs: core/conditions/two-valued
   (`"0"` for `<5` on `/(?<h>\d)?x/`); with none it never holds (core/conditions/form/optional-general; the domain:
   core/conditions/form/optional-entry).
 - The entry's own way to hold on an absent label is `?:` (core/conditions/form/optional-entry); a default written
-  with it, or on `0` (never absent: core/conditions/match-so-far), can never be used: `pcrec.default.unused`.
+  with it, or on `0` (never absent: core/conditions/match-so-far), can never be used: `pcrec.default.unused`; so do `?:` and a default on any label the compiler
+  proves always set, wherever it can decide, `$0` its first case (ruled, optional-on-always-set; the line "On a label always set").
 WHOLE `x` HOLDS, `3x` FAILS, `7x` HOLDS / SEARCHED `3x x` `x`@1 / FIND-ALL `7x 3x x` [`7x`@0, `x`@4, `x`@6] (`/(?<h>\d)?x/ & (h = "x": ~<5)`)
+On a label always set: WHOLE `4` HOLDS, `5` FAILS / SEARCHED `5 4` `4`@2 / FIND-ALL `4 5 4` [`4`@0, `4`@4] (`[d = rx.digit] .. (d ?: "4")`: `pcrec.default.unused`; the answers of `[d = rx.digit] .. (d: "4")`)
 
 ## Filters   [core/filters]
 
@@ -3765,7 +3767,7 @@ see: lib/builtin/warn lib/builtin/options parked/ideas/warning-rows parked/ideas
 | `pcrec.test.never`, `pcrec.test.always` | a test whose outcome is fixed: one that can never pass (a test on a label no match can set included, `:` and `?:` alike); one that can never fail; at any polarity; it names the parts that fix the outcome, a narrowing part included (an `&` operand, a `~`, a loop's re-setting) | polarity-rule |
 | `pcrec.search.empty` | a searched program that can report an empty find; it names the written parts that can match empty | empty-search-error |
 | `pcrec.label.unset` | a label a condition names can be absent where it is read, with no default | the accepted list; core/conditions/two-valued |
-| `pcrec.default.unused` | a default that can never be used: one beside `?:`, one on `$0`; `?:` on `$0` | default-unused; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
+| `pcrec.default.unused` | a default that can never be used: one beside `?:`; `?:` or a default on a label the compiler proves always set, wherever it can decide (`$0` its first case) | default-unused, optional-on-always-set; core/conditions/defaults, core/conditions/form/optional-entry, core/conditions/match-so-far |
 | `pcrec.label.ambiguous` | an ambiguous label in the author's own pattern text | the accepted list |
 | `pcrec.anchor.whole` | an explicit anchor that provably sits at the edge of a filter role's stretch, named where it is written (in a macro body: there, and the call that placed it) | anchor-warn-scope; core/filters/and |
 | `pcrec.warn.unused` | a warning control whose selected warnings never fire (a selector matching no name is a compile error) | the accepted list; the selector rule above |

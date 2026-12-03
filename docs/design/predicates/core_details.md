@@ -2354,6 +2354,8 @@ rulings:
 - 2026-12-02 "absent domain: set (a). this is part of the functionality we need to build. applying a lookaround over a pattern to get the final pattern. ultimately, thats what the intersection operation is." (record: "2026-12-02 OWNER RULING — absent-domain: (a), the values the label really takes in the pattern")
 - 2026-12-02 (class: MANAGER, no owner words) TOLD: the domain is over the FINAL pattern of the definition holding the condition (every `&` pattern operand, `~` and lookaround applied; conditions excluded), the per-use-site variant not taken by binding-fixed; ASKED: domain-context (record: "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked")
 - 2026-12-02 "domain-context: b. yes its right, but its tricky." (record: "2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text"); ruled (b): the domain of an absent part is over a match with any surrounding text (a lookaround reaching outside the stretch may see text there), one domain for every mode, decided once at compile time; (a), the stretch alone, rejected; "tricky" an OBSERVATION, taken up by the no-go-back idea (parked/ideas/atomic)
+- 2026-12-02 (class: QUESTION) "aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed" (record: "2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set"); the manager's answer from the documents: neither today, `pcrec.default.unused` covered only `$0`; the general form proposed as optional-on-always-set
+- 2026-12-02 "optional on always set: yes" (record: "2026-12-02 OWNER RULING — optional-on-always-set: yes"); RULED as proposed: `?:` or a default on a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`, `$0` its first case; a warning, not an error
 rejected:
 - `$h?` as a value left of `:` (regex's optional of the read) — by run, the manager's first note on the flag — on an absent h `($h?: <5)` tests the empty text and FAILS where `(h?: <5)` HOLDS.
 readings:
@@ -2380,6 +2382,7 @@ history:
 - 2026-12-02 (the predicate manager, direct fold): absent-domain ruled (a); the domain bullet changed from the manager's reading to Ruled; no printed line moves.
 - 2026-12-02 (lane predfix148, review docs/dev/reviews/2026-12-02-r148-predfold1202c.md GENFORM-1, RULING-1, RULING-6, RULING-7; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r148 (absent-domain fold + predfold1202c): dispositions ruled; domain-context asked"): the general-form identity qualified by the domain (before: "`(h ?: <5)` answers as `(h = "0": <5)`", unqualified); the domain bullet's two clauses not asked by absent-domain (several groups; no match can set) marked the manager's reading (before: under "Ruled"); the statement says "some value of its domain" (before: "some value its group could match", the rejected (b) wording on a scan); status date 2026-12-01 -> 2026-12-02, the absent-domain ruling having changed the rule text (the manager's call: yes). No printed line moves.
 - 2026-12-02 (lane predfold1202e; record "2026-12-02 OWNER RULING — domain-context: (b), the domain over any surrounding text"): the domain bullet's pointer names the context too (before: "(which pattern: core/conditions/form/optional-general)"); no printed line moves.
+- 2026-12-02 (lane predfix151, R-3; record "2026-12-02 OWNER RULING — optional-on-always-set: yes"): the default bullet generalized from `$0` to any label proved always set (before: "`$0` is never absent, so `?:` on it draws the same")
 
 ## core/conditions/form/optional-edges — The edges of the optional entry
 slugs: optional-entry-edges
@@ -2555,6 +2558,7 @@ history:
 - 2026-11-23 (lane predfix86, review r86 A5, C1; record "2026-11-23 MANAGER — review r86 (predfold1123): the dispositions; three errors of the manager's own brief named; no owner words"): the zero-open ruling and his observation on `0` added as `rulings:` items and the slug zero-open filed here (lane predfold1123 had cited them in history only, the entries then being on the manager's branch; they are in this lane's record); the sentence on a condition passed as an argument beside `&` and its two lines added.
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 - 2026-12-01 (lane predfix141, review r141 C15): the rulings item of numeral-as-label added (its "His words, verbatim:" wrapped across a line, so add_rulings.py skipped it; fixed copy predfix141_evidence/add_rulings.py).
+- 2026-12-02 (lane predfix151, R-3; record "2026-12-02 OWNER RULING — optional-on-always-set: yes"): the never-absent bullet names `$0` the first case of the general rule
 
 ## core/conditions/match-so-far/in-loop — The match so far inside a loop
 slugs: zero-in-loop
@@ -2599,7 +2603,7 @@ history:
 - 2026-11-27 (lane predfold1125, the fold of drop-not, array-argument, brace-counts, map-creator, string-literals, bang-split and and-not): printed `NOT` re-spelled `!`, a complement's `!` re-spelled `~`, a group question's condition re-spelled to the array form, as the rulings carry; no answer changed (model SWEEP11).
 
 ## core/conditions/defaults — Defaults and absent labels
-slugs: default-set unset-component drop-mark default-value match-context zero-pass-empty domain-scope mark-narrows mark-in-none mark-range mark-under-not one-witness default-reaches-dollar default-scope mark-design default-equals
+slugs: default-set unset-component drop-mark default-value match-context zero-pass-empty domain-scope mark-narrows mark-in-none mark-range mark-under-not one-witness default-reaches-dollar default-scope mark-design default-equals optional-on-always-set
 rulings:
 - 2026-11-16 "default-scope: yes per test" (record: "2026-11-16 OWNER RULING — default-scope: per test")
 - 2026-11-16 "colon-scope: yes with refinement: (a, b = c): ... the 'c' is a binding et al" (record: "2026-11-16 OWNER RULING — colon-scope: yes, with a refinement for a default")
@@ -2611,6 +2615,8 @@ rulings:
 - 2026-12-01 "optional general: agree with lean (a). also: pcrec.rx ?" (record: "2026-12-01 OWNER RULING — optional-general: (a), refined: `?:` = absent parts may be any value their group could match, decided once at compile time")
 - 2026-12-02 (class: MANAGER, no owner words) review r149's dispositions ruled, all as proposed: the identity qualified as at core/conditions/form/optional-entry (RULING-1, FIX-NOW) (record: "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled")
 - 2026-12-02 (class: QUESTION) "or is it now allowed as its a pattern not a placement?" (record: "2026-12-02 MANAGER — `(x: …)` vs `($x: …)`: a told statement WITHDRAWN (`?:` is legal on `$h`)"); the manager's answer: a default (`h = v`) stays the label form's alone, the labelling `=` (no line moved here)
+- 2026-12-02 (class: QUESTION) "aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed" (record: "2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set"); the manager's answer from the documents: neither today, `pcrec.default.unused` covered only `$0`; the general form proposed as optional-on-always-set
+- 2026-12-02 "optional on always set: yes" (record: "2026-12-02 OWNER RULING — optional-on-always-set: yes"); RULED as proposed: `?:` or a default on a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`, `$0` its first case; a warning, not an error
 rejected:
 - a default reaching past its own test (per program) — by owner ruling — default-scope.
 - the optional mark on a label (`h?`, `(h?: <5)`, `((h, m?): R)`: "some value the label could hold", rev 20-22) — by owner ruling — drop-mark ("Drop-mark: yes"): an absent label never matches; the author writes a default. Cost named to him: `(h?: <5) & (k: <5)` on `b3` FAILS with the mark, HOLDS without it unless the author picks another default (45 of 680 program pairs, the record).
@@ -2621,6 +2627,7 @@ rejected:
 - the default spelled `:=`, `(h := "x": ~<5)` (the manager's call by one-equals, told to him; record "2026-12-01 MANAGER — default-equals settled by one-equals (the condition default is spelled `:=`), not asked") — by owner ruling — default-equals ("because h is a label"); never folded.
 readings:
 - a default outside the test's set reads as no default at every polarity (the draft R.1.6) — SUPPORTED (preddoc3a_model.py DEF: `x` HOLDS as with no default).
+- `[d = rx.digit] .. (d ?: "4")` answers as `(d: "4")` and draws `pcrec.default.unused` — RUN (docs/dev/lanes/predfix151_evidence/predfix151_model.py ALWAYS151: python3 -I re, both forms, equal answers).
 evidence: preddoc3a_model.py DEF (the draft §R.3 N4 line; printed answers reproduced; `[5-9]?x` agrees); sabotage s13 caught.
 history:
 - 2026-11-16: default-scope (a lane considered both), then ruled per test.
@@ -2633,6 +2640,7 @@ history:
 - 2026-12-01 (lane predfold1202b): `?:` as shorthand for a default inside the set added (optional-general (a)).
 - 2026-12-02 (lane predfix142, review r142 GENFORM-1; the predicate manager's dispositions): "any value of h's group in the set serving" now says "h's domain", the values h holds in some match (the manager's reading, core/conditions/form/optional-entry).
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md RULING-1; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): the shorthand bullet qualified by the domain, as at core/conditions/form/optional-entry (before: "`(h ?: <5)` answers as `(h = "0": <5)`, any value of h's domain in the set serving"; sibling statements by grep: 7 lines name `h = "0"`, 2 restated here, the rest already qualified, a printed line on `/(?<h>\d)?x/`, or history). No printed line moves.
+- 2026-12-02 (lane predfix151, R-3; record "2026-12-02 OWNER RULING — optional-on-always-set: yes"): status date 2026-12-01 to 2026-12-02; the warning sentence generalized; the line "On a label always set"
 
 ## core/filters/and — The `&` operator
 slugs:
@@ -4658,6 +4666,8 @@ rulings:
 - 2026-12-02 "source-terms-diagnostics: agree" (record: "2026-12-02 OWNER RULING — source-terms-diagnostics: agree")
 - 2026-12-02 (class: MANAGER, no owner words) review r149's dispositions ruled, all as proposed: a general sentence: a compile-time fact's warning fires where the compiler decides the fact, a stronger compiler adds firings and never changes answers, and under `warn.error` acceptance then depends on the compiler's reach (the manager's reading, TOLD; GENFORM-6); the source-terms sentence (GENFORM-3) (record: "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled")
 - 2026-12-02 "rx-skip-scope: (a) Does this mean that :: is not backed by pattern but is something new?" (record: "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"); as asked: (a), PCRE's inside the literal, confined at its edge, with a warning when the literal is placed inside a larger program, worded "the skip in this literal stops at its edge"; his question, whether `::` "is not backed by pattern but is something new?", answered by the manager there: `::` is still PCRE's `(*SKIP)`, confined means each operand behaves as a PCRE subroutine call
+- 2026-12-02 (class: QUESTION) "aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed" (record: "2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set"); the manager's answer from the documents: neither today, `pcrec.default.unused` covered only `$0`; the general form proposed as optional-on-always-set
+- 2026-12-02 "optional on always set: yes" (record: "2026-12-02 OWNER RULING — optional-on-always-set: yes"); RULED as proposed: `?:` or a default on a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`, `$0` its first case; a warning, not an error
 rejected:
 - the warning `pcrec.flags.filter` (flags-warning, "when it works") — by owner ruling — resolve-then-insert line 3: "This replaces "each side takes the flag first" (2026-11-19), and the warning that went with it is withdrawn."
 - a `*` wildcard in a selector — by owner ruling — the amendment: `"*"` is the literal name and draws `warn.unused`.
@@ -4708,6 +4718,7 @@ history:
 - 2026-12-02 (lane predfix149, review docs/dev/reviews/2026-12-02-r149-predfold1202d.md GENFORM-2, GENFORM-3, GENFORM-6; the predicate manager's dispositions, record "2026-12-02 MANAGER — review r149 (predfold1202d + predfix148): dispositions ruled"): two general sentences: every row follows source-terms-diagnostics, a narrowing named; a compile-time fact's warning fires where the compiler decides it, and the `warn.error` consequence (the manager's reading, told); `pcrec.test.never` names the parts that fix the outcome; `pcrec.match.never`'s zero-values list gains "count" (before: "(pattern, class, range end)"). No answer moves.
 - 2026-12-02 (lane predfold1202h; record "2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)"): the row `pcrec.skip.literal` (a placeholder name, the manager's call at build) with the wording of option (a) as asked, the manager's, "the skip in this literal stops at its edge".
 - 2026-12-02 (lane predfix151, review r151 F7; record "2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask"): the history item of rx-skip-scope's row said "his asked wording"; the wording is the manager's, in option (a)
+- 2026-12-02 (lane predfix151, R-3; record "2026-12-02 OWNER RULING — optional-on-always-set: yes"): the row `pcrec.default.unused` generalized (before: "a default that can never be used: one beside `?:`, one on `$0`; `?:` on `$0`")
 
 ## core/diagnostics/dollar-form — The `$x & S` warning
 slugs: dollar-warning dollar-diagnostic
