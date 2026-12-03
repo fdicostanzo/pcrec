@@ -1710,3 +1710,7 @@ the absent-domain direct fold are not yet reviewed: a light critic round goes wi
 2026-12-02 predfold1202g merged (pcrec-first-level respell; model 11/0 at the tip, range pinned; lints green). predfix150 next (r150 dispositions).
 2026-12-02 predfix150 launched (r150 dispositions; premise 1202g_model 11/0 at the cut). point-scope asked.
 2026-12-02 predfix150 merged (r150 filed; model 16/0; lints green). r150 RULING-8(3) fixed directly (core_details no-go-back R4 reading cites the withdrawal); RULING-9 (domain's second sense) for the next fold. Delivered as P-81.
+2026-12-02 main merged P-81 (ef30dacf0, pushed); branch synced; wake.md rewritten at a natural pause.
+2026-12-02 rulings: rx-skip-scope (a), bare-label-pattern, bare-label-clash, own-name recursion (under construction), namespace-construction (a)/(b) later. predfold1202h launched (cut c66447a16; premise predfix150_model 16/0 after fixing an unknown tag in my own record entry). Question queue empty.
+2026-12-02 predfold1202h merged (fa8694bf9; model 12/0; lints green). NAME-GRID left 3 cells undecided (label-only bare name on a condition's value side; own name left of : and on the value side): queued as owner question bare-name-conditions. Review number asked of main.
+2026-12-03 predfix151 merged (a3543ad81; r151 filed; model 20/0; lints green); one answer moved (call-prefix part label named like the macro: now an error). P-82 delivered. Session closing on /close; wake.md rewritten.

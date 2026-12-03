@@ -1,0 +1,39 @@
+== SUCC1202H
+   predfix150_model: rc 1; last line: predfix150_model: 16 checks, 3 failed (SUCC150, RXSKIP150, HELD150)
+   FAIL lines 3: declared 3, undeclared 0, declared but not seen 0
+PASS SUCC1202H: predfix150_model: 3 FAIL lines, each declared by its text with a reason; last "predfix150_model: 16 checks, 3 failed (SUCC150, RXSKIP150, HELD150)"; tracked tree unchanged by the run
+== RXSKIP1202H
+PASS RXSKIP1202H: 9 answers re-run (libpcre2 10.46 2025-08-27, both option sets, `(?!)` and `(*FAIL)` equal): alone [`say`@0, `now`@18], an operand [`say`@0, `hello`@5, `world`@11, `now`@18], unconfined control [`say`@0, `now`@18]; the ruled bullets and the warning row present, no open mark
+== BARE1202H
+PASS BARE1202H: 8 answers re-run (python3 -I re), programs equal to their declared PCRE texts: A bare label `[x = /\d+/] .. "," .. x` FIND-ALL [`1,2`@0, `3,3`@4, `45,6`@8]; The same text `[x = /\d+/] .. "," .. $x` FIND-ALL [`3,3`@4]; the rule and the clash stated at 9 sites
+== CAPCOPY1202H
+PASS CAPCOPY1202H: libpcre2 `(?<x>(?<d>\d)+),(?&x)` on `12,345` WHOLE: rc 3, d = `2` (the call's `5` not set), both option sets; the line re-run: WHOLE `12,345` HOLDS (d = `2`) / SEARCHED `x12,345` `12,345`@1 (d = `2`) / FIND-ALL `12,345 7,8` [`12,345`@0, `7,8`@7]
+== REC1202H
+PASS REC1202H: `[x = "a" .. x? .. "b"]` is `(?<x>a(?&x)?b)`, re-run (libpcre2, both option sets): HOLDS / FAILS / `aaabbb`@1 / [`ab`@0, `aabb`@3, `ab`@9]; marked under construction at pattern, flow, the errors index
+== READINGS1202H
+PASS READINGS1202H: (1) stated ("not self-contained"), (3) stated as the manager's reading and run (CAPCOPY1202H), (2) superseded by the own-name ruling and not folded; each reported in the details entry
+== NAMESPACE1202H
+PASS NAMESPACE1202H: (a) stated at export, import, map; the parked piece with the record's trigger verbatim, his lean, (b) and (c) as asked, cited; no match answer involved (modes: n/a)
+== NAMEGRID1202H
+   label only   x pattern position       | "Ruled (bare-label-pattern): in pattern position a bare name that is a …" | `[x = /\d+/] .. "," .. x`: WHOLE `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
+   binding only x pattern position       | "A bare name is a LABEL in a label slot (left of `:` or `?:`, left of t…" | `A .. "," .. A`, A := `/\d+/`: WHOLE `12,345` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]
+   both         x pattern position       | "Ruled (bare-label-clash): a bare name that is both a label of the defi…" | compile error (`[x = /\d+/] .. "," .. x` with x := `/\w/` in scope)
+   own name     x pattern position       | "Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the…" | under construction (`[x = "a" .. x? .. "b"]`, the meaning to come: HOLDS / `aaabbb`@1 / [`ab`@0, `aabb`@3, `ab`@9])
+   label only   x condition left of `:`  | "Left of `:` a bare name, a `$`-marked group number (`$1`, `$0`) or a l…" | `/(?<h>\d)x/ & (h: <5)`: WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   binding only x condition left of `:`  | "A label not written in the text of the definition that references it i…" | compile error (`/\dx/ & (A: "1")`, A := `/\d/`: `A` is no label the definition writes; the errors-index row "a label not written in the referencing definition, read bare"; this lane's application)
+   both         x condition left of `:`  | "a binding that hides a label draws a warning (`pcrec.label.hidden`), a…" | the label, with `pcrec.label.hidden` (`/(?<h>\d)x/ & (h: <5)`, h := `/z/` in scope): WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   own name     x condition left of `:`  | UNDECIDED: `[x = /\d/ & (x: <5)]`, a condition naming the label being set inside its own setting (no sentence decides it)
+   label only   x value side             | UNDECIDED: `/(?<h>\d)(?<s>\d)/ & (h: s)`, s only a label: on the value side a bare name is a binding (core/conditions/form) and s is none; the free-name error or `pattern(s)` (bare-label-pattern speaks of pattern position) not decided
+   binding only x value side             | "on the value side a bare name is a binding and a label is read `$x`…" | `/(?<h>\d)x/ & (h: S)`, S := `/[0-4]/`: WHOLE `3x` HOLDS / SEARCHED `a7x 3x` `3x`@4 / FIND-ALL `3x 7x 4x` [`3x`@0, `4x`@6]
+   both         x value side             | "on the value side a bare name is a binding and a label is read `$x`…" | the binding, with `pcrec.label.hidden` (`/(?<h>\d)(?<s>\d)x/ & (h: s)`, s := `/[0-4]/`): WHOLE `39x` HOLDS / SEARCHED `a71x 39x` `39x`@5 / FIND-ALL `39x 71x 44x` [`39x`@0, `44x`@8] (the label reading, h equal to s's text, would give WHOLE `39x` FAILS / SEARCHED `a71x 39x` FAILS / FIND-ALL `39x 71x 44x` [`44x`@8])
+   own name     x value side             | UNDECIDED: `[x = /\d/ & (h: x)]`, the label being set named as a set inside its own setting (no sentence decides it)
+PASS NAMEGRID1202H: 12 cells: 9 decided (each its sentence present; 6 runs, 1 compile error by ruling, 1 by this lane's application of label-reference, 1 under construction), 3 UNDECIDED printed (own name left of `:`, label only and own name on the value side)
+== RULING9_1202H
+PASS RULING9_1202H: "the label's domain" at first use in domain-context's sentence (review r150 RULING-9, DOC)
+== CITES1202H
+PASS CITES1202H: 6 record entries in range (2026-12-02 OWNER RULING — rx-skip-scope: .. 2026-12-02 OWNER RULING — namespace-cons, END pinned at namespace-construction) cited at all 18 tags, his words verbatim; the 4 slugs placed
+== HELD1202H
+PASS HELD1202H: NOT RULED phrases unchanged in the base files; `(*COMMIT)`, `(*PRUNE)`, `(*THEN)` only parked or refused
+== LINT1202H
+PASS LINT1202H: pred_doc_lint: checks passed 13117, failed 0
+predfold1202h_model: 12 checks, 0 failed

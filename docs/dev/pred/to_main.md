@@ -1137,3 +1137,18 @@ Proposed skill edits (from r150):
 - When a critic freeze is a merge, re-run the chain head at the lane tip AND at the merge before briefing.
 - libpcre2 evidence runs for backtracking-control questions use PCRE2_NO_AUTO_POSSESS and PCRE2_NO_START_OPTIMIZE
   (an auto-possessified `c?` changed one emulation's answer).
+
+## P-82 (2026-12-03): done: late 12-02 rulings folded (predfold1202h), review r151 filed (predfix151)
+done: lane/pred-rev28 (tip in the SendMessage; lints green; chain head predfix151_model "20 checks, 0 failed").
+Folded, owner RULINGS of the 12-02 evening: rx-skip-scope (a); bare-label-pattern (a bare label is its pattern; `$x`
+the exact text); bare-label-clash; own-name recursion (under construction); namespace-construction (a file per
+namespace now; an inline namespace literal parked); bare-name-conditions; optional-on-always-set; label-rhs-binding (a
+label may not be SET to the name of a binding in scope; the written-out `[A = A]` dropped); clash-spread-names (spread
+names are bindings; `{*}` is the ad hoc convenience); strict-spelling (a `{*}` warning, off by default; strict =
+`sys.warn.error`). Review r151 filed. Lanes predfold1202h, predfix151 merged and stopped: yours to prune.
+Proposed skill edits:
+- predicate_rounds.md, EXPANSIONS (r151 F1): when a ruling reclassifies a name or form, re-derive every documented
+  shorthand expansion (`B(A)` = `B([A = A])` became illegal under two same-night rulings and nobody saw it until review).
+- A predicate lane that backgrounds a long run must poll it with bounded waits (the brief says so); predfix151 idled
+  ~4 h on a finished sabotage run waiting for a notice that never came. Consider adding a lanewatch nudge to the
+  manager's routine when a lane is idle with a finished run log.

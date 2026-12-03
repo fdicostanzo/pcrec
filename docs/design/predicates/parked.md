@@ -611,7 +611,7 @@ Source: a critic's unlock on the no-go-back point (EXAMPLES-1 with GENFORM-1), d
 see: core/patterns/no-go-back core/patterns/lookaround/ahead parked/ideas/skip-over
 - Inside one literal it needs nothing new: `/"[^"]*"(*SKIP)(?!)|\w+/` finds the words outside quotes, the point
   acting within its literal, on the literal's own alternatives (the run: the details entry), the literal the whole
-  program: as an operand it is confined at its edge (core/patterns/no-go-back; rx-skip-scope open). The language spelling
+  program: as an operand it is confined at its edge (core/patterns/no-go-back; ruled, rx-skip-scope). The language spelling
   `X :: !^"" | Y` is NOT the idiom: the point is confined to its `|` operand (point-scope; the manager's reading),
   so Y still matches inside X at later starts: with `::` it is not expressible, and needs a stronger, unconfined
   verb, a candidate for the reserved colon run (parked/ideas/atomic; the manager's reading). The name (`outside(X,
@@ -630,4 +630,54 @@ see: parked/ideas/skip-fail core/patterns/no-go-back core/model/modes
   global point finds [`say`@0, `now`@18] in `say "hello world" now`, a confined point every word: the reach
   differs, not the fail (the runs: the details entry).
 - Its shape (a search mode, a function or a filter), its name and its module are open.
+modes: n/a (parked: not in the language)
+
+### A sub-namespace written in one file   [parked/ideas/namespace-in-file]   parked 2026-12-02
+A library building a sub-namespace inside one file, by an inline namespace literal or by exporting into a namespace; today a sub-namespace is a file of its own, re-exported.
+Trigger: the first library that wants a sub-namespace in one file.
+Source: namespace-construction, its options (b) and (c), parked by his ruling (the details entry).
+see: lib/builtin/export lib/builtin/import core/modules/map
+- (b) an inline namespace literal, `rx := { digit := /\d/; repeat(x, min) := … }`: `{}` in a third role, the `_`
+  privacy and sibling rules inside. His lean, for when the trigger fires: "probably (b) later".
+- (c) export into a namespace: `sys.export("digit", into := "rx")`.
+- No match answer moves under (a), (b) or (c) (as asked).
+modes: n/a (parked: not in the language)
+
+### Recursion as one property of a definition   [parked/ideas/recursion-kinds]   parked 2026-12-02
+Recursion as one property of a definition, classed bounded (unrollable, regular) or subject-dependent (the VM's), however it is spelled: an own name, a cycle of labels, a binding naming itself.
+Trigger: the first `json` member that nests.
+Source: a critic's general form on the bare-label rulings, disposed PLAN by the predicate manager (the details entry).
+see: lib/builtin/pattern core/diagnostics/errors
+- Today every spelling is "recursion: under construction" (lib/builtin/pattern); a binding naming itself is not
+  stated (binding-own-name, to ask when recursion's meaning is built).
+modes: n/a (parked: not in the language)
+
+### A namespace is one map node, however built   [parked/ideas/namespace-node]   parked 2026-12-02
+A namespace as one map node however it is built (a file re-exported, a map-valued export, a literal), with its edges: two libraries' files of one name, import cycles, a library `rx` hiding pcrec's.
+Trigger: the first library with two sub-namespaces sharing a helper.
+Source: a critic's general form on namespace-construction, disposed PLAN by the predicate manager (the details entry).
+see: core/modules/map lib/builtin/export lib/builtin/import parked/ideas/namespace-in-file
+- core/modules/map's member "whose value is a module stays a module" already makes a map-valued export a one-file
+  sub-namespace for pattern-valued members, partly meeting parked/ideas/namespace-in-file's trigger (the critic's
+  reading, not asked).
+- Unstated today: two libraries with a file of one name, an import cycle, a library binding `rx` that hides
+  pcrec's `rx` without a word.
+modes: n/a (parked: not in the language)
+
+### Where the skip-in-a-literal warning fires   [parked/ideas/skip-warning-site]   parked 2026-12-02
+Where `pcrec.skip.literal` fires: per literal or per use, on a library literal a user places alone, and whether a user's warning selector reaches a library's literal.
+Trigger: the first library literal carrying `(*SKIP)`.
+Source: a critic's reach question on rx-skip-scope, disposed PLAN by the predicate manager (the details entry).
+see: core/diagnostics/warnings core/patterns/literals lib/builtin/warn
+- The warning row as ruled (rx-skip-scope (a)): a literal holding a bare `(*SKIP)` placed inside a larger program
+  (core/diagnostics/warnings); its site and reach are not stated.
+modes: n/a (parked: not in the language)
+
+### Spread names yielding to labels   [parked/ideas/spread-names-yield]   parked 2026-12-02
+An option, given before the `{*}` line, under which a name spread in yields to a label of its name: the label is set and wins instead of the compile error.
+Trigger: the first test suite that hits a spread-name clash.
+Source: his words in clash-spread-names, an idea he named beside the ruling, not ruled (the details entry).
+see: core/modules/default-set core/modules/all-symbols lib/builtin/options
+- Today a spread name is a binding in scope like any other, and setting a label of its name is a compile error
+  (ruled, clash-spread-names); the option's spelling and reach are open.
 modes: n/a (parked: not in the language)

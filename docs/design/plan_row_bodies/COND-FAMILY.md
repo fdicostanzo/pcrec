@@ -15305,3 +15305,172 @@ tags: parked/ideas/atomic
 His words, verbatim: "Log idea." Class: IDEA logged: the search-level "skip over X" rule of the entry before
 ("wherever X matches, step over it; never start a match inside X"; `skip_over(X, Y)` a placeholder), parked with the
 trigger "the first program that must find something except inside strings, comments or tags".
+
+### 2026-12-02 OWNER RULING — rx-skip-scope: (a) (a `(*SKIP)` in rx text is PCRE's inside its literal, confined at the literal's edge, with a warning)
+tags: core/patterns/no-go-back core/patterns/literals core/diagnostics/warnings
+Asked: does confined bind a `(*SKIP)` written inside rx text? `L := /"[^"]*"(*SKIP)(*FAIL)|\w+/` (libpcre2, no-auto-possess +
+no-start-optimize): alone WHOLE `hello` holds / SEARCHED `"hi" x` `x`@5 / FIND-ALL `say "hello world" now` [`say`, `now`];
+`L | "zz"` confined at L's edge: holds / `hi`@1 / [`say`, `hello`, `world`, `now`]; unconfined: holds / `x`@5 / [`say`,
+`now`]. Options: (a) PCRE's inside the literal, confined at its edge, plus a warning when such a literal is placed inside a
+larger program ("the skip in this literal stops at its edge"); (b) unconfined for rx text; (c) admitted only in a
+one-literal program. The manager's lean: (a). His words, verbatim: "rx-skip-scope: (a) Does this mean that :: is not
+backed by pattern but is something new?" Class: RULING (a), as asked; and a QUESTION answered by the manager: `::` is
+still PCRE's `(*SKIP)`; confined means each operand behaves as a PCRE subroutine call (the operand as a `(?(DEFINE)…)`
+group called with `(?&name)`), and every confined table in this record was run in exactly that PCRE spelling. What is
+ours is only WHERE the operand edges fall (the predicate's grouping decides them), not a new matching mechanism.
+For the next fold: the warning row; (c)'s narrower `(*FAIL)` note stays as the documents have it.
+
+### 2026-12-02 OWNER RULING — bare-label-pattern: adopt (bare `x` is x's pattern; `$x` the exact text)
+tags: lib/builtin/pattern core/values/reads core/labels/backreferences core/modules/default-set
+Asked: inside one definition, does a bare label in pattern position mean `pattern(label)` (his proposal 3)? Example
+`[x = /\d+/] .. "," .. x` (python3 -I re, spliced): as `pattern(x)` WHOLE `12,345` True, `12,12` True / SEARCHED
+`a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8]; as the same text (`\k<x>`) WHOLE
+`12,345` False, `12,12` True / SEARCHED `7,7`@9 / FIND-ALL [`3,3`@4]. The manager's lean: adopt, with a guard (a bare
+name that is both a label of the definition and a binding in scope is a compile error naming `pattern(x)` or a rename).
+His words, verbatim: "bare-label-pattern: $x would match the exact value". Class: RULING, read by the manager as
+ADOPT: a bare label is its pattern, and the same-text case is `$x`, which core/values/reads (ruled 2026-11-23) already
+makes a one-string rx of the label's text, so `[x = /\d+/] .. "," .. $x` is the second row. The guard was the
+manager's lean, not addressed by his words: asked to confirm (bare-label-clash).
+
+### 2026-12-02 OWNER RULING — bare-label-clash: agree (compile error)
+tags: lib/builtin/pattern core/modules/default-set core/diagnostics/errors
+His words, verbatim: "bare-label-clash: agree with compiler error. This means bare labels are effectively subroutine
+calls". Class: RULING (as asked: a bare name that is both a label of the definition and a binding in scope is a compile
+error naming `pattern(x)` or a rename); and an OBSERVATION, answered by the manager in the next entry.
+
+### 2026-12-02 MANAGER — "bare labels are effectively subroutine calls": yes, with three edges (readings)
+tags: lib/builtin/pattern core/patterns/no-go-back
+The manager's answer to his observation: yes, a bare label (`pattern(x)`) is PCRE's subroutine call `(?&x)` in effect:
+it places the group's PATTERN, not its text; it carries the flags in force where the group is written
+(lib/builtin/pattern); and a `::` inside it stays inside it (point-scope, confined: the same as PCRE confines a verb in a
+call). Three edges, the manager's readings for the next fold: (1) a group that refers outside itself is a compile
+error for `pattern(x)` (stated), where PCRE's call allows it; (2) `pattern(x)` inside x's own group (recursion) is not
+stated; reading: a compile error for now (conservative); (3) labels inside the placed copy: PCRE discards a call's
+captures (run, libpcre2: `(?<x>(?<d>\d)+),(?&x)` on `12,345` WHOLE: rc 3, d = `2`, the first group's, not the call's
+`5`); the documents do not say; reading: as PCRE, the placed copy sets no labels (label the placement to read anything).
+
+### 2026-12-02 OWNER RULING — a label's own name inside its definition is recursive (under construction)
+tags: lib/builtin/pattern core/labels/flow core/diagnostics/errors
+His words, verbatim: "Labels: [x = ...x...]:  is the x label set first so it's visible inside the setting making the
+inner x recursive or no meaning it refers outside and the x label is set after? I say recursive, which can remain
+"under construction"." Class: RULING (he says so), replacing the manager's reading (2) of the entry before ("a compile
+error for now"): inside `[x = …x…]` the inner bare `x` is x itself, recursively (PCRE's `(?<x>…(?&x)…)`); for now it is
+UNDER CONSTRUCTION (a clean "recursion: under construction" diagnostic, a direction acknowledged, never "illegal").
+The clash rule applies unchanged (a binding x in scope as well: compile error). Run of the meaning (libpcre2), `[x = "a"
+.. x? .. "b"]` as `(?<x>a(?&x)?b)`: WHOLE `aabb` True, `aab` False / SEARCHED `xaaabbb` (1,7) / FIND-ALL `ab aabb aab`
+[`ab`@0, `aabb`@3, `ab`@9]. The manager's note: recursion is not regular, so it can never take the DFA engine; it is
+the VM's (vm-scope), which is one reason it waits.
+
+### 2026-12-02 OWNER RULING — namespace-construction: (a) now (a file per namespace, re-exported); (b) probably later
+tags: lib/builtin/export lib/builtin/import core/modules/map
+Asked: how a library builds a sub-namespace (`lib.rx.digit`): (a) a file per namespace, imported and re-exported
+(`rx := sys.import("rx"); sys.export("rx")`; one reading: an exported binding whose value is a module stays a module,
+read through by paths); (b) an inline namespace literal (`rx := { digit := /\d/; repeat(x, min) := … }`; `{}` a third
+role, `_` privacy and sibling rules inside); (c) export into a namespace (`sys.export("digit", into := "rx")`). Match
+answers move under none. The manager's lean: (a) now, (b) and (c) parked with the trigger "the first library that wants
+a sub-namespace in one file", (b) the favourite. His words, verbatim: "namespace-construction: agree with lean but
+probably (b) later". Class: RULING (the lean: (a) now, stated as a piece; (b) and (c) parked); his preference for (b)
+when the trigger fires is a LEAN, recorded in the parked piece.
+
+### 2026-12-02 OWNER DISCUSSION — bare-name-conditions: his word "placement" (the group as labelled where it is set)
+tags: core/labels/paths/placed-part lib/builtin/pattern core/conditions/form
+His words, verbatim: "bare name-conditions. please provide a table of label contexts. when is it what using your
+leans. my read: a bare label is a placement now only in a condition left of :." and, after the manager's table (which
+used "placement" for the label's PATTERN put in place): "your understanding of "placement" is different than mine.
+placement to me is the group as labeled in the place it is set. your table reads it as the pattern". Class:
+DISCUSSION (vocabulary). The manager's reading: in his terms his read and the manager's table agree: left of `:` a bare
+label is the PLACEMENT (the group where it is set, its match); everywhere else a bare label is its PATTERN. Note for the
+next fold (a reading): the documents use "place"/"placed part" for putting a part's pattern in position
+(core/labels/paths/placed-part); his "placement" is the labelled group where it is set; the documents' wording should
+not use "placement" for the pattern sense.
+
+### 2026-12-02 MANAGER — review r151 (predfold1202h): dispositions ruled; reading (3) withdrawn; label-rhs-binding and clash-spread-names to ask
+tags: core/labels/paths/placed-part lib/builtin/pattern core/modules/default-set core/labels/paths
+Ruled (scratch r151_dispositions.md): F1 ASK label-rhs-binding (the written-out shorthand `[A = A]`, `B(A)` = `B([A = A])`
+by shorthand-is-callers, is by the letter both the clash and own-name recursion: ~9 printed lines contradicted; marked
+pending); F2/F4/F5/F6/F7 doc fixes; F3 mark + ASK clash-spread-names (names spread in by `{*}`: do they clash with a
+label?); F8 readings (a bare label nested in a placed group is its pattern, not a call; any label cycle or forward use is
+recursion, under construction); F9 doc + plan; F10: the manager's reading (3) of "bare labels are effectively subroutine
+calls" ("the placed copy sets no labels") is WITHDRAWN: it contradicts the ruled placed-part ("The labels inside a placed
+part come with it, behind its gate"); a bare label is the one-step path (a reading, told); F11/F12 plan.
+
+### 2026-12-02 OWNER RULING — bare-name-conditions: agree with the table
+tags: core/conditions/form lib/builtin/pattern core/labels/flow
+His words, verbatim: "bare name conditions: agree with your table. please provide an example that illustrates the
+difference between (x: ...) and ($x: ...)". Class: RULING, as the corrected table (his vocabulary): left of `:` a bare
+label is the PLACEMENT (the group where it is set; its text is tested), a binding-only name there an error, a name both
+the placement, the own name inside `[x = …]` its own placement (as the condition written outside); on the value side a
+label-only bare name is its PATTERN, a binding its value, both an error, the own name recursion (under construction).
+The example asked for: answered by the manager in the conversation (the next fold may print it).
+
+### 2026-12-02 MANAGER — `(x: …)` vs `($x: …)`: a told statement WITHDRAWN (`?:` is legal on `$h`)
+tags: core/conditions/form/value-left core/conditions/form/optional-edges core/conditions/defaults
+The manager told him, illustrating `(x: …)` vs `($x: …)` (run, python3 -I re by hand translation, `/(?<h>\d)?x/`): `(h ?:
+<5)` WHOLE `x` holds, `3x` holds, `7x` fails / SEARCHED `7x x 3x` `x`@1 / FIND-ALL `x 3x 7x` [`x`@0, `3x`@2, `x`@6];
+`(h: <5)` and `($h: <5)` WHOLE `x` fails, `3x` holds, `7x` fails / `3x`@5 / [`3x`@2]; and said "only the label form can
+tell unset from set, because `?:` is written on the placement". His words, verbatim: "or is it now allowed as its a
+pattern not a placement?" Class: QUESTION; the manager's answer: yes, it is allowed, and the told statement is
+WITHDRAWN: core/conditions/form/optional-edges (ruled 2026-12-01) makes `?:` legal on a computed value, its absent parts
+"any value of their domains", and a `$` read is a value (value-left), so `($h ?: <5)` answers as `(h ?: <5)` (the
+manager's reading of the ruled text; not run as a program). What stays the label's alone: a default (`h = v`, "a label
+form, the labelling `=`", ruled: core/conditions/defaults), paths into it (`x.d`), and the array `@h` behind it.
+
+### 2026-12-02 OWNER QUESTION (aside) — `?:` on a label that is always set
+tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnostics/warnings
+His words, verbatim: "aside: is it currently an error (or warning) if: [d = digit] .. (d?: 4) as the ? isn't needed".
+Class: QUESTION. The manager's answer from the documents: neither, today. `pcrec.default.unused` covers only "a default
+that can never be used: one beside `?:`, one on `$0`; `?:` on `$0`" (the warnings index); `$0` is the one label the
+documents call never absent. A label the pattern always sets (`[d = digit]`, no optional around it) is not covered, for
+`?:` or for a default. Proposed (to confirm, slug optional-on-always-set): the general form of that warning: `?:` or a
+default on a label the compiler proves always set (wherever it can decide, as the hole-edge warning) draws
+`pcrec.default.unused`; `$0` becomes its first case, not a special one. A warning, not an error: the program means the
+same with or without the `?`.
+
+### 2026-12-02 OWNER RULING — optional-on-always-set: yes
+tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnostics/warnings
+His words, verbatim: "optional on always set: yes". Class: RULING, as proposed in the entry before: `?:` or a default on
+a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`; `$0` is its first case.
+A warning, not an error.
+
+### 2026-12-02 OWNER RULING — label-rhs-binding: a label may not be SET to the name of a binding in scope
+tags: core/labels/paths/argument-default core/labels/paths lib/builtin/pattern core/modules/default-set core/labels/export
+Asked: in `[A = A]` (the written-out shorthand of shorthand-is-callers, `B(A)` = `B([A = A])`), is the inner `A` the
+binding or the label being defined (tonight's own-name recursion and the clash both claimed it; ~9 printed lines
+contradicted)? Options: (a) the binding wins in its own label's right-hand side (the lean); (b) recursion wins; (c) the
+clash wins. His words, verbatim: "label rhs binding: proposal: we just say you can't _set_ a label to the same name as a
+current binding. it would solve several problems. you can use a placed binding as a label but its not actually set as
+the label." Class: RULING (his answer to the asked question, a fourth option; he calls it a proposal). The rule: setting
+a label (`[A = …]`) whose name is a binding in scope is a compile error. The manager's readings (to test at the fold):
+(1) the binding-as-label shorthand stays (binding-as-label, ruled 2026-11-23, + shorthand-is-callers): `B(A)` read
+through `A.d` reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is
+dropped as its meaning and is now the compile error (17 `[A = A]` and 2 `[year = year]` printed in core.md); (2) his
+`[=A]` / `[=year]` (read `[A = A]` today) becomes "the placed binding under its own name", not a setting; (3) with no
+label ever named like a binding, the clash rule (bare-label-clash) has no case left inside a definition except names
+that enter scope from outside (`{*} := pcrec`): that is clash-spread-names, still to ask; (4) own-name recursion is
+unchanged where it can occur (no binding of the name).
+
+### 2026-12-02 OWNER RULING — clash-spread-names: keep it regular (spread names are bindings); strictness by options
+tags: core/modules/default-set core/modules/all-symbols lib/builtin/options lib/builtin/warn core/labels/paths
+Asked: under label-rhs-binding, do names spread in by `{*} := pcrec` (`range`, `count`, `left`, …) count as "a current
+binding", so `[range = …]` is an error and a name a later release adds breaks a program? The manager's lean: no (only
+written or named bindings count; a spread name loses to the label, with a warning). His words, verbatim:
+"clash-spread-names: in SQL there is "SELECT *" which against some random table is discouraged as bad engineering
+because the tables names can change and you don't know what that means to your statement. but we allow it because its
+handy in general test/ad hoc situations. i view {*} kind of like that. for examples and testing its a convenient
+shorthand. but good engineering means before you finalize, you convert to {sys, rx, range} := pcrec. i'd like to say we
+have a "use strict" type mode that would not allow such constructs. one could put pcrec.sys.options.on("strict") and it
+would error at {*}. so i say keep it regular but use options to control. you could also have an option to provide the
+functionality you want but then you'd have to do that before the {*}". Class: RULING: keep it regular: a spread name is
+a binding in scope like any other, so setting a label of its name is the compile error (against the manager's lean);
+`{*}` is the ad hoc / test convenience, finished code names its imports (`{sys, rx, range} := pcrec`); a strict mode
+refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder). IDEA (not ruled): an option, given before the
+`{*}`, under which spread names yield to labels. The manager's note, TO TELL: one-strictness-control (2026-12-01) dropped
+`options.strict` as "the same fact as `warn.error`"; the reading that fits both rulings: `{*}` draws a warning
+(off by default, so tests stay quiet), and strict is making it an error (`sys.warn.error(…)`), possibly under a named
+bundle "strict"; to confirm (strict-spelling).
+
+### 2026-12-02 OWNER RULING — strict-spelling: yes (strict = warnings made errors)
+tags: lib/builtin/warn lib/builtin/options core/modules/default-set
+His words, verbatim: "strict-spelling: yes." Class: RULING, as put to him: `{*}` draws a warning, off by default (tests
+and examples stay quiet); "strict" is making it an error with `sys.warn.error(…)`; "strict" may be a named bundle that
+turns a set of such warnings into errors; no strictness mechanism beside the warnings (one-strictness-control kept).

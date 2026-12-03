@@ -107,7 +107,7 @@ defined: native (a part of `enumerate`'s order)
   and its `.index`, and in a lift only through a function whose results compete (a reading).
 modes: n/a (no defined function on letters gives competing results; the order is the array's)
 
-### sys.import   [lib/builtin/import]   ruled 2026-11-19
+### sys.import   [lib/builtin/import]   ruled 2026-12-02
 `sys.import(names)` takes a constant set of names, an rx over file names; it may resolve to several files, and bound to one name its value is their combined map.
 needs: core/modules/map
 see: core/modules/conflicts lib/builtin/import/filter
@@ -120,6 +120,8 @@ defined: native (it reads library files at compile time)
   lib/builtin/options/restrictions) is a compile error naming the element, never a silent lift.
 - Imports are COMPILE TIME only (the artifact is self-contained), PINNED (`sha256 = …`), and resolved only from
   configured library directories, never an arbitrary path (a reading).
+- A member whose value is a module, a file the library imported and re-exported, stays a module: `lib.rx.digit`
+  reads through it (the reading inside namespace-construction (a), taken with it: lib/builtin/export).
 - A loaded library's definitions that cannot be formed are compile errors, used or not (core/operators/statements);
   checked on the whole library (his lean), while the level check above is on referenced elements only (a reading).
 modes: n/a (no matching involved)
@@ -133,10 +135,10 @@ defined: ?
   read it as `sys.import("file1"|"file2", <a filter over names>)`.
 - Not stated: whether it applies before the conflict check (so that it can remove a conflict).
 
-### sys.export   [lib/builtin/export]   ruled 2026-12-01
+### sys.export   [lib/builtin/export]   ruled 2026-12-02
 `sys.export(sel)` exports the names its selector `sel` selects (matched whole: the manager's reading), less every name beginning with `_`; `sys.export(everything)` exports every other name.
 needs: core/modules/map core/labels/export
-see: core/modules/export lib/builtin/options/names
+see: core/modules/export lib/builtin/options/names parked/ideas/namespace-in-file
 module: pcrec.sys
 defined: native (a compile-time effect on the file's names)
 - Ruled: an explicit call; `sys.export(everything)` (under `{*} := pcrec`) gives every name; a `_` name is removed
@@ -152,6 +154,10 @@ defined: native (a compile-time effect on the file's names)
   alone, the worked example (the manager's reading):
   `row := …` `field := …` `jsonl := …` then `sys.export("jsonl")`: an importer reaches `jsonl` and no helper.
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
+- Ruled (namespace-construction (a)): a sub-namespace is a file of its own, imported and re-exported,
+  `rx := sys.import("rx"); sys.export("rx")`; an exported binding whose value is a module stays a module and paths
+  read through it (`lib.rx.digit`; the reading inside (a), taken with it). An inline namespace literal and
+  export into a namespace are parked (parked/ideas/namespace-in-file).
 modes: n/a (a selection over the file's names; no matching involved)
 
 ### return   [lib/builtin/return]   ruled 2026-12-01
@@ -167,8 +173,8 @@ defined: native (a compile-time effect: which pattern the program states)
   option chooses (main's).
 modes: n/a (an effect: it states the program's pattern, whose modes are that pattern's)
 
-### pattern   [lib/builtin/pattern]   ruled 2026-12-01
-`pattern(x)` is the static pattern of the group the label x names, inserted where it is used; it reads no match, so it is a compile-time value.
+### pattern   [lib/builtin/pattern]   ruled 2026-12-02
+`pattern(x)` is the static pattern of the group the label x names, inserted where it is used; a bare label in pattern position means it; it reads no match: a compile-time value.
 needs: core/values/reads core/holes/pattern
 module: pcrec
 defined: native (it reads a group's written pattern, which no expression of the language reaches)
@@ -179,10 +185,27 @@ defined: native (it reads a group's written pattern, which no expression of the 
   an inline flag in force where the group is written is its own and comes along (the line "Under another flag"),
   an explicit flag at the hole reaches its other edges (a reading; the line "No flag at the group"); a group that refers outside itself (a backreference, a call) is the error "not self-contained".
 - For a part label `[x = A]` (no group in rx text) the pattern is A's (a reading).
+- Ruled (bare-label-pattern): in pattern position a bare name that is a label written in the definition (a part label or a named group; the manager's reading of the ruled words), with no binding of
+  that name in scope, is `pattern(x)`; the same text is `$x` (core/values/reads); on the value side of `:` the same (ruled, bare-name-conditions: core/conditions/form). The lines "A bare label", "The
+  same text".
+- Ruled (bare-label-clash): a bare name that is both a label written in the definition (a part label or a named group; the manager's reading of the ruled words) and a binding in scope is a compile
+  error naming `pattern(x)` or a rename (core/diagnostics/errors). A label SET to the name of a binding in scope (`[A = A]`) is a compile error before any clash (ruled, label-rhs-binding: core/labels/paths/argument-default), so the clash keeps only names entering scope from outside the definition, and own-name recursion is unchanged where no binding of the name exists (the manager's readings).
+- A bare label shares three things with PCRE's subroutine call `(?&x)`: it places the pattern, not the text; the flags in force where the group is written come along; a `::` inside it stays inside it (core/patterns/no-go-back). Unlike PCRE's call, an explicit flag in force where it is used reaches it (the line "No flag at the group"), and two groups of one name give the union of their patterns, where PCRE's call takes the first group (the manager's reading; PCRE's runs: the details entry).
+- The labels inside the placed copy come with it, behind its gate, nameless until labelled: a bare label is the one-step path, so core/labels/paths/placed-part applies (the manager's reading). A read never passes that gate and a direct setting beside it is read (core/labels/rule/gate-beside-optional), so a bare `d` reads the group's own setting (the lines "Labels inside a placed copy", "A label read beside the copy"); to read the copy's, label it, `[y = x]` and `y.d` (a reading, not run).
+- A bare label nested in a group that is itself placed (`[d = /\d/] .. [r = d .. "-" .. d] .. r`) is resolved statically, its pattern written in, never a call, so `r` stays self-contained; a cycle of labels (`[x = "a" .. y?] .. [y = "b" .. x?]`) and a bare label used before its group are recursion, "recursion: under construction", never illegal (the manager's readings).
+- Ruled, UNDER CONSTRUCTION (own-name recursion): inside `[x = …x…]` the inner bare `x` is x itself, recursively
+  (PCRE's `(?<x>…(?&x)…)`); for now the diagnostic "recursion: under construction", never "illegal"
+  (core/diagnostics/under-construction). The clash rule applies unchanged: a binding x in scope as well is the
+  compile error. The line "Own name, the meaning to come". Its edges, for when it is built (PCRE's runs: the details entry): inside a lookbehind PCRE refuses it at compile time (`(?<x>a(?<=(?&x))?b)`, the lookbehind not limited); left recursion (`(?<x>(?&x)a|b)`) is PCRE's run-time error "nested recursion at the same subject position", for which the modes have no error channel; a binding naming itself (`A := "a" .. A? .. "b"`) is not stated (binding-own-name, to ask when recursion's meaning is built).
 - It stands out of the first build (the draft's reading).
 WHOLE `12,345` HOLDS, `12,` FAILS / SEARCHED `a1,2` `1,2`@1 / FIND-ALL `1,22 3,4` [`1,22`@0, `3,4`@5] (`/(?<x>\d+),${pattern(x)}/` is `(?<x>\d+),(?:\d+)`)
 No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12] (`/(?<x>ab),(?i)${pattern(x)}/` is `(?<x>ab),(?i:ab)`)
 Under another flag: WHOLE `ab,AB` HOLDS, `AB,ab` HOLDS, `ab,ac` FAILS / SEARCHED `x ab,AB` `ab,AB`@2 / FIND-ALL `ab,AB AB,Ab` [`ab,AB`@0, `AB,Ab`@6] (`/(?i)(?<x>ab),(?-i)${pattern(x)}/`)
+A bare label: WHOLE `12,345` HOLDS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `12,345`@2 / FIND-ALL `1,2 3,3 45,6` [`1,2`@0, `3,3`@4, `45,6`@8] (`[x = /\d+/] .. "," .. x` is `(?<x>\d+),(?:\d+)`)
+The same text: WHOLE `12,345` FAILS, `12,12` HOLDS / SEARCHED `a 12,345 7,7` `7,7`@9 / FIND-ALL `1,2 3,3 45,6` [`3,3`@4] (`[x = /\d+/] .. "," .. $x` is `(?<x>\d+),\k<x>`)
+Labels inside a placed copy: WHOLE `12,345` HOLDS (d = `2`) / SEARCHED `x12,345` `12,345`@1 (d = `2`) / FIND-ALL `12,345 7,8` [`12,345`@0, `7,8`@7] (`/(?<x>(?<d>\d)+),/ .. x` is `(?<x>(?<d>\d)+),(?&x)`: d is the group's setting, never the copy's `5`)
+A label read beside the copy: WHOLE `37` HOLDS, `73` FAILS / SEARCHED `73 37` `37`@3 / FIND-ALL `37 73 41` [`37`@0, `41`@6] (`[x = /(?<d>\d)/] .. x & (d: <5)`: the bare `d` reads the group's setting, the copy's sits behind its gate; PCRE's `(?<x>(?<d>\d))(?&x)` sets d the same)
+Own name, the meaning to come (under construction): WHOLE `aabb` HOLDS, `aab` FAILS / SEARCHED `xaaabbb` `aaabbb`@1 / FIND-ALL `ab aabb aab` [`ab`@0, `aabb`@3, `ab`@9] (`[x = "a" .. x? .. "b"]` is `(?<x>a(?&x)?b)`; today the diagnostic "recursion: under construction")
 
 ### sys.eval   [lib/builtin/eval]   under-construction 2026-11-19
 `sys.eval(…)`, an rx built at match time from a text, is an idea on record: an opaque filter, effectively a callout, usable only under the switch `sys.options.on("eval")`.
@@ -214,6 +237,7 @@ defined: native (a compile-time effect on the compiler's diagnostics)
   control whose selected warnings never fire draws `pcrec.warn.unused` (core/diagnostics/warnings; the manager's reading).
 - Errors cannot be switched off. Its reach (the rest of the file), a per-binding form and a whole-build compiler
   option are readings.
+- Ruled (clash-spread-names): a strict mode refuses `{*}` (his spelling `sys.options.on("strict")`, a placeholder); ruled (strict-spelling): `{*}` draws `pcrec.names.spread`, off by default, and strict is `sys.warn.error(…)` on it (one-strictness-control kept); "strict" as a named bundle turning a set of such warnings into errors is his direction, its membership not ruled (core/modules/default-set).
 - A compile-time effect: a call standing alone as a statement (core/operators/statements).
 modes: n/a (a compile-time effect; no matching involved)
 
@@ -537,8 +561,8 @@ defined: language
 - The per-call hit name is the label on the call (`[a = occurrences(…)]`, read `a.hit`); the call takes no name argument. Called twice in one definition, a plain read through the macro's name reads the last call written before it (binding-prefix, last-placement); to read another, label the call (`a.hit`, `b.hit`), and the ambiguity error's message says "label each call"; a group question through the name reads every call's settings, in order, joined by `..` or by `&` alike; only the index `@h[k]` across `&` is refused for now (core/labels/paths/call-prefix, core/labels/paths/binding-prefix; a reading for `&`).
 - A check of the whole text: `J & C & occurrences(M)` matched WHOLE, a parse J of the whole text, a check C on it, M's matches read through the hit list; no `fail` piece is needed. Its SEARCHED shape (each match of M reported as a match of the program) has no ruled spelling.
 WHOLE `1a2` HOLDS, `12` HOLDS, `1` FAILS / SEARCHED `x1y2` `x1y2`@0 / FIND-ALL `1 2 x 3` [`1 2 x 3`@0] (`occurrences(/\d+/, min := 2)`)
-Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[hits = occurrences(/\d+/)] & (hits.hit: <5)`)
-Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[hits = occurrences(/\d+/)] & !some(@hits.hit, >= 5)`)
+Plain read, the last hit: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` FAILS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0] (`[found = occurrences(/\d+/)] & (found.hit: <5)`)
+Every hit, a group question: WHOLE `a1b3` HOLDS, `a9b3` HOLDS, `a3b9` HOLDS, `a1b22` HOLDS, `ab` HOLDS / SEARCHED `x9 3` `x9 3`@0 / FIND-ALL `a9b3 c7` [`a9b3 c7`@0, ``@7] (`[found = occurrences(/\d+/)] & !some(@found.hit, >= 5)`)
 The argument's group, through the hit: WHOLE `a1b3` HOLDS, `a3b1` HOLDS, `ab` FAILS / SEARCHED `x1 3` `x1 3`@0 / FIND-ALL `a3 b1 3` [`a3 b1 3`@0] (`occurrences(/(?<n>\d+)/) & (occurrences.hit.n: "3")`)
 The argument's group, `hit` skipped: modes: a compile error (`occurrences(/(?<n>\d+)/) & (occurrences.n: "3")`: `occurrences.n`: an `n` sits behind a gate, which is never skipped: `hit`, the group exactly around the hole, is the label on that use (group-over-hole) and the list under it opens one step (list-over-label): write `occurrences.hit.n`, the line "The argument's group, through the hit")
 
