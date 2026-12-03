@@ -15431,3 +15431,20 @@ tags: core/conditions/form/optional-entry core/conditions/defaults core/diagnost
 His words, verbatim: "optional on always set: yes". Class: RULING, as proposed in the entry before: `?:` or a default on
 a label the compiler proves always set (wherever it can decide) draws `pcrec.default.unused`; `$0` is its first case.
 A warning, not an error.
+
+### 2026-12-02 OWNER RULING — label-rhs-binding: a label may not be SET to the name of a binding in scope
+tags: core/labels/paths/argument-default core/labels/paths lib/builtin/pattern core/modules/default-set core/labels/export
+Asked: in `[A = A]` (the written-out shorthand of shorthand-is-callers, `B(A)` = `B([A = A])`), is the inner `A` the
+binding or the label being defined (tonight's own-name recursion and the clash both claimed it; ~9 printed lines
+contradicted)? Options: (a) the binding wins in its own label's right-hand side (the lean); (b) recursion wins; (c) the
+clash wins. His words, verbatim: "label rhs binding: proposal: we just say you can't _set_ a label to the same name as a
+current binding. it would solve several problems. you can use a placed binding as a label but its not actually set as
+the label." Class: RULING (his answer to the asked question, a fourth option; he calls it a proposal). The rule: setting
+a label (`[A = …]`) whose name is a binding in scope is a compile error. The manager's readings (to test at the fold):
+(1) the binding-as-label shorthand stays (ruled 2026-11-2x, binding-as-label + shorthand-is-callers): `B(A)` read
+through `A.d` reads through the PLACED BINDING under its own name, with no label set; the written-out `B([A = A])` is
+dropped as its meaning and is now the compile error (17 `[A = A]` and 2 `[year = year]` printed in core.md); (2) his
+`[=A]` / `[=year]` (read `[A = A]` today) becomes "the placed binding under its own name", not a setting; (3) with no
+label ever named like a binding, the clash rule (bare-label-clash) has no case left inside a definition except names
+that enter scope from outside (`{*} := pcrec`): that is clash-spread-names, still to ask; (4) own-name recursion is
+unchanged where it can occur (no binding of the name).
