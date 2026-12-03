@@ -1,0 +1,331 @@
+== SUCC157
+   predfold1203b_model: rc 1; last line: predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)
+PASS SUCC157: predfold1203b_model: 4 FAIL lines, each declared by its text with a reason; last "predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)"; tracked tree unchanged by the run
+== CITES157
+PASS CITES157: range after BNOG = [MGR157] (END pinned; later entries at this run: none); MGR157 cited in the history of all 5 tags of its tags: line (core/operators/bindings core/operators/bindings/label-variables lib/builtin/pattern core/diagnostics/errors core/modules/default-set); no owner words in it
+== RETIRE157
+PASS RETIRE157: old words and synonyms (13) in the base files: 0 (no CONTRARY sentence); details readings/rulings items carrying them: 11, each marked by a bracket naming no-shadowing (11)
+== BASE157
+PASS BASE157: 25 restated sentences present in their pieces (pinned 25)
+== READINGS157
+PASS READINGS157: 17 readings, each its verdict and ground present (pinned 17); 18 SUPPORTED grounds in the two touched entries, none the grid
+== NAMEGRID157
+   [x = …]                                  | set once                                         | pattern position | L   | lib/builtin/pattern: "in pattern position a bare name that is a label …" | arm A: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?<x>…)                                  | set once                                         | pattern position | L   | lib/builtin/pattern: "in pattern position a bare name that is a label …" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?<:x>…)                                 | set once                                         | pattern position | L   | lib/builtin/pattern: "in pattern position a bare name that is a label …" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?P<x>…)                                 | set once                                         | pattern position | L   | lib/builtin/pattern: "in pattern position a bare name that is a label …" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?'x'…)                                  | set once                                         | pattern position | L   | lib/builtin/pattern: "in pattern position a bare name that is a label …" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   [x = …] twice                            | set twice                                        | pattern position | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | arm A: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?<x>…) twice                            | set twice                                        | pattern position | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?<:x>…) twice                           | set twice                                        | pattern position | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?P<x>…) twice                           | set twice                                        | pattern position | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?'x'…) twice                            | set twice                                        | pattern position | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   [x = …]                                  | set once                                         | left of `:`      | L   | core/conditions/form: "Ruled (bare-name-conditions), his table: left of…" | arm A: HOLDS / FAILS / `3x`@4 / [`3x`@0, `4x`@6]
+   (?<x>…)                                  | set once                                         | left of `:`      | L   | core/conditions/form: "Ruled (bare-name-conditions), his table: left of…" | arm B: HOLDS / FAILS / `3x`@4 / [`3x`@0, `4x`@6]
+   (?<:x>…)                                 | set once                                         | left of `:`      | L   | core/conditions/form: "Ruled (bare-name-conditions), his table: left of…" | arm B: HOLDS / FAILS / `3x`@4 / [`3x`@0, `4x`@6]
+   (?P<x>…)                                 | set once                                         | left of `:`      | L   | core/conditions/form: "Ruled (bare-name-conditions), his table: left of…" | arm B: HOLDS / FAILS / `3x`@4 / [`3x`@0, `4x`@6]
+   (?'x'…)                                  | set once                                         | left of `:`      | L   | core/conditions/form: "Ruled (bare-name-conditions), his table: left of…" | arm B: HOLDS / FAILS / `3x`@4 / [`3x`@0, `4x`@6]
+   [x = …] twice                            | set twice                                        | left of `:`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | arm A: HOLDS / FAILS / `7,3`@4 / [`7,3`@0, `1,2`@8]
+   (?<x>…) twice                            | set twice                                        | left of `:`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?<:x>…) twice                           | set twice                                        | left of `:`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `7,3`@4 / [`7,3`@0, `1,2`@8]
+   (?P<x>…) twice                           | set twice                                        | left of `:`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?'x'…) twice                            | set twice                                        | left of `:`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   [x = …]                                  | set once                                         | value side       | L   | core/conditions/form: "On the value side a bare name only a label is it…" | arm A: HOLDS / HOLDS / FAILS / `75`@3 / [`75`@0, `66`@6, `95`@9]
+   (?<x>…)                                  | set once                                         | value side       | L   | core/conditions/form: "On the value side a bare name only a label is it…" | arm B: HOLDS / HOLDS / FAILS / `75`@3 / [`75`@0, `66`@6, `95`@9]
+   (?<:x>…)                                 | set once                                         | value side       | L   | core/conditions/form: "On the value side a bare name only a label is it…" | arm B: HOLDS / HOLDS / FAILS / `75`@3 / [`75`@0, `66`@6, `95`@9]
+   (?P<x>…)                                 | set once                                         | value side       | L   | core/conditions/form: "On the value side a bare name only a label is it…" | arm B: HOLDS / HOLDS / FAILS / `75`@3 / [`75`@0, `66`@6, `95`@9]
+   (?'x'…)                                  | set once                                         | value side       | L   | core/conditions/form: "On the value side a bare name only a label is it…" | arm B: HOLDS / HOLDS / FAILS / `75`@3 / [`75`@0, `66`@6, `95`@9]
+   [x = …] twice                            | set twice                                        | value side       | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | arm A: HOLDS / FAILS / `6;5,5`@6 / [`7;8,9`@0]
+   (?<x>…) twice                            | set twice                                        | value side       | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?<:x>…) twice                           | set twice                                        | value side       | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `6;5,5`@6 / [`7;8,9`@0]
+   (?P<x>…) twice                           | set twice                                        | value side       | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?'x'…) twice                            | set twice                                        | value side       | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   [x = …]                                  | set once                                         | hole `${x}`      | L   | lib/builtin/pattern: "Ruled (bare-name-in-hole): inside a pattern-posi…" | arm A: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?<x>…)                                  | set once                                         | hole `${x}`      | L   | lib/builtin/pattern: "Ruled (bare-name-in-hole): inside a pattern-posi…" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?<:x>…)                                 | set once                                         | hole `${x}`      | L   | lib/builtin/pattern: "Ruled (bare-name-in-hole): inside a pattern-posi…" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?P<x>…)                                 | set once                                         | hole `${x}`      | L   | lib/builtin/pattern: "Ruled (bare-name-in-hole): inside a pattern-posi…" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   (?'x'…)                                  | set once                                         | hole `${x}`      | L   | lib/builtin/pattern: "Ruled (bare-name-in-hole): inside a pattern-posi…" | arm B: HOLDS / HOLDS / `12,345`@2 / [`1,2`@0, `3,3`@4, `45,6`@8]
+   [x = …] twice                            | set twice                                        | hole `${x}`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | arm A: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?<x>…) twice                            | set twice                                        | hole `${x}`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?<:x>…) twice                           | set twice                                        | hole `${x}`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?P<x>…) twice                           | set twice                                        | hole `${x}`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   (?'x'…) twice                            | set twice                                        | hole `${x}`      | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm B: HOLDS / FAILS / `1,2;3`@2 / [`1,2;3`@0, `6,7;8`@12]
+   [x = …]                                  | set once                                         | `$x`             | L   | lib/builtin/pattern: "the same text is `$x` (core/values/reads)…" | arm A: FAILS / HOLDS / `7,7`@9 / [`3,3`@4]
+   (?<x>…)                                  | set once                                         | `$x`             | L   | lib/builtin/pattern: "the same text is `$x` (core/values/reads)…" | arm B: FAILS / HOLDS / `7,7`@9 / [`3,3`@4]
+   (?<:x>…)                                 | set once                                         | `$x`             | L   | lib/builtin/pattern: "the same text is `$x` (core/values/reads)…" | arm A only
+   (?P<x>…)                                 | set once                                         | `$x`             | L   | lib/builtin/pattern: "the same text is `$x` (core/values/reads)…" | arm B: FAILS / HOLDS / `7,7`@9 / [`3,3`@4]
+   (?'x'…)                                  | set once                                         | `$x`             | L   | lib/builtin/pattern: "the same text is `$x` (core/values/reads)…" | arm B: FAILS / HOLDS / `7,7`@9 / [`3,3`@4]
+   [x = …] twice                            | set twice                                        | `$x`             | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | arm A: HOLDS / FAILS / `3,4;4`@8 / [`1,2;2`@0]
+   (?<x>…) twice                            | set twice                                        | `$x`             | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?<:x>…) twice                           | set twice                                        | `$x`             | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?P<x>…) twice                           | set twice                                        | `$x`             | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   (?'x'…) twice                            | set twice                                        | `$x`             | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" | arm A only
+   `B(->x, ->x)`                            | one label set twice by a call                    | left of `:`      | L   | core/operators/bindings/label-variables L: "Two symbols sent one name set one label twice: n…" | RUN HOLDS / FAILS / FAILS / `3,5`@4 / [`3,5`@0, `4,5`@8]
+   [year = …]                               | inside `year := …`                               | pattern position | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   [year = …]                               | inside `year := …`                               | left of `:`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   [year = …]                               | inside `year := …`                               | value side       | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   [year = …]                               | inside `year := …`                               | hole `${x}`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   [year = …]                               | inside `year := …`                               | `$x`             | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<year>…)                               | inside `year := …`                               | pattern position | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<year>…)                               | inside `year := …`                               | left of `:`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<year>…)                               | inside `year := …`                               | value side       | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<year>…)                               | inside `year := …`                               | hole `${x}`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<year>…)                               | inside `year := …`                               | `$x`             | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<:year>…)                              | inside `year := …`                               | pattern position | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<:year>…)                              | inside `year := …`                               | left of `:`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<:year>…)                              | inside `year := …`                               | value side       | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<:year>…)                              | inside `year := …`                               | hole `${x}`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?<:year>…)                              | inside `year := …`                               | `$x`             | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?P<year>…)                              | inside `year := …`                               | pattern position | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?P<year>…)                              | inside `year := …`                               | left of `:`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?P<year>…)                              | inside `year := …`                               | value side       | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?P<year>…)                              | inside `year := …`                               | hole `${x}`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?P<year>…)                              | inside `year := …`                               | `$x`             | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?'year'…)                               | inside `year := …`                               | pattern position | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?'year'…)                               | inside `year := …`                               | left of `:`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?'year'…)                               | inside `year := …`                               | value side       | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?'year'…)                               | inside `year := …`                               | hole `${x}`      | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   (?'year'…)                               | inside `year := …`                               | `$x`             | E   | lib/builtin/pattern E: "A binding naming its own group (`year := /(?<yea…" | compile error at the setting
+   a binding `n := …`                       | a: a program binding n, on a line before         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings E: "O | 
+   a binding `n := …`                       | b: a program binding n, on a line after          | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings E: "O | 
+   a binding `n := …`                       | c: a macro's name n                              | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a binding `n := …`                       | d: a `{*} := pcrec` name                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a binding `n := …`                       | e: a named-import name n                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" + core/operators/bindings E: " | 
+   a binding `n := …`                       | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" + core/operators/bindings E: "in any scope a binding,  | 
+   a binding `n := …`                       | g: an enclosing parameter n                      | -                | n/a | - | a program binding is never inside a parameter's scope
+   a binding `n := …`                       | h: the same label n (one path) set again         | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a binding `n := …`                       | i: a label of last name n at another path, same  | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a binding `n := …`                       | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a binding `n := …`                       | k1: a label of its own name set in its own body  | -                | E   | core/operators/bindings E: "A binding's own name is in scope in its body (co…" + lib/builtin/pattern E: "A bin | 
+   a binding `n := …`                       | k2: its own name used in its own body            | -                | U   | lib/builtin/pattern U: "what a use of the name there means is binding-ow…" | 
+   a binding `n := …`                       | l: a binding n in a sibling hole                 | -                | n/a | - | a program binding is not inside a hole
+   a binding `n := …`                       | m: an enclosing hole binding n                   | -                | n/a | - | a program binding is not inside a hole
+   a macro name `n(p) := …`                 | a: a program binding n, on a line before         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a macro name `n(p) := …`                 | b: a program binding n, on a line after          | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/statements S:  | 
+   a macro name `n(p) := …`                 | c: a macro's name n                              | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings/call- | 
+   a macro name `n(p) := …`                 | d: a `{*} := pcrec` name                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a macro name `n(p) := …`                 | e: a named-import name n                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a macro name `n(p) := …`                 | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" + core/operators/bindings E: "in any scope a binding,  | 
+   a macro name `n(p) := …`                 | g: an enclosing parameter n                      | -                | n/a | - | a head is written at program level
+   a macro name `n(p) := …`                 | h: the same label n (one path) set again         | -                | n/a | - | a head is written at program level, where no label is set
+   a macro name `n(p) := …`                 | i: a label of last name n at another path, same  | -                | n/a | - | a head is written at program level, where no label is set
+   a macro name `n(p) := …`                 | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a macro name `n(p) := …`                 | k1: a label of its own name set in its own body  | -                | E   | core/operators/bindings E: "A binding's own name is in scope in its body (co…" | 
+   a macro name `n(p) := …`                 | k2: its own name used in its own body            | -                | U   | lib/builtin/pattern U: "what a use of the name there means is binding-ow…" | 
+   a macro name `n(p) := …`                 | l: a binding n in a sibling hole                 | -                | n/a | - | a head is not inside a hole
+   a macro name `n(p) := …`                 | m: an enclosing hole binding n                   | -                | n/a | - | a head is not inside a hole
+   an unmarked parameter `f(n)` (a default  | a: a program binding n, on a line before         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings E: "A | 
+   an unmarked parameter `f(n)` (a default  | b: a program binding n, on a line after          | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/statements S:  | 
+   an unmarked parameter `f(n)` (a default  | c: a macro's name n                              | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   an unmarked parameter `f(n)` (a default  | d: a `{*} := pcrec` name                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   an unmarked parameter `f(n)` (a default  | e: a named-import name n                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   an unmarked parameter `f(n)` (a default  | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" + core/operators/bindings E: "in any scope a binding,  | 
+   an unmarked parameter `f(n)` (a default  | g: an enclosing parameter n                      | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a parameter of a nes…" | 
+   an unmarked parameter `f(n)` (a default  | h: the same label n (one path) set again         | -                | n/a | - | no label is set where a head is written
+   an unmarked parameter `f(n)` (a default  | i: a label of last name n at another path, same  | -                | n/a | - | no label is set where a head is written
+   an unmarked parameter `f(n)` (a default  | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   an unmarked parameter `f(n)` (a default  | k1: a label of its own name set in its own body  | -                | E   | core/operators/bindings/label-needs-mark E: "A body that writes a label under the name of a p…" | 
+   an unmarked parameter `f(n)` (a default  | k2: its own name used in its own body            | -                | n/a | - | a parameter used in its body is its ordinary use
+   an unmarked parameter `f(n)` (a default  | l: a binding n in a sibling hole                 | -                | n/a | - | a head is not inside a hole
+   an unmarked parameter `f(n)` (a default  | m: an enclosing hole binding n                   | -                | n/a | - | a head is not inside a hole
+   a symbol `f(->n)`                        | a: a program binding n, on a line before         | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" + core/operator | 
+   a symbol `f(->n)`                        | b: a program binding n, on a line after          | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" + core/operator | 
+   a symbol `f(->n)`                        | c: a macro's name n                              | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" | 
+   a symbol `f(->n)`                        | d: a `{*} := pcrec` name                         | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" | 
+   a symbol `f(->n)`                        | e: a named-import name n                         | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" | 
+   a symbol `f(->n)`                        | f: `pcrec`                                       | -                | E   | core/operators/bindings/label-variables E: "A symbol is a parameter: `->a` may not reuse a n…" + core/modules/ | 
+   a symbol `f(->n)`                        | g: an enclosing parameter n                      | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a parameter of a nes…" | 
+   a symbol `f(->n)`                        | h: the same label n (one path) set again         | -                | n/a | - | no label is set where a head is written
+   a symbol `f(->n)`                        | i: a label of last name n at another path, same  | -                | n/a | - | no label is set where a head is written
+   a symbol `f(->n)`                        | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a symbol `f(->n)`                        | k1: a label of its own name set in its own body  | -                | L   | core/operators/bindings L: "nor is a symbol's own setting in its body, a sym…" + core/operators/bindings/label | 
+   a symbol `f(->n)`                        | k2: its own name used in its own body            | -                | n/a | - | a symbol read in its body is its ordinary use
+   a symbol `f(->n)`                        | l: a binding n in a sibling hole                 | -                | n/a | - | a head is not inside a hole
+   a symbol `f(->n)`                        | m: an enclosing hole binding n                   | -                | n/a | - | a head is not inside a hole
+   a reference `f(<-n)`                     | a: a program binding n, on a line before         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a reference `f(<-n)`                     | b: a program binding n, on a line after          | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/statements S:  | 
+   a reference `f(<-n)`                     | c: a macro's name n                              | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a reference `f(<-n)`                     | d: a `{*} := pcrec` name                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a reference `f(<-n)`                     | e: a named-import name n                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a reference `f(<-n)`                     | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" + core/operators/bindings E: "in any scope a binding,  | 
+   a reference `f(<-n)`                     | g: an enclosing parameter n                      | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a parameter of a nes…" | 
+   a reference `f(<-n)`                     | h: the same label n (one path) set again         | -                | n/a | - | no label is set where a head is written
+   a reference `f(<-n)`                     | i: a label of last name n at another path, same  | -                | n/a | - | no label is set where a head is written
+   a reference `f(<-n)`                     | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a reference `f(<-n)`                     | k1: a label of its own name set in its own body  | -                | E   | core/operators/bindings/reference E: "A body that places or sets the reference is a co…" | 
+   a reference `f(<-n)`                     | k2: its own name used in its own body            | -                | n/a | - | a reference read in its body is its ordinary use
+   a reference `f(<-n)`                     | l: a binding n in a sibling hole                 | -                | n/a | - | a head is not inside a hole
+   a reference `f(<-n)`                     | m: an enclosing hole binding n                   | -                | n/a | - | a head is not inside a hole
+   a hole's own binding `${ n := … }`       | a: a program binding n, on a line before         | -                | E   | core/operators/statements S: "a hole's own binding is in scope inside its hole…" + core/operators/bindings E:  | 
+   a hole's own binding `${ n := … }`       | b: a program binding n, on a line after          | -                | E   | core/operators/statements S: "a hole's own binding is in scope inside its hole…" + core/operators/bindings E:  | 
+   a hole's own binding `${ n := … }`       | c: a macro's name n                              | -                | E   | core/operators/statements S: "a hole's own binding is in scope inside its hole…" + core/operators/bindings E:  | 
+   a hole's own binding `${ n := … }`       | d: a `{*} := pcrec` name                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a hole's own binding `${ n := … }`       | e: a named-import name n                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a hole's own binding `${ n := … }`       | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" + core/operators/bindings E: "in any scope a binding,  | 
+   a hole's own binding `${ n := … }`       | g: an enclosing parameter n                      | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a hole's own binding `${ n := … }`       | h: the same label n (one path) set again         | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a hole's own binding `${ n := … }`       | i: a label of last name n at another path, same  | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a hole's own binding `${ n := … }`       | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a hole's own binding `${ n := … }`       | k1: a label of its own name set in its own body  | -                | E   | core/operators/bindings E: "A binding's own name is in scope in its body (co…" | 
+   a hole's own binding `${ n := … }`       | k2: its own name used in its own body            | -                | U   | lib/builtin/pattern U: "what a use of the name there means is binding-ow…" | 
+   a hole's own binding `${ n := … }`       | l: a binding n in a sibling hole                 | -                | L   | core/operators/statements L: "a hole's own binding is in scope inside its hole…" | 
+   a hole's own binding `${ n := … }`       | m: an enclosing hole binding n                   | -                | E   | core/operators/statements S: "a hole's own binding is in scope inside its hole…" + core/operators/bindings E:  | 
+   a binding-list or named-import name `{n} | a: a program binding n, on a line before         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings E: "O | 
+   a binding-list or named-import name `{n} | b: a program binding n, on a line after          | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/statements S:  | 
+   a binding-list or named-import name `{n} | c: a macro's name n                              | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" | 
+   a binding-list or named-import name `{n} | d: a `{*} := pcrec` name                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a binding-list or named-import name `{n} | e: a named-import name n                         | -                | E   | core/operators/bindings E: "in any scope a binding, a parameter (`->a`, `<-r…" + core/operators/bindings E: "O | 
+   a binding-list or named-import name `{n} | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" | 
+   a binding-list or named-import name `{n} | g: an enclosing parameter n                      | -                | n/a | - | a binding list is a program statement
+   a binding-list or named-import name `{n} | h: the same label n (one path) set again         | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a binding-list or named-import name `{n} | i: a label of last name n at another path, same  | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a binding-list or named-import name `{n} | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a binding-list or named-import name `{n} | k1: a label of its own name set in its own body  | -                | n/a | - | a binding list has no body of its own
+   a binding-list or named-import name `{n} | k2: its own name used in its own body            | -                | n/a | - | a binding list has no body of its own
+   a binding-list or named-import name `{n} | l: a binding n in a sibling hole                 | -                | n/a | - | a binding list is a program statement
+   a binding-list or named-import name `{n} | m: an enclosing hole binding n                   | -                | n/a | - | a binding list is a program statement
+   a spread name (`{*} := X` brings n)      | a: a program binding n, on a line before         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a spread name (`{*} := X` brings n)      | b: a program binding n, on a line after          | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" + core/operators/statements S: | 
+   a spread name (`{*} := X` brings n)      | c: a macro's name n                              | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a spread name (`{*} := X` brings n)      | d: a `{*} := pcrec` name                         | -                | E   | core/modules/all-symbols E: "A name brought by two spreads (two `*`, a nested…" | 
+   a spread name (`{*} := X` brings n)      | e: a named-import name n                         | -                | E   | core/modules/default-set E: "A program's own binding or parameter named like …" | 
+   a spread name (`{*} := X` brings n)      | f: `pcrec`                                       | -                | E   | core/modules/default-set E: "`pcrec` alike, a reading…" | 
+   a spread name (`{*} := X` brings n)      | g: an enclosing parameter n                      | -                | n/a | - | a spread line is a program statement
+   a spread name (`{*} := X` brings n)      | h: the same label n (one path) set again         | -                | E   | core/modules/default-set E: "a name spread in by `{*}` is a binding in scope …" | 
+   a spread name (`{*} := X` brings n)      | i: a label of last name n at another path, same  | -                | E   | core/modules/default-set E: "a name spread in by `{*}` is a binding in scope …" | 
+   a spread name (`{*} := X` brings n)      | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a spread name (`{*} := X` brings n)      | k1: a label of its own name set in its own body  | -                | n/a | - | a spread line has no body
+   a spread name (`{*} := X` brings n)      | k2: its own name used in its own body            | -                | n/a | - | a spread line has no body
+   a spread name (`{*} := X` brings n)      | l: a binding n in a sibling hole                 | -                | n/a | - | a spread line is a program statement
+   a spread name (`{*} := X` brings n)      | m: an enclosing hole binding n                   | -                | n/a | - | a spread line is a program statement
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | a: a program binding n, on a line before         | -                | E   | core/operators/statements E: "a label set to the name of a binding in scope is…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | b: a program binding n, on a line after          | -                | E   | core/operators/statements E: "a label set to the name of a binding in scope is…" + core/operators/statements S | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | c: a macro's name n                              | -                | E   | core/operators/statements E: "a label set to the name of a binding in scope is…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | d: a `{*} := pcrec` name                         | -                | E   | core/modules/default-set E: "a name spread in by `{*}` is a binding in scope …" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | e: a named-import name n                         | -                | E   | core/operators/statements E: "a label set to the name of a binding in scope is…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | f: `pcrec`                                       | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a label named `pcrec…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | g: an enclosing parameter n                      | -                | E   | core/operators/bindings/label-needs-mark E: "A body that writes a label under the name of a p…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | h: the same label n (one path) set again         | -                | L   | core/operators/bindings L: "One label set twice is no reuse (ruled, as asked…" + core/labels/flow S: "the last | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | i: a label of last name n at another path, same  | -                | U   | core/operators/bindings U: "Two labels of one last name under different pare…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | j: a callee's parameter n / a named argument `f( | -                | L   | core/operators/bindings L: "A callee's parameters and a named argument's nam…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | k1: a label of its own name set in its own body  | -                | n/a | - | a label set inside its own setting is column h
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | k2: its own name used in its own body            | -                | C   | lib/builtin/pattern C: "Ruled, UNDER CONSTRUCTION (own-name recursion)…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | l: a binding n in a sibling hole                 | -                | E   | core/operators/statements E: "and so is a binding made where a label of its na…" | 
+   a label `[n = …]`, `(?<n>…)`, `(?<:n>…)` | m: an enclosing hole binding n                   | -                | n/a | - | the label is the outer name of row f, column m is a hole binding's
+   the caller's `->n` at a call             | a: a program binding n, on a line before         | -                | E   | core/operators/bindings/label-variables E: "the caller's `->x` sets a label `x` in the calle…" + core/operator | 
+   the caller's `->n` at a call             | b: a program binding n, on a line after          | -                | E   | core/operators/bindings/label-variables E: "the caller's `->x` sets a label `x` in the calle…" + core/operator | 
+   the caller's `->n` at a call             | c: a macro's name n                              | -                | E   | core/operators/bindings/label-variables E: "the caller's `->x` sets a label `x` in the calle…" | 
+   the caller's `->n` at a call             | d: a `{*} := pcrec` name                         | -                | E   | core/operators/bindings/label-variables E: "the caller's `->x` sets a label `x` in the calle…" + core/modules/ | 
+   the caller's `->n` at a call             | e: a named-import name n                         | -                | E   | core/operators/bindings/label-variables E: "the caller's `->x` sets a label `x` in the calle…" | 
+   the caller's `->n` at a call             | f: `pcrec`                                       | -                | U   | core/operators/bindings U: "UNDECIDED (review r157 A11) a label named `pcrec…" | 
+   the caller's `->n` at a call             | g: an enclosing parameter n                      | -                | n/a | - | a call written at program level has no enclosing parameter
+   the caller's `->n` at a call             | h: the same label n (one path) set again         | -                | L   | core/operators/bindings/label-variables L: "Two symbols sent one name set one label twice: n…" | 
+   the caller's `->n` at a call             | i: a label of last name n at another path, same  | -                | U   | core/operators/bindings U: "Two labels of one last name under different pare…" | 
+   the caller's `->n` at a call             | j: a callee's parameter n / a named argument `f( | -                | n/a | - | the caller's name is the caller's
+   the caller's `->n` at a call             | k1: a label of its own name set in its own body  | -                | n/a | - | a call has no body
+   the caller's `->n` at a call             | k2: its own name used in its own body            | -                | n/a | - | a call has no body
+   the caller's `->n` at a call             | l: a binding n in a sibling hole                 | -                | n/a | - | a call is no hole binding
+   the caller's `->n` at a call             | m: an enclosing hole binding n                   | -                | n/a | - | a call is no hole binding
+   RUN param x a (renamed, legal): "The parameter renamed" HOLDS / FAILS / FAILS / `a-b:34`@6 / [`a-b:1`@0, `e-f:22`@12]
+   RUN label x j: "The caller's own label" A HOLDS / FAILS / `3`@2 / [`3`@0, `4`@4]
+   RUN symbol x k1 (A1): "Read by its body and by the caller" HOLDS / FAILS / FAILS / `3`@4 / [`3`@0, `3`@6]
+   RUN hole x l (constructed `/${ x := /a/ ; x }-${ x := /b/ ; x }/` as `(?:a)-(?:b)`): HOLDS / FAILS / `a-b`@2 / [`a-b`@0, `a-b`@8]
+   RUN label x i (UNDECIDED, label-paths): "A part label over an expression in an argument" (core/patterns/atomic) FAILS / HOLDS / FAILS / [`13`@3]
+   RUN label x i (UNDECIDED, label-paths): "A loop around an alternation, the array form" (core/labels/rule/one-path) HOLDS / HOLDS / `3x7`@3 / [`x73`@0, `3x7`@4, `x12`@8]
+   RUN label x i (UNDECIDED, label-paths): "Across `|`" (core/labels/export/flat-read-outside) HOLDS / HOLDS / FAILS / `a3`@3 / [`3`@0, `a4`@5]
+   RUN label x i (UNDECIDED, label-paths): "Across a sequence, the full path" (core/labels/export/flat-read-outside) HOLDS / FAILS / `7-3`@4 / [`7-3`@0, `1-2`@8]
+   RUN label x i (UNDECIDED, label-paths): "Through a part label inside the binding" (core/labels/export/flat-read-outside) HOLDS / FAILS / FAILS / `3`@1 / [`3`@0, `3`@3, `4`@5, `4`@8]
+   RUN label x i (UNDECIDED, label-paths): "One alternative labelled" (core/operators/precedence) FAILS / HOLDS / FAILS / [`13`@3]
+PASS NAMEGRID157: 216 cells (pinned): (A) 51 label cells RUN, (A2) 25 own-body cells, (B) 140 = 10 name kinds written x 14 outer names, tally {'E': 75, 'n/a': 41, 'L': 13, 'U': 10, 'C': 1}, every verdict of its keys' polarity, 30 keys each found in its piece with its sense word; 51 runs (arm A python3 -I re; arm B libpcre2 10.46 2025-08-27), each equal to its printed line or pinned run; no base sentence contrary to the ban
+== RENAME157
+PASS RENAME157: (i) 47 predfold1203b renames found among the base lines carrying `ymd` (46 as written, 1 extended), 0 new lines pinned, no other; 11 renamed answer lines RUN by the interpreter; (ii) 11 renames of this lane (renames.tsv), each a token rename (date->ymd, rx->x, text->t), equal to the renames found in the diff cut 05e78dac4..now
+== SWEEP157
+   core      786 core/labels/rule/equivalence-inside      one name bound twice                           `X` | (a) the error line
+   core     1228 core/labels/flow                         one name bound twice                           `d` | (a) the error line
+   core     1267 core/labels/export                       one name bound twice                           `p2` | (a) the error line
+   core     1481 core/labels/paths                        one name bound twice                           `X` | (a) the error line
+   core     1570 core/labels/paths/call-prefix            label over a {*} name                          `hits` | (b) prose about the error
+   core     1587 core/labels/paths/call-prefix            label over a {*} name                          `hits` | (a) the error line
+   core     1623 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core     1623 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core     1635 core/labels/paths/argument-default       label over a binding or macro of the unit      `A` | (a) the error line
+   core     1710 core/labels/paths/placed-part            binding over a {*} name                        `date` | (c) his quoted words
+   core     2552 core/holes/resolve                       macro name over a {*} name                     `any_case` | (c) his quoted words
+   core     2552 core/holes/resolve                       parameter over a {*} name                      `rx` | (c) his quoted words
+   core     3054 core/operators/bindings                  body sets a label of its own name              `year` | (b) prose about the error
+   core     3074 core/operators/bindings                  parameter over a binding or macro of the unit  `n` | (a) the error line
+   core     3165 core/operators/bindings/label-omitted    parameter over a binding or macro of the unit  `A` | (c) his quoted words
+   core     3545 core/modules/all-symbols                 binding over a {*} name                        `count` | (b) prose about the error
+   core     3545 core/modules/all-symbols                 label over a {*} name                          `range` | (b) prose about the error
+   core     3545 core/modules/all-symbols                 label over a {*} name                          `range` | (b) prose about the error
+   core     3592 core/modules/default-set                 binding over a {*} name                        `date` | (b) prose about the error
+   core     3592 core/modules/default-set                 binding over a {*} name                        `range` | (b) prose about the error
+   core     3597 core/modules/default-set                 label over a {*} name                          `range` | (b) prose about the error
+   core     3597 core/modules/default-set                 label over a {*} name                          `range` | (b) prose about the error
+   core     3603 core/modules/default-set                 binding over a {*} name                        `count` | (a) the error line
+   core     3740 core/diagnostics/errors                  body sets a label of its own name              `year` | (b) prose about the error
+   library   157 lib/builtin/export                       binding over a {*} name                        `rx` | (d) a provided name's own definition, pcrec's file
+   library   197 lib/builtin/pattern                      body sets a label of its own name              `year` | (b) prose about the error
+   library   212 lib/builtin/pattern                      body sets a label of its own name              `year` | (a) the error line
+   library   212 lib/builtin/pattern                      label over a binding or macro of the unit      `year` | (a) the error line
+   library   286 lib/builtin/options                      macro name over a {*} name                     `atomic` | (d) a provided name's own definition, pcrec's file
+   library   404 lib/modifiers/any-case                   macro name over a {*} name                     `any_case` | (d) a provided name's own definition, pcrec's file
+   library   408 lib/modifiers/any-case                   macro name over a {*} name                     `any_case` | (c) his quoted words
+   library   408 lib/modifiers/any-case                   parameter over a {*} name                      `rx` | (c) his quoted words
+   library   439 lib/modifiers/length                     macro name over a {*} name                     `length` | (d) a provided name's own definition, pcrec's file
+   library   476 lib/control/when                         macro name over a {*} name                     `when` | (d) a provided name's own definition, pcrec's file
+   library   481 lib/control/when                         macro name over a {*} name                     `when` | (c) his quoted words
+   library   539 lib/control/atomic                       macro name over a {*} name                     `atomic` | (d) a provided name's own definition, pcrec's file
+   library   563 lib/search/occurrences                   label over a {*} name                          `hits` | (b) prose about the error
+   library   578 lib/search/hits                          macro name over a {*} name                     `hits` | (d) a provided name's own definition, pcrec's file
+   library   714 lib/counting/some                        macro name over a {*} name                     `some` | (d) a provided name's own definition, pcrec's file
+   library   779 lib/counting/every                       macro name over a {*} name                     `every` | (d) a provided name's own definition, pcrec's file
+   parked    640 parked/ideas/namespace-in-file           binding over a {*} name                        `rx` | (d) a provided name's own definition, pcrec's file
+   parked    682 parked/ideas/spread-names-yield          label over a {*} name                          `range` | (b) prose about the error
+   parked    682 parked/ideas/spread-names-yield          label over a {*} name                          `range` | (b) prose about the error
+PASS SWEEP157: 1593 units scanned in the base files, 10 arms (binding over a {*} name; macro name over a {*} name; parameter over a {*} name; parameter over a binding or macro of the unit; hole binding over an outer name; hole binding over an enclosing hole binding; body sets a label of its own name; one name bound twice; label over a {*} name; label over a binding or macro of the unit); 49 first-level names read from default-set; 43 hits, each allowed ((a) the error line 10, (b) prose about the error 16, (c) his quoted words 7, (d) a provided name's own definition, pcrec's file 10)
+== NEGSWEEP157
+   core_details      909 core/labels/rule/gates                   label over a {*} name                          `date` | (e) read renamed by the dated item
+   core_details      909 core/labels/rule/gates                   label over a {*} name                          `date` | (e) read renamed by the dated item
+   core_details      913 core/labels/rule/gates                   parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details      957 core/labels/rule/one-path                parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1185 core/labels/rule/argument-place          parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1795 core/labels/export/named-list            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     1833 core/labels/paths                        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2001 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2002 core/labels/paths/call-prefix            parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2003 core/labels/paths/call-prefix            label over a {*} name                          `hits` | (e) read renamed by the dated item
+   core_details     2049 core/labels/paths/closed-argument        parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     2107 core/labels/paths/argument-default       label over a {*} name                          `count` | (f) a marked (retired) item
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `count` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `range` | (b) prose about the error
+   core_details     2108 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
+   core_details     2109 core/labels/paths/argument-default       label over a {*} name                          `hits` | (c) his quoted words
+   core_details     2111 core/labels/paths/argument-default       body sets a label of its own name              `x` | (b) prose about the error
+   core_details     2111 core/labels/paths/argument-default       body sets a label of its own name              `year` | (b) prose about the error
+   core_details     2247 core/labels/paths/placed-part            binding over a {*} name                        `date` | (c) his quoted words
+   core_details     2598 core/conditions/match-so-far             parameter over a {*} name                      `rx` | (e) read renamed by the dated item
+   core_details     3963 core/operators/bindings                  macro name over a {*} name                     `some` | (b) prose about the error
+   core_details     3963 core/operators/bindings                  macro name over a {*} name                     `atomic` | (b) prose about the error
+   core_details     3969 core/operators/bindings                  label over a {*} name                          `pcrec` | (b) prose about the error
+   core_details     4101 core/operators/bindings/label-omitted    parameter over a binding or macro of the unit  `A` | (c) his quoted words
+   core_details     4576 core/modules/default-set                 binding over a {*} name                        `date` | (b) prose about the error
+   core_details     4578 core/modules/default-set                 binding over a {*} name                        `date` | (f) a marked (retired) item
+   library_details   182 lib/builtin/export                       binding over a {*} name                        `rx` | (c) his quoted words
+   library_details   663 lib/control/when                         macro name over a {*} name                     `when` | (d) a provided name's own definition, pcrec's file
+   library_details   744 lib/control/atomic                       macro name over a {*} name                     `atomic` | (d) a provided name's own definition, pcrec's file
+   library_details   783 lib/search/occurrences                   label over a {*} name                          `hits` | (c) his quoted words
+   library_details   885 lib/search/contains                      macro name over a {*} name                     `contains` | (d) a provided name's own definition, pcrec's file
+   library_details  1256 lib/assert/assert                        binding over a {*} name                        `assert` | (c) his quoted words
+   library_details  1446 lib/structural/capture                   macro name over a {*} name                     `capture` | (d) a provided name's own definition, pcrec's file
+   library_details  1447 lib/structural/capture                   macro name over a {*} name                     `capture` | (d) a provided name's own definition, pcrec's file
+   library_details  1449 lib/structural/capture                   macro name over a {*} name                     `capture` | (d) a provided name's own definition, pcrec's file
+   parked_details   1552 parked/ideas/namespace-in-file           binding over a {*} name                        `rx` | (d) a provided name's own definition, pcrec's file
+PASS NEGSWEEP157: 2040 live units scanned in all six files (details: not history, rulings, rejected); 83 hits, each allowed ((a) the error line 10, (b) prose about the error 28, (c) his quoted words 14, (d) a provided name's own definition, pcrec's file 17, (e) read renamed by the dated item 12, (f) a marked (retired) item 2); the dated item's 8 tags equal the census
+== LINT157
+PASS LINT157: pred_doc_lint: checks passed 13367, failed 0
+predfix157_model: 10 checks, 0 failed
