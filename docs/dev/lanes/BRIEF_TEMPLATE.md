@@ -91,6 +91,8 @@ A field with nothing to say is written "none", never dropped.
     (and any the lane asks back) wants a reply EITHER WAY; never phrase a
     request as "reply only if ..." (Frank 2026-11-07).
 
+A FIX-UP lane's brief names WHO writes each ruled doc edit outside the lane's write set ("lane writes it" or "manager writes it at landing"); gfu1fix left register text for the manager while its own comment already cited the row as done (r145 G1, 2026-12-02).
+
 TRIAGE LANE (a red, a bug; still NO FIX) additionally reports (D203, 2026-11-24): the defect CLASS; the house rule or
 mechanism it breaks (the owning dir's CLAUDE.md) or "none"; a sibling-site COUNT with the grep used; a CLASS-LEVEL fix shape,
 checked against the mechanism it relies on (K155: "free it on the error path" had no error path, errors longjmp).

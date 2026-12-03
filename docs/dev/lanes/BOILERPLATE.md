@@ -86,7 +86,10 @@ Read-only critics work in the main tree and never run make.
   firing timeout is a FINDING.
 - Never `rm` over a glob or `$(ls glob)`: a glob that matches a directory yields bare names that resolve against the cwd (r115 deleted the main tree's root CLAUDE.md, 2026-11-28); use `git -C <dir> rm` or `find <ABSOLUTE dir> ... -delete`.
 - Kill only by `scripts/safekill PID`; wrap hang/allocation risks in
-  `scripts/watchdog -s WALL -m RSS_KB -c CPU -S label -- cmd`.
+  `scripts/watchdog -s WALL -m MEM -c CPU -S label -- cmd` (MEM takes a k/m/g suffix; a BARE number is BYTES). Never detach the watched
+  child (`setsid`, `&`, a daemon; the watchdog goes INSIDE any detached unit): it sums the tree it started, so a detached
+  one logs ~0 MB while it runs away (measured 2026-12-03; `exec timeout` is tracked
+  fine). An in-process blow-up probe also sets `ulimit -v` (r153: a critic reached 25 GB).
 - If your task WRITES CODE (anything under `src/`, `cli/`, `lib/`): read
   docs/dev/guide/README.md and the files it names for your area (coding.md
   at least) before your first code edit — house disciplines, the
