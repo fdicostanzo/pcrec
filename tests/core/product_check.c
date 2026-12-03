@@ -368,6 +368,7 @@ static Ast *hook(Ctx *cx, Ast *root)
 int main(int argc, char **argv)
 {
     Case one = { argc > 2 ? argv[1] : NULL, argc > 2 ? argv[2] : NULL };
+    setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"
                "  *** missing. This is a SKIP, not a PASS.\n\n");
