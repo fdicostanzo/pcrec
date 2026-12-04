@@ -193,9 +193,9 @@ static unsigned forces_captures(Ctx *cx, const Ast *a, size_t *why_pos,
  * registry row behind it — so two kinds of forcing remain, request-derived and
  * NODE-derived, and the `--engine=dfa` branch below has to tell them apart. */
 
-/* ---- [GRAPH-FORM] U1 THE ENGINE ANSWER PER NODE: `engine_answer_rows[]` ----
+/* ---- [CHECKERS] U1 THE ENGINE ANSWER PER NODE: `engine_answer_rows[]` ----
  *
- * graph_form.md §2.3 (S7, CHAIN->TABLE): one first-match table of the nodes
+ * checkers.md §2.3 (S7, CHAIN->TABLE): one first-match table of the nodes
  * whose REGISTRY STAMP IS CONSERVATIVE, each answering the node's engine mask
  * instead, and a fallback row reading the stamp (`pcrec_ast_engines`: an
  * UNSTAMPED node claims both engines, D67 contract note 2). Walked by

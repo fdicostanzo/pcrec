@@ -1,4 +1,4 @@
-"""Literal model of graph_form.md Part 3 (rev 0) rules, forward + reverse search.
+"""Literal model of checkers.md Part 3 (rev 0) rules, forward + reverse search.
 
 Implements, as written: N_CHK sides (3.1), payload (obl set, dist) + gchk (3.2),
 closure arm table / resolution table / END-view rule / ACCEPT+priority table with
@@ -7,9 +7,9 @@ Readings where the text is silent are parameters (see Opts).
 
 PROVENANCE: written by r126's SIMULATE critic (docs/dev/reviews/2026-12-01-r126-graphform/SIMULATE.md),
 copied from its scratch by lane graphdesign2 (2026-12-01) and extended, never softened: Opts.rev1 (rev 1's
-direction-columned subsumption, graph_form.md 3.4) and Opts.rev_prime (a plant: reverse priming skipped), Opts.rev_nonew=False (a plant: the
+direction-columned subsumption, checkers.md 3.4) and Opts.rev_prime (a plant: reverse priming skipped), Opts.rev_nonew=False (a plant: the
 RESOLVE twin admits new accepts below `from`; the start filter `st < frm` then applies per state).
-rev 1's rules = rev1=True rev_scan=min rev_accept=min rev_lower=past (graph_form.md 3.9).
+rev 1's rules = rev1=True rev_scan=min rev_accept=min rev_lower=past (checkers.md 3.9).
 Rev 3 additions (lane graphdesign4, 2026-12-01; no default changes): Machine(..., anchored=) builds the UNWRAPPED
 forward NFA of the match-here `Job.adfa` / retry `Job.nedfa` (r133 SEEDS' copy, adopted); the token `\\z` parses to
 an end-of-subject assertion node 'eos' that passes only in the END view (r134 M3's WHOLE build, `(?:P)\\z`).
@@ -345,7 +345,7 @@ class Machine:
                 k2 = ('ACC', obl, d)
                 if k2 not in seen: seen.add(k2); out.append(('ACC', obl, d))
         if s.opts.subsume and getattr(s.opts, 'rev1', False):
-            # rev 1 (graph_form.md 3.4 [r126 D6]): forward (pruning): a LOWER entry with the same
+            # rev 1 (checkers.md 3.4 [r126 D6]): forward (pruning): a LOWER entry with the same
             # NFA state and an obligation superset of a HIGHER one is dropped, whatever its dist.
             # reverse (prune-off, no priority): order-free min-dist dominance: e is dropped when
             # some other f has the same state, f.obl <= e.obl and f.dist <= e.dist.

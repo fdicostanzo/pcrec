@@ -1,13 +1,13 @@
 """predmodel.py (adopted 2026-12-01 by lane graphdesign5 from r136's `design_rev3.py`,
 docs/dev/reviews/2026-12-01-r136-gfdesign-pred4/; rules and defaults unchanged, one arm added):
-  PEEK_LIFE=scope -- graph_form.md REV 4's rule [r136 K1]: a PEEK-read member lives to the end of its scope and is
+  PEEK_LIFE=scope -- checkers.md REV 4's rule [r136 K1]: a PEEK-read member lives to the end of its scope and is
   then dropped (the host `^`/`\\A` member at its SPAN TEST, as `drop`), never counts toward ACCEPT's "obl empty"
   test, and re-entering a span starts a fresh member (any older member of that checker is removed at SPAN START).
   The defaults ARE rev 4's rule (PEEK_MODE=member PEEK_LIFE=scope, r137 J2). r137 J1 (applied, keyed): the INNERMOST
-  span claims a host `^` and a PEEK reads only its own checker's member (graph_form.md 1.3). `keep` (+ PEEK_READ=all) is kept as rev 3's plant.
+  span claims a host `^` and a PEEK reads only its own checker's member (checkers.md 1.3). `keep` (+ PEEK_READ=all) is kept as rev 3's plant.
   (`verdict` and `0`, 7.5's other PEEK members, are not modelled here: hand-worked.)
 Original header follows.
-design_rev3.py -- critic r136 (light re-check, predicate needs): graph_form.md REV 3's stated rules, implemented
+design_rev3.py -- critic r136 (light re-check, predicate needs): checkers.md REV 3's stated rules, implemented
 FROM THE TEXT as a thread simulation. Copied from r134's design_rev2.py and updated where rev 3 changed a rule; every
 rev 2 arm is kept so the r134 runs reproduce. Line cites are to graph_form_rev3.md (bc3fca12a, 726 lines).
 

@@ -1,4 +1,4 @@
-# S3787 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): make_state drops the closure's payload column from the view it interns (graph_form.md §3.2 item 1): states with the same threads but different pending obligations intern as one.
+# S3787 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): make_state drops the closure's payload column from the view it interns (checkers.md §3.2 item 1): states with the same threads but different pending obligations intern as one.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. The payload COMPARE (`pay_same`) is its own

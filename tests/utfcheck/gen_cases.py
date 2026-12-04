@@ -33,7 +33,7 @@ LB_PATTERNS = [
     "(?<=a(?<=..))b", "(?=(?<=..))b", "(?m)^b", "^b", r"\Ab", r"\Gb", "b$",
     r"b\Z", r"b\z", "(?(DEFINE)(?<x>(?<=...)))b", r"(?(DEFINE)(?<x>\b))b(?&x)",
     "(*naplb:..)b", r"(?<=\x{100})b", r"a\Kb", r"(?:\b|(?<=...))b", "b(?<=...)",
-    # [GRAPH-FORM] U1 (graph_form.md §2.1): a call in a lookbehind, whose
+    # [CHECKERS] U1 (checkers.md §2.1): a call in a lookbehind, whose
     # width is settled AFTER the call graph (the deferred raise, LB 3)
     "(?<=x(?&n))b(?<n>ab)",
 ]

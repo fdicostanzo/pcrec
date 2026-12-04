@@ -1,4 +1,4 @@
-# S3815 -- [GRAPH-FORM] U2c-1 INTERN-FAMILY (lane u2c1, 2026-12-03; graph_form.md's carried row INTERN-FAMILY, r153): the open-loop contexts, now an `IdTab` of (parent, loop) tuples, read the wrong CELL for a context's parent: `lctx_parent` returns the loop cell, so a redirect that pops to the enclosing context lands on an unrelated context id.
+# S3815 -- [CHECKERS] U2c-1 INTERN-FAMILY (lane u2c1, 2026-12-03; checkers.md's carried row INTERN-FAMILY, r153): the open-loop contexts, now an `IdTab` of (parent, loop) tuples, read the wrong CELL for a context's parent: `lctx_parent` returns the loop cell, so a redirect that pops to the enclosing context lands on an unrelated context id.
 #
 # Plant: the one interned-tuple table's `lctx` accessor reads LCTX_LOOP where it means LCTX_PARENT.
 # Detector: the corpus (`harness`): every pattern whose closure redirects out of a nested open loop

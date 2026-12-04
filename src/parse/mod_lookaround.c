@@ -952,7 +952,7 @@ static LbRefusal lj_walk(struct LbJudge *j, Ast *l)
                     return lj_stop(j, x, JS_NONE, -1);
                 x->u.look.widths = w;
                 /* [UTF-VALID] the raise, through the node's row's CHARACTERS
-                 * column (one column, two timings, graph_form.md §2.1). */
+                 * column (one column, two timings, checkers.md §2.1). */
                 pcrec_lb_raise(j->cx, pcrec_look_reach_chars(j->cx, x));
                 j->nfr--;
                 continue;
@@ -1233,8 +1233,8 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * oracles — so NULL/0 is the ANSWER there and not a placeholder; the two
      * values are one fact. A lookbehind's table is settled by the JUDGING
      * WALK, never by the lowering row: the row action receives the pending
-     * table and no refusal channel crosses into ctxnode.c ([GRAPH-FORM] U1,
-     * graph_form.md §2.1); the walk's refusal is raised by this port (`REFUSE`,
+     * table and no refusal channel crosses into ctxnode.c ([CHECKERS] U1,
+     * checkers.md §2.1); the walk's refusal is raised by this port (`REFUSE`,
      * an `ExtResult`) or by `pcrec_postresolve`. A body the `ctx-node` row
      * admits is one character per branch, so it never refuses.
      *
@@ -1281,7 +1281,7 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * `ctx-node` row's reach is one character whatever the table (it raises
      * that 1 itself), and the `lookaround` row raises nothing, so the judging
      * walk's raise through the row's column (`lj_walk`) is every other
-     * lookbehind's one contribution to LB ([GRAPH-FORM] U1, graph_form.md
+     * lookbehind's one contribution to LB ([CHECKERS] U1, checkers.md
      * §2.1: one column, two timings). */
     const int nbranch = k->behind ? info.nbr : 0;
 
@@ -1290,8 +1290,8 @@ ExtResult pcrec_laport_group(Ctx *cx, const RegRow *rw, ExtWant want,
      * 10.46, as `((?i))*` and `(?>(?i))*` do — so the body's flag is not
      * copied up. */
 
-    /* [GRAPH-FORM] U1 THE LOWERING ROW BUILDS THE NODE (src/parse/ctxnode.c,
-     * graph_form.md §2.1): the first admitting row's action, an A_CTX
+    /* [CHECKERS] U1 THE LOWERING ROW BUILDS THE NODE (src/parse/ctxnode.c,
+     * checkers.md §2.1): the first admitting row's action, an A_CTX
      * (`ctx-node`: a body whose LANGUAGE is a set of single byte-expressible
      * characters, which both engines implement directly) or the A_LOOK
      * carrying its row, stamped with the row this port was dispatched on

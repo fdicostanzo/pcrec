@@ -1,4 +1,4 @@
-# S3784 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03; re-aimed by lane gfu2bfix2, 2026-12-03, r154 ACCEPT-TWO-HOMES): the ONE accept order (pcrec_dfa_view's `pcrec_dview_accept_cmp`, src/core/internal.h) ignores `adist` (graph_form.md §3.2 item 5): states equal in accept but not in the reported distance are one output to the intern table AND to the minimizer's initial partition, and the search answers a different match end.
+# S3784 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03; re-aimed by lane gfu2bfix2, 2026-12-03, r154 ACCEPT-TWO-HOMES): the ONE accept order (pcrec_dfa_view's `pcrec_dview_accept_cmp`, src/core/internal.h) ignores `adist` (checkers.md §3.2 item 5): states equal in accept but not in the reported distance are one output to the intern table AND to the minimizer's initial partition, and the search answers a different match end.
 #
 # Re-aimed twice. The minimizer's hand-keyed adist loop this row first
 # planted is gone (r154 ACCEPT-TWO-HOMES: one exported order read by

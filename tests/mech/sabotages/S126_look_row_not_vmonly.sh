@@ -1,4 +1,4 @@
-# [GRAPH-FORM] U1 (lane gfu1, 2026-12-01): RE-AIMED onto the `lookaround` lowering row's MASK column (src/parse/ctxnode.c `pcrec_look_rows`, read by the engine verdict's `look-row`); the text below is the row's history. Two parts of it no longer hold: `(?=a)b` is a ctx-node (an A_CTX) since [UCP] U2 T3, so the plant cannot move it (the witnesses are now multi-character lookarounds, DOC_FIGURE); and the per-SPELLING plant (one registry row widened) is S3689's now, which moves no answer (the registry's display tie only).
+# [CHECKERS] U1 (lane gfu1, 2026-12-01): RE-AIMED onto the `lookaround` lowering row's MASK column (src/parse/ctxnode.c `pcrec_look_rows`, read by the engine verdict's `look-row`); the text below is the row's history. Two parts of it no longer hold: `(?=a)b` is a ctx-node (an A_CTX) since [UCP] U2 T3, so the plant cannot move it (the witnesses are now multi-character lookarounds, DOC_FIGURE); and the per-SPELLING plant (one registry row widened) is S3689's now, which moves no answer (the registry's display tie only).
 # S126 ([M6.6.2] wave B+C, design §9.3 S-LA5) — SR-8's `VM_ONLY` STAMP IS WHAT
 # STOPS THE DFA COMPILING AN ERASED LOOKAROUND.
 #
@@ -40,7 +40,7 @@ SAB_FILE='src/parse/ctxnode.c'
 SAB_SUITES="harness lookaround registry laexpand"
 SAB_HARNESS_TARGET="tests/lookaround/lookahead.rxt"
 SAB_DESC='the `lookaround` lowering row'"'"'s mask column (the ONE source of the lookaround'"'"'s VM_ONLY, read by the engine verdict'"'"'s look-row) is widened to ANY, so SR-8 stops forcing the VM for a lookaround and the pattern is compiled from nfa.c'"'"'s epsilon lowering -- the lookaround-ERASED language; the registry'"'"'s 18-row display tie fails too'
-SAB_DOC_FIGURE='[GRAPH-FORM] U1 re-aim (graph_form.md §2.3/§2.4): a(?=b+c)|ab on abd answers match 0 1 where libpcre2 answers 0 2; registry_check'"'"'s look-row tie fails. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S126'
+SAB_DOC_FIGURE='[CHECKERS] U1 re-aim (checkers.md §2.3/§2.4): a(?=b+c)|ab on abd answers match 0 1 where libpcre2 answers 0 2; registry_check'"'"'s look-row tie fails. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S126'
 SAB_COUNT=1
 # [M6.6.2 wave F] THE `AFTER` ROW GAINED ITS `family` SLOT. `RegRow` grew a
 # `family` field (D71 item 3) and every longhand row initialises it

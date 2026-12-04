@@ -842,8 +842,8 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
-/* [GRAPH-FORM] U2b a lookaround hosted as CHECKER COMPONENTS under a
- * PRODUCT record (graph_form.md §3.1): one `N_CHK` and one entry of the
+/* [CHECKERS] U2b a lookaround hosted as CHECKER COMPONENTS under a
+ * PRODUCT record (checkers.md §3.1): one `N_CHK` and one entry of the
  * build's checker list. The SIDE is relative to THIS build's direction (a
  * lookbehind forward and a lookahead reverse read text already consumed),
  * the polarity is the node's. The checker machine itself is built by the
@@ -869,8 +869,8 @@ static Frag nfa_chk(NB *b, const Ast *a)
     return f;
 }
 
-/* A lookaround's lowering, read off the node's LOWERING ROW ([GRAPH-FORM],
- * graph_form.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
+/* A lookaround's lowering, read off the node's LOWERING ROW ([CHECKERS],
+ * checkers.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
  * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
  * number is tested and nothing is re-decided here. The row comes through
  * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
@@ -1246,13 +1246,13 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
     nfa->lower = *lower;
     nfa->nchk = 0;
-    /* [GRAPH-FORM] U2b §3.1's DECLARED NON-COMBINATION, held at the record
+    /* [CHECKERS] U2b §3.1's DECLARED NON-COMBINATION, held at the record
      * (it was mark_distances' loud arm at stage A): a build that lowers
      * end-mark tails lowers its checker-hosted lookarounds ERASE, so no
      * machine carries B3's distance set and a tentative distance at once. */
     if (lower->ntails > 0 && lower->look == NFA_LOOK_PRODUCT)
         pcrec_ctx_fail(cx, 0, "internal error: a lowering record with end-mark "
-                       "tails and look = PRODUCT (graph_form.md §3.1)");
+                       "tails and look = PRODUCT (checkers.md §3.1)");
     NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
@@ -1339,7 +1339,7 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         int key = work[head++], s = key / w, d = key % w, ns = map[key];
         const NState *o = &old[s];
         int d1 = d;
-        /* [GRAPH-FORM] U2b an N_CHK is ZERO-WIDTH here, like every
+        /* [CHECKERS] U2b an N_CHK is ZERO-WIDTH here, like every
          * assertion: it reads no byte, so its pair keeps `d` (the copy below,
          * `chk` included). The non-combination of §3.1 is held at the
          * record (`pcrec_build_nfa`'s tails test), not by this walk. */

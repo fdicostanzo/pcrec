@@ -1,4 +1,4 @@
-# S3788 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): the product-upcoming build kind's `notempty` column gives a build with an upcoming checker today's ZERO_AFTER rather than NO_NEW (r133 SEEDS-1): a tentative accept in the retry's start closure resolves to the very empty match the retry rejects.
+# S3788 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): the product-upcoming build kind's `notempty` column gives a build with an upcoming checker today's ZERO_AFTER rather than NO_NEW (r133 SEEDS-1): a tentative accept in the retry's start closure resolves to the very empty match the retry rejects.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Measured on the lane's tree before delivery;

@@ -150,7 +150,7 @@ static void wdrain(Walk *w, bool pass, int *ndefer)
          * because the absent `default:` above requires every kind to be
          * classified, and an unreachable kind still has a right answer. */
         case N_CSTART:
-        /* [GRAPH-FORM] U2 a checker row is an assertion too, and passing it
+        /* [CHECKERS] U2 a checker row is an assertion too, and passing it
          * is this file's sound direction (a wider frontier skips less). */
         case N_CHK:
             w->asrt = true;
@@ -188,10 +188,10 @@ static void wclose(Walk *w, const int *seeds, int nseeds)
  * no generation) and closes it over the pattern's own anchored start. */
 static void wstart(Ctx *cx, Walk *w, const Nfa *nfa)
 {
-    /* [GRAPH-FORM] U2b a checker-bearing NFA walks like any other: wdrain
+    /* [CHECKERS] U2b a checker-bearing NFA walks like any other: wdrain
      * PASSES an N_CHK as an assertion, so the frontier is the ERASE
      * lowering's superset, the walk every reader of this file has today
-     * (graph_form.md §3.10's decline readers are U2e's, and a wider frontier
+     * (checkers.md §3.10's decline readers are U2e's, and a wider frontier
      * only skips less). */
     w->nfa = nfa;
     w->gen = 0;

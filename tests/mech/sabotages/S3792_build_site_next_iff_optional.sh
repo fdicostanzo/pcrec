@@ -1,4 +1,4 @@
-# S3792 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03), r147 NEXT-PROSE: the
+# S3792 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03), r147 NEXT-PROSE: the
 # retry row becomes OPTIONAL with no `next` (the one bit `optional` and
 # `next` both state, now disagreeing). pcrec_build_min_dfa's entry check
 # refuses the build; the retry machine of every product_check case fails.

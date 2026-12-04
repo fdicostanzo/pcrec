@@ -1,4 +1,4 @@
-# S3819 -- [GRAPH-FORM] U2c-1 BUILD-KIND-ROW (lane u2c1, 2026-12-03; r155 COST-4): the product-upcoming build kind's `edge` column is false, so a reverse product with an upcoming-side checker (a lookbehind, read right to left) carries no EDGE ACCEPT (r153 REV-EDGE).
+# S3819 -- [CHECKERS] U2c-1 BUILD-KIND-ROW (lane u2c1, 2026-12-03; r155 COST-4): the product-upcoming build kind's `edge` column is false, so a reverse product with an upcoming-side checker (a lookbehind, read right to left) carries no EDGE ACCEPT (r153 REV-EDGE).
 #
 # Witness: tests/core/product_check.c (core), the reverse lines of the lookbehind cases. Drilled on
 # lane u2c1's tree: product_check 300 passed, 9 failed (pinned 309).

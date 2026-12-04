@@ -1,4 +1,4 @@
-# S3797 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): every mid-closure charge site (payload and gchk interning, the closure buffer, tmemo_grow) ADDS to the subset budget without testing it (r153 CHARGE-UNTESTED, U2b's shape): only intern tests, so a closure grows without bound before any state interns.
+# S3797 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): every mid-closure charge site (payload and gchk interning, the closure buffer, tmemo_grow) ADDS to the subset budget without testing it (r153 CHARGE-UNTESTED, U2b's shape): only intern tests, so a closure grows without bound before any state interns.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

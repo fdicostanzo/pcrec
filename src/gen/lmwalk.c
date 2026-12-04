@@ -110,7 +110,7 @@ static void lm_prefix_nfa(LmSt *st)
 {
     Nfa *nfa = &st->cx->job->lmnfa;
     if (st->nfa_done) return;
-    /* graph_form.md §3.1: the landmark is optional and DECLINED through
+    /* checkers.md §3.1: the landmark is optional and DECLINED through
      * `erased`, so its machines lower ERASE. */
     pcrec_build_nfa(st->cx, st->p, nfa, false, false, &pcrec_nfa_lower_erase);
     st->erased = nfa->erased;

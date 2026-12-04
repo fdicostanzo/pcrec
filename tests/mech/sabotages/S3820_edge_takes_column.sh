@@ -1,4 +1,4 @@
-# S3820 -- [GRAPH-FORM] U2c-1 CAND-NAMED-WALKER (lane u2c1, 2026-12-03; r147 FIT-6): AXIS H's `scan-edge` row says false in its `takes` column, the column that replaced the by-name lookup `dfa_edge_taken` made, so no state is read as taking its scan edge.
+# S3820 -- [CHECKERS] U2c-1 CAND-NAMED-WALKER (lane u2c1, 2026-12-03; r147 FIT-6): AXIS H's `scan-edge` row says false in its `takes` column, the column that replaced the by-name lookup `dfa_edge_taken` made, so no state is read as taking its scan edge.
 #
 # Detector: tests/codegen/run_scan_edge_census.sh (scanedge). Drilled on lane u2c1's tree:
 # 22 checks failed ("expected 1 scan edge(s) on the forward machine, found 0").

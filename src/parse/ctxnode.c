@@ -24,7 +24,7 @@
  * (`PCREC_FIRST_ROW`); a denied or non-applying row is transparent and the
  * last row is always true. Each row also carries its ACTION (every row
  * builds its node, the fallback's A_LOOK included) and its per-host columns
- * (graph_form.md §2.1); a node's row is read back only through
+ * (checkers.md §2.1); a node's row is read back only through
  * `pcrec_look_row_of`. `--list-axes`' `ctx-node` rows are a plain read of it
  * (src/dump/axes_dump.c).
  *
@@ -117,7 +117,7 @@ static bool t3_always(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
     return true;
 }
 
-/* [GRAPH-FORM] (graph_form.md §2.1): today's two rows; `product` (U2) and
+/* [CHECKERS] (checkers.md §2.1): today's two rows; `product` (U2) and
  * `end-mark` (U4) join with the units that admit them. The last row always
  * applies. ENGM_* spelled out: the registry's `ANY_ENGINE`/`VM_ONLY` are
  * registry.c's own. The `lookaround` row's mask is THE ONE SOURCE of the

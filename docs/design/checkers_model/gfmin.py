@@ -1,4 +1,4 @@
-"""gfmin.py: graph_form.md rev 2's MINIMIZED machines, built from the committed literal model (gfmodel.py).
+"""gfmin.py: checkers.md rev 2's MINIMIZED machines, built from the committed literal model (gfmodel.py).
 
 Written by lane graphdesign3 (2026-12-01) for r129 A1/D1 ("the RESOLVE twin as STATES" and "minimization",
 both on rev 1's "Not modelled" list). gfmodel.py is imported unchanged: its Machine closures/steps ARE the

@@ -131,7 +131,7 @@ that live here because an error in them is silent (wrong answers, no warning).
 - scanedge.c — [OPT-5] DFA SCAN EDGE: after `pcrec_minimize_dfa`, DELETES scan-shaped state chains (a run over a byte-class SET, one class = size one, [SCANEDGE-SET]); eight preconditions, each a decline; gate `-fno-scan-edge` (docs/spec/tuning.md §2.18). Full entry in NOTES.md.
 - dfamemo.c — [OPT-RETRY-REUSE] MACHINE MEMO: `pcrec_build_min_dfa` (build +
   minimize) per a BUILD-SITE row (`pcrec_bs_*`: cap, prune, direction, mandatory/optional;
-  [GRAPH-FORM] graph_form.md §3.1), memoized by content key (a row's `memo` column; checker-bearing
+  [CHECKERS] checkers.md §3.1), memoized by content key (a row's `memo` column; checker-bearing
   builds bypass it); U2b's `checker_build` builds each checker first; env `PCREC_DFA_BUILD_TRACE` prints one DFABUILD line per build.
 - minimize.c — DFA minimization on the shared primitive (`src/ir/partition.c`,
   [DFA-MIN-FAST]); rebuild kept verbatim. Full entry in NOTES.md.

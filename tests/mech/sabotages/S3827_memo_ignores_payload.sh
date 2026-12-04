@@ -1,4 +1,4 @@
-# S3827 -- [GRAPH-FORM] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the one generation memo (`memo_slot`, keyed (state, context, payload)) ignores the payload in its hash AND its compare, so a product walk treats a thread with a new payload as already expanded and drops it.
+# S3827 -- [CHECKERS] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the one generation memo (`memo_slot`, keyed (state, context, payload)) ignores the payload in its hash AND its compare, so a product walk treats a thread with a new payload as already expanded and drops it.
 #
 # TWO EDITS, one defect (r155 ACCEPT-1: a compare-only plant is hash-masked). The walk's own
 # memo always carries payload 0, so only the checker product's two memos can see it.

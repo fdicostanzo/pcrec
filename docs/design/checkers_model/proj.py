@@ -5,7 +5,7 @@ proj=design  as exact, plus the text's extra 'start thread' condition (distance 
 proj=off1    PLANT: reset at distance >= w_c - 1
 proj=noany   PLANT: the wrapper's any-byte thread is not counted (start thread ignored)
 proj=none    no projection (the committed model)
-PROVENANCE: written by r133's SEEDS critic, adopted unchanged by lane graphdesign4 (2026-12-01) for graph_form.md rev 3;
+PROVENANCE: written by r133's SEEDS critic, adopted unchanged by lane graphdesign4 (2026-12-01) for checkers.md rev 3;
 it uses seeds.py's oracle, so set BORACLE2=<path>. usage: BORACLE2=... python3 -I -B proj.py POOL site=search|adfa|nedfa proj=.. gen=.. [maxlen=5]
 """
 import sys, os, itertools, random

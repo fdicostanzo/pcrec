@@ -1,6 +1,6 @@
-# S3687 ([GRAPH-FORM] U1) -- THE DEFERRED LOOKBEHIND'S RAISE IS SKIPPED.
+# S3687 ([CHECKERS] U1) -- THE DEFERRED LOOKBEHIND'S RAISE IS SKIPPED.
 #
-# THE CLAIM (graph_form.md §2.1, "the reach writer's two timings"): a lookbehind
+# THE CLAIM (checkers.md §2.1, "the reach writer's two timings"): a lookbehind
 # whose body holds a call settles its width table after the call graph
 # (the judging walk at `pcrec_postresolve`), and THAT timing raises LB through
 # the same row column the parse timing reads. No row anchored the deferred raise

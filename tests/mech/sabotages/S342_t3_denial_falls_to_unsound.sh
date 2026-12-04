@@ -9,7 +9,7 @@
 #
 # THE SABOTAGE makes the denied row ADMIT every lookaround with an ERASED set
 # (any byte: the lookaround's filter dropped, a superset for a positive one),
-# instead of being transparent. Since [GRAPH-FORM] U1 the deny is read in
+# instead of being transparent. Since [CHECKERS] U1 the deny is read in
 # `look_row_admits` (src/parse/ctxnode.c), and a denied row that admits builds
 # its own action, so the unsound form is "admits with erased evidence"
 # (review r143 F8; U1's first re-aim planted a sound A_CTX, a deafness class). On the default path the denied row never fires, so the corpus

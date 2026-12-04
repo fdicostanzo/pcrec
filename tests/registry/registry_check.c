@@ -2150,7 +2150,7 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
     return okrefuse;
 }
 
-/* [GRAPH-FORM] U1 (graph_form.md §2.3): THE LOOKAROUND'S VM_ONLY HAS ONE
+/* [CHECKERS] U1 (checkers.md §2.3): THE LOOKAROUND'S VM_ONLY HAS ONE
  * SOURCE, the `lookaround` lowering row's mask column (src/parse/ctxnode.c,
  * the table's fallback, its LAST row), which the engine verdict's `look-row`
  * reads. registry.c's rows keep VM_ONLY as the REGISTRY's DISPLAYED value, and

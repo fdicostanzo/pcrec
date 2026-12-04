@@ -1,4 +1,4 @@
-# S3817 -- [GRAPH-FORM] U2c-1 INTERN-FAMILY (lane u2c1, 2026-12-03; r153 INTERN-FAMILY: "acc_effect's ZERO_AFTER row given its meaning in the table"): the `acc_admit` table's ZERO_AFTER row loses its `zero_after` column, so the notempty root's views keep their accepts.
+# S3817 -- [CHECKERS] U2c-1 INTERN-FAMILY (lane u2c1, 2026-12-03; r153 INTERN-FAMILY: "acc_effect's ZERO_AFTER row given its meaning in the table"): the `acc_admit` table's ZERO_AFTER row loses its `zero_after` column, so the notempty root's views keep their accepts.
 #
 # The row's meaning now lives in the table, read by `make_state_t`; S1307 plants that reader, this
 # row plants the table cell itself (the same observable: the DFA retry accepts the empty match).

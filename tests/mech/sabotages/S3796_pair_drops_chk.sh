@@ -1,4 +1,4 @@
-# S3796 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): pcrec_nfa_mark_distances' pair drops its N_CHK to N_EPS (r153 NCHK-IFF-HALF, the LIVE half): a rewrite that loses the checker node while the list keeps its entries meets the iff at pcrec_build_dfa's entry.
+# S3796 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): pcrec_nfa_mark_distances' pair drops its N_CHK to N_EPS (r153 NCHK-IFF-HALF, the LIVE half): a rewrite that loses the checker node while the list keeps its entries meets the iff at pcrec_build_dfa's entry.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

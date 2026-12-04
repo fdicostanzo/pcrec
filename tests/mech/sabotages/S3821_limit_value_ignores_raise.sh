@@ -1,4 +1,4 @@
-# S3821 -- [GRAPH-FORM] U2c-1 BUILD-SITE-CAP (lane u2c1, 2026-12-03; r147 CAP-NARROWED's general form): `pcrec_limit_value`, the ONE accessor every limit column and the subset budget read, ignores a compile's raise-only override and answers the built-in value.
+# S3821 -- [CHECKERS] U2c-1 BUILD-SITE-CAP (lane u2c1, 2026-12-03; r147 CAP-NARROWED's general form): `pcrec_limit_value`, the ONE accessor every limit column and the subset budget read, ignores a compile's raise-only override and answers the built-in value.
 #
 # Detector: tests/codegen/run_search_pinned.sh (searchpinned), §9's "whole form, big" witness,
 # which raises --max-auto-dfa-elems so the DFA attempt completes. Drilled on lane u2c1's tree: under

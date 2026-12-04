@@ -1,4 +1,4 @@
-# S3785 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): closure does not resolve pending obligations at the END view (a lookahead's checker at the subject end is dead): a pending negative lookahead at the end never discharges and the match is lost.
+# S3785 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): closure does not resolve pending obligations at the END view (a lookahead's checker at the subject end is dead): a pending negative lookahead at the end never discharges and the match is lost.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Measured on the lane's tree before delivery;

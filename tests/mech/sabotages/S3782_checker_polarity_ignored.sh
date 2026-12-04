@@ -1,4 +1,4 @@
-# S3782 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): chk_resolve's HOLDS_OUT row is the HOLDS_IN row (the polarity column ignored): a negative lookaround resolves as a positive one.
+# S3782 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): chk_resolve's HOLDS_OUT row is the HOLDS_IN row (the polarity column ignored): a negative lookaround resolves as a positive one.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Measured on the lane's tree before delivery;

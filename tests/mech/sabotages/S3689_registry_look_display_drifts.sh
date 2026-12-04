@@ -1,7 +1,7 @@
-# S3689 ([GRAPH-FORM] U1) -- A LOOKAROUND REGISTRY ROW'S DISPLAYED ENGINES
+# S3689 ([CHECKERS] U1) -- A LOOKAROUND REGISTRY ROW'S DISPLAYED ENGINES
 # DRIFT FROM THE DECISION.
 #
-# THE CLAIM (graph_form.md §2.3): since U1 the lookaround's VM_ONLY DECISION is
+# THE CLAIM (checkers.md §2.3): since U1 the lookaround's VM_ONLY DECISION is
 # the `lookaround` lowering row's mask; registry.c's 18 `pcrec_laport_group`
 # rows only DISPLAY it (`--list-syntax`, the compliance index), and
 # tests/registry/registry_check.c's `check_look_row_tie` holds the two displays
@@ -12,7 +12,7 @@ SAB_ID='S3689-registry-look-display-drifts'
 SAB_FILE='src/parse/registry.c'
 SAB_SUITES='registry'
 SAB_DESC='the (?=...) registry row displays ANY_ENGINE while the lookaround lowering row decides VM_ONLY: the registry'"'"'s display drifts from the decision'
-SAB_DOC_FIGURE='graph_form.md §2.3 (the 18-row tie). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3689'
+SAB_DOC_FIGURE='checkers.md §2.3 (the 18-row tie). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3689'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
 SAB_BEFORE='GROUP_LA('"'"'='"'"',  "(?=...)",       "positive lookahead"),'

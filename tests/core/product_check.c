@@ -1,7 +1,7 @@
-/* tests/core/product_check.c — [GRAPH-FORM] U2b: the checker-product
+/* tests/core/product_check.c — [CHECKERS] U2b: the checker-product
  * mechanism (src/ir/dfa.c, the checker build in src/opt/dfamemo.c, the
  * `N_CHK` lowering in src/ir/nfa.c) against libpcre2, below any emitter
- * (docs/design/graph_form.md §3.2-§3.5, §3.9's notempty root, §3.11's
+ * (docs/design/checkers.md §3.2-§3.5, §3.9's notempty root, §3.11's
  * families).
  *
  * The mechanism is DARK: no row of `pcrec_look_rows[]` hosts a lookaround as
@@ -43,7 +43,7 @@
  * through the EOL view's `$`-gated row, r154 EOL-VIEW-UNCHECKED), so mixed
  * ctx-node + checker hosts and `$`/`\Z` hosts on a newline alphabet are
  * simulated; the reverse walk starts in the END view at e == n (its INIT
- * boundary) and reads the EDGE ACCEPT at subject position 0 (graph_form.md
+ * boundary) and reads the EDGE ACCEPT at subject position 0 (checkers.md
  * §3.4, r153 REV-EDGE). A start-anchored host has no reverse machine
  * (ENG_ATTEMPT's route), a NOTE.
  *
@@ -129,7 +129,7 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               through the same simulation, so a reading of a view that is
  *               wrong for every machine (r153 REV-EDGE's `bc\z`) shows;
  *   CK_DECLINE  a growth family that must REFUSE cleanly on K7's element
- *               budget (graph_form.md §3.11, r153 CHARGE-UNTESTED's pin):
+ *               budget (checkers.md §3.11, r153 CHARGE-UNTESTED's pin):
  *               PASS iff the compile refuses with K7's message. It runs in
  *               a forked child under the child's OWN allocation bound
  *               (decline_row, r154 DECLINE-ROW), so a budget charged but
@@ -296,7 +296,7 @@ static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
  * at EVERY position, as the emitter's reverse loop does (r154
  * EOL-VIEW-UNCHECKED), reads and steps from the state's POSITION view,
  * each accept under the atom of the byte BEFORE it; at subject position 0,
- * the termination, it reads the EDGE ACCEPT (graph_form.md §3.4, r153
+ * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
  * REV-EDGE). */
 static int rev_start(const Dfa *d, const uint8_t *s, int n, int e)
 {

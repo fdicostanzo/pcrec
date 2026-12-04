@@ -49,8 +49,8 @@ SAB_COUNT=1
 # pcrec_build_min_dfa (build + minimize, memoized across retry attempts);
 # `prune` is part of the memo's key, so the plant still builds -- and ships --
 # an unpruned anchored machine.
-# Re-anchored by lane gfu2 ([GRAPH-FORM] U2, 2026-12-02): the prune bit moved
+# Re-anchored by lane gfu2 ([CHECKERS] U2, 2026-12-02): the prune bit moved
 # from the call's hand argument into the match-here row of the build-site
-# table (graph_form.md §3.1), so the plant edits that row.
+# table (checkers.md §3.1), so the plant edits that row.
 SAB_BEFORE='    { "match-here", LIM_ANCH, LIM_CELLS, true, false, true,'
 SAB_AFTER='    { "match-here", LIM_ANCH, LIM_CELLS, false, false, true,   /* SABOTAGE S189 */'
