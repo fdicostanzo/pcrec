@@ -376,13 +376,23 @@ fi
 # BOTH SIDES ASSERT `RX_DFA_SCAN "unanchored"`, which is the non-vacuity: a
 # witness that fell to the attempt or empty engine would reach `search-filter`
 # for a DIFFERENT reason and would say nothing about the ceiling.
+#
+# [CHECKERS] r160 F-4: THE OVER-CEILING ROWS ARE THE STATE CAP's OPTIONAL
+# DECLINE (`dfa_decline`'s DK_STATES row, src/ir/dfa.c), reached by a default
+# compile: rc 0, `RX_ENGINE "dfa"` asserted explicitly, the match-here machine
+# overflowed (the fallback form). An internal error on the optional decline
+# path (r160's variant V2, sabotage S3861) refuses here; before r160 F-1 it
+# was laundered into a silent DFA-to-VM retry (`RX_ENGINE "vm"`).
 ceil_case() {   # ceil_case <pattern> <expected form> <expect table: y|n>
     local pat="$1" want="$2" tbl="$3" f="$WORKDIR/ceil.c"
     if ! emit "$f" "$pat"; then
         bad "§4a '$pat' did NOT COMPILE — a machine over its ceiling is a selection outcome, never a refusal"
         return 1
     fi
-    local gs sc; gs="$(stamp "$f")"; sc="$(grep -m1 '^#define RX_DFA_SCAN "' "$f" | cut -d'"' -f2)"
+    local gs sc en; gs="$(stamp "$f")"; sc="$(grep -m1 '^#define RX_DFA_SCAN "' "$f" | cut -d'"' -f2)"
+    en="$(grep -m1 '^#define RX_ENGINE "' "$f" | cut -d'"' -f2)"
+    [ "$en" = dfa ] \
+        || { bad "§4a '$pat' has RX_ENGINE \"$en\", not \"dfa\" — an optional machine's decline moved the ENGINE (r160 F-1's laundering class: an internal error on the decline path retried on the VM)"; return 1; }
     [ "$sc" = unanchored ] \
         || { bad "§4a '$pat' has RX_DFA_SCAN \"$sc\", not \"unanchored\" — it is not on the engine this ceiling governs, so it says nothing about the boundary"; return 1; }
     [ "$gs" = "$want" ] \

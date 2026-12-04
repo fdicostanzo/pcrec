@@ -312,6 +312,36 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
     return p;
 }
 
+/* The arena's TOP as a mark: its newest block and that block's fill (NULL
+ * and 0 on an empty arena). Read by the recovery frame's `arena-top` row
+ * (src/core/frame.c) when a DECLINE frame is armed. */
+void pcrec_arena_top(const Arena *a, ABlock **blk, size_t *used)
+{
+    *blk = a->head;
+    *used = a->head ? a->head->used : 0;
+}
+
+/* Releases every byte allocated since the mark (`blk`, `used`) taken by
+ * `pcrec_arena_top`: each block opened after it is freed and the mark's
+ * block is cut back to its fill, so the next allocation reuses (and zeroes)
+ * the bytes. The caller guarantees nothing still points above the mark (the
+ * `arena-top` row's precondition, frame.c). A mark that is not a block of
+ * this arena is an internal error, checked before anything is freed. The
+ * registry is untouched: its records are heap, never blocks. */
+void pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used)
+{
+    ABlock *b = a->head;
+    while (b && b != blk) b = b->next;
+    if (b != blk || (blk && used > blk->used))
+        reg_fail(a, "an arena-top mark that is not a point of this arena");
+    while (a->head != blk) {
+        ABlock *next = a->head->next;
+        free(a->head);
+        a->head = next;
+    }
+    if (blk) blk->used = used;
+}
+
 /* Releases the arena's whole registry (open scopes, their entries and the
  * holds, newest first), then frees every block, and resets it to empty but
  * for `cx` and `child`; the arena's one teardown, called on both the success

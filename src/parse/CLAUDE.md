@@ -31,7 +31,7 @@ Doorway seam (ext.c):
 - Keep lexer extent scans (scans.c) out of module TUs; scans.c must NEVER link the enabled-set symbols (`nm` is the oracle, check01).
 
 Parser structure (PARSE-1):
-- The group case is three functions: `p_group` owns entry/exit bookkeeping (`cx->depth`), `p_group_body` owns everything between `(` and `)` and neither end. Keep it so a `return` in the body stays balanced. `pcrec_ctx_fail`'s longjmp bypassing the exit is structural: `src/core/compile.c` holds the ONLY `setjmp`.
+- The group case is three functions: `p_group` owns entry/exit bookkeeping (`cx->depth`), `p_group_body` owns everything between `(` and `)` and neither end. Keep it so a `return` in the body stays balanced. `pcrec_ctx_fail`'s longjmp bypassing the exit is structural: `src/core/compile.c` holds the compile's FAIL `setjmp` (dump doorways: own).
 - `p_alt_info` fills `AltInfo {nbr, last_bar}` (count computed by the loop that drives the parse; `Ast` has no position field, so modules needing an offset need it reported). Never re-derive branch counts by scanning text.
 - Modifier state lives in `cx->mods` (ModState), seeded once from options in compile.c; saved/restored around every BODY-CARRYING group; a bare option run escapes its paren's restore (measured leak rule). The restore belongs at the group boundary in the base grammar, not in a module.
 - A parsed concatenation holds no empty that carries nothing (no `reg` stamp): `p_cat` drops it after `p_rep`'s quantifier check ([FLAG-SPELL]), so `(?i)abc` and `(?i:abc)` build one tree. Readers may rely on it (ctxnode.c's CAT arm does); the anchor seal (`pcrec_wrap_bare_anchor`) and lower_enc's seal build CAT-with-empty outside `p_cat` and keep it.

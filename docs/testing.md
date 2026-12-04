@@ -5107,6 +5107,37 @@ clean including the batch-link-fallback row) is the manager's STEP 2d
 acceptance battery, not yet run as of this section's writing — see
 `docs/dev/lanes/tt4m3_report.md` for exactly which commands are OWED.
 
+## The setjmp-memory gate ([CHECKERS] U2c-2, r159/r160)
+
+The owner's setjmp-memory direction (2026-12-03: "If you're putting another
+setjmp path be sure the memory management is solid.") is a BUILD GATE for any
+change to a non-local exit (src/core/frame.c, `dfa_decline`, a new frame or
+row). It is opt-in, not in `make test` (an injected and an ASan library), and
+the change's report quotes each step's result:
+
+1. W8, the fail-at-N sweep over each decline window, single-shot:
+   `make BUILD_DIR=build-alloc CFLAGS="-O1 -g -include $PWD/tests/core/alloc_inject.h" build-alloc/libpcrec.a`,
+   then `ALLOC_ARGS=--decline bash tests/core/run_alloc_tests.sh`. PASS: both
+   W8 rows, every forced failure diagnosed, nothing stranded, each window at
+   least its floor (alloc_check.c: 10 and 47, half the measured 20 and 94).
+2. valgrind on the in-process optional decline rows (k = 20, k = 26) and the
+   frame drills: link `tests/core/product_check.c` and
+   `tests/core/scope_check.c` against `build/libpcrec.a` through
+   `unit_build`'s flags, then `valgrind --leak-check=full
+   --errors-for-leak-kinds=definite,indirect --error-exitcode=9
+   product_check optdecline` (and `scope_check`). PASS: 0 errors, 0 bytes
+   definitely or indirectly lost.
+3. LSan (ASan) on the same: `build-asan/libpcrec.a` (`make asan`'s tree, or
+   `make BUILD_DIR=build-asan CFLAGS="-O1 -g -fsanitize=address,leak" build-asan/libpcrec.a`),
+   product_check linked with run_core_tests.sh's sanitizer flags
+   (`-DGROWTH_HEAPCAP -Wl,--wrap=malloc,...`), `ASAN_OPTIONS=detect_leaks=1
+   product_check optdecline`; scope_check likewise. PASS: no report.
+
+What `make test` already holds of it: product_check's optional rows (the
+charge in (K7, 2 x K7) and the arena held across the declined build, r160
+F-14), scope_check's frame drills (1)-(6). The gate adds the injected and
+sanitized runs.
+
 ## The unit tier and the allocation-failure injector ([REVW.U], 2026-09-17)
 
 **The unit tier has a name now.** `docs/dev/reviews/lens_reports/lens5_unit_seams.md`

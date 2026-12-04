@@ -96,12 +96,18 @@ if ! unit_build "$BINS" "$SCRIPT_DIR/scope_check.c"; then
     exit 1
 fi
 OUTS="$WORKDIR/scope_check.out"
-"$BINS" 2>&1 | tee "$OUTS"
+# Under a timeout (r160 F-2): the frame drills exercise a jump mechanism, and
+# a regression that leaves a live jmp_buf reachable re-enters the drills (a
+# fork chain, measured 665 MB in 3 s) instead of failing; the timeout makes
+# that a red (rc 124) rather than a hung suite. GNU timeout signals the
+# whole process group, so the forked drill children die with it.
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
+"$TIMEOUT_BIN" 60 "$BINS" 2>&1 | tee "$OUTS"
 bins_rc="${PIPESTATUS[0]}"
-if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 16 ]; then
+if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 24 ]; then
     ok "scope_check: $(grep -c '^PASS' "$OUTS") sub-checks green"
 else
-    bad "scope_check: rc $bins_rc, $(grep -c '^PASS' "$OUTS") passed (floor 16, half of 32 at F1 (D110)), $(grep -c '^FAIL' "$OUTS") failed — see above"
+    bad "scope_check: rc $bins_rc (124 = timed out), $(grep -c '^PASS' "$OUTS") passed (floor 24, half of 48 at r160 (D110)), $(grep -c '^FAIL' "$OUTS") failed — see above"
 fi
 
 # ---------------------------------------------------------------------------
@@ -141,13 +147,22 @@ fi
 # case list, in the same change.
 # [CHECKERS] U2c-2: +2, the two OPTIONAL decline rows (k = 26 and k = 20,
 # in-process under the row's own bound; product_check.c's optdecline_row).
-# [CHECKERS] U2c-3: reverse lines are no longer gated on priming (-8 NOTEs
-# turned PASS/checked), the three @from machines per case (search, match-here,
-# retry from every nonzero start position vs libpcre2 startoffset), one
-# "facts" line per case (the machine-fact record and the start-index column)
-# and the five COUNT rows (the projection pin, the priming row's cap and cells
-# boundaries). Sabotage S3839-S3844 red here.
-# [CHECKERS] U2d: +147 PASS / +10 NOTE: two machine lines per case, the
+# [CHECKERS] U2c-3: reverse lines are no longer gated on priming (14 NOTEs
+# turned PASS and 6 new NOTEs, net -8: r161 CHECKS-6), the three @from
+# machines per case (search, match-here, retry from every nonzero start
+# position vs libpcre2 startoffset), one "facts" line per case (the
+# machine-fact record and the start-index column) and the five COUNT rows
+# (the projection pin, the priming row's cap and cells boundaries).
+# Sabotage S3839-S3844 red here.
+# [CHECKERS] r161 fixes (lane u2c3fix): 528/41 -> 543/51. +12 PASS +10 NOTE
+# from the two `\G` cases (SIMULATE-3: `\Gc(?=ab)` 10 PASS, 1 NOTE (no
+# reverse machine); `\G(?<=ab)c` 2 PASS, 9 NOTE (no positive subject, no
+# reverse machine, the consumed+`\G` @from shape not driven)); +3 PASS rows:
+# the priming-decline row (IDENTITY-1), the walk-table WORK count row
+# (COMPLEXITY-3) and the CPU ratio row (COMPLEXITY-2). The behavioural facts
+# lines (CHECKS-2/SIMULATE-2) and the scan-edge pass (CHECKS-1) changed what
+# existing lines check, not their number. Sabotage S3904-S3913 red here.
+# [CHECKERS] U2d (on its own base, 528/41 -> 675/51): +147 PASS / +10 NOTE: two machine lines per case, the
 # reverse scan from every nonzero end through the RESOLVE twin
 # (`reverse@from`) and find-all (search + reverse@from + notempty retry,
 # libpcre2's pcre2demo iteration), both NOTE where there is no reverse
@@ -155,11 +170,29 @@ fi
 # `(?<=ab{3})b*`); three reverse COUNT rows (`(?<=ab{64})b*` exact, the
 # reverse cap's binding point n = 250 exact, n = 260 refuses at the
 # reverse build). Sabotage S3864-S3873 red here.
-# [CHECKERS] U2e: +4 PASS: the UTF-8 checker gate's CK_UTF8 cases (a
-# checker built under -e utf8 through the wrap's gate NONE), each one
-# `utf8-search@from` line from every character boundary.
-PRODUCT_CHECK_PASS=679
-PRODUCT_CHECK_NOTE=51
+# The merge of the two (lane u2dfix): 543/51 -> 690/65: U2d's +147 PASS
+# and +10 NOTE, plus 4 NOTEs on r161's two `\G` cases (each has no reverse
+# machine, so reverse@from and find-all are NOTEs). `(?<!foo)bar`'s
+# alphabet is `fobar` (exhaustive to length 6, reaching `foobar`, where
+# r161's behavioural `primed` reads the column move).
+# [CHECKERS] r162 fixes (lane u2dfix): 690/65 -> 704/65: +13 PASS from the
+# CHECKS-1 witness `(?<=ba)d|ba[cd]|(?<=xy)e|xy[ef]` (red under both
+# partition plants), +1 the k-alternated family's refusal row
+# (COMPLEXITY-1); r161's CPU ratio row became the READ ratio row (an
+# operation count, same one line). The phase-closure clause (SIMULATE-1/
+# CHECKS-5) changed what the facts lines check, not their number.
+# [CHECKERS] U2e (lane u2e): +4 PASS: the UTF-8 checker gate's CK_UTF8 cases
+# (a checker built under -e utf8 through the wrap's gate NONE), each one
+# `utf8-search@from` line from every character boundary. MERGE PENDING
+PRODUCT_CHECK_PASS=704
+PRODUCT_CHECK_NOTE=65
+# r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
+# again with every product state hashed to one slot (src/ir/dfa.c's
+# test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
+# and RESOLVE states apart: the phase compare's only net (S3934). Its own
+# pins (no count, decline or read rows: 704 - 15 = 689 PASS).
+PRODUCT_CHECK_COLLIDE_PASS=689
+PRODUCT_CHECK_COLLIDE_NOTE=65
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
@@ -199,6 +232,20 @@ elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -eq "$PRODUCT_CHECK_
     ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes, $PRODUCT_CHECK_INC inconclusive (all pinned)"
 else
     bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), inconclusive pinned $PRODUCT_CHECK_INC, $(grep -c '^FAIL' "$OUTX") failed — see above"
+fi
+if [ "$binx_rc" -ne 77 ]; then
+    OUTC="$WORKDIR/product_check_collide.out"
+    (
+        if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
+        exec "$BINX" collide
+    ) 2>&1 | tee "$OUTC"
+    binc_rc="${PIPESTATUS[0]}"
+    if [ "$binc_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_PASS" ] &&
+       [ "$(grep -c '^NOTE' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_NOTE" ]; then
+        ok "product_check collide: $(grep -c '^PASS' "$OUTC") sub-checks green, $(grep -c '^NOTE' "$OUTC") notes (pinned)"
+    else
+        bad "product_check collide: rc $binc_rc, $(grep -c '^PASS' "$OUTC") passed (pinned $PRODUCT_CHECK_COLLIDE_PASS), $(grep -c '^NOTE' "$OUTC") notes (pinned $PRODUCT_CHECK_COLLIDE_NOTE), $(grep -c '^FAIL' "$OUTC") failed — see above"
+    fi
 fi
 
 # ---------------------------------------------------------------------------

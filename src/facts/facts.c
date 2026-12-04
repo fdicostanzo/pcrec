@@ -146,7 +146,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
 {
     PatFacts *pf = &cx->job->pf;
     uint64_t d;
-    if (pass) pf->used |= pf_bit(f);
+    if (pass && !pf->quiet) pf->used |= pf_bit(f);
     if (pf_route_unsealed(pf, f)) {
         /* E3 IS PER BRANCH (design §3, r1 A3): not an internal error but the
          * route's decline. A forward NFA that exists here was never wrapped

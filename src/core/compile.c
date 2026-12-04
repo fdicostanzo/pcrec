@@ -352,15 +352,16 @@ static void job_cleanup(Ctx *cx)
  * 1. IT IS BUILT LAST. `PCREC_MAX_SUBSET_ELEMS` is a per-COMPILE budget, so an
  *    optional machine built FIRST could push a MANDATORY one over it and
  *    refuse a pattern that compiles today. Built last, it cannot.
- * 2. IT IS OPTIONAL, so `intern`'s two cap sites record and return instead of
- *    `pcrec_ctx_fail`ing (src/ir/dfa.c). An overflow here is a SELECTION OUTCOME —
+ * 2. IT IS OPTIONAL, so its overflow at any cap DECLINES to its build's frame
+ *    instead of `pcrec_ctx_fail`ing (src/ir/dfa.c `dfa_decline`). An overflow here is a SELECTION OUTCOME —
  *    `<prefix>_match` keeps the search-and-filter form, stamped — never a
  *    diagnostic.
- * 3. THE OVERFLOW RECORD IS SAVED AND RESTORED. `Ctx.dfa_overflowed` means
+ * 3. ITS OVERFLOW WRITES NO OVERFLOW RECORD. `Ctx.dfa_overflowed` means
  *    "the DFA ENGINE cannot compile this pattern", which is FALSE when only
- *    this machine overflowed; leaving it set would make a later, unrelated
- *    `pcrec_ctx_fail` take [SEL-1]'s retry path for the wrong reason. `subset_elems`
- *    is deliberately NOT restored — the memory really was spent.
+ *    this machine overflowed, so `dfa_decline` (src/ir/dfa.c) writes it on
+ *    the MANDATORY arm only (r160 F-1; until then this caller saved and
+ *    restored it by hand). `subset_elems` is deliberately NOT restored — the
+ *    memory really was spent.
  * 4. THE FLAG IS READ HERE AS WELL AS AT THE EMITTER'S CANDIDATE, and the two
  *    are not two decisions. The emitter's `deny` field on the `unwrapped`
  *    candidate is the ONE decision point (D82); this gate only avoids paying
@@ -395,10 +396,6 @@ static void build_anchored_dfa(Ctx *cx)
      * passing it (the row declines where dropping grows the member set). */
     if (cx->anchored_dropped) return;
 
-    bool  saved_overflowed = cx->dfa_overflowed;
-    char  saved_why[sizeof cx->dfa_overflow_why];
-    memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
-
     /* `PCREC_ANCHORED_MAX_STATES` is the anchored machine's own state
      * ceiling, LOWER than the mandatory pair's `PCREC_MAX_DFA_STATES_TABLE`
      * (its derivation: src/core/limits.h [ENG-ABS]); past it this optional
@@ -408,9 +405,6 @@ static void build_anchored_dfa(Ctx *cx)
      * arm. */
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,
                         cx->job->nfa.anch_start);
-
-    cx->dfa_overflowed = saved_overflowed;
-    memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
 
     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
@@ -453,18 +447,13 @@ static void build_notempty_dfa(Ctx *cx)
 /* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` and
  * passed through the scan-edge pass, exactly as the driver builds today's
  * (`forward` says which walk it is). Returns false where it overflowed: the
- * caller then keeps today's machines (§R.5, a decline, never a refusal). The
- * overflow RECORD is saved and restored, `build_anchored_dfa`'s rule: only
- * this optional machine overflowed, not the DFA engine. */
+ * caller then keeps today's machines (§R.5, a decline, never a refusal). An
+ * optional overflow writes no overflow RECORD (`build_anchored_dfa`'s rule
+ * 3): only this machine overflowed, not the DFA engine. */
 static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
                              Dfa *d, int root, bool forward)
 {
-    bool saved_overflowed = cx->dfa_overflowed;
-    char saved_why[sizeof cx->dfa_overflow_why];
-    memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
     pcrec_build_min_dfa(cx, site, nfa, d, root);
-    cx->dfa_overflowed = saved_overflowed;
-    memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
     if (d->overflowed) return false;
     pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
     return true;
@@ -515,16 +504,11 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
         /* `mark_prio`: the probe's build is unpruned and never minimized, so
          * every pre-set's END closure is seen; an overflow answers
          * state-dependent, the side on which FINISH runs. */
-        bool saved_overflowed = cx->dfa_overflowed;
-        char saved_why[sizeof cx->dfa_overflow_why];
-        memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
         job->xprio.prio_probe = true;
         pcrec_build_dfa(cx, &job->xnfa, &job->xprio, false, false,
                         PCREC_MARK_PRIO_MAX_STATES,
                         (int)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES)),
                         job->xnfa.anch_start, true);
-        cx->dfa_overflowed = saved_overflowed;
-        memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
         unsigned seen = job->xprio.prio_seen;
         /* The tie fact says two distances accept at some start: a complete
          * probe that saw no END closure holding two is two constructions
@@ -550,8 +534,8 @@ out:
  * deny) AFTER the forward, reverse and anchored machines are final, so ML
  * can never push a mandatory machine or A over a budget
  * (`build_anchored_dfa`'s rule 1). OPTIONAL like the lowered set: its own
- * cap, the overflow record and the subset budget restored
- * (`revend_build_one`), an overflow the POST row `machine`'s decline.
+ * cap, no overflow record (`revend_build_one`), the subset budget restored
+ * here, an overflow the POST row `machine`'s decline.
  * `lm_built` is the one fact the row's predicate reads of it. */
 static void lmwalk_build(Ctx *cx, Ast *root)
 {

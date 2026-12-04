@@ -10,5 +10,5 @@ SAB_DESC='no ADMIT state gets a twin (every switch is STOP): the reverse scan en
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3869."
 SAB_REACH_POP="tests/core/product_check.c|\(\?<!foo\)bar|1"
 SAB_COUNT=1
-SAB_BEFORE='            d->st[si].twin = twin_of(cx, nfa, d, &rm, si, &sc) + 1;'
-SAB_AFTER='            d->st[si].twin = 0; /* SABOTAGE S3869 */'
+SAB_BEFORE='            const int tw = twin_of(cx, nfa, d, &rm, si, &sc);'
+SAB_AFTER='            const int tw = -1; /* SABOTAGE S3869 */'

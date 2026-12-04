@@ -11474,11 +11474,12 @@ static bool dfa_match_is_unwrapped(Ctx *cx)
  * `dominated` row reads it as a READ of NEXT (its declared edge); every other
  * reader of the presence links (`set-leads`, the builder) re-reads the same
  * proof as a check walk (the trace build's quiet walk: no record, the read
- * stack set aside), and the facts' `used` record is restored, so the trace
- * stream and `--emit-facts` stay the admission's own. */
+ * stack set aside), and the facts' `used` record is not marked (a quiet
+ * window, `PatFacts.quiet`), so the trace stream and `--emit-facts` stay the
+ * admission's own. */
 static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
 {
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     CandScan cs;
 #ifdef PCREC_CAND_TRACE
     int base = cand_eval_base;
@@ -11490,7 +11491,7 @@ static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     return req_pres_proof_of(&cs);
 }
 
@@ -11663,8 +11664,8 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
     const char *kind = pick_kind_name[site_kind_of(cx, SKS_PRE)];
     int base = cand_eval_base;
     /* the facts' `used` record stays the compile's own too: pcrec's own
-     * picks below ask facts as passes */
-    uint32_t used = cx->job->pf.used;
+     * picks below ask facts as passes, in a quiet window */
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     pcrec_cand_trace_quiet++;
     cand_eval_base = cand_eval_depth;
     if (adm == REQ_ADMIT_ONE_ATTEMPT) {
@@ -11815,7 +11816,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         }
     }
 out:
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 }
@@ -12344,17 +12345,19 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot, const CandSel *s
  * compile by the walk alone. The read is LOCATE's declared edge
  * (`cand_nodes[LOCATE].reads/under/by[NEXT]`) and, after NEXT's frame
  * closed, its declared kit ask (`kask[NEXT]`, the start set `cand_row_scan`
- * proves, r7 FIX-2). The facts' `used` record is restored (r7 FIX-5,
- * `req_pres_proof_quiet`'s reason: a world that was not built marks nothing).
- * A longjmp out of the fill ends the attempt (a fresh Ctx per attempt), so
- * nothing reads `cx->opt` after it. In the trace build the fill runs with
+ * proves, r7 FIX-2). The facts' `used` record is not marked (a quiet window,
+ * r7 FIX-5, `req_pres_proof_quiet`'s reason: a world that was not built
+ * marks nothing). A longjmp out of the fill does NOT always end the attempt:
+ * FIT_FORCE_NEXT resumes the SAME Ctx, so `cx->opt` and the quiet depth are
+ * rows of the recovery frame (src/core/frame.c `opt`, `facts-quiet`), which
+ * every landing restores to its frame's mark. In the trace build the fill runs with
  * LOCATE on the predicate stack where the gate asks it from the driver, so
  * its nested selections are checked against LOCATE's declared reads. */
 void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 {
     const pcrec_options *saved = cx->opt;
     pcrec_options *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     UnanchStart us;
     *w = *saved;
     w->flags |= PCREC_NO_LANDMARK_WALK;
@@ -12387,7 +12390,7 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 #ifdef PCREC_CAND_TRACE
     if (pushed) cand_eval_depth--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cx->opt = saved;
     lw->cf_done = true;
 }
@@ -16525,7 +16528,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
         if (run >= 0 && cls->pres[run].verify && cls->run.has_scan) return cls->run.scan;
     }
     if (!pcrec_artifact_has_dfa_scan(cx)) return -1;
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     int at = -1;
     bool refused = false;
 #ifdef PCREC_CAND_TRACE
@@ -16572,7 +16575,7 @@ done:
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     if (refused)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the `@` table's "
                        "cover-row phase-1 ask (src/gen/emit_dfa.c, req_run_at)");
