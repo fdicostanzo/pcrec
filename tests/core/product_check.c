@@ -435,7 +435,11 @@ enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
  * Measured: x4.00 fixed (1,047,554 -> 4,192,258), x8.00 with the linear
  * read planted (S3904: 357,915,648 -> 2,863,314,944); 6.0 is between them,
  * and no load moves either. The CPU figures are the report's
- * (docs/dev/lanes/u2dfix_report.md), never an assertion here. */
+ * (docs/dev/lanes/u2dfix_report.md), never an assertion here.
+ * SCOPE (r165 R-7): the counter is bumped by `slot_live`, so the pin covers
+ * the slot reads that go THROUGH it; that every read does (the stamp
+ * `cqstamp` is read nowhere else) is start_readers_check.py's fact (3)
+ * (S3968: the same linear read done inline is x4.00 here, red there). */
 #define READ_RATIO_MAX 6.0
 typedef struct { const char *pat, *pat2; double max; } ReadCase;
 static const ReadCase reads[] = {

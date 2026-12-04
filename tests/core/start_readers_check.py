@@ -24,6 +24,15 @@ each hit attributed to its enclosing top-level function by brace depth):
      src/ir/dfa.c: a deleted reader call (r164 R-14) or a second hand site is
      RED.
 
+(3) [r165 R-7] THE READ RATIO's COUNTER IS COMPLETE: product_check's READ
+     ratio row counts `Ctx.chk_reads`, which `slot_live` (src/ir/dfa.c)
+     bumps per slot examination, so the pin covers exactly the reads that go
+     through `slot_live`. The generation stamp `cqstamp` is therefore READ
+     in `slot_live` alone (written by `gchk_expand`, allocated by
+     `prod_open`): a function that reads it inline (the measured read
+     bypassing its counter, the critic's x4.00-green / x1.95-instructions
+     variant) is RED. An independent count (instructions) is NOTED, not built.
+
 A function-like or object-like MACRO whose body reads a start member
 (anywhere under src/, any file) is attributed to every function that names
 it (r165 R-5: a file-scope `#define` read no function before).
@@ -182,4 +191,26 @@ if len(sites) >= 8 and not bad and not extra:
 else:
     print(f"FAIL: decline sites: {len(sites)} declared (floor 8); not asked exactly once: "
           f"{', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}"); fails += 1
+# (3) the stamp's readers (r165 R-7)
+STAMP_ROLES = {"slot_live": "read", "gchk_expand": "write", "prod_open": "alloc"}
+dfa = codes.get("src/ir/dfa.c", "")
+stamp_bad, stamp_n = [], 0
+for name, a, b in functions(dfa):
+    body = dfa[a:b]
+    if name == "<data>" or not re.search(r"\bcqstamp\b", body):
+        continue   # the `Prod` declaration names the field
+    stamp_n += 1
+    reads = len(re.findall(r"\bcqstamp\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\](?!\s*=[^=])", body))
+    role = STAMP_ROLES.get(name)
+    if role is None or (reads and role != "read") or (role == "read" and not reads):
+        stamp_bad.append(f"{name} ({reads} read(s))")
+if stamp_n == len(STAMP_ROLES) and not stamp_bad:
+    print(f"PASS: slot reads: the product's slot stamp `cqstamp` is read in `slot_live` alone "
+          f"(the READ ratio row's counter sees every slot examination; {stamp_n} functions "
+          f"name it)")
+else:
+    print(f"FAIL: slot reads: `cqstamp` named by {stamp_n} function(s) (expected "
+          f"{len(STAMP_ROLES)}: {', '.join(STAMP_ROLES)}); outside its role: "
+          f"{', '.join(stamp_bad) or '-'} -- a slot read that bypasses `slot_live` is "
+          f"unseen by the READ ratio row's counter"); fails += 1
 sys.exit(1 if fails else 0)
