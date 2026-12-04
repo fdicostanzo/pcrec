@@ -96,11 +96,15 @@ static char *hm_dup(const char *p, size_t n)
     return d;
 }
 
+/* Loads a measurement set file for `--harness=measures=`: the set, or NULL
+ * after its diagnostic. The set lives for the PROCESS (never freed: a test
+ * build's one-shot CLI; a refused file's partial set too). */
 static const mf_measures *harness_measures_load(const char *path)
 {
     FILE *f = fopen(path, "r");
-    if (!f) { cli_err("--harness=measures=%s: cannot open", path); exit(2); }
+    if (!f) { cli_err("--harness=measures=%s: cannot open", path); return NULL; }
     mf_measures *ms = calloc(1, sizeof *ms);
+    if (!ms) { perror("calloc"); exit(1); }
     mf_measure *rows = NULL;
     size_t cap = 0;
     char line[8192], cols[16][32];
@@ -161,7 +165,11 @@ static const mf_measures *harness_measures_load(const char *path)
             }
             char *v = hm_dup(get[3], gl[3]), *end;
             long long x = strtoll(v, &end, 10);
-            if (*end) { cli_err("--harness=measures=%s: value_e6 %s is not an integer", path, v); exit(2); }
+            if (*end) {
+                cli_err("--harness=measures=%s: value_e6 %s is not an integer", path, v);
+                fclose(f);
+                return NULL;
+            }
             free(v);
             rows[ms->nrows++] = (mf_measure){ hm_dup(get[0], gl[0]), x,
                                               get[2] ? hm_dup(get[2], gl[2]) : NULL,
@@ -171,7 +179,7 @@ static const mf_measures *harness_measures_load(const char *path)
     }
     fclose(f);
     ms->rows = rows;
-    if (!ms->id) { cli_err("--harness=measures=%s: no `id` in its header section", path); exit(2); }
+    if (!ms->id) { cli_err("--harness=measures=%s: no `id` in its header section", path); return NULL; }
     return ms;
 }
 #endif
@@ -642,11 +650,13 @@ static int harness_any(const PcrecHarnessOptions *h)
 /* [CHECKERS] U2e-2 R3: the VALUED levers' parsers (harness_levers.def's
  * `parse` column), each given the text after `--harness=SPELLING`; 0 on
  * success, 1 after its diagnostic. */
-/* [MEMFN] R17-b' B1: the set handed to the kit (a test build's) */
+/* [MEMFN] R17-b' B1: the set handed to the kit (a test build's); it lives
+ * for the process (r170 MEMSTRUCT-1: a repeated lever leaves the earlier
+ * set allocated, never read) */
 static int lever_parse_measures(const char *v, PcrecHarnessOptions *h)
 {
     h->measures = harness_measures_load(v);
-    return 0;
+    return h->measures ? 0 : 1;
 }
 
 /* [MEMFN] R-45: the kit's valued lever, the span forms' inline head. N is
@@ -1350,15 +1360,23 @@ static int cli_push_code_header(CliState *st, const char *v)
     return 0;
 }
 
+/* Refuses the unknown option `a` met in `where` (the usage text too on the
+ * command line); returns 1. */
+static int cli_unknown_option(const char *a, const char *where)
+{
+    cli_err("unknown option '%s' in the %s (use -- "
+                    "before a pattern that starts with '-')",
+            a, where);
+    if (!strcmp(where, "command line")) usage(stderr);
+    return 1;
+}
+
 static int cli_parse(int argc, char **argv, CliState *st, const char *where, CliUnadmitted *u)
 {
     pcrec_options opt = st->opt;
     int no_more_opts = 0;
     for (int i = 0; i < argc; i++) {
         const char *a = argv[i];
-#ifdef PCREC_HARNESS
-        int hl;   /* harness_lever_arg's answer (the lever arm below) */
-#endif
         /* [LIM-2] N1: computed once per token so the dispatch below and its
          * body read the SAME match rather than re-scanning the table. */
         const int rom_idx = raise_only_match(a);
@@ -1613,10 +1631,14 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
          * later flag wins (any value option's argv rule). */
         else if (!strncmp(a, "--memfn=", 8)) opt.memfn = a + 8;
 #ifdef PCREC_HARNESS
-        /* [CHECKERS] U2e-2 R3 (checkers.md (h)): every test-only lever, one
-           loop over src/core/harness_levers.def (`harness_lever_arg`) */
-        else if (!strncmp(a, "--harness=", 10) &&
-                 (hl = harness_lever_arg(a + 10, &st->harness)) >= 0) {
+        /* [CHECKERS] U2e-2 R3 (checkers.md (h)): every test-only lever,
+           matched against src/core/harness_levers.def's rows by
+           `harness_lever_arg` (one X-macro-unrolled test per row, first
+           match wins; bit rows are bit-fields, so there is no offsetof
+           table to loop over) */
+        else if (!strncmp(a, "--harness=", 10)) {
+            const int hl = harness_lever_arg(a + 10, &st->harness);
+            if (hl < 0) return cli_unknown_option(a, where);
             if (hl) return 1;
         }
 #endif
@@ -1900,13 +1922,7 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
             }
             if (libdir_push(st, argv[++i]) != 0) return 1;
         }
-        else if (a[0] == '-' && a[1]) {
-            cli_err("unknown option '%s' in the %s (use -- "
-                            "before a pattern that starts with '-')",
-                    a, where);
-            if (!strcmp(where, "command line")) usage(stderr);
-            return 1;
-        }
+        else if (a[0] == '-' && a[1]) return cli_unknown_option(a, where);
         else if (cli_operand(st, a) != 0) return 1;
     }
     st->opt = opt;
