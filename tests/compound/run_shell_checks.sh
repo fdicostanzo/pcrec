@@ -175,9 +175,8 @@ else bad "(4) --harness=span-head=8 renders no '_j = 8; for (' loop on $SHPAT: t
 # are the K172 witnesses (they go red on the pre-fix shape: a hand list naming walk_arms only); the three
 # `restore=` rows are walk_arms guards, the one lever the old gate honoured, so they cannot detect K172.
 # NOT byte-witnessed here: kit-proof (changes no byte by design), measures= (a trace-build channel only), and
-# no-compound: a `.rxt` compile never admits a compound (`^\s+|\s+$` stamps RX_COMPOUND "split" on --pattern,
-# "none" on a .rxt, before and after K172), so the lever is not observable on that path; whether a `.rxt`
-# target should be compound-eligible is ruled out of K172's scope (manager, 2026-12-04, r166).
+# no-compound: observable on a `.rxt` compile since K175 (a `.rxt` target now makes the compound choice
+# `--pattern` makes), and witnessed by section (6) below.
 mkdir -p "$W/k172/a" "$W/k172/b" "$W/k172/c" "$W/k172/d"
 k172norm() { sed 's/^\( *\.name = \)"[^"]*"/\1"N"/' "$1"; }
 k172row() { # LEVER PATTERN [FEATURES]
@@ -223,6 +222,54 @@ for r in f q; do
         bad "(5b) K172 --harness=arm-reach does not reach the compound's part '$r' (part compile dropped the lever)"
     fi
 done
+
+# ---- (6) K175: the compound choice is the PATTERN's, not the entry point's ----------------------------------
+# An `.rxt` target compiled through the composer declined every compound (`defs || compose` gated the walk), so
+# `^ab|c$` stamped "none" where `--pattern` stamps "split". Each k175row: the same pattern, same features, via
+# `--pattern` and via a one-target `.rxt`, must carry the SAME compound stamp and the same bytes (modulo the
+# name and #include line), and the stamp must be `split` (control: the row measures a compound at all).
+# The INTENDED difference is the third kind of row: a target whose pattern binds a definition ships "none"
+# (its parts are compiled from the text alone and could not reproduce the bound tree), while a file whose
+# definitions the pattern never names does not decline.
+mkdir -p "$W/k175/a" "$W/k175/b"
+k175row() { # PATTERN
+    local P="$1"
+    printf 'target rx = t\npattern %s\nname t\n' "$P" > "$W/k175/t.rxt"
+    rm -f "$W/k175/a/x.c" "$W/k175/a/x.h" "$W/k175/b/x.c" "$W/k175/b/x.h"
+    if ! pcrec_run "$HARNESS" --features all -p rx -o "$W/k175/a/x.c" --pattern "$P" 2>/dev/null \
+       || ! pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/t.rxt" 2>"$W/k175/b.err"; then
+        bad "(6) K175 a compile of '$P' failed: $(head -1 "$W/k175/b.err" 2>/dev/null)"
+    elif [ "$(stamp COMPOUND "$W/k175/a/x.c")" != split ]; then
+        bad "(6) K175 control: --pattern '$P' does not stamp RX_COMPOUND split: the row measures no compound"
+    elif [ "$(stamp COMPOUND "$W/k175/b/x.c")" != split ]; then
+        bad "(6) K175 the .rxt compile of '$P' stamps RX_COMPOUND '$(stamp COMPOUND "$W/k175/b/x.c")' where --pattern stamps split"
+    elif ! cmp -s <(k172norm "$W/k175/a/x.c") <(k172norm "$W/k175/b/x.c"); then
+        bad "(6) K175 the .rxt compile of '$P' differs from --pattern's beyond the target's name"
+    else
+        ok "(6) K175 '$P': the .rxt compile and --pattern make the same compound choice (split), same bytes"
+    fi
+}
+k175row '^ab|c$'
+k175row '^\s+|\s+$'
+# the harness lever reaches the compound a .rxt now admits (the lever row K172 could not witness)
+printf 'target rx = t\npattern ^ab|c$\nname t\n' > "$W/k175/t.rxt"; rm -f "$W/k175/b/x.c" "$W/k175/b/x.h"
+if pcrec_run "$HARNESS" --harness=no-compound --features all -o "$W/k175/b/x.c" "$W/k175/t.rxt" 2>/dev/null \
+   && [ "$(stamp COMPOUND "$W/k175/b/x.c")" = forced-off ]; then
+    ok "(6) K175 --harness=no-compound on a .rxt compile stamps forced-off"
+else
+    bad "(6) K175 --harness=no-compound on a .rxt compile does not stamp forced-off"
+fi
+# the intended difference, and its control
+printf 'target rx = t\npattern ab\nname d\npattern ^(?&d)|c$\nname t\n' > "$W/k175/d.rxt"
+printf 'target rx = t\npattern zz\nname d\npattern ^ab|c$\nname t\n' > "$W/k175/u.rxt"
+rm -f "$W/k175/b/x.c" "$W/k175/b/x.h"; pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/d.rxt" 2>/dev/null
+[ "$(stamp COMPOUND "$W/k175/b/x.c")" = none ] \
+    && ok "(6) K175 a target that binds a definition ships the plain artifact (the intended difference)" \
+    || bad "(6) K175 a target that binds a definition stamps '$(stamp COMPOUND "$W/k175/b/x.c")', want none"
+rm -f "$W/k175/b/x.c" "$W/k175/b/x.h"; pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/u.rxt" 2>/dev/null
+[ "$(stamp COMPOUND "$W/k175/b/x.c")" = split ] \
+    && ok "(6) K175 a file whose definitions the pattern never names does not decline" \
+    || bad "(6) K175 a file with an unused definition stamps '$(stamp COMPOUND "$W/k175/b/x.c")', want split"
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"

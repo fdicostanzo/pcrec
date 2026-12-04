@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 112
-#error "pcrec: this artifact (abi 112) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 113
+#error "pcrec: this artifact (abi 113) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 112
+#define PCREC_RX_ABI_H 113
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1040,6 +1040,15 @@ attempt. The admission is `docs/design/compound.md` §B.4.
 whose assembled text exceeds an emitted-size cap ships the plain artifact
 (`limits.md` §8.4's `drop-compound` row).
 
+<a id="s3-7-p4"></a>[3.7¶4] **The choice is the pattern's, never the entry point's.** A pattern and
+its options compile to the same compound row (or none) whether they arrive
+as `--pattern`, as a library call or as an `.rxt` target. The one pattern
+that declines for where it was written is a pattern whose compile binds an
+`.rxt` definition into its tree (`rxt_format.md`): its parts are compiled
+from the pattern text alone and could not reproduce the bound tree, so it
+ships the plain artifact. A file that declares definitions the pattern never
+names does not decline.
+
 <a id="s3-8"></a>
 ### 3.8 `<prefix>_next` — the find-all iterator
 
@@ -1650,7 +1659,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `112` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `113` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1808,7 +1817,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `112` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `113` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 

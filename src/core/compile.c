@@ -2341,14 +2341,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile unsigned fit_fired = 0;
     /* [COMPOUND] THE ATTEMPT-LEVEL COMPOUND STATE (compound.md §A.3 item 4,
      * §A.8, §A.11): WALK runs `compound_rows[]` on this attempt; OFF does
-     * not (a part compile, a definition set, `--emit-ir`, or the row the
-     * `drop-compound` rung of `fit_rungs[]` dropped); FORCED is the harness
+     * not (a part compile, `--emit-ir`, or the row the `drop-compound` rung
+     * of `fit_rungs[]` dropped); FORCED is the harness
      * lever's re-emission of the plain text, stamped "forced-off". The walk
      * and its shell are per attempt, so a retry re-decides. `volatile` for
      * `dfa_disabled`'s reason. */
     volatile unsigned char comp_state =
-        (emit_in && (emit_in->part_role || emit_in->req)) || defs || compose ||
-        ir_out ? COMP_OFF : COMP_WALK;
+        (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
+            ? COMP_OFF : COMP_WALK;
     char overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
@@ -3428,8 +3428,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * artifact. Every engine walks: a row's own conjuncts decide (split's
          * A1 declines a VM P), so the engine test is not a second gate. */
         /* [UCP] U3 a compound's parts are byte machines: none for an
-         * island artifact. */
-        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
+         * island artifact.
+         * [K175] A COMPOSED tree (the composer bound a definition into it,
+         * `ndefwraps`) has no part compile that reproduces it: that, and
+         * only that, declines. The choice is the PATTERN's, never the entry
+         * point's: a `.rxt` compile whose pattern binds nothing walks as
+         * `--pattern` does. */
+        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island &&
+            cx.ndefwraps == 0) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
         }
