@@ -48,5 +48,5 @@ SAB_COUNT=1
 # canonical spelling, and its two alpha aliases point AT it -- so this is the
 # same row it always was, spelled against the current struct rather than
 # relying on a zero default nobody wrote.
-SAB_BEFORE='      ENGM_VM, LOOK_REACH_WIDTHS },'
-SAB_AFTER='      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS },   /* SABOTAGE S126 */'
+SAB_BEFORE='      ENGM_VM, LOOK_REACH_WIDTHS, NULL },'
+SAB_AFTER='      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, NULL },   /* SABOTAGE S126 */'
