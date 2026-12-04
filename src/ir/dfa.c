@@ -3254,6 +3254,103 @@ static const BuildKind build_kinds[] = {
       ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */
 };
 
+/* K174 (1) `dist_accepts` as a RUN fact: true when some accepting VIEW a scan
+ * can read carries `adist != 0`. A plain reachability over `tr` is not
+ * enough: a position view is entered only at its position (the EOL view at
+ * n-1 before a final newline, the END view at n), so a state reached only as
+ * an EOL view steps forward only on the newline and an END view never steps
+ * forward (`ab(?=cd)$|abcd`: its one nonzero-distance accept sits behind an
+ * EOL view's `c` edge, dead in every run). Reverse, the walk starts in the
+ * END view at n, steps FROM each position's view (an EOL view on any byte)
+ * and may take the RESOLVE twin at `search_from` before its step; every
+ * column seed is a start (any row, any atom). The modes mirror the emitter's
+ * three-way view rule (tests/core/product_check.c `view_at`, its control).
+ * An over-approximation of the runs only in byte order (any class after any
+ * class), never in the view rule. */
+enum { DR_BASE, DR_EOLP, DR_ENDP, DR_N };
+static int dr_eolview(const Dfa *d, int s) { return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s; }
+static int dr_endview(const Dfa *d, int s) { return d->st[s].endvar >= 0 ? d->st[s].endvar : dr_eolview(d, s); }
+
+/* True when view `v` read under atom `u` accepts at a nonzero distance. */
+static bool dr_dist_read(const Dfa *d, int v, int u)
+{
+    return d->st[v].up[u].accept && d->st[v].up[u].adist != 0;
+}
+
+/* Pushes state `s` in mode `m` unless dead or already seen. */
+static void dr_push(uint8_t *seen, int *stk, int *top, int s, int m)
+{
+    if (s < 0 || seen[(size_t)s * DR_N + (size_t)m]) return;
+    seen[(size_t)s * DR_N + (size_t)m] = 1;
+    stk[(*top)++] = s * DR_N + m;
+}
+
+/* The reads of view `v`: every atom a byte beside it can carry, plus atom 0
+ * (no byte: the subject's edge on the read side). */
+static bool dr_reads(const Dfa *d, int v)
+{
+    if (dr_dist_read(d, v, 0)) return true;
+    for (int c = 0; c < d->ncls; c++)
+        if (dr_dist_read(d, v, d->catom[c])) return true;
+    return false;
+}
+
+static bool dist_accept_reachable(Ctx *cx, Dfa *d, bool reverse)
+{
+    if (d->n == 0) return false;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)d->n * DR_N, 1);
+    int *stk = pcrec_scope_malloc(&sc, (size_t)d->n * DR_N * sizeof(int));
+    int top = 0;
+    const int nl = d->clsmap['\n'];
+    if (reverse) dr_push(seen, stk, &top, d->s0, DR_ENDP);
+    else dr_push(seen, stk, &top, d->s0, DR_BASE);
+    for (int u = 0; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
+    for (int r = 0; r < pcrec_dfa_seed_rows(d); r++)
+        for (int u = 0; u < d->natoms; u++) {
+            const int sd = pcrec_dfa_seed_of(cx, d, r, u);
+            dr_push(seen, stk, &top, sd, DR_BASE);
+            if (reverse) dr_push(seen, stk, &top, sd, DR_EOLP);
+        }
+    bool hit = false;
+    while (top > 0 && !hit) {
+        const int e = stk[--top], s = e / DR_N, m = e % DR_N;
+        if (!reverse) {
+            switch (m) {
+            case DR_BASE:
+                for (int c = 0; c < d->ncls; c++) {
+                    hit |= dr_dist_read(d, s, d->catom[c]);
+                    dr_push(seen, stk, &top, d->st[s].tr[c], DR_BASE);
+                }
+                dr_push(seen, stk, &top, s, DR_EOLP);
+                dr_push(seen, stk, &top, s, DR_ENDP);
+                break;
+            case DR_EOLP: {
+                const int v = dr_eolview(d, s);
+                hit |= dr_dist_read(d, v, d->catom[nl]);
+                dr_push(seen, stk, &top, d->st[v].tr[nl], DR_ENDP);
+                break;
+            }
+            case DR_ENDP:
+                hit |= dr_dist_read(d, dr_endview(d, s), 0);
+                break;
+            }
+            continue;
+        }
+        const int v = m == DR_ENDP ? dr_endview(d, s) : m == DR_EOLP ? dr_eolview(d, s) : s;
+        hit |= dr_reads(d, v);
+        const int from[2] = { v, pcrec_dfa_twin(d, v) };
+        for (int i = 0; i < 2; i++) {
+            if (from[i] < 0) continue;
+            for (int c = 0; c < d->ncls; c++)
+                dr_push(seen, stk, &top, d->st[from[i]].tr[c],
+                        m == DR_ENDP && c == nl ? DR_EOLP : DR_BASE);
+        }
+    }
+    pcrec_scope_close(&sc);
+    return hit;
+}
+
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
  * for the ordinary unanchored machine, `nfa->anch_start` for the anchored
  * MATCH-HERE machine (`[ENG-ABS]`) — writing the interned states into `d`.
@@ -3627,9 +3724,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * `primed` is the start-index column's own (`pcrec_dfa_primed`). */
     if (sc.pr) {
         d->facts.resolves = sc.pr->upcoming;
-        for (int si = 0; si < d->n && !d->facts.dist_accepts; si++)
-            for (int u = 0; u < d->natoms; u++)
-                if (d->st[si].up[u].adist != 0) d->facts.dist_accepts = true;
+        d->facts.dist_accepts = dist_accept_reachable(cx, d, reverse);
     }
     /* D164 B3 (endmark.md §R.3): an untagged machine's accept values are the
      * set {0} or nothing, which is what lets the value compares stand for the

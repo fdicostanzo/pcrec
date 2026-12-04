@@ -498,8 +498,7 @@ typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
 static void product_seen(void *ud, const Ast *a)
 {
     ProductSeen *ps = ud;
-    if (a->k != A_LOOK) return;
-    if (pcrec_look_row_of(ps->cx, a)->dfa_host != LOOK_DFA_CHECKER) return;
+    if (!pcrec_look_is_product(ps->cx, a)) return;
     if (!ps->first || a->reg_at < ps->first->reg_at) ps->first = a;
 }
 

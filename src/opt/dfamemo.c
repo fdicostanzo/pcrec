@@ -306,7 +306,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
      * row recorded on the node (a node reaches an `N_CHK` only through a row
      * whose DFA host is the checker); assert it, never re-decide it */
-    if (pcrec_look_row_of(cx, c->look)->dfa_host != LOOK_DFA_CHECKER)
+    if (!pcrec_look_is_product(cx, c->look))
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
                        "(pattern offset %zu)", c->look->reg_at);

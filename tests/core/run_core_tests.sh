@@ -192,8 +192,12 @@ fi
 # (R-1: a primed reverse machine, row 0 dead), +1 the never-match proof's
 # line (R-1, against libpcre2's positives; reach floor 6 of 12); +1 NOTE the
 # accept-uniform line, a NOTE until U2e-2 brings its witness (R-15).
-PRODUCT_CHECK_PASS=724
-PRODUCT_CHECK_NOTE=66
+# K174 (lane u2e2b1): 724/66 -> 746/71: the two K174 cases as pins,
+# `ab(?=cd)$|abcd` (+13 PASS; +1 NOTE: its reverse column is primed with no
+# answer moved, the sampling rule's over-approximation NOTE) and
+# `x(?=y{300})` with its 301-byte extra subject (+9 PASS, +4 NOTE).
+PRODUCT_CHECK_PASS=746
+PRODUCT_CHECK_NOTE=71
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -202,8 +206,9 @@ PRODUCT_CHECK_NOTE=66
 # one-state-cap line, which the collide pass also prints (u2efix): 690;
 # r164 (u2efix): +13 `z(?=ab)`, +1 the never-match line = 704, +1 NOTE the
 # accept-uniform line = 66).
-PRODUCT_CHECK_COLLIDE_PASS=704
-PRODUCT_CHECK_COLLIDE_NOTE=66
+# K174 (u2e2b1): the two cases again, 704/66 -> 726/71.
+PRODUCT_CHECK_COLLIDE_PASS=726
+PRODUCT_CHECK_COLLIDE_NOTE=71
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a

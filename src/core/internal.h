@@ -3275,8 +3275,9 @@ typedef struct {
  * names, never a stand-in:
  *   resolves      the build has an UPCOMING-side checker: on the reverse
  *                 machine, a RESOLVE phase below `search_from` (rev-end)
- *   dist_accepts  some accept carries `adist != 0`: the match end is not the
- *                 accepting position (cover's walk depth)
+ *   dist_accepts  some RUN-reachable accepting view carries `adist != 0`
+ *                 (view-aware, K174): the match end is not the accepting
+ *                 position (cover's walk depth)
  * The third, `primed` (its start depends on more than the byte before: the
  * seed and reseed sites), is the start-index column's and is read off it
  * (`pcrec_dfa_primed`, r161: the machine fact, not the checker list's).
@@ -6045,6 +6046,10 @@ Ast *pcrec_look_lower(Ctx *cx, const PcrecLookIn *in);
 /* The lowering row an A_LOOK records, the ONE read of its `row` field; a loud
  * internal error on a node with none (a skipped writer) or on a non-A_LOOK. */
 const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a);
+/* True when `a` is a lookaround whose recorded lowering row hosts the DFA as
+ * a checker product (`LOOK_DFA_CHECKER`): the ONE per-node product test
+ * (r168b F6), read by engine selection's rows and the checker build. */
+bool pcrec_look_is_product(Ctx *cx, const Ast *a);
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.

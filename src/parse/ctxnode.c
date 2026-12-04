@@ -235,6 +235,13 @@ const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a)
     return a->u.look.row;
 }
 
+/* `pcrec_look_is_product` (internal.h): the node is a lookaround its recorded
+ * row hosts as a checker product; any other node answers false. */
+bool pcrec_look_is_product(Ctx *cx, const Ast *a)
+{
+    return a->k == A_LOOK && pcrec_look_row_of(cx, a)->dfa_host == LOOK_DFA_CHECKER;
+}
+
 /* `pcrec_look_reach_chars` (internal.h): the column read through the node's
  * own row; its raising caller is the judging walk in
  * src/parse/mod_lookaround.c (`lj_walk`, at either of its timings), the only

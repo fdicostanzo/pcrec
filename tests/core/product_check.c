@@ -207,6 +207,22 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
 typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT,
                CK_PRIMEDECLINE, CK_UTF8 } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
+/* K174 (2) a case's one EXTRA subject, `lead` then `nrep` copies of `rep`,
+ * simulated after the generated pool: a fact whose shortest witness is
+ * longer than the pool (`x(?=y{300})`) is observed on it. */
+typedef struct { const char *pat, *lead; char rep; int nrep; } Extra;
+static const Extra extras[] = {
+    { "x(?=y{300})", "x", 'y', 300 },
+};
+enum { SUBJ_MAX = 400 };   /* the longest subject: the generated pool's 20 and an extra */
+
+/* The case's extra subject, or NULL. */
+static const Extra *extra_of(const char *pat)
+{
+    for (size_t i = 0; i < sizeof extras / sizeof extras[0]; i++)
+        if (strcmp(extras[i].pat, pat) == 0) return &extras[i];
+    return NULL;
+}
 
 /* Every lookaround a case means as a checker has a body longer than one
  * character: a one-character body is the `ctx-node` row's (an A_CTX, never
@@ -347,6 +363,13 @@ static const Case cases[] = {
      * minimum witness of the checker's gate (S3893), which a non-nullable
      * host never reaches */
     { "(?<=\xc3\xa9\xc3\xa9)x?",                    "\xc3\xa9" "xa", CK_UTF8 },
+    /* K174 (dist-fact-fail) both causes as pins: (1) the nonzero-distance
+     * accept sits behind an EOL view's `c` edge, dead in every run, so
+     * `dist_accepts` must read 0; (2) the accept needs a 301-byte subject,
+     * so the pool alone cannot observe `dist_accepts` 1 (a NOTE with the
+     * length) and the extra subject x y^300 must */
+    { "ab(?=cd)$|abcd",                             "abcd", CK_PRODUCT },
+    { "x(?=y{300})",                                "xy",   CK_PRODUCT },   /* extras[] */
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -798,6 +821,77 @@ static char pair_first[96];
 #define PAIR_REACH_MIN 6   /* half the measured 12 (`z(?=ab)` among them), 2026-12-04 */
 #define CAP1_MIN 25   /* half the measured 50 (r163, 2026-12-04) */
 
+/* K174 (2) / r168b F4 THE POOL'S BOUND, stated per sampled fact: the length
+ * of the shortest subject over `alpha` that can show the fact, -1 when none
+ * can. A fact true on the machine that no pool subject showed is a NOTE
+ * naming that length when it exceeds the pool's longest subject, never a
+ * silent pass and never a FAIL the pool could not have avoided. */
+
+/* `primed`: the fewest bytes of `alpha` that step the priming table from
+ * row 0 to a row whose column differs from row 0 (breadth first). */
+static int primed_witness_len(Ctx *cx, const Dfa *x, const PcrecPrime *pt,
+                              const char *alpha)
+{
+    if (!pt || x->nprime <= 1) return -1;
+    int *dist = malloc((size_t)pt->nrows * sizeof *dist), *q = malloc((size_t)pt->nrows * sizeof *q);
+    for (int r = 0; r < pt->nrows; r++) dist[r] = -1;
+    int qh = 0, qt = 0, best = -1;
+    dist[0] = 0;
+    q[qt++] = 0;
+    while (qh < qt && best < 0) {
+        const int r = q[qh++];
+        for (int u = 0; u < x->natoms && best < 0; u++)
+            if (pcrec_dfa_seed_of(cx, x, r, u) != pcrec_dfa_seed_of(cx, x, 0, u)) best = dist[r];
+        for (const char *a = alpha; *a && best < 0; a++) {
+            const int t = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[(uint8_t)*a]];
+            if (dist[t] < 0) { dist[t] = dist[r] + 1; q[qt++] = t; }
+        }
+    }
+    free(dist);
+    free(q);
+    return best;
+}
+
+/* `dist_accepts`: the fewest bytes of `alpha` from a start (`s0`, the column)
+ * to a state one of whose position views accepts at a nonzero distance
+ * (breadth first over `tr`; a read at the reached position, plus one byte
+ * for a view entered past it). */
+static int dist_witness_len(Ctx *cx, const Dfa *x, const char *alpha)
+{
+    if (x->n == 0) return -1;
+    int *dist = malloc((size_t)x->n * sizeof *dist), *q = malloc((size_t)x->n * sizeof *q);
+    for (int i = 0; i < x->n; i++) dist[i] = -1;
+    int qh = 0, qt = 0, best = -1;
+    for (int r = 0; r < (x->nprime ? x->nprime : 1); r++)
+        for (int u = -1; u < x->natoms; u++) {
+            const int st = u < 0 ? x->s0 : pcrec_dfa_seed_of(cx, x, r, u);
+            if (st >= 0 && dist[st] < 0) { dist[st] = u < 0 ? 0 : 1; q[qt++] = st; }
+        }
+    while (qh < qt && best < 0) {
+        const int st = q[qh++];
+        const int vs[3] = { st, x->st[st].eolvar, x->st[st].endvar };
+        for (int i = 0; i < 3 && best < 0; i++)
+            for (int u = 0; vs[i] >= 0 && u < x->natoms; u++)
+                if (pcrec_dfa_view_accept(x, vs[i], u) && pcrec_dfa_view_adist(x, vs[i], u) != 0)
+                    best = dist[st] + (i > 0);
+        for (const char *a = alpha; *a && best < 0; a++) {
+            const int t = x->st[st].tr[x->clsmap[(uint8_t)*a]];
+            if (t >= 0 && dist[t] < 0) { dist[t] = dist[st] + 1; q[qt++] = t; }
+        }
+        /* a SCAN EDGE's members are not on `tr` (src/opt/scanedge.c): its
+         * exit is `scan_next` after `scan_span` bytes (an upper bound on the
+         * shortest, enough for a NOTE's length) */
+        const DState *h = &x->st[st];
+        if (h->scan_span > 0 && h->scan_next >= 0 && dist[h->scan_next] < 0) {
+            dist[h->scan_next] = dist[st] + h->scan_span;
+            q[qt++] = h->scan_next;
+        }
+    }
+    free(dist);
+    free(q);
+    return best;
+}
+
 /* Builds every machine of the current case from `root` into `B` and checks
  * it. */
 static void run_case(Ctx *cx, Ast *root)
@@ -881,8 +975,11 @@ static void run_case(Ctx *cx, Ast *root)
 
     Tally t[M_N];
     memset(t, 0, sizeof t);
-    char buf[64];
-    uint8_t s[64];
+    char buf[SUBJ_MAX + 24];
+    uint8_t s[SUBJ_MAX];
+    int pool_max = 0;   /* the longest subject simulated (K174 (2)) */
+    const Extra *xs = extra_of(k->pat);
+    bool extra_done = xs == NULL;
     int na = (int)strlen(k->alpha), maxlen = 1;
     for (long cnt = na; cnt * na <= 20000 && maxlen < 12; cnt *= na) maxlen++;
     unsigned rng = 12345u;
@@ -895,11 +992,18 @@ static void run_case(Ctx *cx, Ast *root)
             long r = iter, len = 0, span = 1;
             while (r >= span) { r -= span; span *= na; len++; }
             if (len > maxlen) {
-                if (iter - 1 > 300 + 50000) break;
                 long ex = iter;
                 long tot = 0; span = 1;
                 for (int L = 0; L <= maxlen; L++) { tot += span; span *= na; }
-                if (ex - tot >= 300) break;
+                if (iter - 1 > 300 + 50000 || ex - tot >= 300) {
+                    if (extra_done) break;
+                    /* K174 (2) the case's extra subject, once, last */
+                    extra_done = true;
+                    n = (int)strlen(xs->lead);
+                    memcpy(s, xs->lead, (size_t)n);
+                    for (int i = 0; i < xs->nrep && n < SUBJ_MAX; i++) s[n++] = (uint8_t)xs->rep;
+                    goto have;
+                }
                 n = maxlen + 1 + (int)((rng = rng * 1103515245u + 12345u) >> 16) % 8;
                 for (int i = 0; i < n; i++)
                     s[i] = (uint8_t)k->alpha[((rng = rng * 1103515245u + 12345u) >> 16) % (unsigned)na];
@@ -910,6 +1014,7 @@ static void run_case(Ctx *cx, Ast *root)
         }
         for (int i = 0; i < n; i++) s[i] = (uint8_t)k->alpha[idx[i]];
     have:
+        if (n > pool_max) pool_max = n;
         memcpy(buf, s, (size_t)n);
         buf[n] = 0;
         int ps, pe, as, ae, rs, re;
@@ -1072,7 +1177,19 @@ static void run_case(Ctx *cx, Ast *root)
      *   dist_accepts <=> a reached accept read a nonzero `adist` (`hits`);
      * and the column's row 0 IS `s1u[]` (§3.6). Not driven from past 0 (a
      * `\G` host with a consumed checker), `differ` has no evidence: primed
-     * is then not compared. */
+     * is then not compared.
+     * K174 / r168b F4 THE SAMPLING BOUND, one rule for both sampled facts:
+     * the UNSAFE direction (evidence without the fact: a primed machine
+     * read as unprimed, a distance read as none) is always a FAIL. A fact
+     * with no evidence is a NOTE, counted and pinned, naming the length of
+     * its shortest witness over the case's alphabet against the pool's
+     * longest subject: for `dist_accepts` only when that witness is longer
+     * than the pool (the fact is a RUN fact since K174 (1), so a short
+     * witness the pool missed is a FAIL); for `primed` also where the pool
+     * reaches the row (a column whose rows differ only where no answer can
+     * tell them apart, `ab(?=cd)$|abcd`'s reverse: the fact is the
+     * column's, r161, and over-approximates the answers; it only declines
+     * more). */
     {
         bool ok = true;
         char why[256] = "";
@@ -1080,10 +1197,30 @@ static void run_case(Ctx *cx, Ast *root)
             if (f == F_REVERSE && !has_rev) continue;
             const Dfa *x = fm[f];
             const bool upc = f == F_REVERSE ? has_behind : has_ahead;
+            const PcrecPrime *ptab = f == F_REVERSE ? rn->prime : fn->prime;
+            const bool pr_seen0 = !(f != F_REVERSE && from_off);
+            if (pr_seen0 && pcrec_dfa_primed(x) && !differ[f]) {
+                const int L = primed_witness_len(cx, x, ptab, k->alpha);
+                printf("NOTE: %-46s facts: %s primed 1, no answer moved by the column "
+                       "(shortest row-moving window %d bytes, pool longest %d)\n",
+                       k->pat, fname[f], L, pool_max);
+                note_n++;
+                differ[f] = true;   /* the NOTE stands for the evidence */
+            }
+            if (pcrec_dfa_dist_accepts(x) && hits[f] == 0) {
+                const int L = dist_witness_len(cx, x, k->alpha);
+                if (L > pool_max) {
+                    printf("NOTE: %-46s facts: %s dist_accepts 1, no nonzero-distance read "
+                           "(shortest witness %d bytes, pool longest %d)\n",
+                           k->pat, fname[f], L, pool_max);
+                    note_n++;
+                    hits[f] = -1;   /* the NOTE stands for the evidence */
+                }
+            }
             const bool pr_ok = (f != F_REVERSE && from_off) ||
                                pcrec_dfa_primed(x) == differ[f];
             const bool f_ok = pr_ok && pcrec_dfa_resolves(x) == upc &&
-                              pcrec_dfa_dist_accepts(x) == (hits[f] > 0);
+                              pcrec_dfa_dist_accepts(x) == (hits[f] != 0);
             if (!f_ok && ok)
                 snprintf(why, sizeof why, "%s: primed %d (answers moved by "
                          "the column: %d), resolves %d (AST %d), dist_accepts %d "
@@ -1116,7 +1253,7 @@ static void run_case(Ctx *cx, Ast *root)
                 for (size_t w = 0; w < sizeof want / sizeof want[0]; w++) {
                     if (want[w].fact == 'p' && !pr_seen) continue;
                     const bool exp = want[w].fact == 'p' ? differ[f]
-                                   : want[w].fact == 'r' ? upc : hits[f] > 0;
+                                   : want[w].fact == 'r' ? upc : hits[f] != 0;
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {
                         if (ok) snprintf(why, sizeof why, "%s: decline site %s "
                                          "reads the wrong fact", fname[f],
