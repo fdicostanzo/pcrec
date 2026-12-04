@@ -1167,6 +1167,29 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [GROUP0] STATE:not-started — `(?<0>...)`: a group whose span IS the reported match (pcrec extension; PCRE2 has none)
+  filed: 2026-12-04 owner: "do set up plan items to cover it (the group 0, the named group, other?) which we can look at at some later point"; the idea is his of 2026-11-08 ("a named group that becomes the match"; "Perhaps we just state group 0")
+  status (2026-12-04): unscheduled, nothing built; the placement rule is RULED (D193); the find-all resume and four smaller points are open
+  next: none until the owner raises it; then a discussion of the OPEN list, then a design
+  refs: docs/design/plan_row_bodies/POSTFACT.md (2026-11-08 and 2026-11-09 entries); decisions D193; docs/design/cond_family.md X9; docs/design/endmark.md; [CHECKERS]; [POSTFACT]
+  2026-12-04 (manager, from the record): RULED (D193): at most one group 0 on any path (alternation max, sequence sum, repeat multiply; refused at the second's offset); a path with none reports the whole match; it consumes its outside context. OPEN: find-all resume at the reported or the consumed end (the one real semantic choice), the advance rule for an empty reported match, the interaction with `\K`, the feature-family placement and the spec hunk. Engines: VM = a capture replacing the match; DFA at a FIXED place = lookaround context through [CHECKERS] U2-U4 (`A(?<0>B)C` as `(?<=A)B(?=C)` under reported-end resume)
+  - [GROUP0-DFA-VARIABLE] STATE:not-started — group 0 at a VARIABLE place in the DFA (inside an alternation, or not at fixed context)
+    filed: 2026-12-04 manager, with [GROUP0]
+    status (2026-12-04): needs capture tracking (D193: "inside an alternation needs capture tracking"): the span's two ends become two tags, so it rides [CHECKERS] U5 (tag edges, [ENG-TDFA]); until then such patterns stay on the VM
+    trigger: [GROUP0] built AND [CHECKERS] U5 landed
+    refs: docs/design/checkers.md (U5 row); [ENG-TDFA]
+- [GROUP-NUMBERS] STATE:not-started — `(?<N>...)`: a group that writes existing capture slot N, taking no number of its own
+  filed: 2026-12-04 owner (with [GROUP0]); the idea is his of 2026-11-09 ("other numbers are OK if understood as REPEATING a number")
+  status (2026-12-04): unscheduled; every rule below is a manager LEANING, none ruled
+  next: none until the owner raises it; rule the leanings with run examples, and decide the order against [BRANCH-RESET]
+  refs: docs/design/plan_row_bodies/POSTFACT.md (2026-11-09 entry); [BRANCH-RESET] build note; [GROUP0]
+  2026-12-04 (manager, from the record): one mechanism for three things: N = 0 is [GROUP0]; N >= 1 repeats an existing group; `(?|...)` branch reset becomes sugar for it (`(?|(a)|(b))` = `(?:(a)|(?<1>b))`), so [BRANCH-RESET] would build ON it. Rules are manager LEANINGS, none ruled: N must exist; the last writer set in match order wins; a non-participating writer leaves the slot; a name binds to the number (two names for one number = error); backreferences and calls see the slot. No valid PCRE2 pattern changes meaning (a name cannot start with a digit, error 144)
+- [END-MARK-SURFACE] STATE:not-started — a written end-of-match mark (the `\K` mirror for the match END) as pcrec syntax
+  filed: 2026-12-04 owner (the "other?" of [GROUP0]); the idea is his ("it also suggests a `\K` equivalent for end of matches")
+  status (2026-12-04): unscheduled; only a user spelling is new, and it may fold into [GROUP0]
+  next: none until the owner raises it; decide with [GROUP0]
+  refs: docs/design/plan_row_bodies/POSTFACT.md (the end-reset entry); decisions D164; docs/design/endmark.md; [GROUP0]
+  2026-12-04 (manager, from the record): the INTERNAL mark is designed and ruled (D164, endmark.md; [CHECKERS] U4 makes it a row); only a user spelling is new. It needs a placeholder that cannot collide with PCRE2 syntax and a stated find-all rule (resume at the reported end). [GROUP0] carries both marks in one construct, so this row may fold into it: decide together
 - [PRED-CLI-OPTIONS] STATE:not-started — the CLI side of predicate restrictions: flags and source statements combine, the stricter winning
   filed: 2026-12-01 owner via the predicate manager (P-75): restrictions are options (`options.off("vm")`, a target as a named bundle `options.on("simd-dfa")`, placeholder names); a CLI flag such as `--engine=dfa` can only restrict further; a program needing what either side forbids is refused, naming the side that forbids it; `{*} := pcrec` at the top of a program OR an .rxt file (predicate programs inside .rxt)
   status (2026-12-01): unscheduled; nothing asked; triggers with the predicate front end's first build (and [IFACE-PUSH] for the flag surface)
