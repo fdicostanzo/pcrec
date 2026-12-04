@@ -147,14 +147,23 @@ fi
 # case list, in the same change.
 # [CHECKERS] U2c-2: +2, the two OPTIONAL decline rows (k = 26 and k = 20,
 # in-process under the row's own bound; product_check.c's optdecline_row).
-# [CHECKERS] U2c-3: reverse lines are no longer gated on priming (-8 NOTEs
-# turned PASS/checked), the three @from machines per case (search, match-here,
-# retry from every nonzero start position vs libpcre2 startoffset), one
-# "facts" line per case (the machine-fact record and the start-index column)
-# and the five COUNT rows (the projection pin, the priming row's cap and cells
-# boundaries). Sabotage S3839-S3844 red here.
-PRODUCT_CHECK_PASS=528
-PRODUCT_CHECK_NOTE=41
+# [CHECKERS] U2c-3: reverse lines are no longer gated on priming (14 NOTEs
+# turned PASS and 6 new NOTEs, net -8: r161 CHECKS-6), the three @from
+# machines per case (search, match-here, retry from every nonzero start
+# position vs libpcre2 startoffset), one "facts" line per case (the
+# machine-fact record and the start-index column) and the five COUNT rows
+# (the projection pin, the priming row's cap and cells boundaries).
+# Sabotage S3839-S3844 red here.
+# [CHECKERS] r161 fixes (lane u2c3fix): 528/41 -> 543/51. +12 PASS +10 NOTE
+# from the two `\G` cases (SIMULATE-3: `\Gc(?=ab)` 10 PASS, 1 NOTE (no
+# reverse machine); `\G(?<=ab)c` 2 PASS, 9 NOTE (no positive subject, no
+# reverse machine, the consumed+`\G` @from shape not driven)); +3 PASS rows:
+# the priming-decline row (IDENTITY-1), the walk-table WORK count row
+# (COMPLEXITY-3) and the CPU ratio row (COMPLEXITY-2). The behavioural facts
+# lines (CHECKS-2/SIMULATE-2) and the scan-edge pass (CHECKS-1) changed what
+# existing lines check, not their number. Sabotage S3904-S3913 red here.
+PRODUCT_CHECK_PASS=543
+PRODUCT_CHECK_NOTE=51
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
