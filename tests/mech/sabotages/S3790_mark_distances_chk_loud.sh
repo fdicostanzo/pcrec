@@ -1,4 +1,4 @@
-# S3790 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): pcrec_nfa_mark_distances refuses an N_CHK again (stage A's loud arm restored as an overflow): the marked walk over a checker-bearing NFA fails.
+# S3790 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): pcrec_nfa_mark_distances refuses an N_CHK again (stage A's loud arm restored as an overflow): the marked walk over a checker-bearing NFA fails.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Measured on the lane's tree before delivery;

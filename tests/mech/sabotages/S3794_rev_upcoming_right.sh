@@ -1,4 +1,4 @@
-# S3794 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): the reverse machine reads its upcoming side as the RIGHT (r153 REV-EDGE, the defect U2b shipped): pending upcoming obligations resolve at the reverse scan's start, not at subject position 0.
+# S3794 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): the reverse machine reads its upcoming side as the RIGHT (r153 REV-EDGE, the defect U2b shipped): pending upcoming obligations resolve at the reverse scan's start, not at subject position 0.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

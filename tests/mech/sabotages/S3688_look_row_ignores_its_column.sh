@@ -1,7 +1,7 @@
-# S3688 ([GRAPH-FORM] U1) -- THE ENGINE TABLE'S `look-row` IGNORES THE LOWERING
+# S3688 ([CHECKERS] U1) -- THE ENGINE TABLE'S `look-row` IGNORES THE LOWERING
 # ROW'S MASK.
 #
-# THE CLAIM (graph_form.md §2.3): an A_LOOK's engine answer is its lowering row's
+# THE CLAIM (checkers.md §2.3): an A_LOOK's engine answer is its lowering row's
 # mask column, read by `look-row` and by nothing else; the walk no longer reads
 # the stamp's `engines` for A_LOOK. So a `look-row` that answers anything else
 # is visible on the DEFAULT engine.
@@ -13,7 +13,7 @@ SAB_FILE='src/opt/select_engine.c'
 SAB_SUITES='harness lookaround'
 SAB_HARNESS_TARGET='tests/lookaround'
 SAB_DESC='engine_answer_rows'"'"' look-row answers ANY instead of the node'"'"'s lowering-row mask, so a lookaround reaches the DFA erased'
-SAB_DOC_FIGURE='graph_form.md §2.3/§2.4 (the look-row plant, r129 READYU1-6): bar(?=baz) on barx nomatch -> match 0 3. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3688'
+SAB_DOC_FIGURE='checkers.md §2.3/§2.4 (the look-row plant, r129 READYU1-6): bar(?=baz) on barx nomatch -> match 0 3. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3688'
 SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-VM'
 SAB_REACH_EXPECT='REACH-LOOK-VM'
 SAB_EXPECT='DETECTED'

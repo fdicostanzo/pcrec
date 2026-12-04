@@ -1,4 +1,4 @@
-# S3798 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): subset_charge returns overflow on K7 for a MANDATORY machine too, instead of refusing at the charge (r153 CHARGE-UNTESTED, the mandatory half): the build runs on past the budget.
+# S3798 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): subset_charge returns overflow on K7 for a MANDATORY machine too, instead of refusing at the charge (r153 CHARGE-UNTESTED, the mandatory half): the build runs on past the budget.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

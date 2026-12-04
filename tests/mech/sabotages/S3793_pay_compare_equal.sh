@@ -1,4 +1,4 @@
-# S3793 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): view_same's payload compare answers EQUAL (r153 PAYCMP-UNPLANTED, the coordinator's V1): two views with the same threads and different pending obligations intern as one on a slot collision (linear probing reaches the compare on any slot collision, not only a hash collision).
+# S3793 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): view_same's payload compare answers EQUAL (r153 PAYCMP-UNPLANTED, the coordinator's V1): two views with the same threads and different pending obligations intern as one on a slot collision (linear probing reaches the compare on any slot collision, not only a hash collision).
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

@@ -1,4 +1,4 @@
-# S3799 -- [GRAPH-FORM] U2b r154 (lane gfu2bfix2, 2026-12-03): the ONE accept order (`pcrec_dview_accept_cmp`, src/core/internal.h) ignores the reverse product's EDGE ACCEPT (r154 EDGE-MIN-UNWITNESSED, S3784's sibling for `edge`): two reverse states equal in transitions, `accept` and `adist` but not in their edge read merge, and the reverse machine undershoots a true start at subject position 0.
+# S3799 -- [CHECKERS] U2b r154 (lane gfu2bfix2, 2026-12-03): the ONE accept order (`pcrec_dview_accept_cmp`, src/core/internal.h) ignores the reverse product's EDGE ACCEPT (r154 EDGE-MIN-UNWITNESSED, S3784's sibling for `edge`): two reverse states equal in transitions, `accept` and `adist` but not in their edge read merge, and the reverse machine undershoots a true start at subject position 0.
 #
 # Minimizer-only by construction (r155 ACCEPT-1: `view_edge` derives `edge`
 # from list/pay/accept/adist, so views equal in those are equal in `edge`;

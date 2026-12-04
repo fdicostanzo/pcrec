@@ -1,4 +1,4 @@
-# S3795 -- [GRAPH-FORM] U2b r153 (lane gfu2bfix, 2026-12-03): make_state never fills the reverse EDGE ACCEPT column (r153 REV-EDGE, graph_form.md §3.4): a reverse product state whose pending negative lookbehind discharges at subject position 0 reads its plain accept there.
+# S3795 -- [CHECKERS] U2b r153 (lane gfu2bfix, 2026-12-03): make_state never fills the reverse EDGE ACCEPT column (r153 REV-EDGE, checkers.md §3.4): a reverse product state whose pending negative lookbehind discharges at subject position 0 reads its plain accept there.
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Drilled on a scratch copy of the lane's tree

@@ -1,4 +1,4 @@
-# S3825 -- [GRAPH-FORM] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the one interned-tuple table's GENERIC identity (`idtab_slot`: the FNV hash over the cells AND the cell compare) ignores a tuple's last cell, so two payloads differing only in their last obligation's checker state intern as one.
+# S3825 -- [CHECKERS] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the one interned-tuple table's GENERIC identity (`idtab_slot`: the FNV hash over the cells AND the cell compare) ignores a tuple's last cell, so two payloads differing only in their last obligation's checker state intern as one.
 #
 # TWO EDITS, one defect (r155 ACCEPT-1: a compare-only plant is hash-masked, the two tuples
 # rarely share a probe sequence): the hash and the compare both drop the last cell.

@@ -303,7 +303,7 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->xadfa.tab);
         free(cx->job->xprio.st);
         free(cx->job->xprio.tab);
-        /* [GRAPH-FORM] U2b the checker builds' scratch machine. */
+        /* [CHECKERS] U2b the checker builds' scratch machine. */
         free(cx->job->chknfa.st);
         free(cx->job->chkdfa.st);
         free(cx->job->chkdfa.tab);
@@ -484,7 +484,7 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
 {
     Job *job = cx->job;
     long long subset_before = cx->subset_elems;
-    /* graph_form.md §3.1: the rev-end marked machines are OPTIONAL and
+    /* checkers.md §3.1: the rev-end marked machines are OPTIONAL and
      * declined for a product lookaround (`resolves`, §3.10), so ERASE. */
     NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false };
     int ld;
@@ -559,7 +559,7 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     long long subset_before = cx->subset_elems;
     job->lm_built = false;
     if (!pcrec_lmwalk_admits(cx, root)) return;
-    /* graph_form.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
+    /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
     pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
                     &pcrec_nfa_lower_erase);
     if (job->lmnfa.erased == 0 &&
@@ -3160,7 +3160,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            /* [GRAPH-FORM] U2 the exact pair's lowering record (graph_form.md
+            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
              * §3.1's build-site table): PRODUCT where the DFA is the engine
              * (the search, and the match-here and retry machines built over
              * the same NFA), ERASE where the pair is a VM artifact's

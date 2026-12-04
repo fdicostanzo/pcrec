@@ -400,7 +400,7 @@ done <<< "$anchored"
 #     [MEMFN] R17-b' B1, lane fdb1 — the bits of `CandNode.kfields`, which
 #     class fields a slot's kit ask may read: a bit set, 1/2/4/8 forced by
 #     being one bit each; nothing is measured against them).
-#     and NO_RAISE (src/core/limits.c, [GRAPH-FORM] U2c-1 — the `-1` that
+#     and NO_RAISE (src/core/limits.c, [CHECKERS] U2c-1 — the `-1` that
 #     says "this limits.def row has no pcrec_options field raising it"; a
 #     SENTINEL of the offset column, a value the offset type cannot otherwise
 #     mean; nothing is measured against it).

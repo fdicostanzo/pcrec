@@ -14216,7 +14216,7 @@ its case; an outer explicit flag cannot change it), `free` (nothing set it), `we
 for a mark reads with these names; the rulings are unchanged (and-edge-mark: a letter made by `&` is `fixed` if
 either side's is `fixed`; case-free-class-mark: `fixed` only if the flag changes the set; paren-caret-mark: `fixed`;
 "open covers file": an explicit flag at a place reaches `free` and `weak` edges). Main agreed (P-71 reply) and carries
-the names at graph_form.md's next revision and in U8's code.
+the names at checkers.md's next revision and in U8's code.
 
 ### 2026-12-01 OWNER RULING — rx-text-boundary, refined: the predicate module adds NO syntax inside rx text other than holes
 tags: core/patterns/literals core/holes/no-hole core/labels/label-only-group

@@ -126,7 +126,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# [GRAPH-FORM] U2b — the checker product (src/ir/dfa.c), dark: no row admits
+# [CHECKERS] U2b — the checker product (src/ir/dfa.c), dark: no row admits
 # it, so this check points a test-local row at every lookaround through a
 # compose hook and compares each machine (search minimized and not, reverse,
 # match-here, the notempty retry, the marked walk) with libpcre2 over a

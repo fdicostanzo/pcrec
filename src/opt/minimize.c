@@ -41,7 +41,7 @@
 
 #include "core/internal.h"
 
-/* [GRAPH-FORM] r154 ACCEPT-TWO-HOMES one state's view under one atom, for
+/* [CHECKERS] r154 ACCEPT-TWO-HOMES one state's view under one atom, for
  * the sort below. */
 typedef struct {
     const DView *v;
@@ -72,11 +72,11 @@ static int acckey_cmp(const void *a, const void *b)
  * (endmark.md §R.3): on a tagged machine a value is a distance set and two
  * different sets are two outputs; on every untagged machine it is 0/1.
  *
- * [GRAPH-FORM] THE VALUE IS THE WHOLE ACCEPT OUTPUT, keyed by the one
+ * [CHECKERS] THE VALUE IS THE WHOLE ACCEPT OUTPUT, keyed by the one
  * order the intern table keys on (pcrec_dview_accept_cmp, r154
  * ACCEPT-TWO-HOMES): `accept`, then a checker product's `adist` (the bytes
  * since the match end; M2-2's witness `a+?(?=a?b)`), then the reverse
- * product's EDGE ACCEPT (graph_form.md §3.2 item 5, §3.4). No member is
+ * product's EDGE ACCEPT (checkers.md §3.2 item 5, §3.4). No member is
  * keyed by hand here.
  *
  * Per atom, the states with any accept output are sorted by it and each run

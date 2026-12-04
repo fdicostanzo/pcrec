@@ -1,7 +1,7 @@
-# S3718 ([GRAPH-FORM] U1, review r143 F4) -- THE ENGINE TABLE LOSES ITS
+# S3718 ([CHECKERS] U1, review r143 F4) -- THE ENGINE TABLE LOSES ITS
 # `look-row` ROW (the DELETION plant of the lookaround's single VM_ONLY source).
 #
-# THE CLAIM (graph_form.md §2.3): an A_LOOK's engines are its lowering row's
+# THE CLAIM (checkers.md §2.3): an A_LOOK's engines are its lowering row's
 # mask column, read by `engine_answer_rows[]`' `look-row` and by nothing else.
 # The `stamp` fallback reads the dispatching registry row's VM_ONLY, the SAME
 # value, so before r143 deleting `look-row` moved no byte and no row saw it

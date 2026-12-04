@@ -21,7 +21,7 @@
 # lj_judge_pending call, only the postresolve ask sets it), so a deferred lookbehind
 # keeps its raise and S3687's witness is not this row's.
 #
-# vlbmerge (main's [GRAPH-FORM] U1 merged into stage 2, 2026-12-03): main had
+# vlbmerge (main's [CHECKERS] U1 merged into stage 2, 2026-12-03): main had
 # moved this row to the lowering row's raise in src/parse/ctxnode.c. On the
 # merged tree the row builds a lookbehind's A_LOOK on its PENDING table, whose
 # reach column reads 0, so that raise is no lookbehind's contribution; the

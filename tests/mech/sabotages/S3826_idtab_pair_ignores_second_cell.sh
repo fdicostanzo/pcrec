@@ -1,4 +1,4 @@
-# S3826 -- [GRAPH-FORM] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the interned-tuple table's PAIR fast path (`idtab_slot2`, r158 CTX-COST; every open-loop context is a (parent, loop) pair) ignores the second cell in its hash AND its compare, so two contexts opened on one parent by different loops intern as one.
+# S3826 -- [CHECKERS] U2c-1 review r158 IDTAB-CMP-UNPLANTED (lane u2c1fix, 2026-12-03): the interned-tuple table's PAIR fast path (`idtab_slot2`, r158 CTX-COST; every open-loop context is a (parent, loop) pair) ignores the second cell in its hash AND its compare, so two contexts opened on one parent by different loops intern as one.
 #
 # TWO EDITS, one defect (r155 ACCEPT-1: a compare-only plant is hash-masked). Detector: the
 # corpus (`harness`). Drilled on lane u2c1fix's tree: tests/base/k18_deep_nesting.rxt:75-77

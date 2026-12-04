@@ -12,8 +12,8 @@ SAB_REACH='"$PCREC" --emit-facts --features all --pattern "\\s*?$" | grep -F "fo
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-# Re-anchored by lane gfu2 ([GRAPH-FORM] U2, 2026-12-02): `optional` moved from
-# the call's hand argument into the build-site rows (graph_form.md §3.1), so
+# Re-anchored by lane gfu2 ([CHECKERS] U2, 2026-12-02): `optional` moved from
+# the call's hand argument into the build-site rows (checkers.md §3.1), so
 # the plant makes every row this helper builds mandatory, as before.
 SAB_BEFORE='    pcrec_build_min_dfa(cx, site, nfa, d, root);'
 SAB_AFTER='    { PcrecBuildSite mand = *site; mand.optional = false; pcrec_build_min_dfa(cx, &mand, nfa, d, root); }   /* SABOTAGE S889 */'

@@ -1,6 +1,6 @@
-# docs/design/graph_form_model/ — literal model of graph_form.md Part 3 (evidence, not built code)
+# docs/design/checkers_model/ — literal model of checkers.md Part 3 (evidence, not built code)
 
-The rules of `../graph_form.md` Part 3 (the checker product, the obligation tables, priming, the reverse
+The rules of `../checkers.md` Part 3 (the checker product, the obligation tables, priming, the reverse
 pass) executed literally in Python and compared against libpcre2 10.46. Written by r126's SIMULATE critic;
 extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane graphdesign3 for rev 2 (`gfmin.py`). Never built or run by `make`.
 
@@ -40,11 +40,11 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   gen.py seed 7, unb unbounded bodies; rev 2's: a1 r129 REVSIM's 7 twin witnesses, growth the RESOLVE
   growth families for `count=1`; rev 3's: w1 r133's SEEDS-1 witnesses, long r133's long-reach pool, w_seeds2,
   w_whole, w_sites the rev 3 fix witnesses).
-- `out/` — the runs graph_form.md rev 1 cites (option sets in each file's TOTAL line) and rev 2's (`*_rev2.out`,
+- `out/` — the runs checkers.md rev 1 cites (option sets in each file's TOTAL line) and rev 2's (`*_rev2.out`,
   `*_plant_*.out`, `a1_unminimized.out`, `growth_switch_*.out`; commands in rev 2's REVISION 2 block); `out/rev3/` rev 3's (`rev3_*` the fixed rules
   at every site, `plant_*`/`premise_*` the plants and premise runs, `fix_*`/`witness_*` the witness pools,
   `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
-  graph_form.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
+  checkers.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
   `rerun_rev3_m3_1.cmp` the byte-identity of rev 3's M3-1 re-run; commands in the REVISION 4 block).
 
 ## Rules

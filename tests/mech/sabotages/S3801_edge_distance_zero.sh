@@ -1,4 +1,4 @@
-# S3801 -- [GRAPH-FORM] U2b r154 (lane gfu2bfix2, 2026-12-03; review r154 UNPLANTED-NETS, the critic's V3): `view_edge` records every edge accept at distance 0: a reverse product state whose pending lookbehind discharges at subject position 0 reports the wrong start there.
+# S3801 -- [CHECKERS] U2b r154 (lane gfu2bfix2, 2026-12-03; review r154 UNPLANTED-NETS, the critic's V3): `view_edge` records every edge accept at distance 0: a reverse product state whose pending lookbehind discharges at subject position 0 reports the wrong start there.
 #
 # Witness: tests/core/product_check.c (core), the reverse lines of the
 # negative-lookbehind cases (review r154 verify: 3 lines red). Drilled on a

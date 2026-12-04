@@ -10,7 +10,7 @@ Answers come from MINIMIZED tables only (gfmin.moore / Min), as gfmin does.
 usage: python3 -I -B seeds.py POOL site=.. gen=.. [maxlen=5] [n=..] [len=..] [seed=..] [ne=..] + gfmodel Opts
 
 PROVENANCE: written by r133's SEEDS critic (docs/dev/reviews/2026-12-01-r133-graphform3/seeds.md), adopted by lane
-graphdesign4 (2026-12-01) for graph_form.md rev 3; its rules kept as written. Rev 3 additions (defaults reproduce the
+graphdesign4 (2026-12-01) for checkers.md rev 3; its rules kept as written. Rev 3 additions (defaults reproduce the
 critic's runs exactly; each option's first value is the default):
   BORACLE2=<path>      the oracle binary (build boracle2.c into scratch; the critic's copy sat beside the script)
   deadgate=col|s0|off  (adfa/nedfa) SEEDS-2: the scan's dead-entry gate. col = rev 3 (the gate READS the start-index

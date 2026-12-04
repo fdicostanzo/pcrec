@@ -1,4 +1,4 @@
-# S3802 -- [GRAPH-FORM] U2b r154 (lane gfu2bfix2, 2026-12-03; review r154 UNPLANTED-NETS, the critic's V4): the one NFA builder (`pcrec_build_nfa`, r153 ISLAND-VARIANT) drops its record's `island` member: an island lowering builds a byte NFA, and every character-stepped compile refuses (LOUD) instead of building its character-stepped machine.
+# S3802 -- [CHECKERS] U2b r154 (lane gfu2bfix2, 2026-12-03; review r154 UNPLANTED-NETS, the critic's V4): the one NFA builder (`pcrec_build_nfa`, r153 ISLAND-VARIANT) drops its record's `island` member: an island lowering builds a byte NFA, and every character-stepped compile refuses (LOUD) instead of building its character-stepped machine.
 #
 # Witness: the character-stepped corpus (tests/ucp/island.rxt through
 # tests/ucp/run_charstep_tests.sh). product_check is GREEN under it (no

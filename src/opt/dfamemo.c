@@ -29,7 +29,7 @@
  * the identity gates (scripts/emit_sweep.py, scripts/cls_identity.py) are
  * what would see.
  *
- * `Nfa.lower.look` (the [GRAPH-FORM] U2 build record's member) is keyed too but NOT
+ * `Nfa.lower.look` (the [CHECKERS] U2 build record's member) is keyed too but NOT
  * read by `pcrec_build_dfa`: it reaches a machine only through `N_CHK`
  * content, and such a build bypasses the memo, so it is a DEFENSIVE TAG (a
  * later reader of `look` cannot go stale). Cost: two attempts with different
@@ -51,10 +51,10 @@
 #include <string.h>
 
 #include "core/internal.h"
-/* [GRAPH-FORM] U2b the encoding's start gate, which a checker build reads */
+/* [CHECKERS] U2b the encoding's start gate, which a checker build reads */
 #include "enc/enc.h"
 
-/* [GRAPH-FORM] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, graph_form.md
+/* [CHECKERS] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, checkers.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)
  * joins with the mechanism that builds it. */
 /* The limit columns' rows (internal.h `PcrecBuildSite`), spelled once. */
@@ -82,7 +82,7 @@ const PcrecBuildSite pcrec_bs_revend_match_here = /* ... Job.xadfa */
 const PcrecBuildSite pcrec_bs_landmark =      /* lmwalk_build, Job.lmdfa */
     { "landmark", LIM_TABLE, LIM_CELLS, false, true, true, "the POST row `machine`'s decline", true };
 
-/* [GRAPH-FORM] U2b THE CHECKER BUILD (graph_form.md §3.1's `checker_build`
+/* [CHECKERS] U2b THE CHECKER BUILD (checkers.md §3.1's `checker_build`
  * row, §3.3), one object per DIRECTION (r147 LATER-ROWS-FIT (i): a
  * checker's direction is its host's, so two objects, never a `reverse`
  * argument): prune OFF (set semantics: a checker answers membership), the
@@ -111,7 +111,7 @@ struct DfaMemoEnt {
     int         root, maxstates, maxcells;
     bool        prune, reverse, optional;
     bool        notempty;        /* the caller's Dfa.notempty input */
-    NfaLook     look;            /* [GRAPH-FORM] U2 the build record's `look` */
+    NfaLook     look;            /* [CHECKERS] U2 the build record's `look` */
     int         encoding, engine;
     uint64_t    max_subset_elems, max_auto_dfa_elems;
     long long   subset_before;
@@ -125,7 +125,7 @@ struct DfaMemoEnt {
  * also compare the struct's padding, which nothing initializes). An N_CHK's
  * `chk` is not compared, by construction: an NFA holding one
  * belongs to a build with a non-empty checker list, and such a build bypasses
- * this memo (graph_form.md §3.2 item 6), so no two compared states are one. */
+ * this memo (checkers.md §3.2 item 6), so no two compared states are one. */
 static bool nstate_same(const NState *a, const NState *b)
 {
     return a->k == b->k && a->t1 == b->t1 && a->t2 == b->t2 &&
@@ -190,7 +190,7 @@ static void dfa_copy(Dfa *dst, DState *st, const Dfa *src, Arena *ar)
     }
 }
 
-/* [GRAPH-FORM] U2 `PCREC_DFA_BUILD_TRACE` (graph_form.md §3.11, ruled r135
+/* [CHECKERS] U2 `PCREC_DFA_BUILD_TRACE` (checkers.md §3.11, ruled r135
  * (2): env-gated, writes nothing unless set, no public flag): one line per
  * build naming its site, the interned count before minimization, the
  * elements it charged to the subset counter (which BOTH element budgets
@@ -221,7 +221,7 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
     (void)cx;
 }
 
-/* [GRAPH-FORM] U2b the NFA KINDS a checker body may hold: a STRUCTURAL
+/* [CHECKERS] U2b the NFA KINDS a checker body may hold: a STRUCTURAL
  * invariant of the checker build (no assertion, context node, nested
  * checker or character edge reaches a byte-level membership DFA), NOT
  * `product`'s admission. It is not a copy of that admission and does not
@@ -243,7 +243,7 @@ static bool checker_kind_ok(NKind k)
     return false;
 }
 
-/* [GRAPH-FORM] U2b `checker_build` (graph_form.md §3.3): the minimized DFA
+/* [CHECKERS] U2b `checker_build` (checkers.md §3.3): the minimized DFA
  * of one lookaround body, SUFFIX form (Σ*·X, the body wrapped by the
  * unanchored loop) for a CONSUMED side and ANCHORED (X) for an UPCOMING one,
  * X read in the host's direction; prune off (membership). Built in the Job's
@@ -327,14 +327,14 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * `(*UCP)\b\w{9000}\b`, review r4 ucpu3 EMIT-6); it pays the build
      * instead of risking a restore into freed storage. Keying and copying
      * those by content is the change that would earn the memo back. */
-    /* [GRAPH-FORM] U2 A CHECKER-BEARING machine bypasses it too, for the
-     * island's reason (graph_form.md §3.2 item 6; no build is checker-bearing
+    /* [CHECKERS] U2 A CHECKER-BEARING machine bypasses it too, for the
+     * island's reason (checkers.md §3.2 item 6; no build is checker-bearing
      * at stage A, U2 later stage): its payload table, `gchk`
      * tuples and construction-local checkers live in the attempt's arena, so
      * a restore into a later attempt would point at freed storage. It pays
      * the rebuild on a retry ladder; content-keyed deep copy is the later
      * form, its trigger a measured rebuild cost on a retrying lever compile. */
-    /* [GRAPH-FORM] U2b and a row whose `memo` column says so (the checker
+    /* [CHECKERS] U2b and a row whose `memo` column says so (the checker
      * builds, whose own NFA holds no `N_CHK`: r147 LATER-ROWS-FIT (ii)). */
     DfaMemo *m = !site->memo || nfa->lower.island || nfa->nchk ? NULL : cx->dfa_memo;
     for (const DfaMemoEnt *e = m ? m->head : NULL; e; e = e->next) {
@@ -349,7 +349,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
         return;
     }
 
-    /* [GRAPH-FORM] U2b a checker-bearing build's checkers first, each its own
+    /* [CHECKERS] U2b a checker-bearing build's checkers first, each its own
      * build (and trace line), before this build's charge is counted. The
      * site name is SAVED, not cleared: a checker build nests inside its
      * host's call. ONCE PER NFA ENTRY (r153 CHECKER-REBUILT): the search,

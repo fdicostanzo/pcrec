@@ -1,4 +1,4 @@
-# S3789 -- [GRAPH-FORM] U2b (lane gfu2b, 2026-12-03): nfa_chk writes an N_CHK without counting it in Nfa.nchk: its index names no entry of the checker list, and the INDEX-RANGE invariant at pcrec_build_dfa's entry refuses the build (r153 NCHK-IFF-HALF: the iff's live half is S3796).
+# S3789 -- [CHECKERS] U2b (lane gfu2b, 2026-12-03): nfa_chk writes an N_CHK without counting it in Nfa.nchk: its index names no entry of the checker list, and the INDEX-RANGE invariant at pcrec_build_dfa's entry refuses the build (r153 NCHK-IFF-HALF: the iff's live half is S3796).
 #
 # Witness: tests/core/product_check.c (core), the checker product against
 # libpcre2 below any emitter. Measured on the lane's tree before delivery;

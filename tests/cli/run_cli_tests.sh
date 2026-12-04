@@ -2865,7 +2865,7 @@ echo old > "${ok_dir}/real.c"; ln -s real.c "${ok_dir}/lnk.c"
 assert_eq "outkeep: -o through a symlink writes the target in place and keeps the link (exit 0)" "0:yes:yes" \
     "${ok_rc}:$([ -L "${ok_dir}/lnk.c" ] && echo yes):$(grep -q '#include' "${ok_dir}/real.c" && echo yes)"
 
-# [GRAPH-FORM] U2 PCREC_DFA_BUILD_TRACE (r147 TRACE-MANDATORY): a MANDATORY
+# [CHECKERS] U2 PCREC_DFA_BUILD_TRACE (r147 TRACE-MANDATORY): a MANDATORY
 # build's overflow leaves through pcrec_ctx_fail, so the instrument prints its
 # `refused` line at the refusal record; `=0` is off, like unset; a build that
 # succeeds prints one `built` line per machine (search, reverse, match-here).

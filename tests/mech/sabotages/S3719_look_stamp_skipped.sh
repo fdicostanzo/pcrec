@@ -1,7 +1,7 @@
-# S3719 ([GRAPH-FORM] U1, review r143 F6) -- THE `lookaround` ROW'S ACTION
+# S3719 ([CHECKERS] U1, review r143 F6) -- THE `lookaround` ROW'S ACTION
 # DOES NOT STAMP ITS A_LOOK.
 #
-# THE CLAIM (graph_form.md §2.3; internal.h `Ast.reg`): an A_LOOK's stamp is
+# THE CLAIM (checkers.md §2.3; internal.h `Ast.reg`): an A_LOOK's stamp is
 # its NAME and OFFSET carrier only (RX_ENGINE_WHY, the `--engine=dfa`
 # refusal); its engines are its lowering row's mask. So an unstamped A_LOOK is
 # still DFA-excluding, and the engine verdict has no name to give it: a loud

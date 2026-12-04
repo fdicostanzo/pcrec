@@ -1,4 +1,4 @@
-# S3822 -- [GRAPH-FORM] U2c-1 BUILD-SITE-CAP (lane u2c1, 2026-12-03; r147 CAP-NARROWED): src/core/limits.c's reader table declares PCREC_MAX_AUTO_DFA_ELEMS with no raising field while limits.def's override column says FLAG_D.
+# S3822 -- [CHECKERS] U2c-1 BUILD-SITE-CAP (lane u2c1, 2026-12-03; r147 CAP-NARROWED): src/core/limits.c's reader table declares PCREC_MAX_AUTO_DFA_ELEMS with no raising field while limits.def's override column says FLAG_D.
 #
 # What it certifies: the accessor's agreement check between the reader table and limits.def's own
 # `override` column is REACHED and refuses (the narrowed copy cannot drift silently). Drilled on

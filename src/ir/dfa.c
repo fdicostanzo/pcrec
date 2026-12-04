@@ -363,7 +363,7 @@ static void eqclasses(Nfa *nfa, Dfa *d)
         ncls = refine_by(d, ncls, hi);
         d->isl_na = d->clsmap[0x80];
     }
-    /* [GRAPH-FORM] U2b THE FOURTH CALL KIND (graph_form.md §3.5): each
+    /* [CHECKERS] U2b THE FOURTH CALL KIND (checkers.md §3.5): each
      * checker's own byte classes, so a product state's step of every
      * checker is one fact per class, as its NFA edges' already are. None on
      * a checker-free machine (`nchk` 0), whose class ids cannot move. */
@@ -731,12 +731,12 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
     return (size_t)k & (cap - 1);
 }
 
-/* ---- [GRAPH-FORM] r153 INTERN-FAMILY THE ONE INTERNED-TUPLE TABLE ----
+/* ---- [CHECKERS] r153 INTERN-FAMILY THE ONE INTERNED-TUPLE TABLE ----
  *
  * An `IdTab` maps a tuple of ints to a dense id, interning it on first
  * sight, so tuple equality is one integer compare everywhere its readers
  * look. Its users are the open-loop contexts (`lctx`), the checker
- * product's payloads and its `gchk` tuples (graph_form.md §3.2 items 3-4);
+ * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4);
  * a new interned tuple (U2c's priming table is the next) is one more
  * `IdTab`, never a fourth hand-written table.
  *
@@ -1026,7 +1026,7 @@ static __attribute__((noinline)) bool memo_add(Memo *m, int s, int ctx, int pid)
     return true;
 }
 
-/* [GRAPH-FORM] r153 CHARGE-UNTESTED THE ONE CHARGE of the subset budget:
+/* [CHECKERS] r153 CHARGE-UNTESTED THE ONE CHARGE of the subset budget:
  * adds `n` elements to `cx->subset_elems` AND tests both element budgets
  * there, in today's order (the auto route's PCREC_MAX_AUTO_DFA_ELEMS for a
  * mandatory machine under `--engine=auto`, then K7's cap). The defect class
@@ -1038,7 +1038,7 @@ static __attribute__((noinline)) bool memo_add(Memo *m, int s, int ctx, int pid)
  * machine over the cap gets `true` and the caller decides: `intern` marks
  * the overflow and returns dead (today's shape); a mid-closure caller
  * ignores it and `intern`'s next call takes the exit (an optional machine's
- * mid-closure exit is a PLAN row, graph_form.md §3.11). */
+ * mid-closure exit is a PLAN row, checkers.md §3.11). */
 static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
 {
     cx->subset_elems += n;
@@ -1104,7 +1104,7 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
     return false;
 }
 
-/* ---- [GRAPH-FORM] U2b the checker product's tables (graph_form.md §3.2) ----
+/* ---- [CHECKERS] U2b the checker product's tables (checkers.md §3.2) ----
  *
  * A checker-bearing build (`Nfa.nchk > 0`) widens a thread from an NFA state
  * to (NFA state, PAYLOAD) and a state from its views to (views, `gchk`). Both
@@ -1138,7 +1138,7 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
  * bound them like the state lists. An obligation's and a component's checker
  * index names `Nfa.chks[c].look`, the lookaround it came from, during
  * construction (a back-pointer; minimization keeps no payload, so a
- * minimized state's sources are recovered by replay, graph_form.md
+ * minimized state's sources are recovered by replay, checkers.md
  * ORIGIN-LOST). */
 
 /* What an obligation's checker state says (§3.4's resolution table's middle
@@ -1372,7 +1372,7 @@ typedef struct {
     int s;      /* NFA state to resume at */
     int ctx;    /* the context that branch runs in */
     int push;   /* loop entry to open on resume, or -1 */
-    int pid;    /* [GRAPH-FORM] U2b the path's payload (0: the empty one) */
+    int pid;    /* [CHECKERS] U2b the path's payload (0: the empty one) */
 } Cont;
 
 typedef struct {
@@ -1444,7 +1444,7 @@ static int eps_edge(const NState *st, int i)
     case N_CTX:
     case N_GSTART:
     case N_CSTART:
-    /* [GRAPH-FORM] U2 a checker row consumes nothing: an epsilon here, and
+    /* [CHECKERS] U2 a checker row consumes nothing: an epsilon here, and
      * counted passable like every assertion (the over-approximation above). */
     case N_CHK:     return i == 0 ? st->t1 : -2;
     }
@@ -1500,7 +1500,7 @@ static uint8_t *eps_cyclic(Arena *ar, const Nfa *nfa)
     return cyc;
 }
 
-/* [GRAPH-FORM] U2b one closure's OUTPUT BUFFER: the thread list, its
+/* [CHECKERS] U2b one closure's OUTPUT BUFFER: the thread list, its
  * payload column (NULL on a checker-free build) and the capacity. A
  * checker-free closure emits each NFA state at most once, so `nfa->n`
  * bounds it; a product closure can emit a state once per payload, so its
@@ -1529,7 +1529,7 @@ typedef struct {
     const int8_t *cbit;
     int       ns_bit;
     const uint8_t *lcyc;   /* [OPT-CLOSURE-CTX] per state: on an eps cycle */
-    /* [GRAPH-FORM] U2b the checker product (NULL on a checker-free build)
+    /* [CHECKERS] U2b the checker product (NULL on a checker-free build)
      * and its two (state, ctx, payload) memos, the walk's and the output's. */
     Prod     *pr;
     Memo      tmemo, temit;
@@ -1538,7 +1538,7 @@ typedef struct {
 } CloScratch;
 
 
-/* [GRAPH-FORM] U2b HOW A WALK MAY MEET `N_ACCEPT` (graph_form.md Part 8's
+/* [CHECKERS] U2b HOW A WALK MAY MEET `N_ACCEPT` (checkers.md Part 8's
  * accept-admission field, §3.9): ADMIT (every machine today), ZERO_AFTER
  * (today's [FINDALL-NEXT] notempty root: the accept is zeroed after the
  * closure, `Mach.noacc`'s rule) and NO_NEW (the walk does not enter
@@ -1620,7 +1620,7 @@ typedef struct {
     /* [OPT-CLOSURE-CTX] per NFA state, eps_cyclic's flag: only a loop entry
      * with it set ever opens a context (see eps_edge). */
     const uint8_t *lcyc;
-    /* [GRAPH-FORM] U2b the checker product's part of the walk, NULL on a
+    /* [CHECKERS] U2b the checker product's part of the walk, NULL on a
      * checker-free build. Behind a pointer, not inline (r154
      * CHECKER-FREE-COST): the checker-free walk's `Clo` stays the size gcc
      * keeps in registers, measured +3.8% instructions on a closure-bound
@@ -1628,11 +1628,11 @@ typedef struct {
     struct CloProd *p;
 } Clo;
 
-/* [GRAPH-FORM] U2b the product walk's own state (Clo.p). `pr` the product;
+/* [CHECKERS] U2b the product walk's own state (Clo.p). `pr` the product;
  * `pay`/`cap` the output's payload column and capacity; `gchk` this
  * position's consumed-side tuple; `adist` the least distance of a certain
  * accept so far (-1: none); `adm` the accept admission; `up_abs`, r153
- * REV-EDGE, is THIS machine's UPCOMING side absent here (graph_form.md
+ * REV-EDGE, is THIS machine's UPCOMING side absent here (checkers.md
  * §3.4's boundary table): forward the right (`end_ok`), reverse the left,
  * which no closure position has (the reverse edge is the EDGE ACCEPT, read
  * at the termination). Where it holds, a pending obligation resolves as if
@@ -1682,7 +1682,7 @@ int clo_open(Clo *cl, int ctx, int s)
     return lctx_intern(cl->ctxs, ctx, s);
 }
 
-/* [GRAPH-FORM] U2b emits thread (s, pid) into a product closure's output
+/* [CHECKERS] U2b emits thread (s, pid) into a product closure's output
  * once per closure (dedup on (NFA state, payload), §3.2 item 1's site
  * (ii)), growing the buffer with its growth charged first. */
 static void clo_emit(Clo *cl, int s, int pid)
@@ -1708,7 +1708,7 @@ static void clo_emit(Clo *cl, int s, int pid)
     cl->nout++;
 }
 
-/* [GRAPH-FORM] U2b what a product thread reaching `N_ACCEPT` does (§3.4's
+/* [CHECKERS] U2b what a product thread reaching `N_ACCEPT` does (§3.4's
  * ACCEPT table), by (admission, direction, obligation pending). CERTAIN
  * records the accept and its distance; the forward (pruning) machine then
  * STOPS the walk, lower threads pruned at both prune sites, which is also
@@ -1734,7 +1734,7 @@ static const AccAdmitRow acc_admit[3] = {
     [ACC_NO_NEW]     = { { { AE_REFUSE,     AE_REFUSE    }, { AE_REFUSE,       AE_REFUSE    } }, false },
 };
 
-/* [GRAPH-FORM] U2b the `N_ACCEPT` arm of a product walk; true when the walk
+/* [CHECKERS] U2b the `N_ACCEPT` arm of a product walk; true when the walk
  * must stop (a forward certain accept). */
 static bool clo_accept(Clo *cl, int s, int pid)
 {
@@ -1791,7 +1791,7 @@ static bool clo_accept(Clo *cl, int s, int pid)
  * this code exists to repair). Here the branch's context is an immutable
  * interned chain that nothing can rewrite.
  *
- * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
+ * [CHECKERS] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
  * this body is instantiated twice (via `make_state_plain` / `make_state_prod`,
  * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
  * checker-free closure WALK carries no product test (r155 COST-1). */
@@ -1856,7 +1856,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
              * it one hash probe replacing one array access 15.7 million times
              * (note §2a). Nearly all traffic is here -- 353 of 555 corpus
              * patterns never leave ctx 0. */
-            /* [GRAPH-FORM] U2b a path carrying a payload is its own key:
+            /* [CHECKERS] U2b a path carrying a payload is its own key:
              * (state, ctx, payload), §3.2 item 1's site (i). */
             if (prod && pid != 0) {
                 if (!memo_add(cl->p->tmemo, s, ctx, pid)) break;
@@ -1976,7 +1976,7 @@ void clo_walk(Clo *cl, int s, int pid, const bool prod)
                 if (!cl->end_ok && ctx_bit(cl->right, cl->ns_bit)) break;
                 s = st->t1;
                 continue;
-            /* [GRAPH-FORM] U2b a checker row (graph_form.md §3.4's N_CHK
+            /* [CHECKERS] U2b a checker row (checkers.md §3.4's N_CHK
              * table, by side): a CONSUMED checker is read from this
              * position's `gchk` (accepting XOR holds-if-out passes; else the
              * thread dies here); an UPCOMING one adds its obligation to the
@@ -2063,7 +2063,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
                sd.left, sd.right, sd.left_abs, sd.right_abs,
                sc->cbit, sc->ns_bit, prune,
                sc->lcyc, NULL };
-    /* [GRAPH-FORM] U2b the product's inputs; a checker-free closure has
+    /* [CHECKERS] U2b the product's inputs; a checker-free closure has
      * none and its walk reads none. */
     CloProd cp = { sc->pr, &sc->tmemo, &sc->temit, vb->pay, vb->cap, gchk,
                    -1, adm, sd.up_abs };
@@ -2110,7 +2110,7 @@ static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
     for (int u = 0; u < natoms; u++) {
         for (int i = 0; i < up[u].nlist; i++)
             h = fnv1a_32_mix(h, (uint32_t)up[u].list[i]);
-        if (up[u].pay)   /* [GRAPH-FORM] U2b the payload column */
+        if (up[u].pay)   /* [CHECKERS] U2b the payload column */
             for (int i = 0; i < up[u].nlist; i++)
                 h = fnv1a_32_mix(h, (uint32_t)up[u].pay[i]);
         h = pcrec_dview_accept_hash(h, &up[u], u);
@@ -2148,7 +2148,7 @@ static void tab_grow(Ctx *cx, Dfa *d)
     for (int s = 0; s < d->n; s++) tab_insert(d, s);
 }
 
-/* [GRAPH-FORM] U2b do two equal-length views carry the same payload
+/* [CHECKERS] U2b do two equal-length views carry the same payload
  * column? A NULL column is every thread's empty payload (id 0). */
 static inline bool pay_same(const DView *a, const DView *b)
 {
@@ -2295,7 +2295,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
             s->up[u].list =
                 pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
             if (n) memcpy(s->up[u].list, up[u].list, (size_t)n * sizeof(int));
-            if (up[u].pay) {   /* [GRAPH-FORM] U2b the payload column */
+            if (up[u].pay) {   /* [CHECKERS] U2b the payload column */
                 s->up[u].pay =
                     pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
                 if (n) memcpy(s->up[u].pay, up[u].pay, (size_t)n * sizeof(int));
@@ -2323,7 +2323,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
  * today (D7: the reverse machine is the non-pruning one) and deriving one from
  * the other would be a coincidence load-bearing for correctness. */
 struct Mach;
-/* [GRAPH-FORM] r154 CHECKER-FREE-COST one make_state instance (a build
+/* [CHECKERS] r154 CHECKER-FREE-COST one make_state instance (a build
  * kind's `make`, `build_kinds`): a build's choice of closure, declared once. */
 typedef int MakeFn(Ctx *, Nfa *, Dfa *, const struct Mach *, const int *,
                    const int *, int, int, bool, bool, int, CloScratch *);
@@ -2331,12 +2331,12 @@ typedef int MakeFn(Ctx *, Nfa *, Dfa *, const struct Mach *, const int *,
 typedef struct Mach {
     bool prune;
     bool reverse;
-    AccAdmit adm;             /* [GRAPH-FORM] U2b how the walk meets ACCEPT
+    AccAdmit adm;             /* [CHECKERS] U2b how the walk meets ACCEPT
                                  ([FINDALL-NEXT]'s never-accepting start is
                                  ZERO_AFTER, or NO_NEW on a product build) */
     bool has_end;             /* a `pos == n`-only view must be computed */
     bool has_gst;             /* [wave D] a `\G` start family must be closed */
-    bool edge;                /* [GRAPH-FORM] r153 REV-EDGE the views carry the
+    bool edge;                /* [CHECKERS] r153 REV-EDGE the views carry the
                                  EDGE ACCEPT: reverse, an upcoming checker */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
@@ -2372,13 +2372,13 @@ static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
     sd.right = m->atomvec[rgt];
     sd.left_abs  = m->reverse ? false : bot_ok;
     sd.right_abs = end_ok;
-    /* [GRAPH-FORM] r153 REV-EDGE the UPCOMING side is the right forward and
+    /* [CHECKERS] r153 REV-EDGE the UPCOMING side is the right forward and
      * the left reverse; reverse it is never absent at a closure position */
     sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
     return sd;
 }
 
-/* [GRAPH-FORM] r153 REV-EDGE view `v`'s EDGE ACCEPT column (graph_form.md
+/* [CHECKERS] r153 REV-EDGE view `v`'s EDGE ACCEPT column (checkers.md
  * §3.4): the least distance over its certain accept and every TENTATIVE
  * accept entry (an `N_ACCEPT` thread with pending obligations) whose
  * payload survives `pay_end`, the resolution "as if every checker died";
@@ -2444,7 +2444,7 @@ static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
  *    and no `subset_elems` — which is the whole content of the byte-identity
  *    claim tests/codegen/run_wordctx_identity.sh gates.
  *
- * [GRAPH-FORM] r154 CHECKER-FREE-COST `prod` is a compile-time constant:
+ * [CHECKERS] r154 CHECKER-FREE-COST `prod` is a compile-time constant:
  * the body is instantiated per build kind (`build_kinds`' `make`) and the
  * build declares its instance once (`Mach.make`), so a checker-free closure
  * walk runs with no product test; the transition loop's step is the kind's
@@ -2583,7 +2583,7 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
     d->st[si].tr[d->isl_na] = PCREC_DFA_DEAD;
 }
 
-/* [GRAPH-FORM] U2b the pre-set of a product step on byte `b` from view
+/* [CHECKERS] U2b the pre-set of a product step on byte `b` from view
  * `src`, into `*pre`/`*prepay` (grown to `*cap`, arena): a consuming thread
  * that admits `b` moves to its successor, a TENTATIVE accept (an
  * `N_ACCEPT` entry) stays and ages, each with its payload stepped; a thread
@@ -2651,7 +2651,7 @@ static int step_plain(Ctx *cx, const Nfa *nfa, CloScratch *sc,
     return npre;
 }
 
-/* [GRAPH-FORM] U2b a product step (§3.4's transition): every thread's
+/* [CHECKERS] U2b a product step (§3.4's transition): every thread's
  * payload steps with it, a tentative accept ages in place, and the
  * consumed-side tuple steps (first, as the budget charges it). */
 static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
@@ -2664,14 +2664,14 @@ static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
                     &ps->cap);
 }
 
-/* [GRAPH-FORM] r155 COST-4 THE BUILD KINDS: what a build's checker product
+/* [CHECKERS] r155 COST-4 THE BUILD KINDS: what a build's checker product
  * (or its absence) decides, declared once and selected once at
  * `pcrec_build_dfa`'s entry, so no reader below asks `sc.pr` again.
  *
  *   make      the make_state instance (r154 CHECKER-FREE-COST: the closure
  *             compiled per kind, its product arms dead in `plain`)
  *   step      a transition's pre-set (`StepFn`)
- *   notempty  the notempty root's accept admission (graph_form.md §3.9's
+ *   notempty  the notempty root's accept admission (checkers.md §3.9's
  *             sibling paragraph, r133 SEEDS-1): zero-after where no
  *             tentative accept can exist, NO_NEW where one could resolve to
  *             the empty match (an UPCOMING checker; r153 NONEMPTY-KEY)
@@ -2771,7 +2771,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * with where `pos` sits in the subject. All it wants is the second
          * family of START states below. */
         case N_GSTART: has_gst = true; break;
-        /* [GRAPH-FORM] U2b a checker node: its index must name the
+        /* [CHECKERS] U2b a checker node: its index must name the
          * build's list (the NCHK invariant, r147 NCHK-UNCHECKED, with the
          * count below), and a FORWARD build's UPCOMING one makes the
          * `pos == n` view live: a pending lookahead resolves there as if its
@@ -2848,7 +2848,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * make_state decide how many are actually written. */
     int *scratch = pcrec_arena_alloc(&cx->arena,
                                (size_t)nfa->n * 3 * d->natoms * sizeof(int));
-    /* [GRAPH-FORM] U2b the product's tables (NULL on a checker-free build),
+    /* [CHECKERS] U2b the product's tables (NULL on a checker-free build),
      * the build's kind, its payload columns and its growable pre-set. */
     sc.pr = prod_open(cx, nfa, d);
     const BuildKind *bk = PCREC_FIRST_ROW(build_kinds, r, r->applies(sc.pr));
@@ -2877,7 +2877,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                .make = bk->make };
     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
      * every thread below an empty accept survives, and never accepting, so
-     * the empty matches at the start are gone (Dfa.notempty). [GRAPH-FORM]
+     * the empty matches at the start are gone (Dfa.notempty). [CHECKERS]
      * U2b how "never accepting" is said, by the build kind (`notempty`). */
     Mach ne = m;
     ne.prune = false;
@@ -2916,7 +2916,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * for exactly that reason — it is the one combination that is
      * unreachable, and closing `s0` with the bit clear would silently delete
      * `\G\A`-shaped matches at offset 0. */
-    /* [GRAPH-FORM] U2b every start closure is at `gchk` 0, the start tuple
+    /* [CHECKERS] U2b every start closure is at `gchk` 0, the start tuple
      * (nothing consumed: the from-0 seed; U2c's priming table selects the
      * others), and every root thread carries the empty payload. */
     d->s0 = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, true, true, UPC_PLAIN,
@@ -3013,7 +3013,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 
 /* [NEVER-MATCH] True when no state of `d` accepts in any view: nothing the
  * machine reads can end in a match. A reverse product's EDGE ACCEPT
- * (graph_form.md §3.4/§3.8, r153 REV-EDGE) is an accept too: on every
+ * (checkers.md §3.4/§3.8, r153 REV-EDGE) is an accept too: on every
  * machine without the column it is the `accept` truth this test read
  * before. That term is the GENERAL form, reached by no caller today: every
  * caller passes a forward machine (edge column 0), and
@@ -3049,7 +3049,7 @@ bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd)
     return true;
 }
 
-/* [GRAPH-FORM] U2b PR-4's accessors (internal.h). */
+/* [CHECKERS] U2b PR-4's accessors (internal.h). */
 bool pcrec_dfa_view_accept(const Dfa *d, int s, int u)
 {
     return d->st[s].up[u].accept != 0;

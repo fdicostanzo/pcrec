@@ -151,7 +151,7 @@ numbers in this revision carry their command; hand-worked claims say so. In summ
   `pcrec_select_engine` is a manager choice the build informs.
 - **AGG-3:** the edge step reads the kind row's READS column, not a private `A_BREF` arm.
   **AGG-1, ruled:** §6.2.9's "register rows" paragraph IS the architecture note register row 4
-  waits for (paragraph form; stage 2 sits outside the product family, graph_form_arch.md).
+  waits for (paragraph form; stage 2 sits outside the product family, checkers_arch.md).
   **AGG-4:** rows 3, 5, 6a, 11 and 20 are disposed of there. **AGG-6:** a D189 addendum at
   landing. **AGG-5:** the build go is cited from the plan row, without quotation marks.
   **AGG-7:** unlocks (8) and (9) join G21's list, and (7) loses its C-stack premise.
@@ -2230,7 +2230,7 @@ only, and it accepts what libpcre2 refuses. Rev 1:
 The build lane's input for stage 2. `[r124 AGG-5]` The owner's build go is recorded in the plan
 row [VLOOKBEHIND] (build go: Frank 2026-11-10); no verbatim record of his words exists, so this note
 quotes none. The owner lifted the lookaround pause on 2026-12-01 (lookaround-pause-lift: confirm),
-and the accepted `docs/design/graph_form_arch.md` ("Placing the lookaround work") places stage 2
+and the accepted `docs/design/checkers_arch.md` ("Placing the lookaround work") places stage 2
 OUTSIDE the lookaround product family; review r124's aggregation lens found no second mechanism
 (§6.2.9's register paragraph). `[r124]` Rev 5.3 is briefed to the build after ONE fix-induced
 critic has checked the CLEAN mark's soundness argument, the evaluation order and a complexity
@@ -3975,7 +3975,7 @@ Stage 2's one decision site is the lookbehind width rule, `la_widths` and `la_wi
 src/parse/mod_lookaround.c (`grep -n "^static.*la_widths\|^static.*la_width_refusal"
 src/parse/mod_lookaround.c`), class WIDEN: its rows read `lo`/`hi`/`hs` and gain the
 duplicate-name, branch-reset and re-entry verdicts, with WHICH lookbehind decided by the judging
-walk. The accepted docs/design/graph_form_arch.md ("Placing the lookaround work") places it
+walk. The accepted docs/design/checkers_arch.md ("Placing the lookaround work") places it
 OUTSIDE the lookaround product family, and review r124's aggregation lens found no second
 mechanism: the table is columns of callgraph's table, and the judging walk REPLACES K127's walker.
 Register rows matched (`grep -n "mrl.c\|callgraph.c\|mod_lookaround\|compile_driver\|mod_recursion\|kindrow.def\|struct Ctx\|pcrec_compile_in"
@@ -3985,7 +3985,7 @@ library below parse) JOINS, riding in part: V2's fold of `pcrec_cwmax_static` in
 "2-3 walks" deletions, and the clamp is a guarded wrapper over `pcrec_sat_*`, so the "sat twin"
 does not grow; NOT CARRIED: moving the library below parse, `lm_maxw`'s unsaturated multiply,
 `pcrec_vm_fmul`, `cc_width` and `vm_general_min_width`, because stage 2 touches none of those sites
-and graph_form_arch S19's operator arm is the row's other named rider; the landing updates row 4
+and checkers_arch S19's operator arm is the row's other named rider; the landing updates row 4
 in the register (the manager's ruling). **Row 5** (kind defaults, per pass) RIDES for the two
 switches stage 2 edits: the edge step reads `pcrec_ast_row(a).reads`, and `pcrec_cwmin` reads the
 TEXT row as `cwmax_walk` does, before `A_BREF` gets its table arm; its status gains "riding

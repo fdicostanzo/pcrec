@@ -1,5 +1,5 @@
 /* src/core/limits.c — the ONE accessor of a limits.def row's value by ID
- * ([GRAPH-FORM] r147 CAP-NARROWED's general form; graph_form.md's carried
+ * ([CHECKERS] r147 CAP-NARROWED's general form; checkers.md's carried
  * row LATER-ROWS-FIT (iii)).
  *
  * A table that bounds something by a limits.def row names the row
@@ -27,7 +27,7 @@
  * row declared FIXED (its lever would be silently ignored), a RAISE row
  * limits.def says has no lever, and an undeclared row are internal errors.
  * Which field a row's lever is stays a hand fact here and in cli/main.c's
- * `raise_only_limits[]` (RAISE-ONLY-FAMILY, a PLAN row in graph_form.md). */
+ * `raise_only_limits[]` (RAISE-ONLY-FAMILY, a PLAN row in checkers.md). */
 #include "core/internal.h"
 
 #include <stddef.h>

@@ -1,4 +1,4 @@
-# S3818 -- [GRAPH-FORM] U2c-1 BUILD-KIND-ROW (lane u2c1, 2026-12-03; r155 COST-4): the checker-free build kind's row names the PRODUCT make_state instance, so every checker-free build reaches `make_state_prod` with no product opened.
+# S3818 -- [CHECKERS] U2c-1 BUILD-KIND-ROW (lane u2c1, 2026-12-03; r155 COST-4): the checker-free build kind's row names the PRODUCT make_state instance, so every checker-free build reaches `make_state_prod` with no product opened.
 #
 # What it certifies: the r155 invariant (`sc->pr != NULL` in make_state_prod) is REACHED and
 # DIAGNOSED (an internal-error refusal), never a NULL dereference. Drilled on lane u2c1's tree:

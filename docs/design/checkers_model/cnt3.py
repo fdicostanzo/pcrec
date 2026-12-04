@@ -1,6 +1,6 @@
 """cnt3.py: BUILT (interned, roots included) and minimized state counts per machine, as the caps count them.
 
-Adopted by lane graphdesign4 (2026-12-01, graph_form.md rev 3) from r133's BOUNDS critic's `cnt.py` (r133 BOUNDS-1/-2/-11
+Adopted by lane graphdesign4 (2026-12-01, checkers.md rev 3) from r133's BOUNDS critic's `cnt.py` (r133 BOUNDS-1/-2/-11
 (c): "binds at" figures are derived from counts PRINTED per machine, never hand arithmetic); the critic's logic kept,
 made to run from this directory, a `switch=` option added for r133 BOUNDS-6's re-aimed count plant.
 usage: python3 -I -B cnt3.py fwd|rev|both [switch=tent|all] PAT ...   (GFMIN_CAP defaults to 200000 here)
