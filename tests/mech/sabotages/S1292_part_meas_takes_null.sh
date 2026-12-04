@@ -7,5 +7,5 @@ SAB_DESC='the walk hands a part no measurement set (NULL), so the part resolves 
 SAB_DOC_FIGURE='MEASURED by the lane solo (docs/dev/lanes/partmeas_report.md section 4); exact re-run: bash tests/mech/run_sabotage_matrix.sh S1292.'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='                                &meas, &w->out[i],'
-SAB_AFTER='                                NULL, &w->out[i],   /* SABOTAGE S1292 */'
+SAB_BEFORE='                                &meas,'
+SAB_AFTER='                                NULL,   /* SABOTAGE S1292 */'

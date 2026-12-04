@@ -167,26 +167,36 @@ else bad "(4) --harness=span-head=8 renders no '_j = 8; for (' loop on $SHPAT: t
 # ---- (5) K172: a harness lever reaches a `.rxt` compile as it reaches `--pattern`'s ----------------
 # The `.rxt` path passed the emit input (the lever's only carrier) only when ONE lever was named by hand, so
 # the others compiled silently WITHOUT the lever. Each row: a lever and a pattern it moves on `--pattern`
-# (control: lever-on != lever-off there), then the same pattern in a `.rxt` block must move too, to the same
-# bytes as `--pattern`'s modulo the target's name (-o in per-case dirs so the #include line agrees).
-# Levers with no known byte-moving pattern (no-compound, kit-proof, span-head, measures) are NOT proven here:
-# kit-proof changes no byte by design; the rest await a witness pattern (K172 report).
+# (control: lever-on != lever-off there), then the same pattern in a `.rxt` block must move too, to the SAME
+# bytes as `--pattern`'s modulo the target's name (`.name` normalised; -o in per-case dirs so the #include
+# line agrees). Every output is deleted before its compile and all four compiles must exit 0 (the compiler
+# leaves a pre-existing -o file in place on failure: a stale file would pass a "moved" compare, r166 CHECKS-2).
+# WITNESS COUNT (r166 CHECKS-1): the rows arm-reach, no-min-width, mfind, product, run-tie-left and span-head=8
+# are the K172 witnesses (they go red on the pre-fix shape: a hand list naming walk_arms only); the three
+# `restore=` rows are walk_arms guards, the one lever the old gate honoured, so they cannot detect K172.
+# NOT byte-witnessed here: kit-proof (changes no byte by design), measures= (a trace-build channel only), and
+# no-compound: a `.rxt` compile never admits a compound (`^\s+|\s+$` stamps RX_COMPOUND "split" on --pattern,
+# "none" on a .rxt, before and after K172), so the lever is not observable on that path; whether a `.rxt`
+# target should be compound-eligible is ruled out of K172's scope (manager, 2026-12-04, r166).
 mkdir -p "$W/k172/a" "$W/k172/b" "$W/k172/c" "$W/k172/d"
-k172row() { # LEVER PATTERN
-    local L="$1" P="$2" f="--features all"
+k172norm() { sed 's/^\( *\.name = \)"[^"]*"/\1"N"/' "$1"; }
+k172row() { # LEVER PATTERN [FEATURES]
+    local L="$1" P="$2" f="--features ${3:-all}" d
     printf 'target rx = t\npattern %s\nname t\n' "$P" > "$W/k172/t.rxt"
-    pcrec_run "$HARNESS" "--harness=$L" $f -p rx -o "$W/k172/a/x.c" --pattern "$P" 2>/dev/null
-    pcrec_run "$HARNESS" $f -p rx -o "$W/k172/b/x.c" --pattern "$P" 2>/dev/null
-    pcrec_run "$HARNESS" "--harness=$L" $f -o "$W/k172/c/x.c" "$W/k172/t.rxt" 2>"$W/k172/c.err"
-    pcrec_run "$HARNESS" $f -o "$W/k172/d/x.c" "$W/k172/t.rxt" 2>/dev/null
-    if [ ! -s "$W/k172/a/x.c" ] || cmp -s "$W/k172/a/x.c" "$W/k172/b/x.c"; then
+    for d in a b c d; do rm -f "$W/k172/$d/x.c" "$W/k172/$d/x.h"; done
+    if ! pcrec_run "$HARNESS" "--harness=$L" $f -p rx -o "$W/k172/a/x.c" --pattern "$P" 2>/dev/null \
+       || ! pcrec_run "$HARNESS" $f -p rx -o "$W/k172/b/x.c" --pattern "$P" 2>/dev/null \
+       || ! pcrec_run "$HARNESS" "--harness=$L" $f -o "$W/k172/c/x.c" "$W/k172/t.rxt" 2>"$W/k172/c.err" \
+       || ! pcrec_run "$HARNESS" $f -o "$W/k172/d/x.c" "$W/k172/t.rxt" 2>/dev/null; then
+        bad "(5) K172 --harness=$L: a compile of '$P' failed (rc != 0): $(head -1 "$W/k172/c.err" 2>/dev/null)"
+    elif ! [ -s "$W/k172/a/x.c" ] || cmp -s "$W/k172/a/x.c" "$W/k172/b/x.c"; then
         bad "(5) K172 control: --harness=$L does not move '$P' on --pattern: the row measures nothing"
-    elif [ -s "$W/k172/c.err" ] && grep -q . "$W/k172/c.err" && [ ! -s "$W/k172/c/x.c" ]; then
-        ok "(5) K172 --harness=$L on a .rxt compile is REFUSED loudly: $(head -1 "$W/k172/c.err")"
-    elif [ -s "$W/k172/c/x.c" ] && ! cmp -s "$W/k172/c/x.c" "$W/k172/d/x.c"; then
-        ok "(5) K172 --harness=$L on a .rxt compile moves the artifact as --pattern's does"
-    else
+    elif cmp -s "$W/k172/c/x.c" "$W/k172/d/x.c"; then
         bad "(5) K172 --harness=$L is silently DROPPED by the .rxt compile of '$P' (artifact == lever-off's)"
+    elif ! cmp -s <(k172norm "$W/k172/a/x.c") <(k172norm "$W/k172/c/x.c"); then
+        bad "(5) K172 --harness=$L moves the .rxt artifact of '$P' to a DIFFERENT shape than --pattern's"
+    else
+        ok "(5) K172 --harness=$L on a .rxt compile moves the artifact to --pattern's bytes"
     fi
 }
 k172row arm-reach 'foo.*bar'
@@ -197,6 +207,22 @@ k172row run-tie-left 'a.*zqxzqx'
 k172row restore=empty 'a(?:)*bc'
 k172row restore=zero 'a(?=b)bcd'
 k172row restore=rep '(?:abc){3}d'
+k172row span-head=8 '[0-9a-f]{32}' assertions,classes
+
+# ---- (5b) the same class one level down: a compound PART compile gets the caller's harness record ------------
+# compound.c's part compiles passed `.harness = NULL` and forwarded walk_arms alone (a second hand list, r166
+# CORRECT-2). `--harness=arm-reach` on a split compound must stamp a reach counter for EACH part (`__f`, `__q`)
+# as it does for the shell; the old shape stamped the shell's alone.
+for r in f q; do
+    rm -f "$W/k172/p.c"
+    if pcrec_run "$HARNESS" --harness=arm-reach --features all -p rx -o "$W/k172/p.c" --pattern '^\s+|\s+$' 2>/dev/null \
+       && grep -q "RX_COMPOUND \"split\"" "$W/k172/p.c" \
+       && grep -q "^unsigned long pcrec_harness_reach_rx__$r\[" "$W/k172/p.c"; then
+        ok "(5b) K172 --harness=arm-reach reaches the compound's part '$r'"
+    else
+        bad "(5b) K172 --harness=arm-reach does not reach the compound's part '$r' (part compile dropped the lever)"
+    fi
+done
 
 echo "checks passed: $pass"
 echo "checks failed: $fail"
