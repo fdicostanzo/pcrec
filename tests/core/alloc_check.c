@@ -148,6 +148,9 @@
  *                  refusal was luck.
  *   --both         both sweeps, plus the per-witness comparison table.
  *
+ *   --decline      [CHECKERS] U2c-2 W8 alone (the setjmp-memory gate, below):
+ *                  single-shot over the DECLINE WINDOW only.
+ *
  *   --sites        (modifier) print one line per NON-PASSING trial naming
  *                  the `file:line` of the allocation that was forced to
  *                  fail — the injector's own `__FILE__`/`__LINE__`
@@ -456,6 +459,10 @@ typedef struct {
      * window to read). It is a control by sabotage S3654: the member back AND
      * walk_part's refusal neutered, where it sweeps and FAILS (r110 B2). */
     int lent_window;
+    /* [CHECKERS] U2c-2 W8: sweep only the DECLINE WINDOW, the allocations
+     * between an OPTIONAL DFA build's entry (its decline frame's arming) and
+     * its decline, measured by the profiling pass (`__wrap_pcrec_build_dfa`) */
+    int decline_window;
 } Witness;
 
 /* [K60MEAS] what a child hands back: the profiling total (mode 0 only) and
@@ -464,8 +471,31 @@ typedef struct {
 typedef struct {
     long long total;
     long long leaked;   /* [K155] the live heap's balance after the compile */
+    long long win_lo, win_hi;   /* W8: the decline window (-1: none) */
     char      site[96];
 } ChildReport;
+
+/* [CHECKERS] U2c-2 W8 THE DECLINE WINDOW (the owner's setjmp-memory
+ * direction, 2026-12-03: "If you're putting another setjmp path be sure the
+ * memory management is solid"). An OPTIONAL DFA build arms a DECLINE frame
+ * (src/core/frame.c) and a decline jumps to it; between the two, every
+ * allocation the build makes (the Dfa's `st`/`tab`, arena blocks) is one
+ * this sweep fails, and a failure there must land in the compile's FAIL
+ * frame, diagnosed, nothing stranded (the frame never absorbs it: K60's
+ * class, D109 addendum). The window is the call counter around the LAST
+ * optional build that returned `overflowed`, read through a link-time wrap
+ * of `pcrec_build_dfa` (`-Wl,--wrap=pcrec_build_dfa` in both links of this
+ * file); nothing under src/ is edited. */
+static long long dw_lo = -1, dw_hi = -1;
+void __real_pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                            int maxstates, int maxcells, int root, bool optional);
+void __wrap_pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                            int maxstates, int maxcells, int root, bool optional)
+{
+    long long lo = call_n;
+    __real_pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root, optional);
+    if (optional && d->overflowed) { dw_lo = lo; dw_hi = call_n; }
+}
 
 /* One CHILD attempt: N == 0 means "never fail" (the profiling pass);
  * N > 0 forces the Nth allocation to return NULL (and, under `sustained`,
@@ -482,6 +512,7 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     sustained = sust;
     call_n = 0;
     live_bytes = 0;
+    dw_lo = dw_hi = -1;
     memset(live_tab, 0, sizeof live_tab);   /* nothing inherited from the parent */
     fail_site[0] = 0;
 
@@ -508,6 +539,8 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     memset(&rep, 0, sizeof rep);
     rep.total = total;
     rep.leaked = live_bytes;
+    rep.win_lo = dw_lo;
+    rep.win_hi = dw_hi;
     memcpy(rep.site, fail_site, sizeof rep.site);
 
     if (live_bytes && show_sites)
@@ -533,6 +566,9 @@ static void child_attempt(const Witness *w, long long n, int sust, int fd)
     _exit(!live_bytes ? 0 : 4);
 }
 
+/* W8: the decline window the last profiling pass measured (-1: none). */
+static long long prof_lo = -1, prof_hi = -1;
+
 /* Measure K: the total allocation count over a run where nothing fails.
  * Returns -1 on any anomaly (the profiling compile itself must succeed). */
 static long long profile(const Witness *w)
@@ -557,6 +593,8 @@ static long long profile(const Witness *w)
     waitpid(pid, &status, 0);
     if (r != (ssize_t)sizeof rep) return -1;
     if (!(WIFEXITED(status) && WEXITSTATUS(status) == 0)) return -1;
+    prof_lo = rep.win_lo;
+    prof_hi = rep.win_hi;
     return rep.total;
 }
 
@@ -626,15 +664,46 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         return 0;
     }
     t->total = total;
+    long long n_from = 1, n_to = total;
+    if (w->decline_window) {
+        /* W8: no optional build declined in the profiling pass is a witness
+         * that stopped reaching its window (K35): a FAIL, never a sweep of
+         * nothing */
+        if (prof_lo < 0 || prof_hi <= prof_lo) {
+            bad("%s: the profiling pass saw NO optional DFA build decline (window %lld..%lld): "
+                "the witness no longer reaches the decline frame", w->name, prof_lo, prof_hi);
+            return 0;
+        }
+        n_from = prof_lo + 1;
+        n_to = prof_hi;
+        t->total = n_to - n_from + 1;
+        printf("INFO: %s: decline window = allocations %lld..%lld of %lld\n",
+               w->name, n_from, n_to, total);
+    }
 
     /* Full histogram, not just the first miss: "succeeded anyway" and
      * "killed by a signal" are DIFFERENT findings (K7's abort() class vs.
      * a masked-retry class) and a reader must be able to tell which
      * population is which without re-running the sweep by hand. */
-    for (long long n = 1; n <= total; n++) {
+    /* W8: every allocation site in the window, with its trial count (the
+     * gate's "every allocation on the path, by file:line") */
+    enum { DW_SITES = 64 };
+    char dw_site[DW_SITES][96];
+    long long dw_cnt[DW_SITES];
+    int dw_n = 0;
+    for (long long n = n_from; n <= n_to; n++) {
         char site[96];
         long long leaked = 0;
         int code = trial(w, n, sust, site, sizeof site, &leaked);
+        if (w->decline_window) {
+            int k = 0;
+            while (k < dw_n && strcmp(dw_site[k], site)) k++;
+            if (k == dw_n && dw_n < DW_SITES) {
+                snprintf(dw_site[dw_n], sizeof dw_site[dw_n], "%s", site);
+                dw_cnt[dw_n++] = 0;
+            }
+            if (k < dw_n) dw_cnt[k]++;
+        }
         if (code != 0 && show_sites)
             printf("  SITE %s mode=%s N=%lld code=%d at %s%s\n",
                    w->name, sust ? "sustained" : "single", n, code, site,
@@ -655,6 +724,8 @@ static int sweep_mode(const Witness *w, int sust, Tally *t)
         else if (code >= 100) { t->n_signalled++; if (t->first_signal_n < 0) { t->first_signal_n = n; t->first_signal_code = code - 100; } }
         else t->n_anomaly++;
     }
+    for (int k = 0; k < dw_n; k++)
+        printf("INFO: %s: window site %s x%lld\n", w->name, dw_site[k], dw_cnt[k]);
     return 1;
 }
 
@@ -1063,19 +1134,82 @@ static int w7_plant(pcrec_error *err)
  * is half the population measured after F6 (528, from `ALLOC_ARGS=--w7-only make alloc`, lane f2f6; 535 at R-1,
  * lane arenabuild2, when the hand-kept `uprops_produce` window was in it; D110). */
 #define W7_ROWS \
-    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0 }, \
+    { "W7/W3 (unicode-props/utf8)", "\\p{L}", PCREC_ENC_UTF8, 1, 0, 264, 0, 0, NULL, NULL, 0, 0, 0 }, \
 
+
+/* [CHECKERS] U2c-2 W8b: the PRODUCT kind of optional decline, which no
+ * caller of pcrec_compile reaches (the checker product is dark): a compose
+ * hook points every lookaround at a checker-hosted test row and builds the
+ * forward product NFA's OPTIONAL match-here machine alone (product_check.c's
+ * optional decline row, k = 20, where K7 is crossed MID-CLOSURE). The hook's
+ * Nfa/Dfa heap is this driver's and is freed after the driver returns, on
+ * both paths (the CALLER-OWNS rule), through the injected free so the live
+ * balance sees it. */
+static const PcrecLookRow w8_chk_row = {
+    "w8-product-test", 0, "test-local (tests/core/alloc_check.c W8b)", NULL,
+    LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS
+};
+static Nfa w8_nfa;
+static Dfa w8_dfa;
+static int w8_ran;
+typedef struct { Ast *a[64]; const PcrecLookRow *row[64]; int n; } W8Saved;
+static void w8_save(void *ud, const Ast *a)
+{
+    W8Saved *sv = ud;
+    if (a->k != A_LOOK || sv->n == 64) return;
+    sv->a[sv->n] = (Ast *)a;
+    sv->row[sv->n++] = a->u.look.row;
+}
+static Ast *w8_hook(Ctx *cx, Ast *root)
+{
+    if (w8_ran++) return root;
+    W8Saved sv = { .n = 0 };
+    pcrec_ast_visit(root, w8_save, &sv);
+    for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = &w8_chk_row;
+    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product);
+    pcrec_nfa_wrap_unanchored(cx, &w8_nfa);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &w8_nfa, &w8_dfa, w8_nfa.anch_start);
+    cx->dfa_overflowed = false;
+    cx->dfa_overflow_why[0] = 0;
+    for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = sv.row[i];
+    return root;
+}
+static int w8_product_run(pcrec_error *err)
+{
+    static const char k20[] =
+        "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
+        "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
+        "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
+        "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a";
+    pcrec_options o;
+    pcrec_default_options(&o);
+    o.engine = PCREC_ENGINE_VM;
+    o.features = "all";
+    pcrec_output out;
+    memset(&out, 0, sizeof out);
+    memset(&w8_nfa, 0, sizeof w8_nfa);
+    memset(&w8_dfa, 0, sizeof w8_dfa);
+    w8_ran = 0;
+    int rc = pcrec_compile_driver(k20, &o, &out, err, NULL, NULL, w8_hook,
+                                  NULL, NULL, NULL);
+    pcrec_inject_free_at(w8_nfa.st, __FILE__, __LINE__);
+    pcrec_inject_free_at(w8_dfa.st, __FILE__, __LINE__);
+    pcrec_inject_free_at(w8_dfa.tab, __FILE__, __LINE__);
+    if (rc == 0) pcrec_output_free(&out);
+    return rc;
+}
 
 int main(int argc, char **argv)
 {
-    int do_single = 1, do_sustained = 0, w7_only = 0;
+    int do_single = 1, do_sustained = 0, w7_only = 0, decline_only = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--sustained")) { do_single = 0; do_sustained = 1; }
         else if (!strcmp(argv[i], "--both")) { do_single = 1; do_sustained = 1; }
         else if (!strcmp(argv[i], "--sites")) { show_sites = 1; }
         else if (!strcmp(argv[i], "--w7-only")) { w7_only = 1; }   /* measuring W7 alone */
+        else if (!strcmp(argv[i], "--decline")) { decline_only = 1; }   /* W8 alone */
         else {
-            fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only]\n", argv[0]);
+            fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline]\n", argv[0]);
             return 2;
         }
     }
@@ -1100,7 +1234,7 @@ int main(int argc, char **argv)
          * [D110] `min_total` IS A FLOOR: 28 (half of 57, measured
          * 2026-09-18). See the struct comment for the ruling. */
         { "W1 (DFA)",              "[a-z]+",     PCREC_ENC_BYTE, 0, 0,
-          28, 0, 0, NULL, NULL, 0, 0 },
+          28, 0, 0, NULL, NULL, 0, 0, 0 },
         /* W2 forces --engine=vm: [a-z]{2,10} is capture-free and AUTO
          * selection routes it to the DFA by default (measured -- see
          * docs/dev/lanes/waveu_report.md), which never reaches
@@ -1110,10 +1244,10 @@ int main(int argc, char **argv)
          *
          * [D110] `min_total` floor: 5 (half of 11). */
         { "W2 (VM cursor rung)",   "[a-z]{2,10}", PCREC_ENC_BYTE, 0, PCREC_ENGINE_VM,
-          5, 0, 0, NULL, NULL, 0, 0 },
+          5, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [D110] `min_total` floor: 151 (half of 303). */
         { "W3 (unicode-props/utf8)", "\\p{L}",   PCREC_ENC_UTF8, 1, 0,
-          151, 0, 0, NULL, NULL, 0, 0 },
+          151, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [K60MEAS] W4 — THE SIZE-TERM LADDER, added because K60 names the
          * ladder's blanket "this K is out" catch as a mechanism and NONE of
          * W1-W3 enters the ladder at all (W1/W3 are DFA-engine artifacts,
@@ -1150,7 +1284,7 @@ int main(int argc, char **argv)
         { "W4 (size-term ladder)",
           "((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}",
           PCREC_ENC_BYTE, 0, 0,
-          81, 0, 0, NULL, NULL, 0, 0 },
+          81, 0, 0, NULL, NULL, 0, 0, 0 },
         /* [K155] W6 — THE COMPOUND WALK (review r96 GENFORM-1/CHECK-5): a
          * floor arm beside an end-pinned arm admits the `split` compound
          * row, so nested part compiles run and hand their heap `c_src` to
@@ -1183,9 +1317,31 @@ int main(int argc, char **argv)
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
           504, 1080, 0,
           "the compound row's by-design fallback: a refused part compile "
-          "leaves the plain artifact (compound.c)", NULL, 0, 0 },
+          "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };
     const size_t nw = sizeof witnesses / sizeof witnesses[0];
+
+    if (decline_only) {
+        /* [CHECKERS] U2c-2 W8, single-shot over each decline window. W8a:
+         * a CHECKER-FREE optional decline every default compile can reach
+         * (the anchored match-here machine of `[ab]*a[ab]{12}c` passes its
+         * 4,096-state cap at `intern`; the search builds, 8,193 states).
+         * W8b: the PRODUCT kind, K7 crossed mid-closure (above). Floors: half
+         * the measured window (D110). */
+        static const Witness w8[] = {
+            { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
+              PCREC_ENC_BYTE, 0, 0, 1, 0, 0, NULL, NULL, 0, 0, 1 },
+            { "W8b (optional decline, product, K7 mid-closure)", "",
+              PCREC_ENC_BYTE, 0, 0, 1, 0, 0, NULL, w8_product_run, 0, 0, 1 },
+        };
+        for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
+            Tally t;
+            if (sweep_mode(&w8[i], 0, &t)) report(&w8[i], &t, 0);
+        }
+        printf("\nchecks passed: %d\n", pass_n);
+        printf("checks failed: %d\n", fail_n);
+        return fail_n ? 1 : 0;
+    }
 
     Tally single[8], sust[8];
     int have_single[8] = { 0 }, have_sust[8] = { 0 };
@@ -1206,7 +1362,7 @@ int main(int argc, char **argv)
     {
         static const Witness w7[] = {
             { "W7 control (planted hand-kept strand)", "", PCREC_ENC_BYTE, 0, 0,
-              1, 0, 0, NULL, w7_plant, 1, 0 },
+              1, 0, 0, NULL, w7_plant, 1, 0, 0 },
             W7_ROWS
             /* [K163] F4: W7's LENT window over W6's compound walk. On the
              * pre-F4 tree (C0(d), lane arenabuild) its points were the
@@ -1218,7 +1374,7 @@ int main(int argc, char **argv)
              * this row never sweeps there; S3654 (the copy back AND the
              * refusal neutered) makes it sweep, and it FAILS (r110 B2). */
             { "W7/W6 lent window (compound split)", "^abc|x+$", PCREC_ENC_BYTE, 0, 0,
-              0, 0, 0, NULL, NULL, 0, 1 },
+              0, 0, 0, NULL, NULL, 0, 1, 0 },
         };
         arena_mode = 1;
         for (size_t i = 0; i < sizeof w7 / sizeof w7[0]; i++) {
