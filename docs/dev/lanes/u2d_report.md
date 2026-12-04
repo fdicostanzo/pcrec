@@ -7,7 +7,7 @@ test-local row. Default emitted bytes are unchanged, there is no abi bump and no
 
 Commits:
 - WIP 1 26414df9a: the mechanism.
-- WIP 2: reverse count rows.
+- WIP 2 71cf2c81d: reverse count rows.
 - WIP 3 4073efc01: the admission row.
 - WIP 4 67bef7d2b: pins and sabotage.
 - WIP 5 1adfc9818: docs.
