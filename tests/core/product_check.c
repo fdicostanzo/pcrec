@@ -154,7 +154,14 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               (r159 U-9 (b)), under an in-process allocation bound set
  *               for the row (optdecline_row), so the same binary runs under
  *               LSan and valgrind. */
-typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE } CaseKind;
+/*   CK_COUNT    [CHECKERS] U2c-3 a COUNT pin (checkers.md §3.11's projection
+ *               row): the forward search build of the pattern alone, its
+ *               charge to the subset counter (what both element budgets
+ *               read) inside the case's two-sided window [lo, hi]. The
+ *               projection's walk table is SPARSE, O(sum of each checker's
+ *               neighbourhood); a dense one (a cell per NFA state per
+ *               checker) adds O(K x NFA) and leaves the window above. */
+typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
 /* Every lookaround a case means as a checker has a body longer than one
@@ -262,6 +269,31 @@ static const Case cases[] = {
                                                     "ab",   CK_OPTDECLINE },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
+
+/* [CHECKERS] U2c-3 the COUNT rows (CK_COUNT above): a pattern, the
+ * refusal its compile must give (NULL: it builds) and its charge window. */
+typedef struct { const char *pat, *refuse; long long lo, hi; } CountCase;
+static const CountCase counts[] = {
+    /* [CHECKERS] U2c-3 the projection's COUNT pin (CK_COUNT above), K = 512
+     * written-out `(?:ab(?<=ab))`: measured 796,675 charged (the state lists'
+     * K^2 term, 2 cells per entry with the payload column, plus 512 walk
+     * cells, the priming table's 3 rows and the projected tuples); a dense
+     * walk table adds ~K x 5K cells (1.3M) */
+    { "(?:ab(?<=ab)){512}", NULL, 700000, 900000 },
+    /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
+     * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
+     * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
+     * through the one decline exit. A window on the build's charge. */
+    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 380000, 440000 },
+    { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", ">32000 states", -1, -1 },
+    /* ... and at its CELLS column (rows x classes to PCREC_MAX_TABLE_ENTRIES):
+     * a 36-pair checker makes 73 priming classes, so the rows bind at
+     * 2,000,000 / 73 = 27,397 before the row cap; n = 26 builds 25,740
+     * rows, n = 27 refuses at the priming row */
+    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 250000, 330000 },
+    { "(?<=[^a]{27})a|(?<=[^b]{27})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", ">27397 states", -1, -1 },
+};
+enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
 
 /* ---- the test row and the hook ------------------------------------------ */
 
@@ -669,6 +701,25 @@ static void run_case(Ctx *cx, Ast *root)
  * compile's charge total after it. */
 static bool opt_overflowed;
 static long long opt_charged;
+/* [CHECKERS] U2c-3 a count row's (CK_COUNT) build charge and priming rows */
+static long long count_charged;
+static int count_rows;
+
+/* Builds the forward search of a count row (CK_COUNT): the wrapped product
+ * NFA through the search row, the charge read around it. */
+static void run_count(Ctx *cx, Ast *root)
+{
+    SaveList sl = { .n = 0 };
+    pcrec_ast_visit(root, save_look, &sl);
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    const long long before = cx->subset_elems;
+    pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
+    pcrec_nfa_wrap_unanchored(cx, &B.fn);
+    pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
+    count_charged = cx->subset_elems - before;
+    count_rows = B.fn.prime ? B.fn.prime->nrows : 1;
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+}
 
 static void run_optdecline(Ctx *cx, Ast *root)
 {
@@ -693,6 +744,7 @@ static Ast *hook(Ctx *cx, Ast *root)
     if (!hook_ran) {
         hook_ran = true;
         if (cur->kind == CK_OPTDECLINE) run_optdecline(cx, root);
+        else if (cur->kind == CK_COUNT) run_count(cx, root);
         else run_case(cx, root);
     }
     return root;
@@ -773,6 +825,46 @@ static void decline_row(const Case *ci, const pcrec_options *o)
  * in-process allocation bound, the decline row's 2 GB, lifted after the row:
  * a regression at k = 26 ends in an allocation failure (a FAIL), never a
  * box-wide blow-up. The builds are freed on both paths (builds_free). */
+/* Runs count row `ci` (CK_COUNT above): PASS iff the search builds and its
+ * charge lies in the row's window. */
+static void count_row(const CountCase *ci, const pcrec_options *o)
+{
+    static Case kc;
+    kc = (Case){ ci->pat, "", CK_COUNT };
+    pcrec_output out;
+    pcrec_error err;
+    memset(&out, 0, sizeof out);
+    cur = &kc;
+    hook_ran = false;
+    count_charged = -1;
+    int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
+                                  hook, NULL, NULL, NULL);
+    builds_free();
+    if (rc == 0) pcrec_output_free(&out);
+    /* a REFUSAL row: the compile must refuse naming the cap's count */
+    if (ci->refuse) {
+        if (rc != 0 && strstr(err.msg, ci->refuse)) {
+            printf("PASS: %-46.46s count: refuses at the cap (%s)\n", ci->pat, ci->refuse);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: %.46s: count row: %s (want a refusal naming %s)\n",
+                    ci->pat, rc ? err.msg : "compiled", ci->refuse);
+            fail_n++;
+        }
+        return;
+    }
+    if (rc == 0 && hook_ran && count_charged >= ci->lo && count_charged <= ci->hi) {
+        printf("PASS: %-46.46s count: charged %lld in [%lld, %lld], %d priming rows\n",
+               ci->pat, count_charged, ci->lo, ci->hi, count_rows);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %.46s: count row: %s; charged %lld, window [%lld, %lld]\n",
+                ci->pat, rc ? err.msg : hook_ran ? "compiled" : "hook not run",
+                count_charged, ci->lo, ci->hi);
+        fail_n++;
+    }
+}
+
 static void optdecline_row(const Case *ci, const pcrec_options *o)
 {
     const long long cap = PCREC_MAX_SUBSET_ELEMS;
@@ -847,6 +939,13 @@ int main(int argc, char **argv)
         }
         pcrec_output_free(&out);
         if (!hook_ran) { fprintf(stderr, "FAIL: %s: hook not run\n", ci->pat); fail_n++; }
+    }
+    for (int i = 0; !one.pat && !only_opt && i < NCOUNTS; i++) {
+        pcrec_options o;
+        pcrec_default_options(&o);
+        o.engine = PCREC_ENGINE_VM;
+        o.features = "all";
+        count_row(&counts[i], &o);
     }
     printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
            pass_n, fail_n, skip_n, note_n);
