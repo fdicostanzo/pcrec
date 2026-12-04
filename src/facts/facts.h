@@ -510,6 +510,12 @@ typedef struct {
 typedef struct {
     uint32_t have;           /* one bit per fact: asked and cached */
     uint32_t used;           /* one bit per fact: asked by a PASS (§11.4) */
+    /* The depth of the QUIET walks open now (emit_dfa.c's check walks: a
+     * world that was not built marks nothing): a pass's ask inside one sets
+     * no `used` bit. A window value, so the recovery frame's `facts-quiet`
+     * row unwinds it (src/core/frame.c); `used` itself accumulates and is no
+     * row. */
+    unsigned quiet;
     PfEpoch  epoch;          /* advanced ONLY by compile_driver at the seals */
     const struct Ast *root;  /* the tree sealed at the latest epoch */
     /* E1 structural, forced at `pcrec_facts_seal_e1`: the `PF_KIND_*` mask,

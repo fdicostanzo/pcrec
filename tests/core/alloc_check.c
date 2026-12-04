@@ -1327,12 +1327,15 @@ int main(int argc, char **argv)
          * (the anchored match-here machine of `[ab]*a[ab]{12}c` passes its
          * 4,096-state cap at `intern`; the search builds, 8,193 states).
          * W8b: the PRODUCT kind, K7 crossed mid-closure (above). Floors: half
-         * the measured window (D110). */
+         * the measured window (D110): 10 of W8a's 20 trials, 47 of W8b's 94
+         * (u2c2 build, re-measured r160; until r160 F-7 both read 1). The
+         * gate procedure (this sweep, LSan and valgrind on the in-process
+         * optional rows) is docs/testing.md "The setjmp-memory gate". */
         static const Witness w8[] = {
             { "W8a (optional decline, checker-free, state cap)", "[ab]*a[ab]{12}c",
-              PCREC_ENC_BYTE, 0, 0, 1, 0, 0, NULL, NULL, 0, 0, 1 },
+              PCREC_ENC_BYTE, 0, 0, 10, 0, 0, NULL, NULL, 0, 0, 1 },
             { "W8b (optional decline, product, K7 mid-closure)", "",
-              PCREC_ENC_BYTE, 0, 0, 1, 0, 0, NULL, w8_product_run, 0, 0, 1 },
+              PCREC_ENC_BYTE, 0, 0, 47, 0, 0, NULL, w8_product_run, 0, 0, 1 },
         };
         for (size_t i = 0; i < sizeof w8 / sizeof w8[0]; i++) {
             Tally t;

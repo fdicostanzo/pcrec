@@ -16,7 +16,8 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
 SAB_DESC='the mid-closure charge sites add to cx->subset_elems without testing the budget: only intern tests, so the k optional lookaheads family grows inside one closure until the allocator fails (under ulimit) instead of declining on K7'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3797."
-SAB_REACH_POP="tests/core/product_check.c|\(\?:\(\?=a\{25\}b\)\|\)|1"
+SAB_REACH_POP="tests/core/product_check.c|a\{26\}b\)\|\)a.,.*CK_DECLINE \}|1
+tests/core/product_check.c|a\{20\}b\)\|\)a.,.*CK_OPTDECLINE|1"
 SAB_COUNT=1
 SAB_BEFORE='static void subset_charge(Ctx *cx, const Dfa *d, long long n)
 {

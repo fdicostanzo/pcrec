@@ -188,22 +188,52 @@ static void teardown_unwind(void)
  * and keeps the one opened outside it; (2) a refusal from inside an armed
  * decline frame lands in the FAIL frame, which closes the frame's scopes and
  * discards the decline frame (the STALE ARM: no frame above the landing
- * survives it); (3) a decline with no decline frame armed is an internal
- * error (a refusal, never a jump into a dead frame). The scope entries'
- * heap is released by the closes; `make asan` (LSan) and valgrind see a leak
- * as a leak. */
+ * survives it); (3) a decline with no decline frame armed, or with no frame
+ * at all, is an internal error, READ BY ITS MESSAGE (a refusal, never a jump
+ * into a dead frame: a defect that jumps to the FAIL frame lands where a
+ * refusal does, so only the message tells them apart, r160 F-3); (4) a
+ * DECLINE landing restores every window row (`Ctx.opt`, the build site, the
+ * facts' quiet depth) and releases the arena above its mark: the blocks
+ * opened inside the frame freed, the mark's block cut back to its fill
+ * (r160 F-10, F-14); (5) a FAIL landing does NOT release the arena (the
+ * `arena-top` row is DECLINE-only: a FAIL landing may RESUME the attempt,
+ * FIT_FORCE_NEXT); (6) a FAIL frame armed on a jmp_buf other than `cx.jb`
+ * is refused (r160 F-9). The scope entries' heap is released by the closes;
+ * `make asan` (LSan) and valgrind see a leak as a leak.
+ *
+ * A drill that leaves a frame above the FAIL frame STOPS the drills (r160
+ * F-2): a later decline would jump into its dead `jmp_buf` and re-run the
+ * drills from there, a fork chain rather than a FAIL. */
 static Ctx fx;
+static Job fx_job;
 static pcrec_error fx_err;
 static PcrecFrame fx_top, fx_f;
-static jmp_buf fx_jb, fx_jb2;
+static jmp_buf fx_jb, fx_jb2, fx_jb4;
 static int fx_absorbed;
 static Scope fx_outer;
+static const pcrec_options fx_opt_a, fx_opt_b;
+
+/* The bytes the arena holds in blocks. */
+static size_t held(const Arena *a)
+{
+    size_t n = 0;
+    for (const ABlock *b = a->head; b; b = b->next) n += b->cap;
+    return n;
+}
+
+/* Exits the child with REFUSED_RC iff the refusal's message holds `want`. */
+static void exit_by_message(const char *want)
+{
+    _exit(strstr(fx_err.msg, want) ? REFUSED_RC : 1);
+}
 
 static void frame_rules(void)
 {
     memset(&fx, 0, sizeof fx);
     fx.arena.cx = &fx;
     fx.err = &fx_err;
+    fx.job = &fx_job;
+    fx.opt = &fx_opt_a;
     pcrec_frame_arm(&fx, &fx_top, &fx.jb, PCREC_FRAME_FAIL);
     expect(fx.frame == &fx_top, "frame: the FAIL frame armed is the innermost");
     fx_outer = pcrec_scope_open(&fx.arena);
@@ -224,14 +254,40 @@ static void frame_rules(void)
     pcrec_frame_pop(&fx, &fx_f);
     expect(fx.frame == &fx_top, "frame (1): the popped decline frame leaves the FAIL frame innermost");
 
+    /* (4) the window rows and the arena's top at a decline landing */
+    (void)pcrec_arena_alloc(&fx.arena, 100);
+    ABlock *mblk = fx.arena.head;
+    size_t mused = mblk->used, mheld = held(&fx.arena);
+    fx.build_site = "outer-site";
+    pcrec_frame_arm(&fx, &fx_f, &fx_jb4, PCREC_FRAME_DECLINE);
+    if (!setjmp(fx_jb4)) {
+        (void)pcrec_arena_alloc(&fx.arena, 200);         /* in the mark's block */
+        (void)pcrec_arena_alloc(&fx.arena, 3u << 20);    /* a block of its own */
+        (void)pcrec_arena_alloc(&fx.arena, 100);         /* and another */
+        fx.opt = &fx_opt_b;
+        fx.build_site = "inner-site";
+        fx_job.pf.quiet = 3;
+        pcrec_frame_decline(&fx);
+    }
+    pcrec_frame_land(&fx, &fx_f);
+    pcrec_frame_pop(&fx, &fx_f);
+    expect(fx.opt == &fx_opt_a && fx.build_site && strcmp(fx.build_site, "outer-site") == 0 &&
+           fx_job.pf.quiet == 0,
+           "frame (4): a decline landing restores Ctx.opt, the build site and the facts' quiet depth");
+    expect(fx.arena.head == mblk && mblk->used == mused && held(&fx.arena) == mheld,
+           "frame (4): a decline landing releases the arena above its mark (blocks freed, the mark's block cut back)");
+    fx.build_site = NULL;
+
     /* (2) an allocation failure through an armed decline frame: the stale
      * arm, and the K60 twin (a decline frame that RECEIVES a failure absorbs
      * it, whatever the cap: the frame's own landing sets `fx_absorbed`) */
+    size_t fheld = held(&fx.arena);
     if (!setjmp(fx.jb)) {
         pcrec_frame_arm(&fx, &fx_f, &fx_jb2, PCREC_FRAME_DECLINE);
         if (!setjmp(fx_jb2)) {
             Scope in3 = pcrec_scope_open(&fx.arena);
             (void)pcrec_scope_malloc(&in3, 16);
+            (void)pcrec_arena_alloc(&fx.arena, 2u << 20);
             pcrec_ctx_nomem(&fx);
         }
         fx_absorbed = 1;
@@ -240,10 +296,34 @@ static void frame_rules(void)
     expect(!fx_absorbed, "frame (2): a failure inside a decline frame is NEVER received by it (the K60 twin)");
     expect(fx.frame == &fx_top && !fx.arena.open,
            "frame (2): a refusal lands in the FAIL frame, every scope closed, the decline frame discarded");
+    expect(held(&fx.arena) >= fheld + (2u << 20),
+           "frame (5): a FAIL landing keeps the arena (the arena-top row is DECLINE-only: a FAIL landing may resume)");
+    if (fx.frame != &fx_top) {
+        bad("frame: a frame survived the FAIL landing; the drills below would jump into its dead jmp_buf, so they STOP here");
+        pcrec_arena_free(&fx.arena);
+        return;
+    }
 
-    /* (3) a decline with no decline frame armed refuses */
-    REFUSES("frame (3): a decline with no decline frame armed REFUSED",
-            ({ if (setjmp(fx.jb)) _exit(REFUSED_RC); pcrec_frame_decline(&fx); }));
+    /* (3) a decline with no decline frame armed, or with none at all,
+     * refuses, read by its message */
+    fx_err.msg[0] = 0;
+    REFUSES("frame (3): a decline with no decline frame armed REFUSED (by its message)",
+            ({ if (setjmp(fx.jb)) exit_by_message("no decline frame armed");
+               pcrec_frame_decline(&fx); }));
+    REFUSES("frame (3b): a decline with NO frame at all REFUSED (by its message)",
+            ({ fx.frame = NULL;
+               if (setjmp(fx.jb)) exit_by_message("no decline frame armed");
+               pcrec_frame_decline(&fx); }));
+
+    /* (6) a FAIL frame armed on another jmp_buf: refused through the outer
+     * frame by its message, an abort when no frame is armed */
+    REFUSES("frame (6): a FAIL frame armed on a jmp_buf other than cx.jb REFUSED (by its message)",
+            ({ PcrecFrame g; jmp_buf other;
+               if (setjmp(fx.jb)) exit_by_message("FAIL recovery frame armed");
+               pcrec_frame_arm(&fx, &g, &other, PCREC_FRAME_FAIL); }));
+    REFUSES("frame (6b): the same with no frame armed ABORTS (no channel is armed yet)",
+            ({ PcrecFrame g; jmp_buf other; fx.frame = NULL;
+               pcrec_frame_arm(&fx, &g, &other, PCREC_FRAME_FAIL); }));
     pcrec_frame_pop(&fx, &fx_top);
     expect(fx.frame == NULL, "frame: the FAIL frame popped, the stack empty");
     pcrec_arena_free(&fx.arena);

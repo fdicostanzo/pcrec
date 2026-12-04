@@ -38,10 +38,15 @@
  *   @from      [CHECKERS] U2c-3 search, match-here and retry from EVERY
  *              nonzero start position, started through the start-index
  *              column (`pcrec_dfa_seed_of`) at the priming table's row for
- *              the bytes before it, vs libpcre2 with that startoffset;
- *   facts      the machine-fact record (primed / resolves / dist_accepts)
- *              against the checker list and the accept column, and row 0
- *              of the column equal to the plain start; [CHECKERS] U2d the
+ *              the bytes before it, vs libpcre2 with that startoffset (a
+ *              `\G` host from its `\G` family; with a consumed checker it
+ *              is not driven, a NOTE: r161 SIMULATE-3);
+ *   facts      the machine-fact record on search, match-here, retry and
+ *              reverse against BEHAVIOUR (r161 CHECKS-2): primed <=> some
+ *              start's answer moves between its primed row and row 0;
+ *              dist_accepts <=> a reached accept read a nonzero adist;
+ *              resolves <=> the AST's lookaround side; and row 0 of the
+ *              column equal to the plain start; [CHECKERS] U2d the
  *              phase/twin invariants (RESOLVE states and switches only on a
  *              reverse machine with an upcoming checker, a twin is a
  *              RESOLVE state, a RESOLVE state has no switch);
@@ -53,8 +58,11 @@
  *   find-all   [CHECKERS] U2d the composed machines (search, reverse@from,
  *              the notempty retry after an empty match) vs pcre2demo's
  *              iteration, the empty-match rule included.
+ * The search, match-here and retry machines carry the SCAN-EDGE pass
+ * (r161 CHECKS-1), simulated as the emitter takes an edge (fwd_end_from).
  * Then the COUNT rows (CK_COUNT): build charges inside a window, and
- * refusals AT the priming row (read from the build trace); U2d's REVERSE
+ * refusals AT the priming row (read from the build trace); the CPU ratio
+ * rows (cpus[]); the priming-decline row (CK_PRIMEDECLINE); U2d's REVERSE
  * rows pin the reverse build's interned / RESOLVE / minimized counts
  * exactly and its refusal AT the reverse build.
  *
@@ -76,19 +84,18 @@
  * runner pins the PASS and NOTE counts exactly (FLOOR-SLACK).
  *
  * What it cannot see: UTF-8 (a checker build refuses a start-gated
- * encoding), the scanedge pass (no product machine reaches it while the
- * mechanism is dark: its twin root/remap is unplanted), and anything
- * emitted. */
+ * encoding), and anything emitted. */
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include "core/internal.h"
-#include "facts/facts_derive.h"
+#include "facts/nfa_width.h"
 #include "../lib/heapcap.h"   /* set_cap: the decline row's bound (growth_driver's mechanism) */
 
 static int pass_n, fail_n, skip_n, note_n;
@@ -173,7 +180,11 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               so the decline was the cap's (an absorbed allocation
  *               failure declines BELOW it: the K60 twin's signature, r159
  *               U-3, at any bound); below twice, so nothing ran on past the
- *               crossing charge (a doubling step; r159 U-4). IN-PROCESS
+ *               crossing charge (a doubling step; r159 U-4); and the
+ *               compile's arena holds no more after the build than the
+ *               checker machines built before its frame (r160 F-14: the
+ *               landing releases the declined build's arena, the frame's
+ *               `arena-top` row; OPT_ARENA_MAX_GROWTH). IN-PROCESS
  *               (r159 U-9 (b)), under an in-process allocation bound set
  *               for the row (optdecline_row), so the same binary runs under
  *               LSan and valgrind. */
@@ -184,7 +195,17 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               projection's walk table is SPARSE, O(sum of each checker's
  *               neighbourhood); a dense one (a cell per NFA state per
  *               checker) adds O(K x NFA) and leaves the window above. */
-typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT } CaseKind;
+/*   CK_PRIMEDECLINE  [CHECKERS] r161 IDENTITY-1 an OPTIONAL primed build
+ *               FIRST over its Nfa (match-here, as CK_OPTDECLINE builds it)
+ *               whose PRIMING overflows: PASS iff the build declines
+ *               (`overflowed`) at the priming row with no table left on
+ *               the Nfa, the compile completes, the charge stays below K7
+ *               (the row's own cap, not the budget's) and the arena holds
+ *               no more than OPT_ARENA_MAX_GROWTH after it. Before the
+ *               priming walk took its host's kind, this row refused the
+ *               compile ("pattern too complex ... >32000 states"). */
+typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT,
+               CK_PRIMEDECLINE } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
 /* Every lookaround a case means as a checker has a body longer than one
@@ -220,16 +241,24 @@ static const Case cases[] = {
     { "(?<=ba)d|ba[cd]",                            "abcd", CK_PRODUCT },
     /* [CHECKERS] U2d §3.9's RESOLVE witnesses: the twin's partition plant's
      * second witness (`bac` from 1, libpcre2 `2 3`), the lower bound's
-     * (`abcc` from 2 -> `2 4`, `xoobar` from 3 -> `3 6`) */
+     * (`abcc` from 2 -> `2 4`, `ooobar` from 3 -> `3 6`: §3.9's `xoobar`
+     * with a byte of the case's alphabet, which is `fobar` so the pool is
+     * exhaustive to length 6 and reaches `foobar`, the subject the primed
+     * search column moves on; the merge with r161's behavioural `primed`) */
     { "(?<=ba)c|ba[cd]",                            "abcd", CK_PRODUCT },
     { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
-    { "(?<!foo)bar",                                "fxobar", CK_PRODUCT },
+    { "(?<!foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
     { "(?:(?<=ab)xy)??",                            "abxy", CK_PRODUCT },
     { "(?<=bb)|(?<!ab)a",                           "ab", CK_PRODUCT },
     { "(?<!ab)b(?!cb)",                             "abc", CK_PRODUCT },
     { "(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c",        "abc", CK_PRODUCT },
     { "(?<!ba)(?=ab)a(?<=ba)",                      "ab", CK_PRODUCT },
+    /* r161 SIMULATE-3 `\\G` hosts: past 0 the start is the `\\G` family
+     * (`s1g[]`); with a consumed checker there is none in the machine, so
+     * its @from lines are NOTEs (attempt-look's decline, U2e) */
+    { "\\Gc(?=ab)",                                  "abc", CK_PRODUCT },
+    { "\\G(?<=ab)c",                                 "abc", CK_PRODUCT },
     /* r153 REV-EDGE: a lookbehind in a `$`/`\z` host, where the reverse
      * INIT boundary (END view) and the termination (EDGE ACCEPT) are
      * opposite subject edges; and a checker-free reverse END read */
@@ -295,8 +324,11 @@ static const Case cases[] = {
     { "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
       "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
       "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
-      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a",
-                                                    "ab",   CK_OPTDECLINE },
+      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a", "ab", CK_OPTDECLINE },
+    /* r161 IDENTITY-1 the priming row's cap under an OPTIONAL host built
+     * first (CK_PRIMEDECLINE above; the count rows' n = 32 refusal is the
+     * same overflow under the mandatory search) */
+    { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", "abcd", CK_PRIMEDECLINE },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -322,17 +354,27 @@ static const CountCase counts[] = {
      * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
      * a dense walk table would add ~K x 5K cells (1.3M) */
     { "(?:ab(?<=ab)){512}", NULL, 700000, 900000, false, 0, 0, 0 },
+    /* r161 COMPLEXITY-3 the projection walk table's WORK pin: K = 1000
+     * zero-width lookbehinds in one epsilon chain, so each checker's walk
+     * re-crosses the whole chain (K^2 visits) while it records few cells;
+     * the table is charged by its work: measured 1,015,023 (charging its
+     * cells only, S3912: see the row); window ~+-7% */
+    { "xy(?:(?<=xy)){1000}z", NULL, 940000, 1090000, false, 0, 0, 0 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
      * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
-     * through the one decline exit. A window on the build's charge. */
-    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 380000, 440000, false, 0, 0, 0 },
+     * through the one decline exit. A window on the build's charge.
+     * r161 COMPLEXITY-1(a)/-3 re-pin: 408,509 -> 474,073 (each priming row's
+     * root closure now charged at the column, ~2 cells x 31,280 rows; the
+     * walk table charged by its work); window ~+-7% */
+    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 440000, 510000, false, 0, 0, 0 },
     { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", ">32000 states", -1, -1, false, 0, 0, 0 },
     /* ... and at its CELLS column (rows x classes to PCREC_MAX_TABLE_ENTRIES):
      * a 36-pair checker makes 73 priming classes, so the rows bind at
      * 2,000,000 / 73 = 27,397 before the row cap; n = 26 builds 25,740
-     * rows, n = 27 refuses at the priming row */
-    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 250000, 330000, false, 0, 0, 0 },
+     * rows, n = 27 refuses at the priming row. r161 re-pin (as above):
+     * 289,036 -> 317,453; window ~+-8% */
+    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 290000, 345000, false, 0, 0, 0 },
     { "(?<=[^a]{27})a|(?<=[^b]{27})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", ">27397 states", -1, -1, false, 0, 0, 0 },
     /* [CHECKERS] U2d §3.11's RESOLVE row, the two-sided count pin at n = 64
      * (the model, gfmin.py M2-3: ADMIT 67 + RESOLVE 2,147, minimized joint
@@ -351,6 +393,21 @@ static const CountCase counts[] = {
 };
 enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
 
+/* [CHECKERS] r161 COMPLEXITY-2 the CPU RATIO pins: the forward search
+ * build's CPU at size K and 2K (the least of CPU_TRIES runs each), their
+ * ratio at most `max`. A charge pin cannot see a READ cost (the sparse
+ * `gchk` read was a linear scan: the charge doubled x3.9, the CPU x6.4,
+ * K^3). The family's charge is K^2 (x4 per doubling); `max` sits between
+ * that and K^3's x8. Measured (dev box, nice 19, least of 3): x4.76-4.85
+ * fixed; x7.24 with the linear read planted (S3904); 6.0 is the midpoint,
+ * ~25% from each, a margin for the box, not a tuned figure. */
+#define CPU_RATIO_MAX 6.0
+typedef struct { const char *pat, *pat2; double max; } CpuCase;
+static const CpuCase cpus[] = {
+    { "(?:ab(?<=ab)){1024}", "(?:ab(?<=ab)){2048}", CPU_RATIO_MAX },
+};
+enum { NCPUS = (int)(sizeof cpus / sizeof cpus[0]), CPU_TRIES = 3 };
+
 /* ---- the test row and the hook ------------------------------------------ */
 
 /* The row a lookaround is pointed at: the checker host, VM-inline (unused,
@@ -361,15 +418,40 @@ static const PcrecLookRow chk_row = {
 };
 
 typedef struct { Ast *a; const PcrecLookRow *row; } Saved;
-typedef struct { Saved v[64]; int n; } SaveList;
+enum { SAVE_MAX = 64 };
+typedef struct { Saved v[SAVE_MAX]; int n; bool over; } SaveList;
 
+/* Records one A_LOOK and its row; past SAVE_MAX it records only `over`. */
 static void save_look(void *ud, const Ast *a)
 {
     SaveList *sl = ud;
-    if (a->k != A_LOOK || sl->n == 64) return;
+    if (a->k != A_LOOK) return;
+    if (sl->n == SAVE_MAX) { sl->over = true; return; }
     sl->v[sl->n].a = (Ast *)a;
     sl->v[sl->n].row = a->u.look.row;
     sl->n++;
+}
+
+/* Points every A_LOOK of `root` at the checker row, saving its own row in
+ * `sl` (restore_looks puts them back). A case with more than SAVE_MAX
+ * lookarounds is a FAIL (r161 CHECKS-7): its later ones would keep their
+ * default row, so the case would not be all-checker without saying so. */
+static void point_looks(Ast *root, SaveList *sl, const char *pat)
+{
+    *sl = (SaveList){ .n = 0 };
+    pcrec_ast_visit(root, save_look, sl);
+    for (int i = 0; i < sl->n; i++) sl->v[i].a->u.look.row = &chk_row;
+    if (sl->over) {
+        fprintf(stderr, "FAIL: %.46s: more than %d lookarounds: the case is "
+                "not all-checker\n", pat, SAVE_MAX);
+        fail_n++;
+    }
+}
+
+/* Restores the rows point_looks saved. */
+static void restore_looks(const SaveList *sl)
+{
+    for (int i = 0; i < sl->n; i++) sl->v[i].a->u.look.row = sl->v[i].row;
 }
 
 static const Case *cur;
@@ -396,28 +478,60 @@ static int atom_at(const Dfa *d, const uint8_t *s, int n, int i)
     return i >= 0 && i < n ? d->catom[d->clsmap[s[i]]] : 0;
 }
 
+/* Reads the accept of view `v` under atom `u` at `pos` into `*last`
+ * (`pos - adist`), counting a read whose `adist` is nonzero in `*hits`
+ * (r161 CHECKS-2: the behavioural control of `dist_accepts`). */
+static void read_accept(const Dfa *d, int v, int u, int pos, int *last,
+                        long *hits)
+{
+    if (!pcrec_dfa_view_accept(d, v, u)) return;
+    const int ad = pcrec_dfa_view_adist(d, v, u);
+    *last = pos - ad;
+    if (ad != 0) (*hits)++;
+}
+
 /* The forward scan from `start` over s[0..n): the last recorded end, each
  * position's accept read in its view, under the atom of the byte AFTER it,
  * and the step taken FROM that view (r154 EOL-VIEW-UNCHECKED: the emitter
- * steps a final newline through the EOL view's row). */
+ * steps a final newline through the EOL view's row). A SCAN EDGE (r161
+ * CHECKS-1; src/opt/scanedge.c's header) is taken as the emitter takes it:
+ * from a head whose set holds the byte, the bytes of the set are consumed
+ * up to its bound, each position passed reading the head's accept (the
+ * chain's constant bit, preconditions (2)/(3)); at the bound the state is
+ * `scan_next`, an early stop leaves it at the head (its exit door is every
+ * member's). Machines without the pass have no edge and step as before. */
 static int fwd_end_from(const Dfa *d, int start, const uint8_t *s, int n,
-                        int from)
+                        int from, long *hits)
 {
     int last = -1, S = start;
     for (int pos = from; S >= 0; pos++) {
         int v = view_at(d, S, pos, s, n), u = atom_at(d, s, n, pos);
-        if (pcrec_dfa_view_accept(d, v, u))
-            last = pos - pcrec_dfa_view_adist(d, v, u);
+        read_accept(d, v, u, pos, &last, hits);
         if (pos == n) break;
-        S = d->st[v].tr[d->clsmap[s[pos]]];
+        const DState *h = &d->st[v];
+        if (pcrec_scan_has(h, d->clsmap[s[pos]])) {
+            int k = 0;
+            while (pos < n && pcrec_scan_has(h, d->clsmap[s[pos]]) &&
+                   (h->scan_span < 0 || k < h->scan_span)) {
+                pos++;
+                k++;
+                if (h->scan_span > 0 && k == h->scan_span) break;
+                read_accept(d, view_at(d, S, pos, s, n), atom_at(d, s, n, pos),
+                            pos, &last, hits);
+            }
+            if (h->scan_span > 0 && k == h->scan_span) S = h->scan_next;
+            pos--;   /* the loop's step reads `pos` itself next */
+            continue;
+        }
+        S = h->tr[d->clsmap[s[pos]]];
     }
     return last;
 }
 
 /* ... from offset 0, `start` the machine's `s0`. */
-static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
+static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n, long *hits)
 {
-    return fwd_end_from(d, start, s, n, 0);
+    return fwd_end_from(d, start, s, n, 0, hits);
 }
 
 /* [CHECKERS] U2c-3 THE RUN-TIME PRIMING, as checkers.md §3.6 states the
@@ -442,13 +556,15 @@ static int prime_row(const PcrecPrime *pt, const uint8_t *s, int n, int at,
 }
 
 /* The forward start state at `from` (`s0` at the subject's start, else the
- * start-index column at the primed row and the previous byte's atom). */
-static int fwd_seed(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
-                    int n, int from)
+ * start-index column at row `row` and the previous byte's atom; a `\G`
+ * host's start is its `\G` family `s1g[]`, which has no column (r161
+ * SIMULATE-3: such a host with a consumed checker is not driven at all). */
+static int fwd_seed(Ctx *cx, const Dfa *d, const uint8_t *s, int from,
+                    int row, bool gst)
 {
     if (from == 0) return d->s0;
-    return pcrec_dfa_seed_of(cx, d, prime_row(nfa->prime, s, n, from, false),
-                             d->catom[d->clsmap[s[from - 1]]]);
+    const int u = d->catom[d->clsmap[s[from - 1]]];
+    return gst ? d->s1g[u] : pcrec_dfa_seed_of(cx, d, row, u);
 }
 
 /* The reverse scan from `e` down to 0: the least `pos + adist`. It starts in
@@ -477,19 +593,17 @@ static int rev_before(const Nfa *nfa)
  * `pos + adist`. ADMIT from `e` down to `from` (recording there too), then
  * [CHECKERS] U2d the switch `SW` once (`pcrec_dfa_twin`, -1 = STOP) and
  * the RESOLVE phase down to the lower bound `max(0, from - before)`
- * (checkers.md §3.9), recording at every position; the EDGE ACCEPT only
- * where the walk reaches subject position 0. `from` 0 has no RESOLVE
- * phase. */
-static int rev_start_from(Ctx *cx, const Dfa *d, const Nfa *nfa,
-                          const uint8_t *s, int n, int e, int from)
+ * (checkers.md §3.9; `before` is rev_before's), recording at every
+ * position; the EDGE ACCEPT only where the walk reaches subject position
+ * 0. `from` 0 has no RESOLVE phase. */
+static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
+                          int row, int from, int before, long *hits)
 {
     /* [CHECKERS] U2c-3 the reverse start is PRIMED over [e, e + before)
-     * (checkers.md §3.6, §3.9's priming row) through the column */
-    int S = e == n ? d->s0
-                   : pcrec_dfa_seed_of(cx, d, prime_row(nfa->prime, s, n, e, true),
-                                       atom_at(d, s, n, e));
+     * (checkers.md §3.6, §3.9's priming row) through the column, at row
+     * `row` (the caller's prime_row; row 0 for the r161 primed control) */
+    int S = e == n ? d->s0 : pcrec_dfa_seed_of(cx, d, row, atom_at(d, s, n, e));
     if (S < 0) return -1;
-    const int before = rev_before(nfa);
     const int lo = before < 0 || before >= from ? 0 : from - before;
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
@@ -502,6 +616,7 @@ static int rev_start_from(Ctx *cx, const Dfa *d, const Nfa *nfa,
         } else if (pcrec_dfa_view_accept(d, S, u)) {
             c = pcrec_dfa_view_adist(d, S, u);
         }
+        if (c > 0) (*hits)++;
         if (c >= 0 && (best < 0 || pos + c < best)) best = pos + c;
         if (pos == lo) break;
         if (pos == from && (S = pcrec_dfa_twin(d, S)) < 0) break;
@@ -511,10 +626,10 @@ static int rev_start_from(Ctx *cx, const Dfa *d, const Nfa *nfa,
 }
 
 /* ... from 0: no RESOLVE phase (nothing lies below `search_from`). */
-static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
-                     int n, int e)
+static int rev_start(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
+                     int row, long *hits)
 {
-    return rev_start_from(cx, d, nfa, s, n, e, 0);
+    return rev_start_from(cx, d, s, n, e, row, 0, 0, hits);
 }
 
 /* [CHECKERS] U2d one FIND-ALL over `s`, as libpcre2's iteration does it
@@ -522,8 +637,9 @@ static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
  * ANCHORED|NOTEMPTY_ATSTART; on failure advance one byte and search),
  * written as "(s,e)" pairs into `out`; returns false when a reference call
  * is inconclusive. With `code` NULL the machines answer instead: the
- * search from `from` (its end) and the reverse pass from that end down to
- * `from` (its start), the notempty root for the retry (start `p`). */
+ * search from `from` (its end, started at the primed row) and the reverse
+ * pass from that end down to `from` (its start, primed at the end), the
+ * notempty root for the retry (start `p`). */
 typedef struct { const Dfa *fd, *ne, *rd; const Nfa *fn, *rn; } FindAll;
 static bool find_all(Ctx *cx, const FindAll *fa, void *code, void *md,
                      const uint8_t *s, int n, char *out, size_t cap)
@@ -532,18 +648,22 @@ static bool find_all(Ctx *cx, const FindAll *fa, void *code, void *md,
     out[0] = 0;
     int from = 0;
     bool retry = false;
+    long junk = 0;
     for (int guard = 0; from <= n && guard < 4 * n + 8; guard++) {
         int ms, me;
         if (code) {
             p2_run_from(code, md, s, n, from,
                         retry ? P2_ANCHORED | P2_NOTEMPTY_ATSTART : 0, &ms, &me);
             if (ms == P2_INCONCLUSIVE) return false;
-        } else if (retry) {
-            me = fwd_end_from(fa->ne, fwd_seed(cx, fa->ne, fa->fn, s, n, from), s, n, from);
-            ms = me >= 0 ? from : -1;
         } else {
-            me = fwd_end_from(fa->fd, fwd_seed(cx, fa->fd, fa->fn, s, n, from), s, n, from);
-            ms = me >= 0 ? rev_start_from(cx, fa->rd, fa->rn, s, n, me, from) : -1;
+            const Dfa *x = retry ? fa->ne : fa->fd;
+            const int row = prime_row(fa->fn->prime, s, n, from, false);
+            me = fwd_end_from(x, fwd_seed(cx, x, s, from, row, false), s, n, from, &junk);
+            if (retry) ms = me >= 0 ? from : -1;
+            else ms = me >= 0 ? rev_start_from(cx, fa->rd, s, n, me,
+                                    me < n ? prime_row(fa->rn->prime, s, n, me, true) : 0,
+                                    from, rev_before(fa->rn), &junk)
+                              : -1;
         }
         if (me < 0) {
             if (!retry) break;
@@ -632,9 +752,16 @@ static void run_case(Ctx *cx, Ast *root)
     }
     void *md = B.md = p2_md(code, NULL);
 
-    SaveList sl = { .n = 0 };
-    pcrec_ast_visit(root, save_look, &sl);
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    SaveList sl;
+    point_looks(root, &sl, k->pat);
+    /* r161 CHECKS-2 the `resolves` expectation from the AST, not from the
+     * checker list the build reads: a forward build's UPCOMING side is a
+     * lookahead, a reverse build's a lookbehind */
+    bool has_ahead = false, has_behind = false;
+    for (int i = 0; i < sl.n; i++) {
+        if (sl.v[i].a->u.look.behind) has_behind = true;
+        else has_ahead = true;
+    }
 
     /* forward: the wrapped product, as the driver's ENG_UNANCH build */
     Nfa *fn = &B.fn, *mn = &B.mn, *en = &B.en, *rn = &B.rn;
@@ -648,6 +775,15 @@ static void run_case(Ctx *cx, Ast *root)
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
     ne->notempty = true;
     pcrec_build_min_dfa(cx, &pcrec_bs_retry, fn, ne, fn->anch_start);
+    /* r161 CHECKS-1 the SCAN-EDGE pass on the three forward machines the
+     * driver runs it on, as it runs it (after minimization; the forward
+     * walk ends at `n`, `end_is_exit`; no prefilter reseed, which only
+     * declines more), so the column's remap and its rows >= 1 root count
+     * (src/opt/scanedge.c) are reached and every forward line below reads
+     * the edges (fwd_end_from); the unminimized search stays edge-free */
+    Dfa *const edged[3] = { fd, ad, ne };
+    for (int i = 0; i < 3; i++)   /* a declined machine has no rows to pass */
+        if (!edged[i]->overflowed) pcrec_scanedge_dfa(cx, edged[i], false, true);
     /* the marked walk over the unwrapped product (no tail: d stays 0); the
      * width walk reads the PLAIN product NFA, before marking (r153
      * WIDTH-INPUT: walking the marked one let a mark_distances defect
@@ -661,13 +797,27 @@ static void run_case(Ctx *cx, Ast *root)
      * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product);
     const bool has_rev = !pcrec_nfa_has_bot(rn);
-    bool rev_cons = false;
-    for (int c = 0; c < rn->nchk; c++)
-        rev_cons |= (ChkSide)rn->chks[c].side == CHK_CONSUMED;
     if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
     /* width: the product NFA's walk equals the ERASE NFA's */
     pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase);
     pcrec_width_walk(cx, en, &emin, &emax);
+    /* r161 SIMULATE-3 a `\G` host starts past 0 in its `\G` family; with a
+     * consumed checker it has NO correct start in the machine (the column
+     * has no `\G` rows: §3.10's attempt-look decline, U2e), so its @from
+     * lines are not driven and say so */
+    bool gst = false;
+    for (int i = 0; i < fn->n; i++) gst |= fn->st[i].k == N_GSTART;
+    const bool from_off = gst && fn->prime != NULL;
+
+    /* the machines the facts line checks, with their behavioural evidence
+     * (r161 CHECKS-2/SIMULATE-2): `differ` = some start's answer through
+     * its primed row differs from the same start through row 0; `hits` =
+     * accept reads with a nonzero `adist` the simulation reached */
+    enum { F_SEARCH, F_HERE, F_RETRY, F_REVERSE, F_N };
+    static const char *const fname[F_N] = { "search", "match-here", "retry", "reverse" };
+    const Dfa *fm[F_N] = { fd, ad, ne, rd };
+    bool differ[F_N] = { false };
+    long hits[F_N] = { 0 }, junk = 0;
 
     Tally t[M_N];
     memset(t, 0, sizeof t);
@@ -706,44 +856,63 @@ static void run_case(Ctx *cx, Ast *root)
         p2_run(code, md, s, n, 0, &ps, &pe);
         p2_run(code, md, s, n, P2_ANCHORED, &as, &ae);
         p2_run(code, md, s, n, P2_ANCHORED | P2_NOTEMPTY_ATSTART, &rs, &re);
-        int g = fwd_end(fd, fd->s0, s, n);
+        int g = fwd_end(fd, fd->s0, s, n, &hits[F_SEARCH]);
         tally(&t[M_SEARCH], g == pe, buf, g, pe);
-        g = fwd_end(fr, fr->s0, s, n);
+        g = fwd_end(fr, fr->s0, s, n, &junk);
         tally(&t[M_SEARCH_RAW], g == pe, buf, g, pe);
-        g = fwd_end(ad, ad->s0, s, n);
+        g = fwd_end(ad, ad->s0, s, n, &hits[F_HERE]);
         tally(&t[M_HERE], g == ae, buf, g, ae);
-        g = fwd_end(ne, ne->s0, s, n);
+        g = fwd_end(ne, ne->s0, s, n, &hits[F_RETRY]);
         tally(&t[M_RETRY], g == re, buf, g, re);
-        g = fwd_end(md2, md2->s0, s, n);
+        g = fwd_end(md2, md2->s0, s, n, &junk);
         tally(&t[M_MARKED], g == ae, buf, g, ae);
         /* [CHECKERS] U2c-3 a consumed-side reverse checker (a lookahead) is
          * primed now, so every end is reached (the RESOLVE phase below
          * `search_from` is U2d's, and from 0 there is nothing below) */
         if (has_rev && pe >= 0 && ps >= 0) {
-            g = rev_start(cx, rd, rn, s, n, pe);
+            const int row = pe < n ? prime_row(rn->prime, s, n, pe, true) : 0;
+            g = rev_start(cx, rd, s, n, pe, row, &junk);
             tally(&t[M_REVERSE], g == ps, buf, g, ps);
         } else if (has_rev && pe == P2_INCONCLUSIVE) {
             t[M_REVERSE].inc++;   /* its reference is the search's (r154) */
         }
+        /* the reverse machine's facts evidence (r161 CHECKS-2), from EVERY
+         * end, not only libpcre2's: a reverse walk is a function of its end,
+         * so its answer through the primed row and through row 0 compare
+         * without a reference (at e == n the start is `s0`, row 0) */
+        for (int e = 0; has_rev && e <= n; e++) {
+            const int row = e < n ? prime_row(rn->prime, s, n, e, true) : 0;
+            g = rev_start(cx, rd, s, n, e, row, &hits[F_REVERSE]);
+            if (row != 0 && rev_start(cx, rd, s, n, e, 0, &junk) != g)
+                differ[F_REVERSE] = true;
+        }
         /* [CHECKERS] U2c-3 every startpos past 0: the forward machines
          * started from the column at the primed row (one line per machine;
          * a subject counts once per startpos) */
-        for (int from = 1; from <= n; from++) {
+        for (int from = 1; !from_off && from <= n; from++) {
             snprintf(buf + n, sizeof buf - (size_t)n, "@%d", from);
             p2_run_from(code, md, s, n, from, 0, &ps, &pe);
             p2_run_from(code, md, s, n, from, P2_ANCHORED, &as, &ae);
             p2_run_from(code, md, s, n, from, P2_ANCHORED | P2_NOTEMPTY_ATSTART,
                         &rs, &re);
-            g = fwd_end_from(fd, fwd_seed(cx, fd, fn, s, n, from), s, n, from);
-            tally(&t[M_SEARCH_FROM], g == pe, buf, g, pe);
-            g = fwd_end_from(ad, fwd_seed(cx, ad, fn, s, n, from), s, n, from);
-            tally(&t[M_HERE_FROM], g == ae, buf, g, ae);
-            g = fwd_end_from(ne, fwd_seed(cx, ne, fn, s, n, from), s, n, from);
-            tally(&t[M_RETRY_FROM], g == re, buf, g, re);
+            const int row = gst ? 0 : prime_row(fn->prime, s, n, from, false);
+            const int want[3] = { pe, ae, re };
+            for (int f = F_SEARCH; f <= F_RETRY; f++) {
+                const Dfa *x = fm[f];
+                g = fwd_end_from(x, fwd_seed(cx, x, s, from, row, gst), s, n, from,
+                                 &hits[f]);
+                tally(&t[M_SEARCH_FROM + f], g == want[f], buf, g, want[f]);
+                if (row != 0 &&
+                    fwd_end_from(x, fwd_seed(cx, x, s, from, 0, false), s, n,
+                                 from, &junk) != g)
+                    differ[f] = true;
+            }
             /* [CHECKERS] U2d the reverse pass from libpcre2's end for this
              * start position, through the switch */
             if (has_rev && pe >= 0 && ps >= 0) {
-                g = rev_start_from(cx, rd, rn, s, n, pe, from);
+                const int rrow = pe < n ? prime_row(rn->prime, s, n, pe, true) : 0;
+                g = rev_start_from(cx, rd, s, n, pe, rrow, from, rev_before(rn),
+                                   &hits[F_REVERSE]);
                 tally(&t[M_REVERSE_FROM], g == ps, buf, g, ps);
             } else if (has_rev && pe == P2_INCONCLUSIVE) {
                 t[M_REVERSE_FROM].inc++;
@@ -751,8 +920,9 @@ static void run_case(Ctx *cx, Ast *root)
         }
         buf[n] = 0;
         /* [CHECKERS] U2d find-all, the machines composed as the emitted
-         * iterator composes them, against libpcre2's own iteration */
-        if (has_rev) {
+         * iterator composes them, against libpcre2's own iteration (not
+         * driven where the @from lines are not: a `\G` host) */
+        if (has_rev && !gst) {
             char want[512], got[512];
             const FindAll fa = { fd, ne, rd, fn, rn };
             if (!find_all(cx, &fa, code, md, s, n, want, sizeof want)) {
@@ -779,6 +949,11 @@ static void run_case(Ctx *cx, Ast *root)
             printf("NOTE: %-46s %-18s %s (%ld inconclusive)\n", k->pat, mname[m],
                    (m == M_REVERSE || m == M_REVERSE_FROM || m == M_FINDALL) && !has_rev
                        ? "no reverse machine (a start anchor: ENG_ATTEMPT's route)"
+                   : m == M_FINDALL && gst
+                       ? "not driven: a \\G host (find-all retries from past 0)"
+                   : m >= M_SEARCH_FROM && from_off
+                       ? "not driven: a \\G host with a consumed checker has no start "
+                         "past 0 in the machine (attempt-look declines it, U2e)"
                    : t[m].cases == 0 && t[m].inc > 0
                        ? "no subject compared: every reference call inconclusive"
                    : t[m].cases == 0
@@ -807,51 +982,75 @@ static void run_case(Ctx *cx, Ast *root)
         pass_n++;
         printf("PASS: %-46s width walk %lld..%lld\n", k->pat, pmin, pmax);
     }
-    /* [CHECKERS] U2c-3 the machine-fact record (checkers.md §3.10) against
-     * the checker lists (`primed`/`resolves`) and a read of every view
-     * through PR-4's accessor (`dist_accepts`), on the forward search and
-     * the reverse machine; and the column's row 0 IS `s1u[]` (§3.6). */
+    /* [CHECKERS] U2c-3 the machine-fact record (checkers.md §3.10) on every
+     * machine with a column (search, match-here, retry, reverse), each fact
+     * against an INDEPENDENT reading (r161 CHECKS-2/SIMULATE-2), never the
+     * source the build derives it from:
+     *   primed       <=> some start's answer through its primed row differs
+     *                    from the same start through row 0 (`differ`; the
+     *                    machine fact, ruled r161: a constant column is not
+     *                    primed). A primed machine whose difference no
+     *                    subject of the pool reaches is a FAIL too: the pool
+     *                    is exhaustive to maxlen, deeper rows are the count
+     *                    rows' (no answers);
+     *   resolves     <=> the AST holds a lookaround on the build's UPCOMING
+     *                    side (forward: ahead; reverse: behind);
+     *   dist_accepts <=> a reached accept read a nonzero `adist` (`hits`);
+     * and the column's row 0 IS `s1u[]` (§3.6). Not driven from past 0 (a
+     * `\G` host with a consumed checker), `differ` has no evidence: primed
+     * is then not compared. */
     {
-        const Dfa *fm[2] = { fd, rd };
-        const Nfa *fnn[2] = { fn, rn };
         bool ok = true;
-        for (int i = 0; i < (has_rev ? 2 : 1); i++) {
-            bool cons = false, upc = false, dist = false;
-            for (int c = 0; c < fnn[i]->nchk; c++) {
-                cons |= (ChkSide)fnn[i]->chks[c].side == CHK_CONSUMED;
-                upc  |= (ChkSide)fnn[i]->chks[c].side == CHK_UPCOMING;
-            }
-            for (int st = 0; st < fm[i]->n; st++)
-                for (int u = 0; u < fm[i]->natoms; u++)
-                    dist |= pcrec_dfa_view_adist(fm[i], st, u) != 0;
-            ok &= pcrec_dfa_primed(fm[i]) == cons &&
-                  pcrec_dfa_resolves(fm[i]) == upc &&
-                  pcrec_dfa_dist_accepts(fm[i]) == dist &&
-                  (fnn[i]->prime != NULL) == cons &&
-                  (fm[i]->seedcol != NULL) == cons;
-            for (int u = 0; u < fm[i]->natoms; u++)
-                ok &= pcrec_dfa_seed_of(cx, fm[i], 0, u) == fm[i]->s1u[u];
+        char why[256] = "";
+        for (int f = 0; f < F_N; f++) {
+            if (f == F_REVERSE && !has_rev) continue;
+            const Dfa *x = fm[f];
+            const bool upc = f == F_REVERSE ? has_behind : has_ahead;
+            const bool pr_ok = (f != F_REVERSE && from_off) ||
+                               pcrec_dfa_primed(x) == differ[f];
+            const bool f_ok = pr_ok && pcrec_dfa_resolves(x) == upc &&
+                              pcrec_dfa_dist_accepts(x) == (hits[f] > 0);
+            if (!f_ok && ok)
+                snprintf(why, sizeof why, "%s: primed %d (answers moved by "
+                         "the column: %d), resolves %d (AST %d), dist_accepts %d "
+                         "(nonzero adist reads %ld)", fname[f],
+                         pcrec_dfa_primed(x), differ[f], pcrec_dfa_resolves(x),
+                         upc, pcrec_dfa_dist_accepts(x), hits[f]);
+            ok &= f_ok;
+            for (int u = 0; u < x->natoms; u++)
+                if (pcrec_dfa_seed_of(cx, x, 0, u) != x->s1u[u]) {
+                    if (ok) snprintf(why, sizeof why, "%s: column row 0 != s1u", fname[f]);
+                    ok = false;
+                }
             /* [CHECKERS] U2d the phase and the switch exist only on the
              * reverse machine of a build with an upcoming checker; a twin is
              * a RESOLVE state, a RESOLVE state has no switch */
-            for (int st = 0; st < fm[i]->n; st++) {
-                const int w = pcrec_dfa_twin(fm[i], st);
-                const bool res = pcrec_dfa_phase(fm[i], st) == PCREC_PHASE_RESOLVE;
-                ok &= (!res && w < 0) || (i == 1 && upc);
-                ok &= w < 0 || (!res && pcrec_dfa_phase(fm[i], w) == PCREC_PHASE_RESOLVE);
+            for (int st = 0; st < x->n; st++) {
+                const int w = pcrec_dfa_twin(x, st);
+                const bool res = pcrec_dfa_phase(x, st) == PCREC_PHASE_RESOLVE;
+                const bool p_ok =
+                    ((!res && w < 0) || (f == F_REVERSE && upc)) &&
+                    (w < 0 || (!res && pcrec_dfa_phase(x, w) == PCREC_PHASE_RESOLVE));
+                if (!p_ok && ok)
+                    snprintf(why, sizeof why, "%s: state %d phase %s twin %d",
+                             fname[f], st, res ? "RESOLVE" : "ADMIT", w);
+                ok &= p_ok;
             }
         }
         if (ok) {
             pass_n++;
-            printf("PASS: %-46s facts primed %d/%d resolves %d/%d dist %d/%d rows %d/%d\n",
-                   k->pat, pcrec_dfa_primed(fd), has_rev && pcrec_dfa_primed(rd),
-                   pcrec_dfa_resolves(fd), has_rev && pcrec_dfa_resolves(rd),
-                   pcrec_dfa_dist_accepts(fd), has_rev && pcrec_dfa_dist_accepts(rd),
+            printf("PASS: %-46s facts primed %d%d%d%d resolves %d%d%d%d dist %d%d%d%d rows %d/%d\n",
+                   k->pat,
+                   pcrec_dfa_primed(fd), pcrec_dfa_primed(ad), pcrec_dfa_primed(ne),
+                   has_rev && pcrec_dfa_primed(rd),
+                   pcrec_dfa_resolves(fd), pcrec_dfa_resolves(ad), pcrec_dfa_resolves(ne),
+                   has_rev && pcrec_dfa_resolves(rd),
+                   pcrec_dfa_dist_accepts(fd), pcrec_dfa_dist_accepts(ad),
+                   pcrec_dfa_dist_accepts(ne), has_rev && pcrec_dfa_dist_accepts(rd),
                    fn->prime ? fn->prime->nrows : 1,
                    has_rev && rn->prime ? rn->prime->nrows : 1);
         } else {
-            fprintf(stderr, "FAIL: %s: the machine-fact record or the column's "
-                    "row 0 disagrees with the checker list\n", k->pat);
+            fprintf(stderr, "FAIL: %s: facts: %s\n", k->pat, why);
             fail_n++;
         }
     }
@@ -862,31 +1061,33 @@ static void run_case(Ctx *cx, Ast *root)
            "(resolve %d) match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n,
            rd->n, nres, ad->n, ne->n, fd->natoms);
 
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+    restore_looks(&sl);
 }
 
-/* [CHECKERS] U2c-2 an optional decline row's build (CK_OPTDECLINE): the
- * forward product NFA, wrapped, and ONE build, the OPTIONAL match-here row
- * (the driver's own order builds the mandatory search first, which refuses
- * first and would hide it). Reads the machine's `overflowed` and the
- * compile's charge total after it. */
-static bool opt_overflowed;
-static long long opt_charged;
 /* [CHECKERS] U2c-3 a count row's (CK_COUNT) build charge and priming rows */
 static long long count_charged;
 static int count_rows;
+static double count_cpu;   /* the search build's CPU seconds */
 /* [CHECKERS] U2d the count row being run (its `rev` picks the machine) */
 static const CountCase *count_cur;
+
+/* This process's CPU seconds. */
+static double cpu_now(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
+}
 
 /* Builds the forward search of a count row (CK_COUNT): the wrapped product
  * NFA through the search row, the charge read around it. */
 static void run_count(Ctx *cx, Ast *root)
 {
-    SaveList sl = { .n = 0 };
-    pcrec_ast_visit(root, save_look, &sl);
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    SaveList sl;
+    point_looks(root, &sl, cur->pat);
     const long long before = cx->subset_elems;
-    if (count_cur->rev) {   /* [CHECKERS] U2d the reverse machine alone */
+    const double t0 = cpu_now();
+    if (count_cur && count_cur->rev) {   /* [CHECKERS] U2d the reverse machine alone */
         pcrec_build_nfa(cx, root, &B.rn, true, false, &pcrec_nfa_lower_product);
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &B.rn, &B.rd, B.rn.start);
     } else {
@@ -894,34 +1095,61 @@ static void run_count(Ctx *cx, Ast *root)
         pcrec_nfa_wrap_unanchored(cx, &B.fn);
         pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
     }
+    count_cpu = cpu_now() - t0;
     count_charged = cx->subset_elems - before;
     count_rows = B.fn.prime ? B.fn.prime->nrows : 1;
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+    restore_looks(&sl);
+}
+
+/* [CHECKERS] U2c-2 an optional decline row's build (CK_OPTDECLINE): the
+ * forward product NFA, wrapped, and ONE build, the OPTIONAL match-here row
+ * (the driver's own order builds the mandatory search first, which refuses
+ * first and would hide it). Reads the machine's `overflowed` and the
+ * compile's charge total after it. */
+static bool opt_overflowed, opt_primed;
+static long long opt_charged;
+static long long opt_arena_grew;   /* arena block bytes across the build */
+
+/* [CHECKERS] r160 F-14 THE ARENA-TOP PIN: the compile's arena may hold at
+ * most this much more after the declined build than before it. What stays
+ * is the checker machines `pcrec_build_min_dfa` builds BEFORE the decline
+ * frame is armed (measured: one 64 KiB block at k = 20 and k = 26); the
+ * declined build itself is released at the landing (the frame's `arena-top`
+ * row). Measured with that row's release deleted: +184,811,520 bytes
+ * (k = 20) and +236,482,560 (k = 26), three orders above this bound, which
+ * is 4 blocks of the arena's 64 KiB minimum (src/core/arena.c ABLOCK_MIN):
+ * a margin for the checker machines, not a tuned figure. */
+#define OPT_ARENA_MAX_GROWTH (4LL * 64 * 1024)
+
+/* The bytes the compile's arena holds in blocks. */
+static long long arena_held(const Arena *a)
+{
+    long long n = 0;
+    for (const ABlock *b = a->head; b; b = b->next) n += (long long)b->cap;
+    return n;
 }
 
 static void run_optdecline(Ctx *cx, Ast *root)
 {
-    SaveList sl = { .n = 0 };
-    pcrec_ast_visit(root, save_look, &sl);
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    SaveList sl;
+    point_looks(root, &sl, cur->pat);
     pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
     pcrec_nfa_wrap_unanchored(cx, &B.fn);
+    long long held = arena_held(&cx->arena);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
+    opt_arena_grew = arena_held(&cx->arena) - held;
     opt_overflowed = B.ad.overflowed;
+    opt_primed = B.fn.prime != NULL;
     opt_charged = cx->subset_elems;
-    /* the build's [SEL-1] record is the optional site caller's to restore
-     * (compile.c, as at `build_anchored_dfa`); the VM compile after the
-     * hook reads none of it */
-    cx->dfa_overflowed = false;
-    cx->dfa_overflow_why[0] = 0;
-    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+    restore_looks(&sl);
 }
 
 static Ast *hook(Ctx *cx, Ast *root)
 {
     if (!hook_ran) {
         hook_ran = true;
-        if (cur->kind == CK_OPTDECLINE) run_optdecline(cx, root);
+        if (cur->kind == CK_OPTDECLINE || cur->kind == CK_PRIMEDECLINE)
+            run_optdecline(cx, root);
         else if (cur->kind == CK_COUNT) run_count(cx, root);
         else run_case(cx, root);
     }
@@ -1092,6 +1320,46 @@ static void count_row(const CountCase *ci, const pcrec_options *o)
     }
 }
 
+/* The least CPU seconds of CPU_TRIES forward search builds of `pat`
+ * (run_count's), or -1 when one does not build. */
+static double cpu_of(const char *pat, const pcrec_options *o)
+{
+    static Case kc;
+    double best = -1;
+    for (int i = 0; i < CPU_TRIES; i++) {
+        kc = (Case){ pat, "", CK_COUNT };
+        count_cur = NULL;   /* the forward search */
+        pcrec_output out;
+        pcrec_error err;
+        memset(&out, 0, sizeof out);
+        cur = &kc;
+        hook_ran = false;
+        int rc = pcrec_compile_driver(pat, o, &out, &err, NULL, NULL,
+                                      hook, NULL, NULL, NULL);
+        builds_free();
+        if (rc == 0) pcrec_output_free(&out);
+        if (rc != 0 || !hook_ran) return -1;
+        if (best < 0 || count_cpu < best) best = count_cpu;
+    }
+    return best;
+}
+
+/* Runs CPU ratio row `ci` (cpus[] above): PASS iff both sizes build and
+ * the 2K build's CPU is at most `max` times the K build's. */
+static void cpu_row(const CpuCase *ci, const pcrec_options *o)
+{
+    const double a = cpu_of(ci->pat, o), b = cpu_of(ci->pat2, o);
+    if (a > 0 && b > 0 && b <= ci->max * a) {
+        printf("PASS: %-46.46s cpu: x%.2f per doubling (%.3f s -> %.3f s), at most x%.1f\n",
+               ci->pat, b / a, a, b, ci->max);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %.46s: cpu row: %.3f s -> %.3f s (x%.2f), at most x%.1f\n",
+                ci->pat, a, b, a > 0 ? b / a : 0.0, ci->max);
+        fail_n++;
+    }
+}
+
 static void optdecline_row(const Case *ci, const pcrec_options *o)
 {
     const long long cap = PCREC_MAX_SUBSET_ELEMS;
@@ -1108,20 +1376,55 @@ static void optdecline_row(const Case *ci, const pcrec_options *o)
     hook_ran = false;
     opt_overflowed = false;
     opt_charged = 0;
+    opt_arena_grew = -1;
     int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
                                   hook, NULL, NULL, NULL);
     builds_free();
     if (rc == 0) pcrec_output_free(&out);
     (void)set_cap(0);
-    if (rc == 0 && hook_ran && opt_overflowed && opt_charged > cap && opt_charged < 2 * cap) {
-        printf("PASS: %.46s... optional row declines mid-closure (k = %d, charged %lld in (K7, 2 x K7))\n",
-               ci->pat, k, opt_charged);
+    if (rc == 0 && hook_ran && opt_overflowed && opt_charged > cap && opt_charged < 2 * cap &&
+        opt_arena_grew >= 0 && opt_arena_grew <= OPT_ARENA_MAX_GROWTH) {
+        printf("PASS: %.46s... optional row declines mid-closure (k = %d, charged %lld in (K7, 2 x K7), arena +%lld bytes)\n",
+               ci->pat, k, opt_charged, opt_arena_grew);
         pass_n++;
     } else {
         fprintf(stderr, "FAIL: %.46s...: optional row (k = %d): %s; overflowed %d, charged %lld "
-                "(K7 %lld; must lie in (K7, 2 x K7))\n", ci->pat, k,
+                "(K7 %lld; must lie in (K7, 2 x K7)), arena +%lld bytes across the build "
+                "(at most %lld: the declined build's arena released at its landing)\n", ci->pat, k,
                 rc ? err.msg : hook_ran ? "compiled" : "hook not run",
-                (int)opt_overflowed, opt_charged, cap);
+                (int)opt_overflowed, opt_charged, cap, opt_arena_grew, OPT_ARENA_MAX_GROWTH);
+        fail_n++;
+    }
+}
+
+/* Runs priming-decline row `ci` (CK_PRIMEDECLINE above) in-process. */
+static void primedecline_row(const Case *ci, const pcrec_options *o)
+{
+    const long long cap = PCREC_MAX_SUBSET_ELEMS;
+    pcrec_output out;
+    pcrec_error err;
+    memset(&out, 0, sizeof out);
+    cur = ci;
+    hook_ran = false;
+    opt_overflowed = opt_primed = false;
+    opt_charged = 0;
+    opt_arena_grew = -1;
+    int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
+                                  hook, NULL, NULL, NULL);
+    builds_free();
+    if (rc == 0) pcrec_output_free(&out);
+    if (rc == 0 && hook_ran && opt_overflowed && !opt_primed && opt_charged < cap &&
+        opt_arena_grew >= 0 && opt_arena_grew <= OPT_ARENA_MAX_GROWTH) {
+        printf("PASS: %-46.46s optional primed build declines at the priming row (charged %lld, arena +%lld bytes)\n",
+               ci->pat, opt_charged, opt_arena_grew);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %.46s: optional priming row: %s; overflowed %d, "
+                "table left %d, charged %lld (below K7 %lld), arena +%lld bytes "
+                "(at most %lld)\n", ci->pat,
+                rc ? err.msg : hook_ran ? "compiled" : "hook not run",
+                (int)opt_overflowed, (int)opt_primed, opt_charged, cap,
+                opt_arena_grew, OPT_ARENA_MAX_GROWTH);
         fail_n++;
     }
 }
@@ -1132,9 +1435,10 @@ int main(int argc, char **argv)
                  argc > 3 && strcmp(argv[3], "plain") == 0 ? CK_PLAIN
                  : argc > 3 && strcmp(argv[3], "decline") == 0 ? CK_DECLINE
                  : argc > 3 && strcmp(argv[3], "optdecline") == 0 ? CK_OPTDECLINE
+                 : argc > 3 && strcmp(argv[3], "primedecline") == 0 ? CK_PRIMEDECLINE
                  : CK_PRODUCT };
     /* `product_check optdecline`: the optional decline rows alone (the
-     * memory gate's valgrind run, docs/testing.md) */
+     * memory gate's valgrind run, docs/testing.md "The setjmp-memory gate") */
     const bool only_opt = argc == 2 && strcmp(argv[1], "optdecline") == 0;
     /* [CHECKERS] U2d `product_check counts`: the COUNT rows alone (the
      * lane's n/2n/4n and decline-time measurements) */
@@ -1157,6 +1461,7 @@ int main(int argc, char **argv)
         if (only_counts) break;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
         if (ci->kind == CK_OPTDECLINE) { optdecline_row(ci, &o); continue; }
+        if (ci->kind == CK_PRIMEDECLINE) { primedecline_row(ci, &o); continue; }
         cur = ci;
         hook_ran = false;
         memset(&out, 0, sizeof out);
@@ -1177,6 +1482,13 @@ int main(int argc, char **argv)
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
         count_row(&counts[i], &o);
+    }
+    for (int i = 0; !one.pat && !only_opt && i < NCPUS; i++) {
+        pcrec_options o;
+        pcrec_default_options(&o);
+        o.engine = PCREC_ENGINE_VM;
+        o.features = "all";
+        cpu_row(&cpus[i], &o);
     }
     printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
            pass_n, fail_n, skip_n, note_n);

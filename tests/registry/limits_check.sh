@@ -404,6 +404,10 @@ done <<< "$anchored"
 #     says "this limits.def row has no pcrec_options field raising it"; a
 #     SENTINEL of the offset column, a value the offset type cannot otherwise
 #     mean; nothing is measured against it).
+#     and GCHK_PENDING (src/ir/dfa.c, [CHECKERS] U2c-3 — the `-1` id of a
+#     product state's PENDING (unprojected, never interned) checker tuple;
+#     every interned tuple id is >= 0, so -1 is a sentinel no id can mean;
+#     nothing is measured against it; review r161 / lane u2c3tri).
 #     These are numbers nothing can be measured against by construction.
 #   A FIFTH KIND — A SEMANTIC WIDTH OF THE NEWLINE CONVENTION:
 #     EW_EOL_SLACK (src/facts/endwin.c, [OPT-ENDWIN]). It is how many bytes
@@ -628,6 +632,7 @@ CRA_SEARCH_FROM
 CO_NAME
 CO_CLASS_ONCE_PER_MATCH
 NO_RAISE
+GCHK_PENDING
 PCREC_PART_NEED_SEARCH
 PCREC_PART_NEED_MATCH_CAPS
 PCREC_PART_NEED_NEXT_POS

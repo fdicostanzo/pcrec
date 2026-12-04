@@ -53,8 +53,9 @@
 #include "core/internal.h"
 /* [CHECKERS] U2b the encoding's start gate, which a checker build reads */
 #include "enc/enc.h"
-/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`) */
-#include "facts/facts_derive.h"
+/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`, the
+ * NFA-grain public walk; dfamemo.c is not a facts owner) */
+#include "facts/nfa_width.h"
 
 /* [CHECKERS] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, checkers.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)
@@ -351,21 +352,27 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
 /* [CHECKERS] U2c-3 builds `nfa`'s priming table (NULL when no checker is
  * consumed-side) through the direction's priming row, naming the row while
  * it runs (a refusal's trace line reads it) and printing its own trace line:
- * `interned` and `minimized` are its rows (it is not minimized). */
-static void prime_build(Ctx *cx, Nfa *nfa, bool reverse)
+ * `interned` and `minimized` are its rows (it is not minimized). For host
+ * machine `host`, whose kind its overflow takes (r161 IDENTITY-1): false
+ * when an optional host declined at the priming row (trace `overflowed`). */
+static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
+                        bool optional)
 {
     const PcrecBuildSite *site = reverse ? &pcrec_bs_priming_reverse
                                          : &pcrec_bs_priming_forward;
     const long long before = cx->subset_elems;
     const char *outer = cx->build_site;
     cx->build_site = site->name;
-    nfa->prime = pcrec_prime_walk(cx, nfa, build_limit(cx, site->cap),
-                                  build_limit(cx, site->cells));
+    const bool built = pcrec_prime_walk(cx, nfa, build_limit(cx, site->cap),
+                                        build_limit(cx, site->cells), host,
+                                        optional);
     cx->build_site = outer;
-    if (!nfa->prime || !trace_on()) return;
+    if (!trace_on() || (built && !nfa->prime)) return built;
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d\tbuilt\n", site->name, nfa->prime->nrows,
-            cx->subset_elems - before, nfa->prime->nrows);
+            "minimized=%d\t%s\n", site->name, built ? nfa->prime->nrows : 0,
+            cx->subset_elems - before, built ? nfa->prime->nrows : -1,
+            built ? "built" : "overflowed");
+    return built;
 }
 
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
@@ -424,9 +431,15 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
             nfa->chks[i].m = checker_build(cx, nfa, &nfa->chks[i], reverse);
     /* [CHECKERS] U2c-3 the NFA's PRIMING TABLE, once per NFA entry like its
      * checkers (every machine over it shares it, checkers.md §3.6), at its
-     * own build-site row, with its own trace line. */
-    if (nfa->nchk && !nfa->prime) prime_build(cx, nfa, reverse);
+     * own build-site row, with its own trace line. It declines with THIS
+     * build's kind (r161 IDENTITY-1): an optional host whose priming
+     * overflows is declined (overflowed, not minimized, not memoized), never
+     * a refused compile, whichever host over the Nfa builds first. */
     const long long before = cx->subset_elems;
+    if (nfa->nchk && !nfa->prime && !prime_build(cx, nfa, reverse, d, optional)) {
+        build_trace(cx, site, d, 0, 0, cx->subset_elems - before, false);
+        return;
+    }
     const char *outer = cx->build_site;
     cx->build_site = site->name;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
