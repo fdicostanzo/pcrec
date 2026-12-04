@@ -147,8 +147,16 @@ fi
 # "facts" line per case (the machine-fact record and the start-index column)
 # and the five COUNT rows (the projection pin, the priming row's cap and cells
 # boundaries). Sabotage S3839-S3844 red here.
-PRODUCT_CHECK_PASS=528
-PRODUCT_CHECK_NOTE=41
+# [CHECKERS] U2d: +147 PASS / +10 NOTE: two machine lines per case, the
+# reverse scan from every nonzero end through the RESOLVE twin
+# (`reverse@from`) and find-all (search + reverse@from + notempty retry,
+# libpcre2's pcre2demo iteration), both NOTE where there is no reverse
+# machine; four new cases (`(?<=ba)c|ba[cd]`, `(?<=ab)c+`, `(?<!foo)bar`,
+# `(?<=ab{3})b*`); three reverse COUNT rows (`(?<=ab{64})b*` exact, the
+# reverse cap's binding point n = 250 exact, n = 260 refuses at the
+# reverse build). Sabotage S3864-S3873 red here.
+PRODUCT_CHECK_PASS=675
+PRODUCT_CHECK_NOTE=51
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
