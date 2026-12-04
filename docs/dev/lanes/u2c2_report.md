@@ -133,6 +133,6 @@ Drilled on a scratch export of the branch (each plant applied, library rebuilt, 
 ## STATE AT HANDOFF
 
 - Branch lane/u2c2, last commit = this report's commit. Rulings applied through R-1.
-- Owed jobs queued (box queue, every stage under nice -n 19): `main-u2c2-test` (make test via perfrun), `main-u2c2-mech` (S71 S3596
-  S3797 S3798 S3834 S3835 S3836 S3837 S3838), `main-u2c2-asan` (make asan). Not waited on.
+- Owed jobs queued (box queue, every stage under nice -n 19): `u2c2-test` (make test via perfrun), `u2c2-mech` (S71 S3596
+  S3797 S3798 S3834 S3835 S3836 S3837 S3838), `u2c2-asan` (make asan). Not waited on.
 - Next: U2c-3 (fresh lane): priming, emission, machine facts, the lever row, gchk projection, their plants.
