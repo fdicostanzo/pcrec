@@ -1932,13 +1932,16 @@ typedef struct {
 
 
 /* [CHECKERS] U2b HOW A WALK MAY MEET `N_ACCEPT` (checkers.md Part 8's
- * accept-admission field, §3.9): ADMIT (every machine today), ZERO_AFTER
- * (today's [FINDALL-NEXT] notempty root: the accept is zeroed after the
- * closure, `Mach.noacc`'s rule) and NO_NEW (the walk does not enter
- * `N_ACCEPT`: the notempty root of a build with an UPCOMING checker, where a
- * tentative accept made in the start closure would resolve to the very
- * empty match the retry rejects, r133 SEEDS-1; RESOLVE (U2d) is its second
- * user). */
+ * accept-admission field, §3.9; the row FIRED at U2d): ADMIT (every
+ * emitted machine today), ZERO_AFTER (= the row's NONE: the checker-free
+ * [FINDALL-NEXT] notempty root only, the accept zeroed after the closure,
+ * `Mach.noacc`'s rule, kept because its bytes are the shipped ones) and
+ * NO_NEW (the walk does not enter `N_ACCEPT` with a NEW accept: every
+ * product build's notempty root, where a tentative accept made in the start
+ * closure would resolve to the very empty match the retry rejects, r133
+ * SEEDS-1, and the reverse machine's RESOLVE phase, U2d). A CARRIED
+ * tentative (an `N_ACCEPT` thread whose payload has `dist > 0`) is not new
+ * and reads the ADMIT row under any admission (`clo_accept`). */
 typedef enum { ACC_ADMIT, ACC_ZERO_AFTER, ACC_NO_NEW } AccAdmit;
 
 typedef struct {
@@ -3114,9 +3117,11 @@ static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
  *             compiled per kind, its product arms dead in `plain`)
  *   step      a transition's pre-set (`StepFn`)
  *   notempty  the notempty root's accept admission (checkers.md §3.9's
- *             sibling paragraph, r133 SEEDS-1): zero-after where no
- *             tentative accept can exist, NO_NEW where one could resolve to
- *             the empty match (an UPCOMING checker; r153 NONEMPTY-KEY)
+ *             sibling paragraph, r133 SEEDS-1): zero-after on the
+ *             checker-free build (its shipped bytes), NO_NEW on every
+ *             product build (Part 8's row, fired at U2d: one rule, the
+ *             upcoming build's tentatives the case that needs it,
+ *             r153 NONEMPTY-KEY)
  *   edge      a REVERSE machine's views carry the EDGE ACCEPT (r153 REV-EDGE:
  *             an upcoming checker), and (U2d) the machine its RESOLVE phase
  *             and switch (§3.9): one fact, the reverse upcoming side
@@ -3145,7 +3150,7 @@ static const BuildKind build_kinds[] = {
     { "product-upcoming", bk_upcoming,     make_state_prod,  step_prod,
       ACC_NO_NEW,     true,  true  },
     { "product-consumed", NULL,            make_state_prod,  step_prod,
-      ACC_ZERO_AFTER, false, true  },   /* fallback: consumed-side only */
+      ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */
 };
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
