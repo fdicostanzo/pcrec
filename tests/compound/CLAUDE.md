@@ -116,8 +116,10 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     exactly where it ships a row; a floor on the forced population. Also
     test-axes' internal arm.
   - **run_lever_fence.sh** (G7) — one global under `pcrec_harness_` in
-    `libpcrec.a`, no `lib/` declaration, the spelling only in the allowlisted
-    places; each check against a planted input that must fail it.
+    `libpcrec.a`, no `lib/` declaration, the spelling absent from the public
+    surface (docs/guide, README*, examples/, lib/; docs/spec only on a
+    `harness-only` line); tests/, scripts/, src/, cli/ out of scope, no
+    allowlist; each check against a planted input that must fail it.
   - **run_shell_checks.sh** — the call-site rows (a DFA part's calls get rows
     1, 2, 8 only), the namespace table's two rows, and `drop-compound` under
     a cap between the compiler's own plain and compound sizes; (4) the
