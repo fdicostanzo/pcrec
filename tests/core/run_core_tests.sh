@@ -198,8 +198,11 @@ fi
 # `x(?=y{300})` with its 301-byte extra subject (+9 PASS, +4 NOTE).
 # U2e-2 R4 (u2e2b1): 746 -> 748: the reach agreement line, and the CK_UTF8
 # case `(?<=\xc3\xa9)c` (2 bytes, 1 character; S3995/S3996's witness).
-PRODUCT_CHECK_PASS=748
-PRODUCT_CHECK_NOTE=71
+# U2e-2 R8 (u2e2b1): 748/71 -> 791/80: the four chain-bearing / counted
+# lookbehind cases (r168 B1), 43 PASS and 9 NOTE (three always-reject
+# match-here/retry/marked lines each on the three cases with one positive).
+PRODUCT_CHECK_PASS=791
+PRODUCT_CHECK_NOTE=80
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -211,8 +214,9 @@ PRODUCT_CHECK_NOTE=71
 # K174 (u2e2b1): the two cases again, 704/66 -> 726/71.
 # U2e-2 R4 (u2e2b1): 726 -> 727, the reach agreement line (floor 0: the
 # collide pass runs no CK_UTF8 case).
-PRODUCT_CHECK_COLLIDE_PASS=727
-PRODUCT_CHECK_COLLIDE_NOTE=71
+# U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
+PRODUCT_CHECK_COLLIDE_PASS=770
+PRODUCT_CHECK_COLLIDE_NOTE=80
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a

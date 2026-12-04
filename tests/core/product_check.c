@@ -272,6 +272,15 @@ static const Case cases[] = {
     { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
     { "(?<!foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
+    /* U2e-2 R8 (r168 B1): CHAIN-BEARING resolves machines (their reverse
+     * chains survive the twin conjunct: every member's twin is STOP), so the
+     * reverse simulator's scan-edge arm runs on correct chains; and the
+     * counted lookbehind run whose members' twins differ (no chain may span
+     * them: the U1 fault's witness) */
+    { "(?<=ab)\\d{4,8}c",                             "ab1c", CK_PRODUCT },
+    { "(?<=ab)c+\\d{4}",                              "ab1c", CK_PRODUCT },
+    { "(?<!ab)c+\\d{4}",                              "ab1c", CK_PRODUCT },
+    { "(?<=a\\d{5})c+",                               "a1c", CK_PRODUCT },
     { "(?:(?<=ab)xy)??",                            "abxy", CK_PRODUCT },
     { "(?<=bb)|(?<!ab)a",                           "ab", CK_PRODUCT },
     { "(?<!ab)b(?!cb)",                             "abc", CK_PRODUCT },
@@ -697,6 +706,24 @@ static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
  * (checkers.md §3.9; `before` is rev_before's), recording at every
  * position; the EDGE ACCEPT only where the walk reaches subject position
  * 0. `from` 0 has no RESOLVE phase. */
+/* One reverse READ at `pos` from the (viewed) state `V`: its accept under
+ * the atom of the byte before `pos`, or at subject position 0 the EDGE
+ * accept; the least `pos + adist` kept in `*best`. */
+static void rev_read(const Dfa *d, int V, int pos, const uint8_t *s, int n,
+                     int *best, long *hits)
+{
+    int u = atom_at(d, s, n, pos - 1);
+    int c = -1;
+    if (pos == 0) {
+        int ed = pcrec_dfa_view_edge(d, V, u);
+        if (ed >= 0) c = ed;
+    } else if (pcrec_dfa_view_accept(d, V, u)) {
+        c = pcrec_dfa_view_adist(d, V, u);
+    }
+    if (c > 0) (*hits)++;
+    if (c >= 0 && (*best < 0 || pos + c < *best)) *best = pos + c;
+}
+
 static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
                           int row, int from, int before, long *hits)
 {
@@ -709,18 +736,31 @@ static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
         S = view_at(d, S, pos, s, n);
-        int u = atom_at(d, s, n, pos - 1);
-        int c = -1;
-        if (pos == 0) {
-            int ed = pcrec_dfa_view_edge(d, S, u);
-            if (ed >= 0) c = ed;
-        } else if (pcrec_dfa_view_accept(d, S, u)) {
-            c = pcrec_dfa_view_adist(d, S, u);
-        }
-        if (c > 0) (*hits)++;
-        if (c >= 0 && (best < 0 || pos + c < best)) best = pos + c;
+        rev_read(d, S, pos, s, n, &best, hits);
         if (pos == lo) break;
         if (pos == from && (S = pcrec_dfa_twin(d, S)) < 0) break;
+        /* [CHECKERS] U2e-2 R8 (checkers.md (b), r168 B1) THE SCAN-EDGE ARM,
+         * the mirror of fwd_end_from's: from a head whose set holds the class
+         * of s[pos-1], consume the set's bytes DOWNWARD while above the PHASE
+         * FLOOR (`from` in ADMIT, `lo` after the switch) and under the span,
+         * reading the HEAD's accept at every position passed; at the span
+         * the state is `scan_next`; an EARLY stop leaves the HEAD, so the
+         * switch at `from` reads the head's twin (the U1 fault's mechanism) */
+        const DState *h = &d->st[S];
+        const int floor = pos > from ? from : lo;
+        if (pos > floor && pcrec_scan_has(h, d->clsmap[s[pos - 1]])) {
+            int k = 0;
+            while (pos > floor && pcrec_scan_has(h, d->clsmap[s[pos - 1]]) &&
+                   (h->scan_span < 0 || k < h->scan_span)) {
+                pos--;
+                k++;
+                if (h->scan_span > 0 && k == h->scan_span) break;
+                rev_read(d, view_at(d, S, pos, s, n), pos, s, n, &best, hits);
+            }
+            if (h->scan_span > 0 && k == h->scan_span) S = h->scan_next;
+            pos++;   /* the loop's step reads `pos` itself next */
+            continue;
+        }
         S = d->st[S].tr[d->clsmap[s[pos - 1]]];
     }
     return best;
@@ -988,6 +1028,10 @@ static void run_case(Ctx *cx, Ast *root)
     const bool has_rev = !pcrec_nfa_has_bot(rn);
     if (has_rev) {
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
+        /* [CHECKERS] U2e-2 R8 (r168 B1) the SCAN-EDGE pass on the reverse
+         * machine, as the driver runs it (compile.c), so every reverse line
+         * reads its chains through rev_start_from's arm */
+        if (!rd->overflowed) pcrec_scanedge_dfa(cx, rd, false, false);
         reach_agree(cx, rn, k->pat);
     }
     /* width: the product NFA's walk equals the ERASE NFA's */
