@@ -41,9 +41,22 @@
  *              the bytes before it, vs libpcre2 with that startoffset;
  *   facts      the machine-fact record (primed / resolves / dist_accepts)
  *              against the checker list and the accept column, and row 0
- *              of the column equal to the plain start.
+ *              of the column equal to the plain start; [CHECKERS] U2d the
+ *              phase/twin invariants (RESOLVE states and switches only on a
+ *              reverse machine with an upcoming checker, a twin is a
+ *              RESOLVE state, a RESOLVE state has no switch);
+ *   reverse@from [CHECKERS] U2d the reverse machine from libpcre2's end with
+ *              every nonzero `search_from`: ADMIT down to `search_from`,
+ *              the phase switch (`pcrec_dfa_twin`, STOP = dead) there, then
+ *              RESOLVE down to max(0, search_from - before), vs libpcre2's
+ *              start from that offset (checkers.md §3.9);
+ *   find-all   [CHECKERS] U2d the composed machines (search, reverse@from,
+ *              the notempty retry after an empty match) vs pcre2demo's
+ *              iteration, the empty-match rule included.
  * Then the COUNT rows (CK_COUNT): build charges inside a window, and
- * refusals AT the priming row (read from the build trace).
+ * refusals AT the priming row (read from the build trace); U2d's REVERSE
+ * rows pin the reverse build's interned / RESOLVE / minimized counts
+ * exactly and its refusal AT the reverse build.
  *
  * Each position is simulated in its POSITION view (END at n, EOL before a
  * final newline), in both directions and for BOTH reads the emitter makes
@@ -62,8 +75,10 @@
  * INCONCLUSIVE, skipped and counted, never "no match" (P2-ERRORS). The
  * runner pins the PASS and NOTE counts exactly (FLOOR-SLACK).
  *
- * What it cannot see: the RESOLVE twin (U2d), UTF-8 (a checker build refuses a
- * start-gated encoding), and anything emitted. */
+ * What it cannot see: UTF-8 (a checker build refuses a start-gated
+ * encoding), the scanedge pass (no product machine reaches it while the
+ * mechanism is dark: its twin root/remap is unplanted), and anything
+ * emitted. */
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
