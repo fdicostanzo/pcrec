@@ -619,8 +619,12 @@ static void revend_choose_form(Ctx *cx, Ast *root)
  * the VM, and an auto-selected prefilter whose DFA overflows is dropped.
  * `--engine=dfa` and `-fprefilter` stay do-or-die with today's diagnostic.
  *
- * There is exactly one recovery point in this compiler — the `setjmp` below
- * — so feeding the DFA build's own result back into selection means running
+ * There is exactly one FAIL recovery point per compile — the `setjmp` below
+ * (its FAIL frame, src/core/frame.c; the one other landing, an OPTIONAL DFA
+ * build's DECLINE frame, receives only that machine's declines, never a
+ * refusal, and an optional overflow is no selection input: checkers.md
+ * §3.11, D109 addendum 2026-12-03) — so feeding a MANDATORY DFA build's own
+ * result back into selection means running
  * the WHOLE pipeline again with one more input bit (`Ctx.dfa_disabled`) set,
  * not wrapping the DFA build in a second recovery point local to this
  * function (no try/catch-shaped clause at the `pcrec_ctx_fail` site, no second
@@ -1012,7 +1016,7 @@ typedef struct {
  * nowhere else.
  *
  * IT IS THE SAME LADDER, not a second recovery point: one more
- * pass of the existing loop around the existing single `setjmp`,
+ * pass of the existing loop around the existing FAIL `setjmp`,
  * labelled at the failure site by `cx.size_cap_refused` exactly as
  * [SEL-1] labels its own with `cx.dfa_overflowed`.
  *
@@ -1275,7 +1279,7 @@ static bool fit_trial_applies(const FitSel *s) { return s->st_phase == ST_LADDER
  * DFA overflow reached the same way under a force form, and
  * ANY failure on the retry attempt itself — reports normally. */
 /* [SEL-1] + [OPT-4]: ONE retry ladder with TWO rungs, in the
- * SAME attempt loop and around the SAME single `setjmp`. The
+ * SAME attempt loop and around the SAME FAIL `setjmp`. The
  * eligibility test is shared — an auto-mode DFA overflow with no
  * `-fprefilter` — and only what the next attempt is TOLD differs:
  *
@@ -2049,7 +2053,7 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
     return p;
 }
 
-/* THE PIPELINE, and the tree's only `setjmp`: parse -> altcls -> discharge
+/* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
  * RETRY loop (`COMPILE_MAX_ATTEMPTS = 2`). A failed attempt's `pcrec_ctx_fail`
@@ -2057,7 +2061,8 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
  * ([SEL-1]) or an emitted-size-cap refusal with `Job.anchored_ok`/premul
  * available ([K53-SELRETRY]), the WHOLE pipeline reruns once more with one
  * more bit set (`dfa_disabled`, `size_drop_rung`) rather than a second,
- * local recovery point — this compiler has exactly one `setjmp` and this is
+ * local recovery point — a compile has exactly one FAIL `setjmp` (an optional
+ * DFA build's DECLINE frame receives only that build's declines) and this is
  * how it is reused. `pcrec_compile` and `pcrec_emit_ir` are both thin
  * callers of this one function, differing in whether the emitted C is kept
  * or thrown away, per engine_m4.md §10's "a listing describes a compile
@@ -2671,7 +2676,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                  * become a failed attempt: the listing never refuses a compile
                  * that succeeded. That one fact becomes `absent`
                  * (`decline:force-failed`) and the loop resumes at the next
-                 * row. No second recovery point: this is the one `setjmp`, and
+                 * row. No second recovery point: this is the one FAIL `setjmp`, and
                  * the flag it reads lives in the heap `Job`, which the `longjmp`
                  * does not touch — K60's `failed_nomem` shape. */
                 pcrec_facts_force_failed(&cx);
@@ -3655,7 +3660,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [OPT-4] LABEL THE FAILURE WHERE IT HAPPENS, so `compile_driver`'s
          * size rung can tell a cap refusal from every other `pcrec_ctx_fail` that
          * arrives at the same `setjmp`. `dfa_overflowed`'s shape exactly; this
-         * compiler has ONE recovery point, so a rung that wants to act on a
+         * compiler has ONE FAIL recovery point, so a rung that wants to act on a
          * particular failure has to say so here. Set unconditionally before
          * both caps: the refusal that follows is the one being labelled, and
          * the fields are read only when the longjmp actually arrives. */
@@ -3914,7 +3919,7 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
  * cite the driver by name (four of them `--list-axes` description strings a
  * caller reads). So the export is a `pcrec_`-prefixed face over the static
  * driver rather than the driver itself — an export boundary, not a second
- * pipeline: there is still exactly ONE `setjmp`, ONE retry ladder and ONE
+ * pipeline: there is still exactly ONE FAIL `setjmp`, ONE retry ladder and ONE
  * compile, and this function's whole body is the forward. */
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
@@ -3966,7 +3971,7 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
  * §18.1's "constructs pcrec refuses terminate the compile, so their count
  * contribution never matters". Before stage 2 this entry ran the parse alone,
  * so a refusal only postresolve raises (a lookbehind whose width reads a call)
- * printed a count; one driver, one `setjmp`, closes that hole. With no
+ * printed a count; one driver, one FAIL `setjmp`, closes that hole. With no
  * deferred lookbehind the route stops before the call graph (the driver's
  * header has the proof), so its cost is the parse's, linear.
  *

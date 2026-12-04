@@ -429,14 +429,16 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
  * after an auto-mode compile's DFA build already overflowed once and set
  * `cx->dfa_disabled`/`cx->dfa_overflow_why` — which is the only mechanism
  * this compiler has for "abandon everything below this point": there is
- * exactly one `setjmp` in it (`compile_driver`'s), so feeding the result
+ * exactly one FAIL `setjmp` in it (`compile_driver`'s), so feeding the result
  * back means running the pass again with one more input bit, not adding a
- * second recovery point around the DFA build. */
+ * second recovery point around the DFA build. (An OPTIONAL DFA build's
+ * DECLINE frame, src/core/frame.c, is not one: an optional overflow is no
+ * input here; checkers.md §3.11, D109 addendum 2026-12-03.) */
 /* Engine mask contributed by a PRIOR compile attempt's DFA overflow:
  * ENGM_DFA|ENGM_VM (no constraint) on the first pass, since selection runs
  * before the DFA is built; ENGM_VM with cx->dfa_overflow_why once
  * compile_driver's one-shot retry has set cx->dfa_disabled -- the general
- * "feed the result back through the one setjmp" mechanism, not a special case
+ * "feed the result back through the one FAIL setjmp" mechanism, not a special case
  * (see the comment above). */
 static unsigned forces_dfa_overflow(Ctx *cx, const Ast *a, size_t *why_pos,
                                     const char **why)
@@ -1402,7 +1404,7 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
      * match_api.md promises the compile path never aborts the caller, so
      * this reports itself the way every other impossible state in this file
      * does — through `pcrec_ctx_fail`, which unwinds to `compile_driver`'s
-     * one `setjmp` and returns a diagnostic. */
+     * FAIL `setjmp` and returns a diagnostic. */
     if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled)
         pcrec_ctx_fail(cx, fit->why_pos,
                  "internal error: an emitted-size drop-ladder rung and a DFA "

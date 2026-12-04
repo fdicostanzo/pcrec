@@ -1,7 +1,7 @@
 /* [OPT-RETRY-REUSE] The machine memo: a DFA built once per compile, not once
  * per retry attempt.
  *
- * `compile_driver` has ONE recovery point, so every retry ladder it runs —
+ * `compile_driver` has ONE FAIL recovery point, so every retry ladder it runs —
  * [K53-SELRETRY]/[K59-PREMUL]'s drop rungs, [ART-SIZE]'s unroll ladder, the
  * [SEL-1]/[OPT-4] fallbacks — is a whole new pass of the pipeline over a fresh
  * arena. Most rungs change nothing a machine is BUILT from: dropping the

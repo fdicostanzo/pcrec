@@ -39,7 +39,7 @@
  * THE BUILDER IS ARENA-BACKED, AND THAT IS ABOUT `pcrec_ctx_fail`
  * ============================================================================
  *
- * `pcrec_ctx_fail` longjmps to `compile_driver`'s single `setjmp`, which frees the
+ * `pcrec_ctx_fail` longjmps to `compile_driver`'s FAIL `setjmp`, which frees the
  * arena wholesale. Every class in this compiler is built inside a region of
  * code that can refuse — `p_class` raises "invalid range in character class"
  * from the middle of its own accumulation — so a `malloc`/`realloc` builder

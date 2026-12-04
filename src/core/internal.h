@@ -3298,8 +3298,10 @@ typedef struct {
      * that compiles today cannot start failing because an optional machine
      * did not fit. */
     bool     optional;
-    /* [ENG-ABS] Set by `intern` when an OPTIONAL machine hit a cap. The
-     * machine is then partially built and must not be emitted; the emitter's
+    /* [ENG-ABS] Set when an OPTIONAL machine hit a cap: by `pcrec_build_dfa`'s
+     * DECLINE frame, the one writer, after the decline exit (`dfa_decline`,
+     * any cap, mid-closure or not; [CHECKERS] U2c-2). The machine is then
+     * partially built and must not be emitted; the emitter's
      * axis-G candidate reads this (through `Job.anchored_ok`) and selects the
      * search-and-filter fallback. Never set on a mandatory machine — that
      * path still `pcrec_ctx_fail`s. */
@@ -4569,8 +4571,9 @@ struct Ctx {
      *
      * THE GENERAL MECHANISM: the DFA build reports "over budget" as a
      * RESULT the selector's existing fixpoint consumes, not as a special
-     * case at the `pcrec_ctx_fail` site. There is exactly one recovery point in
-     * this compiler (`compile_driver`'s single `setjmp`), so the fallback is
+     * case at the `pcrec_ctx_fail` site. There is exactly one FAIL recovery point in
+     * a compile (`compile_driver`'s `setjmp`; an optional DFA build's DECLINE
+     * frame receives only its declines, src/core/frame.c), so the fallback is
      * a ONE-SHOT RETRY of the whole pipeline rather than a second recovery
      * point wrapped around the DFA build — `src/core/compile.c`'s retry
      * loop is the only place that decides to retry, and
@@ -8537,9 +8540,10 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 
-/* [ENG-ABS] What `intern` returns to an OPTIONAL machine that has overflowed:
- * the value `DState.tr[]` already carries for "dead", so a partially built
- * optional machine is well-formed rather than corrupt on the way out. */
+/* The value `DState.tr[]` carries for "dead" (no successor). [CHECKERS]
+ * U2c-2: no longer what `intern` returns to an overflowed optional machine
+ * (an overflow leaves the build through its decline frame); the island
+ * machine's never-stepped non-ASCII byte column (dfa.c) still holds it. */
 enum { PCREC_DFA_DEAD = -1 };
 
 /* [DFA-MIN-FAST] PR-1 THE PARTITION-REFINEMENT PRIMITIVE (src/ir/partition.c;
@@ -10052,7 +10056,7 @@ int pcrec_count_groups(const char *pattern, const char *features,
  * names no `rxt_*` symbol ([REVW.3], lens 6's R1) — reaches it.
  *
  * It is a face and not a second pipeline: its whole body is the forward,
- * and there is still exactly one `setjmp`, one retry ladder and one
+ * and there is still exactly one FAIL `setjmp`, one retry ladder and one
  * compile. The static function keeps its own name deliberately — see the
  * definition site for why (a bare `compile_driver` in a library's symbol
  * table, against ~30 comments across the tree that cite the driver by

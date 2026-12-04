@@ -3,7 +3,7 @@
 
 THE RULE (src/core/CLAUDE.md): a builder that can be interrupted by
 `pcrec_ctx_fail`/`pcrec_ctx_nomem` is arena-backed, because a refusal
-longjmps to compile_driver's one setjmp and only the compile's arena and the
+longjmps to compile_driver's FAIL setjmp and only the compile's arena and the
 Job's own buffers are freed there (job_cleanup). A heap builder live at that
 moment is stranded (K155: 32 KB per refused compile in target_headers_render).
 

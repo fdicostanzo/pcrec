@@ -1569,7 +1569,7 @@ static bool try_quant(Ctx *cx, int *rmin, int *rmax);
  *
  * pcrec_ctx_fail's longjmp still bypasses the exit, and that is correct: it abandons
  * the parse. Verified structurally rather than assumed — `src/core/compile.c`
- * holds the ONLY setjmp in the tree, its failure branch runs job_cleanup and
+ * holds the compile's FAIL setjmp, its failure branch runs job_cleanup and
  * returns, and `Ctx` is a stack-local zeroed per pcrec_compile call, so no
  * caller can ever observe a half-unwound depth.
  *
