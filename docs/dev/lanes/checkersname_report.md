@@ -24,4 +24,4 @@ Queued (OWED, lift-gated): see STATE AT HANDOFF.
 
 ## STATE AT HANDOFF
 Rulings file: none (R-n: none). OWED: none.
-Queued keys: pending (filled below).
+Queued keys (batch b20261203190733560289, lift /home/pcrec/projects/pcrec/worktrees/.mgr/lift-checkersname, prio 130): 130-main-b20261203190733560289.sweep1, 131-...sweep2 (emit identity vs 9cb687abd, 0 movers expected), 132-...mech1 and 133-...mech2 (the 49 edited sabotage rows), 134-...test (make test via perfrun).
