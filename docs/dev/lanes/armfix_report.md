@@ -20,4 +20,4 @@ Flags: with S3953 on `registry` it flags S3953 (control 1, red); after the arm, 
 - Rulings file: empty, last R-n applied: none.
 
 ## STATE AT HANDOFF
-Branch lane/armfix, committed. Queue keys: armfix-test (make test via perfrun), armfix-mech (rows S3953 S3797 S3798 S71; expect S3953 DETECTED via axesreg). Gate for the manager: S3953 DETECTED, and no change to S3797/S3798/S71.
+Branch lane/armfix, committed. Queue keys: 240-armfix-test (make test via perfrun), 241-armfix-mech (rows S3953 S3797 S3798 S71; expect S3953 DETECTED via axesreg). Gate for the manager: S3953 DETECTED, and no change to S3797/S3798/S71.
