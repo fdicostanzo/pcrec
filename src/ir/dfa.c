@@ -3558,7 +3558,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* worklist: any state (including EOL variants) with an unfilled row */
     /* r162 COMPLEXITY-1 a checker product charges its per-class stepping
      * (below); a checker-free build does not: there it would move default
-     * declines and bytes, the plan row [STEP-CHARGE-ALL]'s question */
+     * declines and bytes: checkers.md's carried row STEP-CHARGE-ALL */
     const bool step_charged = sc.pr != NULL;
     for (int si = 0; si < d->n; si++) {
         /* [CHECKERS] U2d an ADMIT state's switch, built once (its twin, or
