@@ -12325,10 +12325,11 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot, const CandSel *s
  * closed, its declared kit ask (`kask[NEXT]`, the start set `cand_row_scan`
  * proves, r7 FIX-2). The facts' `used` record is not marked (a quiet window,
  * r7 FIX-5, `req_pres_proof_quiet`'s reason: a world that was not built
- * marks nothing). A longjmp out of the fill does NOT always end the attempt:
- * FIT_FORCE_NEXT resumes the SAME Ctx, so `cx->opt` and the quiet depth are
- * rows of the recovery frame (src/core/frame.c `opt`, `facts-quiet`), which
- * every landing restores to its frame's mark. In the trace build the fill runs with
+ * marks nothing). `cx->opt` and the quiet depth are rows of the recovery
+ * frame (src/core/frame.c `opt`, `facts-quiet`), which every landing
+ * restores to its frame's mark, so a landing that resumes (a decline frame,
+ * a forced ask's frame) never reads this world's values; none reaches this
+ * window today (r163 R-5). In the trace build the fill runs with
  * LOCATE on the predicate stack where the gate asks it from the driver, so
  * its nested selections are checked against LOCATE's declared reads. */
 void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)

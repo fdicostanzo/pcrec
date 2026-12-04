@@ -373,7 +373,11 @@ void  pcrec_arena_free(Arena *a);
 /* The arena's top as a mark (its newest block and that block's fill), and
  * the release of every byte allocated since one: the recovery frame's
  * `arena-top` row (src/core/frame.c, a DECLINE landing). */
-void  pcrec_arena_top(const Arena *a, ABlock **blk, size_t *used);
+void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
+/* True in the POISON variant (`-DPCREC_ARENA_POISON`, `make asan`'s trees):
+ * a mark closes the newest block, so a release FREES every byte allocated
+ * since the mark instead of cutting it back for reuse (arena.c). */
+extern const bool pcrec_arena_poison;
 void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
 
@@ -4879,11 +4883,18 @@ struct Ctx {
     jmp_buf              jb;
     /* [CHECKERS] U2c-2 THE INNERMOST RECOVERY FRAME (`PcrecFrame`, below;
      * src/core/frame.c): the stack every landing arms and lands through.
-     * `compile_driver`'s frame (its buffer is `jb` above, where
-     * `pcrec_ctx_fail`/`pcrec_ctx_nomem` jump) is the bottom; an optional DFA
-     * build's DECLINE frame sits above it while the build runs. NULL where
-     * no frame is armed (a throwaway Ctx's doorway). */
+     * `compile_driver`'s FAIL frame (its buffer is `jb` above) is the bottom;
+     * an optional DFA build's DECLINE frame sits above it while the build
+     * runs, and `--emit-facts`' force loop arms a FAIL frame per forced ask
+     * (r163 R-7). `pcrec_ctx_fail`/`pcrec_ctx_nomem` raise to the innermost
+     * frame that receives them (`pcrec_frame_raise`); NULL where no frame is
+     * armed (a throwaway Ctx's doorway: the raise falls back to `jb`). */
     PcrecFrame          *frame;
+    /* [CHECKERS] r163 R-2 THE OPEN SUB-PARSES (`ParseSave`, below), newest
+     * first: each holds the parse context its sub-parse swapped out, so the
+     * recovery frame's `parse-context` row can put the context back when a
+     * jump skips the sub-parse's own restore. NULL while no sub-parse runs. */
+    struct ParseSave    *psave;
     pcrec_error         *err;
     const pcrec_options *opt;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
@@ -4966,6 +4977,66 @@ static inline int pcrec_lb_max(const Ctx *cx)
  * rather than a review finding. Seed it before any parse or doorway call. */
 void pcrec_parse_mods_init(Ctx *cx);         /* src/parse/parse.c */
 
+/* [CHECKERS] r163 R-2 A SUB-PARSE's saved PARSE CONTEXT: every Ctx field the
+ * parser reads or writes as its running state, as it stood before the
+ * sub-parse swapped in another text (`\Z`'s definition, src/parse/
+ * definitions.c; an `.rxt` definition, src/parse/rxt_compose.c), and the
+ * sub-parse's own options. ONE spelling of the swap for both, and arena
+ * memory, never a stack frame: `Ctx.opt` points at `subopt` while the
+ * sub-parse runs, and a jump that skips the sub-parse's return must leave
+ * nothing pointing into a dead frame. `pcrec_parse_sub_enter` pushes one
+ * (on `Ctx.psave`), `pcrec_parse_sub_leave` restores and pops it on the
+ * normal return; the recovery frame's `parse-context` row (src/core/
+ * frame.c) restores and pops every record above its mark on a jump. */
+typedef struct ParseSave {
+    struct ParseSave    *outer;
+    const char          *pat;
+    size_t               patlen, pos, optrun_end;
+    int                  depth, lb_open;
+    bool                 in_quote;
+    unsigned             ncap, enabled_features;
+    ParseMods           *mods;
+    const pcrec_options *opt;
+    NamedGroup          *named_groups;
+    unsigned             n_named_groups;
+    PendingRef          *pending_refs;
+    unsigned             n_pending_refs;
+    const struct RxtDef *code_def;
+    pcrec_options        subopt;
+} ParseSave;
+
+/* Puts `s`'s saved context back into `cx`: the one restore, read by
+ * `pcrec_parse_sub_leave` and by the frame's row. */
+static inline void pcrec_parse_ctx_restore(Ctx *cx, const ParseSave *s)
+{
+    cx->pat = s->pat;
+    cx->patlen = s->patlen;
+    cx->pos = s->pos;
+    cx->optrun_end = s->optrun_end;
+    cx->depth = s->depth;
+    cx->lb_open = s->lb_open;
+    cx->in_quote = s->in_quote;
+    cx->ncap = s->ncap;
+    cx->enabled_features = s->enabled_features;
+    cx->mods = s->mods;
+    cx->opt = s->opt;
+    cx->named_groups = s->named_groups;
+    cx->n_named_groups = s->n_named_groups;
+    cx->pending_refs = s->pending_refs;
+    cx->n_pending_refs = s->n_pending_refs;
+    cx->code_def = s->code_def;
+}
+
+/* Starts a sub-parse of `pat` (src/parse/parse.c): saves the context, sets
+ * the cursor to the text's start at depth 0 outside any quote, and swaps in
+ * a copy of the caller's options whose flag word is `flags`. Everything else
+ * (the capture count, the group lists, the feature set, the code port's
+ * definition) is the caller's to set after, and then the caller seeds the
+ * scoped modifiers (`pcrec_parse_mods_init`, which reads the swapped flags
+ * and the feature set). `pcrec_parse_sub_leave` restores the saved context. */
+void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags);
+void pcrec_parse_sub_leave(Ctx *cx);
+
 /* PARSE-1: what `p_alt` reports about the alternation it just parsed.
  *
  * WHY THIS IS A STRUCT AND NOT AN `int`. The measured requirement is a branch
@@ -5004,42 +5075,53 @@ void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
  * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
  * frame-unwind direction of 2026-12-03 in full). A FRAME is one landing of a
- * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND (which
- * exits it receives), the frame below it, and the MARK of every per-attempt
- * registry a jump to it can skip, taken when it is armed. The registries are
- * ONE declared table (`unwind_rows[]`, frame.c): a row is a mark, an
- * unwind-to-mark and the frame kinds it applies to, so no landing carries
- * cleanup code of its own. Heap a jump can skip is forbidden by construction
- * (it is Dfa- or Job-owned, a scope entry, or arena), so the rows are the
- * state a jump strands: the arena's scopes and (DECLINE frames only) its top,
- * the Ctx and Job fields an attempt raises around a window (`cx->opt`, the
- * build site, the facts' quiet depth) and, in a trace build, the candidate
- * predicate stack, its quiet depth and the running conjunct.
+ * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND, the
+ * frame below it, and the MARK of every per-attempt registry a jump to it
+ * can skip, taken when it is armed. The registries are ONE declared table
+ * (`unwind_rows[]`, frame.c): a row is a mark, an unwind-to-mark and the
+ * frame kinds it applies to, so no landing carries cleanup code of its own.
+ * Heap a jump can skip is forbidden by construction (it is Dfa- or
+ * Job-owned, a scope entry, or arena), so the rows are the state a jump
+ * strands: the arena's scopes and (DECLINE frames only) its top, the Ctx
+ * and Job fields an attempt raises around a window (`cx->opt`, the build
+ * site, the facts' quiet depth and arms, the open sub-parses' context) and,
+ * in a trace build, the candidate predicate stack, its quiet depth and the
+ * running conjunct.
  *
- *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem`, which jump to
- *            `Ctx.jb`, so a FAIL frame's `jb` IS `&cx->jb` (checked at the
- *            arm): `compile_driver`'s, armed per attempt;
+ * WHICH FRAME RECEIVES AN EXIT is ONE declared table too (r160 U1, r163
+ * R-7; `frame_receives[]`, frame.c): a raise walks from the innermost frame
+ * outward and lands in the first frame that RECEIVES its exit, passing the
+ * frames that PASS it; a frame that REFUSES it is an internal error.
+ *
+ *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem`: `compile_driver`'s,
+ *            armed per attempt on `cx.jb`, and `--emit-facts`' per forced
+ *            ask (src/facts/facts.c), whose landing marks that one fact
+ *            `absent` and RESUMES the loop at the next;
  *   DECLINE  receives only the declines of an OPTIONAL construction
- *            (`dfa_decline`'s table, src/ir/dfa.c): armed by
- *            `pcrec_build_dfa` around an optional build. Never a refusal or
- *            an allocation failure (K60's class, D109 addendum).
+ *            (`dfa_decline`'s table, src/ir/dfa.c), and PASSES a failure:
+ *            armed by `pcrec_build_dfa` around an optional build. Never a
+ *            refusal or an allocation failure (K60's class, D109 addendum).
  *
  * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
  * unwinds every row that applies to the frame's kind to its mark (newest row
- * first) and makes the frame the innermost again, discarding any frame a
+ * first) and makes the frame the innermost again, discarding any frame the
  * jump skipped (a stale arm); `pcrec_frame_pop` is the normal exit (out of
- * order: internal error); `pcrec_frame_decline` jumps to the innermost
- * frame, which must be a DECLINE frame (else: internal error, the "no frame
- * armed" case). Landings OUTSIDE an attempt are out of the mechanism by
- * construction: the three `syntax_dump.c` doorways and the unit-test drivers
- * own a one-shot Ctx that dies at their landing (FRAME-DOORWAYS). */
-typedef enum { PCREC_FRAME_FAIL, PCREC_FRAME_DECLINE } PcrecFrameKind;
+ * order: internal error); `pcrec_frame_raise` is the ONE jump. Landings
+ * OUTSIDE an attempt are out of the mechanism by construction: the three
+ * `syntax_dump.c` doorways and the unit-test drivers own a one-shot Ctx that
+ * dies at their landing and arm no frame (FRAME-DOORWAYS); a failure there
+ * raises to `Ctx.jb`. */
+typedef enum { PCREC_FRAME_FAIL, PCREC_FRAME_DECLINE, PCREC_FRAME_KINDS } PcrecFrameKind;
+/* The exits a raise carries (the rows of `frame_receives[]`). */
+typedef enum { PCREC_EXIT_FAIL, PCREC_EXIT_DECLINE, PCREC_EXIT_N } PcrecExit;
 enum {
     PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
     PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
     PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
     PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
     PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
+    PCREC_UNWIND_FACTS_ARMS,  /* `PatFacts.arms_seen`, swapped per derivation */
+    PCREC_UNWIND_PARSE,       /* `Ctx.psave`, the open sub-parses' context */
 #ifdef PCREC_CAND_TRACE
     PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack + quiet */
     PCREC_UNWIND_COMP_READING,/* the running conjunct (`pcrec_comp_reading`) */
@@ -5057,6 +5139,7 @@ struct PcrecFrame {
 void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind);
 void pcrec_frame_land(Ctx *cx, PcrecFrame *f);
 void pcrec_frame_pop(Ctx *cx, PcrecFrame *f);
+void pcrec_frame_raise(Ctx *cx, PcrecExit e) __attribute__((noreturn));
 void pcrec_frame_decline(Ctx *cx) __attribute__((noreturn));
 
 /* ---- syntax construct registry (D24 / SR-1) ----

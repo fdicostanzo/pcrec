@@ -11,12 +11,34 @@
  * registry to that mark through the table below: no landing site carries
  * cleanup code of its own. A registry is a row (a mark, an unwind-to-mark
  * and the frame kinds it applies to); a new one is a row here, never a line
- * at a landing. A save/restore pair around code that can jump is a row
- * whose mark is the saved value: the pair's own restore stays the normal
- * exit, the row is the jump's. Mark-at-arm is right for a WINDOW value (one
- * that is back at its outside value whenever no window is open), which is
- * why an accumulating record (the facts' `used` bits) is not a row: its
- * window is a quiet DEPTH that suppresses the marking instead (facts.c).
+ * at a landing. Which frame an exit lands in is the second table below
+ * (`frame_receives[]`, r160 U1): there is no other jump.
+ *
+ * A SAVE/RESTORE PAIR AROUND CODE THAT A RESUMING LANDING CAN REACH IS A ROW
+ * (r163 R-6), whose mark is the saved value: the pair's own restore stays
+ * the normal exit, the row is the jump's. The resuming landings are two: a
+ * DECLINE frame (`pcrec_build_dfa`, around an optional build) and the FAIL
+ * frame `--emit-facts` arms PER FORCED ASK (src/facts/facts.c, r163 R-7);
+ * every other landing tears its attempt down. Because a frame is armed
+ * where its window opens, mark-at-arm is right for a window value AND for an
+ * accumulator (the force loop's frame marks the record at the ask's entry,
+ * so its landing erases only what the failed ask added). The census of pairs
+ * that are NOT rows (r163 R-6, 22 sites at the review; re-judged here):
+ *   - reached only inside a sub-parse (parse.c's `cx->depth`, the nine
+ *     `cx->pos` lookaheads in parse.c and the mod_*.c ports, `cx->mods`
+ *     around body-carrying groups, mod_lookaround.c's `lb_open`,
+ *     mod_named_groups.c's list): fields of the parse context, which the
+ *     `parse-context` row restores whole for the sub-parse a forced ask
+ *     reaches (`pcrec_eol_tail`); the main parse runs before any resuming
+ *     frame is armed;
+ *   - pipeline-only, before or outside every resuming window (compile.c's
+ *     two `subset_elems` pairs around the revend/lmwalk builds, which also
+ *     accumulate the spend on purpose; emit_dfa.c's `anchored_ok` shrink;
+ *     possessify.c's totals; the lent pair, arena.c/compound.c): not rows;
+ *   - the two sub-parse swaps themselves (definitions.c, rxt_compose.c):
+ *     ONE push/pop (`pcrec_parse_sub_enter`/`_leave`, src/parse/parse.c)
+ *     and the `parse-context` row.
+ * A pair a resuming landing comes to reach moves from the list to a row.
  *
  * Out of the mechanism BY CONSTRUCTION: landings outside an attempt whose
  * whole Ctx dies at the landing (the three `syntax_dump.c` doorways, the
@@ -28,8 +50,6 @@
  * Tier: BASE (src/core). The trace build's rows name two functions and two
  * objects of src/gen/emit_dfa.c, a call-level back-edge that exists only
  * under -DPCREC_CAND_TRACE (the state they unwind is that file's). */
-#include <stdlib.h>
-
 #include "core/internal.h"
 
 typedef struct {
@@ -45,11 +65,37 @@ typedef struct {
 /* The arena's TOP (newest block, its fill): a DECLINE landing releases
  * everything the declined build allocated. DECLINE frames ONLY: a FAIL
  * landing either tears the attempt down (`job_cleanup` frees the arena) or
- * RESUMES it (FIT_FORCE_NEXT), and the resumed attempt's Job points into
- * every byte above its frame's mark. The precondition (nothing outside the
- * build points above the mark at a decline) is proved by reading in
- * docs/dev/lanes/u2c2fix_report.md "Arena-top row" and pinned by
- * product_check's optional decline rows (the arena held across the build). */
+ * resumes a forced-ask loop whose record may point at bytes the failed ask
+ * allocated (a sub-fact it derived and cached).
+ *
+ * THE PRECONDITION, AND WHY IT HOLDS (r160 F-14, r163 R-1). Releasing is
+ * safe only if nothing that outlives the declined build points above the
+ * mark. The one DECLINE frame is `pcrec_build_dfa`'s, armed around
+ * `build_dfa_body` for an OPTIONAL build, so the claim is about that body:
+ *   (1) WRITERS. Between the arm and any `dfa_decline` the body stores its
+ *       arena results only into the machine `*d` and its own locals; the
+ *       only Ctx field it writes is `subset_elems`, a scalar (and the [SEL-1]
+ *       overflow record, on the MANDATORY arm only, which arms no frame). It
+ *       opens no scope, hold or scratch StrBuf, asks no fact and touches no
+ *       memo: the memo lookup precedes the arm and the store follows the
+ *       overflowed return (src/opt/dfamemo.c). No optional build nests in
+ *       another.
+ *   (2) CHECKERS. A host's checker machines (`nfa->chks[i].m`, arena) are
+ *       built by `pcrec_build_min_dfa` BEFORE the host's arm, below the mark.
+ *   (3) READERS. After the landing only the declined `d` held above-mark
+ *       pointers, and the landing empties its state view (`d->n` = 0, the
+ *       start states -1; r163 R-3), so no reader can index a released
+ *       array; every reader of an optional machine reads `overflowed` (or
+ *       its owner's flag: `anchored_ok`, `revend_fit`, `lm_built`) first, and
+ *       `job_cleanup` frees only `d->st`/`d->tab`, which are heap.
+ * A new writer inside the body that stores an arena pointer anywhere but `d`
+ * breaks (1). The CONTROL is the POISON variant (`-DPCREC_ARENA_POISON`,
+ * src/core/arena.c, on in every `make asan` tree): taking this mark closes
+ * the arena's current block, so every byte the build allocates lives in a
+ * block the release FREES rather than cuts back for reuse, and ASan reports
+ * any later read through a stranded pointer (docs/testing.md "The
+ * setjmp-memory gate"). product_check's optional decline rows pin that the
+ * release happens (the arena held across the declined build). */
 static PcrecMark arena_top_mark(Ctx *cx)
 {
     ABlock *blk;
@@ -77,7 +123,10 @@ static void scopes_unwind(Ctx *cx, PcrecMark m)
 }
 
 /* `Ctx.opt`: a world's fill (emit_dfa.c `pcrec_cand_lmwalk_next_cf`) swaps
- * in its own option word and restores the compile's. */
+ * in its own option word and restores the compile's. Witness: the frame.c
+ * unit (scope_check's drill (4)); no resuming landing reaches that window
+ * today (r163 R-5). The sub-parses' swap of `Ctx.opt` is the
+ * `parse-context` row's. */
 static PcrecMark opt_mark(Ctx *cx)
 {
     return (PcrecMark){ (uintptr_t)cx->opt, 0 };
@@ -88,7 +137,9 @@ static void opt_unwind(Ctx *cx, PcrecMark m)
     cx->opt = (const pcrec_options *)m.a;
 }
 
-/* `Ctx.build_site`: set by `pcrec_build_min_dfa` around its build. */
+/* `Ctx.build_site`: set by `pcrec_build_min_dfa` around its build. Witness:
+ * the frame.c unit; no resuming landing reaches this window today (a
+ * DECLINE frame is armed inside it, no forced ask enters it; r163 R-5). */
 static PcrecMark site_mark(Ctx *cx)
 {
     return (PcrecMark){ (uintptr_t)cx->build_site, 0 };
@@ -100,7 +151,12 @@ static void site_unwind(Ctx *cx, PcrecMark m)
 }
 
 /* `PatFacts.quiet`: the depth of the quiet walks whose fact asks mark no
- * `used` bit (emit_dfa.c's four check walks). No Job, no depth. */
+ * `used` bit (emit_dfa.c's four check walks). No Job, no depth. Witness: the
+ * frame.c unit; no resuming landing reaches these windows today (r163 R-5).
+ * The depth (not a saved-and-restored `used`) stays the form under the
+ * per-ask frame (r163 R-7 re-judged): a quiet walk's asks mark nothing, so
+ * no record is written and erased, and the row is a window value whatever
+ * frame lands. */
 static PcrecMark fquiet_mark(Ctx *cx)
 {
     return (PcrecMark){ cx->job ? cx->job->pf.quiet : 0, 0 };
@@ -109,6 +165,37 @@ static PcrecMark fquiet_mark(Ctx *cx)
 static void fquiet_unwind(Ctx *cx, PcrecMark m)
 {
     if (cx->job) cx->job->pf.quiet = (unsigned)m.a;
+}
+
+/* `PatFacts.arms_seen`: each derivation saves, zeroes and restores it
+ * (`pf_derive`), and every ask ORs into it. A forced ask that fails mid
+ * derivation leaves the partial value; the per-ask frame's mark is the
+ * ask's entry value (r163 R-6, R-7). No Job, no record. */
+static PcrecMark farms_mark(Ctx *cx)
+{
+    return (PcrecMark){ cx->job ? cx->job->pf.arms_seen : 0, 0 };
+}
+
+static void farms_unwind(Ctx *cx, PcrecMark m)
+{
+    if (cx->job) cx->job->pf.arms_seen = (unsigned)m.a;
+}
+
+/* The open SUB-PARSES (`Ctx.psave`, newest first): each record above the
+ * mark is restored and popped, newest first, so the parse context is the
+ * one outside the outermost sub-parse the jump skipped (r163 R-2: a forced
+ * `end_mark` derivation re-enters the parser through `pcrec_eol_tail`). */
+static PcrecMark parse_mark(Ctx *cx)
+{
+    return (PcrecMark){ (uintptr_t)cx->psave, 0 };
+}
+
+static void parse_unwind(Ctx *cx, PcrecMark m)
+{
+    while (cx->psave && cx->psave != (const ParseSave *)m.a) {
+        pcrec_parse_ctx_restore(cx, cx->psave);
+        cx->psave = cx->psave->outer;
+    }
 }
 
 #ifdef PCREC_CAND_TRACE
@@ -150,24 +237,30 @@ static const UnwindRow unwind_rows[PCREC_UNWIND_N] = {
     [PCREC_UNWIND_OPT]         = { "opt",          ALL_KINDS, opt_mark,    opt_unwind },
     [PCREC_UNWIND_BUILD_SITE]  = { "build-site",   ALL_KINDS, site_mark,   site_unwind },
     [PCREC_UNWIND_FACTS_QUIET] = { "facts-quiet",  ALL_KINDS, fquiet_mark, fquiet_unwind },
+    [PCREC_UNWIND_FACTS_ARMS]  = { "facts-arms",   ALL_KINDS, farms_mark,  farms_unwind },
+    [PCREC_UNWIND_PARSE]       = { "parse-context", ALL_KINDS, parse_mark, parse_unwind },
 #ifdef PCREC_CAND_TRACE
     [PCREC_UNWIND_CAND]        = { "cand-eval",    ALL_KINDS, cand_mark,   cand_unwind },
     [PCREC_UNWIND_COMP_READING] = { "comp-reading", ALL_KINDS, comp_mark,  comp_unwind },
 #endif
 };
 
-/* Pushes frame `f` with the mark of every row that applies to `kind`. A
- * FAIL frame receives through `cx->jb` (`pcrec_ctx_fail` jumps there and
- * reads no frame), so one armed on another buffer would receive nothing:
- * refused through the outer frame, or an abort when there is none (no
- * channel is armed yet; `reg_fail`'s detached-arena rule). */
+/* THE RECEIVE TABLE (r160 U1, r163 R-7): what a frame of each kind does with
+ * each exit a raise carries. RECEIVE lands there; PASS lets the raise walk
+ * on to the frame below (the landing that receives discards it); REFUSE is
+ * an internal error. A failure inside an optional build passes its DECLINE
+ * frame to the FAIL frame below (K60's class stays out); a decline never
+ * crosses a FAIL frame (an optional build arms its own frame innermost). */
+typedef enum { FR_UNSTATED, FR_RECEIVE, FR_PASS, FR_REFUSE } FrameAct;
+static const FrameAct frame_receives[PCREC_EXIT_N][PCREC_FRAME_KINDS] = {
+    [PCREC_EXIT_FAIL]    = { [PCREC_FRAME_FAIL] = FR_RECEIVE, [PCREC_FRAME_DECLINE] = FR_PASS },
+    [PCREC_EXIT_DECLINE] = { [PCREC_FRAME_FAIL] = FR_REFUSE,  [PCREC_FRAME_DECLINE] = FR_RECEIVE },
+};
+
+/* Pushes frame `f` with the mark of every row that applies to `kind`. Any
+ * kind may be armed on any `jmp_buf`: the raise reads the frame's own. */
 void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind)
 {
-    if (kind == PCREC_FRAME_FAIL && jb != &cx->jb) {
-        if (!cx->frame) abort();
-        pcrec_ctx_fail(cx, 0, "internal error: a FAIL recovery frame armed on a "
-                       "jmp_buf other than the compile's (Ctx.jb)");
-    }
     f->jb = jb;
     f->kind = kind;
     f->outer = cx->frame;
@@ -178,9 +271,9 @@ void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind)
 }
 
 /* The ONE landing: every row that applies to `f`'s kind back to its mark,
- * and `f` innermost again. A frame above `f` that the jump skipped (its build
- * was unwound past its pop) is discarded here, so no stale frame survives a
- * landing. */
+ * and `f` innermost again. A frame above `f` that the jump skipped (its
+ * window was unwound past its pop) is discarded here, so no stale frame
+ * survives a landing. */
 void pcrec_frame_land(Ctx *cx, PcrecFrame *f)
 {
     for (int r = PCREC_UNWIND_N - 1; r >= 0; r--)
@@ -196,11 +289,31 @@ void pcrec_frame_pop(Ctx *cx, PcrecFrame *f)
     cx->frame = f->outer;
 }
 
+/* THE ONE JUMP: from the innermost frame outward, the first frame whose
+ * kind RECEIVES `e` (the receive table). A failure no frame receives goes
+ * to `Ctx.jb` (no frame armed: a doorway's one-shot Ctx, FRAME-DOORWAYS). A
+ * decline no frame receives (none armed, or a FAIL frame innermost) is an
+ * internal error, raised as a failure. */
+void pcrec_frame_raise(Ctx *cx, PcrecExit e)
+{
+    for (PcrecFrame *f = cx->frame; f; f = f->outer) {
+        switch (frame_receives[e][f->kind]) {
+        case FR_RECEIVE:
+            longjmp(*f->jb, 1);
+        case FR_PASS:
+            continue;
+        case FR_UNSTATED:
+        case FR_REFUSE:
+            break;
+        }
+        break;
+    }
+    if (e == PCREC_EXIT_FAIL) longjmp(cx->jb, 1);
+    pcrec_ctx_fail(cx, 0, "internal error: an optional construction "
+                   "declined with no decline frame armed");
+}
+
 void pcrec_frame_decline(Ctx *cx)
 {
-    PcrecFrame *f = cx->frame;
-    if (!f || f->kind != PCREC_FRAME_DECLINE)
-        pcrec_ctx_fail(cx, 0, "internal error: an optional construction "
-                       "declined with no decline frame armed");
-    longjmp(*f->jb, 1);
+    pcrec_frame_raise(cx, PCREC_EXIT_DECLINE);
 }

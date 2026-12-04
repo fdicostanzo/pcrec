@@ -3059,8 +3059,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
  * of the body crosses the jump (coding.md §1.4). The frame (src/core/frame.c)
  * is armed with the marks of every per-attempt registry; a decline of this
  * machine (`dfa_decline`, any cap, mid-closure or not) jumps here, the ONE
- * landing unwinds the registries to the marks, the frame is popped and the
- * machine is marked overflowed (the one writer of `d->overflowed = true`).
+ * landing unwinds the registries to the marks (the arena's top included:
+ * every byte the build allocated is released), the frame is popped and the
+ * machine is marked overflowed (the one writer of `d->overflowed = true`)
+ * with its state view emptied.
  * Only declines land here: a refusal or an allocation failure inside the
  * build unwinds to the compile's FAIL frame (K60's class stays out), whose
  * landing discards this frame. Nothing the jump skips owns heap: `d->st` and
@@ -3083,6 +3085,14 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         pcrec_frame_land(cx, &f);
         pcrec_frame_pop(cx, &f);
         d->overflowed = true;
+        /* [r163 R-3] THE VIEW IS EMPTIED: the landing released every array
+         * the interned states pointed at (`up`, `tr`, the lists), so no state
+         * count or start id may still advertise them. A reader that tests
+         * `d->n` instead of `overflowed` sees an empty machine, never a
+         * released one. */
+        d->n = 0;
+        d->s0 = -1;
+        for (int i = 0; i < PCREC_MAX_CTX_ATOMS; i++) d->s1u[i] = d->s1g[i] = -1;
         return;
     }
     build_dfa_body(cx, nfa, d, prune, reverse, maxstates, maxcells, root, true);

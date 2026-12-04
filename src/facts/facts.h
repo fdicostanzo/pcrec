@@ -594,15 +594,6 @@ typedef struct {
      * derivation's own `arms` becomes, so a derived fact inherits the token
      * along its DEPENDS-ON edges. */
     unsigned  arms_seen;
-    /* `--emit-facts`' FORCE LOOP (design §11.4, ruled Q10): true while it
-     * asks the facts no pass asked, after the artifact is complete, and
-     * `force_next` is the row it is on. `compile_driver`'s recovery point
-     * tests `forcing` FIRST: a forced ask that fails marks that one fact
-     * `absent` and the loop resumes at the next row, so the listing never
-     * refuses a compile that succeeded. Both live here, in the heap `Job`,
-     * because they cross that `longjmp`. */
-    bool      forcing;
-    int       force_next;
 } PatFacts;
 
 /* ---- the seals -------------------------------------------------------- */
@@ -698,11 +689,10 @@ PfNever         pcrec_fact_never_matches(Ctx *cx);
  * and derivation, never a recomputation beside it — marking them `used no`.
  * `compile_driver` calls it only AFTER the artifact and every stamp exist,
  * so a forced ask cannot move the artifact, and never past a seal the route
- * did not write. `pcrec_facts_force_failed` is the recovery point's one arm
- * for a forced ask that `longjmp`ed: that fact becomes `absent`
- * (`decline:force-failed`) and the loop moves on. */
+ * did not write. Each ask runs in its own FAIL recovery frame (r163 R-7): a
+ * forced ask that fails becomes that one fact's `absent`
+ * (`decline:force-failed`) row and the loop moves on. */
 void pcrec_facts_force_all(Ctx *cx);
-void pcrec_facts_force_failed(Ctx *cx);
 
 /* ---- the renderers (design §11.3 item 4, §11.5; ruled Q9) -------------
  *

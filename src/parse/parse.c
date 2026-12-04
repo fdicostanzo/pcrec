@@ -2336,6 +2336,43 @@ void pcrec_parse_mods_init(Ctx *cx)
         pcrec_ctx_fail(cx, 0, "--ucp requires module 'ucp'");
 }
 
+/* [CHECKERS] r163 R-2 THE SUB-PARSE SWAP, one spelling for `\Z`'s definition
+ * (src/parse/definitions.c) and an `.rxt` definition (rxt_compose.c): the
+ * saved context is an arena record on `Ctx.psave`, so a jump that skips
+ * `pcrec_parse_sub_leave` is undone by the recovery frame's `parse-context`
+ * row (src/core/frame.c) and nothing points into a dead stack frame (the
+ * sub-parse's options live in the record). */
+void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags)
+{
+    ParseSave *s = pcrec_arena_alloc(&cx->arena, sizeof *s);
+    *s = (ParseSave){
+        .outer = cx->psave, .pat = cx->pat, .patlen = cx->patlen, .pos = cx->pos,
+        .optrun_end = cx->optrun_end, .depth = cx->depth, .lb_open = cx->lb_open,
+        .in_quote = cx->in_quote, .ncap = cx->ncap,
+        .enabled_features = cx->enabled_features, .mods = cx->mods, .opt = cx->opt,
+        .named_groups = cx->named_groups, .n_named_groups = cx->n_named_groups,
+        .pending_refs = cx->pending_refs, .n_pending_refs = cx->n_pending_refs,
+        .code_def = cx->code_def, .subopt = *cx->opt,
+    };
+    s->subopt.flags = flags;
+    cx->psave = s;
+    cx->pat = pat;
+    cx->patlen = strlen(pat);
+    cx->pos = 0;
+    cx->depth = 0;
+    cx->in_quote = false;
+    cx->opt = &s->subopt;
+}
+
+void pcrec_parse_sub_leave(Ctx *cx)
+{
+    ParseSave *s = cx->psave;
+    if (!s)
+        pcrec_ctx_fail(cx, 0, "internal error: a sub-parse left with none open");
+    pcrec_parse_ctx_restore(cx, s);
+    cx->psave = s->outer;
+}
+
 /* The group-body entry point: p_alt_info directly, with no trailing-garbage
  * check (the caller owns finding and consuming the closing delimiter). */
 Ast *pcrec_parse_body(Ctx *cx, AltInfo *info)
