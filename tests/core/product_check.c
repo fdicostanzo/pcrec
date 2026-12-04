@@ -1273,25 +1273,30 @@ static void run_case(Ctx *cx, Ast *root)
                 }
             /* [CHECKERS] U2e the decline rows (dfa.c `decline_rows[]`)
              * against checkers.md 3.10's site list, stated HERE by hand:
-             * every seed/landing/cover-entry site reads `primed`, LOCATE's
-             * rev-end reads `resolves`, the cover's accept reads
-             * `dist_accepts`; each against the fact's INDEPENDENT reading
-             * above (`differ`, the AST's upcoming side, `hits`), so a `p`
-             * row is not compared where `primed` has no evidence */
+             * every seed/landing/cover-entry site reads `primed`, the
+             * cover's accept reads `dist_accepts`; U2e-2 R5 (checkers.md
+             * (g)(1), (a)): a row is a fact SET, LOCATE's rev-end reads
+             * `primed` OR `resolves`, the landmark's build gate `primed`.
+             * Each against the fact's INDEPENDENT reading above (`differ`,
+             * the AST's upcoming side, `hits`), so a set holding `p` is not
+             * compared where `primed` has no evidence */
             {
-                static const struct { PcrecDeclineSite s; char fact; } want[] = {
-                    { PCREC_DSITE_RESEED, 'p' },      { PCREC_DSITE_WINDOW_RESEED, 'p' },
-                    { PCREC_DSITE_PINNED, 'p' },      { PCREC_DSITE_LANDING, 'p' },
-                    { PCREC_DSITE_SCAN_HEAD, 'p' },   { PCREC_DSITE_REV_END, 'r' },
-                    { PCREC_DSITE_COVER_ENTRY, 'p' }, { PCREC_DSITE_COVER_ACCEPT, 'd' },
+                static const struct { PcrecDeclineSite s; const char *facts; } want[] = {
+                    { PCREC_DSITE_RESEED, "p" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
+                    { PCREC_DSITE_PINNED, "p" },      { PCREC_DSITE_LANDING, "p" },
+                    { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "pr" },
+                    { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "d" },
+                    { PCREC_DSITE_LANDMARK, "p" },
                 };
                 _Static_assert(sizeof want / sizeof want[0] == PCREC_DSITE_N,
                                "one expectation per declared decline site");
                 const bool pr_seen = !(f != F_REVERSE && from_off);
                 for (size_t w = 0; w < sizeof want / sizeof want[0]; w++) {
-                    if (want[w].fact == 'p' && !pr_seen) continue;
-                    const bool exp = want[w].fact == 'p' ? differ[f]
-                                   : want[w].fact == 'r' ? upc : hits[f] != 0;
+                    const char *fs = want[w].facts;
+                    if (strchr(fs, 'p') && !pr_seen) continue;
+                    const bool exp = (strchr(fs, 'p') && differ[f]) ||
+                                     (strchr(fs, 'r') && upc) ||
+                                     (strchr(fs, 'd') && hits[f] != 0);
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {
                         if (ok) snprintf(why, sizeof why, "%s: decline site %s "
                                          "reads the wrong fact", fname[f],

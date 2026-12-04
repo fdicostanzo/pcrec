@@ -3898,29 +3898,40 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
  * seed is wrong); `resolves`: the reverse machine owes a RESOLVE phase
  * below `search_from`; `dist_accepts`: an accept's position is not the
  * match end. A new site is a row; no site tests a fact by hand. */
-typedef enum { DFACT_PRIMED, DFACT_RESOLVES, DFACT_DIST_ACCEPTS } DfaFactId;
+/* [CHECKERS] U2e-2 R5 (checkers.md (g)(1)): a row's hazard is a SET of
+ * facts (a bit mask over the record's members; a single-fact row is a
+ * singleton, its text and answers unchanged); the site declines when any
+ * member holds. `dfact_rows[]` is each bit's member, asked in bit order. */
+enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
+       DFACT_DIST_ACCEPTS = 1u << 2 };
+static bool (*const dfact_rows[])(const Dfa *) = {
+    pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts,
+};
 static const struct {
     const char *name;
-    DfaFactId   fact;
+    unsigned    facts;   /* DFACT_* bits */
 } decline_rows[PCREC_DSITE_N] = {
     [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED },
     [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED },
     [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED },
     [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED },
     [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED },
-    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES },
+    /* (g)(1): no RESOLVE phase below `search_from` (`resolves`), and a
+     * one-byte seed at `n`/`n - 1` (`revend_seed_state`), wrong on a primed
+     * `rdfa` (a lookahead-only product, `z(?=ab)`) */
+    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED | DFACT_RESOLVES },
     [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED },
     [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS },
+    /* (a) [r167 D9, r168 B3]: the landmark verify on a primed `adfa` would
+     * prime from every seed (O(seeds x before)); declined at the BUILD gate */
+    [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED },
 };
 
 bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)
 {
-    switch (decline_rows[site].fact) {
-    case DFACT_PRIMED:       return pcrec_dfa_primed(d);
-    case DFACT_RESOLVES:     return pcrec_dfa_resolves(d);
-    case DFACT_DIST_ACCEPTS: return pcrec_dfa_dist_accepts(d);
-    }
-    return true;
+    for (unsigned b = 0; b < sizeof dfact_rows / sizeof dfact_rows[0]; b++)
+        if ((decline_rows[site].facts >> b & 1u) && dfact_rows[b](d)) return true;
+    return false;
 }
 
 const char *pcrec_dfa_site_name(PcrecDeclineSite site)

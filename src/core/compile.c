@@ -448,13 +448,19 @@ static void build_notempty_dfa(Ctx *cx)
 
 /* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` and
  * passed through the scan-edge pass, exactly as the driver builds today's
- * (`forward` says which walk it is). Returns false where it overflowed: the
+ * (`forward` says which walk it is). Returns false where it overflowed, or
+ * where `nfa` erases a bit `accepted` lacks (U2e-2 R5, untouched then): the
  * caller then keeps today's machines (§R.5, a decline, never a refusal). An
  * optional overflow writes no overflow RECORD (`build_anchored_dfa`'s rule
  * 3): only this machine overflowed, not the DFA engine. */
 static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
-                             Dfa *d, int root, bool forward)
+                             Dfa *d, int root, bool forward, unsigned accepted)
 {
+    /* [CHECKERS] U2e-2 R5 (checkers.md (g)(2), r167 D2 RULED): the ONE home
+     * of "this optional build is LESS EXACT than what it replaces": an
+     * erasure (`Nfa.erased` bits) its caller does not already accept
+     * declines, TESTED FIRST (never built and thrown away) */
+    if (nfa->erased & ~accepted) return false;
     pcrec_build_min_dfa(cx, site, nfa, d, root);
     if (d->overflowed) return false;
     pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
@@ -488,13 +494,14 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     pcrec_nfa_wrap_unanchored(cx, &job->xnfa, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
+    /* each accepts the erasure of the machine it would replace */
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
-                          job->xnfa.start, true)) goto out;
+                          job->xnfa.start, true, job->nfa.erased)) goto out;
     if (!revend_build_one(cx, &pcrec_bs_revend_reverse, &job->xrnfa, &job->xrdfa,
-                          job->xrnfa.start, false)) goto out;
+                          job->xrnfa.start, false, job->rnfa.erased)) goto out;
     if (job->anchored_ok &&
         !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
-                          job->xnfa.anch_start, true)) goto out;
+                          job->xnfa.anch_start, true, job->nfa.erased)) goto out;
     job->revend_fit = true;
     job->revend_tie = false;
     for (int s = 0; s < job->xrdfa.n && !job->revend_tie; s++)
@@ -548,9 +555,10 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
     pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
                     &pcrec_nfa_lower_erase);
-    if (job->lmnfa.erased == 0 &&
-        revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
-                         job->lmnfa.start, false))
+    /* the landmark decides an answer and replaces no erased machine: it
+     * accepts no erasure (0) */
+    if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
+                         job->lmnfa.start, false, 0))
         job->lm_built = true;
     cx->subset_elems = subset_before;
 }

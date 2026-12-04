@@ -490,6 +490,47 @@ done <<'ATTEMPT_ROWS'
 \Gab
 ATTEMPT_ROWS
 [ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical with and without the lever (R2)"
+# [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
+# the artifact under both test-only levers (`--harness=product
+# --harness=product-emit`, the product route open before (f)): a row's
+# FORBIDDEN form must not be the artifact's LOCATE (`RX_DFA_SCAN`), and the
+# marked build's swap (`revend_dist`, the tagged form's local) must be absent
+# where `want` is 0. Rows: `landmark` (a primed adfa, the build gate);
+# rev-end's `primed` member (a lookahead-only product); the marked build's
+# erasure conjunct (`ab(?=cd)[cd\n]+$`, unreachable while (1) holds: the
+# COMPOSED plant's witness, S3999). Controls: an unprimed landmark-walk
+# artifact keeps its row, and a DEFAULT erased `tagged` artifact keeps its
+# swap (the conjunct accepts the erasure it replaces). Each forbidden row is
+# reached on the tree before R5 (u2e2b1 report).
+dsets=0
+while read -r dlever dpat dnot dwant; do
+    [ -n "$dpat" ] || continue
+    dd="$WORKDIR/dset$dsets"; mkdir -p "$dd"
+    dl=""; [ "$dlever" = lever ] && dl="--harness=product --harness=product-emit"
+    # shellcheck disable=SC2086
+    if ! "$HARN" $dl --features lookaround,assertions,classes -p rx -o "$dd/g.c" \
+            --pattern "$dpat" 2>"$dd/err"; then
+        bad "decline set: $dpat did not compile: $(head -1 "$dd/err")"; continue
+    fi
+    dscan="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$dd/g.h" "$dd/g.c" | head -1)"
+    ddist="$(grep -c revend_dist "$dd/g.c")"
+    case "$dnot" in (=*) dok=$([ "$dscan" = "${dnot#=}" ] && echo 1) ;;
+                    (*)  dok=$([ "$dscan" != "$dnot" ] && echo 1) ;; esac
+    if [ -n "$dok" ] && { [ "$dwant" = any ] || { [ "$dwant" = 0 ] && [ "$ddist" -eq 0 ]; } ||
+                          { [ "$dwant" = some ] && [ "$ddist" -gt 0 ]; }; }; then
+        dsets=$((dsets + 1))
+    else
+        bad "decline set: $dpat ($dlever) LOCATE '$dscan' (rule '$dnot'), revend_dist $ddist (want $dwant)"
+    fi
+done <<'DSET_ROWS'
+lever [a-z]+@(?<=ab@)x$ landmark-walk any
+lever x(?=a\n)a$ rev-end any
+lever ab(?=cd)[cd\n]+$ - 0
+lever x(?=ab)[ab\n]+$ - 0
+lever [a-z]+@(?=x\n)x$ =landmark-walk any
+default (?<=ab)c\s*$ =rev-end some
+DSET_ROWS
+[ "$dsets" -eq 6 ] && ok "decline sets: 4 product rows decline their form under the levers, 2 controls keep theirs (R5)"
 # ... and WITHOUT the lever the row never applies (it is test-only): the same
 # admitted body compiles with the fallback's reason
 ld="$WORKDIR/lever-off"; mkdir -p "$ld"

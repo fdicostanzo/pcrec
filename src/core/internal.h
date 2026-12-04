@@ -8886,6 +8886,8 @@ typedef enum {
     PCREC_DSITE_REV_END,       /* LOCATE `rev-end`: a walk with no RESOLVE phase */
     PCREC_DSITE_COVER_ENTRY,   /* LOCATE `cover` C6: one entry row from `s1u[]` */
     PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
+    PCREC_DSITE_LANDMARK,      /* [CHECKERS] U2e-2 R5: the landmark verify (adfa),
+                                  at its BUILD gate (`pcrec_lmwalk_admits`) */
     PCREC_DSITE_N
 } PcrecDeclineSite;
 /* True when the site's form must not run on `d`: the machine has the
