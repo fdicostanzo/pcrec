@@ -193,8 +193,9 @@ PRODUCT_CHECK_NOTE=65
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
 # and RESOLVE states apart: the phase compare's only net (S3934). Its own
-# pins (no count, decline or read rows: 704 - 15 = 689 PASS).
-PRODUCT_CHECK_COLLIDE_PASS=689
+# pins (no count, decline or read rows: 704 - 15 = 689 PASS; +1 r163's
+# one-state-cap line, which the collide pass also prints (u2efix): 690).
+PRODUCT_CHECK_COLLIDE_PASS=690
 PRODUCT_CHECK_COLLIDE_NOTE=65
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
