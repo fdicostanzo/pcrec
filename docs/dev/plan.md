@@ -1167,6 +1167,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
+  filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
+  status (2026-12-04): moved from Boonies on the owner's shared-root ruling: labels become a pcrec-proper feature the predicate front end lowers onto, not a predicate-only piece; nothing designed
+  next: design when the predicate front end's labels are designed (one feature, built in pcrec proper first); a label is not a capture, and becomes one only where the engine needs it (e.g. too complex for the DFA)
+  refs: [REGEX-BOOL-OPS]; [COND-FAMILY]; D26 floor addendum; [SPAN-HELPERS]
+  2026-12-04 (owner, shared-root, RULING): "if a piece of predicate cannot be converted into a feature of pcrec patterns that we stop and discuss. for instance, in predicate we have pure labels that are not captures ... there is no idea of a label in pcrec. the provisional syntax is (?<:x>...). rather than deny that, we should move that feature into pcrec proper. there are other cases no doubt"
 - [GROUP0] STATE:not-started — `(?<0>...)`: a group whose span IS the reported match (pcrec extension; PCRE2 has none)
   filed: 2026-12-04 owner: "do set up plan items to cover it (the group 0, the named group, other?) which we can look at at some later point"; the idea is his of 2026-11-08 ("a named group that becomes the match"; "Perhaps we just state group 0")
   status (2026-12-04): unscheduled, nothing built; the placement rule is RULED (D193); the find-all resume and four smaller points are open
@@ -2552,11 +2558,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a corpus or bench pattern with a nested lookbehind whose guard reaches past the widest single lookbehind
   refs: docs/dev/reviews/2026-11-20-r65-l3feat.md I; src/facts/facts_derive.h `ReqWalkParams.lb_bytes`
   `lb_bytes` follows PCRE2's max_lookbehind (a max over nesting) while the walk's guard sums, so `(?<=(?<=x)a)b` (true run `xab` at -2) is declined; the design's §5.5 says why the cap exists before it moves.
-- [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
-  filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
-  status (2026-12-01): BOONIES. Manager's judgment: little value today: a caller-reported labelled span IS a capture (named captures exist); the no-capture readers (callout/span-helper names, WHY text, facts listing) are naming-only, none measured; pcrec-only syntax (PCRE2 has none)
-  trigger: the first pcrec-proper reader that needs a name without a capture slot (a region-naming span helper; a no-captures mode reporting labelled spans)
-  refs: [REGEX-BOOL-OPS]; [COND-FAMILY]; D26 floor addendum; [SPAN-HELPERS]
 - [REGEX-BOOL-OPS] STATE:not-started — `&` (intersection) and `~` (complement) as pcrec-proper regex syntax, outside any predicate program
   filed: 2026-12-01 owner via the predicate manager (P-73): "Pcrec proper could add & or even ~ but it would not be specifically part of predicate"
   status (2026-12-01): BOONIES, an idea; nothing asked. The mechanism exists once [CHECKERS] U7 (`A_BOOL`) lands; the open part is the syntax (no PCRE2 spelling) and the label-only group `(?<:x>...)` the predicate manager may route here
