@@ -1610,14 +1610,25 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
     # `new` is `gone` mirrored ([RUN-POS-SET] stage 2p, lane altbuild): each
     # row is in the working dump once and not in REF's.
     if new:
-        key = lambda x: (flag, x.split("\t")[0])
+        # [CHECKERS] U2e a new row on a surface that lists its key on several
+        # rows is named `KEY@SECOND-FIELD`, as a declared row is below
+        # (`--list-axes:ctx-node@2`, the `product` row). The second field is
+        # an ORDER, which the rows after the new one shift into, so for such a
+        # key the REF side is judged by the LINE (the new row's text is not in
+        # REF's dump), a plain key by the key as before.
+        def is_new(x, g):
+            f = x.split("\t")
+            return g[1] == f[0] or (len(f) > 1 and g[1] == f[0] + "@" + f[1])
         for g in sorted(k for k in new if k[0] == flag):
-            nhead = sum(1 for x in lb if key(x) == g)
-            if nhead != 1:
-                problems.append("%s: declared new row %s is listed %d times in the HEAD dump (one expected)" % (g + (nhead,)))
-            if any(key(x) == g for x in la):
+            hits = [x for x in lb if is_new(x, g)]
+            if len(hits) != 1:
+                problems.append("%s: declared new row %s is listed %d times in the HEAD dump (one expected)" % (g + (len(hits),)))
+            if "@" in g[1]:
+                if any(x in la for x in hits):
+                    problems.append("%s: declared new row %s is already in the REF dump" % g)
+            elif any(is_new(x, g) for x in la):
                 problems.append("%s: declared new row %s is already in the REF dump" % g)
-        lb = [x for x in lb if key(x) not in new]
+        lb = [x for x in lb if not any(is_new(x, g) for g in new if g[0] == flag)]
     if len(la) != len(lb):
         return problems + ["%s: line count %d -> %d" % (flag, len(la), len(lb))]
     for x, y in zip(la, lb):

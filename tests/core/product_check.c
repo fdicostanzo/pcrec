@@ -364,7 +364,8 @@ enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
  * the rows are restored before the compile reads them again). */
 static const PcrecLookRow chk_row = {
     "product-test", 0, "test-local (tests/core/product_check.c)", NULL,
-    LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS
+    LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS,
+    NULL
 };
 
 typedef struct { Ast *a; const PcrecLookRow *row; } Saved;

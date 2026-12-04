@@ -1553,6 +1553,8 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
         /* [FIND-MINW] the minimum-width stop's inverse lever */
         else if (!strcmp(a, "--harness=no-min-width")) st->harness.no_min_width = 1;
         else if (!strcmp(a, "--harness=mfind")) st->harness.mfind = 1;
+        /* [CHECKERS] U2e the lookaround table's `product` row (its lever) */
+        else if (!strcmp(a, "--harness=product")) st->harness.product = 1;
         /* [MEMFN] R-45: the kit's valued lever, the span forms' inline head.
            N is parsed here as strictly as mf_lever parses it (plain decimal
            digits, no sign or space; review r35 F23), its top the kit's own

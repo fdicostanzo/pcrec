@@ -1500,11 +1500,11 @@ static void cstart_check_omission(Ctx *cx, Nfa *nfa, const unsigned char *scls)
  * says the pattern can start mid-character, or checks that omitting it is
  * sound otherwise. nfa->start moves to the new wrapper; nfa->anch_start
  * deliberately does not (prefix_k.c needs the pattern's own original start). */
-void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate)
+void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
 {
-    /* [CHECKERS] U2e the gate is the caller's input: NONE reads no
+    /* [CHECKERS] U2e the gate (`wgate`) is the caller's input: NONE reads no
      * encoding, so no gate is built and no omission is checked */
-    const PcrecEnc *e = gate == PCREC_WRAP_GATE_NONE
+    const PcrecEnc *e = wgate == PCREC_WRAP_GATE_NONE
                         ? NULL : pcrec_enc_by_id(cx->opt->encoding);
     NB b = { cx, nfa, false, 0, false, NULL, 0, nfa->lower.island };
     int sp = nst(&b, N_SPLIT);

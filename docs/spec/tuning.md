@@ -745,14 +745,15 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 <a id="s2-32"></a>
 ### 2.32 `-fno-ctx-node` — `PCREC_NO_CTX_NODE` (bit 35)
 
-<a id="s2-32-p1"></a>[2.32¶1] **Denies** the CONTEXT NODE for a one-character lookaround, axis `ctx-node`. The lowering is a first-match table of two rows, read live off `src/parse/ctxnode.c`'s `pcrec_look_rows` by `--list-axes` (design `docs/design/ucp_design.md` §0.1, §2.2):
+<a id="s2-32-p1"></a>[2.32¶1] **Denies** the CONTEXT NODE for a one-character lookaround, axis `ctx-node`. The lowering is a first-match table of three rows, read live off `src/parse/ctxnode.c`'s `pcrec_look_rows` by `--list-axes` (design `docs/design/ucp_design.md` §0.1, §2.2):
 
 | # | row | deny | applies | action |
 |---|---|---|---|---|
 | 1 | `ctx-node` | `-fno-ctx-node` | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
-| 2 | `lookaround` | — | always | the lookaround's VM sub-match |
+| 2 | `product` | — (test-only lever `--harness=product`, the internal `pcrec-harness` driver only) | the lever is on, and the body is capture-free, assertion-free, cut-free and reference-free with every repeat bounded | the lookaround hosted as a checker product on the DFA (`docs/design/checkers.md`); its DFA route is declined today (the emitter is not built), so a compile under the lever selects the VM, its artifact differing from the default's only in `<PREFIX>_ENGINE_WHY` |
+| 3 | `lookaround` | — | always | the lookaround's VM sub-match |
 
-<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes row 2. Default: on.
+<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes the `lookaround` row. Without the lever, row 2 never applies and the table answers as the two rows around it. Default: on.
 
 <a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. A pattern whose only DFA-excluding construct is such a lookaround compiles to the DFA with the node and to the VM under the denial; `--engine=dfa` with the denial refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround`). The bit is masked: an artifact built under the flag reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` (`"vm"` under the denial, `"dfa"` without) is the observable consequence. No stamp of its own.
 

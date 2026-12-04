@@ -1852,6 +1852,11 @@ while IFS= read -r walk_arm; do
 done <<< "$walk_arm_names"
 INTERNAL_ARMS+=("--harness=no-min-width")
 INTERNAL_ARMS+=("--harness=mfind")
+# [CHECKERS] U2e the lookaround table's `product` row: a lever compile hosts
+# an admitted lookaround body as a checker product; its DFA route declines
+# (the emitter is U2e-2's), so the answers come from the VM and must equal
+# the default's.
+INTERNAL_ARMS+=("--harness=product")
 # [MEMFN] lane mfind: `--harness=mfind` gives the offset-skip function's
 # one-byte scan the kit's inline one-member finder (an unpicked measuring
 # instrument, D197; the SWAR word at SIMD-off); its answers must equal the default's.

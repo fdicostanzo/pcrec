@@ -59,7 +59,14 @@
 # `RX_NCAPS` group pair. Both are what this module needs, unchanged.
 #
 # Usage: bash tests/lookaround/run_lookaround_diff.sh
-# Env: PCREC, CC, GENCFLAGS, KEEP=1
+# Env: PCREC, CC, GENCFLAGS, KEEP=1, LOOK_FLAGS
+#
+# LOOK_FLAGS ([CHECKERS] U2e; checkers.md 6.3, r126 A10): extra compiler flags
+# appended to EVERY compile this script runs except vlb_accept.py's (its own
+# driver), e.g. LOOK_FLAGS=--harness=product with PCREC=build/pcrec-harness
+# (build/pcrec rejects `--harness=`). Under the U2e lever this checks the
+# lever route's declines and the VM's answers; it becomes the product
+# machine's answer gate only with U2e-2's emitter.
 #
 # SKIPS LOUDLY when libpcre2 is absent (PC-3's pattern), never silently.
 
@@ -69,6 +76,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: exports PCREC_PCRE2_PATH for the python ctypes oracle this script invokes
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+LOOK_FLAGS="${LOOK_FLAGS:-}"
 . "${ROOT_DIR}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
 KEEP="${KEEP:-0}"
@@ -140,7 +148,7 @@ run_arm() {
     local d="$WORKDIR/arm$RANDOM$RANDOM"
     mkdir -p "$d"
     # shellcheck disable=SC2086
-    if ! pcrec_run "$PCREC" --features "$FEATS" -p rx $extra -o "$d/gen.c" --pattern "$pat" \
+    if ! pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx $extra -o "$d/gen.c" --pattern "$pat" \
             2>"$d/err"; then
         echo "COMPILE-FAIL"; sed 's/^/    /' "$d/err" >&2; return 1
     fi
@@ -397,7 +405,7 @@ fi
 VLB_POP_EXPECT="vlb_cells: byte=373 utf8=233 utf8-clip=48 utf8-invalid=7"
 # The call-to-a-bounded-group cells need `recursion` beside the module set.
 FEATS="$FEATS,recursion"
-export PCREC CC GENCFLAGS TIMEOUT_BIN ORACLE BATCH FEATS
+export PCREC LOOK_FLAGS CC GENCFLAGS TIMEOUT_BIN ORACLE BATCH FEATS
 export VLB_SUBJ="$WORKDIR/vlbsubj" VLB_WORK="$WORKDIR/vlbwork"
 mkdir -p "$VLB_WORK"
 if ! python3 "$SCRIPT_DIR/vlb_cells.py" "$WORKDIR/vlb_pats" "$VLB_SUBJ" \
@@ -490,7 +498,7 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
     read -r g4pat g4n g4want <<< "$spec"
     head -c "$g4n" /dev/zero | tr '\0' a > "$WORKDIR/g4subj"
     g4d="$WORKDIR/g4$RANDOM"; mkdir -p "$g4d"
-    if ! pcrec_run "$PCREC" --features "$FEATS" -p rx -o "$g4d/gen.c" --pattern "$g4pat" 2>/dev/null \
+    if ! pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx -o "$g4d/gen.c" --pattern "$g4pat" 2>/dev/null \
        || ! $CC $GENCFLAGS -I"$g4d" -o "$g4d/t" "$BATCH" "$g4d/gen.c" 2>/dev/null; then
         bad "§7 could not build $g4pat"; g4_bad=$((g4_bad + 1)); continue
     fi
@@ -551,7 +559,7 @@ fi
 # witness, which a scoping leak turns into a finite window.
 f8_bad=0
 for f8pat in '(a|bc)\1$' '(a|bc)(?<=\1)\1$'; do
-    f8="$(pcrec_run "$PCREC" --features "$FEATS" --emit-facts --pattern "$f8pat" 2>&1 | awk -F'\t' '$2 == "RX_END_WINDOW" { print $3 }')"
+    f8="$(pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" --emit-facts --pattern "$f8pat" 2>&1 | awk -F'\t' '$2 == "RX_END_WINDOW" { print $3 }')"
     if [ "$f8" != '"none"' ]; then
         bad "§8 facts: $f8pat has RX_END_WINDOW '$f8', not \"none\" (the reference width leaked out of the lookbehind rule)"
         f8_bad=$((f8_bad + 1))
@@ -585,7 +593,7 @@ g10="$(python3 -c 'print("()" + "".join("(\\%d\\%d)" % (i, i) for i in range(1, 
 g10d="$WORKDIR/g10"; mkdir -p "$g10d"
 if [ "${#g10}" -ne 21787 ]; then
     bad "§8 gate 10(a): the generated chain is ${#g10} bytes, not 21,787"
-elif ! pcrec_run --hostile "$PCREC" --features "$FEATS" -p rx --max-emit-bytes=100000000 \
+elif ! pcrec_run --hostile "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx --max-emit-bytes=100000000 \
         --max-emit-code-bytes=100000000 --warn-emit-bytes=0 -o "$g10d/gen.c" \
         --pattern "$g10" 2>"$g10d/err"; then
     bad "§8 gate 10(a): the k = 2000 doubling chain did not compile inside pcrec_run's hostile bound (wall, CPU, ${PCRECRUNMEM:-512m} RSS): $(head -1 "$g10d/err")"

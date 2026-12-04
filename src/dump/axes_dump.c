@@ -889,7 +889,10 @@ static void emit_predicate_axes(StrBuf *sb)
         PredAxis p = { "ctx-node", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
         for (int i = 0; i < pcrec_look_nrows; i++)
             emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
-                         pcrec_look_rows[i].deny, 0, "",
+                         pcrec_look_rows[i].deny, 0,
+                         /* [CHECKERS] U2e a test-only lever row lists its
+                          * lever spelling (the `product` row) */
+                         pcrec_look_rows[i].lever ? pcrec_look_rows[i].lever : "",
                          pcrec_look_rows[i].applies_desc);
     }
     /* [OPT-HYB-RESEED] hyb-reseed — §2.35, the VM hybrid's retry re-seed:

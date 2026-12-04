@@ -208,6 +208,12 @@ typedef struct {
      * mfind-w32 helpers) instead of fn-memchr, an unpicked measuring
      * instrument (D197). Off on every shipped compile. */
     unsigned mfind : 1;
+    /* [CHECKERS] U2e the thirteenth, `--harness=product`, the TEST-ONLY
+     * LEVER of the lookaround lowering table's `product` row (checkers.md
+     * §2.1, U2's "reached ONLY through a test-only lever"; the owner's
+     * flag-follows-caller-effect rule): the row admits only under it. Off on
+     * every shipped compile. */
+    unsigned product : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -5847,6 +5853,12 @@ typedef enum {
      * node at its own row reaches it (tests/core/product_check.c). */
     LOOK_DFA_CHECKER
 } PcrecLookDfaHost;
+/* [CHECKERS] U2e the `product` row's admission (checkers.md §6.1), the ONE
+ * home of "this body can be a checker" (ADMISSION-COPY): a capture-free,
+ * assertion-free, cut-free, reference-free body whose every repeat is
+ * bounded. The checker build ASSERTS the recorded row and keeps only a
+ * structural invariant over the NFA kinds. */
+bool pcrec_look_product_body_ok(const Ast *body);
 /* What runs the node on the VM. */
 typedef enum {
     LOOK_VM_CTX,        /* the A_CTX the row builds */
@@ -5885,6 +5897,10 @@ typedef struct PcrecLookRow {
     PcrecLookVmHost   vm_host;
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
+    /* [CHECKERS] U2e the row's TEST-ONLY lever spelling, listed by
+     * `--list-axes` beside the row (NULL: none, the row is live or denied by
+     * `deny`). A lever row admits only when its lever is on. */
+    const char       *lever;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;

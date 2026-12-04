@@ -263,7 +263,9 @@ static int resolve_count(const Dfa *d)
  * unbounded body builds and meets the state cap's ordinary diagnostic) or
  * captures (`x(?=(a)b)`, which §6.1 does not admit, passes: a capture
  * lowers to nothing here). The admission's one home is the `product`
- * row's `applies` (U2c), which the builder will assert. A first-match
+ * row's `applies` (`pcrec_look_product_body_ok`, U2e), and the builder
+ * ASSERTS THE RECORDED ROW (its DFA host is the checker) rather than
+ * re-deciding it; this table is the structural backstop only. A first-match
  * table over NKind, no `default:`, so a new kind is a -Wswitch decision. */
 static bool checker_kind_ok(NKind k)
 {
@@ -298,6 +300,13 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
      * would drop a new member silently */
     NfaLower lo = host->lower;
     lo.look = NFA_LOOK_ERASE;
+    /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
+     * row recorded on the node (a node reaches an `N_CHK` only through a row
+     * whose DFA host is the checker); assert it, never re-decide it */
+    if (pcrec_look_row_of(cx, c->look)->dfa_host != LOOK_DFA_CHECKER)
+        pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
+                       "lookaround whose lowering row does not host it "
+                       "(pattern offset %zu)", c->look->reg_at);
     pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
