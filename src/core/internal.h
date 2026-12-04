@@ -2747,6 +2747,12 @@ typedef struct PcrecPrime {
     int     *tr;       /* [row * ncls + class] the next row */
     int     *tup;      /* [row * ncons] the row's checker states */
     int      before;
+    /* [CHECKERS] r161 COMPLEXITY-3 the projection's walk table (dfa.c
+     * `near_table`, checkers.md §3.2 item 4): per NFA state `s`, the
+     * consumed-side slots whose `N_CHK` it reaches in fewer than `w_c`
+     * bytes, `near_slot[near_off[s] .. near_off[s + 1])`. Per Nfa, like the
+     * table. */
+    const int *near_off, *near_slot;
 } PcrecPrime;
 
 typedef struct {
@@ -3233,18 +3239,19 @@ typedef struct {
     int         niv;
 } PcrecCtxSet;
 
-/* [CHECKERS] U2c-3 a machine's DECLINE FACTS (checkers.md §3.10, rev 3's
- * record), each one derivation stored with the machine and read by the
- * reader whose hazard it names, never a stand-in:
- *   primed        the build has a CONSUMED-side checker: its start depends
- *                 on more than the byte before (the seed and reseed sites)
+/* [CHECKERS] U2c-3 a machine's DECLINE FACTS (checkers.md §3.10), each one
+ * derivation stored with the machine and read by the reader whose hazard it
+ * names, never a stand-in:
  *   resolves      the build has an UPCOMING-side checker: on the reverse
  *                 machine, a RESOLVE phase below `search_from` (rev-end)
  *   dist_accepts  some accept carries `adist != 0`: the match end is not the
  *                 accepting position (cover's walk depth)
+ * The third, `primed` (its start depends on more than the byte before: the
+ * seed and reseed sites), is the start-index column's and is read off it
+ * (`pcrec_dfa_primed`, r161: the machine fact, not the checker list's).
  * All false on every checker-free machine. */
 typedef struct {
-    bool primed, resolves, dist_accepts;
+    bool resolves, dist_accepts;
 } PcrecDfaFacts;
 
 typedef struct {
@@ -8623,17 +8630,23 @@ bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
  * context atom `u`; -1 = dead. A row out of range is an internal error. */
 int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
 /* [CHECKERS] U2c-3 the machine-fact record's readers (`PcrecDfaFacts`). */
-static inline bool pcrec_dfa_primed(const Dfa *d) { return d->facts.primed; }
+/* `primed`: some start-index column row past 0 differs from row 0 (a
+ * constant column is not primed, whatever the checker list holds). */
+bool pcrec_dfa_primed(const Dfa *d);
 static inline bool pcrec_dfa_resolves(const Dfa *d) { return d->facts.resolves; }
 static inline bool pcrec_dfa_dist_accepts(const Dfa *d) { return d->facts.dist_accepts; }
 /* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
- * `pcrec_bs_priming_*`, src/opt/dfamemo.c): the priming table of `nfa`'s
- * consumed-side checkers (each already built), its rows capped at
- * `maxrows` and rows x classes at `maxcells`, each row tested AT INTERNING;
- * an overflow is a MANDATORY decline (the artifact's overflow) through the
- * one decline exit. NULL when no checker is consumed-side. */
-const PcrecPrime *pcrec_prime_walk(Ctx *cx, const Nfa *nfa, int maxrows,
-                                   int maxcells);
+ * `pcrec_bs_priming_*`, src/opt/dfamemo.c): writes `nfa->prime`, the
+ * priming table of `nfa`'s consumed-side checkers (each already built; NULL
+ * when none is consumed-side) with the projection's walk table, its rows
+ * capped at `maxrows` and rows x classes at `maxcells`, each row tested AT
+ * INTERNING. It runs for HOST machine `host` and an overflow declines with
+ * the host's kind through the one decline exit (r161 IDENTITY-1): a
+ * mandatory host refuses the compile, an OPTIONAL one declines (returns
+ * false, `host->overflowed` set, `nfa->prime` left NULL), whatever order
+ * the builds over the Nfa run in. */
+bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
+                      Dfa *host, bool optional);
 
 /* The value `DState.tr[]` carries for "dead" (no successor). [CHECKERS]
  * U2c-2: no longer what `intern` returns to an overflowed optional machine
