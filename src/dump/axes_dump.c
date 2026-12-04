@@ -113,6 +113,7 @@ static const AxisDesc AXIS_DESC[] = {
     { "view", "eol", "a $/\\Z view exists and no \\z view does" },
     { "view", "none", "always (fallback) — no position view at all" },
 
+    { "seed", "primed", "a consumed-side checker makes the start depend on more than the byte before (pcrec_dfa_seed_rows(d) > 1, the machine fact `primed`): the priming table walked over the bytes before the start, then the start-index column read at that row and the context byte's class ([CHECKERS] U2e-2 (a); reached only under --harness=product until U3)" },
     { "seed", "seeded", "mechanism 4: the start state depends on a context byte (\\b, (?m)^, ...)" },
     { "seed", "constant", "always (fallback)" },
 

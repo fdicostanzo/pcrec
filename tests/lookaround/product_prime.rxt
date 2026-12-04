@@ -1,0 +1,116 @@
+# tests/lookaround/product_prime.rxt -- [CHECKERS] U2e-2 (a) PRIME
+# (docs/design/checkers.md, "U2e-2: the emitter", gate item 3a): the FIRST
+# emitter commit's own file. Each block is a lookbehind hosted as a checker
+# PRODUCT whose forward machine starts in a state that depends on more than
+# the byte before the start (the machine fact `primed`): the artifact walks
+# the priming table over the bytes before the start and reads the
+# start-index column at that row. Every block needs that site and no later
+# one ((b) RESOLVE, (c) the accept value, (d) the edge accept): each is a
+# forward-only `end-minus-width` artifact under the levers, except the last,
+# whose REVERSE column is primed (it reaches the reverse priming text; its
+# answers do not depend on it, the column over-approximating there, so the
+# reverse plant's witness is (c)'s `(?=ab)|a`).
+#
+# Run two ways: by test-corpus like every file here (a default compile, the
+# VM answers), and by tests/lookaround/run_product_emit.sh under
+# `--harness=product --harness=product-emit --engine=dfa`, where the forced
+# engine refuses rather than falls back if a lever is missing and the runner
+# reads each artifact's priming table (its REACH).
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe; `mg` counts by the same probe, one search at a time).
+
+# THE DESIGN'S WITNESS (E-1, E-9): a one-byte seed answers nomatch on `abc` and
+# `5 6` on `abcabc`; the window walk over the two bytes before the start is
+# the fix. Start positions inside and past the window.
+pattern (?<=ab)c
+features lookaround
+m "abc" 2 3
+m "abcabc" 2 3
+m "xabc" 3 4
+m "aabc" 3 4
+n "ab"
+n "bc"
+n "abab"
+ms 1 "abc" 2 3
+ms 2 "abc" 2 3
+ns 3 "abc"
+ms 2 "abcabc" 2 3
+ms 3 "abcabc" 5 6
+ms 4 "abcabc" 5 6
+ms 1 "xabc" 3 4
+mg "abcabc" 2
+mg "xabcabcc" 2
+mg "abab" 0
+
+# A three-byte window, clamped at the subject start.
+pattern (?<=abc)x
+features lookaround
+m "abcx" 3 4
+n "bcx"
+m "xabcx" 4 5
+m "abcabcx" 6 7
+ms 1 "abcx" 3 4
+ms 3 "abcx" 3 4
+ns 4 "abcx"
+mg "abcxabcx" 2
+
+# A class inside the lookbehind: the priming table keys on classes, not bytes.
+pattern (?<=a[bc])x
+features lookaround
+m "abx" 2 3
+m "acx" 2 3
+n "adx"
+n "bcx"
+ms 2 "acx" 2 3
+ms 1 "abxacx" 2 3
+mg "abxacxadx" 2
+
+# Negative polarity: the pending obligation is what the window decides.
+pattern (?<!ab)c
+features lookaround
+n "abc"
+m "bc" 1 2
+m "c" 0 1
+m "xbc" 2 3
+m "abcc" 3 4
+ns 2 "abc"
+ms 3 "abcc" 3 4
+mg "abcbcc" 2
+
+# The lookbehind at the END of the match.
+pattern x(?<=ax)
+features lookaround
+m "ax" 1 2
+n "bx"
+n "x"
+m "axax" 1 2
+ms 1 "ax" 1 2
+ms 1 "axax" 1 2
+mg "axbxax" 2
+
+# Two lookbehinds, the second reaching back over the first.
+pattern (?<=a)b(?<=ab)
+features lookaround
+m "ab" 1 2
+n "b"
+n "cb"
+m "abab" 1 2
+ms 1 "ab" 1 2
+ms 2 "abab" 3 4
+mg "ababcb" 2
+
+# A PRIMED REVERSE column (a lookahead is consumed-side in reverse; E-15):
+# the reverse start walks the window to the right of the match end. Answer-
+# neutral here (the column over-approximates), so this block is REACH only.
+pattern x*(?=ab)[ab]+
+features lookaround
+m "xxab" 0 4
+m "abab" 0 4
+n "xba"
+m "xab" 0 3
+m "ab" 0 2
+ms 1 "xxab" 1 4
+ms 2 "xxaba" 2 5
+mg "xxabxab" 2
+
