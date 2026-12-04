@@ -1252,7 +1252,7 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
      * machine carries B3's distance set and a tentative distance at once. */
     if (lower->ntails > 0 && lower->look == NFA_LOOK_PRODUCT)
         pcrec_ctx_fail(cx, 0, "internal error: a lowering record with end-mark "
-                       "tails and look = PRODUCT (graph_form.md §3.1)");
+                       "tails and look = PRODUCT (checkers.md §3.1)");
     NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
