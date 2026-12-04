@@ -5206,13 +5206,17 @@ void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
  *            `absent` and RESUMES the loop at the next;
  *   DECLINE  receives only the declines of an OPTIONAL construction
  *            (`dfa_decline`'s table, src/ir/dfa.c), and PASSES a failure:
- *            armed by `pcrec_build_dfa` around an optional build. Never a
- *            refusal or an allocation failure (K60's class, D109 addendum).
+ *            armed by `decline_framed` (src/ir/dfa.c) around either body
+ *            of an optional machine (its build, or the NFA's priming walk
+ *            under its host's frame). Never a refusal or an allocation
+ *            failure (K60's class, D109 addendum).
  *
  * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
  * unwinds every row that applies to the frame's kind to its mark (newest row
  * first) and makes the frame the innermost again, discarding any frame the
- * jump skipped (a stale arm); `pcrec_frame_pop` is the normal exit (out of
+ * jump skipped (a stale arm), running the rows with the frame already
+ * popped so a raising row goes outward and the landing never re-enters
+ * itself (r165 R-3); `pcrec_frame_pop` is the normal exit (out of
  * order: internal error); `pcrec_frame_raise` is the ONE jump. Landings
  * OUTSIDE an attempt are out of the mechanism by construction: the three
  * `syntax_dump.c` doorways and the unit-test drivers own a one-shot Ctx that
