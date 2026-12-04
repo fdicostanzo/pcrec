@@ -1590,23 +1590,50 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
     """Judges one registry dump against DECLARED line moves, BOTH ways:
     `declared` is {(flag, first tab field): True}; every other line is
     byte-identical in order, every declared row exists on both sides and
-    differs. `gone` is {(flag, first tab field)}: each such row exists on
-    the REF side and on neither side after it is dropped from REF, i.e.
-    the row was removed and nothing else moved. Returns the problems."""
+    differs. `gone` is {(flag, first tab field or KEY@ORDER)}: each such
+    row exists once on the REF side and on neither side after it is
+    dropped from REF (a KEY@ORDER one also renumbers its key's later REF
+    rows down by one), i.e. the row was removed and nothing else moved.
+    Returns the problems."""
     la = out_a.decode("utf-8", "replace").splitlines()
     lb = out_b.decode("utf-8", "replace").splitlines()
     problems = []
     if gone:
-        key = lambda x: (flag, x.split("\t")[0])
+        # [CHECKERS] r165 R-4: a gone row on a surface that lists its key on
+        # several rows is named `KEY@SECOND-FIELD`, as `new` and a declared
+        # row are (`--list-axes:fallback@1`, the deleted `forcing` rung). The
+        # second field is an ORDER: the REF rows of that key after the gone
+        # one are renumbered down by one before the line compare (the
+        # deletion's own consequence; every other byte of them must match),
+        # and the HEAD side is judged by the gone row's LINE (its ORDER is
+        # reused by the next row there). A plain key is judged as before.
+        def is_gone(x, g):
+            f = x.split("\t")
+            return g[1] == f[0] or ("@" in g[1] and len(f) > 1 and g[1] == f[0] + "@" + f[1])
+        renum = []
         for g in sorted(k for k in gone if k[0] == flag):
-            nref = sum(1 for x in la if key(x) == g)
-            if nref == 0:
+            hits = [x for x in la if is_gone(x, g)]
+            if not hits:
                 problems.append("%s: declared gone row %s is not in the REF dump" % g)
-            elif nref > 1:
-                problems.append("%s: declared gone row %s is listed %d times in the REF dump (one expected)" % (g + (nref,)))
-            if any(key(x) == g for x in lb):
+            elif len(hits) > 1:
+                problems.append("%s: declared gone row %s is listed %d times in the REF dump (one expected)" % (g + (len(hits),)))
+            if "@" in g[1]:
+                if any(x in lb for x in hits):
+                    problems.append("%s: declared gone row %s is still in the HEAD dump" % g)
+                k, _, o = g[1].partition("@")
+                if o.isdigit():
+                    renum.append((k, int(o)))
+            elif any(is_gone(x, g) for x in lb):
                 problems.append("%s: declared gone row %s is still in the HEAD dump" % g)
-        la = [x for x in la if key(x) not in gone]
+        la = [x for x in la if not any(is_gone(x, g) for g in gone if g[0] == flag)]
+        for k, o in renum:
+            def down(x):
+                f = x.split("\t")
+                if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
+                    f[1] = str(int(f[1]) - 1)
+                    return "\t".join(f)
+                return x
+            la = [down(x) for x in la]
     # `new` is `gone` mirrored ([RUN-POS-SET] stage 2p, lane altbuild): each
     # row is in the working dump once and not in REF's.
     if new:
@@ -3546,7 +3573,10 @@ def main():
                     help="the dumps stream's DECLARED removals, judged both ways: on "
                          "each named surface (e.g. --list-axes) the row whose first "
                          "field is KEY is in REF's dump and not in the working one, "
-                         "and every other line is byte-identical in order")
+                         "and every other line is byte-identical in order; KEY@N "
+                         "names the one row of a key listed on several whose second "
+                         "field (an ORDER) is N, and that key's later REF rows are "
+                         "renumbered down by one before the compare")
     ap.add_argument("--dumps-declared-new", metavar="FLAG:KEY[,...]",
                     help="the dumps stream's DECLARED additions, --dumps-declared-gone "
                          "mirrored: the row whose first field is KEY is in the "

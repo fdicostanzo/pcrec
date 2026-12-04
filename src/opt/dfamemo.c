@@ -101,9 +101,11 @@ const PcrecBuildSite pcrec_bs_checker_reverse =
  * LATER-ROWS-FIT (iii)), one object per DIRECTION like the checker build's:
  * its ROWS to the table cap (the emitted cell type, the reason 32,000 is the
  * table ceiling) in `cap`, and rows x classes to the table-entry cap in
- * `cells`, both read through `pcrec_limit_value`; MANDATORY (an overflow is
- * the artifact's overflow); not a machine, so prune and the memo are unread
- * (`false`). */
+ * `cells`, both read through `pcrec_limit_value`. Its KIND is the HOST's
+ * (r161 IDENTITY-1): the walk runs under its host machine's decline frame
+ * (`prime_build`'s `optional` argument), so the `optional`/`next` columns
+ * here are UNREAD (`false`, r165 R-9), as are prune and the memo (not a
+ * machine). */
 const PcrecBuildSite pcrec_bs_priming_forward =
     { "priming-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
 const PcrecBuildSite pcrec_bs_priming_reverse =
