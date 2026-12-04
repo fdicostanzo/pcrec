@@ -11,13 +11,23 @@ THE LEVER TABLE'S STRUCTURAL CHECK, run by run_core_tests.sh:
  (2) THE DEAD-LEVER ARM (r168b F2): every BIT row's `LEVER_<ID>` is the
      argument of at least one `pcrec_harness_lever_on(` call under src/ (the
      compile's one way to read a bit lever; cli/ only SETS them), and every
-     VALUE row's field is read (`->FIELD`) under src/, so a row whose last
-     reader goes (`product-emit` at (f)) is red, not a procedure.
+     VALUE row's field is read THROUGH A HARNESS POINTER under src/ (r170
+     CHECKSNEW-2 (a): `X->FIELD` where X is the `harness` member, a name
+     declared `PcrecHarnessOptions *`, or a `pcrec_harness_of(..)` call; a
+     bare `->FIELD` matched seven unrelated `measures` readers), so a row
+     whose last reader goes (`product-emit` at (f)) is red, not a procedure;
+ (3) THE SPELLINGS (r170 CHECKSNEW-2 (c)): cli/main.c's `harness_lever_arg`
+     is first-match (a bit row by its whole spelling, a valued row by its
+     prefix), so every spelling is distinct and no valued spelling is a
+     prefix of another row's: else the later row is unsettable.
 
 The independent control: the struct's member list is parsed from the C
 declaration, not from the .def; a SELF-TEST plants, in memory, a member
-without a row, a dropped `measures` row, and a bit row with no reader, and
-each must fail before the real tree is judged (the check can go red).
+without a row, a dropped `measures` row, a NEW bit member with no reader,
+the one harness read of `measures` removed, and a duplicate spelling; each
+must fail ON ITS OWN CLAUSE'S LINE (the expected text is stated per plant)
+before the real tree is judged (r170 CHECKSNEW-2 (b): the bit plant reused
+member `product` and went red only through the exactly-one-row clause).
 Exit 0 green, 1 red.
 """
 import os
@@ -75,14 +85,23 @@ def check(hdr, deftext, sources):
     for field in by_field:
         if field not in names:
             bad.append(f'row field {field} is no PcrecHarnessOptions member')
+    spells = [spell for _, _, spell, _, _ in rows]
+    for i, a in enumerate(spells):
+        for b in spells[i + 1:]:
+            if a == b:
+                bad.append(f'spelling "{a}": two lever rows (the first-match parser hides the later)')
+            elif (a.endswith('=') and b.startswith(a)) or (b.endswith('=') and a.startswith(b)):
+                bad.append(f'spellings "{a}" and "{b}": a valued spelling is a prefix of another')
     text = '\n'.join(strip_comments(t) for t in sources.values())
+    ptrs = set(re.findall(r'PcrecHarnessOptions\s*\*\s*(\w+)\s*[,;=)]', text)) | {'harness'}
+    via = r'(?:\b(?:' + '|'.join(sorted(ptrs)) + r')|pcrec_harness_of\s*\([^()]*\))\s*->\s*'
     calls = re.findall(r'pcrec_harness_lever_on\s*\(([^;]*?)\)\s*[;)&|]', text, re.S)
     for rid, kind, spell, field, parse in rows:
         if kind == 'BIT':
             if not any(re.search(r'\bLEVER_' + rid + r'\b', c) for c in calls):
                 bad.append(f'dead lever: BIT row {rid} ("{spell}") has no pcrec_harness_lever_on reader under src/')
-        elif not re.search(r'->\s*' + field + r'\b', text):
-            bad.append(f'dead lever: VALUE row {rid} ("{spell}") field {field} is read nowhere under src/')
+        elif not re.search(via + field + r'\b', text):
+            bad.append(f'dead lever: VALUE row {rid} ("{spell}") field {field} is read through no harness pointer under src/')
     return bad
 
 
@@ -95,22 +114,34 @@ def main():
             p = os.path.join(d, f)
             if f.endswith(('.c', '.h')):
                 sources[p] = open(p, errors='replace').read()
-    # the self-test: each plant must go red
+    # the self-test: each plant must go red ON ITS OWN CLAUSE (`want`, a
+    # literal substring of the one failure line that clause prints)
+    newbit = hdr.replace('} PcrecHarnessOptions;', '    unsigned planted : 1;\n} PcrecHarnessOptions;', 1)
+    unread = {p: re.sub(r'\bharness\s*->\s*measures\b', 'harness_x', t) for p, t in sources.items()}
     plants = [
-        ('a member without a row',
-         hdr.replace('} PcrecHarnessOptions;', '    unsigned planted : 1;\n} PcrecHarnessOptions;', 1),
-         deftext, sources),
-        ('the measures row dropped', hdr,
+        ('a member without a row', 'member planted: 0 lever rows', newbit, deftext, sources),
+        ('the measures row dropped', 'member measures: 0 lever rows', hdr,
          re.sub(r'^PCREC_LEVER\(MEASURES,[^\n]*\n', '', deftext, flags=re.M), sources),
-        ('a bit row with no reader', hdr,
-         deftext + '\nPCREC_LEVER(PLANTED, BIT, "planted", product, 0)\n', sources),
+        ('a new bit row with no reader', 'dead lever: BIT row PLANTED', newbit,
+         deftext + '\nPCREC_LEVER(PLANTED, BIT, "planted", planted, 0)\n', sources),
+        ('the harness read of measures removed', 'dead lever: VALUE row MEASURES', hdr,
+         deftext, unread),
+        ('a duplicate spelling', 'spelling "product": two lever rows', hdr,
+         deftext.replace('"no-min-width"', '"product"', 1), sources),
     ]
-    rc = 0
-    for name, h, d, s in plants:
-        if not check(h, d, s):
-            print(f'FAIL: harness_levers self-test: the plant "{name}" was not caught')
-            rc = 1
+    # a plant's lines are read RELATIVE to the tree's own (`bad`), so a red
+    # tree does not also red every plant; a plant whose clause is already red
+    # on the tree has nothing to add and is not re-reported
     bad = check(hdr, deftext, sources)
+    rc = 0
+    for name, want, h, d, s in plants:
+        added = [g for g in check(h, d, s) if g not in bad]
+        if any(want in b for b in bad):
+            continue
+        if len(added) != 1 or want not in added[0]:
+            print(f'FAIL: harness_levers self-test: the plant "{name}" was not caught by its '
+                  f'own clause alone (want one line naming "{want}"; added {added or "none"})')
+            rc = 1
     for b in bad:
         print('FAIL: harness_levers: ' + b)
     if bad:
@@ -118,7 +149,8 @@ def main():
     if rc == 0:
         n = len(ROW_RE.findall(strip_comments(deftext)))
         print(f'PASS: harness_levers: {n} lever rows, one per PcrecHarnessOptions member, '
-              f'each read under src/ (3 self-test plants red)')
+              f'each read under src/, spellings distinct ({len(plants)} self-test plants red, '
+              f'each on its own clause)')
     return rc
 
 
