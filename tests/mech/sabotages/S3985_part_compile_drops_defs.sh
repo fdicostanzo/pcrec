@@ -6,7 +6,7 @@ SAB_SUITES="compound"
 SAB_DESC="a compound part compiles without the parent's definition set: a target calling a definition declines the split (K175 F1)"
 SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3985. lane rxtcomp2 2026-12-04."
 SAB_EXPECT=DETECTED
-SAB_REACH_POP="tests/compound/run_shell_checks.sh|^pcrec_run .*--pattern .\^\(\?&d\)|1
+SAB_REACH_POP="tests/compound/run_shell_checks.sh|^pcrec_ru[n] .*--pattern .\^\(\?&d\)|1
 tests/compound/run_compound_unit.sh|^k175_hook defs |1"
 SAB_COUNT=1
 SAB_BEFORE='                                w->cx->defs, w->cx->compose,'
