@@ -273,13 +273,20 @@ static unsigned engine_answer(Ctx *cx, const Ast *a)
  * and into a body — D10/DD-10's discipline, held the way possessify.c,
  * revdet.c and altcls.c hold it. A flat concatenation is allowed to be 20,000
  * elements long; the nesting depth is bounded by the parser's group cap. */
-static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best)
+/* [CHECKERS] U2e-2 R2 `or_product`: the ONE WHY WALK's node test also
+ * takes a node whose recorded row is `product` (checkers.md (e): in a
+ * VM-bound artifact a product node runs its VM column, today's `lookaround`
+ * inline code, so it is the node a VM WHY names); false for the `registry`
+ * row's VERDICT, which a product node (DFA|VM) must not fire. */
+static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best,
+                                   bool or_product)
 {
     for (;;) {
         /* The node's engines, from `engine_answer_rows[]` (a spliced call
          * and a lookaround answer their row there, every other node its
          * stamp). */
-        if (!(engine_answer(cx, a) & ENGM_DFA)
+        if ((!(engine_answer(cx, a) & ENGM_DFA) ||
+             (or_product && pcrec_look_is_product(cx, a)))
             && (!*best || a->reg_at < (*best)->reg_at))
             *best = a;
         switch (a->k) {
@@ -345,13 +352,13 @@ static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best)
             return;
         case A_CAT:
             while (a->k == A_CAT) {
-                earliest_dfa_excluding(cx, a->r, best);
+                earliest_dfa_excluding(cx, a->r, best, or_product);
                 a = a->l;
             }
             continue;
         case A_ALT:
             while (a->k == A_ALT) {
-                earliest_dfa_excluding(cx, a->r, best);
+                earliest_dfa_excluding(cx, a->r, best, or_product);
                 a = a->l;
             }
             continue;
@@ -372,12 +379,22 @@ static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best)
  * "possessive quantifier" for an RK_QUANTSUFFIX row, whose `syntax` is an
  * EXAMPLE atom rather than the construct itself) -- the generic mechanism that
  * reproduces [M6.2] wave E's hand-written \K diagnostic byte for byte. */
+static const char *node_why_text(Ctx *cx, const Ast *n, size_t *why_pos);
+
 static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
                                 const char **why)
 {
     const Ast *n = NULL;
-    earliest_dfa_excluding(cx, a, &n);
+    earliest_dfa_excluding(cx, a, &n, false);
     if (!n) return ENGM_DFA | ENGM_VM;
+    *why = node_why_text(cx, n, why_pos);
+    return engine_answer(cx, n);
+}
+
+/* The WHY a VM-bound node gives: its registry row's own `syntax` (or
+ * "possessive quantifier"), at its `reg_at` in `*why_pos`. */
+static const char *node_why_text(Ctx *cx, const Ast *n, size_t *why_pos)
+{
     const RegRow *r = n->reg;
     /* An excluding node with no stamp has no name to give: an A_LOOK whose
      * row action skipped its stamp (its exclusion is its row's mask, not the
@@ -403,8 +420,7 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
      * the user did not write: `(?:a|ab){1,3}+c` would be explained as
      * "a{1,2}+". The four rows are ONE construct with four spellings, and this
      * is the noun parse.c's own module refusal already uses for it. */
-    *why = r->kind == RK_QUANTSUFFIX ? "possessive quantifier" : r->syntax;
-    return engine_answer(cx, n);
+    return r->kind == RK_QUANTSUFFIX ? "possessive quantifier" : r->syntax;
 }
 
 /* ---- [SEL-1] the DFA build's own overflow, consumed as a rung ----
@@ -513,8 +529,74 @@ static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
     return ENGM_VM;   /* the DFA route, declined until U2e-2 */
 }
 
+/* [CHECKERS] U2e-2 R2 THE ENG_ATTEMPT ADMISSION ROW `attempt-look`
+ * (checkers.md 3.10, (e); r133 SEEDS-3, r135 rulings): a pattern that
+ * routes to ENG_ATTEMPT (a BOT-family node OUTSIDE every lookaround body,
+ * the routing's own per-node predicate `pcrec_bot_node`, the one
+ * `pcrec_nfa_has_bot` asks per state) AND holds a `product`-row LOOKBEHIND
+ * (a consumed-side checker the attempt machine cannot prime: 3.10's reasons
+ * 1-4) answers the VM, an ADMISSION row, never the overflow path, so the
+ * declined shape's stamps are today's. Its WHY is the ONE WHY WALK's
+ * (`pcrec_select_engine`), not its own. */
+typedef struct { bool bot, lb; } AttemptLook;
+
+/* A BOT-family node outside every lookaround body: the AST twin of the
+ * routing's NFA walk (a lookaround body never reaches the host NFA: a
+ * checker, or erased). Iterative spines, D10. */
+static bool bot_outside_looks(const Ast *a)
+{
+    for (;;) {
+        switch (a->k) {
+        case A_GSTART:
+            return pcrec_bot_node(true, false, 0);
+        case A_CTX:
+            return pcrec_bot_node(false, true, a->u.ctx.fn);
+        case A_WCLASS: case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
+        case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
+        /* the body is a checker or erased: not the attempt machine's */
+        case A_LOOK:
+            return false;
+        case A_CAP: case A_REP: case A_ATOMIC:
+            a = a->l;
+            continue;
+        case A_CAT: case A_ALT: {
+            const AKind k = a->k;
+            while (a->k == k) {
+                if (bot_outside_looks(a->r)) return true;
+                a = a->l;
+            }
+            continue;
+        }
+        }
+        return false;   /* no `default:` (-Wswitch, mrl.c:18-24) */
+    }
+}
+
+/* Records a `product`-row lookbehind. */
+static void product_lb_seen(void *ud, const Ast *a)
+{
+    AttemptLook *al = ((void **)ud)[1];
+    if (a->k == A_LOOK && a->u.look.behind && pcrec_look_is_product(((void **)ud)[0], a))
+        al->lb = true;
+}
+
+static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
+                                    const char **why)
+{
+    (void)why_pos; (void)why;   /* the ONE WHY WALK names the node */
+    AttemptLook al = { bot_outside_looks(a), false };
+    if (!al.bot) return ENGM_DFA | ENGM_VM;
+    void *ud[2] = { cx, &al };
+    pcrec_ast_visit(a, product_lb_seen, ud);
+    return al.lb ? ENGM_VM : ENGM_DFA | ENGM_VM;
+}
+
 static const EngineAnalysis analyses[] = {
     { "captures", forces_captures, false },
+    /* [CHECKERS] U2e-2 R2 after `captures` (r135 FIXCHECK-3: a capture-
+     * bearing pattern's WHY stays "capture group", and `--engine=dfa` takes
+     * the node branch, never the captures advice); node-derived. */
+    { "attempt-look", forces_attempt_look, true },
     /* [M6.4.2] ONE row where `\K`'s was, and every future VM_ONLY module's
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
@@ -1545,6 +1627,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * one: that names a construct the VM reads, and every shipped stamp
      * reads `why`. */
     IslandVerdict iv = { ENGM_DFA | ENGM_VM, NULL, 0 };
+    bool why_nd = false, node_fired = false, node_walk = false;
     for (size_t i = 0; i < sizeof analyses / sizeof analyses[0]; i++) {
         size_t p = 0;
         const char *w = NULL;
@@ -1554,11 +1637,36 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             mask &= m;
             continue;
         }
-        if (!(m & ENGM_DFA) && !why) { why = w; why_pos = p; }
-        if (!(m & ENGM_DFA) && analyses[i].node_derived && !node_why) {
-            node_why = w; node_why_pos = p;
+        const bool fired = !(m & ENGM_DFA);
+        /* `product-unemitted` keeps its own WHY (it names the declining
+         * ROW, the lever check's observable, run_core_tests.sh) until (f)
+         * deletes it; every other node-derived row's WHY is the walk's */
+        const bool walked = analyses[i].node_derived &&
+                            analyses[i].forces != forces_product_unemitted;
+        if (fired && !why && !why_nd) {
+            why = w; why_pos = p; why_nd = walked;
+        }
+        if (fired && analyses[i].node_derived && !node_fired) {
+            node_why = w; node_why_pos = p; node_fired = true; node_walk = walked;
         }
         mask &= m;
+    }
+    /* [CHECKERS] U2e-2 R2 THE ONE WHY WALK (checkers.md (e), r135 ruled):
+     * when a NODE-derived row decided a WHY, its node is the earliest one
+     * that is DFA-excluding OR carries row `product`, whichever row fired
+     * (which rows fired still decides the captures-vs-node choice). With no
+     * `product` node (every default compile) it is the `registry` row's own
+     * node, so every default stamp is today's. */
+    if (why_nd || node_walk) {
+        const Ast *n = NULL;
+        earliest_dfa_excluding(cx, root, &n, true);
+        if (!n)
+            pcrec_ctx_fail(cx, 0, "internal error: a node-derived engine "
+                           "exclusion with no node to name");
+        size_t p = 0;
+        const char *w = node_why_text(cx, n, &p);
+        if (why_nd) { why = w; why_pos = p; }
+        if (node_walk) { node_why = w; node_why_pos = p; }
     }
 
     cx->island_route = iv.mask != (ENGM_DFA | ENGM_VM);

@@ -449,6 +449,43 @@ x(?=a+) vm
 (?<=a)b dfa
 LEVER_ROWS
 [ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds under --harness=product take the row 6.1 says (4 product, declined to the VM; 5 fallback; 1 ctx-node)"
+# [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
+# `attempt-look` admission row declines (a start anchor outside every
+# lookaround body beside a `product` lookbehind) and the sibling WHY class
+# compile BYTE-IDENTICAL with and without the lever (artifact, stderr and
+# rc, under --engine=auto and --engine=dfa): the declined shape's stamps are
+# today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two checker-free
+# start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+attempt_same=0
+while read -r apat; do
+    [ -n "$apat" ] || continue
+    for aeng in auto dfa; do
+        ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
+        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
+        "$HARN" --harness=product --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
+        if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
+           { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
+            attempt_same=$((attempt_same + 1))
+        else
+            bad "attempt-look: $apat --engine=$aeng moves under the lever (rc $aoff -> $aon)"
+        fi
+    done
+done <<'ATTEMPT_ROWS'
+\G(?<=ab)c
+(?<=ab)c|^d
+^(?<=ab)c
+^(?=ab)a(?<=ab)
+^(?<=ab)c(?<=bc)
+^(a)(?<=ab)c
+(?m)^(?<=a\n)b
+(?<=ab)c\K
+(?<=ab)c(?=d+)
+^abc
+\Gab
+ATTEMPT_ROWS
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical with and without the lever (R2)"
 # ... and WITHOUT the lever the row never applies (it is test-only): the same
 # admitted body compiles with the fallback's reason
 ld="$WORKDIR/lever-off"; mkdir -p "$ld"
