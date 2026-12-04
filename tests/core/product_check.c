@@ -134,8 +134,20 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               a forked child under the child's OWN allocation bound
  *               (decline_row, r154 DECLINE-ROW), so a budget charged but
  *               not tested ends in an allocation failure (another message),
- *               never in a box-wide blow-up, whatever the runner's ulimit. */
-typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE } CaseKind;
+ *               never in a box-wide blow-up, whatever the runner's ulimit.
+ *   CK_OPTDECLINE  the same family built through an OPTIONAL row only
+ *               (match-here; [CHECKERS] U2c-2, checkers.md §3.11 "The ONE
+ *               decline exit"): PASS iff the build DECLINES (`overflowed`)
+ *               mid-closure through its decline frame, the compile completes,
+ *               and the compile's charge total lies in (K7, 2 x K7): above,
+ *               so the decline was the cap's (an absorbed allocation
+ *               failure declines BELOW it: the K60 twin's signature, r159
+ *               U-3, at any bound); below twice, so nothing ran on past the
+ *               crossing charge (a doubling step; r159 U-4). IN-PROCESS
+ *               (r159 U-9 (b)), under an in-process allocation bound set
+ *               for the row (optdecline_row), so the same binary runs under
+ *               LSan and valgrind. */
+typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
 /* Every lookaround a case means as a checker has a body longer than one
@@ -225,6 +237,22 @@ static const Case cases[] = {
       "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)"
       "(?:(?=a{21}b)|)(?:(?=a{22}b)|)(?:(?=a{23}b)|)(?:(?=a{24}b)|)(?:(?=a{25}b)|)"
       "(?:(?=a{26}b)|)a",                           "ab",   CK_DECLINE },
+    /* [CHECKERS] U2c-2 the OPTIONAL decline rows (CK_OPTDECLINE above): the
+     * k = 26 address-space pin (before the decline frame: "out of memory"
+     * at ~1.8 GB under the 2 GB bound) and the bound-independent k = 20
+     * (before: overflowed at `intern` after 116,389,636 elements, 2.42 x K7,
+     * so red on the charge's upper side, 660 MB) */
+    { "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
+      "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
+      "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
+      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)"
+      "(?:(?=a{21}b)|)(?:(?=a{22}b)|)(?:(?=a{23}b)|)(?:(?=a{24}b)|)(?:(?=a{25}b)|)"
+      "(?:(?=a{26}b)|)a",                           "ab",   CK_OPTDECLINE },
+    { "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
+      "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
+      "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
+      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a",
+                                                    "ab",   CK_OPTDECLINE },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -523,11 +551,38 @@ static void run_case(Ctx *cx, Ast *root)
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
 }
 
+/* [CHECKERS] U2c-2 an optional decline row's build (CK_OPTDECLINE): the
+ * forward product NFA, wrapped, and ONE build, the OPTIONAL match-here row
+ * (the driver's own order builds the mandatory search first, which refuses
+ * first and would hide it). Reads the machine's `overflowed` and the
+ * compile's charge total after it. */
+static bool opt_overflowed;
+static long long opt_charged;
+
+static void run_optdecline(Ctx *cx, Ast *root)
+{
+    SaveList sl = { .n = 0 };
+    pcrec_ast_visit(root, save_look, &sl);
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
+    pcrec_nfa_wrap_unanchored(cx, &B.fn);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
+    opt_overflowed = B.ad.overflowed;
+    opt_charged = cx->subset_elems;
+    /* the build's [SEL-1] record is the optional site caller's to restore
+     * (compile.c, as at `build_anchored_dfa`); the VM compile after the
+     * hook reads none of it */
+    cx->dfa_overflowed = false;
+    cx->dfa_overflow_why[0] = 0;
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+}
+
 static Ast *hook(Ctx *cx, Ast *root)
 {
     if (!hook_ran) {
         hook_ran = true;
-        run_case(cx, root);
+        if (cur->kind == CK_OPTDECLINE) run_optdecline(cx, root);
+        else run_case(cx, root);
     }
     return root;
 }
@@ -603,12 +658,54 @@ static void decline_row(const Case *ci, const pcrec_options *o)
     }
 }
 
+/* Runs optional decline row `ci` IN-PROCESS (CK_OPTDECLINE above) under an
+ * in-process allocation bound, the decline row's 2 GB, lifted after the row:
+ * a regression at k = 26 ends in an allocation failure (a FAIL), never a
+ * box-wide blow-up. The builds are freed on both paths (builds_free). */
+static void optdecline_row(const Case *ci, const pcrec_options *o)
+{
+    const long long cap = PCREC_MAX_SUBSET_ELEMS;
+    int k = count_looks(ci->pat);
+    if (set_cap((size_t)DECLINE_CAP_BYTES) != 0) {
+        fprintf(stderr, "FAIL: optional decline row: the allocation bound could not be set\n");
+        fail_n++;
+        return;
+    }
+    pcrec_output out;
+    pcrec_error err;
+    memset(&out, 0, sizeof out);
+    cur = ci;
+    hook_ran = false;
+    opt_overflowed = false;
+    opt_charged = 0;
+    int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
+                                  hook, NULL, NULL, NULL);
+    builds_free();
+    if (rc == 0) pcrec_output_free(&out);
+    (void)set_cap(0);
+    if (rc == 0 && hook_ran && opt_overflowed && opt_charged > cap && opt_charged < 2 * cap) {
+        printf("PASS: %.46s... optional row declines mid-closure (k = %d, charged %lld in (K7, 2 x K7))\n",
+               ci->pat, k, opt_charged);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %.46s...: optional row (k = %d): %s; overflowed %d, charged %lld "
+                "(K7 %lld; must lie in (K7, 2 x K7))\n", ci->pat, k,
+                rc ? err.msg : hook_ran ? "compiled" : "hook not run",
+                (int)opt_overflowed, opt_charged, cap);
+        fail_n++;
+    }
+}
+
 int main(int argc, char **argv)
 {
     Case one = { argc > 2 ? argv[1] : NULL, argc > 2 ? argv[2] : NULL,
                  argc > 3 && strcmp(argv[3], "plain") == 0 ? CK_PLAIN
                  : argc > 3 && strcmp(argv[3], "decline") == 0 ? CK_DECLINE
+                 : argc > 3 && strcmp(argv[3], "optdecline") == 0 ? CK_OPTDECLINE
                  : CK_PRODUCT };
+    /* `product_check optdecline`: the optional decline rows alone (the
+     * memory gate's valgrind run, docs/testing.md) */
+    const bool only_opt = argc == 2 && strcmp(argv[1], "optdecline") == 0;
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"
@@ -623,7 +720,9 @@ int main(int argc, char **argv)
         pcrec_default_options(&o);
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
+        if (only_opt && ci->kind != CK_OPTDECLINE) continue;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
+        if (ci->kind == CK_OPTDECLINE) { optdecline_row(ci, &o); continue; }
         cur = ci;
         hook_ran = false;
         memset(&out, 0, sizeof out);

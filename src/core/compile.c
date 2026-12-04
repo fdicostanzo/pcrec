@@ -2626,15 +2626,23 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             defo.unroll_k = st_final_k;
         }
 
+        /* [CHECKERS] U2c-2 THE ATTEMPT'S RECOVERY FRAME (src/core/frame.c):
+         * the FAIL frame every `pcrec_ctx_fail`/`pcrec_ctx_nomem` lands in
+         * (through `cx.jb`), armed with the marks of every per-attempt
+         * registry, all empty here (a fresh Ctx). An optional DFA build's
+         * DECLINE frame is pushed above it while that build runs. */
+        PcrecFrame top;
+        pcrec_frame_arm(&cx, &top, &cx.jb, PCREC_FRAME_FAIL);
         if (setjmp(cx.jb)) {
-            /* [ARENA-SCOPES] D-4: close every scope the longjmp skipped
-             * before any row runs: FIT_FORCE_NEXT resumes this attempt
-             * rather than tearing it down. No Ctx or Job field points into a
-             * scope (L4), so nothing read below moves. */
-            pcrec_scope_unwind(&cx.arena);
-#ifdef PCREC_CAND_TRACE
-            pcrec_cand_eval_reset();   /* [CAND-PATH-READS] a predicate may have longjmped */
-#endif
+            /* [ARENA-SCOPES] D-4, through the ONE landing: every registry
+             * back to the frame's marks before any row runs (every scope the
+             * longjmp skipped is closed; the trace build's predicate stack is
+             * restored), and this frame innermost again, so a decline frame
+             * a refusal unwound past is discarded, never left stale:
+             * FIT_FORCE_NEXT resumes this attempt rather than tearing it
+             * down. No Ctx or Job field points into a scope (L4), so nothing
+             * read below moves. */
+            pcrec_frame_land(&cx, &top);
             /* [DEC-FALLBACK] B3 THE ONE DISPATCH (docs/design/dec_fallback.md
              * §1.3, §4.2 B3): an arrival takes the first row of `fit_rungs[]`
              * that is asked on its label set (`fit_labels`, §1.1), applies, and
@@ -3824,6 +3832,9 @@ facts_force:
         /* [ARENA-SCOPES] L2: no scope open on a successful attempt, checked
          * before the first take so a refusal strands no taken string */
         pcrec_scope_check_closed(&cx.arena);
+        /* [CHECKERS] U2c-2 and the frame stack balanced: every frame armed
+         * above the attempt's was popped (an internal error otherwise) */
+        pcrec_frame_pop(&cx, &top);
         cx.job->out_c  = pcrec_sb_take(&cx.job->csb);
         cx.job->out_h  = defo.header_name ? pcrec_sb_take(&cx.job->hsb) : NULL;
         cx.job->out_ir = ir_out ? pcrec_sb_take(&cx.job->irsb) : NULL;

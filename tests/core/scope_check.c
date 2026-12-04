@@ -14,6 +14,7 @@
  * is the only thing that can refuse it (sabotage S3597, the stamp compare
  * dropped, must turn this drill into a FAIL). When the allocator does
  * reuse the address, the real stale handle is checked too. */
+#include <setjmp.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -168,7 +169,7 @@ static void teardown_unwind(void)
     Scope s2 = pcrec_scope_open(&a);
     (void)pcrec_scope_sb(&s2);
     (void)s2;
-    pcrec_scope_unwind(&a);
+    pcrec_scope_unwind_to(&a, NULL);
     expect(!a.open && a.top, "unwind: every open scope closed, the hold kept");
     REFUSES("L2: check_closed with a scope open REFUSED",
             ({ Scope t_ = pcrec_scope_open(&a); (void)t_; pcrec_scope_check_closed(&a); }));
@@ -180,6 +181,67 @@ static void teardown_unwind(void)
     expect(!a.top && !a.open && !a.gen, "teardown: pcrec_arena_free releases open scopes, entries and holds");
 }
 
+/* [CHECKERS] U2c-2 THE RECOVERY FRAME (src/core/frame.c; checkers.md §3.11
+ * "The ONE decline exit"; the owner's setjmp-memory and frame-unwind
+ * directions, 2026-12-03), on an ATTACHED arena (a refusal longjmps to
+ * `cx.jb`): (1) a DECLINE landing closes every scope opened inside the frame
+ * and keeps the one opened outside it; (2) a refusal from inside an armed
+ * decline frame lands in the FAIL frame, which closes the frame's scopes and
+ * discards the decline frame (the STALE ARM: no frame above the landing
+ * survives it); (3) a decline with no decline frame armed is an internal
+ * error (a refusal, never a jump into a dead frame). The scope entries'
+ * heap is released by the closes; `make asan` (LSan) and valgrind see a leak
+ * as a leak. */
+static Ctx fx;
+static pcrec_error fx_err;
+static PcrecFrame fx_top, fx_f;
+static jmp_buf fx_jb;
+static Scope fx_outer;
+
+static void frame_rules(void)
+{
+    memset(&fx, 0, sizeof fx);
+    fx.arena.cx = &fx;
+    fx.err = &fx_err;
+    pcrec_frame_arm(&fx, &fx_top, &fx.jb, PCREC_FRAME_FAIL);
+    expect(fx.frame == &fx_top, "frame: the FAIL frame armed is the innermost");
+    fx_outer = pcrec_scope_open(&fx.arena);
+    (void)pcrec_scope_malloc(&fx_outer, 32);
+
+    /* (1) a decline landing */
+    pcrec_frame_arm(&fx, &fx_f, &fx_jb, PCREC_FRAME_DECLINE);
+    if (!setjmp(fx_jb)) {
+        Scope in1 = pcrec_scope_open(&fx.arena);
+        (void)pcrec_scope_malloc(&in1, 64);
+        Scope in2 = pcrec_scope_open(&fx.arena);
+        (void)pcrec_scope_sb(&in2);
+        pcrec_frame_decline(&fx);
+    }
+    pcrec_frame_land(&fx, &fx_f);
+    expect(fx.arena.open == fx_outer.mark,
+           "frame (1): a decline landing closes every scope opened inside the frame, the outer kept");
+    pcrec_frame_pop(&fx, &fx_f);
+    expect(fx.frame == &fx_top, "frame (1): the popped decline frame leaves the FAIL frame innermost");
+
+    /* (2) a refusal through an armed decline frame: the stale arm */
+    if (!setjmp(fx.jb)) {
+        pcrec_frame_arm(&fx, &fx_f, &fx_jb, PCREC_FRAME_DECLINE);
+        Scope in3 = pcrec_scope_open(&fx.arena);
+        (void)pcrec_scope_malloc(&in3, 16);
+        pcrec_ctx_fail(&fx, 0, "a refusal inside the frame");
+    }
+    pcrec_frame_land(&fx, &fx_top);
+    expect(fx.frame == &fx_top && !fx.arena.open,
+           "frame (2): a refusal lands in the FAIL frame, every scope closed, the decline frame discarded");
+
+    /* (3) a decline with no decline frame armed refuses */
+    REFUSES("frame (3): a decline with no decline frame armed REFUSED",
+            ({ if (setjmp(fx.jb)) _exit(REFUSED_RC); pcrec_frame_decline(&fx); }));
+    pcrec_frame_pop(&fx, &fx_top);
+    expect(fx.frame == NULL, "frame: the FAIL frame popped, the stack empty");
+    pcrec_arena_free(&fx.arena);
+}
+
 int main(void)
 {
     stale_handle_drill();
@@ -188,6 +250,7 @@ int main(void)
     child_rule();
     adopt_rule();
     teardown_unwind();
+    frame_rules();
     printf("\nchecks passed: %d\nchecks failed: %d\n", pass_n, fail_n);
     return fail_n ? 1 : 0;
 }

@@ -571,8 +571,11 @@ StrBuf *pcrec_scope_sb(Scope *s);
 /* A zeroed child arena (`.cx` = the arena's; no block until first use)
  * freed at the close. */
 Arena  *pcrec_scope_arena(Scope *s);
-/* Closes every open scope of `a` (compile_driver's handler top). */
-void    pcrec_scope_unwind(Arena *a);
+/* Closes every scope of `a` opened above `mark` (an earlier value of
+ * `a->open`; NULL = every open scope), innermost first: the recovery
+ * frame's scope row (`pcrec_frame_land`, src/core/frame.c). A `mark` that is
+ * not on the open chain is an internal error. */
+void    pcrec_scope_unwind_to(Arena *a, const LEnt *mark);
 /* L2 at a successful attempt's end: an open scope is an internal error. */
 void    pcrec_scope_check_closed(Arena *a);
 /* READ-ONLY, for tests/core/alloc_check.c's W7 only: is a scope open on `a`. */
@@ -4386,6 +4389,8 @@ typedef struct PendingRef {
     struct PendingRef  *next;
 } PendingRef;
 
+typedef struct PcrecFrame PcrecFrame;
+
 struct Ctx {
     Arena                arena;
     /* [XARCH-DEV] U3 the compile's one CPU target, derived once per attempt
@@ -4863,6 +4868,13 @@ struct Ctx {
     char                 enabled_label[24];
     char                 enabled_modules[512];
     jmp_buf              jb;
+    /* [CHECKERS] U2c-2 THE INNERMOST RECOVERY FRAME (`PcrecFrame`, below;
+     * src/core/frame.c): the stack every landing arms and lands through.
+     * `compile_driver`'s frame (its buffer is `jb` above, where
+     * `pcrec_ctx_fail`/`pcrec_ctx_nomem` jump) is the bottom; an optional DFA
+     * build's DECLINE frame sits above it while the build runs. NULL where
+     * no frame is armed (a throwaway Ctx's doorway). */
+    PcrecFrame          *frame;
     pcrec_error         *err;
     const pcrec_options *opt;
     /* [K79] the CALLER's `-p` prefix. `opt->prefix` is the placeholder
@@ -4979,6 +4991,50 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
  * `pos` is 0 (whole-pattern) at every site: an allocation failure is a property
  * of the pattern's total cost, not of a byte in it. */
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
+
+/* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
+ * ONE decline exit"; the owner's frame-unwind direction, 2026-12-03: "the
+ * target knows to unwrap the arenas to that point"). A FRAME is one landing
+ * of a non-local exit: its `jmp_buf`, its KIND (which exits it receives),
+ * the frame below it, and the MARK of every per-attempt registry a jump to
+ * it can skip, taken when it is armed. The registries are ONE declared table
+ * (`unwind_rows[]`, frame.c): a row is a mark and an unwind-to-mark, so no
+ * landing carries cleanup code of its own. Heap a jump can skip is forbidden
+ * by construction (it is Dfa- or Job-owned, or arena), so the table holds
+ * only the registries whose ENTRIES a jump strands open: the arena's scopes
+ * and, in a trace build, the candidate predicate stack.
+ *
+ *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem` (through `Ctx.jb`):
+ *            `compile_driver`'s, armed per attempt;
+ *   DECLINE  receives only the declines of an OPTIONAL construction
+ *            (`dfa_decline`'s table, src/ir/dfa.c): armed by
+ *            `pcrec_build_dfa` around an optional build. Never a refusal or
+ *            an allocation failure (K60's class, D109 addendum).
+ *
+ * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
+ * unwinds every row to the frame's marks (newest row first) and makes it the
+ * innermost again, discarding any frame a jump skipped (a stale arm);
+ * `pcrec_frame_pop` is the normal exit (out of order: internal error);
+ * `pcrec_frame_decline` jumps to the innermost frame, which must be a
+ * DECLINE frame (else: internal error, the "no frame armed" case). */
+typedef enum { PCREC_FRAME_FAIL, PCREC_FRAME_DECLINE } PcrecFrameKind;
+enum {
+    PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+#ifdef PCREC_CAND_TRACE
+    PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack */
+#endif
+    PCREC_UNWIND_N
+};
+struct PcrecFrame {
+    jmp_buf        *jb;
+    PcrecFrameKind  kind;
+    PcrecFrame     *outer;
+    uintptr_t       mark[PCREC_UNWIND_N];
+};
+void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind);
+void pcrec_frame_land(Ctx *cx, PcrecFrame *f);
+void pcrec_frame_pop(Ctx *cx, PcrecFrame *f);
+void pcrec_frame_decline(Ctx *cx) __attribute__((noreturn));
 
 /* ---- syntax construct registry (D24 / SR-1) ----
  *
@@ -10330,12 +10386,16 @@ void pcrec_cand_hit_vm(Ctx *cx, CandSlot slot, const CandVmFacts *vm,
  * have (coding_guide §1.5), thread-local so concurrent compiles in a trace
  * build stay independent. Defined in src/gen/emit_dfa.c. */
 extern _Thread_local int pcrec_cand_trace_quiet;
-/* [CAND-PATH-READS] empties the trace build's PREDICATE STACK (emit_dfa.c's
+/* [CAND-PATH-READS] the trace build's PREDICATE STACK (emit_dfa.c's
  * `cand_applies`: the start-table slots whose predicates are running, so a
- * selection made inside one is checked as that slot's read). A longjmp out of
- * a predicate leaves the stack raised, so the compile's recovery point calls
- * this. Defined in src/gen/emit_dfa.c. */
-void pcrec_cand_eval_reset(void);
+ * selection made inside one is checked as that slot's read), as a
+ * recovery-frame registry: its state as a mark, and the restore to one. A
+ * longjmp out of a predicate leaves the stack raised, so every landing
+ * restores it to its frame's mark (the `cand-eval` row of src/core/frame.c;
+ * `compile_driver`'s frame is armed with the stack at its state when the
+ * attempt began). Defined in src/gen/emit_dfa.c. */
+uintptr_t pcrec_cand_eval_mark(void);
+void      pcrec_cand_eval_unwind_to(uintptr_t mark);
 #define PCREC_CAND_TRACE_REC(slot, route, row, site)                           \
     (pcrec_cand_trace_quiet ? (void)0                                          \
      : (void)fprintf(stderr, "CANDTRACE\t%s\t%s\t%s\t%s\n", (slot), (route),  \

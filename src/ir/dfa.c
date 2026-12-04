@@ -243,25 +243,124 @@ static const char *dfa_way_out(const Dfa *d)
     return d->island ? "restrict the word set with (?aW)" : "try --engine=vm";
 }
 
-/* The machine has too many sets or atoms (`what` names which): DECLINE it
- * exactly as a state-cap overflow does — recorded for [SEL-1]'s auto retry
- * (which routes the pattern to the VM), reported rather than refused on an
- * optional machine, refused otherwise. Never a truncated list or partition. */
-static void ctx_decline(Ctx *cx, Dfa *d, const char *what, int limit)
+/* ---- [CHECKERS] U2c-2 THE ONE DECLINE EXIT (checkers.md §3.11, r159 U-6) ----
+ *
+ * Every cap a DFA build can overflow is a row of `decline_kinds[]`, and every
+ * overflow calls `dfa_decline`, which writes [SEL-1]'s overflow record (read
+ * only by `compile_driver`'s auto retry, `forces_dfa_overflow`) and reads the
+ * machine's optional/mandatory split ONCE: a MANDATORY machine writes the
+ * trace's refused line and refuses through `pcrec_ctx_fail` (the compile's
+ * FAIL frame); an OPTIONAL machine jumps to the innermost DECLINE frame
+ * (`pcrec_frame_decline`, src/core/frame.c), which `pcrec_build_dfa` armed
+ * around its build, so nothing after the overflow runs and no truncated list
+ * or partition is ever observed. A row's two render functions spell its
+ * record text and its refusal once each (today's four formats, byte for
+ * byte); `budget` sets `dfa_overflow_is_budget`; `mandatory_only` marks a cap
+ * an optional machine never meets (its charge site tests `!d->optional`). */
+typedef struct {
+    long long   limit;    /* the cap crossed */
+    long long   limit2;   /* the auto budget's second value: K7's cap */
+    const char *what;     /* the count rows' noun */
+} DeclineArg;
+
+typedef struct {
+    const char *name;
+    bool        budget;
+    bool        mandatory_only;
+    void      (*why)(char *buf, size_t n, const DeclineArg *a);
+    void      (*refuse)(Ctx *cx, const Dfa *d, const DeclineArg *a)
+                  __attribute__((noreturn));
+} DeclineKind;
+
+/* The count caps: context sets/atoms, island sets/atoms, states. */
+static void why_count(char *buf, size_t n, const DeclineArg *a)
 {
+    snprintf(buf, n, "dfa overflowed: >%lld %s", a->limit, a->what);
+}
+
+static __attribute__((noreturn)) void refuse_list(Ctx *cx, const Dfa *d,
+                                                  const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %lld "
+                   "%s on one machine; %s)", a->limit, a->what, dfa_way_out(d));
+}
+
+static __attribute__((noreturn)) void refuse_states(Ctx *cx, const Dfa *d,
+                                                    const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
+             "%s)", a->limit, dfa_way_out(d));
+}
+
+/* K7, the subset construction's element cap. */
+static void why_k7(char *buf, size_t n, const DeclineArg *a)
+{
+    snprintf(buf, n, "dfa overflowed: subset construction exceeds %lld "
+             "state-set elements (K7)", a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_k7(Ctx *cx, const Dfa *d,
+                                                const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
+             "construction exceeds %lld state-set elements; "
+             "%s, or raise with --max-subset-elems)", a->limit, dfa_way_out(d));
+}
+
+/* [LIM-2] N1, the auto route's work budget (mandatory machines only). */
+static void why_auto(char *buf, size_t n, const DeclineArg *a)
+{
+    snprintf(buf, n, "dfa overflowed: subset construction exceeds %lld "
+             "elements (N1 auto budget)", a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_auto(Ctx *cx, const Dfa *d,
+                                                  const DeclineArg *a)
+{
+    (void)d;
+    pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
+             "(%lld state-set elements; raise with "
+             "--max-auto-dfa-elems, or use --engine=dfa for the "
+             "full %lld-element cap)", a->limit, a->limit2);
+}
+
+typedef enum {
+    DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES, DK_K7,
+    DK_AUTO, DK_N
+} DeclineKindId;
+
+static const DeclineKind decline_kinds[DK_N] = {
+    [DK_CTX_SETS]  = { "context-sets",  false, false, why_count, refuse_list   },
+    [DK_CTX_ATOMS] = { "context-atoms", false, false, why_count, refuse_list   },
+    [DK_ISL_SETS]  = { "island-sets",   false, false, why_count, refuse_list   },
+    [DK_ISL_ATOMS] = { "island-atoms",  false, false, why_count, refuse_list   },
+    [DK_STATES]    = { "states",        false, false, why_count, refuse_states },
+    [DK_K7]        = { "k7",            false, false, why_k7,    refuse_k7     },
+    [DK_AUTO]      = { "auto-budget",   true,  true,  why_auto,  refuse_auto   },
+};
+
+/* THE decline function (above). Never returns. */
+static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,
+                                                  DeclineKindId k, DeclineArg a)
+{
+    const DeclineKind *r = &decline_kinds[k];
     cx->dfa_overflowed = true;
-    snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-             "dfa overflowed: >%d %s", limit, what);
-    if (d->optional) { d->overflowed = true; return; }
+    if (r->budget) cx->dfa_overflow_is_budget = true;
+    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, &a);
+    if (d->optional) {
+        if (r->mandatory_only)
+            pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
+                           "mandatory-only cap (%s)", r->name);
+        pcrec_frame_decline(cx);
+    }
     pcrec_build_trace_refused(cx);
-    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %d "
-                   "%s on one machine; %s)", limit, what, dfa_way_out(d));
+    r->refuse(cx, d, &a);
 }
 
 /* Fill `d->ctx[]` from the contributor table and write each N_CTX state's
- * list index into `cbit[]` (-1 elsewhere). Returns false if the machine was
- * declined (optional machines only; a mandatory one does not return). */
-static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
+ * list index into `cbit[]` (-1 elsewhere). Too many sets declines the
+ * machine (`dfa_decline`, which does not return). */
+static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
 {
     const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
     d->nctx = 0;
@@ -287,10 +386,9 @@ static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
                    !ctx_same(&d->ctx[k], bits, iv, niv,
                              nfa->lower.island ? r : d->ctx[k].row)) k++;
             if (k == d->nctx) {
-                if (d->nctx == PCREC_MAX_CTX_SETS) {
-                    ctx_decline(cx, d, "context sets", PCREC_MAX_CTX_SETS);
-                    return false;
-                }
+                if (d->nctx == PCREC_MAX_CTX_SETS)
+                    dfa_decline(cx, d, DK_CTX_SETS, (DeclineArg){
+                        PCREC_MAX_CTX_SETS, 0, "context sets" });
                 PcrecCtxSet *cs = &d->ctx[d->nctx++];
                 cs->name = ctx_rows[r].name;
                 cs->desc = ctx_rows[r].desc;
@@ -308,7 +406,6 @@ static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
             if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         }
     }
-    return true;
 }
 
 /* The contributor rows a reference knob removes. Empty in every shipped
@@ -391,9 +488,9 @@ static uint32_t ctx_vec_of_byte(const Dfa *d, unsigned b)
 }
 
 /* THE ATOMS: the realized membership vectors, plus the empty vector (the
- * absent side's), sorted ascending, and each class's atom. Returns false if
- * the machine was declined for too many atoms (optional machines only). */
-static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
+ * absent side's), sorted ascending, and each class's atom. Too many atoms
+ * declines the machine (`dfa_decline`). */
+static void ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
 {
     uint32_t seen[257 + PCREC_MAX_CHAR_STEP_ATOMS];
     int n = 0;
@@ -411,10 +508,9 @@ static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
         while (k < n && seen[k] != chrv[a]) k++;
         if (k == n) seen[n++] = chrv[a];
     }
-    if (n > PCREC_MAX_CTX_ATOMS) {
-        ctx_decline(cx, d, "context atoms", PCREC_MAX_CTX_ATOMS);
-        return false;
-    }
+    if (n > PCREC_MAX_CTX_ATOMS)
+        dfa_decline(cx, d, DK_CTX_ATOMS, (DeclineArg){
+            PCREC_MAX_CTX_ATOMS, 0, "context atoms" });
     for (int a = 1; a < n; a++)          /* insertion sort: n <= 16 */
         for (int b = a; b > 0 && seen[b - 1] > seen[b]; b--) {
             uint32_t t = seen[b]; seen[b] = seen[b - 1]; seen[b - 1] = t;
@@ -437,7 +533,6 @@ static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
     for (int k = 0; k < d->nctx; k++)
         if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
             d->clsctx = true;
-    return true;
 }
 
 /* ---- [UCP] U3 the island's character atoms (ucp_design.md §3.1, §3.4) ----
@@ -472,8 +567,8 @@ static bool nonascii_all(const PcrecCpRange *iv, int n)
 }
 
 /* The index of the island set with `iv`/`n`'s non-ASCII members, added if
- * new; `ISL_SET_NONE`/`ISL_SET_ALL` (above), or -1 (after a decline) when
- * there is no room. */
+ * new; `ISL_SET_NONE`/`ISL_SET_ALL` (above). No room declines the machine
+ * (`dfa_decline`). */
 static int isl_set_index(Ctx *cx, Dfa *d, const PcrecCpRange *iv, int n)
 {
     int from;
@@ -483,10 +578,9 @@ static int isl_set_index(Ctx *cx, Dfa *d, const PcrecCpRange *iv, int n)
     if (nonascii_all(iv, n)) return ISL_SET_ALL;
     for (int j = 0; j < d->niset; j++)
         if (nonascii_same(d->iset[j].iv, d->iset[j].n, iv, n)) return j;
-    if (d->niset == PCREC_MAX_CHAR_STEP_SETS) {
-        ctx_decline(cx, d, "non-ASCII character sets", PCREC_MAX_CHAR_STEP_SETS);
-        return -1;
-    }
+    if (d->niset == PCREC_MAX_CHAR_STEP_SETS)
+        dfa_decline(cx, d, DK_ISL_SETS, (DeclineArg){
+            PCREC_MAX_CHAR_STEP_SETS, 0, "non-ASCII character sets" });
     d->iset[d->niset].iv = iv;
     d->iset[d->niset].n  = n;
     return d->niset++;
@@ -514,9 +608,9 @@ static int cmp_unsigned(const void *a, const void *b)
 
 /* Fill the island sets (`wsi[i]`: NFA state i's set index, -1 if none),
  * the character atoms and each atom's CONTEXT vector over the live context
- * list (`chrv`, the input `ctx_atoms` adds to the context atoms). Returns
- * false if the machine was declined (optional machines only). */
-static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
+ * list (`chrv`, the input `ctx_atoms` adds to the context atoms). Too many
+ * sets or atoms declines the machine (`dfa_decline`). */
+static void island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
                          uint32_t *chrv)
 {
     int8_t ctxsi[PCREC_MAX_CTX_SETS];
@@ -525,13 +619,11 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         wsi[i] = ISL_SET_NONE;
         if (nfa->st[i].k == N_WCHAR)
             wsi[i] = (int8_t)isl_set_index(cx, d, nfa->st[i].wiv, nfa->st[i].wn);
-        if (d->overflowed) return false;
     }
     for (int k = 0; k < d->nctx; k++) {
         ctxsi[k] = ISL_SET_NONE;
         if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
             ctxsi[k] = (int8_t)isl_set_index(cx, d, d->ctx[k].iv, d->ctx[k].niv);
-        if (d->overflowed) return false;
     }
 
     /* The cut points: every set boundary, the surrogate gap's two ends and
@@ -571,10 +663,9 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         while (a < d->nchr && d->chrvec[a] != v) a++;
         sat[nseg - 1] = (uint8_t)a;
         if (a < d->nchr) continue;
-        if (d->nchr + 2 >= PCREC_MAX_CHAR_STEP_ATOMS) {
-            ctx_decline(cx, d, "non-ASCII character atoms", PCREC_MAX_CHAR_STEP_ATOMS);
-            return false;
-        }
+        if (d->nchr + 2 >= PCREC_MAX_CHAR_STEP_ATOMS)
+            dfa_decline(cx, d, DK_ISL_ATOMS, (DeclineArg){
+                PCREC_MAX_CHAR_STEP_ATOMS, 0, "non-ASCII character atoms" });
         d->chrvec[d->nchr++] = v;
     }
     d->chr_bots = d->nchr++;
@@ -603,7 +694,6 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         }
         chrv[a] = v;
     }
-    return true;
 }
 
 /* Does NFA state `st` (island set `si`) consume character atom `a`? */
@@ -750,7 +840,7 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
  * contexts, which no budget has ever counted: r158 CTX-CHARGE) charges
  * nothing. Tuples live back to back in `pool`; `off[id]` .. `off[id + 1]` is
  * tuple `id`. Arena-backed for the reason `arena_regrow` states. */
-static bool subset_charge(Ctx *cx, const Dfa *d, long long n);
+static void subset_charge(Ctx *cx, const Dfa *d, long long n);
 
 typedef struct {
     Ctx       *cx;       /* the compile: its arena, and the charge's budget */
@@ -852,7 +942,7 @@ static int idtab_intern(IdTab *t, const int *v, int len)
     t->off[t->n] = (int)t->pooln;
     t->pooln = need;
     t->off[t->n + 1] = (int)need;
-    if (t->charged) (void)subset_charge(t->cx, t->d, (long long)len + t->hdr);
+    if (t->charged) subset_charge(t->cx, t->d, (long long)len + t->hdr);
     t->tab[i] = t->n;
     return t->n++;
 }
@@ -986,7 +1076,7 @@ static __attribute__((noinline, cold)) void memo_grow(Memo *m)
 {
     Memo nm = *m;
     nm.cap = m->cap ? m->cap * 2 : 256;
-    if (m->charged) (void)subset_charge(m->cx, m->d, 4LL * (long long)nm.cap);
+    if (m->charged) subset_charge(m->cx, m->d, 4LL * (long long)nm.cap);
     nm.key = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint64_t));
     nm.pid = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
     nm.gen = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));  /* zeroed != g */
@@ -1034,25 +1124,24 @@ static __attribute__((noinline)) bool memo_add(Memo *m, int s, int ctx, int pid)
  * product's payload, `gchk`, closure-buffer and memo growth were charged
  * where they happen but tested only at `intern`, after a closure had run,
  * so a k-optional-lookahead family allocated gigabytes before the refusal
- * (§3.11's row). A MANDATORY machine refuses here, at once. An OPTIONAL
- * machine over the cap gets `true` and the caller decides: `intern` marks
- * the overflow and returns dead (today's shape); a mid-closure caller
- * ignores it and `intern`'s next call takes the exit (an optional machine's
- * mid-closure exit is a PLAN row, checkers.md §3.11). */
-static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
+ * (§3.11's row). Over a budget, the machine DECLINES at the charge through
+ * the one decline exit (`dfa_decline`): a mandatory machine refuses, an
+ * optional one jumps to its build's decline frame, mid-closure or not
+ * ([CHECKERS] U2c-2), so every caller is a plain call. */
+static void subset_charge(Ctx *cx, const Dfa *d, long long n)
 {
     cx->subset_elems += n;
     /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
-     * default) for BOTH the hard cap below and the new AUTO-only work
-     * budget right after it, read through the one limit accessor (r147
+     * default) for BOTH the hard cap below and the AUTO-only work budget
+     * right after it, read through the one limit accessor (r147
      * CAP-NARROWED's general form). */
     const long long max_subset_elems =
         (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
     /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
      * same site, a SMALLER threshold that applies ONLY to a MANDATORY
      * machine (`!d->optional` — an optional machine's overflow already never
-     * refuses, so this budget can only ever cost it nothing) built under
-     * `--engine=auto` (`cx->opt->engine == PCREC_ENGINE_AUTO` — an explicit
+     * refuses, so this budget can only ever cost it nothing: the row is
+     * `mandatory_only`) built under `--engine=auto` (an explicit
      * `--engine=dfa` request pays the full cap below in full: the caller
      * asked for the DFA engine specifically and accepts its cost). Checked
      * BEFORE the hard cap so an auto compile that is going to fall back to
@@ -1064,44 +1153,17 @@ static bool subset_charge(Ctx *cx, const Dfa *d, long long n)
     if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
         const long long max_auto_dfa_elems =
             (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
-        if (cx->subset_elems > max_auto_dfa_elems) {
-            /* [SEL-1] Same recording shape as every other overflow site in
-             * this function: unconditional, read only by compile_driver's
-             * one-shot auto-mode retry (`forces_dfa_overflow`). */
-            cx->dfa_overflowed = true;
-            cx->dfa_overflow_is_budget = true;
-            snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                     "dfa overflowed: subset construction exceeds %lld "
-                     "elements (N1 auto budget)", max_auto_dfa_elems);
-            pcrec_build_trace_refused(cx);
-            pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
-                     "(%lld state-set elements; raise with "
-                     "--max-auto-dfa-elems, or use --engine=dfa for the "
-                     "full %lld-element cap)",
-                     max_auto_dfa_elems, max_subset_elems);
-        }
+        if (cx->subset_elems > max_auto_dfa_elems)
+            dfa_decline(cx, d, DK_AUTO, (DeclineArg){
+                max_auto_dfa_elems, max_subset_elems, NULL });
     }
-    if (cx->subset_elems > max_subset_elems) {
-        /* [SEL-1] Same shape as the state-count site in `intern`: recorded
-         * unconditionally, read only by an auto-mode retry. */
-        cx->dfa_overflowed = true;
-        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                 "dfa overflowed: subset construction exceeds %lld "
-                 "state-set elements (K7)", max_subset_elems);
-        /* [ENG-ABS] Same one line as the state-count site, for the same
-         * reason and with the same placement. Note that `cx->subset_elems` is
-         * a per-COMPILE budget and is NOT rolled back by the optional build's
-         * caller: the memory really was spent, and K7's bound is a claim about
-         * what the construction spends. Building the MANDATORY machines FIRST
-         * is what keeps this from refusing a pattern that compiles today. */
-        if (d->optional) return true;
-        pcrec_build_trace_refused(cx);
-        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
-                 "construction exceeds %lld state-set elements; "
-                 "%s, or raise with --max-subset-elems)",
-                 max_subset_elems, dfa_way_out(d));
-    }
-    return false;
+    /* `cx->subset_elems` is a per-COMPILE budget and is NOT rolled back by
+     * the optional build's caller: the memory really was spent, and K7's
+     * bound is a claim about what the construction spends. Building the
+     * MANDATORY machines FIRST is what keeps this from refusing a pattern
+     * that compiles today. */
+    if (cx->subset_elems > max_subset_elems)
+        dfa_decline(cx, d, DK_K7, (DeclineArg){ max_subset_elems, 0, NULL });
 }
 
 /* ---- [CHECKERS] U2b the checker product's tables (checkers.md §3.2) ----
@@ -1696,7 +1758,7 @@ static void clo_emit(Clo *cl, int s, int pid)
     CloProd *cp = cl->p;
     if (cl->nout == cp->cap) {
         int ncap = cp->cap * 2;
-        (void)subset_charge(cl->cx, cp->pr->d, 2LL * cp->cap);   /* list + column */
+        subset_charge(cl->cx, cp->pr->d, 2LL * cp->cap);   /* list + column */
         cl->out = arena_regrow(&cl->cx->arena, cl->out, (size_t)cp->cap * sizeof(int),
                                (size_t)ncap * sizeof(int));
         cp->pay = arena_regrow(&cl->cx->arena, cp->pay, (size_t)cp->cap * sizeof(int),
@@ -2202,33 +2264,17 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
         i = (i + 1) & (d->tabcap - 1);
     }
 
-    if (d->n >= d->maxstates) {
-        /* [SEL-1] Recorded BEFORE the fail, unconditionally — the retry
-         * decision (src/core/compile.c) reads it only under `--engine=auto`
-         * with neither force flag, but computing it always costs nothing
-         * (one snprintf on an already-refusing path) and keeps this site
-         * free of any awareness of WHO is asking, which is what "no
-         * try/catch-shaped clause at the pcrec_ctx_fail site" means in practice:
-         * the diagnostic below is unchanged, and this is a plain field
-         * write, not a branch on the caller's mode. */
-        cx->dfa_overflowed = true;
-        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                 "dfa overflowed: >%d states", d->maxstates);
-        /* [ENG-ABS] AN OPTIONAL MACHINE REPORTS RATHER THAN REFUSES, and this
-         * is the one line that makes the anchored MATCH-HERE form's cap
-         * overflow a SELECTION OUTCOME instead of a diagnostic
-         * (docs/design/anchored_match_unwrapped.md §5.2). It sits AFTER
-         * [SEL-1]'s record and BEFORE the `pcrec_ctx_fail`, so both are unchanged
-         * character for character on every mandatory machine — which is what
-         * keeps `--engine=auto`'s retry contract untouched. The driver that
-         * asked for an optional machine is the one that knows
-         * `Ctx.dfa_overflowed` does not mean what it says here; it saves and
-         * restores that record around the build (src/core/compile.c). */
-        if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
-        pcrec_build_trace_refused(cx);
-        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%d states; "
-                 "%s)", d->maxstates, dfa_way_out(d));
-    }
+    /* [SEL-1] the state cap, through the one decline exit: [SEL-1]'s record
+     * written unconditionally (the retry decision, src/core/compile.c, reads
+     * it only under `--engine=auto` with neither force flag), then a
+     * mandatory machine refuses and an OPTIONAL one ([ENG-ABS]: its overflow
+     * is a SELECTION OUTCOME, docs/design/anchored_match_unwrapped.md §5.2)
+     * lands in its build's decline frame. The driver that asked for an
+     * optional machine is the one that knows `Ctx.dfa_overflowed` does not
+     * mean what it says then; it saves and restores that record around the
+     * build (src/core/compile.c). */
+    if (d->n >= d->maxstates)
+        dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
     /* Which views need storage of their own, and which alias an earlier one.
      * Computed BEFORE anything is spent so the K7 charge below counts exactly
      * the lists this state will really own. */
@@ -2253,10 +2299,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
     for (int u = 0; u < d->natoms; u++)
         if (owner[u] == u) charge += up[u].pay ? 2LL * up[u].nlist
                                                : up[u].nlist;
-    if (subset_charge(cx, d, charge)) {
-        d->overflowed = true;
-        return PCREC_DFA_DEAD;
-    }
+    subset_charge(cx, d, charge);
     if (d->n == d->cap) {
         int ncap = d->cap ? d->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY: on failure d->st still points at
@@ -2711,20 +2754,23 @@ static const BuildKind build_kinds[] = {
  * `prune` accept-prunes lower-priority threads (on for every forward
  * machine, off for the reverse machine, which must keep every thread to
  * find the earliest start); `reverse` selects which side of a `(?m)$`-style
- * assertion each closure reads. `optional` means an overflow RECORDS on
- * `d->overflowed` and returns `PCREC_DFA_DEAD` instead of `pcrec_ctx_fail`ing — a
- * selection outcome for a machine nothing needs, never a diagnostic, per
- * `[SEL-1]`. Resets `d`'s per-machine fields unconditionally at entry: one
- * `Dfa` is reused across a compile's several builds.
+ * assertion each closure reads. `optional` means an overflow DECLINES the
+ * machine instead of refusing the compile: the build lands in its own
+ * DECLINE frame (below) and returns with `d->overflowed` set — a selection
+ * outcome for a machine nothing needs, never a diagnostic, per `[SEL-1]`.
+ * Resets `d`'s per-machine fields unconditionally at entry: one `Dfa` is
+ * reused across a compile's several builds.
  *
  * [OPT-RETRY-REUSE] A PURE FUNCTION OF A NAMED KEY, and the compile relies on
  * it: every caller goes through `pcrec_build_min_dfa` (src/opt/dfamemo.c),
  * which reuses a machine across retry attempts when the NFA's states, these
  * parameters, `cx->opt`'s encoding/engine/two element budgets and the prior
  * `cx->subset_elems` all match. Reading any OTHER input here — another option
- * field, any `Ctx` state — must add it to that key in the same change. */
-void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                     int maxstates, int maxcells, int root, bool optional)
+ * field, any `Ctx` state — must add it to that key in the same change
+ * (the frame stack, `cx->frame`, is read only to arm and land, never as an
+ * input to the machine). */
+static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                           int maxstates, int maxcells, int root, bool optional)
 {
     /* [ENG-ABS] `optional` is placed on the MACHINE before anything can
      * overflow, because `intern` is where it is read and `intern` is reachable
@@ -2813,10 +2859,10 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->niset = 0;
     int8_t *wsi = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->n ? nfa->n : 1));
     uint32_t chrv[PCREC_MAX_CHAR_STEP_ATOMS];
-    if (!ctx_collect(cx, nfa, d, cbit)) return;
+    ctx_collect(cx, nfa, d, cbit);
     eqclasses(nfa, d);
-    if (d->island && !island_atoms(cx, nfa, d, wsi, chrv)) return;
-    if (!ctx_atoms(cx, d, chrv)) return;
+    if (d->island) island_atoms(cx, nfa, d, wsi, chrv);
+    ctx_atoms(cx, d, chrv);
     /* R1 A-3: the binding constraint for table machines is total emitted
      * table entries (gcc time is flat in data size), not state count alone */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
@@ -2956,11 +3002,6 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 
     /* worklist: any state (including EOL variants) with an unfilled row */
     for (int si = 0; si < d->n; si++) {
-        /* [ENG-ABS] An OPTIONAL machine that hit a cap stops HERE. Without
-         * this the loop would still terminate — `d->n` stops growing once
-         * `intern` starts returning `PCREC_DFA_DEAD` — but it would walk out
-         * every remaining row of a machine nothing will emit. */
-        if (d->overflowed) return;
         for (int c = 0; c < d->ncls; c++) {
             if (d->st[si].tr[c] != -2) continue;
             /* [UCP] U3 the non-ASCII byte column is never stepped
@@ -3009,6 +3050,41 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                 DFA_INVARIANT(cx, d->st[si].up[u].accept <= 1,
                               "an untagged DFA state carries an accept value "
                               "above 1 (endmark.md R.3)");
+}
+
+/* [CHECKERS] U2c-2 THE DECLINE FRAME of an OPTIONAL build (checkers.md
+ * §3.11, "The ONE decline exit"; D109 addendum): a thin wrapper, so no local
+ * of the body crosses the jump (coding.md §1.4). The frame (src/core/frame.c)
+ * is armed with the marks of every per-attempt registry; a decline of this
+ * machine (`dfa_decline`, any cap, mid-closure or not) jumps here, the ONE
+ * landing unwinds the registries to the marks, the frame is popped and the
+ * machine is marked overflowed (the one writer of `d->overflowed = true`).
+ * Only declines land here: a refusal or an allocation failure inside the
+ * build unwinds to the compile's FAIL frame (K60's class stays out), whose
+ * landing discards this frame. Nothing the jump skips owns heap: `d->st` and
+ * `d->tab` are the Dfa's (freed by `job_cleanup`), the rest is arena. The
+ * frame lives HERE, not in `pcrec_build_min_dfa`, because the mark_prio probe
+ * (src/core/compile.c) builds through this entry directly. Nothing below is
+ * modified between the `setjmp` and the jump. A MANDATORY build arms
+ * nothing: its overflow refuses the compile. */
+void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                     int maxstates, int maxcells, int root, bool optional)
+{
+    if (!optional) {
+        build_dfa_body(cx, nfa, d, prune, reverse, maxstates, maxcells, root, false);
+        return;
+    }
+    jmp_buf jb;
+    PcrecFrame f;
+    pcrec_frame_arm(cx, &f, &jb, PCREC_FRAME_DECLINE);
+    if (setjmp(jb)) {
+        pcrec_frame_land(cx, &f);
+        pcrec_frame_pop(cx, &f);
+        d->overflowed = true;
+        return;
+    }
+    build_dfa_body(cx, nfa, d, prune, reverse, maxstates, maxcells, root, true);
+    pcrec_frame_pop(cx, &f);
 }
 
 /* [NEVER-MATCH] True when no state of `d` accepts in any view: nothing the

@@ -251,9 +251,10 @@ Arena *pcrec_scope_arena(Scope *s)
     return c;
 }
 
-void pcrec_scope_unwind(Arena *a)
+void pcrec_scope_unwind_to(Arena *a, const LEnt *mark)
 {
-    while (a->open) {
+    while (a->open != mark) {
+        if (!a->open) reg_fail(a, "a recovery frame's scope mark is not an open scope");
         Scope s = { a, a->open, mark_pay(a->open)->gen };
         pcrec_scope_close(&s);
     }

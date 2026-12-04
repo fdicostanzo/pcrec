@@ -11281,8 +11281,9 @@ static bool cand_takes(const CandRow *r, const CandSel *s)
  * (`CANDORACLE undeclared-read`), so the check reads the calls the
  * predicates make, not the declarations it holds them to. A check walk
  * (`cand_select_quiet`) is not a read and runs with the stack set aside. A
- * longjmp out of a predicate leaves the depth raised, so the compile's
- * recovery point clears it (src/core/compile.c). */
+ * longjmp out of a predicate leaves the depth raised, so every landing
+ * restores it to its frame's mark (the recovery frame's `cand-eval` row,
+ * src/core/frame.c). */
 #define CAND_EVAL_MAX 64   /* deeper than any acyclic read chain over the slots */
 static _Thread_local int cand_eval_depth;
 static _Thread_local int cand_eval_base;   /* the stack's bottom for the current walk */
@@ -11294,11 +11295,17 @@ static _Thread_local CandSlot cand_eval_slot[CAND_EVAL_MAX];
  * [REQ-HANDOFF-L1] cycle the slot graph declares acyclic in its rows). */
 static _Thread_local uint64_t cand_eval_flags[CAND_EVAL_MAX];
 
-/* `pcrec_cand_eval_reset` (internal.h): empties the stack. */
-void pcrec_cand_eval_reset(void)
+/* `pcrec_cand_eval_mark` / `_unwind_to` (internal.h): the stack's depth
+ * and walk base, packed (both below CAND_EVAL_MAX), and their restore. */
+uintptr_t pcrec_cand_eval_mark(void)
 {
-    cand_eval_depth = 0;
-    cand_eval_base = 0;
+    return (uintptr_t)cand_eval_depth << 16 | (uintptr_t)cand_eval_base;
+}
+
+void pcrec_cand_eval_unwind_to(uintptr_t mark)
+{
+    cand_eval_depth = (int)(mark >> 16);
+    cand_eval_base = (int)(mark & 0xFFFFu);
 }
 static void cand_oracle_fail(const char *what, const char *a, const char *b,
                              const char *site);
