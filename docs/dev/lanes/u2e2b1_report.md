@@ -95,6 +95,6 @@ Two items to reconcile there:
   - `270-u2e2b1-test` (make test).
   - `271-u2e2b1-mech`: S3990-S4006; the re-anchored rows S3840 S3897 S1080 S126 S3286 S3302 S3312 S3895 S3898 S3953 S3907 S3889 S881 S887 S3952 S768 S3891 S72 S73 S615 S3685; plus S3797 S3798 S71.
   - `272-u2e2b1-sweep`: emit sweep `--ref main`, streams including facts. DECLARED movers: the K175 `.rxt` composition (compound) artifacts only.
-- Final-tree test-codegen/test-registry: run after R10. The verdict is in the reply to main; logs are in scratch `codegen_final.log` and `registry_final.log`.
+- Final-tree (af44607ce) gates: test-registry GREEN. test-codegen RED on exactly the two BASE failures, and no others (2 FAIL lines): [K37] S3985 does not source gen_timeout.sh, and [SABANCHOR] S3654 SITE 2. The queued `270-u2e2b1-test` will therefore read red at test-codegen until rxtcomp2's owner fixes those two rows. Logs: scratch `codegen_final.log`, `registry_final.log`.
 - Out-of-scope bugs filed: none new. The two base issues (S3985's K37 and S3654's stale anchor) are reported above for the rxtcomp2 owner.
 - Scratch, not committed: `$PCREC_TMPDIR/scratch/u2e2b1/`. It holds the base tree `ref/`, `drill.py`, `spot.sh`, `perf/run.sh` and the job scripts in `jobs/`.
