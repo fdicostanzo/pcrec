@@ -905,7 +905,11 @@ static char pair_first[96];
  * of the shortest subject over `alpha` that can show the fact, -1 when none
  * can. A fact true on the machine that no pool subject showed is a NOTE
  * naming that length when it exceeds the pool's longest subject, never a
- * silent pass and never a FAIL the pool could not have avoided. */
+ * silent pass and never a FAIL the pool could not have avoided.
+ * Both run inside the compile hook and ask `pcrec_dfa_seed_of`, whose
+ * invariant refuses by longjmp: their tables are SCOPE entries on the
+ * compile's arena (coding.md 1.6, r170 MEMSTRUCT-5), released by the close
+ * on return and by the arena's teardown on a refusal. */
 
 /* `primed`: the fewest bytes of `alpha` that step the priming table from
  * row 0 to a row whose column differs from row 0 (breadth first). */
@@ -913,7 +917,9 @@ static int primed_witness_len(Ctx *cx, const Dfa *x, const PcrecPrime *pt,
                               const char *alpha)
 {
     if (!pt || x->nprime <= 1) return -1;
-    int *dist = malloc((size_t)pt->nrows * sizeof *dist), *q = malloc((size_t)pt->nrows * sizeof *q);
+    Scope sc = pcrec_scope_open(&cx->arena);
+    int *dist = pcrec_scope_malloc(&sc, (size_t)pt->nrows * sizeof *dist);
+    int *q = pcrec_scope_malloc(&sc, (size_t)pt->nrows * sizeof *q);
     for (int r = 0; r < pt->nrows; r++) dist[r] = -1;
     int qh = 0, qt = 0, best = -1;
     dist[0] = 0;
@@ -927,8 +933,7 @@ static int primed_witness_len(Ctx *cx, const Dfa *x, const PcrecPrime *pt,
             if (dist[t] < 0) { dist[t] = dist[r] + 1; q[qt++] = t; }
         }
     }
-    free(dist);
-    free(q);
+    pcrec_scope_close(&sc);
     return best;
 }
 
@@ -939,7 +944,9 @@ static int primed_witness_len(Ctx *cx, const Dfa *x, const PcrecPrime *pt,
 static int dist_witness_len(Ctx *cx, const Dfa *x, const char *alpha)
 {
     if (x->n == 0) return -1;
-    int *dist = malloc((size_t)x->n * sizeof *dist), *q = malloc((size_t)x->n * sizeof *q);
+    Scope sc = pcrec_scope_open(&cx->arena);
+    int *dist = pcrec_scope_malloc(&sc, (size_t)x->n * sizeof *dist);
+    int *q = pcrec_scope_malloc(&sc, (size_t)x->n * sizeof *q);
     for (int i = 0; i < x->n; i++) dist[i] = -1;
     int qh = 0, qt = 0, best = -1;
     for (int r = 0; r < (x->nprime ? x->nprime : 1); r++)
@@ -967,9 +974,58 @@ static int dist_witness_len(Ctx *cx, const Dfa *x, const char *alpha)
             q[qt++] = h->scan_next;
         }
     }
-    free(dist);
-    free(q);
+    pcrec_scope_close(&sc);
     return best;
+}
+
+/* THE SUBJECT POOL of one case: every subject over `alpha` up to `maxlen`
+ * bytes (exhaustive), then 300 pseudo-random longer ones, then the case's
+ * extra subject (K174 (2)) once, last. `next_subject` hands them out in
+ * that order (r170 MEMSTRUCT-6 (b): one generator, no jump into the loop). */
+typedef struct {
+    const char *alpha;
+    int na, maxlen;
+    const Extra *xs;   /* the extra subject still owed, or NULL */
+    long iter;
+    unsigned rng;
+} Pool;
+
+/* A case's pool, before its first subject. */
+static Pool pool_open(const Case *k)
+{
+    Pool p = { k->alpha, (int)strlen(k->alpha), 1, extra_of(k->pat), 0, 12345u };
+    for (long cnt = p.na; cnt * p.na <= 20000 && p.maxlen < 12; cnt *= p.na) p.maxlen++;
+    return p;
+}
+
+/* Writes the pool's next subject into `s`: its length, or -1 when the pool
+ * is spent. */
+static int next_subject(Pool *p, uint8_t *s)
+{
+    const long iter = p->iter++;
+    const int na = p->na;
+    long r = iter, len = 0, span = 1;
+    while (r >= span) { r -= span; span *= na; len++; }
+    if (len <= p->maxlen) {   /* exhaustive: `iter`'s digits in base `na` */
+        for (int i = (int)len - 1; i >= 0; i--) { s[i] = (uint8_t)p->alpha[r % na]; r /= na; }
+        return (int)len;
+    }
+    long tot = 0;
+    span = 1;
+    for (int L = 0; L <= p->maxlen; L++) { tot += span; span *= na; }
+    if (iter - 1 > 300 + 50000 || iter - tot >= 300) {
+        const Extra *xs = p->xs;
+        if (!xs) return -1;
+        p->xs = NULL;
+        int n = (int)strlen(xs->lead);
+        memcpy(s, xs->lead, (size_t)n);
+        for (int i = 0; i < xs->nrep && n < SUBJ_MAX; i++) s[n++] = (uint8_t)xs->rep;
+        return n;
+    }
+    const int n = p->maxlen + 1 + (int)((p->rng = p->rng * 1103515245u + 12345u) >> 16) % 8;
+    for (int i = 0; i < n; i++)
+        s[i] = (uint8_t)p->alpha[((p->rng = p->rng * 1103515245u + 12345u) >> 16) % (unsigned)na];
+    return n;
 }
 
 /* Builds every machine of the current case from `root` into `B` and checks
@@ -1066,42 +1122,8 @@ static void run_case(Ctx *cx, Ast *root)
     char buf[SUBJ_MAX + 24];
     uint8_t s[SUBJ_MAX];
     int pool_max = 0;   /* the longest subject simulated (K174 (2)) */
-    const Extra *xs = extra_of(k->pat);
-    bool extra_done = xs == NULL;
-    int na = (int)strlen(k->alpha), maxlen = 1;
-    for (long cnt = na; cnt * na <= 20000 && maxlen < 12; cnt *= na) maxlen++;
-    unsigned rng = 12345u;
-    for (long iter = 0;; iter++) {
-        int n;
-        /* exhaustive up to maxlen, then 300 pseudo-random longer subjects */
-        static int idx[64];
-        if (iter == 0) { n = 0; memset(idx, 0, sizeof idx); }
-        else {
-            long r = iter, len = 0, span = 1;
-            while (r >= span) { r -= span; span *= na; len++; }
-            if (len > maxlen) {
-                long ex = iter;
-                long tot = 0; span = 1;
-                for (int L = 0; L <= maxlen; L++) { tot += span; span *= na; }
-                if (iter - 1 > 300 + 50000 || ex - tot >= 300) {
-                    if (extra_done) break;
-                    /* K174 (2) the case's extra subject, once, last */
-                    extra_done = true;
-                    n = (int)strlen(xs->lead);
-                    memcpy(s, xs->lead, (size_t)n);
-                    for (int i = 0; i < xs->nrep && n < SUBJ_MAX; i++) s[n++] = (uint8_t)xs->rep;
-                    goto have;
-                }
-                n = maxlen + 1 + (int)((rng = rng * 1103515245u + 12345u) >> 16) % 8;
-                for (int i = 0; i < n; i++)
-                    s[i] = (uint8_t)k->alpha[((rng = rng * 1103515245u + 12345u) >> 16) % (unsigned)na];
-                goto have;
-            }
-            n = (int)len;
-            for (int i = n - 1; i >= 0; i--) { idx[i] = (int)(r % na); r /= na; }
-        }
-        for (int i = 0; i < n; i++) s[i] = (uint8_t)k->alpha[idx[i]];
-    have:
+    Pool pool = pool_open(k);
+    for (int n; (n = next_subject(&pool, s)) >= 0; ) {
         if (n > pool_max) pool_max = n;
         memcpy(buf, s, (size_t)n);
         buf[n] = 0;
