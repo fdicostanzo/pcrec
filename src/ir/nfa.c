@@ -1246,6 +1246,7 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
     nfa->lower = *lower;
     nfa->nchk = 0;
+    nfa->prime = NULL;   /* [CHECKERS] U2c-3 the priming table is per build */
     /* [CHECKERS] U2b §3.1's DECLARED NON-COMBINATION, held at the record
      * (it was mark_distances' loud arm at stage A): a build that lowers
      * end-mark tails lowers its checker-hosted lookarounds ERASE, so no

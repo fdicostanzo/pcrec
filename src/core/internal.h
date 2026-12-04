@@ -2701,6 +2701,12 @@ typedef struct PcrecChkMachine {
     uint8_t  clsmap[256];
     int     *tr;
     uint8_t *acc;
+    /* [CHECKERS] U2c-3 the body's REACH in BYTES, `w_c` (checkers.md
+     * §3.2 item 4): the longest byte string the body matches, from its own
+     * NFA (`pcrec_width_walk`), -1 when unbounded. Past `reach` bytes a
+     * SUFFIX checker's state depends only on the last `reach` bytes, which
+     * is what the projection and the priming window read. */
+    int      reach;
 } PcrecChkMachine;
 
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
@@ -2718,6 +2724,25 @@ typedef struct {
     uint8_t                side, pol;    /* `ChkSide`, `ChkPol` */
     const PcrecChkMachine *m;
 } PcrecChk;
+
+/* [CHECKERS] U2c-3 THE PRIMING TABLE of one direction (checkers.md §3.6):
+ * a DFA over UNPROJECTED tuples of the build's CONSUMED-side checker states
+ * (one component per consumed checker, in checker-list order), rooted at the
+ * start tuple (row 0: nothing consumed), its transitions each component's
+ * own step. Machine-independent (it reads the checker list and the
+ * direction only), so ONE table per `Nfa` serves every machine built over it;
+ * each machine selects its start state through its own START-INDEX COLUMN
+ * (`Dfa.seedcol`, `pcrec_dfa_seed_of`). Built by `pcrec_prime_walk`
+ * (src/ir/dfa.c) at its own build-site row; arena-owned. `before` is the
+ * window the run-time priming steps (the widest consumed checker's reach in
+ * bytes, -1 unbounded). */
+typedef struct PcrecPrime {
+    int      nrows, ncons, ncls;
+    uint8_t  clsmap[256];
+    int     *tr;       /* [row * ncls + class] the next row */
+    int     *tup;      /* [row * ncons] the row's checker states */
+    int      before;
+} PcrecPrime;
 
 typedef struct {
     NKind   k;
@@ -2797,6 +2822,11 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
+    /* [CHECKERS] U2c-3 this NFA's PRIMING TABLE (`PcrecPrime`), built once
+     * by the first machine build over it that has a consumed-side checker
+     * (`pcrec_build_min_dfa`); NULL before that and on every NFA without
+     * one. Reset by each NFA build, with the checker list. */
+    const PcrecPrime *prime;
 } Nfa;
 
 /* [OPT-REVEND] L0 the erasure kinds `Nfa.erased` records (src/ir/nfa.c). A
@@ -3198,6 +3228,20 @@ typedef struct {
     int         niv;
 } PcrecCtxSet;
 
+/* [CHECKERS] U2c-3 a machine's DECLINE FACTS (checkers.md §3.10, rev 3's
+ * record), each one derivation stored with the machine and read by the
+ * reader whose hazard it names, never a stand-in:
+ *   primed        the build has a CONSUMED-side checker: its start depends
+ *                 on more than the byte before (the seed and reseed sites)
+ *   resolves      the build has an UPCOMING-side checker: on the reverse
+ *                 machine, a RESOLVE phase below `search_from` (rev-end)
+ *   dist_accepts  some accept carries `adist != 0`: the match end is not the
+ *                 accepting position (cover's walk depth)
+ * All false on every checker-free machine. */
+typedef struct {
+    bool primed, resolves, dist_accepts;
+} PcrecDfaFacts;
+
 typedef struct {
     DState  *st;       /* heap (realloc'd) */
     int      n, cap;
@@ -3333,6 +3377,20 @@ typedef struct {
      * state after the first byte is the ordinary construction's. An INPUT, so
      * `pcrec_build_min_dfa`'s memo keys on it; the build never writes it. */
     bool     notempty;
+    /* [CHECKERS] U2c-3 THE START-INDEX COLUMN (checkers.md §3.6), the
+     * generalization of `s1u[]`: `seedcol[row * natoms + u]` is the start
+     * state of a scan whose bytes before it drove the build NFA's priming
+     * table (`Nfa.prime`) to `row` and whose previous byte has context atom
+     * `u` (-1: dead). Row 0 is the start tuple, so row 0's entries ARE
+     * `s1u[]`. `nprime` 0 and `seedcol` NULL on a machine with no
+     * consumed-side checker, whose column is `s1u[]` itself. A remapped ROOT
+     * of minimization and of the scan-edge pass (§3.2 item 5). Read only
+     * through `pcrec_dfa_seed_of`. Arena. */
+    int      nprime;
+    int     *seedcol;
+    /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): what a
+     * DECLINE reader asks of the machine, derived once by the build. */
+    PcrecDfaFacts facts;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -8539,6 +8597,23 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
  * there. Equals `accept ? adist : -1` on every machine without the column. */
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
+/* [CHECKERS] U2c-3 the START-INDEX COLUMN's one accessor (checkers.md
+ * §3.6): the start state of `d` for priming row `row` (0 when the build has
+ * no consumed-side checker, or when nothing was consumed) and previous-byte
+ * context atom `u`; -1 = dead. A row out of range is an internal error. */
+int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
+/* [CHECKERS] U2c-3 the machine-fact record's readers (`PcrecDfaFacts`). */
+static inline bool pcrec_dfa_primed(const Dfa *d) { return d->facts.primed; }
+static inline bool pcrec_dfa_resolves(const Dfa *d) { return d->facts.resolves; }
+static inline bool pcrec_dfa_dist_accepts(const Dfa *d) { return d->facts.dist_accepts; }
+/* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
+ * `pcrec_bs_priming_*`, src/opt/dfamemo.c): the priming table of `nfa`'s
+ * consumed-side checkers (each already built), its rows capped at
+ * `maxrows` and rows x classes at `maxcells`, each row tested AT INTERNING;
+ * an overflow is a MANDATORY decline (the artifact's overflow) through the
+ * one decline exit. NULL when no checker is consumed-side. */
+const PcrecPrime *pcrec_prime_walk(Ctx *cx, const Nfa *nfa, int maxrows,
+                                   int maxcells);
 
 /* The value `DState.tr[]` carries for "dead" (no successor). [CHECKERS]
  * U2c-2: no longer what `intern` returns to an overflowed optional machine
@@ -8630,7 +8705,8 @@ typedef struct {
 extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
     pcrec_bs_match_here, pcrec_bs_retry, pcrec_bs_revend_forward,
     pcrec_bs_revend_reverse, pcrec_bs_revend_match_here, pcrec_bs_landmark,
-    pcrec_bs_checker_forward, pcrec_bs_checker_reverse;
+    pcrec_bs_checker_forward, pcrec_bs_checker_reverse,
+    pcrec_bs_priming_forward, pcrec_bs_priming_reverse;
 /* The value of limits.def row `id` for this compile: its built-in value, or
  * the compile's raise-only override where the row has one (`pcrec_options`'
  * field, 0 = the built-in). A row read by ID is declared in src/core/

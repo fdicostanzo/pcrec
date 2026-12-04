@@ -218,6 +218,10 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
             if (d->s1u[u] >= 0) d->s1u[u] = seq[part[d->s1u[u]]];
         for (int u = 0; u < d->natoms; u++)
             if (d->s1g[u] >= 0) d->s1g[u] = seq[part[d->s1g[u]]];
+        /* [CHECKERS] U2c-3 the start-index column is a ROOT too (checkers.md
+         * §3.2 item 5): every cell remaps from its own pre-merge id. */
+        for (int i = 0; d->seedcol && i < d->nprime * d->natoms; i++)
+            if (d->seedcol[i] >= 0) d->seedcol[i] = seq[part[d->seedcol[i]]];
     }
     pcrec_scope_close(&sc);
 }

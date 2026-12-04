@@ -1427,6 +1427,119 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
     return pr;
 }
 
+/* ---- [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6) ----
+ *
+ * The priming table is a DFA over UNPROJECTED tuples of the consumed-side
+ * checkers' states: its rows are the tuples reachable from the start tuple
+ * by stepping every component on the same byte, its classes the join of the
+ * checkers' own byte classes. It reads the checker list and nothing of any
+ * machine's threads, so one table per `Nfa` serves every machine over it,
+ * and each machine's start-index column (`Dfa.seedcol`) projects a row's
+ * tuple against its own start state (§3.2 item 4) when that state interns.
+ *
+ * THE MACHINE THE WALK'S BUDGETS ARE FOR: the walk's row is MANDATORY
+ * (§3.1's table: an overflow is the artifact's overflow), so its charges and
+ * its decline name this record, a mandatory machine with no states and no
+ * island. Read only by `subset_charge` and `dfa_decline` (`optional`,
+ * `island`). */
+static const Dfa prime_machine;
+
+/* Refines `cls[0..256)` (currently `*ncls` classes) by checker `m`'s own
+ * byte classes: two bytes stay together iff they shared a class AND share
+ * `m`'s. `map` is scratch of at least 256 x 256 ints. */
+static void prime_refine(int *cls, int *ncls, const PcrecChkMachine *m, int *map)
+{
+    const int w = m->ncls;
+    for (int i = 0; i < *ncls * w; i++) map[i] = -1;
+    int nn = 0;
+    for (int b = 0; b < 256; b++) {
+        int *slot = &map[cls[b] * w + m->clsmap[b]];
+        if (*slot < 0) *slot = nn++;
+        cls[b] = *slot;
+    }
+    *ncls = nn;
+}
+
+const PcrecPrime *pcrec_prime_walk(Ctx *cx, const Nfa *nfa, int maxrows,
+                                   int maxcells)
+{
+    int ncons = 0;
+    for (int c = 0; c < nfa->nchk; c++)
+        ncons += (ChkSide)nfa->chks[c].side == CHK_CONSUMED;
+    if (ncons == 0) return NULL;
+    const PcrecChkMachine **cm =
+        pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof *cm);
+    PcrecPrime *pt = pcrec_arena_alloc(&cx->arena, sizeof *pt);
+    pt->ncons = ncons;
+    pt->before = 0;
+    int k = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        if ((ChkSide)nfa->chks[c].side != CHK_CONSUMED) continue;
+        const PcrecChkMachine *m = nfa->chks[c].m;
+        DFA_INVARIANT(cx, m != NULL, "the priming walk met a checker that "
+                      "was not built (the build site's checker_build was "
+                      "bypassed)");
+        cm[k++] = m;
+        if (pt->before >= 0)
+            pt->before = m->reach < 0 ? -1
+                       : m->reach > pt->before ? m->reach : pt->before;
+    }
+    /* the classes: the join of every consumed checker's byte classes */
+    int cls[256] = {0}, ncls = 1;
+    int *map = pcrec_arena_alloc(&cx->arena, (size_t)256 * 256 * sizeof(int));
+    for (int i = 0; i < ncons; i++) prime_refine(cls, &ncls, cm[i], map);
+    uint8_t rep[256];
+    bool seen[256] = {false};
+    for (int b = 0; b < 256; b++) {
+        pt->clsmap[b] = (uint8_t)cls[b];
+        if (!seen[cls[b]]) { seen[cls[b]] = true; rep[cls[b]] = (uint8_t)b; }
+    }
+    pt->ncls = ncls;
+    /* the build-site row's two limit columns as one row bound, as
+     * `pcrec_build_dfa` combines them (`maxcells / ncell`) */
+    int lim = maxrows;
+    if (lim > maxcells / ncls) lim = maxcells / ncls;
+    int *cur = pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof(int));
+    int *nxt = pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof(int));
+    for (int i = 0; i < ncons; i++) cur[i] = cm[i]->start;
+    IdTab t;
+    idtab_open(&t, cx, &prime_machine, true, 0, cur, ncons);
+    int *tr = NULL;
+    size_t trcap = 0;
+    for (int r = 0; r < t.n; r++) {
+        memcpy(cur, idtab_at(&t, r), (size_t)ncons * sizeof(int));
+        for (int q = 0; q < ncls; q++) {
+            for (int i = 0; i < ncons; i++) {
+                const PcrecChkMachine *m = cm[i];
+                nxt[i] = cur[i] < 0 ? -1
+                       : m->tr[(size_t)cur[i] * (size_t)m->ncls + m->clsmap[rep[q]]];
+            }
+            int id = idtab_intern(&t, nxt, ncons);
+            /* each ROW is tested at interning (§3.6), against both columns */
+            if (id >= lim)
+                dfa_decline(cx, &prime_machine, DK_STATES,
+                            (DeclineArg){ lim, 0, "states" });
+            size_t need = (size_t)(r + 1) * (size_t)ncls;
+            if (need > trcap) {
+                size_t ncap = trcap ? trcap * 2 : (size_t)ncls * 16;
+                while (ncap < need) ncap *= 2;
+                tr = arena_regrow(&cx->arena, tr, trcap * sizeof(int),
+                                  ncap * sizeof(int));
+                trcap = ncap;
+            }
+            tr[(size_t)r * (size_t)ncls + (size_t)q] = id;
+        }
+    }
+    pt->nrows = t.n;
+    pt->tr = tr;
+    pt->tup = pcrec_arena_alloc(&cx->arena,
+                                (size_t)t.n * (size_t)ncons * sizeof(int));
+    for (int r = 0; r < t.n; r++)
+        memcpy(pt->tup + (size_t)r * (size_t)ncons, idtab_at(&t, r),
+               (size_t)ncons * sizeof(int));
+    return pt;
+}
+
 /* A DEFERRED BRANCH: the split edge the walk has not taken yet, with the
  * open-loop context it must resume under. This stack IS the recursion the
  * pre-K18 closure did with C frames, made explicit -- see clo_walk. */
@@ -2778,6 +2891,10 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
+    /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
+    d->facts = (PcrecDfaFacts){ false, false, false };
+    d->nprime = 0;
+    d->seedcol = NULL;
     /* D164 B3 a machine is TAGGED when an accept reports a mark distance
      * (`NState.dist`): only the end mark's pair construction writes one. */
     d->tagged = false;
@@ -2999,6 +3116,32 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             : d->s1u[u];
     for (int u = m.natoms; u < PCREC_MAX_CTX_ATOMS; u++)
         d->s1u[u] = d->s1g[u] = -1;   /* no such atom: never read */
+    /* [CHECKERS] U2c-3 THE START-INDEX COLUMN (checkers.md §3.6): one
+     * start state per (priming row x previous-byte atom), each the root's
+     * closure at that row's tuple (projected when it interns). Row 0 is the
+     * start tuple, whose states are `s1u[]` above, so the column only adds
+     * rows 1..; closed as `s1u[]` is (`gst_ok` the notempty root's). A `\G`
+     * family (`s1g[]`) has no column: a `\G` outside every lookaround body
+     * routes the pattern to ENG_ATTEMPT, which declines a consumed-side
+     * checker (§3.10's `attempt-look` row). */
+    if (nfa->prime) {
+        const PcrecPrime *pt = nfa->prime;
+        DFA_INVARIANT(cx, sc.pr != NULL && pt->ncons == sc.pr->ncons,
+                      "a priming table whose width is not the build's "
+                      "consumed-side checker count");
+        d->nprime = pt->nrows;
+        d->seedcol = pcrec_arena_alloc(&cx->arena, (size_t)pt->nrows *
+                                       (size_t)m.natoms * sizeof(int));
+        for (int u = 0; u < m.natoms; u++) d->seedcol[u] = d->s1u[u];
+        for (int r = 1; r < pt->nrows; r++) {
+            int g = idtab_intern(&sc.pr->gchk, pt->tup + (size_t)r * (size_t)pt->ncons,
+                                 pt->ncons);
+            for (int u = 0; u < m.natoms; u++)
+                d->seedcol[(size_t)r * (size_t)m.natoms + (size_t)u] =
+                    make_state(cx, nfa, d, sm, &root, NULL, 1, g, false,
+                               d->notempty, u, &sc);
+        }
+    }
 
     /* worklist: any state (including EOL variants) with an unfilled row */
     for (int si = 0; si < d->n; si++) {
@@ -3040,6 +3183,16 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
             d->st[si].tr[c] = tgt;
         }
         if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
+    }
+    /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): two
+     * facts of the checker list, one of the built accept column (which
+     * minimization keeps: it merges only states of equal accept output). */
+    if (sc.pr) {
+        d->facts.primed = sc.pr->ncons > 0;
+        d->facts.resolves = sc.pr->upcoming;
+        for (int si = 0; si < d->n && !d->facts.dist_accepts; si++)
+            for (int u = 0; u < d->natoms; u++)
+                if (d->st[si].up[u].adist != 0) d->facts.dist_accepts = true;
     }
     /* D164 B3 (endmark.md §R.3): an untagged machine's accept values are the
      * set {0} or nothing, which is what lets the value compares stand for the
@@ -3123,6 +3276,16 @@ bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd)
     for (int u = 0; u < rd->natoms; u++)
         if (rd->s1u[u] >= 0) return false;
     return true;
+}
+
+/* [CHECKERS] U2c-3 the start-index column's accessor (internal.h). */
+int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
+{
+    const int nrows = d->seedcol ? d->nprime : 1;
+    DFA_INVARIANT(cx, row >= 0 && row < nrows && u >= 0 && u < d->natoms,
+                  "a start-index column read outside its rows or atoms");
+    return d->seedcol ? d->seedcol[(size_t)row * (size_t)d->natoms + (size_t)u]
+                      : d->s1u[u];
 }
 
 /* [CHECKERS] U2b PR-4's accessors (internal.h). */

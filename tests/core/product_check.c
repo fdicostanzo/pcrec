@@ -108,10 +108,10 @@ static bool p2_open(void)
  * every machine that reads it and counted on that machine's line. */
 enum { P2_NOMATCH = -1, P2_INCONCLUSIVE = -2 };
 
-static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
-                   int *st, int *en)
+static void p2_run_from(void *code, void *md, const uint8_t *s, int n, int from,
+                        uint32_t opts, int *st, int *en)
 {
-    int rc = p2_match(code, s, (size_t)n, 0, opts, md, NULL);
+    int rc = p2_match(code, s, (size_t)n, (size_t)from, opts, md, NULL);
     if (rc < 0) {
         *st = *en = rc == P2_NOMATCH ? P2_NOMATCH : P2_INCONCLUSIVE;
         return;
@@ -119,6 +119,13 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
     size_t *ov = p2_ov(md);
     *st = (int)ov[0];
     *en = (int)ov[1];
+}
+
+/* ... from offset 0. */
+static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
+                   int *st, int *en)
+{
+    p2_run_from(code, md, s, n, 0, opts, st, en);
 }
 
 /* ---- the families ------------------------------------------------------- */
@@ -305,10 +312,11 @@ static int atom_at(const Dfa *d, const uint8_t *s, int n, int i)
  * position's accept read in its view, under the atom of the byte AFTER it,
  * and the step taken FROM that view (r154 EOL-VIEW-UNCHECKED: the emitter
  * steps a final newline through the EOL view's row). */
-static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
+static int fwd_end_from(const Dfa *d, int start, const uint8_t *s, int n,
+                        int from)
 {
     int last = -1, S = start;
-    for (int pos = 0; S >= 0; pos++) {
+    for (int pos = from; S >= 0; pos++) {
         int v = view_at(d, S, pos, s, n), u = atom_at(d, s, n, pos);
         if (pcrec_dfa_view_accept(d, v, u))
             last = pos - pcrec_dfa_view_adist(d, v, u);
@@ -316,6 +324,43 @@ static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
         S = d->st[v].tr[d->clsmap[s[pos]]];
     }
     return last;
+}
+
+/* ... from offset 0, `start` the machine's `s0`. */
+static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
+{
+    return fwd_end_from(d, start, s, n, 0);
+}
+
+/* [CHECKERS] U2c-3 THE RUN-TIME PRIMING, as checkers.md §3.6 states the
+ * emitted scan does it: the NFA's priming table stepped from row 0 over the
+ * `before` bytes the direction reads (forward s[max(0, from - before) ..
+ * from) left to right; reverse s[e .. min(n, e + before)) right to left;
+ * `before` -1 = the whole side), giving the row the start-index column is
+ * read at. Row 0 when the NFA has no priming table. */
+static int prime_row(const PcrecPrime *pt, const uint8_t *s, int n, int at,
+                     bool reverse)
+{
+    if (!pt) return 0;
+    int r = 0;
+    if (!reverse) {
+        int lo = pt->before < 0 || pt->before > at ? 0 : at - pt->before;
+        for (int i = lo; i < at; i++) r = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[s[i]]];
+    } else {
+        int hi = pt->before < 0 || pt->before > n - at ? n : at + pt->before;
+        for (int i = hi - 1; i >= at; i--) r = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[s[i]]];
+    }
+    return r;
+}
+
+/* The forward start state at `from` (`s0` at the subject's start, else the
+ * start-index column at the primed row and the previous byte's atom). */
+static int fwd_seed(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
+                    int n, int from)
+{
+    if (from == 0) return d->s0;
+    return pcrec_dfa_seed_of(cx, d, prime_row(nfa->prime, s, n, from, false),
+                             d->catom[d->clsmap[s[from - 1]]]);
 }
 
 /* The reverse scan from `e` down to 0: the least `pos + adist`. It starts in
@@ -326,9 +371,14 @@ static int fwd_end(const Dfa *d, int start, const uint8_t *s, int n)
  * each accept under the atom of the byte BEFORE it; at subject position 0,
  * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
  * REV-EDGE). */
-static int rev_start(const Dfa *d, const uint8_t *s, int n, int e)
+static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
+                     int n, int e)
 {
-    int S = e == n ? d->s0 : d->s1u[atom_at(d, s, n, e)];
+    /* [CHECKERS] U2c-3 the reverse start is PRIMED over [e, e + before)
+     * (checkers.md §3.6, §3.9's priming row) through the column */
+    int S = e == n ? d->s0
+                   : pcrec_dfa_seed_of(cx, d, prime_row(nfa->prime, s, n, e, true),
+                                       atom_at(d, s, n, e));
     if (S < 0) return -1;
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
@@ -350,9 +400,13 @@ static int rev_start(const Dfa *d, const uint8_t *s, int n, int e)
 
 /* ---- one pattern --------------------------------------------------------- */
 
-enum { M_SEARCH, M_SEARCH_RAW, M_REVERSE, M_HERE, M_RETRY, M_MARKED, M_N };
+enum { M_SEARCH, M_SEARCH_RAW, M_REVERSE, M_HERE, M_RETRY, M_MARKED,
+       M_SEARCH_FROM, M_HERE_FROM, M_RETRY_FROM, M_N };
 static const char *const mname[M_N] = {
-    "search", "search-unminimized", "reverse", "match-here", "retry", "marked"
+    "search", "search-unminimized", "reverse", "match-here", "retry", "marked",
+    /* [CHECKERS] U2c-3 every startpos 1..n through the priming table and
+     * the start-index column (checkers.md §3.6, §3.10's PRIME sites) */
+    "search@from", "match-here@from", "retry@from"
 };
 
 /* One machine's line: subjects compared, wrong, POSITIVES (libpcre2 found a
@@ -496,12 +550,32 @@ static void run_case(Ctx *cx, Ast *root)
         tally(&t[M_RETRY], g == re, buf, g, re);
         g = fwd_end(md2, md2->s0, s, n);
         tally(&t[M_MARKED], g == ae, buf, g, ae);
-        if (has_rev && pe >= 0 && ps >= 0 && (!rev_cons || pe == n)) {
-            g = rev_start(rd, s, n, pe);
+        /* [CHECKERS] U2c-3 a consumed-side reverse checker (a lookahead) is
+         * primed now, so every end is reached (the RESOLVE phase below
+         * `search_from` is U2d's, and from 0 there is nothing below) */
+        if (has_rev && pe >= 0 && ps >= 0) {
+            g = rev_start(cx, rd, rn, s, n, pe);
             tally(&t[M_REVERSE], g == ps, buf, g, ps);
         } else if (has_rev && pe == P2_INCONCLUSIVE) {
             t[M_REVERSE].inc++;   /* its reference is the search's (r154) */
         }
+        /* [CHECKERS] U2c-3 every startpos past 0: the forward machines
+         * started from the column at the primed row (one line per machine;
+         * a subject counts once per startpos) */
+        for (int from = 1; from <= n; from++) {
+            snprintf(buf + n, sizeof buf - (size_t)n, "@%d", from);
+            p2_run_from(code, md, s, n, from, 0, &ps, &pe);
+            p2_run_from(code, md, s, n, from, P2_ANCHORED, &as, &ae);
+            p2_run_from(code, md, s, n, from, P2_ANCHORED | P2_NOTEMPTY_ATSTART,
+                        &rs, &re);
+            g = fwd_end_from(fd, fwd_seed(cx, fd, fn, s, n, from), s, n, from);
+            tally(&t[M_SEARCH_FROM], g == pe, buf, g, pe);
+            g = fwd_end_from(ad, fwd_seed(cx, ad, fn, s, n, from), s, n, from);
+            tally(&t[M_HERE_FROM], g == ae, buf, g, ae);
+            g = fwd_end_from(ne, fwd_seed(cx, ne, fn, s, n, from), s, n, from);
+            tally(&t[M_RETRY_FROM], g == re, buf, g, re);
+        }
+        buf[n] = 0;
     }
 
     for (int m = 0; m < M_N; m++) {
@@ -516,8 +590,6 @@ static void run_case(Ctx *cx, Ast *root)
                        ? "no reverse machine (a start anchor: ENG_ATTEMPT's route)"
                    : t[m].cases == 0 && t[m].inc > 0
                        ? "no subject compared: every reference call inconclusive"
-                   : t[m].cases == 0 && m == M_REVERSE
-                       ? "not reached (reverse priming is U2c/U2d's)"
                    : t[m].cases == 0
                        ? "no subject compared"
                        : "no positive subject: green for an always-reject machine, not counted",
@@ -543,6 +615,45 @@ static void run_case(Ctx *cx, Ast *root)
     } else {
         pass_n++;
         printf("PASS: %-46s width walk %lld..%lld\n", k->pat, pmin, pmax);
+    }
+    /* [CHECKERS] U2c-3 the machine-fact record (checkers.md §3.10) against
+     * the checker lists (`primed`/`resolves`) and a read of every view
+     * through PR-4's accessor (`dist_accepts`), on the forward search and
+     * the reverse machine; and the column's row 0 IS `s1u[]` (§3.6). */
+    {
+        const Dfa *fm[2] = { fd, rd };
+        const Nfa *fnn[2] = { fn, rn };
+        bool ok = true;
+        for (int i = 0; i < (has_rev ? 2 : 1); i++) {
+            bool cons = false, upc = false, dist = false;
+            for (int c = 0; c < fnn[i]->nchk; c++) {
+                cons |= (ChkSide)fnn[i]->chks[c].side == CHK_CONSUMED;
+                upc  |= (ChkSide)fnn[i]->chks[c].side == CHK_UPCOMING;
+            }
+            for (int st = 0; st < fm[i]->n; st++)
+                for (int u = 0; u < fm[i]->natoms; u++)
+                    dist |= pcrec_dfa_view_adist(fm[i], st, u) != 0;
+            ok &= pcrec_dfa_primed(fm[i]) == cons &&
+                  pcrec_dfa_resolves(fm[i]) == upc &&
+                  pcrec_dfa_dist_accepts(fm[i]) == dist &&
+                  (fnn[i]->prime != NULL) == cons &&
+                  (fm[i]->seedcol != NULL) == cons;
+            for (int u = 0; u < fm[i]->natoms; u++)
+                ok &= pcrec_dfa_seed_of(cx, fm[i], 0, u) == fm[i]->s1u[u];
+        }
+        if (ok) {
+            pass_n++;
+            printf("PASS: %-46s facts primed %d/%d resolves %d/%d dist %d/%d rows %d/%d\n",
+                   k->pat, pcrec_dfa_primed(fd), has_rev && pcrec_dfa_primed(rd),
+                   pcrec_dfa_resolves(fd), has_rev && pcrec_dfa_resolves(rd),
+                   pcrec_dfa_dist_accepts(fd), has_rev && pcrec_dfa_dist_accepts(rd),
+                   fn->prime ? fn->prime->nrows : 1,
+                   has_rev && rn->prime ? rn->prime->nrows : 1);
+        } else {
+            fprintf(stderr, "FAIL: %s: the machine-fact record or the column's "
+                    "row 0 disagrees with the checker list\n", k->pat);
+            fail_n++;
+        }
     }
     printf("INFO: %-46s states search %d (unminimized %d) reverse %d "
            "match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n, rd->n, ad->n,

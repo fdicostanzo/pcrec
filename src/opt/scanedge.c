@@ -362,6 +362,13 @@ static void in_degrees(const Dfa *d, int *indeg, bool *viewtgt, bool *seedtgt)
         if (d->s1g[u] >= 0 && d->s1g[u] < d->n)
         { indeg[d->s1g[u]]++; if (d->s1g[u] != d->s0) seedtgt[d->s1g[u]] = true; }
     }
+    /* [CHECKERS] U2c-3 the start-index column's rows past row 0 (row 0 IS
+     * `s1u[]`, counted above) are seed targets of the same kind
+     * (checkers.md §3.10: "the column's targets join indeg[]/seedtgt[]"). */
+    for (int i = d->natoms; d->seedcol && i < d->nprime * d->natoms; i++) {
+        int t = d->seedcol[i];
+        if (t >= 0 && t < d->n) { indeg[t]++; if (t != d->s0) seedtgt[t] = true; }
+    }
 }
 
 /* ---- the walk ----------------------------------------------------------- */
@@ -792,6 +799,9 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
             if (d->s1u[u] >= 0) d->s1u[u] = remap[d->s1u[u]];
             if (d->s1g[u] >= 0) d->s1g[u] = remap[d->s1g[u]];
         }
+        /* [CHECKERS] U2c-3 the start-index column, a root like `s1u[]` */
+        for (int i = 0; d->seedcol && i < d->nprime * d->natoms; i++)
+            if (d->seedcol[i] >= 0) d->seedcol[i] = remap[d->seedcol[i]];
     }
 
     free(indeg); free(ok); free(hp); free(vtg); free(stg); free(drop);

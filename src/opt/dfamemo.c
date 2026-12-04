@@ -53,6 +53,8 @@
 #include "core/internal.h"
 /* [CHECKERS] U2b the encoding's start gate, which a checker build reads */
 #include "enc/enc.h"
+/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`) */
+#include "facts/facts_derive.h"
 
 /* [CHECKERS] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, checkers.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)
@@ -93,6 +95,18 @@ const PcrecBuildSite pcrec_bs_checker_forward =
     { "checker-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
 const PcrecBuildSite pcrec_bs_checker_reverse =
     { "checker-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
+
+/* [CHECKERS] U2c-3 THE PRIMING WALK's row (checkers.md §3.1's table, §3.6;
+ * LATER-ROWS-FIT (iii)), one object per DIRECTION like the checker build's:
+ * its ROWS to the table cap (the emitted cell type, the reason 32,000 is the
+ * table ceiling) in `cap`, and rows x classes to the table-entry cap in
+ * `cells`, both read through `pcrec_limit_value`; MANDATORY (an overflow is
+ * the artifact's overflow); not a machine, so prune and the memo are unread
+ * (`false`). */
+const PcrecBuildSite pcrec_bs_priming_forward =
+    { "priming-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
+const PcrecBuildSite pcrec_bs_priming_reverse =
+    { "priming-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
 
 /* A limit column's value as a build's `int` bound, clamped rather than
  * truncated: a caller who raised it past INT_MAX asked for "as large as
@@ -277,6 +291,12 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         pcrec_ctx_fail(cx, 0, "internal error: a checker body outside the "
                        "product's admission (pattern offset %zu)",
                        c->look->reg_at);
+    /* [CHECKERS] U2c-3 the body's reach in bytes, from its own NFA before
+     * the suffix wrap (the projection's and the priming window's `w_c`) */
+    long long bmin, bmax;
+    pcrec_width_walk(cx, bn, &bmin, &bmax);
+    const int reach = bmax < 0 || bmax == PCREC_W_UNBOUNDED || bmax > INT_MAX
+                      ? -1 : (int)bmax;
     if ((ChkSide)c->side == CHK_CONSUMED) pcrec_nfa_wrap_unanchored(cx, bn);
     free(bd->st);
     free(bd->tab);
@@ -290,6 +310,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     PcrecChkMachine *m = pcrec_arena_alloc(&cx->arena, sizeof *m);
     m->n = bd->n;
     m->start = bd->s0;
+    m->reach = reach;
     m->ncls = bd->ncls;
     memcpy(m->clsmap, bd->clsmap, sizeof m->clsmap);
     m->tr = pcrec_arena_alloc(&cx->arena,
@@ -305,6 +326,26 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
             m->tr[(size_t)q * (size_t)bd->ncls + (size_t)k] = st->tr[k];
     }
     return m;
+}
+
+/* [CHECKERS] U2c-3 builds `nfa`'s priming table (NULL when no checker is
+ * consumed-side) through the direction's priming row, naming the row while
+ * it runs (a refusal's trace line reads it) and printing its own trace line:
+ * `interned` and `minimized` are its rows (it is not minimized). */
+static void prime_build(Ctx *cx, Nfa *nfa, bool reverse)
+{
+    const PcrecBuildSite *site = reverse ? &pcrec_bs_priming_reverse
+                                         : &pcrec_bs_priming_forward;
+    const long long before = cx->subset_elems;
+    const char *outer = cx->build_site;
+    cx->build_site = site->name;
+    nfa->prime = pcrec_prime_walk(cx, nfa, build_limit(cx, site->cap),
+                                  build_limit(cx, site->cells));
+    cx->build_site = outer;
+    if (!nfa->prime || !trace_on()) return;
+    fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
+            "minimized=%d\tbuilt\n", site->name, nfa->prime->nrows,
+            cx->subset_elems - before, nfa->prime->nrows);
 }
 
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
@@ -361,6 +402,10 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     for (int i = 0; i < nfa->nchk; i++)
         if (!nfa->chks[i].m)
             nfa->chks[i].m = checker_build(cx, nfa, &nfa->chks[i], reverse);
+    /* [CHECKERS] U2c-3 the NFA's PRIMING TABLE, once per NFA entry like its
+     * checkers (every machine over it shares it, checkers.md §3.6), at its
+     * own build-site row, with its own trace line. */
+    if (nfa->nchk && !nfa->prime) prime_build(cx, nfa, reverse);
     const long long before = cx->subset_elems;
     const char *outer = cx->build_site;
     cx->build_site = site->name;
