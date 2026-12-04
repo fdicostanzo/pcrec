@@ -1234,11 +1234,34 @@ typedef struct {
     int           *slot;       /* per checker: its `gchk` component, or -1 */
     bool           upcoming;   /* some checker is UPCOMING-side */
     IdTab          pay;        /* the payload table */
-    IdTab          gchk;       /* the `gchk` tuple table */
+    IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
     /* scratch for one payload or tuple under construction */
     int           *tmp;
     int            tmpcap;
+    /* [CHECKERS] U2c-3 per consumed checker (by slot): its start state (a
+     * sparse tuple omits a component there) and its reach `w_c` in bytes
+     * (-1: unbounded, never projected) */
+    int           *start_q, *wslot;
+    /* [CHECKERS] U2c-3 THE PROJECTION'S WALK TABLE (checkers.md §3.2 item
+     * 4, sparse): per NFA state, the slots of the consumed checkers whose
+     * `N_CHK` it reaches in fewer than `w_c` bytes, `near_slot[near_off[s]
+     * .. near_off[s + 1])`; `keep` the projection's per-slot stamps. Built
+     * by `prod_reach`, its cells charged once. */
+    int           *near_off, *near_slot;
+    uint32_t      *keep;
+    uint32_t       keepgen;
+    /* [CHECKERS] U2c-3 THE PENDING TUPLE: a step's (or a priming row's)
+     * UNPROJECTED tuple, as sparse pairs, which the target's closure reads
+     * (`GCHK_PENDING`) and its intern projects; never interned itself, so the
+     * charge is the projected tuples' only (an unprojected tuple holds every
+     * checker a byte woke, r129 D7's dense term). Its own buffer: the
+     * closure's payload work reuses `tmp`. */
+    int           *pend;
+    int            npend, pendcap;
 } Prod;
+
+/* The `gchk` value naming `Prod.pend` (ids are >= 0). */
+enum { GCHK_PENDING = -1 };
 
 /* Checker `c`'s state `q` as the resolution table reads it; `end` reads a
  * LIVE state as dead (§3.4: at the END view a pending obligation resolves as
@@ -1382,21 +1405,112 @@ static int pay_add(Prod *pr, int pid, int c, bool end)
     return end ? pay_end(pr, id) : id;
 }
 
+/* [CHECKERS] U2c-3 A `gchk` IS SPARSE (r153 GCHK-DENSE, checkers.md §3.2
+ * item 4): the sorted (slot, state) pairs of its components NOT at their
+ * checker's start state, so id 0, the empty tuple, is the start tuple and
+ * a tuple's cells (charged at interning) are its non-start components only,
+ * which the projection keeps few. */
+
 /* Checker `c`'s component of tuple `g` (`c` consumed-side). */
 static int gchk_get(const Prod *pr, int g, int c)
 {
-    return idtab_at(&pr->gchk, g)[pr->slot[c]];
+    const int sl = pr->slot[c];
+    const int *t = g == GCHK_PENDING ? pr->pend : idtab_at(&pr->gchk, g);
+    const int len = g == GCHK_PENDING ? pr->npend : idtab_len(&pr->gchk, g);
+    for (int i = 0; i < len && t[i] <= sl; i += 2)
+        if (t[i] == sl) return t[i + 1];
+    return pr->start_q[sl];
 }
 
-/* `gchk' = step(gchk, b)` per consumed-side checker (§3.4's transition). */
+/* Grows the pending tuple's buffer to `n` ints. */
+static void prod_pend(Prod *pr, int n)
+{
+    if (n <= pr->pendcap) return;
+    int ncap = pr->pendcap ? pr->pendcap : 16;
+    while (ncap < n) ncap *= 2;
+    pr->pend = arena_regrow(&pr->cx->arena, pr->pend,
+                            (size_t)pr->pendcap * sizeof(int),
+                            (size_t)ncap * sizeof(int));
+    pr->pendcap = ncap;
+}
+
+/* The PENDING tuple whose components are `dense[slot]` (a priming row). */
+static int gchk_of_dense(Prod *pr, const int *dense)
+{
+    prod_pend(pr, 2 * pr->ncons);
+    int n = 0;
+    for (int sl = 0; sl < pr->ncons; sl++)
+        if (dense[sl] != pr->start_q[sl]) {
+            pr->pend[n++] = sl;
+            pr->pend[n++] = dense[sl];
+        }
+    pr->npend = n;
+    return GCHK_PENDING;
+}
+
+/* `gchk' = step(gchk, b)` per consumed-side checker (§3.4's transition),
+ * UNPROJECTED: the target state projects it once its entries are known
+ * (`gchk_project`). Every component steps, a start one included (a
+ * checker's start is not absorbing). */
 static int gchk_step(Prod *pr, int g, unsigned b)
 {
     if (pr->ncons == 0) return g;
-    prod_tmp(pr, pr->ncons);
-    for (int c = 0; c < pr->nfa->nchk; c++)
-        if (pr->slot[c] >= 0)
-            pr->tmp[pr->slot[c]] = chk_step(pr, c, gchk_get(pr, g, c), b);
-    return idtab_intern(&pr->gchk, pr->tmp, pr->ncons);
+    prod_pend(pr, 2 * pr->ncons);
+    const int *t = idtab_at(&pr->gchk, g);   /* a state's: interned */
+    const int len = idtab_len(&pr->gchk, g);
+    int j = 0, n = 0;
+    for (int c = 0; c < pr->nfa->nchk; c++) {
+        const int sl = pr->slot[c];
+        if (sl < 0) continue;
+        int q = pr->start_q[sl];
+        if (j < len && t[j] == sl) { q = t[j + 1]; j += 2; }
+        int q2 = chk_step(pr, c, q, b);
+        if (q2 != pr->start_q[sl]) {
+            pr->pend[n++] = sl;
+            pr->pend[n++] = q2;
+        }
+    }
+    pr->npend = n;
+    return GCHK_PENDING;
+}
+
+/* [CHECKERS] U2c-3 THE PROJECTION (checkers.md §3.2 item 4): tuple `g`
+ * with every component RESET to its checker's start where no entry of the
+ * state (any of its `nv` x `natoms` views, row stride PCREC_MAX_CTX_ATOMS)
+ * reaches that checker's `N_CHK` in fewer than `w_c` bytes. EXACT: a SUFFIX
+ * checker's state depends only on the last `w_c` bytes (its minimized
+ * Σ*·L, L at most `w_c` wide), every future crossing of its `N_CHK` comes
+ * from a thread of this state and is at least `w_c` bytes away, so by then
+ * the reset and the true component have read the same `w_c` bytes. The
+ * entries are the state's own (the unanchored start thread among them where
+ * the closure kept it). An unbounded checker is never reset. */
+static int gchk_project(Prod *pr, int g, const DView *vw, int nv, int natoms)
+{
+    if (g == 0 || (g == GCHK_PENDING && pr->npend == 0)) return 0;
+    if (++pr->keepgen == 0) {   /* stamp wrap: clear and restart */
+        memset(pr->keep, 0, (size_t)pr->ncons * sizeof(uint32_t));
+        pr->keepgen = 1;
+    }
+    for (int v = 0; v < nv; v++)
+        for (int u = 0; u < natoms; u++) {
+            const DView *x = &vw[(size_t)v * PCREC_MAX_CTX_ATOMS + (size_t)u];
+            for (int i = 0; i < x->nlist; i++) {
+                const int s = x->list[i];
+                for (int k = pr->near_off[s]; k < pr->near_off[s + 1]; k++)
+                    pr->keep[pr->near_slot[k]] = pr->keepgen;
+            }
+        }
+    const int *t = g == GCHK_PENDING ? pr->pend : idtab_at(&pr->gchk, g);
+    const int len = g == GCHK_PENDING ? pr->npend : idtab_len(&pr->gchk, g);
+    prod_tmp(pr, len);
+    int n = 0;
+    for (int i = 0; i < len; i += 2)
+        if (pr->wslot[t[i]] < 0 || pr->keep[t[i]] == pr->keepgen) {
+            pr->tmp[n++] = t[i];
+            pr->tmp[n++] = t[i + 1];
+        }
+    return n == len && g != GCHK_PENDING ? g
+                                         : idtab_intern(&pr->gchk, pr->tmp, n);
 }
 
 /* The product tables of checker-bearing `nfa` (NULL when it bears none),
@@ -1418,12 +1532,21 @@ static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
         pr->slot[c] = cons ? pr->ncons++ : -1;
         pr->upcoming |= !cons;
     }
-    prod_tmp(pr, pr->ncons > PAY_OBL ? pr->ncons : PAY_OBL);
+    prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
     pr->tmp[PAY_DIST] = 0;
     idtab_open(&pr->pay, cx, d, true, 2, pr->tmp, PAY_OBL);
+    /* [CHECKERS] U2c-3 the sparse tuple's per-slot facts; id 0 is the empty
+     * tuple, every component at its start */
+    const int ns = pr->ncons ? pr->ncons : 1;
+    pr->start_q = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(int));
+    pr->wslot = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(int));
+    pr->keep = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(uint32_t));
     for (int c = 0; c < nfa->nchk; c++)
-        if (pr->slot[c] >= 0) pr->tmp[pr->slot[c]] = nfa->chks[c].m->start;
-    idtab_open(&pr->gchk, cx, d, true, 0, pr->tmp, pr->ncons);
+        if (pr->slot[c] >= 0) {
+            pr->start_q[pr->slot[c]] = nfa->chks[c].m->start;
+            pr->wslot[pr->slot[c]] = nfa->chks[c].m->reach;
+        }
+    idtab_open(&pr->gchk, cx, d, true, 0, pr->tmp, 0);
     return pr;
 }
 
@@ -1624,6 +1747,101 @@ static int eps_edge(const NState *st, int i)
     case N_CHK:     return i == 0 ? st->t1 : -2;
     }
     return -2;
+}
+
+/* [CHECKERS] U2c-3 THE PROJECTION'S WALK TABLE (checkers.md §3.2 item 4,
+ * the sparse form, r129 D7): for each consumed checker c, one backward walk
+ * from its `N_CHK` over the NFA's edges (an epsilon edge costs 0 bytes, a
+ * consuming one 1) that STOPS at depth `w_c`, recording each consuming
+ * state it reaches in fewer than `w_c` bytes; stored per NFA state
+ * (`Prod.near_off`/`near_slot`). Its cells are charged to the subset budget
+ * when built (sum over c of the states within `w_c` of c's `N_CHK`); its
+ * CPU is that sum plus the edges those walks cross (each state is entered
+ * once per checker, by stamp). */
+static void prod_reach(Ctx *cx, Prod *pr, const Nfa *nfa)
+{
+    const int n = nfa->n;
+    /* predecessor lists (CSR): edge p -> s, weight 1 iff p consumes */
+    int *poff = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    int ne = 0;
+    for (int i = 0; i < n; i++) {
+        const NState *st = &nfa->st[i];
+        if (st->k == N_CLASS) { if (st->t1 >= 0) { poff[st->t1]++; ne++; } continue; }
+        for (int k = 0, t; (t = eps_edge(st, k)) != -2; k++)
+            if (t >= 0) { poff[t]++; ne++; }
+    }
+    for (int i = 0, acc = 0; i <= n; i++) { int c = i < n ? poff[i] : 0; poff[i] = acc; acc += c; }
+    int *fill = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    memcpy(fill, poff, (size_t)(n + 1) * sizeof(int));
+    int *psrc = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1) * sizeof(int));
+    uint8_t *pw = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1));
+    for (int i = 0; i < n; i++) {
+        const NState *st = &nfa->st[i];
+        if (st->k == N_CLASS) {
+            if (st->t1 >= 0) { psrc[fill[st->t1]] = i; pw[fill[st->t1]++] = 1; }
+            continue;
+        }
+        for (int k = 0, t; (t = eps_edge(st, k)) != -2; k++)
+            if (t >= 0) { psrc[fill[t]] = i; pw[fill[t]++] = 0; }
+    }
+    /* the walks: level by level (Dial's buckets for 0/1 weights) */
+    uint32_t *seen = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(uint32_t));
+    int *lvl = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
+    int *nxt = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1) * sizeof(int));
+    int *ps = NULL, *pslot = NULL;   /* recorded (state, slot) pairs */
+    size_t np = 0, pcap = 0;
+    /* each checker's `N_CHK` nodes (CSR), found in one pass, not per checker */
+    int *coff = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->nchk + 1) * sizeof(int));
+    for (int i = 0; i < n; i++) if (nfa->st[i].k == N_CHK) coff[nfa->st[i].chk]++;
+    for (int c = 0, acc = 0; c <= nfa->nchk; c++) { int k = c < nfa->nchk ? coff[c] : 0; coff[c] = acc; acc += k; }
+    int *cnode = pcrec_arena_alloc(&cx->arena, (size_t)(coff[nfa->nchk] ? coff[nfa->nchk] : 1) * sizeof(int));
+    int *cfill = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->nchk + 1) * sizeof(int));
+    memcpy(cfill, coff, (size_t)(nfa->nchk + 1) * sizeof(int));
+    for (int i = 0; i < n; i++) if (nfa->st[i].k == N_CHK) cnode[cfill[nfa->st[i].chk]++] = i;
+    uint32_t gen = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        const int sl = pr->slot[c], w = sl < 0 ? 0 : pr->wslot[sl];
+        if (w <= 0) continue;    /* consumed none, unbounded, or always reset */
+        gen++;
+        int nl = 0;
+        for (int e = coff[c]; e < coff[c + 1]; e++) {
+            seen[cnode[e]] = gen;
+            lvl[nl++] = cnode[e];
+        }
+        for (int depth = 0; nl > 0 && depth < w; depth++) {
+            int nn = 0;
+            for (int h = 0; h < nl; h++) {   /* `lvl` grows: the 0-closure */
+                const int x = lvl[h];
+                const NKind xk = nfa->st[x].k;
+                if (xk == N_CLASS || xk == N_CSTART) {
+                    if (np == pcap) {
+                        size_t ncap = pcap ? pcap * 2 : 64;
+                        ps = arena_regrow(&cx->arena, ps, pcap * sizeof(int), ncap * sizeof(int));
+                        pslot = arena_regrow(&cx->arena, pslot, pcap * sizeof(int), ncap * sizeof(int));
+                        pcap = ncap;
+                    }
+                    ps[np] = x;
+                    pslot[np++] = sl;
+                }
+                for (int e = poff[x]; e < poff[x + 1]; e++) {
+                    const int p = psrc[e];
+                    if (seen[p] == gen) continue;
+                    if (pw[e] == 0) { seen[p] = gen; lvl[nl++] = p; }
+                    else nxt[nn++] = p;
+                }
+            }
+            nl = 0;
+            for (int h = 0; h < nn; h++)
+                if (seen[nxt[h]] != gen) { seen[nxt[h]] = gen; lvl[nl++] = nxt[h]; }
+        }
+    }
+    subset_charge(cx, pr->d, (long long)np);
+    pr->near_off = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    pr->near_slot = pcrec_arena_alloc(&cx->arena, (size_t)(np ? np : 1) * sizeof(int));
+    for (size_t i = 0; i < np; i++) pr->near_off[ps[i]]++;
+    for (int i = 0, acc = 0; i <= n; i++) { int k = i < n ? pr->near_off[i] : 0; pr->near_off[i] = acc; acc += k; }
+    memcpy(fill, pr->near_off, (size_t)(n + 1) * sizeof(int));
+    for (size_t i = 0; i < np; i++) pr->near_slot[fill[ps[i]]++] = pslot[i];
 }
 
 /* One flag per NFA state: 1 iff the state lies on an epsilon cycle (its
@@ -2650,6 +2868,9 @@ int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
         for (int u = 0; u < m->natoms && !live; u++)
             live = vw[v][u].accept || vw[v][u].nlist > 0;
     if (!live) return -1;
+    /* [CHECKERS] U2c-3 the key holds the PROJECTED tuple (checkers.md §3.2
+     * item 4): the closures above read the unprojected one */
+    if (prod) gchk = gchk_project(sc->pr, gchk, &vw[0][0], V_N, m->natoms);
 
     /* A position view differs when ANY of its class-axis closures differs —
      * the §3.6.2 composition read as an interning rule. Comparing only the
@@ -3014,6 +3235,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* [CHECKERS] U2b the product's tables (NULL on a checker-free build),
      * the build's kind, its payload columns and its growable pre-set. */
     sc.pr = prod_open(cx, nfa, d);
+    if (sc.pr && sc.pr->ncons) prod_reach(cx, sc.pr, nfa);
     const BuildKind *bk = PCREC_FIRST_ROW(build_kinds, r, r->applies(sc.pr));
     sc.tmemo.ar = sc.temit.ar = &cx->arena;
     sc.tmemo.cx = sc.temit.cx = cx;
@@ -3134,8 +3356,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                                        (size_t)m.natoms * sizeof(int));
         for (int u = 0; u < m.natoms; u++) d->seedcol[u] = d->s1u[u];
         for (int r = 1; r < pt->nrows; r++) {
-            int g = idtab_intern(&sc.pr->gchk, pt->tup + (size_t)r * (size_t)pt->ncons,
-                                 pt->ncons);
+            int g = gchk_of_dense(sc.pr, pt->tup + (size_t)r * (size_t)pt->ncons);
             for (int u = 0; u < m.natoms; u++)
                 d->seedcol[(size_t)r * (size_t)m.natoms + (size_t)u] =
                     make_state(cx, nfa, d, sm, &root, NULL, 1, g, false,
