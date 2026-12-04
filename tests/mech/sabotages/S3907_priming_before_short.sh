@@ -10,5 +10,6 @@ SAB_DESC='CHECKS-4: the priming window before a start is one byte short of the w
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3907."
 SAB_REACH_POP="tests/core/product_check.c|xa\+\(\?=bc\)|1"
 SAB_COUNT=1
-SAB_BEFORE='                       : m->reach > pt->before ? m->reach : pt->before;'
-SAB_AFTER='                       : m->reach - 1 > pt->before ? m->reach - 1 : pt->before; /* SABOTAGE S3907 */'
+SAB_BEFORE='    pt->before = pcrec_nfa_side_reach(nfa, CHK_CONSUMED);'
+SAB_AFTER='    pt->before = pcrec_nfa_side_reach(nfa, CHK_CONSUMED); if (pt->before > 0) pt->before--;   /* SABOTAGE S3907 */'
+# re-anchored by u2e2b1 (U2e-2 R4, 2026-12-04): the fold is pcrec_nfa_side_reach's
