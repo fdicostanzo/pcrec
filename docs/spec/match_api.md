@@ -1043,9 +1043,12 @@ whose assembled text exceeds an emitted-size cap ships the plain artifact
 <a id="s3-7-p4"></a>[3.7¶4] **The choice is the pattern's, never the entry point's.** A pattern and
 its options compile to the same compound row (or none) whether they arrive
 as `--pattern`, as a library call or as an `.rxt` target. A target whose
-pattern calls an `.rxt` definition is call-bearing and ships the plain
-artifact for that reason (§3.7¶2's admission); a file that declares
-definitions the pattern never names does not change the choice.
+pattern calls an `.rxt` definition decides the split as the same matcher
+written with an inline `(?(DEFINE)...)` does: each part compiles the
+target's text under the target's own definition set. A part whose compile
+fails declines the row (admission conjunct A1b, `docs/design/compound.md`
+§B.4), never silently as another conjunct. A file that declares definitions
+the pattern never names does not change the choice.
 
 <a id="s3-8"></a>
 ### 3.8 `<prefix>_next` — the find-all iterator

@@ -228,9 +228,9 @@ done
 # `^ab|c$` stamped "none" where `--pattern` stamps "split". Each k175row: the same pattern, same features, via
 # `--pattern` and via a one-target `.rxt`, must carry the SAME compound stamp and the same bytes (modulo the
 # name and #include line), and the stamp must be `split` (control: the row measures a compound at all).
-# The control rows: a target whose pattern calls a definition ships "none" (call-bearing; the rows decline it)
-# while a file whose
-# definitions the pattern never names does not decline.
+# A target whose pattern CALLS a definition decides the split exactly as the inline spelling does: the part
+# compiles take the parent's definition set (the same record, not none), so the target's `(?&d)` resolves in
+# each part (below: the defined-target pair, and an unused-definition control).
 mkdir -p "$W/k175/a" "$W/k175/b"
 k175row() { # PATTERN
     local P="$1"
@@ -262,10 +262,18 @@ fi
 # the intended difference, and its control
 printf 'target rx = t\npattern ab\nname d\npattern ^(?&d)|c$\nname t\n' > "$W/k175/d.rxt"
 printf 'target rx = t\npattern zz\nname d\npattern ^ab|c$\nname t\n' > "$W/k175/u.rxt"
-rm -f "$W/k175/b/x.c" "$W/k175/b/x.h"; pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/d.rxt" 2>/dev/null
-[ "$(stamp COMPOUND "$W/k175/b/x.c")" = none ] \
-    && ok "(6) K175 a target that binds a definition ships the plain artifact (the intended difference)" \
-    || bad "(6) K175 a target that binds a definition stamps '$(stamp COMPOUND "$W/k175/b/x.c")', want none"
+# the defined-target pair: `define d = ab` from the .rxt and the inline DEFINE spelling are the same matcher,
+# so both must stamp split (red before K175's part compiles took the parent's definitions: the .rxt said none)
+rm -f "$W/k175/a/x.c" "$W/k175/a/x.h" "$W/k175/b/x.c" "$W/k175/b/x.h"
+pcrec_run "$HARNESS" --features all -p rx -o "$W/k175/a/x.c" --pattern '^(?&d)|c$(?(DEFINE)(?<d>ab))' 2>/dev/null
+pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/d.rxt" 2>/dev/null
+if [ "$(stamp COMPOUND "$W/k175/a/x.c")" != split ]; then
+    bad "(6) K175 control: the inline DEFINE spelling stamps '$(stamp COMPOUND "$W/k175/a/x.c")', want split"
+elif [ "$(stamp COMPOUND "$W/k175/b/x.c")" != split ]; then
+    bad "(6) K175 the .rxt target calling its definition stamps '$(stamp COMPOUND "$W/k175/b/x.c")' where the inline spelling stamps split"
+else
+    ok "(6) K175 a target calling a definition decides the split as the inline DEFINE spelling does (split both)"
+fi
 rm -f "$W/k175/b/x.c" "$W/k175/b/x.h"; pcrec_run "$HARNESS" --features all -o "$W/k175/b/x.c" "$W/k175/u.rxt" 2>/dev/null
 [ "$(stamp COMPOUND "$W/k175/b/x.c")" = split ] \
     && ok "(6) K175 a file whose definitions the pattern never names does not decline" \

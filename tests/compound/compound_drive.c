@@ -347,6 +347,47 @@ static int drive_walk(int argc, char **argv)
     return 0;
 }
 
+/* `walk-hook MODE PATTERN` ([K175]): the walk's verdict for PATTERN compiled
+ * with a stand-in composer and a sentinel definition set, to show what a PART
+ * compile receives. MODE `plain`: the composer changes nothing (the control:
+ * the row admits). `fail`: the composer refuses on a PART compile, whatever
+ * the parent gave it (a part whose compile fails: the walk must name it, not
+ * read it as another conjunct, and must have handed the part the parent's
+ * composer at all). `defs`: it refuses on a part compile whose definition set
+ * is not the parent's sentinel (the part must carry the SAME record, not a
+ * copy or none). One line: the verdict, `refused` or `nowalk`. */
+static const RxtDefs hook_defs;   /* the sentinel: its address is the test */
+static int hook_mode;             /* 0 plain, 1 fail, 2 defs */
+static struct Ast *hook_compose(Ctx *cx, struct Ast *root)
+{
+    if (pcrec_is_part(cx) &&
+        (hook_mode == 1 || (hook_mode == 2 && cx->defs != &hook_defs)))
+        pcrec_ctx_fail(cx, 0, "walk-hook: the part compile reached the stand-in composer (mode %d)",
+                       hook_mode);
+    return root;
+}
+
+static int drive_walk_hook(int argc, char **argv)
+{
+    if (argc != 2) return 2;
+    if (!strcmp(argv[0], "plain")) hook_mode = 0;
+    else if (!strcmp(argv[0], "fail")) hook_mode = 1;
+    else if (!strcmp(argv[0], "defs")) hook_mode = 2;
+    else return 2;
+    pcrec_options o;
+    pcrec_default_options(&o);
+    o.features = "all";
+    const char *verdict = NULL;
+    const PcrecEmitIn in = { .bound = PCREC_PB_UNSTATED, .comp_verdict = &verdict };
+    pcrec_output out;
+    pcrec_error err;
+    int rc = pcrec_compile_driver(argv[1], &o, &out, &err, NULL, &hook_defs, hook_compose,
+                                  NULL, NULL, &in);
+    printf("%s\n", rc ? "refused" : verdict ? verdict : "nowalk");
+    if (!rc) pcrec_output_free(&out);
+    return 0;
+}
+
 /* `ranks` (E0): the derived edge relation and its ranks, per case. */
 static int drive_ranks(int argc, char **argv)
 {
@@ -593,6 +634,7 @@ int main(int argc, char **argv)
     if (argc == 2 && !strcmp(argv[1], "selfcheck")) return drive_selfcheck();
     if (argc >= 2 && !strcmp(argv[1], "derive")) return drive_derive(argc - 2, argv + 2);
     if (argc == 2 && !strcmp(argv[1], "walk")) return drive_walk(argc - 2, argv + 2);
+    if (argc >= 2 && !strcmp(argv[1], "walk-hook")) return drive_walk_hook(argc - 2, argv + 2);
     if (argc >= 2 && !strcmp(argv[1], "ranks")) return drive_ranks(argc - 2, argv + 2);
     fprintf(stderr, "usage: compound_drive entries OUTDIR [--enc utf8] [--utf-check] < PATTERNS\n"
                     "       compound_drive parts OUTDIR PREFIX [ARM...] < WITNESSES\n"

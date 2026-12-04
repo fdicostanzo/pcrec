@@ -120,7 +120,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     surface (docs/guide, README*, examples/, lib/; docs/spec only on a
     `harness-only` line); tests/, scripts/, src/, cli/ out of scope, no
     allowlist; each check against a planted input that must fail it.
-  - **run_shell_checks.sh** — (5) K172: each harness lever reaches a `.rxt` compile as `--pattern`'s (9 rows: 6 K172 witnesses, red on the pre-fix gate, + 3 `restore=` walk_arms guards; (5b) the lever reaches a compound's parts; S3974, S3975, S3976); (6) K175: a `.rxt` target makes `--pattern`'s compound choice (2 patterns + the no-compound lever + a definition-call control and an unused-definition control; S3984); the call-site rows (a DFA part's calls get rows
+  - **run_shell_checks.sh** — (5) K172: each harness lever reaches a `.rxt` compile as `--pattern`'s (9 rows: 6 K172 witnesses, red on the pre-fix gate, + 3 `restore=` walk_arms guards; (5b) the lever reaches a compound's parts; S3974, S3975, S3976); (6) K175: a `.rxt` target makes `--pattern`'s compound choice (2 patterns + the no-compound lever + the defined-target pair (`.rxt` definition vs inline DEFINE, both split) + an unused-definition control; S3984, S3985, S3987-S3989; the part-compile contract, a refused part named A1b, is run_compound_unit.sh's walk-hook rows, S3985-S3989); the call-site rows (a DFA part's calls get rows
     1, 2, 8 only), the namespace table's two rows, and `drop-compound` under
     a cap between the compiler's own plain and compound sizes; (4) the
     span-head lever's strict value parse (R-45 G10, moved from the CLI

@@ -3430,9 +3430,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [UCP] U3 a compound's parts are byte machines: none for an
          * island artifact.
          * [K175] NO ENTRY-POINT TEST HERE, on purpose: the choice is the
-         * PATTERN's. A tree the composer bound a definition into is
-         * call-bearing, which routes the VM and which A1 declines, so the
-         * rows' own conjuncts already decide it. */
+         * PATTERN's. A part compiles the target's own text, so it takes the
+         * parent's definition set and composer (the same two this compile
+         * holds, `walk_part`), and a target calling a definition decides the
+         * split as the inline `(?(DEFINE)...)` spelling does; a part compile
+         * that fails is the named decline A1b. */
         if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;

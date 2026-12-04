@@ -25,8 +25,9 @@ the bump's own commit.**
 
 - **`rx_info.abi` is `113` on every artifact today ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
   An `.rxt` compile makes the compound choice `--pattern` makes for the same pattern and options: the
-  compile driver no longer declines the compound walk for an `.rxt` definition set or composer, (a tree
-  bound to a definition is call-bearing, which the compound rows' own admission declines). A `.rxt` target such as `^ab|c$` was stamped
+  compile driver no longer declines the compound walk for an `.rxt` definition set or composer, and a compound's part compiles
+  take the parent's definition set and composer (the same record), so a target calling a definition such as `^(?&d)|c$`
+  decides the split as the inline DEFINE spelling does; a refused part compile is the named decline A1b. A `.rxt` target such as `^ab|c$` was stamped
   `RX_COMPOUND "none"` and now ships the `split` compound, with the stamps and text that follow
   (`RX_COMPOUND`, `RX_DFA_SCAN`, `RX_DFA_SCAN_EDGE`, `RX_END_WINDOW`, the part functions). No `--pattern` artifact moves
   except the abi number; no answer moves.
