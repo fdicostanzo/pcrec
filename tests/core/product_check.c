@@ -38,12 +38,20 @@
  *   @from      [CHECKERS] U2c-3 search, match-here and retry from EVERY
  *              nonzero start position, started through the start-index
  *              column (`pcrec_dfa_seed_of`) at the priming table's row for
- *              the bytes before it, vs libpcre2 with that startoffset;
- *   facts      the machine-fact record (primed / resolves / dist_accepts)
- *              against the checker list and the accept column, and row 0
- *              of the column equal to the plain start.
+ *              the bytes before it, vs libpcre2 with that startoffset (a
+ *              `\G` host from its `\G` family; with a consumed checker it
+ *              is not driven, a NOTE: r161 SIMULATE-3);
+ *   facts      the machine-fact record on search, match-here, retry and
+ *              reverse against BEHAVIOUR (r161 CHECKS-2): primed <=> some
+ *              start's answer moves between its primed row and row 0;
+ *              dist_accepts <=> a reached accept read a nonzero adist;
+ *              resolves <=> the AST's lookaround side; and row 0 of the
+ *              column equal to the plain start.
+ * The search, match-here and retry machines carry the SCAN-EDGE pass
+ * (r161 CHECKS-1), simulated as the emitter takes an edge (fwd_end_from).
  * Then the COUNT rows (CK_COUNT): build charges inside a window, and
- * refusals AT the priming row (read from the build trace).
+ * refusals AT the priming row (read from the build trace); the CPU ratio
+ * rows (cpus[]); the priming-decline row (CK_PRIMEDECLINE).
  *
  * Each position is simulated in its POSITION view (END at n, EOL before a
  * final newline), in both directions and for BOTH reads the emitter makes
@@ -313,6 +321,12 @@ static const CountCase counts[] = {
      * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
      * a dense walk table would add ~K x 5K cells (1.3M) */
     { "(?:ab(?<=ab)){512}", NULL, 700000, 900000 },
+    /* r161 COMPLEXITY-3 the projection walk table's WORK pin: K = 1000
+     * zero-width lookbehinds in one epsilon chain, so each checker's walk
+     * re-crosses the whole chain (K^2 visits) while it records few cells;
+     * the table is charged by its work: measured 1,015,023 (charging its
+     * cells only, S3912: see the row); window ~+-7% */
+    { "xy(?:(?<=xy)){1000}z", NULL, 940000, 1090000 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
      * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
@@ -337,8 +351,10 @@ enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
  * ratio at most `max`. A charge pin cannot see a READ cost (the sparse
  * `gchk` read was a linear scan: the charge doubled x3.9, the CPU x6.4,
  * K^3). The family's charge is K^2 (x4 per doubling); `max` sits between
- * that and K^3's x8. Measured: see the row. */
-#define CPU_RATIO_MAX 5.0
+ * that and K^3's x8. Measured (dev box, nice 19, least of 3): x4.76-4.85
+ * fixed; x7.24 with the linear read planted (S3904); 6.0 is the midpoint,
+ * ~25% from each, a margin for the box, not a tuned figure. */
+#define CPU_RATIO_MAX 6.0
 typedef struct { const char *pat, *pat2; double max; } CpuCase;
 static const CpuCase cpus[] = {
     { "(?:ab(?<=ab)){1024}", "(?:ab(?<=ab)){2048}", CPU_RATIO_MAX },
@@ -836,8 +852,8 @@ static void run_case(Ctx *cx, Ast *root)
             const bool f_ok = pr_ok && pcrec_dfa_resolves(x) == upc &&
                               pcrec_dfa_dist_accepts(x) == (hits[f] > 0);
             if (!f_ok && ok)
-                snprintf(why, sizeof why, "%s: primed %d (an answer moved by "
-                         "the row %d), resolves %d (AST %d), dist_accepts %d "
+                snprintf(why, sizeof why, "%s: primed %d (answers moved by "
+                         "the column: %d), resolves %d (AST %d), dist_accepts %d "
                          "(nonzero adist reads %ld)", fname[f],
                          pcrec_dfa_primed(x), differ[f], pcrec_dfa_resolves(x),
                          upc, pcrec_dfa_dist_accepts(x), hits[f]);
