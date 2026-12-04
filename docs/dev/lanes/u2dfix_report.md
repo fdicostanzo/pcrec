@@ -150,7 +150,7 @@ commits change only docs):
 |---|---|
 | `make strict` | clean (after the merge, and again after the code) |
 | `make test-registry` | green: EXIT 0 (`$PCREC_TMPDIR/scratch/u2dfix/registry2.log`). The first attempt was invalid: a background run I thought had died was still running, so two runs in one tree overlapped, the definitions-oracle got REFUSED-A cells, and the codegen run was doubled. Both runs were killed by PID (safekill) and registry was re-run alone. |
-| `make test-codegen` | CODEGEN_PLACEHOLDER |
+| `make test-codegen` | green: 22/22 scripts, EXIT 0, no `*** [test-` line (`$PCREC_TMPDIR/scratch/u2dfix/codegen2.log`) |
 | product_check (tests/core/product_check.c, built as unit_build builds it) | 704 PASS / 0 FAIL / 65 NOTE / 0 inconclusive; `product_check collide` 689 / 0 / 65. Runner pins set to these (tests/core/run_core_tests.sh) |
 | scope_check (tests/core/scope_check.c) | 48 passed, 0 failed |
 | identity vs main | 1,573 patterns (product_check's case list + every `pattern` line of tests/**/*.rxt, deduplicated, first 1,500), emitted `-p rx --features all` by main's binary (built from `git archive main` in scratch) and this tree's: 0 differ in bytes (the `#include` line aside), rc or stderr. `scripts/emit_sweep.py --limit 800` was started first but yielded to the queue's six pending jobs, so it was killed (no result); the full sweep is owed. The build trace on four lookaround hosts is identical to main's |
@@ -166,9 +166,9 @@ STATE: delivered, validation partly owed. Last ruling applied: none (`u2dfix_rul
 every checkpoint).
 
 Owed queue jobs (job files in `$PCREC_TMPDIR/scratch/u2dfix/jobs/`, each dry-run before queueing):
-- `u2dfix-test`: make test through perfrun.
-- `u2dfix-mech`: S3864-S3873, S3904-S3913, S3934-S3936 (23 rows).
-- `u2dfix-sweep`: the full emit sweep `--ref main`, output `$PCREC_TMPDIR/scratch/u2dfix/sweep`.
+- `u2dfix-test` (queued as 217-u2dfix-test): make test through perfrun.
+- `u2dfix-mech` (218-u2dfix-mech): S3864-S3873, S3904-S3913, S3934-S3936 (23 rows).
+- `u2dfix-sweep` (219-u2dfix-sweep): the full emit sweep `--ref main`, output `$PCREC_TMPDIR/scratch/u2dfix/sweep`.
 
 Resume points for a fresh agent:
 - Read each verdict with `scripts/verdict`.
