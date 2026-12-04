@@ -187,16 +187,23 @@ fi
 # (lane u2efix): 704 + 4 = 708 PASS; the collide pass runs no CK_UTF8 case.
 # [r163 R-3] (lane u2c2fix2) +1, the one-state-cap optional decline line
 # (the emptied view; u2efix: the column emptied too): 708 -> 709.
-PRODUCT_CHECK_PASS=709
-PRODUCT_CHECK_NOTE=65
+# [CHECKERS] r164 fixes (lane u2efix): 709/65 -> 724/66: +1 the nullable
+# CK_UTF8 case `(?<=éé)x?` (R-13, S3893's witness), +13 the case `z(?=ab)`
+# (R-1: a primed reverse machine, row 0 dead), +1 the never-match proof's
+# line (R-1, against libpcre2's positives; reach floor 6 of 12); +1 NOTE the
+# accept-uniform line, a NOTE until U2e-2 brings its witness (R-15).
+PRODUCT_CHECK_PASS=724
+PRODUCT_CHECK_NOTE=66
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
 # and RESOLVE states apart: the phase compare's only net (S3934). Its own
 # pins (no count, decline or read rows: 704 - 15 = 689 PASS; +1 r163's
-# one-state-cap line, which the collide pass also prints (u2efix): 690).
-PRODUCT_CHECK_COLLIDE_PASS=690
-PRODUCT_CHECK_COLLIDE_NOTE=65
+# one-state-cap line, which the collide pass also prints (u2efix): 690;
+# r164 (u2efix): +13 `z(?=ab)`, +1 the never-match line = 704, +1 NOTE the
+# accept-uniform line = 66).
+PRODUCT_CHECK_COLLIDE_PASS=704
+PRODUCT_CHECK_COLLIDE_NOTE=66
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
@@ -445,6 +452,19 @@ if "$HARN" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/
     ok "lever row: off without --harness=product ((?<=ab)c keeps the fallback's reason)"
 else
     bad "lever row: (?<=ab)c without the lever does not keep the fallback's reason: $(grep -h RX_ENGINE_WHY "$ld/g.h" "$ld/g.c" 2>/dev/null | head -1)$(head -1 "$ld/err")"
+fi
+
+# [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
+# structural check: every function under src/ reading a machine's start
+# states directly is a row of tests/core/start_readers.tsv (role,
+# disposition), and every decline site is asked by exactly one
+# `pcrec_dfa_site_declines` call (sabotage S3951, S3952).
+if srout="$(python3 -I "$SCRIPT_DIR/start_readers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$srout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$srout"
 fi
 
 echo

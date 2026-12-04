@@ -3079,12 +3079,20 @@ typedef struct {
  * `view_same`) and minimization's initial partition (src/opt/minimize.c)
  * both key on it, so a new accept member joins here, once, and both see it.
  * An all-zero view is the "accepts nothing" key. */
-static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
+/* [CHECKERS] u2efix (r164 R-4) the accept output's POSITION members alone:
+ * the distance and the EDGE accept, for a reader that compares the accept
+ * value its own way (scanedge.c's `member_ok`) and the positions here. */
+static inline int pcrec_dview_dist_cmp(const DView *a, const DView *b)
 {
-    if (a->accept != b->accept) return a->accept < b->accept ? -1 : 1;
     if (a->adist != b->adist) return a->adist < b->adist ? -1 : 1;
     if (a->edge != b->edge) return a->edge < b->edge ? -1 : 1;
     return 0;
+}
+
+static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
+{
+    if (a->accept != b->accept) return a->accept < b->accept ? -1 : 1;
+    return pcrec_dview_dist_cmp(a, b);
 }
 
 /* True when the view accepts anything: its output differs from the all-zero
@@ -8817,6 +8825,14 @@ const char *pcrec_dfa_site_name(PcrecDeclineSite site);
  * dead. False on a machine with no column (its column is `s1u[]`, which the
  * emitter's seed-table readers ask themselves). */
 bool pcrec_dfa_seedcol_has_dead(const Dfa *d);
+/* [CHECKERS] u2efix (r164 R-6) the start-index column's rows a start is
+ * read from: `nprime` on a primed machine, else 1. `> 1` is "the start
+ * depends on more than the byte before"; the one spelling of it. */
+int  pcrec_dfa_seed_rows(const Dfa *d);
+/* [CHECKERS] u2efix (r164 R-1) every interior start dead: no start-index
+ * column cell (every row, every context atom; `s1u[]` on a machine with no
+ * primed column) is live. The "every start dead" question's one home. */
+bool pcrec_dfa_interior_dead(const Dfa *d);
 /* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
  * `pcrec_bs_priming_*`, src/opt/dfamemo.c): writes `nfa->prime`, the
  * priming table of `nfa`'s consumed-side checkers (each already built; NULL

@@ -273,8 +273,10 @@ static bool member_ok(const Dfa *d, const DState *st, bool end_view_ok)
      * stop on `n` without consulting the view, so a set plain bit over a
      * clear END bit would be recorded where the view says no. */
     const DView *pv = &st->up[UPC_PLAIN], *ev = &d->st[st->endvar].up[UPC_PLAIN];
-    /* [CHECKERS] U2e ... and a recorded END differs where its distance does */
-    return !(pv->accept && (!ev->accept || ev->adist != pv->adist));
+    /* [CHECKERS] U2e ... and a recorded END differs where its distance or
+     * its EDGE accept does (r164 R-4: the shared position compare; the
+     * value stays the one-directional truth test above) */
+    return !(pv->accept && (!ev->accept || pcrec_dview_dist_cmp(ev, pv) != 0));
 }
 
 /* Precondition (1), keyed by the set's LOWEST class: is `s` scan-shaped for

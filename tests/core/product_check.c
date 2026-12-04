@@ -230,6 +230,9 @@ static const Case cases[] = {
     { "bar(?=baz)",                                 "barz", CK_PRODUCT },
     { "(?=ab)|a",                                   "ab", CK_PRODUCT },
     { "(?<=ab)c",                                   "abc", CK_PRODUCT },
+    /* u2efix (r164 R-1) a PRIMED reverse machine whose row-0 starts are all
+     * dead and a later column row live: the never-match proof's witness */
+    { "z(?=ab)",                                    "zab", CK_PRODUCT },
     { "(?<!ab)c",                                   "abc", CK_PRODUCT },
     { "(?<=foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=a[ab]{3})x",                             "abx", CK_PRODUCT },
@@ -340,6 +343,10 @@ static const Case cases[] = {
     { "(?<!\xc3\xa9" "a)x+",                           "\xc3\xa9" "xa", CK_UTF8 },
     { "(?<=[^a]{2})x",                              "\xc3\xa9" "xa", CK_UTF8 },
     { "x(?=\xc3\xa9" "a)",                             "\xc3\xa9" "xa", CK_UTF8 },
+    /* u2efix (r164 R-13) a NULLABLE host with a consumed-side checker: the
+     * minimum witness of the checker's gate (S3893), which a non-nullable
+     * host never reaches */
+    { "(?<=\xc3\xa9\xc3\xa9)x?",                    "\xc3\xa9" "xa", CK_UTF8 },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -485,6 +492,10 @@ static void restore_looks(const SaveList *sl)
 
 static const Case *cur;
 static bool hook_ran;
+/* u2efix (r164 R-12) run_utf8 reached its verdict line: set at its END,
+ * so a failure INSIDE it (a refusal that lands in the compile) is a FAIL,
+ * never the silent `continue` a CK_UTF8 compile error otherwise takes */
+static bool utf8_done;
 
 /* ---- simulation ---------------------------------------------------------- */
 
@@ -774,6 +785,13 @@ static void builds_free(void)
  * (The k-family optional rows decline with no state interned, so they
  * cannot see this.) Summed over the cases into one line. */
 static int cap1_declined, cap1_bad, cap1_interned;
+/* u2efix (r164 R-1) the never-match proof (`pcrec_dfa_pair_matches_nothing`)
+ * against libpcre2: cases with a reverse machine, those with a positive
+ * subject (the proof must say "live"), those it calls empty anyway, and the
+ * REACH: a primed reverse machine with every row-0 start dead */
+static int pair_cases, pair_pos, pair_bad, pair_reach;
+static char pair_first[96];
+#define PAIR_REACH_MIN 6   /* half the measured 12 (`z(?=ab)` among them), 2026-12-04 */
 #define CAP1_MIN 25   /* half the measured 50 (r163, 2026-12-04) */
 
 /* Builds every machine of the current case from `root` into `B` and checks
@@ -974,6 +992,20 @@ static void run_case(Ctx *cx, Ast *root)
                     snprintf(tf->first, sizeof tf->first,
                              "subject \"%.20s\": got %.50s, libpcre2 %.50s", buf, got, want);
             }
+        }
+    }
+
+    /* u2efix (r164 R-1) the never-match proof: a pattern with a positive
+     * subject is not proved empty (an independent reading: the reference) */
+    if (has_rev) {
+        bool row0_dead = true;
+        for (int u = 0; u < rd->natoms; u++) row0_dead &= rd->s1u[u] < 0;
+        pair_reach += rd->s0 < 0 && row0_dead && pcrec_dfa_primed(rd);
+        pair_cases++;
+        if (t[M_SEARCH].pos > 0) {
+            pair_pos++;
+            if (pcrec_dfa_pair_matches_nothing(fd, rd) && pair_bad++ == 0)
+                snprintf(pair_first, sizeof pair_first, "%s", k->pat);
         }
     }
 
@@ -1290,6 +1322,12 @@ static void run_utf8(Ctx *cx, Ast *root)
         return;
     }
     void *md = B.md = p2_md(code, NULL);
+    /* u2efix (r164 R-13) the hook runs BEFORE the E1 seal, and the host's
+     * COMPILE gate reads `nullable`: seal E1 here, on the structural tree,
+     * as compile.c does (the compile re-seals it after the hook), so the
+     * host wraps with its real gate and a checker given the COMPILE gate
+     * (S3893) is red for the gate's own effect, not for an unsealed ask */
+    pcrec_facts_seal_e1(cx, root);
     /* the compose hook runs BEFORE the pipeline's encoding lowering, so the
      * tree is lowered here (in place); the pipeline lowers it again after
      * the hook, so the compile that follows is not read: a CK_UTF8 case's
@@ -1302,10 +1340,9 @@ static void run_utf8(Ctx *cx, Ast *root)
     Dfa *fd = &B.fd;
     pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
     const bool built_chk = fn->nchk > 0;
-    /* the HOST's gate is NONE here too: every CK_UTF8 pattern is
-     * non-nullable, so the artifact's COMPILE gate is the omission, whose
-     * self-check reads the `nullable` fact this hook runs before */
-    pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_NONE);
+    /* the HOST takes the artifact's own gate (COMPILE: E1 is sealed above);
+     * the checkers inside it are wrapped NONE by their build (3.1) */
+    pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
     /* the characters of `alpha` */
     const char *ch[8];
@@ -1361,6 +1398,7 @@ static void run_utf8(Ctx *cx, Ast *root)
         fail_n++;
     }
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+    utf8_done = true;
 }
 
 static Ast *hook(Ctx *cx, Ast *root)
@@ -1651,6 +1689,7 @@ int main(int argc, char **argv)
                  : argc > 3 && strcmp(argv[3], "decline") == 0 ? CK_DECLINE
                  : argc > 3 && strcmp(argv[3], "optdecline") == 0 ? CK_OPTDECLINE
                  : argc > 3 && strcmp(argv[3], "primedecline") == 0 ? CK_PRIMEDECLINE
+                 : argc > 3 && strcmp(argv[3], "utf8") == 0 ? CK_UTF8
                  : CK_PRODUCT };
     /* `product_check optdecline`: the optional decline rows alone (the
      * memory gate's valgrind run, docs/testing.md "The setjmp-memory gate") */
@@ -1687,11 +1726,12 @@ int main(int argc, char **argv)
         if (ci->kind == CK_PRIMEDECLINE) { primedecline_row(ci, &o); continue; }
         cur = ci;
         hook_ran = false;
+        utf8_done = false;
         memset(&out, 0, sizeof out);
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
         builds_free();   /* both paths: a refusal strands them (DECLINE-ROW) */
-        if (rc != 0 && ci->kind == CK_UTF8 && hook_ran) continue;   /* run_utf8's note */
+        if (rc != 0 && ci->kind == CK_UTF8 && utf8_done) continue;   /* run_utf8's note */
         if (rc != 0) {
             fprintf(stderr, "FAIL: %s: compile: %s\n", ci->pat, err.msg);
             fail_n++;
@@ -1714,8 +1754,27 @@ int main(int argc, char **argv)
         o.features = "all";
         read_row(&reads[i], &o);
     }
-    printf("INFO: accept-uniform: %d states agree in accept and differ in distance or edge\n", dist_only);
+    /* u2efix (r164 R-15) ACCEPT-UNIFORM is UNWITNESSED: no state of any case
+     * here differs per view in distance or edge alone, so reverting it to an
+     * accept-only compare is SAME everywhere. A NOTE until U2e-2 brings the
+     * first witness and turns it into a `> 0` pin (checkers.md's carried
+     * row and the U2e-2 row) */
+    printf("NOTE: accept-uniform: %d states agree in accept and differ in distance or "
+           "edge (unwitnessed; U2e-2 owes the first witness)\n", dist_only);
+    note_n++;
     if (!only_opt && !one.pat) {
+        if (pair_bad == 0 && pair_reach >= PAIR_REACH_MIN && pair_pos > 0) {
+            printf("PASS: the never-match proof calls none of %d cases with a positive "
+                   "empty (%d with a reverse machine; %d reach a primed reverse machine "
+                   "with every row-0 start dead, floor %d; r164 R-1)\n",
+                   pair_pos, pair_cases, pair_reach, PAIR_REACH_MIN);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: the never-match proof: %d of %d cases with a positive "
+                    "proved empty (first %s); reach %d (floor %d; r164 R-1)\n", pair_bad,
+                    pair_pos, pair_bad ? pair_first : "-", pair_reach, PAIR_REACH_MIN);
+            fail_n++;
+        }
         /* floor: half the measured count (the cases with 2+ states) */
         if (cap1_bad == 0 && cap1_declined >= CAP1_MIN && cap1_declined == cap1_interned) {
             printf("PASS: a one-state-cap optional decline empties its view on all %d cases "

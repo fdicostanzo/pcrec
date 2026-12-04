@@ -232,7 +232,7 @@ typedef struct {
 
 /* [OPT-ANCHOR-VM] THE START ANCHOR — at which positions can a match BEGIN?
  * ONE predicate, read by both emitters (src/facts/startanch.c's header carries
- * the whole account, including why the DFA's own `dfa_interior_dead` pair
+ * the whole account, including why the DFA's own interior-dead pair
  * becomes a CONFIRMATION of this answer rather than a second source of it,
  * and why the implication runs in only one direction). `_NONE` is the safe
  * answer and every undecidable arm gives it. */

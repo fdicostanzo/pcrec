@@ -3737,21 +3737,54 @@ bool pcrec_dfa_accepts_nowhere(const Dfa *d)
     return true;
 }
 
+/* [CHECKERS] u2efix (r164 R-1) a start-index column CELL, no range check:
+ * the one place outside the builder that reads `seedcol`/`s1u[]` as the
+ * start of row `row`. `pcrec_dfa_seed_of` is it with the invariant. */
+static int seed_cell(const Dfa *d, int row, int u)
+{
+    return d->seedcol ? d->seedcol[(size_t)row * (size_t)d->natoms + (size_t)u]
+                      : d->s1u[u];
+}
+
+/* [CHECKERS] u2efix (r164 R-6) the start-index column's ROWS a start is read
+ * from: `nprime` on a PRIMED machine, else 1 (row 0 IS `s1u[]`; a constant
+ * column's later rows repeat it). "Is this machine's start more than one
+ * byte's?" is `pcrec_dfa_seed_rows(d) > 1`, the ONE spelling. */
+int pcrec_dfa_seed_rows(const Dfa *d)
+{
+    return pcrec_dfa_primed(d) ? d->nprime : 1;
+}
+
+/* [CHECKERS] u2efix (r164 R-1, at the class level) EVERY interior start dead:
+ * no row of the start-index column starts any context atom live, so no
+ * search from `startpos > 0` (forward) and no reverse scan from an end with
+ * a character to its right can start. Row 0 alone is `s1u[]`, which is the
+ * whole answer on a machine without a primed column. */
+bool pcrec_dfa_interior_dead(const Dfa *d)
+{
+    const int rows = pcrec_dfa_seed_rows(d);
+    for (int row = 0; row < rows; row++)
+        for (int u = 0; u < d->natoms; u++)
+            if (seed_cell(d, row, u) >= 0) return false;
+    return true;
+}
+
 /* [NEVER-MATCH] True when the unanchored pair (forward `fd`, reverse `rd`)
- * proves the pattern matches nothing: no live forward start, no forward
- * accept, or every reverse start dead. The reverse machine needs EVERY start
- * dead, not `s0` alone: `s0` is "no character to the right of the match", and
- * a pattern ending in a lookahead that needs one (`z(?=a)`) has a dead `s0`
- * and live seeds ([UCP] U2). One derivation for the empty LOCATE row on the
- * unanchored route (`unanch_start`, src/gen/emit_dfa.c) and the
+ * proves the pattern matches nothing: no forward accept, or EVERY start of
+ * either machine dead (`s0` and every start-index column cell). Every start,
+ * not `s0` alone: the reverse machine's `s0` is "no character to the right
+ * of the match", and a pattern ending in a lookahead that needs one
+ * (`z(?=a)`) has a dead `s0` and live seeds ([UCP] U2); on a PRIMED reverse
+ * machine (a product lookahead is consumed-side in reverse) row 0 can be
+ * dead too while a later column row is live (`z(?=ab)`, r164 R-1: the
+ * reverse half read `s1u[]` only). One derivation for the empty LOCATE row
+ * on the unanchored route (`unanch_start`, src/gen/emit_dfa.c) and the
  * `never_matches` fact (src/facts/kset.c). */
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd)
 {
-    if (fd->s0 < 0 || pcrec_dfa_accepts_nowhere(fd)) return true;
-    if (rd->s0 >= 0) return false;
-    for (int u = 0; u < rd->natoms; u++)
-        if (rd->s1u[u] >= 0) return false;
-    return true;
+    if (pcrec_dfa_accepts_nowhere(fd)) return true;
+    if (fd->s0 < 0 && pcrec_dfa_interior_dead(fd)) return true;
+    return rd->s0 < 0 && pcrec_dfa_interior_dead(rd);
 }
 
 /* [CHECKERS] U2c-3 the start-index column's accessor (internal.h). */
@@ -3760,8 +3793,7 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
     const int nrows = d->seedcol ? d->nprime : 1;
     DFA_INVARIANT(cx, row >= 0 && row < nrows && u >= 0 && u < d->natoms,
                   "a start-index column read outside its rows or atoms");
-    return d->seedcol ? d->seedcol[(size_t)row * (size_t)d->natoms + (size_t)u]
-                      : d->s1u[u];
+    return seed_cell(d, row, u);
 }
 
 /* [CHECKERS] U2e the decline readers' declared rows (internal.h
@@ -3804,8 +3836,9 @@ const char *pcrec_dfa_site_name(PcrecDeclineSite site)
 bool pcrec_dfa_seedcol_has_dead(const Dfa *d)
 {
     if (!d->seedcol) return false;
-    for (size_t i = 0; i < (size_t)d->nprime * (size_t)d->natoms; i++)
-        if (d->seedcol[i] < 0) return true;
+    for (int row = 0; row < d->nprime; row++)
+        for (int u = 0; u < d->natoms; u++)
+            if (seed_cell(d, row, u) < 0) return true;
     return false;
 }
 

@@ -4374,8 +4374,9 @@ static bool dfa_needs_gseed(const Dfa *d)
 static bool dfa_start_from_context(const Dfa *d)
 {
     /* [CHECKERS] U2e a primed machine's start is its start-index column's
-     * (checkers.md §3.10's dead-start row) */
-    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_primed(d);
+     * (checkers.md §3.10's dead-start row; r164 R-6: the column's own
+     * accessor, `pcrec_dfa_seed_rows`) */
+    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
 }
 
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
@@ -4439,13 +4440,15 @@ static bool dfa_premul(Ctx *cx, const Dfa *d)
 }
 
 
-/* Are ALL of a family's interior start states dead? `s1u` answers "can an
- * attempt at `start > startpos` match at all"; `s1g` answers it for
- * `start == startpos`. §4.1's three-valued `start_max` is exactly the two
- * answers read together. */
-static bool dfa_interior_dead(const Dfa *d, const int *fam)
+/* Are ALL of the `\G` family's start states dead? `pcrec_dfa_interior_dead`
+ * (src/ir/dfa.c, every start-index column row) answers "can an attempt at
+ * `start > startpos` match at all"; this answers it for `start ==
+ * startpos`. §4.1's three-valued `start_max` is exactly the two answers
+ * read together. The `\G` family has no column (a `\G` host with a
+ * consumed checker is not driven, checkers.md §3.6). */
+static bool dfa_gstart_dead(const Dfa *d)
 {
-    for (int u = 0; u < d->natoms; u++) if (fam[u] >= 0) return false;
+    for (int u = 0; u < d->natoms; u++) if (d->s1g[u] >= 0) return false;
     return true;
 }
 
@@ -4843,9 +4846,9 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
     /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
      * (checkers.md §3.10): seeded for this proof, every row asked */
-    bool fseed = dfa_needs_seed(fd) || pcrec_dfa_primed(fd);
+    const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
+    bool fseed = dfa_needs_seed(fd) || rows > 1;
     if (fseed) {
-        const int rows = fd->seedcol ? fd->nprime : 1;
         for (int row = 0; row < rows; row++)
             for (int u = 0; u < fd->natoms; u++) {
                 int su = pcrec_dfa_seed_of(cx, fd, row, u);
@@ -8551,7 +8554,7 @@ void pcrec_emit_vm_start_seek(Ctx *cx, StrBuf *c, const char *p,
  * one-attempt artifacts read `<PREFIX>_DFA_PREFILTER "none"`. The pre-check is
  * emitted one level above, and did not inherit the decline. It does now, from
  * the same two predicates each route's own bound is written from
- * (`dfa_interior_dead(d, d->s1u)` on the DFA route, the `start_anchor` fact on the
+ * (`pcrec_dfa_interior_dead(d)` on the DFA route, the `start_anchor` fact on the
  * VM's), never a third statement of either. */
 
 /* What the artifact's candidate-start scan already proves, for G1: the byte
@@ -8790,7 +8793,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * ONE QUESTION, TWO MACHINES, and that is not a parallel mechanism: the two
  * routes carry different bounds derived by different passes, and each arm here
  * reads the field its own emitter writes the bound from. The DFA's
- * `emit_attempt` writes `start_max` from `dfa_interior_dead(d, d->s1u)` (the
+ * `emit_attempt` writes `start_max` from `pcrec_dfa_interior_dead(d)` (the
  * `^`-anchored row gives the literal 0 and the `\G`-anchored row gives
  * `search_from`; both are one iteration at most), and `attempt_cand` declines
  * the prefilter on that same predicate. The VM's `emit_vm` writes
@@ -8799,7 +8802,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  *
  * THE DFA'S ANSWER IS THE TIGHTER ONE and is deliberately not replaced by the
  * AST's: the subset construction has already pruned unsatisfiable branches, so
- * `dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
+ * `pcrec_dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
  * `emit_attempt` asserts the other direction (an AST-proved anchor with a live
  * interior start state is a miscompile) at the one site that holds both.
  *
@@ -10638,11 +10641,12 @@ static bool cand_rs_dense_applies(const CandSel *s)
 static bool cand_bound_bot_applies(const CandSel *s)
 {
     if (pcrec_emit_one_attempt(s->cx)) return false;   /* B2's, below */
-    bool a_gst = dfa_interior_dead(s->d, s->d->s1g);
+    bool a_gst = dfa_gstart_dead(s->d);
 #ifdef PCREC_NO_GSTART
-    a_gst = dfa_interior_dead(s->d, s->d->s1u);
+    a_gst = pcrec_dfa_interior_dead(s->d);
 #endif
-    return dfa_interior_dead(s->d, s->d->s1u) && a_gst;
+    /* r164 R-1's class: every interior start, every column row */
+    return pcrec_dfa_interior_dead(s->d) && a_gst;
 }
 
 /* B2: every start of `s->d` needs `\G` (`emit_attempt`'s `a_bot`, past B1);
@@ -10651,7 +10655,7 @@ static bool cand_bound_bot_applies(const CandSel *s)
  * row's payload whatever the pattern's own BOUND would be. Its attempt is the pattern's own: the
  * start dispatch seeds `s0` at 0 and the `\G` family at `search_from`. */
 static bool cand_bound_gstart_attempt_applies(const CandSel *s)
-{ return pcrec_emit_one_attempt(s->cx) || dfa_interior_dead(s->d, s->d->s1u); }
+{ return pcrec_emit_one_attempt(s->cx) || pcrec_dfa_interior_dead(s->d); }
 
 /* B3, B4: the `start_anchor` fact's two anchored values (the VM entry's
  * `attempt_max`). */
