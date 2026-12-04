@@ -53,8 +53,9 @@
 #include "core/internal.h"
 /* [CHECKERS] U2b the encoding's start gate, which a checker build reads */
 #include "enc/enc.h"
-/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`) */
-#include "facts/facts_derive.h"
+/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`, the
+ * NFA-grain public walk; dfamemo.c is not a facts owner) */
+#include "facts/nfa_width.h"
 
 /* [CHECKERS] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, checkers.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)

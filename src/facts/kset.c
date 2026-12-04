@@ -71,6 +71,7 @@
 
 #include "core/internal.h"
 #include "facts/facts_derive.h"
+#include "facts/nfa_width.h"
 
 /* ---- THE WALK ------------------------------------------------------------
  *

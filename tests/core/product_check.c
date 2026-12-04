@@ -73,7 +73,7 @@
 #include <unistd.h>
 
 #include "core/internal.h"
-#include "facts/facts_derive.h"
+#include "facts/nfa_width.h"
 #include "../lib/heapcap.h"   /* set_cap: the decline row's bound (growth_driver's mechanism) */
 
 static int pass_n, fail_n, skip_n, note_n;
