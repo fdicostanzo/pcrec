@@ -3143,6 +3143,19 @@ typedef struct {
      * their tuples. No reader after construction exists; U2c's priming
      * reader must not rely on either value. */
     int      gchk;
+    /* [CHECKERS] U2d THE PHASE AND THE SWITCH (checkers.md §3.9), present
+     * only on a REVERSE machine with an UPCOMING-side checker (a lookbehind):
+     * `phase` is part of the state's identity (PCREC_PHASE_ADMIT, the zero
+     * every other machine's states carry, or PCREC_PHASE_RESOLVE: below
+     * `search_from`, where no new accept may be made); `twin` is the switch
+     * `SW`, a labelled PARTIAL transition from an ADMIT state to its RESOLVE
+     * twin, encoded 1 + the twin's index, 0 = no switch (STOP: the twin is
+     * the dead state, or the state is RESOLVE, or the machine has no phase).
+     * Both are minimization inputs (the phase in the initial partition,
+     * `SW` a label) and both survive it. Read through `pcrec_dfa_phase` /
+     * `pcrec_dfa_twin`. */
+    uint8_t  phase;
+    int      twin;
     int     *tr;       /* [ncls] target dfa state or -1 = dead (arena) */
     /* [OPT-5] THE SCAN EDGE (src/opt/scanedge.c, docs/spec/tuning.md S2.18).
      * A maximal run of states that differ only in HOW MANY bytes of one fixed
@@ -8596,6 +8609,13 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
  * reverse walk's termination at subject position 0, or -1 for no accept
  * there. Equals `accept ? adist : -1` on every machine without the column. */
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
+/* [CHECKERS] U2d the reverse machine's two phases (checkers.md §3.9;
+ * `DState.phase`) and the switch's accessors: the phase of state `s`, and
+ * the RESOLVE twin `SW` takes `s` to, -1 = STOP (no twin: dead, a RESOLVE
+ * state, or a machine without the phase). */
+enum { PCREC_PHASE_ADMIT, PCREC_PHASE_RESOLVE };   /* ADMIT is the zero */
+static inline int pcrec_dfa_phase(const Dfa *d, int s) { return d->st[s].phase; }
+static inline int pcrec_dfa_twin(const Dfa *d, int s) { return d->st[s].twin - 1; }
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd);
 /* [CHECKERS] U2c-3 the START-INDEX COLUMN's one accessor (checkers.md
  * §3.6): the start state of `d` for priming row `row` (0 when the build has

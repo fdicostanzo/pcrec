@@ -225,14 +225,34 @@ void pcrec_build_trace_refused(const Ctx *cx)
 }
 
 static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
-                        int built_n, long long charged, bool hit)
+                        int built_n, int built_resolve, long long charged, bool hit)
 {
     if (!trace_on()) return;
+    /* [CHECKERS] U2d a reverse machine with the RESOLVE phase names its
+     * RESOLVE states apart (§3.11's count instrument: ADMIT and RESOLVE
+     * separately, before and after minimization); no field elsewhere */
+    int min_resolve = 0;
+    for (int s = 0; !d->overflowed && s < d->n; s++)
+        min_resolve += pcrec_dfa_phase(d, s) == PCREC_PHASE_RESOLVE;
+    char rs[64] = "";
+    if (built_resolve || min_resolve)
+        snprintf(rs, sizeof rs, "\tresolve=%d\tminimized_resolve=%d",
+                 built_resolve, min_resolve);
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d\t%s\n", site->name, built_n, charged,
-            d->overflowed ? -1 : d->n,
+            "minimized=%d%s\t%s\n", site->name, built_n, charged,
+            d->overflowed ? -1 : d->n, rs,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
     (void)cx;
+}
+
+/* [CHECKERS] U2d the RESOLVE states of a just-built machine (before
+ * minimization), for the trace; 0 on every machine without the phase. */
+static int resolve_count(const Dfa *d)
+{
+    int k = 0;
+    for (int s = 0; !d->overflowed && s < d->n; s++)
+        k += pcrec_dfa_phase(d, s) == PCREC_PHASE_RESOLVE;
+    return k;
 }
 
 /* [CHECKERS] U2b the NFA KINDS a checker body may hold: a STRUCTURAL
@@ -386,7 +406,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
         if (!st) pcrec_ctx_nomem(cx);
         dfa_copy(d, st, &e->d, &cx->arena);
         cx->subset_elems += e->subset_charge;
-        build_trace(cx, site, d, e->built_n, e->subset_charge, true);
+        build_trace(cx, site, d, e->built_n, 0, e->subset_charge, true);
         return;
     }
 
@@ -412,9 +432,10 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
                     optional);
     cx->build_site = outer;
-    const int built_n = d->n;
+    const int built_n = d->n, built_resolve = trace_on() ? resolve_count(d) : 0;
     if (d->overflowed) {         /* not minimized, and not memoized */
-        build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
+        build_trace(cx, site, d, built_n, built_resolve,
+                    cx->subset_elems - before, false);
         return;
     }
     /* [UCP] U3 an island machine is not minimized: minimize.c builds its
@@ -424,7 +445,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
-    build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
+    build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
+                false);
     if (!m) return;
 
     /* The entry is linked only once it is whole, so an allocation failure

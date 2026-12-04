@@ -113,6 +113,13 @@ static int accept_partition(Scope *sc, const Dfa *d, int *init)
             lo = hi;
         }
     }
+    /* [CHECKERS] U2d the PHASE is a partition input (checkers.md §3.2 item
+     * 5, §3.9): a RESOLVE state never merges with an ADMIT one. Nothing to
+     * refine on a machine without the phase (every state ADMIT). */
+    int k = 0;
+    for (int i = 0; i < n; i++)
+        if (d->st[i].phase == PCREC_PHASE_RESOLVE) members[k++] = i;
+    if (k) pcrec_partition_refine_by(&p, members, k);
     return pcrec_partition_canon(&p, init);
 }
 
@@ -135,10 +142,18 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
     int ninit = accept_partition(&sc, d, init);
 
     /* The transitions, labelled by column: 0..ncls-1 the byte classes,
-     * ncls the EOL view, ncls+1 the END view, both resolved. */
+     * ncls the EOL view, ncls+1 the END view, both resolved; [CHECKERS] U2d
+     * ncls+2 the reverse machine's switch `SW` (checkers.md §3.9: refined
+     * like a byte class, PARTIAL, so two ADMIT states merge only if their
+     * RESOLVE twins are equivalent, and a STOP never merges with a live
+     * twin), present only where some state has one. */
     size_t mcap = 2 * (size_t)n;
-    for (int i = 0; i < n; i++)
+    int nsw = 0;
+    for (int i = 0; i < n; i++) {
         for (int cl = 0; cl < d->ncls; cl++) mcap += d->st[i].tr[cl] >= 0;
+        nsw += d->st[i].twin > 0;
+    }
+    mcap += (size_t)nsw;
     int *tail = pcrec_scope_malloc(&sc, mcap * sizeof(int));
     int *label = pcrec_scope_malloc(&sc, mcap * sizeof(int));
     int *head = pcrec_scope_malloc(&sc, mcap * sizeof(int));
@@ -151,10 +166,11 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
         int e = (s->endvar < 0) ? v : s->endvar;
         tail[nt] = i; label[nt] = d->ncls;     head[nt] = v; nt++;
         tail[nt] = i; label[nt] = d->ncls + 1; head[nt] = e; nt++;
+        if (s->twin > 0) { tail[nt] = i; label[nt] = d->ncls + 2; head[nt] = s->twin - 1; nt++; }
     }
     PcrecRefineIn in = { .n = n, .init = init, .ninit = ninit,
                          .m = nt, .tail = tail, .label = label, .head = head,
-                         .nlabel = d->ncls + 2 };
+                         .nlabel = d->ncls + (nsw ? 3 : 2) };
     int *part = pcrec_scope_malloc(&sc, (size_t)n * sizeof(int));
     int nparts = pcrec_refine_coarsest(&sc, &in, part);
 
@@ -190,6 +206,10 @@ void pcrec_minimize_dfa(Ctx *cx, Dfa *d)
                 ns[c].up[u].list   = NULL;
                 ns[c].up[u].pay    = NULL;
             }
+            /* [CHECKERS] U2d the phase is kept (its blocks are pure), the
+             * switch remapped like a transition */
+            ns[c].phase = o->phase;
+            ns[c].twin = o->twin > 0 ? seq[part[o->twin - 1]] + 1 : 0;
             ns[c].tr = pcrec_arena_alloc(&cx->arena, (size_t)d->ncls * sizeof(int));
             for (int cl = 0; cl < d->ncls; cl++) {
                 int t = o->tr[cl];

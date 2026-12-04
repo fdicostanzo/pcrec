@@ -346,6 +346,12 @@ static void in_degrees(const Dfa *d, int *indeg, bool *viewtgt, bool *seedtgt)
         int v = d->st[s].eolvar, e = d->st[s].endvar;
         if (v >= 0 && v < d->n) { indeg[v]++; viewtgt[v] = true; }
         if (e >= 0 && e < d->n) { indeg[e]++; viewtgt[e] = true; }
+        /* [CHECKERS] U2d the reverse switch `SW` (checkers.md §3.9) is an
+         * in-edge AND installs its twin as the state variable mid-walk, so
+         * the twin is a seed target of the same kind (no reverse product
+         * machine reaches this pass yet: the emitter's U2e) */
+        int w = d->st[s].twin - 1;
+        if (w >= 0 && w < d->n) { indeg[w]++; seedtgt[w] = true; }
     }
     if (d->s0 >= 0 && d->s0 < d->n) indeg[d->s0]++;
     for (int u = 0; u < d->natoms; u++) {
@@ -787,6 +793,7 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
             }
             if (st->eolvar >= 0) st->eolvar = remap[st->eolvar];
             if (st->endvar >= 0) st->endvar = remap[st->endvar];
+            if (st->twin > 0) st->twin = remap[st->twin - 1] + 1;   /* U2d: a root, kept */
             if (st->scan_span != 0 && st->scan_next >= 0)
                 st->scan_next = remap[st->scan_next];
             ns[remap[i]] = *st;

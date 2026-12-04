@@ -2128,11 +2128,22 @@ static const AccAdmitRow acc_admit[3] = {
 };
 
 /* [CHECKERS] U2b the `N_ACCEPT` arm of a product walk; true when the walk
- * must stop (a forward certain accept). */
+ * must stop (a forward certain accept).
+ *
+ * [CHECKERS] U2d an admission row governs NEW accepts only. A thread at
+ * `N_ACCEPT` whose payload has `dist > 0` is a CARRIED tentative: its
+ * accept was made bytes ago, under its own state's admission, and has only
+ * aged in place since (`prod_pre`; a new accept has `dist` 0, the member's
+ * definition). So it reads the ADMIT row whatever this walk's admission:
+ * the RESOLVE phase (NO_NEW, checkers.md §3.9) refuses every accept made
+ * below `search_from` and keeps resolving the tentatives made above it,
+ * whose `adist` it must report. The notempty root never meets one (its
+ * pre-set is the root). */
 static bool clo_accept(Clo *cl, int s, int pid)
 {
     CloProd *cp = cl->p;
-    switch (acc_admit[cp->adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
+    const AccAdmit adm = pay_dist(cp->pr, pid) > 0 ? ACC_ADMIT : cp->adm;
+    switch (acc_admit[adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
     case AE_REFUSE:
         return false;
     case AE_TENTATIVE:
@@ -2497,7 +2508,7 @@ void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
  * sequence finds it. The per-view salt keeps the same list appearing in two
  * different views from cancelling. */
 static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
-                      int gchk)
+                      int gchk, int phase)
 {
     uint32_t h = fnv1a_32_init();
     for (int u = 0; u < natoms; u++) {
@@ -2511,6 +2522,7 @@ static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
     h = fnv1a_32_mix(h, (uint32_t)(eolvar + 2));
     h = fnv1a_32_mix(h, (uint32_t)(endvar + 2));
     if (gchk) h = fnv1a_32_mix(h, (uint32_t)gchk);
+    if (phase) h = fnv1a_32_mix(h, 0x5e50u + (uint32_t)phase);   /* U2d */
     return h;
 }
 
@@ -2519,7 +2531,7 @@ static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
 static void tab_insert(Dfa *d, int idx)
 {
     uint32_t h = dhash(d->st[idx].up, d->natoms, d->st[idx].eolvar,
-                       d->st[idx].endvar, d->st[idx].gchk);
+                       d->st[idx].endvar, d->st[idx].gchk, d->st[idx].phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) i = (i + 1) & (d->tabcap - 1);
     d->tab[i] = idx;
@@ -2580,14 +2592,15 @@ static inline bool view_same(const DView *a, const DView *b)
  * still allocates exactly one list per state and charges K7's budget exactly
  * once, as it did before either wave. */
 static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
-                  int gchk)
+                  int gchk, int phase)
 {
     if (d->tabcap == 0 || (size_t)d->n * 2 >= d->tabcap) tab_grow(cx, d);
-    uint32_t h = dhash(up, d->natoms, eolvar, endvar, gchk);
+    uint32_t h = dhash(up, d->natoms, eolvar, endvar, gchk, phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) {
         DState *s = &d->st[d->tab[i]];
-        if (s->eolvar == eolvar && s->endvar == endvar && s->gchk == gchk) {
+        if (s->eolvar == eolvar && s->endvar == endvar && s->gchk == gchk &&
+            s->phase == phase) {
             int u = 0;
             while (u < d->natoms && view_same(&s->up[u], &up[u])) u++;
             if (u == d->natoms) return d->tab[i];
@@ -2679,6 +2692,7 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
     s->eolvar = eolvar;
     s->endvar = endvar;
     s->gchk = gchk;
+    s->phase = (uint8_t)phase;   /* [CHECKERS] U2d part of the key */
     /* [UCP] U3 an island machine's row carries one more cell per character
      * atom after its byte classes (`Dfa.island`). */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
@@ -2711,7 +2725,12 @@ typedef struct Mach {
     bool has_end;             /* a `pos == n`-only view must be computed */
     bool has_gst;             /* [wave D] a `\G` start family must be closed */
     bool edge;                /* [CHECKERS] r153 REV-EDGE the views carry the
-                                 EDGE ACCEPT: reverse, an upcoming checker */
+                                 EDGE ACCEPT: reverse, an upcoming checker;
+                                 U2d: the same fact gives the machine its
+                                 RESOLVE phase (§3.9) */
+    int  phase;               /* [CHECKERS] U2d the phase of the states this
+                                 Mach makes (PCREC_PHASE_*; ADMIT but for the
+                                 RESOLVE twin's successors) */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
     MakeFn *make;             /* r154 the make_state instance (its build kind's) */
@@ -2881,17 +2900,17 @@ int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
     {
         int u = 0;
         while (u < m->natoms && view_same(&vw[V_BASE][u], &vw[V_EOL][u])) u++;
-        if (u < m->natoms) eolvar = intern(cx, d, vw[V_EOL], -1, -1, gchk);
+        if (u < m->natoms) eolvar = intern(cx, d, vw[V_EOL], -1, -1, gchk, m->phase);
     }
 #ifndef PCREC_NO_ENDVAR
     {
         int u = 0;
         while (u < m->natoms && view_same(&vw[V_EOL][u], &vw[V_END][u])) u++;
-        if (u < m->natoms) endvar = intern(cx, d, vw[V_END], -1, -1, gchk);
+        if (u < m->natoms) endvar = intern(cx, d, vw[V_END], -1, -1, gchk, m->phase);
     }
 #endif
 
-    return intern(cx, d, vw[V_BASE], eolvar, endvar, gchk);
+    return intern(cx, d, vw[V_BASE], eolvar, endvar, gchk, m->phase);
 }
 
 /* A checker-free build's states: today's closure, no product arm. */
@@ -2928,6 +2947,52 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
 {
     return m->make(cx, nfa, d, m, pre, prepay, npre, gchk, bot_ok, gst_ok,
                    cons_atom, sc);
+}
+
+/* [CHECKERS] U2d THE RESOLVE TWIN of ADMIT state `si` (checkers.md §3.9,
+ * "The switch keeps the TENTATIVE entries only"): the RESOLVE state whose
+ * entries are `si`'s tentative accepts, view by view (its `N_ACCEPT`
+ * entries: a product walk emits an `N_ACCEPT` thread only when an
+ * obligation is pending, a certain accept leaving no entry), with the EDGE
+ * ACCEPT read on them and the tuple projected against them; -1 (the dead
+ * state, which IS the STOP) when no view keeps an entry. Exact: below
+ * `search_from` a non-tentative thread could only reach `N_ACCEPT`, which
+ * RESOLVE refuses (`rm->adm`), and no other thread of `si` can still
+ * accept. Not a re-closure: an `N_ACCEPT` entry walks nowhere. The
+ * filtered views are built in the closure buffers of the BASE position
+ * view (`sc->vb[u]`), free between closures, grown (charged first) when a
+ * source view is longer. Reads `d->st[si]` before interning, which may move
+ * `d->st`. */
+static int twin_of(Ctx *cx, const Nfa *nfa, Dfa *d, const Mach *rm, int si,
+                   CloScratch *sc)
+{
+    DView tv[PCREC_MAX_CTX_ATOMS];
+    bool live = false;
+    for (int u = 0; u < rm->natoms; u++) {
+        const DView *o = &d->st[si].up[u];
+        VBuf *vb = &sc->vb[u];
+        if (o->nlist > vb->cap) {
+            subset_charge(cx, d, 2LL * (o->nlist - vb->cap));   /* list + column */
+            vb->list = arena_regrow(&cx->arena, vb->list, (size_t)vb->cap * sizeof(int),
+                                    (size_t)o->nlist * sizeof(int));
+            vb->pay = arena_regrow(&cx->arena, vb->pay, (size_t)vb->cap * sizeof(int),
+                                   (size_t)o->nlist * sizeof(int));
+            vb->cap = o->nlist;
+        }
+        int k = 0;
+        for (int i = 0; i < o->nlist; i++)
+            if (nfa->st[o->list[i]].k == N_ACCEPT) {
+                vb->list[k] = o->list[i];
+                vb->pay[k] = o->pay[i];
+                k++;
+            }
+        tv[u] = (DView){ .list = vb->list, .pay = vb->pay, .nlist = k };
+        tv[u].edge = rm->edge && u == UPC_PLAIN ? view_edge(sc->pr, nfa, &tv[u]) : 0;
+        live |= k > 0 || tv[u].edge != 0;
+    }
+    if (!live) return -1;
+    int g = gchk_project(sc->pr, d->st[si].gchk, tv, 1, rm->natoms);
+    return intern(cx, d, tv, -1, -1, g, PCREC_PHASE_RESOLVE);
 }
 
 /* [UCP] U3 state `si`'s character cells (ucp_design.md §3.3). Each
@@ -3053,7 +3118,8 @@ static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
  *             tentative accept can exist, NO_NEW where one could resolve to
  *             the empty match (an UPCOMING checker; r153 NONEMPTY-KEY)
  *   edge      a REVERSE machine's views carry the EDGE ACCEPT (r153 REV-EDGE:
- *             an upcoming checker)
+ *             an upcoming checker), and (U2d) the machine its RESOLVE phase
+ *             and switch (§3.9): one fact, the reverse upcoming side
  *   payloads  the closure buffers and the pre-set carry a payload column
  *
  * First-match (`PCREC_FIRST_ROW`); the last row is the fallback. A new
@@ -3268,6 +3334,15 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     ne.prune = false;
     ne.adm = bk->notempty;
     const Mach *sm = d->notempty ? &ne : &m;
+    /* [CHECKERS] U2d THE RESOLVE PHASE (checkers.md §3.9; Part 8's
+     * accept-admission row): a reverse machine with an upcoming-side
+     * checker (`m.edge`, the one fact both the EDGE ACCEPT and the phase
+     * follow) gives every ADMIT state a RESOLVE twin, the switch `SW`
+     * below; the twins and their successors are this Mach's states:
+     * NO_NEW, RESOLVE's admission, the notempty root's second user. */
+    Mach rm = m;
+    rm.adm = ACC_NO_NEW;
+    rm.phase = PCREC_PHASE_RESOLVE;
     sc.cbit = cbit;
     sc.ns_bit = -1;
     const unsigned readable = d->nctx ? ~ctx_rows_knobbed() : 0u;
@@ -3366,6 +3441,11 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
 
     /* worklist: any state (including EOL variants) with an unfilled row */
     for (int si = 0; si < d->n; si++) {
+        /* [CHECKERS] U2d an ADMIT state's switch, built once (its twin, or
+         * STOP), before its row: a twin is a new state the loop reaches */
+        if (m.edge && d->st[si].phase == PCREC_PHASE_ADMIT)
+            d->st[si].twin = twin_of(cx, nfa, d, &rm, si, &sc) + 1;
+        const Mach *wm = d->st[si].phase == PCREC_PHASE_RESOLVE ? &rm : &m;
         for (int c = 0; c < d->ncls; c++) {
             if (d->st[si].tr[c] != -2) continue;
             /* [UCP] U3 the non-ASCII byte column is never stepped
@@ -3399,7 +3479,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * special case anywhere — the branch simply dies in the closure
              * (§4.2's last paragraph, and `a\Gb` is measured never-matching
              * against libpcre2 at every startpos this wave swept). */
-            int tgt = make_state(cx, nfa, d, &m, ps.pre, ps.prepay, npre, g,
+            int tgt = make_state(cx, nfa, d, wm, ps.pre, ps.prepay, npre, g,
                                  false, false, cu, &sc);
             d->st[si].tr[c] = tgt;
         }

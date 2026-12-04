@@ -203,6 +203,13 @@ static const Case cases[] = {
     { "(?<=ab?)b*",                                 "ab", CK_PRODUCT },
     { "(?<!ab)b+",                                  "ab", CK_PRODUCT },
     { "(?<=ba)d|ba[cd]",                            "abcd", CK_PRODUCT },
+    /* [CHECKERS] U2d §3.9's RESOLVE witnesses: the twin's partition plant's
+     * second witness (`bac` from 1, libpcre2 `2 3`), the lower bound's
+     * (`abcc` from 2 -> `2 4`, `xoobar` from 3 -> `3 6`) */
+    { "(?<=ba)c|ba[cd]",                            "abcd", CK_PRODUCT },
+    { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
+    { "(?<!foo)bar",                                "fxobar", CK_PRODUCT },
+    { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
     { "(?:(?<=ab)xy)??",                            "abxy", CK_PRODUCT },
     { "(?<=bb)|(?<!ab)a",                           "ab", CK_PRODUCT },
     { "(?<!ab)b(?!cb)",                             "abc", CK_PRODUCT },
@@ -413,8 +420,29 @@ static int fwd_seed(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
  * each accept under the atom of the byte BEFORE it; at subject position 0,
  * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
  * REV-EDGE). */
-static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
-                     int n, int e)
+/* [CHECKERS] U2d the reverse walk's BYTES BEFORE reach (checkers.md
+ * §3.9's lower bound): the widest UPCOMING-side checker of the reverse NFA
+ * (a lookbehind), -1 when one is unbounded, 0 with none. */
+static int rev_before(const Nfa *nfa)
+{
+    int w = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        if ((ChkSide)nfa->chks[c].side != CHK_UPCOMING) continue;
+        if (nfa->chks[c].m->reach < 0) return -1;
+        if (nfa->chks[c].m->reach > w) w = nfa->chks[c].m->reach;
+    }
+    return w;
+}
+
+/* The reverse scan from `e` for a search from `from`: the least
+ * `pos + adist`. ADMIT from `e` down to `from` (recording there too), then
+ * [CHECKERS] U2d the switch `SW` once (`pcrec_dfa_twin`, -1 = STOP) and
+ * the RESOLVE phase down to the lower bound `max(0, from - before)`
+ * (checkers.md §3.9), recording at every position; the EDGE ACCEPT only
+ * where the walk reaches subject position 0. `from` 0 has no RESOLVE
+ * phase. */
+static int rev_start_from(Ctx *cx, const Dfa *d, const Nfa *nfa,
+                          const uint8_t *s, int n, int e, int from)
 {
     /* [CHECKERS] U2c-3 the reverse start is PRIMED over [e, e + before)
      * (checkers.md §3.6, §3.9's priming row) through the column */
@@ -422,6 +450,8 @@ static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
                    : pcrec_dfa_seed_of(cx, d, prime_row(nfa->prime, s, n, e, true),
                                        atom_at(d, s, n, e));
     if (S < 0) return -1;
+    const int before = rev_before(nfa);
+    const int lo = before < 0 || before >= from ? 0 : from - before;
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
         S = view_at(d, S, pos, s, n);
@@ -434,21 +464,76 @@ static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
             c = pcrec_dfa_view_adist(d, S, u);
         }
         if (c >= 0 && (best < 0 || pos + c < best)) best = pos + c;
-        if (pos == 0) break;
+        if (pos == lo) break;
+        if (pos == from && (S = pcrec_dfa_twin(d, S)) < 0) break;
         S = d->st[S].tr[d->clsmap[s[pos - 1]]];
     }
     return best;
 }
 
+/* ... from 0: no RESOLVE phase (nothing lies below `search_from`). */
+static int rev_start(Ctx *cx, const Dfa *d, const Nfa *nfa, const uint8_t *s,
+                     int n, int e)
+{
+    return rev_start_from(cx, d, nfa, s, n, e, 0);
+}
+
+/* [CHECKERS] U2d one FIND-ALL over `s`, as libpcre2's iteration does it
+ * (pcre2demo's loop: after an empty match at `p`, retry at `p` with
+ * ANCHORED|NOTEMPTY_ATSTART; on failure advance one byte and search),
+ * written as "(s,e)" pairs into `out`; returns false when a reference call
+ * is inconclusive. With `code` NULL the machines answer instead: the
+ * search from `from` (its end) and the reverse pass from that end down to
+ * `from` (its start), the notempty root for the retry (start `p`). */
+typedef struct { const Dfa *fd, *ne, *rd; const Nfa *fn, *rn; } FindAll;
+static bool find_all(Ctx *cx, const FindAll *fa, void *code, void *md,
+                     const uint8_t *s, int n, char *out, size_t cap)
+{
+    size_t len = 0;
+    out[0] = 0;
+    int from = 0;
+    bool retry = false;
+    for (int guard = 0; from <= n && guard < 4 * n + 8; guard++) {
+        int ms, me;
+        if (code) {
+            p2_run_from(code, md, s, n, from,
+                        retry ? P2_ANCHORED | P2_NOTEMPTY_ATSTART : 0, &ms, &me);
+            if (ms == P2_INCONCLUSIVE) return false;
+        } else if (retry) {
+            me = fwd_end_from(fa->ne, fwd_seed(cx, fa->ne, fa->fn, s, n, from), s, n, from);
+            ms = me >= 0 ? from : -1;
+        } else {
+            me = fwd_end_from(fa->fd, fwd_seed(cx, fa->fd, fa->fn, s, n, from), s, n, from);
+            ms = me >= 0 ? rev_start_from(cx, fa->rd, fa->rn, s, n, me, from) : -1;
+        }
+        if (me < 0) {
+            if (!retry) break;
+            retry = false;
+            from++;
+            continue;
+        }
+        len += (size_t)snprintf(out + len, len < cap ? cap - len : 0, "(%d,%d)", ms, me);
+        if (len >= cap) break;
+        retry = me == ms;
+        from = me;
+    }
+    return true;
+}
+
 /* ---- one pattern --------------------------------------------------------- */
 
 enum { M_SEARCH, M_SEARCH_RAW, M_REVERSE, M_HERE, M_RETRY, M_MARKED,
-       M_SEARCH_FROM, M_HERE_FROM, M_RETRY_FROM, M_N };
+       M_SEARCH_FROM, M_HERE_FROM, M_RETRY_FROM, M_REVERSE_FROM, M_FINDALL,
+       M_N };
 static const char *const mname[M_N] = {
     "search", "search-unminimized", "reverse", "match-here", "retry", "marked",
     /* [CHECKERS] U2c-3 every startpos 1..n through the priming table and
      * the start-index column (checkers.md §3.6, §3.10's PRIME sites) */
-    "search@from", "match-here@from", "retry@from"
+    "search@from", "match-here@from", "retry@from",
+    /* [CHECKERS] U2d the reverse pass from every nonzero start position
+     * (ADMIT to `search_from`, the switch, RESOLVE to the lower bound), and
+     * find-all composed of search, reverse and retry (checkers.md §3.9) */
+    "reverse@from", "find-all"
 };
 
 /* One machine's line: subjects compared, wrong, POSITIVES (libpcre2 found a
@@ -616,8 +701,33 @@ static void run_case(Ctx *cx, Ast *root)
             tally(&t[M_HERE_FROM], g == ae, buf, g, ae);
             g = fwd_end_from(ne, fwd_seed(cx, ne, fn, s, n, from), s, n, from);
             tally(&t[M_RETRY_FROM], g == re, buf, g, re);
+            /* [CHECKERS] U2d the reverse pass from libpcre2's end for this
+             * start position, through the switch */
+            if (has_rev && pe >= 0 && ps >= 0) {
+                g = rev_start_from(cx, rd, rn, s, n, pe, from);
+                tally(&t[M_REVERSE_FROM], g == ps, buf, g, ps);
+            } else if (has_rev && pe == P2_INCONCLUSIVE) {
+                t[M_REVERSE_FROM].inc++;
+            }
         }
         buf[n] = 0;
+        /* [CHECKERS] U2d find-all, the machines composed as the emitted
+         * iterator composes them, against libpcre2's own iteration */
+        if (has_rev) {
+            char want[512], got[512];
+            const FindAll fa = { fd, ne, rd, fn, rn };
+            if (!find_all(cx, &fa, code, md, s, n, want, sizeof want)) {
+                t[M_FINDALL].inc++;
+            } else {
+                find_all(cx, &fa, NULL, NULL, s, n, got, sizeof got);
+                Tally *tf = &t[M_FINDALL];
+                tf->cases++;
+                if (want[0]) tf->pos++;
+                if (strcmp(want, got) != 0 && tf->bad++ == 0)
+                    snprintf(tf->first, sizeof tf->first,
+                             "subject \"%.20s\": got %.50s, libpcre2 %.50s", buf, got, want);
+            }
+        }
     }
 
     for (int m = 0; m < M_N; m++) {
@@ -628,7 +738,7 @@ static void run_case(Ctx *cx, Ast *root)
         } else if (t[m].bad == 0) {
             /* the reason by CAUSE, first match (r154 INCONCLUSIVE-PATH) */
             printf("NOTE: %-46s %-18s %s (%ld inconclusive)\n", k->pat, mname[m],
-                   m == M_REVERSE && !has_rev
+                   (m == M_REVERSE || m == M_REVERSE_FROM || m == M_FINDALL) && !has_rev
                        ? "no reverse machine (a start anchor: ENG_ATTEMPT's route)"
                    : t[m].cases == 0 && t[m].inc > 0
                        ? "no subject compared: every reference call inconclusive"
@@ -682,6 +792,15 @@ static void run_case(Ctx *cx, Ast *root)
                   (fm[i]->seedcol != NULL) == cons;
             for (int u = 0; u < fm[i]->natoms; u++)
                 ok &= pcrec_dfa_seed_of(cx, fm[i], 0, u) == fm[i]->s1u[u];
+            /* [CHECKERS] U2d the phase and the switch exist only on the
+             * reverse machine of a build with an upcoming checker; a twin is
+             * a RESOLVE state, a RESOLVE state has no switch */
+            for (int st = 0; st < fm[i]->n; st++) {
+                const int w = pcrec_dfa_twin(fm[i], st);
+                const bool res = pcrec_dfa_phase(fm[i], st) == PCREC_PHASE_RESOLVE;
+                ok &= (!res && w < 0) || (i == 1 && upc);
+                ok &= w < 0 || (!res && pcrec_dfa_phase(fm[i], w) == PCREC_PHASE_RESOLVE);
+            }
         }
         if (ok) {
             pass_n++;
@@ -697,9 +816,12 @@ static void run_case(Ctx *cx, Ast *root)
             fail_n++;
         }
     }
+    int nres = 0;
+    for (int st = 0; st < rd->n; st++)
+        nres += pcrec_dfa_phase(rd, st) == PCREC_PHASE_RESOLVE;
     printf("INFO: %-46s states search %d (unminimized %d) reverse %d "
-           "match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n, rd->n, ad->n,
-           ne->n, fd->natoms);
+           "(resolve %d) match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n,
+           rd->n, nres, ad->n, ne->n, fd->natoms);
 
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
 }
