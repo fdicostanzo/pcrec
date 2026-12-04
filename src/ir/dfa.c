@@ -1649,7 +1649,6 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
         pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof *cm);
     PcrecPrime *pt = pcrec_arena_alloc(&cx->arena, sizeof *pt);
     pt->ncons = ncons;
-    pt->before = 0;
     int k = 0;
     for (int c = 0; c < nfa->nchk; c++) {
         if ((ChkSide)nfa->chks[c].side != CHK_CONSUMED) continue;
@@ -1658,10 +1657,9 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
                       "was not built (the build site's checker_build was "
                       "bypassed)");
         cm[k++] = m;
-        if (pt->before >= 0)
-            pt->before = m->reach < 0 ? -1
-                       : m->reach > pt->before ? m->reach : pt->before;
     }
+    /* [CHECKERS] U2e-2 R4 the consumed side's byte reach, the one fold */
+    pt->before = pcrec_nfa_side_reach(nfa, CHK_CONSUMED);
     /* the classes: the join of every consumed checker's byte classes */
     int cls[256] = {0}, ncls = 1;
     int *map = pcrec_arena_alloc(&cx->arena, (size_t)256 * 256 * sizeof(int));

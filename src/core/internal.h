@@ -6053,8 +6053,12 @@ typedef enum {
     LOOK_VM_INLINE      /* `vm_look`/`vm_look_behind`, today's inline code */
 } PcrecLookVmHost;
 /* The CHARACTERS reach before the position (PCRE2's `max_lookbehind`, the
- * value `pcrec_lb_raise` takes), as a function of the node. The two BYTES
- * columns land with their first readers (U2). */
+ * value `pcrec_lb_raise` takes), as a function of the node. [CHECKERS]
+ * U2e-2 R4: the "two BYTES columns" this comment once reserved are RETIRED
+ * (checkers.md (b), r167 D5): the byte reach depends on the encoding's
+ * lowering of the body, so it is measured on the BUILT checker
+ * (`PcrecChkMachine.reach`) and folded per side by `pcrec_nfa_side_reach`;
+ * this column stays the character reach, known at the port. */
 typedef enum {
     LOOK_REACH_ONE,     /* one character (a lookbehind) */
     LOOK_REACH_WIDTHS   /* the widest branch of the width table, 0 pending */
@@ -8801,7 +8805,15 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
 void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
-bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT */
+bool pcrec_nfa_has_bot(const Nfa *nfa);
+/* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
+ * one side of a product build: the widest `side` checker's
+ * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
+ * encoding's lowering), -1 when one is unbounded, 0 with none. The ONE fold
+ * per side: the priming walk's `before` (CHK_CONSUMED), the reverse lower
+ * bound (CHK_UPCOMING; product_check's simulator today, the emitter's at
+ * (b)). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second
  * construction. `root` used to be `nfa->start` implicitly; every call site now

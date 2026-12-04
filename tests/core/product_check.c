@@ -356,6 +356,9 @@ static const Case cases[] = {
      * built under `-e utf8` with the wrap's gate NONE (refused as an
      * internal error before U2e); `alpha` is a list of CHARACTERS */
     { "(?<=\xc3\xa9\xc3\xa9)x",                     "\xc3\xa9" "xa", CK_UTF8 },
+    /* U2e-2 R4: one 2-byte character behind (the reach agreement's witness:
+     * 2 bytes, 1 character) */
+    { "(?<=\xc3\xa9)c",                              "\xc3\xa9" "ca", CK_UTF8 },
     { "(?<!\xc3\xa9" "a)x+",                           "\xc3\xa9" "xa", CK_UTF8 },
     { "(?<=[^a]{2})x",                              "\xc3\xa9" "xa", CK_UTF8 },
     { "x(?=\xc3\xa9" "a)",                             "\xc3\xa9" "xa", CK_UTF8 },
@@ -644,16 +647,47 @@ static int fwd_seed(Ctx *cx, const Dfa *d, const uint8_t *s, int from,
  * REV-EDGE). */
 /* [CHECKERS] U2d the reverse walk's BYTES BEFORE reach (checkers.md
  * §3.9's lower bound): the widest UPCOMING-side checker of the reverse NFA
- * (a lookbehind), -1 when one is unbounded, 0 with none. */
+ * (a lookbehind); U2e-2 R4: read through the side's one fold,
+ * `pcrec_nfa_side_reach` (the emitter's reverse loop reads the same). */
 static int rev_before(const Nfa *nfa)
 {
-    int w = 0;
+    return pcrec_nfa_side_reach(nfa, CHK_UPCOMING);
+}
+
+/* [CHECKERS] U2e-2 R4 THE REACH AGREEMENT (checkers.md (b) "Reads", R4's
+ * binding check), over every checker of every product build the cases
+ * make: (1) its BYTE reach (`PcrecChkMachine.reach`, the built body's width
+ * walk) is at least its CHARACTER reach (`pcrec_look_reach_chars`, the
+ * node's row: PCRE2's `max_lookbehind`), and unbounded only as -1; (2) each
+ * side's accessor `pcrec_nfa_side_reach` equals this check's own fold of the
+ * per-checker values (written here from its definition). `ra_wider` counts
+ * the LOOKBEHIND checkers whose bytes exceed their characters (UTF-8), the
+ * population that tells the two questions apart (floor RA_WIDER_MIN). */
+static int ra_chk, ra_wider, ra_bad;
+static char ra_first[160];
+enum { RA_WIDER_MIN = 4 };   /* measured 5 (u2e2b1) */
+static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
+{
+    int fold[2] = { 0, 0 };
     for (int c = 0; c < nfa->nchk; c++) {
-        if ((ChkSide)nfa->chks[c].side != CHK_UPCOMING) continue;
-        if (nfa->chks[c].m->reach < 0) return -1;
-        if (nfa->chks[c].m->reach > w) w = nfa->chks[c].m->reach;
+        const PcrecChk *k = &nfa->chks[c];
+        const int b = k->m->reach, ch = pcrec_look_reach_chars(cx, k->look);
+        const int sd = k->side == CHK_UPCOMING;
+        ra_chk++;
+        if (ch > 0 && b > ch) ra_wider++;   /* a lookbehind wider in bytes */
+        if (b < -1 || (b >= 0 && b < ch)) {
+            if (!ra_bad++)
+                snprintf(ra_first, sizeof ra_first, "%s: checker %d bytes %d < chars %d",
+                         pat, c, b, ch);
+        }
+        if (fold[sd] >= 0) fold[sd] = b < 0 ? -1 : b > fold[sd] ? b : fold[sd];
     }
-    return w;
+    for (int sd = 0; sd < 2; sd++) {
+        const int got = pcrec_nfa_side_reach(nfa, sd ? CHK_UPCOMING : CHK_CONSUMED);
+        if (got != fold[sd] && !ra_bad++)
+            snprintf(ra_first, sizeof ra_first, "%s: %s side reach %d, fold %d", pat,
+                     sd ? "upcoming" : "consumed", got, fold[sd]);
+    }
 }
 
 /* The reverse scan from `e` for a search from `from`: the least
@@ -924,6 +958,7 @@ static void run_case(Ctx *cx, Ast *root)
     bool built_chk = fn->nchk > 0;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    reach_agree(cx, fn, k->pat);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
                     PCREC_MAX_TABLE_ENTRIES, fn->start, false);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
@@ -951,7 +986,10 @@ static void run_case(Ctx *cx, Ast *root)
      * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product);
     const bool has_rev = !pcrec_nfa_has_bot(rn);
-    if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
+    if (has_rev) {
+        pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
+        reach_agree(cx, rn, k->pat);
+    }
     /* width: the product NFA's walk equals the ERASE NFA's */
     pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase);
     pcrec_width_walk(cx, en, &emin, &emax);
@@ -1485,6 +1523,7 @@ static void run_utf8(Ctx *cx, Ast *root)
      * the checkers inside it are wrapped NONE by their build (3.1) */
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    reach_agree(cx, fn, k->pat);
     /* the characters of `alpha` */
     const char *ch[8];
     int chl[8], nch = 0;
@@ -1917,6 +1956,20 @@ int main(int argc, char **argv)
             fprintf(stderr, "FAIL: the never-match proof: %d of %d cases with a positive "
                     "proved empty (first %s); reach %d (floor %d; r164 R-1)\n", pair_bad,
                     pair_pos, pair_bad ? pair_first : "-", pair_reach, PAIR_REACH_MIN);
+            fail_n++;
+        }
+        /* the floor's population is the CK_UTF8 cases' (a run without them,
+         * `collide`, has no lookbehind wider in bytes) */
+        const int ra_floor = utf8_done ? RA_WIDER_MIN : 0;
+        if (ra_bad == 0 && ra_wider >= ra_floor) {
+            printf("PASS: reach agreement: %d checkers, bytes >= characters, each side's "
+                   "pcrec_nfa_side_reach = the per-checker fold (%d wider in bytes, floor "
+                   "%d; U2e-2 R4)\n", ra_chk, ra_wider, ra_floor);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: reach agreement: %d of %d checkers disagree (first %s); "
+                    "%d wider in bytes (floor %d; U2e-2 R4)\n", ra_bad, ra_chk,
+                    ra_bad ? ra_first : "-", ra_wider, ra_floor);
             fail_n++;
         }
         /* floor: half the measured count (the cases with 2+ states) */

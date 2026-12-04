@@ -1593,3 +1593,17 @@ bool pcrec_nfa_has_bot(const Nfa *nfa)
     return false;
 }
 
+/* `pcrec_nfa_side_reach` (internal.h): every checker's machine is built
+ * (the build site's `checker_build`) before a reader asks. */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side)
+{
+    int w = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        if ((ChkSide)nfa->chks[c].side != side) continue;
+        const int r = nfa->chks[c].m->reach;
+        if (r < 0) return -1;
+        if (r > w) w = r;
+    }
+    return w;
+}
+
