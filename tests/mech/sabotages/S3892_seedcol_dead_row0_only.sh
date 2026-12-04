@@ -10,5 +10,5 @@ SAB_DESC='the dead-start column reader scans the start-index column'"'"'s row 0 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3892."
 SAB_REACH_POP='tests/core/product_check.c|CK_PRODUCT|40'
 SAB_COUNT=1
-SAB_BEFORE='    for (size_t i = 0; i < (size_t)d->nprime * (size_t)d->natoms; i++)'
-SAB_AFTER='    for (size_t i = 0; i < (size_t)d->natoms; i++)   /* SABOTAGE S3892 */'
+SAB_BEFORE='    for (int row = 0; row < d->nprime; row++)'
+SAB_AFTER='    for (int row = 0; row < 1; row++)   /* SABOTAGE S3892 (re-anchored u2efix: the reader loops rows through seed_cell) */'
