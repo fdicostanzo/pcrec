@@ -456,9 +456,10 @@ fi
 
 # [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
 # structural check: every function under src/ reading a machine's start
-# states directly is a row of tests/core/start_readers.tsv (role,
+# states directly is a row of tests/core/start_readers.tsv (role, the exact
+# members it reads and the accessor calls it rests on (r165 R-5),
 # disposition), and every decline site is asked by exactly one
-# `pcrec_dfa_site_declines` call (sabotage S3951, S3952).
+# `pcrec_dfa_site_declines` call (sabotage S3951, S3952, S3967).
 if srout="$(python3 -I "$SCRIPT_DIR/start_readers_check.py" "$ROOT_DIR" 2>&1)"; then
     while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$srout"
 else

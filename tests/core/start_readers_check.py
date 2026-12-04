@@ -12,15 +12,26 @@ each hit attributed to its enclosing top-level function by brace depth):
      concern it, or read through `pcrec_dfa_seed_of`/`pcrec_dfa_seed_rows`/
      `pcrec_dfa_interior_dead`); a row whose function no longer reads is RED
      too (a stale row certifies nothing: coding.md §5 item 4).
+     [r165 R-5] AND BY MEMBER: each row's READS column is the exact set of
+     start members the function reads, compared both ways (a census of
+     functions alone was green on a revert of the r164 R-1 defect itself, an
+     EMPTY row reading `s1u` instead of every start), plus the `+NAME`
+     accessor calls the row's disposition rests on, each required in the
+     body as many times as it is listed (a deleted `pcrec_dfa_interior_dead`
+     call, either half of the pair proof's, is RED).
  (2) Every `PcrecDeclineSite` enumerator (src/core/internal.h, all but the
      count) is named by EXACTLY ONE `pcrec_dfa_site_declines(` call outside
      src/ir/dfa.c: a deleted reader call (r164 R-14) or a second hand site is
      RED.
 
+A function-like or object-like MACRO whose body reads a start member
+(anywhere under src/, any file) is attributed to every function that names
+it (r165 R-5: a file-scope `#define` read no function before).
+
 What it cannot see: a start read through a local alias of the array (an
-`int *fam = d->s1u` is seen at the alias, not at its later uses), and a
-macro that expands to a member access. Both would be a new direct read in
-the function that takes the alias, which (1) sees.
+`int *fam = d->s1u` is seen at the alias, not at its later uses) and an
+`offsetof` / pointer-arithmetic read (deliberate evasion); a call token in
+dead code still counts as the call.
 Prints one PASS/FAIL line per fact and exits 1 on any FAIL.
 """
 import os, re, subprocess, sys
@@ -81,15 +92,29 @@ def src_files():
     return [f for f in out if f.endswith((".c", ".h"))]
 
 
+DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)((?:[^\n]|\\\n)*)", re.M)
+
 fails = 0
-found = {}
+found = {}      # (file, function) -> the start members it reads
+bodies = {}     # (file, function) -> its stripped body
 calls = {}
-for f in src_files():
-    code = strip(open(os.path.join(ROOT, f), encoding="utf-8").read())
+codes = {f: strip(open(os.path.join(ROOT, f), encoding="utf-8").read()) for f in src_files()}
+macros = {}     # macro name -> the start members its body reads
+for f, code in codes.items():
+    for m in DEFINE.finditer(code):
+        fs = set(FIELD.findall(m.group(2)))
+        if fs:
+            macros[m.group(1)] = macros.get(m.group(1), set()) | fs
+for f, code in codes.items():
     for name, a, b in functions(code):
         body = code[a:b]
-        if FIELD.search(body):
-            found[(f, name)] = len(FIELD.findall(body))
+        fs = set(FIELD.findall(body))
+        for mac, mf in macros.items():
+            if re.search(r"\b%s\b" % re.escape(mac), body):
+                fs |= mf
+        if fs:
+            found[(f, name)] = fs
+            bodies[(f, name)] = body
     if f != "src/ir/dfa.c":
         for m in CALL.finditer(code):
             for e in re.findall(r"PCREC_DSITE_\w+", m.group(1)):
@@ -100,10 +125,12 @@ for ln in open(TABLE, encoding="utf-8"):
     if not ln.strip() or ln.startswith("#"):
         continue
     parts = ln.rstrip("\n").split("\t")
-    if len(parts) != 4 or not all(p.strip() for p in parts):
+    if len(parts) != 5 or not all(p.strip() for p in parts):
         print(f"FAIL: start readers: malformed table row: {ln.rstrip()}"); fails += 1
         continue
-    rows[(parts[0], parts[1])] = parts[2]
+    toks = parts[3].split()
+    rows[(parts[0], parts[1])] = (parts[2], set(toks[0].split(",")) if toks and not toks[0].startswith("+") else set(),
+                                  [t[1:] for t in toks if t.startswith("+")])
 
 new = sorted(set(found) - set(rows))
 stale = sorted(set(rows) - set(found))
@@ -115,14 +142,30 @@ for f, n in stale:
     print(f"FAIL: start readers: census row {f} `{n}` no longer reads a start state "
           f"(stale: delete or re-aim the row)")
 fails += len(new) + len(stale)
-if not new and not stale:
+# [r165 R-5] the members and the rested-on calls of every row
+nmem = ncall = 0
+fails0 = fails
+for k in sorted(set(found) & set(rows)):
+    role, want, need = rows[k]
+    if found[k] != want:
+        print(f"FAIL: start readers: {k[0]} `{k[1]}` ({role}) reads "
+              f"{','.join(sorted(found[k]))}; its row allows {','.join(sorted(want)) or '-'} "
+              f"(a member read the census did not argue, or a listed one gone)"); fails += 1
+    for c in sorted(set(need)):
+        have = len(re.findall(r"\b%s\s*\(" % re.escape(c), bodies[k]))
+        if have < need.count(c):
+            print(f"FAIL: start readers: {k[0]} `{k[1]}` ({role}) calls `{c}` {have} time(s), "
+                  f"its row {need.count(c)}: a call its disposition rests on is gone"); fails += 1
+    nmem += len(want); ncall += len(need)
+if not new and not stale and fails == fails0:
     if len(found) >= POP_MIN:
         roles = {}
         for k in found:
-            roles[rows[k]] = roles.get(rows[k], 0) + 1
+            roles[rows[k][0]] = roles.get(rows[k][0], 0) + 1
         print(f"PASS: start readers: {len(found)} functions read a start state directly, "
               f"each a census row (" + ", ".join(f"{r} {c}" for r, c in sorted(roles.items()))
-              + f"; floor {POP_MIN})")
+              + f"; floor {POP_MIN}); {nmem} member reads and {ncall} rested-on calls "
+              f"checked per row")
     else:
         print(f"FAIL: start readers: only {len(found)} reader functions found (floor "
               f"{POP_MIN}): the scan stopped seeing them"); fails += 1
