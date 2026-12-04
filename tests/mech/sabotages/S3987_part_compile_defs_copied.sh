@@ -9,4 +9,4 @@ SAB_EXPECT=DETECTED
 SAB_REACH_POP="tests/compound/run_compound_unit.sh|^k175_hook defs |1"
 SAB_COUNT=1
 SAB_BEFORE='                                w->cx->defs, w->cx->compose,'
-SAB_AFTER='                                w->cx->defs ? &(RxtDefs){ *w->cx->defs } : NULL, w->cx->compose,   /* SABOTAGE S3987 */'
+SAB_AFTER='                                w->cx->defs ? &(RxtDefs){ .v = w->cx->defs->v, .n = w->cx->defs->n, .reach = w->cx->defs->reach, .file = w->cx->defs->file } : NULL, w->cx->compose,   /* SABOTAGE S3987 */'

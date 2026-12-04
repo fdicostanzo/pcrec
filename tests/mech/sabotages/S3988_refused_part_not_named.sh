@@ -8,5 +8,5 @@ SAB_DOC_FIGURE="Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3988. lane
 SAB_EXPECT=DETECTED
 SAB_REACH_POP="tests/compound/run_compound_unit.sh|^k175_hook fail |1"
 SAB_COUNT=1
-SAB_BEFORE='    return walk_part(w, SPLIT_Q) == 0;'
+SAB_BEFORE='    return walk_part(w, SPLIT_Q) == 0 || w->rep[SPLIT_Q].decline;'
 SAB_AFTER='    return (void)walk_part(w, SPLIT_Q), true;   /* SABOTAGE S3988 */'
