@@ -147,7 +147,8 @@ fi
 # case list, in the same change.
 # [CHECKERS] U2c-2: +2, the two OPTIONAL decline rows (k = 26 and k = 20,
 # in-process under the row's own bound; product_check.c's optdecline_row).
-PRODUCT_CHECK_PASS=311
+# [r163 R-3] +1, the one-state-cap optional decline line (the emptied view).
+PRODUCT_CHECK_PASS=312
 PRODUCT_CHECK_NOTE=49
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with

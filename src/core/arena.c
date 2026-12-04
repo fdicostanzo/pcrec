@@ -317,9 +317,11 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
  * (src/core/frame.c) when a DECLINE frame is armed.
  *
  * [r163 R-1] THE POISON VARIANT (`-DPCREC_ARENA_POISON`, on in every
- * `make asan` tree): taking a mark CLOSES the newest block (its capacity
- * becomes its fill), so every byte allocated after the mark lives in a block
- * opened after it, which `pcrec_arena_release_to` FREES. In the default
+ * `make asan` tree): taking a mark FILLS the newest block (the mark keeps
+ * the real fill; the block's capacity and the bytes held do not change), so
+ * every byte allocated after the mark lives in a block opened after it,
+ * which `pcrec_arena_release_to` FREES; the release then cuts the mark's
+ * block back to the real fill. In the default
  * build the mark's block is cut back and its tail reused (and re-zeroed) by
  * the next allocation, invisible to ASan, LSan and valgrind alike; under the
  * poison variant a pointer stranded above the mark is a heap use-after-free
@@ -336,7 +338,7 @@ void pcrec_arena_top(Arena *a, ABlock **blk, size_t *used)
 {
     *blk = a->head;
     *used = a->head ? a->head->used : 0;
-    if (pcrec_arena_poison && a->head) a->head->cap = a->head->used;
+    if (pcrec_arena_poison && a->head) a->head->used = a->head->cap;   /* *used keeps the mark */
 }
 
 /* Releases every byte allocated since the mark (`blk`, `used`) taken by

@@ -375,7 +375,7 @@ void  pcrec_arena_free(Arena *a);
  * `arena-top` row (src/core/frame.c, a DECLINE landing). */
 void  pcrec_arena_top(Arena *a, ABlock **blk, size_t *used);
 /* True in the POISON variant (`-DPCREC_ARENA_POISON`, `make asan`'s trees):
- * a mark closes the newest block, so a release FREES every byte allocated
+ * a mark fills the newest block, so a release FREES every byte allocated
  * since the mark instead of cutting it back for reuse (arena.c). */
 extern const bool pcrec_arena_poison;
 void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);

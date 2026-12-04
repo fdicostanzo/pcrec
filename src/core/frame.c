@@ -90,7 +90,7 @@ typedef struct {
  *       `job_cleanup` frees only `d->st`/`d->tab`, which are heap.
  * A new writer inside the body that stores an arena pointer anywhere but `d`
  * breaks (1). The CONTROL is the POISON variant (`-DPCREC_ARENA_POISON`,
- * src/core/arena.c, on in every `make asan` tree): taking this mark closes
+ * src/core/arena.c, on in every `make asan` tree): taking this mark fills
  * the arena's current block, so every byte the build allocates lives in a
  * block the release FREES rather than cuts back for reuse, and ASan reports
  * any later read through a stranded pointer (docs/testing.md "The

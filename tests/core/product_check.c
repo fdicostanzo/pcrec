@@ -384,7 +384,7 @@ static void tally(Tally *t, bool ok, const char *subj, int got, int want)
  * local it held. */
 typedef struct {
     Nfa   fn, mn, en, rn;
-    Dfa   fd, fr, ad, ne, md2, rd;
+    Dfa   fd, fr, ad, ne, md2, rd, cap1;
     void *code, *md;
 } Builds;
 static Builds B;
@@ -394,12 +394,21 @@ static void builds_free(void)
 {
     Nfa *ns[] = { &B.fn, &B.mn, &B.en, &B.rn };
     for (size_t i = 0; i < sizeof ns / sizeof ns[0]; i++) free(ns[i]->st);
-    Dfa *ds[] = { &B.fd, &B.fr, &B.ad, &B.ne, &B.md2, &B.rd };
+    Dfa *ds[] = { &B.fd, &B.fr, &B.ad, &B.ne, &B.md2, &B.rd, &B.cap1 };
     for (size_t i = 0; i < sizeof ds / sizeof ds[0]; i++) { free(ds[i]->st); free(ds[i]->tab); }
     if (B.md) p2_md_free(B.md);
     if (B.code) p2_code_free(B.code);
     memset(&B, 0, sizeof B);
 }
+
+/* [r163 R-3] THE EMPTIED VIEW: each case's search product is built once
+ * more as an OPTIONAL machine under a one-state cap, which declines at its
+ * second state with one interned; after the landing the view must be empty
+ * (`n` 0, `s0` -1): the release freed every array its states pointed at.
+ * (The k-family optional rows decline with no state interned, so they
+ * cannot see this.) Summed over the cases into one line. */
+static int cap1_declined, cap1_bad, cap1_interned;
+#define CAP1_MIN 25   /* half the measured 50 (r163, 2026-12-04) */
 
 /* Builds every machine of the current case from `root` into `B` and checks
  * it. */
@@ -550,6 +559,15 @@ static void run_case(Ctx *cx, Ast *root)
     printf("INFO: %-46s states search %d (unminimized %d) reverse %d "
            "match-here %d retry %d atoms %d\n", k->pat, fd->n, fr->n, rd->n, ad->n,
            ne->n, fd->natoms);
+
+    if (fr->n > 1) {
+        pcrec_build_dfa(cx, fn, &B.cap1, true, false, 1, PCREC_MAX_TABLE_ENTRIES, fn->start, true);
+        if (B.cap1.overflowed) {
+            cap1_declined++;
+            if (B.cap1.n != 0 || B.cap1.s0 != -1) cap1_bad++;
+        }
+        cap1_interned++;
+    }
 
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
 }
@@ -759,6 +777,19 @@ int main(int argc, char **argv)
         }
         pcrec_output_free(&out);
         if (!hook_ran) { fprintf(stderr, "FAIL: %s: hook not run\n", ci->pat); fail_n++; }
+    }
+    if (!only_opt && !one.pat) {
+        /* floor: half the measured count (the cases with 2+ states) */
+        if (cap1_bad == 0 && cap1_declined >= CAP1_MIN && cap1_declined == cap1_interned) {
+            printf("PASS: a one-state-cap optional decline empties its view on all %d cases "
+                   "(n 0, s0 -1; r163 R-3)\n", cap1_declined);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: one-state-cap optional declines: %d declined of %d built "
+                    "(floor %d), %d left a non-empty view (r163 R-3)\n",
+                    cap1_declined, cap1_interned, CAP1_MIN, cap1_bad);
+            fail_n++;
+        }
     }
     printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
            pass_n, fail_n, skip_n, note_n);
