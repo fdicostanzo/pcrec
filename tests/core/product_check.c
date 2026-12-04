@@ -24,9 +24,9 @@
  *              build unminimized: the last recorded end (`pos - adist` at
  *              each accepting position) vs libpcre2's match end;
  *   reverse    the reverse machine from libpcre2's end down to 0, the least
- *              `pos + adist` vs libpcre2's start (only where no lookahead is
- *              CONSUMED-side in reverse or the end is the subject's end: the
- *              reverse priming of §3.6 is U2c/U2d's);
+ *              `pos + adist` vs libpcre2's start, started through the
+ *              reverse machine's start-index column at the priming row of
+ *              the bytes after the end (U2c-3);
  *   match-here the anchored machine vs libpcre2 PCRE2_ANCHORED;
  *   retry      the notempty root (NO_NEW on a build with an upcoming
  *              checker) vs libpcre2 ANCHORED|NOTEMPTY_ATSTART;
@@ -34,7 +34,16 @@
  *              (its N_CHK arm is zero-width), vs ANCHORED;
  *   width      `pcrec_width_walk` over the plain product NFA (before
  *              marking) equals its value over the ERASE NFA (kset's
- *              frontier passes an N_CHK).
+ *              frontier passes an N_CHK);
+ *   @from      [CHECKERS] U2c-3 search, match-here and retry from EVERY
+ *              nonzero start position, started through the start-index
+ *              column (`pcrec_dfa_seed_of`) at the priming table's row for
+ *              the bytes before it, vs libpcre2 with that startoffset;
+ *   facts      the machine-fact record (primed / resolves / dist_accepts)
+ *              against the checker list and the accept column, and row 0
+ *              of the column equal to the plain start.
+ * Then the COUNT rows (CK_COUNT): build charges inside a window, and
+ * refusals AT the priming row (read from the build trace).
  *
  * Each position is simulated in its POSITION view (END at n, EOL before a
  * final newline), in both directions and for BOTH reads the emitter makes
@@ -53,8 +62,7 @@
  * INCONCLUSIVE, skipped and counted, never "no match" (P2-ERRORS). The
  * runner pins the PASS and NOTE counts exactly (FLOOR-SLACK).
  *
- * What it cannot see: priming (U2c), the RESOLVE twin (U2d), a subject
- * searched from a position other than 0, UTF-8 (a checker build refuses a
+ * What it cannot see: the RESOLVE twin (U2d), UTF-8 (a checker build refuses a
  * start-gated encoding), and anything emitted. */
 #include <dlfcn.h>
 #include <stdio.h>
@@ -837,18 +845,42 @@ static void count_row(const CountCase *ci, const pcrec_options *o)
     cur = &kc;
     hook_ran = false;
     count_charged = -1;
+    /* a refusal row reads the REFUSING SITE from the build trace (the
+     * search build's own caps can refuse at the same count): stderr is a
+     * pipe for the compile, the trace's few lines fit its buffer */
+    int pfd[2] = { -1, -1 }, saved = -1;
+    if (ci->refuse && pipe(pfd) == 0) {
+        fflush(stderr);
+        saved = dup(2);
+        dup2(pfd[1], 2);
+        setenv("PCREC_DFA_BUILD_TRACE", "1", 1);
+    }
     int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
                                   hook, NULL, NULL, NULL);
+    char trace[8192] = "";
+    if (saved >= 0) {
+        unsetenv("PCREC_DFA_BUILD_TRACE");
+        fflush(stderr);
+        dup2(saved, 2);
+        close(saved);
+        close(pfd[1]);
+        ssize_t got = read(pfd[0], trace, sizeof trace - 1);
+        trace[got > 0 ? got : 0] = '\0';
+        close(pfd[0]);
+    }
     builds_free();
     if (rc == 0) pcrec_output_free(&out);
-    /* a REFUSAL row: the compile must refuse naming the cap's count */
+    /* a REFUSAL row: the compile must refuse naming the cap's count, AT
+     * the priming row */
     if (ci->refuse) {
-        if (rc != 0 && strstr(err.msg, ci->refuse)) {
+        if (rc != 0 && strstr(err.msg, ci->refuse)
+            && strstr(trace, "site=priming-forward\trefused")) {
             printf("PASS: %-46.46s count: refuses at the cap (%s)\n", ci->pat, ci->refuse);
             pass_n++;
         } else {
-            fprintf(stderr, "FAIL: %.46s: count row: %s (want a refusal naming %s)\n",
-                    ci->pat, rc ? err.msg : "compiled", ci->refuse);
+            fprintf(stderr, "FAIL: %.46s: count row: %s (want a refusal naming %s at "
+                    "the priming row); trace: %.300s\n",
+                    ci->pat, rc ? err.msg : "compiled", ci->refuse, trace);
             fail_n++;
         }
         return;
