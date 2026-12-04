@@ -285,8 +285,10 @@ static const CountCase counts[] = {
     /* [CHECKERS] U2c-3 the projection's COUNT pin (CK_COUNT above), K = 512
      * written-out `(?:ab(?<=ab))`: measured 796,675 charged (the state lists'
      * K^2 term, 2 cells per entry with the payload column, plus 512 walk
-     * cells, the priming table's 3 rows and the projected tuples); a dense
-     * walk table adds ~K x 5K cells (1.3M) */
+     * cells, the priming table's 3 rows and the projected tuples). The
+     * dense unprojected base charged 533,507: the projection splits the
+     * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
+     * a dense walk table would add ~K x 5K cells (1.3M) */
     { "(?:ab(?<=ab)){512}", NULL, 700000, 900000 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
