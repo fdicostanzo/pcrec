@@ -2091,7 +2091,12 @@ SAN_DETECT_LEAKS := 1
 endif
 
 ASAN_DIR    := build-asan
-ASAN_CFLAGS := -O1 -g -fsanitize=address,leak
+# [r163 R-1] -DPCREC_ARENA_POISON: every ASan tree is the arena's POISON
+# variant (src/core/arena.c `pcrec_arena_top`), so a pointer stranded above a
+# released arena-top mark is a use-after-free ASan reports, not a reused
+# tail nothing sees. No emitted byte depends on it (docs/testing.md, "The
+# setjmp-memory gate").
+ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON
 ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
@@ -2150,7 +2155,7 @@ SAN_DIR     := build-san
 # stack trace" property (the same reason `ubsan:` itself sets it) without
 # changing ASan/LSan's behavior at all. Both single axes already share
 # -O1 -g, so there is nothing else to reconcile.
-SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined
+SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined -DPCREC_ARENA_POISON
 # UBSAN_ENV and ASAN_ENV set DIFFERENT *_OPTIONS env vars
 # (UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" vs
 # ASAN_OPTIONS="detect_leaks=1" + LSAN_OPTIONS=""); a combined run needs

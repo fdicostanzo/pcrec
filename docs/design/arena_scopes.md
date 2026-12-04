@@ -260,8 +260,9 @@ KEPT AS IS in this build. Reasons, each a site fact:
   the blocks, where `Arena.owned` is released today. All five src FAIL handlers and the six test-tier recovery points end in
   `pcrec_arena_free` on their Ctx's arena (`git grep -n -E 'setjmp\(|pcrec_arena_free' -- src tests`), so RM-2 is
   NOT needed (register row 20 keeps its re-based trigger). Memset-only Ctxs hold: a zeroed Arena is an empty registry.
-- The ONE arrival that resumes the attempt instead of tearing it down is `compile_driver`'s `FIT_FORCE_NEXT` row
-  (`goto facts_force`). So every arrival first calls the ONE landing `pcrec_frame_land(&cx, &top)` (it closes every open
+- The ONE arrival that resumed the attempt instead of tearing it down was `compile_driver`'s `FIT_FORCE_NEXT` row
+  (`goto facts_force`); since r163 (lane u2c2fix2) a forced ask runs under its own FAIL frame and lands there, and
+  `compile_driver`'s arrivals all tear down. So every arrival first calls the ONE landing `pcrec_frame_land(&cx, &top)` (it closes every open
   scope down to the frame's mark through the declared `unwind_rows[]` table's scope row, `pcrec_scope_unwind_to`; holds
   stay, by L7 they are below every mark; the compile frame's marks are empty, so at `compile_driver` this closes every
   open scope, as before), one unconditional call at the top of the handler, which also resets the candidate predicate
@@ -556,7 +557,7 @@ THE FIVE FAIL `setjmp` HANDLERS (S6), AND THE DECLINE FRAME, meet a scope like t
 
 | handler (file) | teardown at T | releases scopes through | scope clients reachable | witness |
 |---|---|---|---|---|
-| `compile_driver` (compile.c) | handler-top unwind (new), then the `fit_rungs` row: `job_cleanup` (+ memo free) on refuse/propagate/retry; resume on `FIT_FORCE_NEXT` | the unwind, then `pcrec_arena_free` in `job_cleanup` | all six clients | alloc_check W1-W7; growth LSan shards |
+| `compile_driver` (compile.c) | handler-top unwind (new), then the `fit_rungs` row: `job_cleanup` (+ memo free) on refuse/propagate/retry; (r163: no resume; a forced ask lands in its own per-ask FAIL frame, `pf_force_one`) | the unwind, then `pcrec_arena_free` in `job_cleanup` | all six clients | alloc_check W1-W7; growth LSan shards |
 | `pcrec_count_groups` (compile.c) | `job_cleanup` (no Job; the arena only) | `pcrec_arena_free` | S29 `uprops_produce` only (it parses a `\p`; F6) | W3 under W7 reaches S29 through `compile_driver`; here the release is the same call; the scanner keeps every OTHER src/parse function scope-free |
 | `built_status_probe` (src/dump/syntax_dump.c) | `pcrec_arena_free(&cx.arena)` | the same call | none that a scope-opening call reaches, unless its Ctx parses a `\p` (S29), which the same call releases | as above |
 | `pcrec_probe_ask` (syntax_dump.c) | `pcrec_arena_free(&cx.arena)` | the same call | as above | as above |
@@ -809,7 +810,7 @@ Listed for the pre-go briefing; under D191 addendum 2 they need no go of their o
   uprops `ALLOW` row, the filed `uprops_produce` `known_stranded` row and K155's uprops sibling line are deleted; S3602's
   re-aim (its witness was that row) is the planted-strand control alone; sabotage S3615 (close deleted).
 - r104 (code review of F1, the manager's ruling 2026-11-25), REGISTRY-1: sabotage (3), dropping the handler-top
-  landing's scope row (`pcrec_scope_unwind_to`, formerly `pcrec_scope_unwind`), is UNREACHED. Its one reason is FIT_FORCE_NEXT, and the only scope client (minimize, a leaf)
+  landing's scope row (`pcrec_scope_unwind_to`, formerly `pcrec_scope_unwind`), is UNREACHED. Its one reason was FIT_FORCE_NEXT (r163: deleted; the force loop's per-ask frame is the resuming landing now), and the only scope client (minimize, a leaf)
   is not reachable from `pcrec_facts_force_all`, so no witness exists (C0(e) answers: none) and no row is built
   (D77). TRIGGER: the first scope client reachable from the force loop; that unit builds the resume-shaped witness
   and the sabotage row.

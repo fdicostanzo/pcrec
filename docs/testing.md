@@ -5107,7 +5107,7 @@ clean including the batch-link-fallback row) is the manager's STEP 2d
 acceptance battery, not yet run as of this section's writing — see
 `docs/dev/lanes/tt4m3_report.md` for exactly which commands are OWED.
 
-## The setjmp-memory gate ([CHECKERS] U2c-2, r159/r160)
+## The setjmp-memory gate ([CHECKERS] U2c-2, r159/r160/r163)
 
 The owner's setjmp-memory direction (2026-12-03: "If you're putting another
 setjmp path be sure the memory management is solid.") is a BUILD GATE for any
@@ -5128,15 +5128,39 @@ the change's report quotes each step's result:
    product_check optdecline` (and `scope_check`). PASS: 0 errors, 0 bytes
    definitely or indirectly lost.
 3. LSan (ASan) on the same: `build-asan/libpcrec.a` (`make asan`'s tree, or
-   `make BUILD_DIR=build-asan CFLAGS="-O1 -g -fsanitize=address,leak" build-asan/libpcrec.a`),
+   `make BUILD_DIR=build-asan CFLAGS="-O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON" build-asan/libpcrec.a`),
    product_check linked with run_core_tests.sh's sanitizer flags
    (`-DGROWTH_HEAPCAP -Wl,--wrap=malloc,...`), `ASAN_OPTIONS=detect_leaks=1
    product_check optdecline`; scope_check likewise. PASS: no report.
+4. THE POISON CONTROL [r163 R-1]. Every `make asan` tree (and run_growth.sh's
+   ASan driver) builds the arena's POISON variant, `-DPCREC_ARENA_POISON`
+   (src/core/arena.c): taking a mark FILLS the arena's newest block, so every
+   byte allocated after a mark lives in a block opened after it, which the
+   release FREES instead of cutting back for reuse. A read through a pointer
+   the `arena-top` row released is then a heap-use-after-free ASan reports,
+   where the plain variant would reuse the bytes silently. The proof that no
+   such pointer survives a declined build is at the `arena-top` row in
+   src/core/frame.c; this is its in-tree control. scope_check's drill (4p)
+   asserts the variant is on (the first allocation above a mark is in a block
+   the release freed). Drilled r163: a planted read at the decline landing
+   through a pointer allocated inside the build is a heap-use-after-free under
+   the poison tree (product_check optdecline, rc 1) and silent (2 passed) in a
+   plain ASan tree. The variant moves no default byte: it is a sanitizer-tree
+   flag, and the arena's answers are the same, only its block reuse differs.
+5. W5 [r163 R-2], linked WITH the injector (step 1's library):
+   `tests/core/alloc_check --w5-only` runs the force-loop rows alone: the
+   `(?:a?){N}` malloc sweep and the `eol` row, every arena allocation inside
+   `end_mark`'s sub-parse (`pcrec_eol_tail`, `abc$` under `--engine=vm`)
+   failed in turn (7 measured, floor 3), each answering rc 0 with exactly one
+   `decline:force-failed` row, on `end_mark`.
 
 What `make test` already holds of it: product_check's optional rows (the
 charge in (K7, 2 x K7) and the arena held across the declined build, r160
-F-14), scope_check's frame drills (1)-(6). The gate adds the injected and
-sanitized runs.
+F-14), the one-state-cap line (the declined view emptied, r163 R-3),
+scope_check's frame drills (1)-(7b) (r163: (6)/(6b) a failure under a decline
+frame received by a per-ask FAIL frame on its own `jmp_buf`; (7) the
+`parse-context` row restores two nested sub-parses; (7b) the `facts-arms`
+row). The gate adds the injected and sanitized runs.
 
 ## The unit tier and the allocation-failure injector ([REVW.U], 2026-09-17)
 

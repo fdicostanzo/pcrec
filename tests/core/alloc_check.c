@@ -288,6 +288,10 @@ static long long scope_pt_n = 0;
 /* [K163] F4: this sweep's trial points are the LENT window's only (the
  * allocating arena's Ctx is lent to a nested part compile), every one a trial */
 static int lent_only = 0;
+/* [r163 R-2] W5 eol: count (and fail) only the arena allocations made while
+ * a SUB-PARSE is open (`Ctx.psave`), the window `pcrec_eol_tail` opens inside
+ * the forced `end_mark` derivation. */
+static int sub_only = 0;
 /* R-1: the live DFA memo arenas (a block taken, not yet freed). */
 static const Arena *mm[HK_CAP];
 static int mm_n = 0;
@@ -326,7 +330,8 @@ void __real_pcrec_arena_free(Arena *a);
 void *__wrap_pcrec_arena_alloc(Arena *a, size_t sz)
 {
     int lent = pcrec_ctx_lent_p(a->cx);
-    if (lent_only ? lent
+    if (sub_only ? a->cx && a->cx->psave
+        : lent_only ? lent
                   : hk_n > 0 || lent || (pcrec_arena_open_p(a) && scope_pt_n++ % W7_SCOPE_STRIDE == 0)) {
         arena_n++;
         if (arena_fail_at && arena_n == arena_fail_at) {
@@ -841,10 +846,11 @@ static void report(const Witness *w, const Tally *t, int sust)
  * INSIDE a forced fact derivation (docs/design/dec_fallback.md §4.2, B0
  * deliverable 10; critB1 MAJOR-3).
  *
- * THE PROPERTY. src/core/compile.c's recovery point tests `pf.forcing`
- * FIRST, ahead of the K60 nomem arm: a failure inside a FORCED ask (one only
- * the listing made, after the artifact and every stamp exist) becomes
- * `decline:force-failed` on that one fact and the loop resumes, so
+ * THE PROPERTY. Each FORCED ask (one only the listing made, after the
+ * artifact and every stamp exist) runs under its OWN FAIL frame (r163 R-2:
+ * src/facts/facts.c `pf_force_one`; before r163 it was compile.c's `forcing`
+ * fit row, ahead of the K60 nomem row): a failure inside it becomes
+ * `decline:force-failed` on that one fact and the loop goes on, so
  * `pcrec_emit_facts` still answers (non-NULL text) with exactly that row. W1-
  * W4 cannot reach the arm — they drive pcrec_compile(), which never forces —
  * and no corpus compile does either, so before W5 the arm had no witness.
@@ -872,7 +878,7 @@ static void report(const Witness *w, const Tally *t, int sust)
  *
  *   in-loop trials   (N in [d, d+L))   must return text carrying EXACTLY ONE
  *                    `decline:force-failed` row. Anything else is a FAIL: NULL
- *                    (the arm did not absorb, or sits below the nomem arm —
+ *                    (the per-ask frame did not receive the failure —
  *                    design §4.4 S-F0), text without the row, a signal.
  *   margin before    (the 6 calls before d: the compile's own last
  *                    allocations) must be DIAGNOSED (NULL + message): W1-W4's
@@ -914,8 +920,31 @@ static void report(const Witness *w, const Tally *t, int sust)
  * derivation allocates (see "WHICH PATTERN" above); w5_pattern is set by
  * w5_run. */
 static const int w5_counts[] = { 700, 600, 750, 500, 900, 1000, 400, 1200, 300, 1500 };
-static char w5_pattern_buf[32];
+static char w5_pattern_buf[48];
 static const char *w5_pattern = "(?:a?){700}";
+/* [r163 R-2] THE W5 ROWS. Row 0 is the malloc sweep below over the
+ * `(?:a?){N}` family. Row 1, `eol`, is the forced `end_mark` derivation's
+ * SUB-PARSE (`pcrec_eol_tail` re-enters the parser on `\Z`'s definition)
+ * under --engine=vm, where no pass asks `end_mark`: every ARENA allocation
+ * made while that sub-parse is open fails in turn (`sub_only`), and each
+ * must answer with exactly one `decline:force-failed` row, on `end_mark`.
+ * Arena allocations, not mallocs, because the sub-parse opens a block only
+ * when one happens to fill there (a coin no fixed pattern keeps). The
+ * per-ask frame's landing restores the parse context (the `parse-context`
+ * row); under `make asan` nothing reads through a dead stack frame or a
+ * stranded pointer. */
+typedef struct {
+    const char *name, *family;  /* `family` is a printf format with one %d */
+    int         engine;         /* 0 = auto; else PCREC_ENGINE_* */
+    const char *want_fact;      /* NULL: any fact */
+} W5Row;
+static const W5Row w5_rows[] = {
+    { "W5 (force loop, --emit-facts)", "(?:a?){%d}", 0, NULL },
+    { "W5 eol (end_mark's sub-parse in the force loop, --engine=vm)", "abc$",
+      PCREC_ENGINE_VM, "end_mark" },
+};
+#define W5_EOL_MIN 3   /* the sub-parse's arena allocations, floor (K35); measured value printed */
+static const W5Row *w5_row = &w5_rows[0];
 
 typedef struct { long long n; const char *f[TRACE_CAP]; int l[TRACE_CAP]; } Trace;
 static Trace tr_hookless, tr_hooked, tr_emit;
@@ -947,6 +976,7 @@ static long long w5_profile(int mode, Trace *t)
     pcrec_options o;
     pcrec_default_options(&o);
     o.header_name = NULL;
+    if (w5_row->engine) o.engine = w5_row->engine;
     pcrec_error err; memset(&err, 0, sizeof err);
     fail_at = 0; sustained = 0; call_n = 0; trace_on = 1; hooked_at = -1;
     int ok_run;
@@ -969,8 +999,9 @@ static long long w5_profile(int mode, Trace *t)
 
 /* One trial: the Nth allocation of a real pcrec_emit_facts fails.
  * Child verdicts: 20 = text with exactly one force-failed row,
- * 21 = text without it, 22 = NULL + message, 23 = NULL, no message. */
-static int w5_trial(long long n, char *site_out, size_t site_cap)
+ * 21 = text without it, 22 = NULL + message, 23 = NULL, no message.
+ * `*on_want` (optional) is set when the one row is the row's `want_fact`. */
+static int w5_trial(long long n, char *site_out, size_t site_cap, int *on_want)
 {
     int pipefd[2];
     if (pipe(pipefd) != 0) return -1;
@@ -980,20 +1011,33 @@ static int w5_trial(long long n, char *site_out, size_t site_cap)
     if (pid < 0) { close(pipefd[0]); close(pipefd[1]); return -1; }
     if (pid == 0) {
         close(pipefd[0]);
-        fail_at = n; sustained = 0; call_n = 0; fail_site[0] = 0; trace_on = 0;
+        if (sub_only) { arena_fail_at = n; arena_n = 0; fail_at = 0; }
+        else fail_at = n;
+        sustained = 0; call_n = 0; fail_site[0] = 0; trace_on = 0;
         pcrec_options o; pcrec_default_options(&o);
+        if (w5_row->engine) o.engine = w5_row->engine;
         pcrec_error err; memset(&err, 0, sizeof err);
         char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
-        int code;
+        int code, want = 0;
         if (txt) {
             int rows = 0;
-            for (const char *p = txt; (p = strstr(p, "decline:force-failed")); p++) rows++;
+            const char *row = NULL;
+            for (const char *p = txt; (p = strstr(p, "decline:force-failed")); p++) { rows++; row = p; }
             code = rows == 1 ? 20 : 21;
+            if (rows == 1 && w5_row->want_fact) {
+                /* the row's line: `<encoding>\t<fact>\t...` */
+                const char *ls = row;
+                while (ls > txt && ls[-1] != '\n') ls--;
+                const char *f = strchr(ls, '\t');
+                size_t wl = strlen(w5_row->want_fact);
+                want = f && strncmp(f + 1, w5_row->want_fact, wl) == 0 && f[1 + wl] == '\t';
+            }
         } else {
             code = err.msg[0] ? 22 : 23;
         }
         ChildReport rep; memset(&rep, 0, sizeof rep);
         rep.total = code;
+        rep.win_lo = want;
         memcpy(rep.site, fail_site, sizeof rep.site);
         ssize_t wr = write(pipefd[1], &rep, sizeof rep); (void)wr;
         _exit(0);
@@ -1006,18 +1050,26 @@ static int w5_trial(long long n, char *site_out, size_t site_cap)
     waitpid(pid, &status, 0);
     if (site_out && site_cap)
         snprintf(site_out, site_cap, "%s", r == (ssize_t)sizeof rep && rep.site[0] ? rep.site : "(no report)");
+    if (on_want) *on_want = r == (ssize_t)sizeof rep && rep.win_lo == 1;
     if (WIFSIGNALED(status)) return 100 + WTERMSIG(status);
     if (r != (ssize_t)sizeof rep || !WIFEXITED(status)) return -1;
     return (int)rep.total;
 }
 
-static void w5_run(void)
+static long long w5_first_diff(void)
 {
-    const char *nm = "W5 (force loop, --emit-facts)";
+    long long d = 1;
+    while (d <= tr_hookless.n && d <= tr_hooked.n && w5_same(&tr_hookless, &tr_hooked, d - 1)) d++;
+    return d;
+}
+
+static void w5_run_row(void)
+{
+    const char *nm = w5_row->name;
     long long k_less = 0, k_hook = 0, hooked_n = 0, k_emit = 0, L = 0;
     int tried = 0;
     for (size_t c = 0; c < sizeof w5_counts / sizeof w5_counts[0]; c++) {
-        snprintf(w5_pattern_buf, sizeof w5_pattern_buf, "(?:a?){%d}", w5_counts[c]);
+        snprintf(w5_pattern_buf, sizeof w5_pattern_buf, w5_row->family, w5_counts[c]);
         w5_pattern = w5_pattern_buf;
         k_less = w5_profile(0, &tr_hookless);
         k_hook = w5_profile(1, &tr_hooked);
@@ -1036,8 +1088,7 @@ static void w5_run(void)
     }
     /* d: 1-based index of the first call where the hooked trace leaves the
      * hook-less one. L: the loop's length. */
-    long long d = 1;
-    while (d <= tr_hookless.n && d <= tr_hooked.n && w5_same(&tr_hookless, &tr_hooked, d - 1)) d++;
+    long long d = w5_first_diff();
     if (L < W5_MIN_INLOOP) {
         bad("%s: none of the %d candidate patterns (last '%s') makes the force loop allocate (floor %d) -- this witness stopped reaching the arm (K35): extend w5_counts or find a pattern whose forced derivation opens an arena block",
             nm, tried, w5_pattern, W5_MIN_INLOOP);
@@ -1060,7 +1111,7 @@ static void w5_run(void)
               post_diag = 0, post_other = 0, post_forcefail = 0;
     for (long long n = lo; n <= k_emit; n++) {
         char site[96];
-        int code = w5_trial(n, site, sizeof site);
+        int code = w5_trial(n, site, sizeof site, NULL);
         int in = n >= d && n < d + L;
         if (in) {
             n_in++;
@@ -1068,7 +1119,7 @@ static void w5_run(void)
                 in_bad++;
                 bad("%s: N=%lld is IN the force loop (failing site %s) and the listing %s -- expected rc 0 with exactly one `decline:force-failed` row (code %d)",
                     nm, n, site,
-                    code == 22 ? "was REFUSED (NULL + message: the forcing arm did not absorb, or sits below the nomem arm)"
+                    code == 22 ? "was REFUSED (NULL + message: the per-ask FAIL frame did not receive it)"
                   : code == 23 ? "failed with an EMPTY message"
                   : code == 21 ? "answered WITHOUT a force-failed row"
                   : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "had a wait() anomaly",
@@ -1098,6 +1149,59 @@ static void w5_run(void)
      * rendering, after the loop. */
     printf("NOTE: %s: the %lld post-loop (render-prefix + listing-rendering) trials: %lld diagnosed, %lld killed by a signal, %lld other -- not asserted by W5\n",
            nm, post_total, post_diag, post_sig, post_other);
+}
+
+/* Row `eol`: the population is the sub-parse's arena allocations in a
+ * profiling child (no failure), counted by the `sub_only` wrap; each is then
+ * failed in its own child. */
+static void w5_eol_run(void)
+{
+    const char *nm = w5_row->name;
+    w5_pattern = w5_row->family;
+    sub_only = 1;
+    int n_sub;
+    /* the profiling count: a run that fails nothing, in-process */
+    {
+        pcrec_options o; pcrec_default_options(&o);
+        o.engine = w5_row->engine;
+        pcrec_error err; memset(&err, 0, sizeof err);
+        arena_fail_at = 0; arena_n = 0; fail_at = 0;
+        char *txt = pcrec_emit_facts(w5_pattern, &o, NULL, NULL, 0, &err);
+        n_sub = txt ? (int)arena_n : -1;
+        free(txt);
+    }
+    if (n_sub < W5_EOL_MIN) {
+        bad("%s: the sub-parse window holds %d arena allocation(s), floor %d -- the forced end_mark derivation no longer re-enters the parser on '%s' (K35)",
+            nm, n_sub, W5_EOL_MIN, w5_pattern);
+        sub_only = 0;
+        return;
+    }
+    int bad_n = 0;
+    for (int n = 1; n <= n_sub; n++) {
+        int on = 0;
+        int code = w5_trial(n, NULL, 0, &on);
+        if (code != 20 || !on) {
+            bad_n++;
+            bad("%s: sub-parse arena allocation %d of %d failed and the listing %s (code %d) -- expected rc 0 with exactly one `decline:force-failed` row, on end_mark",
+                nm, n, n_sub,
+                code == 20 ? "marked ANOTHER fact" : code == 22 ? "was REFUSED"
+              : code == 21 ? "answered without exactly one force-failed row"
+              : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "misbehaved", code);
+        }
+    }
+    if (!bad_n)
+        ok("%s: every one of the %d arena allocations inside the sub-parse ('%s') failed in turn answered rc 0 with exactly one `decline:force-failed` row, on end_mark",
+           nm, n_sub, w5_pattern);
+    sub_only = 0;
+    arena_fail_at = 0;
+}
+
+static void w5_run(void)
+{
+    w5_row = &w5_rows[0];
+    w5_run_row();
+    w5_row = &w5_rows[1];
+    w5_eol_run();
 }
 
 /* [ARENA-SCOPES] THE W7 CONTROL (the SEEN gate's (i)): a hand-kept arena
@@ -1202,15 +1306,16 @@ static int w8_product_run(pcrec_error *err)
 
 int main(int argc, char **argv)
 {
-    int do_single = 1, do_sustained = 0, w7_only = 0, decline_only = 0;
+    int do_single = 1, do_sustained = 0, w7_only = 0, decline_only = 0, w5_only = 0;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--sustained")) { do_single = 0; do_sustained = 1; }
         else if (!strcmp(argv[i], "--both")) { do_single = 1; do_sustained = 1; }
         else if (!strcmp(argv[i], "--sites")) { show_sites = 1; }
         else if (!strcmp(argv[i], "--w7-only")) { w7_only = 1; }   /* measuring W7 alone */
         else if (!strcmp(argv[i], "--decline")) { decline_only = 1; }   /* W8 alone */
+        else if (!strcmp(argv[i], "--w5-only")) { w5_only = 1; }   /* W5 alone (both rows) */
         else {
-            fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline]\n", argv[0]);
+            fprintf(stderr, "usage: %s [--sustained|--both] [--sites] [--w7-only|--decline|--w5-only]\n", argv[0]);
             return 2;
         }
     }
@@ -1220,6 +1325,11 @@ int main(int argc, char **argv)
      * predicate: --w7-only runs one witness and cannot judge the whole run
      * (r105 CHECKS-5). */
     const int whole_run = !w7_only;
+    if (w5_only) {
+        w5_run();
+        printf("\nchecks passed: %d\nchecks failed: %d\n", pass_n, fail_n);
+        return fail_n ? 1 : 0;
+    }
 
     static const Witness witnesses[] = {
         /* [D105] W1 and W3 are the LEGEND-CLASS witnesses: every one of

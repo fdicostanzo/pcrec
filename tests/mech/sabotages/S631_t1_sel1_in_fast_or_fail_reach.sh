@@ -12,11 +12,11 @@ SAB_DESC="sel1-collapse is put inside --size-cap=refuse's reach, so the switch d
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S631. docs/dev/lanes/decfbB2_report.md carries the B2 run.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+SAB_BEFORE='    /* 2 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,'
-SAB_AFTER='    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+SAB_AFTER='    /* 2 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_IN,   /* SABOTAGE S631 */'

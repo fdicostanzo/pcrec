@@ -314,11 +314,31 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
 
 /* The arena's TOP as a mark: its newest block and that block's fill (NULL
  * and 0 on an empty arena). Read by the recovery frame's `arena-top` row
- * (src/core/frame.c) when a DECLINE frame is armed. */
-void pcrec_arena_top(const Arena *a, ABlock **blk, size_t *used)
+ * (src/core/frame.c) when a DECLINE frame is armed.
+ *
+ * [r163 R-1] THE POISON VARIANT (`-DPCREC_ARENA_POISON`, on in every
+ * `make asan` tree): taking a mark FILLS the newest block (the mark keeps
+ * the real fill; the block's capacity and the bytes held do not change), so
+ * every byte allocated after the mark lives in a block opened after it,
+ * which `pcrec_arena_release_to` FREES; the release then cuts the mark's
+ * block back to the real fill. In the default
+ * build the mark's block is cut back and its tail reused (and re-zeroed) by
+ * the next allocation, invisible to ASan, LSan and valgrind alike; under the
+ * poison variant a pointer stranded above the mark is a heap use-after-free
+ * ASan reports (its quarantine keeps the block unmapped from reuse). The
+ * arena-top row's precondition has this as its run-time control. No
+ * emitted byte depends on the arena's block layout. */
+#ifdef PCREC_ARENA_POISON
+const bool pcrec_arena_poison = true;
+#else
+const bool pcrec_arena_poison = false;
+#endif
+
+void pcrec_arena_top(Arena *a, ABlock **blk, size_t *used)
 {
     *blk = a->head;
     *used = a->head ? a->head->used : 0;
+    if (pcrec_arena_poison && a->head) a->head->used = a->head->cap;   /* *used keeps the mark */
 }
 
 /* Releases every byte allocated since the mark (`blk`, `used`) taken by

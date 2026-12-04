@@ -697,12 +697,40 @@ PfNever pcrec_fact_never_matches(Ctx *cx)
     return cx->job->pf.never_matches;
 }
 
+/* ONE FORCED ASK in its own FAIL frame (r163 R-7; src/core/frame.c): the
+ * frame's marks are the ask's entry values, so a failure anywhere inside the
+ * derivation (an allocation, anything that reaches `pcrec_ctx_fail`) lands
+ * HERE with every registry the derivation raised put back (the sub-parse's
+ * parse context, `arms_seen`, the scopes), and only that one fact becomes
+ * `absent` (`decline:force-failed`): the listing never refuses a compile that
+ * succeeded (facts_listing.md §5¶1). The landing consumes the arrival: its
+ * message and its allocation label are spent here, not left for a later
+ * arrival at the attempt's frame to misread. A thin function, so no local is
+ * modified between the `setjmp` and the jump (coding.md §1.4). */
+static void pf_force_one(Ctx *cx, PfFactId f)
+{
+    jmp_buf jb;
+    PcrecFrame fr;
+    pcrec_frame_arm(cx, &fr, &jb, PCREC_FRAME_FAIL);
+    if (setjmp(jb)) {
+        PatFacts *pf = &cx->job->pf;
+        pcrec_frame_land(cx, &fr);
+        pcrec_frame_pop(cx, &fr);
+        pf->have |= pf_bit(f);
+        pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 };
+        if (cx->err) cx->err->msg[0] = 0;
+        cx->failed_nomem = false;
+        return;
+    }
+    pf_ask(cx, f, false);
+    pcrec_frame_pop(cx, &fr);
+}
+
 void pcrec_facts_force_all(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
-    pf->forcing = true;
-    for (; pf->force_next < PF_NFACTS; pf->force_next++) {
-        PfFactId f = (PfFactId)pf->force_next;
+    for (int i = 0; i < PF_NFACTS; i++) {
+        PfFactId f = (PfFactId)i;
         /* Never past a seal this route did not write: forcing it would walk
          * a machine the compile never built, or one whose meaning is not the
          * fact's (design §3, §11.4). An E3 fact on a route that sealed E2 is
@@ -710,19 +738,7 @@ void pcrec_facts_force_all(Ctx *cx)
          * decline without deriving — so its row names the reason. */
         if ((int)pf->epoch < (int)pf_epoch[f] && !pf_route_unsealed(pf, f))
             continue;
-        pf_ask(cx, f, false);
-    }
-    pf->forcing = false;
-}
-
-void pcrec_facts_force_failed(Ctx *cx)
-{
-    PatFacts *pf = &cx->job->pf;
-    if (pf->force_next < PF_NFACTS) {
-        PfFactId f = (PfFactId)pf->force_next;
-        pf->have |= pf_bit(f);
-        pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 };
-        pf->force_next++;
+        pf_force_one(cx, f);
     }
 }
 

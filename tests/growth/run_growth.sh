@@ -53,7 +53,7 @@ fi
 if [ "${SKIP_LIB:-0}" != 1 ]; then
     echo "== growth: library mode (ONE process), plain build, RLIMIT_DATA caps =="
     python3 -I tests/growth/run_growth.py --lib "${only[@]}" "${shard[@]}" "${units[@]}" || rc=1
-    ASAN_CFLAGS='-O1 -g -fsanitize=address,leak'
+    ASAN_CFLAGS='-O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON'   # the Makefile's ASAN_CFLAGS: one build-asan/ tree, one flag set
     echo "== growth: library mode (ONE process), ASan+LSan build in build-asan/ =="
     make --no-print-directory "${mj[@]}" BUILD_DIR=build-asan CFLAGS="$ASAN_CFLAGS" all >/dev/null || { echo "FAIL: could not build build-asan/"; exit 1; }
     # the caps here are a live-heap budget (growth_driver.c GROWTH_HEAPCAP):

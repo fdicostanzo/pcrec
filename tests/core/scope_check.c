@@ -195,11 +195,17 @@ static void teardown_unwind(void)
  * DECLINE landing restores every window row (`Ctx.opt`, the build site, the
  * facts' quiet depth) and releases the arena above its mark: the blocks
  * opened inside the frame freed, the mark's block cut back to its fill
- * (r160 F-10, F-14); (5) a FAIL landing does NOT release the arena (the
- * `arena-top` row is DECLINE-only: a FAIL landing may RESUME the attempt,
- * FIT_FORCE_NEXT); (6) a FAIL frame armed on a jmp_buf other than `cx.jb`
- * is refused (r160 F-9). The scope entries' heap is released by the closes;
- * `make asan` (LSan) and valgrind see a leak as a leak.
+ * (r160 F-10, F-14), and in the POISON variant (`make asan`) every byte
+ * allocated above the mark lives in a block the release frees (r163 R-1);
+ * (5) a FAIL landing does NOT release the arena (the `arena-top` row is
+ * DECLINE-only: a forced ask's FAIL landing RESUMES the force loop); (6) THE
+ * RECEIVE TABLE (r160 U1, r163 R-7): a FAIL frame armed on its own jmp_buf
+ * (the force loop's per-ask frame) RECEIVES a failure raised inside it, even
+ * through a DECLINE frame above it, and the attempt's frame below never sees
+ * it; (7) that landing restores the open sub-parses' parse context and the
+ * facts' `arms_seen` to the frame's marks (the `parse-context` and
+ * `facts-arms` rows, r163 R-2/R-6). The scope entries' heap is released by
+ * the closes; `make asan` (LSan) and valgrind see a leak as a leak.
  *
  * A drill that leaves a frame above the FAIL frame STOPS the drills (r160
  * F-2): a later decline would jump into its dead `jmp_buf` and re-run the
@@ -208,8 +214,10 @@ static Ctx fx;
 static Job fx_job;
 static pcrec_error fx_err;
 static PcrecFrame fx_top, fx_f;
-static jmp_buf fx_jb, fx_jb2, fx_jb4;
-static int fx_absorbed;
+static jmp_buf fx_jb, fx_jb2, fx_jb4, fx_jb6, fx_jb6d;
+static PcrecFrame fx_ask, fx_d6;
+static int fx_absorbed, fx_bottom_hit;
+static char *volatile fx_above;
 static Scope fx_outer;
 static const pcrec_options fx_opt_a, fx_opt_b;
 
@@ -257,11 +265,11 @@ static void frame_rules(void)
     /* (4) the window rows and the arena's top at a decline landing */
     (void)pcrec_arena_alloc(&fx.arena, 100);
     ABlock *mblk = fx.arena.head;
-    size_t mused = mblk->used, mheld = held(&fx.arena);
+    size_t mused = mblk->used, mcap = mblk->cap, mheld = held(&fx.arena);
     fx.build_site = "outer-site";
     pcrec_frame_arm(&fx, &fx_f, &fx_jb4, PCREC_FRAME_DECLINE);
     if (!setjmp(fx_jb4)) {
-        (void)pcrec_arena_alloc(&fx.arena, 200);         /* in the mark's block */
+        fx_above = pcrec_arena_alloc(&fx.arena, 200);    /* the mark's block (default) or a new one (POISON) */
         (void)pcrec_arena_alloc(&fx.arena, 3u << 20);    /* a block of its own */
         (void)pcrec_arena_alloc(&fx.arena, 100);         /* and another */
         fx.opt = &fx_opt_b;
@@ -276,6 +284,12 @@ static void frame_rules(void)
            "frame (4): a decline landing restores Ctx.opt, the build site and the facts' quiet depth");
     expect(fx.arena.head == mblk && mblk->used == mused && held(&fx.arena) == mheld,
            "frame (4): a decline landing releases the arena above its mark (blocks freed, the mark's block cut back)");
+    if (pcrec_arena_poison)
+        expect(!((uintptr_t)fx_above >= (uintptr_t)mblk->mem &&
+                 (uintptr_t)fx_above < (uintptr_t)mblk->mem + mcap),
+               "frame (4p): POISON: the first allocation above the mark is in a block the release FREED, not the mark's block (r163 R-1)");
+    else
+        printf("NOTE: frame (4p): not a POISON build (-DPCREC_ARENA_POISON, `make asan`); the release cuts the mark's block back for reuse\n");
     fx.build_site = NULL;
 
     /* (2) an allocation failure through an armed decline frame: the stale
@@ -315,15 +329,43 @@ static void frame_rules(void)
                if (setjmp(fx.jb)) exit_by_message("no decline frame armed");
                pcrec_frame_decline(&fx); }));
 
-    /* (6) a FAIL frame armed on another jmp_buf: refused through the outer
-     * frame by its message, an abort when no frame is armed */
-    REFUSES("frame (6): a FAIL frame armed on a jmp_buf other than cx.jb REFUSED (by its message)",
-            ({ PcrecFrame g; jmp_buf other;
-               if (setjmp(fx.jb)) exit_by_message("FAIL recovery frame armed");
-               pcrec_frame_arm(&fx, &g, &other, PCREC_FRAME_FAIL); }));
-    REFUSES("frame (6b): the same with no frame armed ABORTS (no channel is armed yet)",
-            ({ PcrecFrame g; jmp_buf other; fx.frame = NULL;
-               pcrec_frame_arm(&fx, &g, &other, PCREC_FRAME_FAIL); }));
+    /* (6) the receive table: a per-ask FAIL frame on its own jmp_buf
+     * receives a failure raised under a DECLINE frame above it; (7) its
+     * landing restores the parse context and `arms_seen` */
+    {
+        static const char outer_pat[] = "outer-pattern";
+        fx.pat = outer_pat; fx.patlen = sizeof outer_pat - 1; fx.pos = 5;
+        fx.depth = 2; fx.ncap = 3; fx.enabled_features = 0x84001u;
+        fx.opt = &fx_opt_a; fx.psave = NULL; fx_job.pf.arms_seen = 4;
+        if (!setjmp(fx.jb)) {
+            pcrec_frame_arm(&fx, &fx_ask, &fx_jb6, PCREC_FRAME_FAIL);
+            if (!setjmp(fx_jb6)) {
+                pcrec_parse_sub_enter(&fx, "(?=\\n?\\z)", 0);
+                fx.enabled_features = ~0u; fx.ncap = 9; fx.depth = 1; fx.pos = 4;
+                pcrec_parse_sub_enter(&fx, "inner", 0);
+                fx_job.pf.arms_seen = 0;
+                pcrec_frame_arm(&fx, &fx_d6, &fx_jb6d, PCREC_FRAME_DECLINE);
+                if (!setjmp(fx_jb6d))
+                    pcrec_ctx_nomem(&fx);
+                fx_absorbed = 1;        /* the decline frame received a failure */
+            }
+            pcrec_frame_land(&fx, &fx_ask);
+            pcrec_frame_pop(&fx, &fx_ask);
+            expect(!fx_absorbed && fx.frame == &fx_top,
+                   "frame (6): a failure under a decline frame lands in the per-ask FAIL frame on its own jmp_buf (the receive table)");
+            expect(fx.pat == outer_pat && fx.pos == 5 && fx.depth == 2 && fx.ncap == 3 &&
+                   fx.enabled_features == 0x84001u && fx.opt == &fx_opt_a && !fx.psave,
+                   "frame (7): the per-ask landing restores the open sub-parses' parse context (the parse-context row)");
+            expect(fx_job.pf.arms_seen == 4,
+                   "frame (7b): the per-ask landing restores the facts' arms_seen to the ask's entry value (the facts-arms row)");
+        } else {
+            fx_bottom_hit = 1;
+            pcrec_frame_land(&fx, &fx_top);
+        }
+        expect(!fx_bottom_hit, "frame (6b): the attempt's FAIL frame below never sees a failure the per-ask frame received");
+        fx.failed_nomem = false;
+        fx_err.msg[0] = 0;
+    }
     pcrec_frame_pop(&fx, &fx_top);
     expect(fx.frame == NULL, "frame: the FAIL frame popped, the stack empty");
     pcrec_arena_free(&fx.arena);

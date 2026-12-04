@@ -29,5 +29,5 @@ SAB_COUNT=1
 # `other`, row 1 is never asked, and on a ladder attempt row 2's trial catch
 # absorbs it -- "never tests cx.failed_nomem", the K60 ladder class, as before.
 # Re-verified with make alloc: W4 absorbs under the plant, 0 on the tree.
-SAB_BEFORE='                       (cx->failed_nomem ? FIT_L_NOMEM : 0u) |'
-SAB_AFTER='                       (0 && cx->failed_nomem ? FIT_L_NOMEM : 0u) |   /* SABOTAGE S259: the propagation never fires */'
+SAB_BEFORE='    const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |'
+SAB_AFTER='    const unsigned l = (0 && cx->failed_nomem ? FIT_L_NOMEM : 0u) |   /* SABOTAGE S259: the propagation never fires */'
