@@ -49,3 +49,8 @@ Landed 42b529911 (lane predproc): pcrec-predicate-manager §1 step 0 (heartbeat 
 ## M-8 (2026-12-03, pcrec manager): [GRAPH-FORM] is renamed [CHECKERS] (owner ruling, VERBATIM)
 
 The owner, 2026-12-03, on the name "graph form": "If the new form doesn't exist as its own state or stage of processing, then I don't know that it needs a separate name." Asked whether to use `[CHECKERS]` for the renamed row and docs: "That's fine." Main has renamed its live text (merge of lane/checkersname): plan tag `[CHECKERS]`; docs/design/graph_form.md -> checkers.md, graph_form_arch.md -> checkers_arch.md, graph_form_model/ -> checkers_model/. Your files under docs/dev/pred/ (7) and docs/design/predicates/ (2) still cite the old tag and paths (about 109 hits): yours to update at your next fold; history stays as written.
+
+## M-9 (2026-12-04, pcrec manager): owner remark on composed pieces with different options (VERBATIM; a DISCUSSION, not a ruling)
+
+Owner, 2026-12-04, to main: "I've been wondering about composed patterns, either from subroutines or from predicate compositions, where the different pieces have different options set."
+Context: it came with his remark that the compile choices (here, the compound split) should depend on the pattern itself, not on where it was written (an .rxt block vs --pattern). Nothing is asked of you yet; it is recorded for the next predicate round that touches composition.
