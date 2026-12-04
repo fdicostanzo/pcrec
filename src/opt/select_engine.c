@@ -429,14 +429,16 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
  * after an auto-mode compile's DFA build already overflowed once and set
  * `cx->dfa_disabled`/`cx->dfa_overflow_why` — which is the only mechanism
  * this compiler has for "abandon everything below this point": there is
- * exactly one `setjmp` in it (`compile_driver`'s), so feeding the result
+ * exactly one FAIL `setjmp` in it (`compile_driver`'s), so feeding the result
  * back means running the pass again with one more input bit, not adding a
- * second recovery point around the DFA build. */
+ * second recovery point around the DFA build. (An OPTIONAL DFA build's
+ * DECLINE frame, src/core/frame.c, is not one: an optional overflow is no
+ * input here; checkers.md §3.11, D109 addendum 2026-12-03.) */
 /* Engine mask contributed by a PRIOR compile attempt's DFA overflow:
  * ENGM_DFA|ENGM_VM (no constraint) on the first pass, since selection runs
  * before the DFA is built; ENGM_VM with cx->dfa_overflow_why once
  * compile_driver's one-shot retry has set cx->dfa_disabled -- the general
- * "feed the result back through the one setjmp" mechanism, not a special case
+ * "feed the result back through the one FAIL setjmp" mechanism, not a special case
  * (see the comment above). */
 static unsigned forces_dfa_overflow(Ctx *cx, const Ast *a, size_t *why_pos,
                                     const char **why)
@@ -480,12 +482,47 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
  * which is the reason a user can act on (`--no-captures` is a real option;
  * "do not write `\K`" is not). A capture-free `\K` pattern gets the `\K`
  * explanation, which is then the only one available and the right one. */
+/* [CHECKERS] U2e THE ONE DECLINE ROW of a checker-hosted lookaround's DFA
+ * route (R-1, checkers.md U2e-2): the `product` row's DFA host is the checker
+ * product, and the product machine's EMITTER IS NOT BUILT (the priming table
+ * and start-index column as emitted tables, the emitted RESOLVE phase, adist
+ * recording, the EDGE read; unit U2e-2). Until it is, a pattern with any
+ * node whose recorded lowering row hosts the DFA as a checker answers the VM
+ * only, so a lever compile lands on the VM column. The test reads the row's
+ * `dfa_host` COLUMN, never its name. Removed by U2e-2 (its emitter makes the
+ * DFA answer real). */
+#define PRODUCT_UNEMITTED_WHY "a lookaround hosted as a checker product (its emitter is not built)"
+
+typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
+
+static void product_seen(void *ud, const Ast *a)
+{
+    ProductSeen *ps = ud;
+    if (a->k != A_LOOK) return;
+    if (pcrec_look_row_of(ps->cx, a)->dfa_host != LOOK_DFA_CHECKER) return;
+    if (!ps->first || a->reg_at < ps->first->reg_at) ps->first = a;
+}
+
+static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
+                                         size_t *why_pos, const char **why)
+{
+    ProductSeen ps = { cx, NULL };
+    pcrec_ast_visit(a, product_seen, &ps);
+    if (!ps.first) return ENGM_DFA | ENGM_VM;
+    *why_pos = ps.first->reg_at;
+    *why = PRODUCT_UNEMITTED_WHY;
+    return ENGM_VM;   /* the DFA route, declined until U2e-2 */
+}
+
 static const EngineAnalysis analyses[] = {
     { "captures", forces_captures, false },
     /* [M6.4.2] ONE row where `\K`'s was, and every future VM_ONLY module's
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
     { "registry", forces_registry, true  },
+    /* [CHECKERS] U2e the checker product's DFA route, declined until its
+     * emitter is built (U2e-2); node-derived (no flag lifts it). */
+    { "product-unemitted", forces_product_unemitted, true },
     /* [SEL-1] LAST, deliberately: it is the least fundamental of the three
      * reasons a pattern can be VM-only, and first-wins order already does the
      * right thing when it co-occurs with one of the rows above. A pattern
@@ -1402,7 +1439,7 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
      * match_api.md promises the compile path never aborts the caller, so
      * this reports itself the way every other impossible state in this file
      * does — through `pcrec_ctx_fail`, which unwinds to `compile_driver`'s
-     * one `setjmp` and returns a diagnostic. */
+     * FAIL `setjmp` and returns a diagnostic. */
     if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled)
         pcrec_ctx_fail(cx, fit->why_pos,
                  "internal error: an emitted-size drop-ladder rung and a DFA "

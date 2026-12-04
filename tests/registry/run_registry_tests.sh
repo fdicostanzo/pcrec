@@ -732,9 +732,13 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # 245 -> 248 at [REQ-PAST-LAST] (lane reqpast, 2026-11-12): the `req-use`
 # axis gains `handoff-attempts-unbounded` (the attempt-loop handoff with K
 # unbounded), carrying the deny bit (PCREC_NO_REQ_HANDOFF 46), 3 checks.
-if [ "$axesn" -ne 248 ]; then
+# 248 -> 249 (lane u2efix, r164 R-8, 2026-12-04): the `ctx-node` axis's
+# `product` row's `harness-only:--harness=product` cli_flag is now RUN
+# (pcrec-harness accepts it, build/pcrec refuses it): before, a row with no
+# deny/force macro was skipped.
+if [ "$axesn" -ne 249 ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
-        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 248." >&2
+        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 249." >&2
         echo "registry:   if you added or removed axes/checks on purpose, update this number" >&2
         echo "registry:   in the same commit; if not, coverage was removed" >&2
     else

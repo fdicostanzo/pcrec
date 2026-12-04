@@ -31,7 +31,7 @@ Doorway seam (ext.c):
 - Keep lexer extent scans (scans.c) out of module TUs; scans.c must NEVER link the enabled-set symbols (`nm` is the oracle, check01).
 
 Parser structure (PARSE-1):
-- The group case is three functions: `p_group` owns entry/exit bookkeeping (`cx->depth`), `p_group_body` owns everything between `(` and `)` and neither end. Keep it so a `return` in the body stays balanced. `pcrec_ctx_fail`'s longjmp bypassing the exit is structural: `src/core/compile.c` holds the ONLY `setjmp`.
+- The group case is three functions: `p_group` owns entry/exit bookkeeping (`cx->depth`), `p_group_body` owns everything between `(` and `)` and neither end. Keep it so a `return` in the body stays balanced. `pcrec_ctx_fail`'s longjmp bypassing the exit is structural: `src/core/compile.c` holds the compile's FAIL `setjmp` (dump doorways: own).
 - `p_alt_info` fills `AltInfo {nbr, last_bar}` (count computed by the loop that drives the parse; `Ast` has no position field, so modules needing an offset need it reported). Never re-derive branch counts by scanning text.
 - Modifier state lives in `cx->mods` (ModState), seeded once from options in compile.c; saved/restored around every BODY-CARRYING group; a bare option run escapes its paren's restore (measured leak rule). The restore belongs at the group boundary in the base grammar, not in a module.
 - A parsed concatenation holds no empty that carries nothing (no `reg` stamp): `p_cat` drops it after `p_rep`'s quantifier check ([FLAG-SPELL]), so `(?i)abc` and `(?i:abc)` build one tree. Readers may rely on it (ctxnode.c's CAT arm does); the anchor seal (`pcrec_wrap_bare_anchor`) and lower_enc's seal build CAT-with-empty outside `p_cat` and keep it.
@@ -48,7 +48,7 @@ Parser structure (PARSE-1):
 - subst_template.c — [M4-SUBST] the substitution-template parser (`pcrec_subst_parse` -> `SubstTmpl`): PCRE2's non-extended grammar (`$n` `${n}` `$name` `${name}` `$$`, `${!name}` via `src/core/varexp.c`), offsets on every refusal; operator forms refuse as module `subst-extended` unless it is selected, when escapes (the definitions layer's digit-run and `\cX` values), conditionals and case events parse too. Contract `docs/spec/subst_api.md` §2
 - registry.c — construct registry (D24/SR-1): all non-base rows, `bare_rows[]`, index rows, arbitration, `pcrec_registry_verb_name_row`
 - ext.c — three of the four doorways (`pcrec_ext_escape`, `pcrec_ext_group`, `pcrec_ext_class_bracket`), `pcrec_ext_gate`, `pcrec_ext_finish`
-- ctxnode.c — lookaround lowering table `pcrec_look_rows` ([CHECKERS]; `pcrec_look_row_of`; `ctx-node`)
+- ctxnode.c — lookaround lowering table `pcrec_look_rows` ([CHECKERS]; `pcrec_look_row_of`; `ctx-node`, lever-only `product`)
 - definitions.c — `RegRow.definitions` evaluator/resolver/tag-namer/core-set predicates (D85)
 - mod_verbs.c — `(*` doorway (`pcrec_ext_verb`), VerbName tables; resolves a name to its own row
 - mod_classes.c — module `classes`: POSIX port, includes generated cls_bits.inc

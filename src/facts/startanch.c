@@ -8,7 +8,7 @@
  *   PCREC_SANCH_NONE     nothing is known; a match may begin anywhere
  *
  * WHY IT IS AN AST WALK AND NOT A SECOND READ OF THE DFA.
- * `src/gen/emit_dfa.c`'s `dfa_interior_dead(d->s1u)`/`(d->s1g)` pair derives
+ * `pcrec_dfa_interior_dead(d)` (src/ir/dfa.c) and emit_dfa.c's `dfa_gstart_dead(d)` derive
  * exactly this fact from the subset construction's interior start states, and
  * that derivation is unavailable to the engine that needs it most: a VM-routed
  * pattern has no DFA to ask (`(?R)`, a backreference and an atomic group each

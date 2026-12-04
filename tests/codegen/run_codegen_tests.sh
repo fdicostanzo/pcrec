@@ -3726,6 +3726,28 @@ else
     ok "[SABANCHOR] scripts/m6read_check_sab_anchors.py: all $sab_anchor_pop sabotage rows' anchors resolve and all $sab_plant_pop runner plants apply at their pins, every shared id an equal declared twin; its --selftest is green ($(sed -n 's/^plant pass selftest: //p' "$sab_st_log")) -- a stale anchor (S67/S179/S183's own [DD-13c]/[OPT-1] drift) or a stale runner plant (FUW-12) now fails make test-codegen instead of waiting for a full make mech sweep, a --plants run or a battery author's memory"
 fi
 
+# ---- [REACHARM] every REACH_POP script target is RUN by a declared arm -----
+# (lane armfix, r165 R-8) S3953's REACH_POP named axes_registry_check.sh but its
+# arm (`registry`) never ran it: the matrix read UNDETECTED for a plant the
+# script catches. scripts/check_sab_reach_arms.py reads the matrix's own arm
+# dispatch (no hand table) and flags a row whose .sh/.py REACH_POP target no
+# declared arm runs; its --selftest holds the two controls red.
+reacharm_out="$(python3 -I "$ROOT_DIR/scripts/check_sab_reach_arms.py" 2>&1)"; reacharm_rc=$?
+reacharm_st="$(python3 -I "$ROOT_DIR/scripts/check_sab_reach_arms.py" --selftest 2>&1)"; reacharm_st_rc=$?
+reacharm_pop="$(printf '%s\n' "$reacharm_out" | sed -n 's/.*, \([0-9]*\) rows with REACH_POP.*/\1/p')"
+if [ -z "$reacharm_pop" ] || [ "$reacharm_pop" -lt 150 ]; then
+    bad "[REACHARM] reach-arm lint population parsed as '${reacharm_pop:-<none>}', below its floor of 150 (measured 2026-12-04: 244):
+$reacharm_out"
+elif [ "$reacharm_rc" -ne 0 ]; then
+    bad "[REACHARM] a sabotage row's REACH_POP script is run by none of its SAB_SUITES arms (add the arm that runs it to the row, or add the arm to the matrix):
+$reacharm_out"
+elif [ "$reacharm_st_rc" -ne 0 ]; then
+    bad "[REACHARM] check_sab_reach_arms.py --selftest is red (a planted fault no longer turns it red):
+$reacharm_st"
+else
+    ok "[REACHARM] all $reacharm_pop REACH_POP rows' script targets are run by a declared arm; both controls red"
+fi
+
 # ---- [OPT-LITSCAN] F5 -- the lit-run floor is THREE bytes, not two --------
 # D127 (docs/dev/decisions.md), abi 42 -> 43: `pcrec_lit_run` (src/core/
 # cpset.c) declines a two-byte run now, so `vm_cat` falls through to its

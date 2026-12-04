@@ -44,6 +44,9 @@ RUNNER PLANT pass, reads the four shell runners' own plants and holds each
 shared id to its row as an explicitly declared twin that an arm of the row's SAB_SUITES
 runs; `--selftest` is its control); the rows for a
 changed-files list are `bash tests/mech/rows_for.sh <path>...` (above).
+`python3 scripts/check_sab_reach_arms.py` (make test-codegen, [REACHARM]) holds every row's .sh/.py
+SAB_REACH_POP target to be RUN by one of its SAB_SUITES arms (S3953 sat on `registry`, which never ran
+its script; the `axesreg` arm now does).
 Full tiers table, the anchor-drift/new-row accounting for the two
 exceptions the retro-diff DID find (`S48`'s anchor-count fix, `S107`/
 `S108` undetected-from-birth), and the earlier-journal corroboration:

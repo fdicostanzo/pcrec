@@ -116,6 +116,12 @@ bad()  { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
 DEF="$TREE/src/facts/facts.def"
 HDR="$TREE/src/facts/facts.h"
+# The PUBLIC headers whose names a non-owner may reference: the consumer
+# header, plus the NFA-grain width walk's own surface (nfa_width.h: a pure
+# function over an NFA that kset.c defines and the checker build calls,
+# review r161 / lane u2c3tri). A symbol declared ONLY in facts_derive.h stays
+# private. desc.h needs no row: desc.c is not an owner (CARVE below).
+PUBLIC_HDRS="$HDR $TREE/src/facts/nfa_width.h"
 
 # ---- the owner list, from the table's text --------------------------------
 # THE NODE-GRAIN CARVE-OUT (src/facts/CLAUDE.md; docs/design/alt_normal_form.md
@@ -164,7 +170,7 @@ elif [ ! -d "$OBJ_DIR" ]; then
 else
     # Mach-O prepends `_` to every C symbol; ELF does not.
     under=""; [ "$(uname -s)" = Darwin ] && under="_"
-    grep -oE 'pcrec_[A-Za-z0-9_]+' "$HDR" | LC_ALL=C sort -u > "$WORKDIR/public"
+    cat $PUBLIC_HDRS | grep -oE 'pcrec_[A-Za-z0-9_]+' | LC_ALL=C sort -u > "$WORKDIR/public"
     : > "$WORKDIR/defined"
     while read -r f; do
         o="$OBJ_DIR/${f#src/}"; o="${o%.c}.o"

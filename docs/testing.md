@@ -688,6 +688,13 @@ every 8th distinct corpus pattern by default (`EVERY=1` is the whole corpus):
 MEASURED on the Linux dev box at 16 workers, 25 s at `EVERY=8` and about
 6 min at `EVERY=1`.
 
+Its G7 harness-lever fence (`tests/compound/run_lever_fence.sh`) scopes
+check (c) to the PUBLIC SURFACE (docs/guide, README*, examples/, lib/; in
+docs/spec only a line carrying the `harness-only` marker, which
+tests/registry enforces). tests/, scripts/, src/ and cli/ are out of scope,
+so a new test-only lever needs no allowlist row; controls: an unmarked spec
+or docs/guide mention reds, a marked spec line and a tests/ mention pass.
+
 Each target depends on `all`, so a stale binary never reads as a pass.
 `make mech`, `make bench`, `make fuzz`, and `make strict` already had their
 own top-level targets before TT-1 and are untouched — they are not `test:`
@@ -4000,6 +4007,11 @@ flag text, because an answer sweep reads AGREE on a flag that never arrived.
 `axesmemfn`, S1026). `tests/axes/CLAUDE.md` has the mechanism and
 `docs/dev/lanes/runaxes_report.md` the measured table.
 
+Mech arm `axesreg` (armfix, 2026-12-04) runs `tests/registry/axes_registry_check.sh` from the plant tree
+(its `build/pcrec` + `build/pcrec-harness`); the `registry` arm never ran that script, so S3953 (the lever listed
+without `harness-only:`) read UNDETECTED. `scripts/check_sab_reach_arms.py` ([REACHARM], in `make test-codegen`)
+holds every row's `.sh`/`.py` REACH_POP target to be run by a declared arm.
+
 ### The classification rule (manager's ruling, 2026-08-26)
 
 The FIRST full-corpus run of `make test-axes` FAILED four axes with **zero
@@ -5106,6 +5118,64 @@ on both darwin and the Linux executor arm, `make mech`'s sabotage matrix
 clean including the batch-link-fallback row) is the manager's STEP 2d
 acceptance battery, not yet run as of this section's writing — see
 `docs/dev/lanes/tt4m3_report.md` for exactly which commands are OWED.
+
+## The setjmp-memory gate ([CHECKERS] U2c-2, r159/r160/r163)
+
+The owner's setjmp-memory direction (2026-12-03: "If you're putting another
+setjmp path be sure the memory management is solid.") is a BUILD GATE for any
+change to a non-local exit (src/core/frame.c, `dfa_decline`, a new frame or
+row). It is opt-in, not in `make test` (an injected and an ASan library), and
+the change's report quotes each step's result:
+
+1. W8, the fail-at-N sweep over each decline window, single-shot:
+   `make BUILD_DIR=build-alloc CFLAGS="-O1 -g -include $PWD/tests/core/alloc_inject.h" build-alloc/libpcrec.a`,
+   then `ALLOC_ARGS=--decline bash tests/core/run_alloc_tests.sh`. PASS: both
+   W8 rows, every forced failure diagnosed, nothing stranded, each window at
+   least its floor (alloc_check.c: 10 and 47, half the measured 20 and 94).
+2. valgrind on the in-process optional decline rows (k = 20, k = 26, and the
+   priming-decline row: every body `decline_framed` runs, r165 R-1) and the
+   frame drills: link `tests/core/product_check.c` and
+   `tests/core/scope_check.c` against `build/libpcrec.a` through
+   `unit_build`'s flags, then `valgrind --leak-check=full
+   --errors-for-leak-kinds=definite,indirect --error-exitcode=9
+   product_check optdecline` (and `scope_check`). PASS: 0 errors, 0 bytes
+   definitely or indirectly lost.
+3. LSan (ASan) on the same: `build-asan/libpcrec.a` (`make asan`'s tree, or
+   `make BUILD_DIR=build-asan CFLAGS="-O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON" build-asan/libpcrec.a`),
+   product_check linked with run_core_tests.sh's sanitizer flags
+   (`-DGROWTH_HEAPCAP -Wl,--wrap=malloc,...`), `ASAN_OPTIONS=detect_leaks=1
+   product_check optdecline`; scope_check likewise. PASS: no report.
+4. THE POISON CONTROL [r163 R-1]. Every `make asan` tree (and run_growth.sh's
+   ASan driver) builds the arena's POISON variant, `-DPCREC_ARENA_POISON`
+   (src/core/arena.c): taking a mark FILLS the arena's newest block, so every
+   byte allocated after a mark lives in a block opened after it, which the
+   release FREES instead of cutting back for reuse. A read through a pointer
+   the `arena-top` row released is then a heap-use-after-free ASan reports,
+   where the plain variant would reuse the bytes silently. The proof that no
+   such pointer survives a declined build is at the `arena-top` row in
+   src/core/frame.c; this is its in-tree control. scope_check's drill (4p)
+   asserts the variant is on (the first allocation above a mark is in a block
+   the release freed). Drilled r163: a planted read at the decline landing
+   through a pointer allocated inside the build is a heap-use-after-free under
+   the poison tree (product_check optdecline, rc 1) and silent (2 passed) in a
+   plain ASan tree. The variant moves no default byte: it is a sanitizer-tree
+   flag, and the arena's answers are the same, only its block reuse differs.
+5. W5 [r163 R-2], linked WITH the injector (step 1's library):
+   `tests/core/alloc_check --w5-only` runs the force-loop rows alone: the
+   `(?:a?){N}` malloc sweep and the `eol` row, every arena allocation inside
+   `end_mark`'s sub-parse (`pcrec_eol_tail`, `abc$` under `--engine=vm`)
+   failed in turn (7 measured, floor 3), each answering rc 0 with exactly one
+   `decline:force-failed` row, on `end_mark`, whose cached value is the EMPTY
+   one (a facts hook on a second identical run reads it; r165 R-2: the
+   landing once kept the failed derivation's partial value).
+
+What `make test` already holds of it: product_check's optional rows (the
+charge in (K7, 2 x K7) and the arena held across the declined build, r160
+F-14), the one-state-cap line (the declined view emptied, r163 R-3),
+scope_check's frame drills (1)-(7b) (r163: (6)/(6b) a failure under a decline
+frame received by a per-ask FAIL frame on its own `jmp_buf`; (7) the
+`parse-context` row restores two nested sub-parses; (7b) the `facts-arms`
+row). The gate adds the injected and sanitized runs.
 
 ## The unit tier and the allocation-failure injector ([REVW.U], 2026-09-17)
 

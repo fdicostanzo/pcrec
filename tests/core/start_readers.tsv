@@ -1,0 +1,59 @@
+# [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS, by role.
+# Every top-level function under src/ that reads a machine's start states
+# directly (`s0`, `s1u`, `s1g`, `seedcol`, `nprime`); tests/core/
+# start_readers_check.py fails on a reader missing here and on a row whose
+# function stopped reading. Columns (TAB-separated): file, function, role,
+# READS, disposition. READS (r165 R-5) is the exact set of start members the
+# function reads directly (comma-separated; a file-scope macro's reads count
+# at each use), then any `+NAME` accessor calls the row's disposition RESTS
+# on, once per call site it needs (the pair proof calls
+# `pcrec_dfa_interior_dead` for each machine): a member read that is not
+# listed, a listed one no longer read, or a `+NAME` call deleted is RED. A row that reads a NEW
+# member changes its READS here with its disposition re-argued. Roles: BUILD (writes the starts), REMAP (a pass that renames
+# states, every start and every column row included), ACCESSOR (the column's
+# own readers, src/ir/dfa.c), EMPTY (proves "dead"/"never matches"), SEED (reads
+# the ONE-BYTE seed family as the start), START0 (reads `s0` alone: the
+# position-0 start, never a column member), EMIT (writes start text; dark
+# until U2e-2: `analyses[]`' `product-unemitted` declines every product
+# machine's DFA route), CHECKER (a checker machine: no column), ROUTE (a
+# routing assertion), LEGEND (comment text). Read with docs/dev/lanes/
+# u2efix_report.md "Census by role".
+src/ir/dfa.c	build_dfa_body	BUILD	nprime,s0,s1g,s1u,seedcol	the builder: assigns s0/s1u/s1g and builds the column (row 0 = s1u)
+src/ir/dfa.c	decline_framed	BUILD	nprime,s0,s1g,s1u,seedcol	the decline landing empties the view: s0/s1u/s1g -1, seedcol NULL, nprime 0 (r163 R-3 + u2efix)
+src/ir/dfa.c	seed_cell	ACCESSOR	s1u,seedcol	the one cell read of the column (s1u when there is none)
+src/ir/dfa.c	pcrec_dfa_seed_of	ACCESSOR	nprime,seedcol	the cell read with the range invariant
+src/ir/dfa.c	pcrec_dfa_seed_rows	ACCESSOR	nprime	the rows a start is read from (nprime when primed, else 1): r164 R-6's one spelling
+src/ir/dfa.c	pcrec_dfa_primed	ACCESSOR	nprime,seedcol	the machine fact read off the built column (r161)
+src/ir/dfa.c	pcrec_dfa_seedcol_has_dead	ACCESSOR	nprime,seedcol	a dead cell in any column row, through seed_cell
+src/ir/dfa.c	pcrec_dfa_pair_matches_nothing	EMPTY	s0 +pcrec_dfa_interior_dead +pcrec_dfa_interior_dead	FIXED r164 R-1: every start of both machines (s0 and pcrec_dfa_interior_dead), not s1u
+src/opt/minimize.c	pcrec_minimize_dfa	REMAP	nprime,s0,s1g,s1u,seedcol	remaps s0, s1u, s1g and every column cell (U2c-3)
+src/opt/scanedge.c	pcrec_scanedge_dfa	REMAP	nprime,s0,s1g,s1u,seedcol	remaps s0, s1u, s1g and every column cell (U2c-3)
+src/opt/scanedge.c	in_degrees	REMAP	nprime,s0,s1g,s1u,seedcol	counts every start as a root, every column row included
+src/opt/scanedge.c	collect	START0	s0	skips s0 as a non-accepting head candidate: the position-0 start, column-independent
+src/opt/dfamemo.c	checker_build	CHECKER	s0	a checker machine's own start (checkers are built unprimed: no column)
+src/gen/known.c	cc_entry	SEED	s0,s1u +pcrec_dfa_site_declines	declined by the `cover-entry` row (primed) before it reads s1u
+src/gen/emit_dfa.c	unanch_start	EMPTY	s0 +pcrec_dfa_pair_matches_nothing +pcrec_dfa_seed_rows	the engine-empty proofs: the pair proof (R-1) and fs plus every row via pcrec_dfa_seed_rows (R-6)
+src/gen/emit_dfa.c	dfa_entry_can_be_dead	EMPTY	s0 +dfa_seed_has_dead	s0 dead, or dfa_seed_has_dead (every column row)
+src/gen/emit_dfa.c	dfa_seed_has_dead	EMPTY	s1u +pcrec_dfa_seedcol_has_dead	s1u cells, then pcrec_dfa_seedcol_has_dead (every column row)
+src/gen/emit_dfa.c	dfa_gstart_dead	EMPTY	s1g	the \G family, which has no column (a \G host with a consumed checker is not driven, checkers.md 3.6); its s1u partner is pcrec_dfa_interior_dead
+src/gen/emit_dfa.c	dfa_start_from_context	SEED	s0,s1u +pcrec_dfa_seed_rows	one-byte seeding or s0 != s1u, OR pcrec_dfa_seed_rows > 1 (R-6)
+src/gen/emit_dfa.c	dfa_needs_seed	SEED	s1u	the one-byte family's own question; a primed machine's extra rows are asked beside it (dfa_start_from_context, unanch_start)
+src/gen/emit_dfa.c	dfa_needs_gseed	SEED	s1g,s1u	the \G family (no column)
+src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the NEXT rows that reseed: declined by `reseed` (primed) at cand_select
+src/gen/emit_dfa.c	dfa_seed_can_be_scan_head	SEED	s1g,s1u +pcrec_dfa_site_declines	declined by `scan-head` (primed) before it reads s1u/s1g
+src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u +pcrec_dfa_site_declines	declined by `pinned` (primed) before P3 reads s1u
+src/gen/emit_dfa.c	start_landing_assert_unseeded	SEED	s0,s1g,s1u	the L3 assertion: `landing` (primed) declines first
+src/gen/emit_dfa.c	revend_seed_state	SEED	s0,s1u	under rev-end only: declined by `rev-end` (resolves); whether a primed rdfa owes the row too is R-5, PLAN in U2e-2's row
+src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_state)
+src/gen/emit_dfa.c	cand_from_live_seeds	SEED	s1u	ENG_ATTEMPT's start candidates from s1u: no product machine reaches ENG_ATTEMPT until U2e-2; its `attempt-look` admission row is owed there (R-2)
+src/gen/emit_dfa.c	emit_attempt	EMIT	s0,s1g,s1u	ENG_ATTEMPT's per-attempt seed dispatch: dark; `attempt-look` owed by U2e-2 (R-2)
+src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0,s1g,s1u	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column)
+src/gen/emit_dfa.c	emit_machine_tables	EMIT	s1u	the emitted seed tables: dark (U2e-2 (a))
+src/gen/emit_dfa.c	dfa_s0_cell	START0	s0	the s0 cell (position 0)
+src/gen/emit_dfa.c	dfa_start_is_scan_head	START0	s0	is s0 a scan head (its seed partner is dfa_seed_can_be_scan_head)
+src/gen/emit_dfa.c	emit_island	EMIT	s0	an island machine's start: dark (islands are never product machines before U2e-2)
+src/gen/emit_dfa.c	isl_forward	EMIT	s0	as emit_island
+src/gen/emit_dfa.c	isl_tables	EMIT	s1u	as emit_island (the island seed table)
+src/gen/emit_dfa.c	emit_unanchored	ROUTE	s0	passes s0 to start_pinned_assert_routing
+src/gen/emit_dfa.c	start_pinned_assert_routing	ROUTE	s1g,s1u	internal-error assertions of the routing's premises (s1u == s0, s1g == s1u): loud, never an answer
+src/gen/emit_dfa.c	emit_state_legend	LEGEND	s0	the emitted orientation comment

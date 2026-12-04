@@ -4321,11 +4321,7 @@ static void emit_acc_table(StrBuf *c, const char *p, const char *tag,
  * class must decline the skip just as a varying bit does. */
 static bool state_acc_varies(const Dfa *d, const DState *st)
 {
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++) {
-        if (st->up[u].accept != st->up[UPC_PLAIN].accept)
-            return true;
-    }
-    return false;
+    return !pcrec_dstate_accept_uniform(d, st);   /* [CHECKERS] U2e ACCEPT-UNIFORM */
 }
 
 /* Does this state accept at a position whose next byte is in ANY class? The
@@ -4377,7 +4373,10 @@ static bool dfa_needs_gseed(const Dfa *d)
  * table's dead-cell readers share. */
 static bool dfa_start_from_context(const Dfa *d)
 {
-    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN];
+    /* [CHECKERS] U2e a primed machine's start is its start-index column's
+     * (checkers.md §3.10's dead-start row; r164 R-6: the column's own
+     * accessor, `pcrec_dfa_seed_rows`) */
+    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
 }
 
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
@@ -4389,7 +4388,7 @@ static bool dfa_seed_has_dead(const Dfa *d)
     if (!dfa_start_from_context(d)) return false;
     for (int cl = 0; cl < d->ncls; cl++)
         if (d->s1u[upc_of_class(d, cl)] < 0) return true;
-    return false;
+    return pcrec_dfa_seedcol_has_dead(d);   /* [CHECKERS] U2e every column row */
 }
 
 /* Can the scan's initializer write the dead state? True when the
@@ -4441,13 +4440,15 @@ static bool dfa_premul(Ctx *cx, const Dfa *d)
 }
 
 
-/* Are ALL of a family's interior start states dead? `s1u` answers "can an
- * attempt at `start > startpos` match at all"; `s1g` answers it for
- * `start == startpos`. §4.1's three-valued `start_max` is exactly the two
- * answers read together. */
-static bool dfa_interior_dead(const Dfa *d, const int *fam)
+/* Are ALL of the `\G` family's start states dead? `pcrec_dfa_interior_dead`
+ * (src/ir/dfa.c, every start-index column row) answers "can an attempt at
+ * `start > startpos` match at all"; this answers it for `start ==
+ * startpos`. §4.1's three-valued `start_max` is exactly the two answers
+ * read together. The `\G` family has no column (a `\G` host with a
+ * consumed checker is not driven, checkers.md §3.6). */
+static bool dfa_gstart_dead(const Dfa *d)
 {
-    for (int u = 0; u < d->natoms; u++) if (fam[u] >= 0) return false;
+    for (int u = 0; u < d->natoms; u++) if (d->s1g[u] >= 0) return false;
     return true;
 }
 
@@ -4843,10 +4844,16 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
      * no failing direction is exactly what this file's own neighbouring
      * comment warns about. */
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
-    bool fseed = dfa_needs_seed(fd);
+    /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
+     * (checkers.md §3.10): seeded for this proof, every row asked */
+    const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
+    bool fseed = dfa_needs_seed(fd) || rows > 1;
     if (fseed) {
-        for (int u = 0; u < fd->natoms; u++)
-            start_acc = start_acc || state_acc_any(fd, &fd->st[fd->s1u[u]]);
+        for (int row = 0; row < rows; row++)
+            for (int u = 0; u < fd->natoms; u++) {
+                int su = pcrec_dfa_seed_of(cx, fd, row, u);
+                start_acc = start_acc || (su >= 0 && state_acc_any(fd, &fd->st[su]));
+            }
     }
     /* [D63] THE SHARED DERIVATION, this engine's caller. */
     cand_from_escapes(&o->cand, fd, fs);
@@ -4965,6 +4972,9 @@ static bool locate_empty_applies(const CandSel *s)
  * VM's verify-at, LR-S3: that cell is not in its take). */
 static bool locate_rev_end_applies(const CandSel *s)
 {
+    /* [CHECKERS] U2e the walk has no RESOLVE phase below `search_from`
+     * (checkers.md §3.10's rev-end row): declined on the reverse machine */
+    if (pcrec_dfa_site_declines(&s->cx->job->rdfa, PCREC_DSITE_REV_END)) return false;
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
 }
 
@@ -6973,7 +6983,8 @@ static int pf_window_of(Ctx *cx, const UnanchStart *us, const uint8_t *parked,
 {
     const KsetWalk *wk = us->walk;
     bool reseed = wk && wk->nwalk >= 1 && us->cand.count >= 1 && us->cand.count < 256 &&
-                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP);
+                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
+                  !pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_WINDOW_RESEED);
     const ReqRun *r = NULL;
     RunPin pin = { false, 0, 0, 0, 0 };
     if (wk && us->kind != DFA_PF_NONE && !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
@@ -8543,7 +8554,7 @@ void pcrec_emit_vm_start_seek(Ctx *cx, StrBuf *c, const char *p,
  * one-attempt artifacts read `<PREFIX>_DFA_PREFILTER "none"`. The pre-check is
  * emitted one level above, and did not inherit the decline. It does now, from
  * the same two predicates each route's own bound is written from
- * (`dfa_interior_dead(d, d->s1u)` on the DFA route, the `start_anchor` fact on the
+ * (`pcrec_dfa_interior_dead(d)` on the DFA route, the `start_anchor` fact on the
  * VM's), never a third statement of either. */
 
 /* What the artifact's candidate-start scan already proves, for G1: the byte
@@ -8782,7 +8793,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * ONE QUESTION, TWO MACHINES, and that is not a parallel mechanism: the two
  * routes carry different bounds derived by different passes, and each arm here
  * reads the field its own emitter writes the bound from. The DFA's
- * `emit_attempt` writes `start_max` from `dfa_interior_dead(d, d->s1u)` (the
+ * `emit_attempt` writes `start_max` from `pcrec_dfa_interior_dead(d)` (the
  * `^`-anchored row gives the literal 0 and the `\G`-anchored row gives
  * `search_from`; both are one iteration at most), and `attempt_cand` declines
  * the prefilter on that same predicate. The VM's `emit_vm` writes
@@ -8791,7 +8802,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  *
  * THE DFA'S ANSWER IS THE TIGHTER ONE and is deliberately not replaced by the
  * AST's: the subset construction has already pruned unsatisfiable branches, so
- * `dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
+ * `pcrec_dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
  * `emit_attempt` asserts the other direction (an AST-proved anchor with a live
  * interior start state is a miscompile) at the one site that holds both.
  *
@@ -10103,6 +10114,8 @@ static bool start_pinned_applies(const CandSel *s)
     const Dfa *fd = s->d;
     int fs = fd->s0;
     if (fs < 0 || fs >= fd->n) return false;
+    /* [CHECKERS] U2e P3 reads `s1u[]`, the one-byte seed family (§3.10) */
+    if (pcrec_dfa_site_declines(fd, PCREC_DSITE_PINNED)) return false;
 
     /* P1 — the NARROWED read. */
     if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
@@ -10154,6 +10167,10 @@ static bool start_landing_applies(const CandSel *s)
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
     if (!cand_recover_asked(cx)) return false;
     if (!pcrec_fact_land_char(cx)->holds) return false;
+    /* [CHECKERS] U2e L3 (an unseeded machine) is ASSERTED at emission, and
+     * Λ does not imply it on a primed machine (`a(?:|c(?<=xac))` holds Λ):
+     * the decline row is tested here, before the assertion can fire */
+    if (pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_LANDING)) return false;
     unanch_start(cx, &us);
     const CandRow *pf = dfa_pf_read(cx, CAND_SLOT_RECOVER, &us);
     /* [MEMFN] R17-b' B2 L4 reads the kit's class of the start-search site:
@@ -10624,11 +10641,12 @@ static bool cand_rs_dense_applies(const CandSel *s)
 static bool cand_bound_bot_applies(const CandSel *s)
 {
     if (pcrec_emit_one_attempt(s->cx)) return false;   /* B2's, below */
-    bool a_gst = dfa_interior_dead(s->d, s->d->s1g);
+    bool a_gst = dfa_gstart_dead(s->d);
 #ifdef PCREC_NO_GSTART
-    a_gst = dfa_interior_dead(s->d, s->d->s1u);
+    a_gst = pcrec_dfa_interior_dead(s->d);
 #endif
-    return dfa_interior_dead(s->d, s->d->s1u) && a_gst;
+    /* r164 R-1's class: every interior start, every column row */
+    return pcrec_dfa_interior_dead(s->d) && a_gst;
 }
 
 /* B2: every start of `s->d` needs `\G` (`emit_attempt`'s `a_bot`, past B1);
@@ -10637,7 +10655,7 @@ static bool cand_bound_bot_applies(const CandSel *s)
  * row's payload whatever the pattern's own BOUND would be. Its attempt is the pattern's own: the
  * start dispatch seeds `s0` at 0 and the `\G` family at `search_from`. */
 static bool cand_bound_gstart_attempt_applies(const CandSel *s)
-{ return pcrec_emit_one_attempt(s->cx) || dfa_interior_dead(s->d, s->d->s1u); }
+{ return pcrec_emit_one_attempt(s->cx) || pcrec_dfa_interior_dead(s->d); }
 
 /* B3, B4: the `start_anchor` fact's two anchored values (the VM entry's
  * `attempt_max`). */
@@ -11281,8 +11299,9 @@ static bool cand_takes(const CandRow *r, const CandSel *s)
  * (`CANDORACLE undeclared-read`), so the check reads the calls the
  * predicates make, not the declarations it holds them to. A check walk
  * (`cand_select_quiet`) is not a read and runs with the stack set aside. A
- * longjmp out of a predicate leaves the depth raised, so the compile's
- * recovery point clears it (src/core/compile.c). */
+ * longjmp out of a predicate leaves the depth raised, so every landing
+ * restores it to its frame's mark (the recovery frame's `cand-eval` row,
+ * src/core/frame.c). */
 #define CAND_EVAL_MAX 64   /* deeper than any acyclic read chain over the slots */
 static _Thread_local int cand_eval_depth;
 static _Thread_local int cand_eval_base;   /* the stack's bottom for the current walk */
@@ -11294,11 +11313,17 @@ static _Thread_local CandSlot cand_eval_slot[CAND_EVAL_MAX];
  * [REQ-HANDOFF-L1] cycle the slot graph declares acyclic in its rows). */
 static _Thread_local uint64_t cand_eval_flags[CAND_EVAL_MAX];
 
-/* `pcrec_cand_eval_reset` (internal.h): empties the stack. */
-void pcrec_cand_eval_reset(void)
+/* `pcrec_cand_eval_mark` / `_unwind_to` (internal.h): the stack's depth
+ * and walk base, packed (both below CAND_EVAL_MAX), and their restore. */
+uintptr_t pcrec_cand_eval_mark(void)
 {
-    cand_eval_depth = 0;
-    cand_eval_base = 0;
+    return (uintptr_t)cand_eval_depth << 16 | (uintptr_t)cand_eval_base;
+}
+
+void pcrec_cand_eval_unwind_to(uintptr_t mark)
+{
+    cand_eval_depth = (int)(mark >> 16);
+    cand_eval_base = (int)(mark & 0xFFFFu);
 }
 static void cand_oracle_fail(const char *what, const char *a, const char *b,
                              const char *site);
@@ -11342,6 +11367,14 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
         if (pcrec_flags_has(flags, r->c.deny)) continue;
         if (!(r->routes & CAND_ON(s->route))) continue;
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
+        /* [CHECKERS] U2e a form that RE-SEEDS mid-subject (its `reseeds`
+         * column) writes a one-byte seed: on a machine whose decline row
+         * `reseed` holds it is not a candidate, tested BEFORE its predicate
+         * (the hat's assertions follow its declines, checkers.md §3.10), and
+         * here, so every NEXT asker agrees. */
+        if (slot == CAND_SLOT_NEXT && r->u.pf.reseeds && s->d &&
+            pcrec_dfa_site_declines(s->d, PCREC_DSITE_RESEED))
+            continue;
         if (cand_applies(slot, r, s, flags)) return r;
     }
     return NULL;
@@ -11445,11 +11478,12 @@ static bool dfa_match_is_unwrapped(Ctx *cx)
  * `dominated` row reads it as a READ of NEXT (its declared edge); every other
  * reader of the presence links (`set-leads`, the builder) re-reads the same
  * proof as a check walk (the trace build's quiet walk: no record, the read
- * stack set aside), and the facts' `used` record is restored, so the trace
- * stream and `--emit-facts` stay the admission's own. */
+ * stack set aside), and the facts' `used` record is not marked (a quiet
+ * window, `PatFacts.quiet`), so the trace stream and `--emit-facts` stay the
+ * admission's own. */
 static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
 {
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     CandScan cs;
 #ifdef PCREC_CAND_TRACE
     int base = cand_eval_base;
@@ -11461,7 +11495,7 @@ static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     return req_pres_proof_of(&cs);
 }
 
@@ -11634,8 +11668,8 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
     const char *kind = pick_kind_name[site_kind_of(cx, SKS_PRE)];
     int base = cand_eval_base;
     /* the facts' `used` record stays the compile's own too: pcrec's own
-     * picks below ask facts as passes */
-    uint32_t used = cx->job->pf.used;
+     * picks below ask facts as passes, in a quiet window */
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     pcrec_cand_trace_quiet++;
     cand_eval_base = cand_eval_depth;
     if (adm == REQ_ADMIT_ONE_ATTEMPT) {
@@ -11786,7 +11820,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         }
     }
 out:
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 }
@@ -12315,17 +12349,20 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot, const CandSel *s
  * compile by the walk alone. The read is LOCATE's declared edge
  * (`cand_nodes[LOCATE].reads/under/by[NEXT]`) and, after NEXT's frame
  * closed, its declared kit ask (`kask[NEXT]`, the start set `cand_row_scan`
- * proves, r7 FIX-2). The facts' `used` record is restored (r7 FIX-5,
- * `req_pres_proof_quiet`'s reason: a world that was not built marks nothing).
- * A longjmp out of the fill ends the attempt (a fresh Ctx per attempt), so
- * nothing reads `cx->opt` after it. In the trace build the fill runs with
+ * proves, r7 FIX-2). The facts' `used` record is not marked (a quiet window,
+ * r7 FIX-5, `req_pres_proof_quiet`'s reason: a world that was not built
+ * marks nothing). `cx->opt` and the quiet depth are rows of the recovery
+ * frame (src/core/frame.c `opt`, `facts-quiet`), which every landing
+ * restores to its frame's mark, so a landing that resumes (a decline frame,
+ * a forced ask's frame) never reads this world's values; none reaches this
+ * window today (r163 R-5). In the trace build the fill runs with
  * LOCATE on the predicate stack where the gate asks it from the driver, so
  * its nested selections are checked against LOCATE's declared reads. */
 void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 {
     const pcrec_options *saved = cx->opt;
     pcrec_options *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     UnanchStart us;
     *w = *saved;
     w->flags |= PCREC_NO_LANDMARK_WALK;
@@ -12358,7 +12395,7 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 #ifdef PCREC_CAND_TRACE
     if (pushed) cand_eval_depth--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cx->opt = saved;
     lw->cf_done = true;
 }
@@ -13681,6 +13718,9 @@ static bool dfa_start_is_scan_head(const Dfa *d)
 static bool dfa_seed_can_be_scan_head(const Dfa *d)
 {
     if (dfa_start_is_scan_head(d)) return true;
+    /* [CHECKERS] U2e a primed start is any start-index column cell: the
+     * safe over-answer (§3.10) */
+    if (pcrec_dfa_site_declines(d, PCREC_DSITE_SCAN_HEAD)) return true;
     if (!dfa_needs_seed(d)) return false;
     for (int u = 0; u < d->natoms; u++) {
         int a = d->s1u[u], b = d->s1g[u];
@@ -16493,7 +16533,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
         if (run >= 0 && cls->pres[run].verify && cls->run.has_scan) return cls->run.scan;
     }
     if (!pcrec_artifact_has_dfa_scan(cx)) return -1;
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     int at = -1;
     bool refused = false;
 #ifdef PCREC_CAND_TRACE
@@ -16540,7 +16580,7 @@ done:
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     if (refused)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the `@` table's "
                        "cover-row phase-1 ask (src/gen/emit_dfa.c, req_run_at)");

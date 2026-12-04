@@ -692,6 +692,15 @@
 #     agrees on every case. Needs no baseline and no harness run (~15 s).
 #     Verdict: the script's `checks passed:`/`checks failed:` trailer.
 #     Registered before S1026.
+#   axesreg — added 2026-12-04 (lane armfix, r165 R-8); runs
+#     tests/registry/axes_registry_check.sh from the SABOTAGED tree (its
+#     build/pcrec and build/pcrec-harness): the `--list-axes` dump against
+#     docs/spec/tuning.md and cli/main.c, both directions, and every dumped
+#     cli_flag run against the product and the harness driver. Its own arm
+#     because the `registry` arm builds registry_check.c and never runs this
+#     script: a plant on the dump (S3953's unmarked lever) read UNDETECTED
+#     there although the script reds. Verdict: the script's
+#     `checks passed:`/`checks failed:` trailer. Registered before S3953.
 #   compound — added 2026-10-12 (lane cpb4, [COMPOUND] B4); runs
 #     tests/compound/run_compound_unit.sh (`make test-compound`) from the
 #     SABOTAGED tree: the part/derive/entry unit checks, the split compound
@@ -3709,6 +3718,17 @@ run_one() {
                 p="$(grep '^checks passed:' "$work/emitsweep.log" | grep -oE '[0-9]+' | awk '{s+=$1; n++} END {if (n == 2) print s}')"
                 f="$(grep '^checks failed:' "$work/emitsweep.log" | grep -oE '[0-9]+' | awk '{s+=$1; n++} END {if (n == 2) print s}')"
                 score_arm "$work/emitsweep.log" "$f" "emitsweep:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            axesreg)
+                # [CHK-2] tests/registry/axes_registry_check.sh -- see the
+                # vocabulary entry above. The sabotaged tree's own binaries.
+                PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
+                    TMPDIR="$work" \
+                    bash "$tree/tests/registry/axes_registry_check.sh" \
+                    > "$work/axesreg.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/axesreg.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/axesreg.log" | grep -oE '[0-9]+')"
+                score_arm "$work/axesreg.log" "$f" "axesreg:${f:-ERR}fail/${p:-?}pass"
                 ;;
             axesmemfn)
                 # [RUNAXES] see the vocabulary entry above.

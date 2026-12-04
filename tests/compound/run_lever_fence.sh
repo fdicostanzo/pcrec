@@ -10,8 +10,14 @@
 #       entry, and nothing else under it;
 #   (b) no header under lib/ declares a name beginning with it;
 #   (c) neither the option spelling (`--harness=`) nor the prefix appears in
-#       docs/spec/, docs/guide/, README.md, examples/, lib/, tests/, scripts/
-#       or cli/, outside the allowlist of the harness's own uses below.
+#       the PUBLIC SURFACE a caller reads: docs/guide/, README*, examples/ and
+#       lib/. In docs/spec/ (the contract, which must name a test-only lever
+#       it lists) a mention is allowed only on a line carrying the
+#       `harness-only` marker (the registry's spelling, enforced by
+#       tests/registry/axes_registry_check.sh). tests/, scripts/, src/, cli/
+#       and memfn/ are the harness's own side and OUT of scope: the fence
+#       guards what a caller can learn of the lever, not where the harness
+#       uses it, so a new test-only lever needs no allowlist row.
 # Each check runs on the shipped inputs AND on a planted input that must
 # FAIL it: a second global under the prefix, a lib/ declaration of it, and the
 # lever's object removed (zero globals -- the lever demonstrably exists).
@@ -31,48 +37,14 @@ fail() { echo "FAIL $*"; fails=$((fails + 1)); }
 globals() { nm -g --defined-only "$1" 2>/dev/null | awk -v p="$PFX" '$2 ~ /^[A-Z]$/ && index($3, p) == 1 { print $3 }' | LC_ALL=C sort -u; }
 # (b) the declarations of the prefix in the headers under DIR.
 decls() { grep -rn "$PFX" "$1" --include='*.h' 2>/dev/null; }
-# (c) the mentions under ROOT outside the allowlist: path:line text. The
-# allowlist: the harness's own build and CLI arm, this directory, the axes
-# arm, emit_sweep's harness pairing, the two sabotage rows that plant the
-# fence's own faults (S907, S909), and the memfn kit's arm-entry counter check
-# (R-MS6, R17-b' B2: `--harness=arm-reach` and the counter's reserved name),
-# and cli/CLAUDE.md's record of the harness build (its options listed since
-# R17-b' B1: a red on lane/memfn-fd @ 285590dc6, found by lane fdb2), and C17's
-# corpus pass, whose PASS_CONFIGS table reaches the harness-routed `cover`
-# site, and tests/kitproof/, whose checks compile every `cover` artifact
-# through the lever ([KIT-VERIFY] Z2, lane z2build), and the start table's
-# trace-build oracle (tests/codegen/run_cand_oracle.sh and its witness list),
-# whose `cover` witnesses are compiled by the trace build's pcrec-harness
-# through the lever and again without it, so a default build is shown to
-# decline the row; (the memfn presence check's R-30 section and its lever
-# `pres-window` RETIRED at R-38 K38-2, lane k382); and the necessary-run walk's restored
-# arms (span_arms E1, lane sae1): the facts check's [facts-arm] section and
-# the three rows that plant its faults (S1907, S1908, S1909), whose reach probes name
-# the lever, and E2's rows S1928 and S1929 (an arm ignored, lane sae2), whose
-# reach probes name it the same way; and span_arms R1's `rep` arm (lane sar1):
-# the [facts-rep] section and its rows S1921 and S1922 (the arm not
-# restoring), whose reach probe names it; R1's `tie` arm row S1930 (lane sartie),
-# same shape, and [RUN-POS-SET] rule (1)'s `alt` arm row S3131 (lane r1on), same
-# shape; S446 and S807's re-aim comment
-# (sar1fix) names the lever as the old anchor's only way in. The cloud axes
-# shard table (tests/ci/cloud_axes_shards.tsv) names each axis it times; so
-# do all generated cloud timing tables (cloud_*_shards.tsv, measured_*.tsv); and
-# R-38 K38-2's row S3042 (the REQ_RUN stamp's `@` fed pcrec's index, lane
-# k382), whose reach probe names `run-tie-left` (the C4 witness's only way in),
-# and tests/codegen/reqcube_check.py's C4 lever rows (its reaching regime); and
-# tests/codegen/run_prechecks.sh's [1.3b] rows, which compile each minimum-width
-# site once with the `no-min-width` lever to show the text is absent there
-# (lane s1fix, review r1-s1 CHECKS-2); and the mfind lever witness's plant S3170
-# (lane mfindfix), whose SAB_BEFORE text is the lever arm itself, and that arm in
-# tests/memfn/simd_guarded_check.py (LEVER_ARMS: the unpicked mfind rows' only reach).
-# R-47 U4's T-table pin cells (lane bsu4p, review r78): tests/memfn/span_pins.py's
-# lever and force cells (17-20) and its head-0 reference compile name `span-head`,
-# tests/memfn/span_ksource.py's docstring names that compile, and plant S3532
-# (V ahead of the lever and force) names the lever its reach needs.
-ALLOW='^(cli/main\.c|tests/memfn/run_presence\.sh|cli/CLAUDE\.md|Makefile|tests/compound/|tests/axes/run_axes\.sh|scripts/emit_sweep\.py|tests/mech/sabotages/S90[79]_|tests/mech/sabotages/S1548_|tests/mech/sabotages/S190[789]_|tests/mech/sabotages/S192[1289]_|tests/mech/sabotages/S1930_|tests/mech/sabotages/S3131_|tests/mech/sabotages/S3170_|tests/mech/sabotages/S(446|807)_|tests/mech/sabotages/S3042_|tests/codegen/reqcube_check\.py|tests/codegen/run_facts_checks\.sh|tests/memfn/run_arm_reach\.sh|tests/memfn/site_census\.py|tests/memfn/simd_guarded_check\.py|tests/memfn/span_pins\.py|tests/memfn/span_ksource\.py|tests/mech/sabotages/S3532_|tests/kitproof/|tests/codegen/run_cand_oracle\.sh|tests/codegen/run_prechecks\.sh|tests/codegen/cand_oracle_witnesses\.tsv|tests/ci/(cloud_[a-z]+_shards|measured_[a-z]+)\.tsv)'
+# (c) the mentions under ROOT on the public surface: path:line text. No
+# allowlist: the surface names none. A docs/spec line passes only with the
+# `harness-only` marker.
 mentions() {
-    (cd "$1" && grep -rnI -e '--harness=' -e "$PFX" docs/spec docs/guide README.md examples lib tests scripts cli 2>/dev/null) |
-        grep -Ev "$ALLOW"
+    (cd "$1" && {
+        grep -rnI -e '--harness=' -e "$PFX" docs/guide README* examples lib 2>/dev/null
+        grep -rnI -e '--harness=' -e "$PFX" docs/spec 2>/dev/null | grep -v 'harness-only'
+    })
 }
 
 [ -f "$LIB" ] || { echo "FAIL: $LIB is missing (run make)"; exit 1; }
@@ -84,8 +56,8 @@ n="$(printf '%s' "$g" | grep -c . || true)"
 d="$(decls "$ROOT/lib")"
 [ -z "$d" ] && pass "(b) no lib/ header declares $PFX" || fail "(b) lib/ declares it: $d"
 m="$(mentions "$ROOT")"
-[ -z "$m" ] && pass "(c) no mention of the lever outside its allowlist" ||
-    fail "(c) the lever is mentioned outside its allowlist: $(echo "$m" | head -5)"
+[ -z "$m" ] && pass "(c) no unmarked mention of the lever on the public surface" ||
+    fail "(c) the lever is mentioned on the public surface: $(echo "$m" | head -5)"
 
 # controls: each planted input must fail its check
 cp "$LIB" "$W/two.a"
@@ -105,9 +77,24 @@ fi
 mkdir -p "$W/lib" && cp "$ROOT"/lib/*.h "$W/lib/" && printf 'int %scompile(void);\n' "$PFX" >> "$W/lib/pcrec.h"
 [ -n "$(decls "$W/lib")" ] && pass "(b) control: a planted lib/ declaration is seen" ||
     fail "(b) control: a planted lib/ declaration was not seen"
-mkdir -p "$W/tree/docs/spec" && printf 'run pcrec --harness=no-compound\n' > "$W/tree/docs/spec/x.md"
-[ -n "$(mentions "$W/tree")" ] && pass "(c) control: a planted spec mention is seen" ||
+mkdir -p "$W/tree/docs/spec" "$W/tree/docs/guide" "$W/tree/examples" "$W/tree/tests"
+printf 'run pcrec --harness=no-compound
+' > "$W/tree/docs/spec/x.md"
+[ -n "$(mentions "$W/tree")" ] && pass "(c) control: a planted unmarked spec mention is seen" ||
     fail "(c) control: a planted spec mention was not seen"
+printf 'run pcrec --harness=no-compound (harness-only)
+' > "$W/tree/docs/spec/x.md"
+[ -z "$(mentions "$W/tree")" ] && pass "(c) control: a harness-only marked spec line passes" ||
+    fail "(c) control: a marked spec line was flagged"
+printf 'run pcrec --harness=no-compound
+' > "$W/tree/docs/guide/x.md"
+[ -n "$(mentions "$W/tree")" ] && pass "(c) control: a planted unmarked docs/guide mention is seen" ||
+    fail "(c) control: a planted docs/guide mention was not seen"
+rm "$W/tree/docs/guide/x.md"
+printf 'x --harness=no-compound
+' > "$W/tree/tests/x.sh"
+[ -z "$(mentions "$W/tree")" ] && pass "(c) control: a tests/ mention is out of scope" ||
+    fail "(c) control: a tests/ mention was flagged"
 
-[ "$fails" -eq 0 ] && echo "PASS: G7 lever fence (3 checks, 4 controls)" || echo "FAIL: G7 lever fence: $fails failures"
+[ "$fails" -eq 0 ] && echo "PASS: G7 lever fence (3 checks, 7 controls)" || echo "FAIL: G7 lever fence: $fails failures"
 [ "$fails" -eq 0 ]

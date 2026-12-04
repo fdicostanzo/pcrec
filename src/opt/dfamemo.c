@@ -1,7 +1,7 @@
 /* [OPT-RETRY-REUSE] The machine memo: a DFA built once per compile, not once
  * per retry attempt.
  *
- * `compile_driver` has ONE recovery point, so every retry ladder it runs —
+ * `compile_driver` has ONE FAIL recovery point, so every retry ladder it runs —
  * [K53-SELRETRY]/[K59-PREMUL]'s drop rungs, [ART-SIZE]'s unroll ladder, the
  * [SEL-1]/[OPT-4] fallbacks — is a whole new pass of the pipeline over a fresh
  * arena. Most rungs change nothing a machine is BUILT from: dropping the
@@ -53,6 +53,9 @@
 #include "core/internal.h"
 /* [CHECKERS] U2b the encoding's start gate, which a checker build reads */
 #include "enc/enc.h"
+/* [CHECKERS] U2c-3 the checker body's byte width (`pcrec_width_walk`, the
+ * NFA-grain public walk; dfamemo.c is not a facts owner) */
+#include "facts/nfa_width.h"
 
 /* [CHECKERS] U2 THE BUILD SITES (internal.h `PcrecBuildSite`, checkers.md
  * §3.1's table). Rows follow the table's order; the priming walk (U2c)
@@ -93,6 +96,20 @@ const PcrecBuildSite pcrec_bs_checker_forward =
     { "checker-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
 const PcrecBuildSite pcrec_bs_checker_reverse =
     { "checker-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
+
+/* [CHECKERS] U2c-3 THE PRIMING WALK's row (checkers.md §3.1's table, §3.6;
+ * LATER-ROWS-FIT (iii)), one object per DIRECTION like the checker build's:
+ * its ROWS to the table cap (the emitted cell type, the reason 32,000 is the
+ * table ceiling) in `cap`, and rows x classes to the table-entry cap in
+ * `cells`, both read through `pcrec_limit_value`. Its KIND is the HOST's
+ * (r161 IDENTITY-1): the walk runs under its host machine's decline frame
+ * (`prime_build`'s `optional` argument), so the `optional`/`next` columns
+ * here are UNREAD (`false`, r165 R-9), as are prune and the memo (not a
+ * machine). */
+const PcrecBuildSite pcrec_bs_priming_forward =
+    { "priming-forward", LIM_TABLE, LIM_CELLS, false, false, false, NULL, false };
+const PcrecBuildSite pcrec_bs_priming_reverse =
+    { "priming-reverse", LIM_TABLE, LIM_CELLS, false, true, false, NULL, false };
 
 /* A limit column's value as a build's `int` bound, clamped rather than
  * truncated: a caller who raised it past INT_MAX asked for "as large as
@@ -211,14 +228,34 @@ void pcrec_build_trace_refused(const Ctx *cx)
 }
 
 static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
-                        int built_n, long long charged, bool hit)
+                        int built_n, int built_resolve, long long charged, bool hit)
 {
     if (!trace_on()) return;
+    /* [CHECKERS] U2d a reverse machine with the RESOLVE phase names its
+     * RESOLVE states apart (§3.11's count instrument: ADMIT and RESOLVE
+     * separately, before and after minimization); no field elsewhere */
+    int min_resolve = 0;
+    for (int s = 0; !d->overflowed && s < d->n; s++)
+        min_resolve += pcrec_dfa_phase(d, s) == PCREC_PHASE_RESOLVE;
+    char rs[64] = "";
+    if (built_resolve || min_resolve)
+        snprintf(rs, sizeof rs, "\tresolve=%d\tminimized_resolve=%d",
+                 built_resolve, min_resolve);
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d\t%s\n", site->name, built_n, charged,
-            d->overflowed ? -1 : d->n,
+            "minimized=%d%s\t%s\n", site->name, built_n, charged,
+            d->overflowed ? -1 : d->n, rs,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
     (void)cx;
+}
+
+/* [CHECKERS] U2d the RESOLVE states of a just-built machine (before
+ * minimization), for the trace; 0 on every machine without the phase. */
+static int resolve_count(const Dfa *d)
+{
+    int k = 0;
+    for (int s = 0; !d->overflowed && s < d->n; s++)
+        k += pcrec_dfa_phase(d, s) == PCREC_PHASE_RESOLVE;
+    return k;
 }
 
 /* [CHECKERS] U2b the NFA KINDS a checker body may hold: a STRUCTURAL
@@ -229,7 +266,9 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
  * unbounded body builds and meets the state cap's ordinary diagnostic) or
  * captures (`x(?=(a)b)`, which §6.1 does not admit, passes: a capture
  * lowers to nothing here). The admission's one home is the `product`
- * row's `applies` (U2c), which the builder will assert. A first-match
+ * row's `applies` (`pcrec_look_product_body_ok`, U2e), and the builder
+ * ASSERTS THE RECORDED ROW (its DFA host is the checker) rather than
+ * re-deciding it; this table is the structural backstop only. A first-match
  * table over NKind, no `default:`, so a new kind is a -Wswitch decision. */
 static bool checker_kind_ok(NKind k)
 {
@@ -251,25 +290,26 @@ static bool checker_kind_ok(NKind k)
  * direction's `checker` row (mandatory, outside the memo), then copied into
  * the compile's arena, which is what the host build reads. A body outside
  * `product`'s admission (an erased construct, an assertion, a character
- * edge) or a start-gated encoding (the wrap's `gate` parameter, §3.1, lands
- * with the first utf8 checker) is an INTERNAL ERROR: no row admits it, so
+ * edge) is an INTERNAL ERROR: no row admits it, so
  * reaching here with one is a skipped admission, never a pattern's fault. */
 static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
                                             const PcrecChk *c, bool reverse)
 {
     Nfa *bn = &cx->job->chknfa;
     Dfa *bd = &cx->job->chkdfa;
-    const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
-    if (e && e->start_cls)
-        pcrec_ctx_fail(cx, 0, "internal error: a checker build under a "
-                       "start-gated encoding (the wrap's gate parameter is "
-                       "not built yet)");
     /* the HOST's record minus `look` (§3.3; r153 CHECKER-RECORD-CONST): a
      * body's own lookarounds are refused below, and every other member (the
      * island, a later `tags`) is the host build's, never a constant that
      * would drop a new member silently */
     NfaLower lo = host->lower;
     lo.look = NFA_LOOK_ERASE;
+    /* [CHECKERS] U2e ADMISSION-COPY: the admission was decided ONCE, by the
+     * row recorded on the node (a node reaches an `N_CHK` only through a row
+     * whose DFA host is the checker); assert it, never re-decide it */
+    if (pcrec_look_row_of(cx, c->look)->dfa_host != LOOK_DFA_CHECKER)
+        pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
+                       "lookaround whose lowering row does not host it "
+                       "(pattern offset %zu)", c->look->reg_at);
     pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
@@ -277,7 +317,16 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         pcrec_ctx_fail(cx, 0, "internal error: a checker body outside the "
                        "product's admission (pattern offset %zu)",
                        c->look->reg_at);
-    if ((ChkSide)c->side == CHK_CONSUMED) pcrec_nfa_wrap_unanchored(cx, bn);
+    /* [CHECKERS] U2c-3 the body's reach in bytes, from its own NFA before
+     * the suffix wrap (the projection's and the priming window's `w_c`) */
+    long long bmin, bmax;
+    pcrec_width_walk(cx, bn, &bmin, &bmax);
+    const int reach = bmax < 0 || bmax == PCREC_W_UNBOUNDED || bmax > INT_MAX
+                      ? -1 : (int)bmax;
+    /* [CHECKERS] U2e the wrap's gate is NONE (§3.1): a start-gated
+     * encoding (utf8) builds its checker like a byte one */
+    if ((ChkSide)c->side == CHK_CONSUMED)
+        pcrec_nfa_wrap_unanchored(cx, bn, PCREC_WRAP_GATE_NONE);
     free(bd->st);
     free(bd->tab);
     memset(bd, 0, sizeof *bd);
@@ -290,6 +339,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     PcrecChkMachine *m = pcrec_arena_alloc(&cx->arena, sizeof *m);
     m->n = bd->n;
     m->start = bd->s0;
+    m->reach = reach;
     m->ncls = bd->ncls;
     memcpy(m->clsmap, bd->clsmap, sizeof m->clsmap);
     m->tr = pcrec_arena_alloc(&cx->arena,
@@ -305,6 +355,32 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
             m->tr[(size_t)q * (size_t)bd->ncls + (size_t)k] = st->tr[k];
     }
     return m;
+}
+
+/* [CHECKERS] U2c-3 builds `nfa`'s priming table (NULL when no checker is
+ * consumed-side) through the direction's priming row, naming the row while
+ * it runs (a refusal's trace line reads it) and printing its own trace line:
+ * `interned` and `minimized` are its rows (it is not minimized). For host
+ * machine `host`, whose kind its overflow takes (r161 IDENTITY-1): false
+ * when an optional host declined at the priming row (trace `overflowed`). */
+static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
+                        bool optional)
+{
+    const PcrecBuildSite *site = reverse ? &pcrec_bs_priming_reverse
+                                         : &pcrec_bs_priming_forward;
+    const long long before = cx->subset_elems;
+    const char *outer = cx->build_site;
+    cx->build_site = site->name;
+    const bool built = pcrec_prime_walk(cx, nfa, build_limit(cx, site->cap),
+                                        build_limit(cx, site->cells), host,
+                                        optional);
+    cx->build_site = outer;
+    if (!trace_on() || (built && !nfa->prime)) return built;
+    fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
+            "minimized=%d\t%s\n", site->name, built ? nfa->prime->nrows : 0,
+            cx->subset_elems - before, built ? nfa->prime->nrows : -1,
+            built ? "built" : "overflowed");
+    return built;
 }
 
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
@@ -345,7 +421,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
         if (!st) pcrec_ctx_nomem(cx);
         dfa_copy(d, st, &e->d, &cx->arena);
         cx->subset_elems += e->subset_charge;
-        build_trace(cx, site, d, e->built_n, e->subset_charge, true);
+        build_trace(cx, site, d, e->built_n, 0, e->subset_charge, true);
         return;
     }
 
@@ -361,15 +437,26 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
     for (int i = 0; i < nfa->nchk; i++)
         if (!nfa->chks[i].m)
             nfa->chks[i].m = checker_build(cx, nfa, &nfa->chks[i], reverse);
+    /* [CHECKERS] U2c-3 the NFA's PRIMING TABLE, once per NFA entry like its
+     * checkers (every machine over it shares it, checkers.md §3.6), at its
+     * own build-site row, with its own trace line. It declines with THIS
+     * build's kind (r161 IDENTITY-1): an optional host whose priming
+     * overflows is declined (overflowed, not minimized, not memoized), never
+     * a refused compile, whichever host over the Nfa builds first. */
     const long long before = cx->subset_elems;
+    if (nfa->nchk && !nfa->prime && !prime_build(cx, nfa, reverse, d, optional)) {
+        build_trace(cx, site, d, 0, 0, cx->subset_elems - before, false);
+        return;
+    }
     const char *outer = cx->build_site;
     cx->build_site = site->name;
     pcrec_build_dfa(cx, nfa, d, prune, reverse, maxstates, maxcells, root,
                     optional);
     cx->build_site = outer;
-    const int built_n = d->n;
+    const int built_n = d->n, built_resolve = trace_on() ? resolve_count(d) : 0;
     if (d->overflowed) {         /* not minimized, and not memoized */
-        build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
+        build_trace(cx, site, d, built_n, built_resolve,
+                    cx->subset_elems - before, false);
         return;
     }
     /* [UCP] U3 an island machine is not minimized: minimize.c builds its
@@ -379,7 +466,8 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
-    build_trace(cx, site, d, built_n, cx->subset_elems - before, false);
+    build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
+                false);
     if (!m) return;
 
     /* The entry is linked only once it is whole, so an allocation failure

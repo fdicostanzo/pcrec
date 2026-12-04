@@ -257,13 +257,17 @@ KEPT AS IS in this build. Reasons, each a site fact:
 ### D-4 Lifetimes and the longjmp (S6, S21, D109; r102 B3, B5, B6, B24)
 
 - Release is inside `pcrec_arena_free`: the whole registry (newest first, marks and holds alike) is released before
-  the blocks, where `Arena.owned` is released today. All five src handlers and the six test-tier recovery points end in
+  the blocks, where `Arena.owned` is released today. All five src FAIL handlers and the six test-tier recovery points end in
   `pcrec_arena_free` on their Ctx's arena (`git grep -n -E 'setjmp\(|pcrec_arena_free' -- src tests`), so RM-2 is
   NOT needed (register row 20 keeps its re-based trigger). Memset-only Ctxs hold: a zeroed Arena is an empty registry.
-- The ONE arrival that resumes the attempt instead of tearing it down is `compile_driver`'s `FIT_FORCE_NEXT` row
-  (`goto facts_force`). So every arrival first calls `pcrec_scope_unwind(&cx.arena)` (close every open scope; holds stay,
-  by L7 they are below every mark), one unconditional call at the top of the handler, beside the
-  `pcrec_cand_eval_reset` already there. It reads nothing the handler later reads: by L4 no Ctx or Job field points
+- The ONE arrival that resumed the attempt instead of tearing it down was `compile_driver`'s `FIT_FORCE_NEXT` row
+  (`goto facts_force`); since r163 (lane u2c2fix2) a forced ask runs under its own FAIL frame and lands there, and
+  `compile_driver`'s arrivals all tear down. So every arrival first calls the ONE landing `pcrec_frame_land(&cx, &top)` (it closes every open
+  scope down to the frame's mark through the declared `unwind_rows[]` table's scope row, `pcrec_scope_unwind_to`; holds
+  stay, by L7 they are below every mark; the compile frame's marks are empty, so at `compile_driver` this closes every
+  open scope, as before), one unconditional call at the top of the handler, which also resets the candidate predicate
+  stack in a trace build. An optional DFA build's DECLINE frame (`pcrec_build_dfa`) lands the same way, closing only the
+  scopes opened since it was armed. It reads nothing the handler later reads: by L4 no Ctx or Job field points
   into a scope, so `fit_labels`, the `sets` carries and `job->fit.chosen` are untouched.
 - The 6 mid-compile retries: each calls `job_cleanup`, hence `pcrec_arena_free`, and the next attempt's `memset` starts
   an empty registry (D109's shape).
@@ -464,7 +468,7 @@ void   *pcrec_scope_calloc(Scope *s, size_t n, size_t sz);
 void    pcrec_scope_free(Scope *s, void *p);          /* early release of one HEAP entry, innermost scope (L6) */
 StrBuf *pcrec_scope_sb(Scope *s);                     /* STRBUF entry: zeroed, .cx = a->cx, grows on first use */
 Arena  *pcrec_scope_arena(Scope *s);                  /* ARENA entry: zeroed, .cx = a->cx, child set, no block yet */
-void    pcrec_scope_unwind(Arena *a);                 /* close every open scope (handler top, D-4) */
+void    pcrec_scope_unwind_to(Arena *a, const LEnt *mark); /* close scopes down to a frame's mark (the landing's scope row, D-4) */
 void    pcrec_scope_check_closed(Arena *a);           /* L2 at a successful attempt's end, before the takes */
 bool    pcrec_arena_open_p(const Arena *a);           /* READ-ONLY, for alloc_check W7 only (D-7): is a scope open */
 bool    pcrec_ctx_lent_p(const Ctx *cx);              /* READ-ONLY, for alloc_check W7 only (D-7): is the Ctx lent */
@@ -549,15 +553,16 @@ Every rule has a check that runs in `make test`; none is a comment.
 | D-7 channel | a refusal through `.cx` that bypasses the accessor; an allocating entry with a channel that does not count | scanner: every `pcrec_ctx_nomem(`/`pcrec_ctx_fail(` in arena.c and sb.c takes `pcrec_err_chan(`; and no arena.c function calls `pcrec_arena_alloc` (it would bypass W7's wrap, C16) | scratch_builder_check.py | fixtures |
 | K163 class | an ALLOCATION through a lent Ctx's channel (a refusal-only use is not counted: the static seam rule, r110 C, covers it) | `pcrec_ctx_unlend` count nonzero, internal error at the outer point after both stores | arena.c, sb.c, compound.c | sabotage (9) restores the outer-arena copy: the compound corpus refuses; sabotage S3654 (the same member with the refusal neutered) is the lent-window row's control |
 
-THE FIVE `setjmp` HANDLERS (S6) meet a scope like this:
+THE FIVE FAIL `setjmp` HANDLERS (S6), AND THE DECLINE FRAME, meet a scope like this:
 
 | handler (file) | teardown at T | releases scopes through | scope clients reachable | witness |
 |---|---|---|---|---|
-| `compile_driver` (compile.c) | handler-top unwind (new), then the `fit_rungs` row: `job_cleanup` (+ memo free) on refuse/propagate/retry; resume on `FIT_FORCE_NEXT` | the unwind, then `pcrec_arena_free` in `job_cleanup` | all six clients | alloc_check W1-W7; growth LSan shards |
+| `compile_driver` (compile.c) | handler-top unwind (new), then the `fit_rungs` row: `job_cleanup` (+ memo free) on refuse/propagate/retry; (r163: no resume; a forced ask lands in its own per-ask FAIL frame, `pf_force_one`) | the unwind, then `pcrec_arena_free` in `job_cleanup` | all six clients | alloc_check W1-W7; growth LSan shards |
 | `pcrec_count_groups` (compile.c) | `job_cleanup` (no Job; the arena only) | `pcrec_arena_free` | S29 `uprops_produce` only (it parses a `\p`; F6) | W3 under W7 reaches S29 through `compile_driver`; here the release is the same call; the scanner keeps every OTHER src/parse function scope-free |
 | `built_status_probe` (src/dump/syntax_dump.c) | `pcrec_arena_free(&cx.arena)` | the same call | none that a scope-opening call reaches, unless its Ctx parses a `\p` (S29), which the same call releases | as above |
 | `pcrec_probe_ask` (syntax_dump.c) | `pcrec_arena_free(&cx.arena)` | the same call | as above | as above |
 | `pcrec_syntax_explain` (syntax_dump.c) | 2 `pcrec_sb_free` + `pcrec_arena_free` | the same call | as above | as above |
+| `pcrec_build_dfa`'s DECLINE frame (src/ir/dfa.c, armed only around an optional build) | none: the build returns `overflowed`; it reads `d` and its parameters only after the landing | `pcrec_frame_land` (scopes opened inside it, none in dfa.c today) | none today | as above |
 
 The test tier's six recovery points (definitions_check.c x3, definitions_oracle_gen.c, branch_count_check.c,
 cwmax_check.c) each end in `pcrec_arena_free(&cx.arena)`, so they release too. Two drivers run a Ctx with no recovery
@@ -805,7 +810,7 @@ Listed for the pre-go briefing; under D191 addendum 2 they need no go of their o
   uprops `ALLOW` row, the filed `uprops_produce` `known_stranded` row and K155's uprops sibling line are deleted; S3602's
   re-aim (its witness was that row) is the planted-strand control alone; sabotage S3615 (close deleted).
 - r104 (code review of F1, the manager's ruling 2026-11-25), REGISTRY-1: sabotage (3), dropping the handler-top
-  `pcrec_scope_unwind`, is UNREACHED. Its one reason is FIT_FORCE_NEXT, and the only scope client (minimize, a leaf)
+  landing's scope row (`pcrec_scope_unwind_to`, formerly `pcrec_scope_unwind`), is UNREACHED. Its one reason was FIT_FORCE_NEXT (r163: deleted; the force loop's per-ask frame is the resuming landing now), and the only scope client (minimize, a leaf)
   is not reachable from `pcrec_facts_force_all`, so no witness exists (C0(e) answers: none) and no row is built
   (D77). TRIGGER: the first scope client reachable from the force loop; that unit builds the resume-shaped witness
   and the sabotage row.

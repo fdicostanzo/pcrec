@@ -117,6 +117,54 @@ static bool t3_always(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
     return true;
 }
 
+/* `pcrec_look_product_body_ok` (internal.h): checkers.md §6.1's admission
+ * as a walk over the PARSED body (before the encoding lowering: classes are
+ * code-point sets, so `A_WCLASS` cannot occur and declines if it does).
+ * Iterative on both spines (K20's discipline, `lang_charset`'s shape). */
+bool pcrec_look_product_body_ok(const Ast *a)
+{
+    for (;;) {
+        switch (a->k) {
+        case A_CLASS: case A_EMPTY:
+            return true;
+        case A_CAT: case A_ALT: {
+            const AKind k = a->k;
+            while (a->k == k) {
+                if (!pcrec_look_product_body_ok(a->r)) return false;
+                a = a->l;
+            }
+            continue;
+        }
+        /* a bounded repeat only (§6.1: an unbounded lookahead body is U6's;
+         * every lookbehind body is bounded already) */
+        case A_REP:
+            if (a->u.rep.rmax < 0) return false;
+            a = a->l;
+            continue;
+        /* a cut is erased to a superset by the kept builder (§3.3, r126 A3);
+         * a capture is the tagged checker's (U6); an assertion, a nested
+         * lookaround or `\G` inside is the nested contract's (§3.3); a
+         * reference, a call, a callout, a variable and `\K` have no
+         * automaton; `A_WCLASS` is made below this pass */
+        case A_ATOMIC: case A_CAP:
+        case A_EOL: case A_CTX: case A_GSTART: case A_LOOK:
+        case A_KRESET: case A_BREF: case A_CALL: case A_VAR: case A_CALLOUT:
+        case A_WCLASS:
+            return false;
+        }
+        return false;   /* unreachable under -Wswitch (make strict) */
+    }
+}
+
+/* [CHECKERS] U2e `product`'s test: its test-only lever is on (the harness
+ * options the driver hands the compile) and the body is admitted. */
+static bool t3_product_applies(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
+{
+    (void)ev;
+    const PcrecHarnessOptions *h = cx->emit_in ? cx->emit_in->harness : NULL;
+    return h && h->product && pcrec_look_product_body_ok(body);
+}
+
 /* [CHECKERS] (checkers.md §2.1): today's two rows; `product` (U2) and
  * `end-mark` (U4) join with the units that admit them. The last row always
  * applies. ENGM_* spelled out: the registry's `ANY_ENGINE`/`VM_ONLY` are
@@ -130,11 +178,26 @@ const PcrecLookRow pcrec_look_rows[] = {
       "single characters, and every member is one byte of the encoding "
       "(ucp_design.md §2.3)",
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE },
+      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, NULL },
+    /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
+     * reached only through its test-only lever. Its DFA host is the checker
+     * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
+     * its VM host today's inline code. Its DFA route is DECLINED for now by
+     * `analyses[]`' `product-unemitted` row (src/opt/select_engine.c: the
+     * emitter is not built, unit U2e-2), so a lever compile lands on the VM
+     * column; the mask states the row's own engines. */
+    { "product", 0,
+      /* r164 R-9: tuning.md §2.32¶1 row 2's `applies` cell, word for word
+       * (checkers.md §6.1 is the admission's design) */
+      "the lever is on, and the body is capture-free, assertion-free, "
+      "cut-free and reference-free, with every repeat bounded; a body row 1 "
+      "admits takes row 1 first unless `-fno-ctx-node` denies it",
+      t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
+      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, "--harness=product" },
     { "lookaround", 0,
       "always (fallback) — today's A_LOOK lowering: a VM sub-match",
       t3_always, LOOK_BUILD_LOOK, LOOK_DFA_NONE, LOOK_VM_INLINE,
-      ENGM_VM, LOOK_REACH_WIDTHS },
+      ENGM_VM, LOOK_REACH_WIDTHS, NULL },
 };
 const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_rows[0]);
 

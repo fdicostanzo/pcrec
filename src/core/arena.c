@@ -251,9 +251,10 @@ Arena *pcrec_scope_arena(Scope *s)
     return c;
 }
 
-void pcrec_scope_unwind(Arena *a)
+void pcrec_scope_unwind_to(Arena *a, const LEnt *mark)
 {
-    while (a->open) {
+    while (a->open != mark) {
+        if (!a->open) reg_fail(a, "a recovery frame's scope mark is not an open scope");
         Scope s = { a, a->open, mark_pay(a->open)->gen };
         pcrec_scope_close(&s);
     }
@@ -309,6 +310,56 @@ void *pcrec_arena_alloc(Arena *a, size_t sz)
     b->used += sz;
     memset(p, 0, sz);
     return p;
+}
+
+/* The arena's TOP as a mark: its newest block and that block's fill (NULL
+ * and 0 on an empty arena). Read by the recovery frame's `arena-top` row
+ * (src/core/frame.c) when a DECLINE frame is armed.
+ *
+ * [r163 R-1] THE POISON VARIANT (`-DPCREC_ARENA_POISON`, on in every
+ * `make asan` tree): taking a mark FILLS the newest block (the mark keeps
+ * the real fill; the block's capacity and the bytes held do not change), so
+ * every byte allocated after the mark lives in a block opened after it,
+ * which `pcrec_arena_release_to` FREES; the release then cuts the mark's
+ * block back to the real fill. In the default
+ * build the mark's block is cut back and its tail reused (and re-zeroed) by
+ * the next allocation, invisible to ASan, LSan and valgrind alike; under the
+ * poison variant a pointer stranded above the mark is a heap use-after-free
+ * ASan reports (its quarantine keeps the block unmapped from reuse). The
+ * arena-top row's precondition has this as its run-time control. No
+ * emitted byte depends on the arena's block layout. */
+#ifdef PCREC_ARENA_POISON
+const bool pcrec_arena_poison = true;
+#else
+const bool pcrec_arena_poison = false;
+#endif
+
+void pcrec_arena_top(Arena *a, ABlock **blk, size_t *used)
+{
+    *blk = a->head;
+    *used = a->head ? a->head->used : 0;
+    if (pcrec_arena_poison && a->head) a->head->used = a->head->cap;   /* *used keeps the mark */
+}
+
+/* Releases every byte allocated since the mark (`blk`, `used`) taken by
+ * `pcrec_arena_top`: each block opened after it is freed and the mark's
+ * block is cut back to its fill, so the next allocation reuses (and zeroes)
+ * the bytes. The caller guarantees nothing still points above the mark (the
+ * `arena-top` row's precondition, frame.c). A mark that is not a block of
+ * this arena is an internal error, checked before anything is freed. The
+ * registry is untouched: its records are heap, never blocks. */
+void pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used)
+{
+    ABlock *b = a->head;
+    while (b && b != blk) b = b->next;
+    if (b != blk || (blk && used > blk->used))
+        reg_fail(a, "an arena-top mark that is not a point of this arena");
+    while (a->head != blk) {
+        ABlock *next = a->head->next;
+        free(a->head);
+        a->head = next;
+    }
+    if (blk) blk->used = used;
 }
 
 /* Releases the arena's whole registry (open scopes, their entries and the
