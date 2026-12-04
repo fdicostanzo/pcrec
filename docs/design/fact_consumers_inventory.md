@@ -70,7 +70,7 @@ A failed attempt `longjmp`s to the one recovery point. The fallback ladder (`com
 first-match row table with `.applies`, `.sets`, `.retries`) picks the next attempt's settings. It
 writes cross-attempt flags into the next `Ctx` (`anchored_dropped`, `end_mark_dropped` and
 `req_handoff_dropped`, :2456-2460). Their readers sit in later attempts' S4 and S7 (§1.3). The
-force loop's own failure lands at :2601 (`pcrec_facts_force_failed`).
+force loop's own failure lands at :2601 (`pcrec_facts_force_failed`; r163: in the force loop's per-ask FAIL frame, `pf_force_one`).
 
 ---
 

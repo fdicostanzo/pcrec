@@ -846,10 +846,11 @@ static void report(const Witness *w, const Tally *t, int sust)
  * INSIDE a forced fact derivation (docs/design/dec_fallback.md §4.2, B0
  * deliverable 10; critB1 MAJOR-3).
  *
- * THE PROPERTY. src/core/compile.c's recovery point tests `pf.forcing`
- * FIRST, ahead of the K60 nomem arm: a failure inside a FORCED ask (one only
- * the listing made, after the artifact and every stamp exist) becomes
- * `decline:force-failed` on that one fact and the loop resumes, so
+ * THE PROPERTY. Each FORCED ask (one only the listing made, after the
+ * artifact and every stamp exist) runs under its OWN FAIL frame (r163 R-2:
+ * src/facts/facts.c `pf_force_one`; before r163 it was compile.c's `forcing`
+ * fit row, ahead of the K60 nomem row): a failure inside it becomes
+ * `decline:force-failed` on that one fact and the loop goes on, so
  * `pcrec_emit_facts` still answers (non-NULL text) with exactly that row. W1-
  * W4 cannot reach the arm — they drive pcrec_compile(), which never forces —
  * and no corpus compile does either, so before W5 the arm had no witness.
@@ -877,7 +878,7 @@ static void report(const Witness *w, const Tally *t, int sust)
  *
  *   in-loop trials   (N in [d, d+L))   must return text carrying EXACTLY ONE
  *                    `decline:force-failed` row. Anything else is a FAIL: NULL
- *                    (the arm did not absorb, or sits below the nomem arm —
+ *                    (the per-ask frame did not receive the failure —
  *                    design §4.4 S-F0), text without the row, a signal.
  *   margin before    (the 6 calls before d: the compile's own last
  *                    allocations) must be DIAGNOSED (NULL + message): W1-W4's
@@ -1118,7 +1119,7 @@ static void w5_run_row(void)
                 in_bad++;
                 bad("%s: N=%lld is IN the force loop (failing site %s) and the listing %s -- expected rc 0 with exactly one `decline:force-failed` row (code %d)",
                     nm, n, site,
-                    code == 22 ? "was REFUSED (NULL + message: the forcing arm did not absorb, or sits below the nomem arm)"
+                    code == 22 ? "was REFUSED (NULL + message: the per-ask FAIL frame did not receive it)"
                   : code == 23 ? "failed with an EMPTY message"
                   : code == 21 ? "answered WITHOUT a force-failed row"
                   : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "had a wait() anomaly",

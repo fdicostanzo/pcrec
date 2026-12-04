@@ -1,14 +1,17 @@
-# S3856 -- [CHECKERS] r160 (lane u2c2fix, 2026-12-03): a FAIL frame may be armed on any jmp_buf: `pcrec_ctx_fail` jumps to `Ctx.jb` and reads no frame, so such a frame would receive nothing (r160 F-9).
+# S3856 -- [CHECKERS] r160 (lane u2c2fix, 2026-12-03; re-aimed r163 lane u2c2fix2, 2026-12-04): the FAIL raise reads no frame. Before r160 U1 `pcrec_ctx_fail` jumped to `Ctx.jb` and a FAIL frame armed on another buffer received nothing (F-9 checked it at the arm); since U1 the raise walks the receive table, and this plant puts the hard-wired jump back, so the force loop's per-ask frame never receives its ask's failure and the listing refuses a compile that succeeded.
 #
-# Witness: tests/core/scope_check.c's frame drill (6) (core).
+# Witness: tests/core/scope_check.c's frame drills (6)/(6b) (core) and
+# tests/core/alloc_check.c W5, both rows (resource).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3856
 SAB_ID="S3856-fail-frame-any-jb"
-SAB_FILE="src/core/frame.c"
-SAB_SUITES="core"
-SAB_DESC='pcrec_frame_arm accepts a FAIL frame whose jb is not &cx->jb'
+SAB_FILE="src/core/compile.c"
+SAB_SUITES="core resource"
+SAB_DESC='pcrec_ctx_fail jumps to Ctx.jb and reads no frame: a FAIL frame armed on its own jmp_buf (the per-ask frame) receives nothing'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3856."
-SAB_REACH_POP="tests/core/scope_check.c|FAIL recovery frame armed|1"
+SAB_REACH_POP="tests/core/scope_check.c|per-ask FAIL frame on its own jmp_buf|1"
 SAB_COUNT=1
-SAB_BEFORE='    if (kind == PCREC_FRAME_FAIL && jb != &cx->jb) {'
-SAB_AFTER='    if (0 /* SABOTAGE S3856 */ && kind == PCREC_FRAME_FAIL && jb != &cx->jb) {'
+SAB_BEFORE='    pcrec_frame_raise(cx, PCREC_EXIT_FAIL);
+}'
+SAB_AFTER='    longjmp(cx->jb, 1);   /* SABOTAGE S3856 */
+}'

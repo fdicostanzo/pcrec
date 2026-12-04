@@ -26,7 +26,7 @@ ONE organized record of what a pattern HAS (kind mask, nullability, necessary by
 - facts.def — THE TABLE of facts (also the OWNER-file list).
 - walk_arms.def — the req walk's RESTORED ARMS (span_arms §3.7, test-only): one row per arm (name, the walk facts it can change; `empty` E1, `zero` E2, `rep` R1, `tie` R1's tie rule, `look` L1); read into `ReqWalkParams.restored` at the one walk entry (`pf_derive_req_walk`) from `--harness=restore=` (build/pcrec-harness only), listed as `harness:<arm>` (facts_listing.md §4.1.3¶4a), inherited by derived facts through `pf_ask`.
 - facts.h — consumer header: value types (`ReqRun`, `ReqSet`, `PCREC_SANCH_*`, `PfBound` the offset bound with its state: K, span_arms RM-2, made by `pcrec_bound_of`), `PatFacts` (`Job.pf`), seals, accessors, renderers; no derivation; included by `core/internal.h`.
-- facts.c — the record: accessors, memo/deny/epoch, seals, `used` bit, renderers, force loop; the trace build's hull check on the cover's stretch.
+- facts.c — the record: accessors, memo/deny/epoch, seals, `used` bit, renderers, force loop (one FAIL frame per forced ask, `pf_force_one`); the trace build's hull check on the cover's stretch.
 - facts_derive.h — facts-private derivation declarations (`RbSet`, `RbRun`, `rb_has`).
 - kinds.c — E1 kind mask `pcrec_pattern_kinds` (`PF_KIND_*` bits; `pcrec_has_call` has no bit, D77).
 - widths.c — E1 root nullability `pcrec_pattern_nullable` (via `pcrec_nullable`, K69) and the [NULLABLE-ANCH] empty-path masks `pcrec_pattern_empty_masks` / fact `empty_admits` (checked by `pf_check_e1`; reader: `select_engine.c` prefilter admission).

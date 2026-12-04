@@ -1,4 +1,4 @@
-# S3859 -- [CHECKERS] r160 (lane u2c2fix, 2026-12-03): the `build-site` row unwinds nothing: a jump out of its window leaves the value raised, and the landing that RESUMES (a decline, FIT_FORCE_NEXT) reads it (r160 F-10).
+# S3859 -- [CHECKERS] r160 (lane u2c2fix, 2026-12-03): the `build-site` row unwinds nothing: a jump out of its window leaves the value raised (r160 F-10). Witness: the frame.c unit only; no resuming landing reaches this window today (a DECLINE frame is armed inside it, no forced ask enters it; r163 R-5).
 #
 # Witness: tests/core/scope_check.c's frame drill (4) (core).
 # Read the current figure from a run:
