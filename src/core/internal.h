@@ -370,6 +370,11 @@ void *pcrec_arena_alloc(Arena *a, size_t sz);   /* zeroed, 16-aligned */
 /* Releases the registry (open scopes, their entries, the holds), then the
  * blocks: the arena's one teardown. */
 void  pcrec_arena_free(Arena *a);
+/* The arena's top as a mark (its newest block and that block's fill), and
+ * the release of every byte allocated since one: the recovery frame's
+ * `arena-top` row (src/core/frame.c, a DECLINE landing). */
+void  pcrec_arena_top(const Arena *a, ABlock **blk, size_t *used);
+void  pcrec_arena_release_to(Arena *a, ABlock *blk, size_t used);
 
 
 /* ---- the C-stack rule for a recursive walk ([DD-10]) ----
@@ -3620,8 +3625,9 @@ enum {
  * K53: a machine the design calls OPTIONAL was refusing patterns that compile
  * without it. `docs/design/anchored_match_unwrapped.md` §2/§5.2 promises "an
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
- * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget by
- * saving and restoring `Ctx.dfa_overflowed` around the build. It could not
+ * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
+ * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
+ * src/ir/dfa.c `dfa_decline`). It could not
  * keep it for the emitted-BYTES budget, because that cap is applied to the
  * whole artifact AFTER all three machines have been emitted — at which point
  * the only instrument that can act is the driver's retry loop, which is what
@@ -4580,9 +4586,9 @@ struct Ctx {
      * `src/opt/select_engine.c`'s `forces_dfa_overflow` is the only place
      * that reads these fields.
      *
-     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN by the two
-     * "pattern too complex" `pcrec_ctx_fail` sites in src/ir/dfa.c, immediately
-     * before the `longjmp` — plain fields on `Ctx` rather than arena text,
+     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only on
+     * `dfa_decline`'s MANDATORY arm (src/ir/dfa.c), immediately before its
+     * refusal's `longjmp` (an optional decline writes neither, r160 F-1) — plain fields on `Ctx` rather than arena text,
      * because the retry decision runs in `compile_driver` AFTER
      * `job_cleanup`'s `pcrec_arena_free` has already run on the failed attempt.
      * `dfa_disabled` is the retry's own INPUT, seeded true only on the
@@ -4684,8 +4690,8 @@ struct Ctx {
      * fallback (PCREC_MAX_AUTO_DFA_ELEMS) rather than a hard cap
      * (PCREC_MAX_SUBSET_ELEMS, the two state-count caps). Set ONLY at
      * dfa.c's new check, alongside `dfa_overflowed`/`dfa_overflow_why` and
-     * with the same "recorded unconditionally, read only by the retry"
-     * discipline. `compile_driver` reads it once, at the same point it
+     * with the same "written on the mandatory arm only, read only by the
+     * retry" discipline. `compile_driver` reads it once, at the same point it
      * reads `dfa_was_engine`, to decide whether the one-line stderr note
      * belongs on a successful fallback -- a hard-cap overflow's own
      * successful fallback prints nothing new, exactly as it does today. */
@@ -4996,43 +5002,57 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
 void pcrec_ctx_nomem(Ctx *cx) __attribute__((noreturn));
 
 /* [CHECKERS] U2c-2 THE RECOVERY FRAME (docs/design/checkers.md §3.11, "The
- * ONE decline exit"; the owner's frame-unwind direction, 2026-12-03: "the
- * target knows to unwrap the arenas to that point"). A FRAME is one landing
- * of a non-local exit: its `jmp_buf`, its KIND (which exits it receives),
- * the frame below it, and the MARK of every per-attempt registry a jump to
- * it can skip, taken when it is armed. The registries are ONE declared table
- * (`unwind_rows[]`, frame.c): a row is a mark and an unwind-to-mark, so no
- * landing carries cleanup code of its own. Heap a jump can skip is forbidden
- * by construction (it is Dfa- or Job-owned, or arena), so the table holds
- * only the registries whose ENTRIES a jump strands open: the arena's scopes
- * and, in a trace build, the candidate predicate stack.
+ * ONE decline exit"; decisions.md D109 addendum, which quotes the owner's
+ * frame-unwind direction of 2026-12-03 in full). A FRAME is one landing of a
+ * non-local exit inside a compile ATTEMPT: its `jmp_buf`, its KIND (which
+ * exits it receives), the frame below it, and the MARK of every per-attempt
+ * registry a jump to it can skip, taken when it is armed. The registries are
+ * ONE declared table (`unwind_rows[]`, frame.c): a row is a mark, an
+ * unwind-to-mark and the frame kinds it applies to, so no landing carries
+ * cleanup code of its own. Heap a jump can skip is forbidden by construction
+ * (it is Dfa- or Job-owned, a scope entry, or arena), so the rows are the
+ * state a jump strands: the arena's scopes and (DECLINE frames only) its top,
+ * the Ctx and Job fields an attempt raises around a window (`cx->opt`, the
+ * build site, the facts' quiet depth) and, in a trace build, the candidate
+ * predicate stack, its quiet depth and the running conjunct.
  *
- *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem` (through `Ctx.jb`):
- *            `compile_driver`'s, armed per attempt;
+ *   FAIL     receives `pcrec_ctx_fail`/`pcrec_ctx_nomem`, which jump to
+ *            `Ctx.jb`, so a FAIL frame's `jb` IS `&cx->jb` (checked at the
+ *            arm): `compile_driver`'s, armed per attempt;
  *   DECLINE  receives only the declines of an OPTIONAL construction
  *            (`dfa_decline`'s table, src/ir/dfa.c): armed by
  *            `pcrec_build_dfa` around an optional build. Never a refusal or
  *            an allocation failure (K60's class, D109 addendum).
  *
  * `pcrec_frame_arm` takes the marks and pushes the frame; `pcrec_frame_land`
- * unwinds every row to the frame's marks (newest row first) and makes it the
- * innermost again, discarding any frame a jump skipped (a stale arm);
- * `pcrec_frame_pop` is the normal exit (out of order: internal error);
- * `pcrec_frame_decline` jumps to the innermost frame, which must be a
- * DECLINE frame (else: internal error, the "no frame armed" case). */
+ * unwinds every row that applies to the frame's kind to its mark (newest row
+ * first) and makes the frame the innermost again, discarding any frame a
+ * jump skipped (a stale arm); `pcrec_frame_pop` is the normal exit (out of
+ * order: internal error); `pcrec_frame_decline` jumps to the innermost
+ * frame, which must be a DECLINE frame (else: internal error, the "no frame
+ * armed" case). Landings OUTSIDE an attempt are out of the mechanism by
+ * construction: the three `syntax_dump.c` doorways and the unit-test drivers
+ * own a one-shot Ctx that dies at their landing (FRAME-DOORWAYS). */
 typedef enum { PCREC_FRAME_FAIL, PCREC_FRAME_DECLINE } PcrecFrameKind;
 enum {
+    PCREC_UNWIND_ARENA_TOP,   /* the arena's top (DECLINE frames; unwound last) */
     PCREC_UNWIND_SCOPES,      /* the arena's open scopes (`Arena.open`) */
+    PCREC_UNWIND_OPT,         /* `Ctx.opt`, swapped around a world's fill */
+    PCREC_UNWIND_BUILD_SITE,  /* `Ctx.build_site`, set around a DFA build */
+    PCREC_UNWIND_FACTS_QUIET, /* `PatFacts.quiet`, raised around a quiet walk */
 #ifdef PCREC_CAND_TRACE
-    PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack */
+    PCREC_UNWIND_CAND,        /* [CAND-PATH-READS] the predicate stack + quiet */
+    PCREC_UNWIND_COMP_READING,/* the running conjunct (`pcrec_comp_reading`) */
 #endif
     PCREC_UNWIND_N
 };
+/* One row's mark: two words, each row's own meaning (frame.c). */
+typedef struct { uintptr_t a, b; } PcrecMark;
 struct PcrecFrame {
     jmp_buf        *jb;
     PcrecFrameKind  kind;
     PcrecFrame     *outer;
-    uintptr_t       mark[PCREC_UNWIND_N];
+    PcrecMark       mark[PCREC_UNWIND_N];
 };
 void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind);
 void pcrec_frame_land(Ctx *cx, PcrecFrame *f);

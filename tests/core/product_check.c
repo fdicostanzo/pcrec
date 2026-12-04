@@ -569,11 +569,6 @@ static void run_optdecline(Ctx *cx, Ast *root)
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
     opt_overflowed = B.ad.overflowed;
     opt_charged = cx->subset_elems;
-    /* the build's [SEL-1] record is the optional site caller's to restore
-     * (compile.c, as at `build_anchored_dfa`); the VM compile after the
-     * hook reads none of it */
-    cx->dfa_overflowed = false;
-    cx->dfa_overflow_why[0] = 0;
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
 }
 
