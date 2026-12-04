@@ -2,6 +2,9 @@
 #
 # Witness: tests/core/ (product_check.c's utf8-search@from line of
 # `(?<=\xc3\xa9)c`: 2 bytes, 1 character; the priming window one byte short).
+# r170 CHECKSNEW-4 (lane u2e2b1fix): ALSO the reach agreement line, now that its
+# floor reads a run-level flag: "0 wider in bytes (floor 4)" under this plant
+# (was "floor 0" and PASS, the floor reading a per-case flag).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3996
 SAB_ID="S3996-checker-reach-is-chars"

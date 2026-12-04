@@ -535,6 +535,12 @@ static bool hook_ran;
  * so a failure INSIDE it (a refusal that lands in the compile) is a FAIL,
  * never the silent `continue` a CK_UTF8 compile error otherwise takes */
 static bool utf8_done;
+/* r170 CHECKSNEW-4: the RUN asked at least one CK_UTF8 case (the reach
+ * agreement floor's enabling condition). A run-level fact, set where the
+ * case loop dispatches one and never reset per case: `utf8_done` above is
+ * per-case, so read after the loop it held the LAST case's value and the
+ * floor was 0 on every full run */
+static bool utf8_any;
 
 /* ---- simulation ---------------------------------------------------------- */
 
@@ -1960,6 +1966,7 @@ int main(int argc, char **argv)
         cur = ci;
         hook_ran = false;
         utf8_done = false;
+        if (ci->kind == CK_UTF8) utf8_any = true;
         memset(&out, 0, sizeof out);
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
@@ -2010,7 +2017,7 @@ int main(int argc, char **argv)
         }
         /* the floor's population is the CK_UTF8 cases' (a run without them,
          * `collide`, has no lookbehind wider in bytes) */
-        const int ra_floor = utf8_done ? RA_WIDER_MIN : 0;
+        const int ra_floor = utf8_any ? RA_WIDER_MIN : 0;
         if (ra_bad == 0 && ra_wider >= ra_floor) {
             printf("PASS: reach agreement: %d checkers, bytes >= characters, each side's "
                    "pcrec_nfa_side_reach = the per-checker fold (%d wider in bytes, floor "
