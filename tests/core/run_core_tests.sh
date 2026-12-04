@@ -347,6 +347,55 @@ else
     bad "kindrow_check: $(grep -c '^FAIL' "$OUT8") sub-check(s) failed — see above"
 fi
 
+# ---------------------------------------------------------------------------
+# [CHECKERS] U2e THE `product` LEVER ROW (checkers.md U2e As-built): under
+# `--harness=product` (build/pcrec-harness only) a lookaround whose body the
+# row admits (`pcrec_look_product_body_ok`) takes the `product` row, and its
+# DFA route DECLINES through `analyses[]`' ONE `product-unemitted` row, so the
+# compile selects the VM and names that row; a body outside the admission
+# takes the fallback row (its own VM reason). Read off the artifact's
+# RX_ENGINE / RX_ENGINE_WHY, one compile per row. The expectations are
+# stated here from checkers.md 6.1, not read from the row.
+# ---------------------------------------------------------------------------
+HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+LEVER_WHY="a lookaround hosted as a checker product"
+lever_rows=0
+while read -r lpat lwant; do   # PATTERN WANT (no pattern holds a space)
+    [ -n "$lpat" ] || continue
+    ld="$WORKDIR/lever$lever_rows"; mkdir -p "$ld"
+    if ! "$HARN" --harness=product --features lookaround,assertions,atomic-groups \
+            -p rx -o "$ld/g.c" --pattern "$lpat" 2>"$ld/err"; then
+        bad "lever row: $lpat did not compile: $(head -1 "$ld/err")"; continue
+    fi
+    leng="$(sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$ld/g.h" "$ld/g.c" | head -1)"
+    lwhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$ld/g.h" "$ld/g.c" | head -1)"
+    case "$lwhy" in ("$LEVER_WHY"*) lgot=product ;; (*) lgot="${leng:-?}" ;; esac
+    [ "$leng" = "vm" ] || [ "$lwant" = dfa ] || lgot="$leng"
+    if [ "$lgot" = "$lwant" ]; then lever_rows=$((lever_rows + 1))
+    else bad "lever row: $lpat answers $lgot (engine $leng, why '$lwhy'), want $lwant"; fi
+done <<'LEVER_ROWS'
+(?<=ab)c product
+x(?!a{2,3}) product
+(?=ab|c)a product
+(?<=[^a]{2})x product
+(?<=a|^)b vm
+x(?=a+) vm
+(?=(?>ab))a vm
+(?=a\b)a vm
+(?<=a(?=b))b vm
+(?<=a)b dfa
+LEVER_ROWS
+[ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds under --harness=product take the row 6.1 says (4 product, declined to the VM; 5 fallback; 1 ctx-node)"
+# ... and WITHOUT the lever the row never applies (it is test-only): the same
+# admitted body compiles with the fallback's reason
+ld="$WORKDIR/lever-off"; mkdir -p "$ld"
+if "$HARN" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/err" &&
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/g.h" "$ld/g.c"; then
+    ok "lever row: off without --harness=product ((?<=ab)c keeps the fallback's reason)"
+else
+    bad "lever row: (?<=ab)c without the lever does not keep the fallback's reason: $(grep -h RX_ENGINE_WHY "$ld/g.h" "$ld/g.c" 2>/dev/null | head -1)$(head -1 "$ld/err")"
+fi
+
 echo
 echo "checks passed: $pass"
 echo "checks failed: $fail"

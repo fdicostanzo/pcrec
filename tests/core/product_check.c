@@ -92,6 +92,7 @@
 #include "../lib/heapcap.h"   /* set_cap: the decline row's bound (growth_driver's mechanism) */
 
 static int pass_n, fail_n, skip_n, note_n;
+static int dist_only;   /* [CHECKERS] U2e states uniform in accept, not in distance */
 
 /* ---- libpcre2, by dlsym ------------------------------------------------- */
 
@@ -839,6 +840,55 @@ static void run_case(Ctx *cx, Ast *root)
                   (fm[i]->seedcol != NULL) == cons;
             for (int u = 0; u < fm[i]->natoms; u++)
                 ok &= pcrec_dfa_seed_of(cx, fm[i], 0, u) == fm[i]->s1u[u];
+            /* [CHECKERS] U2e the decline rows (dfa.c `decline_rows[]`)
+             * against checkers.md 3.10's site list, stated HERE by hand and
+             * read against the checker list (not the fact record): every
+             * seed/landing/cover-entry site reads `primed`, LOCATE's rev-end
+             * reads `resolves`, the cover's accept reads `dist_accepts` */
+            {
+                static const struct { PcrecDeclineSite s; char fact; } want[] = {
+                    { PCREC_DSITE_RESEED, 'p' },      { PCREC_DSITE_WINDOW_RESEED, 'p' },
+                    { PCREC_DSITE_PINNED, 'p' },      { PCREC_DSITE_LANDING, 'p' },
+                    { PCREC_DSITE_SCAN_HEAD, 'p' },   { PCREC_DSITE_REV_END, 'r' },
+                    { PCREC_DSITE_COVER_ENTRY, 'p' }, { PCREC_DSITE_COVER_ACCEPT, 'd' },
+                };
+                _Static_assert(sizeof want / sizeof want[0] == PCREC_DSITE_N,
+                               "one expectation per declared decline site");
+                for (size_t w = 0; w < sizeof want / sizeof want[0]; w++) {
+                    const bool exp = want[w].fact == 'p' ? cons
+                                   : want[w].fact == 'r' ? upc : dist;
+                    if (pcrec_dfa_site_declines(fm[i], want[w].s) != exp) {
+                        fprintf(stderr, "FAIL: %s: decline site %s reads the "
+                                "wrong fact (machine %d)\n", k->pat,
+                                pcrec_dfa_site_name(want[w].s), i);
+                        ok = false;
+                    }
+                }
+                /* the dead-start column reader: a dead cell in ANY row */
+                bool dead = false;
+                const int nr = fnn[i]->prime ? fnn[i]->prime->nrows : 1;
+                for (int r = 0; r < nr; r++)
+                    for (int u = 0; u < fm[i]->natoms; u++)
+                        dead |= pcrec_dfa_seed_of(cx, fm[i], r, u) < 0;
+                ok &= pcrec_dfa_seedcol_has_dead(fm[i]) == (dead && cons);
+            }
+            /* [CHECKERS] U2e ACCEPT-UNIFORM: a state's accept is uniform iff
+             * every view's accept, adist and edge equal view 0's (the three
+             * members stated by hand); `dist_only` counts the states whose
+             * accept bits agree and whose distance does not, the states a
+             * compare of `accept` alone would misread */
+            for (int st = 0; st < fm[i]->n; st++) {
+                const DState *ds = &fm[i]->st[st];
+                bool uni = true, acc_same = true;
+                for (int u = 1; u < fm[i]->natoms; u++) {
+                    acc_same &= ds->up[u].accept == ds->up[0].accept;
+                    uni &= ds->up[u].accept == ds->up[0].accept &&
+                           ds->up[u].adist == ds->up[0].adist &&
+                           ds->up[u].edge == ds->up[0].edge;
+                }
+                dist_only += acc_same && !uni;
+                ok &= pcrec_dstate_accept_uniform(fm[i], ds) == uni;
+            }
             /* [CHECKERS] U2d the phase and the switch exist only on the
              * reverse machine of a build with an upcoming checker; a twin is
              * a RESOLVE state, a RESOLVE state has no switch */
@@ -1277,6 +1327,7 @@ int main(int argc, char **argv)
         o.features = "all";
         count_row(&counts[i], &o);
     }
+    printf("INFO: accept-uniform: %d states agree in accept and differ in distance or edge\n", dist_only);
     printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
            pass_n, fail_n, skip_n, note_n);
     return fail_n ? 1 : 0;

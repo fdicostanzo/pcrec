@@ -511,7 +511,7 @@ static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
     if (!ps.first) return ENGM_DFA | ENGM_VM;
     *why_pos = ps.first->reg_at;
     *why = PRODUCT_UNEMITTED_WHY;
-    return ENGM_VM;
+    return ENGM_VM;   /* the DFA route, declined until U2e-2 */
 }
 
 static const EngineAnalysis analyses[] = {
