@@ -28,6 +28,7 @@ SAB_DOC_FIGURE="HAND-MEASURED by lane r4h (plant applied, tree rebuilt): tests/b
 SAB_REACH='"$PCREC" -p rx -o - --pattern ".*"'
 SAB_REACH_EXPECT='while ((scan_position < subject_length) && (rx_forward_scan0[subject[scan_position]])) {'
 SAB_COUNT=1
-SAB_BEFORE='        .set = set, .reverse = f->dir->reverse, .more = f->dir->scan_more,'
+SAB_BEFORE='        .set = set, .reverse = f->dir->reverse, .more = f->scan_more,'
 SAB_AFTER='        .set = set, .reverse = f->dir->reverse,
-        .more = span < 0 ? "1" : f->dir->scan_more,   /* SABOTAGE S615 */'
+        .more = span < 0 ? "1" : f->scan_more,   /* SABOTAGE S615 */'
+# re-anchored by u2e2b1 (U2e-2 R9, 2026-12-04): readers read the form's bound strings
