@@ -164,6 +164,40 @@ else bad "(4) --harness=span-head=8 renders no '_j = 8; for (' loop on $SHPAT: t
     && ok "(4) --harness=span-head=4095 is accepted and forwards a head past this width's reach (== head 4094, != head 8)" \
     || bad "(4) --harness=span-head=4095 is refused or forwards the wrong head: $(head -1 "$W/sh.err.4095")"
 
+# ---- (5) K172: a harness lever reaches a `.rxt` compile as it reaches `--pattern`'s ----------------
+# The `.rxt` path passed the emit input (the lever's only carrier) only when ONE lever was named by hand, so
+# the others compiled silently WITHOUT the lever. Each row: a lever and a pattern it moves on `--pattern`
+# (control: lever-on != lever-off there), then the same pattern in a `.rxt` block must move too, to the same
+# bytes as `--pattern`'s modulo the target's name (-o in per-case dirs so the #include line agrees).
+# Levers with no known byte-moving pattern (no-compound, kit-proof, span-head, measures) are NOT proven here:
+# kit-proof changes no byte by design; the rest await a witness pattern (K172 report).
+mkdir -p "$W/k172/a" "$W/k172/b" "$W/k172/c" "$W/k172/d"
+k172row() { # LEVER PATTERN
+    local L="$1" P="$2" f="--features all"
+    printf 'target rx = t\npattern %s\nname t\n' "$P" > "$W/k172/t.rxt"
+    pcrec_run "$HARNESS" "--harness=$L" $f -p rx -o "$W/k172/a/x.c" --pattern "$P" 2>/dev/null
+    pcrec_run "$HARNESS" $f -p rx -o "$W/k172/b/x.c" --pattern "$P" 2>/dev/null
+    pcrec_run "$HARNESS" "--harness=$L" $f -o "$W/k172/c/x.c" "$W/k172/t.rxt" 2>"$W/k172/c.err"
+    pcrec_run "$HARNESS" $f -o "$W/k172/d/x.c" "$W/k172/t.rxt" 2>/dev/null
+    if [ ! -s "$W/k172/a/x.c" ] || cmp -s "$W/k172/a/x.c" "$W/k172/b/x.c"; then
+        bad "(5) K172 control: --harness=$L does not move '$P' on --pattern: the row measures nothing"
+    elif [ -s "$W/k172/c.err" ] && grep -q . "$W/k172/c.err" && [ ! -s "$W/k172/c/x.c" ]; then
+        ok "(5) K172 --harness=$L on a .rxt compile is REFUSED loudly: $(head -1 "$W/k172/c.err")"
+    elif [ -s "$W/k172/c/x.c" ] && ! cmp -s "$W/k172/c/x.c" "$W/k172/d/x.c"; then
+        ok "(5) K172 --harness=$L on a .rxt compile moves the artifact as --pattern's does"
+    else
+        bad "(5) K172 --harness=$L is silently DROPPED by the .rxt compile of '$P' (artifact == lever-off's)"
+    fi
+}
+k172row arm-reach 'foo.*bar'
+k172row no-min-width 'foo.*bar'
+k172row mfind 'foo.*bar'
+k172row product '(?<=ab)x'
+k172row run-tie-left 'a.*zqxzqx'
+k172row restore=empty 'a(?:)*bc'
+k172row restore=zero 'a(?=b)bcd'
+k172row restore=rep '(?:abc){3}d'
+
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

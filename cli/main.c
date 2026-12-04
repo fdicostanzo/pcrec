@@ -629,6 +629,16 @@ static int write_file(const char *path, const char *text)
  * than being inferred from `opt.prefix` for exactly that reason — `-p` sets
  * a field inside `opt`, so the span cannot see it, and this is how it is
  * brought back under the same guard. */
+#ifdef PCREC_HARNESS
+/* K172: ONE gate over the WHOLE lever record (it is zeroed at start, so a
+ * member added to PcrecHarnessOptions joins by existing): any set member
+ * makes a `.rxt` compile carry the emit input, as `--pattern`'s does. */
+static int harness_any(const PcrecHarnessOptions *h)
+{
+    static const PcrecHarnessOptions zero;
+    return memcmp(h, &zero, sizeof zero) != 0;
+}
+#endif
 typedef struct {
     pcrec_options opt;
 
@@ -2502,7 +2512,7 @@ static int compile_sources(const CliState *cli)
             crc = pcrec_compile_defs(ot->t->pattern, &topt, ot->t->defs,
                                      (ndecl || nh || topt.allow_code
 #ifdef PCREC_HARNESS
-                                      || cli->harness.walk_arms
+                                      || harness_any(&cli->harness)
 #endif
                                       ) ? &tin : NULL,
                                      &out, &cerr);

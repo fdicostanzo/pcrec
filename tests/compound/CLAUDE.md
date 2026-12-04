@@ -120,7 +120,7 @@ the split client's `.rxt` corpus (G1) arrives with B4.
     surface (docs/guide, README*, examples/, lib/; docs/spec only on a
     `harness-only` line); tests/, scripts/, src/, cli/ out of scope, no
     allowlist; each check against a planted input that must fail it.
-  - **run_shell_checks.sh** — the call-site rows (a DFA part's calls get rows
+  - **run_shell_checks.sh** — (5) K172: each harness lever reaches a `.rxt` compile as `--pattern`'s (8 byte-moving rows; S3974, S3975); the call-site rows (a DFA part's calls get rows
     1, 2, 8 only), the namespace table's two rows, and `drop-compound` under
     a cap between the compiler's own plain and compound sizes; (4) the
     span-head lever's strict value parse (R-45 G10, moved from the CLI
