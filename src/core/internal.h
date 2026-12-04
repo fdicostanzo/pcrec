@@ -3416,6 +3416,14 @@ typedef struct {
     /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): what a
      * DECLINE reader asks of the machine, derived once by the build. */
     PcrecDfaFacts facts;
+    /* [CHECKERS] r162 CHECKS-2 A TEST-ONLY LEVER: set by `pcrec_build_dfa`
+     * on a checker-product build when the environment names
+     * PCREC_DFA_HASH_COLLIDE, it makes every state hash to slot 0, so every
+     * intern lookup probes every state and the KEY COMPARE alone keeps
+     * states apart (the phase in the key: an ADMIT and a RESOLVE state of
+     * equal content). product_check's `collide` pass is its one reader;
+     * quadratic intern, never set on a default build. */
+    bool     hash_collide;
     int     *tab;      /* hash table (heap) */
     size_t   tabcap;
 } Dfa;
@@ -4632,6 +4640,13 @@ struct Ctx {
      * bounded — see PCREC_MAX_SUBSET_ELEMS in limits.h for the growth law and
      * the number. Charged in src/ir/dfa.c's intern(). */
     long long            subset_elems;
+    /* [CHECKERS] r162 (u2c3fix follow-up) THE CHECKER-READ COUNT: every
+     * tuple-slot examination a closure's checker read makes (src/ir/dfa.c
+     * `slot_live`, the one place a slot is examined), summed over the
+     * compile. An instrument, read by tests/core/product_check.c's READ
+     * RATIO row (a deterministic operation count in place of a CPU ratio);
+     * gates nothing. A read that bypassed `slot_live` would not count. */
+    long long            chk_reads;
     /* [OPT-RETRY-REUSE] The compile's machine memo (src/opt/dfamemo.c),
      * owned by `compile_driver` and lent to every attempt; NULL = none, and
      * `pcrec_build_min_dfa` then builds exactly as the two calls it wraps. */

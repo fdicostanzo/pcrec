@@ -1,5 +1,10 @@
 # S3866 -- [CHECKERS] U2d (lane u2d, 2026-12-03): the RESOLVE twin keeps every entry, not the tentatives only (rev 1's form): answer-identical and larger, caught by the exact reverse count pins
 #
+# Its net IS the exact pin (keep-all is answer-identical and phase-consistent, so no
+# structural clause can see it, r162 CHECKS-5): the pin moves with ANY change of the
+# RESOLVE form (§3.11's counter-range PLAN row, a dead-state convention), and a re-pin
+# there must re-drill this row.
+#
 # Witness: tests/core/product_check.c (vs libpcre2; count rows read the build trace).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3866

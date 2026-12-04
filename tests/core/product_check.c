@@ -61,8 +61,8 @@
  * The search, match-here and retry machines carry the SCAN-EDGE pass
  * (r161 CHECKS-1), simulated as the emitter takes an edge (fwd_end_from).
  * Then the COUNT rows (CK_COUNT): build charges inside a window, and
- * refusals AT the priming row (read from the build trace); the CPU ratio
- * rows (cpus[]); the priming-decline row (CK_PRIMEDECLINE); U2d's REVERSE
+ * refusals AT the priming row (read from the build trace); the READ ratio
+ * rows (reads[], an operation count); the priming-decline row (CK_PRIMEDECLINE); U2d's REVERSE
  * rows pin the reverse build's interned / RESOLVE / minimized counts
  * exactly and its refusal AT the reverse build.
  *
@@ -89,7 +89,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <sys/resource.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -246,6 +245,10 @@ static const Case cases[] = {
      * exhaustive to length 6 and reaches `foobar`, the subject the primed
      * search column moves on; the merge with r161's behavioural `primed`) */
     { "(?<=ba)c|ba[cd]",                            "abcd", CK_PRODUCT },
+    /* r162 CHECKS-1 one witness red under BOTH partition plants (S3864,
+     * S3865) whichever representative a block keeps: two merge pairs in
+     * opposite interning orders (`bad`@1 and `xye`@1) */
+    { "(?<=ba)d|ba[cd]|(?<=xy)e|xy[ef]",            "abcdxyef", CK_PRODUCT },
     { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
     { "(?<!foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
@@ -352,8 +355,10 @@ static const CountCase counts[] = {
      * cells, the priming table's 3 rows and the projected tuples). The
      * dense unprojected base charged 533,507: the projection splits the
      * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
-     * a dense walk table would add ~K x 5K cells (1.3M) */
-    { "(?:ab(?<=ab)){512}", NULL, 700000, 900000, false, 0, 0, 0 },
+     * a dense walk table would add ~K x 5K cells (1.3M). r162 COMPLEXITY-1
+     * re-pin: 798,215 -> 1,590,794 (each state's entries charged once per
+     * byte class stepped, 3 classes); window ~+-7% */
+    { "(?:ab(?<=ab)){512}", NULL, 1480000, 1700000, false, 0, 0, 0 },
     /* r161 COMPLEXITY-3 the projection walk table's WORK pin: K = 1000
      * zero-width lookbehinds in one epsilon chain, so each checker's walk
      * re-crosses the whole chain (K^2 visits) while it records few cells;
@@ -366,22 +371,26 @@ static const CountCase counts[] = {
      * through the one decline exit. A window on the build's charge.
      * r161 COMPLEXITY-1(a)/-3 re-pin: 408,509 -> 474,073 (each priming row's
      * root closure now charged at the column, ~2 cells x 31,280 rows; the
-     * walk table charged by its work); window ~+-7% */
-    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 440000, 510000, false, 0, 0, 0 },
+     * walk table charged by its work); window ~+-7%. r162 COMPLEXITY-1
+     * re-pin: 474,073 -> 801,773 (per-class stepping charged) */
+    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 745000, 860000, false, 0, 0, 0 },
     { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", ">32000 states", -1, -1, false, 0, 0, 0 },
     /* ... and at its CELLS column (rows x classes to PCREC_MAX_TABLE_ENTRIES):
      * a 36-pair checker makes 73 priming classes, so the rows bind at
      * 2,000,000 / 73 = 27,397 before the row cap; n = 26 builds 25,740
      * rows, n = 27 refuses at the priming row. r161 re-pin (as above):
-     * 289,036 -> 317,453; window ~+-8% */
-    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 290000, 345000, false, 0, 0, 0 },
+     * 289,036 -> 317,453; r162 COMPLEXITY-1 (per-class stepping charged,
+     * 73+ classes): -> 2,390,215; window ~+-7% */
+    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 2220000, 2560000, false, 0, 0, 0 },
     { "(?<=[^a]{27})a|(?<=[^b]{27})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", ">27397 states", -1, -1, false, 0, 0, 0 },
     /* [CHECKERS] U2d §3.11's RESOLVE row, the two-sided count pin at n = 64
      * (the model, gfmin.py M2-3: ADMIT 67 + RESOLVE 2,147, minimized joint
      * 2,214; this build has one state fewer in each phase, its dead-state
      * convention): RESOLVE is C(n+2,2) + O(1), and minimization keeps it
-     * (the range of pending tentatives is information the answer needs) */
-    { "(?<=ab{64})b*", NULL, 90000, 120000, true, 2212, 2146, 2212 },
+     * (the range of pending tentatives is information the answer needs).
+     * Charge window: r162 COMPLEXITY-1 re-pin 103,105 -> 253,456 (per-class
+     * stepping charged); ~+-7% */
+    { "(?<=ab{64})b*", NULL, 235000, 272000, true, 2212, 2146, 2212 },
     /* ... the builds-within twin AT the reverse state cap's binding point
      * (ADMIT + RESOLVE together, before minimization: n = 250 builds
      * 31,879, n = 251 refuses; the model's 31,881 / 32,134, r133), so a
@@ -390,23 +399,34 @@ static const CountCase counts[] = {
      * the decline itself at n = 260 (0.3 s CPU measured, lane u2d) */
     { "(?<=ab{250})b*", NULL, -1, -1, true, 31879, 31627, 31879 },
     { "(?<=ab{260})b*", ">32000 states", -1, -1, true, 0, 0, 0 },
+    /* [CHECKERS] r162 COMPLEXITY-1 the k-ALTERNATED same-reach family
+     * (§3.11's RESOLVE row, k term): k = 16 lookbehinds of reach 201, each
+     * RESOLVE state carrying k tentatives. With the per-class stepping
+     * charged it refuses AT the reverse build on the element budget (0.9 s
+     * CPU measured, the whole case); uncharged it BUILT (20,504 states,
+     * 44,775,734 charged, 4.9 s), its work ~3x what the budget saw */
+    { "(?<=ab{200})b*|(?<=cb{200})b*|(?<=db{200})b*|(?<=eb{200})b*|(?<=fb{200})b*|(?<=gb{200})b*|(?<=hb{200})b*|(?<=ib{200})b*|(?<=jb{200})b*|(?<=kb{200})b*|(?<=lb{200})b*|(?<=mb{200})b*|(?<=nb{200})b*|(?<=ob{200})b*|(?<=pb{200})b*|(?<=qb{200})b*", "state-set elements", -1, -1, true, 0, 0, 0 },
 };
 enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
 
-/* [CHECKERS] r161 COMPLEXITY-2 the CPU RATIO pins: the forward search
- * build's CPU at size K and 2K (the least of CPU_TRIES runs each), their
+/* [CHECKERS] r161 COMPLEXITY-2 the READ RATIO pins (r162 follow-up: an
+ * OPERATION COUNT in place of r161's CPU ratio, which a loaded box turns
+ * red): the forward search build's checker-slot examinations
+ * (`Ctx.chk_reads`, src/ir/dfa.c `slot_live`) at size K and 2K, their
  * ratio at most `max`. A charge pin cannot see a READ cost (the sparse
  * `gchk` read was a linear scan: the charge doubled x3.9, the CPU x6.4,
- * K^3). The family's charge is K^2 (x4 per doubling); `max` sits between
- * that and K^3's x8. Measured (dev box, nice 19, least of 3): x4.76-4.85
- * fixed; x7.24 with the linear read planted (S3904); 6.0 is the midpoint,
- * ~25% from each, a margin for the box, not a tuned figure. */
-#define CPU_RATIO_MAX 6.0
-typedef struct { const char *pat, *pat2; double max; } CpuCase;
-static const CpuCase cpus[] = {
-    { "(?:ab(?<=ab)){1024}", "(?:ab(?<=ab)){2048}", CPU_RATIO_MAX },
+ * K^3). The family's work is K^2 (x4 per doubling); `max` sits between that
+ * and K^3's x8. Deterministic: the count is a function of the pattern.
+ * Measured: x4.00 fixed (1,047,554 -> 4,192,258), x8.00 with the linear
+ * read planted (S3904: 357,915,648 -> 2,863,314,944); 6.0 is between them,
+ * and no load moves either. The CPU figures are the report's
+ * (docs/dev/lanes/u2dfix_report.md), never an assertion here. */
+#define READ_RATIO_MAX 6.0
+typedef struct { const char *pat, *pat2; double max; } ReadCase;
+static const ReadCase reads[] = {
+    { "(?:ab(?<=ab)){1024}", "(?:ab(?<=ab)){2048}", READ_RATIO_MAX },
 };
-enum { NCPUS = (int)(sizeof cpus / sizeof cpus[0]), CPU_TRIES = 3 };
+enum { NREADS = (int)(sizeof reads / sizeof reads[0]) };
 
 /* ---- the test row and the hook ------------------------------------------ */
 
@@ -1035,6 +1055,34 @@ static void run_case(Ctx *cx, Ast *root)
                     snprintf(why, sizeof why, "%s: state %d phase %s twin %d",
                              fname[f], st, res ? "RESOLVE" : "ADMIT", w);
                 ok &= p_ok;
+                /* r162 SIMULATE-1/CHECKS-5 the phase is CLOSED under the
+                 * byte transitions: a RESOLVE state steps (under the
+                 * RESOLVE Mach) to RESOLVE states, an ADMIT state to ADMIT
+                 * ones; only the switch crosses (dead is -1, no state) */
+                for (int c = 0; c < x->ncls; c++) {
+                    const int to = x->st[st].tr[c];
+                    if (to < 0 || (pcrec_dfa_phase(x, to) == PCREC_PHASE_RESOLVE) == res)
+                        continue;
+                    if (ok)
+                        snprintf(why, sizeof why, "%s: phase crosses on a byte: "
+                                 "state %d (%s) class %d -> %d", fname[f], st,
+                                 res ? "RESOLVE" : "ADMIT", c, to);
+                    ok = false;
+                }
+            }
+            /* ... and every START state (`s0`, each start-index row) is ADMIT */
+            for (int r = 0; r < (x->nprime ? x->nprime : 1); r++)
+                for (int u = 0; u < x->natoms; u++) {
+                    const int s = pcrec_dfa_seed_of(cx, x, r, u);
+                    if (s >= 0 && pcrec_dfa_phase(x, s) == PCREC_PHASE_RESOLVE) {
+                        if (ok) snprintf(why, sizeof why, "%s: start row %d atom %d "
+                                         "is a RESOLVE state", fname[f], r, u);
+                        ok = false;
+                    }
+                }
+            if (x->s0 >= 0 && pcrec_dfa_phase(x, x->s0) == PCREC_PHASE_RESOLVE) {
+                if (ok) snprintf(why, sizeof why, "%s: s0 is a RESOLVE state", fname[f]);
+                ok = false;
             }
         }
         if (ok) {
@@ -1067,17 +1115,9 @@ static void run_case(Ctx *cx, Ast *root)
 /* [CHECKERS] U2c-3 a count row's (CK_COUNT) build charge and priming rows */
 static long long count_charged;
 static int count_rows;
-static double count_cpu;   /* the search build's CPU seconds */
+static long long count_reads;   /* the build's checker-slot examinations */
 /* [CHECKERS] U2d the count row being run (its `rev` picks the machine) */
 static const CountCase *count_cur;
-
-/* This process's CPU seconds. */
-static double cpu_now(void)
-{
-    struct timespec ts;
-    clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts);
-    return (double)ts.tv_sec + (double)ts.tv_nsec * 1e-9;
-}
 
 /* Builds the forward search of a count row (CK_COUNT): the wrapped product
  * NFA through the search row, the charge read around it. */
@@ -1086,7 +1126,7 @@ static void run_count(Ctx *cx, Ast *root)
     SaveList sl;
     point_looks(root, &sl, cur->pat);
     const long long before = cx->subset_elems;
-    const double t0 = cpu_now();
+    const long long r0 = cx->chk_reads;
     if (count_cur && count_cur->rev) {   /* [CHECKERS] U2d the reverse machine alone */
         pcrec_build_nfa(cx, root, &B.rn, true, false, &pcrec_nfa_lower_product);
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &B.rn, &B.rd, B.rn.start);
@@ -1095,7 +1135,7 @@ static void run_count(Ctx *cx, Ast *root)
         pcrec_nfa_wrap_unanchored(cx, &B.fn);
         pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
     }
-    count_cpu = cpu_now() - t0;
+    count_reads = cx->chk_reads - r0;
     count_charged = cx->subset_elems - before;
     count_rows = B.fn.prime ? B.fn.prime->nrows : 1;
     restore_looks(&sl);
@@ -1320,42 +1360,37 @@ static void count_row(const CountCase *ci, const pcrec_options *o)
     }
 }
 
-/* The least CPU seconds of CPU_TRIES forward search builds of `pat`
- * (run_count's), or -1 when one does not build. */
-static double cpu_of(const char *pat, const pcrec_options *o)
+/* The checker-slot examinations of the forward search build of `pat`
+ * (run_count's), or -1 when it does not build. */
+static long long reads_of(const char *pat, const pcrec_options *o)
 {
     static Case kc;
-    double best = -1;
-    for (int i = 0; i < CPU_TRIES; i++) {
-        kc = (Case){ pat, "", CK_COUNT };
-        count_cur = NULL;   /* the forward search */
-        pcrec_output out;
-        pcrec_error err;
-        memset(&out, 0, sizeof out);
-        cur = &kc;
-        hook_ran = false;
-        int rc = pcrec_compile_driver(pat, o, &out, &err, NULL, NULL,
-                                      hook, NULL, NULL, NULL);
-        builds_free();
-        if (rc == 0) pcrec_output_free(&out);
-        if (rc != 0 || !hook_ran) return -1;
-        if (best < 0 || count_cpu < best) best = count_cpu;
-    }
-    return best;
+    kc = (Case){ pat, "", CK_COUNT };
+    count_cur = NULL;   /* the forward search */
+    pcrec_output out;
+    pcrec_error err;
+    memset(&out, 0, sizeof out);
+    cur = &kc;
+    hook_ran = false;
+    int rc = pcrec_compile_driver(pat, o, &out, &err, NULL, NULL,
+                                  hook, NULL, NULL, NULL);
+    builds_free();
+    if (rc == 0) pcrec_output_free(&out);
+    return rc != 0 || !hook_ran ? -1 : count_reads;
 }
 
-/* Runs CPU ratio row `ci` (cpus[] above): PASS iff both sizes build and
- * the 2K build's CPU is at most `max` times the K build's. */
-static void cpu_row(const CpuCase *ci, const pcrec_options *o)
+/* Runs read ratio row `ci` (reads[] above): PASS iff both sizes build and
+ * the 2K build's checker reads are at most `max` times the K build's. */
+static void read_row(const ReadCase *ci, const pcrec_options *o)
 {
-    const double a = cpu_of(ci->pat, o), b = cpu_of(ci->pat2, o);
-    if (a > 0 && b > 0 && b <= ci->max * a) {
-        printf("PASS: %-46.46s cpu: x%.2f per doubling (%.3f s -> %.3f s), at most x%.1f\n",
-               ci->pat, b / a, a, b, ci->max);
+    const long long a = reads_of(ci->pat, o), b = reads_of(ci->pat2, o);
+    if (a > 0 && b > 0 && (double)b <= ci->max * (double)a) {
+        printf("PASS: %-46.46s reads: x%.2f per doubling (%lld -> %lld), at most x%.1f\n",
+               ci->pat, (double)b / (double)a, a, b, ci->max);
         pass_n++;
     } else {
-        fprintf(stderr, "FAIL: %.46s: cpu row: %.3f s -> %.3f s (x%.2f), at most x%.1f\n",
-                ci->pat, a, b, a > 0 ? b / a : 0.0, ci->max);
+        fprintf(stderr, "FAIL: %.46s: read row: %lld -> %lld (x%.2f), at most x%.1f\n",
+                ci->pat, a, b, a > 0 ? (double)b / (double)a : 0.0, ci->max);
         fail_n++;
     }
 }
@@ -1443,6 +1478,12 @@ int main(int argc, char **argv)
     /* [CHECKERS] U2d `product_check counts`: the COUNT rows alone (the
      * lane's n/2n/4n and decline-time measurements) */
     const bool only_counts = argc == 2 && strcmp(argv[1], "counts") == 0;
+    /* r162 CHECKS-2 `product_check collide`: the answer cases again with
+     * every product state hashed to one slot (src/ir/dfa.c's test-only
+     * `Dfa.hash_collide`), so only intern's KEY COMPARE keeps an ADMIT and
+     * a RESOLVE state of equal content apart: the phase compare's net */
+    const bool only_collide = argc == 2 && strcmp(argv[1], "collide") == 0;
+    if (only_collide) setenv("PCREC_DFA_HASH_COLLIDE", "1", 1);
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"
@@ -1459,6 +1500,7 @@ int main(int argc, char **argv)
         o.features = "all";
         if (only_opt && ci->kind != CK_OPTDECLINE) continue;
         if (only_counts) break;
+        if (only_collide && ci->kind != CK_PRODUCT && ci->kind != CK_PLAIN) continue;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
         if (ci->kind == CK_OPTDECLINE) { optdecline_row(ci, &o); continue; }
         if (ci->kind == CK_PRIMEDECLINE) { primedecline_row(ci, &o); continue; }
@@ -1476,19 +1518,19 @@ int main(int argc, char **argv)
         pcrec_output_free(&out);
         if (!hook_ran) { fprintf(stderr, "FAIL: %s: hook not run\n", ci->pat); fail_n++; }
     }
-    for (int i = 0; !one.pat && !only_opt && i < NCOUNTS; i++) {
+    for (int i = 0; !one.pat && !only_opt && !only_collide && i < NCOUNTS; i++) {
         pcrec_options o;
         pcrec_default_options(&o);
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
         count_row(&counts[i], &o);
     }
-    for (int i = 0; !one.pat && !only_opt && i < NCPUS; i++) {
+    for (int i = 0; !one.pat && !only_opt && !only_collide && i < NREADS; i++) {
         pcrec_options o;
         pcrec_default_options(&o);
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
-        cpu_row(&cpus[i], &o);
+        read_row(&reads[i], &o);
     }
     printf("product_check: %d passed, %d failed, %d skipped, %d notes\n",
            pass_n, fail_n, skip_n, note_n);

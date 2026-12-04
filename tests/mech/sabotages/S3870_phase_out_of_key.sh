@@ -1,4 +1,4 @@
-# S3870 -- [CHECKERS] U2d (lane u2d, 2026-12-03): the phase is dropped from the state key (hash and compare): an ADMIT state merges with an equal-content RESOLVE state; caught by the exact counts and the phase/twin facts
+# S3870 -- [CHECKERS] U2d (lane u2d, 2026-12-03): the phase is dropped from the state key (hash and compare): an ADMIT state merges with an equal-content RESOLVE state; caught by the exact counts and the phase/twin facts (r162: the phase-closure clause among them). The COMPARE edit alone is S3934 (r162 CHECKS-2; its net is the collide pass); the hash edit alone is answer- and size-identical (not a defect: the compare keeps the phases apart)
 #
 # Witness: tests/core/product_check.c (vs libpcre2; count rows read the build trace).
 # Read the current figure from a run:

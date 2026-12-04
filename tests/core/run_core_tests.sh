@@ -175,8 +175,21 @@ fi
 # machine, so reverse@from and find-all are NOTEs). `(?<!foo)bar`'s
 # alphabet is `fobar` (exhaustive to length 6, reaching `foobar`, where
 # r161's behavioural `primed` reads the column move).
-PRODUCT_CHECK_PASS=690
+# [CHECKERS] r162 fixes (lane u2dfix): 690/65 -> 704/65: +13 PASS from the
+# CHECKS-1 witness `(?<=ba)d|ba[cd]|(?<=xy)e|xy[ef]` (red under both
+# partition plants), +1 the k-alternated family's refusal row
+# (COMPLEXITY-1); r161's CPU ratio row became the READ ratio row (an
+# operation count, same one line). The phase-closure clause (SIMULATE-1/
+# CHECKS-5) changed what the facts lines check, not their number.
+PRODUCT_CHECK_PASS=704
 PRODUCT_CHECK_NOTE=65
+# r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
+# again with every product state hashed to one slot (src/ir/dfa.c's
+# test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
+# and RESOLVE states apart: the phase compare's only net (S3934). Its own
+# pins (no count, decline or read rows: 704 - 15 = 689 PASS).
+PRODUCT_CHECK_COLLIDE_PASS=689
+PRODUCT_CHECK_COLLIDE_NOTE=65
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
@@ -216,6 +229,20 @@ elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -eq "$PRODUCT_CHECK_
     ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes, $PRODUCT_CHECK_INC inconclusive (all pinned)"
 else
     bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), inconclusive pinned $PRODUCT_CHECK_INC, $(grep -c '^FAIL' "$OUTX") failed — see above"
+fi
+if [ "$binx_rc" -ne 77 ]; then
+    OUTC="$WORKDIR/product_check_collide.out"
+    (
+        if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
+        exec "$BINX" collide
+    ) 2>&1 | tee "$OUTC"
+    binc_rc="${PIPESTATUS[0]}"
+    if [ "$binc_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_PASS" ] &&
+       [ "$(grep -c '^NOTE' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_NOTE" ]; then
+        ok "product_check collide: $(grep -c '^PASS' "$OUTC") sub-checks green, $(grep -c '^NOTE' "$OUTC") notes (pinned)"
+    else
+        bad "product_check collide: rc $binc_rc, $(grep -c '^PASS' "$OUTC") passed (pinned $PRODUCT_CHECK_COLLIDE_PASS), $(grep -c '^NOTE' "$OUTC") notes (pinned $PRODUCT_CHECK_COLLIDE_NOTE), $(grep -c '^FAIL' "$OUTC") failed — see above"
+    fi
 fi
 
 # ---------------------------------------------------------------------------

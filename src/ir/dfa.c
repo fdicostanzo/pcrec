@@ -1441,12 +1441,21 @@ static void gchk_expand(Prod *pr, int g)
     }
 }
 
+/* Whether tuple slot `sl` holds a component of the tuple the current
+ * make_state expanded; counted in `Ctx.chk_reads` (the read-ratio pin's
+ * operation count: every slot examination goes through here). */
+static bool slot_live(const Prod *pr, int sl)
+{
+    pr->cx->chk_reads++;
+    return pr->cqstamp[sl] == pr->cqgen;
+}
+
 /* Checker `c`'s component (`c` consumed-side) of the tuple the current
  * make_state expanded (`gchk_expand`). */
 static int gchk_get(const Prod *pr, int c)
 {
     const int sl = pr->slot[c];
-    return pr->cqstamp[sl] == pr->cqgen ? pr->cq[sl] : pr->start_q[sl];
+    return slot_live(pr, sl) ? pr->cq[sl] : pr->start_q[sl];
 }
 
 /* Grows the pending tuple's buffer to `n` ints. */
@@ -2615,7 +2624,8 @@ static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
  * addressing, linear probing). */
 static void tab_insert(Dfa *d, int idx)
 {
-    uint32_t h = dhash(d->st[idx].up, d->natoms, d->st[idx].eolvar,
+    uint32_t h = d->hash_collide ? 0u
+               : dhash(d->st[idx].up, d->natoms, d->st[idx].eolvar,
                        d->st[idx].endvar, d->st[idx].gchk, d->st[idx].phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) i = (i + 1) & (d->tabcap - 1);
@@ -2680,7 +2690,8 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
                   int gchk, int phase)
 {
     if (d->tabcap == 0 || (size_t)d->n * 2 >= d->tabcap) tab_grow(cx, d);
-    uint32_t h = dhash(up, d->natoms, eolvar, endvar, gchk, phase);
+    uint32_t h = d->hash_collide ? 0u   /* r162 CHECKS-2's test lever */
+               : dhash(up, d->natoms, eolvar, endvar, gchk, phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) {
         DState *s = &d->st[d->tab[i]];
@@ -3039,10 +3050,19 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
  * entries: a product walk emits an `N_ACCEPT` thread only when an
  * obligation is pending, a certain accept leaving no entry), with the EDGE
  * ACCEPT read on them and the tuple projected against them; -1 (the dead
- * state, which IS the STOP) when no view keeps an entry. Exact: below
- * `search_from` a non-tentative thread could only reach `N_ACCEPT`, which
- * RESOLVE refuses (`rm->adm`), and no other thread of `si` can still
- * accept. Not a re-closure: an `N_ACCEPT` entry walks nowhere. The
+ * state, which IS the STOP) when no view keeps an entry. Exact BY THE
+ * PROJECTION (r162 CHECKS-4): only tentative `N_ACCEPT` entries are kept,
+ * so no thread that could start a NEW match below `search_from` survives
+ * the switch; every RESOLVE state descends from such a twin, its entries
+ * age (`dist > 0`) at the first step and read the carried rule, so
+ * `rm->adm` (NO_NEW) is never consulted for a dist-0 thread: it is the
+ * stated admission and a defence for any future keep-more twin, not what
+ * makes this exact. The EDGE ACCEPT read here (and its liveness term) has
+ * no reader yet (r162 CHECKS-3): the driver records at `search_from` on
+ * the ADMIT state and steps from the twin at once, so the twin's own view
+ * values only key it; its reader is U2e's emitted reverse loop if it
+ * records on the twin (checkers.md §3.9, EDGE-EMIT), and its witness lands
+ * with U2e. Not a re-closure: an `N_ACCEPT` entry walks nowhere. The
  * filtered views are built in the closure buffers of the BASE position
  * view (`sc->vb[u]`), free between closures, grown (charged first) when a
  * source view is longer. Reads `d->st[si]` before interning, which may move
@@ -3387,6 +3407,9 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* [CHECKERS] U2b the product's tables (NULL on a checker-free build),
      * the build's kind, its payload columns and its growable pre-set. */
     sc.pr = prod_open(cx, nfa, d);
+    /* r162 CHECKS-2 the test-only collide lever (Dfa.hash_collide), read on
+     * a checker product only, before the first intern of this build */
+    d->hash_collide = sc.pr != NULL && getenv("PCREC_DFA_HASH_COLLIDE") != NULL;
     const BuildKind *bk = PCREC_FIRST_ROW(build_kinds, r, r->applies(sc.pr));
     sc.tmemo.ar = sc.temit.ar = &cx->arena;
     sc.tmemo.cx = sc.temit.cx = cx;
@@ -3533,11 +3556,20 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     }
 
     /* worklist: any state (including EOL variants) with an unfilled row */
+    /* r162 COMPLEXITY-1 a checker product charges its per-class stepping
+     * (below); a checker-free build does not: there it would move default
+     * declines and bytes, the plan row [STEP-CHARGE-ALL]'s question */
+    const bool step_charged = sc.pr != NULL;
     for (int si = 0; si < d->n; si++) {
         /* [CHECKERS] U2d an ADMIT state's switch, built once (its twin, or
          * STOP), before its row: a twin is a new state the loop reaches */
-        if (m.edge && d->st[si].phase == PCREC_PHASE_ADMIT)
-            d->st[si].twin = twin_of(cx, nfa, d, &rm, si, &sc) + 1;
+        if (m.edge && d->st[si].phase == PCREC_PHASE_ADMIT) {
+            /* through a temporary: `twin_of` interns, which may realloc
+             * `d->st`, and the store's `d->st` is unsequenced against the
+             * call (r162 SOUNDNESS-1) */
+            const int tw = twin_of(cx, nfa, d, &rm, si, &sc);
+            d->st[si].twin = tw + 1;
+        }
         const Mach *wm = d->st[si].phase == PCREC_PHASE_RESOLVE ? &rm : &m;
         for (int c = 0; c < d->ncls; c++) {
             if (d->st[si].tr[c] != -2) continue;
@@ -3563,6 +3595,15 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * pointer, which is what the pre-wave code's re-read at every
              * access was guarding against. The build kind's step, chosen
              * at entry (r155 COST-2: no per-transition product test). */
+            /* r162 COMPLEXITY-1 THE STEPPING WORK, charged: a state's
+             * entries are charged once at `intern` but stepped once per
+             * byte CLASS, so on a checker product (whose states carry a
+             * tentative per pending checker) the work was O(ncls x charged)
+             * and up to 256x what the budget saw; each step charges the
+             * source view's entries it walks (checkers.md §3.11) */
+            if (step_charged)
+                subset_charge(cx, d, d->st[si].up[cu].nlist > 0
+                                     ? d->st[si].up[cu].nlist : 1);
             int g;
             int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
