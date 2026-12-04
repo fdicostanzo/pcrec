@@ -53,8 +53,9 @@ tests/lookaround/product_prime.rxt|x*(?=ab)[ab]+|xxab|1|4
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
 WORK="$(mktemp -d -p "${TMPDIR:-/var/tmp}" product_emit.XXXXXX)" || exit 2
 trap 'rm -rf "$WORK"' EXIT
-fails=0 nfiles=0 nblocks=0 nmatch=0
+fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0
 bad() { echo "FAIL: product-emit: $*"; fails=$((fails + 1)); }
+ok()  { echo "PASS: product-emit: $*"; passes=$((passes + 1)); }
 
 # compile one pattern block under the levers into $WORK/art.c; 0 on success
 compile() {   # pattern features
@@ -71,7 +72,7 @@ while IFS='|' read -r file table; do
     fail=$(printf '%s\n' "$out" | sed -n 's/^cases failed: //p')
     cerr=$(printf '%s\n' "$out" | sed -n 's/^pattern-compile failures (distinct): //p')
     if [ "${pass:-0}" -gt 0 ] && [ "${fail:-1}" -eq 0 ] && [ "${cerr:-1}" -eq 0 ]; then
-        echo "PASS: product-emit: $file: $pass cases under the levers"
+        ok "$file: $pass cases under the levers"
     else
         bad "$file: passed ${pass:-?} failed ${fail:-?} compile failures ${cerr:-?} under the levers"
         printf '%s\n' "$out" | grep -E '^FAIL' | head -5
@@ -88,7 +89,7 @@ while IFS='|' read -r file table; do
              awk -F'\t' '/^#section/ { exit } !/^#/ && $1 == "pattern" { print $5 "\t" $7 }')
     nblocks=$((nblocks + blocks))
     if [ "$blocks" -gt 0 ] && [ "$reached" -eq "$blocks" ]; then
-        echo "PASS: product-emit: $file: $reached of $blocks blocks reach '$table' on RX_ENGINE \"dfa\""
+        ok "$file: $reached of $blocks blocks reach '$table' on RX_ENGINE \"dfa\""
     else
         bad "$file: $reached of $blocks blocks reach '$table'"
     fi
@@ -123,9 +124,11 @@ while IFS='|' read -r file pat subj pos want; do
     [ "$got" = "$want" ] || bad "_match '$pat' on \"$subj\" from $pos: got $got, libpcre2 $want"
 done <<< "$MATCHES"
 if [ "$nmatch" -gt 0 ] && [ "$fails" -eq "$mfails0" ]; then
-    echo "PASS: product-emit: _match: $nmatch cells answer libpcre2's"
+    ok "_match: $nmatch cells answer libpcre2's"
 fi
 
 if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ]; then bad "an empty population ($nfiles files, $nblocks blocks)"; fi
-if [ "$fails" -gt 0 ]; then echo "product-emit: $fails failure(s)"; exit 1; fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, all green"
+echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells"
+echo "checks passed: $passes"
+echo "checks failed: $fails"
+[ "$fails" -eq 0 ]

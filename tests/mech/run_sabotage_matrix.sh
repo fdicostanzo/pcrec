@@ -270,6 +270,12 @@
 #   partlayout — added 2026-10-18 ([ENTRY-TABLE] E1); runs
 #     tests/partlayout/run_partlayout_tests.sh. Registered with the arm and
 #     before S1111-S1118, which name it.
+#   prodemit — added 2026-12-04 ([CHECKERS] U2e-2 (a), lane u2e2b2); runs
+#     tests/lookaround/run_product_emit.sh on the tree's build/pcrec-harness
+#     (each emitter commit's own .rxt file under the product levers, its
+#     REACH and its `_match` cells). Registered with the arm and before
+#     S4030-S4031, which name it. Its own arm: no corpus compile sets the
+#     levers, so an emitter defect behind them leaves every other arm green.
 #   lookaround — added 2026-08-23 ([M6.6.2] wave B+C, R33 C2-7); the design put
 #     it at wave F, and two of wave B+C's own rows (S131's atomicity flag and
 #     S122's cut) cannot be scored without its DISAGREEMENT assertion
@@ -3128,6 +3134,16 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
                 score_arm "$work/spechistory.log" "$f" "spechistory:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            prodemit)
+                # [CHECKERS] U2e-2 gate item 3a: tests/lookaround/run_product_emit.sh
+                # on the tree's harness binary (the levers are harness-only).
+                PCREC="$tree/build/pcrec-harness" CC="$CC" \
+                    bash "$tree/tests/lookaround/run_product_emit.sh" \
+                    > "$work/prodemit.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
+                score_arm "$work/prodemit.log" "$f" "prodemit:${f:-ERR}fail/${p:-?}pass"
                 ;;
             partlayout)
                 # [ENTRY-TABLE] E1 tests/partlayout/run_partlayout_tests.sh --

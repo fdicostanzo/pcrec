@@ -41,6 +41,8 @@ going down is the module landing.
 - `d27_l1/` — span_arms L1's D27 BLINDED witnesses (lane l1d27, 88; answers ride test-corpus) and their listing check in `make test-lookaround`; own CLAUDE.md.
 - `d27_l3/` — span_arms L3's D27 BLINDED witnesses (lane l3d27, 136; answers ride test-corpus) and their listing check (the same `d27_l1/check_listing.py`, given this directory) in `make test-lookaround`; own CLAUDE.md.
 - `d27_l2/` — span_arms L2's D27 BLINDED promise cells (lane l2d27, 536: listing + answers vs python `re`) and their own checker `l2_check.py`, run by `make test-lookaround`; own CLAUDE.md.
+- **product_prime.rxt** / **product_prime.gen.py** — [CHECKERS] U2e-2 (a) PRIME's own file (7 blocks, 62 cases, libpcre2 10.46-generated through tests/lib/p2gen.py, `mg` lines included): lookbehinds hosted as checker products whose forward start is PRIMED, plus one primed REVERSE column (`x*(?=ab)[ab]+`, REACH only). Runs by test-corpus (VM answers) and under the levers by run_product_emit.sh.
+- **run_product_emit.sh** — U2e-2 gate item 3a (`make test-lookaround`; mech arm `prodemit`): each emitter commit's own `.rxt` file under `--harness=product --harness=product-emit --engine=dfa` with build/pcrec-harness, every block's artifact read for the commit's table (REACH), and `_match` cells (no `.rxt` line reaches `_match`), libpcre2 ANCHORED-verified. At (f) the second lever goes.
 - `run_expansion_diff.sh`, `expand_corpus.py` — section "`run_expansion_diff.sh` + `expand_corpus.py` — THE SUBSTITUTION DRIVER (wave E2)" (history file)
 
 ## What this directory does NOT hold
