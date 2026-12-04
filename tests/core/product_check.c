@@ -143,7 +143,11 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               so the decline was the cap's (an absorbed allocation
  *               failure declines BELOW it: the K60 twin's signature, r159
  *               U-3, at any bound); below twice, so nothing ran on past the
- *               crossing charge (a doubling step; r159 U-4). IN-PROCESS
+ *               crossing charge (a doubling step; r159 U-4); and the
+ *               compile's arena holds no more after the build than the
+ *               checker machines built before its frame (r160 F-14: the
+ *               landing releases the declined build's arena, the frame's
+ *               `arena-top` row; OPT_ARENA_MAX_GROWTH). IN-PROCESS
  *               (r159 U-9 (b)), under an in-process allocation bound set
  *               for the row (optdecline_row), so the same binary runs under
  *               LSan and valgrind. */
@@ -251,8 +255,7 @@ static const Case cases[] = {
     { "(?:(?=a{1}b)|)(?:(?=a{2}b)|)(?:(?=a{3}b)|)(?:(?=a{4}b)|)(?:(?=a{5}b)|)"
       "(?:(?=a{6}b)|)(?:(?=a{7}b)|)(?:(?=a{8}b)|)(?:(?=a{9}b)|)(?:(?=a{10}b)|)"
       "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
-      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a",
-                                                    "ab",   CK_OPTDECLINE },
+      "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a", "ab", CK_OPTDECLINE },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -558,6 +561,26 @@ static void run_case(Ctx *cx, Ast *root)
  * compile's charge total after it. */
 static bool opt_overflowed;
 static long long opt_charged;
+static long long opt_arena_grew;   /* arena block bytes across the build */
+
+/* [CHECKERS] r160 F-14 THE ARENA-TOP PIN: the compile's arena may hold at
+ * most this much more after the declined build than before it. What stays
+ * is the checker machines `pcrec_build_min_dfa` builds BEFORE the decline
+ * frame is armed (measured: one 64 KiB block at k = 20 and k = 26); the
+ * declined build itself is released at the landing (the frame's `arena-top`
+ * row). Measured with that row's release deleted: +184,811,520 bytes
+ * (k = 20) and +236,482,560 (k = 26), three orders above this bound, which
+ * is 4 blocks of the arena's 64 KiB minimum (src/core/arena.c ABLOCK_MIN):
+ * a margin for the checker machines, not a tuned figure. */
+#define OPT_ARENA_MAX_GROWTH (4LL * 64 * 1024)
+
+/* The bytes the compile's arena holds in blocks. */
+static long long arena_held(const Arena *a)
+{
+    long long n = 0;
+    for (const ABlock *b = a->head; b; b = b->next) n += (long long)b->cap;
+    return n;
+}
 
 static void run_optdecline(Ctx *cx, Ast *root)
 {
@@ -566,7 +589,9 @@ static void run_optdecline(Ctx *cx, Ast *root)
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
     pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
     pcrec_nfa_wrap_unanchored(cx, &B.fn);
+    long long held = arena_held(&cx->arena);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
+    opt_arena_grew = arena_held(&cx->arena) - held;
     opt_overflowed = B.ad.overflowed;
     opt_charged = cx->subset_elems;
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
@@ -673,20 +698,23 @@ static void optdecline_row(const Case *ci, const pcrec_options *o)
     hook_ran = false;
     opt_overflowed = false;
     opt_charged = 0;
+    opt_arena_grew = -1;
     int rc = pcrec_compile_driver(ci->pat, o, &out, &err, NULL, NULL,
                                   hook, NULL, NULL, NULL);
     builds_free();
     if (rc == 0) pcrec_output_free(&out);
     (void)set_cap(0);
-    if (rc == 0 && hook_ran && opt_overflowed && opt_charged > cap && opt_charged < 2 * cap) {
-        printf("PASS: %.46s... optional row declines mid-closure (k = %d, charged %lld in (K7, 2 x K7))\n",
-               ci->pat, k, opt_charged);
+    if (rc == 0 && hook_ran && opt_overflowed && opt_charged > cap && opt_charged < 2 * cap &&
+        opt_arena_grew >= 0 && opt_arena_grew <= OPT_ARENA_MAX_GROWTH) {
+        printf("PASS: %.46s... optional row declines mid-closure (k = %d, charged %lld in (K7, 2 x K7), arena +%lld bytes)\n",
+               ci->pat, k, opt_charged, opt_arena_grew);
         pass_n++;
     } else {
         fprintf(stderr, "FAIL: %.46s...: optional row (k = %d): %s; overflowed %d, charged %lld "
-                "(K7 %lld; must lie in (K7, 2 x K7))\n", ci->pat, k,
+                "(K7 %lld; must lie in (K7, 2 x K7)), arena +%lld bytes across the build "
+                "(at most %lld: the declined build's arena released at its landing)\n", ci->pat, k,
                 rc ? err.msg : hook_ran ? "compiled" : "hook not run",
-                (int)opt_overflowed, opt_charged, cap);
+                (int)opt_overflowed, opt_charged, cap, opt_arena_grew, OPT_ARENA_MAX_GROWTH);
         fail_n++;
     }
 }
