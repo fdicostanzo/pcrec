@@ -86,6 +86,14 @@ typedef struct {
      * --no-captures ..." — advice that does not help, because `\K` still
      * forces the VM after the captures are gone. */
     bool        node_derived;
+    /* [CHECKERS] r170 MEMSTRUCT-2: IS THIS ROW's WHY THE ONE WHY WALK's?
+     * True for a node-derived row whose explanation names the walk's node
+     * (`pcrec_select_engine`, checkers.md (e)) rather than its own `why`; a
+     * row true here may leave `why` unwritten (`attempt-look` names none).
+     * Only a node-derived row is ever true. `product-unemitted` is false
+     * (it names the declining ROW, the lever check's observable) until (f)
+     * deletes it. */
+    bool        why_from_walk;
 } EngineAnalysis;
 
 /* The round bound for an iterated rewrite driven from this file. §5.2 asked
@@ -498,13 +506,16 @@ static void product_seen(void *ud, const Ast *a)
  * (today's: the island has no attempt form) and `product` (the island's
  * machines are lowered ERASE, `pcrec_nfa_lower_island`: a checker-hosted
  * lookaround would be erased in the ENGINE's own machine). The last row is
- * the fallback: no exclusion. */
+ * the fallback, never asked: no exclusion, the island node's own WHY, the
+ * DFA (char-stepped) alone. `mask` is the engines each row admits (r170
+ * MEMSTRUCT-3: the table answers the whole slot, no hand ternary after it). */
 static const char ISLAND_PRODUCT_WHY[] =
     "a lookaround hosted as a checker product beside a word boundary over "
     "the Unicode word set";
 typedef struct {
     const char *why;
     const Ast *(*node)(Ctx *cx, const Ast *root);   /* the excluded node, or NULL */
+    unsigned    mask;   /* ENGM_* the island admits when this row answers */
 } IslandExcl;
 static const Ast *ix_start_anchor(Ctx *cx, const Ast *a)
 {
@@ -517,15 +528,10 @@ static const Ast *ix_product(Ctx *cx, const Ast *a)
     pcrec_ast_visit(a, product_seen, &ps);
     return ps.first;
 }
-static const Ast *ix_none(Ctx *cx, const Ast *a)
-{
-    (void)cx; (void)a;
-    return NULL;
-}
 static const IslandExcl island_excls[] = {
-    { ISLAND_ANCHOR_WHY,  ix_start_anchor },
-    { ISLAND_PRODUCT_WHY, ix_product },
-    { NULL,               ix_none },
+    { ISLAND_ANCHOR_WHY,  ix_start_anchor, 0u },
+    { ISLAND_PRODUCT_WHY, ix_product,      0u },
+    { ISLAND_WHY,         NULL,            ENGM_DFA },   /* fallback: at the island node */
 };
 
 static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
@@ -535,9 +541,9 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
     if (!n) return ENGM_DFA | ENGM_VM;
     const Ast *x = NULL;
     const IslandExcl *e = PCREC_FIRST_ROW(island_excls, r, (x = r->node(cx, a)) != NULL);
-    *why_pos = x ? x->reg_at : n->reg_at;
-    *why = x ? e->why : ISLAND_WHY;
-    return x ? 0u : ENGM_DFA;
+    *why_pos = (x ? x : n)->reg_at;   /* x is set exactly when an exclusion answered */
+    *why = e->why;
+    return e->mask;
 }
 
 /* ORDER MATTERS ONLY FOR THE DIAGNOSTIC, and it is captures-first on purpose.
@@ -583,8 +589,6 @@ static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
  * 1-4) answers the VM, an ADMISSION row, never the overflow path, so the
  * declined shape's stamps are today's. Its WHY is the ONE WHY WALK's
  * (`pcrec_select_engine`), not its own. */
-typedef struct { bool bot, lb; } AttemptLook;
-
 /* A BOT-family node outside every lookaround body: the AST twin of the
  * routing's NFA walk (a lookaround body never reaches the host NFA: a
  * checker, or erased). Iterative spines, D10. */
@@ -617,38 +621,41 @@ static bool bot_outside_looks(const Ast *a)
     }
 }
 
+/* Whether a `product`-row lookbehind was seen (`product_lb_seen`'s typed
+ * closure, beside `ProductSeen`). */
+typedef struct { Ctx *cx; bool lb; } ProductLbSeen;
+
 /* Records a `product`-row lookbehind. */
 static void product_lb_seen(void *ud, const Ast *a)
 {
-    AttemptLook *al = ((void **)ud)[1];
-    if (a->k == A_LOOK && a->u.look.behind && pcrec_look_is_product(((void **)ud)[0], a))
-        al->lb = true;
+    ProductLbSeen *ps = ud;
+    if (a->k == A_LOOK && a->u.look.behind && pcrec_look_is_product(ps->cx, a))
+        ps->lb = true;
 }
 
 static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
                                     const char **why)
 {
-    (void)why_pos; (void)why;   /* the ONE WHY WALK names the node */
-    AttemptLook al = { bot_outside_looks(a), false };
-    if (!al.bot) return ENGM_DFA | ENGM_VM;
-    void *ud[2] = { cx, &al };
-    pcrec_ast_visit(a, product_lb_seen, ud);
-    return al.lb ? ENGM_VM : ENGM_DFA | ENGM_VM;
+    (void)why_pos; (void)why;   /* its `why_from_walk` column: the walk names the node */
+    if (!bot_outside_looks(a)) return ENGM_DFA | ENGM_VM;
+    ProductLbSeen ps = { cx, false };
+    pcrec_ast_visit(a, product_lb_seen, &ps);
+    return ps.lb ? ENGM_VM : ENGM_DFA | ENGM_VM;
 }
 
 static const EngineAnalysis analyses[] = {
-    { "captures", forces_captures, false },
+    { "captures", forces_captures, false, false },
     /* [CHECKERS] U2e-2 R2 after `captures` (r135 FIXCHECK-3: a capture-
      * bearing pattern's WHY stays "capture group", and `--engine=dfa` takes
      * the node branch, never the captures advice); node-derived. */
-    { "attempt-look", forces_attempt_look, true },
+    { "attempt-look", forces_attempt_look, true, true },
     /* [M6.4.2] ONE row where `\K`'s was, and every future VM_ONLY module's
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
-    { "registry", forces_registry, true  },
+    { "registry", forces_registry, true, true },
     /* [CHECKERS] U2e the checker product's DFA route, declined until its
      * emitter is built (U2e-2); node-derived (no flag lifts it). */
-    { "product-unemitted", forces_product_unemitted, true },
+    { "product-unemitted", forces_product_unemitted, true, false },
     /* [SEL-1] LAST, deliberately: it is the least fundamental of the three
      * reasons a pattern can be VM-only, and first-wins order already does the
      * right thing when it co-occurs with one of the rows above. A pattern
@@ -666,10 +673,10 @@ static const EngineAnalysis analyses[] = {
      * text in place instead of splicing this row's build-outcome sentence
      * into the "%s requires the VM engine" template, which reads oddly for
      * a fact that is not a constructs's name. */
-    { "dfa_overflow", forces_dfa_overflow, false },
+    { "dfa_overflow", forces_dfa_overflow, false, false },
     /* [UCP] U3 the one row that EXCLUDES THE VM. Its `why` is read only by
-     * the two refusals below that name a VM-excluding row. */
-    { "island", forces_island, true },
+     * the two refusals below that name a VM-excluding row, never the walk. */
+    { "island", forces_island, true, false },
 };
 
 /* ---- the pass ---- */
@@ -1683,11 +1690,7 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
             continue;
         }
         const bool fired = !(m & ENGM_DFA);
-        /* `product-unemitted` keeps its own WHY (it names the declining
-         * ROW, the lever check's observable, run_core_tests.sh) until (f)
-         * deletes it; every other node-derived row's WHY is the walk's */
-        const bool walked = analyses[i].node_derived &&
-                            analyses[i].forces != forces_product_unemitted;
+        const bool walked = analyses[i].why_from_walk;
         if (fired && !why && !why_nd) {
             why = w; why_pos = p; why_nd = walked;
         }
