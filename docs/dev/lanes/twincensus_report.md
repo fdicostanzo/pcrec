@@ -20,4 +20,6 @@ Rows = the 74 blocks, pieces cross-checked against core.md/library.md/parked.md 
 
 ## STATE AT HANDOFF
 
-Memo, CLAUDE.md file-list line and this report committed on lane/twincensus. Last ruling applied: none (rulings file was empty). Owed runs: none. Not verified by run: any twin the memo marks DOC (the predicate-side behaviours; macro-call parameters, hole positions inside pcrec's own pattern language beyond the three compiles shown).
+Memo, CLAUDE.md file-list line and this report committed on lane/twincensus. Last ruling applied: none (rulings file was empty).
+
+OWED: none Not verified by run: any twin the memo marks DOC (the predicate-side behaviours; macro-call parameters, hole positions inside pcrec's own pattern language beyond the three compiles shown).
