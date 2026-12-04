@@ -195,7 +195,8 @@ static void teardown_unwind(void)
 static Ctx fx;
 static pcrec_error fx_err;
 static PcrecFrame fx_top, fx_f;
-static jmp_buf fx_jb;
+static jmp_buf fx_jb, fx_jb2;
+static int fx_absorbed;
 static Scope fx_outer;
 
 static void frame_rules(void)
@@ -223,14 +224,20 @@ static void frame_rules(void)
     pcrec_frame_pop(&fx, &fx_f);
     expect(fx.frame == &fx_top, "frame (1): the popped decline frame leaves the FAIL frame innermost");
 
-    /* (2) a refusal through an armed decline frame: the stale arm */
+    /* (2) an allocation failure through an armed decline frame: the stale
+     * arm, and the K60 twin (a decline frame that RECEIVES a failure absorbs
+     * it, whatever the cap: the frame's own landing sets `fx_absorbed`) */
     if (!setjmp(fx.jb)) {
-        pcrec_frame_arm(&fx, &fx_f, &fx_jb, PCREC_FRAME_DECLINE);
-        Scope in3 = pcrec_scope_open(&fx.arena);
-        (void)pcrec_scope_malloc(&in3, 16);
-        pcrec_ctx_fail(&fx, 0, "a refusal inside the frame");
+        pcrec_frame_arm(&fx, &fx_f, &fx_jb2, PCREC_FRAME_DECLINE);
+        if (!setjmp(fx_jb2)) {
+            Scope in3 = pcrec_scope_open(&fx.arena);
+            (void)pcrec_scope_malloc(&in3, 16);
+            pcrec_ctx_nomem(&fx);
+        }
+        fx_absorbed = 1;
     }
     pcrec_frame_land(&fx, &fx_top);
+    expect(!fx_absorbed, "frame (2): a failure inside a decline frame is NEVER received by it (the K60 twin)");
     expect(fx.frame == &fx_top && !fx.arena.open,
            "frame (2): a refusal lands in the FAIL frame, every scope closed, the decline frame discarded");
 
