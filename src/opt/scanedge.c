@@ -91,7 +91,7 @@
  *      therefore leaves the emitted state at the head (or at F), the view
  *      select that follows reads THAT state's END view, and the answer is
  *      right iff every member's END view carries the same accept bit — which
- *      joins the chain-compatibility test as `end_acc_of`, beside the plain
+ *      joins the chain-compatibility test as `acc_same(.., at_end)`, beside the plain
  *      bit. One more thing the emitted block does at `n` without the view:
  *      it records the run's plain bit A at `pos` when the run stopped there.
  *      That is wrong only if A is set and the END view's bit is clear, so
@@ -230,9 +230,7 @@ typedef struct {
  * (precondition (2)'s half that is not about position). */
 static bool class_invariant(const Dfa *d, const DState *st)
 {
-    for (int u = 1; u < d->natoms; u++)
-        if (st->up[u].accept != st->up[0].accept) return false;
-    return true;
+    return pcrec_dstate_accept_uniform(d, st);   /* [CHECKERS] U2e ACCEPT-UNIFORM */
 }
 
 /* Preconditions (2) and (3), asked of one state — AND, since [OPT-5] STEP 2,
@@ -274,7 +272,9 @@ static bool member_ok(const Dfa *d, const DState *st, bool end_view_ok)
     /* `endvar >= 0` here. The emitted block records the run's plain bit at a
      * stop on `n` without consulting the view, so a set plain bit over a
      * clear END bit would be recorded where the view says no. */
-    return !(st->up[UPC_PLAIN].accept && !d->st[st->endvar].up[UPC_PLAIN].accept);
+    const DView *pv = &st->up[UPC_PLAIN], *ev = &d->st[st->endvar].up[UPC_PLAIN];
+    /* [CHECKERS] U2e ... and a recorded END differs where its distance does */
+    return !(pv->accept && (!ev->accept || ev->adist != pv->adist));
 }
 
 /* Precondition (1), keyed by the set's LOWEST class: is `s` scan-shaped for
@@ -314,19 +314,32 @@ static bool same_set(const Dfa *d, const int *exitv, int s, int t)
 static int acc_of(const Dfa *d, int s)
 { return s < 0 ? 0 : d->st[s].up[UPC_PLAIN].accept; }
 
-/* The accept value state `s` answers at `pos == n`: its END view's, or its own
- * where it has none. Equal to `acc_of` on every member of a view-free
- * machine, which is what keeps the pre-[OPT-VEDGE] chains unchanged. */
-static int end_acc_of(const Dfa *d, int s)
-{ return s < 0 ? 0 : acc_of(d, d->st[s].endvar >= 0 ? d->st[s].endvar : s); }
-
 /* True iff member-eligible `t` can follow `s` in one chain: the same class
  * set, the same exit, and the same accept bit both where the scan passes and
  * at its `pos == n` exit. */
+/* The accept OUTPUT of `s` (the plain view, or with `at_end` the one it
+ * answers at `pos == n`: its END view's, or its own where it has none, which
+ * keeps the pre-[OPT-VEDGE] chains of a view-free machine unchanged) equals
+ * `t`'s: [CHECKERS] U2e the value `acc_of` reads AND the
+ * distance and EDGE accept (`pcrec_dview_accept_cmp`), so two members that
+ * record different ends never merge (checkers.md §3.2 item 5's comparator
+ * row). On a checker-free machine the extra members are zero. */
+static bool acc_same(const Dfa *d, int s, int t, bool at_end)
+{
+    const DView none = { 0 };
+    if (at_end) {
+        if (s >= 0 && d->st[s].endvar >= 0) s = d->st[s].endvar;
+        if (t >= 0 && d->st[t].endvar >= 0) t = d->st[t].endvar;
+    }
+    const DView *a = s < 0 ? &none : &d->st[s].up[UPC_PLAIN];
+    const DView *b = t < 0 ? &none : &d->st[t].up[UPC_PLAIN];
+    return pcrec_dview_accept_cmp(a, b) == 0;
+}
+
 static bool same_shape(const Dfa *d, const bool *ok, const int *exitv, int s, int t)
 {
-    return ok[t] && exitv[t] == exitv[s] && acc_of(d, t) == acc_of(d, s)
-        && end_acc_of(d, t) == end_acc_of(d, s) && same_set(d, exitv, s, t);
+    return ok[t] && exitv[t] == exitv[s] && acc_same(d, s, t, false)
+        && acc_same(d, s, t, true) && same_set(d, exitv, s, t);
 }
 
 /* Every in-edge in the machine, counted once per source, so "this state is

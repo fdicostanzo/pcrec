@@ -285,19 +285,13 @@ static bool checker_kind_ok(NKind k)
  * direction's `checker` row (mandatory, outside the memo), then copied into
  * the compile's arena, which is what the host build reads. A body outside
  * `product`'s admission (an erased construct, an assertion, a character
- * edge) or a start-gated encoding (the wrap's `gate` parameter, §3.1, lands
- * with the first utf8 checker) is an INTERNAL ERROR: no row admits it, so
+ * edge) is an INTERNAL ERROR: no row admits it, so
  * reaching here with one is a skipped admission, never a pattern's fault. */
 static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
                                             const PcrecChk *c, bool reverse)
 {
     Nfa *bn = &cx->job->chknfa;
     Dfa *bd = &cx->job->chkdfa;
-    const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
-    if (e && e->start_cls)
-        pcrec_ctx_fail(cx, 0, "internal error: a checker build under a "
-                       "start-gated encoding (the wrap's gate parameter is "
-                       "not built yet)");
     /* the HOST's record minus `look` (§3.3; r153 CHECKER-RECORD-CONST): a
      * body's own lookarounds are refused below, and every other member (the
      * island, a later `tags`) is the host build's, never a constant that
@@ -317,7 +311,10 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
     pcrec_width_walk(cx, bn, &bmin, &bmax);
     const int reach = bmax < 0 || bmax == PCREC_W_UNBOUNDED || bmax > INT_MAX
                       ? -1 : (int)bmax;
-    if ((ChkSide)c->side == CHK_CONSUMED) pcrec_nfa_wrap_unanchored(cx, bn);
+    /* [CHECKERS] U2e the wrap's gate is NONE (§3.1): a start-gated
+     * encoding (utf8) builds its checker like a byte one */
+    if ((ChkSide)c->side == CHK_CONSUMED)
+        pcrec_nfa_wrap_unanchored(cx, bn, PCREC_WRAP_GATE_NONE);
     free(bd->st);
     free(bd->tab);
     memset(bd, 0, sizeof *bd);

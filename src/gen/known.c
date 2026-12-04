@@ -268,6 +268,14 @@ static bool cc_anchored(CoverSt *st)
 
 static bool cc_unmarked(CoverSt *st)
 {
+    /* [CHECKERS] U2e the walk depth at an accept is the match end only where
+     * no accept carries a distance: B3's tags (`tagged`) and the product's
+     * tentative accepts (the decline row `cover-accept`, of `Job.adfa`, the
+     * machine this walk runs; checkers.md §3.2 item 5, §3.10) */
+    if (pcrec_dfa_site_declines(st->d, PCREC_DSITE_COVER_ACCEPT)) {
+        st->detail = "distance";
+        return false;
+    }
     return !st->d->tagged;
 }
 
@@ -283,6 +291,12 @@ static bool cc_entry(CoverSt *st)
     MkEnd *e = &st->cv->end;
     bool seeded = false;
     int r0 = -1;
+    /* [CHECKERS] U2e a primed entry is a start-index column cell, never one
+     * row of `s1u[]` (the decline row `cover-entry`, of `Job.adfa`) */
+    if (pcrec_dfa_site_declines(d, PCREC_DSITE_COVER_ENTRY)) {
+        st->detail = "primed";
+        return false;
+    }
     e->x = d->s0;
     for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
         if (d->s1u[u] != d->s1u[UPC_PLAIN]) seeded = true;

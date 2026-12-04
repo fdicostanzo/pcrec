@@ -155,7 +155,10 @@ fi
 # `(?<=ab{3})b*`); three reverse COUNT rows (`(?<=ab{64})b*` exact, the
 # reverse cap's binding point n = 250 exact, n = 260 refuses at the
 # reverse build). Sabotage S3864-S3873 red here.
-PRODUCT_CHECK_PASS=675
+# [CHECKERS] U2e: +4 PASS: the UTF-8 checker gate's CK_UTF8 cases (a
+# checker built under -e utf8 through the wrap's gate NONE), each one
+# `utf8-search@from` line from every character boundary.
+PRODUCT_CHECK_PASS=679
 PRODUCT_CHECK_NOTE=51
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with

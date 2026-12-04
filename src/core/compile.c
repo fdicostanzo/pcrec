@@ -494,7 +494,7 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo);
     ld = pcrec_nfa_mark_distances(cx, &job->xnfa, 7);
     if (ld < 0) goto out;
-    pcrec_nfa_wrap_unanchored(cx, &job->xnfa);
+    pcrec_nfa_wrap_unanchored(cx, &job->xnfa, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
@@ -3307,7 +3307,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
                 cx.job->engine = PCREC_ENG_UNANCH;
-                pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa);
+                pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa, PCREC_WRAP_GATE_COMPILE);
                 /* [PATFACTS] E3: the wrapped forward NFA is final here and
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
                  * seals it. The first E3 ask is scanedge's, just below. */

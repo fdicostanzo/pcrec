@@ -4321,11 +4321,7 @@ static void emit_acc_table(StrBuf *c, const char *p, const char *tag,
  * class must decline the skip just as a varying bit does. */
 static bool state_acc_varies(const Dfa *d, const DState *st)
 {
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++) {
-        if (st->up[u].accept != st->up[UPC_PLAIN].accept)
-            return true;
-    }
-    return false;
+    return !pcrec_dstate_accept_uniform(d, st);   /* [CHECKERS] U2e ACCEPT-UNIFORM */
 }
 
 /* Does this state accept at a position whose next byte is in ANY class? The
@@ -4377,7 +4373,9 @@ static bool dfa_needs_gseed(const Dfa *d)
  * table's dead-cell readers share. */
 static bool dfa_start_from_context(const Dfa *d)
 {
-    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN];
+    /* [CHECKERS] U2e a primed machine's start is its start-index column's
+     * (checkers.md §3.10's dead-start row) */
+    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_primed(d);
 }
 
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
@@ -4389,7 +4387,7 @@ static bool dfa_seed_has_dead(const Dfa *d)
     if (!dfa_start_from_context(d)) return false;
     for (int cl = 0; cl < d->ncls; cl++)
         if (d->s1u[upc_of_class(d, cl)] < 0) return true;
-    return false;
+    return pcrec_dfa_seedcol_has_dead(d);   /* [CHECKERS] U2e every column row */
 }
 
 /* Can the scan's initializer write the dead state? True when the
@@ -4843,10 +4841,16 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
      * no failing direction is exactly what this file's own neighbouring
      * comment warns about. */
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
-    bool fseed = dfa_needs_seed(fd);
+    /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
+     * (checkers.md §3.10): seeded for this proof, every row asked */
+    bool fseed = dfa_needs_seed(fd) || pcrec_dfa_primed(fd);
     if (fseed) {
-        for (int u = 0; u < fd->natoms; u++)
-            start_acc = start_acc || state_acc_any(fd, &fd->st[fd->s1u[u]]);
+        const int rows = fd->seedcol ? fd->nprime : 1;
+        for (int row = 0; row < rows; row++)
+            for (int u = 0; u < fd->natoms; u++) {
+                int su = pcrec_dfa_seed_of(cx, fd, row, u);
+                start_acc = start_acc || (su >= 0 && state_acc_any(fd, &fd->st[su]));
+            }
     }
     /* [D63] THE SHARED DERIVATION, this engine's caller. */
     cand_from_escapes(&o->cand, fd, fs);
@@ -4965,6 +4969,9 @@ static bool locate_empty_applies(const CandSel *s)
  * VM's verify-at, LR-S3: that cell is not in its take). */
 static bool locate_rev_end_applies(const CandSel *s)
 {
+    /* [CHECKERS] U2e the walk has no RESOLVE phase below `search_from`
+     * (checkers.md §3.10's rev-end row): declined on the reverse machine */
+    if (pcrec_dfa_site_declines(&s->cx->job->rdfa, PCREC_DSITE_REV_END)) return false;
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
 }
 
@@ -6973,7 +6980,8 @@ static int pf_window_of(Ctx *cx, const UnanchStart *us, const uint8_t *parked,
 {
     const KsetWalk *wk = us->walk;
     bool reseed = wk && wk->nwalk >= 1 && us->cand.count >= 1 && us->cand.count < 256 &&
-                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP);
+                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
+                  !pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_WINDOW_RESEED);
     const ReqRun *r = NULL;
     RunPin pin = { false, 0, 0, 0, 0 };
     if (wk && us->kind != DFA_PF_NONE && !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
@@ -10103,6 +10111,8 @@ static bool start_pinned_applies(const CandSel *s)
     const Dfa *fd = s->d;
     int fs = fd->s0;
     if (fs < 0 || fs >= fd->n) return false;
+    /* [CHECKERS] U2e P3 reads `s1u[]`, the one-byte seed family (§3.10) */
+    if (pcrec_dfa_site_declines(fd, PCREC_DSITE_PINNED)) return false;
 
     /* P1 — the NARROWED read. */
     if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
@@ -10154,6 +10164,10 @@ static bool start_landing_applies(const CandSel *s)
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
     if (!cand_recover_asked(cx)) return false;
     if (!pcrec_fact_land_char(cx)->holds) return false;
+    /* [CHECKERS] U2e L3 (an unseeded machine) is ASSERTED at emission, and
+     * Λ does not imply it on a primed machine (`a(?:|c(?<=xac))` holds Λ):
+     * the decline row is tested here, before the assertion can fire */
+    if (pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_LANDING)) return false;
     unanch_start(cx, &us);
     const CandRow *pf = dfa_pf_read(cx, CAND_SLOT_RECOVER, &us);
     /* [MEMFN] R17-b' B2 L4 reads the kit's class of the start-search site:
@@ -11349,6 +11363,14 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
         if (pcrec_flags_has(flags, r->c.deny)) continue;
         if (!(r->routes & CAND_ON(s->route))) continue;
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
+        /* [CHECKERS] U2e a form that RE-SEEDS mid-subject (its `reseeds`
+         * column) writes a one-byte seed: on a machine whose decline row
+         * `reseed` holds it is not a candidate, tested BEFORE its predicate
+         * (the hat's assertions follow its declines, checkers.md §3.10), and
+         * here, so every NEXT asker agrees. */
+        if (slot == CAND_SLOT_NEXT && r->u.pf.reseeds && s->d &&
+            pcrec_dfa_site_declines(s->d, PCREC_DSITE_RESEED))
+            continue;
         if (cand_applies(slot, r, s, flags)) return r;
     }
     return NULL;
@@ -13688,6 +13710,9 @@ static bool dfa_start_is_scan_head(const Dfa *d)
 static bool dfa_seed_can_be_scan_head(const Dfa *d)
 {
     if (dfa_start_is_scan_head(d)) return true;
+    /* [CHECKERS] U2e a primed start is any start-index column cell: the
+     * safe over-answer (§3.10) */
+    if (pcrec_dfa_site_declines(d, PCREC_DSITE_SCAN_HEAD)) return true;
     if (!dfa_needs_seed(d)) return false;
     for (int u = 0; u < d->natoms; u++) {
         int a = d->s1u[u], b = d->s1g[u];

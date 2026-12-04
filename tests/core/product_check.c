@@ -184,7 +184,7 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
  *               projection's walk table is SPARSE, O(sum of each checker's
  *               neighbourhood); a dense one (a cell per NFA state per
  *               checker) adds O(K x NFA) and leaves the window above. */
-typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT } CaseKind;
+typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT, CK_UTF8 } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
 
 /* Every lookaround a case means as a checker has a body longer than one
@@ -297,6 +297,13 @@ static const Case cases[] = {
       "(?:(?=a{11}b)|)(?:(?=a{12}b)|)(?:(?=a{13}b)|)(?:(?=a{14}b)|)(?:(?=a{15}b)|)"
       "(?:(?=a{16}b)|)(?:(?=a{17}b)|)(?:(?=a{18}b)|)(?:(?=a{19}b)|)(?:(?=a{20}b)|)a",
                                                     "ab",   CK_OPTDECLINE },
+    /* [CHECKERS] U2e THE UTF-8 CHECKER GATE (checkers.md §3.1): a checker
+     * built under `-e utf8` with the wrap's gate NONE (refused as an
+     * internal error before U2e); `alpha` is a list of CHARACTERS */
+    { "(?<=\xc3\xa9\xc3\xa9)x",                     "\xc3\xa9" "xa", CK_UTF8 },
+    { "(?<!\xc3\xa9" "a)x+",                           "\xc3\xa9" "xa", CK_UTF8 },
+    { "(?<=[^a]{2})x",                              "\xc3\xa9" "xa", CK_UTF8 },
+    { "x(?=\xc3\xa9" "a)",                             "\xc3\xa9" "xa", CK_UTF8 },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -641,7 +648,7 @@ static void run_case(Ctx *cx, Ast *root)
     Dfa *fd = &B.fd, *fr = &B.fr, *ad = &B.ad, *ne = &B.ne, *md2 = &B.md2, *rd = &B.rd;
     pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
     bool built_chk = fn->nchk > 0;
-    pcrec_nfa_wrap_unanchored(cx, fn);
+    pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
                     PCREC_MAX_TABLE_ENTRIES, fn->start, false);
@@ -891,7 +898,7 @@ static void run_count(Ctx *cx, Ast *root)
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &B.rn, &B.rd, B.rn.start);
     } else {
         pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
-        pcrec_nfa_wrap_unanchored(cx, &B.fn);
+        pcrec_nfa_wrap_unanchored(cx, &B.fn, PCREC_WRAP_GATE_COMPILE);
         pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
     }
     count_charged = cx->subset_elems - before;
@@ -905,7 +912,7 @@ static void run_optdecline(Ctx *cx, Ast *root)
     pcrec_ast_visit(root, save_look, &sl);
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
     pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
-    pcrec_nfa_wrap_unanchored(cx, &B.fn);
+    pcrec_nfa_wrap_unanchored(cx, &B.fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
     opt_overflowed = B.ad.overflowed;
     opt_charged = cx->subset_elems;
@@ -917,11 +924,100 @@ static void run_optdecline(Ctx *cx, Ast *root)
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
 }
 
+/* [CHECKERS] U2e a CK_UTF8 case: the forward search product built under
+ * `-e utf8` (its checkers through the wrap's gate NONE, §3.1), simulated
+ * from EVERY character boundary through the priming table (the `@from`
+ * rule), against libpcre2 compiled with PCRE2_UTF, over every subject of
+ * up to 5 characters of `alpha` (its characters, UTF-8). */
+#define P2_UTF 0x00080000u
+static void run_utf8(Ctx *cx, Ast *root)
+{
+    const Case *k = cur;
+    int erc; size_t eoff;
+    void *code = B.code = p2_compile((const uint8_t *)k->pat, strlen(k->pat), P2_UTF,
+                                     &erc, &eoff, NULL);
+    if (!code) {
+        printf("SKIP: %s: libpcre2 does not compile it (error %d)\n", k->pat, erc);
+        skip_n++;
+        return;
+    }
+    void *md = B.md = p2_md(code, NULL);
+    /* the compose hook runs BEFORE the pipeline's encoding lowering, so the
+     * tree is lowered here (in place); the pipeline lowers it again after
+     * the hook, so the compile that follows is not read: a CK_UTF8 case's
+     * verdict is this line alone (main ignores its compile's result) */
+    root = pcrec_lower_enc(cx, root);
+    SaveList sl = { .n = 0 };
+    pcrec_ast_visit(root, save_look, &sl);
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
+    Nfa *fn = &B.fn;
+    Dfa *fd = &B.fd;
+    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
+    const bool built_chk = fn->nchk > 0;
+    /* the HOST's gate is NONE here too: every CK_UTF8 pattern is
+     * non-nullable, so the artifact's COMPILE gate is the omission, whose
+     * self-check reads the `nullable` fact this hook runs before */
+    pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_NONE);
+    pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    /* the characters of `alpha` */
+    const char *ch[8];
+    int chl[8], nch = 0;
+    for (const char *a = k->alpha; *a && nch < 8; ) {
+        int l = ((unsigned char)*a < 0x80) ? 1 : ((unsigned char)*a < 0xe0) ? 2
+              : ((unsigned char)*a < 0xf0) ? 3 : 4;
+        ch[nch] = a; chl[nch++] = l; a += l;
+    }
+    Tally t;
+    memset(&t, 0, sizeof t);
+    int idx[5];
+    for (int len = 0; len <= 5; len++) {
+        long tot = 1;
+        for (int i = 0; i < len; i++) tot *= nch;
+        for (long w = 0; w < tot; w++) {
+            uint8_t s[32];
+            int n = 0, bnd[8], nb = 0;
+            long r = w;
+            for (int i = 0; i < len; i++) { idx[i] = (int)(r % nch); r /= nch; }
+            for (int i = 0; i < len; i++) {
+                bnd[nb++] = n;
+                memcpy(s + n, ch[idx[i]], (size_t)chl[idx[i]]);
+                n += chl[idx[i]];
+            }
+            bnd[nb++] = n;
+            char buf[40];
+            memcpy(buf, s, (size_t)n);
+            buf[n] = 0;
+            for (int b = 0; b < nb; b++) {
+                int ps, pe;
+                p2_run_from(code, md, s, n, bnd[b], 0, &ps, &pe);
+                if (pe == P2_INCONCLUSIVE) { t.inc++; continue; }
+                int g = fwd_end_from(fd, fwd_seed(cx, fd, fn, s, n, bnd[b]), s, n, bnd[b]);
+                tally(&t, g == pe, buf, g, pe);
+            }
+        }
+    }
+    if (!built_chk) {
+        fprintf(stderr, "FAIL: %s: no checker lowered\n", k->pat);
+        fail_n++;
+    } else if (t.bad == 0 && t.pos > 0 && t.inc == 0) {
+        printf("PASS: %-46s %-18s %ld subjects, %ld positive\n", k->pat,
+               "utf8-search@from", t.cases, t.pos);
+        pass_n++;
+    } else {
+        fprintf(stderr, "FAIL: %s utf8-search@from: %ld of %ld wrong (%ld positive, "
+                "%ld inconclusive); first %s\n", k->pat, t.bad, t.cases, t.pos, t.inc,
+                t.bad ? t.first : "-");
+        fail_n++;
+    }
+    for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
+}
+
 static Ast *hook(Ctx *cx, Ast *root)
 {
     if (!hook_ran) {
         hook_ran = true;
-        if (cur->kind == CK_OPTDECLINE) run_optdecline(cx, root);
+        if (cur->kind == CK_UTF8) run_utf8(cx, root);
+        else if (cur->kind == CK_OPTDECLINE) run_optdecline(cx, root);
         else if (cur->kind == CK_COUNT) run_count(cx, root);
         else run_case(cx, root);
     }
@@ -1153,6 +1249,7 @@ int main(int argc, char **argv)
         pcrec_default_options(&o);
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
+        if (ci->kind == CK_UTF8) o.encoding = PCREC_ENC_UTF8;
         if (only_opt && ci->kind != CK_OPTDECLINE) continue;
         if (only_counts) break;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
@@ -1163,6 +1260,7 @@ int main(int argc, char **argv)
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
         builds_free();   /* both paths: a refusal strands them (DECLINE-ROW) */
+        if (rc != 0 && ci->kind == CK_UTF8 && hook_ran) continue;   /* run_utf8's note */
         if (rc != 0) {
             fprintf(stderr, "FAIL: %s: compile: %s\n", ci->pat, err.msg);
             fail_n++;

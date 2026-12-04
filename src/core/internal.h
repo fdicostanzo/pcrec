@@ -8582,7 +8582,14 @@ static inline unsigned pcrec_look_erased(const PcrecLookRow *row,
  * byte would pass `maxd`. */
 int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 
-void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa);        /* lowest-priority start self-loop */
+/* [CHECKERS] U2e the wrap's GATE, an input (checkers.md §3.1): COMPILE is
+ * the artifact's, decided by the compile's own nullability
+ * (`pcrec_startgate_needed`) and self-checked against the NFA it wraps;
+ * NONE builds no character-boundary gate and checks nothing, the checker
+ * build's, whose suffix machine is stepped only at the character boundaries
+ * of valid input (a body's encoding cannot begin mid-character). */
+typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
+void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
 bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT */
 
@@ -8626,6 +8633,47 @@ int  pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u);
 static inline bool pcrec_dfa_primed(const Dfa *d) { return d->facts.primed; }
 static inline bool pcrec_dfa_resolves(const Dfa *d) { return d->facts.resolves; }
 static inline bool pcrec_dfa_dist_accepts(const Dfa *d) { return d->facts.dist_accepts; }
+/* [CHECKERS] U2e ACCEPT-UNIFORM (checkers.md's carried row): true when
+ * state `st`'s accept OUTPUT (accept, `adist`, the EDGE accept: the one
+ * compare `pcrec_dview_accept_cmp`) is the same under every class view, so
+ * it does not depend on the next byte. The one home of the question the
+ * scan-edge pass (`class_invariant`) and the stay skip (`state_acc_varies`)
+ * both ask: on a product machine `adist` can differ per view while
+ * `accept` agrees. */
+static inline bool pcrec_dstate_accept_uniform(const Dfa *d, const DState *st)
+{
+    for (int u = 1; u < d->natoms; u++)
+        if (pcrec_dview_accept_cmp(&st->up[u], &st->up[0]) != 0) return false;
+    return true;
+}
+/* [CHECKERS] U2e THE DECLINE READERS (checkers.md §3.10, "DECLINE is a
+ * machine FACT, read by every site"): each site whose form is exact only
+ * on a machine WITHOUT a hazard names itself here, and `decline_rows[]`
+ * (src/ir/dfa.c) declares which member of the machine-fact record that
+ * hazard is. A site asks `pcrec_dfa_site_declines(d, SITE)` of the machine
+ * its form runs, never a fact of its own choosing (rev 2 read `primed` for
+ * rev-end and cover, the wrong member for both). */
+typedef enum {
+    PCREC_DSITE_RESEED,        /* a NEXT form that RE-SEEDS mid-subject (`reseeds`) */
+    PCREC_DSITE_WINDOW_RESEED, /* the window offer's RESEED alternative */
+    PCREC_DSITE_PINNED,        /* RECOVER `pinned`: every live seed accepts */
+    PCREC_DSITE_LANDING,       /* RECOVER `landing`: an unseeded machine (L3) */
+    PCREC_DSITE_SCAN_HEAD,     /* a seed may head a scan edge (over-answers) */
+    PCREC_DSITE_REV_END,       /* LOCATE `rev-end`: a walk with no RESOLVE phase */
+    PCREC_DSITE_COVER_ENTRY,   /* LOCATE `cover` C6: one entry row from `s1u[]` */
+    PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
+    PCREC_DSITE_N
+} PcrecDeclineSite;
+/* True when the site's form must not run on `d`: the machine has the
+ * hazard `decline_rows[site]` declares. */
+bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site);
+/* The site's row name, for traces and checks. */
+const char *pcrec_dfa_site_name(PcrecDeclineSite site);
+/* [CHECKERS] U2e a DEAD cell in the start-index column (checkers.md §3.10's
+ * dead-start row): some priming row's start state for some context atom is
+ * dead. False on a machine with no column (its column is `s1u[]`, which the
+ * emitter's seed-table readers ask themselves). */
+bool pcrec_dfa_seedcol_has_dead(const Dfa *d);
 /* [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6; its build-site row
  * `pcrec_bs_priming_*`, src/opt/dfamemo.c): the priming table of `nfa`'s
  * consumed-side checkers (each already built), its rows capped at

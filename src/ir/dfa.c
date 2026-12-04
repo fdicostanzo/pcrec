@@ -3594,6 +3594,51 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
                       : d->s1u[u];
 }
 
+/* [CHECKERS] U2e the decline readers' declared rows (internal.h
+ * `PcrecDeclineSite`; checkers.md §3.10's seed-site table): each site's
+ * HAZARD, as the member of the machine-fact record that states it.
+ * `primed`: the start depends on more than the byte before (a one-byte
+ * seed is wrong); `resolves`: the reverse machine owes a RESOLVE phase
+ * below `search_from`; `dist_accepts`: an accept's position is not the
+ * match end. A new site is a row; no site tests a fact by hand. */
+typedef enum { DFACT_PRIMED, DFACT_RESOLVES, DFACT_DIST_ACCEPTS } DfaFactId;
+static const struct {
+    const char *name;
+    DfaFactId   fact;
+} decline_rows[PCREC_DSITE_N] = {
+    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED },
+    [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED },
+    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED },
+    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED },
+    [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED },
+    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES },
+    [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED },
+    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS },
+};
+
+bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)
+{
+    switch (decline_rows[site].fact) {
+    case DFACT_PRIMED:       return pcrec_dfa_primed(d);
+    case DFACT_RESOLVES:     return pcrec_dfa_resolves(d);
+    case DFACT_DIST_ACCEPTS: return pcrec_dfa_dist_accepts(d);
+    }
+    return true;
+}
+
+const char *pcrec_dfa_site_name(PcrecDeclineSite site)
+{
+    return decline_rows[site].name;
+}
+
+bool pcrec_dfa_seedcol_has_dead(const Dfa *d)
+{
+    if (!d->seedcol) return false;
+    for (size_t i = 0; i < (size_t)d->nprime * (size_t)d->natoms; i++)
+        if (d->seedcol[i] < 0) return true;
+    return false;
+}
+
 /* [CHECKERS] U2b PR-4's accessors (internal.h). */
 bool pcrec_dfa_view_accept(const Dfa *d, int s, int u)
 {
