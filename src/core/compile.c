@@ -3429,13 +3429,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * A1 declines a VM P), so the engine test is not a second gate. */
         /* [UCP] U3 a compound's parts are byte machines: none for an
          * island artifact.
-         * [K175] A COMPOSED tree (the composer bound a definition into it,
-         * `ndefwraps`) has no part compile that reproduces it: that, and
-         * only that, declines. The choice is the PATTERN's, never the entry
-         * point's: a `.rxt` compile whose pattern binds nothing walks as
-         * `--pattern` does. */
-        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island &&
-            cx.ndefwraps == 0) {
+         * [K175] NO ENTRY-POINT TEST HERE, on purpose: the choice is the
+         * PATTERN's. A tree the composer bound a definition into is
+         * call-bearing, which routes the VM and which A1 declines, so the
+         * rows' own conjuncts already decide it. */
+        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
         }

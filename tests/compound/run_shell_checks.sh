@@ -228,8 +228,8 @@ done
 # `^ab|c$` stamped "none" where `--pattern` stamps "split". Each k175row: the same pattern, same features, via
 # `--pattern` and via a one-target `.rxt`, must carry the SAME compound stamp and the same bytes (modulo the
 # name and #include line), and the stamp must be `split` (control: the row measures a compound at all).
-# The INTENDED difference is the third kind of row: a target whose pattern binds a definition ships "none"
-# (its parts are compiled from the text alone and could not reproduce the bound tree), while a file whose
+# The control rows: a target whose pattern calls a definition ships "none" (call-bearing; the rows decline it)
+# while a file whose
 # definitions the pattern never names does not decline.
 mkdir -p "$W/k175/a" "$W/k175/b"
 k175row() { # PATTERN

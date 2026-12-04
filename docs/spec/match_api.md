@@ -1042,12 +1042,10 @@ whose assembled text exceeds an emitted-size cap ships the plain artifact
 
 <a id="s3-7-p4"></a>[3.7¶4] **The choice is the pattern's, never the entry point's.** A pattern and
 its options compile to the same compound row (or none) whether they arrive
-as `--pattern`, as a library call or as an `.rxt` target. The one pattern
-that declines for where it was written is a pattern whose compile binds an
-`.rxt` definition into its tree (`rxt_format.md`): its parts are compiled
-from the pattern text alone and could not reproduce the bound tree, so it
-ships the plain artifact. A file that declares definitions the pattern never
-names does not decline.
+as `--pattern`, as a library call or as an `.rxt` target. A target whose
+pattern calls an `.rxt` definition is call-bearing and ships the plain
+artifact for that reason (§3.7¶2's admission); a file that declares
+definitions the pattern never names does not change the choice.
 
 <a id="s3-8"></a>
 ### 3.8 `<prefix>_next` — the find-all iterator
