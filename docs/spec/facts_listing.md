@@ -151,7 +151,7 @@
 <a id="s5"></a>
 ## 5. Guarantees
 
-1. <a id="s5-p1"></a>[5¶1] The listing never refuses a compile that succeeded. A forced ask that fails is recorded as that one fact's `absent` / `decline:force-failed` row; the rest of the listing, and the exit status, are the compile's.
+1. <a id="s5-p1"></a>[5¶1] The listing never refuses a compile that succeeded. A forced ask that fails is recorded as that one fact's `absent` / `decline:force-failed` row; the rest of the listing, and the exit status, are the compile's. The listing's force loop receives that failure itself, one ask at a time (since r163); it is not a row of the compile's `fallback` table (`--list-axes`, `tuning.md` §0¶3), which lists only the compile's own arrivals.
 2. <a id="s5-p2"></a>[5¶2] The listing never changes the compile. Its only extra work happens after the artifact and every stamp exist, and it reads the record rather than re-deriving anything, so the artifact a `--emit-facts` compile builds is the artifact the same options build without it.
 3. <a id="s5-p3"></a>[5¶3] One spelling per value. A fact-valued stamp and the fact's `value` cell come from one renderer.
 
