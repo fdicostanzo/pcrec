@@ -201,7 +201,8 @@ fi
 # U2e-2 R8 (u2e2b1): 748/71 -> 791/80: the four chain-bearing / counted
 # lookbehind cases (r168 B1), 43 PASS and 9 NOTE (three always-reject
 # match-here/retry/marked lines each on the three cases with one positive).
-PRODUCT_CHECK_PASS=791
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the named "extra subjects" line: 792.
+PRODUCT_CHECK_PASS=792
 PRODUCT_CHECK_NOTE=80
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
@@ -215,7 +216,8 @@ PRODUCT_CHECK_NOTE=80
 # U2e-2 R4 (u2e2b1): 726 -> 727, the reach agreement line (floor 0: the
 # collide pass runs no CK_UTF8 case).
 # U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
-PRODUCT_CHECK_COLLIDE_PASS=770
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
+PRODUCT_CHECK_COLLIDE_PASS=771
 PRODUCT_CHECK_COLLIDE_NOTE=80
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with

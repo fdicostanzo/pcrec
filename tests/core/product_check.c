@@ -541,6 +541,10 @@ static bool utf8_done;
  * per-case, so read after the loop it held the LAST case's value and the
  * floor was 0 on every full run */
 static bool utf8_any;
+/* r170 CHECKSNEW-7: the cases with an `extras[]` subject that reached their
+ * pool, and those whose LONGEST simulated subject is at least the extra's
+ * length (read off the simulation's `pool_max`, never the generator) */
+static int extra_cases, extra_ran;
 
 /* ---- simulation ---------------------------------------------------------- */
 
@@ -1212,6 +1216,12 @@ static void run_case(Ctx *cx, Ast *root)
                              "subject \"%.20s\": got %.50s, libpcre2 %.50s", buf, got, want);
             }
         }
+    }
+    /* r170 CHECKSNEW-7: did the pool simulate the case's extra subject? */
+    const Extra *xe = extra_of(k->pat);
+    if (xe) {
+        extra_cases++;
+        if (pool_max >= (int)strlen(xe->lead) + xe->nrep) extra_ran++;
     }
 
     /* u2efix (r164 R-1) the never-match proof: a pattern with a positive
@@ -2035,6 +2045,19 @@ int main(int argc, char **argv)
             fprintf(stderr, "FAIL: the never-match proof: %d of %d cases with a positive "
                     "proved empty (first %s); reach %d (floor %d; r164 R-1)\n", pair_bad,
                     pair_pos, pair_bad ? pair_first : "-", pair_reach, PAIR_REACH_MIN);
+            fail_n++;
+        }
+        /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool
+         * that drops them is red here and not only through the pins (every
+         * extras[] case is CK_PRODUCT: it runs in the collide pass too) */
+        if (extra_cases >= 1 && extra_ran == extra_cases) {
+            printf("PASS: extra subjects: simulated for %d of %d cases with one (the "
+                   "longest pool subject reaches its length; K174 (2))\n",
+                   extra_ran, extra_cases);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: extra subjects: simulated for %d of %d cases with one "
+                    "(floor 1 case; K174 (2))\n", extra_ran, extra_cases);
             fail_n++;
         }
         /* the floor's population is the CK_UTF8 cases' (a run without them,
