@@ -28914,3 +28914,9 @@ Next
 - Lessons: an identity claim on a change that touches a budget charge needs a growth family driven to that budget's boundary on both trees (r158 process change, for the skill-edit lane); a cost gate's heavy-row list must include the family the change's data structure serves.
 - Next: U2c-2 brief (CHARGE-UNTESTED optional half needs a design sentence first; ADMISSION-COPY; EDGE-EMIT/ACCEPT-UNIFORM if triggered; `(?<=a|^)b` must decline). Prune u2c1/u2c1fix/u2c1tri/vlbtidy/skilledit1203.
 - (evening) Owner: "graph form" is not a stage of its own, so no name of its own (checkers-tag: "That's fine"): [GRAPH-FORM] renamed [CHECKERS] (checkers.md, checkers_arch.md, checkers_model/), merged db7610d54, pred told (M-8). Owner lifted tonight's hold on condition everything is niced (hold-nice). u2c2-when RULED: U2c-2 tonight from a FRESH session, that project and its side quests only until the morning. Session closed ~21:00 with nothing in flight.
+
+## 2026-12-04 (session 147): U2 stack landed
+- Landed merge 332c71e3e (lane/armfix): [CHECKERS] U2c-2, U2c-3, U2d, U2e plus fix lanes u2c2fix, u2c2fix2, u2c3fix, u2dfix, u2efix, u2stackfix, fencefix (lever fence narrowed) and armfix (axesreg arm, [REACHARM] lint). Dark; default byte-identical. Review rounds r159-r165, all ruled.
+- Gates: 226 sweep green (0 movers, C and --emit-facts), 227 asan green, 240 make test green. Three reds found and fixed: the lever fence scope (fencefix), the S3953 row/arm mismatch (armfix), and the mech run's one expected 74/75 (S3953). Mech green on S3953/S3797/S3798/S71 afterwards.
+- K172 filed (.rxt drops 7 of 8 levers; a bug, not a plan item). make strict and plan-lint clean after the merge.
+- Next: U2e-2 (emitter half) design check; K172 fix lane.

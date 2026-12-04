@@ -91,8 +91,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
-  status (2026-12-03): U1, U2 stage A, U2b (dark, d4c955bb2; r153-r155) and U2c-1 (byte-identical refactors, r158) LANDED; U2 split U2b-U2f (gfu2_report.md), U2c split U2c-1/U2c-2; U3 waits on the 6.2 re-count
-  next: U2c-2 brief (scope: gfu2b_report.md "Proposed split" + r153-r155 PLAN items + `(?<=a|^)b` must decline), then U2d-U2f, U3; U8 applies P-69/P-70; briefs + next checkers.md carry P-79 source-origin
+  status (2026-12-04): U2c-2, U2c-3, U2d, U2e LANDED in merge 332c71e3e (lane/armfix, reviews r159-r165, dark, default byte-identical); U2e-2 (emitter half) next, NOT started, needs its design check; U3 waits on the 6.2 re-count
+  next: U2e-2 design check (checkers.md U2e-2 row (a)-(j): r164 R-2/R-3/R-5/R-7, r165 R-11 NOTED, STEP-CHARGE-ALL); K172 fix lane; then U2f, U3; U8 applies P-69/P-70
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
