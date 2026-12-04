@@ -510,6 +510,18 @@ else
     done <<<"$srout"
 fi
 
+# [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
+# every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
+# row of the right kind, and every row has a reader under src/ (the dead-lever
+# arm, r168b F2); its own self-test plants go red first (sabotage S3992-S3994).
+if hlout="$(python3 -I "$SCRIPT_DIR/harness_levers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$hlout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$hlout"
+fi
+
 echo
 echo "checks passed: $pass"
 echo "checks failed: $fail"

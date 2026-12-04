@@ -226,10 +226,13 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # scans.c and mod_code.c (one language row, three projections).
 # src/facts/walk_arms.def joined at span_arms E1 (lane sae1) WITH the file:
 # facts.h includes it (the walk's restored-arm rows).
+# src/core/harness_levers.def joined at [CHECKERS] U2e-2 R3 (lane u2e2b1) WITH
+# the file: core/internal.h includes it (the lever ids).
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
               src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
-              src/core/kindrow.def src/parse/codelang.def
+              src/core/kindrow.def src/parse/codelang.def \
+              src/core/harness_levers.def
 GEN_TABLES := src/parse/ucd_tables.inc src/core/fold_tables.inc \
               src/enc/utf8_fold_pairs.inc
 

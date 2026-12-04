@@ -894,7 +894,8 @@ static void emit_predicate_axes(StrBuf *sb)
              * refuses it, the internal `pcrec-harness` driver takes it */
             char lever[64] = "";
             if (pcrec_look_rows[i].lever)
-                snprintf(lever, sizeof lever, "harness-only:%s", pcrec_look_rows[i].lever);
+                snprintf(lever, sizeof lever, "harness-only:--harness=%s",
+                         pcrec_harness_lever_name(pcrec_look_rows[i].lever));
             emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
                          pcrec_look_rows[i].deny, 0, lever,
                          pcrec_look_rows[i].applies_desc);

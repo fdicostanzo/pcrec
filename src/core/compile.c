@@ -3667,8 +3667,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * this row. The lever replaces only that last step: the next attempt
          * emits the plain text, stamped "forced-off". Never on a shipped
          * path (`PcrecEmitIn.harness` is the harness entry's alone). */
-        if (cx.job->comp_shell && emit_in && emit_in->harness &&
-            emit_in->harness->compound_off) {
+        if (cx.job->comp_shell &&
+            pcrec_harness_lever_on(emit_in ? emit_in->harness : NULL,
+                                   LEVER_COMPOUND_OFF)) {
             comp_state = COMP_FORCED;
             job_cleanup(&cx);
             continue;

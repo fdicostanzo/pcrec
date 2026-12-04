@@ -638,6 +638,70 @@ static int harness_any(const PcrecHarnessOptions *h)
     static const PcrecHarnessOptions zero;
     return memcmp(h, &zero, sizeof zero) != 0;
 }
+
+/* [CHECKERS] U2e-2 R3: the VALUED levers' parsers (harness_levers.def's
+ * `parse` column), each given the text after `--harness=SPELLING`; 0 on
+ * success, 1 after its diagnostic. */
+/* [MEMFN] R17-b' B1: the set handed to the kit (a test build's) */
+static int lever_parse_measures(const char *v, PcrecHarnessOptions *h)
+{
+    h->measures = harness_measures_load(v);
+    return 0;
+}
+
+/* [MEMFN] R-45: the kit's valued lever, the span forms' inline head. N is
+ * parsed here as strictly as mf_lever parses it (plain decimal digits, no
+ * sign or space; review r35 F23), its top the kit's own constant, so a
+ * refusal is the option's, never a compile's. */
+static int lever_parse_span_head(const char *v, PcrecHarnessOptions *h)
+{
+    unsigned long n = 0;
+    int bad = !*v;
+    for (; *v && !bad; v++)
+        bad = *v < '0' || *v > '9' ||
+              (n = n * 10 + (unsigned long)(*v - '0')) > MF_SPAN_HEAD_MAX;
+    if (bad) {
+        cli_err("--harness=span-head= wants a head of 0..%d positions in decimal digits",
+                MF_SPAN_HEAD_MAX);
+        return 1;
+    }
+    h->span_head = (unsigned)n + 1;
+    return 0;
+}
+
+/* [REQ-EMPTYCAT] span_arms §3.7: the necessary-run walk's restored arms,
+ * names joined by '+' (src/facts/walk_arms.def). */
+static int lever_parse_restore(const char *v, PcrecHarnessOptions *h)
+{
+    int bad = pcrec_walk_arms_parse(v, &h->walk_arms);
+    if (bad >= 0) {
+        const char *bp = v + bad;
+        cli_err("--harness=restore= wants walk arm names joined by '+' "
+                "(no arm '%.*s')", (int)strcspn(bp, "+"), bp);
+        return 1;
+    }
+    return 0;
+}
+
+/* [CHECKERS] U2e-2 R3: `--harness=` + `x` against every lever row: -1 no
+ * row's spelling (the caller's unknown-option path), 0 set, 1 a valued
+ * lever's parser refused (its diagnostic printed). A bit row matches its
+ * whole spelling, a valued row (spelling ends `=`) its prefix. */
+static int harness_lever_arg(const char *x, PcrecHarnessOptions *h)
+{
+#define LEVER_ARG_BIT(SPELLING, FIELD, PARSE) \
+    if (!strcmp(x, SPELLING)) { h->FIELD = 1; return 0; }
+#define LEVER_ARG_VALUE(SPELLING, FIELD, PARSE) \
+    if (!strncmp(x, SPELLING, sizeof SPELLING - 1)) \
+        return PARSE(x + sizeof SPELLING - 1, h);
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    LEVER_ARG_##KIND(SPELLING, FIELD, PARSE)
+#include "core/harness_levers.def"
+#undef PCREC_LEVER
+#undef LEVER_ARG_VALUE
+#undef LEVER_ARG_BIT
+    return -1;
+}
 #endif
 typedef struct {
     pcrec_options opt;
@@ -1292,6 +1356,9 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
     int no_more_opts = 0;
     for (int i = 0; i < argc; i++) {
         const char *a = argv[i];
+#ifdef PCREC_HARNESS
+        int hl;   /* harness_lever_arg's answer (the lever arm below) */
+#endif
         /* [LIM-2] N1: computed once per token so the dispatch below and its
          * body read the SAME match rather than re-scanning the table. */
         const int rom_idx = raise_only_match(a);
@@ -1546,53 +1613,11 @@ static int cli_parse(int argc, char **argv, CliState *st, const char *where, Cli
          * later flag wins (any value option's argv rule). */
         else if (!strncmp(a, "--memfn=", 8)) opt.memfn = a + 8;
 #ifdef PCREC_HARNESS
-        /* [COMPOUND] the harness build's one extra option (§A.11). */
-        else if (!strcmp(a, "--harness=no-compound")) st->harness.compound_off = 1;
-        /* [MEMFN] R17-b' B1: the set handed to the kit (a test build's) */
-        else if (!strncmp(a, "--harness=measures=", 19))
-            st->harness.measures = harness_measures_load(a + 19);
-        /* [MEMFN] R17-b' B2 (R-MS6): the kit's arm-entry counter */
-        else if (!strcmp(a, "--harness=arm-reach")) st->harness.arm_reach = 1;
-        /* [KIT-VERIFY] U1 Z2: changes no byte (the default routes `cover`);
-           read by the KITPROOF trace record; retirement filed under
-           [KIT-VERIFY] */
-        else if (!strcmp(a, "--harness=kit-proof")) st->harness.kit_proof = 1;
-        /* [MEMFN] R-30: the kit's old pre-check form, the window part kept */
-        /* [MEMFN] R-38 K38-2a: the kit's probe lever, run ties leftmost */
-        else if (!strcmp(a, "--harness=run-tie-left")) st->harness.run_tie_left = 1;
-        /* [FIND-MINW] the minimum-width stop's inverse lever */
-        else if (!strcmp(a, "--harness=no-min-width")) st->harness.no_min_width = 1;
-        else if (!strcmp(a, "--harness=mfind")) st->harness.mfind = 1;
-        /* [CHECKERS] U2e the lookaround table's `product` row (its lever) */
-        else if (!strcmp(a, "--harness=product")) st->harness.product = 1;
-        /* [MEMFN] R-45: the kit's valued lever, the span forms' inline head.
-           N is parsed here as strictly as mf_lever parses it (plain decimal
-           digits, no sign or space; review r35 F23), its top the kit's own
-           constant, so a refusal is the option's, never a compile's */
-        else if (!strncmp(a, "--harness=span-head=", 20)) {
-            const char *v = a + 20;
-            unsigned long n = 0;
-            int bad = !*v;
-            for (; *v && !bad; v++)
-                bad = *v < '0' || *v > '9' ||
-                      (n = n * 10 + (unsigned long)(*v - '0')) > MF_SPAN_HEAD_MAX;
-            if (bad) {
-                cli_err("--harness=span-head= wants a head of 0..%d positions in decimal digits",
-                        MF_SPAN_HEAD_MAX);
-                return 1;
-            }
-            st->harness.span_head = (unsigned)n + 1;
-        }
-        /* [REQ-EMPTYCAT] span_arms §3.7: the necessary-run walk's restored
-           arms, names joined by '+' (src/facts/walk_arms.def) */
-        else if (!strncmp(a, "--harness=restore=", 18)) {
-            int bad = pcrec_walk_arms_parse(a + 18, &st->harness.walk_arms);
-            if (bad >= 0) {
-                const char *bp = a + 18 + bad;
-                cli_err("--harness=restore= wants walk arm names joined by '+' "
-                        "(no arm '%.*s')", (int)strcspn(bp, "+"), bp);
-                return 1;
-            }
+        /* [CHECKERS] U2e-2 R3 (checkers.md (h)): every test-only lever, one
+           loop over src/core/harness_levers.def (`harness_lever_arg`) */
+        else if (!strncmp(a, "--harness=", 10) &&
+                 (hl = harness_lever_arg(a + 10, &st->harness)) >= 0) {
+            if (hl) return 1;
         }
 #endif
         else if (!strncmp(a, "--engine=", 9)) {

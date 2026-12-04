@@ -521,6 +521,11 @@ static void product_seen(void *ud, const Ast *a)
 static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
                                          size_t *why_pos, const char **why)
 {
+    /* [CHECKERS] U2e-2 R3 [r168 B9] the second test-only lever lifts the
+     * decline, so each emitter commit lands under a harness-level check
+     * (checkers.md (h), gate item 3a); deleted with this row at (f) */
+    if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT_EMIT))
+        return ENGM_DFA | ENGM_VM;
     ProductSeen ps = { cx, NULL };
     pcrec_ast_visit(a, product_seen, &ps);
     if (!ps.first) return ENGM_DFA | ENGM_VM;

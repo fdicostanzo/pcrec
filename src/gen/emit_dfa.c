@@ -10607,8 +10607,8 @@ static long long cand_min_width(const CandSel *s)
  * under the test build's inverse lever (`--harness=no-min-width`). */
 static bool cand_min_width_applies(const CandSel *s)
 {
-    const PcrecEmitIn *in = s->cx->emit_in;
-    if (in && in->harness && in->harness->no_min_width) return false;
+    if (pcrec_harness_lever_on(pcrec_harness_of(s->cx), LEVER_NO_MIN_WIDTH))
+        return false;
     return cand_min_width(s) >= 2;
 }
 

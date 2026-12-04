@@ -214,6 +214,10 @@ typedef struct {
      * flag-follows-caller-effect rule): the row admits only under it. Off on
      * every shipped compile. */
     unsigned product : 1;
+    /* [CHECKERS] U2e-2 R3 [r168 B9] `--harness=product-emit`: lifts the
+     * `product-unemitted` decline so each emitter commit lands under a
+     * harness-level check; deleted with that row at (f). */
+    unsigned product_emit : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -232,6 +236,48 @@ typedef struct {
     unsigned walk_arms;
     const struct mf_measures *measures;
 } PcrecHarnessOptions;
+
+/* [CHECKERS] U2e-2 R3 (checkers.md (h)): the lever IDS, one per row of
+ * src/core/harness_levers.def (the one declaration of every member above;
+ * tests/core/harness_levers_check.py holds the two to each other).
+ * LEVER_NONE (0): "no lever", a look row's `lever` cell when it has none. */
+typedef enum {
+    LEVER_NONE = 0,
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) LEVER_##ID,
+#include "harness_levers.def"
+#undef PCREC_LEVER
+} PcrecLeverId;
+
+/* Is lever `id` set in `h` (NULL: no harness, every shipped compile)? A bit
+ * row's field is 1, a valued row's field nonzero. The ONE way a compile
+ * reads a bit lever (the check's dead-lever arm counts these calls). */
+static inline bool pcrec_harness_lever_on(const PcrecHarnessOptions *h,
+                                          PcrecLeverId id)
+{
+    if (!h) return false;
+    switch (id) {
+    case LEVER_NONE: return false;
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    case LEVER_##ID: return h->FIELD != 0;
+#include "harness_levers.def"
+#undef PCREC_LEVER
+    }
+    return false;   /* no `default:` (-Wswitch) */
+}
+
+/* Lever `id`'s `--harness=` spelling (a valued row's ends in `=`); NULL for
+ * LEVER_NONE. `--list-axes`' `cli_flag` cell reads it. */
+static inline const char *pcrec_harness_lever_name(PcrecLeverId id)
+{
+    switch (id) {
+    case LEVER_NONE: return NULL;
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    case LEVER_##ID: return SPELLING;
+#include "harness_levers.def"
+#undef PCREC_LEVER
+    }
+    return NULL;
+}
 /* The lever's RESERVED symbol prefix: the namespace table refuses a user
  * prefix beginning with it, and the archive carries exactly one global
  * under it (the lever fence). Not part of the caller contract. */
@@ -5052,12 +5098,19 @@ struct Ctx {
     Job                 *job;
 };
 
+/* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
+ * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
+static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
+{
+    return cx->emit_in ? cx->emit_in->harness : NULL;
+}
+
 /* [KIT-VERIFY] U1 Z2 is this compile the harness lever's `--harness=kit-proof`
  * (PcrecHarnessOptions.kit_proof)? Read only by the KITPROOF trace record
  * (the lever changes no byte). False on every shipped compile. */
 static inline bool pcrec_kit_proof_routed(const Ctx *cx)
 {
-    return cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->kit_proof;
+    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_KIT_PROOF);
 }
 
 /* [UTF-VALID] Raises `Ctx.lb_max` (PCRE2's `max_lookbehind` fact) to `n`
@@ -6032,11 +6085,12 @@ typedef struct PcrecLookRow {
     PcrecLookVmHost   vm_host;
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
-    /* [CHECKERS] U2e the row's TEST-ONLY lever spelling, listed by
-     * `--list-axes` in the row's `cli_flag` cell as `harness-only:SPELLING`
-     * (registry.md §6, r164 R-8; NULL: none, the row is live or denied by
-     * `deny`). A lever row admits only when its lever is on. */
-    const char       *lever;
+    /* [CHECKERS] U2e the row's TEST-ONLY lever, listed by `--list-axes` in
+     * the row's `cli_flag` cell as `harness-only:--harness=SPELLING`
+     * (registry.md §6, r164 R-8); U2e-2 R3: a lever ID of
+     * src/core/harness_levers.def (LEVER_NONE: none, the row is live or
+     * denied by `deny`). A lever row admits only when its lever is on. */
+    PcrecLeverId      lever;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;

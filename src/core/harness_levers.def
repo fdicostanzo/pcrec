@@ -1,0 +1,26 @@
+/* src/core/harness_levers.def -- [CHECKERS] U2e-2 R3 (checkers.md (h)):
+ * THE ONE DECLARATION of the test-only harness levers (`build/pcrec-harness
+ * --harness=SPELLING`, never the public CLI). One row per member of
+ * `PcrecHarnessOptions` (src/core/internal.h), X-macro
+ *   PCREC_LEVER(ID, KIND, "spelling", field, parse)
+ * KIND `BIT` (a one-bit field, set by its spelling alone; `parse` 0) or
+ * `VALUE` (a valued field, spelling ends `=`, its `parse` function in
+ * cli/main.c reads the value). Readers: cli/main.c's argv loop, the
+ * `pcrec_harness_lever_on`/`pcrec_harness_lever_name` accessors
+ * (internal.h), `--list-axes`' `cli_flag` cell through a look row's lever
+ * ID. tests/core/harness_levers_check.py holds every member to exactly one
+ * row and every row to a reader (r168b F2). The compile gate for `.rxt`
+ * compiles is K172's `harness_any` (a whole-record compare), untouched. */
+PCREC_LEVER(COMPOUND_OFF, BIT,   "no-compound",  compound_off, 0)
+PCREC_LEVER(ARM_REACH,    BIT,   "arm-reach",    arm_reach,    0)
+PCREC_LEVER(KIT_PROOF,    BIT,   "kit-proof",    kit_proof,    0)
+PCREC_LEVER(RUN_TIE_LEFT, BIT,   "run-tie-left", run_tie_left, 0)
+PCREC_LEVER(NO_MIN_WIDTH, BIT,   "no-min-width", no_min_width, 0)
+PCREC_LEVER(MFIND,        BIT,   "mfind",        mfind,        0)
+PCREC_LEVER(PRODUCT,      BIT,   "product",      product,      0)
+/* [r168 B9] lifts `product-unemitted` before (f), so each emitter commit
+ * lands under a harness-level check; deleted with that row at (f) */
+PCREC_LEVER(PRODUCT_EMIT, BIT,   "product-emit", product_emit, 0)
+PCREC_LEVER(MEASURES,     VALUE, "measures=",    measures,     lever_parse_measures)
+PCREC_LEVER(SPAN_HEAD,    VALUE, "span-head=",   span_head,    lever_parse_span_head)
+PCREC_LEVER(RESTORE,      VALUE, "restore=",     walk_arms,    lever_parse_restore)

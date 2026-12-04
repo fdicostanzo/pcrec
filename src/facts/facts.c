@@ -246,7 +246,7 @@ static unsigned char pf_walk_arms_of(unsigned restored, PfFactId f)
 static void pf_derive_req_walk(Ctx *cx)
 {
     PatFacts *pf = &cx->job->pf;
-    const PcrecHarnessOptions *h = cx->emit_in ? cx->emit_in->harness : NULL;
+    const PcrecHarnessOptions *h = pcrec_harness_of(cx);
     const ReqWalkParams p = {
         .pos_set    = pcrec_opt_has(cx->opt, PCREC_NO_REQ_RUN_FOLD) ? 1
                     : PCREC_MAX_REQ_RUN_POS_SET,

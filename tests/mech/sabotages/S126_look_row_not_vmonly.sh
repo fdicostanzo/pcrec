@@ -48,5 +48,6 @@ SAB_COUNT=1
 # canonical spelling, and its two alpha aliases point AT it -- so this is the
 # same row it always was, spelled against the current struct rather than
 # relying on a zero default nobody wrote.
-SAB_BEFORE='      ENGM_VM, LOOK_REACH_WIDTHS, NULL },'
-SAB_AFTER='      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, NULL },   /* SABOTAGE S126 */'
+SAB_BEFORE='      ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE },'
+SAB_AFTER='      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE },   /* SABOTAGE S126 */'
+# re-anchored by u2e2b1 (U2e-2 R3, 2026-12-04): the lever table's readers

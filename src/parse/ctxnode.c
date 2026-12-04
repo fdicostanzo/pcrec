@@ -161,8 +161,8 @@ bool pcrec_look_product_body_ok(const Ast *a)
 static bool t3_product_applies(Ctx *cx, const Ast *body, PcrecLookEvidence *ev)
 {
     (void)ev;
-    const PcrecHarnessOptions *h = cx->emit_in ? cx->emit_in->harness : NULL;
-    return h && h->product && pcrec_look_product_body_ok(body);
+    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT) &&
+           pcrec_look_product_body_ok(body);
 }
 
 /* [CHECKERS] (checkers.md §2.1): today's two rows; `product` (U2) and
@@ -178,7 +178,7 @@ const PcrecLookRow pcrec_look_rows[] = {
       "single characters, and every member is one byte of the encoding "
       "(ucp_design.md §2.3)",
       t3_ctx_applies, LOOK_BUILD_CTX, LOOK_DFA_CTX, LOOK_VM_CTX,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, NULL },
+      ENGM_DFA | ENGM_VM, LOOK_REACH_ONE, LEVER_NONE },
     /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
      * reached only through its test-only lever. Its DFA host is the checker
      * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
@@ -193,11 +193,11 @@ const PcrecLookRow pcrec_look_rows[] = {
       "cut-free and reference-free, with every repeat bounded; a body row 1 "
       "admits takes row 1 first unless `-fno-ctx-node` denies it",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
-      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, "--harness=product" },
+      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_PRODUCT },
     { "lookaround", 0,
       "always (fallback) — today's A_LOOK lowering: a VM sub-match",
       t3_always, LOOK_BUILD_LOOK, LOOK_DFA_NONE, LOOK_VM_INLINE,
-      ENGM_VM, LOOK_REACH_WIDTHS, NULL },
+      ENGM_VM, LOOK_REACH_WIDTHS, LEVER_NONE },
 };
 const int pcrec_look_nrows = (int)(sizeof pcrec_look_rows / sizeof pcrec_look_rows[0]);
 

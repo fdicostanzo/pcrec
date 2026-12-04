@@ -13,5 +13,6 @@ SAB_DESC="pcrec arms the arm-entry counter on every harness compile, the lever o
 SAB_DOC_FIGURE="MEASURED 2026-10-17 by lane fdb2land, solo (run_sabotage_matrix.sh S1080) at B2 merged onto the new kit base, after run_finder.sh's summed-count fix: DETECTED, memfnfinder 6fail/886pass (docs/dev/lanes/fdb2land_report.md)."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='        if (cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->arm_reach &&'
+SAB_BEFORE='        if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_ARM_REACH) &&'
 SAB_AFTER='        if (cx->emit_in && cx->emit_in->harness &&   /* SABOTAGE S1080 */'
+# re-anchored by u2e2b1 (U2e-2 R3, 2026-12-04): the lever table's readers

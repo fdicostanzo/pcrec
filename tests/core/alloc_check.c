@@ -1280,7 +1280,7 @@ static int w7_plant(pcrec_error *err)
 static const PcrecLookRow w8_chk_row = {
     "w8-product-test", 0, "test-local (tests/core/alloc_check.c W8b)", NULL,
     LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS,
-    NULL
+    LEVER_NONE
 };
 static Nfa w8_nfa;
 static Dfa w8_dfa;
