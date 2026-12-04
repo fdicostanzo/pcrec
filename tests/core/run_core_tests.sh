@@ -183,8 +183,9 @@ fi
 # CHECKS-5) changed what the facts lines check, not their number.
 # [CHECKERS] U2e (lane u2e): +4 PASS: the UTF-8 checker gate's CK_UTF8 cases
 # (a checker built under -e utf8 through the wrap's gate NONE), each one
-# `utf8-search@from` line from every character boundary. MERGE PENDING
-PRODUCT_CHECK_PASS=704
+# `utf8-search@from` line from every character boundary. Merged onto u2dfix
+# (lane u2efix): 704 + 4 = 708 PASS; the collide pass runs no CK_UTF8 case.
+PRODUCT_CHECK_PASS=708
 PRODUCT_CHECK_NOTE=65
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's

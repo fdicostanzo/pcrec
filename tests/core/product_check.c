@@ -1321,7 +1321,10 @@ static void run_utf8(Ctx *cx, Ast *root)
                 int ps, pe;
                 p2_run_from(code, md, s, n, bnd[b], 0, &ps, &pe);
                 if (pe == P2_INCONCLUSIVE) { t.inc++; continue; }
-                int g = fwd_end_from(fd, fwd_seed(cx, fd, fn, s, n, bnd[b]), s, n, bnd[b]);
+                long junk = 0;
+                const int row = prime_row(fn->prime, s, n, bnd[b], false);
+                int g = fwd_end_from(fd, fwd_seed(cx, fd, s, bnd[b], row, false), s, n,
+                                     bnd[b], &junk);
                 tally(&t, g == pe, buf, g, pe);
             }
         }
