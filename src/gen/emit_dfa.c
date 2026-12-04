@@ -4076,23 +4076,58 @@ static int tr_cell(const Dfa *d, const DfaRepr *r, int i, int cl)
     return t < 0 ? r->dead_cell : r->cell_of(t, d);
 }
 
+/* [CHECKERS] U2e-2 R6 THE ACCEPT VALUE KIND (checkers.md (c)), a declared
+ * first-match table (PCREC_FIRST_ROW): what an accept CELL carries on a
+ * machine, by the row whose test the machine meets first. Each row names its
+ * cell rule (one view's accept -> the emitted cell) and its `accv` column (the
+ * local its forms record the cell into, and the local's initial value; NULL:
+ * the row declares none). Live rows: `tagged` (D164 B3, endmark.md §R.3: the
+ * cell is the mark-distance SET, decoded `ctz` after the reverse pass; its
+ * three `accv` locals stay hand sites in this unit, NOTED) and `plain` (the
+ * accept bit; the fallback). (c) adds `dist` (a `dist_accepts` machine: the
+ * cell `accept ? 1 + adist : 0`, `accv` `forward_accept_value` = 1) before
+ * `plain`, non-combined with `tagged` (3.1). */
+typedef struct {
+    const char *name;
+    bool      (*applies)(const Dfa *d);
+    int       (*cell)(const DView *v);
+    const char *accv;        /* NULL: no row-declared local */
+    int         accv_init;
+} AccValueKind;
+
+static bool avk_tagged(const Dfa *d) { return d->tagged; }
+static bool avk_always(const Dfa *d) { (void)d; return true; }
+/* the cell is the view's accept value as interned: the distance set on a
+ * tagged machine, 0/1 on a plain one */
+static int avk_cell_accept(const DView *v) { return (int)v->accept; }
+
+static const AccValueKind acc_value_kinds[] = {
+    { "tagged", avk_tagged, avk_cell_accept, NULL, 0 },
+    { "plain",  avk_always, avk_cell_accept, NULL, 0 },
+};
+
+/* The row `d`'s accept cells follow. */
+static const AccValueKind *acc_kind_of(const Dfa *d)
+{
+    return PCREC_FIRST_ROW(acc_value_kinds, r, r->applies(d));
+}
+
 /* One cell of the SCALAR accept table: state `i`'s accept VALUE in the plain
- * class context, 0/1 on every untagged machine and the distance set on a
- * tagged one (D164 B3, endmark.md §R.3: the set rides the existing u8 table).
- * One of the three cell derivations the uniform fold and the table emitter
- * share, so that neither reads `d->st[]` a second way. */
+ * class context, by the machine's value kind (`acc_value_kinds[]`). One of
+ * the three cell derivations the uniform fold and the table emitter share, so
+ * that neither reads `d->st[]` a second way. */
 static int acc_cell(const Dfa *d, int i)
 {
-    return d->st[i].up[UPC_PLAIN].accept;
+    return acc_kind_of(d)->cell(&d->st[i].up[UPC_PLAIN]);
 }
 
 
-/* One cell of the WIDE, class-indexed accept table: does state `i` accept
- * when the next byte falls in class `cl`? The class goes through
- * `upc_of_class`, the class's context atom. */
+/* One cell of the WIDE, class-indexed accept table: state `i`'s accept value
+ * when the next byte falls in class `cl` (by the value kind's rule). The
+ * class goes through `upc_of_class`, the class's context atom. */
 static int accw_cell(const Dfa *d, int i, int cl)
 {
-    return d->st[i].up[upc_of_class(d, cl)].accept;
+    return acc_kind_of(d)->cell(&d->st[i].up[upc_of_class(d, cl)]);
 }
 
 /* "Every cell of this table is `value`", or `folded == false`. A table with a
@@ -13354,9 +13389,11 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
     int span = st->scan_span, nx = st->scan_next;
     int acc  = st->up[UPC_PLAIN].accept != 0;
     int facc = (nx < 0) ? 0 : (f->d->st[nx].up[UPC_PLAIN].accept != 0);
-    /* D164 B3 the two cells' VALUES, for a tagged form's `accv`. */
-    int accval  = st->up[UPC_PLAIN].accept;
-    int faccval = (nx < 0) ? 0 : f->d->st[nx].up[UPC_PLAIN].accept;
+    /* D164 B3 the two cells' VALUES, for a form's `accv` (the value kind's
+     * cell rule, U2e-2 R6) */
+    const AccValueKind *avk = acc_kind_of(f->d);
+    int accval  = avk->cell(&st->up[UPC_PLAIN]);
+    int faccval = (nx < 0) ? 0 : avk->cell(&f->d->st[nx].up[UPC_PLAIN]);
 
     /* THE COMMENT IS FOUR LINES AND WAS SEVEN. It is emitted once per edge
      * per machine, i.e. up to twelve times per artifact, and MEASURED at ~900
