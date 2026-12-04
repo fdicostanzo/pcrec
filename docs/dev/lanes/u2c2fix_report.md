@@ -254,8 +254,44 @@ All under nice, log $PCREC_TMPDIR/scratch/u2c2fix/memgate.log
   (scope 4, product 2).
 - `python3 scripts/m6read_check_sab_anchors.py`: every runner plant applies;
   no stale row.
-- Emit sweep vs main and `perf stat`: see STATE AT HANDOFF.
+- `perf stat -e instructions:u -r 5` (nice 19, untasked), main (a82269ef7) built
+  in scratch (`git archive main`) vs this branch, the CLI compile of each
+  pattern (`-p rx -o`), 20 rows: nested-loop family `((a|b)*c){3,6,12}`
+  +0.001/+0.002/-0.001%, `a(b|c)+d` +0.003%; context family (`--features all`)
+  `[\s\w]*$` -0.003%, `\b(foo|bar)\w*\b` -0.003%, `(?i)\bab\w{6}\b` +0.003%,
+  `\b\w*a\w{12}\b` -0.024%, `(?<=x)[ab]*a[ab]{12}c` -0.024%; `-e utf8 \w{40}`
+  +0.001%; growth `(?:a?){2000,4800}b` -0.001% each (4 G / 15 G); the two
+  state-cap optional declines `a{1,4200}` -0.071% and `[ab]*a[ab]{12}c` -0.005%
+  (the release returns blocks earlier); DFA `(a|b|c|d)*abcd(a|b)*` +0.001%;
+  lookahead `x(?=ab)..` +0.005%, k = 14 optional family +0.000%. Worst +0.005%:
+  within 1%. (Rows that failed to compile without `--features all`, ~0.3 M
+  instructions, are a refusal's cost and are not counted.) Script and log:
+  scratch/u2c2fix/perf.sh, perf2.sh, perf.log.
+- **Emit sweep vs main: NOT RUN INLINE.** The box lock was held by
+  `queue:200-u2c3-test` for the whole window (my `emit_sweep` sat WAITING
+  behind it and behind lane u2d's sweep); I killed my waiting copy by PID
+  (safekill) and QUEUED it as job `153-u2c2fix-sweep`, 0 movers expected
+  (the change moves no emission: the only src/gen edits are the four
+  `pf.used` pairs and comments, and `used` feeds `--emit-facts` only). The
+  manager reads its verdict before merging; a mover is a STOP.
+- REACH-only check of the moved/new rows likewise waited on the box lock
+  (stopped); the anchors were checked by `m6read_check_sab_anchors.py` and
+  each regex by hand (F-6), and the mech job re-checks reach per row.
 
 ## STATE AT HANDOFF
 
-STATE: IN PROGRESS (filled at the end)
+- Branch lane/u2c2fix, every fix committed (WIP 1 6eebaf833, WIP 2
+  724cbd3b6, S3862 6b6562728, WIP 3 efe54e76d, this report). Rulings file
+  docs/dev/lanes/u2c2fix_rulings.md: EMPTY at every checkpoint; last R-n
+  applied: none.
+- Owed queue jobs (stages under `nice -n 19`, job scripts in
+  $PCREC_TMPDIR/scratch/u2c2fix/jobs/): `150-u2c2fix-test` (make test via
+  perfrun), `151-u2c2fix-mech` (S71 S3596 S3797 S3798 S3834-S3838
+  S3854-S3862), `152-u2c2fix-asan` (make asan), and the extra
+  `153-u2c2fix-sweep` (emit sweep vs main, the inline gate the box lock
+  blocked). Not waited for.
+- For the manager's ruling: (1) the `pf.used` reshape (Registry rows);
+  (2) FRAME-DOORWAYS not filed (no row found); (3) the two unlisted
+  save/restore sites (census); (4) no default-reachable optional witness
+  for the context/island caps; (5) S3863 unused.
+- No K-numbers filed (no out-of-scope bug found). No abi bump.
