@@ -3903,9 +3903,13 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
  * singleton, its text and answers unchanged); the site declines when any
  * member holds. `dfact_rows[]` is each bit's member, asked in bit order. */
 enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
-       DFACT_DIST_ACCEPTS = 1u << 2 };
+       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
+/* `tagged` (D164 B3): the accept value is a mark-distance set, so an
+ * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
+ * hand test joined `cover-accept`'s set) */
+static bool dfact_tagged(const Dfa *d) { return d->tagged; }
 static bool (*const dfact_rows[])(const Dfa *) = {
-    pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts,
+    pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
 };
 static const struct {
     const char *name;
@@ -3921,7 +3925,7 @@ static const struct {
      * `rdfa` (a lookahead-only product, `z(?=ab)`) */
     [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED | DFACT_RESOLVES },
     [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED },
-    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS },
+    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS | DFACT_TAGGED },
     /* (a) [r167 D9, r168 B3]: the landmark verify on a primed `adfa` would
      * prime from every seed (O(seeds x before)); declined at the BUILD gate */
     [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED },

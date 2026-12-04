@@ -14,5 +14,6 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH_POP='tests/core/start_readers_check.py|^CALL = re\.compile\(r"pcrec_dfa_site_declines|1
 tests/core/run_core_tests.sh|python3 -I "\$SCRIPT_DIR/start_readers_check\.py"|1'
 SAB_COUNT=1
-SAB_BEFORE='    if (pcrec_dfa_site_declines(fd, PCREC_DSITE_PINNED)) return false;'
-SAB_AFTER='    /* SABOTAGE S3952: the pinned decline row is not asked */'
+SAB_BEFORE='      .decline = { PCREC_DSITE_PINNED, CDR_SEL },'
+SAB_AFTER='      /* SABOTAGE S3952: the pinned decline column initializer deleted */'
+# re-aimed by u2e2b1 (U2e-2 R7, 2026-12-04, checkers.md R7): `pinned` moved from start_pinned_applies' literal call into its row's `.decline` column; the plant deletes that initializer

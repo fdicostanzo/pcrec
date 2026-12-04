@@ -1,0 +1,16 @@
+# S4002 -- [CHECKERS] U2e-2 R7 (lane u2e2b1, 2026-12-04): cand_select stops reading the `.decline` column (every column row's decline lost at once)
+#
+# Witness: tests/core/ (start_readers_check.py's decline-site rule: exactly
+# one column-read call; and run_core_tests.sh's decline-set rows under the
+# levers: rev-end's row is a column row).
+# Read the current figure from a run:
+#   bash tests/mech/run_sabotage_matrix.sh S4002
+SAB_ID="S4002-decline-column-unread"
+SAB_FILE="src/gen/emit_dfa.c"
+SAB_SUITES="core"
+SAB_DESC='the one `.decline` column read in cand_select removed (R7)'
+SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4002."
+SAB_REACH_POP='tests/core/start_readers_check.py|DECL_INIT = re[.]compile|1'
+SAB_COUNT=1
+SAB_BEFORE='        if (dm && pcrec_dfa_site_declines(dm, r->decline.site)) continue;'
+SAB_AFTER='        (void)dm;   /* SABOTAGE S4002: the decline column is not read */'

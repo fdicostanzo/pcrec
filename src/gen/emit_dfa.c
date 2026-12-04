@@ -5007,9 +5007,8 @@ static bool locate_empty_applies(const CandSel *s)
  * VM's verify-at, LR-S3: that cell is not in its take). */
 static bool locate_rev_end_applies(const CandSel *s)
 {
-    /* [CHECKERS] U2e the walk has no RESOLVE phase below `search_from`
-     * (checkers.md §3.10's rev-end row): declined on the reverse machine */
-    if (pcrec_dfa_site_declines(&s->cx->job->rdfa, PCREC_DSITE_REV_END)) return false;
+    /* [CHECKERS] U2e-2 R7 the decline (no RESOLVE phase, a one-byte seed on
+     * a primed `rdfa`) is the row's `.decline` column, asked before this */
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
 }
 
@@ -5874,8 +5873,18 @@ typedef struct CandList {
  * `PcrecReseedRow`), and the inline decisions' as rows read by their readers:
  * WINDOW's (`u.window`), WIDTH's (`u.width`) and BOUND's (`u.bound`, the
  * `start_max`/`attempt_max` texts). */
+/* [CHECKERS] U2e-2 R7 (checkers.md R7, r164 R-6, r168 B3): a row's DECLINE
+ * column: the machine-fact decline site whose hazard rules the row out, and
+ * the ROLE naming the machine it is asked of, each site's machine exactly as
+ * its predicate read it before: `sel` the selection's own `s->d`, `job-dfa`
+ * `&job->dfa`, `job-rdfa` `&job->rdfa`. `CDR_NONE` (0, every row without a
+ * `.decline`): no decline. `cand_select` asks it ONCE, before the predicate. */
+typedef enum { CDR_NONE = 0, CDR_SEL, CDR_JOB_DFA, CDR_JOB_RDFA } CandDeclineRole;
+typedef struct { PcrecDeclineSite site; CandDeclineRole role; } CandDecline;
+
 struct CandRow {
     DfaCand        c;          /* identity, deny bits, predicate */
+    CandDecline    decline;    /* U2e-2 R7: the machine-fact decline (above) */
     CandSlot       slot;       /* the question this row answers */
     unsigned       routes;     /* CAND_ON(route) mask, written on every row */
     const char    *tok;        /* today's spelling (trace, stamp, old table) */
@@ -10149,8 +10158,8 @@ static bool start_pinned_applies(const CandSel *s)
     const Dfa *fd = s->d;
     int fs = fd->s0;
     if (fs < 0 || fs >= fd->n) return false;
-    /* [CHECKERS] U2e P3 reads `s1u[]`, the one-byte seed family (§3.10) */
-    if (pcrec_dfa_site_declines(fd, PCREC_DSITE_PINNED)) return false;
+    /* [CHECKERS] U2e P3 reads `s1u[]`, the one-byte seed family (§3.10):
+     * declined through the row's `.decline` column (U2e-2 R7) */
 
     /* P1 — the NARROWED read. */
     if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
@@ -10204,8 +10213,7 @@ static bool start_landing_applies(const CandSel *s)
     if (!pcrec_fact_land_char(cx)->holds) return false;
     /* [CHECKERS] U2e L3 (an unseeded machine) is ASSERTED at emission, and
      * Λ does not imply it on a primed machine (`a(?:|c(?<=xac))` holds Λ):
-     * the decline row is tested here, before the assertion can fire */
-    if (pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_LANDING)) return false;
+     * the row's `.decline` column (U2e-2 R7) is asked before this predicate */
     unanch_start(cx, &us);
     const CandRow *pf = dfa_pf_read(cx, CAND_SLOT_RECOVER, &us);
     /* [MEMFN] R17-b' B2 L4 reads the kit's class of the start-search site:
@@ -10740,6 +10748,12 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
  * in `CandSlot` order. Within a block the rows keep their old table's (or old
  * if/else chain's) order, so the first match is today's on every route
  * (§2.3 item 2). */
+
+/* [CHECKERS] U2e-2 R7 the `reseed` decline, named ONCE: every NEXT row whose
+ * form RE-SEEDS mid-subject (`u.pf.reseeds`) carries it (the selection's own
+ * machine), and the self-check holds the two columns together
+ * (`table-reseed-decline`). */
+#define CAND_DECLINE_RESEED .decline = { PCREC_DSITE_RESEED, CDR_SEL }
 static const CandRow cand_rows[] = {
     /* LOCATE ([OPT-REVEND] L0, locate_finish.md §2.4; asked by
      * `pcrec_emit_dfa_engine` on the body's route and by the path derivation).
@@ -10794,6 +10808,7 @@ static const CandRow cand_rows[] = {
      * where its body is the caller-facing entry); never the forward machine,
      * WINDOW, FIRST or NEXT. */
     { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,
+      .decline = { PCREC_DSITE_REV_END, CDR_JOB_RDFA },
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_ENDSET,
       .list = { [CAND_ROUTE_DFA] = { "locate", 1, "rev-end", PCREC_NO_REV_END } },
@@ -10991,7 +11006,7 @@ static const CandRow cand_rows[] = {
       .tok = "run-pinned-bounded", .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 1, "run-pinned-bounded" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated; under a $/\\Z/\\z view or a word-context accept ([OPT-LITSCAN] S1)",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
                 .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
     { .c = { "run-pinned", PCREC_NO_OFFSET_SKIP | PCREC_NO_RUN_PREFILTER,
@@ -10999,7 +11014,7 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "run-pinned", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 2, "run-pinned" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated ([OPT-LITSCAN] S1)",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
                 .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
     { .c = { "offset-set-bounded", PCREC_NO_OFFSET_SKIP, pf_ofs_bounded_applies },
@@ -11007,14 +11022,14 @@ static const CandRow cand_rows[] = {
       .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 3, "offset-set-bounded" } },
       .desc = "forward scan, an offset-k candidate SET was selected, under a $/\\Z/\\z view or a word-context accept ([OPT-K])",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
                 .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
     { .c = { "offset-set", PCREC_NO_OFFSET_SKIP, pf_ofs_applies },
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "offset-set", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 4, "offset-set" } },
       .desc = "forward scan, an offset-k candidate SET was selected: one memchr at the chosen offset k*, the other offsets verified per candidate ([OPT-K])",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
                 .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
     /* [REQ-HANDOFF-L1] THE HANDOFF RE-ENTERED: below the exact-start rows
@@ -11024,14 +11039,14 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "handoff", .map = CM_LOWERBOUND,
       .hands = CT_LOWER, .list = { [CAND_ROUTE_DFA] = { "prefilter", 5, "handoff" } },
       .desc = "forward scan of the caller-facing body or of a VM hybrid's inlined prefilter where the req-use table chose `handoff` and, under the byte-rate prior, the landmark's mean gap less K exceeds the mean gap of the start-byte set the row below scans (1/h - K > 1/m; K times h below one where no start-byte row applies): at each restart (start state, no accept pending) the pre-check's landmark is re-found from the scan position (the kept hit while still ahead; none is NOMATCH) and the scan moves to c - K where that is ahead, rounded up to a character start and re-seeded where the machine seeds ([REQ-HANDOFF-L1])",
-      .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .scan = PF_SCAN_LANDMARK } },
+      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .scan = PF_SCAN_LANDMARK } },
     /* [START-SET] stage 3: the DFA hat, `-bounded` only (see its section). */
     { .c = { "first-memchr-bounded", PCREC_NO_START_SET, pf_first_memchr_bounded_applies },
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "first-memchr-bounded",
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 6, "first-memchr-bounded" } },
       .desc = "[START-SET] the DFA hat: the unanchored forward scan of a SEEDED machine with a plain skip, a start set S (the start_set fact) not nullable with fewer than 256 members, scanned as T = S, a non-empty proper subset of the start state's escape set E, one byte: memchr for it, stopped at n-1, re-seeding the state from the byte before the landing where the skip moved",
-      .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_memchr_bounded, .reseeds = true,
                 .scan = PF_SCAN_BYTE, .scan_set = pf_dfa_start_set } },
     { .c = { "first-class-bounded", PCREC_NO_START_SET, pf_first_class_bounded_applies },
@@ -11039,7 +11054,7 @@ static const CandRow cand_rows[] = {
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 7, "first-class-bounded" } },
       .desc = "[START-SET] the DFA hat, as first-memchr-bounded with T of several bytes: a 256-entry start_bytes table walk stopped at n-1, re-seeding where the skip moved",
-      .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_class_bounded,
                 .reseeds = true, .scan = PF_SCAN_SET, .scan_set = pf_dfa_start_set } },
     /* [START-SET] stage 2: the VM hat, routed on the VM route alone (the DFA
@@ -11202,6 +11217,7 @@ static const CandRow cand_rows[] = {
      * the two answer identically where both apply and its needs are strictly
      * smaller. Both answer without walking, so both take only `EXISTS`. */
     { .c = { "pinned", PCREC_NO_START_PINNED, start_pinned_applies },
+      .decline = { PCREC_DSITE_PINNED, CDR_SEL },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "pinned", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 1, "pinned" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
@@ -11214,6 +11230,7 @@ static const CandRow cand_rows[] = {
       .desc = "end side, bounded evidence: every match is the same number of bytes W (the width fact's interval [W,W]), so the start is the verified end minus W and no reverse machine is emitted ([START-LANDING])",
       .u.recover = { CRA_END_MINUS_W } },
     { .c = { "landing", PCREC_NO_START_LANDING, start_landing_applies },
+      .decline = { PCREC_DSITE_LANDING, CDR_JOB_DFA },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "landing", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 3, "landing" } },
       .needs = { [CAND_ROUTE_DFA] = { 0, CN(CAND_SLOT_NEXT) } },
@@ -11393,6 +11410,19 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
 #define cand_applies(slot, r, s, flags) ((r)->c.applies(s))
 #endif
 
+/* [CHECKERS] U2e-2 R7 the machine a row's `.decline` role names (NULL: no
+ * decline, or no machine to ask). */
+static const Dfa *cand_decline_machine(const CandSel *s, CandDeclineRole role)
+{
+    switch (role) {
+    case CDR_NONE:     return NULL;
+    case CDR_SEL:      return s->d;
+    case CDR_JOB_DFA:  return &s->cx->job->dfa;
+    case CDR_JOB_RDFA: return &s->cx->job->rdfa;
+    }
+    return NULL;   /* no `default:` (-Wswitch) */
+}
+
 static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flags)
 {
     cand_nested_read(slot, s);
@@ -11402,14 +11432,13 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
         if (pcrec_flags_has(flags, r->c.deny)) continue;
         if (!(r->routes & CAND_ON(s->route))) continue;
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
-        /* [CHECKERS] U2e a form that RE-SEEDS mid-subject (its `reseeds`
-         * column) writes a one-byte seed: on a machine whose decline row
-         * `reseed` holds it is not a candidate, tested BEFORE its predicate
-         * (the hat's assertions follow its declines, checkers.md §3.10), and
-         * here, so every NEXT asker agrees. */
-        if (slot == CAND_SLOT_NEXT && r->u.pf.reseeds && s->d &&
-            pcrec_dfa_site_declines(s->d, PCREC_DSITE_RESEED))
-            continue;
+        /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
+         * the predicate (the hat's assertions follow its declines,
+         * checkers.md §3.10), so every asker of every slot agrees: e.g. a
+         * form that RE-SEEDS mid-subject writes a one-byte seed, wrong on a
+         * machine whose `reseed` row holds */
+        const Dfa *dm = cand_decline_machine(s, r->decline.role);
+        if (dm && pcrec_dfa_site_declines(dm, r->decline.site)) continue;
         if (cand_applies(slot, r, s, flags)) return r;
     }
     return NULL;
@@ -11958,6 +11987,11 @@ static void cand_rows_selfcheck(void)
         const CandRow *r = &cand_rows[i];
         const CandNode *n = &cand_nodes[r->slot];
         unsigned acc = 0;
+        /* U2e-2 R7: a re-seeding NEXT row carries the `reseed` decline, and
+         * only such a row does (CAND_DECLINE_RESEED) */
+        if ((r->slot == CAND_SLOT_NEXT && r->u.pf.reseeds) !=
+            (r->decline.role == CDR_SEL && r->decline.site == PCREC_DSITE_RESEED))
+            cand_oracle_fail("table-reseed-decline", r->c.name, n->name, "selfcheck");
         if (i > 0 && r->slot < cand_rows[i - 1].slot)
             cand_oracle_fail("table-slot-order", r->c.name, n->name, "selfcheck");
         if (!r->routes || (r->routes & ~n->asks))

@@ -1285,7 +1285,7 @@ static void run_case(Ctx *cx, Ast *root)
                     { PCREC_DSITE_RESEED, "p" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
                     { PCREC_DSITE_PINNED, "p" },      { PCREC_DSITE_LANDING, "p" },
                     { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "pr" },
-                    { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "d" },
+                    { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "dt" },
                     { PCREC_DSITE_LANDMARK, "p" },
                 };
                 _Static_assert(sizeof want / sizeof want[0] == PCREC_DSITE_N,
@@ -1296,7 +1296,8 @@ static void run_case(Ctx *cx, Ast *root)
                     if (strchr(fs, 'p') && !pr_seen) continue;
                     const bool exp = (strchr(fs, 'p') && differ[f]) ||
                                      (strchr(fs, 'r') && upc) ||
-                                     (strchr(fs, 'd') && hits[f] != 0);
+                                     (strchr(fs, 'd') && hits[f] != 0) ||
+                                     (strchr(fs, 't') && x->tagged);
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {
                         if (ok) snprintf(why, sizeof why, "%s: decline site %s "
                                          "reads the wrong fact", fname[f],

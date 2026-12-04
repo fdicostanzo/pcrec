@@ -49,6 +49,10 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 TABLE = os.path.join(ROOT, "tests/core/start_readers.tsv")
 FIELD = re.compile(r"(?:->|\.)\s*(s0|s1u|s1g|seedcol|nprime)\b")
 CALL = re.compile(r"pcrec_dfa_site_declines\s*\(([^;]*?)\)\s*[;)&|?]")
+# U2e-2 R7: a site named in a `cand_rows[]` `.decline` column initializer
+# (or the one macro that spells it for many rows)
+DECL_INIT = re.compile(r"\.decline\s*=\s*\{\s*(PCREC_DSITE_\w+)")
+SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
 
@@ -107,6 +111,7 @@ fails = 0
 found = {}      # (file, function) -> the start members it reads
 bodies = {}     # (file, function) -> its stripped body
 calls = {}
+colreads = []   # U2e-2 R7: the files of `.decline.site` column-read calls
 codes = {f: strip(open(os.path.join(ROOT, f), encoding="utf-8").read()) for f in src_files()}
 macros = {}     # macro name -> the start members its body reads
 for f, code in codes.items():
@@ -128,6 +133,10 @@ for f, code in codes.items():
         for m in CALL.finditer(code):
             for e in re.findall(r"PCREC_DSITE_\w+", m.group(1)):
                 calls[e] = calls.get(e, 0) + 1
+            if re.search(r"\bdecline\s*\.\s*site\b", m.group(1)):
+                colreads.append(f)
+        for m in DECL_INIT.finditer(code):
+            calls[m.group(1)] = calls.get(m.group(1), 0) + 1
 
 rows = {}
 for ln in open(TABLE, encoding="utf-8"):
@@ -185,12 +194,15 @@ sites = [e for e in re.findall(r"PCREC_DSITE_\w+", m.group(1) if m else "")
          if e != "PCREC_DSITE_N"]
 bad = [f"{e} x{calls.get(e, 0)}" for e in sites if calls.get(e, 0) != 1]
 extra = sorted(set(calls) - set(sites) - {"PCREC_DSITE_N"})
-if len(sites) >= 8 and not bad and not extra:
-    print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is asked by "
-          f"exactly one `pcrec_dfa_site_declines` call outside src/ir/dfa.c")
+if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == 1:
+    print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is named "
+          f"exactly once, by a literal `pcrec_dfa_site_declines` call outside src/ir/dfa.c "
+          f"or a `cand_rows[]` `.decline` initializer, and the column is read by exactly "
+          f"one call ({colreads[0]}; U2e-2 R7)")
 else:
-    print(f"FAIL: decline sites: {len(sites)} declared (floor 8); not asked exactly once: "
-          f"{', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}"); fails += 1
+    print(f"FAIL: decline sites: {len(sites)} declared (floor {SITES_MIN}); not named exactly "
+          f"once: {', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}; "
+          f"column reads {len(colreads)} (want 1: {', '.join(colreads) or '-'})"); fails += 1
 # (3) the stamp's readers (r165 R-7)
 STAMP_ROLES = {"slot_live": "read", "gchk_expand": "write", "prod_open": "alloc"}
 dfa = codes.get("src/ir/dfa.c", "")

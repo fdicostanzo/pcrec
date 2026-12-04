@@ -42,7 +42,7 @@ src/gen/emit_dfa.c	dfa_needs_seed	SEED	s1u	the one-byte family's own question; a
 src/gen/emit_dfa.c	dfa_needs_gseed	SEED	s1g,s1u	the \G family (no column)
 src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the NEXT rows that reseed: declined by `reseed` (primed) at cand_select
 src/gen/emit_dfa.c	dfa_seed_can_be_scan_head	SEED	s1g,s1u +pcrec_dfa_site_declines	declined by `scan-head` (primed) before it reads s1u/s1g
-src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u +pcrec_dfa_site_declines	declined by `pinned` (primed) before P3 reads s1u
+src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u	declined by `pinned` (primed) before P3 reads s1u: its `cand_rows[]` row's `.decline` column, asked by `cand_select` before this predicate (U2e-2 R7; the census's site rule holds the initializer)
 src/gen/emit_dfa.c	start_landing_assert_unseeded	SEED	s0,s1g,s1u	the L3 assertion: `landing` (primed) declines first
 src/gen/emit_dfa.c	revend_seed_state	SEED	s0,s1u	under rev-end only: declined by `rev-end` (resolves); whether a primed rdfa owes the row too is R-5, PLAN in U2e-2's row
 src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_state)
