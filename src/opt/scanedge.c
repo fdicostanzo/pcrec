@@ -255,9 +255,14 @@ static bool class_invariant(const Dfa *d, const DState *st)
  * conservative — sharing one derivation is worth a smaller accepted population
  * — and the relaxation is a separate soundness argument with its own trigger
  * (the note's §7 item 14). */
-bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
+static inline bool view_invariant(const Dfa *d, const DState *st)
 {
     return st->eolvar < 0 && st->endvar < 0 && class_invariant(d, st);
+}
+
+bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
+{
+    return view_invariant(d, st);
 }
 
 /* Membership eligibility for a scan chain, preconditions (2) and (3): the
@@ -267,7 +272,9 @@ bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
  * exit can stand in for. */
 static bool member_ok(const Dfa *d, const DState *st, bool end_view_ok)
 {
-    if (pcrec_state_view_invariant(d, st)) return true;
+    /* u2efix: the file's own inline copy of the one predicate (the call
+     * cost +0.14% instructions on `a{1,4200}`'s 4,200 states) */
+    if (view_invariant(d, st)) return true;
     if (!end_view_ok || st->eolvar >= 0 || !class_invariant(d, st)) return false;
     /* `endvar >= 0` here. The emitted block records the run's plain bit at a
      * stop on `n` without consulting the view, so a set plain bit over a
@@ -326,15 +333,20 @@ static int acc_of(const Dfa *d, int s)
  * distance and EDGE accept (`pcrec_dview_accept_cmp`), so two members that
  * record different ends never merge (checkers.md §3.2 item 5's comparator
  * row). On a checker-free machine the extra members are zero. */
-static bool acc_same(const Dfa *d, int s, int t, bool at_end)
+static const DView acc_none;   /* the all-zero accept output of `s < 0` */
+
+/* u2efix: inline, the zero view file-scope (read-only): this compare runs
+ * O(states x candidates) times per machine, and the out-of-line call with a
+ * per-call zeroed local cost +0.8% instructions on a 4,200-state build
+ * (`a{1,4200}`, measured against U2d) */
+static inline bool acc_same(const Dfa *d, int s, int t, bool at_end)
 {
-    const DView none = { 0 };
     if (at_end) {
         if (s >= 0 && d->st[s].endvar >= 0) s = d->st[s].endvar;
         if (t >= 0 && d->st[t].endvar >= 0) t = d->st[t].endvar;
     }
-    const DView *a = s < 0 ? &none : &d->st[s].up[UPC_PLAIN];
-    const DView *b = t < 0 ? &none : &d->st[t].up[UPC_PLAIN];
+    const DView *a = s < 0 ? &acc_none : &d->st[s].up[UPC_PLAIN];
+    const DView *b = t < 0 ? &acc_none : &d->st[t].up[UPC_PLAIN];
     return pcrec_dview_accept_cmp(a, b) == 0;
 }
 
