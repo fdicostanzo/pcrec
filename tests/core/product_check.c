@@ -727,7 +727,7 @@ int main(int argc, char **argv)
                  : argc > 3 && strcmp(argv[3], "optdecline") == 0 ? CK_OPTDECLINE
                  : CK_PRODUCT };
     /* `product_check optdecline`: the optional decline rows alone (the
-     * memory gate's valgrind run, docs/testing.md) */
+     * memory gate's valgrind run, docs/testing.md "The setjmp-memory gate") */
     const bool only_opt = argc == 2 && strcmp(argv[1], "optdecline") == 0;
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
