@@ -286,8 +286,18 @@ static const Case cases[] = {
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
 /* [CHECKERS] U2c-3 the COUNT rows (CK_COUNT above): a pattern, the
- * refusal its compile must give (NULL: it builds) and its charge window. */
-typedef struct { const char *pat, *refuse; long long lo, hi; } CountCase;
+ * refusal its compile must give (NULL: it builds) and its charge window.
+ * [CHECKERS] U2d a REVERSE row (`rev`) builds the reverse machine instead
+ * and pins, read from the build trace, its exact interned count, the
+ * RESOLVE states among them (checkers.md §3.11's RESOLVE row: ADMIT and
+ * RESOLVE separately) and its minimized count; a refusal row names the
+ * reverse build as the refusing site. */
+typedef struct {
+    const char *pat, *refuse;
+    long long lo, hi;
+    bool rev;
+    int interned, resolve, minimized;
+} CountCase;
 static const CountCase counts[] = {
     /* [CHECKERS] U2c-3 the projection's COUNT pin (CK_COUNT above), K = 512
      * written-out `(?:ab(?<=ab))`: measured 796,675 charged (the state lists'
@@ -296,19 +306,33 @@ static const CountCase counts[] = {
      * dense unprojected base charged 533,507: the projection splits the
      * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
      * a dense walk table would add ~K x 5K cells (1.3M) */
-    { "(?:ab(?<=ab)){512}", NULL, 700000, 900000 },
+    { "(?:ab(?<=ab)){512}", NULL, 700000, 900000, false, 0, 0, 0 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
      * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
      * through the one decline exit. A window on the build's charge. */
-    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 380000, 440000 },
-    { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", ">32000 states", -1, -1 },
+    { "(?<=[^a]{31})a|(?<=[^b]{31})b|(?<=[^c]{31})c|d", NULL, 380000, 440000, false, 0, 0, 0 },
+    { "(?<=[^a]{32})a|(?<=[^b]{32})b|(?<=[^c]{32})c|d", ">32000 states", -1, -1, false, 0, 0, 0 },
     /* ... and at its CELLS column (rows x classes to PCREC_MAX_TABLE_ENTRIES):
      * a 36-pair checker makes 73 priming classes, so the rows bind at
      * 2,000,000 / 73 = 27,397 before the row cap; n = 26 builds 25,740
      * rows, n = 27 refuses at the priming row */
-    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 250000, 330000 },
-    { "(?<=[^a]{27})a|(?<=[^b]{27})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", ">27397 states", -1, -1 },
+    { "(?<=[^a]{26})a|(?<=[^b]{26})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", NULL, 250000, 330000, false, 0, 0, 0 },
+    { "(?<=[^a]{27})a|(?<=[^b]{27})b|(?<=0a|1b|2c|3d|4e|5f|6g|7h|8i|9j|Ak|Bl|Cm|Dn|Eo|Fp|Gq|Hr|Is|Jt|Ku|Lv|Mw|Nx|Oy|Pz|Q!|R#|S%|T&|U,|V;|W<|X=|Y>|Z@)x", ">27397 states", -1, -1, false, 0, 0, 0 },
+    /* [CHECKERS] U2d §3.11's RESOLVE row, the two-sided count pin at n = 64
+     * (the model, gfmin.py M2-3: ADMIT 67 + RESOLVE 2,147, minimized joint
+     * 2,214; this build has one state fewer in each phase, its dead-state
+     * convention): RESOLVE is C(n+2,2) + O(1), and minimization keeps it
+     * (the range of pending tentatives is information the answer needs) */
+    { "(?<=ab{64})b*", NULL, 90000, 120000, true, 2212, 2146, 2212 },
+    /* ... the builds-within twin AT the reverse state cap's binding point
+     * (ADMIT + RESOLVE together, before minimization: n = 250 builds
+     * 31,879, n = 251 refuses; the model's 31,881 / 32,134, r133), so a
+     * regression that lowers the binding point by one byte of reach is red
+     * here (§3.11 names n = 240 as the twin; 250 is the sharper pin), and
+     * the decline itself at n = 260 (0.3 s CPU measured, lane u2d) */
+    { "(?<=ab{250})b*", NULL, -1, -1, true, 31879, 31627, 31879 },
+    { "(?<=ab{260})b*", ">32000 states", -1, -1, true, 0, 0, 0 },
 };
 enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
 
@@ -836,6 +860,8 @@ static long long opt_charged;
 /* [CHECKERS] U2c-3 a count row's (CK_COUNT) build charge and priming rows */
 static long long count_charged;
 static int count_rows;
+/* [CHECKERS] U2d the count row being run (its `rev` picks the machine) */
+static const CountCase *count_cur;
 
 /* Builds the forward search of a count row (CK_COUNT): the wrapped product
  * NFA through the search row, the charge read around it. */
@@ -845,9 +871,14 @@ static void run_count(Ctx *cx, Ast *root)
     pcrec_ast_visit(root, save_look, &sl);
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
     const long long before = cx->subset_elems;
-    pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
-    pcrec_nfa_wrap_unanchored(cx, &B.fn);
-    pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
+    if (count_cur->rev) {   /* [CHECKERS] U2d the reverse machine alone */
+        pcrec_build_nfa(cx, root, &B.rn, true, false, &pcrec_nfa_lower_product);
+        pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &B.rn, &B.rd, B.rn.start);
+    } else {
+        pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
+        pcrec_nfa_wrap_unanchored(cx, &B.fn);
+        pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
+    }
     count_charged = cx->subset_elems - before;
     count_rows = B.fn.prime ? B.fn.prime->nrows : 1;
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = sl.v[i].row;
@@ -967,13 +998,14 @@ static void count_row(const CountCase *ci, const pcrec_options *o)
     pcrec_error err;
     memset(&out, 0, sizeof out);
     cur = &kc;
+    count_cur = ci;
     hook_ran = false;
     count_charged = -1;
     /* a refusal row reads the REFUSING SITE from the build trace (the
      * search build's own caps can refuse at the same count): stderr is a
      * pipe for the compile, the trace's few lines fit its buffer */
     int pfd[2] = { -1, -1 }, saved = -1;
-    if (ci->refuse && pipe(pfd) == 0) {
+    if ((ci->refuse || ci->rev) && pipe(pfd) == 0) {
         fflush(stderr);
         saved = dup(2);
         dup2(pfd[1], 2);
@@ -995,16 +1027,40 @@ static void count_row(const CountCase *ci, const pcrec_options *o)
     builds_free();
     if (rc == 0) pcrec_output_free(&out);
     /* a REFUSAL row: the compile must refuse naming the cap's count, AT
-     * the priming row */
+     * the priming row ([CHECKERS] U2d: a reverse row, AT the reverse build) */
+    const char *site = ci->rev ? "site=reverse\trefused" : "site=priming-forward\trefused";
     if (ci->refuse) {
-        if (rc != 0 && strstr(err.msg, ci->refuse)
-            && strstr(trace, "site=priming-forward\trefused")) {
+        if (rc != 0 && strstr(err.msg, ci->refuse) && strstr(trace, site)) {
             printf("PASS: %-46.46s count: refuses at the cap (%s)\n", ci->pat, ci->refuse);
             pass_n++;
         } else {
             fprintf(stderr, "FAIL: %.46s: count row: %s (want a refusal naming %s at "
-                    "the priming row); trace: %.300s\n",
-                    ci->pat, rc ? err.msg : "compiled", ci->refuse, trace);
+                    "%s); trace: %.300s\n",
+                    ci->pat, rc ? err.msg : "compiled", ci->refuse, site, trace);
+            fail_n++;
+        }
+        return;
+    }
+    /* [CHECKERS] U2d a reverse row: the trace's reverse line, its exact
+     * counts, and the charge window where the row states one */
+    if (ci->rev) {
+        const char *ln = strstr(trace, "site=reverse\tinterned=");
+        int in = -1, res = -1, mn = -1;
+        long long ch = -1;
+        if (ln) sscanf(ln, "site=reverse\tinterned=%d\tcharged=%lld\tminimized=%d\tresolve=%d",
+                       &in, &ch, &mn, &res);
+        if (rc == 0 && hook_ran && in == ci->interned && res == ci->resolve &&
+            mn == ci->minimized && (ci->lo < 0 || (ch >= ci->lo && ch <= ci->hi))) {
+            printf("PASS: %-46.46s count: reverse interned %d (resolve %d), minimized %d, "
+                   "charged %lld\n", ci->pat, in, res, mn, ch);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: %.46s: reverse count row: %s; interned %d (want %d), "
+                    "resolve %d (want %d), minimized %d (want %d), charged %lld "
+                    "(window [%lld, %lld])\n", ci->pat,
+                    rc ? err.msg : hook_ran ? "compiled" : "hook not run",
+                    in, ci->interned, res, ci->resolve, mn, ci->minimized, ch,
+                    ci->lo, ci->hi);
             fail_n++;
         }
         return;
@@ -1065,6 +1121,9 @@ int main(int argc, char **argv)
     /* `product_check optdecline`: the optional decline rows alone (the
      * memory gate's valgrind run, docs/testing.md) */
     const bool only_opt = argc == 2 && strcmp(argv[1], "optdecline") == 0;
+    /* [CHECKERS] U2d `product_check counts`: the COUNT rows alone (the
+     * lane's n/2n/4n and decline-time measurements) */
+    const bool only_counts = argc == 2 && strcmp(argv[1], "counts") == 0;
     setvbuf(stdout, NULL, _IOLBF, 0);   /* PASS/FAIL lines interleave in order */
     if (!p2_open()) {
         printf("\n  *** SKIP: libpcre2-8-0 not present: the product's reference is\n"
@@ -1080,6 +1139,7 @@ int main(int argc, char **argv)
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
         if (only_opt && ci->kind != CK_OPTDECLINE) continue;
+        if (only_counts) break;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
         if (ci->kind == CK_OPTDECLINE) { optdecline_row(ci, &o); continue; }
         cur = ci;
