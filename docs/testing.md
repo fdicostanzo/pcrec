@@ -4007,6 +4007,11 @@ flag text, because an answer sweep reads AGREE on a flag that never arrived.
 `axesmemfn`, S1026). `tests/axes/CLAUDE.md` has the mechanism and
 `docs/dev/lanes/runaxes_report.md` the measured table.
 
+Mech arm `axesreg` (armfix, 2026-12-04) runs `tests/registry/axes_registry_check.sh` from the plant tree
+(its `build/pcrec` + `build/pcrec-harness`); the `registry` arm never ran that script, so S3953 (the lever listed
+without `harness-only:`) read UNDETECTED. `scripts/check_sab_reach_arms.py` ([REACHARM], in `make test-codegen`)
+holds every row's `.sh`/`.py` REACH_POP target to be run by a declared arm.
+
 ### The classification rule (manager's ruling, 2026-08-26)
 
 The FIRST full-corpus run of `make test-axes` FAILED four axes with **zero

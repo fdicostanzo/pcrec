@@ -7,7 +7,7 @@
 #   bash tests/mech/run_sabotage_matrix.sh S3953
 SAB_ID="S3953-lever-listed-unmarked"
 SAB_FILE="src/dump/axes_dump.c"
-SAB_SUITES="registry"
+SAB_SUITES="axesreg"
 SAB_DESC='--list-axes lists the test-only lever without its harness-only: mark (r164 R-8)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3953."
 SAB_REACH_POP='tests/registry/axes_registry_check.sh|^ +harness-only:\*\)|1'
