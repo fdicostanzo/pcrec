@@ -3,7 +3,7 @@
 Lane u2e (opus), worktree worktrees/u2e, branch lane/u2e, cut from lane/u2d at 70f3908fe.
 Every process ran under `nice -n 19` (owner hold-nice, 12-03).
 
-STATE: in progress (WIP 1: the census).
+STATE: delivered for review (R-1 option (ii) applied; owed runs queued, see STATE AT HANDOFF).
 
 ## Premise test
 
@@ -101,3 +101,175 @@ Compared with u2c3's list (about 25 sites, its report "Premise test"): the same 
 A13-A19 and A23, which its list did not name; A23 (the engine-empty proof) is the one with a
 consequence: unrouted, a primed machine whose `s0` never escapes would be declared EMPTY although a
 search from > 0 starts in another column row.
+
+Under R-1 the census's "step 5" rows split: the `primed` AXIS D row (A21) and the emitter rows of D
+(the accept tables, `dir_rev_bound_accept`, the attempt emitter) are U2e-2's; the lever row is this
+lane's.
+
+## Decline readers
+
+ONE machine-fact table, `decline_rows[]` (src/ir/dfa.c), and ONE query, `pcrec_dfa_site_declines(d,
+SITE)` (internal.h). Each declared site (`PcrecDeclineSite`) names the ONE fact it reads; no site
+reads a fact by hand:
+
+| site | fact | reader (file) |
+|---|---|---|
+| reseed | `primed` | `cand_select` (emit_dfa.c): a NEXT-slot row whose `u.pf.reseeds` column is set is skipped before `cand_applies`, so the row's own column, not a name, marks a re-seeding form (A1, A2) |
+| window-reseed | `primed` | `pf_window_of`'s `reseed` conjunct (A5; no kit event) |
+| pinned | `primed` | `start_pinned_applies` (A6) |
+| landing | `primed` | `start_landing_applies` (A7) |
+| scan-head | `primed` | `dfa_seed_can_be_scan_head` answers TRUE, its safe direction (A8) |
+| rev-end | `resolves` (of `Job.rdfa`) | `locate_rev_end_applies` (A9) |
+| cover-entry | `primed` (of `Job.adfa`) | known.c `cc_entry` (A10) |
+| cover-accept | `dist_accepts` | known.c `cc_unmarked`, detail "distance" (A11) |
+
+The dead-start readers (B) read the start-index column: `dfa_start_from_context` adds
+`pcrec_dfa_primed`; `dfa_seed_has_dead` ends in `pcrec_dfa_seedcol_has_dead` (a dead cell in ANY row);
+the engine-empty proof (A23) treats a primed machine as seeded and loops over every column row
+through `pcrec_dfa_seed_of`.
+
+Checked: product_check's facts block states the eight site -> fact pairs BY HAND (checkers.md 3.10)
+and reads each machine's expectation from its CHECKER LIST (consumed / upcoming / any nonzero
+`adist`), not from the fact record, so a swapped table row reads red; plus the column reader against
+a direct `pcrec_dfa_seed_of` scan. On every checker-free machine every fact is false, so every site
+passes through unchanged (default byte identity, below).
+
+## Distance value readers
+
+ACCEPT-UNIFORM (carried table, r155 ACCEPT-3): ONE `pcrec_dstate_accept_uniform(d, st)` (internal.h)
+on `pcrec_dview_accept_cmp` (accept, adist, edge). Read by scanedge.c `class_invariant` and emit_dfa.c
+`state_acc_varies`. scanedge's chain-member tests read the same compare: `member_ok`'s end-view test
+compares `adist` too, and `same_shape` compares views through a new `acc_same` (the removed
+`end_acc_of` was its only other home). On checker-free machines `adist`/`edge` are 0, so the compare
+equals the old `accept`-only one.
+
+A FINDING, stated plainly: no built machine distinguishes the two compares yet. product_check counts
+states whose views agree in `accept` and differ in `adist`/`edge`: 0 over every product case, and 0
+over five extra probes written to provoke one (word-boundary hosts around tentative accepts,
+`(?:\ba|ba)(?=b{0,2}c)b*` and four siblings; probes not kept). So an accept-only plant at
+ACCEPT-UNIFORM has no witness today and NO mech row is filed for it (an UNDETECTED row by
+construction); the facts-block check stays (it is exact by definition, reads all three members by
+hand). The witness is owed with U2e-2, whose emitter is the first reader that can observe it.
+
+The other `adist` readers in table D are emitters, all U2e-2's (R-1 items (c), (d)).
+
+## UTF-8 checker gate
+
+3.1's gate input, built: `pcrec_nfa_wrap_unanchored(cx, nfa, PcrecWrapGate)` with `COMPILE` (the
+host's own start gate, both compile.c callers, byte-identical) and `NONE` (no gate built, no omission
+check: the checker's). `checker_build` passes `NONE` for its consumed side, and its start-gated
+encoding refusal is DELETED. (Also fixed here: the parameter first shadowed a local `gate`, which
+`make strict` caught; renamed `wgate`.)
+
+Checked: product_check's `CK_UTF8` kind, against libpcre2 in UTF mode, from every character boundary:
+`(?<=éé)x` (132 positives / 2005 subjects), `(?<!éa)x+` (948), `(?<=[^a]{2})x` (420), `x(?=éa)`
+(64), all PASS. Product_check: 679 PASS / 51 NOTE / 0 FAIL (pin 675 -> 679). The witness at the CLI,
+`-e utf8`, `(?<=éé)x`: `ééx` -> match 4 5, `xééx` -> 5 6, `éx` and `éé` -> nomatch, with and
+without the lever (the lever's compile is the VM's, below).
+
+## Lever row and admission
+
+- The row: `product` in `pcrec_look_rows[]` (src/parse/ctxnode.c), between `ctx-node` and the
+  fallback (the registry's last-row tie still holds: 18 rows display `lookaround`). act
+  LOOK_BUILD_LOOK, dfa_host LOOK_DFA_CHECKER, vm_host LOOK_VM_INLINE, mask DFA|VM, reach WIDTHS.
+- Its lever: `PcrecHarnessOptions.product`, spelled `--harness=product` (cli/main.c, pcrec-harness
+  only; build/pcrec rejects it), a new `lever` column on the row that `--list-axes` lists. Added to
+  run_axes.sh's `INTERNAL_ARMS`.
+- ADMISSION-COPY: `pcrec_look_product_body_ok` (ctxnode.c), iterative on CAT/ALT spines, is the ONE
+  home of 6.1's admission (classes, empties, concatenation, alternation, BOUNDED repeats; any
+  capture, cut, assertion, nested lookaround, `\G`, `\K`, reference, call, callout, variable
+  declines). `checker_build` now ASSERTS the node's recorded row (`dfa_host == LOOK_DFA_CHECKER`)
+  before building; `checker_kind_ok` is documented as the structural backstop only.
+- `(?<=a|^)b`: `^` is an assertion in the body, so the row declines and the fallback takes it: a VM
+  compile, never an internal error (with and without the lever).
+- THE DECLINE ROW (R-1): ONE `analyses[]` row, `product-unemitted` (src/opt/select_engine.c), reads
+  the recorded row's `dfa_host` COLUMN of every lookaround (never the name) and answers VM only, why
+  "a lookaround hosted as a checker product (its emitter is not built)". Node-derived (no flag lifts
+  it). Under the lever the artifacts of `(?<=ab)c`, `(?=ab)a`, `x(?!a{2,3})`, `(?<=éé)x`,
+  `q(?<=[^a]{2})x+` differ from the default's ONLY in `RX_ENGINE_WHY` (diffed).
+- Checked: run_core_tests.sh's lever-row section, expectations stated from 6.1: 4 admitted bodies ->
+  product (VM), 5 outside the admission (`(?<=a|^)b`, `x(?=a+)`, `(?=(?>ab))a`, `(?=a\b)a`,
+  `(?<=a(?=b))b`) -> the fallback, `(?<=a)b` -> ctx-node (DFA); plus the lever-off control.
+- The --list-axes delta (the ONE declared dump delta this unit owns; `seed 1 primed` is U2e-2's):
+  `ctx-node 2 product ... --harness=product ...` is new and the fallback moves to `ctx-node 3`. Every
+  other surface (`--list-syntax/-definitions/-verbs/-families/-limits/-schema`) is identical to the
+  base binary (diffed). emit_sweep's `--dumps-declared-new` now accepts `KEY@F` (judged by the LINE
+  on the REF side, since the order field shifts); the job declares `--dumps-declared-new
+  --list-axes:ctx-node@2 --dumps-declared-rows --list-axes:ctx-node@2`. Checked in-process: the
+  declared pair passes, no declaration and a self-compare read red. A limit, said plainly: for an
+  insertion that renumbers, `ctx-node@2` and `ctx-node@3` as the "new" row describe the same edit, and
+  both pass.
+- Spec hunk: docs/spec/tuning.md §2.32's table gains the row (three rows; the lever named as
+  internal; "the table answers as the two rows around it" without it).
+
+## Emitter
+
+Not built, by R-1: U2e-2, recorded in checkers.md's carried table as its own unit with the list (a)
+the priming table and seedcol as emitted tables + the `primed` AXIS D initializer at
+search/adfa/nedfa, (b) the emitted RESOLVE phase, (c) `adist` recording across every accept-probe
+form, (d) EDGE-EMIT; with it, the `product-unemitted` row is deleted, the lookaround diff becomes the
+answer gate (§4 gains the lookbehind files), the 51-row state-count check, and PROJECTION-NONMONOTONE's
+design question. EDGE-EMIT and PROJECTION-NONMONOTONE rows say "MOVED to U2e-2".
+
+## Lookaround diff under the lever
+
+`tests/lookaround/run_lookaround_diff.sh` gained the `LOOK_FLAGS` hook (every compile except
+vlb_accept.py's own driver). Run as `LOOK_FLAGS=--harness=product PCREC=build/pcrec-harness`: 11
+checks passed, 0 failed (§1 11446 pcre2-only cells, §4 72 patterns default vs VM, §5 661 patterns,
+§8 195 patterns, all 0 disagreements).
+
+SAID PLAINLY: this checks the lever route's declines and the VM's answers. It is NOT yet the product
+machine's answer gate: no product machine is emitted (every admitted lookaround declines to the VM),
+so §4's "default vs --engine=vm" compares two VM artifacts. That gate moves to U2e-2.
+
+## Bounds and cost
+
+- No new budget site: the lever row adds no build (its DFA route declines before any DFA build of the
+  host); the checker builds that product_check drives are U2b-U2d's, under their existing rows.
+- Compile cost, `instructions:u`, median of 5, taskset core 7, vs base 70f3908fe (built in scratch):
+  25 rows = u2d's 19 heavy and nested-loop rows + its 3 lookbehind rows + `(?<=ab{64})b*`,
+  `x(?=[ab]{12}c)` and `(?:(?:a*b*)*c?){400}d` (the nested-loop family at a larger n). Worst
+  +0.214% (`(?:\w+\s){2,3}\w+`, utf8 ucp), the nested family +0.002%. Within 1%.
+- Default byte identity: the emitter's new readers all pass through on checker-free machines (every
+  fact false, `adist`/`edge` 0); the full proof is the owed u2e-sweep (0 movers expected, the one
+  declared dump delta above).
+
+## Sabotage
+
+Fifteen rows, S3884-S3898, suite `core`, all REACHED (`REACH_ONLY=1`: rows=15 reached=15), anchors
+resolve (`m6read_check_sab_anchors.py`):
+
+| row | plant | witness |
+|---|---|---|
+| S3884-S3891 | each `decline_rows[]` entry reads the wrong fact (reseed/pinned/landing/cover-entry -> resolves, window-reseed/scan-head -> dist_accepts, rev-end/cover-accept -> primed) | product_check facts block |
+| S3892 | the dead-start column reader scans row 0 only | product_check facts block |
+| S3893 | the checker wrap takes the COMPILE gate (the UTF-8 gate reverts) | product_check `utf8-search@from` |
+| S3894 | the admission admits an unbounded repeat | lever-row section `x(?=a+)` |
+| S3895 | the row applies under its lever with no admission | lever-row section `(?<=a\|^)b` |
+| S3896 | `product-unemitted` answers both engines | lever-row section (engine dfa) |
+| S3897 | the ADMISSION-COPY assert inverted | product_check (every build) |
+| S3898 | the row applies without its lever | lever-off control |
+
+S126 re-anchored (the rows' new `lever` column). Verdicts: the owed u2e-mech (16 rows). NOT PLANTED,
+with the reason: ACCEPT-UNIFORM (no witness machine, above); the site READERS' presence in the
+emitter (`cand_select`, `pf_window_of`, ... ): on a checker-free machine they pass through, and a
+plant that inverts one moves default bytes that only test-codegen and the sweep see, and test-codegen
+is red on this branch by inheritance; they get lever witnesses with U2e-2's emitter.
+
+## STATE AT HANDOFF
+
+- Branch lane/u2e, commits on 70f3908fe: WIP 1 26d5a3cf6 (census), WIP 2 b8bedb3a8 (decline rows,
+  ACCEPT-UNIFORM, UTF-8 gate), WIP 3 32c45fb57 (lever row), WIP 4 538161a31 (checks, sabotage), the
+  S126 re-anchor, and the final commit with this report. Last ruling applied: R-1 (option (ii)).
+- Run here, green: `make strict`; `make test-core` (product_check 679/51/0, lever rows); 
+  `run_ctxnode_tests.sh` (502/0); the lookaround diff under the lever (11/0); REACH_ONLY 15/15; anchors.
+- INHERITED RED (not fixed, per the manager): lane/u2c3's and lane/u2d's make test red on
+  test-registry and test-codegen; this branch inherits it. Seen here: test-registry's one FAIL is
+  `GCHK_PENDING = -1` in src/ir/dfa.c, an enum member on neither limits allowlist, present at base
+  70f3908fe (triage lane u2c3tri). u2e-test will read RED on those two stages.
+- OWED, queued (box queue, every stage `nice -n 19`), keys: `206-u2e-test` (make test),
+  `207-u2e-mech` (S3884-S3898 + S126), `208-u2e-sweep` (emit_sweep vs the base binary in scratch, 0
+  movers + the declared `--list-axes` delta), `209-u2e-axes` (make test-axes incl. the new
+  `--harness=product` arm). None is chained on u2e-test (it inherits a red). Job scripts:
+  /var/tmp/pcrec-pcrec/scratch/u2e/jobs/.
+- Next unit: U2e-2 (checkers.md carried table), its own design round first.
