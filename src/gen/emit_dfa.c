@@ -6004,7 +6004,10 @@ struct DfaDir {
      * before THAT, the one writer of the state at entry). */
     const char *seed_cond;
     const char *seed_byte;
-    const char *at_bound;     /* "there is no byte left to consume" */
+    /* "there is no byte left to consume": a TEMPLATE over the `bound`
+     * column below (U2e-2 R9); a form reads `DfaForm.at_bound`, formatted
+     * once by `dfa_form_derive` */
+    const char *at_bound;
     const char *peek;         /* the byte to consume, WITHOUT consuming it */
     const char *consume;      /* the byte to consume, consuming it */
     const char *advance;      /* the statement that consumes it */
@@ -6022,8 +6025,15 @@ struct DfaDir {
      * error. There is no `emit_scan` method beside them — unlike `emit_skip`,
      * the three directions' scan loops differ in nothing else, so the
      * emitter is written once and called from all three. */
-    const char *scan_more;
+    const char *scan_more;    /* a TEMPLATE over `bound`, as `at_bound` */
     const char *scan_back;
+    /* [CHECKERS] U2e-2 R9 (checkers.md (b), r167 D7) THE BOUND COLUMN: the
+     * expression the walk may not pass (forward `subject_length`, the reverse
+     * floor `search_from`), the ONE value `at_bound`/`scan_more` are
+     * formatted over. The reverse RESOLVE floor (`reverse_floor` on a
+     * `reverse && resolves` form) is (b)'s pick in `dfa_form_derive`, not a
+     * sixth direction. */
+    const char *bound;
 };
 
 /* [MEMFN] R17-a THE DEFINED FIND (setfind.md §11.1): a set FIND defined at
@@ -6052,6 +6062,10 @@ struct DfaForm {
     const Dfa     *d;
     const char    *p;              /* the artifact prefix */
     const DfaDir  *dir;
+    /* [CHECKERS] U2e-2 R9 the direction's two bound strings, formatted ONCE
+     * over its `bound` column (`dfa_form_derive`); every reader reads these,
+     * never the direction's templates */
+    const char    *at_bound, *scan_more;
     const DfaRepr *repr;
     const CandRow *pf;
     const DfaView *view;
@@ -6748,7 +6762,7 @@ static void acc_emit_probe(StrBuf *c, const DfaForm *f)
  * advances the position itself, so this arm needs no separate advance. */
 static void acc_emit_tail_scalar(StrBuf *c, const DfaForm *f)
 {
-    pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->dir->at_bound);
+    pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->at_bound);
     pcrec_sb_printf(c, "%s%s = %s_%s_step(%s%s, %s_%s_byte_class[%s]);\n",
               f->dir->bind, f->dir->statev, f->p, f->dir->c.name,
               fold_arg(f, &f->tr_fold, "next_state"),
@@ -6790,7 +6804,7 @@ static void acc_emit_tail_by_class(StrBuf *c, const DfaForm *f)
      * boundary and the token is live, so both are unreachable by
      * construction. */
     const char *ind = f->dir->bind, *m = f->dir->c.name, *p = f->p;
-    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->dir->at_bound);
+    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->at_bound);
     f->dir->emit_bound_accept(c, f);
     pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
     pcrec_sb_printf(c, "%s{\n", ind);
@@ -9709,7 +9723,7 @@ static void dir_rev_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
      * but the reverse machine reaches this emitter today, so the text is
      * unchanged; spelling it from `dir->c.name` is what stops the next
      * direction re-learning [ENG-ABS]'s lesson. */
-    PcrecAdvance sa = stay_advance(f, K, f->dir->scan_more);
+    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
@@ -9802,10 +9816,11 @@ static const DfaDir dfa_dir_forward = {
     "a match may end",
     "    if (search_from > subject_length) return 0;\n", "return 0;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length",
 };
 
 static const DfaDir dfa_dir_reverse = {
@@ -9821,10 +9836,11 @@ static const DfaDir dfa_dir_reverse = {
     "the backwards walk has consumed a whole match",
     NULL, NULL,
     "match_end_position < subject_length", "subject[match_end_position]",
-    "rewind_position <= search_from",
+    "rewind_position <= %s",
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
-    "rewind_position > search_from", "rewind_position + 1",
+    "rewind_position > %s", "rewind_position + 1",
+    "search_from",
 };
 
 /* [ENG-ABS] THE THIRD DIRECTION, and it is a direction in exactly axis F's
@@ -9874,10 +9890,11 @@ static const DfaDir dfa_dir_anchored = {
     "a match beginning at ctx->pos may end",
     "    if (search_from > subject_length) return -1;\n", "return -1;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length",
 };
 
 /* [LANDWALK] THE LANDMARK WALK's TWO DIRECTIONS. `landmark` is the reverse
@@ -9902,10 +9919,11 @@ static const DfaDir dfa_dir_landmark = {
     "the backwards walk has consumed the prefix and its landmark",
     NULL, NULL,
     "match_end_position < subject_length", "subject[match_end_position]",
-    "rewind_position <= search_from",
+    "rewind_position <= %s",
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
-    "rewind_position > search_from", "rewind_position + 1",
+    "rewind_position > %s", "rewind_position + 1",
+    "search_from",
 };
 
 static const DfaDir dfa_dir_lmverify = {
@@ -9919,10 +9937,11 @@ static const DfaDir dfa_dir_lmverify = {
     "a match beginning at the walk's start may end",
     NULL, "break;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length",
 };
 
 /* ---- AXIS G: WHICH FORM THE ANCHORED MATCH-HERE ENTRY TAKES -------------
@@ -13392,7 +13411,7 @@ static PcrecAdvance edge_advance(const DfaForm *f, int head, const char *test, i
     member[0] = test;
     return (PcrecAdvance){
         .stride = 1, .member = member,
-        .set = set, .reverse = f->dir->reverse, .more = f->dir->scan_more,
+        .set = set, .reverse = f->dir->reverse, .more = f->scan_more,
         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
         .count = span < 0 ? NULL : "scan_run_length", .count_start = 1,
         .span = span < 0 ? MF_SPAN_UNBOUNDED : (uint64_t)span,
@@ -13462,7 +13481,7 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
      * the loop's own first iteration would have done anyway. */
     const char *test = scan_test(f, head);
     pcrec_sb_printf(c, "%sif (%s == %d && %s && ", ind, f->dir->statev,
-              f->repr->cell_of(head, f->d), f->dir->scan_more);
+              f->repr->cell_of(head, f->d), f->scan_more);
     pcrec_sb_puts(c, test);
     pcrec_sb_puts(c, ") {\n");
     PcrecAdvance ea = edge_advance(f, head, test, span);
@@ -13542,6 +13561,8 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     f->d       = d;
     f->p       = cx->opt->prefix;
     f->dir     = dir;
+    f->at_bound  = dfa_fragf(cx, dir->at_bound, dir->bound);
+    f->scan_more = dfa_fragf(cx, dir->scan_more, dir->bound);
     f->from    = dir->reverse ? NULL : "search_from";
     f->lbl     = dir->c.name;
     f->dead    = dir->dead_entry;
