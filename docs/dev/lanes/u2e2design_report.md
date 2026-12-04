@@ -60,4 +60,6 @@ For the manager (word slugs; lean; RUN):
 
 ## STATE AT HANDOFF
 
-STATE: done. Design committed on lane/u2e2design (docs/design/checkers.md REVISION 5; this report; the history index line). Rulings file `docs/dev/lanes/u2e2design_rulings.md`: empty at every read (last applied: none). OWED: none. Next: the manager's critic round on REVISION 5's U2e-2 section, then a build go; the build lane starts with E-5's binding check and R1.
+STATE: done. Design committed on lane/u2e2design (docs/design/checkers.md REVISION 5; this report; the history index line). Rulings file `docs/dev/lanes/u2e2design_rulings.md`: empty at every read (last applied: none).
+OWED: none
+Next: the manager's critic round on REVISION 5's U2e-2 section, then a build go; the build lane starts with E-5's binding check and R1.
