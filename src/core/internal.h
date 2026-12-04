@@ -6031,7 +6031,8 @@ typedef struct PcrecLookRow {
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
     /* [CHECKERS] U2e the row's TEST-ONLY lever spelling, listed by
-     * `--list-axes` beside the row (NULL: none, the row is live or denied by
+     * `--list-axes` in the row's `cli_flag` cell as `harness-only:SPELLING`
+     * (registry.md §6, r164 R-8; NULL: none, the row is live or denied by
      * `deny`). A lever row admits only when its lever is on. */
     const char       *lever;
 } PcrecLookRow;

@@ -187,10 +187,11 @@ const PcrecLookRow pcrec_look_rows[] = {
      * emitter is not built, unit U2e-2), so a lever compile lands on the VM
      * column; the mask states the row's own engines. */
     { "product", 0,
-      "the body is capture-free, assertion-free, cut-free and reference-free, "
-      "every repeat in it is bounded (a one-character body meets `ctx-node` "
-      "first) "
-      "(checkers.md §6.1); test-only (its lever)",
+      /* r164 R-9: tuning.md §2.32¶1 row 2's `applies` cell, word for word
+       * (checkers.md §6.1 is the admission's design) */
+      "the lever is on, and the body is capture-free, assertion-free, "
+      "cut-free and reference-free, with every repeat bounded; a body row 1 "
+      "admits takes row 1 first unless `-fno-ctx-node` denies it",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
       ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, "--harness=product" },
     { "lookaround", 0,
