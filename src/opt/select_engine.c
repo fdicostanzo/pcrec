@@ -480,15 +480,64 @@ static const char ISLAND_ANCHOR_WHY[] =
     "a start anchor (^, \\A, \\G or (?m)^) beside a word boundary over the "
     "Unicode word set";
 
+/* The earliest node (least `reg_at`) whose recorded lowering row hosts the
+ * DFA as a checker (`pcrec_look_is_product`). */
+typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
+
+static void product_seen(void *ud, const Ast *a)
+{
+    ProductSeen *ps = ud;
+    if (!pcrec_look_is_product(ps->cx, a)) return;
+    if (!ps->first || a->reg_at < ps->first->reg_at) ps->first = a;
+}
+
+/* [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1) THE ISLAND's EXCLUSION
+ * LIST, a declared first-match table: each row a node kind the character-
+ * stepped island cannot host beside the set, with its WHY; the island then
+ * admits NO engine and `island_refuse` refuses by name. `start anchor`
+ * (today's: the island has no attempt form) and `product` (the island's
+ * machines are lowered ERASE, `pcrec_nfa_lower_island`: a checker-hosted
+ * lookaround would be erased in the ENGINE's own machine). The last row is
+ * the fallback: no exclusion. */
+static const char ISLAND_PRODUCT_WHY[] =
+    "a lookaround hosted as a checker product beside a word boundary over "
+    "the Unicode word set";
+typedef struct {
+    const char *why;
+    const Ast *(*node)(Ctx *cx, const Ast *root);   /* the excluded node, or NULL */
+} IslandExcl;
+static const Ast *ix_start_anchor(Ctx *cx, const Ast *a)
+{
+    (void)cx;
+    return pcrec_start_anchor_of(a);
+}
+static const Ast *ix_product(Ctx *cx, const Ast *a)
+{
+    ProductSeen ps = { cx, NULL };
+    pcrec_ast_visit(a, product_seen, &ps);
+    return ps.first;
+}
+static const Ast *ix_none(Ctx *cx, const Ast *a)
+{
+    (void)cx; (void)a;
+    return NULL;
+}
+static const IslandExcl island_excls[] = {
+    { ISLAND_ANCHOR_WHY,  ix_start_anchor },
+    { ISLAND_PRODUCT_WHY, ix_product },
+    { NULL,               ix_none },
+};
+
 static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
                               const char **why)
 {
     const Ast *n = pcrec_island_needed(cx, a);
     if (!n) return ENGM_DFA | ENGM_VM;
-    const Ast *bot = pcrec_start_anchor_of(a);
-    *why_pos = bot ? bot->reg_at : n->reg_at;
-    *why = bot ? ISLAND_ANCHOR_WHY : ISLAND_WHY;
-    return bot ? 0u : ENGM_DFA;
+    const Ast *x = NULL;
+    const IslandExcl *e = PCREC_FIRST_ROW(island_excls, r, (x = r->node(cx, a)) != NULL);
+    *why_pos = x ? x->reg_at : n->reg_at;
+    *why = x ? e->why : ISLAND_WHY;
+    return x ? 0u : ENGM_DFA;
 }
 
 /* ORDER MATTERS ONLY FOR THE DIAGNOSTIC, and it is captures-first on purpose.
@@ -508,15 +557,6 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
  * `dfa_host` COLUMN, never its name. Removed by U2e-2 (its emitter makes the
  * DFA answer real). */
 #define PRODUCT_UNEMITTED_WHY "a lookaround hosted as a checker product (its emitter is not built)"
-
-typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
-
-static void product_seen(void *ud, const Ast *a)
-{
-    ProductSeen *ps = ud;
-    if (!pcrec_look_is_product(ps->cx, a)) return;
-    if (!ps->first || a->reg_at < ps->first->reg_at) ps->first = a;
-}
 
 static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
                                          size_t *why_pos, const char **why)

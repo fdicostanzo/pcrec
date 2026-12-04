@@ -535,6 +535,36 @@ lever [a-z]+@(?=x\n)x$ =landmark-walk any
 default (?<=ab)c\s*$ =rev-end some
 DSET_ROWS
 [ "$dsets" -eq 6 ] && ok "decline sets: 4 product rows decline their form under the levers, 2 controls keep theirs (R5)"
+# [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
+# EXCLUSION. Under both levers (the product route open, as after (f)) a
+# product lookaround beside the Unicode word set is REFUSED by the island's
+# own exclusion row (without it the compile reaches the char-stepped island,
+# whose machines ERASE the lookaround: `ab c` -> match 3 4, libpcre2
+# nomatch, E-13); by default the shape keeps today's refusal; a set with no
+# product node keeps the island (`char-step`).
+islx=0
+ild="$WORKDIR/islx"; mkdir -p "$ild"
+if ! "$HARN" --harness=product --harness=product-emit --features all -e utf8 --ucp \
+        -p rx -o "$ild/a.c" --pattern '(?<=ab)\bc' 2>"$ild/a.err" &&
+   grep -q 'a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under both levers is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
+fi
+if ! "$HARN" --features all -e utf8 --ucp -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
+   grep -q 'needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine' "$ild/b.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: the default refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
+fi
+if "$HARN" --harness=product --harness=product-emit --features all -e utf8 --ucp \
+        -p rx -o "$ild/c.c" --pattern 'a\bc' 2>"$ild/c.err" &&
+   grep -q '^#define RX_DFA_SCAN "char-step"$' "$ild/c.h" "$ild/c.c"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
+fi
+[ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
 # ... and WITHOUT the lever the row never applies (it is test-only): the same
 # admitted body compiles with the fallback's reason
 ld="$WORKDIR/lever-off"; mkdir -p "$ld"
