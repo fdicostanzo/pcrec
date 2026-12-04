@@ -19,5 +19,6 @@ SAB_REACH='"$PCREC" -p rx -e utf8 --features all -o "$REACH_TMP/o.c" --pattern "
 SAB_REACH_EXPECT='REACH-ISLAND-ANCHOR'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    return bot ? 0u : ENGM_DFA;'
+SAB_BEFORE='    return x ? 0u : ENGM_DFA;'
 SAB_AFTER='    return ENGM_DFA;   /* SABOTAGE S3685 */'
+# re-anchored by u2e2b1 (U2e-2 R10, 2026-12-04): forces_island reads the exclusion list (x = the excluded node)
