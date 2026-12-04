@@ -36,6 +36,11 @@ SAB_BEFORE2="        w->facts[i].hold = forms;
                                  * not a field list: a lever reaches a part
                                  * as it reaches its parent (NULL: none) */
                                 w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [K175] the parent's definition set and
+                                 * composer, the SAME record it compiled
+                                 * with: the target's own text calls `(?&d)`
+                                 * and cannot resolve it without them */
+                                w->cx->defs, w->cx->compose,
                                 &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
@@ -54,6 +59,11 @@ SAB_AFTER2="        w->facts[i].hold = (void **)(void *)&w->cx->arena; (void)for
                                  * not a field list: a lever reaches a part
                                  * as it reaches its parent (NULL: none) */
                                 w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [K175] the parent's definition set and
+                                 * composer, the SAME record it compiled
+                                 * with: the target's own text calls `(?&d)`
+                                 * and cannot resolve it without them */
+                                w->cx->defs, w->cx->compose,
                                 &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
