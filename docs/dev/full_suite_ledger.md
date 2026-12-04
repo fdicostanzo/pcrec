@@ -508,3 +508,5 @@ The first green cloud full suite: every landing up to and including e43603862 is
 - 2026-11-27 11ca416c7 minor — merge lane/f3fix ([ARENA-SCOPES] F3: K155's three rewrites as STRBUF scope clients, answer-identical, no abi event; r107 fixes; make test, mech, alloc, memgate green; cloud growth 46006280689 leak shards green)
 - 2026-11-27 398a92616 minor — merge lane/scope4fix ([ARENA-SCOPES] emit_whole + whole_bytes scope clients, answer-identical, no abi event; memgate MG_ENC/MG_ENG levers; r108 fixes; make test, mech, alloc, memgate green)
 - 2026-12-04 332c71e3e major — merge lane/armfix ([CHECKERS] U2c-2..U2e: decline frame, priming + machine facts, reverse RESOLVE, decline readers, product lever; new engine mechanism, dark, default byte-identical; reviews r159-r165; sweep 226, asan 227, make test 240 green, mech 74/75 then green on the fixed row). D177: a new engine mechanism is major; with no green full run recorded since 11-27 the 2-3-major trigger (row 4) is already met: next window, not queued here
+
+2026-12-04 b8bc11baf alloc=green lint=green log=build/alloclint/20261204_b8bc11baf
