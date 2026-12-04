@@ -5120,7 +5120,8 @@ the change's report quotes each step's result:
    then `ALLOC_ARGS=--decline bash tests/core/run_alloc_tests.sh`. PASS: both
    W8 rows, every forced failure diagnosed, nothing stranded, each window at
    least its floor (alloc_check.c: 10 and 47, half the measured 20 and 94).
-2. valgrind on the in-process optional decline rows (k = 20, k = 26) and the
+2. valgrind on the in-process optional decline rows (k = 20, k = 26, and the
+   priming-decline row: every body `decline_framed` runs, r165 R-1) and the
    frame drills: link `tests/core/product_check.c` and
    `tests/core/scope_check.c` against `build/libpcrec.a` through
    `unit_build`'s flags, then `valgrind --leak-check=full
@@ -5152,7 +5153,9 @@ the change's report quotes each step's result:
    `(?:a?){N}` malloc sweep and the `eol` row, every arena allocation inside
    `end_mark`'s sub-parse (`pcrec_eol_tail`, `abc$` under `--engine=vm`)
    failed in turn (7 measured, floor 3), each answering rc 0 with exactly one
-   `decline:force-failed` row, on `end_mark`.
+   `decline:force-failed` row, on `end_mark`, whose cached value is the EMPTY
+   one (a facts hook on a second identical run reads it; r165 R-2: the
+   landing once kept the failed derivation's partial value).
 
 What `make test` already holds of it: product_check's optional rows (the
 charge in (K7, 2 x K7) and the arena held across the declined build, r160

@@ -371,6 +371,98 @@ static void frame_rules(void)
     pcrec_arena_free(&fx.arena);
 }
 
+/* (8) [r165 R-3] A LANDING NEVER RE-ENTERS ITSELF. A landing whose own
+ * unwind row raises (here: the scope its frame marked was closed inside the
+ * window, so the scopes row's check is an internal error) refuses ONCE:
+ * (8) the attempt's frame, armed on `Ctx.jb` (the no-frame fallback's own
+ * jmp_buf), sees the internal error come back to its handler once and its
+ * rows are not re-run (the landing completes exactly once, the frame
+ * innermost); (8b) a per-ask FAIL frame on its own jmp_buf: the row's raise
+ * goes OUTWARD, to the attempt's frame below, and the per-ask landing never
+ * completes. Each runs in a forked child under alarm(): the pre-fix landing
+ * re-entered itself forever (the review's unit repro, landloop.c). */
+static Ctx lr;
+static Job lr_job;
+static pcrec_error lr_err;
+static PcrecFrame lr_top, lr_ask;
+static jmp_buf lr_jb;
+static volatile int lr_arrive, lr_landed, lr_ask_landed;
+
+static void lr_fresh(void)
+{
+    memset(&lr, 0, sizeof lr);
+    lr.arena.cx = &lr;
+    lr.err = &lr_err;
+    lr.job = &lr_job;
+    lr.opt = &fx_opt_a;
+    lr_err.msg[0] = 0;
+    lr_arrive = lr_landed = lr_ask_landed = 0;
+}
+
+/* Exits 0 iff the attempt's handler was reached at most twice, its landing
+ * completed exactly once, the message is the registry's internal error and
+ * the attempt frame is innermost (`ask_landed` must stay 0 in (8b)). */
+static void lr_verdict(void)
+{
+    _exit(lr_arrive <= 2 && lr_landed == 1 && !lr_ask_landed && lr.frame == &lr_top &&
+          strstr(lr_err.msg, "internal error: arena registry") ? 0 : 1);
+}
+
+static void land_raise_attempt(void)
+{
+    lr_fresh();
+    Scope s = pcrec_scope_open(&lr.arena);
+    pcrec_frame_arm(&lr, &lr_top, &lr.jb, PCREC_FRAME_FAIL);
+    if (setjmp(lr.jb)) {
+        if (++lr_arrive > 5) _exit(2);   /* re-entered: the pre-fix loop */
+        pcrec_frame_land(&lr, &lr_top);
+        lr_landed++;
+        lr_verdict();
+    }
+    pcrec_scope_close(&s);   /* the scope the frame marked, closed inside its window */
+    pcrec_ctx_fail(&lr, 0, "the original refusal");
+}
+
+static void land_raise_ask(void)
+{
+    lr_fresh();
+    pcrec_frame_arm(&lr, &lr_top, &lr.jb, PCREC_FRAME_FAIL);
+    if (setjmp(lr.jb)) {
+        if (++lr_arrive > 5) _exit(2);
+        pcrec_frame_land(&lr, &lr_top);
+        lr_landed++;
+        lr_verdict();
+    }
+    Scope s = pcrec_scope_open(&lr.arena);
+    pcrec_frame_arm(&lr, &lr_ask, &lr_jb, PCREC_FRAME_FAIL);
+    if (setjmp(lr_jb)) {
+        if (++lr_arrive > 5) _exit(2);
+        pcrec_frame_land(&lr, &lr_ask);
+        lr_ask_landed++;   /* a resuming landing would carry on: never here */
+        lr_verdict();
+    }
+    pcrec_scope_close(&s);
+    pcrec_ctx_fail(&lr, 0, "the original refusal");
+}
+
+static void land_raise_drill(void)
+{
+    static const struct { const char *what; void (*run)(void); } d[] = {
+        { "frame (8): a landing whose row raises refuses ONCE (the attempt's frame on Ctx.jb: "
+          "its rows not re-run, the internal error reported; r165 R-3)", land_raise_attempt },
+        { "frame (8b): a per-ask landing whose row raises goes OUTWARD to the attempt's frame, "
+          "never back into itself (r165 R-3)", land_raise_ask },
+    };
+    for (size_t i = 0; i < sizeof d / sizeof d[0]; i++) {
+        fflush(stdout); fflush(stderr);
+        pid_t pid = fork();
+        if (pid == 0) { alarm(10); d[i].run(); _exit(3); }
+        int st = 0;
+        waitpid(pid, &st, 0);
+        expect(WIFEXITED(st) && WEXITSTATUS(st) == 0, d[i].what);
+    }
+}
+
 int main(void)
 {
     stale_handle_drill();
@@ -380,6 +472,7 @@ int main(void)
     adopt_rule();
     teardown_unwind();
     frame_rules();
+    land_raise_drill();
     printf("\nchecks passed: %d\nchecks failed: %d\n", pass_n, fail_n);
     return fail_n ? 1 : 0;
 }

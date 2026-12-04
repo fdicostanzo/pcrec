@@ -5242,6 +5242,7 @@ struct PcrecFrame {
     PcrecFrameKind  kind;
     PcrecFrame     *outer;
     PcrecMark       mark[PCREC_UNWIND_N];
+    bool            landing;   /* its rows are running (r165 R-3: no re-entry) */
 };
 void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind);
 void pcrec_frame_land(Ctx *cx, PcrecFrame *f);

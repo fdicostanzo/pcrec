@@ -1691,8 +1691,11 @@ int main(int argc, char **argv)
                  : argc > 3 && strcmp(argv[3], "primedecline") == 0 ? CK_PRIMEDECLINE
                  : argc > 3 && strcmp(argv[3], "utf8") == 0 ? CK_UTF8
                  : CK_PRODUCT };
-    /* `product_check optdecline`: the optional decline rows alone (the
-     * memory gate's valgrind run, docs/testing.md "The setjmp-memory gate") */
+    /* `product_check optdecline`: the decline rows that land INSIDE an
+     * optional build alone, i.e. every body `decline_framed` runs (the
+     * machine build: CK_OPTDECLINE; the priming walk: CK_PRIMEDECLINE; r165
+     * R-1) (the memory gate's valgrind run, docs/testing.md "The
+     * setjmp-memory gate") */
     const bool only_opt = argc == 2 && strcmp(argv[1], "optdecline") == 0;
     /* [CHECKERS] U2d `product_check counts`: the COUNT rows alone (the
      * lane's n/2n/4n and decline-time measurements) */
@@ -1718,7 +1721,7 @@ int main(int argc, char **argv)
         o.engine = PCREC_ENGINE_VM;
         o.features = "all";
         if (ci->kind == CK_UTF8) o.encoding = PCREC_ENC_UTF8;
-        if (only_opt && ci->kind != CK_OPTDECLINE) continue;
+        if (only_opt && ci->kind != CK_OPTDECLINE && ci->kind != CK_PRIMEDECLINE) continue;
         if (only_counts) break;
         if (only_collide && ci->kind != CK_PRODUCT && ci->kind != CK_PLAIN) continue;
         if (ci->kind == CK_DECLINE) { decline_row(ci, &o); continue; }
@@ -1762,7 +1765,7 @@ int main(int argc, char **argv)
     printf("NOTE: accept-uniform: %d states agree in accept and differ in distance or "
            "edge (unwitnessed; U2e-2 owes the first witness)\n", dist_only);
     note_n++;
-    if (!only_opt && !one.pat) {
+    if (!only_opt && !only_counts && !one.pat) {   /* r165 R-6: counts runs no case */
         if (pair_bad == 0 && pair_reach >= PAIR_REACH_MIN && pair_pos > 0) {
             printf("PASS: the never-match proof calls none of %d cases with a positive "
                    "empty (%d with a reverse machine; %d reach a primed reverse machine "

@@ -17,7 +17,8 @@
  * A SAVE/RESTORE PAIR AROUND CODE THAT A RESUMING LANDING CAN REACH IS A ROW
  * (r163 R-6), whose mark is the saved value: the pair's own restore stays
  * the normal exit, the row is the jump's. The resuming landings are two: a
- * DECLINE frame (`pcrec_build_dfa`, around an optional build) and the FAIL
+ * DECLINE frame (`decline_framed`, src/ir/dfa.c, around either body an
+ * optional build runs) and the FAIL
  * frame `--emit-facts` arms PER FORCED ASK (src/facts/facts.c, r163 R-7);
  * every other landing tears its attempt down. Because a frame is armed
  * where its window opens, mark-at-arm is right for a window value AND for an
@@ -70,16 +71,24 @@ typedef struct {
  *
  * THE PRECONDITION, AND WHY IT HOLDS (r160 F-14, r163 R-1). Releasing is
  * safe only if nothing that outlives the declined build points above the
- * mark. The one DECLINE frame is `pcrec_build_dfa`'s, armed around
- * `build_dfa_body` for an OPTIONAL build, so the claim is about that body:
- *   (1) WRITERS. Between the arm and any `dfa_decline` the body stores its
- *       arena results only into the machine `*d` and its own locals; the
- *       only Ctx field it writes is `subset_elems`, a scalar (and the [SEL-1]
- *       overflow record, on the MANDATORY arm only, which arms no frame). It
- *       opens no scope, hold or scratch StrBuf, asks no fact and touches no
- *       memo: the memo lookup precedes the arm and the store follows the
- *       overflowed return (src/opt/dfamemo.c). No optional build nests in
- *       another.
+ * mark. The one DECLINE frame is `decline_framed`'s (src/ir/dfa.c), armed
+ * for an OPTIONAL machine around either of the TWO bodies its two callers
+ * run (r161 IDENTITY-1, r165 R-1): `build_dfa_body` (`pcrec_build_dfa`) and
+ * the NFA's priming walk `prime_walk_body` (`pcrec_prime_walk`, which runs
+ * under its HOST machine's frame). The claim is about both bodies; a third
+ * caller of `decline_framed` is a third body this paragraph must name:
+ *   (1) WRITERS. Between the arm and any `dfa_decline` a body stores its
+ *       arena results only into its own locals and arena objects above the
+ *       mark: the machine build into `*d`; the priming walk into its table
+ *       `pt` (`near_table` included), which reaches `nfa->prime` only when
+ *       `prime_call` assigns the body's RETURN value, so a decline leaves
+ *       `nfa->prime` unwritten. The only Ctx fields a body writes are
+ *       scalars: `subset_elems` and the read counter `chk_reads` (and the
+ *       [SEL-1] overflow record, on the MANDATORY arm only, which arms no
+ *       frame). Neither body opens a scope, hold or scratch StrBuf, asks a
+ *       fact or touches a memo: the memo lookup precedes the arm and the
+ *       store follows the overflowed return (src/opt/dfamemo.c). No optional
+ *       build nests in another.
  *   (2) CHECKERS. A host's checker machines (`nfa->chks[i].m`, arena) are
  *       built by `pcrec_build_min_dfa` BEFORE the host's arm, below the mark.
  *   (3) READERS. After the landing only the declined `d` held above-mark
@@ -88,14 +97,16 @@ typedef struct {
  *       array; every reader of an optional machine reads `overflowed` (or
  *       its owner's flag: `anchored_ok`, `revend_fit`, `lm_built`) first, and
  *       `job_cleanup` frees only `d->st`/`d->tab`, which are heap.
- * A new writer inside the body that stores an arena pointer anywhere but `d`
- * breaks (1). The CONTROL is the POISON variant (`-DPCREC_ARENA_POISON`,
+ * A new writer inside either body that stores an arena pointer anywhere
+ * but its own result (`d`, or the walk's returned table) breaks (1). The CONTROL is the POISON variant (`-DPCREC_ARENA_POISON`,
  * src/core/arena.c, on in every `make asan` tree): taking this mark fills
  * the arena's current block, so every byte the build allocates lives in a
  * block the release FREES rather than cuts back for reuse, and ASan reports
  * any later read through a stranded pointer (docs/testing.md "The
- * setjmp-memory gate"). product_check's optional decline rows pin that the
- * release happens (the arena held across the declined build). */
+ * setjmp-memory gate"). product_check's optional decline rows (and its
+ * priming-decline row, the walk's body; `product_check optdecline` runs
+ * both) pin that the release happens (the arena held across the declined
+ * build). */
 static PcrecMark arena_top_mark(Ctx *cx)
 {
     ABlock *blk;
@@ -264,6 +275,7 @@ void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind)
     f->jb = jb;
     f->kind = kind;
     f->outer = cx->frame;
+    f->landing = false;
     for (int r = 0; r < PCREC_UNWIND_N; r++)
         f->mark[r] = unwind_rows[r].kinds & KIND_BIT(kind)
                    ? unwind_rows[r].mark(cx) : (PcrecMark){ 0, 0 };
@@ -273,11 +285,29 @@ void pcrec_frame_arm(Ctx *cx, PcrecFrame *f, jmp_buf *jb, PcrecFrameKind kind)
 /* The ONE landing: every row that applies to `f`'s kind back to its mark,
  * and `f` innermost again. A frame above `f` that the jump skipped (its
  * window was unwound past its pop) is discarded here, so no stale frame
- * survives a landing. */
+ * survives a landing.
+ *
+ * A LANDING NEVER RE-ENTERS ITSELF (r165 R-3). Two rows can raise (the
+ * scopes row and the arena-top row check their mark: an internal error, the
+ * registry already wrong). The rows therefore run with `f` already POPPED
+ * (`cx->frame` = `f->outer`): a raise from a row goes OUTWARD, to the frame
+ * below (a per-ask or DECLINE landing's raise lands in the attempt's FAIL
+ * frame, which tears the attempt down with the internal error), never back
+ * into `f`, and never reads a skipped frame on a dead stack. The attempt's
+ * frame shares `cx.jb` with the no-frame fallback, so its own raise comes
+ * back HERE: `f->landing` says a landing of `f` is already under way, and
+ * the re-entry skips the rows (the internal error, reported once, is the
+ * attempt's refusal; the arena's teardown releases whatever the failed row
+ * left). */
 void pcrec_frame_land(Ctx *cx, PcrecFrame *f)
 {
-    for (int r = PCREC_UNWIND_N - 1; r >= 0; r--)
-        if (unwind_rows[r].kinds & KIND_BIT(f->kind)) unwind_rows[r].unwind(cx, f->mark[r]);
+    if (!f->landing) {
+        f->landing = true;
+        cx->frame = f->outer;
+        for (int r = PCREC_UNWIND_N - 1; r >= 0; r--)
+            if (unwind_rows[r].kinds & KIND_BIT(f->kind)) unwind_rows[r].unwind(cx, f->mark[r]);
+    }
+    f->landing = false;
     cx->frame = f;
 }
 

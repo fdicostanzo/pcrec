@@ -997,9 +997,27 @@ static long long w5_profile(int mode, Trace *t)
     return total;
 }
 
+/* [r165 R-2] THE ABSENT VALUE: read after the force loop by the facts
+ * hook of a second, identical driver run (the same allocation fails: the
+ * `sub_only` count restarts), `end_mark` cached `absent` must hold its EMPTY
+ * value, never the failed derivation's partial one (the per-ask landing
+ * left `ntails 1, complete true, tail` at r165). -1 = not absent, 0 = empty,
+ * 1 = a partial value. */
+static int em_partial = -1;
+
+static void em_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
+{
+    (void)artifact; (void)len; (void)ud;
+    const PatFacts *pf = &cx->job->pf;
+    const EndMark *em = &pf->end_mark;
+    em_partial = pf->why[PF_END_MARK].status != PF_ST_ABSENT ? -1
+               : em->ntails != 0 || em->complete || em->tail || em->body ? 1 : 0;
+}
+
 /* One trial: the Nth allocation of a real pcrec_emit_facts fails.
  * Child verdicts: 20 = text with exactly one force-failed row,
- * 21 = text without it, 22 = NULL + message, 23 = NULL, no message.
+ * 21 = text without it, 22 = NULL + message, 23 = NULL, no message,
+ * 24 = (the `eol` row) 20, but `end_mark` kept a partial value (r165 R-2).
  * `*on_want` (optional) is set when the one row is the row's `want_fact`. */
 static int w5_trial(long long n, char *site_out, size_t site_cap, int *on_want)
 {
@@ -1034,6 +1052,15 @@ static int w5_trial(long long n, char *site_out, size_t site_cap, int *on_want)
             }
         } else {
             code = err.msg[0] ? 22 : 23;
+        }
+        if (code == 20 && sub_only) {
+            pcrec_output out; memset(&out, 0, sizeof out);
+            arena_n = 0; em_partial = -1;
+            memset(&err, 0, sizeof err);
+            if (pcrec_compile_driver(w5_pattern, &o, &out, &err, NULL, NULL, NULL,
+                                     em_hook, NULL, NULL) == 0)
+                pcrec_output_free(&out);
+            if (em_partial != 0) code = 24;
         }
         ChildReport rep; memset(&rep, 0, sizeof rep);
         rep.total = code;
@@ -1185,12 +1212,13 @@ static void w5_eol_run(void)
             bad("%s: sub-parse arena allocation %d of %d failed and the listing %s (code %d) -- expected rc 0 with exactly one `decline:force-failed` row, on end_mark",
                 nm, n, n_sub,
                 code == 20 ? "marked ANOTHER fact" : code == 22 ? "was REFUSED"
+              : code == 24 ? "kept the failed derivation's PARTIAL end_mark value, or the second run did not cache it absent (r165 R-2)"
               : code == 21 ? "answered without exactly one force-failed row"
               : code >= 100 ? "KILLED THE PROCESS BY SIGNAL" : "misbehaved", code);
         }
     }
     if (!bad_n)
-        ok("%s: every one of the %d arena allocations inside the sub-parse ('%s') failed in turn answered rc 0 with exactly one `decline:force-failed` row, on end_mark",
+        ok("%s: every one of the %d arena allocations inside the sub-parse ('%s') failed in turn answered rc 0 with exactly one `decline:force-failed` row, on end_mark, its cached value the EMPTY one (r165 R-2)",
            nm, n_sub, w5_pattern);
     sub_only = 0;
     arena_fail_at = 0;

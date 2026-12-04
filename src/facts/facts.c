@@ -129,6 +129,18 @@ static void pf_store_empty(PatFacts *pf, PfFactId f)
     }
 }
 
+/* Caches `f` WITHOUT a derived value: its empty value, then its `why`
+ * (absent or denied). THE ONE WRITER of a not-derived cache entry (r165
+ * R-2): a writer that cached `have` + `absent` beside a derivation's
+ * PARTIAL value (the per-ask landing did) would hand a later forced
+ * dependent a fragment it lists `derived`. */
+static void pf_cache_empty(PatFacts *pf, PfFactId f, PfWhy why)
+{
+    pf->have |= pf_bit(f);
+    pf_store_empty(pf, f);
+    pf->why[f] = why;
+}
+
 /* True where `f` is an E3 fact and this route sealed E2 but never E3: the
  * one epoch gap that is a route's DECLINE rather than an asker's error. */
 static bool pf_route_unsealed(const PatFacts *pf, PfFactId f)
@@ -152,11 +164,9 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
          * route's decline. A forward NFA that exists here was never wrapped
          * (`ENG_ATTEMPT`); none at all means no DFA scan was built. The
          * reason is the machine's state, stored with the empty value. */
-        pf->have |= pf_bit(f);
-        pf_store_empty(pf, f);
-        pf->why[f] = (PfWhy){ PF_ST_ABSENT,
-                              cx->job->nfa.n > 0 ? PF_WHY_ATTEMPT_UNWRAPPED
-                                                 : PF_WHY_NO_FORWARD_NFA, 0, 0 };
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT,
+                                       cx->job->nfa.n > 0 ? PF_WHY_ATTEMPT_UNWRAPPED
+                                                          : PF_WHY_NO_FORWARD_NFA, 0, 0 });
         return false;
     }
     if ((int)pf->epoch < (int)pf_epoch[f])
@@ -165,9 +175,7 @@ static bool pf_enter(Ctx *cx, PfFactId f, bool pass)
     if (pf->have & pf_bit(f)) return false;
     d = pcrec_flags_masked(cx->opt->flags, pf_deny[f]);
     if (d) {
-        pf->have |= pf_bit(f);
-        pf_store_empty(pf, f);
-        pf->why[f] = (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0 };
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_DENIED, PF_WHY_DENY, d & (~d + 1), 0 });
         return false;
     }
     return true;
@@ -716,8 +724,8 @@ static void pf_force_one(Ctx *cx, PfFactId f)
         PatFacts *pf = &cx->job->pf;
         pcrec_frame_land(cx, &fr);
         pcrec_frame_pop(cx, &fr);
-        pf->have |= pf_bit(f);
-        pf->why[f] = (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 };
+        /* the failed derivation's partial value is never cached (r165 R-2) */
+        pf_cache_empty(pf, f, (PfWhy){ PF_ST_ABSENT, PF_WHY_FORCE_FAILED, 0, 0 });
         if (cx->err) cx->err->msg[0] = 0;
         cx->failed_nomem = false;
         return;
