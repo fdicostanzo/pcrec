@@ -1656,6 +1656,23 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
             elif any(is_new(x, g) for x in la):
                 problems.append("%s: declared new row %s is already in the REF dump" % g)
         lb = [x for x in lb if not any(is_new(x, g) for g in new if g[0] == flag)]
+        # [CHECKERS] U2e-2 (a) (lane u2e2b2): the gone rule's renumbering,
+        # mirrored: a KEY@ORDER new row INSERTED before its key's other rows
+        # (`--list-axes:seed@1`, the `primed` row ahead of `seeded` and
+        # `constant`) shifts their ORDER up by one on the HEAD side; they are
+        # renumbered back down before the line compare (every other byte of
+        # them must match). A new row appended last moves nothing.
+        for g in sorted(k for k in new if k[0] == flag and "@" in k[1]):
+            k, _, o = g[1].partition("@")
+            if not o.isdigit():
+                continue
+            def down(x, k=k, o=int(o)):
+                f = x.split("\t")
+                if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
+                    f[1] = str(int(f[1]) - 1)
+                    return "\t".join(f)
+                return x
+            lb = [down(x) for x in lb]
     if len(la) != len(lb):
         return problems + ["%s: line count %d -> %d" % (flag, len(la), len(lb))]
     for x, y in zip(la, lb):
