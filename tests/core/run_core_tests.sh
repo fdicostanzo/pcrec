@@ -96,12 +96,18 @@ if ! unit_build "$BINS" "$SCRIPT_DIR/scope_check.c"; then
     exit 1
 fi
 OUTS="$WORKDIR/scope_check.out"
-"$BINS" 2>&1 | tee "$OUTS"
+# Under a timeout (r160 F-2): the frame drills exercise a jump mechanism, and
+# a regression that leaves a live jmp_buf reachable re-enters the drills (a
+# fork chain, measured 665 MB in 3 s) instead of failing; the timeout makes
+# that a red (rc 124) rather than a hung suite. GNU timeout signals the
+# whole process group, so the forked drill children die with it.
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
+"$TIMEOUT_BIN" 60 "$BINS" 2>&1 | tee "$OUTS"
 bins_rc="${PIPESTATUS[0]}"
-if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 16 ]; then
+if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 24 ]; then
     ok "scope_check: $(grep -c '^PASS' "$OUTS") sub-checks green"
 else
-    bad "scope_check: rc $bins_rc, $(grep -c '^PASS' "$OUTS") passed (floor 16, half of 32 at F1 (D110)), $(grep -c '^FAIL' "$OUTS") failed — see above"
+    bad "scope_check: rc $bins_rc (124 = timed out), $(grep -c '^PASS' "$OUTS") passed (floor 24, half of 48 at r160 (D110)), $(grep -c '^FAIL' "$OUTS") failed — see above"
 fi
 
 # ---------------------------------------------------------------------------

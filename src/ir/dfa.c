@@ -246,14 +246,19 @@ static const char *dfa_way_out(const Dfa *d)
 /* ---- [CHECKERS] U2c-2 THE ONE DECLINE EXIT (checkers.md §3.11, r159 U-6) ----
  *
  * Every cap a DFA build can overflow is a row of `decline_kinds[]`, and every
- * overflow calls `dfa_decline`, which writes [SEL-1]'s overflow record (read
- * only by `compile_driver`'s auto retry, `forces_dfa_overflow`) and reads the
- * machine's optional/mandatory split ONCE: a MANDATORY machine writes the
- * trace's refused line and refuses through `pcrec_ctx_fail` (the compile's
- * FAIL frame); an OPTIONAL machine jumps to the innermost DECLINE frame
- * (`pcrec_frame_decline`, src/core/frame.c), which `pcrec_build_dfa` armed
- * around its build, so nothing after the overflow runs and no truncated list
- * or partition is ever observed. A row's two render functions spell its
+ * overflow calls `dfa_decline`, which reads the machine's optional/mandatory
+ * split ONCE, BEFORE it writes anything: an OPTIONAL machine jumps to the
+ * innermost DECLINE frame (`pcrec_frame_decline`, src/core/frame.c), which
+ * `pcrec_build_dfa` armed around its build, so nothing after the overflow
+ * runs and no truncated list or partition is ever observed; a MANDATORY
+ * machine writes [SEL-1]'s overflow record (read only by `compile_driver`'s
+ * auto retry, `forces_dfa_overflow`) and the trace's refused line, and
+ * refuses through `pcrec_ctx_fail` (the compile's FAIL frame). So the record
+ * means "the DFA ENGINE cannot compile this pattern" and nothing else: an
+ * optional decline writes none (no caller unwinds one), and an internal error
+ * on the optional path (`mandatory_only` met, no decline frame armed) lands in
+ * the FAIL frame UNLABELLED, a refusal, never a silent DFA-to-VM retry (r160
+ * F-1). A row's two render functions spell its
  * record text and its refusal once each (today's four formats, byte for
  * byte); `budget` sets `dfa_overflow_is_budget`; `mandatory_only` marks a cap
  * an optional machine never meets (its charge site tests `!d->optional`). */
@@ -344,15 +349,15 @@ static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,
                                                   DeclineKindId k, DeclineArg a)
 {
     const DeclineKind *r = &decline_kinds[k];
-    cx->dfa_overflowed = true;
-    if (r->budget) cx->dfa_overflow_is_budget = true;
-    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, &a);
     if (d->optional) {
         if (r->mandatory_only)
             pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
                            "mandatory-only cap (%s)", r->name);
         pcrec_frame_decline(cx);
     }
+    cx->dfa_overflowed = true;
+    if (r->budget) cx->dfa_overflow_is_budget = true;
+    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, &a);
     pcrec_build_trace_refused(cx);
     r->refuse(cx, d, &a);
 }
@@ -2595,15 +2600,12 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
         i = (i + 1) & (d->tabcap - 1);
     }
 
-    /* [SEL-1] the state cap, through the one decline exit: [SEL-1]'s record
-     * written unconditionally (the retry decision, src/core/compile.c, reads
-     * it only under `--engine=auto` with neither force flag), then a
-     * mandatory machine refuses and an OPTIONAL one ([ENG-ABS]: its overflow
-     * is a SELECTION OUTCOME, docs/design/anchored_match_unwrapped.md §5.2)
-     * lands in its build's decline frame. The driver that asked for an
-     * optional machine is the one that knows `Ctx.dfa_overflowed` does not
-     * mean what it says then; it saves and restores that record around the
-     * build (src/core/compile.c). */
+    /* [SEL-1] the state cap, through the one decline exit: an OPTIONAL
+     * machine ([ENG-ABS]: its overflow is a SELECTION OUTCOME,
+     * docs/design/anchored_match_unwrapped.md §5.2) lands in its build's
+     * decline frame and writes nothing; a mandatory one writes [SEL-1]'s
+     * record (the retry decision, src/core/compile.c, reads it only under
+     * `--engine=auto` with neither force flag) and refuses. */
     if (d->n >= d->maxstates)
         dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
     /* Which views need storage of their own, and which alias an earlier one.

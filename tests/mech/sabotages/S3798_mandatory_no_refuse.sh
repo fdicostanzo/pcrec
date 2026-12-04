@@ -14,7 +14,7 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
 SAB_DESC='the K7 charge test applies to optional machines only: a mandatory build grows past K7 until the allocator fails instead of refusing'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3798."
-SAB_REACH_POP="tests/core/product_check.c|\(\?:\(\?=a\{25\}b\)\|\)|1"
+SAB_REACH_POP="tests/core/product_check.c|a\{26\}b\)\|\)a.,.*CK_DECLINE \}|1"
 SAB_COUNT=1
 SAB_BEFORE='    if (cx->subset_elems > max_subset_elems)
         dfa_decline(cx, d, DK_K7,'

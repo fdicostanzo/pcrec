@@ -9,7 +9,8 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
 SAB_DESC='subset_charge returns before any cap test for an optional machine: the optional match-here build of the k optional lookaheads family runs past K7 (charged >= 2 x cap, or out of memory under the row heap cap) instead of declining to its frame'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3834."
-SAB_REACH_POP="tests/core/product_check.c|CK_OPTDECLINE|1"
+SAB_REACH_POP="tests/core/product_check.c|a\{26\}b\)\|\)a.,.*CK_OPTDECLINE|1
+tests/core/product_check.c|a\{20\}b\)\|\)a.,.*CK_OPTDECLINE|1"
 SAB_COUNT=1
 SAB_BEFORE='static void subset_charge(Ctx *cx, const Dfa *d, long long n)
 {
