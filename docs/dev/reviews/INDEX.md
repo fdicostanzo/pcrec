@@ -109,3 +109,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-05 r175b u2e2b6c (code CLOSURE, 2 critics): lane/u2e2b6fix; r175 closed (one header line carried to landing); 22.9M lever cells 0 diff; default byte-identical → 2026-12-05-closure_r175b.md
 - 2026-12-05 r176 genbound (code, light, 1 critic): lane/genbound; claim not met (~14 sites still bare; $(...) capture swallows rc 124 so a hang passes on empty-answer cells; a failure message re-runs bare) → 2026-12-05-r176-genbound.md
 - 2026-12-05 r177 crashmark (code, light, inline): lane/crashmark 0ecf438ee; no observable change; one producer missed (g2_any_driver, 720 reports), CLAUDE.md row → 2026-12-05-r177-crashmark.md
+- 2026-12-05 r176b genboundc (code CLOSURE, 1 critic): lane/genboundfix 5d4e5a43b; r176 closed except the scanner misses if/while/... command positions it claims (GBC-1) → 2026-12-05-closure_r176b.md
