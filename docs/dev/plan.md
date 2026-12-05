@@ -2590,6 +2590,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: docs/dev/reviews/ r94 (memfn-plantcheck); owner rule, memory pcrec-tests-parallel (2026-11-23: tests run in parallel)
 
 ## Boonies
+- [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
+  filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
+  status (2026-12-05): unscheduled; today the guard (tests/lib/nodump.h, prctl PR_SET_DUMPABLE 0) is TEST-ONLY: test drivers and test-built matchers; neither the pcrec compiler nor emitted product code sets it
+  next: none until raised; the forces when it is: a core dump of a matcher holds subject data (privacy) vs users needing dumps to report crashes; process-wide prctl is the CALLER's choice, so likely a documented recipe or a CLI flag for pcrec itself, never a silent default
+  refs: tests/lib/nodump.h; plan_completed [CRASH-MARKERS]; memory pcrec-flag-follows-caller-effect
 - [LB-NEST-CAP] STATE:not-started — cap the BACK row by the walk's own reach, so sound nested-lookbehind runs are kept
   filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat I speed half, WALK-1; lane l3r65 wrote the row)
   status (2026-11-20): parked; the comment is fixed (review r65 I doc half); no answer is wrong
