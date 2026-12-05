@@ -195,9 +195,14 @@ RESOLVE='
 # (answer the end or `-`); every answer libpcre2 10.46's (ANCHORED for m),
 # the subject read with printf %b. The deletion plants are S4253-S4258;
 # window-reseed's goes red as a COMPILE failure (a second guard behind the
-# reader, checkers.md (i)). `landing` and `cover-entry` reach no witness
-# (UNWITNESSED, the lane report), `landmark` reaches its form and moves no
-# answer (a COST decline since (a) primes the verify: S4000 stays its net).
+# reader, checkers.md (i)). `cover-entry` is WITNESSED (r175 GENERAL-1: a
+# negative lookbehind keeps row 0 of the start-index column live; deleting
+# the site takes `RX_DFA_SCAN "cover"` and answers `xya` from 0 as 2,3, plant
+# S4301; `(?<!ab)c` on `abc`, product_prime.rxt's block, is its second red).
+# The site column is TIED TO THE SITE TABLE (r175 CHECKS-3, K35): every name
+# in src/ir/dfa.c's `decline_rows[]` is exactly one of a DECLINE cell site, a
+# DECLINE_REACH site or a DECLINE_COST site, and every site named here is in
+# the table, so a deleted row or an invented site is red.
 DECLINE='
 reseed|s|acabc|0|4,5|(?<=ab)c\b
 window-reseed|s|abcdf|0|2,5|(?<=ab)c[de]f
@@ -205,7 +210,28 @@ pinned|s|abc|2|3,3|(?<!ab)c*
 scan-head|m|abxxxxxxxx|2|10|(?<=ab)x{8}
 rev-end|s|xxa\n|0|1,3|x(?=a\n)a$
 cover-accept|s|aabc|0|1,3|a(?=bc)b?
+cover-entry|s|xya|0|-|(?<!xy)a
+cover-entry|s|abc|0|-|(?<!ab)c
 '
+# DECLINE_REACH (`site|RX_DFA_START value|pattern`, r175 GENERAL-2): a site
+# whose deletion MOVES the artifact and no answer (`landing`: the lookbehind
+# on the HIGHER-priority branch keeps the forward machine primed, so RECOVER
+# declines the landing and walks the reverse pass; deleted, the five take
+# `RX_DFA_START "landing"`, 0 diff over 1.9M cells, r175 VLAND). A
+# structural net, no answer: each must carry the declined route's start.
+# Whether `landing` may be DELETED on a primed machine (start_landing.md
+# §2.4's theorem) is the carried GENERAL-2 row (checkers.md).
+DECLINE_REACH='
+landing|reverse-pass|a(?:c(?<=xac)|b*)
+landing|reverse-pass|a(?:c(?<=xac)|)d*
+landing|reverse-pass|a(?:cc?(?<=xac)|)
+landing|reverse-pass|a(?:c(?<=xac)|b|)
+landing|reverse-pass|a(?:c(?<!xac)|)d*
+'
+# DECLINE_COST: a site that declines on PRICE, not a hazard (no answer red
+# by construction): `landmark` (since (a) primes the verify; S4000 its net;
+# the carried GENERAL-3 row asks whether it leaves `decline_rows[]`).
+DECLINE_COST='landmark'
 DEADCOST='
 a*(?=b)
 \w+(?=\W)
@@ -389,6 +415,35 @@ done <<< "$DECLINE"
 if [ "$ndecl" -gt 0 ] && [ "$fails" -eq "$xfails0" ]; then
     ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
 fi
+nreach=0 rfails1=$fails
+while IFS='|' read -r rsite rstart rpat; do
+    [ -n "$rpat" ] || continue
+    nreach=$((nreach + 1))
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all -o "$WORK/art.c" \
+            --pattern "$rpat" 2>"$WORK/err"; then
+        bad "decline reach $rsite '$rpat': does not compile: $(head -1 "$WORK/err")"; continue
+    fi
+    grep -qxF "#define RX_DFA_START \"$rstart\"" "$WORK/art.c" ||
+        bad "decline reach $rsite '$rpat': RX_DFA_START is $(grep -o 'RX_DFA_START "[a-z-]*"' "$WORK/art.c"), not \"$rstart\" (the site no longer declines here)"
+done <<< "$DECLINE_REACH"
+[ "$nreach" -gt 0 ] && [ "$fails" -eq "$rfails1" ] &&
+    ok "decline reach: $nreach witnesses take the declined route's start (U2e-2 (i), r175 GENERAL-2)"
+# THE TIE to the site table (r175 CHECKS-3): the table's names, read from the
+# table itself, against the union of the three lists, each name in exactly one
+tsites="$(sed -n 's/^ *\[PCREC_DSITE_[A-Z_]*\] *= *{ *"\([a-z-]*\)".*/\1/p' src/ir/dfa.c | sort)"
+ntsites=$(printf '%s\n' "$tsites" | grep -c .)
+listed="$( { printf '%s\n' "$DECLINE" | cut -d'|' -f1 | grep . | sort -u | sed 's/$/ cell/';
+             printf '%s\n' "$DECLINE_REACH" | cut -d'|' -f1 | grep . | sort -u | sed 's/$/ reach/';
+             printf '%s\n' $DECLINE_COST | sed 's/$/ cost/'; } | sort)"
+dup="$(printf '%s\n' "$listed" | cut -d' ' -f1 | uniq -d | tr '\n' ' ')"
+[ -z "$dup" ] || bad "decline tie: site(s) listed under more than one kind: $dup"
+miss="$(comm -23 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' ' -f1 | sort -u) | tr '\n' ' ')"
+extra="$(comm -13 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' ' -f1 | sort -u) | tr '\n' ' ')"
+[ -z "$miss" ] || bad "decline tie: decline_rows[] site(s) with no cell, reach or cost row: $miss"
+[ -z "$extra" ] || bad "decline tie: listed site(s) not in decline_rows[]: $extra"
+[ "$ntsites" -eq 9 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 9 (re-derive DELIBERATELY)"
+[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] &&
+    ok "decline tie: the $ntsites decline_rows[] sites are each one cell, reach or cost row"
 
 # STATE COUNT (U2e-2 gate item 4, lane u2e2b6): tests/lookaround/
 # product_state_count.tsv's 51 census rows; the lever-on minimized SEARCH
