@@ -12,5 +12,6 @@ SAB_DESC='--list-axes lists the test-only lever without its harness-only: mark (
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3953."
 SAB_REACH_POP='tests/registry/axes_registry_check.sh|^ +harness-only:\*\)|1'
 SAB_COUNT=1
-SAB_BEFORE='                snprintf(lever, sizeof lever, "harness-only:%s", pcrec_look_rows[i].lever);'
-SAB_AFTER='                snprintf(lever, sizeof lever, "%s", pcrec_look_rows[i].lever);   /* SABOTAGE S3953 */'
+SAB_BEFORE='                snprintf(lever, sizeof lever, "harness-only:--harness=%s",'
+SAB_AFTER='                snprintf(lever, sizeof lever, "--harness=%s",   /* SABOTAGE S3953 */'
+# re-anchored by u2e2b1 (U2e-2 R3, 2026-12-04): the lever table's readers

@@ -10,5 +10,6 @@ SAB_DESC='the `product` row applies WITHOUT its test-only lever: every default c
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3898."
 SAB_REACH_POP='tests/core/run_core_tests.sh|lever-off|1'
 SAB_COUNT=1
-SAB_BEFORE='    return h && h->product && pcrec_look_product_body_ok(body);'
-SAB_AFTER='    (void)h; return pcrec_look_product_body_ok(body);   /* SABOTAGE S3898 */'
+SAB_BEFORE='    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT) &&'
+SAB_AFTER='    return (void)cx, true &&   /* SABOTAGE S3898 */'
+# re-anchored by u2e2b1 (U2e-2 R3, 2026-12-04): the lever table's readers

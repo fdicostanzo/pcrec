@@ -207,6 +207,22 @@ static void p2_run(void *code, void *md, const uint8_t *s, int n, uint32_t opts,
 typedef enum { CK_PRODUCT, CK_PLAIN, CK_DECLINE, CK_OPTDECLINE, CK_COUNT,
                CK_PRIMEDECLINE, CK_UTF8 } CaseKind;
 typedef struct { const char *pat, *alpha; CaseKind kind; } Case;
+/* K174 (2) a case's one EXTRA subject, `lead` then `nrep` copies of `rep`,
+ * simulated after the generated pool: a fact whose shortest witness is
+ * longer than the pool (`x(?=y{300})`) is observed on it. */
+typedef struct { const char *pat, *lead; char rep; int nrep; } Extra;
+static const Extra extras[] = {
+    { "x(?=y{300})", "x", 'y', 300 },
+};
+enum { SUBJ_MAX = 400 };   /* the longest subject: the generated pool's 20 and an extra */
+
+/* The case's extra subject, or NULL. */
+static const Extra *extra_of(const char *pat)
+{
+    for (size_t i = 0; i < sizeof extras / sizeof extras[0]; i++)
+        if (strcmp(extras[i].pat, pat) == 0) return &extras[i];
+    return NULL;
+}
 
 /* Every lookaround a case means as a checker has a body longer than one
  * character: a one-character body is the `ctx-node` row's (an A_CTX, never
@@ -256,6 +272,15 @@ static const Case cases[] = {
     { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
     { "(?<!foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
+    /* U2e-2 R8 (r168 B1): CHAIN-BEARING resolves machines (their reverse
+     * chains survive the twin conjunct: every member's twin is STOP), so the
+     * reverse simulator's scan-edge arm runs on correct chains; and the
+     * counted lookbehind run whose members' twins differ (no chain may span
+     * them: the U1 fault's witness) */
+    { "(?<=ab)\\d{4,8}c",                             "ab1c", CK_PRODUCT },
+    { "(?<=ab)c+\\d{4}",                              "ab1c", CK_PRODUCT },
+    { "(?<!ab)c+\\d{4}",                              "ab1c", CK_PRODUCT },
+    { "(?<=a\\d{5})c+",                               "a1c", CK_PRODUCT },
     { "(?:(?<=ab)xy)??",                            "abxy", CK_PRODUCT },
     { "(?<=bb)|(?<!ab)a",                           "ab", CK_PRODUCT },
     { "(?<!ab)b(?!cb)",                             "abc", CK_PRODUCT },
@@ -340,6 +365,9 @@ static const Case cases[] = {
      * built under `-e utf8` with the wrap's gate NONE (refused as an
      * internal error before U2e); `alpha` is a list of CHARACTERS */
     { "(?<=\xc3\xa9\xc3\xa9)x",                     "\xc3\xa9" "xa", CK_UTF8 },
+    /* U2e-2 R4: one 2-byte character behind (the reach agreement's witness:
+     * 2 bytes, 1 character) */
+    { "(?<=\xc3\xa9)c",                              "\xc3\xa9" "ca", CK_UTF8 },
     { "(?<!\xc3\xa9" "a)x+",                           "\xc3\xa9" "xa", CK_UTF8 },
     { "(?<=[^a]{2})x",                              "\xc3\xa9" "xa", CK_UTF8 },
     { "x(?=\xc3\xa9" "a)",                             "\xc3\xa9" "xa", CK_UTF8 },
@@ -347,6 +375,13 @@ static const Case cases[] = {
      * minimum witness of the checker's gate (S3893), which a non-nullable
      * host never reaches */
     { "(?<=\xc3\xa9\xc3\xa9)x?",                    "\xc3\xa9" "xa", CK_UTF8 },
+    /* K174 (dist-fact-fail) both causes as pins: (1) the nonzero-distance
+     * accept sits behind an EOL view's `c` edge, dead in every run, so
+     * `dist_accepts` must read 0; (2) the accept needs a 301-byte subject,
+     * so the pool alone cannot observe `dist_accepts` 1 (a NOTE with the
+     * length) and the extra subject x y^300 must */
+    { "ab(?=cd)$|abcd",                             "abcd", CK_PRODUCT },
+    { "x(?=y{300})",                                "xy",   CK_PRODUCT },   /* extras[] */
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -454,7 +489,7 @@ enum { NREADS = (int)(sizeof reads / sizeof reads[0]) };
 static const PcrecLookRow chk_row = {
     "product-test", 0, "test-local (tests/core/product_check.c)", NULL,
     LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE, ENGM_VM, LOOK_REACH_WIDTHS,
-    NULL
+    LEVER_NONE
 };
 
 typedef struct { Ast *a; const PcrecLookRow *row; } Saved;
@@ -500,6 +535,16 @@ static bool hook_ran;
  * so a failure INSIDE it (a refusal that lands in the compile) is a FAIL,
  * never the silent `continue` a CK_UTF8 compile error otherwise takes */
 static bool utf8_done;
+/* r170 CHECKSNEW-4: the RUN asked at least one CK_UTF8 case (the reach
+ * agreement floor's enabling condition). A run-level fact, set where the
+ * case loop dispatches one and never reset per case: `utf8_done` above is
+ * per-case, so read after the loop it held the LAST case's value and the
+ * floor was 0 on every full run */
+static bool utf8_any;
+/* r170 CHECKSNEW-7: the cases with an `extras[]` subject that reached their
+ * pool, and those whose LONGEST simulated subject is at least the extra's
+ * length (read off the simulation's `pool_max`, never the generator) */
+static int extra_cases, extra_ran;
 
 /* ---- simulation ---------------------------------------------------------- */
 
@@ -621,16 +666,47 @@ static int fwd_seed(Ctx *cx, const Dfa *d, const uint8_t *s, int from,
  * REV-EDGE). */
 /* [CHECKERS] U2d the reverse walk's BYTES BEFORE reach (checkers.md
  * §3.9's lower bound): the widest UPCOMING-side checker of the reverse NFA
- * (a lookbehind), -1 when one is unbounded, 0 with none. */
+ * (a lookbehind); U2e-2 R4: read through the side's one fold,
+ * `pcrec_nfa_side_reach` (the emitter's reverse loop reads the same). */
 static int rev_before(const Nfa *nfa)
 {
-    int w = 0;
+    return pcrec_nfa_side_reach(nfa, CHK_UPCOMING);
+}
+
+/* [CHECKERS] U2e-2 R4 THE REACH AGREEMENT (checkers.md (b) "Reads", R4's
+ * binding check), over every checker of every product build the cases
+ * make: (1) its BYTE reach (`PcrecChkMachine.reach`, the built body's width
+ * walk) is at least its CHARACTER reach (`pcrec_look_reach_chars`, the
+ * node's row: PCRE2's `max_lookbehind`), and unbounded only as -1; (2) each
+ * side's accessor `pcrec_nfa_side_reach` equals this check's own fold of the
+ * per-checker values (written here from its definition). `ra_wider` counts
+ * the LOOKBEHIND checkers whose bytes exceed their characters (UTF-8), the
+ * population that tells the two questions apart (floor RA_WIDER_MIN). */
+static int ra_chk, ra_wider, ra_bad;
+static char ra_first[160];
+enum { RA_WIDER_MIN = 4 };   /* measured 5 (u2e2b1) */
+static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
+{
+    int fold[2] = { 0, 0 };
     for (int c = 0; c < nfa->nchk; c++) {
-        if ((ChkSide)nfa->chks[c].side != CHK_UPCOMING) continue;
-        if (nfa->chks[c].m->reach < 0) return -1;
-        if (nfa->chks[c].m->reach > w) w = nfa->chks[c].m->reach;
+        const PcrecChk *k = &nfa->chks[c];
+        const int b = k->m->reach, ch = pcrec_look_reach_chars(cx, k->look);
+        const int sd = k->side == CHK_UPCOMING;
+        ra_chk++;
+        if (ch > 0 && b > ch) ra_wider++;   /* a lookbehind wider in bytes */
+        if (b < -1 || (b >= 0 && b < ch)) {
+            if (!ra_bad++)
+                snprintf(ra_first, sizeof ra_first, "%s: checker %d bytes %d < chars %d",
+                         pat, c, b, ch);
+        }
+        if (fold[sd] >= 0) fold[sd] = b < 0 ? -1 : b > fold[sd] ? b : fold[sd];
     }
-    return w;
+    for (int sd = 0; sd < 2; sd++) {
+        const int got = pcrec_nfa_side_reach(nfa, sd ? CHK_UPCOMING : CHK_CONSUMED);
+        if (got != fold[sd] && !ra_bad++)
+            snprintf(ra_first, sizeof ra_first, "%s: %s side reach %d, fold %d", pat,
+                     sd ? "upcoming" : "consumed", got, fold[sd]);
+    }
 }
 
 /* The reverse scan from `e` for a search from `from`: the least
@@ -640,6 +716,24 @@ static int rev_before(const Nfa *nfa)
  * (checkers.md §3.9; `before` is rev_before's), recording at every
  * position; the EDGE ACCEPT only where the walk reaches subject position
  * 0. `from` 0 has no RESOLVE phase. */
+/* One reverse READ at `pos` from the (viewed) state `V`: its accept under
+ * the atom of the byte before `pos`, or at subject position 0 the EDGE
+ * accept; the least `pos + adist` kept in `*best`. */
+static void rev_read(const Dfa *d, int V, int pos, const uint8_t *s, int n,
+                     int *best, long *hits)
+{
+    int u = atom_at(d, s, n, pos - 1);
+    int c = -1;
+    if (pos == 0) {
+        int ed = pcrec_dfa_view_edge(d, V, u);
+        if (ed >= 0) c = ed;
+    } else if (pcrec_dfa_view_accept(d, V, u)) {
+        c = pcrec_dfa_view_adist(d, V, u);
+    }
+    if (c > 0) (*hits)++;
+    if (c >= 0 && (*best < 0 || pos + c < *best)) *best = pos + c;
+}
+
 static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
                           int row, int from, int before, long *hits)
 {
@@ -652,18 +746,31 @@ static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
         S = view_at(d, S, pos, s, n);
-        int u = atom_at(d, s, n, pos - 1);
-        int c = -1;
-        if (pos == 0) {
-            int ed = pcrec_dfa_view_edge(d, S, u);
-            if (ed >= 0) c = ed;
-        } else if (pcrec_dfa_view_accept(d, S, u)) {
-            c = pcrec_dfa_view_adist(d, S, u);
-        }
-        if (c > 0) (*hits)++;
-        if (c >= 0 && (best < 0 || pos + c < best)) best = pos + c;
+        rev_read(d, S, pos, s, n, &best, hits);
         if (pos == lo) break;
         if (pos == from && (S = pcrec_dfa_twin(d, S)) < 0) break;
+        /* [CHECKERS] U2e-2 R8 (checkers.md (b), r168 B1) THE SCAN-EDGE ARM,
+         * the mirror of fwd_end_from's: from a head whose set holds the class
+         * of s[pos-1], consume the set's bytes DOWNWARD while above the PHASE
+         * FLOOR (`from` in ADMIT, `lo` after the switch) and under the span,
+         * reading the HEAD's accept at every position passed; at the span
+         * the state is `scan_next`; an EARLY stop leaves the HEAD, so the
+         * switch at `from` reads the head's twin (the U1 fault's mechanism) */
+        const DState *h = &d->st[S];
+        const int floor = pos > from ? from : lo;
+        if (pos > floor && pcrec_scan_has(h, d->clsmap[s[pos - 1]])) {
+            int k = 0;
+            while (pos > floor && pcrec_scan_has(h, d->clsmap[s[pos - 1]]) &&
+                   (h->scan_span < 0 || k < h->scan_span)) {
+                pos--;
+                k++;
+                if (h->scan_span > 0 && k == h->scan_span) break;
+                rev_read(d, view_at(d, S, pos, s, n), pos, s, n, &best, hits);
+            }
+            if (h->scan_span > 0 && k == h->scan_span) S = h->scan_next;
+            pos++;   /* the loop's step reads `pos` itself next */
+            continue;
+        }
         S = d->st[S].tr[d->clsmap[s[pos - 1]]];
     }
     return best;
@@ -798,6 +905,133 @@ static char pair_first[96];
 #define PAIR_REACH_MIN 6   /* half the measured 12 (`z(?=ab)` among them), 2026-12-04 */
 #define CAP1_MIN 25   /* half the measured 50 (r163, 2026-12-04) */
 
+/* K174 (2) / r168b F4 THE POOL'S BOUND, stated per sampled fact: the length
+ * of the shortest subject over `alpha` that can show the fact, -1 when none
+ * can. A fact true on the machine that no pool subject showed is a NOTE
+ * naming that length when it exceeds the pool's longest subject, never a
+ * silent pass and never a FAIL the pool could not have avoided.
+ * Both run inside the compile hook and ask `pcrec_dfa_seed_of`, whose
+ * invariant refuses by longjmp: their tables are SCOPE entries on the
+ * compile's arena (coding.md 1.6, r170 MEMSTRUCT-5), released by the close
+ * on return and by the arena's teardown on a refusal. */
+
+/* `primed`: the fewest bytes of `alpha` that step the priming table from
+ * row 0 to a row whose column differs from row 0 (breadth first). */
+static int primed_witness_len(Ctx *cx, const Dfa *x, const PcrecPrime *pt,
+                              const char *alpha)
+{
+    if (!pt || x->nprime <= 1) return -1;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    int *dist = pcrec_scope_malloc(&sc, (size_t)pt->nrows * sizeof *dist);
+    int *q = pcrec_scope_malloc(&sc, (size_t)pt->nrows * sizeof *q);
+    for (int r = 0; r < pt->nrows; r++) dist[r] = -1;
+    int qh = 0, qt = 0, best = -1;
+    dist[0] = 0;
+    q[qt++] = 0;
+    while (qh < qt && best < 0) {
+        const int r = q[qh++];
+        for (int u = 0; u < x->natoms && best < 0; u++)
+            if (pcrec_dfa_seed_of(cx, x, r, u) != pcrec_dfa_seed_of(cx, x, 0, u)) best = dist[r];
+        for (const char *a = alpha; *a && best < 0; a++) {
+            const int t = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[(uint8_t)*a]];
+            if (dist[t] < 0) { dist[t] = dist[r] + 1; q[qt++] = t; }
+        }
+    }
+    pcrec_scope_close(&sc);
+    return best;
+}
+
+/* `dist_accepts`: the fewest bytes of `alpha` from a start (`s0`, the column)
+ * to a state one of whose position views accepts at a nonzero distance
+ * (breadth first over `tr`; a read at the reached position, plus one byte
+ * for a view entered past it). */
+static int dist_witness_len(Ctx *cx, const Dfa *x, const char *alpha)
+{
+    if (x->n == 0) return -1;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    int *dist = pcrec_scope_malloc(&sc, (size_t)x->n * sizeof *dist);
+    int *q = pcrec_scope_malloc(&sc, (size_t)x->n * sizeof *q);
+    for (int i = 0; i < x->n; i++) dist[i] = -1;
+    int qh = 0, qt = 0, best = -1;
+    for (int r = 0; r < (x->nprime ? x->nprime : 1); r++)
+        for (int u = -1; u < x->natoms; u++) {
+            const int st = u < 0 ? x->s0 : pcrec_dfa_seed_of(cx, x, r, u);
+            if (st >= 0 && dist[st] < 0) { dist[st] = u < 0 ? 0 : 1; q[qt++] = st; }
+        }
+    while (qh < qt && best < 0) {
+        const int st = q[qh++];
+        const int vs[3] = { st, x->st[st].eolvar, x->st[st].endvar };
+        for (int i = 0; i < 3 && best < 0; i++)
+            for (int u = 0; vs[i] >= 0 && u < x->natoms; u++)
+                if (pcrec_dfa_view_accept(x, vs[i], u) && pcrec_dfa_view_adist(x, vs[i], u) != 0)
+                    best = dist[st] + (i > 0);
+        for (const char *a = alpha; *a && best < 0; a++) {
+            const int t = x->st[st].tr[x->clsmap[(uint8_t)*a]];
+            if (t >= 0 && dist[t] < 0) { dist[t] = dist[st] + 1; q[qt++] = t; }
+        }
+        /* a SCAN EDGE's members are not on `tr` (src/opt/scanedge.c): its
+         * exit is `scan_next` after `scan_span` bytes (an upper bound on the
+         * shortest, enough for a NOTE's length) */
+        const DState *h = &x->st[st];
+        if (h->scan_span > 0 && h->scan_next >= 0 && dist[h->scan_next] < 0) {
+            dist[h->scan_next] = dist[st] + h->scan_span;
+            q[qt++] = h->scan_next;
+        }
+    }
+    pcrec_scope_close(&sc);
+    return best;
+}
+
+/* THE SUBJECT POOL of one case: every subject over `alpha` up to `maxlen`
+ * bytes (exhaustive), then 300 pseudo-random longer ones, then the case's
+ * extra subject (K174 (2)) once, last. `next_subject` hands them out in
+ * that order (r170 MEMSTRUCT-6 (b): one generator, no jump into the loop). */
+typedef struct {
+    const char *alpha;
+    int na, maxlen;
+    const Extra *xs;   /* the extra subject still owed, or NULL */
+    long iter;
+    unsigned rng;
+} Pool;
+
+/* A case's pool, before its first subject. */
+static Pool pool_open(const Case *k)
+{
+    Pool p = { k->alpha, (int)strlen(k->alpha), 1, extra_of(k->pat), 0, 12345u };
+    for (long cnt = p.na; cnt * p.na <= 20000 && p.maxlen < 12; cnt *= p.na) p.maxlen++;
+    return p;
+}
+
+/* Writes the pool's next subject into `s`: its length, or -1 when the pool
+ * is spent. */
+static int next_subject(Pool *p, uint8_t *s)
+{
+    const long iter = p->iter++;
+    const int na = p->na;
+    long r = iter, len = 0, span = 1;
+    while (r >= span) { r -= span; span *= na; len++; }
+    if (len <= p->maxlen) {   /* exhaustive: `iter`'s digits in base `na` */
+        for (int i = (int)len - 1; i >= 0; i--) { s[i] = (uint8_t)p->alpha[r % na]; r /= na; }
+        return (int)len;
+    }
+    long tot = 0;
+    span = 1;
+    for (int L = 0; L <= p->maxlen; L++) { tot += span; span *= na; }
+    if (iter - 1 > 300 + 50000 || iter - tot >= 300) {
+        const Extra *xs = p->xs;
+        if (!xs) return -1;
+        p->xs = NULL;
+        int n = (int)strlen(xs->lead);
+        memcpy(s, xs->lead, (size_t)n);
+        for (int i = 0; i < xs->nrep && n < SUBJ_MAX; i++) s[n++] = (uint8_t)xs->rep;
+        return n;
+    }
+    const int n = p->maxlen + 1 + (int)((p->rng = p->rng * 1103515245u + 12345u) >> 16) % 8;
+    for (int i = 0; i < n; i++)
+        s[i] = (uint8_t)p->alpha[((p->rng = p->rng * 1103515245u + 12345u) >> 16) % (unsigned)na];
+    return n;
+}
+
 /* Builds every machine of the current case from `root` into `B` and checks
  * it. */
 static void run_case(Ctx *cx, Ast *root)
@@ -830,6 +1064,7 @@ static void run_case(Ctx *cx, Ast *root)
     bool built_chk = fn->nchk > 0;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    reach_agree(cx, fn, k->pat);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
                     PCREC_MAX_TABLE_ENTRIES, fn->start, false);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
@@ -857,7 +1092,14 @@ static void run_case(Ctx *cx, Ast *root)
      * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
     pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product);
     const bool has_rev = !pcrec_nfa_has_bot(rn);
-    if (has_rev) pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
+    if (has_rev) {
+        pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
+        /* [CHECKERS] U2e-2 R8 (r168 B1) the SCAN-EDGE pass on the reverse
+         * machine, as the driver runs it (compile.c), so every reverse line
+         * reads its chains through rev_start_from's arm */
+        if (!rd->overflowed) pcrec_scanedge_dfa(cx, rd, false, false);
+        reach_agree(cx, rn, k->pat);
+    }
     /* width: the product NFA's walk equals the ERASE NFA's */
     pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase);
     pcrec_width_walk(cx, en, &emin, &emax);
@@ -881,35 +1123,12 @@ static void run_case(Ctx *cx, Ast *root)
 
     Tally t[M_N];
     memset(t, 0, sizeof t);
-    char buf[64];
-    uint8_t s[64];
-    int na = (int)strlen(k->alpha), maxlen = 1;
-    for (long cnt = na; cnt * na <= 20000 && maxlen < 12; cnt *= na) maxlen++;
-    unsigned rng = 12345u;
-    for (long iter = 0;; iter++) {
-        int n;
-        /* exhaustive up to maxlen, then 300 pseudo-random longer subjects */
-        static int idx[64];
-        if (iter == 0) { n = 0; memset(idx, 0, sizeof idx); }
-        else {
-            long r = iter, len = 0, span = 1;
-            while (r >= span) { r -= span; span *= na; len++; }
-            if (len > maxlen) {
-                if (iter - 1 > 300 + 50000) break;
-                long ex = iter;
-                long tot = 0; span = 1;
-                for (int L = 0; L <= maxlen; L++) { tot += span; span *= na; }
-                if (ex - tot >= 300) break;
-                n = maxlen + 1 + (int)((rng = rng * 1103515245u + 12345u) >> 16) % 8;
-                for (int i = 0; i < n; i++)
-                    s[i] = (uint8_t)k->alpha[((rng = rng * 1103515245u + 12345u) >> 16) % (unsigned)na];
-                goto have;
-            }
-            n = (int)len;
-            for (int i = n - 1; i >= 0; i--) { idx[i] = (int)(r % na); r /= na; }
-        }
-        for (int i = 0; i < n; i++) s[i] = (uint8_t)k->alpha[idx[i]];
-    have:
+    char buf[SUBJ_MAX + 24];
+    uint8_t s[SUBJ_MAX];
+    int pool_max = 0;   /* the longest subject simulated (K174 (2)) */
+    Pool pool = pool_open(k);
+    for (int n; (n = next_subject(&pool, s)) >= 0; ) {
+        if (n > pool_max) pool_max = n;
         memcpy(buf, s, (size_t)n);
         buf[n] = 0;
         int ps, pe, as, ae, rs, re;
@@ -998,6 +1217,12 @@ static void run_case(Ctx *cx, Ast *root)
             }
         }
     }
+    /* r170 CHECKSNEW-7: did the pool simulate the case's extra subject? */
+    const Extra *xe = extra_of(k->pat);
+    if (xe) {
+        extra_cases++;
+        if (pool_max >= (int)strlen(xe->lead) + xe->nrep) extra_ran++;
+    }
 
     /* u2efix (r164 R-1) the never-match proof: a pattern with a positive
      * subject is not proved empty (an independent reading: the reference) */
@@ -1072,7 +1297,19 @@ static void run_case(Ctx *cx, Ast *root)
      *   dist_accepts <=> a reached accept read a nonzero `adist` (`hits`);
      * and the column's row 0 IS `s1u[]` (§3.6). Not driven from past 0 (a
      * `\G` host with a consumed checker), `differ` has no evidence: primed
-     * is then not compared. */
+     * is then not compared.
+     * K174 / r168b F4 THE SAMPLING BOUND, one rule for both sampled facts:
+     * the UNSAFE direction (evidence without the fact: a primed machine
+     * read as unprimed, a distance read as none) is always a FAIL. A fact
+     * with no evidence is a NOTE, counted and pinned, naming the length of
+     * its shortest witness over the case's alphabet against the pool's
+     * longest subject: for `dist_accepts` only when that witness is longer
+     * than the pool (the fact is a RUN fact since K174 (1), so a short
+     * witness the pool missed is a FAIL); for `primed` also where the pool
+     * reaches the row (a column whose rows differ only where no answer can
+     * tell them apart, `ab(?=cd)$|abcd`'s reverse: the fact is the
+     * column's, r161, and over-approximates the answers; it only declines
+     * more). */
     {
         bool ok = true;
         char why[256] = "";
@@ -1080,10 +1317,30 @@ static void run_case(Ctx *cx, Ast *root)
             if (f == F_REVERSE && !has_rev) continue;
             const Dfa *x = fm[f];
             const bool upc = f == F_REVERSE ? has_behind : has_ahead;
+            const PcrecPrime *ptab = f == F_REVERSE ? rn->prime : fn->prime;
+            const bool pr_seen0 = !(f != F_REVERSE && from_off);
+            if (pr_seen0 && pcrec_dfa_primed(x) && !differ[f]) {
+                const int L = primed_witness_len(cx, x, ptab, k->alpha);
+                printf("NOTE: %-46s facts: %s primed 1, no answer moved by the column "
+                       "(shortest row-moving window %d bytes, pool longest %d)\n",
+                       k->pat, fname[f], L, pool_max);
+                note_n++;
+                differ[f] = true;   /* the NOTE stands for the evidence */
+            }
+            if (pcrec_dfa_dist_accepts(x) && hits[f] == 0) {
+                const int L = dist_witness_len(cx, x, k->alpha);
+                if (L > pool_max) {
+                    printf("NOTE: %-46s facts: %s dist_accepts 1, no nonzero-distance read "
+                           "(shortest witness %d bytes, pool longest %d)\n",
+                           k->pat, fname[f], L, pool_max);
+                    note_n++;
+                    hits[f] = -1;   /* the NOTE stands for the evidence */
+                }
+            }
             const bool pr_ok = (f != F_REVERSE && from_off) ||
                                pcrec_dfa_primed(x) == differ[f];
             const bool f_ok = pr_ok && pcrec_dfa_resolves(x) == upc &&
-                              pcrec_dfa_dist_accepts(x) == (hits[f] > 0);
+                              pcrec_dfa_dist_accepts(x) == (hits[f] != 0);
             if (!f_ok && ok)
                 snprintf(why, sizeof why, "%s: primed %d (answers moved by "
                          "the column: %d), resolves %d (AST %d), dist_accepts %d "
@@ -1098,25 +1355,31 @@ static void run_case(Ctx *cx, Ast *root)
                 }
             /* [CHECKERS] U2e the decline rows (dfa.c `decline_rows[]`)
              * against checkers.md 3.10's site list, stated HERE by hand:
-             * every seed/landing/cover-entry site reads `primed`, LOCATE's
-             * rev-end reads `resolves`, the cover's accept reads
-             * `dist_accepts`; each against the fact's INDEPENDENT reading
-             * above (`differ`, the AST's upcoming side, `hits`), so a `p`
-             * row is not compared where `primed` has no evidence */
+             * every seed/landing/cover-entry site reads `primed`, the
+             * cover's accept reads `dist_accepts`; U2e-2 R5 (checkers.md
+             * (g)(1), (a)): a row is a fact SET, LOCATE's rev-end reads
+             * `primed` OR `resolves`, the landmark's build gate `primed`.
+             * Each against the fact's INDEPENDENT reading above (`differ`,
+             * the AST's upcoming side, `hits`), so a set holding `p` is not
+             * compared where `primed` has no evidence */
             {
-                static const struct { PcrecDeclineSite s; char fact; } want[] = {
-                    { PCREC_DSITE_RESEED, 'p' },      { PCREC_DSITE_WINDOW_RESEED, 'p' },
-                    { PCREC_DSITE_PINNED, 'p' },      { PCREC_DSITE_LANDING, 'p' },
-                    { PCREC_DSITE_SCAN_HEAD, 'p' },   { PCREC_DSITE_REV_END, 'r' },
-                    { PCREC_DSITE_COVER_ENTRY, 'p' }, { PCREC_DSITE_COVER_ACCEPT, 'd' },
+                static const struct { PcrecDeclineSite s; const char *facts; } want[] = {
+                    { PCREC_DSITE_RESEED, "p" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
+                    { PCREC_DSITE_PINNED, "p" },      { PCREC_DSITE_LANDING, "p" },
+                    { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "pr" },
+                    { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "dt" },
+                    { PCREC_DSITE_LANDMARK, "p" },
                 };
                 _Static_assert(sizeof want / sizeof want[0] == PCREC_DSITE_N,
                                "one expectation per declared decline site");
                 const bool pr_seen = !(f != F_REVERSE && from_off);
                 for (size_t w = 0; w < sizeof want / sizeof want[0]; w++) {
-                    if (want[w].fact == 'p' && !pr_seen) continue;
-                    const bool exp = want[w].fact == 'p' ? differ[f]
-                                   : want[w].fact == 'r' ? upc : hits[f] > 0;
+                    const char *fs = want[w].facts;
+                    if (strchr(fs, 'p') && !pr_seen) continue;
+                    const bool exp = (strchr(fs, 'p') && differ[f]) ||
+                                     (strchr(fs, 'r') && upc) ||
+                                     (strchr(fs, 'd') && hits[f] != 0) ||
+                                     (strchr(fs, 't') && x->tagged);
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {
                         if (ok) snprintf(why, sizeof why, "%s: decline site %s "
                                          "reads the wrong fact", fname[f],
@@ -1348,6 +1611,7 @@ static void run_utf8(Ctx *cx, Ast *root)
      * the checkers inside it are wrapped NONE by their build (3.1) */
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    reach_agree(cx, fn, k->pat);
     /* the characters of `alpha` */
     const char *ch[8];
     int chl[8], nch = 0;
@@ -1734,6 +1998,7 @@ int main(int argc, char **argv)
         cur = ci;
         hook_ran = false;
         utf8_done = false;
+        if (ci->kind == CK_UTF8) utf8_any = true;
         memset(&out, 0, sizeof out);
         int rc = pcrec_compile_driver(ci->pat, &o, &out, &err, NULL, NULL,
                                       hook, NULL, NULL, NULL);
@@ -1780,6 +2045,33 @@ int main(int argc, char **argv)
             fprintf(stderr, "FAIL: the never-match proof: %d of %d cases with a positive "
                     "proved empty (first %s); reach %d (floor %d; r164 R-1)\n", pair_bad,
                     pair_pos, pair_bad ? pair_first : "-", pair_reach, PAIR_REACH_MIN);
+            fail_n++;
+        }
+        /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool
+         * that drops them is red here and not only through the pins (every
+         * extras[] case is CK_PRODUCT: it runs in the collide pass too) */
+        if (extra_cases >= 1 && extra_ran == extra_cases) {
+            printf("PASS: extra subjects: simulated for %d of %d cases with one (the "
+                   "longest pool subject reaches its length; K174 (2))\n",
+                   extra_ran, extra_cases);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: extra subjects: simulated for %d of %d cases with one "
+                    "(floor 1 case; K174 (2))\n", extra_ran, extra_cases);
+            fail_n++;
+        }
+        /* the floor's population is the CK_UTF8 cases' (a run without them,
+         * `collide`, has no lookbehind wider in bytes) */
+        const int ra_floor = utf8_any ? RA_WIDER_MIN : 0;
+        if (ra_bad == 0 && ra_wider >= ra_floor) {
+            printf("PASS: reach agreement: %d checkers, bytes >= characters, each side's "
+                   "pcrec_nfa_side_reach = the per-checker fold (%d wider in bytes, floor "
+                   "%d; U2e-2 R4)\n", ra_chk, ra_wider, ra_floor);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: reach agreement: %d of %d checkers disagree (first %s); "
+                    "%d wider in bytes (floor %d; U2e-2 R4)\n", ra_bad, ra_chk,
+                    ra_bad ? ra_first : "-", ra_wider, ra_floor);
             fail_n++;
         }
         /* floor: half the measured count (the cases with 2+ states) */

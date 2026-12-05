@@ -405,6 +405,10 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
 bool pcrec_lmwalk_admits(Ctx *cx, struct Ast *root)
 {
     if (pcrec_opt_has(cx->opt, PCREC_NO_LANDMARK_WALK)) return false;
+    /* [CHECKERS] U2e-2 R5 the `landmark` decline row, its ONE home (checkers.md
+     * (a), r168 B3): ML is not built, `lm_built` stays false, and the LOCATE
+     * row declines through it (answer-free: another row locates) */
+    if (pcrec_dfa_site_declines(&cx->job->adfa, PCREC_DSITE_LANDMARK)) return false;
     cx->job->lm_root = root;
     return pcrec_lmwalk(cx)->why == NULL;
 }

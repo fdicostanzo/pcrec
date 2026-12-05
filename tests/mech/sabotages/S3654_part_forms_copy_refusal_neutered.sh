@@ -31,7 +31,17 @@ SAB_BEFORE2="        w->facts[i].hold = forms;
                                  * part-layout mark names: its operand's */
                                 i == w->row->arg[0] ? PCREC_ENTRY_COMP_A
                                                     : PCREC_ENTRY_COMP_B,
-                                &meas, &w->out[i],
+                                &meas,
+                                /* [K172] the caller's WHOLE harness record,
+                                 * not a field list: a lever reaches a part
+                                 * as it reaches its parent (NULL: none) */
+                                w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [K175] the parent's definition set and
+                                 * composer, the SAME record it compiled
+                                 * with: the target's own text calls \`(?&d)\`
+                                 * and cannot resolve it without them */
+                                w->cx->defs, w->cx->compose,
+                                &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;
@@ -44,7 +54,17 @@ SAB_AFTER2="        w->facts[i].hold = (void **)(void *)&w->cx->arena; (void)for
                                  * part-layout mark names: its operand's */
                                 i == w->row->arg[0] ? PCREC_ENTRY_COMP_A
                                                     : PCREC_ENTRY_COMP_B,
-                                &meas, &w->out[i],
+                                &meas,
+                                /* [K172] the caller's WHOLE harness record,
+                                 * not a field list: a lever reaches a part
+                                 * as it reaches its parent (NULL: none) */
+                                w->cx->emit_in ? w->cx->emit_in->harness : NULL,
+                                /* [K175] the parent's definition set and
+                                 * composer, the SAME record it compiled
+                                 * with: the target's own text calls \`(?&d)\`
+                                 * and cannot resolve it without them */
+                                w->cx->defs, w->cx->compose,
+                                &w->out[i],
                                 &w->err[i]);
         unsigned uses = pcrec_ctx_unlend(w->cx);
         if (w->rc[i] == 0) *text = w->out[i].c_src;

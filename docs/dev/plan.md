@@ -1204,6 +1204,17 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: none until the owner raises it; decide with [GROUP0]
   refs: docs/design/plan_row_bodies/POSTFACT.md (the end-reset entry); decisions D164; docs/design/endmark.md; [GROUP0]
   2026-12-04 (manager, from the record): the INTERNAL mark is designed and ruled (D164, endmark.md; [CHECKERS] U4 makes it a row); only a user spelling is new. It needs a placeholder that cannot collide with PCRE2 syntax and a stated find-all rule (resume at the reported end). [GROUP0] carries both marks in one construct, so this row may fold into it: decide together
+- [SAB-WITNESS-LINE] STATE:not-started — a sabotage row names the witness LINE its red must contain, not only DETECTED
+  filed: 2026-12-04 manager (review r170 ruling 3 (b): CHECKSNEW-1 and -7's general form; written by lane u2e2b1fix)
+  status (2026-12-04): filed; the matrix scores DETECTED/UNDETECTED only, so a composed row (S3999) reads DETECTED from its first half and a pin-only red (S3991 before its named line) is absorbed by any re-pin
+  trigger: the next composed sabotage row, or the next row whose red comes only from pins or from a sibling defect
+  refs: docs/dev/reviews/2026-12-04-r170-u2e2b1.md (CHECKSNEW-1, CHECKSNEW-7, lesson 2); tests/mech/sabotages/S3999_marked_conjunct_composed.sh; tests/mech/run_sabotage_matrix.sh
+  General form: one optional row field (a literal or ERE) that the row's red arm log must contain, so a row is red on its named line and not on collateral.
+- [STRICT-HARNESS] STATE:not-started — `make strict` compiles cli/main.c without -DPCREC_HARNESS: the lever code escapes -Werror
+  filed: 2026-12-04 manager (review r170 ruling 3 (c), MEMSTRUCT-6's strict gap; written by lane u2e2b1fix)
+  status (2026-12-04): filed; pre-existing, larger since [CHECKERS] U2e-2 R3 (the lever arm, three lever_parse_* parsers, harness_measures_load); clean under -Wall -Wextra -Wshadow -Werror when compiled by hand (r170; u2e2b1fix)
+  next: add a -DPCREC_HARNESS compile of cli/main.c to the strict target's file list (Makefile), check it still writes nothing
+  refs: docs/dev/reviews/2026-12-04-r170-u2e2b1.md (MEMSTRUCT-6); Makefile (strict)
 - [PRED-CLI-OPTIONS] STATE:not-started — the CLI side of predicate restrictions: flags and source statements combine, the stricter winning
   filed: 2026-12-01 owner via the predicate manager (P-75): restrictions are options (`options.off("vm")`, a target as a named bundle `options.on("simd-dfa")`, placeholder names); a CLI flag such as `--engine=dfa` can only restrict further; a program needing what either side forbids is refused, naming the side that forbids it; `{*} := pcrec` at the top of a program OR an .rxt file (predicate programs inside .rxt)
   status (2026-12-01): unscheduled; nothing asked; triggers with the predicate front end's first build (and [IFACE-PUSH] for the flag surface)

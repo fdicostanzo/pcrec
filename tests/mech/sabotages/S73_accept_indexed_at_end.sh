@@ -49,7 +49,7 @@ SAB_COUNT=1
 # The emitted read spells its class INLINE (`<M>_byte_class[<peek>]`) because
 # the guarded `<M>_class` local is declared below the guard this planting jumps
 # over -- which is the defect stated as code.
-SAB_BEFORE='    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->dir->at_bound);
+SAB_BEFORE='    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->at_bound);
     f->dir->emit_bound_accept(c, f);'
 SAB_AFTER='    /* SABOTAGE S73: the class-indexed accept is emitted ABOVE the
      * boundary guard, so the emitted matcher reads the byte at the
@@ -58,5 +58,6 @@ SAB_AFTER='    /* SABOTAGE S73: the class-indexed accept is emitted ABOVE the
                  " %s_%s_byte_class[%s])) %s = %s;\n",
               ind, p, m, p, m, f->src, p, m, f->dir->peek,
               f->dir->recv, f->dir->posv);
-    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->dir->at_bound);
+    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->at_bound);
     f->dir->emit_bound_accept(c, f);'
+# re-anchored by u2e2b1 (U2e-2 R9, 2026-12-04): readers read the form's bound strings

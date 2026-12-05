@@ -52,7 +52,7 @@ cmd_owner_ok() {
 
 case "${1:-}" in
 kinds) cmd_kinds ;;
-suite-kinds) for k in $(cmd_kinds); do [ "$(field "$k" suite)" = 1 ] && echo "$k"; done ;;
+suite-kinds) for k in $(cmd_kinds); do if [ "$(field "$k" suite)" = 1 ]; then echo "$k"; fi; done; exit 0 ;; # K173: a loop ending in a bare test took its last row's status
 get) [ $# -eq 3 ] || die "usage: get KIND FIELD"; need_kind "$2"; field "$2" "$3" ;;
 shards) need_kind "${2:-}"; cmd_shards "$2" ;;
 command) need_kind "${2:-}"; c=$(field "$2" command); s=$(field "$2" selector)

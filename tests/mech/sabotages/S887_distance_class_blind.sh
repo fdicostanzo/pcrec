@@ -14,10 +14,11 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='static int accw_cell(const Dfa *d, int i, int cl)
 {
-    return d->st[i].up[upc_of_class(d, cl)].accept;
+    return acc_kind_of(d)->cell(&d->st[i].up[upc_of_class(d, cl)]);
 }'
 SAB_AFTER='static int accw_cell(const Dfa *d, int i, int cl)
 {
     if (d->tagged) { int a = 0; for (int u = 0; u < d->natoms; u++) a |= d->st[i].up[u].accept; return a; }   /* SABOTAGE S887 */
-    return d->st[i].up[upc_of_class(d, cl)].accept;
+    return acc_kind_of(d)->cell(&d->st[i].up[upc_of_class(d, cl)]);
 }'
+# re-anchored by u2e2b1 (U2e-2 R6, 2026-12-04): the cell reads the value kind's rule

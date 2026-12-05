@@ -451,7 +451,7 @@ void pcrec_memfn_stamps_render(Ctx *cx)
                        "memfn stamp mark (pcrec_emit_memfn_mark)");
     /* R17-b' B2 (R-MS6): under the harness lever, the arm-entry counter's
        definitions at the artifact's end, after every use (nothing without it) */
-    if (cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->arm_reach) {
+    if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_ARM_REACH)) {
         PcrecMfSink ps;
         pcrec_memfn_sink(&ps, &job->csb);
         if (mf_reach_table(art, &ps.s))

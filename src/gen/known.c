@@ -276,7 +276,7 @@ static bool cc_unmarked(CoverSt *st)
         st->detail = "distance";
         return false;
     }
-    return !st->d->tagged;
+    return true;
 }
 
 /* C6: the entry is the EMITTED constant X (`Dfa.s0`, the cell the seed

@@ -10,5 +10,5 @@ SAB_DESC='the machine-fact record never records a distance-carrying (adist) acce
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3840."
 SAB_REACH_POP="tests/core/product_check.c|a\(\?=bc\)b\?|1"
 SAB_COUNT=1
-SAB_BEFORE='                if (d->st[si].up[u].adist != 0) d->facts.dist_accepts = true;'
-SAB_AFTER='                if (d->st[si].up[u].adist != 0) d->facts.dist_accepts = false; /* SABOTAGE S3840 */'
+SAB_BEFORE='    return d->st[v].up[u].accept && d->st[v].up[u].adist != 0;'
+SAB_AFTER='    return false && d->st[v].up[u].accept; /* SABOTAGE S3840 (re-anchored by u2e2b1: the K174 run reachability) */'

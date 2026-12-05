@@ -23,6 +23,13 @@ each hit attributed to its enclosing top-level function by brace depth):
      count) is named by EXACTLY ONE `pcrec_dfa_site_declines(` call outside
      src/ir/dfa.c: a deleted reader call (r164 R-14) or a second hand site is
      RED.
+     [r170 CHECKSNEW-3] AND each `.decline` column initializer carries the
+     ROLE (the machine `cand_select` asks) stated by hand in EXPECT_ROLE
+     below, from checkers.md R7's text ("keeps each site's machine EXACTLY
+     as today"): a role slipped to `CDR_NONE` (no decline asked at all) or to
+     another machine was green in every other check for `pinned`, `landing`
+     and `reseed` (no lever row reaches them). The table is the control and
+     is written by hand, never read from emit_dfa.c.
 
 (3) [r165 R-7] THE READ RATIO's COUNTER IS COMPLETE: product_check's READ
      ratio row counts `Ctx.chk_reads`, which `slot_live` (src/ir/dfa.c)
@@ -49,6 +56,18 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 TABLE = os.path.join(ROOT, "tests/core/start_readers.tsv")
 FIELD = re.compile(r"(?:->|\.)\s*(s0|s1u|s1g|seedcol|nprime)\b")
 CALL = re.compile(r"pcrec_dfa_site_declines\s*\(([^;]*?)\)\s*[;)&|?]")
+# U2e-2 R7: a site named in a `cand_rows[]` `.decline` column initializer
+# (or the one macro that spells it for many rows)
+DECL_INIT = re.compile(r"\.decline\s*=\s*\{\s*(PCREC_DSITE_\w+)\s*(?:,\s*(\w+))?")
+# r170 CHECKSNEW-3: each column site's ROLE, by hand from checkers.md R7
+# ("keeps each site's machine EXACTLY as today"); never derived from the code
+EXPECT_ROLE = {
+    "PCREC_DSITE_RESEED": "CDR_SEL",        # the row's own selected machine
+    "PCREC_DSITE_REV_END": "CDR_JOB_RDFA",  # the job's reverse machine
+    "PCREC_DSITE_PINNED": "CDR_SEL",
+    "PCREC_DSITE_LANDING": "CDR_JOB_DFA",   # the job's forward machine
+}
+SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
 
@@ -107,6 +126,8 @@ fails = 0
 found = {}      # (file, function) -> the start members it reads
 bodies = {}     # (file, function) -> its stripped body
 calls = {}
+colreads = []   # U2e-2 R7: the files of `.decline.site` column-read calls
+drole = {}      # r170 CHECKSNEW-3: column site -> the roles its initializers carry
 codes = {f: strip(open(os.path.join(ROOT, f), encoding="utf-8").read()) for f in src_files()}
 macros = {}     # macro name -> the start members its body reads
 for f, code in codes.items():
@@ -128,6 +149,11 @@ for f, code in codes.items():
         for m in CALL.finditer(code):
             for e in re.findall(r"PCREC_DSITE_\w+", m.group(1)):
                 calls[e] = calls.get(e, 0) + 1
+            if re.search(r"\bdecline\s*\.\s*site\b", m.group(1)):
+                colreads.append(f)
+        for m in DECL_INIT.finditer(code):
+            calls[m.group(1)] = calls.get(m.group(1), 0) + 1
+            drole.setdefault(m.group(1), []).append(m.group(2) or "-")
 
 rows = {}
 for ln in open(TABLE, encoding="utf-8"):
@@ -185,12 +211,27 @@ sites = [e for e in re.findall(r"PCREC_DSITE_\w+", m.group(1) if m else "")
          if e != "PCREC_DSITE_N"]
 bad = [f"{e} x{calls.get(e, 0)}" for e in sites if calls.get(e, 0) != 1]
 extra = sorted(set(calls) - set(sites) - {"PCREC_DSITE_N"})
-if len(sites) >= 8 and not bad and not extra:
-    print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is asked by "
-          f"exactly one `pcrec_dfa_site_declines` call outside src/ir/dfa.c")
+if len(sites) >= SITES_MIN and not bad and not extra and len(colreads) == 1:
+    print(f"PASS: decline sites: each of {len(sites)} `PcrecDeclineSite` rows is named "
+          f"exactly once, by a literal `pcrec_dfa_site_declines` call outside src/ir/dfa.c "
+          f"or a `cand_rows[]` `.decline` initializer, and the column is read by exactly "
+          f"one call ({colreads[0]}; U2e-2 R7)")
 else:
-    print(f"FAIL: decline sites: {len(sites)} declared (floor 8); not asked exactly once: "
-          f"{', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}"); fails += 1
+    print(f"FAIL: decline sites: {len(sites)} declared (floor {SITES_MIN}); not named exactly "
+          f"once: {', '.join(bad) or '-'}; unknown names: {', '.join(extra) or '-'}; "
+          f"column reads {len(colreads)} (want 1: {', '.join(colreads) or '-'})"); fails += 1
+# (2b) r170 CHECKSNEW-3: each column initializer's role, both ways
+role_bad = [f"{e} {','.join(drole.get(e, [])) or 'no initializer'} (want {r})"
+            for e, r in sorted(EXPECT_ROLE.items()) if drole.get(e) != [r]]
+role_bad += [f"{e} {','.join(rs)} (no expected role)" for e, rs in sorted(drole.items())
+             if e not in EXPECT_ROLE]
+if not role_bad:
+    print(f"PASS: decline roles: each of the {len(EXPECT_ROLE)} `.decline` column sites "
+          f"carries its hand-stated role (" + ", ".join(f"{e[12:].lower()} {r[4:].lower()}"
+          for e, r in sorted(EXPECT_ROLE.items())) + "; checkers.md R7; r170 CHECKSNEW-3)")
+else:
+    print(f"FAIL: decline roles: {'; '.join(role_bad)} -- a column site asks the wrong "
+          f"machine for its decline (CDR_NONE: none at all); checkers.md R7"); fails += 1
 # (3) the stamp's readers (r165 R-7)
 STAMP_ROLES = {"slot_live": "read", "gchk_expand": "write", "prod_open": "alloc"}
 dfa = codes.get("src/ir/dfa.c", "")
