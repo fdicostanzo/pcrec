@@ -4,14 +4,15 @@ HEAD='''# tests/lookaround/product_resolve.rxt -- [CHECKERS] U2e-2 (b) RESOLVE
 # checker PRODUCT and asked from a start INSIDE its window
 # (`start - search_from < before`): the reverse walk reaches `search_from`
 # with the lookbehind still pending, takes the phase switch (the state's
-# RESOLVE twin), and walks on down to the resolve floor
-# (`search_from - before`). Without (b) the walk stops at `search_from` and
-# answers nomatch or a later start.
+# RESOLVE twin), and walks on down until the twin dies (its bounded checker
+# dies at most one byte below `search_from - before`; there is no resolve
+# floor since lane u2e2b5) or the walk reaches position 0. Without (b) the
+# walk stops at `search_from` and answers nomatch or a later start.
 #
 # Every cell here needs (b) and no LATER site ((d) EDGE): positive
 # lookbehinds never accept at the subject's edge, and the negative one is
-# asked only from starts above its window (its resolve floor is never
-# position 0), so it carries no `mg` (find-all starts at 0). Blocks cover the
+# asked only from starts above its window (its twin dies before position 0),
+# so it carries no `mg` (find-all starts at 0). Blocks cover the
 # scalar tail, a viewed walk (the switch reads the position view's state),
 # the by-class tail, and the counted runs whose scan edges the twin conjunct
 # and the twin-as-view-target rule shape (src/opt/scanedge.c). Run two ways:
