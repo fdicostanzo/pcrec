@@ -13,3 +13,4 @@ One `make test-memfn-g2` (--quick): rc 0, checks failed 0. After: g2any = 720 (d
 
 ## STATE AT HANDOFF
 Committed on lane/crashmarkfix. Rulings file empty (no R-n applied). Owed runs: none.
+OWED: none
