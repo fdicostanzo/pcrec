@@ -54,7 +54,6 @@ src/gen/emit_dfa.c	revend_nl_last	SEED	s0	under rev-end only (as revend_seed_sta
 src/gen/emit_dfa.c	cand_from_live_seeds	SEED	s1u	ENG_ATTEMPT's start candidates from s1u: no product machine reaches ENG_ATTEMPT until U2e-2; its `attempt-look` admission row is owed there (R-2)
 src/gen/emit_dfa.c	emit_attempt	EMIT	s0,s1g,s1u	ENG_ATTEMPT's per-attempt seed dispatch: dark; `attempt-look` owed by U2e-2 (R-2)
 src/gen/emit_dfa.c	dfa_form_derive	EMIT	s0,s1g,s1u	skip states and seed targets of the emitted form: dark (U2e-2 (a), the emitted column)
-src/gen/emit_dfa.c	seed_table_seeded	EMIT	s1u	the one-byte seed table, AXIS D `seeded` only: a primed machine takes `primed` first (seed_primed_applies), so this never tabulates a primed start (U2e-2 (a); was emit_machine_tables before the axis's `emit_table` column)
 src/gen/emit_dfa.c	dfa_prime_of	ACCESSOR	nprime,prime	THE ROLE ACCESSOR, the priming table's one emitter reader (checkers.md r167 D6): Job.dfa/adfa/nedfa -> Job.nfa.prime, Job.rdfa -> Job.rnfa.prime; asserts nprime == prime->nrows on every call
 src/gen/emit_dfa.c	prime_pool_emit	EMIT	nprime +dfa_prime_of	the pool emit site (r167 D3): every Job machine with nprime > 0 must be mapped by dfa_prime_of (an internal error otherwise, S4032); pools and emits each mapped table once
 src/gen/emit_dfa.c	dfa_s0_cell	START0	s0	the s0 cell (position 0)
