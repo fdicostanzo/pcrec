@@ -1,0 +1,133 @@
+# tests/lookaround/product_value.rxt -- [CHECKERS] U2e-2 (c) THE ACCEPT VALUE
+# (docs/design/checkers.md, "U2e-2: the emitter", item (c) and gate item 3a):
+# the SECOND emitter commit's own file. Every block is a lookaround hosted as
+# a checker PRODUCT whose accept ends the match `adist` bytes away from the
+# position the scan accepts at: the accept cell carries `1 + adist`, the
+# forward scan decodes its last accept once at the end of the scan loop, a
+# reverse walk records the least `pos + adist` (the MIN rule), and the
+# direct-threaded attempt engine records each view's own distance.
+#
+# Every cell here needs (c) and no LATER site ((b) RESOLVE, (d) EDGE): the
+# lookahead blocks are forward-only or reverse walks with no pending checker
+# at the floor; the lookbehind blocks are asked from start 0 only (a start
+# above 0 needs (b)'s RESOLVE, and their find-all searches from later starts,
+# so they carry no `mg`). Run two ways: by test-corpus like every file here (a
+# default compile, the VM answers), and by tests/lookaround/run_product_emit.sh
+# under `--harness=product --harness=product-emit --engine=dfa`, which reads
+# each block's artifact for its row's REACH.
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe; `mg` counts by the same probe, one search at a time).
+
+# THE DESIGN'S FORWARD WITNESS (E-1, E-10): the accept after `baz` is the
+# match ending 3 bytes back; undecoded it answers `3 6`.
+pattern bar(?=baz)
+features lookaround
+m "barbaz" 0 3
+n "barbax"
+m "xbarbaz" 1 4
+m "bazbarbaz" 3 6
+ms 1 "xbarbaz" 1 4
+ns 2 "xbarbaz"
+ns 1 "barbaz"
+mg "barbazbarbaz" 2
+mg "barbarbaz" 1
+
+# A one-byte match before a two-byte lookahead (E-1: undecoded `2 3`).
+pattern z(?=ab)
+features lookaround
+m "zab" 0 1
+n "za"
+m "zzab" 1 2
+m "abzab" 2 3
+ms 1 "zzab" 1 2
+ns 2 "zzab"
+mg "zabzab" 2
+mg "zzabzab" 2
+
+# An EMPTY match ending before its lookahead, on a reverse-pass artifact
+# (the forward decode moves the reverse walk's seed; also (a)'s primed
+# reverse column). Its find-all, `(0,0)(0,1)` on `ab`, is an empty match:
+# run_product_emit.sh's FINDALL rows carry it.
+pattern (?=ab)|a
+features lookaround
+m "ab" 0 0
+m "abab" 0 0
+n "b"
+m "ba" 1 2
+m "xab" 1 1
+ms 1 "abab" 2 2
+ms 2 "abab" 2 2
+ns 3 "abab"
+ns 1 "ab"
+
+# A distance above 255 (r167 C2): the forward accept cell is wider than a
+# byte (`short`); a byte cell answers `256 257`.
+pattern x(?=y{300})
+features lookaround
+m "xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" 0 1
+m "xxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" 1 2
+n "xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+ms 1 "xxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" 1 2
+mg "xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy" 2
+
+# THE ATTEMPT ENGINE (ENG_ATTEMPT): one state ends two matches at two
+# distances, `abcde` through its class view (adist 2) and `abcd` through its
+# END view (adist 0), so a record keyed on the state alone answers one wrong.
+pattern ^(?:abcd\b|ab(?=cd))
+features lookaround,assertions
+m "abcde" 0 2
+m "abcd" 0 4
+m "abcd e" 0 4
+n "abc"
+m "abcdx" 0 2
+
+# The attempt engine's plain record.
+pattern ^a(?=bc)
+features lookaround
+m "abc" 0 1
+n "ab"
+m "abcabc" 0 1
+n "xabc"
+
+# THE FORWARD BY-CLASS WIDE TABLE (r168 B6): the accept depends on the next
+# byte's class and carries a distance there (the state with views
+# `[1 0 0] [1 2 2]`, (j)'s accept-uniform state).
+pattern abcd\b|ab(?=cd)d*
+features lookaround,assertions
+m "abcda" 0 2
+m "abcd" 0 4
+m "abcdd" 0 2
+m "xabcda" 1 3
+ms 1 "xabcda" 1 3
+mg "abcdaabcd" 2
+
+# THE LANDMARK VERIFY (r168 READY-5b): a landmark walk whose verify machine
+# is a `dist` machine; the verify's own scan decodes its end.
+pattern [a-z]+@(?=x\n)x$
+features lookaround
+m "ab@x\x0a" 0 4
+n "ab@x"
+n "ab@xx\x0a"
+ms 1 "ab@x\x0a" 1 4
+
+# THE REVERSE MIN RULE (3.9): the reverse walk meets two accepts, and the
+# start is the least `pos + adist`, not the last position recorded (a
+# last-wins record answers `3 3` on `zca`). From start 0 only.
+pattern (?<=c|zca)a*
+features lookaround
+m "zca" 2 3
+m "zcaa" 2 4
+m "ca" 1 2
+m "cza" 1 1
+m "aca" 2 3
+
+# A REVERSE distance above 255 (r168 B7): the reverse accept cell is wider
+# than a byte. From start 0 only.
+pattern (?<=a{300})c+
+features lookaround
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 300 301
+m "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacc" 300 302
+m "xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac" 301 302
+n "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
