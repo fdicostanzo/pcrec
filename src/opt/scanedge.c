@@ -381,11 +381,18 @@ static void in_degrees(const Dfa *d, int *indeg, bool *viewtgt, bool *seedtgt)
         if (v >= 0 && v < d->n) { indeg[v]++; viewtgt[v] = true; }
         if (e >= 0 && e < d->n) { indeg[e]++; viewtgt[e] = true; }
         /* [CHECKERS] U2d the reverse switch `SW` (checkers.md §3.9) is an
-         * in-edge AND installs its twin as the state variable mid-walk, so
-         * the twin is a seed target of the same kind (no reverse product
-         * machine reaches this pass yet: the emitter's U2e) */
+         * in-edge AND installs its twin as the state variable mid-walk.
+         * U2e-2 (b) built the switch and measured WHICH kind of target that
+         * is: the emitted switch installs the twin and STEPS AT ONCE (no
+         * stop test between, the design's "record, switch, step"), so a twin
+         * that heads a chain has its killed cell read by that step -- exactly
+         * precondition (6)'s VIEW-target hazard, not (8)'s reseed one. It is
+         * marked a view target, so its chain is trimmed to start one link
+         * later (or refused), as a view target's is. Witness: `(?<=b{3})b+`
+         * on `bbbb` from 2 (libpcre2 `3 4`; marked a seed target, the step
+         * from the twin head 18 read its killed cell: nomatch). */
         int w = d->st[s].twin - 1;
-        if (w >= 0 && w < d->n) { indeg[w]++; seedtgt[w] = true; }
+        if (w >= 0 && w < d->n) { indeg[w]++; viewtgt[w] = true; }
     }
     if (d->s0 >= 0 && d->s0 < d->n) indeg[d->s0]++;
     for (int u = 0; u < d->natoms; u++) {

@@ -6254,6 +6254,14 @@ struct DfaForm {
      * over its `bound` column (`dfa_form_derive`); every reader reads these,
      * never the direction's templates */
     const char    *at_bound, *scan_more;
+    /* [CHECKERS] U2e-2 (b) RESOLVE: the walk's lower bound as an emitted
+     * expression (`bound`: the direction's `bound` column, or on a reverse
+     * RESOLVE form the moving floor variable `<m>_floor`), and on that form
+     * the floor it moves to at the phase switch (`resolve_floor`, the
+     * `<m>_resolve_floor` local; NULL on every other form) and the UPCOMING
+     * side's byte reach it is derived from (`resolve_before`, -1 unbounded) */
+    const char    *bound, *resolve_floor;
+    int            resolve_before;
     const DfaRepr *repr;
     const CandRow *pf;
     const DfaView *view;
@@ -7191,9 +7199,50 @@ static void acc_emit_probe(StrBuf *c, const DfaForm *f)
 /* The loop tail under a scalar accept: break at the bound, otherwise step the
  * token on the consumed byte's class. The direction's `consume` spelling
  * advances the position itself, so this arm needs no separate advance. */
+/* [CHECKERS] U2e-2 (b) RESOLVE's two floors, declared before the walk: the
+ * moving floor starts at `search_from` (ADMIT) and the floor it moves to at
+ * the switch is `search_from` less the UPCOMING side's byte reach, clamped at
+ * 0 (the whole side, `0`, where the reach is unbounded). */
+static void emit_resolve_floors(StrBuf *c, const DfaForm *f)
+{
+    const char *ind = f->dir->ind;
+    const int b = f->resolve_before;
+    pcrec_sb_printf(c, "%ssize_t %s = search_from;\n", ind, f->bound);
+    if (b < 0)
+        pcrec_sb_printf(c, "%sconst size_t %s = 0;\n", ind, f->resolve_floor);
+    else
+        pcrec_sb_printf(c, "%sconst size_t %s = search_from > %d ? search_from - %d : 0;\n",
+                        ind, f->resolve_floor, b, b);
+}
+
+/* [CHECKERS] U2e-2 (b) the PHASE SWITCH, inside a tail's bound arm (the walk
+ * is at its floor and has recorded there): at the resolve floor the walk
+ * stops; at `search_from` it takes the twin of the POSITION VIEW's state
+ * (both variables, so the step reads the twin), moves the floor, and stops
+ * if the twin is STOP. Nothing re-probes the switch position (product_check's
+ * `rev_start_from` order: record, switch, step). `ind` is the arm's indent. */
+static void emit_resolve_switch(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    const char *m = f->dir->c.name;
+    pcrec_sb_printf(c, "%sif (%s == %s) break;\n", ind, f->bound, f->resolve_floor);
+    if (f->viewsel)
+        pcrec_sb_printf(c, "%s%s = %s = %s_%s_twin[%s];\n", ind, f->dir->viewv,
+                        f->dir->statev, f->p, m, f->dir->viewv);
+    else
+        pcrec_sb_printf(c, "%s%s = %s_%s_twin[%s];\n", ind, f->dir->statev, f->p, m,
+                        f->dir->statev);
+    pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->bound, f->resolve_floor);
+    pcrec_sb_printf(c, "%sif (%s_%s_is_dead(%s)) break;\n", ind, f->p, m, f->dir->statev);
+}
+
 static void acc_emit_tail_scalar(StrBuf *c, const DfaForm *f)
 {
-    pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->at_bound);
+    if (f->resolve_floor) {
+        pcrec_sb_printf(c, "%sif (%s) {\n", f->dir->bind, f->at_bound);
+        emit_resolve_switch(c, f, dfa_fragf(f->cx, "%s    ", f->dir->bind));
+        pcrec_sb_printf(c, "%s}\n", f->dir->bind);
+    } else
+        pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->at_bound);
     pcrec_sb_printf(c, "%s%s = %s_%s_step(%s%s, %s_%s_byte_class[%s]);\n",
               f->dir->bind, f->dir->statev, f->p, f->dir->c.name,
               fold_arg(f, &f->tr_fold, "next_state"),
@@ -7237,8 +7286,20 @@ static void acc_emit_tail_by_class(StrBuf *c, const DfaForm *f)
     const char *ind = f->dir->bind, *m = f->dir->c.name, *p = f->p;
     pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->at_bound);
     f->dir->emit_bound_accept(c, f);
-    pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
-    pcrec_sb_printf(c, "%s{\n", ind);
+    if (f->resolve_floor) {
+        /* [CHECKERS] U2e-2 (b) the switch, then the twin STEPS AT ONCE on the
+         * byte below (no by-class probe at the switch position); the `else`
+         * keeps the loop's one exit path below for both arms */
+        emit_resolve_switch(c, f, dfa_fragf(f->cx, "%s    ", ind));
+        pcrec_sb_printf(c, "%s    %s = %s_%s_step(%s%s, %s_%s_byte_class[%s]);\n",
+                  ind, f->dir->statev, p, m,
+                  fold_arg(f, &f->tr_fold, "next_state"), f->dir->statev, p, m,
+                  f->dir->consume);
+        pcrec_sb_printf(c, "%s} else {\n", ind);
+    } else {
+        pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
+        pcrec_sb_printf(c, "%s{\n", ind);
+    }
     pcrec_sb_printf(c, "%s    unsigned %s_class = %s_%s_byte_class[%s];\n",
               ind, m, p, m, f->dir->peek);
     acc_record(c, f, dfa_fragf(f->cx, "%s    ", ind),
@@ -10208,26 +10269,28 @@ static void dir_rev_bound_accept(StrBuf *c, const DfaForm *f)
     /* Same rule as the forward site's: the machine's name, never the literal.
      * Nothing but the reverse machine reaches this emitter today, so the text
      * is unchanged. */
-    const char *m = f->dir->c.name;
+    /* [CHECKERS] U2e-2 (b) at the walk's FLOOR (`f->bound`: `search_from`,
+     * or RESOLVE's moving floor), whose left byte is the context */
+    const char *m = f->dir->c.name, *b = f->bound;
     if (acc_rec_of(f) != ACC_REC_PLAIN) {
         acc_record(c, f, dfa_fragf(f->cx, "%s    ", f->dir->bind),
-                   dfa_fragf(f->cx, "search_from"
+                   dfa_fragf(f->cx, "%s"
                              " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,"
-                             " %s_%s_byte_class[subject[search_from - 1]])"
+                             " %s_%s_byte_class[subject[%s - 1]])"
                              " : %s_%s_accepts(%s%s)",
-                             f->p, m, f->p, m, f->src, f->p, m, f->p, m,
+                             b, f->p, m, f->p, m, f->src, f->p, m, b, f->p, m,
                              fold_arg(f, &f->acc_fold, "is_accepting"), f->src),
                    f->dir->posv);
         return;
     }
-    pcrec_sb_printf(c, "%s    if (search_from"
+    pcrec_sb_printf(c, "%s    if (%s"
                  " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,\n"
-                 "%s                          %s_%s_byte_class[subject[search_from - 1]])\n"
+                 "%s                          %s_%s_byte_class[subject[%s - 1]])\n"
                  "%s                 : %s_%s_accepts(%s%s))"
                  " %s = %s;\n",
-              f->dir->bind, f->p, m, f->p, m,
+              f->dir->bind, b, f->p, m, f->p, m,
               f->src,
-              f->dir->bind, f->p, m,
+              f->dir->bind, f->p, m, b,
               f->dir->bind, f->p, m,
               fold_arg(f, &f->acc_fold, "is_accepting"),
               f->src, f->dir->recv, f->dir->posv);
@@ -13969,6 +14032,20 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
 
 /* ---- THE DERIVATION: one machine's whole form, selected once ------------ */
 
+/* [CHECKERS] U2e-2 (b) the RESOLVE floor's reach: the widest UPCOMING
+ * checker's BYTE reach of reverse machine `d`'s Nfa (`pcrec_nfa_side_reach`,
+ * the one fold per side; -1 unbounded), found by machine role. Only RECOVER's
+ * reverse machine (`Job.rdfa`, over `Job.rnfa`) is built with checkers: the
+ * landmark's ML is an ERASE build, so a RESOLVE machine in any other role is
+ * an internal error, never a floor read off the wrong Nfa. */
+static int dfa_resolve_before(Ctx *cx, const Dfa *d)
+{
+    if (d != &cx->job->rdfa)
+        pcrec_ctx_fail(cx, 0, "internal error: a reverse RESOLVE machine outside "
+                       "the reverse pass's role (src/gen/emit_dfa.c, dfa_resolve_before)");
+    return pcrec_nfa_side_reach(&cx->job->rnfa, CHK_UPCOMING);
+}
+
 /* ONE MACHINE'S WHOLE FORM, built once into `*f`: the six axis selections,
  * the D11 flags and the state expression they pick, the candidate set and the
  * offset-k selection, the stay-skip states, the scan-edge heads, and the two
@@ -13998,8 +14075,20 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     f->d       = d;
     f->p       = cx->opt->prefix;
     f->dir     = dir;
-    f->at_bound  = dfa_fragf(cx, dir->at_bound, dir->bound);
-    f->scan_more = dfa_fragf(cx, dir->scan_more, dir->bound);
+    /* [CHECKERS] U2e-2 (b) a reverse walk over a RESOLVE machine (the
+     * UPCOMING-checker build: its twin column exists, checkers.md (b)
+     * "Reads") is bounded by a MOVING FLOOR: `search_from` in ADMIT, the
+     * resolve floor after the switch; the two bound strings are formatted
+     * over the floor variable, so every reader (the tails' bound tests, the
+     * stay skips, the scan edges) stops at the floor with no site of its own */
+    f->bound = dir->bound;
+    if (dir->reverse && pcrec_dfa_resolves(d)) {
+        f->resolve_before = dfa_resolve_before(cx, d);
+        f->bound = dfa_fragf(cx, "%s_floor", dir->c.name);
+        f->resolve_floor = dfa_fragf(cx, "%s_resolve_floor", dir->c.name);
+    }
+    f->at_bound  = dfa_fragf(cx, dir->at_bound, f->bound);
+    f->scan_more = dfa_fragf(cx, dir->scan_more, f->bound);
     f->from    = dir->reverse ? NULL : "search_from";
     f->lbl     = dir->c.name;
     f->dead    = dir->dead_entry;
@@ -14127,6 +14216,28 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
 
 /* ---- THE TABLES, one path called twice ---------------------------------- */
 
+/* [CHECKERS] U2e-2 (b) the TWIN column: state -> its RESOLVE twin (the
+ * phase switch's target, `pcrec_dfa_twin`; STOP -> the form's dead cell), a
+ * STATE-valued per-state table in the form's layout (the per-state table
+ * rule: the accept table's row spacing, the form's state cell type). */
+static void emit_twin_table(StrBuf *c, const DfaForm *f)
+{
+    const Dfa *d = f->d;
+    const DfaRepr *r = f->repr;
+    const int rep_n = r->acc_wide ? d->ncls : 1;
+    pcrec_sb_printf(c, "    static const %s %s_%s_twin[%d] = {", r->cell_type, f->p,
+                    f->dir->c.name, d->n * rep_n);
+    int k = 0;
+    for (int i = 0; i < d->n; i++) {
+        const int t = pcrec_dfa_twin(d, i);
+        for (int rr = 0; rr < rep_n; rr++, k++) {
+            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            pcrec_sb_printf(c, " %d,", t < 0 ? r->dead_cell : r->cell_of(t, d));
+        }
+    }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
 /* Every table one machine needs, in the order the emitted function meets
  * them: the byte-class map, the transition and accept tables (each omitted
  * where it FOLDED, its comment and state legend going with it), the wide
@@ -14180,6 +14291,7 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
                            f->d);
     }
     if (f->seed->emit_table) f->seed->emit_table(c, f);
+    if (f->resolve_floor) emit_twin_table(c, f);
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the
          * machine took: `end+eol` needs both, `eol`/`end` one each. The
@@ -14329,6 +14441,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * at each loop end below, its ONE decode: the row's acts */
     const AccValueKind *avk = acc_kind_of(f->d);
     if (avk->scan_open) avk->scan_open(c, f);
+    if (f->resolve_floor) emit_resolve_floors(c, f);
     if (!f->entry_set) f->seed->emit_init(c, f);
     /* A MACHINE ENTERED DEAD HAS NO MATCH, and this is the only place that
      * can say so: the loop's first statement is the accept probe, and the
