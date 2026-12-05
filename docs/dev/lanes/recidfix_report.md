@@ -36,3 +36,5 @@ land1204-recid2, dispatched at the head sha below; ls-remote proof below.
 ## STATE AT HANDOFF
 OWED: none
 Branch lane/recidfix at 9f26261df plus this report only. Last ruling applied: none (rulings file empty).
+
+Proof: git ls-remote origin refs/heads/cloud/main/*/land1204-recid2*: b4559a1fed816e7ab9fa317d76e63e882de76a3f refs/heads/cloud/main/recidentity/land1204-recid2 (dispatched at b4559a1fe).
