@@ -182,7 +182,7 @@ static const char *dfa_match_name(Ctx *cx);
 static bool dfa_match_is_unwrapped(Ctx *cx);
 /* Is a `_match` entry (`_match` or `_match_caps`) emitted? With
  * `dfa_match_form` it decides the `_match` body, and so whether the
- * anchored machine is walked (`dfa_walked_set`). */
+ * anchored machine is walked (`dfa_walks`). */
 static bool dfa_match_entries_emitted(const Ctx *cx)
 {
     return pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
@@ -192,20 +192,23 @@ static bool dfa_match_entries_emitted(const Ctx *cx)
  * action: the one spelling the `_match` dispatch and the walked set read. */
 static PcrecFinForm dfa_match_form(Ctx *cx);
 /* [CHECKERS] U2e-2 (r172 IDENTITY-3) WHICH MACHINES THIS ARTIFACT WALKS, one
- * bit per Job machine role (`dfa_walk_bit`), derived ONCE here and read by
- * every site that needs the answer: the priming pool (`prime_machine_walked`:
+ * bit per Job machine role (`dfa_walk_bit`), derived in ONE function and
+ * read by every site that needs the answer: the priming pool (`prime_machine_walked`:
  * a pooled table needs a reader), the find-all iterator's emission (the retry
  * walk) and the island's retry pooling (`isl_retry_emitted`). A walk the
  * set omits is loud (`pcrec_tbl_done` refuses its late pool ask); a walk it
  * names that is not emitted is loud too (-Wunused-const-variable under the
- * harness's -Werror). */
+ * harness's -Werror). The function answers ONE role per call and evaluates
+ * only that role's predicate: a whole-set evaluation at every priming ask
+ * cost +1.1-1.4% compile instructions on heavy rows (lane u2e2b4's cost
+ * table), the per-role reading costs nothing over the base. */
 enum {
     DFA_WALK_FWD   = 1u << 0,   /* Job.dfa: the search, or ENG_ATTEMPT's labels */
     DFA_WALK_REV   = 1u << 1,   /* Job.rdfa: RECOVER's reverse pass */
     DFA_WALK_ANCH  = 1u << 2,   /* Job.adfa: a path member, or the VERIFY `_match` */
     DFA_WALK_RETRY = 1u << 3,   /* Job.nedfa: the find-all retry over the notempty machine */
 };
-static unsigned dfa_walked_set(Ctx *cx);
+static bool dfa_walks(Ctx *cx, unsigned bit);
 
 /* [OPT-5 STEP 2] AXIS J's chosen object's name, forward-declared for axis G's
  * reason exactly: the selection lives beside its candidate list far below and
@@ -5249,22 +5252,25 @@ static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
          : d == &job->nedfa ? DFA_WALK_RETRY : 0u;
 }
 
-/* The artifact's walked set (declared at the top, with its readers): the
- * path's members for the forward, reverse and anchored machines, the
- * `_match` VERIFY body for the anchored, the iterator's retry need for the
- * notempty machine. */
-static unsigned dfa_walked_set(Ctx *cx)
+/* Is role `bit` in the artifact's walked set (declared at the top, with its
+ * readers)? The path's members for the forward, reverse and anchored
+ * machines, the `_match` VERIFY body for the anchored, the iterator's retry
+ * need for the notempty machine. */
+static bool dfa_walks(Ctx *cx, unsigned bit)
 {
-    unsigned m = cand_path_members(cx), w = 0;
-    if (m & (CAND_MF | CAND_MATT)) w |= DFA_WALK_FWD;
-    if (m & CAND_MR) w |= DFA_WALK_REV;
-    if ((m & CAND_MA) ||
-        (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY))
-        w |= DFA_WALK_ANCH;
-    if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
-        (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0)
-        w |= DFA_WALK_RETRY;
-    return w;
+    switch (bit) {
+    case DFA_WALK_FWD:  return (cand_path_members(cx) & (CAND_MF | CAND_MATT)) != 0;
+    case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
+    case DFA_WALK_ANCH:
+        return (cand_path_members(cx) & CAND_MA) != 0 ||
+               (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
+    case DFA_WALK_RETRY:
+        return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+               (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+    }
+    pcrec_ctx_fail(cx, 0, "internal error: dfa_walks asked a role outside the "
+                   "walked set (src/gen/emit_dfa.c)");
+    return false;
 }
 
 static const char *dfa_table_name(Ctx *cx)
@@ -7020,7 +7026,7 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
 static bool prime_machine_walked(Ctx *cx, const Dfa *d)
 {
     unsigned bit = dfa_walk_bit(cx->job, d);
-    return bit == 0 || (dfa_walked_set(cx) & bit) != 0;
+    return bit == 0 || dfa_walks(cx, bit);
 }
 
 static void prime_pool_emit(Ctx *cx, StrBuf *c)
@@ -15565,7 +15571,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
  * with the search machines' then. */
 static bool isl_retry_emitted(Ctx *cx)
 {
-    return cx->job->nedfa.island && (dfa_walked_set(cx) & DFA_WALK_RETRY) != 0;
+    return cx->job->nedfa.island && dfa_walks(cx, DFA_WALK_RETRY);
 }
 
 /* The search walk's two machines' tables, by name (`fn`: the search body). */
@@ -18191,7 +18197,7 @@ in_entries:
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT)) {
         const PcrecIterText it = {
             .vm = false,
-            .retry = (dfa_walked_set(cx) & DFA_WALK_RETRY) != 0,
+            .retry = dfa_walks(cx, DFA_WALK_RETRY),
         };
         const PcrecEntryText t = { .iter = &it };
         if (it.retry) pcrec_emit_dfa_retry(cx, c);

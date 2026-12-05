@@ -81,17 +81,20 @@ SAB_COUNT=1
 # The EDIT is unchanged in kind and the plant's own two lines keep their
 # columns: the context-indexed `?`-arm is dropped and the scalar `:`-arm is
 # kept, unconditional -- still the LOST MATCH for a leading \B at
-# search_from > 0 this row exists for.
+# search_from > 0 this row exists for. Re-anchored by lane u2e2b4 (U2e-2 (b),
+# 2026-12-05): the bound accept reads the walk's floor `b` (`f->bound`:
+# `search_from`, or RESOLVE's moving floor), byte-identical on every
+# default form; the plant is unchanged.
 SAB_BEFORE='        return;
     }
-    pcrec_sb_printf(c, "%s    if (search_from"
+    pcrec_sb_printf(c, "%s    if (%s"
                  " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,\n"
-                 "%s                          %s_%s_byte_class[subject[search_from - 1]])\n"
+                 "%s                          %s_%s_byte_class[subject[%s - 1]])\n"
                  "%s                 : %s_%s_accepts(%s%s))"
                  " %s = %s;\n",
-              f->dir->bind, f->p, m, f->p, m,
+              f->dir->bind, b, f->p, m, f->p, m,
               f->src,
-              f->dir->bind, f->p, m,
+              f->dir->bind, f->p, m, b,
               f->dir->bind, f->p, m,
               fold_arg(f, &f->acc_fold, "is_accepting"),
               f->src, f->dir->recv, f->dir->posv);'
