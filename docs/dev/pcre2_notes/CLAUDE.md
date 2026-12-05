@@ -43,3 +43,4 @@ reworded, not allowlisted. Notes are behaviour facts; D26 still decides what pcr
 - `backref-referent-choice.md` — which referent a backreference picks.
 - `empty-iteration-captures.md` — empty iterations of unbounded repeated groups and their captures.
 - `lookbehind-invalid-utf.md` — variable-length lookbehind over an invalid UTF byte (10.46 interpreter vs documentation; upstream_issues.md U25).
+- `lb-nested-end-start.md` — a nested lookbehind evaluated from a late start offset: the interpreter's back-step limit uses MAXLOOKBEHIND, which understates nested reach, so the answer depends on the start offset (r175 ANSWERS-3; ASCII-vs-UTF observation unresolved).
