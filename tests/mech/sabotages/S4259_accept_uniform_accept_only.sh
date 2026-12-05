@@ -11,7 +11,7 @@
 #   bash tests/mech/run_sabotage_matrix.sh S4259
 SAB_ID='S4259-accept-uniform-accept-only'
 SAB_FILE='src/core/internal.h'
-SAB_SUITES="core"
+SAB_SUITES="core prodemit"
 SAB_DESC='(j) pcrec_dstate_accept_uniform compares accept alone: the abcd\b|ab(?=cd) states that agree in accept and differ in distance read as uniform'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4259.'
 SAB_REACH_POP='tests/core/product_check.c|"abcd[\\][\\]b[|]ab[(][?]=cd[)]"|1'

@@ -206,7 +206,9 @@ fi
 # simulator's reverse walk no longer models the deleted floor, GENERAL-2: no count moved).
 # U2e-2 (j) (u2e2b6): 805/80 -> 819/79: `abcd\b|ab(?=cd)` (+13 PASS) and the
 # accept-uniform NOTE turned into its `> 0` PASS pin (+1 PASS, -1 NOTE).
-PRODUCT_CHECK_PASS=819
+# r175 CHECKS-2 (u2e2b6fix): 819 -> 833: the edge-arm case `(?<!ab)c\b` (+13)
+# and the uniformity pin split into its adist and edge arms (+1 PASS).
+PRODUCT_CHECK_PASS=833
 PRODUCT_CHECK_NOTE=79
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
@@ -223,7 +225,8 @@ PRODUCT_CHECK_NOTE=79
 # r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
 # r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
 # U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
-PRODUCT_CHECK_COLLIDE_PASS=798
+# r175 CHECKS-2 (u2e2b6fix): the edge-arm case again and the split pin: 812.
+PRODUCT_CHECK_COLLIDE_PASS=812
 PRODUCT_CHECK_COLLIDE_NOTE=79
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with

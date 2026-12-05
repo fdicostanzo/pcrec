@@ -100,6 +100,7 @@
 
 static int pass_n, fail_n, skip_n, note_n;
 static int dist_only;   /* [CHECKERS] U2e states uniform in accept, not in distance */
+static int edge_only;   /* r175 CHECKS-2: uniform in accept and distance, not in the edge */
 
 /* ---- libpcre2, by dlsym ------------------------------------------------- */
 
@@ -393,6 +394,11 @@ static const Case cases[] = {
      * their distance differs (the tentative `ab(?=cd)` and the certain
      * `abcd\b` share a state), so an accept-only compare misreads them */
     { "abcd\\b|ab(?=cd)",                            "abcd", CK_PRODUCT },
+    /* [CHECKERS] U2e-2 r175 CHECKS-2 THE EDGE-ARM WITNESS: reverse state 2
+     * agrees across the class views in accept AND distance and differs only
+     * in its EDGE accept, so a compare of accept and adist alone (plant
+     * S4303) misreads it; no other case holds such a state */
+    { "(?<!ab)c\\b",                                 "abc ", CK_PRODUCT },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -1413,14 +1419,17 @@ static void run_case(Ctx *cx, Ast *root)
              * compare of `accept` alone would misread */
             for (int st = 0; st < x->n; st++) {
                 const DState *ds = &x->st[st];
-                bool uni = true, acc_same = true;
+                bool uni = true, acc_same = true, dist_same = true;
                 for (int u = 1; u < x->natoms; u++) {
                     acc_same &= ds->up[u].accept == ds->up[0].accept;
+                    dist_same &= ds->up[u].accept == ds->up[0].accept &&
+                                 ds->up[u].adist == ds->up[0].adist;
                     uni &= ds->up[u].accept == ds->up[0].accept &&
                            ds->up[u].adist == ds->up[0].adist &&
                            ds->up[u].edge == ds->up[0].edge;
                 }
-                dist_only += acc_same && !uni;
+                dist_only += acc_same && !dist_same;
+                edge_only += dist_same && !uni;
                 if (pcrec_dstate_accept_uniform(x, ds) != uni) {
                     if (ok) snprintf(why, sizeof why, "%s: state %d accept "
                                      "uniformity", fname[f], st);
@@ -2039,13 +2048,23 @@ int main(int argc, char **argv)
      * the per-state compare above; a case list that loses every such state
      * is red HERE, not a quiet zero */
     if (!only_counts && !one.pat) {
+        /* r175 CHECKS-2: the two position arms, each its own `> 0` pin */
         if (dist_only > 0) {
             printf("PASS: accept-uniform: %d states agree in accept and differ in distance "
-                   "or edge (U2e-2 (j); > 0)\n", dist_only);
+                   "(U2e-2 (j) adist arm; > 0)\n", dist_only);
             pass_n++;
         } else {
             printf("FAIL: accept-uniform: no state agrees in accept and differs in distance "
-                   "or edge (the witness `abcd\\b|ab(?=cd)` lost; U2e-2 (j))\n");
+                   "(the witness `abcd\\b|ab(?=cd)` lost; U2e-2 (j))\n");
+            fail_n++;
+        }
+        if (edge_only > 0) {
+            printf("PASS: accept-uniform: %d states agree in accept and distance and differ "
+                   "in the edge accept (r175 CHECKS-2 edge arm; > 0)\n", edge_only);
+            pass_n++;
+        } else {
+            printf("FAIL: accept-uniform: no state agrees in accept and distance and differs "
+                   "in the edge accept (the witness `(?<!ab)c\\b` lost; r175 CHECKS-2)\n");
             fail_n++;
         }
     }
