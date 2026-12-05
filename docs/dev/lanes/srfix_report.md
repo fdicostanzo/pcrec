@@ -13,7 +13,7 @@ Diff of src vs main 08621a211: the only new direct start reads are in `dfa_seede
 make, make strict, make test-core, make test-codegen, make test-lookaround: all green locally (log in scratch/srfix/gates.log, no make Error lines).
 
 ## Cloud runs
-land1204b-test2 on the committed HEAD (see STATE AT HANDOFF).
+land1204b-test2 on the committed HEAD pushed 5e56f644f as cloud/main/test/land1204b-test2 (ls-remote confirmed); verdict via queuewatch.
 
 ## STATE AT HANDOFF
 Branch lane/srfix, one commit (census row + report). Last ruling applied: none (rulings file empty).
