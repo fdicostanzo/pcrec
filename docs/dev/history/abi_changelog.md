@@ -23,12 +23,16 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `114` on every artifact today ([K176], lane u2e2b2abi 2026-12-04; 113 -> 114; closure r171b ruling 2).**
-  A DEFAULT DFA lookahead artifact whose reverse machine's start can be dead (by the emitter's analysis; `a*(?=b)`,
-  `\w+(?=\W)`) gains one line in RECOVER after the reverse initializer, `if (rx_reverse_is_dead(reverse_state)) return 0;`,
-  the dead-start test K176's fix emits wherever a start can be dead. 14 patterns of the lookaround set move (and 14 of the
-  unique set). No answer moves (exhaustive to length 6 under ASan: identical answers); no default subject is known to take
-  the dead entry.
+- **`rx_info.abi` is `114` on every artifact today ([K176], lanes u2e2b2abi and u2e2b2abi2 2026-12-04; 113 -> 114; closure r171b ruling 2).**
+  K176's dead-start test, `if (rx_reverse_is_dead(reverse_state)) return 0;` in RECOVER after the reverse initializer, as
+  finally shipped by lane u2e2b2abi2 (one unreleased bump, no second number): it is emitted where the reverse machine's
+  seed can be dead AND some accept of the forward machine can place the walk on a dead seed cell
+  (`dfa_seeded_entry_can_be_dead`). The first form (lane u2e2b2abi) asked the reverse machine alone, which put the line on
+  14 default DFA lookahead patterns of the lookaround set (and 14 of the unique set) whose forward accept never reaches a
+  dead cell, at +1 instruction per reverse byte on `\b(?<![aeiou])\w+(?=[aeiou])`; the final form leaves those
+  artifacts byte-identical to 113's apart from the number (13 witnesses, byte and utf8, compared by hand; the full emit
+  sweep against 113's tree declares any default mover by class, lane u2e2b2abi2's job 341). The line is
+  carried by the product-lever artifacts whose forward accept does not read the lookahead (K176's hosts). No answer moves.
 
 - **`rx_info.abi` was `113` on every artifact ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
   An `.rxt` compile makes the compound choice `--pattern` makes for the same pattern and options: the

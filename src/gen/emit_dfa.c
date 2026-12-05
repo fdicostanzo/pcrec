@@ -4454,21 +4454,25 @@ static bool dfa_entry_can_be_dead(const Dfa *d)
 static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
 {
     if (fd->island || rd->island) return dfa_entry_can_be_dead(rd);
+    /* the forward classes an accept can see to its right: states x classes,
+     * then the bytes of each, as `rd`'s classes (the seed reads `s[e]`) */
     bool end = false, any = false;
-    bool byte[256] = { false };
+    bool fcl[256] = { false }, rcl[256] = { false };
     for (int i = 0; i < fd->n; i++) {
         if (acc_cell(fd, i)) end = true;
-        for (int b = 0; b < 256; b++)
-            if (accw_cell(fd, i, fd->clsmap[b])) byte[b] = any = true;
+        for (int cl = 0; cl < fd->ncls; cl++)
+            if (!fcl[cl] && accw_cell(fd, i, cl)) fcl[cl] = any = true;
     }
+    for (int b = 0; b < 256; b++)
+        if (fcl[fd->clsmap[b]]) rcl[rd->clsmap[b]] = true;
     if (end && rd->s0 < 0) return true;
     /* the `constant` seed: every entry is `s0` */
     if (!dfa_start_from_context(rd)) return rd->s0 < 0 && any;
     const int rows = pcrec_dfa_seed_rows(rd);
-    for (int b = 0; b < 256; b++) {
-        if (!byte[b]) continue;
+    for (int cl = 0; cl < rd->ncls; cl++) {
+        if (!rcl[cl]) continue;
         for (int row = 0; row < rows; row++)
-            if (pcrec_dfa_seed_of(cx, rd, row, upc_of_class(rd, rd->clsmap[b])) < 0)
+            if (pcrec_dfa_seed_of(cx, rd, row, upc_of_class(rd, cl)) < 0)
                 return true;
     }
     return false;
