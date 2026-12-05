@@ -600,12 +600,13 @@ static bool bot_outside_looks(const Ast *a)
             return pcrec_bot_node(true, false, 0);
         case A_CTX:
             return pcrec_bot_node(false, true, a->u.ctx.fn);
-        case A_WCLASS: case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
+        case A_CLASS: case A_EMPTY: case A_EOL: case A_KRESET:
         case A_BREF: case A_VAR: case A_CALLOUT: case A_CALL:
         /* the body is a checker or erased: not the attempt machine's */
         case A_LOOK:
             return false;
-        case A_CAP: case A_REP: case A_ATOMIC:
+        /* its own arm (wclass census [5b]): a wide class walks its byte child */
+        case A_WCLASS: case A_CAP: case A_REP: case A_ATOMIC:
             a = a->l;
             continue;
         case A_CAT: case A_ALT: {
