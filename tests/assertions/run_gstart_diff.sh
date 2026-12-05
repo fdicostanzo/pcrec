@@ -237,14 +237,14 @@ for spec in "${PATSPEC[@]}"; do
             esac
             printf '%s\t%s\t%s\t%s\t%s\n' "$cls" "$pat" "$(basename "$f")" "$sp" "$want" \
                 >> "$WORKDIR/oracle.tsv"
-            got="$("$d/t" "$f" "$sp" 2>/dev/null)"
+            got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$f" "$sp" 2>/dev/null)"
             ncells=$((ncells + 1))
             if [ "$got" != "$want" ]; then
                 ndiff=$((ndiff + 1))
                 printf 'DFA %s [%s] startpos %s: pcrec %s / libpcre2 %s\n' \
                     "$pat" "$(basename "$f")" "$sp" "$got" "$want" >> "$WORKDIR/diffs.txt"
             fi
-            gotv="$("$dv/t" "$f" "$sp" 2>/dev/null)"
+            gotv="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$dv/t" "$f" "$sp" 2>/dev/null)"
             nvm=$((nvm + 1))
             if [ "$gotv" != "$want" ]; then
                 ndiff=$((ndiff + 1))
@@ -353,7 +353,7 @@ for pat in "${FA_PATS[@]}"; do
             want="$want${want:+ }$s0,$e0"
             if [ "$e0" -gt "$s0" ]; then p="$e0"; else p=$((s0 + 1)); fi
         done
-        got="$("$d/t" "$f" 2>/dev/null)"
+        got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$f" 2>/dev/null)"
         fa_cells=$((fa_cells + 1))
         if [ "$got" != "$want" ]; then
             fa_diff=$((fa_diff + 1))
@@ -458,7 +458,7 @@ for spec in "${PATSPEC[@]}"; do
         for f in "$WORKDIR"/subjects/*; do
             len=$(wc -c < "$f")
             for sp in $(seq 0 "$len"); do
-                line="$("$d/t" "$f" "$sp" 2>/dev/null)"
+                line="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$f" "$sp" 2>/dev/null)"
                 sres="${line%% | *}"; hres="${line#* | }"
                 ent_cells=$((ent_cells + 1))
                 # The two entries AGREE on this cell when `search` found its

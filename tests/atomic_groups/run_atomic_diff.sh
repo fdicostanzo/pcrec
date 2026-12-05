@@ -392,9 +392,13 @@ while IFS=$'\t' read -r cls pat; do
         continue
     fi
 
-    "$d/t"    < "$WORKDIR/cells" > "$d/got"   2>/dev/null
-    "$d/vm/t" < "$WORKDIR/cells" > "$d/gotv"  2>/dev/null
-    "$d/np/t" < "$WORKDIR/cells" > "$d/gotn"  2>/dev/null
+    # D45/D203: every matcher run is bounded; a hang is a scored failure (rc kept in the message).
+    gen_run "atomic default '$pat'" "$d/t"    < "$WORKDIR/cells" > "$d/got"   2>/dev/null \
+        || { bad "'$pat': the DEFAULT driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic vm '$pat'"      "$d/vm/t" < "$WORKDIR/cells" > "$d/gotv"  2>/dev/null \
+        || { bad "'$pat': the VM driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic nopos '$pat'"   "$d/np/t" < "$WORKDIR/cells" > "$d/gotn"  2>/dev/null \
+        || { bad "'$pat': the NOPOSS driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     for arm in got:DEFAULT gotv:VM gotn:NOPOSS; do
         af="${arm%%:*}"; an="${arm#*:}"
         if [ "$(wc -l < "$d/$af")" -ne "$NCELL" ]; then
@@ -684,7 +688,8 @@ while IFS=$'\t' read -r cls pat; do
         bad "§4: the \\G oracle column for '$pat' has $(wc -l < "$d/hw") rows for $NCELL cells"
         continue
     fi
-    sed 's/\t/ /' "$WORKDIR/cells" | "$d/t" > "$d/ent" 2>/dev/null
+    sed 's/\t/ /' "$WORKDIR/cells" | gen_run "atomic entries '$pat'" "$d/t" > "$d/ent" 2>/dev/null \
+        || { bad "§4: the entries driver for '$pat' hung or failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/ent")" -ne "$NCELL" ]; then
         bad "§4: the entries driver for '$pat' produced $(wc -l < "$d/ent") lines for $NCELL cells"
         continue

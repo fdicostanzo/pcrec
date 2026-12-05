@@ -1702,7 +1702,7 @@ int main(void)
 MIXEOF
     if gen_cc "case13 mixed-artifact TU" "$CC" $CFLAGS -I"$d" -o "$d/mix" \
               "$d/mix.c" "$d/e1.c" "$d/e2.c"; then
-        if "$d/mix"; then
+        if gen_run "case13 mixed-artifact TU" "$d/mix"; then
             pass "case13: two separately-compiled artifacts, each carrying its own residual block, link and run in one TU"
         else
             fail "case13: the two-artifact TU built but its residual entries answered wrongly"

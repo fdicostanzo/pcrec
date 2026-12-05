@@ -274,14 +274,14 @@ for spec in "${PATSPEC[@]}"; do
             # turns that into exactly the cells that pattern owns.
             printf '%s\t%s\t%s\t%s\n' "$(basename "$f")" "$sp" "$want" "$hwant" \
                 >> "$d/cells.tsv"
-            got="$("$d/t" "$f" "$sp" 2>/dev/null)"
+            got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$f" "$sp" 2>/dev/null)"
             ncells=$((ncells + 1))
             if [ "$got" != "$want" ]; then
                 ndiff=$((ndiff + 1))
                 printf 'DEFAULT %s [%s] startpos %s: pcrec %s / libpcre2 %s\n' \
                     "$pat" "$(basename "$f")" "$sp" "$got" "$want" >> "$WORKDIR/diffs.txt"
             fi
-            gotv="$("$dv/t" "$f" "$sp" 2>/dev/null)"
+            gotv="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$dv/t" "$f" "$sp" 2>/dev/null)"
             nvm=$((nvm + 1))
             if [ "$gotv" != "$want" ]; then
                 ndiff=$((ndiff + 1))
@@ -392,8 +392,8 @@ for spec in "${PATSPEC[@]}"; do
         # reported against the wrong cells.
         awk -F'\t' -v d="$WORKDIR/subjects/" '{print d $1 " " $2}' \
             "$WORKDIR/p$pidx/cells.tsv" > "$d/in.txt"
-        "$d/t" < "$d/in.txt" > "$d/out.txt" 2>/dev/null \
-            || { bad "entries: the driver for '$pat' ${eng:-auto} failed on its batch input"; continue; }
+        gen_run "kreset entries '$pat'" "$d/t" < "$d/in.txt" > "$d/out.txt" 2>/dev/null \
+            || { bad "entries: the driver for '$pat' ${eng:-auto} failed on its batch input (RUN-FAIL rc=$?)"; continue; }
         nin=$(wc -l < "$d/in.txt"); nout=$(wc -l < "$d/out.txt")
         if [ "$nin" -ne "$nout" ]; then
             bad "entries: the driver for '$pat' ${eng:-auto} returned $nout lines for $nin cells — the positional match below would report every answer against the wrong cell"
@@ -487,7 +487,7 @@ fi
 d="$WORKDIR/adv"
 if gen "$d" ke 'ab\K' && $CC -O2 -I"$d" -o "$d/t" "$SCRIPT_DIR/kreset_entries.c" "$d/gen.o" 2>>"$d/err"; then
     printf 'ab' > "$WORKDIR/advsubj"
-    line="$("$d/t" "$WORKDIR/advsubj" 0 2>/dev/null)"
+    line="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$WORKDIR/advsubj" 0 2>/dev/null)"
     mret=$(printf '%s' "$line" | sed 's/.*| match \([-0-9]*\).*/\1/')
     capspart="${line##*| caps }"
     cs=$(printf '%s' "$capspart" | cut -d' ' -f2)
@@ -561,7 +561,7 @@ for pat in "${FA_PATS[@]}"; do
         2>>"$d/err" || { bad "find-all: could not link the driver for '$pat': $(head -5 "$d/err")"; continue; }
     for sj in "${FA_SUBJ[@]}"; do
         printf '%s' "$sj" > "$WORKDIR/fasubj"
-        got="$("$d/t" "$WORKDIR/fasubj" 2>/dev/null)"
+        got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$WORKDIR/fasubj" 2>/dev/null)"
         # THE ORACLE'S OWN RUN OF THE SAME LOOP. Bounded at 64 reports so a
         # protocol bug that stops making progress fails as a DIVERGENCE here
         # rather than as a hang in a test suite.
@@ -624,7 +624,7 @@ if gen "$d" rx 'a\Kb' --no-captures \
    && $CC -O2 -I"$d" -o "$d/t" "$ROOT_DIR/tests/fuzz/fuzz_driver.c" "$d/gen.o" 2>>"$d/err"; then
     eng=$(grep -m1 '#define RX_ENGINE ' "$d/gen.c" | sed 's/.*"\(.*\)".*/\1/')
     printf 'ab' > "$WORKDIR/ncsubj"
-    got="$("$d/t" "$WORKDIR/ncsubj" 0 2>/dev/null)"
+    got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$WORKDIR/ncsubj" 0 2>/dev/null)"
     want="$("$ORACLE" 'a\Kb' "$WORKDIR/ncsubj" 0 2>/dev/null | awk '{print $1, $2, $3}')"
     if [ "$eng" != "vm" ]; then
         bad "§6 --no-captures: 'a\\Kb' compiled to engine '$eng', not the VM. \\K is not a capture — dropping group slots cannot make its reported start derivable on the DFA, so this artifact has lost the construct"

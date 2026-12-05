@@ -89,8 +89,8 @@ fi
 # --- 2c. THE FALLBACK ARTIFACT ANSWERS CORRECTLY, not merely "compiles" -----
 if pcrec_run "$REF" -p rx --emit-main -o "$WORK/m.c" --pattern "$WITNESS" 2>/dev/null \
    && "$CC" -O1 -o "$WORK/m" "$WORK/m.c" 2>"$WORK/m.err"; then
-    got1="$("$WORK/m" "$(printf 'a%.0s' $(seq 1 50))")"
-    got2="$("$WORK/m" "$(printf 'b%.0s' $(seq 1 5))$(printf 'a%.0s' $(seq 1 10))")"
+    got1="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$WORK/m" "$(printf 'a%.0s' $(seq 1 50))")"
+    got2="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$WORK/m" "$(printf 'b%.0s' $(seq 1 5))$(printf 'a%.0s' $(seq 1 10))")"
     if [ "$got1" = "match 0 50" ] && [ "$got2" = "match 0 0" ]; then
         ok "the VM-fallback artifact answers correctly (leftmost-first greedy span, both witnesses)"
     else

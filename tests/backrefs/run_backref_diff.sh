@@ -237,7 +237,7 @@ build_and_run() {
         bad "$key ($extra): the generated matcher for '$pat' did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"
         return 1
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$out" 2>"$d/run.log" || {
+    gen_run "backref '$key'" "$d/drv" < "$WORKDIR/cells.txt" > "$out" 2>"$d/run.log" || {
         bad "$key ($extra): the driver for '$pat' exited nonzero: $(head -2 "$d/run.log")"
         return 1
     }
@@ -340,7 +340,8 @@ while IFS=$'\t' read -r key ng pat; do
         bad "§4 '$pat': the --no-captures matcher did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"
         continue
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null
+    gen_run "backref cells '$d'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null \
+        || { bad "'$pat': the driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     nocap_pat=$((nocap_pat + 1))
     # The MATCH must be identical; the groups are simply not reported, so the
     # comparison is against the oracle answer with its group columns dropped.
@@ -383,7 +384,8 @@ while IFS=$'\t' read -r key ng pat; do
     python3 "$SCRIPT_DIR/bref_oracle.py" "$d/hpat.tsv" "$WORKDIR/subjects" \
         "$d/hor.tsv" 2>/dev/null || continue
     awk -F'\t' '{ print $4 }' "$d/hor.tsv" > "$d/hwant"
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null
+    gen_run "backref cells '$d'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>/dev/null \
+        || { bad "'$pat': the driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     n=0
     while IFS= read -r hwant && IFS=$'\t' read -r se mt mc <&3; do
         n=$((n + 1)); ent_cmp=$((ent_cmp + 1))
@@ -484,7 +486,7 @@ while IFS=$'\t' read -r key ng pat; do
         2>"$d/cc.log" || { bad "§6 '$pat': find-all driver did not compile"; continue; }
     : > "$d/got"
     for s in "$WORKDIR"/subjects/*; do
-        printf '%s\t%s\n' "$(basename "$s")" "$("$d/drv" "$s")" >> "$d/got"
+        printf '%s\t%s\n' "$(basename "$s")" "$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/drv" "$s")" >> "$d/got"
     done
     awk -F'\t' -v k="$key" '$1 == k { print $2 "\t" $3 }' "$WORKDIR/fa.want" \
         > "$d/want"
@@ -619,7 +621,7 @@ PY
     fi
     $CC $GENCFLAGS -I"$d" -o "$d/drv" "$SCRIPT_DIR/bref_batch.c" "$d/gen.c" \
         2>/dev/null || { bad "§8 '$key': did not compile"; span_bad=$((span_bad+1)); continue; }
-    got=$(printf '%s\t0\n' "$d/subj" | "$d/drv")
+    got=$(printf '%s\t0\n' "$d/subj" | "$TIMEOUT_BIN" "$(gen_run_secs)" "$d/drv")
     want=$(printf '%s' "$res" | awk '{print $1}')
     wantline="match ${want%%,*} ${want##*,}"
     case "$got" in

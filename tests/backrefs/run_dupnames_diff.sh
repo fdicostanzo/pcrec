@@ -168,7 +168,8 @@ while IFS=$'\t' read -r key ng pat; do
     awk -F'\t' -v r="$WORKDIR/subjects/$key" '{ print r "/" $2 "\t" $3 }' \
         "$d/oracle.tsv" > "$d/cells.txt"
     awk -F'\t' '{ print $4 }' "$d/oracle.tsv" > "$d/want"
-    "$d/drv" < "$d/cells.txt" > "$d/got" 2>/dev/null
+    gen_run "dupnames '$pat'" "$d/drv" < "$d/cells.txt" > "$d/got" 2>/dev/null \
+        || { bad "'$pat': the batch driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/got")" -ne "$(wc -l < "$d/want")" ]; then
         bad "'$pat': the batch driver produced $(wc -l < "$d/got") lines for $(wc -l < "$d/want") cells — the protocol shifted, and this file compares POSITIONALLY"
         continue
