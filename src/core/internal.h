@@ -3326,6 +3326,15 @@ typedef struct {
  * All false on every checker-free machine. */
 typedef struct {
     bool resolves, dist_accepts;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
+     * population `dist_accepts` is a fact about, per state: 1 where a
+     * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
+     * Written by `pcrec_build_min_dfa` on the minimized machine, BEFORE any
+     * pass rewrites `tr` (the scan-edge pass deletes a chain's interior
+     * from the table, and the walk over `tr` would then miss the chain's
+     * members); read by the emitter's edge guard, fold and table. NULL
+     * elsewhere. Arena. */
+    const uint8_t *edge_read;
 } PcrecDfaFacts;
 
 typedef struct {
@@ -8834,6 +8843,10 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
  * reverse walk's termination at subject position 0, or -1 for no accept
  * there. Equals `accept ? adist : -1` on every machine without the column. */
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
+/* [CHECKERS] U2e-2 r175 ANSWERS-2: marks every view a REVERSE run of `d`
+ * can read in `read` (`d->n` bytes, zeroed by the caller): the population
+ * `dist_accepts` is a fact about (src/ir/dfa.c). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, uint8_t *read);
 /* [CHECKERS] U2d the reverse machine's two phases (checkers.md §3.9;
  * `DState.phase`) and the switch's accessors: the phase of state `s`, and
  * the RESOLVE twin `SW` takes `s` to, -1 = STOP (no twin: dead, a RESOLVE

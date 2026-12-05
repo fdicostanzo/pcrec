@@ -648,6 +648,11 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
     bool end_view_ok = vedge && end_is_exit;
 
     int    n     = d->n;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2 the edge-read population's renumbered
+     * copy (`PcrecDfaFacts.edge_read`, a per-state column like the seeds),
+     * taken from the arena HERE, before the heap scratch below, so a refusal
+     * in the allocation strands nothing (K155). */
+    uint8_t *eread = d->facts.edge_read ? pcrec_arena_alloc(&cx->arena, (size_t)n) : NULL;
     int   *indeg = malloc((size_t)n * sizeof(int));
     bool  *ok    = malloc((size_t)n * sizeof(bool));
     bool  *hp    = malloc((size_t)n * sizeof(bool));
@@ -865,6 +870,11 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
         /* [CHECKERS] U2c-3 the start-index column, a root like `s1u[]` */
         for (int i = 0; d->seedcol && i < d->nprime * d->natoms; i++)
             if (d->seedcol[i] >= 0) d->seedcol[i] = remap[d->seedcol[i]];
+        if (eread) {
+            for (int i = 0; i < n; i++)
+                if (remap[i] >= 0) eread[remap[i]] = d->facts.edge_read[i];
+            d->facts.edge_read = eread;
+        }
     }
 
     free(indeg); free(ok); free(hp); free(vtg); free(stg); free(drop);

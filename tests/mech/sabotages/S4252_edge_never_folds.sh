@@ -15,5 +15,5 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --fe
 SAB_REACH_EXPECT='REACH-FOLD'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    f->edge_is_acc = f->resolves && fold_edge(d);'
+SAB_BEFORE='    f->edge_is_acc = f->resolves && fold_edge(f);'
 SAB_AFTER='    f->edge_is_acc = false;   /* SABOTAGE S4252 */ (void)fold_edge;'

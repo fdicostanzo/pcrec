@@ -108,9 +108,16 @@ tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 # NO edge table, instead of the row's table. A positive lookbehind never
 # accepts at the edge beyond its plain accept. A fold that never fires is red
 # here; one that fires on a negative lookbehind is red on its answers and on
-# the row's table.
+# the row's table. The last three (r175 ANSWERS-1/-2) fold because their
+# only edge distances sit on states no reverse run reads (a dead branch:
+# `\Z\w`, `\z\w+`, `(?m)$[ab]`): the fold, the guard and the table read
+# the run-read population (`PcrecDfaFacts.edge_read`); before the fix the
+# guard read every state and refused the compile.
 EDGE_FOLDS='
 tests/lookaround/product_edge.rxt|[ab]+(?<=ab)$
+tests/lookaround/product_edge.rxt|c$|\Z\w(?<=\nb)$
+tests/lookaround/product_edge.rxt|c|\z\w+(?<=[^a]b)
+tests/lookaround/product_edge.rxt|(?m)(?<=\n[ab])$[ab]+?
 '
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='

@@ -10,7 +10,10 @@ HEAD='''# tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
 # (`<p>_reverse_is_accepting_at_edge`). The other TWO (`[ab]+(?<=ab)$` and
 # `[ab]+(?<!ab)$`, the match-end blocks) need nothing of (d): they are 0 diff
 # with the edge record deleted (r174 CHECKS-5), product-route controls whose
-# obligation the match's own bytes read.
+# obligation the match's own bytes read. The last THREE (r175 ANSWERS-1/-2)
+# are dead branches whose unread reverse states carry an edge distance on a
+# plain-kind machine: they compile and fold the edge table (the guard, the
+# fold and the table read the views a run reads, `dist_accepts`' population).
 # Without (d) the walk records only the plain accept at 0 and answers a later
 # start or nomatch (`(?<!ab)c+` on `cc`: `1 2`, libpcre2 `0 2`).
 #
@@ -61,4 +64,13 @@ BLOCKS = [
  dict(c='AN EDGE DISTANCE ABOVE 255 (gate item 7\'s u8 EDGE plant, re-derived\nper r173 ANSWERS-1): x^299 c from 0 is `299 300`, the walk reading\n299 x with `(?<!x{300})` pending to position 0 (edge 299: a `u8` cell\nholds 1 + 299 = 300 as 44 and answers `43 300`).',
       p='(?<!x{300})c+', f=F,
       s=[(0, X299 + 'c'), (0, X299 + 'cc'), (0, 'x' + X299 + 'c'), (0, 'y' + X299 + 'c'), (5, X299 + 'c')]),
+ dict(c='A DEAD BRANCH WITH AN EDGE DISTANCE (r175 ANSWERS-2, the rev-end admission):\n`\\Z\\w` can never match, so the reverse states its lookbehind reaches are read\nby no run, yet they carry an edge distance (cell 2) on a plain-kind machine.\nThe edge guard, fold and table read the population of `dist_accepts` (the\nviews a run reads): the block compiles (`rev-end`) and FOLDS its edge table;\nbefore the fix it refused with the edge table\'s internal error.',
+      p='c$|\\Z\\w(?<=\\nb)$', f=F + ',assertions,classes',
+      s=every('c') + every('abc') + every('c\n') + every('\nb') + every('a\nb\n') + ['', '\n']),
+ dict(c='The same over-refusal before the admission (r175 ANSWERS-1, BASE too):\n`\\z\\w+` is dead, its reverse states unread.',
+      p='c|\\z\\w+(?<=[^a]b)', f=F + ',assertions,classes',
+      s=every('c') + every('abc') + every('bb') + every('xbc') + ['']),
+ dict(c='Its multiline kin: `$` then `[ab]` is dead.',
+      p='(?m)(?<=\\n[ab])$[ab]+?', f=F + ',assertions,modifiers',
+      s=every('\na') + every('\nab\n') + every('a\nb') + ['', '\n']),
 ]

@@ -3296,7 +3296,12 @@ static bool dr_reads(const Dfa *d, int v)
     return false;
 }
 
-static bool dist_accept_reachable(Ctx *cx, Dfa *d, bool reverse)
+/* The walk itself: true when some run-reachable view reads a nonzero
+ * distance. With `read` non-NULL (`d->n` bytes, zeroed by the caller) it
+ * also marks every REVERSE view the walk reads (`dr_reads`'s population, the
+ * edge read's among them) and walks to the end rather than stopping at the
+ * first hit: the run-reachable set `pcrec_dfa_edge_views` exports. */
+static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
 {
     if (d->n == 0) return false;
     Scope sc = pcrec_scope_open(&cx->arena);
@@ -3314,7 +3319,7 @@ static bool dist_accept_reachable(Ctx *cx, Dfa *d, bool reverse)
             if (reverse) dr_push(seen, stk, &top, sd, DR_EOLP);
         }
     bool hit = false;
-    while (top > 0 && !hit) {
+    while (top > 0 && (!hit || read)) {
         const int e = stk[--top], s = e / DR_N, m = e % DR_N;
         if (!reverse) {
             switch (m) {
@@ -3340,6 +3345,7 @@ static bool dist_accept_reachable(Ctx *cx, Dfa *d, bool reverse)
         }
         const int v = m == DR_ENDP ? dr_endview(d, s) : m == DR_EOLP ? dr_eolview(d, s) : s;
         hit |= dr_reads(d, v);
+        if (read) read[v] = 1;
         const int from[2] = { v, pcrec_dfa_twin(d, v) };
         for (int i = 0; i < 2; i++) {
             if (from[i] < 0) continue;
@@ -3350,6 +3356,23 @@ static bool dist_accept_reachable(Ctx *cx, Dfa *d, bool reverse)
     }
     pcrec_scope_close(&sc);
     return hit;
+}
+
+/* `dist_accepts` as a K174 (1) RUN fact (the walk above, stopping at the
+ * first nonzero-distance read). */
+static bool dist_accept_reachable(Ctx *cx, const Dfa *d, bool reverse)
+{
+    return dist_accept_walk(cx, d, reverse, NULL);
+}
+
+/* [CHECKERS] U2e-2 r175 ANSWERS-2: marks in `read` (`d->n` bytes, zeroed by
+ * the caller) every view a REVERSE run of `d` can read, the population
+ * `dist_accepts` is a fact about, so the emitter's edge table reads the
+ * same states the fact does (a state the walk never reads is never read at
+ * the edge either). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, uint8_t *read)
+{
+    (void)dist_accept_walk(cx, d, true, read);
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
@@ -3383,7 +3406,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->overflowed = false;
     d->prio_seen = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
-    d->facts = (PcrecDfaFacts){ false, false };
+    d->facts = (PcrecDfaFacts){ false, false, NULL };
     d->nprime = 0;
     d->seedcol = NULL;
     /* D164 B3 a machine is TAGGED when an accept reports a mark distance
