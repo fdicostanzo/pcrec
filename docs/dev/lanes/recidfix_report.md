@@ -34,4 +34,5 @@ ruling on that, and on whether to add the class-level check above. Nothing commi
 None dispatched (no change to verify). OWED: none.
 
 ## STATE AT HANDOFF
+OWED: none
 Branch lane/recidfix at 9f26261df plus this report only. Last ruling applied: none (rulings file empty).
