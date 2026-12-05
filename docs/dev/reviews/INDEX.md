@@ -107,3 +107,4 @@ Older entries: NOTES.md "Index entries moved out of CLAUDE.md" sections, and the
 - 2026-12-05 r174b u2e2b5c (code CLOSURE, 1 critic (opus)): lane/u2e2b5fix 8b89930ea; r174 closed with real nets; 18.2M lever cells 0 wrong; 3 doc items carried to (e) → 2026-12-05-closure_r174b.md
 - 2026-12-05 r175 u2e2b6 (code, U2e-2 step 6 (f)+(i)+(j)): lane/u2e2b6 56f0cfb82; NOT ready: lever regression from rev-end admission (guard reachable), answer gate 3 unmet, cover-entry live; default 0 DIFF, cost 1.0000 → 2026-12-05-r175-u2e2b6.md
 - 2026-12-05 r175b u2e2b6c (code CLOSURE, 2 critics): lane/u2e2b6fix; r175 closed (one header line carried to landing); 22.9M lever cells 0 diff; default byte-identical → 2026-12-05-closure_r175b.md
+- 2026-12-05 r176 genbound (code, light, 1 critic): lane/genbound; claim not met (~14 sites still bare; $(...) capture swallows rc 124 so a hang passes on empty-answer cells; a failure message re-runs bare) → 2026-12-05-r176-genbound.md
