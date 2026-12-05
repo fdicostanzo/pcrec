@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='r171 CHECKS-4: the reverse priming window is walked in the forward direction (left to right from the decoded end)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4092.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?=ab)|a" && grep -q "for (size_t reverse_prime_position = subject_length - match_end_position > 2 ? match_end_position + 2" r.c && echo REACH-RWINDOW'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?=ab)|a" && grep -q "for (size_t reverse_prime_position = subject_length - match_end_position > 2 ? match_end_position + 2" r.c && echo REACH-RWINDOW'
 SAB_REACH_EXPECT='REACH-RWINDOW'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

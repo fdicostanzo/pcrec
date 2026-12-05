@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='att_record drops the accept distance: every ENG_ATTEMPT accept is recorded at the scan position'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4120.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "^a(?=bc)" && grep -q "last_accept_position = scan_position - 2;" r.c && echo REACH-ATTRECORD'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "^a(?=bc)" && grep -q "last_accept_position = scan_position - 2;" r.c && echo REACH-ATTRECORD'
 SAB_REACH_EXPECT='REACH-ATTRECORD'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

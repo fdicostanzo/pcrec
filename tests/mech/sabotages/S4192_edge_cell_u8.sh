@@ -9,9 +9,10 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the reverse EDGE table is always unsigned char: an edge distance above 254 wraps'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4192.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<!x{300})c+" && grep -qF "static const short rx_reverse_is_accepting_at_edge" r.c && echo REACH-WIDE-EDGE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!x{300})c+" && grep -qF "static const short rx_reverse_is_accepting_at_edge" r.c && echo REACH-WIDE-EDGE'
 SAB_REACH_EXPECT='REACH-WIDE-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),'
-SAB_AFTER='    emit_state_table(c, d, f->repr, "unsigned char" /* SABOTAGE S4192 */,'
+SAB_BEFORE='    emit_state_table(c, f, pcrec_tbl_type(span, 2),'
+SAB_AFTER='    emit_state_table(c, f, "unsigned char" /* SABOTAGE S4192 */,'
+# re-anchored by u2e2b6fix (r175, 2026-12-05): the per-state table loop takes the FORM (StateCellFn(const DfaForm *, int)); the plant is unchanged in effect

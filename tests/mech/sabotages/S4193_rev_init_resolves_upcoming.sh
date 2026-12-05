@@ -8,7 +8,7 @@ SAB_FILE='src/ir/dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the reverse product reads its upcoming side from the right edge: lookbehind obligations resolve at the reverse walk start, seen by the emitted walk'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4193.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c*\\z" && grep -q "RX_DFA_START \"reverse-pass\"" r.c && grep -q "reverse_view_state" r.c && echo REACH-REVPASS-VIEW'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c*\\z" && grep -q "RX_DFA_START \"reverse-pass\"" r.c && grep -q "reverse_view_state" r.c && echo REACH-REVPASS-VIEW'
 SAB_REACH_EXPECT='REACH-REVPASS-VIEW'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

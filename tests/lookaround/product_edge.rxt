@@ -3,14 +3,17 @@
 # the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
 # a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
 # `end-minus-width` and never reads the edge: green by construction, r167
-# C1). Nine of the ten blocks are asked where the reverse walk TERMINATES at
+# C1). Eight of the ten blocks are asked where the reverse walk TERMINATES at
 # subject position 0 with a NEGATIVE lookbehind still pending: there the
 # obligation resolves as if its checker died (the EDGE ACCEPT, checkers.md
 # 3.4), and the termination arm records the state's edge cell
 # (`<p>_reverse_is_accepting_at_edge`). The other TWO (`[ab]+(?<=ab)$` and
 # `[ab]+(?<!ab)$`, the match-end blocks) need nothing of (d): they are 0 diff
 # with the edge record deleted (r174 CHECKS-5), product-route controls whose
-# obligation the match's own bytes read.
+# obligation the match's own bytes read. The last THREE (r175 ANSWERS-1/-2)
+# are dead branches whose unread reverse states carry an edge distance on a
+# plain-kind machine: they compile and fold the edge table (the guard, the
+# fold and the table read the views a run reads, `dist_accepts`' population).
 # Without (d) the walk records only the plain accept at 0 and answers a later
 # start or nomatch (`(?<!ab)c+` on `cc`: `1 2`, libpcre2 `0 2`).
 #
@@ -20,7 +23,7 @@
 # table's element type widens: a `u8` cell answers a wrong start). Run two
 # ways: by test-corpus like every file here (a default compile, the VM
 # answers), and by tests/lookaround/run_product_emit.sh under
-# `--harness=product --harness=product-emit --engine=dfa`, which reads each
+# `--harness=product --engine=dfa`, which reads each
 # block's artifact for the edge table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
@@ -220,4 +223,69 @@ m "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 n "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc"
 m "yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc" 300 301
 ms 5 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc" 299 300
+
+# A DEAD BRANCH WITH AN EDGE DISTANCE (r175 ANSWERS-2, the rev-end admission):
+# `\Z\w` can never match, so the reverse states its lookbehind reaches are read
+# by no run, yet they carry an edge distance (cell 2) on a plain-kind machine.
+# The edge guard, fold and table read the population of `dist_accepts` (the
+# views a run reads): the block compiles (`rev-end`) and FOLDS its edge table;
+# before the fix it refused with the edge table's internal error.
+pattern c$|\Z\w(?<=\nb)$
+features lookaround,assertions,classes
+m "c" 0 1
+ns 1 "c"
+m "abc" 2 3
+ms 1 "abc" 2 3
+ms 2 "abc" 2 3
+ns 3 "abc"
+m "c\x0a" 0 1
+ns 1 "c\x0a"
+ns 2 "c\x0a"
+n "\x0ab"
+ns 1 "\x0ab"
+ns 2 "\x0ab"
+n "a\x0ab\x0a"
+ns 1 "a\x0ab\x0a"
+ns 2 "a\x0ab\x0a"
+ns 3 "a\x0ab\x0a"
+ns 4 "a\x0ab\x0a"
+n ""
+n "\x0a"
+
+# The same over-refusal before the admission (r175 ANSWERS-1, BASE too):
+# `\z\w+` is dead, its reverse states unread.
+pattern c|\z\w+(?<=[^a]b)
+features lookaround,assertions,classes
+m "c" 0 1
+ns 1 "c"
+m "abc" 2 3
+ms 1 "abc" 2 3
+ms 2 "abc" 2 3
+ns 3 "abc"
+n "bb"
+ns 1 "bb"
+ns 2 "bb"
+m "xbc" 2 3
+ms 1 "xbc" 2 3
+ms 2 "xbc" 2 3
+ns 3 "xbc"
+n ""
+
+# Its multiline kin: `$` then `[ab]` is dead.
+pattern (?m)(?<=\n[ab])$[ab]+?
+features lookaround,assertions,modifiers
+n "\x0aa"
+ns 1 "\x0aa"
+ns 2 "\x0aa"
+n "\x0aab\x0a"
+ns 1 "\x0aab\x0a"
+ns 2 "\x0aab\x0a"
+ns 3 "\x0aab\x0a"
+ns 4 "\x0aab\x0a"
+n "a\x0ab"
+ns 1 "a\x0ab"
+ns 2 "a\x0ab"
+ns 3 "a\x0ab"
+n ""
+n "\x0a"
 

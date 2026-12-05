@@ -19,7 +19,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
 SAB_DESC='emit_scan_loop skips the dead-entry test on its seeded arm (RECOVER; rev-end and landmark keep it): the artifact loses the dead-entry statement the never-narrower bound pins (text pin; unreachable since (c))'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4063."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?!ab)" && grep -h "if (rx_reverse_is_dead(reverse_state)) return 0;" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?!ab)" && grep -h "if (rx_reverse_is_dead(reverse_state)) return 0;" r.c'
 SAB_REACH_EXPECT='        if (rx_reverse_is_dead(reverse_state)) return 0;'
 SAB_COUNT=1
 SAB_BEFORE='        : f->seeder ? dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d)'

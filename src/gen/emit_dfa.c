@@ -4293,6 +4293,7 @@ static DfaFold fold_acc(const Dfa *d)
     return f;
 }
 
+
 /* The machine's transition table as `static const <cell type> <p>_<tag>[]`,
  * row-major over states then classes, sixteen cells to the line. Every cell
  * comes from `tr_cell`, so the representation's dead sentinel and its
@@ -4454,33 +4455,6 @@ static void emit_end_table(StrBuf *c, const char *p, const char *tag,
  * §5: 8.095 vs 7.751 cycles/byte — unpacking puts an `and` back on the chain).
  * The probe stays a separate table read, off the chain, where the core absorbs
  * it: §5 measured the whole accept bookkeeping at 0.05 cycles/byte. */
-/* One cell of state `i` of a per-state table: the accept bit/value, the twin
- * state, the edge value. The table loop below is the ONE writer of the
- * per-state table's row spacing (r174 STRUCTURE-1: the accept, twin and edge
- * tables were three hand copies of it). */
-typedef int (*StateCellFn)(const Dfa *d, const DfaRepr *r, int i);
-
-static int state_cell_accept(const Dfa *d, const DfaRepr *r, int i)
-{
-    (void)r;
-    return acc_cell(d, i);
-}
-
-static void emit_state_table(StrBuf *c, const Dfa *d, const DfaRepr *r,
-                             const char *type, const char *name, StateCellFn cell)
-{
-    int rep_n = r->acc_wide ? d->ncls : 1;
-    pcrec_sb_printf(c, "    static const %s %s[%d] = {", type, name, d->n * rep_n);
-    int k = 0;
-    for (int i = 0; i < d->n; i++) {
-        int v = cell(d, r, i);
-        for (int rr = 0; rr < rep_n; rr++, k++) {
-            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            pcrec_sb_printf(c, " %d,", v);
-        }
-    }
-    pcrec_sb_puts(c, "\n    };\n");
-}
 
 /* Does this state's accept bit depend on the next byte?
  *
@@ -6315,6 +6289,16 @@ struct DfaForm {
      * it calls the SAME `fold_tr`/`fold_acc` on the same `(d, repr)` at the
      * stamp path, exactly as `dfa_table_name` re-asks `dfa_repr_of` there. */
     DfaFold        tr_fold, acc_fold;
+    /* [CHECKERS] U2e-2 r174 STRUCTURE-2: on a `resolves` form, every EDGE
+     * cell equals the scalar accept cell of its state (`fold_edge`), so the
+     * edge table is not emitted and the floor-0 arm records nothing beyond
+     * the probe's own record. Derived with the two folds above. */
+    bool           edge_is_acc;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` form, the views a
+     * reverse run reads (`pcrec_dfa_edge_views`, `dist_accepts`' own
+     * population), one byte per state; NULL elsewhere. The edge guard, the
+     * edge fold and the edge table's cells all read it. Arena. */
+    const uint8_t *edge_read;
     CandSet        cand;
     /* [OPT-LITSCAN] S1 the candidate test axis B's `<p>_ofsskip` row emits,
      * derived once from `pf` (`ofs_test_of`); all zero when the row emits no
@@ -7237,6 +7221,7 @@ static void emit_resolve_floor(StrBuf *c, const DfaForm *f)
  * edge's and no probe is rewritten. `ind` is the arm's indent. */
 static void emit_edge_record(StrBuf *c, const DfaForm *f, const char *ind)
 {
+    if (f->edge_is_acc) return;   /* the probe's record is the edge's (STRUCTURE-2) */
     acc_record(c, f, ind,
                dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge[%s]", f->p, f->dir->c.name,
                          f->src),
@@ -14063,6 +14048,9 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
 
 /* ---- THE DERIVATION: one machine's whole form, selected once ------------ */
 
+static void edge_guard(Ctx *cx, DfaForm *f);
+static bool fold_edge(const DfaForm *f);
+
 /* ONE MACHINE'S WHOLE FORM, built once into `*f`: the six axis selections,
  * the D11 flags and the state expression they pick, the candidate set and the
  * offset-k selection, the stay-skip states, the scan-edge heads, and the two
@@ -14228,23 +14216,62 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * `acc->wide_table`. */
     f->tr_fold  = fold_tr(d, f->repr);
     f->acc_fold = fold_acc(d);
+    if (f->resolves) edge_guard(cx, f);
+    f->edge_is_acc = f->resolves && fold_edge(f);
 }
 
 /* ---- THE TABLES, one path called twice ---------------------------------- */
+
+/* One cell of state `i` of a per-state table: the accept bit/value, the twin
+ * state, the edge value. The table loop below is the ONE writer of the
+ * per-state table's row spacing (r174 STRUCTURE-1: the accept, twin and edge
+ * tables were three hand copies of it). */
+typedef int (*StateCellFn)(const DfaForm *f, int i);
+
+static int state_cell_accept(const DfaForm *f, int i)
+{
+    return acc_cell(f->d, i);
+}
+
+static void emit_state_table(StrBuf *c, const DfaForm *f, const char *type,
+                             const char *name, StateCellFn cell)
+{
+    const Dfa *d = f->d;
+    int rep_n = f->repr->acc_wide ? d->ncls : 1;
+    pcrec_sb_printf(c, "    static const %s %s[%d] = {", type, name, d->n * rep_n);
+    int k = 0;
+    for (int i = 0; i < d->n; i++) {
+        int v = cell(f, i);
+        for (int rr = 0; rr < rep_n; rr++, k++) {
+            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            pcrec_sb_printf(c, " %d,", v);
+        }
+    }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
 
 /* [CHECKERS] U2e-2 (b) the TWIN column: state -> its RESOLVE twin (the
  * phase switch's target, `pcrec_dfa_twin`; STOP -> the form's dead cell), a
  * STATE-valued per-state table in the form's layout (the per-state table
  * rule: the accept table's row spacing, the form's state cell type). */
-static int state_cell_twin(const Dfa *d, const DfaRepr *r, int i)
+static int state_cell_twin(const DfaForm *f, int i)
 {
-    const int t = pcrec_dfa_twin(d, i);
-    return t < 0 ? r->dead_cell : r->cell_of(t, d);
+    const int t = pcrec_dfa_twin(f->d, i);
+    return t < 0 ? f->repr->dead_cell : f->repr->cell_of(t, f->d);
 }
 
 static void emit_twin_table(StrBuf *c, const DfaForm *f)
 {
-    emit_state_table(c, f->d, f->repr, f->repr->cell_type,
+    /* [M6-READ] every table gets a block comment; lever-only text, not an abi
+     * event (checkers.md r126 rulings (b); closure r174b CLOSURE-3). */
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* The RESOLVE twin of each %s state: where the phase switch\n"
+                    "     * goes at search_from, after which the walk only resolves the\n"
+                    "     * lookbehinds already pending (the dead cell: stop). Rows follow\n"
+                    "     * the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
+    emit_state_table(c, f, f->repr->cell_type,
                      dfa_fragf(f->cx, "%s_%s_twin", f->p, f->dir->c.name),
                      state_cell_twin);
 }
@@ -14257,32 +14284,76 @@ static int acc_edge_cell(const Dfa *d, int i)
     return 1 + pcrec_dfa_view_edge(d, i, UPC_PLAIN);
 }
 
+/* One cell of the EDGE table on form `f`: state `i`'s edge cell where a
+ * reverse run reads its view (`f->edge_read`), 0 where none does (r175
+ * ANSWERS-2: the table, the guard and the fold read one population). */
+static int state_cell_edge(const DfaForm *f, int i)
+{
+    return f->edge_read[i] ? acc_edge_cell(f->d, i) : 0;
+}
+
+/* [CHECKERS] U2e-2 r175 ANSWERS-2/STRUCTURE-2: refuses loudly a `resolves`
+ * form whose value kind is not `dist` while a view a run reads carries an
+ * edge DISTANCE (cell > 1): the record there keeps the position only, so
+ * the distance would be dropped. `dist_accepts` counts the edge over the
+ * SAME views (src/ir/dfa.c `dr_reads`), so it cannot arrive; run before the
+ * fold (`dfa_form_derive`) so a fold can never skip it. Fills
+ * `f->edge_read`. */
+static void edge_guard(Ctx *cx, DfaForm *f)
+{
+    const Dfa *d = f->d;
+    f->edge_read = d->facts.edge_read;
+    if (!f->edge_read)
+        pcrec_ctx_fail(cx, 0, "internal error: a resolves machine reached the "
+                       "emitter without its edge-read population "
+                       "(src/gen/emit_dfa.c, edge_guard)");
+    if (acc_kind_of(d)->dist) return;
+    for (int i = 0; i < d->n; i++)
+        if (state_cell_edge(f, i) > 1)
+            pcrec_ctx_fail(cx, 0, "internal error: a reverse machine's EDGE accept "
+                           "carries a distance on a non-distance value kind "
+                           "(src/gen/emit_dfa.c, edge_guard)");
+}
+
+/* [CHECKERS] U2e-2 r174 STRUCTURE-2: does every EDGE cell a run can read
+ * (`acc_edge_cell` on a view in `f->edge_read`) equal its state's scalar
+ * accept cell (`acc_cell`)? Then at position 0 the edge read records exactly
+ * what the probe there already recorded (the same cell of the same state at
+ * the same position), and the edge table folds into the accept table: a
+ * positive lookbehind never accepts at the edge beyond its plain accept.
+ * [r175 ANSWERS-2] The population is `dist_accepts`' own (the views a run
+ * reads), the one `edge_guard` checks first: a state no run reads is never
+ * read at the edge either, so its cell neither blocks nor permits a fold. */
+static bool fold_edge(const DfaForm *f)
+{
+    const Dfa *d = f->d;
+    for (int i = 0; i < d->n; i++) {
+        if (!f->edge_read[i]) continue;
+        if (acc_edge_cell(d, i) != acc_cell(d, i)) return false;
+    }
+    return true;
+}
+
 /* [CHECKERS] U2e-2 (d) the EDGE table `<p>_<m>_is_accepting_at_edge`, the
  * termination arm's read (`emit_edge_record`): a per-state table in the
  * accept table's row spacing, element type by `pcrec_tbl_type` over its
- * cells (the per-state table rule: a distance above 255 widens it). On a
- * machine whose value kind is not `dist` the record keeps the position
- * only, so an edge distance above 0 there would be dropped: refused loudly
- * (`dist_accepts` counts the edge, src/ir/dfa.c, so it cannot arrive). */
-static int state_cell_edge(const Dfa *d, const DfaRepr *r, int i)
-{
-    (void)r;
-    return acc_edge_cell(d, i);
-}
-
+ * cells (the per-state table rule: a distance above 255 widens it). Its
+ * distances are legal by `edge_guard`, which ran at the form's derivation. */
 static void emit_edge_table(StrBuf *c, const DfaForm *f)
 {
     const Dfa *d = f->d;
     int span[2] = { 0, 0 };
     for (int i = 0; i < d->n; i++) {
-        const int v = acc_edge_cell(d, i);
+        const int v = state_cell_edge(f, i);
         if (v > span[1]) span[1] = v;
     }
-    if (span[1] > 1 && !acc_kind_of(d)->dist)
-        pcrec_ctx_fail(f->cx, 0, "internal error: a reverse machine's EDGE accept "
-                       "carries a distance on a non-distance value kind "
-                       "(src/gen/emit_dfa.c, emit_edge_table)");
-    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* 1 + the distance of the accept each %s state answers when\n"
+                    "     * the walk ends at subject position 0, where every lookbehind\n"
+                    "     * still pending resolves as if its body cannot match; 0 where none.\n"
+                    "     * Rows follow the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
+    emit_state_table(c, f, pcrec_tbl_type(span, 2),
                      dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge", f->p, f->dir->c.name),
                      state_cell_edge);
 }
@@ -14332,7 +14403,7 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         f->repr->emit_acc_comment(c, f);
         pcrec_sb_cmt_close(c);
-        emit_state_table(c, f->d, f->repr, acc_cell_type(f->d),
+        emit_state_table(c, f, acc_cell_type(f->d),
                          dfa_fragf(f->cx, "%s_%s_is_accepting", p, m), state_cell_accept);
     }
 
@@ -14343,7 +14414,7 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
     if (f->seed->emit_table) f->seed->emit_table(c, f);
     if (f->resolves) {
         emit_twin_table(c, f);
-        emit_edge_table(c, f);
+        if (!f->edge_is_acc) emit_edge_table(c, f);
     }
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the

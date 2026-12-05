@@ -466,6 +466,15 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * minimizing islands MOVES bytes, docs/design/min_fast.md "Unlocks").
      * Unminimized is the same language, more states. */
     if (!d->island) pcrec_minimize_dfa(cx, d);
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2: the views a reverse run reads, on the
+     * machine's final numbering and before any pass rewrites its `tr`
+     * (`PcrecDfaFacts.edge_read`). A checker-bearing machine never enters
+     * the memo, so the array is never copied into a later attempt. */
+    if (reverse && d->facts.resolves) {
+        uint8_t *read = pcrec_arena_alloc(&cx->arena, (size_t)(d->n ? d->n : 1));
+        pcrec_dfa_edge_views(cx, d, read);
+        d->facts.edge_read = read;
+    }
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
                 false);
     if (!m) return;

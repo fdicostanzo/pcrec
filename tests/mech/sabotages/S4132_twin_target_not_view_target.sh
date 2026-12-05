@@ -8,7 +8,7 @@ SAB_FILE='src/opt/scanedge.c'
 SAB_SUITES='prodemit'
 SAB_DESC='a RESOLVE twin is marked a seed target, not a view target: a twin head keeps its chain'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4132.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<=b{3})b+" && { grep -q "scan_run_length < 3ULL" r.c || echo REACH-TWINTRIMMED; }'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=b{3})b+" && { grep -q "scan_run_length < 3ULL" r.c || echo REACH-TWINTRIMMED; }'
 SAB_REACH_EXPECT='REACH-TWINTRIMMED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

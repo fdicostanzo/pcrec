@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the by-class wide accept table is written as accept BITS: a class view with a distance reads as an accept at the scan position'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4087.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "abcd\\b|ab(?=cd)d*" && grep -q "rx_forward_is_accepting_by_class\[" r.c && echo REACH-WIDE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "abcd\\b|ab(?=cd)d*" && grep -q "rx_forward_is_accepting_by_class\[" r.c && echo REACH-WIDE'
 SAB_REACH_EXPECT='REACH-WIDE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

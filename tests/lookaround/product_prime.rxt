@@ -13,7 +13,7 @@
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
 # VM answers), and by tests/lookaround/run_product_emit.sh under
-# `--harness=product --harness=product-emit --engine=dfa`, where the forced
+# `--harness=product --engine=dfa`, where the forced
 # engine refuses rather than falls back if a lever is missing and the runner
 # reads each artifact's priming table (its REACH).
 #

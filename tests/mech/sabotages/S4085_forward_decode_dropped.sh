@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the forward scan never decodes its last accept: the scan reports the ACCEPTING position, not the match end `adist` bytes back'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4085.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "bar(?=baz)" && grep -q "last_accept_position -= forward_accept_value - 1;" r.c && echo REACH-DECODE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "bar(?=baz)" && grep -q "last_accept_position -= forward_accept_value - 1;" r.c && echo REACH-DECODE'
 SAB_REACH_EXPECT='REACH-DECODE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

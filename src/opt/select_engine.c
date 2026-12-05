@@ -90,9 +90,7 @@ typedef struct {
      * True for a node-derived row whose explanation names the walk's node
      * (`pcrec_select_engine`, checkers.md (e)) rather than its own `why`; a
      * row true here may leave `why` unwritten (`attempt-look` names none).
-     * Only a node-derived row is ever true. `product-unemitted` is false
-     * (it names the declining ROW, the lever check's observable) until (f)
-     * deletes it. */
+     * Only a node-derived row is ever true. */
     bool        why_from_walk;
 } EngineAnalysis;
 
@@ -489,7 +487,7 @@ static const char ISLAND_ANCHOR_WHY[] =
     "Unicode word set";
 
 /* The earliest node (least `reg_at`) whose recorded lowering row hosts the
- * DFA as a checker (`pcrec_look_is_product`). */
+ * DFA as a checker (`pcrec_look_is_product`): the island exclusion's visit. */
 typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
 
 static void product_seen(void *ud, const Ast *a)
@@ -553,33 +551,6 @@ static unsigned forces_island(Ctx *cx, const Ast *a, size_t *why_pos,
  * which is the reason a user can act on (`--no-captures` is a real option;
  * "do not write `\K`" is not). A capture-free `\K` pattern gets the `\K`
  * explanation, which is then the only one available and the right one. */
-/* [CHECKERS] U2e THE ONE DECLINE ROW of a checker-hosted lookaround's DFA
- * route (R-1, checkers.md U2e-2): the `product` row's DFA host is the checker
- * product, and the product machine's EMITTER IS NOT BUILT (the priming table
- * and start-index column as emitted tables, the emitted RESOLVE phase, adist
- * recording, the EDGE read; unit U2e-2). Until it is, a pattern with any
- * node whose recorded lowering row hosts the DFA as a checker answers the VM
- * only, so a lever compile lands on the VM column. The test reads the row's
- * `dfa_host` COLUMN, never its name. Removed by U2e-2 (its emitter makes the
- * DFA answer real). */
-#define PRODUCT_UNEMITTED_WHY "a lookaround hosted as a checker product (its emitter is not built)"
-
-static unsigned forces_product_unemitted(Ctx *cx, const Ast *a,
-                                         size_t *why_pos, const char **why)
-{
-    /* [CHECKERS] U2e-2 R3 [r168 B9] the second test-only lever lifts the
-     * decline, so each emitter commit lands under a harness-level check
-     * (checkers.md (h), gate item 3a); deleted with this row at (f) */
-    if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT_EMIT))
-        return ENGM_DFA | ENGM_VM;
-    ProductSeen ps = { cx, NULL };
-    pcrec_ast_visit(a, product_seen, &ps);
-    if (!ps.first) return ENGM_DFA | ENGM_VM;
-    *why_pos = ps.first->reg_at;
-    *why = PRODUCT_UNEMITTED_WHY;
-    return ENGM_VM;   /* the DFA route, declined until U2e-2 */
-}
-
 /* [CHECKERS] U2e-2 R2 THE ENG_ATTEMPT ADMISSION ROW `attempt-look`
  * (checkers.md 3.10, (e); r133 SEEDS-3, r135 rulings): a pattern that
  * routes to ENG_ATTEMPT (a BOT-family node OUTSIDE every lookaround body,
@@ -654,9 +625,6 @@ static const EngineAnalysis analyses[] = {
      * forcing falls out of its registry rows with no per-module analysis —
      * backrefs' twelve ([M6.5]) are the next customer and need no line here. */
     { "registry", forces_registry, true, true },
-    /* [CHECKERS] U2e the checker product's DFA route, declined until its
-     * emitter is built (U2e-2); node-derived (no flag lifts it). */
-    { "product-unemitted", forces_product_unemitted, true, false },
     /* [SEL-1] LAST, deliberately: it is the least fundamental of the three
      * reasons a pattern can be VM-only, and first-wins order already does the
      * right thing when it co-occurs with one of the rows above. A pattern
