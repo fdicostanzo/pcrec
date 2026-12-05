@@ -64,6 +64,11 @@ tests/backrefs/run_dupnames_diff.sh
 # sibling suites above do.
 tests/lookaround/run_lookaround_diff.sh
 tests/lookaround/run_expansion_diff.sh
+# [CHECKERS] U2e-2 gate item 3a (lane u2e2b2abi2, TT-9): the product route's
+# corpus runs through tests/harness/run.sh (GENCFLAGS), on the harness
+# beside $PCREC, so both axes reach the primed and dead-entry walks; its
+# DEADSTART cells build their own ASan+UBSan driver as well.
+tests/lookaround/run_product_emit.sh
 tests/recursion/run_recursion_diff.sh
 # [ENG-ABS] the anchored match-here form's ANSWER-level differential. It
 # compiles and RUNS generated C (two artifacts per pattern in one TU), which

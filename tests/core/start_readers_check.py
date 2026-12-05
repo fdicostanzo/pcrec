@@ -54,7 +54,10 @@ import os, re, subprocess, sys
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.getcwd()
 TABLE = os.path.join(ROOT, "tests/core/start_readers.tsv")
-FIELD = re.compile(r"(?:->|\.)\s*(s0|s1u|s1g|seedcol|nprime)\b")
+# U2e-2 (a) (lane u2e2b2, checkers.md r167 D6): `prime` (the Nfa's priming table) joins the
+# column members, so the table has checked readers as the column does: the
+# builders (BUILD/FACT rows) and ONE emitter reader, the role accessor dfa_prime_of.
+FIELD = re.compile(r"(?:->|\.)\s*(s0|s1u|s1g|seedcol|nprime|prime)\b")
 CALL = re.compile(r"pcrec_dfa_site_declines\s*\(([^;]*?)\)\s*[;)&|?]")
 # U2e-2 R7: a site named in a `cand_rows[]` `.decline` column initializer
 # (or the one macro that spells it for many rows)

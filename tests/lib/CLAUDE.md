@@ -62,6 +62,8 @@ change.
   into build/p2gen/), never from pcrec. Each generated corpus's SPEC sits
   beside it as `<name>.gen.py` (K122-K127's five files). An author's tool,
   never run by make; the reference is libpcre2 10.46 on the Linux dev box.
+  Since lane u2e2b2 a block may carry `mg=[subjects]`, the global
+  `_next` count by repeated probe searches from each match's end.
 
 - Also (one-line entries for these are in the history file): `run_san_group.sh`.
 
