@@ -450,6 +450,55 @@ else
 $stray"
 fi
 
+# ---- 6. gen_cell: a hang on an EMPTY-expected cell is a FAIL (r176 GB-2) ---
+# The old per-cell shape got="$("$TIMEOUT_BIN" N bin ...)" turned a hang into
+# an empty answer, which PASSES wherever the expected answer is empty. gen_cell
+# prints a TIMED OUT line instead, so no expected value can match it.
+cell_stub="$WORKDIR/cell_loop"
+printf '#!/bin/sh\nwhile :; do :; done\n' > "$cell_stub"; chmod +x "$cell_stub"
+cell_ok="$WORKDIR/cell_ok"
+printf '#!/bin/sh\nprintf "0,2"\n' > "$cell_ok"; chmod +x "$cell_ok"
+old_got="$(GENRUNTIMEOUT=1 "$TIMEOUT_BIN" "$(GENRUNTIMEOUT=1 gen_run_secs)" "$cell_stub")"
+new_got="$(GENRUNTIMEOUT=1 gen_cell "$cell_stub" 2>/dev/null)"; new_rc=$?
+ok_got="$(gen_cell "$cell_ok")"
+if [ -z "$old_got" ] && [ "$new_got" != "" ] && [ "$new_rc" -eq 124 ] \
+   && case "$new_got" in "TIMED OUT after 1s: "*) true;; *) false;; esac \
+   && [ "$ok_got" = "0,2" ]; then
+    ok "gen_cell: a looping cell prints TIMED OUT (rc 124), where the old shape read it as the empty answer; a normal cell is untouched"
+else
+    bad "gen_cell: old=[$old_got] new=[$new_got] rc=$new_rc ok=[$ok_got] (want old empty, new 'TIMED OUT after 1s: ...' rc 124, ok '0,2')"
+fi
+
+# ---- 7. EXECUTION census: no compiled generated matcher/driver runs bare ----
+# tests/lib/scan_bare_exec.py scans every shell file under tests/ and scripts/
+# for a binary built from generated code (gen_cc, a pcrec output, gen*.c/.o)
+# that is later run at command position with no gen_run/gen_cell/$TIMEOUT_BIN in
+# front. Allowlist: tests/lib/bare_exec_allowlist.tsv (reasoned rows; goal empty).
+# Drilled here: a planted bare site in a scratch tree must be CAUGHT.
+census_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_exec.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_exec_allowlist.tsv" 2>&1)"
+if [ -z "$census_out" ]; then
+    ok "execution census: every compiled generated matcher/driver in tests/ and scripts/ runs under a bound (allowlist rows: $(grep -vc '^#' "$ROOT_DIR/tests/lib/bare_exec_allowlist.tsv"), each with a reason)"
+else
+    bad "execution census: bare executions of generated binaries:
+$census_out"
+fi
+plant="$WORKDIR/plant"; mkdir -p "$plant/tests/x"
+cat > "$plant/tests/x/run_x.sh" <<'PLANT'
+gen_cc "x" "$CC" -O1 -o "$d/t" "$d/gen.c" driver.c
+got="$("$d/t" "$subj")"
+PLANT
+planted="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_exec.py" "$plant" /dev/null 2>&1)"
+cat > "$plant/tests/x/run_x.sh" <<'PLANT'
+gen_cc "x" "$CC" -O1 -o "$d/t" "$d/gen.c" driver.c
+got="$(gen_cell "$d/t" "$subj")"
+PLANT
+cleaned="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_exec.py" "$plant" /dev/null 2>&1)"
+if [ -n "$planted" ] && [ -z "$cleaned" ]; then
+    ok "execution census drill: a planted bare run is caught, the gen_cell form is clean"
+else
+    bad "execution census drill: planted=[$planted] cleaned=[$cleaned] (want a hit, then none)"
+fi
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"

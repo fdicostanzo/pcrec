@@ -44,17 +44,30 @@ def norm(t):
     return BRACE.sub(r'$\1', t.strip().strip('"\''))
 
 
+HEREDOC = re.compile(r"<<-?\s*(?:'([A-Za-z_0-9]+)'|\"([A-Za-z_0-9]+)\"|([A-Za-z_0-9]+))")
+
+
 def logical_lines(path):
-    out, buf, start = [], "", 0
+    """Logical lines (continuations joined), heredoc BODIES dropped: their
+    text is data (C sources, plants), not shell commands."""
+    out, buf, start, tag = [], "", 0, None
     for i, ln in enumerate(open(path, errors="replace"), 1):
         ln = ln.rstrip("\n")
+        if tag is not None:
+            if ln.strip() == tag:
+                tag = None
+            continue
         if not buf:
             start = i
         if ln.endswith("\\"):
             buf += ln[:-1] + " "
             continue
-        out.append((start, buf + ln))
+        full = buf + ln
+        out.append((start, full))
         buf = ""
+        m = HEREDOC.search(full)
+        if m:
+            tag = m.group(1) or m.group(2) or m.group(3)
     return out
 
 

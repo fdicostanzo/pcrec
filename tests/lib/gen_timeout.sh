@@ -528,10 +528,12 @@ gen_cell() {
     out="$("$TIMEOUT_BIN" "$secs" "$@")"
     rc=$?
     if [ "$rc" -eq 124 ]; then
-        printf 'TIMED OUT after %ss: %s' "$secs" "$*"
+        printf 'TIMED OUT after %ss: %s\n' "$secs" "$*"
         return 124
     fi
-    printf '%s' "$out"
+    # re-terminate the capture's lines: a `while read` consumer (the iterator
+    # cells) drops a last line with no newline; a $(...) caller never sees it
+    [ -z "$out" ] || printf '%s\n' "$out"
     return "$rc"
 }
 

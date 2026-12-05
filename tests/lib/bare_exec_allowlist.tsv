@@ -4,8 +4,8 @@
 # against libpcrec or built from a tests/ source, NOT a generated matcher or
 # driver around one (r176 critic: "NOT matchers"). A row without a reason
 # fails the check. Never add a row for a matcher: bound it (gen_cell/gen_run).
-tests/cli/run_cli_tests.sh:*	$xt_dir/probe is tests/cli/simd_target_probe.c linked to libpcrec (an API probe printing rc lines), no generated matcher
-tests/findings/run_findings_tests.sh:*	$PROBE is tests/findings's table/derive calculator (a checker of analysis tables), no generated matcher
+tests/cli/run_cli_tests.sh:$xt_dir/probe	$xt_dir/probe is tests/cli/simd_target_probe.c linked to libpcrec (an API probe printing rc lines), no generated matcher
+tests/findings/run_findings_tests.sh:$PROBE	$PROBE is tests/findings's table/derive calculator (a checker of analysis tables), no generated matcher
 tests/knowledge/run_measures_tests.sh:*	msc/ksgen are measure-set embed checkers linked to libpcrec sources, no generated matcher
 tests/memfn/run_finder.sh:*	fx/chk tools are the kit finder's proof/purity checkers (kit tools, own run_* bounds), no generated matcher
 tests/mech/run_sabotage_matrix.sh:*	registry_check is the registry checker built for a sabotage row, no generated matcher
