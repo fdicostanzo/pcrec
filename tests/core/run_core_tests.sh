@@ -506,8 +506,10 @@ ATTEMPT_ROWS
 # marked build's swap (`revend_dist`, the tagged form's local) must be absent
 # where `want` is 0. Rows: `landmark` (a primed adfa, the build gate);
 # rev-end's `primed` member (a lookahead-only product); the marked build's
-# erasure conjunct (`ab(?=cd)[cd\n]+$`, unreachable while (1) holds: the
-# COMPOSED plant's witness, S3999). Controls: an unprimed landmark-walk
+# erasure conjunct (`ab(?=cd)[cd\n]+$`, the COMPOSED plant's witness, S3999;
+# and, since u2e2b6 deleted rev-end's `resolves` member (r174 GENERAL-4), a
+# LOOKBEHIND product takes rev-end and the conjunct alone keeps the erased
+# marked build out: `(?<=ab)c\s*$`, `=rev-end` with no `revend_dist`). Controls: an unprimed landmark-walk
 # artifact keeps its row, and a DEFAULT erased `tagged` artifact keeps its
 # swap (the conjunct accepts the erasure it replaces). Each forbidden row is
 # reached on the tree before R5 (u2e2b1 report).
@@ -537,9 +539,10 @@ lever x(?=a\n)a$ rev-end any
 lever ab(?=cd)[cd\n]+$ - 0
 lever x(?=ab)[ab\n]+$ - 0
 lever [a-z]+@(?=x\n)x$ =landmark-walk any
+lever (?<=ab)c\s*$ =rev-end 0
 default (?<=ab)c\s*$ =rev-end some
 DSET_ROWS
-[ "$dsets" -eq 6 ] && ok "decline sets: 4 product rows decline their form under the levers, 2 controls keep theirs (R5)"
+[ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
 # [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
 # EXCLUSION. Under both levers (the product route open, as after (f)) a
 # product lookaround beside the Unicode word set is REFUSED by the island's

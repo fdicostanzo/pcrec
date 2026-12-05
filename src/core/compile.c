@@ -481,8 +481,10 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
 {
     Job *job = cx->job;
     long long subset_before = cx->subset_elems;
-    /* checkers.md §3.1: the rev-end marked machines are OPTIONAL and
-     * declined for a product lookaround (`resolves`, §3.10), so ERASE. */
+    /* checkers.md §3.1: the rev-end marked machines are OPTIONAL, so ERASE;
+     * on a product artifact (an exact lowering beside them) the erasure
+     * conjunct in `revend_build_one` declines them: since u2e2b6 (r174
+     * GENERAL-4) rev-end admits a lookbehind product, so it is the guard. */
     NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false };
     int ld;
 

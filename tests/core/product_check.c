@@ -1358,8 +1358,10 @@ static void run_case(Ctx *cx, Ast *root)
              * against checkers.md 3.10's site list, stated HERE by hand:
              * every seed/landing/cover-entry site reads `primed`, the
              * cover's accept reads `dist_accepts`; U2e-2 R5 (checkers.md
-             * (g)(1), (a)): a row is a fact SET, LOCATE's rev-end reads
-             * `primed` OR `resolves`, the landmark's build gate `primed`.
+             * (g)(1), (a)): a row is a fact SET; LOCATE's rev-end reads
+             * `primed` (its `resolves` member deleted by u2e2b6, r174
+             * GENERAL-4: rev-end carries the RESOLVE switch since (d)),
+             * the landmark's build gate `primed`.
              * Each against the fact's INDEPENDENT reading above (`differ`,
              * the AST's upcoming side, `hits`), so a set holding `p` is not
              * compared where `primed` has no evidence */
@@ -1367,7 +1369,7 @@ static void run_case(Ctx *cx, Ast *root)
                 static const struct { PcrecDeclineSite s; const char *facts; } want[] = {
                     { PCREC_DSITE_RESEED, "p" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
                     { PCREC_DSITE_PINNED, "p" },      { PCREC_DSITE_LANDING, "p" },
-                    { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "pr" },
+                    { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "p" } ,
                     { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "dt" },
                     { PCREC_DSITE_LANDMARK, "p" },
                 };
@@ -1378,7 +1380,6 @@ static void run_case(Ctx *cx, Ast *root)
                     const char *fs = want[w].facts;
                     if (strchr(fs, 'p') && !pr_seen) continue;
                     const bool exp = (strchr(fs, 'p') && differ[f]) ||
-                                     (strchr(fs, 'r') && upc) ||
                                      (strchr(fs, 'd') && hits[f] != 0) ||
                                      (strchr(fs, 't') && x->tagged);
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {

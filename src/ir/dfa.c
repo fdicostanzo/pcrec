@@ -3937,10 +3937,12 @@ static const struct {
     [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED },
     [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED },
     [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED },
-    /* (g)(1): no RESOLVE phase below `search_from` (`resolves`), and a
-     * one-byte seed at `n`/`n - 1` (`revend_seed_state`), wrong on a primed
-     * `rdfa` (a lookahead-only product, `z(?=ab)`) */
-    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED | DFACT_RESOLVES },
+    /* (g)(1): a one-byte seed at `n`/`n - 1` (`revend_seed_state`), wrong
+     * on a primed `rdfa` (a lookahead-only product, `z(?=ab)`). Its second
+     * member, `resolves`, was deleted by u2e2b6 (r174 GENERAL-4): since (d)
+     * every reverse form over a resolves machine, rev-end's included, carries
+     * the switch, the twin and the edge, so rev-end on it answers right */
+    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED },
     [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED },
     [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS | DFACT_TAGGED },
     /* (a) [r167 D9, r168 B3]: the landmark verify on a primed `adfa` would
