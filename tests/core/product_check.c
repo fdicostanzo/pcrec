@@ -388,6 +388,11 @@ static const Case cases[] = {
      * length) and the extra subject x y^300 must */
     { "ab(?=cd)$|abcd",                             "abcd", CK_PRODUCT },
     { "x(?=y{300})",                                "xy",   CK_PRODUCT },   /* extras[] */
+    /* [CHECKERS] U2e-2 (j) THE FIRST ACCEPT-UNIFORM WITNESS (checkers.md
+     * E-3): states whose accept bits agree across the class views while
+     * their distance differs (the tentative `ab(?=cd)` and the certain
+     * `abcd\b` share a state), so an accept-only compare misreads them */
+    { "abcd\\b|ab(?=cd)",                            "abcd", CK_PRODUCT },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -2028,14 +2033,22 @@ int main(int argc, char **argv)
         o.features = "all";
         read_row(&reads[i], &o);
     }
-    /* u2efix (r164 R-15) ACCEPT-UNIFORM is UNWITNESSED: no state of any case
-     * here differs per view in distance or edge alone, so reverting it to an
-     * accept-only compare is SAME everywhere. A NOTE until U2e-2 brings the
-     * first witness and turns it into a `> 0` pin (checkers.md's carried
-     * row and the U2e-2 row) */
-    printf("NOTE: accept-uniform: %d states agree in accept and differ in distance or "
-           "edge (unwitnessed; U2e-2 owes the first witness)\n", dist_only);
-    note_n++;
+    /* [CHECKERS] U2e-2 (j) ACCEPT-UNIFORM's `> 0` pin (r164 R-15 left it a
+     * NOTE): `abcd\b|ab(?=cd)` holds states that agree in accept and differ
+     * in distance, so an accept-only `pcrec_dstate_accept_uniform` is red on
+     * the per-state compare above; a case list that loses every such state
+     * is red HERE, not a quiet zero */
+    if (!only_counts && !one.pat) {
+        if (dist_only > 0) {
+            printf("PASS: accept-uniform: %d states agree in accept and differ in distance "
+                   "or edge (U2e-2 (j); > 0)\n", dist_only);
+            pass_n++;
+        } else {
+            printf("FAIL: accept-uniform: no state agrees in accept and differs in distance "
+                   "or edge (the witness `abcd\\b|ab(?=cd)` lost; U2e-2 (j))\n");
+            fail_n++;
+        }
+    }
     if (!only_opt && !only_counts && !one.pat) {   /* r165 R-6: counts runs no case */
         if (pair_bad == 0 && pair_reach >= PAIR_REACH_MIN && pair_pos > 0) {
             printf("PASS: the never-match proof calls none of %d cases with a positive "

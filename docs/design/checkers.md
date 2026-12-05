@@ -1055,6 +1055,8 @@ Each row's net: `run_lookaround_diff.sh` and the `.rxt` cells under the lever.
 
 `abcd\b|ab(?=cd)` (E-3: 3 states agree in accept and differ in distance) joins product_check's cases, and the NOTE becomes a `> 0` pin (two-sided at landing). Its revert plant (`pcrec_dstate_accept_uniform` comparing `accept` alone) goes red on product_check's per-state compare. An ANSWER-level red needs such a state at a stay skip or a scan edge: `abcd\b|ab(?=cd)d*` (also 3 states, its artifact carries `RX_DFA_SCAN_EDGE "range"`, r167) is where the build lane looks, and reports either way.
 
+**AS BUILT (j), lane u2e2b6.** The case and the `> 0` pin are in (3 states; product_check 805/80 -> 819/79, collide 784/80 -> 798/79). Revert plant S4259: red on the per-state compare (`abcd\b|ab(?=cd)`, state 7). NO answer-level red: under the lever both `abcd\b|ab(?=cd)d*` and `abcd\b|ab(?=cd)` emit byte-identical artifacts on the plant, 0 diff over 1,611,328 cells each (alphabet `abcd `, length 7); the pin's structural red is the net.
+
 ### PROJECTION-NONMONOTONE: carried, not this unit's (r167 D1, RULED)
 
 **The withdrawal.** REVISION 5 made the node-keyed checker list (R1) U2e-2's first commit as the fix, on E-4's attribution of the growth to copies (cause (1)); the manager's earlier ruling **projection-first: ACCEPTED** rested on it. r167 measured R1 (E-4, corrected): search interned identical, the r161 pin still refused, the refusal the N1 element budget; the per-copy ~3,250 states are cause (2). The ruling is WITHDRAWN (r167 "Manager rulings"), and so:

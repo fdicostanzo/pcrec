@@ -204,8 +204,10 @@ fi
 # r170 CHECKSNEW-7 (u2e2b1fix): +1, the named "extra subjects" line: 792.
 # r174 GENERAL-1 (u2e2b5fix): +13, the edge-only distance case `(?<![\s\S]{2})c+`: 805 (the
 # simulator's reverse walk no longer models the deleted floor, GENERAL-2: no count moved).
-PRODUCT_CHECK_PASS=805
-PRODUCT_CHECK_NOTE=80
+# U2e-2 (j) (u2e2b6): 805/80 -> 819/79: `abcd\b|ab(?=cd)` (+13 PASS) and the
+# accept-uniform NOTE turned into its `> 0` PASS pin (+1 PASS, -1 NOTE).
+PRODUCT_CHECK_PASS=819
+PRODUCT_CHECK_NOTE=79
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -220,8 +222,9 @@ PRODUCT_CHECK_NOTE=80
 # U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
 # r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
 # r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
-PRODUCT_CHECK_COLLIDE_PASS=784
-PRODUCT_CHECK_COLLIDE_NOTE=80
+# U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
+PRODUCT_CHECK_COLLIDE_PASS=798
+PRODUCT_CHECK_COLLIDE_NOTE=79
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
