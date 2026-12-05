@@ -22,4 +22,4 @@ Before: S127 at the previous head: matcher at 100% CPU over 2 min, killed by han
 ## STATE AT HANDOFF
 Head: the commit containing this report on lane/land1205ctri. Rulings file: empty, no R-n. Owed: the cloud mechrows run over the shard's 17 rows (dispatched, see the message); verdict not awaited. Open for the owner: the 7 sibling sites above.
 
-OWED: the cloud mechrows run land1205ctri-rows (cloud/main/mechrows/land1205ctri-rows.*, pushed 163bd4920); verdict arrives as CLOUD-DONE via queuewatch. No local runs owed.
+OWED: none. (Dispatched, verdict not awaited: the cloud mechrows run land1205ctri-rows (cloud/main/mechrows/land1205ctri-rows.*, pushed 163bd4920); verdict arrives as CLOUD-DONE via queuewatch. No local runs owed.)
