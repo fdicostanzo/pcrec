@@ -26,12 +26,12 @@ accepts" (the (A) refusal count at 0) as part of any landing that flips a refusa
 commit, never a lane self-pin.
 
 ## Fix
-NONE APPLIED. Brief's STOP rule: before a third patch to the same pin in 14 days, stop and report the scope defect. The
+APPLIED per R-1 (main ruled the third-patch rule targets allowlist accretion): ABASEPIN 8f1cdbe10 -> 354daf172 with history clause. Original stop note: Brief's STOP rule: before a third patch to the same pin in 14 days, stop and report the scope defect. The
 proposed patch is one line: ABASEPIN default 8f1cdbe10 -> 354daf172 (and its comment), then cloud rerun. Needs the manager's
 ruling on that, and on whether to add the class-level check above. Nothing committed to the gate.
 
 ## Cloud runs
-None dispatched (no change to verify). OWED: none.
+land1204-recid2, dispatched at the head sha below; ls-remote proof below.
 
 ## STATE AT HANDOFF
 OWED: none
