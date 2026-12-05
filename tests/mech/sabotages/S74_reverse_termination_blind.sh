@@ -44,6 +44,14 @@ SAB_ID="S74-reverse-termination-blind"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness assertions"
 SAB_HARNESS_TARGET="tests/assertions/wordb_basic.rxt"   # wordb.rxt split 2026-08-21; the named \Bfoo-on-"xfoo"-at-search_from-1 cell lives here
+# NAMED WITNESS CORRECTED (lane u2e2b4fix, r173 CHECKS-4): the default `\Bfoo`
+# artifact on "xfoo" from 1 carries NO reverse walk, so the cell named above
+# never reached the site (the row stayed DETECTED through other cells). The
+# cell that reaches a reverse walk is `\B\w+\B` on "xfoo foo" from 2 -> (2,3)
+# (tests/assertions/wordb_basic.rxt `ms 2 "xfoo foo" 2 3`; plant: nomatch), and
+# SAB_REACH reads the walk's context-indexed accept off that artifact.
+SAB_REACH='"$TREE/build/pcrec" -p rx --features all -o r.c --pattern "\\B\\w+\\B" && grep -c "search_from ? rx_reverse_accepts_class" r.c'
+SAB_REACH_EXPECT='1'
 SAB_DESC="the reverse walk's termination boundary drops its context-indexed accept and reads the blind scalar one, so a LEADING \\B at search_from > 0 loses its match (assertions_design.md S3.8.3.1); leading-\\b patterns and every trailing-assertion pattern stay green, which is why the sweep is split into arms"
 SAB_DOC_FIGURE="tests/assertions/wordb_basic.rxt: the leading-\\B ms/ns cells at search_from > 0 fail; every \\b cell and every trailing-assertion cell stays green"
 SAB_COUNT=1

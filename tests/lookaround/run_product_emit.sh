@@ -64,7 +64,9 @@
 # REACH text (a literal, grep -F), and runs `_search` from startpos under
 # ASan+UBSan (plain when the compiler cannot build them), clean and answering
 # libpcre2's span. Three nets the .rxt answers cannot be: (1) the dead-twin
-# stop `if (<m>_is_dead(state)) break;` after the switch: without it the walk
+# stop `if (<m>_is_dead(state)) break;` after the switch (cells `xabc` from 1,
+# `aaabc` from 2: found by brute force over a four-letter alphabet, 36 of 7,736
+# cells trip it): without it the walk
 # steps from the dead sentinel, an out-of-bounds table read whose ANSWER
 # depends on what the static layout puts there; the sanitizer is the net, not
 # luck (plant V1DT); (2) the resolve floor's VALUE, text-pinned
@@ -150,6 +152,8 @@ RESOLVE='
 |abc|2|2,3|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<=ab)c+
 |xabc|3|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |abcabc|5|5,6|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
+|xabc|1|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
+|aaabc|2|4,5|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 -fno-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
 -fno-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
 -fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
