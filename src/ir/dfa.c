@@ -3724,6 +3724,15 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
         d->facts.resolves = sc.pr->upcoming;
         d->facts.dist_accepts = dist_accept_reachable(cx, d, reverse);
     }
+    /* §3.1's non-combination of the two accept-value kinds, held HERE where
+     * both facts are derived, once per machine of either direction (r172
+     * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a
+     * checker product's `dist_accepts` (one distance per cell) never meet, so
+     * the emitter's `acc_value_kinds[]` first-match never picks between them
+     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too. */
+    DFA_INVARIANT(cx, !(d->tagged && d->facts.dist_accepts),
+                  "a machine is both tagged (B3) and dist_accepts (a checker "
+                  "product), which are non-combined");
     /* D164 B3 (endmark.md §R.3): an untagged machine's accept values are the
      * set {0} or nothing, which is what lets the value compares stand for the
      * truth compares on every artifact without the mark. */

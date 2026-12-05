@@ -11,5 +11,6 @@ SAB_DESC='acc_value_kinds[] cell rule reads accept != 0 (the tagged row loses th
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4001."
 SAB_REACH_POP='tests/endmark/b3_rows.rxt|^pattern|20'
 SAB_COUNT=1
-SAB_BEFORE='static int avk_cell_accept(const DView *v) { return (int)v->accept; }'
-SAB_AFTER='static int avk_cell_accept(const DView *v) { return v->accept != 0; }   /* SABOTAGE S4001 */'
+SAB_BEFORE='static int avk_cell_accept(const Dfa *d, int s, int u) { return (int)d->st[s].up[u].accept; }'
+SAB_AFTER='static int avk_cell_accept(const Dfa *d, int s, int u) { return d->st[s].up[u].accept != 0; }   /* SABOTAGE S4001 */'
+# re-anchored by u2e2b3c (U2e-2 (c), 2026-12-04): the cell rule takes (machine, state, view)
