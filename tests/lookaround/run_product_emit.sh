@@ -180,6 +180,25 @@ RESOLVE='
 -fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
 ||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
+# DECLINE (U2e-2 (i), lane u2e2b6): `site|entry|subject|startpos|answer|
+# pattern` (pattern last). One cell per `PcrecDeclineSite` whose DELETION
+# (its reader call removed, or its `cand_rows[]` `.decline` role emptied)
+# moves the witness's artifact AND its answer: compiled under the levers,
+# `entry` s = `_search` from startpos (answer `a,b` or `-`), m = `_match`
+# (answer the end or `-`); every answer libpcre2 10.46's (ANCHORED for m),
+# the subject read with printf %b. The deletion plants are S4253-S4258;
+# window-reseed's goes red as a COMPILE failure (a second guard behind the
+# reader, checkers.md (i)). `landing` and `cover-entry` reach no witness
+# (UNWITNESSED, the lane report), `landmark` reaches its form and moves no
+# answer (a COST decline since (a) primes the verify: S4000 stays its net).
+DECLINE='
+reseed|s|acabc|0|4,5|(?<=ab)c\b
+window-reseed|s|abcdf|0|2,5|(?<=ab)c[de]f
+pinned|s|abc|2|3,3|(?<!ab)c*
+scan-head|m|abxxxxxxxx|2|10|(?<=ab)x{8}
+rev-end|s|xxa\n|0|1,3|x(?=a\n)a$
+cover-accept|s|aabc|0|1,3|a(?=bc)b?
+'
 DEADCOST='
 a*(?=b)
 \w+(?=\W)
@@ -342,6 +361,28 @@ if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
     ok "deadstart: $ndead cells keep K176's test, never take it, answer libpcre2's, sanitizer-clean${SAN:+ under ASan+UBSan}"
 fi
 
+# DECLINE cells ((i)): one per decline site, libpcre2's answer under the levers
+ndecl=0 xfails0=$fails
+while IFS='|' read -r dsite dent dsubj dpos dwant dpat; do
+    [ -n "$dpat" ] || continue
+    ndecl=$((ndecl + 1))
+    printf -v dsubj '%b' "$dsubj"
+    if ! compile "$dpat" all; then bad "decline $dsite '$dpat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    if [ "$dent" = m ]; then
+        "$CC" -O1 -std=gnu11 -w -o "$WORK/drv" "$WORK/drv.c" -I"$WORK" &&
+            got="$("$TIMEOUT_BIN" 10 "$WORK/drv" "$dsubj" "$dpos")" ||
+            { bad "decline $dsite '$dpat': the driver does not build"; continue; }
+    else
+        "$CC" -O1 -std=gnu11 -w -DART='"art.c"' -I"$WORK" -o "$WORK/xdrv" "$WORK/sdrv.c" &&
+            got="$("$TIMEOUT_BIN" 10 "$WORK/xdrv" "$dsubj" "$dpos")" ||
+            { bad "decline $dsite '$dpat': the driver does not build or run"; continue; }
+    fi
+    [ "$got" = "$dwant" ] || bad "decline $dsite '$dpat' ($dent) from $dpos: got $got, libpcre2 $dwant"
+done <<< "$DECLINE"
+if [ "$ndecl" -gt 0 ] && [ "$fails" -eq "$xfails0" ]; then
+    ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
+fi
+
 # RESOLVE cells: twin REACH + floor/layout REACH, sanitizer-clean, libpcre2's span
 nres=0 rfails0=$fails
 while IFS='|' read -r rflags subj pos want reach pat; do
@@ -419,8 +460,8 @@ fi
 
 nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
 [ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells)"
 fi
 echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"

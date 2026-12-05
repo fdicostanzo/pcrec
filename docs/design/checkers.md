@@ -1049,6 +1049,8 @@ With the emitter live, deleting a site's `pcrec_dfa_site_declines(...)` call mus
 
 Each row's net: `run_lookaround_diff.sh` and the `.rxt` cells under the lever.
 
+**AS BUILT (i), lane u2e2b6.** run_product_emit.sh's DECLINE section: one libpcre2 cell per decline site under the lever, and one deletion plant each (S4253 `reseed`, S4254 `window-reseed`, S4255 `pinned`, S4256 `scan-head`, S4257 `rev-end`, S4258 `cover-accept`; each row's header carries its actual red cell; REACH is the artifact text the deletion moves). `window-reseed`'s deletion is red as a COMPILE failure (dfa_form_derive's re-seed guard), not an answer. `rev-end` is re-aimed (GENERAL-4) to a primed `rdfa`: `x(?=a\n)a$` on `xxa\n`. UNWITNESSED: `landing` and `cover-entry` (deleting either moves no artifact on 18 product patterns x {auto, --engine=dfa}; the lane report lists them), and `landmark` reaches its form (`-fno-rev-end`: `landmark-walk`) and moves no answer over 1.6M cells, a COST decline since (a); S4000 stays its structural net.
+
 #### (j) The first ACCEPT-UNIFORM witness
 
 `abcd\b|ab(?=cd)` (E-3: 3 states agree in accept and differ in distance) joins product_check's cases, and the NOTE becomes a `> 0` pin (two-sided at landing). Its revert plant (`pcrec_dstate_accept_uniform` comparing `accept` alone) goes red on product_check's per-state compare. An ANSWER-level red needs such a state at a stay skip or a scan edge: `abcd\b|ab(?=cd)d*` (also 3 states, its artifact carries `RX_DFA_SCAN_EDGE "range"`, r167) is where the build lane looks, and reports either way.
