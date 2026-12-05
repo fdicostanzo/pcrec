@@ -14244,6 +14244,14 @@ static int state_cell_twin(const Dfa *d, const DfaRepr *r, int i)
 
 static void emit_twin_table(StrBuf *c, const DfaForm *f)
 {
+    /* [M6-READ] every table gets a block comment; lever-only text, not an abi
+     * event (checkers.md r126 rulings (b); closure r174b CLOSURE-3). */
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* The RESOLVE twin of each %s state: where the phase switch\n"
+                    "     * goes at search_from, after which the walk only resolves the\n"
+                    "     * lookbehinds already pending (the dead cell: stop). Rows follow\n"
+                    "     * the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
     emit_state_table(c, f->d, f->repr, f->repr->cell_type,
                      dfa_fragf(f->cx, "%s_%s_twin", f->p, f->dir->c.name),
                      state_cell_twin);
@@ -14282,6 +14290,12 @@ static void emit_edge_table(StrBuf *c, const DfaForm *f)
         pcrec_ctx_fail(f->cx, 0, "internal error: a reverse machine's EDGE accept "
                        "carries a distance on a non-distance value kind "
                        "(src/gen/emit_dfa.c, emit_edge_table)");
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* 1 + the distance of the accept each %s state answers when\n"
+                    "     * the walk ends at subject position 0, where every lookbehind\n"
+                    "     * still pending resolves as if its body cannot match; 0 where none.\n"
+                    "     * Rows follow the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
     emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),
                      dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge", f->p, f->dir->c.name),
                      state_cell_edge);

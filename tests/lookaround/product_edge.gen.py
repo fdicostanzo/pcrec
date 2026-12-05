@@ -3,7 +3,7 @@ HEAD='''# tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
 # the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
 # a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
 # `end-minus-width` and never reads the edge: green by construction, r167
-# C1). Nine of the ten blocks are asked where the reverse walk TERMINATES at
+# C1). Eight of the ten blocks are asked where the reverse walk TERMINATES at
 # subject position 0 with a NEGATIVE lookbehind still pending: there the
 # obligation resolves as if its checker died (the EDGE ACCEPT, checkers.md
 # 3.4), and the termination arm records the state's edge cell

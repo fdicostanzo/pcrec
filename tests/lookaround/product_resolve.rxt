@@ -164,9 +164,11 @@ ms 4 "abab" 4 4
 
 # THE BY-CLASS TAIL: the reverse accept reads the class of the byte
 # below (`\b`), so the switch sits in the tail's bound arm, the bound
-# accept is written to read the floor's left byte (NOT witnessed here or
-# elsewhere: plants S74 and V2CTX on RESOLVE forms stay green, r173 CHECKS-3;
-# the witness question goes to (d)), and the twin steps at once. Negative:
+# accept is written to read the floor's left byte, and the twin steps at once.
+# The floor is `search_from` or 0 since (d) deleted the RESOLVE floor
+# (checkers.md (d) AS BUILT): at `search_from` the read is S74's, at 0 it is
+# the edge arm, witnessed by product_edge.rxt's `\B` block (r173 CHECKS-3
+# closed with the floor). Negative:
 # asked from above its window only.
 pattern (?<![a-z]{2})\b\w+
 features lookaround,assertions,classes
