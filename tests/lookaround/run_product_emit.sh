@@ -69,12 +69,12 @@
 # cells trip it): without it the walk
 # steps from the dead sentinel, an out-of-bounds table read whose ANSWER
 # depends on what the static layout puts there; the sanitizer is the net, not
-# luck (plant V1DT); (2) the resolve floor's VALUE, text-pinned
-# (`search_from > 2 ? search_from - 2 : 0`): a SPELLING pin of the one
-# emitted declaration, not a value net. A floor too LOW, or 0, is
-# answer-identical and reads at most ONE byte below the resolve floor (the
-# twin's bounded checker dies within its reach; r173b NETS-1), and plant VF1
-# (the switch moves the floor to 0, declaration untouched) stays green;
+# luck (plant V1DT); (2) the switch's floor move, text-pinned
+# (`reverse_floor = 0;`): since lane u2e2b5 there is no resolve floor (the
+# twin's bounded checker dies at most one byte below `search_from - before`,
+# r173b NETS-1), the switch moves the floor to 0, and a floor left above 0
+# loses the EDGE accept the twin reaches at 0 (product_edge.rxt's `bcc`
+# from 1 is that value net, plant S4190);
 # (3) the twin table's INDEXED layout (`-fno-premul-table`: every machine over
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
@@ -153,7 +153,7 @@ ab|0|0,0|[ab]*(?=ab)
 a123|0|0,1|\w+(?=\d{3})
 '
 RESOLVE='
-|abc|2|2,3|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<=ab)c+
+|abc|2|2,3|reverse_floor = 0;|(?<=ab)c+
 |xabc|3|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |abcabc|5|5,6|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
 |xabc|1|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
@@ -161,8 +161,8 @@ RESOLVE='
 -fno-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
 -fno-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
 -fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
-|ab cd|3|3,5|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<![a-z]{2})\b\w+
-|ab1 cd|4|4,6|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<![a-z]{2})\b\w+
+|ab cd|3|3,5|reverse_floor = 0;|(?<![a-z]{2})\b\w+
+|ab1 cd|4|4,6|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 '
 DEADCOST='
 a*(?=b)
