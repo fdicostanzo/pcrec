@@ -29,3 +29,9 @@ Dispatched with scripts/cloudrun --owner main on the sha named in the handback m
 
 ## STATE AT HANDOFF
 Branch lane/land1204b committed. Last ruling applied: none (rulings file empty). OWED: none (the cloud runs are the manager's to read). No src, tests or plan changes beyond the merge, the FILEPIN re-pin and the ledger line.
+
+Cloud proof (git ls-remote origin 'refs/heads/cloud/main/*/land1204b*'), all at 5b3d81aefb022a690716ee051e02ecb315915bda:
+- refs/heads/cloud/main/test/land1204b-test
+- refs/heads/cloud/main/recidentity/land1204b-recid
+- refs/heads/cloud/main/mech/land1204b-mech
+Each cloudrun printed DONE rc=0. Verdicts arrive via queuewatch (not awaited).
