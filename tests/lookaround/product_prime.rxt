@@ -60,11 +60,11 @@ pattern (?<=a[bc])x
 features lookaround
 m "abx" 2 3
 m "acx" 2 3
-n "adx"
+n "aex"
 n "bcx"
 ms 2 "acx" 2 3
 ms 1 "abxacx" 2 3
-mg "abxacxadx" 2
+mg "abxacxaex" 2
 
 # Negative polarity: the pending obligation is what the window decides.
 pattern (?<!ab)c
