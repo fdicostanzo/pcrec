@@ -17,3 +17,8 @@ Dispatched at the head sha named below: kinds test, recidentity, mech. Verdicts 
 ## STATE AT HANDOFF
 Branch lane/land1205c committed. Last ruling applied: R-1.
 OWED: none (box); cloud verdicts owed via monread main.
+Cloud runs dispatched at 3ed09f627 (each cloudrun DONE rc=0); proof, `git ls-remote origin 'refs/heads/cloud/main/*/land1205c*'`:
+3ed09f627426d005ac566573866be8c45d81de21 refs/heads/cloud/main/mech/land1205c-mech
+3ed09f627426d005ac566573866be8c45d81de21 refs/heads/cloud/main/recidentity/land1205c-recid
+3ed09f627426d005ac566573866be8c45d81de21 refs/heads/cloud/main/test/land1205c-test
+(The head is the commit that carries this report; the report commit itself is the pushed sha, a later report-only edit is docs.)
