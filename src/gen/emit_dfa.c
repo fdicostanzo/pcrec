@@ -181,23 +181,31 @@ static const char *dfa_match_name(Ctx *cx);
  * reading of the same selection. */
 static bool dfa_match_is_unwrapped(Ctx *cx);
 /* Is a `_match` entry (`_match` or `_match_caps`) emitted? With
- * `dfa_match_is_unwrapped` it decides the anchored machine's VERIFY body
- * (the `_match` entry's finish form) -- and so whether that walk's tables
- * have a reader (`prime_machine_walked`). */
+ * `dfa_match_form` it decides the `_match` body, and so whether the
+ * anchored machine is walked (`dfa_walked_set`). */
 static bool dfa_match_entries_emitted(const Ctx *cx)
 {
     return pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
            pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS);
 }
-/* [FINDALL-NEXT] Is the find-all iterator's retry over the notempty machine
- * emitted (`pcrec_emit_dfa_retry`)? One answer for the iterator's emission,
- * the island's table pooling (`isl_retry_emitted`) and the priming pool
- * (`prime_machine_walked`). */
-static bool dfa_retry_emitted(Ctx *cx)
-{
-    return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
-           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
-}
+/* The plain (non-compound) `_match` body's form, from the FINISH row's
+ * action: the one spelling the `_match` dispatch and the walked set read. */
+static PcrecFinForm dfa_match_form(Ctx *cx);
+/* [CHECKERS] U2e-2 (r172 IDENTITY-3) WHICH MACHINES THIS ARTIFACT WALKS, one
+ * bit per Job machine role (`dfa_walk_bit`), derived ONCE here and read by
+ * every site that needs the answer: the priming pool (`prime_machine_walked`:
+ * a pooled table needs a reader), the find-all iterator's emission (the retry
+ * walk) and the island's retry pooling (`isl_retry_emitted`). A walk the
+ * set omits is loud (`pcrec_tbl_done` refuses its late pool ask); a walk it
+ * names that is not emitted is loud too (-Wunused-const-variable under the
+ * harness's -Werror). */
+enum {
+    DFA_WALK_FWD   = 1u << 0,   /* Job.dfa: the search, or ENG_ATTEMPT's labels */
+    DFA_WALK_REV   = 1u << 1,   /* Job.rdfa: RECOVER's reverse pass */
+    DFA_WALK_ANCH  = 1u << 2,   /* Job.adfa: a path member, or the VERIFY `_match` */
+    DFA_WALK_RETRY = 1u << 3,   /* Job.nedfa: the find-all retry over the notempty machine */
+};
+static unsigned dfa_walked_set(Ctx *cx);
 
 /* [OPT-5 STEP 2] AXIS J's chosen object's name, forward-declared for axis G's
  * reason exactly: the selection lives beside its candidate list far below and
@@ -5173,6 +5181,34 @@ static int dfa_member_machines(Ctx *cx, const Dfa *out[4])
     return n;
 }
 
+/* The walked-set bit of Job machine `d`'s role (0: a machine with no walk
+ * role in the set: the landmark, the `x*` set, the checkers). */
+static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
+{
+    return d == &job->dfa   ? DFA_WALK_FWD
+         : d == &job->rdfa  ? DFA_WALK_REV
+         : d == &job->adfa  ? DFA_WALK_ANCH
+         : d == &job->nedfa ? DFA_WALK_RETRY : 0u;
+}
+
+/* The artifact's walked set (declared at the top, with its readers): the
+ * path's members for the forward, reverse and anchored machines, the
+ * `_match` VERIFY body for the anchored, the iterator's retry need for the
+ * notempty machine. */
+static unsigned dfa_walked_set(Ctx *cx)
+{
+    unsigned m = cand_path_members(cx), w = 0;
+    if (m & (CAND_MF | CAND_MATT)) w |= DFA_WALK_FWD;
+    if (m & CAND_MR) w |= DFA_WALK_REV;
+    if ((m & CAND_MA) ||
+        (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY))
+        w |= DFA_WALK_ANCH;
+    if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+        (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0)
+        w |= DFA_WALK_RETRY;
+    return w;
+}
+
 static const char *dfa_table_name(Ctx *cx)
 {
     const Dfa *mach[4];
@@ -6912,24 +6948,13 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
  * carrying a start-index column the map does not name is an internal error
  * (its start could not be primed). */
 /* Is machine `d`'s walk emitted in this artifact, so that a priming table
- * pooled for it has a reader? The forward machine where the path walks it
- * (the search, or ENG_ATTEMPT's labels), the reverse where RECOVER's row needs
- * it, the anchored where the path or the unwrapped `_match` runs it, the
- * notempty machine where the find-all retry does (`isl_retry_emitted`'s
- * question for the island). Every other machine answers true: its role maps
- * no priming table, which `prime_pool_emit` refuses loudly. A wrong false is
- * loud too: the walk's late ask is refused by `pcrec_tbl_done`. */
+ * pooled for it has a reader? The artifact's walked set's answer for `d`'s
+ * role. A machine with no walk role answers true: its role maps no priming
+ * table, which `prime_pool_emit` refuses loudly. */
 static bool prime_machine_walked(Ctx *cx, const Dfa *d)
 {
-    Job *job = cx->job;
-    unsigned m = cand_path_members(cx);
-    if (d == &job->dfa)  return (m & (CAND_MF | CAND_MATT)) != 0;
-    if (d == &job->rdfa) return (m & CAND_MR) != 0;
-    if (d == &job->adfa)
-        return (m & CAND_MA) != 0 ||
-               (dfa_match_entries_emitted(cx) && dfa_match_is_unwrapped(cx));
-    if (d == &job->nedfa) return dfa_retry_emitted(cx);
-    return true;
+    unsigned bit = dfa_walk_bit(cx->job, d);
+    return bit == 0 || (dfa_walked_set(cx) & bit) != 0;
 }
 
 static void prime_pool_emit(Ctx *cx, StrBuf *c)
@@ -11885,6 +11910,13 @@ static const char *dfa_match_name(Ctx *cx) { return dfa_match_of(cx)->tok; }
 static bool dfa_match_is_unwrapped(Ctx *cx)
 { return dfa_match_of(cx)->u.finish.act == CAND_FIN_VERIFY; }
 
+/* The plain `_match` body's form (declared at the top). */
+static PcrecFinForm dfa_match_form(Ctx *cx)
+{
+    return dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ? PCREC_FIN_NOMATCH
+         : dfa_match_is_unwrapped(cx) ? PCREC_FIN_VERIFY : PCREC_FIN_FILTER;
+}
+
 /* [MEMFN] R17-b' B3b the start search's proof, read QUIETLY: the admission's
  * `dominated` row reads it as a READ of NEXT (its declared edge); every other
  * reader of the presence links (`set-leads`, the builder) re-reads the same
@@ -15318,7 +15350,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
  * with the search machines' then. */
 static bool isl_retry_emitted(Ctx *cx)
 {
-    return cx->job->nedfa.island && dfa_retry_emitted(cx);
+    return cx->job->nedfa.island && (dfa_walked_set(cx) & DFA_WALK_RETRY) != 0;
 }
 
 /* The search walk's two machines' tables, by name (`fn`: the search body). */
@@ -17907,10 +17939,7 @@ void pcrec_emit_dfa(Ctx *cx)
     /* [EMIT-ENTRIES] `_match_caps` reaches `_match` on the first two forms,
      * so an omitted `_match` is an omitted pair there. */
     if (dfa_match_entries_emitted(cx)) {
-        const PcrecFinish fin = {
-            dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ? PCREC_FIN_NOMATCH
-            : dfa_match_is_unwrapped(cx) ? PCREC_FIN_VERIFY : PCREC_FIN_FILTER,
-            NULL };
+        const PcrecFinish fin = { dfa_match_form(cx), NULL };
         const PcrecEntryText t = { .fin = &fin };
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_MATCH, &t);
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_MATCH_CAPS, &t);
@@ -17924,7 +17953,7 @@ in_entries:
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT)) {
         const PcrecIterText it = {
             .vm = false,
-            .retry = dfa_retry_emitted(cx),
+            .retry = (dfa_walked_set(cx) & DFA_WALK_RETRY) != 0,
         };
         const PcrecEntryText t = { .iter = &it };
         if (it.retry) pcrec_emit_dfa_retry(cx, c);
