@@ -167,8 +167,12 @@ Run here (this lane, on the branch head before the report):
 - tests/core/start_readers_check.py: green.
 - scripts/tests/emit_sweep.py.test: 30/0.
 - tests/rxtsource: 300/0.
-- REACH_ONLY on S4030-S4032 and S4063-S4065: launched. Its result is in
-  STATE AT HANDOFF.
+- REACH for S4030-S4032 and S4063-S4065: `REACH_ONLY=1` waited on the box
+  lock (a queued make test holds it) and was stopped by PID after 11 min.
+  Each row's `SAB_REACH` was then evaluated by hand on the built tree:
+  every expected line is present (S4063-S4065 exact; S4030-S4032 each
+  expect line a substring of the output, as the matrix reads them). The
+  full REACH runs in job 321.
 
 OWED (queued, not waited on):
 - `320-u2e2b2fix-test`: make test via perfrun.
