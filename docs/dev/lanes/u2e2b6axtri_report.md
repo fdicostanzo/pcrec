@@ -24,3 +24,5 @@ Red before: the cloud log above. Green after: check mode on the repinned tree, '
 Branch lane/u2e2b6axtri at the step-6 head plus this report only. Last ruling applied: none (rulings file empty). Owed: none from me; the decision is the manager's (re-pin on step-6 head with kit OK, or class fix). Cloud run 47528482152 still had shards in progress; re-read their verdicts before closing the triage.
 
 Update: last ruling applied R-1. Cloud axes re-dispatched on the head (see handback); verdict not awaited.
+
+OWED: none (cloud axes dispatched on 35e7e8491 as cloud/main/axes/u2e2b6axtri-axes; verdict via queuewatch, owned by main)
