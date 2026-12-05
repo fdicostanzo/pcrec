@@ -4,6 +4,8 @@
 # ACTUAL red cell (lane u2e2b6): run_product_emit.sh's EDGE_FOLDS row `[ab]+(?<=ab)$` (product_edge.rxt): the
 # planted artifact carries an edge table (2 lines `rx_reverse_is_accepting_at_edge[`), "should FOLD its edge table",
 # and the fold count line goes red (0 of 1). Answers unmoved (every RESOLVE cell green): a COST plant.
+# r175 CHECKS-4 ACTUAL red cells (KEEP=1 plant run, lane u2e2b6fix, at aa546f00d), prodemit 6 FAIL lines: every EDGE_FOLDS row "should FOLD" (`[ab]+(?<=ab)$` and the
+# three r175 dead-branch blocks), `edge folds: 0 of 4 listed blocks fold`, and product_edge.rxt `9 of 13 blocks reach` the edge table.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4252
 SAB_ID='S4252-edge-never-folds'

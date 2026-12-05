@@ -18,6 +18,11 @@
 # S4250 (an internal error on `(?<=ab)c\s*$`). The general form, a
 # row field naming the witness LINE the verdict must contain, is a plan row
 # ([SAB-WITNESS-LINE]).
+# ACTUAL red cells (KEEP=1 plant run, lane u2e2b6fix, at aa546f00d), core: 120 product_check lines "decline site rev-end reads the wrong fact" (60 in
+# product_check 773/833, 60 in collide 752/812) and FIVE decline-set rows: `x(?=a\n)a$`, `[a-z]+@(?=x\n)x$` and
+# `(?<=ab)c\s*$` (revend_dist), and the two composed rows `ab(?=cd)[cd\n]+$` / `x(?=ab)[ab\n]+$` now red as a COMPILE
+# failure (`prime_pool_emit`: "a machine carries a start-index column (3 rows) that no machine role maps to a priming
+# table"), NOT as a product artifact: the "(the swap reaches a product artifact)" in SAB_DESC no longer holds (r175 CHECKS-4).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S3999
 SAB_ID="S3999-marked-conjunct-composed"

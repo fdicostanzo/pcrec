@@ -4,6 +4,7 @@
 # The structural census (start_readers_check.py) stays GREEN on this plant: the site is still NAMED, only its read is gone,
 # so the answer cell is the net (checkers.md (i), r164 R-14).
 # ACTUAL red cell on the plant (lane u2e2b6, a planted harness through the DECLINE cells): `(?<=ab)c\b` on `acabc` from 0: got - (nomatch), libpcre2 4,5. DELTA: RX_DFA_PREFILTER "memchr-bounded" -> "handoff" (15 lines)
+# r175 CHECKS-4 ACTUAL red cells (KEEP=1 plant run, lane u2e2b6fix, at aa546f00d), prodemit: the DECLINE cell above AND product_prime.rxt `passed 77 failed 3` under the levers.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4253
 SAB_ID='S4253-reseed-decline-deleted'
