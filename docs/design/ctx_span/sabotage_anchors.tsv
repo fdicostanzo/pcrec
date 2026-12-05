@@ -791,7 +791,7 @@ S884_mark_prio_pruned	S884	1	src/core/compile.c	revend_build_marked	def	405	1/1	
 S885_mark_prio_overflow_const	S885	1	src/core/compile.c	revend_build_marked	def	416	1/1	RE-RUN		after-P2c			
 S886_hybrid_ceiling_below_end	S886	1	src/gen/emit_dfa.c	emit_rev_end_tagged	def	13156	1/1	RE-RUN		after-P2c			
 S887_distance_class_blind	S887	1	src/gen/emit_dfa.c	accw_cell	def	3878	1/1	OTHER					
-S888_scanedge_truth_compare	S888	1	src/opt/scanedge.c	acc_of	def	290	1/1	OTHER					
+S888_scanedge_truth_compare	S888	1	src/opt/scanedge.c	acc_same	def	342	1/1	OTHER					
 S889_lowered_overflow_refuses	S889	1	src/core/compile.c	revend_build_one	def	350	1/1	RE-RUN		after-P2c			
 S88_atomic_ceiling_stamp_only	S88	1	src/gen/emit_vm.c	vm_emit_search_body	def	13314	1/1	RE-RUN		after-P2c		mrl_win,nclamp	
 S890_forward_unlowered	S890	1	src/core/compile.c	revend_build_marked	def	377	1/1	RE-RUN		after-P2c		pcrec_build_nfa_marked	
