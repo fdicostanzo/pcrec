@@ -286,6 +286,26 @@ assert dd(ref, b"a\t9\nb\t3\n", d={(f, "a"): False}) == []
 assert dd(ref, b"a\t1\nb\t3\n", d={(f, "a"): False})   # declared a did not move
 PY
 
+# KEY@ORDER renumbering with TWO declared rows of one key (r171 IDENTITY-1):
+# both rules renumber in DESCENDING order, so the key's other rows land back
+# on their REF orders; a real mover beside them still fails.
+python3 - "$here" <<'PY' && ok "dumps KEY@ORDER: two rows of one key" || bad "dumps KEY@ORDER two-row control"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+f = "--list-axes"
+ref = b"seed\t1\tseeded\nseed\t2\tconstant\n"
+head = b"seed\t1\tp1\nseed\t2\tp2\nseed\t3\tseeded\nseed\t4\tconstant\n"
+nw = frozenset({(f, "seed@1"), (f, "seed@2")})
+assert es.dumps_declared_delta(f, ref, head, {}, frozenset(), nw) == []
+assert es.dumps_declared_delta(f, ref, head.replace(b"\tconstant\n", b"\tconst\n"), {}, frozenset(), nw)
+gn = frozenset({(f, "seed@1"), (f, "seed@2")})
+assert es.dumps_declared_delta(f, head, ref, {}, gn) == []
+assert es.dumps_declared_delta(f, head, ref.replace(b"\tconstant\n", b"\tconst\n"), {}, gn)
+# interleaved: new rows at 1 and 3 around an old row
+assert es.dumps_declared_delta(f, b"a\t1\tx\na\t2\ty\n",
+    b"a\t1\tn\na\t2\tx\na\t3\tm\na\t4\ty\n", {}, frozenset(),
+    frozenset({(f, "a@1"), (f, "a@3")})) == []
+PY
+
 # the selfcheck gate: declarations apply to the real comparison only, and a
 # variant's selfcheck-NAME label is a self-check too.
 python3 - "$here" <<'PY' && ok "dumps declarations: selfcheck gate" || bad "dumps declarations gate control"

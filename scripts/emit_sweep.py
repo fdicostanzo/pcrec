@@ -1626,7 +1626,11 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
             elif any(is_gone(x, g) for x in lb):
                 problems.append("%s: declared gone row %s is still in the HEAD dump" % g)
         la = [x for x in la if not any(is_gone(x, g) for g in gone if g[0] == flag)]
-        for k, o in renum:
+        # DESCENDING by ORDER (r171 IDENTITY-1): each removal's "down by one"
+        # is in the REF numbering, so the highest one goes first; ascending
+        # would re-test an already-decremented ORDER against a later one and
+        # under-count with two gone rows of one key.
+        for k, o in sorted(renum, key=lambda r: -r[1]):
             def down(x):
                 f = x.split("\t")
                 if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
@@ -1661,12 +1665,12 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
         # (`--list-axes:seed@1`, the `primed` row ahead of `seeded` and
         # `constant`) shifts their ORDER up by one on the HEAD side; they are
         # renumbered back down before the line compare (every other byte of
-        # them must match). A new row appended last moves nothing.
-        for g in sorted(k for k in new if k[0] == flag and "@" in k[1]):
-            k, _, o = g[1].partition("@")
-            if not o.isdigit():
-                continue
-            def down(x, k=k, o=int(o)):
+        # them must match). A new row appended last moves nothing. DESCENDING
+        # by ORDER, as `gone`'s (r171 IDENTITY-1): the orders are HEAD's.
+        ins = [(k, int(o)) for k, _, o in (g[1].partition("@") for g in new
+               if g[0] == flag and "@" in g[1]) if o.isdigit()]
+        for k, o in sorted(ins, key=lambda r: -r[1]):
+            def down(x, k=k, o=o):
                 f = x.split("\t")
                 if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
                     f[1] = str(int(f[1]) - 1)
