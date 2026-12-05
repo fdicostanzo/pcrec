@@ -24,8 +24,8 @@ No `*** [test-` lines in any log.
 At 5292bce1893bf29e6254da58c7cbed6195723001: land1205b-test (kind test), land1205b-recid (kind recidentity), land1205b-mech (kind mech, full run covering S4120-S4232 rows the steps added). Each cloudrun printed DONE rc=0. Verdicts owed to the manager.
 
 ## STATE AT HANDOFF
-Branch lane/land1205b committed. Last ruling applied: none (rulings file absent/empty at every checkpoint).
-OWED: land1205b-test land1205b-recid land1205b-mech (cloud verdicts).
+Branch lane/land1205b committed. Last ruling applied: R-1.
+OWED: none (box); cloud verdicts owed via monread main (land1205b-test land1205b-recid land1205b-mech).
 Proof (git ls-remote origin 'refs/heads/cloud/main/*/land1205b*'):
 5292bce1893bf29e6254da58c7cbed6195723001 refs/heads/cloud/main/mech/land1205b-mech
 5292bce1893bf29e6254da58c7cbed6195723001 refs/heads/cloud/main/recidentity/land1205b-recid
