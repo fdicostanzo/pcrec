@@ -3284,10 +3284,13 @@ static void dr_push(uint8_t *seen, int *stk, int *top, int s, int m)
 }
 
 /* The reads of view `v`: every atom a byte beside it can carry, plus atom 0
- * (no byte: the subject's edge on the read side). */
+ * (no byte: the subject's edge on the read side), plus [CHECKERS] U2e-2 (d)
+ * the EDGE ACCEPT the walk's termination at subject position 0 records (the
+ * emitter's edge table is a `dist` cell, `1 + edge`). Reverse only: the
+ * forward edge column is 0. */
 static bool dr_reads(const Dfa *d, int v)
 {
-    if (dr_dist_read(d, v, 0)) return true;
+    if (dr_dist_read(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
     for (int c = 0; c < d->ncls; c++)
         if (dr_dist_read(d, v, d->catom[c])) return true;
     return false;

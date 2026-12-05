@@ -7218,6 +7218,24 @@ static void emit_resolve_floors(StrBuf *c, const DfaForm *f)
                     ind, f->resolve_floor, b, b);
 }
 
+/* [CHECKERS] U2e-2 (d) EDGE-EMIT: the walk TERMINATES at its floor; where
+ * that floor is subject position 0, every obligation still pending resolves
+ * as if its checker died (checkers.md 3.4, "The EDGE ACCEPT"), so the arm
+ * records the EDGE cell of the state the probe read (`f->src`: the view on a
+ * viewed form) by the form's own record rule. The cell is `1 + edge` (0 none)
+ * and the edge value includes a certain accept by its definition, so the MIN
+ * (or, on a plain machine, the edge at distance 0) over both records is the
+ * edge's and no probe is rewritten. `ind` is the arm's indent. */
+static void emit_edge_record(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    pcrec_sb_printf(c, "%sif (%s == 0) {\n", ind, f->bound);
+    acc_record(c, f, dfa_fragf(f->cx, "%s    ", ind),
+               dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge[%s]", f->p, f->dir->c.name,
+                         f->src),
+               f->dir->posv);
+    pcrec_sb_printf(c, "%s}\n", ind);
+}
+
 /* [CHECKERS] U2e-2 (b) the PHASE SWITCH, inside a tail's bound arm (the walk
  * is at its floor and has recorded there): at the resolve floor the walk
  * stops; at `search_from` it takes the twin of the POSITION VIEW's state
@@ -7227,7 +7245,9 @@ static void emit_resolve_floors(StrBuf *c, const DfaForm *f)
 static void emit_resolve_switch(StrBuf *c, const DfaForm *f, const char *ind)
 {
     const char *m = f->dir->c.name;
-    pcrec_sb_printf(c, "%sif (%s == %s) break;\n", ind, f->bound, f->resolve_floor);
+    pcrec_sb_printf(c, "%sif (%s == %s) {\n", ind, f->bound, f->resolve_floor);
+    emit_edge_record(c, f, dfa_fragf(f->cx, "%s    ", ind));
+    pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
     if (f->viewsel)
         pcrec_sb_printf(c, "%s%s = %s = %s_%s_twin[%s];\n", ind, f->dir->viewv,
                         f->dir->statev, f->p, m, f->dir->viewv);
@@ -14248,6 +14268,47 @@ static void emit_twin_table(StrBuf *c, const DfaForm *f)
     pcrec_sb_puts(c, "\n    };\n");
 }
 
+/* [CHECKERS] U2e-2 (d) one EDGE cell of state `i`: `1 +` its EDGE ACCEPT
+ * distance (`pcrec_dfa_view_edge`, the plain context: the edge has no next
+ * byte), 0 where it accepts nothing at the edge. */
+static int acc_edge_cell(const Dfa *d, int i)
+{
+    return 1 + pcrec_dfa_view_edge(d, i, UPC_PLAIN);
+}
+
+/* [CHECKERS] U2e-2 (d) the EDGE table `<p>_<m>_is_accepting_at_edge`, the
+ * termination arm's read (`emit_edge_record`): a per-state table in the
+ * accept table's row spacing, element type by `pcrec_tbl_type` over its
+ * cells (the per-state table rule: a distance above 255 widens it). On a
+ * machine whose value kind is not `dist` the record keeps the position
+ * only, so an edge distance above 0 there would be dropped: refused loudly
+ * (`dist_accepts` counts the edge, src/ir/dfa.c, so it cannot arrive). */
+static void emit_edge_table(StrBuf *c, const DfaForm *f)
+{
+    const Dfa *d = f->d;
+    const int rep_n = f->repr->acc_wide ? d->ncls : 1;
+    int span[2] = { 0, 0 };
+    for (int i = 0; i < d->n; i++) {
+        const int v = acc_edge_cell(d, i);
+        if (v > span[1]) span[1] = v;
+    }
+    if (span[1] > 1 && !acc_kind_of(d)->dist)
+        pcrec_ctx_fail(f->cx, 0, "internal error: a reverse machine's EDGE accept "
+                       "carries a distance on a non-distance value kind "
+                       "(src/gen/emit_dfa.c, emit_edge_table)");
+    pcrec_sb_printf(c, "    static const %s %s_%s_is_accepting_at_edge[%d] = {",
+                    pcrec_tbl_type(span, 2), f->p, f->dir->c.name, d->n * rep_n);
+    int k = 0;
+    for (int i = 0; i < d->n; i++) {
+        const int v = acc_edge_cell(d, i);
+        for (int rr = 0; rr < rep_n; rr++, k++) {
+            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            pcrec_sb_printf(c, " %d,", v);
+        }
+    }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
 /* Every table one machine needs, in the order the emitted function meets
  * them: the byte-class map, the transition and accept tables (each omitted
  * where it FOLDED, its comment and state legend going with it), the wide
@@ -14301,7 +14362,10 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
                            f->d);
     }
     if (f->seed->emit_table) f->seed->emit_table(c, f);
-    if (f->resolve_floor) emit_twin_table(c, f);
+    if (f->resolve_floor) {
+        emit_twin_table(c, f);
+        emit_edge_table(c, f);
+    }
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the
          * machine took: `end+eol` needs both, `eol`/`end` one each. The

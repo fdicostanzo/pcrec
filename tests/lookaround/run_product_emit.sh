@@ -99,6 +99,7 @@ FILES='
 tests/lookaround/product_prime.rxt|primed_seed_state
 tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
+tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 '
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='
