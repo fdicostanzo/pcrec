@@ -3729,7 +3729,12 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a
      * checker product's `dist_accepts` (one distance per cell) never meet, so
      * the emitter's `acc_value_kinds[]` first-match never picks between them
-     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too. */
+     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too.
+     * This line is IMPLIED by the cause-level assertion above ("§3.1's
+     * non-combinations, held where the machine is built": `nfa->nchk == 0 ||
+     * !d->tagged`), since `dist_accepts` is written only under `sc.pr`, which
+     * needs a checker; it spells the same fact at the facts' own home, so a
+     * plant deleting it alone stays green (S4121 proves REACH, r172b NOTE-1). */
     DFA_INVARIANT(cx, !(d->tagged && d->facts.dist_accepts),
                   "a machine is both tagged (B3) and dist_accepts (a checker "
                   "product), which are non-combined");

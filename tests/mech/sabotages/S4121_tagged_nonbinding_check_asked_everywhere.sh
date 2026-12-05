@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # S4121 -- [CHECKERS] U2e-2 (c) fix lane u2e2b3cfix (r172 IDENTITY-2, 2026-12-04): the non-combined rule (3.1: a machine is never both `tagged` and `dist_accepts`) is asserted ONCE per machine in src/ir/dfa.c, where both facts are derived. The plant widens the assertion to fire on EVERY tagged machine, the critic's V1: the row proves the assertion is asked of the reverse-only tagged walks `(\s+)$` and `([^/]+)$` (before the fix only forward forms and ENG_ATTEMPT asked, so V1 compiled both rc 0).
+# r172b NOTE-1: the row proves REACH only; the assertion it widens is implied by the cause-level
+# `nfa->nchk == 0 || !d->tagged` (dfa.c's "§3.1's non-combinations"), so deleting it alone stays green.
 # Detector: tests/endmark/run_b3_checks.sh (b3_rows.rxt compiles `(\s+)$` and `([^/]+)$`, tagged reverse walks): each now refuses with the internal error.
 # REACH: both witnesses compile on the unplanted tree to a tagged REVERSE walk (`__builtin_ctz(revend_dist)`), the form no forward-only check asked.
 # Read the current figure from a run:
