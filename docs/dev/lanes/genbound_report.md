@@ -28,5 +28,5 @@ Unplanted, green with legitimate cells under the bound (local, niced, PROCS=2): 
 Also green locally: `make test-codegen test-cli` rc=0 (suites2.log, 0 `*** [test-` lines), `make test-encoding-checks` rc=0, `bash tests/families/run_quoting_diff.sh` rc=0. `bash -n` clean on all 10 files.
 
 ## STATE AT HANDOFF
-Head: the commit holding this report on lane/genbound. Rulings file: empty, no R-n. OWED: queue job 440-genbound-b202612051534434047177.test (make test, niced via perfrun); verdict by queuewatch/monread, not awaited.
+Head: the commit holding this report on lane/genbound. Rulings file: empty, no R-n. OWED: queue job genbound-test (440-genbound-test) (make test, niced via perfrun); verdict by queuewatch/monread, not awaited.
 Open: the per-cell timeout form gives no RUN-FAIL text, only a divergence line (acceptable: still a scored failure).
