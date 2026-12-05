@@ -111,3 +111,4 @@ defect first.
 - manifest_s2_vm_forced.tsv: 7 rows (:28 :41 :61 :93 :116 :141 :170) taken from census_s1.py output (BENCH pointed at empty dirs; only product_resolve rows extracted), plus a dated header line. vm_auto and s3_dfa gained 0 rows.
 - Drill: red before (quoted above); after: `make test-rxtsource` checks failed 0, `make test-startset` all sections checks failed 0, `make test-codegen` rc=0.
 - STATE AT HANDOFF: last ruling applied R-1; owed runs none. Step 5 still needs its own product_edge delta.
+OWED: none
