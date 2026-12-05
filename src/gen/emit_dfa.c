@@ -6265,7 +6265,7 @@ struct DfaForm {
      * RESOLVE form the moving floor variable `<m>_floor`), and on that form
      * the floor it moves to at the phase switch (`resolve_floor`, the
      * `<m>_resolve_floor` local; NULL on every other form) and the UPCOMING
-     * side's byte reach it is derived from (`resolve_before`, -1 unbounded) */
+     * side's byte reach it is derived from (`resolve_before`, never negative) */
     const char    *bound, *resolve_floor;
     int            resolve_before;
     const DfaRepr *repr;
@@ -7208,17 +7208,14 @@ static void acc_emit_probe(StrBuf *c, const DfaForm *f)
 /* [CHECKERS] U2e-2 (b) RESOLVE's two floors, declared before the walk: the
  * moving floor starts at `search_from` (ADMIT) and the floor it moves to at
  * the switch is `search_from` less the UPCOMING side's byte reach, clamped at
- * 0 (the whole side, `0`, where the reach is unbounded). */
+ * 0. The reach is always bounded (`dfa_resolve_before` refuses otherwise). */
 static void emit_resolve_floors(StrBuf *c, const DfaForm *f)
 {
     const char *ind = f->dir->ind;
     const int b = f->resolve_before;
     pcrec_sb_printf(c, "%ssize_t %s = search_from;\n", ind, f->bound);
-    if (b < 0)
-        pcrec_sb_printf(c, "%sconst size_t %s = 0;\n", ind, f->resolve_floor);
-    else
-        pcrec_sb_printf(c, "%sconst size_t %s = search_from > %d ? search_from - %d : 0;\n",
-                        ind, f->resolve_floor, b, b);
+    pcrec_sb_printf(c, "%sconst size_t %s = search_from > %d ? search_from - %d : 0;\n",
+                    ind, f->resolve_floor, b, b);
 }
 
 /* [CHECKERS] U2e-2 (b) the PHASE SWITCH, inside a tail's bound arm (the walk
@@ -14049,7 +14046,14 @@ static int dfa_resolve_before(Ctx *cx, const Dfa *d)
     if (d != &cx->job->rdfa)
         pcrec_ctx_fail(cx, 0, "internal error: a reverse RESOLVE machine outside "
                        "the reverse pass's role (src/gen/emit_dfa.c, dfa_resolve_before)");
-    return pcrec_nfa_side_reach(&cx->job->rnfa, CHK_UPCOMING);
+    const int r = pcrec_nfa_side_reach(&cx->job->rnfa, CHK_UPCOMING);
+    /* the UPCOMING side holds lookbehinds only and pcrec refuses an unbounded
+     * one before any machine exists, so -1 never arrives; an arm for it would
+     * be unreachable text (r173 CHECKS-5), so it is a loud refusal instead */
+    if (r < 0)
+        pcrec_ctx_fail(cx, 0, "internal error: an unbounded UPCOMING reach on a "
+                       "RESOLVE machine (src/gen/emit_dfa.c, dfa_resolve_before)");
+    return r;
 }
 
 /* ONE MACHINE'S WHOLE FORM, built once into `*f`: the six axis selections,

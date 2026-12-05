@@ -51,10 +51,10 @@ BLOCKS = [
  dict(c='A NEGATIVE lookbehind with a chain, asked from above its window only\n(position 0 is (d)\'s EDGE).',
       p='(?<!ab)c+\\d{4}', f=F + ',classes',
       s=[(3, 'abcc1111'), (3, 'xxcc1111'), (4, 'xxccc1111'), (3, 'xabc1111'), (4, 'xabcc1111')]),
- dict(c='A VIEWED walk (the END view): the switch takes the twin of the position\nview\'s state and writes both variables.',
+ dict(c='A VIEWED walk (the END view): the switch takes the twin of the position\nview\'s state and writes both variables. `xab`/`aab`/`abab` from 3/3/4 are\nthe floor>0 cells where S4131 (the switch from the base state) goes red;\n`ab` from 2 is an END-view accept at floor 0 that (b) already answers.',
       p='(?<=ab)c*\\z', f=F + ',assertions',
-      s=[(2, 'abcc'), (2, 'ab'), (3, 'abcc'), (2, 'abcx'), (1, 'abc')]),
- dict(c='THE BY-CLASS TAIL: the reverse accept reads the class of the byte\nbelow (`\\b`), so the switch sits in the tail\'s bound arm, the bound\naccept reads the floor\'s left byte, and the twin steps at once. Negative:\nasked from above its window only.',
+      s=[(2, 'abcc'), (2, 'ab'), (3, 'abcc'), (2, 'abcx'), (1, 'abc'), (3, 'xab'), (3, 'aab'), (4, 'abab')]),
+ dict(c='THE BY-CLASS TAIL: the reverse accept reads the class of the byte\nbelow (`\\b`), so the switch sits in the tail\'s bound arm, the bound\naccept is written to read the floor\'s left byte (NOT witnessed here or\nelsewhere: plants S74 and V2CTX on RESOLVE forms stay green, r173 CHECKS-3;\nthe witness question goes to (d)), and the twin steps at once. Negative:\nasked from above its window only.',
       p='(?<![a-z]{2})\\b\\w+', f=F + ',assertions,classes',
       s=[(3, 'ab1cd'), (3, 'ab cd'), (3, '1b cd'), (4, 'ab1 cd'), (3, 'abcd'), (4, '12abc'), (3, 'a1bcd')]),
 ]

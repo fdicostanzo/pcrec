@@ -147,7 +147,9 @@ ns 3 "xabc1111"
 ms 4 "xabcc1111" 4 9
 
 # A VIEWED walk (the END view): the switch takes the twin of the position
-# view's state and writes both variables.
+# view's state and writes both variables. `xab`/`aab`/`abab` from 3/3/4 are
+# the floor>0 cells where S4131 (the switch from the base state) goes red;
+# `ab` from 2 is an END-view accept at floor 0 that (b) already answers.
 pattern (?<=ab)c*\z
 features lookaround,assertions
 ms 2 "abcc" 2 4
@@ -155,10 +157,15 @@ ms 2 "ab" 2 2
 ns 3 "abcc"
 ns 2 "abcx"
 ms 1 "abc" 2 3
+ms 3 "xab" 3 3
+ms 3 "aab" 3 3
+ms 4 "abab" 4 4
 
 # THE BY-CLASS TAIL: the reverse accept reads the class of the byte
 # below (`\b`), so the switch sits in the tail's bound arm, the bound
-# accept reads the floor's left byte, and the twin steps at once. Negative:
+# accept is written to read the floor's left byte (NOT witnessed here or
+# elsewhere: plants S74 and V2CTX on RESOLVE forms stay green, r173 CHECKS-3;
+# the witness question goes to (d)), and the twin steps at once. Negative:
 # asked from above its window only.
 pattern (?<![a-z]{2})\b\w+
 features lookaround,assertions,classes

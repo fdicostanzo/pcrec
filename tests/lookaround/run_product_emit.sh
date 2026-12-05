@@ -58,6 +58,22 @@
 # the last row, u2e2b2abi's cost spot). The DEADSTART cells above are the
 # other half: the same test still lands where a dead cell is reachable.
 #
+# RESOLVE (r173 CHECKS-2/5/6, lane u2e2b4fix): `flags|subject|startpos|span|
+# reach|pattern` (pattern last: it may hold '|'). Each cell compiles under the
+# levers plus the row's pcrec FLAGS, must carry `rx_reverse_twin[` and the
+# REACH text (a literal, grep -F), and runs `_search` from startpos under
+# ASan+UBSan (plain when the compiler cannot build them), clean and answering
+# libpcre2's span. Three nets the .rxt answers cannot be: (1) the dead-twin
+# stop `if (<m>_is_dead(state)) break;` after the switch: without it the walk
+# steps from the dead sentinel, an out-of-bounds table read whose ANSWER
+# depends on what the static layout puts there; the sanitizer is the net, not
+# luck (plant V1DT); (2) the resolve floor's VALUE, text-pinned
+# (`search_from > 2 ? search_from - 2 : 0`): a floor too LOW, or 0, walks to
+# position 0 on every search, answer-identical and O(start) slow (plant V3RB);
+# (3) the twin table's INDEXED layout (`-fno-premul-table`: every machine over
+# the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
+# cells). The by-class row covers that tail's bound arm.
+#
 # At (f) the second lever goes: drop `--harness=product-emit` from LEVERS and
 # keep the forced engine.
 #
@@ -129,6 +145,16 @@ xbc|0|0,0|x*(?!a|bc)
 ab|0|0,0|x*(?=ab)
 ab|0|0,0|[ab]*(?=ab)
 a123|0|0,1|\w+(?=\d{3})
+'
+RESOLVE='
+|abc|2|2,3|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<=ab)c+
+|xabc|3|3,4|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
+|abcabc|5|5,6|reverse_state = rx_reverse_twin[reverse_state];|(?<=ab)c+
+-fno-premul-table|abc|2|2,3|RX_DFA_TABLE "indexed"|(?<=ab)c+
+-fno-premul-table|aabc|2|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+-fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
+|ab cd|3|3,5|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<![a-z]{2})\b\w+
+|ab1 cd|4|4,6|reverse_resolve_floor = search_from > 2 ? search_from - 2 : 0;|(?<![a-z]{2})\b\w+
 '
 DEADCOST='
 a*(?=b)
@@ -278,6 +304,32 @@ if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
     ok "deadstart: $ndead cells keep K176's test, never take it, answer libpcre2's, sanitizer-clean${SAN:+ under ASan+UBSan}"
 fi
 
+# RESOLVE cells: twin REACH + floor/layout REACH, sanitizer-clean, libpcre2's span
+nres=0 rfails0=$fails
+while IFS='|' read -r rflags subj pos want reach pat; do
+    [ -n "$pat" ] || continue
+    nres=$((nres + 1))
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" $LEVERS $rflags -p rx --features all -o "$WORK/art.c" \
+            --pattern "$pat" 2>"$WORK/err"; then
+        bad "resolve '$pat' $rflags: does not compile: $(head -1 "$WORK/err")"; continue
+    fi
+    grep -q 'rx_reverse_twin\[' "$WORK/art.c" || { bad "resolve '$pat' $rflags: no twin table"; continue; }
+    grep -qF "$reach" "$WORK/art.c" || { bad "resolve '$pat' $rflags: the artifact carries no \`$reach\`"; continue; }
+    if ! "$CC" -O1 -g -std=gnu11 -w $SAN -DART='"art.c"' -I"$WORK" -o "$WORK/sdrv" "$WORK/sdrv.c"; then
+        bad "resolve '$pat': the driver does not build"; continue
+    fi
+    got="$(ASAN_OPTIONS=detect_leaks=0 "$TIMEOUT_BIN" 20 "$WORK/sdrv" "$subj" "$pos" 2>"$WORK/san")"
+    rc=$?
+    if [ "$rc" -ne 0 ] || grep -qE 'runtime error|AddressSanitizer' "$WORK/san"; then
+        bad "resolve '$pat' on \"$subj\" from $pos: rc $rc $(grep -m1 -E 'runtime error|ERROR: AddressSanitizer' "$WORK/san" | cut -c1-120)"
+        continue
+    fi
+    [ "$got" = "$want" ] || bad "resolve '$pat' $rflags on \"$subj\" from $pos: got $got, libpcre2 $want"
+done <<< "$RESOLVE"
+if [ "$nres" -gt 0 ] && [ "$fails" -eq "$rfails0" ]; then
+    ok "resolve: $nres cells reach their twin/floor/layout text, answer libpcre2's${SAN:+, sanitizer-clean under ASan+UBSan}"
+fi
+
 # FINDALL: `_next` lists from offset 0 (empty matches retry through `__retry`)
 cat > "$WORK/fdrv.c" <<'EOF'
 #include <stdio.h>
@@ -327,10 +379,10 @@ if [ "$ncost" -gt 0 ] && [ "$fails" -eq "$cfails0" ]; then
     ok "deadcost: $ncost default artifacts carry no unreachable dead-entry test"
 fi
 
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells)"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists"
+echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]

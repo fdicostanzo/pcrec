@@ -51,7 +51,7 @@
  * any (C, E) and the machine is left exactly as it is. Sabotage row S213 is
  * the criterion loosened to admit it.
  *
- * ================== THE FIVE PRECONDITIONS ==================
+ * ================== THE PRECONDITIONS (1)-(8) ==================
  *
  * Every one DECLINES rather than stretching, and every one is free on a
  * machine that carries no position view and no class context — i.e. on every
@@ -148,15 +148,26 @@
  * the generic path at the position-view select. So:
  *
  *   - the state variable holds a head only where the edge path runs. It is
- *     written in exactly three places — the loop's ENTRY SEED, the STEP, and
- *     the offset-set prefilter's RESEED — and each is answered by a different
- *     thing. The step is guarded by the stop test. The entry seed installs an
- *     arbitrary member of the seed family, and since [OPT-EDGE] STEP 1.1 the
- *     loop's entry dispatch asks the general question about it (`is_stop &&
- *     !is_dead`, the loop's own test) instead of an equality against `s0`, so
- *     a seeded head reaches the edge path. The reseed writes MID-BODY, after
- *     the stop test has been passed, and nothing can see it — so precondition
- *     (8) refuses the head outright, on the machines whose prefilter reseeds;
+ *     written in exactly FIVE places — the loop's ENTRY SEED, the STEP, the
+ *     offset-set prefilter's RESEED, the position-view SELECT, and the
+ *     RESOLVE phase SWITCH (the twin install) — and each is answered by a
+ *     different thing:
+ *       the STEP is guarded by the stop test;
+ *       the ENTRY SEED installs an arbitrary member of the seed family, and
+ *         since [OPT-EDGE] STEP 1.1 the loop's entry dispatch asks the
+ *         general question about it (`is_stop && !is_dead`, the loop's own
+ *         test) instead of an equality against `s0`, so a seeded head
+ *         reaches the edge path;
+ *       the RESEED writes MID-BODY, after the stop test has been passed, and
+ *         nothing can see it — so precondition (8) refuses the head
+ *         outright, on the machines whose prefilter reseeds;
+ *       the view SELECT and the twin SWITCH each write the variable and are
+ *         followed by an ordinary STEP with no stop test between, so a head
+ *         they install is stepped from at once, its killed cell read —
+ *         precondition (6) answers both: a target of either is a VIEW
+ *         target, its chain trimmed to start one link later, or refused
+ *         (`in_degrees` marks twins `viewtgt`, not `seedtgt`: (8) is inert on
+ *         the reverse machines that own twins, r173 TWIN-1/TWIN-2);
  *   - on the edge path the scan edge still runs AFTER everything that can
  *     advance the position (the prefilter, which is replayed there for
  *     exactly this reason) and BEFORE everything that cannot (the view select
@@ -464,6 +475,10 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * after all. `a{0,4}$`'s reverse machine is exactly that: its start
          * state has no transitions at all and reaches the counting chain
          * only through its EOL view.
+         *
+         * The RESOLVE twin switch is the same shape (install the twin, then
+         * step with no stop test between; checkers.md (b)): a twin that heads
+         * a chain is a view target for this rule, and `in_degrees` marks it so.
          *
          * Refusing a head that is any state's view target is exact and
          * costs nothing on a machine with no views, where `f->src` IS the
