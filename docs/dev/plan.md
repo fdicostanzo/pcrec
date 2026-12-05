@@ -91,8 +91,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
-  status (2026-12-05): U2e-2 steps 1-3 ((a) PRIME + K176, (c) accept value) LANDED; steps 4-5 ((b) RESOLVE, (d) EDGE) built and closed (r173/r173b, r174/r174b), lever answers 0 wrong vs libpcre2; step 6 ((f)+(i)+(j)) building; U3 waits on the 6.2 re-count
-  next: land (b)+(d) after make test 415; step 6 code round; land; then U2f, U3; U8 applies P-69/P-70
+  status (2026-12-05): U2e-2 steps 1-5 ((a) PRIME + K176, (c) accept value, (b) RESOLVE, (d) EDGE) LANDED, lever answers 0 wrong vs libpcre2, default byte-identical (abi 113); step 6 ((f)+(i)+(j)) built, r175 fixed, closure r175b CLOSED; U3 waits on the 6.2 re-count
+  next: land step 6 after box jobs 433-434; then U2f, U3 (default-flip prerequisites in the NOTE below); U8 applies P-69/P-70
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
   NOTE (2026-12-05, r175 GENERAL-4): U3 prerequisites (the default flip): r161 rep 10's moved fallback artifact + its instructions:u figure; a size policy (product artifacts x3-x13 the VM's on heavy rows); the island refusal wording (D174); rev-end vs unanchored cost with a `-fno-rev-end` arm; LANDING-DELETE-OR-PROVE and cover-entry settled first; a public deny + its spec section; the carried rows naming the flip. Record: docs/dev/reviews/2026-12-05-r175-u2e2b6.md
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
