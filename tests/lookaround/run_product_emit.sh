@@ -70,8 +70,11 @@
 # steps from the dead sentinel, an out-of-bounds table read whose ANSWER
 # depends on what the static layout puts there; the sanitizer is the net, not
 # luck (plant V1DT); (2) the resolve floor's VALUE, text-pinned
-# (`search_from > 2 ? search_from - 2 : 0`): a floor too LOW, or 0, walks to
-# position 0 on every search, answer-identical and O(start) slow (plant V3RB);
+# (`search_from > 2 ? search_from - 2 : 0`): a SPELLING pin of the one
+# emitted declaration, not a value net. A floor too LOW, or 0, is
+# answer-identical and reads at most ONE byte below the resolve floor (the
+# twin's bounded checker dies within its reach; r173b NETS-1), and plant VF1
+# (the switch moves the floor to 0, declaration untouched) stays green;
 # (3) the twin table's INDEXED layout (`-fno-premul-table`: every machine over
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.

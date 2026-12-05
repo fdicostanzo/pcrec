@@ -20,8 +20,8 @@
 # So the population this sabotage is visible on is narrow and specific —
 # LEADING `\B` at `search_from > 0` — and a suite that did not deliberately carry
 # it would run green. tests/assertions/wordb_basic.rxt carries it as `ms`/`ns`
-# cells; the named one is `\Bfoo` on "xfoo" at search_from 1, which is (1,4) and
-# becomes "no match" under this edit.
+# cells; the named one is `\B\w+\B` on "xfoo foo" at search_from 2, which is
+# (2,3) and becomes "no match" under this edit (r173 CHECKS-4, r173b NETS-2).
 #
 # It is also the failure the wave's own FORWARD fix makes reachable: before
 # mechanism 4's forward half, the forward pass never found the match for the
@@ -43,10 +43,10 @@
 SAB_ID="S74-reverse-termination-blind"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness assertions"
-SAB_HARNESS_TARGET="tests/assertions/wordb_basic.rxt"   # wordb.rxt split 2026-08-21; the named \Bfoo-on-"xfoo"-at-search_from-1 cell lives here
+SAB_HARNESS_TARGET="tests/assertions/wordb_basic.rxt"   # wordb.rxt split 2026-08-21; the named \B\w+\B-on-"xfoo foo"-at-search_from-2 cell lives here
 # NAMED WITNESS CORRECTED (lane u2e2b4fix, r173 CHECKS-4): the default `\Bfoo`
-# artifact on "xfoo" from 1 carries NO reverse walk, so the cell named above
-# never reached the site (the row stayed DETECTED through other cells). The
+# artifact on "xfoo" from 1 (the former named cell) carries NO reverse walk, so
+# it never reached the site (the row stayed DETECTED through other cells). The
 # cell that reaches a reverse walk is `\B\w+\B` on "xfoo foo" from 2 -> (2,3)
 # (tests/assertions/wordb_basic.rxt `ms 2 "xfoo foo" 2 3`; plant: nomatch), and
 # SAB_REACH reads the walk's context-indexed accept off that artifact.
