@@ -131,7 +131,7 @@ int main(void) {
     return !(w == 4 && !memcmp(out, "x<a>", 4));
 }
 EOF
-gcc -std=gnu11 -fsanitize=address,undefined -o "$O/sc_main" "$O/sc_main.c" 2> "$O/sc_main.err" && "$O/sc_main" && ok selfcontained.two.in.one.tu || bad selfcontained.two.in.one.tu "$(head -c 400 "$O/sc_main.err")"
+gcc -std=gnu11 -fsanitize=address,undefined -o "$O/sc_main" "$O/sc_main.c" 2> "$O/sc_main.err" && $T "$O/sc_main" && ok selfcontained.two.in.one.tu || bad selfcontained.two.in.one.tu "$(head -c 400 "$O/sc_main.err")"
 
 # ---- §1¶3 include order and multiplicity; §1¶4 abi #error; §6¶2 and §6¶8 examples (substb2: PCREC_SUBST_PAIRS is retired)
 $T "$P" --features all -p rx -o "$O/rx.c" --pattern '(a)(b)?' 2>/dev/null
@@ -144,7 +144,7 @@ for order in "s1 rx" "rx s1" "s1 s2 rx ra" "s2 s1 s1 rx rx" "ra s2"; do
   id="include.$(echo $order | tr ' ' _)"
   { for h in $order; do echo "#include \"$h.h\""; done; cat "$D/inc_body.c"; } > "$O/$id.c"
   gcc $SAN -DHAVE_RX=$(echo " $order " | grep -q ' rx ' && echo 1 || echo 0) -o "$O/$id" "$O/$id.c" "$O"/rx.o "$O"/ra.o "$O"/s1.o "$O"/s2.o 2> "$O/$id.err" \
-    && "$O/$id" > "$O/$id.out" 2>&1 && ok "$id" || bad "$id" "$(head -c 400 "$O/$id.err") $(cat "$O/$id.out" 2>/dev/null)"
+    && $T "$O/$id" > "$O/$id.out" 2>&1 && ok "$id" || bad "$id" "$(head -c 400 "$O/$id.err") $(cat "$O/$id.out" 2>/dev/null)"
 done
 printf '#define PCREC_RX_ABI_H 83\n#include "s1.h"\nint main(void){return 0;}\n' > "$O/abi_old.c"
 if gcc $SAN -c -o /dev/null "$O/abi_old.c" 2> "$O/abi_old.err"; then bad abi.mismatch.error "compiled"; else grep -q '#error' "$O/abi_old.err" && grep -q 'abi' "$O/abi_old.err" && ok abi.mismatch.error || bad abi.mismatch.error "$(head -c 300 "$O/abi_old.err")"; fi
@@ -192,7 +192,7 @@ EOF
 for pairs in 2 3 1024; do
   id="batchpairs.$pairs"
   { echo "#define PCREC_SUBST_BATCH_PAIRS $pairs"; cat "$O/batch_body.c"; } > "$O/$id.c"
-  gcc $SAN -o "$O/$id" "$O/$id.c" "$O"/rx.o "$O"/s1.o 2> "$O/$id.err" && "$O/$id" > "$O/$id.out" 2>&1 \
+  gcc $SAN -o "$O/$id" "$O/$id.c" "$O"/rx.o "$O"/s1.o 2> "$O/$id.err" && $T "$O/$id" > "$O/$id.out" 2>&1 \
     && ok "$id" || bad "$id" "$(head -c 400 "$O/$id.err") $(cat "$O/$id.out" 2>/dev/null)"
 done
 # §6¶2's per-match recipe (prefix rx, subst dmy), the stream replaced by a buffer
@@ -225,7 +225,7 @@ int main(void) {
     return !(w == 8 && !memcmp(out, "z[a]z[a]", 8));
 }
 EOF
-gcc $SAN -o "$O/doc_example" "$O/doc_example.c" "$O/rx.o" "$O/dmy.o" 2> "$O/doc_example.err" && "$O/doc_example" && ok doc.example.6p2 || bad doc.example.6p2 "$(head -c 400 "$O/doc_example.err")"
+gcc $SAN -o "$O/doc_example" "$O/doc_example.c" "$O/rx.o" "$O/dmy.o" 2> "$O/doc_example.err" && $T "$O/doc_example" && ok doc.example.6p2 || bad doc.example.6p2 "$(head -c 400 "$O/doc_example.err")"
 # §6¶8/§6¶9: the support unit emitted by the CLI, the setup wrapper and the replace-all call, the NOSPACE retry on a FRESH iterator
 $T "$P" --emit-support -o "$O/support.h" 2> "$O/support.err" && ok support.emit || bad support.emit "$(head -c 300 "$O/support.err")"
 cat > "$O/doc_all.c" <<'EOF'
@@ -264,7 +264,7 @@ int main(void) {
     return !ok;
 }
 EOF
-gcc $SAN -o "$O/doc_all" "$O/doc_all.c" "$O/rx.o" "$O/dmy.o" 2> "$O/doc_all.err" && "$O/doc_all" && ok doc.example.6p8 || bad doc.example.6p8 "$(head -c 400 "$O/doc_all.err")"
+gcc $SAN -o "$O/doc_all" "$O/doc_all.c" "$O/rx.o" "$O/dmy.o" 2> "$O/doc_all.err" && $T "$O/doc_all" && ok doc.example.6p8 || bad doc.example.6p8 "$(head -c 400 "$O/doc_all.err")"
 # §10¶2: the support unit is deterministic, to stdout or to a file; it refuses every other argument; PCREC_SUPPORT_STATIC
 $T "$P" --emit-support -o "$O/support2.h" 2>/dev/null; cmp -s "$O/support.h" "$O/support2.h" && ok support.deterministic || bad support.deterministic "two runs differ"
 $T "$P" --emit-support > "$O/support3.h" 2>/dev/null; cmp -s "$O/support.h" "$O/support3.h" && ok support.stdout || bad support.stdout "stdout differs from -o"
@@ -276,7 +276,7 @@ grep -q 'defined(PCREC_SUPPORT_IMPLEMENTATION)' "$O/support.h" && ok support.gua
 printf '#include "rx.h"\n#include "dmy.h"\n#include "support.h"\nint main(void){ unsigned char o[1]; pcrec_subst_piece p = { o, 0 }; return (int)pcrec_subst_flatten(&p, 1, o, 1); }\n' > "$O/nolink.c"
 gcc $SAN -o "$O/nolink" "$O/nolink.c" "$O/rx.o" "$O/dmy.o" 2> "$O/nolink.err" && bad support.needs.impl "linked without the implementation" || { grep -q "pcrec_subst_flatten_v" "$O/nolink.err" && ok support.needs.impl || bad support.needs.impl "$(head -c 300 "$O/nolink.err")"; }
 printf '#define PCREC_SUPPORT_STATIC\n#include "support.h"\n#include "rx.h"\n#include "dmy.h"\nint main(void){ unsigned char o[4]; pcrec_subst_piece p = { (const unsigned char *)"ab", 2 }; return !(pcrec_subst_flatten(&p, 1, o, 4) == 2 && !memcmp(o, "ab", 2)); }\n' > "$O/static.c"
-gcc $SAN -o "$O/static" "$O/static.c" "$O/rx.o" "$O/dmy.o" 2> "$O/static.err" && "$O/static" && ok support.static || bad support.static "$(head -c 400 "$O/static.err")"
+gcc $SAN -o "$O/static" "$O/static.c" "$O/rx.o" "$O/dmy.o" 2> "$O/static.err" && $T "$O/static" && ok support.static || bad support.static "$(head -c 400 "$O/static.err")"
 # §1¶1's sample declarations: the element signature in the .h matches the typedef
 printf '#include "dmy.h"\npcrec_subst_fn *f = dmy_render;\nint main(void){return f == 0;}\n' > "$O/sig.c"
 gcc $SAN -Werror -o "$O/sig" "$O/sig.c" "$O/dmy.o" 2> "$O/sig.err" && ok element.signature || bad element.signature "$(head -c 300 "$O/sig.err")"
@@ -300,6 +300,6 @@ mkdir -p "$O/same"
 $T "$P" --features all -p pair -o "$O/same/pair.c" --pattern '(a)' 2>/dev/null
 $T "$P" -p pair -o "$O/same/pair_sub.c" --subst '[$1]' 2>/dev/null
 printf '#include "pair.h"\n#include "pair_sub.h"\nint main(void){ int bad;\n return pcrec_subst_check(&pair_subst_info, 0, &pair_info, 0, &bad); }\n' > "$O/same/main.c"
-gcc $SAN -I "$O/same" -o "$O/same/main" "$O/same/main.c" "$O/same/pair.c" "$O/same/pair_sub.c" 2> "$O/same/err" && "$O/same/main" \
+gcc $SAN -I "$O/same" -o "$O/same/main" "$O/same/main.c" "$O/same/pair.c" "$O/same/pair_sub.c" 2> "$O/same/err" && $T "$O/same/main" \
   && ok include.same.prefix.rx.and.subst || bad include.same.prefix.rx.and.subst "$(grep -m1 error "$O/same/err") (both headers guard on $(sed -n 2p "$O/same/pair.h" | cut -d' ' -f2))"
 echo "TOTAL pass=$np fail=$nf"

@@ -431,8 +431,8 @@ if [ "$bud_ok" = "1" ]; then
     seen_div=0; wrong_way=0
     while IFS= read -r subj; do
         [ -n "$subj" ] || continue
-        a="$("$WORKDIR/bud_on/t"  "$subj")"
-        b="$("$WORKDIR/bud_off/t" "$subj")"
+        a="$(gen_cell "$WORKDIR/bud_on/t"  "$subj")"
+        b="$(gen_cell "$WORKDIR/bud_off/t" "$subj")"
         if [ "$a" = "$b" ]; then continue; fi
         seen_div=$((seen_div + 1))
         # -2 is PCREC_ERR_STEPS. The island must be the arm that ANSWERS.

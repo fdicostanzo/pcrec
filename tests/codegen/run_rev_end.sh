@@ -229,7 +229,7 @@ fi
 # toolchain has no sanitizer.
 printf 'int main(void){return 0;}\n' > "$WORKDIR/sanprobe.c"
 if ! ${CC:-gcc} -fsanitize=address,undefined -o "$WORKDIR/sanprobe" "$WORKDIR/sanprobe.c" 2>/dev/null ||
-   ! "$WORKDIR/sanprobe"; then
+   ! "$TIMEOUT_BIN" 60 "$WORKDIR/sanprobe"; then
     echo "SKIP: [dead-seed] no -fsanitize=address,undefined on ${CC:-gcc}: §4 measured nothing"
 else
     san_cells=0

@@ -207,14 +207,14 @@ for pat in "${PATTERNS[@]}"; do
             esac
             printf '%s\t%s\t%s\t%s\n' "$pat" "$(basename "$f")" "$sp" "$want" \
                 >> "$WORKDIR/oracle.tsv"
-            got="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/t" "$f" "$sp" 2>/dev/null)"
+            got="$(gen_cell "$d/t" "$f" "$sp" 2>/dev/null)"
             ncells=$((ncells + 1))
             if [ "$got" != "$want" ]; then
                 ndiff=$((ndiff + 1))
                 printf 'DFA %s [%s] startpos %s: pcrec %s / libpcre2 %s\n' \
                     "$pat" "$(basename "$f")" "$sp" "$got" "$want" >> "$WORKDIR/diffs.txt"
             fi
-            gotv="$("$TIMEOUT_BIN" "$(gen_run_secs)" "$dv/t" "$f" "$sp" 2>/dev/null)"
+            gotv="$(gen_cell "$dv/t" "$f" "$sp" 2>/dev/null)"
             nvm=$((nvm + 1))
             if [ "$gotv" != "$want" ]; then
                 ndiff=$((ndiff + 1))

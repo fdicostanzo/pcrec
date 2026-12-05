@@ -486,7 +486,7 @@ while IFS=$'\t' read -r key ng pat; do
         2>"$d/cc.log" || { bad "§6 '$pat': find-all driver did not compile"; continue; }
     : > "$d/got"
     for s in "$WORKDIR"/subjects/*; do
-        printf '%s\t%s\n' "$(basename "$s")" "$("$TIMEOUT_BIN" "$(gen_run_secs)" "$d/drv" "$s")" >> "$d/got"
+        printf '%s\t%s\n' "$(basename "$s")" "$(gen_cell "$d/drv" "$s")" >> "$d/got"
     done
     awk -F'\t' -v k="$key" '$1 == k { print $2 "\t" $3 }' "$WORKDIR/fa.want" \
         > "$d/want"
@@ -621,7 +621,7 @@ PY
     fi
     $CC $GENCFLAGS -I"$d" -o "$d/drv" "$SCRIPT_DIR/bref_batch.c" "$d/gen.c" \
         2>/dev/null || { bad "§8 '$key': did not compile"; span_bad=$((span_bad+1)); continue; }
-    got=$(printf '%s\t0\n' "$d/subj" | "$TIMEOUT_BIN" "$(gen_run_secs)" "$d/drv")
+    got=$(printf '%s\t0\n' "$d/subj" | gen_cell "$d/drv")
     want=$(printf '%s' "$res" | awk '{print $1}')
     wantline="match ${want%%,*} ${want##*,}"
     case "$got" in
@@ -659,7 +659,7 @@ elif ! $CC $GENCFLAGS -I"$FOLD" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         -o "$FOLD/chk" "$SCRIPT_DIR/fold_agreement_check.c" "$LIBA" 2>"$FOLD/cc.log"; then
     bad "§9: the fold-agreement check did not compile: $(head -5 "$FOLD/cc.log" | tr '\n' ' ')"
 else
-    if foldout=$("$FOLD/chk" 2>&1); then
+    if foldout=$(gen_run "backref fold chk" "$FOLD/chk" 2>&1); then
         ok "§9 fold agreement: $foldout"
     else
         bad "§9 FOLD AGREEMENT: $(printf '%s' "$foldout" | head -5 | tr '\n' ' ')"
@@ -687,7 +687,7 @@ elif ! $CC $GENCFLAGS -I"$FOLDU" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         "$LIBA" 2>"$FOLDU/cc.log"; then
     bad "§9b: the utf8 fold-agreement check did not compile: $(head -5 "$FOLDU/cc.log" | tr '\n' ' ')"
 else
-    if folduout=$("$FOLDU/chk" 2>&1); then
+    if folduout=$(gen_run "backref fold chk (utf8)" "$FOLDU/chk" 2>&1); then
         ok "§9b fold agreement (utf8): $folduout"
     else
         bad "§9b FOLD AGREEMENT (utf8): $(printf '%s' "$folduout" | head -5 | tr '\n' ' ')"
@@ -710,7 +710,7 @@ elif ! $CC $GENCFLAGS -I"$FOLDL" -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" \
         "$LIBA" 2>"$FOLDL/cc.log"; then
     bad "§9c: the --ucp fold-agreement check did not compile: $(head -5 "$FOLDL/cc.log" | tr '\n' ' ')"
 else
-    if foldlout=$("$FOLDL/chk" 2>&1); then
+    if foldlout=$(gen_run "backref fold chk (latin1)" "$FOLDL/chk" 2>&1); then
         ok "§9c fold agreement (--ucp): $foldlout"
     else
         bad "§9c FOLD AGREEMENT (--ucp): $(printf '%s' "$foldlout" | head -5 | tr '\n' ' ')"

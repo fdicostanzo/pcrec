@@ -554,7 +554,7 @@ C
 if $CC $GENCFLAGS -I"$K" -o "$K/nu" "$K/nu_drv.c" 2> "$K/cc.log" && "$TIMEOUT_BIN" 10 "$K/nu"; then
     ok "an empty group on a NULL subject reads as set in the span helpers, as on \"\""
 else
-    bad "an empty group on a NULL subject: $("$K/nu" 2>&1; head -3 "$K/cc.log" | sed -E 's/: (fatal )?error: /: [cc \1error] /g')"
+    bad "an empty group on a NULL subject: $("$TIMEOUT_BIN" 10 "$K/nu" 2>&1; head -3 "$K/cc.log" | sed -E 's/: (fatal )?error: /: [cc \1error] /g')"
 fi
 trap_row() {   # trap_row WHAT PATTERN SUBJECT [other-signal]
     rm -f "$K/tr.c" "$K/tr"

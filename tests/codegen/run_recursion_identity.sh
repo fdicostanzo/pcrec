@@ -2423,8 +2423,8 @@ CEOF
             [ -n "$subj" ] || continue
             cells=$((cells + 1))
             local ra rb
-            ra="$("$d/ta" "$subj")"
-            rb="$("$d/tb" "$subj")"
+            ra="$(gen_cell "$d/ta" "$subj")"
+            rb="$(gen_cell "$d/tb" "$subj")"
             if [ "$ra" != "$rb" ]; then
                 bad "[elision] '$pat' on '$subj': this build (DFA) says '$ra', the pre-module reference (VM) says '$rb' — the elision changed an ANSWER, which it must never do"
                 bads=$((bads + 1))

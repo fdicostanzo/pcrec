@@ -87,7 +87,8 @@ if ! gen_cc "fold_pairs_dump build" "$CC" $GENCFLAGS -I"$ROOT_DIR/src" -I"$ROOT_
     exit 1
 fi
 DUMP_OUT="$WORKDIR/dump.tsv"
-"$WORKDIR/dump" > "$DUMP_OUT" 2>"$WORKDIR/dump.err"
+"$TIMEOUT_BIN" "$(gen_run_secs)" "$WORKDIR/dump" > "$DUMP_OUT" 2>"$WORKDIR/dump.err"
+if [ "$?" -eq 124 ]; then echo "FAIL: clsfold: TIMED OUT dumping the fold pairs" >&2; exit 1; fi
 cat "$WORKDIR/dump.err" >&2
 
 n_fold=$(grep -c '^F ' "$DUMP_OUT")

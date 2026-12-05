@@ -515,8 +515,10 @@ while IFS=$'\t' read -r cls pat; do
     d="$WORKDIR/d$ndd"; ndd=$((ndd + 1))
     gen "$d/on"  "$pat"                        || continue
     gen "$d/off" "$pat" -fno-atomic-discharge   || continue
-    "$d/on/t"  < "$WORKDIR/cells" > "$d/a" 2>/dev/null
-    "$d/off/t" < "$WORKDIR/cells" > "$d/b" 2>/dev/null
+    gen_run "atomic discharge on '$pat'"  "$d/on/t"  < "$WORKDIR/cells" > "$d/a" 2>/dev/null \
+        || { bad "§3 discharge: '$pat': the discharge-on driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic discharge off '$pat'" "$d/off/t" < "$WORKDIR/cells" > "$d/b" 2>/dev/null \
+        || { bad "§3 discharge: '$pat': the discharge-off driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/a")" -ne "$NCELL" ] || [ "$(wc -l < "$d/b")" -ne "$NCELL" ]; then
         bad "§3 discharge: '$pat' produced a short answer column ($(wc -l < "$d/a") / $(wc -l < "$d/b") for $NCELL cells)"
     else
