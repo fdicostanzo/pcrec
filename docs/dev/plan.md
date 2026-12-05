@@ -1168,6 +1168,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [CHAIN-VALUE-DEL] STATE:not-started — delete the scan-edge chain's dead value store (`accv = v` on re-probed arms)
+  filed: 2026-12-05 manager (r173 ruling 3, STRUCTURE-1)
+  status (2026-12-05): the store is KEPT and its value half UNWITNESSED (checkers.md (c) census row); it is dead on every form found, including the DEFAULT `tagged` site `(\s+)$` (`revend_dist = 3u;`, plant VC1), so deleting it moves default B3 bytes
+  trigger: the next default abi event of the [CHECKERS] series (it rides that bump and its identity-gate re-pin; no abi bump is forced for a dead store)
+  refs: docs/design/checkers.md (c) census, the scan-edge chain row; docs/dev/reviews/2026-12-05-r173-u2e2b4.md STRUCTURE-1
+
 - [LOOK-MERGE] STATE:not-started — fold fixed-length lookarounds into the pattern: overlays merge, consumed text + start/end marks
   filed: 2026-12-04 owner, ruling lookbehind-merge: "I want this because I predicate is based on layering patterns on top of each other ... For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
   status (2026-12-04): unscheduled, nothing designed; owner example run against libpcre2: `c(?<=abc)y(?<=xabcy)` and `(?<=xab)cy` agree on 7 subjects

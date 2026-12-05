@@ -8810,9 +8810,9 @@ bool pcrec_nfa_has_bot(const Nfa *nfa);
  * one side of a product build: the widest `side` checker's
  * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
  * encoding's lowering), -1 when one is unbounded, 0 with none. The ONE fold
- * per side: the priming walk's `before` (CHK_CONSUMED), the reverse lower
- * bound (CHK_UPCOMING; product_check's simulator today, the emitter's at
- * (b)). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
+ * per side: the priming walk's `before` (CHK_CONSUMED); CHK_UPCOMING has
+ * no src reader since the resolve floor was deleted (lane u2e2b5, r173b
+ * NETS-1; product_check's R4 agreement check reads it). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
 int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second

@@ -12,7 +12,9 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit 
 SAB_REACH_EXPECT='REACH-ATTEMPT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            if (avk->dist)
-                pcrec_sb_printf(c, "            { unsigned accept_cell'
-SAB_AFTER='            if (0)   /* SABOTAGE S4090 */
-                pcrec_sb_printf(c, "            { unsigned accept_cell'
+SAB_BEFORE='    { "dist",   avk_dist,   avk_cell_dist,   avk_type_cells, avk_rec_dist,
+      avk_scan_open_dist, avk_scan_close_dist, NULL, NULL,
+      avk_att_record_dist, avk_att_wide_dist,'
+SAB_AFTER='    { "dist",   avk_dist,   avk_cell_dist,   avk_type_cells, avk_rec_dist,
+      avk_scan_open_dist, avk_scan_close_dist, NULL, NULL,
+      avk_att_record_dist, avk_att_wide_bit,   /* SABOTAGE S4090 */'

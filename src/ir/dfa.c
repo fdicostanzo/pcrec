@@ -3284,10 +3284,13 @@ static void dr_push(uint8_t *seen, int *stk, int *top, int s, int m)
 }
 
 /* The reads of view `v`: every atom a byte beside it can carry, plus atom 0
- * (no byte: the subject's edge on the read side). */
+ * (no byte: the subject's edge on the read side), plus [CHECKERS] U2e-2 (d)
+ * the EDGE ACCEPT the walk's termination at subject position 0 records (the
+ * emitter's edge table is a `dist` cell, `1 + edge`). Reverse only: the
+ * forward edge column is 0. */
 static bool dr_reads(const Dfa *d, int v)
 {
-    if (dr_dist_read(d, v, 0)) return true;
+    if (dr_dist_read(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
     for (int c = 0; c < d->ncls; c++)
         if (dr_dist_read(d, v, d->catom[c])) return true;
     return false;
@@ -3729,7 +3732,12 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a
      * checker product's `dist_accepts` (one distance per cell) never meet, so
      * the emitter's `acc_value_kinds[]` first-match never picks between them
-     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too. */
+     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too.
+     * This line is IMPLIED by the cause-level assertion above ("§3.1's
+     * non-combinations, held where the machine is built": `nfa->nchk == 0 ||
+     * !d->tagged`), since `dist_accepts` is written only under `sc.pr`, which
+     * needs a checker; it spells the same fact at the facts' own home, so a
+     * plant deleting it alone stays green (S4121 proves REACH, r172b NOTE-1). */
     DFA_INVARIANT(cx, !(d->tagged && d->facts.dist_accepts),
                   "a machine is both tagged (B3) and dist_accepts (a checker "
                   "product), which are non-combined");

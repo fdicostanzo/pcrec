@@ -12,8 +12,8 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit 
 SAB_REACH_EXPECT='REACH-LMVERIFY'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='static void emit_accv_decode(StrBuf *c, const DfaForm *f)
+SAB_BEFORE='static void avk_scan_close_dist(StrBuf *c, const DfaForm *f)
 {'
-SAB_AFTER='static void emit_accv_decode(StrBuf *c, const DfaForm *f)
+SAB_AFTER='static void avk_scan_close_dist(StrBuf *c, const DfaForm *f)
 {
     if (f->dir == &dfa_dir_lmverify) return;   /* SABOTAGE S4086 */'

@@ -1,0 +1,223 @@
+# tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
+# (docs/design/checkers.md, "U2e-2: the emitter", item (d) and gate item 3a):
+# the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
+# a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
+# `end-minus-width` and never reads the edge: green by construction, r167
+# C1). Nine of the ten blocks are asked where the reverse walk TERMINATES at
+# subject position 0 with a NEGATIVE lookbehind still pending: there the
+# obligation resolves as if its checker died (the EDGE ACCEPT, checkers.md
+# 3.4), and the termination arm records the state's edge cell
+# (`<p>_reverse_is_accepting_at_edge`). The other TWO (`[ab]+(?<=ab)$` and
+# `[ab]+(?<!ab)$`, the match-end blocks) need nothing of (d): they are 0 diff
+# with the edge record deleted (r174 CHECKS-5), product-route controls whose
+# obligation the match's own bytes read.
+# Without (d) the walk records only the plain accept at 0 and answers a later
+# start or nomatch (`(?<!ab)c+` on `cc`: `1 2`, libpcre2 `0 2`).
+#
+# Blocks: the scalar tail from 0 (ADMIT at the edge) and from inside the
+# window (the RESOLVE twin walks down to 0), the END/EOL views, a chain
+# (`\d{4}`), the by-class tail, and an EDGE distance above 255 (the edge
+# table's element type widens: a `u8` cell answers a wrong start). Run two
+# ways: by test-corpus like every file here (a default compile, the VM
+# answers), and by tests/lookaround/run_product_emit.sh under
+# `--harness=product --harness=product-emit --engine=dfa`, which reads each
+# block's artifact for the edge table (REACH).
+#
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe; `mg` counts by the same probe, one search at a time).
+
+# THE PREMISE WITNESS (r172 ruling 1): `cc` from 0 is `0 2` (without (d)
+# `1 2`), `c` -> `0 1`, `bc` -> `1 2` (the pending negative obligation
+# dies at the start). From 1 on `bcc`/`xcc` the RESOLVE twin walks to 0.
+pattern (?<!ab)c+
+features lookaround
+m "cc" 0 2
+ms 1 "cc" 1 2
+ns 2 "cc"
+m "c" 0 1
+ns 1 "c"
+m "bc" 1 2
+ms 1 "bc" 1 2
+ns 2 "bc"
+m "bcc" 1 3
+ms 1 "bcc" 1 3
+ms 2 "bcc" 2 3
+ns 3 "bcc"
+m "abcc" 3 4
+ms 1 "abcc" 3 4
+ms 2 "abcc" 3 4
+ms 3 "abcc" 3 4
+ns 4 "abcc"
+ms 1 "xcc" 1 3
+ms 2 "xbcc" 2 4
+mg "cc" 1
+mg "bcabcc" 2
+mg "cbc" 2
+
+# r172 ruling 1's witness (an EOL/END-viewed walk): `c` from 0 is `0 1`.
+pattern (?<!b\n)c*$
+features lookaround,assertions
+m "c" 0 1
+ms 1 "c" 1 1
+m "cc" 0 2
+ms 1 "cc" 1 2
+ms 2 "cc" 2 2
+m "\x0ac" 1 2
+ms 1 "\x0ac" 1 2
+ms 2 "\x0ac" 2 2
+m "b\x0ac" 3 3
+ms 1 "b\x0ac" 3 3
+ms 2 "b\x0ac" 3 3
+ms 3 "b\x0ac" 3 3
+m "b\x0a" 1 1
+ms 1 "b\x0a" 1 1
+ns 2 "b\x0a"
+m "" 0 0
+m "\x0a" 0 0
+m "cc\x0a" 0 2
+m "b\x0acc\x0a" 3 4
+
+# r172 ruling 1's witness on a CHAIN-bearing walk: `cc1111` from 0 is `0 6`.
+pattern (?<!ab)c+\d{4}
+features lookaround,classes
+m "cc1111" 0 6
+ms 1 "cc1111" 1 6
+ns 2 "cc1111"
+ns 3 "cc1111"
+ns 4 "cc1111"
+ns 5 "cc1111"
+ns 6 "cc1111"
+m "bcc1111" 1 7
+ms 1 "bcc1111" 1 7
+ms 2 "bcc1111" 2 7
+ns 3 "bcc1111"
+ns 4 "bcc1111"
+ns 5 "bcc1111"
+ns 6 "bcc1111"
+ns 7 "bcc1111"
+m "abcc1111" 3 8
+ms 1 "xcc1111" 1 7
+
+# A NEGATIVE lookbehind at the END view (the SIMULATE-2 class): the
+# switch reads the view's twin and the edge reads the view's cell.
+pattern (?<!ab)c*\z
+features lookaround,assertions
+m "c" 0 1
+ms 1 "c" 1 1
+m "bc" 1 2
+ms 1 "bc" 1 2
+ms 2 "bc" 2 2
+m "b" 1 1
+ms 1 "b" 1 1
+n "ab"
+ns 1 "ab"
+ns 2 "ab"
+m "" 0 0
+m "abc" 3 3
+
+# THE BY-CLASS TAIL at position 0: the bound accept's scalar arm, then
+# the edge cell.
+pattern (?<![a-z]{2})\b\w+
+features lookaround,assertions,classes
+m "a1" 0 2
+ns 1 "a1"
+ns 2 "a1"
+m "ab" 0 2
+ns 1 "ab"
+ns 2 "ab"
+m "1b cd" 0 2
+ms 1 "1b cd" 3 5
+ms 2 "1b cd" 3 5
+ms 3 "1b cd" 3 5
+ns 4 "1b cd"
+ns 5 "1b cd"
+m "b c" 0 1
+ms 1 "b c" 2 3
+ms 2 "b c" 2 3
+ns 3 "b c"
+
+# THE BY-CLASS TAIL reached from INSIDE the window (r174 CHECKS-5): the
+# `\b` host above can never start at 1 (the checker alive there kills the
+# start), so its RESOLVE-to-edge leg is unreachable; `\B` can: `ab` and `a1`
+# from 1 are `1 2`, the twin walking down to the edge at 0.
+pattern (?<![a-z]{2})\B\w+
+features lookaround,assertions,classes
+m "ab" 1 2
+ms 1 "ab" 1 2
+ns 2 "ab"
+m "a1" 1 2
+ms 1 "a1" 1 2
+ns 2 "a1"
+m "xab" 1 3
+ms 1 "xab" 1 3
+ns 2 "xab"
+ns 3 "xab"
+
+# A lookbehind at the MATCH END on a reverse-pass host (6.3's `ab(?<=ab)$`
+# is a fixed-width `end-minus-width` host): the obligation is read by the
+# match's own bytes. NOT the second EDGE plant's witness (S4193 stays green
+# here); that plant reds on product_resolve.rxt's empty END-view matches,
+# `(?<=ab)c*\z` on `ab` from 2.
+pattern [ab]+(?<=ab)$
+features lookaround,assertions
+m "ab" 0 2
+ms 1 "ab" 1 2
+ns 2 "ab"
+m "bab" 0 3
+ms 1 "bab" 1 3
+ms 2 "bab" 2 3
+ns 3 "bab"
+n "ba"
+ns 1 "ba"
+ns 2 "ba"
+m "aab\x0a" 0 3
+n "abb"
+
+# Its negative sibling: `ab` is nomatch, `ba` from 0 is `0 2`.
+pattern [ab]+(?<!ab)$
+features lookaround,assertions
+n "ab"
+ns 1 "ab"
+ns 2 "ab"
+m "ba" 0 2
+ms 1 "ba" 1 2
+ns 2 "ba"
+m "bb" 0 2
+ms 1 "bb" 1 2
+ns 2 "bb"
+n "aab"
+n "abab\x0a"
+
+# AN EDGE-ONLY DISTANCE: two bytes below any start kill the negative
+# lookbehind, so its only nonzero-distance accept is the EDGE one (`xc` -> `1 2`);
+# `dist_accepts` must count the edge (dfa.c `dr_reads`) or the machine takes
+# the plain value kind and the edge table refuses (plant S4194).
+pattern (?<![\s\S]{2})c+
+features lookaround,classes
+m "xc" 1 2
+ms 1 "xc" 1 2
+ns 2 "xc"
+m "xcc" 1 3
+ms 1 "xcc" 1 3
+ns 2 "xcc"
+ns 3 "xcc"
+m "c" 0 1
+ns 1 "c"
+m "cc" 0 2
+ms 1 "cc" 1 2
+ns 2 "cc"
+n "xxc"
+n "xxcc"
+
+# AN EDGE DISTANCE ABOVE 255 (gate item 7's u8 EDGE plant, re-derived
+# per r173 ANSWERS-1): x^299 c from 0 is `299 300`, the walk reading
+# 299 x with `(?<!x{300})` pending to position 0 (edge 299: a `u8` cell
+# holds 1 + 299 = 300 as 44 and answers `43 300`).
+pattern (?<!x{300})c+
+features lookaround
+m "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc" 299 300
+m "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxcc" 299 301
+n "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc"
+m "yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc" 300 301
+ms 5 "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxc" 299 300
+

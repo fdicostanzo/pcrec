@@ -202,7 +202,9 @@ fi
 # lookbehind cases (r168 B1), 43 PASS and 9 NOTE (three always-reject
 # match-here/retry/marked lines each on the three cases with one positive).
 # r170 CHECKSNEW-7 (u2e2b1fix): +1, the named "extra subjects" line: 792.
-PRODUCT_CHECK_PASS=792
+# r174 GENERAL-1 (u2e2b5fix): +13, the edge-only distance case `(?<![\s\S]{2})c+`: 805 (the
+# simulator's reverse walk no longer models the deleted floor, GENERAL-2: no count moved).
+PRODUCT_CHECK_PASS=805
 PRODUCT_CHECK_NOTE=80
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
@@ -217,7 +219,8 @@ PRODUCT_CHECK_NOTE=80
 # collide pass runs no CK_UTF8 case).
 # U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
 # r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
-PRODUCT_CHECK_COLLIDE_PASS=771
+# r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
+PRODUCT_CHECK_COLLIDE_PASS=784
 PRODUCT_CHECK_COLLIDE_NOTE=80
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
