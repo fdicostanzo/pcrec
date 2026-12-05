@@ -174,7 +174,11 @@ run_arm() {
             sp=$((sp + 1))
         done
     done
-    "$d/t" < "$WORKDIR/cells" > "$out" || return 1
+    # D45: a generated matcher runs under gen_run's wall/CPU/memory bound. A quantified lookaround whose empty-iteration
+    # guard is lost (sabotage S127) loops with no step budget in this driver, and an unbounded run read as "still running"
+    # for 3 h in cloud shard 58 (run 47534748940). A bound that fires is a FAILURE naming the pattern (return 1 -> bad).
+    gen_run "lookaround run_arm '$pat'" "$d/t" < "$WORKDIR/cells" > "$out" || {
+        echo "RUN-FAIL(rc=$?)"; return 1; }
     echo $((ncaps - 1))
 }
 
