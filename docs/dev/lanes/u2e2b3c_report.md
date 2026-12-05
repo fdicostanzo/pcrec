@@ -195,7 +195,9 @@ Owner directions: no new goto or setjmp path was added.
 ## STATE AT HANDOFF
 
 - Branch lane/u2e2b3c: 7040fc259 (the (a) PRIME pooling fix, R-1) then d268b8db9 ((c)), then this report's commit.
-- Rulings: last R-1, honoured (Built item 7).
+- Rulings: last R-2. R-1 is honoured (Built item 7). R-2: lane/srfix was merged ALONE, cleanly (the start_readers.tsv row for
+  `dfa_seeded_entry_can_be_dead`, plus its report). After the merge, start_readers_check.py PASS (47 functions) and make
+  strict is clean. The queued jobs run on the tree as it stands when they start.
 - Owed, queued (niced; `bash -n` and `--dry-run` passed; scripts in scratch jobs/):
   - `360-u2e2b3c-test`: make test.
   - `361-u2e2b3c-mech`: S4085-S4093, S4001, S881, S887, S4063, S4080, S4081, S4030-S4032, S4064; then REACH_ONLY on the
@@ -207,7 +209,5 @@ Owner directions: no new goto or setjmp path was added.
   - the full corpus identity (the crafted set only was run locally).
 - (b) and (d) inherit the cells declared in Built, under "Declared NOT (c)'s": the lookbehind starts above 0, and the
   `(?<!ab)c+` edge cells.
-- Lane srfix (the start-readers census on lane/land1204b, K176's function) has not been merged in. The manager is to say
-  when.
 - Scratch: `/var/tmp/pcrec-pcrec/scratch/u2e2b3c/` (base/, kit/, pop_*/, plants/, logs/, jobs/, build trees under the
   worktree's build-asan/ and build-ubsan/, both gitignored).
