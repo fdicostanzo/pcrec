@@ -1,90 +1,37 @@
-# recidfix — fixing the identity gate's empty population
+# recidfix (2026-12-04) — triage of cloud recidentity run 47463760433: STOPPED at the third-patch rule
 
-THE RED (as briefed): after the [VAR] MVP merge (809aab12),
-`make test-recursion-identity` read 2 passed / 12 failed, every FAIL the
-same shape — "compiled 0 of  call-bearing patterns", "only 0 patterns
-compared identical (floor 700) — the sweep is not populated".
+## Premise test
+Run 47463760433 (sha f183e9023, name land1204-recid) VERDICT RED, shard 1/1 rc=2. The only FAIL lines, on each of the
+four axes (default, vm, noprefilter, nocaptures):
+`(A) the base 8f1cdbe10 REFUSED 10 pattern(s) this build accepts, so the region comparison did not cover them (the base is post-module: a refusal is a grammar the base predates, and the pin has to move past it)`
+then `make: *** [Makefile:1312: test-recursion-identity] Error 2`. No (B) FAIL, no "(A) N call-free patterns emit a DIFFERENT
+PROGRAM REGION" FAIL: the FILEPIN re-pin (e716b870a) is right and the step-1 stack moved no call-free program region.
 
-## Cause, confirmed
+## Diagnosis
+A stale ABASEPIN, not a mover. 8f1cdbe10 is vlbbuild's lane self-pin (2026-12-01) and predates vlbfix2 ef797d927
+(zero-count-accept: a {0} section is width 0 inside a lookbehind), which flips 10 call-free corpus patterns from refused to
+compiled (the same 10 the suitefix FILEPIN comment names). run_recursion_identity.sh:2013 hard-fails a base refusal. The
+landing left ABASEPIN alone on the premise "(A) 0 differing"; that premise held for differing, not for base-refused.
+Candidate right value: 354daf172 (on main; contains ef797d927 and L2 4084ac6ef, L2's program region unchanged per the
+suitefix note). NOT verified by a run.
 
-`tests/codegen/run_recursion_identity.sh`'s corpus lister reads every
-`tests/**/*.rxt` pattern line via plain `open(src)`. Module `vars`' own
-corpus deliberately carries a raw non-UTF-8 byte in a pattern line
-(`^${v:-\xff}$`), which `open()` cannot decode — one `UnicodeDecodeError`
-killed the classifier before it wrote a single pattern to either output
-file, so every downstream count read zero. Exactly the defect class
-`vartriage_report.md` already fixed in three `[M6.2]` identity scripts
-(`run_endvar_identity.sh` etc.); this script reads the corpus the same
-way and was not among those three, so the manager's guessed FOURTH READER
-was right.
+## Defect class
+Pin-follows-the-wrong-event. (A) needs a ruled MAIN commit that accepts everything the subject accepts; the pin was moved to a
+lane self-pin and left, so any later grammar-widening commit makes it stale (ABASEPIN: b2d73b6b1 -> 60e2078b8 -> 8f1cdbe10,
+both moves 2026-12-01, each a lane's own last commit; a re-pin now is the third in 14 days). Rule broken: the gate's own header
+(:35-39, :1268-1272) says ABASEPIN is a ruled MAIN commit moved when a landing moves a program region; the landing/self-pin
+workflow only audits FILEPIN. Sibling count: 10 FILEPIN edits in 14 days (git log -G'^FILEPIN='); 2 ABASEPIN edits.
+Class-level fix shape: a landing checklist/check that re-derives "does ABASEPIN accept every corpus pattern the subject
+accepts" (the (A) refusal count at 0) as part of any landing that flips a refusal, and ABASEPIN only ever set to a main
+commit, never a lane self-pin.
 
 ## Fix
+NONE APPLIED. Brief's STOP rule: before a third patch to the same pin in 14 days, stop and report the scope defect. The
+proposed patch is one line: ABASEPIN default 8f1cdbe10 -> 354daf172 (and its comment), then cloud rerun. Needs the manager's
+ruling on that, and on whether to add the class-level check above. Nothing committed to the gate.
 
-Same shape vartriage used: `errors="surrogateescape"` on both the read and
-the write `open()` — round-trips the exact original byte, verified, not a
-re-encoding of it. `FILEPIN` re-pinned `6ef76820` → `809aab12` (D76): the
-first commit reachable from main carrying abi 32
-(`PCREC_ARTIFACT_ABI`, bumped by `41e9aa38` on `lane/varmvp`).
+## Cloud runs
+None dispatched (no change to verify). OWED: none.
 
-## Result — the described bug is fixed and verified
-
-Corpus 3187 patterns (313 call-bearing, 2874 call-free). Positive controls
-PASS on all four axes. Comparison **(B) whole-file vs the pin is CLEAN on
-every axis** (same=2561/2562, differing=0, refusal-mismatch=0,
-stamp-moved=0). `[ART-SIZE] SIZE_TERM_REGION_MOVERS` fired live again
-(4/4) with no re-derivation needed — the population restore alone
-resolved it.
-
-## Found, not fixed: comparison (A) has a real, unrelated divergence
-
-With a real population, **(A) program-region vs the frozen pre-module pin
-`ac4917d`** now reports 170 call-free patterns differing on all four axes
-— e.g. `(?*(a|ab))\1$`, `(*napla:(a|ab))\1$`, every lookaround-alias +
-backreference shape.
-
-**Root-caused, not merely observed.** Built `ac4917d`'s reference compiler
-directly and diffed `(?*(a|ab))\1$`'s program region (same `-p rx` prefix
-both sides, per this file's own trap list): the ONLY difference is
-
-```
-rx_bref_match(subject, subject_length, (size_t)ref_start, (size_t)ref_end, ...)
-vs
-rx_span_match(subject, subject_length, subject + (size_t)ref_start,
-              (size_t)(ref_end - ref_start), ...)
-```
-
-This is the varmvp lane's own ruled rename — commit `d93aa931`, "[VAR] M6
-RULING: one seam entry pair serving two constructs, not a sibling pair" —
-which changed the backreference-compare call's name AND its argument
-shape (two offsets → pointer+length) so it could serve both `\1`-style
-backreferences and `${name}` variable matching. A corpus-wide count of
-`\1`..`\9`-bearing patterns (165) closely matches the reported 170,
-corroborating that the whole differing population is this one rename.
-
-This gate is opt-in (`make test-recursion-identity`, not in `make test`),
-so it appears never to have run with a real population since the rename
-landed — nothing caught it. It is a legitimate, ruled, scaffolding-shaped
-change, not a defect.
-
-**Filed rather than fixed here.** The file already has an established
-shape for exactly this class of known, ruled divergence — named exception
-buckets read off the artifact (`island-moved`, `fold-moved`,
-`size-term-moved`), each with its own non-vacuity arm. Building a correct
-`bref-fn-renamed`-shaped bucket (deriving the exact backreference-bearing
-population from the artifact rather than from pattern text, verifying it
-covers exactly the 170 and nothing else, adding the matching
-`-stamped-but-deny-is-a-noop` arm) is check-design work
-(`docs/dev/learnings.md` §3: "controls sharing a source with what they
-control") that does not fit this lane's time box or brief, and rushing it
-risks exactly the "control shares a source with what it controls" trap
-this house has been bitten by before. Left for a ruling on the bucket's
-exact shape.
-
-## Validation
-
-`bash tests/codegen/run_recursion_identity.sh` (CC=gcc-16, foreground,
-bounded): `checks passed: 8 / checks failed: 4` — all four failures are
-the (A)-vs-`ac4917d` comparisons on default/vm/noprefilter/nocaptures, for
-the one root-caused reason above. `linkage` and `elision` axes (which do
-not compare against `ac4917d`) are clean. Log:
-`worktrees/recidfix/build/recid.log`.
+## STATE AT HANDOFF
+Branch lane/recidfix at 9f26261df plus this report only. Last ruling applied: none (rulings file empty).
