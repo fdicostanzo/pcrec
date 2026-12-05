@@ -1,4 +1,6 @@
-# S4063 -- K176 (lane u2e2b2fix, 2026-12-04, review r171 ANSWERS-1): RECOVER's reverse walk loses its dead-entry test, so a dead reverse start steps from the dead sentinel
+# S4063 -- K176 (lane u2e2b2fix, 2026-12-04, review r171 ANSWERS-1): RECOVER's reverse walk (the seeded arm only) loses its dead-entry test, so a dead reverse start steps from the dead sentinel
+# SCOPE (r171c NOTE-2, lane u2e2b3): the plant edits ONLY `emit_scan_loop`'s `seeder` arm, the one
+# RECOVER takes; rev-end's and the landmark walk's reverse forms pass no seeder and KEEP the test.
 #
 # Witness: tests/lookaround/run_product_emit.sh's DEADSTART cells under the
 # levers: `x*(?!ab)` on "xab" from 0 (a primed reverse column whose refuting
@@ -13,7 +15,7 @@
 SAB_ID="S4063-reverse-dead-entry-dropped"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
-SAB_DESC='emit_scan_loop skips the dead-entry test on the reverse direction: the K176 out-of-bounds step from the dead sentinel'
+SAB_DESC='emit_scan_loop skips the dead-entry test on its seeded arm (RECOVER; rev-end and landmark keep it): the K176 out-of-bounds step from the dead sentinel'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4063."
 SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?!ab)" && grep -h "if (rx_reverse_is_dead(reverse_state)) return 0;" r.c'
 SAB_REACH_EXPECT='        if (rx_reverse_is_dead(reverse_state)) return 0;'
