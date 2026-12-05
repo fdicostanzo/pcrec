@@ -28,6 +28,13 @@
  * runner's plant runs that must stay green); `stop` exits 1 at the first
  * failure (a plant that must go red).
  */
+#ifdef __linux__
+#include <sys/prctl.h>
+/* The guard-page plants die of SIGSEGV on purpose (the signal is what the
+ * runner reads); non-dumpable keeps the system crash handler from writing one
+ * report per fresh binary path. The signal and the wait status are unchanged. */
+__attribute__((constructor)) static void g2a_nodump(void) { prctl(PR_SET_DUMPABLE, 0, 0, 0, 0); }
+#endif
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
