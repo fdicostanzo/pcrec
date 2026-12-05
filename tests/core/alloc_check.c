@@ -160,6 +160,7 @@
  *                  be attributed from.
  */
 
+#include "../lib/nodump.h"   /* [CRASH-MARKERS] forked trial children may die by signal on purpose (K7) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

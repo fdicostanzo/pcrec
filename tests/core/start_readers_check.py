@@ -118,8 +118,15 @@ def functions(code):
 
 
 def src_files():
-    out = subprocess.run(["git", "-C", ROOT, "ls-files", "src"], capture_output=True,
-                         text=True, check=True).stdout.split()
+    r = subprocess.run(["git", "-C", ROOT, "ls-files", "src"], capture_output=True, text=True)
+    if r.returncode:
+        # [CRASH-MARKERS] exit 1 as the old uncaught CalledProcessError did, but
+        # through a message: a traceback is apport's cue to write a /var/crash report
+        # per run, and a sabotage tree with no .git reached this on every run.
+        sys.stderr.write("start_readers_check: `git ls-files src` failed in %s (rc %d): %s\n"
+                         % (ROOT, r.returncode, r.stderr.strip()))
+        sys.exit(1)
+    out = r.stdout.split()
     return [f for f in out if f.endswith((".c", ".h"))]
 
 

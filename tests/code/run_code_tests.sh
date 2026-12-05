@@ -559,7 +559,7 @@ fi
 trap_row() {   # trap_row WHAT PATTERN SUBJECT [other-signal]
     rm -f "$K/tr.c" "$K/tr"
     if ! pc --allow-code=c -p tr --emit-main -o "$K/tr.c" --pattern "$2" 2> "$K/p.log" ||
-       ! $CC $GENCFLAGS -O1 -std=gnu11 -o "$K/tr" "$K/tr.c" 2> "$K/cc.log"; then
+       ! $CC $GENCFLAGS -O1 -std=gnu11 -include "$ROOT_DIR/tests/lib/nodump.h" -o "$K/tr" "$K/tr.c" 2> "$K/cc.log"; then
         bad "$1: did not build: $(cat "$K/p.log" "$K/cc.log" | head -3)"; return
     fi
     # Under the san battery a sanitizer catches the control's null store and

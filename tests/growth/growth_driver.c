@@ -55,6 +55,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
+#include "../lib/nodump.h"   /* [CRASH-MARKERS] a LIMIT cell dies on purpose: no apport report */
 #include "pcrec.h"
 
 #define PAINT 0xA5

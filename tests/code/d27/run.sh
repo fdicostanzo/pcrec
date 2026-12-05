@@ -108,7 +108,8 @@ while IFS=$'\t' read -r name cite args pat subj want; do
         fail "run.$name [$cite]" "expected $want got pcrec refusal: $(oneline "$W/m/$name.pcrec.err")"
         continue
     fi
-    if ! $T "$CC" "${GCCF[@]}" -DGEN_C="\"$gen\"" -o "$W/m/$name.bin" "$D27/driver_match.c" 2>"$W/m/$name.cc.err"; then
+    # [CRASH-MARKERS] the TRAP rows die on purpose; nodump.h keeps apport from reporting each
+    if ! $T "$CC" "${GCCF[@]}" -DGEN_C="\"$gen\"" -include "$D27/../../lib/nodump.h" -o "$W/m/$name.bin" "$D27/driver_match.c" 2>"$W/m/$name.cc.err"; then
         fail "run.$name [$cite]" "expected $want got C compile error: $(oneline "$W/m/$name.cc.err")"
         continue
     fi
