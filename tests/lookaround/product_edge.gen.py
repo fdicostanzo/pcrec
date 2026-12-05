@@ -3,10 +3,14 @@ HEAD='''# tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
 # the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
 # a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
 # `end-minus-width` and never reads the edge: green by construction, r167
-# C1), asked where the reverse walk TERMINATES at subject position 0 with a
-# NEGATIVE lookbehind still pending: there the obligation resolves as if its
-# checker died (the EDGE ACCEPT, checkers.md 3.4), and the termination arm
-# records the state's edge cell (`<p>_reverse_is_accepting_at_edge`).
+# C1). Nine of the ten blocks are asked where the reverse walk TERMINATES at
+# subject position 0 with a NEGATIVE lookbehind still pending: there the
+# obligation resolves as if its checker died (the EDGE ACCEPT, checkers.md
+# 3.4), and the termination arm records the state's edge cell
+# (`<p>_reverse_is_accepting_at_edge`). The other TWO (`[ab]+(?<=ab)$` and
+# `[ab]+(?<!ab)$`, the match-end blocks) need nothing of (d): they are 0 diff
+# with the edge record deleted (r174 CHECKS-5), product-route controls whose
+# obligation the match's own bytes read.
 # Without (d) the walk records only the plain accept at 0 and answers a later
 # start or nomatch (`(?<!ab)c+` on `cc`: `1 2`, libpcre2 `0 2`).
 #
@@ -42,6 +46,9 @@ BLOCKS = [
  dict(c='THE BY-CLASS TAIL at position 0: the bound accept\'s scalar arm, then\nthe edge cell.',
       p='(?<![a-z]{2})\\b\\w+', f=F + ',assertions,classes',
       s=every('a1') + every('ab') + every('1b cd') + every('b c')),
+ dict(c='THE BY-CLASS TAIL reached from INSIDE the window (r174 CHECKS-5): the\n`\\b` host above can never start at 1 (the checker alive there kills the\nstart), so its RESOLVE-to-edge leg is unreachable; `\\B` can: `ab` and `a1`\nfrom 1 are `1 2`, the twin walking down to the edge at 0.',
+      p='(?<![a-z]{2})\\B\\w+', f=F + ',assertions,classes',
+      s=every('ab') + every('a1') + every('xab')),
  dict(c='A lookbehind at the MATCH END on a reverse-pass host (6.3\'s `ab(?<=ab)$`\nis a fixed-width `end-minus-width` host): the obligation is read by the\nmatch\'s own bytes. NOT the second EDGE plant\'s witness (S4193 stays green\nhere); that plant reds on product_resolve.rxt\'s empty END-view matches,\n`(?<=ab)c*\\z` on `ab` from 2.',
       p='[ab]+(?<=ab)$', f=F + ',assertions',
       s=every('ab') + every('bab') + every('ba') + ['aab\n', 'abb']),

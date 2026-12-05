@@ -3,10 +3,14 @@
 # the FOURTH emitter commit's own file. Every block is a lookbehind hosted as
 # a checker PRODUCT on a REVERSE-PASS artifact (a fixed-width host takes
 # `end-minus-width` and never reads the edge: green by construction, r167
-# C1), asked where the reverse walk TERMINATES at subject position 0 with a
-# NEGATIVE lookbehind still pending: there the obligation resolves as if its
-# checker died (the EDGE ACCEPT, checkers.md 3.4), and the termination arm
-# records the state's edge cell (`<p>_reverse_is_accepting_at_edge`).
+# C1). Nine of the ten blocks are asked where the reverse walk TERMINATES at
+# subject position 0 with a NEGATIVE lookbehind still pending: there the
+# obligation resolves as if its checker died (the EDGE ACCEPT, checkers.md
+# 3.4), and the termination arm records the state's edge cell
+# (`<p>_reverse_is_accepting_at_edge`). The other TWO (`[ab]+(?<=ab)$` and
+# `[ab]+(?<!ab)$`, the match-end blocks) need nothing of (d): they are 0 diff
+# with the edge record deleted (r174 CHECKS-5), product-route controls whose
+# obligation the match's own bytes read.
 # Without (d) the walk records only the plain accept at 0 and answers a later
 # start or nomatch (`(?<!ab)c+` on `cc`: `1 2`, libpcre2 `0 2`).
 #
@@ -131,6 +135,23 @@ m "b c" 0 1
 ms 1 "b c" 2 3
 ms 2 "b c" 2 3
 ns 3 "b c"
+
+# THE BY-CLASS TAIL reached from INSIDE the window (r174 CHECKS-5): the
+# `\b` host above can never start at 1 (the checker alive there kills the
+# start), so its RESOLVE-to-edge leg is unreachable; `\B` can: `ab` and `a1`
+# from 1 are `1 2`, the twin walking down to the edge at 0.
+pattern (?<![a-z]{2})\B\w+
+features lookaround,assertions,classes
+m "ab" 1 2
+ms 1 "ab" 1 2
+ns 2 "ab"
+m "a1" 1 2
+ms 1 "a1" 1 2
+ns 2 "a1"
+m "xab" 1 3
+ms 1 "xab" 1 3
+ns 2 "xab"
+ns 3 "xab"
 
 # A lookbehind at the MATCH END on a reverse-pass host (6.3's `ab(?<=ab)$`
 # is a fixed-width `end-minus-width` host): the obligation is read by the
