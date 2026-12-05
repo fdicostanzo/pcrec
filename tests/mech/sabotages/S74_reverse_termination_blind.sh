@@ -20,8 +20,8 @@
 # So the population this sabotage is visible on is narrow and specific —
 # LEADING `\B` at `search_from > 0` — and a suite that did not deliberately carry
 # it would run green. tests/assertions/wordb_basic.rxt carries it as `ms`/`ns`
-# cells; the named one is `\Bfoo` on "xfoo" at search_from 1, which is (1,4) and
-# becomes "no match" under this edit.
+# cells; the named one is `\B\w+\B` on "xfoo foo" at search_from 2, which is
+# (2,3) and becomes "no match" under this edit (r173 CHECKS-4, r173b NETS-2).
 #
 # It is also the failure the wave's own FORWARD fix makes reachable: before
 # mechanism 4's forward half, the forward pass never found the match for the
@@ -43,7 +43,15 @@
 SAB_ID="S74-reverse-termination-blind"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="harness assertions"
-SAB_HARNESS_TARGET="tests/assertions/wordb_basic.rxt"   # wordb.rxt split 2026-08-21; the named \Bfoo-on-"xfoo"-at-search_from-1 cell lives here
+SAB_HARNESS_TARGET="tests/assertions/wordb_basic.rxt"   # wordb.rxt split 2026-08-21; the named \B\w+\B-on-"xfoo foo"-at-search_from-2 cell lives here
+# NAMED WITNESS CORRECTED (lane u2e2b4fix, r173 CHECKS-4): the default `\Bfoo`
+# artifact on "xfoo" from 1 (the former named cell) carries NO reverse walk, so
+# it never reached the site (the row stayed DETECTED through other cells). The
+# cell that reaches a reverse walk is `\B\w+\B` on "xfoo foo" from 2 -> (2,3)
+# (tests/assertions/wordb_basic.rxt `ms 2 "xfoo foo" 2 3`; plant: nomatch), and
+# SAB_REACH reads the walk's context-indexed accept off that artifact.
+SAB_REACH='"$TREE/build/pcrec" -p rx --features all -o r.c --pattern "\\B\\w+\\B" && grep -c "search_from ? rx_reverse_accepts_class" r.c'
+SAB_REACH_EXPECT='1'
 SAB_DESC="the reverse walk's termination boundary drops its context-indexed accept and reads the blind scalar one, so a LEADING \\B at search_from > 0 loses its match (assertions_design.md S3.8.3.1); leading-\\b patterns and every trailing-assertion pattern stay green, which is why the sweep is split into arms"
 SAB_DOC_FIGURE="tests/assertions/wordb_basic.rxt: the leading-\\B ms/ns cells at search_from > 0 fail; every \\b cell and every trailing-assertion cell stays green"
 SAB_COUNT=1
@@ -81,17 +89,20 @@ SAB_COUNT=1
 # The EDIT is unchanged in kind and the plant's own two lines keep their
 # columns: the context-indexed `?`-arm is dropped and the scalar `:`-arm is
 # kept, unconditional -- still the LOST MATCH for a leading \B at
-# search_from > 0 this row exists for.
+# search_from > 0 this row exists for. Re-anchored by lane u2e2b4 (U2e-2 (b),
+# 2026-12-05): the bound accept reads the walk's floor `b` (`f->bound`:
+# `search_from`, or RESOLVE's moving floor), byte-identical on every
+# default form; the plant is unchanged.
 SAB_BEFORE='        return;
     }
-    pcrec_sb_printf(c, "%s    if (search_from"
+    pcrec_sb_printf(c, "%s    if (%s"
                  " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,\n"
-                 "%s                          %s_%s_byte_class[subject[search_from - 1]])\n"
+                 "%s                          %s_%s_byte_class[subject[%s - 1]])\n"
                  "%s                 : %s_%s_accepts(%s%s))"
                  " %s = %s;\n",
-              f->dir->bind, f->p, m, f->p, m,
+              f->dir->bind, b, f->p, m, f->p, m,
               f->src,
-              f->dir->bind, f->p, m,
+              f->dir->bind, f->p, m, b,
               f->dir->bind, f->p, m,
               fold_arg(f, &f->acc_fold, "is_accepting"),
               f->src, f->dir->recv, f->dir->posv);'
