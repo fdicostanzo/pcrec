@@ -14,9 +14,10 @@ SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='static int acc_cell(const Dfa *d, int i)
 {
-    return d->st[i].up[UPC_PLAIN].accept;
+    return acc_kind_of(d)->cell(&d->st[i].up[UPC_PLAIN]);
 }'
 SAB_AFTER='static int acc_cell(const Dfa *d, int i)
 {
-    return d->st[i].up[UPC_PLAIN].accept ? 1 : 0;   /* SABOTAGE S881 */
+    return acc_kind_of(d)->cell(&d->st[i].up[UPC_PLAIN]) ? 1 : 0;   /* SABOTAGE S881 */
 }'
+# re-anchored by u2e2b1 (U2e-2 R6, 2026-12-04): the cell reads the value kind's rule

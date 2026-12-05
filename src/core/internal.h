@@ -214,6 +214,10 @@ typedef struct {
      * flag-follows-caller-effect rule): the row admits only under it. Off on
      * every shipped compile. */
     unsigned product : 1;
+    /* [CHECKERS] U2e-2 R3 [r168 B9] `--harness=product-emit`: lifts the
+     * `product-unemitted` decline so each emitter commit lands under a
+     * harness-level check; deleted with that row at (f). */
+    unsigned product_emit : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the
@@ -232,6 +236,48 @@ typedef struct {
     unsigned walk_arms;
     const struct mf_measures *measures;
 } PcrecHarnessOptions;
+
+/* [CHECKERS] U2e-2 R3 (checkers.md (h)): the lever IDS, one per row of
+ * src/core/harness_levers.def (the one declaration of every member above;
+ * tests/core/harness_levers_check.py holds the two to each other).
+ * LEVER_NONE (0): "no lever", a look row's `lever` cell when it has none. */
+typedef enum {
+    LEVER_NONE = 0,
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) LEVER_##ID,
+#include "harness_levers.def"
+#undef PCREC_LEVER
+} PcrecLeverId;
+
+/* Is lever `id` set in `h` (NULL: no harness, every shipped compile)? A bit
+ * row's field is 1, a valued row's field nonzero. The ONE way a compile
+ * reads a bit lever (the check's dead-lever arm counts these calls). */
+static inline bool pcrec_harness_lever_on(const PcrecHarnessOptions *h,
+                                          PcrecLeverId id)
+{
+    if (!h) return false;
+    switch (id) {
+    case LEVER_NONE: return false;
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    case LEVER_##ID: return h->FIELD != 0;
+#include "harness_levers.def"
+#undef PCREC_LEVER
+    }
+    return false;   /* no `default:` (-Wswitch) */
+}
+
+/* Lever `id`'s `--harness=` spelling (a valued row's ends in `=`); NULL for
+ * LEVER_NONE. `--list-axes`' `cli_flag` cell reads it. */
+static inline const char *pcrec_harness_lever_name(PcrecLeverId id)
+{
+    switch (id) {
+    case LEVER_NONE: return NULL;
+#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
+    case LEVER_##ID: return SPELLING;
+#include "harness_levers.def"
+#undef PCREC_LEVER
+    }
+    return NULL;
+}
 /* The lever's RESERVED symbol prefix: the namespace table refuses a user
  * prefix beginning with it, and the archive carries exactly one global
  * under it (the lever fence). Not part of the caller contract. */
@@ -3275,8 +3321,9 @@ typedef struct {
  * names, never a stand-in:
  *   resolves      the build has an UPCOMING-side checker: on the reverse
  *                 machine, a RESOLVE phase below `search_from` (rev-end)
- *   dist_accepts  some accept carries `adist != 0`: the match end is not the
- *                 accepting position (cover's walk depth)
+ *   dist_accepts  some RUN-reachable accepting view carries `adist != 0`
+ *                 (view-aware, K174): the match end is not the accepting
+ *                 position (cover's walk depth)
  * The third, `primed` (its start depends on more than the byte before: the
  * seed and reseed sites), is the start-index column's and is read off it
  * (`pcrec_dfa_primed`, r161: the machine fact, not the checker list's).
@@ -3973,10 +4020,6 @@ struct PcrecMeasInherit {
     const struct mf_measures *kit;
     const PcrecFindChain *chain;
     const struct mf_analysis *analysis;
-    /* [REQ-EMPTYCAT] the walking attempt's restored walk arms (the harness
-     * lever's `restore=`, `PcrecHarnessOptions.walk_arms`): a part's walk
-     * takes the same parameters, so a split artifact is restored whole. */
-    unsigned walk_arms;
 };
 
 /* `ReqRun` and `ReqSet` — the necessary-run and necessary-set facts' value
@@ -5055,12 +5098,19 @@ struct Ctx {
     Job                 *job;
 };
 
+/* [CHECKERS] U2e-2 R3: the compile's harness levers (NULL on every shipped
+ * compile: `PcrecEmitIn.harness` is the harness entry's alone). */
+static inline const PcrecHarnessOptions *pcrec_harness_of(const Ctx *cx)
+{
+    return cx->emit_in ? cx->emit_in->harness : NULL;
+}
+
 /* [KIT-VERIFY] U1 Z2 is this compile the harness lever's `--harness=kit-proof`
  * (PcrecHarnessOptions.kit_proof)? Read only by the KITPROOF trace record
  * (the lever changes no byte). False on every shipped compile. */
 static inline bool pcrec_kit_proof_routed(const Ctx *cx)
 {
-    return cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->kit_proof;
+    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_KIT_PROOF);
 }
 
 /* [UTF-VALID] Raises `Ctx.lb_max` (PCRE2's `max_lookbehind` fact) to `n`
@@ -6003,8 +6053,12 @@ typedef enum {
     LOOK_VM_INLINE      /* `vm_look`/`vm_look_behind`, today's inline code */
 } PcrecLookVmHost;
 /* The CHARACTERS reach before the position (PCRE2's `max_lookbehind`, the
- * value `pcrec_lb_raise` takes), as a function of the node. The two BYTES
- * columns land with their first readers (U2). */
+ * value `pcrec_lb_raise` takes), as a function of the node. [CHECKERS]
+ * U2e-2 R4: the "two BYTES columns" this comment once reserved are RETIRED
+ * (checkers.md (b), r167 D5): the byte reach depends on the encoding's
+ * lowering of the body, so it is measured on the BUILT checker
+ * (`PcrecChkMachine.reach`) and folded per side by `pcrec_nfa_side_reach`;
+ * this column stays the character reach, known at the port. */
 typedef enum {
     LOOK_REACH_ONE,     /* one character (a lookbehind) */
     LOOK_REACH_WIDTHS   /* the widest branch of the width table, 0 pending */
@@ -6035,11 +6089,12 @@ typedef struct PcrecLookRow {
     PcrecLookVmHost   vm_host;
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
-    /* [CHECKERS] U2e the row's TEST-ONLY lever spelling, listed by
-     * `--list-axes` in the row's `cli_flag` cell as `harness-only:SPELLING`
-     * (registry.md §6, r164 R-8; NULL: none, the row is live or denied by
-     * `deny`). A lever row admits only when its lever is on. */
-    const char       *lever;
+    /* [CHECKERS] U2e the row's TEST-ONLY lever, listed by `--list-axes` in
+     * the row's `cli_flag` cell as `harness-only:--harness=SPELLING`
+     * (registry.md §6, r164 R-8); U2e-2 R3: a lever ID of
+     * src/core/harness_levers.def (LEVER_NONE: none, the row is live or
+     * denied by `deny`). A lever row admits only when its lever is on. */
+    PcrecLeverId      lever;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;
@@ -6049,6 +6104,10 @@ Ast *pcrec_look_lower(Ctx *cx, const PcrecLookIn *in);
 /* The lowering row an A_LOOK records, the ONE read of its `row` field; a loud
  * internal error on a node with none (a skipped writer) or on a non-A_LOOK. */
 const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a);
+/* True when `a` is a lookaround whose recorded lowering row hosts the DFA as
+ * a checker product (`LOOK_DFA_CHECKER`): the ONE per-node product test
+ * (r168b F6), read by engine selection's rows and the checker build. */
+bool pcrec_look_is_product(Ctx *cx, const Ast *a);
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.
@@ -8746,7 +8805,15 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd);
 typedef enum { PCREC_WRAP_GATE_COMPILE, PCREC_WRAP_GATE_NONE } PcrecWrapGate;
 void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate gate);   /* lowest-priority start self-loop */
 
-bool pcrec_nfa_has_bot(const Nfa *nfa);   /* ^ present: still needs ENG_ATTEMPT */
+bool pcrec_nfa_has_bot(const Nfa *nfa);
+/* [CHECKERS] U2e-2 R4 (checkers.md (b) "Reads", r167 D5): THE BYTE REACH of
+ * one side of a product build: the widest `side` checker's
+ * `PcrecChkMachine.reach` (measured on the BUILT body, so a fact of the
+ * encoding's lowering), -1 when one is unbounded, 0 with none. The ONE fold
+ * per side: the priming walk's `before` (CHK_CONSUMED), the reverse lower
+ * bound (CHK_UPCOMING; product_check's simulator today, the emitter's at
+ * (b)). Not the CHARACTER reach (`pcrec_look_reach_chars`): two questions. */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side);   /* ^ present: still needs ENG_ATTEMPT */
 
 /* [ENG-ABS] `root` and `optional` are PARAMETERS rather than a second
  * construction. `root` used to be `nfa->start` implicitly; every call site now
@@ -8819,6 +8886,8 @@ typedef enum {
     PCREC_DSITE_REV_END,       /* LOCATE `rev-end`: a walk with no RESOLVE phase */
     PCREC_DSITE_COVER_ENTRY,   /* LOCATE `cover` C6: one entry row from `s1u[]` */
     PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
+    PCREC_DSITE_LANDMARK,      /* [CHECKERS] U2e-2 R5: the landmark verify (adfa),
+                                  at its BUILD gate (`pcrec_lmwalk_admits`) */
     PCREC_DSITE_N
 } PcrecDeclineSite;
 /* True when the site's form must not run on `d`: the machine has the

@@ -19,5 +19,8 @@ SAB_REACH='"$PCREC" -p rx -e utf8 --features all -o "$REACH_TMP/o.c" --pattern "
 SAB_REACH_EXPECT='REACH-ISLAND-ANCHOR'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
-SAB_BEFORE='    return bot ? 0u : ENGM_DFA;'
-SAB_AFTER='    return ENGM_DFA;   /* SABOTAGE S3685 */'
+SAB_BEFORE='    { ISLAND_ANCHOR_WHY,  ix_start_anchor, 0u },'
+SAB_AFTER='    { ISLAND_ANCHOR_WHY,  ix_start_anchor, ENGM_DFA },   /* SABOTAGE S3685 */'
+# re-anchored by u2e2b1 (U2e-2 R10, 2026-12-04): forces_island reads the exclusion list (x = the excluded node)
+# re-anchored and NARROWED by u2e2b1fix (r170 CHECKSMOVED-1 + MEMSTRUCT-3, 2026-12-04): the island table's
+# `mask` column; only the start-anchor row admits the DFA, the product row (S4006's) keeps admitting none

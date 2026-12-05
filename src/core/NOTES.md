@@ -16,3 +16,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 ## varexp.c (moved verbatim from CLAUDE.md, lane u2c2, 2026-12-03, size limit)
 
 - `varexp.c` is a PURE grammar parser: refusals are RETURNED in `VarExpErr`, never raised; it deliberately does NOT evaluate (the evaluator is emitted C, `vm_emit_vars_resolve`); the colon is a `bool` beside the operator. Check `tests/core/varexp_check.c`.
+
+## Retired bit 45 (moved from CLAUDE.md by lane u2e2b1, 2026-12-04)
+
+Retired bit 45 (`-fno-req-set-lead`) is rewritten by the driver to the kit's `no-pres-set-lead`; header macro kept as alias.

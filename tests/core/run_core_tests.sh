@@ -192,8 +192,18 @@ fi
 # (R-1: a primed reverse machine, row 0 dead), +1 the never-match proof's
 # line (R-1, against libpcre2's positives; reach floor 6 of 12); +1 NOTE the
 # accept-uniform line, a NOTE until U2e-2 brings its witness (R-15).
-PRODUCT_CHECK_PASS=724
-PRODUCT_CHECK_NOTE=66
+# K174 (lane u2e2b1): 724/66 -> 746/71: the two K174 cases as pins,
+# `ab(?=cd)$|abcd` (+13 PASS; +1 NOTE: its reverse column is primed with no
+# answer moved, the sampling rule's over-approximation NOTE) and
+# `x(?=y{300})` with its 301-byte extra subject (+9 PASS, +4 NOTE).
+# U2e-2 R4 (u2e2b1): 746 -> 748: the reach agreement line, and the CK_UTF8
+# case `(?<=\xc3\xa9)c` (2 bytes, 1 character; S3995/S3996's witness).
+# U2e-2 R8 (u2e2b1): 748/71 -> 791/80: the four chain-bearing / counted
+# lookbehind cases (r168 B1), 43 PASS and 9 NOTE (three always-reject
+# match-here/retry/marked lines each on the three cases with one positive).
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the named "extra subjects" line: 792.
+PRODUCT_CHECK_PASS=792
+PRODUCT_CHECK_NOTE=80
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -202,8 +212,13 @@ PRODUCT_CHECK_NOTE=66
 # one-state-cap line, which the collide pass also prints (u2efix): 690;
 # r164 (u2efix): +13 `z(?=ab)`, +1 the never-match line = 704, +1 NOTE the
 # accept-uniform line = 66).
-PRODUCT_CHECK_COLLIDE_PASS=704
-PRODUCT_CHECK_COLLIDE_NOTE=66
+# K174 (u2e2b1): the two cases again, 704/66 -> 726/71.
+# U2e-2 R4 (u2e2b1): 726 -> 727, the reach agreement line (floor 0: the
+# collide pass runs no CK_UTF8 case).
+# U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
+PRODUCT_CHECK_COLLIDE_PASS=771
+PRODUCT_CHECK_COLLIDE_NOTE=80
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
@@ -444,6 +459,114 @@ x(?=a+) vm
 (?<=a)b dfa
 LEVER_ROWS
 [ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds under --harness=product take the row 6.1 says (4 product, declined to the VM; 5 fallback; 1 ctx-node)"
+# [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
+# `attempt-look` admission row declines (a start anchor outside every
+# lookaround body beside a `product` lookbehind) and the sibling WHY class
+# compile BYTE-IDENTICAL with and without the lever (artifact, stderr and
+# rc, under --engine=auto and --engine=dfa): the declined shape's stamps are
+# today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two checker-free
+# start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+attempt_same=0
+while read -r apat; do
+    [ -n "$apat" ] || continue
+    for aeng in auto dfa; do
+        ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
+        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
+        "$HARN" --harness=product --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
+        if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
+           { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
+            attempt_same=$((attempt_same + 1))
+        else
+            bad "attempt-look: $apat --engine=$aeng moves under the lever (rc $aoff -> $aon)"
+        fi
+    done
+done <<'ATTEMPT_ROWS'
+\G(?<=ab)c
+(?<=ab)c|^d
+^(?<=ab)c
+^(?=ab)a(?<=ab)
+^(?<=ab)c(?<=bc)
+^(a)(?<=ab)c
+(?m)^(?<=a\n)b
+(?<=ab)c\K
+(?<=ab)c(?=d+)
+^abc
+\Gab
+ATTEMPT_ROWS
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical with and without the lever (R2)"
+# [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
+# the artifact under both test-only levers (`--harness=product
+# --harness=product-emit`, the product route open before (f)): a row's
+# FORBIDDEN form must not be the artifact's LOCATE (`RX_DFA_SCAN`), and the
+# marked build's swap (`revend_dist`, the tagged form's local) must be absent
+# where `want` is 0. Rows: `landmark` (a primed adfa, the build gate);
+# rev-end's `primed` member (a lookahead-only product); the marked build's
+# erasure conjunct (`ab(?=cd)[cd\n]+$`, unreachable while (1) holds: the
+# COMPOSED plant's witness, S3999). Controls: an unprimed landmark-walk
+# artifact keeps its row, and a DEFAULT erased `tagged` artifact keeps its
+# swap (the conjunct accepts the erasure it replaces). Each forbidden row is
+# reached on the tree before R5 (u2e2b1 report).
+dsets=0
+while read -r dlever dpat dnot dwant; do
+    [ -n "$dpat" ] || continue
+    dd="$WORKDIR/dset$dsets"; mkdir -p "$dd"
+    dl=""; [ "$dlever" = lever ] && dl="--harness=product --harness=product-emit"
+    # shellcheck disable=SC2086
+    if ! "$HARN" $dl --features lookaround,assertions,classes -p rx -o "$dd/g.c" \
+            --pattern "$dpat" 2>"$dd/err"; then
+        bad "decline set: $dpat did not compile: $(head -1 "$dd/err")"; continue
+    fi
+    dscan="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$dd/g.h" "$dd/g.c" | head -1)"
+    ddist="$(grep -c revend_dist "$dd/g.c")"
+    case "$dnot" in (=*) dok=$([ "$dscan" = "${dnot#=}" ] && echo 1) ;;
+                    (*)  dok=$([ "$dscan" != "$dnot" ] && echo 1) ;; esac
+    if [ -n "$dok" ] && { [ "$dwant" = any ] || { [ "$dwant" = 0 ] && [ "$ddist" -eq 0 ]; } ||
+                          { [ "$dwant" = some ] && [ "$ddist" -gt 0 ]; }; }; then
+        dsets=$((dsets + 1))
+    else
+        bad "decline set: $dpat ($dlever) LOCATE '$dscan' (rule '$dnot'), revend_dist $ddist (want $dwant)"
+    fi
+done <<'DSET_ROWS'
+lever [a-z]+@(?<=ab@)x$ landmark-walk any
+lever x(?=a\n)a$ rev-end any
+lever ab(?=cd)[cd\n]+$ - 0
+lever x(?=ab)[ab\n]+$ - 0
+lever [a-z]+@(?=x\n)x$ =landmark-walk any
+default (?<=ab)c\s*$ =rev-end some
+DSET_ROWS
+[ "$dsets" -eq 6 ] && ok "decline sets: 4 product rows decline their form under the levers, 2 controls keep theirs (R5)"
+# [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
+# EXCLUSION. Under both levers (the product route open, as after (f)) a
+# product lookaround beside the Unicode word set is REFUSED by the island's
+# own exclusion row (without it the compile reaches the char-stepped island,
+# whose machines ERASE the lookaround: `ab c` -> match 3 4, libpcre2
+# nomatch, E-13); by default the shape keeps today's refusal; a set with no
+# product node keeps the island (`char-step`).
+islx=0
+ild="$WORKDIR/islx"; mkdir -p "$ild"
+if ! "$HARN" --harness=product --harness=product-emit --features all -e utf8 --ucp \
+        -p rx -o "$ild/a.c" --pattern '(?<=ab)\bc' 2>"$ild/a.err" &&
+   grep -q 'a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under both levers is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
+fi
+if ! "$HARN" --features all -e utf8 --ucp -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
+   grep -q 'needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine' "$ild/b.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: the default refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
+fi
+if "$HARN" --harness=product --harness=product-emit --features all -e utf8 --ucp \
+        -p rx -o "$ild/c.c" --pattern 'a\bc' 2>"$ild/c.err" &&
+   grep -q '^#define RX_DFA_SCAN "char-step"$' "$ild/c.h" "$ild/c.c"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
+fi
+[ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
 # ... and WITHOUT the lever the row never applies (it is test-only): the same
 # admitted body compiles with the fallback's reason
 ld="$WORKDIR/lever-off"; mkdir -p "$ld"
@@ -466,6 +589,18 @@ else
     while IFS= read -r l; do
         case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
     done <<<"$srout"
+fi
+
+# [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
+# every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
+# row of the right kind, and every row has a reader under src/ (the dead-lever
+# arm, r168b F2); its own self-test plants go red first (sabotage S3992-S3994).
+if hlout="$(python3 -I "$SCRIPT_DIR/harness_levers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$hlout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$hlout"
 fi
 
 echo

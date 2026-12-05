@@ -448,13 +448,19 @@ static void build_notempty_dfa(Ctx *cx)
 
 /* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` and
  * passed through the scan-edge pass, exactly as the driver builds today's
- * (`forward` says which walk it is). Returns false where it overflowed: the
+ * (`forward` says which walk it is). Returns false where it overflowed, or
+ * where `nfa` erases a bit `accepted` lacks (U2e-2 R5, untouched then): the
  * caller then keeps today's machines (§R.5, a decline, never a refusal). An
  * optional overflow writes no overflow RECORD (`build_anchored_dfa`'s rule
  * 3): only this machine overflowed, not the DFA engine. */
 static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
-                             Dfa *d, int root, bool forward)
+                             Dfa *d, int root, bool forward, unsigned accepted)
 {
+    /* [CHECKERS] U2e-2 R5 (checkers.md (g)(2), r167 D2 RULED): the ONE home
+     * of "this optional build is LESS EXACT than what it replaces": an
+     * erasure (`Nfa.erased` bits) its caller does not already accept
+     * declines, TESTED FIRST (never built and thrown away) */
+    if (nfa->erased & ~accepted) return false;
     pcrec_build_min_dfa(cx, site, nfa, d, root);
     if (d->overflowed) return false;
     pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
@@ -488,13 +494,14 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
     pcrec_nfa_wrap_unanchored(cx, &job->xnfa, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
+    /* each accepts the erasure of the machine it would replace */
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
-                          job->xnfa.start, true)) goto out;
+                          job->xnfa.start, true, job->nfa.erased)) goto out;
     if (!revend_build_one(cx, &pcrec_bs_revend_reverse, &job->xrnfa, &job->xrdfa,
-                          job->xrnfa.start, false)) goto out;
+                          job->xrnfa.start, false, job->rnfa.erased)) goto out;
     if (job->anchored_ok &&
         !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
-                          job->xnfa.anch_start, true)) goto out;
+                          job->xnfa.anch_start, true, job->nfa.erased)) goto out;
     job->revend_fit = true;
     job->revend_tie = false;
     for (int s = 0; s < job->xrdfa.n && !job->revend_tie; s++)
@@ -548,9 +555,10 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
     pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
                     &pcrec_nfa_lower_erase);
-    if (job->lmnfa.erased == 0 &&
-        revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
-                         job->lmnfa.start, false))
+    /* the landmark decides an answer and replaces no erased machine: it
+     * accepts no erasure (0) */
+    if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
+                         job->lmnfa.start, false, 0))
         job->lm_built = true;
     cx->subset_elems = subset_before;
 }
@@ -2341,14 +2349,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile unsigned fit_fired = 0;
     /* [COMPOUND] THE ATTEMPT-LEVEL COMPOUND STATE (compound.md §A.3 item 4,
      * §A.8, §A.11): WALK runs `compound_rows[]` on this attempt; OFF does
-     * not (a part compile, a definition set, `--emit-ir`, or the row the
-     * `drop-compound` rung of `fit_rungs[]` dropped); FORCED is the harness
+     * not (a part compile, `--emit-ir`, or the row the `drop-compound` rung
+     * of `fit_rungs[]` dropped); FORCED is the harness
      * lever's re-emission of the plain text, stamped "forced-off". The walk
      * and its shell are per attempt, so a retry re-decides. `volatile` for
      * `dfa_disabled`'s reason. */
     volatile unsigned char comp_state =
-        (emit_in && (emit_in->part_role || emit_in->req)) || defs || compose ||
-        ir_out ? COMP_OFF : COMP_WALK;
+        (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
+            ? COMP_OFF : COMP_WALK;
     char overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
@@ -3428,7 +3436,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * artifact. Every engine walks: a row's own conjuncts decide (split's
          * A1 declines a VM P), so the engine test is not a second gate. */
         /* [UCP] U3 a compound's parts are byte machines: none for an
-         * island artifact. */
+         * island artifact.
+         * [K175] NO ENTRY-POINT TEST HERE, on purpose: the choice is the
+         * PATTERN's. A part compiles the target's own text, so it takes the
+         * parent's definition set and composer (the same two this compile
+         * holds, `walk_part`), and a target calling a definition decides the
+         * split as the inline `(?(DEFINE)...)` spelling does; a part compile
+         * that fails is the named decline A1b. */
         if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
@@ -3661,8 +3675,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * this row. The lever replaces only that last step: the next attempt
          * emits the plain text, stamped "forced-off". Never on a shipped
          * path (`PcrecEmitIn.harness` is the harness entry's alone). */
-        if (cx.job->comp_shell && emit_in && emit_in->harness &&
-            emit_in->harness->compound_off) {
+        if (cx.job->comp_shell &&
+            pcrec_harness_lever_on(emit_in ? emit_in->harness : NULL,
+                                   LEVER_COMPOUND_OFF)) {
             comp_state = COMP_FORCED;
             job_cleanup(&cx);
             continue;

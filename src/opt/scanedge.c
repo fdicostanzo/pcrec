@@ -350,10 +350,17 @@ static inline bool acc_same(const Dfa *d, int s, int t, bool at_end)
     return pcrec_dview_accept_cmp(a, b) == 0;
 }
 
+/* [CHECKERS] U2e-2 R8 (checkers.md (b), r167 U1): a chain member's SHAPE
+ * is every per-state column a STOP can read: its exit, its accepts, its set,
+ * and its RESOLVE twin (a stop inside the run leaves the HEAD, and the
+ * reverse switch reads the head's twin: on a counted lookbehind run the
+ * twins differ per member, so no chain spans them). Forward machines carry
+ * twin 0 throughout, so no forward chain changes. */
 static bool same_shape(const Dfa *d, const bool *ok, const int *exitv, int s, int t)
 {
     return ok[t] && exitv[t] == exitv[s] && acc_same(d, s, t, false)
-        && acc_same(d, s, t, true) && same_set(d, exitv, s, t);
+        && acc_same(d, s, t, true) && same_set(d, exitv, s, t)
+        && d->st[t].twin == d->st[s].twin;
 }
 
 /* Every in-edge in the machine, counted once per source, so "this state is

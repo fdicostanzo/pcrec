@@ -229,20 +229,20 @@ mf_art *pcrec_memfn_art(Ctx *cx)
         /* R17-b' B2 (R-MS6): the harness lever's arm-entry counter, under the
            reserved prefix and the artifact's own (placeholder, rendered with
            the rest of the text); never on a shipped compile */
-        if (cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->arm_reach &&
+        if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_ARM_REACH) &&
             mf_reach(job->mf, pcrec_sb_fragf(&cx->arena, "%sreach_%s",
                                              PCREC_HARNESS_PREFIX, cx->opt->prefix)))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the arm-entry "
                            "counter: %s", mf_art_error(job->mf));
         /* R-38 K38-2a: the harness lever's probe of the run decision's tie;
            never on a shipped compile */
-        if (cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->run_tie_left &&
+        if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_RUN_TIE_LEFT) &&
             mf_lever(job->mf, "run-tie-left"))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the lever "
                            "`run-tie-left`: %s", mf_art_error(job->mf));
         /* lane mfind: the harness lever's probe of the inline one-member
            finder (fn-mfind); never on a shipped compile */
-        if (cx->emit_in && cx->emit_in->harness && cx->emit_in->harness->mfind &&
+        if (pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_MFIND) &&
             mf_lever(job->mf, "mfind"))
             pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the lever "
                            "`mfind`: %s", mf_art_error(job->mf));
