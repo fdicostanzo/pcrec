@@ -64,7 +64,7 @@ Filed in docs/dev/known_issues.md (K176, FIXED on this branch). In brief:
   `dfa_entry_can_be_dead` holds; 46 right-context default compiles
   (`\b`/`\B`/`$`/`\Z`/`\z`/`(?m)$` hosts, byte and `-e utf8`, `--features
   all`) are byte-identical to BASE, 19 of them `seeded`. The full sweep is
-  job 322 (declared movers: none). CORRECTED (r171b ruling 2): 28 default DFA lookahead rows gain the RECOVER dead-start line; it IS an abi event, 113 -> 114, lane u2e2b2abi.
+  job 322 (declared movers: none). CORRECTED (r171b ruling 2): 28 default DFA lookahead rows gain the RECOVER dead-start line; FINAL (lane u2e2b2abi3): after lane u2e2b2abi2 the line is emitted only where `dfa_seeded_entry_can_be_dead` holds; default artifacts are byte-identical to the pre-K176 base and abi stays 113 (the provisional 114 bump, lane u2e2b2abi, is withdrawn).
 - Witness population (the brief's): 26 hosts (r171's 16 reverse-primed +
   10 negative/bounded), ASan+UBSan, every subject 0..7: BASE 8ba158a7a 7
   crash (`x*(?=ab)`, `[ab]*(?=ab)`, `[ab]+(?=ab)`, `x+(?=ab)`,

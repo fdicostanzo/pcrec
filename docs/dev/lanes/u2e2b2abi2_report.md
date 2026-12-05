@@ -1,3 +1,7 @@
+> FINAL (lane u2e2b2abi3, 2026-12-04, manager ruling): abi goes BACK to 113; where this report says abi 114 it describes the withdrawn
+> provisional bump. Fact: default artifacts byte-identical to the pre-K176 base; the dead test is emitted only where
+> `dfa_seeded_entry_can_be_dead` holds.
+
 # u2e2b2abi2: K176's dead-start test off the default hot path, run_product_emit's K37/TT-9 reds, the sweep declared by class
 
 Lane u2e2b2abi2 (opus), branch lane/u2e2b2abi2, cut from lane/u2e2b2abi 7e6ca92d7 (step 2 + r171 fixes + K176 + abi 114).

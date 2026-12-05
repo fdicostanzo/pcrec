@@ -1,3 +1,6 @@
+> SUPERSEDED (lane u2e2b2abi3, 2026-12-04, manager ruling): the 113 -> 114 bump described below is WITHDRAWN. Lane u2e2b2abi2 made the
+> line conditional on `dfa_seeded_entry_can_be_dead`, so default artifacts are byte-identical to the pre-K176 base and abi stays 113.
+
 # u2e2b2abi: the abi ritual for K176's default dead-start test (abi 113 -> 114)
 
 Lane u2e2b2abi (sonnet), branch lane/u2e2b2abi, cut from lane/u2e2b2fix 682f975ff. Closure r171b ruling 2: accept the
