@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the phase switch moves the reverse floor to 1 instead of 0: the RESOLVE twin never reaches the edge arm'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4190.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "reverse_floor = 0;" r.c && echo REACH-FLOOR0'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "reverse_floor = 0;" r.c && echo REACH-FLOOR0'
 SAB_REACH_EXPECT='REACH-FLOOR0'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

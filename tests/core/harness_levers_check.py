@@ -15,7 +15,7 @@ THE LEVER TABLE'S STRUCTURAL CHECK, run by run_core_tests.sh:
      CHECKSNEW-2 (a): `X->FIELD` where X is the `harness` member, a name
      declared `PcrecHarnessOptions *`, or a `pcrec_harness_of(..)` call; a
      bare `->FIELD` matched seven unrelated `measures` readers), so a row
-     whose last reader goes (`product-emit` at (f)) is red, not a procedure;
+     whose last reader goes is red, not a procedure (S3994);
  (3) THE SPELLINGS (r170 CHECKSNEW-2 (c)): cli/main.c's `harness_lever_arg`
      is first-match (a bit row by its whole spelling, a valued row by its
      prefix), so every spelling is distinct and no valued spelling is a
@@ -38,7 +38,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file
 HDR = os.path.join(ROOT, 'src/core/internal.h')
 DEF = os.path.join(ROOT, 'src/core/harness_levers.def')
 ROW_RE = re.compile(r'^PCREC_LEVER\((\w+),\s*(BIT|VALUE),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)', re.M)
-MEMBER_FLOOR = 11   # 8 bit + 3 valued at R3 (checkers.md (h))
+MEMBER_FLOOR = 10   # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6)
 
 
 def strip_comments(s):

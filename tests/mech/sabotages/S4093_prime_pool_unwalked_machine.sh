@@ -10,7 +10,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='prime_pool_emit pools a primed machine no emitted walk reads: file-scope tables with no reader (-Werror red)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4093.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "bar(?=baz)" && grep -q "^#define RX_DFA_START \"end-minus-width\"" r.c && grep -q "forward_accept_value - 1;" r.c && echo REACH-UNWALKED'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "bar(?=baz)" && grep -q "^#define RX_DFA_START \"end-minus-width\"" r.c && grep -q "forward_accept_value - 1;" r.c && echo REACH-UNWALKED'
 SAB_REACH_EXPECT='REACH-UNWALKED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

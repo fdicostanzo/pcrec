@@ -182,10 +182,10 @@ const PcrecLookRow pcrec_look_rows[] = {
     /* [CHECKERS] U2e THE CHECKER PRODUCT's row (checkers.md §2.1, §6.1),
      * reached only through its test-only lever. Its DFA host is the checker
      * product (an `N_CHK` under a PRODUCT record, an epsilon under ERASE),
-     * its VM host today's inline code. Its DFA route is DECLINED for now by
-     * `analyses[]`' `product-unemitted` row (src/opt/select_engine.c: the
-     * emitter is not built, unit U2e-2), so a lever compile lands on the VM
-     * column; the mask states the row's own engines. */
+     * its VM host today's inline code. The mask is the node's engine slot's
+     * ONE home (U2e-2 (f)); the selection's admission rows that narrow it
+     * are `attempt-look` (ENG_ATTEMPT cannot prime it) and the island's
+     * product exclusion (src/opt/select_engine.c). */
     { "product", 0,
       /* r164 R-9: tuning.md §2.32¶1 row 2's `applies` cell, word for word
        * (checkers.md §6.1 is the admission's design) */

@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the attempt engine records a class-view accept at the scan position, ignoring its distance (a record keyed on the state alone)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4090.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "^(?:abcd\\b|ab(?=cd))" && grep -q "last_accept_position = scan_position - (accept_cell - 1);" r.c && echo REACH-ATTEMPT'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "^(?:abcd\\b|ab(?=cd))" && grep -q "last_accept_position = scan_position - (accept_cell - 1);" r.c && echo REACH-ATTEMPT'
 SAB_REACH_EXPECT='REACH-ATTEMPT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

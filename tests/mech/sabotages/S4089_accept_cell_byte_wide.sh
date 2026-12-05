@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the accept cell type is a byte whatever the distance: a distance above 254 wraps'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4089.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "x(?=y{300})" && grep -q "static const short rx_forward_is_accepting\[" r.c && echo REACH-SHORT'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "x(?=y{300})" && grep -q "static const short rx_forward_is_accepting\[" r.c && echo REACH-SHORT'
 SAB_REACH_EXPECT='REACH-SHORT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

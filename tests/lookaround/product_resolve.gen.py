@@ -18,7 +18,7 @@ HEAD='''# tests/lookaround/product_resolve.rxt -- [CHECKERS] U2e-2 (b) RESOLVE
 # and the twin-as-view-target rule shape (src/opt/scanedge.c). Run two ways:
 # by test-corpus like every file here (a default compile, the VM answers),
 # and by tests/lookaround/run_product_emit.sh under `--harness=product
-# --harness=product-emit --engine=dfa`, which reads each block's artifact for
+# --engine=dfa`, which reads each block's artifact for
 # the twin table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
@@ -55,7 +55,7 @@ BLOCKS = [
  dict(c='A VIEWED walk (the END view): the switch takes the twin of the position\nview\'s state and writes both variables. `xab`/`aab`/`abab` from 3/3/4 are\nthe floor>0 cells where S4131 (the switch from the base state) goes red;\n`ab` from 2 is an END-view accept at floor 0 that (b) already answers.',
       p='(?<=ab)c*\\z', f=F + ',assertions',
       s=[(2, 'abcc'), (2, 'ab'), (3, 'abcc'), (2, 'abcx'), (1, 'abc'), (3, 'xab'), (3, 'aab'), (4, 'abab')]),
- dict(c='THE BY-CLASS TAIL: the reverse accept reads the class of the byte\nbelow (`\\b`), so the switch sits in the tail\'s bound arm, the bound\naccept is written to read the floor\'s left byte (NOT witnessed here or\nelsewhere: plants S74 and V2CTX on RESOLVE forms stay green, r173 CHECKS-3;\nthe witness question goes to (d)), and the twin steps at once. Negative:\nasked from above its window only.',
+ dict(c='THE BY-CLASS TAIL: the reverse accept reads the class of the byte\nbelow (`\\b`), so the switch sits in the tail\'s bound arm, the bound\naccept is written to read the floor\'s left byte, and the twin steps at once.\nThe floor is `search_from` or 0 since (d) deleted the RESOLVE floor\n(checkers.md (d) AS BUILT): at `search_from` the read is S74\'s, at 0 it is\nthe edge arm, witnessed by product_edge.rxt\'s `\\B` block (r173 CHECKS-3\nclosed with the floor). Negative:\nasked from above its window only.',
       p='(?<![a-z]{2})\\b\\w+', f=F + ',assertions,classes',
       s=[(3, 'ab1cd'), (3, 'ab cd'), (3, '1b cd'), (4, 'ab1 cd'), (3, 'abcd'), (4, '12abc'), (3, 'a1bcd')]),
 ]

@@ -34,15 +34,20 @@
 #       Both polarities are swept here, at every width, because the second is
 #       the direction a span-comparing suite is least likely to be pointed at.
 #
-#   §4  THE ENGINE ARMS: the DEFAULT selection and `--engine=vm`, asserted to
-#       agree cell for cell over the whole population. Both are VM artifacts
-#       (all six registry rows are VM_ONLY and SR-8 stamps them), but they
-#       reach that state by different routes and only the DEFAULT one carries
-#       the DFA PREFILTER — which is built from the lookaround-ERASED pattern
-#       (src/ir/nfa.c lowers an A_LOOK to an epsilon). That erasure is sound as
-#       a filter and a MISCOMPILE as a machine, and only SR-8's VM_ONLY stamp
-#       stands between the two readings. Sabotage S126 removes the stamp; this
-#       arm and the corpus's own capture-free `(?=a)b` cell are what see it.
+#   §4  THE ENGINE ARMS AND THE ANSWER GATE ([CHECKERS] U2e-2 gate item 3,
+#       docs/design/checkers.md): every cell of the DEFAULT selection's
+#       artifact compared with libpcre2 (the VERDICT), and `--engine=vm`'s
+#       artifact compared with libpcre2 too as a SECOND OPINION (a VM
+#       disagreement is a counted NOTE naming the cell, never the verdict).
+#       Without a lever the default is a VM artifact that carries the DFA
+#       PREFILTER, built from the lookaround-ERASED pattern (src/ir/nfa.c
+#       lowers an A_LOOK to an epsilon): sound as a filter and a MISCOMPILE as
+#       a machine, and only SR-8's VM_ONLY stamp stands between the two
+#       readings (sabotage S126 removes the stamp; this arm and the corpus's
+#       own capture-free `(?=a)b` cell are what see it). Under
+#       LOOK_FLAGS=--harness=product the default is the checker PRODUCT's DFA
+#       artifact, and the per-site COUNT floors below say it reached every
+#       emitter site the gate names.
 #
 # EVERY POPULATION IS ASSERTED EXACT, NEVER PRINTED, and never as a floor. A
 # sweep that generated nothing prints the same silence as one that agreed
@@ -147,6 +152,7 @@ run_arm() {
     local pat="$1" extra="$2" out="$3"
     local d="$WORKDIR/arm$RANDOM$RANDOM"
     mkdir -p "$d"
+    printf '%s\n' "$d" > "$WORKDIR/last_arm"   # §4's site floors read the artifact (a file: callers run this in $(...))
     # shellcheck disable=SC2086
     if ! pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -p rx $extra -o "$d/gen.c" --pattern "$pat" \
             2>"$d/err"; then
@@ -360,31 +366,126 @@ else
 fi
 
 # =========================================================================
-# §4 THE ENGINE ARMS
+# §4 THE ENGINE ARMS AND THE ANSWER GATE
 # =========================================================================
-eng_bad=0; eng_pat=0
+# THE POPULATION ([CHECKERS] U2e-2 gate item 3): the lookahead files the arm
+# always swept, the four lookbehind/startpos files, and the REVERSE-PASS
+# family (a primed reverse column needs a LOOKAHEAD, r168 B4): resolve
+# hosts, a reverse chain on a resolves machine (`(?<=ab)\d{4,8}c`), primed
+# reverse columns (`(?=ab)|a`, `x*(?=ab)[ab]+`), the forward by-class wide
+# table (`abcd\b|ab(?=cd)d*`) and distance cells above 255. Pinned EXACTLY
+# (K35), never a floor.
+# THE SUBJECTS: §4's OWN set, the shared 26 plus the cells the family needs
+# (the newline views, the chain widths, a^300 for the wide distances), read
+# by §4 only, so the shared set's pin and §1/§2's pins do not move.
+SUBJ4="$WORKDIR/subjects4"
+mkdir -p "$SUBJ4"
+cp "$SUBJDIR"/* "$SUBJ4"/
+A300="$(printf 'a%.0s' $(seq 300))"
+i=0
+for s in 'ab\n' 'abc\n' 'c\n' '\n' 'ab1111c' 'ab11111111c' 'a12345c' 'a12345cc' \
+         'abcda' 'xxab' 'xba' "$A300" "${A300}c" "${A300}cc"; do
+    printf '%b' "$s" > "$SUBJ4/$(printf 't%02d' "$i")"
+    i=$((i + 1))
+done
+NSUBJ4=$(ls "$SUBJ4" | wc -l)
+[ "$NSUBJ4" -eq 40 ] || die "§4's subject set is $NSUBJ4 files, not 40 (the shared 26 + 14)"
+REVPASS='(?<=ab)c+
+(?<!ab)c+
+(?<=c|zca)a*
+(?<=ab)c*\z
+(?<=ab)c+$
+(?<=ab)c[^c]*
+(?<=a\d{5})c+
+(?<!b\n)c*$
+(?<=ab)\d{4,8}c
+(?=ab)|a
+x*(?=ab)[ab]+
+abcd\b|ab(?=cd)d*
+(?<=a{300})c+
+(?<=a{300})c*\z'
+# The per-site COUNT floors (lever arm only: the VM artifact carries none of
+# these tables), each `name|the artifact text|a second text it needs too
+# (empty: none)`, counted over the default arm's artifacts and pinned
+# EXACTLY two-sided below (re-derive DELIBERATELY when the population or the
+# emitter moves). The member the gate names as carrying each: resolve-twin
+# `(?<=ab)c+` (every lookbehind member), reverse-min `(?<=c|zca)a*`,
+# edge-table `(?<!ab)c+`, primed-forward `(?<=ab)c+`, primed-reverse
+# `(?=ab)|a` and `x*(?=ab)[ab]+`, forward-decode `(?=ab)|a`,
+# reverse-chain-on-resolves `(?<=ab)\d{4,8}c`, by-class-dist
+# `abcd\b|ab(?=cd)d*`.
+SITES='resolve-twin|rx_reverse_twin[|
+reverse-min|accept_cell - 1|
+edge-table|rx_reverse_is_accepting_at_edge[|
+primed-forward|forward_primed_seed_state[|
+primed-reverse|reverse_primed_seed_state[|
+forward-decode|forward_accept_value|
+reverse-chain-on-resolves|rx_reverse_twin[|reverse_scan
+by-class-dist|is_accepting_by_class|forward_accept_value'
+SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=41 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
+case " $LOOK_FLAGS " in *" --harness=product "*) count_sites=1 ;; *) count_sites=0 ;; esac
+: > "$WORKDIR/site_hits"
+SUBJ_SHARED="$SUBJDIR"
+SUBJDIR="$SUBJ4"   # run_arm / run_oracle read it: §4's own set from here to the section's end
+eng_bad=0; eng_pat=0; eng_cells=0; vm_notes=0
 while IFS= read -r pat; do
     [ -n "$pat" ] || continue
     eng_pat=$((eng_pat + 1))
-    if ! run_arm "$pat" "" "$WORKDIR/e_def" >/dev/null; then
-        bad "§4 default arm could not build $pat"; eng_bad=$((eng_bad + 1)); continue
+    if ! n=$(compare_one "$pat" "" "§4 $pat"); then eng_bad=$((eng_bad + 1)); continue; fi
+    eng_cells=$((eng_cells + n))
+    if [ "$count_sites" -eq 1 ]; then
+        art="$(cat "$WORKDIR/last_arm")/gen.c"
+        while IFS='|' read -r sname stext stext2; do
+            grep -qF "$stext" "$art" || continue
+            [ -z "$stext2" ] || grep -qF "$stext2" "$art" || continue
+            printf '%s\n' "$sname" >> "$WORKDIR/site_hits"
+        done <<< "$SITES"
     fi
+    # the SECOND OPINION: --engine=vm against libpcre2's answers (`theirs`,
+    # the cells compare_one just compared), a NOTE, never the verdict
     if ! run_arm "$pat" "--engine=vm" "$WORKDIR/e_vm" >/dev/null; then
-        bad "§4 --engine=vm arm could not build $pat"; eng_bad=$((eng_bad + 1)); continue
+        echo "NOTE: §4 the --engine=vm second opinion could not build $pat"; vm_notes=$((vm_notes + 1))
+    elif ! diff -q "$WORKDIR/e_vm" "$WORKDIR/theirs" >/dev/null; then
+        echo "NOTE: §4 the --engine=vm second opinion disagrees with libpcre2 on $(diff "$WORKDIR/e_vm" "$WORKDIR/theirs" | grep -c '^<') cells of $pat"
+        vm_notes=$((vm_notes + 1))
     fi
-    if ! diff -q "$WORKDIR/e_def" "$WORKDIR/e_vm" >/dev/null; then
-        bad "§4 the DEFAULT selection and --engine=vm disagree on $pat — only the default carries the prefilter, which is built from the lookaround-ERASED pattern"
-        eng_bad=$((eng_bad + 1))
-    fi
-done < <(grep -h '^pattern ' "$SCRIPT_DIR"/lookahead.rxt \
+done < <({ grep -h '^pattern ' "$SCRIPT_DIR"/lookahead.rxt \
              "$SCRIPT_DIR"/captures.rxt "$SCRIPT_DIR"/quantified.rxt \
-             "$SCRIPT_DIR"/nonatomic_ahead.rxt | sed 's/^pattern //')
-if [ "$eng_pat" -lt 55 ]; then
-    bad "§4 swept only $eng_pat patterns (floor 55) — the arm is not populated"
+             "$SCRIPT_DIR"/nonatomic_ahead.rxt "$SCRIPT_DIR"/lookbehind.rxt \
+             "$SCRIPT_DIR"/lookbehind_widths.rxt "$SCRIPT_DIR"/lookbehind_group_alt.rxt \
+             "$SCRIPT_DIR"/startpos.rxt | sed 's/^pattern //'; printf '%s\n' "$REVPASS"; })
+SUBJDIR="$SUBJ_SHARED"
+if [ "$eng_pat" -ne 156 ]; then
+    bad "§4 swept $eng_pat patterns, not the 156 this pin is computed against (72 lookahead-file + 70 lookbehind/startpos-file blocks + 14 reverse-pass; re-derive DELIBERATELY, never a floor)"
 elif [ "$eng_bad" -eq 0 ]; then
-    ok "§4 the engine arms: $eng_pat patterns × $NSUBJ subjects × every startpos, DEFAULT and --engine=vm identical cell for cell. The default is the arm that carries the erased-lookaround prefilter, and an erased lookaround is loudly wrong — \`(?=a)b\` erased is \`b\`, which MATCHES \"b\" where the truth is NOMATCH"
+    ok "§4 the answer gate: $eng_pat patterns / $eng_cells cells over §4's $NSUBJ4 subjects × every startpos, the DEFAULT selection's artifact (LOOK_FLAGS='$LOOK_FLAGS') equal to libpcre2 cell for cell, every group span; --engine=vm second opinion: $vm_notes NOTE(s)"
 else
-    bad "§4 the engine arms: $eng_bad of $eng_pat patterns disagree between the default selection and --engine=vm"
+    bad "§4 the answer gate: $eng_bad of $eng_pat patterns disagree with libpcre2 (LOOK_FLAGS='$LOOK_FLAGS')"
+fi
+if [ "$count_sites" -eq 1 ]; then
+    got_sites=""
+    while IFS='|' read -r sname _ _; do
+        k=$sname
+        got_sites="$got_sites $k=$(grep -cx "$k" "$WORKDIR/site_hits" || true)"
+    done <<< "$SITES"
+    got_sites="${got_sites# }"
+    if [ "$got_sites" = "$SITES_WANT" ]; then
+        ok "§4 the lever's site floors (artifacts per emitter site, pinned two-sided): $got_sites"
+    else
+        bad "§4 the lever's site floors moved: '$got_sites', pinned '$SITES_WANT' (a site at 0 is a gate member the lever no longer reaches; re-derive a moved count DELIBERATELY)"
+    fi
+fi
+# THE REFUSAL ROW (gate item 3, e2): a product lookaround beside a word
+# boundary over the Unicode word set REFUSES (the island's exclusion), on
+# either arm; the expectation is the refusal itself.
+r4d="$WORKDIR/r4"; mkdir -p "$r4d"
+if pcrec_run "$PCREC" $LOOK_FLAGS --features "$FEATS" -e utf8 --ucp -p rx -o "$r4d/gen.c" \
+        --pattern '(?<=ab)\bc' 2>"$r4d/err"; then
+    bad "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' compiled; it must refuse (the Unicode word set's island exclusion)"
+elif ! grep -q 'Unicode word set' "$r4d/err"; then
+    bad "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' refused for another reason: $(head -1 "$r4d/err")"
+else
+    ok "§4 the refusal row: -e utf8 --ucp '(?<=ab)\\bc' refuses, naming the Unicode word set"
 fi
 
 # =========================================================================
@@ -503,6 +604,13 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
         bad "§7 could not build $g4pat"; g4_bad=$((g4_bad + 1)); continue
     fi
     g4mine="$(printf '%s\t0\n' "$WORKDIR/g4subj" | "$TIMEOUT_BIN" 60 "$g4d/t")"
+    # [CHECKERS] U2e-2 r175 COORD-1: the give-up class is the VM's (its work
+    # budget); a DFA artifact (LOOK_FLAGS=--harness=product) has no budget
+    # and answers libpcre2's nomatch, so the expectation is the ENGINE's
+    if [ "$g4want" = giveup ] && cat "$g4d/gen.c" "$g4d/gen.h" 2>/dev/null |
+            grep -q '^#define RX_ENGINE "dfa"'; then
+        g4want=answer
+    fi
     case "$g4want:$g4mine" in
         answer:nomatch) ;;
         giveup:"giveup -2"|giveup:"giveup -4") ;;
@@ -511,7 +619,7 @@ for spec in "(?<=a{1,255})b 60000 answer" "(?<=a{1,254}b) 4000 answer" \
     esac
 done
 if [ "$g4_bad" -eq 0 ]; then
-    ok "§7 the budget cell: the common path answers nomatch (= libpcre2) at 60,000 bytes; the worst case answers at 4,000 and gives up with PCREC_ERR_STEPS/WORK at 20,000 (measured boundary 7,890), never PCREC_ERR_FRAMES"
+    ok "§7 the budget cell: the common path answers nomatch (= libpcre2) at 60,000 bytes; the worst case answers at 4,000 and, on a VM artifact, gives up with PCREC_ERR_STEPS/WORK at 20,000 (measured boundary 7,890), never PCREC_ERR_FRAMES (a DFA artifact answers libpcre2's nomatch there)"
 fi
 
 # =========================================================================

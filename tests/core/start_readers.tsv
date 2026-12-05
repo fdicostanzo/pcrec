@@ -13,13 +13,13 @@
 # states, every start and every column row included), ACCESSOR (the column's
 # own readers, src/ir/dfa.c), EMPTY (proves "dead"/"never matches"), SEED (reads
 # the ONE-BYTE seed family as the start), START0 (reads `s0` alone: the
-# position-0 start, never a column member), EMIT (writes start text; dark
-# until U2e-2: `analyses[]`' `product-unemitted` declines every product
-# machine's DFA route), CHECKER (a checker machine: no column), ROUTE (a
+# position-0 start, never a column member), EMIT (writes start text; on a
+# product machine under `--harness=product` since U2e-2 (f); no default
+# compile builds one until U3), CHECKER (a checker machine: no column), ROUTE (a
 # routing assertion), LEGEND (comment text). Read with docs/dev/lanes/
 # u2efix_report.md "Census by role".
 src/ir/dfa.c	build_dfa_body	BUILD	nprime,prime,s0,s1g,s1u,seedcol	the builder: assigns s0/s1u/s1g and builds the column (row 0 = s1u)
-src/ir/dfa.c	dist_accept_reachable	FACT	s0,s1g +pcrec_dfa_seed_rows +pcrec_dfa_seed_of	K174 (1): every start is a root of the run reachability (s0, the \G family, every column row through the accessors)
+src/ir/dfa.c	dist_accept_walk	FACT	s0,s1g +pcrec_dfa_seed_rows +pcrec_dfa_seed_of	K174 (1): every start is a root of the run reachability (also the edge-read population, r175 ANSWERS-2) (s0, the \G family, every column row through the accessors)
 src/ir/dfa.c	decline_framed	BUILD	nprime,s0,s1g,s1u,seedcol	the decline landing empties the view: s0/s1u/s1g -1, seedcol NULL, nprime 0 (r163 R-3 + u2efix)
 src/ir/dfa.c	seed_cell	ACCESSOR	s1u,seedcol	the one cell read of the column (s1u when there is none)
 src/ir/dfa.c	pcrec_dfa_seed_of	ACCESSOR	nprime,seedcol	the cell read with the range invariant

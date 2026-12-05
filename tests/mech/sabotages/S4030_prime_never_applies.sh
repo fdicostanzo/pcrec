@@ -10,7 +10,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
 SAB_DESC='seed_primed_applies answers false: the primed column is never read ((a), gate item 7)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4030."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"dfa\"\|primed_seed_state\[" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"dfa\"\|primed_seed_state\[" r.c'
 SAB_REACH_EXPECT='RX_ENGINE "dfa"
 primed_seed_state['
 SAB_COUNT=1

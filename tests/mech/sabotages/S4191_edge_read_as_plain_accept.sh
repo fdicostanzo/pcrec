@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the reverse walk termination at position 0 records the plain accept table, not the EDGE table'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4191.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -q "RX_DFA_START \"reverse-pass\"" r.c && grep -qF "accept_cell = rx_reverse_is_accepting_at_edge[reverse_state];" r.c && echo REACH-EDGE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -q "RX_DFA_START \"reverse-pass\"" r.c && grep -qF "accept_cell = rx_reverse_is_accepting_at_edge[reverse_state];" r.c && echo REACH-EDGE'
 SAB_REACH_EXPECT='REACH-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

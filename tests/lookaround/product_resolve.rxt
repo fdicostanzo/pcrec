@@ -18,7 +18,7 @@
 # and the twin-as-view-target rule shape (src/opt/scanedge.c). Run two ways:
 # by test-corpus like every file here (a default compile, the VM answers),
 # and by tests/lookaround/run_product_emit.sh under `--harness=product
-# --harness=product-emit --engine=dfa`, which reads each block's artifact for
+# --engine=dfa`, which reads each block's artifact for
 # the twin table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
@@ -164,9 +164,11 @@ ms 4 "abab" 4 4
 
 # THE BY-CLASS TAIL: the reverse accept reads the class of the byte
 # below (`\b`), so the switch sits in the tail's bound arm, the bound
-# accept is written to read the floor's left byte (NOT witnessed here or
-# elsewhere: plants S74 and V2CTX on RESOLVE forms stay green, r173 CHECKS-3;
-# the witness question goes to (d)), and the twin steps at once. Negative:
+# accept is written to read the floor's left byte, and the twin steps at once.
+# The floor is `search_from` or 0 since (d) deleted the RESOLVE floor
+# (checkers.md (d) AS BUILT): at `search_from` the read is S74's, at 0 it is
+# the edge arm, witnessed by product_edge.rxt's `\B` block (r173 CHECKS-3
+# closed with the floor). Negative:
 # asked from above its window only.
 pattern (?<![a-z]{2})\b\w+
 features lookaround,assertions,classes

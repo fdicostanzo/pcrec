@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the landmark VERIFY scan alone never decodes its last accept (the search scans keep theirs)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4086.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "[a-z]+@(?=x\\n)x$" && grep -q "accept_cell = rx_lmverify_accepts(" r.c && grep -A6 "accept_cell = rx_lmverify_accepts(" r.c | grep -q "last_accept_position -= forward_accept_value - 1;" && echo REACH-LMVERIFY'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "[a-z]+@(?=x\\n)x$" && grep -q "accept_cell = rx_lmverify_accepts(" r.c && grep -A6 "accept_cell = rx_lmverify_accepts(" r.c | grep -q "last_accept_position -= forward_accept_value - 1;" && echo REACH-LMVERIFY'
 SAB_REACH_EXPECT='REACH-LMVERIFY'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

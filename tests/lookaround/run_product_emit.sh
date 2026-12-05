@@ -7,10 +7,11 @@
 # For every row of FILES (`file|table`):
 #   1. the file exists (a listed file missing is red);
 #   2. tests/harness/run.sh runs it with PCREC=build/pcrec-harness and
-#      RXTFLAGS="--harness=product --harness=product-emit --engine=dfa": every
+#      RXTFLAGS="--harness=product --engine=dfa": every
 #      case passes, at least one runs, and no pattern fails to compile. The
-#      forced engine REFUSES while `product-unemitted` declines, so a dropped
-#      lever is a compile failure here, never a VM pass;
+#      forced engine REFUSES a lookaround without the lever (the fallback row
+#      is the VM's), so a dropped lever is a compile failure here, never a
+#      VM pass;
 #   3. each pattern block's artifact under the same flags is
 #      `RX_ENGINE "dfa"` and carries the row's table (the site's own text):
 #      an answer-only file is green on the VM if a lever misses.
@@ -79,8 +80,8 @@
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
 #
-# At (f) the second lever goes: drop `--harness=product-emit` from LEVERS and
-# keep the forced engine.
+# At (f) (lane u2e2b6) the second lever went: LEVERS is `--harness=product`
+# with the forced engine.
 #
 # Env: PCREC_HARNESS (default: the pcrec-harness beside $PCREC, so a
 # sanitizer tree -- make ubsan/asan/san set PCREC to their own build dir --
@@ -92,7 +93,7 @@ cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
 PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
 CC="${CC:-gcc}"
-LEVERS="--harness=product --harness=product-emit --engine=dfa"
+LEVERS="--harness=product --engine=dfa"
 
 # file | the table every block's artifact must carry
 FILES='
@@ -100,6 +101,23 @@ tests/lookaround/product_prime.rxt|primed_seed_state
 tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
+'
+# EDGE FOLDS (r174 STRUCTURE-2, lane u2e2b6): `file|pattern` blocks whose
+# EDGE cells all equal their accept cells, so the edge table is NOT emitted
+# (`fold_edge`, emit_dfa.c): the block's artifact carries the twin table and
+# NO edge table, instead of the row's table. A positive lookbehind never
+# accepts at the edge beyond its plain accept. A fold that never fires is red
+# here; one that fires on a negative lookbehind is red on its answers and on
+# the row's table. The last three (r175 ANSWERS-1/-2) fold because their
+# only edge distances sit on states no reverse run reads (a dead branch:
+# `\Z\w`, `\z\w+`, `(?m)$[ab]`): the fold, the guard and the table read
+# the run-read population (`PcrecDfaFacts.edge_read`); before the fix the
+# guard read every state and refused the compile.
+EDGE_FOLDS='
+tests/lookaround/product_edge.rxt|[ab]+(?<=ab)$
+tests/lookaround/product_edge.rxt|c$|\Z\w(?<=\nb)$
+tests/lookaround/product_edge.rxt|c|\z\w+(?<=[^a]b)
+tests/lookaround/product_edge.rxt|(?m)(?<=\n[ab])$[ab]+?
 '
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='
@@ -169,6 +187,51 @@ RESOLVE='
 -fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
 ||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
+# DECLINE (U2e-2 (i), lane u2e2b6): `site|entry|subject|startpos|answer|
+# pattern` (pattern last). One cell per `PcrecDeclineSite` whose DELETION
+# (its reader call removed, or its `cand_rows[]` `.decline` role emptied)
+# moves the witness's artifact AND its answer: compiled under the levers,
+# `entry` s = `_search` from startpos (answer `a,b` or `-`), m = `_match`
+# (answer the end or `-`); every answer libpcre2 10.46's (ANCHORED for m),
+# the subject read with printf %b. The deletion plants are S4253-S4258;
+# window-reseed's goes red as a COMPILE failure (a second guard behind the
+# reader, checkers.md (i)). `cover-entry` is WITNESSED (r175 GENERAL-1: a
+# negative lookbehind keeps row 0 of the start-index column live; deleting
+# the site takes `RX_DFA_SCAN "cover"` and answers `xya` from 0 as 2,3, plant
+# S4301; `(?<!ab)c` on `abc`, product_prime.rxt's block, is its second red).
+# The site column is TIED TO THE SITE TABLE (r175 CHECKS-3, K35): every name
+# in src/ir/dfa.c's `decline_rows[]` is exactly one of a DECLINE cell site, a
+# DECLINE_REACH site or a DECLINE_COST site, and every site named here is in
+# the table, so a deleted row or an invented site is red.
+DECLINE='
+reseed|s|acabc|0|4,5|(?<=ab)c\b
+window-reseed|s|abcdf|0|2,5|(?<=ab)c[de]f
+pinned|s|abc|2|3,3|(?<!ab)c*
+scan-head|m|abxxxxxxxx|2|10|(?<=ab)x{8}
+rev-end|s|xxa\n|0|1,3|x(?=a\n)a$
+cover-accept|s|aabc|0|1,3|a(?=bc)b?
+cover-entry|s|xya|0|-|(?<!xy)a
+cover-entry|s|abc|0|-|(?<!ab)c
+'
+# DECLINE_REACH (`site|RX_DFA_START value|pattern`, r175 GENERAL-2): a site
+# whose deletion MOVES the artifact and no answer (`landing`: the lookbehind
+# on the HIGHER-priority branch keeps the forward machine primed, so RECOVER
+# declines the landing and walks the reverse pass; deleted, the five take
+# `RX_DFA_START "landing"`, 0 diff over 1.9M cells, r175 VLAND). A
+# structural net, no answer: each must carry the declined route's start.
+# Whether `landing` may be DELETED on a primed machine (start_landing.md
+# §2.4's theorem) is the carried GENERAL-2 row (checkers.md).
+DECLINE_REACH='
+landing|reverse-pass|a(?:c(?<=xac)|b*)
+landing|reverse-pass|a(?:c(?<=xac)|)d*
+landing|reverse-pass|a(?:cc?(?<=xac)|)
+landing|reverse-pass|a(?:c(?<=xac)|b|)
+landing|reverse-pass|a(?:c(?<!xac)|)d*
+'
+# DECLINE_COST: a site that declines on PRICE, not a hazard (no answer red
+# by construction): `landmark` (since (a) primes the verify; S4000 its net;
+# the carried GENERAL-3 row asks whether it leaves `decline_rows[]`).
+DECLINE_COST='landmark'
 DEADCOST='
 a*(?=b)
 \w+(?=\W)
@@ -179,7 +242,7 @@ x*(?!a)
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
 WORK="$(mktemp -d -p "${TMPDIR:-/var/tmp}" product_emit.XXXXXX)" || exit 2
 trap 'rm -rf "$WORK"' EXIT
-fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0
+fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0 nfolds=0
 bad() { echo "FAIL: product-emit: $*"; fails=$((fails + 1)); }
 ok()  { echo "PASS: product-emit: $*"; passes=$((passes + 1)); }
 
@@ -213,7 +276,13 @@ while IFS='|' read -r file table; do
         blocks=$((blocks + 1))
         if ! compile "$pat" "$feats"; then bad "$file: '$pat' does not compile: $(head -1 "$WORK/err")"; continue; fi
         if ! grep -q '^#define RX_ENGINE "dfa"' "$WORK/art.c"; then bad "$file: '$pat' is not a DFA artifact"; continue; fi
-        if ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
+        if printf '%s\n' "$EDGE_FOLDS" | grep -qxF "$file|$pat"; then
+            if grep -q 'rx_reverse_is_accepting_at_edge\[' "$WORK/art.c" ||
+               ! grep -q 'rx_reverse_twin\[' "$WORK/art.c"; then
+                bad "$file: '$pat' should FOLD its edge table (twin, no edge table)"; continue
+            fi
+            nfolds=$((nfolds + 1))
+        elif ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
         reached=$((reached + 1))
     done < <("$TIMEOUT_BIN" 60 "$PCREC" --list-source "$file" |
              awk -F'\t' '/^#section/ { exit } !/^#/ && $1 == "pattern" { print $5 "\t" $7 }')
@@ -325,6 +394,81 @@ if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
     ok "deadstart: $ndead cells keep K176's test, never take it, answer libpcre2's, sanitizer-clean${SAN:+ under ASan+UBSan}"
 fi
 
+# DECLINE cells ((i)): one per decline site, libpcre2's answer under the levers
+ndecl=0 xfails0=$fails
+while IFS='|' read -r dsite dent dsubj dpos dwant dpat; do
+    [ -n "$dpat" ] || continue
+    ndecl=$((ndecl + 1))
+    printf -v dsubj '%b' "$dsubj"
+    if ! compile "$dpat" all; then bad "decline $dsite '$dpat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    if [ "$dent" = m ]; then
+        "$CC" -O1 -std=gnu11 -w -o "$WORK/drv" "$WORK/drv.c" -I"$WORK" &&
+            got="$("$TIMEOUT_BIN" 10 "$WORK/drv" "$dsubj" "$dpos")" ||
+            { bad "decline $dsite '$dpat': the driver does not build"; continue; }
+    else
+        "$CC" -O1 -std=gnu11 -w -DART='"art.c"' -I"$WORK" -o "$WORK/xdrv" "$WORK/sdrv.c" &&
+            got="$("$TIMEOUT_BIN" 10 "$WORK/xdrv" "$dsubj" "$dpos")" ||
+            { bad "decline $dsite '$dpat': the driver does not build or run"; continue; }
+    fi
+    [ "$got" = "$dwant" ] || bad "decline $dsite '$dpat' ($dent) from $dpos: got $got, libpcre2 $dwant"
+done <<< "$DECLINE"
+if [ "$ndecl" -gt 0 ] && [ "$fails" -eq "$xfails0" ]; then
+    ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
+fi
+nreach=0 rfails1=$fails
+while IFS='|' read -r rsite rstart rpat; do
+    [ -n "$rpat" ] || continue
+    nreach=$((nreach + 1))
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all -o "$WORK/art.c" \
+            --pattern "$rpat" 2>"$WORK/err"; then
+        bad "decline reach $rsite '$rpat': does not compile: $(head -1 "$WORK/err")"; continue
+    fi
+    grep -qxF "#define RX_DFA_START \"$rstart\"" "$WORK/art.c" ||
+        bad "decline reach $rsite '$rpat': RX_DFA_START is $(grep -o 'RX_DFA_START "[a-z-]*"' "$WORK/art.c"), not \"$rstart\" (the site no longer declines here)"
+done <<< "$DECLINE_REACH"
+[ "$nreach" -gt 0 ] && [ "$fails" -eq "$rfails1" ] &&
+    ok "decline reach: $nreach witnesses take the declined route's start (U2e-2 (i), r175 GENERAL-2)"
+# THE TIE to the site table (r175 CHECKS-3): the table's names, read from the
+# table itself, against the union of the three lists, each name in exactly one
+export LC_ALL=C   # K35: sort/comm/uniq below compare site names byte-wise
+tsites="$(sed -n 's/^ *\[PCREC_DSITE_[A-Z_]*\] *= *{ *"\([a-z-]*\)".*/\1/p' src/ir/dfa.c | sort)"
+ntsites=$(printf '%s\n' "$tsites" | grep -c .)
+listed="$( { printf '%s\n' "$DECLINE" | cut -d'|' -f1 | grep . | sort -u | sed 's/$/ cell/';
+             printf '%s\n' "$DECLINE_REACH" | cut -d'|' -f1 | grep . | sort -u | sed 's/$/ reach/';
+             printf '%s\n' $DECLINE_COST | sed 's/$/ cost/'; } | sort)"
+dup="$(printf '%s\n' "$listed" | cut -d' ' -f1 | uniq -d | tr '\n' ' ')"
+[ -z "$dup" ] || bad "decline tie: site(s) listed under more than one kind: $dup"
+miss="$(comm -23 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' ' -f1 | sort -u) | tr '\n' ' ')"
+extra="$(comm -13 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d' ' -f1 | sort -u) | tr '\n' ' ')"
+[ -z "$miss" ] || bad "decline tie: decline_rows[] site(s) with no cell, reach or cost row: $miss"
+[ -z "$extra" ] || bad "decline tie: listed site(s) not in decline_rows[]: $extra"
+[ "$ntsites" -eq 9 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 9 (re-derive DELIBERATELY)"
+[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] &&
+    ok "decline tie: the $ntsites decline_rows[] sites are each one cell, reach or cost row"
+
+# STATE COUNT (U2e-2 gate item 4, lane u2e2b6): tests/lookaround/
+# product_state_count.tsv's 51 census rows; the lever-on minimized SEARCH
+# count (PCREC_DFA_BUILD_TRACE's `site=search` line) must be <= the census's
+# n_after (the empirical ceiling, red only by growth) AND equal the row's
+# exact pin (two-sided: a shrink is a finding too); the row count is pinned.
+# The lever alone (no forced engine): six rows are capture groups, VM-bound,
+# whose search machine is still built and counted.
+nsc=0 scfails0=$fails
+while IFS=$'\t' read -r scid scceil scpin scpat; do
+    case "$scid" in ''|'#'*) continue ;; esac
+    nsc=$((nsc + 1))
+    scm="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all \
+            -o "$WORK/sc.c" --pattern "$scpat" 2>&1 | grep -P 'site=search\t' | grep -o 'minimized=[0-9]*' |
+            head -1 | cut -d= -f2)"
+    if [ -z "$scm" ]; then bad "state count $scid '$scpat': no search build traced"; continue; fi
+    [ "$scm" -le "$scceil" ] || bad "state count $scid '$scpat': minimized $scm > the census n_after $scceil"
+    [ "$scm" -eq "$scpin" ] || bad "state count $scid '$scpat': minimized $scm, pinned $scpin (re-pin only with a reason)"
+done < tests/lookaround/product_state_count.tsv
+[ "$nsc" -eq 51 ] || bad "state count: $nsc rows, pinned 51"
+if [ "$nsc" -eq 51 ] && [ "$fails" -eq "$scfails0" ]; then
+    ok "state count: 51 census rows within n_after and at their exact pins"
+fi
+
 # RESOLVE cells: twin REACH + floor/layout REACH, sanitizer-clean, libpcre2's span
 nres=0 rfails0=$fails
 while IFS='|' read -r rflags subj pos want reach pat; do
@@ -400,10 +544,12 @@ if [ "$ncost" -gt 0 ] && [ "$fails" -eq "$cfails0" ]; then
     ok "deadcost: $ncost default artifacts carry no unreachable dead-entry test"
 fi
 
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells)"
+nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
+[ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ] || [ "$nsc" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells, $nsc state-count rows)"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
+echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]
