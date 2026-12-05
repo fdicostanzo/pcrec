@@ -42,7 +42,7 @@ BLOCKS = [
  dict(c='THE BY-CLASS TAIL at position 0: the bound accept\'s scalar arm, then\nthe edge cell.',
       p='(?<![a-z]{2})\\b\\w+', f=F + ',assertions,classes',
       s=every('a1') + every('ab') + every('1b cd') + every('b c')),
- dict(c='A lookbehind at the MATCH END on a reverse-pass host (6.3\'s second EDGE\nplant: a reverse machine that resolved its pending lookbehind obligations\nat its own start, pos == n, as if at the edge, answers nomatch on `ab`;\nthe negative block below answers a match where libpcre2 has none).',
+ dict(c='A lookbehind at the MATCH END on a reverse-pass host (6.3\'s `ab(?<=ab)$`\nis a fixed-width `end-minus-width` host): the obligation is read by the\nmatch\'s own bytes. NOT the second EDGE plant\'s witness (S4193 stays green\nhere); that plant reds on product_resolve.rxt\'s empty END-view matches,\n`(?<=ab)c*\\z` on `ab` from 2.',
       p='[ab]+(?<=ab)$', f=F + ',assertions',
       s=every('ab') + every('bab') + every('ba') + ['aab\n', 'abb']),
  dict(c='Its negative sibling: `ab` is nomatch, `ba` from 0 is `0 2`.',

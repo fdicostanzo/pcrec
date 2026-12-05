@@ -132,10 +132,11 @@ ms 1 "b c" 2 3
 ms 2 "b c" 2 3
 ns 3 "b c"
 
-# A lookbehind at the MATCH END on a reverse-pass host (6.3's second EDGE
-# plant: a reverse machine that resolved its pending lookbehind obligations
-# at its own start, pos == n, as if at the edge, answers nomatch on `ab`;
-# the negative block below answers a match where libpcre2 has none).
+# A lookbehind at the MATCH END on a reverse-pass host (6.3's `ab(?<=ab)$`
+# is a fixed-width `end-minus-width` host): the obligation is read by the
+# match's own bytes. NOT the second EDGE plant's witness (S4193 stays green
+# here); that plant reds on product_resolve.rxt's empty END-view matches,
+# `(?<=ab)c*\z` on `ab` from 2.
 pattern [ab]+(?<=ab)$
 features lookaround,assertions
 m "ab" 0 2
