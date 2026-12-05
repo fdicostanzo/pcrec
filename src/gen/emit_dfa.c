@@ -180,6 +180,24 @@ static const char *dfa_match_name(Ctx *cx);
  * what stops a `strcmp(name, "unwrapped")` growing somewhere as a second
  * reading of the same selection. */
 static bool dfa_match_is_unwrapped(Ctx *cx);
+/* Is a `_match` entry (`_match` or `_match_caps`) emitted? With
+ * `dfa_match_is_unwrapped` it decides the anchored machine's VERIFY body
+ * (the `_match` entry's finish form) -- and so whether that walk's tables
+ * have a reader (`prime_machine_walked`). */
+static bool dfa_match_entries_emitted(const Ctx *cx)
+{
+    return pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
+           pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS);
+}
+/* [FINDALL-NEXT] Is the find-all iterator's retry over the notempty machine
+ * emitted (`pcrec_emit_dfa_retry`)? One answer for the iterator's emission,
+ * the island's table pooling (`isl_retry_emitted`) and the priming pool
+ * (`prime_machine_walked`). */
+static bool dfa_retry_emitted(Ctx *cx)
+{
+    return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+}
 
 /* [OPT-5 STEP 2] AXIS J's chosen object's name, forward-declared for axis G's
  * reason exactly: the selection lives beside its candidate list far below and
@@ -6844,6 +6862,27 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
  * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
  * carrying a start-index column the map does not name is an internal error
  * (its start could not be primed). */
+/* Is machine `d`'s walk emitted in this artifact, so that a priming table
+ * pooled for it has a reader? The forward machine where the path walks it
+ * (the search, or ENG_ATTEMPT's labels), the reverse where RECOVER's row needs
+ * it, the anchored where the path or the unwrapped `_match` runs it, the
+ * notempty machine where the find-all retry does (`isl_retry_emitted`'s
+ * question for the island). Every other machine answers true: its role maps
+ * no priming table, which `prime_pool_emit` refuses loudly. A wrong false is
+ * loud too: the walk's late ask is refused by `pcrec_tbl_done`. */
+static bool prime_machine_walked(Ctx *cx, const Dfa *d)
+{
+    Job *job = cx->job;
+    unsigned m = cand_path_members(cx);
+    if (d == &job->dfa)  return (m & (CAND_MF | CAND_MATT)) != 0;
+    if (d == &job->rdfa) return (m & CAND_MR) != 0;
+    if (d == &job->adfa)
+        return (m & CAND_MA) != 0 ||
+               (dfa_match_entries_emitted(cx) && dfa_match_is_unwrapped(cx));
+    if (d == &job->nedfa) return dfa_retry_emitted(cx);
+    return true;
+}
+
 static void prime_pool_emit(Ctx *cx, StrBuf *c)
 {
     Job *job = cx->job;
@@ -6854,6 +6893,11 @@ static void prime_pool_emit(Ctx *cx, StrBuf *c)
     for (size_t i = 0; i < sizeof machines / sizeof machines[0]; i++) {
         const Dfa *d = machines[i];
         if (d->nprime == 0) continue;
+        /* a machine no emitted walk reads pools nothing: its tables would be
+         * file-scope definitions no function reads (-Wunused-const-variable
+         * under the harness's -Werror: `bar(?=baz)`'s primed reverse machine
+         * on an `end-minus-width` path) */
+        if (!prime_machine_walked(cx, d)) continue;
         const char *side, *cls, *next;
         const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
         if (!pt)
@@ -15181,8 +15225,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
  * with the search machines' then. */
 static bool isl_retry_emitted(Ctx *cx)
 {
-    return cx->job->nedfa.island && pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
-           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+    return cx->job->nedfa.island && dfa_retry_emitted(cx);
 }
 
 /* The search walk's two machines' tables, by name (`fn`: the search body). */
@@ -17756,8 +17799,7 @@ void pcrec_emit_dfa(Ctx *cx)
      * reading of the predicate that chose it. */
     /* [EMIT-ENTRIES] `_match_caps` reaches `_match` on the first two forms,
      * so an omitted `_match` is an omitted pair there. */
-    if (pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
-        pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS)) {
+    if (dfa_match_entries_emitted(cx)) {
         const PcrecFinish fin = {
             dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ? PCREC_FIN_NOMATCH
             : dfa_match_is_unwrapped(cx) ? PCREC_FIN_VERIFY : PCREC_FIN_FILTER,
@@ -17775,7 +17817,7 @@ in_entries:
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT)) {
         const PcrecIterText it = {
             .vm = false,
-            .retry = (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0,
+            .retry = dfa_retry_emitted(cx),
         };
         const PcrecEntryText t = { .iter = &it };
         if (it.retry) pcrec_emit_dfa_retry(cx, c);
