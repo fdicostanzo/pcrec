@@ -163,6 +163,11 @@ RESOLVE='
 -fno-premul-table|xabc|3|3,4|RX_DFA_TABLE "indexed"|(?<=ab)c+
 |ab cd|3|3,5|reverse_floor = 0;|(?<![a-z]{2})\b\w+
 |ab1 cd|4|4,6|reverse_floor = 0;|(?<![a-z]{2})\b\w+
+|cc|0|0,2|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
+|bcc|1|1,3|rx_reverse_is_accepting_at_edge[reverse_state]|(?<!ab)c+
+-fno-premul-table|c|0|0,1|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+-fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
+||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
 DEADCOST='
 a*(?=b)
@@ -277,8 +282,16 @@ int main(int argc, char **argv)
 {
     ptrdiff_t caps[1][2];
     (void)argc;
-    int rc = rx_search((const unsigned char *)argv[1], strlen(argv[1]),
-                       (size_t)atol(argv[2]), caps);
+    /* the subject lives in an EXACT-SIZE heap copy (r174 CHECKS-2): ASan
+     * guards a malloc'd block's redzones, never argv storage, so a walk that
+     * reads one byte below the subject (a floor-0 arm that stops stopping,
+     * plant VNB) or past its end is a sanitizer report here */
+    size_t len = strlen(argv[1]);
+    unsigned char *subj = malloc(len ? len : 1);
+    if (!subj) return 2;
+    memcpy(subj, argv[1], len);
+    int rc = rx_search(subj, len, (size_t)atol(argv[2]), caps);
+    free(subj);
     if (rc == 1) printf("%td,%td\n", caps[0][0], caps[0][1]); else printf("-\n");
     return rc < 0;
 }
