@@ -23,7 +23,14 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `113` on every artifact today ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
+- **`rx_info.abi` is `114` on every artifact today ([K176], lane u2e2b2abi 2026-12-04; 113 -> 114; closure r171b ruling 2).**
+  A DEFAULT DFA lookahead artifact whose reverse machine's start can be dead (by the emitter's analysis; `a*(?=b)`,
+  `\w+(?=\W)`) gains one line in RECOVER after the reverse initializer, `if (rx_reverse_is_dead(reverse_state)) return 0;`,
+  the dead-start test K176's fix emits wherever a start can be dead. 14 patterns of the lookaround set move (and 14 of the
+  unique set). No answer moves (exhaustive to length 6 under ASan: identical answers); no default subject is known to take
+  the dead entry.
+
+- **`rx_info.abi` was `113` on every artifact ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
   An `.rxt` compile makes the compound choice `--pattern` makes for the same pattern and options: the
   compile driver no longer declines the compound walk for an `.rxt` definition set or composer, and a compound's part compiles
   take the parent's definition set and composer (the same record), so a target calling a definition such as `^(?&d)|c$`

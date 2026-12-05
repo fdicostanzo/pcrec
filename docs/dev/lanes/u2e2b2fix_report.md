@@ -60,11 +60,11 @@ Filed in docs/dev/known_issues.md (K176, FIXED on this branch). In brief:
   wrong there, and that is (c)'s (the forward end is speculative until the
   accept value lands; r171 ANSWERS-N1). The contract derivation does not
   show otherwise: the reverse pass cannot answer for a false end.
-- DEFAULT-REACHABLE: NO. The test is emitted only where
+- DEFAULT-REACHABLE: UNPROVEN (CORRECTED by closure r171b: the first draft said NO and "byte-identical"; wrong, see u2e2b2abi_report.md). The test is emitted only where
   `dfa_entry_can_be_dead` holds; 46 right-context default compiles
   (`\b`/`\B`/`$`/`\Z`/`\z`/`(?m)$` hosts, byte and `-e utf8`, `--features
   all`) are byte-identical to BASE, 19 of them `seeded`. The full sweep is
-  job 322 (declared movers: none). No abi event.
+  job 322 (declared movers: none). CORRECTED (r171b ruling 2): 28 default DFA lookahead rows gain the RECOVER dead-start line; it IS an abi event, 113 -> 114, lane u2e2b2abi.
 - Witness population (the brief's): 26 hosts (r171's 16 reverse-primed +
   10 negative/bounded), ASan+UBSan, every subject 0..7: BASE 8ba158a7a 7
   crash (`x*(?=ab)`, `[ab]*(?=ab)`, `[ab]+(?=ab)`, `x+(?=ab)`,
