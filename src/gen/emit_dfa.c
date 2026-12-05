@@ -4437,6 +4437,43 @@ static bool dfa_entry_can_be_dead(const Dfa *d)
     return d->s0 < 0 || dfa_seed_has_dead(d);
 }
 
+/* Can a walk SEEDED AT AN ACCEPT OF `fd` be entered dead on `rd`? RECOVER's
+ * reverse walk starts at the forward scan's last accept `e` (K176): the seed
+ * is `rd`'s cell at the class of `s[e]`, or its `s0` where `e == n`, on any
+ * row of a primed column (the priming walk's row is not known here, so every
+ * row is asked). So a dead cell is an ENTRY only where a forward accept can
+ * put the walk on it: `s0` where some state of `fd` accepts with no byte to
+ * its right (`acc_cell`, the probe `accepts` reads at `n`; the END and EOL
+ * views are states of their own, so the loop over states covers them), a
+ * byte column where some state accepts in that byte's class view
+ * (`accw_cell`, the probe `accepts_class` reads). Both are the cell
+ * derivations the accept tables are emitted from, so every site that records
+ * an accept records one of these. Never narrower than the truth: every state
+ * is asked, reachable or not. An island machine (a character's atom decides
+ * past 0x80) is asked `dfa_entry_can_be_dead`, the machine-only answer. */
+static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
+{
+    if (fd->island || rd->island) return dfa_entry_can_be_dead(rd);
+    bool end = false, any = false;
+    bool byte[256] = { false };
+    for (int i = 0; i < fd->n; i++) {
+        if (acc_cell(fd, i)) end = true;
+        for (int b = 0; b < 256; b++)
+            if (accw_cell(fd, i, fd->clsmap[b])) byte[b] = any = true;
+    }
+    if (end && rd->s0 < 0) return true;
+    /* the `constant` seed: every entry is `s0` */
+    if (!dfa_start_from_context(rd)) return rd->s0 < 0 && any;
+    const int rows = pcrec_dfa_seed_rows(rd);
+    for (int b = 0; b < 256; b++) {
+        if (!byte[b]) continue;
+        for (int row = 0; row < rows; row++)
+            if (pcrec_dfa_seed_of(cx, rd, row, upc_of_class(rd, rd->clsmap[b])) < 0)
+                return true;
+    }
+    return false;
+}
+
 /* Does THIS machine's table take the pre-multiplied form?
  *
  * ONE DERIVATION, THREE READERS — this file's standing rule (`unanch_start`,
@@ -6116,6 +6153,12 @@ struct DfaForm {
      * by `dfa_form_derive` from the direction, never left to a zero. */
     const char    *lbl;
     const char    *dead;
+    /* K176 THE MACHINE WHOSE ACCEPT PLACES THIS WALK'S SEED, where the caller
+     * knows it (RECOVER: the forward machine; `emit_reverse_block`'s
+     * `seeder`): the dead-entry test is then asked of the cells that machine's
+     * accepts can reach (`dfa_seeded_entry_can_be_dead`). NULL (from
+     * `dfa_form_derive`) on every other walk, which asks the machine alone. */
+    const Dfa     *seeder;
     /* [START-LANDING] the NEXT block RECORDS its landing (`pf_close`): the
      * forward search machine whose RECOVER row is `landing`. False from
      * `dfa_form_derive`; `emit_unanchored`, which holds the RECOVER row,
@@ -14020,7 +14063,9 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * dead and names no statement would step from the dead sentinel (an
      * out-of-bounds read in the emitted code, K176): refused here, loudly,
      * for every direction rather than per caller. */
-    if (f->entry_set ? f->entry_dead : dfa_entry_can_be_dead(f->d)) {
+    if (f->entry_set ? f->entry_dead
+        : f->seeder ? dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d)
+        : dfa_entry_can_be_dead(f->d)) {
         if (!f->dead)
             pcrec_ctx_fail(f->cx, 0, "internal error: the %s walk can be entered "
                            "at its dead state and names no statement for it (K176)",
@@ -14179,15 +14224,21 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
  * dead, and so may RECOVER's (K176): under a lookahead or a right-hand
  * context the forward accept is not the reverse seed's own fact. The test is
  * emitted only where the seed CAN be dead (`emit_scan_loop`), so a machine
- * whose seed cells are all live keeps its text. The names stay RECOVER's
+ * whose seed cells are all live keeps its text. `seeder` is the machine whose
+ * accept places the seed, where that is known (RECOVER: the forward machine),
+ * so only the cells its accepts can reach are asked (K176's cost: a default
+ * lookahead whose forward accept already read the reverse seed's context
+ * keeps the walk without the test); NULL for a speculative seed (rev-end's,
+ * the landmark's), which asks every cell. The names stay RECOVER's
  * spellings: the one caller that would need others (rev-inner, D151) is
  * filed. */
 static void emit_reverse_block(StrBuf *c, const DfaForm *rev, const char *label,
-                               const char *dead_skip)
+                               const char *dead_skip, const Dfa *seeder)
 {
     DfaForm f = *rev;
     f.lbl = label;
     f.dead = dead_skip;
+    f.seeder = seeder;
     emit_scan_loop(c, &f);
 }
 
@@ -14401,7 +14452,7 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
     /* ONE no-start exit, two readers: a walk that records no start and a walk
      * entered dead (K176) both mean "no start for this end" */
     const char *nostart = "return 0;";
-    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, nostart);
+    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, nostart, fwd->d);
     pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) %s\n", nostart);
     /* D164 B3 the reverse pass started at the CONSUMED end; the match's end is
      * the marked one, the forward accept's distance back. */
@@ -15409,7 +15460,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "        if (match_end_position < search_from) break;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, &rev, "revend", "continue;");
+    emit_reverse_block(c, &rev, "revend", "continue;", NULL);
     pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) continue;\n"
                "        if (match_start_position < revend_start) {\n"
                "            revend_start = match_start_position;\n"
@@ -15582,7 +15633,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "            size_t match_start_position = (size_t)-1;\n"
                "            size_t rewind_position = match_end_position;\n");
     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
-                       "{ landmark_position++; continue; }");
+                       "{ landmark_position++; continue; }", NULL);
     pcrec_sb_puts(c, "            if (match_start_position == (size_t)-1) { landmark_position++; continue; }\n"
                "            lmwalk_start = match_start_position;\n"
                "        }\n");
