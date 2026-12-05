@@ -5994,10 +5994,14 @@ struct DfaDir {
      * be the one to say so — its first statement is the accept probe, which
      * reads `is_accepting[state]` before any dead test. So the entry answers
      * it, once per call and off the loop, wherever `dfa_entry_can_be_dead`
-     * says the initializer can write the dead state at all. NULL where the
-     * caller has already established a live entry: the REVERSE walk begins
-     * at an end the forward pass accepted, and that acceptance read the same
-     * right-hand context the reverse seed reads. */
+     * says the initializer can write the dead state at all. NULL on the two
+     * BACKWARD directions (reverse, landmark): what a dead start means there
+     * is each CALLER's no-start exit (RECOVER's `return 0`, rev-end's
+     * `break`/`continue`, the landmark walk's next hit), so the caller names
+     * it on the form or through `emit_reverse_block`'s `dead_skip`, and
+     * `emit_scan_loop` refuses a form that can be entered dead with none
+     * (K176: "a live entry because the forward pass accepted" was false
+     * under a lookahead, whose forward accept is not yet its own). */
     const char *dead_entry;
     /* "a context byte exists" and that byte — or NULL for both where the
      * context byte is the one BEFORE the walk's start, `subject[from - 1]`
@@ -14015,10 +14019,18 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
     /* A MACHINE ENTERED DEAD HAS NO MATCH, and this is the only place that
      * can say so: the loop's first statement is the accept probe, and the
      * dead state has no row in the accept table. `dead_entry` is the
-     * direction's own "no match" (see `DfaDir`). */
-    if (f->dead && (f->entry_set ? f->entry_dead : dfa_entry_can_be_dead(f->d)))
+     * direction's own "no match" (see `DfaDir`). A form that can be entered
+     * dead and names no statement would step from the dead sentinel (an
+     * out-of-bounds read in the emitted code, K176): refused here, loudly,
+     * for every direction rather than per caller. */
+    if (f->entry_set ? f->entry_dead : dfa_entry_can_be_dead(f->d)) {
+        if (!f->dead)
+            pcrec_ctx_fail(f->cx, 0, "internal error: the %s walk can be entered "
+                           "at its dead state and names no statement for it (K176)",
+                           f->lbl);
         pcrec_sb_printf(c, "%sif (%s_%s_is_dead(%s)) %s\n", ind, f->p,
                   f->dir->c.name, f->dir->statev, f->dead);
+    }
     /* THE ONE ENTRY, and it costs at most one compare PER SEARCH rather than
      * per byte. `emit_init` is the only writer of the state variable outside
      * the loop, and a state that is already a head must reach the edge body
@@ -14160,19 +14172,25 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
  * caller's, which compares the result per seed).
  *
  * `label` stems the block's edge labels: a second copy of the walk in one
- * function needs its own. `dead_skip`, where non-NULL, is what a DEAD seed
- * does before the block's first view lookup reads `view[row(dead)]` (an
- * out-of-bounds read, revend.md §3.7, X1): a SPECULATIVE seed (rev-end's `n`
- * and `n - 1`, rev-inner's landmark) may be dead; RECOVER's seed is a real
- * forward accept and never is, so it passes NULL and its text is unchanged.
- * The names stay RECOVER's spellings: the one caller that would need others
- * (rev-inner, D151) is filed. */
+ * function needs its own. `dead_skip` (required) is what a DEAD seed does
+ * before the block's first view lookup reads `view[row(dead)]` (an
+ * out-of-bounds read, revend.md §3.7, X1): the caller's own NO-START exit,
+ * the statement it runs when the walk records no start. The reverse pass
+ * finds the start of a match whose end is known; a dead start is the
+ * machine saying no match ends there, i.e. no start for this end. A
+ * SPECULATIVE seed (rev-end's `n` and `n - 1`, rev-inner's landmark) may be
+ * dead, and so may RECOVER's (K176): under a lookahead or a right-hand
+ * context the forward accept is not the reverse seed's own fact. The test is
+ * emitted only where the seed CAN be dead (`emit_scan_loop`), so a machine
+ * whose seed cells are all live keeps its text. The names stay RECOVER's
+ * spellings: the one caller that would need others (rev-inner, D151) is
+ * filed. */
 static void emit_reverse_block(StrBuf *c, const DfaForm *rev, const char *label,
                                const char *dead_skip)
 {
     DfaForm f = *rev;
     f.lbl = label;
-    if (dead_skip) f.dead = dead_skip;
+    f.dead = dead_skip;
     emit_scan_loop(c, &f);
 }
 
@@ -14383,8 +14401,11 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
                "        size_t match_end_position = last_accept_position;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, NULL);
-    pcrec_sb_puts(c, "        if (match_start_position == (size_t)-1) return 0;\n");
+    /* ONE no-start exit, two readers: a walk that records no start and a walk
+     * entered dead (K176) both mean "no start for this end" */
+    const char *nostart = "return 0;";
+    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, nostart);
+    pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) %s\n", nostart);
     /* D164 B3 the reverse pass started at the CONSUMED end; the match's end is
      * the marked one, the forward accept's distance back. */
     if (fwd->accv)
