@@ -10,8 +10,10 @@ the Linux dev box (docs/testing.md "The boxes").
 
 SPEC defines HEAD (the file's leading comment) and BLOCKS, a list of
 dict(c=comment, p=pattern, f=features, fl=flags, e=encoding, eng=engine,
-po=1 for `# pcre2-only`, s=[subjects] or 'perr'). A subject is a str/bytes,
-or (startpos, subject). A `perr` block asserts libpcre2 refuses it too
+po=1 for `# pcre2-only`, s=[subjects] or 'perr', mg=[subjects]). A subject is
+a str/bytes, or (startpos, subject). An `mg` subject's count is libpcre2's
+global iteration, asked of the probe one search at a time from each match's
+end; it is refused on an empty match (the NOTEMPTY retry is not modelled). A `perr` block asserts libpcre2 refuses it too
 (`ok=1`: libpcre2 accepts it, for pcrec's documented capability refusals).
 
 The probe is built on demand into build/p2gen/ (gitignored) with plain `gcc`
@@ -42,6 +44,20 @@ def esc(b):
         else:
             o += '\\x%02x' % x
     return o
+
+
+def mg_count(exe, opts, pb, sb):
+    """libpcre2's global count over `sb` (rxt_format.md §1.7.1) for a pattern
+    whose matches are never empty: search on from each match's end."""
+    pos, n = 0, 0
+    while pos <= len(sb):
+        t = subprocess.run([exe, opts, pb.hex(), '%d:%s' % (pos, sb.hex())],
+                           capture_output=True, text=True).stdout.split('\n')[1].split()
+        if t[0] != 'M':
+            break
+        assert int(t[2]) > int(t[1]), ('mg on an empty match', pb, sb)
+        n, pos = n + 1, int(t[2])
+    return n
 
 
 def main():
@@ -99,6 +115,9 @@ def main():
                     out.append('g %d %d %d' % (g, v[2 * g], v[2 * g + 1]))
             else:
                 raise SystemExit('give-up %s %s' % (b['p'], line))
+        for sb in b.get('mg', []):
+            sb = sb.encode() if isinstance(sb, str) else sb
+            out.append('mg "%s" %d' % (esc(sb), mg_count(exe, opts, pb, sb)))
         out.append('')
     print('\n'.join(out))
 

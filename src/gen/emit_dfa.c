@@ -4437,6 +4437,47 @@ static bool dfa_entry_can_be_dead(const Dfa *d)
     return d->s0 < 0 || dfa_seed_has_dead(d);
 }
 
+/* Can a walk SEEDED AT AN ACCEPT OF `fd` be entered dead on `rd`? RECOVER's
+ * reverse walk starts at the forward scan's last accept `e` (K176): the seed
+ * is `rd`'s cell at the class of `s[e]`, or its `s0` where `e == n`, on any
+ * row of a primed column (the priming walk's row is not known here, so every
+ * row is asked). So a dead cell is an ENTRY only where a forward accept can
+ * put the walk on it: `s0` where some state of `fd` accepts with no byte to
+ * its right (`acc_cell`, the probe `accepts` reads at `n`; the END and EOL
+ * views are states of their own, so the loop over states covers them), a
+ * byte column where some state accepts in that byte's class view
+ * (`accw_cell`, the probe `accepts_class` reads). Both are the cell
+ * derivations the accept tables are emitted from, so every site that records
+ * an accept records one of these. Never narrower than the truth: every state
+ * is asked, reachable or not. An island machine (a character's atom decides
+ * past 0x80) is asked `dfa_entry_can_be_dead`, the machine-only answer. */
+static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
+{
+    if (fd->island || rd->island) return dfa_entry_can_be_dead(rd);
+    /* the forward classes an accept can see to its right: states x classes,
+     * then the bytes of each, as `rd`'s classes (the seed reads `s[e]`) */
+    bool end = false, any = false;
+    bool fcl[256] = { false }, rcl[256] = { false };
+    for (int i = 0; i < fd->n; i++) {
+        if (acc_cell(fd, i)) end = true;
+        for (int cl = 0; cl < fd->ncls; cl++)
+            if (!fcl[cl] && accw_cell(fd, i, cl)) fcl[cl] = any = true;
+    }
+    for (int b = 0; b < 256; b++)
+        if (fcl[fd->clsmap[b]]) rcl[rd->clsmap[b]] = true;
+    if (end && rd->s0 < 0) return true;
+    /* the `constant` seed: every entry is `s0` */
+    if (!dfa_start_from_context(rd)) return rd->s0 < 0 && any;
+    const int rows = pcrec_dfa_seed_rows(rd);
+    for (int cl = 0; cl < rd->ncls; cl++) {
+        if (!rcl[cl]) continue;
+        for (int row = 0; row < rows; row++)
+            if (pcrec_dfa_seed_of(cx, rd, row, upc_of_class(rd, cl)) < 0)
+                return true;
+    }
+    return false;
+}
+
 /* Does THIS machine's table take the pre-multiplied form?
  *
  * ONE DERIVATION, THREE READERS — this file's standing rule (`unanch_start`,
@@ -4536,30 +4577,6 @@ static int upc_of_newline(const Dfa *d)
         if (cls_has(pcrec_cls_newline, (unsigned)b))
             return upc_of_class(d, d->clsmap[b]);
     return UPC_PLAIN;
-}
-
-/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
- * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
- * and the alphabet refinement already guarantees the word set is a union of
- * them. It is read ONCE PER SEARCH, off the hot loop entirely.
- *
- * `s1u[]` are the interior start states, one per class-axis context of the
- * context byte; `s0` covers "no context byte exists", which every caller
- * handles with its own branch because the condition differs per machine
- * (`startpos == 0` forward, `end == n` reverse). */
-static void emit_seed_table(StrBuf *c, const char *p, const char *tag,
-                            const Dfa *d, const int *fam, const DfaRepr *r)
-{
-    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, p, tag, d->ncls);
-    for (int cl = 0; cl < d->ncls; cl++) {
-        if (cl % 16 == 0) pcrec_sb_puts(c, "\n       ");
-        int v = fam[upc_of_class(d, cl)];
-        /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
-         * under that form; the branch is not a fallback, it is the assertion
-         * written where a reader of the emitted table will look for it. */
-        pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
-    }
-    pcrec_sb_puts(c, "\n    };\n");
 }
 
 /* ---- [D63] the CANDIDATE-START derivation: one site, two callers ---------
@@ -5940,7 +5957,9 @@ typedef struct DfaView {
  * guard, and where the range check goes relative to it. */
 typedef struct DfaSeed {
     DfaCand c;
-    bool    table;                              /* the <M>_seed_state table */
+    /* the machine's start table (`<M>_seed_state`, or a primed machine's
+     * `<M>_primed_seed_state`); NULL where the start is a constant */
+    void  (*emit_table)(StrBuf *c, const DfaForm *f);
     void  (*emit_init)(StrBuf *c, const DfaForm *f);
 } DfaSeed;
 
@@ -5992,10 +6011,14 @@ struct DfaDir {
      * be the one to say so — its first statement is the accept probe, which
      * reads `is_accepting[state]` before any dead test. So the entry answers
      * it, once per call and off the loop, wherever `dfa_entry_can_be_dead`
-     * says the initializer can write the dead state at all. NULL where the
-     * caller has already established a live entry: the REVERSE walk begins
-     * at an end the forward pass accepted, and that acceptance read the same
-     * right-hand context the reverse seed reads. */
+     * says the initializer can write the dead state at all. NULL on the two
+     * BACKWARD directions (reverse, landmark): what a dead start means there
+     * is each CALLER's no-start exit (RECOVER's `return 0`, rev-end's
+     * `break`/`continue`, the landmark walk's next hit), so the caller names
+     * it on the form or through `emit_reverse_block`'s `dead_skip`, and
+     * `emit_scan_loop` refuses a form that can be entered dead with none
+     * (K176: "a live entry because the forward pass accepted" was false
+     * under a lookahead, whose forward accept is not yet its own). */
     const char *dead_entry;
     /* "a context byte exists" and that byte — or NULL for both where the
      * context byte is the one BEFORE the walk's start, `subject[from - 1]`
@@ -6034,6 +6057,10 @@ struct DfaDir {
      * `reverse && resolves` form) is (b)'s pick in `dfa_form_derive`, not a
      * sixth direction. */
     const char *bound;
+    /* [CHECKERS] U2e-2 (a) the position a REVERSE walk's priming window
+     * starts at (its end `e`, the byte `seed_byte` reads); NULL on a forward
+     * direction, whose window ends at the form's `from` */
+    const char *prime_at;
 };
 
 /* [MEMFN] R17-a THE DEFINED FIND (setfind.md §11.1): a set FIND defined at
@@ -6130,6 +6157,12 @@ struct DfaForm {
      * by `dfa_form_derive` from the direction, never left to a zero. */
     const char    *lbl;
     const char    *dead;
+    /* K176 THE MACHINE WHOSE ACCEPT PLACES THIS WALK'S SEED, where the caller
+     * knows it (RECOVER: the forward machine; `emit_reverse_block`'s
+     * `seeder`): the dead-entry test is then asked of the cells that machine's
+     * accepts can reach (`dfa_seeded_entry_can_be_dead`). NULL (from
+     * `dfa_form_derive`) on every other walk, which asks the machine alone. */
+    const Dfa     *seeder;
     /* [START-LANDING] the NEXT block RECORDS its landing (`pf_close`): the
      * forward search machine whose RECOVER row is `landing`. False from
      * `dfa_form_derive`; `emit_unanchored`, which holds the RECOVER row,
@@ -6652,6 +6685,23 @@ static int dfa_s0_cell(const DfaForm *f)
     return f->d->s0 < 0 ? f->repr->dead_cell : f->repr->cell_of(f->d->s0, f->d);
 }
 
+/* The scan's state local, initialised from the start table `table` at the
+ * context byte's class (`row` a row offset into a primed column, "" for the
+ * one-row seed table), or to `s0`'s cell where no context byte exists. The
+ * one spelling of the seeded initializer, for the `seeded` and `primed` rows. */
+static void seed_init_line(StrBuf *c, const DfaForm *f, const char *table,
+                           const char *row)
+{
+    pcrec_sb_printf(c, "%s%s_%s_state %s = %s ? %s[%s%s_%s_byte_class[%s]]"
+                 " : %d;\n",
+              f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
+              f->dir->seed_cond ? f->dir->seed_cond : f->from,
+              table, row, f->p, f->dir->c.name,
+              f->dir->seed_byte ? f->dir->seed_byte
+                                : dfa_fragf(f->cx, "subject[%s - 1]", f->from),
+              dfa_s0_cell(f));
+}
+
 /* AXIS D, `seeded`: declares the scan's state local INITIALISED FROM THE
  * CONTEXT BYTE — the byte just outside the window the walk consumes — so a
  * leading or trailing `\b` is answered against the real subject rather than
@@ -6685,14 +6735,7 @@ static void seed_emit_seeded(StrBuf *c, const DfaForm *f)
      * first, `startpos <= n`, and `startpos > 0` then implies `n > 0`, hence
      * `s != NULL` under match_api.md §3.1's legal empty subject. */
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
-    pcrec_sb_printf(c, "%s%s_%s_state %s = %s ? %s_%s_seed_state[%s_%s_byte_class[%s]]"
-                 " : %d;\n",
-              f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
-              f->dir->seed_cond ? f->dir->seed_cond : f->from,
-              f->p, f->dir->c.name, f->p, f->dir->c.name,
-              f->dir->seed_byte ? f->dir->seed_byte
-                                : dfa_fragf(f->cx, "subject[%s - 1]", f->from),
-              dfa_s0_cell(f));
+    seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_seed_state", f->p, f->dir->c.name), "");
 }
 
 /* AXIS D, `constant`: one start state, so the local is initialised to it and
@@ -6705,9 +6748,183 @@ static void seed_emit_constant(StrBuf *c, const DfaForm *f)
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
 }
 
+/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
+ * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
+ * and the alphabet refinement already guarantees the word set is a union of
+ * them. It is read ONCE PER SEARCH, off the hot loop entirely.
+ *
+ * `s1u[]` are the interior start states, one per class-axis context of the
+ * context byte; `s0` covers "no context byte exists", which every caller
+ * handles with its own branch because the condition differs per machine
+ * (`startpos == 0` forward, `end == n` reverse).
+ *
+ * ONE printer for AXIS D's two tables (r171 STRUCTURE-1): `rows` rows of
+ * `ncls` cells read through the start-index column's accessor
+ * (`pcrec_dfa_seed_of`), row r and class cl at `r * ncls + cl`. `seeded` is
+ * the one-row case (row 0 IS `s1u[]`), `primed` the `nprime`-row one. */
+static void emit_seed_table(StrBuf *c, const DfaForm *f, const char *tag, int rows)
+{
+    const Dfa *d = f->d;
+    const DfaRepr *r = f->repr;
+    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, f->p, tag,
+                    rows * d->ncls);
+    for (int row = 0; row < rows; row++)
+        for (int cl = 0; cl < d->ncls; cl++) {
+            if ((row * d->ncls + cl) % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            const int v = pcrec_dfa_seed_of(f->cx, d, row, upc_of_class(d, cl));
+            /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
+             * under that form; the branch is not a fallback, it is the assertion
+             * written where a reader of the emitted table will look for it. */
+            pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
+        }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
+/* AXIS D, `seeded`'s table: the context byte's class -> the start state. */
+static void seed_table_seeded(StrBuf *c, const DfaForm *f)
+{
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_seed_state", f->dir->c.name), 1);
+}
+
+/* ---- AXIS D, `primed` ([CHECKERS] U2e-2 (a) PRIME, checkers.md (a)) -------
+ *
+ * A machine with a CONSUMED-SIDE checker (a lookbehind forward, a lookahead
+ * in reverse) starts in a state that depends on more than the byte before:
+ * the priming table (`PcrecPrime`, built once per Nfa) is walked over the
+ * `before` bytes the direction has already passed, and its row selects a row
+ * of the start-index column (`pcrec_dfa_seed_of`), read at the context
+ * byte's class as the `seeded` row reads its one row. The table is
+ * machine-independent and read by up to four functions, so it lives at FILE
+ * scope in the table pool, emitted once by `prime_pool_emit` before either
+ * entry branch; `emit_init` only names it. */
+
+/* The priming table machine `d`'s column is read through, found by the
+ * machine's ROLE: the forward, match-here and retry machines are built over
+ * `Job.nfa`, the reverse machine over `Job.rnfa` (rev-end's tagged swap
+ * swaps the Nfas WITH the Dfas, so the relation survives it); NULL for every
+ * other machine. `*side` names the pooled tables ("fwd"/"rev"). The map is a
+ * CHECKED relation, not a stored field: a mapped table must have the rows
+ * the machine's column was built over (`prime_build` wrote `nprime` from
+ * it), and `prime_pool_emit` checks that every machine carrying a column is
+ * one this map names. */
+static const PcrecPrime *dfa_prime_of(Ctx *cx, const Dfa *d, const char **side)
+{
+    Job *job = cx->job;
+    const Nfa *nfa = d == &job->dfa || d == &job->adfa || d == &job->nedfa ? &job->nfa
+                   : d == &job->rdfa ? &job->rnfa : NULL;
+    const PcrecPrime *pt = nfa ? nfa->prime : NULL;
+    if (side) *side = nfa == &job->rnfa ? "rev" : "fwd";
+    if (pt && d->nprime != pt->nrows)
+        pcrec_ctx_fail(cx, 0, "internal error: a machine's start-index column has "
+                       "%d rows and its role's priming table %d (src/gen/emit_dfa.c, "
+                       "dfa_prime_of)", d->nprime, pt->nrows);
+    return pt;
+}
+
+/* The pool's names for priming table `pt`'s two tables on side `side`: the
+ * byte -> priming class map and the (row, class) -> next row table. Asks
+ * the pool: the first ask (in `prime_pool_emit`) pools them, every later one
+ * (an `emit_init`) resolves to the same names. */
+static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
+                             const char **cls, const char **next)
+{
+    int map[256];
+    for (int b = 0; b < 256; b++) map[b] = pt->clsmap[b];
+    const int n = pt->nrows * pt->ncls;
+    *cls = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_class", cx->opt->prefix, side),
+                         pcrec_tbl_type(map, 256), map, 256);
+    *next = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_next", cx->opt->prefix, side),
+                          pcrec_tbl_type(pt->tr, n), pt->tr, n);
+}
+
+/* Emits, once at file scope before the first matcher function, the priming
+ * tables of every primed machine of the artifact (nothing on an artifact with
+ * none: the default's every artifact). Every pool ask of the byte path
+ * happens here; an `emit_init` that asked a new content afterwards would be
+ * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
+ * carrying a start-index column the map does not name is an internal error
+ * (its start could not be primed). */
+static void prime_pool_emit(Ctx *cx, StrBuf *c)
+{
+    Job *job = cx->job;
+    const Dfa *const machines[] = {
+        &job->dfa, &job->adfa, &job->nedfa, &job->rdfa, &job->lmdfa,
+        &job->xdfa, &job->xrdfa, &job->xadfa, &job->xprio, &job->chkdfa,
+    };
+    for (size_t i = 0; i < sizeof machines / sizeof machines[0]; i++) {
+        const Dfa *d = machines[i];
+        if (d->nprime == 0) continue;
+        const char *side, *cls, *next;
+        const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
+        if (!pt)
+            pcrec_ctx_fail(cx, 0, "internal error: a machine carries a start-index "
+                           "column (%d rows) that no machine role maps to a priming "
+                           "table (src/gen/emit_dfa.c, prime_pool_emit)", d->nprime);
+        if (pcrec_dfa_seed_rows(d) > 1) prime_pool_names(cx, pt, side, &cls, &next);
+    }
+    pcrec_tbl_emit(cx, c);
+}
+
+/* AXIS D's first candidate: is the start more than the byte before's
+ * (`pcrec_dfa_seed_rows > 1`, the one spelling; true iff the machine fact
+ * `primed`)? Never on a FORM W reverse form, as `seeded`. */
+static bool seed_primed_applies(const CandSel *s)
+{ const UnanchStart *u = s->us; return !u->formw && pcrec_dfa_seed_rows(s->d) > 1; }
+
+/* `primed`'s table: the start-index column in the form's layout, one row of
+ * `ncls` cells per priming row (row r, class cl -> the column's state for
+ * cl's context atom), state cells in the form's state type. */
+static void seed_table_primed(StrBuf *c, const DfaForm *f)
+{
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_primed_seed_state", f->dir->c.name),
+                    pcrec_dfa_seed_rows(f->d));
+}
+
+/* AXIS D, `primed`: after the direction's range guard (K27's order, as
+ * `seeded`), the WINDOW WALK over the bytes the direction has passed
+ * (forward `[max(0, from - before), from)` left to right; reverse
+ * `[e, min(n, e + before))` right to left; `before` -1 = the whole side),
+ * then the start-index column read at the walked row and the context
+ * byte's class. */
+static void seed_emit_primed(StrBuf *c, const DfaForm *f)
+{
+    const char *side, *cls, *next;
+    const PcrecPrime *pt = dfa_prime_of(f->cx, f->d, &side);
+    if (!pt)
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
+                       "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
+    prime_pool_names(f->cx, pt, side, &cls, &next);
+    const char *ind = f->dir->ind, *m = f->dir->c.name;
+    const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
+    const char *pos = dfa_fragf(f->cx, "%s_prime_position", m);
+    const int b = pt->before;
+    if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+    pcrec_sb_printf(c, "%sunsigned %s = 0;\n", ind, row);
+    if (!f->dir->reverse) {
+        const char *lo = b < 0 ? "0"
+            : dfa_fragf(f->cx, "%s > %d ? %s - %d : 0", f->from, b, f->from, b);
+        pcrec_sb_printf(c, "%sfor (size_t %s = %s; %s < %s; %s++)\n"
+                     "%s    %s = %s[%s * %d + %s[subject[%s]]];\n",
+                  ind, pos, lo, pos, f->from, pos,
+                  ind, row, next, row, pt->ncls, cls, pos);
+    } else {
+        const char *e = f->dir->prime_at;
+        const char *hi = b < 0 ? "subject_length"
+            : dfa_fragf(f->cx, "subject_length - %s > %d ? %s + %d : subject_length",
+                        e, b, e, b);
+        pcrec_sb_printf(c, "%sfor (size_t %s = %s; %s > %s; )\n"
+                     "%s    %s = %s[%s * %d + %s[subject[--%s]]];\n",
+                  ind, pos, hi, pos, e,
+                  ind, row, next, row, pt->ncls, cls, pos);
+    }
+    seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
+                   dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
+}
+
 static const DfaSeed dfa_seeds[] = {
-    { { "seeded",   0, seed_applies }, true,  seed_emit_seeded   },
-    { { "constant", 0, cand_always  }, false, seed_emit_constant },
+    { { "primed",   0, seed_primed_applies }, seed_table_primed, seed_emit_primed   },
+    { { "seeded",   0, seed_applies        }, seed_table_seeded, seed_emit_seeded   },
+    { { "constant", 0, cand_always         }, NULL,              seed_emit_constant },
 };
 
 /* ---- AXIS E: where the accept is recorded ------------------------------- */
@@ -9820,7 +10037,7 @@ static const DfaDir dfa_dir_forward = {
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
     "scan_position < %s", "scan_position - 1",
-    "subject_length",
+    "subject_length", NULL,
 };
 
 static const DfaDir dfa_dir_reverse = {
@@ -9840,7 +10057,7 @@ static const DfaDir dfa_dir_reverse = {
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
     "rewind_position > %s", "rewind_position + 1",
-    "search_from",
+    "search_from", "match_end_position",
 };
 
 /* [ENG-ABS] THE THIRD DIRECTION, and it is a direction in exactly axis F's
@@ -9894,7 +10111,7 @@ static const DfaDir dfa_dir_anchored = {
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
     "scan_position < %s", "scan_position - 1",
-    "subject_length",
+    "subject_length", NULL,
 };
 
 /* [LANDWALK] THE LANDMARK WALK's TWO DIRECTIONS. `landmark` is the reverse
@@ -9923,7 +10140,7 @@ static const DfaDir dfa_dir_landmark = {
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
     "rewind_position > %s", "rewind_position + 1",
-    "search_from",
+    "search_from", "match_end_position",
 };
 
 static const DfaDir dfa_dir_lmverify = {
@@ -9941,7 +10158,7 @@ static const DfaDir dfa_dir_lmverify = {
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
     "scan_position < %s", "scan_position - 1",
-    "subject_length",
+    "subject_length", NULL,
 };
 
 /* ---- AXIS G: WHICH FORM THE ANCHORED MATCH-HERE ENTRY TAKES -------------
@@ -13736,10 +13953,7 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
         emit_acc_cls_table(c, p, dfa_fragf(f->cx, "%s_is_accepting_by_class", m),
                            f->d);
     }
-    if (f->seed->table) {
-        emit_seed_table(c, p, dfa_fragf(f->cx, "%s_seed_state", m),
-                        f->d, f->d->s1u, f->repr);
-    }
+    if (f->seed->emit_table) f->seed->emit_table(c, f);
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the
          * machine took: `end+eol` needs both, `eol`/`end` one each. The
@@ -13849,10 +14063,20 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
     /* A MACHINE ENTERED DEAD HAS NO MATCH, and this is the only place that
      * can say so: the loop's first statement is the accept probe, and the
      * dead state has no row in the accept table. `dead_entry` is the
-     * direction's own "no match" (see `DfaDir`). */
-    if (f->dead && (f->entry_set ? f->entry_dead : dfa_entry_can_be_dead(f->d)))
+     * direction's own "no match" (see `DfaDir`). A form that can be entered
+     * dead and names no statement would step from the dead sentinel (an
+     * out-of-bounds read in the emitted code, K176): refused here, loudly,
+     * for every direction rather than per caller. */
+    if (f->entry_set ? f->entry_dead
+        : f->seeder ? dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d)
+        : dfa_entry_can_be_dead(f->d)) {
+        if (!f->dead)
+            pcrec_ctx_fail(f->cx, 0, "internal error: the %s walk can be entered "
+                           "at its dead state and names no statement for it (K176)",
+                           f->lbl);
         pcrec_sb_printf(c, "%sif (%s_%s_is_dead(%s)) %s\n", ind, f->p,
                   f->dir->c.name, f->dir->statev, f->dead);
+    }
     /* THE ONE ENTRY, and it costs at most one compare PER SEARCH rather than
      * per byte. `emit_init` is the only writer of the state variable outside
      * the loop, and a state that is already a head must reach the edge body
@@ -13872,7 +14096,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * folds away and the jump is unconditional — the same text this emitted
      * before, byte for byte, on that half of the population. */
     if (seedhead) {
-        if (f->seed->table || f->entry_set)
+        if (f->seed->emit_table || f->entry_set)
             pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s) && !%s_%s_is_dead(%s))"
                          " goto %s;   // seeded straight onto a scan-edge head\n",
                       ind, f->p, f->dir->c.name, f->dir->statev,
@@ -13994,19 +14218,31 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
  * caller's, which compares the result per seed).
  *
  * `label` stems the block's edge labels: a second copy of the walk in one
- * function needs its own. `dead_skip`, where non-NULL, is what a DEAD seed
- * does before the block's first view lookup reads `view[row(dead)]` (an
- * out-of-bounds read, revend.md §3.7, X1): a SPECULATIVE seed (rev-end's `n`
- * and `n - 1`, rev-inner's landmark) may be dead; RECOVER's seed is a real
- * forward accept and never is, so it passes NULL and its text is unchanged.
- * The names stay RECOVER's spellings: the one caller that would need others
- * (rev-inner, D151) is filed. */
+ * function needs its own. `dead_skip` (required) is what a DEAD seed does
+ * before the block's first view lookup reads `view[row(dead)]` (an
+ * out-of-bounds read, revend.md §3.7, X1): the caller's own NO-START exit,
+ * the statement it runs when the walk records no start. The reverse pass
+ * finds the start of a match whose end is known; a dead start is the
+ * machine saying no match ends there, i.e. no start for this end. A
+ * SPECULATIVE seed (rev-end's `n` and `n - 1`, rev-inner's landmark) may be
+ * dead, and so may RECOVER's (K176): under a lookahead or a right-hand
+ * context the forward accept is not the reverse seed's own fact. The test is
+ * emitted only where the seed CAN be dead (`emit_scan_loop`), so a machine
+ * whose seed cells are all live keeps its text. `seeder` is the machine whose
+ * accept places the seed, where that is known (RECOVER: the forward machine),
+ * so only the cells its accepts can reach are asked (K176's cost: a default
+ * lookahead whose forward accept already read the reverse seed's context
+ * keeps the walk without the test); NULL for a speculative seed (rev-end's,
+ * the landmark's), which asks every cell. The names stay RECOVER's
+ * spellings: the one caller that would need others (rev-inner, D151) is
+ * filed. */
 static void emit_reverse_block(StrBuf *c, const DfaForm *rev, const char *label,
-                               const char *dead_skip)
+                               const char *dead_skip, const Dfa *seeder)
 {
     DfaForm f = *rev;
     f.lbl = label;
-    if (dead_skip) f.dead = dead_skip;
+    f.dead = dead_skip;
+    f.seeder = seeder;
     emit_scan_loop(c, &f);
 }
 
@@ -14217,8 +14453,11 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
                "        size_t match_end_position = last_accept_position;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, NULL);
-    pcrec_sb_puts(c, "        if (match_start_position == (size_t)-1) return 0;\n");
+    /* ONE no-start exit, two readers: a walk that records no start and a walk
+     * entered dead (K176) both mean "no start for this end" */
+    const char *nostart = "return 0;";
+    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, nostart, fwd->d);
+    pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) %s\n", nostart);
     /* D164 B3 the reverse pass started at the CONSUMED end; the match's end is
      * the marked one, the forward accept's distance back. */
     if (fwd->accv)
@@ -15225,7 +15464,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "        if (match_end_position < search_from) break;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, &rev, "revend", "continue;");
+    emit_reverse_block(c, &rev, "revend", "continue;", NULL);
     pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) continue;\n"
                "        if (match_start_position < revend_start) {\n"
                "            revend_start = match_start_position;\n"
@@ -15398,7 +15637,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "            size_t match_start_position = (size_t)-1;\n"
                "            size_t rewind_position = match_end_position;\n");
     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
-                       "{ landmark_position++; continue; }");
+                       "{ landmark_position++; continue; }", NULL);
     pcrec_sb_puts(c, "            if (match_start_position == (size_t)-1) { landmark_position++; continue; }\n"
                "            lmwalk_start = match_start_position;\n"
                "        }\n");
@@ -17477,6 +17716,10 @@ void pcrec_emit_dfa(Ctx *cx)
      * the two artifact kinds put their engine line at the same point of the
      * file and a reader (or a grep) finds it in one place. */
     emit_dfa_stamps(cx, c, g.upper);
+    /* [CHECKERS] U2e-2 (a) the priming tables, once at file scope, before
+     * either entry branch (the byte path's one pool emit site); nothing on
+     * an artifact with no primed machine */
+    prime_pool_emit(cx, c);
     /* [COMPOUND] E0c: every matcher entry below is written through its
      * `entry_rows[]` row's combinator emitter (src/gen/emit_comb.c); this
      * function says what each is built from and in which order. */

@@ -1260,6 +1260,7 @@ test-lookaround: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-lookaround.ran"; fi
 	bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
+	bash tests/lookaround/run_product_emit.sh
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
 	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
