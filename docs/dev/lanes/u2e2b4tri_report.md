@@ -1,6 +1,6 @@
 # u2e2b4tri report
 
-STATE: stopped (STOP RULE: scope defect, no patch applied)
+STATE: done (R-1 applied the re-pins)
 
 ## Premise test
 
@@ -105,3 +105,9 @@ Head: branch lane/u2e2b4tri (report-only commit on 9b85e4d4f). No rulings
 file entries (empty; last R-n: none). Owed runs: none. Open: manager decides
 whether to ratify the mechanical re-pin (steps 1-2 above) or rule on the scope
 defect first.
+
+## UPDATE (R-1, main 2026-12-05): re-pins applied
+- run_rxtsource_tests.sh: CENSUS 350/7930/119597, RUNSH 325/7925/119580, C3_PASS 41200, C3_VERIFIABLE 44635, each history clause naming product_resolve.rxt.
+- manifest_s2_vm_forced.tsv: 7 rows (:28 :41 :61 :93 :116 :141 :170) taken from census_s1.py output (BENCH pointed at empty dirs; only product_resolve rows extracted), plus a dated header line. vm_auto and s3_dfa gained 0 rows.
+- Drill: red before (quoted above); after: `make test-rxtsource` checks failed 0, `make test-startset` all sections checks failed 0, `make test-codegen` rc=0.
+- STATE AT HANDOFF: last ruling applied R-1; owed runs none. Step 5 still needs its own product_edge delta.
