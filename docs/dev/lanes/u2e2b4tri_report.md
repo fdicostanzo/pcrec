@@ -101,6 +101,8 @@ reproduced test-rxtsource run above. `make test-codegen` not run (no edit).
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 Head: branch lane/u2e2b4tri (report-only commit on 9b85e4d4f). No rulings
 file entries (empty; last R-n: none). Owed runs: none. Open: manager decides
 whether to ratify the mechanical re-pin (steps 1-2 above) or rule on the scope
