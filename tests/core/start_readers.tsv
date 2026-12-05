@@ -40,6 +40,7 @@ src/opt/dfamemo.c	checker_build	CHECKER	s0	a checker machine's own start (checke
 src/gen/known.c	cc_entry	SEED	s0,s1u +pcrec_dfa_site_declines	declined by the `cover-entry` row (primed) before it reads s1u
 src/gen/emit_dfa.c	unanch_start	EMPTY	s0 +pcrec_dfa_pair_matches_nothing +pcrec_dfa_seed_rows	the engine-empty proofs: the pair proof (R-1) and fs plus every row via pcrec_dfa_seed_rows (R-6)
 src/gen/emit_dfa.c	dfa_entry_can_be_dead	EMPTY	s0 +dfa_seed_has_dead	s0 dead, or dfa_seed_has_dead (every column row)
+src/gen/emit_dfa.c	dfa_seeded_entry_can_be_dead	EMPTY	s0 +pcrec_dfa_seed_rows +pcrec_dfa_seed_of	K176: the reverse machine's s0 (an accept with no byte to its right, or the constant seed) and every column cell through pcrec_dfa_seed_rows/pcrec_dfa_seed_of; no accessor answers s0
 src/gen/emit_dfa.c	dfa_seed_has_dead	EMPTY	s1u +pcrec_dfa_seedcol_has_dead	s1u cells, then pcrec_dfa_seedcol_has_dead (every column row)
 src/gen/emit_dfa.c	dfa_gstart_dead	EMPTY	s1g	the \G family, which has no column (a \G host with a consumed checker is not driven, checkers.md 3.6); its s1u partner is pcrec_dfa_interior_dead
 src/gen/emit_dfa.c	dfa_start_from_context	SEED	s0,s1u +pcrec_dfa_seed_rows	one-byte seeding or s0 != s1u, OR pcrec_dfa_seed_rows > 1 (R-6)
