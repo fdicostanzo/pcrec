@@ -27,15 +27,24 @@
 # SUBSTRING in FILES cannot tell which machine's column is present, and the
 # retry machine's answers are (b)'s, so no `.rxt` answer reaches its column.
 #
-# DEADSTART (`subject|startpos|pattern`, K176): a reverse pass whose start
-# can be DEAD (a lookahead's refuting bytes, or no byte right of the end)
-# takes the walk's no-start exit and never steps from the dead sentinel.
-# Each cell's `_search` runs under ASan+UBSan (no recover; plain when the
-# compiler cannot build them, which still catches the SEGV) and must exit
-# clean, and a copy of the artifact whose dead-entry statement also writes a
-# marker must print it (the cell REACHES the dead start). The ANSWER is not
-# checked: these hosts' answers are (c)'s (the lookahead accept value), r171
-# ANSWERS-N1.
+# FINDALL (`file|pattern|subject|list`): the artifact's `<prefix>_next` list
+# from offset 0 (through `__retry` where a match is empty), each list
+# libpcre2 10.46's global loop (NOTEMPTY_ATSTART|ANCHORED retry after an
+# empty match), recorded at write time. The `.rxt` `mg` line cannot carry an
+# empty match (tests/lib/p2gen.py refuses one).
+#
+# DEADSTART (`subject|startpos|span|pattern`, K176): a RECOVER walk whose
+# seeded start the machine-level fact (`dfa_seeded_entry_can_be_dead`) cannot
+# rule out keeps its dead-entry test, and the test is NEVER TAKEN: since (c)
+# the walk is seeded at the DECODED end, where the forward scan proved a match
+# ends, so the reverse machine has a live start there (u2e2b3c's report,
+# "Dead-start proof"). Each cell's `_search` runs under ASan+UBSan (no
+# recover; plain when the compiler cannot build them, which still catches the
+# SEGV), must exit clean and answer libpcre2's span (`-` = nomatch); the
+# artifact must carry the test (the fact's answer: S4063/S4080 drop it); and
+# a copy whose dead-entry statement also writes a marker must NOT print it.
+# Before (c) these cells reached the dead entry (the undecoded seed); the
+# marker going live again is a machine disagreement, never a K176 pass.
 #
 # DEADCOST (`pattern`, K176's cost, lane u2e2b2abi2): a DEFAULT compile (no
 # levers) of a lookahead whose forward accept already reads the reverse
@@ -64,6 +73,7 @@ LEVERS="--harness=product --harness=product-emit --engine=dfa"
 # file | the table every block's artifact must carry
 FILES='
 tests/lookaround/product_prime.rxt|primed_seed_state
+tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 '
 # file | pattern | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED
 MATCHES='
@@ -90,18 +100,24 @@ ROLES='
 (?<=ab)c|forward_primed_seed_state[
 x*(?=ab)[ab]+|reverse_primed_seed_state[
 '
-# subject | startpos | pattern (last: it may hold '|'): `_search` reaches a
-# dead reverse start (K176)
+# file | pattern | subject | `_next` list from 0, libpcre2's global loop
+FINDALL='
+tests/lookaround/product_value.rxt|(?=ab)|a|ab|(0,0)(0,1)
+tests/lookaround/product_value.rxt|(?=ab)|a|abab|(0,0)(0,1)(2,2)(2,3)
+tests/lookaround/product_value.rxt|(?=ab)|a|xab|(1,1)(1,2)
+'
+# subject | startpos | `_search`'s span (`-` none, libpcre2) | pattern (last:
+# it may hold '|'): the walk keeps K176's test and never takes it
 DEADSTART='
-xab|0|x*(?!ab)
-xaaab|0|x*(?!a{3}b)
-xab|0|[ab]*(?!ab)
-xxab|0|x+(?!ab)
-bab|0|[ax]*(?!ab)
-xbc|0|x*(?!a|bc)
-ab|0|x*(?=ab)
-ab|0|[ab]*(?=ab)
-a123|0|\w+(?=\d{3})
+xab|0|0,0|x*(?!ab)
+xaaab|0|0,0|x*(?!a{3}b)
+xab|0|0,0|[ab]*(?!ab)
+xxab|0|0,1|x+(?!ab)
+bab|0|0,0|[ax]*(?!ab)
+xbc|0|0,0|x*(?!a|bc)
+ab|0|0,0|x*(?=ab)
+ab|0|0,0|[ab]*(?=ab)
+a123|0|0,1|\w+(?=\d{3})
 '
 DEADCOST='
 a*(?=b)
@@ -140,6 +156,10 @@ while IFS='|' read -r file table; do
     # REACH: every block's artifact is the DFA and carries the site's table
     blocks=0 reached=0
     while IFS=$'\t' read -r pat feats; do
+        # the listing's cells are TSV-escaped (table_contract.md: `\\`,
+        # `\t`, `\n`); a pattern with a backslash compiled as listed is
+        # another pattern (`x\\n`, a literal backslash)
+        printf -v pat '%b' "$pat"
         blocks=$((blocks + 1))
         if ! compile "$pat" "$feats"; then bad "$file: '$pat' does not compile: $(head -1 "$WORK/err")"; continue; fi
         if ! grep -q '^#define RX_ENGINE "dfa"' "$WORK/art.c"; then bad "$file: '$pat' is not a DFA artifact"; continue; fi
@@ -212,15 +232,19 @@ int main(int argc, char **argv)
 {
     ptrdiff_t caps[1][2];
     (void)argc;
-    return rx_search((const unsigned char *)argv[1], strlen(argv[1]),
-                     (size_t)atol(argv[2]), caps) < 0;
+    int rc = rx_search((const unsigned char *)argv[1], strlen(argv[1]),
+                       (size_t)atol(argv[2]), caps);
+    if (rc == 1) printf("%td,%td\n", caps[0][0], caps[0][1]); else printf("-\n");
+    return rc < 0;
 }
 EOF
 ndead=0 dfails0=$fails
-while IFS='|' read -r subj pos pat; do
+while IFS='|' read -r subj pos want pat; do
     [ -n "$pat" ] || continue
     ndead=$((ndead + 1))
     if ! compile "$pat" all; then bad "deadstart '$pat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    grep -q '^ *if (rx_reverse_is_dead(reverse_state)) return 0;$' "$WORK/art.c" ||
+        bad "deadstart '$pat': RECOVER's dead-entry test is gone (the seeded fact answered no)"
     # the marked copy: the dead-entry statement also writes K176-DEAD-ENTRY
     sed 's/^\( *if (rx_reverse_is_dead(reverse_state))\) return 0;$/\1 { fputs("K176-DEAD-ENTRY\\n", stderr); return 0; }/' \
         "$WORK/art.c" > "$WORK/mark.c"
@@ -228,18 +252,50 @@ while IFS='|' read -r subj pos pat; do
        ! "$CC" -O1 -std=gnu11 -w -DART='"mark.c"' -I"$WORK" -o "$WORK/mdrv" "$WORK/sdrv.c"; then
         bad "deadstart '$pat': the driver does not build"; continue
     fi
-    ASAN_OPTIONS=detect_leaks=0 "$TIMEOUT_BIN" 20 "$WORK/sdrv" "$subj" "$pos" 2>"$WORK/san"
+    got="$(ASAN_OPTIONS=detect_leaks=0 "$TIMEOUT_BIN" 20 "$WORK/sdrv" "$subj" "$pos" 2>"$WORK/san")"
     rc=$?
     if [ "$rc" -ne 0 ] || grep -qE 'runtime error|AddressSanitizer' "$WORK/san"; then
         bad "deadstart '$pat' on \"$subj\" from $pos: rc $rc $(grep -m1 -E 'runtime error|ERROR: AddressSanitizer' "$WORK/san" | cut -c1-120)"
         continue
     fi
+    [ "$got" = "$want" ] || bad "deadstart '$pat' on \"$subj\" from $pos: got $got, libpcre2 $want"
     "$TIMEOUT_BIN" 20 "$WORK/mdrv" "$subj" "$pos" 2>"$WORK/mark" >/dev/null
-    grep -q K176-DEAD-ENTRY "$WORK/mark" ||
-        bad "deadstart '$pat' on \"$subj\" from $pos: the dead entry was not taken (REACH)"
+    grep -q K176-DEAD-ENTRY "$WORK/mark" &&
+        bad "deadstart '$pat' on \"$subj\" from $pos: the dead entry was TAKEN (the decoded seed is dead: the machines disagree)"
 done <<< "$DEADSTART"
 if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
-    ok "deadstart: $ndead cells take the dead entry, sanitizer-clean${SAN:+ under ASan+UBSan}"
+    ok "deadstart: $ndead cells keep K176's test, never take it, answer libpcre2's, sanitizer-clean${SAN:+ under ASan+UBSan}"
+fi
+
+# FINDALL: `_next` lists from offset 0 (empty matches retry through `__retry`)
+cat > "$WORK/fdrv.c" <<'EOF'
+#include <stdio.h>
+#include <string.h>
+#include "art.c"
+int main(int argc, char **argv)
+{
+    ptrdiff_t caps[RX_NCAPS][2];
+    (void)argc;
+    rx_iter it = rx_iter_init((const unsigned char *)argv[1], strlen(argv[1]));
+    while (rx_next(&it, caps)) printf("(%td,%td)", caps[0][0], caps[0][1]);
+    printf("\n");
+    return 0;
+}
+EOF
+nfind=0 ffails0=$fails
+while IFS='|' read -r file rest; do
+    [ -n "$file" ] || continue
+    nfind=$((nfind + 1))
+    want="${rest##*|}"; rest="${rest%|*}"; subj="${rest##*|}"; pat="${rest%|*}"
+    if ! compile "$pat" lookaround; then bad "findall '$pat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    if ! "$CC" -O1 -std=gnu11 -w -o "$WORK/fdrv" "$WORK/fdrv.c" -I"$WORK"; then
+        bad "findall '$pat': the driver does not build"; continue
+    fi
+    got="$("$TIMEOUT_BIN" 10 "$WORK/fdrv" "$subj")"
+    [ "$got" = "$want" ] || bad "findall '$pat' on \"$subj\": got $got, libpcre2 $want"
+done <<< "$FINDALL"
+if [ "$nfind" -gt 0 ] && [ "$fails" -eq "$ffails0" ]; then
+    ok "findall: $nfind lists answer libpcre2's"
 fi
 
 # DEADCOST: default compiles, no levers
@@ -260,10 +316,10 @@ if [ "$ncost" -gt 0 ] && [ "$fails" -eq "$cfails0" ]; then
     ok "deadcost: $ncost default artifacts carry no unreachable dead-entry test"
 fi
 
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists)"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows"
+echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]

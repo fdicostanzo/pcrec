@@ -22,3 +22,4 @@ SAB_REACH_EXPECT='        if (rx_reverse_is_dead(reverse_state)) return 0;'
 SAB_COUNT=1
 SAB_BEFORE='        : f->seeder ? dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d)'
 SAB_AFTER='        : f->seeder ? !f->dir->reverse && dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d) /* SABOTAGE S4063 */'
+# u2e2b3c (U2e-2 (c), 2026-12-04): the dead entry is unreachable since (c); run_product_emit.sh's DEADSTART now catches this as the carried-test check (the artifact must carry K176's test)
