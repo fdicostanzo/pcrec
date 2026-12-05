@@ -1,7 +1,7 @@
 # genbound — bound every generated-matcher run in tests (D203, D45)
 
 ## Premise test
-Re-derived by grep over `tests/**/*.sh` (patterns: `"$X/{t,drv,m,tv}"`, the names gen_cc links to via `-o`, then per-name greps for agree/bnd/mix; exclusions: lines already via gen_run / `$TIMEOUT_BIN` / watchdog, compiles, `[ -x ]`, comments). Result: 28 unbounded execution sites in 11 files, not the report's 8 in 7. Delta vs land1205ctri's list: it counted only `< cells` driver redirects; the same bug class also sits in per-cell `got="$("$d/t" ...)"` captures (kreset 6, mline 2, gstart 4, n1_budget 2, encoding_checks 3, backref 2) and cli `$d/mix`. Already bounded and left alone: tests/harness/run.sh `run_case_loop` (coreutils timeout by design, its comment), tests/callouts (`$TIMEOUT_BIN`), run_lookaround_diff.sh (fixed by land1205ctri). tests/code/d27 and tests/bench/run_bench.sh are not matcher runs of this class (d27 `$T` is a timeout prefix variable; bench uses run_bdriver with $RUN_TIMEOUT). Not searched: C-side or python drivers launching matchers.
+Re-derived by grep over `tests/**/*.sh` (patterns: `"$X/{t,drv,m,tv}"`, the names gen_cc links to via `-o`, then per-name greps for agree/bnd/mix; exclusions: lines already via gen_run / `$TIMEOUT_BIN` / watchdog, compiles, `[ -x ]`, comments). Result: 28 unbounded execution sites in 10 files, not the report's 8 in 7. Delta vs land1205ctri's list: it counted only `< cells` driver redirects; the same bug class also sits in per-cell `got="$("$d/t" ...)"` captures (kreset 6, mline 2, gstart 4, n1_budget 2, encoding_checks 3, backref 2) and cli `$d/mix`. Already bounded and left alone: tests/harness/run.sh `run_case_loop` (coreutils timeout by design, its comment), tests/callouts (`$TIMEOUT_BIN`), run_lookaround_diff.sh (fixed by land1205ctri). tests/code/d27 and tests/bench/run_bench.sh are not matcher runs of this class (d27 `$T` is a timeout prefix variable; bench uses run_bdriver with $RUN_TIMEOUT). Not searched: C-side or python drivers launching matchers.
 
 ## Sites
 | file | lines (pre-edit) | shape |
@@ -28,5 +28,5 @@ Unplanted, green with legitimate cells under the bound (local, niced, PROCS=2): 
 Also green locally: `make test-codegen test-cli` rc=0 (suites2.log, 0 `*** [test-` lines), `make test-encoding-checks` rc=0, `bash tests/families/run_quoting_diff.sh` rc=0. `bash -n` clean on all 10 files.
 
 ## STATE AT HANDOFF
-Head: the commit holding this report on lane/genbound. Rulings file: empty, no R-n. OWED: queue job 440-genbound-test (make test, niced via perfrun); verdict by queuewatch/monread, not awaited.
+Head: the commit holding this report on lane/genbound. Rulings file: empty, no R-n. OWED: queue job 440-genbound-b202612051534434047177.test (make test, niced via perfrun); verdict by queuewatch/monread, not awaited.
 Open: the per-cell timeout form gives no RUN-FAIL text, only a divergence line (acceptable: still a scored failure).
