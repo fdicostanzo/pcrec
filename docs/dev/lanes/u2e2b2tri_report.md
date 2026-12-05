@@ -24,3 +24,4 @@ Red before: job 320 log lines above (same text exists at base). Green after, on 
 
 ## STATE AT HANDOFF
 Complete. Rulings file: no R-n present (empty/absent). Owed: none; manager queues the full make test.
+OWED: none
