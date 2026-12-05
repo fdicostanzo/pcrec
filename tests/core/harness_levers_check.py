@@ -38,7 +38,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file
 HDR = os.path.join(ROOT, 'src/core/internal.h')
 DEF = os.path.join(ROOT, 'src/core/harness_levers.def')
 ROW_RE = re.compile(r'^PCREC_LEVER\((\w+),\s*(BIT|VALUE),\s*"([^"]+)",\s*(\w+),\s*(\w+)\)', re.M)
-MEMBER_FLOOR = 11   # 8 bit + 3 valued at R3 (checkers.md (h))
+MEMBER_FLOOR = 10   # 8 bit + 3 valued at R3 (checkers.md (h)); 7 bit + 3 since (f) deleted product_emit (lane u2e2b6)
 
 
 def strip_comments(s):
