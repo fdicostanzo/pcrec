@@ -20,3 +20,11 @@ Names: land1204-test, land1204-recid, land1204-mech (the full `mech` kind: it is
 
 ## STATE AT HANDOFF
 Branch lane/land1204. Rulings file empty (no R-n). ledger line appended to docs/dev/full_suite_ledger.md; plan.md STATE unchanged. Main untouched, nothing pushed to main. Awaiting cloud verdicts; manager fast-forwards main only if all three read green.
+
+## Cloud runs (proof)
+Ref f183e9023d5f94c35c61d6af5e3dfc03571cc36d; kinds test, recidentity, mech (full sharded matrix). git ls-remote origin 'refs/heads/cloud/main/*/land1204*':
+```
+f183e9023d5f94c35c61d6af5e3dfc03571cc36d	refs/heads/cloud/main/mech/land1204-mech
+f183e9023d5f94c35c61d6af5e3dfc03571cc36d	refs/heads/cloud/main/recidentity/land1204-recid
+f183e9023d5f94c35c61d6af5e3dfc03571cc36d	refs/heads/cloud/main/test/land1204-test
+```
