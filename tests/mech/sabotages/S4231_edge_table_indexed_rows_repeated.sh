@@ -12,7 +12,10 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -fno-premu
 SAB_REACH_EXPECT='REACH-INDEXED-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),'
+SAB_BEFORE='    emit_state_table(c, f, pcrec_tbl_type(span, 2),'
 SAB_AFTER='    DfaRepr plant_r = *f->repr;   /* SABOTAGE S4231 */
     plant_r.acc_wide = true;
-    emit_state_table(c, d, &plant_r, pcrec_tbl_type(span, 2),'
+    DfaForm plant_f = *f;
+    plant_f.repr = &plant_r;
+    emit_state_table(c, &plant_f, pcrec_tbl_type(span, 2),'
+# re-anchored by u2e2b6fix (r175, 2026-12-05): the per-state table loop takes the FORM (StateCellFn(const DfaForm *, int)); the plant is unchanged in effect

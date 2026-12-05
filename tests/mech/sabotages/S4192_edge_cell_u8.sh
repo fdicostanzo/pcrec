@@ -13,5 +13,6 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --fe
 SAB_REACH_EXPECT='REACH-WIDE-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),'
-SAB_AFTER='    emit_state_table(c, d, f->repr, "unsigned char" /* SABOTAGE S4192 */,'
+SAB_BEFORE='    emit_state_table(c, f, pcrec_tbl_type(span, 2),'
+SAB_AFTER='    emit_state_table(c, f, "unsigned char" /* SABOTAGE S4192 */,'
+# re-anchored by u2e2b6fix (r175, 2026-12-05): the per-state table loop takes the FORM (StateCellFn(const DfaForm *, int)); the plant is unchanged in effect

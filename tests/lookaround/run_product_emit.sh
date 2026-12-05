@@ -430,6 +430,7 @@ done <<< "$DECLINE_REACH"
     ok "decline reach: $nreach witnesses take the declined route's start (U2e-2 (i), r175 GENERAL-2)"
 # THE TIE to the site table (r175 CHECKS-3): the table's names, read from the
 # table itself, against the union of the three lists, each name in exactly one
+export LC_ALL=C   # K35: sort/comm/uniq below compare site names byte-wise
 tsites="$(sed -n 's/^ *\[PCREC_DSITE_[A-Z_]*\] *= *{ *"\([a-z-]*\)".*/\1/p' src/ir/dfa.c | sort)"
 ntsites=$(printf '%s\n' "$tsites" | grep -c .)
 listed="$( { printf '%s\n' "$DECLINE" | cut -d'|' -f1 | grep . | sort -u | sed 's/$/ cell/';
