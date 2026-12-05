@@ -12,7 +12,5 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit 
 SAB_REACH_EXPECT='REACH-ATTRECORD'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!avk->dist || cell == 1)
-        pcrec_sb_printf(c, "%slast_accept_position = scan_position;\n", ind);'
-SAB_AFTER='    if (1)   /* SABOTAGE S4120 */
-        pcrec_sb_printf(c, "%slast_accept_position = scan_position;\n", ind);'
+SAB_BEFORE='    if (cell == 1) avk_att_record_at(c, cell, ind);'
+SAB_AFTER='    if (1) avk_att_record_at(c, cell, ind);   /* SABOTAGE S4120 */'
