@@ -4293,6 +4293,20 @@ static DfaFold fold_acc(const Dfa *d)
     return f;
 }
 
+/* [CHECKERS] U2e-2 r174 STRUCTURE-2: does every state's EDGE cell
+ * (`acc_edge_cell`) equal its scalar accept cell (`acc_cell`)? Then at
+ * position 0 the edge read records exactly what the probe there already
+ * recorded (the same cell of the same state at the same position), and the
+ * edge table folds into the accept table: a positive lookbehind never
+ * accepts at the edge beyond its plain accept. */
+static int acc_edge_cell(const Dfa *d, int i);
+static bool fold_edge(const Dfa *d)
+{
+    for (int i = 0; i < d->n; i++)
+        if (acc_edge_cell(d, i) != acc_cell(d, i)) return false;
+    return true;
+}
+
 /* The machine's transition table as `static const <cell type> <p>_<tag>[]`,
  * row-major over states then classes, sixteen cells to the line. Every cell
  * comes from `tr_cell`, so the representation's dead sentinel and its
@@ -6315,6 +6329,11 @@ struct DfaForm {
      * it calls the SAME `fold_tr`/`fold_acc` on the same `(d, repr)` at the
      * stamp path, exactly as `dfa_table_name` re-asks `dfa_repr_of` there. */
     DfaFold        tr_fold, acc_fold;
+    /* [CHECKERS] U2e-2 r174 STRUCTURE-2: on a `resolves` form, every EDGE
+     * cell equals the scalar accept cell of its state (`fold_edge`), so the
+     * edge table is not emitted and the floor-0 arm records nothing beyond
+     * the probe's own record. Derived with the two folds above. */
+    bool           edge_is_acc;
     CandSet        cand;
     /* [OPT-LITSCAN] S1 the candidate test axis B's `<p>_ofsskip` row emits,
      * derived once from `pf` (`ofs_test_of`); all zero when the row emits no
@@ -7237,6 +7256,7 @@ static void emit_resolve_floor(StrBuf *c, const DfaForm *f)
  * edge's and no probe is rewritten. `ind` is the arm's indent. */
 static void emit_edge_record(StrBuf *c, const DfaForm *f, const char *ind)
 {
+    if (f->edge_is_acc) return;   /* the probe's record is the edge's (STRUCTURE-2) */
     acc_record(c, f, ind,
                dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge[%s]", f->p, f->dir->c.name,
                          f->src),
@@ -14228,6 +14248,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * `acc->wide_table`. */
     f->tr_fold  = fold_tr(d, f->repr);
     f->acc_fold = fold_acc(d);
+    f->edge_is_acc = f->resolves && fold_edge(d);
 }
 
 /* ---- THE TABLES, one path called twice ---------------------------------- */
@@ -14357,7 +14378,7 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
     if (f->seed->emit_table) f->seed->emit_table(c, f);
     if (f->resolves) {
         emit_twin_table(c, f);
-        emit_edge_table(c, f);
+        if (!f->edge_is_acc) emit_edge_table(c, f);
     }
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the

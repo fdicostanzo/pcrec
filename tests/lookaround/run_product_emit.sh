@@ -101,6 +101,16 @@ tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_pos
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 '
+# EDGE FOLDS (r174 STRUCTURE-2, lane u2e2b6): `file|pattern` blocks whose
+# EDGE cells all equal their accept cells, so the edge table is NOT emitted
+# (`fold_edge`, emit_dfa.c): the block's artifact carries the twin table and
+# NO edge table, instead of the row's table. A positive lookbehind never
+# accepts at the edge beyond its plain accept. A fold that never fires is red
+# here; one that fires on a negative lookbehind is red on its answers and on
+# the row's table.
+EDGE_FOLDS='
+tests/lookaround/product_edge.rxt|[ab]+(?<=ab)$
+'
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='
 tests/lookaround/product_prime.rxt|abc|2|3|(?<=ab)c
@@ -179,7 +189,7 @@ x*(?!a)
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
 WORK="$(mktemp -d -p "${TMPDIR:-/var/tmp}" product_emit.XXXXXX)" || exit 2
 trap 'rm -rf "$WORK"' EXIT
-fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0
+fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0 nfolds=0
 bad() { echo "FAIL: product-emit: $*"; fails=$((fails + 1)); }
 ok()  { echo "PASS: product-emit: $*"; passes=$((passes + 1)); }
 
@@ -213,7 +223,13 @@ while IFS='|' read -r file table; do
         blocks=$((blocks + 1))
         if ! compile "$pat" "$feats"; then bad "$file: '$pat' does not compile: $(head -1 "$WORK/err")"; continue; fi
         if ! grep -q '^#define RX_ENGINE "dfa"' "$WORK/art.c"; then bad "$file: '$pat' is not a DFA artifact"; continue; fi
-        if ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
+        if printf '%s\n' "$EDGE_FOLDS" | grep -qxF "$file|$pat"; then
+            if grep -q 'rx_reverse_is_accepting_at_edge\[' "$WORK/art.c" ||
+               ! grep -q 'rx_reverse_twin\[' "$WORK/art.c"; then
+                bad "$file: '$pat' should FOLD its edge table (twin, no edge table)"; continue
+            fi
+            nfolds=$((nfolds + 1))
+        elif ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
         reached=$((reached + 1))
     done < <("$TIMEOUT_BIN" 60 "$PCREC" --list-source "$file" |
              awk -F'\t' '/^#section/ { exit } !/^#/ && $1 == "pattern" { print $5 "\t" $7 }')
@@ -400,10 +416,12 @@ if [ "$ncost" -gt 0 ] && [ "$fails" -eq "$cfails0" ]; then
     ok "deadcost: $ncost default artifacts carry no unreachable dead-entry test"
 fi
 
+nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
+[ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
 if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ]; then
     bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells)"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
+echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]
