@@ -37,15 +37,27 @@
 # checked: these hosts' answers are (c)'s (the lookahead accept value), r171
 # ANSWERS-N1.
 #
+# DEADCOST (`pattern`, K176's cost, lane u2e2b2abi2): a DEFAULT compile (no
+# levers) of a lookahead whose forward accept already reads the reverse
+# seed's context: its RECOVER seed table holds dead cells, but no forward
+# accept can land the walk on one (`dfa_seeded_entry_can_be_dead`), so the
+# artifact is `RX_ENGINE "dfa"`, carries `rx_reverse_seed_state[` and does
+# NOT carry the dead-entry line (it cost +1 instruction per reverse byte on
+# the last row, u2e2b2abi's cost spot). The DEADSTART cells above are the
+# other half: the same test still lands where a dead cell is reachable.
+#
 # At (f) the second lever goes: drop `--harness=product-emit` from LEVERS and
 # keep the forced engine.
 #
-# Env: PCREC (default build/pcrec-harness), CC (default gcc).
+# Env: PCREC_HARNESS (default: the pcrec-harness beside $PCREC, so a
+# sanitizer tree -- make ubsan/asan/san set PCREC to their own build dir --
+# runs its own instrumented harness; [TT-9]), PCREC (default build/pcrec),
+# CC (default gcc), GENCFLAGS (read by tests/harness/run.sh).
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
-PCREC="${PCREC:-build/pcrec-harness}"
+PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
 CC="${CC:-gcc}"
 LEVERS="--harness=product --harness=product-emit --engine=dfa"
 
@@ -91,6 +103,12 @@ ab|0|x*(?=ab)
 ab|0|[ab]*(?=ab)
 a123|0|\w+(?=\d{3})
 '
+DEADCOST='
+a*(?=b)
+\w+(?=\W)
+x*(?!a)
+\b(?<![aeiou])\w+(?=[aeiou])
+'
 
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
 WORK="$(mktemp -d -p "${TMPDIR:-/var/tmp}" product_emit.XXXXXX)" || exit 2
@@ -127,7 +145,7 @@ while IFS='|' read -r file table; do
         if ! grep -q '^#define RX_ENGINE "dfa"' "$WORK/art.c"; then bad "$file: '$pat' is not a DFA artifact"; continue; fi
         if ! grep -q "$table" "$WORK/art.c"; then bad "$file: '$pat' carries no $table"; continue; fi
         reached=$((reached + 1))
-    done < <("$PCREC" --list-source "$file" |
+    done < <("$TIMEOUT_BIN" 60 "$PCREC" --list-source "$file" |
              awk -F'\t' '/^#section/ { exit } !/^#/ && $1 == "pattern" { print $5 "\t" $7 }')
     nblocks=$((nblocks + blocks))
     if [ "$blocks" -gt 0 ] && [ "$reached" -eq "$blocks" ]; then
@@ -224,10 +242,28 @@ if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
     ok "deadstart: $ndead cells take the dead entry, sanitizer-clean${SAN:+ under ASan+UBSan}"
 fi
 
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells)"
+# DEADCOST: default compiles, no levers
+ncost=0 cfails0=$fails
+while IFS= read -r pat; do
+    [ -n "$pat" ] || continue
+    ncost=$((ncost + 1))
+    if ! "$TIMEOUT_BIN" 120 "$PCREC" -p rx --features all -o "$WORK/cost.c" --pattern "$pat" 2>"$WORK/err"; then
+        bad "deadcost '$pat': does not compile: $(head -1 "$WORK/err")"; continue
+    fi
+    if ! grep -q '^#define RX_ENGINE "dfa"' "$WORK/cost.c" || ! grep -q 'rx_reverse_seed_state\[' "$WORK/cost.c"; then
+        bad "deadcost '$pat': not a seeded RECOVER walk on the DFA (the row no longer reaches the site)"; continue
+    fi
+    grep -q 'if (rx_reverse_is_dead(reverse_state)) return 0;' "$WORK/cost.c" &&
+        bad "deadcost '$pat': the default artifact carries RECOVER's dead-entry test, which no forward accept reaches"
+done <<< "$DEADCOST"
+if [ "$ncost" -gt 0 ] && [ "$fails" -eq "$cfails0" ]; then
+    ok "deadcost: $ncost default artifacts carry no unreachable dead-entry test"
 fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells"
+
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows)"
+fi
+echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]
