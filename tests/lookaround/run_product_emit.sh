@@ -383,6 +383,29 @@ if [ "$ndecl" -gt 0 ] && [ "$fails" -eq "$xfails0" ]; then
     ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
 fi
 
+# STATE COUNT (U2e-2 gate item 4, lane u2e2b6): tests/lookaround/
+# product_state_count.tsv's 51 census rows; the lever-on minimized SEARCH
+# count (PCREC_DFA_BUILD_TRACE's `site=search` line) must be <= the census's
+# n_after (the empirical ceiling, red only by growth) AND equal the row's
+# exact pin (two-sided: a shrink is a finding too); the row count is pinned.
+# The lever alone (no forced engine): six rows are capture groups, VM-bound,
+# whose search machine is still built and counted.
+nsc=0 scfails0=$fails
+while IFS=$'\t' read -r scid scceil scpin scpat; do
+    case "$scid" in ''|'#'*) continue ;; esac
+    nsc=$((nsc + 1))
+    scm="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --harness=product -p rx --features all \
+            -o "$WORK/sc.c" --pattern "$scpat" 2>&1 | grep -P 'site=search\t' | grep -o 'minimized=[0-9]*' |
+            head -1 | cut -d= -f2)"
+    if [ -z "$scm" ]; then bad "state count $scid '$scpat': no search build traced"; continue; fi
+    [ "$scm" -le "$scceil" ] || bad "state count $scid '$scpat': minimized $scm > the census n_after $scceil"
+    [ "$scm" -eq "$scpin" ] || bad "state count $scid '$scpat': minimized $scm, pinned $scpin (re-pin only with a reason)"
+done < tests/lookaround/product_state_count.tsv
+[ "$nsc" -eq 51 ] || bad "state count: $nsc rows, pinned 51"
+if [ "$nsc" -eq 51 ] && [ "$fails" -eq "$scfails0" ]; then
+    ok "state count: 51 census rows within n_after and at their exact pins"
+fi
+
 # RESOLVE cells: twin REACH + floor/layout REACH, sanitizer-clean, libpcre2's span
 nres=0 rfails0=$fails
 while IFS='|' read -r rflags subj pos want reach pat; do
@@ -460,8 +483,8 @@ fi
 
 nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
 [ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ] || [ "$nsc" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells, $nsc state-count rows)"
 fi
 echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"
