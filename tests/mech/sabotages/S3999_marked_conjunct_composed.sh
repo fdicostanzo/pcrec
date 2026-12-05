@@ -28,7 +28,7 @@
 SAB_ID="S3999-marked-conjunct-composed"
 SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
-SAB_DESC='COMPOSED ((g)(2), r168 B2): rev-end set reduced to `resolves` AND the marked build erasure conjunct removed (the swap reaches a product artifact); the conjunct removed ALONE is S4250 (red since u2e2b6, r174 GENERAL-4)'
+SAB_DESC='COMPOSED ((g)(2), r168 B2): rev-end set reduced to `resolves` AND the marked build erasure conjunct removed (the composed rows fail to COMPILE, prime_pool_emit; r175 CHECKS-4); the conjunct removed ALONE is S4250 (red since u2e2b6, r174 GENERAL-4)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3999."
 SAB_REACH_POP='tests/core/run_core_tests.sh|^lever ab[(][?]=cd[)][[]cd\\n[]][+][$] - 0|1'
 SAB_COUNT=1
