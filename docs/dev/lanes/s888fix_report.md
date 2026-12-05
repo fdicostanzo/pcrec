@@ -16,4 +16,5 @@ An equivalent-mutant plant after a refactor moved the compared member: the row's
 Planted compiler (scratch copy, same one-line edit): emitted C differs from base on `\n{1,4}$`, `[\n]{1,4}$`, `\s+$`, `[a\n]+$`, `\s+?$`, `(?:a|a\n)$`, `a\n{0,2}?$`, `\n\n?$`, `(\s+)$`, `([^/]+)$` (also under -fno-anchored-dfa). `PCREC=<planted> bash tests/endmark/run_b3_checks.sh`: checks passed 44, failed 2 (`[witness] '\n{1,4}$': two-seed -, expected tagged const0` and the same for `\n\n?$`). Unplanted base build: 46 passed, 0 failed. Anchor check rc 0. Matrix-level re-run of S888 is still the landing's mech job (queue it as S888 on the next mech run).
 
 ## STATE AT HANDOFF
-Last ruling applied: none (rulings file empty/absent). Branch lane/s888fix, tests-only (one sabotage row + this report). OWED: a matrix run of S888 (`bash tests/mech/run_sabotage_matrix.sh S888` via boxqueue; expect DETECTED, endmark suite) once the box is free. Scratch under `$PCREC_TMPDIR/scratch/s888fix/` can be removed.
+Last ruling applied: none (rulings file empty/absent). Branch lane/s888fix, tests-only (one sabotage row + this report). Scratch under `$PCREC_TMPDIR/scratch/s888fix/` can be removed.
+OWED: none. (Suggested, not owed: S888 rides the next mech run; expect DETECTED on the endmark suite.)
