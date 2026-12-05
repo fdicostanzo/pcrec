@@ -1188,6 +1188,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-05): not started; the pins stay (they catch accidental corpus loss); only their upkeep becomes one regenerate step whose diff the lane commits and the reviewer reads
   next: a small harness lane when the next corpus file lands, or sooner if a third lane misses it; least that works (memory pcrec-test-harness-minimal)
   refs: tests/rxtsource/run_rxtsource_tests.sh; tests/startset/manifest_s2_vm_forced.tsv; scripts/census_s1.py
+  2026-12-05 (manager, lane u2e2b6axtri): a THIRD pin of the same class, the D3-FLOOR census (tests/memfn/d3_census.tsv + d3_floor.tsv, run_d3floor.sh, D3FLOOR_REPIN=1), and it lives OUTSIDE make test (test-axes' last step), so it goes stale silently on every corpus-moving landing and is found only at the next axes run (step 6's cloud axes shard 1 red; re-pinned 12-01..12-05). The trigger fired (a third lane hit it): the regenerate command covers all three, and a landing runs it.
 - [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
   filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
   status (2026-12-04): moved from Boonies on the owner's shared-root ruling: labels become a pcrec-proper feature the predicate front end lowers onto, not a predicate-only piece; nothing designed
