@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # S4251 -- [CHECKERS] U2e-2 r174 STRUCTURE-2 (lane u2e2b6, 2026-12-05): the EDGE fold fires on every resolves form, so a negative lookbehind loses its edge table and its floor-0 edge record
 # Detector: tests/lookaround/run_product_emit.sh (product_edge.rxt's answers and its edge-table REACH; the RESOLVE edge cells).
-# ACTUAL red cells: RED_CELLS_PENDING
+# ACTUAL red cells (lane u2e2b6, the planted harness through run_product_emit.sh's RESOLVE cells, ASan+UBSan;
+# the .rxt files' cells were not separately listed): `(?<!ab)c+` "cc"/0 got 1,2 want 0,2; "bcc"/1 got 2,3 want 1,3;
+# -fno-premul-table "c"/0 got - want 0,1; -fno-premul-table "cc"/1 (reach text absent); `(?<!ab)c*\z` ""/0 got - want 0,0.
+# Each also loses its `rx_reverse_is_accepting_at_edge[` REACH text (the edge table folded away where it differs).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4251
 SAB_ID='S4251-edge-always-folds'
