@@ -19,7 +19,8 @@ Recid gate not run locally (cloud).
 Names: land1204-test, land1204-recid, land1204-mech (the full `mech` kind: it is the sharded table matrix, parallel, so it covers S888 and every row the merged branches added or re-anchored). Refs and ls-remote proof: see the SendMessage / final section below.
 
 ## STATE AT HANDOFF
-Branch lane/land1204. Rulings file empty (no R-n). ledger line appended to docs/dev/full_suite_ledger.md; plan.md STATE unchanged. Main untouched, nothing pushed to main. OWED: none (the three cloud runs are the verdict, read by the manager).
+Branch lane/land1204. Rulings file empty (no R-n). ledger line appended to docs/dev/full_suite_ledger.md; plan.md STATE unchanged. Main untouched, nothing pushed to main.
+OWED: none (the three cloud runs are the verdict, read by the manager).
 Awaiting cloud verdicts; manager fast-forwards main only if all three read green.
 
 ## Cloud runs (proof)
