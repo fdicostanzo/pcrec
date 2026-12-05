@@ -4109,8 +4109,8 @@ static int tr_cell(const Dfa *d, const DfaRepr *r, int i, int cl)
  * `accept ? 1 + adist : 0`, `accv` `forward_accept_value` = 1, "no
  * distance", so a record the census missed degrades to the undecoded end)
  * and `plain` (the accept bit; the fallback). `tagged` and `dist` are
- * declared non-combined (3.1): `acc_kind_checked` refuses a machine meeting
- * both. */
+ * declared non-combined (3.1): `pcrec_build_dfa` refuses a machine meeting
+ * both, once per machine, where both facts are derived. */
 typedef struct {
     const char *name;
     bool      (*applies)(const Dfa *d);
@@ -4145,17 +4145,6 @@ static const AccValueKind *acc_kind_of(const Dfa *d)
     return PCREC_FIRST_ROW(acc_value_kinds, r, r->applies(d));
 }
 
-/* `acc_kind_of`, asked where a machine's form is selected: a machine that
- * meets both `tagged` and `dist` is an internal error (3.1: B3's lowered
- * machine never carries a checker), never a silent first-row pick. */
-static const AccValueKind *acc_kind_checked(Ctx *cx, const Dfa *d)
-{
-    if (avk_tagged(d) && avk_dist(d))
-        pcrec_ctx_fail(cx, 0, "internal error: a machine is both tagged (B3) and "
-                       "dist_accepts (a checker product), which are non-combined");
-    return acc_kind_of(d);
-}
-
 /* One cell of the SCALAR accept table: state `i`'s accept VALUE in the plain
  * class context, by the machine's value kind (`acc_value_kinds[]`). One of
  * the three cell derivations the uniform fold and the table emitter share, so
@@ -4181,11 +4170,15 @@ static int accw_cell(const Dfa *d, int i, int cl)
  * accept bits or B3's sets, wider only where a `dist` cell exceeds 255. */
 static const char *acc_cell_type(const Dfa *d)
 {
+    const AccValueKind *avk = acc_kind_of(d);   /* a constant of the machine: asked once, not per cell */
     int span[2] = { 0, 0 };
     for (int i = 0; i < d->n; i++) {
-        if (acc_cell(d, i) > span[1]) span[1] = acc_cell(d, i);
-        for (int cl = 0; cl < d->ncls; cl++)
-            if (accw_cell(d, i, cl) > span[1]) span[1] = accw_cell(d, i, cl);
+        int v = avk->cell(d, i, UPC_PLAIN);
+        if (v > span[1]) span[1] = v;
+        for (int cl = 0; cl < d->ncls; cl++) {
+            v = avk->cell(d, i, upc_of_class(d, cl));
+            if (v > span[1]) span[1] = v;
+        }
     }
     return pcrec_tbl_type(span, 2);
 }
@@ -13906,7 +13899,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * keeps the cell beside the position and `emit_scan_loop` declares and
      * decodes it. A reverse walk records by MIN instead (`acc_record`). The
      * tagged row's locals stay hand sites, set by their callers after this. */
-    if (!dir->reverse) f->accv = acc_kind_checked(cx, d)->accv;
+    if (!dir->reverse) f->accv = acc_kind_of(d)->accv;
     f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, flags);
     f->view    = DFA_SELECT(DfaView, dfa_views, &s, flags);
     f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, flags);
@@ -16139,7 +16132,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     Dfa *d = &job->dfa;
     StrBuf *c = &job->csb;
     const char *p = cx->opt->prefix;
-    const AccValueKind *avk = acc_kind_checked(cx, d);
+    const AccValueKind *avk = acc_kind_of(d);
     const char *first = attempt_entry(cx, fn, ent);
 
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);

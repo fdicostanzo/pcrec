@@ -1,10 +1,10 @@
 # S4080 -- K176's cost fix (lane u2e2b2abi2, 2026-12-04): the seeded dead-entry fact asks only row 0 of a primed reverse column, so a dead cell in a later row reads as unreachable and RECOVER loses its test
 #
-# Witness: tests/lookaround/run_product_emit.sh's DEADSTART cells under the
-# levers: `x*(?!ab)`'s primed reverse column is live in rows 0 and 1 and dead
-# in row 2 (the refuting `ab` ahead), so the plant drops the line and the
-# walk steps from the dead sentinel (ASan+UBSan), and the marked copy never
-# takes the dead entry.
+# Witness (r172 CHECKS-2, lane u2e2b3cfix): answer-SAME and sanitizer-clean
+# since (c); a text pin on the seeded fact's never-narrower bound: the plant
+# asks only row 0 of `x*(?!ab)`'s primed reverse column (live in rows 0 and 1,
+# dead in row 2), so the artifact loses RECOVER's dead-entry statement, which
+# run_product_emit.sh's DEADSTART cells require it to carry.
 # REACH: the unplanted artifact carries RECOVER's dead-entry statement.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4080

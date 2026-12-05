@@ -2,10 +2,12 @@
 # SCOPE (r171c NOTE-2, lane u2e2b3): the plant edits ONLY `emit_scan_loop`'s `seeder` arm, the one
 # RECOVER takes; rev-end's and the landmark walk's reverse forms pass no seeder and KEEP the test.
 #
-# Witness: tests/lookaround/run_product_emit.sh's DEADSTART cells under the
-# levers: `x*(?!ab)` on "xab" from 0 (a primed reverse column whose refuting
-# row is dead) and `x*(?=ab)` on "ab" (the `e == n` arm, dead `s0`) SEGV or
-# report under ASan+UBSan, and the marked copy never takes the dead entry.
+# Witness (r172 CHECKS-2, lane u2e2b3cfix): this plant is answer-SAME and
+# sanitizer-clean since (c) (the dead entry is unreachable there); it guards
+# the NEVER-NARROWER bound of the seeded fact (`dfa_seeded_entry_can_be_dead`
+# keeps the test wherever BASE's lever carriers had it), as a TEXT pin:
+# run_product_emit.sh's DEADSTART cells (`x*(?!ab)` on "xab" from 0, `x*(?=ab)`
+# on "ab") require the artifact to carry RECOVER's dead-entry statement.
 # REACH: the unplanted artifact carries RECOVER's dead-entry statement.
 # RE-ANCHORED (lane u2e2b2abi2): RECOVER's walk now asks the seeded fact
 # (`dfa_seeded_entry_can_be_dead`, its forward machine as the seeder); the

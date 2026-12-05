@@ -14,7 +14,7 @@
 #   3. each pattern block's artifact under the same flags is
 #      `RX_ENGINE "dfa"` and carries the row's table (the site's own text):
 #      an answer-only file is green on the VM if a lever misses.
-# And for every row of MATCHES (`file|pattern|subject|startpos|end`), the
+# And for every row of MATCHES (`file|subject|startpos|end|pattern`), the
 # artifact's `<prefix>_match` from `startpos` ends at `end` (`-` = no match):
 # no `.rxt` line reaches `_match` (the driver's `ms`/`mg` lines drive
 # `_search` and `_next`). Every cell but the `x*(?=ab)[ab]+` one starts at a
@@ -37,8 +37,11 @@
 # seeded start the machine-level fact (`dfa_seeded_entry_can_be_dead`) cannot
 # rule out keeps its dead-entry test, and the test is NEVER TAKEN: since (c)
 # the walk is seeded at the DECODED end, where the forward scan proved a match
-# ends, so the reverse machine has a live start there (u2e2b3c's report,
-# "Dead-start proof"). Each cell's `_search` runs under ASan+UBSan (no
+# ends, so the reverse machine has a live start there (the proof is
+# docs/dev/known_issues.md K176's "SINCE (c)" paragraph; r172 DEADSTART-2).
+# The nine cells are a REGRESSION GUARD (one subject per host), not the
+# proof: 0 dead entries over 18.9M differential cases is the proof's
+# measurement. Each cell's `_search` runs under ASan+UBSan (no
 # recover; plain when the compiler cannot build them, which still catches the
 # SEGV), must exit clean and answer libpcre2's span (`-` = nomatch); the
 # artifact must carry the test (the fact's answer: S4063/S4080 drop it); and
@@ -75,24 +78,31 @@ FILES='
 tests/lookaround/product_prime.rxt|primed_seed_state
 tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 '
-# file | pattern | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED
+# file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='
-tests/lookaround/product_prime.rxt|(?<=ab)c|abc|2|3
-tests/lookaround/product_prime.rxt|(?<=ab)c|abc|1|-
-tests/lookaround/product_prime.rxt|(?<=ab)c|xabcabc|6|7
-tests/lookaround/product_prime.rxt|(?<=abc)x|abcx|3|4
-tests/lookaround/product_prime.rxt|(?<=a[bc])x|acx|2|3
-tests/lookaround/product_prime.rxt|(?<!ab)c|abc|2|-
-tests/lookaround/product_prime.rxt|(?<!ab)c|bc|1|2
-tests/lookaround/product_prime.rxt|x(?<=ax)|ax|1|2
-tests/lookaround/product_prime.rxt|(?<=a)b(?<=ab)|ab|1|2
-tests/lookaround/product_prime.rxt|x*(?=ab)[ab]+|xxab|1|4
-tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaax|4|5
-tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaax|3|-
-tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaaax|5|6
-tests/lookaround/product_prime.rxt|(?<=aab)x|aabx|3|4
-tests/lookaround/product_prime.rxt|(?<=aab)x|abx|2|-
+tests/lookaround/product_prime.rxt|abc|2|3|(?<=ab)c
+tests/lookaround/product_prime.rxt|abc|1|-|(?<=ab)c
+tests/lookaround/product_prime.rxt|xabcabc|6|7|(?<=ab)c
+tests/lookaround/product_prime.rxt|abcx|3|4|(?<=abc)x
+tests/lookaround/product_prime.rxt|acx|2|3|(?<=a[bc])x
+tests/lookaround/product_prime.rxt|abc|2|-|(?<!ab)c
+tests/lookaround/product_prime.rxt|bc|1|2|(?<!ab)c
+tests/lookaround/product_prime.rxt|ax|1|2|x(?<=ax)
+tests/lookaround/product_prime.rxt|ab|1|2|(?<=a)b(?<=ab)
+tests/lookaround/product_prime.rxt|xxab|1|4|x*(?=ab)[ab]+
+tests/lookaround/product_prime.rxt|aaaax|4|5|(?<=aaaa)x
+tests/lookaround/product_prime.rxt|aaaax|3|-|(?<=aaaa)x
+tests/lookaround/product_prime.rxt|aaaaax|5|6|(?<=aaaa)x
+tests/lookaround/product_prime.rxt|aabx|3|4|(?<=aab)x
+tests/lookaround/product_prime.rxt|abx|2|-|(?<=aab)x
+tests/lookaround/product_value.rxt|barbaz|0|3|bar(?=baz)
+tests/lookaround/product_value.rxt|abcda|0|2|abcd\b|ab(?=cd)d*
 '
+# the scan-edge chain's witness (r172 CENSUS-1): `x(?=y{300})` on x + 300 y
+# emits the chain record `forward_accept_value = 301u` in `rx_match`
+MATCHES="$MATCHES
+tests/lookaround/product_value.rxt|x$(printf 'y%.0s' $(seq 300))|0|1|x(?=y{300})
+"
 # pattern | the role's table the artifact must carry
 ROLES='
 (?<=ab)c?|retry_primed_seed_state[
@@ -193,10 +203,10 @@ int main(int argc, char **argv)
 }
 EOF
 mfails0=$fails
-while IFS='|' read -r file pat subj pos want; do
+while IFS='|' read -r file subj pos want pat; do
     [ -n "$file" ] || continue
     nmatch=$((nmatch + 1))
-    if ! compile "$pat" lookaround; then bad "_match '$pat': does not compile"; continue; fi
+    if ! compile "$pat" all; then bad "_match '$pat': does not compile"; continue; fi
     if ! "$CC" -O1 -std=gnu11 -w -o "$WORK/drv" "$WORK/drv.c" -I"$WORK"; then
         bad "_match '$pat': the driver does not build"; continue
     fi
