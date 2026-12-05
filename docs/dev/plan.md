@@ -91,8 +91,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
     refs: docs/dev/lanes/minfast_report.md
 - [CHECKERS] STATE:started — checkers (the checker mechanism) shared by pcrec and the predicate language: architecture step
   filed: 2026-11-30 owner (graph-arch-start: "yes"), from his 2026-11-30 proposals (then called the graph form) and the findings delivered by the predicate session (P-48)
-  status (2026-12-04): U2e-2 step 1 (+K172/K175) LANDED (lane land1204; cloud test, S888, recid green); step 2 (a) PRIME built + K176 fixed (closures r171b/r171c), in triage of 2 make-test reds; U3 waits on the 6.2 re-count
-  next: U2e-2 step 2 landing after its make test; step 3 (b) RESOLVE (carries r171 CHECKS-4, r171c NOTE-1/2); then (c)-(j), U2f, U3; U8 applies P-69/P-70
+  status (2026-12-05): U2e-2 steps 1 and 2 ((a) PRIME + K176) LANDED; step 3 (c) accept value built + closed (r172, r172b), awaiting its landing; step 4 (b) RESOLVE built, in code round r173; U3 waits on the 6.2 re-count
+  next: land (c); r173 rulings on (b); then (d) EDGE (carries r172 ANSWERS-1 witnesses), (e)/(e2), (f), (g)-(j), U2f, U3; U8 applies P-69/P-70
   refs: docs/dev/pred/graph_form_findings.md; docs/dev/pred/building_blocks.md; D196 add. 2; [COND-FAMILY]; [AUTOMATON-KIT]; [ENG-LOOK]; [ENG-TDFA]; [ARCH-STEP]
 - [ARCH-STEP] STATE:started — an ARCHITECTURE step between requirements and design, with its own review
   filed: 2026-11-17 Frank ("we discover over time that the feature is aggregated onto existing code and then have to go through a lengthy refactor ... requirements -> architecture-> design -> build Each with its own review and goals"; "I'd like to set up a plan with this"); manager wrote the row
