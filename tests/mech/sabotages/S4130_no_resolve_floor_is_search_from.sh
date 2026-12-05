@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='no RESOLVE: the reverse floor stays search_from, the phase switch is never emitted'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4130.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -q "reverse_floor = 0;" r.c && echo REACH-RESOLVE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -q "reverse_floor = 0;" r.c && echo REACH-RESOLVE'
 SAB_REACH_EXPECT='REACH-RESOLVE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

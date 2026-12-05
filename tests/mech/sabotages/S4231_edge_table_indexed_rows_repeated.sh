@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the EDGE table is emitted with the wide row spacing on the INDEXED layout: edge[state] reads another state row'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4231.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -fno-premul-table -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "RX_DFA_TABLE \"indexed\"" r.c && grep -qF "rx_reverse_is_accepting_at_edge[" r.c && echo REACH-INDEXED-EDGE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -fno-premul-table -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "RX_DFA_TABLE \"indexed\"" r.c && grep -qF "rx_reverse_is_accepting_at_edge[" r.c && echo REACH-INDEXED-EDGE'
 SAB_REACH_EXPECT='REACH-INDEXED-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

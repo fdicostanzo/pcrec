@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the twin table repeats each row ncls times on the INDEXED layout too: twin[state] reads another state row (635 of 78,279 cells wrong on (?<=ab)c+)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4172.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -fno-premul-table -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -qF "rx_reverse_twin[7] = {" r.c && echo REACH-INDEXED'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -fno-premul-table -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -qF "rx_reverse_twin[7] = {" r.c && echo REACH-INDEXED'
 SAB_REACH_EXPECT='REACH-INDEXED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

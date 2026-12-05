@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the floor-0 arm records the edge and no longer breaks: the reverse walk reads one byte below the subject'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4230.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "reverse_floor == 0" r.c && grep -qF "rx_reverse_is_accepting_at_edge[reverse_state]" r.c && echo REACH-FLOOR0-ARM'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c+" && grep -qF "reverse_floor == 0" r.c && grep -qF "rx_reverse_is_accepting_at_edge[reverse_state]" r.c && echo REACH-FLOOR0-ARM'
 SAB_REACH_EXPECT='REACH-FLOOR0-ARM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

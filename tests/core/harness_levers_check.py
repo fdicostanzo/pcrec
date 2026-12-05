@@ -15,7 +15,7 @@ THE LEVER TABLE'S STRUCTURAL CHECK, run by run_core_tests.sh:
      CHECKSNEW-2 (a): `X->FIELD` where X is the `harness` member, a name
      declared `PcrecHarnessOptions *`, or a `pcrec_harness_of(..)` call; a
      bare `->FIELD` matched seven unrelated `measures` readers), so a row
-     whose last reader goes (`product-emit` at (f)) is red, not a procedure;
+     whose last reader goes is red, not a procedure (S3994);
  (3) THE SPELLINGS (r170 CHECKSNEW-2 (c)): cli/main.c's `harness_lever_arg`
      is first-match (a bit row by its whole spelling, a valued row by its
      prefix), so every spelling is distinct and no valued spelling is a

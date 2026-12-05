@@ -2,7 +2,7 @@
 #
 # Witness: tests/core/ (run_core_tests.sh's island-exclusion rows under both
 # levers: `(?<=ab)\bc` -e utf8 --ucp compiles to RX_DFA_SCAN "char-step";
-# after (f) it is the re-aimed S3896's).
+# after (f) S3896 is its sibling: the row kept, answering the DFA).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4006
 SAB_ID="S4006-island-product-exclusion-removed"

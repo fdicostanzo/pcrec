@@ -20,7 +20,7 @@ HEAD='''# tests/lookaround/product_edge.rxt -- [CHECKERS] U2e-2 (d) EDGE-EMIT
 # table's element type widens: a `u8` cell answers a wrong start). Run two
 # ways: by test-corpus like every file here (a default compile, the VM
 # answers), and by tests/lookaround/run_product_emit.sh under
-# `--harness=product --harness=product-emit --engine=dfa`, which reads each
+# `--harness=product --engine=dfa`, which reads each
 # block's artifact for the edge table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

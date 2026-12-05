@@ -214,10 +214,6 @@ typedef struct {
      * flag-follows-caller-effect rule): the row admits only under it. Off on
      * every shipped compile. */
     unsigned product : 1;
-    /* [CHECKERS] U2e-2 R3 [r168 B9] `--harness=product-emit`: lifts the
-     * `product-unemitted` decline so each emitter commit lands under a
-     * harness-level check; deleted with that row at (f). */
-    unsigned product_emit : 1;
     /* [MEMFN] R-45 (r45_reply rev 6 §3 "The head lever"): the twelfth,
      * `--harness=span-head=N`, the kit's VALUED test-only lever
      * (mf_lever(art, "span-head=N")): the span forms' inline head h on the

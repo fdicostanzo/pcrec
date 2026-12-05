@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the viewed phase switch reads the base state, not the position view'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4131.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c*\\z" && grep -qF "reverse_view_state = reverse_state = rx_reverse_twin[reverse_view_state];" r.c && echo REACH-VIEWSWITCH'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c*\\z" && grep -qF "reverse_view_state = reverse_state = rx_reverse_twin[reverse_view_state];" r.c && echo REACH-VIEWSWITCH'
 SAB_REACH_EXPECT='REACH-VIEWSWITCH'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

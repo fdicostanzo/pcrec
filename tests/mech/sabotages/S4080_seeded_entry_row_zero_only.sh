@@ -13,7 +13,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
 SAB_DESC='dfa_seeded_entry_can_be_dead reads only row 0 of a primed column: a later row'"'"'s dead cell is missed and the artifact loses the dead-entry statement the never-narrower bound pins (text pin; unreachable since (c))'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4080."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?!ab)" && grep -h "if (rx_reverse_is_dead(reverse_state)) return 0;" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?!ab)" && grep -h "if (rx_reverse_is_dead(reverse_state)) return 0;" r.c'
 SAB_REACH_EXPECT='        if (rx_reverse_is_dead(reverse_state)) return 0;'
 SAB_COUNT=1
 SAB_BEFORE='    const int rows = pcrec_dfa_seed_rows(rd);'

@@ -11,7 +11,7 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
 SAB_DESC='dfa_prime_of maps no machine to Job.rnfa: the emit-entry role check is the net ((a), gate item 7)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4032."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?=ab)[ab]+" && grep -h "reverse_primed_seed_state\[" r.c'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "x*(?=ab)[ab]+" && grep -h "reverse_primed_seed_state\[" r.c'
 SAB_REACH_EXPECT='reverse_primed_seed_state['
 SAB_COUNT=1
 SAB_BEFORE='                   : d == &job->rdfa ? &job->rnfa : NULL;'

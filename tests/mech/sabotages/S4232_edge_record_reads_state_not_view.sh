@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the edge record indexes the table with the walk state, not the position view state'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4232.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c*\\z" && grep -qF "rx_reverse_is_accepting_at_edge[reverse_view_state]" r.c && echo REACH-VIEWED-EDGE'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!ab)c*\\z" && grep -qF "rx_reverse_is_accepting_at_edge[reverse_view_state]" r.c && echo REACH-VIEWED-EDGE'
 SAB_REACH_EXPECT='REACH-VIEWED-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

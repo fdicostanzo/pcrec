@@ -8,7 +8,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the RESOLVE switch drops its dead-twin stop, so the walk steps from the dead sentinel (an out-of-bounds table read)'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4170.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa  -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -A1 -F "reverse_floor = 0;" r.c | grep -qF "is_dead(reverse_state)) break;" && echo REACH-DEADSTOP'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa  -p rx --features all -o r.c --pattern "(?<=ab)c+" && grep -A1 -F "reverse_floor = 0;" r.c | grep -qF "is_dead(reverse_state)) break;" && echo REACH-DEADSTOP'
 SAB_REACH_EXPECT='REACH-DEADSTOP'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

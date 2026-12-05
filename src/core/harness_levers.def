@@ -21,9 +21,6 @@ PCREC_LEVER(RUN_TIE_LEFT, BIT,   "run-tie-left", run_tie_left, 0)
 PCREC_LEVER(NO_MIN_WIDTH, BIT,   "no-min-width", no_min_width, 0)
 PCREC_LEVER(MFIND,        BIT,   "mfind",        mfind,        0)
 PCREC_LEVER(PRODUCT,      BIT,   "product",      product,      0)
-/* [r168 B9] lifts `product-unemitted` before (f), so each emitter commit
- * lands under a harness-level check; deleted with that row at (f) */
-PCREC_LEVER(PRODUCT_EMIT, BIT,   "product-emit", product_emit, 0)
 PCREC_LEVER(MEASURES,     VALUE, "measures=",    measures,     lever_parse_measures)
 PCREC_LEVER(SPAN_HEAD,    VALUE, "span-head=",   span_head,    lever_parse_span_head)
 PCREC_LEVER(RESTORE,      VALUE, "restore=",     walk_arms,    lever_parse_restore)

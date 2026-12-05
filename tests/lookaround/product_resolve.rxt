@@ -18,7 +18,7 @@
 # and the twin-as-view-target rule shape (src/opt/scanedge.c). Run two ways:
 # by test-corpus like every file here (a default compile, the VM answers),
 # and by tests/lookaround/run_product_emit.sh under `--harness=product
-# --harness=product-emit --engine=dfa`, which reads each block's artifact for
+# --engine=dfa`, which reads each block's artifact for
 # the twin table (REACH).
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

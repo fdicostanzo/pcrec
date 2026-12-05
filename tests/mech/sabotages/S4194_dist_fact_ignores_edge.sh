@@ -8,7 +8,7 @@ SAB_FILE='src/ir/dfa.c'
 SAB_SUITES='prodemit core'
 SAB_DESC='dist_accepts ignores the reverse EDGE accept distance'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4194.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "(?<![\\s\\S]{2})c+" && grep -q "rx_reverse_is_accepting_at_edge" r.c && grep -qF "accept_cell - 1" r.c && echo REACH-EDGE-DIST'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<![\\s\\S]{2})c+" && grep -q "rx_reverse_is_accepting_at_edge" r.c && grep -qF "accept_cell - 1" r.c && echo REACH-EDGE-DIST'
 SAB_REACH_EXPECT='REACH-EDGE-DIST'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

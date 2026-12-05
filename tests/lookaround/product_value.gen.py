@@ -13,7 +13,7 @@ HEAD='''# tests/lookaround/product_value.rxt -- [CHECKERS] U2e-2 (c) THE ACCEPT 
 # above 0 needs (b)'s RESOLVE, and their find-all searches from later starts,
 # so they carry no `mg`). Run two ways: by test-corpus like every file here (a
 # default compile, the VM answers), and by tests/lookaround/run_product_emit.sh
-# under `--harness=product --harness=product-emit --engine=dfa`, which reads
+# under `--harness=product --engine=dfa`, which reads
 # each block's artifact for its row's REACH.
 #
 # EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over

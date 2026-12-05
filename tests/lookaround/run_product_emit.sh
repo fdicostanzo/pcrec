@@ -7,10 +7,11 @@
 # For every row of FILES (`file|table`):
 #   1. the file exists (a listed file missing is red);
 #   2. tests/harness/run.sh runs it with PCREC=build/pcrec-harness and
-#      RXTFLAGS="--harness=product --harness=product-emit --engine=dfa": every
+#      RXTFLAGS="--harness=product --engine=dfa": every
 #      case passes, at least one runs, and no pattern fails to compile. The
-#      forced engine REFUSES while `product-unemitted` declines, so a dropped
-#      lever is a compile failure here, never a VM pass;
+#      forced engine REFUSES a lookaround without the lever (the fallback row
+#      is the VM's), so a dropped lever is a compile failure here, never a
+#      VM pass;
 #   3. each pattern block's artifact under the same flags is
 #      `RX_ENGINE "dfa"` and carries the row's table (the site's own text):
 #      an answer-only file is green on the VM if a lever misses.
@@ -79,8 +80,8 @@
 # the premultiplied cap), which no .rxt block compiles (plant V4IX, 635 wrong
 # cells). The by-class row covers that tail's bound arm.
 #
-# At (f) the second lever goes: drop `--harness=product-emit` from LEVERS and
-# keep the forced engine.
+# At (f) (lane u2e2b6) the second lever went: LEVERS is `--harness=product`
+# with the forced engine.
 #
 # Env: PCREC_HARNESS (default: the pcrec-harness beside $PCREC, so a
 # sanitizer tree -- make ubsan/asan/san set PCREC to their own build dir --
@@ -92,7 +93,7 @@ cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
 PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
 CC="${CC:-gcc}"
-LEVERS="--harness=product --harness=product-emit --engine=dfa"
+LEVERS="--harness=product --engine=dfa"
 
 # file | the table every block's artifact must carry
 FILES='

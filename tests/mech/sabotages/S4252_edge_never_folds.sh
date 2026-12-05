@@ -9,7 +9,7 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='the edge fold never fires: a positive-only resolves form carries an edge table equal to its accept table'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4252.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit --engine=dfa -p rx --features all -o r.c --pattern "[ab]+(?<=ab)$" && grep -qF "rx_reverse_twin[" r.c && ! grep -qF "rx_reverse_is_accepting_at_edge[" r.c && echo REACH-FOLD'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "[ab]+(?<=ab)$" && grep -qF "rx_reverse_twin[" r.c && ! grep -qF "rx_reverse_is_accepting_at_edge[" r.c && echo REACH-FOLD'
 SAB_REACH_EXPECT='REACH-FOLD'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

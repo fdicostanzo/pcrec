@@ -3626,9 +3626,8 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * rows 1..; closed as `s1u[]` is (`gst_ok` the notempty root's). A `\G`
      * family (`s1g[]`) has no column: a `\G` outside every lookaround body
      * routes the pattern to ENG_ATTEMPT, whose decline of a consumed-side
-     * checker is §3.10's `attempt-look` admission row, OWED by U2e-2 (not
-     * built: today `analyses[]`' `product-unemitted` declines every product
-     * machine's DFA route first; r164 R-2). */
+     * checker is §3.10's `attempt-look` admission row (`analyses[]`,
+     * src/opt/select_engine.c; U2e-2 (e), r164 R-2). */
     if (nfa->prime) {
         const PcrecPrime *pt = nfa->prime;
         DFA_INVARIANT(cx, sc.pr != NULL && pt->ncons == sc.pr->ncons,
