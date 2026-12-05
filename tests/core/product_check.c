@@ -53,7 +53,8 @@
  *   reverse@from [CHECKERS] U2d the reverse machine from libpcre2's end with
  *              every nonzero `search_from`: ADMIT down to `search_from`,
  *              the phase switch (`pcrec_dfa_twin`, STOP = dead) there, then
- *              RESOLVE down to max(0, search_from - before), vs libpcre2's
+ *              RESOLVE down to 0 or the twin's death (no floor since lane
+ *              u2e2b5), vs libpcre2's
  *              start from that offset (checkers.md §3.9);
  *   find-all   [CHECKERS] U2d the composed machines (search, reverse@from,
  *              the notempty retry after an empty match) vs pcre2demo's
@@ -272,6 +273,11 @@ static const Case cases[] = {
     { "(?<=ab)c+",                                  "abc", CK_PRODUCT },
     { "(?<!foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=ab{3})b*",                               "ab", CK_PRODUCT },
+    /* r174 GENERAL-1: an EDGE-ONLY distance machine: the only nonzero-
+     * distance accept is the EDGE one (`xc` from 0 -> (1,2)), so
+     * `dist_accepts` is 1 on the edge distance ALONE and the simulator's
+     * `rev_read` is the independent control of dr_reads (plant S4194) */
+    { "(?<![\\s\\S]{2})c+",                            "xc", CK_PRODUCT },
     /* U2e-2 R8 (r168 B1): CHAIN-BEARING resolves machines (their reverse
      * chains survive the twin conjunct: every member's twin is STOP), so the
      * reverse simulator's scan-edge arm runs on correct chains; and the
@@ -664,15 +670,6 @@ static int fwd_seed(Ctx *cx, const Dfa *d, const uint8_t *s, int from,
  * each accept under the atom of the byte BEFORE it; at subject position 0,
  * the termination, it reads the EDGE ACCEPT (checkers.md §3.4, r153
  * REV-EDGE). */
-/* [CHECKERS] U2d the reverse walk's BYTES BEFORE reach (checkers.md
- * §3.9's lower bound): the widest UPCOMING-side checker of the reverse NFA
- * (a lookbehind); U2e-2 R4: read through the side's one fold,
- * `pcrec_nfa_side_reach` (the emitter's reverse loop reads the same). */
-static int rev_before(const Nfa *nfa)
-{
-    return pcrec_nfa_side_reach(nfa, CHK_UPCOMING);
-}
-
 /* [CHECKERS] U2e-2 R4 THE REACH AGREEMENT (checkers.md (b) "Reads", R4's
  * binding check), over every checker of every product build the cases
  * make: (1) its BYTE reach (`PcrecChkMachine.reach`, the built body's width
@@ -712,10 +709,14 @@ static void reach_agree(Ctx *cx, const Nfa *nfa, const char *pat)
 /* The reverse scan from `e` for a search from `from`: the least
  * `pos + adist`. ADMIT from `e` down to `from` (recording there too), then
  * [CHECKERS] U2d the switch `SW` once (`pcrec_dfa_twin`, -1 = STOP) and
- * the RESOLVE phase down to the lower bound `max(0, from - before)`
- * (checkers.md §3.9; `before` is rev_before's), recording at every
- * position; the EDGE ACCEPT only where the walk reaches subject position
- * 0. `from` 0 has no RESOLVE phase. */
+ * the RESOLVE phase, recording at every position, until the twin DIES or
+ * the walk reaches subject position 0 (the EDGE ACCEPT is read only there).
+ * Since lane u2e2b5 the emitted walk has NO resolve floor (the twin's own
+ * bounded checker dies at most one byte below `search_from - before`, r173b
+ * NETS-1), so this simulator walks the same way: down to 0 unless the twin
+ * dies (r174 GENERAL-2: it used to model the deleted floor
+ * `max(0, from - before)` and so ASSUMED NETS-1's argument instead of
+ * controlling it). `from` 0 has no RESOLVE phase. */
 /* One reverse READ at `pos` from the (viewed) state `V`: its accept under
  * the atom of the byte before `pos`, or at subject position 0 the EDGE
  * accept; the least `pos + adist` kept in `*best`. */
@@ -735,14 +736,14 @@ static void rev_read(const Dfa *d, int V, int pos, const uint8_t *s, int n,
 }
 
 static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
-                          int row, int from, int before, long *hits)
+                          int row, int from, long *hits)
 {
     /* [CHECKERS] U2c-3 the reverse start is PRIMED over [e, e + before)
      * (checkers.md §3.6, §3.9's priming row) through the column, at row
      * `row` (the caller's prime_row; row 0 for the r161 primed control) */
     int S = e == n ? d->s0 : pcrec_dfa_seed_of(cx, d, row, atom_at(d, s, n, e));
     if (S < 0) return -1;
-    const int lo = before < 0 || before >= from ? 0 : from - before;
+    const int lo = 0;   /* no resolve floor: the twin's death or position 0 stops the walk */
     int best = -1;
     for (int pos = e; S >= 0; pos--) {
         S = view_at(d, S, pos, s, n);
@@ -780,7 +781,7 @@ static int rev_start_from(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
 static int rev_start(Ctx *cx, const Dfa *d, const uint8_t *s, int n, int e,
                      int row, long *hits)
 {
-    return rev_start_from(cx, d, s, n, e, row, 0, 0, hits);
+    return rev_start_from(cx, d, s, n, e, row, 0, hits);
 }
 
 /* [CHECKERS] U2d one FIND-ALL over `s`, as libpcre2's iteration does it
@@ -813,7 +814,7 @@ static bool find_all(Ctx *cx, const FindAll *fa, void *code, void *md,
             if (retry) ms = me >= 0 ? from : -1;
             else ms = me >= 0 ? rev_start_from(cx, fa->rd, s, n, me,
                                     me < n ? prime_row(fa->rn->prime, s, n, me, true) : 0,
-                                    from, rev_before(fa->rn), &junk)
+                                    from, &junk)
                               : -1;
         }
         if (me < 0) {
@@ -963,7 +964,8 @@ static int dist_witness_len(Ctx *cx, const Dfa *x, const char *alpha)
         const int vs[3] = { st, x->st[st].eolvar, x->st[st].endvar };
         for (int i = 0; i < 3 && best < 0; i++)
             for (int u = 0; vs[i] >= 0 && u < x->natoms; u++)
-                if (pcrec_dfa_view_accept(x, vs[i], u) && pcrec_dfa_view_adist(x, vs[i], u) != 0)
+                if ((pcrec_dfa_view_accept(x, vs[i], u) && pcrec_dfa_view_adist(x, vs[i], u) != 0) ||
+                    pcrec_dfa_view_edge(x, vs[i], u) > 0)   /* r174: the EDGE distance counts too */
                     best = dist[st] + (i > 0);
         for (const char *a = alpha; *a && best < 0; a++) {
             const int t = x->st[st].tr[x->clsmap[(uint8_t)*a]];
@@ -1190,8 +1192,7 @@ static void run_case(Ctx *cx, Ast *root)
              * start position, through the switch */
             if (has_rev && pe >= 0 && ps >= 0) {
                 const int rrow = pe < n ? prime_row(rn->prime, s, n, pe, true) : 0;
-                g = rev_start_from(cx, rd, s, n, pe, rrow, from, rev_before(rn),
-                                   &hits[F_REVERSE]);
+                g = rev_start_from(cx, rd, s, n, pe, rrow, from, &hits[F_REVERSE]);
                 tally(&t[M_REVERSE_FROM], g == ps, buf, g, ps);
             } else if (has_rev && pe == P2_INCONCLUSIVE) {
                 t[M_REVERSE_FROM].inc++;
