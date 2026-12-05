@@ -12,5 +12,5 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --harness=product-emit 
 SAB_REACH_EXPECT='REACH-WIDE-EDGE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='                    pcrec_tbl_type(span, 2), f->p, f->dir->c.name, d->n * rep_n);'
-SAB_AFTER='                    "unsigned char" /* SABOTAGE S4192 */, f->p, f->dir->c.name, d->n * rep_n);'
+SAB_BEFORE='    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),'
+SAB_AFTER='    emit_state_table(c, d, f->repr, "unsigned char" /* SABOTAGE S4192 */,'

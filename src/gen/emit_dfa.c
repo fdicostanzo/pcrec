@@ -4438,7 +4438,8 @@ static void emit_end_table(StrBuf *c, const char *p, const char *tag,
  * word character nor a newline). Every state of a machine with no class axis
  * carries that same bit in all three views, so this is also the pre-wave
  * table, byte for byte. */
-/* Emits one direction's accept table.
+/* Emits one per-state table (the accept table was the first; the twin and
+ * edge tables ride the same loop). The accept table's own rules:
  *
  * [OPT-3] Under the pre-multiplied form this table is INDEXED BY THE
  * PRE-MULTIPLIED VALUE, so that nothing on the loop's carried chain has to
@@ -4453,18 +4454,29 @@ static void emit_end_table(StrBuf *c, const char *p, const char *tag,
  * §5: 8.095 vs 7.751 cycles/byte — unpacking puts an `and` back on the chain).
  * The probe stays a separate table read, off the chain, where the core absorbs
  * it: §5 measured the whole accept bookkeeping at 0.05 cycles/byte. */
-static void emit_acc_table(StrBuf *c, const char *p, const char *tag,
-                           const Dfa *d, const DfaRepr *r)
+/* One cell of state `i` of a per-state table: the accept bit/value, the twin
+ * state, the edge value. The table loop below is the ONE writer of the
+ * per-state table's row spacing (r174 STRUCTURE-1: the accept, twin and edge
+ * tables were three hand copies of it). */
+typedef int (*StateCellFn)(const Dfa *d, const DfaRepr *r, int i);
+
+static int state_cell_accept(const Dfa *d, const DfaRepr *r, int i)
+{
+    (void)r;
+    return acc_cell(d, i);
+}
+
+static void emit_state_table(StrBuf *c, const Dfa *d, const DfaRepr *r,
+                             const char *type, const char *name, StateCellFn cell)
 {
     int rep_n = r->acc_wide ? d->ncls : 1;
-    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", acc_cell_type(d), p, tag,
-              d->n * rep_n);
+    pcrec_sb_printf(c, "    static const %s %s[%d] = {", type, name, d->n * rep_n);
     int k = 0;
     for (int i = 0; i < d->n; i++) {
-        int bit = acc_cell(d, i);
+        int v = cell(d, r, i);
         for (int rr = 0; rr < rep_n; rr++, k++) {
             if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            pcrec_sb_printf(c, " %d,", bit);
+            pcrec_sb_printf(c, " %d,", v);
         }
     }
     pcrec_sb_puts(c, "\n    };\n");
@@ -14224,22 +14236,17 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
  * phase switch's target, `pcrec_dfa_twin`; STOP -> the form's dead cell), a
  * STATE-valued per-state table in the form's layout (the per-state table
  * rule: the accept table's row spacing, the form's state cell type). */
+static int state_cell_twin(const Dfa *d, const DfaRepr *r, int i)
+{
+    const int t = pcrec_dfa_twin(d, i);
+    return t < 0 ? r->dead_cell : r->cell_of(t, d);
+}
+
 static void emit_twin_table(StrBuf *c, const DfaForm *f)
 {
-    const Dfa *d = f->d;
-    const DfaRepr *r = f->repr;
-    const int rep_n = r->acc_wide ? d->ncls : 1;
-    pcrec_sb_printf(c, "    static const %s %s_%s_twin[%d] = {", r->cell_type, f->p,
-                    f->dir->c.name, d->n * rep_n);
-    int k = 0;
-    for (int i = 0; i < d->n; i++) {
-        const int t = pcrec_dfa_twin(d, i);
-        for (int rr = 0; rr < rep_n; rr++, k++) {
-            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            pcrec_sb_printf(c, " %d,", t < 0 ? r->dead_cell : r->cell_of(t, d));
-        }
-    }
-    pcrec_sb_puts(c, "\n    };\n");
+    emit_state_table(c, f->d, f->repr, f->repr->cell_type,
+                     dfa_fragf(f->cx, "%s_%s_twin", f->p, f->dir->c.name),
+                     state_cell_twin);
 }
 
 /* [CHECKERS] U2e-2 (d) one EDGE cell of state `i`: `1 +` its EDGE ACCEPT
@@ -14257,10 +14264,15 @@ static int acc_edge_cell(const Dfa *d, int i)
  * machine whose value kind is not `dist` the record keeps the position
  * only, so an edge distance above 0 there would be dropped: refused loudly
  * (`dist_accepts` counts the edge, src/ir/dfa.c, so it cannot arrive). */
+static int state_cell_edge(const Dfa *d, const DfaRepr *r, int i)
+{
+    (void)r;
+    return acc_edge_cell(d, i);
+}
+
 static void emit_edge_table(StrBuf *c, const DfaForm *f)
 {
     const Dfa *d = f->d;
-    const int rep_n = f->repr->acc_wide ? d->ncls : 1;
     int span[2] = { 0, 0 };
     for (int i = 0; i < d->n; i++) {
         const int v = acc_edge_cell(d, i);
@@ -14270,17 +14282,9 @@ static void emit_edge_table(StrBuf *c, const DfaForm *f)
         pcrec_ctx_fail(f->cx, 0, "internal error: a reverse machine's EDGE accept "
                        "carries a distance on a non-distance value kind "
                        "(src/gen/emit_dfa.c, emit_edge_table)");
-    pcrec_sb_printf(c, "    static const %s %s_%s_is_accepting_at_edge[%d] = {",
-                    pcrec_tbl_type(span, 2), f->p, f->dir->c.name, d->n * rep_n);
-    int k = 0;
-    for (int i = 0; i < d->n; i++) {
-        const int v = acc_edge_cell(d, i);
-        for (int rr = 0; rr < rep_n; rr++, k++) {
-            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            pcrec_sb_printf(c, " %d,", v);
-        }
-    }
-    pcrec_sb_puts(c, "\n    };\n");
+    emit_state_table(c, d, f->repr, pcrec_tbl_type(span, 2),
+                     dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge", f->p, f->dir->c.name),
+                     state_cell_edge);
 }
 
 /* Every table one machine needs, in the order the emitted function meets
@@ -14328,7 +14332,8 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         f->repr->emit_acc_comment(c, f);
         pcrec_sb_cmt_close(c);
-        emit_acc_table(c, p, dfa_fragf(f->cx, "%s_is_accepting", m), f->d, f->repr);
+        emit_state_table(c, f->d, f->repr, acc_cell_type(f->d),
+                         dfa_fragf(f->cx, "%s_%s_is_accepting", p, m), state_cell_accept);
     }
 
     if (f->acc->wide_table) {
