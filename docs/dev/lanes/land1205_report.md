@@ -26,6 +26,7 @@ No `*** [test-` lines in any log.
 land1205-test (kind test), land1205-recid (kind recidentity), land1205-mech (kind mech), on the HEAD sha named in the handback. Ref proof in the handback.
 
 ## STATE AT HANDOFF
-Branch lane/land1205 committed. Last ruling applied: none (rulings file empty at every checkpoint). OWED: none (cloud verdicts are the manager's to read).
+Branch lane/land1205 committed. Last ruling applied: none (rulings file empty at every checkpoint).
+OWED: none (cloud verdicts are the manager's to read).
 
 Cloud proof (git ls-remote origin 'refs/heads/cloud/main/*/land1205*'), all at 1303d9ef1d4506d7e581f1525a91b2764ec86d19: cloud/main/test/land1205-test, cloud/main/recidentity/land1205-recid, cloud/main/mech/land1205-mech. Each cloudrun printed DONE rc=0.
