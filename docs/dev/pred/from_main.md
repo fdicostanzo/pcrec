@@ -69,3 +69,8 @@ Main's reading (to be checked by your next round): a predicate piece with no pcr
 
 Owner, 2026-12-04, after main's twin census (docs/dev/twin_census_2026-12-04.md, predicate -> pcrec): "another interesting point is that there are features in pcrec that have no home in predicate yet like run time variables"
 Context (main's, from the census): pcrec's `${name}` (module `vars`, docs/spec vars.md) is a MATCH-TIME caller variable matched as literal bytes; the predicate draft spells its compile-time hole `${..}` too, so the two collide in spelling as well as lacking a mapping. Nothing is asked of you yet; main asked the owner whether to run the reverse census (question reverse-census).
+
+## M-13 (2026-12-04, pcrec manager): owner RULING lookbehind-merge, motivated by predicate layering (VERBATIM)
+
+Owner, 2026-12-04: "You're right we'd always need the general case. lookbehind-merge: I want this because I predicate is based on layering patterns on top of each other. Example is c (?<=abc) y(?<=xabcy) If we merge its just (?<=xab)cy For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
+Main ran the example against libpcre2: `c(?<=abc)y(?<=xabcy)` and `(?<=xab)cy` agree on 7 subjects. Filed as plan row [LOOK-MERGE] (pcrec proper): fixed-length positive overlays fold into one (?<=L) M (?=R) by per-position class intersection, then lower as consumed text + start/end marks; equal-length `&` is the same fold. Relevant to your layering and `&` design; nothing is asked of you yet.

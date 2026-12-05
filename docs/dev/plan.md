@@ -1167,6 +1167,12 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 
 ## Backlog
 
+- [LOOK-MERGE] STATE:not-started — fold fixed-length lookarounds into the pattern: overlays merge, consumed text + start/end marks
+  filed: 2026-12-04 owner, ruling lookbehind-merge: "I want this because I predicate is based on layering patterns on top of each other ... For any (reasonable) number of overlays. Also, I feel that intersection is another variation on this so they should be part of the same or related efforts"
+  status (2026-12-04): unscheduled, nothing designed; owner example run against libpcre2: `c(?<=abc)y(?<=xabcy)` and `(?<=xab)cy` agree on 7 subjects
+  next: none until the owner raises it; then an architecture note shared with the intersection rows (one fold, two spellings)
+  refs: docs/design/plan_row_bodies/POSTFACT.md (2026-11-08: lookbehind removal by `\K`, earlier scan + floor, the fixed-length condition); decisions D164 (the end mark, its mirror); [CHECKERS] (U4 end-mark row; the product stays the general case); [REGEX-BOOL-OPS]; [CLASS-SETOPS]; [REQ-LOOKAROUND] (facts already see through positive fixed parts); [GROUP0]
+  2026-12-04 (manager, from the record): the rule: every FIXED-LENGTH POSITIVE lookaround, wherever it sits, is a constraint on text at known offsets from the consumed part; aligning all of them gives one normal form (?<=L) M (?=R) where each position's class is the INTERSECTION of every overlay's class there (an empty intersection = never matches). L and R then lower as consumed text plus the start mark (`\K`, earlier scan + floor) and the end mark (D164 E2), so no checker and no priming is needed. Equal-length `&` (intersection of two fixed-length spans) is the same per-position fold, which is why the owner groups them. Outside the fold (negative, variable-length, unaligned) the checker product remains the general case. Supersedes the offered lookbehind-trim row.
 - [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
   filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
   status (2026-12-04): moved from Boonies on the owner's shared-root ruling: labels become a pcrec-proper feature the predicate front end lowers onto, not a predicate-only piece; nothing designed
