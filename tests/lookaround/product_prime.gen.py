@@ -1,15 +1,15 @@
 HEAD='''# tests/lookaround/product_prime.rxt -- [CHECKERS] U2e-2 (a) PRIME
 # (docs/design/checkers.md, "U2e-2: the emitter", gate item 3a): the FIRST
-# emitter commit's own file. Each block is a lookbehind hosted as a checker
-# PRODUCT whose forward machine starts in a state that depends on more than
-# the byte before the start (the machine fact `primed`): the artifact walks
-# the priming table over the bytes before the start and reads the
-# start-index column at that row. Every block needs that site and no later
-# one ((b) RESOLVE, (c) the accept value, (d) the edge accept): each is a
-# forward-only `end-minus-width` artifact under the levers, except the last,
-# whose REVERSE column is primed (it reaches the reverse priming text; its
-# answers do not depend on it, the column over-approximating there, so the
-# reverse plant's witness is (c)'s `(?=ab)|a`).
+# emitter commit's own file. Each block but the 7th is a lookbehind hosted as
+# a checker PRODUCT whose forward machine starts in a state that depends on
+# more than the byte before the start (the machine fact `primed`): the
+# artifact walks the priming table over the bytes before the start and reads
+# the start-index column at that row. Every block needs that site and no
+# later one ((b), (c), (d)): each is a forward-only `end-minus-width`
+# artifact under the levers, except the 7th, a lookahead whose REVERSE
+# column is primed (answer-neutral there; the reverse plant's witness is
+# (c)'s `(?=ab)|a`). The last two have more priming rows than priming
+# classes, so a row-stride defect is visible (r171 CHECKS-1).
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
 # VM answers), and by tests/lookaround/run_product_emit.sh under
@@ -51,4 +51,12 @@ BLOCKS=[
       p='x*(?=ab)[ab]+', f=F,
       s=['xxab', 'abab', 'xba', 'xab', 'ab', (1, 'xxab'), (2, 'xxaba')],
       mg=['xxabxab']),
+ dict(c='MORE PRIMING ROWS THAN PRIMING CLASSES (r171 CHECKS-1): five priming rows\nover two priming classes, the start-index column read at row * the\nmachine\'s three classes; a column constant along a row cannot see a stride.',
+      p='(?<=aaaa)x', f=F,
+      s=['aaaax', 'aaax', 'xaaaax', 'aaaaax', (4, 'aaaax'), (3, 'aaaax'), (5, 'aaaaax'), (1, 'aaaaxaaaax')],
+      mg=['aaaaxaaaax']),
+ dict(c='The same, with two distinct bytes in the window.',
+      p='(?<=aab)x', f=F,
+      s=['aabx', 'abx', 'aaabx', 'babx', (3, 'aabx'), (2, 'aabx'), (4, 'aaabx'), (1, 'aabxaabx')],
+      mg=['aabxaabxabx']),
 ]

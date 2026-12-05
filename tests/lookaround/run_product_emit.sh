@@ -17,8 +17,25 @@
 # And for every row of MATCHES (`file|pattern|subject|startpos|end`), the
 # artifact's `<prefix>_match` from `startpos` ends at `end` (`-` = no match):
 # no `.rxt` line reaches `_match` (the driver's `ms`/`mg` lines drive
-# `_search` and `_next`), and its start is a primed site of its own. Each
-# expected end is libpcre2 10.46's with PCRE2_ANCHORED, recorded at write time.
+# `_search` and `_next`). Every cell but the `x*(?=ab)[ab]+` one starts at a
+# primed `_match` site (that one's `rx_match` is unprimed: a reverse-only
+# column). Each expected end is libpcre2 10.46's with PCRE2_ANCHORED,
+# recorded at write time.
+#
+# ROLES (`pattern|table`, r171 CHECKS-2): a per-ROLE reach, one artifact per
+# machine role: the artifact carries that role's priming table. A table
+# SUBSTRING in FILES cannot tell which machine's column is present, and the
+# retry machine's answers are (b)'s, so no `.rxt` answer reaches its column.
+#
+# DEADSTART (`subject|startpos|pattern`, K176): a reverse pass whose start
+# can be DEAD (a lookahead's refuting bytes, or no byte right of the end)
+# takes the walk's no-start exit and never steps from the dead sentinel.
+# Each cell's `_search` runs under ASan+UBSan (no recover; plain when the
+# compiler cannot build them, which still catches the SEGV) and must exit
+# clean, and a copy of the artifact whose dead-entry statement also writes a
+# marker must print it (the cell REACHES the dead start). The ANSWER is not
+# checked: these hosts' answers are (c)'s (the lookahead accept value), r171
+# ANSWERS-N1.
 #
 # At (f) the second lever goes: drop `--harness=product-emit` from LEVERS and
 # keep the forced engine.
@@ -48,6 +65,31 @@ tests/lookaround/product_prime.rxt|(?<!ab)c|bc|1|2
 tests/lookaround/product_prime.rxt|x(?<=ax)|ax|1|2
 tests/lookaround/product_prime.rxt|(?<=a)b(?<=ab)|ab|1|2
 tests/lookaround/product_prime.rxt|x*(?=ab)[ab]+|xxab|1|4
+tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaax|4|5
+tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaax|3|-
+tests/lookaround/product_prime.rxt|(?<=aaaa)x|aaaaax|5|6
+tests/lookaround/product_prime.rxt|(?<=aab)x|aabx|3|4
+tests/lookaround/product_prime.rxt|(?<=aab)x|abx|2|-
+'
+# pattern | the role's table the artifact must carry
+ROLES='
+(?<=ab)c?|retry_primed_seed_state[
+(?<=ab)c|anchored_primed_seed_state[
+(?<=ab)c|forward_primed_seed_state[
+x*(?=ab)[ab]+|reverse_primed_seed_state[
+'
+# subject | startpos | pattern (last: it may hold '|'): `_search` reaches a
+# dead reverse start (K176)
+DEADSTART='
+xab|0|x*(?!ab)
+xaaab|0|x*(?!a{3}b)
+xab|0|[ab]*(?!ab)
+xxab|0|x+(?!ab)
+bab|0|[ax]*(?!ab)
+xbc|0|x*(?!a|bc)
+ab|0|x*(?=ab)
+ab|0|[ab]*(?=ab)
+a123|0|\w+(?=\d{3})
 '
 
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
@@ -127,8 +169,65 @@ if [ "$nmatch" -gt 0 ] && [ "$fails" -eq "$mfails0" ]; then
     ok "_match: $nmatch cells answer libpcre2's"
 fi
 
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ]; then bad "an empty population ($nfiles files, $nblocks blocks)"; fi
-echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells"
+# per-role REACH
+nroles=0
+while IFS='|' read -r pat table; do
+    [ -n "$pat" ] || continue
+    nroles=$((nroles + 1))
+    if ! compile "$pat" lookaround; then bad "role '$pat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    if grep -qF "$table" "$WORK/art.c"; then ok "role '$pat' carries $table"
+    else bad "role '$pat' carries no $table"; fi
+done <<< "$ROLES"
+
+# K176: a dead reverse start takes the no-start exit, sanitizer-clean
+SAN="-fsanitize=address,undefined -fno-sanitize-recover=all"
+if ! printf 'int main(void){return 0;}\n' | "$CC" $SAN -x c - -o "$WORK/probe" 2>/dev/null; then
+    echo "SKIP: product-emit: $CC cannot build $SAN; the DEADSTART cells run plain (a SEGV still fails)" >&2
+    SAN=""
+fi
+cat > "$WORK/sdrv.c" <<'EOF'
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include ART
+int main(int argc, char **argv)
+{
+    ptrdiff_t caps[1][2];
+    (void)argc;
+    return rx_search((const unsigned char *)argv[1], strlen(argv[1]),
+                     (size_t)atol(argv[2]), caps) < 0;
+}
+EOF
+ndead=0 dfails0=$fails
+while IFS='|' read -r subj pos pat; do
+    [ -n "$pat" ] || continue
+    ndead=$((ndead + 1))
+    if ! compile "$pat" all; then bad "deadstart '$pat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    # the marked copy: the dead-entry statement also writes K176-DEAD-ENTRY
+    sed 's/^\( *if (rx_reverse_is_dead(reverse_state))\) return 0;$/\1 { fputs("K176-DEAD-ENTRY\\n", stderr); return 0; }/' \
+        "$WORK/art.c" > "$WORK/mark.c"
+    if ! "$CC" -O1 -g -std=gnu11 -w $SAN -DART='"art.c"' -I"$WORK" -o "$WORK/sdrv" "$WORK/sdrv.c" ||
+       ! "$CC" -O1 -std=gnu11 -w -DART='"mark.c"' -I"$WORK" -o "$WORK/mdrv" "$WORK/sdrv.c"; then
+        bad "deadstart '$pat': the driver does not build"; continue
+    fi
+    ASAN_OPTIONS=detect_leaks=0 "$TIMEOUT_BIN" 20 "$WORK/sdrv" "$subj" "$pos" 2>"$WORK/san"
+    rc=$?
+    if [ "$rc" -ne 0 ] || grep -qE 'runtime error|AddressSanitizer' "$WORK/san"; then
+        bad "deadstart '$pat' on \"$subj\" from $pos: rc $rc $(grep -m1 -E 'runtime error|ERROR: AddressSanitizer' "$WORK/san" | cut -c1-120)"
+        continue
+    fi
+    "$TIMEOUT_BIN" 20 "$WORK/mdrv" "$subj" "$pos" 2>"$WORK/mark" >/dev/null
+    grep -q K176-DEAD-ENTRY "$WORK/mark" ||
+        bad "deadstart '$pat' on \"$subj\" from $pos: the dead entry was not taken (REACH)"
+done <<< "$DEADSTART"
+if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
+    ok "deadstart: $ndead cells take the dead entry, sanitizer-clean${SAN:+ under ASan+UBSan}"
+fi
+
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells)"
+fi
+echo "product-emit: $nfiles file(s), $nblocks blocks, $nmatch _match cells, $nroles roles, $ndead deadstart cells"
 echo "checks passed: $passes"
 echo "checks failed: $fails"
 [ "$fails" -eq 0 ]

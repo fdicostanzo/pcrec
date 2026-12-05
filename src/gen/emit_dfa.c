@@ -4538,30 +4538,6 @@ static int upc_of_newline(const Dfa *d)
     return UPC_PLAIN;
 }
 
-/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
- * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
- * and the alphabet refinement already guarantees the word set is a union of
- * them. It is read ONCE PER SEARCH, off the hot loop entirely.
- *
- * `s1u[]` are the interior start states, one per class-axis context of the
- * context byte; `s0` covers "no context byte exists", which every caller
- * handles with its own branch because the condition differs per machine
- * (`startpos == 0` forward, `end == n` reverse). */
-static void emit_seed_table(StrBuf *c, const char *p, const char *tag,
-                            const Dfa *d, const int *fam, const DfaRepr *r)
-{
-    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, p, tag, d->ncls);
-    for (int cl = 0; cl < d->ncls; cl++) {
-        if (cl % 16 == 0) pcrec_sb_puts(c, "\n       ");
-        int v = fam[upc_of_class(d, cl)];
-        /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
-         * under that form; the branch is not a fallback, it is the assertion
-         * written where a reader of the emitted table will look for it. */
-        pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
-    }
-    pcrec_sb_puts(c, "\n    };\n");
-}
-
 /* ---- [D63] the CANDIDATE-START derivation: one site, two callers ---------
  *
  * A scan-avoidance mechanism has two halves, and D63 rules that exactly one of
@@ -6725,11 +6701,42 @@ static void seed_emit_constant(StrBuf *c, const DfaForm *f)
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
 }
 
+/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
+ * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
+ * and the alphabet refinement already guarantees the word set is a union of
+ * them. It is read ONCE PER SEARCH, off the hot loop entirely.
+ *
+ * `s1u[]` are the interior start states, one per class-axis context of the
+ * context byte; `s0` covers "no context byte exists", which every caller
+ * handles with its own branch because the condition differs per machine
+ * (`startpos == 0` forward, `end == n` reverse).
+ *
+ * ONE printer for AXIS D's two tables (r171 STRUCTURE-1): `rows` rows of
+ * `ncls` cells read through the start-index column's accessor
+ * (`pcrec_dfa_seed_of`), row r and class cl at `r * ncls + cl`. `seeded` is
+ * the one-row case (row 0 IS `s1u[]`), `primed` the `nprime`-row one. */
+static void emit_seed_table(StrBuf *c, const DfaForm *f, const char *tag, int rows)
+{
+    const Dfa *d = f->d;
+    const DfaRepr *r = f->repr;
+    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, f->p, tag,
+                    rows * d->ncls);
+    for (int row = 0; row < rows; row++)
+        for (int cl = 0; cl < d->ncls; cl++) {
+            if ((row * d->ncls + cl) % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            const int v = pcrec_dfa_seed_of(f->cx, d, row, upc_of_class(d, cl));
+            /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
+             * under that form; the branch is not a fallback, it is the assertion
+             * written where a reader of the emitted table will look for it. */
+            pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
+        }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
 /* AXIS D, `seeded`'s table: the context byte's class -> the start state. */
 static void seed_table_seeded(StrBuf *c, const DfaForm *f)
 {
-    emit_seed_table(c, f->p, dfa_fragf(f->cx, "%s_seed_state", f->dir->c.name),
-                    f->d, f->d->s1u, f->repr);
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_seed_state", f->dir->c.name), 1);
 }
 
 /* ---- AXIS D, `primed` ([CHECKERS] U2e-2 (a) PRIME, checkers.md (a)) -------
@@ -6822,18 +6829,8 @@ static bool seed_primed_applies(const CandSel *s)
  * cl's context atom), state cells in the form's state type. */
 static void seed_table_primed(StrBuf *c, const DfaForm *f)
 {
-    const Dfa *d = f->d;
-    const DfaRepr *r = f->repr;
-    const int rows = pcrec_dfa_seed_rows(d);
-    pcrec_sb_printf(c, "    static const %s %s_%s_primed_seed_state[%d] = {", r->cell_type,
-                    f->p, f->dir->c.name, rows * d->ncls);
-    for (int row = 0; row < rows; row++)
-        for (int cl = 0; cl < d->ncls; cl++) {
-            if ((row * d->ncls + cl) % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            const int v = pcrec_dfa_seed_of(f->cx, d, row, upc_of_class(d, cl));
-            pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
-        }
-    pcrec_sb_puts(c, "\n    };\n");
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_primed_seed_state", f->dir->c.name),
+                    pcrec_dfa_seed_rows(f->d));
 }
 
 /* AXIS D, `primed`: after the direction's range guard (K27's order, as

@@ -273,8 +273,9 @@
 #   prodemit — added 2026-12-04 ([CHECKERS] U2e-2 (a), lane u2e2b2); runs
 #     tests/lookaround/run_product_emit.sh on the tree's build/pcrec-harness
 #     (each emitter commit's own .rxt file under the product levers, its
-#     REACH and its `_match` cells). Registered with the arm and before
-#     S4030-S4031, which name it. Its own arm: no corpus compile sets the
+#     REACH, its `_match` cells, its per-role REACH and its K176 DEADSTART
+#     cells). Registered with the arm and before S4030-S4032 and
+#     S4063-S4065, which name it. Its own arm: no corpus compile sets the
 #     levers, so an emitter defect behind them leaves every other arm green.
 #   lookaround — added 2026-08-23 ([M6.6.2] wave B+C, R33 C2-7); the design put
 #     it at wave F, and two of wave B+C's own rows (S131's atomicity flag and
