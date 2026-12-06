@@ -5102,7 +5102,7 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
  * emits a search body that is one `return 0` — no table, no loop, no skip —
  * and BOTH emitters below take that exit: `emit_unanchored` on
  * `unanch_start`'s `empty` (its two causes are that function's), `emit_attempt`
- * on `pcrec_dfa_accepts_nowhere` (no state accepts; no live start state at all is
+ * on `pcrec_dfa_accepts_nowhere` (no run-reachable view accepts, K178; no live start state at all is
  * its vacuous case). Corpus witnesses exist for both (`\B\b` unanchored;
  * `^\B\b` under ENG_ATTEMPT; [PFFIX] `ab\Gcd` the hybrid's prefilter).
  *
