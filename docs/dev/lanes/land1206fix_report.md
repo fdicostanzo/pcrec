@@ -28,4 +28,5 @@ After the fixes both mutant sets kill every non-equivalent mutant and the simd_f
 - No full make test (manager queues it).
 
 ## STATE AT HANDOFF
+OWED: none
 Rulings file: no R-n entries applied (none present). Work committed on lane/land1206fix; owed runs: none. Not done by design (outside rulings): r178b DOC/NOTED items (docstring "mutation-tested" wording, "sites" = mentions wording, GF-9 residue files).
