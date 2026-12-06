@@ -134,7 +134,15 @@ fi
 # (no /proc; the lsof cwd check above is all there is: a known gap).
 cmds=
 if [ -d /proc/self ] && [ -r /proc/self/cmdline ]; then
-    cmds=$(for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; tr '\0' '\n' < "$p/cmdline" 2>/dev/null; done | grep '^/')
+    cmdraw=$(for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; { tr '\0' '\n' < "$p/cmdline"; } 2>/dev/null; done)
+    cmds=$(printf '%s\n' "$cmdraw" | sed -n 's|^-[^=/]*=\(/\)|\1|p; s|^/|/|p')   # absolute words, and the PATH of --opt=PATH
+fi
+# Also (Linux): every readable open fd's target, so a process holding a file under a target keeps it however it was
+# launched (relative argv, --opt=PATH, a -c string, a symlinked spelling, a script bash reads from a file, a log or lock).
+# Other users' processes are unreadable and skipped.
+fds=
+if [ -d /proc/self/fd ]; then
+    fds=$(for p in /proc/[0-9]*; do [ "${p#/proc/}" = "$$" ] && continue; readlink "$p"/fd/* 2>/dev/null; done | grep '^/')
 fi
 [ -n "$cwds" ] || { echo "wtprune: read no process cwds — refusing (no evidence, no rm)" >&2; exit 2; }
 
@@ -152,6 +160,11 @@ busy() {
     if [ -n "$cmds" ]; then
         hit=$(printf '%s\n' "$cmds" | awk -v p="$path" '$0==p || index($0, p "/")==1' | head -1)
         [ -n "$hit" ] && { echo "a process names $hit in its command line"; return 0; }
+    fi
+    if [ -n "$fds" ]; then
+        hit=$(printf '%s\n' "$fds" | awk -v p="$path" -v q="$(realpath -- "$path" 2>/dev/null)" \
+            '$0==p || index($0, p "/")==1 || (q != "" && ($0==q || index($0, q "/")==1))' | head -1)
+        [ -n "$hit" ] && { echo "a process holds $hit open"; return 0; }
     fi
     hit=$(find "$path" -mmin -"$quiet" -print -quit 2>/dev/null)
     [ -n "$hit" ] && { echo "modified <${quiet}min: ${hit#$path/}"; return 0; }

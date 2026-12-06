@@ -165,5 +165,22 @@ PCREC_BOXQUEUE_DIR=$T/bqq QUEUEMON_DIR=$T/inert bash "$here/boxqueue" start >/de
     [ -n "$rp" ] && bash "$here/safekill" "$rp" >/dev/null 2>&1
     case $cl in *"$R/scripts/boxqueue run"*) exit 0 ;; *) echo "runner cmdline: $cl" >&2; exit 1 ;; esac
 ); chk "boxqueue start from a worktree copy runs the main tree's runner" $?
+# S4384: a set-but-wrong QUEUEMON_SCRIPTS is an error (exit 64, names the path), never a fallback; outside git the
+# fallback is the copy's own dir (not the caller's cwd), and the UP line says so.
+(
+    unset QUEUEMON_QW QUEUEMON_BOXQUEUE QUEUEMON_SCRIPTS
+    out=$(QUEUEMON_SCRIPTS=$T/nonexistent QUEUEMON_DIR=$T/qs1 bash "$here/queuemon" status 2>&1); rc=$?
+    [ "$rc" = 64 ] && case $out in *"$T/nonexistent"*) true ;; *) false ;; esac
+); chk "queuemon: a wrong QUEUEMON_SCRIPTS exits 64 naming the path" $?
+(
+    unset QUEUEMON_QW QUEUEMON_BOXQUEUE QUEUEMON_SCRIPTS QUEUEMON_DIR QUEUEMON_ROOT
+    N=$T/nogit; mkdir -p "$N/copy" "$N/cwd/scripts"; cp "$here/queuemon" "$here/safekill" "$N/copy/"
+    printf '#!/usr/bin/env bash\necho STUB-FROM-CWD >> "%s/ran2"; exit 2\n' "$T" > "$N/cwd/scripts/queuewatch"
+    printf '#!/usr/bin/env bash\necho OWN-DIR >> "%s/ran2"; echo "queuewatch: scripted end"; exit 2\n' "$T" > "$N/copy/queuewatch"
+    rm -f "$T/ran2"
+    ( cd "$N/cwd" && QUEUEMON_DIR=$N/mgr QUEUEMON_ROOT=$N bash "$N/copy/queuemon" start >/dev/null 2>&1 )
+    for _ in $(seq 50); do [ -s "$T/ran2" ] && break; sleep 0.1; done; sleep 0.5
+    [ "$(sort -u "$T/ran2" 2>/dev/null)" = OWN-DIR ] && grep -q 'own dir: no main tree resolved' "$N/mgr/monitor.log"
+); chk "queuemon outside git runs its own dir's helpers, not the cwd's, and says so" $?
 echo "queuemon test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
