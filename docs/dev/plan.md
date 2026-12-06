@@ -2531,6 +2531,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-06): not started; the interim (K177: a whole over-size DFA artifact declines to the VM under --engine=auto) is lane k177fix
   next: architecture note first ([ARCH-STEP]), from APPROACH.md "DFA islands inside the VM engine", D50 (this row is its new trigger), the stream manifesto (islands as admission rows) and [FIT-RUNG-ORDER]; the design question is which chunks move
   refs: K177; [ENG-ISL] (closed: the VM alternation island); [ISL-PRICE]; [FIT-RUNG-ORDER]; [CHECKERS] 3.7 (product size); decisions D50 D137
+  NOTE (2026-12-06, r183 PRED-1): today `[ab]*a[ab]{13}c?d?e?f?` (size decline) ships a plain VM while `{14}` (state overflow) ships a count-collapsed hybrid; a size-side collapse rung is a first step toward this row
 - [ISL-PRICE] STATE:not-started — the VM island-vs-chain pick row prices by SIZE, not by work
   filed: 2026-11-06 manager (lane altbuild R2)
   status (2026-11-06): not started; witness x(?:[éà]|q2|r3)y forced-VM: after the alternation merge shrinks the chain, the row picks the chain at 2.0x the island's instructions (325.5M vs 161.5M); no corpus/bench cell yet
