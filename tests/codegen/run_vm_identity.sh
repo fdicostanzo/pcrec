@@ -368,8 +368,14 @@ fi
 # way the state-cap fallback above is. Measured 2026-12-06 (lane k177tri2):
 # exactly ONE corpus pattern, `[ab]*a[ab]{13}c?d?e?f?` (1,071,147 bytes against
 # the 1,000,000 total cap), declines to the VM under --no-captures.
-if [ "$sizefallback" -eq 1 ]; then
-    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 1:$sizefallbackpats"
+#
+# RE-PINNED 1 -> 2, 2026-12-06 (lane k177tri3), A CORPUS EVENT: lane k177fix2
+# (r183 CON-3) added the deeply nested `(?:(?:...a*)*...z|[ab]*a[ab]{13}c?d?e?f?`
+# witness to tests/size/size_decline_dfa.rxt. It stamps
+# `dfa over the emitted-size cap: 1142403 bytes (limit 1000000)` -- the size
+# reason, not the state cap -- so it joins this population by construction.
+if [ "$sizefallback" -eq 2 ]; then
+    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 2:$sizefallbackpats"
 elif [ "$sizefallback" -eq 0 ]; then
     bad "[K177] the --no-captures DFA size-cap decline population went to 0 -- the witness stopped reaching the cap (a cap moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
