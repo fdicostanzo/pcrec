@@ -6,7 +6,7 @@ docs/dev/design_dirs/map_2026-12-06.md). Hand `git mv` + sed leaves split-path r
 doc's own relative links broken; this tool finds them, rewrites what it can, refuses on the rest.
 
 USAGE
-    scripts/design_move [--apply] [--allow-hand] [--purpose TEXT] [--date D] [--root DIR] FAMILY ENTRY...
+    scripts/design_move [--apply] [--allow-hand] [--no-rehearse] [--purpose TEXT] [--date D] [--root DIR] FAMILY ENTRY...
     scripts/design_move --check FAMILY ENTRY...      # re-verify an applied move (no changes)
   FAMILY  one directory name under docs/design/ (created if absent). ENTRY  a top-level docs/design/
   file or directory (trailing / optional). Default is --dry-run: it prints the full plan and the exit
@@ -34,20 +34,56 @@ HISTORY (left untouched; dated records, their old paths go dead and MOVES.tsv re
   Every other tracked text file is LIVING (the safe side: an ambiguous class is rewritten).
   Edit HISTORY_PREFIXES / HISTORY_LANE_LIVE below to change the split.
 
+EVERY CHECK RUNS BEFORE THE FIRST `git mv` (r182 ADEQ-4): the plan, the CLAUDE.md size pre-flight, a
+  writability pre-flight, then a REHEARSAL: the whole move is applied in a scratch `git clone --shared`
+  under the temp root and verified there (the verify re-reads the file list, so moved files are
+  scanned, ADEQ-6) and the generators are run there. Only a clean rehearsal reaches the real tree, so
+  a refused --apply leaves the tree byte-identical. A dry run rehearses too (`--no-rehearse` skips it,
+  dry run only), so its printed exit code is the one --apply would give. If the real apply then fails
+  on I/O the tool resets the tree (`git reset --hard`, safe on the clean tree it requires) and removes
+  a family dir it created.
+
+TOKENS THAT RESOLVE FROM THE REPO ROOT are never rewritten (r182 ADEQ-1): a bare `memfn/src`, `findings/`
+  ... in a docs/design file is shifted to `../` only when it resolves under docs/design (relative to
+  the file's OLD dir) and NOT from the repo root; one that resolves both ways is listed for a hand look.
+
+GENERATED FILES (GENERATED below) are never edited: when one names an entry, its generator is run after
+  the move (rehearsal first); a generator that fails refuses the move (exit 5), since a table edited by
+  sed disagrees with a fresh derivation (r182 COMPLETENESS-1).
+
+GLOB AND BRACE REFERENCES (`docs/design/{a,b}.md`, `design/foo*.md`, a bare `*_x.md` in a docs/design
+  file) and `./ENTRY` that could match an entry are LISTED among the hand edits, never rewritten
+  (r182 ADEQ-7).
+
+KNOWN LIMITS (noted, not fixed)
+  - The hand list is long and mostly false positives (`..` in .out/.txt data, regex text): r182 ADEQ-3;
+    reduce when a move shows it, --allow-hand is the normal path until then.
+  - A bare `name.md §N` citation outside docs/design is left (the file name stays unique); nothing
+    resolves bare names at run time (r182 COMPLETENESS-3).
+  - Only TRACKED files are scanned: an untracked living file is itself a defect (r182 C-4).
+  - Test-only lever: DESIGN_MOVE_TEST_FAULT=leftover|deadlink|verify|verify-late|plant|io|generator makes
+    the matching refusal reachable for scripts/tests/design_move.test; never set it otherwise.
+
 EXIT CODES
-  0 clean.  1 usage/precondition.  2 a living file still names an old path (listed; nothing written).
-  3 STOP: a path sits in C CODE (a string or the like, not a comment) under src/ cli/ lib/ memfn/src/
-    memfn/include/: emitted-output text, an abi question for the manager; nothing written.
-  4 hand edits needed (wrapped paths, variable joins, `..` in code of a moved file); with --apply
-    the move is refused unless --allow-hand, then done and exit 4 so the list is not lost.
+  0 clean.  1 usage/precondition (dirty tree, a collision, a duplicate/untracked entry, an unwritable
+  file).  2 a living file still names an old path, or the rehearsal's verify failed (listed; nothing
+  written).  3 STOP: a path sits in C CODE (a string or the like, not a comment) under src/ cli/ lib/
+  memfn/src/ memfn/include/: emitted-output text, an abi question for the manager; nothing written.
+  4 hand edits needed (wrapped paths, variable joins, `..` in code of a moved file, globs); with
+  --apply the move is refused unless --allow-hand, then done and exit 4 so the list is not lost.
+  5 a CLAUDE.md the move would grow past its size limit (listed), or a generator failed; nothing
+  written.
 """
 import argparse
 import bisect
 import datetime
+import getpass
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 
 DESIGN = "docs/design"
 HISTORY_PREFIXES = ("docs/dev/reviews/", "docs/dev/history/", "docs/measurements/")
@@ -57,6 +93,24 @@ DATED_MAP = re.compile(r"^docs/dev/design_dirs/.*_20\d\d-\d\d-\d\d\.[A-Za-z]+$")
 C_ROOTS = ("src/", "cli/", "lib/", "memfn/src/", "memfn/include/")
 C_SUFFIX = (".c", ".h", ".def", ".inc")
 NEVER_BARE = {"CLAUDE.md", "NOTES.md", "MOVES.tsv"}
+# generated files: never edited; a generator re-derives them (argv, run from the repo root)
+_CENSUS = ("python3", "-I", "scripts/doc_census.py", "--emit")
+_CITES = ("python3", "-I", "scripts/doc_cites.py", "--emit-baseline")
+GENERATED = {
+    "docs/dev/doc_index/decisions_owners.tsv": _CENSUS,
+    "docs/dev/doc_index/dangling_before.tsv": _CITES,
+    "docs/dev/doc_index/resolution_before.tsv": _CITES,
+}
+FAULT = os.environ.get("DESIGN_MOVE_TEST_FAULT", "")
+
+
+def claudemd_limit(p):
+    """the size limit of a CLAUDE.md (keep in step with limit_for in scripts/check_claudemd_size.sh)."""
+    if p == "CLAUDE.md":
+        return 20480
+    if p in ("docs/CLAUDE.md", "docs/dev/CLAUDE.md", "docs/dev/lanes/CLAUDE.md", "scripts/CLAUDE.md"):
+        return 4096
+    return 12288
 
 
 def is_history(p):
@@ -135,7 +189,10 @@ class Plan:
             e = e.rstrip("/")
             if "/" in e or not e:
                 sys.exit("design_move: ENTRY must be a top-level docs/design name: %r" % e)
-            self.entries.append(e)
+            if e not in self.entries:       # a duplicate would fail the second git mv, mid-apply
+                self.entries.append(e)
+        if family in self.entries:
+            sys.exit("design_move: FAMILY name %r collides with an entry of the same name" % family)
         self.tracked = [p for p in git(root, "ls-files", "-z").decode().split("\0") if p]
         self.tracked_set = set(self.tracked)
         self.fam_dir = "%s/%s" % (DESIGN, family)
@@ -297,6 +354,20 @@ def run_plan(plan, apply_mode):
 
                 def bare_sub(m):
                     n = m.group(1)
+                    if n.endswith("/"):
+                        # a dir token resolves from the repo root too (`memfn/src`): rewrite it only
+                        # when it resolves under docs/design and NOT from the root (ADEQ-1)
+                        rest = re.match(r"[\w@+./-]*", text[m.end():]).group(0)
+                        full = (n + rest).rstrip(".").rstrip("/")
+                        in_design = ("%s/%s" % (DESIGN, full)) in pre_exists
+                        in_root = full in pre_exists
+                        if in_root:
+                            if in_design:
+                                res["hand"].append((Q, text.count("\n", 0, m.start()) + 1,
+                                                    "ambiguous `%s`: resolves from the repo root and from docs/design (left)" % (n + rest).rstrip(".")))
+                            return n
+                        if not in_design:
+                            return n
                     tgt = "%s/%s" % (DESIGN, n.rstrip("/"))
                     ntgt = plan.remap_pre(tgt)
                     nrel = os.path.relpath(ntgt, os.path.dirname(Q))
@@ -346,8 +417,9 @@ def run_plan(plan, apply_mode):
     famp = "%s/CLAUDE.md" % plan.fam_dir
     moved_bul = [rewrite(parent, famp, b, bullet_mode=True) for b in bullets["moved"]]
 
+    res["generated"] = sorted(g for g in GENERATED if g in cand and g in plan.tracked_set)
     for p in sorted(cand):
-        if is_history(p) or p.startswith("worktrees/"):
+        if is_history(p) or p.startswith("worktrees/") or p in GENERATED:
             continue
         text = read(root, p)
         if text is None:
@@ -399,13 +471,27 @@ def run_plan(plan, apply_mode):
             continue
         q = moved.get(p, p)
         final[q] = p
-    scan_files = set(res["texts"][p][0] for p in res["texts"]) | {x for x in cand if not is_history(x)}
+    scan_files = (set(res["texts"][p][0] for p in res["texts"]) | {x for x in cand if not is_history(x)}) - set(GENERATED)
     for q in sorted(scan_files):
         text = final_text(plan, res, q, final)
         if text is None:
             continue
         leftover_scan(plan, res, q, text, a1, a2, a3, top_names)
     res["texts"][famp] = (famp, ftxt)
+    # CLAUDE.md size pre-flight: refuse a file the move would push past its limit (ADEQ-2)
+    res["size"] = []
+    for P_, (Q_, t_) in sorted(res["texts"].items()):
+        if os.path.basename(Q_) != "CLAUDE.md":
+            continue
+        new_n = len(t_.encode("utf-8", errors="surrogateescape"))
+        old_n = os.path.getsize(os.path.join(root, P_)) if os.path.isfile(os.path.join(root, P_)) else 0
+        if new_n > claudemd_limit(Q_) and new_n > old_n:
+            res["size"].append((Q_, 0, "%d bytes after the move, limit %d (was %d): trim or move history to NOTES.md first"
+                                % (new_n, claudemd_limit(Q_), old_n)))
+    if FAULT == "leftover":
+        res["leftover"].append((parent, 1, "injected by DESIGN_MOVE_TEST_FAULT"))
+    if FAULT == "deadlink":
+        res["deadlinks"].append((parent, 1, "injected by DESIGN_MOVE_TEST_FAULT"))
     return res
 
 
@@ -442,6 +528,7 @@ def leftover_scan(plan, res, q, text, a1, a2, a3, top_names):
         alt = "|".join(re.escape(e) + ("/" if plan.dir_flags[e] else "(?![\\w])") for e in plan.entries)
         for m in re.finditer(r"(?<![\w/.~$-])(%s)" % alt, text):
             res["leftover"].append((q, text.count("\n", 0, m.start()) + 1, "bare " + m.group(1)))
+    glob_scan(plan, res, q, text)
     # wrapped path across a newline
     for e in plan.entries:
         for m in re.finditer(r"design/[ \t]*\\?\n[ \t#*/;\"'+\\.,-]*%s(?![A-Za-z0-9_])" % re.escape(e), text):
@@ -457,6 +544,55 @@ def leftover_scan(plan, res, q, text, a1, a2, a3, top_names):
                     continue
                 ln = text.count("\n", 0, m.start()) + 1
                 res["hand"].append((q, ln, "possible path join naming " + e))
+
+
+GLOBTOK = re.compile(r"[\w./@+*?{},\[\]-]*[*?{][\w./@+*?{},\[\]-]*")
+
+
+def glob_rx(t):
+    """regex for a glob/brace token (`*` `?` `{a,b}`), or None when its braces do not balance."""
+    out, depth = [], 0
+    for ch in t:
+        if ch == "{":
+            depth += 1
+            out.append("(?:")
+        elif ch == "}":
+            depth -= 1
+            if depth < 0:
+                return None
+            out.append(")")
+        elif ch == "," and depth:
+            out.append("|")
+        elif ch == "*":
+            out.append("[^/]*")
+        elif ch == "?":
+            out.append("[^/]")
+        else:
+            out.append(re.escape(ch))
+    return re.compile("".join(out)) if depth == 0 else None
+
+
+def glob_scan(plan, res, q, text):
+    """list glob/brace references and `./ENTRY` that could name an entry (r182 ADEQ-7): never rewritten."""
+    top = os.path.dirname(q) == DESIGN
+    for m in GLOBTOK.finditer(text):
+        t = m.group(0).rstrip(".,")
+        if "design/" in t:
+            t = t.split("design/", 1)[1]
+        elif not top:
+            continue
+        rx = glob_rx(t)
+        if rx is None or not t:
+            continue
+        for e in plan.entries:
+            if rx.fullmatch(e) or rx.fullmatch(e + "/") or (plan.dir_flags.get(e) and rx.match(e + "/x")):
+                res["hand"].append((q, text.count("\n", 0, m.start()) + 1,
+                                    "glob/brace reference `%s` could match entry %s" % (m.group(0).rstrip(".,"), e)))
+                break
+    if q.startswith(DESIGN + "/"):
+        for e in plan.entries:
+            for m in re.finditer(r"(?<![\w.~$-])\./%s(?![\w])" % re.escape(e), text):
+                res["hand"].append((q, text.count("\n", 0, m.start()) + 1, "`./%s` reference to a moved entry" % e))
 
 
 def split_bullets(text, plan):
@@ -527,6 +663,8 @@ def report(plan, res, apply_mode):
         print("  mv %s -> %s" % (k, moved[k]))
     if len(moved) > 60:
         print("  ... %d more" % (len(moved) - 60))
+    if res["generated"]:
+        print("GENERATED files naming an entry (not edited; generator run after the move): %s" % ", ".join(res["generated"]))
     print("references rewritten by kind:")
     tot = 0
     for (k, lab), n in sorted(res["kinds"].items()):
@@ -535,6 +673,7 @@ def report(plan, res, apply_mode):
     print("  total %d in %d files" % (tot, len(res["texts"])))
     for title, key in (("STOP (path in C code, an abi question)", "stop"),
                        ("LEFTOVER (a living file still names an old path)", "leftover"),
+                       ("CLAUDE.md SIZE (the move would exceed the limit)", "size"),
                        ("HAND EDITS needed", "hand"),
                        ("DEAD LINKS created in moved files", "deadlinks")):
         if res[key]:
@@ -548,6 +687,8 @@ def decide(res, allow_hand):
         return 3
     if res["leftover"] or res["deadlinks"]:
         return 2
+    if res["size"]:
+        return 5
     if res["hand"] and not allow_hand:
         return 4
     return 0
@@ -558,10 +699,15 @@ def do_apply(plan, res):
     os.makedirs(os.path.join(root, plan.fam_dir), exist_ok=True)
     for e in plan.entries:
         git(root, "mv", "%s/%s" % (DESIGN, e), "%s/%s/%s" % (DESIGN, plan.family, e))
+    if FAULT == "io":
+        raise OSError("injected by DESIGN_MOVE_TEST_FAULT")
     changed = []
     for p, (q, new) in res["texts"].items():
         write(root, q, new)
         changed.append(q)
+    if FAULT == "plant":      # the rehearsal's verify must see a reader planted in a MOVED file
+        with open(os.path.join(root, plan.fam_dir, plan.entries[0]), "a") as f:
+            f.write("\nsee docs/design/%s\n" % plan.entries[0])
     mp = os.path.join(root, DESIGN, "MOVES.tsv")
     date = plan.date
     with open(mp, "a", encoding="utf-8") as f:
@@ -573,9 +719,87 @@ def do_apply(plan, res):
     git(root, "add", "--", *sorted(set(changed)))
 
 
-def check(plan):
-    """verify an applied move on the current tree."""
+def run_generators(plan, res):
+    """re-derive the generated files that name an entry; returns [] or the failure lines."""
+    fails, done = [], set()
+    for g in res["generated"]:
+        cmd = GENERATED[g]
+        if cmd not in done:
+            done.add(cmd)
+            r = subprocess.run(cmd, cwd=plan.root, capture_output=True, text=True)
+            if r.returncode or FAULT == "generator":
+                tail = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["injected by DESIGN_MOVE_TEST_FAULT"]
+                fails.append((g, 0, "generator `%s` failed (rc %d): %s" % (" ".join(cmd), r.returncode, tail[0][:160])))
+                continue
+        git(plan.root, "add", "--", g)
+    return fails
+
+
+def writable(root, p):
+    """can the file (or, for a new one, its nearest existing directory) be written?"""
+    full = os.path.join(root, p)
+    if os.path.exists(full):
+        return os.access(full, os.W_OK)
+    d = os.path.dirname(full)
+    while d and not os.path.isdir(d):
+        d = os.path.dirname(d)
+    return os.access(d, os.W_OK)
+
+
+def scratch_root():
+    base = os.environ.get("PCREC_TMPDIR") or "/var/tmp/pcrec-%s" % getpass.getuser()
+    d = os.path.join(base, "scratch", "design_move")
+    os.makedirs(d, exist_ok=True)
+    return tempfile.mkdtemp(prefix="rehearse.", dir=d)
+
+
+def rehearse(plan):
+    """apply the whole move in a scratch shared clone and verify it there; returns (rc, problems)."""
+    tmp = scratch_root()
+    try:
+        r = subprocess.run(["git", "clone", "-q", "--shared", plan.root, os.path.join(tmp, "r")], capture_output=True, text=True)
+        if r.returncode:
+            return 1, [("rehearsal", 0, "scratch clone failed: " + r.stderr.strip()[:200])]
+        p2 = Plan(os.path.join(tmp, "r"), plan.family, plan.entries, plan.purpose)
+        p2.date = plan.date
+        res2 = run_plan(p2, True)
+        rc2 = decide(res2, True)
+        if rc2 in (2, 3, 5):
+            return rc2, [("rehearsal", 0, "the plan in the scratch copy was refused (rc %d)" % rc2)]
+        do_apply(p2, res2)
+        fails = run_generators(p2, res2)
+        if fails:
+            return 5, fails
+        bad, _ = check(p2, "rehearsal")
+        if bad:
+            return 2, bad
+        return 0, []
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def apply_real(plan, res):
+    """do_apply on the real tree; on any failure restore the (clean) tree and report."""
+    fam_existed = os.path.isdir(os.path.join(plan.root, plan.fam_dir))
+    try:
+        do_apply(plan, res)
+        fails = run_generators(plan, res)
+        if fails:
+            raise RuntimeError("; ".join(w for _, _, w in fails))
+    except (Exception, SystemExit) as ex:
+        git(plan.root, "reset", "-q", "--hard", "HEAD", check=False)
+        if not fam_existed:
+            shutil.rmtree(os.path.join(plan.root, plan.fam_dir), ignore_errors=True)
+        print("design_move: apply FAILED (%s); the tree was reset to HEAD" % (ex,))
+        return False
+    return True
+
+
+def check(plan, stage="check"):
+    """verify an applied move on the current tree (the file list is re-read: moved files are scanned)."""
     root = plan.root
+    plan.tracked = [p for p in git(root, "ls-files", "-z").decode().split("\0") if p]
+    plan.tracked_set = set(plan.tracked)
     plan.dir_flags = {e: os.path.isdir(os.path.join(root, plan.fam_dir, e)) for e in plan.entries}
     bad = []
     for e in plan.entries:
@@ -600,6 +824,8 @@ def check(plan):
         if text is None:
             continue
         leftover_scan(plan, res, p, text, a1, a2, a3, None)
+    if FAULT == "verify" and stage == "rehearsal" or FAULT == "verify-late" and stage == "apply":
+        bad.append(("fault", 0, "injected by DESIGN_MOVE_TEST_FAULT"))
     return bad + [(f, ln, w) for f, ln, w in res["leftover"]], res["hand"]
 
 
@@ -608,6 +834,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--allow-hand", action="store_true")
+    ap.add_argument("--no-rehearse", action="store_true", help="dry run only: skip the scratch-clone rehearsal")
     ap.add_argument("--purpose")
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--root")
@@ -634,14 +861,27 @@ def main():
     res = run_plan(plan, a.apply)
     report(plan, res, a.apply)
     rc = decide(res, a.allow_hand)
+    if a.apply:
+        unw = [p for p in sorted(res["texts"]) if not writable(root, p)]
+        if not writable(root, DESIGN + "/MOVES.tsv"):
+            unw.append(DESIGN + "/MOVES.tsv")
+        if unw:
+            sys.exit("design_move: not writable (nothing written): " + ", ".join(unw[:10]))
+    if rc in (0, 4) and (a.apply or not a.no_rehearse):
+        rrc, probs = rehearse(plan)
+        for f, ln, w in sorted(set(probs)):
+            print("  REHEARSAL FAIL %s:%s: %s" % (f, ln, w))
+        if rrc:
+            rc = rrc
     if not a.apply:
         print("design_move: DRY RUN (nothing written); --apply would exit %d" % rc)
         return rc
-    if rc in (2, 3) or (rc == 4 and not a.allow_hand):
+    if rc in (1, 2, 3, 5) or (rc == 4 and not a.allow_hand):
         print("design_move: REFUSED, nothing written (rc=%d)" % rc)
         return rc
-    do_apply(plan, res)
-    bad, hand = check(plan)
+    if not apply_real(plan, res):
+        return 1
+    bad, hand = check(plan, "apply")
     for f, ln, w in sorted(set(bad)):
         print("  VERIFY FAIL %s:%s: %s" % (f, ln, w))
     if bad:
