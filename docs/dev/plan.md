@@ -1201,11 +1201,6 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the first orphan seen after a KILLed watchdog; then the general form is a parent-death tie in `_wd_setsid` (scripts/watchdog), and the boxqueue intent is confirmed first
   refs: scripts/watchdog; scripts/boxqueue; docs/dev/reviews/2026-12-05-r178-tmpslow.md GF-4
 
-- [CLOUD-SLOW] STATE:not-started — gestalt flags a cloud shard running past twice its measured time
-  filed: 2026-12-05 owner (cloud-slow, RULING): "Cloud slow: yes"; miss shape: step 6's mech shard 58 ran ~3 h silent until the job limit, seen only by a hand tally
-  status (2026-12-05): not started; build GO given
-  next: a small sonnet lane after step 6 lands: one `cloud-slow: <run> shard N running Xm (measured Ym)` gestalt line; threshold 2x the kind's measured shard time (tests/ci/measured_*.tsv), else the kind's step limit; a drill with a simulated slow shard
-  refs: scripts/gestalt; tests/ci/cloud_kinds.tsv; memory pcrec-watch-idle-box
 - [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
   filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
   status (2026-12-04): moved from Boonies on the owner's shared-root ruling: labels become a pcrec-proper feature the predicate front end lowers onto, not a predicate-only piece; nothing designed
