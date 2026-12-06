@@ -1973,7 +1973,7 @@ EOF
         echo "HEAD_BLOCKS_PIN=$head_blocks pop"; echo "HEAD_CASES_PIN=$head_cases pop"
         echo "HEAD_GROUP_PIN=$head_group pop"
         echo "HEAD_PARSE_FAIL_FILES=${legb_harness_fail:-0} pop"
-        echo "C3_CRASHED_HEADBEARING=${c3_crashed:-x} pop"
+        echo "C3_CRASHED_HEADBEARING=${c3_crashed:-x} health"
         echo "C3_TIMEOUT_FILE_LINES=$tmo_lines pop"; echo "C3_FRAGMENT_LINES=$frag_lines pop"
         echo "C3_PASS=$c3_pass pop,nofall,pysens"; echo "C3_SKIP=$c3_skip pop,pysens"
         echo "C3_INFO=$c3_info pop,pysens"

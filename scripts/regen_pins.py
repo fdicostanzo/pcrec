@@ -19,7 +19,7 @@ The three pins (they stay: they catch accidental corpus loss; only their upkeep 
 Prints, per pin, what moved (old -> new, names gained, names LOST) and ends with one SUMMARY line. A LOSS (a count that must
 not fall, a manifest row or census member that vanished with no twin, a pattern line removed from an .rxt file against the
 base and not re-added, an .rxt file deleted, the base unresolvable) is reported and NOT WRITTEN: exit 1, the pin keeps its
-committed value, so make test stays red until a human decides. `--accept-loss` writes the loss and lists every accepted loss
+committed value (a refused manifest is left unwritten whole), until a human decides. `--accept-loss` writes the loss and lists every accepted loss
 by name (put that list in the commit message); it never accepts a generator failure or a moved health count (C3 timeouts).
 Growth with no loss is the normal case and exits 0. --check is a pure report: it writes nothing and restores whatever a
 generator touched (d3 writes in place), exit 0 and "no change" is what main's tree must print. A SIGTERM/SIGINT/SIGHUP, a
@@ -224,6 +224,9 @@ def apply_manifests(tree, md, note, rep, write, accept):
         losses += ["manifest_%s: %s [%s]" % (k, g[0], g[1]) for g in really]
         if not gain and not gone:
             continue
+        if really and not accept:
+            rep.append("      manifest_%s NOT WRITTEN AT ALL (a refused run writes neither the gained nor the lost rows: no duplicate key)" % k)
+            continue
         drop = set(gone) if accept else set(g for g, _ in moved)
         stale = set(gone) - drop
         out = [l for l in old if not (l and not l.startswith("#") and not l.startswith("bench/") and tuple(l.split("\t")) in drop)]
@@ -275,6 +278,22 @@ def apply_d3(tree, rc, log, saved, rep, write, accept):
     rep.append("  census members gained %d, LOST %d" % (len(gained), len(lost)))
     rep += ["      " + l[len("D3-REPIN "):] for l in gained[:12]]
     rep += ["      LOST " + l for l in lost[:12]]
+    # d3_floor.py calls a records fall a population loss and a moved failed-compile count a crash wave: same class as a '-' line
+    olds = {l.split("\t")[0]: l.split("\t") for l in saved[D3FILES[1]].split("\n") if l.count("\t") > 6 and not l.startswith(("#", "cell"))}
+    news = {l.split("\t")[0]: l.split("\t") for l in open(os.path.join(tree, D3FILES[1])).read().split("\n") if l.count("\t") > 6 and not l.startswith(("#", "cell"))}
+    healthbad = 0
+    for c, n in news.items():
+        o = olds.get(c)
+        if not o: continue
+        if n[6].isdigit() and o[6].isdigit() and int(n[6]) < int(o[6]):
+            lost.append("%s records %s -> %s" % (c, o[6], n[6]))
+            rep.append("  %-16s records FELL %s -> %s: a LOSS" % (c, o[6], n[6]))
+        if n[4] != o[4]:
+            healthbad += 1
+            rep.append("  %-16s failed compiles MOVED %s -> %s: NEEDS A HUMAN (a crash wave? not written, --accept-loss does not cover it)" % (c, o[4], n[4]))
+    if healthbad:
+        d3_restore(tree, saved)
+        return ["d3: " + l for l in lost], healthbad
     if lost and not accept:
         d3_restore(tree, saved)
         rep.append("  NOT WRITTEN: the saved bytes are restored (--accept-loss writes the loss)")
@@ -306,7 +325,8 @@ def rxt_names(tree, base, rep):
     ns = git(tree, "diff", "-M", "--name-status", ref, "--", "tests").stdout.split("\n")
     st = git(tree, "status", "--porcelain", "-uall", "--", "tests").stdout
     added = [l.split("\t")[1] for l in ns if l.startswith("A\t") and l.endswith(".rxt")]
-    added += [l[3:] for l in st.split("\n") if l.startswith("??") and l.endswith(".rxt")]
+    untracked = [l[3:] for l in st.split("\n") if l.startswith("??") and l.endswith(".rxt")]
+    added += untracked
     deleted = [l.split("\t")[1] for l in ns if l.startswith("D\t") and l.endswith(".rxt")]
     renamed = [l.split("\t")[1:3] for l in ns if l.startswith("R") and l.endswith(".rxt")]
     rep.append("  .rxt files vs %s: %d added, %d deleted, %d renamed" % (ref[:12], len(added), len(deleted), len(renamed)))
@@ -314,15 +334,21 @@ def rxt_names(tree, base, rep):
     rep += ["      LOST file " + d for d in deleted[:12]]
     # pattern lines: removed text not re-added anywhere (a multiset over the whole diff)
     df = git(tree, "diff", "-M", "-U0", "--no-color", ref, "--", "tests").stdout.split("\n")
-    rem, add, cur = collections.Counter(), collections.Counter(), None
+    rem, add, cur, curb = collections.Counter(), collections.Counter(), None, None
     where = {}
     for l in df:
         if l.startswith("--- "): cur = l[6:] if l[4:6] == "a/" else None
-        elif l.startswith("+++ "): continue
+        elif l.startswith("+++ "): curb = l[6:] if l[4:6] == "b/" else None
         elif cur and cur.endswith(".rxt") and re.match(r"-(pattern|pattern-esc)[ \t]", l):
             rem[l[1:]] += 1; where.setdefault(l[1:], cur)
-        elif re.match(r"\+(pattern|pattern-esc)[ \t]", l):
+        elif curb and curb.endswith(".rxt") and re.match(r"\+(pattern|pattern-esc)[ \t]", l):
             add[l[1:]] += 1
+    for u in untracked:   # untracked new .rxt files are not in `git diff`: their pattern lines are adds
+        try:
+            for l in open(os.path.join(tree, u), errors="replace").read().split("\n"):
+                if re.match(r"(pattern|pattern-esc)[ \t]", l): add[l] += 1
+        except OSError:
+            pass
     gone = []
     for t, n in rem.items():
         for _ in range(n - add.get(t, 0)):
