@@ -1927,7 +1927,7 @@ c3_reason() { sed -n 's/.*[ (]'"$1"'=\([0-9]*\).*/\1/p' "$C3OUT" | head -1; }
 # pysens (python-version-sensitive: written only under the reference python), health (a move is a finding, never
 # re-pinned). Add a new pin by adding ONE line to the list below, where it is computed; regen_pins.py reads what it
 # is given and names no pin. RUNSH_* is counted over run.sh's OWN discovered population (RXT_LIST_POPULATION=1), not
-# derived from the census, so the denominators check stays a control; RECON_OK says the two sources agree.
+# derived from the census; RECON_OK says the two sources agree, and regen's RECON_OK comparison is the control.
 if [ -n "${RXTSOURCE_MEASURE_OUT:-}" ]; then
     m_counts() {   # FILES... -> "files blocks lines" (the census awk, over exactly the files given)
         if [ $# -eq 0 ]; then echo "0 0 0"; return; fi

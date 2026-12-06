@@ -1866,7 +1866,7 @@ name, and that list goes in the commit message. Growth with lost=0 is the normal
 the corpus file and read it in review. Every corpus pin in `run_rxtsource_tests.sh` is covered, because its measure mode
 (`RXTSOURCE_MEASURE_OUT`) prints `NAME=value TIERS` for each one and regen edits what it is given: a NEW pin is covered by one
 line in that list, none in regen. RUNSH_* is counted over run.sh's own discovered population (`RXT_LIST_POPULATION=1`), not
-derived from the census, so regen's RECON_OK comparison (not `make test`) is the control (regen refuses to write RUNSH_* if the two disagree). A moved C3_CRASHED_HEADBEARING, d3 failed-compile count or an unhealthy C3 is a finding, never re-pinned; a d3 records fall is a LOSS.
+derived from the census, so regen's RECON_OK comparison (not `make test`) is the control (regen refuses to write RUNSH_* if the two disagree). A moved C3_CRASHED_HEADBEARING or an unhealthy C3 is a finding, never re-pinned; a d3 records fall or a moved d3 failed-compile count is a LOSS (refused without `--accept-loss`, written with it and named in the accepted-loss list).
 Run it on the lane BEFORE merging, or pass `--base <pre-merge main>`: on main after a merge the default base (merge-base with
 main) is HEAD and sees no committed deletion. A killed run (SIGTERM/INT/HUP) or an error stops every generator tree and
 restores every pin file. Limits: the manifest hex column is compared too (a hex that changes under an unchanged id is a LOST
