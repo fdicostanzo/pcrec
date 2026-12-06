@@ -20,6 +20,7 @@ Process and status documents for pcrec. The architecture itself lives in
 
 ## Rules
 
+- New docs go in a family subdirectory of `design/` or `dev/` (D205; exceptions: `spec/`, `measurements/`, trackers/hand-off files, a family of one; checked at commit).
 - Update this file when files or subdirectories are added/removed or change role.
 - In the compliance page's generated index, `status`/`roadmap` are the registry's own fields, not shipped status; read its `built` column.
 
