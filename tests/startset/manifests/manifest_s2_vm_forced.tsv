@@ -5406,3 +5406,19 @@ tests/lookaround/d27_l1/l1d27_witnesses.rxt:974	--features lookaround,classes,mo
 tests/size/size_decline_dfa.rxt:15		5b61625d2a615b61625d7b31337d633f643f653f663f
 # pinregen (2026-12-06): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
 tests/size/size_decline_dfa.rxt:37		283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a612a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a7a7c5b61625d2a615b61625d7b31337d633f643f653f663f
+# pinregen (2026-12-06): +15 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/assertions/never_reach.rxt:100	--features assertions,modifiers	283f6d29612462
+tests/assertions/never_reach.rxt:117	--features assertions	61245c6e62
+tests/assertions/never_reach.rxt:133	--features assertions,modifiers	283f6d2961245c6e3f62
+tests/assertions/never_reach.rxt:145	--features assertions	615c5a5c6e3f
+tests/assertions/never_reach.rxt:156	--features assertions	61245c6e
+tests/assertions/never_reach.rxt:184	--features assertions	61245c7a7c615c5a
+tests/assertions/never_reach.rxt:22	--features assertions	612462
+tests/assertions/never_reach.rxt:52	--features assertions	2461
+tests/assertions/never_reach.rxt:84	--features assertions	615c5a62
+tests/lookaround/product_never.rxt:22	--features lookaround	283f3c3d616229283f3c21622963
+tests/lookaround/product_never.rxt:37	--features lookaround	283f3c3d61626329283f3c21632964
+tests/lookaround/product_never.rxt:47	--features lookaround	283f3c3d615b62635d29283f3c215b62635d2978
+tests/lookaround/product_never.rxt:57	--features lookaround	283f3c3d616129283f3c21612978
+tests/lookaround/product_never.rxt:67	--features lookaround	283f3c3d6229283f3c21616229283f3c3d61622963
+tests/lookaround/product_never.rxt:84	--features lookaround,assertions,modifiers	283f6d29283f3c3d5c6e5b61625d29245b61625d2b3f
