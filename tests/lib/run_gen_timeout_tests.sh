@@ -499,6 +499,38 @@ else
     bad "execution census drill: planted=[$planted] cleaned=[$cleaned] (want a hit, then none)"
 fi
 
+# One plant per command position the scanner's docstring claims (r176b GBC-1):
+# each must be caught on its own; a position the pattern misses reads green.
+pos_miss=""
+# The forms live in a heredoc (the scanner drops heredoc bodies as data), so
+# this file does not trip the census it drills.
+cat > "$plant/forms.txt" <<'FORMS'
+if "$d/t" x; then :; fi
+elif "$d/t" x; then :; fi
+while "$d/t" x; do :; done
+until "$d/t" x; do :; done
+{ "$d/t" x; }
+v=`"$d/t" x`
+time "$d/t" x
+exec "$d/t" x
+env -i FOO=1 "$d/t" x
+FOO=1 BAR=2 "$d/t" x
+! "$d/t" x
+true && "$d/t" x
+v=$("$d/t" x)
+FORMS
+while IFS= read -r form; do
+    { echo 'gen_cc "x" "$CC" -O1 -o "$d/t" "$d/gen.c" driver.c'; echo "$form"; } > "$plant/tests/x/run_x.sh"
+    if python3 -I "$ROOT_DIR/tests/lib/scan_bare_exec.py" "$plant" /dev/null >/dev/null 2>&1; then
+        pos_miss="$pos_miss [$form]"
+    fi
+done < "$plant/forms.txt"
+if [ -z "$pos_miss" ]; then
+    ok "execution census drill: every claimed command position (if elif while until { backtick time exec env/VAR= ! && \$() is caught"
+else
+    bad "execution census drill: command positions the scanner misses:$pos_miss"
+fi
+
 echo "== Summary =="
 echo "checks passed: $pass"
 echo "checks failed: $fail"

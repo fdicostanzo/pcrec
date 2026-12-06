@@ -1,5 +1,5 @@
 # tests/lib/bare_exec_allowlist.tsv - rows for scan_bare_exec.py (run by
-# tests/lib/run_gen_timeout_tests.sh section 6). KEY<TAB>REASON. The goal is an
+# tests/lib/run_gen_timeout_tests.sh section 7). KEY<TAB>REASON. The goal is an
 # EMPTY file: each row names a binary that is a checker/probe/oracle linked
 # against libpcrec or built from a tests/ source, NOT a generated matcher or
 # driver around one (r176 critic: "NOT matchers"). A row without a reason

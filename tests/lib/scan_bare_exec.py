@@ -5,10 +5,19 @@
 A GENERATED binary is one compiled by a statement that goes through gen_cc,
 or whose source is a pcrec output (-o X.c on a pcrec call) or a gen*.c file.
 Any later line that runs such a binary at COMMAND POSITION (line start, or
-after ; & | ( $( then do if else !) is a bare execution: a bounded one has a
-wrapper (gen_run, gen_run_cell, $TIMEOUT_BIN N, timeout, watchdog) in front,
-so the binary is not at command position. A hang there is an unbounded wait,
-not a verdict (D45).
+after ; & | ! { ` ( $( or the keywords then do else if elif while until time
+exec, with an optional `env [-opts]` / VAR=value prefix) is a bare execution:
+a bounded one has a wrapper (gen_run, gen_run_cell, $TIMEOUT_BIN N, timeout,
+watchdog) in front, so the binary is not at command position. A hang there
+is an unbounded wait, not a verdict (D45). Every position named here is
+plant-tested one by one (genboundfin, r176b GBC-1).
+
+BLIND SPOTS (a floor, not a proof; GBC-2): a compile `-o` target that does
+not start with `$` (e.g. out/bin) is never a tracked binary; a relative
+`./t` run after a cd is not matched; variable indirection (b=$d/t; "$b"),
+eval and xargs run a binary the text never names at command position;
+*.py drivers and binaries built by make are out of scope; other wrappers
+that do not bound (nice, command, sudo) are not treated as command position.
 
 Usage: scan_bare_exec.py ROOT ALLOWLIST   (exit 1 on any hit, 2 on a bad row)
 ALLOWLIST rows: <relpath>:<target> (or <relpath>:* for the file)<TAB><reason>; a row without a reason is an
@@ -36,7 +45,12 @@ if os.path.exists(allow_path):
 COMPILE = re.compile(r'(\bgcc\b|\bcc\b|\bclang\b|\$\{?CC\}?|\$\{?cc\}?|\bgen_cc\b)')
 OUT = re.compile(r'(?:^|\s)-o\s+("[^"]+"|\'[^\']+\'|\S+)')
 PCREC_CALL = re.compile(r'pcrec_run|\$\{?[A-Z0-9_]*(PCREC|REF)[A-Z0-9_]*\}?|build/pcrec\b')
-CMDPOS = r'(?:^|[;&|]|(?<![=+])\(|\$\(|\bthen\b|\bdo\b|\belse\b|!)\s*'
+# Command positions: line start, or after ; & | ! { ` ( $( or one of the
+# keywords then do else if elif while until time exec; then an optional
+# `env [-opts]` and VAR=value assignments (the env-prefix) before the word.
+CMDPOS = (r'(?:^|[;&|!{`]|(?<![=+])\(|\$\(|'
+          r'\b(?:then|do|else|if|elif|while|until|time|exec)\b)\s*'
+          r'(?:env\s+(?:-\S+\s+)*)?(?:[A-Za-z_]\w*=[^\s(`]*\s+)*')
 BRACE = re.compile(r'\$\{([A-Za-z_][A-Za-z_0-9]*)\}')
 
 
