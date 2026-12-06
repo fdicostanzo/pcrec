@@ -67,6 +67,11 @@ pass=0; fail=0
 ok()  { echo "PASS: $1"; pass=$((pass + 1)); }
 bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 
+# No .git (a mech plant tree): SKIP loudly, BEFORE the retirement guard and
+# the pinned-commit checks, never their generic FAIL (R-1, lane gitfree2).
+. "$ROOT_DIR/tests/lib/skip_without_git.sh"
+skip_without_git "$ROOT_DIR" "its pinned pre-module commit (the reference compiler, resolved further down)"
+
 # ---- RETIREMENT GUARD ([DD-14] wave A, 2026-08-24) ------------------------
 # Wave A's ABI event (main 0c75c96: PCREC_ERR_RECURSE, ERR_FLOOR -4 -> -5,
 # PCREC_ERR_INTERNAL below the floor) changed the emitted `#define` block of

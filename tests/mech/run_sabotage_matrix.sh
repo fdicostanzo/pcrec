@@ -2339,9 +2339,17 @@ run_one() {
                 # tree can reach it.
                 PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_atomic_identity.sh" \
                     > "$work/atomicidentity.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
-                score_arm "$work/atomicidentity.log" "$f" "atomicidentity:${f:-ERR}fail/${p:-?}pass"
+                # [gitfree2 R-1] no .git in the plant tree: the gate prints
+                # `SKIP:` (tests/lib/skip_without_git.sh), scored like
+                # `recidentity`, never the generic FAIL that read as DETECTED.
+                if grep -q '^SKIP:' "$work/atomicidentity.log"; then
+                    suite_bits+=("atomicidentity:SKIPPED-no-git-history")
+                    any_skip=1
+                else
+                    p="$(grep -m1 '^checks passed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
+                    f="$(grep -m1 '^checks failed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
+                    score_arm "$work/atomicidentity.log" "$f" "atomicidentity:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             brefdiff)
                 # [M6.5.2] module `backrefs`' behavioural instrument, and the
@@ -2388,9 +2396,17 @@ run_one() {
                 # DELETION rather than about code that never ran.
                 PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_backref_identity.sh" \
                     > "$work/brefidentity.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
-                score_arm "$work/brefidentity.log" "$f" "brefidentity:${f:-ERR}fail/${p:-?}pass"
+                # [gitfree2 R-1] no .git in the plant tree: the gate prints
+                # `SKIP:` (tests/lib/skip_without_git.sh), scored like
+                # `recidentity`, never the generic FAIL that read as DETECTED.
+                if grep -q '^SKIP:' "$work/brefidentity.log"; then
+                    suite_bits+=("brefidentity:SKIPPED-no-git-history")
+                    any_skip=1
+                else
+                    p="$(grep -m1 '^checks passed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
+                    f="$(grep -m1 '^checks failed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
+                    score_arm "$work/brefidentity.log" "$f" "brefidentity:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             recidentity)
                 # [VAR] M6 the seam-rename named-exception bucket
