@@ -78,3 +78,23 @@ ns 2 "abc"
 ns 3 "abcc"
 ns 2 "xabc"
 
+# MOVED FROM product_edge.rxt (it was an edge-FOLD witness, a dead branch whose
+# edge distances sat on unread states): the whole pattern is dead (`$` then
+# `[ab]`), an EOL-class instance on a product; now `empty`, no edge table.
+pattern (?m)(?<=\n[ab])$[ab]+?
+features lookaround,assertions,modifiers
+n "\x0aa"
+ns 1 "\x0aa"
+ns 2 "\x0aa"
+n "\x0aab\x0a"
+ns 1 "\x0aab\x0a"
+ns 2 "\x0aab\x0a"
+ns 3 "\x0aab\x0a"
+ns 4 "\x0aab\x0a"
+n "a\x0ab"
+ns 1 "a\x0ab"
+ns 2 "a\x0ab"
+ns 3 "a\x0ab"
+n ""
+n "\x0a"
+

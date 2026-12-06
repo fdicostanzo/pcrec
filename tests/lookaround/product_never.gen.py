@@ -19,6 +19,7 @@ HEAD='''# tests/lookaround/product_never.rxt -- K178 (lane k178fix, 2026-12-06):
 # p2probe).
 '''
 F = 'lookaround'
+def every(subj): return [(i, subj) for i in range(len(subj) + 1)]
 S = ['abc', 'xabc', 'abcabc', 'bc', 'c', 'ac', 'abbc', (1, 'abc'), (2, 'abc'), (3, 'abcc'), (2, 'xabc')]
 BLOCKS = [
  dict(c="THE TRIAGE'S WITNESS: after `ab` the last byte is `b`, so `(?<!b)` fails.",
@@ -31,4 +32,7 @@ BLOCKS = [
       p='(?<=aa)(?<!a)x', f=F, s=['aax', 'ax', 'x', 'baax', (2, 'aax'), (3, 'baax')]),
  dict(c='Three lookbehinds, the third contradicting the second.',
       p='(?<=b)(?<!ab)(?<=ab)c', f=F, s=S),
+ dict(c='MOVED FROM product_edge.rxt (it was an edge-FOLD witness, a dead branch whose\nedge distances sat on unread states): the whole pattern is dead (`$` then\n`[ab]`), an EOL-class instance on a product; now `empty`, no edge table.',
+      p='(?m)(?<=\\n[ab])$[ab]+?', f=F + ',assertions,modifiers',
+      s=every('\na') + every('\nab\n') + every('a\nb') + ['', '\n']),
 ]
