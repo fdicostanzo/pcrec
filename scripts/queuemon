@@ -21,11 +21,22 @@
 # QUEUEMON_QWOPTS, QUEUEMON_ROOT (tree owning the ledger), QUEUEMON_BOXQUEUE (row 8), QUEUEMON_CAP (queuewatch --max-sec, 3000).
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")
+if gcd=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then main=$(dirname "$gcd"); ingit=1
+else main=$(dirname "$here"); ingit=0; fi   # outside git: the copy's own parent, never the caller's cwd
+# A long-lived monitor runs the MAIN tree's scripts, never a lane worktree's copy (that copy vanishes when wtprune
+# removes the worktree: queuemon died 2026-12-06 11:06). QUEUEMON_SCRIPTS overrides; falls back to here if main has none.
+if [ -n "${QUEUEMON_SCRIPTS:-}" ]; then
+    ms=$QUEUEMON_SCRIPTS
+    [ -f "$ms/queuemon" ] || { echo "queuemon: QUEUEMON_SCRIPTS=$ms has no queuemon" >&2; exit 64; }
+elif [ $ingit = 1 ] && [ -f "$main/scripts/queuemon" ]; then
+    ms=$main/scripts
+else
+    ms=$here   # outside git (or main has no queuemon): the script's own dir; the header says so
+fi
 D=${QUEUEMON_DIR:-$main/worktrees/.mgr}
 ROOT=${QUEUEMON_ROOT:-$main}
-QW=${QUEUEMON_QW:-$here/queuewatch}
-BQ=${QUEUEMON_BOXQUEUE:-$here/boxqueue}
+QW=${QUEUEMON_QW:-$ms/queuewatch}
+BQ=${QUEUEMON_BOXQUEUE:-$ms/boxqueue}
 CAP=${QUEUEMON_CAP:-3000}
 LOG=$D/monitor.log
 LEDGER=$ROOT/docs/dev/full_suite_ledger.md
@@ -55,7 +66,7 @@ ledger() { # ledger MARK SUMMARY-FILE LOGDIR: append under `## Runs`, commit the
     git -C "$ROOT" commit -q -m "ledger: full suite $([ "$mark" = RED ] && echo red || echo green)" -- docs/dev/full_suite_ledger.md >/dev/null 2>&1 || true
 }
 simulated() { [ -e "$1/SIMULATED" ] || case $1 in *full_suite_sim*) return 0 ;; *) return 1 ;; esac; }
-q_running() { local q; q=${QUEUEMON_Q:-$(bash "$here/boxqueue" path 2>/dev/null)}; ls "$q/running" 2>/dev/null | sort | tr '\n' ',' ; }
+q_running() { local q; q=${QUEUEMON_Q:-$(bash "$ms/boxqueue" path 2>/dev/null)}; ls "$q/running" 2>/dev/null | sort | tr '\n' ',' ; }
 
 handle() { # handle LINE (queuewatch's line, `queuewatch: ` stripped): the first-match table
     local l=$1 ld rc st sum key
@@ -121,7 +132,7 @@ loop() {
     printf 'pid=%s\n' "$$" > "$D/queuemon.pid"
     trap 'rm -f "$D/queuemon.pid"' EXIT
     while :; do
-        n=$((n + 1)); emit UP mon "queuemon up pid=$$ launch=$n cap=${CAP}s"
+        n=$((n + 1)); emit UP mon "queuemon up pid=$$ launch=$n cap=${CAP}s scripts=$ms$([ "$ms" = "$here" ] && echo ' (own dir: no main tree resolved)')"
         out=$(bash "$QW" --state "$D/queuemon.state" --max-sec "$CAP" ${QUEUEMON_QWOPTS:-} 9>&- 2>&1); rc=$?
         out=${out#queuewatch: }
         case $rc in
@@ -140,11 +151,11 @@ case ${1:-} in
         ( exec 8>>"$D/queuemon.lock"; flock -n 8 ) 2>/dev/null || { echo "queuemon: running"; exit 0; }
         (   for f in /proc/$BASHPID/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] 2>/dev/null && [ "$f" -lt 255 ] && eval "exec $f>&-"; done
             unset PCREC_BOXLOCK_HELD
-            exec setsid bash "$here/queuemon" run < /dev/null >> "$D/queuemon.out" 2>&1
+            exec setsid bash "$ms/queuemon" run < /dev/null >> "$D/queuemon.out" 2>&1
         ) &
         disown
         echo "queuemon: started (log $LOG)" ;;
-    stop) p=$(sed -n 's/^pid=//p' "$D/queuemon.pid" 2>/dev/null); [ -n "$p" ] && bash "$here/safekill" "$p" || echo "queuemon: not running" ;;
+    stop) p=$(sed -n 's/^pid=//p' "$D/queuemon.pid" 2>/dev/null); [ -n "$p" ] && bash "$ms/safekill" "$p" || echo "queuemon: not running" ;;
     status) cat "$D/queuemon.pid" 2>/dev/null || echo "queuemon: not running"; tail -1 "$LOG" 2>/dev/null ;;
     *) sed -n '2,/^set -u/p' "$0" | sed '$d; s/^# \{0,1\}//' >&2; exit 64 ;;
 esac
