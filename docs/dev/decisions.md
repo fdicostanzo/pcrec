@@ -9734,7 +9734,7 @@ Text: `memfn/docs/responses.md` (lane/memfn-m7 tip).
 - **Validity:** zero-init + the same unchanged (s, n); no previous match end and no reset on `lo` jumps (a `lo` outside the cached block falls to a fresh scan; monotone `lo` is where the cache pays). Position-independent: copying an iterator is safe.
 - **Reading (manager):** item 5's "init writes one validity word, never a memset of S" means NO memset of the whole buffer; zeroing a row's declared bytes (24 B here, three words) is within it. S's first measured row is therefore 24 B / align 8, so S need not be cache-line sized for the kit today.
 
-### D165 addendum 2 — the iterator's four questions (Frank, 2026-10-14, session 112; docs/design/findall_iter.md §10)
+### D165 addendum 2 — the iterator's four questions (Frank, 2026-10-14, session 112; docs/design/findall_iterator/findall_iter.md §10)
 
 - **Q1 (agree):** the iterator matches PCRE2's GLOBAL iteration (the anchored NOTEMPTY_ATSTART retry after an empty match), gated on `reports_empty`; `_search` and the §3.1.3 loop are untouched.
 - **Q2 (time it), REFRAMED by Frank:** "the batching was in my mind an internal thing ... a way to get rid of the per call overhead by caching the results internally (say at the compound function level) and then providing them with next calls." The target is INTERNAL batching: the controller finds several matches per internal pass, holds them in the iterator's state and hands them out one per `next`, so the API stays `next` and the per-call cost is amortized. A public `next_n` is an optional extra, not the mechanism. Both are timed in the parity slot before anything ships. Open for the revision: the buffer's size against S (spans only; captures per buffered match need K x slots or a capture-free rule), and in-order delivery of buffered matches before a later give-up.
@@ -9949,7 +9949,7 @@ the manager aligns that NOTE when filing."
 
 **Noted for I2 (not decided here).** The public `next_n` (k = 64) arm measured 0.58x of today's loop on prose through the PLT (c3-4k R2) and 0.94x on c1. It also measured 26x on c7, where it filled 64 matches for a caller who wanted 3. B64's internal cache kept one exported call per match and lost, so the gain comes from removing calls, not from caching. Frank's idea of a caller-side macro over a local buffer is that shape; see the journal for 2026-10-21.
 
-**Gloss (lane i2build, 2026-10-21).** "Noted for I2" above means the stage `findall_iter.md` revision 3 numbers I4 (`docs/design/findall_iter_i2.md` rev 2, fam-3): I2 stays the kit's `st` stage. The decision text is unchanged.
+**Gloss (lane i2build, 2026-10-21).** "Noted for I2" above means the stage `findall_iter.md` revision 3 numbers I4 (`docs/design/findall_iterator/findall_iter_i2.md` rev 2, fam-3): I2 stays the kit's `st` stage. The decision text is unchanged.
 
 ## D172 — ONE unified window site replaces the REPORT-specific path (Frank, 2026-10-21, given to the kit; filed by main)
 
@@ -10045,7 +10045,7 @@ the manager aligns that NOTE when filing."
 
 Evidence (find-all timing, job 599): RX_FOREACH was 4-11% slower than `_next` on cheap dense matches and 32-78% slower on tiny subjects and early stops; it won only on costly matches, where `_next_n` wins as much. A plain loop over `rx_info.next` costs 0.3-0.4% over a direct `_next`, and `rx_info.next_n` gives generic code the batching.
 
-Generic-loop rule: a caller that serves any artifact loops over `info->next` (one match per call) or `info->next_n` (a batch); the spec shows both (match_api.md §3.8.2). No macro stands between the caller and the entry. Supersedes the RX_FOREACH parts of `docs/design/findall_iter_i2.md` (D171).
+Generic-loop rule: a caller that serves any artifact loops over `info->next` (one match per call) or `info->next_n` (a batch); the spec shows both (match_api.md §3.8.2). No macro stands between the caller and the entry. Supersedes the RX_FOREACH parts of `docs/design/findall_iterator/findall_iter_i2.md` (D171).
 
 ## D183 — the VM trail compacts at checkpoints on loops and returns, never at the trail write (lane trailgc2, 2026-10-29; Frank's go 2026-10-29; amended by lane trailgc3 after review 2026-10-29-r2)
 

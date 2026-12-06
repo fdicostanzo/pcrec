@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# docs/design/findall_iter/twin/run_twin.sh — [FINDALL-NEXT] HAND TWIN runner, REVISION 3
+# docs/design/findall_iterator/findall_iter/twin/run_twin.sh — [FINDALL-NEXT] HAND TWIN runner, REVISION 3
 # (lane parity, 2026-10-21; revision 1 was lane iterdes's).
 # ANSWERS AND SIZES ONLY: no clock is read anywhere in this script.
 #
@@ -23,11 +23,11 @@
 #                past K entries is then an error; the driver's regions are exact-size heap)
 set -u
 TREE=$(cd "$1" && pwd); OUT=$2
-TW=${TWIN_DIR:-$TREE/docs/design/findall_iter/twin}   # TWIN_DIR: a planted copy (plants.sh)
+TW=${TWIN_DIR:-$TREE/docs/design/findall_iterator/findall_iter/twin}   # TWIN_DIR: a planted copy (plants.sh)
 PCREC=$TREE/build/pcrec
 SEMPROBE=$OUT/semprobe
 mkdir -p "$OUT"
-gcc -O1 -o "$SEMPROBE" "$TREE/docs/design/findall_iter/sem/semprobe.c" -lpcre2-8 || exit 2
+gcc -O1 -o "$SEMPROBE" "$TREE/docs/design/findall_iterator/findall_iter/sem/semprobe.c" -lpcre2-8 || exit 2
 CF="-O2 -Wall -Wextra -Werror"
 [ -n "${TWIN_ASAN:-}" ] && CF="$CF -fsanitize=address,undefined -fno-sanitize-recover=all"
 fail=0

@@ -11,8 +11,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
 
 ## Files
 
-- **watchdog.test** — scripts/watchdog's 16-case self-test (moved from
-  scripts/test_watchdog.sh at D48; history preserved via git mv). Bounds
+- **watchdog.test** — scripts/watchdog's 16-case self-test. Bounds
   every case with coreutils `timeout`, NEVER with watchdog itself (a control
   must not share a mechanism with what it controls); includes the
   spinner/sleeper DISCRIMINATOR pair proving `-c` measures CPU work rather
@@ -40,6 +39,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   before landing — a test that cannot fail is not a test.
 
 - **tmpdir.sh.test** — tmpdir.sh root + prune cases.
+- **design_move.test** — design_move, scratch repo (22 checks).
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
 - **wtprune.test** — scripts/wtprune's 52-check self-test against a

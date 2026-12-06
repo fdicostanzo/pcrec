@@ -1,4 +1,4 @@
-# docs/design/findall_iter/ — [FINDALL-NEXT]'s design probes
+# docs/design/findall_iterator/findall_iter/ — [FINDALL-NEXT]'s design probes
 
 Evidence for `../findall_iter.md` (lane `iterdes`, 2026-10-14). Answers, sizes and
 instruction identity, plus (lane `parity`, 2026-10-21) the pre-build parity gate's

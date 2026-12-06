@@ -1,0 +1,4 @@
+old	new	date
+docs/design/findall_iter.md	docs/design/findall_iterator/findall_iter.md	2026-12-06
+docs/design/findall_iter/	docs/design/findall_iterator/findall_iter/	2026-12-06
+docs/design/findall_iter_i2.md	docs/design/findall_iterator/findall_iter_i2.md	2026-12-06

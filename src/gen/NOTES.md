@@ -28,7 +28,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 ## [FINDALL-NEXT] I1 — the find-all iterator (lane i1build, 2026-10-21; abi 82 -> 83)
 
-`docs/design/findall_iter.md` rev 3 as cut by the I1 rulings (§12 there);
+`docs/design/findall_iterator/findall_iter.md` rev 3 as cut by the I1 rulings (§12 there);
 `docs/spec/match_api.md` §3.8 is the contract.
 
 - **emit_iter.c** (new) writes the iterator: the shared block's `rx_iter`,
@@ -84,7 +84,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 
 ## [FINDALL-NEXT] I4 — `<prefix>_next_n` (lane i2build, 2026-10-21; abi 83 -> 84)
 
-`docs/design/findall_iter_i2.md` rev 2; `docs/spec/match_api.md` §3.8.1-§3.8.2.
+`docs/design/findall_iterator/findall_iter_i2.md` rev 2; `docs/spec/match_api.md` §3.8.1-§3.8.2.
 
 - **One body, two controllers** (emit_iter.c `emit_one`, `emit_controllers`):
   I1's `_next` body is the static `always_inline` `<p>__one`; `_next` is

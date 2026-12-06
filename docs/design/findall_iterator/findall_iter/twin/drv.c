@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/twin/drv.c — [FINDALL-NEXT] HAND TWIN answer driver, REVISION 3
+/* docs/design/findall_iterator/findall_iter/twin/drv.c — [FINDALL-NEXT] HAND TWIN answer driver, REVISION 3
  * (lane parity, 2026-10-21; revision 1 was lane iterdes's).
  *
  * Answers only (NO timing). Built against one twin artifact (mktwin.py) with

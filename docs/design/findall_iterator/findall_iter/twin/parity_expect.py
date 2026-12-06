@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/twin/parity_expect.py — the parity slot's INDEPENDENT answer
+# docs/design/findall_iterator/findall_iter/twin/parity_expect.py — the parity slot's INDEPENDENT answer
 # control (lane parity, 2026-10-21; findall_iter.md §5.3).
 #
 # For each subcell of the parity gate, python's `re` over the same subject BYTES gives the

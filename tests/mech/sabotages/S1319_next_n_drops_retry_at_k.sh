@@ -1,4 +1,4 @@
-# S1319 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iter_i2.md §5.4,
+# S1319 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iterator/findall_iter_i2.md §5.4,
 # docs/spec/match_api.md §3.8.1-§3.8.2). Old label: new.
 #
 # Plant: _next_n clears the iterator's retry bit when it returns k, so an empty match that ends a batch is not retried by the next call.

@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/sem/semprobe.c — lane iterdes, [FINDALL-NEXT]
+/* docs/design/findall_iterator/findall_iter/sem/semprobe.c — lane iterdes, [FINDALL-NEXT]
  * design probe (NO timing; answers only).
  *
  * For each input line `PATTERN<TAB>SUBJECT` (both in the .rxt subject-escape

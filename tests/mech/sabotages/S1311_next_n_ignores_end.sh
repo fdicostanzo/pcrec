@@ -1,4 +1,4 @@
-# S1311 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iter_i2.md §5.4,
+# S1311 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iterator/findall_iter_i2.md §5.4,
 # docs/spec/match_api.md §3.8.1-§3.8.2). Old label: S939.
 #
 # Plant: _next_n's loop ignores the end: it runs __one k times whatever each returns, and returns k.

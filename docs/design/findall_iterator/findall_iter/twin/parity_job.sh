@@ -19,7 +19,7 @@
 set -u
 TREE=/home/pcrec/projects/pcrec/worktrees/parity
 MAIN=/home/pcrec/projects/pcrec
-TW=$TREE/docs/design/findall_iter/twin
+TW=$TREE/docs/design/findall_iterator/findall_iter/twin
 CPU=7
 OUT=$TREE/build/parity/slot
 case "${1:-}" in
