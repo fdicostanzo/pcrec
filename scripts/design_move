@@ -584,6 +584,8 @@ def glob_scan(plan, res, q, text):
         if not (set("*?{") & set(m.group(0))):
             continue
         t = m.group(0).rstrip(".,")
+        if len(re.sub(r"[^A-Za-z0-9_]", "", t)) < 3:    # `**`, `?`, `{}`: markdown/regex, no literal part
+            continue
         if "design/" in t:
             t = t.split("design/", 1)[1]
         elif not top:
