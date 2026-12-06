@@ -1488,7 +1488,7 @@ static const FitRung fit_rungs[] = {
                 "the pattern runs on the VM (backtracking) engine instead, "
                 "with no prefilter; --engine=dfa refuses rather than fall "
                 "back (docs/spec/limits.md section 8.4)" } },
-    { .name = "drop-handoff",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
+    { .name = "drop-handoff",       .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_handoff_applies, .act = FIT_DROP_HANDOFF, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true, FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
