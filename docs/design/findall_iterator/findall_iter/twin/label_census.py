@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/twin/label_census.py — lane iterdes, [FINDALL-NEXT].
+# docs/design/findall_iterator/findall_iter/twin/label_census.py — lane iterdes, [FINDALL-NEXT].
 #
 # Counts, over every distinct corpus pattern (emit_sweep's own enumeration) at
 # `-p rx --features all` on the byte and utf8 arms, the artifacts whose

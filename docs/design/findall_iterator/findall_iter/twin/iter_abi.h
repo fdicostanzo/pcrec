@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/twin/iter_abi.h — [FINDALL-NEXT] HAND TWIN, REVISION 3
+/* docs/design/findall_iterator/findall_iter/twin/iter_abi.h — [FINDALL-NEXT] HAND TWIN, REVISION 3
  * (lane parity, 2026-10-21; revision 1 was lane iterdes's).
  *
  * The shared-ABI-block addition findall_iter.md §1.1 proposes AT I1, transcribed from

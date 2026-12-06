@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/twin/tdrv.c — [FINDALL-NEXT] the parity gate's TIMING driver
+/* docs/design/findall_iterator/findall_iter/twin/tdrv.c — [FINDALL-NEXT] the parity gate's TIMING driver
  * (lane parity, 2026-10-21; findall_iter.md §5.3, the pre-build run).
  *
  * One binary per (pattern artifact, arm, regime), built by parity.sh beside drv.c's answer

@@ -1870,7 +1870,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-23 manager, from review 2026-10-23-r2-iter-code (EMIT-2, EMIT-3)
   status (2026-10-23): filed; nothing built. `_next` retries after an empty match even for greedy patterns where the retry cannot succeed: 11-48% per match; `_next` costs 22 instructions/match over the hand loop and `_next_n(64)` is 11-15% slower on the DFA attempt route (a documented known loss until this row).
   trigger: a measured find-all case where the retry dominates, or the next touch of the iterator step; a pattern fact (can an empty match be followed by a non-empty one at the same start) would elide it. `(a*)` K64 is not behind it.
-  refs: docs/dev/reviews/2026-10-23-r2-iter-code.md; [FINDALL-NEXT]; docs/design/findall_iter_i2.md
+  refs: docs/dev/reviews/2026-10-23-r2-iter-code.md; [FINDALL-NEXT]; docs/design/findall_iterator/findall_iter_i2.md
 - [ITER-REVIEW-PLAN] STATE:not-started — R2 ITER-CODE REVIEW PLAN ITEMS, TAKEN WHEN THEIR SITE IS NEXT TOUCHED
   filed: 2026-10-23 manager, from review 2026-10-23-r2-iter-code
   status (2026-10-23): filed; nothing built. HOUSE-8 emit_bind_checks measures its own emitted guard; HOUSE-9 enc.c forwarders scrape declaration text; SLOT-7 excluded-bytes family has a third member (propose the unified table); CHK-7 residual-call counter exempts the iterator step.
@@ -1880,7 +1880,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-21 Frank (I2 discussion: "search a block for answers, if you find at least one, stop and return them, if you find none, go to the next block. that way the oversearch is bounded")
   status (2026-10-21): filed; nothing built. I2 ships with the batch doubling from 1 (bounds the early-break over-scan with no new mechanism); this row is the general form.
   trigger: [M3] streaming, or a caller asking for bounded latency per call, or I2's timing showing the 1-start costs a measured gain.
-  refs: docs/design/findall_iter_i2.md (rev 2, sem-1); docs/dev/reviews/2026-10-21-r1-findall-i2.md; [FINDALL-NEXT]; [M3]
+  refs: docs/design/findall_iterator/findall_iter_i2.md (rev 2, sem-1); docs/dev/reviews/2026-10-21-r1-findall-i2.md; [FINDALL-NEXT]; [M3]
   Charter: `next_n` fills from matches whose START lies in the current block [p, p+B) (B a parameter, about 1-8 KiB per Frank; a setter on rx_iter like I1's; its default labelled UNMEASURED until timed; batch may start at 64); a block with no match moves on to the next, so the over-search past the caller's last wanted match is at most one block. Needs a caller-supplied start limit on every engine's search ("leftmost match starting before X", scanning past X only to finish a match that started before it): the start table's BOUND slot (start_max / attempt_max) is the existing mechanism to generalize, not a new scan loop. Semantics to state: a match straddling the block end belongs to the block it starts in; "returned < k" no longer means ended (state says).
 - [MEMFN-REGIME] STATE:not-started — A REGIME-GATED WIDE FORM, DESIGNED AGAINST THE WALK, ONCE A LANDING REGIME EXISTS AT THE CALL
   filed: 2026-10-21 manager, at the kit's B4' notice (lane/memfn-b4scope f6fb97780); D169 addendum

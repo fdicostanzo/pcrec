@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/rev3/layout.c -- findall_iter.md revision 3, §1.1's measured sentence.
+/* docs/design/findall_iterator/findall_iter/rev3/layout.c -- findall_iter.md revision 3, §1.1's measured sentence.
  * sizeof(rx_iter) at revision 2's layout, at revision 3's I1 layout (no owner, the batch
  * setter's fields, no st) and at I2 (+ st with S = 64); and the BOUND fast path's code.
  * Build into the worktree's build/, never /tmp:

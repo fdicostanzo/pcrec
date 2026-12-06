@@ -301,7 +301,7 @@ I1 already uses.)
   match. That is the same test `_next` pays per call. Hoisting it out of the loop would need
   a second body, which is what fam-2 removed. §4.1 states what the loop is expected to look
   like.
-- **No exported entry calls another** (D163 add. 12 / `compound_entries.md` §3.0 invariant I3, not stage I3): both
+- **No exported entry calls another** (D163 add. 12 / `../compound_entries.md` §3.0 invariant I3, not stage I3): both
   inline the static part.
 - **No new entry** `[r1 fam-1]`. `_next_n` is not a `PcrecEntry`. The single `iterate` row
   (`PCREC_ENTRY_NEXT` on `sh_dfa`/`sh_vm`, `PCREC_COMB_ITERATE`, `EM_ITER`) emits both
@@ -464,7 +464,7 @@ list had three; (4) is the NULL-pointer row of the table above and is listed wit
 
 ## 4. What is measured (named, not run)
 
-**Cell:** the parity harness's post-build mode (`docs/design/findall_iter/twin/parity.sh`,
+**Cell:** the parity harness's post-build mode (`docs/design/findall_iterator/findall_iter/twin/parity.sh`,
 `PARITY_POST=1`) gains `PARITY_I4=1`, which adds these arms over the BUILT artifact
 `[r1 chk-1, chk-2]`:
 

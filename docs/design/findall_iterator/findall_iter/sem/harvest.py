@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/sem/harvest.py — lane iterdes, [FINDALL-NEXT] design probe.
+# docs/design/findall_iterator/findall_iter/sem/harvest.py — lane iterdes, [FINDALL-NEXT] design probe.
 #
 # Harvests (pattern, subject) pairs from the shipped .rxt corpus for semprobe.c:
 # every `pattern` block whose `--list-source` row has NO flags, NO pcrec extra

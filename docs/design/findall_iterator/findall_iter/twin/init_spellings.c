@@ -1,4 +1,4 @@
-/* docs/design/findall_iter/twin/init_spellings.c — lane iterdes, [FINDALL-NEXT].
+/* docs/design/findall_iterator/findall_iter/twin/init_spellings.c — lane iterdes, [FINDALL-NEXT].
  * CODEGEN probe (no timing): how many stores does each spelling of iterator
  * initialization cost at the caller, for an rx_iter whose state buffer is S
  * bytes? D165 item 5: "init writes one validity word, never a memset of S".

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/twin/mktwin.py — [FINDALL-NEXT] HAND TWIN, REVISION 3
+# docs/design/findall_iterator/findall_iter/twin/mktwin.py — [FINDALL-NEXT] HAND TWIN, REVISION 3
 # (lane parity, 2026-10-21; revision 1 was lane iterdes's, recoverable from git).
 #
 # Mechanical transform of a pcrec-emitted artifact (.c, split form with its .h)

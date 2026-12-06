@@ -12,7 +12,7 @@ hand-C probe at gcc 15.2 (§1.1).
 
 **Revision 2** (lane `iterrev`, 2026-10-16, from main `64e77cf9a`, abi 78) is the SHORT
 revision that D163 addendum 7 Q4 orders after E0 and before this note's D6 panel. It restates
-the iterator as COMPOUND CONTROLLERS (`compound_entries.md` revision 3 when this was written;
+the iterator as COMPOUND CONTROLLERS (`../compound_entries.md` revision 3 when this was written;
 revision 4, now on main, is the revision cited from revision 3 on) and applies D165 addendum 2 (Frank's
 rulings on revision 1's Q1-Q4) and D167 addendum 1 A10 (S is derived from declared carried
 words). Read §R2 first. Revision 1: lane `iterdes`, 2026-10-14, from main `ee01f4dbb`
@@ -58,10 +58,10 @@ optimization is a later row with its own trigger (§9).
 | IC5 | ACCEPTED | a mirror plant flips split's `shared` meter cell; the engine of every budget cell is stated | §6.8 |
 | IC6 | ACCEPTED | every detector names its target; the ASan cells are built inside `make test`'s own section | §6.7, §6.8 |
 | IC7 | ACCEPTED (regression-only) | give-up identity under batching is stated as a REGRESSION control: libpcre2's `match_limit` counts a different unit, so no independent oracle exists | §6.7, §7 |
-| IC8 + F12 | ACCEPTED | stage ids are qualified across documents. `compound_entries.md` is not edited here; §11 F16 is the hand-off list for its revision 4 | §6.9, §11 |
+| IC8 + F12 | ACCEPTED | stage ids are qualified across documents. `../compound_entries.md` is not edited here; §11 F16 is the hand-off list for its revision 4 | §6.9, §11 |
 | IC9 | ACCEPTED | F9 corrected: `rx_buffers` in D165 add. 2 is the example prefix, not a different type | §11 |
-| F13 (itcrit2) | ACCEPTED | F13's `compound_entries.md` claim removed; `docs/design/CLAUDE.md`'s revision 1 entry and the lanes index annotated | §11 |
-| sabotage ids | ACCEPTED | existing ids kept (S931 withdrawn, retired). New rows take S1038..S1046 (S1035-S1037 are compound_entries.md revision 4's) | §6.8 |
+| F13 (itcrit2) | ACCEPTED | F13's `../compound_entries.md` claim removed; `docs/design/CLAUDE.md`'s revision 1 entry and the lanes index annotated | §11 |
+| sabotage ids | ACCEPTED | existing ids kept (S931 withdrawn, retired). New rows take S1038..S1046 (S1035-S1037 are ../compound_entries.md revision 4's) | §6.8 |
 | NEW-DATASET (UNREACHED rows) | ACCEPTED, dissolved | with S at I2, no row ships UNREACHED at I1; S936/S937/check 2 are I2's landing bar | §1.3, §6.9 |
 | UNLOCKS | ACCEPTED | twin-forwarding as a general check (U17); a debug-only misuse check (U18) | §9 |
 
@@ -76,11 +76,11 @@ layout measures 96 B at I1 and 160 B at I2 (§1.1).
 | input | what it says | what changed here | where |
 |---|---|---|---|
 | D163 add. 7 (model) | every exported entry is a compound controller over parts; `next` is an `iterate` combinator; the retry is `first-nonzero` | `next` is an `iterate` row of `entry_rows[]`. Its STEP is a GUARDED `first-nonzero(R@q, SEARCH@LOWER(adv(q)))`, which is split's controller shape exactly, guard included (split: "floor can be live"; here: the retry bit). Revision 1's `__step` retry arm is no longer iterator-specific machinery | §2.1, §3.3 |
-| D163 add. 7 Q4 + `compound_entries.md` §3.0 I4, §3.8 | the find body's layout comes from the part-layout row | revision 1's §2.2 two-row rule is KEPT as the `0` cell's content. At a non-zero position `__find` is a SUBJECT part, laid out by `compound_entries.md` §3.4's tables (row P2 `not-copyable` for the attempt route's label-table body, with `noclone` added; otherwise the control rows P4-P10, class `find`). The batch fill gives `__find` a designed R3 in-edge, which `compound_entries.md` §3.8 listed as HELD | §2.2 |
+| D163 add. 7 Q4 + `../compound_entries.md` §3.0 I4, §3.8 | the find body's layout comes from the part-layout row | revision 1's §2.2 two-row rule is KEPT as the `0` cell's content. At a non-zero position `__find` is a SUBJECT part, laid out by `../compound_entries.md` §3.4's tables (row P2 `not-copyable` for the attempt route's label-table body, with `noclone` added; otherwise the control rows P4-P10, class `find`). The batch fill gives `__find` a designed R3 in-edge, which `../compound_entries.md` §3.8 listed as HELD | §2.2 |
 | D165 add. 2 Q2 (reframed) | INTERNAL batching: the controller finds several matches per pass, holds them, hands one out per `next`; results in the caller's `_in` memory; a public `next_n` is optional | designed (§2.3): the `iterate` combinator owns a FILL loop over STEP writing into a BATCH region of the bound `<prefix>_buffers`; delivery copies one entry per call. No `_in` memory = no batching (K = 1, written straight to `caps`). The answers and give-ups equal the unbatched iterator's, by construction (§3.4a). `next_n` stays an optional extra, timed beside it | §2.3, §3.4a, §5.3 |
 | D165 add. 2 Q3 | bind `(s, n)` at init; `next(&it, caps)` takes no subject | `RX_ITER_INIT(s, n)`; the per-call binding compare is gone. The optional start position, variables and buffers are SETTERS on a FRESH iterator: one mechanism, not one init macro per combination | §1.1, §1.2 |
 | D165 add. 2 Q4 + error reporting | `PCREC_ERR_ITER` (-10); `next` returns 1/0 and `it.rc` says why; sticky | unchanged from revision 1, now RULED. Batching adds `rc_next`: a code met by a fill is delivered only after the matches found before it | §2.1, §3.4 |
-| D163 add. 7 Q5 + `compound_entries.md` §6 F-1 | no exported entry calls an exported sibling; static twins, applied where a change already moves the bytes | every RESIDUAL leaf (`_next_pos`, `_valid_upto`, `_var_valid`) gets a static twin in I1; every internal caller, the compound controller included, calls the twin; the exported residual forwards to it | §2.4 |
+| D163 add. 7 Q5 + `../compound_entries.md` §6 F-1 | no exported entry calls an exported sibling; static twins, applied where a change already moves the bytes | every RESIDUAL leaf (`_next_pos`, `_valid_upto`, `_var_valid`) gets a static twin in I1; every internal caller, the compound controller included, calls the twin; the exported residual forwards to it | §2.4 |
 | D167 add. 1 A10 | do not retire K5's 16 B pair-hit row on the merge alone; S from declared carried positions, 8 B each, re-derived at the iterator's abi event; "S = 48 B" withdrawn | §1.3 is a DERIVATION: S = max over paths of Σ 8 × declared words. Today's declarations give **64 B** (kit FIND row 40 + K5 16 + reseed hint 8). K5 retires only on a proof that a kit form is single-pass over its spans | §1.3 |
 | D163 add. 6 Q1 (one meter per exported call) | a compound's parts charge the caller's meter | READ as one meter per LOGICAL search: the retry and the following search are two logical searches (pcre2demo makes two `pcre2_match` calls), and a fill is up to K. Inside one logical search, Q1 holds as ruled. Put to Frank as Q-I1 | §3.4, §10 |
 | brief lenses | general mechanism; sibling of a family; NEW-DATASET | §8 updated; NEW §8a names each new table, column or record and its home | §8, §8a |
@@ -111,7 +111,7 @@ this revision as P-a..P-h) were allocated S1009..S1016 in order (P-a = S1009 ...
 2. **The entries are controllers** (§2). `int <prefix>_next(rx_iter *, caps)` is an `iterate`
    row of `entry_rows[]` over a STATE part (`__enter`: bind or check), a STEP and a BATCH.
    - STEP = `first-nonzero(R@q, SEARCH@LOWER(adv(q)))` guarded by the retry bit, else
-     `SEARCH@lo`. This is split's controller (`compound.md` §B.2) with a different guard.
+     `SEARCH@lo`. This is split's controller (`../compound.md` §B.2) with a different guard.
      That both use ONE combinator emitter DEPENDS ON E0: today `emit_first_nonzero_search`
      (`src/gen/emit_compound.c:115`) is split-only, with no guard or meter column (IC4).
    - SEARCH is `__find(ITER)`. Its layout at `0` is revision 1's §2.2 table (inline, except
@@ -352,7 +352,7 @@ iterator, not live inside one call. The composition rules are revision 1's:
 | `checked` | pcrec | a bit of `flags` | FIXED | every artifact | §1.2 | I1 |
 | `kit-find` | kit | 5 → 40 B, align 8: `base`, `top`, the u64 mask, H's previous step span, `valid_until` | BUFFER | a site whose kit form keeps state (A3 and its SIMD siblings) | r17b_prime.md §6 (rev 2, on `lane/memfn-r17` `c90d65e53`): 24 B (D165 add. 1) + H 8 B + the presence carry 8 B | I2 (R17-b″) |
 | `pair-hits` | pcrec | 2 → 16 B: `ha`, `hb` | BUFFER | the two-stream run pre-check (K5) | walk_survey.md K5 | I3; KEPT by A10 |
-| `reseed-hint` | pcrec | 1 → 8 B: two `uint32_t` | BUFFER | adaptive VM hybrids | xcall.md §5 | FILED (U5) |
+| `reseed-hint` | pcrec | 1 → 8 B: two `uint32_t` | BUFFER | adaptive VM hybrids | ../xcall.md §5 | FILED (U5) |
 
 **Today's value: S = 40 + 16 + 8 = 64 B, align 8.** The worst path is revision 1's: one FIND
 site (PF, MLINE, OFS or the VM hat; r17b_prime.md F1 counted one `__next_candidate` site on
@@ -430,7 +430,7 @@ int <prefix>_next(rx_iter *it, ptrdiff_t (*caps)[2]);
 - **The signature is uniform** (no subject, no vars), so `rx_entries.next` ([V-E], [ART-MGR]
   S1) is `int (*)(rx_iter *, ptrdiff_t (*)[2])` for every artifact, with no trampoline.
 
-**As a row** (`compound_entries.md` §4.1's `EntryRow`; the field values are this design's):
+**As a row** (`../compound_entries.md` §4.1's `EntryRow`; the field values are this design's):
 
 ```
 next  = iterate( STATE = __enter ;  STEP ;  BATCH = the region rx_iter_batch bound )   mode ITER
@@ -444,7 +444,7 @@ R      = verify-at q under the NOTEMPTY_ATSTART predicate (§3.3): the DFA's not
 _search = locate-then-finish = __find(ONESHOT)                                mode ONESHOT
 ```
 
-- **`first-nonzero` is split's combinator, guard included.** `compound.md` §B.2 asks F "only
+- **`first-nonzero` is split's combinator, guard included.** `../compound.md` §B.2 asks F "only
   if the floor can be live" and otherwise asks Q at `x`; on F's NOMATCH it asks Q at
   `LOWER(next_pos(f))`. The retry is the same expression with the retry bit as the guard:
   RETRY clear → SEARCH at `lo`; RETRY set → R at `q`, and on R's NOMATCH, SEARCH at
@@ -484,7 +484,7 @@ int <p>_next(rx_iter *it, ptrdiff_t (*caps)[2]) {
 
 ### 2.2 The find body's layout comes from the part-layout row
 
-`compound_entries.md` revision 4 makes `__find` a SUBJECT part (class `find`) of the
+`../compound_entries.md` revision 4 makes `__find` a SUBJECT part (class `find`) of the
 part-layout controls and fixes how this design's own rule survives:
 
 - **At position `0` (the default), revision 1's two-row rule is KEPT as the `0` cell's
@@ -500,18 +500,18 @@ part-layout controls and fixes how this design's own rule survives:
   moves into `__find`; the cost is `.text` (`_next` 433-1,079 B inline, 321-666 B shared).
 - **Under a non-trivial layout control** (a caller-set `--part-layout=find:V`,
   `--part-inline-rank` or `--part-residual`; the artifact table's row T3 `per-part`, with T0
-  `as-emitted` leaving the `0` layout untouched) `__find` goes through `compound_entries.md`
+  `as-emitted` leaving the `0` layout untouched) `__find` goes through `../compound_entries.md`
   §3.4's part table: row P2 `not-copyable` (`copyable(part)` false) gives the label-table
   body `static noinline noclone` at every setting, which is the `shared` row above with
   `noclone` added; otherwise the control rows P4 `class-shared`, P5 `class-inline`, P7
   `rank-hot`, P8-P10 (the residual). The five positions are presets of those controls
   (§3.2.4 there): `−2` is residual `shared`, `−1` is residual `shared` plus threshold `R3`.
-- **`__find`'s in-edges and ranks** (`compound_entries.md` §3.2): from `_search` R2 and from
+- **`__find`'s in-edges and ranks** (`../compound_entries.md` §3.2): from `_search` R2 and from
   the STEP inside `_next` R2 without batching. With the batch fill (§2.3) the STEP runs in a
   loop whose trip count pcrec does not bound (the caller's region size does), so `__find`'s
   in-edge from `_next` is **R3**. The fill loop is in every `_next` while the `iterate`
   row's `batch` cell is `fill` (K is a run-time value), so the edge is R3 on every artifact
-  then, and R2 while the cell is `off` (§2.3, §6.9). `compound_entries.md` §3.8 lists this
+  then, and R2 while the cell is `off` (§2.3, §6.9). `../compound_entries.md` §3.8 lists this
   edge as HELD;
   revision 2 designs it, which gives that note's `−2`/`−1` pair its first designed witness:
   at `−1` row P7 `rank-hot` (threshold `R3`) inlines an R3 part, so `__find` is inlined at
@@ -519,12 +519,12 @@ part-layout controls and fixes how this design's own rule survives:
   the `−2` layout alone (`find:shared` in controls).
 - **`__enter`, `__deliver`, `__fill`, the STEP body**: one caller each (`_next`), so row P3
   `single-caller` keeps their `0` layout at every position. The retry R is a body inside STEP with no symbol
-  of its own, so it is not a part (`compound_entries.md` §3.8).
-- **The `I_shared` trigger** stays as revision 1 stated it, now the trigger in `compound_entries.md` §3.8's
+  of its own, so it is not a part (`../compound_entries.md` §3.8).
+- **The `I_shared` trigger** stays as revision 1 stated it, now the trigger in `../compound_entries.md` §3.8's
   `I_shared` row: if the parity gate's `I_shared` arm is within the noise floor of `I`, promoting
   "shared for every body" to the `0` cell is a ruled diff of THIS design.
 - **M (the mode) folds where `__find` is inlined** and is one branch per call where it is
-  shared (§4.2; `compound_entries.md` §3.5).
+  shared (§4.2; `../compound_entries.md` §3.5).
 
 ### 2.3 Internal batching in caller memory, through the iterator's own setter (D165 add. 2 Q2)
 
@@ -621,9 +621,9 @@ is the caller's `out` instead of the bound batch. Both it and the internal fill 
 the parity slot (§5.3): the fill's result sets the `batch` cell; `next_n`, a new exported
 symbol, enters I1 only if its `N64` arm wins there, and is otherwise filed (U1).
 
-### 2.4 The residual twins (D163 add. 7 Q5; `compound_entries.md` F-1)
+### 2.4 The residual twins (D163 add. 7 Q5; `../compound_entries.md` F-1)
 
-`compound_entries.md` §6 F-1: B4's compound controller calls the exported `<p>_next_pos`
+`../compound_entries.md` §6 F-1: B4's compound controller calls the exported `<p>_next_pos`
 (`emit_compound.c:129`), and under `-futf-check` P's prologue calls the exported
 `<p>_valid_upto`. Under `-fPIC` both are PLT calls on every compound search. Revision 1
 already gave `next_pos` a static twin (`__adv`) for the iterator alone. Revision 2 makes it
@@ -637,14 +637,14 @@ anyway:
 | `<p>_var_valid` | `<p>__var_valid` | the variable check run in every search (`rx_vars_resolve` inside `<p>__find`; as built, §12: resolution stays per search, not hoisted to `__enter`); the `_search` prologue of a var-bearing artifact |
 
 - **One emitter writes each body once**, as the twin, and the exported residual is
-  `return <p>__twin(args);` (`compound_entries.md` §3.4's wrapper-table row W1 `forward`: an unchanged argument
+  `return <p>__twin(args);` (`../compound_entries.md` §3.4's wrapper-table row W1 `forward`: an unchanged argument
   list compiles to `jmp`). The two cannot drift.
-- **`noclone` on the twins**, under `__has_attribute` (K24's spelling). `compound_entries.md`
+- **`noclone` on the twins**, under `__has_attribute` (K24's spelling). `../compound_entries.md`
   §6 F-3 found gcc partially inlining `_valid_upto` into a `.part.0` clone under `-futf-check`,
   K24's shape on a residual. The twins' layout at non-zero positions is the part-layout
-  row's (they are subject parts once I3 holds for them, `compound_entries.md` §3.0 I3 and §3.1).
+  row's (they are subject parts once I3 holds for them, `../compound_entries.md` §3.0 I3 and §3.1).
 - **Not applied here**: the wrapper edges (`_search_in` → `_search` and the DFA `rev-end`
-  tie's `SEARCH → MATCH`). Those are `compound_entries.md`'s wrapper step (its §3.0 invariant I3, "the
+  tie's `SEARCH → MATCH`). Those are `../compound_entries.md`'s wrapper step (its §3.0 invariant I3, "the
   first live cell diff for the wrappers", and §5.1's E1′ precondition), so I1 does not grow their scope.
 - **Movers**: every artifact moves at I1 anyway. The internal call targets move on three
   populations, one per leaf: the compound artifacts' `LOWER(next_pos(f))` (97 corpus, bench
@@ -789,7 +789,7 @@ one-character advance is exact now. The newline-aware arm is filed as U16 (IT14)
     `(?=b)|b`, the CSV idiom, `ab\K`, each over 2-4 subjects incl. the empty one.
 - **DFA.** No guard exists in a DFA. The retry is a NOTEMPTY START ROOT of the anchored
   (unwrapped) machine, a parameter of the same subset construction rooted at
-  `Nfa.anch_start` (`anchored_match_unwrapped.md` §2).
+  `Nfa.anch_start` (`../anchored_match_unwrapped.md` §2).
   - The root is the start closure with its ACCEPTING threads removed and with NO accept
     pruning. In a leftmost-first construction those threads are the empty matches. Removing
     them lets lower-priority non-empty threads continue, which is exactly "the preferred
@@ -808,7 +808,7 @@ one-character advance is exact now. The newline-aware arm is filed as U16 (IT14)
     the construction with an `--emit-ir`/`--emit-facts` listing of the root, held against
     libpcre2's anchored NOTEMPTY_ATSTART answers on every `reports_empty` corpus block,
     before any artifact emits it (§7, I0b).
-- **Compound.** The controller's `_match` is F's one attempt at `ctx->pos` (`compound.md`
+- **Compound.** The controller's `_match` is F's one attempt at `ctx->pos` (`../compound.md`
   §B.3), so the retry is F's attempt under the notempty root. F is P bounded to one attempt,
   correct at any position. On a compound artifact STEP nests the two uses of the one
   combinator: `first-nonzero(R@q, first-nonzero(F@f, Q@LOWER(adv(f)))@LOWER(adv(q)))`, each
@@ -885,7 +885,7 @@ REGRESSION control, §6.7, IC7).
 - **`\G` asserts at `lo`, the call's search start.** After a non-empty match that is the
   previous match's END (aligned, K75). During a retry it is q, the empty match's position.
   After a failed retry it is `__adv(q)`.
-  - This is PCRE2's global `\G` (`assertions_design.md` §4.3), and the same as today's loop
+  - This is PCRE2's global `\G` (`../assertions_design.md` §4.3), and the same as today's loop
     on every non-retry call.
   - `\G\w+` over `"ab ab ab"` stays a tokenizer: `(0,2)` then done (twin case `rg`, all
     cells `I == L == libpcre2`).
@@ -927,7 +927,7 @@ REGRESSION control, §6.7, IC7).
   hunk.
 - **Callouts.** Module `callouts` is not built. When it builds, a callout receives
   `rx_ctx`, never the iterator: the iterator is not threaded into any call chain.
-  - This SUPERSEDES `compound.md` §C's plan of an `rx_ctx` session pointer "of
+  - This SUPERSEDES `../compound.md` §C's plan of an `rx_ctx` session pointer "of
     [FINDALL-NEXT]". That plan existed to carry find-all state through every call. D165 puts
     the state in the TOP-LEVEL artifact's iterator, so a compound used as a callout runs its
     `_match` with no iterator and stateless, and §C's foreign-cache hazard cannot arise.
@@ -995,7 +995,7 @@ mutable state, like `caps`:
 
 - **M (the call mode).** `<p>__find` takes the mode as a parameter: `_search` passes ONESHOT
   and `next` passes ITER (the batch fill's steps included). It is the `mode` column of the
-  entry's `entry_rows[]` row (`compound_entries.md` §4.1). In the inlined form the parameter is a constant at each call site,
+  entry's `entry_rows[]` row (`../compound_entries.md` §4.1). In the inlined form the parameter is a constant at each call site,
   so a kit dispatch on M folds to one arm per entry. In the `shared` (static-label) form it
   is one runtime branch per call, not per use.
   - **This changes R-19's fact shape.** R-19 states `mf_site.body` per BODY, and
@@ -1013,7 +1013,7 @@ mutable state, like `caps`:
     `_search`'s object code unchanged.
 - **N.** Unchanged: `n − start` at the storage point, with R-19's start hook the origin
   expression (`search_from` inside `__find`, which IS `lo` in `next`).
-  - Inside an iterator N is still the REMAINING subject. regime_tables.md §2's note ("dense
+  - Inside an iterator N is still the REMAINING subject. ../regime_tables.md §2's note ("dense
     find-all is invisible at call time") is answered by H, not by N.
 - **H.** The kit's own, in its region. The previous step's span is `lo_now − lo_prev`; the
   kit keeps it in one of its row's 5 words (r17b_prime.md §6: "the previous step span (8 B,
@@ -1301,7 +1301,7 @@ pattern refused, or move its engine, and a caller can see both. The census count
 changes as movers; it does not read them as text.
 
 The layout ATTRIBUTES on `__find` and the twins are the part-layout row's, and that row
-renders them after every length decision (`compound_entries.md` §3.0 I5), so a non-zero dial
+renders them after every length decision (`../compound_entries.md` §3.0 I5), so a non-zero dial
 position cannot move a length decision through this design either.
 
 ### 6.5 The in-tree drivers' migration (in I1's commit)
@@ -1360,7 +1360,7 @@ Every plant's detector is named, and its witness REACHES the site (the reach col
 answer-equivalent mutant is declared, with its structural detector. Revision 3 keeps every
 existing id and WITHDRAWS S931 (D165 add. 3: the owner compare it planted no longer exists;
 the id stays retired, never reused). New rows take S1038..S1046, in table order
-(S1035-S1037 are compound_entries.md revision 4's). The target column is IC6's.
+(S1035-S1037 are ../compound_entries.md revision 4's). The target column is IC6's.
 
 | id | plant | detector | reach | target |
 |---|---|---|---|---|
@@ -1404,13 +1404,13 @@ the id stays retired, never reused). New rows take S1038..S1046, in table order
 
 ### 6.9 Staged commits
 
-E0 (`compound_entries.md` §5.1, rows E0a-E0c: the zero-mover `entry_rows[]` with its rank column) lands
+E0 (`../compound_entries.md` §5.1, rows E0a-E0c: the zero-mover `entry_rows[]` with its rank column) lands
 before I0b's tables are read and before I1 (D163 add. 7 Q4; memory `pcrec-remodel-first`).
 
-**Stage ids** (IC8). The I-ids below are this note's. `compound_entries.md` uses I1-I5 for
+**Stage ids** (IC8). The I-ids below are this note's. `../compound_entries.md` uses I1-I5 for
 its own INVARIANTS (§3.0; its I3 is the no-exported-sibling-call rule, this note's I3 is
 `pair-hits`) and E0a-E1′ for its stages (§5.1). This note cites those as
-"`compound_entries.md` §3.0 I3", never bare.
+"`../compound_entries.md` §3.0 I3", never bare.
 
 | stage | what | movers | abi |
 |---|---|---|---|
@@ -1479,7 +1479,7 @@ its own INVARIANTS (§3.0; its I3 is the no-exported-sibling-call rule, this not
      exactly the artifacts whose gate flips (a mover census by ID). The stamp
      `<PREFIX>_ITER_RETRY` moves with it.
    - A measurement-set change (D166) moves `__find`'s layout only at `+1`, through `θ_hot`
-     (`compound_entries.md` §3.3). At `0`, nothing in this design reads the set.
+     (`../compound_entries.md` §3.3). At `0`, nothing in this design reads the set.
 
 ---
 
@@ -1500,7 +1500,7 @@ D165 item 2 named three members. The survey finds these:
 | the hybrid's reseed hint | the adaptive block | pcrec | a row of `st` | FILED (U5) |
 | [FINDALL-REENTRY]: the forward DFA's state at the previous match end | state + position (≈16 B) | pcrec | a row of `st` (would be) | BOONIES (U6) |
 | the hand-off re-entry's landmark ([REQ-HANDOFF-L1], K105) | the next landmark position | pcrec | a row of `st` (would be) | U7 |
-| a compound's per-part caches (`compound.md` §C) | per part | pcrec | summed rows | via the sum rule |
+| a compound's per-part caches (`../compound.md` §C) | per part | pcrec | summed rows | via the sum rule |
 | **streaming** ([M3]: state across subject CHUNKS, not across matches) | the automaton state at a chunk boundary | pcrec | its own type | U10, a SIBLING type |
 
 All but streaming and the batch fit ONE mechanism: a declared row of S, zero-fresh,
@@ -1509,7 +1509,7 @@ size the CALLER chooses, which is why it lives in caller memory and not in S (D1
 S is a public constant and cannot carry a caller's K. Streaming breaks the "same unchanged
 subject" invariant every row rests on, so it gets its own type.
 
-### 8.2 The combinator family (`compound.md` §A.2, `compound_entries.md` §4.1)
+### 8.2 The combinator family (`../compound.md` §A.2, `../compound_entries.md` §4.1)
 
 | combinator | clients | what revision 2 adds |
 |---|---|---|
@@ -1537,21 +1537,21 @@ batching apart (`B64`), so each keeps its own evidence.
 
 | new item | kind | home | argument |
 |---|---|---|---|
-| the storage-row declarations (revision 1's proposed `src/gen/iter_rows.def`) | rows (owner, words, align, held-when) | **the STATE part's column in `entry_rows[]`** (`compound_entries.md` §4.1), with the kit's rows arriving as its form's declared words on `mf_result` | Revision 1 proposed a standalone file. The entry table already lists each entry's parts, and "held at once on a path" is a closure over exactly those part references (a compound's parts SUM because they are the same row's parts). A separate file would restate the part list. The kit's words stay the kit's facts (D157). If E0 lands without a per-part declaration slot, the fallback is revision 1's file beside `entries.c`, named as a debt. `entry_rows[]` does not exist yet (`compound_entries.md` §3.0 I2 and §4.1). Since S lands at I2 (rev 3), the slot is needed by I2, not by I1 |
+| the storage-row declarations (revision 1's proposed `src/gen/iter_rows.def`) | rows (owner, words, align, held-when) | **the STATE part's column in `entry_rows[]`** (`../compound_entries.md` §4.1), with the kit's rows arriving as its form's declared words on `mf_result` | Revision 1 proposed a standalone file. The entry table already lists each entry's parts, and "held at once on a path" is a closure over exactly those part references (a compound's parts SUM because they are the same row's parts). A separate file would restate the part list. The kit's words stay the kit's facts (D157). If E0 lands without a per-part declaration slot, the fallback is revision 1's file beside `entries.c`, named as a debt. `entry_rows[]` does not exist yet (`../compound_entries.md` §3.0 I2 and §4.1). Since S lands at I2 (rev 3), the slot is needed by I2, not by I1 |
 | S | a derived constant | the shared block's literal, checked against the declarations | already revision 1's; A10 changes only the unit (words) |
 | `reports_empty` | an E1 fact | **PATFACTS** (`src/facts/`, D120), listed by `--emit-facts` (`docs/spec/facts_listing.md`) | a per-pattern analysis fact; PATFACTS is its home by charter |
-| the notempty root | a machine ROLE | the machine-role vocabulary of the anchored machine (`anchored_match_unwrapped.md` §2), placed by `compound_place[]` as an in-Job role (`compound_entries.md` §4.2, the notempty-retry row) | a parameter of an existing construction, not a new machine kind |
-| the `first-nonzero` row's guard and `meter` columns | two columns | `compound.md` §A.2's combinator table | split's guard exists in prose (§B.2); the meter column records a difference the two rows already have |
-| the `iterate` combinator | a row of the combinator vocabulary | `compound.md` §A.2 / `compound_entries.md` §4.1's `CompComb` enum (which already names `iterate`) | no new table |
-| the `mode` (M) per entry | a column | `entry_rows[]`'s `mode` (`compound_entries.md` §4.1) | already there |
+| the notempty root | a machine ROLE | the machine-role vocabulary of the anchored machine (`../anchored_match_unwrapped.md` §2), placed by `compound_place[]` as an in-Job role (`../compound_entries.md` §4.2, the notempty-retry row) | a parameter of an existing construction, not a new machine kind |
+| the `first-nonzero` row's guard and `meter` columns | two columns | `../compound.md` §A.2's combinator table | split's guard exists in prose (§B.2); the meter column records a difference the two rows already have |
+| the `iterate` combinator | a row of the combinator vocabulary | `../compound.md` §A.2 / `../compound_entries.md` §4.1's `CompComb` enum (which already names `iterate`) | no new table |
+| the `mode` (M) per entry | a column | `entry_rows[]`'s `mode` (`../compound_entries.md` §4.1) | already there |
 | the batch region | caller memory, bound by a setter | **`rx_iter` itself**: `batch`/`nbatch`, set by `rx_iter_batch` (rev 3; the manager's IT3/IC3 ruling) | D165 add. 2 rules "caller-provided `_in` memory". The setter keeps it caller memory without growing `<prefix>_buffers`, whose existing callers would read the new fields indeterminate (IT3). The lifetime rule attaches to the object it governs |
-| the `iterate` row's `batch` column | a column (`fill` / `off`), one cell | `entry_rows[]`'s `iterate` row (`compound_entries.md` §4.1) | set by the parity slot; a cell, so turning batching on or off is never a layout event |
+| the `iterate` row's `batch` column | a column (`fill` / `off`), one cell | `entry_rows[]`'s `iterate` row (`../compound_entries.md` §4.1) | set by the parity slot; a cell, so turning batching on or off is never a layout event |
 | the batch cursor, `rc_next`, the option bits | FIXED fields | `rx_iter` | every artifact can batch; S cannot carry a caller-sized K |
 | `<PREFIX>_ITER_RETRY` | a stamp | the stamp inventory (`match_api.md` §6.3.2, `stamp_kinds.c`) | one strategy choice per artifact |
 | ~~`<PREFIX>_BATCH_ENTRY_SIZE`~~ | withdrawn (rev 3) | — | the capacity is in pairs, so the caller sizes the region with `<PREFIX>_NCAPS`, which it already has (§1.1) |
 | the `mg` `.rxt` line | a line kind | `rxt_schema.def` (all three legs) and `docs/spec/rxt_format.md` | the existing schema |
 | the parity gate's results | an acceptance record | a lane report plus `findall_iter/` probe outputs | NOT a D166 measurement set: no selection reads it. If batching's decision ever became per-box, its crossover would be a set row; today it is one ruled yes/no |
-| `θ_hot` (read, not added) | a measurement-set row | `measure_sets.md`'s derivation registry (`compound_entries.md` §3.3) | this design only reads it through the part-layout row |
+| `θ_hot` (read, not added) | a measurement-set row | `../measure_sets.md`'s derivation registry (`../compound_entries.md` §3.3) | this design only reads it through the part-layout row |
 
 No new standalone table is proposed. The one place this revision could have added one (the
 storage rows) is placed in the entry table.
@@ -1569,16 +1569,16 @@ storage rows) is placed in the entry table.
 | U5 | the reseed hint row ([OPT-HYB-RESEED-XCALL]) | its restated trigger (a bench find-all cell averaging > 1 re-seed per call, losing to `-fno-hyb-reseed`) + GIVEUP1's direction check |
 | U6 | [FINDALL-REENTRY] carried DFA state | a bench find-all cell where re-entry is a measured share |
 | U7 | the hand-off re-entry's landmark cache | K105's witness re-measured under the iterator |
-| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
+| U8 | the substitution global loop ([M4-SUBST]) = an `iterate` row with a splice sink. ../replace_design.md §3.8's "the §3.1 loop cannot express the retry" seam DISSOLVES | [M4-SUBST] opens |
 | U9 | `rx_entries.next` ([V-E] item (1), [ART-MGR] S1): the uniform signature `(rx_iter *, caps)` is ready | [V-E]'s trigger |
 | U10 | a streaming sibling `rx_stream` ([M3]) | [M3] opens |
 | U11 | `empty_pref`, the structural narrowing of the retry gate | a measured cost of the futile retry on a gate-true, non-diverging pattern |
 | U12 | spans-only batch entries (Q-I4's alternative) | a VM find-all cell whose batch fill is dominated by capture copying |
-| U13 | `__find`'s `shared` linkage for every body at `0` (`compound_entries.md` §3.8, the `I_shared` row) | `I_shared` within the noise floor of `I` (§5.3) |
+| U13 | `__find`'s `shared` linkage for every body at `0` (`../compound_entries.md` §3.8, the `I_shared` row) | `I_shared` within the noise floor of `I` (§5.3) |
 | U14 | S shrink to 48 B | K5 retired by a kit form's single-pass proof AND another abi event moving the shared block (§1.3) |
 | U15 | a per-box batch size suggestion (`rx_info` or a header hint) | a measured `B64` vs `B8` crossover that differs across boxes; it would be a D166 set row (§8a) |
 | U16 | a newline-aware failed-retry advance (pcre2demo steps over a whole CRLF under CRLF/ANY/ANYCRLF); the non-empty advance is unchanged (IT14) | `DEF_NEWLINE_CONV` gains a producer (`docs/spec/registry.md §9¶1`) |
-| U17 | a general "twin-forwarding" check: no exported-to-exported edge inside an artifact, which would also cover `compound_entries.md` §3.0 I3's wrapper edges (itcrit2's unlock) | the first wrapper-twin cell diff (`compound_entries.md` §5.1, E1′) |
+| U17 | a general "twin-forwarding" check: no exported-to-exported edge inside an artifact, which would also cover `../compound_entries.md` §3.0 I3's wrapper edges (itcrit2's unlock) | the first wrapper-twin cell diff (`../compound_entries.md` §5.1, E1′) |
 | U18 | debug-only misuse checks under a `-DPCREC_ITER_CHECK`-style switch: an owner tag, and a batch region shared by two live iterators. D165 add. 3 allows a debug build to add checks; none ships in the hot path | the first user report of a foreign iterator or a shared batch region |
 
 ---
@@ -1639,7 +1639,7 @@ spans-only filed as U12. (Answer-free, so the manager's call.)**
 
 ## 11. Findings (for the manager)
 
-Revision 1's F1-F8 stand (F7's "superseded" now reads: `compound.md` §C's session pointer is
+Revision 1's F1-F8 stand (F7's "superseded" now reads: `../compound.md` §C's session pointer is
 replaced by the STATE part of the `iterate` row).
 
 - **F1.** §3.1.3¶9's "the loop's spans are a strict subset" is false on 374 of 1,063
@@ -1654,11 +1654,11 @@ replaced by the STATE part of the `iterate` row).
 - **F5.** Every DFA `attempt`-scan artifact keeps label addresses in a static table, so its
   search body cannot be duplicated by inlining (233 of 4,243 byte artifacts). Any design
   that inlines a body into two entries must special-case them by a declared row (§2.2), not
-  by an assumption. (Now `compound_entries.md`'s `copyable(part)` fact, §3.4 row P2 `not-copyable`.)
+  by an assumption. (Now `../compound_entries.md`'s `copyable(part)` fact, §3.4 row P2 `not-copyable`.)
 - **F6.** `rx_iter it = { MAGIC }` trips `-Wmissing-field-initializers` under the harness's
   own `-Wextra -Werror`, and any aggregate initializer is a full memset. The
   static-inline-returning spelling costs one store per written field, warning-free.
-- **F7.** `compound.md` §C's `rx_ctx` session pointer is superseded by D165's iterator
+- **F7.** `../compound.md` §C's `rx_ctx` session pointer is superseded by D165's iterator
   (§3.7). That design's foreign-cache hazard needs no owner-tagged region once the state
   lives only in the top-level artifact's iterator.
 - **F8.** A var-bearing artifact's `_search` has a non-uniform signature (18 corpus
@@ -1678,14 +1678,14 @@ replaced by the STATE part of the `iterate` row).
   `<p>_no_buffers` (`src/gen/emit_vm.c:13826`); and the member-by-member callers
   (pcrec-bench `testees/pcrec/shim.c:1728,1759`,
   `docs/dev/optloop/artrev/A09/tools/budget_main.c:17`).
-- **F12 (rev 2).** `compound_entries.md` §3.8 rates `__find`'s in-edge from `_next` R2 with
+- **F12 (rev 2).** `../compound_entries.md` §3.8 rates `__find`'s in-edge from `_next` R2 with
   the batch fill HELD. Designing the fill makes that edge R3 on every artifact once batching
   lands (the loop is always compiled; K is a run-time value), which gives that note's
   `−2`/`−1` pair its first designed witness and makes `I_shared` the `−2` layout alone.
-  `compound_entries.md` is not edited here.
+  `../compound_entries.md` is not edited here.
 - **F13 (rev 2; corrected in rev 3).** Under A10, S today is 64 B, not 56 (revision 1) or 48
   (Q-R17P-10): the kit's row grew to 40 B and K5 stays. Revision 2 said
-  `compound_entries.md` cites 48/56; it does not (itcrit2's grep of its rev 3), and that half
+  `../compound_entries.md` cites 48/56; it does not (itcrit2's grep of its rev 3), and that half
   is removed. The stale cites that do exist: `r17b_prime.md` on `lane/memfn-r17` (lines 97,
   126, 1115-1120, 1162-1164, 1422, 1453), for the kit manager; `docs/dev/decisions.md` D167
   (Q-R17P-10's 48 B), historical and superseded by D167 addendum 1 A10, the manager's to
@@ -1696,7 +1696,7 @@ replaced by the STATE part of the `iterate` row).
   B (88 B of fixed fields, not 96). Measured at gcc 15.2 on LP64 (§1.1).
 - **F15 (rev 3).** The rule IT12 needs is match_api.md §9.4¶4 ("the boundary guard first,
   then the check"), not §3.2¶2 as the panel cited it. The rule is the same.
-- **F16 (rev 3, IC8 + itcrit2 F12): a hand-off list for `compound_entries.md` revision 4.**
+- **F16 (rev 3, IC8 + itcrit2 F12): a hand-off list for `../compound_entries.md` revision 4.**
   Revision 4 is now on main (D163 add. 8, controls and presets). Its §3.8 is unchanged on
   these points (it renumbered the `__find` row's part-table rows only), so the items still
   stand against it, cited by section and row name. It should:

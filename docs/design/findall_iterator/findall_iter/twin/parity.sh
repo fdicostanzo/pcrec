@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# docs/design/findall_iter/twin/parity.sh — [FINDALL-NEXT] the PRE-BUILD PARITY GATE's run
+# docs/design/findall_iterator/findall_iter/twin/parity.sh — [FINDALL-NEXT] the PRE-BUILD PARITY GATE's run
 # (lane parity, 2026-10-21; findall_iter.md §5.3 revision 3, §6.9's "parity slot").
 #
 #   parity.sh build  OUT          subjects, artifacts, twins, every (arm, regime) binary
@@ -35,7 +35,7 @@
 #   (one per arm, so no two arms share a mapping), called through the PLT. gcc -O2 throughout.
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-TREE=$(cd "$here/../../../.." && pwd)
+TREE=$(cd "$here/../../../../.." && pwd)
 PCREC=${PCREC:-$TREE/build/pcrec}
 CORPUS=${CORPUS:-$(cd "$TREE" && git rev-parse --path-format=absolute --git-common-dir | xargs dirname)/worktrees/.corpus}
 CPU=${PARITY_CPU:-7}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/twin/parity_verdict.py — the parity gate's TABLE and VERDICT
+# docs/design/findall_iterator/findall_iter/twin/parity_verdict.py — the parity gate's TABLE and VERDICT
 # (lane parity, 2026-10-21; findall_iter.md §5.3 revision 3, "Verdict").
 #
 # Reads parity.sh's results.tsv (one row per launch x subcell x regime x arm: the arm's

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/twin/i4_verdict.py -- the I4 timing cell's VERDICT
-# ([FINDALL-NEXT] I4, lane i2build; docs/design/findall_iter_i2.md §4). parity_verdict.py
+# docs/design/findall_iterator/findall_iter/twin/i4_verdict.py -- the I4 timing cell's VERDICT
+# ([FINDALL-NEXT] I4, lane i2build; docs/design/findall_iterator/findall_iter_i2.md §4). parity_verdict.py
 # calls main() on a results.tsv whose arms include Fb; the rules are that file's header.
 from collections import defaultdict
 

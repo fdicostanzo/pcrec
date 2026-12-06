@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/design/findall_iter/sem/nullable_census.py — lane iterdes, [FINDALL-NEXT].
+# docs/design/findall_iterator/findall_iter/sem/nullable_census.py — lane iterdes, [FINDALL-NEXT].
 #
 # Joins semprobe.c's verdicts with pcrec's own `nullable` fact (--emit-facts,
 # byte encoding, --features all) per distinct pattern, to price the retry gate:
