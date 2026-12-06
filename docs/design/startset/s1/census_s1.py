@@ -35,7 +35,8 @@ The two hats' predicates, as stage 2/3 will build them:
     counts S ⊆ E* and |E*| == 256 (rev 2's claim, refuted by sound-F1: a
     byte of S can leave every seed where it is).
 
-Env: PCREC (the stage-1 build), TREE (the pcrec checkout), BENCH, OUT, JOBS.
+Env: PCREC (the stage-1 build), TREE (the pcrec checkout), BENCH, OUT, JOBS, NO_BENCH=1 (corpus population only,
+no BENCH read: what scripts/regen_pins.sh runs).
 Writes OUT/census_s1.tsv, OUT/census_s1_summary.txt and, with MANIFESTS=dir,
 the three mover manifests there.
 """
@@ -150,7 +151,7 @@ def fhat(r):
 def main():
     corpus, cnt = L.corpus_blocks(PCREC, TREE)
     for b in corpus: b["kind"] = "corpus"
-    pop = bench_pop() + corpus
+    pop = ([] if E.get("NO_BENCH") else bench_pop()) + corpus
     sys.stderr.write("population %d (bench %d, corpus %d)\n" % (len(pop), len(pop) - len(corpus), len(corpus)))
     with tempfile.TemporaryDirectory() as td, cf.ThreadPoolExecutor(JOBS) as ex:
         res = list(ex.map(lambda b: one(b, td), pop))

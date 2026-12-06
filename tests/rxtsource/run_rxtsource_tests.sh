@@ -1921,6 +1921,31 @@ c3_info=$(awk -F'[=( ]' '/^INFO=/ { print $2 }' "$C3OUT")
 c3_storeuncovered=$(awk -F'[=( ]' '/^STOREUNCOVERED=/ { print $2 }' "$C3OUT")
 c3_reason() { sed -n 's/.*[ (]'"$1"'=\([0-9]*\).*/\1/p' "$C3OUT" | head -1; }
 
+# [CORPUS-PIN-REGEN] MEASURE MODE: scripts/regen_pins.py sets RXTSOURCE_MEASURE_OUT=FILE to read the population
+# numbers this run just counted (NAME=value lines, one per pin) and stops here: no check runs, nothing is
+# asserted, so the pins above are never read. RUNSH_* is the census minus known_fail's and findings' (the
+# reconciliation identity, the same subtraction the denominators check asserts). The pins stay hand-reviewable:
+# the regenerate command reports old -> new per name and a human reads the diff.
+if [ -n "${RXTSOURCE_MEASURE_OUT:-}" ]; then
+    c3_ok=0   # C3's own health gate (the checks below): all entries read, no failure, the pinned crash count
+    [ "${c3_files:-}" = "$((awk_files - CENSUS_FRAGMENTS))" ] && [ "${c3_fail:-1}" -eq 0 ] &&
+        [ "${c3_crashed:-x}" -eq "$C3_CRASHED_HEADBEARING" ] && c3_ok=1
+    {   echo "C3_OK=$c3_ok"; echo "C3_PY_VER=$C3_PY_VER"
+        echo "CENSUS_FILES=$awk_files"; echo "CENSUS_BLOCKS=$awk_blocks"; echo "CENSUS_LINES=$awk_lines"
+        echo "RUNSH_FILES=$((awk_files - kf_files - adv_files))"
+        echo "RUNSH_BLOCKS=$((awk_blocks - kf_blocks - adv_blocks))"
+        echo "RUNSH_LINES=$((awk_lines - kf_lines - adv_lines))"
+        echo "C3_PASS=$c3_pass"; echo "C3_SKIP=$c3_skip"; echo "C3_INFO=$c3_info"
+        echo "C3_STOREUNCOVERED=$c3_storeuncovered"; echo "C3_TIMEOUT=${c3_timeout:-x}"
+        for r in pcre2-only:PCRE2ONLY giveup:GIVEUP composed:COMPOSED no-python-expression:NOPYTHON \
+                 perr-python-accepts:PERRACCEPT own-oracle:OWNORACLE under-convention:UNDER; do
+            echo "C3_SKIP_${r#*:}=$(c3_reason "${r%%:*}")"
+        done
+        echo "C3_VERIFIABLE=$((c3_pass + c3_info + $(c3_reason no-python-expression) + $(c3_reason perr-python-accepts)))"
+    } > "$RXTSOURCE_MEASURE_OUT"
+    exit 0
+fi
+
 if [ "${c3_files:-}" = "$CENSUS_ENTRIES" ]; then
     pass "C3: verify_rxt.py discovered $c3_files entry files (its own discovery: the census's $CENSUS_FILES minus its $CENSUS_FRAGMENTS included fragment(s))"
 else
