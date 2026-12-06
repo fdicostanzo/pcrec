@@ -38,3 +38,4 @@ H2 mv through real regen (clone, plain mv of tests/base/literals.rxt): `~ tests/
 
 ## STATE AT HANDOFF
 Rulings file empty (no R-n). Branch lane/pinregenfix3 at 661cdaf8e + this report commit; nothing owed. The worktree's build/ is a real build now.
+OWED: none
