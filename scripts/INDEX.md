@@ -68,6 +68,7 @@ a missing `when:`/`does:`/`{keywords}`, or a live script with no header comment.
 
 ## Instruments and censuses
 
+- regen_pins.py live — when: a lane or landing adds, edits or removes a `.rxt` file (it moves the rxtsource census/RUNSH/C3 pins, the startset mover manifests and the D3-FLOOR census); does: regenerates all three, prints per pin old -> new counts and names gained/re-keyed/LOST, exits 1 on any LOST entry, which it does NOT write (`--accept-loss` writes it and lists it by name); `--check` writes nothing. Heavy (~3 min): run under boxlock. {pins, corpus, rxtsource, startset, d3floor, regenerate, census}
 - emit_sweep.py live — when: a change claims it moves no emitted byte, or after an emitter refactor ([BSWEEP]); does: compiles the committed population with a baseline and a candidate and compares emitted C byte for byte; `--trace` writes selection traces. {emitter, byte identity, sweep, neutrality}
 - trace_diff.py live — when: comparing two emit_sweep.py `--trace` streams ([START-TABLE] C0); does: diffs reference and working selection traces. {trace, diff, selection}
 - cls_identity.py live — when: proving a class-lowering change byte-identical across encodings ([CLS-TREE] S3); does: compiles every corpus/bench triple with two binaries and compares the emitted C. {class, encoding, identity, utf8}
