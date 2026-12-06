@@ -106,7 +106,7 @@ file is the index and the standing rules.
 
 - mk_d27_cell.sh — creates a D27 author's worktree (delivery) plus a non-git, allowlist-filtered CELL; prebuilds build/; self-verifies hygiene; prints diff-back/review/teardown commands.
 - measure.sh — builds/runs one `tests/probes/` probe, archives `docs/measurements/<probe>.txt` (D35); `--stale` checks stamps without re-running; reports are evidence, never an oracle.
-- watchdog — wall/RSS/CPU supervisor (rule above). tests/watchdog.test (16 cases).
+- watchdog — wall/RSS/CPU supervisor (rule above). tests/watchdog.test (18 cases; 15-16 = nested/direct-TERM no-orphan, tmporphan 2026-12-05: the watchdog traps TERM/INT/HUP and stops its child's group first, because the child lives in its own session and an outer group kill only reached the supervisor).
 - size_diff — [ART-SIZE.1b] `size_diff OLD.tsv NEW.tsv`: per-pattern movement of `docs/dev/artifact_size_log.tsv`-shaped logs (SIZE exact; gcc CPU with `SIZE_DIFF_CPU_RATIO` 1.25 and `SIZE_DIFF_CPU_ABS` 0.05s). Examination, not a gate.
 - tests/ — self-tests (watchdog, safekill, wtprune, boxlock, chainrun, watchrun, verdict, boxqueue, hooks, emit_sweep.py, trace_diff.py ...).
 - alt_census.py — [ENG-ISL] alternation-shape corpus census (own conservative scanner; lower bounds; not a gate).

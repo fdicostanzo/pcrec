@@ -25,7 +25,7 @@ listed in the allowlist with a reason.
 
 Usage: scan_bare_tmp.py ROOT ALLOWLIST   (exit 1 on any hit, 2 on a bad row)
 ALLOWLIST rows: <relpath><TAB><reason>; no reason = error; the goal is EMPTY.
-Scans *.sh and *.py under tests/ and scripts/ (scripts/ files without an
+Scans *.sh, *.py and *.test (shell self-tests) under tests/ and scripts/ (scripts/ files without an
 extension are not scanned: they source tmpdir.sh by the scripts/ rule).
 """
 import os
@@ -109,7 +109,7 @@ for top in ("tests", "scripts"):
     for dp, dn, fn in os.walk(os.path.join(root, top)):
         dn[:] = [d for d in dn if d not in ("worktrees", ".git", "build")]
         for f in sorted(fn):
-            if not f.endswith((".sh", ".py")):
+            if not f.endswith((".sh", ".py", ".test")):
                 continue
             p = os.path.join(dp, f)
             rel = os.path.relpath(p, root)

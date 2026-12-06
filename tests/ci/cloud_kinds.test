@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # cloud_kinds self-test ([CLOUD-SUITE] B, requirement 7): the kinds table reader on the real table and on planted copies.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); K=$here/cloud_kinds.sh
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_kinds.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
 pass=0 fail=0

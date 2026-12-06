@@ -68,6 +68,12 @@
 #   124                       watchdog wall-clock timeout kill
 #   123                       watchdog CPU-time kill
 #   122                       watchdog memory (peak-RSS) kill
+#   143 / 130 / 129          watchdog ITSELF got TERM / INT / HUP (e.g. an outer
+#                             watchdog's or `timeout`'s kill): it stops the child's
+#                             group (TERM->KILL) before exiting, so a nested
+#                             watchdog never orphans its child. Verdict
+#                             sigkill-group in the log. (Not covered: KILL of the
+#                             watchdog, which no process can trap.)
 #   125                       watchdog internal error (bad args, etc.)
 #   126 / 127                 COMMAND found-but-not-executable / not-found
 #                             (setsid/exec's own convention, relayed)
@@ -363,6 +369,18 @@ now_epoch() { date +%s.%N; }
 # read zero subjects from its redirected stdin and its cell count fell to 0
 # while every other number stayed plausible. Explicitly duplicating fd 0 onto
 # itself is the defined way to defeat the implicit redirect.
+# TERM/INT/HUP aimed at the WATCHDOG itself (an outer watchdog's group kill, a
+# `timeout`, safekill of the supervisor alone) must take the child with it: the
+# child lives in its OWN session, so the signal that kills this script never
+# reaches it, and it would be reparented to init and run on (2026-12-05: a
+# looping `drv` behind a nested gen_run lived 3.6 h in /tmp). The handler only
+# records the signal; the poll loop below turns it into the usual TERM->KILL of
+# the child's group, one log line, and exit 128+N.
+got_sig=""
+trap 'got_sig=TERM' TERM
+trap 'got_sig=INT' INT
+trap 'got_sig=HUP' HUP
+
 _wd_setsid "$@" <&0 &
 child_pid=$!
 pgid="$child_pid"   # setsid() with no forced fork makes pid==sid==pgid,
@@ -386,6 +404,11 @@ verdict="ok"
 breach=""
 
 while :; do
+    if [ -n "$got_sig" ]; then
+        verdict="sigkill-group"
+        breach="watchdog itself received SIG${got_sig}; stopping the child's group"
+        break
+    fi
     read -r rss ticks <<<"$(collect_stats "$pgid")"
     [ "${rss:-0}" -gt "$peak_rss_kb" ] && peak_rss_kb="$rss"
     [ "${ticks:-0}" -gt "$peak_cpu_ticks" ] && peak_cpu_ticks="$ticks"
@@ -440,6 +463,8 @@ if [ -n "$breach" ]; then
         timeout) exit_code=124 ;;
         cpukill) exit_code=123 ;;
         memkill) exit_code=122 ;;
+        sigkill-group)
+            case "$got_sig" in TERM) exit_code=143 ;; INT) exit_code=130 ;; *) exit_code=129 ;; esac ;;
     esac
 else
     # 2>/dev/null: suppresses bash's own async "Terminated"/"User defined

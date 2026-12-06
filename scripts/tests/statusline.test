@@ -2,6 +2,7 @@
 # statusline.sh self-test: exit 0, one display line, session snapshot = full input + captured_at,
 # usage-latest written even without rate_limits, ctx against autoCompactWindow, speed. Scratch only.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/statusline.test.XXXXXX")
 trap 'rm -rf "$T"' EXIT

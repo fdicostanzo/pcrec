@@ -10,6 +10,7 @@
 # patterns-file escape round-trip. Needs a built pcrec: PCREC=..., default
 # <repo>/build/pcrec; a missing binary is a FAIL, never a skip. ~30 s.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 ES=$here/emit_sweep.py
 PCREC=${PCREC:-$here/../build/pcrec}

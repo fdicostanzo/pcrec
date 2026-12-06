@@ -4,6 +4,7 @@
 # remote, a copy of scripts/cloudrun in it, and a shim `gh` on PATH that prints a scripted JSON answer.
 # queuewatch runs against an empty scratch queue with CLOUDRUN_LEDGER pointing at the scratch ledger.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloudrun.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
 pass=0 fail=0

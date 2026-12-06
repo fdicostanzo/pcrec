@@ -1,0 +1,26 @@
+# tmporphan report
+
+## Summary
+Two defects fixed at the class level. (1) Test scripts fell back to `/tmp` when run outside make: 181 shell scripts and 20 python files now root their temp dirs under the pcrec temp root themselves, and a census (`tests/lib/scan_bare_tmp.py`, `make test-gentimeout` section 8) fails on any new bare site. (2) `scripts/watchdog` orphaned its child when the watchdog itself was killed (nested watchdogs, e.g. an outer lane watchdog around a script whose `gen_run` starts an inner one): it now traps TERM/INT/HUP and stops the child's group first. Plants: red before, green after.
+
+## Class and census
+Premise held: `grep -rlE '\bmktemp\b' tests | wc -l` = 203 files (221 lines); `tmpdir.sh` was sourced by 6 test files. Most sites were `WORKDIR="$(mktemp -d)"` (70) or `"${TMPDIR:-/tmp}/..."` / `"${TMPDIR:-/var/tmp}/..."` templates (about 60), whose fallback is the hole.
+Census run on the unfixed tree (scan_bare_tmp.py): 199 hit files = 181 shell + 18 python (tests/ and scripts/, `.sh`/`.py`), then 29 `scripts/tests/*.test` shell self-tests once `.test` was added to the scan (one, `watchdog.test`, already fixed). Python survey: 45 files use `tempfile`; 18 had a call without `dir=` and no root; the others already pass `dir=os.environ.get("TMPDIR")` (a fallback to /tmp when TMPDIR is unset, left as is: they are not reached by scan unless a bare call exists).
+The scanner (tests/lib/scan_bare_tmp.py, allowlist tests/lib/bare_tmp_allowlist.tsv, empty): a command-position `mktemp` (same command-position grammar as scan_bare_exec.py, including `env`/`VAR=` prefixes) with no `-p`/`--tmpdir` and no template starting with a variable other than `${TMPDIR:-...}`/`$TMPDIR` is a site; the file must source `scripts/tmpdir.sh` earlier (line, column). Python: `tempfile.mkdtemp|mkstemp|mktemp|TemporaryDirectory|NamedTemporaryFile|TemporaryFile|SpooledTemporaryFile(` without `dir=`, unless the file names PCREC_TMPDIR or sets `tempfile.tempdir`. Blind spots are in the header (eval/xargs/`bash -c` text, hard-coded `/tmp/...` paths that are not mktemp).
+
+## Orphan root cause
+Not a missing watchdog: the drill's spinner ran under an OUTER watchdog, and the script it supervised ran `drv` through `gen_run`, i.e. an INNER watchdog. `watchdog` starts its child with `setsid` (own session and process group) and kills by process group. The outer's TERM/KILL to its group therefore reached the inner watchdog (a bash script, no trap, so it died at once) but not `drv`, which sits in a different group: reparented to init, looping for 3.6 h with its cwd in /tmp. The earlier skilledit1203 finding (detached child escapes `-m`) is the same group-membership property. `scripts/safekill` already kills group AND ppid-descendant tree, so it does not share the gap (`safekill PID` on the outer would have caught it); only the supervisor path was open. Not covered, by design: a plain KILL of a watchdog (cannot be trapped).
+
+## Fix
+- `scripts/watchdog`: `trap` TERM/INT/HUP records the signal; the poll loop turns it into the existing TERM-grace-KILL of the child's group, one log line (verdict `sigkill-group`), exit 143/130/129. Header exit-code table updated. Latency: at most one poll interval (0.2 s).
+- Temp root: 181 shell scripts got one line (`. "$(dirname "$0")/<up>/scripts/tmpdir.sh"`) before their first mktemp; `tests/lib/resolve_pcre2.sh` (a sourced lib) roots its probe dir in a subshell source; 20 python files set `tempfile.tempdir` to `$PCREC_TMPDIR` (default `/var/tmp/pcrec-<user>`). Sourcing forces TMPDIR to the root, as the Makefile already does for every recipe, so under make nothing changes.
+- Docs: docs/testing.md "Where temporary files go", scripts/NOTES.md (watchdog row), tests/lib/CLAUDE.md.
+
+## Plants
+- Watchdog (scripts/tests/watchdog.test cases 15, 16), unique-duration `sleep` found by a raw /proc cmdline scan, survivors killed with safekill: before the fix `16/18 passed` (case15 outer rc=124 with the inner's child alive; case16 SIGTERM to a watchdog left its child); after: `18/18 passed`.
+- Census (run_gen_timeout_tests.sh section 8): every claimed form planted one by one (mktemp at `$(`, backtick, if/elif/while/until/{/time/exec/env/VAR=/!/&&/;, `${TMPDIR:-/tmp}` and `/var/tmp` templates, a rooting line AFTER the site, six python tempfile calls) must be caught; rooted-before, `-p`, `--tmpdir`, variable root, comment, `dir=`, `tempfile.tempdir=`, PCREC_TMPDIR forms must pass. The drill itself caught a real scanner miss on first run (`env -i FOO=1 mktemp -d`, fixed). `bash tests/lib/run_gen_timeout_tests.sh`: checks passed 24, failed 0, rc 0.
+- Edited scripts re-run directly: scripts/tests/tmpdir.sh.test (15/0), safekill.test (13/13), hookrole.test (22/0), entry_pieces.test, branchprune.test (59/0); `bash -n` clean on every edited shell file, `py_compile` on every edited python file.
+- Build: this worktree had no build, so `make -j8` (niced) was run for section 8's positive controls. `make -C scripts test` (all .test files) was run niced; see STATE AT HANDOFF for its result.
+
+## STATE AT HANDOFF
+Rulings file: empty, last R-n applied: none. No src/cli/lib edits (no abi change). No sabotage ids used. No processes left running (every plant sleeper killed via safekill by its test).
