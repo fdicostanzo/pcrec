@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	100	0	5545	579	0	552	0	repin u2e2b6 step 6: +corpus cells, lost=0
-byte/c-vm	264	0	5546	578	0	1502	0	repin u2e2b6 step 6: +corpus cells, lost=0
-utf8/c-default	144	0	5616	508	0	702	0	repin u2e2b6 step 6: +corpus cells, lost=0
-utf8/c-vm	339	0	5593	531	0	1625	0	repin u2e2b6 step 6: +corpus cells, lost=0
+byte/c-default	101	0	5546	579	0	553	0	repin pinregen k177fix: tests/size/size_decline_dfa.rxt 2026-12-06
+byte/c-vm	265	0	5547	578	0	1503	0	repin pinregen k177fix: tests/size/size_decline_dfa.rxt 2026-12-06
+utf8/c-default	145	0	5617	508	0	703	0	repin pinregen k177fix: tests/size/size_decline_dfa.rxt 2026-12-06
+utf8/c-vm	340	0	5594	531	0	1626	0	repin pinregen k177fix: tests/size/size_decline_dfa.rxt 2026-12-06
