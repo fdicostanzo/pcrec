@@ -129,10 +129,11 @@ out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
 [ $rc -eq 4 ] && echo "$out" | grep -q 'would exit 4' && ok "dry-run reports the apply rc 4" || bad "dry-run rc $rc"
 out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
 [ $rc -eq 4 ] && [ -f $R/f/docs/design/fam/alpha.md ] && ok "--allow-hand applies and still exits 4" || bad "allow-hand rc $rc"
-fresh; printf 'see docs/design/{alpha,zzz}.md and ./alpha_dir/run.sh\n' >> docs/design/other.md; printf 'ls docs/design/alpha*\n' > scripts/g.sh; $FG add -A; $FG commit -qm t
+fresh; printf 'see docs/design/{alpha,zzz}.md and ./alpha_dir/run.sh\n' >> docs/design/other.md; printf 'ls docs/design/alpha*\n' > scripts/g.sh; printf 'ls alpha*.md; echo alpha.md\n' > scripts/g2.sh; $FG add -A; $FG commit -qm t
 out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
 [ $rc -eq 4 ] && echo "$out" | grep -q 'glob/brace reference `docs/design/{alpha,zzz}.md`' && echo "$out" | grep -q 'glob/brace reference `docs/design/alpha\*`' && ok "brace and glob references listed" || bad "glob list rc $rc: $out"
 echo "$out" | grep -q '`./alpha_dir` reference' && ok "./ENTRY listed" || bad "./ENTRY not listed"
+echo "$out" | grep -q 'scripts/g2.sh' && bad "a bare glob outside docs/design was listed" || ok "a bare glob outside docs/design is not listed"
 fresh
 for f in leftover deadlink; do DESIGN_MOVE_TEST_FAULT=$f refused "fault $f (apply)" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir; done
 DESIGN_MOVE_TEST_FAULT=verify refused "rehearsal verify fails" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir

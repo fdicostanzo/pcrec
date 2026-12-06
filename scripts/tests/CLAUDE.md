@@ -39,7 +39,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   before landing — a test that cannot fail is not a test.
 
 - **tmpdir.sh.test** — tmpdir.sh root + prune cases.
-- **design_move.test** — design_move, scratch repo (101 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
+- **design_move.test** — design_move, scratch repo (102 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
 - **wtprune.test** — scripts/wtprune's 52-check self-test against a
