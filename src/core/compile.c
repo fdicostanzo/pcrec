@@ -713,8 +713,11 @@ enum { COMP_LEVER_ATTEMPTS = 1 };
 /* [RUN-POS-SET] K139 `drop-islands`: one more retry, and a FIFTH ladder run,
  * since dropping a VM program's islands changes the figures the size term
  * chose `K` for. */
+/* K177 `decline-dfa-size`: one more retry, the VM attempt after the DFA
+ * artifact's own rungs did not fit it (it restarts nothing: the size term
+ * never ran on a DFA attempt). */
 enum { COMPILE_MAX_ATTEMPTS = 3 + 5 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
-                              COMP_LEVER_ATTEMPTS + 1 + 1 };
+                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
  * compose with [SEL-1]'s retry in ONE stated direction: SEL-1's DFA-overflow
@@ -910,7 +913,7 @@ typedef enum {
     FIT_PROPAGATE, FIT_TERM_NEXT, FIT_SEL1_COLLAPSE, FIT_SEL1_DROP,
     FIT_DROP_COMPOUND, FIT_UNROLL_RESCUE, FIT_COLLAPSE, FIT_DROP_ANCHORED,
     FIT_DROP_PREMUL, FIT_DROP_PREFILTER, FIT_REFUSE, FIT_DROP_END_MARK, FIT_DROP_HANDOFF,
-    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS
+    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA
 } FitAct;
 
 /* [DEC-FALLBACK] B2 THE TABLE BECOMES THE WHOLE LADDER (docs/design/
@@ -949,7 +952,8 @@ typedef enum {
 typedef enum { FIT_COMP_UNSTATED, FIT_COMP_KEEP, FIT_COMP_OFF } FitCompCell;
 /* `carry`: the failed attempt's figures a row copies forward, because
  * `job_cleanup` frees the attempt that measured them. */
-enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1 };
+enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1,
+       FIT_CARRY_SIZEWHY = 1u << 2 };
 
 /* The cross-attempt state a row writes when it fires (§1.3), every field a
  * cell: `dfa_disabled`, `collapse_reason`, `size_drop_rung`, the flag bits OR'd
@@ -1312,6 +1316,21 @@ static bool fit_sel1_eligible(const FitSel *s)
            !s->cx->island_route;
 }
 
+/* K177 `decline-dfa-size`: an auto-selected DFA artifact that is still over
+ * an emitted-size cap once the DFA's own rungs (`drop-end-mark`,
+ * `drop-landmark-walk`, `drop-anchored`, `drop-premul`) declined, retried on
+ * the VM. The DFA was a SELECTION, not a request, so its size is a selection
+ * outcome exactly as its state count is (the [SEL-1] rows' class; D158).
+ * Eligible where `sel1-drop` is (auto, no `-fprefilter`, no character-stepped
+ * route, the VM can host the pattern) and only once (`!dfa_disabled`); the
+ * failed attempt's own fit says the DFA was the engine. `--engine=dfa` stays
+ * do-or-die: `fit_sel1_eligible` reads the engine choice. */
+static bool fit_decline_dfa_applies(const FitSel *s)
+{
+    return fit_sel1_eligible(s) && !s->dfa_disabled &&
+           s->cx->job && s->cx->job->fit.chosen == ENGM_DFA;
+}
+
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
  * on the FIRST overflow only, and only where the collapse can help
  * ([DEC-COLLAPSE-WASTE]); otherwise `sel1-drop` takes the same arrival. */
@@ -1419,7 +1438,7 @@ static const FitRung fit_rungs[] = {
        * own comment states why `ESEL_SIZE_CAP_RETRY` sits outside the
        * DFA-overflow range at the C level). */
       .axlist = { { "engine-route", 7, "size-cap-retry", 0, 0, "",
-                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter. Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
+                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177). Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
     /* [LANDWALK] ahead of `drop-anchored`: the walk's own machine ML is the
      * cheaper loss (the composite's per-byte scan comes back, the anchored
      * fast path stays); then A, then the table. */
@@ -1454,7 +1473,22 @@ static const FitRung fit_rungs[] = {
                 "slower per-byte scan dispatch, measured ~1.27x "
                 "on scan-bound subjects "
                 "(docs/dev/opt3_dfa_scan_measurement.md)" } },
-    { .name = "drop-handoff",       .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
+    /* K177 the DFA's LAST size row: the cheaper DFA drops above did not fit
+     * it, so auto declines the DFA and retries on the VM, `sel1-drop`'s
+     * cells (the prefilter would be the same over-size DFA, so none is
+     * built). The VM attempt then meets the VM rows below like any other.
+     * Its ENGINE_WHY is the refused DFA's figures (`FIT_CARRY_SIZEWHY`). */
+    { .name = "decline-dfa-size",   .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
+      .applies = fit_decline_dfa_applies, .act = FIT_DECLINE_DFA, .on = FIT_L_SIZE,
+      .sets = { FIT_DD_SET, FIT_CR_TO_NONE, FIT_SDR_KEEP, 0, FIT_CARRY_SIZEWHY, false, false,
+                FIT_COMP_KEEP },
+      .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
+      .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .note = { "the DFA engine",
+                "the pattern runs on the VM (backtracking) engine instead, "
+                "with no prefilter; --engine=dfa refuses rather than fall "
+                "back (docs/spec/limits.md section 8.4)" } },
+    { .name = "drop-handoff",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_handoff_applies, .act = FIT_DROP_HANDOFF, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true, FIT_COMP_KEEP },
       .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
@@ -1756,6 +1790,7 @@ static const char *fit_act_verb(FitAct a)
     case FIT_DROP_HANDOFF:   return "retry without the VM's required-run handoff rows";
     case FIT_DROP_LANDMARK_WALK: return "retry without the landmark walk's reverse machine";
     case FIT_DROP_ISLANDS:   return "retry without the VM's alternation islands";
+    case FIT_DECLINE_DFA:    return "retry on the VM, the DFA engine declined for its size";
     }
     return "?";
 }
@@ -1918,6 +1953,14 @@ static const struct { FitAct prev, next; } fit_seq_legal[] = {
     { FIT_SEL1_DROP,     FIT_DROP_ISLANDS },
     { FIT_DROP_HANDOFF,  FIT_DROP_ISLANDS },
     { FIT_DROP_PREFILTER, FIT_DROP_ISLANDS },
+    /* K177 the DFA declined after any of its own size rows, then the VM's
+     * own rows on the retry */
+    { FIT_DROP_END_MARK, FIT_DECLINE_DFA },
+    { FIT_DROP_LANDMARK_WALK, FIT_DECLINE_DFA },
+    { FIT_DROP_ANCHORED, FIT_DECLINE_DFA },
+    { FIT_DROP_PREMUL,   FIT_DECLINE_DFA },
+    { FIT_DECLINE_DFA,   FIT_DROP_HANDOFF },
+    { FIT_DECLINE_DFA,   FIT_DROP_ISLANDS },
 };
 #endif
 
@@ -2510,6 +2553,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             (fit_fired >> (fit_rung_of(FIT_DROP_END_MARK) - fit_rungs)) & 1u;
         cx.req_handoff_dropped =
             (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
+        cx.dfa_size_declined =
+            (fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
         cx.size_cap_bytes = size_cap_bytes;
         cx.size_cap_limit = size_cap_limit;
         cx.dfa_was_engine = dfa_was_engine;
@@ -2721,7 +2766,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_DROP_ANCHORED: case FIT_DROP_PREMUL: case FIT_DROP_PREFILTER:
             case FIT_DROP_COMPOUND:
             case FIT_DROP_END_MARK: case FIT_DROP_HANDOFF: case FIT_DROP_LANDMARK_WALK:
-            case FIT_DROP_ISLANDS:
+            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA:
                 break;   /* the retrying rows: their `sets` cell, below */
             }
             /* THE `sets` ROUTINE (§1.3): the one writer of the cross-attempt
@@ -2735,6 +2780,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 size_cap_bytes = cx.size_cap_bytes;
                 size_cap_limit = cx.size_cap_limit;
             }
+            /* K177 the declined DFA's figures, as the reason the retry's
+             * selection gives for the VM (`forces_dfa_overflow` reads it,
+             * `<PREFIX>_ENGINE_WHY`): the size row's counterpart of the
+             * overflow text `FIT_CARRY_OVW` copies. */
+            if (w->carry & FIT_CARRY_SIZEWHY)
+                snprintf(overflow_why, sizeof overflow_why,
+                         "dfa over the emitted-size cap: %llu bytes (limit %llu)",
+                         cx.size_cap_bytes, cx.size_cap_limit);
             /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
              * overflow: `dfa_disabled` false means this attempt still had
              * the DFA in selection, so `fit.chosen` is the role it was

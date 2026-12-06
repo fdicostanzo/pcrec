@@ -1542,7 +1542,10 @@ static unsigned char esel_of(Ctx *cx, const EngineFit *fit)
      * this reports itself the way every other impossible state in this file
      * does — through `pcrec_ctx_fail`, which unwinds to `compile_driver`'s
      * FAIL `setjmp` and returns a diagnostic. */
-    if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled)
+    /* K177: `decline-dfa-size` sets `dfa_disabled` for the DFA's SIZE, after
+     * the DFA's own drop rungs, and stamps `size-cap-retry` like them, so
+     * that pairing loses nothing and is not the premise's subject. */
+    if (cx->size_drop_rung != SDR_NONE && cx->dfa_disabled && !cx->dfa_size_declined)
         pcrec_ctx_fail(cx, fit->why_pos,
                  "internal error: an emitted-size drop-ladder rung and a DFA "
                  "overflow fired on the same compile");

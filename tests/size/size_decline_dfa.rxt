@@ -1,0 +1,24 @@
+# tests/size/size_decline_dfa.rxt — K177: the size-cap ladder's
+# `decline-dfa-size` row (docs/spec/limits.md §8.4 rung 4b).
+#
+# At the shipped caps this pattern's auto-selected DFA artifact is over the
+# 1,000,000 B total emitted-size cap even after the DFA's own rungs dropped
+# the premultiplied table (1,071,146 B), so auto declines the DFA and the VM
+# ships (~24 KB, `RX_ENGINE_SEL "size-cap-retry"`). Before K177's fix the
+# plain compile REFUSED. These cells only pass if the declined compile ships
+# and answers; the stamps, the `--engine=dfa` and `--size-cap=refuse`
+# refusals and the rung sequence are tests/codegen/run_fallback_table.sh's
+# (`seq-decl*`, `att-scdecl`, `note-decl`).
+#
+# Every expectation is libpcre2 10.46's (this Linux box, 2026-12-06, through
+# its C API: pcre2_compile/pcre2_match, no options).
+pattern [ab]*a[ab]{13}c?d?e?f?
+m "aaaaaaaaaaaaaa" 0 14
+m "bbbbbbbbbbbbbabbbbbbbbbbbbbcdef" 0 31
+m "abbbbbbbbbbbbbbcdf" 0 14
+m "xxbbbbbbbbbbbbbaabbabababababcdefg" 2 33
+m "abbbbbbbbbbbbb" 0 14
+n "bbbbbbbbbbbbb"
+n "abbbbbbbbbbbb"
+m "bbbbabbbbbbbbbbbbbbefcd" 0 18
+n ""

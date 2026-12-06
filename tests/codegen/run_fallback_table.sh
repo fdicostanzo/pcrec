@@ -360,6 +360,17 @@ W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
 fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+# [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
+# auto DFA artifact still over the 1,000,000 B total cap after its own rungs
+# (1,071,146 B with the premultiplied table dropped) is declined to the VM
+# (~24 KB); the retry disables the DFA (dd=1). `--engine=dfa` and
+# `--size-cap=refuse` keep the refusal (the caller's demand; the degrading
+# rows' switch). Before the row the plain compile refused after drop-premul.
+W_DECL='[ab]*a[ab]{13}c?d?e?f?'
+fseq seq-decl     trplain ok 'drop-premul@size > decline-dfa-size@size'         "$W_DECL"
+fstate seq-decl 2 'dd=1'
+fseq seq-decldfa  trplain refused 'drop-premul@size > refuse@size'              "$W_DECL" --engine=dfa
+fseq seq-declref  trplain refused 'refuse@size'                                 "$W_DECL" --size-cap=refuse
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung
@@ -458,6 +469,7 @@ frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
 frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
+frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
 frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"
 frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
@@ -649,6 +661,10 @@ $N_PF"                                  '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
 fnotes note-pfc   ""                   '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 fnotes note-sel1  ""                   "$W_SEL1"
 fnotes note-none  ""                   '(a)b'
+# [K177] the DFA's own drop, then the decline: both notes, in rung order.
+N_DECL="$NOTE_HEAD the DFA engine -- the pattern runs on the VM (backtracking) engine instead, with no prefilter; --engine=dfa refuses rather than fall back (docs/spec/limits.md section 8.4)$NOTE_TAIL"
+fnotes note-decl  "$N_PREM
+$N_DECL"                                "$W_DECL"
 # [RUN-POS-SET] K139: `drop-islands`' note, read off the low-cap build (the shipped
 # caps need a 1,000-word set; run_island_tests.sh section 11 reads the same note there).
 N_ISL="$NOTE_HEAD the VM's alternation islands -- each alternation tries its branches through the serial chain again instead of one trie dispatch (docs/spec/tuning.md section 2.20)$NOTE_TAIL"

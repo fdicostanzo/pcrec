@@ -4822,6 +4822,13 @@ struct Ctx {
      * `req-use` rows and the hybrid prefilter's re-entry (`Job.req_handoff_vm`
      * names what they emit). A DFA artifact's handoff is untouched. */
     bool                 req_handoff_dropped;
+    /* K177 did the ladder's `decline-dfa-size` row FIRE on this compile? Then
+     * `dfa_disabled` is the DFA's SIZE, not an overflow: `dfa_overflow_why`
+     * carries the refused figures, and a DFA drop rung may have fired before
+     * it (`esel_of`'s premise check excludes this case). Its prefilter
+     * admission row is `overflow-drop`, whose listing `--emit-ir` never
+     * shows here: it refuses a DFA-chosen pattern before any size exists. */
+    bool                 dfa_size_declined;
 
     /* [OPT-4] ON THE ATTEMPT THAT OVERFLOWED, was the DFA to be the ENGINE?
      * Seeded by `compile_driver` alongside `dfa_disabled` and meaningful only
