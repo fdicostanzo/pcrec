@@ -102,7 +102,11 @@ tests/lookaround/product_prime.rxt|primed_seed_state
 tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
+tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"
 '
+# (K178) product_never.rxt's "table" is the empty engine's stamp: each block
+# can never match and its only accept hangs off an infeasible start-index
+# cell, so the never-match proof (the run-reachable walk) must call it empty.
 # EDGE FOLDS (r174 STRUCTURE-2, lane u2e2b6): `file|pattern` blocks whose
 # EDGE cells all equal their accept cells, so the edge table is NOT emitted
 # (`fold_edge`, emit_dfa.c): the block's artifact carries the twin table and

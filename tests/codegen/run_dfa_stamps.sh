@@ -482,6 +482,12 @@ witness attempt    none               '^abc'
 # so nothing but this row tests it.
 witness empty      none               '\B\b'
 witness empty      none               '^\B\b'
+# K178: a never-match whose only accept sits behind a position view's step on
+# a byte other than its guard's (the `b` after `a$`): the proof walks the
+# views a run reaches, so both routes are empty (the scan over every state
+# read `no` and stamped "unanchored"/"attempt").
+witness empty      none               'a$b'
+witness empty      none               '^a$b'
 # [OPT-K] THE TWO OFFSET-SET FORMS, and a REQUIRED synthetic witness each: the
 # corpus's own patterns are short and mostly reach the form through `\b`, so
 # the unbounded arm has no natural population at all ([CHK-2] piece 3's rule —

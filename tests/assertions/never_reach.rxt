@@ -1,0 +1,172 @@
+# tests/assertions/never_reach.rxt -- K178 (lane k178fix, 2026-12-06): the
+# never-match proof reads only the views a RUN can reach. Each block of the
+# first section can never match, and its only accepting state sits behind a
+# position view's step on a byte other than its guard's (an EOL/END view is
+# entered only at its position: the `b` after `a$` is unreachable), so a
+# proof that scanned every state of the machine read `no` here and the
+# artifact carried a scan loop; since K178 they are `RX_DFA_SCAN "empty"`
+# (tests/codegen/run_dfa_stamps.sh's `empty` witnesses name two of them).
+# The second section is the NEGATIVE CONTROL: near-miss shapes that CAN match
+# (a newline the view's guard admits, an optional byte after it), where a
+# never-match claim would be a WRONG ANSWER (a static nomatch).
+#
+# Generated: python3 tests/lib/p2gen.py tests/assertions/never_reach.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe). Every block carries `# pcre2-only` (python's `\Z` is PCRE2's
+# `\z`, and `$` before a final newline differs too); tests/assertions/
+# verify_pcre2.py re-verifies them.
+
+# THE NEVER-MATCH WITNESSES (K178; default build, dfa engine).
+# `$` then a byte: `$` admits only a final newline or the end.
+# pcre2-only
+pattern a$b
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+
+# The same on the anchored (attempt) route.
+# pcre2-only
+pattern ^a$b
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+
+# `$` first: nothing follows the end.
+# pcre2-only
+pattern $a
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+n "\x0a"
+n "\x0aa"
+
+# `\z` is the very end.
+# pcre2-only
+pattern \Aa\zb
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+
+# `\Z` admits a final newline, never a `b` after it.
+# pcre2-only
+pattern a\Zb
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+n "a\x0ab\x0a"
+
+# Multiline `$`: the byte after it must be a newline.
+# pcre2-only
+pattern (?m)a$b
+features assertions,modifiers
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+n "a\x0ab\x0a"
+n "a\x0a\x0ab"
+
+# `$` then a newline then a byte: the newline is final, nothing follows.
+# pcre2-only
+pattern a$\nb
+features assertions
+n "a\x0ab"
+n "ab"
+n "a\x0a"
+n "a"
+n "xa\x0ab"
+n "a\x0aba\x0a"
+n "ba"
+ns 1 "xa\x0ab"
+ns 2 "a\x0ab"
+ns 1 "ba\x0a"
+
+# NEGATIVE CONTROLS: near misses that DO match (never proved empty).
+# Multiline `$` before a newline the pattern consumes.
+# pcre2-only
+pattern (?m)a$\n?b
+features assertions,modifiers
+m "a\x0ab" 0 3
+n "ab"
+m "xa\x0ab" 1 4
+n "a\x0a"
+ms 1 "xa\x0ab" 1 4
+ns 2 "a\x0ab"
+m "ba\x0ab" 1 4
+
+# `\Z` then an optional final newline.
+# pcre2-only
+pattern a\Z\n?
+features assertions
+m "a" 0 1
+m "a\x0a" 0 2
+n "ab"
+n "a\x0ab"
+ms 1 "ba\x0a" 1 3
+ms 1 "ba" 1 2
+
+# `$` then the final newline.
+# pcre2-only
+pattern a$\n
+features assertions
+m "a\x0a" 0 2
+n "a"
+n "a\x0ab"
+m "ba\x0a" 1 3
+ms 1 "ba\x0a" 1 3
+
+# `$` then the end assertion again.
+# pcre2-only
+pattern a$\z|a\Z
+features assertions
+m "a" 0 1
+m "a\x0a" 0 1
+n "ab"
+ms 1 "ba" 1 2
+

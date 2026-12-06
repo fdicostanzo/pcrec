@@ -252,6 +252,11 @@ static const Case cases[] = {
      * dead and a later column row live: the never-match proof's witness */
     { "z(?=ab)",                                    "zab", CK_PRODUCT },
     { "(?<!ab)c",                                   "abc", CK_PRODUCT },
+    /* K178 the never-match proof's NEGATIVE CONTROL beside its witness
+     * `(?<=ab)(?<!b)c` (tests/lookaround/product_never.rxt): a satisfiable
+     * near miss (after `ab` the last byte is not `a`), whose positives the
+     * walk's live-cell rule must keep (the never-match line) */
+    { "(?<=ab)(?<!a)c",                             "abc", CK_PRODUCT },
     { "(?<=foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=a[ab]{3})x",                             "abx", CK_PRODUCT },
     { "(?:ab(?<=ab)){3}",                           "ab", CK_PRODUCT },
