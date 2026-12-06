@@ -61,7 +61,7 @@ KNOWN LIMITS (noted, not fixed)
   - A bare `name.md §N` citation outside docs/design is left (the file name stays unique); nothing
     resolves bare names at run time (r182 COMPLETENESS-3).
   - Only TRACKED files are scanned: an untracked living file is itself a defect (r182 C-4).
-  - Test-only lever: DESIGN_MOVE_TEST_FAULT=leftover|deadlink|verify|verify-late|plant|io|generator makes
+  - Test-only lever: DESIGN_MOVE_TEST_FAULT=leftover|deadlink|verify|verify-late|plant|io|io-rehearsal|generator makes
     the matching refusal reachable for scripts/tests/design_move.test; never set it otherwise.
 
 EXIT CODES
@@ -683,24 +683,24 @@ def report(plan, res, apply_mode):
                 print("  %s:%s: %s" % (f, ln, what))
 
 
-def decide(res, allow_hand):
+def decide(res):
     if res["stop"]:
         return 3
     if res["leftover"] or res["deadlinks"]:
         return 2
     if res["size"]:
         return 5
-    if res["hand"] and not allow_hand:
+    if res["hand"]:
         return 4
     return 0
 
 
-def do_apply(plan, res):
+def do_apply(plan, res, stage="apply"):
     root = plan.root
     os.makedirs(os.path.join(root, plan.fam_dir), exist_ok=True)
     for e in plan.entries:
         git(root, "mv", "%s/%s" % (DESIGN, e), "%s/%s/%s" % (DESIGN, plan.family, e))
-    if FAULT == "io":
+    if FAULT == "io" and stage == "apply" or FAULT == "io-rehearsal" and stage == "rehearsal":
         raise OSError("injected by DESIGN_MOVE_TEST_FAULT")
     changed = []
     for p, (q, new) in res["texts"].items():
@@ -764,10 +764,13 @@ def rehearse(plan):
         p2 = Plan(os.path.join(tmp, "r"), plan.family, plan.entries, plan.purpose)
         p2.date = plan.date
         res2 = run_plan(p2, True)
-        rc2 = decide(res2, True)
+        rc2 = decide(res2)
         if rc2 in (2, 3, 5):
             return rc2, [("rehearsal", 0, "the plan in the scratch copy was refused (rc %d)" % rc2)]
-        do_apply(p2, res2)
+        try:
+            do_apply(p2, res2, "rehearsal")
+        except (Exception, SystemExit) as ex:
+            return 1, [("rehearsal", 0, "the move failed in the scratch copy: %s" % (ex,))]
         fails = run_generators(p2, res2)
         if fails:
             return 5, fails
@@ -861,7 +864,7 @@ def main():
         sys.exit("design_move: the tree is not clean (commit or park first)")
     res = run_plan(plan, a.apply)
     report(plan, res, a.apply)
-    rc = decide(res, a.allow_hand)
+    rc = decide(res)
     if a.apply:
         unw = [p for p in sorted(res["texts"]) if not writable(root, p)]
         if not writable(root, DESIGN + "/MOVES.tsv"):

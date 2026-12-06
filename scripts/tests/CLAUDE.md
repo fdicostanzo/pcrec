@@ -39,7 +39,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   before landing — a test that cannot fail is not a test.
 
 - **tmpdir.sh.test** — tmpdir.sh root + prune cases.
-- **design_move.test** — design_move, scratch repo (22 checks).
+- **design_move.test** — design_move, scratch repo (101 checks). Refusal drills + `design_move_adequacy.py` (mutation drill, opt-in): NOTES.md.
 - **branchprune.test** — branchprune's 59 checks; see NOTES.md here.
 
 - **wtprune.test** — scripts/wtprune's 52-check self-test against a
@@ -106,15 +106,7 @@ report (`.DELETE_ON_ERROR`) — a red run must not leave a green artifact.
   tree CPU (a one-core busy loop falsely flagged), ignoring log growth (a
   chatty job flagged), and never raising (a quiet job unnoticed); plus the
   negatives (`idle-ok`, a busy child, a busy foreign lock holder, a
-  pre-change bare-none job still pending runs).
-  [runnerfix] added case 24 and THREE more plants: a stale-grammar runner
-  (the old parse_decl planted back) skips a job and the case demands a log
-  line, a status reason and the job left pending (the silent skip planted
-  back reads "not asked yet"); the script replaced on disk makes it re-exec
-  with the same pid and lock and run the job only the new script accepts
-  (the check removed: it never recovers); a live job in running/ blocks the
-  re-exec until it is gone (the guard removed and the check hoisted above
-  recover: it re-execs mid-job).
+  pre-change bare-none job still pending runs). Later additions ([WATCH-IDLE], [runnerfix]): NOTES.md here.
 
 Maintenance: update this file when .test files are added/removed or a
 script's test coverage changes meaningfully.
