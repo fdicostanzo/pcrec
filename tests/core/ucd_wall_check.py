@@ -104,15 +104,12 @@ def read(path):
 
 
 def list_files(root):
-    r = subprocess.run(["git", "-C", root, "ls-files", "-co",
-                        "--exclude-standard"], capture_output=True, text=True)
-    if r.returncode == 0:
-        return [x for x in r.stdout.splitlines() if x]
-    out = []
-    for d, _dirs, fs in os.walk(root):
-        for f in fs:
-            out.append(os.path.relpath(os.path.join(d, f), root))
-    return sorted(out)
+    # the ONE lister (tests/lib/list_files.py): git at a work tree's top, else
+    # a walk with one prune set. Floor 500 = the check's own population floor
+    # below (it keeps its own, with the production-file census).
+    sys.path.insert(0, os.path.join(root, "tests", "lib"))
+    import list_files as lister
+    return lister.list_files(root, 500, r".")
 
 
 def derive_needles(root):

@@ -118,16 +118,13 @@ def functions(code):
 
 
 def src_files():
-    r = subprocess.run(["git", "-C", ROOT, "ls-files", "src"], capture_output=True, text=True)
-    if r.returncode:
-        # [CRASH-MARKERS] exit 1 as the old uncaught CalledProcessError did, but
-        # through a message: a traceback is apport's cue to write a /var/crash report
-        # per run, and a sabotage tree with no .git reached this on every run.
-        sys.stderr.write("start_readers_check: `git ls-files src` failed in %s (rc %d): %s\n"
-                         % (ROOT, r.returncode, r.stderr.strip()))
-        sys.exit(1)
-    out = r.stdout.split()
-    return [f for f in out if f.endswith((".c", ".h"))]
+    """Every .c/.h under src/, from the ONE lister (tests/lib/list_files.py:
+    git when ROOT is a work tree's top, else a walk -- a sabotage plant tree
+    is a `git archive` extract with no .git; gitfree lane, r181 POP-6).
+    Floor 60 = about half the 121 measured sources (2026-12-06)."""
+    sys.path.insert(0, os.path.join(ROOT, "tests", "lib"))
+    import list_files
+    return list_files.list_files(ROOT, 60, r"^src/.*\.[ch]$")
 
 
 DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)((?:[^\n]|\\\n)*)", re.M)
