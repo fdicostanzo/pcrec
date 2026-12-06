@@ -26,6 +26,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 HANDOFF_REACH_FLOOR=4
 
 here="$(cd "$(dirname "$0")" && pwd)"

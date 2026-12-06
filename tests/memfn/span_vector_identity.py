@@ -64,6 +64,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 # The mask: (name, anchored regex). Rows are SELECTED BY NAME (MASK_ROWS) and
 # applied first-match in this order; the number group(s) of a row are replaced

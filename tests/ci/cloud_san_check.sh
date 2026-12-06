@@ -5,6 +5,7 @@
 # the table, listed twice, or not in the manifest is FAIL by name. `--selftest` plants each defect.
 # Text only: no build needed.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 tab=${1:?TABLE}; case $tab in /*) ;; *) tab=$root/$tab ;; esac
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_san_check.XXXXXX"); trap 'rm -rf "$T"' EXIT

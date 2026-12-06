@@ -4,6 +4,7 @@
 # `RC|line` per launch, then exit 2), the ledger is a scratch git repo, boxqueue (row 8) a recording fake. The one real
 # queuewatch call runs against an EMPTY scratch queue. Never touches the live queue, state, ledger or monitor.log.
 set -u
+. "$(dirname "$0")/../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$here/../build"; T=$(mktemp -d "${TMPDIR:-$here/../build}/queuemon.test.XXXXXX") || exit 2
 trap 'rm -rf "$T"' EXIT

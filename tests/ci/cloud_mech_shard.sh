@@ -15,6 +15,7 @@
 # Per-row wall seconds go to units.tsv (MECH_TIMES_OUT, appended as each row finishes; tests/ci/cloud_measure.py reads them), which the next
 # `make cloud-reweight` weights the table by.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 on_disk() { for f in "$root"/tests/mech/sabotages/S*.sh; do b=$(basename "$f" .sh); echo "${b%%_*}"; done | LC_ALL=C sort -u; }
 deal() { # deal "ID ID .." K N -> the ids of shard K of N

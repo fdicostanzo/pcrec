@@ -25,6 +25,7 @@ Exit 0 green; 1 on any disagreement, an empty sweep, a line it cannot read
 or an oracle that does not build with libpcre2 present; 3 only when libpcre2
 itself is absent (PC-3's shape)."""
 import os
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import re
 import subprocess
 import sys

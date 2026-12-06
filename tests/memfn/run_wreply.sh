@@ -33,6 +33,7 @@
 # Takes the box lock (scripts/boxlock) unless its caller holds it.
 # Env: TMPDIR (the work dir's parent), JOBS (the copy's make -j, default 16).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT/tests/lib/timeout_bin.sh"

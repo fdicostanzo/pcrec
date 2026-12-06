@@ -17,6 +17,7 @@
 # returns a run; queuewatch itself runs (a --max-sec 1 launch exits 6 CAP with no event).
 set -u
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+. "$here/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT=$(cd "$here/.." && pwd) BOX="" noci=0
 while [ $# -gt 0 ]; do
     case "$1" in

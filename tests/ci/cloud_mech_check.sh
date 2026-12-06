@@ -7,6 +7,7 @@
 # without `--measured` (every row a 45 s default, 2026-11-15) is FAIL. `--selftest` plants each defect.
 # Text only: no build needed.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 meas=${meas:-}   # the measured file; the selftest points it at a planted one
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 tab=${1:?TABLE}; case $tab in /*) ;; *) tab=$root/$tab ;; esac

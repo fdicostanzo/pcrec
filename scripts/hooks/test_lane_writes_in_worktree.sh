@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Test for lane_writes_in_worktree.sh: sample PreToolUse JSON, block/allow/
 # fail-open. Fixture ROOT and escape file live in a mktemp dir (TMPDIR).
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 H=$(dirname "$0")/lane_writes_in_worktree.sh
 R=$(mktemp -d) || exit 1
 trap 'rm -rf "$R"' EXIT

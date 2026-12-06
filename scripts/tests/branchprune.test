@@ -5,6 +5,7 @@
 # one blocker is lifted, so a gate that keeps everything (or nothing) cannot
 # pass.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 BP=$here/branchprune
 T=$(mktemp -d "${TMPDIR:-/tmp}/branchprune.test.XXXXXX")

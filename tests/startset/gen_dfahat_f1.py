@@ -15,6 +15,7 @@ byte-tier blocks are also python-verified by the harness (verify_rxt.py).
 Re-run only to add a witness; the output is committed and reviewed.
 """
 import os, re, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", ".."))

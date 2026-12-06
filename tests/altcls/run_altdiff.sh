@@ -30,6 +30,7 @@ set -e
 
 # LC_ALL=C for the alphabet extraction below — see run_possdiff.sh's own note
 # (R24 M-F1: a collation-aware sort silently shrinks the subject alphabet).
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

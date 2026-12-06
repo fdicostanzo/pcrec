@@ -6,6 +6,7 @@
 # tests/mech's emitsweep rows plant the two weakenings this file exists to
 # catch (order compare -> multiset; records floor disabled).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 TD=$here/trace_diff.py
 T=$(mktemp -d "${TMPDIR:-/tmp}/trace_diff.test.XXXXXX")

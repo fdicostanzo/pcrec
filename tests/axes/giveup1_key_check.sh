@@ -21,6 +21,7 @@
 #      in vlb2_match.rxt, not for another flag, not with a changed subject.
 # Sabotage S1853 plants a line-number lookup and loses (2).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 RUN="${RUN_AXES:-$ROOT_DIR/tests/axes/run_axes.sh}"   # RUN_AXES: sabotage hook

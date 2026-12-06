@@ -56,6 +56,7 @@ Env: PCREC, CC, TMPDIR, JOBS, SAN, SHARD, HAT, MANIFEST, FLOOR.
 Prints PASS:/FAIL: and the trailers.
 """
 import concurrent.futures as cf, os, random, re, shutil, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", ".."))

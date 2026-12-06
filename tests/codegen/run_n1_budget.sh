@@ -27,6 +27,7 @@
 # spans): the iterator's notempty retry machine. Re-bisected on the I1
 # build: 5,999 trips, 6,000 does not, so the raise below is 8,000.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"

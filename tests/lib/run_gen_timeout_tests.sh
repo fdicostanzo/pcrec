@@ -20,6 +20,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$ROOT_DIR/.." && pwd)"
@@ -529,6 +530,158 @@ if [ -z "$pos_miss" ]; then
     ok "execution census drill: every claimed command position (if elif while until { backtick time exec env/VAR= ! && \$() is caught"
 else
     bad "execution census drill: command positions the scanner misses:$pos_miss"
+fi
+
+# ---- 8. TEMP-ROOT census: every test script's scratch lands under the temp root ----
+# tests/lib/scan_bare_tmp.py: a command-position `mktemp` (or an unrooted python
+# tempfile call) in a file that does not source scripts/tmpdir.sh first lands in /tmp
+# when the script is run directly instead of under make. Allowlist:
+# tests/lib/bare_tmp_allowlist.tsv (reasoned rows; goal empty). Each claimed
+# form is plant-tested one by one (a plant the scanner passes = a blind form);
+# the scanner itself is mutation-tested against these plants (r178 CHECK-4).
+tcensus_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv" 1500 250 2>&1)"; tcensus_rc=$?
+if [ "$tcensus_rc" -eq 0 ]; then
+    ok "temp-root census: every mktemp / python tempfile site in tests/ and scripts/ is rooted under scripts/tmpdir.sh (${tcensus_out##*: }; allowlist rows: $(grep -vc '^#' "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv"))"
+else
+    bad "temp-root census: unrooted temp sites (rc $tcensus_rc):
+$tcensus_out"
+fi
+tplant="$WORKDIR/tplant"; mkdir -p "$tplant/tests/x" "$tplant/scripts"
+: > "$tplant/scripts/tmpdir.sh"    # the target a correct `$(dirname "$0")/../../scripts/tmpdir.sh` resolves to
+tmiss=""; tfalse=""
+tscan() { python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" "${1:-/dev/null}" >/dev/null 2>&1; }
+# shell forms that MUST be caught (file has no rooting line)
+cat > "$tplant/shforms.txt" <<'FORMS'
+d=$(mktemp -d)
+d="$(mktemp -d "${TMPDIR:-/tmp}/x.XXXXXX")"
+d=`mktemp -d`
+f=$(mktemp "${TMPDIR:-/var/tmp}/x.XXXXXX")
+if mktemp -d >/dev/null; then :; fi
+elif mktemp -d >/dev/null; then :; fi
+while mktemp -d >/dev/null; do :; done
+until mktemp -d >/dev/null; do :; done
+if true; then mktemp -d; fi
+for i in 1; do mktemp -d; done
+if false; then :; else mktemp -d; fi
+{ mktemp -d; }
+( mktemp -d )
+time mktemp -d
+exec mktemp -d
+env -i FOO=1 mktemp -d
+FOO=1 BAR=2 mktemp -d
+! mktemp -d
+true && mktemp -d
+true || mktemp -d
+echo x | mktemp -d
+true; mktemp -d
+a=$(mktemp); b=$(mktemp)
+a=$(mktemp -p "$r"); b=$(mktemp)
+d=$(mktemp -d -p "${TMPDIR:-/var/tmp}" x.XXXXXX)
+d=$(mktemp -d -p "$TMPDIR")
+d=$(mktemp -d -p /tmp)
+d=$(mktemp -d -p "${ROOT:-/tmp}")
+d=$(mktemp -d --tmpdir)
+d=$(mktemp -d --tmpdir="${TMPDIR:-/tmp}")
+d=$(mktemp -d "$TMPDIR/x.XXXXXX")
+d=$(mktemp -d); . "$(dirname "$0")/../../scripts/tmpdir.sh"
+. ./lib.sh; d=$(mktemp -d)
+. "$(dirname "$0")/../../tmpdir.sh"; d=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]}")/../../tmpdir.sh"; d=$(mktemp -d)
+echo "a #b"; d=$(mktemp -d)
+d=$(mktemp "$r/x.XXXXXX" -p "$TMPDIR")
+FORMS
+while IFS= read -r form; do
+    printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
+    if tscan; then
+        tmiss="$tmiss [$form]"
+    fi
+done < "$tplant/shforms.txt"
+# shell forms that MUST pass: rooted before (every rooting position), explicit root, comments
+cat > "$tplant/okforms.txt" <<'FORMS'
+. "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+source "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+true; . "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+true && . "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+if true; then . "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d); fi
+for i in 1; do . "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d); done
+d=$(mktemp -d -p "$root")
+d=$(mktemp -d --tmpdir="$root")
+d=$(mktemp -dp "$root")
+d=$(mktemp -d -p "${ROOT:-/var/x}")
+d=$(mktemp -d -p /var/tmp/foo)
+d=$(mktemp -d "$root/x.XXXXXX")
+# d=$(mktemp -d) in a comment
+echo hi  # d=$(mktemp -d) in a trailing comment
+. "$(dirname "${BASH_SOURCE[0]}")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+. "$(dirname "${BASH_SOURCE[0]:-$0}")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+a=(mktemp -d)
+d=$(mktemp -dp /var/tmp/foo)
+d=$(mktemp_helper -d)
+FORMS
+while IFS= read -r form; do
+    printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
+    if ! tscan; then
+        tfalse="$tfalse [$form]"
+    fi
+done < "$tplant/okforms.txt"
+# order: a rooting line AFTER the first site does not root it
+printf 'd=$(mktemp -d)\n. "$(dirname "$0")/../../scripts/tmpdir.sh"\n' > "$tplant/tests/x/run_x.sh"
+tscan && tmiss="$tmiss [rooting after the site]"
+printf '. "$(dirname "$0")/../../scripts/tmpdir.sh"\nd=$(mktemp -d)\n' > "$tplant/tests/x/run_x.sh"
+tscan || tfalse="$tfalse [rooting on its own line before the site]"
+# a rooting line whose target is missing roots nothing, even with no site at all
+printf '. "$(dirname "$0")/../../tmpdir.sh"\n:\n' > "$tplant/tests/x/run_x.sh"
+tscan && tmiss="$tmiss [rooting line sourcing a missing tmpdir.sh, no site]"
+rm -f "$tplant/tests/x/run_x.sh"
+# scope: the scripts/ walk, the .test suffix, an extensionless file by shebang (sh and python)
+printf 'd=$(mktemp -d)\n' > "$tplant/scripts/y.sh"; tscan && tmiss="$tmiss [scripts/*.sh]"; rm -f "$tplant/scripts/y.sh"
+printf 'd=$(mktemp -d)\n' > "$tplant/scripts/y.test"; tscan && tmiss="$tmiss [scripts/*.test]"; rm -f "$tplant/scripts/y.test"
+printf 'd=$(mktemp -d)\n' > "$tplant/tests/x/y.test"; tscan && tmiss="$tmiss [tests/*.test]"; rm -f "$tplant/tests/x/y.test"
+printf '#!/bin/bash\nd=$(mktemp -d)\n' > "$tplant/scripts/noext"; tscan && tmiss="$tmiss [extensionless sh by shebang, scripts/]"; rm -f "$tplant/scripts/noext"
+printf '#!/usr/bin/env bash\nd=$(mktemp -d)\n' > "$tplant/tests/x/noext"; tscan && tmiss="$tmiss [extensionless sh by shebang, tests/]"
+printf '#!/usr/bin/env python3\nimport tempfile\nx = tempfile.mkdtemp()\n' > "$tplant/tests/x/noext"; tscan && tmiss="$tmiss [extensionless python by shebang]"
+printf 'echo run under bash\nd=$(mktemp -d)\n' > "$tplant/tests/x/noext"; tscan || tfalse="$tfalse [extensionless without a shebang is not scanned]"
+rm -f "$tplant/tests/x/noext"
+printf '#!/bin/bash\nd=$(mktemp -d)\n' > "$tplant/tests/x/notes.md"; tscan || tfalse="$tfalse [a .md file is not scanned, shebang or not]"; rm -f "$tplant/tests/x/notes.md"
+printf 'd=$(mktemp -d)\n' > "$tplant/outside.sh"; ln -s ../../outside.sh "$tplant/tests/x/link.sh"; tscan || tfalse="$tfalse [a symlink is not scanned]"; rm -f "$tplant/tests/x/link.sh" "$tplant/outside.sh"
+# python forms that MUST be caught / pass
+for form in 'tempfile.mkdtemp()' 'tempfile.TemporaryDirectory()' 'tempfile.NamedTemporaryFile("w")' 'tempfile.mkstemp()' 'tempfile.TemporaryFile()' 'tempfile.SpooledTemporaryFile()' 'tempfile.mktemp()' 'tempfile.mkdtemp(dir=None)' 'tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))' 'tempfile.mkdtemp(dir=os.getenv("TMPDIR"))' 'tempfile.mkdtemp(dir=tempfile.gettempdir())'; do
+    printf 'import os, tempfile\nx = %s\n' "$form" > "$tplant/tests/x/x.py"
+    if tscan; then
+        tmiss="$tmiss [py $form]"
+    fi
+done
+for form in 'import tempfile as tf\nx = tf.mkdtemp()' 'from tempfile import mkdtemp\nx = mkdtemp()' 'import os, tempfile\n# PCREC_TMPDIR in a comment only\nx = tempfile.mkdtemp()' 'import tempfile\n# import pcrec_tmproot\nx = tempfile.mkdtemp()'; do
+    printf "$form\n" > "$tplant/tests/x/x.py"
+    if tscan; then
+        tmiss="$tmiss [py $form]"
+    fi
+done
+for form in 'import tempfile\nx = tempfile.mkdtemp(dir=base)' 'import tempfile\nx = tempfile.mkdtemp(dir = base)' 'import tempfile\ntempfile.tempdir = "/v"\nx = tempfile.mkdtemp()' 'import os, tempfile\nR = os.environ["PCREC_TMPDIR"]\nx = tempfile.mkdtemp()' 'import os, sys, tempfile; sys.path.insert(0, "../lib"); import pcrec_tmproot\nx = tempfile.mkdtemp()' 'import tempfile\nfrom pcrec_tmproot import ROOT\nx = tempfile.mkdtemp()' 'import tempfile\nprint("tempfile.mkdtemp is banned")'; do
+    printf "$form\n" > "$tplant/tests/x/x.py"
+    if ! tscan; then
+        tfalse="$tfalse [py $form]"
+    fi
+done
+rm -f "$tplant/tests/x/x.py"
+# allowlist + census-size controls: a row with a reason excuses its file; no reason, a stale row,
+# an empty census and an under-floor census are errors (never a silent pass)
+printf 'd=$(mktemp -d)\n' > "$tplant/tests/x/run_x.sh"
+printf 'tests/x/run_x.sh\tsourced library, no $0\n' > "$tplant/allow_ok.tsv"
+printf 'tests/x/run_x.sh\n' > "$tplant/allow_noreason.tsv"
+tscan "$tplant/allow_ok.tsv" || tfalse="$tfalse [allowlist row with a reason excuses its file]"
+tscan "$tplant/allow_noreason.tsv" && tmiss="$tmiss [allowlist row without a reason]"
+printf '. "$(dirname "$0")/../../scripts/tmpdir.sh"\nd=$(mktemp -d)\n' > "$tplant/tests/x/run_x.sh"
+tscan "$tplant/allow_ok.tsv" && tmiss="$tmiss [stale allowlist row (file now clean)]"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$WORKDIR/nonexistent" /dev/null >/dev/null 2>&1 && tmiss="$tmiss [census of a nonexistent root passes]"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$WORKDIR/nonexistent" /dev/null 0 >/dev/null 2>&1 && tmiss="$tmiss [census of a nonexistent root passes with floor 0]"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 99 >/dev/null 2>&1 && tmiss="$tmiss [census under its file floor passes]"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 99 >/dev/null 2>&1 && tmiss="$tmiss [census under its site floor passes]"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 1 >/dev/null 2>&1 || tfalse="$tfalse [census meeting its floors]"
+if [ -z "$tmiss" ] && [ -z "$tfalse" ]; then
+    ok "temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, python tempfile calls incl. dir=None / TMPDIR / aliases) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail"
+else
+    bad "temp-root census drill: missed:$tmiss; false positives:$tfalse"
 fi
 
 echo "== Summary =="

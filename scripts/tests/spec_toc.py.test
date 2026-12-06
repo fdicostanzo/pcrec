@@ -6,6 +6,7 @@
 # this file is the failing-direction control for the script itself. Pure
 # python, no pcrec.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 TOC=$here/spec_toc.py
 T=$(mktemp -d "${TMPDIR:-/tmp}/spec_toc.test.XXXXXX")

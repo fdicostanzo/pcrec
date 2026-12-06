@@ -201,6 +201,7 @@
 #               delivered `make test-axes` always runs it).
 
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C   # K35 — see tests/harness/run.sh's own header for why
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

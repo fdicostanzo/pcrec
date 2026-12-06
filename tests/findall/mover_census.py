@@ -19,6 +19,7 @@
 # usage: python3 -I mover_census.py OLD_PCREC NEW_PCREC TREE [--jobs N]
 # exit 0 when no unexplained difference; 1 otherwise. Prints the tallies.
 import os
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import re
 import subprocess
 import sys
