@@ -39,8 +39,8 @@ RELEVANT; if not, say why in one line.
   (`docs/dev/lanes/<lane>_report.md`) and edit the note in a separate,
   deliberate revision; mark corrections inline with the panel/round tag.
 - `*_d27_extract.md` files (`la_d27_extract.md`, `sr_d27_extract.md`,
-  `utf8_d27_extract.md`) are the D27 blinded author's extracts of a design
-  note: regenerate ONLY by re-cutting from the source; never edit them
+  `utf8_d27_extract.md`, `checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
+  design note: regenerate ONLY by re-cutting from the source; never edit them
   independently of it.
 - `*_impl/` and `*_measurements/` directories are kept separate from the
   design lane's directory on purpose (design-lane numbers come from
