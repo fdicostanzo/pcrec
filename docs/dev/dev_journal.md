@@ -28931,3 +28931,10 @@ Next
 - Found at close: a lane drill orphaned a looping test matcher in /tmp for 3.6 h (killed): test scripts' bare `mktemp -d` falls back to /tmp outside make (~95 files), and watchdog missed the child.
 - Lessons: re-run EVERY gate the design lists for a unit, not those the subject claims (r175); a deletion that admits a route needs dead-branch shapes; population pins (corpus, vm_forced, D3) move by design on every corpus change and one of them lives outside make test ([CORPUS-PIN-REGEN] trigger fired); a bug-class fix ships its scripted census (r176); error/report paths need the same bound as the main path.
 - Next: tmp+orphan lane; [CLOUD-SLOW]; [CORPUS-PIN-REGEN]; then [CHECKERS] U2f, U3 (default-flip prerequisites incl. size policy on a composed family).
+
+## 2026-12-05 evening (session 148, short; closed "now" by the owner)
+- Owner ruling hold-nice-1205 (~20:50): "use nice processes til 1am" -> every lane/queue process niced until 01:00.
+- Lane tmporphan (sonnet) DELIVERED lane/tmporphan 67fd1123c: 203 test files rooted under the temp root (source scripts/tmpdir.sh; python tempfile.tempdir), census tests/lib/scan_bare_tmp.py in test-gentimeout section 8; orphan cause = a nested watchdog killed by the outer's group kill had no trap, so its setsid child (drv) was reparented and ran on; watchdog now traps TERM/INT/HUP, stops the child group, exits 143/130/129 (plants watchdog.test 15/16, red before, green after). Not run: emit_sweep.py.test (lane's 590 s bound).
+- Lane cloudslow (sonnet) DELIVERED lane/cloudslow a8c4e36ae: scripts/cloud_slow + gestalt `cloud-slow` row ([CLOUD-SLOW] moved to plan_completed on the branch); drill scripts/tests/cloud_slow.test 12/12 on a gh shim; manager checked the shard regex against real job names (`test / shard (3/18)`, `shard (13/90)`).
+- Code round r178 (crit-tmpslow, opus coordinator, LIGHT) over both branches launched ~21:30; still running at close.
+- Next: rule r178, land both (make test niced or after 01:00), then [CORPUS-PIN-REGEN].
