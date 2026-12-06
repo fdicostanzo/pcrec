@@ -5176,9 +5176,21 @@ withdrawn_data_arm() {
 # ARM (a) — THE DATA ARM, over the corpus AND the fixtures (the same
 # population §4.3's own MEASURED table used: `git ls-files '*.rxt'
 # '*.rxtin'`).
+# The list comes from the FILESYSTEM, not `git ls-files`: a mech plant tree is a
+# `git archive` extract with no .git, where the git lister printed a "not a git
+# repository" line to the log and scanned NOTHING (a vacuous green; gitfree
+# lane, docs/dev/learnings.md section 3). Identical to the tracked list on a
+# clean tree (491 = 491, gitfree lane); build outputs, worktrees and .git are
+# pruned. The population floor below makes an empty list a FAIL, never a pass.
+DATA_FILES="$(cd "$ROOT_DIR" && find . \( -name .git -o -name worktrees -o -name 'build*' \) -prune -o \( -name '*.rxt' -o -name '*.rxtin' \) -type f -print | sed 's|^\./||' | LC_ALL=C sort)"
+DATA_POP="$(printf '%s\n' "$DATA_FILES" | grep -c .)"
+if [ "$DATA_POP" -lt 1 ]; then
+    fail "withdrawal-absence, data arm: the file list is EMPTY under $ROOT_DIR (population floor): a scan of nothing would read as zero hits"
+fi
 DATA_HITS=0
 DATA_DETAIL=""
 while IFS= read -r relf; do
+    [ -n "$relf" ] || continue
     out="$(withdrawn_data_arm "$ROOT_DIR/$relf")"
     h="$(printf '%s\n' "$out" | tail -1 | awk '{print $2}')"
     DATA_HITS=$((DATA_HITS + h))
@@ -5186,8 +5198,10 @@ while IFS= read -r relf; do
         DATA_DETAIL="$DATA_DETAIL
 $(printf '%s\n' "$out" | sed '$d')"
     fi
-done < <(git -C "$ROOT_DIR" ls-files '*.rxt' '*.rxtin')
-if [ "$DATA_HITS" = "0" ]; then
+done <<<"$DATA_FILES"
+if [ "$DATA_POP" -lt 1 ]; then
+    : # already failed above (empty population)
+elif [ "$DATA_HITS" = "0" ]; then
     pass "withdrawal-absence, data arm: 0 withdrawn-token hits over the corpus and fixtures, aux subtrees excluded structurally"
 else
     fail "withdrawal-absence, data arm: $DATA_HITS hit(s) —$DATA_DETAIL"
