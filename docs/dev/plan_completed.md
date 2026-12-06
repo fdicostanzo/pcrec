@@ -6704,5 +6704,5 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
 - [CLOUD-SLOW] STATE:completed — gestalt flags a cloud shard running past twice its measured time
   filed: 2026-12-05 owner (cloud-slow, RULING): "Cloud slow: yes"; miss shape: step 6's mech shard 58 ran ~3 h silent until the job limit, seen only by a hand tally
   status (2026-12-05): done, lane cloudslow commit 8407520cb: scripts/cloud_slow + gestalt row `cloud-slow`; drill scripts/tests/cloud_slow.test (12 PASS)
-  completed: 2026-12-05 lane cloudslow, 8407520cb: one `cloud-slow: <run> shard N running Xm (measured Ym)` gestalt line; threshold 2x the kind's measured shard time (tests/ci/measured_*.tsv), else the kind's step limit; a drill with a simulated slow shard
+  completed: 2026-12-05 lane cloudslow, 8407520cb: one `cloud-slow: <run> shard N running Xm (measured Ym)` gestalt line; threshold min(2 x the kind's measured shard time (tests/ci/measured_*.tsv), the midpoint of measured and the kind's step limit), with no measured value half the step limit (amended 2026-12-06, r178 ruling 2: plain 2x exceeded mech's limit); a drill with a simulated slow shard
   refs: scripts/gestalt; tests/ci/cloud_kinds.tsv; memory pcrec-watch-idle-box

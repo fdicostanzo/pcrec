@@ -3,23 +3,31 @@
   scripts/cloud_slow            (gestalt calls it under `timeout`; read-only; every gh call has its own timeout)
 Line:  cloud-slow: <run> shard K/N running Xm (measured Ym)      [+ " +M more" when several shards are slow]
        cloud-slow: <run> shard K/N running Xm (limit Lm)          [no measured @wall for the kind]
-Threshold: running > 2x the kind's measured shard time (@wall median_s of the `measured` file named in
-tests/ci/cloud_kinds.tsv); a kind with no measured @wall row uses its per-shard step limit (limit_min) instead.
+Threshold (r178 ruling 2, SLOW-1): min(2 x the kind's measured shard time, the midpoint of measured and the kind's step limit)
+(measured = @wall median_s of the `measured` file named in tests/ci/cloud_kinds.tsv; limit = limit_min); a kind with no
+measured @wall row uses half its step limit. Derived so the line can print BEFORE the limit kills the shard (a threshold at or
+above the limit never prints: 2x measured exceeded mech's 180m limit).
 Kind of a run: branch cloud/OWNER/KIND/NAME; any other branch (ci.yml's main run) is kind `test`.
 gh failing or timing out: the run list failing is SILENT (gestalt's ci row already says `ci: unavailable`); one run's
-jobs failing prints `cloud-slow: <run> jobs unavailable`. Test hooks: CLOUD_SLOW_NOW (epoch), CLOUD_SLOW_ROOT (repo root), CLOUD_SLOW_GH_TO (seconds per gh call, default 10).
+jobs failing prints `cloud-slow: <run> jobs unavailable`. Test hooks: CLOUD_SLOW_NOW (epoch), CLOUD_SLOW_ROOT (repo root), CLOUD_SLOW_GH_TO (seconds per gh call, default 10), CLOUD_SLOW_BUDGET (seconds of gh time in total, default 18: under gestalt's 25 s timeout).
+Runs are filtered to declared kinds BEFORE the newest MAXRUNS are examined.
 """
 import json, os, re, subprocess, sys, time
-from datetime import datetime
+from datetime import datetime, timezone
 
 ROOT = os.environ.get("CLOUD_SLOW_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOW = float(os.environ.get("CLOUD_SLOW_NOW") or time.time())
 MAXRUNS = 6
 GH_TO = float(os.environ.get("CLOUD_SLOW_GH_TO") or 10)
+BUDGET = float(os.environ.get("CLOUD_SLOW_BUDGET") or 18)   # total gh seconds; gestalt's row times this script out at 25
+T0 = time.monotonic()
 
 def gh(*a):
+    left = BUDGET - (time.monotonic() - T0)
+    if left <= 0.5:
+        return None
     try:
-        r = subprocess.run(["gh", *a], capture_output=True, text=True, timeout=GH_TO)
+        r = subprocess.run(["gh", *a], capture_output=True, text=True, timeout=min(GH_TO, left))
         return json.loads(r.stdout) if r.returncode == 0 else None
     except Exception:
         return None
@@ -44,7 +52,10 @@ def measured_wall(path):
     return None
 
 def ts(s):
-    return datetime.strptime(s + "+0000", "%Y-%m-%dT%H:%M:%SZ%z").timestamp()
+    d = datetime.fromisoformat(s)                      # Z and +HH:MM offsets alike (3.11+)
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.timestamp()
 
 def main():
     runs = gh("run", "list", "--status", "in_progress", "--limit", "20",
@@ -53,14 +64,16 @@ def main():
         return
     k = kinds()
     slow, bad = [], []
-    for r in runs[:MAXRUNS]:
+    mine = []
+    for r in runs:                                      # filter to declared kinds BEFORE limiting the count (SLOW-2)
         m = re.match(r"cloud/[^/]+/([^/]+)/", r.get("headBranch") or "")
         kind = m.group(1) if m else "test"
-        if kind not in k:
-            continue
+        if kind in k:
+            mine.append((r, kind))
+    for r, kind in mine[:MAXRUNS]:
         limit, mf = k[kind]
         mw = measured_wall(mf) if mf != "-" else None
-        thresh = 2 * mw if mw else limit
+        thresh = min(2 * mw, (mw + limit) / 2) if mw else limit / 2
         shown = ("measured %dm" % round(mw)) if mw else ("limit %dm" % limit)
         j = gh("run", "view", str(r["databaseId"]), "--json", "jobs")
         if j is None:
@@ -69,7 +82,10 @@ def main():
             sm = re.search(r"shard \((\d+/\d+)\)", job.get("name", ""))
             if not sm or job.get("status") != "in_progress" or not job.get("startedAt"):
                 continue
-            mins = (NOW - ts(job["startedAt"])) / 60
+            try:
+                mins = (NOW - ts(job["startedAt"])) / 60
+            except (ValueError, TypeError):             # unparseable timestamp: an honest line, never a raise (SLOW-3)
+                bad.append(r["databaseId"]); continue
             if mins > thresh:
                 slow.append((mins / thresh, r["databaseId"], sm.group(1), mins, shown))
     if slow:

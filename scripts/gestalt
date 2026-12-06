@@ -42,7 +42,7 @@
 #   git       main tree: branch, +ahead/-behind, modified/untracked counts (names if <= 3), HEAD sha + age;
 #             pcrec-bench as a compact suffix
 #   unread    monitor lines waiting for main, kit and pred (scripts/monread OWNER --peek: the cursor is NOT moved)
-#   cloud-slow  an in-progress cloud shard running past 2x its kind's measured time (else its step limit): `cloud-slow: RUN shard K/N running Xm (measured Ym)`; scripts/cloud_slow; silent otherwise
+#   cloud-slow  an in-progress cloud shard running past min(2x its kind's measured time, the midpoint of measured and its step limit) (no measured time: half the step limit; r178 ruling 2): `cloud-slow: RUN shard K/N running Xm (measured Ym)`; scripts/cloud_slow; silent otherwise
 #   docs      pair-form tracker indexes over their soft cap (`scripts/entry --over-cap`, one line, `timeout 2`); empty = no line
 # --owner puts that owner's unread count first, marked `*`. Never kills, never takes the box lock, writes
 # nothing. Exit 0 always; with --all the last line is `gestalt: DONE rc=0`.
@@ -292,7 +292,7 @@ if [ -n "$ci" ]; then
     case ${1%/} in completed/success|completed/skipped|in_progress*|queued*|waiting*|pending*) ci_bad=0 ;; *) ci_bad=1 ;; esac
 else L_ci="ci: unavailable"; ci_bad=1; fi
 
-# --- cloud-slow ([CLOUD-SLOW]): an in-progress cloud shard past 2x its kind's measured time (else its step limit); scripts/cloud_slow
+# --- cloud-slow ([CLOUD-SLOW]): an in-progress cloud shard past min(2x measured, midpoint of measured and the step limit), else half the step limit (r178 ruling 2); scripts/cloud_slow
 L_cloudslow=$($TO 25 python3 -I "${GESTALT_CLOUD_SLOW:-$here/cloud_slow}" 2>/dev/null | head -1)
 
 # --- unread monitor lines (peek: cursor untouched)
