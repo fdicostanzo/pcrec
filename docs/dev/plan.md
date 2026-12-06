@@ -38,6 +38,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
+  filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
+  status (2026-12-06): map docs/dev/design_dirs/map_2026-12-06.md; lane designmove builds the tool and moves findall_iterator (dry run)
+  next: checkers/ after k177fix and the U2f tests land; then batches B1-B4 per the map; predicates/ is the pred session's (M-15)
+  refs: docs/dev/design_dirs/; [pred-in] M-15
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
   status (2026-12-02): B1+B2 LANDED 8abd4fb73 (minbuild + minfix; review r139: 7.6M primitive cases and a side-by-side Moore build, 0 mismatch; 0 byte moved); cloud test/mech of minfix owed (runner backlog)
@@ -1865,7 +1870,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-23 manager, from review 2026-10-23-r2-iter-code (EMIT-2, EMIT-3)
   status (2026-10-23): filed; nothing built. `_next` retries after an empty match even for greedy patterns where the retry cannot succeed: 11-48% per match; `_next` costs 22 instructions/match over the hand loop and `_next_n(64)` is 11-15% slower on the DFA attempt route (a documented known loss until this row).
   trigger: a measured find-all case where the retry dominates, or the next touch of the iterator step; a pattern fact (can an empty match be followed by a non-empty one at the same start) would elide it. `(a*)` K64 is not behind it.
-  refs: docs/dev/reviews/2026-10-23-r2-iter-code.md; [FINDALL-NEXT]; docs/design/findall_iter_i2.md
+  refs: docs/dev/reviews/2026-10-23-r2-iter-code.md; [FINDALL-NEXT]; docs/design/findall_iterator/findall_iter_i2.md
 - [ITER-REVIEW-PLAN] STATE:not-started — R2 ITER-CODE REVIEW PLAN ITEMS, TAKEN WHEN THEIR SITE IS NEXT TOUCHED
   filed: 2026-10-23 manager, from review 2026-10-23-r2-iter-code
   status (2026-10-23): filed; nothing built. HOUSE-8 emit_bind_checks measures its own emitted guard; HOUSE-9 enc.c forwarders scrape declaration text; SLOT-7 excluded-bytes family has a third member (propose the unified table); CHK-7 residual-call counter exempts the iterator step.
@@ -1875,7 +1880,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   filed: 2026-10-21 Frank (I2 discussion: "search a block for answers, if you find at least one, stop and return them, if you find none, go to the next block. that way the oversearch is bounded")
   status (2026-10-21): filed; nothing built. I2 ships with the batch doubling from 1 (bounds the early-break over-scan with no new mechanism); this row is the general form.
   trigger: [M3] streaming, or a caller asking for bounded latency per call, or I2's timing showing the 1-start costs a measured gain.
-  refs: docs/design/findall_iter_i2.md (rev 2, sem-1); docs/dev/reviews/2026-10-21-r1-findall-i2.md; [FINDALL-NEXT]; [M3]
+  refs: docs/design/findall_iterator/findall_iter_i2.md (rev 2, sem-1); docs/dev/reviews/2026-10-21-r1-findall-i2.md; [FINDALL-NEXT]; [M3]
   Charter: `next_n` fills from matches whose START lies in the current block [p, p+B) (B a parameter, about 1-8 KiB per Frank; a setter on rx_iter like I1's; its default labelled UNMEASURED until timed; batch may start at 64); a block with no match moves on to the next, so the over-search past the caller's last wanted match is at most one block. Needs a caller-supplied start limit on every engine's search ("leftmost match starting before X", scanning past X only to finish a match that started before it): the start table's BOUND slot (start_max / attempt_max) is the existing mechanism to generalize, not a new scan loop. Semantics to state: a match straddling the block end belongs to the block it starts in; "returned < k" no longer means ended (state says).
 - [MEMFN-REGIME] STATE:not-started — A REGIME-GATED WIDE FORM, DESIGNED AGAINST THE WALK, ONCE A LANDING REGIME EXISTS AT THE CALL
   filed: 2026-10-21 manager, at the kit's B4' notice (lane/memfn-b4scope f6fb97780); D169 addendum
@@ -2516,6 +2521,17 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a user report, or the next change touching ill-formed-position semantics under -e utf8
   refs: docs/dev/known_issues.md K74 (and K73, K75 fixed); D132; D133; D37; [FEAT-FAMILIES]; docs/dev/lanes/k73utf_report.md
   First step when picked up: ONE pcre2-reader question (D181) — is PCRE2's answer for `$`, `\B`, `\z`, `\Z`, `(?m)$`, `(?<!.)` at an ill-formed subject end under PCRE2_MATCH_INVALID_UTF a defined rule or a quirk? Defined: fix pcrec to match (likely an abi event). Quirk: follow the standard and file upstream (D26 addendum). Witnesses from k73utf_evidence/ and iterdoc_report.md.
+- [SCRIPT-TESTS-RUN] STATE:not-started — no scripts/tests/*.test runs in make test or the battery; only the lane that wrote one runs it
+  filed: 2026-12-06 manager (review r185 F5)
+  status (2026-12-06): not started; the self-tests of the box queue, queue monitor, wtprune, watchdog and the new doc checks are lane-run claims only
+  next: a census of the self-tests (count, wall time, which take the box lock or need a live queue), then wire the fast ones into make test and the slow ones into the full battery (D177); a test that cannot run unattended says so in its header
+  refs: docs/dev/reviews/2026-12-06-r185-subdirrule.md; scripts/fullsuite_job.sh; D177; memory pcrec-check-design-lessons (K35: populations nobody counts)
+- [SIZE-ISLANDS] STATE:not-started — an over-size DFA becomes a VM with DFA islands, moving chunks to the VM until it fits
+  filed: 2026-12-06 owner (size-decline: "as an interim solution I agree. However, this should also be pursued as a partial vm/dfa hybrid. A vm with dfa islands. Then we convert strategic chunks of the dfa graph into vm until we pass threshold.")
+  status (2026-12-06): not started; the interim (K177: a whole over-size DFA artifact declines to the VM under --engine=auto) is lane k177fix
+  next: architecture note first ([ARCH-STEP]), from APPROACH.md "DFA islands inside the VM engine", D50 (this row is its new trigger), the stream manifesto (islands as admission rows) and [FIT-RUNG-ORDER]; the design question is which chunks move
+  refs: K177; [ENG-ISL] (closed: the VM alternation island); [ISL-PRICE]; [FIT-RUNG-ORDER]; [CHECKERS] 3.7 (product size); decisions D50 D137
+  NOTE (2026-12-06, r183 PRED-1): today `[ab]*a[ab]{13}c?d?e?f?` (size decline) ships a plain VM while `{14}` (state overflow) ships a count-collapsed hybrid; a size-side collapse rung is a first step toward this row
 - [ISL-PRICE] STATE:not-started — the VM island-vs-chain pick row prices by SIZE, not by work
   filed: 2026-11-06 manager (lane altbuild R2)
   status (2026-11-06): not started; witness x(?:[éà]|q2|r3)y forced-VM: after the alternation merge shrinks the chain, the row picks the chain at 2.0x the island's instructions (325.5M vs 161.5M); no corpus/bench cell yet

@@ -321,12 +321,8 @@ KEEP="${KEEP:-0}"
 # rather than skip") -- that sentence is right about a WRONG PIN and wrong
 # about a git-archive scratch tree, which was never a case its author had in
 # view.
-if ! git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    echo "SKIP: $ROOT_DIR is not inside a git working tree at all (no .git found in any parent) -- this gate needs FULL GIT HISTORY to git-archive its two pinned commits (the pre-module reference and the current abi's file pin, both resolved further down) and cannot tell 'no history available here' from 'the pin itself is wrong' without one. Structurally unrunable inside a git-archive-only scratch tree (tests/mech/run_sabotage_matrix.sh's own MECH-2 shape); run it against a real checkout instead." >&2
-    echo "checks passed: 0"
-    echo "checks failed: 0"
-    exit 0
-fi
+. "$ROOT_DIR/tests/lib/skip_without_git.sh"
+skip_without_git "$ROOT_DIR" "its two pinned commits (the pre-module reference and the current abi's file pin, both resolved further down)"
 
 # ===========================================================================
 # [DD-14.FB] THIS GATE IS NOW **TWO COMPARISONS**, NOT ONE, AND THE SPLIT IS

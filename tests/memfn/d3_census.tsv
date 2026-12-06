@@ -4,7 +4,7 @@
 # is red and named (a re-pin must show what it absorbs). Re-pin: `D3FLOOR_REPIN=1 bash tests/memfn/run_d3floor.sh` rewrites
 # this file and prints the member diff plus the d3_floor.tsv numbers; review the diff, then commit both. d3_floor.tsv's
 # census_floor column must equal the row count here (checked).
-# Provenance of this pin: pinregen k178tri: K178 never-match movers (accepted d3 records fall) 2026-12-06
+# Provenance of this pin: pinregen v0.2.0-beta-11855-gb1ead0880 2026-12-06
 # columns (tab-separated): cell, pat_hex
 byte/c-default	282849297c4a297b327d4b
 byte/c-default	282861297c62297b322c347d63
@@ -80,6 +80,7 @@ byte/c-default	5b612d7a5d2b4078283f3a5c47297b307d
 byte/c-default	5b612d7a5d3f5b612d7a5d61283f3d626329
 byte/c-default	5b612d7a5d7b322c357d4078
 byte/c-default	5b612d7a5d7b327d283f3d77767a295b612d7a5d7b327d
+byte/c-default	5b61625d2a615b61625d7b31337d633f643f653f663f
 byte/c-default	5b61625d7b322c7d283f3d612a2961
 byte/c-default	5b78795d283f3a283f3d61707129612e3f295b70715d5b717a5d7a7a
 byte/c-default	5c422861627c6364297b322c337d5c42
@@ -293,6 +294,7 @@ byte/c-vm	5b612d7a5d7b327d283f3d77767a295b612d7a5d7b327d
 byte/c-vm	5b612d7a5d7b347d5c642b
 byte/c-vm	5b612d7ac3a95d2b4078
 byte/c-vm	5b615b2e625d635d642e5d
+byte/c-vm	5b61625d2a615b61625d7b31337d633f643f653f663f
 byte/c-vm	5b61625d2f75736572
 byte/c-vm	5b61625d666f6f7c5b63645d666f6f
 byte/c-vm	5b61625d7b313030307d
@@ -465,6 +467,7 @@ utf8/c-default	5b612d7a5d3f5b612d7a5d61283f3d626329
 utf8/c-default	5b612d7a5d7b322c357d4078
 utf8/c-default	5b612d7a5d7b327d283f3d77767a295b612d7a5d7b327d
 utf8/c-default	5b615b2e625d635d642e5d
+utf8/c-default	5b61625d2a615b61625d7b31337d633f643f653f663f
 utf8/c-default	5b61625d7b322c7d283f3d612a2961
 utf8/c-default	5b78795d283f3a283f3d61707129612e3f295b70715d5b717a5d7a7a
 utf8/c-default	5be282a02de282ac5d2b
@@ -723,6 +726,7 @@ utf8/c-vm	5b612d7a5d7b327d283f3d77767a295b612d7a5d7b327d
 utf8/c-vm	5b612d7a5d7b347d5c642b
 utf8/c-vm	5b612d7ac3a95d2b4078
 utf8/c-vm	5b615b2e625d635d642e5d
+utf8/c-vm	5b61625d2a615b61625d7b31337d633f643f653f663f
 utf8/c-vm	5b61625d2f75736572
 utf8/c-vm	5b61625d666f6f7c5b63645d666f6f
 utf8/c-vm	5b61625d7b313030307d

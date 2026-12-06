@@ -1,4 +1,4 @@
-# S1301 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iter.md §6.7,
+# S1301 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iterator/findall_iter.md §6.7,
 # docs/spec/match_api.md §3.8).
 #
 # Plant: an ENDED iterator is not recognized at entry: the call after the end refuses with PCREC_ERR_ITER, overwriting rc.

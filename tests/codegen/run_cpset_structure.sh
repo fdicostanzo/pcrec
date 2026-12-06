@@ -245,7 +245,14 @@ echo
 echo "== CHECK 1R: the same needles, RED against the pre-stage tree $REFCOMMIT =="
 REFSRC="$WORKDIR/ref"
 mkdir -p "$REFSRC"
-if ! git -C "$ROOT_DIR" rev-parse --verify --quiet "$REFCOMMIT^{commit}" >/dev/null; then
+# [r181 POP-5 / gitfree3] a tree with NO git history (a release tarball's
+# `make test`, a mech plant tree) cannot git-archive the pin: this ONE section
+# SKIPS loudly (the other checks read source text and still run), never the
+# generic [1R] FAIL that cannot tell "no history here" from "the pin is wrong".
+. "$ROOT_DIR/tests/lib/skip_without_git.sh"
+if ! have_git_history "$ROOT_DIR"; then
+    echo "SKIP: [1R] $ROOT_DIR is not inside a git working tree -- the red demonstration needs git history to git-archive $REFCOMMIT; this section did not run (checks 1/2/... did)." >&2
+elif ! git -C "$ROOT_DIR" rev-parse --verify --quiet "$REFCOMMIT^{commit}" >/dev/null; then
     bad "[1R] the pin $REFCOMMIT does not resolve — the failing-direction demonstration cannot run, and it is an acceptance requirement rather than a nicety"
 elif ! git -C "$ROOT_DIR" archive "$REFCOMMIT" src | tar -x -C "$REFSRC" 2>/dev/null; then
     bad "[1R] could not git-archive $REFCOMMIT"

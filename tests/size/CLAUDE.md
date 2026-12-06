@@ -51,7 +51,7 @@ Maintenance: update this file when files are added/removed or the log
 format changes.
 
 - **size_term.rxt** — [ART-SIZE] STEP 2's ANSWER cells (added 2026-08-29).
-  The only `.rxt` in this directory, and it is here because it belongs to the
+  It is here because it belongs to the
   size row rather than to any construct's module. Everything structural about
   the size term — its stamps, its two caps, `cap-rescue` — lives in
   `tests/codegen/run_size_term.sh`; this file holds only what a MATCH would
@@ -61,6 +61,13 @@ format changes.
   for the blocker. `engine vm` on that block is REQUIRED — on the default axis
   the pattern refuses earlier at NFA construction, and the cell would then
   pass for a reason unrelated to what it tests.
+
+- **size_decline_dfa.rxt** — K177 (lane k177fix, 2026-12-06): the answer
+  cells of the size-cap ladder's `decline-dfa-size` row: an auto DFA artifact
+  over the total cap after its own rungs ships on the VM. libpcre2-verified;
+  the stamps and refusals are `tests/codegen/run_fallback_table.sh`'s. A second
+  block (k177fix2, r183 CON-3) pins the declined VM's give-up (`gu frames`) and
+  its libpcre2 agreement where it answers (limits.md §8.4¶4a).
 
 - **tune_dial_fixtures.rxtin** — [OPT-DIAL] design section 6.2a's NEAR-CAP
   FIXTURE FAMILY (added 2026-09-17, lane dialimpl), the r53 precedent

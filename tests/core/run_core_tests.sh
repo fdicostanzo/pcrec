@@ -619,6 +619,26 @@ else
     done <<<"$hlout"
 fi
 
+# [GITFREE2] R-1: the HISTORY-FREE WITNESS for the marked set (sabotage S1656,
+# formerly scored only by the pinned-commit backref identity gate, which cannot
+# run in a plant tree and is retired in a real one). Under --no-captures a
+# BACKREFERENCE-FREE pattern keeps no group: `(a)(b)c` has no SLOT_GROUP in its
+# artifact, while the capture build of the same pattern does (the control: the
+# fact is "no-captures drops", not "SLOT_GROUP never appears"). Needs only the
+# in-tree compiler, no git, no oracle.
+nc="$WORKDIR/nocap"; mkdir -p "$nc"
+if "$HARN" -p rx --no-captures --engine=vm -o "$nc/d.c" --pattern '(a)(b)c' 2>"$nc/d.err" &&
+   "$HARN" -p rx --engine=vm -o "$nc/k.c" --pattern '(a)(b)c' 2>"$nc/k.err" &&
+   grep -qF SLOT_GROUP "$nc/k.c"; then
+    if ! grep -qF SLOT_GROUP "$nc/d.c"; then
+        ok "no-captures witness: a backreference-free pattern's --no-captures artifact keeps no group ((a)(b)c has no SLOT_GROUP; the capture build does)"
+    else
+        bad "no-captures witness: (a)(b)c under --no-captures keeps a group (SLOT_GROUP present) -- the marked set marks a group nothing references"
+    fi
+else
+    bad "no-captures witness: could not compile the control pair: $(head -1 "$nc/d.err") $(head -1 "$nc/k.err")"
+fi
+
 echo
 echo "checks passed: $pass"
 echo "checks failed: $fail"

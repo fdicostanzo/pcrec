@@ -1,4 +1,4 @@
-# S1314 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iter_i2.md §5.4,
+# S1314 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iterator/findall_iter_i2.md §5.4,
 # docs/spec/match_api.md §3.8.1-§3.8.2). Old label: as S1306 for next.
 #
 # Plant: rx_info.next_n is NULL on every artifact.

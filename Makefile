@@ -1125,8 +1125,9 @@ test-atomic: all
 #
 # IT IS NOT DELETED AND MUST NOT BE. It stays a gate for the module's own
 # re-landings (a rebase onto a moved base, a revert-and-reapply), it is the
-# `atomicidentity` arm of the sabotage matrix — where it scores rows the
-# differential cannot — and its archived result is recorded in
+# `atomicidentity` arm of the sabotage matrix, which today only reports
+# SKIPPED (class `retired`; in a plant tree there is no .git either) and
+# scores no row (r181 RETIRED-1) — and its archived result is recorded in
 # docs/testing.md so the landing claim survives without being recomputed.
 #
 #     make test-atomic-identity          # the gate, on demand

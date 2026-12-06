@@ -53,8 +53,7 @@ RELEVANT; if not, say why in one line.
 - A bounded gate over a sorted corpus (`head -n N`) is a fixed fixture, not a
   population; an instrument needs a way to FAIL.
 - A note's abi bump is "the next number at landing", never a literal.
-- `studies/` lane work tied to a note (e.g. `studies/alt_dispatch/`,
-  `studies/pf_know/`, `studies/hyb_reseed_cal/`) is never built by pcrec's make.
+- A NEW note goes in its family subdirectory, not top level (D205; a family of one: `PCREC_FAMILY_OF_ONE`).
 - Every subdirectory has its own CLAUDE.md; follow it.
 
 ## Files and subdirectories (one line each; status in the note's header)
@@ -77,7 +76,7 @@ Memory functions, kit, compound, iterator
 - `inline_c_requirements.md` — [INLINE-C] REQUIREMENTS (no build go; full entry in NOTES.md).
 - `inline_c.md` — [INLINE-C] DESIGN, pattern side: one `A_CALLOUT` node, the trust gate, stages 0-5 (full entry in NOTES.md).
 - `match_split_requirements.md` — [MATCH-SPLIT] requirements; `match_split_pinonly.md` — SUPERSEDED (D163) by `compound.md`.
-- `findall_iter.md` — [FINDALL-NEXT] find-all iterator; `findall_iter/` — probes; `findall_iter_i2.md` (+ r1 panel) — I4 design.
+- `findall_iterator/` — find-all iterator design, probes, I4 (its CLAUDE.md lists them). `MOVES.tsv` — old->new paths.
 - `kit_proof.md` — [KIT-VERIFY] U1 report without an engine; `kit_proof/` — evidence; `cover_cap.md` [COVER-CAP] cap lift.
 - `ctx_span.md` — [DD-11.5] span-context producer, `A_BOL`/`A_EOL` into `A_CTX` (D168); `ctx_span/` — evidence.
 - `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.

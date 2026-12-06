@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	100	0	5560	579	0	550	0	repin pinregen k178tri: K178 never-match movers (accepted d3 records fall) 2026-12-06
-byte/c-vm	264	0	5561	578	0	1511	0	repin pinregen k178tri: K178 never-match movers (accepted d3 records fall) 2026-12-06
-utf8/c-default	144	0	5631	508	0	699	0	repin pinregen k178tri: K178 never-match movers (accepted d3 records fall) 2026-12-06
-utf8/c-vm	339	0	5608	531	0	1634	0	repin pinregen k178tri: K178 never-match movers (accepted d3 records fall) 2026-12-06
+byte/c-default	101	0	5547	579	0	553	0	repin pinregen v0.2.0-beta-11855-gb1ead0880 2026-12-06
+byte/c-vm	265	0	5548	578	0	1503	0	repin pinregen v0.2.0-beta-11855-gb1ead0880 2026-12-06
+utf8/c-default	145	0	5618	508	0	703	0	repin pinregen v0.2.0-beta-11855-gb1ead0880 2026-12-06
+utf8/c-vm	340	0	5595	531	0	1626	0	repin pinregen v0.2.0-beta-11855-gb1ead0880 2026-12-06

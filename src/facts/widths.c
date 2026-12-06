@@ -176,7 +176,7 @@ bool pcrec_empty_masks_admit(unsigned set)
 }
 
 /* [FINDALL-NEXT] I0 REPORTS-EMPTY: can a match's REPORTED span be empty, i.e.
- * is the minimum reported width 0 (docs/design/findall_iter.md §3.3, IT13)?
+ * is the minimum reported width 0 (docs/design/findall_iterator/findall_iter.md §3.3, IT13)?
  * The find-all iterator's NOTEMPTY_ATSTART retry is emitted exactly where it
  * is, so the fact must be sound in the direction that matters: a pattern it
  * calls false must never report an empty span (the census control, §3.3).

@@ -1399,6 +1399,26 @@ score_arm() {
     fi
     any_ran=1
 }
+# [r181 MATRIX-1] THE ONE WAY AN ARM DECLINES TO RUN. `skip_arm NAME CLASS`
+# records the arm, its CLASS and the row cell token `NAME:SKIPPED-CLASS`, so
+# the verdict text and the run trailer are built from what actually skipped
+# (before this, the git-history arms set `any_skip` without naming
+# themselves and the verdict printed an empty "no libpcre2 oracle: " list).
+# A skip never calls score_arm: it is no evidence in either direction.
+# CLASS is one of:
+#   no-oracle       libpcre2 (or its oracle) absent -- the environment
+#   no-git-history  the tree has no .git (a mech plant tree is `git archive
+#                   | tar -x`) and the gate needs history -- the environment
+#   retired         the gate is RETIRED (tests/lib/retired_gate.sh, a
+#                   `RETIRED:` banner, exit 3) -- the TREE; it can never run
+#                   on this subject, so it is never a detection either
+skip_arm() {
+    local name="$1" class="$2"
+    suite_bits+=("$name:SKIPPED-$class")
+    any_skip=1
+    skipped_arms+=("$name")
+    skipped_cells+=("SKIPPED-$class:$name")
+}
 
 # ---- run one sabotage: fresh tree, verify-apply, build, run suites ----
 
@@ -1874,6 +1894,7 @@ run_one() {
         any_ran=0
         any_skip=0      # an assigned suite could not run for want of an ORACLE
         skipped_arms=() # ...and WHICH ones, so the verdict can name them
+        skipped_cells=() # ...and their CLASS (skip_arm), `SKIPPED-<class>:<arm>`
         any_anom=0      # a check binary would not build in the sabotaged tree
         # [srMech 2026-08-25, Frank's ruling on S155] AN ARM THAT COULD NOT
         # PERFORM ITS MEASUREMENT, as distinct from one that measured and saw
@@ -2339,9 +2360,18 @@ run_one() {
                 # tree can reach it.
                 PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_atomic_identity.sh" \
                     > "$work/atomicidentity.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
-                score_arm "$work/atomicidentity.log" "$f" "atomicidentity:${f:-ERR}fail/${p:-?}pass"
+                # [gitfree2 R-1] no .git in the plant tree: the gate prints
+                # `SKIP:` (tests/lib/skip_without_git.sh), scored like
+                # `recidentity`, never the generic FAIL that read as DETECTED.
+                if grep -q '^RETIRED:' "$work/atomicidentity.log"; then
+                    skip_arm atomicidentity retired      # [r181 RETIRED-1] a retired gate is never a detection
+                elif grep -q '^SKIP:' "$work/atomicidentity.log"; then
+                    skip_arm atomicidentity no-git-history
+                else
+                    p="$(grep -m1 '^checks passed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
+                    f="$(grep -m1 '^checks failed:' "$work/atomicidentity.log" | grep -oE '[0-9]+')"
+                    score_arm "$work/atomicidentity.log" "$f" "atomicidentity:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             brefdiff)
                 # [M6.5.2] module `backrefs`' behavioural instrument, and the
@@ -2388,9 +2418,18 @@ run_one() {
                 # DELETION rather than about code that never ran.
                 PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_backref_identity.sh" \
                     > "$work/brefidentity.log" 2>&1
-                p="$(grep -m1 '^checks passed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
-                f="$(grep -m1 '^checks failed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
-                score_arm "$work/brefidentity.log" "$f" "brefidentity:${f:-ERR}fail/${p:-?}pass"
+                # [gitfree2 R-1] no .git in the plant tree: the gate prints
+                # `SKIP:` (tests/lib/skip_without_git.sh), scored like
+                # `recidentity`, never the generic FAIL that read as DETECTED.
+                if grep -q '^RETIRED:' "$work/brefidentity.log"; then
+                    skip_arm brefidentity retired      # [r181 RETIRED-1] a retired gate is never a detection
+                elif grep -q '^SKIP:' "$work/brefidentity.log"; then
+                    skip_arm brefidentity no-git-history
+                else
+                    p="$(grep -m1 '^checks passed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
+                    f="$(grep -m1 '^checks failed:' "$work/brefidentity.log" | grep -oE '[0-9]+')"
+                    score_arm "$work/brefidentity.log" "$f" "brefidentity:${f:-ERR}fail/${p:-?}pass"
+                fi
                 ;;
             recidentity)
                 # [VAR] M6 the seam-rename named-exception bucket
@@ -2415,8 +2454,7 @@ run_one() {
                 PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_recursion_identity.sh" \
                     > "$work/recidentity.log" 2>&1
                 if grep -q '^SKIP:' "$work/recidentity.log"; then
-                    suite_bits+=("recidentity:SKIPPED-no-git-history")
-                    any_skip=1
+                    skip_arm recidentity no-git-history
                 else
                     p="$(grep -m1 '^checks passed:' "$work/recidentity.log" | grep -oE '[0-9]+')"
                     f="$(grep -m1 '^checks failed:' "$work/recidentity.log" | grep -oE '[0-9]+')"
@@ -2624,9 +2662,7 @@ run_one() {
                     bash "$tree/tests/lookaround/run_expansion_diff.sh" \
                     > "$work/laexpand.log" 2>&1
                 if grep -q '^SKIP:' "$work/laexpand.log"; then
-                    suite_bits+=("laexpand:SKIPPED-no-oracle")
-                    any_skip=1
-                    skipped_arms+=("laexpand")
+                    skip_arm laexpand no-oracle
                 else
                     p="$(grep -m1 '^checks passed:' "$work/laexpand.log" | grep -oE '[0-9]+')"
                     f="$(grep -m1 '^checks failed:' "$work/laexpand.log" | grep -oE '[0-9]+')"
@@ -2943,9 +2979,7 @@ run_one() {
                 # is checked before the build is attempted rather than left
                 # to surface as CHECK-BUILD-FAILED/anomaly.
                 if [ "$PCRE2_AVAILABLE" != "1" ]; then
-                    suite_bits+=("pc3:SKIPPED-no-oracle")
-                    any_skip=1
-                    skipped_arms+=("pc3")
+                    skip_arm pc3 no-oracle
                 elif ! "$CC" -O2 -g -Wall -Wextra -std=gnu11 \
                         -I"$tree/lib" -I"$tree/src" $PCRE2_CFLAGS -o "$work/pcre2_check" \
                         "$tree/tests/registry/pcre2_check.c" "$lib" $PCRE2_LIBS \
@@ -2955,9 +2989,7 @@ run_one() {
                 else
                     "$work/pcre2_check" > "$work/pc3.log" 2>&1
                     if grep -q '^SKIP:' "$work/pc3.log"; then
-                        suite_bits+=("pc3:SKIPPED-no-oracle")
-                        any_skip=1
-                        skipped_arms+=("pc3")
+                        skip_arm pc3 no-oracle
                     else
                         p="$(grep -m1 '^checks passed:' "$work/pc3.log" | grep -oE '[0-9]+')"
                         f="$(grep -m1 '^checks failed:' "$work/pc3.log" | grep -oE '[0-9]+')"
@@ -3010,9 +3042,7 @@ run_one() {
                 # same class of gap `pc3` above had. An unavailable oracle is
                 # a SKIP, not a build defect.
                 if [ "$PCRE2_AVAILABLE" != "1" ]; then
-                    suite_bits+=("pc4:SKIPPED-no-oracle")
-                    any_skip=1
-                    skipped_arms+=("pc4")
+                    skip_arm pc4 no-oracle
                 elif ! "$CC" -O1 -g -Wall -Wextra -std=gnu11 \
                         -I"$tree/tests/fuzz" -I"$tree/tests/registry" $PCRE2_CFLAGS \
                         -o "$work/pc4_check" \
@@ -3023,9 +3053,7 @@ run_one() {
                 else
                     "$work/pc4_check" /dev/null "$work" > "$work/pc4.log" 2>&1
                     if grep -q '^SKIP:' "$work/pc4.log"; then
-                        suite_bits+=("pc4:SKIPPED-no-oracle")
-                        any_skip=1
-                        skipped_arms+=("pc4")
+                        skip_arm pc4 no-oracle
                     else
                         f="$(grep -c '^FAIL: pc4: 1:n fold' "$work/pc4.log" || true)"
                         score_arm "$work/pc4.log" "$f" "pc4:${f:-ERR}fail/1n-fold-only"
@@ -3452,8 +3480,7 @@ run_one() {
                 PCREC="$pcrec" TMPDIR="$work" \
                     bash "$tree/tests/revend/run_window_twin.sh" > "$work/revtwin.log" 2>&1
                 if grep -q '^SKIP:' "$work/revtwin.log"; then
-                    suite_bits+=("revtwin:SKIPPED-no-libpcre2")
-                    any_skip=1
+                    skip_arm revtwin no-oracle
                 else
                     p="$(grep -m1 '^checks passed:' "$work/revtwin.log" | grep -oE '[0-9]+')"
                     f="$(grep -m1 '^checks failed:' "$work/revtwin.log" | grep -oE '[0-9]+')"
@@ -3485,7 +3512,7 @@ run_one() {
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
                     bash "$tree/tests/findall/run_findall_tests.sh" > "$work/findall.log" 2>&1
                 if grep -q '^SKIP: findall' "$work/findall.log"; then
-                    any_skip=1
+                    skip_arm findall no-oracle
                 else
                     p="$(grep '^checks passed:' "$work/findall.log" | tail -1 | grep -oE '[0-9]+')"
                     f="$(grep '^checks failed:' "$work/findall.log" | tail -1 | grep -oE '[0-9]+')"
@@ -3859,7 +3886,7 @@ run_one() {
         elif [ "$any_nocompile" -eq 1 ]; then
             verdict="ANOMALY (the plant does not compile: $(IFS=' '; echo "${nocompile_arms[*]}") -- a compile failure is not a catch; make the plant warning-clean)"
         elif [ "$any_ran" -eq 0 ] && [ "$any_skip" -eq 1 ]; then
-            verdict="INCONCLUSIVE -- every assigned suite SKIPPED (no libpcre2 oracle: $(IFS=' '; echo "${skipped_arms[*]}"))"
+            verdict="INCONCLUSIVE -- every assigned suite SKIPPED ($(IFS=' '; echo "${skipped_cells[*]}"))"
         elif [ "$any_ran" -eq 0 ] && [ "$any_anom" -eq 1 ]; then
             verdict="ANOMALY (every assigned check binary failed to build)"
         elif [ "$any_ran" -eq 0 ] && [ "$any_unmeasured" -eq 1 ]; then
@@ -3924,7 +3951,7 @@ run_one() {
         # The suffix NAMES the arms that skipped rather than assuming `pc3`:
         # with one skipped arm it renders exactly as it always did.
         [ "$any_ran" -gt 0 ] && [ "$any_skip" -eq 1 ] && \
-            verdict="$verdict ($(IFS=' '; echo "${skipped_arms[*]}") SKIPPED -- no oracle)"
+            verdict="$verdict ($(IFS=' '; echo "${skipped_cells[*]}"))"
         [ "$any_ran" -gt 0 ] && [ "$any_anom" -eq 1 ] && \
             verdict="$verdict + ANOMALY (a check binary failed to build)"
 
@@ -4058,6 +4085,10 @@ unexpected="$(vcount 'UNEXPECTED')"
 undetected="$(vcount 'UNDETECTED')"
 anomalies="$(vcount 'ANOMALY|APPLY-FAILED|BUILD-FAILED|FATAL')"
 oracle_skipped="$(vcount 'SKIPPED-no-oracle')"
+# [r181 MATRIX-1] the other skip classes, counted from the same verdict text
+# (skip_arm's `SKIPPED-<class>:<arm>` tokens), never folded into oracle_skipped.
+git_skipped="$(vcount 'SKIPPED-no-git-history')"
+retired_skipped="$(vcount 'SKIPPED-retired')"
 # [MECH-REACH] counted BESIDE undetected/anomalies rather than folded into
 # either: an UNREACHED row is neither "the guards saw it" nor "the guards
 # missed it" -- it is "the witness was not there to look", which is a third
@@ -4110,6 +4141,17 @@ if [ "${oracle_skipped:-0}" -gt 0 ]; then
     vrows 'SKIPPED-no-oracle' | cut -f1 | sed 's/^/    - /'
 fi
 
+if [ "${git_skipped:-0}" -gt 0 ]; then
+    echo "*** $git_skipped row(s) ran with a GIT-HISTORY arm SKIPPED (no .git in the plant tree):  ***"
+    echo "*** those gates contributed nothing to the verdict. The row cell names which arm.        ***"
+    vrows 'SKIPPED-no-git-history' | cut -f1 | sed 's/^/    - /'
+fi
+if [ "${retired_skipped:-0}" -gt 0 ]; then
+    echo "*** $retired_skipped row(s) name a RETIRED gate (RETIRED: banner): it can never run on this ***"
+    echo "*** subject, so it contributed nothing; the row's other arms (if any) carry it.        ***"
+    vrows 'SKIPPED-retired' | cut -f1 | sed 's/^/    - /'
+fi
+
 rm -f "$results_file" "$results_file.rows"
 if [ "$KEEP" != "1" ]; then
     [ -n "${rowdir:-}" ] && rm -rf "$rowdir"
@@ -4151,7 +4193,7 @@ if [ "$VALIDATE_ONLY" = "1" ]; then
     echo "== mech FIELD VALIDATION COMPLETE: $total definition(s) valid, 0 rows measured, mode=VALIDATE_ONLY =="
     exit 0
 fi
-echo "== mech run COMPLETE: $total rows (unexpected: ${unexpected:-0}, undetected: ${undetected:-0}, unreached: ${unreached:-0}, anomalies: ${anomalies:-0}, oracle-skipped: ${oracle_skipped:-0}) at $SHA =="
+echo "== mech run COMPLETE: $total rows (unexpected: ${unexpected:-0}, undetected: ${undetected:-0}, unreached: ${unreached:-0}, anomalies: ${anomalies:-0}, oracle-skipped: ${oracle_skipped:-0}, git-skipped: ${git_skipped:-0}, retired-skipped: ${retired_skipped:-0}) at $SHA =="
 
 # A MISMATCHED EXPECTATION FAILS THE RUN. Before this field the script exited
 # 0 with the finding printed, because an UNDETECTED row was a fact to read

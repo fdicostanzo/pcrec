@@ -42,7 +42,7 @@ test-findall` runs `run_findall_tests.sh`; mech arm `findall`.
   planted one-token control.
 - **one_body/** — those three expectations.
 - **cells.tsv** — the cells: lane iterdes's targeted byte set
-  (docs/design/findall_iter/sem/targeted.tsv), the retry shapes the design
+  (docs/design/findall_iterator/findall_iter/sem/targeted.tsv), the retry shapes the design
   names (`\K`, lookaround, anchors, compound splits) over 18 subjects, and
   utf8 groups with ill-formed subjects, plain, `-futf-check` and
   `-fstartpos-guard=align` (`a\x80a` and `\xc3\xa9\x80a` put a stray right
