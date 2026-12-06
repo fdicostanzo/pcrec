@@ -17,3 +17,4 @@ cloud_slow.test 22 passed 0 failed; scripts/gestalt --owner main rc 0 no stderr;
 
 ## STATE AT HANDOFF
 Last R-n applied: none (rulings file empty). Nothing owed.
+OWED: none
