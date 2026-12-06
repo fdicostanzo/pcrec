@@ -65,7 +65,9 @@ format changes.
 - **size_decline_dfa.rxt** — K177 (lane k177fix, 2026-12-06): the answer
   cells of the size-cap ladder's `decline-dfa-size` row: an auto DFA artifact
   over the total cap after its own rungs ships on the VM. libpcre2-verified;
-  the stamps and refusals are `tests/codegen/run_fallback_table.sh`'s.
+  the stamps and refusals are `tests/codegen/run_fallback_table.sh`'s. A second
+  block (k177fix2, r183 CON-3) pins the declined VM's give-up (`gu frames`) and
+  its libpcre2 agreement where it answers (limits.md §8.4¶4a).
 
 - **tune_dial_fixtures.rxtin** — [OPT-DIAL] design section 6.2a's NEAR-CAP
   FIXTURE FAMILY (added 2026-09-17, lane dialimpl), the r53 precedent

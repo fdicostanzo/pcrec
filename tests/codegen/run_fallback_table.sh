@@ -371,6 +371,32 @@ fseq seq-decl     trplain ok 'drop-premul@size > decline-dfa-size@size'         
 fstate seq-decl 2 'dd=1'
 fseq seq-decldfa  trplain refused 'drop-premul@size > refuse@size'              "$W_DECL" --engine=dfa
 fseq seq-declref  trplain refused 'refuse@size'                                 "$W_DECL" --size-cap=refuse
+# [K177, r183 CHK-1] the declined artifact's ENGINE_WHY, read: the refused
+# figure (total bytes, over the 1,000,000 B cap), the cap, and the offset suffix.
+# A row that lost FIT_CARRY_SIZEWHY, or a broken snprintf, reads another text here.
+fwhy() {
+    local id="$1" want="$2" got
+    got="$(stamp ENGINE_WHY "$WORK/$id.c")"
+    if printf '%s
+' "$got" | grep -Eq -- "$want"; then ok "stamp $id: ENGINE_WHY '$got'"
+    else bad "stamp $id: ENGINE_WHY '$got' does not match /$want/"; fi
+}
+fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at pattern offset 0$'
+# [K177, r183 CHK-2 and CON-1] 59 random eight-letter words under trlowsize
+# (VM code cap 31,920 B, total 60,000 B): the DFA is over the total cap after
+# its own rungs, so it is declined; the VM is then over the CODE cap, and
+# drop-handoff then drop-islands cannot fit it either. One witness for the
+# ladder's order decline > handoff > islands, and for the refusal text after a
+# decline: the figure and cap are the VM artifact's own (code bytes against the
+# code cap, limits.md section 8.4 paragraph 4), never the declined DFA's.
+W_DECLBOTH='kemubcrd|lsbqgbcn|nchcrnbs|dhuusbss|mbhbrejn|erdsjrvf|dssugldr|wcsbtgpv|rnykosol|jhzfwyhc|sjqpkxoj|tcdqnfyk|epnbvcyr|szkkwltp|szoccipw|vcbxwjus|vojwmvla|olftdpbg|yjexhmmp|cfomrien|riwnlvmh|ecfehvha|psfijaen|rltskewq|tuvxboyv|zrmmmmdp|umbgcgof|dktbdase|rdltacgt|meuiltlp|ddpoppjc|edxkxipw|fqagqlew|rayqjucw|iqlflyhr|ryqkuhtz|zygzhmxz|hgqplxaa|zipigwtl|ozxllchd|hpgkgptt|apulzucv|dmzwygpf|nzukczxm|omxcxffe|aesozuet|tpvlerre|aazxudqx|enggaigj|qhyskirn|ebxlovsq|nqereqqa|oyftayze|feptxdrb|kvqqrpzy|drbhgiby|dqorayco|ktqtqgwi|oqrzpqhw'
+fseq seq-declboth trlowsize refused 'drop-anchored@size > drop-premul@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size' "$W_DECLBOTH"
+frefmsg() {
+    local id="$1" want="$2"
+    if grep -Eq -- "$want" "$WORK/$id.trace"; then ok "refusal $id: text matches /$want/"
+    else bad "refusal $id: text does not match /$want/: $(grep -m1 'pattern too large' "$WORK/$id.trace" | cut -c1-200)"; fi
+}
+frefmsg seq-declboth 'pattern too large: [0-9]+ bytes of emitted code \(limit 31920\)'
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung

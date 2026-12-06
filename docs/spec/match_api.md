@@ -2088,7 +2088,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
 | `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b) |
 
-- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express:
+- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
   A consumer asking "did this compile fall back?" tests for all five.
@@ -2102,7 +2102,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   refused; the first says there was never a rung.
 - <a id="s6-3-3-p7"></a>[6.3.3¶7] **The two size-cap rungs cannot both fire on one compile** (the prefilter
   rungs need a VM hybrid, the drop rungs a DFA artifact); which contributor a
-  retry dropped is read off the artifact's own stamps.
+  retry dropped is read off the artifact's own stamps (the DFA rungs that fired before a rung 4b decline show only as the compile's notes, not in the artifact).
 - <a id="s6-3-3-p8"></a>[6.3.3¶8] **Under `--engine=vm` or `--engine=dfa` the value is `"forced"` and says
   nothing about a retry**, which is not gated on `auto`: a drop rung changes an
   entry-point FORM inside the engine the caller demanded, which is compatible
