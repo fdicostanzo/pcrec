@@ -658,10 +658,28 @@ else
     lo_bytes="$(k53_bytes "$WORKDIR/k.err")"
     if [ -z "$lo_bytes" ]; then
         bad "§6b 'foobarbazqux' did NOT refuse under a ${K53_CAP_LO}-byte cap, which is below its dropped size (19,184 measured 2026-09-10) — the drop rung has become a way past the cap rather than a way to fit under it"
-    elif [ "$lo_bytes" -ge 23000 ]; then
-        bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes — that is the artifact WITH the optional machine (23,716 measured), so the refusal is reporting a size pcrec would not have shipped; limits.md §8 promises the figure is the smaller artifact's"
     else
-        ok "§6b the rung is bounded: under a ${K53_CAP_LO}-byte cap 'foobarbazqux' still refuses, and quotes $lo_bytes bytes — the DROPPED artifact's size (19,184 measured at a =1 build, +4 for this cap's own stamped width), not the 23,716 it would have emitted with the machine"
+        # K177 (limits.md section 8.4 para 4, rung 4b): the drop rung no longer
+        # ends the ladder for a DFA. Under --engine=auto the DFA that is still
+        # over the cap after rungs 3 and 4 is DECLINED to the VM, and when the VM
+        # artifact is over the cap too, the refusal quotes the VM artifact's own
+        # figure, "as --engine=vm refuses the same pattern (the figures differ
+        # only by the stamped attribution text)". So the quoted figure must be
+        # the VM's -- and never the with-machine DFA's (23,716 measured), the
+        # figure pcrec would not have shipped, which is what this row was
+        # written to refuse.
+        pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY --engine=vm -o "$WORKDIR/kvm.c" \
+            --pattern 'foobarbazqux' > "$WORKDIR/kvm.err" 2>&1
+        vm_bytes="$(k53_bytes "$WORKDIR/kvm.err")"
+        if [ -z "$vm_bytes" ]; then
+            bad "§6b 'foobarbazqux' --engine=vm did NOT refuse under a ${K53_CAP_LO}-byte cap, so rung 4b's refusal has no VM figure to be compared with"
+        elif [ "$lo_bytes" -eq 23716 ]; then
+            bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes — that is the artifact WITH the optional machine (23,716 measured), so the refusal is reporting a size pcrec would not have shipped; limits.md §8.4 promises the smallest artifact's figure"
+        elif [ "$lo_bytes" -lt "$vm_bytes" ] || [ $((lo_bytes - vm_bytes)) -gt 16 ]; then
+            bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes, but --engine=vm refuses it at $vm_bytes: limits.md §8.4¶4 says the refusal after rung 4b quotes the VM artifact's figure (the two differ only by the stamped attribution text, a few bytes)"
+        else
+            ok "§6b the rung is bounded: under a ${K53_CAP_LO}-byte cap 'foobarbazqux' still refuses, and quotes $lo_bytes bytes — the VM artifact's size after rung 4b declined the DFA (limits.md §8.4¶4; --engine=vm quotes $vm_bytes), not the 23,716 the DFA would have emitted with the machine"
+        fi
     fi
 
     # ---- (c) no contributor, no retry ---------------------------------------
