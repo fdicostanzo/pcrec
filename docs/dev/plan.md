@@ -38,6 +38,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 **Rules.** Update the STATE tag and the `status` line in place when a step changes state; expand a milestone into substeps only when work on it begins. Process policy (lanes, boxes, closing a session) lives in decisions.md (D86), the root CLAUDE.md and the pcrec-manager skill, not here.
 
 ## Active
+- [DESIGN-DIRS] STATE:started — docs/design gets family subdirectories; a reference-rewriting move tool, pilot then batches
+  filed: 2026-12-06 owner (design-dirs: "the directory is a bit too flat. We should at least start to put related docs into subdirectories."; design-map: "ok")
+  status (2026-12-06): map docs/dev/design_dirs/map_2026-12-06.md; lane designmove builds the tool and moves findall_iterator (dry run)
+  next: checkers/ after k177fix and the U2f tests land; then batches B1-B4 per the map; predicates/ is the pred session's (M-15)
+  refs: docs/dev/design_dirs/; [pred-in] M-15
 - [DFA-MIN-FAST] STATE:started — DFA minimization is quadratic on large counted repeats; make it n log n
   filed: 2026-11-13 manager (Frank: "It should be microseconds or at least under a second ... running some check nonlinearly"; "Agree" to filing it separately)
   status (2026-12-02): B1+B2 LANDED 8abd4fb73 (minbuild + minfix; review r139: 7.6M primitive cases and a side-by-side Moore build, 0 mismatch; 0 byte moved); cloud test/mech of minfix owed (runner backlog)
