@@ -26,3 +26,5 @@ Parked at /var/tmp/pcrec-pcrec/scratch/pinregenfix/plants/ (README names each): 
 
 ## STATE AT HANDOFF
 Rulings file empty (no R-n applied). Commits on lane/pinregenfix. Not run: full make test (manager queues), d3 plants beyond the --check/no-change and f3 abort.
+
+OWED: none
