@@ -35,3 +35,5 @@ Already caught: `!`, `if ! ...`, `if true && ...`, bare line start.
 
 ## STATE AT HANDOFF
 Last ruling applied: none (rulings file empty at launch, re-read at report time).
+OWED: none
+Validation: make test-gentimeout 22/0, test-code 0 failed, test-codegen 22/22.
