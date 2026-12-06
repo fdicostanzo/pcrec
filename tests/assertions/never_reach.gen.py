@@ -42,6 +42,10 @@ BLOCKS = [
       p='a\\Z\\n?', f=F, po=1, s=['a', 'a\n', 'ab', 'a\nb', (1, 'ba\n'), (1, 'ba')]),
  dict(c='`$` then the final newline.',
       p='a$\\n', f=F, po=1, s=['a\n', 'a', 'a\nb', 'ba\n', (1, 'ba\n')]),
+ dict(c='`\\z` is the only accept, read in the END view (S4402 turns these red).',
+      p='a\\z', f=F, po=1, s=['a', 'ba', 'a\n', 'ab', (1, 'ba')]),
+ dict(c='The end assertion alone.',
+      p='\\z', f=F, po=1, s=['', 'a', 'a\n']),
  dict(c='`$` then the end assertion again.',
       p='a$\\z|a\\Z', f=F, po=1, s=['a', 'a\n', 'ab', (1, 'ba')]),
 ]

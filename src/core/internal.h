@@ -8837,7 +8837,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
                      int root, bool optional);
 
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
- * state accepts; the unanchored pair admits no match. */
+ * run-reachable view accepts; the unanchored pair admits no match. */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d);
 /* [CHECKERS] U2b PR-4's accessor pair (checkers.md §3.2 item 5): view
  * `u` of state `s` accepts (truth), and the distance in bytes its accept

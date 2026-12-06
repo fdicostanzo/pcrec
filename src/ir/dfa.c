@@ -3260,8 +3260,10 @@ static const BuildKind build_kinds[] = {
  * forward (`ab(?=cd)$|abcd`: its one nonzero-distance accept sits behind an
  * EOL view's `c` edge, dead in every run). Reverse, the walk starts in the
  * END view at n, steps FROM each position's view (an EOL view on any byte)
- * and may take the RESOLVE twin at `search_from` before its step; every
- * column seed is a start (any row, any atom). The modes mirror the emitter's
+ * and may take the RESOLVE twin at `search_from` before its step; the
+ * starts are `s0`, `s1g[]` and the LIVE start-index column cells only (K178
+ * `seed_cells_live`: for `dist_accepts`, the never-match fact and
+ * `pcrec_dfa_edge_views` alike). The modes mirror the emitter's
  * three-way view rule (tests/core/product_check.c `view_at`, its control).
  * An over-approximation of the runs only in byte order (any class after any
  * class), never in the view rule. */
@@ -3320,7 +3322,17 @@ static bool dr_reads(const Dfa *d, int v, DrRead *rd)
  * last byte was b" with "the last byte is not b" (`(?<=ab)(?<!b)c`): their
  * seeds start no run. Row 0 stays whole: the one-row `seeded` form and the
  * reseeds read it as `s1u[]` at any context byte. An over-approximation of
- * the runs (every row r' asked, reachable or not), never an under-. */
+ * the runs (every row r' asked, reachable or not), never an under-.
+ *
+ * Why the row-0 clause stays (r184 V1): it is the safe floor, not a measured
+ * need. It makes `before == 0` (the loop below adds nothing) read as "row 0
+ * whole", and covers a reseed reading row 0 at the atom of a match's last
+ * byte. With `before != 0` the loop already marks every atom a byte steps
+ * into row 0 with, and dropping the clause was byte-identical on 462 + 1,080
+ * (r184 plant V1) + 55 (lane k178fix2: 35 lookbehind / \b / ^ / $ shapes,
+ * default and --harness=product --engine=dfa) compiles: a NOTED equivalent
+ * mutant, no witness. An under-approximation here is the dangerous direction
+ * (a live start called dead is a wrong static nomatch), so it is kept. */
 static const uint8_t *seed_cells_live(Ctx *cx, Scope *sc, const Dfa *d,
                                       const PcrecPrime *pt)
 {
