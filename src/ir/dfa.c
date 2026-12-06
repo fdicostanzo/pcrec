@@ -3269,10 +3269,22 @@ enum { DR_BASE, DR_EOLP, DR_ENDP, DR_N };
 static int dr_eolview(const Dfa *d, int s) { return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s; }
 static int dr_endview(const Dfa *d, int s) { return d->st[s].endvar >= 0 ? d->st[s].endvar : dr_eolview(d, s); }
 
+/* What the walk below reports a hit on: a READ of view `v` under atom `u`.
+ * Two rows, one walk (K178): `dist_accepts` asks for a nonzero-distance
+ * accept, the never-match proof for any accept at all. */
+typedef bool DrRead(const Dfa *d, int v, int u);
+
 /* True when view `v` read under atom `u` accepts at a nonzero distance. */
 static bool dr_dist_read(const Dfa *d, int v, int u)
 {
     return d->st[v].up[u].accept && d->st[v].up[u].adist != 0;
+}
+
+/* True when view `v` read under atom `u` has any accept output (the shared
+ * accept helper, minimization's filter's own: internal.h r155 ACCEPT-2). */
+static bool dr_accept_read(const Dfa *d, int v, int u)
+{
+    return pcrec_dview_accepts(&d->st[v].up[u]);
 }
 
 /* Pushes state `s` in mode `m` unless dead or already seen. */
@@ -3283,30 +3295,66 @@ static void dr_push(uint8_t *seen, int *stk, int *top, int s, int m)
     stk[(*top)++] = s * DR_N + m;
 }
 
-/* The reads of view `v`: every atom a byte beside it can carry, plus atom 0
- * (no byte: the subject's edge on the read side), plus [CHECKERS] U2e-2 (d)
- * the EDGE ACCEPT the walk's termination at subject position 0 records (the
- * emitter's edge table is a `dist` cell, `1 + edge`). Reverse only: the
+/* The reads of view `v` by `rd`: every atom a byte beside it can carry, plus
+ * atom 0 (no byte: the subject's edge on the read side), plus [CHECKERS]
+ * U2e-2 (d) the EDGE ACCEPT the walk's termination at subject position 0
+ * records (the emitter's edge table is a `dist` cell, `1 + edge`; an any-
+ * accept read sees it as `up[UPC_PLAIN]`'s edge member). Reverse only: the
  * forward edge column is 0. */
-static bool dr_reads(const Dfa *d, int v)
+static bool dr_reads(const Dfa *d, int v, DrRead *rd)
 {
-    if (dr_dist_read(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
+    if (rd(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
     for (int c = 0; c < d->ncls; c++)
-        if (dr_dist_read(d, v, d->catom[c])) return true;
+        if (rd(d, v, d->catom[c])) return true;
     return false;
 }
 
-/* The walk itself: true when some run-reachable view reads a nonzero
- * distance. With `read` non-NULL (`d->n` bytes, zeroed by the caller) it
- * also marks every REVERSE view the walk reads (`dr_reads`'s population, the
- * edge read's among them) and walks to the end rather than stopping at the
- * first hit: the run-reachable set `pcrec_dfa_edge_views` exports. */
-static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
+/* [K178] The start-index column cells a run can START in: a mask over
+ * `seedcol` (`nprime * natoms` bytes, 1 = selectable), NULL where every cell
+ * is (no column, or no priming table given). A scan reads cell (row, u) when
+ * the priming walk over the bytes before it ended in `row` and the context
+ * byte (that walk's LAST step, src/gen/emit_dfa.c `seed_emit_primed`) has
+ * atom `u`, so a row is selected only together with the atom of a byte that
+ * steps INTO it: (`pt->tr[r', b]`, atom of b) over every row r' and byte b.
+ * The builder fills the whole cross product, whose other cells pair "the
+ * last byte was b" with "the last byte is not b" (`(?<=ab)(?<!b)c`): their
+ * seeds start no run. Row 0 stays whole: the one-row `seeded` form and the
+ * reseeds read it as `s1u[]` at any context byte. An over-approximation of
+ * the runs (every row r' asked, reachable or not), never an under-. */
+static const uint8_t *seed_cells_live(Ctx *cx, Scope *sc, const Dfa *d,
+                                      const PcrecPrime *pt)
+{
+    if (!d->seedcol || !pt) return NULL;
+    DFA_INVARIANT(cx, pt->nrows == d->nprime,
+                  "a start-index column read against another priming table");
+    const size_t na = (size_t)d->natoms;
+    uint8_t *live = pcrec_scope_calloc(sc, (size_t)d->nprime * na, 1);
+    memset(live, 1, na);
+    if (pt->before != 0)
+        for (int r = 0; r < pt->nrows; r++)
+            for (int b = 0; b < 256; b++) {
+                const int to = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[b]];
+                live[(size_t)to * na + (size_t)d->catom[d->clsmap[b]]] = 1;
+            }
+    return live;
+}
+
+/* The walk itself: true when some run-reachable view reads `rd`. Its starts
+ * are the runs' own: `s0`, `s1g[]`, and the start-index column's cells a
+ * priming run can select (`seed_cells_live` over `pt`, the build NFA's
+ * priming table; NULL = every cell). With `read` non-NULL (`d->n` bytes,
+ * zeroed by the caller) it also marks every REVERSE view the walk reads
+ * (`dr_reads`'s population, the edge read's among them) and walks to the
+ * end rather than stopping at the first hit: the run-reachable set
+ * `pcrec_dfa_edge_views` exports. */
+static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                             bool reverse, DrRead *rd, uint8_t *read)
 {
     if (d->n == 0) return false;
     Scope sc = pcrec_scope_open(&cx->arena);
     uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)d->n * DR_N, 1);
     int *stk = pcrec_scope_malloc(&sc, (size_t)d->n * DR_N * sizeof(int));
+    const uint8_t *live = seed_cells_live(cx, &sc, d, pt);
     int top = 0;
     const int nl = d->clsmap['\n'];
     if (reverse) dr_push(seen, stk, &top, d->s0, DR_ENDP);
@@ -3314,6 +3362,7 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
     for (int u = 0; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
     for (int r = 0; r < pcrec_dfa_seed_rows(d); r++)
         for (int u = 0; u < d->natoms; u++) {
+            if (live && !live[(size_t)r * (size_t)d->natoms + (size_t)u]) continue;
             const int sd = pcrec_dfa_seed_of(cx, d, r, u);
             dr_push(seen, stk, &top, sd, DR_BASE);
             if (reverse) dr_push(seen, stk, &top, sd, DR_EOLP);
@@ -3325,7 +3374,7 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
             switch (m) {
             case DR_BASE:
                 for (int c = 0; c < d->ncls; c++) {
-                    hit |= dr_dist_read(d, s, d->catom[c]);
+                    hit |= rd(d, s, d->catom[c]);
                     dr_push(seen, stk, &top, d->st[s].tr[c], DR_BASE);
                 }
                 dr_push(seen, stk, &top, s, DR_EOLP);
@@ -3333,18 +3382,18 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
                 break;
             case DR_EOLP: {
                 const int v = dr_eolview(d, s);
-                hit |= dr_dist_read(d, v, d->catom[nl]);
+                hit |= rd(d, v, d->catom[nl]);
                 dr_push(seen, stk, &top, d->st[v].tr[nl], DR_ENDP);
                 break;
             }
             case DR_ENDP:
-                hit |= dr_dist_read(d, dr_endview(d, s), 0);
+                hit |= rd(d, dr_endview(d, s), 0);
                 break;
             }
             continue;
         }
         const int v = m == DR_ENDP ? dr_endview(d, s) : m == DR_EOLP ? dr_eolview(d, s) : s;
-        hit |= dr_reads(d, v);
+        hit |= dr_reads(d, v, rd);
         if (read) read[v] = 1;
         const int from[2] = { v, pcrec_dfa_twin(d, v) };
         for (int i = 0; i < 2; i++) {
@@ -3360,9 +3409,33 @@ static bool dist_accept_walk(Ctx *cx, const Dfa *d, bool reverse, uint8_t *read)
 
 /* `dist_accepts` as a K174 (1) RUN fact (the walk above, stopping at the
  * first nonzero-distance read). */
-static bool dist_accept_reachable(Ctx *cx, const Dfa *d, bool reverse)
+static bool dist_accept_reachable(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                                  bool reverse)
 {
-    return dist_accept_walk(cx, d, reverse, NULL);
+    return dist_accept_walk(cx, d, pt, reverse, dr_dist_read, NULL);
+}
+
+/* [NEVER-MATCH] K178 the whole-table form: no state of `d` accepts in any
+ * view. Exact only where every state is a run's (it is not: an infeasible
+ * start-index cell's seed, a position view's off-guard byte edge), so it is
+ * the fact's form only where the walk declines (an island machine, whose
+ * character cells no byte walk steps: ir/CLAUDE.md). */
+static bool table_accepts_nowhere(const Dfa *d)
+{
+    for (int s = 0; s < d->n; s++)
+        for (int u = 0; u < d->natoms; u++)
+            if (pcrec_dview_accepts(&d->st[s].up[u])) return false;
+    return true;
+}
+
+/* [NEVER-MATCH] K178 `accepts_nowhere` as a RUN fact: no run-reachable view
+ * of `d` accepts (the walk above with the any-accept read, stopping at the
+ * first). */
+static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                                bool reverse)
+{
+    if (d->island) return table_accepts_nowhere(d);
+    return !dist_accept_walk(cx, d, pt, reverse, dr_accept_read, NULL);
 }
 
 /* [CHECKERS] U2e-2 r175 ANSWERS-2: marks in `read` (`d->n` bytes, zeroed by
@@ -3370,9 +3443,10 @@ static bool dist_accept_reachable(Ctx *cx, const Dfa *d, bool reverse)
  * `dist_accepts` is a fact about, so the emitter's edge table reads the
  * same states the fact does (a state the walk never reads is never read at
  * the edge either). */
-void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, uint8_t *read)
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                          uint8_t *read)
 {
-    (void)dist_accept_walk(cx, d, true, read);
+    (void)dist_accept_walk(cx, d, pt, true, dr_dist_read, read);
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
@@ -3406,7 +3480,7 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->overflowed = false;
     d->prio_seen = 0;
     /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
-    d->facts = (PcrecDfaFacts){ false, false, NULL };
+    d->facts = (PcrecDfaFacts){ .edge_read = NULL };
     d->nprime = 0;
     d->seedcol = NULL;
     /* D164 B3 a machine is TAGGED when an accept reports a mark distance
@@ -3747,8 +3821,14 @@ static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * `primed` is the start-index column's own (`pcrec_dfa_primed`). */
     if (sc.pr) {
         d->facts.resolves = sc.pr->upcoming;
-        d->facts.dist_accepts = dist_accept_reachable(cx, d, reverse);
+        d->facts.dist_accepts = dist_accept_reachable(cx, d, nfa->prime, reverse);
     }
+    /* [NEVER-MATCH] K178 every machine's never-match fact, here where the
+     * starts and `tr` are the construction's own (a later pass may delete a
+     * chain's interior from `tr`, src/opt/scanedge.c, after which a walk
+     * over it would miss states; minimization keeps the fact: it merges
+     * only states of equal accept output). */
+    d->facts.accepts_nowhere = run_accepts_nowhere(cx, d, nfa->prime, reverse);
     /* §3.1's non-combination of the two accept-value kinds, held HERE where
      * both facts are derived, once per machine of either direction (r172
      * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a
@@ -3850,25 +3930,22 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     (void)decline_framed(cx, d, optional, build_call, &a);
 }
 
-/* [NEVER-MATCH] True when no state of `d` accepts in any view: nothing the
- * machine reads can end in a match. A reverse product's EDGE ACCEPT
- * (checkers.md §3.4/§3.8, r153 REV-EDGE) is an accept too: on every
- * machine without the column it is the `accept` truth this test read
- * before. That term is the GENERAL form, reached by no caller today: every
- * caller passes a forward machine (edge column 0), and
- * `pcrec_dfa_pair_matches_nothing` reads its reverse machine's starts only
- * (r154 EDGE-NOWHERE-UNREACHED). The end and eol views are states of `d`
- * too, so their accepts are covered; `d->n == 0` (no live state at all) is
- * the vacuous case. The empty engine's test on the attempt route and the
- * forward half of `pcrec_dfa_pair_matches_nothing` ([PFFIX], pffix_report.md). */
+/* [NEVER-MATCH] True when no view a run of `d` can read accepts: nothing the
+ * machine reads can end in a match. K178: a RUN fact (`facts.accepts_nowhere`,
+ * derived by the build's walk from the live starts), not a scan of every
+ * state, whose table holds states no run enters (an infeasible start-index
+ * cell's seed; a position view's edge on a byte other than its guard's:
+ * `a$b`, `(?<=ab)(?<!b)c`). A reverse product's EDGE ACCEPT (checkers.md
+ * §3.4/§3.8, r153 REV-EDGE) is an accept too; that term is the GENERAL form,
+ * reached by no caller today: every caller passes a forward machine (edge
+ * column 0), and `pcrec_dfa_pair_matches_nothing` reads its reverse
+ * machine's starts only (r154 EDGE-NOWHERE-UNREACHED). `d->n == 0` (no live
+ * state at all) is the vacuous case. The empty engine's test on the attempt
+ * route and the forward half of `pcrec_dfa_pair_matches_nothing` ([PFFIX],
+ * pffix_report.md). */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d)
 {
-    for (int s = 0; s < d->n; s++)
-        for (int u = 0; u < d->natoms; u++)
-            /* The shared accept helper (r155 ACCEPT-2), not the accessor
-             * call: this scan runs on every machine. */
-            if (pcrec_dview_accepts(&d->st[s].up[u])) return false;
-    return true;
+    return d->n == 0 || d->facts.accepts_nowhere;
 }
 
 /* [CHECKERS] u2efix (r164 R-1) a start-index column CELL, no range check:

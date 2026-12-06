@@ -472,7 +472,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * the memo, so the array is never copied into a later attempt. */
     if (reverse && d->facts.resolves) {
         uint8_t *read = pcrec_arena_alloc(&cx->arena, (size_t)(d->n ? d->n : 1));
-        pcrec_dfa_edge_views(cx, d, read);
+        pcrec_dfa_edge_views(cx, d, nfa->prime, read);
         d->facts.edge_read = read;
     }
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
