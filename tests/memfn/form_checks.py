@@ -33,6 +33,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from c17_lex import scan  # noqa: E402

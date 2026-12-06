@@ -26,14 +26,19 @@ SCRIPT=${CLOUD_SLOW_SCRIPT:-$here/cloud_slow}
 { printf '# fixture\nkind\tc\ts\tn\tp\tlimit_min\tneeds\towners\tpop\tmeasured\n'
   printf 'mech\tc\ts\ttable\t30\t180\t-\t*\tp\ttests/ci/m_mech.tsv\n'
   printf 'axes\tc\ts\ttable\t20\t150\t-\t*\tp\ttests/ci/m_axes.tsv\n'
-  printf 'test\tc\ts\ttable\t20\t50\t-\t*\tp\ttests/ci/m_test.tsv\n'; } > "$T/root/tests/ci/cloud_kinds.tsv"
+  printf 'test\tc\ts\ttable\t20\t50\t-\t*\tp\ttests/ci/m_test.tsv\n'
+  printf 'over\tc\ts\ttable\t20\t60\t-\t*\tp\ttests/ci/m_over.tsv\n'
+  printf 'eq\tc\ts\ttable\t20\t40\t-\t*\tp\ttests/ci/m_eq.tsv\n'; } > "$T/root/tests/ci/cloud_kinds.tsv"
 printf '# m\n@wall\t6000\t3\t1\t2\tmeasured\n' > "$T/root/tests/ci/m_mech.tsv"
 printf '# m\n@wall\t1200\t3\t1\t2\tmeasured\n' > "$T/root/tests/ci/m_axes.tsv"
 printf '# m\nunit\t5\n' > "$T/root/tests/ci/m_test.tsv"
+printf '# m\n@wall\t2400\t3\t1\t2\tmeasured\n' > "$T/root/tests/ci/m_eq.tsv"   # measured 40m == limit 40m
+printf '# m\n@wall\t5400\t3\t1\t2\tmeasured\n' > "$T/root/tests/ci/m_over.tsv"   # measured 90m >= limit 60m (r178b WDSLOW-4)
 mkdir "$T/bin"; D=$T/d; mkdir "$D"
 cat > "$T/bin/gh" <<SH
 #!/usr/bin/env bash
 D=$D
+echo "\$*" >> \$D/calls
 [ -f \$D/hang ] && sleep 30
 case "\$1 \$2" in
   "run list") case "\$*" in *--branch*) cat \$D/ci.txt ;; *) [ -f \$D/listfail ] && exit 1; cat \$D/runs.json ;; esac ;;
@@ -69,6 +74,11 @@ setup 112 main 26; o=$(run); want "cloud-slow: 112 shard 7/20 running 26m (limit
 # several slow shards -> ONE line, worst first, "+1 more"
 printf '{"jobs":[{"name":"shard (3/20)","status":"in_progress","startedAt":"%s"},{"name":"shard (4/20)","status":"in_progress","startedAt":"%s"}]}\n' "$(iso 45)" "$(iso 35)" > "$D/jobs.112.json"
 o=$(run); want "cloud-slow: 112 shard 3/20 running 45m (limit 50m) +1 more" "several slow shards -> one line, worst first"
+setup 115 cloud/main/eq/drill 19; o=$(run); silent "measured == limit kind, 19m under half its 40m limit: silent"
+setup 115 cloud/main/eq/drill 21; o=$(run); want "cloud-slow: 115 shard 7/20 running 21m (limit 40m)" "measured == limit kind: the guard is >=, half the step limit rules"
+# WDSLOW-4: measured (90m) at/over the limit (60m): the midpoint (75m) would sit past the limit and never print; half the limit (30m) rules
+setup 114 cloud/main/over/drill 29; o=$(run); silent "measured >= limit kind, 29m under half its 60m limit: silent"
+setup 114 cloud/main/over/drill 31; o=$(run); want "cloud-slow: 114 shard 7/20 running 31m (limit 60m)" "measured >= limit kind: threshold is half the step limit, shown as the limit"
 runs; o=$(run); silent "no run in progress: silent"
 # SLOW-2: unknown-kind runs fill the newest slots; the slow run is 10th and must still be found (filter BEFORE the MAXRUNS slice);
 # and a slow run behind two fresh ones must be found (MAXRUNS is not 1)
@@ -95,6 +105,23 @@ rm "$D/hang"
 runs 501:cloud/o/mech/a 502:cloud/o/mech/b 503:cloud/o/mech/c 504:cloud/o/mech/d; touch "$D/hangview"
 s=$(date +%s.%N); o=$(CLOUD_SLOW_GH_TO=3 CLOUD_SLOW_BUDGET=7 run); e=$(date +%s.%N); rm "$D/hangview"
 [ "$o" = "cloud-slow: 501 jobs unavailable" ] && awk -v a="$s" -v b="$e" 'BEGIN{d=b-a; exit !(d<9.5)}' && ok "total gh time bounded by the budget" || bad "budget: '$o' $(awk -v a="$s" -v b="$e" 'BEGIN{print b-a}')s"
+# WDSLOW-2: each half of the budget alone. GH_TO 3, BUDGET 4.5, hanging views: view 1 takes 3 s, view 2 is CLAMPED to the 1.5 s left
+# (no clamp: 6 s), and view 3 is never started (no early return: a 4th gh call). Calls: list + 2 views.
+runs 501:cloud/o/mech/a 502:cloud/o/mech/b 503:cloud/o/mech/c 504:cloud/o/mech/d; touch "$D/hangview"; : > "$D/calls"
+s=$(date +%s.%N); o=$(CLOUD_SLOW_GH_TO=3 CLOUD_SLOW_BUDGET=4.5 run); e=$(date +%s.%N); rm "$D/hangview"; nc=$(wc -l < "$D/calls")
+[ "$nc" = 3 ] && awk -v a="$s" -v b="$e" 'BEGIN{d=b-a; exit !(d>3.5 && d<5.6)}' && ok "budget: per-call timeout clamped to what is left, no call once it is spent (3 gh calls, ~4.5 s)" || bad "budget halves: $nc calls, '$o' $(awk -v a="$s" -v b="$e" 'BEGIN{print b-a}')s"
+# WDSLOW-2 (early return): GH_TO 2, BUDGET 4.3: views 1 and 2 take 2 s each and leave ~0.2 s, under the 0.5 s floor: view 3 must NOT be
+# started (without the floor it is, with a 0.2 s timeout, and the shim logs a 4th call)
+touch "$D/hangview"; : > "$D/calls"; o=$(CLOUD_SLOW_GH_TO=2 CLOUD_SLOW_BUDGET=4.3 run); rm "$D/hangview"; nc=$(wc -l < "$D/calls")
+[ "$nc" = 3 ] && ok "budget: no gh call is started with under 0.5 s of budget left (3 calls)" || bad "budget floor: $nc calls (want 3), '$o'"
+# WDSLOW-2 (default budget): six hanging runs under the DEFAULT GH_TO 10 / BUDGET 18: ~18 s, under gestalt's 25 s timeout (BUDGET 30: 30 s)
+runs 501:cloud/o/mech/a 502:cloud/o/mech/b 503:cloud/o/mech/c 504:cloud/o/mech/d 505:cloud/o/mech/e 506:cloud/o/mech/f; touch "$D/hangview"
+s=$(date +%s.%N); o=$(run); e=$(date +%s.%N); rm "$D/hangview"
+[ "$o" = "cloud-slow: 501 jobs unavailable" ] && awk -v a="$s" -v b="$e" 'BEGIN{d=b-a; exit !(d>16 && d<22)}' && ok "default budget: many hanging views end in ~18 s, under the gestalt 25 s bound" || bad "default budget: '$o' $(awk -v a="$s" -v b="$e" 'BEGIN{print b-a}')s"
+# WDSLOW-3: 8 declared runs; only the first 6 are examined (MAXRUNS): the 6th is slow and found, the 7th/8th slow ones are silent (no "+1 more")
+runs 601:cloud/o/mech/a 602:cloud/o/mech/b 603:cloud/o/mech/c 604:cloud/o/mech/d 605:cloud/o/mech/e 606:cloud/o/mech/f 607:cloud/o/mech/g 608:cloud/o/mech/h
+for i in 601 602 603 604 605; do jobs1 $i "\"$(iso 10)\""; done; for i in 606 607 608; do jobs1 $i "\"$(iso 170)\""; done
+o=$(run); want "cloud-slow: 606 shard 7/20 running 170m (measured 100m)" "MAXRUNS is 6: the 6th declared run is examined, the 7th and 8th are not"
 # the gestalt row (CLOUD_SLOW_ROOT is exported, the script is the one under test)
 setup 111 cloud/main/mech/drill 170
 g() { PATH="$T/bin:$PATH" GESTALT_CLOUD_SLOW="$SCRIPT" GESTALT_LOADAVG=<(echo "0.1 0.1 0.1 1/1 1") "$TO" 40 bash "$here/gestalt" "$@" 2>&1; }

@@ -17,14 +17,17 @@ that names no root of its own. It names its own root by `-p DIR` /
 `--tmpdir=DIR` (also in a flag cluster, `-dp DIR`) or by a template, when that
 value is a variable (or command substitution) other than TMPDIR, or a literal
 path outside /tmp. A value built from TMPDIR (`$TMPDIR`, `${TMPDIR:-...}`), a
-`${VAR:-/tmp...}` form, a bare `--tmpdir` (which means TMPDIR) or a path under
-/tmp is still a site: its fallback is the hole.
+`${VAR:-/tmp...}` form (nested defaults too, and any `${TMPDIR<op>...}`
+expansion: `${TMPDIR%/}`, `${TMPDIR:=/tmp}`), a bare `--tmpdir` (which means
+TMPDIR) or a path under /tmp is still a site: its fallback is the hole. An
+attached `-pVALUE` is read like `-p VALUE`.
 
 PYTHON.  A SITE is `tempfile.mkdtemp|mkstemp|mktemp|TemporaryDirectory|
 NamedTemporaryFile|TemporaryFile|SpooledTemporaryFile(` (also through
 `import tempfile as X`, and the bare names after `from tempfile import ...`)
-without `dir=`, or with a `dir=` that is None, `os.environ.get("TMPDIR")` /
-`os.getenv("TMPDIR")` with no default, or `tempfile.gettempdir()`. The file is
+without `dir=`, or with a `dir=` whose value mentions TMPDIR, None or
+`gettempdir` (any spelling: `a or os.environ.get("TMPDIR")`, `get("TMPDIR", "/tmp")`,
+`(None)`). The file is
 ROOTED by a code line (not a comment) that imports tests/lib/pcrec_tmproot
 (the one rooting helper: sets tempfile.tempdir AND os.environ["TMPDIR"]), sets
 `tempfile.tempdir =`, or names PCREC_TMPDIR.
@@ -80,8 +83,8 @@ ROOTING_SH = re.compile(r'(?:^|[;&|]\s*|\$\(\s*|\bthen\s+|\bdo\s+)(?:\.|source)\
 DIRNAME_REL = re.compile(r'^"?\$\(dirname\s+"?\$(?:0|\{BASH_SOURCE\[0\](?::-\$0)?\})"?\)((?:/[^"\s;]*)?/tmpdir\.sh)')
 PYNAMES = r'(?:mkdtemp|mkstemp|mktemp|TemporaryDirectory|NamedTemporaryFile|TemporaryFile|SpooledTemporaryFile)'
 PYROOT = re.compile(r'\bimport\s+pcrec_tmproot\b|^\s*from\s+pcrec_tmproot\b|tempfile\.tempdir\s*=|PCREC_TMPDIR')
-BADDIR = re.compile(r'^dir\s*=\s*(?:None\b|os\.(?:environ\.get|getenv)\(\s*["\']TMPDIR["\']\s*\)|'
-                    r'(?:\w+\.)?gettempdir\(\))')
+DIRKW = re.compile(r'\bdir\s*=(?!=)')
+BADDIRVAL = re.compile(r'TMPDIR|\bNone\b|gettempdir')
 
 
 def code(line):
@@ -94,12 +97,35 @@ def code(line):
     return line
 
 
+def dir_value(rest):
+    """The text of a `dir=` argument: from after the `=` to the comma / closing paren that ends it."""
+    depth, out = 0, []
+    for ch in rest:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                break
+        elif ch == "," and depth == 0:
+            break
+        out.append(ch)
+    return "".join(out)
+
+
 def tmp_value(v):
-    """True when the root value v (a -p argument or a template) is built from TMPDIR or /tmp."""
+    """True when the root value v (a -p argument or a template) is built from TMPDIR or /tmp:
+    `$TMPDIR`, any `${TMPDIR<op>...}` expansion, a `${VAR<op>DEFAULT}` whose DEFAULT is (recursively),
+    or a literal path under /tmp."""
     v = v.strip('"\'')
-    m = re.match(r'\$\{(\w+)(?::?-([^}]*))?\}', v)
+    m = re.match(r'\$\{(\w+)', v)
     if m:
-        return m.group(1) == "TMPDIR" or (m.group(2) or "").startswith("/tmp")
+        if m.group(1) == "TMPDIR":
+            return True
+        d = re.match(r'\$\{\w+:?[-=+?](.*)', v)
+        if not d:
+            return False
+        return tmp_value(d.group(1))    # only the default's start is read, so text after its closing brace is harmless
     if v.startswith("$"):
         return re.match(r'\$TMPDIR\b', v) is not None
     return v.startswith("/tmp")
@@ -118,6 +144,8 @@ def sh_sites(text):
                     pval, own = w[len("--tmpdir="):], True
                 elif w == "--tmpdir":
                     pval, own = "$TMPDIR", True    # bare --tmpdir means TMPDIR
+                elif re.match(r'-[A-Za-z]*p.+$', w):    # attached value: -p"$r", -dp/var/tmp/x
+                    pval, own = re.match(r'-[A-Za-z]*?p(.+)$', w).group(1), True
                 elif re.match(r'-[A-Za-z]*p$', w) and i + 1 < len(words):
                     pval, own, i = words[i + 1], True, i + 1
                 i += 1
@@ -171,8 +199,8 @@ def hits_py(text):
         c = code(line)
         for m in site.finditer(c):
             rest = c[m.end():]
-            d = re.search(r'\bdir\s*=', rest)
-            if d and not BADDIR.match(rest[d.start():]):
+            d = DIRKW.search(rest)
+            if d and not BADDIRVAL.search(dir_value(rest[d.end():])):
                 continue
             out.append((no, m.group(0)))
     return out

@@ -346,7 +346,10 @@ os.execv(sys.argv[1], sys.argv[1:])' "$WD" -l direct -L "$lg" -s 100 -k 1 -- "${
     kill -"$sig" "$wdpid" 2>/dev/null
     for i in $(seq 1 100); do [ -d "/proc/$wdpid" ] || break; sleep 0.1; done   # bound: 10 s
     if [ -d "/proc/$wdpid" ]; then
-        "$SELF_DIR/../safekill" "$wdpid" >/dev/null 2>&1
+        # the watchdog is a job in THIS shell's process group: safekill (group + tree) would kill the test
+        # itself (r178b WDSLOW-1); kill that one pid, then the marker child by its own pid
+        kill -KILL "$wdpid" 2>/dev/null
+        for sp in $(find_marker); do "$SELF_DIR/../safekill" "$sp" >/dev/null 2>&1; done
         fail "case16 $sig/$kind: the watchdog was still alive 10 s after SIG$sig"
     fi
     wait "$wdpid" 2>/dev/null; rc=$?

@@ -589,6 +589,18 @@ d=$(mktemp -d); . "$(dirname "$0")/../../scripts/tmpdir.sh"
 . "$(dirname "${BASH_SOURCE[0]}")/../../tmpdir.sh"; d=$(mktemp -d)
 echo "a #b"; d=$(mktemp -d)
 d=$(mktemp "$r/x.XXXXXX" -p "$TMPDIR")
+d=$(mktemp -d >"$f"; cp -p "$r" y)
+d=$(mktemp "${TMPDIR:-/tmp}/x.XXXXXX" 2> "$e")
+d=$(mktemp -d -p "${TMPDIR%/}")
+d=$(mktemp -d "${TMPDIR%/}/x.XXXXXX")
+d=$(mktemp -d -p "${TMPDIR:=/tmp}")
+d=$(mktemp -d "${TMPDIR:=/tmp}/x.XXXXXX")
+d=$(mktemp -d -p "${R:-${TMPDIR:-/tmp}}")
+d=$(mktemp -d "${R:-${TMPDIR:-/tmp}}/x.XXXXXX")
+d=$(mktemp -d -p "${R:-${S:-/tmp/y}}")
+d=$(mktemp -d -p"$TMPDIR")
+d=$(mktemp -dp/tmp/x)
+d=$(mktemp -d -p "${R:=${TMPDIR:-/tmp}}")
 FORMS
 while IFS= read -r form; do
     printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
@@ -617,6 +629,11 @@ echo hi  # d=$(mktemp -d) in a trailing comment
 a=(mktemp -d)
 d=$(mktemp -dp /var/tmp/foo)
 d=$(mktemp_helper -d)
+d=$(mktemp -d -p"$root")
+d=$(mktemp -d -p/var/tmp/x)
+d=$(mktemp -dp"${ROOT:-/var/x}")
+d=$(mktemp -d -p "${R:-${S:-/var/x}}")
+d=$(mktemp -d -p "${R%/}")
 FORMS
 while IFS= read -r form; do
     printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
@@ -645,7 +662,7 @@ rm -f "$tplant/tests/x/noext"
 printf '#!/bin/bash\nd=$(mktemp -d)\n' > "$tplant/tests/x/notes.md"; tscan || tfalse="$tfalse [a .md file is not scanned, shebang or not]"; rm -f "$tplant/tests/x/notes.md"
 printf 'd=$(mktemp -d)\n' > "$tplant/outside.sh"; ln -s ../../outside.sh "$tplant/tests/x/link.sh"; tscan || tfalse="$tfalse [a symlink is not scanned]"; rm -f "$tplant/tests/x/link.sh" "$tplant/outside.sh"
 # python forms that MUST be caught / pass
-for form in 'tempfile.mkdtemp()' 'tempfile.TemporaryDirectory()' 'tempfile.NamedTemporaryFile("w")' 'tempfile.mkstemp()' 'tempfile.TemporaryFile()' 'tempfile.SpooledTemporaryFile()' 'tempfile.mktemp()' 'tempfile.mkdtemp(dir=None)' 'tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))' 'tempfile.mkdtemp(dir=os.getenv("TMPDIR"))' 'tempfile.mkdtemp(dir=tempfile.gettempdir())'; do
+for form in 'tempfile.mkdtemp()' 'tempfile.TemporaryDirectory()' 'tempfile.NamedTemporaryFile("w")' 'tempfile.mkstemp()' 'tempfile.TemporaryFile()' 'tempfile.SpooledTemporaryFile()' 'tempfile.mktemp()' 'tempfile.mkdtemp(dir=None)' 'tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))' 'tempfile.mkdtemp(dir=os.getenv("TMPDIR"))' 'tempfile.mkdtemp(dir=tempfile.gettempdir())' 'tempfile.mkdtemp(dir=a or os.environ.get("TMPDIR"))' 'tempfile.mkdtemp(dir=os.environ.get("TMPDIR", "/tmp"))' 'tempfile.mkdtemp(dir=os.environ.get("TMPDIR", None))' 'tempfile.mkdtemp(dir=(None))' 'tempfile.mkdtemp(dir=os.environ["TMPDIR"])' 'tempfile.mkdtemp(prefix="x", dir=a if a else None)' 'tempfile.mkdtemp(dir=os.getenv("TMPDIR", tempfile.gettempdir()))' 'tempfile.mkdtemp(dir=os.path.join(base, os.environ["TMPDIR"]))'; do
     printf 'import os, tempfile\nx = %s\n' "$form" > "$tplant/tests/x/x.py"
     if tscan; then
         tmiss="$tmiss [py $form]"
@@ -657,7 +674,7 @@ for form in 'import tempfile as tf\nx = tf.mkdtemp()' 'from tempfile import mkdt
         tmiss="$tmiss [py $form]"
     fi
 done
-for form in 'import tempfile\nx = tempfile.mkdtemp(dir=base)' 'import tempfile\nx = tempfile.mkdtemp(dir = base)' 'import tempfile\ntempfile.tempdir = "/v"\nx = tempfile.mkdtemp()' 'import os, tempfile\nR = os.environ["PCREC_TMPDIR"]\nx = tempfile.mkdtemp()' 'import os, sys, tempfile; sys.path.insert(0, "../lib"); import pcrec_tmproot\nx = tempfile.mkdtemp()' 'import tempfile\nfrom pcrec_tmproot import ROOT\nx = tempfile.mkdtemp()' 'import tempfile\nprint("tempfile.mkdtemp is banned")'; do
+for form in 'import tempfile\nx = tempfile.mkdtemp(dir=base)' 'import tempfile\nx = tempfile.mkdtemp(dir = base)' 'import tempfile\nx = tempfile.mkdtemp(dir=base, prefix=None)' 'import tempfile\nx = tempfile.mkdtemp(dir=base) or None' 'import tempfile\nx = tempfile.mkdtemp(dir=os.path.join(base, "x"))' 'import tempfile\ntempfile.tempdir = "/v"\nx = tempfile.mkdtemp()' 'import os, tempfile\nR = os.environ["PCREC_TMPDIR"]\nx = tempfile.mkdtemp()' 'import os, sys, tempfile; sys.path.insert(0, "../lib"); import pcrec_tmproot\nx = tempfile.mkdtemp()' 'import tempfile\nfrom pcrec_tmproot import ROOT\nx = tempfile.mkdtemp()' 'import tempfile\nprint("tempfile.mkdtemp is banned")'; do
     printf "$form\n" > "$tplant/tests/x/x.py"
     if ! tscan; then
         tfalse="$tfalse [py $form]"
@@ -679,10 +696,22 @@ python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 99 >/dev/n
 python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 99 >/dev/null 2>&1 && tmiss="$tmiss [census under its site floor passes]"
 python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null 1 1 >/dev/null 2>&1 || tfalse="$tfalse [census meeting its floors]"
 if [ -z "$tmiss" ] && [ -z "$tfalse" ]; then
-    ok "temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, python tempfile calls incl. dir=None / TMPDIR / aliases) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail"
+    ok "temp-root census drill: every claimed bare form (mktemp at each command position, TMPDIR-built -p / template roots, rooting after the site, wrong-depth rooting, scripts/ + .test + shebang scope, python tempfile calls incl. every dir= spelling that mentions None / TMPDIR / gettempdir, aliases; nested TMPDIR-expansion defaults; attached -pVALUE) is caught; rooted/-p/dir=/allowlist forms pass; empty, under-floor and stale censuses fail"
 else
     bad "temp-root census drill: missed:$tmiss; false positives:$tfalse"
 fi
+
+# pcrec_tmproot is a FLOOR (r178b SCAN-1): a caller TMPDIR already under the root is kept; unset, outside (/tmp, a
+# `..` escape) is replaced by the root
+hroot="$WORKDIR/hroot"; mkdir -p "$hroot/sub" "$WORKDIR/outside"; hmiss=""
+hprobe() { env "$@" PCREC_TMPDIR="$hroot" python3 -I -c 'import sys; sys.path.insert(0, sys.argv[1]); import pcrec_tmproot, os, tempfile; print(os.environ["TMPDIR"] + "|" + tempfile.gettempdir())' "$ROOT_DIR/tests/lib" 2>/dev/null; }
+[ "$(hprobe TMPDIR="$hroot/sub")" = "$hroot/sub|$hroot/sub" ] || hmiss="$hmiss [caller TMPDIR under the root not kept]"
+[ "$(hprobe TMPDIR="$hroot")" = "$hroot|$hroot" ] || hmiss="$hmiss [caller TMPDIR equal to the root]"
+[ "$(hprobe TMPDIR=/tmp)" = "$hroot|$hroot" ] || hmiss="$hmiss [TMPDIR=/tmp not replaced by the root]"
+[ "$(hprobe TMPDIR="$WORKDIR/outside")" = "$hroot|$hroot" ] || hmiss="$hmiss [TMPDIR outside the root not replaced]"
+[ "$(hprobe TMPDIR="$hroot/../outside")" = "$hroot|$hroot" ] || hmiss="$hmiss [TMPDIR escaping the root by .. not replaced]"
+[ "$(hprobe -u TMPDIR)" = "$hroot|$hroot" ] || hmiss="$hmiss [unset TMPDIR not set to the root]"
+if [ -z "$hmiss" ]; then ok "pcrec_tmproot: a caller TMPDIR under the root is kept; unset / outside / escaping ones become the root"; else bad "pcrec_tmproot floor:$hmiss"; fi
 
 echo "== Summary =="
 echo "checks passed: $pass"

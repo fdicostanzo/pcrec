@@ -5,7 +5,7 @@ Line:  cloud-slow: <run> shard K/N running Xm (measured Ym)      [+ " +M more" w
        cloud-slow: <run> shard K/N running Xm (limit Lm)          [no measured @wall for the kind]
 Threshold (r178 ruling 2, SLOW-1): min(2 x the kind's measured shard time, the midpoint of measured and the kind's step limit)
 (measured = @wall median_s of the `measured` file named in tests/ci/cloud_kinds.tsv; limit = limit_min); a kind with no
-measured @wall row uses half its step limit. Derived so the line can print BEFORE the limit kills the shard (a threshold at or
+measured @wall row, or one measured at or over its step limit (r178b ruling 3: the midpoint would be past the limit), uses half its step limit. Derived so the line can print BEFORE the limit kills the shard (a threshold at or
 above the limit never prints: 2x measured exceeded mech's 180m limit).
 Kind of a run: branch cloud/OWNER/KIND/NAME; any other branch (ci.yml's main run) is kind `test`.
 gh failing or timing out: the run list failing is SILENT (gestalt's ci row already says `ci: unavailable`); one run's
@@ -73,6 +73,8 @@ def main():
     for r, kind in mine[:MAXRUNS]:
         limit, mf = k[kind]
         mw = measured_wall(mf) if mf != "-" else None
+        if mw is not None and mw >= limit:              # measured at/over the limit: the midpoint is past it too (r178b WDSLOW-4)
+            mw = None                                   # -> the no-measured rule, half the step limit
         thresh = min(2 * mw, (mw + limit) / 2) if mw else limit / 2
         shown = ("measured %dm" % round(mw)) if mw else ("limit %dm" % limit)
         j = gh("run", "view", str(r["databaseId"]), "--json", "jobs")
