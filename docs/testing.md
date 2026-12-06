@@ -1857,13 +1857,21 @@ A new, edited or removed `.rxt` file moves three population pins: `tests/rxtsour
 D3-FLOOR census (`tests/memfn/d3_census.tsv`, `d3_floor.tsv`; outside `make test`, so it goes stale silently until the next
 axes run). The pins stay (they catch accidental corpus loss); their upkeep is one step:
 `scripts/boxlock run -- python3 -I scripts/regen_pins.py [--note LANE]` (~3 min on the Linux box, needs `build/pcrec`;
-`--only rxtsource,startset,d3`, `--check` reports without keeping any change). It prints per pin what moved (old -> new,
-gained, re-keyed = same pattern and options under a new id, LOST) and exits 1 when anything was LOST (a count that must not
-fall, a manifest row or census member with no twin, a deleted `.rxt` against the merge-base with main) or C3 is unhealthy:
-growth with lost=0 is the normal case; a loss needs a human. Commit its diff in the same change as the corpus file and read
-it in review. Limits: the manifests key on (id, options) (the key the checks read), so a pre-existing hex-column quirk on 26
-rows is left alone; the python-version-sensitive C3 split is only written under the reference python (3.14); pcrec-bench rows
-are kept, never refreshed.
+`--only rxtsource,startset,d3` (an unknown word is an error), `--check` writes nothing and restores what a generator touched).
+It prints per pin what moved (old -> new, gained, re-keyed = same options and hex under a new id, LOST) and exits 1 when
+anything was LOST (a count that must not fall, a manifest row or census member with no twin, an `.rxt` file deleted, a
+`pattern` line removed against the base and not re-added) or C3 is unhealthy or the base cannot be resolved. A LOSS IS NOT
+WRITTEN: the pin keeps its committed value (make test stays red); `--accept-loss` writes it and lists every accepted loss by
+name, and that list goes in the commit message. Growth with lost=0 is the normal case. Commit the diff in the same change as
+the corpus file and read it in review. Every corpus pin in `run_rxtsource_tests.sh` is covered, because its measure mode
+(`RXTSOURCE_MEASURE_OUT`) prints `NAME=value TIERS` for each one and regen edits what it is given: a NEW pin is covered by one
+line in that list, none in regen. RUNSH_* is counted over run.sh's own discovered population (`RXT_LIST_POPULATION=1`), not
+derived from the census, so the denominators check remains a control (regen refuses to write RUNSH_* if the two disagree).
+Run it on the lane BEFORE merging, or pass `--base <pre-merge main>`: on main after a merge the default base (merge-base with
+main) is HEAD and sees no committed deletion. A killed run (SIGTERM/INT/HUP) or an error stops every generator tree and
+restores every pin file. Limits: the manifest hex column is compared too (a hex that changes under an unchanged id is a LOST
+plus a gained row); the python-version-sensitive C3 split is only written under the reference python (3.14); pcrec-bench rows
+are kept, never refreshed; a SIGKILL of regen itself cannot restore.
 
 ## `test-rxtsource` — INV-COMPAT ([DD-13b.W1.1], 2026-08-30)
 

@@ -36,7 +36,7 @@ The two hats' predicates, as stage 2/3 will build them:
     byte of S can leave every seed where it is).
 
 Env: PCREC (the stage-1 build), TREE (the pcrec checkout), BENCH, OUT, JOBS, NO_BENCH=1 (corpus population only,
-no BENCH read: what scripts/regen_pins.sh runs).
+no BENCH read: what scripts/regen_pins.py runs).
 Writes OUT/census_s1.tsv, OUT/census_s1_summary.txt and, with MANIFESTS=dir,
 the three mover manifests there.
 """
