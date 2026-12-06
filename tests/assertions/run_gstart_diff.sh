@@ -237,14 +237,14 @@ for spec in "${PATSPEC[@]}"; do
             esac
             printf '%s\t%s\t%s\t%s\t%s\n' "$cls" "$pat" "$(basename "$f")" "$sp" "$want" \
                 >> "$WORKDIR/oracle.tsv"
-            got="$("$d/t" "$f" "$sp" 2>/dev/null)"
+            got="$(gen_cell "$d/t" "$f" "$sp" 2>/dev/null)"
             ncells=$((ncells + 1))
             if [ "$got" != "$want" ]; then
                 ndiff=$((ndiff + 1))
                 printf 'DFA %s [%s] startpos %s: pcrec %s / libpcre2 %s\n' \
                     "$pat" "$(basename "$f")" "$sp" "$got" "$want" >> "$WORKDIR/diffs.txt"
             fi
-            gotv="$("$dv/t" "$f" "$sp" 2>/dev/null)"
+            gotv="$(gen_cell "$dv/t" "$f" "$sp" 2>/dev/null)"
             nvm=$((nvm + 1))
             if [ "$gotv" != "$want" ]; then
                 ndiff=$((ndiff + 1))
@@ -353,7 +353,7 @@ for pat in "${FA_PATS[@]}"; do
             want="$want${want:+ }$s0,$e0"
             if [ "$e0" -gt "$s0" ]; then p="$e0"; else p=$((s0 + 1)); fi
         done
-        got="$("$d/t" "$f" 2>/dev/null)"
+        got="$(gen_cell "$d/t" "$f" 2>/dev/null)"
         fa_cells=$((fa_cells + 1))
         if [ "$got" != "$want" ]; then
             fa_diff=$((fa_diff + 1))
@@ -376,8 +376,8 @@ fi
 # not. If the two ever produce the same list, `\G` has stopped meaning
 # anything under the loop and every cell above is still green.
 printf 'ab ab ab' > "$WORKDIR/tok"
-tokg="$("${FA_DIR['\G[ab]+']}/t" "$WORKDIR/tok" 2>/dev/null)"
-tokp="$("${FA_DIR['[ab]+']}/t" "$WORKDIR/tok" 2>/dev/null)"
+tokg="$(gen_cell "${FA_DIR['\G[ab]+']}/t" "$WORKDIR/tok" 2>/dev/null)"
+tokp="$(gen_cell "${FA_DIR['[ab]+']}/t" "$WORKDIR/tok" 2>/dev/null)"
 if [ "$tokg" = "0,2" ] && [ "$tokp" = "0,2 3,5 6,8" ]; then
     ok "§1 named cell: \`\\G[ab]+\` on \"ab ab ab\" reports ONLY \"$tokg\" (it stops at the first gap) where the \\G-free \`[ab]+\` reports \"$tokp\" — the tokenizer/scanner distinction, which is the whole content of §4.3"
 else
@@ -422,7 +422,7 @@ for pat in "${FA_PATS[@]}"; do
     while IFS= read -r l; do
         it_cells=$((it_cells + 1))
         case "$l" in OK*|SKIP*) ;; *) it_bad=$((it_bad + 1)); printf 'ITER %s: %s\n' "$pat" "$l" >> "$WORKDIR/fadiffs.txt";; esac
-    done < <("$d/it" "$pat" byte "$retry" < "$WORKDIR/iter_subj.txt" 2>&1)
+    done < <(gen_cell "$d/it" "$pat" byte "$retry" < "$WORKDIR/iter_subj.txt" 2>&1)
 done
 if [ "$it_bad" -eq 0 ] && [ "$it_cells" -ge $(( ${#FA_PATS[@]} * NSUBJ )) ]; then
     ok "§1b iterator: $it_cells subject runs over ${#FA_PATS[@]} patterns: fa_next, fa_next_n and the generic info loops answer libpcre2's global iteration (pcre2demo's retry), \\G contiguous at each search's start"
@@ -458,7 +458,7 @@ for spec in "${PATSPEC[@]}"; do
         for f in "$WORKDIR"/subjects/*; do
             len=$(wc -c < "$f")
             for sp in $(seq 0 "$len"); do
-                line="$("$d/t" "$f" "$sp" 2>/dev/null)"
+                line="$(gen_cell "$d/t" "$f" "$sp" 2>/dev/null)"
                 sres="${line%% | *}"; hres="${line#* | }"
                 ent_cells=$((ent_cells + 1))
                 # The two entries AGREE on this cell when `search` found its

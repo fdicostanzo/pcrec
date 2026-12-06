@@ -270,10 +270,10 @@ if "$TIMEOUT_BIN" 60 "$PCREC" --features all -p pair -o "$WORK/tu/pair.c" --patt
     # cell and not by the next one's compile error
     printf '%s\n' '#include "pair.h"' '#include "pair_sub.h"' \
         'int main(void) {' '#ifdef PCREC_SUBST_GEN_pair_H' '    return 0;' '#else' '    return 1;' '#endif' '}' > "$WORK/tu/guard.c"
-    if "$CC" -I "$WORK/tu" -o "$WORK/tu/guard" "$WORK/tu/guard.c" 2> "$WORK/tu/guard.err" && "$WORK/tu/guard"; then ok
+    if "$CC" -I "$WORK/tu" -o "$WORK/tu/guard" "$WORK/tu/guard.c" 2> "$WORK/tu/guard.err" && "$TIMEOUT_BIN" 60 "$WORK/tu/guard"; then ok
     else bad "pair.h + pair_sub.h in one TU: the subst header was dropped (its guard is not its own)"; guard_bad=1; fi
     if "$CC" $GENCFLAGS -I "$WORK/tu" -o "$WORK/tu/main" "$WORK/tu/main.c" "$WORK/tu/pair.c" \
-           "$WORK/tu/pair_sub.c" "$WORK/tu/sq.c" "$WORK/tu/sr.c" 2> "$WORK/tu/err" && "$WORK/tu/main"; then ok
+           "$WORK/tu/pair_sub.c" "$WORK/tu/sq.c" "$WORK/tu/sr.c" 2> "$WORK/tu/err" && "$TIMEOUT_BIN" 60 "$WORK/tu/main"; then ok
     elif [ "${guard_bad:-0}" = 1 ]; then bad "rx+subst of one prefix, or sq+sr, in one TU (see the guard cell)"
     else bad "rx+subst of one prefix, or sq+sr, in one TU: $(head -3 "$WORK/tu/err")"; fi
     printf '%s\n' '#include "sq.h"' '#include "sQ.h"' > "$WORK/tu/case.c"
@@ -305,9 +305,9 @@ printf '%s\n' '#include "a.h"' '#include "pair_sub.h"' \
 printf '%s\n' '#define PCREC_SUPPORT_STATIC' '#include "a.h"' \
     'int main(void) { return pcrec_subst_flatten((const pcrec_subst_piece *)0, 0, (unsigned char *)0, 0) != 0; }' > "$WORK/sup/st.c"
 if "$CC" $GENCFLAGS -I "$WORK/sup" -I "$WORK/tu" -o "$WORK/sup/use" "$WORK/sup/use.c" "$WORK/sup/impl.c" \
-       "$WORK/tu/pair_sub.c" 2> "$WORK/sup/err" && "$WORK/sup/use"; then ok
+       "$WORK/tu/pair_sub.c" 2> "$WORK/sup/err" && "$TIMEOUT_BIN" 60 "$WORK/sup/use"; then ok
 else bad "the support unit as an implementation TU + a user TU: $(head -3 "$WORK/sup/err")"; fi
-if "$CC" $GENCFLAGS -I "$WORK/sup" -o "$WORK/sup/st" "$WORK/sup/st.c" 2> "$WORK/sup/err" && "$WORK/sup/st"; then ok
+if "$CC" $GENCFLAGS -I "$WORK/sup" -o "$WORK/sup/st" "$WORK/sup/st.c" 2> "$WORK/sup/err" && "$TIMEOUT_BIN" 60 "$WORK/sup/st"; then ok
 else bad "the support unit under PCREC_SUPPORT_STATIC: $(head -3 "$WORK/sup/err")"; fi
 
 # ---- 5. the cells under ASan + UBSan ----------------------------------------

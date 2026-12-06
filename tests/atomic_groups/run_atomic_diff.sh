@@ -392,9 +392,13 @@ while IFS=$'\t' read -r cls pat; do
         continue
     fi
 
-    "$d/t"    < "$WORKDIR/cells" > "$d/got"   2>/dev/null
-    "$d/vm/t" < "$WORKDIR/cells" > "$d/gotv"  2>/dev/null
-    "$d/np/t" < "$WORKDIR/cells" > "$d/gotn"  2>/dev/null
+    # D45/D203: every matcher run is bounded; a hang is a scored failure (rc kept in the message).
+    gen_run "atomic default '$pat'" "$d/t"    < "$WORKDIR/cells" > "$d/got"   2>/dev/null \
+        || { bad "'$pat': the DEFAULT driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic vm '$pat'"      "$d/vm/t" < "$WORKDIR/cells" > "$d/gotv"  2>/dev/null \
+        || { bad "'$pat': the VM driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic nopos '$pat'"   "$d/np/t" < "$WORKDIR/cells" > "$d/gotn"  2>/dev/null \
+        || { bad "'$pat': the NOPOSS driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     for arm in got:DEFAULT gotv:VM gotn:NOPOSS; do
         af="${arm%%:*}"; an="${arm#*:}"
         if [ "$(wc -l < "$d/$af")" -ne "$NCELL" ]; then
@@ -511,8 +515,10 @@ while IFS=$'\t' read -r cls pat; do
     d="$WORKDIR/d$ndd"; ndd=$((ndd + 1))
     gen "$d/on"  "$pat"                        || continue
     gen "$d/off" "$pat" -fno-atomic-discharge   || continue
-    "$d/on/t"  < "$WORKDIR/cells" > "$d/a" 2>/dev/null
-    "$d/off/t" < "$WORKDIR/cells" > "$d/b" 2>/dev/null
+    gen_run "atomic discharge on '$pat'"  "$d/on/t"  < "$WORKDIR/cells" > "$d/a" 2>/dev/null \
+        || { bad "§3 discharge: '$pat': the discharge-on driver hung or failed (RUN-FAIL rc=$?)"; continue; }
+    gen_run "atomic discharge off '$pat'" "$d/off/t" < "$WORKDIR/cells" > "$d/b" 2>/dev/null \
+        || { bad "§3 discharge: '$pat': the discharge-off driver hung or failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/a")" -ne "$NCELL" ] || [ "$(wc -l < "$d/b")" -ne "$NCELL" ]; then
         bad "§3 discharge: '$pat' produced a short answer column ($(wc -l < "$d/a") / $(wc -l < "$d/b") for $NCELL cells)"
     else
@@ -684,7 +690,8 @@ while IFS=$'\t' read -r cls pat; do
         bad "§4: the \\G oracle column for '$pat' has $(wc -l < "$d/hw") rows for $NCELL cells"
         continue
     fi
-    sed 's/\t/ /' "$WORKDIR/cells" | "$d/t" > "$d/ent" 2>/dev/null
+    sed 's/\t/ /' "$WORKDIR/cells" | gen_run "atomic entries '$pat'" "$d/t" > "$d/ent" 2>/dev/null \
+        || { bad "§4: the entries driver for '$pat' hung or failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/ent")" -ne "$NCELL" ]; then
         bad "§4: the entries driver for '$pat' produced $(wc -l < "$d/ent") lines for $NCELL cells"
         continue

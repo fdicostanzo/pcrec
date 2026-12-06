@@ -73,7 +73,7 @@ while IFS=$'\t' read -r key ng pat; do
     if ! $CC $GENCFLAGS -I"$d" -o "$d/drv" "$BREF/bref_batch.c" "$d/gen.c" 2>"$d/cc.log"; then
         bad "$key: generated matcher for '$pat' did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"; continue
     fi
-    "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>"$d/run.log" || { bad "$key: driver failed"; continue; }
+    gen_run "module_diff '$key'" "$d/drv" < "$WORKDIR/cells.txt" > "$d/got" 2>"$d/run.log" || { bad "$key: driver failed (RUN-FAIL rc=$?)"; continue; }
     if [ "$(wc -l < "$d/got")" -ne "$NPERPAT" ]; then bad "$key: driver line count shifted"; continue; fi
     n=0
     while IFS= read -r want && IFS= read -r got <&3; do

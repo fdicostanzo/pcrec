@@ -54,6 +54,7 @@ PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 LIBA="${LIBA:-$ROOT_DIR/build/libpcrec.a}"
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"
 . "$ROOT_DIR/tests/lib/timeout_bin.sh"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # gen_run_secs: the per-execution budget (sanitizer builds get the larger one)
 GENCFLAGS="${GENCFLAGS:--O1 -std=gnu11 -Wall -Wextra}"
 
 pass=0; fail=0; skip=0
@@ -532,7 +533,7 @@ int main(void)
     return 0;
 }
 C
-if $CC $GENCFLAGS -I"$K" -I"$SCRIPT_DIR" -o "$K/dt" "$K/dt_drv.c" 2> "$K/cc.log" && "$TIMEOUT_BIN" 10 "$K/dt"; then
+if $CC $GENCFLAGS -I"$K" -I"$SCRIPT_DIR" -o "$K/dt" "$K/dt_drv.c" 2> "$K/cc.log" && "$TIMEOUT_BIN" "$(gen_run_secs)" "$K/dt"; then
     ok "DT-4.1 inline: a counting segment fired (n >= 1) and the match is [0,3)"
 else
     bad "DT-4.1 inline: $(cat "$K/cc.log")"
@@ -551,10 +552,10 @@ int main(void)
     return 0;
 }
 C
-if $CC $GENCFLAGS -I"$K" -o "$K/nu" "$K/nu_drv.c" 2> "$K/cc.log" && "$TIMEOUT_BIN" 10 "$K/nu"; then
+if $CC $GENCFLAGS -I"$K" -o "$K/nu" "$K/nu_drv.c" 2> "$K/cc.log" && "$TIMEOUT_BIN" "$(gen_run_secs)" "$K/nu"; then
     ok "an empty group on a NULL subject reads as set in the span helpers, as on \"\""
 else
-    bad "an empty group on a NULL subject: $("$K/nu" 2>&1; head -3 "$K/cc.log" | sed -E 's/: (fatal )?error: /: [cc \1error] /g')"
+    bad "an empty group on a NULL subject: $("$TIMEOUT_BIN" "$(gen_run_secs)" "$K/nu" 2>&1; head -3 "$K/cc.log" | sed -E 's/: (fatal )?error: /: [cc \1error] /g')"
 fi
 trap_row() {   # trap_row WHAT PATTERN SUBJECT [other-signal]
     rm -f "$K/tr.c" "$K/tr"
@@ -567,7 +568,7 @@ trap_row() {   # trap_row WHAT PATTERN SUBJECT [other-signal]
     # signal), as an unsanitized build's SIGSEGV is.
     UBSAN_OPTIONS="${UBSAN_OPTIONS:+$UBSAN_OPTIONS:}abort_on_error=1" \
     ASAN_OPTIONS="${ASAN_OPTIONS:+$ASAN_OPTIONS:}abort_on_error=1:handle_sigill=0" \
-        "$TIMEOUT_BIN" 10 "$K/tr" "$3" >/dev/null 2>&1
+        "$TIMEOUT_BIN" "$(gen_run_secs)" "$K/tr" "$3" >/dev/null 2>&1
     local rc=$?
     if [ -z "$TRAP_RC" ]; then bad "$1: exit $rc; no __builtin_trap signal is known for $(uname -m)"
     elif [ "${4:-}" = other-signal ]; then
@@ -927,7 +928,7 @@ int main(void)
 C
 if pc --allow-code=c -o "$P3" "$P3/view.rxt" 2> "$P3/v.log" &&
    $CC $GENCFLAGS -I"$P3" -o "$P3/view" "$P3/view_drv.c" 2>> "$P3/v.log" &&
-   "$TIMEOUT_BIN" 10 "$P3/view" >> "$P3/v.log" 2>&1; then
+   "$TIMEOUT_BIN" "$(gen_run_secs)" "$P3/view" >> "$P3/v.log" 2>&1; then
     ok "a site in a definition sees the definition's own groups (ncap 3, group 1 'a', RX_G_w 2)"
 else
     bad "the definition-site view: $(sed -E 's/: (fatal )?error: /: [cc \1error] /g' "$P3/v.log" | head -5)"

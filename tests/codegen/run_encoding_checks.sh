@@ -256,7 +256,7 @@ while IFS=$'\t' read -r patb subs; do
             sb="${cell#*:}"
             subj="$(printf '%s' "$sb" | base64 -d)"
             slen="$(printf '%s' "$subj" | wc -c | tr -d ' ')"
-            out="$("$d/t" "$subj" "$slen" 2>/dev/null)"
+            out="$(gen_cell "$d/t" "$subj" "$slen" 2>/dev/null)"
             if [ "$out" != "ok" ]; then
                 # [K51] excuse ONLY byte-answers / utf8-typed-give-up on a
                 # manifest pattern; the regex pins that exact shape.
@@ -434,7 +434,7 @@ elif ! gen_cc "encchk:entrylist" "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror \
         ${GENCFLAGS:-} -I"$ROOT_DIR/src" -I"$ROOT_DIR/lib" -o "$eel" \
         "$ROOT_DIR/tests/codegen/enc_entry_list.c" "$LIBA" > "$WORKDIR/eel.log" 2>&1; then
     bad "DD12a(i) the seam reader did not compile: $(tail -3 "$WORKDIR/eel.log" | tr '\n' ' ')"
-elif ! "$eel" > "$WORKDIR/entries.tsv"; then
+elif ! "$TIMEOUT_BIN" "$(gen_run_secs)" "$eel" > "$WORKDIR/entries.tsv"; then
     bad "DD12a(i) the seam reader listed no entry rows"
 fi
 python3 - "$PCREC" "$ROOT_DIR" "$WORKDIR/blocks.tsv" "$ENC_MAX_BLOCKS" "$WORKDIR/entries.tsv" > "$WORKDIR/dd12ai.out" 2>"$WORKDIR/dd12ai.err" <<'PY'
@@ -2536,7 +2536,7 @@ AGREE
         bad "K49 the -e $aenc advance-agreement driver did not compile"
         continue
     fi
-    aout="$("$d/agree" 2>&1)"; arc=$?
+    aout="$(gen_run "K49 agree $aenc" "$d/agree" 2>&1)"; arc=$?
     acells="$(printf '%s\n' "$aout" | sed -n 's/.*CELLS=\([0-9]*\).*/\1/p')"
     antriv="$(printf '%s\n' "$aout" | sed -n 's/.*NONTRIVIAL=\([0-9]*\).*/\1/p')"
     if [ "$arc" != 0 ]; then
@@ -2637,7 +2637,7 @@ BND
         bad "K49 (b) the -e $aenc boundary-member driver did not compile: $(head -3 "$d/cc.log" | tr '\n' ' ')"
         continue
     fi
-    bout="$("$d/bnd" 2>&1)"; brc=$?
+    bout="$(gen_run "K49 bnd $aenc" "$d/bnd" 2>&1)"; brc=$?
     if [ "$brc" != 0 ]; then
         bad "K49 (b) a -e $aenc boundary entry DISAGREES with next_pos over a prefix — the boundary rule's spellings have drifted"
         printf '%s\n' "$bout" | head -6 >&2

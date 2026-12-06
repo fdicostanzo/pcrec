@@ -105,6 +105,7 @@
 # IMPLEMENT and the identity gates are that check).
 set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/tests/lib/gen_timeout.sh"   # D45: gen_run bounds every execution below
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"
 PINS="$ROOT_DIR/tests/memfn/pins/arms.tsv"
 CC="${CC:-cc}"
@@ -125,8 +126,8 @@ if ! "$CC" -std=gnu11 -Wall -Wextra -Werror -I"$ROOT_DIR/memfn/include" \
     bad "the fixture driver does not build against $LIB"
     echo "checks passed: $pass"; echo "checks failed: $fail"; exit 1
 fi
-"$T/fx" "$T/out" > "$T/ids" || bad "the kit refused a fixture (see above)"
-"$T/fx" "$T/perturbed" --perturb > /dev/null || bad "the kit refused the perturbed fixture"
+"$TIMEOUT_BIN" 60 "$T/fx" "$T/out" > "$T/ids" || bad "the kit refused a fixture (see above)"
+"$TIMEOUT_BIN" 60 "$T/fx" "$T/perturbed" --perturb > /dev/null || bad "the kit refused the perturbed fixture"
 
 # digest every part: <fixture>\t<part>\t<bytes>\t<sha256>
 digest() {
@@ -312,7 +313,7 @@ locals-use-first REFUSE decl_point
 locals-no-point REFUSE decl_point
 locals-none-offered RENDER pf_walk
 decl-point-2 REFUSE decl_point'
-"$T/fx" --gate > "$T/gate" 2>"$T/gate.err" || bad "the driver's --gate mode failed (see $T/gate.err)"
+"$TIMEOUT_BIN" 60 "$T/fx" --gate > "$T/gate" 2>"$T/gate.err" || bad "the driver's --gate mode failed (see $T/gate.err)"
 ncase=0
 while read -r name want arg; do
     [ -n "$name" ] || continue
@@ -454,7 +455,7 @@ int main(void)
 }
 EOF4
 if "$CC" -std=gnu11 -Wall -Wextra -Werror -I"$T" "$T/back.c" -o "$T/back" 2>"$T/back.err"; then
-    "$T/back" > "$T/back.out"; brc=$?
+    gen_run "arm_pins back" "$T/back" > "$T/back.out"; brc=$?
     grep '^BAD' "$T/back.out" | sed 's/^BAD/FAIL: reads-below FIND:/'
     if [ "$brc" -eq 0 ] && grep -qx "RAN $BACK_CASES" "$T/back.out"; then ok
     else bad "the reads-below FIND answered wrong or ran short ($(tail -1 "$T/back.out"))"; fi
@@ -602,7 +603,7 @@ int main(void)
 }
 EOF5
 if "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror -I"$T" "$T/mm.c" -o "$T/mm" 2>"$T/mm.err"; then
-    "$T/mm" > "$T/mm.out"; mrc=$?
+    gen_run "arm_pins mm" "$T/mm" > "$T/mm.out"; mrc=$?
     grep '^BAD ' "$T/mm.out" | sed 's/^BAD/FAIL: mismatch:/'
     mcalls="$(awk '/^CALLS/ { print $2 }' "$T/mm.out")"
     if [ "$mrc" -eq 0 ] && [ "${mcalls:-0}" -ge "$MM_CALL_FLOOR" ]; then ok
@@ -744,7 +745,7 @@ int main(void)
 EOF6
 if "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror -DSTRIDE_MAXLEN="$STRIDE_MAXLEN" -I"$T" \
         "$T/st.c" -o "$T/st" 2>"$T/st.err"; then
-    "$T/st" > "$T/st.out"; src=$?
+    gen_run "arm_pins st" "$T/st" > "$T/st.out"; src=$?
     grep '^BAD ' "$T/st.out" | sed 's/^BAD/FAIL: strided:/'
     scalls="$(awk '/^CALLS/ { print $2 }' "$T/st.out")"
     if [ "$src" -eq 0 ] && [ "${scalls:-0}" -ge "$STRIDE_CALL_FLOOR" ]; then ok
@@ -814,12 +815,12 @@ int main(void)
 EOF7
 LMSAN="-fsanitize=undefined -fno-sanitize-recover=all"
 echo 'int main(void) { return 0; }' > "$T/lmprobe.c"
-if ! "$CC" -std=gnu11 $LMSAN "$T/lmprobe.c" -o "$T/lmprobe" 2>/dev/null || ! "$T/lmprobe"; then
+if ! "$CC" -std=gnu11 $LMSAN "$T/lmprobe.c" -o "$T/lmprobe" 2>/dev/null || ! "$TIMEOUT_BIN" 60 "$T/lmprobe"; then
     echo "NOTE: kept landmark: $CC has no -fsanitize=undefined here; built plain"
     LMSAN=""
 fi
 if "$CC" -std=gnu11 -O1 -Wall -Wextra -Werror $LMSAN -I"$T" "$T/lm.c" -o "$T/lm" 2>"$T/lm.err"; then
-    "$T/lm" > "$T/lm.out" 2>&1; lrc=$?
+    gen_run "arm_pins lm" "$T/lm" > "$T/lm.out" 2>&1; lrc=$?
     grep '^BAD n' "$T/lm.out" | sed 's/^BAD/FAIL: kept landmark:/'
     grep 'runtime error' "$T/lm.out" | head -3 | sed 's/^/FAIL: kept landmark: /'
     if [ "$lrc" -eq 0 ] && grep -qx "RAN $LANDMARK_CASES BAD 0" "$T/lm.out"; then ok
