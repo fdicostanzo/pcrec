@@ -1,0 +1,25 @@
+# k179fix2: review r186's fixes on the K179 NFA-cap decline
+
+## Summary
+
+Rulings F1, F2 and F3 of review r186 are applied on lane/k179fix2 (cut from lane/k179fix incl. its pin commit). PREMISE TEST on the tip before edits: `a{0,65535}b` shipped `RX_VM_PREFILTER "none"` (confirmed). Now the same repro ships `ENGINE_SEL "collapsed-prefilter"`, `VM_PREFILTER "hybrid"`, `VM_PREFILTER_LANG_WHY "dfa overflow retry, exact nfa over 131072"`, and with `-fno-prefilter-collapse` ships `ENGINE_SEL "overflowed-dfa"`, `VM_PREFILTER "none"`. `make`, `make strict` clean; `tests/codegen/run_fallback_table.sh` 179/0. STOP RULE did not fire: the table held the arrival without a parallel path (one row bit, below). Heavy validation OWED (queued).
+
+## Fixes
+
+- F1 (src/core/compile.c, the prefilter derivation block): on a [SEL-1] retry whose arrival was the NFA cap (`Ctx.dfa_overflow_nfa_cap`, latched in `compile_driver` as `nfa_cap_arrival` beside `budget_fallback`, seeded into every attempt) the exact NFA is not built first; the collapse builds the count-collapsed one directly. If the collapse gate declines (nullable collapsed language) the exact NFA is built as before (it crosses and refuses, as on main). `prefilter_nfa_states` then reads the cap, a lower bound: new `fit.prefilter_nfa_over` makes the stamp `"exact nfa over N"` (src/gen/emit_vm.c; spec: tuning §2.11¶4 and the PFLW row at §6, match_api §6.3.3 and the `collapsed-prefilter` row). tuning §2.11¶4 and match_api §6.3.3's promises hold again (re-read).
+- F2 (src/ir/dfa.c, src/ir/nfa.c): the NFA cap is row `nfa-states` of `decline_kinds[]`. `dfa_decline` is now a thin wrapper over `decline_arrival(cx, optional, island, kind, arg)`; the refuse functions take `bool island` (not a `Dfa`), and `pcrec_nfa_cap_decline` (exported, declared in internal.h) is the NFA's caller. `nfa.c` no longer writes any record (`cx_note_nfa_overflow` and `<stdio.h>` removed). The optional arm: an NFA is built outside every decline frame, so the row carries `unframed`: an OPTIONAL NFA's crossing (xnfa/xrnfa/lmnfa, the landmark prefix NFA) refuses with the cap's own text and writes NO record (identical to main; unreachable today per r186). The optionality is `Nfa.optional`, a new last argument of `pcrec_build_nfa` (11 call sites updated; the checker NFA is mandatory), read by `nst` through `NB.optional` (the wrap and mark-distance passes copy it from the Nfa). `unframed` also skips `pcrec_build_trace_refused` (no machine build site to name). Stale comments corrected: dfa.c header, internal.h (record writer, DECLINE-frame note, new fields), frame.c (1), compile.c's anchored-machine note 3, src/ir/CLAUDE.md, src/core/CLAUDE.md.
+- F3 (docs/spec/tuning.md §2.11¶3, limits.md §3.3.3¶1): the NFA ceiling keeps its own refusal text `pattern too large (NFA exceeds N states; raise with --max-nfa-states)` under `--engine=dfa`/`-fprefilter`.
+
+## Tests
+
+- tests/codegen/run_fallback_table.sh: `seq-nfaovf` now `sel1-collapse@overflow` with `cr=1` (was the wasted `collapse > drop`), new `seq-nfaovfd` (`-fno-prefilter-collapse`: `sel1-drop@overflow`), `nfa_pf` witnesses `nfapf-def` (collapsed-prefilter/hybrid) and `nfapf-deny` (overflowed-dfa/none), `att-nfaovf` now `collapsed-prefilter from=sel1-collapse`. 179 pass, 0 fail.
+- tests/core/product_check.c, alloc_check.c: the new `pcrec_build_nfa` argument.
+- Plants (tests/mech/sabotages, field-validated with S4390, VALIDATE_ONLY 3 valid): S4410 renamed `S4410_nfa_cap_arrival_not_recorded.sh` (dfa.c skips `dfa_overflow_nfa_cap`; detector seq-nfaovf/att-nfaovf/nfapf-def, REACH = the `exact nfa over 131072` stamp), S4411 re-aimed at the row's noun (dfa.c). No new id taken (S4412-S4419 free). Plant runs OWED (job below).
+
+## Identity
+
+An artifact that compiled on main never reaches the changed code (the cap fires only on a refusal; optional crossings stay refusals), so no compiled artifact can move. Expected movers: patterns main refuses on `NFA exceeds` under auto (now VM or collapsed-prefilter artifacts), plus patterns that k179fix already moved from refusal to `none`-prefilter artifacts (their prefilter appears). OWED: emit_sweep vs main 37f47e4aa, key `k179fix2-ident`, movers `/var/tmp/pcrec-pcrec/scratch/k179fix2/ident/movers.tsv`; a mover that compiled on main is a STOP. Classify against main's refusals there.
+
+## STATE AT HANDOFF
+
+STATE: delivered, validation OWED. Queue keys (scratch jobs in /var/tmp/pcrec-pcrec/scratch/k179fix2/jobs): `664-k179fix2-pins` (regen_pins; no new .rxt here, expected "no pin moved"; a LOSS exits 1 uncommitted: read it, an accepted loss needs its reason here), `665-k179fix2-test` (make test, after pins), `666-k179fix2-mech` (S4410 S4411 S4390), `667-k179fix2-ident`. Last ruling applied: R-1. Not run by me: `make test` (stale-test risk: tests that pin `exact nfa N` text for NFA-cap patterns or the old `collapse > drop` sequence; grep found none outside run_fallback_table.sh), `make ubsan`/`asan`. Known gap: the optional/unframed NFA arm has no witness (unreachable today; same behaviour as main).
