@@ -4,7 +4,10 @@
 # reader, a wrapped split-path reader, a history reader and C files with the path in a comment and in
 # a string. Cases: dry-run lists and writes nothing; the C-string stop fires (rc 3, nothing written);
 # apply (comment-only C) moves, rewrites, keeps history byte-identical, creates the family CLAUDE.md;
-# --check passes, then FAILS when a reader is planted after the rewrite.
+# --check passes, then FAILS when a reader is planted after the rewrite. The second half (REFUSAL
+# DRILLS) runs each refusal on a fresh copy of the base fixture and hashes EVERY file before and
+# after: a refused --apply leaves the tree byte-identical (r182 ADEQ-4). DESIGN_MOVE_TEST_FAULT makes
+# the refusals that need a defect reachable (header of design_move).
 set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/tmpdir.sh"
@@ -25,7 +28,8 @@ cat > docs/design/CLAUDE.md <<'X'
 - `alpha.md` — the alpha note; `alpha_dir/` — probes.
 - `other.md` — unrelated, cites `alpha.md`.
 X
-printf '# Alpha note\nSee ../spec/s.md and other.md and alpha_dir/run.sh.\n' > docs/design/alpha.md
+printf '# Alpha note\nSee ../spec/s.md and other.md and alpha_dir/run.sh.\nRerun: git diff --stat a b -- src memfn/src; see memfn/x.md\n' > docs/design/alpha.md
+mkdir -p docs/design/memfn memfn/src; echo '# memfn x' > docs/design/memfn/x.md; echo 'int k;' > memfn/src/k.c
 printf '# other\nsee alpha.md and [x](alpha_dir/run.sh)\n' > docs/design/other.md
 printf '# alpha probes\nread ../alpha.md\n' > docs/design/alpha_dir/CLAUDE.md
 printf '#!/bin/sh\necho hi\n' > docs/design/alpha_dir/run.sh
@@ -36,6 +40,7 @@ echo 'old docs/design/alpha.md and docs/design/alpha_dir/CLAUDE.md' > docs/dev/d
 echo 'review of docs/design/alpha.md' > docs/dev/reviews/r1.md
 printf '/* see docs/design/alpha.md */\nint x;\n' > src/a.c
 $G add -A && $G commit -qm base
+cp -a "$R/r" "$R/base"
 snap() { $G ls-files -z | xargs -0 sha1sum | sha1sum; $G status --short | wc -l; }
 before=$(snap)
 out=$($DM fam alpha.md alpha_dir 2>&1); rc=$?
@@ -71,5 +76,62 @@ out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
 echo 'reader: docs/design/alpha.md' > scripts/late.sh; $G add scripts/late.sh
 out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
 [ $rc -eq 2 ] && echo "$out" | grep -q 'scripts/late.sh' && ok "leftover check fires on a planted reader" || bad "leftover check rc $rc: $out"
+grep -q 'git diff --stat a b -- src memfn/src' docs/design/fam/alpha.md && ok "repo-root memfn/src left alone in a moved doc" || bad "memfn/src rewritten"
+grep -q 'see \.\./memfn/x.md' docs/design/fam/alpha.md && ok "design-relative memfn/x.md shifted" || bad "memfn/x.md not shifted"
+echo 'docs/design/alpha.md' >> docs/design/fam/alpha.md; $G add -A
+out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q 'fam/alpha.md' && ok "check scans MOVED files" || bad "check on moved file rc $rc: $out"
+
+# ---- refusal drills: each on a fresh copy of the base fixture; a hash of EVERY file before/after
+fresh() { rm -rf "$R/f"; cp -a "$R/base" "$R/f"; FG="git -C $R/f"; FDM="python3 -I $here/design_move --root $R/f"; cd "$R/f" || exit 1; }
+hashall() { (cd "$R/f" && find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum; git status --short | wc -l; git rev-parse HEAD); }
+refused() {  # NAME WANT_RC CMD... ; DESIGN_MOVE_TEST_FAULT passes through the environment
+    local name=$1 want=$2 h1 h2; shift 2
+    h1=$(hashall); out=$("$@" 2>&1); rc=$?; h2=$(hashall)
+    [ $rc -eq "$want" ] && ok "$name: rc $want" || bad "$name: rc $rc (want $want): $out"
+    [ "$h1" = "$h2" ] && ok "$name: tree byte-identical" || bad "$name: tree changed"
+}
+fresh; echo x >> docs/spec/s.md
+refused "dirty tree" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+fresh; refused "family == entry" 1 $FDM --apply alpha_dir alpha_dir
+fresh; refused "untracked entry" 1 $FDM --apply fam nosuch.md
+fresh; refused "entry with a slash" 1 $FDM --apply fam docs/x
+fresh; refused "family with a slash" 1 $FDM --apply a/b alpha.md
+fresh; mkdir docs/design/fam; echo x > docs/design/fam/alpha.md; $FG add -A; $FG commit -qm t
+refused "target exists" 1 $FDM --apply fam alpha.md
+fresh; echo x > docs/design/fam; $FG add -A; $FG commit -qm t
+refused "family is a file" 1 $FDM --apply fam alpha.md
+fresh; printf 'docs/design/\n# alpha.md\n' > scripts/wrap.py; $FG add -A; $FG commit -qm t
+refused "hand edits w/o --allow-hand (apply)" 4 $FDM --apply fam alpha.md alpha_dir
+out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'would exit 4' && ok "dry-run reports the apply rc 4" || bad "dry-run rc $rc"
+out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && [ -f $R/f/docs/design/fam/alpha.md ] && ok "--allow-hand applies and still exits 4" || bad "allow-hand rc $rc"
+fresh; printf 'see docs/design/{alpha,zzz}.md and ./alpha_dir/run.sh\n' >> docs/design/other.md; printf 'ls docs/design/alpha*\n' > scripts/g.sh; $FG add -A; $FG commit -qm t
+out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'glob/brace reference `docs/design/{alpha,zzz}.md`' && echo "$out" | grep -q 'glob/brace reference `docs/design/alpha\*`' && ok "brace and glob references listed" || bad "glob list rc $rc: $out"
+echo "$out" | grep -q '`./alpha_dir` reference' && ok "./ENTRY listed" || bad "./ENTRY not listed"
+fresh
+for f in leftover deadlink; do DESIGN_MOVE_TEST_FAULT=$f refused "fault $f (apply)" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir; done
+DESIGN_MOVE_TEST_FAULT=verify refused "rehearsal verify fails" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=plant refused "rehearsal sees a reader planted in a moved file" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=verify refused "dry run rehearses too" 2 $FDM fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=io refused "io failure after git mv is rolled back" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+out=$(DESIGN_MOVE_TEST_FAULT=verify-late $FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q 'VERIFY FAIL' && ok "post-apply verify failure exits 2" || bad "verify-late rc $rc"
+fresh; chmod 444 docs/spec/user.md
+refused "unwritable file" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+chmod 644 docs/spec/user.md
+fresh; mkdir -p src/core; { printf '# core\nsee docs/design/alpha.md\n'; head -c 12270 /dev/zero | tr '\0' 'x'; echo; } > src/core/CLAUDE.md; $FG add -A; $FG commit -qm t
+refused "CLAUDE.md size pre-flight" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
+# generated files: never edited by the tool; the generator re-derives them; a failing generator refuses
+fresh; mkdir -p docs/dev/doc_index; printf 'row docs/design/alpha.md\n' > docs/dev/doc_index/decisions_owners.tsv
+printf 'open("docs/dev/doc_index/decisions_owners.tsv","w").write("REGEN\\n")\n' > scripts/doc_census.py; $FG add -A; $FG commit -qm t
+out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && [ "$(cat $R/f/docs/dev/doc_index/decisions_owners.tsv)" = REGEN ] && ok "generated file re-derived by its generator" || bad "generator case rc $rc: $out"
+fresh; mkdir -p docs/dev/doc_index; printf 'row docs/design/alpha.md\n' > docs/dev/doc_index/decisions_owners.tsv
+printf 'import sys\nsys.exit(1)\n' > scripts/doc_census.py; $FG add -A; $FG commit -qm t
+refused "failing generator refuses" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=generator refused "generator fault refuses" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
 echo "design_move.test: $pass passed, $fail failed"
 [ $fail -eq 0 ]

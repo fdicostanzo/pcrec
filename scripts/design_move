@@ -282,6 +282,7 @@ def run_plan(plan, apply_mode):
     for s in stems:
         args += ["-e", s]
     cand.update(x for x in git(root, *args, check=False).decode().split("\0") if x)
+    cand.update(x for x in git(root, "grep", "-I", "-l", "-z", "-E", r"design/[^[:space:]]*[*?{]", check=False).decode().split("\0") if x)
     cand.update(moved)
     cand.add("%s/CLAUDE.md" % DESIGN)
 
