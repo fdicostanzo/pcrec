@@ -39,5 +39,6 @@ the manager moves the row on landing). scripts/CLAUDE.md is at its 4 KB cap, so 
   `make test-rxtsource test-startset` green (rc 0) with the final tree. No full make test.
 
 ## STATE AT HANDOFF
-Last ruling applied: none (rulings file empty). Branch lane/pinregen committed. Nothing owed. Plan row STATE is not-started
+Last ruling applied: none (rulings file empty). Branch lane/pinregen committed.
+OWED: none Plan row STATE is not-started
 with a status line; the manager closes/moves it at landing.
