@@ -26,16 +26,42 @@ mkrepo() {   # DIR CHECKSCRIPT
     mkdir -p "$d/docs/design/fam" "$d/docs/dev" "$d/docs/spec"
     echo old > "$d/docs/design/old.md"; echo old > "$d/docs/design/fam/in.md"
     echo old > "$d/docs/dev/oldmemo.md"; echo x > "$d/docs/dev/plan.md"; echo old > "$d/docs/spec/old.md"
+    local e
+    while IFS= read -r e; do   # every allowlist entry exists (else it is stale)
+        mkdir -p "$d/$(dirname "$e")"; [ -e "$d/$e" ] || echo old > "$d/$e"
+    done < <(sed -E 's/#.*//; s/[[:space:]]+$//; /^$/d' "$ROOT_DIR/scripts/docs_subdir_allow.txt")
     git -C "$d" add -A; git -C "$d" commit -q --no-verify -m init
 }
-# run WANT(refuse|accept) REPO LABEL [ENV...] -- runs hook on the staged state
+# run WANT REPO LABEL [ENV...] -- runs hook on the staged state.
+#   accept        hook rc 0
+#   refuse:PATH   hook rc!=0 AND the check printed "refused: PATH" (not merely
+#                 any D205 line: a check error also prints that)
+#   error:TEXT    the CHECK run directly exits 2 and prints TEXT (own case)
 run() {
     local want="$1" d="$2" label="$3"; shift 3
     local out rc
+    if [ "${want%%:*}" = error ]; then
+        out="$(builtin cd "$d" && env "$@" bash scripts/check_docs_subdir.sh --staged 2>&1)"; rc=$?
+        if [ $rc -eq 2 ] && printf '%s' "$out" | grep -qF -- "${want#error:}"; then pass=$((pass+1))
+        else fail=$((fail+1)); echo "FAIL: want $want rc=$rc :: $label :: $out"; fi
+        return
+    fi
     out="$(builtin cd "$d" && env "$@" bash scripts/hooks/pre-commit 2>&1)"; rc=$?
-    if { [ "$want" = refuse ] && [ $rc -ne 0 ] && printf '%s' "$out" | grep -q 'D205'; } || \
-       { [ "$want" = accept ] && [ $rc -eq 0 ]; }; then pass=$((pass+1))
+    if { [ "${want%%:*}" = refuse ] && [ $rc -ne 0 ] && printf '%s' "$out" | grep -qF "refused: new top-level file ${want#refuse:} "; } || \
+       { [ "${want%%:*}" = accept ] && [ $rc -eq 0 ]; }; then pass=$((pass+1))
     else fail=$((fail+1)); echo "FAIL: want $want rc=$rc :: $label :: $out"; fi
+}
+# allowadd REPO PATH: stage the (re)addition of an allowlisted path that
+# exists in HEAD: HEAD is temporarily rewound past it by a removal commit.
+allowadd() {
+    git -C "$1" rm -q "$2"; git -C "$1" commit -q --no-verify -m rm
+    echo n > "$1/$2"; git -C "$1" add "$2"
+}
+allowrow() {   # REPO PATH LABEL [ENV...]: the allowlisted addition is accepted
+    local d="$1" f="$2" l="$3"; shift 3
+    reset "$d"; allowadd "$d" "$f"
+    run accept "$d" "$l" "$@"
+    git -C "$d" reset -q --hard HEAD~1
 }
 stage() { git -C "$1" add -A; }
 reset() { git -C "$1" reset -q --hard; git -C "$1" clean -qfd; }
@@ -44,37 +70,63 @@ plants() {   # REPO MODE(real|mutant)
     local d="$1" m="$2" refuse=refuse
     [ "$m" = mutant ] && refuse=accept   # a neutered check accepts everything
     reset "$d"; echo n > "$d/docs/design/x.md"; stage "$d"
-    run $refuse "$d" "add docs/design/x.md"
+    run $refuse:docs/design/x.md "$d" "add docs/design/x.md"
     reset "$d"; echo n > "$d/docs/dev/memo.md"; stage "$d"
-    run $refuse "$d" "add docs/dev/memo.md"
+    run $refuse:docs/dev/memo.md "$d" "add docs/dev/memo.md"
     reset "$d"; echo n > "$d/docs/design/fam/x.md"; stage "$d"
     run accept "$d" "add docs/design/fam/x.md"
-    reset "$d"; echo n > "$d/docs/dev/owner.md"; stage "$d"
-    run accept "$d" "add allowlisted docs/dev/owner.md"
-    reset "$d"; echo n > "$d/docs/design/NOTES.md"; stage "$d"
-    run accept "$d" "add allowlisted docs/design/NOTES.md"
+    allowrow "$d" docs/dev/owner.md "add allowlisted docs/dev/owner.md"
+    allowrow "$d" docs/design/NOTES.md "add allowlisted docs/design/NOTES.md"
+    allowrow "$d" docs/design/MOVES.tsv "add allowlisted docs/design/MOVES.tsv (F1: design_move's log)"
     reset "$d"; git -C "$d" mv docs/design/fam/in.md docs/design/inbound.md; stage "$d"
-    run $refuse "$d" "rename INTO the top level"
+    run $refuse:docs/design/inbound.md "$d" "rename INTO the top level"
     reset "$d"; git -C "$d" mv docs/design/old.md docs/design/renamed_within.md; stage "$d"
     run accept "$d" "rename within the top level"
     reset "$d"; echo n > "$d/docs/design/solo.md"; stage "$d"
     run accept "$d" "family-of-one escape" PCREC_FAMILY_OF_ONE=docs/design/solo.md
     reset "$d"; echo n > "$d/docs/design/solo.md"; echo n > "$d/docs/design/other.md"; stage "$d"
-    run $refuse "$d" "escape names only one of two new files" PCREC_FAMILY_OF_ONE=docs/design/solo.md
+    run $refuse:docs/design/other.md "$d" "escape names only one of two new files" PCREC_FAMILY_OF_ONE=docs/design/solo.md
     reset "$d"; echo more >> "$d/docs/dev/oldmemo.md"; stage "$d"
     run accept "$d" "modify existing top-level file"
     reset "$d"; echo n > "$d/docs/spec/new.md"; stage "$d"
     run accept "$d" "add docs/spec/new.md"
+    # F2: the allowlist override env var is gone: a leaked export with a
+    # wildcard file changes nothing (before the fix this row ACCEPTED).
+    printf '*\n' > "$d/../star.txt"
+    reset "$d"; echo n > "$d/docs/design/x.md"; stage "$d"
+    run $refuse:docs/design/x.md "$d" "PCREC_SUBDIR_ALLOW env is not honoured" PCREC_SUBDIR_ALLOW="$d/../star.txt"
 }
 
 # Real check.
 mkrepo "$S/real" "$ROOT_DIR/scripts/check_docs_subdir.sh"
 plants "$S/real" real
-# Control: empty allowlist -> the allowlisted additions are refused (the rows
-# above depend on the allowlist, not on some other accept path).
-reset "$S/real"; : > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/dev/owner.md"; git -C "$S/real" add docs/dev/owner.md
-run refuse "$S/real" "control: owner.md with an EMPTY allowlist"
-# Allowlist hygiene: every entry carries a reason; no entry is blank-globbed.
+# Control: empty allowlist -> an addition that would be allowlisted is refused
+# (the rows above depend on the allowlist, not on some other accept path). An
+# empty allowlist also exercises the bash<4.4 empty-array path (F6).
+reset "$S/real"; allowadd "$S/real" docs/dev/owner.md; : > "$S/real/scripts/docs_subdir_allow.txt"
+run refuse:docs/dev/owner.md "$S/real" "control: owner.md with an EMPTY allowlist"
+# F2: a wildcard line in the allowlist is a check error (before: accepted all).
+reset "$S/real"; printf '*  # everything\n' > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/design/x.md"; git -C "$S/real" add docs/design/x.md
+run "error:wildcard in allowlist entry" "$S/real" "wildcard allowlist line is an error"
+reset "$S/real"; printf 'docs/dev/*.md  # glob\n' > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/design/x.md"; git -C "$S/real" add docs/design/x.md
+run "error:wildcard in allowlist entry" "$S/real" "glob allowlist line is an error"
+# F3: an entry whose file is absent and not being added is stale (before: silent).
+reset "$S/real"; printf 'docs/dev/ghost_details.md  # companion that does not exist\n' > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/design/x.md"; git -C "$S/real" add docs/design/x.md
+run "error:stale allowlist entry 'docs/dev/ghost_details.md'" "$S/real" "stale allowlist entry fails loudly"
+# ... but an entry being added now is not stale, and a gitignored one is skipped.
+reset "$S/real"; printf 'docs/dev/ghost_details.md  # being added\n' > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/dev/ghost_details.md"; git -C "$S/real" add docs/dev/ghost_details.md
+run accept "$S/real" "allowlist entry being added is not stale"
+reset "$S/real"; printf 'docs/dev/hidden.md  # ignored hand-off file\n' > "$S/real/scripts/docs_subdir_allow.txt"; echo docs/dev/hidden.md > "$S/real/.gitignore"; echo n > "$S/real/docs/design/solo.md"; git -C "$S/real" add -f docs/design/solo.md
+run accept "$S/real" "gitignored allowlist entry is not stale" PCREC_FAMILY_OF_ONE=docs/design/solo.md
+# F3 on the REAL allowlist and tree: no entry is stale (wake.md/owner.md are gitignored).
+stale=0
+while IFS= read -r e; do
+    # MOVES.tsv is created by scripts/design_move's first run (lane designmove): tolerated until that script exists here
+    [ "$e" = docs/design/MOVES.tsv ] && [ ! -e "$ROOT_DIR/scripts/design_move" ] && continue
+    [ -n "$(git -C "$ROOT_DIR" ls-files -- "$e")" ] || git -C "$ROOT_DIR" check-ignore -q -- "$e" || { stale=$((stale+1)); echo "stale real allowlist entry: $e"; }
+done < <(sed -E 's/#.*//; s/[[:space:]]+$//; /^$/d' "$ROOT_DIR/scripts/docs_subdir_allow.txt")
+if [ "$stale" = 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $stale stale real allowlist entries"; fi
+# Allowlist hygiene: every entry carries a reason; no entry is a wildcard.
 bad=$(grep -vE '^\s*(#|$)' "$ROOT_DIR/scripts/docs_subdir_allow.txt" | grep -vcE '^[^ #]+ +# .{8,}')
 if [ "$bad" = 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $bad allowlist entries lack a reason"; fi
 # Mutant check: the refusal neutered must flip the refusal rows (the test can fail).

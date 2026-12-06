@@ -9,30 +9,49 @@
 # Judged: status A (also C) of a path matching docs/{design,dev}/<name>, and
 # status R whose NEW path is top-level and whose OLD path was not in the same
 # top-level dir (a rename INTO the top level; a rename within it is untouched).
-# Admitted: a path matching a glob in scripts/docs_subdir_allow.txt (the
-# exceptions; env PCREC_SUBDIR_ALLOW overrides the file, for the self-test), or
-# a path named in PCREC_FAMILY_OF_ONE (space/comma-separated exact paths): the
+# Admitted: a path named EXACTLY in scripts/docs_subdir_allow.txt (the
+# exceptions; no override exists: the self-test plants its own allowlist copy
+# beside its own copy of this script), or a path named in PCREC_FAMILY_OF_ONE (space/comma-separated exact paths): the
 # family-of-one escape. An env var, not a commit trailer, because pre-commit
 # runs before the message exists; and not --no-verify, which would also skip
 # the spec and size checks. The escape is per-path and printed when used.
-# Exit 0 clean, 1 refused.
+# The allowlist is exact paths only: a line with a wildcard (* ? [) is an
+# error, and so is an entry whose file is absent from the tree/index (stale),
+# unless that file is gitignored (wake.md, owner.md) or is being added now.
+# Merge commits: an auto-merge runs no pre-commit; a CONFLICT-resolved merge
+# commit does, and re-judges the lane's additions as A -- the landing sets
+# PCREC_FAMILY_OF_ONE for those paths (or they were already in a subdir).
+# Exit 0 clean, 1 refused ("refused: <path>"), 2 check error (allowlist
+# unreadable/wildcard/stale entry, no repo).
 set -u
 [ "${1:-}" = --staged ] || { echo "usage: check_docs_subdir.sh --staged" >&2; exit 2; }
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "check_docs_subdir: no repo" >&2; exit 2; }
 here="$(dirname "$0")"
 here="$(builtin cd "$here" && pwd)"
-allow="${PCREC_SUBDIR_ALLOW:-$here/docs_subdir_allow.txt}"
+allow="$here/docs_subdir_allow.txt"
 [ -r "$allow" ] || { echo "check_docs_subdir: allowlist $allow unreadable" >&2; exit 2; }
 
 top_re='^docs/(design|dev)/[^/]+$'
 globs=()
 while IFS= read -r line; do
     line="${line%%#*}"; line="${line%"${line##*[![:space:]]}"}"
-    [ -n "$line" ] && globs+=("$line")
+    [ -n "$line" ] || continue
+    case $line in *[\*\?\[]*) echo "check_docs_subdir: wildcard in allowlist entry '$line' ($allow): exact paths only" >&2; exit 2;; esac
+    globs+=("$line")
 done < "$allow"
 
-is_allowed() { local g; for g in "${globs[@]}"; do case $1 in $g) return 0;; esac; done; return 1; }
+# "${globs[@]+...}": an empty array is unbound under set -u on bash < 4.4
+is_allowed() { local g; for g in ${globs[@]+"${globs[@]}"}; do [ "$1" = "$g" ] && return 0; done; return 1; }
 is_f1() { local f; for f in $(printf "%s" "${PCREC_FAMILY_OF_ONE:-}" | tr , " "); do [ "$f" = "$1" ] && return 0; done; return 1; }
+
+staged_adds="$(git -C "$root" diff --cached --name-only --diff-filter=ACR)"
+for g in ${globs[@]+"${globs[@]}"}; do
+    [ -n "$(git -C "$root" ls-files -- "$g")" ] && continue
+    printf '%s\n' "$staged_adds" | grep -qxF -- "$g" && continue
+    git -C "$root" check-ignore -q -- "$g" && continue
+    echo "check_docs_subdir: stale allowlist entry '$g': no such file (delete the line from $allow)" >&2
+    exit 2
+done
 
 rc=0
 while IFS=$'\t' read -r st p1 p2; do
