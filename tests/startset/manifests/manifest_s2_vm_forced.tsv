@@ -5403,3 +5403,5 @@ tests/lookaround/d27_l1/l1d27_witnesses.rxt:886	--features lookaround,classes,mo
 tests/lookaround/d27_l1/l1d27_witnesses.rxt:944	--features lookaround,classes,modifiers	283f3d776f295b5c775d7b327d5b213f5d
 tests/lookaround/d27_l1/l1d27_witnesses.rxt:959	--features lookaround,classes,modifiers	283f3d6b6576295b5c7830312d5c7838305d7b337d
 tests/lookaround/d27_l1/l1d27_witnesses.rxt:974	--features lookaround,classes,modifiers	283f3d6b6576295b5c7830302d5c7838305d7b337d
+# pinregen k177fix: tests/size/size_decline_dfa.rxt (2026-12-06): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/size/size_decline_dfa.rxt:15		5b61625d2a615b61625d7b31337d633f643f653f663f

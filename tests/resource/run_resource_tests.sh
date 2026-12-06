@@ -320,8 +320,14 @@ echo
 # smaller one. The other two shapes, whose bulk is the VM body rather than a
 # prefilter, have nothing to collapse and refuse at the default untouched,
 # which is why they carry no flag.
+# [K177] 2026-12-06 (lane k177fix) ROW 1 GAINED `--engine=dfa`: the size-cap
+# ladder's `decline-dfa-size` row now takes an auto-selected DFA artifact
+# still over the cap after the DFA's own rungs to the VM, so under auto this
+# shape compiles (VM, `size-cap-retry`, MEASURED). Under `--engine=dfa` the
+# DFA was the caller's demand and the cap still refuses (1,037,298 B,
+# MEASURED): the CAP still works, the WITNESS needs the engine named.
 size_moved=(
-    '(?:[a-z][0-9]){1,13000}:1034779:'
+    '(?:[a-z][0-9]){1,13000}:1034779:--engine=dfa'
     '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned'
 )
 # [K59RUNG] 2026-09-17 (lane btriage, triage of the dial+K59 train's own

@@ -519,7 +519,14 @@ else
         # route that says one was dropped must not.
         case "$sel" in
           collapsed-prefilter|size-cap-retry)
-            { [ "$vmpf" = hybrid ] && [ "$lang" = count-collapsed ]; } || {
+            # K177 (match_api.md 6.3.3 para 3, limits.md 8.4 rung 4b): a
+            # size-cap-retry VM artifact whose RX_ENGINE_WHY reads "dfa over the
+            # emitted-size cap: ..." is the DECLINED DFA -- the VM ships with no
+            # prefilter, so "none" is the outcome it shows, told apart by the WHY.
+            sz_why=""
+            [ "$sel" = size-cap-retry ] && [ "$eng" = vm ] && [ "$vmpf" = none ] && sz_why=$(stamp ENGINE_WHY "$art")
+            case "$sz_why" in "dfa over the emitted-size cap:"*) continue_sel=1 ;; *) continue_sel=0 ;; esac
+            [ "$continue_sel" = 1 ] || { [ "$vmpf" = hybrid ] && [ "$lang" = count-collapsed ]; } || {
                 n_sel_cross=$((n_sel_cross+1)); [ -z "$sel_ex" ] && sel_ex="$p (SEL $sel but PREFILTER '$vmpf' / LANG '$lang')"; } ;;
           overflowed-dfa|overflowed-prefilter|declined-nullable|declined-nullable-default)
             # [OPT-4.1] `declined-nullable` joins the "no prefilter survived"
