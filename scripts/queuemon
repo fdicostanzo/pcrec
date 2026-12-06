@@ -31,7 +31,7 @@ if [ -n "${QUEUEMON_SCRIPTS:-}" ]; then
 elif [ $ingit = 1 ] && [ -f "$main/scripts/queuemon" ]; then
     ms=$main/scripts
 else
-    ms=$here   # outside git (or main has no queuemon): the script's own dir; the header says so
+    ms=$here; msnote=" (own dir: no main tree resolved)"   # outside git (or main has no queuemon): the script's own dir; the header says so
 fi
 D=${QUEUEMON_DIR:-$main/worktrees/.mgr}
 ROOT=${QUEUEMON_ROOT:-$main}
@@ -132,7 +132,7 @@ loop() {
     printf 'pid=%s\n' "$$" > "$D/queuemon.pid"
     trap 'rm -f "$D/queuemon.pid"' EXIT
     while :; do
-        n=$((n + 1)); emit UP mon "queuemon up pid=$$ launch=$n cap=${CAP}s scripts=$ms$([ "$ms" = "$here" ] && echo ' (own dir: no main tree resolved)')"
+        n=$((n + 1)); emit UP mon "queuemon up pid=$$ launch=$n cap=${CAP}s scripts=$ms${msnote:-}"
         out=$(bash "$QW" --state "$D/queuemon.state" --max-sec "$CAP" ${QUEUEMON_QWOPTS:-} 9>&- 2>&1); rc=$?
         out=${out#queuewatch: }
         case $rc in
