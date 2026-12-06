@@ -2065,7 +2065,10 @@ first rung rebuilds the prefilter from the count-collapsed language, and
 (`tuning.md` §2.5, §2.17) — or `"none"`. Where a real construct (a capture
 request, a `VM_ONLY` registry row) also forces the VM, that reason wins the
 stamp, and the overflow's effect on the prefilter still applies through a fact
-this stamp does not carry. An emitted-SIZE refusal does not change it.
+this stamp does not carry. An emitted-SIZE refusal does not change it, with one
+exception: under `--engine=auto` a DFA artifact the size-cap ladder declines to
+the VM (`limits.md` §8.4 rung 4b) stamps the declined artifact's figures,
+`"dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0"`.
 
 <a id="s6-3-3-p3"></a>[6.3.3¶3] **`<PREFIX>_ENGINE_SEL`** — the same decision as a CLOSED TOKEN a consumer
 can bucket on; family (a), on every artifact, both engines. `_ENGINE_SEL` and
@@ -2083,7 +2086,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
 | `"collapsed-prefilter"` | `auto`, a DFA build overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
-| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`) |
+| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b) |
 
 - <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express:
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
