@@ -1,0 +1,654 @@
+#!/usr/bin/env python3
+"""design_move -- move docs/design entries into a family subdirectory and rewrite every reference.
+
+WHEN: you are grouping docs/design/ entries into a family directory ([DESIGN-DIRS]; the map is
+docs/dev/design_dirs/map_2026-12-06.md). Hand `git mv` + sed leaves split-path readers and a moved
+doc's own relative links broken; this tool finds them, rewrites what it can, refuses on the rest.
+
+USAGE
+    scripts/design_move [--apply] [--allow-hand] [--purpose TEXT] [--date D] [--root DIR] FAMILY ENTRY...
+    scripts/design_move --check FAMILY ENTRY...      # re-verify an applied move (no changes)
+  FAMILY  one directory name under docs/design/ (created if absent). ENTRY  a top-level docs/design/
+  file or directory (trailing / optional). Default is --dry-run: it prints the full plan and the exit
+  code --apply would give, and changes nothing. Run it from a clean tree, in a window with no lane
+  working on these entries (a move under a running lane conflicts on its merge).
+
+WHAT --apply DOES
+  1 `git mv` of each entry into docs/design/FAMILY/.
+  2 Rewrites references in every LIVING tracked text file: absolute `docs/design/NAME` (and a bare
+    `design/NAME`), split paths (`"docs", "design", "NAME"` in python/shell joins, across newlines
+    too, and `"design" / "NAME"`), `../` relative references (from every file, and the moved files'
+    own `../` chains, shifted one level deeper), and the bare sibling names inside docs/design/*.
+    Bare prose citations elsewhere (`name.md §2.1` in a code comment) are left: the file name stays
+    unique.
+  3 Creates FAMILY/CLAUDE.md (purpose, one line per entry, pointer to the parent) or appends to it;
+    moves the entries' bullets out of docs/design/CLAUDE.md and leaves one `FAMILY/` pointer line.
+  4 Appends old -> new rows to docs/design/MOVES.tsv (so a dead path in history resolves).
+  5 Verifies (the --check pass) and prints a summary: files moved, references rewritten by kind,
+    hand edits needed.
+
+HISTORY (left untouched; dated records, their old paths go dead and MOVES.tsv resolves them)
+  docs/dev/dev_journal.md, docs/dev/reviews/**, docs/dev/history/**, docs/measurements/**,
+  docs/dev/lanes/** except its living docs (BOILERPLATE.md, BRIEF_TEMPLATE.md, CLAUDE.md, NOTES.md,
+  RUNS.md), docs/dev/design_dirs/*_YYYY-MM-DD.* (the dated map memos), docs/design/MOVES.tsv itself.
+  Every other tracked text file is LIVING (the safe side: an ambiguous class is rewritten).
+  Edit HISTORY_PREFIXES / HISTORY_LANE_LIVE below to change the split.
+
+EXIT CODES
+  0 clean.  1 usage/precondition.  2 a living file still names an old path (listed; nothing written).
+  3 STOP: a path sits in C CODE (a string or the like, not a comment) under src/ cli/ lib/ memfn/src/
+    memfn/include/: emitted-output text, an abi question for the manager; nothing written.
+  4 hand edits needed (wrapped paths, variable joins, `..` in code of a moved file); with --apply
+    the move is refused unless --allow-hand, then done and exit 4 so the list is not lost.
+"""
+import argparse
+import bisect
+import datetime
+import os
+import re
+import subprocess
+import sys
+
+DESIGN = "docs/design"
+HISTORY_PREFIXES = ("docs/dev/reviews/", "docs/dev/history/", "docs/measurements/")
+HISTORY_FILES = ("docs/dev/dev_journal.md", "docs/design/MOVES.tsv")
+HISTORY_LANE_LIVE = {"BOILERPLATE.md", "BRIEF_TEMPLATE.md", "CLAUDE.md", "NOTES.md", "RUNS.md"}
+DATED_MAP = re.compile(r"^docs/dev/design_dirs/.*_20\d\d-\d\d-\d\d\.[A-Za-z]+$")
+C_ROOTS = ("src/", "cli/", "lib/", "memfn/src/", "memfn/include/")
+C_SUFFIX = (".c", ".h", ".def", ".inc")
+NEVER_BARE = {"CLAUDE.md", "NOTES.md", "MOVES.tsv"}
+
+
+def is_history(p):
+    if p in HISTORY_FILES or p.startswith(HISTORY_PREFIXES) or DATED_MAP.match(p):
+        return True
+    if p.startswith("docs/dev/lanes/"):
+        return os.path.basename(p) not in HISTORY_LANE_LIVE or p.count("/") > 3
+    return False
+
+
+def kind_of(p):
+    b = os.path.basename(p)
+    if p.startswith(C_ROOTS):
+        return "code-comment"
+    if p.startswith("docs/spec/"):
+        return "spec"
+    if p.startswith("docs/guide/"):
+        return "guide"
+    if b in ("CLAUDE.md", "NOTES.md"):
+        return "claudemd"
+    if p.startswith(DESIGN + "/"):
+        return "design"
+    if p.startswith(".claude/"):
+        return "skills"
+    if re.match(r"docs/dev/(plan|plan_completed|known_issues|upstream_issues|decisions)\.md$", p) or \
+            p.startswith("docs/dev/doc_index/"):
+        return "tracker"
+    if p.startswith(("scripts/", "tests/", "tools/", "third_party/")) or b == "Makefile" or p.endswith(".mk"):
+        return "script/test"
+    return "other"
+
+
+def git(root, *args, check=True):
+    r = subprocess.run(("git", "-C", root) + args, capture_output=True)
+    if check and r.returncode:
+        sys.exit("design_move: git %s failed: %s" % (" ".join(args), r.stderr.decode(errors="replace").strip()))
+    return r.stdout
+
+
+def read(root, p):
+    with open(os.path.join(root, p), "rb") as f:
+        b = f.read()
+    if b"\0" in b:
+        return None
+    return b.decode("utf-8", errors="surrogateescape")
+
+
+def write(root, p, text):
+    os.makedirs(os.path.dirname(os.path.join(root, p)), exist_ok=True)
+    with open(os.path.join(root, p), "wb") as f:
+        f.write(text.encode("utf-8", errors="surrogateescape"))
+
+
+# ---------------------------------------------------------------- C comment awareness
+
+def c_regions(text):
+    """Sorted (start, end, is_comment) for comments and string/char literals."""
+    out = []
+    for m in re.finditer(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", text, re.S):
+        out.append((m.start(), m.end(), m.group(0).startswith("/")))
+    return out
+
+
+def in_c_comment(regions, starts, pos):
+    i = bisect.bisect_right(starts, pos) - 1
+    return i >= 0 and regions[i][0] <= pos < regions[i][1] and regions[i][2]
+
+
+# ---------------------------------------------------------------- the planner
+
+class Plan:
+    def __init__(self, root, family, entries, purpose):
+        self.root, self.family, self.purpose = root, family, purpose
+        self.entries = []
+        for e in entries:
+            e = e.rstrip("/")
+            if "/" in e or not e:
+                sys.exit("design_move: ENTRY must be a top-level docs/design name: %r" % e)
+            self.entries.append(e)
+        self.tracked = [p for p in git(root, "ls-files", "-z").decode().split("\0") if p]
+        self.tracked_set = set(self.tracked)
+        self.fam_dir = "%s/%s" % (DESIGN, family)
+
+    def is_dir_entry(self, e):
+        return any(p.startswith("%s/%s/" % (DESIGN, e)) for p in self.tracked)
+
+    def remap_pre(self, p):
+        """old path -> new path for a path at or under a moved entry."""
+        for e in self.entries:
+            base = "%s/%s" % (DESIGN, e)
+            if p == base or p.startswith(base + "/"):
+                return "%s/%s/%s%s" % (DESIGN, self.family, e, p[len(base):])
+        return p
+
+
+def name_alt(plan, names):
+    return "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+
+
+def old_patterns(plan, entries):
+    """compiled regexes for the OLD path forms of the given entries (dir entries: the dir and below)."""
+    pats = []
+    for e in entries:
+        isdir = plan.is_dir_entry(e) or os.path.isdir(os.path.join(plan.root, DESIGN, e)) or \
+            os.path.isdir(os.path.join(plan.root, DESIGN, plan.family, e))
+        bound = r"(?![A-Za-z0-9_])" + (r"(?!\.[A-Za-z0-9_])" if isdir else "")
+        pats.append((e, isdir, bound))
+    return pats
+
+
+def build_rewriters(plan):
+    """returns list of (label, regex, repl_builder) for forms A1 (absolute) and A2 (split)."""
+    alt = name_alt(plan, plan.entries)
+    bounds = {}
+    for e, isdir, bound in old_patterns(plan, plan.entries):
+        bounds[e] = bound
+    # one alternation; the boundary is checked in the callback (it depends on the entry's kind)
+    a1 = re.compile(r"(?:(?<=docs/)|(?<![\w/.~$-]))design/(%s)(?![A-Za-z0-9_])" % alt)
+    a2 = re.compile(r"(?P<q1>[\"'])design(?P=q1)(?P<sep>\s*,\s*)(?P<q2>[\"'])(%s)(?=[/\"'])" % alt)
+    a3 = re.compile(r"(?P<q1>[\"'])design(?P=q1)(?P<sep>\s*/\s*)(?P<q2>[\"'])(%s)(?=[/\"'])" % alt)
+    return a1, a2, a3, bounds
+
+
+def dot_follows_ok(plan, text, end, name):
+    """A DIR entry followed by `.ext` is a different (file) name, not this dir."""
+    isdir = plan.dir_flags[name]
+    return not (isdir and re.match(r"\.[A-Za-z0-9_]", text[end:end + 2]))
+
+
+REL = re.compile(r"(?<![\w/.~$-])((?:\.\./)+)([\w@+-][\w.@+-]*(?:/[\w@+-][\w.@+-]*)*/?)")
+DOTDOT = re.compile(r"(?<![.\w])\.\.(?![.\w])")
+
+
+def run_plan(plan, apply_mode):
+    root, fam = plan.root, plan.family
+    plan.dir_flags = {e: (plan.is_dir_entry(e)) for e in plan.entries}
+    for e in plan.entries:
+        base = "%s/%s" % (DESIGN, e)
+        if not (base in plan.tracked_set or plan.dir_flags[e]):
+            sys.exit("design_move: %s is not a tracked docs/design entry" % base)
+        newb = "%s/%s" % (plan.fam_dir, e)
+        if os.path.exists(os.path.join(root, newb)):
+            sys.exit("design_move: %s already exists" % newb)
+    if os.path.isfile(os.path.join(root, plan.fam_dir)):
+        sys.exit("design_move: %s is a file" % plan.fam_dir)
+    top = {}
+    for p in plan.tracked:
+        if p.startswith(DESIGN + "/"):
+            r = p[len(DESIGN) + 1:]
+            if "/" in r:
+                top[r.split("/")[0] + "/"] = True
+            else:
+                top[r] = False
+    top_names = [n for n in top if n.rstrip("/") not in NEVER_BARE and (n.endswith("/") or "." in n)]
+    a1, a2, a3, bounds = build_rewriters(plan)
+
+    # files to examine: those naming an entry, plus every file that moves
+    moved = {}
+    for p in plan.tracked:
+        np_ = plan.remap_pre(p)
+        if np_ != p:
+            moved[p] = np_
+    stems = [e for e in plan.entries]
+    cand = set()
+    args = ["grep", "-I", "-l", "-z", "-F"]
+    for s in stems:
+        args += ["-e", s]
+    cand.update(x for x in git(root, *args, check=False).decode().split("\0") if x)
+    cand.update(moved)
+    cand.add("%s/CLAUDE.md" % DESIGN)
+
+    pre_exists = plan.tracked_set | {d for p in plan.tracked for d in dirs_of(p)}
+    post_files = {moved.get(p, p) for p in plan.tracked}
+    post_exists = post_files | {d for p in post_files for d in dirs_of(p)}
+
+    res = {"texts": {}, "kinds": {}, "stop": [], "hand": [], "leftover": [], "deadlinks": [],
+           "moved": moved, "bare_left": 0, "fam_files": [], "parent_text": None, "family_text": None,
+           "family_new": False, "moves_rows": []}
+    kinds = res["kinds"]
+
+    def bump(kind, label, n=1):
+        kinds[(kind, label)] = kinds.get((kind, label), 0) + n
+
+    def rewrite(P, Q, text, bullet_mode=False):
+        """apply every rewrite to TEXT of old path P (to live at Q); returns new text."""
+        kind = kind_of(Q if not bullet_mode else P)
+        isc = P.startswith(C_ROOTS) and P.endswith(C_SUFFIX)
+        regions = starts = None
+        if isc:
+            regions = c_regions(text)
+            starts = [r[0] for r in regions]
+        covered = []
+
+        def guard(pos, what):
+            if isc and not in_c_comment(regions, starts, pos):
+                res["stop"].append((P, text.count("\n", 0, pos) + 1, what))
+                return False
+            return True
+
+        # (i) ../ relative references
+        def rel(m):
+            pre, body = m.group(1), m.group(2)
+            tail = ""
+            while body.endswith(".") and not body.endswith("/."):
+                body, tail = body[:-1], tail + "."
+            tok = pre + body
+            tgt = os.path.normpath(os.path.join(os.path.dirname(P), tok))
+            covered.append((m.start(), m.end()))
+            if tgt.startswith(".."):
+                return m.group(0)
+            ntgt = plan.remap_pre(tgt)
+            nrel = os.path.relpath(ntgt, os.path.dirname(Q))
+            if body.endswith("/"):
+                nrel += "/"
+            if nrel == tok:
+                return m.group(0)
+            if not guard(m.start(), tok):
+                return m.group(0)
+            bump(kind, "relative")
+            # a link that worked before the move must still resolve after it
+            if tgt in pre_exists and ntgt not in post_exists:
+                res["deadlinks"].append((Q, text.count("\n", 0, m.start()) + 1, tok))
+            return nrel + tail
+        moving = (P != Q) or bullet_mode
+        if moving or any(e in text for e in plan.entries):
+            text2 = REL.sub(rel, text)
+        else:
+            text2 = text
+        text = text2 if text2 != text else text
+
+        # (ii) bare names inside docs/design top-level files
+        if os.path.dirname(P) == DESIGN:
+            alt = "|".join(re.escape(n) for n in sorted(top_names, key=len, reverse=True))
+            if alt:
+                falt = "|".join(re.escape(n) for n in sorted(top_names, key=len, reverse=True) if not n.endswith("/")) or "(?!)"
+                dalt = "|".join(re.escape(n) for n in sorted(top_names, key=len, reverse=True) if n.endswith("/")) or "(?!)"
+                bare = re.compile(r"(?<![\w/.~$-])((?:%s)(?![\w])|(?:%s))" % (falt, dalt))
+
+                def bare_sub(m):
+                    n = m.group(1)
+                    tgt = "%s/%s" % (DESIGN, n.rstrip("/"))
+                    ntgt = plan.remap_pre(tgt)
+                    nrel = os.path.relpath(ntgt, os.path.dirname(Q))
+                    if n.endswith("/"):
+                        nrel += "/"
+                    if nrel == n:
+                        return n
+                    if n.endswith("/") is False and n in [x for x in top_names if x.endswith("/")]:
+                        return n
+                    bump(kind, "bare-name")
+                    return nrel
+                text = bare.sub(bare_sub, text)
+
+        # A1 / A2 / A3 absolute and split-path forms
+        def a1_sub(m):
+            n = m.group(1)
+            if not dot_follows_ok(plan, text, m.end(1), n):
+                return m.group(0)
+            if not guard(m.start(), m.group(0)):
+                return m.group(0)
+            bump(kind, "path")
+            return "design/%s/%s" % (fam, n)
+
+        def a23_sub(m):
+            if not dot_follows_ok(plan, text, m.end(4), m.group(4)):
+                return m.group(0)
+            if not guard(m.start(), m.group(0)):
+                return m.group(0)
+            bump(kind, "split-path")
+            q1, sep, q2, n = m.group("q1"), m.group("sep"), m.group("q2"), m.group(4)
+            return "%sdesign%s%s%s%s%s%s%s%s" % (q1, q1, sep, q2, fam, q2, sep, q2, n)
+        text = a1.sub(a1_sub, text)
+        text = a2.sub(a23_sub, text)
+        text = a3.sub(a23_sub, text)
+
+        # moved code: `..` components the rewriter could not cover
+        if moving and not bullet_mode and not P.endswith(".md"):
+            for m in DOTDOT.finditer(text):
+                if not any(s <= m.start() < e for s, e in covered):
+                    res["hand"].append((Q, text.count("\n", 0, m.start()) + 1, "`..` path component in a moved file"))
+        return text
+
+    # parent CLAUDE.md bullets
+    parent = "%s/CLAUDE.md" % DESIGN
+    ptext = read(root, parent) or ""
+    bullets, kept = split_bullets(ptext, plan)
+    famp = "%s/CLAUDE.md" % plan.fam_dir
+    moved_bul = [rewrite(parent, famp, b, bullet_mode=True) for b in bullets["moved"]]
+
+    for p in sorted(cand):
+        if is_history(p) or p.startswith("worktrees/"):
+            continue
+        text = read(root, p)
+        if text is None:
+            continue
+        q = moved.get(p, p)
+        if p == parent:
+            text = kept_text(kept)
+        new = rewrite(p, q, text)
+        if new != (read(root, p) if p != parent else ptext) or q != p:
+            res["texts"][p] = (q, new)
+
+    # family CLAUDE.md and the parent pointer
+    ptxt = res["texts"].get(parent, (parent, ptext))[1]
+    famfile_exists = os.path.exists(os.path.join(root, famp))
+    ftxt = read(root, famp) if famfile_exists else None
+    lines = list(moved_bul)
+    for e in plan.entries:
+        if not any(e in b for b in moved_bul):
+            lines.append("- `%s%s` — %s\n" % (e, "/" if plan.dir_flags[e] else "", describe(plan, e)))
+    if ftxt is None:
+        ftxt = ("# docs/design/%s/ — %s\n\n"
+                "Design notes of this family, moved out of docs/design/ ([DESIGN-DIRS]); the living-note rules, the three\n"
+                "standing questions and the glob rules are in the parent docs/design/CLAUDE.md. A dead old path in a\n"
+                "dated record resolves through docs/design/MOVES.tsv.\n\n## Files\n\n" % (fam, plan.purpose))
+        res["family_new"] = True
+    else:
+        if not ftxt.endswith("\n"):
+            ftxt += "\n"
+    ftxt += "".join(l if l.endswith("\n") else l + "\n" for l in lines)
+    res["family_text"] = (famp, ftxt)
+    pointer = "- `%s/` — %s; its CLAUDE.md lists the files.\n" % (fam, plan.purpose)
+    if re.search(r"^- `%s/`" % re.escape(fam), ptxt, re.M):
+        pass
+    elif bullets["at"] is not None and bullets["at"] <= len(kept):
+        ptxt = insert_line(ptxt, kept, bullets["at"], pointer, plan)
+    else:
+        ptxt = ptxt + ("" if ptxt.endswith("\n") else "\n") + pointer
+        res["hand"].append((parent, 0, "no bullet found for the entries; the family pointer was appended at the end: move it into place"))
+    res["texts"][parent] = (parent, ptxt)
+    res["parent_pointer_added"] = True
+    for e in plan.entries:
+        res["moves_rows"].append(("%s/%s%s" % (DESIGN, e, "/" if plan.dir_flags[e] else ""),
+                                  "%s/%s%s" % (plan.fam_dir, e, "/" if plan.dir_flags[e] else "")))
+
+    # leftover + hand scan over the planned final texts
+    final = {}
+    for p in plan.tracked:
+        if is_history(p) or p.startswith("worktrees/"):
+            continue
+        q = moved.get(p, p)
+        final[q] = p
+    scan_files = set(res["texts"][p][0] for p in res["texts"]) | {x for x in cand if not is_history(x)}
+    for q in sorted(scan_files):
+        text = final_text(plan, res, q, final)
+        if text is None:
+            continue
+        leftover_scan(plan, res, q, text, a1, a2, a3, top_names)
+    res["texts"][famp] = (famp, ftxt)
+    return res
+
+
+def dirs_of(p):
+    out = []
+    while "/" in p:
+        p = p.rsplit("/", 1)[0]
+        out.append(p)
+    return out
+
+
+def final_text(plan, res, q, final):
+    if q == res["family_text"][0]:
+        return res["family_text"][1]
+    old = final.get(q)
+    for p, (qq, t) in res["texts"].items():
+        if qq == q:
+            return t
+    if old is None:
+        return None
+    return read(plan.root, old)
+
+
+def leftover_scan(plan, res, q, text, a1, a2, a3, top_names):
+    cands = [(a1, "path"), (a2, "split-path"), (a3, "split-path")]
+    for rx, label in cands:
+        for m in rx.finditer(text):
+            n = m.group(1) if rx is a1 else m.group(4)
+            if not dot_follows_ok(plan, text, m.end(1 if rx is a1 else 4), n):
+                continue
+            ln = text.count("\n", 0, m.start()) + 1
+            res["leftover"].append((q, ln, m.group(0)))
+    if os.path.dirname(q) == DESIGN:
+        alt = "|".join(re.escape(e) + ("/" if plan.dir_flags[e] else "(?![\\w])") for e in plan.entries)
+        for m in re.finditer(r"(?<![\w/.~$-])(%s)" % alt, text):
+            res["leftover"].append((q, text.count("\n", 0, m.start()) + 1, "bare " + m.group(1)))
+    # wrapped path across a newline
+    for e in plan.entries:
+        for m in re.finditer(r"design/[ \t]*\\?\n[ \t#*/;\"'+\\.,-]*%s(?![A-Za-z0-9_])" % re.escape(e), text):
+            res["hand"].append((q, text.count("\n", 0, m.start()) + 1, "path wrapped across a line: " + e))
+    # variable / unrecognised joins in code files
+    if not q.endswith((".md", ".txt")) and not q.startswith(DESIGN + "/"):
+        for e in plan.entries:
+            for m in re.finditer(r"(?<=[/\"'])%s(?=[/\"'\s)]|$)" % re.escape(e), text):
+                before = text[max(0, m.start() - len(plan.family) - 1):m.start()]
+                if before == plan.family + "/":
+                    continue
+                if re.search(r"design[\"']\s*[,/]\s*[\"']%s[\"']\s*[,/]\s*[\"']$" % re.escape(plan.family), text[max(0, m.start() - 80):m.start()]):
+                    continue
+                ln = text.count("\n", 0, m.start()) + 1
+                res["hand"].append((q, ln, "possible path join naming " + e))
+
+
+def split_bullets(text, plan):
+    """returns ({'moved': [bullet text...], 'at': index into kept list}, kept_blocks).
+    kept is a list of text blocks; a moved bullet is replaced by a None marker."""
+    lines = text.splitlines(keepends=True)
+    blocks = []
+    i = 0
+    while i < len(lines):
+        if lines[i].startswith("- "):
+            j = i + 1
+            while j < len(lines) and lines[j].strip() and not re.match(r"- |#|\* ", lines[j]):
+                j += 1
+            blocks.append(("".join(lines[i:j]), True))
+            i = j
+        else:
+            blocks.append((lines[i], False))
+            i += 1
+    names = set(plan.entries)
+    out = {"moved": [], "at": None}
+    kept = []
+    for blk, isb in blocks:
+        if isb:
+            m = re.match(r"- \*{0,2}`([^`]+)`", blk)
+            head = m.group(1).rstrip("/") if m else None
+            if head in names or (head and head.split("/")[0] in names and "/" in head):
+                out["moved"].append(blk)
+                if out["at"] is None:
+                    out["at"] = len(kept)
+                    kept.append(None)
+                continue
+        kept.append(blk)
+    return out, kept
+
+
+def kept_text(kept):
+    return "".join(b for b in kept if b is not None)
+
+
+def insert_line(ptxt, kept, at, pointer, plan):
+    """ptxt is the rewritten parent; re-find the marker position by rebuilding from kept."""
+    # kept[at] is the marker; the rewritten text no longer has it, so locate the previous block's end.
+    before = "".join(b for b in kept[:at] if b is not None)
+    # the rewritten text begins with the (possibly rewritten) `before`; find the offset by line count
+    nlines = before.count("\n")
+    parts = ptxt.splitlines(keepends=True)
+    return "".join(parts[:nlines]) + pointer + "".join(parts[nlines:])
+
+
+def describe(plan, e):
+    base = os.path.join(plan.root, DESIGN, e)
+    for cand in ([base] if os.path.isfile(base) else [os.path.join(base, "CLAUDE.md"), os.path.join(base, "README.md")]):
+        try:
+            with open(cand, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if line.startswith("# "):
+                        return line[2:].strip()
+        except OSError:
+            pass
+    return "(no description yet)"
+
+
+def report(plan, res, apply_mode):
+    moved = res["moved"]
+    print("design_move: family %s/ <- %s" % (plan.fam_dir, ", ".join(plan.entries)))
+    print("files moved: %d" % len(moved))
+    for k in sorted(moved)[:60]:
+        print("  mv %s -> %s" % (k, moved[k]))
+    if len(moved) > 60:
+        print("  ... %d more" % (len(moved) - 60))
+    print("references rewritten by kind:")
+    tot = 0
+    for (k, lab), n in sorted(res["kinds"].items()):
+        print("  %-14s %-11s %d" % (k, lab, n))
+        tot += n
+    print("  total %d in %d files" % (tot, len(res["texts"])))
+    for title, key in (("STOP (path in C code, an abi question)", "stop"),
+                       ("LEFTOVER (a living file still names an old path)", "leftover"),
+                       ("HAND EDITS needed", "hand"),
+                       ("DEAD LINKS created in moved files", "deadlinks")):
+        if res[key]:
+            print("%s: %d" % (title, len(res[key])))
+            for f, ln, what in sorted(set(res[key])):
+                print("  %s:%s: %s" % (f, ln, what))
+
+
+def decide(res, allow_hand):
+    if res["stop"]:
+        return 3
+    if res["leftover"] or res["deadlinks"]:
+        return 2
+    if res["hand"] and not allow_hand:
+        return 4
+    return 0
+
+
+def do_apply(plan, res):
+    root = plan.root
+    os.makedirs(os.path.join(root, plan.fam_dir), exist_ok=True)
+    for e in plan.entries:
+        git(root, "mv", "%s/%s" % (DESIGN, e), "%s/%s/%s" % (DESIGN, plan.family, e))
+    changed = []
+    for p, (q, new) in res["texts"].items():
+        write(root, q, new)
+        changed.append(q)
+    mp = os.path.join(root, DESIGN, "MOVES.tsv")
+    date = plan.date
+    with open(mp, "a", encoding="utf-8") as f:
+        if os.path.getsize(mp) == 0:
+            f.write("old\tnew\tdate\n")
+        for old, new in res["moves_rows"]:
+            f.write("%s\t%s\t%s\n" % (old, new, date))
+    changed.append("%s/MOVES.tsv" % DESIGN)
+    git(root, "add", "--", *sorted(set(changed)))
+
+
+def check(plan):
+    """verify an applied move on the current tree."""
+    root = plan.root
+    plan.dir_flags = {e: os.path.isdir(os.path.join(root, plan.fam_dir, e)) for e in plan.entries}
+    bad = []
+    for e in plan.entries:
+        if not os.path.exists(os.path.join(root, plan.fam_dir, e)):
+            bad.append((plan.fam_dir + "/" + e, 0, "entry missing in the family dir"))
+        if os.path.exists(os.path.join(root, DESIGN, e)):
+            bad.append((DESIGN + "/" + e, 0, "entry still at the old path"))
+    if not os.path.isfile(os.path.join(root, plan.fam_dir, "CLAUDE.md")):
+        bad.append((plan.fam_dir + "/CLAUDE.md", 0, "family dir has no CLAUDE.md"))
+    ptxt = read(root, DESIGN + "/CLAUDE.md") or ""
+    for e in plan.entries:
+        if re.search(r"^- \*{0,2}`%s/?`" % re.escape(e), ptxt, re.M):
+            bad.append((DESIGN + "/CLAUDE.md", 0, "parent still has a line for " + e))
+    a1, a2, a3, _ = build_rewriters(plan)
+    res = {"leftover": [], "hand": []}
+    for p in plan.tracked:
+        if is_history(p) or p.startswith("worktrees/"):
+            continue
+        if not os.path.isfile(os.path.join(root, p)):
+            continue
+        text = read(root, p)
+        if text is None:
+            continue
+        leftover_scan(plan, res, p, text, a1, a2, a3, None)
+    return bad + [(f, ln, w) for f, ln, w in res["leftover"]], res["hand"]
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True, description="move docs/design entries into a family dir (see the file header)")
+    ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--allow-hand", action="store_true")
+    ap.add_argument("--purpose")
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--root")
+    ap.add_argument("family")
+    ap.add_argument("entries", nargs="+")
+    a = ap.parse_args()
+    root = a.root or subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    if not root:
+        sys.exit("design_move: not in a git repository")
+    if "/" in a.family or a.family in ("", ".", ".."):
+        sys.exit("design_move: FAMILY must be one directory name")
+    plan = Plan(root, a.family, a.entries, a.purpose or "%s design notes" % a.family.replace("_", " "))
+    plan.date = a.date
+    if a.check:
+        bad, hand = check(plan)
+        for f, ln, w in sorted(set(bad)):
+            print("  %s:%s: %s" % (f, ln, w))
+        for f, ln, w in sorted(set(hand)):
+            print("  hand: %s:%s: %s" % (f, ln, w))
+        print("design_move --check: %s" % ("FAIL, %d problem(s)" % len(bad) if bad else "ok"))
+        return 2 if bad else (4 if hand else 0)
+    if a.apply and git(root, "status", "--porcelain", "--untracked-files=no").strip():
+        sys.exit("design_move: the tree is not clean (commit or park first)")
+    res = run_plan(plan, a.apply)
+    report(plan, res, a.apply)
+    rc = decide(res, a.allow_hand)
+    if not a.apply:
+        print("design_move: DRY RUN (nothing written); --apply would exit %d" % rc)
+        return rc
+    if rc in (2, 3) or (rc == 4 and not a.allow_hand):
+        print("design_move: REFUSED, nothing written (rc=%d)" % rc)
+        return rc
+    do_apply(plan, res)
+    bad, hand = check(plan)
+    for f, ln, w in sorted(set(bad)):
+        print("  VERIFY FAIL %s:%s: %s" % (f, ln, w))
+    if bad:
+        return 2
+    print("design_move: applied; verify ok; %d hand edit(s) pending" % len(set(res["hand"])))
+    return 4 if res["hand"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
