@@ -26,7 +26,6 @@
  * failure a sabotage matrix cannot tell from an infrastructure fault —
  * MEASURED: sabotage row S175 segfaulted HERE before the counter existed. */
 
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -78,6 +77,8 @@ typedef struct {
      * `A_WCLASS` is one `N_WCHAR` over its code points instead of its byte
      * child, and an `A_CTX` keeps its non-ASCII members (ucp_design.md §3.1). */
     bool island;
+    /* K179 the machine this NFA is for is OPTIONAL (`nst`'s cap crossing). */
+    bool optional;
 } NB;
 
 /* [M4.5b] A_CAP IS INVISIBLE HERE, and that is load-bearing in two places at
@@ -149,15 +150,6 @@ static void patch_join(NB *b, Patch *dst, Patch *src)
 
 typedef struct { int start; Patch out; } Frag;
 
-/* K179 writes the [SEL-1] overflow record for an NFA-state-cap crossing, the
- * text `dfa_decline`'s count rows write for theirs (ENGINE_WHY reads it). */
-static void cx_note_nfa_overflow(Ctx *cx, long long limit)
-{
-    cx->dfa_overflowed = true;
-    snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-             "dfa overflowed: >%lld NFA states", limit);
-}
-
 /* Allocates a fresh NFA state of kind `k`, refusing past the per-compile
  * NFA-state cap (raise-only override via --max-nfa-states, or
  * PCREC_MAX_NFA_STATES) and growing the state array (doubling from 64,
@@ -172,17 +164,14 @@ static int nst(NB *b, NKind k)
     const long long max_nfa_states = b->cx->opt->max_nfa_states
                                     ? (long long)b->cx->opt->max_nfa_states
                                     : PCREC_MAX_NFA_STATES;
-    if (nfa->n >= max_nfa_states) {
-        /* K179 the cap is a DFA-side build overflow like dfa.c's `dfa_decline`
-         * mandatory arm: this NFA exists for the DFA (the engine or the VM's
-         * prefilter), so the crossing writes [SEL-1]'s overflow record and the
-         * ladder's overflow rows decide (auto declines to the VM or drops the
-         * prefilter; `--engine=dfa`, `-fprefilter` and an island route still
-         * refuse, `fit_sel1_eligible`). The record is read only by the retry. */
-        cx_note_nfa_overflow(b->cx, max_nfa_states);
-        pcrec_ctx_fail(b->cx, 0, "pattern too large (NFA exceeds %lld states; "
-                 "raise with --max-nfa-states)", max_nfa_states);
-    }
+    /* K179 the cap is one arrival of the DFA-side decline table (src/ir/dfa.c
+     * `decline_kinds[]`, row `nfa-states`): this NFA exists for the DFA (the
+     * engine or the VM's prefilter), so the crossing is a [SEL-1] overflow and
+     * the ladder's overflow rows decide (auto declines to the VM or drops the
+     * prefilter; `--engine=dfa`, `-fprefilter` and an island route still
+     * refuse, `fit_sel1_eligible`). The refusal text is the cap's own. */
+    if (nfa->n >= max_nfa_states)
+        pcrec_nfa_cap_decline(b->cx, b->optional, max_nfa_states);
     if (nfa->n == nfa->cap) {
         int ncap = nfa->cap ? nfa->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY, so a failure leaves the live
@@ -1253,7 +1242,7 @@ const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, fals
 const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true };
 
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
-                     const NfaLower *lower)
+                     const NfaLower *lower, bool optional)
 {
     /* [OPT-4] REBUILDABLE IN PLACE. `compile.c`'s build gate measures the
      * exact machine and then, above the knee, rebuilds it collapsed into the
@@ -1263,6 +1252,7 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     nfa->n = 0;
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
     nfa->lower = *lower;
+    nfa->optional = optional;   /* K179 later passes on this NFA (wrap, mark distances) read it */
     nfa->nchk = 0;
     nfa->prime = NULL;   /* [CHECKERS] U2c-3 the priming table is per build */
     /* [CHECKERS] U2b §3.1's DECLARED NON-COMBINATION, held at the record
@@ -1272,7 +1262,7 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     if (lower->ntails > 0 && lower->look == NFA_LOOK_PRODUCT)
         pcrec_ctx_fail(cx, 0, "internal error: a lowering record with end-mark "
                        "tails and look = PRODUCT (checkers.md §3.1)");
-    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island };
+    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island, optional };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1343,7 +1333,7 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
     int *map = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * (size_t)w * sizeof *map);
     int *work = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * (size_t)w * sizeof *work);
     int nwork = 0, head = 0;
-    NB b = { cx, nfa, false, 0, false, NULL, 0, false };
+    NB b = { cx, nfa, false, 0, false, NULL, 0, false, nfa->optional };
 
     if (n) memcpy(old, nfa->st, (size_t)n * sizeof *old);
     for (int i = 0; i < n * w; i++) map[i] = -1;
@@ -1524,7 +1514,7 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
      * encoding, so no gate is built and no omission is checked */
     const PcrecEnc *e = wgate == PCREC_WRAP_GATE_NONE
                         ? NULL : pcrec_enc_by_id(cx->opt->encoding);
-    NB b = { cx, nfa, false, 0, false, NULL, 0, nfa->lower.island };
+    NB b = { cx, nfa, false, 0, false, NULL, 0, nfa->lower.island, nfa->optional };
     int sp = nst(&b, N_SPLIT);
     int any;
     if (nfa->lower.island) {

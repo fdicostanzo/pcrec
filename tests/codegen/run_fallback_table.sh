@@ -402,11 +402,25 @@ frefmsg seq-declboth 'pattern too large: [0-9]+ bytes of emitted code \(limit 31
 # builds more than PCREC_MAX_NFA_STATES (131,072) states. `--engine=dfa` and
 # `-fprefilter` keep the refusal (the rows' eligibility, `fit_sel1_eligible`).
 W_NFAOVF='a{0,65535}b'
-fseq seq-nfaovf   trplain ok 'sel1-collapse@overflow > sel1-drop@overflow'      "$W_NFAOVF"
-fstate seq-nfaovf 2 'dd=1'
+# r186 F1: the collapse rung builds the count-collapsed NFA DIRECTLY (the exact
+# one just crossed the cap), so the collapse rung succeeds on its first try and
+# the artifact ships the collapsed prefilter; `-fno-prefilter-collapse` denies
+# the rung and the prefilter is dropped (sel1-drop alone).
+fseq seq-nfaovf   trplain ok 'sel1-collapse@overflow'                           "$W_NFAOVF"
+fstate seq-nfaovf 1 'cr=1'
+fseq seq-nfaovfd  trplain ok 'sel1-drop@overflow'                               "$W_NFAOVF" -fno-prefilter-collapse
 fseq seq-nfadfa   trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=dfa
 fseq seq-nfapf    trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=vm -fprefilter
 fwhy seq-nfaovf '^dfa overflowed: >131072 NFA states at pattern offset 0$'
+nfa_pf() {   # id want-ENGINE_SEL want-VM_PREFILTER [flag]
+    local id="$1" wsel="$2" wpf="$3"; shift 3
+    if ! compile "$id" trplain "$W_NFAOVF" "$@"; then bad "$id: the compile refused: $(head -1 "$WORK/$id.err")"; return; fi
+    local gs gp; gs="$(stamp ENGINE_SEL "$WORK/$id.c")"; gp="$(stamp VM_PREFILTER "$WORK/$id.c")"
+    [ "$gs/$gp" = "$wsel/$wpf" ] && ok "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp" \
+                                 || bad "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp, expected $wsel/$wpf"
+}
+nfa_pf nfapf-def  collapsed-prefilter hybrid
+nfa_pf nfapf-deny overflowed-dfa      none   -fno-prefilter-collapse
 # [K179] the refusal text after a decline is the VM's own when the VM is over a
 # cap too (a 40,000-word alternation: more than 131,072 NFA states AND VM
 # nodes), never the NFA's: the pattern is an .rxt (over one argv string's size).
@@ -521,7 +535,7 @@ frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
 frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
-frec att-nfaovf   trplain attrib '-|overflowed-dfa from=sel1-drop'              "$W_NFAOVF"
+frec att-nfaovf   trplain attrib '-|collapsed-prefilter from=sel1-collapse'     "$W_NFAOVF"
 frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
 frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"

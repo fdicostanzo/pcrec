@@ -310,7 +310,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
                        "(pattern offset %zu)", c->look->reg_at);
-    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo);
+    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo, false);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
     if (!ok)
