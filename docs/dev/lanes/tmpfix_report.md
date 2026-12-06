@@ -41,3 +41,4 @@ All run niced, bounded, from the worktree, logs under /var/tmp/pcrec-pcrec/scrat
 ## STATE AT HANDOFF
 Rulings file docs/dev/lanes/tmpfix_rulings.md was empty at launch and at each re-read: last R-n applied: none.
 Validation COMPLETE; nothing owed (the landing lane queues make test). Branch lane/tmpfix, scratch and drills under /var/tmp/pcrec-pcrec/scratch/tmpfix/ (mutate2.py, drill2.sh, wdm/).
+OWED: none
