@@ -538,7 +538,7 @@ fi
 # when the script is run directly instead of under make. Allowlist:
 # tests/lib/bare_tmp_allowlist.tsv (reasoned rows; goal empty). Each claimed
 # form is plant-tested one by one (a plant the scanner passes = a blind form);
-# the scanner itself is mutation-tested against these plants (r178 CHECK-4).
+# the scanner itself was mutation-tested against these plants at r178b/r178c (r178 CHECK-4; harness not in the tree).
 tcensus_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv" 1500 250 2>&1)"; tcensus_rc=$?
 if [ "$tcensus_rc" -eq 0 ]; then
     ok "temp-root census: every mktemp / python tempfile site in tests/ and scripts/ is rooted under scripts/tmpdir.sh (${tcensus_out##*: }; allowlist rows: $(grep -vc '^#' "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv"))"
