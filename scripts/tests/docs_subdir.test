@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# scripts/tests/docs_subdir.test -- planted-case self-test of D205's check
+# (scripts/check_docs_subdir.sh, called from scripts/hooks/pre-commit). A
+# scratch git repo holds copies of the hook, the check and the allowlist; each
+# case stages a change and runs the hook DIRECTLY (nothing is installed into
+# any .git). Refusal plants must fail with the check present, and a MUTANT
+# check (refusal neutered) must turn them green-wrong: the test proves its own
+# refusal rows can fail. The "allowlisted" plants use the REAL allowlist; the
+# empty-allowlist control proves those rows depend on it.
+set -u
+ROOT_DIR="$(builtin cd "$(dirname "$0")/../.." && pwd)"
+. "$ROOT_DIR/scripts/tmpdir.sh" >/dev/null 2>&1
+S="${PCREC_TMPDIR:-/var/tmp/pcrec-$(id -un)}/scratch/docs_subdir.$$"
+mkdir -p "$S" || exit 2
+trap 'rm -rf "$S"' EXIT
+pass=0; fail=0
+
+mkrepo() {   # DIR CHECKSCRIPT
+    local d="$1"
+    rm -rf "$d"; mkdir -p "$d/scripts/hooks"
+    git -C "$d" init -q
+    git -C "$d" config user.email t@t; git -C "$d" config user.name t
+    cp "$ROOT_DIR/scripts/hooks/pre-commit" "$d/scripts/hooks/pre-commit"
+    cp "$2" "$d/scripts/check_docs_subdir.sh"; chmod +x "$d/scripts/check_docs_subdir.sh"
+    cp "$ROOT_DIR/scripts/docs_subdir_allow.txt" "$d/scripts/"
+    mkdir -p "$d/docs/design/fam" "$d/docs/dev" "$d/docs/spec"
+    echo old > "$d/docs/design/old.md"; echo old > "$d/docs/design/fam/in.md"
+    echo old > "$d/docs/dev/oldmemo.md"; echo x > "$d/docs/dev/plan.md"; echo old > "$d/docs/spec/old.md"
+    git -C "$d" add -A; git -C "$d" commit -q --no-verify -m init
+}
+# run WANT(refuse|accept) REPO LABEL [ENV...] -- runs hook on the staged state
+run() {
+    local want="$1" d="$2" label="$3"; shift 3
+    local out rc
+    out="$(builtin cd "$d" && env "$@" bash scripts/hooks/pre-commit 2>&1)"; rc=$?
+    if { [ "$want" = refuse ] && [ $rc -ne 0 ] && printf '%s' "$out" | grep -q 'D205'; } || \
+       { [ "$want" = accept ] && [ $rc -eq 0 ]; }; then pass=$((pass+1))
+    else fail=$((fail+1)); echo "FAIL: want $want rc=$rc :: $label :: $out"; fi
+}
+stage() { git -C "$1" add -A; }
+reset() { git -C "$1" reset -q --hard; git -C "$1" clean -qfd; }
+
+plants() {   # REPO MODE(real|mutant)
+    local d="$1" m="$2" refuse=refuse
+    [ "$m" = mutant ] && refuse=accept   # a neutered check accepts everything
+    reset "$d"; echo n > "$d/docs/design/x.md"; stage "$d"
+    run $refuse "$d" "add docs/design/x.md"
+    reset "$d"; echo n > "$d/docs/dev/memo.md"; stage "$d"
+    run $refuse "$d" "add docs/dev/memo.md"
+    reset "$d"; echo n > "$d/docs/design/fam/x.md"; stage "$d"
+    run accept "$d" "add docs/design/fam/x.md"
+    reset "$d"; echo n > "$d/docs/dev/owner.md"; stage "$d"
+    run accept "$d" "add allowlisted docs/dev/owner.md"
+    reset "$d"; echo n > "$d/docs/design/NOTES.md"; stage "$d"
+    run accept "$d" "add allowlisted docs/design/NOTES.md"
+    reset "$d"; git -C "$d" mv docs/design/fam/in.md docs/design/inbound.md; stage "$d"
+    run $refuse "$d" "rename INTO the top level"
+    reset "$d"; git -C "$d" mv docs/design/old.md docs/design/renamed_within.md; stage "$d"
+    run accept "$d" "rename within the top level"
+    reset "$d"; echo n > "$d/docs/design/solo.md"; stage "$d"
+    run accept "$d" "family-of-one escape" PCREC_FAMILY_OF_ONE=docs/design/solo.md
+    reset "$d"; echo n > "$d/docs/design/solo.md"; echo n > "$d/docs/design/other.md"; stage "$d"
+    run $refuse "$d" "escape names only one of two new files" PCREC_FAMILY_OF_ONE=docs/design/solo.md
+    reset "$d"; echo more >> "$d/docs/dev/oldmemo.md"; stage "$d"
+    run accept "$d" "modify existing top-level file"
+    reset "$d"; echo n > "$d/docs/spec/new.md"; stage "$d"
+    run accept "$d" "add docs/spec/new.md"
+}
+
+# Real check.
+mkrepo "$S/real" "$ROOT_DIR/scripts/check_docs_subdir.sh"
+plants "$S/real" real
+# Control: empty allowlist -> the allowlisted additions are refused (the rows
+# above depend on the allowlist, not on some other accept path).
+reset "$S/real"; : > "$S/real/scripts/docs_subdir_allow.txt"; echo n > "$S/real/docs/dev/owner.md"; git -C "$S/real" add docs/dev/owner.md
+run refuse "$S/real" "control: owner.md with an EMPTY allowlist"
+# Allowlist hygiene: every entry carries a reason; no entry is blank-globbed.
+bad=$(grep -vE '^\s*(#|$)' "$ROOT_DIR/scripts/docs_subdir_allow.txt" | grep -vcE '^[^ #]+ +# .{8,}')
+if [ "$bad" = 0 ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $bad allowlist entries lack a reason"; fi
+# Mutant check: the refusal neutered must flip the refusal rows (the test can fail).
+sed 's/^    rc=1$/    :/' "$ROOT_DIR/scripts/check_docs_subdir.sh" > "$S/mutant.sh"
+if cmp -s "$S/mutant.sh" "$ROOT_DIR/scripts/check_docs_subdir.sh"; then fail=$((fail+1)); echo "FAIL: mutant did not change the check"; fi
+mkrepo "$S/mut" "$S/mutant.sh"
+plants "$S/mut" mutant
+
+echo "docs_subdir.test: $pass passed, $fail failed"
+[ "$fail" = 0 ] && echo "docs_subdir.test: DONE rc=0" || { echo "docs_subdir.test: DONE rc=1"; exit 1; }

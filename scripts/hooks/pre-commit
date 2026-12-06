@@ -77,4 +77,16 @@ if printf '%s\n' "$staged" | grep -qE '(^|/)CLAUDE\.md$'; then
         rc=1
     fi
 fi
+# (4) D205: no NEW file directly under docs/design/ or docs/dev/ (family
+# subdirectory rule; additions only; allowlist + the PCREC_FAMILY_OF_ONE
+# escape live in scripts/check_docs_subdir.sh). Judges the staged name-status.
+if git diff --cached --name-only --diff-filter=ACR | grep -qE '^docs/(design|dev)/[^/]+$' || \
+   git diff --cached --name-status -M --diff-filter=R | grep -qE '\tdocs/(design|dev)/[^/]+$'; then
+    if [ ! -x scripts/check_docs_subdir.sh ]; then
+        echo "pre-commit: scripts/check_docs_subdir.sh is missing in this tree; D205 check skipped" >&2
+    elif ! scripts/check_docs_subdir.sh --staged; then
+        echo "pre-commit: a new top-level docs/design or docs/dev file — commit blocked (D205; the escape is named above)." >&2
+        rc=1
+    fi
+fi
 exit $rc
