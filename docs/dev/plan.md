@@ -2516,6 +2516,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a user report, or the next change touching ill-formed-position semantics under -e utf8
   refs: docs/dev/known_issues.md K74 (and K73, K75 fixed); D132; D133; D37; [FEAT-FAMILIES]; docs/dev/lanes/k73utf_report.md
   First step when picked up: ONE pcre2-reader question (D181) — is PCRE2's answer for `$`, `\B`, `\z`, `\Z`, `(?m)$`, `(?<!.)` at an ill-formed subject end under PCRE2_MATCH_INVALID_UTF a defined rule or a quirk? Defined: fix pcrec to match (likely an abi event). Quirk: follow the standard and file upstream (D26 addendum). Witnesses from k73utf_evidence/ and iterdoc_report.md.
+- [SIZE-ISLANDS] STATE:not-started — an over-size DFA becomes a VM with DFA islands, moving chunks to the VM until it fits
+  filed: 2026-12-06 owner (size-decline: "as an interim solution I agree. However, this should also be pursued as a partial vm/dfa hybrid. A vm with dfa islands. Then we convert strategic chunks of the dfa graph into vm until we pass threshold.")
+  status (2026-12-06): not started; the interim (K177: a whole over-size DFA artifact declines to the VM under --engine=auto) is lane k177fix
+  next: architecture note first ([ARCH-STEP]), from APPROACH.md "DFA islands inside the VM engine", D50 (this row is its new trigger), the stream manifesto (islands as admission rows) and [FIT-RUNG-ORDER]; the design question is which chunks move
+  refs: K177; [ENG-ISL] (closed: the VM alternation island); [ISL-PRICE]; [FIT-RUNG-ORDER]; [CHECKERS] 3.7 (product size); decisions D50 D137
 - [ISL-PRICE] STATE:not-started — the VM island-vs-chain pick row prices by SIZE, not by work
   filed: 2026-11-06 manager (lane altbuild R2)
   status (2026-11-06): not started; witness x(?:[éà]|q2|r3)y forced-VM: after the alternation merge shrinks the chain, the row picks the chain at 2.0x the island's instructions (325.5M vs 161.5M); no corpus/bench cell yet
