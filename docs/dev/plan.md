@@ -2521,6 +2521,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: a user report, or the next change touching ill-formed-position semantics under -e utf8
   refs: docs/dev/known_issues.md K74 (and K73, K75 fixed); D132; D133; D37; [FEAT-FAMILIES]; docs/dev/lanes/k73utf_report.md
   First step when picked up: ONE pcre2-reader question (D181) — is PCRE2's answer for `$`, `\B`, `\z`, `\Z`, `(?m)$`, `(?<!.)` at an ill-formed subject end under PCRE2_MATCH_INVALID_UTF a defined rule or a quirk? Defined: fix pcrec to match (likely an abi event). Quirk: follow the standard and file upstream (D26 addendum). Witnesses from k73utf_evidence/ and iterdoc_report.md.
+- [SCRIPT-TESTS-RUN] STATE:not-started — no scripts/tests/*.test runs in make test or the battery; only the lane that wrote one runs it
+  filed: 2026-12-06 manager (review r185 F5)
+  status (2026-12-06): not started; the self-tests of the box queue, queue monitor, wtprune, watchdog and the new doc checks are lane-run claims only
+  next: a census of the self-tests (count, wall time, which take the box lock or need a live queue), then wire the fast ones into make test and the slow ones into the full battery (D177); a test that cannot run unattended says so in its header
+  refs: docs/dev/reviews/2026-12-06-r185-subdirrule.md; scripts/fullsuite_job.sh; D177; memory pcrec-check-design-lessons (K35: populations nobody counts)
 - [SIZE-ISLANDS] STATE:not-started — an over-size DFA becomes a VM with DFA islands, moving chunks to the VM until it fits
   filed: 2026-12-06 owner (size-decline: "as an interim solution I agree. However, this should also be pursued as a partial vm/dfa hybrid. A vm with dfa islands. Then we convert strategic chunks of the dfa graph into vm until we pass threshold.")
   status (2026-12-06): not started; the interim (K177: a whole over-size DFA artifact declines to the VM under --engine=auto) is lane k177fix
