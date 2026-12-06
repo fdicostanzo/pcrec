@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+# gen.py -- u2fd27 generator/runner.
+# Usage: python3 tests/checkers_d27/gen.py [BUILD_DIR] [--only PROMISE_PREFIX] [-j N]
+# Needs BUILD_DIR/pcrec-harness and BUILD_DIR/pcrec, gcc, python3, libpcre2-8.so.0 (10.46).
+# Writes cells.tsv, findings.tsv, summary.txt next to this file. Exit 0 iff every cell holds.
+import os, sys, re, subprocess, shutil, tempfile, collections, random
+from concurrent.futures import ThreadPoolExecutor
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import lib, cases
+
+args = sys.argv[1:]
+only = None
+jobs = 4
+if "--only" in args:
+    i = args.index("--only"); only = args[i + 1]; del args[i:i + 2]
+if "-j" in args:
+    i = args.index("-j"); jobs = int(args[i + 1]); del args[i:i + 2]
+BUILD = os.path.abspath(args[0]) if args else os.path.abspath(os.path.join(HERE, "..", "..", "build"))
+SCR = os.environ.get("U2F_SCRATCH", "/var/tmp/pcrec-pcrec/scratch/u2fd27")
+WORK = tempfile.mkdtemp(prefix="run", dir=SCR) if os.path.isdir(SCR) else tempfile.mkdtemp()
+OFF_RE = re.compile(r"\(pattern offset (\d+)\)")
+
+
+def esc(b):
+    return "".join(chr(c) if 32 <= c < 127 and chr(c) not in "\\\t" else "\\x%02x" % c for c in b)
+
+
+def row(p, pat, fl, subj, frm, mode, exp, obs, eng, holds, note=""):
+    return [p, pat.replace("\n", "\\n"), " ".join(fl), subj, str(frm), mode, str(exp), str(obs), eng or "",
+            "Y" if holds else "N", note]
+
+
+def first_la(pat):
+    m = re.search(r"\(\?(?:<=|<!|=|!)", pat)
+    return m.start() if m else None
+
+
+def run_case(idx, cs):
+    rows = []
+    pat, fl, p = cs["pat"], cs["fl"], cs["p"]
+    utf = "utf8" in fl
+    ucp = "--ucp" in fl
+    ci = "-i" in fl
+    p2 = lib.P2(pat, utf, ucp, ci)
+    if cs.get("only_subs"):
+        subs = list(cs.get("subs", []))
+    else:
+        ss, rnd = lib.make_subjects(pat, cs.get("alpha"), cs.get("extra", ""), cs.get("nrand", 40))
+        subs = []
+        for s in ss:
+            for f in lib.froms_for(len(s), rnd):
+                subs.append((s, f))
+        subs += cs.get("subs", [])
+    bsubs = [(s.encode("utf-8"), len(s[:f].encode("utf-8"))) for s, f in subs]
+    equiv = None
+    exp_ans = None
+    if not p2.err:
+        exp_ans = [p2.match(b, f) for b, f in bsubs]
+    elif cs.get("s1_equiv"):
+        equiv = lib.P2(cs["s1_equiv"], utf, ucp, ci)
+        if not equiv.err:
+            exp_ans = [equiv.match(b, f) for b, f in bsubs]
+    for mode in ("lever", "default"):
+        want = cs["lev"] if mode == "lever" else cs["dfl"]
+        key = "c%d_%s" % (idx, mode)
+        c = lib.compile_case(BUILD, WORK, key, pat, fl, mode, cs.get("eng"))
+        refused = (c.rc != 0)
+        obs_eng = "refuse" if refused else c.engine
+        ok = True
+        note = ""
+        if want in ("dfa", "vm"):
+            ok = (not refused) and c.engine == want
+        elif want == "refuse":
+            ok = refused and not c.outfile
+            if ok and c.rc != 1:
+                ok = False
+                note = "exit %d" % c.rc
+            m = OFF_RE.search(c.err)
+            if ok and not m:
+                ok = False
+                note = "no pattern offset in diagnostic"
+            elif ok and m and not cs.get("no_off"):
+                n = int(m.group(1))
+                offs = cs.get("offs")
+                if cs.get("off_first_lookaround") or (offs is None and cs.get("off_re")):
+                    offs = [first_la(pat)]
+                if offs is not None and n not in offs:
+                    ok = False
+                    note = "offset %d not in %s" % (n, offs)
+        elif want == "ok":
+            ok = not refused
+        if cs.get("only_default_check") and mode == "lever":
+            ok = True
+        why_re = cs.get("why_lev" if mode == "lever" else "why_dfl")
+        if why_re and ok and want == "vm":
+            m = re.search(why_re, c.why or "")
+            if not m:
+                ok = False
+                note = "why=%r" % c.why
+            elif cs.get("offs") and int(m.group(1)) not in cs["offs"]:
+                ok = False
+                note = "why offset %s not in %s" % (m.group(1), cs["offs"])
+        if refused and want in ("?", None) and not p2.err:
+            note = ("refused where nothing promises it: " + c.err.split("\n")[-1][:120]).strip()
+        rows.append(row(p, pat, fl + ([cs["eng"]] if cs.get("eng") else []), "<engine>", "-", mode,
+                        want if want else "-",
+                        obs_eng + ((" why=" + c.why) if c.why else "")
+                        + (" err=" + c.err.split("\n")[-1][:140] if refused else ""),
+                        c.engine, ok, note))
+        if refused or c.binary is None:
+            continue
+        obs = lib.run_subjects(c, bsubs)
+        if exp_ans is None:
+            for (b, bf), o in zip(bsubs, obs):
+                rows.append(row(p, pat, fl, esc(b), bf, mode, "libpcre2 refuses (err %d)" % p2.err, o, c.engine,
+                                p == "S1", "exempt S1" if p == "S1" else "pcrec accepts, libpcre2 refuses"))
+        else:
+            for (b, bf), e, o in zip(bsubs, exp_ans, obs):
+                rows.append(row(p, pat, fl, esc(b), bf, mode, e, o, c.engine, e == o or (e.startswith("e") and o.startswith("g")), "both error" if (e != o and e.startswith("e") and o.startswith("g")) else ""))
+    p2.free()
+    if equiv:
+        equiv.free()
+    return rows
+
+
+def facts_of(pat, mode):
+    H = os.path.join(BUILD, "pcrec-harness")
+    cmd = ["nice", "-n", "19", H, "-p", "rx", "--features", "all"] + \
+        (["--harness=product"] if mode == "lever" else []) + ["--emit-facts", "--pattern", pat]
+    r = subprocess.run(cmd, capture_output=True, timeout=60)
+    val = None
+    for ln in r.stdout.decode().split("\n"):
+        f = ln.split("\t")
+        if len(f) > 6 and f[1] == "never_matches":
+            val = f[6]
+    return val
+
+
+def p8_extra():
+    rows = []
+    seen = set()
+    probes = [s.encode() for s in ["", "a", "b", "ab", "ba", "abc", "aab", "xay", "cb", "abab", "ac", "aa", "abcd",
+                                   "xyz", "z", "bc", "c", "ca", "abb", "bab"]]
+    for cs in [c for c in cases.C if c.get("nm")]:
+        pat = cs["pat"]
+        if pat in seen:
+            continue
+        seen.add(pat)
+        p2 = lib.P2(pat)
+        never = True
+        for s in probes:
+            for f in range(len(s) + 1):
+                if p2.match(s, f) != "n":
+                    never = False
+        p2.free()
+        c = lib.compile_case(BUILD, WORK, "f%d" % len(seen), pat, [], "lever", None)
+        vl = facts_of(pat, "lever")
+        vd = facts_of(pat, "default")
+        if pat in ("ab(?<=cb)", "(?=ab)ac"):
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever", "empty-machine", vl, c.engine,
+                            vl == "empty-machine"))
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "default", "no", vd, None, vd == "no"))
+            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "lever", "empty", c.scan, c.engine, c.scan == "empty"))
+        elif never:
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever",
+                            "empty-machine (inferred from promise: never matches)", vl, c.engine,
+                            vl == "empty-machine", "inferred"))
+            rows.append(row("P8", pat, [], "<RX_DFA_SCAN>", "-", "lever", "empty (inferred)", c.scan, c.engine,
+                            c.scan == "empty", "inferred"))
+        else:
+            rows.append(row("P8", pat, [], "<facts never_matches>", "-", "lever", "info: not never-matching on probes",
+                            vl, c.engine, True, "info"))
+    return rows
+
+
+def p1_rows():
+    rows = []
+    B = BUILD
+    o = os.path.join(WORK, "p1.c")
+    r = subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
+                        "--pattern", "a(?=bc)"], capture_output=True)
+    ok = r.returncode == 1 and not os.path.exists(o)
+    rows.append(row("P1", "a(?=bc)", ["--harness=product"], "<build/pcrec refuses lever>", "-", "pcrec",
+                    "exit 1, no output", "exit %d: %s" % (r.returncode, r.stderr.decode()[:80].strip()), None, ok))
+    for pat, flg in [("a(?=bc)", []), ("(?<=ab)c", []), ("x(?<=a|bc)y", ["-i"]), ("a(?=bc)", ["-e", "utf8"]),
+                     ("(a)(?=b)", []), ("(?<=ab)c|^d", [])]:
+        o1 = os.path.join(WORK, "p1h.c")
+        o2 = os.path.join(WORK, "p1p.c")
+        subprocess.run([os.path.join(B, "pcrec-harness"), "--features", "all", "-p", "rx", "-o", o1] + flg +
+                       ["--pattern", pat], capture_output=True)
+        subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "-p", "rx", "-o", o2] + flg +
+                       ["--pattern", pat], capture_output=True)
+        a = open(o1).read().replace('#include "p1h.h"', "#include X")
+        b = open(o2).read().replace('#include "p1p.h"', "#include X")
+        rows.append(row("P1", pat, flg, "<default harness artifact == build/pcrec artifact>", "-", "default",
+                        "identical", "identical" if a == b else "DIFFERENT", None, a == b))
+    return rows
+
+
+def p9_rows():
+    rows = []
+    res = {}
+    Ns = list(range(4, 41))
+
+    def comp(N, eo):
+        pat = cases.SIZE_TMPL % (N, N, N)
+        return (N, eo), lib.compile_case(BUILD, WORK, "p9_%d_%s" % (N, eo[9:]), pat, [], "lever", eo, timeout=300)
+    with ThreadPoolExecutor(jobs) as ex:
+        for k, c in ex.map(lambda t: comp(*t), [(N, eo) for N in Ns for eo in ("--engine=auto", "--engine=dfa")]):
+            res[k] = c
+    for N in Ns:
+        pat = cases.SIZE_TMPL % (N, N, N)
+        ca = res[(N, "--engine=auto")]
+        cd = res[(N, "--engine=dfa")]
+        a_ok = ca.rc == 0 and (ca.engine == "dfa" or (ca.engine == "vm" and ca.why and
+                               ca.why.startswith("dfa overflowed: >32000 states at pattern offset 0")))
+        rows.append(row("P9", pat, ["--engine=auto"], "<engine>", "-", "lever",
+                        "compiles: dfa, or vm w/ 'dfa overflowed: >32000 states at pattern offset 0'",
+                        ("refuse: " + ca.err.split("\n")[-1][:140]) if ca.rc else ("%s %s" % (ca.engine, ca.why or "")),
+                        ca.engine, a_ok, "N=%d" % N))
+        if ca.rc == 0 and ca.engine == "vm":
+            m = OFF_RE.search(cd.err)
+            d_ok = cd.rc == 1 and "too complex for the DFA engine" in cd.err and m and m.group(1) == "0"
+            rows.append(row("P9", pat, ["--engine=dfa"], "<refusal>", "-", "lever",
+                            "refused, exit 1, too complex for the DFA engine (pattern offset 0)",
+                            "exit %d %s" % (cd.rc, cd.err.split("\n")[-1][:140]), cd.engine, bool(d_ok), "N=%d" % N))
+        elif ca.rc == 0 and ca.engine == "dfa":
+            rows.append(row("P9", pat, ["--engine=dfa"], "<engine>", "-", "lever", "dfa (fits the cap)",
+                            ("refuse: " + cd.err.split("\n")[-1][:140]) if cd.rc else cd.engine, cd.engine,
+                            cd.rc == 0 and cd.engine == "dfa", "N=%d" % N))
+        elif ca.rc != 0:
+            rows.append(row("P9", pat, ["--engine=dfa"], "<engine>", "-", "lever", "(auto refused; see above)",
+                            ("refuse: " + cd.err.split("\n")[-1][:140]) if cd.rc else cd.engine, cd.engine, True,
+                            "N=%d info" % N))
+        for tag, c in (("auto", ca), ("dfa", cd)):
+            if c.binary is None:
+                continue
+            p2 = lib.P2(pat)
+            rnd = random.Random(N)
+            subj = []
+            for _ in range(25):
+                n = rnd.randint(max(0, N - 3), N + 6)
+                subj.append("".join(rnd.choice("abcdxz") for _ in range(n)))
+            subj += ["x" * (N + 1) + "b", "x" * (N - 1) + "bd", "x" * N + "a", "x" * (N - 1) + "a", "x" * N + "c",
+                     "x" * (N + 5) + "d", "x" * N + "bd", "a" + "x" * N + "b", "ab" * N]
+            items = [(s.encode(), f) for s in subj for f in (0, len(s) // 2, len(s))]
+            exp = [p2.match(b, f) for b, f in items]
+            obs = lib.run_subjects(c, items)
+            for (b, f), e, o in zip(items, exp, obs):
+                rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "lever", e, o, c.engine, e == o, "N=%d" % N))
+            p2.free()
+    pat = cases.SIZE_TMPL % (32, 32, 32)
+    c = lib.compile_case(BUILD, WORK, "p9d32", pat, [], "default", None)
+    p2 = lib.P2(pat)
+    items = [(b"x" * 33 + b"b", 0), (b"x" * 31 + b"bd", 0)]
+    exp = [p2.match(b, f) for b, f in items]
+    obs = lib.run_subjects(c, items) if c.binary else ["refused"] * 2
+    for (b, f), e, o in zip(items, exp, obs):
+        rows.append(row("P9", pat, [], esc(b), f, "default", e, o, c.engine, e == o, "N=32 default contrast"))
+    return rows
+
+
+def main():
+    selected = [(i, c) for i, c in enumerate(cases.C) if only is None or c["p"].startswith(only)]
+    allrows = []
+    with ThreadPoolExecutor(jobs) as ex:
+        futs = [ex.submit(run_case, i, c) for i, c in selected]
+        for f in futs:
+            allrows += f.result()
+    if only is None or only.startswith("P8"):
+        allrows += p8_extra()
+    if only is None or only.startswith("P1"):
+        allrows += p1_rows()
+    if only is None or only.startswith("P9"):
+        allrows += p9_rows()
+    hdr = ["promise", "pattern", "flags", "subject", "from", "mode", "expected", "observed", "engine", "holds", "note"]
+    with open(os.path.join(HERE, "cells.tsv"), "w") as f:
+        f.write("\t".join(hdr) + "\n")
+        for r in allrows:
+            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
+    bad = [r for r in allrows if r[9] == "N"]
+    with open(os.path.join(HERE, "findings.tsv"), "w") as f:
+        f.write("\t".join(hdr) + "\n")
+        for r in bad:
+            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
+    cnt = {}
+    for r in allrows:
+        k = r[0]
+        cnt.setdefault(k, [0, 0])
+        cnt[k][0] += 1
+        cnt[k][1] += (r[9] == "N")
+    with open(os.path.join(HERE, "summary.txt"), "w") as f:
+        for k, (n, b) in sorted(cnt.items()):
+            f.write("%s\t%d\t%d\n" % (k, n, b))
+        f.write("TOTAL\t%d\t%d\n" % (len(allrows), len(bad)))
+    print("cells %d, not holding %d" % (len(allrows), len(bad)))
+    shutil.rmtree(WORK, ignore_errors=True)
+    return 0 if not bad else 1
+
+
+sys.exit(main())
