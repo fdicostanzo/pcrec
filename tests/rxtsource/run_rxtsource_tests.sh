@@ -1921,27 +1921,69 @@ c3_info=$(awk -F'[=( ]' '/^INFO=/ { print $2 }' "$C3OUT")
 c3_storeuncovered=$(awk -F'[=( ]' '/^STOREUNCOVERED=/ { print $2 }' "$C3OUT")
 c3_reason() { sed -n 's/.*[ (]'"$1"'=\([0-9]*\).*/\1/p' "$C3OUT" | head -1; }
 
-# [CORPUS-PIN-REGEN] MEASURE MODE: scripts/regen_pins.py sets RXTSOURCE_MEASURE_OUT=FILE to read the population
-# numbers this run just counted (NAME=value lines, one per pin) and stops here: no check runs, nothing is
-# asserted, so the pins above are never read. RUNSH_* is the census minus known_fail's and findings' (the
-# reconciliation identity, the same subtraction the denominators check asserts). The pins stay hand-reviewable:
-# the regenerate command reports old -> new per name and a human reads the diff.
+# [CORPUS-PIN-REGEN] MEASURE MODE: scripts/regen_pins.py sets RXTSOURCE_MEASURE_OUT=FILE to read what this run just
+# counted and stops here: no check runs, nothing is asserted, so the pins above are never read. One line per corpus
+# pin this file holds: NAME=value TIERS, TIERS a comma list from pop (a population), nofall (a fall is a LOSS),
+# pysens (python-version-sensitive: written only under the reference python), health (a move is a finding, never
+# re-pinned). Add a new pin by adding ONE line to the list below, where it is computed; regen_pins.py reads what it
+# is given and names no pin. RUNSH_* is counted over run.sh's OWN discovered population (RXT_LIST_POPULATION=1), not
+# derived from the census, so the denominators check stays a control; RECON_OK says the two sources agree.
 if [ -n "${RXTSOURCE_MEASURE_OUT:-}" ]; then
-    c3_ok=0   # C3's own health gate (the checks below): all entries read, no failure, the pinned crash count
-    [ "${c3_files:-}" = "$((awk_files - CENSUS_FRAGMENTS))" ] && [ "${c3_fail:-1}" -eq 0 ] &&
-        [ "${c3_crashed:-x}" -eq "$C3_CRASHED_HEADBEARING" ] && c3_ok=1
-    {   echo "C3_OK=$c3_ok"; echo "C3_PY_VER=$C3_PY_VER"
-        echo "CENSUS_FILES=$awk_files"; echo "CENSUS_BLOCKS=$awk_blocks"; echo "CENSUS_LINES=$awk_lines"
-        echo "RUNSH_FILES=$((awk_files - kf_files - adv_files))"
-        echo "RUNSH_BLOCKS=$((awk_blocks - kf_blocks - adv_blocks))"
-        echo "RUNSH_LINES=$((awk_lines - kf_lines - adv_lines))"
-        echo "C3_PASS=$c3_pass"; echo "C3_SKIP=$c3_skip"; echo "C3_INFO=$c3_info"
-        echo "C3_STOREUNCOVERED=$c3_storeuncovered"; echo "C3_TIMEOUT=${c3_timeout:-x}"
+    m_counts() {   # FILES... -> "files blocks lines" (the census awk, over exactly the files given)
+        if [ $# -eq 0 ]; then echo "0 0 0"; return; fi
+        awk 'FNR == 1 { f++ }
+             /^pattern-esc[ \t]/ { b++; next }
+             /^pattern[ \t]/ { b++; next }
+             /^(m|n|ms|ns|mc|mg|gu|perr|g|gp)([ \t]|$)/ { l++ }
+             END { printf "%d %d %d\n", f+0, b+0, l+0 }' "$@"
+    }
+    raw_includes_m=$(xargs grep -h -c '^include[ \t]' < "$FILES" 2>/dev/null | awk '{ n += $1 } END { print n+0 }')
+    c3_ok=0   # C3's own health gate: all entries read, no failure
+    [ "${c3_files:-}" = "$((awk_files - raw_includes_m))" ] && [ "${c3_fail:-1}" -eq 0 ] && c3_ok=1
+    read -r rs_files rs_blocks rs_lines <<EOF
+$(RXT_LIST_POPULATION=1 bash "$RUNSH" | tr '\n' '\0' | xargs -0 --no-run-if-empty awk 'FNR == 1 { f++ }
+     /^pattern-esc[ \t]/ { b++; next }
+     /^pattern[ \t]/ { b++; next }
+     /^(m|n|ms|ns|mc|mg|gu|perr|g|gp)([ \t]|$)/ { l++ }
+     END { printf "%d %d %d\n", f+0, b+0, l+0 }')
+EOF
+    recon_ok=0
+    [ "$rs_files" = "$((awk_files - kf_files - adv_files))" ] && [ "$rs_blocks" = "$((awk_blocks - kf_blocks - adv_blocks))" ] &&
+        [ "$rs_lines" = "$((awk_lines - kf_lines - adv_lines))" ] && recon_ok=1
+    # the fragments' own expectation lines: the head `include "NAME"` targets (one path from the including file's dir)
+    frag_list=""
+    while IFS= read -r hf; do
+        [ -n "$hf" ] || continue
+        for inc in $(awk '/^include[ \t]/ { n = $2; gsub(/"/, "", n); print n }' "$hf"); do
+            frag_list="$frag_list $(dirname "$hf")/$inc"
+        done
+    done < "$HEAD_FILE_LIST"
+    read -r _ _ frag_lines <<EOF
+$(m_counts $frag_list)
+EOF
+    read -r _ _ tmo_lines <<EOF
+$(m_counts "$ROOT_DIR/tests/base/d27_k23_ambiguous_decomposition.rxt")
+EOF
+    {   echo "C3_OK=$c3_ok"; echo "C3_PY_VER=$C3_PY_VER"; echo "RECON_OK=$recon_ok"
+        echo "CENSUS_FILES=$awk_files pop,nofall"; echo "CENSUS_BLOCKS=$awk_blocks pop,nofall"
+        echo "CENSUS_LINES=$awk_lines pop,nofall"
+        echo "CENSUS_FRAGMENTS=$raw_includes_m pop"
+        echo "RUNSH_FILES=$rs_files pop,nofall"; echo "RUNSH_BLOCKS=$rs_blocks pop,nofall"
+        echo "RUNSH_LINES=$rs_lines pop,nofall"
+        echo "HEAD_BLOCKS_PIN=$head_blocks pop"; echo "HEAD_CASES_PIN=$head_cases pop"
+        echo "HEAD_GROUP_PIN=$head_group pop"
+        echo "HEAD_PARSE_FAIL_FILES=${legb_harness_fail:-0} pop"
+        echo "C3_CRASHED_HEADBEARING=${c3_crashed:-x} pop"
+        echo "C3_TIMEOUT_FILE_LINES=$tmo_lines pop"; echo "C3_FRAGMENT_LINES=$frag_lines pop"
+        echo "C3_PASS=$c3_pass pop,nofall,pysens"; echo "C3_SKIP=$c3_skip pop,pysens"
+        echo "C3_INFO=$c3_info pop,pysens"
+        echo "C3_STOREUNCOVERED=$c3_storeuncovered health"; echo "C3_TIMEOUT=${c3_timeout:-x} health"
         for r in pcre2-only:PCRE2ONLY giveup:GIVEUP composed:COMPOSED no-python-expression:NOPYTHON \
                  perr-python-accepts:PERRACCEPT own-oracle:OWNORACLE under-convention:UNDER; do
-            echo "C3_SKIP_${r#*:}=$(c3_reason "${r%%:*}")"
+            t=pop; case "${r#*:}" in NOPYTHON|PERRACCEPT) t=pop,pysens ;; esac
+            echo "C3_SKIP_${r#*:}=$(c3_reason "${r%%:*}") $t"
         done
-        echo "C3_VERIFIABLE=$((c3_pass + c3_info + $(c3_reason no-python-expression) + $(c3_reason perr-python-accepts)))"
+        echo "C3_VERIFIABLE=$((c3_pass + c3_info + $(c3_reason no-python-expression) + $(c3_reason perr-python-accepts))) pop,nofall"
     } > "$RXTSOURCE_MEASURE_OUT"
     exit 0
 fi
