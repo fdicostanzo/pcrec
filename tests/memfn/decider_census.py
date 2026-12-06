@@ -69,6 +69,7 @@ style filter, coding.md §5 item 4) -- members are added by declaration, the
 backstop only catches new copies of the shapes the members use.
 """
 import argparse
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import os
 import re
 import shutil

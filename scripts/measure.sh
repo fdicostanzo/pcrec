@@ -17,6 +17,7 @@
 # stamps against the current tree and oracle and prints VALID or STALE with
 # the reason. A report whose stamps match needs no regeneration, ever.
 set -eu
+. "$(dirname "$0")/../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 cd "$(dirname "$0")/.."
 
 ABI=tests/fuzz/pcre2_abi.h

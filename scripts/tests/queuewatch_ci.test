@@ -10,6 +10,7 @@
 # PLANTS (a scratch copy of the watcher with one bug each) must turn the matching case red: state not written, the
 # baseline skipped, the cancelled rule without its "newest" test, the unavailable episode never re-armed.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}

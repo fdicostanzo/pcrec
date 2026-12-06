@@ -32,6 +32,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C   # R24 M-F1: corpus/text comparisons below must not collate
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -57,6 +57,7 @@
 # headers by line shape, so an SPDX id spelled inside a comment's prose on
 # line 1 would pass.
 set -euo pipefail
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../lib/cc_resolve.sh
 . "$ROOT_DIR/tests/lib/cc_resolve.sh"

@@ -34,6 +34,7 @@
 # The records' and the stamps' expected values are the FILE's header, so the
 # check does not share a source with the code under test. Env: CC, KEEP=1.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"

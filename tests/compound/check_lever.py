@@ -18,6 +18,7 @@ that never fired would pass the first half on everything. Exit 1 on a
 violation.
 """
 import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))

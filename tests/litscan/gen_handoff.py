@@ -25,6 +25,7 @@ no DFA scan; since [REQRUN-VM] its attempt loop hands off too, a third
 route for the same cells; tests/litscan/gen_handoff_vm.py has its own).
 """
 import importlib.util, os, re, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../.."))

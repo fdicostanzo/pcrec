@@ -1189,11 +1189,18 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: a small harness lane when the next corpus file lands, or sooner if a third lane misses it; least that works (memory pcrec-test-harness-minimal)
   refs: tests/rxtsource/run_rxtsource_tests.sh; tests/startset/manifest_s2_vm_forced.tsv; scripts/census_s1.py
   2026-12-05 (manager, lane u2e2b6axtri): a THIRD pin of the same class, the D3-FLOOR census (tests/memfn/d3_census.tsv + d3_floor.tsv, run_d3floor.sh, D3FLOOR_REPIN=1), and it lives OUTSIDE make test (test-axes' last step), so it goes stale silently on every corpus-moving landing and is found only at the next axes run (step 6's cloud axes shard 1 red; re-pinned 12-01..12-05). The trigger fired (a third lane hit it): the regenerate command covers all three, and a landing runs it.
-- [CLOUD-SLOW] STATE:not-started — gestalt flags a cloud shard running past twice its measured time
-  filed: 2026-12-05 owner (cloud-slow, RULING): "Cloud slow: yes"; miss shape: step 6's mech shard 58 ran ~3 h silent until the job limit, seen only by a hand tally
-  status (2026-12-05): not started; build GO given
-  next: a small sonnet lane after step 6 lands: one `cloud-slow: <run> shard N running Xm (measured Ym)` gestalt line; threshold 2x the kind's measured shard time (tests/ci/measured_*.tsv), else the kind's step limit; a drill with a simulated slow shard
-  refs: scripts/gestalt; tests/ci/cloud_kinds.tsv; memory pcrec-watch-idle-box
+- [TMP-ROOT-KIT] STATE:not-started — root memfn/tests (and note studies/) under the pcrec temp root like tests/ and scripts/
+  filed: 2026-12-06 manager (r178 ruling 5, GF-3)
+  status (2026-12-06): not started; memfn/tests/run_g2_win.sh `${TMPDIR:-/tmp}`, three unguarded `"$TMPDIR/.."` uses, three run_g2_*.py unrooted; studies/ (bare mktemp, /tmp/tt4m_*) NOTED only
+  next: the manager files it as a request to the kit (memfn/ is the kit's) when a kit session next runs; the fix is `. scripts/tmpdir.sh` per shell file and `import pcrec_tmproot` per python file, then extend tests/lib/scan_bare_tmp.py's walk to memfn/tests
+  refs: tests/lib/scan_bare_tmp.py; tests/lib/pcrec_tmproot.py; docs/dev/reviews/2026-12-05-r178-tmpslow.md GF-3
+
+- [WD-SETSID-TIE] STATE:not-started — confirm boxqueue's non-stop of its setsid job; tie a watchdog child to its parent
+  filed: 2026-12-06 manager (r178 ruling 6, GF-4)
+  status (2026-12-06): suspected, not measured: boxqueue's runner traps TERM/INT with `exit 143` and does not stop its setsid job (possibly deliberate: recovery resumes live jobs) and has no HUP trap; a KILL of a watchdog still orphans its child (no process can trap KILL)
+  trigger: the first orphan seen after a KILLed watchdog; then the general form is a parent-death tie in `_wd_setsid` (scripts/watchdog), and the boxqueue intent is confirmed first
+  refs: scripts/watchdog; scripts/boxqueue; docs/dev/reviews/2026-12-05-r178-tmpslow.md GF-4
+
 - [LABEL-GROUP-PROPER] STATE:not-started — the predicate literal's label-only group `(?<:x>...)` (named, never captures) as pcrec-proper syntax
   filed: 2026-12-01 owner via the predicate manager (P-74): "Not sure if those have value in pcrec proper or not. Would be good if they did."
   status (2026-12-04): moved from Boonies on the owner's shared-root ruling: labels become a pcrec-proper feature the predicate front end lowers onto, not a predicate-only piece; nothing designed

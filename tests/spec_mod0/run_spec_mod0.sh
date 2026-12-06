@@ -37,8 +37,7 @@ PCREC="${PCREC:-$ROOT/build/pcrec}"
 . "${ROOT}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 . "${ROOT}/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
 . "${ROOT}/tests/lib/resolve_pcre2.sh" # [ORACLE-LINK] D98: PCRE2_AVAILABLE / PCRE2_CFLAGS / PCRE2_LIBS
-: "${TMPDIR:=/var/tmp}"
-export TMPDIR
+. "${ROOT}/scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 
 ORACLE_ONLY=0
 KEEP=0

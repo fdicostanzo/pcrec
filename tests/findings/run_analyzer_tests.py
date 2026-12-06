@@ -22,11 +22,13 @@ Usage: python3 tests/findings/run_analyzer_tests.py
 from __future__ import annotations
 
 import hashlib
+import os
 import itertools
 import random
 import subprocess
 import sys
 import tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 

@@ -31,6 +31,7 @@
 # Usage: bash tests/kitproof/reach.sh ROOT FLAGS PATTERN [--facts] [--why]
 #        (FLAGS: - or i, u, R, W)
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 root="$1"; fl="$2"; pat="$3"; shift 3
 mode=""; showwhy=0
 for o in "$@"; do

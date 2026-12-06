@@ -21,6 +21,7 @@ Modes: (none) lint the tree. --selftest: two controls in scratch copies (S3953 b
 `registry`; a row whose REACH_POP names a script no arm runs) must each be red.
 Exit 0 green, 1 flagged, 2 cannot read."""
 import glob, os, re, shutil, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 
 def die(msg):

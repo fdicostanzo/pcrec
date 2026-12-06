@@ -79,7 +79,8 @@ if [ -z "${PCRE2_AVAILABLE:-}" ]; then
         fi
         unset _p2r_libdir _p2r_cand
     else
-        _p2r_tmpdir="$(mktemp -d)"
+        # sourced lib: root the probe dir itself (a subshell source; the caller's TMPDIR stays as it was)
+        _p2r_tmpdir="$(. "$(dirname "${BASH_SOURCE[0]:-$0}")/../../scripts/tmpdir.sh"; mktemp -d)"
         _p2r_cc="${CC:-cc}"
         cat > "$_p2r_tmpdir/probe.c" <<'EOF'
 #define PCRE2_CODE_UNIT_WIDTH 8

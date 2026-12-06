@@ -24,6 +24,7 @@
 # Last lines: `checks passed: N` / `checks failed: N` (one check: the census
 # sample's rc is 0), after the census's own DONE line.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${1:-$(cd "$here/../.." && pwd)}"
 CC="${CC:-gcc}"

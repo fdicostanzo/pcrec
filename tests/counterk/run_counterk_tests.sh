@@ -28,6 +28,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C          # R24 M-F1: collation merges patterns differing only
                          # in punctuation, which for regexes is a worst case.
 

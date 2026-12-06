@@ -7,6 +7,7 @@
 # but no run for the repo (FAIL gh-runs); no git identity (FAIL committable). A PLANT (the gh-auth check removed in a
 # scratch copy) must make the unauthenticated case pass wrongly, so the case catches it. Nothing is committed.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}

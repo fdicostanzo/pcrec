@@ -3,6 +3,7 @@
 # it reads) and hooks/post_compact.sh (which wake/owner file it injects). Scratch dirs only; the roles registry,
 # the queuemon dir and the project tree are all redirected (HOOK_ROLES_DIR, QUEUEMON_DIR, CLAUDE_PROJECT_DIR).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d "${TMPDIR:-/tmp}/hookrole.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
 pass=0 fail=0

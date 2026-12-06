@@ -23,6 +23,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 SK="$SELF_DIR/../safekill"
 

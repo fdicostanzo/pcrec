@@ -46,6 +46,7 @@
 # Populations (K35): store sets >= 1, ok fixtures = 6, bad fixtures = 29
 # (8 of them format 2), format-2 pairs = 3.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"

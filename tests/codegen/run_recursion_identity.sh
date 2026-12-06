@@ -151,6 +151,7 @@
 # that has stopped defending anything) and nothing outside it may. That is the
 # difference between an exception and the check-design failure this project has
 # recorded twice: a filter hides whatever else lands in it.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ELIDED_PATTERNS='(a){0}
 (a){0,0}b
 (()|$){0}b

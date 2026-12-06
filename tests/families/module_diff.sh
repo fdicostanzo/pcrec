@@ -16,6 +16,7 @@
 # SKIPS LOUDLY when libpcre2 is absent. Env: PCREC, CC, KEEP=1.
 set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT_DIR/scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make (BASH_SOURCE-keyed: also right when sourced or called by another script)
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"

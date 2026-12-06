@@ -5,6 +5,7 @@
 # come with the runner's gcc: probed first, and a missing one is a LOUD failure, never a green run that
 # instrumented nothing. tests/ci/cloud_san_check.sh holds the shards' sum to tests/lib/san_scripts.txt.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 tab=${1:?TABLE}; shard=${2:?K/N}; target=${3:?MAKE_TARGET}
 case $tab in /*) ;; *) tab=$root/$tab ;; esac

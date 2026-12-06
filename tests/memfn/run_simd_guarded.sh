@@ -25,6 +25,7 @@
 # Env:   CC (the witness build's compiler), PCREC (default TREE/build/pcrec),
 #        SIMD_GUARDED_WITNESS_BIN (skip the build).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TREE="$SCRIPT_DIR/../.."

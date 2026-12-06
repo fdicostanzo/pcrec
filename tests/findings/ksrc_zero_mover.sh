@@ -24,6 +24,7 @@
 # DIFF and a summary; exit 0 iff every case is identical AND the population
 # is at least its floor (an empty run must not read as identical, K35).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 OLD="$1"; NEW="$2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

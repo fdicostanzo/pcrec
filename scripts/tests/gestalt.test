@@ -2,6 +2,7 @@
 # gestalt self-test (--all = the full output; default = threshold rows only, silent when normal): line bound, exit 0 with gh unavailable, DONE line last, monread cursors untouched,
 # --owner marks the owner's unread count. Read-only toward the box; runs in a few seconds.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}

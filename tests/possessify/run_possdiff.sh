@@ -53,6 +53,7 @@ set -e
 # merges characters its collation considers equal, which would quietly shrink
 # the subject alphabet this sweep is built from. R24 M-F1's cause, and this
 # lane hit it in its sibling script (see run_possessify_tests.sh's own note).
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)

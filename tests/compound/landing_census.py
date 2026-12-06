@@ -29,6 +29,7 @@ admitted.tsv, the population test-compound pins without a reference build).
 Exit 1 on a FINDING or a bench admission.
 """
 import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))

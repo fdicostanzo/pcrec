@@ -4,6 +4,7 @@
 # libpcre2 10.46 and python, per config, plus LB and the byte-inert
 # identity. check.py carries the whole rationale; this is the launcher.
 set -euo pipefail
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
 # shellcheck source=../lib/cc_resolve.sh

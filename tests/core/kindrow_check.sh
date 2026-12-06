@@ -20,6 +20,7 @@
 # Every plant must fail AND its control (2) must pass; a plant that compiles
 # is the finding. One gcc -fsyntax-only per arm, on a copy of src/ and lib/.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$1"
 W="${2:-$(mktemp -d)}"

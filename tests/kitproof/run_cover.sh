@@ -24,6 +24,7 @@
 #
 # Usage: bash tests/kitproof/run_cover.sh [ROOT]
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here="$(cd "$(dirname "$0")" && pwd)"
 root="${1:-$(cd "$here/../.." && pwd)}"
 . "$root/tests/lib/timeout_bin.sh"

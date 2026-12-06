@@ -3,6 +3,7 @@
 # (1) the real tree is within the limits; (2) a sabotage self-test in a temp
 # tree: a 13 KB directory CLAUDE.md and a 21 KB root one FAIL, a 1 KB one passes.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR=${ROOT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}
 CHK="$ROOT_DIR/scripts/check_claudemd_size.sh"
 fail=0; ok=0

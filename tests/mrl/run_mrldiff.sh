@@ -53,6 +53,7 @@ set -e
 # LC_ALL=C for the alphabet extraction: `sort -u` under a UTF-8 locale merges
 # characters its collation considers equal, which quietly shrinks the alphabet
 # this sweep is built from (R24 M-F1).
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
