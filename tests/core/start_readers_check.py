@@ -118,18 +118,13 @@ def functions(code):
 
 
 def src_files():
-    """Every .c/.h under src/, listed from the filesystem rather than
-    `git ls-files`: a sabotage plant tree is a `git archive` extract with no
-    .git, and a git lister there failed this check in every plant's core run
-    for a reason that was not the plant's (gitfree lane; docs/dev/learnings.md
-    section 3, [MECH-REACH]). src/ holds only tracked sources (build output
-    lives under build*/), so the population is the tracked one."""
-    out = []
-    for d, _dirs, fs in os.walk(os.path.join(ROOT, "src")):
-        for f in fs:
-            if f.endswith((".c", ".h")):
-                out.append(os.path.relpath(os.path.join(d, f), ROOT))
-    return sorted(out)
+    """Every .c/.h under src/, from the ONE lister (tests/lib/list_files.py:
+    git when ROOT is a work tree's top, else a walk -- a sabotage plant tree
+    is a `git archive` extract with no .git; gitfree lane, r181 POP-6).
+    Floor 60 = about half the 121 measured sources (2026-12-06)."""
+    sys.path.insert(0, os.path.join(ROOT, "tests", "lib"))
+    import list_files
+    return list_files.list_files(ROOT, 60, r"^src/.*\.[ch]$")
 
 
 DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)((?:[^\n]|\\\n)*)", re.M)

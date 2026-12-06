@@ -5182,10 +5182,16 @@ withdrawn_data_arm() {
 # lane, docs/dev/learnings.md section 3). Identical to the tracked list on a
 # clean tree (491 = 491, gitfree lane); build outputs, worktrees and .git are
 # pruned. The population floor below makes an empty list a FAIL, never a pass.
-DATA_FILES="$(cd "$ROOT_DIR" && find . \( -name .git -o -name worktrees -o -name 'build*' \) -prune -o \( -name '*.rxt' -o -name '*.rxtin' \) -type f -print | sed 's|^\./||' | LC_ALL=C sort)"
+# r181 POP-1/POP-6: the ONE lister (tests/lib/list_files.sh), floor = half the
+# 491 measured files (2026-12-06). The floor guards a SHORT or EMPTY listing
+# (a plant tree that lost its data, a lister that stopped seeing it), not
+# corpus drift: pins move by regen_pins.py, this floor does not need to.
+DATA_FLOOR=245
+. "$ROOT_DIR/tests/lib/list_files.sh"
+DATA_FILES="$(list_files "$ROOT_DIR" "$DATA_FLOOR" '\.(rxt|rxtin)$')" || DATA_FILES=""
 DATA_POP="$(printf '%s\n' "$DATA_FILES" | grep -c .)"
-if [ "$DATA_POP" -lt 1 ]; then
-    fail "withdrawal-absence, data arm: the file list is EMPTY under $ROOT_DIR (population floor): a scan of nothing would read as zero hits"
+if [ "$DATA_POP" -lt "$DATA_FLOOR" ]; then
+    fail "withdrawal-absence, data arm: the file list has $DATA_POP file(s) under $ROOT_DIR, below the floor $DATA_FLOOR (population floor): a scan of nothing would read as zero hits"
 fi
 DATA_HITS=0
 DATA_DETAIL=""
@@ -5199,8 +5205,8 @@ while IFS= read -r relf; do
 $(printf '%s\n' "$out" | sed '$d')"
     fi
 done <<<"$DATA_FILES"
-if [ "$DATA_POP" -lt 1 ]; then
-    : # already failed above (empty population)
+if [ "$DATA_POP" -lt "$DATA_FLOOR" ]; then
+    : # already failed above (short population)
 elif [ "$DATA_HITS" = "0" ]; then
     pass "withdrawal-absence, data arm: 0 withdrawn-token hits over the corpus and fixtures, aux subtrees excluded structurally"
 else
