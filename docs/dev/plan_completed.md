@@ -6701,3 +6701,8 @@ Mostly PCRE2 catch-up: libpcre2 10.46 accepts 53 binary properties and Bidi_Clas
   next: a small sonnet lane after U2e-2 lands: census every deliberate-crash source, switch markers to `_exit(N)` where the signal itself is not under test; MEASURE /var/crash before/after one make test; leftovers go to the owner's root cron
   refs: review r172 process change (`_exit(N)` markers); /proc/sys/kernel/core_pattern (apport)
   2026-12-05 (lane crashmark, 0ecf438ee): the premise was WRONG: no reached-only marker exists; nearly all 3,397 reports are signals a check reads (2,160 g2 guard-page plants, ~540 specified code traps, 173 alloc_check, 56 growth, 52 ts4, 53 callouts). ulimit -c 0 and chmod do not stop apport; prctl(PR_SET_DUMPABLE,0) does, with signal and rc unchanged: tests/lib/nodump.h in the test drivers + -include on test-built generated mains. Light review r177. Found: sabotage trees without .git make start_readers_check's witnesses fail for the wrong reason (K35 shape; to file).
+- [CLOUD-SLOW] STATE:completed — gestalt flags a cloud shard running past twice its measured time
+  filed: 2026-12-05 owner (cloud-slow, RULING): "Cloud slow: yes"; miss shape: step 6's mech shard 58 ran ~3 h silent until the job limit, seen only by a hand tally
+  status (2026-12-05): done, lane cloudslow commit 8407520cb: scripts/cloud_slow + gestalt row `cloud-slow`; drill scripts/tests/cloud_slow.test (12 PASS)
+  completed: 2026-12-05 lane cloudslow, 8407520cb: one `cloud-slow: <run> shard N running Xm (measured Ym)` gestalt line; threshold 2x the kind's measured shard time (tests/ci/measured_*.tsv), else the kind's step limit; a drill with a simulated slow shard
+  refs: scripts/gestalt; tests/ci/cloud_kinds.tsv; memory pcrec-watch-idle-box
