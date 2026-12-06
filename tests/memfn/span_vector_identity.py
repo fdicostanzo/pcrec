@@ -64,6 +64,7 @@ import re
 import subprocess
 import sys
 import tempfile
+tempfile.tempdir = os.environ.get("PCREC_TMPDIR") or os.path.join("/var/tmp", "pcrec-" + __import__("getpass").getuser()); os.makedirs(tempfile.tempdir, 0o700, exist_ok=True)  # the pcrec temp root (scripts/tmpdir.sh), never /tmp
 
 # The mask: (name, anchored regex). Rows are SELECTED BY NAME (MASK_ROWS) and
 # applied first-match in this order; the number group(s) of a row are replaced

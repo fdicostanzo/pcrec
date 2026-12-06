@@ -12,6 +12,7 @@
 # compound: the parts' share is zero. Two arms: no --analysis (the build's
 # default chain) and --analysis default (a named one).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"

@@ -15,6 +15,7 @@
 #
 # SKIPS LOUDLY when libpcre2 is absent. Env: PCREC, CC, KEEP=1.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"

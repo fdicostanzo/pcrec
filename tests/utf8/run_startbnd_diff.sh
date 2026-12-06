@@ -35,6 +35,7 @@ set -u
 # LC_ALL=C: this file compares emitted artifacts BYTE for byte in §4, and
 # sorts nothing under a collation that could merge two spellings. R24 M-F1's
 # cause, one directory over.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

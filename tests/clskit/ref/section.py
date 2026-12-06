@@ -216,6 +216,7 @@ def partition_c(iv, lam, exe=None, ivfile=None):
     import os
     import subprocess
     import tempfile
+    tempfile.tempdir = os.environ.get("PCREC_TMPDIR") or os.path.join("/var/tmp", "pcrec-" + __import__("getpass").getuser()); os.makedirs(tempfile.tempdir, 0o700, exist_ok=True)  # the pcrec temp root (scripts/tmpdir.sh), never /tmp
 
     here = os.path.dirname(os.path.abspath(__file__))
     exe = exe or os.path.join(here, "discover")

@@ -22,11 +22,13 @@ Usage: python3 tests/findings/run_analyzer_tests.py
 from __future__ import annotations
 
 import hashlib
+import os
 import itertools
 import random
 import subprocess
 import sys
 import tempfile
+tempfile.tempdir = os.environ.get("PCREC_TMPDIR") or os.path.join("/var/tmp", "pcrec-" + __import__("getpass").getuser()); os.makedirs(tempfile.tempdir, 0o700, exist_ok=True)  # the pcrec temp root (scripts/tmpdir.sh), never /tmp
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 

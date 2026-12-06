@@ -28,6 +28,7 @@ Not part of `make test`: it needs the pre-change compiler. Usage:
       s1_identity.json [s1_identity.json ...]
 """
 import glob, json, os, random, re, subprocess, sys, tempfile
+tempfile.tempdir = os.environ.get("PCREC_TMPDIR") or os.path.join("/var/tmp", "pcrec-" + __import__("getpass").getuser()); os.makedirs(tempfile.tempdir, 0o700, exist_ok=True)  # the pcrec temp root (scripts/tmpdir.sh), never /tmp
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 BASE, NEW = os.environ["BASE"], os.environ["NEW"]

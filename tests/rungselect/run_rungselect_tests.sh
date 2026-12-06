@@ -30,6 +30,7 @@ set -u
 # (`\d+` and `[\d]+` collate equal). R24 M-F1's cause, and
 # tests/possessify/run_possessify_tests.sh reproduced it on its own first run,
 # silently dropping a third of the population from exactly this gate.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

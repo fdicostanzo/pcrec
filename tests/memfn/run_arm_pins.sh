@@ -104,6 +104,7 @@
 # pcrec passes that differs from the driver's stand-in (I1 at a migration's
 # IMPLEMENT and the identity gates are that check).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/gen_timeout.sh"   # D45: gen_run bounds every execution below
 LIB="${LIB:-$ROOT_DIR/build/libpcrec.a}"

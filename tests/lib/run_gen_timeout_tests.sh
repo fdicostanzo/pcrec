@@ -20,6 +20,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$ROOT_DIR/.." && pwd)"
@@ -529,6 +530,87 @@ if [ -z "$pos_miss" ]; then
     ok "execution census drill: every claimed command position (if elif while until { backtick time exec env/VAR= ! && \$() is caught"
 else
     bad "execution census drill: command positions the scanner misses:$pos_miss"
+fi
+
+# ---- 8. TEMP-ROOT census: every test script's scratch lands under the temp root ----
+# tests/lib/scan_bare_tmp.py: a command-position `mktemp` (or an unrooted python
+# tempfile call) in a file that does not source scripts/tmpdir.sh first lands in /tmp
+# when the script is run directly instead of under make. Allowlist:
+# tests/lib/bare_tmp_allowlist.tsv (reasoned rows; goal empty). Each claimed
+# form is plant-tested one by one (a plant the scanner passes = a blind form).
+tcensus_out="$(python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$ROOT_DIR" "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv" 2>&1)"
+if [ -z "$tcensus_out" ]; then
+    ok "temp-root census: every mktemp / python tempfile site in tests/ and scripts/ is rooted under scripts/tmpdir.sh (allowlist rows: $(grep -vc '^#' "$ROOT_DIR/tests/lib/bare_tmp_allowlist.tsv"))"
+else
+    bad "temp-root census: unrooted temp sites:
+$tcensus_out"
+fi
+tplant="$WORKDIR/tplant"; mkdir -p "$tplant/tests/x"
+tmiss=""; tfalse=""
+# shell forms that MUST be caught (file has no rooting line)
+cat > "$tplant/shforms.txt" <<'FORMS'
+d=$(mktemp -d)
+d="$(mktemp -d "${TMPDIR:-/tmp}/x.XXXXXX")"
+d=`mktemp -d`
+f=$(mktemp "${TMPDIR:-/var/tmp}/x.XXXXXX")
+if mktemp -d >/dev/null; then :; fi
+elif mktemp -d >/dev/null; then :; fi
+while mktemp -d >/dev/null; do :; done
+until mktemp -d >/dev/null; do :; done
+{ mktemp -d; }
+time mktemp -d
+exec mktemp -d
+env -i FOO=1 mktemp -d
+FOO=1 BAR=2 mktemp -d
+! mktemp -d
+true && mktemp -d
+true; mktemp -d
+a=$(mktemp); b=$(mktemp)
+FORMS
+while IFS= read -r form; do
+    printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
+    if python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1; then
+        tmiss="$tmiss [$form]"
+    fi
+done < "$tplant/shforms.txt"
+# shell forms that MUST pass: rooted before, explicit -p, explicit variable root
+cat > "$tplant/okforms.txt" <<'FORMS'
+. "$(dirname "$0")/../../scripts/tmpdir.sh"; d=$(mktemp -d)
+d=$(mktemp -d -p "$root")
+d=$(mktemp -d --tmpdir="$root")
+d=$(mktemp -d "$root/x.XXXXXX")
+# d=$(mktemp -d) in a comment
+FORMS
+while IFS= read -r form; do
+    printf '%s\n' "$form" > "$tplant/tests/x/run_x.sh"
+    if ! python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1; then
+        tfalse="$tfalse [$form]"
+    fi
+done < "$tplant/okforms.txt"
+# order: a rooting line AFTER the first site does not root it
+printf 'd=$(mktemp -d)\n. "$(dirname "$0")/../../scripts/tmpdir.sh"\n' > "$tplant/tests/x/run_x.sh"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1 && tmiss="$tmiss [rooting after the site]"
+printf '. "$(dirname "$0")/../../scripts/tmpdir.sh"\nd=$(mktemp -d)\n' > "$tplant/tests/x/run_x.sh"
+python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1 || tfalse="$tfalse [rooting on its own line before the site]"
+rm -f "$tplant/tests/x/run_x.sh"
+# python forms that MUST be caught / pass
+for form in 'tempfile.mkdtemp()' 'tempfile.TemporaryDirectory()' 'tempfile.NamedTemporaryFile("w")' 'tempfile.mkstemp()' 'tempfile.TemporaryFile()' 'tempfile.mktemp()'; do
+    printf 'import tempfile\nx = %s\n' "$form" > "$tplant/tests/x/x.py"
+    if python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1; then
+        tmiss="$tmiss [py $form]"
+    fi
+done
+for form in 'import tempfile\nx = tempfile.mkdtemp(dir=base)' 'import tempfile\ntempfile.tempdir = "/v"\nx = tempfile.mkdtemp()' 'import os, tempfile\nR = os.environ["PCREC_TMPDIR"]\nx = tempfile.mkdtemp()'; do
+    printf "$form\n" > "$tplant/tests/x/x.py"
+    if ! python3 -I "$ROOT_DIR/tests/lib/scan_bare_tmp.py" "$tplant" /dev/null >/dev/null 2>&1; then
+        tfalse="$tfalse [py $form]"
+    fi
+done
+rm -f "$tplant/tests/x/x.py"
+if [ -z "$tmiss" ] && [ -z "$tfalse" ]; then
+    ok "temp-root census drill: every claimed bare form (mktemp at each command position, \${TMPDIR:-/tmp} template, rooting after the site, python tempfile calls) is caught; rooted/-p/dir= forms pass"
+else
+    bad "temp-root census drill: missed:$tmiss; false positives:$tfalse"
 fi
 
 echo "== Summary =="

@@ -14,6 +14,7 @@
 #   4. ONE NAMING SOURCE for shard artifacts: cloud-test.yml's upload name comes from `cloud_gather.sh slug` and
 #      mentions no job-index (run 42951967591: the upload said cloud-shard-0/1/2, the gather read cloud-shard-KofN).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 K=$here/cloud_kinds.sh
 pass=0 fail=0

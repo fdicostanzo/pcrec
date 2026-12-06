@@ -22,6 +22,7 @@
 # FAIL it: a second global under the prefix, a lib/ declaration of it, and the
 # lever's object removed (zero globals -- the lever demonstrably exists).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 LIB="$ROOT/build/libpcrec.a"

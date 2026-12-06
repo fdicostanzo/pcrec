@@ -19,6 +19,7 @@
 #
 # Env: CC (tests/lib/cc_resolve.sh's), TMPDIR.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 . "$ROOT/tests/lib/cc_resolve.sh"

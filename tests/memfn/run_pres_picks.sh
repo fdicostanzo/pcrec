@@ -32,6 +32,7 @@
 #        PRES_PICKS_EXTRA="FLAGS" runs the agreement-only extra arm (below);
 #        PRES_PICKS_DEFAULT_BIN the default build the used column is held to.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TREE="$(cd "${1:-$SCRIPT_DIR/../..}" && pwd)"

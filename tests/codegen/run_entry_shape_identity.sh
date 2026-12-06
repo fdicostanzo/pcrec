@@ -77,6 +77,7 @@
 # stamp nothing at all -- which is correct behaviour and would make this gate
 # vacuous a second way if the flag were left off.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 cd "$(dirname "$0")/../.." || exit 2
 PCREC=${PCREC:-build/pcrec}
 ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"

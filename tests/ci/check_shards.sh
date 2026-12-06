@@ -28,6 +28,7 @@
 # redirects `--list` only, so `make test-shard` can run another table).
 
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 TABLE=${TABLE:-$here/cloud_test_shards.tsv}
