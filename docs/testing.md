@@ -194,7 +194,7 @@ once in `scripts/tmpdir.sh`.
   bare `mktemp`/`tempfile` site goes red there. The census prints its size (files, sites) and fails
   when empty or under its floors; it covers `*.sh`/`*.test`/`*.py` and extensionless
   files with a sh/python shebang under tests/ and scripts/, and the scanner itself
-  is mutation-tested against the plant drill (r178 CHECK-4). Not caught (blind
+  was mutation-tested against the plant drill at r178b (r178 CHECK-4; harness not in the tree). Not caught (blind
   spots in the scanner header): eval/xargs/`bash -c` text, `command`/`nice`/
   `timeout` prefixes, python aliases beyond `import ... as`/`from tempfile import`,
   hard-coded `/tmp/...` paths.

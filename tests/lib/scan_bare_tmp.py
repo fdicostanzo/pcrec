@@ -34,11 +34,11 @@ ROOTED by a code line (not a comment) that imports tests/lib/pcrec_tmproot
 
 SCOPE.  Every file under tests/ and scripts/ that is *.sh, *.py, *.test, or
 has no extension and a sh/bash/dash/python shebang. The census prints
-"scanned N files, M sites"; no file scanned, a count under the optional floors
+"scanned N files, M sites" (M counts mktemp mentions, comments included); no file scanned, a count under the optional floors
 (argv 3, 4) or an allowlist row whose file is gone or has no hit is an error.
 Every position named above is plant-tested by
 tests/lib/run_gen_timeout_tests.sh section 8 (one by one, and the whole
-scanner is mutation-tested against the same plants).
+scanner was mutation-tested against the same plants at r178b; the harness is not in the tree).
 
 BLIND SPOTS (a floor, not a proof; 0 instances in the tree today): a mktemp
 reached through eval, xargs, `bash -c` text assembled from variables, a
