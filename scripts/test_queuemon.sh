@@ -136,5 +136,34 @@ printf '{"session_id":"sm","hook_event_name":"SessionStart","source":"startup"}'
 PCREC_BOXQUEUE_DIR=$T/bqq QUEUEMON_DIR=$T/inert bash "$here/boxqueue" start >/dev/null 2>&1
 [ ! -e "$T/inert" ]; chk "boxqueue start on a scratch queue does not start queuemon" $?
 [ -f "$T/bqq/runner.pid" ] && bash "$here/safekill" "$(sed -n 's/^pid=\([0-9]*\).*/\1/p' "$T/bqq/runner.pid")" >/dev/null 2>&1
+# S4380: a detached monitor started FROM a lane worktree runs the MAIN tree's scripts, never the worktree's copy
+# (queuemon died 2026-12-06 when wtprune removed the worktree it was exec'd from). Scratch repo: main's queuewatch
+# stub writes MAIN, the worktree's copy writes WORKTREE; the loop must have run the first.
+(
+    unset QUEUEMON_QW QUEUEMON_BOXQUEUE QUEUEMON_Q QUEUEMON_DIR QUEUEMON_ROOT QUEUEMON_SCRIPTS
+    R=$T/wtdrill; mkdir -p "$R/scripts" && git -C "$R" init -q -b main && git -C "$R" config user.email t@t && git -C "$R" config user.name t
+    cp "$here/queuemon" "$here/safekill" "$R/scripts/" 2>/dev/null
+    printf '#!/usr/bin/env bash\necho MAIN >> "%s/ran"; echo "queuewatch: scripted end"; exit 2\n' "$T" > "$R/scripts/queuewatch"
+    printf '#!/usr/bin/env bash\nexit 0\n' > "$R/scripts/boxqueue"
+    git -C "$R" add -A && git -C "$R" commit -q -m init && git -C "$R" worktree add -q -b lane/x "$R/wt" main
+    printf '#!/usr/bin/env bash\necho WORKTREE >> "%s/ran"; echo "queuewatch: scripted end"; exit 2\n' "$T" > "$R/wt/scripts/queuewatch"
+    rm -f "$T/ran"; export QUEUEMON_DIR=$R/mgr
+    bash "$R/wt/scripts/queuemon" start >/dev/null 2>&1
+    for _ in $(seq 50); do [ -s "$T/ran" ] && break; sleep 0.1; done
+    sleep 0.5
+    [ "$(sort -u "$T/ran" 2>/dev/null)" = MAIN ]
+); chk "queuemon start from a worktree copy runs the main tree's queuewatch" $?
+# S4382: the LIVE-queue runner `boxqueue start` detaches from a worktree is the main tree's boxqueue (same class)
+(
+    unset PCREC_BOXQUEUE_DIR; export QUEUEMON_AUTOSTART=0
+    R=$T/bqdrill; mkdir -p "$R/tests" && git -C "$R" init -q -b main && git -C "$R" config user.email t@t && git -C "$R" config user.name t
+    cp -r "$here" "$R/scripts" && cp -r "$here/../tests/lib" "$R/tests/" && git -C "$R" add -A >/dev/null 2>&1 && git -C "$R" commit -q -m init &&
+        git -C "$R" worktree add -q -b lane/x "$R/wt" main
+    bash "$R/wt/scripts/boxqueue" start >/dev/null 2>&1
+    rp=$(sed -n 's/^pid=\([0-9]*\).*/\1/p' "$R/worktrees/.boxqueue/runner.pid" 2>/dev/null)
+    cl=$(tr '\0' ' ' < "/proc/${rp:-0}/cmdline" 2>/dev/null)
+    [ -n "$rp" ] && bash "$here/safekill" "$rp" >/dev/null 2>&1
+    case $cl in *"$R/scripts/boxqueue run"*) exit 0 ;; *) echo "runner cmdline: $cl" >&2; exit 1 ;; esac
+); chk "boxqueue start from a worktree copy runs the main tree's runner" $?
 echo "queuemon test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
