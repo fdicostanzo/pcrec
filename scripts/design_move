@@ -700,12 +700,12 @@ def do_apply(plan, res, stage="apply"):
     os.makedirs(os.path.join(root, plan.fam_dir), exist_ok=True)
     for e in plan.entries:
         git(root, "mv", "%s/%s" % (DESIGN, e), "%s/%s/%s" % (DESIGN, plan.family, e))
-    if FAULT == "io" and stage == "apply" or FAULT == "io-rehearsal" and stage == "rehearsal":
-        raise OSError("injected by DESIGN_MOVE_TEST_FAULT")
     changed = []
     for p, (q, new) in res["texts"].items():
         write(root, q, new)
         changed.append(q)
+    if FAULT == "io" and stage == "apply" or FAULT == "io-rehearsal" and stage == "rehearsal":
+        raise OSError("injected by DESIGN_MOVE_TEST_FAULT")
     if FAULT == "plant":      # the rehearsal's verify must see a reader planted in a MOVED file
         with open(os.path.join(root, plan.fam_dir, plan.entries[0]), "a") as f:
             f.write("\nsee docs/design/%s\n" % plan.entries[0])
