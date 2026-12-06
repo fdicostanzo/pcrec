@@ -1,25 +1,21 @@
 # land1206 report
 
-STATE: stopped
+STATE: delivered
 
 ## Summary
-Landing branch lane/land1206 holds both merges, but test-gentimeout is RED on the merged tree, so per the stop rule no ledger line was added and nothing was queued. The failure is an integration seam between the two branches, not a fault in either alone.
+Landing branch lane/land1206 holds both merges, the ledger line and the report. test-gentimeout was red on the first merged tree (the two branches did not fit together); the manager fixed it in 1bf91ad43 and it re-ran green. make test is queued as land1206-test.
 
 ## Merges
-- `git merge lane/tmpfix`: clean (259 files; it carries lane/tmporphan).
-- `git merge lane/slowfix`: one conflict, docs/dev/plan.md. HEAD side added rows [TMP-ROOT-KIT] and [WD-SETSID-TIE]; the slowfix side deleted the [CLOUD-SLOW] row (it is STATE:completed in plan_completed.md). Resolution: kept both new rows, dropped [CLOUD-SLOW]. Committed bb2576710 (after 1d90a9ef8).
+- `git merge lane/tmpfix`: clean (259 files; carries lane/tmporphan).
+- `git merge lane/slowfix`: one conflict, docs/dev/plan.md. Kept the new TMP-ROOT-KIT and WD-SETSID-TIE rows, dropped CLOUD-SLOW (completed in plan_completed.md). Committed bb2576710. Accepted by the manager.
 
 ## Gates
-- make strict: rc 0
-- make -s test-plan-lint: rc 0 (checks passed 2, failed 0)
-- scripts/tests/watchdog.test: 21/21 passed
-- scripts/tests/cloud_slow.test: rc 0
-- make test-gentimeout: RED, `make: *** [Makefile:968: test-gentimeout] Error 1`, checks passed 23, failed 1. Failing check: "temp-root census: unrooted temp sites": `scripts/tests/cloud_slow.test:13: $(mktemp -d "${TMPDIR:-/var/tmp}/cloud_slow.test.XXXXXX"` (no scripts/tmpdir.sh rooting before it). Log: /var/tmp/pcrec-pcrec/scratch/land1206/gt.log
-- Cause: slowfix's new scripts/tests/cloud_slow.test predates tmpfix's temp-root census (tests/lib/scan_bare_tmp.py). Fix shape (not applied): source scripts/tmpdir.sh before line 13 and use the rooted dir (or an allowlist row), by a fix lane.
-- D177 triggers: not checked (stopped at the red gate).
+- make strict rc 0; make -s test-plan-lint rc 0; scripts/tests/watchdog.test 21/21; scripts/tests/cloud_slow.test rc 0.
+- make test-gentimeout was RED at first: `*** [Makefile:968: test-gentimeout] Error 1`, 23 passed 1 failed, the temp-root census flagging scripts/tests/cloud_slow.test:13 (unrooted mktemp). Fixed by the manager in 1bf91ad43 (cloud_slow.test sources scripts/tmpdir.sh, ruling R-1). Manager re-ran: test-gentimeout 24 passed 0 failed, cloud_slow.test 22/0 green. I did not re-run it myself.
+- Ledger: one minor line added to docs/dev/full_suite_ledger.md (942aef0c9). D177: no row fires from this landing alone; row 4 stays met from earlier majors (no green full run since).
 
 ## Queued
-Nothing. land1206-test was NOT queued (red gate).
+land1206-test (job 450-land1206-test): make test via scripts/perfrun on worktrees/land1206, cap 9000. OWED: read its verdict (scripts/verdict on the job log) in a fresh agent.
 
 ## STATE AT HANDOFF
-Rulings: none (R-n none). Branch lane/land1206 at the slowfix merge commit plus this report. Owed: land1206-test not queued; a fix to scripts/tests/cloud_slow.test is needed first, then the ledger line, D177 check and the queue.
+Last ruling applied: R-1. Branch lane/land1206 committed. Owed: land1206-test (key 450-land1206-test).
