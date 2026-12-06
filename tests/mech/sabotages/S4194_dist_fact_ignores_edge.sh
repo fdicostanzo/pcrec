@@ -12,5 +12,6 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --fe
 SAB_REACH_EXPECT='REACH-EDGE-DIST'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (dr_dist_read(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;'
-SAB_AFTER='    if (dr_dist_read(d, v, 0)) return true;   /* SABOTAGE S4194 */'
+# Re-anchored by lane k178fix (K178, 2026-12-06): `dr_reads` takes the read as a parameter (`rd`, the dist read for dist_accepts); the plant still drops the edge term, which only the dist read lacks.
+SAB_BEFORE='    if (rd(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;'
+SAB_AFTER='    if (rd(d, v, 0)) return true;   /* SABOTAGE S4194 */'

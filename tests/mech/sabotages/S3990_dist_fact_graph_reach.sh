@@ -11,5 +11,6 @@ SAB_DESC='`dist_accepts` computed over every state and view, not the run-reachab
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3990."
 SAB_REACH_POP='tests/core/product_check.c|"ab[(][?]=cd[)][$][|]abcd"|1'
 SAB_COUNT=1
-SAB_BEFORE='        d->facts.dist_accepts = dist_accept_reachable(cx, d, reverse);'
+# Re-anchored by lane k178fix (K178, 2026-12-06): the call gained the priming table argument; the plant is unchanged.
+SAB_BEFORE='        d->facts.dist_accepts = dist_accept_reachable(cx, d, nfa->prime, reverse);'
 SAB_AFTER='        (void)dist_accept_reachable; for (int si = 0; si < d->n; si++) for (int u = 0; u < d->natoms; u++) d->facts.dist_accepts |= d->st[si].up[u].adist != 0;   /* SABOTAGE S3990 */'
