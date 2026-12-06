@@ -74,6 +74,13 @@
 #                             watchdog never orphans its child. Verdict
 #                             sigkill-group in the log. (Not covered: KILL of the
 #                             watchdog, which no process can trap.)
+#                             INT caveat (r178 WD-1): bash cannot trap a signal that
+#                             was IGNORED ON ENTRY, and a `&` job of a non-interactive
+#                             shell inherits INT as ignored; started that way (or by
+#                             anything that ignores INT) the watchdog does not see INT
+#                             at all and 130 never happens. TERM and HUP are unaffected.
+#                             scripts/tests/watchdog.test case 16 resets INT to default
+#                             before exec for exactly this reason.
 #   125                       watchdog internal error (bad args, etc.)
 #   126 / 127                 COMMAND found-but-not-executable / not-found
 #                             (setsid/exec's own convention, relayed)

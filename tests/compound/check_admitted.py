@@ -14,6 +14,7 @@ and one that starts are both failures, so a change that moves the admission
 says so by ID. Every artifact must carry the stamp. Exit 1 on a difference.
 """
 import concurrent.futures as cf, os, re, shutil, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))

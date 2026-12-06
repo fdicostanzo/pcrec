@@ -20,6 +20,7 @@
 #
 # usage: python3 -I gen_global.py PCREC_BIN CC OUT.rxt   (run from the tree root)
 import os
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import re
 import subprocess
 import sys

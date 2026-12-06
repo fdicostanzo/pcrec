@@ -89,6 +89,7 @@
 # CC (default gcc), GENCFLAGS (read by tests/harness/run.sh).
 set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+. "$ROOT/scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 cd "$ROOT" || exit 2
 . tests/lib/timeout_bin.sh
 PCREC="${PCREC_HARNESS:-$(dirname "${PCREC:-build/pcrec}")/pcrec-harness}"
@@ -240,7 +241,7 @@ x*(?!a)
 '
 
 [ -x "$PCREC" ] || { echo "product-emit: $PCREC not built" >&2; exit 2; }
-WORK="$(mktemp -d -p "${TMPDIR:-/var/tmp}" product_emit.XXXXXX)" || exit 2
+WORK="$(mktemp -d "$TMPDIR/product_emit.XXXXXX")" || exit 2
 trap 'rm -rf "$WORK"' EXIT
 fails=0 passes=0 nfiles=0 nblocks=0 nmatch=0 nfolds=0
 bad() { echo "FAIL: product-emit: $*"; fails=$((fails + 1)); }

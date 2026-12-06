@@ -300,7 +300,7 @@ marker=$((7000000 + $$ % 1000000))
 find_marker() {
     local f line
     for f in /proc/[0-9]*/cmdline; do
-        line="$(tr '\0' ' ' < "$f" 2>/dev/null)" || continue
+        line="$({ tr '\0' ' ' < "$f"; } 2>/dev/null)" || continue
         case "$line" in
             "sleep $marker "*) f="${f#/proc/}"; printf '%s\n' "${f%/cmdline}" ;;
         esac
@@ -311,31 +311,68 @@ timeout 20 "$WD" -l outer -L "$log15" -s 2 -- "$WD" -l inner -L "$log15" -s 100 
 rc=$?
 sleep 1
 survivors="$(find_marker)"
+inner_line="$(grep "label='inner' " "$log15")"
 if [ -n "$survivors" ]; then
     for sp in $survivors; do "$SELF_DIR/../safekill" "$sp" >/dev/null 2>&1; done
     fail "case15: the inner watchdog's child survived the outer's timeout kill (pid $survivors), rc=$rc"
 elif [ "$rc" -ne 124 ]; then
     fail "case15: outer rc=$rc, want 124"
+elif [ "$(printf '%s\n' "$inner_line" | grep -c 'verdict=sigkill-group .*exit=143 ')" -ne 1 ]; then
+    fail "case15: inner log line is not one verdict=sigkill-group exit=143: [$inner_line]"
 else
-    pass "case15: an outer timeout kill takes the inner watchdog's child with it (no orphan)"
+    pass "case15: an outer timeout kill takes the inner watchdog's child with it (no orphan), inner logs sigkill-group exit=143"
 fi
 
-# ---- case 16: a direct SIGTERM to a watchdog takes its child too ----
-log16="$SCRATCH/case16.log"
-marker=$((marker + 1))
-"$WD" -l direct -L "$log16" -s 100 -- sleep "$marker" &
-wdpid=$!
-for _ in 1 2 3 4 5 6 7 8 9 10; do [ -n "$(find_marker)" ] && break; sleep 0.3; done
-kill -TERM "$wdpid" 2>/dev/null
-wait "$wdpid" 2>/dev/null
-sleep 1
-survivors="$(find_marker)"
-if [ -n "$survivors" ]; then
-    for sp in $survivors; do "$SELF_DIR/../safekill" "$sp" >/dev/null 2>&1; done
-    fail "case16: SIGTERM to the watchdog left its child running (pid $survivors)"
-else
-    pass "case16: SIGTERM to the watchdog kills the child's group before it exits"
-fi
+# ---- case 16: a signal sent straight to a watchdog takes its child too ----
+#
+# TERM, HUP and INT, each against a plain child and (TERM) a child that
+# IGNORES TERM (the TERM->KILL escalation on the signal path). The watchdog is
+# started through python with SIGINT reset to default: a `&` job of a
+# non-interactive shell inherits INT as ignored and bash cannot trap a signal
+# ignored on entry (watchdog header, exit-code table). Every wait is bounded by
+# a poll, never an open `wait`; rc must be 128+N, stderr one breach line, the log must hold exactly one
+# line with verdict=sigkill-group and that exit, and no child may survive.
+sig_case() {   # sig_case SIG WANT_RC CHILDKIND(plain|ignterm)
+    local sig="$1" want="$2" kind="$3" lg="$SCRATCH/case16_$1_$3.log" wdpid i rc t0 el n
+    marker=$((marker + 1))
+    local -a child=(sleep "$marker")
+    [ "$kind" = ignterm ] && child=(bash -c "trap '' TERM; exec sleep $marker")
+    python3 -I -c 'import os, signal, sys
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+os.execv(sys.argv[1], sys.argv[1:])' "$WD" -l direct -L "$lg" -s 100 -k 1 -- "${child[@]}" 2> "$lg.err" &
+    wdpid=$!
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -n "$(find_marker)" ] && break; sleep 0.3; done
+    t0=$(date +%s)
+    kill -"$sig" "$wdpid" 2>/dev/null
+    for i in $(seq 1 100); do [ -d "/proc/$wdpid" ] || break; sleep 0.1; done   # bound: 10 s
+    if [ -d "/proc/$wdpid" ]; then
+        "$SELF_DIR/../safekill" "$wdpid" >/dev/null 2>&1
+        fail "case16 $sig/$kind: the watchdog was still alive 10 s after SIG$sig"
+    fi
+    wait "$wdpid" 2>/dev/null; rc=$?
+    el=$(( $(date +%s) - t0 ))
+    sleep 1
+    local survivors; survivors="$(find_marker)"
+    n="$(grep -c 'verdict=sigkill-group ' "$lg" 2>/dev/null)"
+    if [ -n "$survivors" ]; then
+        for sp in $survivors; do "$SELF_DIR/../safekill" "$sp" >/dev/null 2>&1; done
+        fail "case16 $sig/$kind: SIG$sig to the watchdog left its child running (pid $survivors)"
+    elif [ "$rc" -ne "$want" ]; then
+        fail "case16 $sig/$kind: rc=$rc, want $want"
+    elif [ "$el" -gt 8 ]; then
+        fail "case16 $sig/$kind: took ${el}s to exit, want a few seconds (trap latency / escalation)"
+    elif ! grep -q "received SIG$sig" "$lg.err"; then
+        fail "case16 $sig/$kind: no 'received SIG$sig' breach line on stderr: [$(cat "$lg.err")]"
+    elif [ "$n" != 1 ] || [ "$(wc -l < "$lg")" -ne 1 ] || ! grep -q "exit=$want " "$lg"; then
+        fail "case16 $sig/$kind: log is not exactly one verdict=sigkill-group exit=$want line: [$(cat "$lg" 2>/dev/null)]"
+    else
+        pass "case16 $sig/$kind: SIG$sig kills the child's group, rc $want, one sigkill-group log line"
+    fi
+}
+sig_case TERM 143 plain
+sig_case HUP 129 plain
+sig_case INT 130 plain
+sig_case TERM 143 ignterm
 
 # ---- summary --------------------------------------------------------------
 

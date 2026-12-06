@@ -38,7 +38,7 @@ import re
 import subprocess
 import sys
 import tempfile
-tempfile.tempdir = os.environ.get("PCREC_TMPDIR") or os.path.join("/var/tmp", "pcrec-" + __import__("getpass").getuser()); os.makedirs(tempfile.tempdir, 0o700, exist_ok=True)  # the pcrec temp root (scripts/tmpdir.sh), never /tmp
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import shutil
 import itertools
 from concurrent.futures import ThreadPoolExecutor

@@ -69,6 +69,7 @@ Floors (K35, D110): half the population measured at landing, printed beside
 the REACH lines.  Env: PCREC, JOBS.  Prints PASS:/FAIL: and the trailers.
 """
 import os, re, subprocess, sys, tempfile, concurrent.futures as cf
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", ".."))

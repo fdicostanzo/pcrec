@@ -186,12 +186,18 @@ once in `scripts/tmpdir.sh`.
   `measure.sh` source `scripts/tmpdir.sh` (so does any shell: `. scripts/tmpdir.sh`).
   EVERY shell test script (`tests/**/*.sh`, `scripts/tests/*.test`) that
   creates a temp file or dir sources it itself (`. "$(dirname "$0")/../../scripts/tmpdir.sh"`)
-  before its first `mktemp`, and every python test using `tempfile` sets
-  `tempfile.tempdir` to the root (tmporphan, 2026-12-05: ~200 sites had fallen
-  back to `/tmp` when run by hand). The census is `tests/lib/scan_bare_tmp.py`,
+  before its first `mktemp`, and every python test using `tempfile` imports
+  `tests/lib/pcrec_tmproot.py` (sets `tempfile.tempdir` AND `TMPDIR`, so child
+  processes follow; tmporphan, 2026-12-05: ~200 sites had fallen back to `/tmp`
+  when run by hand). The census is `tests/lib/scan_bare_tmp.py`,
   run by `make test-gentimeout` section 8 with a per-form plant drill; a new
-  bare `mktemp`/`tempfile` site goes red there. Not caught (blind spots in the
-  scanner header): eval/xargs/`bash -c` text, hard-coded `/tmp/...` paths.
+  bare `mktemp`/`tempfile` site goes red there. The census prints its size (files, sites) and fails
+  when empty or under its floors; it covers `*.sh`/`*.test`/`*.py` and extensionless
+  files with a sh/python shebang under tests/ and scripts/, and the scanner itself
+  is mutation-tested against the plant drill (r178 CHECK-4). Not caught (blind
+  spots in the scanner header): eval/xargs/`bash -c` text, `command`/`nice`/
+  `timeout` prefixes, python aliases beyond `import ... as`/`from tempfile import`,
+  hard-coded `/tmp/...` paths.
 - Lane scratch is `$PCREC_TMPDIR/scratch/<lane>/`.
 - PRUNE: the queue runner, at each job start, removes entries (the root's
   children and `scratch/`'s children) older than `PCREC_TMP_PRUNE_DAYS`
