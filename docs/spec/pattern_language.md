@@ -321,7 +321,7 @@ group        = "(" alternation ")"                            (* capturing, §5.
 
 1. <a id="s5-6-p1"></a>[5.6¶1] `n` and `m` are decimal, at most 65535 (`PCREC_MAX_REPEAT`); a larger number is refused ("number too big"), and `m < n` is refused ("numbers out of order"). Leading zeros are allowed. Space and tab may surround the numbers and the comma (`a{ 1 , 2 }`); any other character inside makes the `{` a literal (§3.1).
 2. <a id="s5-6-p2"></a>[5.6¶2] A quantifier with nothing before it in its branch (`*a`, `a|*b`, `(*a`, `{1}`) is refused ("quantifier does not follow a repeatable item"), as is one after a construct whose `quantifiable` is `no` (§1.4): `^*`, `a$?`, `\b*`, `\K+`. `(^)*` and `(?:$)?` are groups and are quantifiable, and so is a group whose whole body is an option setting: `(?:(?i))*a`, `((?s))?a` and `(?=(?m))+a` compile, the group matching the empty string and its option change ending at its `)`, so `(?:(?i))*a` matches `a` and not `A`. The option setting itself is not quantifiable (`a(?i)*` is refused).
-3. <a id="s5-6-p3"></a>[5.6¶3] A large bounded count can exceed a compile budget and be refused with a resource shape (§2.4): `a{0,65535}` exceeds `PCREC_MAX_NFA_STATES` at the default (`limits.md` §3.3).
+3. <a id="s5-6-p3"></a>[5.6¶3] A large bounded count can exceed a compile budget and be refused with a resource shape (§2.4): `a{0,65535}` exceeds `PCREC_MAX_NFA_STATES` at the default (`limits.md` §3.3), which `--engine=auto` declines to the VM (§3.3.3¶1) and `--engine=dfa` refuses.
 4. <a id="s5-6-p4"></a>[5.6¶4] `X{0}` matches the empty string, and a group inside it is reported as `[p, p)` where `p` is the position (§4.4). `(?:){3}` matches the empty string.
 
 <a id="s5-7"></a>

@@ -26,6 +26,7 @@
  * failure a sabotage matrix cannot tell from an infrastructure fault —
  * MEASURED: sabotage row S175 segfaulted HERE before the counter existed. */
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -148,6 +149,15 @@ static void patch_join(NB *b, Patch *dst, Patch *src)
 
 typedef struct { int start; Patch out; } Frag;
 
+/* K179 writes the [SEL-1] overflow record for an NFA-state-cap crossing, the
+ * text `dfa_decline`'s count rows write for theirs (ENGINE_WHY reads it). */
+static void cx_note_nfa_overflow(Ctx *cx, long long limit)
+{
+    cx->dfa_overflowed = true;
+    snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
+             "dfa overflowed: >%lld NFA states", limit);
+}
+
 /* Allocates a fresh NFA state of kind `k`, refusing past the per-compile
  * NFA-state cap (raise-only override via --max-nfa-states, or
  * PCREC_MAX_NFA_STATES) and growing the state array (doubling from 64,
@@ -162,9 +172,17 @@ static int nst(NB *b, NKind k)
     const long long max_nfa_states = b->cx->opt->max_nfa_states
                                     ? (long long)b->cx->opt->max_nfa_states
                                     : PCREC_MAX_NFA_STATES;
-    if (nfa->n >= max_nfa_states)
+    if (nfa->n >= max_nfa_states) {
+        /* K179 the cap is a DFA-side build overflow like dfa.c's `dfa_decline`
+         * mandatory arm: this NFA exists for the DFA (the engine or the VM's
+         * prefilter), so the crossing writes [SEL-1]'s overflow record and the
+         * ladder's overflow rows decide (auto declines to the VM or drops the
+         * prefilter; `--engine=dfa`, `-fprefilter` and an island route still
+         * refuse, `fit_sel1_eligible`). The record is read only by the retry. */
+        cx_note_nfa_overflow(b->cx, max_nfa_states);
         pcrec_ctx_fail(b->cx, 0, "pattern too large (NFA exceeds %lld states; "
                  "raise with --max-nfa-states)", max_nfa_states);
+    }
     if (nfa->n == nfa->cap) {
         int ncap = nfa->cap ? nfa->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY, so a failure leaves the live

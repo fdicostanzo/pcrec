@@ -69,6 +69,11 @@ format changes.
   block (k177fix2, r183 CON-3) pins the declined VM's give-up (`gu frames`) and
   its libpcre2 agreement where it answers (limits.md §8.4¶4a).
 
+- **size_decline_nfa.rxt** — K179 (lane k179fix, 2026-12-06): the answer
+  cells of the NFA-state-cap decline (`a{0,65535}b` over PCREC_MAX_NFA_STATES
+  ships on the VM under auto). libpcre2-verified; the sequence, ENGINE_WHY and
+  refusals are `tests/codegen/run_fallback_table.sh`'s (`seq-nfa*`).
+
 - **tune_dial_fixtures.rxtin** — [OPT-DIAL] design section 6.2a's NEAR-CAP
   FIXTURE FAMILY (added 2026-09-17, lane dialimpl), the r53 precedent
   ("synthetic ladders are corpus members") applied to `--tune=N`'s own

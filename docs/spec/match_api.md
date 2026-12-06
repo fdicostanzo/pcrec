@@ -2055,9 +2055,9 @@ pattern text as the caller wrote it, of that construct's own spelling (the `(?<=
 it opens, the second `+` of `a++`); the construct named is one the artifact still
 carries, so a construct a rewrite removed (the free atomic discharge, a spliced
 call) neither is named nor lends its offset. It can also name a BUILD OUTCOME: under `--engine=auto` a DFA build that
-overflows a cap (state count, table entries, the K7 element budget,
+overflows a cap (NFA or DFA state count, table entries, the K7 element budget,
 `tuning.md` §2.11) is a selection outcome, not a refusal, and the fallback
-artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"`;
+artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"` (or `"dfa overflowed: >131072 NFA states at pattern offset 0"`);
 the offset is 0 by convention, because the reason belongs to the whole
 compile. Such an artifact can carry `RX_VM_PREFILTER "hybrid"` — the fallback's
 first rung rebuilds the prefilter from the count-collapsed language, and
