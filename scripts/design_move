@@ -547,7 +547,7 @@ def leftover_scan(plan, res, q, text, a1, a2, a3, top_names):
                 res["hand"].append((q, ln, "possible path join naming " + e))
 
 
-GLOBTOK = re.compile(r"[\w./@+*?{},\[\]-]*[*?{][\w./@+*?{},\[\]-]*")
+GLOBTOK = re.compile(r"[\w./@+*?{},\[\]-]+")   # one token; globs are the ones holding * ? {
 
 
 def glob_rx(t):
@@ -576,7 +576,13 @@ def glob_rx(t):
 def glob_scan(plan, res, q, text):
     """list glob/brace references and `./ENTRY` that could name an entry (r182 ADEQ-7): never rewritten."""
     top = os.path.dirname(q) == DESIGN
-    for m in GLOBTOK.finditer(text):
+    if "*" not in text and "?" not in text and "{" not in text:
+        globs = ()
+    else:
+        globs = GLOBTOK.finditer(text)
+    for m in globs:
+        if not (set("*?{") & set(m.group(0))):
+            continue
         t = m.group(0).rstrip(".,")
         if "design/" in t:
             t = t.split("design/", 1)[1]
