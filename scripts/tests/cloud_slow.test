@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# cloud_slow drill ([CLOUD-SLOW]): scripts/cloud_slow and its gestalt row against a SHIM `gh` serving canned JSON (no network, no real run).
+# Cases: a shard past 2x the kind's measured @wall prints the line; a normal one prints nothing; a kind with no measured @wall
+# (`test`, ci.yml's main run) falls back to its step limit; gh failing / hanging prints nothing worse than one honest line; the
+# gestalt row shows the line by default and stays silent when normal. Also prints the wall time cloud_slow adds.
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+. "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
+TO=${TIMEOUT_BIN:-timeout}
+T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_slow.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
+export PCREC_TMPDIR="$T/tmproot"
+printf '#!/bin/sh\nexit 0\n' > "$T/uw.quiet"; chmod +x "$T/uw.quiet"; export GESTALT_UPSTREAM_WATCH="$T/uw.quiet"
+pass=0 fail=0
+ok()  { echo "PASS: $*"; pass=$((pass+1)); }
+bad() { echo "FAIL: $*"; fail=$((fail+1)); }
+NOW=1796000000; export CLOUD_SLOW_NOW=$NOW
+iso() { date -u -d "@$((NOW - $1 * 60))" +%Y-%m-%dT%H:%M:%SZ; }   # a start time N minutes ago
+mkdir "$T/bin"; D=$T/d; mkdir "$D"
+cat > "$T/bin/gh" <<SH
+#!/usr/bin/env bash
+D=$D
+[ -f \$D/hang ] && sleep 30
+case "\$1 \$2" in
+  "run list") case "\$*" in *--branch*) cat \$D/ci.txt ;; *) [ -f \$D/listfail ] && exit 1; cat \$D/runs.json ;; esac ;;
+  "run view") [ -f \$D/viewfail ] && exit 1; cat \$D/jobs.\$3.json ;;
+  *) echo "shim gh: unexpected \$*" >&2; exit 9 ;;
+esac
+SH
+chmod +x "$T/bin/gh"
+echo "completed/success abc123456 $(iso 30)" > "$D/ci.txt"
+setup() { # RUNID BRANCH MINUTES_RUNNING: one run with a slow-or-not shard 7/20, one fresh shard 8/20, one finished shard 9/20
+    printf '[{"databaseId":%s,"headBranch":"%s","workflowName":"Cloud"}]\n' "$1" "$2" > "$D/runs.json"
+    printf '{"jobs":[{"name":"plan","status":"completed","startedAt":"%s"},{"name":"shard (7/20)","status":"in_progress","startedAt":"%s"},{"name":"shard (8/20)","status":"in_progress","startedAt":"%s"},{"name":"shard (9/20)","status":"completed","startedAt":"%s"}]}\n' \
+        "$(iso 400)" "$(iso "$3")" "$(iso 5)" "$(iso 500)" > "$D/jobs.$1.json"
+}
+run() { PATH="$T/bin:$PATH" "$TO" 25 python3 -I "$here/cloud_slow" 2>&1; }
+mw=$(awk -F'\t' '$1=="@wall"{printf "%d", $2/60 + 0.5}' "$here/../tests/ci/measured_mech.tsv")   # mech's measured shard minutes
+[ -n "$mw" ] && ok "mech has a measured @wall (${mw}m)" || bad "no mech @wall"
+
+setup 111 cloud/main/mech/drill $((2 * mw + 20)); o=$(run)
+[ "$o" = "cloud-slow: 111 shard 7/20 running $((2 * mw + 20))m (measured ${mw}m)" ] && ok "slow fixture prints the line" || bad "slow: '$o'"
+setup 111 cloud/main/mech/drill $((mw + 20)); o=$(run)
+[ -z "$o" ] && ok "normal fixture (past measured, under 2x) prints nothing" || bad "normal: '$o'"
+setup 112 main 40; o=$(run); [ -z "$o" ] && ok "test kind (no measured @wall), 40m under its 50m limit: silent" || bad "test 40m: '$o'"
+setup 112 main 60; o=$(run)
+[ "$o" = "cloud-slow: 112 shard 7/20 running 60m (limit 50m)" ] && ok "kind with no measured time falls back to the step limit" || bad "limit fallback: '$o'"
+# two slow shards -> still ONE line, the worse first, "+1 more"
+printf '{"jobs":[{"name":"shard (3/20)","status":"in_progress","startedAt":"%s"},{"name":"shard (4/20)","status":"in_progress","startedAt":"%s"}]}\n' "$(iso 90)" "$(iso 70)" > "$D/jobs.112.json"
+o=$(run); [ "$o" = "cloud-slow: 112 shard 3/20 running 90m (limit 50m) +1 more" ] && ok "several slow shards -> one line, worst first" || bad "several: '$o'"
+printf '[]\n' > "$D/runs.json"; o=$(run); [ -z "$o" ] && ok "no run in progress: silent" || bad "none: '$o'"
+# gh failing / hanging
+setup 111 cloud/main/mech/drill $((2 * mw + 20))
+touch "$D/listfail"; o=$(run); [ -z "$o" ] && ok "gh run list failing: silent (gestalt's ci row says unavailable)" || bad "listfail: '$o'"
+rm "$D/listfail"; touch "$D/viewfail"; o=$(run)
+[ "$o" = "cloud-slow: 111 jobs unavailable" ] && ok "gh run view failing: one honest line" || bad "viewfail: '$o'"
+rm "$D/viewfail"; touch "$D/hang"; s=$(date +%s.%N); o=$(CLOUD_SLOW_GH_TO=1 run); e=$(date +%s.%N)
+[ -z "$o" ] && awk -v a="$s" -v b="$e" 'BEGIN{exit !(b-a < 5)}' && ok "gh hanging: bounded by its own timeout, silent" || bad "hang: '$o'"
+rm "$D/hang"
+# the gestalt row
+setup 111 cloud/main/mech/drill $((2 * mw + 20))
+g() { PATH="$T/bin:$PATH" GESTALT_LOADAVG=<(echo "0.1 0.1 0.1 1/1 1") "$TO" 40 bash "$here/gestalt" "$@" 2>&1; }
+o=$(g); printf '%s\n' "$o" | grep -qx "cloud-slow: 111 shard 7/20 running $((2 * mw + 20))m (measured ${mw}m)" && ok "gestalt default output carries the line" || bad "gestalt slow: $o"
+setup 111 cloud/main/mech/drill $((mw + 20)); o=$(g); printf '%s\n' "$o" | grep -q '^cloud-slow' && bad "gestalt normal printed: $o" || ok "gestalt silent on a normal shard"
+# wall time added (real call path: shim gh answering instantly = the script's own cost; a real gh adds ~1 call when idle)
+s=$(date +%s.%N); run >/dev/null; e=$(date +%s.%N); echo "INFO: cloud_slow wall (shim gh) $(awk -v a="$s" -v b="$e" 'BEGIN{printf "%.2f", b-a}')s"
+echo "cloud_slow.test: $pass passed, $fail failed"; [ "$fail" = 0 ]
