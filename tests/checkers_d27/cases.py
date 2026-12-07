@@ -214,12 +214,103 @@ a(?=b\n)
 (?<=ab)cd(?=e)|(?<=ab)ce(?!f)
 """.split("\n")
 MOVE_VM = ['(?<=ab)c|(?<=a(?=b))b', '(?=ab)a|(?=a+c)a', 'a(?=bc)|b(?=(c))', '(?=ab)a|a(?=b*c)', '(?=ab)a(b|c)', '((?=ab)a)', '(a(?=bc))', '(?<=ab)(c|d)']
+# The default (no lever) engine of a hosted pattern, from the extract's own sentences: sec.1 "the same pattern's default
+# compile says vm, with RX_ENGINE_WHY naming the lookaround"; P12 "a lookaround of P2 is vm (RX_ENGINE_WHY
+# `(\\?=...) at pattern offset N`)"; P2 "a body that is just one single-character set is NOT changed by the lever: it was
+# already on the dfa engine without it".  la_bodies/body_kind read the PATTERN TEXT only (byte mode); where the text
+# does not decide (empty body, a group or flag group in the body, a lone quantified atom, (?x)) the cell says nothing.
+def la_bodies(pat):
+    out = []; i = 0; n = len(pat); stack = []
+    while i < n:
+        ch = pat[i]
+        if ch == "\\":
+            i += 2; continue
+        if ch == "[":
+            j = i + 1
+            if j < n and pat[j] == "^": j += 1
+            if j < n and pat[j] == "]": j += 1
+            while j < n and pat[j] != "]":
+                j += 2 if pat[j] == "\\" else 1
+            i = j + 1; continue
+        if ch == "(":
+            m = re.match(r"\(\?(<=|<!|=|!)", pat[i:])
+            if m:
+                stack.append((i, m.group(1), i + m.end()))
+            else:
+                stack.append(None)
+        elif ch == ")" and stack:
+            e = stack.pop()
+            if e:
+                out.append((e[0], e[1], pat[e[2]:i]))
+        i += 1
+    return sorted(out)
+
+def body_kind(body):
+    if body == "" or "(" in body:
+        return "unknown"
+    alts = []; cur = ""; i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\":
+            cur += body[i:i + 2]; i += 2; continue
+        if ch == "[":
+            j = i + 1
+            if j < len(body) and body[j] == "^": j += 1
+            if j < len(body) and body[j] == "]": j += 1
+            while j < len(body) and body[j] != "]":
+                j += 2 if body[j] == "\\" else 1
+            cur += body[i:j + 1]; i = j + 1; continue
+        if ch == "|":
+            alts.append(cur); cur = ""; i += 1; continue
+        cur += ch; i += 1
+    alts.append(cur)
+    kind = "single"
+    for a in alts:
+        atoms = re.findall(r"(\\x\{[0-9a-fA-F]+\}|\\x[0-9a-fA-F]{1,2}|\\.|\[(?:\\.|[^\]\\])*\]|.)(\{\d+(?:,\d*)?\}|[?*+])?[?+]?", a)
+        cnt = 0; unk = False
+        for _atom, q in atoms:
+            if not q:
+                cnt += 1
+            elif re.fullmatch(r"\{(\d+)\}", q) and int(q[1:-1]) >= 2:
+                cnt += int(q[1:-1])
+            elif re.fullmatch(r"\{(\d+),\d*\}", q) and int(q[1:].split(",")[0]) >= 2:
+                cnt += int(q[1:].split(",")[0])
+            else:
+                cnt += 1; unk = True
+        if cnt >= 2 and not (unk and cnt == len(atoms) and False):
+            if cnt >= 2 and not unk or len(atoms) >= 2:
+                return "multi"
+        if unk or cnt == 0:
+            kind = "unknown"
+    return kind
+
+def default_expect(pat):
+    """-> (engine or '?', why regex or None, [offset]) for the default compile of an ASCII hosted pattern"""
+    if "(?x)" in pat:
+        return "?", None, None
+    los = la_bodies(pat)
+    kinds = [(o, sp, body_kind(b)) for o, sp, b in los]
+    if kinds and all(k == "single" for _, _, k in kinds):
+        return "dfa", None, None
+    firstm = next((x for x in kinds if x[2] == "multi"), None)
+    if not firstm:
+        return "?", None, None
+    pre = [x for x in kinds if x[0] < firstm[0]]
+    if all(k == "single" for _, _, k in pre):
+        off = firstm[0]
+        return "vm", "^" + re.escape("(\\?" + firstm[1] + "...) at pattern offset ") + "(%d)$" % off, [off]
+    return "vm", None, None
+
 for h in host:
     if h.strip():
         if h in MOVE_VM:
             add("P4/P5-mixed", h, lev="vm", dfl="vm")
         else:
-            add("P2/P3", h, dfl="?")
+            de, wre, offs = default_expect(h)
+            if wre:
+                add("P2/P3", h, dfl=de, why_dfl=wre, offs=offs)
+            else:
+                add("P2/P3", h, dfl=de)
 # (?<=^)a is not hosted by the DFA (a zero-width ^ body): filed under P4, the same expectations as before
 # (lever vm, default not checked) it carried when add() special-cased it inside the P2/P3 rows (r187 F16)
 add("P4", r"(?<=^)a", lev="vm", dfl="?")
@@ -383,7 +474,9 @@ a\K(?=b)b
 """.split("\n")
 for h in p5:
     if h.strip():
-        add("P5", h, lev="vm", dfl="vm")
+        # extract P5: "the other reason is named in RX_ENGINE_WHY": a vm artifact carries a non-empty why (its wording
+        # is stated only for (a)(?=b) = "capture group at pattern offset 0", sec 3.4, pinned in W3.4)
+        add("P5", h, lev="vm", dfl="vm", why_nonempty=True)
 
 # ---------------------------------------------------------------- hosted lookaround beside constructs that are DFA-able anyway
 for h in [r"(?=ab)a++b", r"(?=ab)a?+b", r"(?<=ab)c++", r"(?<=ab)c*+", r"(?<=ab)c?+d", r"\G(?=ab)a", r"(?=ab)\Aa", r"(?=ab)a\Gb",
@@ -615,7 +708,7 @@ add("P11-ok", r"(?<=ab)c(?:(?aW)\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abc
 add("P11-ok", r"(?<=ab)c(?aW:\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11-ok", r"(?<=a)b\b", fl=UU, lev="ok", dfl="?", alpha=list("abcdxé _"))     # one-char body: not hosted
 add("P11-ok", r"(?=a)\ba", fl=UU, lev="ok", dfl="?", alpha=list("abcdxé _"))
-add("P11", r"(?<=ab)c\b", fl=["-i"] + UU, lev="refuse", dfl="?", alpha=list("abcdxé _AB"))
+add("P11", r"(?<=ab)c\b", fl=["-i"] + UU, lev="refuse", dfl="?", alpha=list("abcdxé _AB"), off_first_lookaround=True)
 add("P11", r"\b(?aW)(?<=ab)c", fl=UU, lev="?", dfl="?", alpha=list("abcdxé _"))
 add("P11", r"(?<=ab)(?aW)c\b", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11", r"\bx(?<=\bx)", fl=UU, lev="refuse", dfl="refuse", no_off=True)
@@ -661,3 +754,144 @@ add("S1", r"(?<=(?:(?:a+){0}b){1,2})y", lev="vm", dfl="vm", s1_equiv=r"(?<=b{1,2
 
 # ---------------------------------------------------------------- P1 (handled in gen.py), P9 (handled in gen.py)
 SIZE_TMPL = r"(?<=[^a]{%d})a|(?<=[^b]{%d})b|(?<=[^c]{%d})c|d"
+
+# ================================================================ SECTION 3 WORKED EXAMPLES (every row marked RUN)
+# One cell family per sub-section ("W3.1".."W3.8"). Each row is pinned to what the row (or its table header / the
+# section intro) STATES: the engine under the lever, the engine under the default ("vm unless the row says dfa", the
+# section intro of 3), the stated answers byte for byte, AND libpcre2's answer must equal the stated one (the extract
+# says all three are identical in every row): a worked row that contradicts libpcre2 is a finding, never re-pinned.
+# w=[(subject, BYTE from, answer)]; answer "m s e" = [s,e), "n" = nomatch.
+def M(s, e): return "m %d %d" % (s, e)
+N = "n"
+def W(grp, pat, rows, fl=(), lev="dfa", dfl="vm", **kw):
+    add(grp, pat, fl=fl, lev=lev, dfl=dfl, w=[(s, f, a) for s, f, a in rows], only_subs=True, **kw)
+
+# 3.1 hosted: lever dfa, default vm (no row in 3.1 says dfa under the default)
+for pat, rows, fl in [
+    (r"a(?=bc)", [("xabcx", 0, M(1, 2)), ("xabx", 0, N)], ()),
+    (r"a(?!bc)", [("abc", 0, N), ("abcad", 0, M(3, 4))], ()),
+    (r"(?<=ab)c", [("zabc", 0, M(3, 4)), ("zac", 0, N)], ()),
+    (r"(?<!ab)c", [("abc", 0, N), ("zbc", 0, M(2, 3))], ()),
+    (r"(?<=ab|cde)f", [("xcdef", 0, M(4, 5))], ()),
+    (r"(?<=ab|a)c", [("ac", 0, M(1, 2))], ()),
+    (r"(?=a{1,3}b)a", [("aaab", 0, M(0, 1)), ("aaaab", 0, M(1, 2))], ()),
+    (r"(?<=a{2,3})b", [("aab", 0, M(2, 3)), ("ab", 0, N)], ()),
+    (r"(?<![a-c]{2})d", [("abd", 0, N), ("ad", 0, M(1, 2))], ()),
+    (r"(?<=\d{2})x", [("12x", 0, M(2, 3))], ()),
+    (r"(?<=a.)c", [("a\nc", 0, N)], ()),
+    (r"(?s)(?<=a.)c", [("a\nc", 0, M(2, 3))], ()),
+    (r"a(?=b)(?=bc)", [("abc", 0, M(0, 1))], ()),
+    (r"a(?=b)(?!bd)", [("abc", 0, M(0, 1))], ()),
+    (r"(?<=a)(?<=ba)c", [("bac", 0, M(2, 3))], ()),
+    (r"(?<=ab)c|(?<=de)f", [("def", 0, M(2, 3))], ()),
+    (r"x(?=ab)|y(?<=ay)", [("zay", 0, M(2, 3))], ()),
+    (r"a(?=bc)|d(?<=cd)", [("cd", 0, M(1, 2))], ()),
+    (r"x*(?<=ab)c", [("abxc", 0, N)], ()),
+    (r"(?<=ab)c*", [("zabcc", 0, M(3, 5))], ()),
+    (r"(?<=ab){2}c", [("abc", 0, M(2, 3))], ()),
+    (r"(?<=ab)\bc", [("ab c", 0, N)], ()),
+    (r"(?<=ab)", [("ab", 0, M(2, 2))], ()),
+    (r"(?<!ab)", [("ab", 0, M(0, 0))], ()),
+    (r"(?=ab)", [("xab", 0, M(1, 1))], ()),
+    (r"(?!ab)", [("ab", 0, M(1, 1))], ()),
+    (r"(?<=ab)c\b", [("abc", 0, M(2, 3)), ("abcd", 0, N)], U),
+    (r"(?i)(?<=AB)c", [("abc", 0, M(2, 3))], ()),
+    (r"(?<=ab)c", [("ABC", 0, M(2, 3))], ["-i"]),
+    (r"(?<=ab)c", [("abc", 0, M(2, 3))], UU),
+]:
+    W("W3.1", pat, rows, fl)
+
+# 3.2 start offsets (the `from` column is the search offset; ASCII subjects so bytes = chars)
+for pat, rows, dfl in [
+    (r"(?<=ab)c", [("abc", 2, M(2, 3)), ("abc", 3, N), ("zabc", 1, M(3, 4)), ("abcabc", 3, M(5, 6))], "vm"),
+    (r"(?<!ab)c", [("abc", 2, N)], "vm"),
+    (r"(?!ab)", [("abab", 1, M(1, 1))], "vm"),
+    (r"(?<=a)(?=b)", [("ab", 1, M(1, 1))], "dfa"),   # "dfa (default also dfa)"
+]:
+    W("W3.2", pat, rows, dfl=dfl)
+
+# 3.3 UTF; subjects UTF-8, offsets in BYTES. Engine under the default is vm unless the row says dfa (none does).
+# Cell subjects are python str; the harness encodes them UTF-8, so `from` is in bytes here (a byte count).
+for pat, rows, fl in [
+    (r"(?<=é)x", [("éx", 0, M(2, 3)), ("ex", 0, N), ("éx", 2, M(2, 3))], U),
+    (r"(?<=é)x", [("éx", 0, M(2, 3))], ()),
+    (r"(?<=\x{e9}|ab)x", [("éx", 0, M(2, 3))], U),
+    (r"(?<=.)x", [("éx", 0, M(2, 3))], U),
+    (r"(?<=..)x", [("éx", 0, N)], U),
+    (r"(?<=..)x", [("éx", 0, M(2, 3))], ()),
+    (r"(?<!é)x", [("éx", 0, N)], U),
+    (r"a(?=é)", [("aé", 0, M(0, 1))], U),
+    (r"a(?!é)", [("aéa", 0, M(3, 4))], U),
+    (r"a(?=\x{20ac})", [("a€", 0, M(0, 1))], U),
+    (r"(?<=\x{20ac}{1,2})x", [("€€x", 0, M(6, 7))], U),
+    (r"(?<=\x{1F600})x", [("😀x", 0, M(4, 5))], U),
+    (r"(?<=[^a]{2})b", [("éb", 0, N), ("ééb", 0, M(4, 5))], U),
+    (r"(?<=[é])x", [("éx", 0, M(2, 3))], U),
+    (r"(?<=[^é]{2})x", [("aéx", 0, N)], U),
+    (r"(?i:(?<=É))x", [("éx", 0, M(2, 3))], U),
+    (r"(?aW)(?<=ab)c\b", [("abc é", 0, M(2, 3))], UU),
+]:
+    W("W3.3", pat, rows, fl)
+
+# 3.4 not hosted: engine vm under the lever AND the default; same answers
+for pat, rows in [
+    (r"(?=(a))a", [("a", 0, M(0, 1))]),
+    (r"(?=a+b)a", [("aab", 0, M(0, 1))]),
+    (r"a(?=.*b)", [("axxb", 0, M(0, 1))]),
+    (r"(?<=a(?=b))b", [("ab", 0, M(1, 2))]),
+    (r"(?<=(?<=a)b)c", [("abc", 0, M(2, 3))]),
+    (r"(?=(?=a)a)a", [("a", 0, M(0, 1))]),
+    (r"(?<=a(?!b))c", [("ac", 0, M(1, 2))]),
+    (r"(?!(?<=a)b)b", [("ab", 0, N)]),
+    (r"(?>a(?=b))b", [("ab", 0, M(0, 2))]),
+    (r"(?*a(?=b))ab", [("ab", 0, M(0, 2))]),
+    (r"(*napla:a(?=b))ab", [("ab", 0, M(0, 2))]),
+    (r"(a)(?<=\1)b", [("aab", 0, M(1, 3))]),
+    (r"a(?=b$)", [("ab", 0, M(0, 1)), ("ab\n", 0, M(0, 1))]),
+    (r"a(?=b\b)", [("ab", 0, M(0, 1))]),
+    (r"(?<=\Aab)c", [("abc", 0, M(2, 3))]),
+    (r"(?<=^a)b", [("ab", 0, M(1, 2))]),
+    (r"(a)(?=b)", [("ab", 0, M(0, 1))]),
+]:
+    W("W3.4", pat, rows, lev="vm", dfl="vm",
+      **({"why_lev": r"^capture group at pattern offset (0)$", "why_dfl": r"^capture group at pattern offset (0)$", "offs": [0]}
+         if pat == r"(a)(?=b)" else {}))
+
+# 3.5 never-match: engines per row; the facts rows are in gen.py (p8_extra, family W3.5)
+W("W3.5", r"ab(?<=cb)", [("ab", 0, N)], lev="dfa", dfl="vm")
+W("W3.5", r"(?=ab)ac", [("ac", 0, N)], lev="dfa", dfl="vm")
+W("W3.5", r"a(?!a)(?=a)", [("aa", 0, N)], lev="dfa", dfl="dfa")
+
+# 3.7 excluding shapes (RUN, under the lever unless noted)
+def why(sp, off): return "^" + re.escape("(\\?" + sp + "...) at pattern offset ") + "(%d)$" % off
+def refmsg(sp): return "pcrec: (?%s...) requires the VM engine, which --engine=dfa excludes" % sp
+W("W3.7", r"(?<=ab)c|^d", [("abc", 0, M(2, 3)), ("dc", 0, M(0, 1)), ("zd", 0, N)], lev="vm", dfl="?", why_lev=why("<=", 0), offs=[0])
+add("W3.7", r"(?<=ab)c|^d", lev="refuse", dfl="?", eng="--engine=dfa", only_subs=True, subs=[], offs=[0], msg_has=refmsg("<="))
+W("W3.7", r"\Gab(?<=cb)", [("ab", 0, N)], lev="vm", dfl="?", why_lev=why("<=", 4), offs=[4])
+W("W3.7", r"(?m)^(?<=a\n)b", [("a\nb", 0, M(2, 3))], lev="vm", dfl="?")
+W("W3.7", r"^(?=ab)(?<=ab)a", [("ab", 0, N)], lev="vm", dfl="vm", why_lev=why("=", 1), why_dfl=why("=", 1), offs=[1])
+for eo in ("--engine=dfa",):
+    add("W3.7", r"^(?=ab)(?<=ab)a", lev="refuse", dfl="refuse", eng=eo, only_subs=True, subs=[], offs=[1], msg_has=refmsg("="))
+add("W3.7", r"^(?=ab)(?<=ab)a", lev="vm", dfl="vm", eng="--engine=auto", only_subs=True, subs=[], why_lev=why("=", 1), why_dfl=why("=", 1), offs=[1])
+add("W3.7", r"^(?<=ab)c", lev="refuse", dfl="?", eng="--engine=dfa", only_subs=True, subs=[], offs=[1], msg_has=refmsg("<="))
+W("W3.7", r"^(?=ab)a", [("ab", 0, M(0, 1))], lev="dfa", dfl="?")
+add("W3.7", r"^(?=ab)a", lev="dfa", dfl="?", eng="--engine=dfa", only_subs=True, subs=[("ab", 0)])
+W("W3.7", r"^(?<=a)b|c", [("c", 0, M(0, 1))], lev="dfa", dfl="?")
+for pat, off in [(r"\b(?<=ab)c", 2), (r"(?<=ab)c\b", 0), (r"(?<=ab)c\B", 0), (r"a(?=bc)\b", 1), (r"(?<=ab)c|\Bd", 0)]:
+    add("W3.7", pat, fl=UU, lev="refuse", dfl="?", only_subs=True, subs=[], offs=[off])
+W("W3.7", r"(?<=ab)c\b", [("abc", 0, M(2, 3))], fl=U, lev="dfa", dfl="?")
+W("W3.7", r"(?aW)(?<=ab)c\b", [("abc", 0, M(2, 3)), ("abc é", 0, M(2, 3))], fl=UU, lev="dfa", dfl="?")
+W("W3.7", r"(?<=ab)c(?aW)\b", [("abc", 0, M(2, 3)), ("abc é", 0, M(2, 3))], fl=UU, lev="dfa", dfl="?")
+W("W3.7", r"(?<=ab)c\b", [("abc", 0, M(2, 3))], fl=["--ucp"], lev="dfa", dfl="?")
+W("W3.7", r"a(?=bc)\w", [("abcd", 0, M(0, 2))], fl=UU, lev="dfa", dfl="?")
+# the body holds \b: not hosted; refused with a message naming the word boundary and the lookbehind, the SAME as without the lever
+add("W3.7", r"\bx(?<=\bx)", fl=UU, lev="refuse", dfl="refuse", only_subs=True, subs=[], no_off=True)
+# without the lever: the character-stepped refusal, at offset 8
+add("W3.7", r"(?<=ab)c\b", fl=UU, lev="?", dfl="refuse", only_subs=True, subs=[], offs=[8])
+
+# 3.8 the default
+add("W3.8", r"a(?=bc)", lev="dfa", dfl="vm", why_dfl=why("=", 1), offs=[1], only_subs=True, subs=[("xabcx", 0)])
+add("W3.8", r"(?<=ab)c", lev="dfa", dfl="refuse", eng="--engine=dfa", only_subs=True, subs=[("abc", 0)], offs=[0],
+    msg_has=refmsg("<="))
+for pat in ["(?<=a)b", "(?=a|b)a", "(?:a(?=b))+b", "(?<=a)b?c", "a(?=b)b|a(?!b)c"]:
+    add("W3.8", pat, lev="dfa", dfl="dfa", alpha=list("abcz"))
