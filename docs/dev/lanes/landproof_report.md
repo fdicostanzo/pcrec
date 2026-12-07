@@ -7,7 +7,22 @@ Brief: argue start_landing.md §2.4's theorem on a PRIMED forward machine and de
 
 ## Summary
 
-(Filled at handoff.)
+Outcome **(B)**. The manager's lean (A) does not hold. start_landing.md §2.4's theorem FAILS on a
+primed forward machine. On a primed machine the checker's context rides in every state, so the
+states that hold only fresh threads form a family, and the NEXT guard tests `s0` alone. The NEXT
+block also lands on the checker's context bytes. Counterexample, RUN against libpcre2 10.46:
+`[ab](?:c(?<=xac)|)` on `xa` from 0, with the decline deleted, gives 0,2 where libpcre2 gives 1,2.
+That is 13,242 wrong cells out of 131,836. r175's five witnesses showed 0 diff only because of
+their single-first-byte required-byte handoff.
+
+The `landing` decline therefore STAYS. `start_landing_assert_unseeded` now also reads the
+start-index column (`pcrec_dfa_seed_rows(fd) > 1`), so a deleted decline is a loud compile
+failure rather than a wrong answer. `landing` moved from a structural REACH row to two answer cells
+(the DECLINE_REACH list is deleted). S4302 is re-described; S4412 (new) is the plant that deletes
+both the decline and the assert's new read. checkers.md row LANDING-DELETE-OR-PROVE is CLOSED, and
+start_landing.md §2.4 and §2.6 L3 are corrected. The default path is unchanged: the assert emits
+no text and is reached only past the decline.
+
 
 ## Argument
 
@@ -90,15 +105,65 @@ emptied (the r175 VLAND edit), against libpcre2 10.46.
 
 ## Changes
 
-(Filled at handoff.)
+- `src/gen/emit_dfa.c` `start_landing_assert_unseeded`: `seeded` also holds when
+  `pcrec_dfa_seed_rows(fd) > 1` (the one spelling of "start more than one byte's"). The header
+  says why, and the internal-error text names a SEEDED or PRIMED machine. Nothing is emitted.
+- `tests/lookaround/run_product_emit.sh`: `landing` has two DECLINE cells,
+  `[ab](?:c(?<=xac)|)` on `xa` from 0 giving 1,2 and `[ab](?:c(?<!xac)|)` on `zxacb` from 0 giving
+  2,3 (both answers are libpcre2 10.46's). The DECLINE_REACH list and its loop are deleted: `landing`
+  was its only site. The tie to `decline_rows[]` now reads two kinds, cell and cost, still pinned
+  at 9 sites.
+- `tests/mech/sabotages/S4302_landing_decline_deleted.sh`: header, detector, DESC and REACH witness
+  re-aimed (the REACH pattern is now `[ab](?:c(?<=xac)|)`). Same anchor.
+- `tests/mech/sabotages/S4412_landing_decline_and_assert_deleted.sh` (new): the two-site plant.
+- `tests/mech/sabotages/S4301_cover_entry_decline_deleted.sh`: a header note that the
+  DECLINE_REACH row it once moved is deleted.
+- `tests/ci/cloud_mech_shards.tsv`: re-derived with `make cloud-reweight KIND=mech`, so S4412 is in
+  a shard. `make test-cloud-population` is green.
+- `docs/design/checkers.md`: the LANDING-DELETE-OR-PROVE row is CLOSED with outcome (B); the (i)
+  site-table row `landing` is now WITNESSED; the AS BUILT (i) paragraph is annotated.
+- `docs/design/start_landing.md`: §2.4 gains "On a primed machine the theorem FAILS"; §2.6 gains
+  "L3 on a PRIMED machine" (a conjunct read through the decline, plus the assert).
+- `docs/dev/plan.md`: the U3 prerequisite note marks LANDING-DELETE-OR-PROVE closed.
+- The lanes history index line.
+
 
 ## Plants
 
-(Filled at handoff.)
+| id | edit | detector | measured (mech matrix at 0e94dd6ed) |
+|---|---|---|---|
+| S4302 (re-described) | `landing` decline role `CDR_NONE` | prodemit DECLINE `landing` cells: compile failure, "the RECOVER row `landing` reached a SEEDED or PRIMED machine" | DETECTED, reach ok(1/1), prodemit 2 fail / 21 pass |
+| S4412 (new) | the same, plus the assert's `pcrec_dfa_seed_rows(fd) > 1` term removed (two sites, one file; one site alone cannot be falsified at the answer) | prodemit DECLINE `landing` cells: wrong answer (`xa` from 0 gives 0,2) | DETECTED, reach ok(1/1), prodemit 2 fail / 21 pass |
+
+The S4302/S4412 pair separates the two guards: S4302 shows that the assert fires (a compile
+failure, verified on a probe build); S4412 shows that the cells net the hazard at the answer when
+the assert is gone. `python3 scripts/m6read_check_sab_anchors.py` passes: every anchor applies.
+
 
 ## Runs
 
-(Filled at handoff.)
+- PREMISE TEST (clean worktree build at e975ad7fb): `bash tests/lookaround/run_product_emit.sh`
+  green, 23 passed / 0 failed. Its DECLINE_REACH rows named `landing` (five rows).
+- PROBE (decline role emptied, the r175 VLAND edit; not committed). Sweep over the alphabet
+  `abcxz`, every subject up to length 6, every startpos (131,836 cells per pattern), with the
+  pcrec `_search` batch driver checked against libpcre2 10.46 (pcre2_ctypes):
+  - `[ab](?:c(?<=xac)|)`, `(?:a|b)(?:c(?<=xac)|b*)`, `[ab](?:c(?<!xac)|)`, `b|a(?:c(?<=xac)|)`:
+    take `landing`, 13,242 cells wrong each (first `xa` from 0: 0,2 vs 1,2).
+  - r175's five (`a(?:c(?<=xac)|b*)`, `a(?:c(?<=xac)|)d*`, `a(?:cc?(?<=xac)|)`,
+    `a(?:c(?<=xac)|b|)`, `a(?:c(?<!xac)|)d*`) and `a(?:c(?<=zac)|)`: take `landing`, 0 wrong.
+    This confirms the req-byte handoff explanation.
+- With the change (decline kept): `[ab](?:c(?<=xac)|)` and `a(?:c(?<=xac)|b*)` take
+  `reverse-pass`, 0 wrong of 131,836 each.
+- PROBE with the change plus the decline deleted: both patterns fail to compile with the new
+  internal error (the assert fires).
+- `bash tests/lookaround/run_product_emit.sh` on the change: 22 passed / 0 failed (23 before, minus
+  the deleted reach line; the "decline:" line counts 10 cells).
+- `bash tests/mech/run_sabotage_matrix.sh S4302 S4412`: `== mech run COMPLETE: 2 rows
+  (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0 ...)`.
+- `make test-plan-lint`, `make test-spec-history`, `make test-cloud-population`: green.
+- `make strict test-codegen` (the identity gate): see STATE AT HANDOFF.
+- Scratch tools (not committed): `$PCREC_TMPDIR/scratch/landproof/{sweep.sh,bdrv.c,borc.py,orc.py,cells.tsv}`.
+
 
 ## STATE AT HANDOFF
 
