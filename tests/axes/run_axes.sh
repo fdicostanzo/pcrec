@@ -584,7 +584,18 @@ declare -A REFUSAL_PATTERN=(
     # on one file is not a corpus-wide measurement, and the existing 8000
     # floor is unaffected — it undercounts the true documented population
     # already, per the two prior additions' own notes).
-    ["--engine=dfa"]="requires the VM engine${REFUSAL_DELIM}requires captures (on by default)${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine"
+    # FIFTH shape, [axesdoc] (2026-12-06): the DFA artifact's EMITTED-SIZE cap.
+    # Under `auto` an over-cap DFA is a selection outcome and is DECLINED to
+    # the VM (K177, limits.md §3.3.4¶3 / §8.4 rung 4b; K179 for the NFA-state
+    # cap, §3.3.3¶1, whose text "pattern too large (NFA exceeds" the THIRD
+    # shape already names); `--engine=dfa` "keeps the refusal" (§3.3.4¶3) and
+    # is do-or-die (tuning.md §2.11¶1), so forcing it on
+    # tests/size/size_decline_dfa.rxt's patterns refuses with "pattern too
+    # large: N bytes of emitted C source (limit 1000000, ...". Verified live:
+    # `build/pcrec -p rx --engine=dfa --pattern '[ab]*a[ab]{13}c?d?e?f?'`
+    # exits 1 with that text (1,071,140 B). Substring is the tail of the
+    # message, not the `-fno-size-term` row's "bytes of emitted code (limit".
+    ["--engine=dfa"]="requires the VM engine${REFUSAL_DELIM}requires captures (on by default)${REFUSAL_DELIM}pattern too large (NFA exceeds${REFUSAL_DELIM}pattern too complex for the DFA engine${REFUSAL_DELIM}bytes of emitted C source (limit"
     # K45 (2026-09-03): these two axes had NO entry at all before — every
     # REFUSED case under them was unconditionally promoted to a failure,
     # which is correct in general (tuning.md documents neither as
