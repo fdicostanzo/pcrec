@@ -2281,8 +2281,14 @@ linkage_axis() {
                 "$pat" "$na" "$nb" >> "$WORKDIR/diff.linkage"
             continue
         fi
-        sa="$(printf '%s\n' "$a" | grep -v '^    \.flags = ')"
-        sb="$(printf '%s\n' "$b" | grep -v '^    \.flags = ')"
+        # THE SECOND NAMED EXCLUSION (K177, spec limits.md 8.5 para 3b): the
+        # BYTE FIGURE N in "dfa over the emitted-size cap: N bytes (limit CAP)"
+        # (the RX_ENGINE_WHY define and .engine_why) is the declined DFA
+        # artifact's own size, which includes its `.flags` provenance line, so
+        # it moves with the flag by a few bytes. Only the digits N are
+        # normalised; the wording, CAP and every other byte stay compared.
+        sa="$(printf '%s\n' "$a" | grep -v '^    \.flags = ' | sed -E 's/(dfa over the emitted-size cap: )[0-9]+( bytes \(limit )/\1N\2/')"
+        sb="$(printf '%s\n' "$b" | grep -v '^    \.flags = ' | sed -E 's/(dfa over the emitted-size cap: )[0-9]+( bytes \(limit )/\1N\2/')"
         if [ "$sa" = "$sb" ]; then
             same=$((same + 1))
         else
