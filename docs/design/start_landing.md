@@ -363,6 +363,21 @@ that reports a match reports `start = landing_position` from today's reverse pas
 - The reverse pass returns the smallest start of a match ending at `e` at or after
   `search_from`, which is `L`. ∎
 
+**On a primed machine the theorem FAILS (lane landproof, 2026-12-07).** Lemma 1's step
+"F holds only fresh threads, which is the start closure, which is state 0" assumes F's
+state is a function of its NFA threads alone. A primed machine's states also carry the
+checker's context, so "fresh threads only" is a FAMILY of states (one per context), of
+which `s0` is one. The NEXT guard tests `s0` alone, and the NEXT block's candidate set
+contains the checker's context bytes (they move F off `s0`). `[ab](?:c(?<=xac)|)` on `xa`
+from 0: the block lands on `x` at 0, F steps to "fresh, after x" (not `s0`), the guard does
+not run at 1, F accepts at 2: the landing says (0,2), libpcre2 says (1,2) (13,242 wrong of
+131,836 cells over `abcxz` up to length 6, every startpos). r175's five witnesses
+(`a(?:c(?<=xac)|b*)` and kin) showed 0 diff only because their single first byte gives a
+required-byte handoff onto an `a`, which always matches at once, so the induction never
+steps. Hence §2.6 L3 is a conjunct (the `landing` decline) on a primed machine. The general
+form (the guard firing on every fresh-family state) is the excursion product of §2.3, not
+built.
+
 ### 2.5 The guard (the invalid-tolerant contract) `[r2 SL-G1, SL-E1, SL-E3]`
 
 #### 2.5.1 Where the theorem needs it, and where it is emitted
@@ -545,6 +560,14 @@ L5  the ask's hand carries existence (§4.3)       rev-end asks without it
 ```
 Not a conjunct: Λ.2 (asserted, §2.4). Not nullable (Λ.1), so no clash with `pinned`,
 which needs an accepting start state.
+
+**L3 on a PRIMED machine (lane landproof, 2026-12-07; checkers.md's LANDING-DELETE-OR-PROVE,
+closed).** Λ.1 does NOT imply L3 once the [CHECKERS] product exists: a lookbehind past the
+first character (`[ab](?:c(?<=xac)|)`) leaves Λ true and makes the forward machine PRIMED
+(its start-index column has more than one row). L3 is therefore a CONJUNCT for that case,
+read as the row's `landing` decline (`decline_rows[]`, src/ir/dfa.c, the `primed` fact),
+and the assert reads the column too (`pcrec_dfa_seed_rows(F) > 1`), so a deleted decline is
+a loud internal error. Why the decline is load-bearing: §2.4 below, "On a primed machine".
 
 ### 2.7 Who computes it `[r2 SL-G3]`
 
