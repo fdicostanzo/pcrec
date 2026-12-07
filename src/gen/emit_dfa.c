@@ -10645,12 +10645,9 @@ static bool finish_prio_const(const CandSel *s)
 static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
     if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))
-        pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search reached a "
-                        "machine whose start is not s0 or the one-byte seed family "
-                        "(s0 %d, s1u[UPC_PLAIN] %d, start-index rows %d, \\G family %d): "
-                        "a split boundary start, a PRIMED machine (the `pinned` "
-                        "decline refuses one) or a \\G start breaks the elision's "
-                        "P0/P3 premise (docs/design/opt5_step2_twopass.md)",
+        pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned` reached a start "
+                        "P0/P3 do not read (s0 %d, s1u[PLAIN] %d, start-index rows %d, "
+                        "\\G %d); its decline refuses a PRIMED machine",
                         fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
                         (int)dfa_needs_gseed(fd));
     if (dfa_needs_seed(fd))

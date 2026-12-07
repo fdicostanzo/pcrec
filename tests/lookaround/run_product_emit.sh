@@ -215,6 +215,9 @@ RESOLVE='
 # state, so the deleted site answers `xa` from 0 as 0,2. Its deletion plant
 # S4302 is red as a COMPILE failure (`start_landing_assert_unseeded` reads the
 # start-index column); S4412 removes that read too and is red as the answer.
+# `pinned` likewise (lane pinproof, r188 F7): a primed search enters a start-index
+# cell P3 never reads; its deletion S4255 is red as a COMPILE failure
+# (`start_pinned_assert_routing` reads the primed fact), S4413 removes that read too.
 DECLINE='
 reseed|s|acabc|0|4,5|(?<=ab)c\b
 window-reseed|s|abcdf|0|2,5|(?<=ab)c[de]f
