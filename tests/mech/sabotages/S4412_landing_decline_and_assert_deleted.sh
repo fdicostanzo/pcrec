@@ -23,6 +23,5 @@ SAB_BEFORE='      .decline = { PCREC_DSITE_LANDING, CDR_JOB_DFA },'
 SAB_AFTER='      .decline = { PCREC_DSITE_LANDING, CDR_NONE },   /* SABOTAGE S4412 */'
 SAB_FILE2='src/gen/emit_dfa.c'
 SAB_COUNT2=1
-SAB_BEFORE2='fd->s1u[UPC_PLAIN] != fd->s0 ||
-                  pcrec_dfa_seed_rows(fd) > 1;'
-SAB_AFTER2='fd->s1u[UPC_PLAIN] != fd->s0;   /* SABOTAGE S4412 */'
+SAB_BEFORE2='bool seeded = dfa_start_from_context(fd) || dfa_needs_gseed(fd);'
+SAB_AFTER2='bool seeded = dfa_needs_seed(fd) || fd->s1u[UPC_PLAIN] != fd->s0 || dfa_needs_gseed(fd);   /* SABOTAGE S4412 */'

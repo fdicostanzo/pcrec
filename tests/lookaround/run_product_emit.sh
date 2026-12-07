@@ -209,9 +209,9 @@ RESOLVE='
 # in src/ir/dfa.c's `decline_rows[]` is exactly one of a DECLINE cell site or
 # a DECLINE_COST site, and every site named here is in the table, so a deleted
 # row or an invented site is red. `landing` is WITNESSED (lane landproof,
-# refuting start_landing.md §2.4 on a primed machine): with two first bytes
-# there is no required-byte handoff, the NEXT block lands on the checker's
-# context byte `x` and the guard (`s0` alone) misses the fresh "after x"
+# refuting start_landing.md §2.4 on a primed machine): a checker context
+# byte `x` OUTSIDE the first-byte set (two first bytes alone are not it:
+# `[ab](?:c(?<=bac)|)` is answer-free), the NEXT block lands on `x` and the guard (`s0` alone) misses the fresh "after x"
 # state, so the deleted site answers `xa` from 0 as 0,2. Its deletion plant
 # S4302 is red as a COMPILE failure (`start_landing_assert_unseeded` reads the
 # start-index column); S4412 removes that read too and is red as the answer.
