@@ -127,6 +127,8 @@
 # AFTER is 111, main's number at the base; same detector, same arm.
 # RE-AIMED 2026-12-04 (lane rxtcomp, [K175], abi 112 -> 113): AFTER is 112, main's number at the base;
 # same detector, same arm.
+# RE-AIMED 2026-12-06 (lane k178fix, K178, abi 113 -> 114, provisional: the manager assigns the number
+# at landing): AFTER is 113, main's number at the base; same detector, same arm.
 SAB_ID="S693-abi-not-bumped"
 SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="codegen"
@@ -134,5 +136,5 @@ SAB_DESC="PCREC_ARTIFACT_ABI stays at the parent's number while the emitted byte
 SAB_DOC_FIGURE="HAND-MEASURED by lane r4e0b 2026-10-09 (one mech row, solo): see docs/dev/lanes/r4e0b_report.md §5. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S693."
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='#define PCREC_ARTIFACT_ABI 113'
-SAB_AFTER='#define PCREC_ARTIFACT_ABI 112   /* SABOTAGE S693 */'
+SAB_BEFORE='#define PCREC_ARTIFACT_ABI 114'
+SAB_AFTER='#define PCREC_ARTIFACT_ABI 113   /* SABOTAGE S693 */'

@@ -209,8 +209,10 @@ fi
 # accept-uniform NOTE turned into its `> 0` PASS pin (+1 PASS, -1 NOTE).
 # r175 CHECKS-2 (u2e2b6fix): 819 -> 833: the edge-arm case `(?<!ab)c\b` (+13)
 # and the uniformity pin split into its adist and edge arms (+1 PASS).
-PRODUCT_CHECK_PASS=833
-PRODUCT_CHECK_NOTE=79
+# K178 (k178fix): 833/79 -> 843/82: the never-match proof's negative control
+# `(?<=ab)(?<!a)c` (+10 PASS, +3 NOTE).
+PRODUCT_CHECK_PASS=843
+PRODUCT_CHECK_NOTE=82
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -227,8 +229,9 @@ PRODUCT_CHECK_NOTE=79
 # r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
 # U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
 # r175 CHECKS-2 (u2e2b6fix): the edge-arm case again and the split pin: 812.
-PRODUCT_CHECK_COLLIDE_PASS=812
-PRODUCT_CHECK_COLLIDE_NOTE=79
+# K178 (k178fix): the control case again: 812/79 -> 822/82.
+PRODUCT_CHECK_COLLIDE_PASS=822
+PRODUCT_CHECK_COLLIDE_NOTE=82
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a

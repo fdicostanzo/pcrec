@@ -3143,8 +3143,9 @@ static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
 
 /* True when the view accepts anything: its output differs from the all-zero
  * "accepts nothing" key, by the order above (r155 ACCEPT-2: read by
- * minimization's filter and `pcrec_dfa_accepts_nowhere`, so no accept member
- * is listed by hand at either). */
+ * minimization's filter and the never-match walk behind
+ * `pcrec_dfa_accepts_nowhere` (K178), so no accept member is listed by hand
+ * at either). */
 static inline bool pcrec_dview_accepts(const DView *v)
 {
     const DView none = {0};
@@ -3330,6 +3331,12 @@ typedef struct {
  * All false on every checker-free machine. */
 typedef struct {
     bool resolves, dist_accepts;
+    /* [NEVER-MATCH] K178 no RUN-reachable view accepts (the same walk as
+     * `dist_accepts`, from the live starts: an infeasible start-index cell
+     * is no start). Derived on EVERY machine at the build, before any pass
+     * rewrites `tr`; read through `pcrec_dfa_accepts_nowhere`. False = no
+     * proof, so a zeroed record claims nothing. */
+    bool accepts_nowhere;
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
      * population `dist_accepts` is a fact about, per state: 1 where a
      * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
@@ -8857,7 +8864,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
                      int root, bool optional);
 
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
- * state accepts; the unanchored pair admits no match. */
+ * run-reachable view accepts; the unanchored pair admits no match. */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d);
 /* [CHECKERS] U2b PR-4's accessor pair (checkers.md §3.2 item 5): view
  * `u` of state `s` accepts (truth), and the distance in bytes its accept
@@ -8872,8 +8879,11 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 /* [CHECKERS] U2e-2 r175 ANSWERS-2: marks every view a REVERSE run of `d`
  * can read in `read` (`d->n` bytes, zeroed by the caller): the population
- * `dist_accepts` is a fact about (src/ir/dfa.c). */
-void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, uint8_t *read);
+ * `dist_accepts` is a fact about (src/ir/dfa.c). `pt` is the build NFA's
+ * priming table (`Nfa.prime`), whose rows decide which start-index cells a
+ * run can start in (K178). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                          uint8_t *read);
 /* [CHECKERS] U2d the reverse machine's two phases (checkers.md §3.9;
  * `DState.phase`) and the switch's accessors: the phase of state `s`, and
  * the RESOLVE twin `SW` takes `s` to, -1 = STOP (no twin: dead, a RESOLVE
