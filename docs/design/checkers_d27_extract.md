@@ -116,22 +116,45 @@ Ill-formed subjects are not promised here.
 value `empty-machine` (`docs/spec/facts_listing.md` §4.1.2¶12; the default lists `no`). The
 artifact's `RX_DFA_SCAN` reads `"empty"` (`docs/spec/match_api.md` §6.3.4).
 
-**P9. Size.** A hosted pattern is charged to the existing DFA caps; there is no new limit.
-- Over the cap with `--engine=auto` (the default engine choice) the compile does not fail: the
-  artifact is `vm`, `RX_ENGINE_WHY` is `dfa overflowed: >32000 states at pattern offset 0`, and the
-  answers are libpcre2's.
-- Over the cap with `--engine=dfa` the compile is refused (exit 1):
+**P9. Size.** A hosted pattern is charged to the existing caps; there is no new limit
+(`docs/spec/limits.md` §3.3.3¶1, §3.3.4¶3, §8.4, §8.5¶3b). Two caps can stop a large hosted
+pattern, and each has an `--engine=auto` outcome and an `--engine=dfa` outcome:
+- **The DFA state cap (32000 states).** Over it with `--engine=auto` (the default engine choice) the
+  compile does not fail: the artifact is `vm`, `RX_ENGINE_WHY` is
+  `dfa overflowed: >32000 states at pattern offset 0`, and the answers are libpcre2's. Over it with
+  `--engine=dfa` the compile is refused (exit 1):
   `pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)`.
-- A hosted pattern can be large; a size warning on stderr (`pcrec: warning: large artifact: ...`)
-  with exit 0 is not a failure.
+- **The emitted-size cap (1,000,000 bytes of emitted C source by default).** A pattern under the
+  state cap whose DFA artifact is still over this cap, after pcrec has dropped what it can drop
+  without changing an answer: with `--engine=auto` the compile does not fail; the DFA is declined
+  and the artifact is `vm` (`RX_ENGINE_SEL` `size-cap-retry`, `RX_VM_PREFILTER` `none`), and
+  `RX_ENGINE_WHY` has the form `dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0`,
+  N being the declined artifact's size in bytes (a variable part) and CAP the cap (1000000 here).
+  With `--engine=dfa` the compile is refused (exit 1) with the emitted-size refusal, whose form is
+  `pcrec: pattern too large: N bytes of emitted C source (limit CAP, ...) ... (pattern offset 0)`
+  (the advice text between is not promised). The VM artifact of the auto decline answers as
+  libpcre2 does for every subject it answers; it may give up (a typed error return) on a subject the
+  DFA would have answered, and never answers wrongly (`limits.md` §8.4¶4a), so a cell on such an
+  artifact accepts a give-up but not a wrong answer.
+- Under both caps a hosted pattern can still be large: a size warning on stderr
+  (`pcrec: warning: large artifact: ...`) and `note:` lines about what was dropped, with exit 0 and
+  engine `dfa`, are not a failure.
+- The bands are ordered by pattern size: under both caps the engine is `dfa` for both engine
+  choices; over the size cap and under the state cap the size-cap rows; over the state cap the
+  state-cap rows. Section 3.6 gives N values that land in each band.
 
 **P10. Excluding shape A: a start anchor beside a hosted LOOKBEHIND.** A pattern whose start is
 anchored (`^`, `\A`, `\G`, `(?m)^`, outside every lookaround body) and which has a lookbehind the
-lever would host compiles with engine `vm` (answers as libpcre2); `RX_ENGINE_WHY` names the
-lookbehind: `(\?<=...) at pattern offset N` (N is the offset of the earliest construct of the pattern that
-excludes the DFA: the lookbehind or the anchor), and `--engine=dfa` is refused:
-`pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset N)`.
-A start anchor beside a hosted LOOKAHEAD does not exclude it (`^(?=ab)a` is `dfa`).
+lever would host compiles with engine `vm` (answers as libpcre2). `RX_ENGINE_WHY` names the
+EARLIEST DFA-excluding or product node of the pattern (`docs/spec/tuning.md` §2.32 row 2: "naming
+the earliest DFA-excluding or product node"): the form is `(\?<=...) at pattern offset N` when that
+node is a lookbehind, N being that node's pattern offset. When a lookaround EARLIER in the pattern is
+itself such a node, that one is named, with its own spelling and offset (for `^(?=ab)(?<=ab)a` the
+name is `(\?=...) at pattern offset 1`, the lookahead, not the lookbehind). `--engine=dfa` is refused
+with the same naming: `pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern
+offset N)`, with `(?=...)` in place of `(?<=...)` where the earliest node is a lookahead. The anchor
+itself is not the named node. A start anchor beside a hosted LOOKAHEAD ALONE does not exclude it
+(`^(?=ab)a` is `dfa`).
 
 **P11. Excluding shape B: a hosted lookaround beside a Unicode word boundary.** Under
 `-e utf8 --ucp` (the Unicode word set) a pattern that has a hosted lookaround AND a `\b` or `\B`
@@ -264,16 +287,31 @@ value, why`: `never_matches	pattern	E2	derived	no	empty-machine`; without the le
 
 ### 3.6 Size (P9)
 
-`(?<=[^a]{N})a|(?<=[^b]{N})b|(?<=[^c]{N})c|d` under the lever, RUN:
+`(?<=[^a]{N})a|(?<=[^b]{N})b|(?<=[^c]{N})c|d` under the lever, RUN at main `168ac86f2`
+(`--features all`; the byte figures are of the declined or refused artifact against the default cap
+1000000):
 
 | N | `--engine=auto` | `--engine=dfa` |
 |---|---|---|
-| 8 | `dfa` | `dfa` |
+| 8 | `dfa` (91304 bytes) | `dfa` |
 | 16 | `dfa`, with the stderr size warning, exit 0 | `dfa`, same warning |
+| 20 | `dfa`, warning and `note:` lines, exit 0 (802319 bytes) | `dfa`, same |
+| 21 | `dfa`, warning and `note:` lines, exit 0 (930519 bytes) | not run |
+| 22 | `vm`, `RX_ENGINE_WHY` `dfa over the emitted-size cap: 1100484 bytes (limit 1000000) at pattern offset 0` | refused, exit 1: `pcrec: pattern too large: 1100476 bytes of emitted C source (limit 1000000, ~182 KB .o). Lower a repeat count, try --unroll=1, or raise --max-emit-bytes; ... (pattern offset 0)` |
+| 24 | `vm`, `RX_ENGINE_WHY` `dfa over the emitted-size cap: 1452059 bytes (limit 1000000) at pattern offset 0` | refused, exit 1, `pattern too large: 1452051 bytes of emitted C source (limit 1000000, ...)` |
+| 28 | `vm`, `... 2347495 bytes (limit 1000000) ...` | refused, `... 2347487 bytes ...` |
+| 31 | `vm`, `... 3209829 bytes (limit 1000000) ...` | refused, `... 3209821 bytes ...` |
 | 32 | `vm`, `RX_ENGINE_WHY` `dfa overflowed: >32000 states at pattern offset 0` | refused, exit 1: `pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)` |
+| 33 | `vm`, `dfa overflowed: >32000 states at pattern offset 0` | refused, same state-cap message |
+
+So on this pattern the bands are: N <= 21 `dfa`; N = 22..31 the emitted-size cap; N >= 32 the state
+cap. (The byte figures are measured, not promised; the engine, the why FORM and the refusal FORM
+are.) The N = 24 auto artifact stamps `RX_ENGINE_SEL` `size-cap-retry` and `RX_VM_PREFILTER` `none`.
 
 With N = 32, a subject of 33 `x` followed by `b` answers `[33,34)`, and 31 `x` followed by `bd`
-answers `[32,33)`, under the lever, the default, and libpcre2. RUN.
+answers `[32,33)`, under the lever, the default, and libpcre2. RUN. With N = 24 (size-cap band),
+25 `x` followed by `b` answers `[25,26)` and 23 `x` followed by `bd` answers `[24,25)`, under the
+lever with `--engine=auto` (engine `vm`), the default (`vm`) and libpcre2. RUN.
 
 ### 3.7 Excluding shapes (P10, P11)
 
@@ -285,6 +323,9 @@ RUN, under the lever unless noted:
 | same with `--engine=dfa` | refused: `pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)` |
 | `--pattern '\Gab(?<=cb)'` | `vm`; `RX_ENGINE_WHY` names `(\?<=...) at pattern offset 4`; `ab` -> nomatch |
 | `--pattern '(?m)^(?<=a\n)b'` | `vm`; `a\nb` -> `[2,3)` |
+| `--pattern '^(?=ab)(?<=ab)a'` | `vm`; `RX_ENGINE_WHY` `(\?=...) at pattern offset 1` (the earliest node, the lookahead, not the lookbehind at offset 7) |
+| same with `--engine=dfa` | refused, exit 1: `pcrec: (?=...) requires the VM engine, which --engine=dfa excludes (pattern offset 1)` |
+| same WITHOUT the lever, `--engine=auto` and `--engine=dfa` | the same two results (`vm`, why `(\?=...) at pattern offset 1`; refusal naming `(?=...)`, offset 1, exit 1) |
 | `--pattern '^(?<=ab)c' --engine=dfa` | refused with the same message form, `(pattern offset 1)` |
 | `--pattern '^(?=ab)a'` (lookahead) | `dfa`, also under `--engine=dfa` |
 | `--pattern '^(?<=a)b\|c'` (one-character body) | `dfa` (not a hosted lookaround) |
@@ -335,6 +376,6 @@ Only that a refusal happens where stated, with exit 1 and no artifact.
 
 ## 6. What this extract does not promise
 
-Ill-formed UTF subjects; speed; the size of artifacts other than P9's cap; behaviour of consuming
+Ill-formed UTF subjects; speed; the size of artifacts other than P9's caps; behaviour of consuming
 conditions (`&`) or capture-bearing lookaround bodies (not hosted, P2); anything about
 `build/pcrec`'s own flags beyond P1.
