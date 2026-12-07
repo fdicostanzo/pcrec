@@ -2046,7 +2046,7 @@ testscripts:
 SAN_SCRIPTS := $(shell grep -vE '^[[:space:]]*(\#|$$)' tests/lib/san_scripts.txt)
 
 UBSAN_DIR   := build-ubsan
-UBSAN_CFLAGS := -O1 -g -fsanitize=undefined -fno-sanitize-recover=undefined
+UBSAN_CFLAGS := -O1 -g -fsanitize=undefined -fno-sanitize-recover=undefined -DPCREC_SANITIZED
 UBSAN_ENV    = PCREC=$(CURDIR)/$(UBSAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(UBSAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(UBSAN_DIR)/libpcrec.a \
@@ -2101,7 +2101,7 @@ ASAN_DIR    := build-asan
 # released arena-top mark is a use-after-free ASan reports, not a reused
 # tail nothing sees. No emitted byte depends on it (docs/testing.md, "The
 # setjmp-memory gate").
-ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON
+ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON -DPCREC_SANITIZED
 ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
@@ -2160,7 +2160,7 @@ SAN_DIR     := build-san
 # stack trace" property (the same reason `ubsan:` itself sets it) without
 # changing ASan/LSan's behavior at all. Both single axes already share
 # -O1 -g, so there is nothing else to reconcile.
-SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined -DPCREC_ARENA_POISON
+SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined -DPCREC_ARENA_POISON -DPCREC_SANITIZED
 # UBSAN_ENV and ASAN_ENV set DIFFERENT *_OPTIONS env vars
 # (UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" vs
 # ASAN_OPTIONS="detect_leaks=1" + LSAN_OPTIONS=""); a combined run needs
