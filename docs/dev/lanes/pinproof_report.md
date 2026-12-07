@@ -181,7 +181,39 @@ the message, so the anchors still apply (re-checked).
   all pass). `(?:a|b)*(?<!xyac)` is answer-free only because the alphabet has no `y`. Wrong
   counts are 2,930 per two-byte context and 430 per three-byte one. A one-byte
   `(?<!a)`/`(?<!x)` is mechanism 4, not a checker: it stays on `end-minus-width` on both trees.
+- With the change: `make strict` clean. `bash tests/lookaround/run_product_emit.sh` 22 passed /
+  0 failed. `bash tests/codegen/run_search_pinned.sh` 17 passed / 0 failed (its §7 greps the
+  assert's "P0 routing" text and the call `start_pinned_assert_routing(cx,`).
+  `make test-plan-lint`, `make test-spec-history`, `make test-cloud-population` green.
+- `make test-codegen` (the identity gate) at d039daeac: ONE red,
+  `*** [Makefile:746: test-codegen] Error 1`, from [SABANCHOR] only: S223's anchor named the old
+  call `start_pinned_assert_routing(cx, &job->dfa, job->dfa.s0)`. Every identity/byte check
+  passed (943 PASS, 1 FAIL, run_group 21/22, the one failure being the [SABANCHOR] group). Fixed at
+  ed7eda6f0: S223 re-anchored, `m6read_check_sab_anchors.py` 0 STALE. The default-path
+  byte identity therefore stands from that run. The emitter change is a refusal predicate
+  that emits no text, and the gate's artifact comparisons all passed. The green re-run of
+  the whole gate is the branch make test (OWED, below). Log:
+  `$PCREC_TMPDIR/scratch/pinproof/codegen.log`.
+- `bash tests/mech/run_sabotage_matrix.sh S223 S4255 S4413` at ed7eda6f0's content:
+  `== mech run COMPLETE: 3 rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0 ...)`,
+  all three DETECTED (S223 by run_search_pinned §7; S4255 compile failure; S4413 wrong answer).
 
 ## STATE AT HANDOFF
 
-(filled at handoff)
+- STATE: delivered. Branch `lane/pinproof`, last code commit ed7eda6f0 (then this report's
+  commit). Rulings file: empty at every read, so no R-n was applied.
+- Outcome: the premise is REFUTED on primed machines. The decline is KEPT, the assert reads
+  the primed fact, and S4413 is the pair plant. The general form (P3 over every
+  start-index-column cell, REPLACING the decline; 77 of 228 hunt patterns would gain `pinned`)
+  is PROPOSED, not built. Its trigger is a measured primed `pinned`-shaped pattern (D77).
+- Validation COMPLETE except as below: strict, product_emit 22/0, search_pinned 17/0, mech
+  3/3 DETECTED, anchors 0 stale. test-codegen ran red only on [SABANCHOR] (S223's anchor),
+  which is fixed.
+- OWED: the branch `make test`, queued as box-queue job `200-pinproof-test` (perfrun, owner
+  pinproof, `not-before 2026-12-08T01:00` for the owner's 20:00-01:00 hold; cap 6755 s). It
+  includes test-codegen, so it is the green re-run of the identity gate. Read it with
+  `scripts/verdict` and expect no `*** [Makefile:N: test-X]` line.
+- For the critic round: the shape of the new primitive (`dfa_start_beyond_seed`, the part of
+  `dfa_start_from_context` that P3 does not cover) vs reading `pcrec_dfa_site_declines(fd,
+  PCREC_DSITE_PINNED)`. The latter would share a source with the decline it guards
+  (learnings §3), so it was not chosen.
