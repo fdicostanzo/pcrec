@@ -72,6 +72,10 @@ def word_of(label, flags):
         return "-fno-start-width"
     if flags.startswith("--tune="):
         return "--tune"
+    if flags.startswith("--window-search-width="):
+        # run_axes.sh selects the width arm on the bare word (axes_has), never on the value it computes from
+        # --list-limits; the emitted word `--window-search-width=4095` selected nothing (covs2g LEFT OPEN)
+        return "--window-search-width"
     if "--analysis=" in flags:
         return next(t for t in flags.split() if t.startswith("--analysis="))
     if "internal arm x SIMD layer" in label:
