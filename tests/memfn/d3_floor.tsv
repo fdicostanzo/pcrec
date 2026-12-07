@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	101	0	5562	579	0	551	0	repin pinregen k178fix2: K178 never-match movers on the merged tip (accepted d3 records fall: byte/c-default 553->551, utf8/c-default 703->700; triage k178tri) 2026-12-06
-byte/c-vm	265	0	5563	578	0	1512	0	repin pinregen k178fix2: K178 never-match movers on the merged tip (accepted d3 records fall: byte/c-default 553->551, utf8/c-default 703->700; triage k178tri) 2026-12-06
-utf8/c-default	145	0	5633	508	0	700	0	repin pinregen k178fix2: K178 never-match movers on the merged tip (accepted d3 records fall: byte/c-default 553->551, utf8/c-default 703->700; triage k178tri) 2026-12-06
-utf8/c-vm	340	0	5610	531	0	1635	0	repin pinregen k178fix2: K178 never-match movers on the merged tip (accepted d3 records fall: byte/c-default 553->551, utf8/c-default 703->700; triage k178tri) 2026-12-06
+byte/c-default	101	0	5564	578	0	551	0	repin pinregen k178 landing (merge tip) 2026-12-06
+byte/c-vm	265	0	5564	578	0	1512	0	repin pinregen k178 landing (merge tip) 2026-12-06
+utf8/c-default	145	0	5636	506	0	700	0	repin pinregen k178 landing (merge tip) 2026-12-06
+utf8/c-vm	340	0	5611	531	0	1635	0	repin pinregen k178 landing (merge tip) 2026-12-06

@@ -3559,7 +3559,6 @@ tests/rungselect/rungselect.rxt:808		28287829797c7a297b302c347d77
 tests/rungselect/rungselect.rxt:869		283f3a287029717c287229297b302c347d64
 tests/rungselect/rungselect.rxt:927		63283f3a287029717c287229297b302c347d64
 tests/rungselect/rungselect.rxt:972		287829283f3a61627c62297b302c347d63
-tests/size/size_term.rxt:32	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
 tests/startset/dfahat.rxt:1031	--features all	283f69295c626361745c62
 tests/startset/dfahat.rxt:1074	--features all	5c625b612d7a5f5d5b612d7a302d395f5d7b302c33317d3d5c22283f3a5b5e5c225c5c5d7c5c5c2e292a5c22
 tests/startset/dfahat.rxt:116	--features all	283f3a283f3c2a5b61625d297a7c7729
@@ -5422,3 +5421,6 @@ tests/lookaround/product_never.rxt:47	--features lookaround	283f3c3d615b62635d29
 tests/lookaround/product_never.rxt:57	--features lookaround	283f3c3d616129283f3c21612978
 tests/lookaround/product_never.rxt:67	--features lookaround	283f3c3d6229283f3c21616229283f3c3d61622963
 tests/lookaround/product_never.rxt:84	--features lookaround,assertions,modifiers	283f6d29283f3c3d5c6e5b61625d29245b61625d2b3f
+# pinregen k178 landing (merge tip) (2026-12-06): +2 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/size/size_decline_nfa.rxt:12		617b302c36353533357d62
+tests/size/size_term.rxt:33	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
