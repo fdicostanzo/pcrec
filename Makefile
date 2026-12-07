@@ -470,7 +470,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
       test-memfn-rank test-memfn-finder \
       test-spec test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-endmark test-partlayout \
-      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards
+      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards test-cloud-population
 
 # CI does not run `test:` as one job: see `test-shard` / `test-ci-shards` below
 # and tests/ci/cloud_test_shards.tsv, which must name every member of this list exactly once
@@ -585,6 +585,12 @@ test-ci-shards:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-ci-shards.ran"; fi
 	@bash tests/ci/check_shards.sh $(TEST_SECTIONS)
 	@bash tests/ci/check_shards.sh --selftest $(TEST_SECTIONS)
+
+# the cloud kinds' POPULATION checks (the mech/axes/ubsan/asan tables hold every plant, axes job and san script) as a
+# lane's own `make test` section; the fix is `make cloud-reweight KIND=...`. ~7 s. Needs build/pcrec (axes check).
+test-cloud-population: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-cloud-population.ran"; fi
+	@bash tests/ci/cloud_population.sh
 
 # [CLOUD-SUITE] B: the structural checks of the cloud-run machinery (tests/ci/cloud_check.sh: the cloud shard
 # table holds TEST_SECTIONS exactly, no kind is named in code, one shard-setup copy, one artifact-name source).
@@ -2424,7 +2430,7 @@ clean:
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
-        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards cloud-check cloud-reweight \
+        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population cloud-check cloud-reweight \
         smoke hooks strict testscripts ubsan asan san lint alloc mech bench \
         ubsan-locked asan-locked san-locked lint-locked alloc-locked test-alloc cloudgate-strict cloudgate-lint test-recursion-identity-locked \
         fuzz clean
