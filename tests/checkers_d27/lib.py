@@ -87,12 +87,14 @@ def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
     c.rc = r.returncode
     c.err = r.stderr.decode("utf-8", "replace").strip()
     c.outfile = os.path.exists(cfile)
-    c.engine = c.why = c.scan = None; c.binary = None
+    c.engine = c.why = c.scan = c.sel = c.prefilter = None; c.binary = None
     if c.rc != 0 or not c.outfile:
         return c
     src = open(cfile, encoding="utf-8", errors="replace").read()
     m = re.search(r'#define RX_ENGINE "(\w+)"', src); c.engine = m.group(1) if m else None
     m = re.search(r'#define RX_ENGINE_WHY "(.*)"', src); c.why = m.group(1) if m else None
+    m = re.search(r'#define RX_ENGINE_SEL "([^"]*)"', src); c.sel = m.group(1) if m else None
+    m = re.search(r'#define RX_VM_PREFILTER "([^"]*)"', src); c.prefilter = m.group(1) if m else None
     m = re.search(r'#define RX_DFA_SCAN "(\w+)"', src); c.scan = m.group(1) if m else None
     d = os.path.join(work, key + "_d.c")
     open(d, "w").write(DRIVER.replace("@H@", key + ".h"))

@@ -77,6 +77,9 @@ def run_case(idx, cs):
                 ok = False
                 note = "exit %d" % c.rc
             m = OFF_RE.search(c.err)
+            if ok and cs.get("msg_has") and cs["msg_has"] not in c.err:
+                ok = False
+                note = "refusal lacks %r" % cs["msg_has"]
             if ok and not m:
                 ok = False
                 note = "no pattern offset in diagnostic"
@@ -198,10 +201,22 @@ def p1_rows():
     return rows
 
 
+SIZE_CAP = 1000000
+
+
+def p9_band(N):
+    # extract 3.6: "N <= 21 dfa; N = 22..31 the emitted-size cap; N >= 32 the state cap"
+    return "dfa" if N <= 21 else ("size" if N <= 31 else "state")
+
+
 def p9_rows():
     rows = []
     res = {}
     Ns = list(range(4, 41))
+    sizere = re.compile(r"^dfa over the emitted-size cap: (\d+) bytes \(limit (\d+)\) at pattern offset 0$")
+    refre = re.compile(r"^pcrec: pattern too large: (\d+) bytes of emitted C source \(limit (\d+), .*\).*\(pattern offset 0\)$", re.S)
+    statewhy = "dfa overflowed: >32000 states at pattern offset 0"
+    staterefuse = "pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern offset 0)"
 
     def comp(N, eo):
         pat = cases.SIZE_TMPL % (N, N, N)
@@ -213,29 +228,41 @@ def p9_rows():
         pat = cases.SIZE_TMPL % (N, N, N)
         ca = res[(N, "--engine=auto")]
         cd = res[(N, "--engine=dfa")]
-        a_ok = ca.rc == 0 and (ca.engine == "dfa" or (ca.engine == "vm" and ca.why and
-                               ca.why.startswith("dfa overflowed: >32000 states at pattern offset 0")))
-        rows.append(row("P9", pat, ["--engine=auto"], "<engine>", "-", "lever",
-                        "compiles: dfa, or vm w/ 'dfa overflowed: >32000 states at pattern offset 0'",
-                        ("refuse: " + ca.err.split("\n")[-1][:140]) if ca.rc else ("%s %s" % (ca.engine, ca.why or "")),
-                        ca.engine, a_ok, "N=%d" % N))
-        if ca.rc == 0 and ca.engine == "vm":
-            m = OFF_RE.search(cd.err)
-            d_ok = cd.rc == 1 and "too complex for the DFA engine" in cd.err and m and m.group(1) == "0"
-            rows.append(row("P9", pat, ["--engine=dfa"], "<refusal>", "-", "lever",
-                            "refused, exit 1, too complex for the DFA engine (pattern offset 0)",
-                            "exit %d %s" % (cd.rc, cd.err.split("\n")[-1][:140]), cd.engine, bool(d_ok), "N=%d" % N))
-        elif ca.rc == 0 and ca.engine == "dfa":
-            rows.append(row("P9", pat, ["--engine=dfa"], "<engine>", "-", "lever", "dfa (fits the cap)",
-                            ("refuse: " + cd.err.split("\n")[-1][:140]) if cd.rc else cd.engine, cd.engine,
-                            cd.rc == 0 and cd.engine == "dfa", "N=%d" % N))
-        elif ca.rc != 0:
-            rows.append(row("P9", pat, ["--engine=dfa"], "<engine>", "-", "lever", "(auto refused; see above)",
-                            ("refuse: " + cd.err.split("\n")[-1][:140]) if cd.rc else cd.engine, cd.engine, True,
-                            "N=%d info" % N))
+        band = p9_band(N)
+        # ---- --engine=auto
+        if band == "dfa":
+            exp = "exit 0, engine dfa"
+            ok = ca.rc == 0 and ca.engine == "dfa"
+        elif band == "size":
+            exp = ("exit 0, engine vm, RX_ENGINE_SEL size-cap-retry, RX_VM_PREFILTER none, why 'dfa over the emitted-size cap: N bytes "
+                   "(limit 1000000) at pattern offset 0' with N > 1000000")
+            m = sizere.match(ca.why or "")
+            ok = bool(ca.rc == 0 and ca.engine == "vm" and ca.sel == "size-cap-retry" and ca.prefilter == "none" and m
+                      and int(m.group(2)) == SIZE_CAP and int(m.group(1)) > SIZE_CAP)
+        else:
+            exp = "exit 0, engine vm, why '%s'" % statewhy
+            ok = ca.rc == 0 and ca.engine == "vm" and ca.why == statewhy
+        obs = ("refuse: " + ca.err.split("\n")[-1][:160]) if ca.rc else "%s sel=%s prefilter=%s why=%s" % (ca.engine, ca.sel, ca.prefilter, ca.why)
+        rows.append(row("P9", pat, ["--engine=auto"], "<engine>", "-", "lever", exp, obs, ca.engine, ok, "N=%d band=%s" % (N, band)))
+        # ---- --engine=dfa
+        last = cd.err.strip().split("\n")[-1]
+        rm = refre.match(last)
+        if band == "dfa":
+            exp = "exit 0, engine dfa"
+            ok = cd.rc == 0 and cd.engine == "dfa"
+        elif band == "size":
+            exp = "refused exit 1: pcrec: pattern too large: N bytes of emitted C source (limit 1000000, ...) ... (pattern offset 0), N > 1000000"
+            ok = cd.rc == 1 and not cd.outfile and bool(rm) and int(rm.group(2)) == SIZE_CAP and int(rm.group(1)) > SIZE_CAP
+        else:
+            exp = "refused exit 1: " + staterefuse
+            ok = cd.rc == 1 and not cd.outfile and last == staterefuse
+        obs = ("refuse(rc=%d): " % cd.rc + last[:200]) if cd.rc else "%s" % cd.engine
+        rows.append(row("P9", pat, ["--engine=dfa"], "<engine/refusal>", "-", "lever", exp, obs, cd.engine, ok, "N=%d band=%s" % (N, band)))
+        # ---- answers on every artifact that exists
         for tag, c in (("auto", ca), ("dfa", cd)):
             if c.binary is None:
                 continue
+            giveup_ok = (tag == "auto" and band == "size" and c.engine == "vm")
             p2 = lib.P2(pat)
             rnd = random.Random(N)
             subj = []
@@ -248,16 +275,22 @@ def p9_rows():
             exp = [p2.match(b, f) for b, f in items]
             obs = lib.run_subjects(c, items)
             for (b, f), e, o in zip(items, exp, obs):
-                rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "lever", e, o, c.engine, e == o, "N=%d" % N))
+                good = e == o or (giveup_ok and o.startswith("g") and not e.startswith("e"))
+                rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "lever", e, o, c.engine, good,
+                                "N=%d%s" % (N, " (size-band vm: give-up allowed)" if giveup_ok and o.startswith("g") else "")))
             p2.free()
-    pat = cases.SIZE_TMPL % (32, 32, 32)
-    c = lib.compile_case(BUILD, WORK, "p9d32", pat, [], "default", None)
-    p2 = lib.P2(pat)
-    items = [(b"x" * 33 + b"b", 0), (b"x" * 31 + b"bd", 0)]
-    exp = [p2.match(b, f) for b, f in items]
-    obs = lib.run_subjects(c, items) if c.binary else ["refused"] * 2
-    for (b, f), e, o in zip(items, exp, obs):
-        rows.append(row("P9", pat, [], esc(b), f, "default", e, o, c.engine, e == o, "N=32 default contrast"))
+    # default (no lever) contrast, size band and state band
+    for N in (24, 32):
+        pat = cases.SIZE_TMPL % (N, N, N)
+        c = lib.compile_case(BUILD, WORK, "p9d%d" % N, pat, [], "default", None, timeout=300)
+        p2 = lib.P2(pat)
+        items = [(b"x" * (N + 1) + b"b", 0), (b"x" * (N - 1) + b"bd", 0)]
+        exp = [p2.match(b, f) for b, f in items]
+        obs = lib.run_subjects(c, items) if c.binary else ["refused"] * 2
+        for (b, f), e, o in zip(items, exp, obs):
+            good = e == o
+            rows.append(row("P9", pat, [], esc(b), f, "default", e, o, c.engine, good, "N=%d default contrast" % N))
+        p2.free()
     return rows
 
 

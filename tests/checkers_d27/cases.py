@@ -4,6 +4,7 @@
 #  ('dfa','vm','refuse','ok' = compiles any engine, None/'?' = not checked); eng '--engine=..';
 #  alpha/extra subject alphabet; subs extra explicit (subject, from_in_chars); why_lev/why_dfl regex;
 #  offs acceptable offsets for a refusal/why; s1_equiv pattern libpcre2 accepts standing for S1's rewrite
+import re
 C = []
 def add(p, pat, fl=(), lev="dfa", dfl="vm", **kw):
     if p.startswith("P6") and dfl == "vm":
@@ -566,31 +567,26 @@ add("P7", r"(?<=ab)c", fl=UU, lev="dfa")
 add("P7", r"(?<=ab)c", fl=["-i"], lev="dfa")
 
 # ---------------------------------------------------------------- P10 excluding shape A
-def p10(pat, off_lb=None, anchor_off=None, hosted_anyway=False):
-    lb = pat.find("(?<")
-    an = min([i for i in (pat.find("^"), pat.find("\\A"), pat.find("\\G")) if i >= 0])
-    offs = [lb, an]
-    add("P10", pat, lev="vm", dfl="vm", why_lev=r"\(\\\?<[=!]\.\.\.\) at pattern offset (\d+)", offs=offs, alpha=list("abcdz\n"))
-    add("P10", pat, lev="refuse", dfl="refuse", eng="--engine=dfa", offs=offs, off_re=True, alpha=list("abcd"), subs=[("abc", 0)], only_subs=True)
-p10(r"(?<=ab)c|^d", 0, 8)
-p10(r"^(?<=ab)c", 1, 0)
-p10(r"\A(?<=ab)c", 2, 0)
-p10(r"\G(?<=ab)c", 2, 0)
-p10(r"\Gab(?<=cb)", 4, 0)
-p10(r"(?m)^(?<=a\n)b", 5, 4)
-p10(r"^(?<!ab)c", 1, 0)
-p10(r"\A(?<!ab)c", 2, 0)
-p10(r"(?<=ab)c|\Ad", 0, 8)
-p10(r"(?<=ab)c|\Gd", 0, 8)
-p10(r"(?<!ab)c|^d", 0, 8)
-p10(r"^(?<=ab)", 1, 0)
-p10(r"^x(?<=ab)", 2, 0)
-p10(r"^(?<=a|bc)d", 1, 0)
-p10(r"^(?<=a{1,2})b", 1, 0)
-p10(r"(?:^)(?<=ab)c", 4, 3)
-p10(r"^(?:(?<=ab)c)", 3, 0)
-p10(r"^(?=ab)(?<=ab)a", 7, 0)
-p10(r"^(?<=ab)c*", 1, 0)
+FIRST_LA = re.compile(r"\(\?(<=|<!|=|!)")
+def p10(pat, eng_auto=False):
+    # extract P10: the why and the refusal name the EARLIEST DFA-excluding node (in these patterns the first
+    # lookaround), with its own spelling and offset.
+    m = FIRST_LA.search(pat)
+    off = m.start(); sp = "(?" + m.group(1) + "...)"
+    why_re = "^" + re.escape("(\\?" + m.group(1) + "...) at pattern offset ") + "(%d)$" % off
+    add("P10", pat, lev="vm", dfl="vm", why_lev=why_re, why_dfl=why_re, offs=[off], alpha=list("abcdz\n"))
+    add("P10", pat, lev="refuse", dfl="refuse", eng="--engine=dfa", offs=[off], off_re=True, alpha=list("abcd"), subs=[("abc", 0)], only_subs=True,
+        msg_has="pcrec: %s requires the VM engine, which --engine=dfa excludes" % sp)
+    if eng_auto:
+        add("P10", pat, lev="vm", dfl="vm", eng="--engine=auto", why_lev=why_re, why_dfl=why_re, offs=[off], alpha=list("abcdz\n"))
+for _p in [r"(?<=ab)c|^d", r"^(?<=ab)c", r"\A(?<=ab)c", r"\G(?<=ab)c", r"\Gab(?<=cb)", r"(?m)^(?<=a\n)b", r"^(?<!ab)c", r"\A(?<!ab)c",
+           r"(?<=ab)c|\Ad", r"(?<=ab)c|\Gd", r"(?<!ab)c|^d", r"^(?<=ab)", r"^x(?<=ab)", r"^(?<=a|bc)d", r"^(?<=a{1,2})b", r"(?:^)(?<=ab)c",
+           r"^(?:(?<=ab)c)", r"^(?<=ab)c*"]:
+    p10(_p)
+# a lookahead EARLIER than the lookbehind is the named node (extract 3.7); also without the lever and under --engine=auto
+for _p in [r"^(?=ab)(?<=ab)a", r"\A(?=ab)(?<=ab)a", r"(?m)^(?=ab)(?<=ab)a", r"\G(?=ab)(?<=ab)a", r"^x(?=ab)(?<=ab)a", r"^(?=a{1,2}b)(?<=ab)a",
+           r"^(?!ab)(?<=ab)a", r"(?=ab)(?<=ab)a|^d", r"^(?<=ab)(?=ab)a"]:
+    p10(_p, eng_auto=True)
 # no exclusion
 for pat, lev in [(r"^(?=ab)a", "dfa"), (r"\A(?=ab)a", "dfa"), (r"(?m)^(?=ab)a", "dfa"), (r"\G(?=ab)a", "dfa"), (r"^(?!ab)a", "dfa"), (r"^(?=a{1,2}b)a", "dfa"),
                  (r"^(?<=a)b|c", "dfa"), (r"(?m)^(?<!a)b", "dfa"), (r"(?<=ab)c$", "?"), (r"(?<=ab)c\z", "?"), (r"(?=ab)a$", "?"), (r"a^(?<=ab)c", "?"), (r"(?<=ab)^c", "?"), (r"(?<=ab)c|d^", "?")]:
