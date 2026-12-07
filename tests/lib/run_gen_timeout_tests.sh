@@ -459,8 +459,8 @@ cell_stub="$WORKDIR/cell_loop"
 printf '#!/bin/sh\nwhile :; do :; done\n' > "$cell_stub"; chmod +x "$cell_stub"
 cell_ok="$WORKDIR/cell_ok"
 printf '#!/bin/sh\nprintf "0,2"\n' > "$cell_ok"; chmod +x "$cell_ok"
-old_got="$(GENRUNTIMEOUT=1 "$TIMEOUT_BIN" "$(GENRUNTIMEOUT=1 gen_run_secs)" "$cell_stub")"
-new_got="$(GENRUNTIMEOUT=1 gen_cell "$cell_stub" 2>/dev/null)"; new_rc=$?
+old_got="$(GENRUNTIMEOUT=1 GENRUNTIMEOUT_SAN=1 "$TIMEOUT_BIN" "$(GENRUNTIMEOUT=1 GENRUNTIMEOUT_SAN=1 gen_run_secs)" "$cell_stub")"
+new_got="$(GENRUNTIMEOUT=1 GENRUNTIMEOUT_SAN=1 gen_cell "$cell_stub" 2>/dev/null)"; new_rc=$?
 ok_got="$(gen_cell "$cell_ok")"
 if [ -z "$old_got" ] && [ "$new_got" != "" ] && [ "$new_rc" -eq 124 ] \
    && case "$new_got" in "TIMED OUT after 1s: "*) true;; *) false;; esac \
