@@ -87,7 +87,18 @@
 # HAND from the pattern (never read off the compiler). One witness is the
 # pin's WIDENED DOMAIN (design §9 "Why 3.4 is flagged" (i)): the pin is set
 # on an artifact whose forward scan has no offset-0 prefilter, and no pass
-# asked for it — every pin reader carries the kind gate.
+# asked for it — every pin reader carries the kind gate. SINCE K178 (lane
+# k178fix4, 2026-12-06) THE DOMAIN HAS NO LIVE WITNESS: its only one, `\zabc`,
+# is proven never-matching and ships the empty engine (route `empty`, a
+# FOURTH route: E3 is still derived there, by compile_driver's unanchored
+# arm, before the engine is chosen). A sweep of the whole corpus (6201
+# distinct patterns, byte and utf8, `--features all`, default and the deny
+# sets below; 45456 compiles) found 2702 unanchored + DFA_PF_NONE artifacts,
+# every one with pin `none`: no MATCHABLE pattern is on the widened domain.
+# The check therefore (a) keeps `\zabc` as the empty-route witness, whose pin
+# on a DFA_PF_NONE artifact still proves the kind gate (used=no), and (b)
+# asserts ZERO widened-domain pins on the unanchored route: one appearing is
+# a finding to read (a live witness exists again: move it to the live count).
 #
 # Usage: bash tests/codegen/run_facts_checks.sh
 # Env: PCREC (default <root>/build/pcrec); the objects are read from
@@ -446,7 +457,7 @@ fi
 # (the {x,y} cube joins it), so its pin at 6 keeps the exact stretch `/u`
 # (6:6+2) where abi 58's exact run `/user` read `6`; since R-38 K38-2 the pin
 # reads the WHOLE run `/abcd[xy]/user` (no cut window), so its exact stretch
-# at 6 is `/user` again, 6:6+5. `\zabc` is the widened-
+# at 6 is `/user` again, 6:6+5. `\zabc` was the widened-
 # domain witness (a pin on an artifact whose NEXT row is `none`); since
 # [REQ-HANDOFF-L1] (abi 75) its run handoff re-enters (`handoff`), so it is
 # compiled under `-fno-req-handoff` to stay on that domain. Since D172 S3 the
@@ -462,11 +473,11 @@ printf '%s\n' \
     'E3W	--memfn=no-window-search	/abcd[xy]/user	unanchored	47,97,98,99,100,[2],47,117,115,101,114	6:6+5' \
     'E3W	-fno-req-run --memfn=no-window-search	/abcd[xy]/user	unanchored	47,97,98,99,100,[2],47,117,115,101,114	none' \
     'E3W	--engine=vm -fprefilter	abc+d	unanchored	97,98,99,[2]	0' \
-    'E3W	-fno-req-handoff -fno-landmark-walk	\zabc	unanchored	97,98,99	0' \
+    'E3W	-	\zabc	empty	97,98,99	0' \
     'E3W	-	^abc	attempt	-	-' \
     'E3W	--engine=vm -fprefilter	^foo(?=bar)baz	attempt	-	-' \
     'E3W	-	(a)\1b	none	-	-' > "$WORKDIR/e3w"
-nwit3=0; nwide=0; e3bad=""
+nwit3=0; nwide=0; nlive=0; e3bad=""
 : > "$WORKDIR/e3routes"
 while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     nwit3=$((nwit3 + 1))
@@ -483,7 +494,7 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
         e3bad="$e3bad '$pat': the artifact's route is [$route], by hand [$wroute];"; continue
     fi
     case "$route" in
-        unanchored) wst=derived; wwhy="" ;;
+        unanchored|empty) wst=derived; wwhy="" ;;
         attempt)    wst=absent;  wwhy="decline:attempt-unwrapped-nfa" ;;
         *)          wst=absent;  wwhy="decline:no-forward-nfa" ;;
     esac
@@ -493,7 +504,7 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
         gst="$(col status <<< "$row")"; gwhy="$(col why <<< "$row")"; gval="$(col value <<< "$row")"
         [ "$gst" = "$wst" ] && [ "$gwhy" = "$wwhy" ] ||
             e3bad="$e3bad '$pat' ($route): $fact is [$gst/$gwhy], the route implies [$wst/$wwhy];"
-        if [ "$route" = unanchored ]; then
+        if [ "$route" = unanchored ] || [ "$route" = empty ]; then
             want="$wwalk"; [ "$fact" = run_pin ] && want="$wpin"
             [ "$gval" = "$want" ] || e3bad="$e3bad '$pat': $fact [$gval], by hand [$want];"
         elif [ -n "$gval" ]; then
@@ -503,21 +514,23 @@ while IFS=$'\t' read -r _ xf pat wroute wwalk wpin; do
     # The widened domain: a pin no pass asked for, on an artifact with no
     # offset-0 prefilter to carry an offset row.
     prow="$(grep -F "$(printf 'fact=run_pin\t')" "$WORKDIR/e3.f")"
-    if [ "$route" = unanchored ] && [ "$(col value <<< "$prow")" != none ] &&
+    if { [ "$route" = unanchored ] || [ "$route" = empty ]; } && [ "$(col value <<< "$prow")" != none ] &&
        grep -q '^#define RX_DFA_PREFILTER "none"$' "$WORKDIR/e3.c"; then
-        nwide=$((nwide + 1))
+        if [ "$route" = unanchored ]; then nlive=$((nlive + 1)); else nwide=$((nwide + 1)); fi
         [ "$(col used <<< "$prow")" = no ] ||
             e3bad="$e3bad '$pat': a pin on a DFA_PF_NONE artifact was ASKED by a pass (a reader without the kind gate);"
     fi
 done < "$WORKDIR/e3w"
 nroutes="$(LC_ALL=C sort -u "$WORKDIR/e3routes" | wc -l | tr -d ' ')"
-echo "REACH: $nwit3 E3 witness(es) over $nroutes of 3 route(s); $nwide on the pin's widened domain"
-if [ "$nwit3" -eq 0 ] || [ "$nroutes" -ne 3 ] || [ "$nwide" -eq 0 ]; then
-    bad "[facts-e3] the witnesses reach $nroutes of the 3 routes and $nwide widened-domain pin(s) — the check is vacuous where it is short"
+echo "REACH: $nwit3 E3 witness(es) over $nroutes of 4 route(s); $nwide widened-domain pin(s) on the never-matching empty route, $nlive on a matchable unanchored one"
+if [ "$nwit3" -eq 0 ] || [ "$nroutes" -ne 4 ] || [ "$nwide" -eq 0 ]; then
+    bad "[facts-e3] the witnesses reach $nroutes of the 4 routes and $nwide empty-route widened-domain pin(s) — the check is vacuous where it is short"
+elif [ "$nlive" -ne 0 ]; then
+    bad "[facts-e3] $nlive widened-domain pin(s) on a MATCHABLE unanchored artifact: after K178 there was none (k178fix4 sweep); a live witness exists again — read it, then count it as live"
 elif [ -n "$e3bad" ]; then
     bad "[facts-e3] the E3 facts disagree with the artifact's route or the pattern:$e3bad"
 else
-    ok "[facts-e3] $nwit3 witnesses: E3 is derived on the unanchored route alone, each other route declines by name, and the walk and pin are the ones written by hand ($nwide widened-domain pin, asked by no pass)"
+    ok "[facts-e3] $nwit3 witnesses: E3 is derived on the unanchored and empty routes alone, each other route declines by name, and the walk and pin are the ones written by hand ($nwide widened-domain pin on the never-matching empty route, asked by no pass; none live since K178)"
 fi
 
 # 9. [START-LANDING] SL1 THE HAND-WITNESS TABLE (start_landing.md §7.2,
