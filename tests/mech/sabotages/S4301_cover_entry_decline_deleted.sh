@@ -3,7 +3,7 @@
 # Detector: tests/lookaround/run_product_emit.sh's DECLINE cells `(?<!xy)a` on `xya` from 0 (`-`) and `(?<!ab)c` on `abc` from 0 (`-`), and product_prime.rxt's `(?<!ab)c` block under the levers.
 # ACTUAL red cells (KEEP=1 plant run, lane u2e2b6fix, at aa546f00d), prodemit 7 FAIL lines: DECLINE `(?<!xy)a` from 0 got 2,3 (libpcre2 -) and `(?<!ab)c` from 0
 # got 2,3 (libpcre2 -); product_prime.rxt `passed 76 failed 4` under the levers; and three route moves on other rows:
-# DECLINE_REACH `a(?:cc?(?<=xac)|)` takes "attempt-start", EDGE_FOLDS `c|\z\w+(?<=[^a]b)` no longer folds (12 of 13
+# DECLINE_REACH `a(?:cc?(?<=xac)|)` takes "attempt-start" (that list deleted by lane landproof, 2026-12-07), EDGE_FOLDS `c|\z\w+(?<=[^a]b)` no longer folds (12 of 13
 # product_edge blocks reach the edge table; 3 of 4 folds).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4301
