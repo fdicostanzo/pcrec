@@ -2928,13 +2928,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [LA-TRIM] STATE:not-started — a lookahead body's trailing quantifier is cut to its minimum count
   filed: 2026-12-07 Frank ("La trim row: go")
   status (2026-12-07): not started. `a{1,32}(?=a+)` stays on the VM under the product lever (RX_ENGINE_WHY "(\?=...) at pattern offset 7": the unbounded body refuses), while `a{1,32}(?=a)`, the same language, folds to a DFA and answers as python re on the original (a: none; aa: 0,1; aaaa: 0,3; 40 a: 0,32; baaab: 1,3).
-  next: after [LB-START]'s study (lane lbstudy) reports: a lookahead pass of the same study (shapes, what decides the end, cheapest correct strategy, counterexample hunt), the trim among its candidates
+  next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
   refs: [CHECKERS] U3; [LB-START]
   The fact, for the design step to test (counterexamples first): a lookahead asks only whether its body can match HERE, so at the END of a lookahead body a quantifier `X{n,m}` may be cut to `X{n}` (`X+` -> `X`, `X*` -> nothing), positive and negative alike; conditions to check: no capture inside the lookahead (a capture set inside a positive lookahead is observable), no backreference to it, and the cut piece is the body's last element. A rewrite row in the existing simplification table, not a new mechanism.
 - [LB-START] STATE:not-started — a fixed-text lookbehind finds the match start without a reverse machine
   filed: 2026-12-07 Frank ("File it. But reverse pass: scan back for the \"a\"?")
   status (2026-12-07): STUDIED (lbstudy, docs/dev/lookaround_census/lbstudy/report.md): four fact-level classes FA/LIT, STOP, ENDDROP (0 wrong vs libpcre2, each clause shown necessary), SPLIT (thin), FLOAT (none); none built.
-  next: trigger = the U3 size-policy measurement shows rows of this shape among the heavy ones; then a census of the shape before any design
+  next: PARKED (owner 2026-12-07: "save all this lookaround optimization information and then park these items"); trigger: a measured need, or the owner's word
   refs: [CHECKERS] U3; docs/dev/u3_fallback_compile_measurement.md; docs/dev/reviews/2026-12-07-r188-landproof.md
   The general facts, for the design step to test: (1) START BY STOP BYTE: when the lookbehind has a byte that cannot occur in the match's own text and a fixed distance from it to the match start, the start is a reverse byte search plus an offset (`(?<=ab{64})b*`: memrchr for `a`, start = that + 65); (2) START RECORDED FORWARD: when only one position can satisfy the lookbehind inside a run, the forward scan already knows the start; (3) REQUIRED LITERAL: a fixed lookbehind text is a literal every match's context contains, so the search can look for it (a kit search). Each is a row in the existing start/prefilter tables, not a new mechanism; the landing decline (r188) stays for the general primed case.
 - [CLS-FOLD-WAF744] STATE:not-started — research why the caseless class fold loses on waf744 (x86)
