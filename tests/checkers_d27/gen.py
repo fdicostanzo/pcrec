@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # gen.py -- u2fd27 generator/runner.
-# Usage: python3 tests/checkers_d27/gen.py [BUILD_DIR] [--only PROMISE_PREFIX] [-j N]
+# Usage: python3 tests/checkers_d27/gen.py [BUILD_DIR] [--only PROMISE_PREFIX] [-j N] [--out DIR]
 # Needs BUILD_DIR/pcrec-harness and BUILD_DIR/pcrec, gcc, python3, libpcre2-8.so.0 (10.46).
-# Writes cells.tsv, findings.tsv, summary.txt next to this file. Exit 0 iff every cell holds.
+# Writes cells.tsv, findings.tsv, summary.txt into --out DIR (or $U2F_OUT; default: next to this file,
+# the hand-run shape; `make test-checkers-d27` points it at the temp root). Exit 0 iff every cell holds.
 import os, sys, re, subprocess, shutil, tempfile, collections, random
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +17,10 @@ if "--only" in args:
     i = args.index("--only"); only = args[i + 1]; del args[i:i + 2]
 if "-j" in args:
     i = args.index("-j"); jobs = int(args[i + 1]); del args[i:i + 2]
+OUT = os.environ.get("U2F_OUT", HERE)
+if "--out" in args:
+    i = args.index("--out"); OUT = args[i + 1]; del args[i:i + 2]
+os.makedirs(OUT, exist_ok=True)
 BUILD = os.path.abspath(args[0]) if args else os.path.abspath(os.path.join(HERE, "..", "..", "build"))
 SCR = os.environ.get("U2F_SCRATCH", "/var/tmp/pcrec-pcrec/scratch/u2fd27")
 WORK = tempfile.mkdtemp(prefix="run", dir=SCR) if os.path.isdir(SCR) else tempfile.mkdtemp()
@@ -182,7 +187,7 @@ def p1_rows():
     B = BUILD
     o = os.path.join(WORK, "p1.c")
     r = subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
-                        "--pattern", "a(?=bc)"], capture_output=True)
+                        "--pattern", "a(?=bc)"], capture_output=True, timeout=120)
     ok = r.returncode == 1 and not os.path.exists(o)
     rows.append(row("P1", "a(?=bc)", ["--harness=product"], "<build/pcrec refuses lever>", "-", "pcrec",
                     "exit 1, no output", "exit %d: %s" % (r.returncode, r.stderr.decode()[:80].strip()), None, ok))
@@ -191,9 +196,9 @@ def p1_rows():
         o1 = os.path.join(WORK, "p1h.c")
         o2 = os.path.join(WORK, "p1p.c")
         subprocess.run([os.path.join(B, "pcrec-harness"), "--features", "all", "-p", "rx", "-o", o1] + flg +
-                       ["--pattern", pat], capture_output=True)
+                       ["--pattern", pat], capture_output=True, timeout=120)
         subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "-p", "rx", "-o", o2] + flg +
-                       ["--pattern", pat], capture_output=True)
+                       ["--pattern", pat], capture_output=True, timeout=120)
         a = open(o1).read().replace('#include "p1h.h"', "#include X")
         b = open(o2).read().replace('#include "p1p.h"', "#include X")
         rows.append(row("P1", pat, flg, "<default harness artifact == build/pcrec artifact>", "-", "default",
@@ -308,12 +313,12 @@ def main():
     if only is None or only.startswith("P9"):
         allrows += p9_rows()
     hdr = ["promise", "pattern", "flags", "subject", "from", "mode", "expected", "observed", "engine", "holds", "note"]
-    with open(os.path.join(HERE, "cells.tsv"), "w") as f:
+    with open(os.path.join(OUT, "cells.tsv"), "w") as f:
         f.write("\t".join(hdr) + "\n")
         for r in allrows:
             f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
     bad = [r for r in allrows if r[9] == "N"]
-    with open(os.path.join(HERE, "findings.tsv"), "w") as f:
+    with open(os.path.join(OUT, "findings.tsv"), "w") as f:
         f.write("\t".join(hdr) + "\n")
         for r in bad:
             f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
@@ -323,7 +328,7 @@ def main():
         cnt.setdefault(k, [0, 0])
         cnt[k][0] += 1
         cnt[k][1] += (r[9] == "N")
-    with open(os.path.join(HERE, "summary.txt"), "w") as f:
+    with open(os.path.join(OUT, "summary.txt"), "w") as f:
         for k, (n, b) in sorted(cnt.items()):
             f.write("%s\t%d\t%d\n" % (k, n, b))
         f.write("TOTAL\t%d\t%d\n" % (len(allrows), len(bad)))

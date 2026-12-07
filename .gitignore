@@ -84,3 +84,5 @@ studies/n1budget/n1_measure.dSYM/
 
 # [ARTREV]: scratch tree of studies/artrev (artifacts, arms, timing runs); never committed.
 build-artrev/
+
+tests/checkers_d27/cells.tsv

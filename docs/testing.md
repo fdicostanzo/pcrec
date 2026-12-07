@@ -1311,6 +1311,14 @@ and run in the cloud `test` kind's extra shard only. INFRA vs RED: a shard whose
 (GitHub 5xx; runs 43092896361, 43093102021) is INFRA, not RED -- the verdict says `VERDICT INFRA`, `scripts/queuewatch` reruns the
 failed jobs ONCE (`scripts/cloudrun --rerun-infra`), and a second infra failure is reported as `CLOUD-INFRA`.
 
+## `test-checkers-d27` ([CHECKERS], 2026-12-06, lane u2fwire)
+
+A `TEST_SECTIONS` member (ruled in, not opt-in): the D27 blinded cells of `tests/checkers_d27/` (~140k cells, `gen.py`;
+orientation in that directory's CLAUDE.md). Runs under `PROCS` workers (default `tests/lib/procs_default.sh`), writes
+only under the temp root, bounded by `$TIMEOUT_BIN` (3600 s), SKIPS LOUDLY without `libpcre2-8.so.0`, fails naming
+the first 60 findings. Measured runtime: see docs/dev/lanes/u2fwire_report.md; its `tests/ci` shard weight is an
+ESTIMATE until a CI run records it.
+
 ## The atomic landing gate ([M6.4.4], 2026-08-22) — OPT-IN, and its archived result
 
 `tests/codegen/run_atomic_identity.sh` is module `atomic-groups`' byte-identity
