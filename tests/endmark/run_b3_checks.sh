@@ -123,13 +123,22 @@ def unesc(s):
         else:
             out.append(s[i]); i += 1
     return ''.join(out)
+# Census rows now proven never-matching, each CONFIRMED by libpcre2 10.46 (all
+# subjects over 'abcxyz-<nl> _' to length 5 at every start offset: 0 matches;
+# lane k178fix3). Population floors below still count them in n.
+EMPTY_NOW = {
+    'tests/possessify/composition_d27.rxt:488',   # -+?(?:(?=\\w)|(?<=\\w))$
+}
 def form_of(pat, enc, icase):
     a = [pcrec, '--emit-facts', '--features', 'all']
     if enc == 'utf8': a += ['-e', 'utf8']
     if icase == '1': a += ['-i']
     r = subprocess.run(a + ['--pattern', pat], capture_output=True, text=True, timeout=120)
-    for line in r.stdout.split('\n'):
-        f = line.split('\t')
+    rows = [line.split('\t') for line in r.stdout.split('\n')]
+    for f in rows:
+        if len(f) > 6 and f[1] == 'never_matches' and f[6] not in ('none', 'no', ''):
+            return 'empty', '-'
+    for f in rows:
         if len(f) > 6 and f[1] == 'end_mark':
             form = prio = '-'
             for part in f[6].split(','):
@@ -148,6 +157,15 @@ for line in open(census):
     if row == 'tagged':
         cnt['tagged-' + pop] += 1; cnt['tagged-' + enc] += 1; cnt['mp-' + mp] += 1
     form, prio = form_of(unesc(pat), enc, icase)
+    if form == 'empty':
+        # [K178] the never-match proof reads only reachable states, so an
+        # artifact the probe census (e8ca1252) priced as a `$` machine can
+        # now be PROVEN never-matching and take the empty engine, which has
+        # no end_mark fact. Only the NAMED ids below may; any other empty
+        # artifact is a form disagreement as before.
+        if id_ in EMPTY_NOW:
+            cnt['empty-now'] += 1
+            continue
     if form != row:
         bad += 1; print('BAD form %s: built %s, probe %s' % (id_, form, row))
     elif row == 'tagged' and mp != '-' and prio != mp:
