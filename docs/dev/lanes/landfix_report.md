@@ -42,3 +42,7 @@ Mech `bash tests/mech/run_sabotage_matrix.sh S4302 S4412` at 11a55c42a: both DET
 - STATE: delivered. Rulings file empty at every read; no R-n applied. Last code commit 11a55c42a.
 - OWED: job `200-landfix-b2026120713271596693.test` (verdict unread).
 - F7 not in this lane (ruled PLAN).
+
+## Addendum (lane landfix2, 2026-12-07)
+
+`make test-core` on the branch failed with one line: census row `start_landing_assert_unseeded` in tests/core/start_readers.tsv was stale after r188 F1 (the function now reads the start state only through `dfa_start_from_context(fd) || dfa_needs_gseed(fd)`). The census (tests/core/start_readers_check.py fact 1) lists only functions that read a start member DIRECTLY; other callers of the primitives (e.g. emit_dfa.c:6845, 9709) have no rows, so the convention is to delete, not re-aim. Row deleted (commit 042ae076d); the reads stay covered by the primitives' own SEED rows `dfa_start_from_context` (s0,s1u +pcrec_dfa_seed_rows) and `dfa_needs_gseed` (s1g,s1u). `make test-core` is green (PASS: start readers, 47 functions). OWED: job `200-landfix2-b202612071446401620553.test` (branch make test, verdict unread).
