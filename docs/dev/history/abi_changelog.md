@@ -23,7 +23,14 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `113` on every artifact today ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
+- **`rx_info.abi` is `114` on every artifact today (K178, lane k178fix 2026-12-06; 113 -> 114, provisional until
+  the landing assigns it; `match_api.md` §6.3.4, `facts_listing.md` §4.1.2¶12).** The never-match proof reads only the
+  views a search can reach from the machine's starts (an infeasible start-index cell is no start), not every state, so
+  a pattern whose only accept follows a byte a position assertion excludes (`a$b`, `^a$b`, `$a`, `\Aa\zb`, `a\Zb`,
+  `(?m)a$b`) now ships the empty engine (`RX_DFA_SCAN "empty"`, `never_matches` `empty-machine`) instead of a scan loop
+  that could never accept. Every other default artifact moves only in the abi number; no answer moves.
+
+- **`rx_info.abi` was `113` on every artifact ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
   An `.rxt` compile makes the compound choice `--pattern` makes for the same pattern and options: the
   compile driver no longer declines the compound walk for an `.rxt` definition set or composer, and a compound's part compiles
   take the parent's definition set and composer (the same record), so a target calling a definition such as `^(?&d)|c$`

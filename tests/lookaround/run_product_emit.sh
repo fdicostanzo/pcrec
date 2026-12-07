@@ -102,23 +102,28 @@ tests/lookaround/product_prime.rxt|primed_seed_state
 tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_position = scan_position - [0-9]
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
+tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"
 '
+# (K178) product_never.rxt's "table" is the empty engine's stamp: each block
+# can never match and its only accept hangs off an infeasible start-index
+# cell, so the never-match proof (the run-reachable walk) must call it empty.
 # EDGE FOLDS (r174 STRUCTURE-2, lane u2e2b6): `file|pattern` blocks whose
 # EDGE cells all equal their accept cells, so the edge table is NOT emitted
 # (`fold_edge`, emit_dfa.c): the block's artifact carries the twin table and
 # NO edge table, instead of the row's table. A positive lookbehind never
 # accepts at the edge beyond its plain accept. A fold that never fires is red
 # here; one that fires on a negative lookbehind is red on its answers and on
-# the row's table. The last three (r175 ANSWERS-1/-2) fold because their
+# the row's table. The last two (r175 ANSWERS-1/-2) fold because their
 # only edge distances sit on states no reverse run reads (a dead branch:
-# `\Z\w`, `\z\w+`, `(?m)$[ab]`): the fold, the guard and the table read
+# `\Z\w`, `\z\w+`): the fold, the guard and the table read
 # the run-read population (`PcrecDfaFacts.edge_read`); before the fix the
-# guard read every state and refused the compile.
+# guard read every state and refused the compile. (Their multiline kin
+# `(?m)(?<=\n[ab])$[ab]+?` is dead as a WHOLE pattern: since K178 the
+# never-match proof calls it empty, so it moved to product_never.rxt.)
 EDGE_FOLDS='
 tests/lookaround/product_edge.rxt|[ab]+(?<=ab)$
 tests/lookaround/product_edge.rxt|c$|\Z\w(?<=\nb)$
 tests/lookaround/product_edge.rxt|c|\z\w+(?<=[^a]b)
-tests/lookaround/product_edge.rxt|(?m)(?<=\n[ab])$[ab]+?
 '
 # file | subject | startpos | end of `_match` (`-` none), libpcre2 ANCHORED | pattern (last: it may hold '|')
 MATCHES='

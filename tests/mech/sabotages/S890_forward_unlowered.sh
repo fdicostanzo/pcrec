@@ -12,5 +12,5 @@ SAB_REACH='"$PCREC" --emit-facts --features all -fno-anchored-dfa --pattern "(?:
 SAB_REACH_EXPECT='REACH-FORM'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo);'
-SAB_AFTER='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &pcrec_nfa_lower_erase);   /* SABOTAGE S890 */'
+SAB_BEFORE='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo, true);'
+SAB_AFTER='    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &pcrec_nfa_lower_erase, true);   /* SABOTAGE S890 */'

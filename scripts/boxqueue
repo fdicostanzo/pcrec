@@ -995,11 +995,18 @@ cmd_start() {
     ensure_monitor
     if runner_live; then echo "boxqueue: runner live: $(cat "$Q/runner.pid" 2>/dev/null)"; return 0; fi
     rm -f "$Q/runner.pid"
+    # The LIVE queue's detached runner is the MAIN tree's script, never a lane worktree's copy (wtprune removes the copy
+    # under the runner; queuemon died so 2026-12-06). A scratch queue (PCREC_BOXQUEUE_DIR, every self-test) keeps $self.
+    local rself=$self
+    if [ -z "${PCREC_BOXQUEUE_DIR:-}" ]; then
+        local mcommon; mcommon=$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) \
+            && [ -f "$(dirname "$mcommon")/scripts/boxqueue" ] && rself=$(dirname "$mcommon")/scripts/boxqueue
+    fi
     (   # CLOSE-INHERITED-FDS: an `add` from inside a boxlock holder (a chain stage) must not hand the
         # detached runner the holder's lock fd, or the box lock lives as long as the runner
         for f in /proc/$BASHPID/fd/*; do f=${f##*/}; [ "$f" -gt 2 ] 2>/dev/null && [ "$f" -lt 255 ] && eval "exec $f>&-"; done
         unset PCREC_BOXLOCK_HELD
-        exec setsid bash "$self" run ${args[@]+"${args[@]}"} < /dev/null >> "$Q/runner.out" 2>&1
+        exec setsid bash "$rself" run ${args[@]+"${args[@]}"} < /dev/null >> "$Q/runner.out" 2>&1
     ) &
     disown
     local i; for i in $(seq 50); do [ -s "$Q/runner.pid" ] && break; sleep 0.1; done

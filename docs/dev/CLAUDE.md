@@ -25,11 +25,12 @@ Documents that track execution against the design, not the product. Memos live h
 - Trackers: `plan.md` (active), `plan_completed.md`, `dev_journal.md`, `decisions.md`, `known_issues.md`, `upstream_issues.md`, `learnings.md`, `guide/`.
 - Full-suite schedule (D177): `full_suite_ledger.md` (landings since the last green run, run verdicts); `full_suite_runs/<date>_<sha>/` (triage of a red run).
 - Release checklist for a default move ([FEAT-FAMILIES], DRAFT): `release_checklist.md`.
+- New memos go in a family subdirectory, not top level (D205; trackers/hand-off files and a family of one excepted; `scripts/docs_subdir_allow.txt`).
 - Hand-off: `wake.md`, `owner.md` (untracked).
 - Sequencing/triage memos: `bench_wishlist.md`, `chunks_2026-10-11.md`, `backlog_triage_2026-09-22.md`, `ph3_reassessment_2026-09-28.md`, `dd11_family_2026-10-18.md`, `nf25_notes_for_authors.md`.
 - Test-infrastructure measurements: `gate_census_2026-10-23.md` (checks outside make test, their runners and last verdicts), `flag_spell_findings_2026-10-23.md` ([FLAG-SPELL] cause), `chain_profile.md`, `tt*.md`, `ttune_measurement.md`, `xarch_step0*`, `artifact_size_*`, `spec_survey.md`, `bare_pcrec_survey.txt`.
 - Optimization/design measurement memos (one lane each; plan.md rows hold dispositions): `opt*`, `ccdiff_*`, `form_char_*`, `cls_tree_study.md`, `k60/k75_measurement.md`, `*_census.md`, `*_study.md`, etc.
-- Subdirectories: `compat_fold_facts/` ([COMPAT-FOLD] research), `history/` (build history out of the spec tier), `lanes/` (BOILERPLATE.md, reports), `reviews/`, `summaries/`, `optloop/`, `devmethods/`, `meta/`, `findings_measure/`, `utf8_attrib_twin/`, `reseed/`, `lookaround_census/`, `doc_index/` ([DOC-INDEX] owner tables), `pred/` (the predicate-language manager's wake, journal and channel with main) (most have their own CLAUDE.md).
+- Subdirectories: `compat_fold_facts/` ([COMPAT-FOLD] research), `history/` (build history out of the spec tier), `lanes/` (BOILERPLATE.md, reports), `reviews/`, `summaries/`, `optloop/`, `devmethods/`, `meta/`, `findings_measure/`, `utf8_attrib_twin/`, `reseed/`, `lookaround_census/`, `doc_index/` ([DOC-INDEX] owner tables), `design_dirs/` (docs/design reorganisation map), `pred/` (the predicate-language manager's wake, journal and channel with main) (most have their own CLAUDE.md).
 
 ## Pointers
 
@@ -37,7 +38,4 @@ Documents that track execution against the design, not the product. Memos live h
 
 Full rule detail and the per-file list (verbatim): NOTES.md here.
 
-History (not auto-injected): docs/dev/history/claude_md/docs__dev.md
-- `utf_wants_2026-10-24.md` — survey of Unicode regex wants vs plain-regex workarounds (A/B/C), pcrec status, ranked top list (lane utfwant).
-- `span_helpers_survey_2026-10-29.md` — callout span-helper candidates, ranked, with open rulings (lane spansurv; plan [SPAN-HELPERS]).
-- `twin_census_2026-12-04.md` — twin census, both directions (lanes twincensus, revcensus).
+History (not auto-injected): docs/dev/history/claude_md/docs__dev.md. Memo files not listed above: NOTES.md "Memos listed here".

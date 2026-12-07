@@ -482,6 +482,12 @@ witness attempt    none               '^abc'
 # so nothing but this row tests it.
 witness empty      none               '\B\b'
 witness empty      none               '^\B\b'
+# K178: a never-match whose only accept sits behind a position view's step on
+# a byte other than its guard's (the `b` after `a$`): the proof walks the
+# views a run reaches, so both routes are empty (the scan over every state
+# read `no` and stamped "unanchored"/"attempt").
+witness empty      none               'a$b'
+witness empty      none               '^a$b'
 # [OPT-K] THE TWO OFFSET-SET FORMS, and a REQUIRED synthetic witness each: the
 # corpus's own patterns are short and mostly reach the form through `\b`, so
 # the unbounded arm has no natural population at all ([CHK-2] piece 3's rule —
@@ -975,6 +981,10 @@ fi
 # contradicts the consumed byte. libpcre2 10.46 (non-UTF, no flags -- the census compiles without the block's
 # flags) matched none of them on 22 probe subjects; (?<=a)(?<=A)c and (?<=a)(?<=B)c carry /i in their
 # witness blocks (live there) but are case-sensitively empty, the form this census compiles. Bucket +11.
+# [K178] the last 19 members (from `$a` on) joined when the never-match proof
+# began reading only REACHABLE states. Each is CONFIRMED never-matching by
+# libpcre2 10.46: every subject over 'abcxyz-<nl> _' up to length 5 at every
+# start offset 0..len (654321 trials per pattern, 0 matches; lane k178fix3).
 EMPTY_MANIFEST='\B\b
 \b\B
 abcd(?:\b)+efgh
@@ -1265,7 +1275,26 @@ a\K\bb
 (?<=x)b(?<=c)
 (?>(?<=a)(?<=b))c
 (ab)(?<=a)c
-x(?<=y)z'
+x(?<=y)z
+$a
+(?(DEFINE)(?<g>a\z))x(?&g)b
+(?m)(?<=\n[ab])$[ab]+?
+(?m)a$b
+-+?(?:(?=\w)|(?<=\w))$
+-+?\Zb
+-{0,}?\Z-
+[ab]*\z\W
+\A(?:x*\Zy|x*\zz)
+\Aa*(?:\Zb|\zc)
+\Aa\zb
+\Zx
+\zabc
+\zx
+^a$b
+a$\nb
+a$b
+a\Zb
+ab\zcd'
 sed -n 's/^EMPTYPAT //p' "$WORKDIR/verdicts" | LC_ALL=C sort -u > "$WORKDIR/empty_seen"
 printf '%s\n' "$EMPTY_MANIFEST" | LC_ALL=C sort -u > "$WORKDIR/empty_want"
 if cmp -s "$WORKDIR/empty_seen" "$WORKDIR/empty_want"; then

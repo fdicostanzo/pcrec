@@ -1300,7 +1300,7 @@ static Ast *w8_hook(Ctx *cx, Ast *root)
     W8Saved sv = { .n = 0 };
     pcrec_ast_visit(root, w8_save, &sv);
     for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = &w8_chk_row;
-    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product, false);
     pcrec_nfa_wrap_unanchored(cx, &w8_nfa, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &w8_nfa, &w8_dfa, w8_nfa.anch_start);
     cx->dfa_overflowed = false;
@@ -1453,9 +1453,16 @@ int main(int argc, char **argv)
          * 984 of 1011 and was reverted, lane arenabuild3's R-5); under
          * sustained failure the fallback fails too (0). The
          * pin is exact (D110); allocation-shape churn on the compound path
-         * re-pins it. `min_total` floor: 504 (half of 1008, kept). */
+         * re-pins it. `min_total` floor: 504 (half of 1008, kept).
+         *
+         * [K178] re-pinned UP 1080 -> 1100 (of 1166; sustained still 0 of 1166,
+         * every outer-point failure still diagnosed): the never-match proof now
+         * reads the REACHABLE states of each part's machine, a walk that
+         * allocates inside every part compile, so those points join the
+         * absorbed ones (the part refuses, the plain-artifact fallback
+         * answers). Lane k178fix3, from the K178 land-ready tip's log. */
         { "W6 (compound split)",   "^abc|x+$",   PCREC_ENC_BYTE, 0, 0,
-          504, 1080, 0,
+          504, 1100, 0,
           "the compound row's by-design fallback: a refused part compile "
           "leaves the plain artifact (compound.c)", NULL, 0, 0, 0 },
     };

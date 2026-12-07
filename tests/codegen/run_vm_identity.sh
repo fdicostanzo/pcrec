@@ -108,7 +108,7 @@ fi
 
 # ---- the three checks, one pass over the corpus --------------------------
 same=0; capfree=0; capbearing=0; skipped=0
-divergent=""; nocapbad=""; ncapsbad=""; dfafallback=0; dfafallbackpats=""
+divergent=""; nocapbad=""; ncapsbad=""; dfafallback=0; dfafallbackpats=""; sizefallback=0; sizefallbackpats=""
 # ============================================================================
 # [DD-14 wave G] THE DEAD-GROUP EXCEPTION TO "RX_NCAPS > 1 => VM"
 # ============================================================================
@@ -212,6 +212,20 @@ while IFS= read -r pat; do
                 dfafallback=$((dfafallback + 1))
                 dfafallbackpats="$dfafallbackpats
   $pat ($nc_why)" ;;
+            "dfa over the emitted-size cap:"*)
+                # K177 (limits.md section 8.4 rung 4b, section 8.5 para 3b): under
+                # --engine=auto a DFA over the emitted-size cap declines to the
+                # VM, a build-outcome reason like the state-cap overflow above,
+                # and it is told apart by its own WHY value and its OWN pin.
+                nc_sel="$(sed -n 's/^#define RX_ENGINE_SEL "\(.*\)"$/\1/p' "$WORKDIR/nc/gen.c")"
+                if [ "$nc_sel" = "size-cap-retry" ]; then
+                    sizefallback=$((sizefallback + 1))
+                    sizefallbackpats="$sizefallbackpats
+  $pat ($nc_why)"
+                else
+                    nocapbad="$nocapbad
+  $pat (RX_NCAPS=$nc_ncaps engine=$nc_eng why=\"$nc_why\" sel=\"$nc_sel\") -- a size-cap decline whose RX_ENGINE_SEL is not size-cap-retry"
+                fi ;;
             *)
                 nocapbad="$nocapbad
   $pat (RX_NCAPS=$nc_ncaps engine=$nc_eng why=\"$nc_why\") -- on the VM under --no-captures for a reason OTHER than a DFA-cap overflow"
@@ -342,12 +356,36 @@ fi
 # added Frank's K-admission cell `a.{1,50000}z` to tests/litscan/handoff.rxt,
 # which overflows the same cap (>32000 states) by construction and is a
 # count-collapsed hybrid by default.
-if [ "$dfafallback" -eq 3 ]; then
-    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 3:$dfafallbackpats"
+#
+# RE-PINNED 3 -> 5, 2026-12-06 (lane k179fix3), A COMPILER EVENT (the K179
+# fix, docs/dev/lanes/k179fix_report.md and k179fix2_report.md): two K179
+# witnesses now stamp a VM fallback naming the NFA-state cap instead of
+# failing: `(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}` and
+# `a{0,65535}b`, both "dfa overflowed: >131072 NFA states at pattern offset 0".
+if [ "$dfafallback" -eq 5 ]; then
+    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 5:$dfafallbackpats"
 elif [ "$dfafallback" -eq 0 ]; then
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population went to 0 -- the witness pattern stopped reaching its cap (a limits.h budget moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population MOVED to $dfafallback:$dfafallbackpats -- re-pin deliberately if this is a legitimate new witness, or investigate a regression in the cap or the fallback itself"
+fi
+
+# K177: the --no-captures size-cap decline population (rung 4b), pinned the
+# way the state-cap fallback above is. Measured 2026-12-06 (lane k177tri2):
+# exactly ONE corpus pattern, `[ab]*a[ab]{13}c?d?e?f?` (1,071,147 bytes against
+# the 1,000,000 total cap), declines to the VM under --no-captures.
+#
+# RE-PINNED 1 -> 2, 2026-12-06 (lane k177tri3), A CORPUS EVENT: lane k177fix2
+# (r183 CON-3) added the deeply nested `(?:(?:...a*)*...z|[ab]*a[ab]{13}c?d?e?f?`
+# witness to tests/size/size_decline_dfa.rxt. It stamps
+# `dfa over the emitted-size cap: 1142403 bytes (limit 1000000)` -- the size
+# reason, not the state cap -- so it joins this population by construction.
+if [ "$sizefallback" -eq 2 ]; then
+    ok "[K177] --no-captures DFA size-cap decline (rung 4b) pinned at 2:$sizefallbackpats"
+elif [ "$sizefallback" -eq 0 ]; then
+    bad "[K177] the --no-captures DFA size-cap decline population went to 0 -- the witness stopped reaching the cap (a cap moved, or the corpus lost the witness); re-derive, do not delete this arm"
+else
+    bad "[K177] the --no-captures DFA size-cap decline population MOVED to $sizefallback:$sizefallbackpats -- re-pin deliberately if this is a legitimate new witness"
 fi
 
 if [ "$capbearing" -lt 20 ]; then

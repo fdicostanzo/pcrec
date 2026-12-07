@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 113
-#error "pcrec: this artifact (abi 113) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 114
+#error "pcrec: this artifact (abi 114) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 113
+#define PCREC_RX_ABI_H 114
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1660,7 +1660,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `113` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `114` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1818,7 +1818,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `113` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `114` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
@@ -2055,17 +2055,21 @@ pattern text as the caller wrote it, of that construct's own spelling (the `(?<=
 it opens, the second `+` of `a++`); the construct named is one the artifact still
 carries, so a construct a rewrite removed (the free atomic discharge, a spliced
 call) neither is named nor lends its offset. It can also name a BUILD OUTCOME: under `--engine=auto` a DFA build that
-overflows a cap (state count, table entries, the K7 element budget,
+overflows a cap (NFA or DFA state count, table entries, the K7 element budget,
 `tuning.md` §2.11) is a selection outcome, not a refusal, and the fallback
-artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"`;
+artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"` (or `"dfa overflowed: >131072 NFA states at pattern offset 0"`);
 the offset is 0 by convention, because the reason belongs to the whole
 compile. Such an artifact can carry `RX_VM_PREFILTER "hybrid"` — the fallback's
 first rung rebuilds the prefilter from the count-collapsed language, and
 `RX_VM_PREFILTER_LANG_WHY "dfa overflow retry, exact nfa N"` says so
-(`tuning.md` §2.5, §2.17) — or `"none"`. Where a real construct (a capture
+(`"exact nfa over N"` when the NFA ceiling N was the cap crossed and the exact
+NFA was never built; `tuning.md` §2.5, §2.11¶4, §2.17) — or `"none"`. Where a real construct (a capture
 request, a `VM_ONLY` registry row) also forces the VM, that reason wins the
 stamp, and the overflow's effect on the prefilter still applies through a fact
-this stamp does not carry. An emitted-SIZE refusal does not change it.
+this stamp does not carry. An emitted-SIZE refusal does not change it, with one
+exception: under `--engine=auto` a DFA artifact the size-cap ladder declines to
+the VM (`limits.md` §8.4 rung 4b) stamps the declined artifact's figures,
+`"dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0"`.
 
 <a id="s6-3-3-p3"></a>[6.3.3¶3] **`<PREFIX>_ENGINE_SEL`** — the same decision as a CLOSED TOKEN a consumer
 can bucket on; family (a), on every artifact, both engines. `_ENGINE_SEL` and
@@ -2081,11 +2085,11 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"declined-nullable-default"` | `auto`, nothing overflowed, and the ordinary hybrid's own exact prefilter language admits the empty match on every path that matters (`empty_admits`), so its forward+reverse pair could never dismiss a position; no prefilter survives. A pattern whose every empty match crosses a non-multiline start AND end anchor (`^(\s+)*$`) is not declined, and a `${…}` pattern is never declined here (its variable turns the prefilter off first); both read `"selected"`. `-fprefilter` overrides the decline, and an explicit `--engine=vm` reads `"forced"` (`tuning.md` §2.17) |
 | `"overflowed-dfa"` | `auto`, the DFA was to be the engine, its build overflowed a cap, and no prefilter survived the fallback |
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
-| `"collapsed-prefilter"` | `auto`, a DFA build overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
+| `"collapsed-prefilter"` | `auto`, a DFA build or its NFA overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
-| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`) |
+| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b) |
 
-- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express:
+- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
   A consumer asking "did this compile fall back?" tests for all five.
@@ -2099,7 +2103,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   refused; the first says there was never a rung.
 - <a id="s6-3-3-p7"></a>[6.3.3¶7] **The two size-cap rungs cannot both fire on one compile** (the prefilter
   rungs need a VM hybrid, the drop rungs a DFA artifact); which contributor a
-  retry dropped is read off the artifact's own stamps.
+  retry dropped is read off the artifact's own stamps (the DFA rungs that fired before a rung 4b decline show only as the compile's notes, not in the artifact).
 - <a id="s6-3-3-p8"></a>[6.3.3¶8] **Under `--engine=vm` or `--engine=dfa` the value is `"forced"` and says
   nothing about a retry**, which is not gated on `auto`: a drop rung changes an
   entry-point FORM inside the engine the caller demanded, which is compatible
@@ -2144,7 +2148,7 @@ apart. Mirrored by `rx_info.scan`.
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
 | `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build, and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
 | `"attempt"` | the per-start-position computed-goto loop a `^`/`\A`-bearing pattern takes |
-| `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
+| `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100), or none a search can reach does (`a$b`, `^a$b`, `\Aa\zb`, `a\Zb`: the only accept follows a byte the position assertion excludes; abi 114): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
 
 <a id="s6-3-4-p3"></a>[6.3.4¶3] **`<PREFIX>_DFA_PREFILTER`** — the candidate-start mechanism of the scan.
 Mirrored by `rx_info.prefilter` on a DFA artifact and a hybrid. Its values

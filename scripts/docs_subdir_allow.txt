@@ -1,0 +1,28 @@
+# scripts/docs_subdir_allow.txt -- D205 exception list, read by
+# scripts/check_docs_subdir.sh. One path per line: "<path>  # <reason>".
+# One EXACT repo-relative path per line (a wildcard is an error; so is an entry
+# whose file does not exist and is not gitignored). Only ADDITIONS directly under docs/design/
+# or docs/dev/ are judged; a path named here may be added there.
+# Every entry needs a reason (scripts/tests/docs_subdir.test enforces it).
+# Grow it only by an owner ruling, never to quiet one commit: a one-off new
+# doc with no family uses PCREC_FAMILY_OF_ONE instead.
+docs/design/CLAUDE.md  # per-directory orientation guide (convention: every directory has one)
+docs/design/NOTES.md  # per-directory notes file (CLAUDE.md convention)
+docs/dev/CLAUDE.md  # per-directory orientation guide
+docs/dev/NOTES.md  # per-directory notes file
+docs/dev/plan.md  # tracker; named by hooks, scripts/entry profiles, plan_lint
+docs/dev/plan_completed.md  # tracker; named by scripts/entry and plan_lint
+docs/dev/dev_journal.md  # append-only journal; named by the root CLAUDE.md and skills
+docs/dev/decisions.md  # decision log (D-ids); named by scripts/entry and every skill
+docs/dev/known_issues.md  # K-entry tracker; named by scripts/entry
+docs/dev/upstream_issues.md  # upstream-issue tracker; named by scripts/entry
+docs/dev/upstream_tracked.tsv  # upstream tracker data; read by a script
+docs/dev/learnings.md  # standing lessons; cited by the root CLAUDE.md and BOILERPLATE
+docs/dev/wake.md  # hand-off file; rewritten at session end (skill)
+docs/dev/owner.md  # owner view file (questions, now, next); named by skills
+docs/dev/full_suite_ledger.md  # D177 full-suite ledger; written by scripts/fullsuite_job.sh
+docs/dev/release_checklist.md  # release checklist ([FEAT-FAMILIES]); named by the owner
+docs/dev/doc_format.md  # [DOC-INDEX] format spec; named by scripts/entry
+docs/dev/ttune_ledger.tsv  # tuning ledger data; read/written by scripts
+docs/design/MOVES.tsv  # design-move log; appended by scripts/design_move
+docs/dev/artifact_size_log.tsv  # artifact-size log data; written by the harness

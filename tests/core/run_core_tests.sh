@@ -209,8 +209,10 @@ fi
 # accept-uniform NOTE turned into its `> 0` PASS pin (+1 PASS, -1 NOTE).
 # r175 CHECKS-2 (u2e2b6fix): 819 -> 833: the edge-arm case `(?<!ab)c\b` (+13)
 # and the uniformity pin split into its adist and edge arms (+1 PASS).
-PRODUCT_CHECK_PASS=833
-PRODUCT_CHECK_NOTE=79
+# K178 (k178fix): 833/79 -> 843/82: the never-match proof's negative control
+# `(?<=ab)(?<!a)c` (+10 PASS, +3 NOTE).
+PRODUCT_CHECK_PASS=843
+PRODUCT_CHECK_NOTE=82
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
 # test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
@@ -227,8 +229,9 @@ PRODUCT_CHECK_NOTE=79
 # r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
 # U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
 # r175 CHECKS-2 (u2e2b6fix): the edge-arm case again and the split pin: 812.
-PRODUCT_CHECK_COLLIDE_PASS=812
-PRODUCT_CHECK_COLLIDE_NOTE=79
+# K178 (k178fix): the control case again: 812/79 -> 822/82.
+PRODUCT_CHECK_COLLIDE_PASS=822
+PRODUCT_CHECK_COLLIDE_NOTE=82
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
 # inconclusive subjects stays a PASS while one positive remains, so only a
@@ -614,6 +617,26 @@ else
     while IFS= read -r l; do
         case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
     done <<<"$hlout"
+fi
+
+# [GITFREE2] R-1: the HISTORY-FREE WITNESS for the marked set (sabotage S1656,
+# formerly scored only by the pinned-commit backref identity gate, which cannot
+# run in a plant tree and is retired in a real one). Under --no-captures a
+# BACKREFERENCE-FREE pattern keeps no group: `(a)(b)c` has no SLOT_GROUP in its
+# artifact, while the capture build of the same pattern does (the control: the
+# fact is "no-captures drops", not "SLOT_GROUP never appears"). Needs only the
+# in-tree compiler, no git, no oracle.
+nc="$WORKDIR/nocap"; mkdir -p "$nc"
+if "$HARN" -p rx --no-captures --engine=vm -o "$nc/d.c" --pattern '(a)(b)c' 2>"$nc/d.err" &&
+   "$HARN" -p rx --engine=vm -o "$nc/k.c" --pattern '(a)(b)c' 2>"$nc/k.err" &&
+   grep -qF SLOT_GROUP "$nc/k.c"; then
+    if ! grep -qF SLOT_GROUP "$nc/d.c"; then
+        ok "no-captures witness: a backreference-free pattern's --no-captures artifact keeps no group ((a)(b)c has no SLOT_GROUP; the capture build does)"
+    else
+        bad "no-captures witness: (a)(b)c under --no-captures keeps a group (SLOT_GROUP present) -- the marked set marks a group nothing references"
+    fi
+else
+    bad "no-captures witness: could not compile the control pair: $(head -1 "$nc/d.err") $(head -1 "$nc/k.err")"
 fi
 
 echo

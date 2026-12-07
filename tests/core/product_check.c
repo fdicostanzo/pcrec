@@ -252,6 +252,11 @@ static const Case cases[] = {
      * dead and a later column row live: the never-match proof's witness */
     { "z(?=ab)",                                    "zab", CK_PRODUCT },
     { "(?<!ab)c",                                   "abc", CK_PRODUCT },
+    /* K178 the never-match proof's NEGATIVE CONTROL beside its witness
+     * `(?<=ab)(?<!b)c` (tests/lookaround/product_never.rxt): a satisfiable
+     * near miss (after `ab` the last byte is not `a`), whose positives the
+     * walk's live-cell rule must keep (the never-match line) */
+    { "(?<=ab)(?<!a)c",                             "abc", CK_PRODUCT },
     { "(?<=foo)bar",                                "fobar", CK_PRODUCT },
     { "(?<=a[ab]{3})x",                             "abx", CK_PRODUCT },
     { "(?:ab(?<=ab)){3}",                           "ab", CK_PRODUCT },
@@ -1073,7 +1078,7 @@ static void run_case(Ctx *cx, Ast *root)
     /* forward: the wrapped product, as the driver's ENG_UNANCH build */
     Nfa *fn = &B.fn, *mn = &B.mn, *en = &B.en, *rn = &B.rn;
     Dfa *fd = &B.fd, *fr = &B.fr, *ad = &B.ad, *ne = &B.ne, *md2 = &B.md2, *rd = &B.rd;
-    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product, false);
     bool built_chk = fn->nchk > 0;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
@@ -1096,14 +1101,14 @@ static void run_case(Ctx *cx, Ast *root)
      * width walk reads the PLAIN product NFA, before marking (r153
      * WIDTH-INPUT: walking the marked one let a mark_distances defect
      * read as a width failure) */
-    pcrec_build_nfa(cx, root, mn, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, mn, false, false, &pcrec_nfa_lower_product, false);
     long long pmin, pmax, emin, emax;
     pcrec_width_walk(cx, mn, &pmin, &pmax);
     int top = pcrec_nfa_mark_distances(cx, mn, 0);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, mn, md2, mn->anch_start);
     /* reverse: none on a start-anchored host, whose route (ENG_ATTEMPT,
      * `pcrec_nfa_has_bot`) builds no reverse machine (r153 CHECK-SHAPES) */
-    pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, rn, true, false, &pcrec_nfa_lower_product, false);
     const bool has_rev = !pcrec_nfa_has_bot(rn);
     if (has_rev) {
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, rn, rd, rn->start);
@@ -1114,7 +1119,7 @@ static void run_case(Ctx *cx, Ast *root)
         reach_agree(cx, rn, k->pat);
     }
     /* width: the product NFA's walk equals the ERASE NFA's */
-    pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase);
+    pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase, false);
     pcrec_width_walk(cx, en, &emin, &emax);
     /* r161 SIMULATE-3 a `\G` host starts past 0 in its `\G` family; with a
      * consumed checker it has NO correct start in the machine (the column
@@ -1531,10 +1536,10 @@ static void run_count(Ctx *cx, Ast *root)
     const long long before = cx->subset_elems;
     const long long r0 = cx->chk_reads;
     if (count_cur && count_cur->rev) {   /* [CHECKERS] U2d the reverse machine alone */
-        pcrec_build_nfa(cx, root, &B.rn, true, false, &pcrec_nfa_lower_product);
+        pcrec_build_nfa(cx, root, &B.rn, true, false, &pcrec_nfa_lower_product, false);
         pcrec_build_min_dfa(cx, &pcrec_bs_reverse, &B.rn, &B.rd, B.rn.start);
     } else {
-        pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
+        pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product, false);
         pcrec_nfa_wrap_unanchored(cx, &B.fn, PCREC_WRAP_GATE_COMPILE);
         pcrec_build_min_dfa(cx, &pcrec_bs_search, &B.fn, &B.fd, B.fn.start);
     }
@@ -1576,7 +1581,7 @@ static void run_optdecline(Ctx *cx, Ast *root)
 {
     SaveList sl;
     point_looks(root, &sl, cur->pat);
-    pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, &B.fn, false, false, &pcrec_nfa_lower_product, false);
     pcrec_nfa_wrap_unanchored(cx, &B.fn, PCREC_WRAP_GATE_COMPILE);
     long long held = arena_held(&cx->arena);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &B.fn, &B.ad, B.fn.anch_start);
@@ -1621,7 +1626,7 @@ static void run_utf8(Ctx *cx, Ast *root)
     for (int i = 0; i < sl.n; i++) sl.v[i].a->u.look.row = &chk_row;
     Nfa *fn = &B.fn;
     Dfa *fd = &B.fd;
-    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, fn, false, false, &pcrec_nfa_lower_product, false);
     const bool built_chk = fn->nchk > 0;
     /* the HOST takes the artifact's own gate (COMPILE: E1 is sealed above);
      * the checkers inside it are wrapped NONE by their build (3.1) */

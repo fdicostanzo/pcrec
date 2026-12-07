@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # S1656 ([INLINE-C] stage 1b, lane ic1b; design S-IC20) -- the marked set is made unconditional (every kind marks every group), so backreference-free and callout-free patterns move
 #
-# Witness and reach: the backref identity gate (a backreference-free pattern's bytes on all three axes, --no-captures included) goes red.
+# Witness and reach: tests/core/run_core_tests.sh's history-free "no-captures witness" (a backreference-free pattern's --no-captures artifact keeps no group) goes red. (Was brefidentity, which needs git history: it SKIPs in a plant tree and is retired in a real one -- gitfree2 R-1.)
 SAB_ID="S1656-marked-set-unconditional"
 SAB_FILE="src/opt/atomic.c"
-SAB_SUITES="brefidentity"
+SAB_SUITES="core"
 SAB_DESC='the marked set is made unconditional (every kind marks every group), so backreference-free and callout-free patterns move'
 # RE-AIMED at lane ic1bfix (review r2 CHK-5): the old reach grepped `rx_`,
 # true of every artifact. This one shows the population the plant moves: on

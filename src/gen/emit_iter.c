@@ -1,4 +1,4 @@
-/* [FINDALL-NEXT] THE FIND-ALL ITERATOR'S EMITTER (docs/design/findall_iter.md,
+/* [FINDALL-NEXT] THE FIND-ALL ITERATOR'S EMITTER (docs/design/findall_iterator/findall_iter.md,
  * findall_iter_i2.md; contract: docs/spec/match_api.md §3.8).
  *
  * The two controllers are the `iterate` rows of `entry_rows[]`

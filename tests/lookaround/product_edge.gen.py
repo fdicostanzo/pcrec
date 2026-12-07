@@ -70,7 +70,7 @@ BLOCKS = [
  dict(c='The same over-refusal before the admission (r175 ANSWERS-1, BASE too):\n`\\z\\w+` is dead, its reverse states unread.',
       p='c|\\z\\w+(?<=[^a]b)', f=F + ',assertions,classes',
       s=every('c') + every('abc') + every('bb') + every('xbc') + ['']),
- dict(c='Its multiline kin: `$` then `[ab]` is dead.',
-      p='(?m)(?<=\\n[ab])$[ab]+?', f=F + ',assertions,modifiers',
-      s=every('\na') + every('\nab\n') + every('a\nb') + ['', '\n']),
 ]
+# K178 (lane k178fix): the multiline kin `(?m)(?<=\\n[ab])$[ab]+?` moved to
+# product_never.gen.py: the whole pattern is dead, and the never-match proof's
+# run walk now calls it empty (no edge table left to fold).

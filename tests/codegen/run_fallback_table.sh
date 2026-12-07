@@ -360,6 +360,83 @@ W_LWSIZE='(?:ab|cd|ef|gh|ij|kl|mn|op|qr|st|uv|wx|yz)+(?:AB|CD|EF|GH)+@x'
 fseq seq-lwdrop   trlowsize ok 'drop-landmark-walk@size'                        "$W_LWSIZE"
 fseq seq-lwref    trlowsize refused 'refuse@size'                               "$W_LWSIZE" --size-cap=refuse
 fseq seq-premuls  trlowsize ok 'drop-anchored@size > drop-premul@size'         '(*UCP)(?i)[\dk]' -e utf8 -fno-start-landing
+# [K177] `decline-dfa-size` (lane k177fix, 2026-12-06): at the SHIPPED caps an
+# auto DFA artifact still over the 1,000,000 B total cap after its own rungs
+# (1,071,146 B with the premultiplied table dropped) is declined to the VM
+# (~24 KB); the retry disables the DFA (dd=1). `--engine=dfa` and
+# `--size-cap=refuse` keep the refusal (the caller's demand; the degrading
+# rows' switch). Before the row the plain compile refused after drop-premul.
+W_DECL='[ab]*a[ab]{13}c?d?e?f?'
+fseq seq-decl     trplain ok 'drop-premul@size > decline-dfa-size@size'         "$W_DECL"
+fstate seq-decl 2 'dd=1'
+fseq seq-decldfa  trplain refused 'drop-premul@size > refuse@size'              "$W_DECL" --engine=dfa
+fseq seq-declref  trplain refused 'refuse@size'                                 "$W_DECL" --size-cap=refuse
+# [K177, r183 CHK-1] the declined artifact's ENGINE_WHY, read: the refused
+# figure (total bytes, over the 1,000,000 B cap), the cap, and the offset suffix.
+# A row that lost FIT_CARRY_SIZEWHY, or a broken snprintf, reads another text here.
+fwhy() {
+    local id="$1" want="$2" got
+    got="$(stamp ENGINE_WHY "$WORK/$id.c")"
+    if printf '%s
+' "$got" | grep -Eq -- "$want"; then ok "stamp $id: ENGINE_WHY '$got'"
+    else bad "stamp $id: ENGINE_WHY '$got' does not match /$want/"; fi
+}
+fwhy seq-decl '^dfa over the emitted-size cap: [0-9]+ bytes \(limit 1000000\) at pattern offset 0$'
+# [K177, r183 CHK-2 and CON-1] 59 random eight-letter words under trlowsize
+# (VM code cap 31,920 B, total 60,000 B): the DFA is over the total cap after
+# its own rungs, so it is declined; the VM is then over the CODE cap, and
+# drop-handoff then drop-islands cannot fit it either. One witness for the
+# ladder's order decline > handoff > islands, and for the refusal text after a
+# decline: the figure and cap are the VM artifact's own (code bytes against the
+# code cap, limits.md section 8.4 paragraph 4), never the declined DFA's.
+W_DECLBOTH='kemubcrd|lsbqgbcn|nchcrnbs|dhuusbss|mbhbrejn|erdsjrvf|dssugldr|wcsbtgpv|rnykosol|jhzfwyhc|sjqpkxoj|tcdqnfyk|epnbvcyr|szkkwltp|szoccipw|vcbxwjus|vojwmvla|olftdpbg|yjexhmmp|cfomrien|riwnlvmh|ecfehvha|psfijaen|rltskewq|tuvxboyv|zrmmmmdp|umbgcgof|dktbdase|rdltacgt|meuiltlp|ddpoppjc|edxkxipw|fqagqlew|rayqjucw|iqlflyhr|ryqkuhtz|zygzhmxz|hgqplxaa|zipigwtl|ozxllchd|hpgkgptt|apulzucv|dmzwygpf|nzukczxm|omxcxffe|aesozuet|tpvlerre|aazxudqx|enggaigj|qhyskirn|ebxlovsq|nqereqqa|oyftayze|feptxdrb|kvqqrpzy|drbhgiby|dqorayco|ktqtqgwi|oqrzpqhw'
+fseq seq-declboth trlowsize refused 'drop-anchored@size > drop-premul@size > decline-dfa-size@size > drop-handoff@size > drop-islands@size > refuse@size' "$W_DECLBOTH"
+frefmsg() {
+    local id="$1" want="$2"
+    if grep -Eq -- "$want" "$WORK/$id.trace"; then ok "refusal $id: text matches /$want/"
+    else bad "refusal $id: text does not match /$want/: $(grep -m1 'pattern too large' "$WORK/$id.trace" | cut -c1-200)"; fi
+}
+frefmsg seq-declboth 'pattern too large: [0-9]+ bytes of emitted code \(limit 31920\)'
+# [K179] the NFA state cap is an OVERFLOW arrival (nfa.c writes [SEL-1]'s
+# record), so the existing overflow rows decline it under auto: `a{0,65535}b`
+# builds more than PCREC_MAX_NFA_STATES (131,072) states. `--engine=dfa` and
+# `-fprefilter` keep the refusal (the rows' eligibility, `fit_sel1_eligible`).
+W_NFAOVF='a{0,65535}b'
+# r186 F1: the collapse rung builds the count-collapsed NFA DIRECTLY (the exact
+# one just crossed the cap), so the collapse rung succeeds on its first try and
+# the artifact ships the collapsed prefilter; `-fno-prefilter-collapse` denies
+# the rung and the prefilter is dropped (sel1-drop alone).
+fseq seq-nfaovf   trplain ok 'sel1-collapse@overflow'                           "$W_NFAOVF"
+fstate seq-nfaovf 1 'cr=1'
+fseq seq-nfaovfd  trplain ok 'sel1-drop@overflow'                               "$W_NFAOVF" -fno-prefilter-collapse
+fseq seq-nfadfa   trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=dfa
+fseq seq-nfapf    trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=vm -fprefilter
+fwhy seq-nfaovf '^dfa overflowed: >131072 NFA states at pattern offset 0$'
+nfa_pf() {   # id want-ENGINE_SEL want-VM_PREFILTER [flag]
+    local id="$1" wsel="$2" wpf="$3"; shift 3
+    if ! compile "$id" trplain "$W_NFAOVF" "$@"; then bad "$id: the compile refused: $(head -1 "$WORK/$id.err")"; return; fi
+    local gs gp; gs="$(stamp ENGINE_SEL "$WORK/$id.c")"; gp="$(stamp VM_PREFILTER "$WORK/$id.c")"
+    [ "$gs/$gp" = "$wsel/$wpf" ] && ok "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp" \
+                                 || bad "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp, expected $wsel/$wpf"
+}
+nfa_pf nfapf-def  collapsed-prefilter hybrid
+nfa_pf nfapf-deny overflowed-dfa      none   -fno-prefilter-collapse
+# [K179] the refusal text after a decline is the VM's own when the VM is over a
+# cap too (a 40,000-word alternation: more than 131,072 NFA states AND VM
+# nodes), never the NFA's: the pattern is an .rxt (over one argv string's size).
+python3 -I -c '
+import random
+random.seed(1)
+ws = ["".join(random.choice("abcdefghijklmnop") for _ in range(14)) for _ in range(40000)]
+print("target rx = t\npattern " + "|".join(ws) + "\nname t")' > "$WORK/nfaboth.rxt"
+pcrec_run "$REF_trplain" --features all -o "$WORK/nfaboth.c" "$WORK/nfaboth.rxt" >/dev/null 2>"$WORK/nfaboth.trace"
+nb_rc=$?
+if [ "$nb_rc" -ne 0 ] && grep -q 'VM exceeds 131072 emitted nodes' "$WORK/nfaboth.trace" \
+   && ! grep -q 'NFA exceeds' "$WORK/nfaboth.trace"; then
+    ok "refusal nfaboth: the VM's own text after the NFA-cap decline"
+else
+    bad "refusal nfaboth: rc $nb_rc, text: $(grep -m1 'pattern too large' "$WORK/nfaboth.trace" | cut -c1-200)"
+fi
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung
@@ -458,6 +535,8 @@ frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
 frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
+frec att-nfaovf   trplain attrib '-|collapsed-prefilter from=sel1-collapse'     "$W_NFAOVF"
+frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
 frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"
 frec gate-sizecap trplain gate 'sizecap|rung pflw=sizecap'   '(\p{Xwd}{1,3})' -e utf8 -fno-start-landing
@@ -649,6 +728,10 @@ $N_PF"                                  '(\p{Xwd}|\p{Nd}x|\p{Sc}y)x' -e utf8
 fnotes note-pfc   ""                   '^(\p{Xwd}{1,3})?$' -e utf8 -fprefilter
 fnotes note-sel1  ""                   "$W_SEL1"
 fnotes note-none  ""                   '(a)b'
+# [K177] the DFA's own drop, then the decline: both notes, in rung order.
+N_DECL="$NOTE_HEAD the DFA engine -- the pattern runs on the VM (backtracking) engine instead, with no prefilter; --engine=dfa refuses rather than fall back (docs/spec/limits.md section 8.4)$NOTE_TAIL"
+fnotes note-decl  "$N_PREM
+$N_DECL"                                "$W_DECL"
 # [RUN-POS-SET] K139: `drop-islands`' note, read off the low-cap build (the shipped
 # caps need a 1,000-word set; run_island_tests.sh section 11 reads the same note there).
 N_ISL="$NOTE_HEAD the VM's alternation islands -- each alternation tries its branches through the serial chain again instead of one trie dispatch (docs/spec/tuning.md section 2.20)$NOTE_TAIL"

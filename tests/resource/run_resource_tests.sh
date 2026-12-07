@@ -320,8 +320,14 @@ echo
 # smaller one. The other two shapes, whose bulk is the VM body rather than a
 # prefilter, have nothing to collapse and refuse at the default untouched,
 # which is why they carry no flag.
+# [K177] 2026-12-06 (lane k177fix) ROW 1 GAINED `--engine=dfa`: the size-cap
+# ladder's `decline-dfa-size` row now takes an auto-selected DFA artifact
+# still over the cap after the DFA's own rungs to the VM, so under auto this
+# shape compiles (VM, `size-cap-retry`, MEASURED). Under `--engine=dfa` the
+# DFA was the caller's demand and the cap still refuses (1,037,298 B,
+# MEASURED): the CAP still works, the WITNESS needs the engine named.
 size_moved=(
-    '(?:[a-z][0-9]){1,13000}:1034779:'
+    '(?:[a-z][0-9]){1,13000}:1034779:--engine=dfa'
     '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned'
 )
 # [K59RUNG] 2026-09-17 (lane btriage, triage of the dial+K59 train's own
@@ -1663,14 +1669,14 @@ name_check() {
 #     state-COUNT cap, which is the pre-existing one, and it must still work.
 #     This is the check that notices if the new bounds took the old one's
 #     customers away.
-# `a{0,65535}` needs no extra flag: it hits PCREC_MAX_NFA_STATES, which has no
-# `--engine=auto` fallback (there is no other engine to hand a pattern to when
-# the NFA itself cannot be built at all -- src/opt/select_engine.c never sees
-# it, since NFA construction runs for every engine choice). `a{65535}` DOES,
-# so both of its checks below force `--engine=dfa` -- see name_check's own
-# comment for why that is do-or-die and unaffected by SEL-1.
+# `a{0,65535}` hits PCREC_MAX_NFA_STATES. K179: that ceiling is a DFA-side
+# overflow too, so under `--engine=auto` the pattern declines to the VM and
+# compiles (limits.md 3.3.3); the refusal is `--engine=dfa`'s, like the two
+# checks below, which force it -- see name_check's own comment for why that is
+# do-or-die and unaffected by SEL-1.
 name_check 'a{0,65535}' 'NFA exceeds' \
-    "the bounded-OPTIONAL family reaches the NFA size cap"
+    "the bounded-OPTIONAL family reaches the NFA size cap" \
+    --engine=dfa
 name_check 'a{65535}' 'subset construction' \
     "the EXACT-count family reaches the subset-element bound" \
     --engine=dfa

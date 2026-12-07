@@ -458,7 +458,6 @@ tests/recursion/d27/sr_spellings.rxt:33	--features recursion,backrefs	28617c6229
 tests/recursion/framebuffer.rxt:102	--engine=vm	28617c6161292b62
 tests/recursion/k93.rxt:195	--features recursion	283f3a62283f5229617c612b29
 tests/recursion/k93.rxt:279	--features recursion,assertions --engine=vm	283f3a62283f5229617c612b283f3a5c627c2929
-tests/size/size_term.rxt:32	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
 tests/startset/giveup.rxt:16	--features all --engine=vm	283f3d283f3a617c627c78292a632978
 tests/startset/vmhat.rxt:15	--features all	5c28283f3a5b5e28295d7c283f5229292a5c29
 tests/startset/vmhat.rxt:153	--features all --engine=vm	283f3d61622961286229
@@ -961,3 +960,9 @@ tests/litscan/spanarms.rxt:1160	--features all --engine=vm	6162283f3c3d62295b626
 tests/litscan/spanarms.rxt:835	--features all --engine=vm	785b5e5c7830302d5c7866665d79
 tests/litscan/spanarms.rxt:879	--features all --engine=vm	78283f3d5b5e5c7830302d5c7866665d2979
 tests/litscan/spanarms.rxt:949	--features all --engine=vm	5c772a283f3d61295c77
+# pinregen k177fix: tests/size/size_decline_dfa.rxt (2026-12-06): +1 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/size/size_decline_dfa.rxt:15		5b61625d2a615b61625d7b31337d633f643f653f663f
+# pinregen k179fix: tests/size/size_decline_nfa.rxt (2026-12-06): +3 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
+tests/size/size_decline_dfa.rxt:37		283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a283f3a612a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a292a7a7c5b61625d2a615b61625d7b31337d633f643f653f663f
+tests/size/size_term.rxt:33	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
+# pinregen (2026-12-06): +0 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (0 re-keyed same options and hex, 1 lost)

@@ -310,7 +310,7 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
         pcrec_ctx_fail(cx, 0, "internal error: a checker built for a "
                        "lookaround whose lowering row does not host it "
                        "(pattern offset %zu)", c->look->reg_at);
-    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo);
+    pcrec_build_nfa(cx, c->look->l, bn, reverse, false, &lo, false);
     bool ok = bn->erased == 0;
     for (int i = 0; ok && i < bn->n; i++) ok = checker_kind_ok(bn->st[i].k);
     if (!ok)
@@ -472,7 +472,7 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * the memo, so the array is never copied into a later attempt. */
     if (reverse && d->facts.resolves) {
         uint8_t *read = pcrec_arena_alloc(&cx->arena, (size_t)(d->n ? d->n : 1));
-        pcrec_dfa_edge_views(cx, d, read);
+        pcrec_dfa_edge_views(cx, d, nfa->prime, read);
         d->facts.edge_read = read;
     }
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,

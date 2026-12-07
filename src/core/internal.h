@@ -2874,6 +2874,10 @@ typedef struct {
      * reads the whole record (checkers.md §3.3). Its `tails`/`body` point
      * into the attempt's AST. */
     NfaLower lower;
+    /* K179 the NFA's machine is OPTIONAL (a build input, `pcrec_build_nfa`'s
+     * last argument): its state-cap crossing is a plain refusal with no
+     * [SEL-1] record (`decline_kinds[]`, row `nfa-states`). */
+    bool optional;
     /* [CHECKERS] U2 the build's CHECKER LIST length: the number of checker
      * entries it made (checkers.md §3.1), the ONE definition. A checker's
      * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
@@ -3139,8 +3143,9 @@ static inline int pcrec_dview_accept_cmp(const DView *a, const DView *b)
 
 /* True when the view accepts anything: its output differs from the all-zero
  * "accepts nothing" key, by the order above (r155 ACCEPT-2: read by
- * minimization's filter and `pcrec_dfa_accepts_nowhere`, so no accept member
- * is listed by hand at either). */
+ * minimization's filter and the never-match walk behind
+ * `pcrec_dfa_accepts_nowhere` (K178), so no accept member is listed by hand
+ * at either). */
 static inline bool pcrec_dview_accepts(const DView *v)
 {
     const DView none = {0};
@@ -3326,6 +3331,12 @@ typedef struct {
  * All false on every checker-free machine. */
 typedef struct {
     bool resolves, dist_accepts;
+    /* [NEVER-MATCH] K178 no RUN-reachable view accepts (the same walk as
+     * `dist_accepts`, from the live starts: an infeasible start-index cell
+     * is no start). Derived on EVERY machine at the build, before any pass
+     * rewrites `tr`; read through `pcrec_dfa_accepts_nowhere`. False = no
+     * proof, so a zeroed record claims nothing. */
+    bool accepts_nowhere;
     /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` machine, the
      * population `dist_accepts` is a fact about, per state: 1 where a
      * REVERSE run reads that state as a view (`pcrec_dfa_edge_views`).
@@ -3596,6 +3607,10 @@ typedef struct {
      * knee is gone — but PFLW_SEL1 reports it, because the scale of the machine
      * the collapse avoided is the fact a reader of that value wants. */
     unsigned    prefilter_nfa_states;
+    /* K179 the exact NFA was never built (an NFA-cap arrival's retry builds
+     * the collapsed one directly): `prefilter_nfa_states` is then the cap it
+     * crossed, a lower bound. */
+    bool        prefilter_nfa_over;
     unsigned char prefilter_lang_why;
 
     /* [OPT-4] the emitted size that triggered PFLW_SIZECAP, and the cap it
@@ -3783,7 +3798,7 @@ enum {
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
  * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
  * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
- * src/ir/dfa.c `dfa_decline`). It could not
+ * src/ir/dfa.c `decline_arrival`). It could not
  * keep it for the emitted-BYTES budget, because that cap is applied to the
  * whole artifact AFTER all three machines have been emitted — at which point
  * the only instrument that can act is the driver's retry loop, which is what
@@ -4745,8 +4760,9 @@ struct Ctx {
      * `src/opt/select_engine.c`'s `forces_dfa_overflow` is the only place
      * that reads these fields.
      *
-     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only on
-     * `dfa_decline`'s MANDATORY arm (src/ir/dfa.c), immediately before its
+     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only by
+     * `decline_arrival`'s MANDATORY arm (src/ir/dfa.c; every cap incl. the NFA
+     * state cap, K179, is a row of `decline_kinds[]`), immediately before its
      * refusal's `longjmp` (an optional decline writes neither, r160 F-1) — plain fields on `Ctx` rather than arena text,
      * because the retry decision runs in `compile_driver` AFTER
      * `job_cleanup`'s `pcrec_arena_free` has already run on the failed attempt.
@@ -4822,6 +4838,13 @@ struct Ctx {
      * `req-use` rows and the hybrid prefilter's re-entry (`Job.req_handoff_vm`
      * names what they emit). A DFA artifact's handoff is untouched. */
     bool                 req_handoff_dropped;
+    /* K177 did the ladder's `decline-dfa-size` row FIRE on this compile? Then
+     * `dfa_disabled` is the DFA's SIZE, not an overflow: `dfa_overflow_why`
+     * carries the refused figures, and a DFA drop rung may have fired before
+     * it (`esel_of`'s premise check excludes this case). Its prefilter
+     * admission row is `overflow-drop`, whose listing `--emit-ir` never
+     * shows here: it refuses a DFA-chosen pattern before any size exists. */
+    bool                 dfa_size_declined;
 
     /* [OPT-4] ON THE ATTEMPT THAT OVERFLOWED, was the DFA to be the ENGINE?
      * Seeded by `compile_driver` alongside `dfa_disabled` and meaningful only
@@ -4855,6 +4878,12 @@ struct Ctx {
      * belongs on a successful fallback -- a hard-cap overflow's own
      * successful fallback prints nothing new, exactly as it does today. */
     bool                 dfa_overflow_is_budget;
+    /* K179 nonzero iff THIS overflow is the NFA state cap (`decline_kinds[]`'s
+     * `nfa-states` row, src/ir/dfa.c): the limit crossed. The exact NFA is the
+     * machine that just crossed it, so the retry's collapse rung builds the
+     * count-collapsed NFA directly (src/core/compile.c). Same discipline as
+     * `dfa_overflow_is_budget`; `compile_driver` latches and seeds it. */
+    long long            dfa_overflow_nfa_cap;
     /* [DD-14 wave B+C] THE CALL GRAPH, or NULL for a call-free pattern.
      * Built by `pcrec_callgraph_build` (src/opt/callgraph.c) AFTER every
      * rewriting pass and before emission — see that function's declaration for
@@ -8770,7 +8799,12 @@ extern const NfaLower pcrec_nfa_lower_erase;
 extern const NfaLower pcrec_nfa_lower_product;
 extern const NfaLower pcrec_nfa_lower_island;
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
-                     bool reverse, bool collapse, const NfaLower *lower);
+                     bool reverse, bool collapse, const NfaLower *lower,
+                     bool optional);
+/* K179 the NFA state cap's arrival, one row of src/ir/dfa.c `decline_kinds[]`
+ * (never returns); `optional` is the NFA's machine's. */
+void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
+    __attribute__((noreturn));
 /* The erase bit a build records for a node lowered by `row` under the
  * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
  * from the row's DFA-host column and the record's `look`. Every host today
@@ -8830,7 +8864,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *dfa,   /* src/ir/dfa.c */
                      int root, bool optional);
 
 /* [NEVER-MATCH] the machine-level never-match proofs (src/ir/dfa.c): no
- * state accepts; the unanchored pair admits no match. */
+ * run-reachable view accepts; the unanchored pair admits no match. */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d);
 /* [CHECKERS] U2b PR-4's accessor pair (checkers.md §3.2 item 5): view
  * `u` of state `s` accepts (truth), and the distance in bytes its accept
@@ -8845,8 +8879,11 @@ int  pcrec_dfa_view_adist(const Dfa *d, int s, int u);
 int  pcrec_dfa_view_edge(const Dfa *d, int s, int u);
 /* [CHECKERS] U2e-2 r175 ANSWERS-2: marks every view a REVERSE run of `d`
  * can read in `read` (`d->n` bytes, zeroed by the caller): the population
- * `dist_accepts` is a fact about (src/ir/dfa.c). */
-void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, uint8_t *read);
+ * `dist_accepts` is a fact about (src/ir/dfa.c). `pt` is the build NFA's
+ * priming table (`Nfa.prime`), whose rows decide which start-index cells a
+ * run can start in (K178). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                          uint8_t *read);
 /* [CHECKERS] U2d the reverse machine's two phases (checkers.md §3.9;
  * `DState.phase`) and the switch's accessors: the phase of state `s`, and
  * the RESOLVE twin `SW` takes `s` to, -1 = STOP (no twin: dead, a RESOLVE

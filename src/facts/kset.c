@@ -622,7 +622,7 @@ PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide
 /* [NEVER-MATCH] Which proof shows the pattern matches nothing: `MACHINE`
  * where the machines this compile built admit no match, by the empty LOCATE
  * row's own test on this route (src/gen/emit_dfa.c `locate_empty_applies`):
- * no state accepts on the attempt route, the unanchored pair admits nothing
+ * no reachable view accepts on the attempt route (K178), the unanchored pair admits nothing
  * on the other. Reads `Job.fit` and the machines, not the tree; refuses to
  * be asked before the driver marks the machines final, so the answer cannot
  * depend on when it was asked. A compile with no DFA scan (a VM artifact

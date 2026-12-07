@@ -1,7 +1,7 @@
 # tests/findall/cells.tsv -- [FINDALL-NEXT] the iterator differential's cells
 # (run_iter_diff.sh): ENC<TAB>FLAGS<TAB>PATTERN<TAB>SUBJECT, the pattern as written,
 # the subject in the .rxt subject-escape vocabulary. The byte patterns are lane iterdes's targeted
-# set (docs/design/findall_iter/sem/targeted.tsv) plus the retry shapes the
+# set (docs/design/findall_iterator/findall_iter/sem/targeted.tsv) plus the retry shapes the
 # design names (\K, lookaround, anchors, compound splits); the utf8 groups
 # carry ill-formed subjects, alone and under -futf-check. `a\x80a` and
 # `\xc3\xa9\x80a` put a stray continuation byte right after a non-empty
