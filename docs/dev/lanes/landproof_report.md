@@ -167,4 +167,15 @@ the assert is gone. `python3 scripts/m6read_check_sab_anchors.py` passes: every 
 
 ## STATE AT HANDOFF
 
-(Filled at handoff.)
+- STATE: delivered. Branch `lane/landproof`; the last code commit is 0e94dd6ed, followed by doc
+  commits. Rulings file: empty at every read, so no R-n was applied.
+- Validation COMPLETE (worktree build at 0e94dd6ed, re-run at a97840f50):
+  `make strict test-codegen` passed with no `*** [..test-` line (944 PASS, 0 FAIL, run_group
+  22/22, identity gates included; the log is `$PCREC_TMPDIR/scratch/landproof/codegen.log`).
+  run_product_emit.sh: 22/0. Mech S4302 and S4412 both DETECTED.
+- OWED: the branch `make test`, queued as box-queue job `200-landproof-b20261207122410439256.test`
+  (perfrun; owner landproof). Its verdict has not been read. Expect no
+  `*** [Makefile:N: test-X]` line; read it with `scripts/verdict`.
+- For the critic round: the general form of a landing on primed machines (the guard and record
+  firing on every fresh-family state) is §2.3's excursion product. It is not built and no row is
+  filed: no measured need (D77).
