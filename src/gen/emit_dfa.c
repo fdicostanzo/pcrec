@@ -10645,8 +10645,8 @@ static bool finish_prio_const(const CandSel *s)
 static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
     if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))
-        pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned` reached a start "
-                        "P0/P3 do not read (s0 %d, s1u[PLAIN] %d, start-index rows %d, "
+        pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned`'s P0 routing premise "
+                        "fails, a start P0/P3 do not read (s0 %d, s1u[PLAIN] %d, start-index rows %d, "
                         "\\G %d); its decline refuses a PRIMED machine",
                         fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
                         (int)dfa_needs_gseed(fd));

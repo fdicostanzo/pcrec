@@ -5,7 +5,7 @@
 # so the answer cell is the net (checkers.md (i), r164 R-14).
 # ACTUAL red cell on the plant (lane u2e2b6, a planted harness through the DECLINE cells): `(?<!ab)c*` on `abc` from 2: got 2,3, libpcre2 3,3. DELTA: RX_DFA_START "reverse-pass" -> "pinned" (94 lines)
 # Since lane pinproof (r188 F7) `start_pinned_assert_routing` reads the primed fact, so this plant is red as a COMPILE
-# failure on that cell ("the RECOVER row `pinned` reached a start P0/P3 do not read");
+# failure on that cell ("the RECOVER row `pinned`'s P0 routing premise fails");
 # S4413 removes that read too and is red as the answer.
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4255

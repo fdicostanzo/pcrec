@@ -107,11 +107,50 @@ measured primed `pinned`-shaped pattern in the bench or corpus. Until then the
 
 ## Changes
 
-(filled at the build step)
+- `src/gen/emit_dfa.c`: a new primitive `dfa_start_beyond_seed` ("a start the one-byte seed
+  family `s1u[]` does not name": `s0 != s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1`).
+  `dfa_start_from_context` is now `dfa_needs_seed || dfa_start_beyond_seed` (same truth table,
+  one spelling). `start_pinned_assert_routing` loses its `fs` parameter and its hand-copied
+  P0 term and `\G` loop. It reads `dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd)`, which
+  adds the primed fact the decline reads, and fails with "the RECOVER row `pinned` reached a
+  start P0/P3 do not read (...); its decline refuses a PRIMED machine". The P3 liveness loop is
+  unchanged. The header comment cites this lane and the witness. Nothing is emitted: the assert
+  is a refusal predicate reached only through `cand_select(CAND_SLOT_RECOVER)` after the decline.
+  General form vs F1: the assert is NOT `dfa_start_from_context`, because `pinned`
+  legitimately admits mechanism-4 machines (P3). It is the part of that primitive P3 does not
+  cover, named once and shared with it.
+- `tests/mech/sabotages/S4413_pinned_decline_and_assert_deleted.sh` (new): the two-site pair
+  plant (decline `CDR_NONE` + the assert's read back to `s0 != s1u[UPC_PLAIN] || gseed`).
+- `tests/mech/sabotages/S4255_pinned_decline_deleted.sh`: the header says it is now red as a
+  compile failure. Its anchor, detector and REACH are unchanged.
+- `tests/lookaround/run_product_emit.sh`: the comment above DECLINE names `pinned`'s two
+  guards. No cell changes: `pinned`'s cell `(?<!ab)c*` on `abc` from 2 already witnesses it.
+- `tests/ci/cloud_mech_shards.tsv`: re-derived (`make cloud-reweight KIND=mech`), so S4413 is in
+  a shard.
+- `docs/design/checkers.md`: a new row PINNED-ASSERT-PRIMED, CLOSED, beside
+  LANDING-DELETE-OR-PROVE.
+- `docs/dev/plan.md`: the U3 prerequisite NOTE marks r188 F7 closed.
+- `docs/dev/history/claude_md/docs__dev__lanes.md`: the lanes history index line.
+- Not changed: opt5_step2_twopass.md (its P3 text is about `s1u[]` and stays true; the
+  column case is the decline's, recorded in checkers.md). The other spellings of
+  `pcrec_dfa_seed_rows(d) > 1` (emit_dfa.c `prime_pool_names` caller and the `primed` AXIS D
+  row) are AXIS D's own selection reads, not seed-family asserts, and are out of scope.
 
 ## Plants
 
-(filled at the build step)
+| id | edit | detector | measured (mech matrix at f72b75e13) |
+|---|---|---|---|
+| S4255 (re-described) | `pinned` decline role `CDR_NONE` | prodemit DECLINE `pinned` cell: compile failure (the assert) | DETECTED, reach ok(1/1), prodemit 1 fail / 21 pass |
+| S4413 (new) | the same, plus the assert's read back to `s0 != s1u[UPC_PLAIN] \|\| dfa_needs_gseed` (two sites, one file) | prodemit DECLINE `pinned` cell: wrong answer (`abc` from 2 gives 2,3; libpcre2 3,3) | DETECTED, reach ok(1/1), prodemit 1 fail / 21 pass |
+
+Both failure MODES were verified by hand on a plant build of the final source (scratch
+`plant/`). S4255's edit makes `(?<!ab)c*` fail to compile with the assert's text ("start-index
+rows 3"). S4413's two edits compile it to `RX_DFA_START "pinned"`, and the sweep gives 2,930
+wrong cells (first: `aba` from 2, 2,3 vs 3,3). `python3 scripts/m6read_check_sab_anchors.py`
+passes: "all runner plants apply". The mech matrix verdict line is `== mech run COMPLETE: 2
+rows (unexpected: 0, undetected: 0, unreached: 0, anomalies: 0 ...)`. That run is at
+f72b75e13, and the final message-text edit came after it. S4413's SAB_BEFORE2 does not include
+the message, so the anchors still apply (re-checked).
 
 ## Runs
 
