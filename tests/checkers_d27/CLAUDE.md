@@ -1,0 +1,27 @@
+# tests/checkers_d27 — the D27 blinded spec-first cells for [CHECKERS]
+
+~140k cells over the caller-visible promises of `docs/design/checkers_d27_extract.md` (P1..P12, R, S1): answers
+against libpcre2, the engine chosen under the lever and the default, refusals with their pattern offsets, the
+emitted-size and state caps (P9), the earliest-node naming (P10), `never_matches` facts (P8). `make test` section
+`test-checkers-d27`.
+
+## Files
+- **cases.py** — the cell definitions (the blinded author's expectations). **lib.py** — machinery: libpcre2 via ctypes
+  (`libpcre2-8.so.0`), compile/run helpers; no knowledge of pcrec internals. **gen.py** — generator + runner; exit 0
+  iff every cell holds, no promise group is below its cell-count floor (the committed summary.txt) and no unit raised
+  (exit 2 = harness error). **run_checkers_d27.sh** — the make section's wrapper (loud SKIP without libpcre2, wall bound,
+  findings on failure). **findings.tsv / summary.txt** — the committed record AND the floor pin; rewritten only by `gen.py --record`. **cells.tsv** — 7.9 MB,
+  gitignored.
+
+## Run
+- `make test-checkers-d27` (PROCS workers, default the box's core count; output under the temp root, source tree untouched).
+- By hand: `python3 tests/checkers_d27/gen.py build -j 8 [--out DIR] [--only P9]` (default output: under the temp root, never beside gen.py).
+- Re-pin the floor (after a deliberate cases.py change, from a full run with every cell holding): `python3 tests/checkers_d27/gen.py build -j 8 --record`, commit findings.tsv + summary.txt.
+- Summary labels are grouping names, not always extract promise names: P3-neighbour and R-edge are the author's neighbours of
+  P3 and R; P8 "info" rows are probes, not promises;  `(?<=^)a` (not hosted) is filed under P4 (r187 F16); P4/P12 and P11/P11-ok rows
+  sit by pattern family, so read a cell's `expected` column, not its label, for what it promises.
+
+## Provenance (D27)
+Written by a blinded author (lanes u2fd27, u2fd27b) working in a cell with no `src/`/`tests/`, from the design extract
+alone. Expectations change ONLY via a re-cut extract (lane u2fcut) and a blinded re-derivation. NEVER edit a case to
+match the compiler: a failing cell is a finding about the compiler (or the extract), not about the test.

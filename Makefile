@@ -470,7 +470,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
       test-memfn-rank test-memfn-finder \
       test-spec test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-endmark test-partlayout \
-      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-ci-shards
+      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards
 
 # CI does not run `test:` as one job: see `test-shard` / `test-ci-shards` below
 # and tests/ci/cloud_test_shards.tsv, which must name every member of this list exactly once
@@ -2288,6 +2288,15 @@ memgate-locked:
 	python3 -I tests/core/memgate/memgate.py instr $(MEMGATE_OUT)/base $(MEMGATE_OUT)/tree $(MEMGATE_OUT)/instr || rc=1; \
 	exit $$rc
 
+# [CHECKERS] the D27 blinded spec-first cells (tests/checkers_d27/, authors u2fd27/u2fd27b, wired by lane
+# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers_d27_extract.md (answers vs
+# libpcre2, engine choice, refusals and their pattern offsets, the size caps). Its own TEST_SECTIONS member
+# (ruled 2026-12-06, ~1-4 min). SKIPS LOUDLY without libpcre2-8.so.0; workers = PROCS (default
+# tests/lib/procs_default.sh); writes under the temp root only, never the source tree.
+test-checkers-d27: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-checkers-d27.ran"; fi
+	bash tests/checkers_d27/run_checkers_d27.sh
+
 # [CLOUD-SUITE] `test-alloc`: the allocation-failure injector as a `make test` section. It was opt-in (`make alloc`, a
 # battery stage) only because nothing ran it by default; what it checks is COMPILER-INDEPENDENT -- every forced
 # malloc/calloc/realloc/strdup failure inside pcrec_compile is diagnosed (rc -1 + a message), never an abort -- so a
@@ -2415,7 +2424,7 @@ clean:
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
-        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-shard test-ci-shards cloud-check cloud-reweight \
+        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards cloud-check cloud-reweight \
         smoke hooks strict testscripts ubsan asan san lint alloc mech bench \
         ubsan-locked asan-locked san-locked lint-locked alloc-locked test-alloc cloudgate-strict cloudgate-lint test-recursion-identity-locked \
         fuzz clean
