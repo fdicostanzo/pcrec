@@ -67,5 +67,5 @@ if [ "$rc" -ne 0 ]; then
     fi
     exit 1
 fi
-cat "$OUT/summary.txt" | tail -1
+grep -a "^cells\|^TOTAL" "$OUT/summary.txt" | tail -n 1; grep -a "^# P9" "$OUT/summary.txt"
 echo "checkers-d27: OK"
