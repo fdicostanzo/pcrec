@@ -1,0 +1,29 @@
+# r188 landproof, lens behaviour
+
+## Findings
+
+
+### BEHAVIOUR-1 (CONFIRMED; doc; effort trivial; blast radius: start_landing.md §2.4 new paragraph + checkers.md decline-witness `landing` row + run_product_emit.sh comment)
+The texts name the wrong cause for which landing shapes are answer-free. start_landing.md §2.4 says r175's five shapes "showed 0 diff only because their single first byte gives a required-byte handoff". The checkers.md row and the run_product_emit.sh comment say "with two first bytes there is no required-byte handoff". The real condition, measured on plant S4412 (decline and assert read both deleted), is different: the landing answers wrong only when a checker CONTEXT byte is NOT in the first-byte set. Only then does the NEXT block land on a byte that moves F into a fresh-family state other than `s0`. The number of first bytes does not decide it.
+Repro: `bash kit/sweep.sh plant:S4412 PAT abcxy 6` (every subject up to length 6, every startpos, 131,836 cells each; all four take RX_DFA_START "landing"):
+- `[ab](?:c(?<=bac)|)` (two first bytes, context byte `b` IS a first byte): wrong 0
+- `[ax](?:c(?<=xac)|)` (context byte `x` made a first byte): wrong 0
+- `[ab](?:c(?<=xac)|)`: wrong 13,242 (the doc's figure, same on abcxy as on abcxz)
+- `[ab](?:c(?<=xyac)|)`: wrong 16,354 (first wrong cell `axb` from 1: 1,3 vs libpcre2 2,3; length 3)
+The conclusion stands: the decline is load-bearing and is kept. Only the explanation is wrong. The doc's lemma-level statement (a fresh-only FAMILY of states, a guard on `s0` alone) is correct. Fix: reword the "only because" sentence and the "two first bytes" clause to "a context byte outside the first-byte set". This also tells a future DELETE-OR-PROVE attempt the exact sub-case that is safe.
+
+### BEHAVIOUR-2 (SUSPECTED, nit; doc; effort trivial; start_landing.md §2.6 new L3 paragraph)
+"makes the forward machine PRIMED (its start-index column has more than one row)". The fact the decline and the assert read is `pcrec_dfa_primed`: some row past 0 starts some atom in a different state than row 0 (src/ir/dfa.c ~4120). `pcrec_dfa_seed_rows` returns 1 for an unprimed column even when `nprime > 1` (dfa.c:4015-4018). So "more than one row" is right only when read as `pcrec_dfa_seed_rows(F) > 1`, which the next sentence does name. The parenthesis alone states a weaker condition than the one the code reads. To confirm: find a landing-shaped product pattern whose column is built with nprime>1 and all rows equal (`[ab](?:c(?<=c|xac)|)` is a candidate; it takes `landing` under the levers and sweeps 0 wrong). Fix: "(some start-index row starts a context atom in a different state than row 0)".
+
+## PROBED-AND-HELD
+
+- (a) REACH, structural (read at SUBJECT): both assert sites (emit_dfa.c:15028 in the DFA search body; 16097 in `emit_landmark_walk`, the landmark walk's relocate composite) take `act` from `dfa_search_start_of` -> `dfa_search_start_at` -> `cand_select(CAND_SLOT_RECOVER, .d = &job->dfa)`. That is the ONLY selector of RECOVER rows; the only other `cand_rows[]` readers are the self-check and `cand_fallback`. `cand_select` asks the row's decline before its predicate, and `CDR_JOB_DFA` resolves to `&cx->job->dfa`, never NULL: the same object the assert reads. The new conjunct `pcrec_dfa_seed_rows(fd) > 1` is exactly `pcrec_dfa_primed(fd)`, since `seed_rows` returns `nprime` only when primed and a primed column has nprime >= 2. That is the decline's fact (`landing` = DFACT_PRIMED). The column is written only in src/ir/dfa.c's build (3535/3784/3953) and never mutated in emit between the selection and the assert. So CRA_LANDING with the new read true is reachable only when the decline row is deleted (S4302's design). No other job, reverse machine, retry/find-all path or encoding reaches the assert by a route the decline skips. The assert's new conjunct adds no failure on any pattern the decline already refuses, so no compile that succeeded at BASE can fail at SUBJECT.
+- (a) BYTES: 63 patterns x 5 modes = 315 BASE/SUBJECT pairs (630 compiles), all byte-identical in artifact text and compile rc. Modes: build/pcrec default; default -e utf8; product+dfa; product auto; product+dfa utf8. Patterns: lookbehind past the first char on the higher/lower branch, negative, multiple first bytes, \b/\B/^/\A/$ inside and outside, lookaheads, plain landing shapes. RECOVER spread: landing 102, reverse-pass 106, end-minus-width 29, attempt-start 70; 6 rc=1, identical at both (product+dfa refusals of an anchored lookbehind body).
+- (a) REACH, population: 252 generated landing-shaped patterns ({a,[ab],[abx]} x 14 look forms x 6 bodies) under product+dfa at SUBJECT. 0 internal errors; 66 take `landing`, and each was swept: 66 x 131,836 cells (alphabet abcdx, every subject up to length 6, every startpos), 0 wrong vs libpcre2. Also swept with 0 wrong: 7 lever cells that take `landing` with a lookbehind (`[ab](?:b*|c(?<=xac))`, `[ab](?:|c(?<=xac))`, `[ab](?:c(?<=ac)|)`, `[ab](?:c(?<!ac)|)`, and product-auto `(?<=\bac)`/`(?<=^ac)`/`(?<=\Aac)` on alphabet 'abcx '), each 131,836 cells.
+- (b) SUBJECT on primed witnesses, 0 wrong of 131,836 each (alphabet abcxy, length 6): `[ab](?:c(?<=xyac)|)`, `[ab](?:c(?<!xac)|)`, `[ab](?:c(?<=xac)|d*)`, `[abc](?:c(?<=xac)|)`. No wrong answer was reachable through the SUBJECT.
+- (b) §2.4's counter-example HOLDS as written: S4412 answers `[ab](?:c(?<=xac)|)` with 13,242 wrong of 131,836 (equals the doc's count; sanity cell `xa` from 0 is 0,2 vs 1,2). The mechanism (a context byte moves F off `s0` into a fresh family member the guard misses) matches the plant sweeps in BEHAVIOUR-1, except for the cause sentence.
+- Minimum witness length reached: every sweep covers all subjects up to length 6. Plant wrong cells appear at length 3.
+- Budget: about 975 compiles of 1,200 (630 byte pairs, 252 population, 66 + 11 sweeps, 12 plant, sanity).
+
+## End
+CRITIC COMPLETE
