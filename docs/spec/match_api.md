@@ -2055,14 +2055,15 @@ pattern text as the caller wrote it, of that construct's own spelling (the `(?<=
 it opens, the second `+` of `a++`); the construct named is one the artifact still
 carries, so a construct a rewrite removed (the free atomic discharge, a spliced
 call) neither is named nor lends its offset. It can also name a BUILD OUTCOME: under `--engine=auto` a DFA build that
-overflows a cap (state count, table entries, the K7 element budget,
+overflows a cap (NFA or DFA state count, table entries, the K7 element budget,
 `tuning.md` §2.11) is a selection outcome, not a refusal, and the fallback
-artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"`;
+artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"` (or `"dfa overflowed: >131072 NFA states at pattern offset 0"`);
 the offset is 0 by convention, because the reason belongs to the whole
 compile. Such an artifact can carry `RX_VM_PREFILTER "hybrid"` — the fallback's
 first rung rebuilds the prefilter from the count-collapsed language, and
 `RX_VM_PREFILTER_LANG_WHY "dfa overflow retry, exact nfa N"` says so
-(`tuning.md` §2.5, §2.17) — or `"none"`. Where a real construct (a capture
+(`"exact nfa over N"` when the NFA ceiling N was the cap crossed and the exact
+NFA was never built; `tuning.md` §2.5, §2.11¶4, §2.17) — or `"none"`. Where a real construct (a capture
 request, a `VM_ONLY` registry row) also forces the VM, that reason wins the
 stamp, and the overflow's effect on the prefilter still applies through a fact
 this stamp does not carry. An emitted-SIZE refusal does not change it, with one
@@ -2084,7 +2085,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 | `"declined-nullable-default"` | `auto`, nothing overflowed, and the ordinary hybrid's own exact prefilter language admits the empty match on every path that matters (`empty_admits`), so its forward+reverse pair could never dismiss a position; no prefilter survives. A pattern whose every empty match crosses a non-multiline start AND end anchor (`^(\s+)*$`) is not declined, and a `${…}` pattern is never declined here (its variable turns the prefilter off first); both read `"selected"`. `-fprefilter` overrides the decline, and an explicit `--engine=vm` reads `"forced"` (`tuning.md` §2.17) |
 | `"overflowed-dfa"` | `auto`, the DFA was to be the engine, its build overflowed a cap, and no prefilter survived the fallback |
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
-| `"collapsed-prefilter"` | `auto`, a DFA build overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
+| `"collapsed-prefilter"` | `auto`, a DFA build or its NFA overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
 | `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b) |
 

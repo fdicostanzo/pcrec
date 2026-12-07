@@ -397,6 +397,46 @@ frefmsg() {
     else bad "refusal $id: text does not match /$want/: $(grep -m1 'pattern too large' "$WORK/$id.trace" | cut -c1-200)"; fi
 }
 frefmsg seq-declboth 'pattern too large: [0-9]+ bytes of emitted code \(limit 31920\)'
+# [K179] the NFA state cap is an OVERFLOW arrival (nfa.c writes [SEL-1]'s
+# record), so the existing overflow rows decline it under auto: `a{0,65535}b`
+# builds more than PCREC_MAX_NFA_STATES (131,072) states. `--engine=dfa` and
+# `-fprefilter` keep the refusal (the rows' eligibility, `fit_sel1_eligible`).
+W_NFAOVF='a{0,65535}b'
+# r186 F1: the collapse rung builds the count-collapsed NFA DIRECTLY (the exact
+# one just crossed the cap), so the collapse rung succeeds on its first try and
+# the artifact ships the collapsed prefilter; `-fno-prefilter-collapse` denies
+# the rung and the prefilter is dropped (sel1-drop alone).
+fseq seq-nfaovf   trplain ok 'sel1-collapse@overflow'                           "$W_NFAOVF"
+fstate seq-nfaovf 1 'cr=1'
+fseq seq-nfaovfd  trplain ok 'sel1-drop@overflow'                               "$W_NFAOVF" -fno-prefilter-collapse
+fseq seq-nfadfa   trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=dfa
+fseq seq-nfapf    trplain refused 'refuse@overflow'                             "$W_NFAOVF" --engine=vm -fprefilter
+fwhy seq-nfaovf '^dfa overflowed: >131072 NFA states at pattern offset 0$'
+nfa_pf() {   # id want-ENGINE_SEL want-VM_PREFILTER [flag]
+    local id="$1" wsel="$2" wpf="$3"; shift 3
+    if ! compile "$id" trplain "$W_NFAOVF" "$@"; then bad "$id: the compile refused: $(head -1 "$WORK/$id.err")"; return; fi
+    local gs gp; gs="$(stamp ENGINE_SEL "$WORK/$id.c")"; gp="$(stamp VM_PREFILTER "$WORK/$id.c")"
+    [ "$gs/$gp" = "$wsel/$wpf" ] && ok "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp" \
+                                 || bad "$id: ENGINE_SEL/VM_PREFILTER is $gs/$gp, expected $wsel/$wpf"
+}
+nfa_pf nfapf-def  collapsed-prefilter hybrid
+nfa_pf nfapf-deny overflowed-dfa      none   -fno-prefilter-collapse
+# [K179] the refusal text after a decline is the VM's own when the VM is over a
+# cap too (a 40,000-word alternation: more than 131,072 NFA states AND VM
+# nodes), never the NFA's: the pattern is an .rxt (over one argv string's size).
+python3 -I -c '
+import random
+random.seed(1)
+ws = ["".join(random.choice("abcdefghijklmnop") for _ in range(14)) for _ in range(40000)]
+print("target rx = t\npattern " + "|".join(ws) + "\nname t")' > "$WORK/nfaboth.rxt"
+pcrec_run "$REF_trplain" --features all -o "$WORK/nfaboth.c" "$WORK/nfaboth.rxt" >/dev/null 2>"$WORK/nfaboth.trace"
+nb_rc=$?
+if [ "$nb_rc" -ne 0 ] && grep -q 'VM exceeds 131072 emitted nodes' "$WORK/nfaboth.trace" \
+   && ! grep -q 'NFA exceeds' "$WORK/nfaboth.trace"; then
+    ok "refusal nfaboth: the VM's own text after the NFA-cap decline"
+else
+    bad "refusal nfaboth: rc $nb_rc, text: $(grep -m1 'pattern too large' "$WORK/nfaboth.trace" | cut -c1-200)"
+fi
 # [RUN-POS-SET] K139 `drop-islands` (altbuild2, 2026-11-06): 24 random eight-letter words
 # under --engine=vm take one alternation island and are over trlowsize's 31,815 B code
 # cap with it; without it the chain is 29,750 B code (31,218 B total), so the one rung
@@ -495,6 +535,7 @@ frec att-scpfd    trlowsize attrib '-|size-cap-retry from=drop-handoff'       '(
 frec att-scpfc    trlowsize attrib '-|size-cap-retry from=prefilter-collapse' '(?:a\K){2,}.'
 frec att-scanch   trplain attrib '-|size-cap-retry from=drop-anchored'        '\p{L}' -e utf8 -fno-start-landing
 frec att-sclw     trlowsize attrib '-|size-cap-retry from=drop-landmark-walk' "$W_LWSIZE"
+frec att-nfaovf   trplain attrib '-|collapsed-prefilter from=sel1-collapse'     "$W_NFAOVF"
 frec att-scdecl   trplain attrib '-|size-cap-retry from=decline-dfa-size'   "$W_DECL"
 frec att-scpf     trplain attrib '-|size-cap-retry from=drop-prefilter'       '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 frec gate-sel1    trplain gate 'sel1|rung pflw=sel1'         "$W_SEL1"

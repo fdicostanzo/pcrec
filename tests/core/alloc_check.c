@@ -1300,7 +1300,7 @@ static Ast *w8_hook(Ctx *cx, Ast *root)
     W8Saved sv = { .n = 0 };
     pcrec_ast_visit(root, w8_save, &sv);
     for (int i = 0; i < sv.n; i++) sv.a[i]->u.look.row = &w8_chk_row;
-    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product);
+    pcrec_build_nfa(cx, root, &w8_nfa, false, false, &pcrec_nfa_lower_product, false);
     pcrec_nfa_wrap_unanchored(cx, &w8_nfa, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &w8_nfa, &w8_dfa, w8_nfa.anch_start);
     cx->dfa_overflowed = false;

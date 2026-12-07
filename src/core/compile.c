@@ -360,7 +360,8 @@ static void job_cleanup(Ctx *cx)
  *    diagnostic.
  * 3. ITS OVERFLOW WRITES NO OVERFLOW RECORD. `Ctx.dfa_overflowed` means
  *    "the DFA ENGINE cannot compile this pattern", which is FALSE when only
- *    this machine overflowed, so `dfa_decline` (src/ir/dfa.c) writes it on
+ *    this machine overflowed, so `decline_arrival` (src/ir/dfa.c; `dfa_decline` and the NFA
+ *    cap's `pcrec_nfa_cap_decline` both end there) writes it on
  *    the MANDATORY arm only (r160 F-1; until then this caller saved and
  *    restored it by hand). `subset_elems` is deliberately NOT restored — the
  *    memory really was spent.
@@ -490,11 +491,11 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
 
     job->revend_built = true;
     job->revend_fit = false;
-    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo);
+    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo, true);
     ld = pcrec_nfa_mark_distances(cx, &job->xnfa, 7);
     if (ld < 0) goto out;
     pcrec_nfa_wrap_unanchored(cx, &job->xnfa, PCREC_WRAP_GATE_COMPILE);
-    pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo);
+    pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo, true);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
     /* each accepts the erasure of the machine it would replace */
     if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
@@ -556,7 +557,7 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     if (!pcrec_lmwalk_admits(cx, root)) return;
     /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
     pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
-                    &pcrec_nfa_lower_erase);
+                    &pcrec_nfa_lower_erase, true);
     /* the landmark decides an answer and replaces no erased machine: it
      * accepts no erasure (0) */
     if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
@@ -2377,6 +2378,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * is (the first overflow only), and used only to decide whether the
      * one-line stderr note belongs on a successful fallback attempt. */
     volatile bool budget_fallback = false;
+    /* K179 the NFA cap the first overflow crossed, or 0 (`Ctx.dfa_overflow_nfa_cap`):
+     * latched with `budget_fallback`, seeded into every later attempt, read by
+     * the collapse rung's build site. */
+    volatile long long nfa_cap_arrival = 0;
     /* [DEC-FALLBACK] THE FIRED RECORD (§1.3, `fit_record`): the attributing
      * rows in firing order, their cells as `Ctx.fit_seq` hands them on, and
      * `fit_fired`, a bit per `once` row that fired. Each attributing row fires
@@ -2558,6 +2563,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         cx.size_cap_bytes = size_cap_bytes;
         cx.size_cap_limit = size_cap_limit;
         cx.dfa_was_engine = dfa_was_engine;
+        cx.dfa_overflow_nfa_cap = nfa_cap_arrival;
         cx.fit_seq = fit_seq_cells;
         cx.fit_nseq = fit_nseq;
         cx.dfa_memo = &dmemo;
@@ -2797,6 +2803,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (w->latch && !dfa_disabled) {
                 if (cx.job) dfa_was_engine = cx.job->fit.chosen == ENGM_DFA;
                 budget_fallback = cx.dfa_overflow_is_budget;
+                nfa_cap_arrival = cx.dfa_overflow_nfa_cap;
             }
             job_cleanup(&cx);
             if (w->dd == FIT_DD_SET) dfa_disabled = true;
@@ -3204,8 +3211,18 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
                                        ? &pcrec_nfa_lower_product
                                        : &pcrec_nfa_lower_erase;
-            pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
-                            island ? &pcrec_nfa_lower_island : exact_lo);
+            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
+             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
+             * latched from the first overflow) it is not rebuilt first, since
+             * it could only cross again; the collapse below builds the
+             * count-collapsed one directly, and `prefilter_nfa_states` then
+             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
+             * whose collapse gate declines still builds the exact NFA. */
+            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
+                                       cx.collapse_reason == CR_SEL1;
+            if (!exact_unbuilt)
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
              * sits HERE, between the exact build and everything downstream,
@@ -3309,7 +3326,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    cx.collapse_reason };
             const PflwRow *pflw = pflw_walk(&pfls);
             const bool collapse = pflw->collapse;
-            cx.job->fit.prefilter_nfa_states = (unsigned)cx.job->nfa.n;
+            cx.job->fit.prefilter_nfa_over = exact_unbuilt;
+            cx.job->fit.prefilter_nfa_states = exact_unbuilt
+                ? (unsigned)cx.dfa_overflow_nfa_cap : (unsigned)cx.job->nfa.n;
             cx.job->fit.prefilter_sizecap_bytes = cx.size_cap_bytes;
             cx.job->fit.prefilter_sizecap_limit = cx.size_cap_limit;
             cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
@@ -3324,7 +3343,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                        "sel1", "sizecap" }[cx.job->fit.prefilter_lang_why]);
             if (collapse)
                 pcrec_build_nfa(&cx, root, &cx.job->nfa, false, true,
-                                &pcrec_nfa_lower_erase);
+                                &pcrec_nfa_lower_erase, false);
+            else if (exact_unbuilt)   /* the gate declined: the exact one it is */
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             cx.job->fit.prefilter_collapsed = collapse;
             if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
@@ -3337,7 +3359,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 pcrec_build_nfa(&cx, root, &cx.job->rnfa, true,
                                 island ? false : collapse,
                                 island ? &pcrec_nfa_lower_island
-                                : collapse ? &pcrec_nfa_lower_erase : exact_lo);
+                                : collapse ? &pcrec_nfa_lower_erase : exact_lo,
+                                false);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
                                     &cx.job->dfa, cx.job->nfa.start);
                 pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,

@@ -11715,7 +11715,9 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
              * prefilter that is there instead. The measured NFA is the EXACT
              * machine's, i.e. the scale of what the collapse avoided. */
             pcrec_sb_stampf(c, v->up, "VM_PREFILTER_LANG_WHY",
-                      "\"dfa overflow retry, exact nfa %u\"",
+                      job->fit.prefilter_nfa_over
+                      ? "\"dfa overflow retry, exact nfa over %u\""
+                      : "\"dfa overflow retry, exact nfa %u\"",
                       job->fit.prefilter_nfa_states);
             break;
         case PFLW_SIZECAP:

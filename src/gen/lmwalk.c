@@ -112,7 +112,8 @@ static void lm_prefix_nfa(LmSt *st)
     if (st->nfa_done) return;
     /* checkers.md §3.1: the landmark is optional and DECLINED through
      * `erased`, so its machines lower ERASE. */
-    pcrec_build_nfa(st->cx, st->p, nfa, false, false, &pcrec_nfa_lower_erase);
+    pcrec_build_nfa(st->cx, st->p, nfa, false, false, &pcrec_nfa_lower_erase,
+                    true);
     st->erased = nfa->erased;
     memset(st->alpha, 0, 32);
     for (int i = 0; i < nfa->n; i++)

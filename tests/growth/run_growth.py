@@ -227,6 +227,11 @@ class Cell:
         # not in the default tier or the cloud shards; `--tier occasional` runs them with the generous bounds.  EMPTY today:
         # the 107 compile-only cells measured <= 25 s CPU after K159, so they do not qualify (r89 R89-11, ruled 2026-11-23).
         self.occasional = cid in OCCASIONAL_COSTLY
+        # K179: under --engine=auto a crossing of PCREC_MAX_NFA_STATES declines to the VM
+        # (limits.md 3.3.3), so a STABILITY cell that tests THAT ceiling forces the DFA engine,
+        # where it still refuses (the do-or-die side); its limit twin stays on auto.
+        if kind == "stability" and limit_name == "PCREC_MAX_NFA_STATES" and engine == 0:
+            engine = 1                                  # PCREC_ENGINE_DFA
         self.stack, self.raise_, self.features, self.engine = stack, raise_, features, engine
         self.expect, self.limit = expect, limit_name
         # red: "ID:KIND" -> the known issue and the one failure kind it takes

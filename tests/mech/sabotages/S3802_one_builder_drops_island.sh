@@ -14,5 +14,5 @@ SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage
 SAB_REACH='"$PCREC" -e utf8 --ucp --features all -p rx -o "$REACH_TMP/o0.c" --pattern "\\bé\\b" >/dev/null 2>&1 && grep -c "RX_DFA_SCAN \"char-step\"" "$REACH_TMP/o0.c"'
 SAB_REACH_EXPECT="1"
 SAB_COUNT=1
-SAB_BEFORE='    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island };'
-SAB_AFTER='    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, false }; /* SABOTAGE S3802 */'
+SAB_BEFORE='    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island, optional };'
+SAB_AFTER='    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, false, optional }; /* SABOTAGE S3802 */'

@@ -2874,6 +2874,10 @@ typedef struct {
      * reads the whole record (checkers.md §3.3). Its `tails`/`body` point
      * into the attempt's AST. */
     NfaLower lower;
+    /* K179 the NFA's machine is OPTIONAL (a build input, `pcrec_build_nfa`'s
+     * last argument): its state-cap crossing is a plain refusal with no
+     * [SEL-1] record (`decline_kinds[]`, row `nfa-states`). */
+    bool optional;
     /* [CHECKERS] U2 the build's CHECKER LIST length: the number of checker
      * entries it made (checkers.md §3.1), the ONE definition. A checker's
      * SPAN pair is two `N_CHK` nodes for one entry, so the node count is not
@@ -3596,6 +3600,10 @@ typedef struct {
      * knee is gone — but PFLW_SEL1 reports it, because the scale of the machine
      * the collapse avoided is the fact a reader of that value wants. */
     unsigned    prefilter_nfa_states;
+    /* K179 the exact NFA was never built (an NFA-cap arrival's retry builds
+     * the collapsed one directly): `prefilter_nfa_states` is then the cap it
+     * crossed, a lower bound. */
+    bool        prefilter_nfa_over;
     unsigned char prefilter_lang_why;
 
     /* [OPT-4] the emitted size that triggered PFLW_SIZECAP, and the cap it
@@ -3783,7 +3791,7 @@ enum {
  * overflow is a selection outcome, never a diagnostic", and `build_anchored_
  * dfa` (src/core/compile.c) keeps that promise for the SUBSET-ELEMS budget
  * (an optional overflow declines and writes no `Ctx.dfa_overflowed`,
- * src/ir/dfa.c `dfa_decline`). It could not
+ * src/ir/dfa.c `decline_arrival`). It could not
  * keep it for the emitted-BYTES budget, because that cap is applied to the
  * whole artifact AFTER all three machines have been emitted — at which point
  * the only instrument that can act is the driver's retry loop, which is what
@@ -4745,8 +4753,9 @@ struct Ctx {
      * `src/opt/select_engine.c`'s `forces_dfa_overflow` is the only place
      * that reads these fields.
      *
-     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only on
-     * `dfa_decline`'s MANDATORY arm (src/ir/dfa.c), immediately before its
+     * `dfa_overflowed` and `dfa_overflow_why` are WRITTEN only by
+     * `decline_arrival`'s MANDATORY arm (src/ir/dfa.c; every cap incl. the NFA
+     * state cap, K179, is a row of `decline_kinds[]`), immediately before its
      * refusal's `longjmp` (an optional decline writes neither, r160 F-1) — plain fields on `Ctx` rather than arena text,
      * because the retry decision runs in `compile_driver` AFTER
      * `job_cleanup`'s `pcrec_arena_free` has already run on the failed attempt.
@@ -4862,6 +4871,12 @@ struct Ctx {
      * belongs on a successful fallback -- a hard-cap overflow's own
      * successful fallback prints nothing new, exactly as it does today. */
     bool                 dfa_overflow_is_budget;
+    /* K179 nonzero iff THIS overflow is the NFA state cap (`decline_kinds[]`'s
+     * `nfa-states` row, src/ir/dfa.c): the limit crossed. The exact NFA is the
+     * machine that just crossed it, so the retry's collapse rung builds the
+     * count-collapsed NFA directly (src/core/compile.c). Same discipline as
+     * `dfa_overflow_is_budget`; `compile_driver` latches and seeds it. */
+    long long            dfa_overflow_nfa_cap;
     /* [DD-14 wave B+C] THE CALL GRAPH, or NULL for a call-free pattern.
      * Built by `pcrec_callgraph_build` (src/opt/callgraph.c) AFTER every
      * rewriting pass and before emission — see that function's declaration for
@@ -8777,7 +8792,12 @@ extern const NfaLower pcrec_nfa_lower_erase;
 extern const NfaLower pcrec_nfa_lower_product;
 extern const NfaLower pcrec_nfa_lower_island;
 void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
-                     bool reverse, bool collapse, const NfaLower *lower);
+                     bool reverse, bool collapse, const NfaLower *lower,
+                     bool optional);
+/* K179 the NFA state cap's arrival, one row of src/ir/dfa.c `decline_kinds[]`
+ * (never returns); `optional` is the NFA's machine's. */
+void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
+    __attribute__((noreturn));
 /* The erase bit a build records for a node lowered by `row` under the
  * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
  * from the row's DFA-host column and the record's `look`. Every host today

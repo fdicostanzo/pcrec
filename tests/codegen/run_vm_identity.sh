@@ -356,8 +356,14 @@ fi
 # added Frank's K-admission cell `a.{1,50000}z` to tests/litscan/handoff.rxt,
 # which overflows the same cap (>32000 states) by construction and is a
 # count-collapsed hybrid by default.
-if [ "$dfafallback" -eq 3 ]; then
-    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 3:$dfafallbackpats"
+#
+# RE-PINNED 3 -> 5, 2026-12-06 (lane k179fix3), A COMPILER EVENT (the K179
+# fix, docs/dev/lanes/k179fix_report.md and k179fix2_report.md): two K179
+# witnesses now stamp a VM fallback naming the NFA-state cap instead of
+# failing: `(?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}` and
+# `a{0,65535}b`, both "dfa overflowed: >131072 NFA states at pattern offset 0".
+if [ "$dfafallback" -eq 5 ]; then
+    ok "[SEL-1] --no-captures DFA-cap-overflow fallback pinned at 5:$dfafallbackpats"
 elif [ "$dfafallback" -eq 0 ]; then
     bad "[SEL-1] the --no-captures DFA-cap-overflow fallback population went to 0 -- the witness pattern stopped reaching its cap (a limits.h budget moved, or the corpus lost the witness); re-derive, do not delete this arm"
 else
