@@ -19,6 +19,7 @@
 tests/axes/run_axes.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/axes/run_ksweep.sh	OWN-TIER	opt-in make test-axes / K-sweep, a multi-hour axis sweep outside make san's budget
 tests/bench/run_bench.sh	NOT-A-SUITE	performance benchmark; timings under a sanitizer are meaningless
+tests/checkers_d27/run_checkers_d27.sh	DEFER-PLAIN	gen.py compiles every matcher with plain gcc -O1 -w, no $GENCFLAGS (compiler axis only if wired)
 tests/claudemd_size/run_claudemd_size.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output
 tests/clskit/run_clskit_tests.sh	TODO-WIRE	takes $GENCFLAGS but is absent from the manifest
 tests/codegen/run_anchored_match.sh	DEFER-PLAIN	compiles with plain $CC, no $GENCFLAGS (compiler axis only if wired)

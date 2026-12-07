@@ -1316,8 +1316,12 @@ failed jobs ONCE (`scripts/cloudrun --rerun-infra`), and a second infra failure 
 A `TEST_SECTIONS` member (ruled in, not opt-in): the D27 blinded cells of `tests/checkers_d27/` (~140k cells, `gen.py`;
 orientation in that directory's CLAUDE.md). Runs under `PROCS` workers (default `tests/lib/procs_default.sh`), writes
 only under the temp root, bounded by `$TIMEOUT_BIN` (3600 s), SKIPS LOUDLY without `libpcre2-8.so.0`, fails naming
-the first 60 findings. Measured runtime: see docs/dev/lanes/u2fwire_report.md; its `tests/ci` shard weight is an
-ESTIMATE until a CI run records it.
+the first 60 findings. Measured runtime (r187, dev box, load 12-17): ~280 CPU-s; `-j 8` 36 s, `-j 4` 70 s wall; its
+`tests/ci` shard weight (90) is an ESTIMATE until a CI run records it. Exit codes of `gen.py`: 1 = cells not holding or a promise
+group below its cell-count floor (the committed `summary.txt`; re-pin deliberately with `gen.py --record` on a full, all-holding
+run), 2 = a harness error (a unit raised; the findings row names promise, pattern and flags). It SKIPS loudly when libpcre2 is not
+10.46 (`lib.ORACLE_VERSION`), the version the cells were verified against. `summary.txt` also records how many P9 size-band VM
+answer cells were a give-up (allowed per subject; no floor until the extract states one).
 
 ## The atomic landing gate ([M6.4.4], 2026-08-22) — OPT-IN, and its archived result
 

@@ -9,8 +9,6 @@ C = []
 def add(p, pat, fl=(), lev="dfa", dfl="vm", **kw):
     if p.startswith("P6") and dfl == "vm":
         dfl = "?"          # P6 cells gate answers; engines are gated by the P2/P3 rows
-    if pat in (r"(?<=^)a",):
-        lev = "vm"
     d = dict(p=p, pat=pat, fl=list(fl), lev=lev, dfl=dfl); d.update(kw); C.append(d)
 
 U = ["-e", "utf8"]
@@ -196,7 +194,6 @@ a(?=b\n)
 (?s)(?=a.b)a
 (?=a.b)a
 (?<=a[\n])c
-(?<=^)a
 (?<=ab)(?=)c
 (?=)(?<=a)b
 (?<=a(?:)b)c
@@ -223,6 +220,9 @@ for h in host:
             add("P4/P5-mixed", h, lev="vm", dfl="vm")
         else:
             add("P2/P3", h, dfl="?")
+# (?<=^)a is not hosted by the DFA (a zero-width ^ body): filed under P4, the same expectations as before
+# (lever vm, default not checked) it carried when add() special-cased it inside the P2/P3 rows (r187 F16)
+add("P4", r"(?<=^)a", lev="vm", dfl="?")
 # fix hosted ones where the expectation differs from the plain row: lookahead/behind of one char set
 # are covered by onech below; these 'host' rows with one-char bodies are dfa under the default too.
 for c in C:
@@ -437,10 +437,10 @@ for pat, subs in [
     (r"(?<=a{2,3})b", [("aab", 2), ("aab", 1), ("aab", 0), ("aaab", 3), ("aaab", 1), ("aaaab", 4), ("ab", 1)]),
     (r"a(?=bc)", [("abc", 0), ("abc", 1), ("abcabc", 1), ("abcabc", 3), ("ab", 0), ("abcab", 3)]),
     (r"(?=ab)", [("ab", 0), ("ab", 1), ("ab", 2), ("xabab", 2)]),
-    (r"(?<=^)a", [("a", 0), ("ba", 1)]),
     (r"(?<![ab])(?<!c)x", [("abx", 2), ("zx", 1), ("x", 0), ("cx", 1)]),
 ]:
     add("P6", pat, subs=subs, only_subs=True)
+add("P6", r"(?<=^)a", lev="vm", subs=[("a", 0), ("ba", 1)], only_subs=True)   # not hosted: vm under the lever (r187 F16)
 # lookbehind reach crossing from and subject start
 for n in (1, 2, 3, 5, 8):
     add("P6", "(?<=a{%d})b" % n, subs=[("a" * n + "b", k) for k in range(0, n + 2)] +
@@ -615,7 +615,7 @@ add("P11-ok", r"(?<=ab)c(?:(?aW)\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abc
 add("P11-ok", r"(?<=ab)c(?aW:\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11-ok", r"(?<=a)b\b", fl=UU, lev="ok", dfl="?", alpha=list("abcdxé _"))     # one-char body: not hosted
 add("P11-ok", r"(?=a)\ba", fl=UU, lev="ok", dfl="?", alpha=list("abcdxé _"))
-add("P11-ok", r"(?<=ab)c\b", fl=["-i"] + UU, lev="refuse", dfl="?", alpha=list("abcdxé _AB"))
+add("P11", r"(?<=ab)c\b", fl=["-i"] + UU, lev="refuse", dfl="?", alpha=list("abcdxé _AB"))
 add("P11", r"\b(?aW)(?<=ab)c", fl=UU, lev="?", dfl="?", alpha=list("abcdxé _"))
 add("P11", r"(?<=ab)(?aW)c\b", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11", r"\bx(?<=\bx)", fl=UU, lev="refuse", dfl="refuse", no_off=True)

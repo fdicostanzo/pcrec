@@ -1,12 +1,12 @@
 P1	7	0
 P10	10048	0
-P11	256	0
-P11-ok	25950	0
+P11	258	0
+P11-ok	25948	0
 P12	1098	0
-P2/P3	34438	0
+P2/P3	34258	0
 P2/P3-onech	5764	0
 P3-neighbour	2184	0
-P4	15328	0
+P4	15508	0
 P4/P5-mixed	1452	0
 P5	4346	0
 P6	562	0
@@ -21,3 +21,4 @@ R	46	0
 R-edge	642	0
 S1	2004	0
 TOTAL	140299	0
+# P9 size-band vm answer cells that were a give-up: 0 of 1020 (a give-up is allowed per subject; all of them is not a floor yet -- the extract states none)

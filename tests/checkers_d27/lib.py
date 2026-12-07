@@ -15,8 +15,24 @@ _L.pcre2_get_ovector_pointer_8.restype = ctypes.POINTER(ctypes.c_size_t)
 _L.pcre2_get_ovector_pointer_8.argtypes = [ctypes.c_void_p]
 _L.pcre2_code_free_8.argtypes = [ctypes.c_void_p]
 _L.pcre2_match_data_free_8.argtypes = [ctypes.c_void_p]
+_L.pcre2_config_8.restype = ctypes.c_int
 _L.pcre2_config_8.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
 PCRE2_UTF, PCRE2_UCP, PCRE2_CASELESS = 0x00080000, 0x00020000, 0x00000008
+PCRE2_CONFIG_VERSION = 11
+# The oracle the cells were cut and verified against; the wrapper SKIPs loudly on any other (R5-Q1: a stranger's
+# libpcre2 -- macOS ships 10.42 -- must not turn 140k cells red or, worse, silently re-bless them).
+ORACLE_VERSION = "10.46"
+
+def oracle_version():
+    """the loaded libpcre2's version string ('10.46 2025-...'), or '' if it will not say"""
+    buf = ctypes.create_string_buffer(64)
+    if _L.pcre2_config_8(PCRE2_CONFIG_VERSION, buf) < 0:
+        return ""
+    return buf.value.decode("ascii", "replace")
+
+def oracle_ok():
+    v = oracle_version()
+    return v == ORACLE_VERSION or v.startswith(ORACLE_VERSION + " ")
 
 class P2:
     """compiled libpcre2 pattern; .err is the error code or 0"""
@@ -69,8 +85,12 @@ class Compiled:
     pass
 
 def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
-    """compile pattern in `mode` ('lever'|'default'). returns Compiled with .rc, .err, .engine, .why, .scan, .binary"""
+    """compile pattern in `mode` ('lever'|'default'). returns Compiled with .rc, .err, .engine, .why, .scan, .binary
+    and .broken: None, or why the outcome is neither a clean artifact (rc 0) nor a clean refusal (rc 1): a crash or
+    odd exit code, a timeout, rc 0 without its artifact or RX_ENGINE, emitted C that gcc rejects. A broken compile
+    NEVER holds a cell, whatever the cell expects (r187 F1)."""
     c = Compiled()
+    c.broken = None
     cfile = os.path.join(work, key + ".c")
     cmd = ["nice", "-n", "19", os.path.join(build, "pcrec-harness"), "-p", "rx", "--features", "all"]
     if mode == "lever":
@@ -82,12 +102,17 @@ def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
     try:
         r = subprocess.run(cmd, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        c.rc = 124; c.err = "timeout"; c.engine = c.why = c.scan = None; c.binary = None; c.outfile = False
+        c.rc = 124; c.err = "timeout"; c.engine = c.why = c.scan = c.sel = c.prefilter = None; c.binary = None
+        c.outfile = False; c.broken = "compile timeout"
         return c
     c.rc = r.returncode
     c.err = r.stderr.decode("utf-8", "replace").strip()
     c.outfile = os.path.exists(cfile)
     c.engine = c.why = c.scan = c.sel = c.prefilter = None; c.binary = None
+    if c.rc not in (0, 1):
+        c.broken = "exit %d" % c.rc
+    elif c.rc == 0 and not c.outfile:
+        c.broken = "exit 0 but no artifact"
     if c.rc != 0 or not c.outfile:
         return c
     src = open(cfile, encoding="utf-8", errors="replace").read()
@@ -99,11 +124,19 @@ def compile_case(build, work, key, pat, flags, mode, engopt, timeout=180):
     d = os.path.join(work, key + "_d.c")
     open(d, "w").write(DRIVER.replace("@H@", key + ".h"))
     b = os.path.join(work, key + ".bin")
-    g = subprocess.run(["nice", "-n", "19", "gcc", "-O1", "-w", "-o", b, d, cfile, "-I", work],
-                       capture_output=True, timeout=timeout)
+    if c.engine is None:
+        c.broken = "exit 0 but no RX_ENGINE in the artifact"
+        return c
+    try:
+        g = subprocess.run(["nice", "-n", "19", "gcc", "-O1", "-w", "-o", b, d, cfile, "-I", work],
+                           capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        c.err += " | GCC TIMEOUT"
+        c.rc = 124; c.broken = "gcc timeout"
+        return c
     if g.returncode != 0:
         c.err += " | GCC FAIL: " + g.stderr.decode("utf-8", "replace")[:300]
-        c.rc = 99
+        c.rc = 99; c.broken = "emitted C fails gcc"
         return c
     c.binary = b
     return c
@@ -113,11 +146,16 @@ def run_subjects(c, items):
     lines = []
     for s, f in items:
         lines.append("%d %s\n" % (f, s.hex() if s else "-"))
-    r = subprocess.run([c.binary], input="".join(lines).encode(), capture_output=True, timeout=300)
+    try:
+        r = subprocess.run([c.binary], input="".join(lines).encode(), capture_output=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return ["crash(timeout)"] * len(items)
     out = r.stdout.decode().split("\n")
     if out and out[-1] == "":
         out.pop()
-    if len(out) != len(items):
+    # the driver's main() returns 0: any other status (an abort AFTER the last answer, a signal) is a crash
+    # whatever it printed (r187 F8)
+    if r.returncode != 0 or len(out) != len(items):
         return ["crash(rc=%d)" % r.returncode] * len(items)
     return out
 

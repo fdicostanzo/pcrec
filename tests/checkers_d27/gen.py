@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 # gen.py -- u2fd27 generator/runner.
-# Usage: python3 tests/checkers_d27/gen.py [BUILD_DIR] [--only PROMISE_PREFIX] [-j N] [--out DIR]
+# Usage: python3 tests/checkers_d27/gen.py [BUILD_DIR] [--only PROMISE_PREFIX] [-j N] [--out DIR] [--record]
 # Needs BUILD_DIR/pcrec-harness and BUILD_DIR/pcrec, gcc, python3, libpcre2-8.so.0 (10.46).
-# Writes cells.tsv, findings.tsv, summary.txt into --out DIR (or $U2F_OUT; default: next to this file,
-# the hand-run shape; `make test-checkers-d27` points it at the temp root). Exit 0 iff every cell holds.
-import os, sys, re, subprocess, shutil, tempfile, collections, random
+# Writes cells.tsv, findings.tsv, summary.txt into --out DIR (or $U2F_OUT; default: a directory under the
+# pcrec temp root, never the source tree; `make test-checkers-d27` names its own). Exit 0 iff every cell holds
+# and no promise group has fewer cells than the committed summary.txt records (the cell-count floor);
+# 1 = cells not holding or a group below its floor; 2 = a HARNESS error (a unit raised; named in findings.tsv).
+# --record: the one way to rewrite the COMMITTED findings.tsv / summary.txt (beside this file) = re-pin the floor.
+# It needs a full run (no --only) with every cell holding, and skips the floor check (it IS the re-pin).
+import os, sys, re, subprocess, shutil, tempfile, collections, random, threading, traceback
+sys.dont_write_bytecode = True      # a run writes only under the temp root (r187 F11)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -17,13 +22,30 @@ if "--only" in args:
     i = args.index("--only"); only = args[i + 1]; del args[i:i + 2]
 if "-j" in args:
     i = args.index("-j"); jobs = int(args[i + 1]); del args[i:i + 2]
-OUT = os.environ.get("U2F_OUT", HERE)
+# the temp root, by scripts/tmpdir.sh's rule (PCREC_TMPDIR, default /var/tmp/pcrec-<user>); never /tmp
+TMPROOT = os.environ.get("PCREC_TMPDIR") or "/var/tmp/pcrec-" + __import__("pwd").getpwuid(os.getuid()).pw_name
+record = "--record" in args
+if record:
+    args.remove("--record")
+OUT = os.environ.get("U2F_OUT") or os.path.join(TMPROOT, "checkers_d27-out")
 if "--out" in args:
     i = args.index("--out"); OUT = args[i + 1]; del args[i:i + 2]
+if record:
+    if only is not None:
+        sys.exit("gen.py: --record needs a full run (no --only): it re-pins the per-promise cell-count floor")
+    OUT = HERE
 os.makedirs(OUT, exist_ok=True)
 BUILD = os.path.abspath(args[0]) if args else os.path.abspath(os.path.join(HERE, "..", "..", "build"))
-SCR = os.environ.get("U2F_SCRATCH", "/var/tmp/pcrec-pcrec/scratch/u2fd27")
-WORK = tempfile.mkdtemp(prefix="run", dir=SCR) if os.path.isdir(SCR) else tempfile.mkdtemp()
+SCR = os.environ.get("U2F_SCRATCH") or os.path.join(TMPROOT, "scratch", "checkers_d27")
+os.makedirs(SCR, exist_ok=True)
+WORK = tempfile.mkdtemp(prefix="run", dir=SCR)
+if not lib.oracle_ok():
+    sys.stderr.write("gen.py: WARNING: libpcre2 is %r, the cells were verified against %s\n"
+                     % (lib.oracle_version(), lib.ORACLE_VERSION))
+HARNESS_ROWS = []          # rows for units that raised: the run is a HARNESS error (exit 2), named per unit
+ABORT = threading.Event()  # set after MAX_HARNESS_ERRORS: queued units return at once instead of timing out one by one
+MAX_HARNESS_ERRORS = 20
+GIVEUPS = collections.Counter()   # P9 size-band-vm give-ups, recorded into summary.txt (r187 F9)
 OFF_RE = re.compile(r"\(pattern offset (\d+)\)")
 
 
@@ -34,6 +56,23 @@ def esc(b):
 def row(p, pat, fl, subj, frm, mode, exp, obs, eng, holds, note=""):
     return [p, pat.replace("\n", "\\n"), " ".join(fl), subj, str(frm), mode, str(exp), str(obs), eng or "",
             "Y" if holds else "N", note]
+
+
+def guarded(promise, pat, flags, fn):
+    """run one unit; an exception becomes a failing HARNESS row naming promise/pattern/flags, not a bare traceback"""
+    if ABORT.is_set():
+        return []
+    try:
+        return fn()
+    except Exception as e:
+        tb = traceback.extract_tb(e.__traceback__)[-1]
+        r = row(promise, pat, flags, "<harness error>", "-", "-", "no exception",
+                "%s: %s (%s:%d)" % (type(e).__name__, str(e)[:120], os.path.basename(tb.filename), tb.lineno),
+                None, False, "HARNESS")
+        HARNESS_ROWS.append(r)
+        if len(HARNESS_ROWS) >= MAX_HARNESS_ERRORS:
+            ABORT.set()
+        return [r]
 
 
 def first_la(pat):
@@ -74,6 +113,12 @@ def run_case(idx, cs):
         obs_eng = "refuse" if refused else c.engine
         ok = True
         note = ""
+        if c.broken:
+            # neither a clean artifact nor a clean refusal: never holds, whatever the cell expects (r187 F1)
+            rows.append(row(p, pat, fl + ([cs["eng"]] if cs.get("eng") else []), "<engine>", "-", mode,
+                            want if want else "-", "broken: %s %s" % (c.broken, c.err.split("\n")[-1][:140]),
+                            c.engine, False, "broken compile: " + c.broken))
+            continue
         if want in ("dfa", "vm"):
             ok = (not refused) and c.engine == want
         elif want == "refuse":
@@ -136,7 +181,10 @@ def facts_of(pat, mode):
     H = os.path.join(BUILD, "pcrec-harness")
     cmd = ["nice", "-n", "19", H, "-p", "rx", "--features", "all"] + \
         (["--harness=product"] if mode == "lever" else []) + ["--emit-facts", "--pattern", pat]
-    r = subprocess.run(cmd, capture_output=True, timeout=60)
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return "timeout"
     val = None
     for ln in r.stdout.decode().split("\n"):
         f = ln.split("\t")
@@ -182,27 +230,64 @@ def p8_extra():
     return rows
 
 
+def p1_run(argv, outc):
+    """run one compiler; -> (rc, stderr text). The output files are deleted first so a failed run cannot leave a
+    stale artifact behind for the comparison to read (r187 F4)."""
+    for ext in (".c", ".h"):
+        try:
+            os.unlink(outc[:-2] + ext)
+        except FileNotFoundError:
+            pass
+    try:
+        r = subprocess.run(argv, capture_output=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+    return r.returncode, r.stderr.decode("utf-8", "replace")
+
+
 def p1_rows():
     rows = []
     B = BUILD
     o = os.path.join(WORK, "p1.c")
-    r = subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
-                        "--pattern", "a(?=bc)"], capture_output=True, timeout=120)
-    ok = r.returncode == 1 and not os.path.exists(o)
+    rc, err = p1_run([os.path.join(B, "pcrec"), "--features", "all", "--harness=product", "-p", "rx", "-o", o,
+                      "--pattern", "a(?=bc)"], o)
+    ok = rc == 1 and not os.path.exists(o)
     rows.append(row("P1", "a(?=bc)", ["--harness=product"], "<build/pcrec refuses lever>", "-", "pcrec",
-                    "exit 1, no output", "exit %d: %s" % (r.returncode, r.stderr.decode()[:80].strip()), None, ok))
-    for pat, flg in [("a(?=bc)", []), ("(?<=ab)c", []), ("x(?<=a|bc)y", ["-i"]), ("a(?=bc)", ["-e", "utf8"]),
-                     ("(a)(?=b)", []), ("(?<=ab)c|^d", [])]:
-        o1 = os.path.join(WORK, "p1h.c")
-        o2 = os.path.join(WORK, "p1p.c")
-        subprocess.run([os.path.join(B, "pcrec-harness"), "--features", "all", "-p", "rx", "-o", o1] + flg +
-                       ["--pattern", pat], capture_output=True, timeout=120)
-        subprocess.run([os.path.join(B, "pcrec"), "--features", "all", "-p", "rx", "-o", o2] + flg +
-                       ["--pattern", pat], capture_output=True, timeout=120)
-        a = open(o1).read().replace('#include "p1h.h"', "#include X")
-        b = open(o2).read().replace('#include "p1p.h"', "#include X")
-        rows.append(row("P1", pat, flg, "<default harness artifact == build/pcrec artifact>", "-", "default",
-                        "identical", "identical" if a == b else "DIFFERENT", None, a == b))
+                    "exit 1, no output", "exit %d: %s" % (rc, err[:80].strip()), None, ok))
+    for n, (pat, flg) in enumerate([("a(?=bc)", []), ("(?<=ab)c", []), ("x(?<=a|bc)y", ["-i"]),
+                                    ("a(?=bc)", ["-e", "utf8"]), ("(a)(?=b)", []), ("(?<=ab)c|^d", [])]):
+        # the two artifacts share one file name in two directories, so their text (and #include line) is
+        # directly comparable; both exit codes must be 0 and both .c and .h must exist and agree
+        dh = os.path.join(WORK, "p1h%d" % n)
+        dp = os.path.join(WORK, "p1p%d" % n)
+        os.makedirs(dh, exist_ok=True)
+        os.makedirs(dp, exist_ok=True)
+        oh, op = os.path.join(dh, "p1.c"), os.path.join(dp, "p1.c")
+        rch, errh = p1_run([os.path.join(B, "pcrec-harness"), "--features", "all", "-p", "rx", "-o", oh] + flg +
+                           ["--pattern", pat], oh)
+        rcp, errp = p1_run([os.path.join(B, "pcrec"), "--features", "all", "-p", "rx", "-o", op] + flg +
+                           ["--pattern", pat], op)
+        note = ""
+        same = False
+        if rch != 0 or rcp != 0:
+            obs = "NOT COMPARED: exit harness %d, pcrec %d" % (rch, rcp)
+            note = "a compile failed: " + (errh if rch else errp).strip().split("\n")[-1][:100]
+        else:
+            ra, rb = [], []
+            for ext in (".c", ".h"):
+                for d, acc in ((dh, ra), (dp, rb)):
+                    f = os.path.join(d, "p1" + ext)
+                    acc.append(open(f, encoding="utf-8", errors="replace").read().replace(d, "<D>")
+                               if os.path.exists(f) else None)
+            if None in ra or None in rb:
+                obs = "NOT COMPARED: artifact missing (.c/.h harness %s, pcrec %s)" % (
+                    ["y" if x is not None else "n" for x in ra], ["y" if x is not None else "n" for x in rb])
+            else:
+                same = ra == rb
+                obs = "identical" if same else "DIFFERENT (%s)" % "+".join(
+                    e for e, x, y in zip((".c", ".h"), ra, rb) if x != y)
+        rows.append(row("P1", pat, flg, "<default harness artifact == build/pcrec artifact (.c and .h)>", "-", "default",
+                        "identical", obs, None, same, note))
     return rows
 
 
@@ -280,6 +365,9 @@ def p9_rows():
             exp = [p2.match(b, f) for b, f in items]
             obs = lib.run_subjects(c, items)
             for (b, f), e, o in zip(items, exp, obs):
+                if giveup_ok:
+                    GIVEUPS["cells"] += 1
+                    GIVEUPS["giveups"] += o.startswith("g")
                 good = e == o or (giveup_ok and o.startswith("g") and not e.startswith("e"))
                 rows.append(row("P9", pat, ["--engine=" + tag], esc(b), f, "lever", e, o, c.engine, good,
                                 "N=%d%s" % (N, " (size-band vm: give-up allowed)" if giveup_ok and o.startswith("g") else "")))
@@ -299,42 +387,96 @@ def p9_rows():
     return rows
 
 
+def read_floor():
+    """{promise: cells} from the committed summary.txt (the pin); {} if there is none yet. Comment lines and the
+    TOTAL line are not groups."""
+    fl = {}
+    try:
+        for ln in open(os.path.join(HERE, "summary.txt")):
+            f = ln.rstrip("\n").split("\t")
+            if len(f) >= 2 and f[0] != "TOTAL" and not f[0].startswith("#"):
+                fl[f[0]] = int(f[1])
+    except FileNotFoundError:
+        pass
+    return fl
+
+
+def pool_map(units):
+    """units: list of (promise, pat, flags, fn). Runs them on the pool; on ANY abort (an exception that escapes
+    guarded(), KeyboardInterrupt) the queued units are cancelled at once rather than all run to completion."""
+    out = []
+    ex = ThreadPoolExecutor(jobs)
+    try:
+        futs = [ex.submit(guarded, pr, pt, fl, fn) for pr, pt, fl, fn in units]
+        for f in futs:
+            out += f.result()
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+    return out
+
+
 def main():
     selected = [(i, c) for i, c in enumerate(cases.C) if only is None or c["p"].startswith(only)]
-    allrows = []
-    with ThreadPoolExecutor(jobs) as ex:
-        futs = [ex.submit(run_case, i, c) for i, c in selected]
-        for f in futs:
-            allrows += f.result()
+    allrows = pool_map([(c["p"], c["pat"], c["fl"], (lambda i=i, c=c: run_case(i, c))) for i, c in selected])
     if only is None or only.startswith("P8"):
-        allrows += p8_extra()
+        allrows += guarded("P8", "<p8_extra>", [], p8_extra)
     if only is None or only.startswith("P1"):
-        allrows += p1_rows()
+        allrows += guarded("P1", "<p1_rows>", [], p1_rows)
     if only is None or only.startswith("P9"):
-        allrows += p9_rows()
+        allrows += guarded("P9", "<p9_rows>", [], p9_rows)
     hdr = ["promise", "pattern", "flags", "subject", "from", "mode", "expected", "observed", "engine", "holds", "note"]
-    with open(os.path.join(OUT, "cells.tsv"), "w") as f:
-        f.write("\t".join(hdr) + "\n")
-        for r in allrows:
-            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
     bad = [r for r in allrows if r[9] == "N"]
-    with open(os.path.join(OUT, "findings.tsv"), "w") as f:
-        f.write("\t".join(hdr) + "\n")
-        for r in bad:
-            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
     cnt = {}
     for r in allrows:
         k = r[0]
         cnt.setdefault(k, [0, 0])
         cnt[k][0] += 1
         cnt[k][1] += (r[9] == "N")
+    # the cell-count floor: a group with FEWER cells than the committed summary.txt pins is red, so a group
+    # (or part of one) that silently vanished -- cells dropped by a refusal, a skipped compile -- cannot pass.
+    # More cells than pinned is fine; re-pin deliberately with --record.
+    floorrows = []
+    if not record and not ABORT.is_set():
+        for k, n in sorted(read_floor().items()):
+            if only is not None and not k.startswith(only):
+                continue
+            got = cnt.get(k, [0, 0])[0]
+            if got < n:
+                floorrows.append(row(k, "<cell-count floor>", [], "-", "-", "-", ">= %d cells (summary.txt)" % n,
+                                     "%d cells" % got, None, False, "cells vanished; re-pin only after reading why"))
+    bad += floorrows
+    with open(os.path.join(OUT, "cells.tsv"), "w") as f:
+        f.write("\t".join(hdr) + "\n")
+        for r in allrows:
+            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
+    with open(os.path.join(OUT, "findings.tsv"), "w") as f:
+        f.write("\t".join(hdr) + "\n")
+        for r in bad:
+            f.write("\t".join(x.replace("\t", "\\t") for x in r) + "\n")
+    if record and bad:
+        sys.stderr.write("gen.py: --record refused to be believed: %d cells not holding; summary.txt written anyway "
+                         "for inspection, DO NOT commit it\n" % len(bad))
     with open(os.path.join(OUT, "summary.txt"), "w") as f:
         for k, (n, b) in sorted(cnt.items()):
             f.write("%s\t%d\t%d\n" % (k, n, b))
-        f.write("TOTAL\t%d\t%d\n" % (len(allrows), len(bad)))
-    print("cells %d, not holding %d" % (len(allrows), len(bad)))
-    shutil.rmtree(WORK, ignore_errors=True)
+        f.write("TOTAL\t%d\t%d\n" % (len(allrows), sum(b for _, b in cnt.values())))
+        if GIVEUPS["cells"]:
+            f.write("# P9 size-band vm answer cells that were a give-up: %d of %d (a give-up is allowed per subject; "
+                    "all of them is not a floor yet -- the extract states none)\n" % (GIVEUPS["giveups"], GIVEUPS["cells"]))
+    print("cells %d, not holding %d%s" % (len(allrows), len(bad),
+          ", harness errors %d%s" % (len(HARNESS_ROWS), " (ABORTED early)" if ABORT.is_set() else "")
+          if HARNESS_ROWS else ""))
+    if HARNESS_ROWS:
+        return 2
     return 0 if not bad else 1
 
 
-sys.exit(main())
+rc = 2
+try:
+    rc = main()
+except BaseException:
+    traceback.print_exc()
+    sys.stderr.write("gen.py: HARNESS ERROR outside any unit (exit 2)\n")
+finally:
+    shutil.rmtree(WORK, ignore_errors=True)
+sys.exit(rc)

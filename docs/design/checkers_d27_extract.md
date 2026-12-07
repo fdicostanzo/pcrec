@@ -235,7 +235,7 @@ unless the row says `dfa`. All RUN.
 | `(?<=é)x`, `-e utf8` | `éx` | dfa | `[2,3)` |
 | `(?<=é)x`, `-e utf8` | `ex` | dfa | nomatch |
 | `(?<=é)x`, `-e utf8` | `éx` (2) | dfa | `[2,3)` |
-| `(?<=é)x`, no `-e` (é is two bytes, not one unit) | `éx` | dfa | nomatch |
+| `(?<=é)x`, no `-e` (the pattern's é is two literal bytes, matched as two units; RUN: libpcre2 10.46 and build/pcrec agree) | `éx` | dfa | `[2,3)` |
 | `(?<=\x{e9}\|ab)x`, `-e utf8` | `éx` | dfa | `[2,3)` |
 | `(?<=.)x`, `-e utf8` | `éx` | dfa | `[2,3)` |
 | `(?<=..)x`, `-e utf8` | `éx` | dfa | nomatch |

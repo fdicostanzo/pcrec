@@ -99,5 +99,5 @@ test-alloc	17	61	ESTIMATE (no measurement; previous table weight)
 test-ci-shards	3	7	ci-measured measured_test.tsv n=4 measured
 cloudgate-strict	18	60	ESTIMATE (no measurement; previous table weight)
 cloudgate-lint	18	210	ESTIMATE (no measurement; previous table weight)
-test-checkers-d27	9	30	ESTIMATE (no measurement; lane u2fwire, 21 s wall at 16 workers on the dev box, x1.5)
+test-checkers-d27	9	90	ESTIMATE until CI records it (r187 F17: ~280 CPU-s measured; -j 8 36 s, -j 4 70 s wall on the dev box under load 12-17; a 4-vCPU runner ~70-90 s)
 test-spec	17	30	ESTIMATE (no measurement; local `make test-spec` ~27s, docs/testing.md)
