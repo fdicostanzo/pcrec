@@ -10660,16 +10660,23 @@ static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd, int fs)
  * a constant — which Λ.1 (no assertion at the start edge) implies: the seeds
  * `s1u[u]`/`s1g[u]` differ only through a left-context assertion in the start
  * closure. Lemma 1's base case rests on it, so a violation is a loud internal
- * error rather than a wrong landing (census: 0 of 2,225 Λ-OK compiles seeded). */
+ * error rather than a wrong landing (census: 0 of 2,225 Λ-OK compiles seeded).
+ * A PRIMED machine (more than one start-index row) is seeded too, and Λ does
+ * not exclude it: its checker context rides in every state, so the fresh-only
+ * states are a family the NEXT guard (`s0` alone) misses, and `[ab](?:c(?<=xac)|)`
+ * on `xa` lands on 0 for libpcre2's 1 (lane landproof). The row's `landing`
+ * decline (`decline_rows[]`) keeps it out; this read is its second guard. */
 static void start_landing_assert_unseeded(Ctx *cx, const Dfa *fd)
 {
-    bool seeded = dfa_needs_seed(fd) || fd->s1u[UPC_PLAIN] != fd->s0;
+    bool seeded = dfa_needs_seed(fd) || fd->s1u[UPC_PLAIN] != fd->s0 ||
+                  pcrec_dfa_seed_rows(fd) > 1;
     for (int u = 0; u < fd->natoms; u++)
         if (fd->s1g[u] != fd->s1u[u]) seeded = true;
     if (seeded)
         pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `landing` reached a "
-                       "SEEDED machine; the one-character fact (no assertion at the "
-                       "start edge) implies an unseeded one (start_landing.md section 2.6 L3)");
+                       "SEEDED or PRIMED machine; the one-character fact (no assertion at "
+                       "the start edge) implies an unseeded one, and the row's `landing` "
+                       "decline refuses a primed one (start_landing.md section 2.6 L3)");
 }
 
 /* THE PREDICATE. `CandSel.d` IS the forward machine and is read as such — this
