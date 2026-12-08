@@ -3,8 +3,9 @@
 Lane u3s2 (opus), 2026-12-08, branch `lane/u3s2` from main fedd02745.
 Charter: docs/design/checkers.md "U3: the default flip" (REVISION 11.1),
 Step 2, with the owner's rulings D206 (deny PUBLIC, spelled
-`-fno-long-lookaround-dfa`, row 2 only). Rulings file `u3s2_rulings.md`:
-empty at every read (last read before this report: no entries).
+`-fno-long-lookaround-dfa`, row 2 only). Rulings file `u3s2_rulings.md`: R-1
+(manager, 2026-12-08) applied; it confirmed this lane's reading of the
+re-aims.
 
 ## Summary
 
@@ -72,7 +73,11 @@ checkers.md carries D206's ruling block ("The owner's questions").
 - **"the ~60 suite rows (6.3's) that mean the VM path gain the deny"** is
   unclear at fedd02745. The matrix has no per-row flag mechanism. 6.3 makes
   that population step 4's survivor count. I asked main (one line) and
-  built my reading; see "Re-aims". No answer had arrived at handback.
+  built my reading; see "Re-aims". **R-1 confirmed it.** The design-text
+  correction to record: step 2's "the ~60 suite rows (6.3's) that mean the
+  VM path gain the deny" should read "the ~60 sabotage-suite witnesses are
+  step 4's survivor count (6.3's own binding)". Step 2 re-aims only the
+  three populations listed under "Re-aims".
 - **The lever-off row** ("without the lever the row never applies") became
   the deny row, by the step's own rule (lever vs default -> lever vs lever
   + deny). S3898, whose REACH_POP named `lever-off`, now names `lever-deny`.
@@ -148,7 +153,10 @@ Surfaces that print a stamp or flag (r194 process row):
   design's grep.
   - Each probe ran twice: on the clean tree, and on a fake tree whose
     `build/pcrec` and `build/pcrec-harness` add `--harness=product`. That
-    simulates 4a. The tool is `$PCREC_TMPDIR/scratch/u3s2/reachsim.sh`.
+    simulates 4a. Evidence (R-1) is in `docs/dev/lanes/u3s2_evidence/`:
+    the tool `reachsim.sh`, its 173-row output before the re-aim
+    (`reachsim_before.tsv`) and after it (`reachsim_after.tsv`), and the
+    sweep script and log tails (`sweeps.sh`, `sweep_{A,B,B2,C}.tail.txt`).
   - Before: 159 ok/ok, 13 ok/MISS (the movers), and 1 MISS/MISS (S901,
     declared UNREACHED, unchanged).
   - The 13 movers each gained `-fno-long-lookaround-dfa`: S342, S370,
@@ -184,7 +192,7 @@ Surfaces that print a stamp or flag (r194 process row):
     -fno-long-lookaround-dfa`.
   - S342's REACH (above).
 - **The ~60 sabotage-suite witnesses**: left to step 4's survivor count,
-  per 6.3. See the design note in the Summary; the question is with main.
+  per 6.3 (R-1).
 
 ## Runs
 
@@ -205,9 +213,9 @@ Surfaces that print a stamp or flag (r194 process row):
 
 STATE: delivered, validation partly OWED.
 
-- Last rulings entry applied: none (the file was empty at every read).
+- Last rulings entry applied: R-1.
 - Commits on lane/u3s2: 7a0a8f4b9, 22857c57c, and this report.
 - OWED: the four queued jobs above (keys `200-main-u3s2-test`,
   `200-main-u3s2-mech`, `200-main-u3s2-reach`, `200-main-u3s2-axes`).
   The deny's sabotage run is in `u3s2-mech`, rows S4423 and S4424.
-- Open question to main: the reading of "the ~60 suite rows".
+- No open question: R-1 answered the one asked.

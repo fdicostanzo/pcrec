@@ -1,0 +1,15 @@
+[emit_sweep] tree=/home/pcrec/projects/pcrec/worktrees/u3s2 out=/var/tmp/pcrec-pcrec/scratch/u3s2/sw_C cc=gcc jobs=8 comp_timeout=90 comp_jobs=6 streams=dumps extra=[] arms=None trace=False
+[emit_sweep] reference=ref:fedd02745 working=bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/pcrec.step corpus_dir=/home/pcrec/projects/pcrec/worktrees/u3s2
+[emit_sweep] corpus: 7964 pattern rows (+0 from patterns files), 479 composition files
+[emit_sweep] === REAL RUN: ref:fedd02745 vs bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/pcrec.step ===
+[emit_sweep] === real: stream 5 (registry dumps) ===
+
+===== REAL RUN: ref:fedd02745  vs  bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/pcrec.step =====
+-- stream: dumps --
+  population=7 both_ok(reach)=7 both_refuse=0 movers=0 asymmetric=0
+  DECLARED MOVES (--facts-declared-moves, judged both ways): patterns=1 rows=1
+
+population: argv=7964 composition_files=479 composition_producing=0 composition_artifacts=0
+elapsed: 8.1s
+emit_sweep: DONE rc=0
+rc=0
