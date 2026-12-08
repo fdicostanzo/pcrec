@@ -2972,7 +2972,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-08): not started; discussion only (owner's three tiers below). Manager facts were general knowledge, not checked against current releases.
   next: PARKED under [IFACE-UMBRELLA] (owner 2026-12-08); trigger: the owner's word on the interface work
   refs: [IFACE-UMBRELLA]; docs/design/plan_row_bodies/DB-HOSTS.md; docs/spec/match_api.md §3.1, §3.8, §5.3, §5.4
-  Long form (the four tiers: the call; a file mounted as a table; searching raw column storage; the data file format): docs/design/plan_row_bodies/DB-HOSTS.md
+  Long form (five tiers: the call; a file as a table; raw column storage; the data file format; the native-format prefilter with block-aligned SIMD storage): docs/design/plan_row_bodies/DB-HOSTS.md
 ## Deferred
 - [ARV-13-CARDS-PY] STATE:deferred — kit: LEAVE cards.py whole; split by card when the next card lands
   filed: 2026-11-24 kit arch review (R-49, note rev 4 accepted; suggestions filed, not built)
