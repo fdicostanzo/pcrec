@@ -7,8 +7,10 @@
 #
 # Per DECLINED pin, auto arm only: the declined compile's user-mode
 # instructions (`build/pcrec-harness --harness=product`) over today's default
-# (`build/pcrec`), one run, ONE binary pair, `perf stat -e instructions:u`,
-# `nice -n 19`. Instructions are not a timing, so any box reads them. Each
+# (the SAME binary without the lever, r197 F14: a harness-only cost would
+# otherwise count as decline cost), one run, `perf stat -e instructions:u`,
+# `nice -n 19`, each compile bounded by `$TIMEOUT_BIN` (outside perf, so its
+# own instructions are not counted). Instructions are not a timing, so any box reads them. Each
 # bound was FIXED before the data: 1.10 x the pin's R10-4 ratio at 16,384
 # (u3plan_evidence/score11_4a887001c.txt §3, the per-witness instr column);
 # a site-A pin with no probe takes the site-A class bound x1.66; a site-C pin
@@ -18,11 +20,12 @@
 # `-fprefilter` is byte identity (run_decline_pins.py).
 #
 # Usage: card_decline_cost.sh [-o OUT.tsv]    (exit 1 on any ratio over its bound)
-# Env: PCREC, PCREC_HARNESS.
+# Env: PCREC_HARNESS.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root
 SCRIPT_DIR="$(builtin cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(builtin cd "$SCRIPT_DIR/../.." && pwd)"
-PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
 HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
 out=/dev/stdout
 [ "${1:-}" = "-o" ] && out="$2"
@@ -64,12 +67,12 @@ C-nfacap	2.02	-	x(?=(?:y{1,50000}){3})
 C-goto	2.27	-	^(?s)(?=.{2}).{12000}
 C-nfacap-pre	2.20	-	(?:y{1,50000}){3}(?<=ab)c'
 
-tmp="$(mktemp -d "${TMPDIR:-/var/tmp}/card_decline.XXXXXX")"
+tmp="$(mktemp -d -p "$TMPDIR" card_decline.XXXXXX)"
 trap 'rm -rf "$tmp"' EXIT
 ins() { # BIN FLAGS PATTERN -> instructions:u of one compile
     local b=$1 f=$2 p=$3 fl=()
     [ "$f" != "-" ] && read -r -a fl <<< "$f"
-    nice -n 19 perf stat -x, -e instructions:u -o "$tmp/perf" -- "$b" -p rx --features all \
+    "$TIMEOUT_BIN" 900 nice -n 19 perf stat -x, -e instructions:u -o "$tmp/perf" -- "$b" -p rx --features all \
         "${fl[@]}" -o "$tmp/a.c" --pattern "$p" >/dev/null 2>&1
     awk -F, '/instructions/{print $1; exit}' "$tmp/perf"
 }
@@ -77,7 +80,7 @@ bad=0; n=0
 printf 'tag\tdefault_ins\tdeclined_ins\tratio\tbound\tverdict\n' > "$out"
 while IFS=$'\t' read -r tag bound flags pat; do
     case "$tag" in A-*|B-*|C-*) ;; *) continue ;; esac
-    d=$(ins "$PCREC" "$flags" "$pat")
+    d=$(ins "$HARN" "$flags" "$pat")
     t=$(ins "$HARN" "$( [ "$flags" = "-" ] && echo "--harness=product" || echo "--harness=product $flags")" "$pat")
     if ! [[ "$d" =~ ^[0-9]+$ && "$t" =~ ^[0-9]+$ ]]; then
         printf '%s\t%s\t%s\tNA\t%s\tUNMEASURED\n' "$tag" "$d" "$t" "$bound" >> "$out"; continue
