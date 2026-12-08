@@ -155,3 +155,24 @@ for x in sorted(d, key=lambda x: -abs(x["lb"] - x["lb9"]))[:12]:
     print("  %-12s rev9 %6d  rev10 %6d  %s" % (x["tag"], x["lb9"], x["lb"], x["pat"][:50]))
 mm = max((x for x in movers if x["src"].startswith("corpus")), key=lambda x: x["lb"])
 print("largest lb over corpus movers: %s %d (%s)" % (mm["tag"], mm["lb"], mm["pat"][:40]))
+
+print("\n== 6. THE OPTIONS TABLE'S SITE-B ROWS, on rev 9's population of 546 (rev 9's columns)")
+P9 = [x for x in rows if x["lb9"] is not None and x.get("Db")]
+def pct(v, q):
+    v = sorted(v); return v[min(len(v) - 1, int(len(v) * q))]
+def option(name, vfun, B):
+    mv_b, mv_i, pb, pi = [], [], [], []; dm = dw = 0; tl = td = 0
+    for x in P9:
+        v = vfun(x)
+        b, i = cost(x, B, v)
+        if v != "admit":
+            if x["src"].startswith(("corpus", "bench")): dm += 1
+            else: dw += 1
+        if x["src"].startswith(("corpus", "bench")) and x["Te"] == "dfa" or x["tag"] in ("m5070", "m5072"):
+            mv_b.append(b); mv_i.append(i)
+        pb.append(b); pi.append(i); tl += i * x["Di"]; td += x["Di"]
+    print("  %-22s declines %d / %d; movers bytes p99 %s max %s, instr p99 %s max %s; population max bytes %s instr %s; total instr x%.2f"
+          % (name, dm, dw, f(pct(mv_b, .99)), f(max(mv_b)), f(pct(mv_i, .99)), f(max(mv_i)), f(max(pb)), f(max(pi)), tl / td))
+for B in sorted(COST):
+    option("LB alone, B=%d" % B, lambda x: "A" if x["lb"] > B else ("C" if x["exit0"] != "done" else "admit"), B)
+    option("LB + P4 cells, B=%d" % B, lambda x: verdict(x, B), B)

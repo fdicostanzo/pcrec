@@ -154,3 +154,9 @@ rows where rev9.py's LB (max over bodies, sre characters) differs from rev 10's 
   m5889        rev9      4  rev10      8  (?:(?<=foo)bar)+
   m5899        rev9      4  rev10      8  (?<=foo)bar|(?<=foo)baz
 largest lb over corpus movers: m5141 301 ((?<!x{300})c+)
+
+== 6. THE OPTIONS TABLE'S SITE-B ROWS, on rev 9's population of 546 (rev 9's columns)
+  LB alone, B=8192       declines 2 / 10; movers bytes p99 x1.46 max x17.42, instr p99 x3.02 max x5.70; population max bytes x35.28 instr x220.01; total instr x2.60
+  LB + P4 cells, B=8192  declines 5 / 20; movers bytes p99 x1.17 max x5.19, instr p99 x2.93 max x5.70; population max bytes x5.54 instr x19.12; total instr x0.75
+  LB alone, B=16384      declines 2 / 10; movers bytes p99 x1.46 max x17.42, instr p99 x3.02 max x5.70; population max bytes x35.28 instr x220.01; total instr x2.60
+  LB + P4 cells, B=16384 declines 4 / 20; movers bytes p99 x1.18 max x5.19, instr p99 x2.93 max x5.70; population max bytes x5.54 instr x61.89; total instr x0.85
