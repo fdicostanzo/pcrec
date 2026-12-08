@@ -3604,6 +3604,30 @@ fi
 # clean) and is run twice: on the real tree, and on a synthetic tree that
 # plants each defect (the negative control -- a check that is never seen to
 # fail has not been shown to be able to).
+# [r198 WITNESS-3] `tt9_py_invoked ROOT REL`: is the run_*.py REL invoked by a
+# run_*.sh in the SAME directory? An invocation is a CODE line (not a leading
+# `#`, trailing comments cut; echo/printf/ok/bad message lines skipped) with an
+# interpreter word (`python`/`python3`) BEFORE the runner's file name, the name
+# bounded by a path separator, space or quote. A mention (a message, a comment,
+# a same-named file in another directory, a longer name that ends in it) is not
+# an invocation. A runner a wrapper in ANOTHER directory runs gets its own
+# reasoned exclusion row (tests/subst/d27/lib/run_diff.py's). The wrapper is
+# itself held by this audit, so a covered runner INHERITS its wrapper's row
+# (manifest or exclusion), it is not independently sanitizer-listed.
+tt9_py_invoked() {
+    local root="$1" rel="$2" w
+    for w in "$root/${rel%/*}"/run_*.sh; do
+        [ -f "$w" ] || continue
+        awk -v b="${rel##*/}" '
+            BEGIN { gsub(/\./, "\\.", b); re = "(^|[/ \"'"'"'=])" b "([ \"'"'"']|$)" }
+            { l = $0; sub(/^[[:space:]]+/, "", l); if (l ~ /^#/) next
+              sub(/[[:space:]]#.*/, "", l)
+              if (l ~ /^(echo|printf|ok|bad)[[:space:]]/) next
+              if (match(l, re) && substr(l, 1, RSTART) ~ /(^|[^A-Za-z0-9_.\/-])python3?[[:space:]]/) f = 1 }
+            END { exit !f }' "$w" && return 0
+    done
+    return 1
+}
 tt9_audit() {
     local root="$1" san="$1/tests/lib/san_scripts.txt" excl="$1/tests/lib/san_excluded.txt"
     local f rel path reason n=0
@@ -3612,14 +3636,19 @@ tt9_audit() {
     while IFS= read -r f; do
         rel="${f#$root/}"
         n=$((n + 1))
-        # [U3-CHECKDEBT] 6: a `run_*.py` runner is in the population too. One
-        # that a `tests/**/run_*.sh` wrapper names on a code line (by its file
-        # name; the wrapper is itself held by this audit) is reached through
-        # it; one NO wrapper names (Makefile-direct, on-demand) needs its own
-        # manifest or exclusion row like a `.sh`.
+        # [U3-CHECKDEBT] 6 / r198 WITNESS-3,4: a `run_*.py` runner is in the
+        # population too. One a `run_*.sh` wrapper in its OWN directory invokes
+        # on a code line (`tt9_py_invoked`) is reached through that wrapper and
+        # inherits the wrapper's row; one nothing there invokes needs a
+        # reasoned EXCLUSION row (not a manifest row: every manifest reader
+        # runs `bash "$s"`, Makefile ubsan/asan/san and run_san_group.sh, so a
+        # .py in san_scripts.txt would be run by bash; it is flagged).
         case "$f" in *.py)
-            if ! grep -qxF "$rel" "$san" && ! awk -F'\t' -v p="$rel" '$1 == p { f = 1 } END { exit !f }' "$excl" &&
-               find "$root/tests" -name 'run_*.sh' -print0 | xargs -0 grep -hF -- "${f##*/}" 2>/dev/null | grep -qvE '^[[:space:]]*#'; then
+            if grep -qxF "$rel" "$san"; then
+                echo "PY-IN-MANIFEST $rel (the manifest readers run bash on each row; a python runner takes an exclusion row)"
+                continue
+            fi
+            if ! awk -F'\t' -v p="$rel" '$1 == p { f = 1 } END { exit !f }' "$excl" && tt9_py_invoked "$root" "$rel"; then
                 continue
             fi ;;
         esac
@@ -3647,15 +3676,23 @@ tt9_fx="$WORKDIR/tt9fx"
 mkdir -p "$tt9_fx/tests/lib" "$tt9_fx/tests/a"
 : > "$tt9_fx/tests/a/run_listed.sh"; : > "$tt9_fx/tests/a/run_unlisted.sh"
 : > "$tt9_fx/tests/a/run_both.sh";   : > "$tt9_fx/tests/a/run_noreason.sh"
-# [U3-CHECKDEBT] 6: a python runner no wrapper names (flagged) and one the
-# listed wrapper names (clean)
+# [U3-CHECKDEBT] 6 / r198 WITNESS-3,4: a python runner no wrapper invokes
+# (flagged), one the listed same-dir wrapper invokes (clean), and the mention
+# shapes that are NOT an invocation, each flagged: an echo line, a trailing
+# comment, a wrapper in ANOTHER directory, a longer file name ending in the
+# runner's; plus a .py rowed in the manifest (flagged).
+mkdir -p "$tt9_fx/tests/b"
 : > "$tt9_fx/tests/a/run_pyloose.py";  : > "$tt9_fx/tests/a/run_pywrapped.py"
-printf 'python3 run_pywrapped.py\n' > "$tt9_fx/tests/a/run_listed.sh"
-printf 'tests/a/run_listed.sh\ntests/a/run_both.sh\n' > "$tt9_fx/tests/lib/san_scripts.txt"
+: > "$tt9_fx/tests/a/run_pyecho.py";   : > "$tt9_fx/tests/a/run_pytrail.py"
+: > "$tt9_fx/tests/a/run_pyother.py";  : > "$tt9_fx/tests/a/run_pyinman.py"
+: > "$tt9_fx/tests/a/run_pysub.py";    : > "$tt9_fx/tests/b/run_b.sh"
+printf 'python3 run_pywrapped.py\necho "python3 run_pyecho.py is opt-in, not run here"\ntrue  # python3 run_pytrail.py\npython3 xrun_pysub.py\n' > "$tt9_fx/tests/a/run_listed.sh"
+printf 'python3 ../a/run_pyother.py\n' > "$tt9_fx/tests/b/run_b.sh"
+printf 'tests/a/run_listed.sh\ntests/a/run_both.sh\ntests/b/run_b.sh\ntests/a/run_pyinman.py\n' > "$tt9_fx/tests/lib/san_scripts.txt"
 printf '# c\ntests/a/run_both.sh\tr\ntests/a/run_noreason.sh\t\ntests/a/run_gone.sh\tr\n' > "$tt9_fx/tests/lib/san_excluded.txt"
 tt9_fxout="$(tt9_audit "$tt9_fx")"
 tt9_fx_ok=1
-for tt9_want in 'UNLISTED tests/a/run_unlisted.sh' 'BOTH tests/a/run_both.sh' 'NO-REASON tests/a/run_noreason.sh' 'UNLISTED tests/a/run_noreason.sh' 'VACUOUS tests/a/run_gone.sh' 'UNLISTED tests/a/run_pyloose.py'; do
+for tt9_want in 'UNLISTED tests/a/run_unlisted.sh' 'BOTH tests/a/run_both.sh' 'NO-REASON tests/a/run_noreason.sh' 'UNLISTED tests/a/run_noreason.sh' 'VACUOUS tests/a/run_gone.sh' 'UNLISTED tests/a/run_pyloose.py' 'UNLISTED tests/a/run_pyecho.py' 'UNLISTED tests/a/run_pytrail.py' 'UNLISTED tests/a/run_pyother.py' 'UNLISTED tests/a/run_pysub.py' 'PY-IN-MANIFEST tests/a/run_pyinman.py'; do
     printf '%s\n' "$tt9_fxout" | grep -qF "$tt9_want" || { tt9_fx_ok=0; echo "tt9 control: did not flag '$tt9_want'" >&2; }
 done
 printf '%s\n' "$tt9_fxout" | grep -qF 'run_pywrapped.py' && { tt9_fx_ok=0; echo "tt9 control: flagged the wrapped python runner" >&2; }
@@ -3668,7 +3705,7 @@ elif [ -n "$tt9_bad" ]; then
     bad "[TT-9] run_*.sh script(s) are in NEITHER tests/lib/san_scripts.txt NOR tests/lib/san_excluded.txt (or an exclusion is vacuous/reasonless/also in the manifest) -- add each to the manifest, or record why not (a reason, not a silent gap):
 $tt9_bad"
 else
-    ok "[TT-9] every tests/**/run_*.sh script and every run_*.py no wrapper names ($tt9_pats found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all five defects -- \`make ubsan\`/\`asan\`/\`san\` cannot silently drop a script the way \`san\` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh"
+    ok "[TT-9] every tests/**/run_*.sh script and every run_*.py no wrapper names ($tt9_pats found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all eleven defects (an unlisted, a double-listed, a reasonless and a vacuous script; an unwrapped python runner and the four mention shapes that are not an invocation; a python runner in the manifest) and passed the wrapped one -- \`make ubsan\`/\`asan\`/\`san\` cannot silently drop a script the way \`san\` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh"
 fi
 
 # ===========================================================================
