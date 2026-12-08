@@ -4506,20 +4506,30 @@ static bool dfa_needs_gseed(const Dfa *d)
     return false;
 }
 
+/* Does a search start in a state the one-byte seed family `s1u[]` does not
+ * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
+ * whose start is its start-index column's ([CHECKERS] U2e, checkers.md
+ * §3.10's dead-start row; r164 R-6: the column's own accessor,
+ * `pcrec_dfa_seed_rows`)? `dfa_start_from_context` is it plus mechanism 4;
+ * `start_pinned_assert_routing` reads it alone, since P3 covers `s1u[]` and
+ * nothing past it (lane pinproof). */
+static bool dfa_start_beyond_seed(const Dfa *d)
+{
+    return d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
+}
+
 /* Does this machine's start depend on the left context at all: mechanism 4's
- * seeding, or a boundary start `s0` that is not the interior one (a `^` or
- * `\A` at the start, which the seeded form honours by starting in `s0` at
- * `search_from == 0` alone)? The search routes' machines never have the
- * second (ENG_UNANCH implies no start-of-subject node,
- * `start_pinned_assert_routing`); the find-all iterator's retry machine, run
- * at any position, does. The one derivation the seed form and the seed
+ * seeding, or a start beyond the seed (`dfa_start_beyond_seed`: a boundary
+ * `s0` that is not the interior one, which the seeded form honours by
+ * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
+ * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
+ * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
+ * reach them; the find-all iterator's retry machine, run at any position,
+ * may have either. The one derivation the seed form and the seed
  * table's dead-cell readers share. */
 static bool dfa_start_from_context(const Dfa *d)
 {
-    /* [CHECKERS] U2e a primed machine's start is its start-index column's
-     * (checkers.md §3.10's dead-start row; r164 R-6: the column's own
-     * accessor, `pcrec_dfa_seed_rows`) */
-    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
+    return dfa_needs_seed(d) || dfa_start_beyond_seed(d);
 }
 
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
@@ -10626,23 +10636,21 @@ static bool finish_prio_const(const CandSel *s)
  * Sabotage row S219 ships declared `UNREACHED` beside it and exists so that
  * the `[MECH-REACH]` reverse check reads NOW REACHED the day somebody builds
  * the machine this assertion is waiting for. */
-static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd, int fs)
+/* [CHECKERS] U3 (r188 F7, lane pinproof): P3 reads the one-byte family
+ * `s1u[]`; a PRIMED machine's search at `search_from > 0` enters a
+ * start-index-column cell P3 never reads, and one whose checker context fails
+ * a lookbehind on the empty path does not accept (`(?<!ab)c*` on `aba` from 2:
+ * pinned 2,3, libpcre2 3,3). The row's `pinned` decline (`decline_rows[]`)
+ * keeps it out; this read, the seed-fact primitive, is its second guard. */
+static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
-    if (fd->s1u[UPC_PLAIN] != fs)
-        pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search's P0 routing "
-                        "premise is broken -- ENG_UNANCH's s0 (%d) and "
-                        "s1u[UPC_PLAIN] (%d) are different states, so the "
-                        "elision's proof is about a state the search at "
-                        "startpos == 0 may not occupy (docs/design/"
-                        "opt5_step2_twopass.md P0)", fs, fd->s1u[UPC_PLAIN]);
-    for (int u = 0; u < fd->natoms; u++)
-        if (fd->s1g[u] != fd->s1u[u])
-            pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search reached a "
-                            "machine with a \\G start family (s1g[%d] = %d, "
-                            "s1u[%d] = %d); ENG_UNANCH implies no N_GSTART, so "
-                            "this artifact's routing has moved under the "
-                            "elision's P0 premise", u, fd->s1g[u], u,
-                            fd->s1u[u]);
+    if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))
+        pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned`'s P0 routing premise "
+                        "fails (docs/design/opt5_step2_twopass.md P0), a start P0/P3 do not read "
+                        "(s0 %d, s1u[PLAIN] %d, start-index rows %d, \\G %d); the row's "
+                        "decline refuses a PRIMED machine, and this read is off too",
+                        fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
+                        (int)dfa_needs_gseed(fd));
     if (dfa_needs_seed(fd))
         for (int u = 0; u < fd->natoms; u++) {
             if (fd->s1u[u] < 0)
@@ -15020,7 +15028,7 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_ctx_fail(cx, 0, "internal error: RECOVER row '%s' and the path's "
                        "reverse-machine membership disagree", rr->tok);
     if (rmem)                    dfa_form_derive(cx, &job->rdfa, &us, &dfa_dir_reverse, &rev);
-    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa, job->dfa.s0);
+    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa);
     if (act == CRA_LANDING)      start_landing_assert_unseeded(cx, &job->dfa);
 
     /* LAYER 2, at file scope and above the body: the accessor blocks — one
