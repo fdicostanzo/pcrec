@@ -1,0 +1,35 @@
+# CRITIC general: pinproof (r189)
+
+## Findings
+
+### GENERAL-1 (maintenance, house rule; CONFIRMED by reading) detached doc comment
+src/gen/emit_dfa.c:4509-4520 at SUBJECT. The forward declaration `static bool dfa_start_beyond_seed(const Dfa *d);` was inserted BETWEEN `dfa_start_from_context`'s doc comment ("Does this machine's start depend on the left context at all ...") and the function, so the comment now attaches to the declaration of the OTHER function. The declaration is also unnecessary: defining `dfa_start_beyond_seed` first (its comment above it) removes it. Effort: trivial. Blast: none (comment only; emitted text unchanged).
+
+### GENERAL-2 (doc; CONFIRMED) `dfa_start_from_context`'s doc is now incomplete
+Its comment still says "mechanism 4's seeding, or a boundary start `s0` that is not the interior one" and "The search routes' machines never have the second". The PRIMED clause (the third term, formerly in the body with its [CHECKERS] U2e / r164 R-6 comment) moved to the new function and the old comment never mentions it, though primed machines DO reach search routes (that is the lane's whole point). Fix: say "plus primed, via dfa_start_beyond_seed". Also the assert's message ends "its decline refuses a PRIMED machine" even when it fires on the s0 != s1u[PLAIN] or \G terms (no primed machine involved); and the old message's rationale (ENG_UNANCH implies no N_GSTART / opt5_step2_twopass.md P0) was dropped from the code where the P0 prose block still says "ASSERTED below". Effort: trivial.
+
+### GENERAL-3 (design, sub-part (a); judgment) split is justified and clean; one residual
+Justified: P3 (start_pinned_applies, ~10709) admits `dfa_needs_seed` machines (mechanism 4, reads s1u[] per u), so the landing assert's `dfa_start_from_context` (= needs_seed || beyond) would fire on every legitimately taken pinned machine; `beyond_seed` is exactly the part P3 does not cover. Names describe behaviour adequately (D174: "beyond_seed" is a mild internal-vocabulary name, acceptable in a static emitter-internal). F7's "same primitive" is met in the family sense: both asserts read one definition (`beyond_seed` is literally a factor of `from_context`); no hand copy remains in either assert (r188 F1 satisfied for the two RECOVER asserts). Residual: `dfa_start_from_context` and `dfa_start_beyond_seed` plus `dfa_needs_seed`/`dfa_needs_gseed` are file-static in emit_dfa.c, so the same facts have hand copies elsewhere (GENERAL-4).
+
+### GENERAL-4 (maintenance; CONFIRMED by grep at SUBJECT, src/) remaining hand copies of seed primitives
+Counts (grep over src/, SUBJECT tree):
+- `seed_rows(..) > 1` / `rows > 1` used as "primed": 4 live reads (emit_dfa.c:4532 the new primitive, :5034 `fseed = dfa_needs_seed(fd) || rows > 1`, :7058 `if (pcrec_dfa_seed_rows(d) > 1) prime_pool_names`, :7067 `seed_primed_applies`), while `pcrec_dfa_primed(d)` (ir/dfa.c:4129, internal.h:8903) already IS the predicate and `pcrec_dfa_seed_rows` is itself defined as `primed ? nprime : 1`. ir/dfa.c:4014's "the ONE spelling" claim is therefore false 4 ways over. :5034 is a hand copy of `dfa_start_from_context` minus the s0 term (a start_acc proof reading "seeded").
+- `s0 vs s1u[UPC_PLAIN]`: emit_dfa.c:4532 (the primitive), :16930 (emission branch, a third spelling of the same split), known.c:304 (`d->s1u[UPC_PLAIN] != d->s0`).
+- `s1u[u] != s1u[UPC_PLAIN]` loop (= dfa_needs_seed): emit_dfa.c:4488 (primitive) and known.c:302 (hand copy, comment at known.c:284 admits "restated over s1u[]"; it cannot call the static).
+- `s1g[u] != s1u[u]` (= dfa_needs_gseed): 1 site, the primitive (4505); the hand loop in the pinned assert is gone (good).
+General form: the three seed facts (needs_seed, needs_gseed, start-beyond-seed, plus primed) are Dfa machine facts and belong beside `pcrec_dfa_primed`/`pcrec_dfa_seed_rows` in ir/dfa.c as `pcrec_dfa_*` accessors, so known.c and emit_dfa.c read one definition. Unlocks: (1) known.c:302-304 collapses to the accessor and the `cover-entry` decline in known.c can read `pcrec_dfa_primed`; (2) a future start-index-column-aware P3 (checkers.md PINNED row's "general form, proposed not built") reads one fact set; (3) an exhaustive census "every site reading the start" (start_readers_check.py) can key on accessor names. Triggers: the next site outside emit_dfa.c that needs a seed fact (known.c is the existing one: trigger already met for the primed/seed copies, size small), or the day P3-over-the-column is built. :5034 / :7058 / :7067 -> `pcrec_dfa_primed` is a pure simplification (D-simplification-is-a-benefit); not a lane obligation for pinproof, but the lane's own claim "one primitive" in comments (dfa_start_beyond_seed doc, assert doc) does not note these copies.
+
+### GENERAL-5 (doc; CONFIRMED) committed figures not mutually consistent
+- docs/design/checkers.md:795 (and S4413 header lines 7-9): hunt = 272 generated patterns, 135 wrong (255,368 cells), 77 answer-free movers. docs/dev/history/claude_md/docs__dev__lanes.md:4700: "135 of 228 pinned-taking patterns wrong". 228 appears nowhere else committed and is not defined (272 vs 228 populations; 135+77 = 212, not 228 or 272, so 16 patterns (228-212) or 60 (272-212) are unaccounted in either reading). Pick one denominator and define the others (e.g. 272 generated, 228 took pinned, 135 wrong, 77 movers answer-free, 16 other) or drop 228 from the index line.
+- checkers.md:795 says the hunt was run "with the decline deleted" but S4413's header says the hunt was "the decline-only plant" (S4255's edit), which after this lane compiles-fails via the assert (only without the assert read can it run); the two sentences describe the same hunt differently ("decline deleted" vs decline-only plant) without saying the assert was also off.
+- checkers.md:1056 ("AS BUILT (i)") still says of the DECLINE plants "each row's header carries its actual red cell" and lists `window-reseed` as the one red-as-compile-failure row; S4255 and S4302 are now compile failures too (S4302 is mentioned in run_product_emit.sh:218-221 but not here). S4255's own header keeps the old line "ACTUAL red cell ... got 2,3 ... DELTA ... pinned" immediately before the new line saying it is now a compile failure: the first line is now false for the plant (it applies to the pre-pinproof tree).
+- run_product_emit.sh comments, plan.md NOTE and the lanes line agree with each other on "decline kept, assert reads primed fact, S4255 compile failure, S4413 answer". S223's re-anchor note true. cloud_mech_shards.tsv: S4413 shard 7 / S4255 shard 47 both 95.7 ESTIMATE rows, consistent with the mean convention.
+
+
+## PROBED-AND-HELD
+- Both RECOVER asserts (landing: from_context||gseed; pinned: beyond_seed||gseed) now read primitives with no hand-copied P0/\G term in either; grep of src/ at SUBJECT for s1g-vs-s1u compares finds 1 live site.
+- dfa_start_from_context's behaviour unchanged by the refactor (same three terms, same order); only emit_dfa.c:4541/4602/6855 callers, all unchanged. No compiles run (read-only review, 0 of 400 used).
+
+## End
+
+CRITIC COMPLETE
