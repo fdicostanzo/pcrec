@@ -440,15 +440,16 @@ static const CountCase counts[] = {
      * its cells (S3912 charges the cells). Until U3 step 1 the witness was
      * `xy(?:(?<=xy)){1000}z` (1,015,023; S3912 13,023): its K^2 was ONE
      * node's 1000 copies each built as its own checker, which R1 (one
-     * checker per node) removed (2,073). RE-WITNESSED (lane u3s1, ruling
-     * R-3) with K = 100 DISTINCT optional lookbehinds `(?:(?<=xy|qN))?`
-     * (distinct bodies, so no copy sharing; optional, so the chain is
-     * epsilon and no lookbehind folds against its left context). Measured
-     * K = 50/100/200: work 14,953 / 40,290 / 85,702 while the cells level
-     * off (S3912's plant: 6,008 / 9,538 / 10,086); written-out identical
-     * or `(?<=x|yN)` chains charge only linearly and stay near their
-     * cells. Window ~+-7% */
-    { 
+     * checker per node) removed (2,073: R1's effect row below).
+     * RE-WITNESSED (lane u3s1, rulings R-3/R-5) with K = 64 DISTINCT
+     * optional lookbehinds `(?:(?<=xy|qN))?` (distinct bodies, so no copy
+     * sharing; optional, so the chain is epsilon and none folds against its
+     * left context); K = 64 is SAVE_MAX, the most an all-checker case
+     * holds. Measured K = 16/32/48/64: work 2,152 / 6,900 / 13,918 / 23,274
+     * (x3.2-x3.4 per doubling) while S3912's plant charges 1,214 / 3,202 /
+     * 5,668 / 8,680; written-out identical or `(?<=x|yN)` chains charge
+     * only linearly near their cells. Window ~+-7% */
+    {
       "xy"
       "(?:(?<=xy|q0))?(?:(?<=xy|q1))?(?:(?<=xy|q2))?(?:(?<=xy|q3))?(?:(?<=xy|q4))?(?:(?<=xy|q5))?"
       "(?:(?<=xy|q6))?(?:(?<=xy|q7))?(?:(?<=xy|q8))?(?:(?<=xy|q9))?(?:(?<=xy|q10))?(?:(?<=xy|q11))?"
@@ -460,15 +461,9 @@ static const CountCase counts[] = {
       "(?:(?<=xy|q42))?(?:(?<=xy|q43))?(?:(?<=xy|q44))?(?:(?<=xy|q45))?(?:(?<=xy|q46))?(?:(?<=xy|q47))?"
       "(?:(?<=xy|q48))?(?:(?<=xy|q49))?(?:(?<=xy|q50))?(?:(?<=xy|q51))?(?:(?<=xy|q52))?(?:(?<=xy|q53))?"
       "(?:(?<=xy|q54))?(?:(?<=xy|q55))?(?:(?<=xy|q56))?(?:(?<=xy|q57))?(?:(?<=xy|q58))?(?:(?<=xy|q59))?"
-      "(?:(?<=xy|q60))?(?:(?<=xy|q61))?(?:(?<=xy|q62))?(?:(?<=xy|q63))?(?:(?<=xy|q64))?(?:(?<=xy|q65))?"
-      "(?:(?<=xy|q66))?(?:(?<=xy|q67))?(?:(?<=xy|q68))?(?:(?<=xy|q69))?(?:(?<=xy|q70))?(?:(?<=xy|q71))?"
-      "(?:(?<=xy|q72))?(?:(?<=xy|q73))?(?:(?<=xy|q74))?(?:(?<=xy|q75))?(?:(?<=xy|q76))?(?:(?<=xy|q77))?"
-      "(?:(?<=xy|q78))?(?:(?<=xy|q79))?(?:(?<=xy|q80))?(?:(?<=xy|q81))?(?:(?<=xy|q82))?(?:(?<=xy|q83))?"
-      "(?:(?<=xy|q84))?(?:(?<=xy|q85))?(?:(?<=xy|q86))?(?:(?<=xy|q87))?(?:(?<=xy|q88))?(?:(?<=xy|q89))?"
-      "(?:(?<=xy|q90))?(?:(?<=xy|q91))?(?:(?<=xy|q92))?(?:(?<=xy|q93))?(?:(?<=xy|q94))?(?:(?<=xy|q95))?"
-      "(?:(?<=xy|q96))?(?:(?<=xy|q97))?(?:(?<=xy|q98))?(?:(?<=xy|q99))?"
+      "(?:(?<=xy|q60))?(?:(?<=xy|q61))?(?:(?<=xy|q62))?(?:(?<=xy|q63))?"
       "z",
-      NULL, 37400, 43200, false, 0, 0, 0 },
+      NULL, 21650, 24900, false, 0, 0, 0 },
     /* U3 step 1 R1's EFFECT pin (lane u3s1, ruling R-5): ONE lookbehind node
      * in a counted repeat is ONE checker entry (`nfa_chk`'s node-keyed
      * lookup), so the walk table is charged for one walk, not for the 1000
