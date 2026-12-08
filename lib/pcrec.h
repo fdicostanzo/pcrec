@@ -1767,7 +1767,7 @@ typedef struct {
      * into today's artifact, or into a refusal under `--engine=dfa`, which
      * is a refusal no caller should be able to manufacture for someone
      * else. Appended (lib/CLAUDE.md: no offset
-     * moves). docs/spec/limits.md §3.3.5. */
+     * moves). docs/spec/limits.md §3.3.4a. */
     uint64_t    max_lookaround_dfa_cells;
 } pcrec_options;
 
