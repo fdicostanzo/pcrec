@@ -147,3 +147,4 @@ tests/memfn/run_d27_frame.sh	NO-C-RUN	no compiler invocation of its own: a thin 
 tests/doc_lint/run_doc_index.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output
 tests/families/run_quoting_diff.sh	OWN-TIER	opt-in [FEAT-FAMILIES] pre-move differential run as a box-queue job, outside make test and make san
 tests/families/run_named_diff.sh	OWN-TIER	opt-in [FEAT-FAMILIES] pre-move differential run as a box-queue job, outside make test and make san
+tests/lookaround/run_product_record.sh	DEFER-PLAIN	builds a PCREC_CAND_TRACE compiler with plain $CC, no $GENCFLAGS, and compiles patterns only (no generated C is run; compiler axis only if wired)
