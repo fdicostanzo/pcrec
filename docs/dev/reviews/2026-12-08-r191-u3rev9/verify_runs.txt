@@ -1,0 +1,111 @@
+## V1a DEFINE
+D rc=0 bytes=23286 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 10"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=15787 ins=- cells_sum=47 cells_max=24  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+  T DFABUILD	site=checker-forward	interned=5	charged=13	minimized=5	built
+  T DFABUILD	site=priming-forward	interned=5	charged=13	minimized=5	built
+  T DFABUILD	site=search	interned=6	charged=69	minimized=6	built
+  T DFABUILD	site=checker-reverse	interned=5	charged=4	minimized=5	built
+  T DFABUILD	site=reverse	interned=11	charged=2136	minimized=11	resolve=5	minimized_resolve=5	built
+  T DFABUILD	site=match-here	interned=2	charged=17	minimized=2	built
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v1a
+## V1b row1 x5000
+D rc=0 bytes=27526 ins=- cells_sum=9 cells_max=9  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=16498 ins=- cells_sum=65 cells_max=35  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+  T DFABUILD	site=priming-forward	interned=5	charged=11	minimized=5	built
+  T DFABUILD	site=search	interned=7	charged=93	minimized=7	built
+  T DFABUILD	site=reverse	interned=12	charged=2154	minimized=12	resolve=5	minimized_resolve=5	built
+  T DFABUILD	site=match-here	interned=3	charged=30	minimized=3	built
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v1b
+2
+## V2 copies
+    200 site=checker-forward
+    200 site=checker-reverse
+      1 site=match-here
+      1 site=priming-forward
+      1 site=reverse
+      1 site=search
+## V4 k4
+D rc=0 bytes=41661 ins=- cells_sum=6 cells_max=6  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "reverse-pass";
+L rc=0 bytes=69875 ins=- cells_sum=4599 cells_max=4065  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "reverse-pass";
+CMP D!=L differ
+  T DFABUILD	site=checker-forward	interned=4	charged=13	minimized=4	built
+  T DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built
+  T DFABUILD	site=checker-forward	interned=5	charged=4	minimized=5	built
+  T DFABUILD	site=checker-forward	interned=4	charged=3	minimized=4	built
+  T DFABUILD	site=priming-forward	interned=8	charged=30	minimized=8	built
+  T DFABUILD	site=search	interned=1775	charged=75377	minimized=813	built
+  T DFABUILD	site=checker-reverse	interned=4	charged=13	minimized=4	built
+  T DFABUILD	site=checker-reverse	interned=5	charged=19	minimized=5	built
+  T DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built
+  T DFABUILD	site=checker-reverse	interned=4	charged=3	minimized=4	built
+  T DFABUILD	site=priming-reverse	interned=14	charged=32	minimized=14	built
+  T DFABUILD	site=reverse	interned=31	charged=2551	minimized=31	resolve=9	minimized_resolve=9	built
+  T DFABUILD	site=match-here	interned=61	charged=3183	minimized=61	built
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v4
+## V4b m5904
+D rc=0 bytes=22137 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=44847 ins=- cells_sum=2889 cells_max=1444  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+  T DFABUILD	site=checker-forward	interned=37	charged=109	minimized=37	built
+  T DFABUILD	site=priming-forward	interned=37	charged=43	minimized=37	built
+  T DFABUILD	site=search	interned=38	charged=1713	minimized=38	built
+  T DFABUILD	site=checker-reverse	interned=37	charged=36	minimized=37	built
+  T DFABUILD	site=reverse	interned=75	charged=5230	minimized=75	resolve=37	minimized_resolve=37	built
+  T DFABUILD	site=match-here	interned=2	charged=117	minimized=2	built
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v4b
+rx_anchored_byte_class[256]
+rx_anchored_next_state[76]
+rx_forward_byte_class[256]
+rx_forward_next_state[1444]
+rx_prime_fwd_next[1369]
+## V6 adot13
+D rc=0 bytes=23486 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=20998 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "size-cap-retry"; RX_ENGINE_WHY "dfa over the emitted-size cap: 1188560 bytes (limit 1000000) at pattern offset 0";
+  L stderr: pcrec: note: the emitted-size cap forced a smaller artifact: dropped the optional anchored match-here machine -- loses the [OPT-2] fast path -- <prefix>_match falls back to search-and-filter, which the anchored machine exists specifically to avoid (docs/design/anchored_match_unwrapped.md). Raise --m
+CMP D!=L differ
+  T DFABUILD	site=checker-forward	interned=16384	charged=139264	minimized=16384	built
+  T DFABUILD	site=priming-forward	interned=16384	charged=16390	minimized=16384	built
+  T DFABUILD	site=search	interned=16385	charged=221194	minimized=16385	built
+  T DFABUILD	site=checker-reverse	interned=15	charged=14	minimized=15	built
+  T DFABUILD	site=reverse	interned=31	charged=2306	minimized=31	resolve=15	minimized_resolve=15	built
+  T DFABUILD	site=match-here	interned=2	charged=16396	minimized=2	built
+  T DFABUILD	site=checker-forward	interned=16384	charged=139264	minimized=16384	built
+  T DFABUILD	site=priming-forward	interned=16384	charged=16390	minimized=16384	built
+  T DFABUILD	site=search	interned=16385	charged=221194	minimized=16385	built
+  T DFABUILD	site=checker-reverse	interned=15	charged=14	minimized=15	built
+  T DFABUILD	site=reverse	interned=31	charged=2306	minimized=31	resolve=15	minimized_resolve=15	built
+  T DFABUILD	site=checker-forward	interned=16384	charged=139264	minimized=16384	built
+  T DFABUILD	site=priming-forward	interned=16384	charged=16390	minimized=16384	built
+  T DFABUILD	site=search	interned=16385	charged=221194	minimized=16385	built
+  T DFABUILD	site=checker-reverse	interned=15	charged=14	minimized=15	built
+  T DFABUILD	site=reverse	interned=31	charged=2306	minimized=31	resolve=15	minimized_resolve=15	built
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v6
+## V6b nfa cap
+D rc=0 bytes=24839 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?=...) at pattern offset 1"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=22454 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "overflowed-dfa"; RX_ENGINE_WHY "dfa overflowed: >131072 NFA states at pattern offset 0";
+CMP D!=L differ
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v6b
+## V13 c20000
+D rc=0 bytes=24336 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "collapsed-prefilter"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "landing";
+  D stderr: pcrec: note: auto route's DFA attempt exceeded the work budget (--max-auto-dfa-elems); falling back to the VM instead of refusing. --engine=dfa pays the full --max-subset-elems cap instead. 
+L rc=0 bytes=431923 ins=- cells_sum=80021 cells_max=80012  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+  L stderr: pcrec: warning: large artifact: 436934 bytes of emitted C source (15267 of code), over --warn-emit-bytes=250000. Unroll factor K=8 (default); prefilter language n/a (no VM prefilter). See docs/spec/tuning.md for the levers, or raise/disable the warning with --warn-emit-bytes. 
+CMP D!=L differ
+  T DFABUILD	site=checker-forward	interned=3	charged=7	minimized=3	built
+  T DFABUILD	site=priming-forward	interned=3	charged=9	minimized=3	built
+  T DFABUILD	site=search	interned=20003	charged=240035	minimized=20003	built
+  T DFABUILD	site=checker-reverse	interned=3	charged=2	minimized=3	built
+  T DFABUILD	site=reverse	interned=20006	charged=122096	minimized=20006	resolve=3	minimized_resolve=3	built
+  T DFABUILD	site=match-here	interned=0	charged=24581	minimized=-1	overflowed
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v13
+## V11 row1
+D rc=0 bytes=10878 ins=- cells_sum=6 cells_max=6  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "cover"; RX_DFA_START "attempt-start";
+L rc=0 bytes=10878 ins=- cells_sum=6 cells_max=6  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "cover"; RX_DFA_START "attempt-start";
+CMP D==L identical
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v11a
+D rc=0 bytes=21999 ins=- cells_sum=4 cells_max=4  RX_ENGINE "vm"; RX_ENGINE_SEL "selected"; RX_ENGINE_WHY "(\?<=...) at pattern offset 0"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+L rc=0 bytes=15443 ins=- cells_sum=19 cells_max=9  RX_ENGINE "dfa"; RX_ENGINE_SEL "selected"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+CMP D!=L differ
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev9/.coord/v/v11b
