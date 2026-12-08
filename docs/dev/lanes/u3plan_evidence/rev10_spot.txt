@@ -1,0 +1,25 @@
+== island-wording: (?<=ab)\bc -e utf8 --ucp (stderr, rc)
+pcrec: a word boundary over the Unicode word set needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine, which cannot read that word set yet; restrict the word set with (?aW) (pattern offset 7)
+default rc=1
+pcrec: a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW) (pattern offset 0)
+lever rc=1
+== deny-spelling: (?<=a)b default vs -fno-ctx-node (row 1 denied)
+default: RX_ENGINE "dfa" 10877
+-fno-ctx-node: RX_ENGINE "vm" 21998
+== deny-spelling: (?<!日)本, byte mode and -e utf8, default vs lever
+[] default: RX_ENGINE "vm" 23638 lever: RX_ENGINE "dfa" 16663
+[-e utf8] default: RX_ENGINE "vm" 30082 lever: RX_ENGINE "dfa" 20624
+== deny-tier: public flag bits assigned in lib/pcrec.h (PCREC_BIT(n) uses, n = 50..63)
+50:1 51:1 52:1 53:1 54:1 55:0 56:1 57:1 58:0 59:0 60:0 61:0 62:0 63:0 
+1204: * reason. Bit 55 is the kit's (`-fno-kit-size-drop`, R17-b). */
+== size-policy: today's DEFAULT on the shape without a lookaround (instructions:u, engine)
+a{8000}x: 4090078405 RX_ENGINE_SEL "collapsed-prefilter"
+a{2000}x: 604481406 RX_ENGINE_SEL "selected"
+== site C: (?<=a{8000})x, attempt 0 up to its N1 refusal (counter build, exit probe at 15,489 cells) vs default
+probe: 3633589655
+default: 60161498
+== the two-occurrence site-A pin (?<=a{9000})x(?=y{9000}): the counter's trace (attempt 0)
+DFABUILD	attempt=0
+DFACHK	bmin=9000	bmax=9000	reverse=0
+DFABUILD	site=checker-forward	refused	acells=15490
+(the first checker refuses at N1 before the second entry's width is printed; site A sums both entries first: 9,001 + 9,001 = 18,002)
