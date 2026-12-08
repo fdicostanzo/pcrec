@@ -464,10 +464,11 @@ if [ "$ndead" -gt 0 ] && [ "$fails" -eq "$dfails0" ]; then
 fi
 
 # DECLINE cells ((i)): one per decline site, libpcre2's answer under the levers
-ndecl=0 xfails0=$fails
+ndecl=0 xfails0=$fails ranwsites=""
 while IFS='|' read -r dsite dent dsubj dpos dwant dpat; do
     [ -n "$dpat" ] || continue
-    ndecl=$((ndecl + 1))
+    ndecl=$((ndecl + 1)) ranwsites="$ranwsites$dsite
+"
     printf -v dsubj '%b' "$dsubj"
     if ! compile "$dpat" all; then bad "decline $dsite '$dpat': does not compile: $(head -1 "$WORK/err")"; continue; fi
     if [ "$dent" = m ]; then
@@ -481,7 +482,10 @@ while IFS='|' read -r dsite dent dsubj dpos dwant dpat; do
     fi
     [ "$got" = "$dwant" ] || bad "decline $dsite '$dpat' ($dent) from $dpos: got $got, libpcre2 $dwant"
 done <<< "$DECLINE"
-if [ "$ndecl" -gt 0 ] && [ "$fails" -eq "$xfails0" ]; then
+# r195 NEWCHECKS-1: the cell count is PINNED (a deleted cell was green at 9; the
+# reader reds a malformed one, so a cell cannot be skipped by a dropped field)
+[ "$ndecl" -eq 10 ] || bad "decline: $ndecl witness cells ran, pinned 10 (re-derive DELIBERATELY)"
+if [ "$ndecl" -eq 10 ] && [ "$fails" -eq "$xfails0" ]; then
     ok "decline: $ndecl decline-site witnesses answer libpcre2's (U2e-2 (i))"
 fi
 # THE TIE to the site table (r175 CHECKS-3): the table's names, read from the
@@ -498,7 +502,7 @@ extra="$(comm -13 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d'
 [ -z "$miss" ] || bad "decline tie: decline_rows[] site(s) with no cell or cost row: $miss"
 [ -z "$extra" ] || bad "decline tie: listed site(s) not in decline_rows[]: $extra"
 [ "$ntsites" -eq 9 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 9 (re-derive DELIBERATELY)"
-wsites="$(printf '%s\n' "$DECLINE" | cut -d'|' -f1 | grep . | sort -u)"
+wsites="$(printf '%s' "$ranwsites" | grep . | sort -u)"   # the cells that RAN
 psites="$(for kv in $DECLINE_PLANTS; do echo "${kv%%=*}"; done | sort)"
 [ "$wsites" = "$psites" ] || bad "decline tie: the generated plants' sites ($(echo $psites)) are not the witnessed rows ($(echo $wsites))"
 [ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] && [ "$wsites" = "$psites" ] &&
