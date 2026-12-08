@@ -1268,6 +1268,7 @@ test-lookaround: all
 	bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
 	bash tests/lookaround/run_product_emit.sh
+	bash tests/lookaround/run_product_record.sh
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
 	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
