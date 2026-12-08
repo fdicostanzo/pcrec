@@ -7,9 +7,8 @@
  * `VALUE` (a valued field, spelling ends `=`, its `parse` function in
  * cli/main.c reads the value: 0 on success, 1 after its diagnostic; the
  * value lives for the process, never freed, r170 MEMSTRUCT-1). Readers:
- * cli/main.c's argv loop, the `pcrec_harness_lever_on`/
- * `pcrec_harness_lever_name` accessors (internal.h), `--list-axes`'
- * `cli_flag` cell through a look row's lever ID.
+ * cli/main.c's argv loop, the `pcrec_harness_lever_on` accessor
+ * (internal.h), a look row's lever ID.
  * tests/core/harness_levers_check.py holds every member to exactly one row,
  * every row to a reader (r168b F2) and every spelling to one row (r170
  * CHECKSNEW-2). The compile gate for `.rxt` compiles is K172's

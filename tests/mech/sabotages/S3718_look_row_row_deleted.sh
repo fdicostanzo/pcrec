@@ -19,7 +19,9 @@ SAB_SUITES='harness'
 SAB_HARNESS_TARGET='tests/lookaround/lookahead.rxt'
 SAB_DESC='engine_answer_rows loses its look-row row, so every A_LOOK falls to the stamp row (which reads the same VM_ONLY): the stamp row refuses it loudly'
 SAB_DOC_FIGURE='review r143 F4 / lesson 2 (a single-source claim needs the deletion plant). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3718'
-SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-VM'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-VM'
 SAB_REACH_EXPECT='REACH-LOOK-VM'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'

@@ -17,8 +17,8 @@ checkers, .rxt/.tsv/.txt data) are read by a runner the arm names only indirectl
 harness arm walks every .rxt; a .c check is built by its wrapper), so no arm body can be
 matched to them mechanically; they are counted and reported, not judged.
 
-Modes: (none) lint the tree. --selftest: two controls in scratch copies (S3953 back to
-`registry`; a row whose REACH_POP names a script no arm runs) must each be red.
+Modes: (none) lint the tree. --selftest: two controls, each an inline synthetic row in a scratch copy (the registry runner
+under the `registry` arm, which never runs it; a row whose REACH_POP names a script no arm runs) must each be red.
 Exit 0 green, 1 flagged, 2 cannot read."""
 import glob, os, re, shutil, subprocess, sys, tempfile
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
@@ -117,21 +117,21 @@ def lint(root):
 def selftest():
     ok = True
     with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as d:
-        for label in ("S3953 on registry", "REACH_POP on a script no arm runs"):
+        for label in ("registry runner under the registry arm", "REACH_POP on a script no arm runs"):
             r = os.path.join(d, label[:4].strip())
             shutil.copytree(os.path.join(HERE, "tests/mech"), os.path.join(r, "tests/mech"))
             for sub in ("tests/registry", "scripts"):
                 if os.path.isdir(os.path.join(HERE, sub)):
                     shutil.copytree(os.path.join(HERE, sub), os.path.join(r, sub), dirs_exist_ok=True)
-            row = os.path.join(r, "tests/mech/sabotages/S3953_lever_listed_unmarked.sh")
-            t = open(row).read()
-            if label.startswith("S3953"):
-                t = t.replace('SAB_SUITES="axesreg"', 'SAB_SUITES="registry"')
-            else:
-                t += "\nSAB_REACH_POP='tests/registry/no_arm_runs_this.sh|x|1'\n"
-                t = t.replace('SAB_SUITES="axesreg"', 'SAB_SUITES="registry"')
+            # The control row is carried INLINE (r196 CHECKS-1): a control that opens a live row by
+            # name dies with the row. It names the registry runner under an arm that does not run it.
+            row = os.path.join(r, "tests/mech/sabotages/S0000_selftest_control.sh")
+            pop = "tests/registry/axes_registry_check.sh|x|1"
+            if not label.startswith("registry"):
+                pop = "tests/registry/no_arm_runs_this.sh|x|1"
                 open(os.path.join(r, "tests/registry/no_arm_runs_this.sh"), "w").write("#\n")
-            open(row, "w").write(t)
+            open(row, "w").write('SAB_ID="S0000-selftest-control"\nSAB_SUITES="registry"\n'
+                                 "SAB_REACH_POP='%s'\n" % pop)
             rc = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--root", r],
                                 capture_output=True, text=True).returncode
             print("control [%s]: %s" % (label, "red (good)" if rc == 1 else "NOT RED rc=%d" % rc))

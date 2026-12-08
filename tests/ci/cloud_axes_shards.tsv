@@ -107,6 +107,7 @@ unit	shard	weight_s	weight_source
 -fno-vm-anchor-bound	19	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 -fprefilter	19	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --harness=product	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
+-fno-long-lookaround-dfa	20	387	ESTIMATE-median-default (local x2 where ESTIMATE)
 --memfn=no-fd-d1	20	695	runner measured
 --memfn=no-vrun-kb	20	629.5	runner measured
 --part-inline-rank=none	20	357	runner measured

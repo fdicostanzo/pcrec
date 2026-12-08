@@ -14,7 +14,9 @@ SAB_SUITES='harness lookaround'
 SAB_HARNESS_TARGET='tests/lookaround'
 SAB_DESC='engine_answer_rows'"'"' look-row answers ANY instead of the node'"'"'s lowering-row mask, so a lookaround reaches the DFA erased'
 SAB_DOC_FIGURE='checkers.md §2.3/§2.4 (the look-row plant, r129 READYU1-6): bar(?=baz) on barx nomatch -> match 0 3. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3688'
-SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-VM'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-VM'
 SAB_REACH_EXPECT='REACH-LOOK-VM'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'

@@ -10,9 +10,10 @@
 # the lever, and COUNTS the population: `PRODREC` lines (one per product-bearing
 # attempt, printed under PCREC_PRODUCT_RECORD_TRACE) are pinned, a zero or short
 # population is RED (learnings §3, K35), and a disagreement is RED by its
-# message. The control arm compiles a slice WITHOUT the lever and must print no
-# PRODREC (the lever is what populates the record). Removed with the assert at
-# U3 step 3.
+# message. The control arm compiles a slice under the lever PLUS the row's deny
+# `-fno-long-lookaround-dfa` (U3 step 2: lever vs lever + deny) and must print
+# no PRODREC (the product row is what populates the record). Removed with the
+# assert at U3 step 3.
 set -u
 export LC_ALL=C
 cd "$(dirname "$0")/../.." || exit 2
@@ -54,21 +55,22 @@ while IFS=$'\t' read -r pat feats; do
     fi
 done < "$WORK/pop.tsv"
 
-# the control: no lever, no record, no PRODREC (the assert would compare NULL with NULL)
+# the control: the row denied, no record, no PRODREC (the assert would compare NULL with NULL)
 ctl=0
 while IFS=$'\t' read -r pat feats; do
     printf -v pat '%b' "$pat"
-    k=$(PCREC_PRODUCT_RECORD_TRACE=1 "$TIMEOUT_BIN" 120 "$PT" -p rx --features "$feats" -o "$WORK/a.c" \
+    k=$(PCREC_PRODUCT_RECORD_TRACE=1 "$TIMEOUT_BIN" 120 "$PT" --harness=product -fno-long-lookaround-dfa \
+            -p rx --features "$feats" -o "$WORK/a.c" \
             --pattern "$pat" 2>&1 >/dev/null | grep -c '^PRODREC ')
     ctl=$((ctl + k))
 done < <(head -60 "$WORK/pop.tsv")
-[ "$ctl" -eq 0 ] || bad "the control arm (no lever) printed $ctl PRODREC lines: the lever is not what populates the record"
+[ "$ctl" -eq 0 ] || bad "the control arm (lever + deny) printed $ctl PRODREC lines: the product row is not what populates the record"
 
 [ "$prodrec" -gt 0 ] || bad "ZERO product records over $n patterns: the binding compares nothing (the lever did not reach)"
 [ "$n" -eq "$NPAT" ] || bad "$n patterns compiled under the lever, pinned $NPAT (re-pin DELIBERATELY)"
 [ "$prodrec" -eq "$NPROD" ] || bad "$prodrec PRODREC lines (product-bearing attempts), pinned $NPROD (re-pin DELIBERATELY)"
 if [ "$fails" -eq 0 ]; then
-    echo "PASS: product-record: the record agreed with the old whole-AST walk on $prodrec product-bearing attempts over $n patterns of tests/lookaround/*.rxt (control: 0 without the lever)"
+    echo "PASS: product-record: the record agreed with the old whole-AST walk on $prodrec product-bearing attempts over $n patterns of tests/lookaround/*.rxt (control: 0 under the lever + deny)"
     echo "checks passed: 1"; echo "checks failed: 0"; exit 0
 fi
 echo "checks passed: 0"; echo "checks failed: $fails"; exit 1

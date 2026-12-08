@@ -12,7 +12,9 @@ SAB_SUITES='harness'
 SAB_DESC='the A_LOOK arm stops recording its erasure: lookaround hybrids read exact and mrl_win prunes to a superset'\''s window end'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/lfl0_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S746.'
 SAB_HARNESS_TARGET='tests/lookaround/prefilter.rxt'
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "\\w{1,2}(?:(?=)|)$" && grep -qF "#define RX_VM_PREFILTER \"hybrid\"" "$REACH_TMP/o.c" && echo REACH-LOOK-HYBRID'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern "\\w{1,2}(?:(?=)|)$" && grep -qF "#define RX_VM_PREFILTER \"hybrid\"" "$REACH_TMP/o.c" && echo REACH-LOOK-HYBRID'
 SAB_REACH_EXPECT='REACH-LOOK-HYBRID'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

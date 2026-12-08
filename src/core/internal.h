@@ -261,19 +261,6 @@ static inline bool pcrec_harness_lever_on(const PcrecHarnessOptions *h,
     return false;   /* no `default:` (-Wswitch) */
 }
 
-/* Lever `id`'s `--harness=` spelling (a valued row's ends in `=`); NULL for
- * LEVER_NONE. `--list-axes`' `cli_flag` cell reads it. */
-static inline const char *pcrec_harness_lever_name(PcrecLeverId id)
-{
-    switch (id) {
-    case LEVER_NONE: return NULL;
-#define PCREC_LEVER(ID, KIND, SPELLING, FIELD, PARSE) \
-    case LEVER_##ID: return SPELLING;
-#include "harness_levers.def"
-#undef PCREC_LEVER
-    }
-    return NULL;
-}
 /* The lever's RESERVED symbol prefix: the namespace table refuses a user
  * prefix beginning with it, and the archive carries exactly one global
  * under it (the lever fence). Not part of the caller contract. */
@@ -6146,12 +6133,19 @@ typedef struct PcrecLookRow {
     PcrecLookVmHost   vm_host;
     unsigned          mask;    /* ENGM_* the node admits (the engine verdict's `look-row`) */
     PcrecLookReach    reach;
-    /* [CHECKERS] U2e the row's TEST-ONLY lever, listed by `--list-axes` in
-     * the row's `cli_flag` cell as `harness-only:--harness=SPELLING`
-     * (registry.md §6, r164 R-8); U2e-2 R3: a lever ID of
-     * src/core/harness_levers.def (LEVER_NONE: none, the row is live or
-     * denied by `deny`). A lever row admits only when its lever is on. */
+    /* [CHECKERS] U2e the row's TEST-ONLY lever (not listed by
+     * `--list-axes`, whose `cli_flag` cell is the deny's spelling, U3 step
+     * 2); U2e-2 R3: a lever ID of src/core/harness_levers.def (LEVER_NONE:
+     * none, the row is live or denied by `deny`). NOT READ by the
+     * admission since U3 step 2: `t3_product_applies` is the gate (it reads
+     * LEVER_PRODUCT itself); the column is display-free and goes at step
+     * 4a/4c (r196 CHECKS-3). */
     PcrecLeverId      lever;
+    /* [CHECKERS] U3 step 2 (r193 F1): a flag KEY under which the row is
+     * TRANSPARENT exactly as under `deny`: a caller's force of a route the
+     * row's DFA host contradicts (`PCREC_FORCE_PREFILTER` on the `product`
+     * row: a forced VM hybrid keeps the lookaround on the VM). 0: none. */
+    uint64_t          yields_to;
 } PcrecLookRow;
 extern const PcrecLookRow pcrec_look_rows[];
 extern const int pcrec_look_nrows;

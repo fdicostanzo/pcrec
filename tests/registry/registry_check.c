@@ -2117,6 +2117,12 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
      * manifest requires every such lookaround to take the DFA by default and
      * the VM under the flag. */
     opt.flags |= PCREC_NO_CTX_NODE;
+    /* [CHECKERS] U3 step 2 (checkers.md 6.3, the third per-row line): a
+     * denied `ctx-node` lookaround falls to the `product` row, which hosts it
+     * on the DFA once it is on by default; its deny keeps the witness on the
+     * configuration the VM_ONLY column describes (a default no-op until the
+     * flip). */
+    opt.flags |= PCREC_NO_LONG_LOOKAROUND_DFA;
     memset(&out, 0, sizeof out);
     memset(&perr, 0, sizeof perr);
     bool okrefuse;

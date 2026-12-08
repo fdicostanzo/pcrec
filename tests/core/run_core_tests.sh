@@ -477,16 +477,19 @@ LEVER_ROWS
 # [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
 # `attempt-look` admission row declines (a start anchor outside every
 # lookaround body beside a `product` lookbehind) and the sibling WHY class
-# compile BYTE-IDENTICAL with and without the lever (artifact, stderr and
-# rc, under --engine=auto and --engine=dfa): the declined shape's stamps are
-# today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two checker-free
-# start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+# compile BYTE-IDENTICAL under the lever and under the lever plus the row's
+# deny `-fno-long-lookaround-dfa` (artifact, stderr and rc, under
+# --engine=auto and --engine=dfa; U3 step 2: lever vs lever + deny, so at the
+# flip this reads default vs deny with no edit): the declined shape's stamps
+# are today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two
+# checker-free start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
 attempt_same=0
 while read -r apat; do
     [ -n "$apat" ] || continue
     for aeng in auto dfa; do
         ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
-        "$HARN" --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+        "$HARN" --harness=product -fno-long-lookaround-dfa \
+            --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
         "$HARN" --harness=product --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
             --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
@@ -494,7 +497,7 @@ while read -r apat; do
            { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
             attempt_same=$((attempt_same + 1))
         else
-            bad "attempt-look: $apat --engine=$aeng moves under the lever (rc $aoff -> $aon)"
+            bad "attempt-look: $apat --engine=$aeng moves between the lever and the lever + deny (rc $aoff -> $aon)"
         fi
     done
 done <<'ATTEMPT_ROWS'
@@ -510,7 +513,7 @@ done <<'ATTEMPT_ROWS'
 ^abc
 \Gab
 ATTEMPT_ROWS
-[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical with and without the lever (R2)"
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical under the lever and the lever + deny (R2)"
 # [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
 # the artifact under the test-only lever (`--harness=product`, the product
 # route open since (f)): a row's
@@ -522,14 +525,16 @@ ATTEMPT_ROWS
 # and, since u2e2b6 deleted rev-end's `resolves` member (r174 GENERAL-4), a
 # LOOKBEHIND product takes rev-end and the conjunct alone keeps the erased
 # marked build out: `(?<=ab)c\s*$`, `=rev-end` with no `revend_dist`). Controls: an unprimed landmark-walk
-# artifact keeps its row, and a DEFAULT erased `tagged` artifact keeps its
-# swap (the conjunct accepts the erasure it replaces). Each forbidden row is
+# artifact keeps its row, and a DENIED (the lever plus `-fno-long-lookaround-
+# dfa`, today's default; U3 step 2) erased `tagged` artifact keeps its swap
+# (the conjunct accepts the erasure it replaces). Each forbidden row is
 # reached on the tree before R5 (u2e2b1 report).
 dsets=0
 while read -r dlever dpat dnot dwant; do
     [ -n "$dpat" ] || continue
     dd="$WORKDIR/dset$dsets"; mkdir -p "$dd"
-    dl=""; [ "$dlever" = lever ] && dl="--harness=product"
+    case "$dlever" in (lever) dl="--harness=product" ;;
+                      (denied) dl="--harness=product -fno-long-lookaround-dfa" ;; esac
     # shellcheck disable=SC2086
     if ! "$HARN" $dl --features lookaround,assertions,classes -p rx -o "$dd/g.c" \
             --pattern "$dpat" 2>"$dd/err"; then
@@ -552,7 +557,7 @@ lever ab(?=cd)[cd\n]+$ - 0
 lever x(?=ab)[ab\n]+$ - 0
 lever [a-z]+@(?=x\n)x$ =landmark-walk any
 lever (?<=ab)c\s*$ =rev-end 0
-default (?<=ab)c\s*$ =rev-end some
+denied (?<=ab)c\s*$ =rev-end some
 DSET_ROWS
 [ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
 # [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
@@ -560,8 +565,9 @@ DSET_ROWS
 # product lookaround beside the Unicode word set is REFUSED by the island's
 # own exclusion row (without it the compile reaches the char-stepped island,
 # whose machines ERASE the lookaround: `ab c` -> match 3 4, libpcre2
-# nomatch, E-13); by default the shape keeps today's refusal; a set with no
-# product node keeps the island (`char-step`).
+# nomatch, E-13); under the lever plus the row's deny (today's default, U3
+# step 2) the shape keeps today's refusal; a set with no product node keeps
+# the island (`char-step`).
 islx=0
 ild="$WORKDIR/islx"; mkdir -p "$ild"
 if ! "$HARN" --harness=product --features all -e utf8 --ucp \
@@ -571,11 +577,12 @@ if ! "$HARN" --harness=product --features all -e utf8 --ucp \
 else
     bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under the lever is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
 fi
-if ! "$HARN" --features all -e utf8 --ucp -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
+if ! "$HARN" --harness=product -fno-long-lookaround-dfa --features all -e utf8 --ucp \
+        -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
    grep -q 'needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine' "$ild/b.err"; then
     islx=$((islx + 1))
 else
-    bad "island exclusion: the default refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
+    bad "island exclusion: the denied (today's default) refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
 fi
 if "$HARN" --harness=product --features all -e utf8 --ucp \
         -p rx -o "$ild/c.c" --pattern 'a\bc' 2>"$ild/c.err" &&
@@ -585,14 +592,36 @@ else
     bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
 fi
 [ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
-# ... and WITHOUT the lever the row never applies (it is test-only): the same
-# admitted body compiles with the fallback's reason
-ld="$WORKDIR/lever-off"; mkdir -p "$ld"
-if "$HARN" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/err" &&
-   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/g.h" "$ld/g.c"; then
-    ok "lever row: off without --harness=product ((?<=ab)c keeps the fallback's reason)"
+# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7): the row's DENY and its
+# `-fprefilter` YIELD, each held to the public binary's own artifact (the
+# reference is `pcrec`, the sibling of $HARN, compiled WITHOUT the lever).
+# (1) the deny's kill (S4423): under the lever plus `-fno-long-lookaround-dfa`
+# `(?<=ab)c` keeps the VM with today's WHY (the fallback's reason), byte-equal
+# to the default build. This row replaced "without the lever the row never
+# applies" (lever vs default -> lever vs lever + deny, the step's rule).
+# (2) the yield's witness (S4424): under the lever plus `-fprefilter` it compiles
+# (rc 0; a product node would leave no VM to attach the prefilter to) and is
+# byte-equal to `pcrec -fprefilter`.
+PUB="$(dirname "$HARN")/pcrec"
+ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fno-long-lookaround-dfa --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fno-long-lookaround-dfa keeps (?<=ab)c on the VM, byte-equal to the default build (the deny)"
 else
-    bad "lever row: (?<=ab)c without the lever does not keep the fallback's reason: $(grep -h RX_ENGINE_WHY "$ld/g.h" "$ld/g.c" 2>/dev/null | head -1)$(head -1 "$ld/err")"
+    bad "lever row: (?<=ab)c under the lever and -fno-long-lookaround-dfa is not the default's VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+fi
+ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fprefilter --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fprefilter compiles (?<=ab)c byte-equal to pcrec -fprefilter (row 2 yields to the forced hybrid)"
+else
+    bad "lever row: (?<=ab)c under the lever and -fprefilter is not pcrec -fprefilter's artifact: $(head -1 "$ld/got.err")$(head -1 "$ld/ref.err")"
 fi
 
 # [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a

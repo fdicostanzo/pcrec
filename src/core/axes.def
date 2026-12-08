@@ -142,6 +142,9 @@ PCREC_AXIS(PCREC_NO_RUN_OVERLAP,   "-fno-run-overlap",   0, "", PCREC_AXIS_DEFAU
  * rx_info.flags (not one of the kept denials; docs/spec/tuning.md 2.32):
  * denied, the lookaround stays VM-only. */
 PCREC_AXIS(PCREC_NO_CTX_NODE,      "-fno-ctx-node",      0, "", PCREC_AXIS_DEFAULT_ON)
+/* [CHECKERS] U3 (D206): the same table's `product` row (a long lookaround
+ * as a DFA checker product); denied, the lookaround stays VM-only. */
+PCREC_AXIS(PCREC_NO_LONG_LOOKAROUND_DFA, "-fno-long-lookaround-dfa", 0, "", PCREC_AXIS_DEFAULT_ON)
 /* [CLS-TREE] S4: the VM's wide-class test as decode + a kit matcher (D129
  * Q2's one kit-level deny); denied, the byte alternation. */
 PCREC_AXIS(PCREC_NO_CLS_KIT,       "-fno-cls-kit",       0, "", PCREC_AXIS_DEFAULT_ON)

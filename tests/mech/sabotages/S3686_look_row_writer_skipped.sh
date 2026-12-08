@@ -16,7 +16,9 @@ SAB_SUITES='harness'
 SAB_HARNESS_TARGET='tests/lookaround/lookahead.rxt'
 SAB_DESC='the lowering row'"'"'s LOOK action builds the A_LOOK without writing u.look.row, so every lookaround fails at its first reader (the reach raise) with pcrec_look_row_of'"'"'s internal error'
 SAB_DOC_FIGURE='checkers.md §2.4 (the row-writer plant). Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3686'
-SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "(?=ab)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-BUILT'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa -p rx --features all -o "$REACH_TMP/o.c" --pattern "(?=ab)" && grep -qF "#define RX_ENGINE \"vm\"" "$REACH_TMP/o.c" && echo REACH-LOOK-BUILT'
 SAB_REACH_EXPECT='REACH-LOOK-BUILT'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
