@@ -866,7 +866,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
 - [FLAG-DEMOTE] STATE:not-started — demote 20 public -f deny flags to test-only levers and drop one alias (~21 bits)
   filed: 2026-11-12 manager, from the read-only audit docs/dev/flag_audit_2026-11-12.md; Frank 2026-11-12: "Let's do the 20 plus drop. Agree with plan"
   status (2026-11-12): GO given; its own set after S1 and the kit's K38-2 land (same option table). The 3 medium and 6 unsure flags stay public; bit 55's dead reservation released if nothing reads it.
-  next: open as its own set when S1 and K38-2 have landed; one opus build lane, internal deny word first
+  next: owner 2026-12-08: stays on plan, NOT now ("revisit later"; after U3 at the earliest); not built: bits 58-63 free before U3, 58 to U3's deny
   refs: docs/dev/flag_audit_2026-11-12.md; D195; [IFACE-PUSH] (hard trigger <= 4 free bits; 6 free today); memory pcrec-flag-follows-caller-effect
   First step: an internal deny word, so the size-cap ladder and the tune dial stop setting public bits; then each demotion moves its spelling to --harness=, the axes table gets a harness-spelling column, spec hunks, rx_info KEPT-set change (abi event), a pcrec-bench inbox item (configs.toml pins -fno-cls-fold, -fno-alt-island).
   NOTE (2026-11-12, manager): build map docs/design/flag_demote_map.md (lane flagprep); its rulings R1-R5 (§5) ACCEPTED as recommended (axis-derived --harness=no-<axis> allowed in tests/scripts/cli by the lever fence; tuning headings name internal keys; rx_info kept set drops 12 and 50; emit_sweep resolves spellings per side; freed bits reserved in lib/pcrec.h). Commit order §6, proving pair premul + alt-island first.
