@@ -59,8 +59,14 @@ def p1(x):              # width at applies: max body width (characters) <= 32
     return ("decline", x["Db"], x["Di"]) if x["maxw"] > 32 else None
 
 
-def lb(x):              # lower bound at applies: min width + 1 > state cap (sound)
-    return ("decline", x["Db"], x["Di"]) if x["LB"] > STATE_CAP else None
+CELLS_BUDGET = 8192
+
+
+def lb(x):              # lower bound before any build: min width + 1 cells > the cells budget
+    # (rev9.py's LB column is the max over bodies; the design's sum over live
+    # occurrences equals it on every row here except the r161 reps, whose sums
+    # stay <= 39; the state cap 32,000 is above the budget, so it is subsumed)
+    return ("decline", x["Db"], x["Di"]) if x["LB"] > CELLS_BUDGET else None
 
 
 def bytes_row(x, cap=250000):   # its own selection limit, post-emit, before the warning
@@ -75,7 +81,7 @@ def work_col(x):        # N1's row, product column 1M elements, at the charge (s
     return None
 
 
-def cells_col(x, cap=8192):
+def cells_col(x, cap=CELLS_BUDGET):
     """a running budget in TABLE CELLS (states x byte classes, the unit
     PCREC_MAX_TABLE_ENTRIES counts), a product column read at intern. Scored
     POST HOC on the EMITTED tables (cells_<base>.tsv: every *_next_state and
@@ -197,4 +203,4 @@ for k in ("charge", "states", "cmax", "csum", "maxw", "minw"):
 print("\n## lower bound check: LB <= observed max interned states on every row that built (n, violations)")
 viol = [x["tag"] for x in rows if x["states"] and x["LB"] > x["states"]]
 print("- rows with a trace: %d; LB > observed: %d %s" % (len([x for x in rows if x['states']]), len(viol), viol[:10]))
-print("- LB declines (LB > %d): %s" % (STATE_CAP, [x["tag"] for x in rows if x["LB"] > STATE_CAP]))
+print("- LB declines (LB > %d cells): %s" % (CELLS_BUDGET, [x["tag"] for x in rows if x["LB"] > CELLS_BUDGET]))
