@@ -234,6 +234,30 @@ landing|s|zxacb|0|2,3|[ab](?:c(?<!xac)|)
 # by construction): `landmark` (since (a) primes the verify; S4000 its net;
 # the carried GENERAL-3 row asks whether it leaves `decline_rows[]`).
 DECLINE_COST='landmark'
+# CHKBUILDS (`nodes|flags|pattern`, checkers.md U3 step 1 NESTED-LOOP-GROWTH
+# R1, r193 F19: its own binding, two-sided): under the lever and
+# PCREC_DFA_BUILD_TRACE, the checker builds (`site=checker-*` lines) of EACH
+# NFA (the run of them before its host's build line) EQUAL the distinct
+# lookaround NODES the pattern hosts. Before R1 a counted repeat built one
+# checker per COPY (docs/dev/lanes/u3plan_evidence/rev11_r1except.txt's
+# `checkers` column: 2 on each of the five corpus rows, 26/65/130 on r161
+# reps 2/5/10, 5001 and 200 on the F1/F2 rows, 3 on the pin row); after it,
+# the `nodes` column. product_state_count.tsv excludes exactly these
+# multi-occurrence rows, so no state-count pin sees R1. The F1 row runs
+# under -fno-ctx-node (row 1 would take its `(?<=x)` copies).
+CHKBUILDS='
+1||(?=(?m))+a
+1||(?:abc(?=ab)){2}
+1||(?:(?<=foo)bar)+
+1||(?:(?=ln)..){2}
+1||(?:(?=ln)[a-z]{2}){2}
+13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){2}
+13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){5}
+13||(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){10}
+2|-fno-ctx-node|(?<=ab{3})x(?:(?<=x)){5000}y
+1||(?:(?<=a{40})a){200}
+1||(?:(?<=ab{40})c){2,}
+'
 DEADCOST='
 a*(?=b)
 \w+(?=\W)
@@ -457,6 +481,27 @@ if [ "$nsc" -eq 51 ] && [ "$fails" -eq "$scfails0" ]; then
     ok "state count: 51 census rows within n_after and at their exact pins"
 fi
 
+# CHKBUILDS: one checker build per hosted node, per NFA (R1)
+nchkb=0 kbfails0=$fails
+while IFS='|' read -r kbn kbflags kbpat; do
+    [ -n "$kbpat" ] || continue
+    nchkb=$((nchkb + 1))
+    kbg="$(PCREC_DFA_BUILD_TRACE=1 "$TIMEOUT_BIN" 120 "$PCREC" --harness=product $kbflags -p rx --features all \
+            -o "$WORK/kb.c" --pattern "$kbpat" 2>&1 |
+        awk -F'\t' '/^DFABUILD\t/ { split($2, a, "=");
+                       if (a[2] ~ /^checker-/) c++; else if (c) { printf "%d ", c; c = 0 } }
+                     END { if (c) printf "%d ", c }')"
+    if [ -z "$kbg" ]; then bad "checker builds '${kbpat:0:60}': no checker build traced"; continue; fi
+    for kbc in $kbg; do
+        [ "$kbc" -eq "$kbn" ] ||
+            { bad "checker builds '${kbpat:0:60}' $kbflags: an NFA built $kbc checkers for $kbn hosted node(s) (groups: $kbg)"; break; }
+    done
+done <<< "$CHKBUILDS"
+[ "$nchkb" -eq 11 ] || bad "checker builds: $nchkb rows, pinned 11"
+if [ "$nchkb" -eq 11 ] && [ "$fails" -eq "$kbfails0" ]; then
+    ok "checker builds: 11 rows build one checker per hosted node per NFA (NESTED-LOOP-GROWTH R1)"
+fi
+
 # RESOLVE cells: twin REACH + floor/layout REACH, sanitizer-clean, libpcre2's span
 nres=0 rfails0=$fails
 while IFS='|' read -r rflags subj pos want reach pat; do
@@ -534,8 +579,8 @@ fi
 
 nfolds_want=$(printf '%s\n' "$EDGE_FOLDS" | grep -c .)
 [ "$nfolds" -eq "$nfolds_want" ] || bad "edge folds: $nfolds of $nfolds_want listed blocks fold (STRUCTURE-2)"
-if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ] || [ "$nsc" -eq 0 ]; then
-    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells, $nsc state-count rows)"
+if [ "$nfiles" -eq 0 ] || [ "$nblocks" -eq 0 ] || [ "$nroles" -eq 0 ] || [ "$ndead" -eq 0 ] || [ "$ncost" -eq 0 ] || [ "$nfind" -eq 0 ] || [ "$nres" -eq 0 ] || [ "$ndecl" -eq 0 ] || [ "$nsc" -eq 0 ] || [ "$nchkb" -eq 0 ]; then
+    bad "an empty population ($nfiles files, $nblocks blocks, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells, $ndecl decline cells, $nsc state-count rows, $nchkb checker-build rows)"
 fi
 echo "product-emit: $nfiles file(s), $nblocks blocks ($nfolds edge folds), $nmatch _match cells, $nroles roles, $ndead deadstart cells, $ncost deadcost rows, $nfind findall lists, $nres resolve cells"
 echo "checks passed: $passes"

@@ -851,13 +851,26 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
 
 /* [CHECKERS] U2b a lookaround hosted as CHECKER COMPONENTS under a
  * PRODUCT record (checkers.md §3.1): one `N_CHK` and one entry of the
- * build's checker list. The SIDE is relative to THIS build's direction (a
- * lookbehind forward and a lookahead reverse read text already consumed),
- * the polarity is the node's. The checker machine itself is built by the
- * build site before the subset construction (`pcrec_build_min_dfa`). */
+ * build's checker list PER NODE. The SIDE is relative to THIS build's
+ * direction (a lookbehind forward and a lookahead reverse read text already
+ * consumed), the polarity is the node's. The checker machine itself is
+ * built by the build site before the subset construction
+ * (`pcrec_build_min_dfa`).
+ * [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (r167 D1, r190 F25): a node
+ * this build already hosts (a counted repeat lowers its body once per
+ * copy) reuses its entry, keyed on the node: side and polarity are the
+ * node's and the build's, so a copy's checker IS the first copy's, and the
+ * checker list holds one entry per hosted node (the size policy's lower
+ * bound reads `chks[]`, so it counts nodes with no formula change). */
 static Frag nfa_chk(NB *b, const Ast *a)
 {
     Nfa *nfa = b->nfa;
+    for (int k = 0; k < nfa->nchk; k++)
+        if (nfa->chks[k].look == a) {
+            Frag f = frag_single(b, N_CHK);
+            nfa->st[f.start].chk = k;
+            return f;
+        }
     if (nfa->nchk == nfa->chkcap) {
         int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
         PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
