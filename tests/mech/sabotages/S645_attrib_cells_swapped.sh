@@ -11,6 +11,11 @@ SAB_SUITES='fallbacktable'
 SAB_DESC="the attribution walk reads a fired row's off cell when the prefilter survived (kept/off swapped), so a surviving collapsed prefilter would stamp overflowed-*"
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S645. docs/dev/lanes/decfbB2_report.md carries the B2 run.'
 SAB_EXPECT=DETECTED
+# Re-anchored 2026-12-08 (lane u3s3, U3 step 3): the walk's attrib_first
+# pre-scan repeats the cell-read line, so the anchor carries the backward
+# loop's header (the walk's own read, the row's original site).
 SAB_COUNT=1
-SAB_BEFORE='        const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_KEPT : FIT_OFF];'
-SAB_AFTER='        const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_OFF : FIT_KEPT];   /* SABOTAGE S645 */'
+SAB_BEFORE='    for (int i = cx->fit_nseq; i-- > 0; ) {
+        const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_KEPT : FIT_OFF];'
+SAB_AFTER='    for (int i = cx->fit_nseq; i-- > 0; ) {
+        const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_OFF : FIT_KEPT];   /* SABOTAGE S645 */'

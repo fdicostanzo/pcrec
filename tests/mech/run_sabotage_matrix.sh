@@ -277,6 +277,12 @@
 #     cells, and its DEADCOST rows). Registered with the arm and before
 #     S4030-S4032, S4063-S4065 and S4080-S4081, which name it. Its own arm: no corpus compile sets the
 #     levers, so an emitter defect behind them leaves every other arm green.
+#   declinepins — added 2026-12-08 ([CHECKERS] U3 step 3, lane u3s3); runs
+#     tests/lookaround/run_decline_pins.py (the size policy's pins x arms and
+#     its plant witnesses, the tree's build/pcrec-harness against its
+#     build/pcrec). Registered with the arm and before the step's rows, which
+#     name it. Its own arm: the policy is lever-only, so every other arm is
+#     green on its plants.
 #   lookaround — added 2026-08-23 ([M6.6.2] wave B+C, R33 C2-7); the design put
 #     it at wave F, and two of wave B+C's own rows (S131's atomicity flag and
 #     S122's cut) cannot be scored without its DISAGREEMENT assertion
@@ -3174,6 +3180,17 @@ run_one() {
                 p="$(grep -m1 '^checks passed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
                 score_arm "$work/prodemit.log" "$f" "prodemit:${f:-ERR}fail/${p:-?}pass"
+                ;;
+            declinepins)
+                # [CHECKERS] U3 step 3 (D206): tests/lookaround/run_decline_pins.py,
+                # the size policy's binding pins (the tree's harness against the
+                # tree's default; the policy lives behind the harness-only lever).
+                PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
+                    TMPDIR="$work" python3 -I "$tree/tests/lookaround/run_decline_pins.py" \
+                    > "$work/declinepins.log" 2>&1
+                p="$(grep -m1 '^checks passed:' "$work/declinepins.log" | grep -oE '[0-9]+')"
+                f="$(grep -m1 '^checks failed:' "$work/declinepins.log" | grep -oE '[0-9]+')"
+                score_arm "$work/declinepins.log" "$f" "declinepins:${f:-ERR}fail/${p:-?}pass"
                 ;;
             partlayout)
                 # [ENTRY-TABLE] E1 tests/partlayout/run_partlayout_tests.sh --
