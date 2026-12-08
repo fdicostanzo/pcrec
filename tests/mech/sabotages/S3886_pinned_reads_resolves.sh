@@ -10,5 +10,5 @@ SAB_DESC='the pinned decline row reads `resolves` instead of `primed`'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3886."
 SAB_REACH_POP='tests/core/product_check.c|CK_PRODUCT|40'
 SAB_COUNT=1
-SAB_BEFORE='    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED },'
-SAB_AFTER='    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_RESOLVES },   /* SABOTAGE S3886 */'
+SAB_BEFORE='    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,'
+SAB_AFTER='    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_RESOLVES,   /* SABOTAGE S3886 */'

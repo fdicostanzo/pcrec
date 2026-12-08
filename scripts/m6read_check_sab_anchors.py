@@ -220,6 +220,8 @@ PLANT_PINS = {   # exact plant count per runner (lane plantfix2, 2026-11-24; S30
     "memfn/tests/run_g2_pres.sh": 34,
     "tests/memfn/run_proof.sh": 6,
     "tests/memfn/run_wreply.sh": 2,
+    # U3 step 1 ONE-DECLINE-TABLE (lane u3s1): one GENERATED plant per witnessed decline_rows[] row
+    "tests/lookaround/run_product_emit.sh": 8,
 }
 NOT_RUNNERS = {  # files that name the applier and are not runners: path -> why
     "docs/dev/lanes/plantfix_evidence/applier_compare.sh": "lane plantfix's one-shot evidence, run by no suite",

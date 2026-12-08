@@ -10,5 +10,5 @@ SAB_DESC='the landing decline row reads `resolves` instead of `primed`'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3887."
 SAB_REACH_POP='tests/core/product_check.c|CK_PRODUCT|40'
 SAB_COUNT=1
-SAB_BEFORE='    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED },'
-SAB_AFTER='    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_RESOLVES },   /* SABOTAGE S3887 */'
+SAB_BEFORE='    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED,'
+SAB_AFTER='    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_RESOLVES,   /* SABOTAGE S3887 */'

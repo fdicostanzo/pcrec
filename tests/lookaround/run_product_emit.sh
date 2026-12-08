@@ -193,47 +193,90 @@ RESOLVE='
 -fno-premul-table|cc|1|1,2|rx_reverse_is_accepting_at_edge[|(?<!ab)c+
 ||0|0,0|rx_reverse_is_accepting_at_edge[|(?<!ab)c*\z
 '
-# DECLINE (U2e-2 (i), lane u2e2b6): `site|entry|subject|startpos|answer|
-# pattern` (pattern last). One cell per `PcrecDeclineSite` whose DELETION
-# (its reader call removed, or its `cand_rows[]` `.decline` role emptied)
-# moves the witness's artifact AND its answer: compiled under the levers,
-# `entry` s = `_search` from startpos (answer `a,b` or `-`), m = `_match`
-# (answer the end or `-`); every answer libpcre2 10.46's (ANCHORED for m),
-# the subject read with printf %b. The deletion plants are S4253-S4258;
-# window-reseed's goes red as a COMPILE failure (a second guard behind the
-# reader, checkers.md (i)). `cover-entry` is WITNESSED (r175 GENERAL-1: a
-# negative lookbehind keeps row 0 of the start-index column live; deleting
-# the site takes `RX_DFA_SCAN "cover"` and answers `xya` from 0 as 2,3, plant
-# S4301; `(?<!ab)c` on `abc`, product_prime.rxt's block, is its second red).
-# The site column is TIED TO THE SITE TABLE (r175 CHECKS-3, K35): every name
-# in src/ir/dfa.c's `decline_rows[]` is exactly one of a DECLINE cell site or
-# a DECLINE_COST site, and every site named here is in the table, so a deleted
-# row or an invented site is red. `landing` is WITNESSED (lane landproof,
-# refuting start_landing.md §2.4 on a primed machine): a checker context
-# byte `x` OUTSIDE the first-byte set (two first bytes alone are not it:
-# `[ab](?:c(?<=bac)|)` is answer-free), the NEXT block lands on `x` and the guard (`s0` alone) misses the fresh "after x"
-# state, so the deleted site answers `xa` from 0 as 0,2. Its deletion plant
-# S4302 is red as a COMPILE failure (`start_landing_assert_unseeded` reads the
-# start-index column); S4412 removes that read too and is red as the answer.
-# `pinned` likewise (lane pinproof, r188 F7): a primed search enters a start-index
-# cell P3 never reads; its deletion S4255 is red as a COMPILE failure
-# (`start_pinned_assert_routing` reads the primed fact), S4413 removes that read too.
-DECLINE='
-reseed|s|acabc|0|4,5|(?<=ab)c\b
-window-reseed|s|abcdf|0|2,5|(?<=ab)c[de]f
-pinned|s|abc|2|3,3|(?<!ab)c*
-scan-head|m|abxxxxxxxx|2|10|(?<=ab)x{8}
-rev-end|s|xxa\n|0|1,3|x(?=a\n)a$
-cover-accept|s|aabc|0|1,3|a(?=bc)b?
-cover-entry|s|xya|0|-|(?<!xy)a
-cover-entry|s|abc|0|-|(?<!ab)c
-landing|s|xa|0|1,2|[ab](?:c(?<=xac)|)
-landing|s|zxacb|0|2,3|[ab](?:c(?<!xac)|)
-'
-# DECLINE_COST: a site that declines on PRICE, not a hazard (no answer red
-# by construction): `landmark` (since (a) primes the verify; S4000 its net;
-# the carried GENERAL-3 row asks whether it leaves `decline_rows[]`).
-DECLINE_COST='landmark'
+# DECLINE (U2e-2 (i), lane u2e2b6; ONE-DECLINE-TABLE since U3 step 1, r175
+# GENERAL-5, ruling R-2): the witness cells live in src/ir/dfa.c's
+# `decline_rows[]` `witness` column, read by tests/lookaround/
+# decline_witnesses.py (this script keeps NO list of its own): `site|entry|
+# subject|startpos|answer|pattern` (pattern last). One or more cells per
+# `PcrecDeclineSite` whose DELETION (its reader call removed, its `cand_rows[]`
+# `.decline` role emptied, or its row's fact set emptied) moves the witness's
+# artifact AND its answer: compiled under the levers, `entry` s = `_search`
+# from startpos (answer `a,b` or `-`), m = `_match` (answer the end or `-`);
+# every answer libpcre2 10.46's (ANCHORED for m), the subject read with printf
+# %b. The reader-deletion plants are S4253-S4258, S4301, S4302 (window-reseed's
+# and pinned's go red as a COMPILE failure: a second guard behind the reader,
+# checkers.md (i); S4412/S4413 remove those guards too); the GENERATED plants
+# (DECLINE_PLANTS below, `--plants`) empty each witnessed row's fact set.
+# A row of the declared kind `cost` (DECLINE_COST: `landmark`, which declines
+# on PRICE, no answer red by construction; S3998/S4000 its nets) has no cell.
+# The site column is TIED TO THE SITE TABLE (r175 CHECKS-3, K35): every row of
+# `decline_rows[]` carries cells or the `cost` kind (an empty column is red),
+# and the row count is pinned.
+DECLINE_ROWS="$(python3 -I tests/lookaround/decline_witnesses.py src/ir/dfa.c)" ||
+    { echo "FAIL: product-emit: the decline_rows[] witness column is unreadable"; exit 2; }
+DECLINE="$(printf '%s\n' "$DECLINE_ROWS" | grep -v -e '|cost$' -e '|-$')"
+DECLINE_COST="$(printf '%s\n' "$DECLINE_ROWS" | sed -n 's/|cost$//p')"
+
+# THE GENERATED DECLINE PLANTS (U3 step 1 ONE-DECLINE-TABLE, ruling R-2): one
+# plant per WITNESSED `decline_rows[]` row, GENERATED from the table: the row's
+# fact set emptied (`{ "site", FACTS,` -> `{ "site", 0,`), so
+# `pcrec_dfa_site_declines` never declines that site; `--plant ID`/`--plants`
+# builds a planted copy of the tree and requires its own witness cell red (a
+# FAIL line `decline SITE`). The id map is the only hand part; the tie below
+# holds it to the witnessed rows both ways. Applied through tests/lib/plants.py
+# (dialect wreply); `--plant-check` is scripts/m6read_check_sab_anchors.py's
+# pass (no build, no lock).
+DECLINE_PLANTS="reseed=S4415 window-reseed=S4416 pinned=S4417 landing=S4418 scan-head=S4419 rev-end=S4420 cover-entry=S4421 cover-accept=S4422"
+PLANTS="$(for kv in $DECLINE_PLANTS; do printf '%s ' "${kv#*=}"; done)"
+PLANT_TWINS=""
+# plant_spec ID: the plant's one edit, generated from the row's text in dfa.c
+plant_spec() {
+    local kv site="" from
+    for kv in $DECLINE_PLANTS; do [ "${kv#*=}" = "$1" ] && site="${kv%%=*}"; done
+    [ -n "$site" ] || return 1
+    from="$(grep -oE "= \{ \"$site\", +[A-Z_ |]+," "$ROOT/src/ir/dfa.c")" || return 1
+    case "$1" in
+        *) echo "src/ir/dfa.c@@$from@@$(printf '%s' "$from" | sed -E 's/, +[A-Z_ |]+,$/, 0,/')" ;;
+    esac
+}
+tracked_files() { (cd "$ROOT" && git ls-files -z); }
+if [ "${1:-}" = "--plant-check" ]; then
+    case "${2:-check}" in check|dump) ;; *) echo "--plant-check [check|dump]" >&2; exit 2 ;; esac
+    args=()
+    for id in $PLANTS; do
+        if e="$(plant_spec "$id")"; then args+=(--plant "$id" 1 "$e"); else args+=(--plant "$id" 0); fi
+    done
+    exec python3 -I "$ROOT/tests/lib/plants.py" "${2:-check}" wreply "$ROOT" "$ROOT/tests/lookaround/run_product_emit.sh" \
+        --labels <(declare -f plant_spec) --files base <(tracked_files) --twins "$PLANT_TWINS" -- "${args[@]}"
+fi
+if [ "${1:-}" = "--plant" ] || [ "${1:-}" = "--plants" ]; then
+    # a tree build per plant: over the sweep cap, so under the box lock
+    if ! bash "$ROOT/scripts/boxlock" held; then
+        exec bash "$ROOT/scripts/boxlock" run --label prodemit-plants -- bash "${BASH_SOURCE[0]}" "$@"
+    fi
+    ids="${2:-}"; [ "$1" = "--plants" ] && ids="$PLANTS"
+    [ -n "$ids" ] || { echo "FAIL: --plant needs an id ($PLANTS)"; exit 2; }
+    PW="$(mktemp -d "$TMPDIR/product_emit_plants.XXXXXX")" || exit 2
+    trap 'rm -rf "$PW"' EXIT
+    red=0 n=0
+    for id in $ids; do
+        n=$((n + 1))
+        e="$(plant_spec "$id")" || { echo "FAIL: no plant $id"; exit 2; }
+        site=""; for kv in $DECLINE_PLANTS; do [ "${kv#*=}" = "$id" ] && site="${kv%%=*}"; done
+        d="$PW/$id"; mkdir -p "$d"
+        tracked_files | tar --null -T - -cf - | tar -xf - -C "$d" || { echo "FAIL: $id: copy"; exit 2; }
+        python3 -I "$ROOT/tests/lib/plants.py" apply wreply "$d" -- "$e" || { echo "FAIL: $id: does not apply"; exit 2; }
+        "$TIMEOUT_BIN" 900 make -C "$d" -j"${JOBS:-16}" all >"$PW/$id.build.log" 2>&1 ||
+            { echo "FAIL: $id: the planted copy does not build"; exit 2; }
+        env -u PCREC -u PCREC_HARNESS bash "$d/tests/lookaround/run_product_emit.sh" >"$PW/$id.log" 2>&1
+        first="$(grep -m1 "^FAIL: product-emit: decline $site " "$PW/$id.log")"
+        if [ -n "$first" ]; then red=$((red + 1)); echo "PLANT $id ($site): RED ($first)"
+        else echo "PLANT $id ($site): GREEN (not caught: $(grep -c '^FAIL' "$PW/$id.log") other FAIL lines)"; fi
+    done
+    echo "plants: $red of $n red"
+    [ "$red" -eq "$n" ]
+    exit $?
+fi
 # CHKBUILDS (`nodes|flags|pattern`, checkers.md U3 step 1 NESTED-LOOP-GROWTH
 # R1, r193 F19: its own binding, two-sided): under the lever and
 # PCREC_DFA_BUILD_TRACE, the checker builds (`site=checker-*` lines) of EACH
@@ -455,8 +498,11 @@ extra="$(comm -13 <(printf '%s\n' "$tsites") <(printf '%s\n' "$listed" | cut -d'
 [ -z "$miss" ] || bad "decline tie: decline_rows[] site(s) with no cell or cost row: $miss"
 [ -z "$extra" ] || bad "decline tie: listed site(s) not in decline_rows[]: $extra"
 [ "$ntsites" -eq 9 ] || bad "decline tie: decline_rows[] has $ntsites named rows, pinned 9 (re-derive DELIBERATELY)"
-[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] &&
-    ok "decline tie: the $ntsites decline_rows[] sites are each one cell or cost row"
+wsites="$(printf '%s\n' "$DECLINE" | cut -d'|' -f1 | grep . | sort -u)"
+psites="$(for kv in $DECLINE_PLANTS; do echo "${kv%%=*}"; done | sort)"
+[ "$wsites" = "$psites" ] || bad "decline tie: the generated plants' sites ($(echo $psites)) are not the witnessed rows ($(echo $wsites))"
+[ -z "$dup$miss$extra" ] && [ "$ntsites" -eq 9 ] && [ "$wsites" = "$psites" ] &&
+    ok "decline tie: the $ntsites decline_rows[] sites are each one cell or cost row, each witnessed row one generated plant"
 
 # STATE COUNT (U2e-2 gate item 4, lane u2e2b6): tests/lookaround/
 # product_state_count.tsv's 51 census rows; the lever-on minimized SEARCH

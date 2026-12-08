@@ -4147,26 +4147,55 @@ static bool dfact_tagged(const Dfa *d) { return d->tagged; }
 static bool (*const dfact_rows[])(const Dfa *) = {
     pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
 };
+/* [CHECKERS] U3 step 1 FOLD-FAMILY (2) ONE-DECLINE-TABLE (r175 GENERAL-5,
+ * ruling R-2): `witness` is each site's answer witness, the cells
+ * tests/lookaround/run_product_emit.sh reads (it holds no list of its own):
+ * one `entry|subject|startpos|answer|pattern` line per cell (entry s =
+ * `_search`, m = `_match`; the answer libpcre2 10.46's; the subject read
+ * with printf %b), compiled under the lever; deleting the site moves the
+ * witness's answer (or refuses its compile). Or the declared kind `cost`: a
+ * site that declines on PRICE, no answer red by construction. The runner
+ * also GENERATES each witnessed row's deletion plant from this table (the
+ * row's fact set emptied). TEST DATA HELD IN C, read by no C code: the
+ * column lives where the site does, so a new site cannot land without its
+ * witness (the runner's tie reds an empty one). */
 static const struct {
     const char *name;
-    unsigned    facts;   /* DFACT_* bits */
+    unsigned    facts;     /* DFACT_* bits */
+    const char *witness;   /* its answer cells, or "cost" (above) */
 } decline_rows[PCREC_DSITE_N] = {
-    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED },
-    [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED },
-    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED },
-    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED },
-    [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED },
+    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED,
+        "s|acabc|0|4,5|(?<=ab)c\\b" },
+    [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED,
+        "s|abcdf|0|2,5|(?<=ab)c[de]f" },
+    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,
+        "s|abc|2|3,3|(?<!ab)c*" },
+    /* landing (lane landproof): a checker context byte `x` OUTSIDE the
+     * first-byte set; the NEXT block lands on `x` and `s0` alone misses the
+     * fresh "after x" state */
+    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED,
+        "s|xa|0|1,2|[ab](?:c(?<=xac)|)\n"
+        "s|zxacb|0|2,3|[ab](?:c(?<!xac)|)" },
+    [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED,
+        "m|abxxxxxxxx|2|10|(?<=ab)x{8}" },
     /* (g)(1): a one-byte seed at `n`/`n - 1` (`revend_seed_state`), wrong
      * on a primed `rdfa` (a lookahead-only product, `z(?=ab)`). Its second
      * member, `resolves`, was deleted by u2e2b6 (r174 GENERAL-4): since (d)
      * every reverse form over a resolves machine, rev-end's included, carries
      * the switch, the twin and the edge, so rev-end on it answers right */
-    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED },
-    [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED },
-    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS | DFACT_TAGGED },
+    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED,
+        "s|xxa\\n|0|1,3|x(?=a\\n)a$" },
+    /* cover-entry (r175 GENERAL-1): a negative lookbehind keeps row 0 of the
+     * start-index column live */
+    [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED,
+        "s|xya|0|-|(?<!xy)a\n"
+        "s|abc|0|-|(?<!ab)c" },
+    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS | DFACT_TAGGED,
+        "s|aabc|0|1,3|a(?=bc)b?" },
     /* (a) [r167 D9, r168 B3]: the landmark verify on a primed `adfa` would
      * prime from every seed (O(seeds x before)); declined at the BUILD gate */
-    [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED },
+    [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED,
+        "cost" },
 };
 
 bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)
