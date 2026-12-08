@@ -2,11 +2,11 @@
 # u3s2 step-2 binding sweeps (checkers.md step 2 "THE INVOCATIONS"):
 #  A  REF = base fedd02745 (archived build), BIN = lever + deny wrapper,
 #     streams c-default,c-vm,emit-ir,facts (self-check on)
-#  B  the same pair with --extra=-fprefilter, streams c-default,c-vm,emit-ir-auto,
-#     --no-differ-floor (the design's literal "SAME pair")
-#  B2 lever-only wrapper with --extra=-fprefilter, streams c-default,c-vm
-#     (the binding sentence "lever + -fprefilter == today's -fprefilter": the
-#     yield itself; the lever+deny pair cannot see it)
+#  Y  (r196 IDENTITY-2/3/4, replaces the committed rc=1 B and B2 runs) the yield's
+#     binding: lever-only wrapper, `--extra-base=-fprefilter` (both sides, no
+#     arms family), streams c-vm,emit-ir,emit-ir-auto,stderr, full corpus. B (lever + deny
+#     + -fprefilter) cannot see the yield (r196 IDENTITY-1); c-default is not run
+#     (its reach floor is the plain run's pin, IDENT_AXIS_STREAMS)
 #  C  stream 5 (dumps): the step's plain build/pcrec vs base, the declared
 #     --list-axes row ctx-node@2
 W=/home/pcrec/projects/pcrec/worktrees/u3s2
@@ -26,7 +26,6 @@ run() { # NAME ARGS...
     echo "rc=$?" >> "$S/sweep_$n.log"
 }
 run A  --bin "$B/levdeny" --streams c-default,c-vm,emit-ir,facts
-run B  --bin "$B/levdeny" --no-self-check --extra=-fprefilter --streams c-default,c-vm,emit-ir-auto --no-differ-floor
-run B2 --bin "$B/lever"   --no-self-check --extra=-fprefilter --streams c-default,c-vm --no-differ-floor
+run Y  --bin "$B/lever"   --no-self-check --extra-base=-fprefilter --streams c-vm,emit-ir,emit-ir-auto,stderr --no-differ-floor
 run C  --bin "$B/pcrec.step" --no-self-check --streams dumps --dumps-declared-rows=--list-axes:ctx-node@2
 echo ALLDONE > "$S/sweeps.done"
