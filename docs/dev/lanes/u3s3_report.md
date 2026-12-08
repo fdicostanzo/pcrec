@@ -314,3 +314,38 @@ The trace shows the product attempt's search machine refused at N1, and the retr
   - `200-main-u3s3fix-test`: make test, 89 sections.
   - `200-main-u3s3fix-mech`: 23 rows (S3821, S3822, S4425-S4442, S627, S631, S645).
   - `200-main-u3s3fix-card`: the card, writing `$PCREC_TMPDIR/scratch/u3s3fix/card.tsv`.
+
+## Triage (lane u3s3tri, 2026-12-08)
+
+Job 200-main-u3s3fix-test (job.log.make; verdict RED, make's own
+`*** [Makefile:748: test-codegen]` and `*** [Makefile:595: test-cloud-population]`
+lines, nothing else red). Both were stale pins/guards moved by the r197 fixes,
+not product regressions.
+
+1. test-codegen: `[K37]` bare-compiler-call guard (run_codegen_tests.sh, script 0 of
+   run_group; the other 21 scripts passed). It flagged
+   tests/codegen/run_n1_budget.sh:204 `LIBA="${LIBPCREC:-$(dirname "$PCREC")/libpcrec.a}"`,
+   a line added by 3ada18319 (RAISE-ONLY-FAMILY §9): the loose site regex sees the bare
+   compiler token on an assignment that is not an invocation. Fix (a0bb3b434): spell it
+   `${PCREC%/*}` (the form run_encoding_checks.sh:430 already uses); no allowlist row
+   added (stop rule not reached; K37 allowlist untouched).
+2. test-cloud-population: kinds ubsan and asan: `DROPPED (in no shard):
+   tests/lookaround/run_decline_pins.sh`, the san shim 012fbaf78 (F12) added to
+   tests/lib/san_scripts.txt without regenerating tests/ci/cloud_san_shards.tsv. Fix:
+   `make cloud-reweight KIND=ubsan` and `KIND=asan` (table regenerated, no measuring),
+   committed alone. The mech shard table was NOT stale (90 shards hold the 1693 ids).
+   `git log --since=14.days` on cloud_san_shards.tsv: one prior row (5c3fad200, a
+   different cause), so the stop rule did not fire.
+
+Checks run on the branch after the fixes: `bash tests/ci/cloud_population.sh` (all four
+kinds hold their populations), `python3 scripts/check_sab_reach_arms.py --selftest`
+(green), `python3 scripts/m6read_check_sab_anchors.py` (all anchors resolve, plants
+apply), `python3 tests/core/start_readers_check.py` (all PASS). No sabotage rows were
+added or deleted by the triage.
+
+OWED: fresh full make test, queued as 200-main-u3s3tri-test (owner main, prio 200;
+the box was held by the bench check job b154chk when queued; cap 9000 s, last run
+took 2948 s, so it must start by about 21:30 to finish before the 00:30 bench window).
+Completion line: `sections ran: 89/89` in its job.log.make; verdict = make's
+`*** [(Makefile:N: )test-X] Error` lines (grep -E). The mech and card jobs
+(200-main-u3s3fix-mech/-card) stay queued, waiting on the failed fix-test key.
