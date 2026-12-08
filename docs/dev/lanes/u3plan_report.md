@@ -304,6 +304,60 @@ Findings reported rather than applied as stated:
 - F15 named S3953 dead at 4a; under F11 its cell disappears at step 2, so it is retired there.
 - F16's two-occurrence estimate (x1.11) is arithmetic from R11-3's one-body probe, not a measured compile; the card measures it at step 3.
 
+## REVISION 11.1 (lane u3rev111, sonnet, 2026-12-08): confirmation review r194 applied
+
+### Summary (rev 11.1)
+
+TEXT ONLY: checkers.md "U3: the default flip" REVISION 11.1; no build go; nothing under src/ or tests/ changed; no compile run beyond two committed evidence scripts. All 16 named edits of review r194 applied as stated (verdict READY-WITH-NAMED-EDITS, rulings 1-5), with ruling 2's choices (F2: `attrib_first` a `FitCells` member; F4 (iii): the driver prints the `decline=product site=` line) and ruling 3 (F1: the normalizer's line set derived from every output surface). Nothing was reported rather than applied: no edit failed to apply.
+
+### Plan (rev 11.1)
+
+Build order unchanged. Step 2 gains the deny's kill row and the yield's witness row in the lever leg of run_core_tests.sh, the one-sided emit_sweep invocations, the fence-marker and retirement text, and drops `--list-flags`; step 3 gains the exported site-A wrapper, the designed site column, the driver's trace line and the normalizer's line set.
+
+### Bench (rev 11.1)
+
+Unchanged. No bench run.
+
+### Policy options (rev 11.1)
+
+`size-policy` options and recommendation unchanged; its fact (5) gains the facts listing's two stamp rows per encoding and `--emit-ir`'s role line (F1). `deny-spelling` fact (3)'s stale step number fixed (F16).
+
+### Open rulings (rev 11.1)
+
+None new. F9 is recorded as CONDITIONAL on `deny-tier` (a): under PUBLIC the INTERNAL text and the arm retirement's PUBLIC-only qualifier are moot (r194 ruling 4).
+
+### Runs (rev 11.1)
+
+Both scripts committed under `u3plan_evidence/`; both re-run after the last edit.
+- R111-1 `rev111_surfaces.sh` -> `rev111_surfaces.txt` (`build/pcrec` of this worktree, `src/` identical to the evidence base): every output surface run on `(?<=ab)c` and `a+b`. Artifact `.c`: 3 stamp lines by default, 4 under `-fcomments` (the `.h`: 0); `--emit-facts`: 2 rows (4 for `byte,utf8`); `--emit-ir`: 1 role line. The grep of `fit.why`'s readers under src/gen prints six lines, the four sites GU1 lists.
+- R111-2 `rev111_site.py` -> `rev111_site.txt` (stdlib only, from the committed `rev11_arms.tsv`; exits non-zero unless exactly three cells differ): 47 pin rows per arm; `SITE_designed` differs from `SITE_rev11` on 3 cells (two-occurrence pin auto C -> A; the two NFA-cap pins `--engine=dfa` none -> C). Counts: auto A 7 / B 23 / C 4 / admit 13; `--engine=dfa` A 7 / B 24 / C 3 / admit 13; `-fprefilter` yields 47.
+- Owed: `bash scripts/plan_lint.sh` and `make test-spec-history` (see STATE AT HANDOFF for their results).
+
+### Disposition of every r194 item
+
+| r194 item | edit in checkers.md |
+|---|---|
+| F1 (ruling 3, 5) | GU1: the stamp line set defined by two derivations (the field's readers AND every output surface run); the facts listing's two rows per encoding and `--emit-ir`'s role line added; GU1's "facts ... byte for byte" corrected; standing question 3; the footprint's WHY-readers paragraph; step 3's declined binding pin, its derivation bullet (rewritten as two derivations, one normalizer table for streams 1, 2, 3, 6, 7), the declared-list bullet, step 4a's gate sentence; a plant (normalizer without the facts rows); `size-policy` fact (5); R111-1 |
+| F2 (ruling 2) | `attrib_first` is a `FitCells` member after `pfwhy`, true only in `decline-product`'s `.cells`; the walk scans `fit_seq[0..n)` forward and sets `*from = ESEL_FROM_ROW + i`; selfcheck rule and footprint (typedef, `.cells` initializers, `pcrec_fit_cells_row_name`, sabotage rows) named |
+| F3 | site A's call: the exported wrapper `pcrec_look_lb_decline(cx, limit, lb)` in dfa.c; the pass runs with `build_site` saved/set/restored (prime_build's shape); the false rationale replaced with the cites |
+| F4 (ruling 2, 3) | the designed site column committed (R111-2, three overrides with reasons) and bound to; "three cells"; the driver prints `decline=product site=<exit>` once, vocabulary `lb`/`cells`/the `decline_kinds[]` `.name`/`size`, mapped lb -> A, cells -> B, other -> C; `yields`'s observable stated |
+| F5 | the DFA conjunct latched where selection writes `cx->job->fit`; the [NEVER-MATCH] reassignment never makes an attempt product-bearing; the fit row's `applies` reads the latch |
+| F6 | step 2: one row in run_core_tests.sh's lever leg, `(?<=ab)c` under `--harness=product <deny>` -> `RX_ENGINE "vm"`, named as S<next>'s kill |
+| F7 | step 2: a second row, `(?<=ab)c` under `--harness=product -fprefilter` -> rc 0, `cmp`-equal to `build/pcrec -fprefilter`, named as the yield plant's witness |
+| F8 | step 2's binding: REF = the base `build/pcrec` (`--ref-bin`), `--bin` = a wrapper over the step's `pcrec-harness --harness=product <deny>`; the `-fprefilter` half the same pair with `--extra=-fprefilter` over streams 1-2 and 7, `--no-differ-floor` stated |
+| F9 (ruling 4) | conditional on `deny-tier` (a): the INTERNAL mechanism stated per flag_demote_map.md §1.2/§1.3 item 3 (`xdeny`, `xflags_or`, `pcrec_cx_has`); the `harness-only:*` arm retirement and S3953's marked PUBLIC-only |
+| F10 | every rewritten spec line still naming `--harness=` keeps the `harness-only` marker (run_lever_fence.sh (c)); registry.md §7¶5 and §6's `harness-only:` value retired with the arm |
+| F11 | `--list-flags` struck (the option does not exist) |
+| F12 | `kept` described correctly; the check named: run_prechecks.sh [6b] |
+| F13 | step 3's spec list: dec_fallback.md §1.7's new first rule, §1.2's column, §6.2's order |
+| F14 | the three readers of the fired record named with their holding reasons (`pf->degraded`, the `VM_PREFILTER_WHY` scan, the `fit-sel1-drop` invariant); the first cross-refers DECLINE-DEGRADED-PART |
+| F15 | the plant's stated outcome corrected: the arrival reaches the [SEL-1] rows, the artifact stamps their value, never `declined-lookaround-dfa`; to be confirmed on the step-3 plant build |
+| F16 | both stale "step 3b" references fixed ("step 2"): the units table's U3 row and the `deny-spelling` fact (3) |
+
+### Checks
+
+No `plan.md:N` cites added (plan_lint 0 violations). The facts-listing claim (F1) was reproduced by running the surface, not copied from the review.
+
 ## STATE AT HANDOFF
 
-Lane u3rev11 (2026-12-08): REVISION 11 delivered on lane/u3plan (r193 applied, rulings 1-4; this report's "REVISION 11" section; evidence `rev11_arms.py/.tsv`, `score11.py`/`score11_4a887001c.txt`, `rev11_spot.sh/.txt`, `rev11_r1except.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none. No build go; nothing under src/ or tests/ changed. Next: the manager's check of rev 11 against r193 (or a light re-check), then the owner questions (`size-policy` facts re-checked, options unchanged). Before it: lane u3rev101 (2026-12-08): REVISION 10.1 (r192 applied); lane u3rev10 (2026-12-08): REVISION 10 (r191 applied); rulings empty at every read throughout.
+Lane u3rev111 (2026-12-08): REVISION 11.1 delivered on lane/u3plan (r194's 16 named edits and rulings 1-5 applied; this report's "REVISION 11.1" section; evidence `rev111_surfaces.sh/.txt`, `rev111_site.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none. No build go; nothing under src/ or tests/ changed. Next: the manager's diff read of 11.1 against the r194 list (no further critic round, ruling 1), then the owner questions. Before it: lane u3rev11 (2026-12-08): REVISION 11 delivered on lane/u3plan (r193 applied, rulings 1-4; this report's "REVISION 11" section; evidence `rev11_arms.py/.tsv`, `score11.py`/`score11_4a887001c.txt`, `rev11_spot.sh/.txt`, `rev11_r1except.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none. No build go; nothing under src/ or tests/ changed. Next: the manager's check of rev 11 against r193 (or a light re-check), then the owner questions (`size-policy` facts re-checked, options unchanged). Before it: lane u3rev101 (2026-12-08): REVISION 10.1 (r192 applied); lane u3rev10 (2026-12-08): REVISION 10 (r191 applied); rulings empty at every read throughout.
