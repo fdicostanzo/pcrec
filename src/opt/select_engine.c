@@ -424,9 +424,10 @@ static const char ISLAND_ANCHOR_WHY[] =
  * the fallback, never asked: no exclusion, the island node's own WHY, the
  * DFA (char-stepped) alone. `mask` is the engines each row admits (r170
  * MEMSTRUCT-3: the table answers the whole slot, no hand ternary after it). */
+/* [CHECKERS] U3 step 3c (`island-wording` (b), D206; D174): ONE node-free
+ * string, no mechanism name; printed at offset 0, the excluded node's. */
 static const char ISLAND_PRODUCT_WHY[] =
-    "a lookaround hosted as a checker product beside a word boundary over "
-    "the Unicode word set";
+    "a lookaround beside a word boundary over the Unicode word set";
 typedef struct {
     const char *why;
     const Ast *(*node)(Ctx *cx, const Ast *root);   /* the excluded node, or NULL */

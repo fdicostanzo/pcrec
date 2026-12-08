@@ -4,7 +4,9 @@ Cut from `docs/design/checkers.md` (Goals; "In one page"; 3.6-3.8; Part 6, 6.1's
 U2e-2 section's gates), `docs/spec/tuning.md` §2.32 (row 2), `docs/spec/registry.md` §6¶3b and
 `docs/spec/match_api.md` §3.1, §6.3.3, §6.3.4, by lane u2fextract, 2026-12-06, at main `31fb0ea54`.
 Where the design note and the spec disagree on a caller-visible fact the spec wins; none was found.
-Never edit this file on its own: re-cut it from the note (docs/design/CLAUDE.md).
+Never edit this file on its own: re-cut it from the note (docs/design/CLAUDE.md). P11's quoted
+refusal re-cut from `docs/spec/tuning.md` §2.32 row 2 by lane u3s3 ([CHECKERS] U3 step 3c,
+`island-wording` (b)).
 
 The blinded author (D27) gets THIS FILE (plus the spec files named in "How to drive it"). It states
 the PROMISE: which patterns are hosted as checker products under the test-only `product` lever,
@@ -159,7 +161,7 @@ itself is not the named node. A start anchor beside a hosted LOOKAHEAD ALONE doe
 **P11. Excluding shape B: a hosted lookaround beside a Unicode word boundary.** Under
 `-e utf8 --ucp` (the Unicode word set) a pattern that has a hosted lookaround AND a `\b` or `\B`
 outside lookarounds is refused (exit 1, no output file):
-`pcrec: a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW) (pattern offset N)`,
+`pcrec: a lookaround beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW) (pattern offset N)`,
 N the offset of the hosted lookaround. Restricting the word set (`(?aW)` before the `\b`, or at the
 pattern's start) or dropping `--ucp` makes the same pattern compile, hosted, with libpcre2's
 answers. The refusal applies only to this combination under the lever.
