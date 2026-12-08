@@ -1,0 +1,163 @@
+== 0. ROWS WHERE THE BIT DIFFERS FROM pb0: [('m2828', 'admit'), ('m5953', 'admit'), ('x:F7-nfacap', 'C')]
+== 1. THE COUNTER'S DISTRIBUTION (acells0 = attempt 0's mandatory cells at intern)
+population rows 580 (rev-9 546 + rev-10 new witnesses 11 + composed 23); movers 520
+movers, largest acells0 first (tag, acells0, lb, exit0, pattern):
+  m256       253248      2 done                     (?<=\\p{L})x
+  m257       253248      2 done                     (?<!\\p{L})x
+  m5904        8401     37 done                     (?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+  m5141        6318    301 done                     (?<!x{300})c+
+  m5173        4521    301 done                     (?<=a{300})c+
+  m5167        2718    301 done                     x(?=y{300})
+  m2846        1301     17 done                     (?<=Content-Length: )\\d
+  m979         1083      2 done                     (?<![a-])(?<!\\W)[ab]*?(?:ab|b)+
+movers' acells0: median 95, p90 231, p99 2718
+
+== 2. THE GAP in the counter's unit
+largest corpus/bench mover the policy keeps: m5904 8401
+smallest corpus/bench mover above it: m256 253248 ((?<=\\p{L})x)
+witness intent: admit max c:layered4 9174; decline min w:F1-dw10 20620 -> budget gap [9174, 20620)
+gap geometric centre 13754 (log2 13.75); nearest power of two 16384 (log2 14); inside the gap: True
+margins at 16384: x1.95 over the largest kept corpus mover, x1.79 over the largest kept witness, x1.26 under the smallest intended decline
+
+== 3. VERDICTS AT B = 8192
+corpus/bench movers declined beyond the \p{L} pair and the x65 pair: m5904 (8401)
+corpus/bench rows by verdict: {'admit': 517, 'B': 3, 'A': 2}
+admitted rows 543: worst bytes w:ab64 x5.54 ((?<=ab{64})b*); worst instructions m2862 x5.70 ([a-c]?(?=qz))
+total compile instructions (rows with D, composed excluded) vs today: x0.81
+per witness (tag, acells0, lb, exit0, verdict, bytes, instr):
+  m256                 253248      2 done                       B       x1.00   x1.05  (?<=\\p{L})x
+  m257                 253248      2 done                       B       x1.00   x1.09  (?<!\\p{L})x
+  m5070                 15490  65536 refused:checker-forward    A       x1.00   x1.51  (?<=a{65535})x
+  m5072                 15490  65001 refused:checker-forward    A       x1.00   x1.46  (?<=(?:a{1000}){65})x
+  m5141                  6318    301 done                       admit   x5.19   x2.27  (?<!x{300})c+
+  m5167                  2718    301 done                       admit   x1.06   x1.50  x(?=y{300})
+  m5173                  4521    301 done                       admit   x2.90   x1.46  (?<=a{300})c+
+  m5904                  8401     37 done                       B       x1.00   x1.14  (?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+  w:r161rep1           384966     39 retry                      B       x1.00   x1.78  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep2           491967     78 done                       B       x1.00   x1.59  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep5           810864    195 done                       B       x1.00   x1.24  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep10          822555    390 refused:search             B       x1.00   x1.03  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:ucp                268731      3 done                       B       x1.00   x1.02  (?<!\xc3\xa9)\\w+
+  w:ab64                 7434     66 done                       admit   x5.54   x2.09  (?<=ab{64})b*
+  w:ab32                 2202     34 done                       admit   x2.23   x0.94  (?<=ab{32})b*
+  w:ab36                 2688     38 done                       admit   x2.52   x1.03  (?<=ab{36})b*
+  w:y300                 2718    301 done                       admit   x1.06   x1.50  x(?=y{300})
+  w:F1-aab13           123648     15 done                       B       x1.00   x1.27  (?<=a[ab]{13})b*
+  w:F1-AZ12             82082     14 done                       B       x1.00   x1.19  (?<=[A-Z][A-Za-z]{12})x
+  w:F1-adot12           82082     14 done                       B       x1.00   x1.22  (?<=a.{12})x
+  w:F1-dw10             20620     12 done                       B       x1.00   x1.68  (?<=\\d\\w{10})\\s
+  w:F5-adot14           96000     16 refused:checker-forward    B       x1.00   x1.22  (?<=a.{14})x
+  w:F5-aab14            96000     16 refused:checker-forward    B       x1.00   x1.26  (?<=a[ab]{14})b*
+  w:F5-adot13          164013     15 retry                      B       x1.00   x1.22  (?<=a.{13})x
+  w:F6-zz12             41098      3 done                       B       x1.00   x1.03  (?<=zz)[ab]*a[ab]{12}c
+  w:F6-zz13             82063      3 done                       B       x1.00   x1.02  (?<=zz)[ab]*a[ab]{13}c
+  w:LB-a2000            30021   2001 done                       B       x1.00   x5.30  (?<=a{2000})x
+  w:LB-a8000            15490   8001 refused:checker-forward    B       x1.00  x19.12  (?<=a{8000})x
+  w:LB-a31999           15490  32000 refused:checker-forward    A       x1.00   x1.25  (?<=a{31999})x
+  w:LB-a32000           15490  32001 refused:checker-forward    A       x1.00   x1.25  (?<=a{32000})x
+  w:LB-ahead32000       64000  32001 refused:checker-forward    A       x1.00   x1.25  x(?=y{32000})
+  w:LB-nest             96000  40001 refused:checker-forward    A       x1.00   x1.28  (?<=(?:ab{99}){400})x
+  x:F1-define             113      5 done                       admit   x0.68   x0.84  (?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+  x:F1-row1               140      5 done                       admit   x0.60   x1.22  (?<=ab{3})x(?:(?<=x)){5000}y
+  x:F1-row1-noctx       40094  10005 refused:reverse            A       x1.00   x1.07  (?<=ab{3})x(?:(?<=x)){5000}y
+  x:F2-copies           34006   8200 done                       A       x1.00   x1.00  (?:(?<=a{40})a){200}
+  x:F4-crep            160063      3 done                       B       x1.00   x1.03  (?<=ab)c{20000}
+  x:F7-nfacap               0      0 retry                      C       x1.00   x1.84  x(?=(?:y{1,50000}){3})
+  x:F7-search          128018      3 refused:search             B       x1.00   x1.05  (?<=ab)c[ab]*a[ab]{20}
+  x:pin-two             84032   6002 done                       B       x1.00   x8.00  (?<=a{3000})x(?=y{3000})
+  x:pin-rep2             1058    126 done                       admit   x0.19   x0.58  (?:(?<=ab{40})c){2,}
+  x:pin-ahead           60448   9001 refused:checker-reverse    A       x1.00   x1.08  x(?=y{9000})
+  x:utf8-e100            4229    201 done                       admit   x1.23   x1.29  (?<=\xc3\xa9{100})x
+  c:layered1              150      4 done                       admit   x0.58   x0.71  (?<=[a-z]{3})[a-z0-9]{2,6}
+  c:layered2             2157      9 done                       admit   x1.06   x1.32  (?<=[a-z]{3})[a-z0-9]{2,6}(?=[a-z0-9]{4})
+  c:layered3             5324     12 done                       admit   x1.17   x1.94  (?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z
+  c:layered4             9174     16 done                       B       x1.00   x2.19  (?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z
+  c:layered5           221078     20 done                       B       x1.00   x1.50  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a
+  c:layered6           214334     24 done                       B       x1.00   x1.55  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a
+  c:layered7           244956     27 done                       B       x1.00   x1.47  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})(?
+  c:layered8           245980     31 done                       B       x1.00   x1.51  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})(?
+
+== 3. VERDICTS AT B = 16384
+corpus/bench movers declined beyond the \p{L} pair and the x65 pair: none
+corpus/bench rows by verdict: {'admit': 518, 'B': 2, 'A': 2}
+admitted rows 545: worst bytes w:ab64 x5.54 ((?<=ab{64})b*); worst instructions m2862 x5.70 ([a-c]?(?=qz))
+total compile instructions (rows with D, composed excluded) vs today: x0.90
+per witness (tag, acells0, lb, exit0, verdict, bytes, instr):
+  m256                 253248      2 done                       B       x1.00   x1.07  (?<=\\p{L})x
+  m257                 253248      2 done                       B       x1.00   x1.11  (?<!\\p{L})x
+  m5070                 15490  65536 refused:checker-forward    A       x1.00   x1.51  (?<=a{65535})x
+  m5072                 15490  65001 refused:checker-forward    A       x1.00   x1.46  (?<=(?:a{1000}){65})x
+  m5141                  6318    301 done                       admit   x5.19   x2.27  (?<!x{300})c+
+  m5167                  2718    301 done                       admit   x1.06   x1.50  x(?=y{300})
+  m5173                  4521    301 done                       admit   x2.90   x1.46  (?<=a{300})c+
+  m5904                  8401     37 done                       admit   x2.03   x1.22  (?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+  w:r161rep1           384966     39 retry                      B       x1.00   x2.02  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep2           491967     78 done                       B       x1.00   x2.18  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep5           810864    195 done                       B       x1.00   x1.48  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:r161rep10          822555    390 refused:search             B       x1.00   x1.06  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1
+  w:ucp                268731      3 done                       B       x1.00   x1.02  (?<!\xc3\xa9)\\w+
+  w:ab64                 7434     66 done                       admit   x5.54   x2.09  (?<=ab{64})b*
+  w:ab32                 2202     34 done                       admit   x2.23   x0.94  (?<=ab{32})b*
+  w:ab36                 2688     38 done                       admit   x2.52   x1.03  (?<=ab{36})b*
+  w:y300                 2718    301 done                       admit   x1.06   x1.50  x(?=y{300})
+  w:F1-aab13           123648     15 done                       B       x1.00   x1.54  (?<=a[ab]{13})b*
+  w:F1-AZ12             82082     14 done                       B       x1.00   x1.38  (?<=[A-Z][A-Za-z]{12})x
+  w:F1-adot12           82082     14 done                       B       x1.00   x1.43  (?<=a.{12})x
+  w:F1-dw10             20620     12 done                       B       x1.00   x1.84  (?<=\\d\\w{10})\\s
+  w:F5-adot14           96000     16 refused:checker-forward    B       x1.00   x1.43  (?<=a.{14})x
+  w:F5-aab14            96000     16 refused:checker-forward    B       x1.00   x1.51  (?<=a[ab]{14})b*
+  w:F5-adot13          164013     15 retry                      B       x1.00   x1.42  (?<=a.{13})x
+  w:F6-zz12             41098      3 done                       B       x1.00   x1.06  (?<=zz)[ab]*a[ab]{12}c
+  w:F6-zz13             82063      3 done                       B       x1.00   x1.04  (?<=zz)[ab]*a[ab]{13}c
+  w:LB-a2000            30021   2001 done                       B       x1.00   x6.05  (?<=a{2000})x
+  w:LB-a8000            15490   8001 refused:checker-forward    C       x1.00  x61.89  (?<=a{8000})x
+  w:LB-a31999           15490  32000 refused:checker-forward    A       x1.00   x1.25  (?<=a{31999})x
+  w:LB-a32000           15490  32001 refused:checker-forward    A       x1.00   x1.25  (?<=a{32000})x
+  w:LB-ahead32000       64000  32001 refused:checker-forward    A       x1.00   x1.25  x(?=y{32000})
+  w:LB-nest             96000  40001 refused:checker-forward    A       x1.00   x1.28  (?<=(?:ab{99}){400})x
+  x:F1-define             113      5 done                       admit   x0.68   x0.84  (?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+  x:F1-row1               140      5 done                       admit   x0.60   x1.22  (?<=ab{3})x(?:(?<=x)){5000}y
+  x:F1-row1-noctx       40094  10005 refused:reverse            B       x1.00   x4.03  (?<=ab{3})x(?:(?<=x)){5000}y
+  x:F2-copies           34006   8200 done                       B       x1.00   x1.35  (?:(?<=a{40})a){200}
+  x:F4-crep            160063      3 done                       B       x1.00   x1.03  (?<=ab)c{20000}
+  x:F7-nfacap               0      0 retry                      C       x1.00   x1.84  x(?=(?:y{1,50000}){3})
+  x:F7-search          128018      3 refused:search             B       x1.00   x1.11  (?<=ab)c[ab]*a[ab]{20}
+  x:pin-two             84032   6002 done                       B       x1.00   x8.11  (?<=a{3000})x(?=y{3000})
+  x:pin-rep2             1058    126 done                       admit   x0.19   x0.58  (?:(?<=ab{40})c){2,}
+  x:pin-ahead           60448   9001 refused:checker-reverse    B       x1.00   x1.96  x(?=y{9000})
+  x:utf8-e100            4229    201 done                       admit   x1.23   x1.29  (?<=\xc3\xa9{100})x
+  c:layered1              150      4 done                       admit   x0.58   x0.71  (?<=[a-z]{3})[a-z0-9]{2,6}
+  c:layered2             2157      9 done                       admit   x1.06   x1.32  (?<=[a-z]{3})[a-z0-9]{2,6}(?=[a-z0-9]{4})
+  c:layered3             5324     12 done                       admit   x1.17   x1.94  (?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z
+  c:layered4             9174     16 done                       admit   x1.68   x3.01  (?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z
+  c:layered5           221078     20 done                       B       x1.00   x2.19  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a
+  c:layered6           214334     24 done                       B       x1.00   x2.31  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a
+  c:layered7           244956     27 done                       B       x1.00   x2.17  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})(?
+  c:layered8           245980     31 done                       B       x1.00   x2.26  (?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})(?
+
+== 4. THE BOUND'S PREMISES, re-checked on the trace (rows with a completed first checker group)
+premise (1) summed, lb <= interned checker states of that NFA: 568 rows checked, 0 violations []
+premise (2), lb <= the attempt's mandatory cells (acells0), completed attempts: 562 rows, 0 violations []
+lb == interned checker states exactly: 383 of 568
+
+== 5. rev 9's LB column vs the stated formula (r191 F3)
+rows where rev9.py's LB (max over bodies, sre characters) differs from rev 10's lb: 55 of 546
+  w:r161rep10  rev9      3  rev10    390  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})
+  w:r161rep5   rev9      3  rev10    195  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})
+  w:r161rep2   rev9      3  rev10     78  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})
+  w:r161rep1   rev9      3  rev10     39  (?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})
+  m6016        rev9      4  rev10     11  (?=go)(?=.o.)(?=..l)...f
+  m6059        rev9      4  rev10     10  (?=go)(?=[a-z]o)(?=[a-z]{2}l)[a-z]{3}f
+  m2828        rev9      4  rev10      0  (?:foo(?=bar)baz){0}x
+  m2856        rev9      4  rev10      8  (?<=foo)bar(?=baz)
+  m2866        rev9      4  rev10      8  (?<=foo)\\w*(?=bar)
+  m5881        rev9      3  rev10      7  (?<=\xe6\x97\xa5\xe6\x9c\xac)\xe8\xaa\x9e
+  m5889        rev9      4  rev10      8  (?:(?<=foo)bar)+
+  m5899        rev9      4  rev10      8  (?<=foo)bar|(?<=foo)baz
+largest lb over corpus movers: m5141 301 ((?<!x{300})c+)
+
+== 6. THE OPTIONS TABLE'S SITE-B ROWS, on rev 9's population of 546 (rev 9's columns)
+  LB alone, B=8192       declines 2 / 10; movers bytes p99 x1.46 max x17.42, instr p99 x3.02 max x5.70; population max bytes x35.28 instr x220.01; total instr x2.60
+  LB + P4 cells, B=8192  declines 5 / 20; movers bytes p99 x1.17 max x5.19, instr p99 x2.93 max x5.70; population max bytes x5.54 instr x19.12; total instr x0.75
+  LB alone, B=16384      declines 2 / 10; movers bytes p99 x1.46 max x17.42, instr p99 x3.02 max x5.70; population max bytes x35.28 instr x220.01; total instr x2.60
+  LB + P4 cells, B=16384 declines 4 / 20; movers bytes p99 x1.18 max x5.19, instr p99 x2.93 max x5.70; population max bytes x5.54 instr x61.89; total instr x0.85

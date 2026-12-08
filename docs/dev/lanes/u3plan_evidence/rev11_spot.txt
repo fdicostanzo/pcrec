@@ -1,0 +1,12 @@
+== site A's probe (PCREC_U3_STOP=1: exits after the FIRST body's lowering and width walk), instructions:u
+(?<=a{9000})x(?=y{9000}) rc=7 one-body=4523727
+(?<=a{65535})x rc=7 one-body=30402152
+== where the NFA cap fires on x(?=(?:y{1,50000}){3}) (gdb backtrace, frames 9-11)
+#9  pcrec_build_nfa 
+#10 checker_build 
+#11 pcrec_build_min_dfa 
+== the same cap BEFORE any lookaround entry, (?:y{1,50000}){3}(?<=ab)c: default vs lever WHY
+default: #define RX_ENGINE_SEL "collapsed-prefilter"
+default: #define RX_ENGINE_WHY "(\?<=...) at pattern offset 17"
+lever:   #define RX_ENGINE_SEL "collapsed-prefilter"
+lever:   #define RX_ENGINE_WHY "dfa overflowed: >131072 NFA states at pattern offset 0"
