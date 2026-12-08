@@ -763,7 +763,7 @@ fi
 # `kind=list`. The literal order below is the spec sentence's, written here and
 # not read off the dump, so a table edit that reorders the listing fails.
 fbsel="$("$TIMEOUT_BIN" 60 "$PCREC" --list-axes | awk -F'\t' '$1=="engine-route"{printf "%s%s", (n++?",":""), $3}')"
-fbwant="forced,declined-nullable-default,declined-nullable,collapsed-prefilter,overflowed-dfa,overflowed-prefilter,size-cap-retry,selected"
+fbwant="forced,declined-lookaround-dfa,declined-nullable-default,declined-nullable,collapsed-prefilter,overflowed-dfa,overflowed-prefilter,size-cap-retry,selected"
 if [ "$fbsel" != "$fbwant" ]; then
     echo "registry: engine-route lists '$fbsel', want the attribution order '$fbwant'" >&2
     rc=1
@@ -858,18 +858,21 @@ fi
 # 42 -> 44 ([COVER-CAP] stage 2, lane covs2a): PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, a new
 # anchored row (limits.md §3.12, one [doc] check), and part 4(b)'s second bespoke lever
 # (--window-search-width=, one [override-src] check). Read from a run (44).
+# 44 -> 45 ([CHECKERS] U3 step 3, lane u3s3): PCREC_MAX_LOOKAROUND_DFA_CELLS, a new
+# anchored row (limits.md §3.3, one [doc] check); its raise-only lever rides the
+# existing table checks. Read from a run (45).
 limitsn="$(grep -c '^PASS: ' "$LIMITSOUT" || true)"
-if [ "$limitsn" -ne 44 ]; then
+if [ "$limitsn" -ne 45 ]; then
     if grep -q "^checks failed: 0" "$LIMITSOUT"; then
-        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 44." >&2
+        echo "registry: limits_check COVERAGE CHANGED — $limitsn passing checks, expected 45." >&2
         echo "registry:   if you added/removed a limits.def row, an anchor or a part-3 arm" >&2
         echo "registry:   on purpose, update this number in the same commit; if not," >&2
         echo "registry:   coverage was removed" >&2
     else
         limitsnf="$(sed -n 's/^checks failed: //p' "$LIMITSOUT" | tail -1)"
-        echo "registry: limits_check shows $limitsn passing checks (44 expected; ${limitsnf:-?} failed," >&2
+        echo "registry: limits_check shows $limitsn passing checks (45 expected; ${limitsnf:-?} failed," >&2
         echo "registry:   so a lower count is expected here). Fix the failures first; then this" >&2
-        echo "registry:   number must return to 44 — if it does not, coverage was removed too" >&2
+        echo "registry:   number must return to 45 — if it does not, coverage was removed too" >&2
     fi
     rc=1
 fi

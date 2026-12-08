@@ -241,6 +241,7 @@ Today's columns stay: `name`, `deny`, `degrading`, `applies`, `act`. B adds:
 | `esel` | pair `{kept, off}` | the `ENGINE_SEL` this row attributes when the FINAL prefilter survived (`kept`) or did not (`off`); `ESEL_PASS` = this row attributes nothing in that case, and the walk goes on BACK to the previous fired row (§1.7) | `ESEL_PASS` is named |
 | `pflw` | `PFLW_*` / `PFLW_PASS` | the `VM_PREFILTER_LANG_WHY` value this row makes when the collapse it set builds | named |
 | `pfwhy` | format / NONE | `VM_PREFILTER_WHY`'s text | named |
+| `attrib_first` | bool (a `FitCells` member, [CHECKERS] U3 step 3) | this row's cell OUTRANKS the walk's admission and latest-row rules (§1.7); set on `decline-product` alone | an omitted trailing member of a positional `.cells` initializer is false; at most one row sets it |
 | `ukw` | token / PASS | `UNROLL_K_WHY` contribution (only `unroll-rescue` → `cap-rescue`) | named |
 | `note` | `{what, cost}` / NONE | the stderr drop note | named |
 | `retries` | 0/1 | attempts this row adds when it fires (feeds §1.8) | stated |
@@ -455,6 +456,8 @@ with its premise check kept (`:976`). Its body becomes:
 
 ```
 if (engine != AUTO)                 return ESEL_FORCED;
+for (i = 0; i < fit_nseq; i++)                                   /* [CHECKERS] U3: first fired */
+    if (fit_seq[i]->attrib_first && its cell != ESEL_PASS) return its cell;
 if (admit_row->esel != ESEL_PASS)   return admit_row->esel;      /* T2 rows 3-5 */
 for (i = fit_nseq; i-- > 0; ) {                                  /* latest fired first */
     c = fit_seq[i]->esel[fit->prefilter ? KEPT : OFF];
@@ -468,6 +471,19 @@ return ESEL_SELECTED;
 The backward walk is the revision's answer to critB1 m2. It is a general
 rule ("the latest fired row that has something to say about this outcome")
 and not a special case for one sequence.
+
+**[CHECKERS] U3 step 3 (D206): the walk carries its body as TWO rules after
+`forced`.** First, the FIRST fired row whose cells carry `attrib_first` (a
+`FitCells` member, §1.2; at most one `fit_rungs[]` row sets it, checked by
+`fit_tables_selfcheck`): `decline-product`, whose retry IS the compile with
+the lookaround DFA denied, so that compile's own admission or ladder value
+would otherwise hide the decline. Then today's two rules, unchanged: the
+admission cell, then the latest fired row. **The legal-sequence rule gains
+one clause:** EVERY act of a `fit_rungs[]` row other than
+`FIT_DECLINE_PRODUCT` itself may follow `decline-product` (`fit_seq_legal[]`
+pairs `{FIT_DECLINE_PRODUCT, X}`), DERIVED, not observed: a compile's first
+fired row is never checked pairwise, and the decline's retry is today's
+compile, so any act a first-fired row may carry today can follow it.
 
 **Equivalence to the 9-arm table (`select_engine.c:909-919`), arm by arm.**
 - **Arm 1** is line 1.
@@ -1463,6 +1479,10 @@ Listing each value at its FIRST producing cell in table order gives:
 | 6 | overflowed-prefilter | overflowed-prefilter |
 | 7 | size-cap-retry | size-cap-retry |
 | 8 | selected ("always (fallback)") | selected (the walk's fallback, reached through PASS cells too) |
+
+[CHECKERS] U3 step 3 (D206): `declined-lookaround-dfa` enters at order 2,
+the walk's first rule after `forced` (§1.7), and orders 2..8 above become
+3..9.
 
 So §4.6 is fixed with **zero artifact movers** (no `ENGINE_SEL` value moves
 on any artifact; B5 already proved that). It is NOT zero LISTING movers:

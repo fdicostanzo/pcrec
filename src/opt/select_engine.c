@@ -525,7 +525,26 @@ static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
     return pcrec_look_product_first_lb(cx) ? ENGM_VM : ENGM_DFA | ENGM_VM;
 }
 
+/* [CHECKERS] U3 step 3 THE DECLINED LOOKAROUND DFA's WHY: on the retry
+ * `decline-product` asked for (its carry seeds `look_decline_why`), the WHY
+ * is the arrival's own render, at offset 0, as `dfa_overflow`'s. The retry
+ * is the compile with the product row denied, where the lookaround is
+ * VM-only (`attempt-look`), so excluding the DFA here moves no engine. */
+static unsigned forces_look_declined(Ctx *cx, const Ast *a, size_t *why_pos,
+                                     const char **why)
+{
+    (void)a;
+    if (!cx->look_decline_why[0]) return ENGM_DFA | ENGM_VM;
+    *why_pos = 0;
+    *why = cx->look_decline_why;
+    return ENGM_VM;
+}
+
 static const EngineAnalysis analyses[] = {
+    /* [CHECKERS] U3 step 3 FIRST: a declined lookaround DFA's WHY outranks
+     * every reason the retry's own compile would give (`captures` included);
+     * not node-derived, so `--engine=dfa`'s refusal keeps the node's text. */
+    { "look-declined", forces_look_declined, false, false },
     { "captures", forces_captures, false, false },
     /* [CHECKERS] U2e-2 R2 after `captures` (r135 FIXCHECK-3: a capture-
      * bearing pattern's WHY stays "capture group", and `--engine=dfa` takes
@@ -887,7 +906,7 @@ static const PfAdmit pf_admits[] = {
        * placement note on `ESEL_DECLINED_NULLABLE_DEFAULT` has the
        * argument), and grouping it with the "auto, a DFA build
        * overflowed" family would misstate what it is. */
-      .axlist = { { "engine-route", 2, "declined-nullable-default", 0, 0, "",
+      .axlist = { { "engine-route", 3, "declined-nullable-default", 0, 0, "",
                     "auto, NOTHING overflowed, and the ORDINARY hybrid's own EXACT prefilter language is NULLABLE — it matches the empty string, so the forward+reverse DFA pair would admit a zero-length match at every position and could never dismiss one ([OPT-4.2], the general form of declined-nullable below; pcrec-bench O-10 measured 1.2-9.9x on the analogous collapsed shape). No rung is involved and no prefilter survives. -fprefilter overrides this decline (an explicit --engine=vm names the engine, so that route reads forced); -fno-prefilter reaches the same artifact by a different door" } } },
     /* [OPT-4.1] ahead of the [SEL-1] row and of the two flag rows, for the
      * reason every row above it shares, and it is the more specific fact
@@ -909,7 +928,7 @@ static const PfAdmit pf_admits[] = {
       " the size rung it OVERRIDES this decline, on the [SEL-1] rung"
       " it suppresses the rung itself and the compile refuses."
       " -fprefilter-collapse does not override it",
-      .axlist = { { "engine-route", 3, "declined-nullable", 0, 0, "",
+      .axlist = { { "engine-route", 4, "declined-nullable", 0, 0, "",
                     "auto, a DFA build overflowed a cap, compile_driver's retry OFFERED the count-collapsed prefilter and it was DECLINED because the collapsed language is NULLABLE — it matches the empty string, so the filter can never dismiss a position ([OPT-4.1]; pcrec-bench O-10 measured 1.2-9.9x slower than no prefilter). No prefilter survives. -fprefilter is do-or-die and is never silently dropped, but it does not override THIS rung's decline: it makes the [SEL-1] rung ineligible, so the compile refuses instead. On the SIZE rung -fprefilter does override the decline. -fprefilter-collapse overrides neither" } } },
     /* [SEL-1] ahead of the two flag rows, for the same reason rows 1-3 are:
      * a route no flag explains must not be reported as one. The note's `%s`
@@ -1339,6 +1358,16 @@ static unsigned char fit_attrib_walk(const Ctx *cx, const EngineFit *fit, int *f
     if (!from) from = &src_unused;
     *from = ESEL_FROM_FORCED;
     if (cx->opt->engine != PCREC_ENGINE_AUTO) return ESEL_FORCED;
+    /* [CHECKERS] U3 step 3: a fired row whose cells outrank the walk (the
+     * declined lookaround DFA: the retry IS today's compile, whose own
+     * admission or ladder value would hide the decline), scanned FORWARD */
+    for (int i = 0; i < cx->fit_nseq; i++)
+        if (cx->fit_seq[i]->attrib_first) {
+            const unsigned char c = cx->fit_seq[i]->esel[fit->prefilter ? FIT_KEPT : FIT_OFF];
+            if (c == ESEL_PASS) continue;
+            *from = ESEL_FROM_ROW + i;
+            return c;
+        }
     *from = ESEL_FROM_ADMIT;
     if (fit->pf_admit->esel != ESEL_PASS) return fit->pf_admit->esel;
     for (int i = cx->fit_nseq; i-- > 0; ) {
@@ -1358,7 +1387,7 @@ static unsigned char fit_attrib_walk(const Ctx *cx, const EngineFit *fit, int *f
 static const FbList esel_ends[] = {
     { "engine-route", 1, "forced", 0, 0, "--engine=vm / --engine=dfa",
           "the caller named the engine, so auto selected nothing" },
-    { "engine-route", 8, "selected", 0, 0, "",
+    { "engine-route", 9, "selected", 0, 0, "",
           "always (fallback) — auto chose on the AST and nothing overflowed" },
 };
 
@@ -1711,6 +1740,9 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
     fit.engine_sel = esel_of(cx, &fit);
 
     cx->job->fit = fit;
+    /* [CHECKERS] U3 step 3 the product-bearing bit's DFA conjunct, LATCHED
+     * here and only here (internal.h `Ctx.product.dfa`, r194 F5) */
+    cx->product.dfa = fit.chosen == ENGM_DFA;
 #ifdef PCREC_CAND_TRACE
     fit_trace_admit_attrib(cx);
 #endif

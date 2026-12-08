@@ -2082,6 +2082,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 |---|---|
 | `"selected"` | `auto` chose on the AST and nothing overflowed — the common case on both engines. It also stands on the DFA artifact of a VM hybrid whose prefilter machines show the pattern matches nothing (§6.3.4's `"empty"`), which the empty engine answers in place of the VM; that switch keeps the value of the rung it was built on, so a hybrid built on a retry rung (`"collapsed-prefilter"`) keeps that value on the empty artifact |
 | `"forced"` | the caller named `--engine=vm` or `--engine=dfa`, so `auto` selected nothing |
+| `"declined-lookaround-dfa"` | a compile whose lookaround the DFA hosted (`tuning.md` §2.32 row 2) crossed the lookaround DFA's cells budget or another DFA or emitted-size limit (`limits.md` §3.3.4a), so the lookaround DFA was DECLINED: the artifact is the one the compile builds under `-fno-long-lookaround-dfa`, these stamps aside. It outranks every later value (`tuning.md` §2.17¶4): no admission or ladder value stamps a declined lookaround DFA. `RX_ENGINE_WHY` names the limit, one of four texts: `lookaround DFA: lower bound <lb> cells > budget <limit>`, `lookaround DFA: <n> cells > budget <limit>`, `lookaround DFA: ` followed by the crossed limit's own text with no `dfa overflowed: ` (e.g. `>10000 states`), or `lookaround DFA: emitted size <bytes> > <limit> bytes`, each followed by ` at pattern offset 0` |
 | `"declined-nullable-default"` | `auto`, nothing overflowed, and the ordinary hybrid's own exact prefilter language admits the empty match on every path that matters (`empty_admits`), so its forward+reverse pair could never dismiss a position; no prefilter survives. A pattern whose every empty match crosses a non-multiline start AND end anchor (`^(\s+)*$`) is not declined, and a `${…}` pattern is never declined here (its variable turns the prefilter off first); both read `"selected"`. `-fprefilter` overrides the decline, and an explicit `--engine=vm` reads `"forced"` (`tuning.md` §2.17) |
 | `"overflowed-dfa"` | `auto`, the DFA was to be the engine, its build overflowed a cap, and no prefilter survived the fallback |
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
@@ -2094,7 +2095,10 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
   A consumer asking "did this compile fall back?" tests for all five.
   `"declined-nullable-default"` is not among them: nothing overflowed, and it
-  sits beside `"selected"`/`"forced"`.
+  sits beside `"selected"`/`"forced"`. Nor is `"declined-lookaround-dfa"`:
+  nothing of the artifact the compile builds without the lookaround DFA fell
+  back (its `_ENGINE_WHY` names the limit that declined the lookaround DFA);
+  it sits beside `"declined-nullable-default"`.
 - <a id="s6-3-3-p5"></a>[6.3.3¶5] **`"declined-nullable"` and `"overflowed-dfa"` are different outcomes**
   though both carry `RX_VM_PREFILTER "none"`: the first is a rescue refused as
   useless, the second one that was unavailable.

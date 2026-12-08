@@ -224,7 +224,23 @@ static bool trace_on(void)
 void pcrec_build_trace_refused(const Ctx *cx)
 {
     if (!trace_on() || !cx->build_site) return;
-    fprintf(stderr, "DFABUILD\tsite=%s\trefused\n", cx->build_site);
+    fprintf(stderr, "DFABUILD\tsite=%s\trefused\tacells=%lld\n", cx->build_site,
+            cx->look_cells);
+}
+
+/* [CHECKERS] U3 step 3 the trace's per-attempt lines, printed by the
+ * driver (src/core/compile.c): `attempt=N` opening each attempt, and
+ * `decline=product\tsite=<exit>` where `decline-product` fires (the site
+ * vocabulary is `pcrec_decline_site`'s, or `size` for an emitted-size cap,
+ * whose arrival has no `decline_kinds[]` record). */
+void pcrec_build_trace_attempt(int attempt)
+{
+    if (trace_on()) fprintf(stderr, "DFABUILD\tattempt=%d\n", attempt);
+}
+
+void pcrec_build_trace_decline(const char *site)
+{
+    if (trace_on()) fprintf(stderr, "DFABUILD\tdecline=product\tsite=%s\n", site);
 }
 
 static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
@@ -241,11 +257,14 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
     if (built_resolve || min_resolve)
         snprintf(rs, sizeof rs, "\tresolve=%d\tminimized_resolve=%d",
                  built_resolve, min_resolve);
+    /* [CHECKERS] U3 step 3 (u3): the machine's cells per state, its kind
+     * and the attempt's running site-B count, ahead of the outcome word */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d%s\t%s\n", site->name, built_n, charged,
-            d->overflowed ? -1 : d->n, rs,
+            "minimized=%d%s\tncell=%d\topt=%d\tacells=%lld\t%s\n", site->name,
+            built_n, charged, d->overflowed ? -1 : d->n, rs,
+            d->ncls + (d->island ? d->nchr : 0), (int)site->optional,
+            cx->look_cells,
             hit ? "memo=hit" : d->overflowed ? "overflowed" : "built");
-    (void)cx;
 }
 
 /* [CHECKERS] U2d the RESOLVE states of a just-built machine (before
@@ -321,6 +340,9 @@ static const PcrecChkMachine *checker_build(Ctx *cx, const Nfa *host,
      * the suffix wrap (the projection's and the priming window's `w_c`) */
     long long bmin, bmax;
     pcrec_width_walk(cx, bn, &bmin, &bmax);
+    if (trace_on())
+        fprintf(stderr, "DFACHK\tbmin=%lld\tbmax=%lld\treverse=%d\n", bmin, bmax,
+                (int)reverse);
     const int reach = bmax < 0 || bmax == PCREC_W_UNBOUNDED || bmax > INT_MAX
                       ? -1 : (int)bmax;
     /* [CHECKERS] U2e the wrap's gate is NONE (§3.1): a start-gated
@@ -377,10 +399,48 @@ static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
     cx->build_site = outer;
     if (!trace_on() || (built && !nfa->prime)) return built;
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d\t%s\n", site->name, built ? nfa->prime->nrows : 0,
+            "minimized=%d\tncell=%d\topt=%d\tacells=%lld\t%s\n", site->name,
+            built ? nfa->prime->nrows : 0,
             cx->subset_elems - before, built ? nfa->prime->nrows : -1,
+            built ? nfa->prime->ncls : -1, (int)optional, cx->look_cells,
             built ? "built" : "overflowed");
     return built;
+}
+
+/* [CHECKERS] U3 step 3 SITE A (checkers.md U3 "THE LOWER BOUND"): before
+ * any machine over the attempt's first mandatory checker-bearing NFA is
+ * interned, sums over its checker entries `nfa->chks[]` (the builder's own
+ * enumeration: one per hosted node, so a `(?(DEFINE)...)` body, a `{0}`
+ * subtree and a row-1 context node count nothing) the body's minimum width
+ * in BYTES plus one, a lower bound on the states (so the cells) of that
+ * entry's mandatory checker, and declines at the first entry whose running
+ * sum crosses PCREC_MAX_LOOKAROUND_DFA_CELLS. SUM AND DISCARD: each body is
+ * lowered into the one scratch NFA `checker_build` uses and only its width
+ * kept, so an admitted attempt lowers every body twice (a per-entry NFA slot
+ * would hold every body live at once). The pass runs with `build_site`
+ * naming the host build, so a refused arrival's trace line names its site;
+ * a cap crossed inside a body's lowering (the NFA cap) is that cap's own
+ * arrival, site C. */
+static void look_lb_pass(Ctx *cx, const PcrecBuildSite *site, const Nfa *nfa,
+                         bool reverse)
+{
+    const long long limit = (long long)pcrec_limit_value(
+        cx, PCREC_LIMIT_ID(PCREC_MAX_LOOKAROUND_DFA_CELLS));
+    const char *outer = cx->build_site;
+    cx->build_site = site->name;
+    Nfa *bn = &cx->job->chknfa;
+    NfaLower lo = nfa->lower;
+    lo.look = NFA_LOOK_ERASE;
+    long long lb = 0;
+    for (int i = 0; i < nfa->nchk; i++) {
+        pcrec_build_nfa(cx, nfa->chks[i].look->l, bn, reverse, false, &lo, false);
+        long long bmin, bmax;
+        pcrec_width_walk(cx, bn, &bmin, &bmax);
+        const long long term = bmin < 0 ? 1 : bmin >= LLONG_MAX - 1 ? LLONG_MAX : bmin + 1;
+        lb = lb > LLONG_MAX - term ? LLONG_MAX : lb + term;
+        if (lb > limit) pcrec_look_lb_decline(cx, limit, lb);
+    }
+    cx->build_site = outer;
 }
 
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
@@ -434,6 +494,13 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * direction, which every host build over that Nfa shares, so the entry
      * keeps its machine (nfa_chk writes it NULL at each NFA build) and is
      * built and charged once, not once per host. */
+    /* [CHECKERS] U3 step 3 site A, ONCE per attempt (`look_lb_done`): the
+     * first MANDATORY build over a checker-bearing NFA of a product-bearing
+     * attempt, ahead of its checkers; every later build skips it. */
+    if (!optional && nfa->nchk && !cx->look_lb_done && pcrec_look_product_bearing(cx)) {
+        cx->look_lb_done = true;
+        look_lb_pass(cx, site, nfa, reverse);
+    }
     for (int i = 0; i < nfa->nchk; i++)
         if (!nfa->chks[i].m)
             nfa->chks[i].m = checker_build(cx, nfa, &nfa->chks[i], reverse);

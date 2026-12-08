@@ -35,7 +35,7 @@
 #       `admit`/`attrib`/`gate` record of one witness per row the corpus
 #       reaches. Landed at B1 (decfbB1), hand-written from what B1's base
 #       was observed to print.
-#   (b) THE OBSERVED-STAMP LEG — each of the 8 `RX_ENGINE_SEL` and 7
+#   (b) THE OBSERVED-STAMP LEG — each of the 9 `RX_ENGINE_SEL` and 7
 #       `RX_UNROLL_K_WHY` values is stamped by at least one witness (the K35
 #       floor, per value), and the OBSERVED set EQUALS the spec's set (both
 #       directions: a value stamped that the spec does not list, and a value
@@ -584,7 +584,12 @@ wit() {
 # NEST8: run_size_term.sh's nested-repeat family, the size term's own witness.
 NEST8='((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}'
 
-# ENGINE_SEL, eight values (docs: the same decision as a TOKEN)
+# ENGINE_SEL, nine values (docs: the same decision as a TOKEN). The ninth,
+# `declined-lookaround-dfa` ([CHECKERS] U3 step 3), is reached only where the
+# DFA hosts a lookaround (tuning.md §2.32 row 2), which needs the test-only
+# `product` lever until the flip: its witness is LEVER-KEYED (the harness
+# build), the site-A lower bound of one body (65,536 > 16,384 cells).
+REF_harness="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
 wit sel-selected      default 'selected'                  default '(a)b'
 wit sel-forced        default 'forced'                    default '(a)b' --engine=vm
 wit sel-declnulldef   default 'declined-nullable-default' default '(a)*'
@@ -593,6 +598,7 @@ wit sel-collapsedpf   default 'collapsed-prefilter'       default '(1{0,30}?[^]a
 wit sel-declnull      default 'declined-nullable'         default '(?:ab){0,16000}'
 wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 wit sel-ovfpf         lowdfa  'overflowed-prefilter'      default "$OVFPF"
+wit sel-decllook      harness 'declined-lookaround-dfa'   default '(?<=a{65535})x' --harness=product
 # UNROLL_K_WHY, seven values (docs: `<PREFIX>_UNROLL_K_WHY`)
 wit why-default       default '-' 'default'               'a(b|c)+d'
 wit why-option        default '-' 'option'                'a(b|c)+d' --unroll=4
@@ -609,8 +615,8 @@ spec_why="$(extract_md_table_values "$MATCHAPI" "<!-- value-set: RX_UNROLL_K_WHY
 # K35 fail-closed: an extraction that found nothing (or the wrong number)
 # must not read as "equal to the empty observation".
 nsel=$(printf '%s\n' "$spec_sel" | grep -c .); nwhy=$(printf '%s\n' "$spec_why" | grep -c .)
-[ "$nsel" -eq 8 ] && ok "K35: match_api.md's ENGINE_SEL set extracted, $nsel values (expected 8)" \
-                  || bad "K35: match_api.md's ENGINE_SEL set has $nsel values, expected 8 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
+[ "$nsel" -eq 9 ] && ok "K35: match_api.md's ENGINE_SEL set extracted, $nsel values (expected 9)" \
+                  || bad "K35: match_api.md's ENGINE_SEL set has $nsel values, expected 9 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
 [ "$nwhy" -eq 7 ] && ok "K35: match_api.md's UNROLL_K_WHY set extracted, $nwhy values (expected 7)" \
                   || bad "K35: match_api.md's UNROLL_K_WHY set has $nwhy values, expected 7 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
 
