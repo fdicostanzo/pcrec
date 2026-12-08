@@ -198,6 +198,37 @@ trace_sane() {
     if [ "$2" -ge 128 ]; then bad "$1: died with rc $2"; return 1; fi
 }
 
+# --- the LEVER's trace build (r197 F9) -------------------------------------
+# The one runner of the trace invariant `fit-decline-product` ("once
+# decline-product fired, no later attempt is product-bearing", compile.c):
+# the trace build WITH -DPCREC_HARNESS, so `--harness=product` reaches the
+# row. One witness, both arms that decline: `(?<=a{65535})x` (site A).
+# REACH: the decline's own trace line (PCREC_DFA_BUILD_TRACE) must be there.
+# What keeps the AUTO retry off the product is TWO mechanisms: the deny bit
+# the row ORs in (`flags_or`), and the retry's `look-declined` analyses row
+# (src/opt/select_engine.c), which excludes the DFA once a decline WHY is
+# carried, so the product node's latched DFA choice is false. So S4429's
+# plant (flags_or zeroed) is caught on the `--engine=dfa` arm only, where
+# the engine is forced and the product is built again.
+if [ -n "$lsrcs" ]; then
+    build_ref trharn -DPCREC_CAND_TRACE -DPCREC_HARNESS
+    if [ -e "$WORK/ref_trharn.fail" ] || [ ! -x "$WORK/pcrec_trharn" ]; then
+        bad "the trharn (trace + harness) compiler failed to build: $(head -1 "$WORK/ref_trharn.err")"
+    else
+        for arm in auto dfa; do
+            eng=(); [ "$arm" = dfa ] && eng=(--engine=dfa)
+            PCREC_DFA_BUILD_TRACE=1 pcrec_run "$WORK/pcrec_trharn" --harness=product -p rx --features all \
+                "${eng[@]}" -o "$WORK/trharn_$arm.c" --pattern '(?<=a{65535})x' >/dev/null 2>"$WORK/trharn_$arm.trace"
+            rc=$?
+            if ! grep -q $'^DFABUILD\tdecline=product\tsite=lb$' "$WORK/trharn_$arm.trace"; then
+                bad "lever trace [$arm]: the decline line is absent: the witness no longer reaches decline-product"
+            elif trace_sane "lever trace [$arm] '(?<=a{65535})x'" "$rc" "$WORK/trharn_$arm.trace"; then
+                ok "lever trace [$arm]: decline-product fired (site lb) and no later attempt was product-bearing (fit-decline-product held, rc $rc)"
+            fi
+        done
+    fi
+fi
+
 # fseq ID TRACE-KEY RC EXPECTED PATTERN [args...]
 # EXPECTED is the hand-written `row@labels > row@labels ...` sequence of the
 # compile's `CANDTRACE fallback` records ("(none)": no arrival at all), RC
