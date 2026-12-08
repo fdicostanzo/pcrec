@@ -2889,6 +2889,13 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
+    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
+     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+     * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
+     * node is O(1) rather than a scan of the list. Written by nfa.c's
+     * checker arm alone; reset with `nchk`. */
+    int *chkmap;
+    unsigned chkmapcap;
     /* [CHECKERS] U2c-3 this NFA's PRIMING TABLE (`PcrecPrime`), built once
      * by the first machine build over it that has a consumed-side checker
      * (`pcrec_build_min_dfa`); NULL before that and on every NFA without

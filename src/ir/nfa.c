@@ -862,15 +862,51 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
  * node's and the build's, so a copy's checker IS the first copy's, and the
  * checker list holds one entry per hosted node (the size policy's lower
  * bound reads `chks[]`, so it counts nodes with no formula change). */
+static unsigned chk_slot(const Nfa *nfa, const Ast *a)
+{
+    return (unsigned)(((uintptr_t)a >> 4) * 0x9E3779B1u) & (nfa->chkmapcap - 1);
+}
+
+/* The entry index of the node `a` (r195 R1-1: the node-indexed lookup), or -1.
+ * Linear probing; the table is kept under half full by `chk_map_add`. */
+static int chk_find(const Nfa *nfa, const Ast *a)
+{
+    if (!nfa->chkmapcap) return -1;
+    for (unsigned s = chk_slot(nfa, a); nfa->chkmap[s]; s = (s + 1) & (nfa->chkmapcap - 1))
+        if (nfa->chks[nfa->chkmap[s] - 1].look == a) return nfa->chkmap[s] - 1;
+    return -1;
+}
+
+/* Index entry `k` (just written to `chks[k]`), growing the table first when
+ * the entry would take it past half full. Answer-free: the index only finds
+ * an entry, the entry numbers stay in first-hosted order. */
+static void chk_map_add(NB *b, int k)
+{
+    Nfa *nfa = b->nfa;
+    if ((unsigned)(k + 1) * 2 > nfa->chkmapcap) {
+        unsigned ncap = nfa->chkmapcap ? nfa->chkmapcap * 2 : 16;
+        nfa->chkmap = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nfa->chkmap);
+        nfa->chkmapcap = ncap;
+        for (int j = 0; j < k; j++) {
+            unsigned s = chk_slot(nfa, nfa->chks[j].look);
+            while (nfa->chkmap[s]) s = (s + 1) & (ncap - 1);
+            nfa->chkmap[s] = j + 1;
+        }
+    }
+    unsigned s = chk_slot(nfa, nfa->chks[k].look);
+    while (nfa->chkmap[s]) s = (s + 1) & (nfa->chkmapcap - 1);
+    nfa->chkmap[s] = k + 1;
+}
+
 static Frag nfa_chk(NB *b, const Ast *a)
 {
     Nfa *nfa = b->nfa;
-    for (int k = 0; k < nfa->nchk; k++)
-        if (nfa->chks[k].look == a) {
-            Frag f = frag_single(b, N_CHK);
-            nfa->st[f.start].chk = k;
-            return f;
-        }
+    int hit = chk_find(nfa, a);
+    if (hit >= 0) {
+        Frag f = frag_single(b, N_CHK);
+        nfa->st[f.start].chk = hit;
+        return f;
+    }
     if (nfa->nchk == nfa->chkcap) {
         int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
         PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
@@ -886,6 +922,7 @@ static Frag nfa_chk(NB *b, const Ast *a)
     Frag f = frag_single(b, N_CHK);
     NState *st = &nfa->st[f.start];
     st->chk = nfa->nchk++;
+    chk_map_add(b, st->chk);
     return f;
 }
 
@@ -1267,6 +1304,8 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
     nfa->lower = *lower;
     nfa->optional = optional;   /* K179 later passes on this NFA (wrap, mark distances) read it */
     nfa->nchk = 0;
+    nfa->chkmap = NULL;
+    nfa->chkmapcap = 0;
     nfa->prime = NULL;   /* [CHECKERS] U2c-3 the priming table is per build */
     /* [CHECKERS] U2b §3.1's DECLARED NON-COMBINATION, held at the record
      * (it was mark_distances' loud arm at stage A): a build that lowers
