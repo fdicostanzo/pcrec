@@ -1,0 +1,70 @@
+V-BIT1
+static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
+ * an optional machine's crossing there stays a plain refusal, no record. */
+typedef struct {
+    long long   limit;    /* the cap crossed */
+    long long   limit2;   /* the auto budget's second value: K7's cap */
+    const char *what;     /* the count rows' noun */
+} DeclineArg;
+/home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/core/frame.c:162:    cx->build_site = (const char *)m.a;
+/home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/opt/dfamemo.c:373:    cx->build_site = site->name;
+/home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/opt/dfamemo.c:377:    cx->build_site = outer;
+/home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/opt/dfamemo.c:452:    cx->build_site = site->name;
+/home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/opt/dfamemo.c:455:    cx->build_site = outer;
+ * one table row, the one record. `optional` is the NFA's machine's. */
+void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
+{
+    decline_arrival(cx, optional, false, DK_NFA,
+                    (DeclineArg){ limit, 0, "NFA states" });
+void pcrec_build_trace_refused(const Ctx *cx)
+{
+    if (!trace_on() || !cx->build_site) return;
+    fprintf(stderr, "DFABUILD\tsite=%s\trefused\n", cx->build_site);
+V-BIT2
+        if (cx.job->fit.chosen != ENGM_DFA && cx.job->fit.prefilter &&
+            cx.opt->engine == PCREC_ENGINE_AUTO &&
+            !pcrec_opt_has(cx.opt, PCREC_FORCE_PREFILTER) &&
+            pcrec_fact_never_matches(&cx) == PF_NEVER_MACHINE) {
+            cx.job->fit.chosen = ENGM_DFA;
+            cx.job->fit.prefilter = false;
+        }
+V-BIT4
+      .applies = fit_trial_applies, .act = FIT_TERM_NEXT,
+      .on = FIT_L_OVERFLOW | FIT_L_SIZE | FIT_L_OTHER, .fof = FIT_FOF_OUT,
+      .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
+      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY },
+    /* 2 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+    { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
+      .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
+      .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
+      .sets = { FIT_DD_SET, FIT_CR_TO_SEL1, FIT_SDR_KEEP, 0, FIT_CARRY_OVW, true, false,
+                FIT_COMP_KEEP },
+      .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
+
+/* True when the caller has turned row `r` off: its own deny bit, or
+ * `--size-cap=refuse` on a degrading row inside the switch's reach (`fof`). */
+static bool fit_rung_denied(const FitRung *r, uint64_t flags)
+{
+    return pcrec_flags_has(flags, r->deny) ||
+           (r->degrading && r->fof == FIT_FOF_IN && pcrec_flags_has(flags, PCREC_SIZE_CAP_REFUSE));
+}
+V-STAMP1
+ugrep: warning: /home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/internal.h: No such file or directory
+1000:} FitRung;
+ugrep: warning: /home/pcrec/projects/pcrec/worktrees/crit-u3confirm/src/internal.h: No such file or directory
+V-STAMP4
+57:byte	RX_ENGINE_SEL	"declined-nullable-default"
+58:byte	RX_ENGINE_WHY	"(\?<=...) at pattern offset 0"
+V-DENY5
+pcrec: unknown option '--list-flags' in the command line (use -- before a pattern that starts with '-')
+V-DENY2
+V-DENY7
+  --streams LIST         comma list of the six streams to run (default all:
+                        c-default,c-vm,emit-ir,composition,dumps,facts).
+                        A floor of a stream not run is not applied.
+  --extra=ARGS           repeatable; shell-split and appended to streams 1-4
+                        on BOTH sides, before the pattern. With --extra the
+                        run is ONE ARM: streams 1-2 also count DIFFER against
+                        --extra-base, and fail unless DIFFER_PINS has a floor
+                        for it (--no-differ-floor to waive, loudly).
+  --extra-base=ARGS      the arm's base (default nothing; `-e utf8` is the
