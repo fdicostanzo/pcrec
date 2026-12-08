@@ -4506,20 +4506,6 @@ static bool dfa_needs_gseed(const Dfa *d)
     return false;
 }
 
-/* Does this machine's start depend on the left context at all: mechanism 4's
- * seeding, or a boundary start `s0` that is not the interior one (a `^` or
- * `\A` at the start, which the seeded form honours by starting in `s0` at
- * `search_from == 0` alone)? The search routes' machines never have the
- * second (ENG_UNANCH implies no start-of-subject node,
- * `start_pinned_assert_routing`); the find-all iterator's retry machine, run
- * at any position, does. The one derivation the seed form and the seed
- * table's dead-cell readers share. */
-static bool dfa_start_beyond_seed(const Dfa *d);
-static bool dfa_start_from_context(const Dfa *d)
-{
-    return dfa_needs_seed(d) || dfa_start_beyond_seed(d);
-}
-
 /* Does a search start in a state the one-byte seed family `s1u[]` does not
  * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
  * whose start is its start-index column's ([CHECKERS] U2e, checkers.md
@@ -4530,6 +4516,20 @@ static bool dfa_start_from_context(const Dfa *d)
 static bool dfa_start_beyond_seed(const Dfa *d)
 {
     return d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
+}
+
+/* Does this machine's start depend on the left context at all: mechanism 4's
+ * seeding, or a start beyond the seed (`dfa_start_beyond_seed`: a boundary
+ * `s0` that is not the interior one, which the seeded form honours by
+ * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
+ * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
+ * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
+ * reach them; the find-all iterator's retry machine, run at any position,
+ * may have either. The one derivation the seed form and the seed
+ * table's dead-cell readers share. */
+static bool dfa_start_from_context(const Dfa *d)
+{
+    return dfa_needs_seed(d) || dfa_start_beyond_seed(d);
 }
 
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
@@ -10646,8 +10646,9 @@ static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
     if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))
         pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned`'s P0 routing premise "
-                        "fails, a start P0/P3 do not read (s0 %d, s1u[PLAIN] %d, start-index rows %d, "
-                        "\\G %d); its decline refuses a PRIMED machine",
+                        "fails (docs/design/opt5_step2_twopass.md P0), a start P0/P3 do not read "
+                        "(s0 %d, s1u[PLAIN] %d, start-index rows %d, \\G %d); the row's "
+                        "decline refuses a PRIMED machine, and this read is off too",
                         fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
                         (int)dfa_needs_gseed(fd));
     if (dfa_needs_seed(fd))

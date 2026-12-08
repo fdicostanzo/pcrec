@@ -5,9 +5,10 @@
 # pinned start SILENTLY. Two sites because one is not falsifiable at the answer: S4255 alone is now red as a compile
 # failure (the assert), and the assert's read alone is unreachable while the decline stands (S4412's shape).
 # Detector: tests/lookaround/run_product_emit.sh's DECLINE cell `(?<!ab)c*` on `abc` from 2 (libpcre2 3,3).
-# ACTUAL red cell (lane pinproof plant build, the same two edits): `abc` from 2 got 2,3. The decline-only plant's
-# hunt (272 generated patterns, abcxz^<=6, every startpos, 131,836 cells each) gave 135 patterns / 255,368 cells
-# wrong, every one a multi-byte negative lookbehind gating every empty-path accept (docs/dev/lanes/pinproof_report.md).
+# ACTUAL red cell (lane pinproof plant build, the same two edits): `abc` from 2 got 2,3. The hunt, on a tree with the decline
+# deleted and the assert's primed read off (the decline-only plant is a compile failure now; 272 generated patterns,
+# abcxz^<=6, every startpos, 131,836 cells each; 228 took `pinned`, 212 of them moved from another form; 135 of the 228
+# wrong, 255,368 cells; the other 77 movers answer-free) found the wrong ones to be every one a multi-byte negative lookbehind gating every empty-path accept (docs/dev/lanes/pinproof_report.md).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4413
 SAB_ID='S4413-pinned-decline-and-assert-deleted'

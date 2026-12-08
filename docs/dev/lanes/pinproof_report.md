@@ -19,7 +19,7 @@ checker context fails a lookbehind on the empty path does not accept. Then the s
 loop is not pruned, a later start wins, and `pinned` reports a start that is too small. This
 is opt5_step2_twopass.md §3.4 failure direction (b), widened from one byte to the column.
 
-The hunt ran on a plant with the decline role emptied (S4255's edit). It used 272 generated
+The hunt ran on a plant with the decline role emptied (S4255's edit) and, because the assert's primed read is now what makes that a compile failure, with that read off too (S4413's pair). It used 272 generated
 patterns, each swept over the alphabet `abcxz`, every subject up to length 6, and every
 startpos (131,836 cells), against libpcre2 10.46. 228 patterns took `pinned` on the plant
 (212 of them moved there from `reverse-pass` or `end-minus-width`). 135 of those gave wrong
@@ -32,7 +32,7 @@ Change: `start_pinned_assert_routing` now reads the machine fact rather than a h
 A new primitive, `dfa_start_beyond_seed` (a boundary `s0` distinct from the interior seed, OR
 a primed start-index column), is the one `dfa_start_from_context` is now built from. The
 `pinned` assert reads it together with `dfa_needs_gseed`, which replaces its hand-copied `\G`
-loop. With the decline deleted, a primed machine is now a loud compile failure instead of a
+loop. With the decline deleted (the assert's read being intact), a primed machine is now a loud compile failure instead of a
 wrong answer. S4413 is the defence-in-depth pair, the counterpart of S4412: the decline AND
 the assert's primed read are deleted together, and it is red at the answer. The default path
 is byte-identical, since the assert emits nothing.
