@@ -3612,17 +3612,28 @@ tt9_audit() {
     while IFS= read -r f; do
         rel="${f#$root/}"
         n=$((n + 1))
+        # [U3-CHECKDEBT] 6: a `run_*.py` runner is in the population too. One
+        # that a `tests/**/run_*.sh` wrapper names on a code line (by its file
+        # name; the wrapper is itself held by this audit) is reached through
+        # it; one NO wrapper names (Makefile-direct, on-demand) needs its own
+        # manifest or exclusion row like a `.sh`.
+        case "$f" in *.py)
+            if ! grep -qxF "$rel" "$san" && ! awk -F'\t' -v p="$rel" '$1 == p { f = 1 } END { exit !f }' "$excl" &&
+               find "$root/tests" -name 'run_*.sh' -print0 | xargs -0 grep -hF -- "${f##*/}" 2>/dev/null | grep -qvE '^[[:space:]]*#'; then
+                continue
+            fi ;;
+        esac
         if grep -qxF "$rel" "$san"; then
             awk -F'\t' -v p="$rel" '$1 == p { f = 1 } END { exit !f }' "$excl" && echo "BOTH $rel (in the manifest AND the exclusions)"
         elif ! awk -F'\t' -v p="$rel" '$1 == p && $2 != "" { f = 1 } END { exit !f }' "$excl"; then
             echo "UNLISTED $rel"
         fi
-    done < <(find "$root/tests" -name 'run_*.sh' | LC_ALL=C sort)
+    done < <(find "$root/tests" \( -name 'run_*.sh' -o -name 'run_*.py' \) | LC_ALL=C sort)
     while IFS=$'\t' read -r path reason; do
         case "$path" in ''|'#'*) continue;; esac
         [ -n "$reason" ] || echo "NO-REASON $path"
         [ -f "$root/$path" ] || echo "VACUOUS $path (no such script)"
-        case "$path" in tests/*/run_*.sh|tests/*/*/run_*.sh) ;; *) echo "VACUOUS $path (not a tests/**/run_*.sh)";; esac
+        case "$path" in tests/*/run_*.sh|tests/*/*/run_*.sh|tests/*/run_*.py|tests/*/*/run_*.py) ;; *) echo "VACUOUS $path (not a tests/**/run_*.sh or run_*.py)";; esac
     done < "$excl"
     echo "COUNT $n"
 }
@@ -3636,13 +3647,18 @@ tt9_fx="$WORKDIR/tt9fx"
 mkdir -p "$tt9_fx/tests/lib" "$tt9_fx/tests/a"
 : > "$tt9_fx/tests/a/run_listed.sh"; : > "$tt9_fx/tests/a/run_unlisted.sh"
 : > "$tt9_fx/tests/a/run_both.sh";   : > "$tt9_fx/tests/a/run_noreason.sh"
+# [U3-CHECKDEBT] 6: a python runner no wrapper names (flagged) and one the
+# listed wrapper names (clean)
+: > "$tt9_fx/tests/a/run_pyloose.py";  : > "$tt9_fx/tests/a/run_pywrapped.py"
+printf 'python3 run_pywrapped.py\n' > "$tt9_fx/tests/a/run_listed.sh"
 printf 'tests/a/run_listed.sh\ntests/a/run_both.sh\n' > "$tt9_fx/tests/lib/san_scripts.txt"
 printf '# c\ntests/a/run_both.sh\tr\ntests/a/run_noreason.sh\t\ntests/a/run_gone.sh\tr\n' > "$tt9_fx/tests/lib/san_excluded.txt"
 tt9_fxout="$(tt9_audit "$tt9_fx")"
 tt9_fx_ok=1
-for tt9_want in 'UNLISTED tests/a/run_unlisted.sh' 'BOTH tests/a/run_both.sh' 'NO-REASON tests/a/run_noreason.sh' 'UNLISTED tests/a/run_noreason.sh' 'VACUOUS tests/a/run_gone.sh'; do
+for tt9_want in 'UNLISTED tests/a/run_unlisted.sh' 'BOTH tests/a/run_both.sh' 'NO-REASON tests/a/run_noreason.sh' 'UNLISTED tests/a/run_noreason.sh' 'VACUOUS tests/a/run_gone.sh' 'UNLISTED tests/a/run_pyloose.py'; do
     printf '%s\n' "$tt9_fxout" | grep -qF "$tt9_want" || { tt9_fx_ok=0; echo "tt9 control: did not flag '$tt9_want'" >&2; }
 done
+printf '%s\n' "$tt9_fxout" | grep -qF 'run_pywrapped.py' && { tt9_fx_ok=0; echo "tt9 control: flagged the wrapped python runner" >&2; }
 
 if [ "$tt9_fx_ok" -ne 1 ]; then
     bad "[TT-9] the check's own negative control (a synthetic tree with an unlisted script, a double-listed one, a reasonless exclusion and a vacuous one) did not flag every planted defect -- the check cannot be trusted"
@@ -3652,7 +3668,7 @@ elif [ -n "$tt9_bad" ]; then
     bad "[TT-9] run_*.sh script(s) are in NEITHER tests/lib/san_scripts.txt NOR tests/lib/san_excluded.txt (or an exclusion is vacuous/reasonless/also in the manifest) -- add each to the manifest, or record why not (a reason, not a silent gap):
 $tt9_bad"
 else
-    ok "[TT-9] every tests/**/run_*.sh script ($tt9_pats found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all five defects -- \`make ubsan\`/\`asan\`/\`san\` cannot silently drop a script the way \`san\` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh"
+    ok "[TT-9] every tests/**/run_*.sh script and every run_*.py no wrapper names ($tt9_pats found) is in tests/lib/san_scripts.txt xor reasoned in tests/lib/san_excluded.txt, no exclusion is vacuous, and the planted-defect control flagged all five defects -- \`make ubsan\`/\`asan\`/\`san\` cannot silently drop a script the way \`san\` dropped run_recursion_diff.sh and never saw run_callouts_tests.sh"
 fi
 
 # ===========================================================================
