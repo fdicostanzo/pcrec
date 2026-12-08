@@ -2131,6 +2131,14 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
     return p;
 }
 
+/* The site a `decline-product` arrival names: its recorded `decline_kinds[]`
+ * row's (`lb`/`cells` for sites A and B), or NULL for an emitted-size
+ * arrival, which records no row. Read before `job_cleanup`. */
+static const char *look_decline_site(const Ctx *cx)
+{
+    return cx->dfa_overflowed ? pcrec_decline_site(cx) : NULL;
+}
+
 /* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
@@ -2878,21 +2886,21 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * arrival's DATA: an overflow-labelled arrival is its recorded
              * `decline_kinds[]` row rendered with this prefix (sites A and B
              * are that table's `lookaround-cells` row), a size-labelled one
-             * the attempt's emitted-size figures; and the trace's one
-             * `decline=product` line names the site. */
+             * (no recorded row) the attempt's emitted-size figures. */
             if (w->carry & FIT_CARRY_LOOKWHY) {
-                const char *dsite = NULL;
-                if (cx.dfa_overflowed) {
+                if (look_decline_site(&cx))
                     pcrec_decline_render(&cx, look_why, sizeof look_why, "lookaround DFA: ");
-                    dsite = pcrec_decline_site(&cx);
-                }
-                if (!dsite) {
+                else
                     snprintf(look_why, sizeof look_why,
                              "lookaround DFA: emitted size %llu > %llu bytes",
                              cx.size_cap_bytes, cx.size_cap_limit);
-                    dsite = "size";
-                }
-                pcrec_build_trace_decline(dsite);
+            }
+            /* the trace's one `decline=product` line, where the row FIRES
+             * (r197 F10: not inside the carry, so a row that carries nothing
+             * still names its site) */
+            if (rung->act == FIT_DECLINE_PRODUCT) {
+                const char *dsite = look_decline_site(&cx);
+                pcrec_build_trace_decline(dsite ? dsite : "size");
             }
             /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
              * overflow: `dfa_disabled` false means this attempt still had

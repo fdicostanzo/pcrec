@@ -277,12 +277,14 @@ def pin(row, idx):
         "admit" if t_rc == 0 and stamp(t_c, "ENGINE") == "dfa" else "rc%s" % t_rc
     if obs != want:
         bad.append("site %s, expected %s" % (obs, want))
-    if s and arm == "auto":
+    # the DECLINED asserts are gated on the DESIGNED site, never on the
+    # trace line (r197 F10: a plant that loses the line must still meet them)
+    if arm == "auto" and want in ("A", "B", "C"):
         if stamp(t_c, "ENGINE_SEL") != "declined-lookaround-dfa":
             bad.append("RX_ENGINE_SEL '%s'" % stamp(t_c, "ENGINE_SEL"))
         why = stamp(t_c, "ENGINE_WHY")
-        if not why_names(why, obs):
-            bad.append("RX_ENGINE_WHY '%s' does not name site %s" % (why, obs))
+        if not why_names(why, want):
+            bad.append("RX_ENGINE_WHY '%s' does not name site %s" % (why, want))
         if not d_c or not es.decline_equal("c-default", d_c, t_c):
             bad.append("the artifact differs from today's beyond the stamp line set")
         enc = b"utf8" if "utf8" in base else b"byte"
@@ -292,7 +294,7 @@ def pin(row, idx):
             bad.append("the %s facts rows differ from today's beyond the stamp rows" % enc.decode())
         if clean_err(t_err) != clean_err(d_err):
             bad.append("stderr differs from today's")
-    if s and arm == "dfa" and (t_rc != d_rc or clean_err(t_err) != clean_err(d_err)):
+    if arm == "dfa" and want in ("A", "B", "C") and (t_rc != d_rc or clean_err(t_err) != clean_err(d_err)):
         bad.append("--engine=dfa: rc/stderr %s/%r, today's %s/%r" % (t_rc, clean_err(t_err)[:90], d_rc, clean_err(d_err)[:90]))
     if arm == "pf" and (s or t_c != d_c or t_rc != d_rc or TRACE.sub(b"", t_err) != TRACE.sub(b"", d_err)):
         bad.append("-fprefilter: not today's -fprefilter compile (bytes, rc or stderr), or a decline line")
