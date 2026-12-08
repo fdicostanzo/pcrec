@@ -2613,6 +2613,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-08): not started. U3's one 16,384-cell budget (D206) declines 26 of 33 --ucp corpus patterns pairing a lookaround with \w/\d/\s/\b/\p (all \w ones), keeping today's artifact; wins lost, e.g. `a(?=bc)\w` lever 273 KB vs VM 930 KB (lane/u3enc).
   next: after U3's flip: cells vs bytes/time per encoding on the 33; then choose a Unicode-true cost unit, or the owner's idea: a large class LEAVES THE DFA for one character (decode, test, resume) = [CLS-TREE] (ii-b) island / [UCP] U4
   refs: [CHECKERS] U3; D206; [UCP] U4; docs/design/cls_tree_design.md §3.4; lane/u3enc u3enc_report.md
+- [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
+  filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
+  status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
+  waits: [CHECKERS] U3 step 4
+  next: AFTER U3's flip lands: one pcrec-architect lane writes the note (site map of every island/hand-off/fallback by grep, shared shape, tables it replaces, remodels first); arch critic round; THEN the owner decides whether to adopt
+  refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
+  Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
 ## Boonies
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."

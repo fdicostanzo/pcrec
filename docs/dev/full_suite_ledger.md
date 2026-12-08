@@ -530,3 +530,4 @@ Runs: 2026-12-06/07 cloud full suite on 01d5cdaa1 (owner full-suite-now 'go'): t
 - 2026-12-07 df191d3f8 minor — merge lane/pinfix (+pinproof): r188 F7 closed; one new seed primitive and the pinned assert reading it (internal-error path only; r189 360 compiles byte-identical); S4413 new, S4255/S223 re-aimed; census rows; branch make test GREEN.
 - 2026-12-08 72395d6e0 minor — merge lane/u3s1: [CHECKERS] U3 step 1, four answer-free remodels (byte-identical default + lever, emit_sweep 0 movers full corpus) + r195 fixes; new sabotages S4414-S4422; src: dfa accessors, per-attempt product record, node-keyed nfa_chk
 - 2026-12-08 8f659ee4b minor — merge lane/u3s2: [CHECKERS] U3 step 2 (D206), public deny -fno-long-lookaround-dfa bit 58, row 2 yields_to -fprefilter, --list-axes row 2, S4423/S4424, S3953 retired; emit_sweep 0 movers; spec tuning 2.57/2.32/2.5, registry 6/7
+- 2026-12-08 6a59f8296 axes — cloud make test-axes on U3 step 2's merge GREEN (run 48116523846)
