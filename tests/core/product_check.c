@@ -469,6 +469,12 @@ static const CountCase counts[] = {
       "(?:(?<=xy|q96))?(?:(?<=xy|q97))?(?:(?<=xy|q98))?(?:(?<=xy|q99))?"
       "z",
       NULL, 37400, 43200, false, 0, 0, 0 },
+    /* U3 step 1 R1's EFFECT pin (lane u3s1, ruling R-5): ONE lookbehind node
+     * in a counted repeat is ONE checker entry (`nfa_chk`'s node-keyed
+     * lookup), so the walk table is charged for one walk, not for the 1000
+     * copies' own (the base binary, before R1: 1,015,059). Its plant is
+     * S4414 (the lookup bypassed); window ~+-7% */
+    { "xy(?:(?<=xy)){1000}z", NULL, 1930, 2220, false, 0, 0, 0 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
      * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
