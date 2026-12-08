@@ -232,6 +232,78 @@ Findings reported rather than applied as stated:
 
 Owner questions: `deny-tier`, `deny-spelling`, `island-wording` fit to put as written (r192 ruling 3); `size-policy` after F2/F4/F17, which this revision makes (manager checks against score10.py).
 
+## REVISION 11 (lane u3rev11, opus, 2026-12-08): readiness review r193 applied
+
+### Summary (rev 11)
+
+TEXT AND MEASUREMENTS ONLY: checkers.md "U3: the default flip" REVISION 11; no build go; nothing under src/ or tests/ changed; the counter build (`$PCREC_TMPDIR/scratch/u3rev10/tree`) is scratch only. The five blocking decisions are applied AS RULED (r193 ruling 1); none proved unworkable against the code at the build commit, so the STOP RULE did not fire. r193 ruling 4's process change ran FIRST: a small mover compiled under the lever in EVERY pinned arm (R11-1), before any text was written.
+
+### Plan (rev 11)
+
+The build order changes in one place: rev 10.1's step 3b (the deny and its re-aims) is now STEP 2, ahead of the size policy, because the decline row's cross-attempt deny IS the deny's bit (`sets.flags_or`) and step 3 needs it to exist (F5). Step 2 also lands row 2's `yields_to` column (F1). Step 1's PRODUCT-NODE-RECORD now FIRES (F2). Steps 3c, 4a-4c and 5 keep their places, with each commit's green/red suites stated (F20).
+
+### Bench (rev 11)
+
+Step 0(d)'s request names its binary: `pcrec-harness --harness=product` at the step-3c tip, sent after 3c lands (F23). Step 5's pinned re-read uses the same frozen four-row rule (F21 (d)). No bench run in this revision.
+
+### Policy options (rev 11)
+
+`size-policy`'s FACTS re-checked against F3/F4/F1: fact (5) re-worded (the stamp's precedence, the WHY example `lookaround DFA: 16386 cells > budget 16384`, three lines by default and four under `-fcomments`, the `-fprefilter`/`--engine=dfa` arms). Options and recommendation unchanged (ruling 3). `deny-tier`, `deny-spelling`, `island-wording` unchanged.
+
+### Open rulings (rev 11)
+
+None new. The INTERNAL tier's cost gains one item (the decline row's `flags_or` must carry the tagged key), stated at step 1; it is a fact for the existing `deny-tier` question, not a new question.
+
+### Runs (rev 11)
+
+Every figure names its script under `u3plan_evidence/`; scores re-run on the committed TSVs.
+- R11-1 `rev11_arms.py` -> `rev11_arms.tsv`: `(?<=ab)c` in 7 arms (auto, `--engine=dfa`, `-fprefilter`, `-e utf8`, `-e utf8 --ucp`, `-fcomments`, `-fno-ctx-node`) and the 47 pins in auto / dfa / pf, default (D) vs lever (L). `(?<=ab)c` moves vm 22,158 -> dfa 15,560 bytes in auto, utf8, ucp, cmt, noctx; under `--engine=dfa` today refuses and the lever ships `forced` (a new class for step 0(a)); under `-fprefilter` L REFUSES on all 47 pins and the small mover (D ships on 43, refuses on 4), which is F1's finding measured; D's WHY on 2 lines by default, 3 under `-fcomments`. Today's stamps of the five F3 pins confirmed (aab13/aab14 `declined-nullable-default`; crep, dblexit, goto `collapsed-prefilter`). (L+D)/D upper bounds (auto): crep x1.26, dblexit x2.39, dead x1.97, a8000 x61.89, nfacap x1.84, goto x2.06, nfacap-pre x2.00.
+- R11-2 `score11.py` -> `score11_4a887001c.txt`: score10 with the product-bearing bit required at A, B and C; its only difference from score10's committed output is section 0 (3 rows where the bit differs from `pb0`: m2828 admit, m5953 admit, `x:F7-nfacap` C); every verdict and total equal (x0.90 section 3 at 16,384; x0.85 / x61.89 section 6). score10.py re-run reproduces its committed output byte for byte.
+- R11-3 `rev11_spot.sh` -> `rev11_spot.txt`: STOP probe, one two9000 body 4,523,727 instructions, x65 30,402,152; gdb frames place the checker build in `pcrec_build_nfa` <- `checker_build` <- `pcrec_build_min_dfa` (F27's hook); `(?:y{1,50000}){3}(?<=ab)c`: default `collapsed-prefilter` WHY "(\?<=...) at pattern offset 17", lever `collapsed-prefilter` WHY "dfa overflowed: >131072 NFA states at pattern offset 0" (the NFA cap before any entry: site C under the port-recorded bit).
+- R11-4 `rev11_r1except.py` -> `rev11_r1except.txt`: the 11 rows whose first checker group built more checkers than the pattern has lookaround nodes (R1's exception set, fixed now; five corpus rows, m1899 among them, which rev 10.1's list of four missed).
+
+### Disposition of every r193 item
+
+| r193 item | edit in checkers.md |
+|---|---|
+| ruling 4 (process) | R11-1 run before the text; per-arm table committed (`SITE_rev11`) |
+| F1 (ruled) | step 2: `PcrecLookRow.yields_to` (row 2 = `PCREC_FORCE_PREFILTER`), read in `look_row_admits`; the row's `applies` text, tuning §2.32 row 2, §2.5; GU1's "any arm" restated with the arm list; the fit row's `applies` bullet; step 0(a) states the `-fprefilter` class as count 0; `REFUSAL_FLOOR["-fprefilter"]` unchanged with a two-sided check; the yield's plant |
+| F2 (ruled) | "PRODUCT-BEARING HAS ONE MEANING" rewritten: the port-recorded bit (written in `pcrec_look_lower`, ANDed with `fit.chosen == ENGM_DFA`), its readers in pass order; PRODUCT-NODE-RECORD fires at step 1; NFA-cap-before-entry pin added (site C); R101-1's dead-node mover moves from ADMITTED to SITE B; the per-witness table gains both rows |
+| F3 (ruled) | `FitRung.attrib_first`; `fit_attrib_walk` returns a fired `attrib_first` row's cell before the admission test; selfcheck "at most one"; the 5 pins as witnesses; plant; `engine-route` position 2 with the seven hand order cells; the narrowing in match_api §6.3.3 |
+| F4 (ruled) | WHY as data: `decline_arrival` records the DK row + `DeclineArg`; `why` takes a prefix; `pcrec_decline_render`; the `look_why` carry, its seed on the fired bit, the `look-declined` analyses row first; the four texts; the bound (96-byte `PCREC_DFA_OVERFLOW_WHY_LEN`, `why_text`'s 128; longest render 89, nothing cut); the readers by grep incl. the `-fcomments` copy and the `--emit-ir` role line; normalizer derived from the grep |
+| F5 (ruled) | the deny lands at STEP 2 (before step 3); `sets.flags_or` = the deny's bit; `product_denied` dropped; binding: the trace-build invariant "after decline-product fires, no later attempt is product-bearing" + the `flags_or`-zeroed plant; `rx_info.flags` masks the bit (no stamp moves) |
+| F6 | footprint: run_prefilter_collapse.sh §7 closed set, cross-check bucket, `sel_witness` row |
+| F7 | footprint: run_fallback_table.sh ENGINE_SEL count 8 -> 9, lever-keyed witness until 4c |
+| F8 | `READ_HARNESS` third shape; the limits row spelled out; the VALUE row's src reader; MEMBER_FLOOR comment |
+| F9 | 4c: the deleted row's readers by ID/field/spelling; harness_levers_check.py's duplicate-spelling plant re-aimed; comments; exemption deleted |
+| F10 | the cells lever has no `--list-axes` row or registry cell (lever text, step 3 identity) |
+| F11 | step 2's declared stream-5 cells; the registry PASS-count re-pin; the `harness-only:*` arm retired; registry.md §6 and tuning §2.32 lever cell; 4a's stream 5 is the `applies` text only |
+| F12 | step 2: cloud_axes_shards.tsv job (basis 387), `make cloud-check` |
+| F13 | footprint: `fit_act_verb` + the driver switch, the verb text |
+| F14 | DEFINE witness `(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y` (113 cells, admitted pin); `degrading` with `fof` IN together |
+| F15 | S3953 retired at step 2 (its cell is replaced then); S3898's coverage replaced by the inverse gate plant |
+| F16 | compile pins as same-binary ratios with bounds fixed now; the opt-in card `tests/lookaround/card_decline_cost.sh` |
+| F17 | `fit_seq_legal[]` derived: `{FIT_DECLINE_PRODUCT, X}` for every other act; two-sided check against the base binary's sequence |
+| F18 | per-arm expected sites committed from R11-1; two hand-read cells stated |
+| F19 | R1's binding (DFACHK count per NFA == distinct nodes, run_product_emit leg) + "spec: none" per remodel; the deny-home bullet is a ruling, not a commit, under PUBLIC |
+| F20 | per-commit green / red-by-design suites for 4a/4b/4c; the dangling fragment replaced |
+| F21 | (a) floors predicted by 0(a), equal-or-finding, half-count rule; (b) S122.. survivors by name; (c) R1 exception set fixed (R11-4) and the re-open rule; (d) step 5 by the frozen rule |
+| F22 | step 2: S<next> "row 2's deny ignored" + run_axes deny row |
+| F23 | step 0(d): the step-3c tip, named in the request |
+| F24 | site C as two `on`-cell plants with one REACH witness per cap |
+| F25 | PRODUCT-NODE-RECORD struck from step 3's list |
+| F26 | the `\p{L}` pair pinned under `-e utf8` |
+| F27 | site A's hook: `pcrec_build_min_dfa` (dfamemo.c) ahead of its checker loop, the `look_lb_done` guard; the arrival call |
+| F28 | FitCells `pflw`/`pfwhy`; every `decline_kinds[]` field; the `what` discriminant |
+| F29 | GENERAL FORM: the table as columns of `fit_rungs[]` + `decline_kinds[]`; `drop-compound` added; (u8) the join key; (u9) WHY as data, its first step taken |
+| ruling 3 | size-policy fact (5) re-worded; options/recommendation unchanged |
+
+Findings reported rather than applied as stated:
+- The asker list r193 F2 carried (`forces_product_unemitted`) is gone from the tree; the text lists the askers by grep (`ix_product`/`product_seen`, `product_lb_seen`, `earliest_dfa_excluding`'s `or_product`).
+- The R11-1 classifier reads two cells wrongly, stated in the text rather than patched: the two-occurrence pin's auto site (counter has no pre-pass, reads `lb` 9,001; by design the pass sums 18,002, site A), and the two NFA-cap pins under `--engine=dfa` (rc-only test reads `none`; their texts differ, site C).
+- F15 named S3953 dead at 4a; under F11 its cell disappears at step 2, so it is retired there.
+- F16's two-occurrence estimate (x1.11) is arithmetic from R11-3's one-body probe, not a measured compile; the card measures it at step 3.
+
 ## STATE AT HANDOFF
 
-Lane u3rev101 (2026-12-08): REVISION 10.1 delivered on lane/u3plan (r192 applied; this report's "REVISION 10.1" section; evidence `rev101_spot.sh/.txt`, `rev101_check.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none; next: the READINESS round (one lens per build unit, a fit-row footprint lens, the per-arm site table), then the owner questions. Before it: lane u3rev10 (2026-12-08): REVISION 10 delivered on lane/u3plan (checkers.md section "U3: the default flip", this report's "REVISION 10" section, evidence `u3plan_evidence/` rev10/cost10/score10/patch_counter/counter.patch/rev10_spot). Rulings file `u3plan_rulings.md`: empty at every read; last R-n: none. No build go; nothing under src/ or tests/ changed; the counter build is scratch only (`$PCREC_TMPDIR/scratch/u3rev10/tree`, not committed). Next: rev 10's light re-check (r191 ruling 3), then the owner's four questions and the manager's `projection-clause`.
+Lane u3rev11 (2026-12-08): REVISION 11 delivered on lane/u3plan (r193 applied, rulings 1-4; this report's "REVISION 11" section; evidence `rev11_arms.py/.tsv`, `score11.py`/`score11_4a887001c.txt`, `rev11_spot.sh/.txt`, `rev11_r1except.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none. No build go; nothing under src/ or tests/ changed. Next: the manager's check of rev 11 against r193 (or a light re-check), then the owner questions (`size-policy` facts re-checked, options unchanged). Before it: lane u3rev101 (2026-12-08): REVISION 10.1 (r192 applied); lane u3rev10 (2026-12-08): REVISION 10 (r191 applied); rulings empty at every read throughout.
