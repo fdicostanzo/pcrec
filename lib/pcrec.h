@@ -1766,7 +1766,7 @@ typedef struct {
      * below it refused): lowering it could only turn more such compiles
      * into today's artifact, or into a refusal under `--engine=dfa`, which
      * is a refusal no caller should be able to manufacture for someone
-     * else. Appended (lib/CLAUDE.md: no offset
+     * else (D206 addendum `size-dial-direction`). Appended (lib/CLAUDE.md: no offset
      * moves). docs/spec/limits.md §3.3.4a. */
     uint64_t    max_lookaround_dfa_cells;
 } pcrec_options;
