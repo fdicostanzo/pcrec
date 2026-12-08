@@ -1543,49 +1543,11 @@ static void fit_trace_admit_attrib(Ctx *cx)
  * `collapse_reason`, `size_drop_rung`); the file header has the full rule
  * catalogue and why each fires where it does — read it before adding a new
  * forcing condition here. */
-#ifdef PCREC_CAND_TRACE
-/* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD's binding (checkers.md U3 step
- * 1): the trace build re-runs the askers' OLD whole-AST walk (each node's
- * `pcrec_look_is_product`, the earliest by `reg_at`; lookbehinds apart) and
- * fails loudly when the record disagrees, on every compile of the corpus
- * run. Removed at step 3, once site A reads the record. */
-typedef struct { Ctx *cx; const Ast *first, *first_lb; } ProductWalk;
-
-static void product_walk_visit(void *ud, const Ast *a)
-{
-    ProductWalk *w = ud;
-    if (!pcrec_look_is_product(w->cx, a)) return;
-    if (!w->first || a->reg_at < w->first->reg_at) w->first = a;
-    if (a->u.look.behind && (!w->first_lb || a->reg_at < w->first_lb->reg_at))
-        w->first_lb = a;
-}
-
-static void product_record_selfcheck(Ctx *cx, const Ast *root)
-{
-    ProductWalk w = { cx, NULL, NULL };
-    pcrec_ast_visit(root, product_walk_visit, &w);
-    const Ast *rf = pcrec_look_product_first(cx), *rl = pcrec_look_product_first_lb(cx);
-    if (!w.first != !rf || (rf && rf->reg_at != w.first->reg_at) ||
-        !w.first_lb != !rl || (rl && rl->reg_at != w.first_lb->reg_at))
-        pcrec_ctx_fail(cx, 0, "internal error: PRODUCT-NODE-RECORD disagrees with "
-                       "the whole-AST walk (record first %ld lb %ld, walk first %ld lb %ld)",
-                       rf ? (long)rf->reg_at : -1L, rl ? (long)rl->reg_at : -1L,
-                       w.first ? (long)w.first->reg_at : -1L,
-                       w.first_lb ? (long)w.first_lb->reg_at : -1L);
-    /* the binding's population count (one line per product-bearing attempt) */
-    if (rf && getenv("PCREC_PRODUCT_RECORD_TRACE"))
-        fprintf(stderr, "PRODREC first=%ld lb=%ld\n", (long)rf->reg_at,
-                rl ? (long)rl->reg_at : -1L);
-}
-#endif
 
 void pcrec_select_engine(Ctx *cx, Ast *root)
 {
     EngineFit fit;
     memset(&fit, 0, sizeof fit);
-#ifdef PCREC_CAND_TRACE
-    product_record_selfcheck(cx, root);
-#endif
 
     unsigned mask = ENGM_DFA | ENGM_VM;
     const char *why = NULL;
