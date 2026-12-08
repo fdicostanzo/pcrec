@@ -357,3 +357,19 @@ These stay unbuilt, as the design and the brief say:
   - (d) The design's "declared lever movers" for R1 (R11-4's corpus rows)
     measured as none. Step 3's re-score should expect an identical
     artifact on those rows, with fewer checker builds.
+
+## r195 fixes (lane u3s1fix, rulings 2 and 3)
+
+Last ruling applied: none in u3s1fix_rulings.md (file absent/empty at each commit). Every commit is byte-identical to its parent: `scripts/emit_sweep.py --ref HEAD --every 3 (6 for the first)`, default arm plus `--harness=product --engine=dfa`: 0 movers, 0 differ, rc 0 (logs in the lane scratch, `sweep1.log`/`sweep2.log`); the test-only commits touch no `src/`.
+
+| item | commit | evidence |
+|---|---|---|
+| EQUIV-2 | 3e8a38baf | emit_dfa.c's boundary term reads `pcrec_dfa_boundary_start`; `gtbl` reads the new `pcrec_dfa_gseed_varies` (src/ir/dfa.c, internal.h; census row added). `start_readers_check.py` HAND_COPY gains the s0/s1u[PLAIN] and s1g[u]/s1g[PLAIN] pairs, either order and polarity. Plant each copy back: `seed facts` FAIL naming `emit_attempt`; removed: PASS (checker run, 5 PASS). |
+| NEWCHECKS-1/2 | 2d5ef37e7 | decline_witnesses.py: string-literal-aware comment blanker (a `c/*x` cell plus a `//` comment reads; the old reader lost rows), exit 1 on a cell not `s\|m, subject, digits, answer, non-empty pattern` (the pattern may hold `\|`). run_product_emit.sh pins 10 cells run and builds the tie's witnessed sites from cells that ran: dropping one landing cell gives `9 witness cells ran, pinned 10`; unplanted run green (pe1.log). |
+| EQUIV-3/4 | c8528c7cc | comment-only, select_engine.c `ix_product`, internal.h `pcrec_ast_visit`. |
+| R1-1 | 2b2eac41f | `Nfa.chkmap/chkmapcap` (arena, pointer-keyed open addressing, reset with `nchk`); entry order unchanged. `x(?<=x)*K y`, `--harness=product --engine=dfa -fno-ctx-node`, taskset -c 3, nice 19, K=128000: instructions:u 479.5G (parent) -> 373.9G, cpu 60.6 s -> 52.9 s (the review's +7.5 s term gone); K=32000: 29.8G -> 23.4G, 2.39 -> 1.95 s. Both refuse at the subset budget as before (R1-2, not mine). run_product_emit.sh green incl. CHKBUILDS 11 rows. |
+| EQUIV-1 | (next commit, run_product_record.sh) | new `tests/lookaround/run_product_record.sh`, in `make test-lookaround`: traced compiler, all 316 patterns of tests/lookaround/*.rxt under `--harness=product`, 128 PRODREC lines pinned (zero red; no-lever control 0). Plant (`pcrec_look_product_first` returning `->l`): 27 FAIL lines `PRODUCT-NODE-RECORD disagrees`; restored: green. The assert still compares `reg_at` only (the WHY merge `n` vs `pn` is not covered; named, not done). |
+
+Not mine: R1-2, NEWCHECKS-3, RESPELLED-1/2 (rulings 4-5).
+
+STATE AT HANDOFF: all five items committed. OWED: make test, queue key `200-main-u3s1fix-test` (job `.../worktrees/.boxqueue/*u3s1fix-test/`), completion line `sections ran: 89/89`, verdict from make's `*** [...test-` lines. The run_product_record.sh section is new to `make test` (not yet run inside it).
