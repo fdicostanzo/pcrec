@@ -5,8 +5,8 @@
 # Witness: tests/core/run_core_tests.sh's lever leg, the deny row (r194 F6):
 # `(?<=ab)c` under `--harness=product -fno-long-lookaround-dfa` must read
 # RX_ENGINE "vm" with today's WHY, byte-equal to the default build; the plant
-# makes it "dfa". The plant also skips row 1's deny (one shared test): the
-# ctx-node suites' `-fno-ctx-node` legs see that too.
+# makes it "dfa". The plant is NARROW: only row 2's deny is skipped, row 1's
+# `-fno-ctx-node` deny still holds (r196 CHECKS-5).
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4423
 SAB_ID="S4423-long-lookaround-deny-ignored"
@@ -18,4 +18,4 @@ SAB_REACH='"$TREE/build/pcrec-harness" --harness=product -fno-long-lookaround-df
 SAB_REACH_EXPECT='#define RX_ENGINE "vm"'
 SAB_COUNT=1
 SAB_BEFORE='    if (r->deny && pcrec_opt_has(cx->opt, r->deny)) return false;'
-SAB_AFTER='    if (0 && r->deny && pcrec_opt_has(cx->opt, r->deny)) return false; /* SABOTAGE S4423 */'
+SAB_AFTER='    if (r->deny && r->deny != PCREC_NO_LONG_LOOKAROUND_DFA && pcrec_opt_has(cx->opt, r->deny)) return false; /* SABOTAGE S4423 */'
