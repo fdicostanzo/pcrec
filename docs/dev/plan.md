@@ -2620,6 +2620,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: AFTER U3's flip lands: one pcrec-architect lane writes the note (site map of every island/hand-off/fallback by grep, shared shape, tables it replaces, remodels first); arch critic round; THEN the owner decides whether to adopt
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
+- [U3-CHECKDEBT] STATE:not-started — check debts found during U3's rounds, each a witness, a fix or a declared retirement
+  filed: 2026-12-08 manager (r195 ruling 5, r197, lanes u3s1tri/u3s3/u3s3fix)
+  status (2026-12-08): not started. NEWCHECKS-3 (DFACT_TAGGED: no plant, byte-dead on ~90 compiles), RESPELLED-1 (S1140 byte-dead at BASE), RESPELLED-2 (S3998's witness does not move), emit_sweep VARIANT_PINS refused-default 671 vs 670, emit_sweep.py.test 6 floor plants red on main, 6 tests/*/run_*.py outside TT-9's scan.
+  next: one sonnet lane after U3 step 3 lands, before step 4 (step 4's identity sweep reads emit_sweep's floors); each item fixed, witnessed or retired with evidence; bugs are not plan items: this row closes with the lane
+  refs: docs/dev/reviews/2026-12-08-r195-u3s1.md; docs/dev/reviews/2026-12-08-r197-u3s3.md; docs/dev/lanes/u3s3_report.md
 ## Boonies
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
