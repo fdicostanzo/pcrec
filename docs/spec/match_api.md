@@ -2095,10 +2095,15 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
   A consumer asking "did this compile fall back?" tests for all five.
   `"declined-nullable-default"` is not among them: nothing overflowed, and it
-  sits beside `"selected"`/`"forced"`. Nor is `"declined-lookaround-dfa"`:
-  nothing of the artifact the compile builds without the lookaround DFA fell
-  back (its `_ENGINE_WHY` names the limit that declined the lookaround DFA);
-  it sits beside `"declined-nullable-default"`.
+  sits beside `"selected"`/`"forced"`. `"declined-lookaround-dfa"` is not
+  among them either, but it HIDES them: the artifact it stamps is the one the
+  compile builds under `-fno-long-lookaround-dfa`, and that artifact may itself
+  be a fallback (`"collapsed-prefilter"`, `"size-cap-retry"`, any of the five)
+  whose value the outrank replaces; its `_ENGINE_WHY` names the limit that
+  declined the lookaround DFA, not that fallback. So a consumer asking "did
+  this compile fall back?" also tests `"declined-lookaround-dfa"`, and reads
+  the answer from the artifact's other stamps (`RX_VM_PREFILTER_LANG`,
+  `RX_VM_PREFILTER`, `RX_DFA_MATCH`) as for `"size-cap-retry"`.
 - <a id="s6-3-3-p5"></a>[6.3.3¶5] **`"declined-nullable"` and `"overflowed-dfa"` are different outcomes**
   though both carry `RX_VM_PREFILTER "none"`: the first is a rescue refused as
   useless, the second one that was unavailable.

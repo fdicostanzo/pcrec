@@ -207,6 +207,10 @@ WITNESSES = [
     ("w-dial-2p63", "--max-lookaround-dfa-cells=9223372036854775808", "(?<=ab)c", "", "selected", None),
     ("w-dial-max", "--max-lookaround-dfa-cells=18446744073709551615", "(?<=ab)c", "", "selected", None),
     ("w-dial-2p63-dfa", "--max-lookaround-dfa-cells=9223372036854775808 --engine=dfa", "(?<=ab)c", "", "forced", None),
+    # a decline whose deny compile takes a SIZE rung (r197 F2): the size-cap
+    # retry's figure moves with the stamp lines' bytes (limits.md §3.3.4a¶2),
+    # by more than 0 and at most their length; nothing else differs
+    ("w-size-rung", "-e utf8 --ucp", "\\w+(?<!é)\\w+", "cells", "declined-lookaround-dfa", None),
 ]
 
 WARN = re.compile(rb"large artifact: \d+ bytes of emitted C source \(\d+ of code\)")
@@ -313,6 +317,21 @@ def witness(row, idx):
         got = max([int(x) for x in re.findall(rb"acells=(\d+)", t_err)] or [-1])
         if got != want_acells:
             bad.append("the attempt's cells count %d, expected %d" % (got, want_acells))
+    if tag == "w-size-rung":
+        d_rc, d_c, d_err = run([PC] + fl, pat, os.path.join(d, "d", "a.c"))
+        fig = re.compile(rb'^#define RX_VM_PREFILTER_WHY "size cap retry, [a-z]+ (\d+) > \d+"\n', re.M)
+        mt, md = fig.search(t_c), fig.search(d_c)
+        stamp_len = sum(len(m.group(0)) for k, rx in es.DECLINE_NORM if k == "c" for m in rx.finditer(t_c))
+        if not mt or not md:
+            bad.append("no size-cap retry figure on both sides (today's no longer takes the rung: re-witness)")
+        else:
+            delta = int(mt.group(1)) - int(md.group(1))
+            if not 0 < delta <= stamp_len:
+                bad.append("figure moved by %d, outside (0, %d] (the stamp lines' bytes)" % (delta, stamp_len))
+            if es.decline_normalized("c", fig.sub(b"", t_c)) != es.decline_normalized("c", fig.sub(b"", d_c)):
+                bad.append("the artifact differs from today's beyond the stamp line set and the size figure")
+        if d_rc != t_rc or clean_err(t_err) != clean_err(d_err):
+            bad.append("rc/stderr differ from today's")
     if tag == "w-yield":
         d_rc, d_c, d_err = run([PC] + fl, pat, os.path.join(d, "d", "a.c"))
         if t_c != d_c or t_rc != d_rc or TRACE.sub(b"", t_err) != TRACE.sub(b"", d_err):
@@ -343,9 +362,9 @@ def main():
             npass += 1
     # K35: the populations are counted, never assumed
     want_n = {"A": 14, "B": 47, "C": 7, "admit": 26, "yields": 47}
-    if len(PINS) != 141 or len(WITNESSES) != 14:
+    if len(PINS) != 141 or len(WITNESSES) != 15:
         nfail += 1
-        print("FAIL: population: %d pin-arms (pinned 141), %d witnesses (pinned 14)" % (len(PINS), len(WITNESSES)))
+        print("FAIL: population: %d pin-arms (pinned 141), %d witnesses (pinned 15)" % (len(PINS), len(WITNESSES)))
     for k, n in want_n.items():
         if sites.get(k, 0) != n:
             nfail += 1
