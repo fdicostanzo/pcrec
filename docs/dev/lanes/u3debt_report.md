@@ -1,0 +1,29 @@
+# u3debt report: [U3-CHECKDEBT] (lane u3debt, sonnet, 2026-12-08)
+
+## Summary
+
+All seven items are closed on lane/u3debt, one commit each (item 4 has a fixup commit, below). No emitted byte or answer moved; nothing under `src/` changed except a comment. Two of the brief's premises were corrected by measurement: the item-4 floor drop is not one pattern but eight cells of K177/K179 gains, and only three of the "6 runners outside TT-9" were outside it.
+
+## Items
+
+| # | item | commit | outcome |
+|---|---|---|---|
+| 1 | NEWCHECKS-3 DFACT_TAGGED | c19a8b52c | RETIRED (declared witnessless guard, comment in `src/ir/dfa.c`). `cover-accept`'s only reader is known.c `cc_unmarked` (C5), behind C1 `finisher-dfa`. A tagged form selects the rev-end finisher, never CAND_ROUTE_DFA, so C1 declines first; an ask before the swap reads the untagged machine (`cover_key_holds`). Measured with a temporary stderr probe in `pcrec_dfa_site_declines` (reverted): `cover-accept` asked 1,076 times over the 6,137 distinct `.rxt` patterns (default, and `--harness=kit-proof` with build/pcrec-harness), `tagged` false every time. The bit stays as the guard of a future route that asks cover over a tagged machine. |
+| 2 | RESPELLED-1 S1140 | e07def34b | RETIRED the complaint: the row is DETECTED (mech S1140 alone: `reach:ok(1/1)`, `kitproof:75fail/180pass`). It is byte-dead by design: its detector is the kitproof reading of the machine, not a compile diff, and its witness `\Zx` is declined at the cover row (REACH-DECLINE is the declared reach). `SAB_DOC_FIGURE` now records the measured figure and says so. |
+| 3 | RESPELLED-2 S3998 | 29c4cf3ae | FIXED. `tests/core/run_core_tests.sh` DSET_ROWS gains `lever [a-z]+@(?<=ab@)x landmark-walk any` (the unanchored pattern that moves; the `$` row's artifact is identical under the plant); count 7 -> 8, message 4 -> 5 product rows; S3998's `SAB_REACH_POP` re-aimed at it. Mech S3998 alone: DETECTED, pop=1, `core:3fail/24pass`. |
+| 4 | `refused-default` 671 vs 670 | 7856ae65a + fixup 98e92f040 | RE-PINNED with commits named (comment above `VARIANT_PINS`). Not one cell and not a loss: HEAD vs HEAD `--variant all --bases byte,utf8 --streams stderr` read eight cells below their `refused-default` floor (plain/lowdfa/lowthr byte 671 -> 670 and utf8 568 -> 565, lowsize utf8 1092 -> 943, lowboth utf8 973 -> 969), 0 movers. Cause: refusals that now COMPILE. `--ref 103c9abe7 --tree-rev HEAD --variant plain --bases byte`: 4 movers, all `default rc=1 -> rc=0`: K179's NFA-cap decline (`a{0,65535}b`, the size_term row; 45c64738a, merge 23b104038) and K177's emitted-size decline to the VM (`[ab]*a[ab]{13}c?d?e?f?`, the 30-group alternation row; merge 3956e78dd carries it). Per-pattern bisect over `git log` order: first compiling at d5bf65ea0 and 3956e78dd respectively. utf8/lowered cells: lowsize 158 movers (refused 1,095 -> 943), lowboth 12, plain 6, every mover refused -> compiled. Fixup: my zero-context split of the diff landed the note inside the dict in 7856ae65a and 0aee51ca5 (neither parses); 98e92f040 moves it, the tip parses and is what was run. |
+| 5 | emit_sweep.py.test, 6 floor plants | 0aee51ca5 | FIXED. Cause: the three `COMPOSITION_EXTRA_PINS` arms (vm, `-fmemfn-simd=x86-64`, `-fcomments`) were pinned AT 38/88 but measure 39/90 (all three, one binary), so the "+1 goes red" plants read 38 < 39 and never violated (3 arms x producing/artifacts = the six). Bisected (one binary per side, `--extra=--engine=vm`): e0eeb474d 478 files 38/88 -> 6f0995a83 479 files 39/90; the added file is tests/size/size_decline_nfa.rxt from 45c64738a (K179), a one-`pattern`-block file that builds itself (+1 producing, +2 artifacts). Re-pinned at 39/90. Plain arm floors (37/86) are margin floors and untouched. |
+| 6 | run_*.py outside TT-9 | a8f225173 | FIXED by widening the audit (`tt9_audit`, tests/codegen/run_codegen_tests.sh) to `run_*.py`: a runner a `tests/**/run_*.sh` wrapper names on a code line is covered through its wrapper (growth, partlayout, subst, subst/d27/lib/run_diff, lookaround/run_decline_pins: 5 of the 8 `.py` files, so the brief's "6" was really 3 outside); the 3 direct ones got reasoned rows in tests/lib/san_excluded.txt (analyzer_pinned and analyzer_tests OWN-TIER, lookbehind_call_sweep NOT-A-SUITE). Control fixture plants an unwrapped and a wrapped `.py` (the first flagged, the second must not be). STOP RULE: `git log --since=14.days -- tests/lib/san_excluded.txt` = 3 commits, all DEFER-PLAIN `.sh` rows for other scripts; my three rows are different causes. Population 157 -> 184. |
+| 7 | match_api 6.3 size-cap-retry row | c8fc00d99 | FIXED (docs/spec/match_api.md §6.3.3's `"size-cap-retry"` row only): the rung-4b VM artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"`, NO `RX_VM_PREFILTER_WHY`, and a consumer keys it on `RX_ENGINE_WHY`. Verified on `[ab]*a[ab]{13}c?d?e?f?`. |
+
+## Runs
+
+- `bash tests/core/run_core_tests.sh` decline-sets line PASS (8 rows); `run_sabotage_matrix.sh S3998` and `S1140`: DETECTED, 0 unexpected.
+- `emit_sweep.py.test` (`scripts/tests/emit_sweep.py.test`, from the worktree): log `$PCREC_TMPDIR/scratch/u3debt/est.log`, result in STATE AT HANDOFF.
+- `--variant all --bases byte,utf8 --streams stderr` HEAD vs HEAD after the re-pin: log `$PCREC_TMPDIR/scratch/u3debt/sw4.log`, result in STATE AT HANDOFF.
+- `tests/codegen/run_codegen_tests.sh` TT-9 line PASS (184 found, control flagged all six planted defects).
+- make test: queued `200-main-u3debt-test` (prio 200, owner main); expect sections=89; ends well before 00:30.
+
+## STATE AT HANDOFF
+
+Rulings file read at start (empty). No emitted byte, answer or abi moved. Owed: the make test above (verdict by `scripts/verdict` on its job.log; section count 89); results of est.log and sw4.log are filled in below by the lane's last edit if they finished first.
