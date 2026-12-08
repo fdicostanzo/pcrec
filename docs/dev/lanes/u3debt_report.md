@@ -19,11 +19,13 @@ All seven items are closed on lane/u3debt, one commit each (item 4 has a fixup c
 ## Runs
 
 - `bash tests/core/run_core_tests.sh` decline-sets line PASS (8 rows); `run_sabotage_matrix.sh S3998` and `S1140`: DETECTED, 0 unexpected.
-- `emit_sweep.py.test` (`scripts/tests/emit_sweep.py.test`, from the worktree): log `$PCREC_TMPDIR/scratch/u3debt/est.log`, result in STATE AT HANDOFF.
-- `--variant all --bases byte,utf8 --streams stderr` HEAD vs HEAD after the re-pin: log `$PCREC_TMPDIR/scratch/u3debt/sw4.log`, result in STATE AT HANDOFF.
+- `scripts/tests/emit_sweep.py.test` (from the worktree, `PYTHONPATH=scripts`, on a rebuilt build/pcrec): 31 pass / 0 fail (log `$PCREC_TMPDIR/scratch/u3debt/est2.log`); was 25 / 6 on main. (A first run read one extra FAIL from a build/pcrec still carrying my temporary item-1 probe; rebuilt, gone.)
+- `emit_sweep.py --ref HEAD --tree-rev HEAD --variant all --bases byte,utf8 --streams stderr` after the re-pin: `VARIANTS: CLEAN`, rc 0 (log `$PCREC_TMPDIR/scratch/u3debt/sw4.log`).
 - `tests/codegen/run_codegen_tests.sh` TT-9 line PASS (184 found, control flagged all six planted defects).
 - make test: queued `200-main-u3debt-test` (prio 200, owner main); expect sections=89; ends well before 00:30.
 
 ## STATE AT HANDOFF
 
-Rulings file read at start (empty). No emitted byte, answer or abi moved. Owed: the make test above (verdict by `scripts/verdict` on its job.log; section count 89); results of est.log and sw4.log are filled in below by the lane's last edit if they finished first.
+Rulings file read at start (empty); no entries applied. No emitted byte, answer or abi moved; `src/` carries one comment hunk. All seven items done and committed.
+
+OWED: `200-main-u3debt-test` (queued prio 200, owner main, started 18:01, expect `sections ran: 89/89`; verdict via `scripts/verdict` on its job.log under worktrees/.boxqueue/). Read it before the merge; a red section is read with its perfrun note. Not owed: mech (S3998 and S1140 ran green alone; no sabotage row added or deleted, S3998's and S1140's text-only edits).
