@@ -17,7 +17,5 @@ SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product
 SAB_REACH_EXPECT='REACH-ONE-CHECKER'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    for (int k = 0; k < nfa->nchk; k++)
-        if (nfa->chks[k].look == a) {'
-SAB_AFTER='    for (int k = 0; 0 && k < nfa->nchk; k++)   /* SABOTAGE S4414 */
-        if (nfa->chks[k].look == a) {'
+SAB_BEFORE='    int hit = chk_find(nfa, a);'
+SAB_AFTER='    int hit = 0 ? chk_find(nfa, a) : -1;   /* SABOTAGE S4414 */'
