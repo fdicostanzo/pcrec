@@ -530,7 +530,8 @@ ATTEMPT_ROWS
 # (the conjunct accepts the erasure it replaces). Each forbidden row is
 # reached on the tree before R5 (u2e2b1 report). The UNANCHORED `[a-z]+@(?<=ab@)x`
 # is S3998's own witness ([U3-CHECKDEBT] 3, r195 RESPELLED-2): the `$` row's
-# artifact is IDENTICAL under S3998's plant, this one moves to landmark-walk.
+# artifact is IDENTICAL under S3998's plant, this one moves to landmark-walk; r198 WITNESS-5
+# dropped that `$` row from this table (it witnessed nothing here and inflated the count).
 dsets=0
 while read -r dlever dpat dnot dwant; do
     [ -n "$dpat" ] || continue
@@ -553,7 +554,6 @@ while read -r dlever dpat dnot dwant; do
         bad "decline set: $dpat ($dlever) LOCATE '$dscan' (rule '$dnot'), revend_dist $ddist (want $dwant)"
     fi
 done <<'DSET_ROWS'
-lever [a-z]+@(?<=ab@)x$ landmark-walk any
 lever [a-z]+@(?<=ab@)x landmark-walk any
 lever x(?=a\n)a$ rev-end any
 lever ab(?=cd)[cd\n]+$ - 0
@@ -562,7 +562,7 @@ lever [a-z]+@(?=x\n)x$ =landmark-walk any
 lever (?<=ab)c\s*$ =rev-end 0
 denied (?<=ab)c\s*$ =rev-end some
 DSET_ROWS
-[ "$dsets" -eq 8 ] && ok "decline sets: 5 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
+[ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
 # [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
 # EXCLUSION. Under the lever (the product route open since (f)) a
 # product lookaround beside the Unicode word set is REFUSED by the island's
