@@ -4477,68 +4477,13 @@ static bool state_acc_any(const Dfa *d, const DState *st)
     return false;
 }
 
-/* Does mechanism 4's runtime start dispatch change any answer? With every
- * interior start state interned to the same state the seed table would be a
- * constant column, so the pre-wave compile-time constant start is emitted
- * instead — which is what keeps every existing artifact's first lines
- * unmoved. */
-static bool dfa_needs_seed(const Dfa *d)
-{
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
-        if (d->s1u[u] != d->s1u[UPC_PLAIN]) return true;
-    return false;
-}
-
-/* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
- *
- * [M6.2 wave D] Does this machine distinguish "the attempt begins AT
- * `startpos`" from "it begins after it" (assertions_design.md §4.2)? False
- * for every machine with no N_GSTART by construction — `pcrec_build_dfa`
- * assigns `s1g[u] = s1u[u]` there without closing anything — so a `\G`-free
- * artifact keeps its two-way start dispatch and its `start_max` string
- * character for character. This is the ONE predicate the emitter's `\G` code
- * is gated on; there is no `has_gstart` flag on the Dfa for a second site to
- * disagree with. */
-static bool dfa_needs_gseed(const Dfa *d)
-{
-    for (int u = 0; u < d->natoms; u++)
-        if (d->s1g[u] != d->s1u[u]) return true;
-    return false;
-}
-
-/* Does a search start in a state the one-byte seed family `s1u[]` does not
- * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
- * whose start is its start-index column's ([CHECKERS] U2e, checkers.md
- * §3.10's dead-start row; r164 R-6: the column's own accessor,
- * `pcrec_dfa_seed_rows`)? `dfa_start_from_context` is it plus mechanism 4;
- * `start_pinned_assert_routing` reads it alone, since P3 covers `s1u[]` and
- * nothing past it (lane pinproof). */
-static bool dfa_start_beyond_seed(const Dfa *d)
-{
-    return d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
-}
-
-/* Does this machine's start depend on the left context at all: mechanism 4's
- * seeding, or a start beyond the seed (`dfa_start_beyond_seed`: a boundary
- * `s0` that is not the interior one, which the seeded form honours by
- * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
- * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
- * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
- * reach them; the find-all iterator's retry machine, run at any position,
- * may have either. The one derivation the seed form and the seed
- * table's dead-cell readers share. */
-static bool dfa_start_from_context(const Dfa *d)
-{
-    return dfa_needs_seed(d) || dfa_start_beyond_seed(d);
-}
-
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
  * `emit_seed_table`'s own, so the two cannot disagree about which cells are
  * emitted; a machine with no seed table has none. Read by `dfa_premul`'s seed
  * precondition and by `dfa_entry_can_be_dead` — one fact, both readers. */
 static bool dfa_seed_has_dead(const Dfa *d)
 {
-    if (!dfa_start_from_context(d)) return false;
+    if (!pcrec_dfa_start_from_context(d)) return false;
     for (int cl = 0; cl < d->ncls; cl++)
         if (d->s1u[upc_of_class(d, cl)] < 0) return true;
     return pcrec_dfa_seedcol_has_dead(d);   /* [CHECKERS] U2e every column row */
@@ -4599,7 +4544,7 @@ static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
         if (moved || fcl[fd->clsmap[b]]) rcl[rd->clsmap[b]] = any = true;
     if (end && rd->s0 < 0) return true;
     /* the `constant` seed: every entry is `s0` */
-    if (!dfa_start_from_context(rd)) return rd->s0 < 0 && any;
+    if (!pcrec_dfa_start_from_context(rd)) return rd->s0 < 0 && any;
     const int rows = pcrec_dfa_seed_rows(rd);
     for (int cl = 0; cl < rd->ncls; cl++) {
         if (!rcl[cl]) continue;
@@ -5031,7 +4976,7 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
     /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
      * (checkers.md §3.10): seeded for this proof, every row asked */
     const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
-    bool fseed = dfa_needs_seed(fd) || rows > 1;
+    bool fseed = pcrec_dfa_interior_seeded(fd);
     if (fseed) {
         for (int row = 0; row < rows; row++)
             for (int u = 0; u < fd->natoms; u++) {
@@ -6852,7 +6797,7 @@ static const DfaView dfa_views[] = {
  * Never on a FORM W reverse form, whose seeds are compile-time constants
  * (`UnanchStart.formw`). */
 static bool seed_applies(const CandSel *s)
-{ const UnanchStart *u = s->us; return !u->formw && dfa_start_from_context(s->d); }
+{ const UnanchStart *u = s->us; return !u->formw && pcrec_dfa_start_from_context(s->d); }
 
 /* The start state's cell, the dead cell when `s0` is dead. [UCP] U2: a
  * REVERSE machine's `s0` ("no character to the right") is dead for a pattern
@@ -8499,7 +8444,7 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
  * and this emits nothing. */
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
-    if (!dfa_needs_seed(f->d)) return;
+    if (!pcrec_dfa_needs_seed(f->d)) return;
     pcrec_sb_printf(c, "%s%s = %s ? %s_%s_seed_state[%s_%s_byte_class[subject[%s - 1]]] : %d;\n",
               ind, f->dir->statev, f->dir->posv,
               f->p, f->dir->c.name, f->p, f->dir->c.name, f->dir->posv,
@@ -8795,7 +8740,7 @@ static bool pf_dfa_start_set(const CandSel *s, CandSet *t)
     bool proper = false;
     if (!s->forward || !ss || u->kind == DFA_PF_NONE) return false;
     if (cand_route_of(s->cx) != CAND_ROUTE_DFA) return false;
-    if (!dfa_needs_seed(s->d)) return false;
+    if (!pcrec_dfa_needs_seed(s->d)) return false;
     if (ss->nullable) return false;
     for (int b = 0; b < 256; b++) nt += ss_has(ss, b);
     if (nt >= 256) return false;
@@ -9716,7 +9661,7 @@ static bool req_handoff_applies(const CandSel *s)
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
     if (cx->job->fit.prefilter_collapsed) return false;
-    if (cx->job->fit.chosen == ENGM_VM && dfa_needs_gseed(&cx->job->dfa) &&
+    if (cx->job->fit.chosen == ENGM_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
         pcrec_vm_prefilter_window(cx))
         return false;
     return true;
@@ -10129,7 +10074,7 @@ static const char *req_handoff_stamp(Ctx *cx)
  * emitter itself uses rather than a restatement of it: axis B's own selection
  * (so the deny mask, the `s->forward` clause and every `applies` predicate are
  * asked once, here, exactly as `dfa_form_derive` asks them), and
- * `dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
+ * `pcrec_dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
  * there is one start state, no context to carry, and the reseed emits nothing.
  *
  * IT IS CALLED BEFORE THE PASS RUNS, WHICH IS EARLIER THAN THE EMITTER ASKS,
@@ -10141,7 +10086,7 @@ static const char *req_handoff_stamp(Ctx *cx)
  * whose one in-edge is the chain's (so no seed target, no view target and
  * never `s0` can be dropped), refuses any state carrying a view as a member,
  * and touches no accept bit and no NFA. So the candidate set, `start_acc`,
- * `dfa_needs_seed`, the view flags and `pcrec_prefix_ksets`' inputs all read
+ * `pcrec_dfa_needs_seed`, the view flags and `pcrec_prefix_ksets`' inputs all read
  * the same before and after.
  *
  * THAT INVARIANCE IS CHECKED AT THE EMITTER RATHER THAN TRUSTED —
@@ -10155,7 +10100,7 @@ static const char *req_handoff_stamp(Ctx *cx)
 bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
 {
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
-    if (!dfa_needs_seed(d)) return false;
+    if (!pcrec_dfa_needs_seed(d)) return false;
     UnanchStart us;
     unanch_start(cx, &us);
     if (us.empty) return false;
@@ -10562,7 +10507,7 @@ static bool finish_prio_const(const CandSel *s)
  * `N_GSTART` or absent-prev context row: `s0` is closed with `bot_ok = true,
  * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
  * those nodes present the two closures coincide and intern to the same id.
- * NOTHING IN P1-P5 CHECKS THIS — `dfa_needs_seed` compares only `s1u[u]`
+ * NOTHING IN P1-P5 CHECKS THIS — `pcrec_dfa_needs_seed` compares only `s1u[u]`
  * ACROSS `u` and would not notice an `s0 != s1u[PLAIN]` split, and
  * `seed_emit_constant` then emits `s0` unconditionally at every
  * `search_from`. A future engine-selection change that routed a BOT-bearing
@@ -10586,7 +10531,7 @@ static bool finish_prio_const(const CandSel *s)
  * where this refuses a state carrying a variant at all — and that is a
  * deliberate conservative choice: one derivation for a fact two passes read.
  *
- * P3 — under `dfa_needs_seed` (mechanism 4: `\b`, `(?m)^`, where a search at
+ * P3 — under `pcrec_dfa_needs_seed` (mechanism 4: `\b`, `(?m)^`, where a search at
  * `startpos > 0` begins in `s1u[u]` rather than in `fs`), EVERY live seed
  * state must be LIVE and satisfy P1 and P2 as well.
  *
@@ -10644,14 +10589,14 @@ static bool finish_prio_const(const CandSel *s)
  * keeps it out; this read, the seed-fact primitive, is its second guard. */
 static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
-    if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))
+    if (pcrec_dfa_start_beyond_seed(fd) || pcrec_dfa_needs_gseed(fd))
         pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned`'s P0 routing premise "
                         "fails (docs/design/opt5_step2_twopass.md P0), a start P0/P3 do not read "
                         "(s0 %d, s1u[PLAIN] %d, start-index rows %d, \\G %d); the row's "
                         "decline refuses a PRIMED machine, and this read is off too",
                         fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
-                        (int)dfa_needs_gseed(fd));
-    if (dfa_needs_seed(fd))
+                        (int)pcrec_dfa_needs_gseed(fd));
+    if (pcrec_dfa_needs_seed(fd))
         for (int u = 0; u < fd->natoms; u++) {
             if (fd->s1u[u] < 0)
                 pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search "
@@ -10675,7 +10620,7 @@ static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
  * out; this read, the one seed-fact primitive, is its second guard. */
 static void start_landing_assert_unseeded(Ctx *cx, const Dfa *fd)
 {
-    bool seeded = dfa_start_from_context(fd) || dfa_needs_gseed(fd);
+    bool seeded = pcrec_dfa_start_from_context(fd) || pcrec_dfa_needs_gseed(fd);
     if (seeded)
         pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `landing` reached a "
                        "SEEDED or PRIMED machine; the one-character fact (no assertion at "
@@ -10707,7 +10652,7 @@ static bool start_pinned_applies(const CandSel *s)
     if (!pcrec_state_view_invariant(fd, &fd->st[fs])) return false;
 
     /* P3 — every LIVE seed state, and liveness first. */
-    if (dfa_needs_seed(fd)) {
+    if (pcrec_dfa_needs_seed(fd)) {
         for (int u = 0; u < fd->natoms; u++) {
             int su = fd->s1u[u];
             if (su < 0) return false;                       /* the LIVENESS half */
@@ -14209,7 +14154,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      enters. `s0` is exempt for the pass's own reason: the entry
      *      dispatch sends it to the edge path, and so it does every other
      *      head-valued seed since STEP 1.1. */
-    if (f->nscan > 0 && f->pf->u.pf.reseeds && dfa_needs_seed(d))
+    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_needs_seed(d))
         for (int u = 0; u < d->natoms; u++)
             for (int fam = 0; fam < 2; fam++) {
                 int t = fam ? d->s1g[u] : d->s1u[u];
@@ -14500,7 +14445,7 @@ static bool dfa_seed_can_be_scan_head(const Dfa *d)
     /* [CHECKERS] U2e a primed start is any start-index column cell: the
      * safe over-answer (§3.10) */
     if (pcrec_dfa_site_declines(d, PCREC_DSITE_SCAN_HEAD)) return true;
-    if (!dfa_needs_seed(d)) return false;
+    if (!pcrec_dfa_needs_seed(d)) return false;
     for (int u = 0; u < d->natoms; u++) {
         int a = d->s1u[u], b = d->s1g[u];
         if (a >= 0 && a < d->n && d->st[a].scan_span != 0) return true;
@@ -14782,7 +14727,7 @@ static void req_handoff_assert_body(Ctx *cx, const Dfa *fd, unsigned act)
     if (act == CRA_SEARCH_FROM)
         pcrec_ctx_fail(cx, 0, "internal error: the [K82] handoff reached the "
                        "start-pinned search, whose answer is its start");
-    if (dfa_needs_gseed(fd))
+    if (pcrec_dfa_needs_gseed(fd))
         pcrec_ctx_fail(cx, 0, "internal error: the [K82] handoff reached an "
                        "unanchored machine with a \\G start family, which "
                        "would read the moved start as the caller's");
@@ -15363,7 +15308,7 @@ static int revend_seed_state(const Dfa *d, int nl)
         if (d->st[s].endvar >= 0) return d->st[s].endvar;
         return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s;
     }
-    s = dfa_needs_seed(d) ? d->s1u[upc_of_class(d, d->clsmap[nl])] : d->s0;
+    s = pcrec_dfa_needs_seed(d) ? d->s1u[upc_of_class(d, d->clsmap[nl])] : d->s0;
     if (s < 0) return -1;
     return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s;
 }
@@ -16572,18 +16517,18 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * `start == 0` selection this engine already made rather than adding a
      * second. */
     bool acc2 = dfa_has_clsacc(d);
-    bool seed = dfa_needs_seed(d);
+    bool seed = pcrec_dfa_needs_seed(d);
     /* [M6.2 wave D] TWO questions, not one. `gseed` is "does
      * `start == startpos` differ from `start > startpos` at all"; `gtbl` is
      * "does the `\G` family itself vary with the context byte". Both are
      * needed — `\G\bfoo|bar` has one live interior state for
      * `start > startpos` and three for `start == startpos`, so a single flag
      * emits a constant where a table belongs. */
-    bool gseed = dfa_needs_gseed(d);
+    bool gseed = pcrec_dfa_needs_gseed(d);
     /* But `gtbl` is a REFINEMENT of `gseed`, never independent of it, and the
      * `&& gseed` is load-bearing rather than defensive. On a `\G`-free
      * machine `s1g[] == s1u[]` entry for entry, so the loop below answers
-     * exactly what `dfa_needs_seed` answers — true on every `\b` and `(?m)`
+     * exactly what `pcrec_dfa_needs_seed` answers — true on every `\b` and `(?m)`
      * pattern — and without the conjunct those artifacts emit a `gseed[]`
      * table no dispatch ever reads. Found by moving this wave's reference
      * knob to the emitter (see below): with the knob in the analysis both

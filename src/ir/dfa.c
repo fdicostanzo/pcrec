@@ -4017,6 +4017,75 @@ int pcrec_dfa_seed_rows(const Dfa *d)
     return pcrec_dfa_primed(d) ? d->nprime : 1;
 }
 
+/* [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the SEED FACTS, machine
+ * facts beside the start-index column's accessors, read by the emitter and
+ * by known.c (moved verbatim from emit_dfa.c's statics). */
+/* Does mechanism 4's runtime start dispatch change any answer? With every
+ * interior start state interned to the same state the seed table would be a
+ * constant column, so the pre-wave compile-time constant start is emitted
+ * instead — which is what keeps every existing artifact's first lines
+ * unmoved. */
+bool pcrec_dfa_needs_seed(const Dfa *d)
+{
+    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+        if (d->s1u[u] != d->s1u[UPC_PLAIN]) return true;
+    return false;
+}
+
+/* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
+ *
+ * [M6.2 wave D] Does this machine distinguish "the attempt begins AT
+ * `startpos`" from "it begins after it" (assertions_design.md §4.2)? False
+ * for every machine with no N_GSTART by construction — `pcrec_build_dfa`
+ * assigns `s1g[u] = s1u[u]` there without closing anything — so a `\G`-free
+ * artifact keeps its two-way start dispatch and its `start_max` string
+ * character for character. This is the ONE predicate the emitter's `\G` code
+ * is gated on; there is no `has_gstart` flag on the Dfa for a second site to
+ * disagree with. */
+bool pcrec_dfa_needs_gseed(const Dfa *d)
+{
+    for (int u = 0; u < d->natoms; u++)
+        if (d->s1g[u] != d->s1u[u]) return true;
+    return false;
+}
+
+/* Does a search start in a state the one-byte seed family `s1u[]` does not
+ * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
+ * whose start is its start-index column's ([CHECKERS] U2e, checkers.md
+ * §3.10's dead-start row; r164 R-6: the column's own accessor,
+ * `pcrec_dfa_seed_rows`)? `pcrec_dfa_start_from_context` is it plus mechanism 4;
+ * `start_pinned_assert_routing` reads it alone, since P3 covers `s1u[]` and
+ * nothing past it (lane pinproof). */
+bool pcrec_dfa_start_beyond_seed(const Dfa *d)
+{
+    return d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
+}
+
+/* Does this machine's start depend on the left context at all: mechanism 4's
+ * seeding, or a start beyond the seed (`pcrec_dfa_start_beyond_seed`: a boundary
+ * `s0` that is not the interior one, which the seeded form honours by
+ * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
+ * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
+ * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
+ * reach them; the find-all iterator's retry machine, run at any position,
+ * may have either. The one derivation the seed form and the seed
+ * table's dead-cell readers share. */
+bool pcrec_dfa_start_from_context(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d) || pcrec_dfa_start_beyond_seed(d);
+}
+
+/* Does a search from an INTERIOR position (`startpos > 0`) start in a state
+ * that depends on its left context: the one-byte family varies
+ * (`pcrec_dfa_needs_seed`) or the machine is primed (more than one
+ * start-index row)? `pcrec_dfa_start_from_context` without the boundary
+ * `s0` term: the prefilter's start-accept proof asks every seed cell under
+ * it (r189 F4: emit_dfa.c spelled it by hand). */
+bool pcrec_dfa_interior_seeded(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d) || pcrec_dfa_seed_rows(d) > 1;
+}
+
 /* [CHECKERS] u2efix (r164 R-1, at the class level) EVERY interior start dead:
  * no row of the start-index column starts any context atom live, so no
  * search from `startpos > 0` (forward) and no reverse scan from an end with

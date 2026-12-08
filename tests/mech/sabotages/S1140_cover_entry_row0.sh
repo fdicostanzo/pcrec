@@ -10,9 +10,10 @@ SAB_REACH='bash "$TREE/tests/kitproof/reach.sh" "$TREE" '"'"'-'"'"' '"'"'\Zx'"'"
 SAB_REACH_EXPECT='REACH-DECLINE'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!seeded) {
-        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || d->s1u[UPC_PLAIN] != d->s0) return false;
+# U3 step 1 (r189 F4): the boundary term reads the seed-fact accessor; the
+# plant still writes it as row 0 (`s1u[PLAIN] != 0`), its meaning unchanged.
+SAB_BEFORE='        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || pcrec_dfa_start_beyond_seed(d)) return false;
         e->r0 = d->s0;'
-SAB_AFTER='    if (!seeded) {   /* SABOTAGE S1140: the entry read as row 0 */
+SAB_AFTER='        /* SABOTAGE S1140: the entry read as row 0 */
         if (!kn_live(&st->w, (KnVs){ 0, 0 }) || d->s1u[UPC_PLAIN] != 0) return false;
         e->r0 = 0;'

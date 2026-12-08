@@ -11,11 +11,11 @@
 # The construction is two guards and one predicate:
 #
 #     pcrec_build_dfa  closes the s1g[] family only when has_gst
-#     dfa_needs_gseed  is false when s1g[u] == s1u[u] for every u
+#     pcrec_dfa_needs_gseed  is false when s1g[u] == s1u[u] for every u
 #     the emitter's `\G` branches are ALL gated on that one predicate
 #
 # With no N_GSTART in the machine, `has_gst` is false, `pcrec_build_dfa`
-# assigns `s1g[u] = s1u[u]` without closing anything, `dfa_needs_gseed`
+# assigns `s1g[u] = s1u[u]` without closing anything, `pcrec_dfa_needs_gseed`
 # answers false, and every emitter site takes the branch it took before this
 # wave — including the `start > 0` bound on D63's candidate prefilter, which
 # is the one wave-C line this wave STRENGTHENS rather than adds to.
@@ -192,7 +192,7 @@ fi
 # Demanding those differ would be a check that is RED ON CORRECT BEHAVIOUR —
 # §10's own warning about this wave's agreement test, one instrument over. So
 # they are counted as INERT, read off the ARTIFACT (no `(start == startpos)`
-# arm was emitted, i.e. `dfa_needs_gseed` answered false) rather than off a
+# arm was emitted, i.e. `pcrec_dfa_needs_gseed` answered false) rather than off a
 # maintained list of pattern texts, and each one is PRINTED so the
 # classification is visible rather than latent.
 #

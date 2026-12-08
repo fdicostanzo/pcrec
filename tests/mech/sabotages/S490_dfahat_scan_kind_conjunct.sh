@@ -41,6 +41,6 @@ SAB_COUNT=1
 # column excludes N5/N6 there), so the conjunct is still always true where
 # it runs and the planted compiler still emits the clean compiler's bytes.
 SAB_BEFORE='    if (cand_route_of(s->cx) != CAND_ROUTE_DFA) return false;
-    if (!dfa_needs_seed(s->d)) return false;'
+    if (!pcrec_dfa_needs_seed(s->d)) return false;'
 SAB_AFTER='    /* SABOTAGE S490: the scan-kind conjunct removed */
-    if (!dfa_needs_seed(s->d)) return false;'
+    if (!pcrec_dfa_needs_seed(s->d)) return false;'

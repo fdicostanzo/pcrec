@@ -9,7 +9,7 @@
 # of the analogous byte-identity claim was WRONG, argued from prose, and would
 # have shipped).
 #
-# THE SABOTAGE forces `dfa_needs_gseed` true, so every ENG_ATTEMPT artifact in
+# THE SABOTAGE forces `pcrec_dfa_needs_gseed` true, so every ENG_ATTEMPT artifact in
 # the corpus takes the three-way `start == startpos` dispatch instead of the
 # two-way or constant one it takes today. NOTHING MISCOMPILES — on a machine
 # with no N_GSTART the two interior families hold the same state ids, so all
@@ -45,9 +45,9 @@
 # table on every `\b`/`(?m)` artifact). S71 and S76 are ANNOTATED with the
 # measurement; re-placing their knobs is a manager decision, not this wave's.
 SAB_ID="S83-gstart-family-unconditional"
-SAB_FILE="src/gen/emit_dfa.c"
+SAB_FILE="src/ir/dfa.c"   # U3 step 1: the seed-fact accessor moved here verbatim
 SAB_SUITES="gstartidentity"
-SAB_DESC="dfa_needs_gseed answers true unconditionally, so every ENG_ATTEMPT artifact emits the three-way \\G start dispatch whether or not the pattern contains a \\G. No answer changes; only bytes do — which is the whole reason the byte-identity gate exists"
+SAB_DESC="pcrec_dfa_needs_gseed answers true unconditionally, so every ENG_ATTEMPT artifact emits the three-way \\G start dispatch whether or not the pattern contains a \\G. No answer changes; only bytes do — which is the whole reason the byte-identity gate exists"
 SAB_DOC_FIGURE="tests/codegen/run_gstart_identity.sh's identity sweep goes red over the \\G-free corpus population (and nothing else in the tree moves)"
 SAB_COUNT=1
 SAB_BEFORE='    for (int u = 0; u < d->natoms; u++)

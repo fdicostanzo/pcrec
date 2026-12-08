@@ -8950,6 +8950,18 @@ bool pcrec_dfa_seedcol_has_dead(const Dfa *d);
  * read from: `nprime` on a primed machine, else 1. `> 1` is "the start
  * depends on more than the byte before"; the one spelling of it. */
 int  pcrec_dfa_seed_rows(const Dfa *d);
+/* [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts, one
+ * home each (src/ir/dfa.c), read by the emitter and known.c.
+ * `needs_seed`: the one-byte family `s1u[]` varies over context atoms;
+ * `needs_gseed`: the `\G` family `s1g[]` differs from `s1u[]`;
+ * `start_beyond_seed`: a boundary `s0` other than the interior one, or primed;
+ * `start_from_context`: needs_seed || start_beyond_seed;
+ * `interior_seeded`: needs_seed || primed (an interior start's context). */
+bool pcrec_dfa_needs_seed(const Dfa *d);
+bool pcrec_dfa_needs_gseed(const Dfa *d);
+bool pcrec_dfa_start_beyond_seed(const Dfa *d);
+bool pcrec_dfa_start_from_context(const Dfa *d);
+bool pcrec_dfa_interior_seeded(const Dfa *d);
 /* [CHECKERS] u2efix (r164 R-1) every interior start dead: no start-index
  * column cell (every row, every context atom; `s1u[]` on a machine with no
  * primed column) is live. The "every start dead" question's one home. */
