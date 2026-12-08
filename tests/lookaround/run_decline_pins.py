@@ -28,7 +28,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import emit_sweep as es   # noqa: E402  (DECLINE_NORM, the one normalizer table)
 PC = os.environ.get("PCREC", os.path.join(ROOT, "build", "pcrec"))
-HARN = os.environ.get("PCREC_HARNESS", os.path.join(ROOT, "build", "pcrec-harness"))
+# the harness BESIDE $PCREC by default (r197 F12: under `make ubsan`/`asan`/
+# `san` PCREC names the instrumented build, and its harness is the one to run)
+HARN = os.environ.get("PCREC_HARNESS", os.path.join(os.path.dirname(PC), "pcrec-harness"))
 TMP = os.environ.get("TMPDIR") or "/var/tmp"
 RAISED = "--max-lookaround-dfa-cells=2147483647"
 

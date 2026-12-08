@@ -69,6 +69,10 @@ tests/lookaround/run_expansion_diff.sh
 # beside $PCREC, so both axes reach the primed and dead-entry walks; its
 # DEADSTART cells build their own ASan+UBSan driver as well.
 tests/lookaround/run_product_emit.sh
+# [CHECKERS] U3 step 3 (r197 F12): the decline pins, the only runner that
+# reaches sites A and B and the decline-product retry; a .sh shim because
+# the three san loops run `bash "$s"` (the .py runners' class is a K row).
+tests/lookaround/run_decline_pins.sh
 tests/recursion/run_recursion_diff.sh
 # [ENG-ABS] the anchored match-here form's ANSWER-level differential. It
 # compiles and RUNS generated C (two artifacts per pattern in one TU), which
