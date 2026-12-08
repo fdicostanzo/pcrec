@@ -35,3 +35,13 @@ by me: the box was held by 200-main-pinproof-test for 19+ min, so none of this i
 ## STATE AT HANDOFF
 Branch lane/pinfix at 861c7aa92 plus this report commit. Rulings file empty; no R-n applied. Owed: job key
 200-pinfix-test (above). If a step fails, the likeliest cause is a SAB_BEFORE anchor or a message-text read.
+
+## Addendum (lane pincensus, 2026-12-07)
+
+`make test-core` on lane/pinproof's branch make test failed in tests/core/start_readers_check.py (four lines; reproduced on this worktree before the edit). Per the census's rule (a row exists only for a function that reads a start member DIRECTLY; landfix_report.md addendum precedent), in tests/core/start_readers.tsv:
+- `dfa_start_from_context` row re-aimed to `dfa_start_beyond_seed` (SEED, `s0,s1u +pcrec_dfa_seed_rows`: its body is exactly the reads from_context used to make; from_context now only calls it and `dfa_needs_seed`).
+- `emit_unanchored` row deleted (it only calls `start_pinned_assert_routing`, no direct read).
+- `start_pinned_assert_routing` READS changed `s1g,s1u` -> `s0,s1u` (its message text reads `fd->s0` and `fd->s1u[...]`; the guard is `dfa_start_beyond_seed || dfa_needs_gseed`, whose reads are the primitives' own rows).
+Nothing else changed. `python3 tests/core/start_readers_check.py`: PASS, 46 functions. `make test-core` niced under boxlock: 25 checks passed, 0 failed, no `*** [test-` line.
+
+OWED: the branch `make test` (queued; key `200-pincensus-b*.test`, perfrun, owner pincensus; verdict unread).
