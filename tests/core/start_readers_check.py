@@ -31,6 +31,14 @@ each hit attributed to its enclosing top-level function by brace depth):
      and `reseed` (no lever row reaches them). The table is the control and
      is written by hand, never read from emit_dfa.c.
 
+(2c) [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts
+     have ONE home each, src/ir/dfa.c (SEED_FACTS below, by hand): each is
+     defined there exactly once and nowhere else, and no function outside
+     src/ir/dfa.c re-spells the two family comparisons the accessors own
+     (`s1u[u] != s1u[UPC_PLAIN]`, needs_seed's; `s1g[u] != s1u[u]`,
+     needs_gseed's): a hand copy (known.c's loop before this step) is RED.
+     The census rows that rest on an accessor list it as `+NAME` (1).
+
 (3) [r165 R-7] THE READ RATIO's COUNTER IS COMPLETE: product_check's READ
      ratio row counts `Ctx.chk_reads`, which `slot_live` (src/ir/dfa.c)
      bumps per slot examination, so the pin covers exactly the reads that go
@@ -70,6 +78,20 @@ EXPECT_ROLE = {
     "PCREC_DSITE_PINNED": "CDR_SEL",
     "PCREC_DSITE_LANDING": "CDR_JOB_DFA",   # the job's forward machine
 }
+# U3 step 1 (r189 F4): the seed facts' accessors, by hand from checkers.md
+SEED_FACTS = ("pcrec_dfa_needs_seed", "pcrec_dfa_needs_gseed", "pcrec_dfa_gseed_varies", "pcrec_dfa_boundary_start", "pcrec_dfa_start_beyond_seed",
+              "pcrec_dfa_start_from_context", "pcrec_dfa_interior_seeded")
+# the two family comparisons the accessors own, either operand order
+HAND_COPY = re.compile(r"s1u\s*\[\s*\w+\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN\s*\]"
+                       r"|s1u\s*\[\s*UPC_PLAIN\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*\w+\s*\]"
+                       r"|s1g\s*\[\s*(\w+)\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*\1\s*\]"
+                       r"|s1u\s*\[\s*(\w+)\s*\]\s*!=\s*[\w>.-]*s1g\s*\[\s*\2\s*\]"
+                       # r195 EQUIV-2: boundary_start's pair (s0 vs the interior start, either
+                       # polarity and order) and gseed_varies' (s1g[u] vs s1g[PLAIN])
+                       r"|(?:->|\.)\s*s0\s*[!=]=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN\s*\]"
+                       r"|s1u\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*(?:->|\.)\s*s0\b"
+                       r"|s1g\s*\[\s*\w+\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*UPC_PLAIN\s*\]"
+                       r"|s1g\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*\w+\s*\]")
 SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
@@ -239,6 +261,24 @@ if not role_bad:
 else:
     print(f"FAIL: decline roles: {'; '.join(role_bad)} -- a column site asks the wrong "
           f"machine for its decline (CDR_NONE: none at all); checkers.md R7"); fails += 1
+# (2c) U3 step 1: the seed facts' one home, and no hand copy outside it
+defs, copies = {}, []
+for f, code in codes.items():
+    for name, a, b in functions(code):
+        if name in SEED_FACTS:
+            defs.setdefault(name, []).append(f)
+        if f != "src/ir/dfa.c" and HAND_COPY.search(code[a:b]):
+            copies.append(f"{f} `{name}`")
+seed_bad = [f"{n} defined in {','.join(defs.get(n, [])) or 'nothing'}" for n in SEED_FACTS
+            if defs.get(n) != ["src/ir/dfa.c"]]
+if not seed_bad and not copies:
+    print(f"PASS: seed facts: each of the {len(SEED_FACTS)} seed-fact accessors is defined once, "
+          f"in src/ir/dfa.c, and no function outside it re-spells the s1u/s1g family "
+          f"comparisons (r189 F4)")
+else:
+    print(f"FAIL: seed facts: {'; '.join(seed_bad) or 'homes ok'}; hand copies of a seed fact "
+          f"outside src/ir/dfa.c: {', '.join(copies) or '-'} -- read it through its "
+          f"pcrec_dfa_* accessor (U3 step 1, r189 F4)"); fails += 1
 # (3) the stamp's readers (r165 R-7)
 STAMP_ROLES = {"slot_live": "read", "gchk_expand": "write", "prod_open": "alloc"}
 dfa = codes.get("src/ir/dfa.c", "")

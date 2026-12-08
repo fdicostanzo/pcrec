@@ -284,6 +284,18 @@ static Ast *look_build_ctx(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *in
     return cn;
 }
 
+/* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD: keeps the attempt's earliest
+ * (least `reg_at`) product node and product lookbehind (`Ctx.product`), the
+ * record the selection's askers read instead of walking the tree. */
+static void look_record_product(Ctx *cx, const Ast *a)
+{
+    if (!cx->product.first || a->reg_at < cx->product.first->reg_at)
+        cx->product.first = a;
+    if (a->u.look.behind &&
+        (!cx->product.first_lb || a->reg_at < cx->product.first_lb->reg_at))
+        cx->product.first_lb = a;
+}
+
 /* `LOOK_BUILD_LOOK`'s action: the A_LOOK, its three flags (D62 state, read by
  * `vm_look`), its offset, its ROW, and the stamp from the DISPATCHING registry
  * row (SR-8/D67: the row's `syntax` names the construct in `RX_ENGINE_WHY` and the
@@ -301,6 +313,7 @@ static Ast *look_build_look(Ctx *cx, const PcrecLookRow *r, const PcrecLookIn *i
     a->u.look.nbranch = in->nbranch;
     a->u.look.row     = r;
     pcrec_ast_stamp(a, in->rw, in->at);
+    if (r->dfa_host == LOOK_DFA_CHECKER) look_record_product(cx, a);
     return a;
 }
 

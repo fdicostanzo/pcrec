@@ -11,6 +11,6 @@ SAB_DESC='rev-end decline set reduced to `resolves` (a primed lookahead-only rdf
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3997."
 SAB_REACH_POP='tests/core/run_core_tests.sh|^lever x[(][?]=a\\n[)]a[$] rev-end|1'
 SAB_COUNT=1
-SAB_BEFORE='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED },'
-SAB_AFTER='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES },   /* SABOTAGE S3997 */'
+SAB_BEFORE='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED,'
+SAB_AFTER='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES,   /* SABOTAGE S3997 */'
 # re-anchored by u2e2b6 (r174 GENERAL-4, 2026-12-05): rev-end's set is `primed` alone (the `resolves` member deleted); the plant still REPLACES it by `resolves`

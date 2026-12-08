@@ -220,6 +220,8 @@ PLANT_PINS = {   # exact plant count per runner (lane plantfix2, 2026-11-24; S30
     "memfn/tests/run_g2_pres.sh": 34,
     "tests/memfn/run_proof.sh": 6,
     "tests/memfn/run_wreply.sh": 2,
+    # U3 step 1 ONE-DECLINE-TABLE (lane u3s1): one GENERATED plant per witnessed decline_rows[] row
+    "tests/lookaround/run_product_emit.sh": 8,
 }
 NOT_RUNNERS = {  # files that name the applier and are not runners: path -> why
     "docs/dev/lanes/plantfix_evidence/applier_compare.sh": "lane plantfix's one-shot evidence, run by no suite",
@@ -570,7 +572,11 @@ def plant_pass():
 # dialect rules and the apply loop's refusals, r94 CA-6).
 SELFTEST_TREE = ("scripts/m6read_check_sab_anchors.py", "tests/lib", "tests/memfn", "memfn/src",
                  "memfn/tests", "docs/design/memfn/span_pick", "src/gen/emit_dfa.c",
-                 "tests/mech/sabotages", MATRIX) + tuple(sorted(NOT_RUNNERS))
+                 "tests/mech/sabotages", MATRIX,
+                 # lane u3s1: run_product_emit.sh's generated decline plants (it reads
+                 # the witness column of src/ir/dfa.c before its --plant-check mode)
+                 "tests/lookaround/run_product_emit.sh", "tests/lookaround/decline_witnesses.py",
+                 "src/ir/dfa.c", "scripts/tmpdir.sh") + tuple(sorted(NOT_RUNNERS))
 # of tests/mech/sabotages, only the rows whose id a pinned runner's text names (every
 # twin and collision candidate; the other ~1350 rows are the mech half's, not read here)
 WIN, PRES, PROOF, WREPLY = ("memfn/tests/run_g2_win.sh", "memfn/tests/run_g2_pres.sh",
@@ -668,7 +674,7 @@ def suites(c, pid, val):
 
 # (name, fault, rc, words that must ALL be printed, wall bound or None, PLANT_CHECK_TIMEOUT)
 CASES = [
-    ("clean copy", lambda c: None, 0, ["all runner plants apply", "runner plants checked: 81 ", "runner plant twins checked: 39 "], None, None),
+    ("clean copy", lambda c: None, 0, ["all runner plants apply", "runner plants checked: 89 ", "runner plant twins checked: 39 "], None, None),
     ("stale FROM (win, its plant_spec)", lambda c: c.sub(WIN, "echo 'ofsskip.c@@    const int m[2] = { a, b };", "echo 'ofsskip.c@@    const int m[2] = { a, bXYZZY };"), 1, ["STALE", WIN], None, None),
     ("stale FROM (pres edit 2 of 2, the source moved)", lambda c: c.sub("memfn/src/compose.c", 'return kit_fail(art, "mf_define: the presence decision refuses this site: %s", pw);', 'return kit_fail(art, "mf_define: THE presence decision refuses this site: %s", pw);'), 1, ["S3064", "edit 2/2", "STALE"], None, None),
     ("stale @c0/ FROM (census0.py moved)", lambda c: c.sub("docs/design/memfn/span_pick/census0.py", 'off, kind, val = t.split(":", 2)', 'off, kind, val = t.split(":", 2)  # moved'), 1, ["STALE", "census0.py"], None, None),
@@ -707,8 +713,8 @@ CASES = [
     ("--plant-check writes stderr (shown, green)", lambda c: c.mode(PROOF, '    [ "${2:-check}" = check ] && echo oops >&2'), 0, ["all runner plants apply", SHOWN, "oops    <- " + PROOF + "\n"], None, None),
     ("--plant-check dump writes stderr (shown, green)", lambda c: c.mode(PROOF, '    [ "${2:-check}" = dump ] && echo oops >&2'), 0, ["all runner plants apply", "oops    <- " + PROOF + " (dump)"], None, None),
     ("--plant-check dies saying why on stderr (red, quoted)", lambda c: c.mode(PROOF, '    echo "fatal: no such thing" >&2; exit 3'), 1, [PROOF, "exit 3", "its stderr ends: fatal: no such thing"], None, None),
-    ("[TT-6] notice forced: green, the notice shown", lambda c: notice(c, "tt6"), 0, ["all runner plants apply", "runner plants checked: 81 ", "runner plant twins checked: 39 ", SHOWN, TT6_SHOWN, WIN, PRES, WREPLY], None, None),
-    ("[MACPORT] notice forced: green, the notice shown", lambda c: notice(c, "cc"), 0, ["all runner plants apply", "runner plants checked: 81 ", MACPORT_SHOWN, PROOF], None, None),
+    ("[TT-6] notice forced: green, the notice shown", lambda c: notice(c, "tt6"), 0, ["all runner plants apply", "runner plants checked: 89 ", "runner plant twins checked: 39 ", SHOWN, TT6_SHOWN, WIN, PRES, WREPLY], None, None),
+    ("[MACPORT] notice forced: green, the notice shown", lambda c: notice(c, "cc"), 0, ["all runner plants apply", "runner plants checked: 89 ", MACPORT_SHOWN, PROOF], None, None),
     ("both notices forced, a runner dies (exit 3): red", lambda c: (notice(c, "tt6"), notice(c, "cc"), c.mode(PROOF, "    exit 3")), 1, [PROOF, "exit 3", "its stderr ends: " + MACPORT_SHOWN, TT6_SHOWN], None, None),
     ("[TT-6] notice forced, a stale FROM (win): red", lambda c: (notice(c, "tt6"), c.sub(WIN, "echo 'ofsskip.c@@    const int m[2] = { a, b };", "echo 'ofsskip.c@@    const int m[2] = { a, bXYZZY };")), 1, ["STALE", WIN, TT6_SHOWN], None, None),
     ("[TT-6] notice forced, the dump dies: red", lambda c: (notice(c, "tt6"), c.mode(WREPLY, '    [ "${2:-check}" = dump ] && exit 3')), 1, [WREPLY, "dump UNREADABLE: exit 3", TT6_SHOWN], None, None),

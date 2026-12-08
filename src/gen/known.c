@@ -281,7 +281,7 @@ static bool cc_unmarked(CoverSt *st)
 
 /* C6: the entry is the EMITTED constant X (`Dfa.s0`, the cell the seed
  * axis writes: `dfa_s0_cell`) on BOTH arms [x0fix R1]. Seeded (the seed
- * axis's own test, `dfa_needs_seed`'s, restated over `s1u[]`): every live
+ * axis's own test, `pcrec_dfa_needs_seed`): every live
  * seeded entry is one row r0, and X is r0 (absent SATISFIES) or dead (FAILS).
  * Unseeded: X is live and is the walk's row, and the interior start agrees
  * with it (the constant form is written at every `search_from`). */
@@ -289,7 +289,6 @@ static bool cc_entry(CoverSt *st)
 {
     const Dfa *d = st->d;
     MkEnd *e = &st->cv->end;
-    bool seeded = false;
     int r0 = -1;
     /* [CHECKERS] U2e a primed entry is a start-index column cell, never one
      * row of `s1u[]` (the decline row `cover-entry`, of `Job.adfa`) */
@@ -298,10 +297,11 @@ static bool cc_entry(CoverSt *st)
         return false;
     }
     e->x = d->s0;
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
-        if (d->s1u[u] != d->s1u[UPC_PLAIN]) seeded = true;
+    const bool seeded = pcrec_dfa_needs_seed(d);
     if (!seeded) {
-        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || d->s1u[UPC_PLAIN] != d->s0) return false;
+        /* one start row (the primed case is the `cover-entry` row's, above:
+         * asked here too, the row would be non-load-bearing) */
+        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || pcrec_dfa_boundary_start(d)) return false;
         e->r0 = d->s0;
         memset(e->ctx_before, 0xff, 32);
         e->absent_before = MK_ABS_SATISFIES;

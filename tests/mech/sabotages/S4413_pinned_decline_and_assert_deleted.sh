@@ -24,5 +24,5 @@ SAB_BEFORE='      .decline = { PCREC_DSITE_PINNED, CDR_SEL },'
 SAB_AFTER='      .decline = { PCREC_DSITE_PINNED, CDR_NONE },   /* SABOTAGE S4413 */'
 SAB_FILE2='src/gen/emit_dfa.c'
 SAB_COUNT2=1
-SAB_BEFORE2='if (dfa_start_beyond_seed(fd) || dfa_needs_gseed(fd))'
-SAB_AFTER2='if (fd->s0 != fd->s1u[UPC_PLAIN] || dfa_needs_gseed(fd))   /* SABOTAGE S4413 */'
+SAB_BEFORE2='if (pcrec_dfa_start_beyond_seed(fd) || pcrec_dfa_needs_gseed(fd))'
+SAB_AFTER2='if (fd->s0 != fd->s1u[UPC_PLAIN] || pcrec_dfa_needs_gseed(fd))   /* SABOTAGE S4413 */'

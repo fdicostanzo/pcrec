@@ -32,8 +32,8 @@ SAB_DESC='COMPOSED ((g)(2), r168 B2): rev-end set reduced to `resolves` AND the 
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3999."
 SAB_REACH_POP='tests/core/run_core_tests.sh|^lever ab[(][?]=cd[)][[]cd\\n[]][+][$] - 0|1'
 SAB_COUNT=1
-SAB_BEFORE='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED },'
-SAB_AFTER='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES },   /* SABOTAGE S3999 (1 of 2) */'
+SAB_BEFORE='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED,'
+SAB_AFTER='    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_RESOLVES,   /* SABOTAGE S3999 (1 of 2) */'
 SAB_FILE2="src/core/compile.c"
 SAB_BEFORE2='    if (nfa->erased & ~accepted) return false;'
 SAB_AFTER2='    (void)accepted;   /* SABOTAGE S3999 (2 of 2) */'

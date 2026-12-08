@@ -38,15 +38,16 @@ src/opt/scanedge.c	pcrec_scanedge_dfa	REMAP	nprime,s0,s1g,s1u,seedcol	remaps s0,
 src/opt/scanedge.c	in_degrees	REMAP	nprime,s0,s1g,s1u,seedcol	counts every start as a root, every column row included
 src/opt/scanedge.c	collect	START0	s0	skips s0 as a non-accepting head candidate: the position-0 start, column-independent
 src/opt/dfamemo.c	checker_build	CHECKER	s0	a checker machine's own start (checkers are built unprimed: no column)
-src/gen/known.c	cc_entry	SEED	s0,s1u +pcrec_dfa_site_declines	declined by the `cover-entry` row (primed) before it reads s1u
+src/gen/known.c	cc_entry	SEED	s0,s1u +pcrec_dfa_site_declines +pcrec_dfa_needs_seed +pcrec_dfa_boundary_start	declined by the `cover-entry` row (primed) before it reads s1u; seeded and the boundary term through the seed-fact accessors (U3 step 1, r189 F4: no hand copy); the boundary term ALONE, so the row stays load-bearing (S4301/S4421)
 src/gen/emit_dfa.c	unanch_start	EMPTY	s0 +pcrec_dfa_pair_matches_nothing +pcrec_dfa_seed_rows	the engine-empty proofs: the pair proof (R-1) and fs plus every row via pcrec_dfa_seed_rows (R-6)
 src/gen/emit_dfa.c	dfa_entry_can_be_dead	EMPTY	s0 +dfa_seed_has_dead	s0 dead, or dfa_seed_has_dead (every column row)
 src/gen/emit_dfa.c	dfa_seeded_entry_can_be_dead	EMPTY	s0 +pcrec_dfa_seed_rows +pcrec_dfa_seed_of	K176: the reverse machine's s0 (an accept with no byte to its right, or the constant seed) and every column cell through pcrec_dfa_seed_rows/pcrec_dfa_seed_of; no accessor answers s0
 src/gen/emit_dfa.c	dfa_seed_has_dead	EMPTY	s1u +pcrec_dfa_seedcol_has_dead	s1u cells, then pcrec_dfa_seedcol_has_dead (every column row)
 src/gen/emit_dfa.c	dfa_gstart_dead	EMPTY	s1g	the \G family, which has no column (a \G host with a consumed checker is not driven, checkers.md 3.6); its s1u partner is pcrec_dfa_interior_dead
-src/gen/emit_dfa.c	dfa_start_beyond_seed	SEED	s0,s1u +pcrec_dfa_seed_rows	a boundary s0 != the interior one, OR pcrec_dfa_seed_rows > 1 (R-6); the direct reads dfa_start_from_context (which now calls it) used to make
-src/gen/emit_dfa.c	dfa_needs_seed	SEED	s1u	the one-byte family's own question; a primed machine's extra rows are asked beside it (dfa_start_from_context, unanch_start)
-src/gen/emit_dfa.c	dfa_needs_gseed	SEED	s1g,s1u	the \G family (no column)
+src/ir/dfa.c	pcrec_dfa_boundary_start	SEED	s0,s1u	THE SEED-FACT ACCESSOR (lane u3s1): a boundary s0 != the interior one, the first term of pcrec_dfa_start_beyond_seed; cc_entry asks it alone
+src/ir/dfa.c	pcrec_dfa_needs_seed	SEED	s1u	THE SEED-FACT ACCESSOR (U3 step 1): the one-byte family's own question; a primed machine's extra rows are asked beside it (pcrec_dfa_start_from_context, pcrec_dfa_interior_seeded, unanch_start)
+src/ir/dfa.c	pcrec_dfa_needs_gseed	SEED	s1g,s1u	THE SEED-FACT ACCESSOR (U3 step 1): the \G family (no column)
+src/ir/dfa.c	pcrec_dfa_gseed_varies	SEED	s1g	THE SEED-FACT ACCESSOR (r195 EQUIV-2): the \G family varies over the atoms, the gseed[] table is real (emit_dfa.c gtbl was a hand copy)
 src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the NEXT rows that reseed: declined by `reseed` (primed) at cand_select
 src/gen/emit_dfa.c	dfa_seed_can_be_scan_head	SEED	s1g,s1u +pcrec_dfa_site_declines	declined by `scan-head` (primed) before it reads s1u/s1g
 src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u	declined by `pinned` (primed) before P3 reads s1u: its `cand_rows[]` row's `.decline` column, asked by `cand_select` before this predicate (U2e-2 R7; the census's site rule holds the initializer)
@@ -62,5 +63,5 @@ src/gen/emit_dfa.c	dfa_start_is_scan_head	START0	s0	is s0 a scan head (its seed 
 src/gen/emit_dfa.c	emit_island	EMIT	s0	an island machine's start: dark (islands are never product machines before U2e-2)
 src/gen/emit_dfa.c	isl_forward	EMIT	s0	as emit_island
 src/gen/emit_dfa.c	isl_tables	EMIT	s1u	as emit_island (the island seed table)
-src/gen/emit_dfa.c	start_pinned_assert_routing	ROUTE	s0,s1u	internal-error assertions of the routing's premises: the failure message reads s0 and s1u[PLAIN] for its text; the guard itself is dfa_start_beyond_seed || dfa_needs_gseed (loud, never an answer)
+src/gen/emit_dfa.c	start_pinned_assert_routing	ROUTE	s0,s1u +pcrec_dfa_start_beyond_seed +pcrec_dfa_needs_gseed	internal-error assertions of the routing's premises: the failure message reads s0 and s1u[PLAIN] for its text; the guard itself is pcrec_dfa_start_beyond_seed || pcrec_dfa_needs_gseed (loud, never an answer)
 src/gen/emit_dfa.c	emit_state_legend	LEGEND	s0	the emitted orientation comment

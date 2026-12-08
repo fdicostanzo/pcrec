@@ -60,7 +60,7 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
   compile.c builds `Job.nedfa` only on NEEDS_NEDFA). DFA:
   `pcrec_emit_dfa_retry` is one anchored attempt of `Job.nedfa` at `q`
   (`dfa_dir_anchored` with `^`/`\A` false past 0, through
-  `dfa_start_from_context`). VM: `vm_emit_retry` runs
+  `pcrec_dfa_start_from_context`). VM: `vm_emit_retry` runs
   `<p>__match_notempty`, a textual copy of the matcher
   (`vm_emit_guarded_matcher`) whose accept carries
   `if (scan_position == ctx->pos) goto <p>_fail;`, so no existing entry

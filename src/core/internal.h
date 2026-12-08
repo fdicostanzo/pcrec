@@ -2889,6 +2889,13 @@ typedef struct {
     int nchk;
     PcrecChk *chks;
     int chkcap;
+    /* [CHECKERS] r195 R1-1: the node -> entry index over `chks[]`, a
+     * pointer-keyed open-addressing table (arena; `chkmapcap` slots, a power
+     * of two, each 0 or entry index + 1), so the per-copy lookup of a hosted
+     * node is O(1) rather than a scan of the list. Written by nfa.c's
+     * checker arm alone; reset with `nchk`. */
+    int *chkmap;
+    unsigned chkmapcap;
     /* [CHECKERS] U2c-3 this NFA's PRIMING TABLE (`PcrecPrime`), built once
      * by the first machine build over it that has a consumed-side checker
      * (`pcrec_build_min_dfa`); NULL before that and on every NFA without
@@ -4784,6 +4791,22 @@ struct Ctx {
      * the driver (src/core/compile.c builds island NFAs on it, and offers
      * no [SEL-1] retry: the VM cannot read the set). */
     bool                 island_route;
+    /* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD (checkers.md U3 step 1,
+     * r193 F2 ruling 1; r170 ruling 3 (a)): THE ATTEMPT's PRODUCT RECORD,
+     * written where the lowering row is recorded (src/parse/ctxnode.c
+     * `look_build_look`, on every A_LOOK whose row hosts the DFA as a
+     * checker), read by the askers of "is there a product node" (engine
+     * selection's island exclusion, `attempt-look`, the ONE WHY walk) in
+     * place of their whole-AST walks. `first`: the earliest (least
+     * `reg_at`) product node; `first_lb`: the earliest product LOOKBEHIND.
+     * NULL = none. The attempt is PRODUCT-BEARING exactly when `first` is
+     * set (the size policy's one meaning). Per attempt by construction: the
+     * driver zeroes the Ctx and parses again on every attempt. Read through
+     * `pcrec_look_product_first`/`_lb`. */
+    struct {
+        const struct Ast *first;
+        const struct Ast *first_lb;
+    } product;
 
     /* [OPT-4] WHY THIS ATTEMPT IS BUILDING THE COLLAPSED PREFILTER, or
      * `CR_NONE` if it is not. Ruling B's whole selector: the collapse is never
@@ -6142,6 +6165,11 @@ const PcrecLookRow *pcrec_look_row_of(Ctx *cx, const Ast *a);
  * a checker product (`LOOK_DFA_CHECKER`): the ONE per-node product test
  * (r168b F6), read by engine selection's rows and the checker build. */
 bool pcrec_look_is_product(Ctx *cx, const Ast *a);
+/* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD: the attempt's earliest product
+ * node (the product-bearing bit) and earliest product lookbehind, NULL =
+ * none; the record `look_build_look` writes (`Ctx.product`). */
+static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
+static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.
@@ -6726,7 +6754,10 @@ static inline unsigned pcrec_ast_engines(const Ast *a)
  * also redundant, since a callee is visited at its own LEXICAL position by
  * this same walk regardless. Both callers of this function run BEFORE the
  * call graph binds `.body`, when it is still NULL, so the decline is
- * load-bearing rather than merely correct. */
+ * load-bearing rather than merely correct. (r195 EQUIV-4: that was the two
+ * original callers; the engine selector's record-binding visit runs AFTER the
+ * call graph binds `.body`, where the non-follow is what keeps `(a(?1))` from
+ * looping.) */
 typedef void (*AstVisit)(void *ud, const Ast *a);
 
 /* Iterative pre-order visit over the AST, bounded by NESTING depth rather than
@@ -8950,6 +8981,21 @@ bool pcrec_dfa_seedcol_has_dead(const Dfa *d);
  * read from: `nprime` on a primed machine, else 1. `> 1` is "the start
  * depends on more than the byte before"; the one spelling of it. */
 int  pcrec_dfa_seed_rows(const Dfa *d);
+/* [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts, one
+ * home each (src/ir/dfa.c), read by the emitter and known.c.
+ * `needs_seed`: the one-byte family `s1u[]` varies over context atoms;
+ * `needs_gseed`: the `\G` family `s1g[]` differs from `s1u[]`;
+ * `boundary_start`: a boundary `s0` other than the interior one;
+ * `start_beyond_seed`: boundary_start, or primed;
+ * `start_from_context`: needs_seed || start_beyond_seed;
+ * `interior_seeded`: needs_seed || primed (an interior start's context). */
+bool pcrec_dfa_needs_seed(const Dfa *d);
+bool pcrec_dfa_needs_gseed(const Dfa *d);
+bool pcrec_dfa_gseed_varies(const Dfa *d);
+bool pcrec_dfa_boundary_start(const Dfa *d);
+bool pcrec_dfa_start_beyond_seed(const Dfa *d);
+bool pcrec_dfa_start_from_context(const Dfa *d);
+bool pcrec_dfa_interior_seeded(const Dfa *d);
 /* [CHECKERS] u2efix (r164 R-1) every interior start dead: no start-index
  * column cell (every row, every context atom; `s1u[]` on a machine with no
  * primed column) is live. The "every start dead" question's one home. */
