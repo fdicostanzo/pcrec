@@ -359,6 +359,20 @@ for st in ("emit-ir-vm", "emit-ir-auto", "emit-ir-auto[-fprefilter]"):
     assert not es.decline_equal(st, ir(W1), ir('"x at pattern offset 0"')), st
 assert not es.decline_equal("stderr", b"a", b"b")
 assert not es.decline_equal("composition", art("selected", W1), art(D, W2))
+# r197 F11: a WIDENED or INVENTED row must redden too, so each kind has a
+# negative whose only other difference is a NON-stamp line next to the set:
+# the engine stamp itself, a scan stamp, a facts row of the same family, and
+# the listing's role line when it is not the decline's `forced by:` form.
+for st in ("c-default", "c-vm"):
+    assert not es.decline_equal(st, art("selected", W1), art(D, W2).replace(b'RX_ENGINE "vm"', b'RX_ENGINE "dfa"'))
+    assert not es.decline_equal(st, art("selected", W1, body='#define RX_DFA_SCAN "forward"'),
+                                art(D, W2, body='#define RX_DFA_SCAN "reverse-pass"'))
+assert not es.decline_equal("facts", facts("selected", W1) + b'byte\tRX_ENGINE\t"vm"\n',
+                            facts(D, W2) + b'byte\tRX_ENGINE\t"dfa"\n')
+assert not es.decline_equal("facts", facts("selected", W1) + b'utf8\tRX_ENGINE_SELF\t"a"\n',
+                            facts(D, W2) + b'utf8\tRX_ENGINE_SELF\t"b"\n')
+for st in ("emit-ir-vm", "emit-ir-auto"):
+    assert not es.decline_equal(st, b"#section summary\nengine\tvm\tselected\nop\t1\n", ir(W2)), st
 PY
 
 echo "checks passed: $pass"
