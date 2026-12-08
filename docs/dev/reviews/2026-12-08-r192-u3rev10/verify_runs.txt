@@ -1,0 +1,83 @@
+== F-1
+C rc=0 ins=-
+  C DFABUILD	attempt=0
+  C DFABUILD	site=search	interned=8193	charged=77824	minimized=8193	built	ncell=4	opt=0	acells=32772
+  C DFABUILD	site=reverse	interned=15	charged=15	minimized=15	built	ncell=4	opt=0	acells=32832
+  C DFABUILD	site=match-here	interned=0	charged=32768	minimized=-1	overflowed	ncell=4	opt=1	acells=32832
+out: /var/tmp/pcrec-pcrec/scratch/crit-u3rev10/.coord/v/dead12
+== F-5
+L rc=0 bytes=563534 ins=- cells_sum=40014 cells_max=24006  RX_ENGINE "dfa"; RX_ENGINE_SEL "forced"; RX_DFA_SCAN "unanchored"; RX_DFA_START "end-minus-width";
+C rc=8 ins=-
+  C DFABUILD	decline=product	site=cells	acells=16386
+== F-6
+L rc=0 bytes=21715 ins=- cells_sum=0 cells_max=0  RX_ENGINE "vm"; RX_ENGINE_SEL "collapsed-prefilter"; RX_ENGINE_WHY "dfa overflowed: >10000 states at pattern offset 0"; RX_DFA_SCAN "attempt"; RX_DFA_START "attempt-start";
+  C DFABUILD	attempt=0
+  C DFABUILD	site=attempt	refused	acells=10003
+== R-8
+24:#define RX_ENGINE_WHY "(\?<=...) at pattern offset 0"
+571:    .engine_why = "(\?<=...) at pattern offset 0",
+== F-1 D/L engines
+#define RX_ENGINE "dfa"
+#define RX_ENGINE "vm"
+== F-2 score10 cost()
+68:def cost(x, B, v):
+69-    if v == "admit": return x["Lb"] / x["Db"], x["Li"] / x["Di"]
+70-    if v in ("A", "B"):
+71-        c = COST.get(B, {}).get(x["tag"])
+72-        pre = num(c["pre_ins"]) if c else None
+73-        return 1.0, (pre + x["Di"]) / x["Di"] if pre else float("nan")
+74-    return 1.0, (x["Li"] + x["Di"]) / x["Di"]
+75-
+76-
+== F-3 chknfa
+src/core/compile.c:309:        free(cx->job->chknfa.st);
+src/core/internal.h:4204:    Nfa    chknfa;
+src/opt/dfamemo.c:289: * scratch (`chknfa`/`chkdfa`, freed by job_cleanup on a refusal) through the
+src/opt/dfamemo.c:298:    Nfa *bn = &cx->job->chknfa;
+== R-1
+src/core/compile.c:1925:static const struct { FitAct prev, next; } fit_seq_legal[] = {
+src/core/compile.c:2018:            pcrec_fit_invariant_fail("fit-sequence", r->name, rows[*nseq - 1]->name, "compile_driver");
+== R-2
+src/parse/ctxnode.c:164:    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT) &&
+src/parse/ctxnode.c:196:      ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_PRODUCT },
+    text = '\n'.join(strip_comments(t) for t in sources.values())
+    ptrs = set(re.findall(r'PcrecHarnessOptions\s*\*\s*(\w+)\s*[,;=)]', text)) | {'harness'}
+    via = r'(?:\b(?:' + '|'.join(sorted(ptrs)) + r')|pcrec_harness_of\s*\([^()]*\))\s*->\s*'
+    calls = re.findall(r'pcrec_harness_lever_on\s*\(([^;]*?)\)\s*[;)&|]', text, re.S)
+    for rid, kind, spell, field, parse in rows:
+        if kind == 'BIT':
+            if not any(re.search(r'\bLEVER_' + rid + r'\b', c) for c in calls):
+                bad.append(f'dead lever: BIT row {rid} ("{spell}") has no pcrec_harness_lever_on reader under src/')
+        elif not re.search(via + field + r'\b', text):
+            bad.append(f'dead lever: VALUE row {rid} ("{spell}") field {field} is read through no harness pointer under src/')
+ls: cannot access '/home/pcrec/projects/pcrec/worktrees/crit-u3rev10/tests/sabotages': No such file or directory
+== R-5
+fallback	1	nomem	list								propagate the allocation failure; asked on the arrivals: nomem; not degrading; --size-cap=refuse does not reach it; adds 0 attempts; fires once
+fallback	2	size-term-trial	list								the size term's trial catch: try the next K; asked on the arrivals: size,overflow,other; not degrading; --size-cap=refuse does not reach it; adds 0 attempts; fires many
+fallback	3	sel1-collapse	list			PCREC_NO_PREFILTER_COLLAPSE	19			-fno-prefilter-collapse	retry with a prefilter from the count-collapsed language ([SEL-1]); asked on the arrivals: overflow; degrading; --size-cap=refuse does not reach it; adds 1 attempt; fires once
+fallback	4	sel1-drop	list								retry with the prefilter dropped ([SEL-1]); asked on the arrivals: overflow; degrading; --size-cap=refuse does not reach it; adds 1 attempt; fires once
+== R-6
+1273:- **THE ONE FIT ROW, `decline-product`**, mirroring K177's `decline-dfa-size` (compile.c:1482, the house's row for the same event: an optional DFA move dec
+1318:- Spec (D80): limits.md §3.3 gains the row (unit, scope, "test-only lever now; public raise-only lever at [IFACE-PUSH]; the deny is the remedy"); limits.md
+== R-7
+ * meaning "keep" or "pass" (memory `pcrec-no-silent-defaults`). */
+enum {
+    FIT_L_SIZE     = 1u << 0,   /* an emitted-size cap refused the artifact */
+    FIT_L_OVERFLOW = 1u << 1,   /* a DFA state, context or work cap declined a machine */
+    FIT_L_NOMEM    = 1u << 2,   /* a genuine allocation failure (K60) */
+    FIT_L_OTHER    = 1u << 3,   /* none of the three: a refusal no rung rescues */
+    FIT_L_ALL      = (1u << 4) - 1u
+};
+        const FitRung *r = &fit_rungs[i];
+        fit_check(cx, r->on && !(r->on & ~(unsigned)FIT_L_ALL), "a row's label mask is unstated");
+        fit_check(cx, r->fof != FIT_FOF_UNSTATED, "a row's fof cell is unstated");
+== R-9
+        cx.size_drop_rung = size_drop_rung;
+        cx.anchored_dropped =
+            (fit_fired >> (fit_rung_of(FIT_DROP_ANCHORED) - fit_rungs)) & 1u;
+        cx.end_mark_dropped =
+            (fit_fired >> (fit_rung_of(FIT_DROP_END_MARK) - fit_rungs)) & 1u;
+        cx.req_handoff_dropped =
+            (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
+        cx.dfa_size_declined =
+            (fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
