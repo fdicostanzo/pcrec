@@ -2758,14 +2758,6 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 # --variant all --no-self-check --emit-pins`, a == b, VARIANTS CLEAN, box job 153-vlbmerge-floorsmeas. Every moved
 # leaf rises (107 leaves: reach +22 per stream, tag counts +2..+22), the corpus rows main added; pasted through
 # pprint (width 120) from its pins.py; TRACE_VARIANT_RECORDS_FLOOR not re-measured.
-VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
-                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
-                                                                        b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
-                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
-                                                     'no-variable': b'${v}x',
-                                                     'yes-collapsed': b'a{500}'},
-                                    'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                              'no-dfa-overflow': b'a{500}',
 # RE-PINNED 2026-12-08 ([U3-CHECKDEBT] 4, lane u3debt): `refused-default` fell in 8 cells
 # (plain/lowdfa/lowthr byte 671 -> 670 and utf8 568 -> 565, lowsize utf8 1092 -> 943, lowboth
 # utf8 973 -> 969), both sides identical on main (VARIANTS: FAILED on tag floors only, 0
@@ -2780,6 +2772,14 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
 # d5bf65ea0, `[ab]*a[ab]{13}c?d?e?f?` at 3956e78dd (the merge of main's K177 into k178fix2). The utf8 and lowered-cap
 # cells carry the same two causes (lowsize utf8: 158 movers, refused 1,095 -> 943,
 # stderr-default 784 -> 934; lowboth utf8 12; plain utf8 6), every mover refused -> compiled.
+VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
+                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
+                                                                        b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
+                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
+                                                     'no-variable': b'${v}x',
+                                                     'yes-collapsed': b'a{500}'},
+                                    'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
+                                                                              'no-dfa-overflow': b'a{500}',
                                                                               'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
                                                                      'no-dfa-overflow': b'a{500}',
