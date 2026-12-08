@@ -16,6 +16,10 @@
 # a site-A pin with no probe takes the site-A class bound x1.66; a site-C pin
 # with no probe 1.10 x its (L + D) / D bound (the NFA-cap pins x2.02 / x2.20,
 # the goto pin x2.27). `-` = no reference: measured and printed, unpinned.
+# The two C-la40 rows (r197 F7, R-3) are the TWO-N1 family: the product
+# attempt spends its own N1 budget, then the retry (today's compile) spends
+# today's; bounds 1.10 x the u3s3fix measurement (x3.15 at K=4000, x1.69 at
+# K=8000, taskset -c 3, nice 19).
 # `--engine=dfa` is not pinned (its decline ends in today's refusal) and
 # `-fprefilter` is byte identity (run_decline_pins.py).
 #
@@ -65,7 +69,9 @@ B-dead	-	-	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
 C-a8000	67.5	-	(?<=a{8000})x
 C-nfacap	2.02	-	x(?=(?:y{1,50000}){3})
 C-goto	2.27	-	^(?s)(?=.{2}).{12000}
-C-nfacap-pre	2.20	-	(?:y{1,50000}){3}(?<=ab)c'
+C-nfacap-pre	2.20	-	(?:y{1,50000}){3}(?<=ab)c
+C-la40K4000	3.47	-	(?:(?<=a{40})a){4000}
+C-la40K8000	1.86	-	(?:(?<=a{40})a){8000}'
 
 tmp="$(mktemp -d -p "$TMPDIR" card_decline.XXXXXX)"
 trap 'rm -rf "$tmp"' EXIT
