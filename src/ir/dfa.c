@@ -4256,7 +4256,18 @@ enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
        DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
 /* `tagged` (D164 B3): the accept value is a mark-distance set, so an
  * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
- * hand test joined `cover-accept`'s set) */
+ * hand test joined `cover-accept`'s set).
+ * DECLARED WITHOUT A PLANT ([U3-CHECKDEBT] 1, r195 NEWCHECKS-3): this bit has
+ * NO witness and none can be built today. `cover-accept`'s only reader is
+ * known.c `cc_unmarked` (C5), behind C1 `finisher-dfa`; a tagged form (the
+ * `Job` machines swapped for the lowered set, compile.c) selects the rev-end
+ * finisher, never CAND_ROUTE_DFA, so C1 declines first, and an ask made
+ * before the swap reads the untagged machine (`cover_key_holds`). Measured
+ * 2026-12-08 on this tree: `cover-accept` asked 1,076 times over the 6,137
+ * distinct `.rxt` patterns, default and `--harness=kit-proof`, every time
+ * with `tagged` false. The bit stays as the guard of a future route that
+ * asks the cover over a tagged machine; the plant that empties the row
+ * (S4422) is not per-bit and is not meant to catch this one. */
 static bool dfact_tagged(const Dfa *d) { return d->tagged; }
 static bool (*const dfact_rows[])(const Dfa *) = {
     pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
