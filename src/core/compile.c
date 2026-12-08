@@ -2478,6 +2478,13 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     unsigned find_union = 0;
     /* [MEASURE-SET] M0 the same union for the measurement set (§3.5) */
     bool meas_union = false;
+    /* [CHECKERS] U3 step 3 CARRIED ROW DECLINE-UNIONS (checkers.md U3): both
+     * unions as the attempt in progress found them, restored where
+     * `decline-product` fires, so a declined attempt's asks never reach the
+     * stamps of the compile that ships without it. Written before each
+     * attempt's `setjmp`, so `volatile` is not needed. */
+    unsigned find_union_pre = 0;
+    bool meas_union_pre = false;
 
     /* [ART-SIZE] The size term's own cross-attempt state, carried exactly the
      * way `overflow_why` is and for exactly the same reason: `job_cleanup`
@@ -2542,6 +2549,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         Ctx cx;
         memset(&cx, 0, sizeof(cx));
         pcrec_build_trace_attempt((int)attempt);   /* [CHECKERS] U3 the trace's attempt marker */
+        find_union_pre = find_union;
+        meas_union_pre = meas_union;
         cx.pat = pattern;
         cx.patlen = pattern ? strlen(pattern) : 0;
         cx.err = err;
@@ -2889,6 +2898,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 nfa_cap_arrival = cx.dfa_overflow_nfa_cap;
             }
             job_cleanup(&cx);
+            if (rung->act == FIT_DECLINE_PRODUCT) {   /* DECLINE-UNIONS: the row's own site */
+                find_union = find_union_pre;
+                meas_union = meas_union_pre;
+            }
             if (w->dd == FIT_DD_SET) dfa_disabled = true;
             collapse_reason = fit_cr_of(w->cr, collapse_reason);
             size_drop_rung = fit_sdr_of(w->sdr, size_drop_rung);
