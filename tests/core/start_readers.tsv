@@ -47,6 +47,7 @@ src/gen/emit_dfa.c	dfa_gstart_dead	EMPTY	s1g	the \G family, which has no column 
 src/ir/dfa.c	pcrec_dfa_boundary_start	SEED	s0,s1u	THE SEED-FACT ACCESSOR (lane u3s1): a boundary s0 != the interior one, the first term of pcrec_dfa_start_beyond_seed; cc_entry asks it alone
 src/ir/dfa.c	pcrec_dfa_needs_seed	SEED	s1u	THE SEED-FACT ACCESSOR (U3 step 1): the one-byte family's own question; a primed machine's extra rows are asked beside it (pcrec_dfa_start_from_context, pcrec_dfa_interior_seeded, unanch_start)
 src/ir/dfa.c	pcrec_dfa_needs_gseed	SEED	s1g,s1u	THE SEED-FACT ACCESSOR (U3 step 1): the \G family (no column)
+src/ir/dfa.c	pcrec_dfa_gseed_varies	SEED	s1g	THE SEED-FACT ACCESSOR (r195 EQUIV-2): the \G family varies over the atoms, the gseed[] table is real (emit_dfa.c gtbl was a hand copy)
 src/gen/emit_dfa.c	dfa_reseed_exact	SEED	s0,s1u	under the NEXT rows that reseed: declined by `reseed` (primed) at cand_select
 src/gen/emit_dfa.c	dfa_seed_can_be_scan_head	SEED	s1g,s1u +pcrec_dfa_site_declines	declined by `scan-head` (primed) before it reads s1u/s1g
 src/gen/emit_dfa.c	start_pinned_applies	SEED	s0,s1u	declined by `pinned` (primed) before P3 reads s1u: its `cand_rows[]` row's `.decline` column, asked by `cand_select` before this predicate (U2e-2 R7; the census's site rule holds the initializer)

@@ -4049,6 +4049,17 @@ bool pcrec_dfa_needs_gseed(const Dfa *d)
     return false;
 }
 
+/* Does the `\G` start family `s1g[]` itself vary over the atoms (the
+ * emitter's `gseed[]` table is a real table rather than a constant)? The
+ * family-varies fact `pcrec_dfa_needs_seed` is for `s1u[]`; asked of `s1g[]`
+ * (r195 EQUIV-2: emit_dfa.c's `gtbl` spelled it by hand). */
+bool pcrec_dfa_gseed_varies(const Dfa *d)
+{
+    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+        if (d->s1g[u] != d->s1g[UPC_PLAIN]) return true;
+    return false;
+}
+
 /* Does a search start in a state the one-byte seed family `s1u[]` does not
  * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
  * whose start is its start-index column's ([CHECKERS] U2e, checkers.md

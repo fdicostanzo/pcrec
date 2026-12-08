@@ -16534,10 +16534,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * knob to the emitter (see below): with the knob in the analysis both
      * builds emitted the dead table and the byte-identity gate could not see
      * it. */
-    bool gtbl = false;
-    if (gseed)
-        for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
-            if (d->s1g[u] != d->s1g[UPC_PLAIN]) gtbl = true;
+    bool gtbl = gseed && pcrec_dfa_gseed_varies(d);
 #ifdef PCREC_NO_GSTART
     /* [M6.2 wave D] THE REFERENCE-BUILD KNOB, and its PLACEMENT is the whole
      * point of it. `tests/codegen/run_gstart_identity.sh` builds a compiler
@@ -16873,7 +16870,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_sb_puts(c, "        goto *((start == 0) ? ");
         emit_target(c, p, d->s0);
         pcrec_sb_printf(c, " : %s_seed_state[%s_byte_class[subject[start - 1]]]);\n", p, p);
-    } else if (d->s0 == d->s1u[UPC_PLAIN]) {
+    } else if (!pcrec_dfa_boundary_start(d)) {
         pcrec_sb_puts(c, "        goto ");
         if (d->s0 < 0) pcrec_sb_printf(c, "*&&%s_dead;\n", p);
         else           pcrec_sb_printf(c, "*&&%s_s%d;\n", p, d->s0);

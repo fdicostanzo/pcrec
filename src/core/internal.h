@@ -8981,6 +8981,7 @@ int  pcrec_dfa_seed_rows(const Dfa *d);
  * `interior_seeded`: needs_seed || primed (an interior start's context). */
 bool pcrec_dfa_needs_seed(const Dfa *d);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
+bool pcrec_dfa_gseed_varies(const Dfa *d);
 bool pcrec_dfa_boundary_start(const Dfa *d);
 bool pcrec_dfa_start_beyond_seed(const Dfa *d);
 bool pcrec_dfa_start_from_context(const Dfa *d);

@@ -79,13 +79,19 @@ EXPECT_ROLE = {
     "PCREC_DSITE_LANDING": "CDR_JOB_DFA",   # the job's forward machine
 }
 # U3 step 1 (r189 F4): the seed facts' accessors, by hand from checkers.md
-SEED_FACTS = ("pcrec_dfa_needs_seed", "pcrec_dfa_needs_gseed", "pcrec_dfa_boundary_start", "pcrec_dfa_start_beyond_seed",
+SEED_FACTS = ("pcrec_dfa_needs_seed", "pcrec_dfa_needs_gseed", "pcrec_dfa_gseed_varies", "pcrec_dfa_boundary_start", "pcrec_dfa_start_beyond_seed",
               "pcrec_dfa_start_from_context", "pcrec_dfa_interior_seeded")
 # the two family comparisons the accessors own, either operand order
 HAND_COPY = re.compile(r"s1u\s*\[\s*\w+\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN\s*\]"
                        r"|s1u\s*\[\s*UPC_PLAIN\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*\w+\s*\]"
                        r"|s1g\s*\[\s*(\w+)\s*\]\s*!=\s*[\w>.-]*s1u\s*\[\s*\1\s*\]"
-                       r"|s1u\s*\[\s*(\w+)\s*\]\s*!=\s*[\w>.-]*s1g\s*\[\s*\2\s*\]")
+                       r"|s1u\s*\[\s*(\w+)\s*\]\s*!=\s*[\w>.-]*s1g\s*\[\s*\2\s*\]"
+                       # r195 EQUIV-2: boundary_start's pair (s0 vs the interior start, either
+                       # polarity and order) and gseed_varies' (s1g[u] vs s1g[PLAIN])
+                       r"|(?:->|\.)\s*s0\s*[!=]=\s*[\w>.-]*s1u\s*\[\s*UPC_PLAIN\s*\]"
+                       r"|s1u\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*(?:->|\.)\s*s0\b"
+                       r"|s1g\s*\[\s*\w+\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*UPC_PLAIN\s*\]"
+                       r"|s1g\s*\[\s*UPC_PLAIN\s*\]\s*[!=]=\s*[\w>.-]*s1g\s*\[\s*\w+\s*\]")
 SITES_MIN = 9   # 8 at U2e, + `landmark` (U2e-2 R5)
 POP_MIN = 19   # half the measured 39 reader functions (2026-12-04)
 
