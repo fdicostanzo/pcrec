@@ -702,8 +702,12 @@ for pat in p11_ref:
     add("P11-ok", pat, fl=["--ucp"], lev="dfa", dfl="?", alpha=list("abcdx _"))
     add("P11-ok", pat, lev="dfa", dfl="?", alpha=list("abcdx _"))
 add("P11-ok", r"(?<=ab)c(?aW)\b", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
-add("P11-ok", r"a(?=bc)\w", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
-add("P11-ok", r"(?<=ab)c\w\W\d\s", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _1"))
+# RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): the product needs 95,760 cells under
+# utf8 --ucp (16,384 budget): the lever DECLINES to today's artifact, no longer dfa.
+add("P11-ok", r"a(?=bc)\w", fl=UU, lev="declined", dfl="?", alpha=list("abcdxé _"))
+# RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): 335,265 cells after the reverse machine alone
+# under utf8 --ucp (then over the emitted-size cap) > 16,384: the lever declines to today's artifact.
+add("P11-ok", r"(?<=ab)c\w\W\d\s", fl=UU, lev="declined", dfl="?", alpha=list("abcdxé _1"))
 add("P11-ok", r"(?<=ab)c(?:(?aW)\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11-ok", r"(?<=ab)c(?aW:\b)", fl=UU, lev="dfa", dfl="?", alpha=list("abcdxé _"))
 add("P11-ok", r"(?<=a)b\b", fl=UU, lev="ok", dfl="?", alpha=list("abcdxé _"))     # one-char body: not hosted
@@ -883,7 +887,9 @@ W("W3.7", r"(?<=ab)c\b", [("abc", 0, M(2, 3))], fl=U, lev="dfa", dfl="?")
 W("W3.7", r"(?aW)(?<=ab)c\b", [("abc", 0, M(2, 3)), ("abc é", 0, M(2, 3))], fl=UU, lev="dfa", dfl="?")
 W("W3.7", r"(?<=ab)c(?aW)\b", [("abc", 0, M(2, 3)), ("abc é", 0, M(2, 3))], fl=UU, lev="dfa", dfl="?")
 W("W3.7", r"(?<=ab)c\b", [("abc", 0, M(2, 3))], fl=["--ucp"], lev="dfa", dfl="?")
-W("W3.7", r"a(?=bc)\w", [("abcd", 0, M(0, 2))], fl=UU, lev="dfa", dfl="?")
+# RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): 95,760 cells under utf8 --ucp > 16,384:
+# the lever declines to today's artifact (vm), the stated answer unchanged.
+W("W3.7", r"a(?=bc)\w", [("abcd", 0, M(0, 2))], fl=UU, lev="declined", dfl="?")
 # the body holds \b: not hosted; refused with a message naming the word boundary and the lookbehind, the SAME as without the lever
 add("W3.7", r"\bx(?<=\bx)", fl=UU, lev="refuse", dfl="refuse", only_subs=True, subs=[], no_off=True)
 # without the lever: the character-stepped refusal, at offset 8
