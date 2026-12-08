@@ -76,6 +76,39 @@ plant covers both guards by design) and `start_from_context`. Their
 predicates are unchanged from dac817945. After the fix, S4421 is RED on
 its own cell.
 
+**A second design correction: the design's "no existing pin sees R1" was
+wrong (rulings R-3 to R-5).** The first final make test was RED in
+test-core: two `CK_COUNT` rows in tests/core/product_check.c are counted
+repeats of ONE lookbehind node, which R1 now builds once.
+
+- `(?:ab(?<=ab)){512}` went 1,590,794 -> 1,323,030. It is re-pinned with
+  the same ~±7% window.
+- r161 COMPLEXITY-3's walk-WORK row `xy(?:(?<=xy)){1000}z` went from
+  1,015,059 at base to 2,073. Its K² was the copies' own checkers. Base
+  charges 43,059 / 166,059 / 1,015,059 at K = 200/400/1000, while the
+  written-out `xy(?<=xy)^K z` is linear even at base (22,523 / 48,123 at
+  K = 200/400).
+
+This row was S3912's only witness. In one bounded try, two K-distinct
+forms charged near their cells. The third, K OPTIONAL distinct lookbehinds
+`xy(?:(?<=xy|q0))?...z`, keeps work far above cells:
+
+| K | work | cells (S3912's plant) |
+|---|---|---|
+| 50 | 14,953 | 6,008 |
+| 100 | 40,290 | 9,538 |
+| 200 | 85,702 | 10,086 |
+
+It became the re-witness at K = 100 (40,290, window [37,400, 43,200]).
+**mech S3912 at bf16468ba: `core:1fail/25pass DETECTED`.** Per R-5, R1's
+own EFFECT pin `xy(?:(?<=xy)){1000}z` at 2,073 is a third count row,
+witnessed by S4414 (now `prodemit core`; mech verdict under Runs).
+
+R1's measured compile-work gain, a corollary benefit:
+
+- on `xy(?:(?<=xy)){1000}z`: 1,015,059 -> 2,073 (x490 less);
+- on `(?:ab(?<=ab)){512}`: 1,590,794 -> 1,323,030 (-17%).
+
 **The witness column is test data held in C, and no C code reads it**
 (R-2 asks for this note). Its only reader is
 tests/lookaround/decline_witnesses.py, used by run_product_emit.sh. It
@@ -91,7 +124,11 @@ the runner's tie reds an empty column.
 | a47280992 | (2/4) PRODUCT-NODE-RECORD (R-1 applied) |
 | e1c6cffb8 | (3/4) NESTED-LOOP-GROWTH R1 + S4414 |
 | e59573d56 | (4/4) FOLD-FAMILY (2) ONE-DECLINE-TABLE + S4415-S4422 (R-2 applied) |
-| (this) | report + history index entry |
+| c9ea5055f | report + history index entry |
+| 666b2ec83 | make-test fixes: the plant selftest's copy set + pin 81 -> 89; mech shards hold S4414 |
+| bf16468ba | R-3: product_check row 1 re-pinned; the walk-work row re-witnessed (K = 100 distinct optional lookbehinds) |
+| b85df78bc | R-5: R1's effect count row (2,073); S4414 gains `core`; product_check PASS pin 843 -> 844 |
+| (this) | report update |
 
 **S-ids used:** S4414, then S4415-S4422 (generated plants, runner-embedded
 in run_product_emit.sh). On main and in all worktrees the highest id at
@@ -245,7 +282,28 @@ Scratch is under `$PCREC_TMPDIR/scratch/u3s1/`. Logs per commit are in
 - **Before each commit:** `python3 tests/core/start_readers_check.py`
   passed and `python3 scripts/m6read_check_sab_anchors.py` printed "all
   anchors resolve".
-- **Final make test:** see STATE AT HANDOFF.
+- **First final make test** (job `main-u3s1-test` at c9ea5055f, 3955 s):
+  RED, perfrun class RED-REAL, with three sections red:
+  - `test-codegen`: the [SABANCHOR] selftest copy set lacked the new
+    runner;
+  - `test-cloud-population`: S4414 was in no mech shard;
+  - `test-core`: the two R1 count rows above.
+
+  All three are fixed: 666b2ec83, bf16468ba and b85df78bc.
+  `m6read_check_sab_anchors.py --selftest`: 74 cases, 0 failed.
+  `make cloud-reweight KIND=mech` was regenerated.
+- **mech S3912** (bf16468ba): DETECTED, `core:1fail/25pass`, reach pop
+  `xy.q99\)\)\?"` = 1.
+- **mech S4414** (b85df78bc): DETECTED, `reach:ok(1/1),
+  prodemit:11fail/22pass, core:1fail/25pass`. Reproduced by hand on a
+  planted lib (`product_check counts`):
+  - `FAIL: (?:ab(?<=ab)){512}: count row: compiled; charged 1590794,
+    window [1230000, 1420000]`
+  - `FAIL: xy(?:(?<=xy)){1000}z: count row: compiled; charged 1015059,
+    window [1930, 2220]`
+
+  The K-distinct re-witness stays green under it (40,290).
+- **Final make test (re-queued):** see STATE AT HANDOFF.
 
 ## Not fired
 
@@ -263,11 +321,12 @@ These stay unbuilt, as the design and the brief say:
 
 - **Branch:** `lane/u3s1`. Step 1 is complete: four remodel commits, one
   fix commit, and this report. Nothing is uncommitted.
-- **Last ruling applied:** R-2 (FOLD-FAMILY (2) shape). The rulings file
-  held R-1 and R-2 at the last read.
-- **Final make test:** boxqueue job `main-u3s1-test` (prio 200, owner
-  main), log under the queue's run dir (`scripts/boxqueue state
-  main-u3s1-test`). VERDICT: PENDING (filled in by the lane before DONE).
+- **Last ruling applied:** R-5 (S3912 stays DETECTED on the K-distinct
+  witness; the R1 effect row; S4414 gains `core`). The rulings file held
+  R-1 to R-5 at the last read.
+- **Final make test:** boxqueue job `main-u3s1-test2` (prio 200, owner
+  main; `scripts/boxqueue state main-u3s1-test2`). VERDICT: PENDING.
+- **mech S4414:** DETECTED (quoted under Runs). **mech S3912:** DETECTED.
 - **Owed to the manager / later steps:**
   - (a) The `primed-forward` site-floor pin in run_lookaround_diff.sh §4
     is 41 against a measured 40. The drift is pre-existing at dac817945,
