@@ -201,7 +201,7 @@ fi
 # member), not only by the CLI. Per member: built-in - 1 refused; the
 # built-in, 0 and 2^64 - 1 compile. The built-ins come from --list-limits
 # (never a pcrec header); the member map is raise_only_lib.c's OWN table.
-LIBA="${LIBPCREC:-$(dirname "$PCREC")/libpcrec.a}"
+LIBA="${LIBPCREC:-${PCREC%/*}/libpcrec.a}"
 if "$CC" -std=gnu11 -O0 -I"$ROOT_DIR/lib" -o "$WORK/rolib" "$SCRIPT_DIR/raise_only_lib.c" "$LIBA" -lm 2>"$WORK/rolib.gcc"; then
     LIMS="$(pcrec_run "$PCREC" --list-limits)"
     args=(); nrows=0
