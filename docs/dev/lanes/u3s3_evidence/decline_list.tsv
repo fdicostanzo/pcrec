@@ -1,0 +1,41 @@
+# U3 step 3 OBSERVED DECLINES, frozen for step 4 (checkers.md U3: "the declared decline list is frozen from this step's observed declines"). Pins: auto arm, site per the step-3 binary (d87081b54). Corpus: sweep L's mover keys (lever vs lever, 2026-12-08), each equal to today's default past DECLINE_NORM.
+tag	site	flags	pattern
+A-x65	A	-	(?<=a{65535})x
+A-x65b	A	-	(?<=(?:a{1000}){65})x
+A-31999	A	-	(?<=a{31999})x
+A-32000	A	-	(?<=a{32000})x
+A-ahead32000	A	-	x(?=y{32000})
+A-nest	A	-	(?<=(?:ab{99}){400})x
+A-two9000	A	-	(?<=a{9000})x(?=y{9000})
+B-pL	B	-e utf8	(?<=\p{L})x
+B-npL	B	-e utf8	(?<!\p{L})x
+B-r161-1	B	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){1}
+B-r161-2	B	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){2}
+B-r161-5	B	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){5}
+B-r161-10	B	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250})|s(?<=fs{1,250})|t(?<=gt{1,250})|u(?<=hu{1,250})|v(?<=iv{1,250})|w(?<=jw{1,250})|x(?<=kx{1,250})|y(?<=ly{1,250})|z(?<=mz{1,250})){10}
+B-ucp	B	-e utf8 --ucp	(?<!é)\w+
+B-aab13	B	-	(?<=a[ab]{13})b*
+B-AZ12	B	-	(?<=[A-Z][A-Za-z]{12})x
+B-adot12	B	-	(?<=a.{12})x
+B-dw10	B	-	(?<=\d\w{10})\s
+B-a2000	B	-	(?<=a{2000})x
+B-adot13	B	-	(?<=a.{13})x
+B-adot14	B	-	(?<=a.{14})x
+B-aab14	B	-	(?<=a[ab]{14})b*
+B-zz12	B	-	(?<=zz)[ab]*a[ab]{12}c
+B-zz13	B	-	(?<=zz)[ab]*a[ab]{13}c
+B-layered5	B	-	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+B-crep	B	-	(?<=ab)c{20000}
+B-dblexit	B	-	(?<=ab)c[ab]*a[ab]{20}
+B-two3000	B	-	(?<=a{3000})x(?=y{3000})
+B-ahead9000	B	-	x(?=y{9000})
+B-dead	B	-	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+C-a8000	C	-	(?<=a{8000})x
+C-nfacap	C	-	x(?=(?:y{1,50000}){3})
+C-goto	C	-	^(?s)(?=.{2}).{12000}
+C-nfacap-pre	C	-	(?:y{1,50000}){3}(?<=ab)c
+corpus:lookbehind_variable_witness.rxt	A	-	(?<=a{65535})x
+corpus:lookbehind_variable_witness.rxt	A	-	(?<=(?:a{1000}){65})x
+corpus:axis08_lookbehind_varwidth.rxt	B	-e utf8	(?<=\p{L})x
+corpus:axis08_lookbehind_varwidth.rxt	B	-e utf8	(?<!\p{L})x
+corpus:ucp/ctxnode.rxt	B	-e utf8	(*UCP)(?<=\w)x
