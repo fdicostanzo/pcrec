@@ -9,7 +9,7 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
 SAB_DESC='the `landmark` decline row set emptied (a primed adfa takes landmark-walk; (a), r168 B3)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3998."
-SAB_REACH_POP='tests/core/run_core_tests.sh|^lever [[]a-z[]][+]@[(][?]<=ab@[)]x[$] landmark-walk|1'
+SAB_REACH_POP='tests/core/run_core_tests.sh|^lever [[]a-z[]][+]@[(][?]<=ab@[)]x landmark-walk|1'
 SAB_COUNT=1
 SAB_BEFORE='    [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED,'
 SAB_AFTER='    [PCREC_DSITE_LANDMARK]      = { "landmark",      0,   /* SABOTAGE S3998 */'
