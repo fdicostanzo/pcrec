@@ -30,6 +30,7 @@
  * `raise_only_limits[]` (RAISE-ONLY-FAMILY, a PLAN row in checkers.md). */
 #include "core/internal.h"
 
+#include <limits.h>
 #include <stddef.h>
 
 /* limits.def's `override` column as "some caller lever moves it per compile"
@@ -69,6 +70,7 @@ typedef struct {
 #define READ_RAISE(name, f) [PCREC_LIMID_##name] = { true, (uint64_t)(name), \
     _Generic(((pcrec_options *)0)->f, uint64_t: offsetof(pcrec_options, f)) }
 static const LimitRead limit_reads[PCREC_LIMID_N_] = {
+    READ_RAISE(PCREC_MAX_NFA_STATES,      max_nfa_states),
     READ_FIXED(PCREC_MAX_DFA_STATES_TABLE),
     READ_FIXED(PCREC_ANCHORED_MAX_STATES),
     READ_RAISE(PCREC_MAX_DFA_STATES_GOTO, max_dfa_states_goto),
@@ -94,4 +96,12 @@ uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id)
         if (v) return v;
     }
     return r->builtin;
+}
+
+/* `pcrec_limit_count` (internal.h): row `id`'s value as a signed count,
+ * saturated at LLONG_MAX. */
+long long pcrec_limit_count(Ctx *cx, PcrecLimitId id)
+{
+    uint64_t v = pcrec_limit_value(cx, id);
+    return v > (uint64_t)LLONG_MAX ? LLONG_MAX : (long long)v;
 }

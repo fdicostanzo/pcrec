@@ -424,7 +424,7 @@ static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
 static void look_lb_pass(Ctx *cx, const PcrecBuildSite *site, const Nfa *nfa,
                          bool reverse)
 {
-    const long long limit = (long long)pcrec_limit_value(
+    const long long limit = pcrec_limit_count(
         cx, PCREC_LIMIT_ID(PCREC_MAX_LOOKAROUND_DFA_CELLS));
     const char *outer = cx->build_site;
     cx->build_site = site->name;

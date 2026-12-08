@@ -201,6 +201,12 @@ WITNESSES = [
     ("w-lb-chks", "", "(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y", "", "selected", 113),
     # the yield (tuning.md §2.5¶11): the small mover under -fprefilter is today's
     ("w-yield", "-fprefilter", "(?<=ab)c", "", "selected", None),
+    # the dial SATURATES (limits.md §3.3.2¶1, r197 F1): 2^63 and 2^64 - 1 are
+    # "as large as the count expresses", never a wrapped negative budget;
+    # a wrap at site A declines on the lower bound (3), at site B on the count
+    ("w-dial-2p63", "--max-lookaround-dfa-cells=9223372036854775808", "(?<=ab)c", "", "selected", None),
+    ("w-dial-max", "--max-lookaround-dfa-cells=18446744073709551615", "(?<=ab)c", "", "selected", None),
+    ("w-dial-2p63-dfa", "--max-lookaround-dfa-cells=9223372036854775808 --engine=dfa", "(?<=ab)c", "", "forced", None),
 ]
 
 WARN = re.compile(rb"large artifact: \d+ bytes of emitted C source \(\d+ of code\)")
@@ -337,9 +343,9 @@ def main():
             npass += 1
     # K35: the populations are counted, never assumed
     want_n = {"A": 14, "B": 47, "C": 7, "admit": 26, "yields": 47}
-    if len(PINS) != 141 or len(WITNESSES) != 11:
+    if len(PINS) != 141 or len(WITNESSES) != 14:
         nfail += 1
-        print("FAIL: population: %d pin-arms (pinned 141), %d witnesses (pinned 11)" % (len(PINS), len(WITNESSES)))
+        print("FAIL: population: %d pin-arms (pinned 141), %d witnesses (pinned 14)" % (len(PINS), len(WITNESSES)))
     for k, n in want_n.items():
         if sites.get(k, 0) != n:
             nfail += 1

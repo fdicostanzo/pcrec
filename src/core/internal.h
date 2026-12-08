@@ -9169,6 +9169,12 @@ extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
  * field, 0 = the built-in). A row read by ID is declared in src/core/
  * limits.c's reader table; reading an undeclared one is an internal error. */
 uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id);
+/* The same value as a signed count for a `long long` comparison, SATURATED at
+ * LLONG_MAX rather than cast: a raise-only override of 2^63 or more asks for
+ * "as large as the count can express", never a wrap to a negative budget
+ * (r197 F1; `build_limit`, src/opt/dfamemo.c, is the `int` twin). Every
+ * `long long` reader of a limit row reads this, never a cast of the above. */
+long long pcrec_limit_count(Ctx *cx, PcrecLimitId id);
 /* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
  * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
  * before the exit (an after-call hook never runs). */

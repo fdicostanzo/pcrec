@@ -191,9 +191,12 @@ static int parse_raise_only(const char *arg, const char *flag,
                             unsigned long long floor, uint64_t *slot)
 {
     char *end = NULL;
+    errno = 0;
     unsigned long long v = strtoull(arg, &end, 10);
-    if (!end || *end || arg[0] == '-' || v == 0) {
-        cli_err("%s wants a positive integer (got '%s')",
+    /* ERANGE: a number past 2^64 - 1 is not a value of the field; strtoull
+     * would hand back ULLONG_MAX for it (r197 F1). */
+    if (!end || *end || arg[0] == '-' || v == 0 || errno == ERANGE) {
+        cli_err("%s wants a positive integer below 2^64 (got '%s')",
                 flag, arg);
         return 1;
     }

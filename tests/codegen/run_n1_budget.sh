@@ -168,5 +168,32 @@ else
     bad "32 nested loops REFUSED under the lowered reference: $(head -3 "$WORK/nest.err")"
 fi
 
+# --- 8. A RAISE OF 2^63 OR MORE SATURATES, never wraps (r197 F1) -------------
+# The `long long` readers of a limit row read `pcrec_limit_count`, saturated at
+# LLONG_MAX (limits.md §3.3.2¶1). Before r197 a cast wrapped 2^63 to a negative
+# budget: the RAISE made the lowered reference fall back on the witness (and
+# `--max-subset-elems` refused it under --engine=dfa). One arm per pre-existing
+# reader (the auto budget, the K7 cap, the NFA ceiling), and the CLI's ERANGE.
+for arm in "--max-auto-dfa-elems=9223372036854775808" \
+           "--max-auto-dfa-elems=18446744073709551615" \
+           "--max-subset-elems=9223372036854775808 --engine=dfa" \
+           "--max-nfa-states=9223372036854775808 --engine=dfa"; do
+    # shellcheck disable=SC2086
+    if pcrec_run "$REF" -p rx $arm -o "$WORK/sat.c" --pattern "$WITNESS" 2>"$WORK/sat.err"; then
+        got="$(stamp ENGINE "$WORK/sat.c" | tr -d '"')"
+        [ "$got" = "dfa" ] && ok "saturation: $arm keeps '$WITNESS' on the DFA (no wrap to a negative budget)" \
+                           || bad "saturation: $arm moved '$WITNESS' to \"$got\" (a wrapped budget)"
+    else
+        bad "saturation: $arm REFUSED '$WITNESS': $(head -2 "$WORK/sat.err")"
+    fi
+done
+if pcrec_run "$PCREC" -p rx --max-auto-dfa-elems=18446744073709551616 -o "$WORK/erange.c" --pattern "$WITNESS" 2>"$WORK/erange.err"; then
+    bad "ERANGE: --max-auto-dfa-elems=2^64 was ACCEPTED (strtoull's ULLONG_MAX taken as the value)"
+else
+    grep -q 'below 2^64' "$WORK/erange.err" \
+        && ok "ERANGE: --max-auto-dfa-elems=2^64 refused as a malformed option" \
+        || bad "ERANGE: refused for the wrong reason: $(cat "$WORK/erange.err")"
+fi
+
 echo "checks passed: $pass  checks failed: $fail"
 [ "$fail" -eq 0 ]

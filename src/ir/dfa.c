@@ -477,7 +477,7 @@ static void look_cells_charge(Ctx *cx, bool optional, long long n)
     if (optional) return;
     cx->look_cells += n;
     if (!pcrec_look_product_bearing(cx)) return;
-    const long long lim = (long long)pcrec_limit_value(
+    const long long lim = pcrec_limit_count(
         cx, PCREC_LIMIT_ID(PCREC_MAX_LOOKAROUND_DFA_CELLS));
     if (cx->look_cells > lim)
         decline_arrival(cx, false, false, DK_LOOK_CELLS,
@@ -1263,7 +1263,7 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
      * right after it, read through the one limit accessor (r147
      * CAP-NARROWED's general form). */
     const long long max_subset_elems =
-        (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
+        pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
     /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
      * same site, a SMALLER threshold that applies ONLY to a MANDATORY
      * machine (`!d->optional` — an optional machine's overflow already never
@@ -1279,7 +1279,7 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
      * reaches, not a lowered cap on what compiles today. */
     if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
         const long long max_auto_dfa_elems =
-            (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
+            pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
         if (cx->subset_elems > max_auto_dfa_elems)
             dfa_decline(cx, d, DK_AUTO, (DeclineArg){
                 max_auto_dfa_elems, max_subset_elems, NULL });
