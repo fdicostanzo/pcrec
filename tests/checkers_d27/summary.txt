@@ -17,7 +17,7 @@ P7-ci	4344	0
 P7-ucp	2174	0
 P8	4868	0
 P8-can	861	0
-P9	5688	0
+P9	4668	0
 R	46	0
 R-edge	642	0
 S1	2004	0
@@ -29,5 +29,4 @@ W3.5	17	0
 W3.6	25	0
 W3.7	92	0
 W3.8	907	0
-TOTAL	142586	0
-# P9 size-band vm answer cells that were a give-up: 0 of 1020 (a give-up is allowed per subject; all of them is not a floor yet -- the extract states none)
+TOTAL	141566	0

@@ -717,8 +717,11 @@ enum { COMP_LEVER_ATTEMPTS = 1 };
 /* K177 `decline-dfa-size`: one more retry, the VM attempt after the DFA
  * artifact's own rungs did not fit it (it restarts nothing: the size term
  * never ran on a DFA attempt). */
+/* [CHECKERS] U3 step 3 `decline-product`: one more retry, the compile with
+ * the lookaround DFA denied (it restarts nothing: a product-bearing attempt
+ * is DFA-chosen, and the size term runs only on the VM). */
 enum { COMPILE_MAX_ATTEMPTS = 3 + 5 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
-                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 };
+                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
  * compose with [SEL-1]'s retry in ONE stated direction: SEL-1's DFA-overflow
@@ -914,7 +917,7 @@ typedef enum {
     FIT_PROPAGATE, FIT_TERM_NEXT, FIT_SEL1_COLLAPSE, FIT_SEL1_DROP,
     FIT_DROP_COMPOUND, FIT_UNROLL_RESCUE, FIT_COLLAPSE, FIT_DROP_ANCHORED,
     FIT_DROP_PREMUL, FIT_DROP_PREFILTER, FIT_REFUSE, FIT_DROP_END_MARK, FIT_DROP_HANDOFF,
-    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA
+    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA, FIT_DECLINE_PRODUCT
 } FitAct;
 
 /* [DEC-FALLBACK] B2 THE TABLE BECOMES THE WHOLE LADDER (docs/design/
@@ -954,7 +957,8 @@ typedef enum { FIT_COMP_UNSTATED, FIT_COMP_KEEP, FIT_COMP_OFF } FitCompCell;
 /* `carry`: the failed attempt's figures a row copies forward, because
  * `job_cleanup` frees the attempt that measured them. */
 enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1,
-       FIT_CARRY_SIZEWHY = 1u << 2 };
+       FIT_CARRY_SIZEWHY = 1u << 2,
+       FIT_CARRY_LOOKWHY = 1u << 3 };   /* [CHECKERS] U3 the declined lookaround DFA's WHY */
 
 /* The cross-attempt state a row writes when it fires (§1.3), every field a
  * cell: `dfa_disabled`, `collapse_reason`, `size_drop_rung`, the flag bits OR'd
@@ -1332,6 +1336,17 @@ static bool fit_decline_dfa_applies(const FitSel *s)
            s->cx->job && s->cx->job->fit.chosen == ENGM_DFA;
 }
 
+/* [CHECKERS] U3 step 3 `decline-product` (checkers.md U3 "The decline"):
+ * the failing attempt was PRODUCT-BEARING (a product node recorded at the
+ * port and the latched DFA choice, `pcrec_look_product_bearing`), whatever
+ * its engine request: under `--engine=dfa` the retry ends as the deny's
+ * compile ends (today's refusal), and under `-fprefilter` row 2 yields at
+ * the port, so no attempt is product-bearing and the row is never asked. */
+static bool fit_decline_product_applies(const FitSel *s)
+{
+    return pcrec_look_product_bearing(s->cx);
+}
+
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
  * on the FIRST overflow only, and only where the collapse can help
  * ([DEC-COLLAPSE-WASTE]); otherwise `sel1-drop` takes the same arrival. */
@@ -1367,7 +1382,27 @@ static const FitRung fit_rungs[] = {
       .on = FIT_L_OVERFLOW | FIT_L_SIZE | FIT_L_OTHER, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY },
-    /* 2 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
+    /* 2 [CHECKERS] U3 step 3 (D206) THE DECLINE of the lookaround DFA: every
+     * exit of a product-bearing attempt (site A's lower bound and site B's
+     * running count, the `lookaround-cells` row of `decline_kinds[]`; every
+     * other DFA cap and both emitted-size caps, site C) meets this row FIRST,
+     * so the retry is the compile with the product row denied: today's
+     * artifact, which keeps its prefilter (`dd`/`cr`/`sdr` KEEP). It mirrors
+     * `decline-dfa-size` (an optional DFA move declined) but is NOT
+     * degrading: a declined optional move is no fallback of today's
+     * artifact, so `--size-cap=refuse` never refuses what ships today. Its
+     * stamp outranks the admission and ladder rows' (`attrib_first`); its
+     * WHY is the arrival's own render (`FIT_CARRY_LOOKWHY`). */
+    { .name = "decline-product", .deny = 0, .degrading = false,
+      .applies = fit_decline_product_applies, .act = FIT_DECLINE_PRODUCT,
+      .on = FIT_L_OVERFLOW | FIT_L_SIZE, .fof = FIT_FOF_OUT,
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, PCREC_NO_LONG_LOOKAROUND_DFA,
+                FIT_CARRY_LOOKWHY, false, false, FIT_COMP_KEEP },
+      .cells = { { ESEL_DECLINED_LOOK_DFA, ESEL_DECLINED_LOOK_DFA }, PFLW_PASS, NULL, true },
+      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .axlist = { { "engine-route", 2, "declined-lookaround-dfa", 0, 0, "",
+                    "a compile whose lookaround the DFA hosts (tuning.md §2.32 row 2) crossed the lookaround DFA's cells budget (its lower bound or its running count, limits.md §3.3.4a) or any other DFA or emitted-size limit, and compile_driver's retry DECLINED the lookaround DFA: the artifact is the one the compile builds under -fno-long-lookaround-dfa, and this value outranks every admission and ladder value that compile would stamp" } } },
+    /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -1375,13 +1410,13 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
-      .axlist = { { "engine-route", 4, "collapsed-prefilter", 0, 0, "",
+      .axlist = { { "engine-route", 5, "collapsed-prefilter", 0, 0, "",
                     "auto, a DFA build overflowed a cap, and compile_driver's retry KEPT a prefilter by rebuilding it from the count-collapsed language ([OPT-4]/K39; -fno-prefilter-collapse skips this rung)" },
-                  { "engine-route", 5, "overflowed-dfa", 0, 0, "",
+                  { "engine-route", 6, "overflowed-dfa", 0, 0, "",
                     "auto, the DFA was to be the ENGINE, its build overflowed, and no prefilter survived the fallback ([SEL-1]/K40)" },
-                  { "engine-route", 6, "overflowed-prefilter", 0, 0, "",
+                  { "engine-route", 7, "overflowed-prefilter", 0, 0, "",
                     "auto, the VM was already chosen for another reason, and only its auto-selected PREFILTER's DFA overflowed, so the prefilter was dropped" } } },
-    /* 3 [SEL-1] the prefilter-drop rung */
+    /* 4 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
       .applies = fit_sel1_drop_applies, .act = FIT_SEL1_DROP,
       .on = FIT_L_OVERFLOW, .fof = FIT_FOF_OUT,
@@ -1389,7 +1424,7 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_ROLE, ESEL_ROLE }, PFLW_PASS, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE },
-    /* 4 [COMPOUND] drop the compound: the plain artifact already fit, so it
+    /* 5 [COMPOUND] drop the compound: the plain artifact already fit, so it
      * is tried before any rung that degrades P's own machine (§A.8) */
     { .name = "drop-compound",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_compound_applies, .act = FIT_DROP_COMPOUND, .on = FIT_L_SIZE,
@@ -1398,7 +1433,7 @@ static const FitRung fit_rungs[] = {
       .note = { "the compound (its controller and parts)",
                 "the plain artifact's attempt loop ships instead, the form the "
                 "compound exists to avoid (docs/design/compound.md)" } },
-    /* 5 D164 B3 the FIRST size rung: the match-end mark's lowered machines
+    /* 6 D164 B3 the FIRST size rung: the match-end mark's lowered machines
      * cost no answer and no other optimization (endmark.md §R.5); the retry
      * pins the `rev-end` walk to today's form (`Ctx.end_mark_dropped`). */
     { .name = "drop-end-mark",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
@@ -1411,7 +1446,7 @@ static const FitRung fit_rungs[] = {
                 "the rev-end walk keeps its two-seed form: a final-newline "
                 "tie is decided by one more walk and an anchored run "
                 "(docs/design/endmark.md §R.5)" } },
-    /* 6-13 [PF-DROP] (D135) the size-cap rungs, cheapest first; 14 refuses */
+    /* 7-14 [PF-DROP] (D135) the size-cap rungs, cheapest first; 15 refuses */
     { .name = "unroll-rescue",      .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = NULL, .act = FIT_UNROLL_RESCUE, .on = FIT_L_SIZE,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = "cap-rescue",
@@ -1438,7 +1473,7 @@ static const FitRung fit_rungs[] = {
        * carries no promise about `ESEL_*`'s numeric values (internal.h's
        * own comment states why `ESEL_SIZE_CAP_RETRY` sits outside the
        * DFA-overflow range at the C level). */
-      .axlist = { { "engine-route", 7, "size-cap-retry", 0, 0, "",
+      .axlist = { { "engine-route", 8, "size-cap-retry", 0, 0, "",
                     "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177). Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
     /* [LANDWALK] ahead of `drop-anchored`: the walk's own machine ML is the
      * cheaper loss (the composite's per-byte scan comes back, the anchored
@@ -1792,6 +1827,7 @@ static const char *fit_act_verb(FitAct a)
     case FIT_DROP_LANDMARK_WALK: return "retry without the landmark walk's reverse machine";
     case FIT_DROP_ISLANDS:   return "retry without the VM's alternation islands";
     case FIT_DECLINE_DFA:    return "retry on the VM, the DFA engine declined for its size";
+    case FIT_DECLINE_PRODUCT: return "retry with the lookaround DFA declined";
     }
     return "?";
 }
@@ -1879,7 +1915,7 @@ static void fit_tables_selfcheck(Ctx *cx)
         }
         fit_check(cx, total, "an arrival label has no row that always applies");
     }
-    int sel1 = 0, sizecap = 0, ukw = 0;
+    int sel1 = 0, sizecap = 0, ukw = 0, first = 0;
     for (size_t i = 0; i < n; i++) {
         const FitRung *r = &fit_rungs[i];
         fit_check(cx, r->on && !(r->on & ~(unsigned)FIT_L_ALL), "a row's label mask is unstated");
@@ -1894,8 +1930,11 @@ static void fit_tables_selfcheck(Ctx *cx)
         sel1 += r->sets.cr == FIT_CR_TO_SEL1;
         sizecap += r->sets.cr == FIT_CR_TO_SIZECAP;
         ukw += r->ukw != NULL;
+        first += r->cells.attrib_first;
     }
     fit_check(cx, sel1 == 1 && sizecap == 1, "a rung reason has no single writing row");
+    /* [CHECKERS] U3 step 3 the attribution walk's first rule reads one row */
+    fit_check(cx, first <= 1, "more than one row's cells outrank the attribution walk");
     fit_check(cx, ukw == 1, "UNROLL_K_WHY's ladder cell has no single row");
     fit_check(cx, fit_attempt_bound() == COMPILE_MAX_ATTEMPTS,
               "COMPILE_MAX_ATTEMPTS differs from the table's attempt bound");
@@ -1962,6 +2001,18 @@ static const struct { FitAct prev, next; } fit_seq_legal[] = {
     { FIT_DROP_PREMUL,   FIT_DECLINE_DFA },
     { FIT_DECLINE_DFA,   FIT_DROP_HANDOFF },
     { FIT_DECLINE_DFA,   FIT_DROP_ISLANDS },
+    /* [CHECKERS] U3 step 3 the lookaround DFA declined: the retry IS today's
+     * compile, so any act a compile's first fired row may carry today can
+     * follow it (DERIVED, dec_fallback.md §1.7): every act of a row but the
+     * decline's own (ONCE; the retry is never product-bearing) */
+    { FIT_DECLINE_PRODUCT, FIT_PROPAGATE },     { FIT_DECLINE_PRODUCT, FIT_TERM_NEXT },
+    { FIT_DECLINE_PRODUCT, FIT_SEL1_COLLAPSE }, { FIT_DECLINE_PRODUCT, FIT_SEL1_DROP },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_COMPOUND }, { FIT_DECLINE_PRODUCT, FIT_UNROLL_RESCUE },
+    { FIT_DECLINE_PRODUCT, FIT_COLLAPSE },      { FIT_DECLINE_PRODUCT, FIT_DROP_ANCHORED },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_PREMUL },   { FIT_DECLINE_PRODUCT, FIT_DROP_PREFILTER },
+    { FIT_DECLINE_PRODUCT, FIT_REFUSE },        { FIT_DECLINE_PRODUCT, FIT_DROP_END_MARK },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_HANDOFF },  { FIT_DECLINE_PRODUCT, FIT_DROP_LANDMARK_WALK },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_ISLANDS },  { FIT_DECLINE_PRODUCT, FIT_DECLINE_DFA },
 };
 #endif
 
@@ -2080,6 +2131,14 @@ static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
     return p;
 }
 
+/* The site a `decline-product` arrival names: its recorded `decline_kinds[]`
+ * row's (`lb`/`cells` for sites A and B), or NULL for an emitted-size
+ * arrival, which records no row. Read before `job_cleanup`. */
+static const char *look_decline_site(const Ctx *cx)
+{
+    return cx->dfa_overflowed ? pcrec_decline_site(cx) : NULL;
+}
+
 /* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
@@ -2185,6 +2244,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      "built-in default)",
                      defo.window_search_width, PCREC_ANCHORED_MAX_STATES - 1);
         return -1;
+    }
+    /* RAISE-ONLY-FAMILY (r197 F1b): a raise-only `max_*` member below its
+     * built-in is a malformed option for a library caller exactly as for the
+     * CLI (one declaration, src/core/raise_only.def), so no caller can
+     * manufacture a refusal or a fallback with one. */
+    {
+        char rmsg[sizeof err->msg];
+        if (pcrec_raise_only_check(&defo, rmsg, sizeof rmsg)) {
+            if (err) snprintf(err->msg, sizeof(err->msg), "%s", rmsg);
+            return -1;
+        }
     }
 
     /* [MEMFN] R17-b' B3b PCREC_NO_REQ_SET_LEAD IS AN ALIAS (Q-R17P-19; the
@@ -2408,6 +2478,12 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
             ? COMP_OFF : COMP_WALK;
     char overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    /* [CHECKERS] U3 step 3 `FIT_CARRY_LOOKWHY`: the declined lookaround DFA's
+     * WHY, rendered from the failed attempt's arrival before `job_cleanup`
+     * and seeded into every later attempt once `decline-product` fired
+     * (`Ctx.look_decline_why`). Not `volatile`, as `overflow_why`. */
+    char look_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    memset(look_why, 0, sizeof look_why);
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
      * built from gets the machine back instead of rebuilding it. Freed at
@@ -2484,6 +2560,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
         memset(&cx, 0, sizeof(cx));
+        pcrec_build_trace_attempt((int)attempt);   /* [CHECKERS] U3 the trace's attempt marker */
         cx.pat = pattern;
         cx.patlen = pattern ? strlen(pattern) : 0;
         cx.err = err;
@@ -2560,6 +2637,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
         cx.dfa_size_declined =
             (fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
+        /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, keyed on
+         * `decline-product`'s fired bit (no `dfa_disabled` dependency: the
+         * row keeps the DFA in selection) */
+        if ((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u)
+            memcpy(cx.look_decline_why, look_why, sizeof look_why);
         cx.size_cap_bytes = size_cap_bytes;
         cx.size_cap_limit = size_cap_limit;
         cx.dfa_was_engine = dfa_was_engine;
@@ -2639,9 +2721,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * refused a pattern that compiles with no flag at all. The
              * failure was invisible below the threshold and total below the
              * wrap, which is why nothing caught it. */
-            const uint64_t st_cap = defo.max_emit_bytes
-                                  ? defo.max_emit_bytes
-                                  : (uint64_t)PCREC_MAX_EMIT_BYTES;
+            const uint64_t st_cap =
+                pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
             const uint64_t st_bound = st_cap > UINT64_MAX / 3u
                                     ? UINT64_MAX : 3u * st_cap;
             /* BOTH buffers, not just the C one (r42 critic-sem S3). The VM
@@ -2750,10 +2831,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 if (st_idx >= SIZE_TERM_LADDER_N) {
                     size_term_choose(st_k, st_ok, st_nodes, st_code, st_total,
                                      st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
-                                     defo.max_emit_code_bytes ? defo.max_emit_code_bytes
-                                                              : PCREC_MAX_VM_EMIT_CODE_BYTES,
-                                     defo.max_emit_bytes ? defo.max_emit_bytes
-                                                         : PCREC_MAX_EMIT_BYTES,
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
                                      size_term_bar, st_rescue_ok,
                                      &final_k, &rescue, &capexcl);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
@@ -2772,7 +2851,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_DROP_ANCHORED: case FIT_DROP_PREMUL: case FIT_DROP_PREFILTER:
             case FIT_DROP_COMPOUND:
             case FIT_DROP_END_MARK: case FIT_DROP_HANDOFF: case FIT_DROP_LANDMARK_WALK:
-            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA:
+            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA: case FIT_DECLINE_PRODUCT:
                 break;   /* the retrying rows: their `sets` cell, below */
             }
             /* THE `sets` ROUTINE (§1.3): the one writer of the cross-attempt
@@ -2794,6 +2873,26 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 snprintf(overflow_why, sizeof overflow_why,
                          "dfa over the emitted-size cap: %llu bytes (limit %llu)",
                          cx.size_cap_bytes, cx.size_cap_limit);
+            /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
+             * arrival's DATA: an overflow-labelled arrival is its recorded
+             * `decline_kinds[]` row rendered with this prefix (sites A and B
+             * are that table's `lookaround-cells` row), a size-labelled one
+             * (no recorded row) the attempt's emitted-size figures. */
+            if (w->carry & FIT_CARRY_LOOKWHY) {
+                if (look_decline_site(&cx))
+                    pcrec_decline_render(&cx, look_why, sizeof look_why, "lookaround DFA: ");
+                else
+                    snprintf(look_why, sizeof look_why,
+                             "lookaround DFA: emitted size %llu > %llu bytes",
+                             cx.size_cap_bytes, cx.size_cap_limit);
+            }
+            /* the trace's one `decline=product` line, where the row FIRES
+             * (r197 F10: not inside the carry, so a row that carries nothing
+             * still names its site) */
+            if (rung->act == FIT_DECLINE_PRODUCT) {
+                const char *dsite = look_decline_site(&cx);
+                pcrec_build_trace_decline(dsite ? dsite : "size");
+            }
             /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
              * overflow: `dfa_disabled` false means this attempt still had
              * the DFA in selection, so `fit.chosen` is the role it was
@@ -3084,6 +3183,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (fit_nseq > 0 && fit_seq_rows[fit_nseq - 1]->act == FIT_SEL1_DROP &&
             cx.job->fit.prefilter)
             pcrec_fit_invariant_fail("fit-sel1-drop", "prefilter", "survived", "compile_driver");
+        /* [CHECKERS] U3 step 3: once `decline-product` fired (its deny OR'd
+         * in), no later attempt is product-bearing */
+        if (((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u) &&
+            pcrec_look_product_bearing(&cx))
+            pcrec_fit_invariant_fail("fit-decline-product", "product-bearing", "after the decline", "compile_driver");
 #endif
 
         /* [DD-14.LB] THE POST-RESOLUTION CHECKS, and their position is the whole
@@ -3587,12 +3691,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             emit_tot = emit_size_total(&zc);
             emit_code = emit_size_code(&zc);
         }
-        const unsigned long long cap_code = defo.max_emit_code_bytes
-                                          ? defo.max_emit_code_bytes
-                                          : (unsigned long long)PCREC_MAX_VM_EMIT_CODE_BYTES;
-        const unsigned long long cap_tot  = defo.max_emit_bytes
-                                          ? defo.max_emit_bytes
-                                          : (unsigned long long)PCREC_MAX_EMIT_BYTES;
+        const unsigned long long cap_code =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
+        const unsigned long long cap_tot  =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 
         if (st_phase == ST_DEFAULT) {
             st_k[0] = defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K;

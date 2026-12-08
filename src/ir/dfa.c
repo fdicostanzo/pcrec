@@ -267,11 +267,20 @@ static const char *dfa_way_out(bool island)
  * `nfa_cap` records the limit crossed in `dfa_overflow_nfa_cap` (the K179
  * arrival's retry builds the collapsed NFA directly, src/core/compile.c);
  * `unframed` marks a cap crossed outside every decline frame (an NFA build):
- * an optional machine's crossing there stays a plain refusal, no record. */
+ * an optional machine's crossing there stays a plain refusal, no record.
+ *
+ * [CHECKERS] U3 step 3: a mandatory arrival is also RECORDED as data
+ * (`Ctx.decline`: its row and argument), and every row's `why` takes the
+ * text's PREFIX as a parameter (the record's own is "dfa overflowed: ", byte
+ * for byte today's), so `pcrec_decline_render` renders the same row's text
+ * under the lookaround decline's prefix: one derivation, never a parse of
+ * the other's output (match_api.md §6.3.3). */
 typedef struct {
     long long   limit;    /* the cap crossed */
-    long long   limit2;   /* the auto budget's second value: K7's cap */
-    const char *what;     /* the count rows' noun */
+    long long   limit2;   /* the auto budget's second value: K7's cap; the
+                           * lookaround budget's figure (lower bound or count) */
+    const char *what;     /* the count rows' noun; the lookaround budget's
+                           * "lower bound" at site A, NULL at site B */
 } DeclineArg;
 
 typedef struct {
@@ -280,15 +289,15 @@ typedef struct {
     bool        mandatory_only;
     bool        nfa_cap;
     bool        unframed;
-    void      (*why)(char *buf, size_t n, const DeclineArg *a);
+    void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
     void      (*refuse)(Ctx *cx, bool island, const DeclineArg *a)
                   __attribute__((noreturn));
 } DeclineKind;
 
 /* The count caps: context sets/atoms, island sets/atoms, states. */
-static void why_count(char *buf, size_t n, const DeclineArg *a)
+static void why_count(char *buf, size_t n, const char *prefix, const DeclineArg *a)
 {
-    snprintf(buf, n, "dfa overflowed: >%lld %s", a->limit, a->what);
+    snprintf(buf, n, "%s>%lld %s", prefix, a->limit, a->what);
 }
 
 static __attribute__((noreturn)) void refuse_list(Ctx *cx, bool island,
@@ -306,10 +315,10 @@ static __attribute__((noreturn)) void refuse_states(Ctx *cx, bool island,
 }
 
 /* K7, the subset construction's element cap. */
-static void why_k7(char *buf, size_t n, const DeclineArg *a)
+static void why_k7(char *buf, size_t n, const char *prefix, const DeclineArg *a)
 {
-    snprintf(buf, n, "dfa overflowed: subset construction exceeds %lld "
-             "state-set elements (K7)", a->limit);
+    snprintf(buf, n, "%ssubset construction exceeds %lld "
+             "state-set elements (K7)", prefix, a->limit);
 }
 
 static __attribute__((noreturn)) void refuse_k7(Ctx *cx, bool island,
@@ -321,10 +330,10 @@ static __attribute__((noreturn)) void refuse_k7(Ctx *cx, bool island,
 }
 
 /* [LIM-2] N1, the auto route's work budget (mandatory machines only). */
-static void why_auto(char *buf, size_t n, const DeclineArg *a)
+static void why_auto(char *buf, size_t n, const char *prefix, const DeclineArg *a)
 {
-    snprintf(buf, n, "dfa overflowed: subset construction exceeds %lld "
-             "elements (N1 auto budget)", a->limit);
+    snprintf(buf, n, "%ssubset construction exceeds %lld "
+             "elements (N1 auto budget)", prefix, a->limit);
 }
 
 static __attribute__((noreturn)) void refuse_auto(Ctx *cx, bool island,
@@ -347,9 +356,32 @@ static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, bool island,
                    "raise with --max-nfa-states)", a->limit);
 }
 
+/* [CHECKERS] U3 step 3 the lookaround DFA's cells budget
+ * (PCREC_MAX_LOOKAROUND_DFA_CELLS): site A's lower bound (`what` "lower
+ * bound") or site B's running count (`what` NULL), `limit2` the figure.
+ * Mandatory only: both arrive inside a mandatory build. Its refusal is
+ * reached only where `decline-product` does not take the arrival (a
+ * compile no row can retry); the decline is the ordinary outcome. */
+static void why_look_cells(char *buf, size_t n, const char *prefix,
+                           const DeclineArg *a)
+{
+    snprintf(buf, n, "%s%s%lld cells > budget %lld", prefix,
+             a->what ? "lower bound " : "", a->limit2, a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, bool island,
+                                                        const DeclineArg *a)
+{
+    (void)island;
+    pcrec_ctx_fail(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
+                   "cells > %lld; raise with --max-lookaround-dfa-cells, or "
+                   "deny it with -fno-long-lookaround-dfa)",
+                   a->what ? "lower bound " : "", a->limit2, a->limit);
+}
+
 typedef enum {
     DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES, DK_K7,
-    DK_AUTO, DK_NFA, DK_N
+    DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
 } DeclineKindId;
 
 static const DeclineKind decline_kinds[DK_N] = {
@@ -361,6 +393,7 @@ static const DeclineKind decline_kinds[DK_N] = {
     [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7     },
     [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto   },
     [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count,  refuse_nfa    },
+    [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells, refuse_look_cells },
 };
 
 /* THE decline function (above). Never returns. `optional`/`island` are the
@@ -379,9 +412,14 @@ static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
         pcrec_frame_decline(cx);
     }
     cx->dfa_overflowed = true;
+    cx->decline.set = true;
+    cx->decline.kind = (int)k;
+    cx->decline.limit = a.limit;
+    cx->decline.limit2 = a.limit2;
+    cx->decline.what = a.what;
     if (r->budget) cx->dfa_overflow_is_budget = true;
     if (r->nfa_cap) cx->dfa_overflow_nfa_cap = a.limit;
-    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, &a);
+    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, "dfa overflowed: ", &a);
     if (!r->unframed)   /* an NFA build is no machine build: no site to name */
         pcrec_build_trace_refused(cx);
     r->refuse(cx, island, &a);
@@ -399,6 +437,51 @@ void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
 {
     decline_arrival(cx, optional, false, DK_NFA,
                     (DeclineArg){ limit, 0, "NFA states" });
+}
+
+/* [CHECKERS] U3 step 3 site A's arrival (internal.h): the exported wrapper
+ * of the one decline exit for src/opt/dfamemo.c's lower-bound pass. */
+void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
+{
+    decline_arrival(cx, false, false, DK_LOOK_CELLS,
+                    (DeclineArg){ limit, lb, "lower bound" });
+}
+
+/* `pcrec_decline_render` (internal.h): the recorded row's own `why`. */
+void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix)
+{
+    if (n) buf[0] = 0;
+    if (!cx->decline.set || cx->decline.kind < 0 || cx->decline.kind >= DK_N) return;
+    const DeclineArg a = { cx->decline.limit, cx->decline.limit2, cx->decline.what };
+    decline_kinds[cx->decline.kind].why(buf, n, prefix, &a);
+}
+
+/* `pcrec_decline_site` (internal.h): the trace's site vocabulary. */
+const char *pcrec_decline_site(const Ctx *cx)
+{
+    if (!cx->decline.set || cx->decline.kind < 0 || cx->decline.kind >= DK_N)
+        return NULL;
+    if (cx->decline.kind == DK_LOOK_CELLS) return cx->decline.what ? "lb" : "cells";
+    return decline_kinds[cx->decline.kind].name;
+}
+
+/* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): adds `n`
+ * interned cells of a MANDATORY machine (an optional one adds nothing) to
+ * the attempt's running count, and on a product-bearing attempt declines
+ * through the `lookaround-cells` row once the count crosses
+ * PCREC_MAX_LOOKAROUND_DFA_CELLS. Called at the two places cells are
+ * interned, `intern` and the priming row loop; a memo restore interns
+ * nothing (and a checker-bearing build bypasses the memo). */
+static void look_cells_charge(Ctx *cx, bool optional, long long n)
+{
+    if (optional) return;
+    cx->look_cells += n;
+    if (!pcrec_look_product_bearing(cx)) return;
+    const long long lim = pcrec_limit_count(
+        cx, PCREC_LIMIT_ID(PCREC_MAX_LOOKAROUND_DFA_CELLS));
+    if (cx->look_cells > lim)
+        decline_arrival(cx, false, false, DK_LOOK_CELLS,
+                        (DeclineArg){ lim, cx->look_cells, NULL });
 }
 
 /* Fill `d->ctx[]` from the contributor table and write each N_CTX state's
@@ -1180,7 +1263,7 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
      * right after it, read through the one limit accessor (r147
      * CAP-NARROWED's general form). */
     const long long max_subset_elems =
-        (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
+        pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
     /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
      * same site, a SMALLER threshold that applies ONLY to a MANDATORY
      * machine (`!d->optional` — an optional machine's overflow already never
@@ -1196,7 +1279,7 @@ static void subset_charge(Ctx *cx, const Dfa *d, long long n)
      * reaches, not a lowered cap on what compiles today. */
     if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
         const long long max_auto_dfa_elems =
-            (long long)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
+            pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
         if (cx->subset_elems > max_auto_dfa_elems)
             dfa_decline(cx, d, DK_AUTO, (DeclineArg){
                 max_auto_dfa_elems, max_subset_elems, NULL });
@@ -1719,6 +1802,9 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
     for (int i = 0; i < ncons; i++) cur[i] = cm[i]->start;
     IdTab t;
     idtab_open(&t, cx, pm, true, 0, cur, ncons);
+    /* [CHECKERS] U3 step 3 site B: each priming ROW interned is `ncls` cells */
+    int counted = t.n;
+    look_cells_charge(cx, pm->optional, (long long)t.n * ncls);
     int *tr = NULL;
     size_t trcap = 0;
     for (int r = 0; r < t.n; r++) {
@@ -1730,6 +1816,10 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
                        : m->tr[(size_t)cur[i] * (size_t)m->ncls + m->clsmap[rep[q]]];
             }
             int id = idtab_intern(&t, nxt, ncons);
+            if (t.n > counted) {
+                look_cells_charge(cx, pm->optional, (long long)(t.n - counted) * ncls);
+                counted = t.n;
+            }
             /* each ROW is tested at interning (§3.6), against both columns */
             if (id >= lim)
                 dfa_decline(cx, pm, DK_STATES,
@@ -2749,6 +2839,8 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
      * `--engine=auto` with neither force flag) and refuses. */
     if (d->n >= d->maxstates)
         dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
+    /* [CHECKERS] U3 step 3 site B: the new state's row of cells */
+    look_cells_charge(cx, d->optional, d->ncls + (d->island ? d->nchr : 0));
     /* Which views need storage of their own, and which alias an earlier one.
      * Computed BEFORE anything is spent so the K7 charge below counts exactly
      * the lists this state will really own. */

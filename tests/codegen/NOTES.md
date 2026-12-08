@@ -30,3 +30,13 @@ Since [SCANEDGE-SET] also section (7) (every edge's run-test bytes vs the head's
 
 ## run_skip_pins.sh (r72 CHECKS-1, lane bsu1fix, 2026-11-21)
 Two CLI compiles (`[0-9a-f]{17}` D-hors, `ab[0-9]{26}` stop), literal spelling counts of the probed/stopped position in the candidate test. Plants V1/V2 of review r72 (hors_skip / stop_skip returning -1) moved bytes and were caught by NO existing suite (.rxt corpus, test-memfn-forms/-rows/-finder/-d27frame, test-codegen); S3500 and S3501 are those plants.
+
+## run_n1_budget.sh §8-§9 and raise_only_lib.c (lane u3s3fix, r197 F1/F1b)
+
+§8: a raise of 2^63 or more SATURATES (one arm per pre-existing `long long`
+reader: the auto budget, the K7 cap, the NFA ceiling) and the CLI refuses a
+number past 2^64 - 1 (ERANGE). §9: `raise_only_lib.c`, linked against
+libpcrec.a, sets each of the seven raise-only `pcrec_options` members (its OWN
+member table, never src/core/raise_only.def) to built-in - 1 (refused by
+`pcrec_compile`, the message naming the member), the built-in, 0 and
+2^64 - 1 (compile); the built-ins come from `--list-limits`.

@@ -1,0 +1,8 @@
+#stream	class	key
+c-default	mover	tests/lookaround/lookbehind_variable_witness.rxt:pattern:b'(?<=a{65535})x'
+c-default	mover	tests/lookaround/lookbehind_variable_witness.rxt:pattern:b'(?<=(?:a{1000}){65})x'
+facts	mover	tests/lookaround/lookbehind_variable_witness.rxt:pattern:b'(?<=a{65535})x'
+facts	mover	tests/lookaround/lookbehind_variable_witness.rxt:pattern:b'(?<=(?:a{1000}){65})x'
+facts	mover	tests/ucp/ctxnode.rxt:pattern:b'(*UCP)(?<=\\w)x'
+facts	mover	tests/utf8/axis08_lookbehind_varwidth.rxt:pattern:b'(?<=\\p{L})x'
+facts	mover	tests/utf8/axis08_lookbehind_varwidth.rxt:pattern:b'(?<!\\p{L})x'

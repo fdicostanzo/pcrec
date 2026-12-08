@@ -1118,6 +1118,61 @@ def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     return ok, (out if ok else None), ("" if ok else _err_tail(err))
 
 
+# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers.md U3,
+# GU1, r194 F1; `--decline-normalize`): a compile whose lookaround DFA was
+# DECLINED differs from today's ONLY in THE STAMP LINE SET, and this is ONE
+# table of (stream kind, line pattern) rows built from that set's two
+# derivations (`git grep 'fit\.why\|st->why\|st\.why' -- src/gen`, and
+# docs/dev/lanes/u3plan_evidence/rev111_surfaces.sh RUN on every surface):
+# the artifact's three lines (four under -fcomments), the facts listing's two
+# rows per encoding, `--emit-ir`'s role line. A pattern whose WORKING side
+# carries the stream's decline mark and whose two sides are equal once both
+# lose these rows is a DECLINE, counted apart from the movers; any other
+# difference stays a mover. No hand-listed fifth line: a line the
+# derivations find is a new row here.
+DECLINE_MARK = {
+    "c": re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_SEL "declined-lookaround-dfa"$', re.M),
+    "facts": re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_SEL\t"declined-lookaround-dfa"$', re.M),
+    "ir": re.compile(rb'^engine\t[a-z]+\tforced by: lookaround DFA: ', re.M),
+}
+DECLINE_NORM = (
+    ("c", re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_SEL .*\n', re.M)),
+    ("c", re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_WHY .*\n', re.M)),
+    ("c", re.compile(rb'^    \.engine_why = .*\n', re.M)),
+    ("c", re.compile(rb'^/\* Engine: [a-z]+ \(forced by: .*\n', re.M)),
+    ("facts", re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_SEL\t.*\n', re.M)),
+    ("facts", re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_WHY\t.*\n', re.M)),
+    ("ir", re.compile(rb'^engine\t[a-z]+\tforced by: .*\n', re.M)),
+)
+DECLINE_NORMALIZE = False
+
+
+def decline_kind(stream):
+    if stream in ("c-default", "c-vm"):
+        return "c"
+    if stream == "facts":
+        return "facts"
+    if stream == "emit-ir-vm" or (stream or "").startswith("emit-ir-auto"):
+        return "ir"
+    return None
+
+
+def decline_normalized(kind, blob):
+    for k, rx in DECLINE_NORM:
+        if k == kind:
+            blob = rx.sub(b"", blob)
+    return blob
+
+
+def decline_equal(stream, c_a, c_b):
+    """True when the WORKING side (c_b) is a declined lookaround DFA that
+    differs from the reference only in the stamp line set."""
+    kind = decline_kind(stream)
+    if kind is None or c_a is None or c_b is None or not DECLINE_MARK[kind].search(c_b):
+        return False
+    return decline_normalized(kind, c_a) == decline_normalized(kind, c_b)
+
+
 # `--facts-encodings` ([RUN-POS-SET] B0 part 3, lane altbuild): the listing's
 # encoding list; `byte` alone holds a utf8-only change to the byte half.
 FACTS_ENCODINGS = "byte,utf8"
@@ -1184,6 +1239,7 @@ class StreamResult:
         self.both_ok = 0
         self.both_refuse = 0
         self.movers = []       # list of (key, hunk)
+        self.declines = []     # [CHECKERS] U3 --decline-normalize: keys that moved only in the stamp line set
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
@@ -1361,7 +1417,7 @@ def facts_declared_delta(c_a, c_b, moves):
 
 def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
                      census_fn=None, declared_keys=None, tally_fn=None,
-                     declared_moves=None):
+                     declared_moves=None, stream=None):
     """ONE pattern of an argv stream, compared INSIDE the worker so only a
     small tuple (never the artifacts) crosses back to the merge:
     (key, ok_a, ok_b, hash_a, hash_b, hunk, err_a, err_b, hit, tags_a,
@@ -1376,6 +1432,9 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
         ok_b, c_b, e_b = compile_fn(bin_b, pat, timeout)
     key = f"{f}:{kind}:{pat[:60]!r}"
     hunk = first_diff_hunk(c_a, c_b) if ok_a and ok_b and c_a != c_b else None
+    declined = False
+    if hunk is not None and DECLINE_NORMALIZE and decline_equal(stream, c_a, c_b):
+        hunk, declined = None, True
     if census_fn is None:
         hit = ok_a and census_hit(c_a)
     else:
@@ -1403,7 +1462,7 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     if tally_fn is not None:
         tags_a = tally_fn(c_a)
         tags_b = tags_a if mirror else tally_fn(c_b)
-    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared
+    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined
 
 
 def merge_argv_stream(name, rows, mirror):
@@ -1417,7 +1476,9 @@ def merge_argv_stream(name, rows, mirror):
     if rows and rows[0][9] is not None:
         res.tags = [collections.Counter(), collections.Counter()]
         res.tag_pats = [collections.defaultdict(set), collections.defaultdict(set)]
-    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared) in enumerate(rows):
+    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
+        if declined:
+            res.declines.append(key)
         if n_declared:
             res.declared_patterns += 1
             res.declared_moves += n_declared
@@ -2238,6 +2299,10 @@ def report_stream(res, floor=None, identity_required=False):
                  f"both_refuse={res.both_refuse} movers={len(res.movers)} "
                  f"asymmetric={len(res.asymmetric)}")
     ok = True
+    if res.declines:
+        lines.append(f"  DECLINES (--decline-normalize: moved only in the stamp line set, "
+                     f"counted apart from the movers): {len(res.declines)}")
+        lines.extend(f"    {k}" for k in res.declines)
     if res.declared_patterns:
         lines.append(f"  DECLARED MOVES (--facts-declared-moves, judged both ways): "
                      f"patterns={res.declared_patterns} rows={res.declared_moves}")
@@ -3604,6 +3669,10 @@ def main():
                          "mirrored: the row whose first field is KEY is in the "
                          "working dump once and not in REF's, every other line "
                          "byte-identical in order")
+    ap.add_argument("--decline-normalize", action="store_true",
+                    help="[CHECKERS] U3: a pattern whose working side is a declined "
+                         "lookaround DFA and which differs only in the stamp line set "
+                         "(DECLINE_NORM) is a DECLINE, listed apart, not a mover")
     ap.add_argument("--movers-out", metavar="FILE",
                     help="write every mover and asymmetric key of the base run's "
                          "streams (stream, class, key) to FILE: the report prints "
@@ -3648,6 +3717,8 @@ def main():
                          "DELIVER-witness exemption (and must not run the composition stream)")
     ap.add_argument("--expect-movers")
     args = ap.parse_args()
+    global DECLINE_NORMALIZE
+    DECLINE_NORMALIZE = args.decline_normalize
     global FACTS_ENCODINGS
     FACTS_ENCODINGS = args.facts_encodings
     if args.list_ident_arms:
@@ -3848,7 +3919,7 @@ def main():
             for item in patterns:
                 tasks.append((False, lambda item=item, fn=fn, name=name: argv_stream_task(
                     fn, item, bin_a, bin_b, mirror, args.timeout,
-                    tally_fn=tally.get(name), **facts_census.get(name, {}))))
+                    tally_fn=tally.get(name), stream=name, **facts_census.get(name, {}))))
         done = run_pooled(tasks, args.jobs, args.comp_jobs)
         # merge in the old per-stream order: argv streams, composition, dumps
         for name, (lo, n) in spans.items():
@@ -3952,6 +4023,8 @@ def main():
             for name, s in res.items():
                 for key, _ in s.movers:
                     fh.write(f"{name}\tmover\t{key}\n")
+                for key in s.declines:
+                    fh.write(f"{name}\tdecline\t{key}\n")
                 for row in s.asymmetric:
                     fh.write(f"{name}\tasymmetric\t{row[0]}\n")
     for name, s in res.items():

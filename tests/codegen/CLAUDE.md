@@ -51,7 +51,7 @@ or it has no regression net at all.
 - `run_object_neutrality.sh` — section "[M6-READ] `run_object_neutrality.sh` — the two-compiler gate" (history file)
 - `run_atomic_identity.sh` — section "[M6.4.2] `run_atomic_identity.sh`, and the ONE gate here whose reference is a PINNED COMMIT" (history file)
 - `run_backref_identity.sh` — section "[M6.5.2] the `[M6.5-DUPNAMES]` block, and `run_backref_identity.sh`" (history file)
-- `run_n1_budget.sh` — section "`run_n1_budget.sh` — [LIM-2] N1's structural check (2026-09-04)" (history file)
+- `run_n1_budget.sh` — section "`run_n1_budget.sh` — [LIM-2] N1's structural check (2026-09-04)" (history file); §8-§9 + `raise_only_lib.c`: NOTES.md
 - `run_encoding_identity.sh`, `run_cpset_structure.sh` — section "[M5.0] stage 1's PAIR: `run_encoding_identity.sh` (RETIRED 2026-09-05) + `run_cpset_structure.sh`" (history file)
 - `run_tune_dial.sh` — section "`run_tune_dial.sh` — [OPT-DIAL]'s MECHANISM-STATE CROSS-CHECK (2026-09-17)" (history file)
 - `run_recursion_identity.sh` — section "[DD-14] waves D+E — `run_recursion_identity.sh`, opt-in as `make test-recursion-identity`" (history file); (A) base re-pinned 2026-10-29, docs/testing.md [RECID-A]

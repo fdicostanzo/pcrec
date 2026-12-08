@@ -191,9 +191,12 @@ static int parse_raise_only(const char *arg, const char *flag,
                             unsigned long long floor, uint64_t *slot)
 {
     char *end = NULL;
+    errno = 0;
     unsigned long long v = strtoull(arg, &end, 10);
-    if (!end || *end || arg[0] == '-' || v == 0) {
-        cli_err("%s wants a positive integer (got '%s')",
+    /* ERANGE: a number past 2^64 - 1 is not a value of the field; strtoull
+     * would hand back ULLONG_MAX for it (r197 F1). */
+    if (!end || *end || arg[0] == '-' || v == 0 || errno == ERANGE) {
+        cli_err("%s wants a positive integer below 2^64 (got '%s')",
                 flag, arg);
         return 1;
     }
@@ -215,8 +218,9 @@ static int parse_raise_only(const char *arg, const char *flag,
  * its ONE error message; this table is what DISPATCHES an argv token to it —
  * a flag's argv spelling, the built-in floor it may only rise above, and the
  * `pcrec_options` field it writes, addressed by `offsetof` rather than a
- * hand-written setter. A seventh raise-only cap costs one row here, not one
- * more `else if` block in `cli_parse`'s chain below.
+ * hand-written setter. Its rows are src/core/raise_only.def's, the ONE
+ * declaration the library's accessor and its own refusal also expand
+ * (RAISE-ONLY-FAMILY, r197 F1b): a new raise-only cap is one row THERE.
  *
  * `PCREC_MAX_DFA_STATES_TABLE` carries NO row: its consumer is the
  * table-engine's EMITTED cell type (a C `short`/`unsigned short`,
@@ -230,18 +234,10 @@ typedef struct {
 } RaiseOnlyLimit;
 
 static const RaiseOnlyLimit raise_only_limits[] = {
-    { "--max-emit-code-bytes", PCREC_MAX_VM_EMIT_CODE_BYTES,
-      offsetof(pcrec_options, max_emit_code_bytes) },
-    { "--max-emit-bytes",      PCREC_MAX_EMIT_BYTES,
-      offsetof(pcrec_options, max_emit_bytes) },
-    { "--max-nfa-states",      PCREC_MAX_NFA_STATES,
-      offsetof(pcrec_options, max_nfa_states) },
-    { "--max-dfa-states-goto", PCREC_MAX_DFA_STATES_GOTO,
-      offsetof(pcrec_options, max_dfa_states_goto) },
-    { "--max-subset-elems",    PCREC_MAX_SUBSET_ELEMS,
-      offsetof(pcrec_options, max_subset_elems) },
-    { "--max-auto-dfa-elems",  PCREC_MAX_AUTO_DFA_ELEMS,
-      offsetof(pcrec_options, max_auto_dfa_elems) },
+#define PCREC_RAISE_ONLY(row, field, flag) \
+    { flag, (row), offsetof(pcrec_options, field) },
+#include "core/raise_only.def"
+#undef PCREC_RAISE_ONLY
 };
 #define N_RAISE_ONLY_LIMITS \
     ((int)(sizeof raise_only_limits / sizeof raise_only_limits[0]))
@@ -406,6 +402,14 @@ static void usage(FILE *f)
           "                 the DFA attempt is abandoned and the compile\n"
           "                 falls back to the VM. --engine=dfa is unaffected\n"
           "                 and pays --max-subset-elems' own cap instead\n"
+          "  --max-lookaround-dfa-cells=N\n"
+          "                 RAISE the cells budget of a compile attempt whose\n"
+          "                 lookarounds the DFA hosts (default 16,384 table\n"
+          "                 cells, summed over the attempt's machines). Over\n"
+          "                 it the lookaround DFA is declined: the compile\n"
+          "                 ships the artifact it builds without it, or, under\n"
+          "                 --engine=dfa, refuses where that compile does.\n"
+          "                 Raise-only\n"
           "  --backtrack-frames=N  the resume-stack capacity. Default: sized\n"
           "                 exactly where the pattern's depth is statically\n"
           "                 bounded, a stamped default otherwise\n"

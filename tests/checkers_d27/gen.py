@@ -133,7 +133,11 @@ def run_case(idx, cs):
                             want if want else "-", "broken: %s %s" % (c.broken, c.err.split("\n")[-1][:140]),
                             c.engine, False, "broken compile: " + c.broken))
             continue
-        if want in ("dfa", "vm"):
+        if want == "declined":
+            # D206 addendum 3 (manager re-pin, lane u3s3fix): the lever declines the lookaround DFA over the
+            # 16,384-cell budget and ships today's artifact, stamped so
+            ok = (not refused) and c.engine == "vm" and c.sel == "declined-lookaround-dfa"
+        elif want in ("dfa", "vm"):
             ok = (not refused) and c.engine == want
             if ok and want == "vm" and cs.get("why_nonempty") and not c.why:
                 ok = False
@@ -282,15 +286,24 @@ def w36_rows():
     """3.6's stated size-warning / note rows (stderr of a compile that exits 0)"""
     rows = []
     W_ = "pcrec: warning: large artifact:"
-    for N, engs, need_note in [(16, ("--engine=auto", "--engine=dfa"), False), (20, ("--engine=auto", "--engine=dfa"), True),
-                               (21, ("--engine=auto",), True)]:
+    # RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): the product needs 41,254 (N=16), 78,556 (N=20)
+    # and 90,514 (N=21, both then over the emitted-size cap) cells > the 16,384 budget, so the lever DECLINES at
+    # the running count: --engine=auto ships today's artifact (vm, declined-lookaround-dfa), --engine=dfa ends in
+    # today's refusal; the large-artifact warning the extract states for the dfa artifact is no longer reached.
+    VMREF = "pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
+    for N, engs in [(16, ("--engine=auto", "--engine=dfa")), (20, ("--engine=auto", "--engine=dfa")), (21, ("--engine=auto",))]:
         pat = cases.SIZE_TMPL % (N, N, N)
         for eo in engs:
             c = lib.compile_case(BUILD, WORK, "w36_%d_%s" % (N, eo[9:]), pat, [], "lever", eo, timeout=300)
-            ok = c.rc == 0 and c.engine == "dfa" and W_ in c.err and (not need_note or "note:" in c.err)
-            rows.append(row("W3.6", pat, [eo], "<exit 0, dfa, stderr %s%s>" % (W_, " + note: lines" if need_note else ""), "-", "lever",
-                            "exit 0, dfa, warning" + (", note:" if need_note else ""),
-                            "rc=%d %s warning=%s note=%s" % (c.rc, c.engine, W_ in c.err, "note:" in c.err), c.engine, ok, "N=%d" % N))
+            last = c.err.strip().split("\n")[-1] if c.err else ""
+            if eo == "--engine=auto":
+                exp = "exit 0, vm, RX_ENGINE_SEL declined-lookaround-dfa"
+                ok = c.rc == 0 and c.engine == "vm" and c.sel == "declined-lookaround-dfa"
+            else:
+                exp = "refused exit 1: " + VMREF
+                ok = c.rc == 1 and not c.outfile and last == VMREF
+            rows.append(row("W3.6", pat, [eo], "<engine/refusal>", "-", "lever", exp,
+                            "rc=%d %s sel=%s %s" % (c.rc, c.engine, c.sel, last[:120]), c.engine, ok, "N=%d" % N))
     # the stated answers
     for N, subs, engs in [(32, [(b"x" * 33 + b"b", M_(33, 34)), (b"x" * 31 + b"bd", M_(32, 33))], ("lever", "default")),
                           (24, [(b"x" * 25 + b"b", M_(25, 26)), (b"x" * 23 + b"bd", M_(24, 25))], ("lever", "default"))]:
@@ -435,8 +448,11 @@ SIZE_CAP = 1000000
 
 
 def p9_band(N):
-    # extract 3.6: "N <= 21 dfa; N = 22..31 the emitted-size cap; N >= 32 the state cap"
-    return "dfa" if N <= 21 else ("size" if N <= 31 else "state")
+    # extract 3.6: "N <= 21 dfa; N = 22..31 the emitted-size cap; N >= 32 the state cap".
+    # RE-PINNED (manager ruling, D206 addendum 3, lane u3s3fix): the product's 16,384-cell budget declines every
+    # N >= 12 under the lever (N=12 needs 18,208 cells; the extract's size and state bands lie above it), so
+    # N >= 12 is the DECLINE band: today's artifact on auto, today's refusal on --engine=dfa.
+    return "dfa" if N <= 11 else "declined"
 
 
 def p9_rows():
@@ -463,6 +479,10 @@ def p9_rows():
         if band == "dfa":
             exp = "exit 0, engine dfa"
             ok = ca.rc == 0 and ca.engine == "dfa"
+        elif band == "declined":
+            exp = "exit 0, engine vm, RX_ENGINE_SEL declined-lookaround-dfa, why 'lookaround DFA: N cells > budget 16384 at pattern offset 0'"
+            ok = bool(ca.rc == 0 and ca.engine == "vm" and ca.sel == "declined-lookaround-dfa"
+                      and re.match(r"^lookaround DFA: \d+ cells > budget 16384 at pattern offset 0$", ca.why or ""))
         elif band == "size":
             exp = ("exit 0, engine vm, RX_ENGINE_SEL size-cap-retry, RX_VM_PREFILTER none, why 'dfa over the emitted-size cap: N bytes "
                    "(limit 1000000) at pattern offset 0' with N > 1000000")
@@ -480,6 +500,9 @@ def p9_rows():
         if band == "dfa":
             exp = "exit 0, engine dfa"
             ok = cd.rc == 0 and cd.engine == "dfa"
+        elif band == "declined":
+            exp = "refused exit 1: pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
+            ok = cd.rc == 1 and not cd.outfile and last == "pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (pattern offset 0)"
         elif band == "size":
             exp = "refused exit 1: pcrec: pattern too large: N bytes of emitted C source (limit 1000000, ...) ... (pattern offset 0), N > 1000000"
             ok = cd.rc == 1 and not cd.outfile and bool(rm) and int(rm.group(2)) == SIZE_CAP and int(rm.group(1)) > SIZE_CAP

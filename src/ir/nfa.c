@@ -159,11 +159,9 @@ static int nst(NB *b, NKind k)
 {
     Nfa *nfa = b->nfa;
     /* [LIM-2] N1: raise-only per-compile override (0 = the built-in
-     * default), the same shape the two ART-SIZE emit-byte caps use --
-     * cli/main.c's `raise_only_limits[]` is the one place a value gets in. */
-    const long long max_nfa_states = b->cx->opt->max_nfa_states
-                                    ? (long long)b->cx->opt->max_nfa_states
-                                    : PCREC_MAX_NFA_STATES;
+     * default), read through the limit accessor (saturated, r197 F1). */
+    const long long max_nfa_states =
+        pcrec_limit_count(b->cx, PCREC_LIMIT_ID(PCREC_MAX_NFA_STATES));
     /* K179 the cap is one arrival of the DFA-side decline table (src/ir/dfa.c
      * `decline_kinds[]`, row `nfa-states`): this NFA exists for the DFA (the
      * engine or the VM's prefilter), so the crossing is a [SEL-1] overflow and

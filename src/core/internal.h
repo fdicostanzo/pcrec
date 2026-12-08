@@ -3756,7 +3756,13 @@ enum {
      * filed repro — refuses at every position but `--tune=-2`/bare
      * `-fno-premul-table` before this rung; compiles at every position
      * after). */
-    ESEL_SIZE_CAP_RETRY       = 7
+    ESEL_SIZE_CAP_RETRY       = 7,
+    /* [CHECKERS] U3 step 3 (D206) `fit_rungs[]`'s `decline-product`: a
+     * compile whose lookaround the DFA hosted crossed a limit and shipped the
+     * compile without the lookaround DFA (limits.md §3.3.4a). APPENDED, so
+     * both range tests above keep their meaning; it outranks every other
+     * row's value (`FitCells.attrib_first`). */
+    ESEL_DECLINED_LOOK_DFA    = 8
 };
 
 /* [OPT-4] `EngineFit.prefilter_lang_why`. Ordered so that everything from
@@ -3894,7 +3900,7 @@ enum {
  * ROLE is one cell with two spellings, keyed on the latched
  * `Ctx.dfa_was_engine`: `overflowed-dfa` or `overflowed-prefilter`. */
 enum {
-    ESEL_PASS = ESEL_SIZE_CAP_RETRY + 1,   /* this row attributes nothing here */
+    ESEL_PASS = ESEL_DECLINED_LOOK_DFA + 1, /* this row attributes nothing here */
     ESEL_ROLE                              /* the [SEL-1] role: overflowed-dfa/-prefilter */
 };
 enum { PFLW_PASS = PFLW_SIZECAP + 1 };     /* this row sets no collapse language */
@@ -3910,6 +3916,12 @@ typedef struct {
     unsigned char esel[2];   /* [FIT_KEPT]/[FIT_OFF]: an ESEL_* value, ESEL_PASS or ESEL_ROLE */
     unsigned char pflw;      /* a PFLW_* value, or PFLW_PASS */
     const char   *pfwhy;     /* a `"…%llu > %llu"` format over the carried size-cap figures */
+    /* [CHECKERS] U3 step 3 the ROW'S STAMP OUTRANKS THE WALK: the
+     * attribution walk returns the FIRST fired row carrying it ahead of the
+     * admission row and the latest ladder row (`fit_attrib_walk`). At most
+     * one row sets it (`fit_tables_selfcheck`); an omitted trailing member
+     * of a positional initializer is false, so no other row states it. */
+    bool          attrib_first;
 } FitCells;
 
 /* [DEC-FALLBACK] B6: A ROW'S `--list-axes` CELL (§4.2). The three fallback
@@ -4793,7 +4805,40 @@ struct Ctx {
     struct {
         const struct Ast *first;
         const struct Ast *first_lb;
+        /* [CHECKERS] U3 step 3 THE LATCHED DFA CONJUNCT (checkers.md U3
+         * "PRODUCT-BEARING HAS ONE MEANING", r194 F5): the attempt's engine
+         * choice was the DFA, written ONCE where selection writes the fit
+         * (src/opt/select_engine.c) and never recomputed from
+         * `job->fit.chosen`, whose later writer ([NEVER-MATCH],
+         * compile.c) must not make an attempt product-bearing. */
+        bool              dfa;
     } product;
+    /* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): the
+     * running count of table cells this attempt's MANDATORY machines
+     * interned (a state's `ncls`, + `nchr` on an island; a priming row's
+     * `ncls`), counted at `intern` and the priming row loop (src/ir/dfa.c),
+     * tested against PCREC_MAX_LOOKAROUND_DFA_CELLS only on a
+     * product-bearing attempt. The trace's `acells`. */
+    long long            look_cells;
+    /* [CHECKERS] U3 step 3 SITE A ran on this attempt (the lower bound over
+     * the first mandatory NFA's checker entries, src/opt/dfamemo.c). */
+    bool                 look_lb_done;
+    /* [CHECKERS] U3 step 3 THE LAST MANDATORY DECLINE ARRIVAL, as DATA
+     * (`decline_arrival`, src/ir/dfa.c, beside `dfa_overflowed`): its
+     * `decline_kinds[]` row and argument, so `pcrec_decline_render` renders
+     * its WHY under any prefix and `pcrec_decline_site` names it, without
+     * parsing `dfa_overflow_why` (u9's first step). */
+    struct {
+        bool        set;
+        int         kind;
+        long long   limit, limit2;
+        const char *what;
+    } decline;
+    /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY on the retry
+     * (seeded by `compile_driver` from the `decline-product` row's carry
+     * when that row fired; "" otherwise), read by selection's
+     * `look-declined` row (src/opt/select_engine.c). */
+    char                 look_decline_why[PCREC_DFA_OVERFLOW_WHY_LEN];
 
     /* [OPT-4] WHY THIS ATTEMPT IS BUILDING THE COLLAPSED PREFILTER, or
      * `CR_NONE` if it is not. Ruling B's whole selector: the collapse is never
@@ -6164,6 +6209,13 @@ bool pcrec_look_is_product(Ctx *cx, const Ast *a);
  * none; the record `look_build_look` writes (`Ctx.product`). */
 static inline const Ast *pcrec_look_product_first(const Ctx *cx) { return cx->product.first; }
 static inline const Ast *pcrec_look_product_first_lb(const Ctx *cx) { return cx->product.first_lb; }
+/* [CHECKERS] U3 step 3 THE PRODUCT-BEARING BIT (checkers.md U3, the size
+ * policy's one meaning): a product node is recorded AND the attempt's latched
+ * engine choice is the DFA. Sites A, B and C and `decline-product` read it. */
+static inline bool pcrec_look_product_bearing(const Ctx *cx)
+{
+    return cx->product.first && cx->product.dfa;
+}
 /* The CHARACTERS reach of an A_LOOK, read through its row's column. */
 int pcrec_look_reach_chars(Ctx *cx, const Ast *look);
 /* [M6.4.2 / SR-8, D67] THE STAMP, and the ONE call that applies it.
@@ -8830,6 +8882,19 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa,  /* src/ir/nfa.c */
  * (never returns); `optional` is the NFA's machine's. */
 void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
     __attribute__((noreturn));
+/* [CHECKERS] U3 step 3 SITE A's arrival (src/ir/dfa.c): the lower bound
+ * `lb` crossed the cells budget `limit`; the `lookaround-cells` row of
+ * `decline_kinds[]`, mandatory, never returns. */
+void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
+    __attribute__((noreturn));
+/* Renders the attempt's recorded decline arrival (`Ctx.decline`) as its
+ * row's WHY with `prefix` in place of "dfa overflowed: " into `buf`; ""
+ * when none was recorded. */
+void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix);
+/* The recorded arrival's site for the `decline=product` trace line: "lb"
+ * or "cells" for the lookaround budget's own arrivals, else the
+ * `decline_kinds[]` row's name; NULL when none was recorded. */
+const char *pcrec_decline_site(const Ctx *cx);
 /* The erase bit a build records for a node lowered by `row` under the
  * build's record `lower` (checkers.md §2.1, "the erase column is DERIVED"):
  * from the row's DFA-host column and the record's `look`. Every host today
@@ -9104,10 +9169,25 @@ extern const PcrecBuildSite pcrec_bs_search, pcrec_bs_attempt, pcrec_bs_reverse,
  * field, 0 = the built-in). A row read by ID is declared in src/core/
  * limits.c's reader table; reading an undeclared one is an internal error. */
 uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id);
+/* The same value as a signed count for a `long long` comparison, SATURATED at
+ * LLONG_MAX rather than cast: a raise-only override of 2^63 or more asks for
+ * "as large as the count can express", never a wrap to a negative budget
+ * (r197 F1; `build_limit`, src/opt/dfamemo.c, is the `int` twin). Every
+ * `long long` reader of a limit row reads this, never a cast of the above. */
+long long pcrec_limit_count(Ctx *cx, PcrecLimitId id);
+/* Does `o` set a raise-only `max_*` field (src/core/raise_only.def) below
+ * its built-in? If so, writes the malformed-option message to `msg` and
+ * answers true; the library refuses such a compile before any attempt
+ * (limits.md §3.3.2¶1, match_api.md §8.2¶2; r197 F1b). */
+bool pcrec_raise_only_check(const pcrec_options *o, char *msg, size_t n);
 /* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
  * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
  * before the exit (an after-call hook never runs). */
 void pcrec_build_trace_refused(const Ctx *cx);
+/* [CHECKERS] U3 step 3 the trace's attempt marker and the driver's
+ * `decline=product` line (src/opt/dfamemo.c; env-gated like the rest). */
+void pcrec_build_trace_attempt(int attempt);
+void pcrec_build_trace_decline(const char *site);
 /* Builds and minimizes `d` over `nfa` rooted at `root` as `site` declares,
  * through the memo. */
 void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,

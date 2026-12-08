@@ -319,6 +319,62 @@ assert dec("selfcheck", "f:a", "f:x", "f:n") == ((), (), ())
 assert dec("selfcheck-plain", "f:a", "f:x", "f:n") == ((), (), ())
 PY
 
+# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (--decline-normalize), both
+# directions on each stream kind of its table: a declined working side equal
+# to the reference once the stamp line set is removed is a decline; a declined
+# side that ALSO moved a non-stamp line, and a stamp-only move WITHOUT the
+# decline mark, are not. Texts shaped as the step-3 binary prints them
+# (rev111_surfaces.sh's set: three artifact lines, four under -fcomments, two
+# facts rows per encoding, the listing's role line). A plant that drops a
+# kind's rows (the facts rows: r194 F1) fails its kind's first assertion.
+python3 - "$here" <<'PY' && ok "decline normalizer: every stream kind, both directions" || bad "decline normalizer control"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+W1 = '"(\\?<=...) at pattern offset 0"'
+W2 = '"lookaround DFA: 16386 cells > budget 16384 at pattern offset 0"'
+def art(sel, why, cmt=False, body="int x;"):
+    L = []
+    if cmt: L.append("/* Engine: vm (forced by: %s) */" % why.strip('"'))
+    L += ['#define RX_ENGINE "vm"', '#define RX_ENGINE_SEL "%s"' % sel, "#define RX_ENGINE_WHY %s" % why,
+          body, "    .engine_why = %s," % why]
+    return ("\n".join(L) + "\n").encode()
+def facts(sel, why, other="1"):
+    L = ["#section stamps"]
+    for e in ("byte", "utf8"):
+        L += ['%s\tRX_ENGINE_SEL\t"%s"' % (e, sel), "%s\tRX_ENGINE_WHY\t%s" % (e, why), "%s\tRX_OTHER\t%s" % (e, other)]
+    return ("\n".join(L) + "\n").encode()
+def ir(why, prog="op\t1"):
+    return ("#section summary\nengine\tvm\tforced by: %s\n%s\n" % (why.strip('"'), prog)).encode()
+D = "declined-lookaround-dfa"
+for st in ("c-default", "c-vm"):
+    for cmt in (False, True):
+        assert es.decline_equal(st, art("collapsed-prefilter", W1, cmt), art(D, W2, cmt)), (st, cmt)
+        assert not es.decline_equal(st, art("collapsed-prefilter", W1, cmt), art(D, W2, cmt, "int y;"))
+        assert not es.decline_equal(st, art("selected", W1, cmt), art("collapsed-prefilter", W2, cmt))
+assert es.decline_equal("facts", facts("selected", W1), facts(D, W2))
+assert not es.decline_equal("facts", facts("selected", W1), facts(D, W2, other="2"))
+assert not es.decline_equal("facts", facts("selected", W1), facts("selected", W2))
+for st in ("emit-ir-vm", "emit-ir-auto", "emit-ir-auto[-fprefilter]"):
+    assert es.decline_equal(st, ir(W1), ir(W2)), st
+    assert not es.decline_equal(st, ir(W1), ir(W2, "op\t2")), st
+    assert not es.decline_equal(st, ir(W1), ir('"x at pattern offset 0"')), st
+assert not es.decline_equal("stderr", b"a", b"b")
+assert not es.decline_equal("composition", art("selected", W1), art(D, W2))
+# r197 F11: a WIDENED or INVENTED row must redden too, so each kind has a
+# negative whose only other difference is a NON-stamp line next to the set:
+# the engine stamp itself, a scan stamp, a facts row of the same family, and
+# the listing's role line when it is not the decline's `forced by:` form.
+for st in ("c-default", "c-vm"):
+    assert not es.decline_equal(st, art("selected", W1), art(D, W2).replace(b'RX_ENGINE "vm"', b'RX_ENGINE "dfa"'))
+    assert not es.decline_equal(st, art("selected", W1, body='#define RX_DFA_SCAN "forward"'),
+                                art(D, W2, body='#define RX_DFA_SCAN "reverse-pass"'))
+assert not es.decline_equal("facts", facts("selected", W1) + b'byte\tRX_ENGINE\t"vm"\n',
+                            facts(D, W2) + b'byte\tRX_ENGINE\t"dfa"\n')
+assert not es.decline_equal("facts", facts("selected", W1) + b'utf8\tRX_ENGINE_SELF\t"a"\n',
+                            facts(D, W2) + b'utf8\tRX_ENGINE_SELF\t"b"\n')
+for st in ("emit-ir-vm", "emit-ir-auto"):
+    assert not es.decline_equal(st, b"#section summary\nengine\tvm\tselected\nop\t1\n", ir(W2)), st
+PY
+
 echo "checks passed: $pass"
 echo "checks failed: $fail"
 [ "$fail" -eq 0 ]

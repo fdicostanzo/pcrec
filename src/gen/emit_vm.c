@@ -11812,13 +11812,11 @@ static void vm_emit_stamps(Vm *v, const VmPlan *pl, const VmEntry *en,
     pcrec_sb_stamp_str(c, v->up, "UNROLL_K_WHY",
                  cx->size_term_why ? cx->size_term_why : "default");
     pcrec_sb_stampf(c, v->up, "MAX_EMIT_CODE_BYTES", "%llu",
-              cx->opt->max_emit_code_bytes
-                  ? (unsigned long long)cx->opt->max_emit_code_bytes
-                  : (unsigned long long)PCREC_MAX_VM_EMIT_CODE_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)));
     pcrec_sb_stampf(c, v->up, "MAX_EMIT_BYTES", "%llu",
-              cx->opt->max_emit_bytes
-                  ? (unsigned long long)cx->opt->max_emit_bytes
-                  : (unsigned long long)PCREC_MAX_EMIT_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
     /* [DD-14.EMPTY] THE ROOT MINIMUM-WIDTH STAMP, emitted only when the
      * search entry's root check above was emitted -- one condition, read
      * twice, never two conditions that could disagree. It is a NUMBER

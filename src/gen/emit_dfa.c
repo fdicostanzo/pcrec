@@ -453,6 +453,7 @@ const char *pcrec_engine_sel_name(Ctx *cx)
     case ESEL_COLLAPSED_PREFILTER:       return "collapsed-prefilter";
     case ESEL_DECLINED_NULLABLE:         return "declined-nullable";
     case ESEL_SIZE_CAP_RETRY:            return "size-cap-retry";
+    case ESEL_DECLINED_LOOK_DFA:         return "declined-lookaround-dfa";
     default:                             return "selected";
     }
 }
@@ -18113,9 +18114,8 @@ static void emit_dfa_stamps(Ctx *cx, StrBuf *c, const char *upper)
      * what surfaced it was 1,185 corpus artifacts moving exactly 0 bytes in a
      * change that was supposed to move every artifact. */
     pcrec_sb_stampf(c, upper, "MAX_EMIT_BYTES", "%llu",
-              cx->opt->max_emit_bytes
-                  ? (unsigned long long)cx->opt->max_emit_bytes
-                  : (unsigned long long)PCREC_MAX_EMIT_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
     pcrec_sb_puts(c, "\n");
 }
 

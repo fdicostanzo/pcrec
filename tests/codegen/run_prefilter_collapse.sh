@@ -107,7 +107,7 @@ emit() {  # emit OUTFILE FLAGS... -- PATTERN
         if [ "$1" = "--" ]; then shift; p="$1"; break; fi
         args+=("$1"); shift
     done
-    pcrec_run "$PCREC" --features all -p rx -o - "${args[@]}" --pattern "$p" > "$out" 2>"$out.err"
+    pcrec_run "${EMIT_BIN:-$PCREC}" --features all -p rx -o - "${args[@]}" --pattern "$p" > "$out" 2>"$out.err"
 }
 
 # ---------------------------------------------------------------------------
@@ -510,7 +510,7 @@ else
         n_art=$((n_art+1))
         sel=$(stamp ENGINE_SEL "$art")
         case "$sel" in
-          selected|forced|overflowed-dfa|overflowed-prefilter|collapsed-prefilter|declined-nullable|declined-nullable-default|size-cap-retry) ;;
+          selected|forced|overflowed-dfa|overflowed-prefilter|collapsed-prefilter|declined-nullable|declined-nullable-default|size-cap-retry|declined-lookaround-dfa) ;;
           *) n_sel_bad=$((n_sel_bad+1)); [ -z "$sel_ex" ] && sel_ex="$p (SEL '$sel')" ;;
         esac
         [ "$sel" = forced ] && { n_sel_forced=$((n_sel_forced+1)); [ -z "$sel_ex" ] && sel_ex="$p (forced at the default)"; }
@@ -659,7 +659,7 @@ else
     #    stamps that would contradict it
     # ----------------------------------------------------------------------
     if [ "$n_sel_bad" -eq 0 ]; then
-        ok "[sel] all $n_art artifact(s) carry RX_ENGINE_SEL with one of the seven documented values — the set is closed and the stamp is unconditional (D81)"
+        ok "[sel] all $n_art artifact(s) carry RX_ENGINE_SEL with one of the nine documented values — the set is closed and the stamp is unconditional (D81)"
     else
         bad "[sel] $n_sel_bad artifact(s) carry no RX_ENGINE_SEL or an undocumented value (first: '$sel_ex') — a closed value set a consumer buckets on cannot grow a value silently"
     fi
@@ -940,7 +940,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# §7b THE SEVEN ROUTES ARE EACH REACHABLE — the K35 half of a closed value set
+# §7b THE NINE ROUTES ARE EACH REACHABLE — the K35 half of a closed value set
 # ---------------------------------------------------------------------------
 # §7 asserts nothing OUTSIDE the set appears. It cannot see a value that has
 # quietly become unreachable, which reads as "cleaner!" and is how a bucket a
@@ -1009,6 +1009,13 @@ sel_witness overflowed-prefilter -fno-prefilter-collapse -- '(1{0,30}?[^]abc][^a
 # and fits at 672,758 B (a FIT mover); the masked deny restores the reverse
 # pass and the route.
 sel_witness size-cap-retry   -fno-scan-edge -fno-start-landing -- '(a|b){1,30000}'
+# [CHECKERS] U3 step 3 the ninth route, `declined-lookaround-dfa`: reached only
+# where the DFA hosts a lookaround (tuning.md §2.32 row 2), which needs the
+# test-only `product` lever until the flip, so it runs on the harness build.
+# A main-body count over the cells budget whose own retry COLLAPSES (a double
+# exit): the declined stamp outranks today's `collapsed-prefilter`.
+EMIT_BIN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}" \
+    sel_witness declined-lookaround-dfa --harness=product -- '(?<=ab)c{20000}'
 
 printf '\nprefilter-collapse: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

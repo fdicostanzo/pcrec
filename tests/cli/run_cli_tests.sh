@@ -2870,10 +2870,12 @@ assert_eq "outkeep: -o through a symlink writes the target in place and keeps th
 # build's overflow leaves through pcrec_ctx_fail, so the instrument prints its
 # `refused` line at the refusal record; `=0` is off, like unset; a build that
 # succeeds prints one `built` line per machine (search, reverse, match-here).
-bt_refuse() { PCREC_DFA_BUILD_TRACE="$1" "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep -c '^DFABUILD'; }
+bt_refuse() { PCREC_DFA_BUILD_TRACE="$1" "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep -c '^DFABUILD	site='; }
 assert_eq "build trace: a mandatory overflow prints one refused line (x.{15}y, --engine=dfa)" "1" "$(bt_refuse 1)"
+# (U3 step 3 appends the attempt's running cells count `acells=N` to it, and
+# opens each attempt with an `attempt=N` line, which this count skips.)
 assert_eq "build trace: the refused line names the site" "DFABUILD	site=search	refused" \
-    "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep '^DFABUILD')"
+    "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep '^DFABUILD	site=' | cut -f1-3)"
 assert_eq "build trace: PCREC_DFA_BUILD_TRACE=0 disables it" "0" "$(bt_refuse 0)"
 assert_eq "build trace: a succeeding compile prints three built lines (ab+c)" "3" \
     "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'ab+c' 2>&1 >/dev/null | grep -c '^DFABUILD.*built$')"

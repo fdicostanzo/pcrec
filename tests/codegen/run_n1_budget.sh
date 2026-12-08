@@ -168,5 +168,65 @@ else
     bad "32 nested loops REFUSED under the lowered reference: $(head -3 "$WORK/nest.err")"
 fi
 
+# --- 8. A RAISE OF 2^63 OR MORE SATURATES, never wraps (r197 F1) -------------
+# The `long long` readers of a limit row read `pcrec_limit_count`, saturated at
+# LLONG_MAX (limits.md §3.3.2¶1). Before r197 a cast wrapped 2^63 to a negative
+# budget: the RAISE made the lowered reference fall back on the witness (and
+# `--max-subset-elems` refused it under --engine=dfa). One arm per pre-existing
+# reader (the auto budget, the K7 cap, the NFA ceiling), and the CLI's ERANGE.
+for arm in "--max-auto-dfa-elems=9223372036854775808" \
+           "--max-auto-dfa-elems=18446744073709551615" \
+           "--max-subset-elems=9223372036854775808 --engine=dfa" \
+           "--max-nfa-states=9223372036854775808 --engine=dfa"; do
+    # shellcheck disable=SC2086
+    if pcrec_run "$REF" -p rx $arm -o "$WORK/sat.c" --pattern "$WITNESS" 2>"$WORK/sat.err"; then
+        got="$(stamp ENGINE "$WORK/sat.c" | tr -d '"')"
+        [ "$got" = "dfa" ] && ok "saturation: $arm keeps '$WITNESS' on the DFA (no wrap to a negative budget)" \
+                           || bad "saturation: $arm moved '$WITNESS' to \"$got\" (a wrapped budget)"
+    else
+        bad "saturation: $arm REFUSED '$WITNESS': $(head -2 "$WORK/sat.err")"
+    fi
+done
+if pcrec_run "$PCREC" -p rx --max-auto-dfa-elems=18446744073709551616 -o "$WORK/erange.c" --pattern "$WITNESS" 2>"$WORK/erange.err"; then
+    bad "ERANGE: --max-auto-dfa-elems=2^64 was ACCEPTED (strtoull's ULLONG_MAX taken as the value)"
+else
+    grep -q 'below 2^64' "$WORK/erange.err" \
+        && ok "ERANGE: --max-auto-dfa-elems=2^64 refused as a malformed option" \
+        || bad "ERANGE: refused for the wrong reason: $(cat "$WORK/erange.err")"
+fi
+
+# --- 9. THE LIBRARY ENFORCES RAISE-ONLY (RAISE-ONLY-FAMILY, r197 F1b) --------
+# limits.md §3.3.2¶1 / match_api.md §8.2¶2: a `max_*` member below its
+# built-in is refused by pcrec_compile itself (-1, the message naming the
+# member), not only by the CLI. Per member: built-in - 1 refused; the
+# built-in, 0 and 2^64 - 1 compile. The built-ins come from --list-limits
+# (never a pcrec header); the member map is raise_only_lib.c's OWN table.
+LIBA="${LIBPCREC:-${PCREC%/*}/libpcrec.a}"
+if "$CC" -std=gnu11 -O0 -I"$ROOT_DIR/lib" -o "$WORK/rolib" "$SCRIPT_DIR/raise_only_lib.c" "$LIBA" -lm 2>"$WORK/rolib.gcc"; then
+    LIMS="$(pcrec_run "$PCREC" --list-limits)"
+    args=(); nrows=0
+    for pair in max_emit_code_bytes:PCREC_MAX_VM_EMIT_CODE_BYTES max_emit_bytes:PCREC_MAX_EMIT_BYTES \
+                max_nfa_states:PCREC_MAX_NFA_STATES max_dfa_states_goto:PCREC_MAX_DFA_STATES_GOTO \
+                max_subset_elems:PCREC_MAX_SUBSET_ELEMS max_auto_dfa_elems:PCREC_MAX_AUTO_DFA_ELEMS \
+                max_lookaround_dfa_cells:PCREC_MAX_LOOKAROUND_DFA_CELLS; do
+        f="${pair%%:*}"; row="${pair#*:}"
+        v="$(awk -F'\t' -v r="$row" '$1 == r { print $2 }' <<< "$LIMS")"
+        case "$v" in ''|*[!0-9]*) bad "library raise-only: no numeric --list-limits row $row"; continue ;; esac
+        args+=("$f" "$((v - 1))" "$f" "$v" "$f" 0 "$f" 18446744073709551615)
+        nrows=$((nrows + 1))
+    done
+    "$TIMEOUT_BIN" 120 "$WORK/rolib" "${args[@]}" > "$WORK/rolib.out" 2>"$WORK/rolib.err"
+    # the four values per member, judged: lowered (first) refused, the rest compile
+    lowered_ok="$(awk 'NR % 4 == 1 && $3 == "rc=-1" && index($0, "msg=pcrec_options." $1 " is RAISE-ONLY")' "$WORK/rolib.out" | wc -l)"
+    rest_ok="$(awk 'NR % 4 != 1 && $3 == "rc=0"' "$WORK/rolib.out" | wc -l)"
+    if [ "$nrows" -eq 7 ] && [ "$lowered_ok" -eq 7 ] && [ "$rest_ok" -eq 21 ]; then
+        ok "library raise-only: all 7 max_* members refuse built-in - 1 in pcrec_compile (message names the member) and compile at the built-in, 0 and 2^64 - 1"
+    else
+        bad "library raise-only: members $nrows/7, lowered refused $lowered_ok/7, others compiled $rest_ok/21: $(cat "$WORK/rolib.out")"
+    fi
+else
+    bad "raise_only_lib.c does not build against $LIBA: $(head -3 "$WORK/rolib.gcc")"
+fi
+
 echo "checks passed: $pass  checks failed: $fail"
 [ "$fail" -eq 0 ]

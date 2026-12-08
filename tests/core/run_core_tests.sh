@@ -572,7 +572,7 @@ islx=0
 ild="$WORKDIR/islx"; mkdir -p "$ild"
 if ! "$HARN" --harness=product --features all -e utf8 --ucp \
         -p rx -o "$ild/a.c" --pattern '(?<=ab)\bc' 2>"$ild/a.err" &&
-   grep -q 'a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
+   grep -q 'a lookaround beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
     islx=$((islx + 1))
 else
     bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under the lever is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"

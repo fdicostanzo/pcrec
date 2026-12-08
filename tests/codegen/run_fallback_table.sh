@@ -35,7 +35,7 @@
 #       `admit`/`attrib`/`gate` record of one witness per row the corpus
 #       reaches. Landed at B1 (decfbB1), hand-written from what B1's base
 #       was observed to print.
-#   (b) THE OBSERVED-STAMP LEG — each of the 8 `RX_ENGINE_SEL` and 7
+#   (b) THE OBSERVED-STAMP LEG — each of the 9 `RX_ENGINE_SEL` and 7
 #       `RX_UNROLL_K_WHY` values is stamped by at least one witness (the K35
 #       floor, per value), and the OBSERVED set EQUALS the spec's set (both
 #       directions: a value stamped that the spec does not list, and a value
@@ -197,6 +197,37 @@ trace_sane() {
     fi
     if [ "$2" -ge 128 ]; then bad "$1: died with rc $2"; return 1; fi
 }
+
+# --- the LEVER's trace build (r197 F9) -------------------------------------
+# The one runner of the trace invariant `fit-decline-product` ("once
+# decline-product fired, no later attempt is product-bearing", compile.c):
+# the trace build WITH -DPCREC_HARNESS, so `--harness=product` reaches the
+# row. One witness, both arms that decline: `(?<=a{65535})x` (site A).
+# REACH: the decline's own trace line (PCREC_DFA_BUILD_TRACE) must be there.
+# What keeps the AUTO retry off the product is TWO mechanisms: the deny bit
+# the row ORs in (`flags_or`), and the retry's `look-declined` analyses row
+# (src/opt/select_engine.c), which excludes the DFA once a decline WHY is
+# carried, so the product node's latched DFA choice is false. So S4429's
+# plant (flags_or zeroed) is caught on the `--engine=dfa` arm only, where
+# the engine is forced and the product is built again.
+if [ -n "$lsrcs" ]; then
+    build_ref trharn -DPCREC_CAND_TRACE -DPCREC_HARNESS
+    if [ -e "$WORK/ref_trharn.fail" ] || [ ! -x "$WORK/pcrec_trharn" ]; then
+        bad "the trharn (trace + harness) compiler failed to build: $(head -1 "$WORK/ref_trharn.err")"
+    else
+        for arm in auto dfa; do
+            eng=(); [ "$arm" = dfa ] && eng=(--engine=dfa)
+            PCREC_DFA_BUILD_TRACE=1 pcrec_run "$WORK/pcrec_trharn" --harness=product -p rx --features all \
+                "${eng[@]}" -o "$WORK/trharn_$arm.c" --pattern '(?<=a{65535})x' >/dev/null 2>"$WORK/trharn_$arm.trace"
+            rc=$?
+            if ! grep -q $'^DFABUILD\tdecline=product\tsite=lb$' "$WORK/trharn_$arm.trace"; then
+                bad "lever trace [$arm]: the decline line is absent: the witness no longer reaches decline-product"
+            elif trace_sane "lever trace [$arm] '(?<=a{65535})x'" "$rc" "$WORK/trharn_$arm.trace"; then
+                ok "lever trace [$arm]: decline-product fired (site lb) and no later attempt was product-bearing (fit-decline-product held, rc $rc)"
+            fi
+        done
+    fi
+fi
 
 # fseq ID TRACE-KEY RC EXPECTED PATTERN [args...]
 # EXPECTED is the hand-written `row@labels > row@labels ...` sequence of the
@@ -584,7 +615,12 @@ wit() {
 # NEST8: run_size_term.sh's nested-repeat family, the size term's own witness.
 NEST8='((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,8}(){2,3}){1,2}){2,3}'
 
-# ENGINE_SEL, eight values (docs: the same decision as a TOKEN)
+# ENGINE_SEL, nine values (docs: the same decision as a TOKEN). The ninth,
+# `declined-lookaround-dfa` ([CHECKERS] U3 step 3), is reached only where the
+# DFA hosts a lookaround (tuning.md §2.32 row 2), which needs the test-only
+# `product` lever until the flip: its witness is LEVER-KEYED (the harness
+# build), the site-A lower bound of one body (65,536 > 16,384 cells).
+REF_harness="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
 wit sel-selected      default 'selected'                  default '(a)b'
 wit sel-forced        default 'forced'                    default '(a)b' --engine=vm
 wit sel-declnulldef   default 'declined-nullable-default' default '(a)*'
@@ -593,6 +629,7 @@ wit sel-collapsedpf   default 'collapsed-prefilter'       default '(1{0,30}?[^]a
 wit sel-declnull      default 'declined-nullable'         default '(?:ab){0,16000}'
 wit sel-sizecap       default 'size-cap-retry'            default '(\p{Xwd}|\p{Nd}x|\p{Sc}y)' -e utf8 -fno-start-landing
 wit sel-ovfpf         lowdfa  'overflowed-prefilter'      default "$OVFPF"
+wit sel-decllook      harness 'declined-lookaround-dfa'   default '(?<=a{65535})x' --harness=product
 # UNROLL_K_WHY, seven values (docs: `<PREFIX>_UNROLL_K_WHY`)
 wit why-default       default '-' 'default'               'a(b|c)+d'
 wit why-option        default '-' 'option'                'a(b|c)+d' --unroll=4
@@ -609,8 +646,8 @@ spec_why="$(extract_md_table_values "$MATCHAPI" "<!-- value-set: RX_UNROLL_K_WHY
 # K35 fail-closed: an extraction that found nothing (or the wrong number)
 # must not read as "equal to the empty observation".
 nsel=$(printf '%s\n' "$spec_sel" | grep -c .); nwhy=$(printf '%s\n' "$spec_why" | grep -c .)
-[ "$nsel" -eq 8 ] && ok "K35: match_api.md's ENGINE_SEL set extracted, $nsel values (expected 8)" \
-                  || bad "K35: match_api.md's ENGINE_SEL set has $nsel values, expected 8 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
+[ "$nsel" -eq 9 ] && ok "K35: match_api.md's ENGINE_SEL set extracted, $nsel values (expected 9)" \
+                  || bad "K35: match_api.md's ENGINE_SEL set has $nsel values, expected 9 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
 [ "$nwhy" -eq 7 ] && ok "K35: match_api.md's UNROLL_K_WHY set extracted, $nwhy values (expected 7)" \
                   || bad "K35: match_api.md's UNROLL_K_WHY set has $nwhy values, expected 7 (anchor stopped matching, or the spec grew a value: re-derive the witness list)"
 

@@ -228,11 +228,13 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # facts.h includes it (the walk's restored-arm rows).
 # src/core/harness_levers.def joined at [CHECKERS] U2e-2 R3 (lane u2e2b1) WITH
 # the file: core/internal.h includes it (the lever ids).
+# src/core/raise_only.def joined at RAISE-ONLY-FAMILY (lane u3s3fix, r197 F1b)
+# WITH the file: limits.c, compile.c and cli/main.c expand its rows.
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
               src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
               src/core/kindrow.def src/parse/codelang.def \
-              src/core/harness_levers.def
+              src/core/harness_levers.def src/core/raise_only.def
 GEN_TABLES := src/parse/ucd_tables.inc src/core/fold_tables.inc \
               src/enc/utf8_fold_pairs.inc
 
@@ -1268,7 +1270,7 @@ test-lookaround: all
 	bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
 	bash tests/lookaround/run_product_emit.sh
-	bash tests/lookaround/run_product_record.sh
+	python3 -I tests/lookaround/run_decline_pins.py
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
 	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec

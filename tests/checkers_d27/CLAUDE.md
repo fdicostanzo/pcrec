@@ -25,3 +25,5 @@ emitted-size and state caps (P9), the earliest-node naming (P10), `never_matches
 Written by a blinded author (lanes u2fd27, u2fd27b) working in a cell with no `src/`/`tests/`, from the design extract
 alone. Expectations change ONLY via a re-cut extract (lane u2fcut) and a blinded re-derivation. NEVER edit a case to
 match the compiler: a failing cell is a finding about the compiler (or the extract), not about the test.
+One ruled exception: D206 addendum 3 (manager, 2026-12-08) re-pinned the `dfa`-above-16,384-cells cells of P9/W3.6/W3.7/P11-ok
+to the decline (`lev="declined"`, gen.py's P9 band `declined`), each with its measured cells in a comment.
