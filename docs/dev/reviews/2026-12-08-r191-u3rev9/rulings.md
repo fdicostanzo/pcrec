@@ -184,7 +184,7 @@ the design must argue it, not trim the quote.) The same D-row's item 5, which th
 direct ruling for `deny-tier`: "EVERY MECHANISM IS AN AXIS: a `-fno-` deny flag on landing, hence the answer-identity
 sweep denied/forced (`make test-axes`), its own sabotage row with a reach witness, and an independent revert". Held:
 r175 GENERAL-4 item 6 is quoted verbatim (git show aec6158e2:docs/dev/reviews/2026-12-05-r175-u2e2b6.md:145-146);
-plan [CHECKERS] NOTE carries "a public deny + its spec section" (R/req/plan.md:102); r175 ruling 3 carries GENERAL-4
+plan [CHECKERS] NOTE carries "a public deny + its spec section" (R/req/plan.md (line 102 at the round freeze)); r175 ruling 3 carries GENERAL-4
 into the U3 row; architecture.md:40 "a slowdown the user can turn off" is verbatim.
 SHOULD SAY: quote D119 item 4 whole and state how the flip squares with "not the default" for the admitted growers
 (e.g. "material" defined, or the growers' size named as an accepted exception the owner rules in `size-policy`); cite
@@ -204,7 +204,7 @@ SHOULD SAY: the two rows re-measured with the bench's encoding (or the encoding 
 :5600): "a scaffolding change IS an abi bump and a re-pin, IN THE SAME CHANGE". r190 F19's proposal (ruled) allows
 the split, but rev 9 should state that 4a and 4b land in ONE merge (4a never alone on main or pushed), which is what
 keeps D76 true. (b) r190 F13 (a) noted "Island wording moved ahead of the size policy (harmless, but undeclared)"
-against the owner's ruled order (plan.md:100 "-> rev-end timing -> size policy incl. compile cost + deny flag ->
+against the owner's ruled order (plan.md (line 100 at the round freeze) "-> rev-end timing -> size policy incl. compile cost + deny flag ->
 island wording"); rev 9 keeps step 2 (island) ahead of step 3 (size policy) and still never declares it (grep of the
 section for "order": only 0(d)'s quote). (c) Step 3's site-A declined pins (1272) are the x65 pair and
 `(?<=(?:ab{99}){400})x`; the bound's other three measured declines (`(?<=a{31999})x`, `(?<=a{32000})x`,
@@ -243,7 +243,7 @@ COVERAGE TABLE (r190 F1-F26 + coordinator note + manager rulings 1-4 -> rev 9 li
 | F24 stream-5 declared rows | 1251, 1275, 1278, 1285 | ANSWERED (limits_check.sh:184 `-eq 82` holds) |
 | F25 fired by shape, R1 in step 1 | 1265 | ANSWERED (4 movers + charge 2,368-4,463 re-read from rev9 TSV) |
 | F26 (a) projection-clause, (b) FOLD-FAMILY (1) not fired | 1324, 1267 | ANSWERED |
-| coordinator [DFA-MIN-FAST] | 1259 | ANSWERED (plan.md:48-49 quote verbatim) |
+| coordinator [DFA-MIN-FAST] | 1259 | ANSWERED (plan.md (line 48 at the round freeze)-49 quote verbatim) |
 | ruling 1 (FIX-NOW as proposed, rev 9 by u3rev9, re-check) | 1148 | ANSWERED, with the as-proposed departures F3/F4 above |
 | ruling 2 (LB: decline-no-build list, compile saved, movers lost, proof obligation; then running budget) | 1183-1186, 1194, 1240-1241 | PARTLY: all four demands are answered (list 1185, saved x1.00 vs x3.9-x65 / N x3.9-x7.7 re-read from the TSV, lost 0 with max mover LB 301 = (?<!x{300})c+, proof 1184), but "each counted repetition" narrowed to lookaround bodies undeclared (RULINGS-10). The proof's soundness is the bound lens's. |
 | ruling 3 (size-policy, deny-tier quoting item 6, spelling, island; projection-clause manager's) | 1314-1326 | ANSWERED (facts: RULINGS-2/3/4/11) |
@@ -256,11 +256,11 @@ default and -fno-ctx-node, (?<=ab)c{20000} perf+trace, r161 rep 10 trace x2). La
 search states), r161 rep 10 (130 checker builds); x65 rows not re-run (TSV read).
 
 - Quoted rulings, verbatim: r175 GENERAL-4 item 6 (r175 review :145-146); r175 ruling 3; plan [CHECKERS] NOTE "a
-  public deny + its spec section" (plan.md:102); ruled order "-> rev-end timing -> size policy incl. compile cost +
-  deny flag -> island wording" (plan.md:100); PROJECTION-NONMONOTONE's "in any case before a default flip"
+  public deny + its spec section" (plan.md (line 102 at the round freeze)); ruled order "-> rev-end timing -> size policy incl. compile cost +
+  deny flag -> island wording" (plan.md (line 100 at the round freeze)); PROJECTION-NONMONOTONE's "in any case before a default flip"
   (checkers.md:791/1078, r167 D1, reworded r168 B10); [LOOK-MERGE] "the size of really complicated dfa that is the
-  result of many intersections and lookaround merges" (plan.md:1191); [DFA-MIN-FAST] "B1+B2 LANDED 8abd4fb73 ...
-  U3 is unblocked on this side" (plan.md:48-49); architecture.md:40 "a slowdown the user can turn off"; flag audit
+  result of many intersections and lookaround merges" (plan.md (line 1191 at the round freeze)); [DFA-MIN-FAST] "B1+B2 LANDED 8abd4fb73 ...
+  U3 is unblocked on this side" (plan.md (line 48 at the round freeze)-49); architecture.md:40 "a slowdown the user can turn off"; flag audit
   row 35 "-fno-ctx-node ... DEMOTE ... never faster denied" (flag_audit_2026-11-12.md:76; the "row 1 audited never
   faster denied" fact holds), DEMOTE-confident list includes 35, plan "GO given" 2026-11-12, "(~21 bits)".
 - Owner-question facts RUN: island texts both verbatim, offsets 0 (lever) and 7 (default); template string
