@@ -91,16 +91,22 @@ repeats of ONE lookbehind node, which R1 now builds once.
 
 This row was S3912's only witness. In one bounded try, two K-distinct
 forms charged near their cells. The third, K OPTIONAL distinct lookbehinds
-`xy(?:(?<=xy|q0))?...z`, keeps work far above cells:
+`xy(?:(?<=xy|q0))?...z`, keeps work far above cells.
+
+The first re-witness used K = 100 (bf16468ba). The second make test then
+showed that K above 64 is not all-checker: `point_looks`' SAVE_MAX = 64,
+r161 CHECKS-7. The curve was re-measured ALL-CHECKER:
 
 | K | work | cells (S3912's plant) |
 |---|---|---|
-| 50 | 14,953 | 6,008 |
-| 100 | 40,290 | 9,538 |
-| 200 | 85,702 | 10,086 |
+| 16 | 2,152 | 1,214 |
+| 32 | 6,900 | 3,202 |
+| 48 | 13,918 | 5,668 |
+| 64 | 23,274 | 8,680 |
 
-It became the re-witness at K = 100 (40,290, window [37,400, 43,200]).
-**mech S3912 at bf16468ba: `core:1fail/25pass DETECTED`.** Per R-5, R1's
+Work grows about ×3.2–3.4 per doubling. The witness is K = 64
+(d79136ec4): 23,274, window [21,650, 24,900], and S3912's plant reds it
+at 8,680. Per R-5, R1's
 own EFFECT pin `xy(?:(?<=xy)){1000}z` at 2,073 is a third count row,
 witnessed by S4414 (now `prodemit core`; mech verdict under Runs).
 
@@ -128,6 +134,8 @@ the runner's tie reds an empty column.
 | 666b2ec83 | make-test fixes: the plant selftest's copy set + pin 81 -> 89; mech shards hold S4414 |
 | bf16468ba | R-3: product_check row 1 re-pinned; the walk-work row re-witnessed (K = 100 distinct optional lookbehinds) |
 | b85df78bc | R-5: R1's effect count row (2,073); S4414 gains `core`; product_check PASS pin 843 -> 844 |
+| 7efd54e38 | report update |
+| d79136ec4 | the walk-work witness at K = 64 (K = 100 tripped SAVE_MAX = 64, not all-checker) |
 | (this) | report update |
 
 **S-ids used:** S4414, then S4415-S4422 (generated plants, runner-embedded
@@ -292,8 +300,13 @@ Scratch is under `$PCREC_TMPDIR/scratch/u3s1/`. Logs per commit are in
   All three are fixed: 666b2ec83, bf16468ba and b85df78bc.
   `m6read_check_sab_anchors.py --selftest`: 74 cases, 0 failed.
   `make cloud-reweight KIND=mech` was regenerated.
-- **mech S3912** (bf16468ba): DETECTED, `core:1fail/25pass`, reach pop
-  `xy.q99\)\)\?"` = 1.
+- **mech S3912:**
+  - at bf16468ba (K = 100): DETECTED, `core:1fail/25pass`.
+  - at d79136ec4 (K = 64): DETECTED, `pop:...xy.q63\)\)\?"/=1, core:1fail/25pass`.
+- **Second final make test** (`main-u3s1-test2` at 7efd54e38, 2279 s):
+  RED, test-core only. The cause was K = 100 >
+  SAVE_MAX. It is fixed in d79136ec4; `make test-core` is then green
+  (product_check 844 PASS / 82 NOTE, collide 822 PASS).
 - **mech S4414** (b85df78bc): DETECTED, `reach:ok(1/1),
   prodemit:11fail/22pass, core:1fail/25pass`. Reproduced by hand on a
   planted lib (`product_check counts`):
@@ -324,8 +337,8 @@ These stay unbuilt, as the design and the brief say:
 - **Last ruling applied:** R-5 (S3912 stays DETECTED on the K-distinct
   witness; the R1 effect row; S4414 gains `core`). The rulings file held
   R-1 to R-5 at the last read.
-- **Final make test:** boxqueue job `main-u3s1-test2` (prio 200, owner
-  main; `scripts/boxqueue state main-u3s1-test2`). VERDICT: PENDING.
+- **Final make test:** boxqueue job `main-u3s1-test3` (prio 200, owner
+  main; `scripts/boxqueue state main-u3s1-test3`). VERDICT: PENDING.
 - **mech S4414:** DETECTED (quoted under Runs). **mech S3912:** DETECTED.
 - **Owed to the manager / later steps:**
   - (a) The `primed-forward` site-floor pin in run_lookaround_diff.sh §4
