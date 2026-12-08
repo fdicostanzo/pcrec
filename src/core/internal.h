@@ -8975,11 +8975,13 @@ int  pcrec_dfa_seed_rows(const Dfa *d);
  * home each (src/ir/dfa.c), read by the emitter and known.c.
  * `needs_seed`: the one-byte family `s1u[]` varies over context atoms;
  * `needs_gseed`: the `\G` family `s1g[]` differs from `s1u[]`;
- * `start_beyond_seed`: a boundary `s0` other than the interior one, or primed;
+ * `boundary_start`: a boundary `s0` other than the interior one;
+ * `start_beyond_seed`: boundary_start, or primed;
  * `start_from_context`: needs_seed || start_beyond_seed;
  * `interior_seeded`: needs_seed || primed (an interior start's context). */
 bool pcrec_dfa_needs_seed(const Dfa *d);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
+bool pcrec_dfa_boundary_start(const Dfa *d);
 bool pcrec_dfa_start_beyond_seed(const Dfa *d);
 bool pcrec_dfa_start_from_context(const Dfa *d);
 bool pcrec_dfa_interior_seeded(const Dfa *d);

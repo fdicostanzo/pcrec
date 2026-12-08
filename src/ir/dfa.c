@@ -4058,7 +4058,18 @@ bool pcrec_dfa_needs_gseed(const Dfa *d)
  * nothing past it (lane pinproof). */
 bool pcrec_dfa_start_beyond_seed(const Dfa *d)
 {
-    return d->s0 != d->s1u[UPC_PLAIN] || pcrec_dfa_seed_rows(d) > 1;
+    return pcrec_dfa_boundary_start(d) || pcrec_dfa_seed_rows(d) > 1;
+}
+
+/* Is the boundary start `s0` a state the interior one-byte start `s1u[PLAIN]`
+ * is not (a start-of-subject node)? The first term of
+ * `pcrec_dfa_start_beyond_seed`, asked ALONE by a reader whose primed case
+ * is its decline row's to refuse (`cc_entry`, the `cover-entry` row: a
+ * reader that asked the primed term too would make the row's decline
+ * non-load-bearing, its deletion plants S4301/S4421 green; lane u3s1). */
+bool pcrec_dfa_boundary_start(const Dfa *d)
+{
+    return d->s0 != d->s1u[UPC_PLAIN];
 }
 
 /* Does this machine's start depend on the left context at all: mechanism 4's

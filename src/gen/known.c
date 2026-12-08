@@ -299,9 +299,9 @@ static bool cc_entry(CoverSt *st)
     e->x = d->s0;
     const bool seeded = pcrec_dfa_needs_seed(d);
     if (!seeded) {
-        /* one start row (declined above when primed): beyond the seed is
-         * exactly a boundary `s0` other than the interior one */
-        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || pcrec_dfa_start_beyond_seed(d)) return false;
+        /* one start row (the primed case is the `cover-entry` row's, above:
+         * asked here too, the row would be non-load-bearing) */
+        if (!kn_live(&st->w, (KnVs){ d->s0, 0 }) || pcrec_dfa_boundary_start(d)) return false;
         e->r0 = d->s0;
         memset(e->ctx_before, 0xff, 32);
         e->absent_before = MK_ABS_SATISFIES;
