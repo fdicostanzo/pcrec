@@ -2208,8 +2208,8 @@ TRACE_EXTRA_PINS = {
 COMPOSITION_EXTRA_PINS = {
     ("-e", "utf8"): {"composition_producing_floor": 37,
                      "composition_artifacts_floor": 86},
-    ("--engine=vm",): {"composition_producing_floor": 38,
-                       "composition_artifacts_floor": 88},  # job 695 re-pin (was 37 / 86)
+    ("--engine=vm",): {"composition_producing_floor": 39,
+                       "composition_artifacts_floor": 90},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
     # [COMPPIN] the two non-start-family DIFFER_PINS arms ([SWEEPARM]). Neither
     # changes WHICH composition files compile, only the text: both read the
     # plain arm's population, producing 37 / artifacts 106, measured at
@@ -2217,10 +2217,18 @@ COMPOSITION_EXTRA_PINS = {
     # binary, 386 composition files). Floors AT the measured value (the
     # counts are deterministic), the --engine=vm entry's stance. Re-pinned
     # 37 / 106 -> 38 / 88 from job 695-kit-simdset-comppin (header above).
-    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 38,
-                        "composition_artifacts_floor": 88},
-    ("-fcomments",): {"composition_producing_floor": 38,
-                      "composition_artifacts_floor": 88},
+    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 39,
+                        "composition_artifacts_floor": 90},
+    ("-fcomments",): {"composition_producing_floor": 39,
+                      "composition_artifacts_floor": 90},
+    # [U3-CHECKDEBT] 5 (lane u3debt, 2026-12-08): the three arms above read
+    # 39 / 90 since 45c64738a (k179fix) added tests/size/size_decline_nfa.rxt,
+    # a ONE-`pattern`-block file that builds itself (+1 producing, +2
+    # artifacts; bisected, e0eeb474d 478 files 38 / 88 -> 6f0995a83 479 files
+    # 39 / 90, one binary per side). The pins stayed at 38 / 88, BELOW the
+    # measured value, so scripts/tests/emit_sweep.py.test's "+1 goes red"
+    # plants read 38 < 39 -> no violation: the six failures. Re-pinned AT the
+    # measured value, the stance of every entry here.
 }
 
 
