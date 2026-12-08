@@ -1395,6 +1395,8 @@ Under the recommended PUBLIC tier the rule decides only WHICH cells the spec nam
 
 ### The owner's questions (each with a slug; also in the lane report)
 
+**RULED by the owner, 2026-12-08 ~10:30 (D206):** `size-policy`: (i) with (A). `island-wording`: (b). `deny-tier`: (a) PUBLIC; and "also put in size dial": the cells budget's raise lever is PUBLIC NOW (supersedes `cells-lever`'s deferral to [IFACE-PUSH]: the dial lands at step 3 as a public numeric option beside the row, its spec in the deny's tuning section or its own). `deny-spelling`: the deny is spelled **`-fno-long-lookaround-dfa`** (scope as option (a): row 2 only; the spec says "long" means more than one character, or one non-ASCII character under `-e utf8`, the row's own applies cell). The owner notes option bits are not scarce; the count stays stated at landing (58-63 free today).
+
 Put only after rev 10's light re-check (r191 ruling 3). Rev 10.1: `deny-tier`, `deny-spelling` and `island-wording` are fit to put as written, and `size-policy` after this revision's F2/F4/F17 phrase edits (r192 ruling 3). Rev 11 re-checked `size-policy`'s FACTS against r193 F3/F4 (fact (5): the stamp's precedence, the WHY's text and line count) and F1 (the arms); its options and recommendation stand unchanged (r193 ruling 3). Every fact below was RUN or read at this tree on 2026-12-08 and is quoted; runs are R10-n or the "R10 spot" lines of `u3plan_evidence/rev10_spot.txt`.
 
 **`size-policy`: how the default lookaround DFA is bounded.**
