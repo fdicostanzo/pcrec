@@ -20,7 +20,9 @@ SAB_FILE="src/parse/ctxnode.c"
 SAB_SUITES="ctxnode"
 SAB_DESC='with -fno-ctx-node, the denied ctx-node row is not transparent: it admits every lookaround with an erased (any-byte) context set, an unsound lowering'
 SAB_DOC_FIGURE="ctxnode arm §2 (-fno-ctx-node): tests/ucp/ctxnode.rxt's T3 cells disagree with libpcre2 (e.g. \`(?<=a|b)x\` on \"cx\" matches) and §3's route manifest (the denied column reads dfa where vm is required); the default path never reaches the denied row. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S342."
-SAB_REACH='"$PCREC" --features all -fno-ctx-node -p rx -o "$REACH_TMP/o0.c" --pattern "(?<=a|b)x" >/dev/null 2>&1 && grep -c "define RX_ENGINE \"vm\"" "$REACH_TMP/o0.c"'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -fno-ctx-node -p rx -o "$REACH_TMP/o0.c" --pattern "(?<=a|b)x" >/dev/null 2>&1 && grep -c "define RX_ENGINE \"vm\"" "$REACH_TMP/o0.c"'
 SAB_REACH_EXPECT="1"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

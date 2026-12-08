@@ -75,7 +75,10 @@ while IFS=$'\t' read -r id enc flags want_def want_den pat; do
     rows=$((rows + 1))
     [ "$flags" = "-" ] && flags=""
     got_def="$(engine_of "$enc" "$flags" "$pat")"
-    got_den="$(engine_of "$enc" "$flags -fno-ctx-node" "$pat")"
+    # [CHECKERS] U3 step 2 (checkers.md 6.3): the denied row falls to the
+    # `product` row, which hosts the lookaround on the DFA once on by
+    # default; its deny keeps this arm the VM route the manifest states
+    got_den="$(engine_of "$enc" "$flags -fno-ctx-node -fno-long-lookaround-dfa" "$pat")"
     if [ "$got_def" = "$want_def" ] && [ "$got_den" = "$want_den" ]; then
         pass=$((pass + 1))
     else

@@ -8,7 +8,9 @@ SAB_FILE="src/parse/ctxnode.c"
 SAB_SUITES="core"
 SAB_DESC='the `product` row applies WITHOUT its test-only lever: every default compile of an admitted body takes it'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3898."
-SAB_REACH_POP='tests/core/run_core_tests.sh|lever-off|1'
+# re-aimed by u3s2 (U3 step 2): the lever-off row became the deny row (lever + deny
+# vs the public binary's default artifact: an ungated row makes the default a DFA artifact)
+SAB_REACH_POP='tests/core/run_core_tests.sh|lever-deny|1'
 SAB_COUNT=1
 SAB_BEFORE='    return pcrec_harness_lever_on(pcrec_harness_of(cx), LEVER_PRODUCT) &&'
 SAB_AFTER='    return (void)cx, true &&   /* SABOTAGE S3898 */'

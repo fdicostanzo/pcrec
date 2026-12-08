@@ -18,7 +18,9 @@ SAB_SUITES="candrows"
 SAB_DESC="vm_plan_reseed decides the retry's armed state by strcmp on the RETRY row's spelling (pcrec_cand_tok == \"adaptive-dense\") instead of its u.reseed.armed field: byte-identical today, the K84 shape the start table's check forbids on every slot since C5"
 SAB_DOC_FIGURE="Validated by plant at landing (docs/dev/lanes/stc5_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S605."
 # [MECH-REACH] the planted line runs on every hybrid; this one is armed.
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''[a-z](?=[a-z][a-z])'\'' && grep -q '\''^#define RX_VM_RESEED "adaptive-dense"'\'' "$REACH_TMP/o.c" && echo REACH-ARMED-RESEED'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''[a-z](?=[a-z][a-z])'\'' && grep -q '\''^#define RX_VM_RESEED "adaptive-dense"'\'' "$REACH_TMP/o.c" && echo REACH-ARMED-RESEED'
 SAB_REACH_EXPECT="REACH-ARMED-RESEED"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

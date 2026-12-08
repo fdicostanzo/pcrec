@@ -21,7 +21,9 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='dfahat'
 SAB_DESC='a DFA-hat artifact built -futf-check scans for its start set before the UTF refusal and returns 0 where none remains, so an ill-formed subject answers no-match instead of PCREC_ERR_UTF'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/ssbuild3_report.md); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S504.'
-SAB_REACH='"$PCREC" --features all -e utf8 -futf-check -p rx -o "$REACH_TMP/o.c" --pattern '\''(?:(?<=é)a|\bw)'\'' && grep -q '\''^#define RX_DFA_PREFILTER "first-class-bounded"'\'' "$REACH_TMP/o.c" && grep -q '\''rx__valid_upto(subject, subject_length, search_from) != subject_length'\'' "$REACH_TMP/o.c" && echo REACH-UTF8-MOVER-CHECKED'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -e utf8 -futf-check -p rx -o "$REACH_TMP/o.c" --pattern '\''(?:(?<=é)a|\bw)'\'' && grep -q '\''^#define RX_DFA_PREFILTER "first-class-bounded"'\'' "$REACH_TMP/o.c" && grep -q '\''rx__valid_upto(subject, subject_length, search_from) != subject_length'\'' "$REACH_TMP/o.c" && echo REACH-UTF8-MOVER-CHECKED'
 SAB_REACH_EXPECT='REACH-UTF8-MOVER-CHECKED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

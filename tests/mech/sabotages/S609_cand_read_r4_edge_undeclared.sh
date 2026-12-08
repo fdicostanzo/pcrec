@@ -11,7 +11,9 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='candoracle'
 SAB_DESC='RETRY reads NEXT (R4, the adaptive-dense density) over an edge the slot graph no longer declares; the trace build read check must abort'
 SAB_DOC_FIGURE='Validated by plant at landing (docs/dev/lanes/stc67_report.md §2); read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S609.'
-SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "[a-z](?=[a-z][a-z])" && grep -qF "#define RX_VM_RESEED \"adaptive-dense\"" "$REACH_TMP/o.c" && echo REACH-R4'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -p rx -o "$REACH_TMP/o.c" --pattern "[a-z](?=[a-z][a-z])" && grep -qF "#define RX_VM_RESEED \"adaptive-dense\"" "$REACH_TMP/o.c" && echo REACH-R4'
 SAB_REACH_EXPECT='REACH-R4'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

@@ -22,7 +22,9 @@ SAB_FILE="src/gen/emit_vm.c"
 SAB_SUITES="codegen"
 SAB_DESC="the adaptive retry's second step block never ends: where the first block would double the next one it sets it to UINT_MAX, so a call whose first block's probe gap is short steps every remaining position and a dense-then-sparse subject walks to the end one VM attempt at a time -- the [OPT-HYB-RESEED] defect reintroduced behind the adaptive row, with every structurally-checked string intact"
 SAB_DOC_FIGURE="OWED (lane reseedfix re-anchor, 2026-09-30) -- prior: MEASURED 2026-09-29 (lane reseed): DETECTED, reach:ok(1/1),codegen:2fail/123pass -- the [OPT-HYB-RESEED] budget arm ('40 dense failing candidates then 20,000 non-candidates answered steps, expected nomatch') and [SABANCHOR] (the plant removes this row's own anchor from the sabotaged tree). Every structural [OPT-HYB-RESEED] check stays green. Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S370."
-SAB_REACH='"$PCREC" --features all -p rx -e utf8 -o "$REACH_TMP/o.c" --pattern "(?<=a|é)x" && grep -qF "#define RX_VM_RESEED \"adaptive\"" "$REACH_TMP/o.c" && grep -qF "else { reseed_steps = reseed_block;" "$REACH_TMP/o.c" && echo REACH-ADAPTIVE-PROBE'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa --features all -p rx -e utf8 -o "$REACH_TMP/o.c" --pattern "(?<=a|é)x" && grep -qF "#define RX_VM_RESEED \"adaptive\"" "$REACH_TMP/o.c" && grep -qF "else { reseed_steps = reseed_block;" "$REACH_TMP/o.c" && echo REACH-ADAPTIVE-PROBE'
 SAB_REACH_EXPECT="REACH-ADAPTIVE-PROBE"
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

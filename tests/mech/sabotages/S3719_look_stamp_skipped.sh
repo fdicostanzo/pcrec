@@ -18,7 +18,9 @@ SAB_SUITES='harness'
 SAB_HARNESS_TARGET='tests/lookaround/lookahead.rxt'
 SAB_DESC='the lookaround row'"'"'s LOOK action builds its A_LOOK unstamped, so the engine verdict finds a DFA-excluding node with no registry row to name it and refuses loudly'
 SAB_DOC_FIGURE='review r143 F6. Exact re-run: bash tests/mech/run_sabotage_matrix.sh S3719'
-SAB_REACH='"$PCREC" -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -q "RX_ENGINE_WHY .*=[.][.][.]) at pattern offset 3" "$REACH_TMP/o.c" && echo REACH-LOOK-NAMED'
+# re-aimed by u3s2 ([CHECKERS] U3 step 2, 2026-12-08): the probe means the VM path, so it carries the
+# `product` row's deny (a default no-op until the flip; under a simulated flip the undenied probe misses)
+SAB_REACH='"$PCREC" -fno-long-lookaround-dfa -p rx --features all -o "$REACH_TMP/o.c" --pattern "bar(?=baz)" && grep -q "RX_ENGINE_WHY .*=[.][.][.]) at pattern offset 3" "$REACH_TMP/o.c" && echo REACH-LOOK-NAMED'
 SAB_REACH_EXPECT='REACH-LOOK-NAMED'
 SAB_EXPECT='DETECTED'
 SAB_COUNT='1'
