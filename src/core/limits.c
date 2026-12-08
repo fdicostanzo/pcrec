@@ -21,17 +21,20 @@
  * The reader table below declares each row read by ID: its built-in value
  * (the row's own symbol, so a build-time `-D` on a BUILD_D/FLAG_D row moves
  * it exactly as at every other reader) and its shape, `READ_FIXED` (no
- * lever) or `READ_RAISE` (the raise-only field, whose `uint64_t` type is
+ * lever) or a raise_only.def row (the raise-only field, whose `uint64_t` type is
  * checked at compile time, so a lever of another shape cannot be declared).
  * Each read checks the declaration against limits.def's column: a lever
  * row declared FIXED (its lever would be silently ignored), a RAISE row
  * limits.def says has no lever, and an undeclared row are internal errors.
- * Which field a row's lever is stays a hand fact here and in cli/main.c's
- * `raise_only_limits[]` (RAISE-ONLY-FAMILY, a PLAN row in checkers.md). */
+ * Which field a row's lever is, is declared ONCE, in src/core/raise_only.def
+ * (RAISE-ONLY-FAMILY, r197 F1b): its rows expand into the raise rows
+ * below, the library's refusal of a lowered field (compile.c) and the CLI's
+ * argv table, so the three cannot disagree. */
 #include "core/internal.h"
 
 #include <limits.h>
 #include <stddef.h>
+#include <stdio.h>
 
 /* limits.def's `override` column as "some caller lever moves it per compile"
  * (of any shape: see THE DOMAIN above). */
@@ -64,23 +67,23 @@ typedef struct {
     ptrdiff_t raise;
 } LimitRead;
 
-/* A row with no lever; a row raised by the `uint64_t` field `f` (any other
- * field type is a compile error: `_Generic` has no arm for it). */
+/* A row with no lever. A raise row's field must be `uint64_t` (any other
+ * field type is a compile error: `_Generic` below has no arm for it). */
 #define READ_FIXED(name) [PCREC_LIMID_##name] = { true, (uint64_t)(name), NO_RAISE }
-#define READ_RAISE(name, f) [PCREC_LIMID_##name] = { true, (uint64_t)(name), \
-    _Generic(((pcrec_options *)0)->f, uint64_t: offsetof(pcrec_options, f)) }
 static const LimitRead limit_reads[PCREC_LIMID_N_] = {
-    READ_RAISE(PCREC_MAX_NFA_STATES,      max_nfa_states),
     READ_FIXED(PCREC_MAX_DFA_STATES_TABLE),
     READ_FIXED(PCREC_ANCHORED_MAX_STATES),
-    READ_RAISE(PCREC_MAX_DFA_STATES_GOTO, max_dfa_states_goto),
     READ_FIXED(PCREC_MAX_TABLE_ENTRIES),
-    READ_RAISE(PCREC_MAX_SUBSET_ELEMS,    max_subset_elems),
-    READ_RAISE(PCREC_MAX_AUTO_DFA_ELEMS,  max_auto_dfa_elems),
-    READ_RAISE(PCREC_MAX_LOOKAROUND_DFA_CELLS, max_lookaround_dfa_cells),
+/* one raise row per raise_only.def row, pasted HERE (not through a helper
+ * macro): a FLAG_D row's name is itself a macro, which a second expansion
+ * level would replace before the paste */
+#define PCREC_RAISE_ONLY(row, field, flag) [PCREC_LIMID_##row] = { true, \
+    (uint64_t)(row), \
+    _Generic(((pcrec_options *)0)->field, uint64_t: offsetof(pcrec_options, field)) },
+#include "core/raise_only.def"
+#undef PCREC_RAISE_ONLY
 };
 #undef READ_FIXED
-#undef READ_RAISE
 
 /* `pcrec_limit_value` (internal.h): row `id`'s value for this compile. */
 uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id)
@@ -96,6 +99,22 @@ uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id)
         if (v) return v;
     }
     return r->builtin;
+}
+
+/* `pcrec_raise_only_check` (internal.h): the first raise-only field of `o`
+ * set below its row's built-in, written as a malformed-option message. */
+bool pcrec_raise_only_check(const pcrec_options *o, char *msg, size_t n)
+{
+#define PCREC_RAISE_ONLY(row, field, flag)                                    \
+    if (o->field != 0 && o->field < (uint64_t)(row)) {                        \
+        snprintf(msg, n, "pcrec_options." #field " is RAISE-ONLY: %llu is "   \
+                 "below the built-in limit of %llu (0 means the built-in)",   \
+                 (unsigned long long)o->field, (unsigned long long)(row));    \
+        return true;                                                          \
+    }
+#include "core/raise_only.def"
+#undef PCREC_RAISE_ONLY
+    return false;
 }
 
 /* `pcrec_limit_count` (internal.h): row `id`'s value as a signed count,

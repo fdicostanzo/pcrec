@@ -1505,10 +1505,9 @@ typedef struct {
      * (`PCREC_MAX_NFA_STATES` / `PCREC_MAX_DFA_STATES_GOTO` /
      * `PCREC_MAX_SUBSET_ELEMS` / `PCREC_MAX_AUTO_DFA_ELEMS`,
      * src/core/limits.def), and a value BELOW that default is refused as a
-     * malformed option rather than honoured (RAISE-ONLY: cli/main.c's ONE
-     * generic table drives every one of these six flags now, replacing what
-     * had been two hand-written `--max-emit-*` blocks -- see cli/main.c's
-     * `raise_only_limits[]`). `PCREC_MAX_DFA_STATES_TABLE` is DELIBERATELY
+     * malformed option rather than honoured, by `pcrec_compile` and the CLI
+     * alike (RAISE-ONLY: one declaration per lever, src/core/raise_only.def,
+     * read by the accessor, the library's refusal and the CLI's table). `PCREC_MAX_DFA_STATES_TABLE` is DELIBERATELY
      * ABSENT from this list: its consumer is the table-engine's EMITTED cell
      * type, a C `short`/`unsigned short` (src/gen/emit_dfa.c), so the cap is
      * a structural fact about what the ARTIFACT can represent rather than a

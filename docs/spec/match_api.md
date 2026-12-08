@@ -3377,7 +3377,8 @@ typedef struct {
 ```
 
 - <a id="s8-2-p2"></a>[8.2¶2] **The seven `max_*` members are RAISE-ONLY**: a value below the built-in
-  default is refused as a malformed option, so no caller can use one to
+  default is refused as a malformed option (`pcrec_compile` returns `-1`, the
+  message naming the member, before any attempt), so no caller can use one to
   manufacture a refusal. `warn_emit_bytes` is not raise-only: it never refuses,
   so lowering it cannot break a build. `docs/spec/limits.md` is their home.
 - <a id="s8-2-p3"></a>[8.2¶3] **`encoding` is a PER-COMPILE-CALL scalar** (D58), carried in this field and

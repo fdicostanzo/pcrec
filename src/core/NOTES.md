@@ -20,3 +20,11 @@ Not auto-injected. CLAUDE.md is the orientation guide; text moved here verbatim 
 ## Retired bit 45 (moved from CLAUDE.md by lane u2e2b1, 2026-12-04)
 
 Retired bit 45 (`-fno-req-set-lead`) is rewritten by the driver to the kit's `no-pres-set-lead`; header macro kept as alias.
+
+## Raise-only caps (moved from CLAUDE.md by lane u3s3fix, RAISE-ONLY-FAMILY, r197 F1b)
+
+Raise-only caps are ONE declaration, `raise_only.def` (limits.def row, `pcrec_options` field, argv flag), expanded by
+`limits.c` (the accessor's raise rows and `pcrec_raise_only_check`, the library's refusal of a lowered member) and by
+`cli/main.c` `raise_only_limits[]`; 0 in a field means the built-in. Read a cap through `pcrec_limit_value`, or
+`pcrec_limit_count` for a `long long` comparison (saturated at LLONG_MAX: a raise of 2^63+ never wraps), never
+`opt->max_*`; clamp a raised value that exceeds an `int` parameter (`build_limit`, src/opt/dfamemo.c).

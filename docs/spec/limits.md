@@ -114,7 +114,7 @@
 <a id="s3-3-2"></a>
 #### 3.3.2 The raise-only overrides
 
-<a id="s3-3-2-p1"></a>[3.3.2¶1] `--max-nfa-states=N`, `--max-dfa-states-goto=N` and `--max-subset-elems=N` raise the matching ceiling per compile; `--max-auto-dfa-elems=N` raises the auto-route budget (§3.3.4); `--max-lookaround-dfa-cells=N` raises the lookaround DFA's cells budget (§3.3.4a); `--max-emit-code-bytes=N` and `--max-emit-bytes=N` raise the size caps (§8.6). A value below the built-in default is refused as a malformed option, so an override can never manufacture a refusal. The library members are `max_nfa_states`, `max_dfa_states_goto`, `max_subset_elems`, `max_auto_dfa_elems`, `max_lookaround_dfa_cells`, `max_emit_code_bytes`, `max_emit_bytes` of `pcrec_options`; `0` means the built-in default. A value of 2^63 or more reads as 2^63 − 1, the largest the compile's counts can express, never as a smaller budget; on the command line a number past 2^64 − 1 is refused as a malformed option.
+<a id="s3-3-2-p1"></a>[3.3.2¶1] `--max-nfa-states=N`, `--max-dfa-states-goto=N` and `--max-subset-elems=N` raise the matching ceiling per compile; `--max-auto-dfa-elems=N` raises the auto-route budget (§3.3.4); `--max-lookaround-dfa-cells=N` raises the lookaround DFA's cells budget (§3.3.4a); `--max-emit-code-bytes=N` and `--max-emit-bytes=N` raise the size caps (§8.6). A value below the built-in default is refused as a malformed option, on the command line and by `pcrec_compile` alike (which returns `-1` with `pcrec_error.msg` naming the member, before any attempt), so an override can never manufacture a refusal. The library members are `max_nfa_states`, `max_dfa_states_goto`, `max_subset_elems`, `max_auto_dfa_elems`, `max_lookaround_dfa_cells`, `max_emit_code_bytes`, `max_emit_bytes` of `pcrec_options`; `0` means the built-in default. A value of 2^63 or more reads as 2^63 − 1, the largest the compile's counts can express, never as a smaller budget; on the command line a number past 2^64 − 1 is refused as a malformed option.
 
 <a id="s3-3-2-p2"></a>[3.3.2¶2] `PCREC_MAX_DFA_STATES_TABLE`, `PCREC_MAX_TABLE_ENTRIES` and `PCREC_MAX_VM_NODES` have no override. The table engine's transition cell is a 16-bit integer (the premultiplied form reserves 65,535 as its dead sentinel), so 32,000 states already sits just under what the cell can represent; raising the ceiling needs a wider cell type, which is an `abi` event.
 
@@ -170,7 +170,7 @@ char *pcrec_limits_tsv(void);   /* lib/pcrec.h; caller frees with free() */
 
 <a id="s3-4a-p4"></a>[3.4a¶4] The `unit` column says how to read `value`: a count of a thing (`bytes`, `states`, `positions`), `percent` (a fraction of another row's quantity), or `bits` (information: `PCREC_MIN_REQ_RUN_BITS` is a sum over a run's positions of `8 - ceil(log2 |S|)`, `S` the position's member set, `tuning.md` §2.28). Selection knees carry no anchor in this document (§8b); `tuning.md` §2.20 states the rule and §2.39 the required-run knees.
 
-<a id="s3-4a-p5"></a>[3.4a¶5] No limit is duplicated into `lib/pcrec.h` as a macro: a second spelling could drift from `limits.def`. The six `max_*` members of `pcrec_options` are raise-only (§3.3.2), so a caller raising one reads its default from this function.
+<a id="s3-4a-p5"></a>[3.4a¶5] No limit is duplicated into `lib/pcrec.h` as a macro: a second spelling could drift from `limits.def`. The seven `max_*` members of `pcrec_options` are raise-only (§3.3.2), so a caller raising one reads its default from this function.
 
 <a id="s3-5"></a>
 ### 3.5 The `.rxt` source parser's caps

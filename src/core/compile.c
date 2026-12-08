@@ -2237,6 +2237,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      defo.window_search_width, PCREC_ANCHORED_MAX_STATES - 1);
         return -1;
     }
+    /* RAISE-ONLY-FAMILY (r197 F1b): a raise-only `max_*` member below its
+     * built-in is a malformed option for a library caller exactly as for the
+     * CLI (one declaration, src/core/raise_only.def), so no caller can
+     * manufacture a refusal or a fallback with one. */
+    {
+        char rmsg[sizeof err->msg];
+        if (pcrec_raise_only_check(&defo, rmsg, sizeof rmsg)) {
+            if (err) snprintf(err->msg, sizeof(err->msg), "%s", rmsg);
+            return -1;
+        }
+    }
 
     /* [MEMFN] R17-b' B3b PCREC_NO_REQ_SET_LEAD IS AN ALIAS (Q-R17P-19; the
      * kit manager's binding Q-19: a working alias, never a silent no-op).
@@ -2711,9 +2722,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * refused a pattern that compiles with no flag at all. The
              * failure was invisible below the threshold and total below the
              * wrap, which is why nothing caught it. */
-            const uint64_t st_cap = defo.max_emit_bytes
-                                  ? defo.max_emit_bytes
-                                  : (uint64_t)PCREC_MAX_EMIT_BYTES;
+            const uint64_t st_cap =
+                pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
             const uint64_t st_bound = st_cap > UINT64_MAX / 3u
                                     ? UINT64_MAX : 3u * st_cap;
             /* BOTH buffers, not just the C one (r42 critic-sem S3). The VM
@@ -2822,10 +2832,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 if (st_idx >= SIZE_TERM_LADDER_N) {
                     size_term_choose(st_k, st_ok, st_nodes, st_code, st_total,
                                      st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
-                                     defo.max_emit_code_bytes ? defo.max_emit_code_bytes
-                                                              : PCREC_MAX_VM_EMIT_CODE_BYTES,
-                                     defo.max_emit_bytes ? defo.max_emit_bytes
-                                                         : PCREC_MAX_EMIT_BYTES,
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
                                      size_term_bar, st_rescue_ok,
                                      &final_k, &rescue, &capexcl);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
@@ -3688,12 +3696,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             emit_tot = emit_size_total(&zc);
             emit_code = emit_size_code(&zc);
         }
-        const unsigned long long cap_code = defo.max_emit_code_bytes
-                                          ? defo.max_emit_code_bytes
-                                          : (unsigned long long)PCREC_MAX_VM_EMIT_CODE_BYTES;
-        const unsigned long long cap_tot  = defo.max_emit_bytes
-                                          ? defo.max_emit_bytes
-                                          : (unsigned long long)PCREC_MAX_EMIT_BYTES;
+        const unsigned long long cap_code =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
+        const unsigned long long cap_tot  =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 
         if (st_phase == ST_DEFAULT) {
             st_k[0] = defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K;

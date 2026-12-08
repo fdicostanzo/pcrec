@@ -218,8 +218,9 @@ static int parse_raise_only(const char *arg, const char *flag,
  * its ONE error message; this table is what DISPATCHES an argv token to it —
  * a flag's argv spelling, the built-in floor it may only rise above, and the
  * `pcrec_options` field it writes, addressed by `offsetof` rather than a
- * hand-written setter. A seventh raise-only cap costs one row here, not one
- * more `else if` block in `cli_parse`'s chain below.
+ * hand-written setter. Its rows are src/core/raise_only.def's, the ONE
+ * declaration the library's accessor and its own refusal also expand
+ * (RAISE-ONLY-FAMILY, r197 F1b): a new raise-only cap is one row THERE.
  *
  * `PCREC_MAX_DFA_STATES_TABLE` carries NO row: its consumer is the
  * table-engine's EMITTED cell type (a C `short`/`unsigned short`,
@@ -233,20 +234,10 @@ typedef struct {
 } RaiseOnlyLimit;
 
 static const RaiseOnlyLimit raise_only_limits[] = {
-    { "--max-emit-code-bytes", PCREC_MAX_VM_EMIT_CODE_BYTES,
-      offsetof(pcrec_options, max_emit_code_bytes) },
-    { "--max-emit-bytes",      PCREC_MAX_EMIT_BYTES,
-      offsetof(pcrec_options, max_emit_bytes) },
-    { "--max-nfa-states",      PCREC_MAX_NFA_STATES,
-      offsetof(pcrec_options, max_nfa_states) },
-    { "--max-dfa-states-goto", PCREC_MAX_DFA_STATES_GOTO,
-      offsetof(pcrec_options, max_dfa_states_goto) },
-    { "--max-subset-elems",    PCREC_MAX_SUBSET_ELEMS,
-      offsetof(pcrec_options, max_subset_elems) },
-    { "--max-auto-dfa-elems",  PCREC_MAX_AUTO_DFA_ELEMS,
-      offsetof(pcrec_options, max_auto_dfa_elems) },
-    { "--max-lookaround-dfa-cells", PCREC_MAX_LOOKAROUND_DFA_CELLS,
-      offsetof(pcrec_options, max_lookaround_dfa_cells) },
+#define PCREC_RAISE_ONLY(row, field, flag) \
+    { flag, (row), offsetof(pcrec_options, field) },
+#include "core/raise_only.def"
+#undef PCREC_RAISE_ONLY
 };
 #define N_RAISE_ONLY_LIMITS \
     ((int)(sizeof raise_only_limits / sizeof raise_only_limits[0]))

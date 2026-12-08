@@ -707,13 +707,22 @@ fi
 # different, larger claim this row's charter never asked for.
 
 # (a) cli/main.c's raise_only_limits[] table, extracted independently of
-#     limits.def -- every PCREC_* token inside the array literal (the flag
-#     strings and pcrec_options/offsetof text contain none).
-RAISE_ONLY_NAMES="$(awk '
+#     limits.def. Since RAISE-ONLY-FAMILY (r197 F1b) the table's rows are an
+#     X-macro expansion of src/core/raise_only.def: the arm reads the array
+#     literal, requires it to expand that file (else its rows are read from
+#     the literal itself), and takes each PCREC_RAISE_ONLY row's first
+#     argument (the flag strings and field names contain no PCREC_ token).
+RO_LITERAL="$(awk '
     /raise_only_limits\[\][[:space:]]*=[[:space:]]*\{/ { f = 1; next }
     f && /^\};/ { f = 0 }
     f { print }
-' "$ROOT_DIR/cli/main.c" | grep -oE 'PCREC_[A-Z0-9_]+' | sort -u)"
+' "$ROOT_DIR/cli/main.c")"
+if grep -q '#include "core/raise_only.def"' <<< "$RO_LITERAL"; then
+    RAISE_ONLY_NAMES="$(grep -oE '^PCREC_RAISE_ONLY\(PCREC_[A-Z0-9_]+' "$ROOT_DIR/src/core/raise_only.def" \
+                        | sed 's/^PCREC_RAISE_ONLY(//' | sort -u)"
+else
+    RAISE_ONLY_NAMES="$(grep -oE 'PCREC_[A-Z0-9_]+' <<< "$RO_LITERAL" | grep -v '^PCREC_RAISE_ONLY$' | sort -u)"
+fi
 
 EXPECT_RAISE_ONLY="$(cat <<'EOF' | sort
 PCREC_MAX_VM_EMIT_CODE_BYTES

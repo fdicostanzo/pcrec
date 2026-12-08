@@ -1,0 +1,23 @@
+/* src/core/raise_only.def — THE ONE DECLARATION of each raise-only limit
+ * lever (RAISE-ONLY-FAMILY, docs/design/checkers.md's carried table; r197
+ * F1b): a limits.def row, the `uint64_t` `pcrec_options` field that raises
+ * it per compile, and its argv flag. 0 in the field means the row's
+ * built-in; a nonzero value below the built-in is a malformed option
+ * (limits.md §3.3.2¶1, match_api.md §8.2¶2).
+ *
+ * Its readers, each an X-macro expansion of these rows, never a hand copy:
+ *   - src/core/limits.c `limit_reads[]`: the accessor `pcrec_limit_value`
+ *     reads the field (its `uint64_t` type checked at compile time);
+ *   - src/core/limits.c `pcrec_raise_only_check`: the library refuses a
+ *     lowered field before any attempt (called by compile.c);
+ *   - cli/main.c `raise_only_limits[]`: the argv parser.
+ * A new raise-only lever is one row here and nothing else.
+ *
+ * PCREC_RAISE_ONLY(row, field, flag) */
+PCREC_RAISE_ONLY(PCREC_MAX_VM_EMIT_CODE_BYTES,   max_emit_code_bytes,      "--max-emit-code-bytes")
+PCREC_RAISE_ONLY(PCREC_MAX_EMIT_BYTES,           max_emit_bytes,           "--max-emit-bytes")
+PCREC_RAISE_ONLY(PCREC_MAX_NFA_STATES,           max_nfa_states,           "--max-nfa-states")
+PCREC_RAISE_ONLY(PCREC_MAX_DFA_STATES_GOTO,      max_dfa_states_goto,      "--max-dfa-states-goto")
+PCREC_RAISE_ONLY(PCREC_MAX_SUBSET_ELEMS,         max_subset_elems,         "--max-subset-elems")
+PCREC_RAISE_ONLY(PCREC_MAX_AUTO_DFA_ELEMS,       max_auto_dfa_elems,       "--max-auto-dfa-elems")
+PCREC_RAISE_ONLY(PCREC_MAX_LOOKAROUND_DFA_CELLS, max_lookaround_dfa_cells, "--max-lookaround-dfa-cells")

@@ -9175,6 +9175,11 @@ uint64_t pcrec_limit_value(Ctx *cx, PcrecLimitId id);
  * (r197 F1; `build_limit`, src/opt/dfamemo.c, is the `int` twin). Every
  * `long long` reader of a limit row reads this, never a cast of the above. */
 long long pcrec_limit_count(Ctx *cx, PcrecLimitId id);
+/* Does `o` set a raise-only `max_*` field (src/core/raise_only.def) below
+ * its built-in? If so, writes the malformed-option message to `msg` and
+ * answers true; the library refuses such a compile before any attempt
+ * (limits.md §3.3.2¶1, match_api.md §8.2¶2; r197 F1b). */
+bool pcrec_raise_only_check(const pcrec_options *o, char *msg, size_t n);
 /* `PCREC_DFA_BUILD_TRACE`'s `refused` line: a MANDATORY build's overflow
  * leaves through `pcrec_ctx_fail`, so it is printed at the refusal record,
  * before the exit (an after-call hook never runs). */
