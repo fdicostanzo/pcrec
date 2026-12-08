@@ -373,3 +373,20 @@ Last ruling applied: none in u3s1fix_rulings.md (file absent/empty at each commi
 Not mine: R1-2, NEWCHECKS-3, RESPELLED-1/2 (rulings 4-5).
 
 STATE AT HANDOFF: all five items committed. OWED: make test, queue key `200-main-u3s1fix-test` (job `.../worktrees/.boxqueue/*u3s1fix-test/`), completion line `sections ran: 89/89`, verdict from make's `*** [...test-` lines. The run_product_record.sh section is new to `make test` (not yet run inside it).
+
+## Triage (lane u3s1tri)
+
+Last ruling applied: none (u3s1tri_rulings.md empty at each commit).
+
+**Task 1: make test RED in test-codegen only** (job `20261208T072706.398717311-200-main-u3s1fix-test`, `job.log.make`; verdict `make[1]: *** [Makefile:746: test-codegen] Error 1`). Two stale pins, no regression; each moved with a fix commit and neither was re-pinned:
+
+| check | cause | fix commit |
+|---|---|---|
+| `[TT-9]` UNLISTED `tests/lookaround/run_product_record.sh` | 238b78715 (EQUIV-1) added a `run_*.sh` runner without a row in tests/lib/san_scripts.txt or san_excluded.txt. It builds a PCREC_CAND_TRACE compiler with plain `$CC` and compiles patterns only (no generated C is run), so the honest row is DEFER-PLAIN, same as its siblings | 6a73d8a1e |
+| `[SABANCHOR]` S4414 `src/ir/nfa.c` ANCHOR NOT FOUND | 2b2eac41f (R1-1) replaced nfa_chk's linear `for (k...) if (chks[k].look == a)` scan with `chk_find`, so S4414's SAB_BEFORE text no longer exists. Re-anchored on `int hit = chk_find(nfa, a);` -> `int hit = 0 ? chk_find(nfa, a) : -1;` (same effect: no reuse, one build per copy) | 135d8a4fe |
+
+Validated standalone: `python3 scripts/m6read_check_sab_anchors.py` rc 0, no STALE; `REACH_ONLY=1 bash tests/mech/run_sabotage_matrix.sh S4414` REACHED (reach 1/1). The full S4414 DETECTION run (prodemit + core) was not run here; the make test below covers the sections, the mech matrix is the manager's. Stop rule: one TT-9 row for this cause (san_excluded.txt's only commit in 14 days is an unrelated one).
+
+**Task 2: TAG FLOOR `refused-default 670 < 671` is PRE-EXISTING on main.** `scripts/emit_sweep.py --ref-bin <main build> --bin <same main build> --no-self-check` (main's src is byte-identical to the base build; corpus 7,964 rows, `git diff main..lane/u3s1 -- '*.rxt'` empty, emit_sweep.py identical) reads the same `stderr` stream: `refused-default=670/670`, `TAG FLOOR side a/b: refused-default 670 < 671`, rc 1 (log `$PCREC_TMPDIR/scratch/u3s1tri/sweep_main.log`). Location: scripts/emit_sweep.py VARIANT_PINS, the `'stderr': {'refused-default': 671, ...}` rows (plain/lowdfa/lowthr utf8 cells; the default arm reads one of them). Last commit to move the count: 103c9abe7 (2026-12-03, vlbland re-pin, listed by `git log -S"'refused-default': 671"`). Which main commit since then dropped the real count 671 -> 670 was NOT bisected. NOT changed in this branch.
+
+STATE AT HANDOFF: both Task-1 fixes committed. OWED: make test, queue key `200-main-u3s1tri-test` (job under `worktrees/.boxqueue/*u3s1tri-test/`), completion line `sections ran: 89/89`; verdict from `grep -E '\*\*\* \[(Makefile:[0-9]+: )?test-'` on its job.log.make (expect none).
