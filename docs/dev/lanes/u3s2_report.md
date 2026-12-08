@@ -219,3 +219,24 @@ STATE: delivered, validation partly OWED.
   `200-main-u3s2-mech`, `200-main-u3s2-reach`, `200-main-u3s2-axes`).
   The deny's sabotage run is in `u3s2-mech`, rows S4423 and S4424.
 - No open question: R-1 answered the one asked.
+
+## r196 fixes
+
+Lane u3s2fix (sonnet), brief rulings 2 and 3 of docs/dev/reviews/2026-12-08-r196-u3s2.md. Last rulings entry applied: none (u3s2fix_rulings.md empty). The stale `200-main-u3s2-test` (started before the fixes) was cancelled while running (`boxqueue cancel main-u3s2-test`: the KEY is the name after the priority); u3s2-mech, -reach and -axes left alone.
+
+| item | commit | what |
+|---|---|---|
+| CHECKS-1 | 938ae4585 | `check_sab_reach_arms.py --selftest` carries both controls as inline synthetic rows (`S0000_selftest_control.sh` in the scratch copy); it no longer opens a live row by name. Selftest: both controls red, lint green. |
+| CHECKS-2 | e0c4d6980 | `make cloud-reweight KIND=mech`: S4423/S4424 in, S3953 out; `bash tests/ci/cloud_population.sh`: "all kinds hold their populations". The file's churn is the generator's reshuffle. |
+| CHECKS-3 | f381665d8 | `PcrecLookRow.lever` comment in src/core/internal.h: not read by the admission since step 2, `t3_product_applies` is the gate, the column goes at 4a/4c. The column's fate is 4a's. |
+| CHECKS-5 | f381665d8 | S4423's AFTER is the narrow form (`r->deny != PCREC_NO_LONG_LOOKAROUND_DFA` guard): only row 2's deny is skipped; the header's "ctx-node legs see that too" sentence is replaced. |
+| CHECKS-6 | f381665d8 | tests/lookaround/CLAUDE.md and tests/core/CLAUDE.md describe lever vs lever + deny. |
+| CONTRACT-1 | 884da03c3 | tuning.md §2.57¶1 and lib/pcrec.h's bit-58 comment state the row's applies cell exactly (not-single-one-byte-characters bodies, including nullable ones; every admitted body when `-fno-ctx-node` denies row 1). Code unchanged. RAN under `pcrec-harness --harness=product`, RX_ENGINE: `(?<=ab)c` dfa, + deny vm; `(?=a?)b` dfa, + deny vm (also `(?=)a`); `(?<=a)b` dfa, + deny dfa, + `-fno-ctx-node` dfa, + both vm. |
+| CONTRACT-2 | 884da03c3 | tuning.md §2.32 row 2 drops the dead `registry.md` §6 citation; docs/testing.md and run_lever_fence.sh say the marker is the fence's own (check (c)). |
+| CONTRACT-3 | 884da03c3 | row 2's `applies` text, both tied copies (ctxnode.c, tuning.md §2.32): "`-fprefilter` also removes the row"; checkers.md's description of the text follows. The "lever is on" clause is 4a's. |
+| IDENTITY-1 | 884da03c3 | checkers.md step 2's binding sentence names the lever-only pair (B2's shape) as the yield's binding, and the `--extra-base` reason. |
+| IDENTITY-2/3/4 | c97c275c6 + OWED | docs/dev/lanes/u3s2_evidence/sweeps.sh: run Y (lever-only wrapper, `--extra-base=-fprefilter`, streams `c-vm,emit-ir,emit-ir-auto,stderr`, full corpus, `--no-differ-floor`) replaces B and B2; their rc=1 tails are removed. Y is queued as `190-main-u3s2fix-sweep`; it writes `sweep_Y.tail.txt` into the evidence dir on completion (uncommitted: a fresh agent reads it, commits it, and reports the rc). |
+
+Not mine: CONTRACT-4, CHECKS-4 (ruling 4).
+
+Runs OWED: `190-main-u3s2fix-sweep` (completion line `emit_sweep: DONE rc=0`, log `$PCREC_TMPDIR/scratch/u3s2fix/sweep_Y.log`; a red line or a mover is a finding to report, not to guess), then `200-main-u3s2fix-test` (`make test` via perfrun, `scripts/verdict` on its job.log.make; chained after the sweep). Pre-queue checks run clean: `check_sab_reach_arms.py --selftest`, `cloud_population.sh`, `tests/core/start_readers_check.py`, `m6read_check_sab_anchors.py` rc 0.
