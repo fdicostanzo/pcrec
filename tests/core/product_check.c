@@ -429,14 +429,46 @@ static const CountCase counts[] = {
      * tuples 512 lockstep copies shared (checkers.md PROJECTION-NONMONOTONE);
      * a dense walk table would add ~K x 5K cells (1.3M). r162 COMPLEXITY-1
      * re-pin: 798,215 -> 1,590,794 (each state's entries charged once per
-     * byte class stepped, 3 classes); window ~+-7% */
-    { "(?:ab(?<=ab)){512}", NULL, 1480000, 1700000, false, 0, 0, 0 },
-    /* r161 COMPLEXITY-3 the projection walk table's WORK pin: K = 1000
-     * zero-width lookbehinds in one epsilon chain, so each checker's walk
-     * re-crosses the whole chain (K^2 visits) while it records few cells;
-     * the table is charged by its work: measured 1,015,023 (charging its
-     * cells only, S3912: see the row); window ~+-7% */
-    { "xy(?:(?<=xy)){1000}z", NULL, 940000, 1090000, false, 0, 0, 0 },
+     * byte class stepped, 3 classes); window ~+-7%. U3 step 1 R1 re-pin
+     * (lane u3s1, ruling R-3): 1,590,794 -> 1,323,030, the 512 copies of
+     * the one lookbehind node now share ONE checker entry (`nfa_chk`'s
+     * node-keyed lookup), fewer checker builds charged */
+    { "(?:ab(?<=ab)){512}", NULL, 1230000, 1420000, false, 0, 0, 0 },
+    /* r161 COMPLEXITY-3 the projection walk table's WORK pin: zero-width
+     * lookbehinds in one epsilon chain, whose checkers' walks visit far
+     * more than the table records; the table is charged by its work, not
+     * its cells (S3912 charges the cells). Until U3 step 1 the witness was
+     * `xy(?:(?<=xy)){1000}z` (1,015,023; S3912 13,023): its K^2 was ONE
+     * node's 1000 copies each built as its own checker, which R1 (one
+     * checker per node) removed (2,073). RE-WITNESSED (lane u3s1, ruling
+     * R-3) with K = 100 DISTINCT optional lookbehinds `(?:(?<=xy|qN))?`
+     * (distinct bodies, so no copy sharing; optional, so the chain is
+     * epsilon and no lookbehind folds against its left context). Measured
+     * K = 50/100/200: work 14,953 / 40,290 / 85,702 while the cells level
+     * off (S3912's plant: 6,008 / 9,538 / 10,086); written-out identical
+     * or `(?<=x|yN)` chains charge only linearly and stay near their
+     * cells. Window ~+-7% */
+    { 
+      "xy"
+      "(?:(?<=xy|q0))?(?:(?<=xy|q1))?(?:(?<=xy|q2))?(?:(?<=xy|q3))?(?:(?<=xy|q4))?(?:(?<=xy|q5))?"
+      "(?:(?<=xy|q6))?(?:(?<=xy|q7))?(?:(?<=xy|q8))?(?:(?<=xy|q9))?(?:(?<=xy|q10))?(?:(?<=xy|q11))?"
+      "(?:(?<=xy|q12))?(?:(?<=xy|q13))?(?:(?<=xy|q14))?(?:(?<=xy|q15))?(?:(?<=xy|q16))?(?:(?<=xy|q17))?"
+      "(?:(?<=xy|q18))?(?:(?<=xy|q19))?(?:(?<=xy|q20))?(?:(?<=xy|q21))?(?:(?<=xy|q22))?(?:(?<=xy|q23))?"
+      "(?:(?<=xy|q24))?(?:(?<=xy|q25))?(?:(?<=xy|q26))?(?:(?<=xy|q27))?(?:(?<=xy|q28))?(?:(?<=xy|q29))?"
+      "(?:(?<=xy|q30))?(?:(?<=xy|q31))?(?:(?<=xy|q32))?(?:(?<=xy|q33))?(?:(?<=xy|q34))?(?:(?<=xy|q35))?"
+      "(?:(?<=xy|q36))?(?:(?<=xy|q37))?(?:(?<=xy|q38))?(?:(?<=xy|q39))?(?:(?<=xy|q40))?(?:(?<=xy|q41))?"
+      "(?:(?<=xy|q42))?(?:(?<=xy|q43))?(?:(?<=xy|q44))?(?:(?<=xy|q45))?(?:(?<=xy|q46))?(?:(?<=xy|q47))?"
+      "(?:(?<=xy|q48))?(?:(?<=xy|q49))?(?:(?<=xy|q50))?(?:(?<=xy|q51))?(?:(?<=xy|q52))?(?:(?<=xy|q53))?"
+      "(?:(?<=xy|q54))?(?:(?<=xy|q55))?(?:(?<=xy|q56))?(?:(?<=xy|q57))?(?:(?<=xy|q58))?(?:(?<=xy|q59))?"
+      "(?:(?<=xy|q60))?(?:(?<=xy|q61))?(?:(?<=xy|q62))?(?:(?<=xy|q63))?(?:(?<=xy|q64))?(?:(?<=xy|q65))?"
+      "(?:(?<=xy|q66))?(?:(?<=xy|q67))?(?:(?<=xy|q68))?(?:(?<=xy|q69))?(?:(?<=xy|q70))?(?:(?<=xy|q71))?"
+      "(?:(?<=xy|q72))?(?:(?<=xy|q73))?(?:(?<=xy|q74))?(?:(?<=xy|q75))?(?:(?<=xy|q76))?(?:(?<=xy|q77))?"
+      "(?:(?<=xy|q78))?(?:(?<=xy|q79))?(?:(?<=xy|q80))?(?:(?<=xy|q81))?(?:(?<=xy|q82))?(?:(?<=xy|q83))?"
+      "(?:(?<=xy|q84))?(?:(?<=xy|q85))?(?:(?<=xy|q86))?(?:(?<=xy|q87))?(?:(?<=xy|q88))?(?:(?<=xy|q89))?"
+      "(?:(?<=xy|q90))?(?:(?<=xy|q91))?(?:(?<=xy|q92))?(?:(?<=xy|q93))?(?:(?<=xy|q94))?(?:(?<=xy|q95))?"
+      "(?:(?<=xy|q96))?(?:(?<=xy|q97))?(?:(?<=xy|q98))?(?:(?<=xy|q99))?"
+      "z",
+      NULL, 37400, 43200, false, 0, 0, 0 },
     /* [CHECKERS] U2c-3 the PRIMING rows' family at its row cap (§3.11's k = 3
      * consumed checkers, rows (n+1)^3 - O(n)): n = 31 builds 31,280 rows;
      * n = 32 refuses at the priming row (>32000 states), CK_DECLINE-like
