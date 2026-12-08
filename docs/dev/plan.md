@@ -2608,6 +2608,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   trigger: the next full plant sweep owed (D77)
   refs: docs/dev/reviews/ r94 (memfn-plantcheck); owner rule, memory pcrec-tests-parallel (2026-11-23: tests run in parallel)
 
+- [UCP-LOOKBUDGET] STATE:not-started — review the lookaround DFA size budget under --ucp; large classes leave the DFA
+  filed: 2026-12-08 Frank ("ucp-budget: (a) for now but we need a followup item to review for ucp. also, just like we have an escape for spans, perhaps we need one for \w and similar large classes")
+  status (2026-12-08): not started. U3's one 16,384-cell budget (D206) declines 26 of 33 --ucp corpus patterns pairing a lookaround with \w/\d/\s/\b/\p (all \w ones), keeping today's artifact; wins lost, e.g. `a(?=bc)\w` lever 273 KB vs VM 930 KB (lane/u3enc).
+  next: after U3's flip: cells vs bytes/time per encoding on the 33; then choose a Unicode-true cost unit, or the owner's idea: a large class LEAVES THE DFA for one character (decode, test, resume) = [CLS-TREE] (ii-b) island / [UCP] U4
+  refs: [CHECKERS] U3; D206; [UCP] U4; docs/design/cls_tree_design.md §3.4; lane/u3enc u3enc_report.md
 ## Boonies
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."
