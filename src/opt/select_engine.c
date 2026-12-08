@@ -57,6 +57,7 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "core/internal.h"
@@ -269,114 +270,40 @@ static unsigned engine_answer(Ctx *cx, const Ast *a)
  * its `reg` row carries the `why` text (D67: "why_pos/why from the first
  * DFA-excluding node's row") and its `reg_at` the offset ([K110]), so the two
  * are read off one node and cannot name different occurrences. EARLIEST BY
- * OFFSET, not first in walk order: the spines below are walked right child
- * first, so walk order is the LAST construct of a concatenation, while
+ * OFFSET, not first in walk order: the spines are walked right child first,
+ * so walk order is the LAST construct of a concatenation, while
  * `RX_ENGINE_WHY` names the first one the user wrote. The whole tree is
  * visited (a DFA-excluding node does not end the walk); the verdict is
  * whether *best is non-NULL.
  *
- * Iterative on both spines, recursive only into a spine element's right child
- * and into a body — D10/DD-10's discipline, held the way possessify.c,
- * revdet.c and altcls.c hold it. A flat concatenation is allowed to be 20,000
- * elements long; the nesting depth is bounded by the parser's group cap. */
-/* [CHECKERS] U2e-2 R2 `or_product`: the ONE WHY WALK's node test also
- * takes a node whose recorded row is `product` (checkers.md (e): in a
- * VM-bound artifact a product node runs its VM column, today's `lookaround`
- * inline code, so it is the node a VM WHY names); false for the `registry`
- * row's VERDICT, which a product node (DFA|VM) must not fire. */
-static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best,
-                                   bool or_product)
+ * [CHECKERS] U3 step 1 (PRODUCT-NODE-RECORD's second half, ruling R-1 (a)):
+ * the walk is the generic visit's (`pcrec_ast_visit`, D10's iterative
+ * spines), whose edges are exactly the ones this predicate needs, each for a
+ * reason a new kind's author must re-answer there: every leaf (`A_BREF`,
+ * `A_VAR`, `A_CALLOUT`, a registry row's VM_ONLY stamp) is read by the test
+ * below and has nothing beneath it; a lookaround body IS descended (other
+ * modules' constructs live there: `(?=(?>a))`'s A_ATOMIC must be found, the
+ * lookaround's own exclusion being its lowering row's mask, `look-row`); an
+ * `A_CALL` stops (the callee is visited at its own lexical position, and the
+ * back edge would hang `(a(?1))`; forcing the prefilter off is
+ * `pcrec_has_call`'s separate fact). The product half of the ONE WHY walk is
+ * the attempt's record (`pcrec_look_product_first`), not a node test here. */
+typedef struct { Ctx *cx; const Ast **best; } EarliestDfaExcl;
+
+static void earliest_dfa_excl_visit(void *ud, const Ast *a)
 {
-    for (;;) {
-        /* The node's engines, from `engine_answer_rows[]` (a spliced call
-         * and a lookaround answer their row there, every other node its
-         * stamp). */
-        if ((!(engine_answer(cx, a) & ENGM_DFA) ||
-             (or_product && pcrec_look_is_product(cx, a)))
-            && (!*best || a->reg_at < (*best)->reg_at))
-            *best = a;
-        switch (a->k) {
-        /* [CLS-TREE] S3: made by the encoding lowering, below this pass. */
-        case A_WCLASS:
-            return;
-        case A_CLASS: case A_EMPTY: case A_EOL:
-        case A_CTX: case A_GSTART: case A_KRESET:
-        /* [M6.5.2] A LEAF, and its OWN stamp is what excludes the DFA — the
-         * test at the top of this loop has already read it. There is no
-         * subtree to descend into, which is why a backref-bearing pattern
-         * needs no per-module analysis at all: its twelve registry rows are
-         * VM_ONLY, their producer stamps every `A_BREF` it builds, and this
-         * generic walk finds the first one. D67's whole point, and the reason
-         * `analyses[]` gains no line for this module. */
-        case A_BREF:
-        /* [VAR] A LEAF whose OWN stamp excludes the DFA, exactly as a
-         * backreference's does — the `${...}` registry row is VM_ONLY and the
-         * module's producer stamps every `A_VAR` it builds, so the test at
-         * the top of this loop finds it and `analyses[]` gains no line. The
-         * PREFILTER decline is a different mechanism and is NOT free — see
-         * `has_var` in `prefilter_decision` below. */
-        case A_VAR:
-        case A_CALLOUT:
-            return;
-        /* [M6.6.2] DESCENDS, and there is NO new predicate anywhere for this
-         * module (design §5.1). SR-8 does the whole job through `Ast.reg`: the
-         * six registry rows are VM_ONLY, their producer stamps every A_LOOK it
-         * builds (the node's LOWERING ROW's mask decides, read through
-         * `engine_answer_rows[]`' `look-row`), and the test at the
-         * top of this loop finds it — which is why `analyses[]` gains no
-         * line, exactly as it gained none for backrefs.
-         *
-         * The DESCENT is the part that is not free. This switch's own comment
-         * below says inheriting "no" is the silent wrong answer because it
-         * would let a VM-only construct NESTED inside the new kind reach the
-         * DFA — and a lookaround body is a place other modules' constructs
-         * live. `(?=\K)` is refused by design §2.7, but `(?=(?>a))` is not,
-         * and its A_ATOMIC has to be found. */
-        case A_LOOK:
-        case A_CAP: case A_REP: case A_ATOMIC:
-            a = a->l;
-            continue;
-        /* [DD-14] A LEAF, `A_BREF`'s arm exactly: its OWN stamp is what
-         * excludes the DFA and the test at the top of this loop has already
-         * read it. Every `recursion` row is VM_ONLY (design §8.1), the ports
-         * stamp every `A_CALL` they build, and this generic walk finds the
-         * first one — so `analyses[]` gains no line for this module either.
-         *
-         * NO DESCENT, and here that is exact rather than conservative. The
-         * callee is a subtree of THIS tree at its own lexical position, so any
-         * VM-only construct inside it is found by this same walk without the
-         * back edge — which is the whole content of design §4.4's rule, and
-         * following the edge would hang this predicate on `(a(?1))`, a
-         * predicate asked of every pattern.
-         *
-         * WHAT THIS SITE DOES NOT DO is force the prefilter off. That is a
-         * SEPARATE fact (design §8.2: the call-erased approximation is not a
-         * sound superset, and §8.3 measured 21x-350x for the alternative), it
-         * is `pcrec_has_call`'s consumer, and it is wave E's one line — not
-         * this arm's. */
-        case A_CALL:
-            return;
-        case A_CAT:
-            while (a->k == A_CAT) {
-                earliest_dfa_excluding(cx, a->r, best, or_product);
-                a = a->l;
-            }
-            continue;
-        case A_ALT:
-            while (a->k == A_ALT) {
-                earliest_dfa_excluding(cx, a->r, best, or_product);
-                a = a->l;
-            }
-            continue;
-        }
-        /* No `default:` — mrl.c:18-24's rule. A node kind added after this
-         * file is written must be a COMPILE ERROR here, because "can this
-         * construct carry a producer's stamp, and can it CONTAIN one" is a
-         * question only the author of the new kind can answer, and inheriting
-         * "no" is the silent wrong answer: it would let a VM-only construct
-         * nested inside the new kind reach the DFA. */
-        return;
-    }
+    EarliestDfaExcl *w = ud;
+    /* The node's engines, from `engine_answer_rows[]` (a spliced call and a
+     * lookaround answer their row there, every other node its stamp). */
+    if (!(engine_answer(w->cx, a) & ENGM_DFA)
+        && (!*w->best || a->reg_at < (*w->best)->reg_at))
+        *w->best = a;
+}
+
+static void earliest_dfa_excluding(Ctx *cx, const Ast *a, const Ast **best)
+{
+    EarliestDfaExcl w = { cx, best };
+    pcrec_ast_visit(a, earliest_dfa_excl_visit, &w);
 }
 
 /* Engine mask contributed by the first VM-only registry row reached in the
@@ -391,7 +318,7 @@ static unsigned forces_registry(Ctx *cx, const Ast *a, size_t *why_pos,
                                 const char **why)
 {
     const Ast *n = NULL;
-    earliest_dfa_excluding(cx, a, &n, false);
+    earliest_dfa_excluding(cx, a, &n);
     if (!n) return ENGM_DFA | ENGM_VM;
     *why = node_why_text(cx, n, why_pos);
     return engine_answer(cx, n);
@@ -486,16 +413,6 @@ static const char ISLAND_ANCHOR_WHY[] =
     "a start anchor (^, \\A, \\G or (?m)^) beside a word boundary over the "
     "Unicode word set";
 
-/* The earliest node (least `reg_at`) whose recorded lowering row hosts the
- * DFA as a checker (`pcrec_look_is_product`): the island exclusion's visit. */
-typedef struct { Ctx *cx; const Ast *first; } ProductSeen;
-
-static void product_seen(void *ud, const Ast *a)
-{
-    ProductSeen *ps = ud;
-    if (!pcrec_look_is_product(ps->cx, a)) return;
-    if (!ps->first || a->reg_at < ps->first->reg_at) ps->first = a;
-}
 
 /* [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1) THE ISLAND's EXCLUSION
  * LIST, a declared first-match table: each row a node kind the character-
@@ -520,11 +437,12 @@ static const Ast *ix_start_anchor(Ctx *cx, const Ast *a)
     (void)cx;
     return pcrec_start_anchor_of(a);
 }
+/* The attempt's earliest product node, off its record (U3 step 1
+ * PRODUCT-NODE-RECORD, `pcrec_look_product_first`). */
 static const Ast *ix_product(Ctx *cx, const Ast *a)
 {
-    ProductSeen ps = { cx, NULL };
-    pcrec_ast_visit(a, product_seen, &ps);
-    return ps.first;
+    (void)a;
+    return pcrec_look_product_first(cx);
 }
 static const IslandExcl island_excls[] = {
     { ISLAND_ANCHOR_WHY,  ix_start_anchor, 0u },
@@ -593,26 +511,15 @@ static bool bot_outside_looks(const Ast *a)
     }
 }
 
-/* Whether a `product`-row lookbehind was seen (`product_lb_seen`'s typed
- * closure, beside `ProductSeen`). */
-typedef struct { Ctx *cx; bool lb; } ProductLbSeen;
-
-/* Records a `product`-row lookbehind. */
-static void product_lb_seen(void *ud, const Ast *a)
-{
-    ProductLbSeen *ps = ud;
-    if (a->k == A_LOOK && a->u.look.behind && pcrec_look_is_product(ps->cx, a))
-        ps->lb = true;
-}
-
+/* `attempt-look`'s verdict: a BOT-family node outside the lookaround
+ * bodies beside a product LOOKBEHIND (the record's `first_lb`) answers the
+ * VM. */
 static unsigned forces_attempt_look(Ctx *cx, const Ast *a, size_t *why_pos,
                                     const char **why)
 {
     (void)why_pos; (void)why;   /* its `why_from_walk` column: the walk names the node */
     if (!bot_outside_looks(a)) return ENGM_DFA | ENGM_VM;
-    ProductLbSeen ps = { cx, false };
-    pcrec_ast_visit(a, product_lb_seen, &ps);
-    return ps.lb ? ENGM_VM : ENGM_DFA | ENGM_VM;
+    return pcrec_look_product_first_lb(cx) ? ENGM_VM : ENGM_DFA | ENGM_VM;
 }
 
 static const EngineAnalysis analyses[] = {
@@ -1603,10 +1510,49 @@ static void fit_trace_admit_attrib(Ctx *cx)
  * `collapse_reason`, `size_drop_rung`); the file header has the full rule
  * catalogue and why each fires where it does — read it before adding a new
  * forcing condition here. */
+#ifdef PCREC_CAND_TRACE
+/* [CHECKERS] U3 step 1 PRODUCT-NODE-RECORD's binding (checkers.md U3 step
+ * 1): the trace build re-runs the askers' OLD whole-AST walk (each node's
+ * `pcrec_look_is_product`, the earliest by `reg_at`; lookbehinds apart) and
+ * fails loudly when the record disagrees, on every compile of the corpus
+ * run. Removed at step 3, once site A reads the record. */
+typedef struct { Ctx *cx; const Ast *first, *first_lb; } ProductWalk;
+
+static void product_walk_visit(void *ud, const Ast *a)
+{
+    ProductWalk *w = ud;
+    if (!pcrec_look_is_product(w->cx, a)) return;
+    if (!w->first || a->reg_at < w->first->reg_at) w->first = a;
+    if (a->u.look.behind && (!w->first_lb || a->reg_at < w->first_lb->reg_at))
+        w->first_lb = a;
+}
+
+static void product_record_selfcheck(Ctx *cx, const Ast *root)
+{
+    ProductWalk w = { cx, NULL, NULL };
+    pcrec_ast_visit(root, product_walk_visit, &w);
+    const Ast *rf = pcrec_look_product_first(cx), *rl = pcrec_look_product_first_lb(cx);
+    if (!w.first != !rf || (rf && rf->reg_at != w.first->reg_at) ||
+        !w.first_lb != !rl || (rl && rl->reg_at != w.first_lb->reg_at))
+        pcrec_ctx_fail(cx, 0, "internal error: PRODUCT-NODE-RECORD disagrees with "
+                       "the whole-AST walk (record first %ld lb %ld, walk first %ld lb %ld)",
+                       rf ? (long)rf->reg_at : -1L, rl ? (long)rl->reg_at : -1L,
+                       w.first ? (long)w.first->reg_at : -1L,
+                       w.first_lb ? (long)w.first_lb->reg_at : -1L);
+    /* the binding's population count (one line per product-bearing attempt) */
+    if (rf && getenv("PCREC_PRODUCT_RECORD_TRACE"))
+        fprintf(stderr, "PRODREC first=%ld lb=%ld\n", (long)rf->reg_at,
+                rl ? (long)rl->reg_at : -1L);
+}
+#endif
+
 void pcrec_select_engine(Ctx *cx, Ast *root)
 {
     EngineFit fit;
     memset(&fit, 0, sizeof fit);
+#ifdef PCREC_CAND_TRACE
+    product_record_selfcheck(cx, root);
+#endif
 
     unsigned mask = ENGM_DFA | ENGM_VM;
     const char *why = NULL;
@@ -1679,7 +1625,10 @@ void pcrec_select_engine(Ctx *cx, Ast *root)
      * node, so every default stamp is today's. */
     if (why_nd || node_walk) {
         const Ast *n = NULL;
-        earliest_dfa_excluding(cx, root, &n, true);
+        earliest_dfa_excluding(cx, root, &n);
+        /* U3 step 1 PRODUCT-NODE-RECORD: the product half off the record */
+        const Ast *pn = pcrec_look_product_first(cx);
+        if (pn && (!n || pn->reg_at < n->reg_at)) n = pn;
         if (!n)
             pcrec_ctx_fail(cx, 0, "internal error: a node-derived engine "
                            "exclusion with no node to name");
