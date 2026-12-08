@@ -338,7 +338,10 @@ These stay unbuilt, as the design and the brief say:
   witness; the R1 effect row; S4414 gains `core`). The rulings file held
   R-1 to R-5 at the last read.
 - **Final make test:** boxqueue job `main-u3s1-test3` (prio 200, owner
-  main; `scripts/boxqueue state main-u3s1-test3`). VERDICT: PENDING.
+  main) at 1d42d5cd2: **GREEN**. It ran 89 of 89 sections, perfrun
+  class green, wall 2334 s, `scripts/verdict`: "VERDICT GREEN: 11
+  completion signal(s), no red line". Log:
+  worktrees/.boxqueue/done/20261208T051733.044762171-200-main-u3s1-test3/job.log.make.
 - **mech S4414:** DETECTED (quoted under Runs). **mech S3912:** DETECTED.
 - **Owed to the manager / later steps:**
   - (a) The `primed-forward` site-floor pin in run_lookaround_diff.sh §4
