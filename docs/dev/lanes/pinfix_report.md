@@ -44,4 +44,4 @@ Branch lane/pinfix at 861c7aa92 plus this report commit. Rulings file empty; no 
 - `start_pinned_assert_routing` READS changed `s1g,s1u` -> `s0,s1u` (its message text reads `fd->s0` and `fd->s1u[...]`; the guard is `dfa_start_beyond_seed || dfa_needs_gseed`, whose reads are the primitives' own rows).
 Nothing else changed. `python3 tests/core/start_readers_check.py`: PASS, 46 functions. `make test-core` niced under boxlock: 25 checks passed, 0 failed, no `*** [test-` line.
 
-OWED: the branch `make test` (queued; key `200-pincensus-b*.test`, perfrun, owner pincensus; verdict unread).
+OWED: the branch `make test` (queued; key `200-pincensus-b202612072124432742368.test`, perfrun, owner pincensus; verdict unread).
