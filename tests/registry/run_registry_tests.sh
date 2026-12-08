@@ -737,9 +737,14 @@ axesn="$(grep -c '^PASS: ' "$AXESOUT" || true)"
 # `product` row's `harness-only:--harness=product` cli_flag is now RUN
 # (pcrec-harness accepts it, build/pcrec refuses it): before, a row with no
 # deny/force macro was skipped.
-if [ "$axesn" -ne 249 ]; then
+# 249 -> 251 at [CHECKERS] U3 step 2 (lane u3s2, 2026-12-08, D206): the
+# `product` row's cli_flag is now its deny `-fno-long-lookaround-dfa` (bit 58),
+# 3 checks (macro/bit, cli flag RUN on build/pcrec, tuning.md `(bit 58)`
+# heading); the `harness-only:` arm is retired with its one producer (-1).
+# Measured: 251 PASS, 0 failed.
+if [ "$axesn" -ne 251 ]; then
     if grep -q "^checks failed: 0" "$AXESOUT"; then
-        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 249." >&2
+        echo "registry: axes_registry_check COVERAGE CHANGED — $axesn passing checks, expected 251." >&2
         echo "registry:   if you added or removed axes/checks on purpose, update this number" >&2
         echo "registry:   in the same commit; if not, coverage was removed" >&2
     else

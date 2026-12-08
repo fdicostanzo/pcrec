@@ -94,9 +94,6 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/assoc.sh"   # [MACPORT] HDR_BIT below is string-keyed (C macro names) — bash 3.2 (this box) has no declare -A at all
 
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
-# [CHECKERS] u2efix (r164 R-8): the internal driver, for a `harness-only:`
-# cli_flag (registry.md §6): the spelling it must take and build/pcrec refuse
-PCREC_HARNESS="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
 TUNING="${TUNING:-$ROOT_DIR/docs/spec/tuning.md}"
 CLIMAIN="${CLIMAIN:-$ROOT_DIR/cli/main.c}"
 MATCHAPI="${MATCHAPI:-$ROOT_DIR/docs/spec/match_api.md}"
@@ -315,20 +312,6 @@ check_cli_flag_accepted() {
     fi
 }
 
-# A `harness-only:SPELLING` cli_flag (registry.md §6: a test-only lever):
-# the internal driver accepts SPELLING and the shipped parser REFUSES it, so
-# the public listing advertises nothing the public binary takes.
-check_cli_flag_harness_only() {
-    local flagtext="${1#harness-only:}" axis="$2" cand="$3"
-    if ! "$TIMEOUT_BIN" 30 "$PCREC_HARNESS" "$flagtext" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
-        bad "[$axis/$cand] cli_flag '$1': the internal driver ($PCREC_HARNESS) REFUSES '$flagtext'"
-    elif "$TIMEOUT_BIN" 30 "$PCREC" "$flagtext" --count-groups --pattern 'a(b)' >/dev/null 2>&1; then
-        bad "[$axis/$cand] cli_flag '$1' is marked harness-only but the shipped parser ACCEPTS '$flagtext'"
-    else
-        ok "[$axis/$cand] cli_flag '$1': the internal driver takes it, the shipped parser refuses it"
-    fi
-}
-
 check_tuning_bit_documented() {
     local bit="$1" axis="$2" cand="$3"
     if ! grep -qE "\(bit $bit\)" "$TUNING"; then
@@ -390,9 +373,6 @@ while IFS=$'\x1f' read -r axis order candidate kind stamp_macro stamp_value \
                 else
                     ok "[$axis/$candidate] cli_flag '$cli_flag' — cli/main.c parses --engine="
                 fi
-                ;;
-            harness-only:*)
-                check_cli_flag_harness_only "$cli_flag" "$axis" "$candidate"
                 ;;
             *)
                 # u2efix (r164 R-8): every dumped spelling is run, a row

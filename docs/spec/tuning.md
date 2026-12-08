@@ -60,6 +60,7 @@
   - [§2.54](#s2-54) `-fno-landmark-walk` — `PCREC_NO_LANDMARK_WALK` (bit 57)
   - [§2.55](#s2-55) The minimum-width stop (no flag)
   - [§2.56](#s2-56) `--window-search-width=N` — the window search's width
+  - [§2.57](#s2-57) `-fno-long-lookaround-dfa` — `PCREC_NO_LONG_LOOKAROUND_DFA` (bit 58)
 - [§3](#s3) The DFA scan's stamps
   - [§3.1](#s3-1) A VM hybrid carries the scan's stamps
   - [§3.2](#s3-2) `rx_info` carries the same facts at run time
@@ -165,6 +166,7 @@
 | 2.54 | `-fno-landmark-walk` | 57 | on | answer-identical | masked | `<PREFIX>_DFA_SCAN` |
 | 2.55 | (no flag: the minimum-width stop) | — | — | answer-identical | — | — |
 | 2.56 | `--window-search-width=N` | — | `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH` (`limits.md` §3.12) | answer-identical | — | `<PREFIX>_DFA_SCAN` |
+| 2.57 | `-fno-long-lookaround-dfa` | 58 | on | answer-identical, engine-moving | masked | `<PREFIX>_ENGINE` |
 
 <a id="s2-1"></a>
 ### 2.1 `-fno-possessify` — `PCREC_NO_POSSESSIFY` (bit 4)
@@ -229,6 +231,8 @@
 <a id="s2-5-p9"></a>[2.5¶9] **Differential:** none of its own. That the hybrid answers the span the pure VM would rides `tests/vm/run_vm_tests.sh` §3.7 and the ceiling-form coverage of `tests/mrl/run_mrl_tests.sh`; `tests/prefilter/run_prefilter_tests.sh` pairs the stamp with an independent read of the emitted `_prefilter(` bodies.
 
 <a id="s2-5-p10"></a>[2.5¶10] **Dial:** no cell, GATE 3 (§5.4).
+
+<a id="s2-5-p11"></a>[2.5¶11] **`-fprefilter` keeps a lookaround of §2.32 row 2 on the VM:** that row (the checker product on the DFA) passes it as its deny `-fno-long-lookaround-dfa` does (§2.57), so a forced hybrid's lookarounds are the VM's inline code.
 
 <a id="s2-6"></a>
 ### 2.6 `-fno-altcls-merge` — `PCREC_NO_ALTCLS_MERGE` (bit 10)
@@ -750,10 +754,10 @@ A fact deny over the run: every consumer sees no run — the run pre-check and `
 | # | row | deny | applies | action |
 |---|---|---|---|---|
 | 1 | `ctx-node` | `-fno-ctx-node` | the body is capture-free and assertion-free, its language is a set of single characters, and every member is one byte of the encoding | the context node: `(?<=C)`, `(?<!C)`, `(?=C)`, `(?!C)` (and the non-atomic and alpha spellings) read "is the previous / next character in `C`" |
-| 2 | `product` | — (test-only lever `--harness=product`, the internal `pcrec-harness` driver only; `--list-axes` lists it as `harness-only:--harness=product`, `registry.md` §6) | the lever is on, and the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless `-fno-ctx-node` denies it | the lookaround hosted as a checker product on the DFA (`docs/design/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile under the lever selects the DFA unless another construct excludes it. Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest DFA-excluding or product node (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`); and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`) |
+| 2 | `product` | `-fno-long-lookaround-dfa` (§2.57); the row is reached only under its test-only lever, `harness-only:--harness=product` (the internal `pcrec-harness` driver only, `registry.md` §6) | the lever is on, and the body is capture-free, assertion-free, cut-free and reference-free, with every repeat bounded; a body row 1 admits takes row 1 first unless `-fno-ctx-node` denies it; `-fprefilter` denies it as its deny does | the lookaround hosted as a checker product on the DFA (`docs/design/checkers.md`): the row's engines are the DFA (the product machine) and the VM (inline code), and a compile under the lever selects the DFA unless another construct excludes it. Two shapes exclude it beyond the other rows of the selection: a pattern that routes to the attempt form (a start anchor `^`, `\A`, `\G` outside every lookaround body) beside a product LOOKBEHIND selects the VM, naming the earliest DFA-excluding or product node (`(?<=...) at pattern offset N`; `--engine=dfa` refuses with `(?<=...) requires the VM engine, which --engine=dfa excludes`); and a product lookaround beside a word boundary over the Unicode word set (`-e utf8 --ucp`) is refused (`a lookaround hosted as a checker product beside a word boundary over the Unicode word set is not supported yet; restrict the word set with (?aW)`) |
 | 3 | `lookaround` | — | always | the lookaround's VM sub-match |
 
-<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes the `lookaround` row (row 2 under the lever, as does any one-character body under `-fno-ctx-node`). Without the lever, row 2 never applies and the table answers as the two rows around it. Default: on.
+<a id="s2-32-p2"></a>[2.32¶2] The predicate is over the language, not the spelling: `(?<=a|b)` and `(?<=[ab])` are the same node, and `(?=a?)`, `(?<=ab)`, `(?<=(a))` are not. The context node is what `\b`/`\B` are: the DFA carries it on its class axis (a per-machine list of context sets, whose atoms index every per-state view) and the VM tests it as one guarded byte read. `\b` and `\B` build the node directly and are not affected by the flag. Under `-e utf8` every member must be ASCII: a non-ASCII member is not readable byte-wise (`(?<=[^a])a` on `80 61` would read the stray continuation byte as in `[^a]`), so such a set takes the `lookaround` row (row 2 under the lever, as does any one-character body under `-fno-ctx-node`). Without the lever, row 2 never applies and the table answers as the two rows around it; nor does it under its deny `-fno-long-lookaround-dfa` (§2.57) or under `-fprefilter` (§2.5), where the walk passes it as if denied. Default: on.
 
 <a id="s2-32-p3"></a>[2.32¶3] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags`. A pattern whose only DFA-excluding construct is such a lookaround compiles to the DFA with the node and to the VM under the denial; `--engine=dfa` with the denial refuses (`(?<=...) requires the VM engine, which --engine=dfa excludes`, on `(?<=a)b` with `--features lookaround`). The bit is masked: an artifact built under the flag reports the same `.flags` as one built without it, and `<PREFIX>_ENGINE` (`"vm"` under the denial, `"dfa"` without) is the observable consequence. No stamp of its own.
 
@@ -1182,6 +1186,17 @@ static inline size_t rx_reqrun(const unsigned char *subject, size_t n, size_t po
 
 <a id="s2-56-p4"></a>[2.56¶4] **Dial:** no cell (§5.4). Where a dial cell for the width is ever measured, an explicit `--window-search-width=N` beats it, as `--vm-entry-shape=N` beats the dial (`limits.md` §8b¶2). **Stamp:** none of its own; the outcome is `<PREFIX>_DFA_SCAN` (`"cover"` or another scan).
 
+<a id="s2-57"></a>
+### 2.57 `-fno-long-lookaround-dfa` — `PCREC_NO_LONG_LOOKAROUND_DFA` (bit 58)
+
+<a id="s2-57-p1"></a>[2.57¶1] **Denies** the DFA's checker product for a LONG lookaround: row 2 (`product`) of the lookaround lowering table, axis `ctx-node` (§2.32). "Long" is that row's own applies cell read against row 1's: a lookaround whose body can match more than one character, or one non-ASCII character under `-e utf8` (a body of single one-byte characters is row 1's context node, which `-fno-ctx-node` denies). Denied, the walk passes row 2 and such a lookaround keeps its VM sub-match (row 3), the program this compiler emitted before the checker product. Row 1 is not affected. Default: on.
+
+<a id="s2-57-p2"></a>[2.57¶2] ANSWER-IDENTICAL, and ENGINE-MOVING without being kept in `rx_info.flags` (§2.32¶3's shape): a pattern whose only DFA-excluding construct is such a lookaround compiles to the DFA with the row and to the VM under the denial; `--engine=dfa` with the denial refuses. The bit is masked; `<PREFIX>_ENGINE` is the observable consequence. No stamp of its own. Today row 2 applies only under its test-only lever (§2.32¶1), so without that lever the flag changes no artifact.
+
+<a id="s2-57-p3"></a>[2.57¶3] **`-fprefilter` has the same effect on the row** (§2.5¶11): the row is the DFA's host of the lookaround, and a forced VM hybrid keeps the lookaround on the VM.
+
+<a id="s2-57-p4"></a>[2.57¶4] **Dial:** no cell (§5.4). Design: `docs/design/checkers.md` "U3: the default flip", step 2; D206.
+
 <a id="s3"></a>
 ## 3. The DFA scan's stamps
 
@@ -1283,6 +1298,7 @@ $ build/pcrec -p rx -o - --pattern 'a(b|c)+d' | grep -E '^#define RX_(ENGINE |VM
 | `flags` bit `PCREC_NO_POSS_BREF_FIRST` | `-fno-poss-bref-first` | §2.45 |
 | `flags` bit `PCREC_NO_REV_END` | `-fno-rev-end` | §2.46 |
 | `flags` bit `PCREC_NO_LANDMARK_WALK` | `-fno-landmark-walk` | §2.54 |
+| `flags` bit `PCREC_NO_LONG_LOOKAROUND_DFA` | `-fno-long-lookaround-dfa` | §2.57 |
 | `unroll_k` (`PCREC_UNROLL_K_DEFAULT` = 0) | `--unroll=K` | §2.10 |
 | `vm_entry_shape` (`PCREC_VM_ENTRY_AUTO` = 0, `_PLAIN`, `_SHARED`, `_FORWARD`, `_INLINE`) | `--vm-entry-shape=N` | §2.21 |
 | `engine` (`PCREC_ENGINE_AUTO` / `_DFA` / `_VM`) | `--engine=E` | §2.11 |

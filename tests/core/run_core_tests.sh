@@ -594,6 +594,35 @@ if "$HARN" --features lookaround -p rx -o "$ld/g.c" --pattern '(?<=ab)c' 2>"$ld/
 else
     bad "lever row: (?<=ab)c without the lever does not keep the fallback's reason: $(grep -h RX_ENGINE_WHY "$ld/g.h" "$ld/g.c" 2>/dev/null | head -1)$(head -1 "$ld/err")"
 fi
+# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7): the row's DENY and its
+# `-fprefilter` YIELD, each held to the public binary's own artifact (the
+# reference is `pcrec`, the sibling of $HARN, compiled WITHOUT the lever).
+# (1) the deny's kill (S4423): under the lever plus `-fno-long-lookaround-dfa`
+# `(?<=ab)c` keeps the VM with today's WHY, byte-equal to the default build.
+# (2) the yield's witness (S4424): under the lever plus `-fprefilter` it compiles
+# (rc 0; a product node would leave no VM to attach the prefilter to) and is
+# byte-equal to `pcrec -fprefilter`.
+PUB="$(dirname "$HARN")/pcrec"
+ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fno-long-lookaround-dfa --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fno-long-lookaround-dfa keeps (?<=ab)c on the VM, byte-equal to the default build (the deny)"
+else
+    bad "lever row: (?<=ab)c under the lever and -fno-long-lookaround-dfa is not the default's VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+fi
+ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fprefilter --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fprefilter compiles (?<=ab)c byte-equal to pcrec -fprefilter (row 2 yields to the forced hybrid)"
+else
+    bad "lever row: (?<=ab)c under the lever and -fprefilter is not pcrec -fprefilter's artifact: $(head -1 "$ld/got.err")$(head -1 "$ld/ref.err")"
+fi
 
 # [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
 # structural check: every function under src/ reading a machine's start
