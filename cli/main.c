@@ -242,6 +242,8 @@ static const RaiseOnlyLimit raise_only_limits[] = {
       offsetof(pcrec_options, max_subset_elems) },
     { "--max-auto-dfa-elems",  PCREC_MAX_AUTO_DFA_ELEMS,
       offsetof(pcrec_options, max_auto_dfa_elems) },
+    { "--max-lookaround-dfa-cells", PCREC_MAX_LOOKAROUND_DFA_CELLS,
+      offsetof(pcrec_options, max_lookaround_dfa_cells) },
 };
 #define N_RAISE_ONLY_LIMITS \
     ((int)(sizeof raise_only_limits / sizeof raise_only_limits[0]))
@@ -406,6 +408,12 @@ static void usage(FILE *f)
           "                 the DFA attempt is abandoned and the compile\n"
           "                 falls back to the VM. --engine=dfa is unaffected\n"
           "                 and pays --max-subset-elems' own cap instead\n"
+          "  --max-lookaround-dfa-cells=N\n"
+          "                 RAISE the cells budget of a lookaround the DFA\n"
+          "                 hosts (default 16,384 table cells per compile\n"
+          "                 attempt). Over it the lookaround is declined and\n"
+          "                 the compile ships the artifact it would have\n"
+          "                 built without the lookaround DFA. Raise-only\n"
           "  --backtrack-frames=N  the resume-stack capacity. Default: sized\n"
           "                 exactly where the pattern's depth is statically\n"
           "                 bounded, a stamped default otherwise\n"

@@ -107,6 +107,7 @@ PCREC_MAX_DFA_STATES_TABLE
 PCREC_MAX_TABLE_ENTRIES
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
+PCREC_MAX_LOOKAROUND_DFA_CELLS
 PCREC_MAX_VM_NODES
 PCREC_MAX_VM_REPEAT_COPIES
 PCREC_MAX_VM_REPLICATION_PRODUCT
@@ -181,8 +182,8 @@ RXT_FROM_NEST_MAX
 EOF
 )"
 
-if [ "$n" -eq 82 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
-    ok "[count] --list-limits reports all 82 named rows, exactly the manifest this script carries"
+if [ "$n" -eq 83 ] && [ "$NAMES" = "$EXPECT_NAMES" ]; then   # 83 at [CHECKERS] U3 step 3 (PCREC_MAX_LOOKAROUND_DFA_CELLS, the lookaround DFA's cells budget, D206); 82 at [COVER-CAP] stage 2 (PCREC_DEFAULT_WINDOW_SEARCH_WIDTH, cover_cap.md §11.2); 81 at [COVER-CAP] stage 1 (the span slice's subset budget retired with the slice, cover_cap.md §3.1); 82 at R-38 K38-2 (PCREC_MAX_REQ_RUN_EMIT retired, span_runs_sheet.md §4.3; restored to the count by lane k382m); 82 at the [RUN-POS-SET] catch-up merge (lane altcatch): both sides took 78 -> 80 with different rows, git kept the shared LA_* pair once; 84 at [UCP] U3 (PCREC_MAX_CHAR_STEP_SETS, PCREC_MAX_CHAR_STEP_ATOMS); 83 at review r4 ucpu3 RULES-9 (PCREC_UCP_NARROW_MAX_INTERVALS retired: every UCP set compiles, the knee routed nothing)
+    ok "[count] --list-limits reports all 83 named rows, exactly the manifest this script carries"
 else
     bad "[count] --list-limits reports $n row(s); manifest mismatch — a row was added, removed or renamed. Diff:"
     diff <(printf '%s\n' "$EXPECT_NAMES") <(printf '%s\n' "$NAMES") >&2 || true
@@ -721,12 +722,13 @@ PCREC_MAX_NFA_STATES
 PCREC_MAX_DFA_STATES_GOTO
 PCREC_MAX_SUBSET_ELEMS
 PCREC_MAX_AUTO_DFA_ELEMS
+PCREC_MAX_LOOKAROUND_DFA_CELLS
 EOF
 )"
 if [ "$RAISE_ONLY_NAMES" = "$EXPECT_RAISE_ONLY" ]; then
-    ok "[override-src] cli/main.c's raise_only_limits[] table names exactly the 6 expected limits.def rows"
+    ok "[override-src] cli/main.c's raise_only_limits[] table names exactly the 7 expected limits.def rows"
 else
-    bad "[override-src] cli/main.c's raise_only_limits[] table drifted from the expected 6-row manifest -- a raise-only flag was added, removed or renamed with this check's manifest left behind. Diff:"
+    bad "[override-src] cli/main.c's raise_only_limits[] table drifted from the expected 7-row manifest -- a raise-only flag was added, removed or renamed with this check's manifest left behind. Diff:"
     diff <(printf '%s\n' "$EXPECT_RAISE_ONLY") <(printf '%s\n' "$RAISE_ONLY_NAMES") >&2 || true
 fi
 

@@ -75,6 +75,7 @@ static const LimitRead limit_reads[PCREC_LIMID_N_] = {
     READ_FIXED(PCREC_MAX_TABLE_ENTRIES),
     READ_RAISE(PCREC_MAX_SUBSET_ELEMS,    max_subset_elems),
     READ_RAISE(PCREC_MAX_AUTO_DFA_ELEMS,  max_auto_dfa_elems),
+    READ_RAISE(PCREC_MAX_LOOKAROUND_DFA_CELLS, max_lookaround_dfa_cells),
 };
 #undef READ_FIXED
 #undef READ_RAISE

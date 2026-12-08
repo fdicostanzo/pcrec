@@ -13,6 +13,7 @@
     - [§3.3.2](#s3-3-2) The raise-only overrides
     - [§3.3.3](#s3-3-3) The DFA-side exceptions
     - [§3.3.4](#s3-3-4) The auto-route budget and the prefilter retry
+    - [§3.3.4a](#s3-3-4a) The lookaround DFA's cells budget
     - [§3.3.5](#s3-3-5) What is not promised
   - [§3.4](#s3-4) The buffer sizing surface
   - [§3.4a](#s3-4a) Reading a limit from a program: `pcrec_limits_tsv`
@@ -113,7 +114,7 @@
 <a id="s3-3-2"></a>
 #### 3.3.2 The raise-only overrides
 
-<a id="s3-3-2-p1"></a>[3.3.2¶1] `--max-nfa-states=N`, `--max-dfa-states-goto=N` and `--max-subset-elems=N` raise the matching ceiling per compile; `--max-auto-dfa-elems=N` raises the auto-route budget (§3.3.4); `--max-emit-code-bytes=N` and `--max-emit-bytes=N` raise the size caps (§8.6). A value below the built-in default is refused as a malformed option, so an override can never manufacture a refusal. The library members are `max_nfa_states`, `max_dfa_states_goto`, `max_subset_elems`, `max_auto_dfa_elems`, `max_emit_code_bytes`, `max_emit_bytes` of `pcrec_options`; `0` means the built-in default.
+<a id="s3-3-2-p1"></a>[3.3.2¶1] `--max-nfa-states=N`, `--max-dfa-states-goto=N` and `--max-subset-elems=N` raise the matching ceiling per compile; `--max-auto-dfa-elems=N` raises the auto-route budget (§3.3.4); `--max-lookaround-dfa-cells=N` raises the lookaround DFA's cells budget (§3.3.4a); `--max-emit-code-bytes=N` and `--max-emit-bytes=N` raise the size caps (§8.6). A value below the built-in default is refused as a malformed option, so an override can never manufacture a refusal. The library members are `max_nfa_states`, `max_dfa_states_goto`, `max_subset_elems`, `max_auto_dfa_elems`, `max_lookaround_dfa_cells`, `max_emit_code_bytes`, `max_emit_bytes` of `pcrec_options`; `0` means the built-in default.
 
 <a id="s3-3-2-p2"></a>[3.3.2¶2] `PCREC_MAX_DFA_STATES_TABLE`, `PCREC_MAX_TABLE_ENTRIES` and `PCREC_MAX_VM_NODES` have no override. The table engine's transition cell is a 16-bit integer (the premultiplied form reserves 65,535 as its dead sentinel), so 32,000 states already sits just under what the cell can represent; raising the ceiling needs a wider cell type, which is an `abi` event.
 
@@ -132,6 +133,17 @@
 <a id="s3-3-4-p2"></a>[3.3.4¶2] When an emitted-size cap refuses an artifact, the driver makes one more attempt with the VM hybrid's prefilter built from the count-collapsed language (`tuning.md` §2.17) and refuses only if that is over the caps too. No pattern that compiles stops compiling because of it. The retry adds attempts, never headroom: nothing is emitted past a cap, and a pattern is refused unless some attempt produces an artifact under it. `-fno-prefilter-collapse` denies it; the ladder's next row then drops the prefilter instead (§8.4). The retry never applies where the DFA is the engine, where the language must be exact, and it ships no prefilter where the collapsed language is nullable (`tuning.md` §2.17 carries the rule, the stamps and the flag interactions).
 
 <a id="s3-3-4-p3"></a>[3.3.4¶3] Under `--engine=auto` a DFA artifact is a selection, so its emitted size is a selection outcome as its state count is (§3.3.3): an auto-selected DFA artifact still over an emitted-size cap after the DFA's own rungs is declined and the pattern compiles on the VM, with no prefilter (§8.4 rung 4b). `--engine=dfa` keeps the refusal, as does `--size-cap=refuse` (§8.4¶3), and so does a pattern the VM cannot host (a character-stepped machine, §3.9¶4) or a compile under `-fprefilter`. The VM artifact the decline ships can give up on a subject the DFA would have answered, and never answers wrongly (§8.4¶4a); a decline followed by a VM artifact that is also over a cap is refused with the VM's figures (§8.4¶4).
+
+<a id="s3-3-4a"></a>
+#### 3.3.4a The lookaround DFA's cells budget
+
+<a id="s3-3-4a-p1"></a>[3.3.4a¶1] `PCREC_MAX_LOOKAROUND_DFA_CELLS` (16,384) bounds a compile attempt whose lookaround the DFA hosts (`tuning.md` §2.32 row 2, the checker product). Its unit is the transition-table cell of `PCREC_MAX_TABLE_ENTRIES` (a state's byte classes, plus its character cells on a character-stepped machine), summed over every MANDATORY machine of the attempt, each lookaround's own machine and priming table included, as the cells are interned and before minimization; an optional machine (the anchored match-here machine, §3.3.3¶2) does not count. It is a selection knee: crossing it never refuses a compile by itself. Two tests read it, both on such an attempt only: a LOWER BOUND, before any machine is built, the sum over the lookarounds the first NFA hosts of (the body's shortest match in bytes, plus one), which no machine for that body can undercut; and the running count, at each interned state.
+
+<a id="s3-3-4a-p2"></a>[3.3.4a¶2] Crossing either test, or any other DFA-side limit of such an attempt (the state ceilings and `PCREC_MAX_TABLE_ENTRIES` of §3.3.1, the subset budgets of §3.3.4, the NFA ceiling, and the emitted-size caps of §8), DECLINES the lookaround DFA: the compile is retried as under `-fno-long-lookaround-dfa` (`tuning.md` §2.57), and ships that compile's artifact, which differs from it only in the stamps that say why: `<PREFIX>_ENGINE_SEL "declined-lookaround-dfa"` and a `<PREFIX>_ENGINE_WHY` naming the limit (`match_api.md` §6.3.3). Under `--engine=dfa` the retry ends as that deny's compile ends, so where the deny refuses the pattern, the decline refuses it with the same diagnostic. Under `-fprefilter` the row does not apply (`tuning.md` §2.5¶11), so nothing is declined. The decline is the first row of the fallback table (§8.4), ahead of every DFA overflow and size rung, so no other row's retry runs before it.
+
+<a id="s3-3-4a-p3"></a>[3.3.4a¶3] `--max-lookaround-dfa-cells=N` (library: `pcrec_options.max_lookaround_dfa_cells`) raises the budget per compile, raise-only as §3.3.2's overrides, and moves both tests; `0` means the built-in. It does not move the other limits of ¶2, which keep their own levers. `-fno-long-lookaround-dfa` is the opposite remedy: no lookaround DFA, so nothing to bound.
+
+<a id="s3-3-4a-p4"></a>[3.3.4a¶4] The budget admits some lookaround DFAs larger than the artifact they replace, a named exception to the optimization loop's landing bar (`decisions.md` D206): measured at 16,384 they reach up to 5.5 times its bytes (`(?<=ab{64})b*`, constructed; `(?<!x{300})c+`, 5.2 times, the largest from the corpus), against a median of 0.63 over the patterns the lookaround DFA moves. The value is the power of two nearest the geometric centre of the measured gap between the largest such DFA meant to be kept and the smallest meant to be declined (`docs/design/checkers.md`, "U3: the default flip").
 
 <a id="s3-3-5"></a>
 #### 3.3.5 What is not promised
