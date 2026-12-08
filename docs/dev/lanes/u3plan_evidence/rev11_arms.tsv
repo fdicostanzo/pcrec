@@ -1,0 +1,149 @@
+tag	group	arm	flags	D_rc	D_eng	D_sel	D_bytes	D_ins	D_whylines	L_rc	L_eng	L_sel	L_bytes	L_ins	D_vs_L	T_pb0	T_lb	T_acells0	T_exit0	T_attempts	K_rc	K_decline	SITE_rev11	D_why	L_refusal	pattern
+mover	small	auto	-	0	vm	selected	22158	36961183	2	0	dfa	selected	15560	27291388	differ	1	3	71	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab)c
+mover	small	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	15558		-	1	3	71	done	1	0	-	admit	-	-	(?<=ab)c
+mover	small	pf	-fprefilter	0	vm	selected	22158		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab)c
+mover	small	utf8	-e utf8	0	vm	selected	28085		2	0	dfa	selected	19521		differ	1	3	71	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab)c
+mover	small	ucp	-e utf8 --ucp	0	vm	selected	28095		2	0	dfa	selected	19531		differ	1	3	71	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab)c
+mover	small	cmt	-fcomments	0	vm	selected	37239		3	0	dfa	selected	24419		differ	1	3	71	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab)c
+mover	small	noctx	-fno-ctx-node	0	vm	selected	22158		2	0	dfa	selected	15560		differ	1	3	71	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab)c
+A-x65	A	auto	-	0	vm	selected	23058	60168862	2	0	vm	overflowed-dfa	20606	3935366337	differ	1	65536	15490	refused:checker-forward	2	0	-	A	(\?<=...) at pattern offset 0	-	(?<=a{65535})x
+A-x65	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	65536	19594	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?<=a{65535})x
+A-x65	A	pf	-fprefilter	0	vm	selected	23058		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{65535})x
+A-x65b	A	auto	-	0	vm	selected	33640	65241609	2	0	vm	overflowed-dfa	31341	3940226164	differ	1	65001	15490	refused:checker-forward	2	0	-	A	(\?<=...) at pattern offset 0	-	(?<=(?:a{1000}){65})x
+A-x65b	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	65001	19594	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?<=(?:a{1000}){65})x
+A-x65b	A	pf	-fprefilter	0	vm	selected	33640		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=(?:a{1000}){65})x
+A-31999	A	auto	-	0	vm	selected	23058	60166430	2	0	vm	overflowed-dfa	20606	3776791492	differ	1	32000	15490	refused:checker-forward	2	0	-	A	(\?<=...) at pattern offset 0	-	(?<=a{31999})x
+A-31999	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	32000	19594	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?<=a{31999})x
+A-31999	A	pf	-fprefilter	0	vm	selected	23058		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{31999})x
+A-32000	A	auto	-	0	vm	selected	23058	60164729	2	0	vm	overflowed-dfa	20606	3776754777	differ	1	32001	15490	refused:checker-forward	2	0	-	A	(\?<=...) at pattern offset 0	-	(?<=a{32000})x
+A-32000	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	32001	19594	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?<=a{32000})x
+A-32000	A	pf	-fprefilter	0	vm	selected	23058		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{32000})x
+A-ahead32000	A	auto	-	0	vm	selected	22426	59785091	2	0	vm	overflowed-dfa	19878	233634385	differ	1	32001	64000	refused:checker-forward	2	8	cells:16386	A	(\?=...) at pattern offset 1	-	x(?=y{32000})
+A-ahead32000	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	32001	64000	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern of	x(?=y{32000})
+A-ahead32000	A	pf	-fprefilter	0	vm	selected	22426		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?=...) at pattern offset 1	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	x(?=y{32000})
+A-nest	A	auto	-	0	vm	selected	37030	68017560	2	0	vm	overflowed-dfa	34633	1009967270	differ	1	40001	96000	refused:checker-forward	2	8	cells:16386	A	(\?<=...) at pattern offset 0	-	(?<=(?:ab{99}){400})x
+A-nest	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	40001	96000	refused:checker-forward	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern of	(?<=(?:ab{99}){400})x
+A-nest	A	pf	-fprefilter	0	vm	selected	37030		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=(?:ab{99}){400})x
+A-two9000	A	auto	-	0	vm	selected	24297	83726955	2	0	vm	overflowed-dfa	21845	3691783063	differ	1	9001	15490	refused:checker-forward	2	0	-	C	(\?<=...) at pattern offset 0	-	(?<=a{9000})x(?=y{9000})
+A-two9000	A	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	18002	133614	refused:checker-reverse	1	8	cells:16386	A	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?<=a{9000})x(?=y{9000})
+A-two9000	A	pf	-fprefilter	0	vm	selected	24297		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{9000})x(?=y{9000})
+B-pL	B	auto	-e utf8	0	vm	selected	39752	512947754	2	0	dfa	selected	692333	1094758961	differ	1	2	253248	done	1	8	cells:16435	B	(\?<=...) at pattern offset 0	-	(?<=\\p{L})x
+B-pL	B	dfa	-e utf8 --engine=dfa	1	-	-	0		0	0	dfa	forced	692331		-	1	2	253248	done	1	8	cells:16435	B	-	-	(?<=\\p{L})x
+B-pL	B	pf	-e utf8 -fprefilter	0	vm	selected	39752		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=\\p{L})x
+B-npL	B	auto	-e utf8	0	vm	selected	39947	308117928	2	0	dfa	selected	664711	931881549	differ	1	2	253248	done	1	8	cells:16435	B	(\?<!...) at pattern offset 0	-	(?<!\\p{L})x
+B-npL	B	dfa	-e utf8 --engine=dfa	1	-	-	0		0	0	dfa	forced	664709		-	1	2	253248	done	1	8	cells:16435	B	-	-	(?<!\\p{L})x
+B-npL	B	pf	-e utf8 -fprefilter	0	vm	selected	39947		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<!...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<!\\p{L})x
+B-r161-1	B	auto	-	0	vm	selected	62258	39714665	2	0	dfa	size-cap-retry	788950	3118232212	differ	1	39	384966	retry	2	8	cells:16389	B	(\?<=...) at pattern offset 4	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-1	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	788942		-	1	39	384966	retry	2	8	cells:16389	B	-	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-1	B	pf	-fprefilter	0	vm	selected	62258		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 4	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	B	auto	-	0	vm	selected	99762	52262259	2	0	dfa	selected	791226	2628283907	differ	1	78	491967	done	1	8	cells:16386	B	(\?<=...) at pattern offset 4	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	791224		-	1	78	491967	done	1	8	cells:16386	B	-	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-2	B	pf	-fprefilter	0	vm	selected	99762		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 4	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	B	auto	-	0	vm	selected	212294	129667151	2	0	dfa	selected	797792	8867583103	differ	1	195	810864	done	1	8	cells:16386	B	(\?<=...) at pattern offset 4	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	797790		-	1	195	810864	done	1	8	cells:16386	B	-	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-5	B	pf	-fprefilter	0	vm	selected	212294		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 4	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	B	auto	-	0	vm	selected	67037	987759310	2	0	vm	collapsed-prefilter	66903	18290792705	differ	1	390	822555	refused:search	8	8	cells:16386	B	(\?<=...) at pattern offset 4	-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	B	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	390	985176	refused:search	1	8	cells:16386	B	-	pcrec: pattern too complex for the DFA engine (subset construction exceeds 48000000 state-	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-r161-10	B	pf	-fprefilter	0	vm	selected	67037		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 4	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:n(?<=an{1,250})|o(?<=bo{1,250})|p(?<=cp{1,250})|q(?<=dq{1,250})|r(?<=er{1,250
+B-ucp	B	auto	-e utf8 --ucp	0	vm	selected	313846	2253732360	2	0	dfa	selected	767258	3582829046	differ	1	3	268731	done	1	8	cells:16434	B	(\?<!...) at pattern offset 0	-	(?<!\xe9)\\w+
+B-ucp	B	dfa	-e utf8 --ucp --engine=dfa	1	-	-	0		0	0	dfa	forced	767256		-	1	3	268731	done	1	8	cells:16434	B	-	-	(?<!\xe9)\\w+
+B-ucp	B	pf	-e utf8 --ucp -fprefilter	0	vm	selected	313846		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<!...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<!\xe9)\\w+
+B-aab13	B	auto	-	0	vm	declined-nullable-default	26101	30020788	2	0	dfa	selected	920615	6604978636	differ	1	15	123648	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a[ab]{13})b*
+B-aab13	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	920613		-	1	15	123648	done	1	8	cells:16386	B	-	-	(?<=a[ab]{13})b*
+B-aab13	B	pf	-fprefilter	0	vm	selected	30840		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a[ab]{13})b*
+B-AZ12	B	auto	-	0	vm	selected	23526	42759183	2	0	dfa	selected	830062	1444221946	differ	1	14	82082	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=[A-Z][A-Za-z]{12})x
+B-AZ12	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	830060		-	1	14	82082	done	1	8	cells:16386	B	-	-	(?<=[A-Z][A-Za-z]{12})x
+B-AZ12	B	pf	-fprefilter	0	vm	selected	23526		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=[A-Z][A-Za-z]{12})x
+B-adot12	B	auto	-	0	vm	selected	23486	37226908	2	0	dfa	selected	828642	1438844708	differ	1	14	82082	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a.{12})x
+B-adot12	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	828640		-	1	14	82082	done	1	8	cells:16386	B	-	-	(?<=a.{12})x
+B-adot12	B	pf	-fprefilter	0	vm	selected	23486		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a.{12})x
+B-dw10	B	auto	-	0	vm	selected	25190	25958187	2	0	dfa	selected	203519	235823959	differ	1	12	20620	done	1	8	cells:16388	B	(\?<=...) at pattern offset 0	-	(?<=\\d\\w{10})\\s
+B-dw10	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	203517		-	1	12	20620	done	1	8	cells:16388	B	-	-	(?<=\\d\\w{10})\\s
+B-dw10	B	pf	-fprefilter	0	vm	selected	25190		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=\\d\\w{10})\\s
+B-a2000	B	auto	-	0	vm	selected	23049	60162985	2	0	dfa	selected	145861	569669374	differ	1	2001	30021	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a{2000})x
+B-a2000	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	145859		-	1	2001	30021	done	1	8	cells:16386	B	-	-	(?<=a{2000})x
+B-a2000	B	pf	-fprefilter	0	vm	selected	23049		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{2000})x
+B-adot13	B	auto	-	0	vm	selected	23486	37227281	2	0	vm	size-cap-retry	20998	6364195577	differ	1	15	164013	retry	4	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a.{13})x
+B-adot13	B	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	15	164013	retry	3	8	cells:16386	B	-	pcrec: pattern too large: 1188552 bytes of emitted C source (limit 1000000, ~197 KB .o). L	(?<=a.{13})x
+B-adot13	B	pf	-fprefilter	0	vm	selected	23486		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a.{13})x
+B-adot14	B	auto	-	0	vm	selected	23486	37227833	2	0	vm	overflowed-dfa	20936	100622605	differ	1	16	96000	refused:checker-forward	2	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a.{14})x
+B-adot14	B	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	16	96000	refused:checker-forward	1	8	cells:16386	B	-	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern of	(?<=a.{14})x
+B-adot14	B	pf	-fprefilter	0	vm	selected	23486		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a.{14})x
+B-aab14	B	auto	-	0	vm	declined-nullable-default	26179	31789047	2	0	vm	overflowed-dfa	26208	125678777	differ	1	16	96000	refused:checker-forward	2	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a[ab]{14})b*
+B-aab14	B	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	16	96000	refused:checker-forward	1	8	cells:16386	B	-	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern of	(?<=a[ab]{14})b*
+B-aab14	B	pf	-fprefilter	0	vm	selected	30846		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a[ab]{14})b*
+B-zz12	B	auto	-	0	vm	selected	335511	432957154	2	0	dfa	selected	382704	405044483	differ	1	3	41098	done	1	8	cells:16387	B	(\?<=...) at pattern offset 0	-	(?<=zz)[ab]*a[ab]{12}c
+B-zz12	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	382702		-	1	3	41098	done	1	8	cells:16387	B	-	-	(?<=zz)[ab]*a[ab]{12}c
+B-zz12	B	pf	-fprefilter	0	vm	selected	335511		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=zz)[ab]*a[ab]{12}c
+B-zz13	B	auto	-	0	vm	selected	458100	619022998	2	0	dfa	selected	504161	628523411	differ	1	3	82063	done	1	8	cells:16387	B	(\?<=...) at pattern offset 0	-	(?<=zz)[ab]*a[ab]{13}c
+B-zz13	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	504159		-	1	3	82063	done	1	8	cells:16387	B	-	-	(?<=zz)[ab]*a[ab]{13}c
+B-zz13	B	pf	-fprefilter	0	vm	selected	458100		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=zz)[ab]*a[ab]{13}c
+B-layered5	B	auto	-	0	vm	selected	43496	35302175	2	0	dfa	selected	728833	1744661773	differ	1	20	221078	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-layered5	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	728831		-	1	20	221078	done	1	8	cells:16386	B	-	-	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-layered5	B	pf	-fprefilter	0	vm	selected	43496		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=[a-z]{3})(?<!x[0-9])(?<=[a-m][a-z]{2})[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]
+B-crep	B	auto	-	0	vm	collapsed-prefilter	24336	3888321478	2	0	dfa	selected	431923	992417117	differ	1	3	160063	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=ab)c{20000}
+B-crep	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	431921		-	1	3	160063	done	1	8	cells:16386	B	-	-	(?<=ab)c{20000}
+B-crep	B	pf	-fprefilter	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	yields	-	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab)c{20000}
+B-dblexit	B	auto	-	0	vm	collapsed-prefilter	29479	265549088	2	0	vm	collapsed-prefilter	29519	367793553	differ	1	3	128018	refused:search	2	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=ab)c[ab]*a[ab]{20}
+B-dblexit	B	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	3	128018	refused:search	1	8	cells:16386	B	-	pcrec: pattern too complex for the DFA engine (>32000 states; try --engine=vm) (pattern of	(?<=ab)c[ab]*a[ab]{20}
+B-dblexit	B	pf	-fprefilter	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	yields	-	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab)c[ab]*a[ab]{20}
+B-two3000	B	auto	-	0	vm	selected	24297	83726437	2	0	dfa	selected	401015	2185551799	differ	1	6002	84032	done	1	8	cells:16386	B	(\?<=...) at pattern offset 0	-	(?<=a{3000})x(?=y{3000})
+B-two3000	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	401013		-	1	6002	84032	done	1	8	cells:16386	B	-	-	(?<=a{3000})x(?=y{3000})
+B-two3000	B	pf	-fprefilter	0	vm	selected	24297		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{3000})x(?=y{3000})
+B-ahead9000	B	auto	-	0	vm	selected	22421	59783905	2	0	vm	overflowed-dfa	19971	3825417517	differ	1	9001	60448	refused:checker-reverse	2	8	cells:16386	B	(\?=...) at pattern offset 1	-	x(?=y{9000})
+B-ahead9000	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	264385		-	1	9001	81018	done	1	8	cells:16386	B	-	-	x(?=y{9000})
+B-ahead9000	B	pf	-fprefilter	0	vm	selected	22421		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?=...) at pattern offset 1	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	x(?=y{9000})
+B-dead	B	auto	-	0	vm	selected	334211	432882528	2	0	dfa	selected	321740	421976565	differ	0	0	32832	done	1	0	-	B	(\?<=...) at pattern offset 3	-	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+B-dead	B	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	321738		-	0	0	32832	done	1	0	-	B	-	-	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+B-dead	B	pf	-fprefilter	0	vm	selected	334211		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 3	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:(?<=ab)x){0}[ab]*a[ab]{12}c
+C-a8000	C	auto	-	0	vm	selected	23049	60163011	2	0	vm	overflowed-dfa	20597	3663430504	differ	1	8001	15490	refused:checker-forward	2	0	-	C	(\?<=...) at pattern offset 0	-	(?<=a{8000})x
+C-a8000	C	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	563534		-	1	8001	120021	done	1	8	cells:16386	B	-	-	(?<=a{8000})x
+C-a8000	C	pf	-fprefilter	0	vm	selected	23049		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{8000})x
+C-nfacap	C	auto	-	0	vm	selected	24839	35985473	2	0	vm	overflowed-dfa	22454	30386422	differ	0	0	0	retry	2	0	-	C	(\?=...) at pattern offset 1	-	x(?=(?:y{1,50000}){3})
+C-nfacap	C	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	none	-	pcrec: pattern too large (NFA exceeds 131072 states; raise with --max-nfa-states) (pattern	x(?=(?:y{1,50000}){3})
+C-nfacap	C	pf	-fprefilter	0	vm	selected	24839		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?=...) at pattern offset 1	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	x(?=(?:y{1,50000}){3})
+C-goto	C	auto	-	0	vm	collapsed-prefilter	21673	138817520	2	0	vm	collapsed-prefilter	21715	146992592	differ	1	3	10003	refused:attempt	2	0	-	C	(\?=...) at pattern offset 5	-	^(?s)(?=.{2}).{12000}
+C-goto	C	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	1	3	10003	refused:attempt	1	1	-	C	-	pcrec: pattern too complex for the DFA engine (>10000 states; try --engine=vm) (pattern of	^(?s)(?=.{2}).{12000}
+C-goto	C	pf	-fprefilter	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	yields	-	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	^(?s)(?=.{2}).{12000}
+C-nfacap-pre	C	auto	-	0	vm	collapsed-prefilter	30254	116133600	2	0	vm	collapsed-prefilter	30302	116141505	differ	0	0	0	retry	2	0	-	C	(\?<=...) at pattern offset 17	-	(?:y{1,50000}){3}(?<=ab)c
+C-nfacap-pre	C	dfa	--engine=dfa	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	none	-	pcrec: pattern too large (NFA exceeds 131072 states; raise with --max-nfa-states) (pattern	(?:y{1,50000}){3}(?<=ab)c
+C-nfacap-pre	C	pf	-fprefilter	1	-	-	0		0	1	-	-	0		-	0	0	0	done	1	1	-	yields	-	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:y{1,50000}){3}(?<=ab)c
+adm-m5904	admit	auto	-	0	vm	selected	22137	66085955	2	0	dfa	selected	44847	80445477	differ	1	37	8401	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-m5904	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	44845		-	1	37	8401	done	1	0	-	admit	-	-	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-m5904	admit	pf	-fprefilter	0	vm	selected	22137		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+adm-x300	admit	auto	-	0	vm	selected	24072	45722107	2	0	dfa	selected	124936	103952425	differ	1	301	6318	done	1	0	-	admit	(\?<!...) at pattern offset 0	-	(?<!x{300})c+
+adm-x300	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	124934		-	1	301	6318	done	1	0	-	admit	-	-	(?<!x{300})c+
+adm-x300	admit	pf	-fprefilter	0	vm	selected	24072		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<!...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<!x{300})c+
+adm-a300	admit	auto	-	0	vm	selected	24036	68877027	2	0	dfa	selected	69623	100883465	differ	1	301	4521	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=a{300})c+
+adm-a300	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	69621		-	1	301	4521	done	1	0	-	admit	-	-	(?<=a{300})c+
+adm-a300	admit	pf	-fprefilter	0	vm	selected	24036		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=a{300})c+
+adm-ab64	admit	auto	-	0	vm	declined-nullable-default	25175	91492351	2	0	dfa	selected	139588	191378126	differ	1	66	7434	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab{64})b*
+adm-ab64	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	139586		-	1	66	7434	done	1	0	-	admit	-	-	(?<=ab{64})b*
+adm-ab64	admit	pf	-fprefilter	0	vm	selected	30324		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab{64})b*
+adm-ab32	admit	auto	-	0	vm	declined-nullable-default	25175	92913566	2	0	dfa	selected	56145	87465262	differ	1	34	2202	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab{32})b*
+adm-ab32	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	56143		-	1	34	2202	done	1	0	-	admit	-	-	(?<=ab{32})b*
+adm-ab32	admit	pf	-fprefilter	0	vm	selected	30324		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab{32})b*
+adm-y300	admit	auto	-	0	vm	selected	22416	59783175	2	0	dfa	selected	23843	89960335	differ	1	301	2718	done	1	0	-	admit	(\?=...) at pattern offset 1	-	x(?=y{300})
+adm-y300	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	23841		-	1	301	2718	done	1	0	-	admit	-	-	x(?=y{300})
+adm-y300	admit	pf	-fprefilter	0	vm	selected	22416		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?=...) at pattern offset 1	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	x(?=y{300})
+adm-dead40000	admit	auto	-	0	vm	selected	19788	57668177	2	0	dfa	selected	10667	36590876	differ	0	0	8	done	1	0	-	admit	(\?<=...) at pattern offset 3	-	(?:(?<=a{40000})x){0}y
+adm-dead40000	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	10665		-	0	0	8	done	1	0	-	admit	-	-	(?:(?<=a{40000})x){0}y
+adm-dead40000	admit	pf	-fprefilter	0	vm	selected	19788		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 3	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:(?<=a{40000})x){0}y
+adm-layered4	admit	auto	-	0	vm	selected	41661	33856227	2	0	dfa	selected	69875	101859308	differ	1	16	9174	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-layered4	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	69873		-	1	16	9174	done	1	0	-	admit	-	-	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-layered4	admit	pf	-fprefilter	0	vm	selected	41661		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=[a-z]{3})(?<!x[0-9])[a-z0-9]{2,6}(?=[a-z0-9]{4})(?![aeiou]{3})
+adm-define9000	admit	auto	-	0	vm	selected	23286	61551569	2	0	dfa	selected	15787	51743182	differ	1	5	113	done	1	0	-	admit	(\?<=...) at pattern offset 10	-	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define9000	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	15785		-	1	5	113	done	1	0	-	admit	-	-	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define9000	admit	pf	-fprefilter	0	vm	selected	23286		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 10	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?(DEFINE)(?<=a{9000})x)(?<=ab{3})y
+adm-define20000	admit	auto	-	0	vm	selected	23289	61556169	2	0	dfa	selected	15790	51744113	differ	1	5	113	done	1	0	-	admit	(\?<=...) at pattern offset 10	-	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-define20000	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	15788		-	1	5	113	done	1	0	-	admit	-	-	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-define20000	admit	pf	-fprefilter	0	vm	selected	23289		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 10	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?(DEFINE)(?<=a{20000})x)(?<=ab{3})y
+adm-row1	admit	auto	-	0	vm	selected	27526	46571744	2	0	dfa	selected	16498	56869246	differ	1	5	140	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-row1	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	16496		-	1	5	140	done	1	0	-	admit	-	-	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-row1	admit	pf	-fprefilter	0	vm	selected	27526		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=ab{3})x(?:(?<=x)){5000}y
+adm-rep2	admit	auto	-	0	vm	selected	38519	57607224	2	0	dfa	selected	7227	33159303	differ	1	126	1058	done	1	0	-	admit	(\?<=...) at pattern offset 3	-	(?:(?<=ab{40})c){2,}
+adm-rep2	admit	dfa	--engine=dfa	1	-	-	0		0	0	dfa	forced	7225		-	1	126	1058	done	1	0	-	admit	-	-	(?:(?<=ab{40})c){2,}
+adm-rep2	admit	pf	-fprefilter	0	vm	selected	38519		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 3	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?:(?<=ab{40})c){2,}
+adm-e100	admit	auto	-e utf8	0	vm	selected	28984	50823735	2	0	dfa	selected	35556	65399967	differ	1	201	4229	done	1	0	-	admit	(\?<=...) at pattern offset 0	-	(?<=\xe9{100})x
+adm-e100	admit	dfa	-e utf8 --engine=dfa	1	-	-	0		0	0	dfa	forced	35554		-	1	201	4229	done	1	0	-	admit	-	-	(?<=\xe9{100})x
+adm-e100	admit	pf	-e utf8 -fprefilter	0	vm	selected	28984		2	1	-	-	0		-	0	0	0	done	1	1	-	yields	(\?<=...) at pattern offset 0	pcrec: -fprefilter requires the VM engine; this pattern compiles to the DFA engine, which 	(?<=\xe9{100})x
