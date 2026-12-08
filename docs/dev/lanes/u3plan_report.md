@@ -196,6 +196,42 @@ No finding is answered by refusal; none was found wrong. One review fact was ref
 - Policy options: the options table in checkers.md (site-B rows measured; rev 9's post-hoc P4 rows withdrawn); recommended LB + cells 16,384 + every overflow exit declining, no bytes row; the elements column (u4) named, not recommended (D77).
 - Open rulings, owner: `size-policy` (recommend (i) with (A), the growers as a named exception to D119 item 4), `deny-tier` (recommend (a) PUBLIC), `deny-spelling` (recommend (a) row-2 only; changed from rev 9), `island-wording` (recommend (b) node-free one string). Manager: `projection-clause` (recommend discharged by the decline); the optional-attempt budget table's timing (proposed after U3, before U4); a [FLAG-DEMOTE] C1 split only if `deny-tier` rules INTERNAL; the red plan-lint on main's filed review texts (13 PL14, not this lane's). RULED: `cells-lever`.
 
+## REVISION 10.1 (lane u3rev101, sonnet, 2026-12-08): review r192 applied
+
+TEXT ONLY: checkers.md "U3: the default flip" REVISION 10.1; no build go; nothing under src/ or tests/ changed. Every figure it adds names its script: `u3plan_evidence/rev101_spot.sh` -> `rev101_spot.txt` (R101-1..3, the counter build of R10-1), `rev101_check.py` -> `rev101_check.txt` (R101-4), and `score10.py` re-run on the committed TSVs (byte-identical to `score10_4a887001c.txt`). Every re-run number equals r192's: x61.40 (rev10_spot.txt's probe), x0.90 (score10 section 3) and x0.85 / x61.89 (section 6), the F1/F5/F6 witnesses' bytes, cells and rc, the movers' median 0.6325.
+
+Process change (r192 ruling 4) applied to my own edits: for every row the design adds to a declared table the section lists every reader found by grep: `fit_rungs[]` (13 compile.c readers, the registry/fallback/island/resource tests, the sabotage rows that quote it, four spec files), `decline_kinds[]`, the new `ESEL` value, the `--list-axes` projections, the WHY's two emit sites, `LEVER_PRODUCT` (two readers + S3898/S3994).
+
+| r192 item | edit in checkers.md |
+|---|---|
+| F1 | new paragraph "PRODUCT-BEARING HAS ONE MEANING": the built-a-checker bit (the counter's `u3c_pb`) is the ONE signal for site B, site C and the row's `applies`; dead-node movers have no decline and are bounded by today's caps (R101-1: 321,740 bytes, 32,832 cells, admitted); witness added to step 3's ADMITTED pins; the step-1 PRODUCT-NODE-RECORD bullet no longer fires |
+| F2 | FIDELITY bullet (score10.py:74: L + D is the bound for EVERY site-C row), standing question 1(b), the options-table cell (x61.9 = bound, probe x61.4), the sentence after the table |
+| F3 | LOWER BOUND paragraph: sum-and-discard pass (option a) with the second lowering stated, the one-body measurement stated, the two-occurrence pin's +-2% reference "owed at step 3" |
+| F4 | fact (4), the "TWO TOTALS" bullet: x0.85 = rev 9's 546 rows, x0.90 = GU3's population |
+| F5 | K7 clause withdrawn; per-arm expected site (auto / `--engine=dfa` / `-fprefilter`) in the SITE C pin; "N1 bounds both" scoped to the auto route |
+| F6 | site C names the goto cap; the per-cap reachability table (cap x minimum cells per state < B); pin `^(?s)(?=.{2}).{12000}`; the "goto-cap route disabled" plant |
+| F7 | the unit stated as the row's cells (two places) |
+| F8 | (ii) the general form is the attempt grain, `grain` column named; unlocks u5-u7; (i) carried row BUILD-SITE-ROWS (the plan row is the manager's) |
+| F9 | every `FitRung` field stated; the `fit_seq_legal[]` pairs (VM-side floor of six, completed by step 3's trace run; dec_fallback.md §1.7 hunk) |
+| F10 | ONE `decline_kinds[]` row arriving as OVERFLOW; `on` = OVERFLOW or SIZE; `FIT_L_PRODUCT` withdrawn |
+| F11 | `--list-axes`: `fallback` rows 3..16 -> 4..17, `engine-route` gains its value at position 4 (5..9 after); declared in step 3's identity bullet; the row's own `axlist` cell |
+| F12 | limits.md section 8.4 gains the row FIRST; the first placement stated as deliberate with what it gives up |
+| F13 | GU1, standing question 3, step 3's pins, the declared list, owner fact (5): THREE stamp lines; the footprint bullet names both emit sites |
+| F14 | step 4a edits `t3_product_applies` and the `applies` text; S3994/S3898 re-aimed or retired in 4a; ONE named dead-lever exemption until 4c (chosen over folding 4c into 4a) |
+| F15 | step 3b: the D27 lane delivers both edits |
+| F16 | GENERAL FORM item (4): the fourth latch is `decline-dfa-size` |
+| F17 | (a) fact (2)/(3) name the gap [9,174, 20,620); (b) option (B) names the layered k = 3 and k = 4; (d) x0.63 (R101-4) |
+| F18 | `lb-narrowing` ACCEPTED (ruling 2), recorded at the narrowing bullet |
+
+Findings reported rather than applied as stated:
+- F3 says rev10.py's `lb` stops inside the FIRST `checker_build`. The committed TSV says otherwise for complete groups (`x:F2-copies` lb 8,200 = 200 bodies; the `-fno-ctx-node` row 10,005): `lb` is a complete sum over every entry built before the first non-checker build line and is partial only where a checker REFUSES first (the two-occurrence pin, by hand). It is the exit PROBE (`PCREC_U3_STOP`) that covers one body. The text states that split.
+- F9's pair set: r192 names no list; I give the VM-side floor (six rows) and leave the complete set to step 3's trace run (the "fit-sequence" invariant is the detector). Not verified by a run, since it needs the build.
+- F5/F6 arms: only `--engine=auto` and `--engine=dfa` were run for the witnesses; `-fprefilter` is marked owed at step 3.
+- F8 (i) is PLAN: filed as a carried row in the section; no plan.md row was written (the manager's).
+- The R101 runs started 00:59, inside the 20:00-01:00 hold's last minute and ending near its end; compile-side only, boxlock, `nice -n 19`, as r192's own re-runs.
+
+Owner questions: `deny-tier`, `deny-spelling`, `island-wording` fit to put as written (r192 ruling 3); `size-policy` after F2/F4/F17, which this revision makes (manager checks against score10.py).
+
 ## STATE AT HANDOFF
 
-Lane u3rev10 (2026-12-08): REVISION 10 delivered on lane/u3plan (checkers.md section "U3: the default flip", this report's "REVISION 10" section, evidence `u3plan_evidence/` rev10/cost10/score10/patch_counter/counter.patch/rev10_spot). Rulings file `u3plan_rulings.md`: empty at every read; last R-n: none. No build go; nothing under src/ or tests/ changed; the counter build is scratch only (`$PCREC_TMPDIR/scratch/u3rev10/tree`, not committed). Next: rev 10's light re-check (r191 ruling 3), then the owner's four questions and the manager's `projection-clause`.
+Lane u3rev101 (2026-12-08): REVISION 10.1 delivered on lane/u3plan (r192 applied; this report's "REVISION 10.1" section; evidence `rev101_spot.sh/.txt`, `rev101_check.py/.txt`); rulings file `u3plan_rulings.md` empty at every read, last R-n: none; next: the READINESS round (one lens per build unit, a fit-row footprint lens, the per-arm site table), then the owner questions. Before it: lane u3rev10 (2026-12-08): REVISION 10 delivered on lane/u3plan (checkers.md section "U3: the default flip", this report's "REVISION 10" section, evidence `u3plan_evidence/` rev10/cost10/score10/patch_counter/counter.patch/rev10_spot). Rulings file `u3plan_rulings.md`: empty at every read; last R-n: none. No build go; nothing under src/ or tests/ changed; the counter build is scratch only (`$PCREC_TMPDIR/scratch/u3rev10/tree`, not committed). Next: rev 10's light re-check (r191 ruling 3), then the owner's four questions and the manager's `projection-clause`.
