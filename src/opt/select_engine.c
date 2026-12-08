@@ -438,7 +438,10 @@ static const Ast *ix_start_anchor(Ctx *cx, const Ast *a)
     return pcrec_start_anchor_of(a);
 }
 /* The attempt's earliest product node, off its record (U3 step 1
- * PRODUCT-NODE-RECORD, `pcrec_look_product_first`). */
+ * PRODUCT-NODE-RECORD, `pcrec_look_product_first`). The record answers per
+ * ATTEMPT, so `a` is unused and this is right only because every caller
+ * passes the attempt's root: a subtree caller would be given the whole
+ * attempt's answer (r195 EQUIV-3). */
 static const Ast *ix_product(Ctx *cx, const Ast *a)
 {
     (void)a;

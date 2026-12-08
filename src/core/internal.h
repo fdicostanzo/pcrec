@@ -6747,7 +6747,10 @@ static inline unsigned pcrec_ast_engines(const Ast *a)
  * also redundant, since a callee is visited at its own LEXICAL position by
  * this same walk regardless. Both callers of this function run BEFORE the
  * call graph binds `.body`, when it is still NULL, so the decline is
- * load-bearing rather than merely correct. */
+ * load-bearing rather than merely correct. (r195 EQUIV-4: that was the two
+ * original callers; the engine selector's record-binding visit runs AFTER the
+ * call graph binds `.body`, where the non-follow is what keeps `(a(?1))` from
+ * looping.) */
 typedef void (*AstVisit)(void *ud, const Ast *a);
 
 /* Iterative pre-order visit over the AST, bounded by NESTING depth rather than
