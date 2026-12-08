@@ -703,7 +703,7 @@ MEASURED on the Linux dev box at 16 workers, 25 s at `EVERY=8` and about
 Its G7 harness-lever fence (`tests/compound/run_lever_fence.sh`) scopes
 check (c) to the PUBLIC SURFACE (docs/guide, README*, examples/, lib/; in
 docs/spec only a line carrying the `harness-only` marker, which
-tests/registry enforces). tests/, scripts/, src/ and cli/ are out of scope,
+tests/compound/run_lever_fence.sh's check (c) requires). tests/, scripts/, src/ and cli/ are out of scope,
 so a new test-only lever needs no allowlist row; controls: an unmarked spec
 or docs/guide mention reds, a marked spec line and a tests/ mention pass.
 

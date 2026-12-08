@@ -1219,13 +1219,14 @@ enum {
 
 /* [CHECKERS] U3 (D206) `-fno-long-lookaround-dfa` -- deny the DFA's checker
  * product for a LONG lookaround (docs/spec/tuning.md §2.57): row 2 of the
- * lookaround lowering table (§2.32), a lookaround whose body can match more
- * than one character, or one non-ASCII character under `-e utf8` (what
- * row 1, the context node, cannot take). Denied, such a lookaround keeps its
- * VM sub-match, as before the checker product. It accepts exactly the same
- * subjects either way, so it is masked out of `rx_info.flags`. Row 1's
- * one-character lookarounds stay `-fno-ctx-node`'s. Deny only. A `#define`
- * for bit 32's reason. */
+ * lookaround lowering table (§2.32), a lookaround row 2 admits and row 1
+ * (the context node) does not take: a body that is not a set of single
+ * one-byte characters (longer, nullable, or non-ASCII under `-e utf8`), or
+ * any admitted body when `-fno-ctx-node` denies row 1. Denied, such a
+ * lookaround keeps its VM sub-match, as before the checker product. It
+ * accepts exactly the same subjects either way, so it is masked out of
+ * `rx_info.flags`. Row 1 is not affected. Deny only. A `#define` for bit
+ * 32's reason. */
 #define PCREC_NO_LONG_LOOKAROUND_DFA PCREC_BIT(58)
 
 /* [ENG-BREP] the counter rung's UNROLL FACTOR, K (counterk_design.md §4.1;

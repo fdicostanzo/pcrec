@@ -13,8 +13,9 @@
 #       the PUBLIC SURFACE a caller reads: docs/guide/, README*, examples/ and
 #       lib/. In docs/spec/ (the contract, which must name a test-only lever
 #       it lists) a mention is allowed only on a line carrying the
-#       `harness-only` marker (the registry's spelling, enforced by
-#       tests/registry/axes_registry_check.sh). tests/, scripts/, src/, cli/
+#       `harness-only` marker (a spec-side marker substring this check
+#       itself requires; tests/registry/axes_registry_check.sh refuses the
+#       lever on build/pcrec). tests/, scripts/, src/, cli/
 #       and memfn/ are the harness's own side and OUT of scope: the fence
 #       guards what a caller can learn of the lever, not where the harness
 #       uses it, so a new test-only lever needs no allowlist row.

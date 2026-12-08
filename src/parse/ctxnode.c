@@ -192,7 +192,7 @@ const PcrecLookRow pcrec_look_rows[] = {
       "the lever is on, and the body is capture-free, assertion-free, "
       "cut-free and reference-free, with every repeat bounded; a body row 1 "
       "admits takes row 1 first unless `-fno-ctx-node` denies it; "
-      "`-fprefilter` denies it as its deny does",
+      "`-fprefilter` also removes the row",
       t3_product_applies, LOOK_BUILD_LOOK, LOOK_DFA_CHECKER, LOOK_VM_INLINE,
       ENGM_DFA | ENGM_VM, LOOK_REACH_WIDTHS, LEVER_PRODUCT,
       /* U3 step 2 (r193 F1): a forced VM hybrid keeps it on the VM */
