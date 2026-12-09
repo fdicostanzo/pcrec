@@ -1822,18 +1822,28 @@ declaration, comment and macro the artifact carries, not only
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
-- <a id="s6-p18"></a>[6¶18] **What changes at a bump:** any change to the emitted scaffolding for
-  identical inputs, whether or not a struct offset moves — a new stamp line, a
-  moved table, a changed comment, an appended field. A bump is paired with a
-  re-pin of the codegen identity gate (`tests/codegen/
-  run_recursion_identity.sh`, comparison (B)) in the same change.
-- <a id="s6-p19"></a>[6¶19] **What is fixed within one `abi`:** the emitted output is byte-exact,
-  whole-file, comments included, for a given pattern, prefix and option set.
+- <a id="s6-p18"></a>[6¶18] **What changes at a bump:** any change to the emitted INTERFACE for
+  identical inputs: an entry, a symbol, the `rx_info` layout or its members, a
+  stamp macro's name or its set of values, and the file's scaffolding
+  (declarations, comment blocks, layout), whether or not a struct offset moves
+  — a new stamp line, a moved table, a changed comment, an appended field. A
+  bump is paired with a re-pin of the codegen identity gate (`tests/codegen/
+  run_recursion_identity.sh`, comparison (B)) in the same change. **What does
+  not change it:** a change that only alters which matcher program, or what
+  program text, a pattern gets (an engine or route selection, a fix, an
+  optimization); such a change re-pins (B) and leaves `abi` where it is
+  (D207).
+- <a id="s6-p19"></a>[6¶19] **What is fixed within one `abi`, and within one build:** the emitted
+  output of ONE pcrec build (one commit) is byte-exact, whole-file, comments
+  included, for a given pattern, prefix and option set. Across builds at one
+  `abi` the interface (¶18) is the same and the matcher program for a pattern
+  may differ; a caller who needs the program unchanged keys on the build, not
+  on `abi`.
   `-fcomments` and `-fno-comments` are two option sets whose artifacts differ
   in comment text and nothing else: the object file, the comment-excluded size
   and every emitted `#define` are identical between them. A caller diffing two
-  artifacts compiled at one `abi` with one option set and finding a difference
-  has found a pcrec bug.
+  artifacts compiled by one pcrec build with one option set and finding a
+  difference has found a pcrec bug.
 - <a id="s6-p20"></a>[6¶20] **What a bump does not carry, pre-v1:** no compatibility story and no
   announcement beyond the number itself (D40 regime 1; the bumped number
   discharges D37's announced-boundary requirement). There is no deprecation

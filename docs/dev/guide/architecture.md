@@ -340,7 +340,7 @@ layout change into an abi event already in flight. **Why:** there are no
 consumers yet; avoidance blocks improvements. **Source:** Frank 2026-08-25; D40,
 D76, D94 (ritual in `coding.md` §3.1).
 history: tier 5
-BEFORE DESIGN: does each remodel the feature carries move bytes? If so, which abi event in flight does it join?
+BEFORE DESIGN: does each remodel the feature carries move interface or scaffolding bytes (program-only moves are a re-pin, no abi step, D207)? If so, which abi event in flight does it join?
 
 ## How a design is written and weighed
 
