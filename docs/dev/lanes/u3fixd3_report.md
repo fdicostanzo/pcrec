@@ -110,3 +110,5 @@ Spec files are cited by section and plan rows by tag. Nothing under src/, cli/, 
   the `CT_CAND` restriction of 3d-D should be reviewed against the vacuity argument alone, given that
   F-6's composed leg shows the CT_LOWER elision answering right under the replay.
 - Scratch to clean: `$PCREC_TMPDIR/scratch/u3fixd3/` (tree copy, objects, drill outputs).
+
+OWED: none
