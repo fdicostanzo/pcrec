@@ -2623,6 +2623,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
   next: after U3 and the open fixes: build the corpus's generated matchers with gcov during one corpus run, list emitted branches never taken (and taken only with nothing in flight, where cheap to tell), counted per emitter site; then a lane writes aimed oracle-verified witnesses for the uncovered branches
   refs: K182; review r199 (ANS-1); docs/dev/learnings.md §3; [MECH-REACH]
+- [PRIME-SPAN] STATE:not-started — DFA walks over a run of one byte class answered by a span scan (general case + census)
+  filed: 2026-12-09 Frank ("Prime run: file unscheduled with a note to the kit. I'd want to have the item look for the general case and a census.")
+  status (2026-12-09): UNSCHEDULED (owner). Seen at U3 3d-A: `(?<!x{300})c+` on a ~300-byte `x` run stays ~x2.1-2.6 vs the VM; priming, forward counter and reverse pass step the run as a table chain. Body: docs/design/plan_row_bodies/PRIME-SPAN.md
+  next: unscheduled; when taken, first the general case and a census (body), only then a design
+  refs: [CHECKERS] U3 step 3d; lane/u3ba report; u3slow report (Mismatch); [CAND-SPAN]; [SPAN-ISEL]; memfn/docs/ideas.md 2026-12-09
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
