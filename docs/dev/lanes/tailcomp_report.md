@@ -273,6 +273,8 @@ The SIMD loop form of the scan edge is named and not built (emit_dfa.c axis I; [
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - Branch lane/tailcomp, committed. The report is this file. The evidence in `docs/dev/lanes/tailcomp_evidence/`:
   - scripts: `population.py`, `population2.py`, `subject_gap.py`, `persub.py`, `drv.c`, `ctr.sh`, `build_cell.sh`, `build_many.sh`, `build_simd.sh`, `stamp_sweep.sh`;
   - population output: `population_large.tsv`;
