@@ -284,13 +284,23 @@ k182_witness() { # k182_witness <label> <pattern> <expected stamp>
     fi
     local gs; gs="$(stamp "$f")"
     [ "$gs" = "$xs" ] || { bad "§2b K182 [$lbl] '$pat' stamps \"$gs\", expected \"$xs\" — tests/offsetskip/'s K182 block no longer reaches the row whose reseed it guards"; return; }
-    # every candidate landing (`scan_position = cand;`) sits directly under
-    # the guard; at least one landing exists
-    if awk '/^ +scan_position = cand;$/ { n++; if (prev !~ /^ +if \(cand != scan_position\) \{$/) bad++ }
-            { prev = $0 } END { exit !(n > 0 && bad == 0) }' "$f"; then
-        ok "§2b K182 [$lbl] '$pat' ($gs) re-seeds the candidate landing only under 'if (cand != scan_position)'"
+    # every candidate landing (`scan_position = cand;`) is the middle of the
+    # exact block: guard line, the assignment, the `forward_state = ` RESEED,
+    # the closing brace at the guard's indent. A reseed outside the guard (the
+    # bug) leaves the closing brace directly after the assignment. At least
+    # one landing exists.
+    if awk '{ L[NR] = $0 }
+            END { n = 0; bad = 0
+              for (i = 1; i <= NR; i++) if (L[i] ~ /^ +scan_position = cand;$/) {
+                n++
+                g = L[i-1]; sub(/\{$/, "", g); ind = g; sub(/if.*/, "", ind)
+                if (L[i-1] !~ /^ +if \(cand != scan_position\) \{$/ ||
+                    L[i+1] !~ /^ +forward_state = / || L[i+2] != ind "}") bad++
+              }
+              exit !(n > 0 && bad == 0) }' "$f"; then
+        ok "§2b K182 [$lbl] '$pat' ($gs) re-seeds the candidate landing only inside 'if (cand != scan_position) { ... }'"
     else
-        bad "§2b K182 [$lbl] '$pat' ($gs) lands on the candidate without the 'if (cand != scan_position)' move guard — a reseed at the scan's own position drops a thread minimization merged into s0 (known_issues K182)"
+        bad "§2b K182 [$lbl] '$pat' ($gs) lands on the candidate without the exact 'if (cand != scan_position) { assign; reseed }' block (the reseed must be INSIDE the guard) — a reseed at the scan's own position drops a thread minimization merged into s0 (known_issues K182)"
     fi
 }
 k182_witness "lb-offset"  '(?<!b)XYZ(?:bXYZ)*c'      offset-set-bounded
