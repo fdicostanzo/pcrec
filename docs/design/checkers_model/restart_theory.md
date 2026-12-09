@@ -335,4 +335,18 @@ ungated and gated by ADMIT; answer vs libpcre2.
 PENDING (the sweep's output is summarised here by `restart/rssum.py`).
 
 ## 6. Open questions (to the manager)
-PENDING.
+
+- `walk-short-move`: on a primed machine where EN fails, a move shorter than W is the only unsound landing kind
+  (Theorem 4). Three answer-identical treatments exist: decline the row (3d-B as designed), WALK the short move (step
+  the machine over at most W - 1 bytes, always exact), or reseed only moves of at least W and walk the rest. Which one
+  3d-B's revision takes is a design/cost choice, not a soundness one.
+- `en-or-fresh`: EN is the exact machine-level condition for FRESH restarts at every landing; `s0-fresh` is stronger.
+  Should 3d-B's fact be EN (same walk plus a product walk), or stay `s0-fresh` with EN named as its general form?
+- `seeded-k-neg`: Theorem 4 PROVES r201's "general form 2" (a seeded machine admits the handoff re-entry at K < 0 with
+  no fact; accept read). `req_k_reentry_sound`'s refusal is then a cost/default-mover question only, on unerased
+  machines. Recorded for whoever owns that row's trigger.
+- `exact-dom`: the exact predicate for rows with Dom restricts EN to continuations on which a short move is possible
+  (no true and no empty-past start at the restart point); it needs the anchored machines in the product walk
+  (O(|cells| x |Q|^2 x |Qa|^2 x ncls)). Not built; the bounded check measures how much EN over-declines without it.
+- `erased-scope`: the VM hybrid's erased prefilter is outside this theory (P0 is false there by design); its restart
+  argument (a filter that never drops a true match) is a separate, smaller statement, not written here.
