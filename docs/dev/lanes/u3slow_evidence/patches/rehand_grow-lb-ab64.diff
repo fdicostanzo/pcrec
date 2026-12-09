@@ -1,0 +1,27 @@
+--- /var/tmp/pcrec-pcrec/scratch/u3slow/art/lever_grow-lb-ab64_plain.c	2026-12-09 10:37:06.793103345 -0500
++++ /var/tmp/pcrec-pcrec/scratch/u3slow/xart/rehand_grow-lb-ab64_plain.c	2026-12-09 10:44:28.352454453 -0500
+@@ -16,7 +16,7 @@
+ #define RX_TUNE "balanced"
+ #define RX_COMPOUND "none"
+ #define RX_TARGETS "none:generic"
+-#include "lever_grow-lb-ab64_plain.h"
++#include "rehand_grow-lb-ab64_plain.h"
+ #include <string.h>
+ 
+ /* =====================================================================
+@@ -221,6 +221,7 @@
+ #endif
+ int rx_search(const unsigned char *subject, size_t subject_length, size_t search_from, ptrdiff_t (*capture_spans)[2])
+ {
++rx_u3_restart:;
+     /* [OPT-REQPOS] every match of this pattern contains the 32 bytes
+      * "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", so a window without them holds no match at all;
+      * the scan is on byte 98 at offset 31 of the run;
+@@ -1497,6 +1498,7 @@
+     rx_forward_state forward_state = handoff_position ? rx_forward_primed_seed_state[forward_prime_row * 3 + rx_forward_byte_class[subject[handoff_position - 1]]] : 0;
+     if (rx_forward_is_stop(forward_state) && !rx_forward_is_dead(forward_state)) goto rx_forward_scan_edge;   // seeded straight onto a scan-edge head
+     for (;;) {
++        if (forward_state == 0 && last_accept_position == (size_t)-1 && scan_position != handoff_position) { search_from = scan_position; goto rx_u3_restart; }
+         if (rx_forward_accepts(rx_forward_is_accepting, forward_state)) last_accept_position = scan_position;
+       rx_forward_scan_views:;
+         if (scan_position >= subject_length) break;
