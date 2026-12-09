@@ -4256,7 +4256,26 @@ enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
        DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
 /* `tagged` (D164 B3): the accept value is a mark-distance set, so an
  * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
- * hand test joined `cover-accept`'s set) */
+ * hand test joined `cover-accept`'s set).
+ * DECLARED WITHOUT A PLANT ([U3-CHECKDEBT] 1, r195 NEWCHECKS-3; fence
+ * corrected r198 WITNESS-1): this bit has NO witness and none can be built
+ * today. `cover-accept`'s only reader is known.c `cc_unmarked` (C5). A tagged
+ * machine (the `Job` machines swapped for the lowered set, compile.c) is made
+ * only for the `rev-end` form, and LOCATE's first-match order
+ * (src/gen/emit_dfa.c `cand_rows[]`: `rev-end` before `cover`) plus the swap's
+ * own `pcrec_revend_form_asked` gate keep a cover ask off it: a tagged
+ * artifact reads `rev-end`, never `cover`. (C1 `finisher-dfa` is NOT the
+ * fence: it never reads the rev-end form, and holds on a tagged artifact.) An
+ * ask made before the swap reads the untagged machine (`cover_key_holds`). A
+ * reorder of those two rows, or a cover ask after the swap, is what would give
+ * the bit a population. Measured 2026-12-08 on this tree: `cover-accept` asked
+ * 1,076 times over the 6,137 distinct `.rxt` patterns, default and
+ * `--harness=kit-proof`, every time with `tagged` false; and a tripwire plant
+ * (abort on a tagged ask) fired 0 times over about 31k compiles (r198
+ * TAGTRIP: 6,142 distinct patterns x {default, kit-proof, product lever}, plus
+ * 916 end-pinned patterns x 14 arms). The bit stays as the guard of a future
+ * route that asks the cover over a tagged machine; the plant that empties the
+ * row (S4422) is not per-bit and is not meant to catch this one. */
 static bool dfact_tagged(const Dfa *d) { return d->tagged; }
 static bool (*const dfact_rows[])(const Dfa *) = {
     pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,

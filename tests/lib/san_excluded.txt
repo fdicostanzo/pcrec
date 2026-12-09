@@ -147,3 +147,7 @@ tests/memfn/run_d27_frame.sh	NO-C-RUN	no compiler invocation of its own: a thin 
 tests/doc_lint/run_doc_index.sh	NO-C-RUN	no compiler invocation: reads files, emitted text or CLI output
 tests/families/run_quoting_diff.sh	OWN-TIER	opt-in [FEAT-FAMILIES] pre-move differential run as a box-queue job, outside make test and make san
 tests/families/run_named_diff.sh	OWN-TIER	opt-in [FEAT-FAMILIES] pre-move differential run as a box-queue job, outside make test and make san
+tests/findings/run_analyzer_pinned.py	OWN-TIER	make test-findings runs it on build/pcrec-analyze, a separate zero-dependency binary that links no pcrec code (analyze/CLAUDE.md); no emitted matcher, so no matcher axis ([U3-CHECKDEBT] 6)
+tests/findings/run_analyzer_tests.py	OWN-TIER	make test-findings runs it on build/pcrec-analyze, a separate zero-dependency binary that links no pcrec code (analyze/CLAUDE.md); no emitted matcher, so no matcher axis ([U3-CHECKDEBT] 6)
+tests/recursion/run_lookbehind_call_sweep.py	NOT-A-SUITE	an ON-DEMAND differential instrument, not part of `make test` (its own docstring); [U3-CHECKDEBT] 6
+tests/subst/d27/lib/run_diff.py	NO-C-RUN	invoked by tests/subst/d27/run_all.sh (the PARENT dir wrapper, itself reasoned above; TT-9 auto-covers a runner only through a same-directory wrapper); [r198 WITNESS-3]

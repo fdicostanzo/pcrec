@@ -86,6 +86,41 @@ for which in producing artifacts; do
     cp "$ES" "$T/es_plant.py"
 done
 
+# [r198 PINS-3] the PLAIN arm and the `-e utf8` arm carry composition floors too
+# (PINS, COMPOSITION_EXTRA_PINS[("-e","utf8")]); the vm-arm loop above plants
+# only its own entry, so these two sat 2/4 below measured with nothing able to
+# fail them. One plant per floor key per arm: clean at the pins, then each floor
+# raised by one (a python-appended assignment, not a sed) goes red.
+for armname in plain utf8; do
+    if [ "$armname" = plain ]; then arm_args=(); tbl='PINS'; else arm_args=(--extra-base="-e utf8"); tbl='COMPOSITION_EXTRA_PINS[("-e", "utf8")]'; fi
+    csweep "${arm_args[@]}"; rc=$?
+    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$T/log" \
+        && ok "composition floors: the $armname arm is clean at its floors APPLIED" \
+        || bad "$armname composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$T/log" | head -3)"
+    arm_pin=$(python3 - "$here" "$tbl" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+d = eval("es." + sys.argv[2])
+print(d["composition_producing_floor"], d["composition_artifacts_floor"])
+PY
+)
+    set -- $arm_pin
+    for which in producing artifacts; do
+        cur=$1; [ "$which" = artifacts ] && cur=$2
+        python3 - "$ES" "$T/es_plant.py" "$tbl" "$which" <<'PY'
+import sys
+src = open(sys.argv[1]).read()
+hook = 'if __name__ == "__main__":\n    completion_trailer()'
+assert src.count(hook) == 1
+plant = '%s["composition_%s_floor"] += 1\n' % (sys.argv[3], sys.argv[4])
+open(sys.argv[2], "w").write(src.replace(hook, plant + hook))
+PY
+        ESX="$T/es_plant.py" csweep "${arm_args[@]}"; rc=$?
+        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$T/log" \
+            && ok "plant: $armname-arm $which composition floor $cur -> $((cur+1)) goes red" \
+            || bad "plant $armname $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
+    done
+done
+
 # [SWFIX] OPT-IN (EMIT_SWEEP_VARIANT_PLANTS=1; needs git history, builds two
 # compilers, ~2 min): the VARIANT_PINS floors are held on a FULL-population
 # variant run only, so the planted checks run one real cell (plain, utf8): clean
@@ -97,7 +132,7 @@ if [ "${EMIT_SWEEP_VARIANT_PLANTS:-0}" = 1 ]; then
     # boxlock run takes the lock first and the timeout starts after it; the
     # child sees the lock held and does not re-take it. Same rule as chainrun's
     # heavy stages (wait not counted in the cap).
-    vsweep() { PYTHONPATH="$here:$here/../tests/lib" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
+    vsweep() { PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
         --no-self-check --tree "$here/.." --out "$T/vout" --jobs 4 > "$T/vlog" 2>&1; }
     vsweep "$ES"; rc=$?
     [ "$rc" = 0 ] && ok "variant cell plain/utf8 clean at its pins" || bad "variant cell rc=$rc: $(grep 'FLOOR' "$T/vlog" | head -3)"
@@ -111,7 +146,7 @@ PY
     python3 - "$ES" "$T/es_vplant.py" "$1" "$2" <<'PY'
 import sys
 src = open(sys.argv[1]).read()
-hook = 'if __name__ == "__main__":\n    main()'
+hook = 'if __name__ == "__main__":\n    completion_trailer()'
 assert src.count(hook) == 1
 plant = ('VARIANT_PINS[("plain", "utf8")]["tags"]["stderr"]["stderr-default"] += 1\n'
          'VARIANT_PINS[("plain", "utf8")]["reach"]["c-default"] += 1\n')
