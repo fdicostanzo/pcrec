@@ -138,3 +138,5 @@ Queued with `scripts/boxqueue` (job files in `$PCREC_TMPDIR/scratch/u3ba/jobs/`)
 - `310-main-u3ba-lookdiff`: the three-way oracle's lever leg. Ready after the pins job, and not before 2026-12-10T01:00.
 
 A fresh agent reads the verdicts with `scripts/monread` or `scripts/verdict`.
+
+OWED (the deliver file's keys): 200-main-u3ba-test; 300-main-u3ba-mech. Both are pending in the queue. `scripts/lanecheck` still reads them as "not in the box queue": it asks `boxqueue state` with the full key, and `state` answers only for the name without its priority prefix (`boxqueue state main-u3ba-test` prints `pending`; `boxqueue state 200-main-u3ba-test` prints `none`, and so does a running job's full key). This is a tool mismatch for the manager to look at; I did not edit the deliver file or the tool.
