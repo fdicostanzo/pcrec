@@ -9,3 +9,6 @@ U3 step 3d-A (lane u3ba, docs/dev/lanes/u3ba_report.md on lane/u3ba): `(?<!x{300
 1. The GENERAL case: which DFA walks (priming, forward scan, counters, reverse/landing passes, and the VM's own loops) can step a run of one byte class, and which table shapes (self-loop states, counter chains with reset, multi-class runs) a span scan answers exactly.
 2. A CENSUS over the corpus and the bench roster: how many artifacts hold such a walk, and the run lengths real subjects reach in it.
 3. Only then a design. The span forms are the kit's (span-loop, span-vector, vrun; a BACKWARD span does not exist today): memfn/docs/ideas.md 2026-12-09.
+
+## Link
+The owner linked this row to [ENG-COMPOSE] (2026-12-09, "Link it to the island item as well"): a span scan answering a run inside a DFA walk is one more island/hand-off shape, so the engine-composition architecture note's site map should list it, and this row's general case should be framed in that note's shared shape once it exists.
