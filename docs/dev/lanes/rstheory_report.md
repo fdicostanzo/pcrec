@@ -200,7 +200,8 @@ Does the theory still hold? PROVED: yes.
 
 ## STATE AT HANDOFF
 
-STATE: complete. OWED: none.
+STATE: complete.
+OWED: none.
 
 Theory, proofs, predicate, defect mapping, instruments, the bounded check and its summaries are committed on lane/rstheory.
 
