@@ -1591,8 +1591,8 @@ and on every VM hybrid, and move nothing inside the program region.
 **[TT-11]/D76 (2026-08-25): the two pins have two different OWNERS, and the
 FILE pin's guard is now STRUCTURAL.** (A)'s pin was the MODULE's promise
 (pre-module, never moves; re-based 2026-10-29, see "[RECID-A]" below). (B)'s pin is owned by the emitted `abi` NUMBER
-(`rx_info.abi`, stamped by `src/gen/emit_dfa.c`): it IS, by definition, the
-commit that introduced the CURRENT `abi`, and any change to emitted
+(`rx_info.abi`, stamped by `src/gen/emit_dfa.c`): it IS the
+commit that last moved the call-free corpus's bytes (D207: a program-only change re-pins it at the same `abi`; before D207 it was the commit that introduced the CURRENT `abi`), and any change to emitted
 scaffolding — comments, declarations, layout — is an `abi` bump AND a re-pin
 of (B) to that change's last `src`-touching commit, in the SAME change. The
 gate used to guard the pin with an ad-hoc `grep -q RESUME_FRAME_SIZE` against

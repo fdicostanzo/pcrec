@@ -98,7 +98,7 @@ header and calls nothing above `core`.
   `pcrec_enc_emit_text` checks the token rules. A walk whose unit is the
   encoding's character (utf8 caseless) keeps its body, no row (D147 add. 14).
   Operand spellings are one set (`PCREC_ENC_SPAN_*`); changing kit-rendered
-  bytes is a pcrec abi event (D76/D94 ritual).
+  interface/scaffolding bytes is a pcrec abi event (D76/D94 ritual); search-code-only is not (D207).
 - Entry columns: `requires` (entries a body calls; both emit functions close
   the mask via `pcrec_enc_mask_close`) and `inline_def` (`static inline`, empty
   `decls`, emitted by `pcrec_enc_emit_inline_defs` in table order ahead of the
