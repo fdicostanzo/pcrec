@@ -55,6 +55,11 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `rsrun.py` (pool driver, `JOBS=1` the serial control), `rssum.py` (the summary, order-free), `rsmin.py` (minimality of the emitted forward and priming tables, R-1;
   args: restart dir, scratch dir holding sweep7.out and bin/); `out/` the run's summaries (rev 0 and rev 1, the control pair).
   `RSBIN=<dir with pcrec, pcrec-harness, rsoracle> RSWORK=<scratch> python3 -I restart/rsrun.py POOL N JOBS OUT`.
+  Rev 2 (lane rsrev2, r202): rssum.py EXITS 1 on a red condition (`--plants GATE_OUT THM_OUT` adds the plant
+  controls; rscheck reads `RSPLANT`/`RSGATE`); `rsmut.py` (the verdict's failing direction: mutants C3/T7/G1/A1 must go
+  red); `rsexec.py` + `rsexec_drv.c` + `rsexec_oracle.c` (the executed-C verdict, four configurations; build the
+  oracle into scratch, never here; `RSEXEC_CTLPAT` is its control); `rssites.py TREE` (the grep-generated site census,
+  exits 1 on an unmapped row or stale anchor); `out/rev2/` rev 2's outputs (written by job `300-main-rsrev2-check`).
 
 ## Rules
 
