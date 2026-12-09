@@ -2618,6 +2618,11 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-08): not started. U3's one 16,384-cell budget (D206) declines 26 of 33 --ucp corpus patterns pairing a lookaround with \w/\d/\s/\b/\p (all \w ones), keeping today's artifact; wins lost, e.g. `a(?=bc)\w` lever 273 KB vs VM 930 KB (lane/u3enc).
   next: after U3's flip: cells vs bytes/time per encoding on the 33; then choose a Unicode-true cost unit, or the owner's idea: a large class LEAVES THE DFA for one character (decode, test, resume) = [CLS-TREE] (ii-b) island / [UCP] U4
   refs: [CHECKERS] U3; D206; [UCP] U4; docs/design/cls_tree_design.md §3.4; lane/u3enc u3enc_report.md
+- [EMIT-COVERAGE] STATE:not-started — branch coverage of the GENERATED matchers over the corpus: which emitted branches no test takes
+  filed: 2026-12-09 Frank ("Emit coverage: yes", answering emit-coverage: a one-time census of the emitted code's branch coverage across the corpus, a later lane turning uncovered branches into aimed witnesses)
+  status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
+  next: after U3 and the open fixes: build the corpus's generated matchers with gcov during one corpus run, list emitted branches never taken (and taken only with nothing in flight, where cheap to tell), counted per emitter site; then a lane writes aimed oracle-verified witnesses for the uncovered branches
+  refs: K182; review r199 (ANS-1); docs/dev/learnings.md §3; [MECH-REACH]
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
