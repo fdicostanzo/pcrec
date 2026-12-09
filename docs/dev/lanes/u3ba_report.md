@@ -128,4 +128,13 @@ OWED (queued or running, not read):
 
 ## STATE AT HANDOFF
 
-STATE: delivered, validation owed (listed above). Last ruling applied: none (`u3ba_rulings.md` was empty at every check). Default movers expected 0 (owed by the sweep). abi: none. Sabotage ids used: S4463-S4466; S4467-S4472 are unused and returned.
+STATE: built and committed; validation owed. Last ruling applied: none (`u3ba_rulings.md` was empty at every check). abi: none. Sabotage ids used: S4463-S4466; S4467-S4472 are unused and returned.
+
+Queued with `scripts/boxqueue` (job files in `$PCREC_TMPDIR/scratch/u3ba/jobs/`), none read yet:
+- `200-main-u3ba-pins`: `regen_pins.py` for the new `.rxt`. It COMMITS its own diff on lane/u3ba (named paths). If it exits 1 (a pin lost an entry), it commits nothing and the job log holds the report for a human to read.
+- `200-main-u3ba-test`: make test, ready after the pins job.
+- `210-main-u3ba-sweep`: the emit_sweep arms. The default arm's rc is the job's rc and must read 0 movers. The lever arm's movers go to `$PCREC_TMPDIR/scratch/u3ba/lever_movers.txt`, with logs `sweep_default.log` and `sweep_lever.log` in the same directory.
+- `300-main-u3ba-mech`: rows S4031 S4064 S4091 S4092 S4093 S4463 S4464 S4465 S4466. Ready after the test, and not before 2026-12-10T01:00 (the owner's evening hold).
+- `310-main-u3ba-lookdiff`: the three-way oracle's lever leg. Ready after the pins job, and not before 2026-12-10T01:00.
+
+A fresh agent reads the verdicts with `scripts/monread` or `scripts/verdict`.
