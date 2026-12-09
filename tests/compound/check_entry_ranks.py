@@ -60,8 +60,15 @@ def c_name(entry):
 def entry_body(src, entry):
     """The text an entry's call sites live in: its function's body, and for
     a VM `search_run` also the search loop `rx__find` it calls, which is
-    emitted with it ([FINDALL-NEXT] I1's split)."""
-    body = fn_body(src, c_name(entry))
+    emitted with it ([FINDALL-NEXT] I1's split). An entry written as its
+    static twin `rx__<entry>` (the one twin rule, [CHECKERS] U3 step 3d-C,
+    as [FINDALL-NEXT] F-1's residuals) has its call sites in the twin, its
+    exported name being a forwarder to it."""
+    body = None
+    if entry not in ("find", "main"):
+        body = fn_body(src, "rx__" + entry)
+    if body is None:
+        body = fn_body(src, c_name(entry))
     if entry == "search_run" and body is not None and "rx__find(" in body:
         body += fn_body(src, "rx__find") or ""
     return body

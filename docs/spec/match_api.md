@@ -137,7 +137,9 @@ stamp macros of §6.3). A pattern compiled with `-p foo` gets `foo_search`,
 `--prefix` long form (`pcrec --prefix foo …` is an unknown-option error).
 `docs/spec/cli.md` gives `-p`'s identifier grammar and its namespace
 reservation table: a prefix containing `__` is refused, because
-`<prefix>__<role>` names the parts of a compound (§3.7), and so is a prefix
+`<prefix>__<role>` names the parts of a compound (§3.7) and
+`<prefix>__<name>` the internal body an entry's exported symbol may forward
+to, and so is a prefix
 beginning with one pcrec reserves for its own internal symbols. Every other emitted
 identifier — helper functions, tables, the DFA state types and their
 accessors, labels — is prefix-scoped and INTERNAL: its name, shape and
@@ -208,11 +210,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 114
-#error "pcrec: this artifact (abi 114) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 115
+#error "pcrec: this artifact (abi 115) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 114
+#define PCREC_RX_ABI_H 115
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1660,7 +1662,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `114` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `115` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1818,7 +1820,7 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `114` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `115` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 

@@ -26,6 +26,10 @@
 # delegation line itself, which is still unique to `<prefix>_search_in` (the
 # match/match_caps `_in` siblings delegate with different argument lists) --
 # SAB_COUNT stays 1.
+# RE-ANCHORED 2026-12-09 (lane u3bc, [CHECKERS] U3 step 3d-C, the one twin
+# rule): the emitter now names the entry through the one accessor
+# (`pcrec_entry_call_name`), so the printf this row quoted was split around
+# the name; the plant's defect and detector are unchanged.
 SAB_ID="S183-null-delegation-dropped"
 SAB_FILE="src/gen/emit_comb.c"
 SAB_SUITES="harness framebuffer codegen"
@@ -48,6 +52,9 @@ SAB_DOC_FIGURE="PRE-VALIDATED (2026-08-25): DETECTED, 12pass/4fail -- every fram
 # The plant stays `<prefix>_search_in`-only: the NULL-descriptor line is
 # dropped where the entry is the search and kept for the match pair.
 SAB_COUNT=1
-SAB_BEFORE='        "    if (!buffers) return %s(%s%s);\n", p, name, s->args, va);'
-SAB_AFTER='        "%s", p, s->entry == PCREC_ENTRY_SEARCH ? ""
-            : pcrec_sb_fragf(&cx->arena, "    if (!buffers) return %s(%s%s);\n", name, s->args, va));   /* SABOTAGE S183 */'
+SAB_BEFORE='        "    if (!buffers) return ", p);
+    pcrec_entry_call_name(cx, c, s->entry);
+    pcrec_sb_printf(c, "(%s%s);\n", s->args, va);'
+SAB_AFTER='        "%s", p, s->entry == PCREC_ENTRY_SEARCH ? "    if (!buffers) return " : "");   /* SABOTAGE S183 */
+    if (s->entry == PCREC_ENTRY_SEARCH) pcrec_entry_call_name(cx, c, s->entry);
+    if (s->entry == PCREC_ENTRY_SEARCH) pcrec_sb_printf(c, "(%s%s);\n", s->args, va);'

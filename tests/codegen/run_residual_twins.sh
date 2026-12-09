@@ -6,6 +6,10 @@
 # artifact goes to the twin, so a -fPIC build (a shared library) reaches its
 # own residuals directly rather than through the PLT, where they are
 # interposable and cost a call through a stub.
+# [CHECKERS] U3 step 3d-C (the one twin rule) extends the twin to every
+# matcher entry another emitted entry calls (`<prefix>__search`, `__match`,
+# ...); the reading below pairs any global with its local twin, so it reads
+# those too (sabotage S4453).
 #
 # THE CHECK READS THE OBJECT, not the text: each artifact is compiled -O2
 # -fPIC -c and its relocations listed (objdump -dr). A residual is a symbol
