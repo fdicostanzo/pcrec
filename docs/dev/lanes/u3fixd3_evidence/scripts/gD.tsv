@@ -1,0 +1,47 @@
+D01	item(?= done)	item, done,item done,i,x,d
+D02	y?(?=XYZ)	XYZ,y,yy,X,Y,Z,b
+D03	\b(?=XYZ)	XYZ,aXYZ, XYZ,a,X,Y, 
+D04	(?<!b)(?=XYZ)	XYZ,bXYZ,b,X,Y,a
+D05	(?<=ab)(?=cd)	ab,cd,abcd,a,b,c,d,x
+D06	(?<=xyz)a*	xyz,a,aa,x,y,z,b
+D07	(?<=xyz)a+	xyz,a,aa,x,y,z,b
+D08	\d{0,3}(?=abcd)	abcd,1,22,a,b,c,d,9
+D09	0x[0-9a-fA-F]+	0x,0,x,a,F,9,g,0xa
+D10	xy[a-z]users\d+	xy,users,xyzusers,a,1,9,u,x
+D11	(?:alpha|alps|alp)x	alpha,alps,alp,x,a,l,p
+D12	(?<=abc)(?<!xabc)y*	abc,xabc,y,x,c,a,?
+D13	(?<=abc)\b	abc,babc,xabc,b,c,x,y,?
+D14	(?<=bc)XYZ(?:bcXYZ)*d	XYZ,bcXYZ,bc,b,c,d,x
+D15	(?<!bc)XYZ(?:bcXYZ)*d	XYZ,bcXYZ,bc,b,c,d,x
+D16	\bfoo\w*	foo,afoo, foo,o,f,x, 
+D17	foo(?=bar)	foo,bar,foobar,f,b,x
+D18	(?<=a)b*	a,b,bb,x
+D19	(?:ab)*c(?=d)	ab,c,d,cd,a,b
+D20	q?(?=qq)	q,qq,qqq,x
+D21	z*(?=zab)	z,zab,zz,a,b
+D22	x{0,2}abc	x,abc,xx,a,b,c
+D23	\Bxy	xy,axy, xy,a,x,y, 
+D24	(?<!-)xyz?	xyz,-xy,xy,-,x,z
+D25	ab\b	ab,abc,ab ,a,b, 
+D26	(?<=\d)px	1px,px,p,x,1,a
+D27	[ab]?cde	cde,acde,bcde,c,d,a
+D28	abc$	abc,ab,c,x
+D29	(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]	YZQW,bYZQW,b,x,?,Y
+D30	(?<=mn)(?<!bmn)(?:bmn)?	mn,bmn,b,x,?,m
+D31	(?<=ab)c\b	ab,c,abc,acabc,a,b,x
+D32	(?<=xy)a{4,8}?	xy,a,aaaa,x,y,b
+D33	(?<=ab)c{3,}	ab,c,ccc,a,b
+D34	(?<=bc)a{3,6}?d	bc,a,aaa,d,b,c
+D35	(?<=c)a{4}(?:ba{4})*d	c,aaaa,baaaa,d,a,b
+D36	\w+(?=:)	ab,:,a:,x, 
+D37	(?=abc)a?	abc,a,ab,c,x
+D38	(?<=@)\w*	@,a,ab,@a, 
+D39	d?(?<=a)(?=bcd)	a,bcd,abcd,d,b
+D90	a{200,500}?	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,a,b,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+D91	(?<=x)a{20,40}?	aaaaaaaaaa,aaaaaaaaaaaaaaaaaaaaaaaaa,x,b,xa
+D40	(?<=xyz)a?	xyz,a,aa,x,y,z,b
+D41	(?<=xyz)(?:ab)*	xyz,ab,abab,a,b,x,z
+D42	(?<=xyz)b?c?d?	xyz,b,c,d,bcd,x,z
+D43	(?<=abc)y?	abc,y,yy,a,b,c,x
+D44	(?<=ab)(?:cd)?	ab,cd,abcd,a,c,d,x
+D45	(?<=xyz)(?!q)	xyz,q,x,y,z,a
