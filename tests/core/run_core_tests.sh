@@ -233,7 +233,9 @@ PRODUCT_CHECK_NOTE=82
 # U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
 # r175 CHECKS-2 (u2e2b6fix): the edge-arm case again and the split pin: 812.
 # K178 (k178fix): the control case again: 812/79 -> 822/82.
-PRODUCT_CHECK_COLLIDE_PASS=822
+# U3 step 3d-A (u3ba): +1, the "window premise" line (the pair walk's premise
+# check, tests/core/product_check.c): 823.
+PRODUCT_CHECK_COLLIDE_PASS=823
 PRODUCT_CHECK_COLLIDE_NOTE=82
 # The inconclusive count (reference calls libpcre2 could not answer, summed
 # over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
