@@ -8109,6 +8109,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     if (pf->u.pf.run_term) {
         const ReqRun *r = pcrec_fact_req_whole_run(cx);
         RunPin pin = us_run_pin(cx, us);
+        if (w->run_lo < 0)
+            pcrec_ctx_fail(cx, 0, "internal error: the run term starts at offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", w->run_lo);
         t->run_o = w->run_lo;
         t->run_len = w->run_len;
         t->run = r;
@@ -8118,6 +8122,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     bool placed = false;
     for (unsigned i = 0; i < w->nplan; i++) {
         int o = w->plan[i];
+        if (o < 0)   /* the K182 landing's premise: a context-free test */
+            pcrec_ctx_fail(cx, 0, "internal error: the reply's plan tests offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", o);
         if (o > maxk) maxk = o;
         if (o != w->stop) n++;
         if (t->run_len && o >= t->run_o && o < t->run_o + t->run_len) {
@@ -8479,9 +8487,20 @@ static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
  * the fresh start at `cand` reads too. A start at q == scan_position would
  * have passed the test there and the skip would not have moved. So every
  * accept position the dropped state could reach, the re-seeded one reaches.
- * The bounded rows' fall-back landing at n-1 always moves (it runs only
- * where `scan_position + 1 < n`) and rests on the same argument: no
- * candidate in [scan_position, n-1), so q >= n-1.
+ * PREMISE: the candidate test is CONTEXT-FREE, it reads only offsets >= 0
+ * from `cand`. A word accepted from a merged `s0` with q == scan_position is
+ * a match under `s0`'s ASSUMED context, not the true one, so "q >= cand"
+ * holds only if the test is necessary under EVERY context. `ofs_test_of`
+ * enforces it (it fails loud on a tested offset < 0). Also relied on: the
+ * reported match is fixed by its accept position alone (the reverse pass
+ * reads back from it), and "no accept pending" means none recorded in this
+ * search.
+ * The bounded rows' fall-back landing always moves (it runs only where
+ * `scan_position + 1 < n`) and rests on the same argument over the
+ * candidate interval [scan_position, n-W] a W-byte window can start in (not
+ * [scan_position, n-1)): no candidate there, and every match word reads its
+ * W window bytes inside the subject, so no word starts in (n-W, n-1) and
+ * q >= n-1.
  *
  * On a machine with no seed the landing is the plain assignment. */
 static void pf_emit_ofs_land(StrBuf *c, const DfaForm *f, const char *ind)
