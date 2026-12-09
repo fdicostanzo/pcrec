@@ -54,8 +54,8 @@ that live here because an error in them is silent (wrong answers, no warning).
   ([TOUR-5]); building one needs a first customer (docs/dev/plan.md [ENG-CUT]).
 - Rewrites that change tree shape must not introduce capturing groups (altcls
   allocates only A_CLASS/A_CAT/A_ALT/A_EMPTY).
-- Changing emitted text from any pass = abi bump + identity-gate re-pin in the
-  same change (D76/D94); update `docs/spec/` (tuning.md, match_api.md) for any
+- Changing emitted scaffolding = abi bump + identity-gate re-pin in the same
+  change (D76/D94); program-only: no abi (D207); update `docs/spec/` (tuning.md, match_api.md) for any
   caller-visible change (D80).
 - Further standing rules (failure memory, scan-edge/view-edge gates, `$`-follow facts read off the node, verdict surfaces as stamps): moved verbatim to NOTES.md.
 - Do not carry a pass's soundness argument here: it lives in the file's own header
