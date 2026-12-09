@@ -40,3 +40,15 @@ libpcrec.a, sets each of the seven raise-only `pcrec_options` members (its OWN
 member table, never src/core/raise_only.def) to built-in - 1 (refused by
 `pcrec_compile`, the message naming the member), the built-in, 0 and
 2^64 - 1 (compile); the built-ins come from `--list-limits`.
+
+## `card_plt_self.sh` ([CHECKERS] U3 step 3d-C, lane u3bc, 2026-12-09)
+
+Opt-in (not `make test`, not CI): compiles every distinct corpus block x
+{default, `--harness=product`} x {byte, `-e utf8`} `-O2 -fPIC -shared` and
+FAILS on any `call`/`jmp` to `<sym@plt>` with `sym` defined by the same
+object. Named floor: seven witnesses (filter, anchored, rev-end tie, compound,
+VM default, VM FORWARD with a callout, utf8), each required to build, define
+its twin and read 0. `--witnesses-only` runs the floor alone. Main at
+83a7ffa70 reads 4-8 edges per witness (all seven FAIL); the twin tree reads 0.
+`run_residual_twins.sh` already reads matcher twins too (any global with a
+local `__` twin), which is why S4453 rides its mech arm `twins`.
