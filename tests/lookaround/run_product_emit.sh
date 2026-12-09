@@ -103,6 +103,7 @@ tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_pos
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"
+tests/lookaround/product_walk.rxt|_prime_\(fwd\|rev\)(subject, subject_length,
 '
 # (K178) product_never.rxt's "table" is the empty engine's stamp: each block
 # can never match and its only accept hangs off an infeasible start-index

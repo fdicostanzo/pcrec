@@ -699,6 +699,80 @@ static int prime_row(const PcrecPrime *pt, const uint8_t *s, int n, int at,
     return r;
 }
 
+/* [CHECKERS] U3 step 3d-A THE WINDOW PREMISE (checkers.md step 3d-A, r201
+ * A-5), checked here and never asserted by the compiler: the whole-history
+ * priming row equals the `before`-byte window's row, `delta(r, w) ==
+ * delta(0, w)` for every reachable row r and every class string w of
+ * length W = `before`; it is what makes the emitted window walk (any of its
+ * three shapes) exact. THE PAIR WALK: from {(r, 0) : r a row} (every row is
+ * reachable: the table interns from row 0), each step maps a pair (a, b) to
+ * (tr[a][c], tr[b][c]) for every class c, pairs deduplicated; a diagonal
+ * pair stays diagonal, so it is dropped; the premise holds iff no pair is
+ * left after W steps. O(W x rows^2 x ncls) worst case, so a table over
+ * PREMISE_ROWS_MAX rows is COUNTED as unchecked (printed), never passed. An
+ * unbounded window (`before` -1) walks the whole side: no premise. Returns
+ * -1 unchecked, 0 holds, 1 fails. */
+#define PREMISE_ROWS_MAX 1024
+static int prem_tables, prem_skip, prem_bad;
+static char prem_first[160];
+
+static int prime_premise(Ctx *cx, const PcrecPrime *pt)
+{
+    if (!pt || pt->before < 0) return -1;
+    if (pt->nrows > PREMISE_ROWS_MAX) return -1;
+    const size_t R = (size_t)pt->nrows, K = (size_t)pt->ncls;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, R * R, 1);
+    int *cur = pcrec_scope_malloc(&sc, R * R * 2 * sizeof *cur);
+    int *nxt = pcrec_scope_malloc(&sc, R * R * 2 * sizeof *nxt);
+    size_t n = 0;
+    for (size_t r = 1; r < R; r++) { cur[2 * n] = (int)r; cur[2 * n + 1] = 0; n++; }
+    for (int d = 0; d < pt->before && n > 0; d++) {
+        size_t m = 0;
+        for (size_t i = 0; i < n; i++)
+            for (size_t c = 0; c < K; c++) {
+                int a = pt->tr[(size_t)cur[2 * i] * K + c];
+                int b = pt->tr[(size_t)cur[2 * i + 1] * K + c];
+                if (a == b) continue;
+                if (a > b) { int t = a; a = b; b = t; }
+                uint8_t *s = &seen[(size_t)a * R + (size_t)b];
+                if (*s) continue;
+                *s = 1;
+                nxt[2 * m] = a; nxt[2 * m + 1] = b; m++;
+            }
+        for (size_t i = 0; i < m; i++) seen[(size_t)nxt[2 * i] * R + (size_t)nxt[2 * i + 1]] = 0;
+        int *t = cur; cur = nxt; nxt = t;
+        n = m;
+    }
+    pcrec_scope_close(&sc);
+    return n > 0;
+}
+
+static void premise_tally(Ctx *cx, const PcrecPrime *pt, const char *pat, const char *side)
+{
+    if (!pt) return;
+    const int v = prime_premise(cx, pt);
+    if (v < 0) {
+        if (pt->before >= 0) {
+            printf("NOTE: %-46s premise: %s priming table %d rows over %d, unchecked\n",
+                   pat, side, pt->nrows, PREMISE_ROWS_MAX);
+            prem_skip++;
+        }
+        return;
+    }
+    prem_tables++;
+    if (v == 0) return;
+    /* printed per table, so the one-pattern run (the opt-in corpus pass,
+     * `product_check PAT SUBJ`) reports it too */
+    fprintf(stderr, "FAIL: %s: window premise: the %s priming table (before %d, %d rows) "
+            "has two rows a %d-byte window does not join\n", pat, side, pt->before,
+            pt->nrows, pt->before);
+    fail_n++;
+    if (prem_bad++ == 0)
+        snprintf(prem_first, sizeof prem_first, "%s (%s, before %d, %d rows)", pat, side,
+                 pt->before, pt->nrows);
+}
+
 /* The forward start state at `from` (`s0` at the subject's start, else the
  * start-index column at row `row` and the previous byte's atom; a `\G`
  * host's start is its `\G` family `s1g[]`, which has no column (r161
@@ -1151,6 +1225,9 @@ static void run_case(Ctx *cx, Ast *root)
         if (!rd->overflowed) pcrec_scanedge_dfa(cx, rd, false, false);
         reach_agree(cx, rn, k->pat);
     }
+    /* [CHECKERS] U3 step 3d-A the window premise of each priming table */
+    premise_tally(cx, fn->prime, k->pat, "forward");
+    if (has_rev) premise_tally(cx, rn->prime, k->pat, "reverse");
     /* width: the product NFA's walk equals the ERASE NFA's */
     pcrec_build_nfa(cx, root, en, false, false, &pcrec_nfa_lower_erase, false);
     pcrec_width_walk(cx, en, &emin, &emax);
@@ -2117,6 +2194,19 @@ int main(int argc, char **argv)
             fprintf(stderr, "FAIL: the never-match proof: %d of %d cases with a positive "
                     "proved empty (first %s); reach %d (floor %d; r164 R-1)\n", pair_bad,
                     pair_pos, pair_bad ? pair_first : "-", pair_reach, PAIR_REACH_MIN);
+            fail_n++;
+        }
+        /* [CHECKERS] U3 step 3d-A THE WINDOW PREMISE (r201 A-5): every bounded
+         * priming table the cases build, by the pair walk; floor 1 table */
+        if (prem_bad == 0 && prem_tables >= 1) {
+            printf("PASS: window premise: %d bounded priming tables, the whole-history "
+                   "row = the window row by the pair walk (%d unchecked over %d rows; "
+                   "checkers.md step 3d-A)\n", prem_tables, prem_skip, PREMISE_ROWS_MAX);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: window premise: %d of %d priming tables fail the pair "
+                    "walk (first %s; floor 1 table)\n", prem_bad, prem_tables,
+                    prem_bad ? prem_first : "-");
             fail_n++;
         }
         /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool

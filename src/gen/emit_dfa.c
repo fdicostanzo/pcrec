@@ -6947,13 +6947,18 @@ static const PcrecPrime *dfa_prime_of(Ctx *cx, const Dfa *d, const char **side)
     return pt;
 }
 
-/* The pool's names for priming table `pt`'s two tables on side `side`: the
- * byte -> priming class map and the (row, class) -> next row table. Asks
- * the pool: the first ask (in `prime_pool_emit`) pools them, every later one
- * (an `emit_init`) resolves to the same names. */
+/* The pool's names for the tables priming table `pt`'s walk reads on side
+ * `side` (`pt->walk`, checkers.md step 3d-A): the byte -> priming class map
+ * and the (row, class) -> next row table (SYNC and WALK), and SYNC's byte ->
+ * synchronizing row + 1 map (0: the byte's class is not synchronizing).
+ * FOLD reads no table: every name is NULL. Asks the pool: the first ask (in
+ * `prime_pool_emit`) pools them, every later one (the walk's emitter)
+ * resolves to the same names. */
 static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
-                             const char **cls, const char **next)
+                             const char **cls, const char **next, const char **sync)
 {
+    *cls = *next = *sync = NULL;
+    if ((PcrecPrimeWalk)pt->walk == PCREC_PRIME_FOLD) return;
     int map[256];
     for (int b = 0; b < 256; b++) map[b] = pt->clsmap[b];
     const int n = pt->nrows * pt->ncls;
@@ -6961,12 +6966,74 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
                          pcrec_tbl_type(map, 256), map, 256);
     *next = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_next", cx->opt->prefix, side),
                           pcrec_tbl_type(pt->tr, n), pt->tr, n);
+    if ((PcrecPrimeWalk)pt->walk != PCREC_PRIME_SYNC) return;
+    for (int b = 0; b < 256; b++) map[b] = pt->sync[pt->clsmap[b]] + 1;
+    *sync = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_sync", cx->opt->prefix, side),
+                          pcrec_tbl_type(map, 256), map, 256);
+}
+
+/* [CHECKERS] U3 step 3d-A THE ONE WALK of side `side`, emitted once at file
+ * scope after the pool: `<prefix>_prime_<side>(subject, subject_length,
+ * at)` returns the priming row for a start at `at` (forward: the bytes
+ * `[max(0, at - before), at)` left to right; reverse: `[at, min(n, at +
+ * before))` right to left; `before` -1 = the whole side), in the shape
+ * `pt->walk` names. Every PRIME site calls it (`seed_emit_primed`). Each
+ * line below that a plant edits is its own source line. */
+static void prime_walk_emit(Ctx *cx, StrBuf *c, const PcrecPrime *pt, const char *side,
+                            bool reverse)
+{
+    const char *cls, *next, *sync;
+    prime_pool_names(cx, pt, side, &cls, &next, &sync);
+    const int b = pt->before;
+    pcrec_sb_printf(c, "static inline unsigned %s_prime_%s(const unsigned char *subject, "
+                    "size_t subject_length, size_t at)\n{\n", cx->opt->prefix, side);
+    if ((PcrecPrimeWalk)pt->walk == PCREC_PRIME_FOLD) {
+        /* LENGTH FOLD: the row is the window's byte count */
+        const char *k = reverse ? "subject_length - at" : "at";
+        pcrec_sb_printf(c, "    (void)subject;\n");
+        if (!reverse) pcrec_sb_printf(c, "    (void)subject_length;\n");
+        pcrec_sb_printf(c, "    return %s;\n}\n",
+                        dfa_fragf(cx, "%s > %d ? %d : (unsigned)(%s)", k, b, b, k));
+        return;
+    }
+    const bool sy = (PcrecPrimeWalk)pt->walk == PCREC_PRIME_SYNC;
+    const char *edge = sy ? (reverse ? "high" : "low") : "position";
+    const char *lo = b < 0 ? "0"
+        : dfa_fragf(cx, "at > %d ? at - %d : 0", b, b);
+    const char *hi = b < 0 ? "subject_length"
+        : dfa_fragf(cx, "subject_length - at > %d ? at + %d : subject_length", b, b);
+    pcrec_sb_printf(c, "    size_t %s = %s%s;\n", edge, reverse ? hi : lo,
+                    sy ? ", position = at" : "");
+    pcrec_sb_puts(c, "    unsigned row = 0;\n");
+    if (!reverse) pcrec_sb_puts(c, "    (void)subject_length;\n");
+    if (sy && !reverse) {
+        /* SYNC-PRIME: the latest synchronizing byte in the window fixes the row */
+        pcrec_sb_printf(c, "    while (position > low && !%s[subject[position - 1]]) position--;\n",
+                        sync);
+        pcrec_sb_printf(c, "    if (position > low) row = %s[subject[position - 1]] - 1u;\n",
+                        sync);
+    } else if (sy) {
+        pcrec_sb_printf(c, "    while (position < high && !%s[subject[position]]) position++;\n",
+                        sync);
+        pcrec_sb_printf(c, "    if (position < high) row = %s[subject[position]] - 1u;\n",
+                        sync);
+    }
+    if (!reverse)
+        pcrec_sb_printf(c, "    for (; position < at; position++)\n"
+                        "        row = %s[row * %d + %s[subject[position]]];\n",
+                        next, pt->ncls, cls);
+    else
+        pcrec_sb_printf(c, "    while (position > at)\n"
+                        "        row = %s[row * %d + %s[subject[--position]]];\n",
+                        next, pt->ncls, cls);
+    pcrec_sb_puts(c, "    return row;\n}\n");
 }
 
 /* Emits, once at file scope before the first matcher function, the priming
  * tables of every primed machine of the artifact (nothing on an artifact with
- * none: the default's every artifact). Every pool ask of the byte path
- * happens here; an `emit_init` that asked a new content afterwards would be
+ * none: the default's every artifact), then each walked side's ONE WALK
+ * (`prime_walk_emit`). Every pool ask of the byte path happens here; an
+ * `emit_init` that asked a new content afterwards would be
  * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
  * carrying a start-index column the map does not name is an internal error
  * (its start could not be primed). */
@@ -6995,15 +7062,30 @@ static void prime_pool_emit(Ctx *cx, StrBuf *c)
          * under the harness's -Werror: `bar(?=baz)`'s primed reverse machine
          * on an `end-minus-width` path) */
         if (!prime_machine_walked(cx, d)) continue;
-        const char *side, *cls, *next;
+        const char *side, *cls, *next, *sync;
         const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
         if (!pt)
             pcrec_ctx_fail(cx, 0, "internal error: a machine carries a start-index "
                            "column (%d rows) that no machine role maps to a priming "
                            "table (src/gen/emit_dfa.c, prime_pool_emit)", d->nprime);
-        if (pcrec_dfa_seed_rows(d) > 1) prime_pool_names(cx, pt, side, &cls, &next);
+        if (pcrec_dfa_seed_rows(d) > 1) prime_pool_names(cx, pt, side, &cls, &next, &sync);
     }
     pcrec_tbl_emit(cx, c);
+    /* [CHECKERS] U3 step 3d-A one walk per walked side, after its tables; the
+     * walked test is the walk's own (a primed machine no site walks gets no
+     * walk, so its pooled tables, if a defect pooled them, stay unread) */
+    bool done[2] = { false, false };
+    for (size_t i = 0; i < sizeof machines / sizeof machines[0]; i++) {
+        const Dfa *d = machines[i];
+        if (d->nprime == 0 || pcrec_dfa_seed_rows(d) <= 1 || !prime_machine_walked(cx, d))
+            continue;
+        const char *side;
+        const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
+        const bool rev = strcmp(side, "rev") == 0;
+        if (!pt || done[rev]) continue;
+        done[rev] = true;
+        prime_walk_emit(cx, c, pt, side, rev);
+    }
 }
 
 /* AXIS D's first candidate: is the start more than the byte before's
@@ -7022,42 +7104,22 @@ static void seed_table_primed(StrBuf *c, const DfaForm *f)
 }
 
 /* AXIS D, `primed`: after the direction's range guard (K27's order, as
- * `seeded`), the WINDOW WALK over the bytes the direction has passed
- * (forward `[max(0, from - before), from)` left to right; reverse
- * `[e, min(n, e + before))` right to left; `before` -1 = the whole side),
- * then the start-index column read at the walked row and the context
- * byte's class. */
+ * `seeded`), the side's ONE WALK (`prime_walk_emit`) at the direction's
+ * start (forward `from`, reverse `e`), then the start-index column read at
+ * the walked row and the context byte's class. */
 static void seed_emit_primed(StrBuf *c, const DfaForm *f)
 {
-    const char *side, *cls, *next;
+    const char *side;
     const PcrecPrime *pt = dfa_prime_of(f->cx, f->d, &side);
     if (!pt)
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
                        "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
-    prime_pool_names(f->cx, pt, side, &cls, &next);
     const char *ind = f->dir->ind, *m = f->dir->c.name;
     const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
-    const char *pos = dfa_fragf(f->cx, "%s_prime_position", m);
-    const int b = pt->before;
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
-    pcrec_sb_printf(c, "%sunsigned %s = 0;\n", ind, row);
-    if (!f->dir->reverse) {
-        const char *lo = b < 0 ? "0"
-            : dfa_fragf(f->cx, "%s > %d ? %s - %d : 0", f->from, b, f->from, b);
-        pcrec_sb_printf(c, "%sfor (size_t %s = %s; %s < %s; %s++)\n"
-                     "%s    %s = %s[%s * %d + %s[subject[%s]]];\n",
-                  ind, pos, lo, pos, f->from, pos,
-                  ind, row, next, row, pt->ncls, cls, pos);
-    } else {
-        const char *e = f->dir->prime_at;
-        const char *hi = b < 0 ? "subject_length"
-            : dfa_fragf(f->cx, "subject_length - %s > %d ? %s + %d : subject_length",
-                        e, b, e, b);
-        pcrec_sb_printf(c, "%sfor (size_t %s = %s; %s > %s; )\n"
-                     "%s    %s = %s[%s * %d + %s[subject[--%s]]];\n",
-                  ind, pos, hi, pos, e,
-                  ind, row, next, row, pt->ncls, cls, pos);
-    }
+    pcrec_sb_printf(c, "%sunsigned %s = %s_prime_%s(subject, subject_length, %s);\n",
+                    ind, row, f->cx->opt->prefix, side,
+                    f->dir->reverse ? f->dir->prime_at : f->from);
     seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
                    dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
 }

@@ -2792,7 +2792,24 @@ typedef struct PcrecPrime {
      * bytes, `near_slot[near_off[s] .. near_off[s + 1])`. Per Nfa, like the
      * table. */
     const int *near_off, *near_slot;
+    /* [CHECKERS] U3 step 3d-A the walk's two short-circuits, FACTS of the
+     * table computed once with it (`prime_walk_facts`, src/ir/dfa.c):
+     * `sync[q]` the row every row steps to on class q when q's column of
+     * `tr` is one row for every row (q SYNCHRONIZING), else -1; `walk` the
+     * shape the one emitted walk takes (`PcrecPrimeWalk`). */
+    const int *sync;
+    uint8_t    walk;
 } PcrecPrime;
+
+/* [CHECKERS] U3 step 3d-A the emitted priming walk's SHAPE, first match
+ * over `prime_walk_rows[]` (src/ir/dfa.c; checkers.md step 3d-A): FOLD a
+ * one-class table whose row after k bytes is k for every k <= `before`
+ * (`row = min(k, before)`, no table read); SYNC some class synchronizing
+ * (scan back for its latest byte in the window, walk on from its row);
+ * WALK the plain window walk. Named on `PCREC_DFA_BUILD_TRACE`'s priming
+ * line as `prime=fold|sync|walk`. */
+typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK } PcrecPrimeWalk;
+const char *pcrec_prime_walk_name(PcrecPrimeWalk w);
 
 typedef struct {
     NKind   k;

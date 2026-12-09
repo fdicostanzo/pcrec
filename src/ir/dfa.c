@@ -1758,6 +1758,73 @@ static void prime_refine(int *cls, int *ncls, const PcrecChkMachine *m, int *map
     *ncls = nn;
 }
 
+/* ---- [CHECKERS] U3 step 3d-A the priming walk's SHAPE (checkers.md step
+ * 3d-A) ---------------------------------------------------------------------
+ *
+ * Every primed seed re-reads the `before` bytes ahead of it as a dependent
+ * chain of table loads. Two facts of the table short-circuit that walk
+ * where the table proves most of the window irrelevant, both EXACT against
+ * the plain walk from row 0 (no premise beyond the walk's own):
+ *   SYNC  a class whose column is one row for every row: the walk's row
+ *         after a byte of that class does not depend on the row before, so
+ *         the emitted walk scans back for the latest such byte in the
+ *         window and walks on from its row (none: the plain walk);
+ *   FOLD  one class, and the row after k steps from row 0 is k for every
+ *         k <= `before`: the row is `min(k, before)`, k the bytes the
+ *         window holds, with no table read. Bounded windows only.
+ * They overlap only at `before` = 1 (a constant column steps every row to
+ * one row, so FOLD's identity fails from k = 2); there FOLD wins, by the
+ * table's order. Compile cost: one pass over the table's cells (SYNC) and
+ * at most `before` steps, each a row of the table (FOLD), both bounded by
+ * the table the priming row already charged to PCREC_MAX_TABLE_ENTRIES. */
+static bool prime_fold_applies(const PcrecPrime *pt)
+{
+    if (pt->ncls != 1 || pt->before < 0 || pt->before >= pt->nrows) return false;
+    for (int k = 1; k <= pt->before; k++)
+        if (pt->tr[k - 1] != k) return false;
+    return true;
+}
+
+static bool prime_sync_applies(const PcrecPrime *pt)
+{
+    for (int q = 0; q < pt->ncls; q++)
+        if (pt->sync[q] >= 0) return true;
+    return false;
+}
+
+static bool prime_walk_always(const PcrecPrime *pt) { (void)pt; return true; }
+
+/* The shapes, first match; the row's index IS its `PcrecPrimeWalk`. */
+static const struct {
+    const char *name;
+    bool (*applies)(const PcrecPrime *);
+} prime_walk_rows[] = {
+    [PCREC_PRIME_FOLD] = { "fold", prime_fold_applies },
+    [PCREC_PRIME_SYNC] = { "sync", prime_sync_applies },
+    [PCREC_PRIME_WALK] = { "walk", prime_walk_always  },
+};
+
+const char *pcrec_prime_walk_name(PcrecPrimeWalk w)
+{
+    return prime_walk_rows[w].name;
+}
+
+/* Writes `pt->sync` and `pt->walk` from the finished table. */
+static void prime_walk_facts(Ctx *cx, PcrecPrime *pt)
+{
+    int *sync = pcrec_arena_alloc(&cx->arena, (size_t)pt->ncls * sizeof *sync);
+    for (int q = 0; q < pt->ncls; q++) {
+        const int to = pt->tr[q];
+        sync[q] = to;
+        for (int r = 1; r < pt->nrows && sync[q] >= 0; r++)
+            if (pt->tr[(size_t)r * (size_t)pt->ncls + (size_t)q] != to) sync[q] = -1;
+    }
+    pt->sync = sync;
+    int w = 0;
+    while (!prime_walk_rows[w].applies(pt)) w++;
+    pt->walk = (uint8_t)w;
+}
+
 /* The priming table of `nfa` (NULL: no consumed-side checker), with the
  * projection's walk table, its budgets and decline `pm`'s. */
 static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
@@ -1843,6 +1910,7 @@ static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
         memcpy(pt->tup + (size_t)r * (size_t)ncons, idtab_at(&t, r),
                (size_t)ncons * sizeof(int));
     near_table(cx, nfa, pm, pt);
+    prime_walk_facts(cx, pt);
     return pt;
 }
 

@@ -398,12 +398,16 @@ static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
                                         optional);
     cx->build_site = outer;
     if (!trace_on() || (built && !nfa->prime)) return built;
+    /* [CHECKERS] U3 step 3d-A the emitted walk's shape (`prime=fold|sync|
+     * walk`), before the outcome word: a plant's witness asserts it (REACH) */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
-            "minimized=%d\tncell=%d\topt=%d\tacells=%lld\t%s\n", site->name,
+            "minimized=%d\tncell=%d\topt=%d\tacells=%lld\t%s%s%s\n", site->name,
             built ? nfa->prime->nrows : 0,
             cx->subset_elems - before, built ? nfa->prime->nrows : -1,
             built ? nfa->prime->ncls : -1, (int)optional, cx->look_cells,
-            built ? "built" : "overflowed");
+            built ? "prime=" : "",
+            built ? pcrec_prime_walk_name((PcrecPrimeWalk)nfa->prime->walk) : "",
+            built ? "\tbuilt" : "overflowed");
     return built;
 }
 
