@@ -15,9 +15,9 @@ All r200 FIX-NOW and DOC dispositions applied; no emitted byte moved. Compiler-s
 - tests/codegen/run_offset_skip.sh: 27 passed, 0 failed (planted: 3 K182 FAILs).
 - `python3 -I scripts/m6read_check_sab_anchors.py`: all runner plants apply (S4443/S4444 not moved).
 - Byte identity: reference compiler built from `git archive cc3fadc97`, vs the worktree build, over every distinct `pattern` line of tests/offsetskip, tests/lookaround and tests/assertions (704 patterns, `-p rx --features all`, same output name): 0 byte diffs, 0 exit-code diffs. This is a cmp over those patterns (which contain the 10 movers), NOT the full emit_sweep.
-- Full `scripts/emit_sweep.py --ref-bin ref --bin build/pcrec --jobs 2` was started detached (log `$PCREC_TMPDIR/scratch/k182f2/sweep.log`, out `.../sweep`); it yielded to queue job 300-main-k182tri-mech on the box lock and was still waiting at handoff. OWED (optional; the 704-pattern cmp is the evidence offered).
+- Full `scripts/emit_sweep.py` was started detached but only WAITED on the box lock (queue jobs ahead); I killed it before handoff. NOT RUN; the 704-pattern cmp is the byte-identity evidence.
 - Not run: make test, test-codegen, regen pins (no .rxt touched). The manager decides whether a make test is owed; the FILEPIN gate (B) was not run.
 
 ## STATE AT HANDOFF
 - Branch lane/k182fix; src commit e948c3bb1, then test+doc commit, then the FILEPIN re-pin and this report. Rulings file empty at last read.
-- Stray: the sweep process may still be queued; kill by PID with scripts/safekill if unwanted. Scratch under `$PCREC_TMPDIR/scratch/k182f2/`.
+- No stray processes (the queued sweep was killed).
