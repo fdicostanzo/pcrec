@@ -38,7 +38,7 @@ fresh state can accept (B-1), a second accept read with the end-of-subject table
 (B-8), a skipped entry accept where an entry state can accept (D-2). Every one of the six known defects is one of these
 clauses.
 
-The bounded check: RESULTS PENDING (see Bounded check).
+The bounded check: OWED at this handoff (queued behind the box queue; see Bounded check). An early slice (RUN, 12 artifacts, subjects to length 5-7): theorem predictions agreed with the measured outcome on every one of 3.3M restart instances; the predicate admitted 0 unsound restarts; K182's, F-4's and B-1's shapes reproduced as rejected clauses.
 
 ## Model
 
@@ -87,7 +87,18 @@ accepts (Lemma O1 at the entry). The theory explains all six; their shrunk forms
 
 ## Bounded check
 
-PENDING.
+OWED (STATE: stopped). Method, population and bounds: the note's section 5 (15,220 patterns: G0 every 1-3 item
+sequence of a 20-item grammar, G1 the `CTX L(?:S L)Q T` family, G2 the shrunk known witnesses; both builds; every
+subject over {a,b,c} of length 0..7, every start). The run: `scripts/boxlock run --label rstheory-sweep --
+scripts/watchdog -l rstheory-sweep -s 9000 -m 24g -- $PCREC_TMPDIR/scratch/rstheory/sweep.sh` (background, queued at
+14:03 behind `queue:200-main-k182tri-test` and the queue's ready jobs); the script runs the SERIAL CONTROL (first 120
+patterns of the shuffled pool, 1 process) then the same slice on 16 processes, then the whole pool on 16 processes,
+writing `ctl_serial.out`, `ctl_par.out`, `sweep7.out` in `$PCREC_TMPDIR/scratch/rstheory/`; each ends with a
+`{"DONE": ...}` trailer. Completion: `python3 -I docs/design/checkers_model/restart/rssum.py <out>` on each; the control
+passes when the two control summaries are identical; the note's section 5.8 and this section take sweep7's summary
+(copy it to `docs/design/checkers_model/restart/out/`). Early slice (RUN, `rsrun.py` on 16 + 4 patterns, N = 6/7):
+3,329,294 instances, theorem agreement 100 %, admit-sound 2,365,226, reject-UNSOUND 31,421, admit-UNSOUND 0,
+reject-sound 932,647; composed rows gated: 0 wrong.
 
 ## Comparison with s0-fresh
 
@@ -101,8 +112,11 @@ CT_CAND rows is a cost statement, not a soundness one. Cases admitted: all of 3d
 
 ## Open questions
 
-PENDING.
+`walk-short-move`, `en-or-fresh`, `seeded-k-neg`, `exact-dom`, `erased-scope`: stated in the note's section 6.
 
 ## STATE AT HANDOFF
 
-PENDING.
+STATE: stopped. Theory, proofs, predicate, defect mapping and instruments committed on lane/rstheory. OWED: the bounded
+sweep (above), queued under the box lock; its summary fills the note's section 5.8 and this report's Bounded check.
+Rulings file: empty at every read (no R-n applied). Scratch: `$PCREC_TMPDIR/scratch/rstheory/` (binaries copied from
+worktrees/k182fix/build at cc3fadc97, src = 987aaf1b2).
