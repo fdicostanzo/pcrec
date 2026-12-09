@@ -1,0 +1,96 @@
+== BUDGET x CELL-REGIME TALLY (lever arm; 46 cell-regimes: 30 pinned + 16 scratch; the 1 -fno-rev-end SLOWER cell is reported apart)
+budget  slower_declined slower_kept  faster_lost faster_kept neutral_declined
+ 16384                0          15            0          29               0
+  9174                0          15            0          29               0
+  9173                0          15            2          27               0
+  8401                0          15            2          27               0
+  8400                2          13            2          27               0
+  8192                2          13            2          27               0
+  7434                2          13            2          27               0
+  7433                3          12            3          26               0
+  4521                5          10            3          26               0
+  4520                6           9            4          25               0
+  4096                6           9            4          25               0
+  2048                6           9            4          25               0
+  1024                6           9            4          25               0
+   589                6           9            4          25               0
+   588                8           7            4          25               0
+   512                8           7            4          25               0
+   256                9           6            8          21               0
+   128               14           1           12          17               0
+   100               15           0           19          10               0
+lever-arm totals: {'slower': 15, 'faster': 29, 'neutral': 2}
+
+== PER PATTERN: acells0 and the cell verdicts it carries (lever arm)
+      8 lookflip  floor                  short:N;large:N  (acells0 per form [8])
+     23 lookflip  end-empty-alt-w        short:F;large:F  (acells0 per form [23])
+     25 lookflip  end-empty-alt-dash     short:F;large:F  (acells0 per form [25])
+     75 lookflip  end-ab-lb-dollar       short:F;large:F  (acells0 per form [75])
+     81 lookflip  end-ab-nlb-dollar      short:F;large:F  (acells0 per form [81])
+     95 lookflip  end-lb-c-z             short:F;large:F  (acells0 per form [95])
+    101 utf8      asr-lb-varwidth        large:S;short:F  (acells0 per form [101])
+    103 lookflip  end-nlb-c-z            short:F;large:F  (acells0 per form [103])
+    103 lookflip  end-nlb-nl-c-dollar    short:F;large:F  (acells0 per form [103])
+    107 lookflip  end-alt-z-lb           short:F;large:F  (acells0 per form [107])
+    140 syntax    lka-nonatomic          large:F;match:S;short:F  (acells0 per form [130, 140])
+    180 utf8      asr-lb-neg             large:S;short:F  (acells0 per form [180])
+    243 syntax    lka-pos                large:S;match:S;short:F  (acells0 per form [198, 243])
+    288 syntax    lka-neg                large:F;match:S;short:F  (acells0 per form [216, 288])
+    432 syntax    lkb-neg                large:S;match:F;short:F  (acells0 per form [414, 432])
+    589 lookflip  reach-dense            short:S;large:S  (acells0 per form [589])
+   4521 lookflip  grow-lb-a300           short:S;large:F  (acells0 per form [4521])
+   6318 lookflip  grow-nlb-x300          short:S;large:S  (acells0 per form [6318])
+   7434 lookflip  grow-lb-ab64           short:F;large:S  (acells0 per form [7434])
+   8401 lookflip  grow-lb-alnum36        short:S;large:S  (acells0 per form [8401])
+   9174 lookflip  layered-k4             short:F;large:F  (acells0 per form [9174])
+
+== POPULATION: rev10 tsv rows 580; movers (corpus+bench, lever DFA / default VM) 520; movers incl. witnesses+composed 565
+budget  kept/declA/declB/declC (of 520 corpus+bench movers)  kept%  all-movers kept/565  newly declined vs 16384, median sigma(deny)
+ 16384   518/  0/  2/  0    99.6%    545/565   newly   0  sigma_med nan
+  9174   518/  0/  2/  0    99.6%    545/565   newly   0  sigma_med nan
+  9173   518/  0/  2/  0    99.6%    544/565   newly   0  sigma_med nan
+  8401   518/  0/  2/  0    99.6%    544/565   newly   0  sigma_med nan
+  8400   517/  0/  3/  0    99.4%    543/565   newly   1  sigma_med 0.506
+  8192   517/  0/  3/  0    99.4%    543/565   newly   1  sigma_med 0.506
+  7434   517/  0/  3/  0    99.4%    543/565   newly   1  sigma_med 0.506
+  7433   517/  0/  3/  0    99.4%    542/565   newly   1  sigma_med 0.506
+  4521   516/  0/  4/  0    99.2%    540/565   newly   2  sigma_med 0.657
+  4520   515/  0/  5/  0    99.0%    539/565   newly   3  sigma_med 0.655
+  4096   515/  0/  5/  0    99.0%    538/565   newly   3  sigma_med 0.655
+  2048   514/  0/  6/  0    98.8%    533/565   newly   4  sigma_med 0.581
+  1024   511/  0/  9/  0    98.3%    523/565   newly   7  sigma_med 0.060
+   589   502/  0/ 18/  0    96.5%    510/565   newly  16  sigma_med -0.223
+   588   502/  0/ 18/  0    96.5%    510/565   newly  16  sigma_med -0.223
+   512   501/  0/ 19/  0    96.3%    509/565   newly  17  sigma_med -0.241
+   256   476/  3/ 41/  0    91.5%    482/565   newly  42  sigma_med -0.277
+   128   393/  3/124/  0    75.6%    395/565   newly 125  sigma_med -0.354
+   100   283/  3/234/  0    54.4%    284/565   newly 235  sigma_med -0.414
+movers' acells0: min 5, median 95, p90 231, p99 2718, max 253248
+mover count by acells0 bucket: {100: 283, 128: 393, 256: 476, 512: 501, 1024: 511, 2048: 514, 4096: 515, 8192: 517, 16384: 518}
+all movers: median bytes L/D 0.6325; sigma(deny)=1-D/L median -0.5811
+
+== GATE FACTS
+DENY (all movers to the VM twin): m = twin/lever over 44 bench cell-regimes: max 2.294e+05 at lookflip end-nlb-c-z large; min 0.04419 at lookflip grow-nlb-x300 large
+  cells with m > 1.10: 28; m > 2.00: 14; m < 1 (denying faster): 15 (of 44)
+  sigma(deny) over the 21 bench patterns (no-comments bytes, one per pattern): median -0.218
+  sigma(deny) over 520 corpus+bench movers (rev9/rev10 tsv bytes): median -0.581; share with sigma>0.05: 0.031
+B=9174   newly declined bench patterns -                                                            worst m -; best m -; m>1.10 in 0, m>2.00 in 0 cells; corpus movers newly declined 0 (sigma median nan); sign reverses within: -
+B=9173   newly declined bench patterns layered-k4                                                   worst m 10.32; best m 1.59; m>1.10 in 2, m>2.00 in 1 cells; corpus movers newly declined 0 (sigma median nan); sign reverses within: -
+B=8401   newly declined bench patterns layered-k4                                                   worst m 10.32; best m 1.59; m>1.10 in 2, m>2.00 in 1 cells; corpus movers newly declined 0 (sigma median nan); sign reverses within: -
+B=8400   newly declined bench patterns grow-lb-alnum36,layered-k4                                   worst m 10.32; best m 0.2204; m>1.10 in 2, m>2.00 in 1 cells; corpus movers newly declined 1 (sigma median 0.506); sign reverses within: -
+B=8192   newly declined bench patterns grow-lb-alnum36,layered-k4                                   worst m 10.32; best m 0.2204; m>1.10 in 2, m>2.00 in 1 cells; corpus movers newly declined 1 (sigma median 0.506); sign reverses within: -
+B=7434   newly declined bench patterns grow-lb-alnum36,layered-k4                                   worst m 10.32; best m 0.2204; m>1.10 in 2, m>2.00 in 1 cells; corpus movers newly declined 1 (sigma median 0.506); sign reverses within: -
+B=7433   newly declined bench patterns grow-lb-ab64,grow-lb-alnum36,layered-k4                      worst m 10.32; best m 0.2204; m>1.10 in 3, m>2.00 in 1 cells; corpus movers newly declined 1 (sigma median 0.506); sign reverses within: grow-lb-ab64
+B=4521   newly declined bench patterns grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4        worst m 10.32; best m 0.04419; m>1.10 in 3, m>2.00 in 1 cells; corpus movers newly declined 2 (sigma median 0.657); sign reverses within: grow-lb-ab64
+B=4520   newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4 worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 3 (sigma median 0.655); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=4096   newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4 worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 3 (sigma median 0.655); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=2048   newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4 worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 4 (sigma median 0.581); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=1024   newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4 worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 7 (sigma median 0.060); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=589    newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4 worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 16 (sigma median -0.223); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=588    newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4,reach-dense worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 16 (sigma median -0.223); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=512    newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4,reach-dense worst m 10.32; best m 0.04419; m>1.10 in 4, m>2.00 in 1 cells; corpus movers newly declined 17 (sigma median -0.241); sign reverses within: grow-lb-a300,grow-lb-ab64
+B=256    newly declined bench patterns grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4,lka-neg,lkb-neg,reach-dense worst m 10.32; best m 0.04419; m>1.10 in 8, m>2.00 in 1 cells; corpus movers newly declined 42 (sigma median -0.277); sign reverses within: grow-lb-a300,grow-lb-ab64,lkb-neg
+B=128    newly declined bench patterns asr-lb-neg,grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4,lka-neg,lka-nonatomic,lka-pos,lkb-neg,reach-dense worst m 10.32; best m 0.04419; m>1.10 in 11, m>2.00 in 1 cells; corpus movers newly declined 125 (sigma median -0.354); sign reverses within: asr-lb-neg,grow-lb-a300,grow-lb-ab64,lka-neg,lka-nonatomic,lka-pos,lkb-neg
+B=100    newly declined bench patterns asr-lb-neg,asr-lb-varwidth,end-alt-z-lb,end-nlb-c-z,end-nlb-nl-c-dollar,grow-lb-a300,grow-lb-ab64,grow-lb-alnum36,grow-nlb-x300,layered-k4,lka-neg,lka-nonatomic,lka-pos,lkb-neg,reach-dense worst m 2.294e+05; best m 0.04419; m>1.10 in 18, m>2.00 in 5 cells; corpus movers newly declined 235 (sigma median -0.414); sign reverses within: asr-lb-neg,asr-lb-varwidth,grow-lb-a300,grow-lb-ab64,lka-neg,lka-nonatomic,lka-pos,lkb-neg
+
+== -fno-rev-end arm (16 cells): acells0 under the arm: {'end-lb-c-z': 95, 'end-nlb-c-z': 103, 'end-nlb-nl-c-dollar': 103, 'end-ab-lb-dollar': 75, 'end-ab-nlb-dollar': 81, 'end-alt-z-lb': 107, 'end-empty-alt-dash': 25, 'end-empty-alt-w': 23}
