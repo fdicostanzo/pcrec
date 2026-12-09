@@ -1,0 +1,44 @@
+lever_asr-lb-neg_plain.c	W=3	rows=4	classes=4	sync_classes=[0, 3]	sync_bytes=254/256	single_class=False	prime_loops=2
+lever_asr-lb-neg_whole.c	W=3	rows=4	classes=4	sync_classes=[0, 3]	sync_bytes=254/256	single_class=False	prime_loops=1
+lever_asr-lb-varwidth_plain.c	W=2	rows=3	classes=4	sync_classes=[0, 1, 3]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_asr-lb-varwidth_whole.c	W=2	rows=3	classes=4	sync_classes=[0, 1, 3]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_end-lb-c-z_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_end-lb-c-z_whole.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_end-nlb-c-z_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_end-nlb-c-z_whole.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_grow-lb-a300_plain.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_grow-lb-a300_whole.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_grow-lb-ab64_plain.c	W=65	rows=66	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=3
+lever_grow-lb-ab64_whole.c	W=65	rows=66	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_grow-lb-alnum36_plain.c	W=36	rows=37	classes=37	sync_classes=[0, 11]	sync_bytes=221/256	single_class=False	prime_loops=2
+lever_grow-lb-alnum36_whole.c	W=36	rows=37	classes=37	sync_classes=[0, 11]	sync_bytes=221/256	single_class=False	prime_loops=1
+lever_grow-nlb-x300_plain.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_grow-nlb-x300_whole.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_layered-k4_plain.c	W=3	rows=8	classes=4	sync_classes=[0]	sync_bytes=220/256	single_class=False	prime_loops=3
+lever_layered-k4_whole.c	no-prime
+lever_lka-neg_plain.c	no-prime
+lever_lka-neg_whole.c	no-prime
+lever_lka-nonatomic_plain.c	no-prime
+lever_lka-nonatomic_whole.c	no-prime
+lever_lka-pos_plain.c	no-prime
+lever_lka-pos_whole.c	no-prime
+lever_lkb-neg_plain.c	W=5	rows=6	classes=6	sync_classes=[0, 3]	sync_bytes=252/256	single_class=False	prime_loops=2
+lever_lkb-neg_whole.c	W=5	rows=6	classes=6	sync_classes=[0, 3]	sync_bytes=252/256	single_class=False	prime_loops=1
+lever_reach-dense_plain.c	W=64	rows=65	classes=1	sync_classes=[]	sync_bytes=0/256	single_class=True	prime_loops=2
+lever_reach-dense_whole.c	W=64	rows=65	classes=1	sync_classes=[]	sync_bytes=0/256	single_class=True	prime_loops=1
+lever_witness_plain.c	W=6	rows=7	classes=6	sync_classes=[0, 3]	sync_bytes=252/256	single_class=False	prime_loops=2
+lever_end-ab-lb-dollar_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_end-ab-nlb-dollar_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_end-alt-z-lb_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=1
+lever_end-empty-alt-dash_plain.c	no-prime
+lever_end-empty-alt-w_plain.c	no-prime
+lever_end-lb-c-z_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_end-nlb-c-z_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_end-nlb-nl-c-dollar_plain.c	W=2	rows=3	classes=3	sync_classes=[0, 2]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_floor_plain.c	no-prime
+lever_grow-lb-a300_plain.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_grow-lb-ab64_plain.c	W=65	rows=66	classes=3	sync_classes=[0, 1]	sync_bytes=255/256	single_class=False	prime_loops=3
+lever_grow-lb-alnum36_plain.c	W=36	rows=37	classes=37	sync_classes=[0, 11]	sync_bytes=221/256	single_class=False	prime_loops=2
+lever_grow-nlb-x300_plain.c	W=300	rows=301	classes=2	sync_classes=[0]	sync_bytes=255/256	single_class=False	prime_loops=2
+lever_layered-k4_plain.c	W=3	rows=8	classes=4	sync_classes=[0]	sync_bytes=220/256	single_class=False	prime_loops=3
+lever_reach-dense_plain.c	W=64	rows=65	classes=1	sync_classes=[]	sync_bytes=0/256	single_class=True	prime_loops=2

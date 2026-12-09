@@ -1,0 +1,27 @@
+--- /var/tmp/pcrec-pcrec/scratch/u3slow/art/lever_asr-lb-varwidth_plain.c	2026-12-09 10:37:17.136239143 -0500
++++ /var/tmp/pcrec-pcrec/scratch/u3slow/xart/rehand_asr-lb-varwidth_plain.c	2026-12-09 10:43:40.370994822 -0500
+@@ -16,7 +16,7 @@
+ #define RX_TUNE "balanced"
+ #define RX_COMPOUND "none"
+ #define RX_TARGETS "none:generic"
+-#include "lever_asr-lb-varwidth_plain.h"
++#include "rehand_asr-lb-varwidth_plain.h"
+ #include <string.h>
+ 
+ /* =====================================================================
+@@ -195,6 +195,7 @@
+ #endif
+ static inline __attribute__((always_inline)) int rx__find(const unsigned char *subject, size_t subject_length, size_t search_from, ptrdiff_t (*capture_spans)[2])
+ {
++rx_u3_restart:;
+     /* [OPT-REQBYTE] every match of this pattern contains the byte
+      * 120, so a window without it holds no match at all. */
+     size_t handoff_position = ({ const void *rx_mf1_q = subject_length > search_from ? memchr(subject + search_from, 120, subject_length - search_from) : NULL; rx_mf1_q ? (size_t)((const unsigned char *)rx_mf1_q - (const unsigned char *)subject) : subject_length; });
+@@ -302,6 +303,7 @@
+         // skip over bytes that cannot begin a match rather than
+         // stepping through them. can_begin_match says which can.
+         if (forward_state == 0 && last_accept_position == (size_t)-1) {
++            if (scan_position != handoff_position) { search_from = scan_position; goto rx_u3_restart; }
+             while (scan_position < subject_length && !rx_can_begin_match[subject[scan_position]]) scan_position++;
+             if (scan_position >= subject_length) return 0;
+         }
