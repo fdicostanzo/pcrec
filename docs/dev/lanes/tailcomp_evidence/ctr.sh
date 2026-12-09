@@ -7,7 +7,7 @@ drv=$1; sid=$2; it=$3; core=${4:-15}
 subj=/home/pcrec/projects/pcrec-bench/bench/capability/throughput/$sid.bin
 out=$(/home/pcrec/projects/pcrec/scripts/watchdog -s 120 -m 2g -c 120 -S tailcomp-ctr -- \
   nice -n 19 taskset -c $core perf stat -x, -e instructions:u,cycles:u,branch-misses:u,L1-dcache-load-misses "$drv" "$subj" "$it" 2>&1)
-line=$(echo "$out" | grep '^r=')
+line=$(echo "$out" | grep "^nmatch=")
 n=$(stat -c %s "$subj")
 echo "$out" | awk -F, -v it="$it" -v n="$n" -v line="$line" -v d="$(basename $drv)" -v s="$sid" '
   /instructions|cycles|branch-misses|L1-dcache/ {v[$3]=$1}
