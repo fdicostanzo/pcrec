@@ -113,3 +113,18 @@ m "/abcdx/user" 0 11
 m "a/abcdy/user" 1 12
 n "/abcdz/user"
 n "/user"
+
+# ---- K182: the reseed fires only where the skip MOVED ----------------------
+# offset_skip.rxt §9's mechanism on the run-pinned bounded row: after `abcd`
+# the loop's thread and the start state have one future, minimization merges
+# them, and a reseed at the scan's own position from `d` (`(?<![a-z])` false)
+# dropped the match begun at 0 (known_issues K182; sabotage row S4444). Takes
+# `run-pinned-bounded` (tests/codegen/run_offset_skip.sh §2b). Oracle:
+# python3 `re` and libpcre2 10.46, both.
+pattern (?<![a-z])abc(?:dabc)*e
+features lookaround,classes
+m "abcdabce" 0 8
+m "-abcdabce" 1 9
+m "-abcdabcdabce" 1 13
+m "abce" 0 4
+n "zabcdabce"

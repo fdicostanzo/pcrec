@@ -8109,6 +8109,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     if (pf->u.pf.run_term) {
         const ReqRun *r = pcrec_fact_req_whole_run(cx);
         RunPin pin = us_run_pin(cx, us);
+        if (w->run_lo < 0)
+            pcrec_ctx_fail(cx, 0, "internal error: the run term starts at offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", w->run_lo);
         t->run_o = w->run_lo;
         t->run_len = w->run_len;
         t->run = r;
@@ -8118,6 +8122,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     bool placed = false;
     for (unsigned i = 0; i < w->nplan; i++) {
         int o = w->plan[i];
+        if (o < 0)   /* the K182 landing's premise: a context-free test */
+            pcrec_ctx_fail(cx, 0, "internal error: the reply's plan tests offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", o);
         if (o > maxk) maxk = o;
         if (o != w->stop) n++;
         if (t->run_len && o >= t->run_o && o < t->run_o + t->run_len) {
@@ -8440,6 +8448,10 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
  * escapes on every word character for that reason alone; the note's S2.1). So
  * the landing state is `s1u[upc(s[cand-1])]`, which is exactly what the
  * search's own initializer computes at `search_from`, through the same table.
+ * It is written only where the scan MOVED: at the scan's own position the
+ * state is the scan's, and a fresh start there can drop a thread
+ * minimization merged into `s0` (K182, `pf_emit_ofs_land`; the handoff's
+ * call sits inside its move, the hat's `moved` hook is the kit's `if`).
  *
  * On a machine with no seed there is one start state and no context to carry,
  * and this emits nothing. */
@@ -8450,6 +8462,57 @@ static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
               ind, f->dir->statev, f->dir->posv,
               f->p, f->dir->c.name, f->p, f->dir->c.name, f->dir->posv,
               dfa_s0_cell(f));
+}
+
+/* THE LANDING of the offset-set and run-pinned rows' skip at `cand` (K182):
+ * the scan moves to `cand` and, where the machine seeds, is re-seeded there
+ * ONLY WHERE THE SKIP MOVED -- the conditional-reseed rule the DFA hat's
+ * `moved` statement and the handoff re-entry's `> K` move already follow.
+ *
+ * A NO-MOVE reseed is not a no-op. The row's block fires on "state `s0`, no
+ * accept pending", and `s0` there is the machine's own state, reached by a
+ * transition: minimization merges an in-flight state into `s0` wherever
+ * their futures are equal, which a construct a longer past turns false plus
+ * a loop makes happen (`(?<!b)XYZ(?:bXYZ)*c` after `XYZb`: the loop's thread
+ * wants exactly what a match from the subject's start wants). Writing the
+ * fresh start `s1u[cls(s[cand-1])]` at `cand == scan_position` replaces that
+ * thread with a start that has `(?<!b)` false, and the match is dropped.
+ * Keeping the state is exact: it IS the scan's state at `cand`.
+ *
+ * A MOVE is sound: an accept of the state left at `scan_position` is an
+ * accept of `s0`'s language, i.e. of a match word starting at some q >=
+ * scan_position (on a one-byte seeded machine the context byte is not part
+ * of the DFA word); the candidate test is a necessary condition on match
+ * words, so q >= cand, and q > scan_position carries its true context, which
+ * the fresh start at `cand` reads too. A start at q == scan_position would
+ * have passed the test there and the skip would not have moved. So every
+ * accept position the dropped state could reach, the re-seeded one reaches.
+ * PREMISE: the candidate test is CONTEXT-FREE, it reads only offsets >= 0
+ * from `cand`. A word accepted from a merged `s0` with q == scan_position is
+ * a match under `s0`'s ASSUMED context, not the true one, so "q >= cand"
+ * holds only if the test is necessary under EVERY context. `ofs_test_of`
+ * enforces it (it fails loud on a tested offset < 0). Also relied on: the
+ * reported match is fixed by its accept position alone (the reverse pass
+ * reads back from it), and "no accept pending" means none recorded in this
+ * search.
+ * The bounded rows' fall-back landing always moves (it runs only where
+ * `scan_position + 1 < n`) and rests on the same argument over the
+ * candidate interval [scan_position, n-W] a W-byte window can start in (not
+ * [scan_position, n-1)): no candidate there, and every match word reads its
+ * W window bytes inside the subject, so no word starts in (n-W, n-1) and
+ * q >= n-1.
+ *
+ * On a machine with no seed the landing is the plain assignment. */
+static void pf_emit_ofs_land(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    if (!pcrec_dfa_needs_seed(f->d)) {
+        pcrec_sb_printf(c, "%sscan_position = cand;\n", ind);
+        return;
+    }
+    pcrec_sb_printf(c, "%sif (cand != scan_position) {\n", ind);
+    pcrec_sb_printf(c, "%s    scan_position = cand;\n", ind);
+    pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s    ", ind));
+    pcrec_sb_printf(c, "%s}\n", ind);
 }
 
 /* The offset-set skip's emitted explanation, naming how many offsets the
@@ -8468,7 +8531,8 @@ static void pf_comment_ofs(StrBuf *c, const DfaForm *f)
 
 /* AXIS B, `offset-set`: the skip calls the artifact's own `<p>_ofsskip`,
  * which tests every selected offset at once, and a miss ends the whole
- * search. The landing position is RESEEDED where the machine seeds, because
+ * search. The landing position is RESEEDED where the machine seeds and the
+ * skip MOVED (`pf_emit_ofs_land`, K182), because
  * this skip jumps over bytes that LEAVE the start state — unlike the memchr
  * and byte-class forms, whose skipped bytes provably leave the state where it
  * was. */
@@ -8481,16 +8545,14 @@ static void pf_emit_ofs(StrBuf *c, const DfaForm *f)
     pf_ofs_call(c, f);
     pcrec_sb_puts(c, ";\n");
     pcrec_sb_printf(c, "%s    if (cand >= subject_length) return 0;\n", ind);
-    pcrec_sb_printf(c, "%s    scan_position = cand;\n", ind);
-    {
-        pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s    ", ind));
-    }
+    pf_emit_ofs_land(c, f, dfa_fragf(f->cx, "%s    ", ind));
     pf_close(c, f, false);
 }
 
 /* AXIS B, `offset-set-bounded`: the same skip with no early `return 0` — a
  * failed scan clamps to n-1 and lets the stepped loop take the last two
- * positions, the bounded forms' shared rule. Both landing paths reseed. */
+ * positions, the bounded forms' shared rule. The candidate landing reseeds
+ * where it moved (`pf_emit_ofs_land`, K182); the fall-back always moves. */
 static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
 {
     const char *ind = f->dir->bind;
@@ -8503,10 +8565,7 @@ static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
     pf_ofs_call(c, f);
     pcrec_sb_puts(c, ";\n");
     pcrec_sb_printf(c, "%s    if (cand < subject_length) {\n", ind);
-    pcrec_sb_printf(c, "%s        scan_position = cand;\n", ind);
-    {
-        pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s        ", ind));
-    }
+    pf_emit_ofs_land(c, f, dfa_fragf(f->cx, "%s        ", ind));
     pcrec_sb_printf(c, "%s    } else if (scan_position + 1 < subject_length) {\n", ind);
     pcrec_sb_printf(c, "%s        scan_position = subject_length - 1;\n", ind);
     {
