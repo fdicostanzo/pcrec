@@ -162,6 +162,8 @@ This agrees with u3dial (read, not repeated): 10 of the 16 SLOWER cells sit belo
 
 ## STATE AT HANDOFF
 
+OWED: none
+
 - **Status.** Analysis complete. The report and evidence are committed on `lane/u3slow`. Nothing under `src/`, `cli/` or `lib/` was changed. No runs are owed.
 - **Rulings.** The rulings file `docs/dev/lanes/u3slow_rulings.md` was empty at every read (last read before the commit): no R-n was applied.
 - **Box.** All runs finished before 11:00 EST on 2026-12-09, under `scripts/boxlock` for the builds. Every perf run was pinned to core 5, nice 19, under `scripts/watchdog`.
