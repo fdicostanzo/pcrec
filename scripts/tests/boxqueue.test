@@ -1043,5 +1043,23 @@ if P=$(plantf nogatewait boxqueue 'sleep "$(gate_wait "$every")" & wait $!' 'sle
     gwcase "$P"; [ "$GW_ST" = green ] && [ "$GW_SECS" -le 12 ] && bad "PLANT nogatewait not caught (${GW_SECS}s)" || ok "PLANT nogatewait (plain 30 s sleep): the gated job is still waiting after 20 s ($GW_ST), the 32 case goes red"
 else bad "plant nogatewait did not land"; fi
 
+# 33. qkeyfix: a job key is accepted in BOTH forms (full PRIO-OWNER-REST, short OWNER-REST) by state/after/retry/cancel
+newq; mkjob "$T/j/kk" "$(D 30 none none)" 'exit 0' 'exit 0'
+bq add --name 150-main-kk --no-start "$T/j/kk" > /dev/null
+[ "$(st 150-main-kk)" = pending ] && [ "$(st main-kk)" = pending ] && ok "qkey: state answers pending for the full and the short key" || bad "qkey state pending: $(st 150-main-kk) $(st main-kk)"
+bq cancel 150-main-kk > /dev/null 2>&1; [ "$(st main-kk)" = cancelled ] && ok "qkey: cancel by the FULL key" || bad "qkey cancel full: $(st main-kk)"
+bq retry --no-start 150-main-kk > /dev/null 2>&1; [ -f "$Q/pending/150-main-kk" ] && ok "qkey: retry by the FULL key re-queues a cancelled job" || bad "qkey retry full: $(ls "$Q/pending")"
+[ "$(bq after 150-main-kk | head -1)" = "waiting on main-kk (pending)" ] && ok "qkey: after (full key) on a cancelled-then-re-queued job waits (75), not 'upstream cancelled'" || bad "qkey requeued: $(bq after 150-main-kk)"
+bq cancel main-kk > /dev/null 2>&1; [ "$(st 150-main-kk)" = cancelled ] && ok "qkey: cancel by the SHORT key; state by the full key says cancelled" || bad "qkey cancel short: $(st 150-main-kk)"
+bq after 150-main-kk > /dev/null; [ $? = 77 ] && bq after main-kk > /dev/null; [ $? = 77 ] && ok "qkey: after on a cancelled job: 77 by either form" || bad "qkey after cancelled"
+bq retry --no-start main-kk > /dev/null 2>&1; run1
+[ "$(st 150-main-kk)" = green ] && [ "$(st main-kk)" = green ] && ok "qkey: retry by the short key, job green, state green by both forms" || bad "qkey green: $(st main-kk)"
+bq after 150-main-kk > /dev/null; r1=$?; bq after main-kk > /dev/null; r2=$?
+[ $r1 = 0 ] && [ $r2 = 0 ] && ok "qkey: after on a FINISHED (done/ green) job: 0 by the full and the short key" || bad "qkey after done: $r1 $r2"
+bq after 150-main-nosuch > /dev/null; [ $? = 1 ] && ok "qkey: after on an unknown key still errors (1)" || bad "qkey unknown"
+mkjob "$T/j/kdep" "$(D 30 none none)" 'exec bash "$BOXQUEUE" after 150-main-kk' 'exit 0'
+bq add --name 200-main-kdep --no-start "$T/j/kdep" > /dev/null; run1
+[ "$(st main-kdep)" = green ] && ok "qkey: a job chained with --ready on the FULL key of a finished job runs" || bad "qkey chain: $(st main-kdep)"
+
 echo "boxqueue.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
