@@ -132,7 +132,7 @@ if [ "${EMIT_SWEEP_VARIANT_PLANTS:-0}" = 1 ]; then
     # boxlock run takes the lock first and the timeout starts after it; the
     # child sees the lock held and does not re-take it. Same rule as chainrun's
     # heavy stages (wait not counted in the cap).
-    vsweep() { PYTHONPATH="$here:$here/../tests/lib" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
+    vsweep() { PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
         --no-self-check --tree "$here/.." --out "$T/vout" --jobs 4 > "$T/vlog" 2>&1; }
     vsweep "$ES"; rc=$?
     [ "$rc" = 0 ] && ok "variant cell plain/utf8 clean at its pins" || bad "variant cell rc=$rc: $(grep 'FLOOR' "$T/vlog" | head -3)"
