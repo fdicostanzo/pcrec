@@ -1,0 +1,29 @@
+sync_reach-dense_plain	search	20000	644410941	156519556	109438	34207	<not supported>	rc=0
+sync_reach-dense_plain	findall	3	119915115	25738159	59253	128499	<not supported>	rc=0
+sync_grow-nlb-x300_plain	search	20000	629850706	252182808	107399	1242042	<not supported>	rc=0
+sync_grow-nlb-x300_plain	findall	1	15369066	5917431	73891	45873	<not supported>	rc=0
+sync_grow-lb-a300_plain	search	20000	1378550901	465711929	133280	1038856	<not supported>	rc=0
+sync_grow-lb-a300_plain	findall	3	26897514	12024798	142987	128208	<not supported>	rc=0
+sync_grow-lb-alnum36_plain	search	20000	204070722	54770405	4885	367298	<not supported>	rc=0
+sync_grow-lb-alnum36_plain	findall	20	25210015	9385306	16535	829478	<not supported>	rc=0
+sync_grow-lb-ab64_plain	search	20000	1155210904	485501075	86314	1105369	<not supported>	rc=0
+sync_grow-lb-ab64_plain	findall	3	19996297	13040831	143776	128237	<not supported>	rc=0
+both_grow-nlb-x300_plain	search	20000	542010686	207829107	65272	679761	<not supported>	rc=0
+both_grow-nlb-x300_plain	findall	1	16124225	5984965	73742	45926	<not supported>	rc=0
+both_grow-lb-a300_plain	search	20000	1096370880	419134912	131820	1312946	<not supported>	rc=0
+both_grow-lb-a300_plain	findall	3	19294009	11268462	181326	128221	<not supported>	rc=0
+both_grow-lb-alnum36_plain	search	20000	212190722	55080923	4857	152554	<not supported>	rc=0
+both_grow-lb-alnum36_plain	findall	20	5547673	2421119	3730	829761	<not supported>	rc=0
+rehand_grow-lb-alnum36_plain	findall	20	5422731	2885337	3739	829790	<not supported>	rc=0
+rehand_asr-lb-varwidth_plain	findall	20	14883289	4743527	21375	517693	<not supported>	rc=0
+rehand_asr-lb-neg_plain	findall	20	9363129	4215665	19236	517911	<not supported>	rc=0
+rehand_lkb-neg_plain	findall	5	25469188	15789167	210258	153171	<not supported>	rc=0
+EXP_DONE
+rehand_grow-lb-ab64_plain	search	20000	1349650929	542024443	171868	1339403	<not supported>	rc=0
+rehand_grow-lb-ab64_plain	findall	3	9061889	8310947	154000	128227	<not supported>	rc=0
+both_grow-lb-ab64_plain	search	20000	1295470911	504145992	167803	1170380	<not supported>	rc=0
+both_grow-lb-ab64_plain	findall	3	9060259	8356161	153964	128186	<not supported>	rc=0
+# ab64 search answer 'diffs' were subject ORDER only (glob vs ls collation); sorted answers identical
+noofs_lka-pos_plain	findall	5	30554526	15258698	201095	155143	<not supported>	rc=0
+rehandnr_end-lb-c-z_plain	findall	20	62442324	55500044	1030899	828238	<not supported>	rc=0
+rehandnr_end-lb-c-z_plain	search	20000	1841310963	580615382	74024	137199	<not supported>	rc=0

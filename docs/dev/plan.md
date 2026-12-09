@@ -252,8 +252,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-10-12): RQ-3 MERGED 2026-10-09 631771b7 (abi 71) and RQ-2 MERGED 2026-10-09 7b98a046 (D157 ranked rarity array, MF_SITE_ABI 9, S731-S737); R-13 batch 1 (the vrun rows) and the R-14/R-15/R-16 follow-ups are BUILT (docs/dev/lanes/r13_report.md, r14b, r14p, r15b, r16b)…
   why ongoing: a parallel opt-in kit thread (-fmemfn-simd stays OFF by default; D144 add. 4): each form must beat scalar on the targeted hardware or show a named benefit, forever
   review: at each SIMD verdict, a planned bench run on the targeted hardware
-  refs: docs/design/plan_row_bodies/OPT-SIMD.md; docs/dev/lanes/r13_report.md; studies/simd1; docs/design/memfn/integration.md; decisions D119 D147 D157
+  refs: docs/design/plan_row_bodies/OPT-SIMD.md; docs/dev/lanes/r13_report.md; studies/simd1; docs/design/memfn/integration.md; decisions D119 D147 D157; docs/dev/lanes/tailcomp_report.md (class E, 2026-12-09: frequent-first-byte literal scans keyword-prefix-order, foo|foobar, file-ext-order, router-prefix-order, json-constant, union-select, sleep-benchmark, slack-webhook sit x2 to x22 behind rust/pcre2-jit; this row plus the kit's filed vrun-over-fn-memchr form; no new step)
   (Frank 2026-08-31: x86-64 AND aarch64/NEON are supported targets, neither primary; D147 addendum 8). The pre-kit text in the full row (studies/simd1, opt3_dfa_scan_measurement.md s.3-4, x86-only measurements) is input to the kit's design, not a plan. Design: docs/design/memfn/integration.md (§R4.9) and memfn/. FULL TEXT (long-form charter and history, moved 2026-10-12): docs/design/plan_row_bodies/OPT-SIMD.md.
+  - [OPT-SIMD-REVWALK] STATE:not-started — SIMD run walk for the scan edge's reverse class-run loop (tail family)
+    filed: 2026-12-09 manager (owner Frank 2026-12-09: "tail-fixes: yes"), from lane tailcomp
+    status (2026-12-09): measured, not built: the walk is 6.00 instr/B, 1.04 cyc/B (scalar table load); the AVX2 hand twin on tail-word-eoz measured x12 (12.0 -> 1.0 us, answers identical on 5 subjects)
+    next: after U3 (owner 2026-12-09): design the SIMD loop form for the scan edge (emit_dfa.c axis I, "SIMD slot named and not built"); witnesses tail-word-eoz, tail-space-eol, letters-bounded-tail-z
+    refs: docs/dev/lanes/tailcomp_report.md (Class B, per-cell tail-word-eoz); docs/dev/lanes/tailcomp_evidence/twin_tail_word_eoz_avx2.diff
 - [DD-11.5] STATE:started — span context producer (D168) + A_BOL/A_EOL into A_CTX? (text route retired)
   filed: 2026-09-28 lane admin88
   status (2026-11-16): part 1 CLOSED (overtaken by [COVER-CAP] stage 1, abi 108, merge fff636eda; its NFA span slice was deleted); part (b) re-filed as [CTX-FACTS-NEG]; only part (a), the A_BOL/A_EOL into A_CTX review, remains open
