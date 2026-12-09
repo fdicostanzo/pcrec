@@ -377,6 +377,31 @@ static unsigned entry_closure(unsigned char er[PCREC_ENTRY_N][PCREC_ENTRY_N],
     }
 }
 
+/* The public matcher entries [U3 3d-C]'s twin rule renames: every public row
+ * but the residuals (which F-1 twins in src/enc/), `info` (an object) and
+ * `main` (a program entry no caller inside the artifact names). */
+#define ENTRY_TWINNABLE_MASK (ENTRY_PUBLIC_MASK &                         \
+    ~(PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_POS) |                             \
+      PCREC_ENTRY_BIT(PCREC_ENTRY_VALID_UPTO) |                           \
+      PCREC_ENTRY_BIT(PCREC_ENTRY_VAR_VALID) |                            \
+      PCREC_ENTRY_BIT(PCREC_ENTRY_INFO) | PCREC_ENTRY_BIT(PCREC_ENTRY_MAIN)))
+
+/* The twinnable entries some OTHER emitted entry calls: an edge of the
+ * shape's derived relation `er` from an entry in `live`. `main` is not such
+ * a caller: the `--emit-main` driver calls `<prefix>_search` by its exported
+ * name as any program does (a program entry, never linked `-shared`), and
+ * only the default request, which exports the search, writes it. */
+static unsigned entry_twins(unsigned char er[PCREC_ENTRY_N][PCREC_ENTRY_N],
+                            unsigned live)
+{
+    unsigned m = 0;
+    for (int f = 0; f < PCREC_ENTRY_N; f++)
+        if ((live & PCREC_ENTRY_BIT(f)) && f != PCREC_ENTRY_MAIN)
+            for (int t = 0; t < PCREC_ENTRY_N; t++)
+                if (er[f][t] && t != f) m |= PCREC_ENTRY_BIT(t);
+    return m & ENTRY_TWINNABLE_MASK;
+}
+
 void pcrec_entry_shape(Ctx *cx, const PcrecEntryShape *shape)
 {
     const PcrecEntryReq dr = entry_default_req(cx);
@@ -413,6 +438,14 @@ void pcrec_entry_shape(Ctx *cx, const PcrecEntryShape *shape)
                        "closure does not reach the search entry");
     cx->job->entry_exported = r->exported;
     cx->job->entry_static = live & ~r->exported;
+    cx->job->entry_twin = entry_twins(er, live);
+    /* A part's kept entries are called by its SHELL, another compile, under
+     * their own names (emit_compound.c): a part entry that is its twin alone
+     * would leave that call undefined. No part row keeps an entry another of
+     * its entries calls today; a row that does must name the twin there. */
+    if (pcrec_is_part(cx) && (cx->job->entry_twin & r->kept))
+        pcrec_ctx_fail(cx, 0, "internal error: a compound part keeps an entry "
+                       "its own entries call, which its shell names untwinned");
     for (int e = 0; e < PCREC_ENTRY_N; e++) {
         const EntryRow *row = entry_row_of(shape, (PcrecEntry)e);
         cx->job->entry_comb[e] = row ? (unsigned char)(row->comb + 1) : 0;
@@ -490,4 +523,48 @@ unsigned pcrec_entry_enc_omit(const Ctx *cx)
 unsigned pcrec_entry_enc_static(const Ctx *cx)
 {
     return entry_enc_mask(cx, PCREC_LINK_STATIC);
+}
+
+/* [U3 3d-C] the one twin rule (core/internal.h): a residual is its twin
+ * wherever it is emitted (F-1), a matcher entry where another emitted entry
+ * calls it. */
+bool pcrec_entry_twinned(const Ctx *cx, PcrecEntry e)
+{
+    for (size_t i = 0; i < sizeof entry_enc / sizeof *entry_enc; i++)
+        if (entry_enc[i].e == e) return true;
+    if (!cx->job->entry_shaped)
+        pcrec_ctx_fail((Ctx *)cx, 0, "internal error: entry %s's twin asked "
+                       "before the artifact's shape was stated",
+                       pcrec_entry_name(e));
+    return (cx->job->entry_twin & PCREC_ENTRY_BIT(e)) != 0;
+}
+
+void pcrec_entry_call_name(const Ctx *cx, StrBuf *sb, PcrecEntry e)
+{
+    pcrec_sb_printf(sb, "%s_", cx->opt->prefix);
+    if (pcrec_entry_twinned(cx, e)) pcrec_enc_twin_mark(sb);
+    pcrec_sb_puts(sb, pcrec_entry_name(e));
+}
+
+const char *pcrec_entry_call_text(Ctx *cx, PcrecEntry e)
+{
+    StrBuf b = pcrec_sb_scratch(&cx->arena);
+    pcrec_sb_scaffold_open(&b);   /* the bracket the caller's text is in */
+    pcrec_entry_call_name(cx, &b, e);
+    return b.p;
+}
+
+void pcrec_entry_def_storage(const Ctx *cx, StrBuf *sb, PcrecEntry e)
+{
+    if (pcrec_entry_linkage(cx, e) != PCREC_LINK_EXPORTED || !pcrec_entry_twinned(cx, e)) {
+        pcrec_sb_puts(sb, pcrec_entry_storage(cx, e));
+        return;
+    }
+    if (sb->scaf_open) {
+        pcrec_sb_puts(sb, "static ");
+        return;
+    }
+    pcrec_sb_scaffold_open(sb);
+    pcrec_sb_puts(sb, "static\n");
+    pcrec_sb_scaffold_close(sb);
 }

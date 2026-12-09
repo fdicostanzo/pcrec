@@ -152,17 +152,20 @@ void pcrec_emit_iter_buffers_setter(StrBuf *sb, const char *prefix)
     pcrec_sb_scaffold_close(sb);
 }
 
-/* A controller's declaration, `<prefix>_next` or (`batch`) `_next_n`; the
- * caller writes its storage. */
-void pcrec_emit_next_decl(StrBuf *sb, const char *prefix, bool batch)
+/* A controller's declaration, `<prefix>_next` or (`batch`) `_next_n`, under
+ * the one accessor's name where `twin` (core/internal.h); the caller writes
+ * its storage. Scaffold: its own bracket, or the caller's open one. */
+void pcrec_emit_next_decl(StrBuf *sb, Ctx *cx, bool batch, bool twin)
 {
-    pcrec_sb_scaffold_open(sb);
-    if (batch)
-        pcrec_sb_printf(sb, "size_t %s_next_n(rx_iter *it, ptrdiff_t (*capture_spans)[2], size_t k);\n",
-                        prefix);
-    else
-        pcrec_sb_printf(sb, "int %s_next(rx_iter *it, ptrdiff_t (*capture_spans)[2]);\n", prefix);
-    pcrec_sb_scaffold_close(sb);
+    const PcrecEntry e = batch ? PCREC_ENTRY_NEXT_N : PCREC_ENTRY_NEXT;
+    const bool own = !sb->scaf_open;
+    if (own) pcrec_sb_scaffold_open(sb);
+    pcrec_sb_puts(sb, batch ? "size_t " : "int ");
+    if (twin) pcrec_sb_puts(sb, pcrec_entry_call_text(cx, e));
+    else      pcrec_sb_printf(sb, "%s_%s", cx->opt->prefix, pcrec_entry_name(e));
+    pcrec_sb_puts(sb, batch ? "(rx_iter *it, ptrdiff_t (*capture_spans)[2], size_t k);\n"
+                            : "(rx_iter *it, ptrdiff_t (*capture_spans)[2]);\n");
+    if (own) pcrec_sb_scaffold_close(sb);
 }
 
 /* `<p>__bind_checks`: the caller-position prologue `<p>_search` runs on every
@@ -408,23 +411,26 @@ static void emit_one_call(StrBuf *c, const char *p, const PcrecIterText *t)
 static void emit_controllers(Ctx *cx, StrBuf *c, const char *p, const char *up,
                              const PcrecIterText *t)
 {
-    const char *st = pcrec_entry_storage(cx, PCREC_ENTRY_NEXT);
     const char *stn = pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT_N)
         ? pcrec_entry_storage(cx, PCREC_ENTRY_NEXT_N) : NULL;
+    /* [U3 3d-C] `<prefix>_next` by the one accessor: its twin where
+     * `_next_n` calls it (inside this scaffold bracket, so plain text) */
+    const char *next = pcrec_entry_call_text(cx, PCREC_ENTRY_NEXT);
     pcrec_sb_printf(c,
         "static %sint %s__one_local(rx_iter *it)\n"
         "{\n"
         "    ptrdiff_t local[%s_NCAPS][2];\n"
         "    local[0][0] = local[0][1] = 0;\n"
-        "    return %s_next(it, local);\n"
-        "}\n\n", pcrec_attr_text(PCREC_ATTR_NOINLINE), p, up, p);
+        "    return %s(it, local);\n"
+        "}\n\n", pcrec_attr_text(PCREC_ATTR_NOINLINE), p, up, next);
     pcrec_sb_puts(c, pcrec_attr_text(PCREC_ATTR_NOCLONE));
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_NEXT);
     pcrec_sb_printf(c,
-        "%sint %s_next(rx_iter *it, ptrdiff_t (*capture_spans)[2])\n"
+        "int %s(rx_iter *it, ptrdiff_t (*capture_spans)[2])\n"
         "{\n"
         "    if (__builtin_expect(!capture_spans, 0)) return %s__one_local(it);\n"
         "    return %s__one_call(it, capture_spans);\n"
-        "}\n\n", st, p, p, p);
+        "}\n\n", next, p, p);
     if (!stn) return;
     pcrec_sb_puts(c, pcrec_attr_text(PCREC_ATTR_NOCLONE));
     pcrec_sb_printf(c,
@@ -469,7 +475,8 @@ void pcrec_emit_iterate(Ctx *cx, StrBuf *c, const GenNames *g,
      * or the search itself where it has none (entries.c's `pr_next_*`) */
     const char *body = pcrec_entry_emitted(cx, PCREC_ENTRY_FIND)
         ? pcrec_sb_fragf(&cx->arena, "%s__find", p)
-        : t->vm ? pcrec_sb_fragf(&cx->arena, "%s_run", g->searchfn) : g->searchfn;
+        : t->vm ? pcrec_sb_fragf(&cx->arena, "%s_run", g->searchfn)
+        : pcrec_entry_call_text(cx, PCREC_ENTRY_SEARCH);   /* [U3 3d-C] its twin */
     bool checks = emit_bind_checks(cx, c, p);
     emit_enter(c, p, checks);
     emit_step(cx, c, p, body, t);

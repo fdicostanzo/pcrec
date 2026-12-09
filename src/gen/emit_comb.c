@@ -100,20 +100,27 @@ static void fwd_in(Ctx *cx, StrBuf *c, const GenNames *g, const FwdSig *s,
     const char *name = fwd_name(g, s->entry);
     const char *vp = s->vars ? pcrec_vars_param_text(cx) : "";
     const char *va = s->vars ? pcrec_vars_arg_text(cx) : "";
-    pcrec_sb_printf(c, "%s%s %s_in(%s%s%sconst %s_buffers *buffers)\n{\n",
-                    pcrec_entry_storage(cx, s->in), s->ret, name, s->in_params,
-                    vp, s->in_sep, p);
+    pcrec_entry_def_storage(cx, c, s->in);
+    pcrec_sb_printf(c, "%s ", s->ret);
+    pcrec_entry_call_name(cx, c, s->in);
+    pcrec_sb_printf(c, "(%s%s%sconst %s_buffers *buffers)\n{\n",
+                    s->in_params, vp, s->in_sep, p);
+    /* [U3 3d-C] the un-suffixed sibling by the one accessor: its twin */
     if (bind == PCREC_FWD_INERT) {
-        pcrec_sb_printf(c,
+        pcrec_sb_puts(c,
             "    (void)buffers;\n"
-            "    return %s(%s%s);\n"
+            "    return ");
+        pcrec_entry_call_name(cx, c, s->entry);
+        pcrec_sb_printf(c, "(%s%s);\n"
             "}\n",
-            name, s->args, va);
+            s->args, va);
         return;
     }
     pcrec_sb_printf(c,
         "    %s_run_state run;\n"
-        "    if (!buffers) return %s(%s%s);\n", p, name, s->args, va);
+        "    if (!buffers) return ", p);
+    pcrec_entry_call_name(cx, c, s->entry);
+    pcrec_sb_printf(c, "(%s%s);\n", s->args, va);
     pcrec_emit_caller_bind(c, "    ", p, "buffers");
     pcrec_sb_printf(c,
         "    return %s_run(%s, &run%s);\n"
@@ -163,7 +170,23 @@ static void fwd_in(Ctx *cx, StrBuf *c, const GenNames *g, const FwdSig *s,
  * `<prefix>_match_anchored` and still see `<PREFIX>_R_FRAMES` (§4.4's three
  * layers). Numerically equal today; the layer seam is the reason each is
  * spelled where it belongs. */
-static void fwd_own(StrBuf *c, const char *p, const char *up, bool tiered, bool fwd,
+/* [U3 3d-C] a definition head's storage and name: an entry row's through
+ * the entry layer (its twin where the rule twins it), a function that is no
+ * entry (`PCREC_ENTRY_N`: the iterator's own-storage step) as given. */
+static void head_storage(const Ctx *cx, StrBuf *c, PcrecEntry e, const char *storage)
+{
+    if (e < PCREC_ENTRY_N) pcrec_entry_def_storage(cx, c, e);
+    else                   pcrec_sb_puts(c, storage);
+}
+
+static void head_name(const Ctx *cx, StrBuf *c, PcrecEntry e, const char *name)
+{
+    if (e < PCREC_ENTRY_N) pcrec_entry_call_name(cx, c, e);
+    else                   pcrec_sb_puts(c, name);
+}
+
+static void fwd_own(Ctx *cx, PcrecEntry ent, PcrecEntry in_ent,
+                    StrBuf *c, const char *p, const char *up, bool tiered, bool fwd,
                     const char *storage, const char *in_storage,
                     const char *ret, const char *name, const char *callee,
                     const char *params, const char *storage_tail,
@@ -204,14 +227,22 @@ static void fwd_own(StrBuf *c, const char *p, const char *up, bool tiered, bool 
          * own format string spells — one derivation, two spellings, so a
          * parameter list that changed at the definition and not here would be
          * a conflicting declaration rather than a silent mismatch. */
-        pcrec_sb_printf(c,
-            "%s%s %s_in(%s, const %s_buffers *buffers);\n"
-            "%s%s %s(%s)\n"
+        /* [U3 3d-C] both names by the one accessor: on these rungs the
+         * pair calls each other, so each is its twin (the static
+         * `<prefix>_no_buffers` still picks the binding path: no loop) */
+        pcrec_sb_printf(c, "%s%s ", in_storage, ret);
+        head_name(cx, c, in_ent, pcrec_sb_fragf(&cx->arena, "%s_in", name));
+        pcrec_sb_printf(c, "(%s, const %s_buffers *buffers);\n", params, p);
+        head_storage(cx, c, ent, storage);
+        pcrec_sb_printf(c, "%s ", ret);
+        head_name(cx, c, ent, name);
+        pcrec_sb_printf(c, "(%s)\n"
             "{\n"
-            "    return %s_in(%s, &%s_no_buffers);\n"
+            "    return ", params);
+        head_name(cx, c, in_ent, pcrec_sb_fragf(&cx->arena, "%s_in", name));
+        pcrec_sb_printf(c, "(%s, &%s_no_buffers);\n"
             "}\n\n",
-            in_storage, ret, name, params, p,
-            storage, ret, name, params, name, fwdargs, p);
+            fwdargs, p);
     } else if (tiered) {
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         pcrec_sb_puts(c,
@@ -232,15 +263,18 @@ static void fwd_own(StrBuf *c, const char *p, const char *up, bool tiered, bool 
             "}\n\n",
             pcrec_attr_text(PCREC_ATTR_NOINLINE), ret, name, params, p, p, p,
             up, up, callee, runargs);
+        head_storage(cx, c, ent, storage);
+        pcrec_sb_printf(c, "%s ", ret);
+        head_name(cx, c, ent, name);
         pcrec_sb_printf(c,
-            "%s%s %s(%s)\n"
+            "(%s)\n"
             "{\n"
             "    %s_run_state run;\n"
             "    %s_fast_buffers fast;   /* [OPT-1] the page-budgeted fast tier */\n"
             "    %s result;\n"
             "    %s_run_state_bind(&run, fast.frames, %s_FAST_FRAMES,\n"
             "                            fast.trail,  %s_FAST_TRAIL);\n",
-            storage, ret, name, params, p, p, ret, p, up, up);
+            params, p, p, ret, p, up, up);
         /* [K134] THE FAST TIER NEVER COMPACTS ITS TRAIL. Its FRAMES give-up
          * escalates to a deep tier that re-runs the match from scratch, so a
          * compaction here could only spend work before the same escalation
@@ -270,8 +304,11 @@ static void fwd_own(StrBuf *c, const char *p, const char *up, bool tiered, bool 
             frames_code, callouts ? " || run.callee_gave_up" : "", up, name,
             deepargs);
     } else {
+        head_storage(cx, c, ent, storage);
+        pcrec_sb_printf(c, "%s ", ret);
+        head_name(cx, c, ent, name);
         pcrec_sb_printf(c,
-            "%s%s %s(%s)\n"
+            "(%s)\n"
             "{\n"
             "    %s_run_state run;\n"
             "    %s_run_buffers storage;%s\n"
@@ -279,7 +316,7 @@ static void fwd_own(StrBuf *c, const char *p, const char *up, bool tiered, bool 
             "                            storage.trail,  %s_TRAIL_FRAMES);\n"
             "    return %s(%s);\n"
             "}\n\n",
-            storage, ret, name, params, p, p, storage_tail, p, up,
+            params, p, p, storage_tail, p, up,
             up, callee, runargs);
     }
 }
@@ -294,7 +331,8 @@ void pcrec_emit_own_binding(Ctx *cx, StrBuf *c, const GenNames *g, bool tiered,
                             const char *runargs, const char *deepargs,
                             const char *frames_code, bool fast_no_compact)
 {
-    fwd_own(c, cx->opt->prefix, g->upper, tiered, false, storage, "", ret, name,
+    fwd_own(cx, PCREC_ENTRY_N, PCREC_ENTRY_N, c, cx->opt->prefix, g->upper,
+            tiered, false, storage, "", ret, name,
             callee, params, "", runargs, deepargs, frames_code, "",
             cx->ncallouts > 0, fast_no_compact);
 }
@@ -316,7 +354,8 @@ static void comb_forward(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
         }
         const char *va = s->vars ? pcrec_vars_arg_text(cx) : "";
         const char *args = pcrec_sb_fragf(&cx->arena, "%s%s", s->args, va);
-        fwd_own(c, cx->opt->prefix, g->upper, f->bind == PCREC_FWD_OWN_TIERED,
+        fwd_own(cx, s->entry, s->in, c, cx->opt->prefix, g->upper,
+                f->bind == PCREC_FWD_OWN_TIERED,
                 f->bind == PCREC_FWD_EMPTY, pcrec_entry_storage(cx, s->entry),
                 pcrec_entry_storage(cx, s->in), s->ret, fwd_name(g, s->entry),
                 pcrec_sb_fragf(&cx->arena, "%s_run", fwd_name(g, s->entry)),
@@ -366,8 +405,7 @@ static void comb_forward(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
  * identical reason -- the `-Werror` build merely stopped at the first one.
  * Full history, the six corpus spellings it cost, and the repro:
  * docs/dev/known_issues.md K28. */
-static void emit_match_def(StrBuf *c, const char *storage, const char *matchfn,
-                           const char *searchfn, const char *upper)
+static void emit_match_def(Ctx *cx, StrBuf *c, const char *upper)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
@@ -378,21 +416,24 @@ static void emit_match_def(StrBuf *c, const char *storage, const char *matchfn,
         " * merely happens never to see is the shape that goes wrong when a\n"
         " * later engine shares this emitter. */\n");
     pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx)\n"
-        "{\n", storage, matchfn);
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
+        "{\n");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
         "    /* Initialized: gcc -O1 false maybe-uninitialized (pcrec K28). */\n");
     pcrec_sb_cmt_close(c);
     pcrec_sb_printf(c,
         "    ptrdiff_t capture_spans[%s_NCAPS][2] = {{0}};\n"
-        "    int found = %s(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
+        "    int found = ", upper);
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_SEARCH);
+    pcrec_sb_puts(c, "(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
         "    if (found < 0) return (ptrdiff_t)found;\n"
         "    if (found != 1 || (size_t)capture_spans[0][0] != ctx->pos) return -1;\n"
         "    return capture_spans[0][1] - capture_spans[0][0];\n"
-        "}\n",
-        upper, searchfn);
+        "}\n");
 }
 
 /* Writes the `<prefix>_match_caps` entry: `<prefix>_match`'s capture-delivering sibling.
@@ -404,19 +445,22 @@ static void emit_match_def(StrBuf *c, const char *storage, const char *matchfn,
  * [M4.4] RX_NCAPS is always 1, so capture_spans_out[0] is the only slot ever
  * written; the loop is written against the macro rather than hardcoded so
  * nothing here needs revisiting when [M4.5] grows it. */
-static void emit_match_caps_def(StrBuf *c, const char *storage, const char *fn,
-                                const char *searchfn, const char *upper)
+static void emit_match_caps_def(Ctx *cx, StrBuf *c, const char *upper)
 {
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n"
-        "{\n", storage, fn);
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH_CAPS);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH_CAPS);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n"
+        "{\n");
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
         "    /* Initialized: gcc -O1 false maybe-uninitialized (pcrec K28). */\n");
     pcrec_sb_cmt_close(c);
     pcrec_sb_printf(c,
         "    ptrdiff_t capture_spans[%s_NCAPS][2] = {{0}};\n"
-        "    int found = %s(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
+        "    int found = ", upper);
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_SEARCH);
+    pcrec_sb_printf(c, "(ctx->subject, ctx->len, ctx->pos, capture_spans);\n"
         "    if (found < 0) return (ptrdiff_t)found;\n"
         "    if (found != 1 || (size_t)capture_spans[0][0] != ctx->pos) return -1;\n"
         "    if (capture_spans_out) {\n"
@@ -427,7 +471,7 @@ static void emit_match_caps_def(StrBuf *c, const char *storage, const char *fn,
         "    }\n"
         "    return capture_spans[0][1] - capture_spans[0][0];\n"
         "}\n",
-        upper, searchfn, upper);
+        upper);
 }
 
 /* [OPT-REVEND] L2 THE MATCH-HERE ENTRY OF A BODY THAT MATCHES NOTHING
@@ -435,15 +479,16 @@ static void emit_match_caps_def(StrBuf *c, const char *storage, const char *fn,
  * `-1` at once, after K50's startpos guard (which the search-and-filter form
  * reached through `<prefix>_search`, so the refusal is unchanged). Its
  * `_match_caps` is the anchored form's delegate, which never writes. */
-static void emit_nomatch_match_def(Ctx *cx, StrBuf *c, const char *matchfn)
+static void emit_nomatch_match_def(Ctx *cx, StrBuf *c)
 {
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx)\n"
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
         "{\n"
         "    const unsigned char *subject = ctx->subject;\n"
         "    size_t subject_length = ctx->len;\n"
-        "    size_t search_from = ctx->pos;\n",
-        pcrec_entry_storage(cx, PCREC_ENTRY_MATCH), matchfn);
+        "    size_t search_from = ctx->pos;\n");
     pcrec_emit_startpos_guard(cx, c, "    ", "search_from", "subject",
                               "subject_length", true);
     pcrec_sb_puts(c, "    (void)subject; (void)subject_length; (void)search_from;\n"
@@ -468,20 +513,22 @@ static void emit_nomatch_match_def(Ctx *cx, StrBuf *c, const char *matchfn)
  * true here BY CONSTRUCTION rather than by a filter that proved it. On every
  * negative return `caps_out` is UNTOUCHED (A-8's rule) -- every write is
  * below the early return. */
-static void emit_anchored_match_caps_def(StrBuf *c, const char *storage,
-                                         const char *fn, const char *matchfn,
-                                         const char *upper)
+static void emit_anchored_match_caps_def(Ctx *cx, StrBuf *c, const char *upper)
 {
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n"
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH_CAPS);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH_CAPS);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2])\n"
         "{\n"
-        "    ptrdiff_t rx_len = %s(ctx);\n"
+        "    ptrdiff_t rx_len = ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_printf(c, "(ctx);\n"
         "    if (rx_len < 0) return rx_len;\n"
         "    if (capture_spans_out) {\n"
         "        capture_spans_out[0][0] = (ptrdiff_t)ctx->pos;\n"
         "        capture_spans_out[0][1] = (ptrdiff_t)ctx->pos + rx_len;\n"
         "        for (int rx_g = 1; rx_g < %s_NCAPS; rx_g++) {\n",
-        storage, fn, matchfn, upper);
+        upper);
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
         "            /* every group this artifact promises is reached only\n"
@@ -513,22 +560,19 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
     switch (f->form) {
     case PCREC_FIN_FILTER:
         if (caps) {
-            emit_match_caps_def(c, pcrec_entry_storage(cx, e), g->matchcapsfn,
-                                g->searchfn, g->upper);
+            emit_match_caps_def(cx, c, g->upper);
             return;
         }
-        emit_match_def(c, pcrec_entry_storage(cx, e), g->matchfn, g->searchfn,
-                       g->upper);
+        emit_match_def(cx, c, g->upper);
         break;
     case PCREC_FIN_VERIFY:
     case PCREC_FIN_NOMATCH:
         if (caps) {
-            emit_anchored_match_caps_def(c, pcrec_entry_storage(cx, e),
-                                         g->matchcapsfn, g->matchfn, g->upper);
+            emit_anchored_match_caps_def(cx, c, g->upper);
             return;
         }
         if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c, g);
-        else                             emit_nomatch_match_def(cx, c, g->matchfn);
+        else                             emit_nomatch_match_def(cx, c);
         break;
     case PCREC_FIN_PART:
         pcrec_emit_compound_match(cx, c, f->shell, e,
@@ -538,7 +582,54 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
     pcrec_sb_puts(c, "\n");
 }
 
+/* ---- the forwarder (U3 step 3d-C) ---------------------------------------- */
+
+/* Writes the EXPORTED entry `e` as a forwarder to its static twin (the one
+ * twin rule, core/internal.h's `pcrec_entry_twinned`), [FINDALL-NEXT] F-1's
+ * `enc_emit_forwarder` for the matcher entries: the entry's own signature, one
+ * direct call. Scaffold (findall_iter.md §6.4's rule): no length decision
+ * reads it, so the artifact's program is the length it was. */
+static void emit_forwarder(Ctx *cx, StrBuf *c, PcrecEntry e)
+{
+    const char *p = cx->opt->prefix;
+    const char *ret = NULL, *params = NULL, *args = NULL;
+    for (size_t i = 0; i < sizeof fwd_sigs / sizeof *fwd_sigs; i++) {
+        const FwdSig *s = &fwd_sigs[i];
+        const char *vp = s->vars ? pcrec_vars_param_text(cx) : "";
+        const char *va = s->vars ? pcrec_vars_arg_text(cx) : "";
+        ret = s->ret;
+        if (e == s->entry) {
+            params = pcrec_sb_fragf(&cx->arena, "%s%s", s->params, vp);
+            args = pcrec_sb_fragf(&cx->arena, "%s%s", s->args, va);
+            break;
+        }
+        if (e == s->in) {
+            params = pcrec_sb_fragf(&cx->arena, "%s%s%sconst %s_buffers *buffers",
+                                    s->in_params, vp, s->in_sep, p);
+            args = pcrec_sb_fragf(&cx->arena, "%s%s, buffers", s->args, va);
+            break;
+        }
+    }
+    if (e == PCREC_ENTRY_NEXT) {
+        ret = "int";
+        params = "rx_iter *it, ptrdiff_t (*capture_spans)[2]";
+        args = "it, capture_spans";
+    }
+    if (!params)
+        pcrec_ctx_fail(cx, 0, "internal error: entry %s is twinned and has no "
+                       "forwarder signature", pcrec_entry_name(e));
+    pcrec_sb_scaffold_open(c);
+    pcrec_sb_printf(c, "%s %s_%s(%s)\n{\n    return ", ret, p, pcrec_entry_name(e),
+                    params);
+    pcrec_entry_call_name(cx, c, e);
+    pcrec_sb_printf(c, "(%s);\n}\n", args);
+    pcrec_sb_scaffold_close(c);
+}
+
 /* ---- the dispatch --------------------------------------------------------- */
+
+static bool entry_write(Ctx *cx, const GenNames *g, PcrecEntry e,
+                        const PcrecEntryText *t);
 
 static const char *const comb_names[] = {
     "locate-then-finish", "finish-at", "forward", "first-nonzero",
@@ -551,8 +642,21 @@ static const char *find_name(Ctx *cx)
     return pcrec_sb_fragf(&cx->arena, "%s__find", cx->opt->prefix);
 }
 
+/* Writes entry `e` through its row's combinator emitter, then, where the
+ * twin rule makes the written body a static twin of an EXPORTED entry, the
+ * entry itself as the forwarder to it. False where `e` is not emitted. */
 bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
                       const PcrecEntryText *t)
+{
+    if (!entry_write(cx, g, e, t)) return false;
+    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED && pcrec_entry_twinned(cx, e))
+        emit_forwarder(cx, &cx->job->csb, e);
+    return true;
+}
+
+/* `pcrec_emit_entry`'s dispatch: the row's combinator emitter writes `e`. */
+static bool entry_write(Ctx *cx, const GenNames *g, PcrecEntry e,
+                        const PcrecEntryText *t)
 {
     if (!pcrec_entry_emitted(cx, e)) return false;
     StrBuf *c = &cx->job->csb;
