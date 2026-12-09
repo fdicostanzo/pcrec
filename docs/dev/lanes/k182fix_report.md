@@ -206,3 +206,4 @@ OWED (queued with scripts/boxqueue; the manager watches them):
 - Scratch tooling (not committed): `$PCREC_TMPDIR/scratch/k182fix/bin/`
   (drill.py, gen.py, census.sh, mover1.sh), the census outputs `cen_base.txt`
   / `cen_fix.txt`, `movers.txt`, and `perf/`.
+- DELIVER FILE NOTE: `k182fix_deliver.txt` says `owed: queued`, which lanecheck reads as a job KEY named `queued` ("owed job queued is not in the box queue", rc=1). The owed keys are 200-main-k182fix-test and 300-main-k182fix-mech, both pending in the box queue at handoff; the deliver file is the manager's to correct (lanes never edit it). Every other lanecheck item passes.
