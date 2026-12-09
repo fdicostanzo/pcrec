@@ -318,11 +318,13 @@ def check(pat, build, N, subs, orc_cache):
                     for R in ("fresh", "stale"):
                         if L == q and R == "stale": continue  # the kept state: the plain scan itself
                         Y = M.fresh(s, L) if R == "fresh" else M.s0
-                        obsmodes = ("natural", "wrong") if M.byclass else ("natural", "replay")
+                        # the accept at L: by-class/viewed loops READ it after the block (and 12.1's text added an
+                        # EXTRA end-table read); a scalar-plain loop leaves it UNREAD unless the top statement is replayed
+                        obsmodes = ("read", "extra-end-read") if M.byclass else ("unread", "read")
                         for om in obsmodes:
-                            obs = M.byclass or om == "replay"
+                            obs = om != "unread"
                             e = M.run(s, Y, L, obs)
-                            if om == "wrong" and e is None and L < n and M.acc_end(Y): e = L
+                            if om == "extra-end-read" and e is None and L < n and M.acc_end(Y): e = L
                             act = e == eplain
                             # THEOREM (oracle quantities only)
                             # FRESH: the true search from q (L-independent, Lemma G); STALE: the empty-past search
@@ -330,14 +332,14 @@ def check(pat, build, N, subs, orc_cache):
                             if R == "fresh": eo = end_of(U[q])
                             else: eo = None if eps[s[L:]] is None else L + eps[s[L:]]
                             if not obs and eo == L: eo = None                       # O1: an unread accept at L
-                            if om == "wrong" and eo is None and L < n and M.acc_end(Y): eo = L   # O2
+                            if om == "extra-end-read" and eo is None and L < n and M.acc_end(Y): eo = L   # O2
                             th = eo == eplain
                             # PREDICATE (compile time + the run-time move distance + the landing class)
                             if R == "stale": adm = M.kind == "constant"
                             elif L == q: adm = P["en"] or M.kind == "constant"
                             else: adm = P["en"] or (dom and L - q >= M.W)
                             if not obs and not P["obsfree"]: adm = False
-                            if om == "wrong" and not P["endfree"]: adm = False
+                            if om == "extra-end-read" and not P["endfree"]: adm = False
                             tag = "%s-%s-%s" % (R, "nomove" if L == q else "move", om)
                             record(tally, tag, lc, act, th, adm, (s, f, q, L))
             # ---- the entry (nothing scanned): q = f, any G-landing L > f ----
