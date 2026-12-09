@@ -6,7 +6,9 @@ G0  EVERY sequence of 1..3 items from ITEMS (the grammar: literals, a class, \\b
     width 1-2, (?=..), *, +, ?, a bounded repeat, alternation, a starred group), alphabet {a,b,c}.
 G1  the restart-hazard family CTX L(?:S L)Q T (r199 soundB's `CTX L(?:S L)* T`, generalised): every CTX in CTXS,
     L in LS, S in SS, Q in QS, T in TS.
-G2  the known defects' witnesses, shrunk to the alphabet (each named; restart_theory.md section 4)."""
+G2  the known defects' witnesses, shrunk to the alphabet (each named; restart_theory.md section 4).
+G3  (rev 2, r202 RS-16) the W = 3 hazard family `CTX3 L(?:S L)* T` (the modes lens's `(?<!xyz)L(?:S L)*T` over the
+    alphabet), so Theorem 4's move threshold is reproduced at W = 3 too, not by one hand-planted W = 2 row."""
 import itertools
 
 ITEMS = ["a", "b", "c", "[ab]", r"\b", r"\B", "(?<=a)", "(?<!a)", "(?<=ab)", "(?<!ab)", "(?<!bc)", "(?=a)",
@@ -32,6 +34,12 @@ G2 = [
 ]
 
 
+CTX3 = ["(?<!abc)", "(?<!bca)", "(?<!cab)", "(?<=abc)", "(?<=bca)", "(?<!aba)"]
+LS3 = ["a", "ab"]
+SS3 = ["b", "bc", "c"]
+TS3 = ["", "b", "c"]
+
+
 def main():
     seen = set(); out = []
     def add(p, fam):
@@ -41,6 +49,7 @@ def main():
     for ctx, l, s, q, t in itertools.product(CTXS, LS, SS, QS, TS):
         add("%s%s(?:%s%s)%s%s" % (ctx, l, s, l, q, t), "G1")
     for p in G2: add(p, "G2")
+    for ctx, l, s, tl in itertools.product(CTX3, LS3, SS3, TS3): add("%s%s(?:%s%s)*%s" % (ctx, l, s, l, tl), "G3")
     for fam, p in out: print("%s\t%s" % (fam, p))
 
 
