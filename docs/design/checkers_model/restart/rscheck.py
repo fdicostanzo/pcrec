@@ -115,6 +115,11 @@ class Machine:
         if self.is_dead(s): return False
         if p >= len(subj) or not self.byclass: return bool(self._acc(s))
         return bool(self._accc(s, self.fcls[ord(subj[p])]))
+    def accepts_any(self, s):
+        """s accepts in some view the loop can read: the end table, or (by-class loops) any class's entry"""
+        if self.is_dead(s): return False
+        return bool(self._acc(s)) or (self.byclass and any(self._accc(s, c) for c in range(self.NF)))
+
     def acc_cls(self, s, c):
         if self.is_dead(s): return False
         return bool(self._accc(s, c)) if self.byclass else bool(self._acc(s))
@@ -352,7 +357,9 @@ def check(pat, build, N, subs, orc_cache):
                     act = e == eplain
                     eo = end_of(U[f])
                     th = (eo == eplain) and not (om == "skipacc" and eo == L)
-                    adm = om == "obs" or not M.acc_end(Y) and not any(M._acc(x) for x in ([M.s0] + (M.seed or []) + (M.pseed or [])) if x != M.DEAD)
+                    # the entry's accept may be skipped only where no entry cell accepts in ANY view the loop reads
+                    # (rev 1: rev 0 read the end table alone, B-7's own error, 336,453 admit-UNSOUND on by-class loops)
+                    adm = om == "obs" or not any(M.accepts_any(x) for x in ([M.s0] + (M.seed or []) + (M.pseed or [])) if x != M.DEAD)
                     record(tally, "entry-" + om, "g", act, th, adm, (s, f, f, L))
             # ---- composed rows: fire at EVERY block point ----
             for rowname in ("ct", "d", "g"):

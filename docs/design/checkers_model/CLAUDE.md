@@ -52,7 +52,8 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   predicate (ADMIT, the machine fact EN), the known defects as clause violations, and the bounded check's counts.
 - `restart/` — its instruments: `rsoracle.c` (libpcre2 side; build into your scratch dir, never here), `rscheck.py`
   (reads pcrec's emitted forward tables, applies every restart, three verdicts), `rsgen.py` (the population),
-  `rsrun.py` (pool driver, `JOBS=1` the serial control), `rssum.py` (the summary); `out/` the run's summaries.
+  `rsrun.py` (pool driver, `JOBS=1` the serial control), `rssum.py` (the summary, order-free), `rsmin.py` (minimality of the emitted forward and priming tables, R-1;
+  args: restart dir, scratch dir holding sweep7.out and bin/); `out/` the run's summaries (rev 0 and rev 1, the control pair).
   `RSBIN=<dir with pcrec, pcrec-harness, rsoracle> RSWORK=<scratch> python3 -I restart/rsrun.py POOL N JOBS OUT`.
 
 ## Rules

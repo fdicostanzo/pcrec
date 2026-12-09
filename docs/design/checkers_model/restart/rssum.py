@@ -12,6 +12,8 @@ for l in open(sys.argv[1]):
     r = json.loads(l)
     if "DONE" in r: done = r; continue
     rows.append(r)
+# order-free: a pool writes records in completion order; sort so serial and parallel runs summarise identically
+rows.sort(key=lambda r: (r.get("family", ""), r["pattern"], r["build"]))
 print("TRAILER", done)
 st = Counter((r["build"], r["status"], r.get("kind")) for r in rows)
 print("\n== artifacts (build, status, kind): count")

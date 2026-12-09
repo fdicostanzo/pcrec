@@ -1,6 +1,8 @@
 # When is a DFA scan restart sound? (restart theory)
 
-STATUS: PROPOSED rev 0 (lane rstheory, 2026-12-09). Design and proof only, no build go. Asked by the owner
+STATUS: PROPOSED rev 1 (lane rstheory, 2026-12-09; rev 1 = the bounded check's results, the entry-skip clause read in
+EVERY view after the sweep caught the instrument reading one (section 5.8), and R-1's minimization question, section
+1.5). Design and proof only, no build go. Asked by the owner
 (2026-12-09: "Is there a way to prove or understand the difficult fixes? ... a careful analysis can detail the exact
 problem. Perhaps an approach is to more carefully characterize their applicability"; ruled "restart-theory: yes").
 Subject code: main 83a7ffa70 and lane/k182fix 987aaf1b2 (K182's `pf_emit_ofs_land`; the binary the bounded check
@@ -57,7 +59,7 @@ W bytes is always sound (Theorem 4). For W = 1 every move is at least W: that is
 moved" is exactly right on seeded machines, and why it is not enough on primed ones (F-4: a move of 1 byte under a
 2-byte window). Shorter moves on a primed machine are sound exactly where the machine-level fact EN holds (the two
 searches agree from every reachable `s0` configuration), which is decidable at compile time by a product walk; the
-designed fact `s0-fresh` implies EN and is strictly stronger. Where neither holds, a short move can be WALKED (step the
+designed fact `s0-fresh` implies EN (on the 16,172 machines of the bounded check the two agreed on every one). Where neither holds, a short move can be WALKED (step the
 machine over the skipped bytes) instead of reseeded, which is always exact.
 
 ## 1. Model
@@ -79,7 +81,9 @@ Out is the LAST recorded accept (the pruning above makes it the end of the leftm
 
 **Lemma R (residual).** Out(Y, p) is a function of Y and the suffix s[p..n) only. PROVED: the loop reads the state,
 the bytes at positions >= p and n; nothing else (emit_dfa.c `emit_scan_loop`, :14552-14725 on lane/k182fix).
-Hence a state IS its residual: the map from suffixes to outcomes. Minimization only merges states whose residuals
+Hence a state DETERMINES its residual (the map from suffixes to outcomes) on any machine, and on a minimized one IS
+it (section 1.5: which machines are minimized as built, and why only `s0-fresh` and the block point read the
+converse). Minimization only merges states whose residuals
 are equal over all suffixes (the coarsest stable partition of minimize.c), so in the emitted machine, two reachable
 pasts reach the same state iff no continuation tells them apart. "A position inside a match" is not a property the
 state has.
@@ -157,6 +161,39 @@ first takes the least start that has a match, then the first match by priority t
 same least start and the same priority choice. Likewise under D7, q + e_eps(s[q..)) is the end of the first
 empty-past match starting at or after L.
 
+### 1.5 Which machines are minimized as built (R-1)
+
+R-1 asked whether every machine a restart row acts on is minimized at the restart's site, since the text above says "a
+state IS its residual". Answer, per machine (k182fix build, src 987aaf1b2):
+
+| machine | minimized as built? | evidence |
+|---|---|---|
+| forward machine, `constant` / `seeded` | yes | `pcrec_minimize_dfa` (dfamemo.c:535); RUN: `restart/rsmin.py`, Moore refinement over the reachable emitted states with every accept view as output, 300 sampled artifacts of the sweep: 0 not minimal (89 constant, 102 seeded) |
+| forward machine of the primed product | yes | the same run: 109 primed artifacts, 0 not minimal |
+| island machines ([UCP] U3) | NO (dfamemo.c:529-535: minimize.c's labels are byte classes only) | not in the bounded check (alphabet {a,b,c}) |
+| priming machine (`rx_prime_fwd_next`) | NO (u3ba's finding, confirmed) | the same run, rows refined with their start-index cells as output: 8 of 109 tables not minimal, 341 rows -> 327 classes |
+
+Does the theory need minimality? PROVED, no, with one sentence restated:
+
+- Lemma R never used it: Out(Y, p) depends on Y and s[p..n) on ANY machine. What minimality adds is the converse
+  (equal residuals imply equal states). RESTATED: "a state DETERMINES its residual"; on a minimized machine the two
+  are one-to-one. Nothing below reads the converse except where named here.
+- Theorems 1-4 are stated in outcomes (e(q), e_eps, the end Out leaves), never in state identity, so they hold on
+  every machine. Lemma S0 is a statement about s0's residual; it holds whatever other state shares that residual.
+- EN is a product walk on outcomes: exact on any machine.
+- `s0-fresh` is a STATE equality (init(kappa) = s0). On a non-minimized forward machine it could be false where the
+  residuals are equal: it stays SUFFICIENT (declines more, never admits wrongly). Every forward machine it reads is
+  minimized as built, so today it reads as written.
+- The block point "state = s0" is likewise a state identity; a state equivalent to s0 but distinct would not be a
+  block point. That changes where rows fire, not whether a firing is sound.
+- The priming machine: the theorem and both predicates read only its CELLS (start-index column entries, which are
+  forward states) and premise (i) SYNC, which is cell equality. A non-minimized priming table only splits a context
+  into rows with identical cells: the configuration walks visit more (row, class) labels, with the same set of (s0,
+  cell) pairs and the same verdict. Its minimization does not matter to soundness; it matters to COST: the bound in
+  section 3.2 counts emitted priming rows (|ctx| = emitted rows x classes), not the minimal count.
+- The bounded check minimizes nothing itself: `rscheck.py` reads every table as emitted, the priming table
+  unminimized included, so its counts are of the tree as built.
+
 ## 2. The theorem
 
 **Theorem 1 (one restart; exact, per subject).** Let a row fire at a block point q of the plain scan from f and land at
@@ -230,8 +267,10 @@ reachable (a, b, eq) reads F after the end-of-subject update, or both runs die w
 O(|Q| x |ctx| x ncls_joint) (the `s0-fresh` walk's own), the product O(|cells| x 2|Q|^2 x ncls); charged like the
 `s0-fresh` walk (PCREC_MAX_TABLE_ENTRIES), an exceeded charge answers FALSE (declines; never wrong).
 
-**s0-fresh implies EN, strictly.** PROVED: s0-fresh says init(kappa) = s0 at every s0 configuration; equal states
-have equal residuals (Lemma R), so equal outcomes. Strictness: RUN (section 5.6, machines EN-true and s0-fresh-false).
+**s0-fresh implies EN.** PROVED: s0-fresh says init(kappa) = s0 at every s0 configuration; equal states have equal
+residuals (Lemma R), so equal outcomes. The converse is NOT proved and NOT refuted: on all 16,172 machines of the bounded
+check EN and s0-fresh gave the same answer (RUN, section 5.8). A minimized machine's distinct states differ on SOME
+continuation's accept bits, but EN reads only the last accept, so a separating machine may exist; none was found.
 
 ### 3.3 The rule (ADMIT)
 
@@ -242,11 +281,11 @@ have equal residuals (Lemma R), so equal outcomes. Strictness: RUN (section 5.6,
 | move, FRESH, accept read | EN, or L - q >= W | Thm 1 (b), Thm 4 |
 | move < W, FRESH, not EN | never; WALK instead (or decline the row) | Thm 1 (b) fails (F-4); WALK is the plain scan |
 | move, STALE | W = 0 | Thm 1 (c) with init = s0 (constant form) |
-| accept at L unread (scalar-plain without replay) | no cell init can write accepts in `emit_top`'s table | Lemma O1 |
+| accept at L unread (scalar-plain without replay) | no cell init can write accepts in `emit_top`'s table (the only view a scalar-plain loop reads) | Lemma O1 |
 | extra read of another table at L | never, unless that table equals the loop's for every writable cell | Lemma O2 |
 | NOMATCH landing | always (D6 + D7) | Thm 1 (e) |
 | the entry (handoff), FRESH, accept read | always | Thm 1 (b) with nothing in flight: e(f) = e(h) by Lemma G |
-| the entry, its accept skipped | no entry cell accepts | Lemma O1 |
+| the entry, its accept skipped | no entry cell accepts in ANY view the loop reads there (by-class: every class; the end table) | Lemma O1 |
 | eliding a NEXT block (3d-D) | always, if the accept at that position is still read | the elided block's effect is a restart; skipping it is KEEP |
 
 "Accept read" means: by the table the loop itself reads at L (replay `emit_top` on scalar-plain, nothing on the other
@@ -257,9 +296,10 @@ two forms): REVISION 12.2's B-7 rule, which this table derives (Lemmas O1, O2).
 - K182 (seeded, W = 1, rows with Dom): EQUAL. K182 admits exactly ADMIT's W = 1 rows: KEEP on no move, FRESH on a move.
   PROVED: Theorem 4 at W = 1 and Theorem 1 (a); a no-move FRESH is what it removed (Theorem 1 (b) fails there, K182).
 - 3d-B's admission `s0-fresh` (RESEED declines on primed AND NOT s0-fresh) vs ADMIT on primed machines: s0-fresh is
-  SUFFICIENT and STRICTLY STRONGER (admits less). On s0-fresh machines ADMIT admits the same restarts (s0-fresh => EN).
-  On s0-fresh-FALSE machines ADMIT still admits (i) every move of at least W (Thm 4), and (ii) every restart where EN
-  holds without s0-fresh. 3d-B as designed declines those rows outright; that is answer-safe and costs only speed.
+  SUFFICIENT; at least as strong as EN (PROVED), and equal to it on every machine of the bounded check (RUN). On
+  s0-fresh machines ADMIT admits the same restarts (s0-fresh => EN).
+  On s0-fresh-FALSE machines ADMIT still admits every move of at least W (Thm 4), at any K: that is where ADMIT is
+  STRICTLY WEAKER than 3d-B's admission (RUN: 40 fact-FAILS primed machines, section 5.8). 3d-B as designed declines those rows outright; that is answer-safe and costs only speed.
 - 3d-B's other clauses: K182's landing on primed machines (no move: KEEP) = ADMIT's first row (PROVED). The replayed top
   accept (B-7 rule) = ADMIT's observation clause (PROVED: O1/O2). FOUR readers of the reseed guard (B-8) = ADMIT's
   STALE row: a moved landing on a W > 0 machine must write init(L) (PROVED: Thm 1 (c) fails, section 4). K < 0 admitted
@@ -292,7 +332,7 @@ back at n - 1 is sound on seeded machines (always a move; W = 1).
 
 ## 5. The bounded check (RUN)
 
-RESULTS: section 5.8 (filled from `restart/out/`).
+RESULTS: section 5.8 (summaries in `restart/out/`).
 
 ### 5.1 Population
 `restart/rsgen.py`: alphabet {a, b, c}; G0 = EVERY sequence of 1 to 3 items from a 20-item grammar (literals, `[ab]`,
@@ -322,7 +362,7 @@ instance: ACTUAL (the model's restarted end == the plain end == libpcre2's); THE
 from libpcre2 quantities: e(q) from the oracle's search from q, e_eps from the oracle's search of the suffix as a
 subject, then O1/O2); ADMIT (section 3.3, with the landing class standing for Dom: `ct`/`d` have it).
 
-### 5.4 The four counts and the agreement (filled in 5.8)
+### 5.4 The four counts and the agreement (results in 5.8)
 
 ### 5.5 Composed runs: a row firing at every block point (landing on the ideal ct test, on Dom's bound, on G's bound),
 ungated and gated by ADMIT; answer vs libpcre2.
@@ -331,8 +371,55 @@ ungated and gated by ADMIT; answer vs libpcre2.
 
 ### 5.7 The known witnesses inside the bounds.
 
-### 5.8 Results
-PENDING (the sweep's output is summarised here by `restart/rssum.py`).
+### 5.8 Results (RUN)
+
+Run: 15,220 patterns x 2 builds, subjects of length <= 7, 16 jobs, 1,625 s (`restart/out/`; build k182fix src
+987aaf1b2, HEAD cc3fadc97). CONTROL: the first 120 patterns run serially and with 16 jobs give identical summaries
+(`out/ctl_serial.sum` = `out/ctl_par.sum`, byte for byte; their per-artifact records are identical too).
+
+Artifacts: 16,172 passed the faithfulness gate (P0 held on every subject and start): 5,070 constant, 5,416 seeded,
+5,686 primed. Not modelled: 7,763 no forward DFA (mostly lookbehinds the default build sends to the VM), 3,921 no
+forward scan (literal-only), 2,583 "tables unread" (machines with no accept table, the pinned-start form, and the
+lookahead/reverse-pass forms: outside the model, section 6 `erased-scope`), 1 D164 value kind.
+
+**The four counts** (restart instances, rev 1 of the instrument):
+
+| | sound | UNSOUND |
+|---|---|---|
+| ADMIT admits | 8,212,977,579 | **0** |
+| ADMIT rejects | 2,029,318,153 | 70,468,707 |
+
+**rev 0 found 336,453 admit-UNSOUND, all one row, and that is a finding about the rule's wording.** The entry-skip
+row ("the entry, its accept skipped") was coded as "no entry cell accepts IN THE END TABLE". All 336,453 were on
+62 by-class artifacts (35 patterns, e.g. `(?=a)\B(?:ab)*`), where an entry cell accepts in a CLASS view but not at
+the end. Lemma O1 is about the view the loop reads at L, which on a by-class loop is the class entry: the instrument
+read the wrong table, B-7's own error in a new place. Rev 1 reads every view the loop can read
+(`Machine.accepts_any`); the 62 artifacts were re-run with it: 0 admit-UNSOUND, and their counts outside that one
+admit flag are unchanged (checked record by record). Section 3.3's row now says "in ANY view". The theorem itself
+predicted all 336,453 correctly (they were unsound per Theorem 1 + O1), so this is a defect in the rule's transcription,
+not in the theorem. `out/sweep7_rev0.sum` keeps the rev 0 summary.
+
+Theorem agreement: 10,312,764,439 of 10,312,764,439 instances (100 %): Theorem 1 with O1/O2, computed from libpcre2
+quantities only, predicted every actual outcome.
+
+Composed runs (every block point, one landing rule each, 397,895,888 (subject, start) runs per row):
+
+| row | ungated wrong | gated by ADMIT wrong |
+|---|---|---|
+| `ct` (ideal candidate test) | 1,295 | 0 |
+| `d` (Dom) | 1,295 | 0 |
+| `g` (only D6) | 61,583 | 0 |
+
+Machine level: EN and `s0-fresh` gave the SAME answer on all 16,172 machines: 16,000 both
+true, 172 both false (40 primed, 132 seeded). Of the 172, 169 have an unsound FRESH restart inside the bounds and 3
+do not (`(?<!a)a*(?<!ab)`, `(?<!ab)(?:ab)*(?<!a)`, `(?<!a)a*(?<!bc)`: EN is false through a continuation longer than
+7). 8 primed machines are unsound even on a Dom move shorter than W (the F-4 shape, e.g. `(?<!bc)a(?:bca)*c`). Where
+ADMIT and 3d-B differ: on the 40 primed `s0-fresh`-false machines, ADMIT still admits every move of at least W
+(Theorem 4) and 3d-B declines the machine.
+
+G2 (the known witnesses): every one that compiles to a modelled machine is in the table; their unsound restarts are
+all REJECTED (`out/sweep7_rev1.sum`, "known-defect rows"). Shrunk F-4 `(?<!ab)c(?:abc)*b` is EN-false: the one G2
+machine where FRESH itself is unsound, as F-4 found.
 
 ## 6. Open questions (to the manager)
 
@@ -340,8 +427,9 @@ PENDING (the sweep's output is summarised here by `restart/rssum.py`).
   (Theorem 4). Three answer-identical treatments exist: decline the row (3d-B as designed), WALK the short move (step
   the machine over at most W - 1 bytes, always exact), or reseed only moves of at least W and walk the rest. Which one
   3d-B's revision takes is a design/cost choice, not a soundness one.
-- `en-or-fresh`: EN is the exact machine-level condition for FRESH restarts at every landing; `s0-fresh` is stronger.
-  Should 3d-B's fact be EN (same walk plus a product walk), or stay `s0-fresh` with EN named as its general form?
+- `en-or-fresh`: EN is the machine-level condition for FRESH restarts at every landing; `s0-fresh` implies it and agreed
+  with it on every machine of the bounded check, so keeping `s0-fresh` (cheaper, already designed) costs nothing
+  measured; EN stays the named general form with its trigger (a machine where they differ).
 - `seeded-k-neg`: Theorem 4 PROVES r201's "general form 2" (a seeded machine admits the handoff re-entry at K < 0 with
   no fact; accept read). `req_k_reentry_sound`'s refusal is then a cost/default-mover question only, on unerased
   machines. Recorded for whoever owns that row's trigger.
