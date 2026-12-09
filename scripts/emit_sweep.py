@@ -2772,6 +2772,14 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 # d5bf65ea0, `[ab]*a[ab]{13}c?d?e?f?` at 3956e78dd (the merge of main's K177 into k178fix2). The utf8 and lowered-cap
 # cells carry the same two causes (lowsize utf8: 158 movers, refused 1,095 -> 943,
 # stderr-default 784 -> 934; lowboth utf8 12; plain utf8 6), every mover refused -> compiled.
+# MOVER COUNTS, reconciled (r198 PINS-4; ROWS, not behaviour changes): lowsize utf8 `refused-default`
+# 1,095 -> 943 = 152 rows (94 distinct patterns); lowboth utf8 976 -> 969 = 7 rows; plain utf8 6 rows; plain/byte
+# 671 -> 670 is ONE behaviour mover on the 103c9abe7 population plus 3 rows ADDED since (size_decline_nfa.rxt /
+# size_decline_dfa.rxt): 671 + 3 - 4 = 670. Nothing went compiled -> refused. Two lowsize/lowboth movers were
+# refused by the VM-emit-CODE cap, still K177's rung 4b (K177 names both caps).
+# r198 PINS-1: that re-pin lowered only the red `refused-default` leaves; the cells' `stderr` streams ROSE with the
+# same cause (the K177 notes), so every moved cell's `stderr` stream (tag counts and thin-tag manifests) is
+# re-pinned WHOLE from `--variant all --emit-pins` itself, not leaf by leaf.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                      'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                         b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
