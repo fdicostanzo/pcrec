@@ -1,0 +1,24 @@
+$ grep -rn 'pcrec_dfa_needs_seed' src   # at lane/k182fix 987aaf1b2 (git archive)
+src/ir/dfa.c:4120:bool pcrec_dfa_needs_seed(const Dfa *d)
+src/ir/dfa.c:4146: * family-varies fact `pcrec_dfa_needs_seed` is for `s1u[]`; asked of `s1g[]`
+src/ir/dfa.c:4189:    return pcrec_dfa_needs_seed(d) || pcrec_dfa_start_beyond_seed(d);
+src/ir/dfa.c:4194: * (`pcrec_dfa_needs_seed`) or the machine is primed (more than one
+src/ir/dfa.c:4200:    return pcrec_dfa_needs_seed(d) || pcrec_dfa_seed_rows(d) > 1;
+src/gen/known.c:284: * axis's own test, `pcrec_dfa_needs_seed`): every live
+src/gen/known.c:300:    const bool seeded = pcrec_dfa_needs_seed(d);
+src/gen/emit_dfa.c:8452:    if (!pcrec_dfa_needs_seed(f->d)) return;
+src/gen/emit_dfa.c:8489:    if (!pcrec_dfa_needs_seed(f->d)) {
+src/gen/emit_dfa.c:8784:    if (!pcrec_dfa_needs_seed(s->d)) return false;
+src/gen/emit_dfa.c:10118: * `pcrec_dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
+src/gen/emit_dfa.c:10130: * `pcrec_dfa_needs_seed`, the view flags and `pcrec_prefix_ksets`' inputs all read
+src/gen/emit_dfa.c:10144:    if (!pcrec_dfa_needs_seed(d)) return false;
+src/gen/emit_dfa.c:10551: * NOTHING IN P1-P5 CHECKS THIS — `pcrec_dfa_needs_seed` compares only `s1u[u]`
+src/gen/emit_dfa.c:10575: * P3 — under `pcrec_dfa_needs_seed` (mechanism 4: `\b`, `(?m)^`, where a search at
+src/gen/emit_dfa.c:10640:    if (pcrec_dfa_needs_seed(fd))
+src/gen/emit_dfa.c:10696:    if (pcrec_dfa_needs_seed(fd)) {
+src/gen/emit_dfa.c:14198:    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_needs_seed(d))
+src/gen/emit_dfa.c:14489:    if (!pcrec_dfa_needs_seed(d)) return false;
+src/gen/emit_dfa.c:15352:    s = pcrec_dfa_needs_seed(d) ? d->s1u[upc_of_class(d, d->clsmap[nl])] : d->s0;
+src/gen/emit_dfa.c:16561:    bool seed = pcrec_dfa_needs_seed(d);
+src/gen/emit_dfa.c:16572:     * exactly what `pcrec_dfa_needs_seed` answers — true on every `\b` and `(?m)`
+src/core/internal.h:9051:bool pcrec_dfa_needs_seed(const Dfa *d);
