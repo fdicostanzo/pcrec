@@ -378,10 +378,16 @@ static unsigned entry_closure(unsigned char er[PCREC_ENTRY_N][PCREC_ENTRY_N],
 }
 
 /* The public matcher entries [U3 3d-C]'s twin rule renames: every public row
- * but the residuals (which F-1 twins in src/enc/), `info` (an object) and
- * `main` (a program entry no caller inside the artifact names). */
+ * but the residuals (which F-1 twins in src/enc/), `info` (an object),
+ * `main` (a program entry no caller inside the artifact names) and
+ * `next_n` (r204 EMITTED-2: `emit_controllers` writes its head with a
+ * literal `<p>_next_n` and `emit_forwarder` has no signature for it, so a
+ * twin of it would be declared and never defined; no row has an edge into it
+ * today. A row that gets one routes its head through the accessor first and
+ * takes the bit back). */
 #define ENTRY_TWINNABLE_MASK (ENTRY_PUBLIC_MASK &                         \
     ~(PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_POS) |                             \
+      PCREC_ENTRY_BIT(PCREC_ENTRY_NEXT_N) |                               \
       PCREC_ENTRY_BIT(PCREC_ENTRY_VALID_UPTO) |                           \
       PCREC_ENTRY_BIT(PCREC_ENTRY_VAR_VALID) |                            \
       PCREC_ENTRY_BIT(PCREC_ENTRY_INFO) | PCREC_ENTRY_BIT(PCREC_ENTRY_MAIN)))
@@ -530,13 +536,40 @@ unsigned pcrec_entry_enc_static(const Ctx *cx)
  * calls it. */
 bool pcrec_entry_twinned(const Ctx *cx, PcrecEntry e)
 {
-    for (size_t i = 0; i < sizeof entry_enc / sizeof *entry_enc; i++)
-        if (entry_enc[i].e == e) return true;
+    for (size_t i = 0; i < sizeof entry_enc / sizeof *entry_enc; i++) {
+        if (entry_enc[i].e != e) continue;
+        /* One fact, two predicates (r204 STRUCTURE-3): src/enc/ decides the
+         * emitted twin itself (`enc_is_twinned`: out-of-line, i.e. not
+         * `inline_def`) and never asks this accessor, so the answer given
+         * here is checked against the backend's table. They agree today; a
+         * backend that inlines a residual makes this fail, not an undefined
+         * `<p>__<name>`. */
+        const PcrecEnc *enc = pcrec_enc_by_id(cx->opt->encoding);
+        if (pcrec_enc_ready(enc))
+            for (const PcrecEncEntry *t = enc->entries; t->decls; t++)
+                if (t->id == entry_enc[i].enc && t->inline_def)
+                    pcrec_ctx_fail((Ctx *)cx, 0, "internal error: residual "
+                                   "entry %s is inline_def in the backend "
+                                   "but the entry table twins it",
+                                   pcrec_entry_name(e));
+        return true;
+    }
     if (!cx->job->entry_shaped)
         pcrec_ctx_fail((Ctx *)cx, 0, "internal error: entry %s's twin asked "
                        "before the artifact's shape was stated",
                        pcrec_entry_name(e));
     return (cx->job->entry_twin & PCREC_ENTRY_BIT(e)) != 0;
+}
+
+void pcrec_entry_exported_name(const Ctx *cx, StrBuf *sb, PcrecEntry e)
+{
+    pcrec_sb_printf(sb, "%s_%s", cx->opt->prefix, pcrec_entry_name(e));
+}
+
+bool pcrec_entry_forwarded(const Ctx *cx, PcrecEntry e)
+{
+    return pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED &&
+           pcrec_entry_twinned(cx, e);
 }
 
 void pcrec_entry_call_name(const Ctx *cx, StrBuf *sb, PcrecEntry e)
@@ -556,7 +589,7 @@ const char *pcrec_entry_call_text(Ctx *cx, PcrecEntry e)
 
 void pcrec_entry_def_storage(const Ctx *cx, StrBuf *sb, PcrecEntry e)
 {
-    if (pcrec_entry_linkage(cx, e) != PCREC_LINK_EXPORTED || !pcrec_entry_twinned(cx, e)) {
+    if (!pcrec_entry_forwarded(cx, e)) {
         pcrec_sb_puts(sb, pcrec_entry_storage(cx, e));
         return;
     }

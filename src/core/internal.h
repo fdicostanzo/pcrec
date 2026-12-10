@@ -9834,6 +9834,13 @@ const char *pcrec_entry_call_text(Ctx *cx, PcrecEntry e);
  * `static` on a scaffold line of its own (inline inside an open bracket), so
  * the head is the length it was. */
 void pcrec_entry_def_storage(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* The EXPORTED spelling's member of the same family: writes `<prefix>_<name>`
+ * whatever the twin rule says, for the places that name the exported symbol
+ * itself (the header's declaration, a forwarder's head, `rx_info`'s record). */
+void pcrec_entry_exported_name(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* True iff `e` is EXPORTED and twinned: its exported symbol is a forwarder
+ * to the static twin, so the entry is written twice. */
+bool pcrec_entry_forwarded(const Ctx *cx, PcrecEntry e);
 
 /* ---- [ATTR-TABLE] THE ONE VALUE-TO-GUARDED-TEXT TABLE (src/gen/attr_text.c)
  *
@@ -10393,9 +10400,9 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
                                 const char *searchfn, PcrecEntry ent,
                                 const char *upper);
 /* The first part's one bounded attempt at `ctx->pos`, as `e` (`_match` or
- * `_match_caps`) named `fn` (§B.3). */
+ * `_match_caps`), its name by the one accessor (§B.3). */
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
-                               PcrecEntry e, const char *fn, const char *upper);
+                               PcrecEntry e, const char *upper);
 
 /* ---- [COMPOUND] E0c THE COMBINATOR EMITTERS (src/gen/emit_comb.c;
  * docs/design/compound_entries.md §4.1, §5.1) -----------------------------
@@ -10487,7 +10494,7 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
 /* src/gen/emit_dfa.c -- the anchored match-here entry (axis G's
  * `unwrapped` form): the anchored machine's accessor block and `_match`'s
  * own body. The `finish-at` emitter's VERIFY form calls it. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g);
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c);
 
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */

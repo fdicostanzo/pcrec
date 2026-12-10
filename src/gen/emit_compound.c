@@ -125,12 +125,11 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
  * where a search-filter form runs the whole attempt loop. The `finish-at`
  * emitter's PART form calls it, for each entry the closure keeps. */
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
-                               PcrecEntry e, const char *fn, const char *upper)
+                               PcrecEntry e, const char *upper)
 {
     const char *a = pcrec_sb_fragf(&cx->arena, "%s__%s_search", cx->opt->prefix,
                                    sh->role[0]);
     const bool caps = e == PCREC_ENTRY_MATCH_CAPS;
-    (void)fn;   /* [U3 3d-C] the head names `e` by the one accessor */
     pcrec_sb_puts(c, "\n");
     pcrec_entry_def_storage(cx, c, e);
     pcrec_sb_puts(c, "ptrdiff_t ");

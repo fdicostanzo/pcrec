@@ -3148,7 +3148,7 @@ if pcrec_run "$PCREC" -p rx --features all --engine=vm -o "$WORKDIR/fb_vm.c" --p
     # [CHECKERS] U3 step 3d-C: the un-suffixed entry is called through its
     # static twin `rx__search` (the one twin rule); the direction is the same.
     if grep -q 'if (!buffers) return rx__search(subject, subject_length, search_from, capture_spans);' "$WORKDIR/fb_vm.c" &&
-       ! grep -qE '^\s*return rx_search_in\(subject, subject_length, search_from, capture_spans, NULL\);' "$WORKDIR/fb_vm.c"; then
+       ! grep -qE '^\s*return rx__?search_in\(subject, subject_length, search_from, capture_spans, NULL\);' "$WORKDIR/fb_vm.c"; then
         ok "[DD-14.FB] (design §5.2, S-FB5): the delegation runs _in -> un-suffixed on a NULL descriptor, and the un-suffixed entry does NOT route through _in — which is what keeps the default storage off <prefix>_search_in's stack frame"
     else
         bad "[DD-14.FB] (S-FB5): the NULL delegation is missing or runs the wrong way in a VM artifact. If rx_search calls rx_search_in(..., NULL), then rx_search_in owns the default arrays and declares them unconditionally — C cannot declare a local conditionally — so the caller who supplied buffers pays the stack cost anyway"

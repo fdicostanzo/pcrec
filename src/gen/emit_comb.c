@@ -187,7 +187,7 @@ static void head_name(const Ctx *cx, StrBuf *c, PcrecEntry e, const char *name)
 
 static void fwd_own(Ctx *cx, PcrecEntry ent, PcrecEntry in_ent,
                     StrBuf *c, const char *p, const char *up, bool tiered, bool fwd,
-                    const char *storage, const char *in_storage,
+                    const char *storage,
                     const char *ret, const char *name, const char *callee,
                     const char *params, const char *storage_tail,
                     const char *runargs, const char *deepargs,
@@ -230,8 +230,12 @@ static void fwd_own(Ctx *cx, PcrecEntry ent, PcrecEntry in_ent,
         /* [U3 3d-C] both names by the one accessor: on these rungs the
          * pair calls each other, so each is its twin (the static
          * `<prefix>_no_buffers` still picks the binding path: no loop) */
-        pcrec_sb_printf(c, "%s%s ", in_storage, ret);
-        head_name(cx, c, in_ent, pcrec_sb_fragf(&cx->arena, "%s_in", name));
+        /* the `_in` prototype keeps the definition's storage: an exported
+         * twin's is `static` (a prototype without it would give the twin
+         * external linkage ahead of its static definition) */
+        pcrec_entry_def_storage(cx, c, in_ent);
+        pcrec_sb_printf(c, "%s ", ret);
+        pcrec_entry_call_name(cx, c, in_ent);
         pcrec_sb_printf(c, "(%s, const %s_buffers *buffers);\n", params, p);
         head_storage(cx, c, ent, storage);
         pcrec_sb_printf(c, "%s ", ret);
@@ -239,7 +243,7 @@ static void fwd_own(Ctx *cx, PcrecEntry ent, PcrecEntry in_ent,
         pcrec_sb_printf(c, "(%s)\n"
             "{\n"
             "    return ", params);
-        head_name(cx, c, in_ent, pcrec_sb_fragf(&cx->arena, "%s_in", name));
+        pcrec_entry_call_name(cx, c, in_ent);
         pcrec_sb_printf(c, "(%s, &%s_no_buffers);\n"
             "}\n\n",
             fwdargs, p);
@@ -332,7 +336,7 @@ void pcrec_emit_own_binding(Ctx *cx, StrBuf *c, const GenNames *g, bool tiered,
                             const char *frames_code, bool fast_no_compact)
 {
     fwd_own(cx, PCREC_ENTRY_N, PCREC_ENTRY_N, c, cx->opt->prefix, g->upper,
-            tiered, false, storage, "", ret, name,
+            tiered, false, storage, ret, name,
             callee, params, "", runargs, deepargs, frames_code, "",
             cx->ncallouts > 0, fast_no_compact);
 }
@@ -357,7 +361,7 @@ static void comb_forward(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
         fwd_own(cx, s->entry, s->in, c, cx->opt->prefix, g->upper,
                 f->bind == PCREC_FWD_OWN_TIERED,
                 f->bind == PCREC_FWD_EMPTY, pcrec_entry_storage(cx, s->entry),
-                pcrec_entry_storage(cx, s->in), s->ret, fwd_name(g, s->entry),
+                s->ret, fwd_name(g, s->entry),
                 pcrec_sb_fragf(&cx->arena, "%s_run", fwd_name(g, s->entry)),
                 pcrec_sb_fragf(&cx->arena, "%s%s", s->params,
                                s->vars ? pcrec_vars_param_text(cx) : ""),
@@ -571,12 +575,11 @@ static void comb_finish_at(Ctx *cx, StrBuf *c, const GenNames *g, PcrecEntry e,
             emit_anchored_match_caps_def(cx, c, g->upper);
             return;
         }
-        if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c, g);
+        if (f->form == PCREC_FIN_VERIFY) pcrec_emit_dfa_anchored_match(cx, c);
         else                             emit_nomatch_match_def(cx, c);
         break;
     case PCREC_FIN_PART:
-        pcrec_emit_compound_match(cx, c, f->shell, e,
-                                  caps ? g->matchcapsfn : g->matchfn, g->upper);
+        pcrec_emit_compound_match(cx, c, f->shell, e, g->upper);
         return;
     }
     pcrec_sb_puts(c, "\n");
@@ -619,8 +622,9 @@ static void emit_forwarder(Ctx *cx, StrBuf *c, PcrecEntry e)
         pcrec_ctx_fail(cx, 0, "internal error: entry %s is twinned and has no "
                        "forwarder signature", pcrec_entry_name(e));
     pcrec_sb_scaffold_open(c);
-    pcrec_sb_printf(c, "%s %s_%s(%s)\n{\n    return ", ret, p, pcrec_entry_name(e),
-                    params);
+    pcrec_sb_printf(c, "%s ", ret);
+    pcrec_entry_exported_name(cx, c, e);
+    pcrec_sb_printf(c, "(%s)\n{\n    return ", params);
     pcrec_entry_call_name(cx, c, e);
     pcrec_sb_printf(c, "(%s);\n}\n", args);
     pcrec_sb_scaffold_close(c);
@@ -649,7 +653,7 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
                       const PcrecEntryText *t)
 {
     if (!entry_write(cx, g, e, t)) return false;
-    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED && pcrec_entry_twinned(cx, e))
+    if (pcrec_entry_forwarded(cx, e))
         emit_forwarder(cx, &cx->job->csb, e);
     return true;
 }

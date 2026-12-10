@@ -162,7 +162,7 @@ void pcrec_emit_next_decl(StrBuf *sb, Ctx *cx, bool batch, bool twin)
     if (own) pcrec_sb_scaffold_open(sb);
     pcrec_sb_puts(sb, batch ? "size_t " : "int ");
     if (twin) pcrec_sb_puts(sb, pcrec_entry_call_text(cx, e));
-    else      pcrec_sb_printf(sb, "%s_%s", cx->opt->prefix, pcrec_entry_name(e));
+    else      pcrec_entry_exported_name(cx, sb, e);
     pcrec_sb_puts(sb, batch ? "(rx_iter *it, ptrdiff_t (*capture_spans)[2], size_t k);\n"
                             : "(rx_iter *it, ptrdiff_t (*capture_spans)[2]);\n");
     if (own) pcrec_sb_scaffold_close(sb);

@@ -583,7 +583,7 @@ const char *pcrec_vars_arg_text(Ctx *cx)
 static void decl_name(Ctx *cx, StrBuf *sb, PcrecEntry e, bool twin)
 {
     if (twin) pcrec_entry_call_name(cx, sb, e);
-    else      pcrec_sb_printf(sb, "%s_%s", cx->opt->prefix, pcrec_entry_name(e));
+    else      pcrec_entry_exported_name(cx, sb, e);
 }
 
 /* Writes the `<prefix>_search` entry's declaration.
@@ -3220,8 +3220,11 @@ static unsigned ng_count_caller_scope(const Ctx *cx)
  * inside the record's scaffold bracket. */
 static const char *info_entry_ref(Ctx *cx, PcrecEntry e)
 {
-    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED)
-        return dfa_fragf(cx, "%s_%s", cx->opt->prefix, pcrec_entry_name(e));
+    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED) {
+        StrBuf b = pcrec_sb_scratch(&cx->arena);
+        pcrec_entry_exported_name(cx, &b, e);
+        return b.p;
+    }
     return pcrec_entry_call_text(cx, e);
 }
 
@@ -3712,7 +3715,7 @@ static void emit_entry_decls(Ctx *cx, StrBuf *sb, const GenNames *g,
             if (l_ == PCREC_LINK_STATIC) pcrec_sb_puts(sb, "static ");       \
             CALL;                                                            \
         }                                                                    \
-        if (l_ == PCREC_LINK_EXPORTED && kept && pcrec_entry_twinned(cx, (E))) { \
+        if (kept && pcrec_entry_forwarded(cx, (E))) {                        \
             twin = true;                                                     \
             pcrec_sb_scaffold_open(sb);                                      \
             pcrec_sb_puts(sb, "static ");                                    \
@@ -16272,8 +16275,7 @@ static void emit_anchored_scan(StrBuf *c, const DfaForm *f)
  * dispatch here is the SAME emitted line as the forward scan's, reading the
  * SAME byte (`subject[search_from - 1]`, which for this entry is
  * `subject[ctx->pos - 1]`). */
-static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
-                                    const char *matchfn)
+static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
@@ -16289,7 +16291,6 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
         " * exhaust -- and this body cannot produce one at all, which is why\n"
         " * (unlike the search-and-filter form) it has no code to forward. */\n");
     pcrec_sb_cmt_close(c);
-    (void)matchfn;   /* the head names the entry by the one accessor */
     pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
     pcrec_sb_puts(c, "ptrdiff_t ");
     pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
@@ -16337,7 +16338,7 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
  * Layer 2 -- the anchored machine's state-accessor block -- goes at FILE
  * SCOPE above the entry, exactly where `emit_unanchored` puts the search
  * machines' blocks and for the same reason. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c)
 {
     UnanchStart us, aus;
     DfaForm anch;
@@ -16348,7 +16349,7 @@ void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
 
     anch.repr->emit_token(c, &anch);
     emit_scan_defs(c, &anch);
-    emit_anchored_match_def(cx, c, &anch, g->matchfn);
+    emit_anchored_match_def(cx, c, &anch);
 }
 
 /* [FINDALL-NEXT] `<p>__retry`, the DFA iterator's retry R (findall_iter.md
