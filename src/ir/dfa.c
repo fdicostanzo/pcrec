@@ -1775,8 +1775,11 @@ static void prime_refine(int *cls, int *ncls, const PcrecChkMachine *m, int *map
  * They overlap only at `before` = 1 (a constant column steps every row to
  * one row, so FOLD's identity fails from k = 2); there FOLD wins, by the
  * table's order. Compile cost: one pass over the table's cells (SYNC) and
- * at most `before` steps, each a row of the table (FOLD), both bounded by
- * the table the priming row already charged to PCREC_MAX_TABLE_ENTRIES. */
+ * at most `before` steps, each a row of the table (FOLD). Neither is charged
+ * to a budget of its own: the table was charged to
+ * PCREC_MAX_LOOKAROUND_DFA_CELLS (`look_cells_charge`) and the row bound
+ * when it was built, and the facts are O(nrows x ncls) over those cells and
+ * O(`before`). */
 static bool prime_fold_applies(const PcrecPrime *pt)
 {
     if (pt->ncls != 1 || pt->before < 0 || pt->before >= pt->nrows) return false;
@@ -1785,6 +1788,8 @@ static bool prime_fold_applies(const PcrecPrime *pt)
     return true;
 }
 
+/* SYNC applies when some class of the finished table is synchronizing
+ * (`pt->sync[q] >= 0`, written by `prime_walk_facts` before the rows run). */
 static bool prime_sync_applies(const PcrecPrime *pt)
 {
     for (int q = 0; q < pt->ncls; q++)
@@ -1792,17 +1797,20 @@ static bool prime_sync_applies(const PcrecPrime *pt)
     return false;
 }
 
-static bool prime_walk_always(const PcrecPrime *pt) { (void)pt; return true; }
-
-/* The shapes, first match; the row's index IS its `PcrecPrimeWalk`. */
+/* The shapes, first match; the LAST row (WALK, the plain window walk) is the
+ * fallback `PCREC_FIRST_ROW` takes without asking, so it has no test. Each
+ * row's index is its shape (`PcrecPrimeWalk`), and `shape` repeats it. */
 static const struct {
-    const char *name;
-    bool (*applies)(const PcrecPrime *);
+    const char    *name;
+    PcrecPrimeWalk shape;
+    bool         (*applies)(const PcrecPrime *);
 } prime_walk_rows[] = {
-    [PCREC_PRIME_FOLD] = { "fold", prime_fold_applies },
-    [PCREC_PRIME_SYNC] = { "sync", prime_sync_applies },
-    [PCREC_PRIME_WALK] = { "walk", prime_walk_always  },
+    [PCREC_PRIME_FOLD] = { "fold", PCREC_PRIME_FOLD, prime_fold_applies },
+    [PCREC_PRIME_SYNC] = { "sync", PCREC_PRIME_SYNC, prime_sync_applies },
+    [PCREC_PRIME_WALK] = { "walk", PCREC_PRIME_WALK, NULL },
 };
+_Static_assert(sizeof prime_walk_rows / sizeof prime_walk_rows[0] == PCREC_PRIME_NSHAPES,
+               "prime_walk_rows[] has one row per PcrecPrimeWalk shape");
 
 const char *pcrec_prime_walk_name(PcrecPrimeWalk w)
 {
@@ -1820,9 +1828,7 @@ static void prime_walk_facts(Ctx *cx, PcrecPrime *pt)
             if (pt->tr[(size_t)r * (size_t)pt->ncls + (size_t)q] != to) sync[q] = -1;
     }
     pt->sync = sync;
-    int w = 0;
-    while (!prime_walk_rows[w].applies(pt)) w++;
-    pt->walk = (uint8_t)w;
+    pt->walk = PCREC_FIRST_ROW(prime_walk_rows, r, r->applies(pt))->shape;
 }
 
 /* The priming table of `nfa` (NULL: no consumed-side checker), with the

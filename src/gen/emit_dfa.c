@@ -6958,7 +6958,7 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
                              const char **cls, const char **next, const char **sync)
 {
     *cls = *next = *sync = NULL;
-    if ((PcrecPrimeWalk)pt->walk == PCREC_PRIME_FOLD) return;
+    if (pt->walk == PCREC_PRIME_FOLD) return;
     int map[256];
     for (int b = 0; b < 256; b++) map[b] = pt->clsmap[b];
     const int n = pt->nrows * pt->ncls;
@@ -6966,7 +6966,7 @@ static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
                          pcrec_tbl_type(map, 256), map, 256);
     *next = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_next", cx->opt->prefix, side),
                           pcrec_tbl_type(pt->tr, n), pt->tr, n);
-    if ((PcrecPrimeWalk)pt->walk != PCREC_PRIME_SYNC) return;
+    if (pt->walk != PCREC_PRIME_SYNC) return;
     for (int b = 0; b < 256; b++) map[b] = pt->sync[pt->clsmap[b]] + 1;
     *sync = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_sync", cx->opt->prefix, side),
                           pcrec_tbl_type(map, 256), map, 256);
@@ -6987,7 +6987,7 @@ static void prime_walk_emit(Ctx *cx, StrBuf *c, const PcrecPrime *pt, const char
     const int b = pt->before;
     pcrec_sb_printf(c, "static inline unsigned %s_prime_%s(const unsigned char *subject, "
                     "size_t subject_length, size_t at)\n{\n", cx->opt->prefix, side);
-    if ((PcrecPrimeWalk)pt->walk == PCREC_PRIME_FOLD) {
+    if (pt->walk == PCREC_PRIME_FOLD) {
         /* LENGTH FOLD: the row is the window's byte count */
         const char *k = reverse ? "subject_length - at" : "at";
         pcrec_sb_printf(c, "    (void)subject;\n");
@@ -6996,7 +6996,7 @@ static void prime_walk_emit(Ctx *cx, StrBuf *c, const PcrecPrime *pt, const char
                         dfa_fragf(cx, "%s > %d ? %d : (unsigned)(%s)", k, b, b, k));
         return;
     }
-    const bool sy = (PcrecPrimeWalk)pt->walk == PCREC_PRIME_SYNC;
+    const bool sy = pt->walk == PCREC_PRIME_SYNC;
     const char *edge = sy ? (reverse ? "high" : "low") : "position";
     const char *lo = b < 0 ? "0"
         : dfa_fragf(cx, "at > %d ? at - %d : 0", b, b);
@@ -7029,14 +7029,6 @@ static void prime_walk_emit(Ctx *cx, StrBuf *c, const PcrecPrime *pt, const char
     pcrec_sb_puts(c, "    return row;\n}\n");
 }
 
-/* Emits, once at file scope before the first matcher function, the priming
- * tables of every primed machine of the artifact (nothing on an artifact with
- * none: the default's every artifact), then each walked side's ONE WALK
- * (`prime_walk_emit`). Every pool ask of the byte path happens here; an
- * `emit_init` that asked a new content afterwards would be
- * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
- * carrying a start-index column the map does not name is an internal error
- * (its start could not be primed). */
 /* Is machine `d`'s walk emitted in this artifact, so that a priming table
  * pooled for it has a reader? The artifact's walked set's answer for `d`'s
  * role. A machine with no walk role answers true: its role maps no priming
@@ -7047,6 +7039,14 @@ static bool prime_machine_walked(Ctx *cx, const Dfa *d)
     return bit == 0 || dfa_walks(cx, bit);
 }
 
+/* Emits, once at file scope before the first matcher function, the priming
+ * tables of every primed machine of the artifact (nothing on an artifact with
+ * none: the default's every artifact), then each walked side's ONE WALK
+ * (`prime_walk_emit`). Every pool ask of the byte path happens here; an
+ * `emit_init` that asked a new content afterwards would be
+ * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
+ * carrying a start-index column the map does not name is an internal error
+ * (its start could not be primed). */
 static void prime_pool_emit(Ctx *cx, StrBuf *c)
 {
     Job *job = cx->job;
@@ -7114,6 +7114,14 @@ static void seed_emit_primed(StrBuf *c, const DfaForm *f)
     if (!pt)
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
                        "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
+    /* the call needs the side's walk defined: `prime_pool_emit` emits it only
+     * for a walked machine, so a divergence between that predicate and this
+     * site would otherwise surface as an undefined function in the artifact */
+    if (!prime_machine_walked(f->cx, f->d))
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
+                       "`%s_prime_%s` but no walk was emitted for it "
+                       "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",
+                       f->cx->opt->prefix, side);
     const char *ind = f->dir->ind, *m = f->dir->c.name;
     const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);

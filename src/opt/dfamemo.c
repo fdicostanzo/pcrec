@@ -406,7 +406,7 @@ static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
             cx->subset_elems - before, built ? nfa->prime->nrows : -1,
             built ? nfa->prime->ncls : -1, (int)optional, cx->look_cells,
             built ? "prime=" : "",
-            built ? pcrec_prime_walk_name((PcrecPrimeWalk)nfa->prime->walk) : "",
+            built ? pcrec_prime_walk_name(nfa->prime->walk) : "",
             built ? "\tbuilt" : "overflowed");
     return built;
 }

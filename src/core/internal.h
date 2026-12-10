@@ -2753,6 +2753,16 @@ typedef struct PcrecChkMachine {
     int      reach;
 } PcrecChkMachine;
 
+/* [CHECKERS] U3 step 3d-A the emitted priming walk's SHAPE, first match
+ * over `prime_walk_rows[]` (src/ir/dfa.c; checkers.md step 3d-A): FOLD a
+ * one-class table whose row after k bytes is k for every k <= `before`
+ * (`row = min(k, before)`, no table read); SYNC some class synchronizing
+ * (scan back for its latest byte in the window, walk on from its row);
+ * WALK the plain window walk. Named on `PCREC_DFA_BUILD_TRACE`'s priming
+ * line as `prime=fold|sync|walk`. */
+typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK,
+               PCREC_PRIME_NSHAPES } PcrecPrimeWalk;
+
 /* [CHECKERS] U2b one entry of a build's CHECKER LIST (checkers.md §3.1):
  * the lookaround it hosts (its body is `look->l`), its side and polarity
  * (the ONE home of both: an `N_CHK` carries only its index, r153
@@ -2798,17 +2808,9 @@ typedef struct PcrecPrime {
      * `tr` is one row for every row (q SYNCHRONIZING), else -1; `walk` the
      * shape the one emitted walk takes (`PcrecPrimeWalk`). */
     const int *sync;
-    uint8_t    walk;
+    PcrecPrimeWalk walk;
 } PcrecPrime;
 
-/* [CHECKERS] U3 step 3d-A the emitted priming walk's SHAPE, first match
- * over `prime_walk_rows[]` (src/ir/dfa.c; checkers.md step 3d-A): FOLD a
- * one-class table whose row after k bytes is k for every k <= `before`
- * (`row = min(k, before)`, no table read); SYNC some class synchronizing
- * (scan back for its latest byte in the window, walk on from its row);
- * WALK the plain window walk. Named on `PCREC_DFA_BUILD_TRACE`'s priming
- * line as `prime=fold|sync|walk`. */
-typedef enum { PCREC_PRIME_FOLD, PCREC_PRIME_SYNC, PCREC_PRIME_WALK } PcrecPrimeWalk;
 const char *pcrec_prime_walk_name(PcrecPrimeWalk w);
 
 typedef struct {
