@@ -13,4 +13,4 @@ Exposure (D203 class: a plant's AFTER names an entry row/name whose meaning a la
 `tests/mech/sabotages/S1077_e0c-locate-finish-storage-of-search.sh`: SAB_FILE `src/gen/emit_dfa.c`; BEFORE `    pcrec_entry_def_storage(cx, c, ent);` (count 1); AFTER skips the call when `ent == PCREC_ENTRY_PREFILTER`, so the prefilter is defined with no storage class (same defect as the header: an internal entry exported). Local check on a fresh archive copy with the plant: compiles; compound B0 fails `export-search: globals ['rx_prefilter','rx_search'], expected ['rx_search']` (and keep-search, keep-f) on every sampled pattern. VALIDATE_ONLY=1 `FIELDS OK`. The full single-row matrix run could not be done on the box (box lock held by a queued make test); the cloud run is the proof.
 
 ## STATE AT HANDOFF
-OWED: cloud/s1077tri/mechrows/s1077tri.rows.S1077 at ef5aaa101 (cloud run; verdict arrives as CLOUD-DONE, not in the box queue).
+Nothing in the box queue. A cloud run was dispatched at ef5aaa101 on branch cloud/s1077tri/mechrows/s1077tri.rows.S1077; its verdict arrives as CLOUD-DONE.
