@@ -25,6 +25,12 @@
 # positive control that it reaches the rule) and read 0 edges. Before 3d-C
 # the forms read DFA 7/8/5, tie +1, VM 4/7 (r199 entryCD): the card FAILS
 # there (failing direction recorded in docs/dev/lanes/u3bc_report.md).
+# A cell pcrec compiled that the C compiler then refused (`build-failed`) FAILS
+# the card, named by id [r204 CHECK-2]; the `product` witness runs the
+# `--harness=product` arm's own text. `--emit-main` is OUTSIDE the population
+# on purpose [r204 EMITTED-1]: its `main` calls `<prefix>_search` by the
+# exported name (entries.c: a program entry, never linked `-shared`, so the
+# one PLT edge it would show is not a self-call that matters).
 #
 # Usage: card_plt_self.sh [--every N] [--jobs J] [--witnesses-only]
 # Env: PCREC (build/pcrec), PCREC_HARNESS (build/pcrec-harness), CC (gcc).
@@ -60,6 +66,7 @@ WITNESSES = [
     ("vm-default", [],          b"a(b|c)+d",          "rx__search"),
     ("vm-forward", [],          b"a(?C14)b",          "rx__search_in"),
     ("utf8",      ["-e", "utf8"], b"abc",             "rx__match"),
+    ("product",   ["--harness=product"], b"a(b|c)+d", "rx__search"),
 ]
 EDGE = re.compile(r"\b(?:call|jmp)\s+[0-9a-f]+ <([A-Za-z0-9_]+)@plt>")
 
@@ -76,13 +83,13 @@ def cell(tag, binary, args, pat):
         if r.returncode:
             return "refused", [], b""
         if run([CC, "-O2", "-fPIC", "-shared", "-w", "-o", so, c]).returncode:
-            return "build-failed", [], b""
+            return "build-failed", [], b""   # pcrec accepted it, the compiler did not
         own = set(run(["nm", "-D", "--defined-only", so]).stdout.decode().split())
         dis = run(["objdump", "-d", so]).stdout.decode()
         edges = [m.group(1) for m in EDGE.finditer(dis) if m.group(1) in own]
         return "ok", edges, open(c, "rb").read()
     except subprocess.TimeoutExpired:
-        return "build-failed", [], b""
+        return "timeout", [], b""
     finally:
         for f in (c, so):
             if os.path.exists(f):
@@ -95,7 +102,8 @@ def main(argv):
     fails = 0
     # the named floor
     for name, args, pat, twin in WITNESSES:
-        st, edges, text = cell("w-" + name, PCREC, args, pat.decode())
+        binary = HARN if "--harness=product" in args else PCREC
+        st, edges, text = cell("w-" + name, binary, args, pat.decode())
         reach = re.search(rb"\b%s\(" % twin.encode(), text) is not None
         good = st == "ok" and not edges and reach
         fails += not good
@@ -116,19 +124,28 @@ def main(argv):
                               b["pattern"].decode("latin-1"), b["id"]))
     tally = {}
     offenders = []
+    broken = []
     def one(k):
         tag, binary, args, pat, bid = k
         return k, cell(tag, binary, args, pat)
     with ThreadPoolExecutor(jobs) as ex:
         for k, (st, edges, _) in ex.map(one, cases):
             tally[st] = tally.get(st, 0) + 1
+            if st == "build-failed":
+                broken.append((k[4], k[0].split("-", 1)[1]))
             if edges:
                 offenders.append((k[4], k[0].split("-", 1)[1], sorted(set(edges))))
     for bid, arm, e in offenders[:40]:
         print("FAIL: %s [%s]: PLT self-call to %s" % (bid, arm, ",".join(e)))
+    # r204 CHECK-2: a cell pcrec compiled and the C compiler REFUSED is a twin
+    # defect (an undeclared or duplicate `<p>__<name>`) the census cannot read
+    # an edge from, so it fails the card, each named by id (a timeout is
+    # tallied, not failed: the compiler's slowness is not the artifact's).
+    for bid, arm in broken[:40]:
+        print("FAIL: %s [%s]: compiled by pcrec, refused by %s" % (bid, arm, CC))
     ok_cells = tally.get("ok", 0)
     floor = max(1, len(cases) // 2)   # most cells compile and build (K35)
-    if offenders or ok_cells < floor:
+    if offenders or broken or ok_cells < floor:
         fails += 1
     print("card_plt_self: %d blocks (every %d) x %d arms: %s; %d cell(s) with a PLT "
           "self-call; floor %d built cells" % (len(blocks[::every]), every,
