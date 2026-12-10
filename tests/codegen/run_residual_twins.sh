@@ -8,14 +8,14 @@
 # interposable and cost a call through a stub.
 # [CHECKERS] U3 step 3d-C (the one twin rule) extends the twin to every
 # matcher entry another emitted entry calls (`<prefix>__search`, `__match`,
-# ...); the reading below pairs any global with its local twin, so it reads
-# those too (sabotage S4453).
+# ...); the reading below keys on any symbol the object defines (r204 CHECK-3),
+# so it reads those too even where gcc inlined the twin away (sabotage S4453,
+# S1304).
 #
 # THE CHECK READS THE OBJECT, not the text: each artifact is compiled -O2
 # -fPIC -c and its relocations listed (objdump -dr). A residual is a symbol
-# the object exports that has a static twin (nm: a global T `<p>_X` and a
-# local t `<p>__X`); a PLT32 relocation against one is a call that missed its
-# twin. Two controls: a PLANT (one twin call in the text respelled to the
+# the object defines globally (nm: a T symbol); a PLT32 relocation against one
+# is a call that missed its twin. Two controls: a PLANT (one twin call in the text respelled to the
 # exported name) must turn the same reading red, and a POPULATION floor of
 # (artifact, residual) pairs whose twin is called keeps it from going green
 # on artifacts that call none.
@@ -44,11 +44,15 @@ a${v}|b
 ^\s*|\s*$
 .	-e utf8 -fstartpos-guard=align'
 
-# misses OBJ: the PLT32 relocations against residuals that have a twin
+# misses OBJ: the PLT32 relocations against any symbol the object itself
+# DEFINES globally (as tests/codegen/card_plt_self.sh keys its census). It
+# does NOT pair a global with a surviving local twin: at -O2 a twin whose only
+# out-of-line caller is its forwarder is inlined and dropped, and a site
+# respelled to the exported name was then invisible [r204 CHECK-3; the S4453
+# and S1304 detector].
 misses() {
     local o="$1" res
-    res="$(nm "$o" | awk '$2 == "T" { g[$3] = 1 } $2 == "t" { t[$3] = 1 }
-                       END { for (s in g) { n = s; sub(/_/, "__", n); if (n in t) printf "%s ", s } }')"
+    res="$(nm "$o" | awk '$2 == "T" { printf "%s ", $3 }')"
     [ -n "$res" ] || return 0
     objdump -dr "$o" | awk -v list="$res" '
         BEGIN { n = split(list, a, " "); for (i = 1; i <= n; i++) r[a[i]] = 1 }
