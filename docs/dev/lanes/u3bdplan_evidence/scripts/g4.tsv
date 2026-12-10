@@ -1,0 +1,35 @@
+a01	(?<=abc)(?<!xyabc)\B	abc,xyabc,yabc,x,y,a,b,c,?,
+a02	(?<=ab|xyz)(?<!b(?:ab|xyz))c*	ab,xyz,bab,bxyz,c,b,x,?
+a03	(?:X(?<!bX))+d	X,bX,b,d,?,a
+a04	XYZ(?<!bcXYZ)(?:bcXYZ)*d	XYZ,bcXYZ,bc,b,c,d,?
+a05	(?i)(?<=ab)(?<!xab)y*	ab,AB,aB,xab,XAB,y,Y,x,?
+a06	(?<=\bab)(?<!xab)y*	ab,xab, ab,y,x,?,a,b
+a07	(?<=a)(?<!aa)a*b	a,aa,b,?,ba
+a08	(?<=ab)(?<!bab)(?:ab)*c	ab,bab,b,c,a,?
+a09	(?<=ab)(?:(?<!bab)ab)*c	ab,bab,b,c,a,?
+a10	(?<=ab)(?<!b(?:ab)+)y*	ab,bab,abab,y,b,?
+a11	(?<=YZ)(?<!bYZ)(?:bYZ)*[^b]\b	YZ,bYZ,b,x,?,Y,Z, 
+a12	(?<=YZ)(?<!bYZ)(?:bYZ)*(?=d)	YZ,bYZ,b,d,?,Y
+a13	(?<=YZ)(?<!bYZ)(?:bYZ)*(?!b)	YZ,bYZ,b,d,?,Y
+a14	(?<=YZ)(?<!bYZ)(?:bYZ)*$	YZ,bYZ,b,d,?,Y
+a15	(?<=YZ)(?<!bYZ)(?:bYZ)*\z	YZ,bYZ,b,d,?,Y
+a16	(?<=YZQ)(?<![bx]YZQ)(?:[bx]YZQ)*\w	YZQ,bYZQ,xYZQ,b,x,d,?,Y
+a17	(?<=ab)(?<!cab)(?<!dab)(?:cab|dab)*e	ab,cab,dab,c,d,e,?,a
+a18	(?<=XY)(?<!.XY)z*	XY,aXY,z,a,?,X
+a19	(?<=XY)(?<!^XY)z*	XY,aXY,z,a,?,X
+a20	(?<=XY)(?<![^a]XY)(?:aXY)*z	XY,aXY,z,a,b,?,X
+a21	(?<=ab)(?<!b\Bab)y*	ab,bab,b ab,y,?,a
+a22	(?<=ab)(?<!\bab)y*	ab, ab,cab,y,?,a
+a23	(?<=ab)\B(?<!bab)y*	ab,bab,y,b,?,a
+a24	(?<=abcd)(?<!xabcd)(?:xabcd)*[^x]	abcd,xabcd,x,a,d,?
+a25	(?<=abcd)(?<!xbcd)y*	abcd,xbcd,abc,y,x,d,?
+a26	(?<=ab)(?<!bab)(?:ab)?	ab,bab,b,a,?
+a27	(?<=ab)(?<!bab)(?<!aab)y?	ab,bab,aab,a,b,y,?
+a28	(?<=ab)(?<!b.b)y*	ab,bab,bxb,b,y,x,?
+a29	(?<=aa)(?<!aaa)b*	a,aa,aaa,b,?
+a30	(?<=aba)(?<!baba)(?:ba)*c	aba,ba,b,a,c,?
+a31	(?<=aa)b*	a,aa,b,?
+a32	(?<=abab)(?<!babab)(?:ab)*c	ab,abab,b,a,c,?
+a33	(?<=ab)(?=c)(?<!bab)	ab,bab,c,b,?
+a34	(?<=ab)(?<!bab)c*(?<!abc)	ab,bab,c,cc,b,?
+a35	(?<=XY)(?<!bXY)(?:bXY)*z(?<!XYz)	XY,bXY,b,z,?,X

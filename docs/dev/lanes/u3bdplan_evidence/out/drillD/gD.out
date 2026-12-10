@@ -1,0 +1,47 @@
+D04	(?<!b)(?=XYZ) | def[0/vm/] n/a(no handoff entry) | lev[0/dfa/handoff/] shape=viewed/by-class keep F[matched 1440 wrong 0] A[matched 1456 wrong 0] {ctl skip-accept: wrong 0}
+D03	\b(?=XYZ) | def[0/vm/] n/a(no handoff entry) | lev[0/dfa/handoff/] shape=viewed/by-class keep F[matched 1745 wrong 0] A[matched 1712 wrong 0] {ctl skip-accept: wrong 0}
+D01	item(?= done) | def[0/vm/run-pinned/] n/a(no handoff entry) | lev[0/dfa/run-pinned-bounded/] shape=viewed/by-class keep F[matched 1746 wrong 0] A[matched 1687 wrong 0] {ctl skip-accept: wrong 0}
+D02	y?(?=XYZ) | def[1/vm/] n/a(no handoff entry) | lev[1/dfa/handoff/] shape=viewed/by-class keep F[matched 1425 wrong 0] A[matched 1447 wrong 0] {ctl skip-accept: wrong 0}
+D07	(?<=xyz)a+ | def[none/vm/memchr/] n/a(no handoff entry) | lev[none/dfa/memchr/] n/a(no handoff entry)
+D08	\d{0,3}(?=abcd) | def[3/vm/] n/a(no handoff entry) | lev[3/dfa/handoff/] shape=viewed/by-class keep F[matched 1332 wrong 0] A[matched 1364 wrong 0] {ctl skip-accept: wrong 0}
+D06	(?<=xyz)a* | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1425 wrong 0] A[matched 1447 wrong 0] {ctl skip-accept: wrong 0}
+D11	(?:alpha|alps|alp)x | def[none/dfa/run-pinned/] n/a(no handoff entry) | lev[none/dfa/run-pinned/] n/a(no handoff entry)
+D05	(?<=ab)(?=cd) | def[-2/vm/] n/a(no handoff entry) | lev[-2/dfa/memchr-bounded/] shape=viewed/by-class keep F[matched 1404 wrong 0] A[matched 1424 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 1404 wrong 0] A[matched 1424 wrong 0] {ctl skip-accept: wrong 0}
+D09	0x[0-9a-fA-F]+ | def[0/dfa/run-pinned/] shape=plain keep F[matched 1759 wrong 0] A[matched 1744 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/run-pinned/] shape=plain keep F[matched 1759 wrong 0] A[matched 1744 wrong 0] {ctl skip-accept: wrong 0}
+D12	(?<=abc)(?<!xabc)y* | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1292 wrong 0] A[matched 1288 wrong 0] {ctl skip-accept: wrong 0}
+D10	xy[a-z]users\d+ | def[0/dfa/run-pinned/] shape=plain keep F[matched 337 wrong 0] A[matched 366 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/run-pinned/] shape=plain keep F[matched 337 wrong 0] A[matched 366 wrong 0] {ctl skip-accept: wrong 0}
+D13	(?<=abc)\b | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1374 wrong 0] A[matched 1445 wrong 0] {ctl skip-accept: wrong 0}
+D14	(?<=bc)XYZ(?:bcXYZ)*d | def[0/vm/handoff/] n/a(no handoff entry) | lev[0/dfa/memchr/] shape=plain keep F[matched 273 wrong 0] A[matched 260 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 273 wrong 0] A[matched 260 wrong 0] {ctl skip-accept: wrong 0}
+D17	foo(?=bar) | def[0/vm/run-pinned/] n/a(no handoff entry) | lev[0/dfa/run-pinned-bounded/] shape=viewed/by-class keep F[matched 1746 wrong 0] A[matched 1687 wrong 0] {ctl skip-accept: wrong 0}
+D18	(?<=a)b* | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D19	(?:ab)*c(?=d) | def[none/dfa/memchr-bounded/] n/a(no handoff entry) | lev[none/dfa/memchr-bounded/] n/a(no handoff entry)
+D21	z*(?=zab) | def[unbounded/vm/] n/a(no handoff entry) | lev[none/dfa/memchr-bounded/] n/a(no handoff entry)
+D15	(?<!bc)XYZ(?:bcXYZ)*d | def[0/vm/handoff/] n/a(no handoff entry) | lev[0/dfa/byte-class/] shape=plain keep F[matched 234 wrong 0] A[matched 224 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 234 wrong 30] A[matched 224 wrong 28] {ctl skip-accept: wrong 30}
+D23	\Bxy | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D16	\bfoo\w* | def[0/dfa/offset-set-bounded/] shape=viewed/by-class keep F[matched 1749 wrong 0] A[matched 1718 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/offset-set-bounded/] shape=viewed/by-class keep F[matched 1749 wrong 0] A[matched 1718 wrong 0] {ctl skip-accept: wrong 0}
+D25	ab\b | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D26	(?<=\d)px | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D20	q?(?=qq) | def[1/vm/] n/a(no handoff entry) | lev[1/dfa/handoff/] shape=edge-entry keep F[matched 2503 wrong 0] A[matched 2499 wrong 0] {ctl skip-accept: wrong 0}
+D28	abc$ | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D22	x{0,2}abc | def[2/dfa/handoff/] shape=plain keep F[matched 1598 wrong 0] A[matched 1611 wrong 0] {ctl skip-accept: wrong 0} | lev[2/dfa/handoff/] shape=plain keep F[matched 1598 wrong 0] A[matched 1611 wrong 0] {ctl skip-accept: wrong 0}
+D24	(?<!-)xyz? | def[0/dfa/offset-set-bounded/] shape=viewed/by-class keep F[matched 2067 wrong 0] A[matched 2040 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/offset-set-bounded/] shape=viewed/by-class keep F[matched 2067 wrong 0] A[matched 2040 wrong 0] {ctl skip-accept: wrong 0}
+D27	[ab]?cde | def[1/dfa/handoff/] shape=plain keep F[matched 2464 wrong 0] A[matched 2468 wrong 0] {ctl skip-accept: wrong 0} | lev[1/dfa/handoff/] shape=plain keep F[matched 2464 wrong 0] A[matched 2468 wrong 0] {ctl skip-accept: wrong 0}
+D29	(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b] | def[-4/vm/none/] n/a(no handoff entry) | lev[-4/dfa/byte-class/] shape=plain keep F[matched 991 wrong 0] A[matched 1027 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 991 wrong 149] A[matched 1027 wrong 201] {ctl skip-accept: wrong 149}
+D30	(?<=mn)(?<!bmn)(?:bmn)? | def[-2/vm/] n/a(no handoff entry) | lev[-2/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1440 wrong 0] A[matched 1456 wrong 0] {ctl skip-accept: wrong 781}
+D31	(?<=ab)c\b | def[none/vm/memchr-bounded/] n/a(no handoff entry) | lev[0/dfa/memchr-bounded/] shape=viewed/by-class keep F[matched 812 wrong 0] A[matched 837 wrong 0] {ctl skip-accept: wrong 0}
+D32	(?<=xy)a{4,8}? | def[0/vm/offset-set/] n/a(no handoff entry) | lev[0/dfa/memchr/] shape=plain keep F[matched 424 wrong 0] A[matched 392 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 424 wrong 0] A[matched 392 wrong 0] {ctl skip-accept: wrong 0}
+D36	\w+(?=:) | def[none/dfa/byte-class-bounded/] n/a(no handoff entry) | lev[none/dfa/byte-class-bounded/] n/a(no handoff entry)
+D37	(?=abc)a? | def[none/vm/] n/a(no handoff entry) | lev[none/dfa/memchr-bounded/] n/a(no handoff entry)
+D35	(?<=c)a{4}(?:ba{4})*d | def[0/dfa/handoff/] shape=viewed/by-class keep F[matched 55 wrong 0] A[matched 66 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/handoff/] shape=viewed/by-class keep F[matched 55 wrong 0] A[matched 66 wrong 0] {ctl skip-accept: wrong 0}
+D38	(?<=@)\w* | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D33	(?<=ab)c{3,} | def[0/vm/offset-set/] n/a(no handoff entry) | lev[0/dfa/memchr/] shape=plain keep F[matched 645 wrong 0] A[matched 592 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 645 wrong 0] A[matched 592 wrong 0] {ctl skip-accept: wrong 0}
+D34	(?<=bc)a{3,6}?d | def[3/vm/offset-set/] n/a(no handoff entry) | lev[3/dfa/memchr/] shape=plain keep F[matched 70 wrong 0] A[matched 65 wrong 0] {ctl skip-accept: wrong 0} || B+D keep F[matched 70 wrong 0] A[matched 65 wrong 0] {ctl skip-accept: wrong 0}
+D91	(?<=x)a{20,40}? | def[none/dfa/none/] n/a(no handoff entry) | lev[none/dfa/none/] n/a(no handoff entry)
+D39	d?(?<=a)(?=bcd) | def[1/vm/] n/a(no handoff entry) | lev[1/dfa/handoff/] shape=viewed/by-class keep F[matched 1941 wrong 0] A[matched 1868 wrong 0] {ctl skip-accept: wrong 0}
+D40	(?<=xyz)a? | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1425 wrong 0] A[matched 1447 wrong 0] {ctl skip-accept: wrong 1090}
+D41	(?<=xyz)(?:ab)* | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1412 wrong 0] A[matched 1431 wrong 0] {ctl skip-accept: wrong 1063}
+D90	a{200,500}? | def[0/dfa/offset-set/] shape=edge-entry keep F[matched 1774 wrong 0] A[matched 1789 wrong 0] {ctl skip-accept: wrong 0} | lev[0/dfa/offset-set/] shape=edge-entry keep F[matched 1774 wrong 0] A[matched 1789 wrong 0] {ctl skip-accept: wrong 0}
+D42	(?<=xyz)b?c?d? | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1412 wrong 0] A[matched 1431 wrong 0] {ctl skip-accept: wrong 739}
+D43	(?<=abc)y? | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1425 wrong 0] A[matched 1447 wrong 0] {ctl skip-accept: wrong 1090}
+D44	(?<=ab)(?:cd)? | def[-2/vm/] n/a(no handoff entry) | lev[-2/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 2041 wrong 0] A[matched 2052 wrong 0] {ctl skip-accept: wrong 862}
+D45	(?<=xyz)(?!q) | def[-3/vm/] n/a(no handoff entry) | lev[-3/dfa/none/] n/a(no NEXT block) || B+D keep F[matched 1461 wrong 0] A[matched 1470 wrong 0] {ctl skip-accept: wrong 0}

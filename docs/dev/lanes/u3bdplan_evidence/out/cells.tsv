@@ -1,0 +1,33 @@
+cell	form	flags	engine	K	next_today	next_3dB	kind	s0fresh
+reach-dense	plain	-	dfa	0	none	handoff	primed	NOT-PRIMED-OR-UNREAD (forward_next_state=True primed_seed=True prime_class=False)
+reach-dense	whole	-	dfa	none	none	none	none	-
+grow-nlb-x300	plain	-	dfa	0	byte-class	handoff	primed	HOLDS
+grow-nlb-x300	whole	-	dfa	none	none	none	none	-
+grow-lb-a300	plain	-	dfa	0	memchr	handoff	primed	HOLDS
+grow-lb-a300	whole	-	dfa	none	none	none	none	-
+grow-lb-alnum36	plain	-	dfa	0	memchr	handoff	primed	HOLDS
+grow-lb-alnum36	whole	-	dfa	none	none	none	none	-
+grow-lb-ab64	plain	-	dfa	-32	none	handoff	primed	HOLDS
+grow-lb-ab64	whole	-	dfa	none	none	none	none	-
+end-lb-c-z	plain	-	dfa	none	none	none	none	-
+end-lb-c-z	whole	-	dfa	none	none	none	none	-
+end-lb-c-z	plain	-fno-rev-end	dfa	-2	memchr-bounded	handoff	primed	HOLDS
+end-lb-c-z	whole	-fno-rev-end	dfa	-2	memchr-bounded	handoff	primed	HOLDS
+layered-k4	plain	-	dfa	none	byte-class-bounded	byte-class-bounded	primed	HOLDS
+layered-k4	whole	-	dfa	none	none	none	none	-
+end-nlb-c-z	plain	-	dfa	none	none	none	none	-
+end-nlb-c-z	whole	-	dfa	none	none	none	none	-
+end-nlb-c-z	plain	-fno-rev-end	dfa	none	memchr-bounded	memchr-bounded	primed	HOLDS
+end-nlb-c-z	whole	-fno-rev-end	dfa	none	memchr-bounded	memchr-bounded	primed	HOLDS
+lka-neg	plain	-	dfa	none	run-pinned-bounded	run-pinned-bounded	none	-
+lka-neg	whole	-	dfa	none	none	none	none	-
+lka-pos	plain	-	dfa	0	run-pinned-bounded	run-pinned-bounded	none	-
+lka-pos	whole	-	dfa	none	none	none	none	-
+lka-nonatomic	plain	-	dfa	none	none	none	none	-
+lka-nonatomic	whole	-	dfa	none	none	none	none	-
+lkb-neg	plain	-	dfa	0	byte-class	handoff	primed	HOLDS
+lkb-neg	whole	-	dfa	none	none	none	none	-
+asr-lb-neg	plain	-e utf8	dfa	0	memchr	handoff	primed	HOLDS
+asr-lb-neg	whole	-e utf8	dfa	none	none	none	none	-
+asr-lb-varwidth	plain	-e utf8	dfa	0	byte-class	handoff	primed	HOLDS
+asr-lb-varwidth	whole	-e utf8	dfa	none	none	none	none	-
