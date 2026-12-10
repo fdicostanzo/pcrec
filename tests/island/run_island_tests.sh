@@ -434,6 +434,16 @@ if [ "$bud_ok" = "1" ]; then
         [ -n "$subj" ] || continue
         a="$(gen_cell "$WORKDIR/bud_on/t"  "$subj")"
         b="$(gen_cell "$WORKDIR/bud_off/t" "$subj")"
+        # A wall TIMEOUT is not an answer (the chain arm runs ~1.2 s unloaded
+        # and read as TIMED OUT at 10 s under a load of ~60 on 16 cores,
+        # 2026-12-10): retry that arm once at 6x the budget, and if it STILL
+        # times out report it as a timeout, never as "gave up where the chain
+        # answered" (its printed values contradicted that message).
+        case "$a" in "TIMED OUT"*) a="$(GENRUNTIMEOUT=$(( $(gen_run_secs) * 6 )) GENRUNTIMEOUT_SAN=$(( $(gen_run_secs) * 6 )) gen_cell "$WORKDIR/bud_on/t" "$subj")";; esac
+        case "$b" in "TIMED OUT"*) b="$(GENRUNTIMEOUT=$(( $(gen_run_secs) * 6 )) GENRUNTIMEOUT_SAN=$(( $(gen_run_secs) * 6 )) gen_cell "$WORKDIR/bud_off/t" "$subj")";; esac
+        case "$a$b" in *"TIMED OUT"*)
+            bad "budget witness arm still TIMED OUT at 6x the run budget (island=$a chain=$b on '$subj'): a hang or a stalled box, not a direction verdict"
+            continue;; esac
         if [ "$a" = "$b" ]; then continue; fi
         seen_div=$((seen_div + 1))
         # -2 is PCREC_ERR_STEPS. The island must be the arm that ANSWERS.
