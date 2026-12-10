@@ -6901,11 +6901,11 @@ static const char *seed_prime_call(const DfaForm *f, const char *at,
     *ptp = pt;
     if (!pt)
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
-                       "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
+                       "table by its role (src/gen/emit_dfa.c, seed_prime_call)");
     if (!f->cx->prime_walk_emitted[strcmp(side, "rev") == 0])
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
                        "`%s_prime_%s` but no walk was emitted for it "
-                       "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",
+                       "(src/gen/emit_dfa.c, seed_prime_call vs prime_pool_emit)",
                        f->cx->opt->prefix, side);
     return dfa_fragf(f->cx, "%s_prime_%s(subject, subject_length, %s)",
                      f->cx->opt->prefix, side, at);
@@ -8659,6 +8659,17 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
  * two forms read the landing's accept after the block and get nothing.
  * Emitted only where a cell the reseed can write accepts in the table the
  * statement reads (`reseed_cell_accepts`). */
+static bool reseed_cell_accepts(const DfaForm *f);
+static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    if (!pcrec_dfa_reseed_writes(f->d)) return;
+    pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->dir->statev, seed_cell_at(f, f->dir->posv));
+    if (reseed_cell_accepts(f)) acc_emit_top_at(c, f, ind);
+}
+
+/* Whether any start-index column cell a primed reseed can write (every row,
+ * every atom) is accepting in the plain table: the condition for replaying
+ * the loop-top accept at a moved landing (`pf_emit_ofs_reseed`). */
 static bool reseed_cell_accepts(const DfaForm *f)
 {
     const Dfa *d = f->d;
@@ -8669,13 +8680,6 @@ static bool reseed_cell_accepts(const DfaForm *f)
             if (t >= 0 && t < d->n && acc_cell(d, t)) return true;
         }
     return false;
-}
-
-static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
-{
-    if (!pcrec_dfa_reseed_writes(f->d)) return;
-    pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->dir->statev, seed_cell_at(f, f->dir->posv));
-    if (reseed_cell_accepts(f)) acc_emit_top_at(c, f, ind);
 }
 
 /* THE LANDING of the offset-set and run-pinned rows' skip at `cand` (K182):
@@ -8788,6 +8792,17 @@ static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
     pf_close(c, f, true);
 }
 
+/* The emitted comments' one sentence about a bounded handoff K (D-16): at
+ * K < 0 "every match begins at least -K bytes after the start of it", else
+ * "no match begins more than K bytes before it". Its two readers are the
+ * forward scan's re-entry and the VM attempt loop's. */
+static const char *req_k_clause(Ctx *cx, PfBound kb)
+{
+    if (pcrec_bound_negative(kb))
+        return dfa_fragf(cx, "every match begins at least %lld bytes after the start of it", -kb.v);
+    return dfa_fragf(cx, "no match begins more than %lld bytes before it", kb.v);
+}
+
 /* AXIS B, `handoff` ([REQ-HANDOFF-L1]): THE HANDOFF RE-ENTERED. Where the
  * forward scan is back at its start state with no accept pending, it is a
  * fresh search from `scan_position` (the start state's future is a fresh
@@ -8824,7 +8839,6 @@ static void pf_emit_handoff(StrBuf *c, const DfaForm *f)
     const char *ind = f->dir->bind;
     if (cand_finish_of(cx) == CAND_ROUTE_VM) cx->job->req_handoff_vm = true;
     const PfBound kb = req_handoff_k(cx);
-    long long k = kb.v;
     /* the row is declined at K < 0 on an unprimed machine
      * (`req_k_reentry_sound`); its text there would state the refuted
      * premise (span_arms §14.4 L3, REV 3.3) */
@@ -8834,12 +8848,7 @@ static void pf_emit_handoff(StrBuf *c, const DfaForm *f)
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_printf(c, "%s// Prefilter: nothing found yet and still at the start, so\n"
                  "%s// this is a fresh search from here: the pre-check's landmark\n", ind, ind);
-    if (pcrec_bound_negative(kb))       /* D-16: the sentence that holds at K < 0 */
-        pcrec_sb_printf(c, "%s// again, and every match begins at least %lld bytes after the start of it.\n",
-                        ind, -k);
-    else
-        pcrec_sb_printf(c, "%s// again, and no match begins more than %lld bytes before it.\n",
-                        ind, k);
+    pcrec_sb_printf(c, "%s// again, and %s.\n", ind, req_k_clause(cx, kb));
     pcrec_sb_cmt_close(c);
     pf_open(c, f);
     emit_req_landmark_move(cx, c, ind, f->dir->posv, f);
@@ -8913,14 +8922,9 @@ void pcrec_emit_req_attempt_reentry(Ctx *cx, StrBuf *c, const char *ind)
         pcrec_sb_printf(c, "%s    /* [REQ-PAST-LAST] a fresh search from here: past the last\n"
                            "%s     * occurrence of the whole run, no attempt can match. */\n",
                         ind, ind);
-    else if (pcrec_bound_negative(k))   /* D-16: the sentence that holds at K < 0 */
-        pcrec_sb_printf(c, "%s    /* [REQRUN-VM] a fresh search from here: the whole run again,\n"
-                           "%s     * and every match begins at least %lld bytes after the start of it. */\n",
-                        ind, ind, -k.v);
     else
         pcrec_sb_printf(c, "%s    /* [REQRUN-VM] a fresh search from here: the whole run again,\n"
-                           "%s     * and no match begins more than %lld bytes before it. */\n",
-                        ind, ind, k.v);
+                           "%s     * and %s. */\n", ind, ind, req_k_clause(cx, k));
     pcrec_sb_cmt_close(c);
     emit_req_landmark_move(cx, c, ind, "attempt_position", NULL);
 }
