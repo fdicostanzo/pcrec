@@ -4975,3 +4975,10 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   (3) It applies when code is touched for a reason (D77). A new or edited site that reads another file's table or layout directly is a review finding. Existing sites are fixed when their file next changes for a reason, never by a refactor on its own.
   (4) The measure is the design's table census (tables.py: "tables named in another file's function bodies"), not a name count.
   The window split conforms: every table is file-static, and the census counts 2 cross-file uses, both whole row objects (wf_find_arm, wf_floor_arm), not layout reads. No refactor. IFACE-1 is closed as DOC under this reading.
+- The owner offered spare tokens tonight, so per R-48 I started the NEON V DESIGN. neonvd (opus) DELIVERED docs/design/memfn/neon_v.md rev 1 (lane/neonvd b5fe60f43, lanecheck DONE rc=0; pushed as lane/memfn-neonv).
+  - Recommendation: the TABLE route. N1 builds ARV-11's levels_c.def plus a static V level table in window_vform.c, with zero movers at x86. NEON is then one row per table plus its own writer.
+  - The form: B=16, a vqtbl2q bitmap test with vminvq for the all-lanes check. IFACE-4: the wrap bounds are shared by every level, and a level only narrows k.
+  - Probes, M1 Max: whole-span reads 7-40x faster; a first-byte miss is SLOWER (0.74 vs 1.30 ns), the near-miss risk the card decides. 1.06M exhaustive cells, 0 mismatches.
+  - Finding: check_targets.sh is red on the Mac (unit N0).
+  - Q-1..Q-6 are open.
+  neonvd stopped. Launched r209 memfn-neonvd (design round coordinator).
