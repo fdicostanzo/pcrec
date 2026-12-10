@@ -12932,7 +12932,7 @@ static void vm_emit_vars_resolve(Vm *v, const VmEntry *en)
                             PCREC_ENCE_VAR_VALID)) {
         for (unsigned i = 0; i < cx->n_var_exps; i++) {
             pcrec_sb_puts(c, "    if (!");
-            pcrec_enc_twin_name(c, v->p, "var_valid");   /* the static twin, [FINDALL-NEXT] */
+            pcrec_entry_call_name(v->cx, c, PCREC_ENTRY_VAR_VALID);   /* the static twin, [FINDALL-NEXT] */
             pcrec_sb_printf(c,
                 "(run->var_value[%u], run->var_length[%u]))\n"
                 "        return PCREC_ERR_UNSET_VAR;\n", i, i);

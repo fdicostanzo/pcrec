@@ -2635,6 +2635,13 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   next: AFTER U3's flip lands: one pcrec-architect lane writes the note (site map of every island/hand-off/fallback by grep, shared shape, tables it replaces, remodels first); arch critic round; THEN the owner decides whether to adopt
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
+
+- [ENTRY-INTERNAL-NAME] STATE:not-started — one `pcrec_entry_internal_name` accessor over the internal rows (`__find`, parts, VM `_run`)
+  filed: 2026-12-09 manager (review r204 STRUCTURE-6, ruled PLAN)
+  status (2026-12-09): filed; `__find` (5 spellings), compound parts `<p>__<role>_search` (3) and the VM `_run` stems are static (no PLT) and owe the twin rule nothing; today each spells its own name
+  trigger: the first rename of a part or `__find`, or the first part entry with an internal caller (today refused by entries.c's `pcrec_is_part` guard); then one accessor beside `pcrec_entry_call_name`/`pcrec_entry_exported_name`
+  refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
+
 ## Boonies
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."

@@ -67,7 +67,8 @@ witness() {
     got_scan="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$art")"
     got_form="$(form_of "$art")"
     if [ "$got_form" != - ]; then
-        if grep -q 'ptrdiff_t revend_len = rx_match(&revend_ctx);' "$art"; then got_tie=anchored
+        # [CHECKERS] U3 step 3d-C: the tie verify calls `_match`'s static twin
+        if grep -q 'ptrdiff_t revend_len = rx__match(&revend_ctx);' "$art"; then got_tie=anchored
         elif grep -q '^    search_from = revend_start;$' "$art"; then got_tie=relocate
         elif grep -q 'if (revend_dist & (revend_dist - 1)) revend_end = subject_length - ' "$art"; then got_tie=prio
         elif grep -q 'revend_tie' "$art"; then got_tie=other

@@ -23,7 +23,18 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `114` on every artifact today (K178, lane k178fix 2026-12-06; 113 -> 114, provisional until
+- **`rx_info.abi` is `115` on every artifact today ([CHECKERS] U3 step 3d-C, lane u3bc 2026-12-09; 114 -> 115,
+  provisional until the landing assigns it; `match_api.md` §1¶2).** ONE TWIN RULE FOR EVERY ENTRY ([FINDALL-NEXT] F-1's,
+  extended to the matcher entries, docs/design/checkers.md step 3d-C): an entry another emitted entry calls
+  (`_search`, `_match`, `_match_caps`, `_next`, and on the VM's FORWARD/SHARED rungs the three `_in` entries) is
+  written once as `static <prefix>__<entry>`, every call inside the artifact names that twin, and the exported
+  entry is a forwarder to it (a kept one is the twin alone); the `.c` declares each exported twin `static` ahead of
+  its first caller. Under gcc `-fPIC -shared` no call inside the artifact reaches an interposable exported symbol (a
+  PLT call) any more: 7 such edges on a byte DFA artifact, 8 on the anchored and `rev-end`-tie forms, 4 on a VM
+  artifact, 7 on its FORWARD rung, all 0. The new lines are scaffold (no length decision reads them), so no program
+  text and no answer moves; every default artifact of both engines moves in its entry layer and the abi number.
+
+- **`rx_info.abi` was `114` on every artifact (K178, lane k178fix 2026-12-06; 113 -> 114, provisional until
   the landing assigns it; `match_api.md` §6.3.4, `facts_listing.md` §4.1.2¶12).** The never-match proof reads only the
   views a search can reach from the machine's starts (an infeasible start-index cell is no start), not every state, so
   a pattern whose only accept follows a byte a position assertion excludes (`a$b`, `^a$b`, `$a`, `\Aa\zb`, `a\Zb`,
