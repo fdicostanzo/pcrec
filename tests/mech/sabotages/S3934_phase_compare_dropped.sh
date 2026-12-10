@@ -14,7 +14,9 @@ SAB_FILE="src/ir/dfa.c"
 SAB_SUITES="core"
 SAB_DESC='intern key compare drops the phase (the hash still mixes it): equal-content ADMIT and RESOLVE states merge when their probe runs meet; caught by the product_check collide pass only'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S3934."
-SAB_REACH_POP='tests/core/run_core_tests.sh|^ +exec "\$BINX" collide$|1'
+# RE-POINTED 2026-12-10 (lane unreachtri): s44tri c741df733 wall-bounded the call
+# (`exec "$TIMEOUT_BIN" 900 "$BINX" collide`), so the `$`-anchored POP held 0.
+SAB_REACH_POP='tests/core/run_core_tests.sh|^ +exec "\$TIMEOUT_BIN" [0-9]+ "\$BINX" collide$|1'
 SAB_COUNT=1
 SAB_BEFORE='        if (s->eolvar == eolvar && s->endvar == endvar && s->gchk == gchk &&
             s->phase == phase) {'
