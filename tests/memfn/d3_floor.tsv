@@ -19,7 +19,7 @@
 #   records       run_part_terms records on the shipped arts the sweep must see (a sweep whose summarize dropped the record
 #                 again, p14, reds here too); records_band as pop_band.
 cell	census_floor	census_band	compiles	failed	pop_band	records	records_band	provenance
-byte/c-default	101	0	5578	578	0	555	0	repin pinregen v0.2.0-beta-12211-gb1225a8f0 2026-12-10
-byte/c-vm	266	0	5578	578	0	1520	0	repin pinregen v0.2.0-beta-12211-gb1225a8f0 2026-12-10
-utf8/c-default	145	0	5650	506	0	705	0	repin pinregen v0.2.0-beta-12211-gb1225a8f0 2026-12-10
-utf8/c-vm	341	0	5625	531	0	1643	0	repin pinregen v0.2.0-beta-12211-gb1225a8f0 2026-12-10
+byte/c-default	101	0	5586	578	0	560	0	repin pinregen v0.2.0-beta-12298-gd6e36c964 2026-12-10
+byte/c-vm	267	0	5586	578	0	1528	0	repin pinregen v0.2.0-beta-12298-gd6e36c964 2026-12-10
+utf8/c-default	145	0	5658	506	0	712	0	repin pinregen v0.2.0-beta-12298-gd6e36c964 2026-12-10
+utf8/c-vm	342	0	5633	531	0	1651	0	repin pinregen v0.2.0-beta-12298-gd6e36c964 2026-12-10
