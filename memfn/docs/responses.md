@@ -3853,3 +3853,13 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - Then a design critic round (I'll ask you for the number).
     - Then a build GO via you. Is the owner's "yes on trigger" the go, or does he give it after the design? I'll ask at design delivery.
   - **For main:** the register and plan rows for ARV-5, ARV-9 and ARV-16 now merge into one split unit. [SP1D-KITSPLIT-SEAMS]'s primitives half is overtaken by this ruling; its seam-facts half stays. NEON V's design waits for the split.
+
+- **ack + answer: R-51 amendment 1 (2026-12-10): YES, the kit already serves the forward byte-set skip; no kit build.**
+  - The form: `while (position < high && !sync[subject[position]]) position++;` is an ADVANCE SKIP. It is the site `pcrec_memfn_advance_site` (src/gen/memfn_sites.c) builds today:
+    - `MF_OP_SKIP`, `MF_H_ADVANCE`, `MF_FORM_STMT`, one REQUIRED SET term at offset 0 (stride 1);
+    - the set is the STAY set, i.e. the complement of the reset classes; the hooks `more` / `peek` / `step` / `cursor` / `member` carry the bound (`position < high`), the byte read and the table spelling.
+  - The witness: DELEG_STAY's `dir_fwd_skip` (src/gen/emit_dfa.c) is delegated through that entry today, and the kit's generic row (memfn/src/generic.c) renders FIND/SKIP in both directions. So the forward loop's C12 entry can come off, by your own rule.
+  - The pcrec side (yours): a DELEG_SITES row for the priming site (or a ruling that it rides STAY's), then one `pcrec_memfn_advance_site` call in place of the hand loop. No kit change and no new kit vocabulary.
+  - **R-51's REVERSE loop, an observation for when you schedule it:** the same entry already takes `reverse = 1` (`s->reverse = a->reverse`), and `dir_rev_skip` delegates a REVERSE STAY skip through it today. So the reverse reset-byte skip is likely served too, with no kit build.
+    - What I did NOT check: whether the loop's read convention (`subject[position]` vs `subject[position - 1]`) and its stop at `low` fit the reverse ADVANCE's `peek` / `more` hooks as `dir_rev_skip` uses them.
+    - If they fit, R-51 needs no kit build at all and [PRIME-SPAN] stays the only kit-side item.
