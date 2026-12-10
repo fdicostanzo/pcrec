@@ -1,0 +1,34 @@
+# docs/design/memfn/neon_v/ — NEON V's probe sources (evidence for ../neon_v.md)
+
+Committed under review r209 C-1 (rev 1's numbers lived only in a lane scratch; one did not reproduce, MEAS-2).
+Probes, not checks: never built or run by `make`; every number is MEASURED, directional (Mac M1 Max, gcc-16
+16.2 `-O2 -march=armv8-a`, D144 add. 1). Build into a scratch dir under `$PCREC_TMPDIR`, never here. Each
+command and its output is quoted in ../neon_v.md §13 (the item number is in brackets below).
+
+REV 1 (lane neonvd): the per-call probe
+
+- `bench.c` — scalar `__body` vs the bitmap / nibble NEON blocks at B 16/32/64, `minv`/`shrn`; regimes pass,
+  uniform, fail0, random; `check` mode compares every variant with the scalar body [§13 items 2-3].
+- `kern.h` — the probe's two block tests (bitmap `bm_ok`, nibble `nib_ok`) and the two reductions.
+- `tables.h` — hex and word bitmaps, nibble tables, membership; written by `gentab.py`.
+- `bodies_hex.h`, `bodies_word.h` — pcrec's own `rx_mf1_vs0__body` text lifted by `extract.py` from
+  `-fmemfn-simd=armv8-a` artifacts of `[0-9a-f]{n}` / `[0-9A-Za-z_]{n}` [§13 item 1].
+- `exh.c` — the exhaustive (set, byte, lane) check of both block tests [§13 item 4].
+- `emitted.c`, `one.c` — rev 1's §3.3 text and the probe kernel, for the instruction-stream comparison [§13 item 5].
+- `run1.tsv`, `run2_pass.tsv` — rev 1's outputs, as recorded.
+
+REV 2 (lane neonvd2): the re-runs r209 asked for
+
+- `f0.c` — MEAS-2's re-run: every arm wrapped the SAME way (`-DARM_INL=1` all inlined, `=0` all noinline),
+  two harness shapes (`-DHARN=1` rev 1's `asm("+r")`, `=2` the critic's `"memory"` clobber); arms: scalar
+  `__body`, rev 1 §3.3 text, rev 2 §3.3 text (SOUND-1 hoist), rev 1's bench kernel; K 31 and K 1000 [§13 item 7].
+- `f0_run.txt` — its output, 4 builds x 4 regimes, `uptime` before and after.
+- `hoist_s.c` — SOUND-1's instruction-shape check: rev 1 vs rev 2 text at K 1000 under `-S` [§13 item 8].
+- `drv.c` — the r209 measurement critic's whole-search driver (find-first over 1 MiB, 7 x >= 30 ms, median ns/B),
+  kept as the critic wrote it.
+- `dig_on.c`, `dig_on.h` — pcrec's `-fmemfn-simd=armv8-a --emit-main --features all` artifact of `\d{32}` (abi
+  115, review tree 363235e87): today's V-body arm at the scan site.
+- `dig_neon.c` — the critic's splice of rev 1's §3.3 text into `dig_on.c` (selector calls `__q`).
+- `splice.py DIR` — writes `dig_neon2.c` (rev 2 text), `dig_neonpre.c` (+ the first-byte pre-test) and
+  `dig_neonni.c` (`__q` out of line) from `dig_neon.c` [§13 item 9].
+- `ws_run.txt`, `ws_run2.txt` — the whole-search outputs [§13 item 9].
