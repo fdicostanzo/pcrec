@@ -259,8 +259,8 @@ static void build_trace(const Ctx *cx, const PcrecBuildSite *site, const Dfa *d,
                  built_resolve, min_resolve);
     /* [CHECKERS] U3 3d-B R-2 a primed forward machine's `s0-fresh` fact */
     if (!site->reverse && !d->overflowed && pcrec_dfa_primed(d))
-        snprintf(rs + strlen(rs), sizeof rs - strlen(rs), "\ts0_fresh=%d",
-                 (int)d->facts.s0_fresh);
+        snprintf(rs + strlen(rs), sizeof rs - strlen(rs), "\ts0_fresh=%s",
+                 d->facts.s0_fresh ? "1" : d->facts.s0_fresh_budget ? "budget" : "0");
     /* [CHECKERS] U3 step 3 (u3): the machine's cells per state, its kind
      * and the attempt's running site-B count, ahead of the outcome word */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
@@ -557,9 +557,12 @@ void pcrec_build_min_dfa(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa, Dfa *d,
      * same point and for the same reason: after the LAST minimization (the
      * hazard it states is a minimization merge into `s0`) and before any
      * pass rewrites `tr` (checkers.md 3d-B "THE FACT, ITS SITE AND ITS
-     * COST"). Its trace field is `s0_fresh=0|1` on the machine's line. */
+     * COST"). Its trace field is `s0_fresh=0|1|budget` on the machine's
+     * line (`budget`: the walk's bound declined it unwalked, r208 FACT-1). */
     if (!reverse && nfa->prime && pcrec_dfa_primed(d))
         d->facts.s0_fresh = pcrec_dfa_s0_fresh(cx, d, nfa->prime);
+    if (!reverse && nfa->prime && pcrec_dfa_primed(d))
+        d->facts.s0_fresh_budget = pcrec_dfa_s0_fresh_over_budget(cx, d, nfa->prime);
     build_trace(cx, site, d, built_n, built_resolve, cx->subset_elems - before,
                 false);
     if (!m) return;

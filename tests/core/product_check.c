@@ -412,6 +412,11 @@ static const Case cases[] = {
     { "(?<!-x)XY(?:-xXY)*!",                         "XY-x!", CK_PRODUCT },
     { "(?<=zq)(?<!bzq)X(?:bzqX)*c",                  "zqXbc", CK_PRODUCT },
     { "(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]",           "YZQWbx", CK_PRODUCT },
+    /* r208 FACT-3 THE BUDGET EXIT: the walk's bound (states x rows x
+     * (classes + 1), 753 x 428 x 9 here) exceeds PCREC_MAX_TABLE_ENTRIES, so
+     * the build declines unwalked (`s0_fresh_budget`); counted, never
+     * compared (the letter's own cap is exceeded too), floor S0F_BUDGET_MIN */
+    { "(?<=[^a]{7})aYZQW|(?<=[^b]{7})bYZQW|(?<=[^c]{7})cYZQW", "xxxxxxxaYZQW", CK_PRODUCT },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -828,7 +833,8 @@ static void premise_tally(Ctx *cx, const PcrecPrime *pt, const char *pat, const 
 #define S0F_HOLDS_MIN 36
 #define S0F_HOLDS_MIN_COLLIDE 31
 #define S0F_FAILS_MIN 4
-static int s0f_holds, s0f_fails, s0f_skip, s0f_bad;
+#define S0F_BUDGET_MIN 1
+static int s0f_holds, s0f_fails, s0f_skip, s0f_bad, s0f_budget;
 static char s0f_first[160];
 static int s0fresh_indep(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
 {
@@ -880,6 +886,20 @@ static int s0fresh_indep(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
 static int s0fresh_agree(Ctx *cx, const Dfa *d, const PcrecPrime *pt, const char *pat)
 {
     if (!pt || d->overflowed || !pcrec_dfa_primed(d)) return 1;
+    /* the budget exit (r208 FACT-3): a decline by bound, never wrong; it
+     * must read false and must be the bound's own answer */
+    if (d->facts.s0_fresh_budget) {
+        printf("S0FRESH\tbudget\t%d\t%s\n", (int)d->facts.s0_fresh, pat);
+        if (!d->facts.s0_fresh && pcrec_dfa_s0_fresh_over_budget(cx, d, pt)) {
+            s0f_budget++;
+            return 0;
+        }
+        fprintf(stderr, "FAIL: %s: s0-fresh: budget exit reads %d\n", pat,
+                (int)d->facts.s0_fresh);
+        fail_n++;
+        if (s0f_bad++ == 0) snprintf(s0f_first, sizeof s0f_first, "%s", pat);
+        return 0;
+    }
     const int v = s0fresh_indep(cx, d, pt);
     printf("S0FRESH\t%d\t%d\t%s\n", v, (int)d->facts.s0_fresh, pat);
     if (v < 0) { s0f_skip++; return v; }
@@ -2354,16 +2374,18 @@ int main(int argc, char **argv)
          * walk; both readings must occur (floors S0F_HOLDS_MIN/S0F_FAILS_MIN) */
         const int s0f_hmin = only_collide ? S0F_HOLDS_MIN_COLLIDE : S0F_HOLDS_MIN;
         if (s0f_bad == 0 && s0f_skip == 0 && s0f_holds >= s0f_hmin &&
-            s0f_fails >= S0F_FAILS_MIN) {
+            s0f_fails >= S0F_FAILS_MIN && s0f_budget >= S0F_BUDGET_MIN) {
             printf("PASS: s0-fresh: %d primed forward machines, the build's fact = the "
-                   "independent walk (%d hold, %d fail; checkers.md 3d-B R-2)\n",
-                   s0f_holds + s0f_fails, s0f_holds, s0f_fails);
+                   "independent walk (%d hold, %d fail; checkers.md 3d-B R-2), "
+                   "%d budget exits\n",
+                   s0f_holds + s0f_fails, s0f_holds, s0f_fails, s0f_budget);
             pass_n++;
         } else {
             fprintf(stderr, "FAIL: s0-fresh: %d disagree (first %s); %d hold (floor %d), "
-                    "%d fail (floor %d), %d unchecked (none allowed)\n", s0f_bad,
+                    "%d fail (floor %d), %d budget exits (floor %d), %d unchecked "
+                    "(none allowed)\n", s0f_bad,
                     s0f_bad ? s0f_first : "-", s0f_holds, s0f_hmin, s0f_fails,
-                    S0F_FAILS_MIN, s0f_skip);
+                    S0F_FAILS_MIN, s0f_budget, S0F_BUDGET_MIN, s0f_skip);
             fail_n++;
         }
         /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool

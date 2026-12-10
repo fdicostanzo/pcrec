@@ -3365,6 +3365,10 @@ typedef struct {
      * after the machine's last minimization and before any pass rewrites
      * `tr`; false = no proof (a zeroed record claims nothing). */
     bool s0_fresh;
+    /* r208 FACT-1: `s0_fresh` is false because the walk's bound was exceeded
+     * (`pcrec_dfa_s0_fresh_over_budget`), not because a configuration failed;
+     * read by the trace (`s0_fresh=budget`) and product_check only. */
+    bool s0_fresh_budget;
 } PcrecDfaFacts;
 
 typedef struct {
@@ -9094,6 +9098,7 @@ bool pcrec_dfa_reseed_writes(const Dfa *d);
  * machine over its priming table (src/ir/dfa.c, the walk and its charge);
  * computed once at `pcrec_build_min_dfa`, stored in `PcrecDfaFacts`. */
 bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
+bool pcrec_dfa_s0_fresh_over_budget(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
 bool pcrec_dfa_gseed_varies(const Dfa *d);
 bool pcrec_dfa_boundary_start(const Dfa *d);

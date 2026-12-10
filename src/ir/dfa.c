@@ -4336,17 +4336,33 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
  * byte after it, the column's cell at the row that byte leads to) and stepped
  * by every joint (forward class, priming class) of a byte. Read on the
  * machine's final numbering, before any pass rewrites `tr` (the call site,
- * `pcrec_build_min_dfa`). CHARGED to PCREC_MAX_TABLE_ENTRIES: the walk's
+ * `pcrec_build_min_dfa`). BOUNDED BY A COMPARE AGAINST PCREC_MAX_TABLE_ENTRIES
+ * (r208 FACT-2: a per-call compare, not an accumulated charge): the walk's
  * whole configuration space (states x rows x (classes + 1)) plus the start
- * enumeration (rows x 256); an exceeded charge answers FALSE, which declines
- * (never wrong). */
+ * enumeration (rows x 256), before walking; over it the walk answers FALSE,
+ * which declines (never wrong; `pcrec_dfa_s0_fresh_over_budget`). The space
+ * is a product, so a machine whose states and rows are correlated can exceed
+ * the bound while its reachable configurations are few (FACT-1; charging the
+ * configurations the walk visits is checkers.md's open row `s0-fresh-charge`). */
+/* The walk's BUDGET EXIT (r208 FACT-1): its whole configuration space plus
+ * the start enumeration exceeds PCREC_MAX_TABLE_ENTRIES, so the walk answers
+ * false without walking (a decline, never wrong). One home for the compare:
+ * the walk reads it, and the build's trace reports it (`s0_fresh=budget`). */
+bool pcrec_dfa_s0_fresh_over_budget(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (d->s0 < 0) return false;
+    const long long nrow = pt->nrows, nlast = (long long)d->ncls + 1;
+    const long long space = (long long)d->n * nrow * nlast;
+    const long long limit = pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES));
+    return space + nrow * 256 > limit;
+}
+
 bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
 {
     if (d->s0 < 0) return true;              /* the scan never holds `s0` */
+    if (pcrec_dfa_s0_fresh_over_budget(cx, d, pt)) return false;
     const long long nrow = pt->nrows, ncl = d->ncls, nlast = ncl + 1;
     const long long space = (long long)d->n * nrow * nlast;
-    const long long limit = pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES));
-    if (space + nrow * 256 > limit) return false;
     /* the joint byte classes, one representative byte each */
     int rep[256], nrep = 0;
     for (int b = 0; b < 256; b++) {
