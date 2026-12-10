@@ -1020,7 +1020,7 @@ an open choice for the kit manager:
 
 - The V form's text and its level admission block (B :4459-4468; mech S3535) are `window_vform.c`.
   NEON V's text lands there and nowhere else in the family.
-- W14: the block widths `WF_VBLK_MIN/MAX` are in window.h (read by vform's renderer and span's two
+- W14 [superseded by the [r209 C-2] paragraph below; r212 N1-5]: the block widths `WF_VBLK_MIN/MAX` are in window.h (read by vform's renderer and span's two
   `_Static_assert`s, so neither file owns them); a NEON width is one window.h line, inside Goal 2's
   "at most one header line". D204's binding clause applies here: [IR-FORM]'s "emitter-shaped SIMD
   forms" — NEON V adds a form row, not a new family file.
@@ -1038,9 +1038,14 @@ an open choice for the kit manager:
   the NEON card measures a loss inside the wrap bounds, the change is a NARROWING of the level's block
   (k range or stretch role) in the level's row of V's level table in `window_vform.c`, where the
   stretch stays wrapped and calls `__body`; a NEON win outside them cannot widen them alone (a wfS change
-  at every target and layer, its own event). Home and argument: `neon_v.md` rev 2 §4.4.
+  at every target and layer, its own event). Home and argument: `neon_v.md` rev 2 §4.4. [r212 N1-10] Goal
+  2's measure counts R-48's N2 diff; NEON V's N1 (the arch note's ARV-6 + ARV-11 unit, fired by `neon_v.md`)
+  also edits window_span.c's comment over its two `_Static_assert`s (comment only, no code).
 - ARV-11's per-level C-spelling table (H4) is a `.def` beside `targets_c.def`, compiled into
-  `levels.c`: static there, its lookup the only public name (ruling 2); vform and vrun.c call it.
+  `levels.c`: static there, its lookup the only public name (ruling 2); vform calls it. [r212 N1-2, lane
+  neonvd3: "vform and vrun.c call it" corrected. ARV-11's table serves the V form ONLY; vany's and vrun's
+  `ops_of`, `mfind_simd` and V's prefix composition do NOT move (D204 add. 1 (3): each moves when its file
+  next changes for a reason); `neon_v.md` rev 2.1 §4.3.]
 
 ## 10. What the build must not do
 

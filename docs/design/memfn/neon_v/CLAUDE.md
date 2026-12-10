@@ -26,9 +26,20 @@ REV 2 (lane neonvd2): the re-runs r209 asked for
 - `hoist_s.c` — SOUND-1's instruction-shape check: rev 1 vs rev 2 text at K 1000 under `-S` [§13 item 8].
 - `drv.c` — the r209 measurement critic's whole-search driver (find-first over 1 MiB, 7 x >= 30 ms, median ns/B),
   kept as the critic wrote it.
-- `dig_on.c`, `dig_on.h` — pcrec's `-fmemfn-simd=armv8-a --emit-main --features all` artifact of `\d{32}` (abi
-  115, review tree 363235e87): today's V-body arm at the scan site.
+- `dig_on.c`, `dig_on.h` — pcrec's `-fmemfn-simd=armv8-a --emit-main` artifact of `\d{32}` (abi 115, review tree
+  363235e87; its `PCREC_FEATURE_SET` reads `std1`, the program text is the `--features all` one: r212 C-3): today's
+  V-body arm at the scan site.
 - `dig_neon.c` — the critic's splice of rev 1's §3.3 text into `dig_on.c` (selector calls `__q`).
 - `splice.py DIR` — writes `dig_neon2.c` (rev 2 text), `dig_neonpre.c` (+ the first-byte pre-test) and
   `dig_neonni.c` (`__q` out of line) from `dig_neon.c` [§13 item 9].
 - `ws_run.txt`, `ws_run2.txt` — the whole-search outputs [§13 item 9].
+
+REV 2.1 (lane neonvd3): the drills r212 asked for, run BEFORE the rules were written into the note
+
+- `c6n_drill.py [TREE]` — c6n_rule.md's ADDED clauses (TRIGGER, extended RE-TIME, FIRES, POPULATION,
+  NARROW-OR-BLOCK, ACCEPTANCE) on constructed outcomes over C6's own functions imported read-only from
+  `memfn/tests/span_forms/cards.py`; exit 0 iff every drill reads its stated word [§13 item 10].
+- `c6n_drill_run.txt` — its output.
+- `n0_drill.sh SCRATCHDIR` — check_targets.sh's arm64 rules with gcc-16: the no-needs compiler control, admission's
+  floor cell, needs-suffice at floor + enable(need) and its needs-`""` plant (RED) [§13 item 11].
+- `n0_drill_run.txt` — its output.

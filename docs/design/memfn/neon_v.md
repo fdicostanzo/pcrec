@@ -1,12 +1,13 @@
 # NEON V: the vector span on arm64 (R-48), design note
 
-STATUS: PROPOSED, rev 2 (lane neonvd2, 2026-12-10; base 9295a785f on lane/neonvd2, whose code equals
-lane/memfn-winsplit's fe541e182 (`git diff --stat 363235e87 9295a785f -- memfn/src` moves comments only), the
-window split BUILT). Rev 1: lane neonvd, same day, base 363235e87, reviewed by r209
-(`docs/dev/reviews/2026-12-10-r209-memfn-neonvd.md`, NOT READY, RULING by the kit manager). Design only: no
-build go is asked or implied. Next: r209's short re-check (one readiness critic per build unit: N0, N1, P1+N2,
-N3+N4, plus measurement, since §6 changed), then a build go via main (R-48's ASK). **Read §R2 first**, then §0,
-§3, §4, §11.
+STATUS: PROPOSED, rev 2.1 (lane neonvd3, 2026-12-10; base 1d059ce10 on lane/neonvd3; the kit code it cites is
+fe541e182's, unchanged through r212). Rev 2: lane neonvd2, base 9295a785f, reviewed by r212
+(`docs/dev/reviews/2026-12-10-r212-memfn-neonvd2.md`, NOT READY: N0, N4 and §8.4; RULING by the kit manager).
+Rev 1: lane neonvd, base 363235e87, reviewed by r209 (`docs/dev/reviews/2026-12-10-r209-memfn-neonvd.md`).
+Design only: no build go is asked or implied. Next: r212's LIGHT re-check (N0, N4 and §8.4 only; the units READY
+WITH TEXT FIXES are checked by the kit manager against r212's RULING), then a build go via main (R-48's ASK). P1's
+request (the one line plus its comment) is main's now (§3.8; notice 8b4cb6c82). **Read §R2.1 first**, then §R2,
+§0, §3, §4, §6.3, §8.4, §11.
 
 Inputs: R-48 (memfn/docs/requests.md); `block_span.md` (the x86 V form, rev 4.2: §3-§5, §8, §12-§14);
 `window_split.md` §9 (NEON V's places; its IFACE-4 bullet corrected by this lane, §4.4) and §R2.3 (R-1's
@@ -18,6 +19,87 @@ perspective").
 Every number carries its command (§13). `$W` is the worktree root; `$E` = `$W/docs/design/memfn/neon_v`, the
 committed probe sources (r209 C-1); `$S` a scratch dir under `$PCREC_TMPDIR` the probes are built into. Every
 probe number is **MEASURED, directional (Mac M1 Max, D144 add. 1)** unless it says otherwise.
+
+## §R2.1 — what rev 2.1 changes, by review id (r212)
+
+r212's RULING is applied EXACTLY: every FIX-NOW and DOC item as proposed, and the eight decisions (N1-2, N1-3,
+N34-1, N34-2, N34-3, N0E-1, P1, Q-7) as ruled. 46 consolidated findings (50 ids counting the aliases N0E-6 = P1-3,
+N0E-7 = P1-1, N2-7 = N34-7, N2-2 = P1-7) plus C-3: every one answered as ruled; nothing ARGUED. Changed text below
+carries `[r212 <id>]`. Every changed MEASUREMENT or CHECK rule was drilled before it was written here (§13 items
+10-11: `$E/c6n_drill.py`, `$E/n0_drill.sh`, outputs committed beside them). The owner's two rulings this lane
+carries: R-1 (D204 add. 1, "protects REPRESENTATIONS, not names") and R-2 (Q-7 answered, D147 add. 8.1), both
+quoted from `docs/dev/lanes/neonvd3_rulings.md` (neither addendum is in this branch's decisions.md yet).
+
+**The rulings (decisions)**
+| id | answer | where |
+|---|---|---|
+| **N1-2** | ARV-11's table (levels_c.def) serves the V form ONLY. vany's and vrun's `ops_of`, `mfind_simd` and V's x86 prefix composition outside the V writer do NOT move (D204 add. 1 (3)); each moves when its file next changes for a reason. vany's served-ness is its OWN declared form fact `vany_levels`, never "has a spelling". window_split.md §9's "vform and vrun.c call it" is corrected to "vform calls it" (this branch) | §4.3, §4.7, §4.8 |
+| **N1-3** | Each level's row spells EVERY op its V block writer uses IN FULL, as per-level row cells: the two-form vocabulary (type, set1, load, and, or, cmpeq, movemask), x86's width-dependent algorithm ops (shuffle_epi8, set_epi8, xor, srli_epi16, setzero), and NEON's own (the x2 type, tbl2, tbl1, shr, tst, minv). No prefix/suffix fragment op, no `b == 32 ?` in the writer. G-4 (b) widened to every intrinsic spelling, the `_mm256`/`si256` fragments included | §4.3, §0 G-4 |
+| **N34-1** | c6n_rule.md's RE-TIME adds "every READABLE real-site cell whose trigger ratio exceeds TRIGGER". DRILLED: C6's own `c6_owes` on a 1.06 real-site TIE reads NO RE-TIME, c6n's OWES, reproduced FIRES, not reproduced does not fire | §6.3; §13 item 10 |
+| **N34-2** | ACCEPTANCE, written before data: after the arms, every real site reads no LOSS and no TIE above TRIGGER (the trigger fires nowhere), no real-site cell unread, AND at least one real-site cell reads a standing WIN; synthetic WINs alone never accept. DRILLED: drill B (1.06 at every real site) reads NOT ACCEPTED before and after arm 1 | §6.3; §13 item 10 |
+| **N34-3** | First match on a standing LOSS: NARROW (role or k) if the narrowed row still serves a real site, and NARROWED only if the narrowed row re-measures 0 LOSS where it was narrowed, else BLOCK; any other standing LOSS blocks. DRILLED: drill G (1.17 at the scan site) takes NARROW, then NARROWED -> ACCEPTED; G' (still losing) BLOCK; G'' (LOSS in both roles) BLOCK | §6.3; §13 item 10 |
+| **N0E-1** | N0 states the no-needs-family compiler control (floor + enable(each FEATURE) = `-march=<target>`, the floor `-march=armv8-a+nosimd`), admission's FLOOR cell, and "host family has no level: SKIPPED, counted" for admission and needs-suffice. N0's Mac gate is then reachable at N0 (§8.4; drilled with gcc-16, §13 item 11); it does not move to N2 | §8.4, §11 |
+| **P1** | The request (the one line plus its comment, text in §3.8) goes to main now (notice 8b4cb6c82); the check half rides N2 | §3.8, §11, §12 Q-8 |
+| **Q-7** | ANSWERED (R-2: owner "SLOT-4: agree with lean", D147 add. 8.1): Mac pcrec-bench readings are verdict-grade for NEON V's own cells only; the RECORD carries the core class; E-core runs are refused. The "owed under NO" branch is dropped | §6.5, §12 |
+
+**N0 and §8.4 (the enumerating checks)**
+- **N0E-1**: above. **N0E-2**: needs-suffice compiles at the FLOOR plus enable(each NEED) (`-march=armv8-a+nosimd`
+  `+simd`), so the needs column is in the command. DRILLED with gcc-16: needs `neon` GREEN; the plant needs `""` RED
+  (`vminvq_u8` always_inline mismatch); rev 2's `-march=armv8-a`-alone rule under the same plant GREEN (blind)
+  (§13 item 11). **N0E-3**: no level -> generator selector is needed: the cell renders EVERY G2 generator's text at
+  the family's top target (g2_simd_gen for vrun/mfind, g2_vspan_gen for V), the extraction keyed on the generators'
+  own `G2V KIT TEXT BEGIN/END` markers (g2_vspan_gen gains them at N0), never on a region's first line and never
+  `head -n -1`; a level NO generator renders a helper for stays a MISMATCH. **N0E-4**: `NEEDS_FLOOR` and
+  `FLOOR_VOCAB` per host family (x86 2 / 20; aarch64 1 / 1). **N0E-5**: the no-floor and no-level branches print
+  and count SKIPPED. **N0E-10**: every level's stamp distinct and a token, beside the one-include-bit rule.
+- **N0E-6 = P1-3**: one diff primitive for both boxes (GNU diff where `diff --version` says GNU, else
+  `git diff --no-index --minimal -U0`), an rc other than 0/1 is a FAIL; N0's FIRST, separable commit, before any
+  Mac C18 reading or the armv8-a FLOORS row. **N0E-7 = P1-1**: C18's placement leg (:241-260) and its PLANTS keyed
+  on "the target declares a region" (N/A and counted where it does not); an arm64 -O0 control plant (a `vqtbl`
+  swap). **N0E-8**: run_g2_pres.sh's cells keyed by STAMP, CELL_FLOORS per family. **N0E-9**: d27.py's
+  `forms-none-other-family` listed in N2 beside the tuning.md hunk; its re-aim is a D27 author's, filed OWED by N2,
+  never edited by the build lane. **N0E-11**: G2-N's section joins TEST_SECTIONS, cloud_test_shards.tsv and the
+  trailer (N3). **N0E-12**: simd_floor_check.py's `__w%s` synthesis sites (:272, :291, :295, :552) and NAMED's x86
+  tuples (:146-148, :677) join §8.4's list.
+
+**N1**
+- **N1-1**: C4 allowlist rows of the re-aimed files in N1's commit (S3535 class 6: 2 -> 1; S3534 per its re-written
+  AFTER), C4_ALLOW_FLOOR reviewed; N1's gates name `run_arch_blind.sh`. **N1-4**: S3536 anchors `vs_sel_call`, does
+  not move, and after N2 plants the SHARED selector line; no mech row anchors x86's block test (G2-V is its control).
+  **N1-5**: `WF_VBLK_MIN` has three reader sites; window_span.c's comment drops "and the widest". **N1-6**: a
+  `skip_arm ... other-family` class keyed on a row field `SAB_FAMILY`, counted; the hoisted-loads row planted as an
+  ANSWER bug (`m + 16` -> `m + 8`). **N1-7**: one signature `vs_span_fn(o, rc, st, row, b)`; `vs_span_fn` builds
+  the bitmap; `kit_level_c`'s resolution and its failure = `kit_fail`, never NULL text. **N1-8**: one bound
+  `const mf_level *L = kit_level(row->level)`; the accessor grep's ceiling holds at 10. **N1-9**: run_g2_pres.sh's
+  arm64 pass-list entry is spelled additively (a separate line), so S3104 does not move. **N1-10**: §4.4 and
+  window_split.md §9 count N1's window_span.c comment edit.
+
+**N2, P1 and the contract**
+- **N2-1**: one D80 hunk for memfn.h (:1013, :2246-2247, :2251, :2260-2262), vany.c:89-91 and targets_check.c:235-237:
+  "admits a level THIS KERNEL SERVES". **N2-2 = P1-7**: §7 lists match_api.md §6.3.10¶4, ¶8, ¶15 (replaced, not
+  appended), limits.md §8.3¶2, ¶3 and registry.md's `span-vector` row, each with text. **N2-3**: finder_check.py's
+  FORM_IDS row, FORM_INSTANCE_FLOOR's comment and `CARD_FORMDEP_COUNT` 21 -> 22 in N2. **N2-4**: served = vany's
+  declared `vany_levels`; the kept refusal tests EVERY spelling of a served level, so it can fire. **N2-5**:
+  options.def:126-137 and levels.def:45-49 comments in N2. **N2-6**: a `deny` column on the V level table row (x86
+  NULL, arm64 `<deny>`); `vs_level_of` skips a row whose deny is set (`kit_opt_denied`). **N2-7 = N34-7**: the
+  identity tool and G2-V gain a per-family BLOCK SHAPE spelled from the design (an armv8-a layer, `<arm_neon.h>`,
+  §3.3's lines, the three-argument `_b`), B = the level's vw rule read from the dumper, floor keys per family.
+- **P1-2**: the dumper gains a `needs` column (appended last), `read_table` one key. **P1-4**: target_text.py is
+  dropped from the check half (nothing moves at a region-less target). **P1-5**: P1's witness is N2's: a
+  run_targets.sh §4b armv8-a cell, C9's arm64 cells, and an N3 mech row restoring the early return, REACH at
+  armv8-a. **P1-6**: §3.8 states the `<string.h>` argument and the compound-part case. **P1-8**: P1 = the line +
+  the comment text given in §3.8; gate = identity + the recorded reach witness.
+
+**N3/N4 measurement text**
+- **N34-4**: §6.5 restated (UNIT absorbs one E-core launch; more read NOISE; the spin-rate refusal is the run-level
+  control). **N34-5**: the trigger reads readable cells only; a real-site NOISE/HARNESS cell is UNREAD and blocks
+  acceptance; the reference does not switch (N34-6 replaces "the faster of the two"). **N34-6**: the trigger ratio is
+  max(V-N/H64, V-N/V-body). DRILLED: drill H (V-N 1.04 x H64, V-body 0.96) FIRES at 12 real-site cells. **N34-8**:
+  G2-N's extract names `span-vector@<s>` in MEMFN_FORMS as the reach observable, floored. **N34-9**: §7 states the
+  compile-surface IFF with Apple clang's behaviour. **N34-10**: the spin rate is the control, QoS informational; §9
+  lists the P-core reference, measured once per box into c6n_rule.md before any timing. **N34-11**: D147 add. 6
+  cited with both sentences. **N34-12**: Q-7 is answered YES (R-2); its YES branch is §11's timing row.
+- **C-3**: §12's rulings-file cite corrected; `neon_v/CLAUDE.md` says `dig_on.c`'s feature set is `std1`.
 
 ## §R2 — what rev 2 changes, by review id (r209)
 
@@ -123,9 +205,9 @@ Doc
 |---|---|---|---|
 | G-1 | **Answer identity.** Every artifact answers exactly as today, at every layer and target; at `armv8-a` the NEON block returns 1 iff every byte of [p, p+K) is in the stretch's set. | every caller | G2-V run at the arm64 target (§8.1) AND the D27 blinded G2-N (§8.2): 0 differences against python `re` on guard-page subjects; the probe's exhaustive lane check (§13 item 4) is the design-time witness |
 | G-2 | **Nothing else moves.** x86 artifacts (both layers, every x86 target), the portable target, and every `-fno-memfn-simd` artifact are identical to the merge base modulo the abi mask [r209 SOUND-3]; at `armv8-a` the NEON deny restores the base's bytes modulo the same mask; `mf_kernel_find_any` at armv8-a renders the body and selector as today [r209 SLOT-1]. | default-build users, x86 users, pcrec-bench's per-program hashes | the identity gate (`span_vector_identity.py` shape, its declared mask M1-M9) over the corpus + SPAN-SEED at widths 32 and 4095: 0 movers at x86-64, x86-64-v3, generic and SIMD-off; at armv8-a 0 movers under the deny, movers only at V sites without it; `targets_check.c`'s `admission("armv8-a", 0, 0, "body")` green |
-| G-3 | **No repeated LOSS on the Mac where it ships, and a WIN somewhere.** NEON V beats the CURRENT best scalar layer on the target hardware. | `-fmemfn-simd` users on arm64 | card C6-N (§6, kit, unofficial) then the pcrec-bench verdict on the Mac via main (official, D144 add. 4): 0 repeated LOSS against the reference arm (§6.2), >= 1 WIN (D155 item 2), every real-site ratio printed (§6.3); ACCEPTED only if the owner admits Mac readings as verdict-grade for these cells (D147 add. 8, §12 Q-7) [r209 SLOT-4]; until then CANDIDATE behind the OFF switch |
-| G-4 | **One mechanism per question.** Which level a V stretch renders at is ONE declared table (§4.2) in window_vform.c with its searcher; a level's shared C spellings come from ARV-11's one table; one selector writer. | maintainers (D204, R-1's reading) | [r209 SLOT-3] (a) every `LV_` line in window_vform.c lies inside the V level table's initializer: `awk '/^static const .*v_levels\[\]/,/^};/' memfn/src/window_vform.c \| grep -c LV_` equals `grep -c LV_ memfn/src/window_vform.c` (1 after N1, 2 after N2); (b) the shared vocabulary is not spelled in the file: `grep -c -E '__m(128\|256)i\|_(loadu\|set1)_\|_(and\|or)_si(128\|256)\|uint8x16_t\b\|vld1q_u8\|vdupq_n_u8\|vandq_u8' memfn/src/window_vform.c` = 0 after N2 (each such spelling is `kit_level_c(..)` text); (c) one selector writer: `grep -c 'return %s__%s(' memfn/src/vany.c` = 0 and `grep -c 'kit_selector(' memfn/src/vany.c` >= 1 |
-| G-5 | **The floor rule stays exact at arm64.** SIMD-on at `armv8-a` = SIMD-off plus guarded blocks only (D155 item 6). | the C18 contract | `make test-memfn-simdfloor` with an `armv8-a` NAMED witness, green on the Mac AND on the dev box (armv8-a cells counted SKIPPED there, §8.4) |
+| G-3 | **No repeated LOSS on the Mac where it ships, and a WIN somewhere.** NEON V beats the CURRENT best scalar layer on the target hardware. | `-fmemfn-simd` users on arm64 | card C6-N (§6, kit, unofficial) then the pcrec-bench verdict on the Mac via main (official, D144 add. 4): §6.3's ACCEPTANCE after the arms [r212 N34-2]: 0 standing LOSS against the reference arm (§6.2), no real-site TIE above TRIGGER, no real-site cell unread, >= 1 standing WIN AT A REAL SITE (D155 item 2; synthetic WINs alone never accept), every real-site ratio printed; Mac readings are verdict-grade for these cells (D147 add. 8.1, R-2; §12 Q-7 ANSWERED) [r209 SLOT-4]; until the bench verdict, CANDIDATE behind the OFF switch |
+| G-4 | **One mechanism per question.** Which level a V stretch renders at is ONE declared table (§4.2) in window_vform.c with its searcher; a level's shared C spellings come from ARV-11's one table; one selector writer. | maintainers (D204, R-1's reading) | [r209 SLOT-3] (a) every `LV_` line in window_vform.c lies inside the V level table's initializer: `awk '/^static const .*v_levels\[\]/,/^};/' memfn/src/window_vform.c \| grep -c LV_` equals `grep -c LV_ memfn/src/window_vform.c` (1 after N1, 2 after N2); (b) [r212 N1-3] NO intrinsic is spelled in the file's code, fragments included: `grep -v -E '^\s*(\*\|/\*\|//)' memfn/src/window_vform.c \| grep -c -E '_mm\|__m(128\|256)i\|si(128\|256)\|_epi(8\|16)\|_(loadu\|setzero\|xor\|and\|or)_\|uint8x16\|v[a-z0-9]+q_u8\|vminvq'` = 0 after N1 and after N2 (every spelling is a `kit_level_c(..)` cell; a surviving `b == 32 ? "_mm256" : "_mm"` ternary, a `%s_xor_%s` composition or a literal `vqtbl2q_u8` reads >= 1). It reads 10 at the base (window_vform.c:100-101, :120-131), so it can fail; (c) one selector writer: `grep -c 'return %s__%s(' memfn/src/vany.c` = 0 and `grep -c 'kit_selector(' memfn/src/vany.c` >= 1 |
+| G-5 | **The floor rule stays exact at arm64.** SIMD-on at `armv8-a` = SIMD-off plus guarded blocks only (D155 item 6). | the C18 contract | `make test-memfn-simdfloor` with an `armv8-a` NAMED witness, green on the Mac AND on the dev box (armv8-a cells counted SKIPPED there, §8.4), read only after N0's diff primitive lands (before it every Mac C18 diff leg passes vacuously, r212 N0E-6) |
 
 Non-goals: SVE/SVE2 (no Apple core has SVE, isa_evaluation.md; no arm64 bench box has it); run-time dispatch
 ([MEMFN-RTDISPATCH]); 32- and 64-byte unrolled blocks (measured directionally in §13, filed with a trigger, §3.4);
@@ -156,27 +238,34 @@ at targets admitting the new level, and (P1 + N2) the `<arm_neon.h>` line ahead 
 | site | what NEON V does there | unit |
 |---|---|---|
 | `src/gen/memfn_targets.c` `pcrec_memfn_target_headers` (:225-232) | the class fix: write the kit's header facts whenever the art has any, region or not (§3.8); its comment's premise "no region => no level renders" restated | **P1** (pcrec-side, request to main) |
-| `tests/memfn/simd_floor_check.py` :452-454 (empty region => bad), `tests/memfn/target_text.py` `header_run`/`moved_headers_aside`/`moved_out` (:69-106) | the empty-region rule reads the target's needs (empty region legal iff needs empty, guard never empty); the header run anchors on the region open where there is one, else on the target-headers position (after the prologue's last `#include`) | P1 (the check half of the class fix) |
-| `memfn/src/levels.def` (2 rows; ORDER comment) | +1 row, the arm64 level: family `arm64`, needs `neon`, its include bit, vw 16 (DERIVED: the register), test_march `armv8-a`, forbid 0, stamp `<s>`; ORDER becomes "ascending width WITHIN a family" | N2 |
-| `memfn/include/memfn.h` `MF_INC_LEVEL_*` (bits 1, 2); `mf_levels()` comment (:2050, "ascending width"); `mf_kernel_find_any`'s contract sentence | +1 bit `MF_INC_LEVEL_<S>` (1u << 3); "ascending width within a family"; "a target admitting no level THIS KERNEL HAS A FORM FOR renders the body and selector alone" | N2 |
+| `tests/memfn/simd_floor_check.py` :241-260 (PLACEMENT, BODY_OPEN) and :452-454 (empty region => bad) [r212 P1-1]; `tests/memfn/simd_levels.c` (the dumper) + `target_text.read_table` [r212 P1-2] | placement and BODY_OPEN keyed on "the target declares a region" (open/close skipped where it does not; the guard always required); the empty-region rule reads the target's needs, a column the dumper gains (APPENDED last, so `libc_census.py`'s reads do not shift) and `read_table` keeps. target_text.py's header helpers need NO change: at a region-less target nothing is moved, and the level header is admitted by name [r212 P1-4] | **N2** (the check half; r212 RULING P1) |
+| `tests/memfn/run_targets.sh` §4b (:307-324, x86 cells only) | +1 armv8-a consumer-TU cell (the artifact, then a TU using `vld1q_u8` after it): P1's witness [r212 P1-5] | N2 |
+| `memfn/src/levels.def` (2 rows; ORDER comment) | +1 row, the arm64 level: family `arm64`, needs `neon`, its include bit, vw 16 (DERIVED: the register), test_march `armv8-a`, forbid 0, stamp `<s>`; ORDER becomes "ascending width WITHIN a family", and its second and third sentences (:45-49, "calls the top admitted one ... a w32 helper's fall-through") read "the top admitted level THE FORM SERVES" [r212 N2-5] | N2 |
+| `memfn/include/memfn.h` `MF_INC_LEVEL_*` (bits 1, 2); `mf_levels()` comment (:2050, "ascending width"); `mf_kernel_find_any`'s contract sentence | +1 bit `MF_INC_LEVEL_<S>` (1u << 3); "ascending width within a family"; [r212 N2-1] every `mf_kernel_find_any` sentence that keys on "admits a level" reads "admits a level THIS KERNEL SERVES": :1013 (mf_sink doc), :2246-2247 (bracket REQUIRED), :2251 (one helper per level), :2260-2262 (the refusal list), and the contract sentence "a target admitting no level this kernel serves (the portable one, and armv8-a) renders the body and selector alone" | N2 |
 | `memfn/src/fields.def` (`NO_<level>` classes, POSITIONAL after SIZE) | the row brings its class `NO_<token>`; appended last among the levels, it renumbers every later class (gate.c's `_Static_assert` holds the order; r209 premise: no test reads a class index) | N2 |
 | `memfn/src/includes_c.def` | +1 row: `"#include <arm_neon.h>\n"` | N2 |
 | `memfn/src/levels_c.def` (ARV-11, new; window_split.md §9) | the ops list and the (level, op, text) rows for x86 (N1), the arm64 rows (N2); compiled into levels.c; joins Makefile KITHDRS and check_targets.sh's file list | N1, N2 |
-| `memfn/src/vany.c` :208 (`levels = kit_target_levels(t)`), :221-223 (the refusal) | `levels` masked by the levels with an `ops_of` row (SKIP, §4.7); the refusal stays for an unknown target only; ARV-6: `vany_selector` writes through `kit_selector` (S2996 re-aimed) | N1 (ARV-6), N2 (the mask) |
-| `tests/memfn/targets_check.c` :317 `admission("armv8-a", 0, 0, "body")` | unchanged literal, now a witness of the SKIP (G-2) | N2 (gate) |
-| `memfn/src/window_vform.c` `vs_w32_block`, `wf_span_v_define` | the V LEVEL TABLE (§4.2) replaces the 6 `LV_X86_W32` lines; the span function, its refusal and flush-last move to the shared `vs_span_fn`, the set walk to the shared `vs_set_bitmap`; x86's block test becomes `vs_nib_b` reading `kit_level_c`; `vs_tbl_b` is added | N1 (table, shared writers, x86 row), N2 (NEON row) |
+| `memfn/src/vany.c` :208 (`levels = kit_target_levels(t)`), :221-223 (the refusal) | `levels` masked by vany's OWN declared form fact `vany_levels` (SKIP, §4.7) [r212 N1-2]; the refusal at :221-223 tests EVERY spelling of a served level, so it can fire [r212 N2-4]; the comment :89-91 states the SKIP [r212 N2-1]; ARV-6: `vany_selector` writes through `kit_selector` (S2996 re-aimed to vany's call-line writer handed to `kit_selector`); vany's `ops_of` spellings do NOT move to levels_c.def [r212 N1-2] | N1 (ARV-6), N2 (the mask) |
+| `tests/memfn/targets_check.c` :317 `admission("armv8-a", 0, 0, "body")`; its comment :235-237 | unchanged literal, now a witness of the SKIP (G-2); the comment reads "the helpers of the levels the design's table admits there AND the kernel serves (generic and armv8-a none)" [r212 N2-1] | N2 (gate) |
+| `memfn/src/window_vform.c` `vs_w32_block`, `wf_span_v_define` | the V LEVEL TABLE (§4.2: level, block writer, deny [r212 N2-6]) replaces the 6 `LV_X86_W32` lines; the span function, its refusal and flush-last move to the shared `vs_span_fn(o, rc, st, row, b)` [r212 N1-7], the set walk to the shared `vs_set_bitmap`; x86's block test becomes `vs_nib_b`, every intrinsic a `kit_level_c` cell [r212 N1-3]; `vs_tbl_b` is added | N1 (table, shared writers, x86 row), N2 (NEON row) |
 | `memfn/src/window.h` `WF_VBLK_MAX` (:298) | DELETED (B = the level's vw where K >= vw, else `WF_VBLK_MIN`); `WF_VBLK_MIN`, `WF_VWIN_*`, `WF_VSCAN_*` unchanged [r209 PREM-13] | N1 |
-| `memfn/src/window_span.c` (:47-51, the comment over the two `_Static_assert`s) | comment names `vs_span_fn` instead of `vs_w32_block` and drops "its B choice"; Table wfS untouched (§4.4) | N1 (comment only) |
-| `memfn/src/options.def` | +1 deny row `<deny>` (§5); the `span-vector` row's doc string becomes level-neutral [r209 PREM-12] | N2 |
+| `memfn/src/window_span.c` (:47-51, the comment over the two `_Static_assert`s) | comment reads "the smallest B a stretch may use: vs_span_fn's refusal and wf_span_v_define's B rule read it" (drops "and the widest", `WF_VBLK_MAX` being deleted; keeps the B choice, which still reads `WF_VBLK_MIN`) [r212 N1-5]; Table wfS untouched (§4.4) | N1 (comment only) |
+| `memfn/src/options.def` | +1 deny row `<deny>` (§5), read by the V level table's deny column [r212 N2-6]; the `span-vector` row's doc string becomes level-neutral [r209 PREM-12], and the comment over it (:126-137, "a target admitting w32 ... calls the block helper") reads "a target admitting a level the V form serves" [r212 N2-5] | N2 |
 | `memfn/src/formhash.c` | +1 form id `span-vector-<s>` (one instance, k 31 at armv8-a), its own dep; `span-vector`'s three x86 instances untouched [r209 PREM-10] | N2 [r209 SLOT-5] |
-| `memfn/data/cards/kit-grid.tsv`, `memfn/tests/span_forms/c6n_rule.md` | the C6-N row, visibly UNMEASURED, a new `kit-grid@N` rev; the rule file, committed before any timing | N2 [r209 SLOT-5] |
-| `memfn/tests/check_targets.sh` | the aarch64 vocabulary; the per-family "enable a need" spelling; admission's refusing cell (`+nosimd`, §8.4); `top` per host family; needs-suffice for a V-only level | N0 (vocabulary, rules), N2 (the arm64 cells read the row) |
-| `memfn/tests/run_g2_pres.sh` :80, :802-814 | level coverage per host family; other-family levels SKIPPED and counted | N2 |
-| `tests/memfn/simd_floor_check.py` (:164-176 regexes, :445 population, :573 width->stamp, :116 FLOORS, :177 C9_MARCH, :173 PSHUFB, :657 -O0 compile), `simd_bounds.tsv`, `simd_guarded_check.py` NAMED | stamps from `mf_levels()`; per-host-family cells (other family SKIPPED, counted); arm64 C9 cells; the -O0 rule's level instruction per family (`pshufb` / `tbl`); a measured armv8-a FLOORS row; +1 bound row; +1 NAMED witness | N2 |
-| `tests/memfn/span_vector_identity.py` (:94, :210), `memfn/tests/g2_vspan.py` (:220-225, :301, :670), `tests/memfn/span_pins.py` (:103), `memfn/tests/span_forms/cards.py` (:794) | the `__w32` literals read the level table's stamp for the target | N2 |
+| `memfn/data/cards/kit-grid.tsv`, `memfn/tests/span_forms/c6n_rule.md` | the C6-N row, visibly UNMEASURED, a new `kit-grid@N` rev; the rule file, committed before any timing, with §6.3's rev 2.1 clauses | N2 [r209 SLOT-5] |
+| `tests/memfn/finder_check.py` :353-356 `FORM_IDS`, :196 `FORM_INSTANCE_FLOOR`, :200/:512 `CARD_FORMDEP_COUNT` | +1 FORM_IDS row `"span-vector-<s>": ({"-": "span-vector@<s>"}, {"-": None}, "-")`; the floor's comment's census rule applied (floor stays 18, a floor); `CARD_FORMDEP_COUNT` 21 -> 22 (C6-N's `kit:form.span-vector-<s>` dep; compared EXACTLY) [r212 N2-3] | N2 |
+| `memfn/tests/check_targets.sh` | §8.4's N0 rules [r212 N0E-1..5, N0E-10]: the aarch64 vocabulary and floor (`-march=armv8-a+nosimd`, enable `+<ext>`); the no-needs compiler control; admission's FLOOR cell; "host family has no level: SKIPPED, counted"; needs-suffice at floor + enable(each need) over every G2 generator's marked text; `top` per host family; floors per family; stamp uniqueness | N0 (vocabulary, rules), N2 (the arm64 cells read the row) |
+| `memfn/tests/g2/g2_vspan_gen.c` | writes `G2V KIT TEXT BEGIN/END` markers around the kit's text, as g2_simd_gen.c does (:617/:619) [r212 N0E-3] | N0 |
+| `tests/memfn/simd_floor_check.py` `diff_lines` (:218-229), `tests/memfn/target_text.py` `moved_out` (:112-126) | ONE diff primitive for both boxes: GNU diff where `diff --version` says GNU, else `git diff --no-index --minimal -U0`, parsed to the same lines; an rc other than 0/1 is a FAIL, never an empty diff [r212 N0E-6 = P1-3] | **N0, its first commit** |
+| `memfn/tests/run_g2_pres.sh` :80, :802-814 | level coverage per host family; other-family levels SKIPPED and counted; `cell_checks` (:542-568) keyed by STAMP (the driver prints per stamp, never ` vw$vw=`), `CELL_FLOORS` (:161) per family [r212 N0E-8]; the arm64 pass-list entry added on its own line, so :80 (S3104's anchor) does not move [r212 N1-9] | N2 |
+| `tests/memfn/simd_floor_check.py` (:164-176 regexes, :272/:291/:295/:552 `__w%s` synthesis [r212 N0E-12], :146-148/:677 NAMED's x86 tuples, :445 population, :573 width->stamp, :116 FLOORS, :177 C9_MARCH, :173 PSHUFB, :385-397 PLANTS, :411-415 V_O0_CONTROL, :657 -O0 compile), `simd_bounds.tsv`, `simd_guarded_check.py` NAMED | stamps from `mf_levels()`, every helper name READ, never built from a width; per-host-family cells (other family SKIPPED, counted); arm64 C9 cells; the -O0 rule's level instruction per family (`pshufb` / `tbl`) with an arm64 control plant (a `vqtbl` swap) [r212 N0E-7]; PLANTS that edit the region N/A-and-counted at a region-less target [r212 N0E-7]; a measured armv8-a FLOORS row (after N0's diff primitive); +1 bound row; +1 NAMED witness | N2 |
+| `tests/memfn/span_vector_identity.py` (:94, :210), `memfn/tests/g2_vspan.py` (:220-225, :301, :670), `tests/memfn/span_pins.py` (:103), `memfn/tests/span_forms/cards.py` (:794) | NOT a stamp re-key [r212 N2-7 = N34-7]: each tool gains the level's BLOCK SHAPE spelled from the design: span_vector_identity.py an armv8-a layer (`LAYERS`/`LEVEL_LAYERS`), `LEVEL_INCLUDE` `<arm_neon.h>`, a NEON `LEVEL_BODY` transcribed from §3.3, a `_b` head with the two table arguments; g2_vspan.py's K/B/tail regexes (:220-225) admit the call's trailing arguments; B = the level's vw rule (`vw if K >= vw else 16`, vw from the dumper) at g2_vspan.py :290/:651 and cards.py :815/:845; floor keys per family (UNIT_FLOORS/WHOLE_FLOORS: b16 only at arm64); the stamp read from the dumper | N2 |
+| `tests/memfn/d27_region/lib/d27.py` :418-420 (`forms-none-other-family`), :410-413 | contradicts tuning.md §2.43¶3a after N2 while staying green (no V site in its 14 patterns); listed beside the spec hunk; its re-aim is a D27 author's, re-derived from the amended paragraph, filed OWED by N2, never edited by the build lane [r212 N0E-9] | N2 (listed), D27 author (re-aim) |
 | `memfn/tests/g2_vspan.py` TARGET, `g2/g2_vspan_drv.c`, `g2/g2_vwhole_drv.c` | TARGET per host family; the drivers' host test a family fact (aarch64: none; never `__builtin_cpu_supports`) | N3 |
 | `tests/axes/memfn_arm.py` | the deny's `MEMFN_CLASS` rows: ASSERT_ZERO at both layers on every host [r209 PREM-4] | N2 |
-| `tests/mech/sabotages/` + `tests/memfn/c4_allowlist.tsv` | the re-aims of §8.3; the NEON `_b` rows and their C4 allowlist rows (+ C4_ALLOW_FLOOR review) | N1 (re-aims), N3 (new rows) |
+| `tests/mech/sabotages/` + `tests/memfn/c4_allowlist.tsv` | the re-aims of §8.3 AND their C4 allowlist rows (S3535 class 6: 2 -> 1; S3534 per its re-written AFTER; + C4_ALLOW_FLOOR review) [r212 N1-1]; the NEON `_b` rows, P1's early-return row, and their C4 allowlist rows | N1 (re-aims + C4), N3 (new rows) |
+| `tests/mech/run_sabotage_matrix.sh` `skip_arm` (:1415-1435) | +1 skip class `other-family`, keyed on a row field `SAB_FAMILY=<family>`: a row whose family is not the host's is SKIPPED and counted in the trailer, never MISSED [r212 N1-6] | N3 |
+| `Makefile` TEST_SECTIONS (:457), `tests/ci/cloud_test_shards.tsv`, `tests/lib/test_trailer.sh` | G2-N's own section `test-memfn-g2n` joins all three (check_shards.sh holds exactly one shard row per section) [r212 N0E-11] | N3 |
 | `memfn/tests/span_forms/cards.py` | the Darwin box path (no `taskset`, no `/proc/stat`) and the arm64 layer rows | N4 |
 
 ## 3. The NEON form
@@ -263,6 +352,12 @@ and `__<s>`'s two table loads are the NEON writer's.
   gcc-16 `-march=armv8-a+nosimd` it is refused (`inlining failed ... 'vminvq_u8': target specific option
   mismatch`), which is §7's documented contract.
 - **Tables as function-local `static const` arrays loaded by `vld1q_u8`**, never vector literals: see §3.6.
+- **Where the spellings come from** [r212 N1-3]: every intrinsic and vector type above is a cell of the arm64
+  level's row in levels_c.def (`LC_TYPE` `uint8x16_t`, `LC_TYPE2` `uint8x16x2_t`, `LC_LOAD` `vld1q_u8`, `LC_SET1`
+  `vdupq_n_u8`, `LC_AND` `vandq_u8`, `LC_SHR` `vshrq_n_u8`, `LC_TBL2` `vqtbl2q_u8`, `LC_TBL1` `vqtbl1q_u8`,
+  `LC_TST` `vtstq_u8`, `LC_MINV` `vminvq_u8`), read by `vs_tbl_b` through `kit_level_c`; the algorithm (the
+  shift count 3, the mask 7, the `bb` constants, `== 255`, the loop) is the writer's. The emitted text is the
+  same either way.
 
 ### 3.4 Block width B (D149) [r209 MEAS-6, PREM-13]
 
@@ -270,7 +365,7 @@ and `__<s>`'s two table loads are the NEON writer's.
 |---|---|---|
 | vw (the level's register width) | 16 | DERIVED: the AArch64 Q register |
 | B | 16 at every K | CHOSEN: B = vw (the largest block one register holds); 2- and 4-register blocks measured faster in the pass regime at K >= 64 and declined for the real sites (K 31, where B 32 is unreachable); same rule as x86's (B = the level's vw where K >= vw, else `WF_VBLK_MIN`), so the x86 row keeps B in {32, 16} with no byte moved, and `WF_VBLK_MAX` (a second spelling of x86's vw 32) is deleted in N1 |
-| K >= 16 | safety floor | DERIVED (block_span.md §4.2): below 16 no block fits; `WF_VBLK_MIN`, read by `vs_span_fn`'s `kit_fail` and window_span.c's two `_Static_assert`s |
+| K >= 16 | safety floor | DERIVED (block_span.md §4.2): below 16 no block fits; `WF_VBLK_MIN`, read at THREE sites: `vs_span_fn`'s refusal (test and message), `wf_span_v_define`'s B rule, window_span.c's two `_Static_assert`s [r212 N1-5] |
 | the loop (not unrolled) | 1 block per trip | MEASURED as a form on M1 Max (§13 item 2), directional, CANDIDATE until C6-N |
 
 The 2- and 4-register blocks (AND of the lane masks, one reduction per 32 or 64 bytes) were measured as
@@ -326,16 +421,44 @@ So one site changes. The mark the text replaces (`pcrec_emit_target_headers_mark
 but a part, at file scope after the prologue's `#include` lines, so the line lands where match_api.md
 §6.3.10¶15 says headers go, with or without a region.
 
-**Check sites** (same class, tests side): `simd_floor_check.py` :452-454 refuses an empty region for any target
-with a level (fix: an empty region is legal exactly where the target's needs are empty; the guard is never
-empty); `target_text.py`'s header helpers anchor the header run on the region open (fix: on the open where there
-is one, else on the target-headers position, the line after the prologue's last `#include`). 6 `t['open']`
-readers in 2 files (r209 premise), each re-read under that rule.
+**The request, as main lands it** [r212 RULING P1; r212 P1-8]: ONE commit, memfn_targets.c:214-231: delete
+`if (!cx->job->region_placed) return "";` and replace the comment's last sentence ("\"\" without a region (no level
+renders, and nothing is held).") with: "Where the target has no region (armv8-a, the portable target, SIMD-off)
+nothing is held and the prologue's lines are already ahead of the mark, so the text is the kit's header facts not
+already `ahead`: \"\" when the art has none." The mark's comment (:183-187, "ahead of the region open") gains "(or
+where a region would open)". Nothing else: the CHECK HALF rides N2 (§8.4), where the arm64 cells it runs on exist.
+Gate at landing: the identity sweep (inert, below) plus the reach witness recorded in the request (a row-reach
+prototype at armv8-a writes `#include <arm_neon.h>` exactly once, after the guard, before the first function;
+without P1 it writes none; r212 p1 lens, 12 artifact shapes x 3 binaries). The notice is posted (8b4cb6c82).
 
-**Identity proof:** inert at the base by construction (every art with a nonzero `MF_INC_LEVEL_*` bit is at a
-target with a region); the identity gate over the corpus at x86-64, x86-64-v3, generic, armv8-a and SIMD-off,
-both engines, reads 0 movers with P1 alone. Not an abi event (no byte moves). Because it edits src/gen beyond an
-abi package, it is a REQUEST to main (§12 Q-8), landing before N2.
+**Check sites** [r212 P1-1, P1-2, P1-4; in N2]: `simd_floor_check.py` :452-454 refuses an empty region for any
+target with a level, AND its PLACEMENT leg (:241-251, `ton.count(t['open'])` with an empty open counts len+1) and
+BODY_OPEN (:254-260) assume one. Fix: placement and BODY_OPEN keyed on "the target declares a region" (open/close
+skipped where it does not; the guard always required, exactly once, before every function); the empty-region
+rule reads the target's NEEDS (an empty region is legal exactly where needs are empty), a fact the checks cannot
+see today, so the dumper `tests/memfn/simd_levels.c` gains a `needs` column APPENDED last and `target_text.read_table`
+one key (the independent control: the needs column, never the kit's own "open is empty"). `target_text.py`'s
+header helpers need NO change: at a region-less target `pcrec_emit_include_line` holds nothing, so nothing moves,
+and the level header is admitted by name (`headers = {l['header'] ...}`) and counted in (c) (r212 p1 lens: with a
+substitute diff, 0 issues on the header at armv8-a, 0 on the x86-64-v3 control).
+
+**Identity proof** [r212 P1-6]: inert at the base by construction, argued per header bit. (i) Level bits: every art
+with a nonzero `MF_INC_LEVEL_*` bit is at a target with a region (both levels are amd64; x86-64 needs `sse2`).
+(ii) `MF_INC_STRING_H`, the one bit a region-less art CAN carry (ofsskip, pffind, precheck, runcmp, window_find):
+for the SHELL's art, memfn_sites.c:1125 refuses the compile unless the prologue wrote `#include <string.h>`, and
+with no region that line is plain, so it is in `ahead` and `has_line` drops it. For a compound PART the argument
+does NOT hold: `inc |= sh->facts[i].includes` takes the part's `<string.h>` fact while the part's own line sits in
+the part's text after the mark, so a part whose kit text calls `memchr`/`memcmp` at a region-less target would get
+a SECOND `<string.h>` at the shell's mark (harmless to compile, a byte mover). Not reached at the base: 136 part
+LIBC stamps at armv8-a read `none`, 74 admitted compound pairs identical (r212 p1 lens). The gate's population
+therefore names `--features all` (as C18 compiles) and the compound admitted set at the region-less targets; a
+part-libc mover there is reported to main as the class's next site, not absorbed. The identity gate over the
+corpus at x86-64, x86-64-v3, generic, armv8-a and SIMD-off, both engines, reads 0 movers with P1 alone. Not an abi
+event (no byte moves).
+
+**P1's witness is N2's** [r212 P1-5]: an identity gate cannot fail on a no-op P1. The witnesses that can: a
+run_targets.sh §4b armv8-a consumer-TU cell (the artifact, then a TU using `vld1q_u8`; §2), C9's arm64 compile
+cells (§8.4), and an N3 mech row restoring the early return with REACH at armv8-a (§8.3).
 
 ## 4. Where it lives
 
@@ -350,7 +473,8 @@ Grounds:
 1. **The design of record says so.** The architecture note fires ARV-6 + ARV-11 on "R-48's architecture note
    (the next per-level form)" (B-s2) and its goal 4 lands a remodel "FIRST, as its own answer-identical unit"
    at its event; window_split.md §9 names the table's home (a `.def` beside targets_c.def, compiled into
-   levels.c, its lookup the only public name; vform and vrun.c call it).
+   levels.c, its lookup the only public name; vform calls it: corrected from "vform and vrun.c call it" on
+   this branch [r212 N1-2]).
 2. **The admission fact is R-48's to decide** (B-s2 bounds ARV-11 at spelling and leaves "which levels does the
    V form serve", mech row S3535, to R-48). §4.2 decides it as a declared table.
 3. **R-1's reading of D204** puts each table's layout in its owning file: ARV-11's rows in levels.c (reached by
@@ -358,38 +482,47 @@ Grounds:
 
 **One fact, one writer.** The span function (head, `p = S + C + LO`, the loop, the flush-last block) and the
 K >= 16 refusal do not depend on the block algorithm, only on B; they are ONE fact for both levels. N1 moves them
-into `vs_span_fn(o, rc, st, fn, blk, b, args)` (static, window_vform.c), which writes them once and calls the
-row's block writer for the `_b` helper and any per-call setup lines (`__<s>`'s two table loads at arm64; none at
-x86). The set walk (`kit_pos_in(w->set[st->i], x)`, S3525's anchor) likewise moves into one `vs_set_bitmap(w, st,
-bm[32])`; x86's nibble tables and NEON's bitmap are both computed from that bitmap. At N1 the split is
+into ONE signature [r212 N1-7], `vs_span_fn(o, rc, st, row, b)` (static, window_vform.c): it builds the stretch's
+bitmap (`vs_set_bitmap(w, st, bm)`, the set walk `kit_pos_in(w->set[st->i], x)`, S3525's anchor, moved there),
+names `fn`/`blk` from the row's level stamp, then calls `row->writer(o, row->level, b, blk, bm)`, which writes the
+`_b` helper and returns the writer's two per-level facts: the per-call setup lines (`__<s>`'s two table loads at
+arm64; "" at x86) and the `_b` call's trailing arguments (`", t, b"` at arm64; "" at x86). `vs_span_fn` then
+writes, in today's order: `_b` first, then `__<s>`'s head, the setup lines, the `p =` line, `size_t i = 0;`, the
+loop, the flush-last line and `}` (r212 n1 lens' emitted-line inventory: with "" setup and "" arguments this is
+x86's text byte for byte). x86's nibble tables and NEON's bitmap are both computed from `bm`. At N1 the split is
 answer-identical at x86 (byte identity is its control), so the anchors move once, at N1, and keep count 1 after
 N2 (§8.3).
 
-**What the table route CANNOT do.** ARV-11's table spells a level's SHARED vocabulary (vector type, load,
-broadcast, and/or). It cannot make one block writer emit both levels' blocks, because the two block tests are
+**What the table route CANNOT do.** ARV-11's table spells a level's ops (§4.3). It cannot make one block writer
+emit both levels' blocks, because the two block tests are
 different ALGORITHMS (§3.1), and their nearest "same-named" ops have different semantics: `pshufb` zeroes a lane
 on index bit 7, `tbl` on index >= 16 or 32; `movemask(cmpeq(and, 0)) == 0` tests a FAILURE mask, `vtst` + `uminv`
 a SUCCESS mask. A vocabulary entry `lookup16` spelled `pshufb` on one row and `vqtbl1q_u8` on the other would be
 one name over two meanings. Running x86's nibble algorithm on NEON is measured 14-20 % slower (§3.1). So the V
 level table's row names a BLOCK WRITER (two after N2: `vs_nib_b`, x86's block test lifted out of `vs_w32_block`
-and re-spelled through ARV-11 with zero byte move; `vs_tbl_b`, NEON's), each reading ARV-11 for the vocabulary
-it shares and spelling its algorithm-specific ops itself.
+and re-spelled through ARV-11 with zero byte move; `vs_tbl_b`, NEON's). Each writes its ALGORITHM (which ops, in
+what order, with what constants) and reads EVERY op's spelling from its level's row [r212 N1-3]: no intrinsic is
+spelled in the writer, so the x86 writer no longer composes `_mm`/`_mm256` and `si128`/`si256` by B (rev 2 left
+that composition with no source).
 
 ### 4.2 The V level table (window_vform.c, static) [r209 SLOT-10: k-bounds and B-rule columns dropped]
 
 ```
 V LEVEL TABLE (v_levels[]), first match over the art's admitted levels, widest first:
-  level        block writer
-  LV_X86_W32   vs_nib_b
-  LV_<arm64>   vs_tbl_b
+  level        block writer   deny  [r212 N2-6]
+  LV_X86_W32   vs_nib_b       NULL  (x86 V has no SIMD-layer deny today, §14 F-4: the column is its slot)
+  LV_<arm64>   vs_tbl_b       "<deny>"
 ```
 
-- Its searcher `vs_level_of(art)` (static) returns the first row whose level is in `art->levels`, or none;
-  NONE is the family's absent-row semantics: the stretch keeps its wrapper and the selector calls `__body`
-  (today's arm64 bytes; §4.8). `wf_span_v_define` calls it once and, with a row and the sink's bracket, opens
-  `simd_open(row->level)`, sets `art->includes |= kit_level(row->level)->includes`, calls `vs_span_fn` with
-  `row->writer` and `b = k >= vw ? vw : WF_VBLK_MIN` (`vw = kit_level(row->level)->vw`), closes, and passes
-  `(top, row->level)` to `kit_selector`; the form token is `span-vector@<kit_level(row->level)->stamp>`.
+- Its searcher `vs_level_of(art, opts)` (static) returns the first row whose level is in `art->levels` and whose
+  deny is NULL or not denied (`kit_opt_denied(opts, row->deny)`), or none [r212 N2-6: rev 2's deny had no read
+  site; an options.def row only registers a name]. NONE is the family's absent-row semantics: the stretch keeps
+  its wrapper and the selector calls `__body` (today's arm64 bytes; §4.8), so `--memfn=no-<deny>` at armv8-a
+  restores the base's bytes. `wf_span_v_define` calls it once and, with a row and the sink's bracket, binds ONE
+  `const mf_level *L = kit_level(row->level)` [r212 N1-8], opens `simd_open(row->level)`, sets `art->includes |=
+  L->includes`, calls `vs_span_fn(o, rc, st, row, b)` with `b = k >= L->vw ? L->vw : WF_VBLK_MIN`, closes, and
+  passes `(top, row->level)` to `kit_selector`; the form token is `span-vector@<L->stamp>`. With no row it passes
+  `kit_selector` no level (`top` unset: the level argument is not read, ofsskip.c:628-640).
   This replaces the 6 `LV_X86_W32` lines (window_vform.c:117-173) by reads of the row; mech row S3535 re-aims in
   N1 (B-s2: it binds "the admission change").
 - No row's level is named anywhere else in the file (G-4 (a)).
@@ -400,23 +533,42 @@ V LEVEL TABLE (v_levels[]), first match over the art's admitted levels, widest f
 - The table is the one place "at which level a V stretch's block renders" lives. It is not a second walk over a
   decision table already walked: wfS decides WHETHER a stretch is a V stretch (every layer); this table decides
   AT WHICH LEVEL its block renders (SIMD-on only). Plain first-match array (Q-5's leaning, plan_frame.md R5's
-  shape): the deny is the options row's (§5) and the rows serve no contract field.
+  shape): the rows serve no contract field; the deny is a column the searcher reads (above).
+- R-1 (D204 add. 1): the table's layout is read only in window_vform.c, through `vs_level_of` and the one
+  function that uses its row (`wf_span_v_define`, which hands the row to `vs_span_fn`).
 
 ### 4.3 ARV-11's table: what N1 builds and what it does not [r209 SLOT-9, SLOT-12]
 
-N1 is the arch note's unit as filed (B-s2), with H4's five choices made here:
+**Scope, ruled [r212 N1-2]:** N1 builds ARV-11's table for the V FORM ONLY. It does NOT re-read B5's other three
+spelling tables: vany.c's `ops_of`, vrun.c's `ops_of` and `mfind_simd` keep their own spellings, and their mech
+rows do not move. So N1 is the arch note's unit NARROWED to its one consumer, not "as filed": D204 add. 1 (3)
+("never by a stand-alone refactor") moves each of those tables when its file next changes for a reason, and the
+moment one of them does, it reads `kit_level_c` instead of its own spellings (the trigger, filed with §4.8's).
+window_split.md §9's "vform and vrun.c call it" is corrected to "vform calls it" on this branch. H4's five choices,
+made here:
 - **File and shape:** `memfn/src/levels_c.def`, compiled into levels.c. ONE file declares the ops and holds the
   rows: `MF_LEVEL_OP(LC_TYPE)`, `MF_LEVEL_OP(LC_LOAD)`, ... (the op list, which also generates kit.h's op enum by
   inclusion: no second hand-kept list), then `MF_LEVEL_C(LV_X86_W16, LC_TYPE, "__m128i")` rows, one per
-  (level, op). A missing (level, op) row is NULL. Joins Makefile KITHDRS and check_targets.sh's file list.
+  (level, op), each cell the op's WHOLE spelling. Joins Makefile KITHDRS and check_targets.sh's file list.
 - **Lookup, one signature:** `const char *kit_level_c(unsigned lv, unsigned b, unsigned op)`: the spelling of
-  `op` for a width-`b` block inside level `lv`. levels.c applies the (level, width) rule itself: it resolves the
-  row of `lv`'s FAMILY whose vw = b (x86's 16-byte rung inside `w32` reads `LV_X86_W16`'s spellings, which is the
-  text today: `__m128i`, `_mm_`), so no caller reads a level's family or vw to find a rung. The row struct is
+  `op` for a width-`b` block inside level `lv`. levels.c applies the (level, width) rule itself [r212 N1-7]: the
+  rung is `lv` itself when vw(lv) = b; else the ONE level of `lv`'s family with vw = b whose needs are a subset of
+  `lv`'s (the rung `lv` implies: x86's 16-byte rung inside `w32` reads `LV_X86_W16`'s spellings, which is the text
+  today: `__m128i`, `_mm_shuffle_epi8`); no such level, two of them, or a NULL cell is `kit_fail` (a refusal, never
+  `(null)` text into `%s`). No caller reads a level's family or vw to find a rung. The row struct is
   static in levels.c (R-1 (1)); unlike `mf_target_c_of` (published: pcrec reads target text across the seam),
   level spellings are read only inside the kit, so no row type is exported.
-- **Vocabulary: the ops at least two forms use** (B5: type, broadcast, load, and, or). V's algorithm-specific ops
-  are NOT vocabulary (§4.1).
+- **The op list, ruled [r212 N1-3]: each level's row spells EVERY op its V block writer uses, in full.** No prefix
+  or suffix fragment op, and no `b == 32 ?` composition survives in any writer. The ops, in three groups:
+  (1) the VOCABULARY by the two-form rule applied exactly (the ops at least two of the kit's forms use, counting
+  vany's and vrun's `ops_of`, which spell `eq` and `mmask` too): `LC_TYPE`, `LC_SET1`, `LC_LOAD`, `LC_AND`, `LC_OR`,
+  `LC_CMPEQ`, `LC_MOVEMASK`; (2) x86's width-dependent algorithm ops, at the x86 rows only: `LC_SHUFFLE`
+  (`_mm_shuffle_epi8` / `_mm256_shuffle_epi8`), `LC_SETV` (`_mm_set_epi8` / `_mm256_set_epi8`), `LC_XOR`, `LC_SRLI16`,
+  `LC_SETZERO`; (3) NEON's own, at the arm64 row only: `LC_TYPE2`, `LC_SHR`, `LC_TBL2`, `LC_TBL1`, `LC_TST`,
+  `LC_MINV` (§3.3). Group (1) is what vany and vrun read when their files next move (N1-2); groups (2)-(3) are
+  one-algorithm ops that are cells only so that no writer reads a width or spells an intrinsic (G-4 (b)). x86's
+  12 distinct intrinsics at W (r212 n1 lens) are 12 cells per x86 row; a cell absent where its writer asks is
+  `kit_fail`.
 - **Fact columns** (`npos` in vrun's `ops_of`, `vw`/`shift` in `mfind_lv`): UNCHANGED in vrun.c. They are
   per-(form, level) facts of forms NEON V does not touch; moving them is the (form, level) relation's work
   (§4.8), so it is filed with that relation's trigger, not done here (D77, R-1 (3)). Mech rows S815, S816, S817
@@ -451,7 +603,10 @@ window_split.md §9's [r206 IFACE-4] bullet put a NEON bound change in "window_s
 lines"; that home would break the floor rule, so this lane corrects the bullet on the same branch (the kit's
 doc), pointing at this section. Consequence for window_split.md's Goal 2 ("NEON V touches only window_vform.c +
 one window.h line"): NEON V adds ZERO window.h lines, and N1 REMOVES one enum member (`WF_VBLK_MAX`, §3.4); the
-files NEON V touches outside window_vform.c are the level's own tables (§2), which Goal 2 does not count.
+files NEON V touches outside window_vform.c are the level's own tables (§2), which Goal 2 does not count. [r212
+N1-10] Goal 2's measure counts R-48's diff, which is N2's; N1 (the arch note's ARV-6 + ARV-11 unit, fired by this
+note) also edits window_span.c's comment over its two `_Static_assert`s, a comment-only family edit (§2), said so
+in window_split.md §9 on this branch.
 
 The NEON row starts with NO narrowing: the x86 bounds, "UNMEASURED ON arm64, CANDIDATE until C6-N" (D149,
 §9). The per-call probe gives no reason to narrow inside the window role; the scan role's whole-search loss
@@ -484,30 +639,44 @@ file; applied when code is touched for a reason, never by a stand-alone refactor
   because the census blanks `->member` and keys tables by bare name (r209 PREM-6; its one CROSS today, `ops_of`,
   is a name collision), the accessor grep over every kit file:
   `grep -c 'kit_level([^)]*)->' memfn/src/*.c` — today 10 (ofsskip 3, vany 4, window_vform 3); after N1 at most
-  10 with window_vform's reads in one function; no file that has none today gains one. Keying tables.py by (file,
+  10 [r212 N1-8: §4.2's four reads (`vw` for the B rule is new, `includes`, `stamp` twice) go through ONE bound
+  `const mf_level *L = kit_level(row->level)` in `wf_span_v_define`, so window_vform reads 0 by this grep and
+  holds one `kit_level(` call; written as four direct reads it would read 11]; no file that has none today
+  gains one. Keying tables.py by (file,
   name) is the kit's PLAN item (trigger: the next D204 census use), not this note's.
 
 ### 4.7 vany at the arm64 level: SKIP [r209 SLOT-1 = PREM-1]
 
 vany.c:221-223 refuses the whole kernel when the target admits a level with no `ops_of` row; after N2 armv8-a
 admits the arm64 level and has no NEON vany form (a non-goal), so `mf_kernel_find_any` at armv8-a would flip from
-"body + selector" to -1. Ruled: SKIP. N2 masks the target's levels by the levels vany has a row for, at :208:
-`levels = kit_target_levels(t) & vany_served` (`vany_served` = the OR of `1u << lv` over `ops_of` rows with a
-type, computed once). The loops at :221/:234/:239 then never see an unserved level, so their lines (and S3003/
-S3004's anchors) do not move; the refusal at :221-223 can only fire for a served level missing a spelling, which
-is an internal inconsistency (kept). memfn.h's contract sentence becomes "a target admitting no level this kernel
-has a form for (the portable one, and armv8-a) renders the body and selector alone" (D80: the kit's public
-header IS its contract; N2's spec hunk). Witness: `targets_check.c:317`'s armv8-a literal, unchanged, green.
+"body + selector" to -1. Ruled: SKIP. N2 masks the target's levels by the levels vany SERVES, at :208: `levels = kit_target_levels(t) & vany_levels`.
+[r212 N1-2] `vany_levels` is vany's OWN declared form fact, a `static const unsigned` beside its `ops_of`
+(`(1u << LV_X86_W16) | (1u << LV_X86_W32)`, the two levels vany has a form for), never derived from whether a
+spelling exists: vany's `ops_of` stays in vany.c (N1-2), and once levels_c.def holds an arm64 `LC_TYPE` cell for V,
+any "served = has a spelling" test would turn true for vany at arm64 and break the SKIP. The loops at
+:221/:234/:239 then never see an unserved level, so their lines (and S3003/S3004's anchors) do not move. [r212
+N2-4] The refusal at :221-223 tests EVERY spelling of a served level (type, set1, load, and/or, eq, mmask), not the
+type alone: a level declared served with a missing spelling is an internal inconsistency it refuses (it can
+fire), and no NULL spelling reaches `%s`. [r212 N2-1] Every contract sentence that keys on "admits a level" reads
+"admits a level THIS KERNEL SERVES", one D80 hunk in N2: memfn.h:1013 (mf_sink's doc), :2246-2247 (the bracket
+"REQUIRED where `t` admits a level the kernel serves"), :2251 ("one helper per level `t` admits that the kernel
+serves"), :2260-2262 (the refusal list), and the contract sentence "a target admitting no level this kernel
+serves (the portable one, and armv8-a) renders the body and selector alone"; vany.c:89-91 states the SKIP ("a
+level levels.def gains without a vany form is not served: the kernel renders its body and selector there");
+targets_check.c:235-237's comment names armv8-a among the targets with no vany helper. Witness:
+`targets_check.c:317`'s armv8-a literal, unchanged, green (r212 n2 lens: 74 PASS / 0 FAIL on the prototype).
 
 ### 4.8 The family "which levels does form F serve, by what writer" [r209 SLOT-10]
 
-**Named.** After N2 the question has four spellings: (1) vany: presence of `ops_of[lv]` (vany.c:96-101);
+**Named.** After N2 the question has four spellings: (1) vany: its declared `vany_levels` (§4.7; rev 2 read
+presence of `ops_of[lv]`, vany.c:96-101) [r212 N1-2];
 (2) vrun: one `mf_formdecl` per level plus `rungs` (vrun.c:440-449), gated by `CM_NO_LEVEL`; (3) mfind: the same
 decl shape plus `mfind_simd[MF_NLEVEL]` (vrun.c:548-550, :706-711); (4) the V level table (§4.2). Plus the
 level-ORDER fact (vany_selector's top bit, ofsskip's rungs, check_targets.sh's `top`). At the base the
 absent-row semantics differ (vany refuses, vrun/mfind do not offer the row, V hard-codes); after N2 they are ONE:
 **a level a form has no row for is not served, and the form renders its scalar body there** (vany by §4.7's mask,
-vrun/mfind by row absence, V by `vs_level_of` returning none).
+vrun/mfind by row absence, V by `vs_level_of` returning none). The contract says so at match_api.md §6.3.10¶4
+("the levels the target admits that the form serves", §7) [r212 N2-2].
 
 **General form.** One declared (form, level) -> writer relation, owned beside levels.def (levels_c.def's
 neighbour, so "a new level FAMILY becomes one facts row plus one spelling row", B-s2's unlock), with that one
@@ -518,7 +687,9 @@ level L" from one table.
 
 **Not built now (D77).** NEON V alone does not need it: the SKIP semantics is already one rule after N2, and
 moving vrun/mfind's tables is a refactor for later work (R-1 (3)). **Trigger:** the first form OTHER than V that
-gains a second family's level (a NEON vany, vrun or mfind row), or a fifth member of the family.
+gains a second family's level (a NEON vany, vrun or mfind row), or a fifth member of the family. Separately, and
+smaller [r212 N1-2]: whenever vany.c or vrun.c next changes for a reason, its spellings move to levels_c.def's
+vocabulary cells (D204 add. 1 (3)); that is no relation build.
 
 ## 5. The deny row [r209 SLOT-7, SOUND-3, PREM-4]
 
@@ -528,6 +699,9 @@ MF_OPT("<deny>", MF_OPT_DENY, MF_B_ANY, MF_L_SIMD,
        "table lookups (arm64); denied, the span's function tests it byte by byte as at -fno-memfn-simd")
 ```
 
+- **Read site** [r212 N2-6]: the V level table's `deny` column (§4.2); `vs_level_of` skips the arm64 row when the
+  option is denied, so the stretch falls to NONE. Without that column the row would register a name and deny
+  nothing (V-body == V-N, G1's population empty).
 - **Layer SIMD** (inert at `-fno-memfn-simd`): it removes the level block only; the wrapper stays. Its OFF arm is
   therefore today's arm64 SIMD-on bytes modulo the abi mask (§1's artifact), which is G1's alpha control (D144
   item 4: the change's own deny). `span-vector` (layer scalar) keeps its meaning: it un-wraps the stretch at every
@@ -571,7 +745,7 @@ one on NEON:
 | V-N | on (`-fmemfn-simd=armv8-a`, gcc-16 -O2) | default | the subject |
 | H64 | on | `--memfn=no-span-vector` (inline H64) | **THE reference arm** (the rule's comparison is V-N vs H64) |
 | H64.b | on | `--memfn=no-span-vector`, own salted layout pool | H64's A/A (C6's clause) |
-| V-body | on | `--memfn=<deny>` (wrapper + `__body`: today's arm64 SIMD-on) | G1 alpha: the change's own deny; a CHECKED A/A of H64 (it differs from H64 only by the wrapper; a non-TIE V-body vs H64 is reported and re-timed, and if it reproduces the rule reads V-N against the faster of the two, named in the RECORD) |
+| V-body | on | `--memfn=<deny>` (wrapper + `__body`: today's arm64 SIMD-on) | G1 alpha: the change's own deny; a CHECKED A/A of H64 (it differs from H64 only by the wrapper; a non-TIE V-body vs H64 is reported and re-timed). [r212 N34-5, N34-6] The reference does NOT switch: the VERDICT reads V-N vs H64 always, and the real-site TRIGGER reads max(V-N/H64, V-N/V-body), a pre-declared maximum, so a V-body faster than H64 by less than FLOOR_MIN cannot hide a V-N regression against today's artifact. V-body needs no A/A of its own: it enters only the trigger's max, never a verdict |
 | V-off, H64-off | off (`-fno-memfn-simd`) | default / `no-span-vector` | IDENTITY CHECKS: at armv8-a SIMD-off and V-body / H64 differ only in text that is absent (G-5), so they time the same two texts (r209 measured them identical); reported, not gated |
 | V-N-clang, H64-clang | on, Apple clang -O2 | default / `no-span-vector` | compiler axis, REPORTED, not gated (C6c's precedent; §12 Q-3); V-N-clang's reference is H64-clang |
 
@@ -590,21 +764,50 @@ plain near-miss at the scan site ends in a late failure, where NEON wins): r209 
 harness-bound (+0.035 to +0.53 ns, §13 item 7).
 
 **The rule's power, stated.** `c6n_rule.md` adapts C6's rule (`9a2875a6bf089837`) clause by clause BY NAME:
-UNIT, RE-TIME, N/A count, A/A (H64.b, 0.05 VOID rate; V-body as H64's checked A/A, §6.2), WINDOW, first-match
-VERDICT, RECORD header, the power statement; plus a DARWIN clause (§6.5). Its FLOOR_MIN is C6's 0.15: **the
-verdict cannot see a per-cell regression under 15 %**, so it reads the scan-site 13 % as a TIE and "NO LOSS"
-alone does not mean "no site is slower". Therefore:
-- the RECORD prints every cell's ratio V-N / H64 (median of medians), always, and a failing-depth histogram per
-  cell (the span call's failing byte offset, from the instrumented build that already counts calls), so
-  "near-miss" is read by depth, not by name;
-- **REAL-SITE TRIGGER:** a real-site cell (the three sites above, any regime) whose ratio is > 1.05 and
-  reproduces on RE-TIME fires the contingent arms below BEFORE the bench request, whatever the verdict says.
-  The directional probe predicts it fires at `\d{32}` `random` and plain text (1.13).
+UNIT, RE-TIME (extended below), N/A count, A/A (H64.b, 0.05 VOID rate; V-body as H64's checked A/A, §6.2), WINDOW,
+first-match VERDICT, RECORD header, the power statement; plus a DARWIN clause and a REFUSED outcome (§6.5), the
+TRIGGER, NARROW-OR-BLOCK and ACCEPTANCE clauses below. Its FLOOR_MIN is C6's 0.15: **the verdict cannot see a
+per-cell regression under 15 %**, so it reads the scan-site 13 % as a TIE and "NO LOSS" alone does not mean "no
+site is slower". Therefore the RECORD prints every cell's ratio V-N / H64 and V-N / V-body (medians of the UNIT),
+always, and a failing-depth histogram per cell (the span call's failing byte offset, from the instrumented build
+that already counts calls), so "near-miss" is read by depth, not by name. The clauses c6n_rule.md ADDS, each
+drilled on constructed outcomes over C6's own `c6_pass`/`c6_cell`/`c6_decide`/`c6_owes` (§13 item 10,
+`$E/c6n_drill.py`, 19 drills, 0 failed):
 
-**Acceptance (G-3):** per (card, layer) on the Mac: 0 repeated LOSS of V-N against H64 over the readable cells;
-at least one WIN (D155 item 2); verdict NO LOSS; and the real-site trigger resolved (its arms measured and ruled).
-A repeated LOSS confined to one k range or one role is a narrowing of the NEON row (§4.4), re-measured; a repeated
-LOSS at the real sites blocks the level (D155 item 2). D147 add. 8 governs whether any Mac reading ACCEPTS (§12 Q-7).
+- **TRIGGER** (1.05, CHOSEN, §9). A cell's TRIGGER RATIO is max(V-N / H64, V-N / V-body) [r212 N34-6]: V-body is
+  today's arm64 SIMD-on artifact, so a V-N slower than it fires even when V-body is faster than H64 by less than
+  FLOOR_MIN (drill H: V-N 1.04 x H64, V-body 0.96 x H64, FIRES at all 12 real-site cells).
+- **RE-TIME, extended** [r212 N34-1]: C6's RE-TIME (every reading WIN/LOSS, every A/A non-TIE) PLUS every
+  READABLE real-site cell whose first-pass trigger ratio exceeds TRIGGER, on the same fresh-pool terms. Without
+  this, C6's `c6_owes` schedules no re-time for any cell in (1.05, 1.15], which reads TIE (drill: a 1.06 real-site
+  cell: C6 `NO RE-TIME`, c6n `OWES`).
+- **FIRES:** a real-site cell whose first-pass AND re-time trigger ratios both exceed TRIGGER; a trigger re-time
+  NOT-RUN or NOISE fires (fail closed, as C6's standing LOSS). Drilled: 1.06 reproduced FIRES; re-time 1.00 does
+  not; re-time NOT-RUN FIRES; a 1.06 SYNTHETIC cell is not re-timed (the trigger is real-site only).
+- **POPULATION** [r212 N34-5]: the trigger reads READABLE cells only (WIN/LOSS/TIE). A real-site cell reading
+  INCONCLUSIVE-NOISE or -HARNESS is UNREAD: its ratio never fires (drill: a bimodal `[1, 1, 2.5, 2.5, 2.5]` arm,
+  ratio 2.50, NOISE, not fired), and an unread real-site cell blocks ACCEPTANCE until re-read.
+- **On a fire, BEFORE the bench request:** the contingent arms below are measured.
+- **NARROW-OR-BLOCK, first match on a standing LOSS** [r212 N34-3; ruled]: (1) every standing LOSS in one ROLE
+  (scan or window), or at one k, AND the row narrowed there still serves at least one real site -> NARROW the
+  NEON row there (§4.4: a column of the V level table row) and RE-MEASURE; NARROWED if the narrowed row's
+  re-measure reads 0 LOSS where it was narrowed (at the scan site, for the scan role), else BLOCK; (2) any other
+  standing LOSS -> BLOCK (D155 item 2). So the two rev 2 clauses no longer rule one outcome two ways at `\d{32}`,
+  which is both a real site and the only scan site. Drilled: drill G (scan `random`/`miss-heavy` 1.17 reproduced,
+  window sites 0.80) takes NARROW (role scan), then NARROWED -> ACCEPTED (8 real-site WINs); G' (the narrowed
+  row still loses) BLOCK; G'' (a LOSS in both roles, all at k 31) BLOCK.
+- **ACCEPTANCE (G-3), the post-arms criterion, written before data** [r212 N34-2; ruled]: per (card, layer) on the
+  Mac, on the FINAL record (after the arms and any narrowing): the verdict reads NO LOSS; no real-site cell is
+  UNREAD; the trigger FIRES at no real-site cell (no real site reads a LOSS, or a TIE above TRIGGER); AND at least
+  one real-site cell reads a standing WIN. **WINs on synthetic cells alone never accept** (the SIMD layer must beat
+  the CURRENT scalar layer where code actually runs, D147). Otherwise NOT ACCEPTED: the level waits behind OFF.
+  Drilled: drill B (1.06 at every real-site cell, one synthetic WIN at k 1000; C6's own verdict NO LOSS, W/T/L
+  4/28/0) reads NOT ACCEPTED before the arms (trigger fires at 12 real-site cells) AND after arm 1 (it narrows the
+  scan site only: fires at the 8 window-site cells).
+- **The design's own prediction under this rule** (drill A, the r212 n34 lens's assumed window-site ratio 0.95,
+  which no probe measured whole-search): NOT ACCEPTED before the arms (fires at the two scan-site cells) and NOT
+  ACCEPTED after arm 1 (no real-site WIN: 0.95 is a TIE). Whether NEON V can be ACCEPTED therefore turns on a
+  window-site whole-search WIN of more than 15 % (1/1.15), which is unmeasured (§12 Q-9).
 
 **Contingent arms (NOT built, D77; fired by the trigger):**
 1. **Scan-role narrowing:** the NEON row serves window-role stretches only; a scan-role stretch's selector calls
@@ -636,22 +839,30 @@ and blocks the landing until the code round rules it.
   hw.perflevel0.physicalcpu hw.perflevel1.physicalcpu`), macOS, gcc-16 (Homebrew GCC 16.2.0), Apple clang 21.
 - macOS has no `taskset`, and cards.py's quiet sample reads `/proc/stat`. The DARWIN clause: no pin; a warm-up
   spin of at least 300 ms before each timed launch (pcrec-bench O-69's frequency-ramp finding); LAUNCHES 5, the
-  median; the A/A arm catches the P/E-core lottery a launch may draw (a launch landing on an E-core reads as an
-  A/A non-TIE and is re-timed); the quiet sample is `sysctl -n vm.loadavg` plus a per-launch `getrusage`
+  median. [r212 N34-4] The P/E-core lottery under C6's UNIT: ONE E-core launch in an arm is absorbed (the median
+  of 5 and the middle-three spread ignore it); two or three read INCONCLUSIVE-NOISE (not re-timed: NOISE owes no
+  re-time), shrinking READABLE; only an arm whose every launch drew E-cores reads as an A/A non-TIE. So the A/A arm
+  is not the E-core control; the run-level control is the spin-rate refusal below. The quiet sample is `sysctl -n vm.loadavg` plus a per-launch `getrusage`
   involuntary-switch count, thresholds CHOSEN and labelled in the rule.
 - **A whole run on E-cores** (every launch inheriting background QoS, where A/A ties and every arm is 2-3x slower,
-  r209 MEAS-7) is caught by the RECORD header: it records the QoS class each timed launch runs at (read by the
-  launcher itself, `pthread_get_qos_class_np`) and the warm-up spin's rate (iterations per ms), and the rule REFUSES a run whose spin
-  rate is below 0.7x the box's P-core reference (a CHOSEN constant, measured once per box into the rule file).
+  r209 MEAS-7) is caught by the warm-up SPIN RATE [r212 N34-10]: the RECORD header carries each timed launch's
+  spin rate (iterations per ms) and the rule REFUSES a run whose spin rate is below 0.7x the box's P-core
+  reference: a REFUSED outcome ahead of the first-match VERDICT (C6's list has none). The QoS class
+  (`pthread_get_qos_class_np`) is recorded too but is INFORMATIONAL: under `taskpolicy -b` it reads 0x21 unchanged
+  while the spin rate drops to 0.33x (r212 n34 lens). The P-core reference itself is MEASURED once per box (the
+  spin loop on an idle box, its command and output quoted) and written into `c6n_rule.md`'s fenced block in N2,
+  BEFORE any timing, so the rule's sha covers it (§9). The core class each launch drew (from the spin rate) is
+  part of the record [R-2: D147 add. 8.1, "core-class record"].
 - Throughput (ns/B, find-all, 1 MiB subjects) as C6; per-call latency is what the probe measured, and the probe
   is directional (D144 add. 1). C6-N is never the alpha tier either (add. 1: "never the loaded Mac").
 - **The official verdict is a pcrec-bench run on the Mac via main** (D144 add. 4), testee at
   `-fmemfn-simd=armv8-a` against `--memfn=no-span-vector` (the reference) and `--memfn=<deny>`. The Mac is the only
-  arm64 box that runs V, so "every box" (D155 item 2) is this one (U-13: no Graviton-class box). **D147 add. 8
-  governs what a Mac reading may ACCEPT** ("SIMD-on forms tuned for aarch64 are not ACCEPTED until Frank admits
-  Mac measurements as verdict-grade for those cells, or an aarch64 Linux box exists"; D144 add. 4 says it "still
-  governs"): without the owner's admission (Q-7) a NO-LOSS bench verdict leaves NEON V CANDIDATE. Whether
-  pcrec-bench has a SIMD-on arm64 testee is main's to check (§12 Q-1).
+  arm64 box that runs V, so "every box" (D155 item 2) is this one (U-13: no Graviton-class box). D147 add. 8 ("not
+  ACCEPTED until Frank admits Mac measurements as verdict-grade for those cells, or an aarch64 Linux box exists")
+  is SATISFIED for these cells: **Q-7 ANSWERED** (R-2, owner: "SLOT-4: agree with lean"; D147 add. 8.1): Mac
+  pcrec-bench readings are verdict-grade for NEON V's OWN cells only, with the core-class record, E-core runs
+  refused. So a bench verdict that meets §6.3's ACCEPTANCE ACCEPTS. Whether pcrec-bench has a SIMD-on arm64
+  testee is main's to check (§12 Q-1).
 
 ## 7. The abi package (D146/D147, D207) [r209 SOUND-2, PREM-12]
 
@@ -665,24 +876,64 @@ The ritual is D94's: every reader of the number found by an unfiltered `git grep
 reader list as the starting point, never as the list), then the suites that count (registry, codegen,
 rxtsource). P1 alone moves no byte and is no abi event.
 
-Spec hunks (D80), all in N2:
-- `registry.md` §6¶8a/¶8b (the row, the floor); `tuning.md` §2.43¶3a/¶3b (what On renders at arm64, and the
-  NEON-enabled compile below); `limits.md` §8.3¶3 (the per-form bound); `match_api.md` §1 and §6 through the abi
-  ritual; the `span-vector` row's `--list-axes` text (options.def, caller-visible): "... or, where the SIMD layer
-  admits a level the vector span serves, a block test of that level's width (under it, 16 bytes) per step".
-- **`match_api.md` §6.3.10¶15** (SOUND-2, option (a)): after "...has the guard alone (`armv8-a`)", add: "Its
-  SIMD-on artifact may hold vector code for that baseline (`<arm_neon.h>` included ahead of the code like any other
-  header the code needs), so it compiles only where the family's baseline is enabled: under gcc's
-  `-march=armv8-a+nosimd` or `-mgeneral-regs-only` it does not, which §10.7¶4 covers."
+Spec hunks (D80), all in N2. The abi ritual moves NUMBERS only; every SENTENCE below is false at armv8-a after
+N2 and is rewritten by name [r212 N2-2 = P1-7]:
+- `registry.md` §6¶8a/¶8b (the new deny row, the floor +1); the `span-vector` row (§6¶8a, the caller-facing twin of
+  options.def's doc string): "at a target admitting the 32-byte level (`-fmemfn-simd=x86-64-v3`) the function calls
+  its level helper instead, which tests the stretch 32 (or, under 32 positions, 16) bytes per step (...
+  `span-vector@w32`)" becomes "at a target admitting a level the vector span serves (`-fmemfn-simd=x86-64-v3`,
+  `-fmemfn-simd=armv8-a`) the function calls that level's helper instead, which tests the stretch a block of the
+  level's width (under it, 16 bytes) per step (`tuning.md` §2.43¶3a; `MEMFN_FORMS` `span-vector@<level>`)"; the
+  options.def string the same, level-neutral (PREM-12).
+- `tuning.md` §2.43¶3a: "A target whose region text is empty (`armv8-a`) has the guard alone" becomes "A target
+  whose region text is empty (`armv8-a`) has no region: the guard, and where a form renders a level there, its
+  header at file scope"; the vector-span sentence adds the arm64 level ("at `armv8-a` its 16-byte level helper
+  `..._vs0__<s>`, `span-vector@<s>`"); ¶3b the NEON-enabled compile (the ¶15 text below).
+- `match_api.md` §6.3.10¶4 (MEMFN_FORMS): "exactly the levels the compile's CPU target admits" becomes "the levels
+  the compile's CPU target admits THAT THE FORM SERVES (a form with no row for an admitted level renders its
+  body there: `vrun` at `armv8-a` reads `none`)"; "the target's region (§6.3.10¶15) supplies the ISA whatever the
+  consumer's `-march`" and "runs them whatever the consumer's `-march`" gain "where the target has a region; a
+  region-less target's levels (`armv8-a`) need its baseline enabled in the consumer's compile (§10.7¶4)".
+- `match_api.md` §6.3.10¶8 (SIMD_GUARDED_BYTES): "(a target with no region carries the guard alone ...)" becomes
+  "(a target with no region carries the guard, plus, where a form renders a level, its header line and the level's
+  text ...)".
+- **`match_api.md` §6.3.10¶15** (SOUND-2, option (a)) [r212 P1-7: REPLACED, not appended mid-sentence]: the
+  sentence "A target has a region exactly where its region text is not empty: a target whose features every
+  compiler for its family assumes enables nothing and has the guard alone (`armv8-a`), while `x86-64`, amd64's
+  baseline target, keeps a region (`target("sse2")`), which §10.7¶4 relies on." becomes "... a target whose
+  features every compiler for its family assumes enables nothing and has NO region (`armv8-a`), while `x86-64`
+  ... keeps a region (`target("sse2")`), which §10.7¶4 relies on. [r212 N34-9: the IFF] An `armv8-a` artifact
+  whose `MEMFN_FORMS` names an arm64 level holds vector code for that baseline, with `<arm_neon.h>` included at
+  file scope where a region would open, and does NOT compile under `-march=armv8-a+nosimd` or
+  `-mgeneral-regs-only` (gcc and clang); every other `armv8-a` artifact compiles under them. (The header is
+  written exactly where a level's form renders, so the iff holds under clang too, whose `-mgeneral-regs-only`
+  refuses `<arm_neon.h>` itself.)" The "ahead of the region's open" sentence gains "(or, at a target with no
+  region, at the place it would open)".
 - **`match_api.md` §10.7¶4** (SOUND-2, option (a)): replace "so its baseline region compiles, and runs vector code,
   under `-mno-sse2` or `-mgeneral-regs-only`" with "so an amd64 target's region compiles, and runs vector code,
   under `-mno-sse2` or `-mgeneral-regs-only`; a target with no region (`armv8-a`, whose baseline every compiler
-  for its family assumes) needs that baseline enabled in the consumer's compile, and its SIMD-on artifact does
-  not compile under `-march=armv8-a+nosimd` or `-mgeneral-regs-only`". The paragraph's remedy sentence (a
-  consumer that may not touch vector registers compiles at the default `-fno-memfn-simd`) is unchanged and now
-  covers arm64 too. (Ruled reading: D147 says the SIMD-on layer "may not execute elsewhere".)
-- memfn.h (the kit's contract): `mf_levels()`'s "ascending width within a family"; `mf_kernel_find_any`'s
-  sentence (§4.7).
+  for its family assumes) needs that baseline enabled in the consumer's compile, and an artifact of it naming an
+  arm64 level does not compile under `-march=armv8-a+nosimd` or `-mgeneral-regs-only` (§6.3.10¶15)". The
+  paragraph's remedy sentence (a consumer that may not touch vector registers compiles at the default
+  `-fno-memfn-simd`) is unchanged and now covers arm64 too. (Ruled reading [r212 N34-11]: D147 addendum 6, "the
+  artifact as compiled is optimized via hardware to a specific CPU architecture and MAY OR MAY NOT EXECUTE
+  ELSEWHERE" and "No portability promise is made for it"; rev 2's clipped "may not execute elsewhere" was r209's
+  RULING's fragment.)
+- `limits.md` §8.3¶2: "The target-dependent text is always compiled (the region supplies its features whatever the
+  consumer's `-march` ...)" gains "where the target has a region; at a region-less target (`armv8-a`) it compiles
+  under the family's baseline (`match_api.md` §6.3.10¶15)". §8.3¶3: the per-form bound row for
+  `span-vector-<s>`; the arm64 target-text figure "165 at the arm64 one, which has no region" becomes "165 at the
+  arm64 one, which has no region, 187 where a level's header is written (the 22-byte `#include <arm_neon.h>`
+  line)", and "the header lines placed ahead of the region" gains "(or where it would open)". The 700-byte bound
+  holds.
+- `match_api.md` §1 and §6 through the abi ritual.
+- memfn.h (the kit's contract): `mf_levels()`'s "ascending width within a family"; the five `mf_kernel_find_any`
+  sentences of §4.7 [r212 N2-1]; levels.def's ORDER and options.def's `span-vector` comment [r212 N2-5].
+- **A contract check that contradicts the new paragraph** [r212 N0E-9]: `tests/memfn/d27_region/lib/d27.py`
+  :418-420 asserts `forms == 'none'` at every non-amd64 target, citing tuning.md §2.43¶3a. It stays GREEN after N2
+  (its 14 patterns reach no V site), so no gate sees it. N2 lists it beside the ¶3a hunk and files its re-aim
+  OWED to a D27 author, who re-derives it from the amended paragraph (D27: never the build lane's edit); its
+  :410-413 bound (700 + 5,200 per FORMS token, vrun's) is re-derived in the same re-aim.
 
 `_MEMFN_LIBC`: unchanged (no libc call). `MF_SITE_ABI`: unchanged (no site field). `MF_CLASS_V`: unchanged by
 the include bit (it rides the art, block_span.md §9.3); N2's lane checks that the `NO_<level>` class renumbering
@@ -700,9 +951,12 @@ the right space (generated sets of 1-8 ranges in both polarities, >= 0x80 sets, 
 one-removed sets; k at every rung edge and random interior k; guard pages at both ends; drive-witness lines).
 N3 makes TARGET a per-host-family fact (arm64: `armv8-a`; x86: `x86-64-v3`) and makes the drivers' host test a
 family fact (aarch64: none needed, NEON is the baseline; never `__builtin_cpu_supports`, which is wrong on Darwin,
-isa_selection.md §0 item 3); its floors re-measure on the Mac (K35: literals less ~10 %). Its unit check reads
-the kit's own numbers off the `__<s>` text (`p = S + C + LO`, K, B) with `<s>` from the level table (N2, §8.4;
-r209 MEAS-8: today it reads `__w32` literally and fails loudly at arm64, which is acceptable until then).
+isa_selection.md §0 item 3); its floors re-measure on the Mac (K35: literals less ~10 %) under NEW KEYS: the
+floors are keyed by (row, B), and at arm64 B is 16 at every K, so the b32 keys do not exist there. Its unit check
+reads the kit's own numbers off the `__<s>` text (`p = S + C + LO`, K, B) with `<s>` from the level table, its
+regexes admitting the `_b` call's trailing arguments (`_b(p + i, t, b)`), and B checked against the LEVEL'S vw
+rule (`vw if K >= vw else 16`, vw from the dumper), never x86's `32 if K >= 32 else 16` (N2, §8.4) [r212 N2-7 =
+N34-7]. r209 MEAS-8: today it reads `__w32` literally and fails loudly at arm64, acceptable until then.
 
 ### 8.2 G2-N: a D27 blinded author (recommended; r209 endorsed)
 
@@ -712,14 +966,21 @@ sentence "at an arm64 target with `-fmemfn-simd`, every pattern answers as pytho
 no byte outside the span", the CLI flags, the guard-page method's interface, and r209's recommendation: the
 COMPILE surface, i.e. the artifact compiled with the caller's flags, `-march=armv8-a+nosimd` and
 `-mgeneral-regs-only` included, with §7's contract sentences). Its GENERATED predicate space is its own; its
-oracle: python `re` and the scalar byte loop. It lands at N3 beside G2-V; a disagreement between the two is a
-failure.
+oracle: python `re` and the scalar byte loop. [r212 N34-8] Its REACH observable is named in the extract: an
+artifact holds a NEON block iff its `<PREFIX>_MEMFN_FORMS` names `span-vector@<s>` (§7); G2-N counts the artifacts
+it compiled that carry the token and FLOORS that count (a generated space that never builds a V block fails,
+never passes vacuously). The token is a caller-observable stamp, not a hint about the space, so the blinding
+holds. The extract also carries §7's compile-surface IFF (N34-9), so G2-N can say which artifacts MUST refuse
+under `+nosimd` / `-mgeneral-regs-only`. It lands at N3 beside G2-V, as its own make section `test-memfn-g2n`
+joining Makefile TEST_SECTIONS, `tests/ci/cloud_test_shards.tsv` (exactly one row) and the trailer [r212
+N0E-11]; a disagreement between G2-N and G2-V is a failure.
 
 ### 8.3 The rest [r209 PREM-5 = SLOT-11]
 
 - the identity gate (G-2), with its declared mask, at x86-64, x86-64-v3, generic, SIMD-off and armv8-a + `<deny>`
   (P1 alone: 0 movers everywhere);
-- C18 / `simd_floor_check.py` and `simd_guarded_check.py`: a NAMED armv8-a witness (`[0-9a-f]{17}`), the
+- C18 / `simd_floor_check.py` and `simd_guarded_check.py` (read only after N0's diff primitive, N0E-6): a NAMED
+  armv8-a witness (`[0-9a-f]{17}`), the
   `simd_bounds.tsv` row `span-vector-<s>` (guarded_max CHOSEN at build, labelled UNMEASURED DEFAULT); §8.4's
   amendments;
 - G1 alpha (integration.md §17.2): the population by pcrec's diff of default vs `--memfn=<deny>` at
@@ -728,17 +989,32 @@ failure.
   checked: 0 movers);
 - **mech anchors, by unit** (`python3 scripts/m6read_check_sab_anchors.py` after each):
   - N1 re-aims: S3535 (the admission block's stamp read -> the V level table's row read); S2996 (vany's call-line
-    writer -> `kit_selector`); S3515 and S3534 (`vs_head(...)` moves into `vs_span_fn`, still one occurrence;
+    writer -> vany's call-line writer handed to `kit_selector`); S3515 and S3534 (`vs_head(...)` moves into `vs_span_fn`, still one occurrence;
     S3534's AFTER re-opens the bracket, which now opens in `wf_span_v_define`: its plant is re-written there); S3526
     (the flush-last `kit_out`, into `vs_span_fn`, one occurrence); S3525 (`kit_pos_in(w->set[st->i], x)`, into
     `vs_set_bitmap`, one occurrence). After N2 these rows plant the shared lines and so reach BOTH levels; their
-    REACH witness stays x86-64-v3 (simdfloor), which still proves the plant is caught; S3536 (x86-algorithm line)
-    stays with `vs_nib_b`.
-  - N2: none moves (the vany mask is at :208, outside S3003/S3004's lines; §4.7).
-  - N3 adds NEON rows for `vs_tbl_b`'s load-bearing lines only (the `>> 3` shift, the table index order, the
-    `== 255` test, the hoisted table loads), each with a REACH witness at armv8-a (run on the Mac; SKIPPED-and-
-    counted on the dev box), and their `tests/memfn/c4_allowlist.tsv` rows (they name the level token or
-    `armv8-a`) with a C4_ALLOW_FLOOR review in the same commit;
+    REACH witness stays x86-64-v3 (simdfloor), which still proves the plant is caught. [r212 N1-4] S3536 anchors
+    `vs_sel_call`'s selector call-line writer (window_vform.c:64), which N1 does not touch: it does not move, and
+    after N2 it plants the SHARED selector line of both levels, like the rows above. No mech row anchors x86's
+    block test (window_vform.c:119-132, 0 rows): G2-V's sweeps are its control, stated, not implied.
+  - [r212 N1-1] N1's commit carries the C4 allowlist rows of the re-aimed files (`tests/memfn/c4_allowlist.tsv`
+    counts EXACTLY): S3535 class 6, 2 -> 1 (its BEFORE no longer names `LV_X86_W32`); S3534 class 6 per its
+    re-written AFTER (2 -> 1 if it re-opens with the row's level); C4_ALLOW_FLOOR reviewed in the same commit;
+    N1's gates name `bash tests/memfn/run_arch_blind.sh` (`checks failed: 0`).
+  - N2: none moves in memfn/src (the vany mask is at :208, outside S3003/S3004's lines; §4.7). [r212 N1-9] On the
+    check side, run_g2_pres.sh's arm64 pass-list entry is added on its OWN line, so :80 (`TARGETS="x86-64-v3 x86-64
+    generic"`, S3104's anchor and its C4 row) does not move; were :80 edited, S3104 and its C4 row re-aim in N2.
+  - N3 adds NEON rows for `vs_tbl_b`'s load-bearing lines only, each an ANSWER bug with its detecting suite named:
+    the `>> 3` shift (`>> 4`), the table index order (halves swapped), the `== 255` test (`== 0`), and the hoisted
+    table loads planted as `vld1q_u8(m + 16)` -> `vld1q_u8(m + 8)` [r212 N1-6: un-hoisting is answer-identical, so
+    no listed net could see it; the offset plant is an answer bug]; detector: G2-V at armv8-a (`run_g2_win.sh
+    --v`, the Mac) and G2-N; never the `vandq` constant (`& 7` -> `& 15` is an EQUIVALENT mutant: `bb`'s halves are
+    equal, r212 n34 lens). Plus P1's row: restore `if (!cx->job->region_placed) return "";`, REACH at armv8-a,
+    detector C9's arm64 compile cell [r212 P1-5]. Each row carries `SAB_FAMILY=arm64`, and run_sabotage_matrix.sh's
+    `skip_arm` gains the class `other-family`: on a host of another family the row is SKIPPED and counted in the
+    trailer, never MISSED [r212 N1-6] (`REACH_ONLY=1` is host-independent and cannot see this, so N3's gate also
+    runs the matrix's skip accounting on the dev box). Their `tests/memfn/c4_allowlist.tsv` rows (they name the
+    level token or `armv8-a`) with a C4_ALLOW_FLOOR review in the same commit;
 - `make test-memfn-targets` (the table check) green on the Mac and the dev box (§8.4).
 
 ### 8.4 The checks N2 would turn red, and each fix shape [r209 PREM-2/3/4/8/9, SLOT-2/6/14]
@@ -748,16 +1024,62 @@ level was x86. The general fix: **read levels and stamps from `mf_levels()` (the
 already run), run a cell only for the HOST's family, and count the other family's cells SKIPPED** (the shape
 check_targets.sh already uses for targets).
 
-| check | red how (r209) | fix shape | unit |
+**The arm64 table-check rules, stated for N0 and drilled with gcc-16 before writing** (§13 item 11,
+`$E/n0_drill.sh`, 7 drills, 0 failed) [r212 N0E-1..5, N0E-10; RULING N0E-1]. Two per-family columns OF THE CHECK
+(never the table's), beside x86's: the FLOOR (x86 `-march=x86-64 -mno-sse`; aarch64 `-march=armv8-a+nosimd`) and
+ENABLE ONE TOKEN (x86 `-m<token>`; aarch64 `+<ext>` from the vocabulary: `neon` -> `simd`, macro `__ARM_NEON`).
+1. **Compiler control, a target with no needs** (N0E-1 (a)): the control compares floor + enable(each NEED) with
+   `-march=<target>`; for a target whose needs are EMPTY (armv8-a: `MF_NO_NEEDS`, features `neon`) it compares
+   floor + enable(each FEATURE) instead. A real comparison, not the baseline against itself: gcc-16's
+   `-march=armv8-a+nosimd` lacks 2 macros of `-march=armv8-a` (`__ARM_NEON` among them), and
+   `-march=armv8-a+nosimd+simd` defines exactly `-march=armv8-a`'s 433 (drilled: EQUAL; the plant "features
+   empty" MISMATCH). So `ran` >= 1 on the Mac at N0. (x86's comparisons are unchanged: every x86 target has needs.)
+2. **Admission's FLOOR cell** (N0E-1 (b), replacing rev 2's "synthetic refusing cell from the level's test text"):
+   every host family's floor joins admission as a target with NO features: the table refuses any level with needs
+   there, and the compiler agrees iff floor + enable(needs) defines more than the floor (drilled: level needs
+   `neon` at `-march=armv8-a+nosimd`: lacks, REFUSED). It needs no level text, so it does not wait on N0E-3. On x86
+   it adds refused cells only (the floor admits neither level), consistent with today's.
+3. **A host family with no level, or no floor: SKIPPED, counted** (N0E-1, N0E-5): admission and needs-suffice
+   print one line and count it (`needs suffice SKIPPED: host family MF_FAM_AARCH64 has no level`), the ok line
+   carries the count, and the "both >= 1" and needs floors apply only to a family that has levels. Today's
+   `if [ -n "${floor[$host]+x}" ]` gains its else branch. So at N0 the Mac reads: host chain, compiler control
+   (1 target), features (1 target), admission SKIPPED (no arm64 level), needs-suffice SKIPPED: **green at N0**.
+   From N2: admission 1 admitted (armv8-a) + 1 refused (the floor), needs-suffice 1 level.
+4. **Needs suffice compiles at floor + enable(each NEED)** (N0E-2), so the needs column is in the command line
+   for every family (x86 already is). Drilled on §3.3's text (`$E/hoist_s.c`): needs `neon` ->
+   `-march=armv8-a+nosimd+simd` GREEN; **the plant needs `""` on the arm64 row -> `-march=armv8-a+nosimd` RED**
+   (`inlining failed in call to 'always_inline' 'vminvq_u8'`); rev 2's rule (`-march=armv8-a` alone) under the
+   same plant GREEN, i.e. blind. A mech row for the plant lands with N2's row (needs `""`, detector
+   `memfntargets`).
+5. **No level -> generator selector** (N0E-3): the cell renders EVERY G2 generator's text at the host family's
+   top target (`top` = the widest level OF THE HOST FAMILY's test_march): `g2_simd_gen.c` (vrun/mfind) and
+   `g2_vspan_gen.c` (V, on a one-stretch spec the check writes: k 31, one set), each extraction keyed on the
+   generator's own `G2V KIT TEXT BEGIN/END` markers (g2_vspan_gen gains them at N0, as g2_simd_gen writes at
+   :617/:619); the region-shaped cut at the first `#if defined(__clang__)` and the `head -n -1` (BSD head refuses
+   it; GNU head reads it differently) are deleted. A level's compile keeps the helpers named `__<stamp>` or
+   `__<stamp>_b` of its own stamp and its family's lesser widths; a level that NO generator renders a helper for
+   stays a MISMATCH. No table says which form serves which level (§4.8 is not built), and none is needed: the
+   check reads what the kit RENDERS, by markers, and compiles it under the needs.
+6. **Floors per host family** (N0E-4): `NEEDS_FLOOR` x86 2 (w16, w32), aarch64 1 (from N2); `FLOOR_VOCAB` x86 20,
+   aarch64 1 (`neon`).
+7. **Stamps** (N0E-10, Q-2): every level's stamp is a token (`[a-z0-9]+`) and distinct from every other level's,
+   beside the one-include-bit-per-level rule; every check that now reads stamps from the table relies on it.
+
+**Every other enumerating check, and its fix shape:**
+
+| check | red how (r209, r212) | fix shape | unit |
 |---|---|---|---|
-| `check_targets.sh` needs-suffice (:404-444) | `top` = the LAST levels.def row's test_march; with the arm64 row last, `top` = armv8-a and the x86 host's cell finds no w16/w32 helper | `top` = the widest level OF THE HOST FAMILY; the cell loops over the host family's levels only; levels.def's ORDER and memfn.h:2050 say "ascending width within a family"; **a V-only level's needs suffice** iff V's block text for the level, rendered by G2-V's unit generator at the level's test_march, compiles with `-march=<test_march>` and nothing else enabled (g2_simd_gen renders vrun/mfind only) | N0 (rule), N2 (cell) |
-| `check_targets.sh` admission (:362-366) | arm64 has one target and one level: refused stays 0, "both must be >= 1" never holds | a one-target family's REFUSING cell is synthetic: the level's test text compiled under `-march=<test_march>+no<need>` (gcc's `+nosimd` for NEON) must FAIL; it counts as the refused side | N0 |
-| `check_targets.sh` vocabulary (§13 item 6) | aarch64 compared nothing | `neon` -> `__ARM_NEON`; "enable one need" per family (x86 `-m<need>`, aarch64 `-march=<target>+<ext>`, gcc's extension for NEON `simd`) | N0 |
-| `run_g2_pres.sh` K38-3 coverage (:80, :802-814) | the arm64 level has no runnable target in `x86-64-v3 x86-64 generic` | coverage per host family: a level of another family is SKIPPED and counted; on the Mac the pass list gains `armv8-a`; `host_has` answers by family | N2 |
-| `simd_floor_check.py` (C18) | auto-enrols armv8-a (:445) on every host; stamp regexes `__w(\d+)` (:164-176) blind to an opaque stamp; width->stamp map across families (:573); empty-region `bad()` (:452-454); no FLOORS row (:116); C9 x86 cells (:177); -O0 rule by `pshufb` (:173, :657) | stamp regexes BUILT from the admitted stamps (`__(?P<stamp>w16\|w32\|<s>)(_b)?\(`), never a width parse; the stamp is read, not mapped from a width; cells per host family (armv8-a cells SKIPPED on x86, x86 cells SKIPPED on the Mac, both counted, floors per host); empty-region rule by needs (P1); an armv8-a FLOORS row measured at N2; C9 cells for arm64 (`[]`, `-march=armv8-a`, `-march=armv8.2-a`, `-mcpu=apple-m1`; gcc-16 and Apple clang); the -O0 rule's level instruction per family (x86 `pshufb`, arm64 `tbl`) | N2 |
-| stamp literals: `span_vector_identity.py` (:94, :210), `g2_vspan.py` (:220-225, :301, :670), `span_pins.py` (:103), `cards.py` (:794) | `__w32` literals never match `__<s>` | each reads the level's stamp for the target from the dumper | N2 |
+| `check_targets.sh` (all legs) | §13 item 6: three MISMATCH lines on the Mac; after N2 `top` = armv8-a on an x86 host | rules 1-7 above; levels.def's ORDER and memfn.h:2049 say "ascending width within a family" | N0 (rules), N2 (the arm64 cells read the row) |
+| C18's and target_text's `diff` (simd_floor_check.py :218-229, target_text.py :112-126) | [r212 N0E-6 = P1-3] Apple `/usr/bin/diff` rejects GNU `--*-line-format` with rc 2; both helpers ignore rc and read an EMPTY diff: every Mac C18 diff leg passes vacuously, a real x86 mover reads "not a mover", plants go unrejected, an armv8-a FLOORS row would pin 0 | ONE diff primitive in target_text.py, both callers: GNU diff where `diff --version` says GNU, else `git diff --no-index --minimal -U0` parsed to the same (-, +) lines (python `difflib` is not a drop-in: 60 false issues on the x86 control, r212 p1 lens); rc not in {0, 1} is a FAIL. Its control: the x86-64-v3 `(?i)cat` mover reads "mover" on the Mac | **N0's FIRST, separable commit** (before any Mac C18 reading or FLOORS row) |
+| `run_g2_pres.sh` K38-3 coverage (:80, :802-814) and cells (:542-568, :161) | the arm64 level has no runnable target in `x86-64-v3 x86-64 generic`; [r212 N0E-8] `cell_checks` keys cells by WIDTH (` vw$vw=`), so q16 (vw 16) reads w16's counts: 6 CELLFAIL lines per lever state at x86-64-v3 and x86-64, red ON THE DEV BOX | coverage per host family (another family's level SKIPPED, counted); the driver prints cells per STAMP and `cell_checks` reads ` <stamp>=`; `CELL_FLOORS` per family; on the Mac the pass list gains `armv8-a` on its own line (S3104's :80 unmoved, N1-9); `host_has` answers by family | N2 |
+| `simd_floor_check.py` (C18) | auto-enrols armv8-a (:445) on every host; stamp regexes `__w(\d+)` (:164-176) blind to an opaque stamp; [r212 N0E-12] helper names SYNTHESISED from a width (:272, :291 `vw not in vws`; :295 `return %s__w%s(`; :552 C9's `%s__w%s` nm lookup); width->stamp map (:573); NAMED's span witnesses' target tuple `('x86-64-v3',)` (:146-148) and SPAN_NAMED_FLOOR's x86 loop (:677); empty-region `bad()` (:452-454); [r212 N0E-7 = P1-1] PLACEMENT (:241-251: an empty open counts len+1, "occurs 18041 times") and BODY_OPEN (:254-260); 3 of 5 PLANTS (:385-397) do not apply or are not rejected at an empty region; V_O0_CONTROL (:411) is an x86 intrinsic swap, V_CONTROL_TARGETS `('x86-64-v3',)` (:415); no FLOORS row (:116); C9 x86 cells (:177); -O0 rule by `pshufb` (:173, :657) | stamp regexes BUILT from the admitted stamps (`__(?P<stamp>w16\|w32\|<s>)(_b)?\(`); every helper name READ from the stamp, never built from a width; cells per host family (other family SKIPPED, counted, floors per host), NAMED and its floor per family; placement and BODY_OPEN keyed on "the target declares a region", the guard always; PLANTS that edit open/close N/A-and-counted at a region-less target; the -O0 rule's level instruction per family (x86 `pshufb`, arm64 `tbl`) WITH an arm64 control plant (`vqtbl2q_u8(` -> a scalar stand-in that removes `tbl`; V_CONTROL_TARGETS per family); empty-region rule by needs (the dumper's appended `needs` column, P1-2); an armv8-a FLOORS row measured at N2 AFTER N0's diff primitive; C9 cells for arm64 (`[]`, `-march=armv8-a`, `-march=armv8.2-a`, `-mcpu=apple-m1`; gcc-16 and Apple clang) | N2 |
+| `span_vector_identity.py` (:94-107, :210, :250), `g2_vspan.py` (:220-225, :290, :301, :651, :670), `span_pins.py` (:103), `cards.py` (:794, :815, :845) | [r212 N2-7 = N34-7] not only `__w32` literals: LEVEL_HEAD admits a one-argument `_b`; LEVEL_BODY is x86's lines; LEVEL_INCLUDE is `<immintrin.h>`; LAYERS has no arm layer (G-2's armv8-a arm has no tool); g2_vspan's regexes match `_b(p + i)` only; the B rule `32 if K >= 32 else 16` and the (row, B) floor keys are x86's | a per-family BLOCK SHAPE spelled FROM THE DESIGN (the tool's own rule, never read off the kit): an armv8-a layer with `<arm_neon.h>` and a NEON LEVEL_BODY transcribed from §3.3, a `_b` head with the two table arguments; the call regexes admit trailing arguments; B = the level's vw rule from the dumper; floor keys per family; the stamp from the dumper. Siblings, static and harmless: routing_shape.py :246-256 fixtures | N2 |
+| `finder_check.py` (:353-356, :196, :200/:512) | [r212 N2-3] a new entry-table instance not in `FORM_IDS`; `CARD_FORMDEP_COUNT = 21` compared exactly | §2's three literals | N2 |
+| `d27_region/lib/d27.py` (:418-420, :410-413) | [r212 N0E-9] stays GREEN while contradicting its cited tuning.md §2.43¶3a | listed with the spec hunk; re-aim OWED to a D27 author (§7) | N2 (listed) |
 | `memfn_arm.py` / run_axes.sh | rev 1 claimed DIFFER at arm64 | ASSERT_ZERO at both layers on every host (§5) | N2 |
-| `targets_check.c` :317 | would go red under a refusal | holds under SKIP (§4.7) | N2 |
+| `targets_check.c` :317 | would go red under a refusal | holds under SKIP (§4.7); its comment (:235-237) re-worded (N2-1) | N2 |
+| `run_sabotage_matrix.sh` `skip_arm` | [r212 N1-6] the NEON rows would read MISSED on the dev box | the `other-family` skip class (§8.3) | N3 |
+| `run_targets.sh` §4b | [r212 P1-5] x86 cells only: no cell can see P1 fail | +1 armv8-a consumer-TU cell | N2 |
 
 ## 9. Constants register [r209 MEAS-6]
 
@@ -771,9 +1093,13 @@ check_targets.sh already uses for targets).
 | the table loads hoisted into `__<s>` | MEASURED, directional (pass: K 1000 -7 to -22 %, K 31 -3 to -12 % over four harness shapes; equal at fail0) | §3.3, §13 items 7-8 |
 | the loop shape, 1 block per trip | MEASURED as a form, directional; CANDIDATE until C6-N | §3.4 |
 | the NEON row's range = the wrap bounds, both roles | UNMEASURED ON arm64, CANDIDATE until C6-N (the scan role's whole-search loss is the named risk) | §4.4, §6.3 |
-| the real-site trigger ratio 1.05 | CHOSEN (r209 MEAS-1's example; above the A/A spread the probes show, < 1 %) | §6.3 |
+| the real-site trigger ratio 1.05 (TRIGGER) | CHOSEN (r209 MEAS-1's example). Its stated ground, "above the A/A spread the probes show, < 1 %", is an in-process, one-layout spread; the card's A/A compares two layout POOLS, whose cross-pool spread on the Mac is unmeasured [r212 n34 lens]: c6n's RECORD prints H64.b / H64 per cell, so the first run measures it | §6.3 |
+| the trigger ratio's form max(V-N/H64, V-N/V-body) | CHOSEN before data [r212 N34-6] | §6.3 |
 | `guarded_max` for `span-vector-<s>` | CHOSEN at N2, UNMEASURED DEFAULT, a cap by construction | §8.3 |
-| C6-N's Darwin warm-up (300 ms), quiet thresholds, the 0.7x spin-rate floor | CHOSEN in `c6n_rule.md` before data | §6.5 |
+| C6-N's Darwin warm-up (300 ms), quiet thresholds, the 0.7x spin-rate floor | CHOSEN in `c6n_rule.md` before data (0.7x: P-core 1.02-1.07 M it/ms dependent chain vs background 0.33-0.37 M, r212 n34 lens, a > 2x margin) | §6.5 |
+| the box's P-core spin reference (it/ms) [r212 N34-10] | MEASURED once per box (the spin loop alone on a quiet box, 5 launches, median; its command and output quoted) and written into `c6n_rule.md`'s fenced block in N2, BEFORE any timing (it moves the rule's sha, so never after) | §6.5 |
+| the check's aarch64 floor `-march=armv8-a+nosimd` and the `neon` -> `+simd` token | CHOSEN (a column of check_targets.sh, never the table's), drilled: the floor lacks 2 of `-march=armv8-a`'s macros; floor + `+simd` defines exactly its 433 (gcc-16 16.2) | §8.4, §13 item 11 |
+| `NEEDS_FLOOR` / `FLOOR_VOCAB` at aarch64: 1 / 1 | literal floors (K35), per family | §8.4 |
 
 ## 10. The three standing questions
 
@@ -787,8 +1113,9 @@ check_targets.sh already uses for targets).
    `\d{32}` the `random`/plain-text cells lose 12-13 % and the `dlog`/`nmi_short` cells win 8-13 %, so the
    card's regime mix decides the sign, and the rule's 15 % floor cannot see the loss (§6.3: the trigger and the
    printed ratios exist for this); (ii) another arm64 core (none in the bench fleet); (iii) Apple clang instead of
-   gcc-16 (reported, §6.2); (iv) the official verdict is pcrec-bench on the Mac (D144 add. 4), accepting only under
-   D147 add. 8 (Q-7).
+   gcc-16 (reported, §6.2); (iv) the official verdict is pcrec-bench on the Mac (D144 add. 4), verdict-grade for
+   these cells by Q-7's answer (D147 add. 8.1); (v) [r212] the window sites' whole-search ratio, unmeasured, which
+   decides whether ACCEPTANCE's real-site WIN exists (§6.3, drill A).
 2. **The independent control (RELEVANT).** §8: answers against python `re` (G2-V at arm64) and against a
    blinded author's own predicate space, scalar loop and compile surface (G2-N, D27); the population from pcrec's
    diff against the change's own deny, never the kit's `moved`; the identity gate against the merge base, modulo
@@ -807,16 +1134,17 @@ check_targets.sh already uses for targets).
 
 | unit | what | moves bytes? | gates |
 |---|---|---|---|
-| **N0** | The arm64 table check: `check_targets.sh` gains the aarch64 vocabulary, the per-family "enable one need", the one-target-family refusing cell (`+nosimd`), the per-host-family `top` and the needs-suffice rule for a V-only level (§8.4) | no | `make test-memfn-targets` green on the Mac and on the dev box |
-| **N1** | ARV-6 + ARV-11 (§4.3: levels_c.def, `kit_level_c(lv, b, op)`), the V level table with its x86 row (§4.2), the shared `vs_span_fn` and `vs_set_bitmap` (§4.1), `vs_nib_b`, `WF_VBLK_MAX` deleted and window_span.c's comment (§3.4); the N1 mech re-aims (§8.3) | no (x86 identity) | identity gate at x86-64 / x86-64-v3 / generic / SIMD-off, both engines: 0 movers; `tables.py` census + the accessor grep (§4.6); `m6read_check_sab_anchors.py`; G-4 (a); G2 (vany, vrun, G2-V) on the dev box OWED to main; `make test` async |
-| **P1** | pcrec-side (REQUEST to main): `pcrec_memfn_target_headers` writes the kit's header facts without a region (§3.8), and the two check sites (simd_floor_check.py's empty-region rule, target_text.py's header anchor) | no | identity gate at every target, both engines: 0 movers; C18 green |
-| **N2** | The NEON row: levels.def (+ORDER text), fields.def's class (by the row), memfn.h (bit, two contract sentences), includes_c.def, levels_c.def rows, options.def `<deny>` (same commit, D144 item 4) and the `span-vector` doc string, vany's SKIP mask (§4.7), `vs_tbl_b` + its V level table row, formhash.c's `span-vector-<s>`, the kit-grid C6-N row (UNMEASURED) and `c6n_rule.md`, `simd_bounds.tsv`, the §8.4 check amendments, the spec hunks (§7), **the abi package `<abi N+1>`**, `MEMFN_CLASS` rows, registry floor +1 | yes (arm64 SIMD-on only) | identity gate: 0 movers at x86 / generic / SIMD-off and at armv8-a + `<deny>`; movers only at V sites at armv8-a; G-4 (b), (c); C18 green on the Mac AND the dev box; `targets_check.c` green; the suites that count; `make test` on the Mac and the dev box |
-| **N3** | G2-V at arm64 (§8.1), G2-N from the D27 cell (§8.2), the NEON sabotage rows with REACH at armv8-a and their C4 rows, G1's manifest and dry run | no | `run_g2_win.sh` section V green on the Mac with re-measured floors; G2-N green; `REACH_ONLY=1` |
-| **N4** | cards.py's Darwin box path and layer rows (`on-a64`, `off-a64`, `on-a64-clang`), `cards.py plan`/`dry` green, NO timing | no | `cards.py c6selftest` (drills the verdict incl. the Darwin clause, the real-site trigger and the spin-rate refusal) |
-| **timing** | C6-N on the Mac in a window main clears (lock `worktrees/.mac-suite.lock`), the real-site trigger's arms if it fires, then pcrec-bench's run via main | — | G-3's rule; CANDIDATE until the bench verdict AND Q-7 |
+| **N0** | FIRST, its own commit: the one diff primitive for C18 and target_text (§8.4, r212 N0E-6). Then the arm64 table check, §8.4 rules 1-7: the aarch64 floor and vocabulary, the no-needs compiler control, admission's FLOOR cell, "no level: SKIPPED, counted", needs-suffice at floor + enable(each need) over every G2 generator's marked text (g2_vspan_gen gains its markers), `top` and floors per host family, stamp uniqueness [r212 N0E-1..6, N0E-10] | no | `make test-memfn-targets` green on the Mac (reachable at N0: rule 3, r212 RULING N0E-1) and on the dev box; the diff primitive's control (an x86-64-v3 mover reads "mover" on the Mac); the needs-`""` plant red (§13 item 11) |
+| **N1** | ARV-6 + ARV-11 for the V form ONLY (§4.3: levels_c.def with every op the V writers use, `kit_level_c(lv, b, op)` failing by `kit_fail`) [r212 N1-2, N1-3, N1-7], the V level table with its x86 row and deny column (§4.2), the shared `vs_span_fn(o, rc, st, row, b)` and `vs_set_bitmap` (§4.1), `vs_nib_b` (no intrinsic spelled), `WF_VBLK_MAX` deleted and window_span.c's comment (§3.4); the N1 mech re-aims AND their C4 allowlist rows (§8.3) [r212 N1-1] | no (x86 identity) | identity gate at x86-64 / x86-64-v3 / generic / SIMD-off, both engines: 0 movers; `tables.py` census + the accessor grep (§4.6, ceiling 10); `m6read_check_sab_anchors.py`; `bash tests/memfn/run_arch_blind.sh` (checks failed: 0) [r212 N1-1]; G-4 (a), (b); G2 (vany, vrun, G2-V) on the dev box OWED to main; `make test` async |
+| **P1** | pcrec-side, main's NOW [r212 RULING P1]: memfn_targets.c's one line plus its comment (text in §3.8); the check half is N2's | no | identity gate at every target, both engines, `--features all` and the compound admitted set: 0 movers; the reach witness recorded in the request (§3.8). Its failing witnesses are N2's and N3's (§3.8) [r212 P1-5, P1-8] |
+| **N2** | The NEON row: levels.def (+ORDER text, :45-49), fields.def's class (by the row), memfn.h (bit, the five contract sentences, §4.7), includes_c.def, levels_c.def's arm64 cells, options.def `<deny>` (same commit, D144 item 4), the `span-vector` doc string and comment, vany's SKIP mask from `vany_levels` and its every-spelling refusal (§4.7), `vs_tbl_b` + its V level table row with the deny, formhash.c's `span-vector-<s>`, finder_check.py's three literals, the kit-grid C6-N row (UNMEASURED) and `c6n_rule.md` (§6.3's clauses, the measured P-core reference), `simd_bounds.tsv`, P1's check half (§3.8) and the dumper's `needs` column, the §8.4 check amendments, run_targets.sh's armv8-a cell, the spec hunks (§7) with d27.py's re-aim filed OWED, **the abi package `<abi N+1>`**, `MEMFN_CLASS` rows, registry floor +1, the needs-`""` mech row | yes (arm64 SIMD-on only) | identity gate: 0 movers at x86 / generic / SIMD-off and at armv8-a + `<deny>`; movers only at V sites at armv8-a; G-4 (b), (c); C18 green on the Mac AND the dev box (after N0's diff primitive); `targets_check.c` green; `make test-memfn-finder`; run_g2_pres.sh on the dev box (cells by stamp); the suites that count; `make test` on the Mac and the dev box |
+| **N3** | G2-V at arm64 (§8.1), G2-N from the D27 cell (§8.2) as section `test-memfn-g2n` (TEST_SECTIONS, shard row, trailer) with its reach floor, the NEON sabotage rows (answer bugs, detectors named) and P1's row with REACH at armv8-a and their C4 rows, the `other-family` skip class, G1's manifest and dry run | no | `run_g2_win.sh` section V green on the Mac with re-measured floors under per-family keys; G2-N green with its MEMFN_FORMS reach count >= its floor; `REACH_ONLY=1`; the mech matrix on the dev box reads the NEON rows SKIPPED (other-family), counted, never MISSED |
+| **N4** | cards.py's Darwin box path and layer rows (`on-a64`, `off-a64`, `on-a64-clang`), §6.3's c6n clauses (TRIGGER, RE-TIME extended, FIRES, POPULATION, NARROW-OR-BLOCK, ACCEPTANCE) and §6.5's REFUSED outcome, `cards.py plan`/`dry` green, NO timing | no | `cards.py c6selftest` drills, at least: §13 item 10's 19 (a 1.06 real-site TIE re-timed and FIRES; drill B NOT ACCEPTED before and after arm 1; drill G NARROW then NARROWED -> ACCEPTED; G' and G'' BLOCK; drill H fires; a NOISE real-site cell unread), the Darwin clause and the spin-rate REFUSED |
+| **timing** | C6-N on the Mac in a window main clears (lock `worktrees/.mac-suite.lock`), the real-site trigger's arms if it fires, NARROW-OR-BLOCK if a LOSS stands, then pcrec-bench's run via main | — | §6.3's ACCEPTANCE; Mac readings verdict-grade for these cells (Q-7 ANSWERED, D147 add. 8.1); CANDIDATE until the bench verdict |
 
 N1 may start on its own trigger (it is filed and fired by this note); P1 is main's and may land any time before
-N2 (it is inert alone); N2 waits for N0, N1 and P1; N3 and N4 may share a lane after N2. N0..N4 deliver as
+N2 (it is inert alone; ruled to go to main NOW, r212); N0's diff primitive is its first commit and may land
+alone [r212 N0E-6]; N2 waits for N0, N1 and P1; N3 and N4 may share a lane after N2. N0..N4 deliver as
 separate units, so the card's data (row, rule, hash) is in N2 itself, the unit that moves the bytes (R-48:
 "The measurement card ships in the same change").
 
@@ -827,7 +1155,7 @@ separate units, so the card's data (row, rule, hash) is in N2 itself, the unit t
   when N2 lands.
 - **Q-2 (main): the level's stamp and the deny's name.** Recommendation: a stamp distinct from every other level's
   (MEMFN_FORMS tokens are read across boxes by the bench; `span-vector@w16` would read as x86's w16 level),
-  opaque and arch-blind, e.g. `q16`; the table check asserts stamp uniqueness. With §8.4's amendments no check
+  opaque and arch-blind, e.g. `q16`; the table check asserts stamp uniqueness (N0's rule 7, §8.4) [r212 N0E-10]. With §8.4's amendments no check
   parses a width out of a stamp, so the stamp's spelling carries no fact [r209 SLOT-6]. The deny named by main,
   arch-blind.
 - **Q-3 (owner): does a repeated LOSS under Apple clang block NEON V?** Recommendation: no, report it (C6c's
@@ -836,13 +1164,20 @@ separate units, so the card's data (row, rule, hash) is in N2 itself, the unit t
   say "untested" in `tuning.md`.
 - **Q-5 (re-check): the V level table as a plain first-match array or a `kit_walk` table?** Recommendation:
   plain array; revisit with ARV-8's REACH work or §4.8's relation.
-- **Q-7 (owner, asked by the kit manager 2026-12-10) [r209 SLOT-4]: does R-48 admit Mac bench readings as
-  verdict-grade for NEON V's cells (D147 add. 8)?** Without it G-3 cannot be met by any scheduled measurement.
-  Recommendation: yes, for the C6-N cells and the pcrec-bench Mac run named in §6. ANSWER: none in the rulings
-  file at handoff (`docs/dev/lanes/neonvd2_rulings.md` holds R-1 only).
-- **Q-8 (main) [r209 PREM-11]: the P1 request.** pcrec's header writer stops keying on "a region was placed"
-  (§3.8): one line in src/gen/memfn_targets.c plus its comment, zero movers. Recommendation: land it as its own
-  commit before N2, the kit filing it as a responses.md notice.
+- **Q-7 ANSWERED [r209 SLOT-4; r212 RULING Q-7]: Mac bench readings ARE verdict-grade for NEON V's own cells.**
+  The owner, verbatim: "SLOT-4: agree with lean" (the lean: verdict-grade for the NEON V's own cells only;
+  core-class record; E-core runs refused), filed by main as D147 add. 8.1 (this lane's rulings file
+  `docs/dev/lanes/neonvd3_rulings.md`, R-2; [r212 C-3]: rev 2 cited a `neonvd2_rulings.md` the branch did not
+  carry). Applied in G-3, §6.5 (the core-class record, the REFUSED outcome) and §11's timing row; rev 2's "owed
+  under NO" branch is dropped.
+- **Q-8 (main) [r209 PREM-11; r212 RULING P1]: the P1 request**, one line in src/gen/memfn_targets.c plus its
+  comment, zero movers, text in §3.8; main's NOW (notice 8b4cb6c82). The check half rides N2.
+- **Q-9 (kit manager, new) [r212 N34-2]: is a window-site whole-search WIN expected?** Under the ruled ACCEPTANCE a
+  real site must WIN (> 15 %), and the only whole-search numbers are at the scan site (§13 item 9: `dlog` 0.871,
+  `nmi_short` 0.922, both TIEs). Drill A shows that on a 0.95 window-site ratio NEON V is never ACCEPTED. The
+  per-call pass regime at K 31 is 11x faster (§13 item 7: 12.35 vs 1.10 ns), so a hit-dense window cell is the
+  likely WIN, but that is a per-call number (§10 (a)). Recommendation: nothing to build; the C6-N run answers it,
+  and NOT ACCEPTED is an honest outcome (CANDIDATE behind OFF). Stated so no one reads a NO-LOSS run as acceptance.
 - Withdrawn: rev 1's Q-6 (the axes class per host family; r209 PREM-4: the sweep is x86-64-v3 everywhere).
 
 ## 13. TODAY NUMBERS and probe evidence (each with its command)
@@ -947,6 +1282,28 @@ directional (Mac M1 Max, gcc-16 16.2 `-O2 -march=armv8-a` unless stated)**.
    the skip loop keeps two (`x2`, `x4`) and runs `add; add; cmp; bls; ldrb; sub; and; cmp; bhi` per skipped byte.
    SUSPECTED as the cause (the scan loop is pcrec's text; its shape is gcc's response to the inlined block).
 
+10. **The c6n rule's added clauses, drilled on constructed outcomes** [r212 N34-1/2/3/5/6] (lane neonvd3; no clock,
+   no box): `python3 -I -B $E/c6n_drill.py $W` (output `$E/c6n_drill_run.txt`, exit 0). It imports C6's own
+   `c6_arm`/`c6_pass`/`c6_cell`/`c6_decide`/`c6_owes` from `memfn/tests/span_forms/cards.py` (read only; rule sha
+   `9a2875a6bf089837`, FLOOR_MIN 0.15, LAUNCHES 5) and models only §6.3's ADDED clauses on top; C6's population
+   (cards.py's C6_SITE: 3 real sites, 5 bound cells, the 4 timed regimes plus near-miss-in at window k <= 254, the
+   named N/A cut); 0.5 % deterministic launch noise; a re-time is constructed ONLY where the modelled rule
+   schedules one. Last line: `c6n_drill: 19 drills, 0 failed; drill B after the arms: NOT ACCEPTED: trigger FIRES at
+   8 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic); drill G: NARROWED -> ACCEPTED (8 real-site
+   WIN)`. The rows the review asked for: `N34-1 C6's own RE-TIME on a 1.06 real-site cell (reading TIE): NO
+   RE-TIME`, `N34-1 c6n RE-TIME on the same cell: OWES`, `the 1.06 TIE, re-time reproduces 1.06: FIRES`; `drill B
+   C6's own verdict (W/T/L 4/28/0): NO LOSS`, `drill B under N34-2, before the arms: NOT ACCEPTED: trigger FIRES at
+   12 ...`; `drill G C6's own verdict (LOSS cells ['c6_dig32/miss-heavy', 'c6_dig32/random']): LOSS`, `drill G
+   N34-3 first match, no re-measure yet: NARROW (role scan; re-measure owed)`. The drill is DESIGN evidence: N4's
+   `c6selftest` drills the same outcomes against the built rule.
+11. **The N0 rules with the compiler** [r212 N0E-1, N0E-2] (lane neonvd3, Mac, gcc-16 16.2.0): `TMPDIR=$S/tmp bash
+    $E/n0_drill.sh $S/n0` (output `$E/n0_drill_run.txt`, exit 0): `-march=armv8-a+nosimd+simd` vs `-march=armv8-a`
+    `-dM`: EQUAL (433 macros); features empty, `-march=armv8-a+nosimd`: MISMATCH (2 macros only at
+    `-march=armv8-a`); the floor defines no `__ARM_NEON`; admission at the floor for needs `neon`: lacks, REFUSED;
+    needs-suffice on `$E/hoist_s.c` (rev 2's §3.3 text): needs `neon` GREEN; **the plant needs `""` RED**; rev 2's
+    `-march=armv8-a` alone under the plant GREEN (blind). Last line: `n0_drill: 7 drills, 0 failed; the needs-''
+    plant reads: RED (inlining failed in call to 'always_inline' 'vminvq_u8')`.
+
 The probe's two block tests are in `$E/kern.h`; the bench calls each V variant through `B = largest of {64, 32,
 16} <= K allowed by the variant`, the loop `for (i = 0; i + B < K; i += B) if (!blk(p + i)) return 0; return
 blk(p + K - B);`, at positions c = 0..4095 with an empty `asm volatile` on `c` per call, summing results.
@@ -967,3 +1324,8 @@ blk(p + K - B);`, at positions c = 0..4095 with an empty `asm volatile` on `c` p
   call's placement or the scan loop's shape) is a candidate fix on pcrec's side beside §6.3's two kit arms.
 - **F-6 (kit, PLAN) [r209 PREM-6]:** `tables.py` keys tables by bare name and blanks `->member`; key by (file,
   name) at the next D204 census use.
+- **F-7 (main) [r212 P1-6]:** at a region-less target, `pcrec_memfn_target_headers` ORs each compound PART's
+  `<string.h>` fact while the part's own `#include <string.h>` line sits after the mark, outside `ahead`; once P1
+  lands, a part whose kit text calls `memchr`/`memcmp` at armv8-a/generic/SIMD-off would get a second `<string.h>`
+  at the shell's mark (a byte mover, harmless to compile). Not reached today (136 part LIBC stamps `none`). Fix
+  shape for main if it is reached: the writer's `ahead` test covers each part's own spliced header lines (§3.8).
