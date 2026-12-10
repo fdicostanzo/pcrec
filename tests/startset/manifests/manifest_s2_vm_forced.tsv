@@ -13,6 +13,7 @@
 # with census_s1.py on the current build, no existing row moved.
 # k146land (2026-11-20): tests/lookaround/quantified.rxt gained 7 blocks (lane k146fix/k146f2): 3 new --engine=vm movers (:266 :282 :331, capture-bearing K146-shape cells)
 # and the 3 existing movers shifted by +274 lines (:108/:114/:121 -> :382/:388/:395, same patterns, hex unchanged); the 4 other new blocks are not movers. Hex read off the patterns, rows by the vm-movers check.
+# u3bapin (2026-12-10): tests/lookaround/product_walk.rxt header comment grew +3 lines (u3bafix r205 R-9/R-13, comment only); its 7 movers shifted +3 (:37 :50 :61 :75 :86 :98 :107 -> :40 :53 :64 :78 :89 :101 :110), same patterns and options, hex unchanged.
 #id	options	pattern_hex
 # k93tri (2026-10-07): +18 rows, every one a tests/recursion/k93.rxt block (lane k93fix's new file; census_s1.py on the k93fix build, ubuntubudu); no existing row moved.
 # k94tri (2026-10-07): +424 rows: 8 tests/backrefs/caseless_ucp.rxt blocks (lane k94fix's new file) and 416 tests/possessify/composition_d27.rxt blocks (main's D27 composition corpus, landed without this pin); census_s1.py on the merged tree, no existing row moved.
@@ -5425,10 +5426,10 @@ tests/lookaround/product_never.rxt:84	--features lookaround,assertions,modifiers
 tests/size/size_decline_nfa.rxt:12		617b302c36353533357d62
 tests/size/size_term.rxt:33	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
 # pinregen (2026-12-09): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
-tests/lookaround/product_walk.rxt:107	--features lookaround	283f3c3d5b302d395d7b327d7c5b612d7a5d782921
-tests/lookaround/product_walk.rxt:37	--features lookaround,modifiers	283f3c3d283f73292e7b337d2978
-tests/lookaround/product_walk.rxt:50	--features lookaround,modifiers	612b283f3d283f73292e7b347d29
-tests/lookaround/product_walk.rxt:61	--features lookaround	283f3c3d61627c78797a2963
-tests/lookaround/product_walk.rxt:75	--features lookaround	612b283f3d62617a29
-tests/lookaround/product_walk.rxt:86	--features lookaround,modifiers	283f3c3d61283f73292e7b327d2978
-tests/lookaround/product_walk.rxt:98	--features lookaround,modifiers	782b283f3d283f73292e6129
+tests/lookaround/product_walk.rxt:110	--features lookaround	283f3c3d5b302d395d7b327d7c5b612d7a5d782921
+tests/lookaround/product_walk.rxt:40	--features lookaround,modifiers	283f3c3d283f73292e7b337d2978
+tests/lookaround/product_walk.rxt:53	--features lookaround,modifiers	612b283f3d283f73292e7b347d29
+tests/lookaround/product_walk.rxt:64	--features lookaround	283f3c3d61627c78797a2963
+tests/lookaround/product_walk.rxt:78	--features lookaround	612b283f3d62617a29
+tests/lookaround/product_walk.rxt:89	--features lookaround,modifiers	283f3c3d61283f73292e7b327d2978
+tests/lookaround/product_walk.rxt:101	--features lookaround,modifiers	782b283f3d283f73292e6129
