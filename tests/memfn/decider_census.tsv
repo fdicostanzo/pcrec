@@ -99,3 +99,8 @@ window_margin.c	wf_m_choose	fn	-	M	- (window_split A3: decide's Table M walk)
 window_ren.c	wf_ren_pieces	fn	-	T-FRAME,T-STREAM	- (window_split O1: wf_plan_site's pieces)
 window_ren.c	wf_ren_check	excluded	-	the renderer tables' self-check (wf_tables_check's part; it decides nothing)	-
 window_ren.c	wf_legacy_stream	fn	-	T-STREAM	- (window_split A4: the legacy frames' declared stream)
+kit.h	kit_tie_exchanges	excluded	-	prototype of the TIE question (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
+kit.h	kit_tie_reseeds	excluded	-	prototype of the TIE question (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
+window.h	wf_a_choose	excluded	-	prototype of decide's Table A walk (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
+window.h	wf_m_choose	excluded	-	prototype of decide's Table M walk (r206 CHECK-1: the accessor call shapes are backstop shapes)	-
+window.h	wf_legacy_stream	excluded	-	prototype of the legacy frames' declared stream (r206 CHECK-1: the accessor call shapes are backstop shapes)	-

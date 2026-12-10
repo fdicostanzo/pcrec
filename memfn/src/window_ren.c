@@ -62,7 +62,7 @@ static const void *ren_find(const void *rows, size_t n, size_t size, wf_frame_ro
     return NULL;
 }
 
-/* The pieces' C spellings (below, E-FIND's TEXT and the floor's). */
+/* The pieces' C spellings (E-FIND's TEXT is window_find.c, the floor's window_floor.c). */
 
 /* The selection's context an E-find renderer row's predicate reads (the
  * fused rows'; E-find's search rows take none, wf_tables_check): the

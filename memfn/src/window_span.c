@@ -44,7 +44,7 @@ typedef struct {
     unsigned              i, k;         /* the stretch                       */
     unsigned              nv;           /* the site's V stretches before it  */
 } wf_sx;
-/* THE BLOCK WIDTHS of V's level block (§4.1), in the enum above: the smallest B a stretch may
+/* THE BLOCK WIDTHS of V's level block (§4.1), in the enum (window.h): the smallest B a stretch may
  * use and the widest: vs_w32_block's safety assert, its refusal text and its
  * B choice all read these. Both rows' lower bounds are at or above the
  * smallest, so a re-measure that LOWERS a bound below it fails the build
@@ -84,7 +84,7 @@ static int32_t s_lever_h(const wf_sx *x)
 }
 static int32_t s_head_h(const wf_sx *x)   { (void)x; return WF_SPAN_HEAD; }
 
-/* Each row's text of its stretch (E-FIND's TEXT, below), and the file-scope
+/* Each row's text of its stretch (E-FIND's TEXT, window_find.c), and the file-scope
  * text a row's stretch needs, or none (E-find's define, wf_find_define). */
 
 #define WF_CT_S(name, row) \

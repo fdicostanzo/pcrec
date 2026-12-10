@@ -8,7 +8,7 @@ makes the choices that review left to the design step: §8 H1 (the cut and every
 H2 (the primitives' home), H3 (the set family) and H8's placement half (where the public entries
 live).
 
-**Read §R2.2 first, then §R2.1, then §R2.** Rev 2.1 answers review r98
+**Read §R2.3 (the post-build DOC items) and §R2.2 first, then §R2.1, then §R2.** Rev 2.1 answers review r98
 (`docs/dev/reviews/2026-11-24-r98-memfn-winsplit2.md`), every FIX-NOW (R1-R13) and DOC (R14-R26)
 item, under its RULING: every gate arm's BASE run is green on the box it is listed for (§8.4 holds
 the runs), binders.py's per-commit population keeps each peel's rows with a floor (drilled, §7.8),
@@ -30,6 +30,22 @@ dir the assembler writes (`S/asm`, never `memfn/src`).
 
 **Numbers convention.** Every count names its command and says CENSUS (the whole population, exact)
 or FLOOR. The instruments are committed in `window_split/` (own CLAUDE.md).
+
+## §R2.3 post-build (r206) — the built unit's review, DOC items (lane winfix)
+
+Review `docs/dev/reviews/2026-12-10-r206-memfn-winbuild.md` (RULING, kit manager, 2026-12-10) found the
+as-built unit moves no emitted byte; its DOC items land here, its FIX-NOW items in code
+(`tests/memfn/decider_census.py`, comments, `memfn/src/CLAUDE.md`). By review id:
+
+- **IFACE-1, the reading of D204 (R-1, owner ruling on r206 IFACE-1, 2026-12-10; replaces the review ruling's PUBLIC-vs-FAMILY wording).** Owner, verbatim: "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later". THE READING (chosen by the kit, posted as a proposed D204 addendum): D204 protects REPRESENTATIONS, not names. (1) A table's or struct's layout is read or written only in its owning file; other files reach it only through that file's functions. Test: a representation change touches one file. (2) Cross-file FUNCTION names need no reason (shared helpers; row functions a table elsewhere points to). (3) Applied when code is touched for a reason (D77): a new or edited direct read of another file's table or layout is a finding; existing sites are fixed when their file next changes for a reason, never by a stand-alone refactor. (4) The conformance measure is the table census (tables named in another file's function bodies, `tables.py`), not a name count. At the tip it is 2 (`wf_find_arm`, `wf_floor_arm`), both whole row objects read by address, no layout reads (§4.4). The window.h NAME CENSUS (r206 verify.md, `#define .* MF_NS(` lines against §4.4's searcher table) is kept as information only: **15 searchers, 4 Table E objects, 23 row payload (named only in another file's table initializer), 34 helpers called across files = 76**; 64 of the 76 were file-static in BASE window.c; the family's external symbols went 29 (BASE window.o) to 111. No code refactor.
+- **IFACE-3, file kinds:** §4.4's last paragraph.
+- **IFACE-4, the k-bound case:** §9's last bullet.
+- **IFACE-7, nop_decl_rows:** §1 Goal 1 and §4.4 (the "all Table E" clause corrected).
+- **CHECK-1, the census lost its backstop reads:** §7.2's last row. U3/U5 replaced six
+  backstop-visible table reads with accessor calls; the five accessors' call text held no BACKSTOP
+  shape, so HITS 68 to 62 was coverage LOST, not relocated. They are LIVE shapes now (HITS 78,
+  MEMBER_COUNT 83) and a stray read in the subject spelling goes RED (drilled, the lane report).
+- **The slip in §8.4:** the base has TWO frames over 3 KB (3072 B), not one: see §8.4's G6 row.
 
 ## §R2.2 — what rev 2.2 changes, by review id (r99; TEXT only)
 
@@ -164,7 +180,7 @@ Ranked; each measurable.
    are named in another file's function bodies; at the tip 2: `wf_find_arm` and `wf_floor_arm`, the
    arm objects, which are not searched tables (§4.4). [rev2.1] R19: with the two contracts
    `wf_find_ct`/`wf_floor_ct`, which Table E's INITIALIZER names (a population tables.py does not
-   count, §13.1), 4 objects cross, all Table E row payload (2 arms, 2 contracts), 0 searched tables.
+   count, §13.1), 4 objects cross, all Table E row payload (2 arms, 2 contracts), 0 searched tables. [r206 IFACE-7] The count (4) stands; the "all Table E" clause does not: window_ask.c's `nop_decl_rows[]` is also a table that names BOTH arms (`&wf_find_arm, &wf_floor_arm, &generic_arm`; the use-refused test, not MF_TRACE-only), so the arms are named by Table E's initializer AND by ask's.
    Comparison: tip <= 2 by tables.py, each named, and the 4 by name.
 2. **Split once, final grain** (ruling 1). 22 new `.c` files of 81-428 lines and the private header
    `window.h` (561 lines) replace window.c (4,672), take `kit_mass`, `kit_run_member`, [rev2.1]
@@ -274,7 +290,7 @@ the name `window.c` (O4).
 guard `MF_WINDOW_H` and `#include "kit.h"`, then the moved types in source order (`@TYPES@`), then
 one section of declarations per defining file (`@DECLS@`), then the two arms. It joins Makefile
 KITHDRS (a hand list; KITSRCS is a wildcard), carries C16's lines and a PROVENANCE row, and every
-name is spelled `#define name MF_NS(name)` (C15). Only family files include it.
+name is spelled `#define name MF_NS(name)` (C15). Only family files include it. [r206 IFACE-1] It is the FAMILY header (private; its 76 names are counted in §R2.3, where D204 is read as protecting representations, not names).
 
 W15 made the header's content a COMPILE question, not a name count: the five renderer row types,
 `ren_key` and the `wf_rc` body are complete in it (30 dereference lines in efind, ask, floor, find,
@@ -346,7 +362,7 @@ that tables.py cannot see, `wf_find_ct` and `wf_floor_ct` (the E-find and floor 
 window.c :1865's forward declaration, defined in find/floor, `@export`ed in window_h.in): Table E's
 INITIALIZER in frame names them, and tables.py counts function bodies only (§13.1). Same kind as
 the arms (Table E's row payload, O7's reading), so the rule does not reach them either: 4 objects
-cross, all Table E payload, 0 searched tables.
+cross, all Table E payload, 0 searched tables. [r206 IFACE-7] "All Table E" is too strong: window_ask.c's `nop_decl_rows[]` (`{ &wf_find_arm, &wf_floor_arm, &generic_arm }`, read by `emit_use_refused`) names both arms too; it is not a searched table either (an identity list), so the count and the rule's reading stand.
 
 The tables and their homes at the tip (r95 W34 corrections folded in):
 
@@ -371,6 +387,17 @@ The tables and their homes at the tip (r95 W34 corrections folded in):
 missed) and 9 public names that do not all search it; its own
 split under ruling 2 is a later unit, trigger: the next presence.c table row or the kit's stage-2
 architecture review's refactor list ([KIT-ARCH-STEP]), whichever comes first.
+
+[r206 IFACE-3] FILE KINDS at the tip (r206 verify.md, `ents.py` over the 19 `window_*.c` + `kit_pos.c`
+`kit_pick.c` `kit_kb.c`, CENSUS: 22 files): 10 hold a table or object, 12 hold none. TABLE files (a
+searched table with its searchers, 8): kit_pick, stop, margin, verify, frame, ren, span, ask. ARM
+files (an arm object and its contract, 2): find, floor. OBJECT files (a type and its operations, no
+table, 8): kit_kb, kit_pos, window_cands, check, decide, parts, plan, text. ROW-PAYLOAD files (functions
+that fill ANOTHER file's table rows, 3 with find as the fourth; 23 of window.h's 76 names): efind,
+test, vform (find's rows fill ren's search table). RESIDUE (1): window_legacy.c, four non-static
+helpers called from five files, two of which (`run_bytes`, `run_rank`) are position questions, not
+legacy-row helpers (PLAN, trigger: the next change to window_legacy.c or kit_pos.c). The kinds are
+what D204's NEXT split needs to read first; no kind is a rule violation (the reading is §R2.3).
 
 **STOP RULE check.** No file needs a second mechanism for the interface rule: every searched table
 is static in its file at the tip, and the four crossing objects are Table E payload (above). The
@@ -557,6 +584,7 @@ from the assembled tip (the tip map is `python3 -I $D/rekey.py . $S/binders_tip_
 | U3 | `kit_tie_exchanges`, `kit_tie_reseeds` rows added; kit.h's `kit_tie_takes` prototype row deleted (O3 makes it static); `kit_tie_member_key` re-keyed presence.c; TIE rows re-keyed kit_pick.c | 73 | 66 (O3: kit.h -2, stop -1, margin -1, kit_pick +2) |
 | U5 | rows for `wf_a_choose`, `wf_m_choose`, `wf_legacy_stream`, `wf_ren_pieces` (fn) and `wf_ren_check` (excluded) | 78 | 62 (A2/A3 0: decide -2, stop +1, margin +1; A4 -3: ask -4, ren +1; O1+A5 -1: frame -7, ren +6) |
 | each peel | its rows re-keyed to its file | unchanged | unchanged |
+| r206 CHECK-1 | the five accessors' call text becomes LIVE backstop shapes (`kit_tie_reseeds(`, `kit_tie_exchanges(`, `wf_legacy_stream(`, `wf_a_choose(`, `wf_m_choose(`); their five prototypes (kit.h x2, window.h x3) are `excluded` rows | 83 | 78: 62 + 8 call sites + 5 prototypes + 3 definitions not already hits. U3/U5's -6 was NOT relocation: the call sites left the backstop's population, so a stray read in the new spelling passed (verifier: 97 passed / 0 failed with strays appended). Drilled: the same strays appended to window_ask.c go RED (lane report) |
 
 The HITS deltas are per edit block (`edits.spec`'s FROM vs TO lines holding a BACKSTOP shape;
 sum -6 = 62 - 68, CENSUS). `RUN_CALLERS` names functions, unchanged (the tip run's D section holds).
@@ -959,7 +987,7 @@ starts from. Every Mac arm below ran there as its own command, under the Mac sui
 | G3 g2 (bare) | `bash memfn/tests/run_g2.sh --quick` | **2** | `run_g2.sh: .../build/libpcrec_mftrace.a missing (build pcrec first)`: the spelling, not the code; the arm is the make target (next row) |
 | G3 g2 (make) | `make CC=gcc-16 test-memfn-g2` | **2** | `make: *** [test-memfn-g2] Error 1` (849 s; 29 FAIL lines: the window section's v_section x86 text and `floor default loops report: 5 < 7` (plain and traced), the presence section's `x86-64.0: the kit's text does not compile warning-free`, and family floors such as `population sites 160 < floor 384`; OC3) -> LINUX |
 | G4 nm | `nm -g build/libpcrec.a \| awk '$2 ~ /^[TDRSB]$/ && $3 ~ /^_?pcrec_mf_/' \| sort -u \| wc -l` | 0 | `178` (= r98's B count; the tip's +82/-3 makes 257) |
-| G6 | the R-28 `-fstack-usage` section of `make CC=gcc-16 test-memfn-link` (G1.2's run) | 0 | `PASS: [R-28 population] 465 kit functions measured, floor 100; largest frame: 3504 pcrec_mf_wf_parts_prepare` (the base value G6 compares the tip with; the one base frame over 3 KB) |
+| G6 | the R-28 `-fstack-usage` section of `make CC=gcc-16 test-memfn-link` (G1.2's run) | 0 | `PASS: [R-28 population] 465 kit functions measured, floor 100; largest frame: 3504 pcrec_mf_wf_parts_prepare` (the base value G6 compares the tip with; [r206] the base has TWO frames over 3 KB (3072 B), measured with the G6 command's own compile on a `git archive` of `edac5b629`, gcc-16: `pcrec_mf_wf_parts_prepare` 3504 and `pcrec_mf_kit_class_same` 3312; the next, `wf_parts_check`, is 3040, under; the tip's are 3488 and 3312) |
 | G7 defines | `grep -E '^#define (MF_SITE_ABI\|MF_CLASS_V\|MF_VOCAB) ' memfn/include/memfn.h` | 0 | `MF_SITE_ABI 30`, `MF_VOCAB 4`, `MF_CLASS_V 11` (the base values the tip must equal) |
 | G7 stamps | `make CC=gcc-16 test-memfn-stamps` | **2** | `make: *** [test-memfn-stamps] Error 1` (`FAIL: FORMS movers: 0 SIMD-on movers < floor 1`; OC2) -> LINUX |
 
@@ -996,6 +1024,13 @@ an open choice for the kit manager:
   `_Static_assert`s, so neither file owns them); a NEON width is one window.h line, inside Goal 2's
   "at most one header line". D204's binding clause applies here: [IR-FORM]'s "emitter-shaped SIMD
   forms" — NEON V adds a form row, not a new family file.
+- [r206 IFACE-4] Goal 2's "NEON V touches only `window_vform.c` + one window.h line" holds if NEON V
+  reuses x86's k bounds. The V rows' admission (`s_vwin_holds`, `s_vscan_holds`, window_span.c) reads
+  `WF_VWIN_LO/HI` and `WF_VSCAN_LO/HI` with no level, and window.h labels them MEASURED on Zen 4 and
+  CANDIDATE; R-48 judges x86 and ARM independently. If the NEON card measures other bounds, the
+  change is per-level bounds: window_span.c's two holds plus N window.h lines. That is the bound
+  case and its home; the NEON V design brief carries it, so Goal 2 is not read as failed against a
+  correct NEON V.
 - ARV-11's per-level C-spelling table (H4) is a `.def` beside `targets_c.def`, compiled into
   `levels.c`: static there, its lookup the only public name (ruling 2); vform and vrun.c call it.
 

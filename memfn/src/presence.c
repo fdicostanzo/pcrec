@@ -116,9 +116,9 @@ const char *kit_run_floor(mf_art *art, const char *lo, const mf_site *s, const c
  * verifies; every reader asks it: the routed PRES slot's run reply
  * (finder.c fd_pres, mf_class.run, the mode its row's route names, U3), and
  * through the reply P4, P2 and the twin's mass (here); the window family's
- * member of a run (window.c run_member, either verify fact); translate's
- * RQ-2 ranking (window.c, asked once per ranked position with the previous
- * answer handed back as `after`) and Table A's in-run stop (window.c
+ * member of a run (window_verify.c run_member, either verify fact); translate's
+ * RQ-2 ranking (window_legacy.c run_rank, asked once per ranked position with the previous
+ * answer handed back as `after`) and Table A's in-run stop (window_stop.c
  * a_mass_choose, K38-2a). The scan is the run member (kit_run_member, ties
  * per `o.tie`); the stretch is the MODE's, a declared first-match table
  * (`run_modes[]`, below; memory pcrec-decisions-as-first-match-tables),

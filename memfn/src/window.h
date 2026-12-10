@@ -22,7 +22,7 @@
  *        span_pick 1e): E-func, E-stmt (the plan translated into the site
  *        today's row renders, selected by the composer's walk as ever, so its
  *        text is that row's), E-find (D172 S3: the family's own
- *        find-then-verify text, below), E-generic (the family's floor, below)
+ *        find-then-verify text, window_find.c), E-generic (the family's floor, window_floor.c)
  *     B  how the stop is found and where the loop resumes: T-FIND, the
  *        finder's FIND slot (finder.c fd_rows[]: D-hors first, then D1 D1c
  *        D1w PAIR R7w; span_pick 1e joined Table D's D-hors to it, and

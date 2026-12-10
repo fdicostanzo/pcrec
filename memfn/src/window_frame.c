@@ -80,7 +80,7 @@ static const gate_use use_e_none[] = { { MF_ANY, MF_ANY, MF_PH_DEFINE, 0, GATE_A
 WF_CT_E(ct_e_func, "E-func", CM(FUNC), CM(RETURN), CM(W_SUBJECT))
 WF_CT_E(ct_e_stmt, "E-stmt", CM(STMT), CM(ASSIGN) | CM(ON_MISS), MF_ANY)
 
-/* E-find's and the floor's contracts are their arms' (below). */
+/* E-find's and the floor's contracts are their arms' (window_find.c, window_floor.c). */
 
 /* (the rows' ids: kit.h's wf_frame_row) */
 /* THE ORDER (the kit manager's R1 ruling): the legacy rows first, so every
