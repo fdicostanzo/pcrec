@@ -1183,9 +1183,29 @@ def decline_equal(stream, c_a, c_b):
 # from the movers. Any other difference (a selection, a program, a table)
 # stays a mover. A prefix may hold single underscores (`log_base`; `__` is
 # reserved, cli.md §1.6).
+def _param_names(params):
+    """The parameter NAMES of a C parameter list, in order (`const rx_ctx *ctx`
+    -> ctx, `ptrdiff_t (*capture_spans)[2]` -> capture_spans)."""
+    names = []
+    for p in params.split(b","):
+        m = re.search(rb"\(\s*\*\s*(\w+)\s*\)", p) or re.search(rb"(\w+)\s*(?:\[[^\]]*\]\s*)?$", p.strip())
+        names.append(m.group(1) if m else None)
+    return names
+
+
+def _forwarder_row(m):
+    """A forwarder (`<p>_X(params) { return <p>__X(args); }`) is deleted only
+    when its call passes its own parameters in order [r204 CHECK-6]: one that
+    passes the wrong arguments is text a mover keeps."""
+    args = [a.strip() for a in m.group(4).split(b",")] if m.group(4).strip() else []
+    if _param_names(m.group(3)) == args:
+        return b""
+    return m.group(0)
+
+
 TWIN_NORM = (
-    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))_([a-z][a-z_]*)\([^;{}]*\)\n'
-                rb'\{\n    return \1__\2\([^\n]*\);\n\}\n', re.M), b""),
+    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))_([a-z][a-z_]*)\(([^;{}]*)\)\n'
+                rb'\{\n    return \1__\2\(([^\n]*)\);\n\}\n', re.M), _forwarder_row),
     (re.compile(rb'^static (?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\([^;{}]*\);\n', re.M), b""),
     (re.compile(rb'^static\n', re.M), b""),
     (re.compile(rb'^static ((?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\()', re.M), rb"\1"),
