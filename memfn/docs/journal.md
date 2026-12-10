@@ -4982,3 +4982,12 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Finding: check_targets.sh is red on the Mac (unit N0).
   - Q-1..Q-6 are open.
   neonvd stopped. Launched r209 memfn-neonvd (design round coordinator).
+- r209 memfn-neonvd RULED NOT READY (9295a785f on lane/neonvd2). The algorithm is sound; the placement is not (PREM-11 includes, SLOT-1 vany, SOUND-2 contract, MEAS-1, six enumerating checks, SLOT-4).
+  - Manager choices: SOUND-2 (a); vany skips to body; drop the accessors (D204 add. 1 (3)); SOUND-1 hoist.
+  - SLOT-4 (D147 add. 8) asked of the owner directly; no answer yet.
+  - main: PREM-11 is filed at the build go (notice 8b4cb6c82); process change 1 is adopted (da8226139); r212 is assigned.
+- neonvd2 DELIVERED rev 2 (19f15b392; lanecheck DONE rc=0; docs only; pushed to lane/memfn-neonv). 34 findings answered by id. The probes are committed under neon_v/. window_split.md §9's bullet is corrected.
+  - MEAS-2: the fail0 per-call delta depends on the harness and decides nothing.
+  - MEAS-1 holds: \d{32} rand/eng is +13 %. The first-byte pre-test does NOT fix it, so the trigger fires scan-role narrowing + the pre-test. Open for r212: should the narrowing be the default?
+  - PREM-11 becomes unit P1: drop the region_placed early return; 0 movers.
+  - Launched r212 memfn-neonvd2 (per-unit readiness).
