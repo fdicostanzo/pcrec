@@ -1,7 +1,11 @@
 # unreachtri report (2026-12-10)
 
+## Summary
+
 STATE: delivered (cloud mechrows run dispatched; see the handback). The brief's
 DELIVER file docs/dev/lanes/unreachtri_deliver.txt did not exist at start.
+
+## Diagnosis
 
 Both rows are class (a): the witness text a SAB_REACH_POP pins drifted; the site
 and the detector are intact (no defect (c)).
@@ -16,6 +20,9 @@ and the detector are intact (no defect (c)).
   `^ +exec "\$TIMEOUT_BIN" [0-9]+ "\$BINX" collide$`. Local run: DETECTED,
   pop 1, core 1fail/26pass.
 
+## Fix
+
+Both POPs re-pointed (above), RED on plant / reach held locally.
 Class: a REACH_POP regex pinning a literal source line / literal constant that a
 later change legitimately edited. Siblings: 332 SAB_REACH_POP lines in
 tests/mech/sabotages; same two sub-shapes (a counted constant like C17_ROW_FLOOR,
