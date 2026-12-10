@@ -708,8 +708,10 @@ cbad=0
 if [ "$(uname -m)" != x86_64 ]; then
     bad "the call-form arm reads x86-64 assembly only, and this machine is $(uname -m)"; cbad=1
 fi
+# abi 115 (U3 3d-C): the callee's public `oc_match` is a forwarder (a `jmp`) to the private
+# `oc__match`, which is what a caller in the same TU reaches.
 for t in 'unity:unity.c:ua:le3_mark|call\s+le3\b' 'embedded:ub.c:ub:ub_mark|call\s+ub__code1\b' \
-         'artifact-as-callout:art.c:uc:(call|jmp)\s+oc_match\b' control:ua.c:ua:; do
+         'artifact-as-callout:art.c:uc:(call|jmp)\s+oc__match\b' control:ua.c:ua:; do
     [ "$cbad" = 0 ] || break
     name="${t%%:*}"; rest="${t#*:}"; src="${rest%%:*}"; rest="${rest#*:}"
     caller="${rest%%:*}"; wit="${rest#*:}"

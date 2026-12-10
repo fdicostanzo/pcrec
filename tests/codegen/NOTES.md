@@ -40,3 +40,47 @@ libpcrec.a, sets each of the seven raise-only `pcrec_options` members (its OWN
 member table, never src/core/raise_only.def) to built-in - 1 (refused by
 `pcrec_compile`, the message naming the member), the built-in, 0 and
 2^64 - 1 (compile); the built-ins come from `--list-limits`.
+
+## `card_plt_self.sh` ([CHECKERS] U3 step 3d-C, lane u3bc, 2026-12-09)
+
+Opt-in (not `make test`, not CI): compiles every distinct corpus block x
+{default, `--harness=product`} x {byte, `-e utf8`} `-O2 -fPIC -shared` and
+FAILS on any `call`/`jmp` to `<sym@plt>` with `sym` defined by the same
+object. Named floor: seven witnesses (filter, anchored, rev-end tie, compound,
+VM default, VM FORWARD with a callout, utf8), each required to build, define
+its twin and read 0. `--witnesses-only` runs the floor alone. Main at
+83a7ffa70 reads 4-8 edges per witness (all seven FAIL); the twin tree reads 0.
+`run_residual_twins.sh` reads matcher twins too (a PLT32 relocation against ANY
+symbol the object defines globally, not a pairing with a surviving local twin:
+gcc drops a twin only its forwarder calls, r204 CHECK-3), which is why S4453
+and S1304 ride its mech arm `twins`.
+`--emit-main` is outside the card's population on purpose (r204 EMITTED-1): the
+`main` it writes calls `<prefix>_search` by its exported name, a program entry
+never linked `-shared` (entries.c `entry_twins`), so its one PLT edge is no
+self-call that matters. A cell pcrec compiled and the C compiler refused
+(`build-failed`) FAILS the card, named by id (r204 CHECK-2).
+
+### The static-arm cost record of 3d-C (r204 LANDING-2, 2026-12-09)
+
+The design accepted, read once, the cost of the forwarder: one unconditional
+direct `jmp` per exported entry call from OUTSIDE the artifact (a static or
+non-PIC link; inside the artifact every call is direct). Recorded from review
+r204's counters (`perf stat -e instructions:u`, ONE run per cell, N=200000
+driver loop, `-O2`; instructions only, NOT time, so the PLT hop's latency
+saving is invisible here and the design's x0.70/x0.80 time figures remain the
+bench's to re-read at step 4). Delta = (3d-C tip - base 83a7ffa70), per call:
+
+| pattern (arm) | rx_search | rx_match | find-all (rx_next loop) |
+|---|---|---|---|
+| abc (static, non-PIC) | +5 | 0 | +2 |
+| abc (-fPIC .so) | +1 | +1 | -9 |
+| (?=a)abc product (static) | -3 | +1 | n/a |
+| (?=a)abc product (.so) | +1 | +1 | n/a |
+| a(?C14)b VM forward (static) | +3 | -1 | +6 |
+| a(?C14)b VM forward (.so) | -1 | -1 | +2 |
+| a(b|c)+c VM (static) | 0 | 0 | n/a |
+| a(b|c)+c VM (.so) | +7 | 0 | n/a |
+
+Disassembly (static, filter): `rx_search: endbr64; jmp rx__search`, so the
+forwarder is the promised `jmp`; the sporadic +3..+7 cells are inlining and
+layout shifts, not the hop. A record, not a gate.

@@ -1173,6 +1173,64 @@ def decline_equal(stream, c_a, c_b):
     return decline_normalized(kind, c_a) == decline_normalized(kind, c_b)
 
 
+# [CHECKERS] U3 step 3d-C THE TWIN NORMALIZER (`--twin-normalize`, lane
+# u3bc): the one twin rule writes every entry another emitted entry calls as
+# its static twin `<p>__<entry>`, adds an exported one-line forwarder, a
+# `static` line and a twin prototype, and steps the abi. Both sides lose the
+# forwarders, the twin prototypes and `static` lines, the twins are renamed
+# back to their public names and the abi number is masked where it is
+# printed; a C pattern whose two sides are then equal is a TWIN, counted apart
+# from the movers. Any other difference (a selection, a program, a table)
+# stays a mover. A prefix may hold single underscores (`log_base`; `__` is
+# reserved, cli.md §1.6).
+def _param_names(params):
+    """The parameter NAMES of a C parameter list, in order (`const rx_ctx *ctx`
+    -> ctx, `ptrdiff_t (*capture_spans)[2]` -> capture_spans)."""
+    names = []
+    for p in params.split(b","):
+        m = re.search(rb"\(\s*\*\s*(\w+)\s*\)", p) or re.search(rb"(\w+)\s*(?:\[[^\]]*\]\s*)?$", p.strip())
+        names.append(m.group(1) if m else None)
+    return names
+
+
+def _forwarder_row(m):
+    """A forwarder (`<p>_X(params) { return <p>__X(args); }`) is deleted only
+    when its call passes its own parameters in order [r204 CHECK-6]: one that
+    passes the wrong arguments is text a mover keeps."""
+    args = [a.strip() for a in m.group(4).split(b",")] if m.group(4).strip() else []
+    if _param_names(m.group(3)) == args:
+        return b""
+    return m.group(0)
+
+
+TWIN_NORM = (
+    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))_([a-z][a-z_]*)\(([^;{}]*)\)\n'
+                rb'\{\n    return \1__\2\(([^\n]*)\);\n\}\n', re.M), _forwarder_row),
+    (re.compile(rb'^static (?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\([^;{}]*\);\n', re.M), b""),
+    (re.compile(rb'^static\n', re.M), b""),
+    (re.compile(rb'^static ((?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\()', re.M), rb"\1"),
+    (re.compile(rb'\b((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))__([a-z][a-z_]*)\b'), rb"\1_\2"),
+    (re.compile(rb'\(abi [0-9]+\)'), b"(abi N)"),
+    (re.compile(rb'PCREC_([A-Z0-9]+)_ABI_H \+ 0\) != [0-9]+'), rb"PCREC_\1_ABI_H + 0) != N"),
+    (re.compile(rb'^#define PCREC_([A-Z0-9]+)_ABI_H [0-9]+$', re.M), rb"#define PCREC_\1_ABI_H N"),
+    (re.compile(rb'^    \.abi = [0-9]+,$', re.M), b"    .abi = N,"),
+)
+TWIN_NORMALIZE = False
+
+
+def twin_normalized(blob):
+    for rx, rep in TWIN_NORM:
+        blob = rx.sub(rep, blob)
+    return blob
+
+
+def twin_equal(stream, c_a, c_b):
+    """True when a C stream's two sides differ only by the one twin rule."""
+    if decline_kind(stream) != "c" or c_a is None or c_b is None:
+        return False
+    return twin_normalized(c_a) == twin_normalized(c_b)
+
+
 # `--facts-encodings` ([RUN-POS-SET] B0 part 3, lane altbuild): the listing's
 # encoding list; `byte` alone holds a utf8-only change to the byte half.
 FACTS_ENCODINGS = "byte,utf8"
@@ -1240,6 +1298,7 @@ class StreamResult:
         self.both_refuse = 0
         self.movers = []       # list of (key, hunk)
         self.declines = []     # [CHECKERS] U3 --decline-normalize: keys that moved only in the stamp line set
+        self.twins = []        # [CHECKERS] U3 3d-C --twin-normalize: keys that moved only by the one twin rule
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
@@ -1435,6 +1494,9 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     declined = False
     if hunk is not None and DECLINE_NORMALIZE and decline_equal(stream, c_a, c_b):
         hunk, declined = None, True
+    # a TWIN rides the `declined` slot as the value "twin" (one tuple shape)
+    if hunk is not None and TWIN_NORMALIZE and twin_equal(stream, c_a, c_b):
+        hunk, declined = None, "twin"
     if census_fn is None:
         hit = ok_a and census_hit(c_a)
     else:
@@ -1477,7 +1539,9 @@ def merge_argv_stream(name, rows, mirror):
         res.tags = [collections.Counter(), collections.Counter()]
         res.tag_pats = [collections.defaultdict(set), collections.defaultdict(set)]
     for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
-        if declined:
+        if declined == "twin":
+            res.twins.append(key)
+        elif declined:
             res.declines.append(key)
         if n_declared:
             res.declared_patterns += 1
@@ -1545,8 +1609,13 @@ def composition_task(item, bin_a, bin_b, out_root, timeout, extra):
         if nm.endswith(".c") and (deliver_witness(content_a.decode("utf-8", "replace"))
                                   or deliver_witness(content_b.decode("utf-8", "replace"))):
             deliver = True
-        arts.append((nm, first_diff_hunk(content_a, content_b) if content_a != content_b else None,
-                     nm.endswith(".c") and census_hit(content_a)))
+        hunk = first_diff_hunk(content_a, content_b) if content_a != content_b else None
+        # --twin-normalize: a composition `.c`/`.h` that moved only by the one
+        # twin rule (and the abi number) is a TWIN, the string "TWIN" here
+        if (hunk is not None and TWIN_NORMALIZE and nm.endswith((".c", ".h"))
+                and twin_normalized(content_a) == twin_normalized(content_b)):
+            hunk = "TWIN"
+        arts.append((nm, hunk, nm.endswith(".c") and census_hit(content_a)))
     return f, "ok", (os.path.basename(f), arts, deliver)
 
 
@@ -1577,7 +1646,9 @@ def merge_composition(files, rows):
             artifact_count += 1
             if hit:
                 res.census_hits.add(f"{f}::{nm}")
-            if hunk is not None:
+            if hunk == "TWIN":
+                res.twins.append(f"{f}::{nm}")
+            elif hunk is not None:
                 res.movers.append((f"{f}::{nm}", hunk))
         res.both_ok += 1
     return res, producing, artifact_count, fixture_produced
@@ -2307,6 +2378,9 @@ def report_stream(res, floor=None, identity_required=False):
                  f"both_refuse={res.both_refuse} movers={len(res.movers)} "
                  f"asymmetric={len(res.asymmetric)}")
     ok = True
+    if res.twins:
+        lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
+                     f"counted apart from the movers): {len(res.twins)}")
     if res.declines:
         lines.append(f"  DECLINES (--decline-normalize: moved only in the stamp line set, "
                      f"counted apart from the movers): {len(res.declines)}")
@@ -3679,6 +3753,9 @@ def main():
                     help="[CHECKERS] U3: a pattern whose working side is a declined "
                          "lookaround DFA and which differs only in the stamp line set "
                          "(DECLINE_NORM) is a DECLINE, listed apart, not a mover")
+    ap.add_argument("--twin-normalize", action="store_true",
+                    help="[CHECKERS] U3 3d-C: a C pattern whose sides differ only by the "
+                         "one twin rule (TWIN_NORM) is a TWIN, counted apart, not a mover")
     ap.add_argument("--movers-out", metavar="FILE",
                     help="write every mover and asymmetric key of the base run's "
                          "streams (stream, class, key) to FILE: the report prints "
@@ -3725,6 +3802,8 @@ def main():
     args = ap.parse_args()
     global DECLINE_NORMALIZE
     DECLINE_NORMALIZE = args.decline_normalize
+    global TWIN_NORMALIZE
+    TWIN_NORMALIZE = args.twin_normalize
     global FACTS_ENCODINGS
     FACTS_ENCODINGS = args.facts_encodings
     if args.list_ident_arms:

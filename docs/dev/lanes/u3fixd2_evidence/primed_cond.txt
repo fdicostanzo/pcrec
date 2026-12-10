@@ -1,0 +1,25 @@
+w1	(?<=zq)(?<!bzq)X(?:bzqX)*c	RX_REQ_HANDOFF "0"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 1 after
+  w1	witness '?zqXbzqXc': got 3 9 want 3 9
+  w1	token fuzz [zq,bzqX,X,b,c,?]: records 20000 matching 418 differing 0
+  w1.re	witness '?zqXbzqXc': got nomatch(0) want 3 9
+  w1.re	token fuzz [zq,bzqX,X,b,c,?]: records 20000 matching 418 differing 58; re-entry moves 13581
+w5	(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]	RX_REQ_HANDOFF "-4"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 2 after
+  w5	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  w5	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 20000 matching 7730 differing 0
+  w5.re	witness '?YZQWbYZQWx': got nomatch(0) want 5 11
+  w5.re	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 20000 matching 7730 differing 1235; re-entry moves 10168
+f6	(?<=YZQW)(?:bYZQW)*[^b]	RX_REQ_HANDOFF "-4"	RX_DFA_PREFILTER "memchr"	fact: HOLDS: 15 configurations, 5 priming rows
+  f6	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  f6	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 20000 matching 12106 differing 0
+  f6.re	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  f6.re	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 20000 matching 12106 differing 0; re-entry moves 5235
+c1	(?<!bc)XYZ(?:bcXYZ)*d	RX_REQ_HANDOFF "0"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 1 after
+  c1	witness 'XYZbcXYZd': got 0 9 want 0 9
+  c1	token fuzz [XYZ,bcXYZ,bc,b,c,d,?]: records 20000 matching 1936 differing 0
+  c1.re	witness 'XYZbcXYZd': got nomatch(0) want 0 9
+  c1.re	token fuzz [XYZ,bcXYZ,bc,b,c,d,?]: records 20000 matching 1936 differing 254; re-entry moves 15532
+c2	(?<!-x)XY(?:-xXY)*!	RX_REQ_HANDOFF "0"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 1 after
+  c2	witness 'XY-xXY!': got 0 7 want 0 7
+  c2	token fuzz [XY,-xXY,-x,-,x,!,?]: records 20000 matching 1936 differing 0
+  c2.re	witness 'XY-xXY!': got nomatch(0) want 0 7
+  c2.re	token fuzz [XY,-xXY,-x,-,x,!,?]: records 20000 matching 1936 differing 254; re-entry moves 15532

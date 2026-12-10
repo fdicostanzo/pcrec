@@ -46,6 +46,20 @@ extended by lane graphdesign2 for rev 1 (see `gfmodel.py`'s header) and by lane 
   `m1_*` r134's own model under its `PEEK_MODE` arms, `ctl_gfmin_*` the gfmodel-patch control, `bounds6_sep.out` the switch-plant counts; commands in
   checkers.md's REVISION 3 block); `out/rev4/` rev 4's (`premise_k1_*`, `rev4_k1_*` the predicate model's K1 runs,
   `rerun_rev3_m3_1.cmp` the byte-identity of rev 3's M3-1 re-run; commands in the REVISION 4 block).
+- `restart_theory.md` — lane rstheory (2026-12-09): when a DFA scan restart (a NEXT row's skip and reseed, the entry
+  handoff, 3d-B/3d-D) keeps the answer: the model (a state is its residual; `s0` = the empty-past search of the rest),
+  the theorem (exact per subject: true and empty-past searches from the restart point end alike), the compile-time
+  predicate (ADMIT, the machine fact EN), the known defects as clause violations, and the bounded check's counts.
+- `restart/` — its instruments: `rsoracle.c` (libpcre2 side; build into your scratch dir, never here), `rscheck.py`
+  (reads pcrec's emitted forward tables, applies every restart, three verdicts), `rsgen.py` (the population),
+  `rsrun.py` (pool driver, `JOBS=1` the serial control), `rssum.py` (the summary, order-free), `rsmin.py` (minimality of the emitted forward and priming tables, R-1;
+  args: restart dir, scratch dir holding sweep7.out and bin/); `out/` the run's summaries (rev 0 and rev 1, the control pair).
+  `RSBIN=<dir with pcrec, pcrec-harness, rsoracle> RSWORK=<scratch> python3 -I restart/rsrun.py POOL N JOBS OUT`.
+  Rev 2 (lane rsrev2, r202): rssum.py EXITS 1 on a red condition (`--plants GATE_OUT THM_OUT` adds the plant
+  controls; rscheck reads `RSPLANT`/`RSGATE`); `rsmut.py` (the verdict's failing direction: mutants C3/T7/G1/A1 must go
+  red); `rsexec.py` + `rsexec_drv.c` + `rsexec_oracle.c` (the executed-C verdict, four configurations; build the
+  oracle into scratch, never here; `RSEXEC_CTLPAT` is its control); `rssites.py TREE` (the grep-generated site census,
+  exits 1 on an unmapped row or stale anchor); `out/rev2/` rev 2's outputs (written by job `300-main-rsrev2-check`).
 
 ## Rules
 

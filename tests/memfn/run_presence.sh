@@ -118,7 +118,9 @@ def search_body_start(t, att):
     without one, and `rx_search` itself for a DFA byte artifact. The holder is
     the first of those DEFINITIONS (not the prototype) whose text carries the
     attempt marker `att`; none found is a RED (-1), never a pass."""
-    for name in ("rx__find", "rx_search_run", "rx_search"):
+    # abi 115 (U3 3d-C): the public entries are forwarders; the body is in the private
+    # `rx__search_in` (VM) / `rx__search` (DFA byte), listed before the public names.
+    for name in ("rx__find", "rx__search_run", "rx__search_in", "rx__search", "rx_search_run", "rx_search"):
         m = re.search(r"^(?:static )?(?:__attribute__\(\(\w+\)\) )?int %s\(const unsigned char[^;{]*\{" % name, t, re.M)
         if m:
             e = t.find("\n}\n", m.start())

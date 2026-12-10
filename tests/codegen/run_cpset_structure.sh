@@ -1140,6 +1140,8 @@ fi
 # review r65 A's pick rule (35d352129): the default route keeps BASE's `626172@0`, so the manifest
 # is back at 38505; the K -3 figures hold only under `--engine=vm`, which this census does not run
 # (review r66 TRADE-1, restated by lane l3r66).
+# RE-RECORDED 2026-12-10, lane u3bctri (U3 3d-C, abi 114 -> 115): all twelve EMITTED_BYTES rows,
+# +869..+872 (the private body's name and the public forwarders); no other stamp moved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

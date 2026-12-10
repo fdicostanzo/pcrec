@@ -103,6 +103,7 @@ tests/lookaround/product_value.rxt|accept_value - 1\|accept_cell - 1\|accept_pos
 tests/lookaround/product_resolve.rxt|rx_reverse_twin\[
 tests/lookaround/product_edge.rxt|rx_reverse_is_accepting_at_edge\[
 tests/lookaround/product_never.rxt|_DFA_SCAN *"empty"
+tests/lookaround/product_walk.rxt|_prime_\(fwd\|rev\)(subject, subject_length,
 '
 # (K178) product_never.rxt's "table" is the empty engine's stamp: each block
 # can never match and its only accept hangs off an infeasible start-index
@@ -156,6 +157,22 @@ ROLES='
 (?<=ab)c|anchored_primed_seed_state[
 (?<=ab)c|forward_primed_seed_state[
 x*(?=ab)[ab]+|reverse_primed_seed_state[
+'
+# pattern | side | the walk SHAPE its emitted `<prefix>_prime_<side>` takes (r205
+# R-3): the three shapes are answer-identical BY CONSTRUCTION, so no answer
+# cell can see a defect that sends SYNC or FOLD down to the plain walk; only
+# the walk's text can. sync: the side's scan loop (forward: back from `position`
+# to `low`; reverse: on from `position` to `high`) over `_prime_<side>_sync[`;
+# fold: the count expression and no table; walk: the table loop, no scan, no
+# fold. Two lines per shape, one per direction; each pattern is a
+# product_walk.rxt witness.
+SHAPES='
+(?<=ab)c|fwd|sync
+a+(?=baz)|rev|sync
+(?<=(?s).{3})x|fwd|fold
+a+(?=(?s).{4})|rev|fold
+(?<=a(?s).{2})x|fwd|walk
+x+(?=(?s).a)|rev|walk
 '
 # file | pattern | subject | `_next` list from 0, libpcre2's global loop
 FINDALL='
@@ -404,6 +421,31 @@ while IFS='|' read -r pat table; do
     if grep -qF "$table" "$WORK/art.c"; then ok "role '$pat' carries $table"
     else bad "role '$pat' carries no $table"; fi
 done <<< "$ROLES"
+
+# the walk SHAPE of each side (r205 R-3): the text of `<prefix>_prime_<side>`
+nshapes=0
+while IFS='|' read -r pat side shape; do
+    [ -n "$pat" ] || continue
+    nshapes=$((nshapes + 1))
+    if ! compile "$pat" all; then bad "shape '$pat': does not compile: $(head -1 "$WORK/err")"; continue; fi
+    body="$(sed -n "/^static inline unsigned [a-z_0-9]*_prime_${side}(/,/^}/p" "$WORK/art.c")"
+    if [ -z "$body" ]; then bad "shape '$pat': no ${side} walk emitted"; continue; fi
+    case "$shape:$side" in
+        sync:fwd) want='while (position > low && !' ;;
+        sync:rev) want='while (position < high && !' ;;
+        fold:*)   want=' ? ' ;;
+        walk:*)   want="_prime_${side}_next[row" ;;
+    esac
+    if ! printf '%s\n' "$body" | grep -qF -- "$want"; then bad "shape '$pat' (${side}): the walk is not ${shape}-shaped (no \`$want\`)"; continue; fi
+    case "$shape" in
+        sync) printf '%s\n' "$body" | grep -q "_sync\[" || { bad "shape '$pat': sync shape reads no _sync[ table"; continue; } ;;
+        fold) printf '%s\n' "$body" | grep -q "(unsigned)(" && ! printf '%s\n' "$body" | grep -q "_next\[" ||
+                  { bad "shape '$pat': fold shape is not the table-free count"; continue; } ;;
+        walk) if printf '%s\n' "$body" | grep -q "_sync\[\|(unsigned)("; then bad "shape '$pat': walk shape carries a sync scan or fold"; continue; fi ;;
+    esac
+    ok "shape '$pat' (${side}) is ${shape}"
+done <<< "$SHAPES"
+[ "$nshapes" -eq 6 ] || bad "shapes: $nshapes rows, expected 6 (a fast-path shape x a direction)"
 
 # K176: a dead reverse start takes the no-start exit, sanitizer-clean
 SAN="-fsanitize=address,undefined -fno-sanitize-recover=all"

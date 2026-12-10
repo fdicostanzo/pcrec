@@ -427,7 +427,11 @@ primed-reverse|reverse_primed_seed_state[|
 forward-decode|forward_accept_value|
 reverse-chain-on-resolves|rx_reverse_twin[|reverse_scan
 by-class-dist|is_accepting_by_class|forward_accept_value'
-SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=41 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
+# primed-forward 41 -> 40 (2026-12-10, u3balook): `(?<=a)(?<=ab)c` (lookbehind.rxt:257) is
+# a never-match (the byte before c cannot be both a and b); K178's fix (d5bf65ea0, abi
+# 113 -> 114) moved its artifact to the empty engine (RX_DFA_SCAN "empty"), so it no
+# longer carries forward_primed_seed_state[. Not 3d-A: main's binary counts 40 too.
+SITES_WANT='resolve-twin=11 reverse-min=11 edge-table=2 primed-forward=40 primed-reverse=3 forward-decode=3 reverse-chain-on-resolves=1 by-class-dist=1'
 case " $LOOK_FLAGS " in *" --harness=product "*) count_sites=1 ;; *) count_sites=0 ;; esac
 : > "$WORKDIR/site_hits"
 SUBJ_SHARED="$SUBJDIR"

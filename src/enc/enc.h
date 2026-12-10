@@ -611,12 +611,10 @@ void pcrec_enc_emit_defs(StrBuf *sb, const PcrecEnc *e, unsigned mask,
  * body that calls one; `pcrec_enc_emit_defs` then writes each EXPORTED entry
  * as a forwarder to its twin, and every internal call goes to the twin. */
 /* [FINDALL-NEXT] writes the twin's second `_` (`<p>_` + this + `<name>`)
- * inside the scaffold bracket. */
+ * inside the scaffold bracket. A call from inside the artifact names a twin
+ * through the entry layer's one accessor, `pcrec_entry_call_name`
+ * (src/gen/entries.c, [U3 3d-C]), which writes this byte. */
 void pcrec_enc_twin_mark(StrBuf *sb);
-/* The name of out-of-line entry `name`'s twin, `<prefix>__<name>`, for a
- * call from inside the artifact: the one place that knows the mark goes
- * between the prefix and the name. */
-void pcrec_enc_twin_name(StrBuf *sb, const char *prefix, const char *name);
 void pcrec_enc_emit_twins(StrBuf *sb, const PcrecEnc *e, unsigned mask,
                           const char *prefix, const char *attr, unsigned drop);
 /* [CLS-TREE] S4 the `inline_def` entries' definitions, for a caller to place

@@ -104,9 +104,11 @@ def check_one(d, pid, req, exported, kept):
     names = [] if kept == "-" else kept.split(",")
     # [FINDALL-NEXT] an exported residual entry is a forwarder to its static
     # twin `rx__<name>` (a local symbol of the plain object), and a kept one
-    # is the twin alone.
-    PL = nm(plain_o, False)
-    keep = [("rx__" + n) if ("rx__" + n) in PL else ("rx_" + n)
+    # is the twin alone. [CHECKERS] U3 step 3d-C: the one twin rule extends
+    # that to every entry another EMITTED entry calls, so whether a kept
+    # matcher entry is its twin is a fact of THIS request's closure (keep
+    # `search` alone and nothing calls it), read off the request's own text.
+    keep = [("rx__" + n) if (b"rx__" + n.encode() + b"(") in text else ("rx_" + n)
             for n in names if ("rx_" + n) in P]
     tu = src
     if keep:
