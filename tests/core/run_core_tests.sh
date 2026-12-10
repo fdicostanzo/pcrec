@@ -23,6 +23,8 @@ set -u
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# every checker binary below runs under a wall bound (S3789 hung 3 h in product_check, cloud run 48415078121)
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"   # [REVW.U L5-R0] unit_build; also sources cc_resolve.sh
 KEEP="${KEEP:-0}"
 
@@ -55,7 +57,7 @@ if ! unit_build "$BIN" "$SCRIPT_DIR/sat_arith_check.c"; then
     exit 1
 fi
 OUT="$WORKDIR/sat_arith_check.out"
-"$BIN" | tee "$OUT"
+"$TIMEOUT_BIN" 900 "$BIN" | tee "$OUT"
 bin_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN's
 if [ "$bin_rc" -eq 0 ]; then
     ok "sat_arith_check: $(grep -c '^PASS' "$OUT") sub-checks green"
@@ -77,7 +79,7 @@ if ! unit_build "$BIN2" "$SCRIPT_DIR/sb_fragf_check.c"; then
     exit 1
 fi
 OUT2="$WORKDIR/sb_fragf_check.out"
-"$BIN2" | tee "$OUT2"
+"$TIMEOUT_BIN" 900 "$BIN2" | tee "$OUT2"
 bin2_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN2's
 if [ "$bin2_rc" -eq 0 ]; then
     ok "sb_fragf_check: $(grep -c '^PASS' "$OUT2") sub-checks green"
@@ -102,7 +104,6 @@ OUTS="$WORKDIR/scope_check.out"
 # fork chain, measured 665 MB in 3 s) instead of failing; the timeout makes
 # that a red (rc 124) rather than a hung suite. GNU timeout signals the
 # whole process group, so the forked drill children die with it.
-. "$ROOT_DIR/tests/lib/timeout_bin.sh"
 "$TIMEOUT_BIN" 60 "$BINS" 2>&1 | tee "$OUTS"
 bins_rc="${PIPESTATUS[0]}"
 if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 24 ]; then
@@ -124,7 +125,7 @@ if ! unit_build "$BINP" "$SCRIPT_DIR/partition_check.c"; then
     exit 1
 fi
 OUTP="$WORKDIR/partition_check.out"
-"$BINP" 2>&1 | tee "$OUTP"
+"$TIMEOUT_BIN" 900 "$BINP" 2>&1 | tee "$OUTP"
 binp_rc="${PIPESTATUS[0]}"
 if [ "$binp_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTP")" -ge 14 ]; then
     ok "partition_check: $(grep -c '^PASS' "$OUTP") sub-checks green"
@@ -262,7 +263,7 @@ OUTX="$WORKDIR/product_check.out"
 # shadow reservation is refused by a virtual-memory limit).
 (
     if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
-    exec "$BINX"
+    exec "$TIMEOUT_BIN" 900 "$BINX"
 ) 2>&1 | tee "$OUTX"
 binx_rc="${PIPESTATUS[0]}"
 if [ "$binx_rc" -eq 77 ]; then
@@ -278,7 +279,7 @@ if [ "$binx_rc" -ne 77 ]; then
     OUTC="$WORKDIR/product_check_collide.out"
     (
         if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
-        exec "$BINX" collide
+        exec "$TIMEOUT_BIN" 900 "$BINX" collide
     ) 2>&1 | tee "$OUTC"
     binc_rc="${PIPESTATUS[0]}"
     if [ "$binc_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_PASS" ] &&
@@ -304,7 +305,7 @@ if ! unit_build "$BIN3" "$SCRIPT_DIR/sb_stamp_check.c"; then
     exit 1
 fi
 OUT3="$WORKDIR/sb_stamp_check.out"
-"$BIN3" | tee "$OUT3"
+"$TIMEOUT_BIN" 900 "$BIN3" | tee "$OUT3"
 bin3_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN3's
 if [ "$bin3_rc" -eq 0 ]; then
     ok "sb_stamp_check: $(grep -c '^PASS' "$OUT3") sub-checks green"
@@ -325,7 +326,7 @@ if ! unit_build "$BIN4" "$SCRIPT_DIR/features_opt_check.c"; then
     exit 1
 fi
 OUT4="$WORKDIR/features_opt_check.out"
-"$BIN4" | tee "$OUT4"
+"$TIMEOUT_BIN" 900 "$BIN4" | tee "$OUT4"
 bin4_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN4's
 if [ "$bin4_rc" -eq 0 ]; then
     ok "features_opt_check: $(grep -c '^PASS' "$OUT4") sub-checks green"
@@ -346,7 +347,7 @@ if ! unit_build "$BIN5" "$SCRIPT_DIR/varexp_check.c"; then
     exit 1
 fi
 OUT5="$WORKDIR/varexp_check.out"
-"$BIN5" | tee "$OUT5"
+"$TIMEOUT_BIN" 900 "$BIN5" | tee "$OUT5"
 bin5_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN5's
 if [ "$bin5_rc" -eq 0 ]; then
     ok "varexp_check: $(grep -c '^PASS' "$OUT5") sub-checks green"
