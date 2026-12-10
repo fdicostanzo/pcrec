@@ -4322,6 +4322,79 @@ int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
     return seed_cell(d, row, u);
 }
 
+/* [CHECKERS] U3 3d-B R-2 THE FACT `s0-fresh` of a primed forward machine `d`
+ * over its priming table `pt`: at every configuration the forward scan can
+ * reach in which its state is `s0`, the start-index column's cell for that
+ * configuration's priming row and last byte's class is `s0` too, so a fresh
+ * start there IS the running state (restart theory REVISION 2 §3.2: it
+ * implies EN). A configuration is (forward state, priming row, class of the
+ * last byte, or none), explored from every entry the scan can take (`s0`,
+ * row 0, no byte, at position 0; for every reachable priming row and every
+ * byte after it, the column's cell at the row that byte leads to) and stepped
+ * by every joint (forward class, priming class) of a byte. Read on the
+ * machine's final numbering, before any pass rewrites `tr` (the call site,
+ * `pcrec_build_min_dfa`). CHARGED to PCREC_MAX_TABLE_ENTRIES: the walk's
+ * whole configuration space (states x rows x (classes + 1)) plus the start
+ * enumeration (rows x 256); an exceeded charge answers FALSE, which declines
+ * (never wrong). */
+bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (d->s0 < 0) return true;              /* the scan never holds `s0` */
+    const long long nrow = pt->nrows, ncl = d->ncls, nlast = ncl + 1;
+    const long long space = (long long)d->n * nrow * nlast;
+    const long long limit = pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES));
+    if (space + nrow * 256 > limit) return false;
+    /* the joint byte classes, one representative byte each */
+    int rep[256], nrep = 0;
+    for (int b = 0; b < 256; b++) {
+        int k = 0;
+        while (k < nrep && !(d->clsmap[rep[k]] == d->clsmap[b]
+                             && pt->clsmap[rep[k]] == pt->clsmap[b])) k++;
+        if (k == nrep) rep[nrep++] = b;
+    }
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)space, 1);
+    int *queue = pcrec_scope_malloc(&sc, (size_t)space * sizeof *queue);
+    uint8_t *rowseen = pcrec_scope_calloc(&sc, (size_t)nrow, 1);
+    int *rows = pcrec_scope_malloc(&sc, (size_t)nrow * sizeof *rows);
+    long long qn = 0, rn = 0;
+#define FRESH_PUSH(st_, r_, l_) do { \
+        long long key_ = ((long long)(st_) * nrow + (r_)) * nlast + (l_); \
+        if ((st_) >= 0 && !seen[key_]) { seen[key_] = 1; queue[qn++] = (int)key_; } \
+    } while (0)
+    rows[rn++] = 0; rowseen[0] = 1;              /* the reachable priming rows */
+    for (long long i = 0; i < rn; i++)
+        for (int q = 0; q < pt->ncls; q++) {
+            int r2 = pt->tr[(size_t)rows[i] * (size_t)pt->ncls + (size_t)q];
+            if (!rowseen[r2]) { rowseen[r2] = 1; rows[rn++] = r2; }
+        }
+    FRESH_PUSH(d->s0, 0, ncl);                   /* position 0: no byte before */
+    for (long long i = 0; i < rn; i++)
+        for (int b = 0; b < 256; b++) {
+            int r = pt->tr[(size_t)rows[i] * (size_t)pt->ncls + pt->clsmap[b]];
+            int c = d->clsmap[b];
+            FRESH_PUSH(pcrec_dfa_seed_of(cx, d, r, d->catom[c]), r, c);
+        }
+    bool fresh = true;
+    for (long long h = 0; h < qn && fresh; h++) {
+        const long long key = queue[h];
+        const int last = (int)(key % nlast), r = (int)(key / nlast % nrow);
+        const int st = (int)(key / nlast / nrow);
+        if (st == d->s0 && last < ncl && pcrec_dfa_seed_of(cx, d, r, d->catom[last]) != d->s0) {
+            fresh = false;
+            break;
+        }
+        for (int k = 0; k < nrep; k++) {
+            const int b = rep[k];
+            FRESH_PUSH(d->st[st].tr[d->clsmap[b]],
+                       pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[b]], d->clsmap[b]);
+        }
+    }
+#undef FRESH_PUSH
+    pcrec_scope_close(&sc);
+    return fresh;
+}
+
 /* [CHECKERS] U2e the decline readers' declared rows (internal.h
  * `PcrecDeclineSite`; checkers.md §3.10's seed-site table): each site's
  * HAZARD, as the member of the machine-fact record that states it.

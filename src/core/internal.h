@@ -3359,6 +3359,12 @@ typedef struct {
      * members); read by the emitter's edge guard, fold and table. NULL
      * elsewhere. Arena. */
     const uint8_t *edge_read;
+    /* [CHECKERS] U3 3d-B R-2 `s0-fresh` (`pcrec_dfa_s0_fresh`): on a PRIMED
+     * forward machine, every reachable configuration whose state is `s0`
+     * has `s0` as its fresh primed start. Written by `pcrec_build_min_dfa`
+     * after the machine's last minimization and before any pass rewrites
+     * `tr`; false = no proof (a zeroed record claims nothing). */
+    bool s0_fresh;
 } PcrecDfaFacts;
 
 typedef struct {
@@ -9082,6 +9088,10 @@ bool pcrec_dfa_needs_seed(const Dfa *d);
  * agree on it: the reseed's own guard, the candidate landing, and the two
  * mirrors of precondition (8) (src/gen/emit_dfa.c). */
 bool pcrec_dfa_reseed_writes(const Dfa *d);
+/* [CHECKERS] U3 3d-B R-2 the machine fact `s0-fresh` of a primed forward
+ * machine over its priming table (src/ir/dfa.c, the walk and its charge);
+ * computed once at `pcrec_build_min_dfa`, stored in `PcrecDfaFacts`. */
+bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt);
 bool pcrec_dfa_needs_gseed(const Dfa *d);
 bool pcrec_dfa_gseed_varies(const Dfa *d);
 bool pcrec_dfa_boundary_start(const Dfa *d);

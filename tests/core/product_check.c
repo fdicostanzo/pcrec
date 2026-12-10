@@ -404,6 +404,14 @@ static const Case cases[] = {
      * in its EDGE accept, so a compare of accept and adist alone (plant
      * S4303) misreads it; no other case holds such a state */
     { "(?<!ab)c\\b",                                 "abc ", CK_PRODUCT },
+    /* [CHECKERS] U3 3d-B R-2 THE `s0-fresh` CONTROL (F-4's four fact-FAILS
+     * hazard rows, checkers.md 3d-B): a minimization merge puts an
+     * in-flight thread in `s0` whose fresh primed start differs, so the
+     * build's fact and the independent letter must both read 0 here */
+    { "(?<!bc)XYZ(?:bcXYZ)*d",                       "XYZbcd", CK_PRODUCT },
+    { "(?<!-x)XY(?:-xXY)*!",                         "XY-x!", CK_PRODUCT },
+    { "(?<=zq)(?<!bzq)X(?:bzqX)*c",                  "zqXbc", CK_PRODUCT },
+    { "(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]",           "YZQWbx", CK_PRODUCT },
 };
 enum { NCASES = (int)(sizeof cases / sizeof cases[0]) };
 
@@ -800,6 +808,87 @@ static void premise_tally(Ctx *cx, const PcrecPrime *pt, const char *pat, const 
     if (prem_bad++ == 0)
         snprintf(prem_first, sizeof prem_first, "%s (%s, before %d, %d rows)", pat, side,
                  pt->before, pt->nrows);
+}
+
+/* [CHECKERS] U3 3d-B R-2 THE `s0-fresh` LETTER, read INDEPENDENTLY of the
+ * build's walk (`pcrec_dfa_s0_fresh`, src/ir/dfa.c): F-2's walk
+ * (`fresh_fact.py`, u3bdfix2's `fresh_fact3.py`) ported to C over the
+ * in-memory machine at the fact's own stage (after the last minimization,
+ * before the scan-edge pass). Independent CODE, shared DATA: a depth-first
+ * walk stepping every BYTE (no joint-class representatives), over
+ * configurations (forward state, priming row, last byte + 1, 0 = none),
+ * the fresh start read through the column per byte. The in-memory priming
+ * table is whole on every machine, so the emitted LENGTH-FOLD form
+ * (`rx_prime_fwd` as `at > W ? W : at`, r207 U3BD-8) needs no branch here:
+ * it is a spelling of this table. Returns 1 holds, 0 fails, -1 unchecked
+ * (over S0F_SPACE_MAX configurations). */
+#define S0F_SPACE_MAX 32000000
+/* the population floors (measured 2026-12-10, lane u3bb: 36 hold, 4 fail; the
+ * collide pass runs no CK_UTF8 case, 31 hold; raise when cases are added) */
+#define S0F_HOLDS_MIN 36
+#define S0F_HOLDS_MIN_COLLIDE 31
+#define S0F_FAILS_MIN 4
+static int s0f_holds, s0f_fails, s0f_skip, s0f_bad;
+static char s0f_first[160];
+static int s0fresh_indep(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (d->s0 < 0) return 1;
+    const size_t R = (size_t)pt->nrows, N = (size_t)d->n, L = 257;
+    if (N * R * L > S0F_SPACE_MAX) return -1;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, N * R * L, 1);
+    uint32_t *stack = pcrec_scope_malloc(&sc, N * R * L * sizeof *stack);
+    size_t sp = 0;
+    uint8_t *rows = pcrec_scope_calloc(&sc, R, 1);
+    /* the reachable rows, to a fixed point */
+    rows[0] = 1;
+    for (bool grew = true; grew; ) {
+        grew = false;
+        for (size_t r = 0; r < R; r++)
+            for (int b = 0; rows[r] && b < 256; b++) {
+                int r2 = pt->tr[r * (size_t)pt->ncls + pt->clsmap[b]];
+                if (!rows[r2]) { rows[r2] = 1; grew = true; }
+            }
+    }
+#define S0F_VISIT(st_, r_, l_) do { if ((st_) >= 0) { \
+        size_t k_ = ((size_t)(st_) * R + (size_t)(r_)) * L + (size_t)(l_); \
+        if (!seen[k_]) { seen[k_] = 1; stack[sp++] = (uint32_t)k_; } } } while (0)
+    S0F_VISIT(d->s0, 0, 0);
+    for (size_t r0 = 0; r0 < R; r0++)
+        for (int b = 0; rows[r0] && b < 256; b++) {
+            int r = pt->tr[r0 * (size_t)pt->ncls + pt->clsmap[b]];
+            S0F_VISIT(pcrec_dfa_seed_of(cx, d, r, d->catom[d->clsmap[b]]), r, b + 1);
+        }
+    int holds = 1;
+    while (sp > 0 && holds) {
+        size_t k = stack[--sp];
+        int last = (int)(k % L), r = (int)(k / L % R), st = (int)(k / L / R);
+        if (st == d->s0 && last > 0 &&
+            pcrec_dfa_seed_of(cx, d, r, d->catom[d->clsmap[last - 1]]) != d->s0)
+            holds = 0;
+        for (int b = 0; holds && b < 256; b++)
+            S0F_VISIT(d->st[st].tr[d->clsmap[b]],
+                      pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[b]], b + 1);
+    }
+#undef S0F_VISIT
+    pcrec_scope_close(&sc);
+    return holds;
+}
+
+/* The letter against the build's fact on a primed forward machine; one
+ * `S0FRESH` line per machine (the opt-in corpus pass reads them). */
+static void s0fresh_agree(Ctx *cx, const Dfa *d, const PcrecPrime *pt, const char *pat)
+{
+    if (!pt || d->overflowed || !pcrec_dfa_primed(d)) return;
+    const int v = s0fresh_indep(cx, d, pt);
+    printf("S0FRESH\t%d\t%d\t%s\n", v, (int)d->facts.s0_fresh, pat);
+    if (v < 0) { s0f_skip++; return; }
+    if (v) s0f_holds++; else s0f_fails++;
+    if (v == (int)d->facts.s0_fresh) return;
+    fprintf(stderr, "FAIL: %s: s0-fresh: the build reads %d, the independent walk %d\n",
+            pat, (int)d->facts.s0_fresh, v);
+    fail_n++;
+    if (s0f_bad++ == 0) snprintf(s0f_first, sizeof s0f_first, "%s", pat);
 }
 
 /* The forward start state at `from` (`s0` at the subject's start, else the
@@ -1218,6 +1307,7 @@ static void run_case(Ctx *cx, Ast *root)
     bool built_chk = fn->nchk > 0;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    s0fresh_agree(cx, fd, fn->prime, k->pat);    /* before the scan-edge pass */
     reach_agree(cx, fn, k->pat);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
                     PCREC_MAX_TABLE_ENTRIES, fn->start, false);
@@ -1771,6 +1861,7 @@ static void run_utf8(Ctx *cx, Ast *root)
      * the checkers inside it are wrapped NONE by their build (3.1) */
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
+    s0fresh_agree(cx, fd, fn->prime, k->pat);    /* before the scan-edge pass */
     reach_agree(cx, fn, k->pat);
     /* the characters of `alpha` */
     const char *ch[8];
@@ -2237,6 +2328,23 @@ int main(int argc, char **argv)
                     "walk (first %s; floor %d tables, %d unchecked, none allowed)\n",
                     prem_bad, prem_tables, prem_bad ? prem_first : "-",
                     PREMISE_TABLES_MIN, prem_skip);
+            fail_n++;
+        }
+        /* [CHECKERS] U3 3d-B R-2 THE `s0-fresh` LETTER: every primed forward
+         * machine the cases build, the build's fact equal to the independent
+         * walk; both readings must occur (floors S0F_HOLDS_MIN/S0F_FAILS_MIN) */
+        const int s0f_hmin = only_collide ? S0F_HOLDS_MIN_COLLIDE : S0F_HOLDS_MIN;
+        if (s0f_bad == 0 && s0f_skip == 0 && s0f_holds >= s0f_hmin &&
+            s0f_fails >= S0F_FAILS_MIN) {
+            printf("PASS: s0-fresh: %d primed forward machines, the build's fact = the "
+                   "independent walk (%d hold, %d fail; checkers.md 3d-B R-2)\n",
+                   s0f_holds + s0f_fails, s0f_holds, s0f_fails);
+            pass_n++;
+        } else {
+            fprintf(stderr, "FAIL: s0-fresh: %d disagree (first %s); %d hold (floor %d), "
+                    "%d fail (floor %d), %d unchecked (none allowed)\n", s0f_bad,
+                    s0f_bad ? s0f_first : "-", s0f_holds, s0f_hmin, s0f_fails,
+                    S0F_FAILS_MIN, s0f_skip);
             fail_n++;
         }
         /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool
