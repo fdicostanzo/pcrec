@@ -1,0 +1,12 @@
+reach-dense	-	(?<=(?s).{64})x
+grow-nlb-x300	-	(?<!x{300})c+
+grow-lb-a300	-	(?<=a{300})c+
+grow-lb-alnum36	-	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+grow-lb-ab64	-	(?<=ab{64})b*
+end-lb-c-z-norevend	-fno-rev-end	(?<=ab)c*\z
+lkb-neg	-	(?<!item )done
+asr-lb-varwidth	-e utf8	(?<=a|é)x
+asr-lb-neg	-e utf8	(?<!日)本
+foobar	-	(?<=foobar)\d*x
+w1-hazard	-	(?<=zq)(?<!bzq)X(?:bzqX)*c
+w2-hazard	-	(?<=zq)(?<!bzq)(?:bzq)*c

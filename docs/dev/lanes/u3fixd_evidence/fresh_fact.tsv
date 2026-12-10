@@ -1,0 +1,12 @@
+reach-dense	0	none	HOLDS: 130 configurations, 65 priming rows, 2 forward classes
+grow-nlb-x300	0	byte-class	HOLDS: 304 configurations, 301 priming rows, 3 forward classes
+grow-lb-a300	0	memchr	HOLDS: 304 configurations, 301 priming rows, 3 forward classes
+grow-lb-alnum36	0	memchr	HOLDS: 75 configurations, 37 priming rows, 38 forward classes
+grow-lb-ab64	-32	none	HOLDS: 69 configurations, 66 priming rows, 3 forward classes
+end-lb-c-z-norevend	-2	memchr-bounded	HOLDS: 7 configurations, 3 priming rows, 4 forward classes
+lkb-neg	0	byte-class	HOLDS: 18 configurations, 6 priming rows, 9 forward classes
+asr-lb-varwidth	0	byte-class	HOLDS: 8 configurations, 3 priming rows, 5 forward classes
+asr-lb-neg	0	memchr	HOLDS: 12 configurations, 4 priming rows, 6 forward classes
+foobar	none	memchr	HOLDS: 16 configurations, 7 priming rows, 8 forward classes
+w1-hazard	0	byte-class	FAILS: s0 reached at priming row 1 after a byte of class 2, where the fresh start is cell 30; path <past at row 2, then byte 0x71>Xb
+w2-hazard	none	byte-class	FAILS: s0 reached at priming row 1 after a byte of class 1, where the fresh start is cell 20; path <past at row 2, then byte 0x71>b

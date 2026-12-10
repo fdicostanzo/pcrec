@@ -5424,3 +5424,19 @@ tests/lookaround/product_never.rxt:84	--features lookaround,assertions,modifiers
 # pinregen k178 landing (merge tip) (2026-12-06): +2 rows (corpus, census_s1.py NO_BENCH=1), -1 gone (1 re-keyed same options and hex, 0 lost)
 tests/size/size_decline_nfa.rxt:12		617b302c36353533357d62
 tests/size/size_term.rxt:33	--engine=vm	283f3a283f3a283f3a283f3a283f3a283f3a617c62297b34317d297b34317d297b34317d297b34317d297b34317d297b34317d
+# pinregen (2026-12-09): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/offsetskip/offset_skip.rxt:349	--features lookaround	283f3c21622958595a283f3a6258595a292a63
+tests/offsetskip/offset_skip.rxt:358	--features assertions	5c6258595a283f3a6258595a292a63
+tests/offsetskip/offset_skip.rxt:365	--features assertions	5c626162283f3a636162292a64
+tests/offsetskip/offset_skip.rxt:373	--features assertions	5c624142283f3a5f4142292a63
+tests/offsetskip/offset_skip.rxt:380	--features assertions	5c626974656d283f3a786974656d292a20646f6e65
+tests/offsetskip/offset_skip.rxt:387	--features lookaround	283f3c21782968656c6c6f283f3a7868656c6c6f292a776f726c64
+tests/offsetskip/run_pinned.rxt:124	--features lookaround,classes	283f3c215b612d7a5d29616263283f3a64616263292a65
+# pinregen (2026-12-10): +7 rows (corpus, census_s1.py NO_BENCH=1), -0 gone (0 re-keyed same options and hex, 0 lost)
+tests/lookaround/product_walk.rxt:101	--features lookaround,modifiers	782b283f3d283f73292e6129
+tests/lookaround/product_walk.rxt:110	--features lookaround	283f3c3d5b302d395d7b327d7c5b612d7a5d782921
+tests/lookaround/product_walk.rxt:40	--features lookaround,modifiers	283f3c3d283f73292e7b337d2978
+tests/lookaround/product_walk.rxt:53	--features lookaround,modifiers	612b283f3d283f73292e7b347d29
+tests/lookaround/product_walk.rxt:64	--features lookaround	283f3c3d61627c78797a2963
+tests/lookaround/product_walk.rxt:78	--features lookaround	612b283f3d62617a29
+tests/lookaround/product_walk.rxt:89	--features lookaround,modifiers	283f3c3d61283f73292e7b327d2978

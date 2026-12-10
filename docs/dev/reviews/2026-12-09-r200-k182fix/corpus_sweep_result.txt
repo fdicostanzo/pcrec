@@ -1,0 +1,42 @@
+Wed Dec  9 03:12:00 PM EST 2026
+      --- 
+      +++ 
+      @@ -550,4 +550,6 @@
+                   if (cand < subject_length) {
+      -                scan_position = cand;
+      -                forward_state = scan_position ? rx_forward_seed_state[rx_forward_byte_class[subject[scan_position - 1]]] : 0;
+    tests/assertions/wordb_vm.rxt:pattern:b'(\\Bfoo)':
+      --- 
+      +++ 
+      @@ -550,4 +550,6 @@
+                   if (cand < subject_length) {
+      -                scan_position = cand;
+      -                forward_state = scan_position ? rx_forward_seed_state[rx_forward_byte_class[subject[scan_position - 1]]] : 0;
+-- stream: c-vm --
+  population=7971 both_ok(reach)=7301 both_refuse=670 movers=0 asymmetric=0
+
+population: argv=7971 composition_files=479 composition_producing=0 composition_artifacts=0
+elapsed: 37.6s
+emit_sweep: DONE rc=1
+rc=1
+--- movers
+#stream	class	key
+c-default	mover	tests/assertions/d27/composition.rxt:pattern:b'\\B\\Kcat'
+c-default	mover	tests/assertions/d27/word_boundary.rxt:pattern:b'(\\bcat\\b)+'
+c-default	mover	tests/assertions/kreset.rxt:pattern:b'\\ba\\Kb\\b'
+c-default	mover	tests/assertions/wordb_vm.rxt:pattern:b'(\\bfoo)'
+c-default	mover	tests/assertions/wordb_vm.rxt:pattern:b'(\\Bfoo)'
+c-default	mover	tests/assertions/wordb_vm.rxt:pattern:b'(\\bfoo\\b)'
+c-default	mover	tests/lookaround/d27_l1/l1d27_witnesses.rxt:pattern:b'(?<!x)ab(?<!xb)'
+c-default	mover	tests/lookaround/d27_l3/l3d27_witnesses.rxt:pattern:b'(?>(?<=x)y|z)w'
+c-default	mover	tests/lookaround/d27_l3/l3d27_witnesses.rxt:pattern:b'(?>(?<=x)y|z)w'
+c-default	mover	tests/lookaround/d27_l3/l3d27_witnesses.rxt:pattern:b'(?:(?<=x)ab|cb)d'
+c-default	mover	tests/lookaround/d27_l3/l3d27_witnesses.rxt:pattern:b'(?:(?<=x)ab|cb)d'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'(?<!b)XYZ(?:bXYZ)*c'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'\\bXYZ(?:bXYZ)*c'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'\\bab(?:cab)*d'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'\\bAB(?:_AB)*c'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'\\bitem(?:xitem)* done'
+c-default	mover	tests/offsetskip/offset_skip.rxt:pattern:b'(?<!x)hello(?:xhello)*world'
+c-default	mover	tests/offsetskip/run_pinned.rxt:pattern:b'(?<![a-z])abc(?:dabc)*e'
+c-default	mover	tests/possessify/composition_d27.rxt:pattern:b'(?:\\b(?1)|x)(a+)'

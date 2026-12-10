@@ -1,0 +1,35 @@
+('B+D', 'keepwrong') 408
+('B+D', 'rows') 17
+('B+D', 'skiprowsred') 8
+('B+D', 'skipwrong') 5804
+('n/a', 'no NEXT block') 10
+('n/a', 'no handoff entry') 50
+('shape=edge-entry', 'keepwrong') 0
+('shape=edge-entry', 'matched') 12128
+('shape=edge-entry', 'rows') 3
+('shape=edge-entry', 'skiprowsred') 0
+('shape=edge-entry', 'skipwrong') 0
+('shape=plain', 'keepwrong') 0
+('shape=plain', 'matched') 32507
+('shape=plain', 'rows') 16
+('shape=plain', 'skiprowsred') 0
+('shape=plain', 'skipwrong') 0
+('shape=viewed/by-class', 'keepwrong') 0
+('shape=viewed/by-class', 'matched') 42463
+('shape=viewed/by-class', 'rows') 15
+('shape=viewed/by-class', 'skiprowsred') 0
+('shape=viewed/by-class', 'skipwrong') 0
+hands ('shape=edge-entry', 'CAND') 2
+hands ('shape=edge-entry', 'LOWER/none') 1
+hands ('shape=plain', 'CAND') 12
+hands ('shape=plain', 'LOWER/none') 4
+hands ('shape=viewed/by-class', 'CAND') 8
+hands ('shape=viewed/by-class', 'LOWER/none') 7
+SKIP-RED ('D15', 'B+D', '30')
+SKIP-RED ('D30', 'B+D', '781')
+SKIP-RED ('D29', 'B+D', '149')
+SKIP-RED ('D40', 'B+D', '1090')
+SKIP-RED ('D41', 'B+D', '1063')
+SKIP-RED ('D42', 'B+D', '739')
+SKIP-RED ('D43', 'B+D', '1090')
+SKIP-RED ('D44', 'B+D', '862')

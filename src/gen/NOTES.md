@@ -165,3 +165,23 @@ artifact is byte-identical.
 ## Why ENG_UNANCH is table-driven (moved from CLAUDE.md, 2026-11-10)
 
 Tables because gcc compile time on huge computed-goto functions is superlinear (R1 A-3).
+
+## The one twin rule ([CHECKERS] U3 step 3d-C, lane u3bc, 2026-12-09, abi 115)
+
+[FINDALL-NEXT] F-1's residual-twin shape, applied to every entry: an entry
+another EMITTED function calls (MAIN excluded; `entries.c` `entry_twins`, read
+off the derived edges of the LIVE set, so a request's closure decides it) is
+written as `static <p>__<entry>`; an exported one also gets a one-line
+forwarder `<p>_<entry>` (inside a scaffold bracket, after the body); a kept
+one is the twin alone. Residual rows (`next_pos`, `valid_upto`, `var_valid`)
+are always twinned, as before. ONE accessor names a call or a definition:
+`pcrec_entry_call_name` (into a StrBuf), `pcrec_entry_call_text` (arena text,
+for use inside an open bracket), `pcrec_entry_def_storage` (`static` as a
+scaffold line or word); `pcrec_entry_twinned` is the predicate. Every byte the
+rule adds is scaffold, so no length view or selection moves. A compound part
+that keeps an entry its own entries call is refused (internal error): the
+shell names part entries by their public name. Why: under gcc's default
+semantic interposition an intra-artifact call to an exported name in a
+`-fPIC -shared` object goes through the PLT (7/8/4/7 edges per form before;
+0 after). Checks: `tests/codegen/run_residual_twins.sh` (mech arm `twins`,
+S4453), `tests/codegen/card_plt_self.sh` (opt-in census of the built object).

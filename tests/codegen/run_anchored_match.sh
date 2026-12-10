@@ -128,10 +128,10 @@ mirror() { grep -m1 '^    \.match_form = ' "$1" \
 # here actually wants, and every call site below is an existence check, not
 # a claim about the table specifically.
 has_anchored_tbl() { grep -qE '^typedef (unsigned|int) rx_anchored_state;' "$1"; }
-# The `<prefix>_match` body, from its signature to the closing brace at
-# column 0 — the region every §2/§3 claim is read out of.
-match_body()      { sed -n '/^ptrdiff_t rx_match(const rx_ctx \*ctx)$/,/^}$/p' "$1"; }
-match_caps_body() { sed -n '/^ptrdiff_t rx_match_caps(const rx_ctx \*ctx, /,/^}$/p' "$1"; }
+# The `<prefix>__match` PRIVATE body (abi 115, U3 3d-C: `<prefix>_match` is a
+# forwarder), from its signature to the closing brace at column 0 — the region every §2/§3 claim is read out of.
+match_body()      { sed -n '/^ptrdiff_t rx__match(const rx_ctx \*ctx)$/,/^}$/p' "$1"; }
+match_caps_body() { sed -n '/^ptrdiff_t rx__match_caps(const rx_ctx \*ctx, /,/^}$/p' "$1"; }
 
 # =========================================================================
 # §1 THE NAMED WITNESSES — one pattern per documented value
@@ -229,7 +229,7 @@ pf_scan() { # pf_scan <label> <pattern> [extra pcrec args...]
     # itself. Read whichever function holds it; neither found is a RED, not a
     # pass (the region is empty and the check would otherwise be vacuous).
     sbody="$(sed -n '/^static .*int rx__find(const unsigned char \*subject/,/^}$/p' "$f")"
-    [ -n "$sbody" ] || sbody="$(sed -n '/^int rx_search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$/,/^}$/p' "$f")"
+    [ -n "$sbody" ] || sbody="$(sed -n '/^int rx__search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$/,/^}$/p' "$f")"
     [ -n "$sbody" ] || { bad "§2 [$lbl] '$pat' has neither rx__find nor an rx_search body to read — the positive half is vacuous"; return; }
     printf '%s\n' "$sbody" \
         | grep -qE 'memchr\(subject \+ scan_position|rx_can_begin_match\[|rx_start_bytes\[|rx_ofsskip\(' \

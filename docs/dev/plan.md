@@ -2623,13 +2623,25 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-09): not started. Motivated by K182: a default wrong answer sat ~3.5 months in the offset-set/run-pinned reseed while millions of generated patterns ran, because no test reached its "skip did not move, match in flight" branch (the corpus had no pattern of the shape).
   next: after U3 and the open fixes: build the corpus's generated matchers with gcov during one corpus run, list emitted branches never taken (and taken only with nothing in flight, where cheap to tell), counted per emitter site; then a lane writes aimed oracle-verified witnesses for the uncovered branches
   refs: K182; review r199 (ANS-1); docs/dev/learnings.md §3; [MECH-REACH]
+- [PRIME-SPAN] STATE:not-started — DFA walks over a run of one byte class answered by a span scan (general case + census)
+  filed: 2026-12-09 Frank ("Prime run: file unscheduled with a note to the kit. I'd want to have the item look for the general case and a census.")
+  status (2026-12-09): UNSCHEDULED (owner). Seen at U3 3d-A: `(?<!x{300})c+` on a ~300-byte `x` run stays ~x2.1-2.6 vs the VM; priming, forward counter and reverse pass step the run as a table chain. Body: docs/design/plan_row_bodies/PRIME-SPAN.md
+  next: unscheduled; when taken, first the general case and a census (body), only then a design
+  refs: [ENG-COMPOSE] (a span scan inside a DFA walk is an island: owner 2026-12-09); [CHECKERS] U3 step 3d; lane/u3ba report; u3slow report; [CAND-SPAN]; [SPAN-ISEL]; memfn ideas 2026-12-09
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
   status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
   waits: [CHECKERS] U3 step 4
   next: AFTER U3's flip lands: one pcrec-architect lane writes the note (site map of every island/hand-off/fallback by grep, shared shape, tables it replaces, remodels first); arch critic round; THEN the owner decides whether to adopt
-  refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
+  refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
   Held until the owner's decision after the note: [UCP-LOOKBUDGET], [SIZE-ISLANDS], [ENG-ISL-S2], [ISL-PRICE], and the optional-attempt budget table.
+
+- [ENTRY-INTERNAL-NAME] STATE:not-started — one `pcrec_entry_internal_name` accessor over the internal rows (`__find`, parts, VM `_run`)
+  filed: 2026-12-09 manager (review r204 STRUCTURE-6, ruled PLAN)
+  status (2026-12-09): filed; `__find` (5 spellings), compound parts `<p>__<role>_search` (3) and the VM `_run` stems are static (no PLT) and owe the twin rule nothing; today each spells its own name
+  trigger: the first rename of a part or `__find`, or the first part entry with an internal caller (today refused by entries.c's `pcrec_is_part` guard); then one accessor beside `pcrec_entry_call_name`/`pcrec_entry_exported_name`
+  refs: docs/dev/reviews/2026-12-09-r204-u3bc.md; src/gen/entries.c
+
 ## Boonies
 - [NODUMP-OPTION] STATE:not-started — an opt-in for pcrec builds or generated matchers to run non-dumpable (no core / crash report)
   filed: 2026-12-05 owner: "For the crash no dump, is it always on for pcrec compiler? Unscheduled item to turn it on for production build or otherwise make optional."

@@ -1,0 +1,26 @@
+# soundA findings (round r200 k182fix)
+
+## Findings
+
+SOUNDA-1 (doc; effort: 3-line comment edit; blast radius: the comment above `pf_emit_ofs_land`, src/gen/emit_dfa.c:8474-8484 at 987aaf1b2; no answer effect today). NO wrong answer found on SUBJECT (see PROBED-AND-HELD). The MOVE proof is sound on today's code, but it uses premises it does not state. Quoted: "an accept of the state left at `scan_position` is an accept of `s0`'s language, i.e. of a match word starting at some q >= scan_position (on a one-byte seeded machine the context byte is not part of the DFA word); the candidate test is a necessary condition on match words, so q >= cand". Silent premises, each checked:
+ (a) `s0` is the start state of the UNANCHORED SEARCH machine (RX_DFA_SCAN "unanchored", self-loop), so its language is "junk, then a match at some q". Held: every `\G`/`\A`-alternation probe (g5) took `none`, no offset row.
+ (b) A word accepted from a MERGED `s0` with q == scan_position is a match under `s0`'s ASSUMED context (start of subject), not under the true one (the merged in-flight thread). "so q >= cand" therefore needs the candidate test to be necessary for match words under EVERY context, i.e. CONTEXT-FREE: it must read no byte before `cand`. True today by construction (the k-set walk's offsets are k >= 0 and the run pin's `o` >= 0, facts.h:275, `ofs_test_of` emit_dfa.c:8093; every probed `<p>_ofsskip` reads `subject[cand + k]`, k >= 0), but nowhere stated at the landing. A future candidate term at a negative offset (the handoff already knows a run that begins inside a lookbehind, `pcrec_run_omin` < 0) or a context-narrowed k-set would make the merged thread FAIL the test at scan_position, the skip would MOVE, and the moved re-seed would drop it: K182 again, through the branch this comment calls sound.
+ (c) The reported match is fixed by E alone (the reverse pass reads the subject from E back, never the forward state), so equal accept POSITIONS suffice for equal first-match AND find-all answers. Held, but unstated.
+ (d) "no accept pending" = `last_accept_position == (size_t)-1`, i.e. no accept ever recorded in this search, so the block never fires after an accept. Held (both loop orders seen: block-before-accept in dfa bodies, accept-before-block in vm prefilters).
+Proposed: add (b) as one sentence ("the test reads only offsets >= 0 from `cand`, so it is necessary under any context, including the start context a merged `s0` assumes") and cite `ofs_test_of`; optionally a compile-time assert in `ofs_test_of` that no tested offset is < 0. Not a D203 sibling (no defect today).
+
+## PROBED-AND-HELD
+All drills: own generator (soundA/bin/gen.py, seeds 182/7/23 + hand lists), compiled once per tree and run THREE ways on one artifact: first match from EVERY start offset 0..n (own driver soundA/bin/drvoff.c vs own libpcre2 oracle soundA/bin/orcoff.c), kit drvall.c find-all vs kit oracle `g`. REACH measured, not assumed: the SUBJECT artifact is instrumented (sed) to count no-move landings where `seed[cls(s[cand-1])] != forward_state` (exactly where BASE would have overwritten the state) and MOVED landings from a stale merged `s0`.
+- g1 (14 CTX: (?<!b), (?<![a-z]), \b, \B, (?m)^, (?<!ab), (?<=x), (?<!b|cd), (?<![bc]|xy), (?<!\d), (?<!=), (?<!b)(?<!cq), (?<![^\s]), (?<!\w); L len 1-4; S inside/outside class; rep * + {2,} ? {1,3} *+ *?; nested, caseless, alternation L): 224 patterns, 125 on the four rows (76 osb, 30 rpb, 4 os, 15 rp); reach 29; SUBJECT wrong 0 / 1,554,047 answers; BASE wrong on 28 patterns (1,370 offset answers).
+- g2 (star-family reps, 12 CTX incl. (?<![^b]), (?i)\b, (?<![A-Za-z0-9_])): 168 patterns, 101 four-row, reach 46, SUBJECT 0 / 1,177,336; BASE wrong 46 (1,676). Same set `-e utf8`: reach 33, SUBJECT 0, BASE wrong 33. Same set `--engine=dfa`: 147 compiled (21 clean refusals on both trees: possessives, 2-byte lookbehind), reach 44, SUBJECT 0, BASE wrong 44.
+- g3 hand set (39: overlapping candidates aXa/aab/abab, nested loops, alternation bodies, b{1,2}, trailing (?!d)/\b/(?=c)/\d/(c|d)/lookbehind-after, (?:XYZb)*XYZc, \bfoo(?:_foo|_bar)*;): 31 four-row, reach 22, SUBJECT 0 / 301,129; BASE wrong 20.
+- g4 UTF-8 non-ASCII (15: (?<!é), (?<![à-ÿ]), (*UCP)\b, \x{100}, ééé bodies): multibyte contexts all route vm/unseeded or none; seeded ones reach 2, SUBJECT 0, BASE wrong 2.
+- g5 anchors/assertions (18: \G and \A alternations -> none; (?<![^\n]) osb reach, BASE wrong 6; lookbehinds inside the loop; competing alternatives that share the loop prefix): SUBJECT 0 / 130,702.
+- g6 (220, longer: up to 25 tokens, structured loops to 10 iterations): 137 four-row, reach 54, SUBJECT 0 / 3,227,648; BASE wrong 53 (4,004).
+- Reach totals: 164,898 no-move landings that BASE would have rewritten, 30,691 MOVED landings from a stale merged s0: 0 wrong on SUBJECT. Of 236 reaching pattern-runs, 232 are BASE-wrong (the 4 others, e.g. g3 `(?<!b)XYZ(?:b{1,2}XYZ)*c`, rewrite the state without losing a match on these subjects), and every BASE-wrong pattern reaches: the drills hit the site.
+- Unbounded `offset-set`/`run-pinned`: 34 artifacts, none seeded (all vm prefilters without reseed): K182's "not reached on a seeded machine" held.
+- Witness lengths: subjects 1..94 bytes; loop iterations 0..10; start offsets 0..n.
+- Compiles: 2,044 of 2,500 (1,022 patterns x 2 trees).
+
+## End
+CRITIC COMPLETE
