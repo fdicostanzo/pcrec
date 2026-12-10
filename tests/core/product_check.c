@@ -434,6 +434,19 @@ static const CountCase counts[] = {
      * the one lookbehind node now share ONE checker entry (`nfa_chk`'s
      * node-keyed lookup), fewer checker builds charged */
     { "(?:ab(?<=ab)){512}", NULL, 1230000, 1420000, false, 0, 0, 0 },
+    /* s3909tri (2026-12-09) THE PROJECTION'S WITNESS since U3 step 1 R1:
+     * the K=512 row above no longer sees it (its copies share ONE checker
+     * slot, so the projection drops nothing and S3909's unprojected intern
+     * moved its charge by 2). Eight DISTINCT lookbehind nodes, one slot
+     * each, give the projection tuples to drop: measured 5,333 charged,
+     * 5,375 with the unprojected intern (S3909). The window is NARROW
+     * (~+-0.65%) because the defect's whole effect is ~0.8%; any change
+     * to this build's charging re-pins it (a deliberate tripwire).
+     * s3904fix (2026-12-10) MARGIN: the high edge is 5345 (headroom 12 over
+     * the clean 5,333), so S3909's 5,375 overshoots it by 30 = 2.5x the
+     * headroom (it was 15 over 27 = 0.56x at 5360); the low edge 5290 is
+     * S3911's (5,093 planted: 4.6x its headroom of 43). */
+    { "(?:abc(?<=abc)|bcd(?<=bcd)|cde(?<=cde)|def(?<=def)|efg(?<=efg)|fgh(?<=fgh)|ghi(?<=ghi)|hij(?<=hij))*z", NULL, 5290, 5345, false, 0, 0, 0 },
     /* r161 COMPLEXITY-3 the projection walk table's WORK pin: zero-width
      * lookbehinds in one epsilon chain, whose checkers' walks visit far
      * more than the table records; the table is charged by its work, not
@@ -531,9 +544,20 @@ enum { NCOUNTS = (int)(sizeof counts / sizeof counts[0]) };
  * `cqstamp` is read nowhere else) is start_readers_check.py's fact (3)
  * (S3968: the same linear read done inline is x4.00 here, red there). */
 #define READ_RATIO_MAX 6.0
+#define READ_RATIO_PROBE_MAX 5.0 /* the distinct-node row (below): clean x4.06, S3904 x7.96 */
 typedef struct { const char *pat, *pat2; double max; } ReadCase;
 static const ReadCase reads[] = {
     { "(?:ab(?<=ab)){1024}", "(?:ab(?<=ab)){2048}", READ_RATIO_MAX },
+    /* s3904fix (2026-12-10): S3904's witness since U3 step 1 R1. The K
+     * copies of ONE lookbehind node above share ONE checker slot, so the
+     * planted scan of "the slots below" has nothing to scan (x4.00 planted:
+     * undetected, cloud run 48415078121). Sixteen vs thirty-two DISTINCT
+     * nodes have a slot each: clean x4.06 (32 -> 130), S3904 planted x7.96
+     * (272 -> 2,164), measured by the margins job (s3904tri). The bound 5.0
+     * leaves the clean figure 0.94 of headroom and the plant 2.96 past the
+     * edge = 3.1x (6.0 would be 1.0x). (The 32 -> 64 pair is not used: it
+     * is x2.00 clean and x3.92 planted, no margin.) */
+    { "(?:aaz(?<=aaz)|abz(?<=abz)|acz(?<=acz)|adz(?<=adz)|aez(?<=aez)|afz(?<=afz)|agz(?<=agz)|ahz(?<=ahz)|aiz(?<=aiz)|ajz(?<=ajz)|akz(?<=akz)|alz(?<=alz)|amz(?<=amz)|anz(?<=anz)|aoz(?<=aoz)|apz(?<=apz))*q", "(?:aaz(?<=aaz)|abz(?<=abz)|acz(?<=acz)|adz(?<=adz)|aez(?<=aez)|afz(?<=afz)|agz(?<=agz)|ahz(?<=ahz)|aiz(?<=aiz)|ajz(?<=ajz)|akz(?<=akz)|alz(?<=alz)|amz(?<=amz)|anz(?<=anz)|aoz(?<=aoz)|apz(?<=apz)|aqz(?<=aqz)|arz(?<=arz)|asz(?<=asz)|atz(?<=atz)|auz(?<=auz)|avz(?<=avz)|awz(?<=awz)|axz(?<=axz)|ayz(?<=ayz)|azz(?<=azz)|baz(?<=baz)|bbz(?<=bbz)|bcz(?<=bcz)|bdz(?<=bdz)|bez(?<=bez)|bfz(?<=bfz))*q", READ_RATIO_PROBE_MAX },
 };
 enum { NREADS = (int)(sizeof reads / sizeof reads[0]) };
 
