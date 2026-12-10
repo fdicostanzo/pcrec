@@ -121,3 +121,4 @@ Both drills were extended and run BEFORE the changed rules were written. Their o
 - Scratch: `/var/tmp/pcrec-claude/scratch/neonvd4/` (build log, c18.log, drill work dirs). The worktree `build/` was
   built with `make CC=gcc-16`.
 - The Mac suite lock was taken twice (for the build and for C18) and released both times.
+OWED: none
