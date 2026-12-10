@@ -20,6 +20,9 @@ THE POPULATION IS COUNTED, never assumed (K35): an empty enumeration, or an
 arm whose every compile was refused, exits 2; the tally prints the per-arm
 emitted/refused/failed counts.
 
+The compiler is $CC (default gcc; -Warray-bounds at -O2 is gcc's: a clang CC
+compiles the same artifacts but is not the instrument K185 was found with).
+
 Usage: opt_werror_sweep.py --harness BIN [--arms LIST] [--levels -O2,-O3]
        [--every K] [--patterns-file F] [--jobs N] [--out DIR]
 Exit: 0 no failure, 1 a failure, 2 a population problem.
@@ -57,10 +60,13 @@ def emit(harness, pattern, arm, out_c, timeout):
         return False
 
 
+CC = os.environ.get("CC") or "gcc"
+
+
 def gcc(c_file, level, timeout):
     o = c_file + level + ".o"
     try:
-        r = subprocess.run(["gcc", level, *CFLAGS, c_file, "-o", o],
+        r = subprocess.run([CC, level, *CFLAGS, c_file, "-o", o],
                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                            timeout=timeout)
     except subprocess.TimeoutExpired:

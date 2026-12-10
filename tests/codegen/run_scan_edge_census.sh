@@ -16,8 +16,10 @@
 #       family -- so a test that asks "is this exactly the start state" misses
 #       every other head-valued seed, the generic path then runs at a head, and
 #       the step reads the transition cell the pass KILLED. That was the shape
-#       until STEP 1.1; the test is now `is_stop && !is_dead`, the same
-#       question the loop body asks.
+#       until STEP 1.1; the test is now `is_stop`, the loop body's own
+#       question (since K185 without an `&& !is_dead` conjunct: the entry
+#       state is never dead there, and the conjunct's fall-through arm was a
+#       path gcc -O2 followed into `accepting[65535]`).
 #
 #   (B) precondition (8) still refuses on the machines where the hazard is
 #       real -- the `offset-set` prefilter's RESEED, which writes the state
@@ -202,7 +204,7 @@ for row in "${MANIFEST[@]}"; do
     #     state -- that regression is silent to every answer check whose
     #     subjects never seed onto a head.
     if grep -q "rx_${mv}_seed_state" "$TMP/a.c"; then
-        if ! grep -q "if (rx_${mv}_is_stop(${mv}_state) && !rx_${mv}_is_dead(${mv}_state)) goto rx_${mv}_scan_edge;" "$TMP/a.c"; then
+        if ! grep -q "if (rx_${mv}_is_stop(${mv}_state)) goto rx_${mv}_scan_edge;" "$TMP/a.c"; then
             bad "'$pat': the $mv machine has a seed table and a scan edge, but its loop entry is not the general head test"
             continue
         fi

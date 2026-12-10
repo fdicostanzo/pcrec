@@ -11,7 +11,8 @@
 # `seed_state[byte_class[subject[search_from - 1]]]`, i.e. to ANY member of
 # the seed family, so a search whose preceding byte seeds straight onto a head
 # must reach the edge body without the generic path. Since STEP 1.1 the entry
-# asks the loop's own question, `is_stop(s) && !is_dead(s)`. This plant
+# asks the loop's own question, `is_stop(s)` (K185 dropped the `&& !is_dead(s)`
+# conjunct: the entry state is never dead there). This plant
 # restores the STEP 1 spelling, an equality against `cell_of(s0)`.
 #
 # WHY THAT SPELLING WAS EVER EXACT, AND WHY IT IS NOT NOW. At STEP 1 it was
@@ -51,7 +52,7 @@ SAB_SUITES="scanedge harness"
 # which are the census manifest's two reverse-machine rows. A full-corpus arm
 # would cost the whole harness to re-measure the same two witnesses.
 SAB_HARNESS_TARGET="tests/assertions"
-SAB_DESC="emit_scan_loop's one-per-search entry dispatch tests 'state == cell_of(s0)' instead of the loop's own 'is_stop && !is_dead'. Axis D's seeded initialiser installs any member of the seed family, so a search that seeds straight onto a scan-edge head takes the GENERIC path and the step reads tr[head][C] -- the transition cell src/opt/scanedge.c killed. A LOST MATCH, not an observability gap: foo\\B on \"xfoofoox\" answers [] against [(1,4) (4,7)]"
+SAB_DESC="emit_scan_loop's one-per-search entry dispatch tests 'state == cell_of(s0)' instead of the loop's own 'is_stop'. Axis D's seeded initialiser installs any member of the seed family, so a search that seeds straight onto a scan-edge head takes the GENERIC path and the step reads tr[head][C] -- the transition cell src/opt/scanedge.c killed. A LOST MATCH, not an observability gap: foo\\B on \"xfoofoox\" answers [] against [(1,4) (4,7)]"
 SAB_DOC_FIGURE="MEASURED 2026-09-04 (lane edge2, scratch build of this exact plant, branch lane/edge2 at 13105657): DETECTED. tests/codegen/run_scan_edge_census.sh goes 11fail/2pass -- every manifest row whose machine has both a seed table and a scan edge reports 'the loop entry is not the general head test'. The ANSWER witness is separate and was run by hand: foo\\B on \"xfoofoox\" [] vs [(1,4) (4,7)] through the spec section3.1 find-all loop. OWED: the harness arm's own figure (target tests/assertions), which needs a battery run"
 # [MECH-REACH] THE PROBE says the SITE still answers: on the clean tree an
 # artifact exists whose machine carries BOTH a seed table and a scan edge and
@@ -64,13 +65,14 @@ SAB_DOC_FIGURE="MEASURED 2026-09-04 (lane edge2, scratch build of this exact pla
 # RE-AIMED 2026-10-23 (lane s3fix600, D172 S3 job 600): the witness is a fixed-width
 # window, a `cover` artifact by default (no scan, so not this site); the probe's
 # compile takes the cover row's deny --memfn=no-window-search, the build before S3.
-SAB_REACH='"$PCREC" --memfn=no-window-search --features all -p rx -fno-start-width -o "$REACH_TMP/o.c" --pattern "foo\\B" && grep -q "rx_reverse_seed_state" "$REACH_TMP/o.c" && grep -q "if (rx_reverse_is_stop(reverse_state) && !rx_reverse_is_dead(reverse_state)) goto rx_reverse_scan_edge;" "$REACH_TMP/o.c" && echo REACH-SEEDED-HEAD-ENTRY-PRESENT'
+# RE-ANCHORED 2026-12-10 (lane k185): the entry test lost its `&& !is_dead`
+# conjunct (K185); BEFORE and the reach grep follow the new text, the plant is unchanged.
+SAB_REACH='"$PCREC" --memfn=no-window-search --features all -p rx -fno-start-width -o "$REACH_TMP/o.c" --pattern "foo\\B" && grep -q "rx_reverse_seed_state" "$REACH_TMP/o.c" && grep -q "if (rx_reverse_is_stop(reverse_state)) goto rx_reverse_scan_edge;" "$REACH_TMP/o.c" && echo REACH-SEEDED-HEAD-ENTRY-PRESENT'
 SAB_REACH_EXPECT="REACH-SEEDED-HEAD-ENTRY-PRESENT"
 SAB_COUNT=1
-SAB_BEFORE='            pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s) && !%s_%s_is_dead(%s))"
+SAB_BEFORE='            pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s))"
                          " goto %s;   // seeded straight onto a scan-edge head\n",
-                      ind, f->p, f->dir->c.name, f->dir->statev,
-                      f->p, f->dir->c.name, f->dir->statev, le);'
+                      ind, f->p, f->dir->c.name, f->dir->statev, le);'
 SAB_AFTER='            pcrec_sb_printf(c, "%sif (%s == %d) goto %s;   /* SABOTAGE S227 */\n",
                       ind, f->dir->statev,
                       f->repr->cell_of(f->d->s0, f->d), le);'
