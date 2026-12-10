@@ -2635,7 +2635,7 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   refs: [ENG-COMPOSE] (a span scan inside a DFA walk is an island: owner 2026-12-09); [CHECKERS] U3 step 3d; lane/u3ba report; u3slow report; [CAND-SPAN]; [SPAN-ISEL]; memfn ideas 2026-12-09
 - [ENG-COMPOSE] STATE:not-started — architecture note: engine composition (islands, hand-offs, fallbacks, one attempt budget)
   filed: 2026-12-08 Frank ("islands framework: agree with lean with the caveat that we'll make the decision after the research note")
-  status (2026-12-08): not started. Islands grew piecemeal: [ENG-ISL], [SIZE-ISLANDS], [CLS-TREE] (ii-b) / [UCP] U4, char-step \b, U3's checker product, scan-edge/run hand-off, the decline/fit ladder, and no shared attempt budget (u3s3 F7: x1.7-x3.15).
+  status (2026-12-10): architecture note ACCEPTED (docs/design/eng_compose_arch.md rev 3.2; reviews r210/r211/r213/r215); owner adopt-shape: confirm with amendments; optional-spend-cap and vm-guest-under-restriction open
   waits: [CHECKERS] U3 step 4
   next: AFTER U3's flip, main's FIRST item (owner compose-first: agree (a), 2026-12-10): a pcrec-architect lane writes the note with the predicate building blocks (docs/dev/pred/building_blocks.md) as requirements; arch critic round; then tagged-dfa-registers
   refs: [ENG-ISL]; [SIZE-ISLANDS]; [ISL-PRICE]; [PRIME-SPAN]; [FIT-RUNG-ORDER]; [ALT-ISL-HOPELESS]; [UCP-LOOKBUDGET]; [UCP] U4; docs/design/cls_tree_design.md §3.4; checkers.md GENERAL FORM
