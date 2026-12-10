@@ -14269,6 +14269,18 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     uint64_t flags = cx->opt->flags;
 
     memset(f, 0, sizeof *f);
+    /* [CHECKERS] U3 3d-B C-B1 THE SCOPE ASSERTION (r207 U3BD-2): a primed
+     * machine is an EXACT product, inside restart theory's scope; a VM
+     * hybrid's prefilter is built from the ERASED NFA, which carries no
+     * checkers, so it is never primed (src/core/compile.c's `exact_lo`).
+     * After 3d-B that is all that keeps the hybrid's K < 0 soundness refusal
+     * (`req_k_reentry_sound`) in force, so it is asserted here through the
+     * FINISHER's route (a fact of `fit.chosen`), not through the lowering's
+     * own choice: a primed hybrid is a lowering bug, never a decline. */
+    if (pcrec_dfa_primed(d) && cand_finish_of(cx) == CAND_ROUTE_VM)
+        pcrec_ctx_fail(cx, 0, "internal error: a VM hybrid's DFA machine is primed "
+                       "(an exact product outside the erased prefilter's scope; "
+                       "src/gen/emit_dfa.c, dfa_form_derive)");
     f->cx      = cx;
     f->d       = d;
     f->p       = cx->opt->prefix;

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# S4481 -- [CHECKERS] U3 3d-B C-B1 (lane u3bb, 2026-12-10; review r207 U3BD-2):
+# a VM hybrid is lowered from the PRODUCT NFA (src/core/compile.c's `exact_lo`
+# forced to `product`), so its prefilter machine is PRIMED: an exact product
+# outside restart theory's erased scope, where after 3d-B only `primed ==
+# false` keeps the hybrid's K < 0 soundness refusal in force.
+# Detector: the scope assertion in dfa_form_derive (src/gen/emit_dfa.c) fails
+# the compile of every lever hybrid with a lookaround; run_product_emit.sh's
+# lever compiles go red. Red-on-defect control measured at the build (lane
+# u3bb): under this plant `((?<=xyz)a+xyz)` (lever, VM hybrid, K -3) fails
+# with "internal error: a VM hybrid's DFA machine is primed", and 5 of the
+# first 60 corpus lever `vm` lookaround patterns fire it. The assertion
+# deleted ALONE is an equivalent mutant on a tree where no hybrid is primed.
+# REACH: the witness is a lever VM hybrid with a negative handoff K.
+# Read the current figure from a run:
+#   bash tests/mech/run_sabotage_matrix.sh S4481
+SAB_ID='S4481-hybrid-lowered-from-product'
+SAB_FILE='src/core/compile.c'
+SAB_SUITES='prodemit'
+SAB_DESC='a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)'
+SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4481.'
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --features all -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
+SAB_REACH_EXPECT='RX_VM_PREFILTER "hybrid"
+RX_REQ_HANDOFF "-3"'
+SAB_EXPECT=DETECTED
+SAB_COUNT=1
+SAB_BEFORE='            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+                                       ? &pcrec_nfa_lower_product
+                                       : &pcrec_nfa_lower_erase;'
+SAB_AFTER='            const NfaLower *exact_lo = &pcrec_nfa_lower_product;   /* SABOTAGE S4481 */'
