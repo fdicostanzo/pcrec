@@ -8,7 +8,10 @@
 #   FOLD  a one-class table whose row after k bytes is k: the row is
 #         `min(k, before)`, no table read;
 #   WALK  neither: the plain window walk.
-# The shape is `prime=` on PCREC_DFA_BUILD_TRACE's priming line; the
+# The shape is `prime=` on PCREC_DFA_BUILD_TRACE's priming line (it names
+# every table BUILT, walked or not, so REACH = `prime=` + the side's walk call
+# in the artifact, r205 R-9; run_product_emit.sh's SHAPES rows pin the walk
+# text per shape and direction, r205 R-3); the
 # sabotage rows S4031, S4091, S4092 and S4463-S4466 assert it on their
 # witness here (REACH) and go red on these answers.
 #

@@ -399,7 +399,10 @@ static bool prime_build(Ctx *cx, Nfa *nfa, bool reverse, Dfa *host,
     cx->build_site = outer;
     if (!trace_on() || (built && !nfa->prime)) return built;
     /* [CHECKERS] U3 step 3d-A the emitted walk's shape (`prime=fold|sync|
-     * walk`), before the outcome word: a plant's witness asserts it (REACH) */
+     * walk`), before the outcome word: a plant's witness asserts it (REACH).
+     * It names every table BUILT, walked or not: REACH is this field PLUS
+     * the side's walk call in the artifact (r205 R-9). NOTE the table is
+     * interned and not minimized, as the premise's ground states. */
     fprintf(stderr, "DFABUILD\tsite=%s\tinterned=%d\tcharged=%lld\t"
             "minimized=%d\tncell=%d\topt=%d\tacells=%lld\t%s%s%s\n", site->name,
             built ? nfa->prime->nrows : 0,
