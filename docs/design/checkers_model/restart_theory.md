@@ -1,7 +1,7 @@
 # When is a DFA scan restart sound? (restart theory)
 
 STATUS: PROPOSED rev 2 (lane rsrev2, 2026-12-09: review r202's rulings applied; its bounded re-run and executed-C
-verdict OWED, job `300-main-rsrev2-check`). Rev 1 (lane rstheory): the bounded check's results, the entry-skip clause
+verdict read in section 5.11, job `300-main-rsrev2-check`, GREEN). Rev 1 (lane rstheory): the bounded check's results, the entry-skip clause
 read in EVERY view after the sweep caught the instrument reading one (section 5.8), and R-1's minimization question,
 section 1.5. Design and proof only, no build go. Asked by the owner
 (2026-12-09: "Is there a way to prove or understand the difficult fixes? ... a careful analysis can detail the exact
@@ -40,11 +40,11 @@ to what was proved, or an instrument corrected. Where each landed:
 | RS-15 EN's cost | DOC + PLAN | 3.2 (one charge unit per visited (a, b, eq) triple); 6 (time a machine at the cap when EN is built) |
 | RS-16 W threshold shown only at W = 2 | DOC | 5.1 family G3 (W = 3); 5.9 the A1 mutant caught on two patterns (RUN) |
 | RS-17 wording | DOC | Lemma D (b)/(c); Theorem 4's corollary (K < 0); 3.3 elision row's coverage |
-| R-A executed-C verdict | ACCEPTED | 5.10 (`restart/rsexec.py`); OWED in job `300-main-rsrev2-check` |
+| R-A executed-C verdict | ACCEPTED | 5.10 (`restart/rsexec.py`); result in 5.11 (job `300-main-rsrev2-check`, GREEN) |
 
-The rev 2 numbers (the full bounded re-run, the controls, the executed-C verdict) are OWED: job
-`300-main-rsrev2-check`, not before 2026-12-10 03:00; its outputs land in `restart/out/rev2/`. Until they are read,
-section 5.8 carries rev 1's counts with r202's corrections stated beside them.
+The rev 2 numbers (the full bounded re-run, the controls, the executed-C verdict) are in section 5.11: job
+`300-main-rsrev2-check`, GREEN; its outputs are committed in `restart/out/rev2/`. Section 5.8 still carries rev 1's counts
+with r202's corrections stated beside them; 5.11's counts are the full rev 2 run.
 
 ## Goals
 
@@ -629,7 +629,7 @@ r202's coordinator re-ran the FULL population at main 34c5a3f20 (`250-crit-rsthe
 identical EXCEPT admit-sound 8,210,400,975 (committed 8,212,977,579) and reject-sound 2,031,894,757 (committed
 2,029,318,153), all in the `entry-skipacc` rows; admit-UNSOUND 0, theorem agreement total, composed table identical.
 So the table and G3's conservatism figure below are a rev 0/rev 1 HYBRID; the full re-run's two numbers replace
-them. Rev 2's own counts (a FULL run of the rev 2 instrument, never a partial merge) are OWED (5.11). Rev 1's
+them. Rev 2's own counts (a FULL run of the rev 2 instrument, never a partial merge) are in 5.11. Rev 1's
 CONTROL ("the first 120 patterns") is not reproducible from that text (r202 re-ran rsgen.py's first 120 and got a
 different artifact mix); rev 2 states its slice exactly (5.9).
 
@@ -736,16 +736,60 @@ red). CONTROL: `RSEXEC_CTLPAT=a` feeds the oracle another pattern; that run must
 compiled artifacts reported wrong). r202's fidelity lens ran this shape on a 1-in-40 sample (about 1,360 artifacts,
 0 wrong) and measured about 4 s per pattern for all four configurations: about 1 h at 16 jobs for the population.
 
-### 5.11 Rev 2 results: OWED
+### 5.11 Rev 2 results (job `300-main-rsrev2-check`, GREEN)
 
-Job `300-main-rsrev2-check` (queued 2026-12-09, not before 2026-12-10 03:00, cap 4 h): builds main 5f8da2315 into
-scratch, then runs the site census, the FULL bounded re-run at N = 7 (15,328 patterns, both builds), the serial and
-parallel control slice, the two plant runs, `rssum.py` with the plant controls, `rsmut.py` (N = 6) and `rsexec.py`
-(N = 7, four configurations) with its control. Outputs: `restart/out/rev2/` (`sites.md`, `sweep7_rev2.sum`,
-`ctl_serial.sum`, `ctl_par.sum`, `rsmut.txt`, `rsexec.txt`, `rsexec_ctl.txt`, `rsexec_wrong.txt`); the job's exit
-status is the verdict, its last line `== rsrev2 DONE 15328 VERDICT GREEN|RED`. A follow-up lane fills this section
-from them: the four counts per loop form and kind (the parked rows' own line among them), artifacts and distinct
-machines, the composed table with `ct0`, the machine level, G2/G3, the controls, and the executed-C tally.
+Job `300-main-rsrev2-check` (main 5f8da2315 built into scratch; exit status 0, last log line `== rsrev2 DONE 15328
+VERDICT GREEN`). Every figure below is copied from a committed file in `restart/out/rev2/` (named per row); `JOB` is the
+queue's `job.log` (not committed). Nothing here is from memory or from the lane report.
+
+| what | result | source |
+|---|---|---|
+| overall verdict | `== rsrev2 DONE 15328 VERDICT GREEN` | JOB |
+| bounded re-run (FULL, N = 7, both builds) | `TRAILER {'DONE': 15328, 'seconds': 2761}`; `VERDICT GREEN` | `sweep7_rev2.sum` (first and last lines) |
+| site census (1.6) | 38 mapped site rows; `== rssites VERDICT GREEN` | `sites.md` |
+| mutants (N = 6, G2 + G3) | base GREEN rc 0; C3, T7, G1, A1 each RED as expected; `== rsmut VERDICT GREEN` | `rsmut.txt` |
+| control slice (`0 120 127`), serial vs 16 jobs | `DONE 120` in both; the files differ ONLY in the trailer's seconds (serial 163, parallel 20), so the summaries minus the trailer are byte-identical | `ctl_serial.sum`, `ctl_par.sum` (`diff` shows line 1 only) |
+| plant controls (P3) | gate run: 135 planted artifacts rejected by the faithfulness gate, admit-UNSOUND 0; gate-off run: THM-MISS 3,434,508 | `sweep7_rev2.sum` line 690 |
+| executed-C verdict | 15,328 patterns, 0 bad artifacts, `VERDICT GREEN` | `rsexec.txt` |
+| executed-C control (`RSEXEC_CTLPAT=a`) | 5 patterns, 16 bad artifacts (4 WRONG, 1 ok in each of the four configurations); `VERDICT RED`, as required | `rsexec_ctl.txt` |
+| executed-C wrong list | empty | `rsexec_wrong.txt` (0 bytes) |
+
+**Artifacts and machines** (`sweep7_rev2.sum`, "artifacts" and "distinct machines" blocks). Artifacts per (build, status,
+kind): dflt no-dfa 7,851, no-scan 1,551, constant 2,763, seeded 3,163; lever gap 1, no-dfa 20, no-scan 2,370, constant
+3,077, primed 6,681, seeded 3,179. One model gap: lever, "accept value kind (D164)", 1. Artifacts that reached the model
+(`* / *`): 18,863, on 9,255 distinct machines; by loop form accept-first 8,956 / 5,007, block-first 4,862 / 1,928,
+by-class 5,045 / 2,320; by kind constant 5,840 / 1,778, primed 6,681 / 5,030, seeded 6,342 / 2,447 (artifacts / machines).
+
+**The four counts** (same file, "THE FOUR COUNTS"): admit-sound 9,985,387,810; reject-UNSOUND 70,049,338; admit-UNSOUND
+0; reject-sound 2,115,391,724. Theorem prediction vs actual: `{'thm-ok': 12170828872}` (every instance agrees). The
+parked rows' own lines (`park-*`, summed from the per-kind block): admit-sound 1,141,468,775; reject-UNSOUND 288;
+admit-UNSOUND 0; reject-sound 26,757,275; all other rows: 8,843,919,035 / 70,049,050 / 0 / 2,088,634,449 (the two
+sets add to the four counts). Reject-UNSOUND is the rejected-and-unsound column: the rule rejects restarts that ARE
+unsound, which is the verdict's point; admit-UNSOUND is the only column that would be a defect, and it is 0.
+
+**The composed table** (same file, "composed runs"; row | gated | answer-right): gated rows are right on 464,105,252
+runs each and wrong on none (`gated wrong 0`); ungated wrong 143,474 in total. Ungated, per row: `ct0` 70,327 wrong,
+`ct` 1,410, `d` 1,410, `g` 70,327. `ct0` (which also writes FRESH on a no-move landing) fails exactly as `g` does,
+70,327 runs, so the no-move FRESH write is not the cause of the ungated failures.
+
+**The machine level** (same file, "machine level"): constant machines 1,778, all EN and s0-fresh; primed 4,978 EN +
+s0-fresh and 3 + 38 + 11 not EN; seeded 2,364 EN + s0-fresh and 83 not EN. So 9,120 of 9,255 machines are EN (and
+s0-fresh: the two agree on every machine, as the open question `en-or-fresh` assumed), and 135 are not; of those, 132
+admit an unsound FRESH read-accept restart in bounds (38 + 11 primed, 83 seeded; 11 of them also `dom-move-unsound`),
+and 3 primed machines are not EN yet have no unsound FRESH restart in bounds.
+
+**G2 / G3** (same file, "known-defect rows"): the W = 2 pattern `(?<!ab)c(?:abc)*b` reaches lever as primed, `s0fresh`
+false, `en` false, with fresh-move-read/ct 60, fresh-move-read/g 314, stale-move-unread/ct 195 reject-UNSOUND rows; the
+W = 3 patterns `(?<=bca)ab(?:cab)*b` and `(?<=bca)ab(?:cab)*c` reach lever as primed accept-first with stale-move
+reject-UNSOUND rows (33 and 30 under `ct`), so RS-16's threshold is exercised at W = 3 in the real population as well as
+in the mutant run (5.9). `(?<![ab])a(?:ca)*b` (seeded, W = 1, block-first) has stale-move-read ct 2,544 and d 149.
+
+**What the rev 2 run does and does not show.** It shows: (a) the model's verdict holds over the full bounded population
+with the instrument's own failing direction proved (mutants, plants, executed-C control all RED when they must be);
+(b) the emitted C, run over every subject of length 0..7 at every start in four configurations, agrees with libpcre2 on
+all 15,328 patterns (refused patterns are counted, not red: dflt-chk 7,851, lever-chk 20, lever-def 20, per
+`rsexec.txt`); (c) admit-UNSOUND is 0 across 9.99 billion admitted restart instances. It does not show anything beyond
+the bound (subjects of length <= 7 over {a, b, c}) or outside the population `rsgen.py` emits.
 
 ## 6. Open questions (to the manager)
 
