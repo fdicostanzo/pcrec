@@ -1,0 +1,8 @@
+seed_emit_primed: emit_dfa.c:7030-7063
+S1849_vm_body_named_outside_writer.sh	first line: {
+S256_sb_ctx_nomem_neutered.sh	first line: {
+S264_end_window_one_byte_narrow.sh	first line:     pcrec_sb_printf(c,
+S4031_prime_window_short.sh	first line:             : dfa_fragf(f->cx, "%s > %d ? %s - %d : 0", f->from, b, f->from, b);
+S4064_prime_column_stride.sh	first line:                    dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
+S4091_reverse_prime_window_short.sh	first line:                         e, b, e, b);
+S4092_reverse_prime_window_direction.sh	first line:         pcrec_sb_printf(c, "%sfor (size_t %s = %s; %s > %s; )\n"

@@ -11,9 +11,11 @@ SAB_FILE="src/gen/emit_dfa.c"
 SAB_SUITES="prodemit"
 SAB_DESC='the forward priming window walks before - 1 bytes ((a), gate item 7)'
 SAB_DOC_FIGURE="Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4031."
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" && grep -h "RX_ENGINE \"dfa\"\|prime_position = handoff_position > 2" r.c'
-SAB_REACH_EXPECT='RX_ENGINE "dfa"
-prime_position = handoff_position > 2'
+SAB_REACH='PCREC_DFA_BUILD_TRACE=1 "$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features lookaround -o r.c --pattern "(?<=ab)c" 2>&1 | grep "site=priming-forward" | grep -o "prime=sync"; grep -h "RX_ENGINE \"dfa\"\|size_t low = at > 2 ? at - 2 : 0\|rx_prime_fwd(subject, subject_length, handoff_position)" r.c'
+SAB_REACH_EXPECT='prime=sync
+#define RX_ENGINE "dfa"
+    size_t low = at > 2 ? at - 2 : 0, position = at;
+    unsigned forward_prime_row = rx_prime_fwd(subject, subject_length, handoff_position);'
 SAB_COUNT=1
-SAB_BEFORE='            : dfa_fragf(f->cx, "%s > %d ? %s - %d : 0", f->from, b, f->from, b);'
-SAB_AFTER='            : dfa_fragf(f->cx, "%s > %d ? %s - %d : 0", f->from, b - 1, f->from, b - 1); /* SABOTAGE S4031 */'
+SAB_BEFORE='        : dfa_fragf(cx, "at > %d ? at - %d : 0", b, b);'
+SAB_AFTER='        : dfa_fragf(cx, "at > %d ? at - %d : 0", b - 1, b - 1); /* SABOTAGE S4031 */'
