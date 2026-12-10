@@ -1,0 +1,10 @@
+v1	(?<=abc)\b	abc,babc,xabc,b,c,x,y,d,?,a
+v2	(?<=YZ)\b	YZ,bYZ,xYZ,b,c,x,y,d,?,Y
+v3	(?<=YZQW)\b	YZQW,bYZQW,b,x,y,d,?,Y,W
+v4	(?<=abc)(?<!xabc)\b	abc,xabc,babc,b,x,y,?,a
+v5	(?<=abc)(?<!b.abc)\b	abc,bxabc,xabc,b,x,y,?,a
+v6	(?<=mn)(?<!b.mn)\b	mn,bxmn,xmn,b,x,y,?,m
+v7	(?<=YZQW)(?<!bYZQW)\b	YZQW,bYZQW,b,x,y,?,Y
+v8	(?<=abc)(?<!xabc)y*	abc,xabc,y,x,c,a,?
+v9	(?<=mn)(?<!bmn)(?:bmn)?	mn,bmn,b,x,?,m
+v10	(?<=bc)XYZ(?:bcXYZ)*d	XYZ,bcXYZ,bc,b,c,d,x,a,?
