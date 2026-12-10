@@ -2648,6 +2648,16 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   status (2026-12-05): unscheduled; today the guard (tests/lib/nodump.h, prctl PR_SET_DUMPABLE 0) is TEST-ONLY: test drivers and test-built matchers; neither the pcrec compiler nor emitted product code sets it
   next: none until raised; the forces when it is: a core dump of a matcher holds subject data (privacy) vs users needing dumps to report crashes; process-wide prctl is the CALLER's choice, so likely a documented recipe or a CLI flag for pcrec itself, never a silent default
   refs: tests/lib/nodump.h; plan_completed [CRASH-MARKERS]; memory pcrec-flag-follows-caller-effect
+- [SEEDED-KNEG] STATE:not-started — K < 0 handoff re-entry on SEEDED DFA machines (Theorem 4, W = 1), outside U3
+  filed: 2026-12-10 manager (checkers.md 12.4 open question seeded-k-neg, ruled)
+  status (2026-12-10): not started; proved sound with no fact (restart_theory.md §6); no measured need.
+  next: trigger: a seeded bench or user cell that loses for want of it (D77); then a design note citing Theorem 4
+  refs: [CHECKERS] U3 3d-B; docs/design/checkers_model/restart_theory.md §6; review r207
+- [EN-OR-FRESH] STATE:not-started — the EN walk for machines where EN and s0-fresh differ (r202 RS-13's PLAN)
+  filed: 2026-12-10 manager (r202 RS-13 PLAN; checkers.md 12.4 open question en-or-fresh-row)
+  status (2026-12-10): not started; rev 2 measured 9,120 of 9,255 machines EN; 3d-B keeps s0-fresh.
+  next: trigger en-or-fresh: a bench or user cell on a machine where EN holds and s0-fresh fails that loses for want of a reseed admission
+  refs: [CHECKERS] U3 3d-B; restart_theory.md §5.11; review r202 RS-13; review r207 COST-7
 - [LB-NEST-CAP] STATE:not-started — cap the BACK row by the walk's own reach, so sound nested-lookbehind runs are kept
   filed: 2026-11-20 manager (review 2026-11-20-r65-l3feat I speed half, WALK-1; lane l3r65 wrote the row)
   status (2026-11-20): parked; the comment is fixed (review r65 I doc half); no answer is wrong
