@@ -12,16 +12,30 @@
 # first 60 corpus lever `vm` lookaround patterns fire it. The assertion
 # deleted ALONE is an equivalent mutant on a tree where no hybrid is primed.
 # REACH: the witness is a lever VM hybrid with a negative handoff K.
+# CORRECTED 2026-12-10 (lane u3bbfix, review r208 CHECK-1). THE ONE-EDIT
+# CHOICE: the design's C-B1 row is two edits (this plant + the assertion
+# deleted); as built it is this plant alone, because the deletion alone is an
+# equivalent mutant and the pair would read red through an unrelated guard
+# ("a primed machine's seed calls `rx_prime_fwd` but no walk was emitted").
+# THE DETECTOR, until r208: no run_product_emit.sh compile reached it (every
+# emitting compile forces `--engine=dfa`, where the plant changes nothing); the
+# row was red only on the STATE COUNT pins of six `((?<=abc)z)`-shape rows
+# (minimized 5 vs 2). Since lane u3bbfix the HYBRID section compiles this
+# witness UN-FORCED under the lever and requires exit 0 + `RX_VM_PREFILTER
+# "hybrid"`, so the assertion's own refusal is the red (measured on the
+# plant: "hybrid: '((?<=xyz)a+xyz)' does not compile un-forced ... internal
+# error: a VM hybrid's DFA machine is primed").
 # Read the current figure from a run:
 #   bash tests/mech/run_sabotage_matrix.sh S4481
 SAB_ID='S4481-hybrid-lowered-from-product'
 SAB_FILE='src/core/compile.c'
 SAB_SUITES='prodemit'
 SAB_DESC='a VM hybrid is lowered from the product NFA, so its prefilter is primed (outside the erased scope; 3d-B C-B1)'
-SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4481.'
+SAB_DOC_FIGURE='prodemit: the HYBRID section (the assertion refuses the witness) plus the STATE COUNT pins. Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4481.'
 SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --features all -p rx -o r.c --pattern "((?<=xyz)a+xyz)" && grep -o "RX_VM_PREFILTER \"hybrid\"" r.c && grep -o "RX_REQ_HANDOFF \"-3\"" r.c'
 SAB_REACH_EXPECT='RX_VM_PREFILTER "hybrid"
 RX_REQ_HANDOFF "-3"'
+SAB_REACH_POP='tests/lookaround/run_product_emit.sh|^\(\(\?<=xyz\)a\+xyz\)$|1'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
 SAB_BEFORE='            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA

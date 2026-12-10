@@ -26,12 +26,20 @@
 # is wrong. `tests/codegen/run_offset_skip.sh` §2b reads the emitted reseed
 # line on a seeded machine; it says WHICH LINE. The corpus rows came first and
 # are the ones that would survive a rewrite of the emitter.
+# CORRECTED 2026-12-10 (lane u3bbfix, review r208 CHECK-4): on today's tree the
+# §6 rows do NOT reach the skip at the harness's default flags (they stamp
+# `DFA_PREFILTER none`), and with run_offset_skip.sh's `--memfn=no-window-search`
+# the plant moves no §6 answer, so in `harness`/`offsetskip` §2b's text grep is
+# the only net. Since U3 3d-B the plant moves an ANSWER under the product lever
+# (the primed reseed shares the site): `(?<!item )done` on `item done x item
+# done` answers `17 21`, libpcre2 `-` (product_reseed.rxt's first block), so
+# `prodemit` is its answer detector.
 SAB_ID="S186-ofsskip-no-reseed"
 SAB_FILE="src/gen/emit_dfa.c"
-SAB_SUITES="harness offsetskip"
+SAB_SUITES="harness offsetskip prodemit"
 SAB_HARNESS_TARGET="tests/offsetskip/offset_skip.rxt"
 SAB_DESC="the emitted offset-k skip does not re-seed the DFA state from s[cand-1] when it lands, so a machine carrying a word context (\\b) evaluates the assertion in the no-context start state and reports a FALSE MATCH after a word character"
-SAB_DOC_FIGURE="PRE-VALIDATED (2026-08-28, lane optk): DETECTED against a clean 19pass/0fail + 80pass/0fail baseline -- offsetskip:1fail/18pass (S2b alone, the check localising), corpus:1fail/79pass, and the corpus case is a FALSE MATCH."
+SAB_DOC_FIGURE="offsetskip: run_offset_skip.sh §2b (the reseed text) reads red; prodemit: product_reseed.rxt's (?<!item )done block answers a FALSE MATCH under the lever (r208 CHECK-4). Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S186."
 SAB_COUNT=1
 SAB_BEFORE='    if (!pcrec_dfa_reseed_writes(f->d)) return;'
 SAB_AFTER='    if (1 || !pcrec_dfa_reseed_writes(f->d)) return;   /* SABOTAGE S186 */'

@@ -4471,8 +4471,10 @@ static const struct {
         "s|XYZbcXYZd|0|0,9|(?<!bc)XYZ(?:bcXYZ)*d" },
     /* window-reseed (U3 3d-B): a PRICE, not a hazard: a primed reseed costs a
      * `before`-byte walk the kit's window choice cannot see (D157: no fact
-     * crosses the seam unasked); its old answer witness is fact-HOLDS, which
-     * RESEED now admits behind it, so the row has no answer red */
+     * crosses the seam unasked); emptied, it moves no answer and (since
+     * K186: the RE-SEED alternatives read the keyed rows' own declines) no
+     * refusal, only NEXT stamps (`handoff` -> `offset-set`): its net is
+     * run_product_emit.sh's STAMPS section, plant S4489 (r208 CHECK-3) */
     [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED,
         "cost" },
     [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,
@@ -4506,7 +4508,11 @@ static const struct {
     /* hat-reseed (U3 3d-B): a PREMISE, the DFA hat's reseed is the ONE-BYTE
      * seed (`dfa_reseed_exact`), wrong on a primed multi-atom machine; its
      * witness is fact-FAILS, so RESEED still declines the earlier restart
-     * rows and the hat is what a deleted row would reach */
+     * rows and the hat is what a deleted row would reach. Emptied (S4482),
+     * the red is NOT an answer: pcrec emits C that gcc rejects (the hat reads
+     * `<m>_seed_state`, never emitted on a primed machine; r208 CHECK-5). A
+     * premise breach should be pcrec's internal error instead (PLAN, trigger:
+     * the next touch of `dfa_reseed_exact`; checkers.md's open list). */
     [PCREC_DSITE_HAT_RESEED]    = { "hat-reseed",    DFACT_PRIMED,
         "s|XYZbcXYZd|0|0,9|(?<!bc)\\bXYZ(?:bcXYZ)*d" },
 };
