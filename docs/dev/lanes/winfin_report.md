@@ -11,14 +11,14 @@ under `worktrees/.mac-suite.lock` (directory form, `owner winfin` line), release
   every Mac G1 arm (1, 2 with test-memfn-finder, 3, 4, 6, 7, 8) and on G2's default arm**. Every per-commit
   emit_sweep reads `emit_sweep: DONE rc=0` with `movers=0 asymmetric=0` on all 22 of its stream lines.
 - **Byte identity: zero movers at every arm.** That covers the 25 per-commit default arms, the pre-merge tip vs
-  base 8e1df8187 (all three arms, plus w32reach `byte 28, utf8 20`), and the merge vs origin/main (G2_POST_SUMMARY).
+  base 8e1df8187 (all three arms, plus w32reach `byte 28, utf8 20`), and the merge vs origin/main (all three arms, plus w32reach `byte 28, utf8 20`).
 - **No red needed a fix, so there are no fix commits.** Two arms read rc 1 at EVERY commit, the base included:
   [SABANCHOR] (arm 3) and `run_wreply.sh --plant-check` (arm 6). The cause is the instrument run in a
   `git archive` copy, which has no `.git`, not the code. Re-run in the same tree after a scratch-only
   `git init` snapshot, both are rc 0 at the base and at all 25 commits (Deviations, D1).
 - Merged origin/main **edac5b629** (newer than the brief's a39b9fcff: main moved during the lane). Merge
   commit **107a478b0**. Two append-only conflicts were resolved by keeping both sides. Main changes no memfn/src file.
-- Mac tip gates on the merge: G1 green; G2 G2_POST_SHORT; G3 G3_POST_SHORT; G4 +82/-3 by name (main moved
+- Mac tip gates on the merge: G1 green; G2 all three arms rc 0 with zero movers, w32reach 28/20; G3 `run_g2_win.sh --plants` 39/39 RED (the 34 re-aimed among them), proof 0 and proof plants 6/6 RED; G4 +82/-3 by name (main moved
   no `pcrec_mf_` symbol); G6 no frame over 4 KB, none grew past 3 KB; G7 the three defines are unchanged
   (memfn.h byte-identical to the base).
 - The Linux arms are OWED to main (listed below). Nothing was queued, because the Mac has no box queue.
@@ -397,8 +397,8 @@ All on the merge 107a478b0, in its archive copy `$S/t/merge` (git-snapshot for a
 | G1.7 | `unused.py` over 29 files (the 19 family .c, kit_pos/pick/kb.c, the 7 other edited files) | 0 | (no output: no UNUSED line) |
 | G1.8 | `CC=gcc-16 python3 -I $D/binders.py . . --compile` | 0 | `binders: rows 4 rows, 4 OK, 0 bad, floor 4` |
 | G2 arm 1 | `emit_sweep.py --ref edac5b629 --tree-rev 107a478b0` (main's emit_sweep.py) | 0 | `emit_sweep: DONE rc=0` (22/22 stream lines `movers=0 asymmetric=0`; 1,186 s) |
-| G2 arm 2 | same `--extra=-fmemfn-simd=x86-64` | POST_A2 |
-| G2 arm 3 | same `--extra=-fmemfn-simd=x86-64-v3 --no-differ-floor` | POST_A3 |
+| G2 arm 2 | same `--extra=-fmemfn-simd=x86-64` | 0 | `emit_sweep: DONE rc=0` (22/22 `movers=0 asymmetric=0`; `c-default differ=62/62 ... floor=22/0`, `c-vm differ=35/35 ... floor=19/0`; re-run, D5) |
+| G2 arm 3 | same `--extra=-fmemfn-simd=x86-64-v3 --no-differ-floor` | 0 | `emit_sweep: DONE rc=0` (22/22 `movers=0 asymmetric=0`; `c-vm differ=35/35`; `(--no-differ-floor: an unpinned arm was WAIVED, not checked)`; re-run, D5) |
 | w32reach | `python3 -I $D/w32reach.py <merge build/pcrec> . --floor=byte=28,utf8=20` | 0 | `w32reach: byte 28, utf8 20` |
 | G3 win plants | `bash memfn/tests/run_g2_win.sh --plants` | 0 | `PLANT S3012 RED (driver passed failed: 6897 43): FAIL: site inrun#2602 DECIDE: stop 1@7, the reference 1@1`; 39 of 39 `RED`, no `GREEN`/`OWED`/`RED BUT NOT` line |
 | G3 proof | `bash tests/memfn/run_proof.sh` | 0 | `checks failed: 0` |
@@ -501,6 +501,16 @@ lists survive: gcc-16 `-O2 -std=gnu11 -fstack-usage` per memfn/src/*.c, read as 
   worktree's emit_sweep.py. The per-commit arms and the post-merge arms use the brief's
   `--ref/--tree-rev` form.
 - **D4 (design text, not changed):** §8.4's G6 row says the base has one frame over 3 KB; it has two (above).
+- **D5: post-merge G2 arms 2 and 3 were run twice.** The first run, from the worktree with no `build/`, read rc 1,
+  last line `clang: error: no such file or directory: '/Users/claude/pcrec/worktrees/winfin/build/libpcrec.a'`,
+  after `emit_sweep: DONE rc=1` / `the levels dumper did not build`. All 22 stream lines were already
+  `movers=0 asymmetric=0`. Main's emit_sweep.py (`target_table`) links `tests/memfn/simd_levels.c` against
+  `<--tree>/build/libpcrec.a` for an explicit-family arm, so `--tree-rev` alone does not free it from the live
+  tree's build. A second attempt with `--tree <archive>` failed at `git archive` (`tarfile.ReadError: empty
+  file`: `--tree` is also the archive repo). The arms then ran as the brief spells them, from the worktree,
+  after `make CC=gcc-16 -j8` built the worktree's gitignored `build/` (content = the merge): rc 0 both.
+  This is an instrument requirement, not a code red. A spelling note for main: run the explicit-family arms
+  from a built tree.
 - No fix commit, no emitted-byte move, no id taken, no abi number, no design edit.
 - C0a's three commits and their merge (dabeb54e6..4f6b4eb8f) are outside the brief's per-commit range
   (C0b..U24). C0a's effect is covered: test-memfn-finder is green on the Mac at every commit from C0b on.
