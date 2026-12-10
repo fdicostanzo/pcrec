@@ -713,6 +713,11 @@ static int prime_row(const PcrecPrime *pt, const uint8_t *s, int n, int at,
  * unbounded window (`before` -1) walks the whole side: no premise. Returns
  * -1 unchecked, 0 holds, 1 fails. */
 #define PREMISE_ROWS_MAX 1024
+/* The population's FLOOR (r205 R-4): the bounded priming tables the cases build
+ * today (65, measured 2026-12-10) and no table skipped over PREMISE_ROWS_MAX;
+ * a case set that stops building them, or a table that outgrows the cap, is
+ * red here instead of a smaller PASS. Raise the floor when cases are added. */
+#define PREMISE_TABLES_MIN 65
 static int prem_tables, prem_skip, prem_bad;
 static char prem_first[160];
 
@@ -2197,16 +2202,17 @@ int main(int argc, char **argv)
             fail_n++;
         }
         /* [CHECKERS] U3 step 3d-A THE WINDOW PREMISE (r201 A-5): every bounded
-         * priming table the cases build, by the pair walk; floor 1 table */
-        if (prem_bad == 0 && prem_tables >= 1) {
+         * priming table the cases build, by the pair walk; floor PREMISE_TABLES_MIN */
+        if (prem_bad == 0 && prem_tables >= PREMISE_TABLES_MIN && prem_skip == 0) {
             printf("PASS: window premise: %d bounded priming tables, the whole-history "
                    "row = the window row by the pair walk (%d unchecked over %d rows; "
                    "checkers.md step 3d-A)\n", prem_tables, prem_skip, PREMISE_ROWS_MAX);
             pass_n++;
         } else {
             fprintf(stderr, "FAIL: window premise: %d of %d priming tables fail the pair "
-                    "walk (first %s; floor 1 table)\n", prem_bad, prem_tables,
-                    prem_bad ? prem_first : "-");
+                    "walk (first %s; floor %d tables, %d unchecked, none allowed)\n",
+                    prem_bad, prem_tables, prem_bad ? prem_first : "-",
+                    PREMISE_TABLES_MIN, prem_skip);
             fail_n++;
         }
         /* r170 CHECKSNEW-7 THE EXTRA SUBJECTS ran: a named line, so a pool
