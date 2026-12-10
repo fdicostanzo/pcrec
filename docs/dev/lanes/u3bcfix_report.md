@@ -42,6 +42,7 @@ Both inserted ahead of K181 in docs/dev/known_issues.md; main also inserted K182
 
 ## STATE AT HANDOFF
 - Branch lane/u3bc tip = this report's commit (the last u3bcfix commit before it is 46fb54ecc). Rulings file: empty, last entry applied: none.
+- Owed keys: main-u3bc-test; main-u3bc-mech (queue keys 200-main-u3bc-test; 300-main-u3bc-mech).
 - OWED: queued `200-main-u3bc-test`, `300-main-u3bc-mech` (not-before 2026-12-10T01:00; they test this tip, no sha pinned); full emit_sweep vs 83a7ffa70 (after 01:00 or before 19:55).
 - Landing steps stay the landing lane's: CHECK-5 (`make cloud-reweight KIND=mech` on the MERGED tree), LANDING-3 (FILEPIN to the landing merge, both comment chains), and merge conflicts in known_issues.md and plan.md (add-add at the insert points).
 - Clock note: no box work after 19:55.
