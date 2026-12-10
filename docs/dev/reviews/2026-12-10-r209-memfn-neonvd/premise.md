@@ -28,7 +28,7 @@ Checks/tests:
 - memfn/tests/g2_vspan.py, g2/g2_vspan_drv.c+gen.c (__builtin_cpu_supports, x86-64-v3), run_g2_pres.sh (LV_X86_W32 x4), run_g2_simd.py/run_g2_any.py/run_g2_mfind.py.
 - sabotages naming LV_X86_W32/kit_level/selector: S3099 S3101 S3102 S3103 S3534 S3535 S2996 S3001 S3002 S3004 S724 S725 S726 S730 S3515 S3525 S3526 S3530 S3532 S3533 S3536 S2999 S722 S819.
 - tests/ci/cloud_mech_shards.tsv, measured_mech.tsv (S2996/S3535 rows).
-Docs/spec readers: docs/spec/registry.md:177-178 (§6¶8 span-vector), limits.md §8.3 (stamp, simd_bounds.tsv), tuning.md §2.43, match_api.md (simd_open), memfn/data/cards/{CLAUDE.md,kit-grid.tsv}, memfn/tests/span_forms/{c6_rule.md,cards.py}, memfn/src/CLAUDE.md, memfn/CLAUDE.md, memfn/PROVENANCE.md.
+Docs/spec readers: docs/spec/registry.md §6¶8 (§6¶8 span-vector), limits.md §8.3 (stamp, simd_bounds.tsv), tuning.md §2.43, match_api.md (simd_open), memfn/data/cards/{CLAUDE.md,kit-grid.tsv}, memfn/tests/span_forms/{c6_rule.md,cards.py}, memfn/src/CLAUDE.md, memfn/CLAUDE.md, memfn/PROVENANCE.md.
 Not found at the build tree: `memfn_arm.py` (only in ttune_ledger sample TSVs); `kit_level_c` (0 hits).
 
 ### PREM-1 CONFIRMED (answer/contract; effort S-M; blast: a public kit entry + `make test-memfn-targets` + vany G2): adding the arm64 level makes `mf_kernel_find_any` REFUSE at `armv8-a`; §2/§11 do not list vany.c's refusal, targets_check.c or run_g2_any
@@ -102,7 +102,7 @@ Not found at the build tree: `memfn_arm.py` (only in ttune_ledger sample TSVs); 
 
 ### PREM-12 CONFIRMED (doc / caller-visible text; effort XS): the existing `span-vector` row's description, printed by `pcrec --list-axes`, becomes untrue at arm64 from N2; §2's options.def row lists only "+1 deny row"
 - Code: memfn/src/options.def:138-142 `span-vector` doc: "... or, where the SIMD layer admits a 32-byte level, a block test of 32 (under 32 positions, 16) bytes per step". Repro: `build/pcrec --list-axes | grep span-vector` prints it (line 233 of the listing). After N2 the block also renders where the SIMD layer admits the 16-byte arm64 level, always B 16 (§3.4).
-- The same caller-visible fact lives in tuning.md §2.43¶3a ("What On renders", which §7 already lists) and registry.md:178's `span-vector` row ("the kit tests with its own set test..."); the options.def doc string is the one the subject's §2/§7 spec list does not name. D80: a listing line is caller-observable.
+- The same caller-visible fact lives in tuning.md §2.43¶3a ("What On renders", which §7 already lists) and registry.md §6¶8's `span-vector` row ("the kit tests with its own set test..."); the options.def doc string is the one the subject's §2/§7 spec list does not name. D80: a listing line is caller-observable.
 
 ### PREM-13 CONFIRMED (maintenance/doc; effort XS): §2's "window.h ... NO line added" and "window_span.c ... untouched" leave two readers of what N1 changes
 - window_span.c:47-51 (the comment over the two `_Static_assert`s) names `vs_w32_block` as the reader of WF_VBLK_MIN/MAX ("vs_w32_block's safety assert, its refusal text and its B choice all read these"); §4.1 renames it `vs_nib_block` at N1 and adds `vs_tbl_block`, which also needs the K >= 16 refusal (§3.4). The comment goes stale in a file §2 calls untouched.
