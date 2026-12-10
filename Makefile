@@ -1883,6 +1883,15 @@ test-spec-history:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-spec-history.ran"; fi
 	bash tests/spec_history/run_spec_history.sh
 
+# Opt-in (lane mechrot): the count/read-window census of tests/core/product_check.c,
+# its mech rows and window widths (static, seconds, writes nothing). The MEASURED
+# margin form needs two builds: `python3 scripts/count_window_census.py --margin ROW
+# CLEAN_LOG PLANT_LOG` (its header). Not part of `make test`.
+.PHONY: count-window-census
+count-window-census:
+	python3 -I scripts/count_window_census.py --selftest
+	python3 -I scripts/count_window_census.py
+
 # [PLAN-LINT] step 3: docs/dev/plan.md against the one row format its Policy
 # section defines (scripts/plan_lint.sh, strict: no baseline, no warning tier),
 # plus the planted-violation self-test. Reads text only, so it does not depend
