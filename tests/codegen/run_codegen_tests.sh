@@ -3817,6 +3817,47 @@ else
     ok "[REACHARM] all $reacharm_pop REACH_POP rows' script targets are run by a declared arm; both controls red"
 fi
 
+# ---- [SABAFTER] a sabotage row's AFTER text names only identifiers the tree has -
+# (lane mechrot, class A of the 2026-12-09/10 mech-rot finds) [SABANCHOR] proves
+# BEFORE occurs, never that the planted tree builds: S222's AFTER called a renamed
+# helper and read ANOMALY only in a cloud mech run. scripts/check_sab_after_idents.py
+# flags a callee / ALL_CAPS macro / field the AFTER adds that no src/ lib/ cli/
+# memfn/src/ shared/ code mentions. Blind spots (a name that still exists but moved
+# meaning, S1077's class; locals and types) are in its header.
+sabafter_out="$(python3 -I "$ROOT_DIR/scripts/check_sab_after_idents.py" 2>&1)"; sabafter_rc=$?
+sabafter_st="$(python3 -I "$ROOT_DIR/scripts/check_sab_after_idents.py" --selftest 2>&1)"; sabafter_st_rc=$?
+sabafter_pop="$(printf '%s\n' "$sabafter_out" | sed -n 's/^after-ident lint: \([0-9]*\) rows read.*/\1/p')"
+if [ -z "$sabafter_pop" ] || [ "$sabafter_pop" -lt 1000 ]; then
+    bad "[SABAFTER] after-ident lint population parsed as '${sabafter_pop:-<none>}', below its floor of 1000 (measured 2026-12-10: 1700):
+$sabafter_out"
+elif [ "$sabafter_rc" -ne 0 ]; then
+    bad "[SABAFTER] a sabotage row's AFTER text names an identifier no source in the tree has (the plant would not compile: re-aim the AFTER at the renamed symbol, as S222 was):
+$sabafter_out"
+elif [ "$sabafter_st_rc" -ne 0 ]; then
+    bad "[SABAFTER] check_sab_after_idents.py --selftest is red:
+$sabafter_st"
+else
+    ok "[SABAFTER] all $sabafter_pop rows' AFTER texts name only identifiers the tree has; selftest green"
+fi
+
+# ---- [ARMBOUND] every mech arm / core checker run is wall-bounded ------------
+# (lane mechrot, class C) cloud shard 44 hung 3 h in an unbounded checker binary
+# (S3789, lane s44tri). scripts/check_matrix_arm_bounds.py: every `bash "$tree/..."`,
+# `python3 "$tree/..."` or built checker run in tests/mech/run_sabotage_matrix.sh's
+# arm dispatch carries the matrix's `"${ARMT[@]}"` bound, and every checker run in
+# tests/core/run_core_tests.sh carries `$TIMEOUT_BIN`. Blind spots: its header.
+armb_out="$(python3 -I "$ROOT_DIR/scripts/check_matrix_arm_bounds.py" 2>&1)"; armb_rc=$?
+armb_st="$(python3 -I "$ROOT_DIR/scripts/check_matrix_arm_bounds.py" --selftest 2>&1)"; armb_st_rc=$?
+if [ "$armb_rc" -ne 0 ]; then
+    bad "[ARMBOUND] an unbounded suite/checker run in a mech arm or the core runner (wrap it: \"\${ARMT[@]}\" in the matrix, \"\$TIMEOUT_BIN\" N in run_core_tests.sh), or the census's population floor broke:
+$armb_out"
+elif [ "$armb_st_rc" -ne 0 ]; then
+    bad "[ARMBOUND] check_matrix_arm_bounds.py --selftest is red:
+$armb_st"
+else
+    ok "[ARMBOUND] $(printf '%s\n' "$armb_out" | sed -n 's/^arm-bound census: \(.*\)$/\1/p' | tr '\n' ';')"
+fi
+
 # ---- [OPT-LITSCAN] F5 -- the lit-run floor is THREE bytes, not two --------
 # D127 (docs/dev/decisions.md), abi 42 -> 43: `pcrec_lit_run` (src/core/
 # cpset.c) declines a two-byte run now, so `vm_cat` falls through to its
