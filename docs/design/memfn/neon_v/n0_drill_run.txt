@@ -1,4 +1,4 @@
-# TMPDIR=$S/tmp bash $E/n0_drill.sh $S/n0   (lane neonvd3, 2026-12-10, Mac M1 Max; exit 0)
+# TMPDIR=$S/tmp bash $E/n0_drill.sh $S/n0   (lane neonvd4, 2026-12-10, Mac M1 Max, tree 32fe52d3f, LIBPCREC = $W/build/libpcrec.a from `make CC=gcc-16`; exit 0)
 n0_drill: gcc-16 (Homebrew GCC 16.2.0) 16.2.0; floor -march=armv8-a+nosimd; vocabulary neon -> +simd
 ok    (1) compiler control, armv8-a features 'neon': -march=armv8-a+nosimd+simd vs -march=armv8-a: EQUAL  [want: EQUAL]
 ok    (1) compiler control, armv8-a features '': -march=armv8-a+nosimd vs -march=armv8-a: MISMATCH (2 macro(s) only at -march=armv8-a)  [want: MISMATCH (2 macro(s) only at -march=armv8-a)]
@@ -7,4 +7,20 @@ ok    (2) admission at the floor, level needs 'neon': lacks: REFUSED  [want: lac
 ok    (3) needs suffice, needs 'neon': -march=armv8-a+nosimd+simd: GREEN  [want: GREEN]
 ok    (3) PLANT needs '' on the arm64 row: -march=armv8-a+nosimd: RED  [want: RED]
 ok    (3) rev 2's rule under the same plant: -march=armv8-a alone (blind): GREEN  [want: GREEN]
-n0_drill: 7 drills, 0 failed; the needs-'' plant reads: RED (inlining failed in call to 'always_inline' 'vminvq_u8')
+ok    (5) names rule 5's grammar reads off the arm64 V text: g2vu1_mf1_vs0__body g2vu1_mf1_vs0__q16_b g2vu1_mf1_vs0__q16   [want: g2vu1_mf1_vs0__body g2vu1_mf1_vs0__q16_b g2vu1_mf1_vs0__q16 ]
+ok    (4) q16 cell, needs 'neon', gcc-16: -march=armv8-a+nosimd+simd: GREEN  [want: GREEN]
+ok    (4) PLANT needs '' on the q16 row, gcc-16: -march=armv8-a+nosimd: RED  [want: RED]
+ok    (4) q16 cell, needs 'neon', Apple clang: -march=armv8-a+nosimd+simd: GREEN  [want: GREEN]
+ok    (4) PLANT needs '' on the q16 row, Apple clang: -march=armv8-a+nosimd: RED  [want: RED]
+ok    (4) control: rev 2.1's cell (no instantiation; -fkeep-*) under the plant, gcc-16: GREEN  [want: GREEN]
+ok    (4) x86 w32 cell on the REAL x86-64-v3 text, needs 'avx2', Apple clang x86_64: GREEN  [want: GREEN]
+ok    (4) PLANT needs '' on the w32 row, Apple clang x86_64: RED  [want: RED]
+ok    (4) control: rev 2.1's cell (no instantiation) under the w32 plant, Apple clang x86_64: GREEN  [want: GREEN]
+ok    (5) PLANT today's capture: the names it reads: __attribute__ __attribute__ __attribute__ __attribute__   [want: __attribute__ __attribute__ __attribute__ __attribute__ ]
+ok    (5) PLANT today's capture: the q16 cell: MISMATCH (rendered no helper of stamp q16)  [want: MISMATCH (rendered no helper of stamp q16)]
+ok    (5) x86 w16 cell (REAL text): kept names, needs 'sse2', Apple clang x86_64: g2vu1_mf1_vs0__body | GREEN  [want: g2vu1_mf1_vs0__body | GREEN]
+ok    (5) PLANT the selector kept: the x86 w16 cell: RED  [want: RED]
+ok    (4) x86 w16 cell, BOTH generators' REAL text (68 + 1 functions kept), needs, Apple clang x86_64: GREEN  [want: GREEN]
+ok    (4) x86 w32 cell, BOTH generators' REAL text (92 + 3 functions kept), needs, Apple clang x86_64: GREEN  [want: GREEN]
+ok    (4) PLANT needs '' on the w32 row, both generators' text: RED  [want: RED]
+n0_drill: 23 drills, 0 failed; the needs-'' plant reads: RED (inlining failed in call to 'always_inline' 'vminvq_u8'); on the generator-rendered q16 text: RED (inlining failed in call to 'always_inline' 'vminvq_u8'); today's capture: MISMATCH (rendered no helper of stamp q16)

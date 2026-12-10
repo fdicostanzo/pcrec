@@ -1,22 +1,62 @@
-# python3 -I -B $E/c6n_drill.py $W   (lane neonvd3, 2026-12-10, tree 1d059ce10; exit 0)
-c6n_drill: C6 rule sha 9a2875a6bf089837, constants {'FLOOR_MIN': 0.15, 'SPREAD_MAX': 0.3, 'AA_VOID_MAX': 0.05, 'READABLE_MIN': 0.5}, LAUNCHES 5, TRIGGER 1.05; cards.py from /Users/claude/pcrec/worktrees/neonvd3/memfn/tests/span_forms
+# python3 -I -B $E/c6n_drill.py $W   (lane neonvd4, 2026-12-10, tree 32fe52d3f; exit 0)
+c6n_drill: C6 rule sha 9a2875a6bf089837, constants {'FLOOR_MIN': 0.15, 'SPREAD_MAX': 0.3, 'AA_VOID_MAX': 0.05, 'READABLE_MIN': 0.5}, LAUNCHES 5, TRIGGER 1.05, SPIN_FLOOR 0.70, SPIN_VOID_MAX 0.05; cards.py from /Users/claude/pcrec/worktrees/neonvd4/memfn/tests/span_forms
 ok    N34-1 C6's own RE-TIME on a 1.06 real-site cell (reading TIE): NO RE-TIME  [want: NO RE-TIME]
 ok    N34-1 c6n RE-TIME on the same cell: OWES  [want: OWES]
 ok    N34-1 the 1.06 TIE, re-time reproduces 1.06: FIRES  [want: FIRES]
 ok    N34-1 the 1.06 TIE, re-time reads 1.00: not fired  [want: not fired]
 ok    N34-1 the 1.06 TIE, re-time NOT-RUN (fail closed): FIRES  [want: FIRES]
 ok    N34-1 a 1.06 SYNTHETIC cell (the trigger is real-site only): NO RE-TIME  [want: NO RE-TIME]
+ok    N4-5 [m1] the 1.06 TIE, re-time NOISE (bimodal, median 1.00) fires (fail closed): FIRES  [want: FIRES]
+ok    N4-5 [m7] the 1.06 TIE, re-time with V-body short (ratio unread) fires: FIRES  [want: FIRES]
+ok    N4-5 [m3] the TRIGGER boundary: 1.050 reproduced: not fired  [want: not fired]
+ok    N4-5 [m3] the TRIGGER boundary: 1.051 reproduced: FIRES  [want: FIRES]
 ok    N34-6 drill H (V-N 1.04 x H64, V-body 0.96 x H64 at every real cell): FIRES at 12  [want: FIRES at]
-ok    N34-5 a bimodal real-site cell (reading NOISE, trigger ratio 2.50): not fired  [want: not fired]
-ok    N34-5 acceptance with that cell UNREAD (every other real cell WIN): NOT ACCEPTED: 1 real-site cell(s) UNREAD  [want: NOT ACCEPTED: 1 real-site cell(s) UNREAD]
-ok    drill A (prediction) before the arms: NOT ACCEPTED: trigger FIRES at 2 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES at 2]
-ok    drill A after arm 1 (scan-role narrowing): NOT ACCEPTED: no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: no real-site WIN]
+ok    N34-5 a bimodal real-site cell (C6 reading NOISE, trigger ratio 2.50): not fired  [want: not fired]
+ok    N34-5 [m9] acceptance with that cell UNREAD after its re-read (still bimodal): NOT ACCEPTED: 1 real-site cell(s) UNREAD  [want: NOT ACCEPTED: 1 real-site cell(s) UNREAD]
+ok    N4-7 [m11] the same cell re-read once on a fresh pool (0.80: a single-pass WIN reads TIE): ACCEPTED (11 real-site WIN)  [want: ACCEPTED (11 real-site WIN)]
+ok    N4-7 [m12] the only real-site WIN is a re-read's single pass: NOT ACCEPTED: no real-site WIN  [want: NOT ACCEPTED: no real-site WIN]
+ok    N4-7 a re-read reading 1.10 x H64 fires (one pass, fail closed): NOT ACCEPTED: trigger FIRES at 1 real-site cell(s); arm 1 inadmissible (arm 2 is a build lane)  [want: NOT ACCEPTED: trigger FIRES at 1]
+ok    N4-5 a HARNESS real-site cell (A/A 1.30, re-read alike) is UNREAD: NOT ACCEPTED: 1 real-site cell(s) UNREAD  [want: NOT ACCEPTED: 1 real-site cell(s) UNREAD]
+ok    N4-5 [m2] a NOT-RUN real-site cell (window cut): NOT ACCEPTED (verdict TRUNCATED: NO LOSS)  [want: NOT ACCEPTED (verdict TRUNCATED: NO LOSS)]
+ok    N4-8 [m2] a NOT-RUN synthetic cell: ACCEPTANCE needs an untruncated NO LOSS: NOT ACCEPTED (verdict TRUNCATED: NO LOSS)  [want: NOT ACCEPTED (verdict TRUNCATED: NO LOSS)]
+ok    N4-5 [m2] an A/A that fails at every synthetic cell: NOT READ (VOID (A/A FAILED: rate 0.625 > 0.050))  [want: NOT READ (VOID]
+ok    N4-4 [m4] (a) dig32 V-N 1.10 x H64, V-body short at first pass and re-read: NOT ACCEPTED: 4 real-site cell(s) UNREAD  [want: NOT ACCEPTED: 4 real-site cell(s) UNREAD]
+ok    N4-4 (a') the same, V-body read on the re-read: FIRES at 4 -> ARM 1: NARROW (role scan; re-measure owed)  [want: FIRES at 4 -> ARM 1: NARROW (role scan]
+ok    N4-4 (a0) control: V-body read at first pass: FIRES at 4 -> ARM 1: NARROW (role scan; re-measure owed)  [want: FIRES at 4 -> ARM 1: NARROW (role scan]
+ok    drill A (N4-1 measured, directional) [m13] before the arms: FIRES at 2 -> ARM 1: NARROW (role scan; re-measure owed)  [want: FIRES at 2 -> ARM 1: NARROW (role scan]
+ok    drill A arm 1 adopted and re-measured (scan role at __body): NARROWED (role scan) -> ACCEPTED (4 real-site WIN)  [want: NARROWED (role scan) -> ACCEPTED (4]
 ok    drill B C6's own verdict (W/T/L 4/28/0): NO LOSS  [want: NO LOSS]
-ok    drill B under N34-2, before the arms: NOT ACCEPTED: trigger FIRES at 12 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES]
-ok    drill B under N34-2, after arm 1 (window sites untouched): NOT ACCEPTED: trigger FIRES at 8 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES]
+ok    drill B under N34-2 (fires in both roles: arm 1 inadmissible): NOT ACCEPTED: trigger FIRES at 12 real-site cell(s); arm 1 inadmissible (arm 2 is a build lane)  [want: NOT ACCEPTED: trigger FIRES at 12]
+ok    drill B' fires at the window sites only (arm 1 is the scan role: inadmissible): NOT ACCEPTED: trigger FIRES at 8 real-site cell(s); arm 1 inadmissible (arm 2 is a build lane)  [want: NOT ACCEPTED: trigger FIRES at 8]
 ok    drill G C6's own verdict (LOSS cells ['c6_dig32/miss-heavy', 'c6_dig32/random']): LOSS  [want: LOSS]
-ok    drill G N34-3 first match, no re-measure yet: NARROW (role scan; re-measure owed)  [want: NARROW (role scan]
-ok    drill G N34-3 first match, narrowed row re-measured: NARROWED -> ACCEPTED (8 real-site WIN)  [want: NARROWED -> ACCEPTED]
-ok    drill G' narrowed row still loses at the scan site: BLOCK (narrowed row re-measures 2 LOSS)  [want: BLOCK]
-ok    drill G'' LOSS in both roles: BLOCK (LOSS in roles ['scan', 'window'] at k [31]: no narrowing leaves a real site served)  [want: BLOCK (LOSS in]
-c6n_drill: 19 drills, 0 failed; drill B after the arms: NOT ACCEPTED: trigger FIRES at 8 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic); drill G: NARROWED -> ACCEPTED (8 real-site WIN)
+ok    drill G first match, no re-measure yet: NARROW (role scan; re-measure owed)  [want: NARROW (role scan]
+ok    drill G first match, narrowed row re-measured: NARROWED (role scan) -> ACCEPTED (8 real-site WIN)  [want: NARROWED (role scan) -> ACCEPTED]
+ok    drill G' narrowed row still loses at the scan site: BLOCK (narrowed row re-measures 4 LOSS or fire where narrowed)  [want: BLOCK]
+ok    drill G'' [m5] LOSS in both roles: BLOCK (LOSS at ['c6_dig32/random', 'c6_hex32/random', 'c6_hexb32/random']: no narrowing covers every LOSS and serves a real site)  [want: BLOCK (LOSS at]
+ok    N4-8 [m10] drill G'' with one synthetic cell NOT-RUN (TRUNCATED: LOSS): BLOCK (LOSS at ['c6_dig32/random', 'c6_hex32/random', 'c6_hexb32/random']: no narrowing covers every LOSS and serves a real site)  [want: BLOCK (LOSS at]
+ok    N4-3 [m6] (b) LOSS only at k 1000 (window), every real site WIN: NARROW (k 0..999; re-measure owed)  [want: NARROW (k 0..999;]
+ok    N4-3 (b) the k-range narrowing re-measured: NARROWED (k 0..999) -> ACCEPTED (12 real-site WIN)  [want: NARROWED (k 0..999) -> ACCEPTED (12]
+ok    N4-3 (c) LOSS at k 32 and k 1000: NARROW (k 0..31; re-measure owed)  [want: NARROW (k 0..31;]
+ok    N4-3 (d) LOSS at scan k 24 and window k 1000 (two roles, no real k): NARROW (k 25..999; re-measure owed)  [want: NARROW (k 25..999;]
+ok    N4-3 (e) LOSS at window k 1000 in two regimes: NARROW (k 0..999; re-measure owed)  [want: NARROW (k 0..999;]
+ok    N4-3 (f) LOSS at the scan real site AND window k 1000 (no single narrowing: Q-10): BLOCK (LOSS at ['c6_dig32/random', 'c6_hex1001/random']: no narrowing covers every LOSS and serves a real site)  [want: BLOCK (LOSS at]
+ok    N4-6 [m14] a launch whose first attempt spins at 0.35 (E-core), the next at 1.04: 1  [want: 1]
+ok    N4-6 a launch whose every attempt spins at 0.35: None  [want: None]
+ok    N4-6 a run, 4 of 100 attempts void on spin: run  [want: run]
+ok    N4-6 [m14] a run, 6 of 100 attempts void on spin: REFUSED  [want: REFUSED]
+ok    N4-6 [m14] a whole run on E-cores: REFUSED  [want: REFUSED]
+mut   m1 (a trigger re-time NOISE no longer fires): KILLED by 1 drill(s), first: N4-5 [m1] the 1.06 TIE, re-time NOISE (bimodal, median 1.00) fires (fail closed)
+mut   m2 (the TRUNCATED/VOID checks dropped from ACCEPTANCE): KILLED by 2 drill(s), first: N4-5 [m2] a NOT-RUN real-site cell (window cut)
+mut   m3 (TRIGGER 1.05 -> 1.059): KILLED by 1 drill(s), first: N4-5 [m3] the TRIGGER boundary: 1.051 reproduced
+mut   m4 (V-body short ignored (rev 2.1: the trigger silently off)): KILLED by 2 drill(s), first: N4-4 [m4] (a) dig32 V-N 1.10 x H64, V-body short at first pass and re-read
+mut   m5 (no served-check on a narrowing): 0 drill(s) FAIL; EQUIVALENT: in C6's population every role holds a real site and `k_range` only builds ranges holding a real site's k, so no candidate narrowing can serve none: the served-check is unreachable here (it binds on a population with a real-site-free role)
+mut   m6 (role tried before the k range (rev 2.1's order)): KILLED by 4 drill(s), first: N4-3 [m6] (b) LOSS only at k 1000 (window), every real site WIN
+mut   m7 (a re-time ratio unread (V-body short) does not fire): KILLED by 1 drill(s), first: N4-5 [m7] the 1.06 TIE, re-time with V-body short (ratio unread) fires
+mut   m8 (a NOT-RUN real-site cell read as TIE): 0 drill(s) FAIL; EQUIVALENT: a NOT-RUN cell always prefixes the verdict TRUNCATED, and ACCEPTANCE needs an untruncated NO LOSS (N4-8), so the UNREAD reading of a NOT-RUN real-site cell never decides alone (killed only with m2)
+mut   m9 (readability dropped (a NOISE real-site cell read and fired)): KILLED by 4 drill(s), first: N34-5 a bimodal real-site cell (C6 reading NOISE, trigger ratio 2.50)
+mut   m10 (TRUNCATED: LOSS read as NOT READ (rev 2.1's drill, N4-8)): KILLED by 3 drill(s), first: N4-5 [m2] a NOT-RUN real-site cell (window cut)
+mut   m11 (no re-read of an UNREAD cell): KILLED by 4 drill(s), first: N4-7 [m11] the same cell re-read once on a fresh pool (0.80: a single-pass WIN reads TIE)
+mut   m12 (a re-read's single-pass WIN counted as a WIN): KILLED by 2 drill(s), first: N4-7 [m11] the same cell re-read once on a fresh pool (0.80: a single-pass WIN reads TIE)
+mut   m13 (no arm adoption on a fire (rev 2.1)): KILLED by 4 drill(s), first: N4-4 (a') the same, V-body read on the re-read
+mut   m14 (the spin floor not applied): KILLED by 4 drill(s), first: N4-6 [m14] a launch whose first attempt spins at 0.35 (E-core), the next at 1.04
+c6n_drill: 45 drills, 0 failed; mutants 12 killed, 0 survive, 2 equivalent; drill A (measured) after arm 1: NARROWED (role scan) -> ACCEPTED (4 real-site WIN); N4-3 (b): NARROWED (k 0..999) -> ACCEPTED (12 real-site WIN); drill G: NARROWED (role scan) -> ACCEPTED (8 real-site WIN)
