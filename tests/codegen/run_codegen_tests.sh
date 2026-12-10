@@ -71,7 +71,12 @@ body() { # body <file> <entry-name> <out-file>
     # start guard); this file's witnesses are byte artifacts, so their engine
     # body is `<prefix>_search`'s own. The head admits a body's storage and
     # attribute words before `int` all the same.
-    awk -v fn="$2" '
+    # [CHECKERS] U3 step 3d-C: an entry another entry calls is written as its
+    # static twin `rx__<name>` (the exported name a one-line forwarder), so
+    # the body is the twin's where the artifact defines one.
+    local fn="$2" tw="${2/_/__}"
+    grep -qE "^(static )?(inline )?(__attribute__\(\([a-z_]+\)\) )?int $tw\(.*[^;][ \t]*$" "$1" && fn="$tw"
+    awk -v fn="$fn" '
         $0 ~ "^(static )?(inline )?(__attribute__\\(\\([a-z_]+\\)\\) )?int " fn "\\(" && $0 !~ ";[ \t]*$" { inside = 1 }
         inside                { print }
         inside && /^\}/       { exit }
@@ -378,7 +383,8 @@ if gen casehot 'Hello|World' -i; then
         ok "OS-1: -i output contains no run-time case conversion at all"
     fi
     # the entry's definition head, read from the artifact
-    if grep -q '^int rx_search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$' "$WORKDIR/casehot.c"; then
+    # [CHECKERS] U3 step 3d-C: the head is the static twin's (`rx__search`)
+    if grep -q '^int rx_\{1,2\}search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$' "$WORKDIR/casehot.c"; then
         ok "OS-1: -i leaves the entry-point signature unchanged (a singleton dimension is not in the signature)"
     else
         bad "OS-1: -i changed the entry-point signature — a compiled-away option must not appear at run time (D18)"
@@ -444,7 +450,8 @@ elif pcrec_run "$PCREC" -p rx -fno-scan-edge -o - --pattern '.*=.*' > "$WORKDIR/
         # here: no emitted identifier ENDS in `rx_search`, and `rx_search_in`
         # / `rx_search_run` are excluded by the `_`. VERIFIED byte-identical
         # to GNU `\b` semantics on this exact body before landing.
-        sed 's/rx_search\([^_A-Za-z0-9]\)/rx_search_b\1/g' "$WORKDIR/engb.body"
+        # [CHECKERS] U3 step 3d-C: the body is the twin `rx__search`'s
+        sed 's/rx_\{1,2\}search\([^_A-Za-z0-9]\)/rx_search_b\1/g' "$WORKDIR/engb.body"
     } >> "$WORKDIR/multi.c"
 
     if [ "$(grep -c '^#define PCREC_RX_ABI_H [0-9][0-9]*$' "$WORKDIR/multi.c")" -eq 1 ]; then
@@ -970,12 +977,13 @@ elif pcrec_run "$PCREC" -p rx --no-captures -o - --pattern '(alpha|beta|gamma|de
     elif ! gen_cc "K24 noclone control" "$CC" -c $K24FLAGS -o "$WORKDIR/k24_stripped.o" "$WORKDIR/k24_stripped.c"; then
         bad "[K24]: the de-sugared CONTROL failed to compile at -O2 -Werror: $(printf '%s' "$GEN_CC_LOG" | head -3 | tr '\n' ' ')"
     else
-        k24_clones="$(nm "$WORKDIR/k24.o" | grep -cE 'rx_search\.(part|constprop|isra)\.[0-9]+' || true)"
-        k24_ctl_clones="$(nm "$WORKDIR/k24_stripped.o" | grep -cE 'rx_search\.(part|constprop|isra)\.[0-9]+' || true)"
+        # [CHECKERS] U3 step 3d-C: the body is the static twin `rx__search`
+        k24_clones="$(nm "$WORKDIR/k24.o" | grep -cE 'rx__?search\.(part|constprop|isra)\.[0-9]+' || true)"
+        k24_ctl_clones="$(nm "$WORKDIR/k24_stripped.o" | grep -cE 'rx__?search\.(part|constprop|isra)\.[0-9]+' || true)"
         if [ "$k24_ctl_clones" -eq 0 ]; then
             bad "[K24]: the CONTROL did not fire — with the accessor calls de-sugared and __attribute__((noclone)) stripped, $CC at -O2 still emitted no rx_search clone, so this check has NO POPULATION and cannot certify the lever. Do not delete the attribute on the strength of a green run here; find out why the compiler stopped splitting first (docs/design/k24bisect_impl/k24_fix_note.md, docs/design/emitter_form.md §10.1)"
         elif [ "$k24_clones" -ne 0 ]; then
-            bad "[K24]: rx_search is SPLIT at -O2 despite the noclone attribute ($(nm "$WORKDIR/k24.o" | grep -oE 'rx_search\.[a-z]+\.[0-9]+' | paste -sd, -)) — the partial-inlining regression is back; case (c)'s D12 floor will follow"
+            bad "[K24]: rx_search is SPLIT at -O2 despite the noclone attribute ($(nm "$WORKDIR/k24.o" | grep -oE 'rx__?search\.[a-z]+\.[0-9]+' | paste -sd, -)) — the partial-inlining regression is back; case (c)'s D12 floor will follow"
         else
             ok "[K24]: rx_search stays monolithic at -O2 under noclone, and the de-sugared, attribute-stripped control DOES split ($k24_ctl_clones clone(s)) — the partial-inlining pass is live, so this is not a vacuous green. NOTE ([ENG-FORM]): the SHIPPED artifact is no longer splittable even without the attribute, so the attribute is belt-and-braces on today's DFA artifact and the arm that guards its presence is the emitted-attribute grep above, not this one"
         fi
@@ -1247,6 +1255,10 @@ residual_names() {
                 line == "rx_search_in" || line == "rx_match_in" ||
                 line == "rx_match_caps_in" || line == "rx_info" ||
                 line == "rx_next" || line == "rx_next_n") next
+            # [CHECKERS] U3 step 3d-C: a twin `rx__<name>` is never exported
+            # (a forward `_in` prototype of one carries no `static` of its
+            # own: it inherits the earlier static declaration, C11 6.2.2p4)
+            if (line ~ /^rx__/) next
             print line
         }
     ' "$1" | LC_ALL=C sort -u
@@ -2300,10 +2312,11 @@ fi
 # form; its absence is the anchored one, and each arm then asserts the SHAPE
 # that form must have, so neither can pass by being the other.
 if pcrec_run "$PCREC" -p rx --no-captures -o "$WORKDIR/dent.c" --pattern 'a(b|c)d' >/dev/null 2>&1; then
-    awk '/^ptrdiff_t rx_match\(const rx_ctx \*ctx\)/,/^}/' "$WORKDIR/dent.c" > "$WORKDIR/dent.match"
+    # [CHECKERS] U3 step 3d-C: the body is the static twin `rx__match`'s
+    awk '/^ptrdiff_t rx__match\(const rx_ctx \*ctx\)/,/^}/' "$WORKDIR/dent.c" > "$WORKDIR/dent.match"
     if [ ! -s "$WORKDIR/dent.match" ]; then
         bad "[M6.2-KRESET rule 3b]: could not extract rx_match from the DFA artifact"
-    elif grep -qF 'rx_search(' "$WORKDIR/dent.match"; then
+    elif grep -qE 'rx_{1,2}search\(' "$WORKDIR/dent.match"; then
         if ! grep -qF '(size_t)capture_spans[0][0] != ctx->pos' "$WORKDIR/dent.match" \
           || ! grep -qF 'return capture_spans[0][1] - capture_spans[0][0];' "$WORKDIR/dent.match"; then
             bad "[M6.2-KRESET rule 3b]: the DFA artifact's rx_match calls rx_search but no longer carries the start filter and the caps-derived return verbatim — that is neither of the two documented forms (spec §3.2). Under search-and-filter the filter and the return are CORRECT, because no DFA artifact can contain a \\K"

@@ -1181,14 +1181,15 @@ def decline_equal(stream, c_a, c_b):
 # back to their public names and the abi number is masked where it is
 # printed; a C pattern whose two sides are then equal is a TWIN, counted apart
 # from the movers. Any other difference (a selection, a program, a table)
-# stays a mover.
+# stays a mover. A prefix may hold single underscores (`log_base`; `__` is
+# reserved, cli.md §1.6).
 TWIN_NORM = (
-    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ([A-Za-z0-9]+)_([a-z][a-z_]*)\([^;{}]*\)\n'
+    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))_([a-z][a-z_]*)\([^;{}]*\)\n'
                 rb'\{\n    return \1__\2\([^\n]*\);\n\}\n', re.M), b""),
-    (re.compile(rb'^static (?:int|ptrdiff_t|size_t) [A-Za-z0-9]+__[a-z][a-z_]*\([^;{}]*\);\n', re.M), b""),
+    (re.compile(rb'^static (?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\([^;{}]*\);\n', re.M), b""),
     (re.compile(rb'^static\n', re.M), b""),
-    (re.compile(rb'^static ((?:int|ptrdiff_t|size_t) [A-Za-z0-9]+__[a-z][a-z_]*\()', re.M), rb"\1"),
-    (re.compile(rb'\b([A-Za-z0-9]+)__([a-z][a-z_]*)\b'), rb"\1_\2"),
+    (re.compile(rb'^static ((?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\()', re.M), rb"\1"),
+    (re.compile(rb'\b((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))__([a-z][a-z_]*)\b'), rb"\1_\2"),
     (re.compile(rb'\(abi [0-9]+\)'), b"(abi N)"),
     (re.compile(rb'PCREC_([A-Z0-9]+)_ABI_H \+ 0\) != [0-9]+'), rb"PCREC_\1_ABI_H + 0) != N"),
     (re.compile(rb'^#define PCREC_([A-Z0-9]+)_ABI_H [0-9]+$', re.M), rb"#define PCREC_\1_ABI_H N"),
@@ -1588,8 +1589,13 @@ def composition_task(item, bin_a, bin_b, out_root, timeout, extra):
         if nm.endswith(".c") and (deliver_witness(content_a.decode("utf-8", "replace"))
                                   or deliver_witness(content_b.decode("utf-8", "replace"))):
             deliver = True
-        arts.append((nm, first_diff_hunk(content_a, content_b) if content_a != content_b else None,
-                     nm.endswith(".c") and census_hit(content_a)))
+        hunk = first_diff_hunk(content_a, content_b) if content_a != content_b else None
+        # --twin-normalize: a composition `.c`/`.h` that moved only by the one
+        # twin rule (and the abi number) is a TWIN, the string "TWIN" here
+        if (hunk is not None and TWIN_NORMALIZE and nm.endswith((".c", ".h"))
+                and twin_normalized(content_a) == twin_normalized(content_b)):
+            hunk = "TWIN"
+        arts.append((nm, hunk, nm.endswith(".c") and census_hit(content_a)))
     return f, "ok", (os.path.basename(f), arts, deliver)
 
 
@@ -1620,7 +1626,9 @@ def merge_composition(files, rows):
             artifact_count += 1
             if hit:
                 res.census_hits.add(f"{f}::{nm}")
-            if hunk is not None:
+            if hunk == "TWIN":
+                res.twins.append(f"{f}::{nm}")
+            elif hunk is not None:
                 res.movers.append((f"{f}::{nm}", hunk))
         res.both_ok += 1
     return res, producing, artifact_count, fixture_produced
