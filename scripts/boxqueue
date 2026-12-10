@@ -263,11 +263,11 @@ command -v flock > /dev/null && [ -d /proc/self ] || { echo "boxqueue: needs flo
 mkq() { mkdir -p "$Q/pending" "$Q/running" "$Q/done" "$Q/failed" "$Q/.state" "$Q/.work" "$Q/.incoming"; }
 qlog() { printf '%s\n' "$*" >> "$Q/queue.log"; }
 
-valid_name() { [[ $1 =~ ^[0-9]+-[A-Za-z0-9_]+-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]]; }
+valid_name() { [[ $1 =~ ^[0-9]+-([A-Za-z0-9_]+)-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]] && [[ ${BASH_REMATCH[1]} =~ [A-Za-z_] ]]; }   # OWNER holds a non-digit
 key_of() { printf '%s\n' "${1#*-}"; }
 # norm_key K: the ONE reader of a job key given by a caller (state/after/retry/cancel; lanecheck asks through `state`). A job
 # has the FULL key PRIO-OWNER-REST (its pending/ name) and the SHORT key OWNER-REST; both forms are accepted everywhere and
-# reduce to the short one. A leading all-digit field followed by two more fields is a PRIO (an OWNER is a name, never numeric).
+# reduce to the short one. A leading all-digit field followed by two more fields is a PRIO (an OWNER is a name: valid_name refuses an all-digit one, so a short key never reads as a full one).
 norm_key() { if [[ $1 =~ ^[0-9]+-[A-Za-z0-9_]+-[A-Za-z0-9_.-]+$ ]] && [[ $1 != *--* ]]; then printf '%s\n' "${1#*-}"; else printf '%s\n' "$1"; fi; }
 owner_of() { local k=${1#*-}; printf '%s\n' "${k%%-*}"; }
 prio_of() { printf '%s\n' "${1%%-*}"; }
@@ -1139,7 +1139,7 @@ cmd_state() { # state KEY -> pending|running|green|failed|cancelled|requeued|non
     echo "$oc"; [ "$oc" = green ]
 }
 cmd_after() {
-    local s k; k=$(norm_key "$1"); s=$(cmd_state "$k")
+    local s k; k=$(norm_key "$1"); s=$(cmd_state "$1")
     set -- "$k"
     case "$s" in
         green) exit 0 ;;
