@@ -1,0 +1,22 @@
+# python3 -I -B $E/c6n_drill.py $W   (lane neonvd3, 2026-12-10, tree 1d059ce10; exit 0)
+c6n_drill: C6 rule sha 9a2875a6bf089837, constants {'FLOOR_MIN': 0.15, 'SPREAD_MAX': 0.3, 'AA_VOID_MAX': 0.05, 'READABLE_MIN': 0.5}, LAUNCHES 5, TRIGGER 1.05; cards.py from /Users/claude/pcrec/worktrees/neonvd3/memfn/tests/span_forms
+ok    N34-1 C6's own RE-TIME on a 1.06 real-site cell (reading TIE): NO RE-TIME  [want: NO RE-TIME]
+ok    N34-1 c6n RE-TIME on the same cell: OWES  [want: OWES]
+ok    N34-1 the 1.06 TIE, re-time reproduces 1.06: FIRES  [want: FIRES]
+ok    N34-1 the 1.06 TIE, re-time reads 1.00: not fired  [want: not fired]
+ok    N34-1 the 1.06 TIE, re-time NOT-RUN (fail closed): FIRES  [want: FIRES]
+ok    N34-1 a 1.06 SYNTHETIC cell (the trigger is real-site only): NO RE-TIME  [want: NO RE-TIME]
+ok    N34-6 drill H (V-N 1.04 x H64, V-body 0.96 x H64 at every real cell): FIRES at 12  [want: FIRES at]
+ok    N34-5 a bimodal real-site cell (reading NOISE, trigger ratio 2.50): not fired  [want: not fired]
+ok    N34-5 acceptance with that cell UNREAD (every other real cell WIN): NOT ACCEPTED: 1 real-site cell(s) UNREAD  [want: NOT ACCEPTED: 1 real-site cell(s) UNREAD]
+ok    drill A (prediction) before the arms: NOT ACCEPTED: trigger FIRES at 2 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES at 2]
+ok    drill A after arm 1 (scan-role narrowing): NOT ACCEPTED: no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: no real-site WIN]
+ok    drill B C6's own verdict (W/T/L 4/28/0): NO LOSS  [want: NO LOSS]
+ok    drill B under N34-2, before the arms: NOT ACCEPTED: trigger FIRES at 12 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES]
+ok    drill B under N34-2, after arm 1 (window sites untouched): NOT ACCEPTED: trigger FIRES at 8 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic)  [want: NOT ACCEPTED: trigger FIRES]
+ok    drill G C6's own verdict (LOSS cells ['c6_dig32/miss-heavy', 'c6_dig32/random']): LOSS  [want: LOSS]
+ok    drill G N34-3 first match, no re-measure yet: NARROW (role scan; re-measure owed)  [want: NARROW (role scan]
+ok    drill G N34-3 first match, narrowed row re-measured: NARROWED -> ACCEPTED (8 real-site WIN)  [want: NARROWED -> ACCEPTED]
+ok    drill G' narrowed row still loses at the scan site: BLOCK (narrowed row re-measures 2 LOSS)  [want: BLOCK]
+ok    drill G'' LOSS in both roles: BLOCK (LOSS in roles ['scan', 'window'] at k [31]: no narrowing leaves a real site served)  [want: BLOCK (LOSS in]
+c6n_drill: 19 drills, 0 failed; drill B after the arms: NOT ACCEPTED: trigger FIRES at 8 real-site cell(s); no real-site WIN (4 WIN(s), all synthetic); drill G: NARROWED -> ACCEPTED (8 real-site WIN)

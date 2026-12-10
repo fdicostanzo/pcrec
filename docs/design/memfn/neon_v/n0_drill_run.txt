@@ -1,0 +1,10 @@
+# TMPDIR=$S/tmp bash $E/n0_drill.sh $S/n0   (lane neonvd3, 2026-12-10, Mac M1 Max; exit 0)
+n0_drill: gcc-16 (Homebrew GCC 16.2.0) 16.2.0; floor -march=armv8-a+nosimd; vocabulary neon -> +simd
+ok    (1) compiler control, armv8-a features 'neon': -march=armv8-a+nosimd+simd vs -march=armv8-a: EQUAL  [want: EQUAL]
+ok    (1) compiler control, armv8-a features '': -march=armv8-a+nosimd vs -march=armv8-a: MISMATCH (2 macro(s) only at -march=armv8-a)  [want: MISMATCH (2 macro(s) only at -march=armv8-a)]
+ok    (1) the floor is not the baseline (it lacks __ARM_NEON): 0  [want: 0]
+ok    (2) admission at the floor, level needs 'neon': lacks: REFUSED  [want: lacks: REFUSED]
+ok    (3) needs suffice, needs 'neon': -march=armv8-a+nosimd+simd: GREEN  [want: GREEN]
+ok    (3) PLANT needs '' on the arm64 row: -march=armv8-a+nosimd: RED  [want: RED]
+ok    (3) rev 2's rule under the same plant: -march=armv8-a alone (blind): GREEN  [want: GREEN]
+n0_drill: 7 drills, 0 failed; the needs-'' plant reads: RED (inlining failed in call to 'always_inline' 'vminvq_u8')
