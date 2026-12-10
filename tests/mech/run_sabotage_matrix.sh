@@ -812,6 +812,13 @@ set -u
 # [TT-6]/K37: the coreutils timeout every bounded call here uses.
 . "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/../lib" && pwd)/timeout_bin.sh"
+# [MECHROT-C] THE ONE WALL BOUND every suite arm runs under (lane mechrot; s44tri: S3789 hung
+# a cloud shard 3 h in an unbounded checker). Each arm's command is written
+# `"${ARMT[@]}" bash "$tree/..."`; rc 124 leaves no scraped count, which score_arm reads as
+# an UNMEASURED arm (never a detection and never UNDETECTED). 3600 s is generous against the
+# heaviest measured row (S896, 1086 s per units.tsv); override with MECH_ARM_WALL. The per-PR
+# census scripts/check_matrix_arm_bounds.py fails a new unbounded arm.
+ARMT=("$TIMEOUT_BIN" "${MECH_ARM_WALL:-3600}")
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # [MECH-REACHONLY] MECH_SAB_DIR: the definitions directory; set only by the self-tests (reach_only_selftest.sh, nocompile_selftest.sh).
@@ -1920,7 +1927,7 @@ run_one() {
         for suite in $SAB_SUITES; do
             case "$suite" in
             codegen)
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_codegen_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_codegen_tests.sh" \
                     > "$work/codegen.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/codegen.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/codegen.log" | grep -oE '[0-9]+')"
@@ -1941,7 +1948,7 @@ run_one() {
                 # stays right — that is the failure mode the arm exists for,
                 # so a row scoring `offsetskip:Nfail` with `corpus:0fail` is
                 # this arm working, not a half-detection.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_offset_skip.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_offset_skip.sh" \
                     > "$work/offsetskip.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/offsetskip.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/offsetskip.log" | grep -oE '[0-9]+')"
@@ -1957,7 +1964,7 @@ run_one() {
                 # run_codegen_tests.sh and to tests/base/cls_fold.rxt's own
                 # S228 detector, which reaches only the RECOGNIZER's
                 # conjuncts and never the emitted compare's own constant.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_cls_fold_agreement.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_cls_fold_agreement.sh" \
                     > "$work/clsfold.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/clsfold.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/clsfold.log" | grep -oE '[0-9]+')"
@@ -1967,7 +1974,7 @@ run_one() {
                 # [ENG-ABS] tests/codegen/run_anchored_match.sh — the anchored
                 # match-here FORM held to the artifact. Its own arm for the
                 # reason `offsetskip` gives one line up.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" bash "$tree/tests/codegen/run_anchored_match.sh" \
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" "${ARMT[@]}" bash "$tree/tests/codegen/run_anchored_match.sh" \
                     > "$work/anchoredmatch.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/anchoredmatch.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/anchoredmatch.log" | grep -oE '[0-9]+')"
@@ -1985,7 +1992,7 @@ run_one() {
                 # sweeps every startpos and reads caps[0][0] explicitly,
                 # exists for. A row scoring `searchpinned:Nfail` with
                 # `corpus:0fail` is this arm working, not a half-detection.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" bash "$tree/tests/codegen/run_search_pinned.sh" \
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" "${ARMT[@]}" bash "$tree/tests/codegen/run_search_pinned.sh" \
                     > "$work/searchpinned.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/searchpinned.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/searchpinned.log" | grep -oE '[0-9]+')"
@@ -2009,7 +2016,7 @@ run_one() {
                 # position, ever. If a row here ever DOES move the corpus, the
                 # dial has stopped being answer-identical and that is a
                 # different and larger finding than the row was written for.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_tune_dial.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_tune_dial.sh" \
                     > "$work/tunedial.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/tunedial.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/tunedial.log" | grep -oE '[0-9]+')"
@@ -2048,7 +2055,7 @@ run_one() {
                 # REGISTERED BEFORE THE ROWS THAT NAME IT (R31 C11): this
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_prechecks.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_prechecks.sh" \
                     > "$work/prechecks.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/prechecks.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prechecks.log" | grep -oE '[0-9]+')"
@@ -2072,7 +2079,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does
                 # not exist yet scores UNKNOWN-SUITE rather than "not
                 # detected".
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/vars/run_vars_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/vars/run_vars_tests.sh" \
                     > "$work/vars.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/vars.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vars.log" | grep -oE '[0-9]+')"
@@ -2087,7 +2094,7 @@ run_one() {
                 # run per row, and a row's witness is a named check, not the
                 # population's tail.
                 CALLOUT_GEN_N=300 CALLOUT_GEN_FLOOR=250 \
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/callouts/run_callouts_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/callouts/run_callouts_tests.sh" \
                     > "$work/callouts.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/callouts.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/callouts.log" | grep -oE '[0-9]+')"
@@ -2097,7 +2104,7 @@ run_one() {
                 # [LANDWALK] stage 1 tests/codegen/run_landmark_walk.sh — see
                 # the vocabulary entry above.
                 PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_landmark_walk.sh" > "$work/landwalk.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_landmark_walk.sh" > "$work/landwalk.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/landwalk.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/landwalk.log" | grep -oE '[0-9]+')"
                 score_arm "$work/landwalk.log" "$f" "landwalk:${f:-ERR}fail/${p:-?}pass"
@@ -2105,7 +2112,7 @@ run_one() {
             code)
                 # [INLINE-C] stage 2 — module `code-c`'s own arm:
                 # tests/code/run_code_tests.sh, `callouts`' shape.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/code/run_code_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/code/run_code_tests.sh" \
                     > "$work/code.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/code.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/code.log" | grep -oE '[0-9]+')"
@@ -2129,7 +2136,7 @@ run_one() {
                 # REGISTERED BEFORE THE ROWS THAT NAME IT (R31 C11): this
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
-                PCREC="$pcrec" PROCS="$INNER_PROCS" bash "$tree/tests/codegen/run_vm_frameless.sh" \
+                PCREC="$pcrec" PROCS="$INNER_PROCS" "${ARMT[@]}" bash "$tree/tests/codegen/run_vm_frameless.sh" \
                     > "$work/vmframeless.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/vmframeless.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vmframeless.log" | grep -oE '[0-9]+')"
@@ -2158,7 +2165,7 @@ run_one() {
                 # this vocabulary is CLOSED, and a row naming a word that does
                 # not exist yet scores UNKNOWN-SUITE rather than "not
                 # detected".
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_scan_edge_census.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_scan_edge_census.sh" \
                     > "$work/scanedge.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/scanedge.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/scanedge.log" | grep -oE '[0-9]+')"
@@ -2175,7 +2182,7 @@ run_one() {
                 # ITS `harness` AND `anchoredmatch` ARMS ARE EXPECTED GREEN ON
                 # ITS OWN ROW. A row scoring `anchdiff:Nfail` with
                 # `corpus:0fail` is this arm working, not a half-detection.
-                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" bash "$tree/tests/anchored/run_anchored_diff.sh" \
+                PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" "${ARMT[@]}" bash "$tree/tests/anchored/run_anchored_diff.sh" \
                     > "$work/anchdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/anchdiff.log" | grep -oE '[0-9]+')"
@@ -2198,7 +2205,7 @@ run_one() {
                 # and the CLI overrides are raise-only; that cell is the only
                 # witness in the tree to the materiality bar declining at all
                 # (S192). It costs one -O1 build of src/ per invocation.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_size_term.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_size_term.sh" \
                     > "$work/sizeterm.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/sizeterm.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/sizeterm.log" | grep -oE '[0-9]+')"
@@ -2224,7 +2231,7 @@ run_one() {
                 # common pattern would leave both numbers empty and score
                 # `ERRfail/?pass`, which is an ANOMALY the row's author would
                 # have to diagnose from a log.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_prefilter_collapse.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_prefilter_collapse.sh" \
                     > "$work/pfcollapse.log" 2>&1
                 p="$(grep -m1 '^prefilter-collapse:' "$work/pfcollapse.log" | grep -oE '[0-9]+ passed' | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^prefilter-collapse:' "$work/pfcollapse.log" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+')"
@@ -2241,14 +2248,14 @@ run_one() {
                 # the cap's TRUE side (an over-cap pattern refused, and
                 # re-accepted when the raise-only override is raised past it),
                 # which is what S193 scores against.
-                PCREC="$pcrec" bash "$tree/tests/resource/run_resource_tests.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/resource/run_resource_tests.sh" \
                     > "$work/resource.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/resource.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/resource.log" | grep -oE '[0-9]+')"
                 score_arm "$work/resource.log" "$f" "resource:${f:-ERR}fail/${p:-?}pass"
                 ;;
             trie)
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_trie_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_trie_identity.sh" \
                     > "$work/trie.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/trie.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/trie.log" | grep -oE '[0-9]+')"
@@ -2260,7 +2267,7 @@ run_one() {
                 # pattern's emitted bytes do not move) is orthogonal to every
                 # optimization-present check in that script, and a sabotage of
                 # one should not be reported as coverage by the other.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_vm_identity.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_vm_identity.sh" \
                     > "$work/vmidentity.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/vmidentity.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vmidentity.log" | grep -oE '[0-9]+')"
@@ -2274,7 +2281,7 @@ run_one() {
                 # orthogonal to every optimization-present check in
                 # run_codegen_tests.sh and to the trie's own equivalence, and a
                 # sabotage of one must not be reported as coverage by another.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_endvar_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_endvar_identity.sh" \
                     > "$work/endvaridentity.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/endvaridentity.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/endvaridentity.log" | grep -oE '[0-9]+')"
@@ -2288,7 +2295,7 @@ run_one() {
                 # alphabet refinement plus three start states against `\b`),
                 # they use different reference knobs, and a sabotage of one
                 # must not be reported as coverage by the other.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_wordctx_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_wordctx_identity.sh" \
                     > "$work/wordctxidentity.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/wordctxidentity.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/wordctxidentity.log" | grep -oE '[0-9]+')"
@@ -2303,7 +2310,7 @@ run_one() {
                 # cure can actually break, and the one D11's own 53-divergence
                 # history is about. A `.rxt` corpus pins chosen cells; this
                 # sweeps.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/assertions/run_mline_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/assertions/run_mline_diff.sh" \
                     > "$work/mlinediff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/mlinediff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/mlinediff.log" | grep -oE '[0-9]+')"
@@ -2318,7 +2325,7 @@ run_one() {
                 # ahead of the ENG_ATTEMPT start dispatch's existing three, and
                 # a sabotage of one must not be reported as coverage by
                 # another.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_gstart_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_gstart_identity.sh" \
                     > "$work/gstartidentity.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/gstartidentity.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/gstartidentity.log" | grep -oE '[0-9]+')"
@@ -2331,7 +2338,7 @@ run_one() {
                 # driven through the same loop, and the only one that compares
                 # the two ENTRIES of one artifact — neither of which any `.rxt`
                 # corpus or byte-identity gate can express.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/assertions/run_gstart_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/assertions/run_gstart_diff.sh" \
                     > "$work/gstartdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/gstartdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/gstartdiff.log" | grep -oE '[0-9]+')"
@@ -2348,7 +2355,7 @@ run_one() {
                 # can be red, and the DISCHARGE differential is the only thing
                 # that checks "changes no answer" for a rewrite that changes
                 # which ENGINE a pattern gets.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/atomic_groups/run_atomic_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/atomic_groups/run_atomic_diff.sh" \
                     > "$work/atomicdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/atomicdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/atomicdiff.log" | grep -oE '[0-9]+')"
@@ -2364,7 +2371,7 @@ run_one() {
                 # identical under a live sabotage. This reference is built from
                 # `git archive` of a pre-module commit, so no sabotage of this
                 # tree can reach it.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_atomic_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_atomic_identity.sh" \
                     > "$work/atomicidentity.log" 2>&1
                 # [gitfree2 R-1] no .git in the plant tree: the gate prints
                 # `SKIP:` (tests/lib/skip_without_git.sh), scored like
@@ -2393,7 +2400,7 @@ run_one() {
                 # one sabotage, because a prefilter planted on a backref
                 # pattern is invisible on any subject where the true span and
                 # the erased one agree.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/backrefs/run_backref_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/backrefs/run_backref_diff.sh" \
                     > "$work/brefdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/brefdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/brefdiff.log" | grep -oE '[0-9]+')"
@@ -2408,7 +2415,7 @@ run_one() {
                 # sabotage of the rule and a sabotage of the emitted chain
                 # score differently here — which is the whole reason S114 and
                 # S115 are separate rows.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/backrefs/run_dupnames_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/backrefs/run_dupnames_diff.sh" \
                     > "$work/dupnamesdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/dupnamesdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dupnamesdiff.log" | grep -oE '[0-9]+')"
@@ -2422,7 +2429,7 @@ run_one() {
                 # unreferenced ones at end of parse, so "a backref-free
                 # pattern's tree is what it always was" is a claim about a
                 # DELETION rather than about code that never ran.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_backref_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_backref_identity.sh" \
                     > "$work/brefidentity.log" 2>&1
                 # [gitfree2 R-1] no .git in the plant tree: the gate prints
                 # `SKIP:` (tests/lib/skip_without_git.sh), scored like
@@ -2457,7 +2464,7 @@ run_one() {
                 # false DETECTED regardless of any plant — the worst kind of
                 # control, `docs/dev/learnings.md` §3). Read it the same way
                 # `laexpand`/`pc3` are read.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_recursion_identity.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_recursion_identity.sh" \
                     > "$work/recidentity.log" 2>&1
                 if grep -q '^SKIP:' "$work/recidentity.log"; then
                     skip_arm recidentity no-git-history
@@ -2494,7 +2501,7 @@ run_one() {
                 # nonexistent module: the row's cell reads
                 # `laround:0fail/0pass` and the verdict is carried by whatever
                 # else ran, never by this.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/lookaround/run_lookaround_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/lookaround/run_lookaround_diff.sh" \
                     > "$work/lookaround.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/lookaround.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/lookaround.log" | grep -oE '[0-9]+')"
@@ -2534,7 +2541,7 @@ run_one() {
                 # never ran. Validated by pointing the oracle import at a
                 # nonexistent module: the cell reads `recdiff:0fail/Npass` with
                 # N > 0 and the SKIP line names §3 by number.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/recursion/run_recursion_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/recursion/run_recursion_diff.sh" \
                     > "$work/recursion.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/recursion.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/recursion.log" | grep -oE '[0-9]+')"
@@ -2574,7 +2581,7 @@ run_one() {
                 # UNDETECTED. The opt-in `make test-frame-buffer` route passes
                 # no such flag and is unchanged.
                 PCREC="$pcrec" CC="$CC" REQUIRE_ASAN=1 \
-                    bash "$tree/tests/recursion/run_frame_buffer.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/recursion/run_frame_buffer.sh" \
                     > "$work/framebuffer.log" 2>&1
                 fb_rc=$?
                 p="$(grep -m1 '^checks passed:' "$work/framebuffer.log" | grep -oE '[0-9]+')"
@@ -2609,7 +2616,7 @@ run_one() {
                 # reproduces K33 and is a PINNED state rather than a pass; the
                 # totals below count only real checks, so a row cannot be
                 # credited with detection by a pin, nor excused by one.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/thread/run_stackdepth_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/thread/run_stackdepth_tests.sh" \
                     > "$work/stackdepth.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/stackdepth.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/stackdepth.log" | grep -oE '[0-9]+')"
@@ -2620,7 +2627,7 @@ run_one() {
                 # thread of limits.md §3.10's budget (vocabulary entry above).
                 LIBPCREC="$tree/build/libpcrec.a" PCREC="$tree/build/pcrec" \
                     CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/thread/run_compile_stack.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/thread/run_compile_stack.sh" \
                     > "$work/compilestack.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/compilestack.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/compilestack.log" | grep -oE '[0-9]+')"
@@ -2665,7 +2672,7 @@ run_one() {
                 # so the outer row-concurrency PROCS would otherwise leak in
                 # undivided.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
-                    bash "$tree/tests/lookaround/run_expansion_diff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/lookaround/run_expansion_diff.sh" \
                     > "$work/laexpand.log" 2>&1
                 if grep -q '^SKIP:' "$work/laexpand.log"; then
                     skip_arm laexpand no-oracle
@@ -2685,7 +2692,7 @@ run_one() {
                 # the consumed-length return. Wave E ships NO byte-identity
                 # gate of its own, deliberately, so this arm and `codegen`
                 # carry that wave's whole failing-direction load between them.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/assertions/run_kreset_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/assertions/run_kreset_diff.sh" \
                     > "$work/kresetdiff.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/kresetdiff.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/kresetdiff.log" | grep -oE '[0-9]+')"
@@ -2696,7 +2703,7 @@ run_one() {
                 # the libpcre2 re-verification of its corpus, the module
                 # gate's two refusals, and the D47.5 exemption read off the
                 # artifact's STRATS stamp in both directions.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/assertions/run_assertions_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/assertions/run_assertions_tests.sh" \
                     > "$work/assertions.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/assertions.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/assertions.log" | grep -oE '[0-9]+')"
@@ -2720,7 +2727,7 @@ run_one() {
                 # script's own default (250) — a mech row's detector, not
                 # the ~6,600-compile full sweep the Linux slot runs.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/codegen/run_encoding_checks.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_encoding_checks.sh" \
                     > "$work/encoding.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/encoding.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/encoding.log" | grep -oE '[0-9]+')"
@@ -2744,7 +2751,7 @@ run_one() {
                 # [M4.5c fix] D45's own checks. Its own arm because what it
                 # guards is a property of the TEST INFRASTRUCTURE, which no
                 # other arm can see.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/lib/run_gen_timeout_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/lib/run_gen_timeout_tests.sh" \
                     > "$work/gentimeout.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/gentimeout.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/gentimeout.log" | grep -oE '[0-9]+')"
@@ -2756,7 +2763,7 @@ run_one() {
                 # reason vmidentity is: the property is orthogonal to every
                 # optimization-present check in that script, and a sabotage of
                 # one must not be reported as coverage by the other.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/codegen/run_ir_listing.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/codegen/run_ir_listing.sh" \
                     > "$work/irlisting.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/irlisting.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/irlisting.log" | grep -oE '[0-9]+')"
@@ -2769,7 +2776,7 @@ run_one() {
                 # whose signal is a WRONG SPAN — a bounds sabotage gets the
                 # arm too, but the arm is never assigned "just in case".
                 PCREC="$pcrec" CC="$CC" JOBS="${JOBS:-4}" \
-                    bash "$tree/tests/vm/run_vm_tests.sh" > "$work/vm.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/vm/run_vm_tests.sh" > "$work/vm.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/vm.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vm.log" | grep -oE '[0-9]+')"
                 score_arm "$work/vm.log" "$f" "vm:${f:-ERR}fail/${p:-?}pass"
@@ -2782,7 +2789,7 @@ run_one() {
                 # signal is a divergence between the possessified build and
                 # the `-fno-possessify` one, not a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/possessify/run_possdiff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/possessify/run_possdiff.sh" \
                     > "$work/possdiff.log" 2>&1
                 p="$(grep -m1 '^possdiff: [0-9]* patterns agreed' "$work/possdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^possdiff: [0-9]* patterns agreed' "$work/possdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
@@ -2796,7 +2803,7 @@ run_one() {
                 # between the rung build and the `-fno-revdet` (replication,
                 # i.e. ground truth) one rather than a corpus failure.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/rungselect/run_rungdiff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/rungselect/run_rungdiff.sh" \
                     > "$work/rungdiff.log" 2>&1
                 p="$(grep -m1 '^rungdiff: [0-9]* patterns agreed' "$work/rungdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^rungdiff: [0-9]* patterns agreed' "$work/rungdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
@@ -2812,7 +2819,7 @@ run_one() {
                 # without which a sabotage like S54 (residue tail deleted) is
                 # invisible at every count that happens to be a multiple of K.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/counterk/run_counterkdiff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/counterk/run_counterkdiff.sh" \
                     > "$work/counterkdiff.log" 2>&1
                 p="$(grep -m1 '^counterkdiff: [0-9]* patterns agreed' "$work/counterkdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^counterkdiff: [0-9]* patterns agreed' "$work/counterkdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
@@ -2834,7 +2841,7 @@ run_one() {
                 # is silent by construction. S58 is the row that measures
                 # that, and the `mrl` arm below is what catches it.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/mrl/run_mrldiff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/mrl/run_mrldiff.sh" \
                     > "$work/mrldiff.log" 2>&1
                 p="$(grep -m1 '^mrldiff: [0-9]* pattern-engine pairs agreed' "$work/mrldiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^mrldiff: [0-9]* pattern-engine pairs agreed' "$work/mrldiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
@@ -2851,7 +2858,7 @@ run_one() {
                 # rung's own cell, the suffix residual, D51 ruling 2's three
                 # obligations against the emitted C).
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/mrl/run_mrl_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/mrl/run_mrl_tests.sh" \
                     > "$work/mrl.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/mrl.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/mrl.log" | grep -oE '[0-9]+')"
@@ -2868,7 +2875,7 @@ run_one() {
                 # and a sabotage of one must not be reported as coverage by
                 # another.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/prefilter/run_prefilter_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/prefilter/run_prefilter_tests.sh" \
                     > "$work/prefilter.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/prefilter.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prefilter.log" | grep -oE '[0-9]+')"
@@ -2884,7 +2891,7 @@ run_one() {
                 # other differential arm here is separate: a sabotage of one
                 # pass's rewrite must not be reported as coverage by another.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/altcls/run_altdiff.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/altcls/run_altdiff.sh" \
                     > "$work/altdiff.log" 2>&1
                 p="$(grep -m1 '^altdiff: [0-9]* patterns agreed' "$work/altdiff.log" | grep -oE '[0-9]+' | head -1)"
                 f="$(grep -m1 '^altdiff: [0-9]* patterns agreed' "$work/altdiff.log" | grep -oE '[0-9]+' | sed -n 2p)"
@@ -2897,7 +2904,7 @@ run_one() {
                 # are independently controllable, and a verdict-free pattern
                 # is byte-identical with the pass on and off.
                 PCREC="$pcrec" CC="$CC" \
-                    bash "$tree/tests/altcls/run_altcls_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/altcls/run_altcls_tests.sh" \
                     > "$work/altcls.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/altcls.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/altcls.log" | grep -oE '[0-9]+')"
@@ -2908,7 +2915,7 @@ run_one() {
                 # above. run_reject_tests.sh reads PROCS itself to size its
                 # REJECT_SHARD_TOTAL dispatch.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" \
-                    bash "$tree/tests/reject/run_reject_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/reject/run_reject_tests.sh" \
                     > "$work/reject.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/reject.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/reject.log" | grep -oE '[0-9]+')"
@@ -2921,7 +2928,7 @@ run_one() {
                 # above. run.sh reads PROCS itself to size its per-file
                 # worker dispatch.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
-                    bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
+                    "${ARMT[@]}" bash "$tree/tests/harness/run.sh" "${target_arg[@]}" \
                     > "$work/harness.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/harness.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/harness.log" | grep -oE '[0-9]+')"
@@ -2946,13 +2953,13 @@ run_one() {
                     suite_bits+=("registry:CHECK-BUILD-FAILED")
                     any_anom=1
                 else
-                    "$work/registry_check" > "$work/registry.log" 2>&1
+                    "${ARMT[@]}" "$work/registry_check" > "$work/registry.log" 2>&1
                     p="$(grep -m1 '^checks passed:' "$work/registry.log" | grep -oE '[0-9]+')"
                     f="$(grep -m1 '^checks failed:' "$work/registry.log" | grep -oE '[0-9]+')"
                     cf=0
-                    PCREC="$pcrec" python3 "$tree/tests/registry/compliance_section.py" --check \
+                    PCREC="$pcrec" "${ARMT[@]}" python3 "$tree/tests/registry/compliance_section.py" --check \
                         >> "$work/registry.log" 2>&1 || cf=1
-                    PCREC="$pcrec" python3 "$tree/tests/registry/compliance_section.py" --names \
+                    PCREC="$pcrec" "${ARMT[@]}" python3 "$tree/tests/registry/compliance_section.py" --names \
                         >> "$work/registry.log" 2>&1 || cf=1
                     if [ "$cf" = "1" ]; then
                         # a compliance failure is a REAL catch regardless of
@@ -2993,7 +3000,7 @@ run_one() {
                     suite_bits+=("pc3:CHECK-BUILD-FAILED")
                     any_anom=1
                 else
-                    "$work/pcre2_check" > "$work/pc3.log" 2>&1
+                    "${ARMT[@]}" "$work/pcre2_check" > "$work/pc3.log" 2>&1
                     if grep -q '^SKIP:' "$work/pc3.log"; then
                         skip_arm pc3 no-oracle
                     else
@@ -3057,7 +3064,7 @@ run_one() {
                     suite_bits+=("pc4:CHECK-BUILD-FAILED")
                     any_anom=1
                 else
-                    "$work/pc4_check" /dev/null "$work" > "$work/pc4.log" 2>&1
+                    "${ARMT[@]}" "$work/pc4_check" /dev/null "$work" > "$work/pc4.log" 2>&1
                     if grep -q '^SKIP:' "$work/pc4.log"; then
                         skip_arm pc4 no-oracle
                     else
@@ -3070,7 +3077,7 @@ run_one() {
                 # tests/cli/run_cli_tests.sh — the CLI surface and library API.
                 # NOTE the scrape: this script counts `cases`, not `checks`,
                 # like the corpus harness and unlike every other arm here.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/cli/run_cli_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/cli/run_cli_tests.sh" \
                     > "$work/cli.log" 2>&1
                 p="$(grep -m1 '^cases passed:' "$work/cli.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^cases failed:' "$work/cli.log" | grep -oE '[0-9]+')"
@@ -3095,7 +3102,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does
                 # not exist yet scores UNKNOWN-SUITE, which is "not
                 # measured" rather than "not detected".
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/rxtsource/run_rxtsource_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/rxtsource/run_rxtsource_tests.sh" \
                     > "$work/rxtsource.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/rxtsource.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/rxtsource.log" | grep -oE '[0-9]+')"
@@ -3126,7 +3133,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE, which is "not measured"
                 # rather than "not detected".
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/utf8/run_startbnd_diff.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/utf8/run_startbnd_diff.sh" \
                     > "$work/startbnd.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/startbnd.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/startbnd.log" | grep -oE '[0-9]+')"
@@ -3139,7 +3146,7 @@ run_one() {
                 # reads the tree's build/pcrec and build/pcrec-harness.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
                     CC="$CC" TMPDIR="$work" EVERY=8 \
-                    bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/compound/run_compound_unit.sh" > "$work/compound.log" 2>&1
                 case "$(grep -m1 '^test-compound: ' "$work/compound.log")" in
                     "test-compound: PASS") f=0 ;;
                     "test-compound: FAIL") f="$(grep -cE '^FAIL' "$work/compound.log")"
@@ -3157,7 +3164,7 @@ run_one() {
                 # answers.tsv.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
                     CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/kitproof/run_cover.sh" "$tree" > "$work/kitproof.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/kitproof/run_cover.sh" "$tree" > "$work/kitproof.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/kitproof.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/kitproof.log" | grep -oE '[0-9]+')"
                 score_arm "$work/kitproof.log" "$f" "kitproof:${f:-ERR}fail/${p:-?}pass"
@@ -3165,7 +3172,7 @@ run_one() {
             spechistory)
                 # tests/spec_history/run_spec_history.sh -- reads docs/spec/*.md
                 # text for build history; no binary involved (vocabulary note).
-                ROOT_DIR="$tree" bash "$tree/tests/spec_history/run_spec_history.sh" \
+                ROOT_DIR="$tree" "${ARMT[@]}" bash "$tree/tests/spec_history/run_spec_history.sh" \
                     > "$work/spechistory.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/spechistory.log" | grep -oE '[0-9]+')"
@@ -3175,7 +3182,7 @@ run_one() {
                 # [CHECKERS] U2e-2 gate item 3a: tests/lookaround/run_product_emit.sh
                 # on the tree's harness binary (the levers are harness-only).
                 PCREC="$tree/build/pcrec-harness" CC="$CC" \
-                    bash "$tree/tests/lookaround/run_product_emit.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/lookaround/run_product_emit.sh" \
                     > "$work/prodemit.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prodemit.log" | grep -oE '[0-9]+')"
@@ -3186,7 +3193,7 @@ run_one() {
                 # the size policy's binding pins (the tree's harness against the
                 # tree's default; the policy lives behind the harness-only lever).
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
-                    TMPDIR="$work" python3 -I "$tree/tests/lookaround/run_decline_pins.py" \
+                    TMPDIR="$work" "${ARMT[@]}" python3 -I "$tree/tests/lookaround/run_decline_pins.py" \
                     > "$work/declinepins.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/declinepins.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/declinepins.log" | grep -oE '[0-9]+')"
@@ -3198,7 +3205,7 @@ run_one() {
                 # on the real object, the hand fixtures, the census, I5). ITS
                 # OWN ARM: no corpus compile sets a part-layout control, so a
                 # defect in the tables leaves `harness` green by construction.
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/partlayout/run_partlayout_tests.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/partlayout/run_partlayout_tests.sh" \
                     > "$work/partlayout.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/partlayout.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/partlayout.log" | grep -oE '[0-9]+')"
@@ -3213,7 +3220,7 @@ run_one() {
                 # a defect in the check, its order, its LB step-back or the
                 # alignment leaves `harness` green by construction. Registered
                 # with the arm and before S409-S413, which name it (R31 C11).
-                PCREC="$pcrec" CC="$CC" bash "$tree/tests/utfcheck/run_utfcheck.sh" \
+                PCREC="$pcrec" CC="$CC" "${ARMT[@]}" bash "$tree/tests/utfcheck/run_utfcheck.sh" \
                     > "$work/utfcheck.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/utfcheck.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/utfcheck.log" | grep -oE '[0-9]+')"
@@ -3238,7 +3245,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE, which is "not measured"
                 # rather than "not detected".
-                PCREC="$pcrec" bash "$tree/tests/registry/limits_check.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/registry/limits_check.sh" \
                     > "$work/limits.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/limits.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/limits.log" | grep -oE '[0-9]+')"
@@ -3251,7 +3258,7 @@ run_one() {
                 # the option witnesses. A planted WALK defect moves no answer
                 # until a hat reads the fact (stage 2/3), so this arm is a walk
                 # row's stage-1 detector. Registered before S501/S502.
-                PCREC="$pcrec" bash "$tree/tests/startset/run_startset_checks.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/startset/run_startset_checks.sh" \
                     > "$work/startset.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/startset.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/startset.log" | grep -oE '[0-9]+')"
@@ -3264,7 +3271,7 @@ run_one() {
                 # emitter, table == fact, the mover manifest by ID, and the
                 # every-startpos differential with the start-byte oracle.
                 # Registered before the stage-2 rows that name it.
-                PCREC="$pcrec" bash "$tree/tests/startset/run_vmhat_checks.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/startset/run_vmhat_checks.sh" \
                     > "$work/vmhat.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/vmhat.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/vmhat.log" | grep -oE '[0-9]+')"
@@ -3278,7 +3285,7 @@ run_one() {
                 # differential (HAT=dfa) with the start-byte oracle. No text pin
                 # on the re-seed line lives here, so a re-seed plant on this arm
                 # is seen by an answer or not at all.
-                DFAHAT_PART=answers PCREC="$pcrec" bash "$tree/tests/startset/run_dfahat_checks.sh" \
+                DFAHAT_PART=answers PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/startset/run_dfahat_checks.sh" \
                     > "$work/dfahat.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/dfahat.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfahat.log" | grep -oE '[0-9]+')"
@@ -3291,7 +3298,7 @@ run_one() {
                 # is today's emitter, the mover manifest by ID, witnesses, and
                 # the compile-only arm (deny compiles => default compiles).
                 # Registered before the rows that name it.
-                DFAHAT_PART=struct PCREC="$pcrec" bash "$tree/tests/startset/run_dfahat_checks.sh" \
+                DFAHAT_PART=struct PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/startset/run_dfahat_checks.sh" \
                     > "$work/dfahatstruct.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfahatstruct.log" | grep -oE '[0-9]+')"
@@ -3305,7 +3312,7 @@ run_one() {
                 # `DfaSel`/`CandSel` initializer names its route. ITS OWN ARM: both are
                 # facts about the SOURCE that move no answer, so a row on this
                 # arm scores `corpus:0fail` by design. Registered before S495.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_cand_rows.sh" "$tree" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_cand_rows.sh" "$tree" \
                     > "$work/candrows.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/candrows.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/candrows.log" | grep -oE '[0-9]+')"
@@ -3330,7 +3337,7 @@ run_one() {
                 # REGISTERED BEFORE THE ROWS THAT NAME IT (R31 C11): this
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_facts_checks.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_facts_checks.sh" \
                     > "$work/facts.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/facts.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/facts.log" | grep -oE '[0-9]+')"
@@ -3352,7 +3359,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
                 PCREC="$pcrec" LIBPCREC="$(dirname "$pcrec")/libpcrec.a" \
-                    bash "$tree/tests/findings/run_findings_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/findings/run_findings_tests.sh" \
                     > "$work/findings.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/findings.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/findings.log" | grep -oE '[0-9]+')"
@@ -3374,7 +3381,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE rather than "not detected".
                 PCREC="$pcrec" ANALYZE="$(dirname "$pcrec")/pcrec-analyze" \
-                    bash "$tree/tests/knowledge/run_knowledge_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/knowledge/run_knowledge_tests.sh" \
                     > "$work/knowledge.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/knowledge.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/knowledge.log" | grep -oE '[0-9]+')"
@@ -3386,7 +3393,7 @@ run_one() {
                 # half no other arm runs), plus the route manifest. See the
                 # vocabulary entry above.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
-                    bash "$tree/tests/ucp/run_ctxnode_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/ucp/run_ctxnode_tests.sh" \
                     > "$work/ctxnode.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/ctxnode.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/ctxnode.log" | grep -oE '[0-9]+')"
@@ -3396,7 +3403,7 @@ run_one() {
                 # [UCP] U3 tests/ucp/run_charstep_tests.sh — see the
                 # vocabulary entry above.
                 PCREC="$pcrec" CC="$CC" PROCS="$INNER_PROCS" \
-                    bash "$tree/tests/ucp/run_charstep_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/ucp/run_charstep_tests.sh" \
                     > "$work/charstep.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/charstep.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/charstep.log" | grep -oE '[0-9]+')"
@@ -3408,7 +3415,7 @@ run_one() {
                 # libpcrec.a (LIBPCREC), and reads the study from the
                 # archived tree, which `git archive HEAD` carries.
                 LIBPCREC="$tree/build/libpcrec.a" PROCS="$INNER_PROCS" CC="$CC" \
-                    bash "$tree/tests/clskit/run_clskit_tests.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/clskit/run_clskit_tests.sh" \
                     > "$work/clskit.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/clskit.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/clskit.log" | grep -oE '[0-9]+')"
@@ -3418,7 +3425,7 @@ run_one() {
                 # [OPT-CLSPACK] tests/codegen/run_clspack.sh — see the
                 # vocabulary entry above. Compiles with the sabotaged tree's
                 # own build/pcrec and reads its own corpus witnesses.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_clspack.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_clspack.sh" \
                     > "$work/clspack.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/clspack.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/clspack.log" | grep -oE '[0-9]+')"
@@ -3428,7 +3435,7 @@ run_one() {
                 # [ENG-ISL] tests/island/run_island_tests.sh — see the
                 # vocabulary entry above. Compiles with the sabotaged tree's
                 # own build/pcrec; its totals line is its own shape.
-                PCREC="$pcrec" bash "$tree/tests/island/run_island_tests.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/island/run_island_tests.sh" \
                     > "$work/island.log" 2>&1
                 p="$(grep -m1 '^island structural checks:' "$work/island.log" | grep -oE '[0-9]+ passed' | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^island structural checks:' "$work/island.log" | grep -oE '[0-9]+ failed' | grep -oE '[0-9]+')"
@@ -3438,7 +3445,7 @@ run_one() {
                 # [CLS-TREE] S3 tests/codegen/run_wclass_census.sh — see the
                 # vocabulary entry above. Reads the sabotaged tree's own src/
                 # (the census) and compiles with its own build/pcrec.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_wclass_census.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_wclass_census.sh" \
                     > "$work/wclass.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/wclass.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/wclass.log" | grep -oE '[0-9]+')"
@@ -3448,7 +3455,7 @@ run_one() {
                 # K79 tests/codegen/run_prefix_invariance.sh — see the
                 # vocabulary entry above. Compiles with the sabotaged tree's
                 # own build/pcrec and reads the tree's own corpus slice.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_prefix_invariance.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_prefix_invariance.sh" \
                     > "$work/prefixinv.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/prefixinv.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/prefixinv.log" | grep -oE '[0-9]+')"
@@ -3458,7 +3465,7 @@ run_one() {
                 # K78 tests/codegen/run_nomatch_caps.sh — see the vocabulary
                 # entry above. Compiles with the sabotaged tree's own
                 # build/pcrec and reads the tree's own corpus slice.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_nomatch_caps.sh" \
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_nomatch_caps.sh" \
                     > "$work/nomatchcaps.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/nomatchcaps.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/nomatchcaps.log" | grep -oE '[0-9]+')"
@@ -3468,7 +3475,7 @@ run_one() {
                 # [OPT-REVEND] L2 tests/codegen/run_dfa_stamps.sh — see the
                 # vocabulary entry above.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_dfa_stamps.sh" > "$work/dfastamps.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_dfa_stamps.sh" > "$work/dfastamps.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/dfastamps.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/dfastamps.log" | grep -oE '[0-9]+')"
                 score_arm "$work/dfastamps.log" "$f" "dfastamps:${f:-ERR}fail/${p:-?}pass"
@@ -3477,7 +3484,7 @@ run_one() {
                 # [OPT-REVEND] L2 tests/codegen/run_rev_end.sh — see the
                 # vocabulary entry above.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_rev_end.sh" > "$work/revend.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_rev_end.sh" > "$work/revend.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/revend.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/revend.log" | grep -oE '[0-9]+')"
                 score_arm "$work/revend.log" "$f" "revend:${f:-ERR}fail/${p:-?}pass"
@@ -3486,7 +3493,7 @@ run_one() {
                 # D164 B3 tests/endmark/run_b3_checks.sh — see the vocabulary
                 # entry above.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
-                    bash "$tree/tests/endmark/run_b3_checks.sh" > "$work/endmark.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/endmark/run_b3_checks.sh" > "$work/endmark.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/endmark.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/endmark.log" | grep -oE '[0-9]+')"
                 score_arm "$work/endmark.log" "$f" "endmark:${f:-ERR}fail/${p:-?}pass"
@@ -3495,7 +3502,7 @@ run_one() {
                 # [OPT-REVEND] L2 tests/revend/run_window_twin.sh — see the
                 # vocabulary entry above; SKIPS (not scored) without libpcre2.
                 PCREC="$pcrec" TMPDIR="$work" \
-                    bash "$tree/tests/revend/run_window_twin.sh" > "$work/revtwin.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/revend/run_window_twin.sh" > "$work/revtwin.log" 2>&1
                 if grep -q '^SKIP:' "$work/revtwin.log"; then
                     skip_arm revtwin no-oracle
                 else
@@ -3509,7 +3516,7 @@ run_one() {
                 # see the vocabulary entry above. Its summary line is
                 # `== case-spelling identity: P passed, F failed (...)`.
                 PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_case_spelling_identity.sh" > "$work/casespell.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_case_spelling_identity.sh" > "$work/casespell.log" 2>&1
                 p="$(grep -m1 '^== case-spelling identity:' "$work/casespell.log" | sed -n 's/.*: \([0-9]*\) passed.*/\1/p')"
                 f="$(grep -m1 '^== case-spelling identity:' "$work/casespell.log" | sed -n 's/.* \([0-9]*\) failed.*/\1/p')"
                 score_arm "$work/casespell.log" "$f" "casespell:${f:-ERR}fail/${p:-?}pass"
@@ -3518,7 +3525,7 @@ run_one() {
                 # [START-LANDING] tests/codegen/run_start_landing.sh — see the
                 # vocabulary entry above.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_start_landing.sh" > "$work/startlanding.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_start_landing.sh" > "$work/startlanding.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/startlanding.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/startlanding.log" | grep -oE '[0-9]+')"
                 score_arm "$work/startlanding.log" "$f" "startlanding:${f:-ERR}fail/${p:-?}pass"
@@ -3527,7 +3534,7 @@ run_one() {
                 # [FINDALL-NEXT] tests/findall/run_findall_tests.sh — see the
                 # vocabulary entry above. SKIPS (not scored) without libpcre2.
                 PCREC="$pcrec" PROCS="$INNER_PROCS" TMPDIR="$work" \
-                    bash "$tree/tests/findall/run_findall_tests.sh" > "$work/findall.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/findall/run_findall_tests.sh" > "$work/findall.log" 2>&1
                 if grep -q '^SKIP: findall' "$work/findall.log"; then
                     skip_arm findall no-oracle
                 else
@@ -3540,7 +3547,7 @@ run_one() {
                 # [M4-SUBST] tests/subst/run_subst_tests.sh — see the
                 # vocabulary entry above. Its last two lines are the totals.
                 PCREC="$pcrec" TMPDIR="$work" \
-                    bash "$tree/tests/subst/run_subst_tests.sh" > "$work/subst.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/subst/run_subst_tests.sh" > "$work/subst.log" 2>&1
                 p="$(grep '^checks passed:' "$work/subst.log" | tail -1 | grep -oE '[0-9]+')"
                 f="$(grep '^checks failed:' "$work/subst.log" | tail -1 | grep -oE '[0-9]+')"
                 score_arm "$work/subst.log" "$f" "subst:${f:-ERR}fail/${p:-?}pass"
@@ -3549,7 +3556,7 @@ run_one() {
                 # [FINDALL-NEXT] tests/codegen/run_residual_twins.sh — see the
                 # vocabulary entry above.
                 PCREC="$pcrec" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_residual_twins.sh" > "$work/twins.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_residual_twins.sh" > "$work/twins.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/twins.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/twins.log" | grep -oE '[0-9]+')"
                 score_arm "$work/twins.log" "$f" "twins:${f:-ERR}fail/${p:-?}pass"
@@ -3558,7 +3565,7 @@ run_one() {
                 # [MEMFN] C17 tests/memfn/run_site_manifest.sh — see the
                 # vocabulary entry above. Reads the sabotaged tree's own src/
                 # and manifest; needs neither PCREC nor LIBPCREC.
-                bash "$tree/tests/memfn/run_site_manifest.sh" "$tree" \
+                "${ARMT[@]}" bash "$tree/tests/memfn/run_site_manifest.sh" "$tree" \
                     > "$work/memfnmanifest.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnmanifest.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnmanifest.log" | grep -oE '[0-9]+')"
@@ -3569,7 +3576,7 @@ run_one() {
                 # entry above. Builds its fixture driver against the
                 # sabotaged tree's own build/libpcrec.a.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/memfn/run_arm_pins.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/memfn/run_arm_pins.sh" \
                     > "$work/memfnarms.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnarms.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnarms.log" | grep -oE '[0-9]+')"
@@ -3580,7 +3587,7 @@ run_one() {
                 # vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a and traces its own kit sources.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/memfn/run_finder.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/memfn/run_finder.sh" \
                     > "$work/memfnfinder.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnfinder.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnfinder.log" | grep -oE '[0-9]+')"
@@ -3590,7 +3597,7 @@ run_one() {
                 # [MEMFN] R-15 memfn/tests/run_g2_gate.sh — see the
                 # vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a (and builds its libpcrec_mftrace.a).
-                CC="$CC" TMPDIR="$work" bash "$tree/memfn/tests/run_g2_gate.sh" \
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_gate.sh" \
                     > "$work/g2gate.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2gate.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2gate.log" | grep -oE '[0-9]+')"
@@ -3601,7 +3608,7 @@ run_one() {
                 # vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a; no ASan build (no row plants a read).
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" G2P_NOASAN=1 \
-                    bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2pres.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2pres.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2pres.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2pres.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2pres.log" "$f" "g2pres:${f:-ERR}fail/${p:-?}pass"
@@ -3610,7 +3617,7 @@ run_one() {
                 # [MEMFN] memfn/tests/run_g2_win.sh — see the vocabulary
                 # entry above. Links the sabotaged tree's own build/libpcrec.a.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" G2W_NOASAN=1 \
-                    bash "$tree/memfn/tests/run_g2_win.sh" > "$work/g2win.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_win.sh" > "$work/g2win.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2win.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2win.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2win.log" "$f" "g2win:${f:-ERR}fail/${p:-?}pass"
@@ -3620,7 +3627,7 @@ run_one() {
                 # ASan+UBSan build (layout A, W-K4b) — see the vocabulary
                 # entry above. Links the sabotaged tree's own build/libpcrec.a.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2presasan.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_pres.sh" > "$work/g2presasan.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2presasan.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2presasan.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2presasan.log" "$f" "g2pres-asan:${f:-ERR}fail/${p:-?}pass"
@@ -3630,7 +3637,7 @@ run_one() {
                 # the vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a and runs its build/pcrec.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/memfn/tests/run_g2_win.sh" --v > "$work/g2v.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/memfn/tests/run_g2_win.sh" --v > "$work/g2v.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2v.log" | grep -oE '[0-9]+')"
                 score_arm "$work/g2v.log" "$f" "g2v:${f:-ERR}fail/${p:-?}pass"
@@ -3642,7 +3649,7 @@ run_one() {
                 rc=1
                 if "$TIMEOUT_BIN" 900 make -C "$tree" build/libpcrec_mftrace.a > "$work/memfnd27frame.log" 2>&1; then
                     D27_OUT="$work/d27frame" D27_QUICK=1 TMPDIR="$work" \
-                        bash "$tree/tests/memfn/d27_frame/run.sh" >> "$work/memfnd27frame.log" 2>&1
+                        "${ARMT[@]}" bash "$tree/tests/memfn/d27_frame/run.sh" >> "$work/memfnd27frame.log" 2>&1
                     rc=$?
                 fi
                 p="$(sed -n 's/^checks passed: //p' "$work/memfnd27frame.log" | tail -1)"
@@ -3657,7 +3664,7 @@ run_one() {
                 # vocabulary entry above. Probes the sabotaged tree's own
                 # build/libpcrec.a.
                 LIB="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/memfn/run_deleg_sites.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/memfn/run_deleg_sites.sh" \
                     > "$work/memfndeleg.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfndeleg.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfndeleg.log" | grep -oE '[0-9]+')"
@@ -3668,7 +3675,7 @@ run_one() {
                 # vocabulary entry above. Builds its own -DMF_TRACE pcrec
                 # from the sabotaged tree (N2_TREE = the tree, never git's).
                 CC="$CC" TMPDIR="$work" JOBS="$JOBS" \
-                    bash "$tree/tests/memfn/run_n2_sample.sh" "$tree" \
+                    "${ARMT[@]}" bash "$tree/tests/memfn/run_n2_sample.sh" "$tree" \
                     > "$work/n2sample.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/n2sample.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/n2sample.log" | grep -oE '[0-9]+')"
@@ -3678,7 +3685,7 @@ run_one() {
                 # [MEMFN] C4 tests/memfn/run_arch_blind.sh — see the
                 # vocabulary entry above. Reads the sabotaged tree's own
                 # files; plants come from $CC.
-                CC="$CC" TMPDIR="$work" bash "$tree/tests/memfn/run_arch_blind.sh" "$tree" \
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_arch_blind.sh" "$tree" \
                     > "$work/memfnarch.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnarch.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnarch.log" | grep -oE '[0-9]+')"
@@ -3687,7 +3694,7 @@ run_one() {
             memfnforms)
                 # [MEMFN] C12/C13/C14 tests/memfn/run_form_checks.sh — see the
                 # vocabulary entry above.
-                CC="$CC" TMPDIR="$work" bash "$tree/tests/memfn/run_form_checks.sh" "$tree" \
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_form_checks.sh" "$tree" \
                     > "$work/memfnforms.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnforms.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnforms.log" | grep -oE '[0-9]+')"
@@ -3696,7 +3703,7 @@ run_one() {
             memfnreach)
                 # [MEMFN] tests/memfn/run_handoff_reach.sh — see the vocabulary
                 # entry above. Compiles with the sabotaged tree's own pcrec.
-                PCREC="$pcrec" TMPDIR="$work" bash "$tree/tests/memfn/run_handoff_reach.sh" "$tree" \
+                PCREC="$pcrec" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_handoff_reach.sh" "$tree" \
                     > "$work/memfnreach.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnreach.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnreach.log" | grep -oE '[0-9]+')"
@@ -3707,7 +3714,7 @@ run_one() {
                 # vocabulary entry above. Links the sabotaged tree's own
                 # build/libpcrec.a and reads its own memfn/src/targets.def.
                 LIBPCREC="$tree/build/libpcrec.a" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/memfn/run_targets.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/memfn/run_targets.sh" \
                     > "$work/memfntargets.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfntargets.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfntargets.log" | grep -oE '[0-9]+')"
@@ -3716,7 +3723,7 @@ run_one() {
             simdfloor)
                 # [MEMFN] R-13 tests/memfn/run_simd_floor.sh -- see the
                 # vocabulary entry above. The sabotaged tree's own pcrec.
-                PCREC="$pcrec" CC="$CC" TMPDIR="$work" bash "$tree/tests/memfn/run_simd_floor.sh" "$tree" \
+                PCREC="$pcrec" CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_simd_floor.sh" "$tree" \
                     > "$work/simdfloor.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/simdfloor.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/simdfloor.log" | grep -oE '[0-9]+')"
@@ -3725,7 +3732,7 @@ run_one() {
             g2simd)
                 # [MEMFN] R-13 memfn/tests/run_g2_simd.py --quick -- see the
                 # vocabulary entry above. Links "$tree/build/libpcrec.a".
-                TMPDIR="$work" python3 "$tree/memfn/tests/run_g2_simd.py" --root "$tree" --quick \
+                TMPDIR="$work" "${ARMT[@]}" python3 "$tree/memfn/tests/run_g2_simd.py" --root "$tree" --quick \
                     > "$work/g2simd.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/g2simd.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/g2simd.log" | grep -oE '[0-9]+')"
@@ -3735,7 +3742,7 @@ run_one() {
                 # [MEMFN] RQ-3 tests/memfn/run_simd_guarded.sh — see the
                 # vocabulary entry above. Builds the witness compiler from
                 # "$tree"; the plain side is the sabotaged tree's own pcrec.
-                PCREC="$pcrec" CC="$CC" TMPDIR="$work" bash "$tree/tests/memfn/run_simd_guarded.sh" "$tree" --every 40 \
+                PCREC="$pcrec" CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_simd_guarded.sh" "$tree" --every 40 \
                     > "$work/simdguarded.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/simdguarded.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/simdguarded.log" | grep -oE '[0-9]+')"
@@ -3744,7 +3751,7 @@ run_one() {
             rank)
                 # [MEMFN] RQ-2 tests/memfn/run_rank.sh — see the vocabulary
                 # entry above. Builds the probe compiler from "$tree".
-                CC="$CC" TMPDIR="$work" bash "$tree/tests/memfn/run_rank.sh" "$tree" \
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/memfn/run_rank.sh" "$tree" \
                     > "$work/rank.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/rank.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/rank.log" | grep -oE '[0-9]+')"
@@ -3754,7 +3761,7 @@ run_one() {
                 # [MEMFN] C11 tests/memfn/run_libc_census.sh --quick — see the
                 # vocabulary entry above. Reads the sabotaged tree's own
                 # build/pcrec and compiles with $CC.
-                CC="$CC" bash "$tree/tests/memfn/run_libc_census.sh" "$tree" --quick \
+                CC="$CC" "${ARMT[@]}" bash "$tree/tests/memfn/run_libc_census.sh" "$tree" --quick \
                     > "$work/memfnstamps.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/memfnstamps.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/memfnstamps.log" | grep -oE '[0-9]+')"
@@ -3763,7 +3770,7 @@ run_one() {
             candoracle)
                 # [START-TABLE] C2 — see the vocabulary entry above. The
                 # script builds its own two trace compilers from "$tree".
-                CC="$CC" TMPDIR="$work" bash "$tree/tests/codegen/run_cand_oracle.sh" "$tree" \
+                CC="$CC" TMPDIR="$work" "${ARMT[@]}" bash "$tree/tests/codegen/run_cand_oracle.sh" "$tree" \
                     > "$work/candoracle.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/candoracle.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/candoracle.log" | grep -oE '[0-9]+')"
@@ -3774,8 +3781,8 @@ run_one() {
                 # self-tests print `checks passed:`/`checks failed:`; the arm
                 # sums them, and a missing count is the documented ERR cell.
                 { PCREC="$tree/build/pcrec" TMPDIR="$work" \
-                      bash "$tree/scripts/tests/emit_sweep.py.test"
-                  TMPDIR="$work" bash "$tree/scripts/tests/trace_diff.py.test"; } \
+                      "${ARMT[@]}" bash "$tree/scripts/tests/emit_sweep.py.test"
+                  TMPDIR="$work" "${ARMT[@]}" bash "$tree/scripts/tests/trace_diff.py.test"; } \
                     > "$work/emitsweep.log" 2>&1
                 p="$(grep '^checks passed:' "$work/emitsweep.log" | grep -oE '[0-9]+' | awk '{s+=$1; n++} END {if (n == 2) print s}')"
                 f="$(grep '^checks failed:' "$work/emitsweep.log" | grep -oE '[0-9]+' | awk '{s+=$1; n++} END {if (n == 2) print s}')"
@@ -3786,7 +3793,7 @@ run_one() {
                 # vocabulary entry above. The sabotaged tree's own binaries.
                 PCREC="$tree/build/pcrec" PCREC_HARNESS="$tree/build/pcrec-harness" \
                     TMPDIR="$work" \
-                    bash "$tree/tests/registry/axes_registry_check.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/registry/axes_registry_check.sh" \
                     > "$work/axesreg.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/axesreg.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/axesreg.log" | grep -oE '[0-9]+')"
@@ -3796,7 +3803,7 @@ run_one() {
                 # [RUNAXES] see the vocabulary entry above.
                 PCREC="$tree/build/pcrec" TMPDIR="$work" SKIP_ORACLE=1 \
                     MEMFN_REACH_ONLY=1 MEMFN_EVERY=40 AXES="--memfn" \
-                    bash "$tree/tests/axes/run_axes.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/axes/run_axes.sh" \
                     > "$work/axesmemfn.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/axesmemfn.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/axesmemfn.log" | grep -oE '[0-9]+')"
@@ -3807,7 +3814,7 @@ run_one() {
                 # three reference compilers from "$tree"'s sources into its
                 # own workdir (TMPDIR=$work) and reads $tree/build/pcrec.
                 CC="$CC" PCREC="$tree/build/pcrec" TMPDIR="$work" \
-                    bash "$tree/tests/codegen/run_fallback_table.sh" \
+                    "${ARMT[@]}" bash "$tree/tests/codegen/run_fallback_table.sh" \
                     > "$work/fallbacktable.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/fallbacktable.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/fallbacktable.log" | grep -oE '[0-9]+')"
@@ -3815,7 +3822,7 @@ run_one() {
                 ;;
             casemap)
                 # [SUBST-CASE] see the vocabulary entry above.
-                python3 -I "$tree/tests/oracle/case_map_check.py" \
+                "${ARMT[@]}" python3 -I "$tree/tests/oracle/case_map_check.py" \
                     > "$work/casemap.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/casemap.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/casemap.log" | grep -oE '[0-9]+')"
@@ -3848,7 +3855,7 @@ run_one() {
                 # vocabulary is CLOSED, and a row naming a word that does not
                 # exist yet scores UNKNOWN-SUITE, which is "not measured"
                 # rather than "not detected".
-                LIBPCREC="$tree/build/libpcrec.a" bash "$tree/tests/core/run_core_tests.sh" \
+                LIBPCREC="$tree/build/libpcrec.a" "${ARMT[@]}" bash "$tree/tests/core/run_core_tests.sh" \
                     > "$work/core.log" 2>&1
                 # The LAST summary pair, not the first: run_core_tests.sh
                 # tees its sub-binaries' own `checks passed:/failed:` blocks
@@ -3864,14 +3871,14 @@ run_one() {
                 # [K134] tests/vm/run_trail_compact.sh -- see the vocabulary
                 # entry above.
                 PCREC="$pcrec" CC="$CC" TMPDIR="$work" \
-                    bash "$tree/tests/vm/run_trail_compact.sh" > "$work/trailcompact.log" 2>&1
+                    "${ARMT[@]}" bash "$tree/tests/vm/run_trail_compact.sh" > "$work/trailcompact.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/trailcompact.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/trailcompact.log" | grep -oE '[0-9]+')"
                 score_arm "$work/trailcompact.log" "$f" "trailcompact:${f:-ERR}fail/${p:-?}pass"
                 ;;
             skippins)
                 # tests/codegen/run_skip_pins.sh -- see the vocabulary entry above.
-                PCREC="$pcrec" bash "$tree/tests/codegen/run_skip_pins.sh" > "$work/skippins.log" 2>&1
+                PCREC="$pcrec" "${ARMT[@]}" bash "$tree/tests/codegen/run_skip_pins.sh" > "$work/skippins.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/skippins.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/skippins.log" | grep -oE '[0-9]+')"
                 score_arm "$work/skippins.log" "$f" "skippins:${f:-ERR}fail/${p:-?}pass"
@@ -3879,7 +3886,7 @@ run_one() {
             stmtwriter)
                 # [VMREC] tests/codegen/run_stmt_writer.sh -- see the
                 # vocabulary entry above. Static: reads the planted tree.
-                bash "$tree/tests/codegen/run_stmt_writer.sh" > "$work/stmtwriter.log" 2>&1
+                "${ARMT[@]}" bash "$tree/tests/codegen/run_stmt_writer.sh" > "$work/stmtwriter.log" 2>&1
                 p="$(grep -m1 '^checks passed:' "$work/stmtwriter.log" | grep -oE '[0-9]+')"
                 f="$(grep -m1 '^checks failed:' "$work/stmtwriter.log" | grep -oE '[0-9]+')"
                 score_arm "$work/stmtwriter.log" "$f" "stmtwriter:${f:-ERR}fail/${p:-?}pass"
