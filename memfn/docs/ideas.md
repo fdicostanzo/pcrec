@@ -901,3 +901,5 @@ Frank's words, in part (relayed by main): "search for g at last plus min width .
 - Owner (Frank 2026-12-09): "file unscheduled with a note to the kit. I'd want to have the item look for the general case and a census." pcrec plan row [PRIME-SPAN] (deferred).
 - Kit notes, unevaluated: a BACKWARD span (trailing run length, capped) is a form the kit does not have today; the forward counter is the forward twin. No kit work scheduled.
 - UNSCHEDULED.
+
+- 2026-12-10 (kit manager): `memfn/tests/run_g2_pres.sh --plants` runs past 2 h on the Linux dev box (main's arms job 200-main-winarms-l1l9 hit its cap mid-L7; the presence plants compile slowly, the job was working, not hung). The plants are independent units, so this is a memfn/tests/parpool.py candidate under the owner's standing parallelism rule (2026-11-23). Control: the parallel run's per-plant RED/GREEN lines equal the serial run's. Trigger: the next change to run_g2_pres.sh, or the next time a gate's cap is hit on it.
