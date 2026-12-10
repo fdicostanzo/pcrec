@@ -4959,3 +4959,11 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - GF-1 HOLE: the check never reads SAB_SUITES, and pres's PLANT_TWINS="$PLANTS" is a blanket declaration. Siblings: 1 of 41 twins diverges from its detector.
   - RULED: the fix rides PR #1. Lane s3012fix (opus): S3012 moves to run_g2_win, the twin check reads SAB_SUITES, PLANT_TWINS becomes an explicit list, drills + mutants, the pass form documented. The scheduled Linux --plants job is PLAN, to main.
 - main confirmed on x86 (Zen 4): S3012 at the BASE b9f81ef80 is GREEN, NOT DETECTED (100 s), so the miss is pre-existing, as s3012tri found. PR #1 lands after s3012fix delivers and main runs the moved S3012 RED on x86.
+
+## 2026-12-10 (kit session, Mac; first since 2026-11-24)
+
+- Woke after 16 days of silence. The latest kit state is on lane/memfn-winsplit (journal 2026-11-24 22:23). Lane winbuild built C0b and U1..U24 (tip f08232f4d, U24 = window.c -> window_decide.c), then stopped with NO report; its scratch evidence is gone, so every commit is unverified. Local main was stale; read origin/main a39b9fcff instead.
+- main asked about R-51 amendment 1. Answer: YES, the forward byte-set skip is served today, as the ADVANCE SKIP that pcrec_memfn_advance_site builds and that DELEG_STAY's dir_fwd_skip already uses. The reverse loop is likely served the same way (dir_rev_skip); I did not check its read convention. Posted as [responses] aa05f1d17 on lane/memfn-r51 (pushed). Main is merging it and will do the pcrec-side delegation of both loops in its own lane.
+- main: nothing holds or overtakes the winsplit build. Merge main before delivery (abi 115, U3 3d-C/3d-A) and re-run the identity pins on the merge (D207: an abi event only for interface/scaffolding bytes).
+- Lane winfin (opus) launched on lane/winfin (cut from f08232f4d). Its job: per-commit Mac gates, run in parallel; tip identity; merge origin/main; Mac tip gates; the missing report. The Linux arms are listed for main to run. lanewatch is armed.
+- Mac notes: gestalt (/proc, xargs -d), monread and boxqueue are Linux-only.
