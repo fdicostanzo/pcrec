@@ -30,3 +30,9 @@ an anchored command line in run_core_tests.sh). Other POPs into run_core_tests.s
 (S3894..S4250) pin case text or script names, not the wrapped exec line; the
 s44tri change did not move them (cloud run showed only these two red).
 No rows retired; shard table not regenerated.
+
+## STATE AT HANDOFF
+
+Branch lane/unreachtri, fix tip 5b19f333f (report committed after). Cloud mechrows
+S512,S3934 dispatched on 5b19f333f (branch cloud/main/mechrows/5b19f333f...rows.S512_S3934,
+owner main); OWED: its CLOUD-DONE verdict. Rulings file empty (none applied).
