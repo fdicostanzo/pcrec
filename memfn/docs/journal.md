@@ -4998,3 +4998,9 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - N34-2: acceptance needs no LOSS and no TIE above the trigger at any real site, plus a real-site WIN.
   - N34-3: narrow, else block.
   - Lane neonvd3 (opus) is writing rev 2.1 with drills; a light re-check follows on N0, N4 and §8.4.
+- neonvd3 DELIVERED rev 2.1 (lane/neonvd3, 35baab390; lanecheck DONE rc=0; docs only). Every r212 id is answered as ruled.
+  - Drills committed: c6n_drill.py ("19 drills, 0 failed"; drill B NOT ACCEPTED; drill G NARROWED then ACCEPTED) and n0_drill.sh ("7 drills, 0 failed"; the needs-'' plant RED).
+  - Manager CONFIRMED the lane's three choices inside the ruling: N1-3 (every V op is a row cell, so G-4(b) = no intrinsic in window_vform.c); N34-3 (a narrowing must leave at least one real site served, else BLOCK); N0E-3 (the G2 cell renders every generator).
+  - New Q-9 (is the real-site-WIN acceptance reachable at C6's 15 % floor?) goes to r214's N4 critic.
+- My slip: r209/r212's filed review texts cited registry.md by LINE (the spec-history check rejects that). Fixed to section cites, 493f3abc0.
+- neonvd3 stopped; pushed to lane/memfn-neonv. Launched r214 memfn-neonvd3, light: N0, N4, §8.4.
