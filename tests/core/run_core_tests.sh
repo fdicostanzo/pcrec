@@ -213,7 +213,7 @@ fi
 # `(?<=ab)(?<!a)c` (+10 PASS, +3 NOTE).
 # U3 step 1 R1 (u3s1, ruling R-5): 843 -> 844: R1's effect count row
 # `xy(?:(?<=xy)){1000}z` (the walk-work row re-witnessed beside it).
-PRODUCT_CHECK_PASS=844
+PRODUCT_CHECK_PASS=845
 PRODUCT_CHECK_NOTE=82
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's

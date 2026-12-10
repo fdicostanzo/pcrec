@@ -434,6 +434,15 @@ static const CountCase counts[] = {
      * the one lookbehind node now share ONE checker entry (`nfa_chk`'s
      * node-keyed lookup), fewer checker builds charged */
     { "(?:ab(?<=ab)){512}", NULL, 1230000, 1420000, false, 0, 0, 0 },
+    /* s3909tri (2026-12-09) THE PROJECTION'S WITNESS since U3 step 1 R1:
+     * the K=512 row above no longer sees it (its copies share ONE checker
+     * slot, so the projection drops nothing and S3909's unprojected intern
+     * moved its charge by 2). Eight DISTINCT lookbehind nodes, one slot
+     * each, give the projection tuples to drop: measured 5,333 charged,
+     * 5,375 with the unprojected intern (S3909). The window is NARROW
+     * (~+-0.65%) because the defect's whole effect is ~0.8%; any change
+     * to this build's charging re-pins it (a deliberate tripwire). */
+    { "(?:abc(?<=abc)|bcd(?<=bcd)|cde(?<=cde)|def(?<=def)|efg(?<=efg)|fgh(?<=fgh)|ghi(?<=ghi)|hij(?<=hij))*z", NULL, 5290, 5360, false, 0, 0, 0 },
     /* r161 COMPLEXITY-3 the projection walk table's WORK pin: zero-width
      * lookbehinds in one epsilon chain, whose checkers' walks visit far
      * more than the table records; the table is charged by its work, not
