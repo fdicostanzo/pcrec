@@ -56,7 +56,7 @@ line, with the count. A paragraph-form note that finds two sites converts itself
    entries, options, flags, records, kit fields, limits, spec sections. For each, the identifiers the tree uses
    for it (find them by reading, then grep): enum prefixes (`A_`, `ENGM_`, `CRA_`, `CAND_ROUTE_`), table names
    (`cand_rows[]`, `fit_rungs[]`, `entry_rows[]`, `kindrow.def`, `limits.def`, `axes.def`), record types (`Job`,
-   `Ctx`, `CandRow`). The vocabulary list goes in the note: the critic re-derives the site map from it.
+   `Ctx`, `CandRow`). The vocabulary list goes in the note: the critic re-derives the site map from it. Grep the decision log for the frame's own nouns too ("engine", "admission", "stream"), not only the feature's, and list every D-row your own vocabulary grep hits, disposing each (relied on / crossed / no consequence) (r210 lesson 3: "island" was grepped and D185 and D124 still missed).
 2. SITE MAP. Grep every vocabulary term at `$T`; READ THE CODE at each hit (not only the documents describing it:
    archhist entry 2's bitmap was "a stated choice" in APPROACH.md, the code was where its limit lived). Keep each
    site where the feature's code will run, read, write or be chosen. Count call sites, not only tables (rule

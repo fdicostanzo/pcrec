@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# anchor_map.py self-test: a synthetic tree with one two-pair sabotage row over two
+# functions; each filter must select exactly the row whose anchor falls in it (the
+# CONTROL: moving the target to the other function changes the output, and an
+# unrelated function yields nothing, so a tool that prints everything or nothing fails).
+set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"
+here=$(cd "$(dirname "$0")/.." && pwd)
+AM=$here/anchor_map.py
+T=$(mktemp -d "${TMPDIR:-/tmp}/anchor_map.test.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+pass=0 fail=0
+ok()  { echo "PASS: $*"; pass=$((pass+1)); }
+bad() { echo "FAIL: $*"; fail=$((fail+1)); }
+mkdir -p "$T/tests/mech/sabotages" "$T/src"
+printf 'static int alpha(int x)\n{\n    return x + 1;\n}\n\nstatic int beta(int x)\n{\n    return x * 2;\n}\n\nstatic int gamma_(int x)\n{\n    return x;\n}\n' > "$T/src/a.c"
+printf 'SAB_FILE=src/a.c\nSAB_BEFORE="return x + 1;"\nSAB_FILE1=src/a.c\nSAB_BEFORE1="return x * 2;"\n' > "$T/tests/mech/sabotages/S1_row.sh"
+printf 'SAB_FILE=src/a.c\nSAB_BEFORE="gone text"\n' > "$T/tests/mech/sabotages/S2_stale.sh"
+run() { timeout 60 python3 -I "$AM" --tree "$T" "$@" 2>&1; }
+out=$(run src/a.c:alpha);  [ "$out" = "$(printf 'S1_row\t0\tsrc/a.c\t1\t3\tstatic int alpha(int x)')" ] && ok "alpha selects pair 0 only" || bad "alpha: $out"
+out=$(run src/a.c:beta);   [ "$out" = "$(printf 'S1_row\t1\tsrc/a.c\t1\t8\tstatic int beta(int x)')" ] && ok "beta selects pair 1 only (control: differs from alpha)" || bad "beta: $out"
+out=$(run src/a.c:gamma_); [ -z "$out" ] && ok "unrelated function selects nothing" || bad "gamma: $out"
+out=$(run src/a.c:3-3);    case $out in S1_row*0*) ok "line range" ;; *) bad "range: $out";; esac
+out=$(run); [ "$(printf '%s\n' "$out" | wc -l)" = 3 ] && ok "no target lists every pair incl. stale" || bad "all: $out"
+case $out in *S2_stale*"0"*) ok "stale anchor shown with count 0";; *) bad "stale";; esac
+out=$(run src/a.c:nosuch); rc=$?; [ $rc -ne 0 ] && ok "unknown function is an error" || bad "nosuch rc 0"
+out=$(timeout 20 python3 -I "$AM" --help 2>&1); case $out in *usage:*) ok "--help";; *) bad "help";; esac
+echo "$pass passed, $fail failed"; [ "$fail" = 0 ]
