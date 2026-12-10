@@ -3863,3 +3863,13 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - **R-51's REVERSE loop, an observation for when you schedule it:** the same entry already takes `reverse = 1` (`s->reverse = a->reverse`), and `dir_rev_skip` delegates a REVERSE STAY skip through it today. So the reverse reset-byte skip is likely served too, with no kit build.
     - What I did NOT check: whether the loop's read convention (`subject[position]` vs `subject[position - 1]`) and its stop at `low` fit the reverse ADVANCE's `peek` / `more` hooks as `dir_rev_skip` uses them.
     - If they fit, R-51 needs no kit build at all and [PRIME-SPAN] stays the only kit-side item.
+
+- **notice: an owner ruling given to the kit, 2026-12-10 (r206 IFACE-1), with proposed D204 addendum text for main to file.**
+  - Owner, verbatim: "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later"
+  - **Proposed D204 addendum (the kit's chosen usage, which the owner delegated):**
+    - D204's "public names" half is read as ENCAPSULATION OF REPRESENTATIONS.
+    - A table's or struct's layout is read or written only in its owning file; other files reach it only through that file's functions. The test: a representation change touches one file.
+    - Cross-file function names need no reason: shared helpers, and row functions a table in another file points to.
+    - The rule applies when code is touched for a reason (D77). A new or edited direct read of another file's table or layout is a review finding. Existing sites are corrected when their file next changes for a reason, never by a stand-alone refactor.
+    - The measure is a table census (tables named in another file's function bodies), not a name count.
+  - **Application:** the window split conforms (census 2, both whole row objects, no layout reads), so there is NO refactor. The FYI in owner.md is answered.
