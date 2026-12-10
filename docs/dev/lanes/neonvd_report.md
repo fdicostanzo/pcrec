@@ -69,6 +69,8 @@ docs/design/memfn/neon_v.md, rev 1 (PROPOSED), sections:
 
 docs/design/memfn/CLAUDE.md gained one index line.
 
+- R-1 applied (§4.6): every table this design adds is read only in its owning file, through its lookup function.
+
 ## Mac measurements
 
 Each number comes from a probe, not the card run. Box load average was 3.4-3.8 throughout (`uptime`). Every run
@@ -124,8 +126,11 @@ Findings for other owners are in neon_v.md §14:
 ## STATE AT HANDOFF
 
 STATE: done. Design note and report committed on lane/neonvd. The rulings file
-docs/dev/lanes/neonvd_rulings.md was EMPTY at launch, before the commit and before this report, so no ruling was
-applied (last entry applied: none). No run is owed. The card run belongs to the build, in a window main clears.
+docs/dev/lanes/neonvd_rulings.md was empty at launch and held R-1 at the first commit (the owner's D204 reading:
+representations, not names). R-1 is applied in neon_v.md §4.6. ARV-11's lookup is per spelling
+(`kit_level_c(lv, op)`), and no row struct is exported. The V level table is static in window_vform.c. N1's
+edited `kit_level(..)->` reads in window_vform.c become accessor calls. Other files' existing reads are left
+until their file next changes for a reason. Last entry applied: R-1. No run is owed. The card run belongs to the build, in a window main clears.
 The probe sources are in scratch only, as the brief directs. neon_v.md §13 carries the kernel text and the
 harness method so the numbers survive a scratch cleanup. Next: the design critic round, then a build go via main
 (R-48's ASK).

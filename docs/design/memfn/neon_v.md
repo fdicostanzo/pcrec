@@ -283,6 +283,29 @@ as the window family.
   neither table is read outside its file (window_split.md §4.4's census command `tables.py` re-run at N1/N2:
   expect 0 new cross-file table reads).
 
+### 4.6 The owner's D204 reading (rulings file R-1, 2026-12-10), applied
+
+R-1: D204 protects REPRESENTATIONS, not names: a table's or struct's layout is read or written only in its owning
+file, other files reach it through that file's functions; applied when code is touched for a reason; measured by
+the table census. Applied to this design:
+- **ARV-11's table (levels.c):** its row struct is NOT exported. The lookup is per spelling, not per row:
+  `kit_level_c(lv, op)` returns the C text of vocabulary entry `op` (an enum in kit.h) at level `lv`, or NULL
+  where the level has none. vform and vrun.c never see the row layout, so adding a vocabulary column touches
+  levels.c and the enum only. (The rev-1 wording of §4.3, "its lookup the only public name", stands; its SHAPE
+  is this one.)
+- **The V level table (window_vform.c):** static, its rows read only by `vs_level_of` and `wf_span_v_define` in
+  the same file; window_span.c reads no part of it (§4.4: the wrap bounds stay window.h's).
+- **levels.def's `mf_level` rows:** today window_vform.c reads `kit_level(LV_X86_W32)->stamp` and `->includes`
+  directly (window_vform.c:118, :165, :173): another file reading levels.c's layout. N1 EDITS those lines (they
+  become reads of the V level table's level), so by R-1 (3) the edited reads are findings fixed in N1: levels.c
+  gains `kit_level_stamp(lv)`, `kit_level_includes(lv)` and `kit_level_vw(lv)`, and window_vform.c calls them.
+  vrun.c's, vany.c's and ofsskip.c's existing `kit_level(..)->` reads are NOT refactored by N1 (R-1 (3): fixed
+  when their file next changes for a reason; ARV-11's own edit of vrun.c's and vany.c's spelling tables is such a
+  reason for the lines it touches, and only those). The tests' `mf_levels()` (the public entry, memfn.h) keeps
+  its struct: it is the kit's published interface, not a cross-file read inside the kit.
+- **Measure:** window_split.md §4.4's `tables.py` census at N1 and N2: 0 new table names in another file's
+  function bodies, and `grep -n 'kit_level(.*)->' memfn/src/window_vform.c` = 0 after N1.
+
 ## 5. The deny row
 
 ```
