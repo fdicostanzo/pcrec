@@ -4198,11 +4198,14 @@ bool pcrec_dfa_needs_seed(const Dfa *d)
     return false;
 }
 
-/* [CHECKERS] U3 3d-B R-1: a NEXT row's restart writes the scan's state where
- * the one-byte family varies over context atoms (internal.h). */
+/* [CHECKERS] U3 3d-B: a NEXT row's restart writes the scan's state where the
+ * one-byte family varies over context atoms, or where the machine is PRIMED
+ * and its RESEED decline admits it (`s0-fresh`: no `DFACT_S0_STALE`), the
+ * column's cell at the walked row then (internal.h). */
 bool pcrec_dfa_reseed_writes(const Dfa *d)
 {
-    return pcrec_dfa_needs_seed(d);
+    return pcrec_dfa_needs_seed(d) ||
+           (pcrec_dfa_primed(d) && !pcrec_dfa_site_declines(d, PCREC_DSITE_RESEED));
 }
 
 /* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
@@ -4407,7 +4410,8 @@ bool pcrec_dfa_s0_fresh(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
  * singleton, its text and answers unchanged); the site declines when any
  * member holds. `dfact_rows[]` is each bit's member, asked in bit order. */
 enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
-       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
+       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3,
+       DFACT_S0_STALE = 1u << 4 };
 /* `tagged` (D164 B3): the accept value is a mark-distance set, so an
  * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
  * hand test joined `cover-accept`'s set).
@@ -4431,8 +4435,14 @@ enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
  * route that asks the cover over a tagged machine; the plant that empties the
  * row (S4422) is not per-bit and is not meant to catch this one. */
 static bool dfact_tagged(const Dfa *d) { return d->tagged; }
+/* [CHECKERS] U3 3d-B `s0-stale`: PRIMED and `s0-fresh` not proved
+ * (`PcrecDfaFacts.s0_fresh`, `pcrec_dfa_s0_fresh`): a FRESH restart there can
+ * drop a thread a minimization merge carries in `s0` (restart theory
+ * REVISION 2 §3.3, ADMIT's `move, FRESH` row without EN; F-4's witnesses). */
+static bool dfact_s0_stale(const Dfa *d) { return pcrec_dfa_primed(d) && !d->facts.s0_fresh; }
 static bool (*const dfact_rows[])(const Dfa *) = {
     pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
+    dfact_s0_stale,
 };
 /* [CHECKERS] U3 step 1 FOLD-FAMILY (2) ONE-DECLINE-TABLE (r175 GENERAL-5,
  * ruling R-2): `witness` is each site's answer witness, the cells
@@ -4451,10 +4461,20 @@ static const struct {
     unsigned    facts;     /* DFACT_* bits */
     const char *witness;   /* its answer cells, or "cost" (above) */
 } decline_rows[PCREC_DSITE_N] = {
-    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED,
-        "s|acabc|0|4,5|(?<=ab)c\\b" },
+    /* reseed (U3 3d-B): the HAZARD is a fresh restart on a primed machine
+     * whose `s0` carries an in-flight thread (fact `s0-fresh` fails); the
+     * witnesses are F-3's and F-4's fact-FAILS rows, which the restart rows
+     * (`handoff-reentry`, `run-pinned[-bounded]`) would serve if admitted */
+    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_S0_STALE,
+        "s|?zqXbzqXc|0|3,9|(?<=zq)(?<!bzq)X(?:bzqX)*c\n"
+        "s|?YZQWbYZQWx|0|5,11|(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]\n"
+        "s|XYZbcXYZd|0|0,9|(?<!bc)XYZ(?:bcXYZ)*d" },
+    /* window-reseed (U3 3d-B): a PRICE, not a hazard: a primed reseed costs a
+     * `before`-byte walk the kit's window choice cannot see (D157: no fact
+     * crosses the seam unasked); its old answer witness is fact-HOLDS, which
+     * RESEED now admits behind it, so the row has no answer red */
     [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED,
-        "s|abcdf|0|2,5|(?<=ab)c[de]f" },
+        "cost" },
     [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,
         "s|abc|2|3,3|(?<!ab)c*" },
     /* landing (lane landproof): a checker context byte `x` OUTSIDE the
@@ -4483,6 +4503,12 @@ static const struct {
      * prime from every seed (O(seeds x before)); declined at the BUILD gate */
     [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED,
         "cost" },
+    /* hat-reseed (U3 3d-B): a PREMISE, the DFA hat's reseed is the ONE-BYTE
+     * seed (`dfa_reseed_exact`), wrong on a primed multi-atom machine; its
+     * witness is fact-FAILS, so RESEED still declines the earlier restart
+     * rows and the hat is what a deleted row would reach */
+    [PCREC_DSITE_HAT_RESEED]    = { "hat-reseed",    DFACT_PRIMED,
+        "s|XYZbcXYZd|0|0,9|(?<!bc)\\bXYZ(?:bcXYZ)*d" },
 };
 
 bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)

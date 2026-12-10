@@ -27,9 +27,11 @@ each hit attributed to its enclosing top-level function by brace depth):
      ROLE (the machine `cand_select` asks) stated by hand in EXPECT_ROLE
      below, from checkers.md R7's text ("keeps each site's machine EXACTLY
      as today"): a role slipped to `CDR_NONE` (no decline asked at all) or to
-     another machine was green in every other check for `pinned`, `landing`
-     and `reseed` (no lever row reaches them). The table is the control and
-     is written by hand, never read from emit_dfa.c.
+     another machine was green in every other check for `pinned` and
+     `landing` (no lever row reaches them) and, until U3 3d-B, `reseed` (since
+     3d-B three lever rows reach it on `s0-fresh` primed machines, and the
+     DFA hat's rows ask `hat-reseed`). The table is the control and is
+     written by hand, never read from emit_dfa.c.
 
 (2c) [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the seed facts
      have ONE home each, src/ir/dfa.c (SEED_FACTS below, by hand): each is
@@ -77,6 +79,7 @@ EXPECT_ROLE = {
     "PCREC_DSITE_REV_END": "CDR_JOB_RDFA",  # the job's reverse machine
     "PCREC_DSITE_PINNED": "CDR_SEL",
     "PCREC_DSITE_LANDING": "CDR_JOB_DFA",   # the job's forward machine
+    "PCREC_DSITE_HAT_RESEED": "CDR_SEL",    # U3 3d-B: the DFA hat rows' own machine
 }
 # U3 step 1 (r189 F4): the seed facts' accessors, by hand from checkers.md
 SEED_FACTS = ("pcrec_dfa_needs_seed", "pcrec_dfa_needs_gseed", "pcrec_dfa_gseed_varies", "pcrec_dfa_boundary_start", "pcrec_dfa_start_beyond_seed",

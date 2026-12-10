@@ -9058,6 +9058,8 @@ typedef enum {
     PCREC_DSITE_COVER_ACCEPT,  /* LOCATE `cover` C5: the walk depth is the end */
     PCREC_DSITE_LANDMARK,      /* [CHECKERS] U2e-2 R5: the landmark verify (adfa),
                                   at its BUILD gate (`pcrec_lmwalk_admits`) */
+    PCREC_DSITE_HAT_RESEED,    /* [CHECKERS] U3 3d-B: the DFA hat's one-byte reseed
+                                  (`dfa_reseed_exact`, a premise) */
     PCREC_DSITE_N
 } PcrecDeclineSite;
 /* True when the site's form must not run on `d`: the machine has the

@@ -12,7 +12,11 @@ SAB_FILE='src/gen/emit_dfa.c'
 SAB_SUITES='prodemit'
 SAB_DESC='(i) the reseed decline site deleted: `cand_rows[]` NEXT rows `reseed` decline role emptied (CAND_DECLINE_RESEEDs role CDR_NONE): a re-seeding prefilter on a primed machine'
 SAB_DOC_FIGURE='Read the current figure from a run: bash tests/mech/run_sabotage_matrix.sh S4253.'
-SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<=ab)c\\b" && grep -qF "RX_DFA_PREFILTER \"memchr-bounded\"" r.c && echo REACH-RESEED'
+# RE-AIMED 2026-12-10 (lane u3bb, U3 3d-B, r201 B-9): `(?<=ab)c\b` is fact-HOLDS, so RESEED admits it and the
+# plant moves no answer there; the witness is F-4's c1 `(?<!bc)XYZ(?:bcXYZ)*d` on `XYZbcXYZd` (fact FAILS,
+# libpcre2 0,9), today `byte-class` (RESEED declines the re-seeding rows); under the plant a re-seeding row serves
+# it and the moved reseed drops the in-flight match (the DECLINE section's reseed cell).
+SAB_REACH='"$TREE/build/pcrec-harness" --harness=product --engine=dfa -p rx --features all -o r.c --pattern "(?<!bc)XYZ(?:bcXYZ)*d" && grep -qF "RX_DFA_PREFILTER \"byte-class\"" r.c && grep -q primed_seed_state r.c && echo REACH-RESEED'
 SAB_REACH_EXPECT='REACH-RESEED'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1

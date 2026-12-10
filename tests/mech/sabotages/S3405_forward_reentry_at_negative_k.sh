@@ -18,5 +18,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''(?<=x
 SAB_REACH_EXPECT='REACH-WL17'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!req_k_reentry_sound(k)) return false;'
+# RE-ANCHORED 2026-12-10 (lane u3bb, U3 3d-B S-NEW-7): `req_k_reentry_sound` now takes the machine (K >= 0 OR
+# PRIMED); the witness's DEFAULT artifact is unprimed, so the refusal it deletes is the one 3d-B keeps.
+SAB_BEFORE='    if (!req_k_reentry_sound(s->d, k)) return false;'
 SAB_AFTER='    (void)req_k_reentry_sound;   /* SABOTAGE S3405: the K < 0 decline removed */'

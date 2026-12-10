@@ -877,18 +877,27 @@ static int s0fresh_indep(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
 
 /* The letter against the build's fact on a primed forward machine; one
  * `S0FRESH` line per machine (the opt-in corpus pass reads them). */
-static void s0fresh_agree(Ctx *cx, const Dfa *d, const PcrecPrime *pt, const char *pat)
+static int s0fresh_agree(Ctx *cx, const Dfa *d, const PcrecPrime *pt, const char *pat)
 {
-    if (!pt || d->overflowed || !pcrec_dfa_primed(d)) return;
+    if (!pt || d->overflowed || !pcrec_dfa_primed(d)) return 1;
     const int v = s0fresh_indep(cx, d, pt);
     printf("S0FRESH\t%d\t%d\t%s\n", v, (int)d->facts.s0_fresh, pat);
-    if (v < 0) { s0f_skip++; return; }
+    if (v < 0) { s0f_skip++; return v; }
     if (v) s0f_holds++; else s0f_fails++;
-    if (v == (int)d->facts.s0_fresh) return;
+    if (v == (int)d->facts.s0_fresh) return v;
     fprintf(stderr, "FAIL: %s: s0-fresh: the build reads %d, the independent walk %d\n",
             pat, (int)d->facts.s0_fresh, v);
     fail_n++;
     if (s0f_bad++ == 0) snprintf(s0f_first, sizeof s0f_first, "%s", pat);
+    return v;
+}
+
+/* The letter on a forward machine the agreement line does not print (the
+ * match-here and retry builds also carry the fact): -1 = not read. */
+static int s0fresh_quiet(Ctx *cx, const Dfa *d, const PcrecPrime *pt)
+{
+    if (!pt || d->overflowed || !pcrec_dfa_primed(d)) return 1;
+    return s0fresh_indep(cx, d, pt);
 }
 
 /* The forward start state at `from` (`s0` at the subject's start, else the
@@ -1307,13 +1316,15 @@ static void run_case(Ctx *cx, Ast *root)
     bool built_chk = fn->nchk > 0;
     pcrec_nfa_wrap_unanchored(cx, fn, PCREC_WRAP_GATE_COMPILE);
     pcrec_build_min_dfa(cx, &pcrec_bs_search, fn, fd, fn->start);
-    s0fresh_agree(cx, fd, fn->prime, k->pat);    /* before the scan-edge pass */
+    const int fresh_search = s0fresh_agree(cx, fd, fn->prime, k->pat);   /* before the scan-edge pass */
     reach_agree(cx, fn, k->pat);
     pcrec_build_dfa(cx, fn, fr, true, false, PCREC_MAX_DFA_STATES_TABLE,
                     PCREC_MAX_TABLE_ENTRIES, fn->start, false);
     pcrec_build_min_dfa(cx, &pcrec_bs_match_here, fn, ad, fn->anch_start);
+    const int fresh_here = s0fresh_quiet(cx, ad, fn->prime);
     ne->notempty = true;
     pcrec_build_min_dfa(cx, &pcrec_bs_retry, fn, ne, fn->anch_start);
+    const int fresh_retry = s0fresh_quiet(cx, ne, fn->prime);
     /* r161 CHECKS-1 the SCAN-EDGE pass on the three forward machines the
      * driver runs it on, as it runs it (after minimization; the forward
      * walk ends at `n`, `end_is_exit`; no prefilter reseed, which only
@@ -1367,6 +1378,9 @@ static void run_case(Ctx *cx, Ast *root)
     const Dfa *fm[F_N] = { fd, ad, ne, rd };
     bool differ[F_N] = { false };
     long hits[F_N] = { 0 }, junk = 0;
+    /* U3 3d-B `s0-fresh`, the INDEPENDENT letter per forward machine (the
+     * reverse machine never carries the fact: 0, so `s0-stale` = primed) */
+    const int fresh[F_N] = { fresh_search, fresh_here, fresh_retry, 0 };
 
     Tally t[M_N];
     memset(t, 0, sizeof t);
@@ -1612,11 +1626,14 @@ static void run_case(Ctx *cx, Ast *root)
              * compared where `primed` has no evidence */
             {
                 static const struct { PcrecDeclineSite s; const char *facts; } want[] = {
-                    { PCREC_DSITE_RESEED, "p" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
+                    /* U3 3d-B: RESEED reads `s0-stale` (`s`: primed AND
+                     * NOT the independent `s0-fresh` letter); HAT_RESEED,
+                     * new, `primed` */
+                    { PCREC_DSITE_RESEED, "s" },      { PCREC_DSITE_WINDOW_RESEED, "p" },
                     { PCREC_DSITE_PINNED, "p" },      { PCREC_DSITE_LANDING, "p" },
                     { PCREC_DSITE_SCAN_HEAD, "p" },   { PCREC_DSITE_REV_END, "p" } ,
                     { PCREC_DSITE_COVER_ENTRY, "p" }, { PCREC_DSITE_COVER_ACCEPT, "dt" },
-                    { PCREC_DSITE_LANDMARK, "p" },
+                    { PCREC_DSITE_LANDMARK, "p" },    { PCREC_DSITE_HAT_RESEED, "p" },
                 };
                 _Static_assert(sizeof want / sizeof want[0] == PCREC_DSITE_N,
                                "one expectation per declared decline site");
@@ -1624,7 +1641,9 @@ static void run_case(Ctx *cx, Ast *root)
                 for (size_t w = 0; w < sizeof want / sizeof want[0]; w++) {
                     const char *fs = want[w].facts;
                     if (strchr(fs, 'p') && !pr_seen) continue;
+                    if (strchr(fs, 's') && (!pr_seen || fresh[f] < 0)) continue;
                     const bool exp = (strchr(fs, 'p') && differ[f]) ||
+                                     (strchr(fs, 's') && differ[f] && fresh[f] == 0) ||
                                      (strchr(fs, 'd') && hits[f] != 0) ||
                                      (strchr(fs, 't') && x->tagged);
                     if (pcrec_dfa_site_declines(x, want[w].s) != exp) {
