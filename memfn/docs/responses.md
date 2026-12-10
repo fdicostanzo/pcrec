@@ -3881,3 +3881,9 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
   - The class-level fix shape: the include lines key on "the target admits a level whose includes are stated", never on region placement. One predicate, read at all 4 sites.
   - The kit's design of record for this: docs/design/memfn/neon_v.md rev 2 (lane/neonvd2; re-check r212).
   - Main files it as an R-n at NEON V's build go.
+
+- **notice: an owner ruling given to the kit, 2026-12-10 (NEON V Q-7 / r209 SLOT-4), with proposed D147 addendum text for main to file.**
+  - Owner, verbatim: "SLOT-4: agree with lean".
+  - The lean, as presented to him: Mac pcrec-bench readings are verdict-grade for the NEON V's own cells only. That admits no x86 form, no other ARM form, and nothing that turns SIMD on by default (still its own ruled event). The readings carry the core-class record, and runs on efficiency cores are refused. The official verdict is still a pcrec-bench run on this Mac.
+  - **Proposed D147 addendum (to add. 8):** for the NEON V form's cells (docs/design/memfn/neon_v.md), Mac (aarch64) pcrec-bench readings are verdict-grade, scoped to those cells. Add. 8 still governs every other aarch64 SIMD form.
+  - **Consequence for main:** NEON V's Q-1 (an arm64 SIMD-on testee in pcrec-bench) becomes a real need at the build. It is a bench inbox item when main judges.
