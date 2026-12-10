@@ -3873,3 +3873,11 @@ Reports: docs/dev/lanes/forms*_report.md, formsfixl_report.md, formsfixm_report.
     - The rule applies when code is touched for a reason (D77). A new or edited direct read of another file's table or layout is a review finding. Existing sites are corrected when their file next changes for a reason, never by a stand-alone refactor.
     - The measure is a table census (tables named in another file's function bodies), not a name count.
   - **Application:** the window split conforms (census 2, both whole row objects, no layout reads), so there is NO refactor. The FYI in owner.md is answered.
+
+- **notice: a pcrec-side request ahead of NEON V's build (review r209 PREM-11, 2026-12-10).**
+  - Defect class: "has a region" stands in for "has a level". src/gen/memfn_targets.c:230 (`if (!cx->job->region_placed) return "";`) writes the kit's MF_INC header lines only when a target REGION was placed.
+  - The consequence: a target that admits a SIMD level with an empty region gets no `#include` from pcrec, so its SIMD-on artifact does not compile. armv8-a is that target once NEON V lands (`<arm_neon.h>`).
+  - Sibling sites: `git grep -nE 'region_placed|has_region' -- src` finds 4, plus two test-side readers (tests/memfn/simd_floor_check.py:452-454, tests/memfn/target_text.py's region-relative header helpers).
+  - The class-level fix shape: the include lines key on "the target admits a level whose includes are stated", never on region placement. One predicate, read at all 4 sites.
+  - The kit's design of record for this: docs/design/memfn/neon_v.md rev 2 (lane/neonvd2; re-check r212).
+  - Main files it as an R-n at NEON V's build go.
