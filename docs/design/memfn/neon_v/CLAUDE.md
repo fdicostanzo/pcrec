@@ -43,3 +43,14 @@ REV 2.1 (lane neonvd3): the drills r212 asked for, run BEFORE the rules were wri
 - `n0_drill.sh SCRATCHDIR` — check_targets.sh's arm64 rules with gcc-16: the no-needs compiler control, admission's
   floor cell, needs-suffice at floor + enable(need) and its needs-`""` plant (RED) [§13 item 11].
 - `n0_drill_run.txt` — its output.
+
+REV 2.2 (lane neonvd4): r214's re-drills, run BEFORE the changed rules were written
+
+- `c6n_drill.py` — extended: READ (V-body short = UNREAD), the four-arm re-time, the re-read, NARROW-OR-BLOCK
+  k range first and without the TRUNCATED prefix, ARM ADOPTION, the spin VOID/REFUSED, drill A on measured numbers;
+  then a MUTANT pass (each modelled branch's mutant must turn a row FAIL, or is declared EQUIVALENT) [§13 item 10].
+- `n0_drill.sh` — rows (4)-(5): needs-suffice and the name grammar on the GENERATOR-RENDERED text (g2_vspan_gen and
+  g2_simd_gen built against the tree's library, rule 5's extraction with instantiation), gcc-16 and Apple clang;
+  needs `LIBPCREC` or `TREE/build/libpcrec.a` [§13 item 11].
+- `n4ws/` — the r214 n4 critic's whole-search instruments in C6's own regimes, kept as the critic wrote them:
+  `drvall.c`, `subj.py`, `splice_n4.py`, outputs `run1.txt`, `run2.txt` [§13 item 12].
