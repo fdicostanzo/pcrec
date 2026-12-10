@@ -215,7 +215,9 @@ fi
 # U3 step 1 R1 (u3s1, ruling R-5): 843 -> 844: R1's effect count row
 # `xy(?:(?<=xy)){1000}z` (the walk-work row re-witnessed beside it).
 # U3 step 3d-A (u3ba): 844 -> 845: the window premise's pair-walk row (r201 A-5).
-PRODUCT_CHECK_PASS=845
+# s3909tri: +1 (the 8-node count row); s3904fix: +1 (the 16 vs 32 distinct-node
+# READ ratio row, S3904's witness): 847.
+PRODUCT_CHECK_PASS=847
 PRODUCT_CHECK_NOTE=82
 # r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
 # again with every product state hashed to one slot (src/ir/dfa.c's
