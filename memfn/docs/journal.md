@@ -4993,3 +4993,8 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - Launched r212 memfn-neonvd2 (per-unit readiness).
 - main, Linux arms at c77bb7fd6: L1, L3, L4, L5 and L6 are GREEN; L7-L9 are running; L10/L11 likely run from 01:00. L2 read RED from the job script: syncheck was handed a bare memfn/ copy. That was the kit's own command-list error: winfin's report said "$C = a copy of memfn/", but syncheck needs a tree holding memfn/ AND tests/memfn. main's hand re-run gave syncheck 82 PASS / 0 FAIL (gcc), with the other sub-checks 264/0. LESSON (for briefs): an owed-arm command list is dry-run by the lane on a scratch layout exactly as stated, before handing it off.
 - OWNER RULING, verbatim (to the kit, 2026-12-10, presented by /q, on r209 SLOT-4 / NEON V Q-7, D147 add. 8): "SLOT-4: agree with lean". THE LEAN HE AGREED TO: Mac pcrec-bench readings are verdict-grade for the NEON V's OWN cells only. That admits no x86 form, no other ARM form, and nothing that flips SIMD on by default (still its own ruled event). The readings carry their core-class record, and runs on efficiency cores are refused. The official verdict stays a pcrec-bench run on this Mac (D144 add. 4). Consequence: Q-1 (an arm64 SIMD-on bench testee) becomes needed at the build.
+- r212 memfn-neonvd2 RULED NOT READY (1d059ce10 on lane/neonvd3); all fixes text, no answer defect.
+  - Decisions: N1-2 (ARV-11 serves V only; vany/vrun spellings stay put); N1-3 (full per-level spellings); N34-1 (re-time real-site TIEs above the trigger).
+  - N34-2: acceptance needs no LOSS and no TIE above the trigger at any real site, plus a real-site WIN.
+  - N34-3: narrow, else block.
+  - Lane neonvd3 (opus) is writing rev 2.1 with drills; a light re-check follows on N0, N4 and §8.4.
