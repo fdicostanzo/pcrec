@@ -35,8 +35,7 @@ each needs its own home chosen); they say "window.c" for "the window family".
 ## DOC items
 
 window_split.md: new "§R2.3 post-build (r206)" block (before §R2.2, with the by-id list; "Read" line
-updated); IFACE-1 (PUBLIC vs FAMILY, census 15/4/23/34 = 76, 64 of 76 static at base, 29 -> 111 externals),
-also one sentence in §4.1; IFACE-3 file kinds with counts in §4.4 (8 table, 2 arm, 8 object, 3 row-payload
+updated); IFACE-1 in R-1's reading (D204 protects representations, not names; conformance measure = the table census, 2, both whole row objects, no layout reads; the 15/4/23/34 = 76 name census, 64 of 76 static at base, 29 -> 111 externals kept as information), also one sentence in §4.1; IFACE-3 file kinds with counts in §4.4 (8 table, 2 arm, 8 object, 3 row-payload
 (+find), 1 residue; 10 of 22 hold a table/object); IFACE-4 in §9; IFACE-7 in §1 Goal 1 and §4.4; §8.4 G6 row:
 base frames over 3072 B are TWO, measured on a git archive of edac5b629 with the G6 command's compile under
 gcc-16: wf_parts_prepare 3504, kit_class_same 3312 (next, wf_parts_check, 3040; tip 3488 and 3312).
@@ -55,4 +54,5 @@ None. The PREMISE TEST's census figure was 62 at 363235e87 as stated. The Mac su
 
 ## STATE AT HANDOFF
 
-Rulings file docs/dev/lanes/winfix_rulings.md was empty at every read (no entry applied). Owed: none.
+Last ruling applied: R-1 (IFACE-1 wording; the file was empty at the first reads and gained R-1 before the report).
+OWED: none

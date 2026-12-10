@@ -37,20 +37,7 @@ Review `docs/dev/reviews/2026-12-10-r206-memfn-winbuild.md` (RULING, kit manager
 as-built unit moves no emitted byte; its DOC items land here, its FIX-NOW items in code
 (`tests/memfn/decider_census.py`, comments, `memfn/src/CLAUDE.md`). By review id:
 
-- **IFACE-1, the reading of D204 (NOT held for the owner, FYI via main).** D204's interface rule
-  binds what the kit EXPORTS: kit.h and memfn.h, the PUBLIC names. `window.h` is a private FAMILY
-  header (only the 19 `window_*.c` include it; nothing outside `memfn/src` can read it), and rev 2.2
-  declared its 76 family externals and pinned them (G4 +82), which the owner's build go ("as
-  designed", R-50) covers. The ruling's reason is purpose over wording: the rule is there so a reader
-  of a file's interface finds the searchers, and a family header that is not the kit's interface
-  does not widen that interface. The window.h NAME CENSUS (r206 verify.md, `grep '#define .* MF_NS('`
-  against §4.4's searcher table): **15 searchers, 4 Table E objects, 23 row payload (named only in
-  another file's table initializer), 34 helpers called across files = 76**. 64 of the 76 were
-  file-static in BASE window.c; the family's external symbols went 29 (BASE window.o) to 111. The
-  D204 text itself ("the table is file-static; the file's public names are only those functions",
-  Decision (3)) is quoted at §0; what this note adds is that PUBLIC there means the kit's
-  interface, and that the 76 are FAMILY names counted here, with no standing instrument (IFACE-6's
-  PLAN row covers the census as a kit tool).
+- **IFACE-1, the reading of D204 (R-1, owner ruling on r206 IFACE-1, 2026-12-10; replaces the review ruling's PUBLIC-vs-FAMILY wording).** Owner, verbatim: "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later". THE READING (chosen by the kit, posted as a proposed D204 addendum): D204 protects REPRESENTATIONS, not names. (1) A table's or struct's layout is read or written only in its owning file; other files reach it only through that file's functions. Test: a representation change touches one file. (2) Cross-file FUNCTION names need no reason (shared helpers; row functions a table elsewhere points to). (3) Applied when code is touched for a reason (D77): a new or edited direct read of another file's table or layout is a finding; existing sites are fixed when their file next changes for a reason, never by a stand-alone refactor. (4) The conformance measure is the table census (tables named in another file's function bodies, `tables.py`), not a name count. At the tip it is 2 (`wf_find_arm`, `wf_floor_arm`), both whole row objects read by address, no layout reads (§4.4). The window.h NAME CENSUS (r206 verify.md, `#define .* MF_NS(` lines against §4.4's searcher table) is kept as information only: **15 searchers, 4 Table E objects, 23 row payload (named only in another file's table initializer), 34 helpers called across files = 76**; 64 of the 76 were file-static in BASE window.c; the family's external symbols went 29 (BASE window.o) to 111. No code refactor.
 - **IFACE-3, file kinds:** §4.4's last paragraph.
 - **IFACE-4, the k-bound case:** §9's last bullet.
 - **IFACE-7, nop_decl_rows:** §1 Goal 1 and §4.4 (the "all Table E" clause corrected).
@@ -303,7 +290,7 @@ the name `window.c` (O4).
 guard `MF_WINDOW_H` and `#include "kit.h"`, then the moved types in source order (`@TYPES@`), then
 one section of declarations per defining file (`@DECLS@`), then the two arms. It joins Makefile
 KITHDRS (a hand list; KITSRCS is a wildcard), carries C16's lines and a PROVENANCE row, and every
-name is spelled `#define name MF_NS(name)` (C15). Only family files include it. [r206 IFACE-1] It is the FAMILY header (private; D204's PUBLIC names are kit.h's and memfn.h's, §R2.3).
+name is spelled `#define name MF_NS(name)` (C15). Only family files include it. [r206 IFACE-1] It is the FAMILY header (private; its 76 names are counted in §R2.3, where D204 is read as protecting representations, not names).
 
 W15 made the header's content a COMPILE question, not a name count: the five renderer row types,
 `ren_key` and the `wf_rc` body are complete in it (30 dereference lines in efind, ask, floor, find,
