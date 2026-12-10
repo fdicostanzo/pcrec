@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 114
+#define PCREC_ARTIFACT_ABI 115
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -578,17 +578,27 @@ const char *pcrec_vars_arg_text(Ctx *cx)
     return cx->n_var_exps ? ", vars, nvars" : "";
 }
 
+/* [U3 3d-C] A declaration's entry name: the exported one, or (`twin`) the
+ * name the one accessor gives, the static twin's where the rule twins it. */
+static void decl_name(Ctx *cx, StrBuf *sb, PcrecEntry e, bool twin)
+{
+    if (twin) pcrec_entry_call_name(cx, sb, e);
+    else      pcrec_entry_exported_name(cx, sb, e);
+}
+
 /* Writes the `<prefix>_search` entry's declaration.
  *
  * [M4.4] (D44.2, match_api_m4.md §1.0/§11 item 1): RETIRES emit_span_typedef
  * and its `<prefix>_span` out-struct — the search entry's fourth parameter
  * is now `ptrdiff_t (*caps)[2]` directly, already its FINAL shape (no
  * further signature change is owed when RX_NCAPS grows past 1 at [M4.5]). */
-static void emit_search_decl(StrBuf *sb, Ctx *cx, const char *fn)
+static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "int %s(const unsigned char *subject, size_t subject_length, "
+    pcrec_sb_puts(sb, "int ");
+    decl_name(cx, sb, PCREC_ENTRY_SEARCH, twin);
+    pcrec_sb_printf(sb, "(const unsigned char *subject, size_t subject_length, "
                   "size_t search_from, ptrdiff_t (*capture_spans)[2]%s);\n",
-                  fn, pcrec_vars_param_text(cx));
+                  pcrec_vars_param_text(cx));
 }
 
 /* The definition's signature, kept next to the declaration it must match.
@@ -785,7 +795,7 @@ static void emit_utf_check(Ctx *cx, StrBuf *c, const char *indent,
         indent, indent, indent, indent);
     pcrec_sb_cmt_close(c);
     pcrec_sb_printf(c, "%sif (", indent);
-    pcrec_enc_twin_name(c, cx->opt->prefix, "valid_upto");   /* the static twin, [FINDALL-NEXT] */
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_VALID_UPTO);   /* the static twin, [FINDALL-NEXT] */
     pcrec_sb_printf(c, "(%s, %s, %s) != %s) return PCREC_ERR_UTF;\n",
                     subjvar, lenvar, posvar, lenvar);
 }
@@ -1991,7 +2001,7 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
                "   __has_attribute: gcc has this attribute, clang does not. */\n");
     pcrec_sb_cmt_close(c);
     pcrec_sb_puts(c, pcrec_attr_text(PCREC_ATTR_NOCLONE));
-    pcrec_sb_puts(c, pcrec_entry_storage(cx, ent));
+    pcrec_entry_def_storage(cx, c, ent);
     /* [FINDALL-NEXT] `<p>__find`, the search body without its caller-position
      * prologue (findall_iter.md §2.2): its `0` layout is one copy in each of
      * its two callers, except on a body that keeps label addresses in a
@@ -2008,9 +2018,13 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
             cx->job->pl.owned_inline |= PCREC_ENTRY_BIT(ent);
     }
     pcrec_part_head_mark(cx, c, ent);
-    pcrec_sb_printf(c, "int %s(const unsigned char *subject, size_t subject_length, "
+    /* [U3 3d-C] the search entry's name by the one accessor (its twin where
+     * the rule twins it); a body or the hybrid's prefilter as given */
+    pcrec_sb_puts(c, "int ");
+    if (ent == PCREC_ENTRY_SEARCH) pcrec_entry_call_name(cx, c, ent);
+    else                           pcrec_sb_puts(c, fn);
+    pcrec_sb_printf(c, "(const unsigned char *subject, size_t subject_length, "
                  "size_t search_from, ptrdiff_t (*capture_spans)[2]%s)\n{\n",
-                 fn,
                  /* The DFA engine never emits a var-bearing artifact — an
                   * `A_VAR` forces the VM and forces the prefilter off — so
                   * this reads "" today at BOTH of this emitter's customers.
@@ -2061,16 +2075,20 @@ void pcrec_emit_search_head(Ctx *cx, StrBuf *c, const char *fn, PcrecEntry ent)
 
 /* The `<prefix>_match` declaration: the anchored match-here entry, taking a
  * context and answering a matched length. */
-static void emit_match_decl(StrBuf *sb, const char *fn)
+static void emit_match_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s(const rx_ctx *ctx);\n", fn);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH, twin);
+    pcrec_sb_puts(sb, "(const rx_ctx *ctx);\n");
 }
 
 /* The `<prefix>_match_caps` declaration — `_match`'s signature plus the
  * caller's capture array. */
-static void emit_match_caps_decl(StrBuf *sb, const char *fn)
+static void emit_match_caps_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2]);\n", fn);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_CAPS, twin);
+    pcrec_sb_puts(sb, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2]);\n");
 }
 
 /* Writes the `<prefix>_info` entry's declaration, spelled as `struct rx_info` rather than the bare type name.
@@ -2952,13 +2970,15 @@ static void emit_buffers_surface(StrBuf *sb, const char *upper, const char *pref
  * (emit_search_decl and friends), which they mirror argument for argument
  * plus the descriptor -- spec §10.2's "its un-suffixed sibling in every
  * respect, plus one argument naming where the working storage lives". */
-static void emit_search_in_decl(StrBuf *sb, Ctx *cx, const char *fn,
+static void emit_search_in_decl(StrBuf *sb, Ctx *cx, bool twin,
                                 const char *prefix)
 {
-    pcrec_sb_printf(sb, "int %s_in(const unsigned char *subject, size_t subject_length, "
+    pcrec_sb_puts(sb, "int ");
+    decl_name(cx, sb, PCREC_ENTRY_SEARCH_IN, twin);
+    pcrec_sb_printf(sb, "(const unsigned char *subject, size_t subject_length, "
                   "size_t search_from, ptrdiff_t (*capture_spans)[2]%s, "
                   "const %s_buffers *buffers);\n",
-                  fn, pcrec_vars_param_text(cx), prefix);
+                  pcrec_vars_param_text(cx), prefix);
 }
 
 /* Writes `<prefix>_match_in`'s declaration.
@@ -2967,20 +2987,23 @@ static void emit_search_in_decl(StrBuf *sb, Ctx *cx, const char *fn,
  * the descriptor naming where the working storage lives. Emitted on EVERY
  * artifact (spec §10.4), so a consumer's code does not stop compiling when
  * the same pattern selects the other engine. */
-static void emit_match_in_decl(StrBuf *sb, const char *fn, const char *prefix)
+static void emit_match_in_decl(StrBuf *sb, Ctx *cx, bool twin, const char *prefix)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s_in(const rx_ctx *ctx, const %s_buffers *buffers);\n",
-              fn, prefix);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_IN, twin);
+    pcrec_sb_printf(sb, "(const rx_ctx *ctx, const %s_buffers *buffers);\n", prefix);
 }
 
 /* Writes `<prefix>_match_caps_in`'s declaration.
  *
  * `<prefix>_match_caps_in`'s declaration — `_match_caps` plus that same
  * descriptor, on the same unconditional footing as its two siblings. */
-static void emit_match_caps_in_decl(StrBuf *sb, const char *fn, const char *prefix)
+static void emit_match_caps_in_decl(StrBuf *sb, Ctx *cx, bool twin, const char *prefix)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s_in(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2], "
-                  "const %s_buffers *buffers);\n", fn, prefix);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_CAPS_IN, twin);
+    pcrec_sb_printf(sb, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2], "
+                  "const %s_buffers *buffers);\n", prefix);
 }
 
 /* The inert shape (spec §10.4): four sizing facts at 0, alignment at 1.
@@ -3189,6 +3212,20 @@ static unsigned ng_count_caller_scope(const Ctx *cx)
     for (const NamedGroup *g = cx->named_groups; g; g = g->next)
         if (!g->site_scoped) n++;
     return n;
+}
+
+/* [U3 3d-C] the name `rx_info` stores for iterator entry `e`: an exported
+ * entry's own (§3.8: the record points at the exported entry), a kept one's
+ * by the one accessor, its twin alone where the rule twins it. For text
+ * inside the record's scaffold bracket. */
+static const char *info_entry_ref(Ctx *cx, PcrecEntry e)
+{
+    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED) {
+        StrBuf b = pcrec_sb_scratch(&cx->arena);
+        pcrec_entry_exported_name(cx, &b, e);
+        return b.p;
+    }
+    return pcrec_entry_call_text(cx, e);
 }
 
 /* Emits the shared `extern const rx_info <prefix>_info` definition every
@@ -3579,12 +3616,14 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
      * request that keeps `next` static still points at it: the record is
      * how a holder of the record reaches it). */
     pcrec_sb_scaffold_open(c);
+    /* [U3 3d-C] an exported one by its exported name (§3.8), a kept one by
+     * the one accessor (the twin alone where the rule twins it) */
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT))
-        pcrec_sb_printf(c, "    .next = %s_next,\n", cx->opt->prefix);
+        pcrec_sb_printf(c, "    .next = %s,\n", info_entry_ref(cx, PCREC_ENTRY_NEXT));
     else
         pcrec_sb_puts(c, "    .next = NULL,\n");
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT_N))
-        pcrec_sb_printf(c, "    .next_n = %s_next_n,\n", cx->opt->prefix);
+        pcrec_sb_printf(c, "    .next_n = %s,\n", info_entry_ref(cx, PCREC_ENTRY_NEXT_N));
     else
         pcrec_sb_puts(c, "    .next_n = NULL,\n");
     pcrec_sb_scaffold_close(c);
@@ -3662,24 +3701,37 @@ static void emit_entry_decls(Ctx *cx, StrBuf *sb, const GenNames *g,
                              bool exported, bool kept)
 {
     const char *p = cx->opt->prefix;
+    /* [U3 3d-C] a kept entry is declared by the one accessor's name (the
+     * twin alone where the rule twins it); an EXPORTED twin's static
+     * declaration rides the static half, inside a scaffold bracket, so every
+     * call the artifact makes ahead of its definition has it (the `.c` only:
+     * the header declares no static). */
 #define ENTRY_DECL(E, CALL)                                                  \
     do {                                                                     \
         PcrecLinkage l_ = pcrec_entry_linkage(cx, (E));                      \
+        bool twin = l_ == PCREC_LINK_STATIC;                                 \
         if (l_ == PCREC_LINK_EXPORTED ? exported                             \
             : l_ == PCREC_LINK_STATIC && kept) {                             \
             if (l_ == PCREC_LINK_STATIC) pcrec_sb_puts(sb, "static ");       \
             CALL;                                                            \
         }                                                                    \
+        if (kept && pcrec_entry_forwarded(cx, (E))) {                        \
+            twin = true;                                                     \
+            pcrec_sb_scaffold_open(sb);                                      \
+            pcrec_sb_puts(sb, "static ");                                    \
+            CALL;                                                            \
+            pcrec_sb_scaffold_close(sb);                                     \
+        }                                                                    \
     } while (0)
-    ENTRY_DECL(PCREC_ENTRY_SEARCH,        emit_search_decl(sb, cx, g->searchfn));
-    ENTRY_DECL(PCREC_ENTRY_MATCH,         emit_match_decl(sb, g->matchfn));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    emit_match_caps_decl(sb, g->matchcapsfn));
-    ENTRY_DECL(PCREC_ENTRY_INFO,          emit_info_decl(sb, g->infoname));
-    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     emit_search_in_decl(sb, cx, g->searchfn, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      emit_match_in_decl(sb, g->matchfn, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, emit_match_caps_in_decl(sb, g->matchcapsfn, p));
-    ENTRY_DECL(PCREC_ENTRY_NEXT,          pcrec_emit_next_decl(sb, p, false));
-    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        pcrec_emit_next_decl(sb, p, true));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH,        emit_search_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH,         emit_match_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    emit_match_caps_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_INFO,          (void)twin; emit_info_decl(sb, g->infoname));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     emit_search_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      emit_match_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, emit_match_caps_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_NEXT,          pcrec_emit_next_decl(sb, cx, false, twin));
+    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        pcrec_emit_next_decl(sb, cx, true, twin));
 #undef ENTRY_DECL
 }
 
@@ -15498,15 +15550,15 @@ static void emit_rev_end_tagged(Ctx *cx, DfaForm *rev, DfaForm *fwd, bool entry,
         pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
                         cx->job->mark_prio_c);
     } else if (act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
-        GenNames g;
-        pcrec_gen_names(cx, &g);
-        pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) {\n"
+        pcrec_sb_puts(c, "    if (revend_dist & (revend_dist - 1)) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = %s(&revend_ctx);\n"
+                   "        ptrdiff_t revend_len = ");
+        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
+        pcrec_sb_puts(c, "(&revend_ctx);\n"
                    "        if (revend_len < 0) return (int)revend_len;\n"
                    "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n", g.matchfn);
+                   "    }\n");
     } else if (act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: never selected (its take
          * cell on CAND_ROUTE_VM omits ENDSET, LR-S3); the ceiling max(D). */
@@ -15909,7 +15961,6 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     bool relocate = tie && tie->u.finish.act == CAND_FIN_SEARCH;
     UnanchStart us;
     DfaForm fwd, rev;
-    GenNames g;
 
     unanch_start(cx, &us);
     /* [START-LANDING] the walk IS a reverse pass: its WINDOW ask must select
@@ -16002,14 +16053,15 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "    if (revend_start == (size_t)-1) return 0;\n");
     /* THE TIE ARM: FINISH's row for ENDSET, by its action. */
     if (tie && tie->u.finish.act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
-        pcrec_gen_names(cx, &g);
-        pcrec_sb_printf(c, "    if (revend_tie) {\n"
+        pcrec_sb_puts(c, "    if (revend_tie) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = %s(&revend_ctx);\n"
+                   "        ptrdiff_t revend_len = ");
+        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
+        pcrec_sb_puts(c, "(&revend_ctx);\n"
                    "        if (revend_len < 0) return (int)revend_len;\n"
                    "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n", g.matchfn);
+                   "    }\n");
     } else if (tie && tie->u.finish.act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: the ceiling is max(D) = n.
          * Never selected (its take cell on CAND_ROUTE_VM omits ENDSET,
@@ -16282,8 +16334,7 @@ static void emit_anchored_scan(StrBuf *c, const DfaForm *f)
  * dispatch here is the SAME emitted line as the forward scan's, reading the
  * SAME byte (`subject[search_from - 1]`, which for this entry is
  * `subject[ctx->pos - 1]`). */
-static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
-                                    const char *matchfn)
+static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
@@ -16299,13 +16350,14 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
         " * exhaust -- and this body cannot produce one at all, which is why\n"
         " * (unlike the search-and-filter form) it has no code to forward. */\n");
     pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx)\n"
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
         "{\n"
         "    const unsigned char *subject = ctx->subject;\n"
         "    size_t subject_length = ctx->len;\n"
-        "    size_t search_from = ctx->pos;\n",
-        pcrec_entry_storage(cx, PCREC_ENTRY_MATCH), matchfn);
+        "    size_t search_from = ctx->pos;\n");
     /* [K50] The caller-startpos guard, which this body did not carry until
      * [K73] went looking for its sites: the search-and-filter form reaches
      * the guard through `<prefix>_search`, and this form calls no search, so
@@ -16345,7 +16397,7 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
  * Layer 2 -- the anchored machine's state-accessor block -- goes at FILE
  * SCOPE above the entry, exactly where `emit_unanchored` puts the search
  * machines' blocks and for the same reason. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c)
 {
     UnanchStart us, aus;
     DfaForm anch;
@@ -16356,7 +16408,7 @@ void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
 
     anch.repr->emit_token(c, &anch);
     emit_scan_defs(c, &anch);
-    emit_anchored_match_def(cx, c, &anch, g->matchfn);
+    emit_anchored_match_def(cx, c, &anch);
 }
 
 /* [FINDALL-NEXT] `<p>__retry`, the DFA iterator's retry R (findall_iter.md

@@ -4394,6 +4394,10 @@ typedef struct {
      * once per attempt by `pcrec_entry_shape`, before the first entry;
      * `entry_shaped` says it has been. */
     unsigned entry_exported, entry_static;
+    /* [U3 3d-C] the public matcher entries another emitted function calls,
+     * each written once as its static twin `<prefix>__<name>`
+     * (`pcrec_entry_twinned`); same mask as the two above. */
+    unsigned entry_twin;
     bool entry_shaped;
     /* [COMPOUND] E0c: each entry's combinator on this attempt's shape, from
      * its `entry_rows[]` row (PcrecEntryComb + 1; 0 where the entry has no
@@ -9806,6 +9810,37 @@ PcrecEntryComb pcrec_entry_comb(const Ctx *cx, PcrecEntry e);
  * OMITTED (to drop from the artifact's mask) and kept STATIC. */
 unsigned pcrec_entry_enc_omit(const Ctx *cx);
 unsigned pcrec_entry_enc_static(const Ctx *cx);
+/* [U3 3d-C] ONE TWIN RULE FOR EVERY ENTRY, [FINDALL-NEXT] F-1's extended to
+ * the matcher entries (docs/design/checkers.md step 3d-C): an entry another
+ * emitted function calls is written ONCE as `static <prefix>__<name>`, every
+ * call inside the artifact goes to that twin, and an EXPORTED one is also a
+ * forwarder to it, so under `-fPIC` no call inside the artifact reaches an
+ * interposable exported symbol (a PLT call); a kept one is the twin alone.
+ * True iff `e` is written as its twin: a public matcher entry with a caller
+ * among the emitted entries, or a residual (src/enc/) entry, which F-1 twins
+ * wherever it is emitted. */
+bool pcrec_entry_twinned(const Ctx *cx, PcrecEntry e);
+/* THE ONE ACCESSOR: writes into `sb` the name every call inside the artifact
+ * (and every definition head) uses for `e`, `<prefix>__<name>` where twinned,
+ * else `<prefix>_<name>`; the twin's second `_` is `pcrec_enc_twin_mark`'s
+ * scaffold byte, so a renamed reference is the length it was. */
+void pcrec_entry_call_name(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* The same name as arena text, spelled by the accessor above, for a caller
+ * that writes it inside an open scaffold bracket: every byte there is
+ * scaffold, so the text costs a length decision what the accessor's does. */
+const char *pcrec_entry_call_text(Ctx *cx, PcrecEntry e);
+/* Writes `e`'s definition storage at the start of its head line: "static "
+ * for a kept entry, nothing for an exported one, and for an EXPORTED TWIN
+ * `static` on a scaffold line of its own (inline inside an open bracket), so
+ * the head is the length it was. */
+void pcrec_entry_def_storage(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* The EXPORTED spelling's member of the same family: writes `<prefix>_<name>`
+ * whatever the twin rule says, for the places that name the exported symbol
+ * itself (the header's declaration, a forwarder's head, `rx_info`'s record). */
+void pcrec_entry_exported_name(const Ctx *cx, StrBuf *sb, PcrecEntry e);
+/* True iff `e` is EXPORTED and twinned: its exported symbol is a forwarder
+ * to the static twin, so the entry is written twice. */
+bool pcrec_entry_forwarded(const Ctx *cx, PcrecEntry e);
 
 /* ---- [ATTR-TABLE] THE ONE VALUE-TO-GUARDED-TEXT TABLE (src/gen/attr_text.c)
  *
@@ -10365,9 +10400,9 @@ void pcrec_emit_compound_search(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
                                 const char *searchfn, PcrecEntry ent,
                                 const char *upper);
 /* The first part's one bounded attempt at `ctx->pos`, as `e` (`_match` or
- * `_match_caps`) named `fn` (§B.3). */
+ * `_match_caps`), its name by the one accessor (§B.3). */
 void pcrec_emit_compound_match(Ctx *cx, StrBuf *c, const PcrecCompShell *sh,
-                               PcrecEntry e, const char *fn, const char *upper);
+                               PcrecEntry e, const char *upper);
 
 /* ---- [COMPOUND] E0c THE COMBINATOR EMITTERS (src/gen/emit_comb.c;
  * docs/design/compound_entries.md §4.1, §5.1) -----------------------------
@@ -10459,7 +10494,7 @@ bool pcrec_emit_entry(Ctx *cx, const GenNames *g, PcrecEntry e,
 /* src/gen/emit_dfa.c -- the anchored match-here entry (axis G's
  * `unwrapped` form): the anchored machine's accessor block and `_match`'s
  * own body. The `finish-at` emitter's VERIFY form calls it. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g);
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c);
 
 /* src/gen/emit_dfa.c -- the DFA search entry's head (K24's `noclone`, the
  * signature, P's caller-position prologue), shared with the controller. */
@@ -10474,7 +10509,7 @@ void pcrec_emit_dfa_retry(Ctx *cx, StrBuf *c);
  * `iterate`'s one emitter (the bind, the step, `<prefix>_next`). */
 void pcrec_emit_iter_abi_types(StrBuf *sb);
 void pcrec_emit_iter_buffers_setter(StrBuf *sb, const char *prefix);
-void pcrec_emit_next_decl(StrBuf *sb, const char *prefix, bool batch);
+void pcrec_emit_next_decl(StrBuf *sb, Ctx *cx, bool batch, bool twin);
 /* Does the entry request name the find-all iterator (`next` or `next_n`)? */
 bool pcrec_iter_requested(const Ctx *cx);
 void pcrec_emit_iterate(Ctx *cx, StrBuf *c, const GenNames *g,

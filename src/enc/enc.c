@@ -256,13 +256,6 @@ void pcrec_enc_twin_mark(StrBuf *sb)
     else pcrec_sb_scaffold_putc(sb, '_');
 }
 
-void pcrec_enc_twin_name(StrBuf *sb, const char *prefix, const char *name)
-{
-    pcrec_sb_printf(sb, "%s_", prefix);
-    pcrec_enc_twin_mark(sb);
-    pcrec_sb_puts(sb, name);
-}
-
 void pcrec_enc_emit_twins(StrBuf *sb, const PcrecEnc *e, unsigned mask,
                           const char *prefix, const char *attr, unsigned drop)
 {

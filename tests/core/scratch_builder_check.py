@@ -179,6 +179,13 @@ def strbuf_declarators(line):
     for m in STRBUF.finditer(line):
         before = line[:m.start()].rstrip()
         param = before.endswith(("(", ","))
+        # a CONTINUATION line of a multi-line parameter list that opens with a
+        # pointer parameter (`    StrBuf *c, const char *p, ...`): nothing
+        # precedes it on its line, and an object declaration never starts a
+        # line with a pointer declarator it then follows with more (U3 3d-C's
+        # fwd_own head, u3bctri 2026-12-10)
+        if not before and line[m.end():].lstrip().startswith("*") and "=" not in line[:m.end() + 40].split(",")[0]:
+            param = True
         parts, cur, depth, i = [], "", 0, m.end()
         while i < len(line):
             c = line[i]

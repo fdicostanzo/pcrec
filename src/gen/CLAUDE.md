@@ -40,7 +40,7 @@ Emits self-contained gcc-dialect C from the DFA machines and the VM program; the
 - `emit_comb.c` — combinator emitters: every exported entry via `pcrec_emit_entry` (`forward`, `finish-at`, `locate-then-finish`, `first-nonzero`).
 - `emit_compound.c` — compound artifact shell: parts' texts and the controller (`first-nonzero`).
 - `callsite_rows.c` / `.h` — the ONE call-site return table (`part`, `matchfn` conventions): compound part calls and callout sites (`vm_callout`).
-- `entries.c` — entry table and linkage closure (`entry_rows[]`, `PcrecEntryShape`, `pcrec_entry_linkage`); checks `tests/compound/` (`check_entry_ranks.py`, `entry_ranks.tsv`).
+- `entries.c` — entry table, linkage closure, the ONE TWIN RULE (`pcrec_entry_call_name`, NOTES.md); checks `tests/compound/`.
 - `part_layout.c` — [ENTRY-TABLE] part-layout tables (art/part/wrap/head rows), marks, render, listings; checks `tests/partlayout/`.
 - `attr_text.c` — [ATTR-TABLE] the one value-to-guarded-text table for function-linkage attributes.
 - `memfn_sites.c` / `memfn_sites.h` / `memfn_sites.def` — pcrec's side of the kit's sites: DELEG_SITES, the `mf_art`, sink, constructors, define/use wrappers, `PcrecFind`, analysis/measures builders, deny map.
