@@ -39,7 +39,7 @@ as-built unit moves no emitted byte; its DOC items land here, its FIX-NOW items 
 
 - **IFACE-1, the reading of D204 (R-1, owner ruling on r206 IFACE-1, 2026-12-10; replaces the review ruling's PUBLIC-vs-FAMILY wording).** Owner, verbatim: "The spirit of the rule is modularity and encapsulation. If various code sections can touch a table/ representation then changes to that table require fixes all over. That said, I don't want a blind rule that causes more trouble than it's worth. Please choose a going forward usage of this spirit but don't refactor just to save theoretical work later". THE READING (chosen by the kit, posted as a proposed D204 addendum): D204 protects REPRESENTATIONS, not names. (1) A table's or struct's layout is read or written only in its owning file; other files reach it only through that file's functions. Test: a representation change touches one file. (2) Cross-file FUNCTION names need no reason (shared helpers; row functions a table elsewhere points to). (3) Applied when code is touched for a reason (D77): a new or edited direct read of another file's table or layout is a finding; existing sites are fixed when their file next changes for a reason, never by a stand-alone refactor. (4) The conformance measure is the table census (tables named in another file's function bodies, `tables.py`), not a name count. At the tip it is 2 (`wf_find_arm`, `wf_floor_arm`), both whole row objects read by address, no layout reads (§4.4). The window.h NAME CENSUS (r206 verify.md, `#define .* MF_NS(` lines against §4.4's searcher table) is kept as information only: **15 searchers, 4 Table E objects, 23 row payload (named only in another file's table initializer), 34 helpers called across files = 76**; 64 of the 76 were file-static in BASE window.c; the family's external symbols went 29 (BASE window.o) to 111. No code refactor.
 - **IFACE-3, file kinds:** §4.4's last paragraph.
-- **IFACE-4, the k-bound case:** §9's last bullet.
+- **IFACE-4, the k-bound case:** §9's IFACE-4 bullet (corrected by review r209 C-2: the wrap bounds stay level-free; a NEON narrowing lives in V's level table, `neon_v.md` §4.4).
 - **IFACE-7, nop_decl_rows:** §1 Goal 1 and §4.4 (the "all Table E" clause corrected).
 - **CHECK-1, the census lost its backstop reads:** §7.2's last row. U3/U5 replaced six
   backstop-visible table reads with accessor calls; the five accessors' call text held no BACKSTOP
@@ -1024,13 +1024,21 @@ an open choice for the kit manager:
   `_Static_assert`s, so neither file owns them); a NEON width is one window.h line, inside Goal 2's
   "at most one header line". D204's binding clause applies here: [IR-FORM]'s "emitter-shaped SIMD
   forms" — NEON V adds a form row, not a new family file.
-- [r206 IFACE-4] Goal 2's "NEON V touches only `window_vform.c` + one window.h line" holds if NEON V
-  reuses x86's k bounds. The V rows' admission (`s_vwin_holds`, `s_vscan_holds`, window_span.c) reads
-  `WF_VWIN_LO/HI` and `WF_VSCAN_LO/HI` with no level, and window.h labels them MEASURED on Zen 4 and
-  CANDIDATE; R-48 judges x86 and ARM independently. If the NEON card measures other bounds, the
-  change is per-level bounds: window_span.c's two holds plus N window.h lines. That is the bound
-  case and its home; the NEON V design brief carries it, so Goal 2 is not read as failed against a
-  correct NEON V.
+  [r209 C-2] NEON V's design (`neon_v.md` rev 2 §3.4) derives B from the level's vw, so a NEON width is
+  NO window.h line, and its N1 deletes `WF_VBLK_MAX` (a second spelling of x86's vw 32); `WF_VBLK_MIN` (the
+  K >= 16 safety floor, every level's) stays where it is.
+- [r206 IFACE-4; corrected r209 C-2, lane neonvd2] Goal 2's "NEON V touches only `window_vform.c` + one
+  window.h line" holds with ZERO window.h lines added (above). The V rows' admission (`s_vwin_holds`,
+  `s_vscan_holds`, window_span.c) reads `WF_VWIN_LO/HI` and `WF_VSCAN_LO/HI` with no level, and window.h
+  labels them MEASURED on Zen 4 and CANDIDATE; R-48 judges x86 and ARM independently. Those WRAP bounds
+  stay level-free, in window.h and window_span.c, at every layer: Table wfS decides which stretches are
+  wrapped, and the wrapper renders at every layer, so a level-read bound there would wrap different
+  stretches at SIMD-on and SIMD-off and break the floor rule (D155 item 6, C18). [r206's text put a
+  NEON bound change in "window_span.c's two holds plus N window.h lines": withdrawn for that reason.] If
+  the NEON card measures a loss inside the wrap bounds, the change is a NARROWING of the level's block
+  (k range or stretch role) in the level's row of V's level table in `window_vform.c`, where the
+  stretch stays wrapped and calls `__body`; a NEON win outside them cannot widen them alone (a wfS change
+  at every target and layer, its own event). Home and argument: `neon_v.md` rev 2 §4.4.
 - ARV-11's per-level C-spelling table (H4) is a `.def` beside `targets_c.def`, compiled into
   `levels.c`: static there, its lookup the only public name (ruling 2); vform and vrun.c call it.
 
