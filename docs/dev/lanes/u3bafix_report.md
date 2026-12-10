@@ -35,3 +35,5 @@ K185 in docs/dev/known_issues.md (this branch has no K182; K183/K184 are on lane
 - Branch lane/u3ba; the tip is the commit carrying this report (see `git log`). Rulings file u3bafix_rulings.md was empty at every re-read.
 - OWED: `200-main-u3bafix-test` (full make test, not-before 07:45, patience 36000 s, cap 9000 s, so it cannot reach the 20:00-01:00 hold). Its verdict is the make `*** [test-X] Error` lines in its log. No pin regeneration was run: the edits to product_walk.rxt are comment-only, so a read of that job's rxtsource/startset/d3 sections tells whether a pin moved.
 - Not done by this lane: the cloud shard table and pin regeneration for the landing (r205 landing note 3); R-10's owner.md/journal edit.
+
+- Queue key note: the job NAME is `200-main-u3bafix-test`; the queue KEY (what `boxqueue state` takes) is `main-u3bafix-test` (state: pending, gated to 07:45). `scripts/lanecheck u3bafix` reports DONE rc=1 on exactly that one issue ("owed job 200-main-u3bafix-test is not in the box queue"): the deliver file (manager-written, not edited here) spells the name, not the key.
