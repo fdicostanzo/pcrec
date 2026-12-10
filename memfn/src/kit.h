@@ -422,7 +422,7 @@ uint32_t kit_mass(const uint32_t *rate, const uint8_t *set, unsigned n, kit_mass
  * (Q-G2-13: it never holds). The kit's ONE run-position-to-set conversion. */
 void kit_run_set(const mf_term *t, unsigned j, uint8_t set[32]);
 
-/* THE RUN MEMBER (window.c; span_pick.md U2, unit 1c): the least-mass
+/* THE RUN MEMBER (kit_pos.c; span_pick.md U2, unit 1c): the least-mass
  * position of a run (KIT_MASS_SUM over each position's set alone), ties per
  * the TIE table's stretch row (T_MASS_STRETCH: the higher position). It reads
  * the positions one at a time through `at`, which returns position j of
@@ -448,7 +448,7 @@ typedef enum { KIT_CAND_EXACT, KIT_CAND_FINDABLE } kit_cand;
 kit_member kit_run_member(const uint32_t *rate, kit_pos_at *at, const void *src, unsigned n,
                           kit_cand cand, const kit_member *after, int tie);
 
-/* THE ONE SPELLING ACCESSOR (window.c; part_d.md §2.1 item 6 [r2pd P23]):
+/* THE ONE SPELLING ACCESSOR (kit_pos.c; part_d.md §2.1 item 6 [r2pd P23]):
  * the class of a position's set, ONE (one member), CUBE (two members
  * differing in one bit) or WIDE (anything else: three or more members, or
  * two that are no cube, or none). A position "has a (T, K) spelling" iff
@@ -514,8 +514,8 @@ kit_run_opts kit_run_opts_of(const mf_art *art, const mf_site *s, kit_run_stretc
 /* A RUN term's (`src`, an mf_term) position j as its set (kit_run_set). */
 const uint8_t *kit_run_at(const void *src, unsigned j, uint8_t buf[32]);
 
-/* THE TIE TABLE's rows (window.c `wf_ties[]`, window_site.md §2.1): the
- * kit's PICK ties (window.c's stop/mass choosers, the run member
+/* THE TIE TABLE's rows (kit_pick.c `wf_ties[]`, window_site.md §2.1): the
+ * kit's PICK ties (window_stop.c's stop/mass choosers, the run member
  * kit_run_member with its caller's row, presence's set pick and the run
  * decision's window) read their row through
  * the answer below: whether a candidate keyed `c`, equal to the best keyed
@@ -532,7 +532,7 @@ enum { T_MASS_STRETCH, T_MASS_SET, T_MODEL, T_CMODEL, T_MARGIN, T_WINDOW, T_PRES
 int kit_tie_exchanges(int r);
 int kit_tie_reseeds(int r);
 
-/* THE PICK's ONE before-relation (window.c; span_pick.md unit 1d): the best
+/* THE PICK's ONE before-relation (kit_pick.c; span_pick.md unit 1d): the best
  * candidate so far of an argmin over (value, TIE row), `pos` -1 for none, and
  * whether a candidate of value `v` keyed `key` is taken over it (a lesser
  * value, or an equal one row `r` sends its way). Every pick of the kit asks

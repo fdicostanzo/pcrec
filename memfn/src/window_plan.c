@@ -44,7 +44,7 @@ uint32_t offer_at(const mf_walt *al, int32_t off, const uint8_t set[32])
  *   3. a LONE test: anything else (a non-core position keeps its three-way
  *      guard, so it never joins a loop).
  * The forms are the one knob h: I = H(h >= every offset: today's text), L =
- * H(0), H(h), chosen per stretch by THE SPAN FORM TABLE (wfS, below Table E;
+ * H(0), H(h), chosen per stretch by THE SPAN FORM TABLE (wfS, window_span.c;
  * block_span.md §3) and stored once in the plan's stretch list. A periodic
  * segment, such as `(ab){500}`, is NOT built (r45_reply §3: UNMEASURED; its trigger is a census row with a periodic span of 36 or
  * more positions).

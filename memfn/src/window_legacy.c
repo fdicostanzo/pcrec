@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: 0BSD
  * Provenance: original pcrec-memory-functions text (memfn/PROVENANCE.md).
  *
- * memfn/src/window_legacy.c — TABLE E's legacy rows: the plan as today's row's site (legacy_ok, run_bytes, run_rank, translate).
+ * memfn/src/window_legacy.c — the legacy rows' helpers (the plan as today's row's site: legacy_ok, run_bytes, run_rank, translate), called by Table E's rows in window_frame.c and window_ren.c.
  */
 #include <stddef.h>
 #include <stdio.h>
