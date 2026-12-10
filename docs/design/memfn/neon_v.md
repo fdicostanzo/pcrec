@@ -116,7 +116,7 @@ Answer / build level
   levels are masked by the levels it has a row for (§4.7); the family's one absent-row semantics (SLOT-10).
   vany.c, targets_check.c's armv8-a literal (it holds) and memfn.h's kernel-contract sentence are in N2.
 - **SOUND-2** (no compile under `+nosimd` / `-mgeneral-regs-only`): option (a). An armv8-a SIMD-on artifact
-  needs a NEON-enabled compile (D147: the SIMD-on layer "may not execute elsewhere"). The two match_api.md hunks
+  needs a NEON-enabled compile (D147 [r212 N34-11: addendum 6, both sentences, quoted in §7]). The two match_api.md hunks
   (§6.3.10¶15, §10.7¶4) are written out in §7; N3's compile matrix names the flag.
 
 Speed level
@@ -141,8 +141,10 @@ Speed level
 
 Checks red from N2 (now in N0/N2's site map, §2, each with its fix shape, §8.4)
 - **PREM-2 = SLOT-2** (check_targets.sh's "last row is widest"): `top` per host family; levels.def's and
-  memfn.h's ORDER text "ascending width within a family"; needs-suffice defined for a V-only level.
-- **PREM-3** (one-target family never refuses): a synthetic refusing cell, `-march=armv8-a+nosimd`.
+  memfn.h's ORDER text "ascending width within a family"; needs-suffice defined for a V-only level [r212
+  N0E-2/N0E-3: replaced by §8.4 rules 4-5].
+- **PREM-3** (one-target family never refuses): a synthetic refusing cell, `-march=armv8-a+nosimd` [r212 N0E-1:
+  replaced by admission's FLOOR cell, §8.4 rule 2].
 - **PREM-9 = SLOT-6 = SLOT-14** (C18 and the stamp's spelling): every check reads stamps from `mf_levels()`,
   never `w(\d+)`; C18's population, C9 cells and -O0 instruction are per host family; an armv8-a FLOORS row;
   the empty-region rule reads needs; the `__w32` literals read the level table. Q-2 is answered with this in
@@ -581,7 +583,7 @@ made here:
   admitted bit, the public out-param `uint32_t *includes`) and vrun/mfind's (fn_rows' order, ofsskip.c's open)
   are FILED with §4.8's trigger; their mech rows (S2995, S3001, S3002, S724, S3004) stay.
 - **Control:** byte identity over the corpus at x86-64 and x86-64-v3, both layers, both engines (no-mover at x86,
-  as filed), and G2 (vany's `run_g2_any.py`, vrun's G2, G2-V on the dev box).
+  [r212 N1-2: the narrowed unit]), and G2 (vany's `run_g2_any.py`, vrun's G2, G2-V on the dev box).
 - **Box:** the identity arm is runnable on the Mac (emission is host-independent: `-fmemfn-simd=x86-64-v3` emits
   x86 text on any host); the x86 G2 runs that EXECUTE x86 text are dev-box arms, OWED to main.
 
