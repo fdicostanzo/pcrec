@@ -7084,6 +7084,7 @@ static void prime_pool_emit(Ctx *cx, StrBuf *c)
         const bool rev = strcmp(side, "rev") == 0;
         if (!pt || done[rev]) continue;
         done[rev] = true;
+        cx->prime_walk_emitted[rev] = true;
         prime_walk_emit(cx, c, pt, side, rev);
     }
 }
@@ -7114,10 +7115,10 @@ static void seed_emit_primed(StrBuf *c, const DfaForm *f)
     if (!pt)
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
                        "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
-    /* the call needs the side's walk defined: `prime_pool_emit` emits it only
-     * for a walked machine, so a divergence between that predicate and this
-     * site would otherwise surface as an undefined function in the artifact */
-    if (!prime_machine_walked(f->cx, f->d))
+    /* the call needs the side's walk defined: `prime_pool_emit` records the
+     * sides it emitted, so a divergence between its predicate and this site
+     * is pcrec's internal error, not an undefined function in the artifact */
+    if (!f->cx->prime_walk_emitted[strcmp(side, "rev") == 0])
         pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
                        "`%s_prime_%s` but no walk was emitted for it "
                        "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",

@@ -4597,6 +4597,11 @@ struct Ctx {
      * (`pcrec_memfn_target_derive`, src/gen/memfn_sites.h's type) and read
      * through `pcrec_memfn_target`; NULL before. */
     const struct PcrecCpuTarget *cpu_target;
+    /* [CHECKERS] U3 step 3d-A which sides' priming walk `prime_pool_emit`
+     * emitted (index 0 forward, 1 reverse; src/gen/emit_dfa.c): the seed
+     * site's call is checked against THIS record, not against the
+     * predicate that decided the emission (r205 R-13 (c)). */
+    bool                 prime_walk_emitted[2];
     const char          *pat;
     size_t               patlen;
     size_t               pos;      /* parser cursor */
