@@ -1,0 +1,56 @@
+== CENSUS C-1: 6156 patterns
+compile ERR per arm: {'dflt': 578, 'lev': 578, 'plnt': 578}
+lever (engine, kind): {('vm', 'plain'): 2133, ('dfa', 'plain'): 3034, ('vm', 'seeded'): 47, ('dfa', 'seeded'): 159, ('dfa', 'primed'): 205}
+lever primed by engine: {'dfa': 205}
+lever primed by s0-fresh: {'HOLDS': 203, 'NOT-PRIMED-OR-UNREAD (forward_next_state=True primed_seed=True prime_class=False)': 2}
+lever primed NEXT today: {'byte-class': 76, 'memchr': 98, 'byte-class-bounded': 9, 'none': 13, 'memchr-bounded': 9}
+lever primed with RX_DFA_START landing: 0
+primed lever artifacts the plant refused: 0
+primed NEXT changes under the plant, fact HOLDS: 146; to {'handoff': 146}; from {'byte-class': 59, 'memchr': 75, 'memchr-bounded': 7, 'none': 5}; K<0 8; engine {'dfa': 146}
+primed NEXT changes under the plant, fact FAILS: 0; to {}; from {}; K<0 0; engine {}
+primed NEXT changes with no fact reading: 2
+NON-primed lever artifacts whose NEXT/engine changes under the plant (must be 0): 0
+3d-D dflt: handoff entries 603; with a CT_CAND NEXT row 155 (by engine {'vm': 117, 'dfa': 38}; by row {'offset-set': 122, 'first-class-bounded': 2, 'run-pinned': 23, 'offset-set-bounded': 7, 'run-pinned-bounded': 1}); of those RECOVER landing 0
+3d-D dflt: any artifact with RECOVER landing AND a handoff entry: 1
+3d-D lev: handoff entries 667; with a CT_CAND NEXT row 117 (by engine {'vm': 69, 'dfa': 48}; by row {'offset-set': 88, 'first-class-bounded': 2, 'offset-set-bounded': 13, 'run-pinned': 10, 'run-pinned-bounded': 4}); of those RECOVER landing 0
+3d-D lev: any artifact with RECOVER landing AND a handoff entry: 0
+== DRILLB g5: 10 rows, facts {'HOLDS': 10}, 10 drilled, {'F_wrong': 0, 'A_wrong': 0, 'moves': 86972, 'fallback': 5409, 'F_matched': 27207, 'retest': 7520, 'shape_by-class': 21, 'legs': 30, 'ctl_wrong': 4430, 'shape_plain': 9}; rows wrong per landing {}; controls red per landing {'hand:plaintext': 7, 'pin:noreseed': 7, 'hand:noretest': 2}
+== DRILLB g4: 35 rows, facts {'HOLDS': 21, 'FAILS': 6, 'NOT-P': 7, '?': 1}, 11 drilled, {'F_wrong': 0, 'A_wrong': 0, 'moves': 50131, 'fallback': 2387, 'F_matched': 41838, 'retest': 13458, 'shape_by-class': 9, 'legs': 33, 'ctl_wrong': 1317, 'shape_plain': 24}; rows wrong per landing {}; controls red per landing {'pin:noreseed': 7, 'hand:noretest': 4}
+== DRILLB gW: 3 rows, facts {'HOLDS': 3}, 3 drilled, {'F_wrong': 0, 'A_wrong': 0, 'moves': 5680, 'fallback': 530, 'F_matched': 10023, 'retest': 1676, 'shape_by-class': 3, 'legs': 9, 'ctl_wrong': 33, 'shape_plain': 6}; rows wrong per landing {}; controls red per landing {'pin:noreseed': 2}
+== DRILLB gF: 4 rows, facts {'FAILS': 4}, 4 drilled, {'F_wrong': 348, 'A_wrong': 449, 'moves': 41595, 'fallback': 2912, 'F_matched': 4956, 'retest': 19930, 'shape_plain': 12, 'legs': 12, 'ctl_wrong': 443}; rows wrong per landing {'hand': 4, 'pin': 3, 'pinb': 3}; controls red per landing {'hand:noretest': 4, 'pin:noreseed': 4, 'pinb:noretest': 3}
+== DRILLD: 47 rows, {'patched': 32, 'shape viewed/by-class': 15, 'matched': 84482, 'keep_wrong': 0, 'skip_wrong': 0, 'skip_rows_red': 0, 'n/a': 62, 'BD rows': 17, 'BD keep_wrong': 408, 'BD skip_wrong': 5804, 'BD skip_rows_red': 8, 'shape plain': 14, 'shape edge-entry': 3}
+== CELLS
+cell	form	flags	engine	K	next_today	next_3dB	kind	s0fresh
+reach-dense	plain	-	dfa	0	none	handoff	primed	NOT-PRIMED-OR-UNREAD (forward_next_state=True primed_seed=True prime_class=False)
+reach-dense	whole	-	dfa	none	none	none	none	-
+grow-nlb-x300	plain	-	dfa	0	byte-class	handoff	primed	HOLDS
+grow-nlb-x300	whole	-	dfa	none	none	none	none	-
+grow-lb-a300	plain	-	dfa	0	memchr	handoff	primed	HOLDS
+grow-lb-a300	whole	-	dfa	none	none	none	none	-
+grow-lb-alnum36	plain	-	dfa	0	memchr	handoff	primed	HOLDS
+grow-lb-alnum36	whole	-	dfa	none	none	none	none	-
+grow-lb-ab64	plain	-	dfa	-32	none	handoff	primed	HOLDS
+grow-lb-ab64	whole	-	dfa	none	none	none	none	-
+end-lb-c-z	plain	-	dfa	none	none	none	none	-
+end-lb-c-z	whole	-	dfa	none	none	none	none	-
+end-lb-c-z	plain	-fno-rev-end	dfa	-2	memchr-bounded	handoff	primed	HOLDS
+end-lb-c-z	whole	-fno-rev-end	dfa	-2	memchr-bounded	handoff	primed	HOLDS
+layered-k4	plain	-	dfa	none	byte-class-bounded	byte-class-bounded	primed	HOLDS
+layered-k4	whole	-	dfa	none	none	none	none	-
+end-nlb-c-z	plain	-	dfa	none	none	none	none	-
+end-nlb-c-z	whole	-	dfa	none	none	none	none	-
+end-nlb-c-z	plain	-fno-rev-end	dfa	none	memchr-bounded	memchr-bounded	primed	HOLDS
+end-nlb-c-z	whole	-fno-rev-end	dfa	none	memchr-bounded	memchr-bounded	primed	HOLDS
+lka-neg	plain	-	dfa	none	run-pinned-bounded	run-pinned-bounded	none	-
+lka-neg	whole	-	dfa	none	none	none	none	-
+lka-pos	plain	-	dfa	0	run-pinned-bounded	run-pinned-bounded	none	-
+lka-pos	whole	-	dfa	none	none	none	none	-
+lka-nonatomic	plain	-	dfa	none	none	none	none	-
+lka-nonatomic	whole	-	dfa	none	none	none	none	-
+lkb-neg	plain	-	dfa	0	byte-class	handoff	primed	HOLDS
+lkb-neg	whole	-	dfa	none	none	none	none	-
+asr-lb-neg	plain	-e utf8	dfa	0	memchr	handoff	primed	HOLDS
+asr-lb-neg	whole	-e utf8	dfa	none	none	none	none	-
+asr-lb-varwidth	plain	-e utf8	dfa	0	byte-class	handoff	primed	HOLDS
+asr-lb-varwidth	whole	-e utf8	dfa	none	none	none	none	-
+

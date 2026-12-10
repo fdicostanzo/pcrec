@@ -20,3 +20,4 @@ Oracle: libpcre2 10.46 (`scripts/oracle.c`, `scripts/oracle_all.c`, u3fixd3's, b
   - `fz.py`, `drvM.c` — u3fixd3's token fuzz vs the oracle (`U3_ORACLE_DIR`).
   - `summarize.py SCRATCH` — every figure 12.3 quotes or owes, from the three jobs' raw outputs.
   - `200-u3bdplan-census`, `200-u3bdplan-drillB`, `200-u3bdplan-drillD` — the queue job scripts (`--ready` keeps out of 20:00-01:00).
+- `out/` — the three queue jobs' small outputs (lane u3bdfill): `summary.txt` (`summarize.py`), `cells.tsv`, `drillB/`, `drillD/` raw rows, `census_movers.tsv` (the 146 fact-HOLDS/FAILS movers), `census_err_classes.txt` (the 578 compile diagnostics by class), `census_anomalies.py`, `census_errclasses.py`. `census.tsv` (1.2 MB) stays in scratch.
