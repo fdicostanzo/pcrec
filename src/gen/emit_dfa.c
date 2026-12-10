@@ -6136,7 +6136,7 @@ typedef struct DfaSeed {
 typedef struct DfaAcc {
     DfaCand c;
     bool    wide_table;                         /* the by-class accept table */
-    void  (*emit_top)(StrBuf *c, const DfaForm *f);
+    void  (*emit_top)(StrBuf *c, const DfaForm *f, const char *ind);
     void  (*emit_after_view)(StrBuf *c, const DfaForm *f);
     void  (*emit_tail)(StrBuf *c, const DfaForm *f);
 } DfaAcc;
@@ -7308,12 +7308,29 @@ static void acc_record_const(StrBuf *c, const DfaForm *f, const char *ind,
 /* Records an accept at the current position — `if (<M>_accepts(...)) rec =
  * pos;`. Axis E places this same line either at the top of the loop or after
  * the view selector, and WHICH of the two is the whole of the axis. */
-static void acc_emit_probe(StrBuf *c, const DfaForm *f)
+static void acc_emit_probe_at(StrBuf *c, const DfaForm *f, const char *ind)
 {
-    acc_record(c, f, f->dir->bind,
+    acc_record(c, f, ind,
                dfa_fragf(f->cx, "%s_%s_accepts(%s%s)", f->p, f->dir->c.name,
                          fold_arg(f, &f->acc_fold, "is_accepting"), f->src),
                f->dir->posv);
+}
+
+/* The probe at the loop body's own indent (`scalar-viewed`'s after-view
+ * record). */
+static void acc_emit_probe(StrBuf *c, const DfaForm *f)
+{
+    acc_emit_probe_at(c, f, f->dir->bind);
+}
+
+/* THE LOOP-TOP ACCEPT STATEMENT at indent `ind`, where the form has one
+ * (`scalar-plain`; nothing on the other two, which record after the NEXT
+ * block): the loop's own top, and its REPLAYS, the edge path's head probe
+ * and a restart's moved landing, so every reader of the position's accept
+ * runs the one text the loop runs. */
+static void acc_emit_top_at(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    if (f->acc->emit_top) f->acc->emit_top(c, f, ind);
 }
 
 /* The loop tail under a scalar accept: break at the bound, otherwise step the
@@ -7454,7 +7471,7 @@ static const DfaAcc dfa_accs[] = {
     { { "scalar-viewed", 0, acc_viewed_applies }, false,
       NULL, acc_emit_probe, acc_emit_tail_scalar },
     { { "scalar-plain", 0, cand_always }, false,
-      acc_emit_probe, NULL, acc_emit_tail_scalar },
+      acc_emit_probe_at, NULL, acc_emit_tail_scalar },
 };
 
 /* ---- AXIS B: the prefilter ---------------------------------------------- */
@@ -14802,7 +14819,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * spreads). That asymmetry is the whole reason axis E has a
      * `scalar-plain` object distinct from `scalar-viewed`; do not "simplify"
      * the two into one. */
-    if (f->acc->emit_top) f->acc->emit_top(c, f);
+    acc_emit_top_at(c, f, f->dir->bind);
     /* [OPT-EDGE] THE PREFILTER MOVES RATHER THAN BEING REPLAYED. It fires at
      * `s0` and nowhere else, and where `s0` is a scan-edge head the generic
      * path never HOLDS `s0` — the state variable holds a head only on the
@@ -14886,7 +14903,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * go unrecorded. The stay skips are NOT replayed — `pick_skip_states`
      * declines every state carrying an edge, so no skip can fire at a head —
      * and the prefilter was MOVED here rather than copied where `s0` is one. */
-    if (f->acc->emit_top) f->acc->emit_top(c, f);
+    acc_emit_top_at(c, f, f->dir->bind);
     if (f->pf->u.pf.emit && s0head) f->pf->u.pf.emit(c, f);
     for (int k = 0; k < f->nscan; k++) emit_scan_edge(c, f, f->scan[k]);
     pcrec_sb_printf(c, "%s    goto %s;\n", ind, lv);
