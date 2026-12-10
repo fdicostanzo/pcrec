@@ -123,9 +123,12 @@ All commands were run on the Mac. Outputs are committed in `docs/design/memfn/ne
 
 ## STATE AT HANDOFF
 
-STATE: done. Branch lane/neonvd3 holds: 7b387af20 (the drills and their outputs); 1876ea743 (neon_v.md rev 2.1,
+STATE: done.
+OWED: none
+
+Branch lane/neonvd3 holds: 7b387af20 (the drills and their outputs); 1876ea743 (neon_v.md rev 2.1,
 window_split.md §9, the two CLAUDE.md files); and the final commit, which adds this report and the last note
 touch-ups. The rulings file `docs/dev/lanes/neonvd3_rulings.md` was re-read before each commit and before this
 report. The last entry applied is R-2 (Q-7 answered, D147 add. 8.1), and R-1 (D204 add. 1) is applied too (§4.2,
-§4.3, §4.6). Owed runs: none. No box lock was taken, because no run took more than about 2 min: the two drills
+§4.3, §4.6). No box lock was taken, because no run took more than about 2 min: the two drills
 take seconds. Next step: the LIGHT re-check on N0, N4 and §8.4.
