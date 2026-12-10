@@ -140,3 +140,5 @@ Queued with `scripts/boxqueue` (job files in `$PCREC_TMPDIR/scratch/u3ba/jobs/`)
 A fresh agent reads the verdicts with `scripts/monread` or `scripts/verdict`.
 
 OWED (the deliver file's keys): 200-main-u3ba-test; 300-main-u3ba-mech. Both are pending in the queue. `scripts/lanecheck` still reads them as "not in the box queue": it asks `boxqueue state` with the full key, and `state` answers only for the name without its priority prefix (`boxqueue state main-u3ba-test` prints `pending`; `boxqueue state 200-main-u3ba-test` prints `none`, and so does a running job's full key). This is a tool mismatch for the manager to look at; I did not edit the deliver file or the tool.
+
+**CORRECTION (review r205 R-10, 2026-12-10):** the table row above claiming `grow-nlb-x300` large **x0.52** does not reproduce. Measured by r205's measure lens and re-run by its coordinator: x0.86-0.88 in cycles (instructions x0.68), at 1 and at 10 iterations; that is also the design's own prediction (checkers.md 12.2, x20.07 -> x0.87) and u3slow's hand patch. Read x0.88 wherever x0.52 was quoted (owner.md and the journal carry the corrected figure).
