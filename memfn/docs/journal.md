@@ -5004,3 +5004,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - New Q-9 (is the real-site-WIN acceptance reachable at C6's 15 % floor?) goes to r214's N4 critic.
 - My slip: r209/r212's filed review texts cited registry.md by LINE (the spec-history check rejects that). Fixed to section cites, 493f3abc0.
 - neonvd3 stopped; pushed to lane/memfn-neonv. Launched r214 memfn-neonvd3, light: N0, N4, §8.4.
+- r214 memfn-neonvd3 RULED NOT READY narrowly (32fe52d3f). Q-9 is REACHABLE (window sites 0.20-0.32), so the acceptance rule stands unweakened. neonvd4 (opus) delivered rev 2.2 (3edee450b). The manager ACCEPTED it (f7a55c08c): both drills re-run (n0 23/0; c6n 45/0, 12 mutants killed), 0 unmapped ids, rules 4/5 unchanged, so no re-check. Kit-ruled: Q-4 (aarch64_be admitted, untested), Q-5 (plain array), Q-10 (BLOCK). Pushed to lane/memfn-neonv. The BUILD-GO summary went to main; the go and Q-3 (Apple clang LOSS) were put to Frank directly.
