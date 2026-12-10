@@ -14390,18 +14390,26 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      internal error naming the state rather than a scan the loop never
      *      enters. `s0` is exempt for the pass's own reason: the entry
      *      dispatch sends it to the edge path, and so it does every other
-     *      head-valued seed since STEP 1.1. */
-    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_reseed_writes(d))
+     *      head-valued seed since STEP 1.1.
+     *      [CHECKERS] U3 3d-B (r207 U3BD-4): the cells a reseed WRITES are the
+     *      start-index column's, every row of it (`pcrec_dfa_seed_of`; row 0
+     *      is `s1u[]`, so a seeded machine reads what it always read), plus
+     *      the `\G` family `s1g[]`: a primed reseed writes a column row past
+     *      0, which the `s1u[]`-only reading never saw. */
+    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_reseed_writes(d)) {
+        const int rows = pcrec_dfa_seed_rows(d);
         for (int u = 0; u < d->natoms; u++)
-            for (int fam = 0; fam < 2; fam++) {
-                int t = fam ? d->s1g[u] : d->s1u[u];
+            for (int row = 0; row <= rows; row++) {
+                const bool g = row == rows;      /* the last pass reads `s1g[]` */
+                int t = g ? d->s1g[u] : pcrec_dfa_seed_of(cx, d, row, u);
                 if (t < 0 || t >= d->n || t == d->s0) continue;
                 if (d->st[t].scan_span != 0)
                     pcrec_ctx_fail(cx, 0, "internal error: state %d carries a scan "
-                             "edge and is named by seed family %s[%d], on a "
-                             "machine whose '%s' prefilter reseeds",
-                             t, fam ? "s1g" : "s1u", u, f->pf->tok);
+                             "edge and is named by seed family %s[%d] (column row %d), "
+                             "on a machine whose '%s' prefilter reseeds",
+                             t, g ? "s1g" : "seed", u, g ? 0 : row, f->pf->tok);
             }
+    }
     /* [CC-DIFF] (b) THE FOLDS, and this is the ONLY place they are computed.
      * After the repr and acc selections above, because the transition cell's
      * VALUE depends on the representation (pre-multiplied or indexed, and
