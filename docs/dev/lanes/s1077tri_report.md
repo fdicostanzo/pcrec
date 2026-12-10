@@ -1,6 +1,6 @@
 # s1077tri report
 
-STATE: complete (cloud proof owed, see STATE AT HANDOFF)
+STATE: complete (cloud proof pending)
 
 ## Summary
 Mech row S1077's plant stopped compiling on the 3d-C landing branch (abi 115). It was re-aimed at the storage call in `src/gen/emit_dfa.c`; the plant now compiles and is detected. Only S1077 was fixed.
