@@ -7689,12 +7689,15 @@ static bool walk_proves(const KsetWalk *wk, int d, const ReqRun *r, int i)
 _Static_assert(PCREC_PREFIX_K_MAX <= PCREC_WSTMT_POS && PCREC_PREFIX_K_MAX <= PCREC_WSTMT_REACH,
                "the k-set walk's depth lies within pcrec's non-cover statement bounds "
                "(PCREC_WSTMT_POS, PCREC_WSTMT_REACH)");
+static bool window_reseed_admitted(Ctx *cx);
 static int pf_window_of(Ctx *cx, const UnanchStart *us, const uint8_t *parked,
                         uint32_t offer, bool bounded, mf_walt **out)
 {
     const KsetWalk *wk = us->walk;
+    /* [K186] the one admission both RE-SEED-setting alternatives read */
+    const bool reseed_ok = window_reseed_admitted(cx);
     bool reseed = wk && wk->nwalk >= 1 && us->cand.count >= 1 && us->cand.count < 256 &&
-                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
+                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) && reseed_ok &&
                   !pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_WINDOW_RESEED);
     const ReqRun *r = NULL;
     RunPin pin = { false, 0, 0, 0, 0 };
@@ -7715,7 +7718,7 @@ static int pf_window_of(Ctx *cx, const UnanchStart *us, const uint8_t *parked,
     while (r && hi < r->whole_len && walk_proves(wk, w + hi, r, hi)) hi++;
     int z0 = -w;        /* the window position at offset 0 */
     int x0 = r && z0 >= lo && z0 < hi ? pcrec_run_byte(r, z0) : -1;
-    bool parked_r = x0 >= 0 &&
+    bool parked_r = x0 >= 0 && reseed_ok &&
                     us->kind == DFA_PF_ONE_BYTE && us->cand.count == 1 &&
                     us->cand.byte == x0 && wk->k[0].count == 1 &&
                     wk->k[0].byte == x0;
@@ -12127,6 +12130,28 @@ static const CandRow cand_rows[] = {
       .u.finish = { CAND_FIN_REPORT } },
 };
 #define CAND_NROWS (sizeof cand_rows / sizeof cand_rows[0])
+
+/* [K186] Whether a window reply's RE-SEED bit can reach a row that re-seeds
+ * on the forward machine: some NEXT row the reply keys (`next_keys`: the
+ * offset rows, `PF_SCAN_OFS`, which all re-seed) is not declined by its own
+ * `.decline` column. Read off the rows, so a keyed row's decline and this
+ * answer cannot drift apart. Where it is false `pf_window_of` offers no
+ * alternative whose plan sets RE-SEED (the RESEED alternative, PARKED's C-pin
+ * run), so the reply is PARKED alone: a clean decline, never
+ * `dfa_form_derive`'s "sets RE-SEED ... does not re-seed" internal error. */
+static bool window_reseed_admitted(Ctx *cx)
+{
+    const Dfa *d = &cx->job->dfa;
+    for (size_t i = 0; i < CAND_NROWS; i++) {
+        const CandRow *r = &cand_rows[i];
+        if (r->slot != CAND_SLOT_NEXT || !(r->routes & CAND_ON(CAND_ROUTE_DFA)) ||
+            r->u.pf.scan != PF_SCAN_OFS)
+            continue;
+        if (r->decline.role == CDR_NONE || !pcrec_dfa_site_declines(d, r->decline.site))
+            return true;
+    }
+    return false;
+}
 
 /* THE WALK (§1.3): the first row of `slot` that no bit of `flags` denies,
  * that is routed for `s->route`, and whose predicate holds. The route is

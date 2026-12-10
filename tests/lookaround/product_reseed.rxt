@@ -17,7 +17,16 @@
 #   S4486 (S-NEW-13)  `pf_emit_ofs_land` keeps the one-byte predicate (no
 #                     reseed at a run-pinned landing: `pinned-reach`, the
 #                     constructed witnesses `(?<=xy)x(?!ab)ac` and its
-#                     bounded twin, primed, `s0-fresh` HOLDS).
+#                     bounded twin, primed, `s0-fresh` HOLDS);
+#   S4487 (S-NEW-12) and S4488 (C-B2): `(?<!cc)c{8}d`, a column cell that
+#                     would head a BOUNDED scan chain (review r208 CONTRACT-2:
+#                     precondition (8) binds bounded heads only).
+# The last four blocks are K186's fact-FAILS cousins (review r208 ANSWERS-2):
+# primed, `s0-fresh` FAILS, a pinned run at offset 0. Before the K186 fix the
+# lever REFUSED them (an internal error: the window reply set RE-SEED and no
+# row could re-seed); now they must compile, decline the reseed (NEXT
+# `memchr[-bounded]`, run_product_emit.sh's DECLINED list: no reseed text) and
+# answer libpcre2's.
 #
 # Run two ways: by test-corpus like every file here (a default compile, the
 # VM answers), and by run_product_emit.sh under the levers.
@@ -100,4 +109,54 @@ m "xyxy/users12" 2 12
 m "axy/users1xyxy/users9" 12 21
 n "xy/users1"
 mg "xyxy/users1xyxy/users2" 2
+
+# S-NEW-12 / C-B2 (`handoff`, K 0, a BOUNDED scan chain, review r208
+# CONTRACT-2): the column cell for the window `cc` would head the `c{8}`
+# chain; precondition (8) trims it (the edge starts one link later).
+pattern (?<!cc)c{8}d
+features lookaround
+m "ccccccccd" 0 9
+m "xccccccccd" 1 10
+m "cccccccccd" 1 10
+n "ccccccccccd"
+m "cccccccxccccccccd" 8 17
+mg "ccccccccdxccccccccd" 2
+
+# K186 cousin (fact FAILS, `memchr`): must compile; the restart declines.
+pattern (?<!xc)xac(?:xcxac)*w
+features lookaround
+m "xacw" 0 4
+n "xcxacw"
+m "xacxcxacw" 0 9
+m "zxacxcxacw" 1 10
+n "xcxacxcxacxw"
+mg "xacwxacxcxacw" 2
+
+# K186 cousin (fact FAILS, `memchr`, a lookahead in the run).
+pattern (?<!xb)x(?!ab)ac(?:xbx(?!ab)ac)*w
+features lookaround
+m "xacw" 0 4
+n "xbxacw"
+m "xacxbxacw" 0 9
+m "xabxacxbxacw" 3 12
+mg "xacwxacxbxacw" 2
+
+# K186 cousin (fact FAILS, `memchr`, a three-byte lookbehind).
+pattern (?<!xbc)xac(?:xbcxac)*d
+features lookaround
+m "xacd" 0 4
+n "xbcxacd"
+m "xacxbcxacd" 0 10
+n "zxbcxacxbcxacd"
+mg "xacdxacxbcxacd" 2
+
+# K186 cousin (fact FAILS, `memchr-bounded`).
+pattern (?<!xc)x(?!ab)a[bc](?:xcx(?!ab)a[bc])*w
+features lookaround
+m "xacw" 0 4
+n "xcxacw"
+m "xacxcxacw" 0 9
+m "zxacxcxacw" 1 10
+n "xabw"
+mg "xacwxacxcxacw" 2
 
