@@ -1677,8 +1677,8 @@ Owner waits: a row or stage waiting on the OWNER (a charter, a build go, an answ
   The guarantees, from the 2026-11-14 record (not new): PURE (the compiler may reorder, skip, run only on DFA-validated candidates), BOUNDED (linear, stated limit), TOTAL (bad input = filter false, never a match-time error), ORACLE-TESTED, and DECLARES ITS REGULAR TWIN where one exists; emitted C text, so the artifact stays self-contained; opt-in by the `functions` capability (independent of `vm`). What is new 2026-11-15: the owner's sentence above (such a callout is exposed to the DFA, not only the VM) and its first named client, the re-reading transforms ([PRED-REREAD]: `json.quoted`, decode the matched literal and test the filter).
 - [ROWCONJ] STATE:not-started — one declared conjunct type for every row's admission/form sub-table
   filed: 2026-10-29 lane p1dsg2
-  status (2026-10-29): filed from review r1 D2 (sibling-of-a-family); three members today, the landmark walk's would be the fourth
-  trigger: the stage-1 build of [LANDWALK], which writes the fourth member
+  status (2026-12-10): trigger FIRED unacted (lmwalk_conj[], 6a86bb830, found by ENG-COMPOSE rev 2); manager: carried ON TOUCH (D204 add. 1's spirit), not a stand-alone refactor
+  trigger: the next edit, for its own reason, of any of the four conjunct tables (split_conj, cover_conj, revend_forms, lmwalk_conj) or a fifth member
   refs: docs/dev/reviews/2026-10-29-r1-landwalk.md; docs/dev/lanes/p1dsg2_report.md; [LIST-TABLES]
   `split_conj[]` (CompConj), `cover_conj[]` (CoverConj) and `revend_forms[]` (RevendFormRow) are three private structs and walkers for one shape: a declared list walked first-match whose first failing row is the decline reason (or whose first holding row is the form). One `RowConj { id; desc; phase PRE/POST; deny; holds; form }`, one walker returning {why, form}, one listing projection (`<row>-admit`), the three migrated as no-mover commits; the deleted structs are the benefit.
 - [GIVEUP-DIFF] STATE:not-started — GIVEUP1 made direction-checked, before the first VM-finisher LOCATE row
