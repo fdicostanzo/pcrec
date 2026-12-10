@@ -30,6 +30,9 @@
 # rule): the emitter now names the entry through the one accessor
 # (`pcrec_entry_call_name`), so the printf this row quoted was split around
 # the name; the plant's defect and detector are unchanged.
+# r204 CHECK-1 (lane u3bcfix): that re-anchor had the arms INVERTED (it dropped the
+# match pair's line and kept the search's); swapped back so the plant drops
+# `_search_in`'s NULL line, the S-FB5 line, as this header says.
 SAB_ID="S183-null-delegation-dropped"
 SAB_FILE="src/gen/emit_comb.c"
 SAB_SUITES="harness framebuffer codegen"
@@ -55,6 +58,6 @@ SAB_COUNT=1
 SAB_BEFORE='        "    if (!buffers) return ", p);
     pcrec_entry_call_name(cx, c, s->entry);
     pcrec_sb_printf(c, "(%s%s);\n", s->args, va);'
-SAB_AFTER='        "%s", p, s->entry == PCREC_ENTRY_SEARCH ? "    if (!buffers) return " : "");   /* SABOTAGE S183 */
-    if (s->entry == PCREC_ENTRY_SEARCH) pcrec_entry_call_name(cx, c, s->entry);
-    if (s->entry == PCREC_ENTRY_SEARCH) pcrec_sb_printf(c, "(%s%s);\n", s->args, va);'
+SAB_AFTER='        "%s", p, s->entry == PCREC_ENTRY_SEARCH ? "" : "    if (!buffers) return ");   /* SABOTAGE S183 */
+    if (s->entry != PCREC_ENTRY_SEARCH) pcrec_entry_call_name(cx, c, s->entry);
+    if (s->entry != PCREC_ENTRY_SEARCH) pcrec_sb_printf(c, "(%s%s);\n", s->args, va);'
