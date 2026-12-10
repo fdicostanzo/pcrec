@@ -1,0 +1,4 @@
+(?<![\s\S]{2})c+	0	NOT-PRIMED-OR-UNREAD (forward_next_state	HOLDS: 7 configurations, 3 priming rows, 2 forward classes
+(?<=(?s).{3})x	0	NOT-PRIMED-OR-UNREAD (forward_next_state	HOLDS: 8 configurations, 4 priming rows, 2 forward classes
+(?<=(?s).{64})x	0	NOT-PRIMED-OR-UNREAD (forward_next_state	HOLDS: 130 configurations, 65 priming rows, 2 forward classes
+(?<!item )done	2	HOLDS: 18 configurations, 6 priming rows	HOLDS: 18 configurations, 6 priming rows, 9 forward classes
