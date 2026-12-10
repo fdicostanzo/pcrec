@@ -4991,3 +4991,4 @@ bsu3fix2 delivered (6cf672b6a on lane/bsu3fix; lanecheck DONE; TaskStop).
   - MEAS-1 holds: \d{32} rand/eng is +13 %. The first-byte pre-test does NOT fix it, so the trigger fires scan-role narrowing + the pre-test. Open for r212: should the narrowing be the default?
   - PREM-11 becomes unit P1: drop the region_placed early return; 0 movers.
   - Launched r212 memfn-neonvd2 (per-unit readiness).
+- main, Linux arms at c77bb7fd6: L1, L3, L4, L5 and L6 are GREEN; L7-L9 are running; L10/L11 likely run from 01:00. L2 read RED from the job script: syncheck was handed a bare memfn/ copy. That was the kit's own command-list error: winfin's report said "$C = a copy of memfn/", but syncheck needs a tree holding memfn/ AND tests/memfn. main's hand re-run gave syncheck 82 PASS / 0 FAIL (gcc), with the other sub-checks 264/0. LESSON (for briefs): an owed-arm command list is dry-run by the lane on a scratch layout exactly as stated, before handing it off.
