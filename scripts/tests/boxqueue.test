@@ -1043,5 +1043,37 @@ if P=$(plantf nogatewait boxqueue 'sleep "$(gate_wait "$every")" & wait $!' 'sle
     gwcase "$P"; [ "$GW_ST" = green ] && [ "$GW_SECS" -le 12 ] && bad "PLANT nogatewait not caught (${GW_SECS}s)" || ok "PLANT nogatewait (plain 30 s sleep): the gated job is still waiting after 20 s ($GW_ST), the 32 case goes red"
 else bad "plant nogatewait did not land"; fi
 
+# 33. qkeyfix: a job key is accepted in BOTH forms (full PRIO-OWNER-REST, short OWNER-REST) by state/after/retry/cancel
+newq; mkjob "$T/j/kk" "$(D 30 none none)" 'exit 0' 'exit 0'
+bq add --name 150-main-kk --no-start "$T/j/kk" > /dev/null
+[ "$(st 150-main-kk)" = pending ] && [ "$(st main-kk)" = pending ] && ok "qkey: state answers pending for the full and the short key" || bad "qkey state pending: $(st 150-main-kk) $(st main-kk)"
+bq cancel 150-main-kk > /dev/null 2>&1; [ "$(st main-kk)" = cancelled ] && ok "qkey: cancel by the FULL key" || bad "qkey cancel full: $(st main-kk)"
+bq retry --no-start 150-main-kk > /dev/null 2>&1; [ -f "$Q/pending/150-main-kk" ] && ok "qkey: retry by the FULL key re-queues a cancelled job" || bad "qkey retry full: $(ls "$Q/pending")"
+[ "$(bq after 150-main-kk | head -1)" = "waiting on main-kk (pending)" ] && ok "qkey: after (full key) on a cancelled-then-re-queued job waits (75), not 'upstream cancelled'" || bad "qkey requeued: $(bq after 150-main-kk)"
+bq cancel main-kk > /dev/null 2>&1; [ "$(st 150-main-kk)" = cancelled ] && ok "qkey: cancel by the SHORT key; state by the full key says cancelled" || bad "qkey cancel short: $(st 150-main-kk)"
+bq after 150-main-kk > /dev/null; [ $? = 77 ] && bq after main-kk > /dev/null; [ $? = 77 ] && ok "qkey: after on a cancelled job: 77 by either form" || bad "qkey after cancelled"
+bq retry --no-start main-kk > /dev/null 2>&1; run1
+[ "$(st 150-main-kk)" = green ] && [ "$(st main-kk)" = green ] && ok "qkey: retry by the short key, job green, state green by both forms" || bad "qkey green: $(st main-kk)"
+bq after 150-main-kk > /dev/null; r1=$?; bq after main-kk > /dev/null; r2=$?
+[ $r1 = 0 ] && [ $r2 = 0 ] && ok "qkey: after on a FINISHED (done/ green) job: 0 by the full and the short key" || bad "qkey after done: $r1 $r2"
+bq after 150-main-nosuch > /dev/null; [ $? = 1 ] && ok "qkey: after on an unknown key still errors (1)" || bad "qkey unknown"
+mkjob "$T/j/kdep" "$(D 30 none none)" 'exec bash "$BOXQUEUE" after 150-main-kk' 'exit 0'
+bq add --name 200-main-kdep --no-start "$T/j/kdep" > /dev/null; run1
+[ "$(st main-kdep)" = green ] && ok "qkey: a job chained with --ready on the FULL key of a finished job runs" || bad "qkey chain: $(st main-kdep)"
+
+# 33b. QKEY-1: an all-digit OWNER is refused (it would read as PRIO-OWNER-REST); QKEY-2: dashed+dotted REST, non-main owner, every verb, both forms
+newq; mkjob "$T/j/kd" "$(D 30 none none)" 'exit 0' 'exit 0'
+o=$(bq add --name 300-123-x --no-start "$T/j/kd" 2>&1); rc=$?
+[ $rc != 0 ] && [ ! -e "$Q/pending/300-123-x" ] && [[ $o == *"is not PRIO-OWNER-REST"* ]] && ok "qkey: add --name 300-123-x (all-digit owner) is REFUSED" || bad "qkey digit owner: rc=$rc $o"
+bq add --name 150-k_1-kk.x-y --no-start "$T/j/kd" > /dev/null 2>&1
+[ "$(st 150-k_1-kk.x-y)" = pending ] && [ "$(st k_1-kk.x-y)" = pending ] && ok "qkey: dashed+dotted REST, non-main owner: state pending by full and short key" || bad "qkey dotted state: $(st 150-k_1-kk.x-y) $(st k_1-kk.x-y)"
+bq after 150-k_1-kk.x-y > /dev/null; r1=$?; bq after k_1-kk.x-y > /dev/null; r2=$?
+[ $r1 = 75 ] && [ $r2 = 75 ] && ok "qkey: after on the dotted key waits (75) by both forms" || bad "qkey dotted after: $r1 $r2"
+bq cancel 150-k_1-kk.x-y > /dev/null 2>&1; [ "$(st k_1-kk.x-y)" = cancelled ] && ok "qkey: cancel by the full dotted key" || bad "qkey dotted cancel full: $(st k_1-kk.x-y)"
+bq retry --no-start k_1-kk.x-y > /dev/null 2>&1; [ "$(st 150-k_1-kk.x-y)" = pending ] && ok "qkey: retry by the short dotted key" || bad "qkey dotted retry short: $(st 150-k_1-kk.x-y)"
+bq cancel k_1-kk.x-y > /dev/null 2>&1; bq retry --no-start 150-k_1-kk.x-y > /dev/null 2>&1; [ "$(st k_1-kk.x-y)" = pending ] && ok "qkey: cancel short + retry full on the dotted key" || bad "qkey dotted retry full: $(st k_1-kk.x-y)"
+run1; [ "$(st k_1-kk.x-y)" = green ] && [ "$(st 150-k_1-kk.x-y)" = green ] && ok "qkey: dotted-key job runs green, state green by both forms" || bad "qkey dotted green: $(st k_1-kk.x-y)"
+bq after 777-k_1-kk.x-y > /dev/null; [ $? = 0 ] && ok "qkey: the PRIO of a full key is not checked (777- names the same job)" || bad "qkey other prio"
+
 echo "boxqueue.test: $pass passed, $fail failed"
 [ "$fail" = 0 ]
