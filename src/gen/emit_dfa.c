@@ -6863,6 +6863,61 @@ static int dfa_s0_cell(const DfaForm *f)
     return f->d->s0 < 0 ? f->repr->dead_cell : f->repr->cell_of(f->d->s0, f->d);
 }
 
+static const PcrecPrime *dfa_prime_of(Ctx *cx, const Dfa *d, const char **side);
+
+/* THE START STATE AT A POSITION, as an expression: the start table `table`
+ * read at row offset `row` ("" for the one-row seed table, a walked row times
+ * `ncls` on a primed column) and the class of the context byte `byte`, where
+ * `cond` says a context byte exists, else `s0`'s cell. The one spelling of
+ * the start cell, for the entry's initializer and the restart's reseed. */
+static const char *seed_cell_expr(const DfaForm *f, const char *cond, const char *table,
+                                  const char *row, const char *byte)
+{
+    return dfa_fragf(f->cx, "%s ? %s[%s%s_%s_byte_class[%s]] : %d", cond, table, row,
+                     f->p, f->dir->c.name, byte, dfa_s0_cell(f));
+}
+
+/* The call of the side's ONE priming walk (3d-A's `<prefix>_prime_<side>`) at
+ * position `at`, the walked row: the entry's and the reseed's one spelling
+ * (`*ptp` the side's priming table).
+ * Fails loud where no walk was emitted for the side (`prime_pool_emit`
+ * records the sides it emitted), so a divergence between its predicate and a
+ * caller is pcrec's internal error, not an undefined function in the
+ * artifact. */
+static const char *seed_prime_call(const DfaForm *f, const char *at,
+                                   const PcrecPrime **ptp)
+{
+    const char *side;
+    const PcrecPrime *pt = dfa_prime_of(f->cx, f->d, &side);
+    *ptp = pt;
+    if (!pt)
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
+                       "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
+    if (!f->cx->prime_walk_emitted[strcmp(side, "rev") == 0])
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
+                       "`%s_prime_%s` but no walk was emitted for it "
+                       "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",
+                       f->cx->opt->prefix, side);
+    return dfa_fragf(f->cx, "%s_prime_%s(subject, subject_length, %s)",
+                     f->cx->opt->prefix, side, at);
+}
+
+/* The start state a FORWARD restart writes at position `pos` (a NEXT row's
+ * landing): the machine's start table read from the bytes before `pos`, the
+ * one-byte seed table on a seeded machine, the start-index column at the
+ * walked row on a primed one (the entry's own cell, `seed_emit_primed`). */
+static const char *seed_cell_at(const DfaForm *f, const char *pos)
+{
+    const char *m = f->dir->c.name;
+    const char *byte = dfa_fragf(f->cx, "subject[%s - 1]", pos);
+    const PcrecPrime *pt;
+    if (pcrec_dfa_seed_rows(f->d) > 1)
+        return seed_cell_expr(f, pos, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
+                              dfa_fragf(f->cx, "%s * %d + ", seed_prime_call(f, pos, &pt),
+                                        f->d->ncls), byte);
+    return seed_cell_expr(f, pos, dfa_fragf(f->cx, "%s_%s_seed_state", f->p, m), "", byte);
+}
+
 /* The scan's state local, initialised from the start table `table` at the
  * context byte's class (`row` a row offset into a primed column, "" for the
  * one-row seed table), or to `s0`'s cell where no context byte exists. The
@@ -6870,14 +6925,12 @@ static int dfa_s0_cell(const DfaForm *f)
 static void seed_init_line(StrBuf *c, const DfaForm *f, const char *table,
                            const char *row)
 {
-    pcrec_sb_printf(c, "%s%s_%s_state %s = %s ? %s[%s%s_%s_byte_class[%s]]"
-                 " : %d;\n",
+    pcrec_sb_printf(c, "%s%s_%s_state %s = %s;\n",
               f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
-              f->dir->seed_cond ? f->dir->seed_cond : f->from,
-              table, row, f->p, f->dir->c.name,
-              f->dir->seed_byte ? f->dir->seed_byte
-                                : dfa_fragf(f->cx, "subject[%s - 1]", f->from),
-              dfa_s0_cell(f));
+              seed_cell_expr(f, f->dir->seed_cond ? f->dir->seed_cond : f->from,
+                             table, row,
+                             f->dir->seed_byte ? f->dir->seed_byte
+                                 : dfa_fragf(f->cx, "subject[%s - 1]", f->from)));
 }
 
 /* AXIS D, `seeded`: declares the scan's state local INITIALISED FROM THE
@@ -7162,25 +7215,12 @@ static void seed_table_primed(StrBuf *c, const DfaForm *f)
  * the walked row and the context byte's class. */
 static void seed_emit_primed(StrBuf *c, const DfaForm *f)
 {
-    const char *side;
-    const PcrecPrime *pt = dfa_prime_of(f->cx, f->d, &side);
-    if (!pt)
-        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
-                       "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
-    /* the call needs the side's walk defined: `prime_pool_emit` records the
-     * sides it emitted, so a divergence between its predicate and this site
-     * is pcrec's internal error, not an undefined function in the artifact */
-    if (!f->cx->prime_walk_emitted[strcmp(side, "rev") == 0])
-        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
-                       "`%s_prime_%s` but no walk was emitted for it "
-                       "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",
-                       f->cx->opt->prefix, side);
     const char *ind = f->dir->ind, *m = f->dir->c.name;
     const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
+    const PcrecPrime *pt;
+    const char *call = seed_prime_call(f, f->dir->reverse ? f->dir->prime_at : f->from, &pt);
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
-    pcrec_sb_printf(c, "%sunsigned %s = %s_prime_%s(subject, subject_length, %s);\n",
-                    ind, row, f->cx->opt->prefix, side,
-                    f->dir->reverse ? f->dir->prime_at : f->from);
+    pcrec_sb_printf(c, "%sunsigned %s = %s;\n", ind, row, call);
     seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
                    dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
 }
@@ -8581,10 +8621,7 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
     if (!pcrec_dfa_reseed_writes(f->d)) return;
-    pcrec_sb_printf(c, "%s%s = %s ? %s_%s_seed_state[%s_%s_byte_class[subject[%s - 1]]] : %d;\n",
-              ind, f->dir->statev, f->dir->posv,
-              f->p, f->dir->c.name, f->p, f->dir->c.name, f->dir->posv,
-              dfa_s0_cell(f));
+    pcrec_sb_printf(c, "%s%s = %s;\n", ind, f->dir->statev, seed_cell_at(f, f->dir->posv));
 }
 
 /* THE LANDING of the offset-set and run-pinned rows' skip at `cand` (K182):
