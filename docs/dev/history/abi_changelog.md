@@ -23,7 +23,34 @@ suite's failure message had each drifted. Those are now a pointer, a pointer,
 and a check's message copied FROM here. **A bump updates this paragraph, in
 the bump's own commit.**
 
-- **`rx_info.abi` is `112` on every artifact today ([REQ-LOOKAROUND] span_arms L3, 111 -> 112; lanes
+- **`rx_info.abi` is `115` on every artifact today ([CHECKERS] U3 step 3d-C, lane u3bc 2026-12-09; 114 -> 115,
+  provisional until the landing assigns it; `match_api.md` §1¶2).** ONE TWIN RULE FOR EVERY ENTRY ([FINDALL-NEXT] F-1's,
+  extended to the matcher entries, docs/design/checkers.md step 3d-C): an entry another emitted entry calls
+  (`_search`, `_match`, `_match_caps`, `_next`, and on the VM's FORWARD/SHARED rungs the three `_in` entries) is
+  written once as `static <prefix>__<entry>`, every call inside the artifact names that twin, and the exported
+  entry is a forwarder to it (a kept one is the twin alone); the `.c` declares each exported twin `static` ahead of
+  its first caller. Under gcc `-fPIC -shared` no call inside the artifact reaches an interposable exported symbol (a
+  PLT call) any more: 7 such edges on a byte DFA artifact, 8 on the anchored and `rev-end`-tie forms, 4 on a VM
+  artifact, 7 on its FORWARD rung, all 0. The new lines are scaffold (no length decision reads them), so no program
+  text and no answer moves; every default artifact of both engines moves in its entry layer and the abi number.
+
+- **`rx_info.abi` was `114` on every artifact (K178, lane k178fix 2026-12-06; 113 -> 114, provisional until
+  the landing assigns it; `match_api.md` §6.3.4, `facts_listing.md` §4.1.2¶12).** The never-match proof reads only the
+  views a search can reach from the machine's starts (an infeasible start-index cell is no start), not every state, so
+  a pattern whose only accept follows a byte a position assertion excludes (`a$b`, `^a$b`, `$a`, `\Aa\zb`, `a\Zb`,
+  `(?m)a$b`) now ships the empty engine (`RX_DFA_SCAN "empty"`, `never_matches` `empty-machine`) instead of a scan loop
+  that could never accept. Every other default artifact moves only in the abi number; no answer moves.
+
+- **`rx_info.abi` was `113` on every artifact ([K175], lane rxtcomp 2026-12-04; 112 -> 113; `match_api.md` §3.7¶4).**
+  An `.rxt` compile makes the compound choice `--pattern` makes for the same pattern and options: the
+  compile driver no longer declines the compound walk for an `.rxt` definition set or composer, and a compound's part compiles
+  take the parent's definition set and composer (the same record), so a target calling a definition such as `^(?&d)|c$`
+  decides the split as the inline DEFINE spelling does; a refused part compile is the named decline A1b. A `.rxt` target such as `^ab|c$` was stamped
+  `RX_COMPOUND "none"` and now ships the `split` compound, with the stamps and text that follow
+  (`RX_COMPOUND`, `RX_DFA_SCAN`, `RX_DFA_SCAN_EDGE`, `RX_END_WINDOW`, the part functions). No `--pattern` artifact moves
+  except the abi number; no answer moves.
+
+- **`rx_info.abi` was `112` on every artifact ([REQ-LOOKAROUND] span_arms L3, 111 -> 112; lanes
   l3feat/l3feat2 2026-11-20 stamped 109 -> 110, and R-47 U2 and U3 landed first at 110 and 111, so lane
   l3land re-pinned it to 112 at the landing, 2026-11-22; `docs/design/span_arms.md` §14.4 L3).**
   A required run may begin inside a positive lookbehind (`(?<=foo)bar` states `foobar` at K -3).

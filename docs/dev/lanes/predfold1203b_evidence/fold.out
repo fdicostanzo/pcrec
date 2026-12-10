@@ -1,0 +1,2 @@
+fold.py: renamed pieces given a history item: 16 (core/patterns/sequence core/labels/rule/one-path core/labels/rule/kinds core/labels/export/flat-read-outside core/labels/export/export-list core/labels/paths/placed-part core/holes/bare-condition/bound-condition core/operators/bindings core/operators/bindings/label-kinds core/operators/bindings/reference core/operators/bindings/reference-call core/operators/bindings/macro-types core/modules/names core/spellings/placeholders parked/ideas/reference-kind parked/ideas/placed-path-name)
+fold.py: done

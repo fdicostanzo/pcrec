@@ -215,7 +215,9 @@ def partition_c(iv, lam, exe=None, ivfile=None):
     """
     import os
     import subprocess
+    import sys
     import tempfile
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
     here = os.path.dirname(os.path.abspath(__file__))
     exe = exe or os.path.join(here, "discover")

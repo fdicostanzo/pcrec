@@ -4,6 +4,7 @@
 # with the same worktree passing once its one blocker is lifted, so a gate
 # that keeps everything (or nothing) cannot pass.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 WT=$here/wtprune
 T=$(mktemp -d "${TMPDIR:-/tmp}/wtprune.test.XXXXXX")
@@ -58,6 +59,33 @@ printf '%s\n' "$out" | grep -q 'locker .*mac-suite.lock' && ok "locker kept for 
 out=$(run --quiet-min 0 fresh);     expect fresh REMOVE "$out"
 kill "$sleeper"; wait "$sleeper" 2>/dev/null; sleeper=
 out=$(run busy);                    expect busy REMOVE "$out"
+# Gate 6, cmdline form (S4381): a process whose cwd is elsewhere but whose argv names a file under the target (a monitor
+# exec'd from a lane's scripts/ copy) keeps the target; paired with the same target passing once the process is gone.
+if [ -r /proc/self/cmdline ]; then
+    mk cmdl; printf 'while :; do sleep 1; done\n' > worktrees/cmdl/loop.sh; git -C worktrees/cmdl add . && git -C worktrees/cmdl commit -qm cmdl; git -C "$R" merge -q --no-edit lane/cmdl; age_all cmdl
+    ( cd "$T" && exec bash "$R/worktrees/cmdl/loop.sh" ) & cmdp=$!
+    sleep 1
+    out=$(run cmdl); expect cmdl KEEP "$out"
+    printf '%s\n' "$out" | grep -q 'cmdl .*command line' && ok "cmdl kept for a cmdline path" || bad "cmdl wrong reason: $(printf '%s\n' "$out" | grep ' cmdl')"
+    kill $cmdp 2>/dev/null; wait $cmdp 2>/dev/null
+    out=$(run cmdl); expect cmdl REMOVE "$out"
+fi
+# Gate 6, open-fd form (S4383): a process whose cwd is elsewhere and whose argv names no absolute path, holding a file under
+# the target open (opened by a RELATIVE path, and again through a SYMLINKED spelling of the repo), keeps it; paired REMOVE after exit.
+if [ -d /proc/self/fd ]; then
+    merged fdh; age_all fdh; mkdir -p "$T/elsewhere"; ln -s "$R" "$T/symrepo"
+    ( cd "$T/elsewhere" && exec 7< ../repo/worktrees/fdh/f_fdh && exec sleep 300 ) & fdp=$!
+    sleep 1
+    out=$(run fdh); expect fdh KEEP "$out"
+    printf '%s\n' "$out" | grep -q 'fdh .*holds .* open' && ok "fdh kept for an open fd" || bad "fdh wrong reason: $(printf '%s\n' "$out" | grep ' fdh')"
+    kill $fdp 2>/dev/null; wait $fdp 2>/dev/null
+    age_all fdh
+    ( cd "$T/elsewhere" && exec 7< "$T/symrepo/worktrees/fdh/f_fdh" && exec sleep 300 ) & fdp=$!
+    sleep 1
+    out=$(run fdh); expect fdh KEEP "$out"
+    kill $fdp 2>/dev/null; wait $fdp 2>/dev/null
+    out=$(run fdh); expect fdh REMOVE "$out"
+fi
 mkdir worktrees/.mac-suite.lock.d && mv worktrees/.mac-suite.lock worktrees/.mac-suite.lock.d/owner && mv worktrees/.mac-suite.lock.d worktrees/.mac-suite.lock
 out=$(run locker);                  expect locker KEEP "$out"     # dir/owner form
 rm -rf worktrees/.mac-suite.lock

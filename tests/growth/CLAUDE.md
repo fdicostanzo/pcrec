@@ -30,7 +30,7 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   `FIXED-RED` (the ratchet) and a summary; `--lib` is library mode; `--list`, `--pairs`, `--selftest` (the crossing-over alert, both ways),
   `--shard K/N [--table T]` (the cloud kind's cells; `--shard-check` is its population check; `--units FILE` records per-cell seconds), `--only FAMILY[,FAMILY]` (an unknown family or an empty selection exits nonzero), `--cells ID[,ID]`, `-j/--jobs N` (default nproc/2: a cell can hold GBs; the pool is ordered, so `-j 1` and `-j N` print identical verdict lines, `-j 1` is the serial control), `--tier default|occasional|all`, `--doubling [--doubling-only SUBSTR]`, `--bounds`, `--no-ladder`, `--verbose`, `--keep`, `--pattern ID`, `--depth-only`; env `GROWTH_CPUS`, `GROWTH_TIER`, `GROWTH_LIB_DRIVER`, `GROWTH_CFLAGS`, `CC`, `LIBPCREC`, `PCREC`, `PCREC_TMPDIR`.
 - `growth_driver.c` — one `pcrec_compile` on a painted, guarded thread under an
-  optional RLIMIT_DATA cap (`one` mode), or a whole series in ONE process
+  optional RLIMIT_DATA cap (`one` mode; the cap is `tests/lib/heapcap.h`, shared with tests/core/product_check.c), or a whole series in ONE process
   (`lib` mode, plus a control compiled before and after).
 - `depth_families.tsv` — THE depth table (absorbed from tests/thread's
   DEPTH_FAMILIES; each row = a `limit` cell at depth 250 and its `stability`
@@ -97,6 +97,12 @@ the exit, not the answer. Opt-in: `make test-growth` (long, NOT in
   ratio to the half-size neighbour per doubling (the depth 128 -> 250 step is normalised), `REPORT:` lines (ratio > x3.0 at
   >= 0.25 s) that are never a red; a crashed/timed-out/refused point IS a FAIL. Runs serial by default (pool contention inflates
   CPU): REPORT lines are the one output that is not `-j`-identical. The nested-`+` axes double the pattern per level.
+- `VLB2_FAMILIES` (run_growth.py): [VLOOKBEHIND] stage 2's gate 10 (b) axes (vlookbehind.md §6.2.6), report-only, 500 to 4000,
+  raise 1: the doubling, single-reference and forward reference chains, `manylbrev` (L and G halves) and the mid-base
+  bidirectional chain (the one nontrivial component). `VLB2_REFUSING` names the three refused at every size (libpcre2 too): their
+  refusal is the measured outcome, not a FAIL. Measured 2026-12-01: every step x1.4-x2.0 except `manylbrev.G` x2.91/x3.50 at
+  0.06/0.22 s (under the 0.25 s floor; the call graph's eligibility term, K164). Since review r146 COMPLEXITY-2 `VLB2_TOPS`
+  runs the G half on to 16000 (0.73 / 2.93 s, 337 MB / 1.3 GB at 8000 / 16000), so that term reaches the report.
 - OCCASIONAL tier = `Cell.occasional` = the ids in `OCCASIONAL_COSTLY` (cells MEASURED costly by nature; EMPTY today). The 107
   compile-only cells (cells.tsv 15 + the 92 matrix `+` edges) measured <= 25 s CPU after K159, so they are in the default tier and
   the shard table (r89 R89-11). An occasional cell is excluded from the default tier, `--list`, the shard table and the cloud;

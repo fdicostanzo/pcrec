@@ -1,0 +1,17 @@
+u_n_e_xyz	(?<!é)XYZ(?:éXYZ)*d	XYZ,éXYZ,é,b,d,?,€,X
+u_n2_e_xyz	(?<!bé)XYZ(?:béXYZ)*d	XYZ,béXYZ,bé,é,b,d,?,€
+u_n_eu_xy	(?<!€)XY(?:€XY)*[^b]	XY,€XY,€,b,d,?,é
+u_n_eu_x	(?<!€b)X(?:€bX)*d	X,€bX,€b,€,b,d,?
+u_p_e_lp	(?<=é)(?<!bé)(?:bé)*[^b]	é,bé,b,x,?,€,d
+u_p_eu_lp	(?<=€)(?<!b€)(?:b€)*[^b]	€,b€,b,x,?,é,d
+u_p_eu_y	(?<=a€)(?<!xa€)y*	a€,xa€,y,a,€,x,?
+u_p_e_wb	(?<=ab)(?<!éab)\b	ab,éab,é,b,a,x,?
+u_p_e_y	(?<=éé)(?<!béé)y*	éé,béé,é,b,y,?,€
+u_p_x_lp	(?<=\x{100})(?:b\x{100})*[^b]	Ā,bĀ,b,x,?,é
+u_wb_e	\b(?<!é)XYZ(?:éXYZ)*d	XYZ,éXYZ,é,b,d,?,€,X
+u_B_e	\B(?<!é)XYZ(?:éXYZ)*\b	XYZ,éXYZ,é,b,d,?,€,X,a
+u_lb_any	(?<=é.)XY(?:bXY)*[^b]	é,XY,bXY,b,x,?,€,a
+u_neg_any	(?<!é.)XY(?:é.XY)*d	é,XY,éaXY,é€XY,b,a,€,d,?
+u_y_eu	(?<=€€)y*	€€,€,y,a,?
+u_y_eu2	(?<=€€)(?<!a€€)y*	€€,a€€,€,y,a,?
+u_y_mix	(?<=aé)(?<!éaé)(?:baé)?	aé,éaé,baé,b,a,é,?

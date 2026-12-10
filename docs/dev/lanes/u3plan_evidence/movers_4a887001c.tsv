@@ -1,0 +1,523 @@
+idx	src	name	enc	flags	D_RX_ENGINE	D_RX_ENGINE_SEL	D_RX_ENGINE_WHY	D_RX_DFA_START	D_RX_DFA_SCAN	D_RX_DFA_STATES	D_RX_VM_PREFILTER_LANG	D_CELLS	D_bytes	L_RX_ENGINE	L_RX_ENGINE_SEL	L_RX_ENGINE_WHY	L_RX_DFA_START	L_RX_DFA_SCAN	L_RX_DFA_STATES	L_RX_VM_PREFILTER_LANG	L_CELLS	L_bytes	textscan	pattern_esc
+3	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29071	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	21028	look	(?<=[a\\x{3b1}])x
+245	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29268	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	21025	look	(?<![a\\x{3b1}])x
+247	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29054	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23244	look	(?<=.)x
+248	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29249	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23159	look	(?<!.)x
+250	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29062	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23251	look	(?<=[^a])x
+251	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29257	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23166	look	(?<![^a])x
+256	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	39754	dfa	selected		end-minus-width	unanchored			anchored=192,forward=28800	692335	look	(?<=\\p{L})x
+257	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	39949	dfa	selected		end-minus-width	unanchored			anchored=192,forward=28800	664713	look	(?<!\\p{L})x
+259	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29019	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23281	look	(?<=[\\x{0}-\\x{10FFFF}])x
+260	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29214	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23196	look	(?<![\\x{0}-\\x{10FFFF}])x
+262	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29098	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	21020	look	(?<=(?i)s)x
+263	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29293	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	21015	look	(?<!(?i)s)x
+265	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29213	dfa	selected		end-minus-width	unanchored			anchored=16,forward=48	21556	look	(?<=(?i)[a-z])x
+266	corpus		utf8		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29408	dfa	selected		end-minus-width	unanchored			anchored=16,forward=48	21534	look	(?<!(?i)[a-z])x
+272	corpus		utf8		vm	declined-nullable-default	(\?<!...) at pattern offset 0						28380	dfa	selected		end-minus-width	unanchored			forward=120,retry=0	26112	look	(?<!.)
+305	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	29059	dfa	selected		end-minus-width	unanchored			anchored=26,forward=130	23241	look	(?<=[^a])a
+306	corpus		utf8		vm	declined-nullable-default	(\?!...) at pattern offset 0						25661	dfa	selected		end-minus-width	unanchored			anchored=192,forward=204,retry=0	25965	look	(?![^a])
+363	corpus		utf8		vm	declined-nullable-default	(\?=...) at pattern offset 0						23626	dfa	selected		pinned	unanchored			retry=0	21012	look	(?=)
+943	corpus				vm	selected	(\?<=...) at pattern offset 8	end-minus-width	unanchored		exact	forward=12	24383	dfa	selected		end-minus-width	unanchored			anchored=20,forward=35	16833	look	(?<=a)b|(?<=bc)d
+949	corpus				vm	selected	(\?<=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=12	24982	dfa	selected		end-minus-width	unanchored			anchored=24,forward=24	19117	look	\\b(?:(?<=bc)d|w)
+950	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=12	24973	dfa	selected		end-minus-width	unanchored			anchored=30,forward=42	17101	look	(?<=ab)z|\\bw
+951	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=9	23191	dfa	selected		attempt-start	empty				7209	look	\\b(?<=bc)d
+952	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=12	24981	dfa	selected		end-minus-width	unanchored			anchored=35,forward=63	17412	look	(?<=abc)d|\\bx
+970	corpus		utf8		vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=12	30884	dfa	selected		end-minus-width	unanchored			anchored=30,forward=42	20866	look	(?:(?<=\xc3\xa9)a|\\bw)
+979	corpus			u	vm	selected	(\?<!...) at pattern offset 9	reverse-pass	unanchored		exact	forward=16,reverse=8	39734	dfa	selected		reverse-pass	unanchored			anchored=45,forward=270,reverse=330	36410	look	(?<![a-])(?<!\\W)[ab]*?(?:ab|b)+
+1000	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=9	23192	dfa	selected		end-minus-width	unanchored			anchored=15,forward=20	15391	look	\\B(?<=bc)d
+1049	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 10						21306	dfa	selected		pinned	unanchored			retry=4	16976	look	[a-c]*?(?:(?=)|)
+1068	corpus				vm	selected	(\?=...) at pattern offset 12	reverse-pass	unanchored		exact	forward=9,reverse=12	26673	dfa	selected		reverse-pass	unanchored			anchored=12,forward=9,reverse=12	16822	look	[ab]{1,2}(?:(?=)|)A
+1084	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 5						22256	dfa	selected		reverse-pass	rev-end			anchored=8,retry=6,reverse=6	18335	look	-?(?:(?=)|)$
+1089	corpus				vm	selected	(\?=...) at pattern offset 13	reverse-pass	unanchored		exact	forward=9,reverse=12	27776	dfa	selected		reverse-pass	unanchored			anchored=9,forward=9,reverse=12	18196	look	[a-c]{1,2}(?:(?=)|)\\B
+1097	corpus				vm	selected	(\?=...) at pattern offset 10	reverse-pass	rev-end		exact	reverse=8	23000	dfa	selected		reverse-pass	rev-end			anchored=10,reverse=8	13928	look	\\w{1,2}(?:(?=)|)$
+1105	corpus				vm	selected	(\?=...) at pattern offset 6	reverse-pass	unanchored		exact	forward=6,reverse=9	30080	dfa	selected		reverse-pass	unanchored			anchored=6,forward=6,reverse=9	20246	look	\\s+(?:(?=)|)\\b
+1121	corpus				vm	selected	(\?=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=6,reverse=6	28150	dfa	selected		reverse-pass	unanchored			anchored=6,forward=6,reverse=6	17989	look	[a-c]*(?:(?=)|)\\W
+1122	corpus				vm	selected	(\?=...) at pattern offset 11	reverse-pass	unanchored		exact	forward=24,reverse=16	30254	dfa	selected		reverse-pass	unanchored			anchored=20,forward=24,reverse=16	19969	look	[a-]{2,}(?:(?=)|)\\w
+1130	corpus				vm	selected	(\?!...) at pattern offset 10	reverse-pass	unanchored		exact	forward=9,reverse=12	27585	dfa	selected		attempt-start	empty				7219	look	[ab]{1,3}?(?!)-
+1136	corpus				vm	declined-nullable-default	(\?<!...) at pattern offset 7						24672	dfa	selected		reverse-pass	unanchored			anchored=20,forward=20,retry=20,reverse=55	29025	look	\\w{0,}?(?<!a|bc)\\b
+1145	corpus				vm	selected	(\?<=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=44,reverse=20	30470	dfa	selected		reverse-pass	unanchored			anchored=36,forward=36,reverse=30	20490	look	[a-]{1,3}(?<=a|bc)\\b
+1147	corpus				vm	declined-nullable-default	(\?!...) at pattern offset 9						21715	dfa	selected		attempt-start	empty			retry=3	10516	look	[ab]{0,}?(?!)a*
+1151	corpus				vm	selected	(\?=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=4	27074	dfa	selected		attempt-start	cover				14533	look	\\W{2}(?=a|)\\W
+1153	corpus				vm	selected	(\?<!...) at pattern offset 7	reverse-pass	unanchored		exact	forward=15,reverse=12	30053	dfa	selected		reverse-pass	unanchored			anchored=30,forward=30,reverse=24	19567	look	\\d{1,3}(?<!a|bc)\\w
+1170	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 5						22653	dfa	selected		pinned	unanchored			anchored=3,forward=3,retry=6	23521	look	[^a]*(?=)b?
+1173	corpus				vm	selected	(\?=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=6,reverse=9	26658	dfa	selected		reverse-pass	unanchored			anchored=16,forward=8,reverse=12	17032	look	-{0,2}?(?=a|)b
+1180	corpus				vm	selected	(\?=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=9,reverse=9	28771	dfa	selected		reverse-pass	unanchored			anchored=9,forward=9,reverse=9	19645	look	[a-c]{2,}(?=a|)a*
+1182	corpus				vm	selected	(\?!...) at pattern offset 3	landing	unanchored		exact	forward=9	25043	dfa	selected		attempt-start	empty				7203	look	\\s+(?!)a*
+1184	corpus				vm	selected	(\?=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=20,reverse=16	27795	dfa	selected		reverse-pass	unanchored			anchored=20,forward=20,reverse=16	17633	look	[a-]{1,2}(?=)\\W
+1187	corpus				vm	selected	(\?!...) at pattern offset 5	reverse-pass	unanchored		exact	forward=6,reverse=9	25767	dfa	selected		attempt-start	empty				7209	look	[a-]?(?!)b
+1192	corpus				vm	selected	(\?<=...) at pattern offset 2	reverse-pass	unanchored		exact	forward=12,reverse=9	31564	dfa	selected		reverse-pass	unanchored			anchored=18,forward=36,reverse=36	27630	look	.+(?<=a|bc)\\b
+1193	corpus				vm	selected	(\?<=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=9,reverse=12	32465	dfa	selected		attempt-start	empty				7223	look	\\W{1,3}(?<=a|bc)b
+1208	corpus				vm	declined-nullable-default	(\?!...) at pattern offset 2						22544	dfa	selected		attempt-start	empty				10605	look	.?(?!)\\b
+1210	corpus				vm	selected	(\?!...) at pattern offset 9	landing	unanchored		exact	forward=6	26421	dfa	selected		attempt-start	empty				7211	look	[a-]{1,3}(?!)
+1231	corpus				vm	selected	(\?=...) at pattern offset 7	end-minus-width	unanchored		exact	forward=4	26585	dfa	selected		attempt-start	cover				14054	look	[^a]{2}(?=a|)
+1233	corpus				vm	selected	(\?!...) at pattern offset 8	landing	unanchored		exact	forward=6	24199	dfa	selected		attempt-start	empty				7216	look	\\d{0,2}?(?!)\\w
+1675	corpus				vm	selected	(\?<=...) at pattern offset 2	reverse-pass	unanchored		exact	forward=6,reverse=6	27101	dfa	selected		reverse-pass	unanchored			anchored=12,forward=12,reverse=27	19906	look	a*(?<=aa)b
+1676	corpus				vm	selected	(\?<!...) at pattern offset 2	reverse-pass	unanchored		exact	forward=6,reverse=6	27138	dfa	selected		reverse-pass	unanchored			anchored=12,forward=12,reverse=27	22353	look	a*(?<!aa)b
+1677	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 3						22416	dfa	selected		reverse-pass	unanchored			anchored=6,forward=6,retry=6,reverse=16	23080	look	a*?(?<=aa)
+1678	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 3						24059	dfa	selected		reverse-pass	unanchored			anchored=8,forward=8,retry=6,reverse=20	26189	look	\\w*(?<=\\w\\w)\\b
+1681	corpus			i	vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	27742	dfa	selected		reverse-pass	unanchored			anchored=4,forward=6,reverse=10	28645	look	(?<=\\w\\W|\\W)\\w+
+1899	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27663	dfa	selected		attempt-start	cover			anchored=4	10640	look	(?=(?m))+a
+2002	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 0						20617	dfa	selected		reverse-pass	unanchored			anchored=15,forward=15,retry=6,reverse=9	23766	look	(?=ab)|a
+2032	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26454	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	15681	look	(?<=(?:ab|ac|a{1,2}))x
+2033	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27049	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	15672	look	(?<=ab|ac|a{1,2})x
+2034	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27639	dfa	selected		end-minus-width	unanchored			anchored=12,forward=42	16099	look	(?<=foo|fob|fo{2,3}x)y
+2035	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27364	dfa	selected		end-minus-width	unanchored			anchored=18,forward=63	17915	look	(?<=x(?:abc|abd|aed)|y{1,2})z
+2036	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24058	dfa	selected		end-minus-width	unanchored			anchored=14,forward=42	16095	look	(?<=(?:abc|abde|ab))z
+2037	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25969	dfa	selected		end-minus-width	unanchored			anchored=12,forward=24	15772	look	(?<=(?:cat|bat|at){1,2})s
+2040	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26266	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	17166	look	(?<!(?:ab|ac)c?)x
+2042	corpus		utf8		vm	selected	(\?<=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=4	34610	dfa	selected		end-minus-width	unanchored			anchored=14,forward=35	20768	look	(?i)(?<=\xce\xb2|b{1,2})x
+2043	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	33006	dfa	selected		end-minus-width	unanchored			anchored=14,forward=35	19966	look	(?<=\xc3\xa9a|\xc3\xa9b|\xc3\xa7{1,2})x
+2044	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	27685	dfa	selected		end-minus-width	unanchored			anchored=20,forward=25	16317	look	(?<=a{1,2})(?:foo|fob|fox)
+2045	corpus				vm	selected	(\?<=...) at pattern offset 11	end-minus-width	unanchored		exact	forward=25	30523	dfa	selected		attempt-start	cover			anchored=25	12078	look	(?:cat|bat)(?<=[cb]at|a{1,3}t)s
+2046	corpus				vm	selected	(\?<=...) at pattern offset 9	end-minus-width	unanchored		exact	forward=16	28065	dfa	selected		attempt-start	cover			anchored=20	11092	look	(?:ab|ac)(?<=b|c{1,2})d
+2048	corpus				vm	selected	(\?<=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=20	29446	dfa	selected		attempt-start	cover			anchored=20	10976	look	(?:ab(?<=b{1,2})c|ab(?<=ab|a)d)
+2049	corpus		utf8		vm	selected	(\?<=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=30	35894	dfa	selected		end-minus-width	unanchored			anchored=40,forward=56	21629	look	(?i)(?<=\xc3\xa9{1,2})(?:\xce\xb2a|\xce\xb2b)
+2059	corpus				vm	selected	(\?=...) at pattern offset 6	landing	unanchored		exact	forward=12	22697	dfa	selected		reverse-pass	unanchored			anchored=24,forward=28,reverse=16	20608	look	(?:ab|(?=ad)a|ad)
+2135	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22164	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15565	look	(?<=ab)x
+2136	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23730	dfa	selected		end-minus-width	unanchored			anchored=25,forward=25	16738	look	(?=a|bc)\\w
+2137	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22401	dfa	selected		attempt-start	cover			anchored=6	10653	look	(?=a?)b
+2644	corpus		byte		vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23969	dfa	selected		end-minus-width	unanchored			anchored=20,forward=35	18688	look	(?<![a-z]{2})cat
+2671	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23225	dfa	selected		end-minus-width	unanchored			anchored=15,forward=35	16358	look	(?<=q.)ab
+2681	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=25,reverse=25	28079	dfa	selected		reverse-pass	unanchored			anchored=25,forward=40,reverse=60	20889	look	(?<=xyz)a+xyz
+2704	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	23217	dfa	selected		end-minus-width	unanchored			anchored=56,forward=49	17651	look	abc(?=def)
+2745	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=12,reverse=16	27242	dfa	selected		reverse-pass	unanchored			anchored=24,forward=36,reverse=54	20586	look	(?<=qz)x?a:
+2753	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25702	dfa	selected		end-minus-width	unanchored			forward=123	18687	look	(?<=a{20})b{20}
+2754	corpus		byte		vm	selected	(\?=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=4	24358	dfa	selected		end-minus-width	unanchored			forward=123	19136	look	a{20}(?=bbbbbbbbbbbbbbbbbbbb)
+2769	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=25	24684	dfa	selected		end-minus-width	unanchored			anchored=35,forward=49	17446	look	(?<=ab)(?i:cdef)
+2791	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=49	24020	dfa	selected		attempt-start	cover			anchored=49	11346	look	xyz(?<=yz)abc
+2792	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	22969	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	16602	look	(?<=foo)bar
+2793	corpus				vm	selected	(\?<!...) at pattern offset 2	end-minus-width	unanchored		exact	forward=25	23639	dfa	selected		attempt-start	cover			anchored=35	11033	look	xy(?<!ab)cd
+2803	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=16	22801	dfa	selected		attempt-start	cover			anchored=20	10996	look	x(?!ab)ac
+2808	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=49	23347	dfa	selected		attempt-start	cover			anchored=56	12192	look	xy(?=ab)abzw
+2809	corpus				vm	selected	(\?!...) at pattern offset 2	end-minus-width	unanchored		exact	forward=25	24350	dfa	selected		attempt-start	cover			anchored=40	11112	look	ab(?!cd)(?<!xy)ce
+2814	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=25	23499	dfa	selected		attempt-start	cover			anchored=30	11735	look	xy(?=bc)[bc]c
+2817	corpus				vm	selected	(\?<=...) at pattern offset 10	end-minus-width	unanchored		exact	forward=24	28008	dfa	selected		attempt-start	cover			anchored=28	11998	look	[ac][ac]cc(?<=acc)(?<=cc)d
+2818	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=16	23067	dfa	selected		attempt-start	cover			anchored=25	11827	look	x(?=qr)[pq]r
+2819	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=42	22910	dfa	selected		attempt-start	empty				7223	look	foo(?=bar)baz
+2820	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23306	dfa	selected		attempt-start	empty				7219	look	(?<=ab)(?<=cb)c
+2822	corpus				vm	selected	(\?=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=36	23050	dfa	selected		attempt-start	cover			anchored=42	12014	look	x(?:(?=abcd)ab)cd
+2823	corpus				vm	selected	(\?=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=91,reverse=56	33047	dfa	selected		reverse-pass	unanchored			anchored=70,forward=70,reverse=77	25521	look	[xy](?:(?=apq)a.?)[pq][qz]zz
+2825	corpus				vm	selected	(\?=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=72,reverse=64	27691	dfa	selected		attempt-start	cover			anchored=63	12830	look	x(?:foo(?=bar)baz)?y
+2826	corpus				vm	selected	(\?=...) at pattern offset 6	reverse-pass	unanchored		exact	forward=49,reverse=42	28101	dfa	selected		attempt-start	cover			anchored=48	12606	look	(?:foo(?=bar)baz|q)
+2828	corpus				vm	selected	(\?=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=4	19783	dfa	selected		attempt-start	cover			anchored=4	10664	look	(?:foo(?=bar)baz){0}x
+2829	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=16	23166	dfa	selected		attempt-start	cover			anchored=30	11876	look	x(?=ab|ac)a.
+2830	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=25	22218	dfa	selected		attempt-start	cover			anchored=30	11749	look	(?:(?=abcd)ab)cd
+2831	corpus				vm	selected	(\?<=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=16	26345	dfa	selected		attempt-start	cover			anchored=16	10993	look	[ac]b(?<=ab|b)c
+2832	corpus				vm	selected	(\?=...) at pattern offset 3	reverse-pass	unanchored		exact	forward=45,reverse=30	27855	dfa	selected		reverse-pass	unanchored			anchored=30,forward=30,reverse=35	19709	look	(?:(?=abc)a.?)[bc]c
+2833	corpus				vm	selected	(\?<=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=16	24007	dfa	selected		attempt-start	cover			anchored=16	10969	look	y(?:x(?<=yx))z
+2834	corpus				vm	selected	(\?<=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=20,reverse=20	27987	dfa	selected		reverse-pass	unanchored			anchored=36,forward=30,reverse=42	20575	look	y*(?:ab(?<=xab)c)
+2835	corpus				vm	selected	(\?<=...) at pattern offset 10	end-minus-width	unanchored		exact	forward=36	25362	dfa	selected		end-minus-width	unanchored			anchored=48,forward=48	15356	look	xy[ac]b(?:(?<=ab)b|c)
+2837	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=16	24084	dfa	selected		attempt-start	cover			anchored=20	11032	look	x(?=ab)?a[bc]
+2838	corpus				vm	selected	(\?=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=28	24669	dfa	selected		end-minus-width	unanchored			anchored=40,forward=36	17122	look	(?:abc(?=ab)){2}
+2840	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=16	23554	dfa	selected		attempt-start	cover			anchored=30	11863	look	x(?!ab)a[bc]
+2841	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22932	dfa	selected		end-minus-width	unanchored			anchored=8,forward=12	15158	look	(?<=ab|b)c
+2842	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=25,reverse=20	27515	dfa	selected		reverse-pass	unanchored			anchored=20,forward=35,reverse=45	20303	look	(?<=ab)ab[a-z]*q
+2846	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23495	dfa	selected		end-minus-width	unanchored			anchored=26,forward=234	19582	look	(?<=Content-Length: )\\d
+2847	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=6,reverse=6	26643	dfa	selected		reverse-pass	unanchored			anchored=16,forward=64,reverse=120	21441	look	(?<=foobar)\\d*x
+2848	corpus		byte		vm	declined-nullable-default	(\?<=...) at pattern offset 0						21867	dfa	selected		end-minus-width	unanchored			forward=12,retry=0	19369	look	(?<=foo)
+2849	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23031	dfa	selected		end-minus-width	unanchored			anchored=6,forward=102	17212	look	(?<=a{32})b
+2850	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=21	24415	dfa	selected		end-minus-width	unanchored			anchored=16,forward=164	19674	look	(?<=aaaaaaaaaaaaaaaaaaaa)bbbbbbbbzbbbbbbbbbbb
+2851	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	28892	dfa	selected		end-minus-width	unanchored			anchored=18,forward=36	20402	look	(?<=\xc3\xa9a)bc
+2852	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22181	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15234	look	(?<=\\xc3\\xa9)x
+2853	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=25	23658	dfa	selected		end-minus-width	unanchored			anchored=45,forward=90	17272	look	(?<=item )done
+2856	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	24504	dfa	selected		end-minus-width	unanchored			anchored=56,forward=70	19042	look	(?<=foo)bar(?=baz)
+2857	corpus		byte		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=45	24687	dfa	selected		end-minus-width	unanchored			anchored=25,forward=95	18239	look	(?<=e{10})eeeeeqzx
+2858	corpus		byte		vm	selected	(\?=...) at pattern offset 12	reverse-pass	unanchored		exact	forward=15,reverse=12	27390	dfa	selected		reverse-pass	unanchored			anchored=40,forward=25,reverse=20	21921	look	[a-z]?[a-z]a(?=bc)
+2859	corpus		byte		vm	selected	(\?=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=20,reverse=25	26896	dfa	selected		reverse-pass	unanchored			anchored=72,forward=56,reverse=40	22667	look	[0-9]?xyz(?=abc)
+2860	corpus		byte		vm	selected	(\?=...) at pattern offset 20	end-minus-width	unanchored		exact	forward=4	23898	dfa	selected		end-minus-width	unanchored			anchored=24,forward=164	20070	look	aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb)
+2861	corpus		byte		vm	declined-nullable-default	(\?=...) at pattern offset 0						20451	dfa	selected		end-minus-width	unanchored			anchored=20,forward=20,retry=0	19702	look	(?=abc)
+2862	corpus		byte		vm	declined-nullable-default	(\?=...) at pattern offset 6						23242	dfa	selected		reverse-pass	unanchored			anchored=24,forward=16,retry=20,reverse=8	25671	look	[a-c]?(?=qz)
+2863	corpus		byte		vm	selected	(\?=...) at pattern offset 6	reverse-pass	unanchored		exact	forward=25,reverse=20	27543	dfa	selected		reverse-pass	unanchored			anchored=36,forward=54,reverse=24	21783	look	qz\\w*x(?=yz)
+2864	corpus		byte		vm	selected	(*pla:a) at pattern offset 4	end-minus-width	unanchored		exact	forward=25	23090	dfa	selected		end-minus-width	unanchored			anchored=99,forward=90	18198	look	item(*pla: done)
+2865	corpus		byte		vm	selected	(\?=...) at pattern offset 6	reverse-pass	unanchored		exact	forward=25,reverse=25	27599	dfa	selected		reverse-pass	unanchored			anchored=56,forward=49,reverse=35	22938	look	ab\\d?c(?=de)
+2866	corpus		byte		vm	declined-nullable-default	(\?<=...) at pattern offset 0						25963	dfa	selected		reverse-pass	unanchored			anchored=42,forward=91,retry=42,reverse=77	30359	look	(?<=foo)\\w*(?=bar)
+2867	corpus		byte		vm	selected	(\?=...) at pattern offset 6	reverse-pass	unanchored		exact	forward=20,reverse=20	27232	dfa	selected		reverse-pass	landmark-walk			anchored=81,forward=72,landmark=20,lmverify=81,reverse=36	32038	look	\\d*xyz(?=abcd)
+4985	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	22442	dfa	selected		attempt-start	cover			anchored=20	11767	look	(?=ab)abc
+4998	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22046	dfa	selected		attempt-start	cover			anchored=9	10743	look	a(?=)b
+4999	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22176	dfa	selected		attempt-start	empty				7199	look	a(?!)b
+5000	corpus				vm	declined-nullable-default	(\?!...) at pattern offset 3						19993	dfa	selected		attempt-start	cover			anchored=4,retry=4	14092	look	(?:(?!))|a
+5004	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23084	dfa	selected		end-minus-width	unanchored			anchored=20,forward=20	16844	look	(?=abc)ab
+5005	corpus				vm	selected	(\?=...) at pattern offset 5	end-minus-width	unanchored		exact	forward=16	22730	dfa	selected		attempt-start	cover			anchored=20	11779	look	(?=a)(?=ab)abc
+5008	corpus				vm	selected	(\?=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=9,reverse=9	27430	dfa	selected		reverse-pass	unanchored			anchored=15,forward=12,reverse=12	20334	look	(?=(?:aa|a)b)a+b
+5009	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22174	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	15755	look	(?<=abc)x
+5010	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22211	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	16974	look	(?<=[ab][cd])x
+5011	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23025	dfa	selected		end-minus-width	unanchored			anchored=6,forward=15	15550	look	(?<=a{3})x
+5012	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23075	dfa	selected		end-minus-width	unanchored			anchored=8,forward=24	15747	look	(?<=(?:ab){2})x
+5013	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23097	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17247	look	(?<=ab|cd)x
+5014	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23837	dfa	selected		end-minus-width	unanchored			anchored=16,forward=48	17595	look	(?<=ab|cd|ef)x
+5015	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23142	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17236	look	(?<!ab|cd)x
+5016	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21853	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?<=)x
+5017	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22086	dfa	selected		attempt-start	empty				7200	look	(?<!)x
+5028	corpus				vm	selected	(\?<=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=9	23285	dfa	selected		attempt-start	empty				7217	look	(?<=a)(?<=ab)c
+5029	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22574	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15646	look	(?<=ab)(?<=b)c
+5031	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23022	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	15500	look	(?<=a{2})b
+5032	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23057	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	17691	look	(?<!a{2})b
+5033	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22677	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17256	look	(?<=(?:ab|cd))x
+5034	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23024	dfa	selected		end-minus-width	unanchored			anchored=16,forward=48	17604	look	(?<=(?:ab|cd|ef))x
+5035	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23452	dfa	selected		end-minus-width	unanchored			anchored=14,forward=35	17363	look	(?<=(?:ab|cd)|e)x
+5036	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23452	dfa	selected		end-minus-width	unanchored			anchored=14,forward=35	17363	look	(?<=e|(?:ab|cd))x
+5038	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22868	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17258	look	(?<=(?i:ab|cd))x
+5039	corpus				vm	selected	(*plb:a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22678	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17259	look	(*plb:(?:ab|cd))x
+5040	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22912	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17245	look	(?<!(?:ab|cd))x
+5041	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23494	dfa	selected		end-minus-width	unanchored			anchored=10,forward=30	17257	look	(?<=(?:a{2}|bc))x
+5042	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23091	dfa	selected		end-minus-width	unanchored			anchored=16,forward=40	17466	look	(?<=(?:a(?:b|c)|d(?:e|f)))x
+5043	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23605	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17066	look	(?<=(?:a|bc))x
+5044	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23634	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17068	look	(?<=(?i:a|bc))x
+5045	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24253	dfa	selected		end-minus-width	unanchored			anchored=12,forward=24	17152	look	(?<=(?:a|bc)|d)x
+5046	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23634	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17061	look	(?<!(?:a|bc))x
+5049	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25573	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	15506	look	(?<=a{2,3})x
+5050	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25501	dfa	selected		attempt-start	cover			anchored=6	10657	look	(?<=a?)x
+5051	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25509	dfa	selected		attempt-start	cover			anchored=6	10665	look	(?<=a{0,3})x
+5052	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23768	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17255	look	(?<=(?:a|bc)d)x
+5057	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25800	dfa	selected		attempt-start	cover			anchored=6	10660	look	(?<=\\w?)x
+5059	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25573	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15459	look	(?<=a{1,2})x
+5061	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25570	dfa	selected		end-minus-width	unanchored			anchored=4,forward=6	15068	look	(?<=a{1,2})a
+5062	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25755	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	16963	look	(?<!ab?)x
+5066	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25570	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15457	look	(?<=a{1,2})b
+5068	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25585	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15473	look	(?<=a{1,255})x
+5070	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23061	vm	overflowed-dfa	dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0						20609	look	(?<=a{65535})x
+5072	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	33643	vm	overflowed-dfa	dfa overflowed: subset construction exceeds 30000000 elements (N1 auto budget) at pattern offset 0						31344	look	(?<=(?:a{1000}){65})x
+5075	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26220	dfa	selected		end-minus-width	unanchored			anchored=8,forward=12	16910	look	(?<=a{1,2}|b)x
+5076	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26381	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17067	look	(?<=a{1,2}|bc)x
+5077	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26220	dfa	selected		end-minus-width	unanchored			anchored=8,forward=20	17055	look	(?<=a{2,3}|b)x
+5078	corpus		utf8		vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	32383	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	19568	look	(?<=\xc3\xa9{2,3}|\xc3\xa9)x
+5079	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25573	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15459	look	(?<=a{1,9})x
+5080	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27658	dfa	selected		end-minus-width	unanchored			anchored=8,forward=12	16920	look	(?<=a{1,2}|b{1,2})x
+5082	corpus		utf8		vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=9	32230	dfa	selected		attempt-start	cover			anchored=12	14554	look	\xc3\xa9(?<=a{0,1})
+5089	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22936	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17058	look	(?<=bc|d)x
+5090	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22981	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17053	look	(?<!bc|d)x
+5092	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22935	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17057	look	(?<=a|bc)x
+5093	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23681	dfa	selected		end-minus-width	unanchored			anchored=16,forward=48	17593	look	(?<=a|bc|def)x
+5094	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22980	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17052	look	(?<!a|bc)x
+5098	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22944	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17247	look	(?<=x|abc)y
+5099	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22935	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17058	look	(?<=ab|c)x
+5100	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28301	dfa	selected		attempt-start	cover			anchored=10	10705	look	(?<=a|bc)*x
+5101	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23714	dfa	selected		attempt-start	cover			anchored=15	10819	look	a(?<=a|xbc)b
+5102	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22623	dfa	selected		attempt-start	cover			anchored=6	10656	look	(?<=|a)x
+5103	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22621	dfa	selected		attempt-start	cover			anchored=6	10656	look	(?<=a|)x
+5104	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22666	dfa	selected		attempt-start	empty				7204	look	(?<!a|)x
+5113	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	22256	dfa	selected		attempt-start	cover			anchored=20	11767	look	(?*ab)abc
+5118	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21975	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15563	look	(?<*ab)c
+5119	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22749	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17057	look	(?<*a|bc)x
+5132	corpus				vm	selected	(\?<!...) at pattern offset 0	landing	unanchored		exact	forward=4	23592	dfa	selected		reverse-pass	unanchored			anchored=8,forward=16,reverse=40	23017	look	(?<!ab)c+
+5133	corpus				vm	declined-nullable-default	(\?<!...) at pattern offset 0						22732	dfa	selected		reverse-pass	rev-end			anchored=8,retry=12,reverse=40	23450	look	(?<!b\\n)c*$
+5134	corpus				vm	selected	(\?<!...) at pattern offset 0	reverse-pass	unanchored		exact	forward=18,reverse=9	29022	dfa	selected		reverse-pass	unanchored			anchored=20,forward=40,reverse=55	24836	look	(?<!ab)c+\\d{4}
+5135	corpus				vm	declined-nullable-default	(\?<!...) at pattern offset 0						22582	dfa	selected		reverse-pass	rev-end			anchored=8,retry=12,reverse=40	23096	look	(?<!ab)c*\\z
+5136	corpus				vm	selected	(\?<!...) at pattern offset 0	reverse-pass	unanchored		exact	forward=6,reverse=4	33009	dfa	selected		reverse-pass	unanchored			anchored=9,forward=9,reverse=15	27580	look	(?<![a-z]{2})\\b\\w+
+5137	corpus				vm	selected	(\?<!...) at pattern offset 0	reverse-pass	unanchored		exact	forward=6,reverse=4	30910	dfa	selected		reverse-pass	unanchored			anchored=9,forward=12,reverse=30	26163	look	(?<![a-z]{2})\\B\\w+
+5138	corpus				vm	selected	(\?<=...) at pattern offset 5	reverse-pass	rev-end		exact	reverse=6	24026	dfa	selected		reverse-pass	rev-end			anchored=12,reverse=18	17179	look	[ab]+(?<=ab)$
+5139	corpus				vm	selected	(\?<!...) at pattern offset 5	reverse-pass	rev-end		exact	reverse=6	24060	dfa	selected		reverse-pass	rev-end			anchored=18,reverse=21	17705	look	[ab]+(?<!ab)$
+5140	corpus				vm	selected	(\?<!...) at pattern offset 0	landing	unanchored		exact	forward=4	24036	dfa	selected		reverse-pass	unanchored			anchored=4,forward=8,reverse=10	22843	look	(?<![\\s\\S]{2})c+
+5141	corpus				vm	selected	(\?<!...) at pattern offset 0	landing	unanchored		exact	forward=4	24075	dfa	selected		reverse-pass	unanchored			anchored=6,forward=906,reverse=3606	124939	look	(?<!x{300})c+
+5142	corpus				vm	selected	(\?<=...) at pattern offset 7	reverse-pass	rev-end		exact	reverse=12	23575	dfa	selected		reverse-pass	rev-end			anchored=25,reverse=40	16642	look	c$|\\Z\\w(?<=\\nb)$
+5143	corpus				vm	selected	(\?<=...) at pattern offset 7	reverse-pass	unanchored		exact	forward=12,reverse=9	30530	dfa	selected		reverse-pass	unanchored			anchored=40,forward=50,reverse=50	25137	look	c|\\z\\w+(?<=[^a]b)
+5144	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22774	dfa	selected		attempt-start	empty				7217	look	(?<=ab)(?<!b)c
+5145	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22787	dfa	selected		attempt-start	empty				7220	look	(?<=abc)(?<!c)d
+5146	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22823	dfa	selected		attempt-start	empty				7230	look	(?<=a[bc])(?<![bc])x
+5147	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22777	dfa	selected		attempt-start	empty				7218	look	(?<=aa)(?<!a)x
+5148	corpus				vm	selected	(\?<!...) at pattern offset 6	end-minus-width	unanchored		exact	forward=9	23955	dfa	selected		attempt-start	empty				7232	look	(?<=b)(?<!ab)(?<=ab)c
+5150	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22161	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15563	look	(?<=ab)c
+5151	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22188	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15572	look	(?<=a[bc])x
+5152	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22394	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	16955	look	(?<!ab)c
+5153	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22165	dfa	selected		end-minus-width	unanchored			anchored=9,forward=9	15521	look	x(?<=ax)
+5154	corpus				vm	selected	(\?<=...) at pattern offset 7	end-minus-width	unanchored		exact	forward=9	23285	dfa	selected		end-minus-width	unanchored			anchored=9,forward=9	15579	look	(?<=a)b(?<=ab)
+5155	corpus				vm	selected	(\?=...) at pattern offset 2	reverse-pass	unanchored		exact	forward=6,reverse=9	29080	dfa	selected		reverse-pass	unanchored			anchored=20,forward=16,reverse=16	22091	look	x*(?=ab)[ab]+
+5156	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22040	dfa	selected		end-minus-width	unanchored			anchored=6,forward=18	15617	look	(?<=aaaa)x
+5157	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22174	dfa	selected		end-minus-width	unanchored			anchored=8,forward=20	15650	look	(?<=aab)x
+5158	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	23359	dfa	selected		reverse-pass	unanchored			anchored=8,forward=16,reverse=28	20973	look	(?<=ab)c+
+5159	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	24021	dfa	selected		reverse-pass	unanchored			anchored=4,forward=10,reverse=26	22105	look	(?<=b{3})b+
+5160	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	25508	dfa	selected		reverse-pass	unanchored			anchored=4,forward=8,reverse=18	22816	look	(?<=[a-z]{2})[a-z]+
+5161	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						25060	dfa	selected		reverse-pass	unanchored			anchored=3,forward=15,retry=6,reverse=45	27295	look	(?<=ab{3})b*
+5162	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	24200	dfa	selected		reverse-pass	unanchored			anchored=8,forward=32,reverse=60	21804	look	(?<=a\\d{5})c+
+5163	corpus				vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=9,reverse=12	30031	dfa	selected		reverse-pass	unanchored			anchored=35,forward=60,reverse=60	23248	look	(?<=ab)\\d{4,8}c
+5164	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						23394	dfa	selected		reverse-pass	rev-end			anchored=8,retry=12,reverse=28	23134	look	(?<=ab)c*\\z
+5165	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	23206	dfa	selected		end-minus-width	unanchored			anchored=40,forward=35	17358	look	bar(?=baz)
+5166	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22520	dfa	selected		end-minus-width	unanchored			anchored=20,forward=16	16193	look	z(?=ab)
+5167	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22419	dfa	selected		end-minus-width	unanchored			anchored=12,forward=906	23846	look	x(?=y{300})
+5168	corpus				vm	selected	(\?=...) at pattern offset 13	attempt-start	attempt		exact		23247	dfa	selected		attempt-start	attempt				12554	look	^(?:abcd\\b|ab(?=cd))
+5169	corpus				vm	selected	(\?=...) at pattern offset 2	attempt-start	attempt		exact		20433	dfa	selected		attempt-start	attempt				10703	look	^a(?=bc)
+5170	corpus				vm	selected	(\?=...) at pattern offset 9	reverse-pass	unanchored		exact	forward=36,reverse=36	29034	dfa	selected		reverse-pass	unanchored			anchored=48,forward=48,reverse=48	24383	look	abcd\\b|ab(?=cd)d*
+5171	corpus				vm	selected	(\?=...) at pattern offset 7	reverse-pass	rev-end		exact	reverse=20	23804	dfa	selected		reverse-pass	landmark-walk			anchored=35,forward=30,landmark=9,lmverify=35,reverse=30	34735	look	[a-z]+@(?=x\\n)x$
+5172	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						23386	dfa	selected		reverse-pass	unanchored			anchored=4,forward=8,retry=8,reverse=48	25289	look	(?<=c|zca)a*
+5173	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	24039	dfa	selected		reverse-pass	unanchored			anchored=6,forward=906,reverse=1809	69626	look	(?<=a{300})c+
+5219	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24577	dfa	selected		end-minus-width	unanchored			anchored=20,forward=70	18056	look	(?<=ab|cd|ef|gh)x
+5220	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=6	26284	dfa	selected		end-minus-width	unanchored			anchored=33,forward=77	18021	look	(?<=ab|cd|ef|gh)x|q
+5221	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24638	dfa	selected		end-minus-width	unanchored			anchored=20,forward=70	18019	look	(?<!ab|cd|ef|gh)x
+5225	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23761	dfa	selected		end-minus-width	unanchored			anchored=8,forward=28	17206	look	(?<=a{3}|bb)x
+5226	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24245	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	15530	look	(?<=(?:a{2})|(?:a{3}))x
+5233	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24289	dfa	selected		end-minus-width	unanchored			anchored=12,forward=72	18072	look	(?<=a|bb|ccc|dddd)X
+5234	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21276	dfa	selected		attempt-start	cover			anchored=4	10630	look	(?=)z
+5235	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21276	dfa	selected		attempt-start	cover			anchored=4	10630	look	z(?=)
+5236	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22051	dfa	selected		attempt-start	cover			anchored=9	10745	look	y(?=)z
+5237	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23185	dfa	selected		attempt-start	cover			anchored=6	11590	look	(?:(?=)z|w)
+5238	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26835	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?=)*z
+5255	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22441	dfa	selected		attempt-start	empty				7206	look	(?=abc)z
+5256	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22404	dfa	selected		end-minus-width	unanchored			anchored=30,forward=25	16249	look	z(?=abc)
+5257	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23053	dfa	selected		attempt-start	empty				7210	look	y(?=abc)z
+5258	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23465	dfa	selected		attempt-start	cover			anchored=12	10728	look	(?:(?=abc)z|w)
+5259	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27115	dfa	selected		attempt-start	cover			anchored=10	10700	look	(?=abc)*z
+5262	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22047	dfa	selected		attempt-start	empty				7209	look	(?=ab|cd)z
+5263	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	23075	dfa	selected		end-minus-width	unanchored			anchored=36,forward=30	16543	look	z(?=ab|cd)
+5264	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23614	dfa	selected		attempt-start	empty				7217	look	y(?=ab|cd)z
+5265	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23960	dfa	selected		attempt-start	cover			anchored=14	10752	look	(?:(?=ab|cd)z|w)
+5266	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27611	dfa	selected		attempt-start	cover			anchored=12	10725	look	(?=ab|cd)*z
+5269	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22039	dfa	selected		attempt-start	empty				7206	look	(?=a|bc)z
+5270	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22039	dfa	selected		end-minus-width	unanchored			anchored=30,forward=25	15502	look	z(?=a|bc)
+5271	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22814	dfa	selected		attempt-start	empty				7209	look	y(?=a|bc)z
+5272	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23753	dfa	selected		attempt-start	cover			anchored=12	10730	look	(?:(?=a|bc)z|w)
+5273	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27403	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?=a|bc)*z
+5297	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21407	dfa	selected		attempt-start	empty				7198	look	(?!)z
+5298	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21407	dfa	selected		attempt-start	empty				7198	look	z(?!)
+5299	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22181	dfa	selected		attempt-start	empty				7200	look	y(?!)z
+5300	corpus				vm	selected	(\?!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23117	dfa	selected		attempt-start	cover			anchored=6	10660	look	(?:(?!)z|w)
+5301	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26767	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?!)*z
+5318	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21687	dfa	selected		attempt-start	cover			anchored=10	10698	look	(?!abc)z
+5319	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21687	dfa	selected		end-minus-width	unanchored			anchored=40,forward=40	15772	look	z(?!abc)
+5320	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22461	dfa	selected		attempt-start	cover			anchored=18	10860	look	y(?!abc)z
+5321	corpus				vm	selected	(\?!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23397	dfa	selected		attempt-start	cover			anchored=12	11658	look	(?:(?!abc)z|w)
+5322	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27047	dfa	selected		attempt-start	cover			anchored=10	10700	look	(?!abc)*z
+5325	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22179	dfa	selected		attempt-start	cover			anchored=12	10723	look	(?!ab|cd)z
+5326	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22179	dfa	selected		end-minus-width	unanchored			anchored=42,forward=42	15783	look	z(?!ab|cd)
+5327	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22955	dfa	selected		attempt-start	cover			anchored=21	10895	look	y(?!ab|cd)z
+5328	corpus				vm	selected	(\?!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23894	dfa	selected		attempt-start	cover			anchored=14	11682	look	(?:(?!ab|cd)z|w)
+5329	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27545	dfa	selected		attempt-start	cover			anchored=12	10725	look	(?!ab|cd)*z
+5332	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21971	dfa	selected		attempt-start	cover			anchored=10	10700	look	(?!a|bc)z
+5333	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21971	dfa	selected		end-minus-width	unanchored			anchored=30,forward=30	15552	look	z(?!a|bc)
+5334	corpus				vm	selected	(\?!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22748	dfa	selected		attempt-start	cover			anchored=18	10863	look	y(?!a|bc)z
+5335	corpus				vm	selected	(\?!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23687	dfa	selected		attempt-start	cover			anchored=12	11660	look	(?:(?!a|bc)z|w)
+5336	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27337	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?!a|bc)*z
+5360	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21853	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?<=)z
+5361	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21853	dfa	selected		attempt-start	cover			anchored=4	10632	look	z(?<=)
+5362	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22627	dfa	selected		attempt-start	cover			anchored=9	10747	look	y(?<=)z
+5363	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23761	dfa	selected		attempt-start	cover			anchored=6	11592	look	(?:(?<=)z|w)
+5364	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27410	dfa	selected		attempt-start	cover			anchored=4	10634	look	(?<=)*z
+5379	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22174	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	15755	look	(?<=abc)z
+5380	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22174	dfa	selected		attempt-start	empty				7206	look	z(?<=abc)
+5381	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22949	dfa	selected		attempt-start	empty				7209	look	y(?<=abc)z
+5382	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24082	dfa	selected		end-minus-width	unanchored			anchored=18,forward=30	16988	look	(?:(?<=abc)z|w)
+5383	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27732	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?<=abc)*z
+5386	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23097	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17247	look	(?<=ab|cd)z
+5387	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	23097	dfa	selected		attempt-start	empty				7211	look	z(?<=ab|cd)
+5388	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23873	dfa	selected		attempt-start	empty				7213	look	y(?<=ab|cd)z
+5389	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24813	dfa	selected		end-minus-width	unanchored			anchored=21,forward=35	17118	look	(?:(?<=ab|cd)z|w)
+5390	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28463	dfa	selected		attempt-start	cover			anchored=12	10727	look	(?<=ab|cd)*z
+5393	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22935	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17057	look	(?<=a|bc)z
+5394	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22935	dfa	selected		attempt-start	empty				7209	look	z(?<=a|bc)
+5395	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23711	dfa	selected		attempt-start	empty				7211	look	y(?<=a|bc)z
+5396	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24651	dfa	selected		end-minus-width	unanchored			anchored=18,forward=24	16900	look	(?:(?<=a|bc)z|w)
+5397	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28301	dfa	selected		attempt-start	cover			anchored=10	10705	look	(?<=a|bc)*z
+5414	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22086	dfa	selected		attempt-start	empty				7200	look	(?<!)z
+5415	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22086	dfa	selected		attempt-start	empty				7200	look	z(?<!)
+5416	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22860	dfa	selected		attempt-start	empty				7202	look	y(?<!)z
+5417	corpus				vm	selected	(\?<!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23798	dfa	selected		attempt-start	cover			anchored=6	10662	look	(?:(?<!)z|w)
+5418	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27447	dfa	selected		attempt-start	cover			anchored=4	10634	look	(?<!)*z
+5433	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22407	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	17142	look	(?<!abc)z
+5434	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22407	dfa	selected		attempt-start	cover			anchored=10	10700	look	z(?<!abc)
+5435	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23182	dfa	selected		attempt-start	cover			anchored=18	10863	look	y(?<!abc)z
+5436	corpus				vm	selected	(\?<!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24119	dfa	selected		end-minus-width	unanchored			anchored=18,forward=30	16990	look	(?:(?<!abc)z|w)
+5437	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27769	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?<!abc)*z
+5440	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23142	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17236	look	(?<!ab|cd)z
+5441	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	23142	dfa	selected		attempt-start	cover			anchored=12	10725	look	z(?<!ab|cd)
+5442	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23918	dfa	selected		attempt-start	cover			anchored=21	10897	look	y(?<!ab|cd)z
+5443	corpus				vm	selected	(\?<!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24858	dfa	selected		end-minus-width	unanchored			anchored=21,forward=35	17120	look	(?:(?<!ab|cd)z|w)
+5444	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28508	dfa	selected		attempt-start	cover			anchored=12	10727	look	(?<!ab|cd)*z
+5447	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22980	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17052	look	(?<!a|bc)z
+5448	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22980	dfa	selected		attempt-start	cover			anchored=10	10703	look	z(?<!a|bc)
+5449	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23756	dfa	selected		attempt-start	cover			anchored=18	10865	look	y(?<!a|bc)z
+5450	corpus				vm	selected	(\?<!...) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24696	dfa	selected		end-minus-width	unanchored			anchored=18,forward=24	16901	look	(?:(?<!a|bc)z|w)
+5451	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28346	dfa	selected		attempt-start	cover			anchored=10	10705	look	(?<!a|bc)*z
+5468	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21090	dfa	selected		attempt-start	cover			anchored=4	10630	look	(?*)z
+5469	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21090	dfa	selected		attempt-start	cover			anchored=4	10630	look	z(?*)
+5470	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	21864	dfa	selected		attempt-start	cover			anchored=9	10745	look	y(?*)z
+5471	corpus				vm	selected	(\?*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	22999	dfa	selected		attempt-start	cover			anchored=6	11590	look	(?:(?*)z|w)
+5472	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26649	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?*)*z
+5489	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22254	dfa	selected		attempt-start	empty				7206	look	(?*abc)z
+5490	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22217	dfa	selected		end-minus-width	unanchored			anchored=30,forward=25	16249	look	z(?*abc)
+5491	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22867	dfa	selected		attempt-start	empty				7210	look	y(?*abc)z
+5492	corpus				vm	selected	(\?*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23279	dfa	selected		attempt-start	cover			anchored=12	10728	look	(?:(?*abc)z|w)
+5493	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26929	dfa	selected		attempt-start	cover			anchored=10	10700	look	(?*abc)*z
+5496	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21861	dfa	selected		attempt-start	empty				7209	look	(?*ab|cd)z
+5497	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22889	dfa	selected		end-minus-width	unanchored			anchored=36,forward=30	16543	look	z(?*ab|cd)
+5498	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23428	dfa	selected		attempt-start	empty				7217	look	y(?*ab|cd)z
+5499	corpus				vm	selected	(\?*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23774	dfa	selected		attempt-start	cover			anchored=14	10752	look	(?:(?*ab|cd)z|w)
+5500	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27425	dfa	selected		attempt-start	cover			anchored=12	10725	look	(?*ab|cd)*z
+5503	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21853	dfa	selected		attempt-start	empty				7206	look	(?*a|bc)z
+5504	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21853	dfa	selected		end-minus-width	unanchored			anchored=30,forward=25	15502	look	z(?*a|bc)
+5505	corpus				vm	selected	(\?*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22628	dfa	selected		attempt-start	empty				7209	look	y(?*a|bc)z
+5506	corpus				vm	selected	(\?*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23567	dfa	selected		attempt-start	cover			anchored=12	10730	look	(?:(?*a|bc)z|w)
+5507	corpus				vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27217	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?*a|bc)*z
+5531	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21667	dfa	selected		attempt-start	cover			anchored=4	10632	look	(?<*)z
+5532	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21667	dfa	selected		attempt-start	cover			anchored=4	10632	look	z(?<*)
+5533	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22441	dfa	selected		attempt-start	cover			anchored=9	10747	look	y(?<*)z
+5534	corpus				vm	selected	(\?<*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23575	dfa	selected		attempt-start	cover			anchored=6	11592	look	(?:(?<*)z|w)
+5535	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27224	dfa	selected		attempt-start	cover			anchored=4	10634	look	(?<*)*z
+5550	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	21988	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	15755	look	(?<*abc)z
+5551	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	21988	dfa	selected		attempt-start	empty				7206	look	z(?<*abc)
+5552	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22763	dfa	selected		attempt-start	empty				7209	look	y(?<*abc)z
+5553	corpus				vm	selected	(\?<*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	23896	dfa	selected		end-minus-width	unanchored			anchored=18,forward=30	16988	look	(?:(?<*abc)z|w)
+5554	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	27546	dfa	selected		attempt-start	cover			anchored=10	10703	look	(?<*abc)*z
+5557	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22911	dfa	selected		end-minus-width	unanchored			anchored=12,forward=30	17247	look	(?<*ab|cd)z
+5558	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22911	dfa	selected		attempt-start	empty				7211	look	z(?<*ab|cd)
+5559	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23687	dfa	selected		attempt-start	empty				7213	look	y(?<*ab|cd)z
+5560	corpus				vm	selected	(\?<*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24627	dfa	selected		end-minus-width	unanchored			anchored=21,forward=35	17118	look	(?:(?<*ab|cd)z|w)
+5561	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28277	dfa	selected		attempt-start	cover			anchored=12	10727	look	(?<*ab|cd)*z
+5564	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22749	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17057	look	(?<*a|bc)z
+5565	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=4	22749	dfa	selected		attempt-start	empty				7209	look	z(?<*a|bc)
+5566	corpus				vm	selected	(\?<*a) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	23525	dfa	selected		attempt-start	empty				7211	look	y(?<*a|bc)z
+5567	corpus				vm	selected	(\?<*a) at pattern offset 3	end-minus-width	unanchored		exact	forward=6	24465	dfa	selected		end-minus-width	unanchored			anchored=18,forward=24	16900	look	(?:(?<*a|bc)z|w)
+5568	corpus				vm	selected	(\?<*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	28115	dfa	selected		attempt-start	cover			anchored=10	10705	look	(?<*a|bc)*z
+5586	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26361	dfa	selected		end-minus-width	unanchored			anchored=8,forward=20	15662	look	(?<=a{2}b{0,1})x
+5611	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22622	dfa	selected		attempt-start	cover			anchored=9	10745	look	a(?<=)b
+5612	corpus				vm	selected	(\?<!...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22855	dfa	selected		attempt-start	empty				7201	look	a(?<!)b
+5718	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22082	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15130	look	(?<=(?:a{0,2}){0}x)y
+5719	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26232	dfa	selected		end-minus-width	unanchored			anchored=8,forward=12	16941	look	(?<=(?:a{1,300}){0}x|b{1,2})y
+5721	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22244	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15196	look	(?<=(?:a{30000}){0}(?:b{30000}){0}(?:c{30000}){0}x)y
+5722	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22102	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15150	look	(?<=(?:a{30000}b{35535}){0}x)y
+5723	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22071	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15466	look	(?<=a(?:b){0})x
+5724	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22073	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15468	look	(?<=(?:ab){0}c)x
+5742	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25573	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15459	look	(?<=a{1,3})x
+5746	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22102	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15150	look	(?<=(?:a{30000}b{35536}){0}x)y
+5875	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22171	dfa	selected		end-minus-width	unanchored			anchored=8,forward=20	15649	look	(?<=foo)b
+5876	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=12	25950	dfa	selected		end-minus-width	unanchored			anchored=20,forward=35	15597	look	(?<=qz)(?:a.|.a)
+5877	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23638	dfa	selected		end-minus-width	unanchored			anchored=15,forward=25	16199	look	(?<=ab)cd
+5878	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23246	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	18006	look	(?<=(?i)foo)bar
+5879	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	24370	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	17381	look	(?<=foo)(?i)bar
+5880	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22178	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15231	look	(?<=\xc3\xa9)x
+5881	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23539	dfa	selected		end-minus-width	unanchored			anchored=36,forward=90	17529	look	(?<=\xe6\x97\xa5\xe6\x9c\xac)\xe8\xaa\x9e
+5883	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23793	dfa	selected		end-minus-width	unanchored			anchored=15,forward=25	16279	look	(?<=ab)(?<=b)cd
+5884	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	25135	dfa	selected		end-minus-width	unanchored			anchored=18,forward=30	16552	look	(?<=.b)(?<=a.)cd
+5887	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	22978	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	16611	look	(?<=(?:fo)o)bar
+5889	corpus				vm	selected	(\?<=...) at pattern offset 3	reverse-pass	unanchored		exact	forward=24,reverse=16	32650	dfa	selected		reverse-pass	unanchored			anchored=24,forward=42,reverse=66	20908	look	(?:(?<=foo)bar)+
+5897	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=20	24315	dfa	selected		end-minus-width	unanchored			anchored=49,forward=63	18587	look	(?<=foo)bar|baz
+5899	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=20	25382	dfa	selected		end-minus-width	unanchored			anchored=28,forward=49	16763	look	(?<=foo)bar|(?<=foo)baz
+5900	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22188	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15572	look	(?<=a[bc])d
+5901	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23873	dfa	selected		end-minus-width	unanchored			anchored=21,forward=42	17932	look	(?<=ab|cd)ef
+5902	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23592	dfa	selected		end-minus-width	unanchored			anchored=10,forward=25	15408	look	(?<=abc)\\d
+5903	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22179	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15232	look	(?<=\\x00\\xff)z
+5904	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22140	dfa	selected		end-minus-width	unanchored			anchored=76,forward=1444	44850	look	(?<=abcdefghijklmnopqrstuvwxyz0123456789)!
+5905	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25102	dfa	selected		end-minus-width	unanchored			forward=24	17441	look	(?<=ab)c{3}
+5906	corpus				vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=6,reverse=9	25890	dfa	selected		reverse-pass	unanchored			anchored=15,forward=25,reverse=40	19651	look	(?<=ab)c?d
+5907	corpus				vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=12,reverse=12	27588	dfa	selected		reverse-pass	unanchored			anchored=18,forward=30,reverse=48	20185	look	(?<=ab)x*cd
+5908	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22494	dfa	selected		end-minus-width	unanchored			anchored=15,forward=25	15833	look	(?<=ab)(?:cd|ce)
+5910	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23737	dfa	selected		end-minus-width	unanchored			anchored=30,forward=42	18499	look	(?<=foo)(?=bar)b
+5911	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23984	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	16921	look	(?<=foo)bar(?<=obar)
+5912	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	24785	dfa	selected		end-minus-width	unanchored			anchored=15,forward=25	16339	look	(?<=ab)c(?<=bc)d
+5915	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23831	dfa	selected		end-minus-width	unanchored			anchored=28,forward=63	18429	look	(?<=foo|bar)baz
+5917	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23542	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	15782	look	(?<=ab)(?<!xb)c
+5919	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23045	dfa	selected		end-minus-width	unanchored			anchored=6,forward=15	16949	look	(?<=\\d{3})x
+5920	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						21906	dfa	selected		end-minus-width	unanchored			forward=9,retry=0	19193	look	(?<=ab)
+5921	corpus				vm	selected	(\?<=...) at pattern offset 0	landing	unanchored		exact	forward=4	26558	dfa	selected		reverse-pass	unanchored			anchored=8,forward=16,reverse=32	23633	look	(?<=xy)\\w+
+5923	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23309	dfa	selected		attempt-start	empty				7220	look	(?<=ab)(?<=cb)d
+5926	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=16	23299	dfa	selected		attempt-start	empty				7210	look	ab(?<=xb)c
+5927	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	24030	dfa	selected		attempt-start	empty				7229	look	(?<=foo)bar(?<=baz)
+5929	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23337	dfa	selected		attempt-start	empty				7244	look	(?<=\xc3\xa9)(?<=\xc3\xa8)x
+5930	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23633	dfa	selected		attempt-start	empty				7226	look	(?<=a[bc])(?<=.d)e
+5934	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23307	dfa	selected		attempt-start	empty				7219	look	(?<=ab)c(?<=xc)
+5937	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=12	22942	dfa	selected		attempt-start	empty				7213	look	foo(?<=bar)
+5941	corpus			i	vm	declined-nullable-default	(\?<=...) at pattern offset 0						23307	dfa	selected		attempt-start	empty			retry=0	10675	look	(?<=foo)(?<=fox)
+5942	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23285	dfa	selected		attempt-start	empty				7217	look	(?<=ab)(?<=a)c
+5943	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	24786	dfa	selected		attempt-start	empty				7221	look	(?<=ab)cd(?<=ad)
+5944	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23202	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	17988	look	(?<!foo)bar
+5946	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23104	dfa	selected		end-minus-width	unanchored			anchored=14,forward=42	17482	look	(?<=ab|cde)f
+5947	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22935	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17057	look	(?<=a|bc)d
+5950	corpus				vm	selected	(\?<=...) at pattern offset 3	reverse-pass	unanchored		exact	forward=40,reverse=25	31605	dfa	selected		reverse-pass	unanchored			anchored=49,forward=91,reverse=84	24150	look	\\w+(?<=foo)bar
+5951	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25570	dfa	selected		end-minus-width	unanchored			anchored=6,forward=9	15457	look	(?<=a{1,3})b
+5952	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23627	dfa	selected		attempt-start	cover			anchored=24	11042	look	(?<=foo)?bar
+5953	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	20649	dfa	selected		attempt-start	cover			anchored=16	10948	look	(?<=foo){0}bar
+5955	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 0						20440	dfa	selected		end-minus-width	unanchored			anchored=12,forward=15,retry=0	20362	look	(?=foo)
+5967	corpus		utf8	i	vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	31664	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	18999	look	(?<=\xc3\xa9)(?<=\xc3\x89)x
+5968	corpus				vm	declined-nullable-default	(\?<!...) at pattern offset 0						21043	dfa	selected		end-minus-width	unanchored			forward=6,retry=0	18206	look	(?<!foo)
+5969	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25744	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15567	look	(?<=a\\d?)b
+5970	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22933	dfa	selected		end-minus-width	unanchored			anchored=9,forward=15	16053	look	(?<=ab)ab
+5971	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23934	dfa	selected		end-minus-width	unanchored			anchored=9,forward=18	17231	look	(?<=aa)aab
+5973	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22954	dfa	selected		end-minus-width	unanchored			anchored=9,forward=18	16112	look	(?<=aba)ba
+5974	corpus				vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=9,reverse=9	27813	dfa	selected		reverse-pass	unanchored			anchored=9,forward=15,reverse=24	19983	look	(?<=ab)a+b
+5975	corpus				vm	selected	(\?<=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=12,reverse=9	26055	dfa	selected		reverse-pass	unanchored			anchored=9,forward=18,reverse=24	19639	look	(?<=ab)(?:ab)+
+5976	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						23182	dfa	selected		reverse-pass	unanchored			anchored=3,forward=9,retry=6,reverse=18	25679	look	(?<=ab)a*
+5978	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=6	25211	dfa	selected		end-minus-width	unanchored			anchored=12,forward=24	16828	look	(?<=ab)c|(?<=ca)b
+5979	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						21608	dfa	selected		reverse-pass	unanchored			anchored=8,forward=12,retry=8,reverse=28	21968	look	(?<=ab)|c
+5980	corpus				vm	selected	(\?<=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=9	23285	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	15240	look	(?<=a)(?<=ba)b
+5981	corpus			i	vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23579	dfa	selected		end-minus-width	unanchored			anchored=6,forward=12	16549	look	(?<=ab)b
+5982	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23367	dfa	selected		end-minus-width	unanchored			anchored=12,forward=24	16254	look	(?<=\xc3\xa9a)\xc3\xa9
+5983	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23767	dfa	selected		end-minus-width	unanchored			anchored=12,forward=15	17915	look	(?<=ab)(?=ba)b
+5985	corpus				vm	declined-nullable-default	(\?<=...) at pattern offset 0						21878	dfa	selected		end-minus-width	unanchored			forward=16,retry=0	19452	look	(?<=abc)
+5986	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23306	dfa	selected		end-minus-width	unanchored			anchored=8,forward=16	15689	look	(?<=ab)c(?<=bc)
+5987	corpus				vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23166	dfa	selected		end-minus-width	unanchored			anchored=9,forward=15	16049	look	(?<!ab)ab
+5988	corpus				vm	selected	(\?<=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=9	22933	dfa	selected		end-minus-width	unanchored			anchored=12,forward=12	16083	look	a(?<=ba)b
+5989	corpus				vm	selected	(\?<=...) at pattern offset 2	reverse-pass	unanchored		exact	forward=6,reverse=6	27101	dfa	selected		reverse-pass	unanchored			anchored=16,forward=16,reverse=36	19211	look	b*(?<=ab)c
+5990	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23306	dfa	selected		attempt-start	empty				7219	look	(?<=ab)(?<=bb)a
+5991	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26262	dfa	selected		attempt-start	cover			anchored=25	11793	look	(?=kev)...
+5992	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=4	26879	dfa	selected		attempt-start	cover			anchored=30	11061	look	...(?<=kev)
+5993	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=20	23095	dfa	selected		attempt-start	cover			anchored=36	11801	look	jo(?=wl)..
+5994	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=20	27472	dfa	selected		attempt-start	cover			anchored=36	11022	look	..(?<=jo)wl
+5995	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=36	23632	dfa	selected		attempt-start	cover			anchored=36	11838	look	m(?=pq)[a-z][a-z]r
+5996	corpus				vm	selected	(\?<=...) at pattern offset 10	end-minus-width	unanchored		exact	forward=9	27015	dfa	selected		attempt-start	cover			anchored=25	11074	look	[a-z][a-z](?<=hz)!
+5997	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26360	dfa	selected		attempt-start	cover			anchored=24	11774	look	(?=uv).{4}
+5998	corpus				vm	selected	(\?<=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=4	26977	dfa	selected		attempt-start	cover			anchored=24	10999	look	.{4}(?<=gh)
+5999	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=4	27861	dfa	selected		attempt-start	cover			anchored=36	11811	look	..(?<=ws)(?=tk)..
+6002	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	25542	dfa	selected		attempt-start	cover			anchored=30	11922	look	(?=[pq]x)[o-r][w-z]y
+6003	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25869	dfa	selected		attempt-start	cover			anchored=25	11824	look	(?=fgh)\\w{3}
+6004	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=4	27701	dfa	selected		attempt-start	cover			anchored=24	11678	look	(?:(?=ln)..){2}
+6005	corpus				vm	selected	(\?=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=4	26839	dfa	selected		attempt-start	cover			anchored=25	12898	look	(?i)(?=dov)\\w\\w\\w
+6006	corpus				vm	selected	(\?<=...) at pattern offset 12	end-minus-width	unanchored		exact	forward=4	26901	dfa	selected		attempt-start	cover			anchored=30	11099	look	(?i)...(?-i)(?<=dov)
+6007	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=12	26656	dfa	selected		attempt-start	cover			anchored=30	11818	look	(?=47)\\d\\d-\\d
+6008	corpus				vm	selected	(\?<=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=20	24404	dfa	selected		attempt-start	cover			anchored=36	11042	look	bu..(?<=ck)
+6011	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=4	26480	dfa	selected		end-minus-width	unanchored			anchored=35,forward=30	18658	look	..(?=wvz)..
+6012	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	23653	dfa	selected		end-minus-width	unanchored			anchored=18,forward=36	16419	look	(?<=nop)st
+6013	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=16	27210	dfa	selected		attempt-start	cover			anchored=25	11034	look	.m(?<=jm)k
+6014	corpus		utf8		vm	selected	(\?=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=130,reverse=104	33083	dfa	selected		attempt-start	cover			anchored=75	16127	look	(?=\\x{e9}).e
+6015	corpus				vm	selected	(\?=...) at pattern offset 7	end-minus-width	unanchored		exact	forward=36	25295	dfa	selected		attempt-start	cover			anchored=36	11945	look	(?:x|y)(?=cb)..z
+6016	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=15	28911	dfa	selected		attempt-start	cover			anchored=36	11824	look	(?=go)(?=.o.)(?=..l)...f
+6017	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=25	22788	dfa	selected		attempt-start	empty				7213	look	qx(?=mn)mp
+6018	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22316	dfa	selected		attempt-start	empty				7203	look	(?=ab)ac
+6019	corpus				vm	selected	(\?<=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=9	22934	dfa	selected		attempt-start	empty				7205	look	ab(?<=xb)
+6020	corpus				vm	selected	(\?=...) at pattern offset 0	landing	unanchored		exact	forward=4	25957	dfa	selected		attempt-start	empty				7221	look	(?=xy)(?=xz)\\w+
+6023	corpus				vm	selected	(\?=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=9	23280	dfa	selected		attempt-start	empty				7210	look	(?i)(?=ab)ac
+6025	corpus				vm	selected	(\?<=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=9	25048	dfa	selected		attempt-start	empty				7223	look	[0-4]q(?<=[5-9]q)
+6027	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=9	23934	dfa	selected		attempt-start	empty				7210	look	aab(?<=bb)
+6028	corpus		utf8		vm	selected	(\?=...) at pattern offset 0	reverse-pass	unanchored		exact	forward=130,reverse=104	31988	dfa	selected		attempt-start	empty				10958	look	(?=\\x{e9})e.
+6029	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=25	24297	dfa	selected		attempt-start	empty				7218	look	a(?=.{2}z)bcy
+6030	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	23570	dfa	selected		attempt-start	empty				7212	look	abc(?<=x..)
+6032	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	22848	dfa	selected		attempt-start	empty				7215	look	(?=xyz)xy[^z]
+6033	corpus				vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	23603	dfa	selected		attempt-start	empty				7220	look	(?<=ro)(?<=.p)t
+6034	corpus				vm	selected	(\?=...) at pattern offset 5	reverse-pass	unanchored		exact	forward=12,reverse=36	25954	dfa	selected		attempt-start	cover			anchored=35	11750	look	(?:qx(?=mn)mp)?r
+6035	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=12	22521	dfa	selected		attempt-start	cover			anchored=12	10784	look	(?=ab)ac|ab
+6036	corpus				vm	selected	(\?!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22446	dfa	selected		attempt-start	cover			anchored=12	10779	look	(?!ab)ac
+6041	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=20	24839	dfa	selected		attempt-start	cover			anchored=30	11901	look	(?:(?=ab)ac|(?=ad)ad)x
+6042	corpus				vm	selected	(\?<!...) at pattern offset 8	end-minus-width	unanchored		exact	forward=16	23926	dfa	selected		attempt-start	cover			anchored=12	11019	look	(?<!x)ab(?<!xb)
+6043	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	22650	dfa	selected		attempt-start	cover			anchored=16	11575	look	(?=ab|ac)ac
+6044	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24123	dfa	selected		attempt-start	cover			anchored=25	11811	look	(?=kev)[a-z]{3}
+6045	corpus				vm	selected	(\?<=...) at pattern offset 8	end-minus-width	unanchored		exact	forward=4	24740	dfa	selected		attempt-start	cover			anchored=30	11079	look	[a-z]{3}(?<=kev)
+6046	corpus				vm	selected	(\?=...) at pattern offset 2	end-minus-width	unanchored		exact	forward=20	23498	dfa	selected		attempt-start	cover			anchored=36	11821	look	jo(?=wl)[a-z][a-z]
+6047	corpus				vm	selected	(\?<=...) at pattern offset 10	end-minus-width	unanchored		exact	forward=20	26217	dfa	selected		attempt-start	cover			anchored=36	11044	look	[a-z][a-z](?<=jo)wl
+6048	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26107	dfa	selected		attempt-start	cover			anchored=24	11958	look	(?=uv)[0-9a-z]{4}
+6049	corpus				vm	selected	(\?<=...) at pattern offset 11	end-minus-width	unanchored		exact	forward=4	26714	dfa	selected		attempt-start	cover			anchored=24	11175	look	[0-9a-z]{4}(?<=gh)
+6050	corpus				vm	selected	(\?<=...) at pattern offset 8	end-minus-width	unanchored		exact	forward=4	26276	dfa	selected		attempt-start	cover			anchored=36	11845	look	[a-z]{2}(?<=ws)(?=tk)[a-z]{2}
+6053	corpus				vm	selected	(\?=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=4	25911	dfa	selected		attempt-start	cover			anchored=24	11700	look	(?:(?=ln)[a-z]{2}){2}
+6054	corpus				vm	selected	(\?<=...) at pattern offset 10	end-minus-width	unanchored		exact	forward=20	24478	dfa	selected		attempt-start	cover			anchored=36	11061	look	bu[a-z]{2}(?<=ck)
+6055	corpus				vm	selected	(\?=...) at pattern offset 8	end-minus-width	unanchored		exact	forward=4	25088	dfa	selected		end-minus-width	unanchored			anchored=35,forward=30	16791	look	[a-z]{2}(?=wvz)[a-z]{2}
+6056	corpus				vm	selected	(\?<=...) at pattern offset 6	end-minus-width	unanchored		exact	forward=16	26112	dfa	selected		attempt-start	cover			anchored=25	11046	look	[a-z]m(?<=jm)k
+6057	corpus		utf8		vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	28893	dfa	selected		attempt-start	cover			anchored=25	15611	look	(?=\\x{e9})[\\x{e0}-\\x{ff}]e
+6058	corpus				vm	selected	(\?=...) at pattern offset 7	end-minus-width	unanchored		exact	forward=20	26344	dfa	selected		attempt-start	cover			anchored=36	11972	look	(?:x|y)(?=cb)[a-c]{2}z
+6059	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=15	28616	dfa	selected		attempt-start	cover			anchored=36	11861	look	(?=go)(?=[a-z]o)(?=[a-z]{2}l)[a-z]{3}f
+6060	corpus				vm	selected	(\?=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=4	26944	dfa	selected		attempt-start	cover			anchored=25	12899	look	(?i)(?=dov)[a-z]{3}
+6061	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=9	26586	dfa	selected		attempt-start	cover			anchored=25	12655	look	(?=wo)[\\w]{2}[!?]
+6062	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24137	dfa	selected		attempt-start	cover			anchored=25	11825	look	(?=kev)[\\x01-\\x80]{3}
+6063	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24600	dfa	selected		attempt-start	cover			anchored=25	11817	look	(?=kev)[\\x00-\\x80]{3}
+6064	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=25	24027	dfa	selected		attempt-start	empty				7226	look	a(?=[a-z]{2}z)bcy
+6065	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	24106	dfa	selected		attempt-start	empty				7224	look	abc(?<=x[a-z]{2})
+6066	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23350	dfa	selected		attempt-start	empty				7224	look	(?=xyz)xy[a-y]
+6069	corpus				vm	selected	(\?=...) at pattern offset 1	end-minus-width	unanchored		exact	forward=25	22855	dfa	selected		attempt-start	empty				7230	look	a(?=[a-z][a-z]z)bcy
+6070	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	23246	dfa	selected		attempt-start	empty				7220	look	abc(?<=x[a-y]c)
+6071	corpus				vm	selected	(\?<=...) at pattern offset 3	end-minus-width	unanchored		exact	forward=16	23517	dfa	selected		attempt-start	empty				7218	look	abc(?<=x[^z]c)
+6072	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	26261	dfa	selected		attempt-start	empty				7224	look	(?=xy)(?=xz)\\w\\w
+6073	corpus				vm	declined-nullable-default	(\?=...) at pattern offset 0						20802	dfa	selected		attempt-start	empty			retry=0	10667	look	(?=xy)(?=xz)
+6074	corpus				vm	selected	(\?<=...) at pattern offset 17	end-minus-width	unanchored		exact	forward=4	26513	dfa	selected		attempt-start	cover			anchored=30	11117	look	(?i)[a-z]{3}(?-i)(?<=dov)
+6076	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	25634	dfa	selected		attempt-start	cover			anchored=24	11819	look	(?=a[a-z]{2}l)[a-z]{4}
+6077	corpus				vm	selected	(\?=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	24647	dfa	selected		attempt-start	cover			anchored=24	11821	look	(?=a[a-z][a-z]l)[a-z]{4}
+6334	bench:syntax	lka-neg			vm	selected	(\?!...) at pattern offset 4	end-minus-width	unanchored		exact	forward=25	22492	dfa	selected		end-minus-width	unanchored			anchored=135,forward=135	18390	look	item(?! done)
+6335	bench:syntax	lka-nonatomic			vm	selected	(\?*a) at pattern offset 0	end-minus-width	unanchored		exact	forward=25	22025	dfa	selected		attempt-start	cover			anchored=30	11742	look	(?*item)item
+6336	bench:syntax	lka-pos			vm	selected	(\?=...) at pattern offset 4	end-minus-width	unanchored		exact	forward=25	23085	dfa	selected		end-minus-width	unanchored			anchored=99,forward=90	18193	look	item(?= done)
+6337	bench:syntax	lkb-neg			vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=25	23891	dfa	selected		end-minus-width	unanchored			anchored=45,forward=90	18637	look	(?<!item )done
+6410	bench:utf8	asr-lb-varwidth			vm	selected	(\?<=...) at pattern offset 0	end-minus-width	unanchored		exact	forward=4	22949	dfa	selected		end-minus-width	unanchored			anchored=10,forward=20	17069	look	(?<=a|\xc3\xa9)x
+6411	bench:utf8	asr-lb-neg			vm	selected	(\?<!...) at pattern offset 0	end-minus-width	unanchored		exact	forward=16	23643	dfa	selected		end-minus-width	unanchored			anchored=24,forward=42	16668	look	(?<!\xe6\x97\xa5)\xe6\x9c\xac

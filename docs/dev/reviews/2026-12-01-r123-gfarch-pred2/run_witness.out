@@ -1,0 +1,24 @@
+G2 mark=left rev1           /(?i)${/x(?!ab)../ & /x.*/}/: vs(a) 0 diffs; ruled-agree 3/3; AB=False/(a)False A=False/(a)False xab=True/(a)True
+G2 mark=left ctrl-R1-alone  /(?i)${/x(?!ab)../ & /x.*/}/: vs(a) 24 diffs; ruled-agree 1/3; AB=False/(a)False A=False/(a)False xab=False/(a)True MINDIFF WHOLE 'XAB' -> 
+C4 mark=left rev1           /(?i)${A & A}/: vs(a) 0 diffs; ruled-agree 5/5; AB=False/(a)False A=False/(a)False
+C4 mark=left ctrl-R1-alone  /(?i)${A & A}/: vs(a) 0 diffs; ruled-agree 5/5; AB=False/(a)False A=False/(a)False
+C8 mark=left rev1           /(?i)${C}/: vs(a) 0 diffs; ruled-agree 2/2; A=False/(a)False
+C8 mark=left ctrl-R1-alone  /(?i)${C}/: vs(a) 120 diffs; ruled-agree 0/2; A=False/(a)False MINDIFF WHOLE 'AX' -> 
+D1b mark=left rev1           /(?i)${/ab/ & /(?-i)a./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=True/(a)True A=False/(a)False
+D1b mark=left ctrl-R1-alone  /(?i)${/ab/ & /(?-i)a./}/: vs(a) 38 diffs; ruled-agree 0/0; AB=False/(a)True A=False/(a)False MINDIFF WHOLE 'AB' -> 
+L4 mark=left rev1           /(?i)${/(?![ab])./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+L4 mark=left ctrl-R1-alone  /(?i)${/(?![ab])./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+N2 mark=left rev1           /(?i)${/(?-i)${X}/}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+N2 mark=left ctrl-R1-alone  /(?i)${/(?-i)${X}/}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+G2 mark=either rev1           /(?i)${/x(?!ab)../ & /x.*/}/: vs(a) 0 diffs; ruled-agree 3/3; AB=False/(a)False A=False/(a)False xab=True/(a)True
+G2 mark=either ctrl-R1-alone  /(?i)${/x(?!ab)../ & /x.*/}/: vs(a) 24 diffs; ruled-agree 1/3; AB=False/(a)False A=False/(a)False xab=False/(a)True MINDIFF WHOLE 'XAB' -> 
+C4 mark=either rev1           /(?i)${A & A}/: vs(a) 0 diffs; ruled-agree 5/5; AB=False/(a)False A=False/(a)False
+C4 mark=either ctrl-R1-alone  /(?i)${A & A}/: vs(a) 0 diffs; ruled-agree 5/5; AB=False/(a)False A=False/(a)False
+C8 mark=either rev1           /(?i)${C}/: vs(a) 0 diffs; ruled-agree 2/2; A=False/(a)False
+C8 mark=either ctrl-R1-alone  /(?i)${C}/: vs(a) 120 diffs; ruled-agree 0/2; A=False/(a)False MINDIFF WHOLE 'AX' -> 
+D1b mark=either rev1           /(?i)${/ab/ & /(?-i)a./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+D1b mark=either ctrl-R1-alone  /(?i)${/ab/ & /(?-i)a./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+L4 mark=either rev1           /(?i)${/(?![ab])./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+L4 mark=either ctrl-R1-alone  /(?i)${/(?![ab])./}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+N2 mark=either rev1           /(?i)${/(?-i)${X}/}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False
+N2 mark=either ctrl-R1-alone  /(?i)${/(?-i)${X}/}/: vs(a) 0 diffs; ruled-agree 0/0; AB=False/(a)False A=False/(a)False

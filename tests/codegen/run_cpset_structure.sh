@@ -27,6 +27,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -244,7 +245,14 @@ echo
 echo "== CHECK 1R: the same needles, RED against the pre-stage tree $REFCOMMIT =="
 REFSRC="$WORKDIR/ref"
 mkdir -p "$REFSRC"
-if ! git -C "$ROOT_DIR" rev-parse --verify --quiet "$REFCOMMIT^{commit}" >/dev/null; then
+# [r181 POP-5 / gitfree3] a tree with NO git history (a release tarball's
+# `make test`, a mech plant tree) cannot git-archive the pin: this ONE section
+# SKIPS loudly (the other checks read source text and still run), never the
+# generic [1R] FAIL that cannot tell "no history here" from "the pin is wrong".
+. "$ROOT_DIR/tests/lib/skip_without_git.sh"
+if ! have_git_history "$ROOT_DIR"; then
+    echo "SKIP: [1R] $ROOT_DIR is not inside a git working tree -- the red demonstration needs git history to git-archive $REFCOMMIT; this section did not run (checks 1/2/... did)." >&2
+elif ! git -C "$ROOT_DIR" rev-parse --verify --quiet "$REFCOMMIT^{commit}" >/dev/null; then
     bad "[1R] the pin $REFCOMMIT does not resolve — the failing-direction demonstration cannot run, and it is an acceptance requirement rather than a nicety"
 elif ! git -C "$ROOT_DIR" archive "$REFCOMMIT" src | tar -x -C "$REFSRC" 2>/dev/null; then
     bad "[1R] could not git-archive $REFCOMMIT"
@@ -1132,6 +1140,8 @@ fi
 # review r65 A's pick rule (35d352129): the default route keeps BASE's `626172@0`, so the manifest
 # is back at 38505; the K -3 figures hold only under `--engine=vm`, which this census does not run
 # (review r66 TRADE-1, restated by lane l3r66).
+# RE-RECORDED 2026-12-10, lane u3bctri (U3 3d-C, abi 114 -> 115): all twelve EMITTED_BYTES rows,
+# +869..+872 (the private body's name and the public forwarders); no other stamp moved.
 MANIFEST="$ROOT_DIR/tests/codegen/manifests/m5_stage1_stamps.tsv"
 if [ -d "$(dirname "$MANIFEST")" ]; then
     if [ -f "$MANIFEST" ]; then

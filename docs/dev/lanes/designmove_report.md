@@ -1,0 +1,19 @@
+# designmove report (lane designmove, sonnet, 2026-12-06)
+
+## Summary
+Built `scripts/design_move` (one python file, dry-run default) with a self-test `scripts/tests/design_move.test` (22 checks, all pass), and used it to move the findall_iterator/ family ([DESIGN-DIRS] pilot, as the map's dry-run family). Not moved: checkers/ or anything else. `make strict` clean; doc-lint, plan-lint (477 rows, 0 violations), spec-history, `check_claudemd_size --all` (489 files within limits), `m6read_check_sab_anchors.py` all pass. No `make test` (docs plus one script, per brief).
+
+## Tool
+Header of scripts/design_move names the history set (docs/dev/dev_journal.md, reviews/, history/, docs/measurements/, docs/dev/lanes/** except BOILERPLATE/BRIEF_TEMPLATE/CLAUDE/NOTES/RUNS, dated map memos docs/dev/design_dirs/*_YYYY-MM-DD.*, docs/design/MOVES.tsv); everything else tracked is living. Rewrites: absolute `docs/design/NAME` and bare `design/NAME`; split paths (`"docs","design","X"` incl. newline-wrapped, and `"design" / "X"`); `../` relative references from every file and the moved files' own chains (shifted); bare sibling names inside docs/design top-level files. Bare prose citations elsewhere (`findall_iter.md §2.1` in code comments) are left (the name stays unique). Exit codes: 2 leftover/dead link (nothing written), 3 path in C code outside a comment (nothing written; C lexer decides), 4 hand edits (apply refuses without --allow-hand). `--check` re-verifies an applied move. Creates FAMILY/CLAUDE.md, moves the entries' bullets out of docs/design/CLAUDE.md leaving one pointer line, appends docs/design/MOVES.tsv (old -> new). INDEX line added in scripts/INDEX.md; scripts/CLAUDE.md is at its 4 KB limit so it carries no new line (INDEX is the pointer).
+
+## Move
+docs/design/findall_iter.md, findall_iter/ and findall_iter_i2.md -> docs/design/findall_iterator/ (33 files moved). 156 references rewritten in 66 files: design bare-name 100, design path 20, script/test path 20 (tests/mech sabotage plant paths, tests/findall), tracker path 6 (plan.md, decisions.md, doc index tsv), claudemd 5, code-comment 4 (src/gen/emit_iter.c, src/facts/widths.c, NOTES), other 1. One hand edit done: twin/parity.sh:38 `"$here/../../../.."` -> five levels (the tool found it as a `..` component in a moved file). Parent docs/design/CLAUDE.md now 12276 bytes (limit 12288); its MOVES.tsv mention is folded into the family pointer line.
+
+## Readers
+Premise test: `grep -rln findall_iter` over the tracked tree (outside worktrees/) lists 113 files, versus the map's 19 history + 4 tracker + 1 spec + 5 other lines (it counted reference LINES of path-bearing forms; I count files, including ~35 tests/mech sabotage files, tests/, src/ comments). Difference reported, not an error. After the move, no living file names `docs/design/findall_iter*` by old path; the remaining bare `findall_iter.md §N` citations (src comments, tests, NOTES) stay valid by file name. The decisions.md heading rewrite did not break the decisions owner index (doc-lint 0 failed).
+
+## Plants
+design_move.test plants: a path in a C string (rc 3, nothing moved), a reader planted after the rewrite (`--check` rc 2 naming the file), wrapped split-path reader (rewritten), history files byte-identical after apply, moved doc's own `../` and sibling links, family CLAUDE.md and parent pointer.
+
+## STATE AT HANDOFF
+Branch lane/designmove, committed. Rulings file empty at launch and at end: last R-n applied: none. Owed: nothing. Open points for the manager: (1) the tool does not itself run make strict/linters (listed in this report); (2) compound/compound twin rename is not implemented (map item); (3) the 4 KB scripts/CLAUDE.md and 12 KB tests/CLAUDE.md and docs/design/CLAUDE.md are at their limits; (4) `.rxt` comment readers are rewritten like any text but regen_pins was not run (none in this family).

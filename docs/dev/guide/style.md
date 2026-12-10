@@ -24,5 +24,5 @@ tier, a module's behaviour) carries its `docs/spec/` hunk in the same change.
 constructs is not worth effort: D26.
 
 ## Emitted text
-Any emitted byte is an abi event; comment escaping; anchor columns. See
+A change to the emitted interface or scaffolding is an abi event, a program-only change is not (D207); comment escaping; anchor columns. See
 `coding.md` §3.

@@ -18,6 +18,7 @@
 # consumer, and the `-D` is a BUILD-time value so the raise-only rule stays
 # true for every user of a shipped pcrec.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -687,7 +688,7 @@ if $CC -O1 -std=gnu11 -I"$ROOT_DIR/lib" -I"$ROOT_DIR/src" \
             nd=0; nc=0
             for n in 9 10 24 25 26 27 31; do
                 for subj in "$(printf 'a%.0s' $(seq 1 "$n"))b" "x$(printf 'a%.0s' $(seq 1 "$n"))bab"; do
-                    got="$("$WORK/k100m" "$subj" 2>/dev/null)"
+                    got="$(gen_cell "$WORK/k100m" "$subj" 2>/dev/null)"
                     want="$(python3 -c 'import re,sys
 m=re.search(r"(?:aa|a){8,12}+ab", sys.argv[1])
 print("match %d %d" % m.span() if m else "nomatch")' "$subj")"

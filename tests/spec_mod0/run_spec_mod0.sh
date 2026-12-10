@@ -26,8 +26,8 @@
 # Environment:
 #   PCREC   path to the pcrec binary (default: build/pcrec under the repo root)
 #   CC      C compiler (default: gcc)
-#   TMPDIR  scratch root (default: /var/tmp — /tmp is a quota'd tmpfs on the
-#           project box, and the 256-byte censuses build a lot of objects)
+#   TMPDIR  scratch root: forced to the pcrec temp root (scripts/tmpdir.sh) — /tmp is a
+#           small tmpfs on the project box, and the 256-byte censuses build a lot of objects
 
 set -u
 
@@ -37,8 +37,7 @@ PCREC="${PCREC:-$ROOT/build/pcrec}"
 . "${ROOT}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
 . "${ROOT}/tests/lib/cc_resolve.sh"   # [MACPORT] resolves a real GNU gcc when bare gcc is Apple clang
 . "${ROOT}/tests/lib/resolve_pcre2.sh" # [ORACLE-LINK] D98: PCRE2_AVAILABLE / PCRE2_CFLAGS / PCRE2_LIBS
-: "${TMPDIR:=/var/tmp}"
-export TMPDIR
+. "${ROOT}/scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 
 ORACLE_ONLY=0
 KEEP=0

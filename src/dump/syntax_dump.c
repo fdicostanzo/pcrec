@@ -840,8 +840,8 @@ static PcrecBuiltStatus built_status_probe(const RegRow *r, int enc)
     cx.enabled_features = pcrec_enabled_mask();   /* [REL-1.11]: this probe Ctx inherits the CLI's process-global gate, unchanged */
     /* [INLINE-C] stage 2: "all" does not hold the invoker-only code modules
      * (the GRANT column), and this probe is a DESCRIBE entry (it parses the
-     * row's syntax and writes no C), so it opens them as `--count-groups`
-     * does. */
+     * row's syntax and writes no C), so it opens them as every describe
+     * entry does (`pcrec_code_describe_grant`'s rule). */
     cx.enabled_features |= pcrec_code_describe_mask();
     cx.pat = r->syntax;
     cx.patlen = strlen(r->syntax);

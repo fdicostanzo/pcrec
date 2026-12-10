@@ -1,0 +1,26 @@
+ROWS compilefail 1
+ROWS eng=dfa primed fact=FAILS 78
+ROWS eng=dfa primed fact=HOLDS 367
+ROWS eng=dfa seeded fact=NOT-P 12
+ROWS eng=vm seeded fact=NOT-P 4
+ROWS total 462
+by-class   hand  Amoves=173612 Aretest=0 Awrong=0 Fmatched=113008 Fmoves=164367 Fretest=0 Fwrong=0 Kneg=95 ctl:plaintext:rows=148 ctl:plaintext:rowsred=21 ctl:plaintext:wrong=10074 fallback=0 reached=146 rows=148
+by-class   pin   Amoves=117681 Aretest=0 Awrong=0 Fmatched=112347 Fmoves=111618 Fretest=0 Fwrong=0 Kneg=95 ctl:noreseed:rows=143 ctl:noreseed:rowsred=59 ctl:noreseed:wrong=2776 fallback=0 reached=140 rows=143
+by-class   pinb  Amoves=181064 Aretest=0 Awrong=0 Fmatched=112347 Fmoves=169940 Fretest=0 Fwrong=0 Kneg=95 ctl:noretest:rows=143 ctl:noretest:rowsred=0 ctl:noretest:wrong=0 fallback=121705 reached=141 rows=143
+by-class   pinb~oa Amoves=3895 Aretest=0 Awrong=0 Fmatched=661 Fmoves=3633 Fretest=0 Fwrong=0 ctl:noretest:rows=5 ctl:noretest:rowsred=0 ctl:noretest:wrong=0 fallback=3402 reached=5 rows=5
+by-class   pin~oa Amoves=2110 Aretest=0 Awrong=0 Fmatched=661 Fmoves=2016 Fretest=0 Fwrong=0 ctl:noreseed:rows=5 ctl:noreseed:rowsred=5 ctl:noreseed:wrong=74 fallback=0 reached=5 rows=5
+plain      hand  Amoves=76951 Aretest=76951 Awrong=0 Fmatched=186773 Fmoves=57269 Fretest=57269 Fwrong=0 Kneg=96 ctl:noretest:rows=157 ctl:noretest:rowsred=55 ctl:noretest:wrong=9018 fallback=0 reached=138 rows=157
+plain      pin   Amoves=60724 Aretest=60724 Awrong=0 Fmatched=176708 Fmoves=45088 Fretest=45088 Fwrong=0 Kneg=96 ctl:noreseed:rows=128 ctl:noreseed:rowsred=88 ctl:noreseed:wrong=2823 fallback=0 reached=109 rows=128
+plain      pinb  Amoves=95480 Aretest=95480 Awrong=0 Fmatched=176708 Fmoves=71438 Fretest=71438 Fwrong=0 Kneg=96 ctl:noretest:rows=128 ctl:noretest:rowsred=0 ctl:noretest:wrong=0 fallback=61106 reached=109 rows=128
+plain      pinb~oa Amoves=21008 Aretest=21008 Awrong=5 Fmatched=10065 Fmoves=19517 Fretest=19517 Fwrong=3 ctl:noretest:rows=29 ctl:noretest:rowsred=2 ctl:noretest:wrong=3 fallback=17338 reached=29 rows=29
+plain      pin~oa Amoves=11988 Aretest=11988 Awrong=5 Fmatched=10065 Fmoves=11199 Fretest=11199 Fwrong=3 ctl:noreseed:rows=29 ctl:noreseed:rowsred=22 ctl:noreseed:wrong=1071 fallback=0 reached=29 rows=29
+viewed     hand  Amoves=31244 Aretest=0 Awrong=0 Fmatched=20128 Fmoves=28707 Fretest=0 Fwrong=0 Kneg=14 ctl:plaintext:rows=39 ctl:plaintext:rowsred=0 ctl:plaintext:wrong=0 fallback=0 reached=39 rows=39
+viewed     pin   Amoves=19851 Aretest=0 Awrong=0 Fmatched=16220 Fmoves=18566 Fretest=0 Fwrong=0 Kneg=14 ctl:noreseed:rows=29 ctl:noreseed:rowsred=12 ctl:noreseed:wrong=235 fallback=0 reached=29 rows=29
+viewed     pinb  Amoves=31660 Aretest=0 Awrong=0 Fmatched=16220 Fmoves=29722 Fretest=0 Fwrong=0 Kneg=14 ctl:noretest:rows=29 ctl:noretest:rowsred=0 ctl:noretest:wrong=0 fallback=22965 reached=29 rows=29
+viewed     pinb~oa Amoves=6012 Aretest=0 Awrong=0 Fmatched=3908 Fmoves=5536 Fretest=0 Fwrong=0 ctl:noretest:rows=10 ctl:noretest:rowsred=0 ctl:noretest:wrong=0 fallback=5210 reached=10 rows=10
+viewed     pin~oa Amoves=3315 Aretest=0 Awrong=0 Fmatched=3908 Fmoves=3023 Fretest=0 Fwrong=0 ctl:noreseed:rows=10 ctl:noreseed:rowsred=6 ctl:noreseed:wrong=148 fallback=0 reached=10 rows=10
+FIX WRONG ROWS: 4
+  BAD ('k_mn_nb_opt_d', '(?<=mn)(?<!bmn)(?:bmn)?d', 'pin~oa', 'plain', 'matched 229 wrong 1 | moves 728 retest 7', 'matched 211 wrong 2 | moves 754 retest 7')
+  BAD ('k_mn_nb_opt_d', '(?<=mn)(?<!bmn)(?:bmn)?d', 'pinb~oa', 'plain', 'matched 229 wrong 1 | moves 1066 retest ', 'matched 211 wrong 2 | moves 1074 retest ')
+  BAD ('k_abc_nb_opt_d', '(?<=abc)(?<!babc)(?:babc)?d', 'pin~oa', 'plain', 'matched 251 wrong 2 | moves 739 retest 7', 'matched 255 wrong 3 | moves 784 retest 7')
+  BAD ('k_abc_nb_opt_d', '(?<=abc)(?<!babc)(?:babc)?d', 'pinb~oa', 'plain', 'matched 251 wrong 2 | moves 1112 retest ', 'matched 255 wrong 3 | moves 1171 retest ')

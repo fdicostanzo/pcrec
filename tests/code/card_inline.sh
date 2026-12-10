@@ -30,6 +30,7 @@
 #             without it every verdict is UNMEASURED
 # Env: PCREC, CC (gcc), CARD_REPEATS (default 9), CARD_BYTES (default 4 MiB).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"

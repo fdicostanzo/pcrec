@@ -1,7 +1,7 @@
 /* [PATFACTS] step 3.2 — THE ROOT NULLABILITY: can the pattern match the empty
  * string? (docs/design/patfacts/design.md §1, §3). The root byte `minw` (E2)
  * joins this file when a step moves its reader; the node-grain widths
- * (`pcrec_minw`, `pcrec_cwmin`, `pcrec_cwmax`) stay in `src/opt/mrl.c`
+ * (`pcrec_minw`, `pcrec_cwmax`, `pcrec_lbw_*`) stay in `src/opt/mrl.c`
  * (design §4.3).
  *
  * `pcrec_nullable(root)` AND NOTHING ELSE — the one node-nullability
@@ -176,7 +176,7 @@ bool pcrec_empty_masks_admit(unsigned set)
 }
 
 /* [FINDALL-NEXT] I0 REPORTS-EMPTY: can a match's REPORTED span be empty, i.e.
- * is the minimum reported width 0 (docs/design/findall_iter.md §3.3, IT13)?
+ * is the minimum reported width 0 (docs/design/findall_iterator/findall_iter.md §3.3, IT13)?
  * The find-all iterator's NOTEMPTY_ATSTART retry is emitted exactly where it
  * is, so the fact must be sound in the direction that matters: a pattern it
  * calls false must never report an empty span (the census control, §3.3).

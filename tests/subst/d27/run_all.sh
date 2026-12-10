@@ -5,6 +5,7 @@
 # substfix (adoption): paths from the environment; the corpus TSVs are
 # committed, so this no longer regenerates them (corpus/gen_*.py by hand).
 set -u
+. "$(dirname "$0")/../../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 S=$(cd "$(dirname "$0")" && pwd)
 P=${1:-${PCREC:-$S/../../../build/pcrec}}
 T=${TIMEOUT_BIN:-timeout}

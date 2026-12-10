@@ -328,7 +328,7 @@ reachable witness for exactly this reason and is dropped (§7.5).
 `\b\w+` (assertion at the start), `\w+\b` (accept only behind an assertion), and
 `.{3,8}`.
 
-**Lemma 1 (fresh at every landing).** Let `L` be a value of the record. Every thread
+**Lemma 1 (fresh at every landing; on an UNPRIMED machine, see the primed-machine paragraph after the proof).** Let `L` be a value of the record. Every thread
 alive in F at `L` started at `L`, i.e. F holds only the start closure. *Proof:* by
 induction over landings. At the first, the call's forward state is the start state
 with no prior thread: Λ.1 implies F is unseeded (the seeds `s1u[u]` and `s1g[u]`
@@ -362,6 +362,22 @@ that reports a match reports `start = landing_position` from today's reverse pas
 - The forward machine's `e` is that start's priority end (unchanged code).
 - The reverse pass returns the smallest start of a match ending at `e` at or after
   `search_from`, which is `L`. ∎
+
+**On a primed machine the theorem FAILS (lane landproof, 2026-12-07).** Lemma 1's step
+"F holds only fresh threads, which is the start closure, which is state 0" assumes F's
+state is a function of its NFA threads alone. A primed machine's states also carry the
+checker's context, so "fresh threads only" is a FAMILY of states (one per context), of
+which `s0` is one. The NEXT guard tests `s0` alone, and the NEXT block's candidate set
+contains the checker's context bytes (they move F off `s0`). `[ab](?:c(?<=xac)|)` on `xa`
+from 0: the block lands on `x` at 0, F steps to "fresh, after x" (not `s0`), the guard does
+not run at 1, F accepts at 2: the landing says (0,2), libpcre2 says (1,2) (13,242 wrong of
+131,836 cells over `abcxz` up to length 6, every startpos). r175's five witnesses
+(`a(?:c(?<=xac)|b*)` and kin) showed 0 diff because the landing goes wrong only when a checker
+context byte lies OUTSIDE the first-byte set (measured on plant S4412: `[ab](?:c(?<=xac)|)` 13,242 wrong,
+`[ab](?:c(?<=xyac)|)` 16,354; `[ab](?:c(?<=bac)|)` and `[ax](?:c(?<=xac)|)` 0, their context byte is a
+first byte). A future DELETE-OR-PROVE could prove only that sub-case safe. Hence §2.6 L3 is a conjunct (the `landing` decline) on a primed machine. The general
+form (the guard firing on every fresh-family state) is the excursion product of §2.3, not
+built.
 
 ### 2.5 The guard (the invalid-tolerant contract) `[r2 SL-G1, SL-E1, SL-E3]`
 
@@ -533,11 +549,9 @@ L0′ recover_on_path(cx)                           [r2 SL-C1] one shared read, 
 L1  route CR_DFA                                  (.routes; RECOVER on CR_ATTEMPT is
                                                    stamp-only and leaves at L2.1)
 L2  Λ holds  (pcrec_fact_land_char(cx))           (the fact, §2.7)
-L3  F unseeded: !dfa_needs_seed(F), s1u[0] == s0,  ASSERTED, not a conjunct: Λ.1
-    s1g == s1u                                      implies it (the census: 0 of the
-                                                   2,225 Λ-OK compiles is seeded
-                                                   [r2 SL-C8]); start_pinned_
-                                                   assert_routing's shape
+L3  F unseeded: !dfa_start_from_context(F),      a CONJUNCT on a primed machine (the
+    s1g == s1u                                      `landing` decline, below); asserted
+                                                   by start_landing_assert_unseeded
 L4  NEXT selected on CR_DFA has a block           read through cand_read (a DAG
     (map EXACT0 / EXACTK; not `next-none`)         edge RECOVER → NEXT; NEXT reads
                                                    only BOUND, so still acyclic)
@@ -545,6 +559,14 @@ L5  the ask's hand carries existence (§4.3)       rev-end asks without it
 ```
 Not a conjunct: Λ.2 (asserted, §2.4). Not nullable (Λ.1), so no clash with `pinned`,
 which needs an accepting start state.
+
+**L3 on a PRIMED machine (lane landproof, 2026-12-07; checkers.md's LANDING-DELETE-OR-PROVE,
+closed).** Λ.1 does NOT imply L3 once the [CHECKERS] product exists: a lookbehind past the
+first character (`[ab](?:c(?<=xac)|)`) leaves Λ true and makes the forward machine PRIMED
+(some start-index row past 0 starts an atom in a different state from row 0). L3 is therefore a CONJUNCT for that case,
+read as the row's `landing` decline (`decline_rows[]`, src/ir/dfa.c, the `primed` fact),
+and the assert reads the same fact (`dfa_start_from_context`), so a deleted decline is
+a loud internal error. Why the decline is load-bearing: §2.4 above, "On a primed machine".
 
 ### 2.7 Who computes it `[r2 SL-G3]`
 
@@ -597,8 +619,8 @@ threshold, not a measured knee, §8.4). No measurement is chartered.
   reachable internal error?).
 - (c) §2.5.2 F1's "dies no later than `d(q)`": a lowered class whose automaton keeps
   a thread alive past the first byte that makes the sequence ill-formed.
-- (d) L3 asserted rather than tested: a pattern with an assertion-free start closure
-  whose machine is nevertheless seeded.
+- (d) CLOSED (lane landproof): the witness exists, a primed machine (`[ab](?:c(?<=xac)|)`); L3 is a
+  conjunct there (the `landing` decline).
 - (e) A NEXT form whose candidate re-seeds to a state other than `s0` on an unseeded
   machine.
 - (f) The K82 handoff: `landing_position` starts at `fwd.from`; is there a handoff

@@ -45,6 +45,7 @@ Read-only critics work in the main tree and never run make.
 | write a design note | "Design lanes" below |
 
 ## Process rules (each has cost a lane before)
+- BUG ROWS (D203 add. 1): a bug-fix lane lands, in the fix's change, every pattern its investigation showed WRONG as `.rxt` rows (one per distinct shape, expectations via tests/lib/p2gen.py against libpcre2; a huge yield: a sample of about 100 plus the generator as an opt-in check) and commits the generator that found them; scratch-only evidence is lost at cleanup.
 - LOOK THINGS UP, DO NOT GREP FOR THEM: `scripts/entry ID|slug|script-name` (a ruling, plan row, bug, upstream issue or script; `-l 0/1/2` = line / working fields / whole), `scripts/entry -g WORD [-p scripts]`, `--work`; `scripts/INDEX.md` has one "when:" line per script (which tool a situation calls for); `scripts/entry --help`.
 - STOP RULE: a lane asked to build (edit `src/`, `cli/`, `lib/` or
   `memfn/src/`) without the owner's build go QUOTED in its brief stops
@@ -55,6 +56,10 @@ Read-only critics work in the main tree and never run make.
   rulings come there; the manager ALSO sends a one-line message naming
   each new R-n (three lanes missed file-only rulings on 2026-11-21: grow6,
   u2land, grow7). An empty-at-launch file is not a missing one: re-read it.
+- ADDING OR CHANGING A `.rxt` FILE moves three population pins (rxtsource counts, startset manifests, D3-FLOOR census): run `scripts/boxlock run -- python3 -I scripts/regen_pins.py` (~3 min), read its per-pin report, commit its diff; exit 1 = a pin LOST an entry (reported, NOT written; `--accept-loss` writes it and lists it for the commit message), a human reads it; run it on the lane BEFORE merging (docs/testing.md "Regenerating the corpus pins"). A lane that adds or edits `.rxt` files ALSO runs `AXES="--engine=dfa" SKIP_ORACLE=1 bash tests/axes/run_axes.sh <those files>` (~10 s for two files; run from the worktree root) and must see zero `UNDOCUMENTED refusal` lines (grep for them; a new refusal shape is declared in `REFUSAL_PATTERN`, tests/axes/run_axes.sh; K-floor lines on a file subset are expected noise; K177 landed undeclared rows, 2026-12-06).
+- A lane that changes which function reads a DFA START STATE (`s0`, `s1u`, `s1g`, the start-index column: a new seed primitive, a moved read, a changed signature in src/ir/dfa.c or src/gen/emit_dfa.c) runs `python3 tests/core/start_readers_check.py` (seconds) before queueing its make test, and updates tests/core/start_readers.tsv by the check's own rule (twice on 2026-12-07 the census caught this only at the hour-long make test: landfix, pinproof).
+- A lane that ADDS or DELETES a sabotage row runs `bash tests/ci/cloud_population.sh` and `python3 scripts/check_sab_reach_arms.py --selftest` (seconds) and greps the row's file name across the tree before queueing its make test (r196: a deleted row read by path, mech shards not reweighted).
+- NEW DOCS under docs/design/ or docs/dev/ go in the family subdirectory (D205); pre-commit refuses a new top-level file. No family yet: `PCREC_FAMILY_OF_ONE="<path>" git commit` (never `--no-verify`).
 - COMMIT INCREMENTALLY (WIP commits) — commit age is your liveness signal.
 - NEVER `git stash` (push or pop): the stash is ONE list shared by every worktree of the repo, so a pop takes another session's entry (langfix2 popped the K113 landing's stash, 2026-10-22). Park work in a WIP commit on your branch instead.
 - A HOOK refuses a subagent's Write/Edit to a main-tree path outside worktrees/ (scripts/hooks/lane_writes_in_worktree.sh, [HOOK-GUARDS]); another refuses `git commit -a`/`--all`. Blocked: write in your worktree, commit named paths. A lane the manager chartered to write the main tree (a landing lane) is admitted by `worktrees/.mgr/main_write_ok` (manager-written); never create that file yourself.
@@ -81,11 +86,15 @@ Read-only critics work in the main tree and never run make.
   2026-10-07; lanes still idled "waiting for a notification" with owed jobs on
   2026-11-07). Queue the run (RUNS.md), name its keys OWED in STATE AT HANDOFF,
   run lanecheck, SendMessage the manager, END. A fresh agent reads the verdicts.
-  Never hand-write a waiter, a chain.sh or a watcher.
+  Never hand-write a waiter, a chain.sh or a watcher. NOTHING WILL NOTIFY YOU: run in the foreground or poll your own artifact; never end a turn waiting for an event (predfold1130 stalled 100 min, 2026-11-28; scope4fix idled 1h45m, 2026-11-27).
 - `timeout` (sized generously) on every command of uncertain length; a
   firing timeout is a FINDING.
+- Never `rm` over a glob or `$(ls glob)`: a glob that matches a directory yields bare names that resolve against the cwd (r115 deleted the main tree's root CLAUDE.md, 2026-11-28); use `git -C <dir> rm` or `find <ABSOLUTE dir> ... -delete`.
 - Kill only by `scripts/safekill PID`; wrap hang/allocation risks in
-  `scripts/watchdog -s WALL -m RSS_KB -c CPU -S label -- cmd`.
+  `scripts/watchdog -s WALL -m MEM -c CPU -S label -- cmd` (MEM takes a k/m/g suffix; a BARE number is BYTES). Never detach the watched
+  child (`setsid`, `&`, a daemon; the watchdog goes INSIDE any detached unit): it sums the tree it started, so a detached
+  one logs ~0 MB while it runs away (measured 2026-12-03; `exec timeout` is tracked
+  fine). An in-process blow-up probe also sets `ulimit -v` (r153: a critic reached 25 GB).
 - If your task WRITES CODE (anything under `src/`, `cli/`, `lib/`): read
   docs/dev/guide/README.md and the files it names for your area (coding.md
   at least) before your first code edit — house disciplines, the

@@ -1,0 +1,19 @@
+# tests/lib/bare_exec_allowlist.tsv - rows for scan_bare_exec.py (run by
+# tests/lib/run_gen_timeout_tests.sh section 7). KEY<TAB>REASON. The goal is an
+# EMPTY file: each row names a binary that is a checker/probe/oracle linked
+# against libpcrec or built from a tests/ source, NOT a generated matcher or
+# driver around one (r176 critic: "NOT matchers"). A row without a reason
+# fails the check. Never add a row for a matcher: bound it (gen_cell/gen_run).
+tests/cli/run_cli_tests.sh:$xt_dir/probe	$xt_dir/probe is tests/cli/simd_target_probe.c linked to libpcrec (an API probe printing rc lines), no generated matcher
+tests/findings/run_findings_tests.sh:$PROBE	$PROBE is tests/findings's table/derive calculator (a checker of analysis tables), no generated matcher
+tests/knowledge/run_measures_tests.sh:*	msc/ksgen are measure-set embed checkers linked to libpcrec sources, no generated matcher
+tests/memfn/run_finder.sh:*	fx/chk tools are the kit finder's proof/purity checkers (kit tools, own run_* bounds), no generated matcher
+tests/mech/run_sabotage_matrix.sh:*	registry_check is the registry checker built for a sabotage row, no generated matcher
+tests/memfn/run_purity_reach.sh:*	$p/fx is the kit finder's purity driver (kit tool, no generated matcher)
+tests/memfn/run_deleg_sites.sh:*	$T/probe and $T/entry print the kit's vocabulary/entry table (kit tools, no generated matcher)
+tests/memfn/run_proof.sh:*	$tag.chk is the kit proof checker (kit tool, no generated matcher)
+tests/anchored/run_anchored_dead_entry.sh:*	$WORKDIR/probe is `int main(void){return 0;}` built to test for sanitizer support, not pcrec output
+tests/ci/cloud_san_shard.sh:*	$p/t is a trivial sanitizer-support probe (int main), not pcrec output
+tests/mech/sabotages/S230_cwmax_encoding_reader_dropped.sh:*	the hit is a SAB_REACH string DEFINITION naming cwmax_check (a checker, not a matcher), not an execution site
+tests/mech/sabotages/S231_cwmax_char_width_reverts_to_bytes.sh:*	same as S230: a SAB_REACH string definition for the cwmax checker
+scripts/measure.sh:*	$bin is the measurement instrument's own binary: its timing IS the measurement (the tests/bench rule)

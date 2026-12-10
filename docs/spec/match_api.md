@@ -208,11 +208,11 @@ own guard `PCREC_RX_SPAN_H`, on the same condition.
 refused.** The block opens
 
 ```c
-#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 112
-#error "pcrec: this artifact (abi 112) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
+#if defined(PCREC_RX_ABI_H) && (PCREC_RX_ABI_H + 0) != 115
+#error "pcrec: this artifact (abi 115) shares a translation unit with an artifact of a different abi; regenerate both with one pcrec"
 #endif
 #ifndef PCREC_RX_ABI_H
-#define PCREC_RX_ABI_H 112
+#define PCREC_RX_ABI_H 115
 ```
 
 so artifacts of one `abi` share the first block, and an artifact of another
@@ -1040,6 +1040,16 @@ attempt. The admission is `docs/design/compound.md` §B.4.
 whose assembled text exceeds an emitted-size cap ships the plain artifact
 (`limits.md` §8.4's `drop-compound` row).
 
+<a id="s3-7-p4"></a>[3.7¶4] **The choice is the pattern's, never the entry point's.** A pattern and
+its options compile to the same compound row (or none) whether they arrive
+as `--pattern`, as a library call or as an `.rxt` target. A target whose
+pattern calls an `.rxt` definition decides the split as the same matcher
+written with an inline `(?(DEFINE)...)` does: each part compiles the
+target's text under the target's own definition set. A part whose compile
+fails declines the row (admission conjunct A1b, `docs/design/compound.md`
+§B.4), never silently as another conjunct. A file that declares definitions
+the pattern never names does not change the choice.
+
 <a id="s3-8"></a>
 ### 3.8 `<prefix>_next` — the find-all iterator
 
@@ -1650,7 +1660,7 @@ compile time, where one exists.
 
 | # | field | type | meaning | mirror |
 |---|---|---|---|---|
-| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `112` | — |
+| 1 | `abi` | `unsigned` | the version of the artifact's emitted scaffolding ([below](#s6-p17)); `115` | — |
 | 2 | `flags` | `uint64_t` | the `PCREC_*` option bits as compiled, with the answer-preserving testing/tuning denials masked out ([below](#s6-p16)) | — |
 | 3 | `encoding` | `int` | `PCREC_ENC_*`: `0` byte, `1` utf8 (§9.1) | — |
 | 4 | `ncaps` | `int` | this artifact's caps slot count, all-in; always `== <PREFIX>_NCAPS` | `<PREFIX>_NCAPS` |
@@ -1808,22 +1818,32 @@ possessification costs a frame. To see what was asked for on a masked axis,
 
 <a id="s6-p17"></a>[6¶17] **`abi` is the version of the emitted SCAFFOLDING as a whole** (D76) — every
 declaration, comment and macro the artifact carries, not only
-`struct rx_info`'s layout. It is `112` on every artifact pcrec emits today; it
+`struct rx_info`'s layout. It is `115` on every artifact pcrec emits today; it
 is mirrored by the `PCREC_RX_ABI_H` guard value (§1) and by the provenance
 line (below), and by no macro.
 
-- <a id="s6-p18"></a>[6¶18] **What changes at a bump:** any change to the emitted scaffolding for
-  identical inputs, whether or not a struct offset moves — a new stamp line, a
-  moved table, a changed comment, an appended field. A bump is paired with a
-  re-pin of the codegen identity gate (`tests/codegen/
-  run_recursion_identity.sh`, comparison (B)) in the same change.
-- <a id="s6-p19"></a>[6¶19] **What is fixed within one `abi`:** the emitted output is byte-exact,
-  whole-file, comments included, for a given pattern, prefix and option set.
+- <a id="s6-p18"></a>[6¶18] **What changes at a bump:** any change to the emitted INTERFACE for
+  identical inputs: an entry, a symbol, the `rx_info` layout or its members, a
+  stamp macro's name or its set of values, and the file's scaffolding
+  (declarations, comment blocks, layout), whether or not a struct offset moves
+  — a new stamp line, a moved table, a changed comment, an appended field. A
+  bump is paired with a re-pin of the codegen identity gate (`tests/codegen/
+  run_recursion_identity.sh`, comparison (B)) in the same change. **What does
+  not change it:** a change that only alters which matcher program, or what
+  program text, a pattern gets (an engine or route selection, a fix, an
+  optimization); such a change re-pins (B) and leaves `abi` where it is
+  (D207).
+- <a id="s6-p19"></a>[6¶19] **What is fixed within one `abi`, and within one build:** the emitted
+  output of ONE pcrec build (one commit) is byte-exact, whole-file, comments
+  included, for a given pattern, prefix and option set. Across builds at one
+  `abi` the interface (¶18) is the same and the matcher program for a pattern
+  may differ; a caller who needs the program unchanged keys on the build, not
+  on `abi`.
   `-fcomments` and `-fno-comments` are two option sets whose artifacts differ
   in comment text and nothing else: the object file, the comment-excluded size
   and every emitted `#define` are identical between them. A caller diffing two
-  artifacts compiled at one `abi` with one option set and finding a difference
-  has found a pcrec bug.
+  artifacts compiled by one pcrec build with one option set and finding a
+  difference has found a pcrec bug.
 - <a id="s6-p20"></a>[6¶20] **What a bump does not carry, pre-v1:** no compatibility story and no
   announcement beyond the number itself (D40 regime 1; the bumped number
   discharges D37's announced-boundary requirement). There is no deprecation
@@ -2045,17 +2065,21 @@ pattern text as the caller wrote it, of that construct's own spelling (the `(?<=
 it opens, the second `+` of `a++`); the construct named is one the artifact still
 carries, so a construct a rewrite removed (the free atomic discharge, a spliced
 call) neither is named nor lends its offset. It can also name a BUILD OUTCOME: under `--engine=auto` a DFA build that
-overflows a cap (state count, table entries, the K7 element budget,
+overflows a cap (NFA or DFA state count, table entries, the K7 element budget,
 `tuning.md` §2.11) is a selection outcome, not a refusal, and the fallback
-artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"`;
+artifact stamps e.g. `"dfa overflowed: >32000 states at pattern offset 0"` (or `"dfa overflowed: >131072 NFA states at pattern offset 0"`);
 the offset is 0 by convention, because the reason belongs to the whole
 compile. Such an artifact can carry `RX_VM_PREFILTER "hybrid"` — the fallback's
 first rung rebuilds the prefilter from the count-collapsed language, and
 `RX_VM_PREFILTER_LANG_WHY "dfa overflow retry, exact nfa N"` says so
-(`tuning.md` §2.5, §2.17) — or `"none"`. Where a real construct (a capture
+(`"exact nfa over N"` when the NFA ceiling N was the cap crossed and the exact
+NFA was never built; `tuning.md` §2.5, §2.11¶4, §2.17) — or `"none"`. Where a real construct (a capture
 request, a `VM_ONLY` registry row) also forces the VM, that reason wins the
 stamp, and the overflow's effect on the prefilter still applies through a fact
-this stamp does not carry. An emitted-SIZE refusal does not change it.
+this stamp does not carry. An emitted-SIZE refusal does not change it, with one
+exception: under `--engine=auto` a DFA artifact the size-cap ladder declines to
+the VM (`limits.md` §8.4 rung 4b) stamps the declined artifact's figures,
+`"dfa over the emitted-size cap: N bytes (limit CAP) at pattern offset 0"`.
 
 <a id="s6-3-3-p3"></a>[6.3.3¶3] **`<PREFIX>_ENGINE_SEL`** — the same decision as a CLOSED TOKEN a consumer
 can bucket on; family (a), on every artifact, both engines. `_ENGINE_SEL` and
@@ -2068,19 +2092,28 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
 |---|---|
 | `"selected"` | `auto` chose on the AST and nothing overflowed — the common case on both engines. It also stands on the DFA artifact of a VM hybrid whose prefilter machines show the pattern matches nothing (§6.3.4's `"empty"`), which the empty engine answers in place of the VM; that switch keeps the value of the rung it was built on, so a hybrid built on a retry rung (`"collapsed-prefilter"`) keeps that value on the empty artifact |
 | `"forced"` | the caller named `--engine=vm` or `--engine=dfa`, so `auto` selected nothing |
+| `"declined-lookaround-dfa"` | a compile whose lookaround the DFA hosted (`tuning.md` §2.32 row 2) crossed the lookaround DFA's cells budget or another DFA or emitted-size limit (`limits.md` §3.3.4a), so the lookaround DFA was DECLINED: the artifact is the one the compile builds under `-fno-long-lookaround-dfa`, these stamps aside. It outranks every later value (`tuning.md` §2.17¶4): no admission or ladder value stamps a declined lookaround DFA. `RX_ENGINE_WHY` names the limit, one of four texts: `lookaround DFA: lower bound <lb> cells > budget <limit>`, `lookaround DFA: <n> cells > budget <limit>`, `lookaround DFA: ` followed by the crossed limit's own text with no `dfa overflowed: ` (e.g. `>10000 states`), or `lookaround DFA: emitted size <bytes> > <limit> bytes`, each followed by ` at pattern offset 0` |
 | `"declined-nullable-default"` | `auto`, nothing overflowed, and the ordinary hybrid's own exact prefilter language admits the empty match on every path that matters (`empty_admits`), so its forward+reverse pair could never dismiss a position; no prefilter survives. A pattern whose every empty match crosses a non-multiline start AND end anchor (`^(\s+)*$`) is not declined, and a `${…}` pattern is never declined here (its variable turns the prefilter off first); both read `"selected"`. `-fprefilter` overrides the decline, and an explicit `--engine=vm` reads `"forced"` (`tuning.md` §2.17) |
 | `"overflowed-dfa"` | `auto`, the DFA was to be the engine, its build overflowed a cap, and no prefilter survived the fallback |
 | `"overflowed-prefilter"` | `auto`, the VM was already chosen for another reason, and only its auto-selected prefilter's DFA overflowed, so the prefilter was dropped |
-| `"collapsed-prefilter"` | `auto`, a DFA build overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
+| `"collapsed-prefilter"` | `auto`, a DFA build or its NFA overflowed a STATE cap, and the retry kept a prefilter by rebuilding it from the count-collapsed language (`tuning.md` §2.5, §2.17) |
 | `"declined-nullable"` | `auto`, a retry offered the count-collapsed prefilter and it was declined because the collapsed language is nullable; no prefilter survives, and the artifact is the one this compile produced without that retry (`tuning.md` §2.17) |
-| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`) |
+| `"size-cap-retry"` | an emitted-SIZE cap (not a DFA state cap) refused the exact artifact and a retry rebuilt a smaller one that shipped (`limits.md` §8). The artifact's own stamps say which rung: on a VM hybrid, the count-collapsed prefilter survived (`RX_VM_PREFILTER_LANG "count-collapsed"`) or the ladder's last rung DROPPED the prefilter (`RX_VM_PREFILTER "none"` with `RX_VM_PREFILTER_WHY`); on a DFA artifact, the anchored match-here machine was dropped (`RX_DFA_MATCH "search-filter"`) or the premultiplied table was (`RX_DFA_TABLE` off `"premultiplied"`); on a VM artifact whose `RX_ENGINE_WHY` reads `"dfa over the emitted-size cap: …"`, the DFA itself was declined (`limits.md` §8.4 rung 4b): that artifact reads `RX_ENGINE "vm"`, `RX_VM_PREFILTER "none"` and carries NO `RX_VM_PREFILTER_WHY` (no prefilter was built and then dropped; the declined VM ships without one), so a consumer keys that rung on `RX_ENGINE_WHY`, never on `RX_VM_PREFILTER_WHY` |
 
-- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express:
+- <a id="s6-3-3-p4"></a>[6.3.3¶4] **The last five are all "fell back"**, which `_ENGINE_WHY` cannot express (one exception: a `"size-cap-retry"` VM artifact whose DFA was declined, `limits.md` §8.4 rung 4b, carries `"dfa over the emitted-size cap: …"` in `_ENGINE_WHY`):
   the four overflow values share one prose string (`"dfa overflowed: …"`) and
   differ in what survived; `"size-cap-retry"` differs in which CAP fell back.
   A consumer asking "did this compile fall back?" tests for all five.
   `"declined-nullable-default"` is not among them: nothing overflowed, and it
-  sits beside `"selected"`/`"forced"`.
+  sits beside `"selected"`/`"forced"`. `"declined-lookaround-dfa"` is not
+  among them either, but it HIDES them: the artifact it stamps is the one the
+  compile builds under `-fno-long-lookaround-dfa`, and that artifact may itself
+  be a fallback (`"collapsed-prefilter"`, `"size-cap-retry"`, any of the five)
+  whose value the outrank replaces; its `_ENGINE_WHY` names the limit that
+  declined the lookaround DFA, not that fallback. So a consumer asking "did
+  this compile fall back?" also tests `"declined-lookaround-dfa"`, and reads
+  the answer from the artifact's other stamps (`RX_VM_PREFILTER_LANG`,
+  `RX_VM_PREFILTER`, `RX_DFA_MATCH`) as for `"size-cap-retry"`.
 - <a id="s6-3-3-p5"></a>[6.3.3¶5] **`"declined-nullable"` and `"overflowed-dfa"` are different outcomes**
   though both carry `RX_VM_PREFILTER "none"`: the first is a rescue refused as
   useless, the second one that was unavailable.
@@ -2089,7 +2122,7 @@ fit site; neither is parsed to produce the other. No `rx_info` mirror;
   refused; the first says there was never a rung.
 - <a id="s6-3-3-p7"></a>[6.3.3¶7] **The two size-cap rungs cannot both fire on one compile** (the prefilter
   rungs need a VM hybrid, the drop rungs a DFA artifact); which contributor a
-  retry dropped is read off the artifact's own stamps.
+  retry dropped is read off the artifact's own stamps (the DFA rungs that fired before a rung 4b decline show only as the compile's notes, not in the artifact).
 - <a id="s6-3-3-p8"></a>[6.3.3¶8] **Under `--engine=vm` or `--engine=dfa` the value is `"forced"` and says
   nothing about a retry**, which is not gated on `auto`: a drop rung changes an
   entry-point FORM inside the engine the caller demanded, which is compatible
@@ -2134,7 +2167,7 @@ apart. Mirrored by `rx_info.scan`.
 | `"landmark-walk"` | the pattern's one branch passes a byte class L whose bytes the part before it can never consume (`tuning.md` §2.54): the search finds each occurrence of L from `search_from` up, walks the artifact's reverse machine of that prefix and L back from it to the smallest possible start, and runs the anchored machine once from there; where that run already read past the next occurrence, it continues as the `"unanchored"` scan from that start |
 | `"char-step"` | the pattern needs a character set that is not byte-expressible under `-e utf8` (UCP `\b`/`\B`, `cli.md` §1.9¶7): the forward machine steps an ASCII byte through its table and a whole non-ASCII character (or one ill-formed byte) as one symbol, the end is found by that walk, and the start by the reverse machine stepping back the same way (`<PREFIX>_DFA_START "reverse-pass"`); no prefilter, skip or scan edge runs in front of it at this build, and a failing `<prefix>_match` runs the whole walk (`<PREFIX>_DFA_MATCH "search-filter"`, §3.2¶6) |
 | `"attempt"` | the per-start-position computed-goto loop a `^`/`\A`-bearing pattern takes |
-| `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
+| `"empty"` | the start analysis proves the pattern matches nothing (`\B\b`, `\b\B`, `\d\b\w`, `a\bb`, and their `^`-anchored spellings), or no state of the machine accepts (`ab\Gcd`; abi 100), or none a search can reach does (`a$b`, `^a$b`, `\Aa\zb`, `a\Zb`: the only accept follows a byte the position assertion excludes; abi 114): the search body is one `return 0` with no table, loop or skip, on either engine. A VM hybrid whose prefilter machines admit no match under `--engine=auto` is this DFA artifact (`RX_ENGINE "dfa"`), not a VM program behind an empty prefilter (`(a)\b(b)`, `(?=a)\Kb`; abi 102; the `never_matches` fact, `facts_listing.md` §4.1.2¶12). The anchored entries (`<prefix>_match`, `_match_caps`, `_in`) of such a pattern answer `-1` always and never give up (`-3` frames, or a step budget), which a VM artifact of the same pattern could |
 
 <a id="s6-3-4-p3"></a>[6.3.4¶3] **`<PREFIX>_DFA_PREFILTER`** — the candidate-start mechanism of the scan.
 Mirrored by `rx_info.prefilter` on a DFA artifact and a hybrid. Its values
@@ -2436,7 +2469,7 @@ absent PROVIDED `<PREFIX>_REQ_WHY` reads `"emitted"`. `"none"` does not mean
 "no required literal": a caselessly folded literal, an alternation with no
 common byte and `-fno-req-byte` all report it.
 
-<a id="s6-3-7-p6"></a>[6.3.7¶6] **`<PREFIX>_REQ_RUN`** — a literal run every successful attempt must contain. An attempt is the search's try at one start position; a successful attempt consumes the run, contiguous, between that position and the end of its match. The reported match can begin later than the attempt (`\K`), so the run can lie partly or wholly before the reported start: `ab\Kcd` states `abcd` while its match is (2,4). Where no `\K` moves the start, the attempt's span is the match's. The run may also BEGIN before the attempt, inside a positive lookbehind, by at most the lookbehind's declared length in bytes: `(?<=foo)bar` states `foobar`, three of whose bytes no match consumes (`<PREFIX>_REQ_HANDOFF` `"-3"`, ¶11); the part the attempt consumes is unchanged.
+<a id="s6-3-7-p6"></a>[6.3.7¶6] **`<PREFIX>_REQ_RUN`** — a literal run every successful attempt must contain. An attempt is the search's try at one start position; a successful attempt consumes the run, contiguous, between that position and the end of its match. The reported match can begin later than the attempt (`\K`), so the run can lie partly or wholly before the reported start: `ab\Kcd` states `abcd` while its match is (2,4). Where no `\K` moves the start, the attempt's span is the match's. The run may also BEGIN before the attempt, inside a positive lookbehind, by at most the lookbehind's declared length in bytes: `(?<=foo)bar` states `foobar`, three of whose bytes no match consumes (`<PREFIX>_REQ_HANDOFF` `"-3"`, ¶11); the part the attempt consumes is unchanged. Likewise the run may extend past the attempt's consumed end, into a positive lookahead's bytes: `bar(?=baz)` states `barbaz`, the last three bytes tested by every match and consumed by none.
 
 ```c
 #define RX_REQ_RUN "2e746172@0"   /* every match contains ".tar"; the
@@ -3352,11 +3385,15 @@ typedef struct {
     int                window_search_width; /* 0 = PCREC_DEFAULT_WINDOW_SEARCH_WIDTH,
                                                else 1 .. PCREC_ANCHORED_MAX_STATES - 1;
                                                ¶7e */
+    uint64_t           max_lookaround_dfa_cells; /* RAISE-ONLY; the lookaround
+                                               DFA's cells budget; 0 = built-in;
+                                               ¶7f */
 } pcrec_options;
 ```
 
-- <a id="s8-2-p2"></a>[8.2¶2] **The six `max_*` members are RAISE-ONLY**: a value below the built-in
-  default is refused as a malformed option, so no caller can use one to
+- <a id="s8-2-p2"></a>[8.2¶2] **The seven `max_*` members are RAISE-ONLY**: a value below the built-in
+  default is refused as a malformed option (`pcrec_compile` returns `-1`, the
+  message naming the member, before any attempt), so no caller can use one to
   manufacture a refusal. `warn_emit_bytes` is not raise-only: it never refuses,
   so lowering it cannot break a build. `docs/spec/limits.md` is their home.
 - <a id="s8-2-p3"></a>[8.2¶3] **`encoding` is a PER-COMPILE-CALL scalar** (D58), carried in this field and
@@ -3411,6 +3448,8 @@ language refuses the compile through `pcrec_error`.
 <a id="s8-2-p7d"></a>[8.2¶7d] **`memfn_simd`** is the CPU target list of `-fmemfn-simd=LIST` (`cli.md` §1.24): NULL (the default) for none. With `PCREC_FORCE_MEMFN_SIMD` set, NULL means the host family's default list and a LIST means exactly those targets; a list without the force bit, or beside `PCREC_NO_MEMFN_SIMD`, is refused. The tokens are the kit's, parsed by the kit before any pass runs; an unknown or empty token, a list of more than one target, or a list mixing families, refuses the compile through `pcrec_error`, the kit's text unchanged where the kit refused. It is not a flag bit and does not move `rx_info.flags`; the target it resolves to is the artifact's (§6.3.10¶14). `pcrec_cpu_targets_tsv` returns the listing of `cli.md` §2.16.
 
 <a id="s8-2-p7e"></a>[8.2¶7e] **`window_search_width`** is `--window-search-width=N` (`tuning.md` §2.56): the widest fixed-width match, in subject BYTES, the window search reports with no matching engine (`<PREFIX>_DFA_SCAN "cover"`, §6.3.4¶2); a wider one runs the engine with the same answers. 0 (the default) is the built-in `PCREC_DEFAULT_WINDOW_SEARCH_WIDTH`; otherwise the legal range is 1 to `PCREC_ANCHORED_MAX_STATES` less one, and a value outside it makes `pcrec_compile()` return -1 with `invalid window_search_width` in `pcrec_error`, never clamped (`limits.md` §3.12¶3). Settable both ways; a compound artifact's parts compile with their parent's value. It is not a flag bit and does not move `rx_info.flags`.
+
+<a id="s8-2-p7f"></a>[8.2¶7f] **`max_lookaround_dfa_cells`** is `--max-lookaround-dfa-cells=N`: the cells budget of a compile attempt whose lookaround the DFA hosts, over which the lookaround DFA is declined (`limits.md` §3.3.4a). Raise-only (¶2); 0 is the built-in `PCREC_MAX_LOOKAROUND_DFA_CELLS`. It is not a flag bit and does not move `rx_info.flags`.
 
 <a id="s8-2-p8"></a>[8.2¶8] **`features`** applies the CLI's `--features` lever per `pcrec_compile()` call:
 a comma-separated module-name list spelled as `pcrec --list-syntax`'s `module`

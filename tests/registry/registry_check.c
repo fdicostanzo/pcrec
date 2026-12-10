@@ -2117,6 +2117,12 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
      * manifest requires every such lookaround to take the DFA by default and
      * the VM under the flag. */
     opt.flags |= PCREC_NO_CTX_NODE;
+    /* [CHECKERS] U3 step 2 (checkers.md 6.3, the third per-row line): a
+     * denied `ctx-node` lookaround falls to the `product` row, which hosts it
+     * on the DFA once it is on by default; its deny keeps the witness on the
+     * configuration the VM_ONLY column describes (a default no-op until the
+     * flip). */
+    opt.flags |= PCREC_NO_LONG_LOOKAROUND_DFA;
     memset(&out, 0, sizeof out);
     memset(&perr, 0, sizeof perr);
     bool okrefuse;
@@ -2148,6 +2154,47 @@ static bool eng_refuses_by_name(const char *feats, const char *allow,
     }
     pcrec_enabled_set_spec("none", err, sizeof err);
     return okrefuse;
+}
+
+/* [CHECKERS] U1 (checkers.md §2.3): THE LOOKAROUND'S VM_ONLY HAS ONE
+ * SOURCE, the `lookaround` lowering row's mask column (src/parse/ctxnode.c,
+ * the table's fallback, its LAST row), which the engine verdict's `look-row`
+ * reads. registry.c's rows keep VM_ONLY as the REGISTRY's DISPLAYED value, and
+ * this is the tie between the two displays: every registry row whose atom
+ * port is `pcrec_laport_group` (found by the PORT FIELD, not by macro name)
+ * carries exactly that mask. The population is counted and pinned (6
+ * `GROUP_LA`/`GROUP_LA_T` rows + 12 `VERB_LA` rows), so a row that stops
+ * reaching the port, or a new one, is seen. */
+static void check_look_row_tie(void)
+{
+    const PcrecLookRow *fb = &pcrec_look_rows[pcrec_look_nrows - 1];
+    int n = 0, bads = 0;
+    if (strcmp(fb->name, "lookaround") != 0) {
+        bad("look-row tie: the lowering table's fallback row is '%s', not 'lookaround'",
+            fb->name);
+        return;
+    }
+    for (int k = 0; k < RK_COUNT; k++) {
+        size_t nr;
+        const RegRow *rows = pcrec_registry((RegKind)k, &nr);
+        for (size_t i = 0; rows && i < nr; i++) {
+            const RegRow *r = &rows[i];
+            if (r->aport.kind != PORT_FN || r->aport.fn != pcrec_laport_group) continue;
+            n++;
+            if (r->engines != fb->mask) {
+                bad("look-row tie: registry row '%s' displays engines 0x%x but the "
+                    "`lookaround` lowering row's mask column is 0x%x", r->syntax,
+                    r->engines, fb->mask);
+                bads++;
+            }
+        }
+    }
+    if (n != 18) {
+        bad("look-row tie: %d registry rows carry pcrec_laport_group, pinned 18", n);
+        return;
+    }
+    if (!bads) ok("look-row tie: the 18 pcrec_laport_group registry rows display the "
+                  "`lookaround` lowering row's mask column");
 }
 
 static void check_engine_capability(void)
@@ -3638,6 +3685,7 @@ int main(void)
 
     printf("\n== [M6.4.2/D67] SR-8 is BUILT: engine-capability refusal, per row ==\n");
     check_engine_capability();
+    check_look_row_tie();
     check_index_shape_witnesses();
     check_free_discharge();
 

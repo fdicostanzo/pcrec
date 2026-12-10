@@ -1,0 +1,8 @@
+(?<=ba)c|ba[cd]                cases=  7737 wrong=    0 states=(7, 7, 11, 11) minwit=-
+ba[cd]|(?<=ba)c                cases=  7737 wrong=    0 states=(7, 7, 11, 11) minwit=-
+(?<=ba)d|ba[cd]                cases=  7737 wrong=    0 states=(7, 7, 11, 11) minwit=-
+ba[dc]|(?<=ba)d                cases=  7737 wrong=    0 states=(7, 7, 11, 11) minwit=-
+(?<!ba)c|ba[cd]                cases=  7737 wrong=    0 states=(7, 7, 14, 14) minwit=-
+(?<=b)ac|b?a[bc]               cases=  2005 wrong=    0 states=(8, 4, 10, 10) minwit=-
+(?<=ab)c|b[cd]                 cases=  7737 wrong=    0 states=(7, 5, 11, 11) minwit=-
+TOTAL site=search proj=exact gen=exh cases=48427 wrong=0 {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'}

@@ -183,6 +183,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -481,6 +482,12 @@ witness attempt    none               '^abc'
 # so nothing but this row tests it.
 witness empty      none               '\B\b'
 witness empty      none               '^\B\b'
+# K178: a never-match whose only accept sits behind a position view's step on
+# a byte other than its guard's (the `b` after `a$`): the proof walks the
+# views a run reaches, so both routes are empty (the scan over every state
+# read `no` and stamped "unanchored"/"attempt").
+witness empty      none               'a$b'
+witness empty      none               '^a$b'
 # [OPT-K] THE TWO OFFSET-SET FORMS, and a REQUIRED synthetic witness each: the
 # corpus's own patterns are short and mostly reach the form through `\b`, so
 # the unbounded arm has no natural population at all ([CHK-2] piece 3's rule —
@@ -796,7 +803,21 @@ echo "population: $npat distinct corpus patterns extracted (floor 2620; LC_ALL=C
 # own encoding-aware suites; here they are honest refusals, not eaten
 # population. Ceiling 550 keeps the guard's headroom shape (~1.18x, as 400
 # was to 289).
-[ "$nrefused" -le 550 ] || bad "[population] $nrefused patterns REFUSED (ceiling 550; 468 measured 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
+# CEILING RE-PINNED 2026-12-02 ([VLOOKBEHIND] stage 2, lane vlbbuild, manager
+# ruling R-3): 631 measured. Against base 8ff7e28c9 (526 refused over its own
+# population) the 107 extra refusals are ALL new corpus cells refused by design
+# (the vlbd27 stage-2 refusal cells and the five K167 chain cells), 0 patterns
+# that base accepted are now refused, and 2 base refusals now compile (the
+# stage-2 acceptances `(a)(?<=\1)x`, `(a|bc)(?<=\1)x`). Cause classes: unbounded
+# 43, contains-it 20, duplicated name 11, branch-reset unbuilt 7, the 255 cap /
+# 65535 ceiling 13, variable or consuming callout 5, emitted-code size cap (K167)
+# 5, missing group 3. Ceiling 655 (manager ruling R-4): the measured 631 plus
+# the slack the old pin had over base's own count (550 - 526 = 24). There is
+# no formula; a wider ceiling would hide that many future regressions.
+# RE-PINNED AGAIN 2026-12-03 (lane vlbland, landing check): 618 measured by
+# vlbfix4's make test (its box job 304-...test; the lane's later fixes only
+# removed refusals), ceiling 642 = 618 + the same 24.
+[ "$nrefused" -le 642 ] || bad "[population] $nrefused patterns REFUSED (ceiling 642; 618 measured 2026-12-03, 631 2026-12-02, 468 2026-09-05, 289 2026-08-25) — a feature gate or a compiler bound is eating the population"
 echo "artifacts : $ndfa DFA ($nempty of them the empty engine: body is one \`return 0\`), $nvm VM ($nvmhy of them hybrids that inline a DFA scan, $nvmhyempty of THOSE inlining an empty one; $nvmpl plain), $nrefused refused"
 echo "DFA artifacts     prefilter: $(dist "$WORKDIR/seen_pf")"
 echo "DFA artifacts     scan     : $(dist "$WORKDIR/seen_scan")"
@@ -960,6 +981,10 @@ fi
 # contradicts the consumed byte. libpcre2 10.46 (non-UTF, no flags -- the census compiles without the block's
 # flags) matched none of them on 22 probe subjects; (?<=a)(?<=A)c and (?<=a)(?<=B)c carry /i in their
 # witness blocks (live there) but are case-sensitively empty, the form this census compiles. Bucket +11.
+# [K178] the last 19 members (from `$a` on) joined when the never-match proof
+# began reading only REACHABLE states. Each is CONFIRMED never-matching by
+# libpcre2 10.46: every subject over 'abcxyz-<nl> _' up to length 5 at every
+# start offset 0..len (654321 trials per pattern, 0 matches; lane k178fix3).
 EMPTY_MANIFEST='\B\b
 \b\B
 abcd(?:\b)+efgh
@@ -1250,7 +1275,26 @@ a\K\bb
 (?<=x)b(?<=c)
 (?>(?<=a)(?<=b))c
 (ab)(?<=a)c
-x(?<=y)z'
+x(?<=y)z
+$a
+(?(DEFINE)(?<g>a\z))x(?&g)b
+(?m)(?<=\n[ab])$[ab]+?
+(?m)a$b
+-+?(?:(?=\w)|(?<=\w))$
+-+?\Zb
+-{0,}?\Z-
+[ab]*\z\W
+\A(?:x*\Zy|x*\zz)
+\Aa*(?:\Zb|\zc)
+\Aa\zb
+\Zx
+\zabc
+\zx
+^a$b
+a$\nb
+a$b
+a\Zb
+ab\zcd'
 sed -n 's/^EMPTYPAT //p' "$WORKDIR/verdicts" | LC_ALL=C sort -u > "$WORKDIR/empty_seen"
 printf '%s\n' "$EMPTY_MANIFEST" | LC_ALL=C sort -u > "$WORKDIR/empty_want"
 if cmp -s "$WORKDIR/empty_seen" "$WORKDIR/empty_want"; then

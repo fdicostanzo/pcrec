@@ -161,7 +161,7 @@ static void fd_decisions(Ctx *cx, FactsRows *r, const char *enc,
 }
 
 /* THE HOOK the driver calls once, on the final attempt's success path, after
- * the force loop (src/core/compile.c's `facts_force`). */
+ * the force loop (`pcrec_facts_force_all`, one FAIL frame per forced ask). */
 static void fd_hook(Ctx *cx, const char *artifact, size_t len, void *ud)
 {
     FactsRows *r = ud;

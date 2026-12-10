@@ -59,7 +59,10 @@ SAB_COUNT=1
 # assertion line is per RECOVER action now (the pinned row's P0/P3 routing
 # assertion, the landing row's unseeded assertion); the plant deletes the
 # pinned call. Same detector (section 7's wiring grep).
-SAB_BEFORE='    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa, job->dfa.s0);'
+# RE-ANCHORED 2026-12-07 (lane pinproof, r188 F7): the call lost its `fs`
+# argument (the assert reads the machine's own seed-fact primitive); same
+# call, same detector.
+SAB_BEFORE='    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa);'
 SAB_AFTER='    if (act == CRA_SEARCH_FROM)  { /* SABOTAGE S223: the P0/P3 routing assertion CALL is
      * deleted here. The function definition below is untouched and becomes
      * dead code -- the wiring grep in run_search_pinned.sh section 7 is the

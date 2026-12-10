@@ -1,0 +1,7 @@
+bar(?=baz)                     cases=  7737 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+a(?=bc)b?                      cases=  2005 wrong=    0 states=(5, 5, 8, 3, 5) minwit=-
+a+?(?=a?b)                     cases=  2005 wrong=    0 states=(6, 6, 7, 3, 4) minwit=-
+(?<=ab)c+                      cases=  2005 wrong=   68 states=(7, 5, 5, 4, 9) minwit=(3, 'abc', 1, None, (2, 3))
+(?<!foo)bar                    cases= 22461 wrong=   60 states=(11, 8, 10, 7, 17) minwit=(4, 'abar', 1, None, (1, 4))
+(?<=ab?)b*                     cases=  2005 wrong=  689 states=(7, 3, 4, 6, 8) minwit=(1, 'a', 1, None, (1, 1))
+TOTAL site=search gen=exh cases=38218 wrong=817 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=none revend=primed declined={'cover': 0, 'revend': 3}

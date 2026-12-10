@@ -1,0 +1,100 @@
+# tests/lookaround/product_never.rxt -- K178 (lane k178fix, 2026-12-06): a
+# lookbehind PRODUCT that can never match, whose only accept is reached from
+# an INFEASIBLE start-index cell. The builder fills the column's whole cross
+# product (priming row x context atom); a cell pairing the row "the last
+# byte was b" with the atom "the last byte is not b" is selected by no scan,
+# and its seed is the one state from which the accept is reachable. A proof
+# that read every state (or every cell) said `no`; since K178 the walk
+# starts only in the cells a priming run can select, and each artifact here
+# is `RX_DFA_SCAN "empty"` (tests/lookaround/run_product_emit.sh's FILES row
+# reads it). Satisfiable near misses (`(?<=ab)(?<!a)c`) are the negative
+# control in tests/core/product_check.c's never-match line.
+#
+# Run two ways: by test-corpus like every file here (a default compile, the
+# VM answers), and by run_product_emit.sh under `--harness=product
+# --engine=dfa`.
+#
+# Generated: python3 tests/lib/p2gen.py tests/lookaround/product_never.gen.py
+# EVERY EXPECTATION WAS PRODUCED BY libpcre2 10.46 (tests/lib/p2gen.py over
+# p2probe).
+
+# THE TRIAGE'S WITNESS: after `ab` the last byte is `b`, so `(?<!b)` fails.
+pattern (?<=ab)(?<!b)c
+features lookaround
+n "abc"
+n "xabc"
+n "abcabc"
+n "bc"
+n "c"
+n "ac"
+n "abbc"
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abcc"
+ns 2 "xabc"
+
+# A three-byte window.
+pattern (?<=abc)(?<!c)d
+features lookaround
+n "abcd"
+n "xabcd"
+n "abd"
+n "cd"
+ns 3 "abcd"
+ns 1 "abcd"
+
+# A class in the window: the priming table keys on classes.
+pattern (?<=a[bc])(?<![bc])x
+features lookaround
+n "abx"
+n "acx"
+n "ax"
+n "x"
+ns 2 "acx"
+ns 1 "abx"
+
+# A repeated byte.
+pattern (?<=aa)(?<!a)x
+features lookaround
+n "aax"
+n "ax"
+n "x"
+n "baax"
+ns 2 "aax"
+ns 3 "baax"
+
+# Three lookbehinds, the third contradicting the second.
+pattern (?<=b)(?<!ab)(?<=ab)c
+features lookaround
+n "abc"
+n "xabc"
+n "abcabc"
+n "bc"
+n "c"
+n "ac"
+n "abbc"
+ns 1 "abc"
+ns 2 "abc"
+ns 3 "abcc"
+ns 2 "xabc"
+
+# MOVED FROM product_edge.rxt (it was an edge-FOLD witness, a dead branch whose
+# edge distances sat on unread states): the whole pattern is dead (`$` then
+# `[ab]`), an EOL-class instance on a product; now `empty`, no edge table.
+pattern (?m)(?<=\n[ab])$[ab]+?
+features lookaround,assertions,modifiers
+n "\x0aa"
+ns 1 "\x0aa"
+ns 2 "\x0aa"
+n "\x0aab\x0a"
+ns 1 "\x0aab\x0a"
+ns 2 "\x0aab\x0a"
+ns 3 "\x0aab\x0a"
+ns 4 "\x0aab\x0a"
+n "a\x0ab"
+ns 1 "a\x0ab"
+ns 2 "a\x0ab"
+ns 3 "a\x0ab"
+n ""
+n "\x0a"
+

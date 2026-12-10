@@ -16,17 +16,18 @@
 # term evaluates a ladder of K values, so if a ladder attempt's refusal were
 # ever allowed to escape — which is exactly what the design's first draft
 # specified, before `pcrec_ctx_fail` turned out to be a `longjmp` to the compiler's
-# single recovery point — this pattern would REFUSE after the change, citing
+# single FAIL recovery point — this pattern would REFUSE after the change, citing
 # a limit its own artifact never reaches, at a K the caller never asked for.
 # A cell here that simply MATCHES is the regression test for that: it can only
 # pass if the trial's failure was discarded at the recovery point.
 #
 # `engine vm` is REQUIRED here and is not a convenience. On the default axis
-# this pattern refuses much earlier, at NFA construction ("NFA exceeds 131072
-# states") — a pre-existing limit that has nothing to do with the size term,
-# and a cell that refused for THAT reason would pass whether or not the ladder
-# leaked a trial's failure. Forcing the VM engine skips the NFA build and puts
-# the pattern exactly where the property under test lives. (Found by writing
+# this pattern overflows at NFA construction ("NFA exceeds 131072 states"; since
+# K179 auto declines that to the VM, and `--engine=dfa` refuses) — a limit that
+# has nothing to do with the size term, and a cell that took THAT route would
+# pass whether or not the ladder leaked a trial's failure. Forcing the VM
+# engine skips the NFA build and puts the pattern exactly where the property
+# under test lives. (Found by writing
 # the cell without it and watching it fail for the wrong reason.)
 
 pattern (?:(?:(?:(?:(?:(?:a|b){41}){41}){41}){41}){41}){41}

@@ -3,8 +3,10 @@
 # prints separately) for a check whose budget is a CPU-TIME cap sized
 # against a QUIET box.
 #
-# WHY A CPU CAP IS NOT ENOUGH ON ITS OWN. tests/resource's 45s compile-CPU
-# ceiling (K7_CPU) is already wired through `scripts/watchdog -c` — CPU
+# WHY A CPU CAP IS NOT ENOUGH ON ITS OWN. tests/resource's compile-CPU
+# ceiling (K7_CPU: 45s when this was written, 10s since [DFA-MIN-FAST] B2
+# removed the K25 minimization cost it priced; the 45s figures below are
+# that era's record) is already wired through `scripts/watchdog -c` — CPU
 # time, summed across the tree, not wall — which docs/dev/decisions.md D45
 # and tests/lib/gen_timeout.sh's own header call "load-RESILIENT". Resilient
 # is not immune: docs/testing.md's own measurement is that CPU-time

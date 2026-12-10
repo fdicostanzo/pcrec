@@ -924,7 +924,7 @@ Ast *pcrec_ast_class_from_bits(Ctx *cx, const unsigned char bits[32],
  * non-ASCII uppercase letters, which is neither `Lu` nor `L&` and is wrong
  * on every non-ASCII cased letter. So the CALLER owns caselessness — module
  * `unicode-props` picks the right span before it gets here (mod_uprops.c's
- * `uprops_lookup`) — and this function must not fold on top of a set that
+ * call to `pcrec_ucd_find`) — and this function must not fold on top of a set that
  * already answered the question.
  *
  * The input list is required to be SORTED (the generator emits it canonical
@@ -1569,7 +1569,7 @@ static bool try_quant(Ctx *cx, int *rmin, int *rmax);
  *
  * pcrec_ctx_fail's longjmp still bypasses the exit, and that is correct: it abandons
  * the parse. Verified structurally rather than assumed — `src/core/compile.c`
- * holds the ONLY setjmp in the tree, its failure branch runs job_cleanup and
+ * holds the compile's FAIL setjmp, its failure branch runs job_cleanup and
  * returns, and `Ctx` is a stack-local zeroed per pcrec_compile call, so no
  * caller can ever observe a half-unwound depth.
  *
@@ -2334,6 +2334,43 @@ void pcrec_parse_mods_init(Ctx *cx)
      * reached from the CLI spelling. Under `-e utf8` the encoding implies it. */
     if (m->ucp && !pcrec_feature_enabled(cx->enabled_features, FEAT_UCP))
         pcrec_ctx_fail(cx, 0, "--ucp requires module 'ucp'");
+}
+
+/* [CHECKERS] r163 R-2 THE SUB-PARSE SWAP, one spelling for `\Z`'s definition
+ * (src/parse/definitions.c) and an `.rxt` definition (rxt_compose.c): the
+ * saved context is an arena record on `Ctx.psave`, so a jump that skips
+ * `pcrec_parse_sub_leave` is undone by the recovery frame's `parse-context`
+ * row (src/core/frame.c) and nothing points into a dead stack frame (the
+ * sub-parse's options live in the record). */
+void pcrec_parse_sub_enter(Ctx *cx, const char *pat, uint64_t flags)
+{
+    ParseSave *s = pcrec_arena_alloc(&cx->arena, sizeof *s);
+    *s = (ParseSave){
+        .outer = cx->psave, .pat = cx->pat, .patlen = cx->patlen, .pos = cx->pos,
+        .optrun_end = cx->optrun_end, .depth = cx->depth, .lb_open = cx->lb_open,
+        .in_quote = cx->in_quote, .ncap = cx->ncap,
+        .enabled_features = cx->enabled_features, .mods = cx->mods, .opt = cx->opt,
+        .named_groups = cx->named_groups, .n_named_groups = cx->n_named_groups,
+        .pending_refs = cx->pending_refs, .n_pending_refs = cx->n_pending_refs,
+        .code_def = cx->code_def, .subopt = *cx->opt,
+    };
+    s->subopt.flags = flags;
+    cx->psave = s;
+    cx->pat = pat;
+    cx->patlen = strlen(pat);
+    cx->pos = 0;
+    cx->depth = 0;
+    cx->in_quote = false;
+    cx->opt = &s->subopt;
+}
+
+void pcrec_parse_sub_leave(Ctx *cx)
+{
+    ParseSave *s = cx->psave;
+    if (!s)
+        pcrec_ctx_fail(cx, 0, "internal error: a sub-parse left with none open");
+    pcrec_parse_ctx_restore(cx, s);
+    cx->psave = s->outer;
 }
 
 /* The group-body entry point: p_alt_info directly, with no trailing-garbage

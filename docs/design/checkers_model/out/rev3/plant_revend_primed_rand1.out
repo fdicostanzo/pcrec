@@ -1,0 +1,61 @@
+(?!a?a?|a?b)(?:(?![bc]|[bc])a{0,2}?a*|a(?<=b[bc])a*?)+?c*|(?:b?b|(?:b??ca|a)+(?<!ba?|a?[bc]b{1,2}))? cases=  2005 wrong=    0 states=(20, 9, 17, 5, 12) minwit=-
+(?!aaa?)(?:c{0,2}?|(?:ac*?a??)?c+?b+?)(?<=a?) cases=  2005 wrong=    0 states=(5, 5, 13, 3, 10) minwit=-
+(?!c|b)a                       cases=  2005 wrong=    0 states=(3, 3, 5, 2, 4) minwit=-
+(?:(?!b{1,2}[bc]c|aa?a?)[^a]*)*|(?:(?:b+?.?a*?|[^a]??c{1,2}a*)c+|(?:a*b?|b)a?)+[ab] cases=  2005 wrong=    0 states=(7, 7, 108, 7, 22) minwit=-
+(?:(?!b{1,2}cb)){0,2}?|[^a]b?? cases=  2005 wrong=    0 states=(2, 2, 17, 5, 5) minwit=-
+(?:(?:b{0,2}?a{0,2}?)+?c+[^a]|a+?b(?<!bb|a?))c+(?!b{1,2}|b[bc])|a(?<!b{1,2}b|c[bc]) cases=  2005 wrong=    0 states=(34, 18, 17, 2, 11) minwit=-
+(?:(?:c+?b{0,2}?b?|b)*)+a*?|(?<![bc])b cases=  2005 wrong=    0 states=(5, 2, 8, 3, 9) minwit=-
+(?:(?:ca+){0,2}?(?:ba|c{1,2})b{1,2}|(?<!ca?))+?[ab](?=bb{1,2}[bc]|[bc][bc])|(?<=aa?|b{1,2}a?c)(?=ca?[bc]) cases=  2005 wrong=    0 states=(164, 51, 54, 26, 34) minwit=-
+(?:(?<=b[bc]b)c.??|(?:b|a?b*?)??)??c* cases=  2005 wrong=    0 states=(12, 2, 16, 7, 23) minwit=-
+(?:(?=[bc]b)(?<!a[bc][bc]|b{1,2})[^a])??(?:(?<!c[bc]c|[bc]b{1,2})) cases=  2005 wrong=    0 states=(28, 8, 22, 25, 26) minwit=-
+(?:[ab]+?b(?:.+?a+a*){0,2}?)+?[^a]|(?<=b{1,2}b{1,2}b)a? cases=  2005 wrong=   74 states=(77, 28, 498, 5, 20) minwit=(3, 'bbb', 1, None, (3, 3))
+(?:c(?:b?[^a]?)+)*(?!ca?[bc])(?<!aaa?|bc) cases=  2005 wrong=    0 states=(35, 17, 25, 21, 16) minwit=-
+(?<![bc][bc])a+(?:(?<=c|[bc]a)c|(?!ac|c)b*(?=[bc]b|b{1,2}))+|(?=ca?b|aa?) cases=  2005 wrong=    0 states=(29, 17, 34, 21, 18) minwit=-
+(?<![bc]a)b*?b??|(?:c?(?=[bc]b{1,2}b)a{1,2})b+(?!c) cases=  2005 wrong=    0 states=(7, 3, 24, 20, 11) minwit=-
+(?<!a)a{0,2}?(?<!a?cb{1,2})|b+ab* cases=  2005 wrong= 1071 states=(16, 9, 15, 8, 23) minwit=(1, 'b', 1, None, (1, 1))
+(?<!a[bc]c)|(?<!cbc)a          cases=  2005 wrong= 1601 states=(16, 3, 10, 10, 20) minwit=(1, 'a', 1, None, (1, 1))
+(?<!b{1,2}b{1,2}b{1,2})(?:c+?){0,2}?(?=[bc]) cases=  2005 wrong=    0 states=(12, 4, 12, 11, 15) minwit=-
+(?<!c[bc])                     cases=  2005 wrong= 1425 states=(8, 4, 5, 5, 10) minwit=(1, 'a', 1, None, (1, 1))
+(?<=a?a?|c)|b??b+              cases=  2005 wrong=    0 states=(2, 2, 3, 1, 3) minwit=-
+(?<=a[bc]b{1,2})(?<!b{1,2}c)   cases=  2005 wrong=  218 states=(16, 5, 8, 8, 16) minwit=(3, 'abb', 1, None, (3, 3))
+(?<=b{1,2})                    cases=  2005 wrong=  547 states=(4, 3, 3, 3, 6) minwit=(1, 'b', 1, None, (1, 1))
+(?<=b{1,2}[bc])|(?<!aa)        cases=  2005 wrong= 1499 states=(12, 3, 6, 7, 13) minwit=(1, 'a', 1, None, (1, 1))
+(?<=c[bc])ab{0,2}?             cases=  2005 wrong=  136 states=(9, 6, 7, 4, 11) minwit=(3, 'cba', 1, None, (2, 3))
+(?=[bc]a|b{1,2})|(?<=a[bc]|a?a) cases=  2005 wrong=    0 states=(12, 7, 10, 10, 11) minwit=-
+(?=[bc]|a?)aa+?                cases=  2005 wrong=    0 states=(4, 4, 4, 1, 5) minwit=-
+(?=aa?|[bc]ab{1,2})|(?:(?!b[bc]b|ba[bc])(?!ab|b{1,2})(?!b{1,2}ab{1,2}))?c+?(?:c*c?b|b+?)* cases=  2005 wrong=    0 states=(10, 10, 37, 13, 7) minwit=-
+(?=a|cb)b(?:(?<!a?|ab))|[ab]*?b{0,2}? cases=  2005 wrong=    0 states=(2, 2, 9, 3, 3) minwit=-
+(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c cases=  2005 wrong=    0 states=(21, 13, 20, 27, 24) minwit=-
+(?=bb)                         cases=  2005 wrong=    0 states=(4, 4, 4, 3, 3) minwit=-
+(?=b{1,2}a?a)|(?:a+)*?a{1,2}c  cases=  2005 wrong=    0 states=(10, 8, 12, 4, 6) minwit=-
+(?=b{1,2}b{1,2}b{1,2}|aa)a*(?:(?:b*?b*?)a{0,2}?(?<!b)|c?) cases=  2005 wrong=    0 states=(14, 13, 24, 11, 20) minwit=-
+(?=c)|(?<![bc])                cases=  2005 wrong=    0 states=(5, 4, 5, 5, 7) minwit=-
+.b*?(?<=c|a?c[bc])             cases=  2005 wrong=  142 states=(9, 4, 4, 3, 7) minwit=(2, 'cb', 1, None, (1, 2))
+[ab]*.(?!b|a?)                 cases=  2005 wrong=    0 states=(1, 1, 1, 1, 2) minwit=-
+[ab]*?(?=aba|[bc]b{1,2})(?![bc])|(?:.(?<=a?c|cb{1,2})b*)a+ cases=  2005 wrong=    0 states=(23, 13, 29, 13, 14) minwit=-
+[ab]a+?(?=a|b)                 cases=  2005 wrong=    0 states=(5, 5, 6, 2, 6) minwit=-
+[ab]|(?=bb)                    cases=  2005 wrong=    0 states=(3, 3, 9, 3, 5) minwit=-
+a+(?:[ab](?=b{1,2}a?))*(?!b{1,2}[bc][bc]|a?b{1,2})|(?<!c|[bc]b{1,2}c) cases=  2005 wrong=    0 states=(11, 8, 10, 9, 8) minwit=-
+a+(?:a?c{0,2}?|(?=a?aa|a?b{1,2})(?<!b{1,2})c{0,2}?)[^a]?? cases=  2005 wrong=    0 states=(5, 3, 14, 3, 7) minwit=-
+a+a(?:(?<![bc]bc|a?b{1,2}b)c??(?:cc{0,2}?c*))|b cases=  2005 wrong=    0 states=(18, 6, 6, 1, 7) minwit=-
+a+c+b*?|(?:(?<!a?)|(?!a?ab{1,2}|b)(?<=aa?b|b))+?a*(?!a?b{1,2}c) cases=  2005 wrong=    0 states=(15, 13, 25, 12, 16) minwit=-
+a|c(?![bc])a                   cases=  2005 wrong=    0 states=(4, 3, 6, 2, 5) minwit=-
+b(?=a?a?|b{1,2}ac)|(?:(?<=a?b|ca)a{1,2}(?:b+c{0,2}?)?|a*c{0,2}?c?)a{1,2}(?:b+) cases=  2005 wrong=    0 states=(25, 13, 19, 6, 25) minwit=-
+b?(?:a|(?:a+a*?)??)?(?:(?:c??b*?)|(?:a+?)c)|(?:(?:a{0,2}?)+(?<=a|[bc][bc]))+? cases=  2005 wrong=    0 states=(11, 4, 16, 7, 16) minwit=-
+ba+?(?:(?<!b{1,2}[bc]b)a+)*|b+(?:(?:c+aa|c*c?)*(?<=b{1,2}b{1,2})(?<!b{1,2}aa|b{1,2}b)|(?!a?aa?|b)a(?:ca{0,2}?){0,2}?)(?:(?<=b{1,2}ab{1,2}))*? cases=  2005 wrong=    0 states=(36, 4, 13, 3, 5) minwit=-
+bb+?(?<![bc])|(?<!b)c{0,2}?c{0,2}? cases=  2005 wrong= 1094 states=(10, 3, 7, 3, 10) minwit=(1, 'a', 1, None, (1, 1))
+bb|(?<=a?b{1,2}|[bc])cc        cases=  2005 wrong=   68 states=(7, 6, 7, 3, 10) minwit=(3, 'bcc', 1, None, (1, 3))
+b{1,2}(?!b{1,2}a|cc)           cases=  2005 wrong=    0 states=(11, 11, 13, 6, 5) minwit=-
+b{1,2}(?:b{1,2}(?:c{0,2}?|a{0,2}?a+?b{0,2}?)(?!b{1,2}b{1,2}b|[bc][bc]))+?|(?:(?:a*?aa)*[ab]{1,2}[ab]+?|b??c+?c)*? cases=  2005 wrong=    0 states=(12, 11, 86, 3, 23) minwit=-
+b{1,2}|(?<=aac|bcb{1,2})(?=b{1,2}|[bc]a?)c cases=  2005 wrong=    0 states=(23, 7, 16, 12, 23) minwit=-
+c(?:a?(?<=bb[bc])(?:[^a])|[ab]{1,2}(?<!ab|b))+?a+? cases=  2005 wrong=    4 states=(24, 15, 30, 8, 14) minwit=(5, 'bbcba', 1, None, (2, 5))
+c(?<=ca?[bc]|[bc]aa)           cases=  2005 wrong=  210 states=(17, 5, 6, 5, 11) minwit=(2, 'cc', 1, None, (1, 2))
+c*(?!b|c)(?:ca+)|c??           cases=  2005 wrong=    0 states=(3, 2, 6, 2, 4) minwit=-
+c*(?<=[bc]ba|c[bc]b{1,2})      cases=  2005 wrong=  371 states=(22, 8, 10, 10, 20) minwit=(3, 'bba', 1, None, (3, 3))
+c*?|(?:b[ab]+b?|(?<=c)a)?b+[ab]* cases=  2005 wrong=    0 states=(4, 2, 9, 3, 10) minwit=-
+c*?|(?<!a)a?                   cases=  2005 wrong=    0 states=(4, 2, 5, 3, 8) minwit=-
+c+(?:(?:a|cb*?)+(?=b{1,2}a?[bc]|a?b{1,2}[bc]))*a|[^a] cases=  2005 wrong=    0 states=(13, 10, 29, 6, 10) minwit=-
+c+(?<=[bc]ac)|b                cases=  2005 wrong=  136 states=(12, 5, 6, 4, 10) minwit=(3, 'bac', 1, None, (2, 3))
+c+?[ab]{1,2}(?:(?<=bb{1,2}a|a?[bc]b)a?(?!c))? cases=  2005 wrong=    0 states=(22, 9, 11, 2, 9) minwit=-
+c{0,2}?(?=a)|(?:(?<![bc]|a)(?<=bcc)|c[^a])*c cases=  2005 wrong=    0 states=(22, 7, 8, 3, 7) minwit=-
+TOTAL site=search gen=exh cases=120300 wrong=8596 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=none revend=primed declined={'cover': 0, 'revend': 38}

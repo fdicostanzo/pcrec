@@ -8,3 +8,14 @@ Per-test detail moved out of CLAUDE.md.
 
 - **pred_doc_lint.py.test** — pred_doc_lint.py's own selftest (plants per clause of L1-L11, exact-rule detection, controls, constants) and the committed sample `pred_doc/root/` linted through the CLI, plus the CLI failure path (rc 1 and an `Ln file:line:` line; rc 2 on a missing root). `pred_doc/mut.py` is its mutation gate (r56): ~174 one-place mutants of the lint, each must turn this test red or be named equivalent with a reason; run it after any change to the lint.
 - **entry_pieces.test** — scripts/entry's `predicates` profile (form `pieces`) over the sample: tag/slug keys, levels, exit codes 0/1/2, `-g`, `--state open`.
+
+## boxqueue.test — [runnerfix] additions (moved from CLAUDE.md)
+
+[runnerfix] added case 24 and THREE more plants: a stale-grammar runner
+  (the old parse_decl planted back) skips a job and the case demands a log
+  line, a status reason and the job left pending (the silent skip planted
+  back reads "not asked yet"); the script replaced on disk makes it re-exec
+  with the same pid and lock and run the job only the new script accepts
+  (the check removed: it never recovers); a live job in running/ blocks the
+  re-exec until it is gone (the guard removed and the check hoisted above
+  recover: it re-execs mid-job).

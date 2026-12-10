@@ -28,6 +28,7 @@ Not part of `make test`: it needs the pre-change compiler. Usage:
       s1_identity.json [s1_identity.json ...]
 """
 import glob, json, os, random, re, subprocess, sys, tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 BASE, NEW = os.environ["BASE"], os.environ["NEW"]

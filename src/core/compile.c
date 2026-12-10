@@ -15,8 +15,10 @@
 #include "enc/enc.h"
 
 /* Formats the printf-style refusal into `cx->err` (position plus the PATTERN
- * input tag) when a caller supplied one, then longjmps to `cx->jb` -- the one
- * exit every refusal in a compile funnels through. */
+ * input tag) when a caller supplied one, then raises the FAIL exit: the
+ * innermost recovery frame that receives it (src/core/frame.c's receive
+ * table; `cx->jb` where no frame is armed) -- the one exit every refusal in
+ * a compile funnels through. */
 void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
 {
     if (cx->err) {
@@ -36,7 +38,7 @@ void pcrec_ctx_fail(Ctx *cx, size_t pos, const char *fmt, ...)
          * PCREC_ERR_INPUT_TEMPLATE. */
         cx->err->input = PCREC_ERR_INPUT_PATTERN;
     }
-    longjmp(cx->jb, 1);
+    pcrec_frame_raise(cx, PCREC_EXIT_FAIL);
 }
 
 /* [M4.7b/K7] See internal.h for why there is exactly one of these. The
@@ -303,6 +305,10 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->xadfa.tab);
         free(cx->job->xprio.st);
         free(cx->job->xprio.tab);
+        /* [CHECKERS] U2b the checker builds' scratch machine. */
+        free(cx->job->chknfa.st);
+        free(cx->job->chkdfa.st);
+        free(cx->job->chkdfa.tab);
         /* [LANDWALK] the landmark machine and the NFA its gate reused. */
         free(cx->job->lmnfa.st);
         free(cx->job->lmdfa.st);
@@ -322,7 +328,8 @@ static void job_cleanup(Ctx *cx)
         free(cx->job->out_h);
         free(cx->job->out_ir);
         /* [COMPOUND] the shell and its part texts are the arena's (the
-         * texts handed to it by pcrec_arena_own, [K155]), freed below. */
+         * texts stored into its holds, pcrec_arena_hold, [K155]), freed
+         * below with any scope a refusal left open. */
         free(cx->job);
         cx->job = NULL;
     }
@@ -347,15 +354,17 @@ static void job_cleanup(Ctx *cx)
  * 1. IT IS BUILT LAST. `PCREC_MAX_SUBSET_ELEMS` is a per-COMPILE budget, so an
  *    optional machine built FIRST could push a MANDATORY one over it and
  *    refuse a pattern that compiles today. Built last, it cannot.
- * 2. IT IS OPTIONAL, so `intern`'s two cap sites record and return instead of
- *    `pcrec_ctx_fail`ing (src/ir/dfa.c). An overflow here is a SELECTION OUTCOME —
+ * 2. IT IS OPTIONAL, so its overflow at any cap DECLINES to its build's frame
+ *    instead of `pcrec_ctx_fail`ing (src/ir/dfa.c `dfa_decline`). An overflow here is a SELECTION OUTCOME —
  *    `<prefix>_match` keeps the search-and-filter form, stamped — never a
  *    diagnostic.
- * 3. THE OVERFLOW RECORD IS SAVED AND RESTORED. `Ctx.dfa_overflowed` means
+ * 3. ITS OVERFLOW WRITES NO OVERFLOW RECORD. `Ctx.dfa_overflowed` means
  *    "the DFA ENGINE cannot compile this pattern", which is FALSE when only
- *    this machine overflowed; leaving it set would make a later, unrelated
- *    `pcrec_ctx_fail` take [SEL-1]'s retry path for the wrong reason. `subset_elems`
- *    is deliberately NOT restored — the memory really was spent.
+ *    this machine overflowed, so `decline_arrival` (src/ir/dfa.c; `dfa_decline` and the NFA
+ *    cap's `pcrec_nfa_cap_decline` both end there) writes it on
+ *    the MANDATORY arm only (r160 F-1; until then this caller saved and
+ *    restored it by hand). `subset_elems` is deliberately NOT restored — the
+ *    memory really was spent.
  * 4. THE FLAG IS READ HERE AS WELL AS AT THE EMITTER'S CANDIDATE, and the two
  *    are not two decisions. The emitter's `deny` field on the `unwrapped`
  *    candidate is the ONE decision point (D82); this gate only avoids paying
@@ -390,10 +399,6 @@ static void build_anchored_dfa(Ctx *cx)
      * passing it (the row declines where dropping grows the member set). */
     if (cx->anchored_dropped) return;
 
-    bool  saved_overflowed = cx->dfa_overflowed;
-    char  saved_why[sizeof cx->dfa_overflow_why];
-    memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
-
     /* `PCREC_ANCHORED_MAX_STATES` is the anchored machine's own state
      * ceiling, LOWER than the mandatory pair's `PCREC_MAX_DFA_STATES_TABLE`
      * (its derivation: src/core/limits.h [ENG-ABS]); past it this optional
@@ -401,12 +406,8 @@ static void build_anchored_dfa(Ctx *cx)
      * the `cover` route's exact stretch (docs/design/cover_cap.md §3.1).
      * tests/codegen/run_anchored_match.sh lowers it to drive the overflow
      * arm. */
-    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->adfa, true, false,
-                        PCREC_ANCHORED_MAX_STATES,
-                        cx->job->nfa.anch_start, true);
-
-    cx->dfa_overflowed = saved_overflowed;
-    memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
+    pcrec_build_min_dfa(cx, &pcrec_bs_match_here, &cx->job->nfa, &cx->job->adfa,
+                        cx->job->nfa.anch_start);
 
     if (cx->job->adfa.overflowed) return;   /* stays `anchored_ok == false` */
     /* [OPT-5], the third machine. [ENG-ABS]'s anchored MATCH-HERE form has no
@@ -438,8 +439,8 @@ static void build_notempty_dfa(Ctx *cx)
 {
     if (!(pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA)) return;
     cx->job->nedfa.notempty = true;
-    pcrec_build_min_dfa(cx, &cx->job->nfa, &cx->job->nedfa, true, false,
-                        PCREC_MAX_DFA_STATES_TABLE, cx->job->nfa.anch_start, false);
+    pcrec_build_min_dfa(cx, &pcrec_bs_retry, &cx->job->nfa, &cx->job->nedfa,
+                        cx->job->nfa.anch_start);
     /* [UCP] U3 no scan edge on an island machine (hazard H2) */
     if (!cx->job->nedfa.island)
         pcrec_scanedge_dfa(cx, &cx->job->nedfa,
@@ -448,19 +449,20 @@ static void build_notempty_dfa(Ctx *cx)
 
 /* D164 B3 ONE OPTIONAL MACHINE of the `tagged` form, built from `nfa` and
  * passed through the scan-edge pass, exactly as the driver builds today's
- * (`forward` says which walk it is). Returns false where it overflowed: the
- * caller then keeps today's machines (§R.5, a decline, never a refusal). The
- * overflow RECORD is saved and restored, `build_anchored_dfa`'s rule: only
- * this optional machine overflowed, not the DFA engine. */
-static bool revend_build_one(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                             int cap, int root, bool forward)
+ * (`forward` says which walk it is). Returns false where it overflowed, or
+ * where `nfa` erases a bit `accepted` lacks (U2e-2 R5, untouched then): the
+ * caller then keeps today's machines (§R.5, a decline, never a refusal). An
+ * optional overflow writes no overflow RECORD (`build_anchored_dfa`'s rule
+ * 3): only this machine overflowed, not the DFA engine. */
+static bool revend_build_one(Ctx *cx, const PcrecBuildSite *site, Nfa *nfa,
+                             Dfa *d, int root, bool forward, unsigned accepted)
 {
-    bool saved_overflowed = cx->dfa_overflowed;
-    char saved_why[sizeof cx->dfa_overflow_why];
-    memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
-    pcrec_build_min_dfa(cx, nfa, d, prune, reverse, cap, root, true);
-    cx->dfa_overflowed = saved_overflowed;
-    memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
+    /* [CHECKERS] U2e-2 R5 (checkers.md (g)(2), r167 D2 RULED): the ONE home
+     * of "this optional build is LESS EXACT than what it replaces": an
+     * erasure (`Nfa.erased` bits) its caller does not already accept
+     * declines, TESTED FIRST (never built and thrown away) */
+    if (nfa->erased & ~accepted) return false;
+    pcrec_build_min_dfa(cx, site, nfa, d, root);
     if (d->overflowed) return false;
     pcrec_scanedge_dfa(cx, d, pcrec_dfa_scan_state_written(cx, d), forward);
     return true;
@@ -469,7 +471,7 @@ static bool revend_build_one(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse
 /* D164 B3 THE LOWERED MACHINES (docs/design/endmark.md §R.2): the forward,
  * reverse and (where today's was built) anchored machines over the NFA with
  * the end mark's tails lowered to `T` and each thread's mark distance as
- * state (`pcrec_build_nfa_marked`, `pcrec_nfa_mark_distances`), all OPTIONAL
+ * state (a tails record, `pcrec_nfa_mark_distances`), all OPTIONAL
  * (§R.5), into the Job's `x*` set; then the tie fact off the tagged reverse
  * machine (§R.1.2: some state and context atom with two or more distances)
  * and, where it holds, `mark_prio` off the unpruned anchored machine
@@ -480,24 +482,29 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
 {
     Job *job = cx->job;
     long long subset_before = cx->subset_elems;
-    EolLower lo = { em->tail, em->ntails, em->body };
+    /* checkers.md §3.1: the rev-end marked machines are OPTIONAL, so ERASE;
+     * on a product artifact (an exact lowering beside them) the erasure
+     * conjunct in `revend_build_one` declines them: since u2e2b6 (r174
+     * GENERAL-4) rev-end admits a lookbehind product, so it is the guard. */
+    NfaLower lo = { em->tail, em->ntails, em->body, NFA_LOOK_ERASE, false };
     int ld;
 
     job->revend_built = true;
     job->revend_fit = false;
-    pcrec_build_nfa_marked(cx, root, &job->xnfa, false, &lo);
+    pcrec_build_nfa(cx, root, &job->xnfa, false, false, &lo, true);
     ld = pcrec_nfa_mark_distances(cx, &job->xnfa, 7);
     if (ld < 0) goto out;
-    pcrec_nfa_wrap_unanchored(cx, &job->xnfa);
-    pcrec_build_nfa_marked(cx, root, &job->xrnfa, true, &lo);
+    pcrec_nfa_wrap_unanchored(cx, &job->xnfa, PCREC_WRAP_GATE_COMPILE);
+    pcrec_build_nfa(cx, root, &job->xrnfa, true, false, &lo, true);
     if (pcrec_nfa_mark_distances(cx, &job->xrnfa, 7) < 0) goto out;
-    if (!revend_build_one(cx, &job->xnfa, &job->xdfa, true, false,
-                          PCREC_MAX_DFA_STATES_TABLE, job->xnfa.start, true)) goto out;
-    if (!revend_build_one(cx, &job->xrnfa, &job->xrdfa, false, true,
-                          PCREC_MAX_DFA_STATES_TABLE, job->xrnfa.start, false)) goto out;
+    /* each accepts the erasure of the machine it would replace */
+    if (!revend_build_one(cx, &pcrec_bs_revend_forward, &job->xnfa, &job->xdfa,
+                          job->xnfa.start, true, job->nfa.erased)) goto out;
+    if (!revend_build_one(cx, &pcrec_bs_revend_reverse, &job->xrnfa, &job->xrdfa,
+                          job->xrnfa.start, false, job->rnfa.erased)) goto out;
     if (job->anchored_ok &&
-        !revend_build_one(cx, &job->xnfa, &job->xadfa, true, false,
-                          PCREC_ANCHORED_MAX_STATES, job->xnfa.anch_start, true)) goto out;
+        !revend_build_one(cx, &pcrec_bs_revend_match_here, &job->xnfa, &job->xadfa,
+                          job->xnfa.anch_start, true, job->nfa.erased)) goto out;
     job->revend_fit = true;
     job->revend_tie = false;
     for (int s = 0; s < job->xrdfa.n && !job->revend_tie; s++)
@@ -509,14 +516,11 @@ static void revend_build_marked(Ctx *cx, Ast *root, const EndMark *em)
         /* `mark_prio`: the probe's build is unpruned and never minimized, so
          * every pre-set's END closure is seen; an overflow answers
          * state-dependent, the side on which FINISH runs. */
-        bool saved_overflowed = cx->dfa_overflowed;
-        char saved_why[sizeof cx->dfa_overflow_why];
-        memcpy(saved_why, cx->dfa_overflow_why, sizeof saved_why);
         job->xprio.prio_probe = true;
         pcrec_build_dfa(cx, &job->xnfa, &job->xprio, false, false,
-                        PCREC_MARK_PRIO_MAX_STATES, job->xnfa.anch_start, true);
-        cx->dfa_overflowed = saved_overflowed;
-        memcpy(cx->dfa_overflow_why, saved_why, sizeof saved_why);
+                        PCREC_MARK_PRIO_MAX_STATES,
+                        (int)pcrec_limit_value(cx, PCREC_LIMIT_ID(PCREC_MAX_TABLE_ENTRIES)),
+                        job->xnfa.anch_start, true);
         unsigned seen = job->xprio.prio_seen;
         /* The tie fact says two distances accept at some start: a complete
          * probe that saw no END closure holding two is two constructions
@@ -542,8 +546,8 @@ out:
  * deny) AFTER the forward, reverse and anchored machines are final, so ML
  * can never push a mandatory machine or A over a budget
  * (`build_anchored_dfa`'s rule 1). OPTIONAL like the lowered set: its own
- * cap, the overflow record and the subset budget restored
- * (`revend_build_one`), an overflow the POST row `machine`'s decline.
+ * cap, no overflow record (`revend_build_one`), the subset budget restored
+ * here, an overflow the POST row `machine`'s decline.
  * `lm_built` is the one fact the row's predicate reads of it. */
 static void lmwalk_build(Ctx *cx, Ast *root)
 {
@@ -551,10 +555,13 @@ static void lmwalk_build(Ctx *cx, Ast *root)
     long long subset_before = cx->subset_elems;
     job->lm_built = false;
     if (!pcrec_lmwalk_admits(cx, root)) return;
-    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false);
-    if (job->lmnfa.erased == 0 &&
-        revend_build_one(cx, &job->lmnfa, &job->lmdfa, false, true,
-                         PCREC_MAX_DFA_STATES_TABLE, job->lmnfa.start, false))
+    /* checkers.md §3.1/§3.10: optional, DECLINED through `erased`, so ERASE. */
+    pcrec_build_nfa(cx, pcrec_lmwalk(cx)->pl, &job->lmnfa, true, false,
+                    &pcrec_nfa_lower_erase, true);
+    /* the landmark decides an answer and replaces no erased machine: it
+     * accepts no erasure (0) */
+    if (revend_build_one(cx, &pcrec_bs_landmark, &job->lmnfa, &job->lmdfa,
+                         job->lmnfa.start, false, 0))
         job->lm_built = true;
     cx->subset_elems = subset_before;
 }
@@ -609,8 +616,12 @@ static void revend_choose_form(Ctx *cx, Ast *root)
  * the VM, and an auto-selected prefilter whose DFA overflows is dropped.
  * `--engine=dfa` and `-fprefilter` stay do-or-die with today's diagnostic.
  *
- * There is exactly one recovery point in this compiler — the `setjmp` below
- * — so feeding the DFA build's own result back into selection means running
+ * There is exactly one FAIL recovery point per compile — the `setjmp` below
+ * (its FAIL frame, src/core/frame.c; the one other landing, an OPTIONAL DFA
+ * build's DECLINE frame, receives only that machine's declines, never a
+ * refusal, and an optional overflow is no selection input: checkers.md
+ * §3.11, D109 addendum 2026-12-03) — so feeding a MANDATORY DFA build's own
+ * result back into selection means running
  * the WHOLE pipeline again with one more input bit (`Ctx.dfa_disabled`) set,
  * not wrapping the DFA build in a second recovery point local to this
  * function (no try/catch-shaped clause at the `pcrec_ctx_fail` site, no second
@@ -703,8 +714,14 @@ enum { COMP_LEVER_ATTEMPTS = 1 };
 /* [RUN-POS-SET] K139 `drop-islands`: one more retry, and a FIFTH ladder run,
  * since dropping a VM program's islands changes the figures the size term
  * chose `K` for. */
+/* K177 `decline-dfa-size`: one more retry, the VM attempt after the DFA
+ * artifact's own rungs did not fit it (it restarts nothing: the size term
+ * never ran on a DFA attempt). */
+/* [CHECKERS] U3 step 3 `decline-product`: one more retry, the compile with
+ * the lookaround DFA denied (it restarts nothing: a product-bearing attempt
+ * is DFA-chosen, and the size term runs only on the VM). */
 enum { COMPILE_MAX_ATTEMPTS = 3 + 5 * (SIZE_TERM_LADDER_N + 1) + 1 + SDR_MAX + 1 + 1 + 1 +
-                              COMP_LEVER_ATTEMPTS + 1 + 1 };
+                              COMP_LEVER_ATTEMPTS + 1 + 1 + 1 + 1 };
 
 /* [ART-SIZE] Which phase an attempt is in. The phases run in a fixed order and
  * compose with [SEL-1]'s retry in ONE stated direction: SEL-1's DFA-overflow
@@ -892,15 +909,15 @@ typedef struct {
     unsigned char collapse_reason;  /* the retry state it ran under */
     unsigned char size_drop_rung;
     bool          dfa_disabled;
-    SizeTermPhase st_phase;         /* [DEC-FALLBACK] row 2's `applies` reads it */
+    SizeTermPhase st_phase;         /* [DEC-FALLBACK] row 1's `applies` reads it */
     bool          comp_assembled;   /* [COMPOUND] the refused text is a compound */
 } FitSel;
 
 typedef enum {
-    FIT_FORCE_NEXT, FIT_PROPAGATE, FIT_TERM_NEXT, FIT_SEL1_COLLAPSE, FIT_SEL1_DROP,
+    FIT_PROPAGATE, FIT_TERM_NEXT, FIT_SEL1_COLLAPSE, FIT_SEL1_DROP,
     FIT_DROP_COMPOUND, FIT_UNROLL_RESCUE, FIT_COLLAPSE, FIT_DROP_ANCHORED,
     FIT_DROP_PREMUL, FIT_DROP_PREFILTER, FIT_REFUSE, FIT_DROP_END_MARK, FIT_DROP_HANDOFF,
-    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS
+    FIT_DROP_LANDMARK_WALK, FIT_DROP_ISLANDS, FIT_DECLINE_DFA, FIT_DECLINE_PRODUCT
 } FitAct;
 
 /* [DEC-FALLBACK] B2 THE TABLE BECOMES THE WHOLE LADDER (docs/design/
@@ -922,9 +939,8 @@ enum {
     FIT_L_SIZE     = 1u << 0,   /* an emitted-size cap refused the artifact */
     FIT_L_OVERFLOW = 1u << 1,   /* a DFA state, context or work cap declined a machine */
     FIT_L_NOMEM    = 1u << 2,   /* a genuine allocation failure (K60) */
-    FIT_L_FORCING  = 1u << 3,   /* inside `--emit-facts`' force loop */
-    FIT_L_OTHER    = 1u << 4,   /* none of the four: a refusal no rung rescues */
-    FIT_L_ALL      = (1u << 5) - 1u
+    FIT_L_OTHER    = 1u << 3,   /* none of the three: a refusal no rung rescues */
+    FIT_L_ALL      = (1u << 4) - 1u
 };
 
 /* `sets`' state cells: KEEP, or the value the row writes. */
@@ -940,7 +956,9 @@ typedef enum {
 typedef enum { FIT_COMP_UNSTATED, FIT_COMP_KEEP, FIT_COMP_OFF } FitCompCell;
 /* `carry`: the failed attempt's figures a row copies forward, because
  * `job_cleanup` frees the attempt that measured them. */
-enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1 };
+enum { FIT_CARRY_OVW = 1u << 0, FIT_CARRY_SIZECAP = 1u << 1,
+       FIT_CARRY_SIZEWHY = 1u << 2,
+       FIT_CARRY_LOOKWHY = 1u << 3 };   /* [CHECKERS] U3 the declined lookaround DFA's WHY */
 
 /* The cross-attempt state a row writes when it fires (§1.3), every field a
  * cell: `dfa_disabled`, `collapse_reason`, `size_drop_rung`, the flag bits OR'd
@@ -962,7 +980,7 @@ typedef struct {
  * outside it (Q2, KEEP: the switch is a size-cap policy). */
 typedef enum { FIT_FOF_UNSTATED, FIT_FOF_OUT, FIT_FOF_IN } FitFof;
 /* How often a row may fire on one compile (§1.2, asserted in the trace build):
- * `once`, `many` (the force loop's and the trial catch's rows), or `final`
+ * `once`, `many` (the trial catch's row), or `final`
  * (the compile ends). */
 typedef enum { FIT_REP_UNSTATED, FIT_REP_ONCE, FIT_REP_MANY, FIT_REP_FINAL } FitRepeat;
 /* The stderr note a row prints when it fired (`what`/`cost`; `what` NULL: none). */
@@ -1002,7 +1020,7 @@ typedef struct {
  * nowhere else.
  *
  * IT IS THE SAME LADDER, not a second recovery point: one more
- * pass of the existing loop around the existing single `setjmp`,
+ * pass of the existing loop around the existing FAIL `setjmp`,
  * labelled at the failure site by `cx.size_cap_refused` exactly as
  * [SEL-1] labels its own with `cx.dfa_overflowed`.
  *
@@ -1023,7 +1041,7 @@ typedef struct {
  * ruling B. */
 /* [DEC-COLLAPSE-WASTE] (abi next at landing; docs/design/dec_fallback.md
  * §5.1, critB1's three-way split) WHETHER A COLLAPSE RUNG CAN HELP THIS
- * ATTEMPT, asked by both collapse rungs (rows 3 and 6). Until this row a
+ * ATTEMPT, asked by both collapse rungs (rows 2 and 7). Until this row a
  * rung was offered on every attempt its scope admitted, and two of the three
  * classes of attempt it bought could not succeed:
  *   (i)   no collapsible repeat: the collapsed lowering IS the exact one
@@ -1255,7 +1273,7 @@ static bool fit_compound_applies(const FitSel *s) { return s->comp_assembled; }
  * reason but an allocation failure, means "this K is out". */
 static bool fit_trial_applies(const FitSel *s) { return s->st_phase == ST_LADDER; }
 
-/* [SEL-1] (rows 3-4, `sel1-collapse`/`sel1-drop`; until B3 these reasons
+/* [SEL-1] (rows 2-3, `sel1-collapse`/`sel1-drop`; until B3 these reasons
  * sat beside the test the walk replaced) Retry ONLY under `--engine=auto`, ONLY when
  * `-fprefilter` was not requested (both force forms stay
  * do-or-die with today's diagnostic — `--engine=dfa`'s own
@@ -1265,7 +1283,7 @@ static bool fit_trial_applies(const FitSel *s) { return s->st_phase == ST_LADDER
  * DFA overflow reached the same way under a force form, and
  * ANY failure on the retry attempt itself — reports normally. */
 /* [SEL-1] + [OPT-4]: ONE retry ladder with TWO rungs, in the
- * SAME attempt loop and around the SAME single `setjmp`. The
+ * SAME attempt loop and around the SAME FAIL `setjmp`. The
  * eligibility test is shared — an auto-mode DFA overflow with no
  * `-fprefilter` — and only what the next attempt is TOLD differs:
  *
@@ -1303,6 +1321,32 @@ static bool fit_sel1_eligible(const FitSel *s)
            !s->cx->island_route;
 }
 
+/* K177 `decline-dfa-size`: an auto-selected DFA artifact that is still over
+ * an emitted-size cap once the DFA's own rungs (`drop-end-mark`,
+ * `drop-landmark-walk`, `drop-anchored`, `drop-premul`) declined, retried on
+ * the VM. The DFA was a SELECTION, not a request, so its size is a selection
+ * outcome exactly as its state count is (the [SEL-1] rows' class; D158).
+ * Eligible where `sel1-drop` is (auto, no `-fprefilter`, no character-stepped
+ * route, the VM can host the pattern) and only once (`!dfa_disabled`); the
+ * failed attempt's own fit says the DFA was the engine. `--engine=dfa` stays
+ * do-or-die: `fit_sel1_eligible` reads the engine choice. */
+static bool fit_decline_dfa_applies(const FitSel *s)
+{
+    return fit_sel1_eligible(s) && !s->dfa_disabled &&
+           s->cx->job && s->cx->job->fit.chosen == ENGM_DFA;
+}
+
+/* [CHECKERS] U3 step 3 `decline-product` (checkers.md U3 "The decline"):
+ * the failing attempt was PRODUCT-BEARING (a product node recorded at the
+ * port and the latched DFA choice, `pcrec_look_product_bearing`), whatever
+ * its engine request: under `--engine=dfa` the retry ends as the deny's
+ * compile ends (today's refusal), and under `-fprefilter` row 2 yields at
+ * the port, so no attempt is product-bearing and the row is never asked. */
+static bool fit_decline_product_applies(const FitSel *s)
+{
+    return pcrec_look_product_bearing(s->cx);
+}
+
 /* [OPT-4] the [SEL-1] rung that keeps a count-collapsed prefilter: offered
  * on the FIRST overflow only, and only where the collapse can help
  * ([DEC-COLLAPSE-WASTE]); otherwise `sel1-drop` takes the same arrival. */
@@ -1319,29 +1363,45 @@ static bool fit_sel1_drop_applies(const FitSel *s)
            (!s->dfa_disabled || s->collapse_reason == CR_SEL1);
 }
 
-/* The ladder (§1.2's row list, in walk order). Rows 0-2 are the arrivals
- * whose action is code (resume the force loop, propagate, next trial); rows
- * 3-12 retry with the state their `sets` cell names; row 13 refuses on every
- * label. KEEP is spelled on every row that writes nothing. */
+/* The ladder (§1.2's row list, in walk order). Rows 0-1 are the arrivals
+ * whose action is code (propagate, next trial); the rows after them retry
+ * with the state their `sets` cell names; the last refuses on every label
+ * (r163 R-7 deleted the force loop's row: a forced ask's failure lands in
+ * its own frame, src/facts/facts.c, and never reaches this table). KEEP is spelled on every row that writes nothing. */
 #define FIT_SETS_NONE { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, false, FIT_COMP_KEEP }
 #define FIT_CELLS_PASS { { ESEL_PASS, ESEL_PASS }, PFLW_PASS, NULL }
 static const FitRung fit_rungs[] = {
-    /* 0 [PATFACTS] a forced ask failed after the artifact was complete */
-    { .name = "forcing", .deny = 0, .degrading = false, .applies = fit_always,
-      .act = FIT_FORCE_NEXT, .on = FIT_L_FORCING, .fof = FIT_FOF_OUT,
-      .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
-      .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY },
-    /* 1 [K60] a genuine allocation failure propagates */
+    /* 0 [K60] a genuine allocation failure propagates */
     { .name = "nomem", .deny = 0, .degrading = false, .applies = fit_always,
       .act = FIT_PROPAGATE, .on = FIT_L_NOMEM, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_ONCE },
-    /* 2 [ART-SIZE] the size term's trial catch */
+    /* 1 [ART-SIZE] the size term's trial catch */
     { .name = "size-term-trial", .deny = 0, .degrading = false,
       .applies = fit_trial_applies, .act = FIT_TERM_NEXT,
       .on = FIT_L_OVERFLOW | FIT_L_SIZE | FIT_L_OTHER, .fof = FIT_FOF_OUT,
       .sets = FIT_SETS_NONE, .cells = FIT_CELLS_PASS, .ukw = NULL,
       .note = { NULL, NULL }, .retries = 0, .repeat = FIT_REP_MANY },
+    /* 2 [CHECKERS] U3 step 3 (D206) THE DECLINE of the lookaround DFA: every
+     * exit of a product-bearing attempt (site A's lower bound and site B's
+     * running count, the `lookaround-cells` row of `decline_kinds[]`; every
+     * other DFA cap and both emitted-size caps, site C) meets this row FIRST,
+     * so the retry is the compile with the product row denied: today's
+     * artifact, which keeps its prefilter (`dd`/`cr`/`sdr` KEEP). It mirrors
+     * `decline-dfa-size` (an optional DFA move declined) but is NOT
+     * degrading: a declined optional move is no fallback of today's
+     * artifact, so `--size-cap=refuse` never refuses what ships today. Its
+     * stamp outranks the admission and ladder rows' (`attrib_first`); its
+     * WHY is the arrival's own render (`FIT_CARRY_LOOKWHY`). */
+    { .name = "decline-product", .deny = 0, .degrading = false,
+      .applies = fit_decline_product_applies, .act = FIT_DECLINE_PRODUCT,
+      .on = FIT_L_OVERFLOW | FIT_L_SIZE, .fof = FIT_FOF_OUT,
+      .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, PCREC_NO_LONG_LOOKAROUND_DFA,
+                FIT_CARRY_LOOKWHY, false, false, FIT_COMP_KEEP },
+      .cells = { { ESEL_DECLINED_LOOK_DFA, ESEL_DECLINED_LOOK_DFA }, PFLW_PASS, NULL, true },
+      .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
+      .axlist = { { "engine-route", 2, "declined-lookaround-dfa", 0, 0, "",
+                    "a compile whose lookaround the DFA hosts (tuning.md §2.32 row 2) crossed the lookaround DFA's cells budget (its lower bound or its running count, limits.md §3.3.4a) or any other DFA or emitted-size limit, and compile_driver's retry DECLINED the lookaround DFA: the artifact is the one the compile builds under -fno-long-lookaround-dfa, and this value outranks every admission and ladder value that compile would stamp" } } },
     /* 3 [SEL-1]/[OPT-4] the collapsed-prefilter rung */
     { .name = "sel1-collapse", .deny = PCREC_NO_PREFILTER_COLLAPSE, .degrading = true,
       .applies = fit_sel1_collapse_applies, .act = FIT_SEL1_COLLAPSE,
@@ -1350,11 +1410,11 @@ static const FitRung fit_rungs[] = {
                 FIT_COMP_KEEP },
       .cells = { { ESEL_COLLAPSED_PREFILTER, ESEL_ROLE }, PFLW_SEL1, NULL },
       .ukw = NULL, .note = { NULL, NULL }, .retries = 1, .repeat = FIT_REP_ONCE,
-      .axlist = { { "engine-route", 4, "collapsed-prefilter", 0, 0, "",
+      .axlist = { { "engine-route", 5, "collapsed-prefilter", 0, 0, "",
                     "auto, a DFA build overflowed a cap, and compile_driver's retry KEPT a prefilter by rebuilding it from the count-collapsed language ([OPT-4]/K39; -fno-prefilter-collapse skips this rung)" },
-                  { "engine-route", 5, "overflowed-dfa", 0, 0, "",
+                  { "engine-route", 6, "overflowed-dfa", 0, 0, "",
                     "auto, the DFA was to be the ENGINE, its build overflowed, and no prefilter survived the fallback ([SEL-1]/K40)" },
-                  { "engine-route", 6, "overflowed-prefilter", 0, 0, "",
+                  { "engine-route", 7, "overflowed-prefilter", 0, 0, "",
                     "auto, the VM was already chosen for another reason, and only its auto-selected PREFILTER's DFA overflowed, so the prefilter was dropped" } } },
     /* 4 [SEL-1] the prefilter-drop rung */
     { .name = "sel1-drop", .deny = 0, .degrading = true,
@@ -1413,8 +1473,8 @@ static const FitRung fit_rungs[] = {
        * carries no promise about `ESEL_*`'s numeric values (internal.h's
        * own comment states why `ESEL_SIZE_CAP_RETRY` sits outside the
        * DFA-overflow range at the C level). */
-      .axlist = { { "engine-route", 7, "size-cap-retry", 0, 0, "",
-                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter. Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
+      .axlist = { { "engine-route", 8, "size-cap-retry", 0, 0, "",
+                    "auto, an emitted-size cap (--max-emit-code-bytes/--max-emit-bytes) REFUSED the exact artifact, and the size-cap ladder (docs/spec/tuning.md §2.17) shipped a smaller one: [OPT-4]'s size rung rebuilt it with a prefilter from the count-collapsed language that SURVIVED, or a later [PF-DROP] rung dropped the optional anchored machine, the landmark walk, the VM's alternation islands, the premultiplied table or the prefilter, or declined the DFA engine for the VM (K177). Distinct from collapsed-prefilter, which is the [SEL-1] DFA-state-cap rung's own success" } } },
     /* [LANDWALK] ahead of `drop-anchored`: the walk's own machine ML is the
      * cheaper loss (the composite's per-byte scan comes back, the anchored
      * fast path stays); then A, then the table. */
@@ -1449,6 +1509,21 @@ static const FitRung fit_rungs[] = {
                 "slower per-byte scan dispatch, measured ~1.27x "
                 "on scan-bound subjects "
                 "(docs/dev/opt3_dfa_scan_measurement.md)" } },
+    /* K177 the DFA's LAST size row: the cheaper DFA drops above did not fit
+     * it, so auto declines the DFA and retries on the VM, `sel1-drop`'s
+     * cells (the prefilter would be the same over-size DFA, so none is
+     * built). The VM attempt then meets the VM rows below like any other.
+     * Its ENGINE_WHY is the refused DFA's figures (`FIT_CARRY_SIZEWHY`). */
+    { .name = "decline-dfa-size",   .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
+      .applies = fit_decline_dfa_applies, .act = FIT_DECLINE_DFA, .on = FIT_L_SIZE,
+      .sets = { FIT_DD_SET, FIT_CR_TO_NONE, FIT_SDR_KEEP, 0, FIT_CARRY_SIZEWHY, false, false,
+                FIT_COMP_KEEP },
+      .cells = { { ESEL_SIZE_CAP_RETRY, ESEL_SIZE_CAP_RETRY }, PFLW_PASS, NULL },
+      .ukw = NULL, .retries = 1, .repeat = FIT_REP_ONCE,
+      .note = { "the DFA engine",
+                "the pattern runs on the VM (backtracking) engine instead, "
+                "with no prefilter; --engine=dfa refuses rather than fall "
+                "back (docs/spec/limits.md section 8.4)" } },
     { .name = "drop-handoff",       .deny = 0, .degrading = true,  .fof = FIT_FOF_IN,
       .applies = fit_handoff_applies, .act = FIT_DROP_HANDOFF, .on = FIT_L_SIZE,
       .sets = { FIT_DD_KEEP, FIT_CR_KEEP, FIT_SDR_KEEP, 0, 0, false, true, FIT_COMP_KEEP },
@@ -1518,8 +1593,7 @@ static const FitRung *fit_rung_of(FitAct act)
  * attempt left in `cx`; `FIT_L_OTHER` when it set none. */
 static unsigned fit_labels(const Ctx *cx)
 {
-    const unsigned l = (cx->job && cx->job->pf.forcing ? FIT_L_FORCING : 0u) |
-                       (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
+    const unsigned l = (cx->failed_nomem ? FIT_L_NOMEM : 0u) |
                        (cx->dfa_overflowed ? FIT_L_OVERFLOW : 0u) |
                        (cx->size_cap_refused ? FIT_L_SIZE : 0u);
     return l ? l : FIT_L_OTHER;
@@ -1618,9 +1692,7 @@ static const PflwRow pflw_rows[] = {
 /* T3's walk: the first row that applies (the last always does). */
 static const PflwRow *pflw_walk(const PflwSel *s)
 {
-    size_t i = 0;
-    while (i + 1 < sizeof pflw_rows / sizeof pflw_rows[0] && !pflw_rows[i].applies(s)) i++;
-    return &pflw_rows[i];
+    return PCREC_FIRST_ROW(pflw_rows, r, r->applies(s));
 }
 
 /* The `VM_PREFILTER_LANG_WHY` value row `r` writes under rung reason `cr`. */
@@ -1693,9 +1765,8 @@ static const FitRung *fit_ukw_row(void)
 /* T4's walk: the token of the first row that applies (the last always does). */
 static const char *st_why_walk(const StWhySel *s)
 {
-    size_t i = 0;
-    while (i + 1 < sizeof st_whys / sizeof st_whys[0] && !st_whys[i].applies(s)) i++;
-    return st_whys[i].ladder_cell ? fit_ukw_row()->ukw : st_whys[i].tok;
+    const StWhy *w = PCREC_FIRST_ROW(st_whys, r, r->applies(s));
+    return w->ladder_cell ? fit_ukw_row()->ukw : w->tok;
 }
 
 /* [DEC-FALLBACK] B6: the cell of `l[0..n)` listed under (`axis`, `order`), and
@@ -1740,7 +1811,6 @@ const FbList *pcrec_fb_list_row(const char *axis, int i)
 static const char *fit_act_verb(FitAct a)
 {
     switch (a) {
-    case FIT_FORCE_NEXT:     return "resume the --emit-facts force loop with its next ask";
     case FIT_PROPAGATE:      return "propagate the allocation failure";
     case FIT_TERM_NEXT:      return "the size term's trial catch: try the next K";
     case FIT_SEL1_COLLAPSE:  return "retry with a prefilter from the count-collapsed language ([SEL-1])";
@@ -1756,6 +1826,8 @@ static const char *fit_act_verb(FitAct a)
     case FIT_DROP_HANDOFF:   return "retry without the VM's required-run handoff rows";
     case FIT_DROP_LANDMARK_WALK: return "retry without the landmark walk's reverse machine";
     case FIT_DROP_ISLANDS:   return "retry without the VM's alternation islands";
+    case FIT_DECLINE_DFA:    return "retry on the VM, the DFA engine declined for its size";
+    case FIT_DECLINE_PRODUCT: return "retry with the lookaround DFA declined";
     }
     return "?";
 }
@@ -1766,7 +1838,7 @@ bool pcrec_fit_table_row(int i, FbTabRow *out)
     const FitRung *r = &fit_rungs[i];
     static const struct { unsigned bit; const char *name; } labels[] = {
         { FIT_L_SIZE, "size" }, { FIT_L_OVERFLOW, "overflow" }, { FIT_L_NOMEM, "nomem" },
-        { FIT_L_FORCING, "forcing" }, { FIT_L_OTHER, "other" } };
+        { FIT_L_OTHER, "other" } };
     char on[64] = "";
     size_t k = 0;
     if (r->on == FIT_L_ALL) snprintf(on, sizeof on, "every");
@@ -1843,7 +1915,7 @@ static void fit_tables_selfcheck(Ctx *cx)
         }
         fit_check(cx, total, "an arrival label has no row that always applies");
     }
-    int sel1 = 0, sizecap = 0, ukw = 0;
+    int sel1 = 0, sizecap = 0, ukw = 0, first = 0;
     for (size_t i = 0; i < n; i++) {
         const FitRung *r = &fit_rungs[i];
         fit_check(cx, r->on && !(r->on & ~(unsigned)FIT_L_ALL), "a row's label mask is unstated");
@@ -1858,8 +1930,11 @@ static void fit_tables_selfcheck(Ctx *cx)
         sel1 += r->sets.cr == FIT_CR_TO_SEL1;
         sizecap += r->sets.cr == FIT_CR_TO_SIZECAP;
         ukw += r->ukw != NULL;
+        first += r->cells.attrib_first;
     }
     fit_check(cx, sel1 == 1 && sizecap == 1, "a rung reason has no single writing row");
+    /* [CHECKERS] U3 step 3 the attribution walk's first rule reads one row */
+    fit_check(cx, first <= 1, "more than one row's cells outrank the attribution walk");
     fit_check(cx, ukw == 1, "UNROLL_K_WHY's ladder cell has no single row");
     fit_check(cx, fit_attempt_bound() == COMPILE_MAX_ATTEMPTS,
               "COMPILE_MAX_ATTEMPTS differs from the table's attempt bound");
@@ -1918,6 +1993,26 @@ static const struct { FitAct prev, next; } fit_seq_legal[] = {
     { FIT_SEL1_DROP,     FIT_DROP_ISLANDS },
     { FIT_DROP_HANDOFF,  FIT_DROP_ISLANDS },
     { FIT_DROP_PREFILTER, FIT_DROP_ISLANDS },
+    /* K177 the DFA declined after any of its own size rows, then the VM's
+     * own rows on the retry */
+    { FIT_DROP_END_MARK, FIT_DECLINE_DFA },
+    { FIT_DROP_LANDMARK_WALK, FIT_DECLINE_DFA },
+    { FIT_DROP_ANCHORED, FIT_DECLINE_DFA },
+    { FIT_DROP_PREMUL,   FIT_DECLINE_DFA },
+    { FIT_DECLINE_DFA,   FIT_DROP_HANDOFF },
+    { FIT_DECLINE_DFA,   FIT_DROP_ISLANDS },
+    /* [CHECKERS] U3 step 3 the lookaround DFA declined: the retry IS today's
+     * compile, so any act a compile's first fired row may carry today can
+     * follow it (DERIVED, dec_fallback.md §1.7): every act of a row but the
+     * decline's own (ONCE; the retry is never product-bearing) */
+    { FIT_DECLINE_PRODUCT, FIT_PROPAGATE },     { FIT_DECLINE_PRODUCT, FIT_TERM_NEXT },
+    { FIT_DECLINE_PRODUCT, FIT_SEL1_COLLAPSE }, { FIT_DECLINE_PRODUCT, FIT_SEL1_DROP },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_COMPOUND }, { FIT_DECLINE_PRODUCT, FIT_UNROLL_RESCUE },
+    { FIT_DECLINE_PRODUCT, FIT_COLLAPSE },      { FIT_DECLINE_PRODUCT, FIT_DROP_ANCHORED },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_PREMUL },   { FIT_DECLINE_PRODUCT, FIT_DROP_PREFILTER },
+    { FIT_DECLINE_PRODUCT, FIT_REFUSE },        { FIT_DECLINE_PRODUCT, FIT_DROP_END_MARK },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_HANDOFF },  { FIT_DECLINE_PRODUCT, FIT_DROP_LANDMARK_WALK },
+    { FIT_DECLINE_PRODUCT, FIT_DROP_ISLANDS },  { FIT_DECLINE_PRODUCT, FIT_DECLINE_DFA },
 };
 #endif
 
@@ -1982,7 +2077,7 @@ static void fit_record(const FitRung *r, const FitRung **rows,
 /* [DEC-FALLBACK] B1 THE FALLBACK TRACE (docs/design/dec_fallback.md §4.2 B1):
  * one `fallback` record per ARRIVAL at `compile_driver`'s recovery point, on
  * [START-TABLE] C1's `PCREC_CAND_TRACE_RECF`. The route is the arrival's
- * LABEL SET (§1.1, `forcing|nomem|overflow|size`, `other` when none is set);
+ * LABEL SET (§1.1, `nomem|overflow|size`, `other` when none is set);
  * the row is the T1 row today's code took, followed by the POST-ROW state
  * tuple: `dd` (`dfa_disabled`), `cr` (`collapse_reason`), `sdr`
  * (`size_drop_rung`), `fo` (the ladder's two OR'd flag bits as they stand in
@@ -1991,25 +2086,19 @@ static void fit_record(const FitRung *r, const FitRung **rows,
  * (`dfa_was_engine`/`budget_fallback`) and `restart` (the size term
  * restarted). It reads `compile_driver`'s locals BY NAME, so it is used only
  * there, and after a row's writes so the tuple is the state the next attempt
- * starts from (a row that writes nothing, `forcing`/`nomem`/`refuse`, may
+ * starts from (a row that writes nothing, `nomem`/`refuse`, may
  * print before its action). Trace build only: the default build expands
  * `FIT_TRACE` to nothing and evaluates none of it. */
 #ifdef PCREC_CAND_TRACE
-static const char *const fit_trace_label_names[16] = {
+static const char *const fit_trace_label_names[8] = {
     "other",           "size",           "overflow",           "overflow|size",
     "nomem",           "nomem|size",     "nomem|overflow",     "nomem|overflow|size",
-    "forcing",         "forcing|size",   "forcing|overflow",   "forcing|overflow|size",
-    "forcing|nomem",   "forcing|nomem|size", "forcing|nomem|overflow",
-    "forcing|nomem|overflow|size",
 };
 
-/* The arrival's label set, from the flags the failing attempt left in `cx`
- * (`job` may already be cleaned up; only `forcing` lives there, and every
- * row past the first is reached with it false). */
+/* The arrival's label set, from the flags the failing attempt left in `cx`. */
 static const char *fit_trace_labels(const Ctx *cx)
 {
-    return fit_trace_label_names[(cx->job && cx->job->pf.forcing ? 8u : 0u) |
-                                 (cx->failed_nomem    ? 4u : 0u) |
+    return fit_trace_label_names[(cx->failed_nomem    ? 4u : 0u) |
                                  (cx->dfa_overflowed  ? 2u : 0u) |
                                  (cx->size_cap_refused ? 1u : 0u)];
 }
@@ -2027,7 +2116,30 @@ static const char *fit_trace_labels(const Ctx *cx)
 #define FIT_TRACE(cxp, row, restart, site) ((void)sizeof("" site))
 #endif
 
-/* THE PIPELINE, and the tree's only `setjmp`: parse -> altcls -> discharge
+/* [ARENA-SCOPES] F4 ([K163], D-4's order): a part's forms string, copied to
+ * the HEAP through the part compile's own channel (`cx`, never the walk's)
+ * and stored into the walk's arena hold `*hold` the moment it exists, so the
+ * enclosing compile's arena owns it and no refusal falls between its birth
+ * and its owner. Exactly `strlen(s) + 1` bytes. */
+static const char *part_forms_copy(Ctx *cx, void **hold, const char *s)
+{
+    size_t n = strlen(s) + 1;
+    char *p = malloc(n);
+    if (!p) pcrec_ctx_nomem(cx);
+    memcpy(p, s, n);
+    *hold = p;
+    return p;
+}
+
+/* The site a `decline-product` arrival names: its recorded `decline_kinds[]`
+ * row's (`lb`/`cells` for sites A and B), or NULL for an emitted-size
+ * arrival, which records no row. Read before `job_cleanup`. */
+static const char *look_decline_site(const Ctx *cx)
+{
+    return cx->dfa_overflowed ? pcrec_decline_site(cx) : NULL;
+}
+
+/* THE PIPELINE, and the compile's FAIL `setjmp`: parse -> altcls -> discharge
  * atomic -> compose (`--source` only) -> call graph -> select engine ->
  * postresolve -> NFA -> DFA(s) -> emit, wrapped in a BOUNDED ONE-SHOT
  * RETRY loop (`COMPILE_MAX_ATTEMPTS = 2`). A failed attempt's `pcrec_ctx_fail`
@@ -2035,16 +2147,47 @@ static const char *fit_trace_labels(const Ctx *cx)
  * ([SEL-1]) or an emitted-size-cap refusal with `Job.anchored_ok`/premul
  * available ([K53-SELRETRY]), the WHOLE pipeline reruns once more with one
  * more bit set (`dfa_disabled`, `size_drop_rung`) rather than a second,
- * local recovery point — this compiler has exactly one `setjmp` and this is
+ * local recovery point — a compile has exactly one FAIL `setjmp` (an optional
+ * DFA build's DECLINE frame receives only that build's declines) and this is
  * how it is reused. `pcrec_compile` and `pcrec_emit_ir` are both thin
  * callers of this one function, differing in whether the emitted C is kept
  * or thrown away, per engine_m4.md §10's "a listing describes a compile
- * that really happened" guarantee. */
+ * that really happened" guarantee.
+ *
+ * THE DESCRIBE STOP ([VLOOKBEHIND] stage 2, vlookbehind.md §6.2.4): a
+ * non-NULL `describe_ncap` is `pcrec_count_groups`' route. The attempt runs
+ * the compile's own passes through `pcrec_postresolve`, so its refusal set is
+ * the compile's by construction (a deferred lookbehind is judged there), then
+ * writes the parser's group count and returns, emitting nothing (`out` may
+ * be NULL). Every pre-parse resolution still runs: each either can refuse a
+ * pattern (and the describe contract is the compile's refusal set) or is
+ * cheap and read only by emission, and splitting them would be a second
+ * list of what a compile checks. Captures stay OFF on this route (the count
+ * is the parser's either way, and `pcrec_bref_resolve` keeps every `A_CAP` a
+ * reference or call names).
+ *
+ * IT STOPS EARLY, BEFORE `pcrec_callgraph_build`, WHEN NO LOOKBEHIND IS
+ * DEFERRED (r146 COMPLEXITY-4: the call graph's n x n arrays made a
+ * lookbehind-free `--count-groups` quadratic in its call targets, 0.3 s at
+ * 6,000). THE PROOF THAT THE EARLY STOP LOSES NO REFUSAL, by grep of every
+ * non-internal `pcrec_ctx_fail` in the passes it skips (src/opt, src/facts,
+ * src/ir; r146 vlbfix report): the route's inputs are FIXED — default
+ * options (engine auto, no flag bits), the byte encoding, no `.rxt`
+ * definitions, no compose or derive hook — and under them
+ *   - `pcrec_callgraph_build` refuses only a DELIVERING call, which names an
+ *     `.rxt` definition (`(?&=n)` naming a group is refused at parse);
+ *   - `pcrec_select_engine` refuses only an engine override, a prefilter
+ *     flag, or the `island` row, whose context set exceeds the encoding's
+ *     one-byte range (impossible under `byte`);
+ *   - the facts seal, possessify, revdet and mrl raise internal errors only;
+ *   - `pcrec_postresolve` judges deferred lookbehinds, and there are none.
+ * A pass added between parse and `pcrec_postresolve` that can refuse a
+ * pattern under these inputs moves this stop or its condition. */
 static int compile_driver(const char *pattern, const pcrec_options *opt,
                           pcrec_output *out, pcrec_error *err, char **ir_out,
                           const RxtDefs *defs, PcrecComposeFn compose,
                           PcrecFactsHook facts_hook, void *facts_ud,
-                          const PcrecEmitIn *emit_in)
+                          const PcrecEmitIn *emit_in, int *describe_ncap)
 {
     pcrec_options defo;
     pcrec_default_options(&defo);
@@ -2102,6 +2245,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                      defo.window_search_width, PCREC_ANCHORED_MAX_STATES - 1);
         return -1;
     }
+    /* RAISE-ONLY-FAMILY (r197 F1b): a raise-only `max_*` member below its
+     * built-in is a malformed option for a library caller exactly as for the
+     * CLI (one declaration, src/core/raise_only.def), so no caller can
+     * manufacture a refusal or a fallback with one. */
+    {
+        char rmsg[sizeof err->msg];
+        if (pcrec_raise_only_check(&defo, rmsg, sizeof rmsg)) {
+            if (err) snprintf(err->msg, sizeof(err->msg), "%s", rmsg);
+            return -1;
+        }
+    }
 
     /* [MEMFN] R17-b' B3b PCREC_NO_REQ_SET_LEAD IS AN ALIAS (Q-R17P-19; the
      * kit manager's binding Q-19: a working alias, never a silent no-op).
@@ -2134,7 +2288,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * below — the entry-shape knee, the size term's trigger, ladder and
      * caps — is then the text at a canonical prefix length, so no selection
      * can depend on what the caller named the matcher. The real spelling is
-     * put back on the finished text at `facts_force`. Set once, before the
+     * put back on the finished text at the prefix render. Set once, before the
      * first `setjmp`, and never written again. */
     const char *const user_prefix = defo.prefix;
     defo.prefix = PCREC_PREFIX_PLACEHOLDER;
@@ -2294,6 +2448,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
      * is (the first overflow only), and used only to decide whether the
      * one-line stderr note belongs on a successful fallback attempt. */
     volatile bool budget_fallback = false;
+    /* K179 the NFA cap the first overflow crossed, or 0 (`Ctx.dfa_overflow_nfa_cap`):
+     * latched with `budget_fallback`, seeded into every later attempt, read by
+     * the collapse rung's build site. */
+    volatile long long nfa_cap_arrival = 0;
     /* [DEC-FALLBACK] THE FIRED RECORD (§1.3, `fit_record`): the attributing
      * rows in firing order, their cells as `Ctx.fit_seq` hands them on, and
      * `fit_fired`, a bit per `once` row that fired. Each attributing row fires
@@ -2311,15 +2469,21 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     volatile unsigned fit_fired = 0;
     /* [COMPOUND] THE ATTEMPT-LEVEL COMPOUND STATE (compound.md §A.3 item 4,
      * §A.8, §A.11): WALK runs `compound_rows[]` on this attempt; OFF does
-     * not (a part compile, a definition set, `--emit-ir`, or the row the
-     * `drop-compound` rung of `fit_rungs[]` dropped); FORCED is the harness
+     * not (a part compile, `--emit-ir`, or the row the `drop-compound` rung
+     * of `fit_rungs[]` dropped); FORCED is the harness
      * lever's re-emission of the plain text, stamped "forced-off". The walk
      * and its shell are per attempt, so a retry re-decides. `volatile` for
      * `dfa_disabled`'s reason. */
     volatile unsigned char comp_state =
-        (emit_in && (emit_in->part_role || emit_in->req)) || defs || compose ||
-        ir_out ? COMP_OFF : COMP_WALK;
+        (emit_in && (emit_in->part_role || emit_in->req)) || ir_out
+            ? COMP_OFF : COMP_WALK;
     char overflow_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    /* [CHECKERS] U3 step 3 `FIT_CARRY_LOOKWHY`: the declined lookaround DFA's
+     * WHY, rendered from the failed attempt's arrival before `job_cleanup`
+     * and seeded into every later attempt once `decline-product` fired
+     * (`Ctx.look_decline_why`). Not `volatile`, as `overflow_why`. */
+    char look_why[PCREC_DFA_OVERFLOW_WHY_LEN];
+    memset(look_why, 0, sizeof look_why);
     /* [OPT-RETRY-REUSE] THE MACHINE MEMO, one per compile and lent to every
      * attempt (src/opt/dfamemo.c): a rung that changes nothing a machine is
      * built from gets the machine back instead of rebuilding it. Freed at
@@ -2396,6 +2560,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
     for (volatile int attempt = 0; attempt < COMPILE_MAX_ATTEMPTS; attempt++) {
         Ctx cx;
         memset(&cx, 0, sizeof(cx));
+        pcrec_build_trace_attempt((int)attempt);   /* [CHECKERS] U3 the trace's attempt marker */
         cx.pat = pattern;
         cx.patlen = pattern ? strlen(pattern) : 0;
         cx.err = err;
@@ -2430,7 +2595,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * This one bool is read at exactly one place (parse.c's capturing-`(`
          * hook) and is what makes "--no-captures reproduces today's AST, and
          * therefore today's bytes" true by construction rather than by audit. */
-        cx.want_caps = !pcrec_flags_has(defo.flags, PCREC_NO_CAPTURES);
+        cx.want_caps = !describe_ncap && !pcrec_flags_has(defo.flags, PCREC_NO_CAPTURES);
         /* [DD-13b.W1.3] THE DEFINITION SET, and the ONE flag read from it.
          * NULL on every entry but `pcrec_compile_defs`, so the composer call
          * below is one pointer test and every artifact a non-`--source`
@@ -2470,9 +2635,17 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             (fit_fired >> (fit_rung_of(FIT_DROP_END_MARK) - fit_rungs)) & 1u;
         cx.req_handoff_dropped =
             (fit_fired >> (fit_rung_of(FIT_DROP_HANDOFF) - fit_rungs)) & 1u;
+        cx.dfa_size_declined =
+            (fit_fired >> (fit_rung_of(FIT_DECLINE_DFA) - fit_rungs)) & 1u;
+        /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, keyed on
+         * `decline-product`'s fired bit (no `dfa_disabled` dependency: the
+         * row keeps the DFA in selection) */
+        if ((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u)
+            memcpy(cx.look_decline_why, look_why, sizeof look_why);
         cx.size_cap_bytes = size_cap_bytes;
         cx.size_cap_limit = size_cap_limit;
         cx.dfa_was_engine = dfa_was_engine;
+        cx.dfa_overflow_nfa_cap = nfa_cap_arrival;
         cx.fit_seq = fit_seq_cells;
         cx.fit_nseq = fit_nseq;
         cx.dfa_memo = &dmemo;
@@ -2515,7 +2688,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 pcrec_sb_comments(&cx.job->scr_test, cmt);
             }
         }
-        if (!cx.job || !out || !pattern) {
+        if (!cx.job || (!out && !describe_ncap) || !pattern) {
             job_cleanup(&cx);
             if (err) snprintf(err->msg, sizeof(err->msg), "invalid arguments");
             pcrec_dfa_memo_free(&dmemo);
@@ -2548,9 +2721,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
              * refused a pattern that compiles with no flag at all. The
              * failure was invisible below the threshold and total below the
              * wrap, which is why nothing caught it. */
-            const uint64_t st_cap = defo.max_emit_bytes
-                                  ? defo.max_emit_bytes
-                                  : (uint64_t)PCREC_MAX_EMIT_BYTES;
+            const uint64_t st_cap =
+                pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
             const uint64_t st_bound = st_cap > UINT64_MAX / 3u
                                     ? UINT64_MAX : 3u * st_cap;
             /* BOTH buffers, not just the C one (r42 critic-sem S3). The VM
@@ -2574,10 +2746,25 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             defo.unroll_k = st_final_k;
         }
 
+        /* [CHECKERS] U2c-2 THE ATTEMPT'S RECOVERY FRAME (src/core/frame.c):
+         * the FAIL frame every `pcrec_ctx_fail`/`pcrec_ctx_nomem` lands in
+         * (through `cx.jb`), armed with the marks of every per-attempt
+         * registry, all empty here (a fresh Ctx). An optional DFA build's
+         * DECLINE frame is pushed above it while that build runs. */
+        PcrecFrame top;
+        pcrec_frame_arm(&cx, &top, &cx.jb, PCREC_FRAME_FAIL);
         if (setjmp(cx.jb)) {
-#ifdef PCREC_CAND_TRACE
-            pcrec_cand_eval_reset();   /* [CAND-PATH-READS] a predicate may have longjmped */
-#endif
+            /* [ARENA-SCOPES] D-4, through the ONE landing: every registry
+             * back to the frame's marks before any row runs (every scope the
+             * longjmp skipped is closed; the trace build's predicate stack is
+             * restored), and this frame innermost again, so a frame a
+             * refusal unwound past is discarded, never left stale. Every
+             * arrival here ends the attempt: the one landing inside an
+             * attempt that resumes is `--emit-facts`' per-ask frame
+             * (src/facts/facts.c), which a forced ask's failure reaches
+             * first (r163 R-7). No Ctx or Job field points into a scope
+             * (L4), so nothing read below moves. */
+            pcrec_frame_land(&cx, &top);
             /* [DEC-FALLBACK] B3 THE ONE DISPATCH (docs/design/dec_fallback.md
              * §1.3, §4.2 B3): an arrival takes the first row of `fit_rungs[]`
              * that is asked on its label set (`fit_labels`, §1.1), applies, and
@@ -2597,22 +2784,6 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                 .comp_assembled = cx.comp_assembled };
             const FitRung *rung = fit_walk(&fs, fit_labels(&cx));
             switch (rung->act) {
-            case FIT_FORCE_NEXT:
-                /* [PATFACTS] THE FORCE LOOP'S ARRIVAL, tested FIRST (design
-                 * §11.4, ruled Q10 with r1 A11's guard). `--emit-facts` asks the
-                 * facts no pass asked only AFTER this attempt's artifact and
-                 * every stamp are complete, so a forced ask that fails — an
-                 * allocation, anything that reaches `pcrec_ctx_fail` — must not
-                 * become a failed attempt: the listing never refuses a compile
-                 * that succeeded. That one fact becomes `absent`
-                 * (`decline:force-failed`) and the loop resumes at the next
-                 * row. No second recovery point: this is the one `setjmp`, and
-                 * the flag it reads lives in the heap `Job`, which the `longjmp`
-                 * does not touch — K60's `failed_nomem` shape. */
-                pcrec_facts_force_failed(&cx);
-                if (err) err->msg[0] = 0;
-                FIT_TRACE(&cx, rung->name, 0, "fb-forcing");
-                goto facts_force;
             case FIT_PROPAGATE:
                 /* [K60] A GENUINE ALLOCATION FAILURE PROPAGATES IMMEDIATELY,
                  * ahead of every rung's own eligibility test below AND ahead of
@@ -2660,10 +2831,8 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 if (st_idx >= SIZE_TERM_LADDER_N) {
                     size_term_choose(st_k, st_ok, st_nodes, st_code, st_total,
                                      st_fc, st_sc, SIZE_TERM_LADDER_N + 1,
-                                     defo.max_emit_code_bytes ? defo.max_emit_code_bytes
-                                                              : PCREC_MAX_VM_EMIT_CODE_BYTES,
-                                     defo.max_emit_bytes ? defo.max_emit_bytes
-                                                         : PCREC_MAX_EMIT_BYTES,
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES)),
+                                     pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)),
                                      size_term_bar, st_rescue_ok,
                                      &final_k, &rescue, &capexcl);
                     st_final_k = final_k; st_rescue = rescue; st_capexcl = capexcl;
@@ -2682,7 +2851,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             case FIT_DROP_ANCHORED: case FIT_DROP_PREMUL: case FIT_DROP_PREFILTER:
             case FIT_DROP_COMPOUND:
             case FIT_DROP_END_MARK: case FIT_DROP_HANDOFF: case FIT_DROP_LANDMARK_WALK:
-            case FIT_DROP_ISLANDS:
+            case FIT_DROP_ISLANDS: case FIT_DECLINE_DFA: case FIT_DECLINE_PRODUCT:
                 break;   /* the retrying rows: their `sets` cell, below */
             }
             /* THE `sets` ROUTINE (§1.3): the one writer of the cross-attempt
@@ -2696,6 +2865,34 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 size_cap_bytes = cx.size_cap_bytes;
                 size_cap_limit = cx.size_cap_limit;
             }
+            /* K177 the declined DFA's figures, as the reason the retry's
+             * selection gives for the VM (`forces_dfa_overflow` reads it,
+             * `<PREFIX>_ENGINE_WHY`): the size row's counterpart of the
+             * overflow text `FIT_CARRY_OVW` copies. */
+            if (w->carry & FIT_CARRY_SIZEWHY)
+                snprintf(overflow_why, sizeof overflow_why,
+                         "dfa over the emitted-size cap: %llu bytes (limit %llu)",
+                         cx.size_cap_bytes, cx.size_cap_limit);
+            /* [CHECKERS] U3 step 3 the declined lookaround DFA's WHY, from the
+             * arrival's DATA: an overflow-labelled arrival is its recorded
+             * `decline_kinds[]` row rendered with this prefix (sites A and B
+             * are that table's `lookaround-cells` row), a size-labelled one
+             * (no recorded row) the attempt's emitted-size figures. */
+            if (w->carry & FIT_CARRY_LOOKWHY) {
+                if (look_decline_site(&cx))
+                    pcrec_decline_render(&cx, look_why, sizeof look_why, "lookaround DFA: ");
+                else
+                    snprintf(look_why, sizeof look_why,
+                             "lookaround DFA: emitted size %llu > %llu bytes",
+                             cx.size_cap_bytes, cx.size_cap_limit);
+            }
+            /* the trace's one `decline=product` line, where the row FIRES
+             * (r197 F10: not inside the carry, so a row that carries nothing
+             * still names its site) */
+            if (rung->act == FIT_DECLINE_PRODUCT) {
+                const char *dsite = look_decline_site(&cx);
+                pcrec_build_trace_decline(dsite ? dsite : "size");
+            }
             /* [OPT-4] READ BEFORE `job_cleanup`, and only on the FIRST
              * overflow: `dfa_disabled` false means this attempt still had
              * the DFA in selection, so `fit.chosen` is the role it was
@@ -2705,6 +2902,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             if (w->latch && !dfa_disabled) {
                 if (cx.job) dfa_was_engine = cx.job->fit.chosen == ENGM_DFA;
                 budget_fallback = cx.dfa_overflow_is_budget;
+                nfa_cap_arrival = cx.dfa_overflow_nfa_cap;
             }
             job_cleanup(&cx);
             if (w->dd == FIT_DD_SET) dfa_disabled = true;
@@ -2924,9 +3122,22 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * callee REGION from the stale subtree and the LEXICAL occurrence from the
          * new one: two programs for one group.
          *
-         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION, and a call-free
-         * pattern returns from it having allocated one array and walked the tree
-         * once — `cx.callgraph` stays NULL and nothing downstream changes. */
+         * IT RUNS BEFORE THE MACHINE BUILDS AND BEFORE EMISSION. A pattern with
+         * no call and no deferred lookbehind returns from it having walked the
+         * tree once — `cx.callgraph` and `cx.grouptab` stay NULL and nothing
+         * downstream changes. A call-free pattern WITH a deferred lookbehind
+         * (`(a)(?<=\1)x`) gets the group table and no call graph
+         * ([VLOOKBEHIND] stage 2). */
+        /* THE DESCRIBE STOP, EARLY (r146 COMPLEXITY-4, header): with no
+         * deferred lookbehind, no pass from here to `pcrec_postresolve` can
+         * refuse a pattern on the describe route, so the route stops before
+         * the call graph's quadratic arrays (K164) instead of after them. */
+        if (describe_ncap && !pcrec_lookaround_any_pending(root)) {
+            *describe_ncap = (int)cx.ncap;
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return 0;
+        }
         pcrec_callgraph_build(&cx, root);
 
         /* [PATFACTS] THE E1 SEAL: the structural facts (the kind mask,
@@ -2953,10 +3164,11 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * the question before the graph existed is what made wave E's answer
          * "every call-bearing pattern is VM-only with no prefilter", which §8.3
          * measured at 21x-350x. A CALL-FREE PATTERN IS UNAFFECTED BY THE MOVE:
-         * `pcrec_callgraph_build` returns at its first scan with `cx.callgraph`
-         * NULL, having written nothing, so selection sees the identical tree it
-         * saw before — which is what keeps the identity gate's call-free
-         * population byte-identical.
+         * `pcrec_callgraph_build` leaves `cx.callgraph` NULL and writes nothing
+         * selection reads (a call-free pattern with a deferred lookbehind gets
+         * only `cx.grouptab`, which nothing here reads), so selection sees the
+         * identical tree it saw before — which is what keeps the identity
+         * gate's call-free population byte-identical.
          *
          * [SEL-1] On the retry (`cx.dfa_disabled`), this is where the
          * overflow's own result is consumed: `forces_dfa_overflow`
@@ -2971,18 +3183,32 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (fit_nseq > 0 && fit_seq_rows[fit_nseq - 1]->act == FIT_SEL1_DROP &&
             cx.job->fit.prefilter)
             pcrec_fit_invariant_fail("fit-sel1-drop", "prefilter", "survived", "compile_driver");
+        /* [CHECKERS] U3 step 3: once `decline-product` fired (its deny OR'd
+         * in), no later attempt is product-bearing */
+        if (((fit_fired >> (fit_rung_of(FIT_DECLINE_PRODUCT) - fit_rungs)) & 1u) &&
+            pcrec_look_product_bearing(&cx))
+            pcrec_fit_invariant_fail("fit-decline-product", "product-bearing", "after the decline", "compile_driver");
 #endif
 
         /* [DD-14.LB] THE POST-RESOLUTION CHECKS, and their position is the whole
          * mechanism: every rule that must refuse AT A PATTERN OFFSET and cannot be
          * decided until the graph exists is asked HERE, from the offsets the parse
          * hooks recorded on the nodes. Today the list is module `lookaround`'s
-         * §2.5 fixed-width rule for a lookbehind whose body carries a call —
-         * `pcrec_cwmax`'s `A_CALL` arm cannot answer at parse time, because the
-         * callee is bound by the line above. It runs BEFORE the machine builds so
+         * width rule for a lookbehind whose body carries a call or a
+         * backreference ([VLOOKBEHIND] stage 2): its width reads the group
+         * table, built by `pcrec_callgraph_build` above. It runs BEFORE the machine builds so
          * a refused pattern still costs no automaton, and it is a walk and an
          * early return for every pattern that recorded nothing. */
         pcrec_postresolve(&cx, root);
+
+        /* THE DESCRIBE STOP (header): the compile's refusals have all been
+         * asked; what follows only builds and emits. */
+        if (describe_ncap) {
+            *describe_ncap = (int)cx.ncap;
+            job_cleanup(&cx);
+            pcrec_dfa_memo_free(&dmemo);
+            return 0;
+        }
 
         /* [M5.0] THE ENCODING LOWERING, and its POSITION IS THE DESIGN rather
          * than a convenience (docs/design/utf8_design.md §2.1.2; the full
@@ -3075,13 +3301,32 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         if (pcrec_artifact_has_dfa_scan(&cx)) {
             /* [UCP] U3 T4 row 1: a context set this encoding cannot express
              * byte by byte has no all-byte machine, so both NFAs are ISLAND
-             * builds (character edges, `Nfa.island`). Selection's `island`
+             * builds (character edges, `Nfa.lower.island`). Selection's `island`
              * row decided it (`Ctx.island_route`, src/opt/select_engine.c)
              * and made the pattern DFA-only, so there is no prefilter
              * customer and the collapse below never fires. */
             const bool island = cx.island_route;
-            if (island) pcrec_build_nfa_island(&cx, root, &cx.job->nfa, false);
-            else        pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false);
+            /* [CHECKERS] U2 the exact pair's lowering record (checkers.md
+             * §3.1's build-site table): PRODUCT where the DFA is the engine
+             * (the search, and the match-here and retry machines built over
+             * the same NFA), ERASE where the pair is a VM artifact's
+             * prefilter (a superset, today's). The island builds keep
+             * today's lowering: 6.1's island row excludes the product. */
+            const NfaLower *exact_lo = cx.job->fit.chosen == ENGM_DFA
+                                       ? &pcrec_nfa_lower_product
+                                       : &pcrec_nfa_lower_erase;
+            /* K179 THE EXACT NFA IS THE MACHINE THAT CROSSED THE NFA CAP: on a
+             * [SEL-1] retry whose arrival was that cap (`dfa_overflow_nfa_cap`,
+             * latched from the first overflow) it is not rebuilt first, since
+             * it could only cross again; the collapse below builds the
+             * count-collapsed one directly, and `prefilter_nfa_states` then
+             * reads the cap, a lower bound (`prefilter_nfa_over`). A retry
+             * whose collapse gate declines still builds the exact NFA. */
+            const bool exact_unbuilt = cx.dfa_overflow_nfa_cap != 0 &&
+                                       cx.collapse_reason == CR_SEL1;
+            if (!exact_unbuilt)
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             /* [OPT-4] THE PREFILTER'S LANGUAGE (K39; docs/design/
              * prefilter_count_independence.md §4, as re-ruled). The decision
              * sits HERE, between the exact build and everything downstream,
@@ -3185,7 +3430,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    cx.collapse_reason };
             const PflwRow *pflw = pflw_walk(&pfls);
             const bool collapse = pflw->collapse;
-            cx.job->fit.prefilter_nfa_states = (unsigned)cx.job->nfa.n;
+            cx.job->fit.prefilter_nfa_over = exact_unbuilt;
+            cx.job->fit.prefilter_nfa_states = exact_unbuilt
+                ? (unsigned)cx.dfa_overflow_nfa_cap : (unsigned)cx.job->nfa.n;
             cx.job->fit.prefilter_sizecap_bytes = cx.size_cap_bytes;
             cx.job->fit.prefilter_sizecap_limit = cx.size_cap_limit;
             cx.job->fit.prefilter_lang_why = pflw_value(pflw, cx.collapse_reason);
@@ -3199,24 +3446,29 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                 (const char *const[]){ "exact", "no-rep", "nullable", "forced",
                                        "sel1", "sizecap" }[cx.job->fit.prefilter_lang_why]);
             if (collapse)
-                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, true);
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, true,
+                                &pcrec_nfa_lower_erase, false);
+            else if (exact_unbuilt)   /* the gate declined: the exact one it is */
+                pcrec_build_nfa(&cx, root, &cx.job->nfa, false, false,
+                                island ? &pcrec_nfa_lower_island : exact_lo, false);
             cx.job->fit.prefilter_collapsed = collapse;
             if (!pcrec_nfa_has_bot(&cx.job->nfa)) {   /* M2.7: `$` is fine here now */
                 /* D7 fast path: O(n) unanchored forward + reverse machines */
                 cx.job->engine = PCREC_ENG_UNANCH;
-                pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa);
+                pcrec_nfa_wrap_unanchored(&cx, &cx.job->nfa, PCREC_WRAP_GATE_COMPILE);
                 /* [PATFACTS] E3: the wrapped forward NFA is final here and
                  * nowhere else (design §3) — the ENG_ATTEMPT arm below never
                  * seals it. The first E3 ask is scanedge's, just below. */
                 pcrec_facts_seal_e3(&cx);
-                if (island) pcrec_build_nfa_island(&cx, root, &cx.job->rnfa, true);
-                else        pcrec_build_nfa(&cx, root, &cx.job->rnfa, true, collapse);
-                pcrec_build_min_dfa(&cx, &cx.job->nfa, &cx.job->dfa, true,
-                                    false, PCREC_MAX_DFA_STATES_TABLE,
-                                    cx.job->nfa.start, false);
-                pcrec_build_min_dfa(&cx, &cx.job->rnfa, &cx.job->rdfa, false,
-                                    true, PCREC_MAX_DFA_STATES_TABLE,
-                                    cx.job->rnfa.start, false);
+                pcrec_build_nfa(&cx, root, &cx.job->rnfa, true,
+                                island ? false : collapse,
+                                island ? &pcrec_nfa_lower_island
+                                : collapse ? &pcrec_nfa_lower_erase : exact_lo,
+                                false);
+                pcrec_build_min_dfa(&cx, &pcrec_bs_search, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
+                pcrec_build_min_dfa(&cx, &pcrec_bs_reverse, &cx.job->rnfa,
+                                    &cx.job->rdfa, cx.job->rnfa.start);
                 /* [OPT-5] The scan edge is a property of the FINAL transition
                  * table, so it runs after minimization on each machine and
                  * before anything reads one. The reverse pass gets it on the
@@ -3269,19 +3521,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
                                    "reached the character-stepped DFA past "
                                    "selection's `island` row");
                 cx.job->engine = PCREC_ENG_ATTEMPT;
-                /* [LIM-2] N1: raise-only per-compile override (0 = the
-                 * built-in default). `pcrec_build_dfa`'s `maxstates` is an
-                 * `int`; clamped rather than truncated, since a caller who
-                 * raised the cap past INT_MAX asked for "as large as this
-                 * parameter can express", not for wraparound. */
-                {
-                    unsigned long long v = defo.max_dfa_states_goto
-                                          ? defo.max_dfa_states_goto
-                                          : (unsigned long long)PCREC_MAX_DFA_STATES_GOTO;
-                    int mg = v > (unsigned long long)INT_MAX ? INT_MAX : (int)v;
-                    pcrec_build_min_dfa(&cx, &cx.job->nfa, &cx.job->dfa, true,
-                                        false, mg, cx.job->nfa.start, false);
-                }
+                /* [LIM-2] N1: the cap is the GOTO row's, with the
+                 * raise-only per-compile override (`pcrec_limit_value`). */
+                pcrec_build_min_dfa(&cx, &pcrec_bs_attempt, &cx.job->nfa,
+                                    &cx.job->dfa, cx.job->nfa.start);
                 build_notempty_dfa(&cx);
                 /* [OPT-5] NOT run on ENG_ATTEMPT's machine, and the reason is
                  * [OPT-3]'s own for exempting that engine one row earlier:
@@ -3375,8 +3618,14 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * artifact. Every engine walks: a row's own conjuncts decide (split's
          * A1 declines a VM P), so the engine test is not a second gate. */
         /* [UCP] U3 a compound's parts are byte machines: none for an
-         * island artifact. */
-        if (comp_state == COMP_WALK && !cx.job->nfa.island) {
+         * island artifact.
+         * [K175] NO ENTRY-POINT TEST HERE, on purpose: the choice is the
+         * PATTERN's. A part compiles the target's own text, so it takes the
+         * parent's definition set and composer (the same two this compile
+         * holds, `walk_part`), and a target calling a definition decides the
+         * split as the inline `(?(DEFINE)...)` spelling does; a part compile
+         * that fails is the named decline A1b. */
+        if (comp_state == COMP_WALK && !cx.job->nfa.lower.island) {
             pcrec_compound_walk(&cx, root);
             if (cx.job->comp_shell) cx.comp_stamp = cx.job->comp_shell->row;
         }
@@ -3442,12 +3691,10 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
             emit_tot = emit_size_total(&zc);
             emit_code = emit_size_code(&zc);
         }
-        const unsigned long long cap_code = defo.max_emit_code_bytes
-                                          ? defo.max_emit_code_bytes
-                                          : (unsigned long long)PCREC_MAX_VM_EMIT_CODE_BYTES;
-        const unsigned long long cap_tot  = defo.max_emit_bytes
-                                          ? defo.max_emit_bytes
-                                          : (unsigned long long)PCREC_MAX_EMIT_BYTES;
+        const unsigned long long cap_code =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_VM_EMIT_CODE_BYTES));
+        const unsigned long long cap_tot  =
+            pcrec_limit_value(&cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES));
 
         if (st_phase == ST_DEFAULT) {
             st_k[0] = defo.unroll_k > 0 ? defo.unroll_k : PCREC_DEFAULT_UNROLL_K;
@@ -3566,7 +3813,7 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
         /* [OPT-4] LABEL THE FAILURE WHERE IT HAPPENS, so `compile_driver`'s
          * size rung can tell a cap refusal from every other `pcrec_ctx_fail` that
          * arrives at the same `setjmp`. `dfa_overflowed`'s shape exactly; this
-         * compiler has ONE recovery point, so a rung that wants to act on a
+         * compiler has ONE FAIL recovery point, so a rung that wants to act on a
          * particular failure has to say so here. Set unconditionally before
          * both caps: the refusal that follows is the one being labelled, and
          * the fields are read only when the longjmp actually arrives. */
@@ -3608,8 +3855,9 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * this row. The lever replaces only that last step: the next attempt
          * emits the plain text, stamped "forced-off". Never on a shipped
          * path (`PcrecEmitIn.harness` is the harness entry's alone). */
-        if (cx.job->comp_shell && emit_in && emit_in->harness &&
-            emit_in->harness->compound_off) {
+        if (cx.job->comp_shell &&
+            pcrec_harness_lever_on(emit_in ? emit_in->harness : NULL,
+                                   LEVER_COMPOUND_OFF)) {
             comp_state = COMP_FORCED;
             job_cleanup(&cx);
             continue;
@@ -3677,15 +3925,15 @@ static int compile_driver(const char *pattern, const pcrec_options *opt,
          * are forced HERE, after the artifact and every stamp exist, so the
          * extra asks cannot move a byte of it; then the listing's hook reads
          * the record and the finished artifact. Only this, the FINAL
-         * attempt's record, is ever listed. The recovery point's first arm
-         * resumes at this label when a forced ask fails. */
+         * attempt's record, is ever listed. Each forced ask runs in its own
+         * FAIL frame (src/facts/facts.c), so a failing one becomes that
+         * fact's `decline:force-failed` row and the loop goes on. */
         /* [ENTRY-TABLE] E1 THE PART-LAYOUT RENDER (compound_entries.md §3.0
          * I5): every length decision above read the text with the marks'
          * bytes subtracted; the marks become attributes and stamp lines HERE,
          * before the prefix render. A spliced part leaves its marks to its
          * shell, as it leaves its prefix placeholder. */
         if (!(emit_in && emit_in->unrendered)) pcrec_part_layout_render(&cx);
-facts_force:
         if (facts_hook) pcrec_facts_force_all(&cx);
         /* [K79] THE PREFIX RENDER: the one step that writes the caller's
          * prefix, after every decision and the force loop, before anything
@@ -3729,13 +3977,23 @@ facts_force:
             pf->scaf_size = cx.job->csb.scaf_size;
             pf->copyable = !cx.job->pl.uncopyable;
             pf->layout_bytes = cx.job->csb.layout_bytes;
-            if (!pf->into || !cx.job->memfn_forms)
+            if (!pf->hold || !cx.job->memfn_forms)
                 pcrec_ctx_fail(&cx, 0, "internal error: a part's facts have no "
-                               "arena or its forms were never stamped");
-            pf->memfn_forms = pcrec_sb_fragf(pf->into, "%s", cx.job->memfn_forms);
+                               "hold or its forms were never stamped");
+            /* [K163] the copy leaves this compile's arena on THIS compile's
+             * channel (a failure refuses here, so this compile's own
+             * teardown runs), and is owned by the walk's hold from the store
+             * on (a later refusal here strands nothing) */
+            pf->memfn_forms = part_forms_copy(&cx, pf->hold, cx.job->memfn_forms);
             pf->find_consulted = find_union | pcrec_find_asked(&cx);
             pf->meas_consulted = meas_union || cx.job->meas_consulted;
         }
+        /* [ARENA-SCOPES] L2: no scope open on a successful attempt, checked
+         * before the first take so a refusal strands no taken string */
+        pcrec_scope_check_closed(&cx.arena);
+        /* [CHECKERS] U2c-2 and the frame stack balanced: every frame armed
+         * above the attempt's was popped (an internal error otherwise) */
+        pcrec_frame_pop(&cx, &top);
         cx.job->out_c  = pcrec_sb_take(&cx.job->csb);
         cx.job->out_h  = defo.header_name ? pcrec_sb_take(&cx.job->hsb) : NULL;
         cx.job->out_ir = ir_out ? pcrec_sb_take(&cx.job->irsb) : NULL;
@@ -3772,7 +4030,7 @@ int pcrec_compile(const char *pattern, const pcrec_options *opt,
                   pcrec_output *out, pcrec_error *err)
 {
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          NULL);
+                          NULL, NULL);
 }
 
 /* [COMPOUND] THE HARNESS LEVER's ENTRY (compound.md §A.11, D163 add. 2 item
@@ -3788,7 +4046,7 @@ int pcrec_harness_compile(const char *pattern, const pcrec_options *opt,
 {
     const PcrecEmitIn in = { .bound = PCREC_PB_UNSTATED, .harness = hopt };
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          hopt ? &in : NULL);
+                          hopt ? &in : NULL, NULL);
 }
 
 /* [INLINE-C] the CLI's compile of a `--pattern` with a driver emission
@@ -3802,7 +4060,7 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
                      pcrec_error *err)
 {
     return compile_driver(pattern, opt, out, err, NULL, NULL, NULL, NULL, NULL,
-                          in);
+                          in, NULL);
 }
 
 /* [REVW.3] THE DRIVER'S ONE EXPORTED FACE, and the only reason it exists is
@@ -3815,7 +4073,7 @@ int pcrec_compile_in(const char *pattern, const pcrec_options *opt,
  * cite the driver by name (four of them `--list-axes` description strings a
  * caller reads). So the export is a `pcrec_`-prefixed face over the static
  * driver rather than the driver itself — an export boundary, not a second
- * pipeline: there is still exactly ONE `setjmp`, ONE retry ladder and ONE
+ * pipeline: there is still exactly ONE FAIL `setjmp`, ONE retry ladder and ONE
  * compile, and this function's whole body is the forward. */
 int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          pcrec_output *out, pcrec_error *err, char **ir_out,
@@ -3824,7 +4082,7 @@ int pcrec_compile_driver(const char *pattern, const pcrec_options *opt,
                          const PcrecEmitIn *emit_in)
 {
     return compile_driver(pattern, opt, out, err, ir_out, defs, compose,
-                          facts_hook, facts_ud, emit_in);
+                          facts_hook, facts_ud, emit_in, NULL);
 }
 
 /* DD-8's listing entry. It runs a REAL compile and throws the C away, because
@@ -3849,7 +4107,7 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
     defo.allow_code = pcrec_code_describe_grant();
 
     if (compile_driver(pattern, &defo, &out, err, &text, NULL,
-                             NULL, NULL, NULL, in) != 0) {
+                             NULL, NULL, NULL, in, NULL) != 0) {
         free(text);
         return NULL;
     }
@@ -3857,59 +4115,38 @@ char *pcrec_emit_ir(const char *pattern, const pcrec_options *opt,
     return text;
 }
 
-/* Parse-only entry for the running capture count (MOD-0.1, §18.1): the
- * count-scan IS the real parser — there is no scanner — so this runs the
- * parse stage alone and reports Ctx.ncap's end-of-parse value. The refusal
- * behaviour is pcrec_compile's exactly (leftmost refusal, same diagnostics):
- * a pattern containing an unimplemented construct reports that refusal, not
- * a count, which is §18.1's "constructs pcrec refuses terminate the compile,
- * so their count contribution never matters". Internal, like the syntax
- * dumps: the CLI's --count-groups and the test suite are the consumers, and
- * tests/spec_mod0/check02 compares the channel against libpcre2's
- * CAPTURECOUNT and err-115 boundary. */
-int pcrec_count_groups(const char *pattern, pcrec_error *err)
+/* The describe entry for the running capture count (MOD-0.1, §18.1): it
+ * drives `compile_driver`'s front half in its DESCRIBE STOP ([VLOOKBEHIND]
+ * stage 2, vlookbehind.md §6.2.4) — the compile's own passes through
+ * `pcrec_postresolve`, nothing emitted — and reports Ctx.ncap. So the refusal
+ * behaviour is pcrec_compile's by construction (leftmost refusal, same
+ * diagnostics, the deferred lookbehind checks included): a pattern
+ * containing a refused construct reports that refusal, not a count, which is
+ * §18.1's "constructs pcrec refuses terminate the compile, so their count
+ * contribution never matters". Before stage 2 this entry ran the parse alone,
+ * so a refusal only postresolve raises (a lookbehind whose width reads a call)
+ * printed a count; one driver, one FAIL `setjmp`, closes that hole. With no
+ * deferred lookbehind the route stops before the call graph (the driver's
+ * header has the proof), so its cost is the parse's, linear.
+ *
+ * THE GATE IS HANDED OVER, never read from the process global ([REL-1.11]):
+ * `features` is the caller's resolved spec (the CLI passes its
+ * `opt.features`), NULL the empty mask as for `pcrec_compile`; the code grant
+ * is the describe grant (`pcrec_emit_ir`'s), since nothing is compiled.
+ * Internal, like the syntax dumps: the CLI's --count-groups and the test
+ * suite are the consumers, and tests/spec_mod0/check02 compares the channel
+ * against libpcre2's CAPTURECOUNT and err-115 boundary. */
+int pcrec_count_groups(const char *pattern, const char *features,
+                       pcrec_error *err)
 {
     pcrec_options defo;
     pcrec_default_options(&defo);
-    if (err) { err->msg[0] = 0; err->pos = 0; err->input = PCREC_ERR_INPUT_PATTERN; }
-
-    Ctx cx;
-    memset(&cx, 0, sizeof(cx));
-    cx.pat = pattern;
-    cx.patlen = pattern ? strlen(pattern) : 0;
-    cx.err = err;
-    cx.opt = &defo;
-    /* [REL-1.11] `--count-groups` is a CLI query surface, not a
-     * `pcrec_compile()` caller (it builds its own throwaway `defo` above
-     * and ignores whatever `--features` the CLI parsed) — it inherits the
-     * process-global gate exactly as it always has, unchanged by this row.
-     * See src/parse/enabled.c's own top comment for the customer list. */
-    cx.enabled_features = pcrec_enabled_mask();
-    /* [INLINE-C] stage 2 a DESCRIBE entry (inline_c.md §5.9): counting
-     * parses embedded code and emits nothing, so every code language's
-     * module is open here without the invoker's grant. */
-    cx.enabled_features |= pcrec_code_describe_mask();
-    /* Parse-only: nothing is emitted, so no capture node is wanted and the
-     * tree stays exactly D31's. This matters beyond tidiness — --count-groups
-     * pins its refusal behaviour to pcrec_compile's, and an AST that differed
-     * between the two would be one more way for them to drift apart. */
-    cx.want_caps = false;
-    cx.first_cap_pos = (size_t)-1;
-    cx.arena.cx = &cx;   /* [M4.7b/K7] parse OOM diagnoses; see compile_driver */
-    if (!pattern) {
-        if (err) snprintf(err->msg, sizeof(err->msg), "invalid arguments");
+    defo.features = features;
+    defo.allow_code = pcrec_code_describe_grant();
+    int n = -1;
+    if (compile_driver(pattern, &defo, NULL, err, NULL, NULL, NULL, NULL,
+                       NULL, NULL, &n) != 0)
         return -1;
-    }
-
-    if (setjmp(cx.jb)) {
-        job_cleanup(&cx);
-        return -1;
-    }
-
-    pcrec_parse_mods_init(&cx);
-    pcrec_parse(&cx);
-    int n = (int)cx.ncap;
-    job_cleanup(&cx);
     return n;
 }
 

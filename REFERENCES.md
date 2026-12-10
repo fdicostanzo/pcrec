@@ -91,6 +91,16 @@ summary only; no claim beyond the model's definition is made.)`
 Accessed 2026-11-12.
 Cited by: `docs/design/dfa_captures_research.md` §2.1, §2.2.
 
+### [Ber21+] Berglund, M., van der Merwe, B., van Litsenborgh, S. (2021)
+
+Martin Berglund, Brink van der Merwe, Steyn van Litsenborgh — "Regular
+Expressions with Lookahead", *Journal of Universal Computer Science*
+27(4):324-340 (2021).
+DOI: <https://doi.org/10.3897/jucs.66330>; PDF
+<https://lib.jucs.org/article/66330/download/pdf/>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [BT21] Borsotti, A. & Trofimovich, U. (2021)
 
 Angelo Borsotti, Ulya Trofimovich — "Efficient POSIX submatch extraction on
@@ -130,6 +140,15 @@ Accessed 2026-09-04.
 Cited by: `docs/dev/dfa_online_minimization_study.md` §2.2 (retrofitted by
 lane m5paper).
 
+### [Brz64] Brzozowski, J. A. (1964)
+
+Janusz A. Brzozowski — "Derivatives of Regular Expressions", *Journal of the
+ACM* 11(4):481-494 (1964).
+DOI: <https://doi.org/10.1145/321239.321249>.
+`(unverified: NOT READ in the original; content as summarised by [Owe09+].)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [ccache] ccache manual (software documentation, not a paper)
 
 First-hand for what ccache hashes (compiler identity, the input source, the
@@ -157,6 +176,17 @@ PDF <https://www2.cs.sfu.ca/~ashriram/papers/2014_PACT_GREP.pdf>.
 Accessed 2026-10-10.
 Cited by: `docs/dev/plan.md` [SPAN-ISEL].
 
+### [Car11+] Caron, P., Champarnaud, J.-M., Mignot, L. (2011)
+
+Pascal Caron, Jean-Marc Champarnaud, Ludovic Mignot — "Partial Derivatives of
+an Extended Regular Expression", *Language and Automata Theory and
+Applications* (LATA 2011), LNCS, pp. 179-191.
+DOI: <https://doi.org/10.1007/978-3-642-21254-3_13>.
+`(unverified: abstract only; LNCS volume number 6638 not confirmed from a
+primary page.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [CC04] Champarnaud, J-M. & Coulon, F. (2004)
 
 Jean-Marc Champarnaud, Fabien Coulon — "NFA reduction algorithms by means of
@@ -169,6 +199,18 @@ DOI/URL: <https://www.sciencedirect.com/science/article/pii/S0304397504004803>.
 Accessed 2026-09-04.
 Cited by: `docs/dev/dfa_online_minimization_study.md` §2.2 (retrofitted by
 lane m5paper).
+
+### [CT22] Chida, N. & Terauchi, T. (2022)
+
+Nariyoshi Chida, Tachio Terauchi — "On Lookaheads in Regular Expressions with
+Backreferences", *7th International Conference on Formal Structures for
+Computation and Deduction* (FSCD 2022), LIPIcs 228, 15:1-15:18; journal
+version *IEICE Transactions on Information and Systems* E106-D(5):959-975
+(2023).
+DOI: <https://doi.org/10.4230/LIPIcs.FSCD.2022.15>;
+<https://doi.org/10.1587/transinf.2022EDP7098>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [Cox07] Cox, R. (2007)
 
@@ -200,6 +242,26 @@ span it found.
 DOI/URL: <https://swtch.com/~rsc/regexp/regexp3.html>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.1, §2.12;
 `docs/design/dfa_captures_research.md`.
+
+### [Cam03+] Câmpeanu, C., Salomaa, K., Yu, S. (2003)
+
+Cezar Câmpeanu, Kai Salomaa, Sheng Yu — "A Formal Study of Practical Regular
+Expressions", *International Journal of Foundations of Computer Science*
+14(6):1007-1018 (2003).
+DOI: <https://doi.org/10.1142/S012905410300214X>.
+`(unverified: abstract only.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [DV17] D'Antoni, L. & Veanes, M. (2017)
+
+Loris D'Antoni, Margus Veanes — "The Power of Symbolic Automata and
+Transducers", *Computer Aided Verification* (CAV 2017), LNCS 10426,
+pp. 47-67 (invited tutorial).
+DOI: <https://doi.org/10.1007/978-3-319-63387-9_3>; author copy
+<https://www.microsoft.com/en-us/research/wp-content/uploads/2017/05/cav17tutorial.pdf>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [Ragel] Ragel State Machine Compiler (software, not a paper)
 
@@ -234,6 +296,14 @@ libpcre2 10.46 reports (measured — `docs/design/utf8_measurements/out/
 uprops.txt` §0, derived by sweeping `pcre2_config_8`).
 Accessed 2026-09-04.
 Cited by: `docs/design/utf8_design.md` §3.3, §4.4, §14 ASK 2.
+
+### [UTS18] Unicode Technical Standard #18, Unicode Regular Expressions (standard, not a paper)
+
+Mark Davis et al. (eds.), "Unicode Regular Expressions", Unicode Technical
+Standard #18, revision 25, 2025-01-16 (RL1.5 Simple Loose Matches; RL2.4).
+URL: <https://www.unicode.org/reports/tr18/tr18-25.html>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [DV18] D'Antoni, L. & Veanes, M. (2018)
 
@@ -282,6 +352,17 @@ supported, only the last one is" limitation.
 URL: <https://github.com/dotnet/runtime/pull/65129>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.6, §2.12.
 
+### [Fre13] Freydenberger, D. D. (2013)
+
+Dominik D. Freydenberger — "Extended Regular Expressions: Succinctness and
+Decidability", *Theory of Computing Systems* 53(2):159-193 (2013; online
+2012); conference version STACS 2011, LIPIcs 9:507-518.
+DOI: <https://doi.org/10.1007/s00224-012-9389-0>;
+<https://doi.org/10.4230/LIPIcs.STACS.2011.507>.
+`(unverified: abstract only.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [FC04] Frisch, A. & Cardelli, L. (2004)
 
 Alain Frisch, Luca Cardelli — "Greedy Regular Expression Matching",
@@ -323,6 +404,16 @@ repository's citing document reads from), also
 Cited by: `docs/dev/dfa_online_minimization_study.md` §2.3 (retrofitted by
 lane m5paper).
 
+### [GN12] Gelade, W. & Neven, F. (2012)
+
+Wouter Gelade, Frank Neven — "Succinctness of the Complement and
+Intersection of Regular Expressions", *ACM Transactions on Computational
+Logic* 13, pp. 1-19 (2012) `(unverified: issue and article number)`; extended abstract STACS 2008, LIPIcs 1:325-336.
+DOI: <https://doi.org/10.1145/2071368.2071372>; preprint
+<https://www.cs.utexas.edu/~tocl/a/401neven.pdf>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [GHR14] Grathwohl, N. B. B., Henglein, F., Rasmussen, U. T. (2014)
 
 Niels Bjørn Bugge Grathwohl, Fritz Henglein, Ulrik Terp Rasmussen —
@@ -354,6 +445,19 @@ URL: <https://go.dev/src/regexp/onepass.go>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.7, §2.11, §3.3;
 `docs/design/dfa_captures_research.md`.
 
+### [GH14] Gruber, H. & Holzer, M. (2014)
+
+Hermann Gruber, Markus Holzer — "From Finite Automata to Regular Expressions
+and Back—A Summary on Descriptional Complexity", *AFL 2014*, EPTCS 151:25-48
+(2014); journal version *International Journal of Foundations of Computer
+Science* 26(8):1009-1040 (2015).
+DOI: <https://doi.org/10.4204/EPTCS.151.2>;
+<https://doi.org/10.1142/S0129054115400110>; read at
+<https://arxiv.org/abs/1405.5594>.
+`(unverified: the IJFCS issue number 8.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [GoIssue46123] golang/go issue #46123 (issue tracker, not a paper)
 
 Cited for ONE fact: Go's `regexp` returned a non-empty match for `(|a)*`,
@@ -364,6 +468,17 @@ URL: <https://github.com/golang/go/issues/46123>.
 `(unverified: read from a search-result summary of the thread, not the full
 thread.)` Accessed 2026-11-12.
 Cited by: `docs/design/dfa_captures_research.md` §2.2.
+
+### [Hop71] Hopcroft, J. E. (1971)
+
+John E. Hopcroft — "An n log n algorithm for minimizing states in a finite
+automaton", in *Theory of Machines and Computations* (Z. Kohavi, A. Paz,
+eds.), Academic Press (1971), pp. 189-196 `(unverified: editors and pages
+from memory; the fetch of the publisher page did not return)`.
+DOI: <https://doi.org/10.1016/B978-0-12-417750-5.50022-1> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the complete-function algorithm the
+design compares against).
 
 ### [HSdoc] Hyperscan developer reference, "Compiling Patterns" (software documentation, not a paper)
 
@@ -402,6 +517,15 @@ lane; the algorithm itself was read in simdutf/simdjson's
 utf8_lookup4_algorithm.h)`. Accessed 2026-10-04.
 Cited by: `docs/design/memfn/survey.md` §4.9, §7, §8 (F11).
 
+### [Koz97] Kozen, D. (1997)
+
+Dexter Kozen — "Kleene Algebra with Tests", *ACM Transactions on Programming
+Languages and Systems* 19(3):427-443 (1997).
+DOI: <https://doi.org/10.1145/256167.256195>.
+`(unverified: NOT READ; metadata only, content as described in [Pou15].)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [Lau00] Laurikari, V. (2000)
 
 Ville Laurikari — "NFAs with Tagged Transitions, their Conversion to
@@ -427,6 +551,24 @@ is identified from secondary references ([TDFAwiki], [RegexTDFA],
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.3;
 `docs/design/dfa_captures_research.md`.
+
+### [MC24] Mamouras, K. & Chattopadhyay, A. (2024)
+
+Konstantinos Mamouras, Agnishom Chattopadhyay — "Efficient Matching of
+Regular Expressions with Lookaround Assertions", *Proceedings of the ACM on
+Programming Languages* 8(POPL):2761-2791, Article 92 (2024).
+DOI: <https://doi.org/10.1145/3632934>; author draft
+<https://kmamouras.github.io/papers/regex-lookaround-draft-POPL'24.pdf>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [MM19] Miyazaki, T. & Minamide, Y. (2019)
+
+Takayuki Miyazaki, Yasuhiko Minamide — "Derivatives of Regular Expressions
+with Lookahead", *Journal of Information Processing* 27:422-430 (2019).
+DOI: <https://doi.org/10.2197/ipsjjip.27.422>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [Mos23+] Moseley, D., Nishio, M., Perez Rodriguez, J., Saarikivi, O., Toub, S., Veanes, M., Wan, T., Xu, E. (2023)
 
@@ -480,6 +622,15 @@ upstream of the POSIX correctness work in [BT21]/[BT22].
 DOI: <https://doi.org/10.1007/978-3-642-18098-9_25>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4, §2.10;
 `docs/design/dfa_captures_research.md`.
+
+### [Owe09+] Owens, S., Reppy, J., Turon, A. (2009)
+
+Scott Owens, John Reppy, Aaron Turon — "Regular-expression derivatives
+re-examined", *Journal of Functional Programming* 19(2):173-190 (2009).
+DOI: <https://doi.org/10.1017/S0956796808007090>; author copy read at
+<https://www.ccs.neu.edu/home/turon/re-deriv.pdf>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [OTF] `jn1z/OTF` — Nicol & Frohme's reference implementation (software, not a paper)
 
@@ -547,6 +698,15 @@ URL: <https://www.pcre.org/current/doc/html/pcre2serialize.html>.
 Accessed 2026-09-30.
 Cited by: `docs/design/artifact_manager.md` §8.
 
+### [PCRE2pattern] PCRE2 `pcre2pattern` documentation (software documentation, not a paper)
+
+The `pcre2pattern` manual page (caseless matching, character classes, `\p`
+under caseless matching, backreferences); page "Last updated: 25 October
+2025".
+URL: <https://www.pcre.org/current/doc/html/pcre2pattern.html>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [PCREdev2020] pcre-dev mailing list, "Inconsistent behavior of some quantified groups" (2020-05-04; mailing list, not a paper)
 
 Cited for ONE fact: for `(?:(a)?)+`-shaped patterns, Perl CLEARS the
@@ -557,6 +717,15 @@ URL: <https://lists.exim.org/lurker/message/20200504.084330.2352ea95.es.html>.
 `(unverified: read from a search-result summary of the post.)`
 Accessed 2026-11-12.
 Cited by: `docs/design/dfa_captures_research.md` §2.2.
+
+### [Pou15] Pous, D. (2015)
+
+Damien Pous — "Symbolic Algorithms for Language Equivalence and Kleene
+Algebra with Tests", *POPL 2015*, pp. 357-368.
+DOI: <https://doi.org/10.1145/2676726.2677007>; read at
+<https://arxiv.org/abs/1407.3213v1>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [RAhyb] Rust `regex-automata::hybrid` (software documentation, not a paper)
 
@@ -604,6 +773,24 @@ URLs: <https://github.com/rust-lang/regex/blob/master/regex-automata/src/meta/re
 Accessed 2026-10-06 (read through a summarizing fetch; the quoted code is as
 returned, not re-checked against a clone).
 Cited by: `docs/design/where_to_start.md` §2.3, §2.7.
+
+### [RAdfa] Rust `regex-automata::dfa` (software documentation, not a paper)
+
+Module documentation of `regex_automata::dfa`, regex-automata 0.4.19
+(limitations: no capturing groups, no Unicode word boundaries; worst-case
+exponential compilation).
+URL: <https://docs.rs/regex-automata/0.4.19/regex_automata/dfa/index.html>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [RShir] Rust `regex-syntax::hir` (software documentation, not a paper)
+
+Documentation of `regex_syntax::hir`, `Hir` and `ClassUnicode`,
+regex-syntax 0.8.12 (AST vs HIR; flags compiled away; simple case folding).
+URL: <https://docs.rs/regex-syntax/0.8.12/regex_syntax/hir/struct.Hir.html>;
+<https://docs.rs/regex-syntax/0.8.12/regex_syntax/hir/struct.ClassUnicode.html>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [RE2onepass] RE2 `re2/onepass.cc` (source, not a paper)
 
@@ -668,6 +855,28 @@ URL: <https://github.com/skvadrik/re2c/issues/208>. Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4;
 `docs/design/dfa_captures_research.md`.
 
+### [Saa19+] Saarikivi, O., Veanes, M., Wan, T., Xu, E. (2019)
+
+Olli Saarikivi, Margus Veanes, Tiki Wan, Eric Xu — "Symbolic Regex Matcher",
+*Tools and Algorithms for the Construction and Analysis of Systems* (TACAS
+2019), LNCS, pp. 372-378.
+DOI: <https://doi.org/10.1007/978-3-030-17462-0_24>.
+`(unverified: NOT READ; characterised from [Var25a+] and [Mos23+]; LNCS volume
+11427 not confirmed from a primary page.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [Sta21+] Stanford, C., Veanes, M., Bjørner, N. (2021)
+
+Caleb Stanford, Margus Veanes, Nikolaj Bjørner — "Symbolic Boolean
+Derivatives for Efficiently Solving Extended Regular Expression
+Constraints", *PLDI 2021*, pp. 620-635.
+DOI: <https://doi.org/10.1145/3453483.3454066>; extended version
+MSR-TR-2020-25 read at
+<https://www.microsoft.com/en-us/research/wp-content/uploads/2020/08/MSR-TR-2020-25.pdf>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [SL14] Sulzmann, M. & Lu, K. Z. M. (2014)
 
 Martin Sulzmann, Kenny Zhuo Ming Lu — "POSIX Regular Expression Parsing
@@ -685,6 +894,18 @@ from a line-by-line comparison.)`
 Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.10;
 `docs/design/dfa_captures_research.md`.
+
+### [SS14] Sulzmann, M. & van Steenhoven, P. (2014)
+
+Martin Sulzmann, Pippijn van Steenhoven — "A Flexible and Efficient ML Lexer
+Tool Based on Extended Regular Expression Submatching", *Compiler
+Construction* (CC 2014), LNCS, pp. 174-191.
+DOI: <https://doi.org/10.1007/978-3-642-54807-9_10>; copy read at
+<https://cflmark.nms.kcl.ac.uk/hg/lexing/raw-file/tip/Literature/lexing-via-extended-regex.pdf>.
+`(unverified: LNCS volume 8409; whether the copy read is the final published
+text.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ### [TDFAwiki] Wikipedia, "Tagged Deterministic Finite Automaton" (tertiary source)
 
@@ -755,6 +976,58 @@ Accessed 2026-09-22.
 Cited by: `docs/dev/optloop/captures_via_dfa_survey.md` §2.4;
 `docs/design/dfa_captures_research.md`.
 
+### [Val12] Valmari, A. (2012)
+
+Antti Valmari — "Fast brief practical DFA minimization", *Information
+Processing Letters* 112(6):213-217 (2012) `(unverified: volume, issue and
+pages from memory; the bound O(n + m log m) in m defined transitions as
+min_fast.md states it is READINGS T1 there, to check against the paper)`.
+DOI: <https://doi.org/10.1016/j.ipl.2011.12.004> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the chosen algorithm's program form:
+two refinable partitions, smaller-half splits).
+
+### [VL08] Valmari, A. & Lehtinen, P. (2008)
+
+Antti Valmari, Petri Lehtinen — "Efficient minimization of DFAs with partial
+transition functions", *STACS 2008*, LIPIcs vol. 1, pp. 645-656
+`(unverified: LIPIcs volume and pages from memory)`.
+arXiv: <https://arxiv.org/abs/0802.2826> `(unverified)`.
+First cited 2026-12-01.
+Cited by: `docs/design/min_fast.md` (the chosen algorithm: partial
+transition functions without completion).
+
+### [Var23+] Varatalu, I. E., Veanes, M., Ernits, J.-P. (2023)
+
+Ian Erik Varatalu, Margus Veanes, Juhan-Peep Ernits — "Derivative Based
+Extended Regular Expression Matching Supporting Intersection, Complement and
+Lookarounds", arXiv:2309.14401v1 (2023).
+URL: <https://arxiv.org/abs/2309.14401v1>.
+`(unverified: abstract only; peer-reviewed venue, if any.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [Var25a+] Varatalu, I. E., Veanes, M., Ernits, J.-P. (2025)
+
+Ian Erik Varatalu, Margus Veanes, Juhan-Peep Ernits — "RE#: High Performance
+Derivative-Based Regex Matching with Intersection, Complement, and
+Restricted Lookarounds", *Proceedings of the ACM on Programming Languages*
+9(POPL):1-32 (2025).
+DOI: <https://doi.org/10.1145/3704837>; read at arXiv:2407.20479v1
+<https://arxiv.org/abs/2407.20479v1>.
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [Var25b+] Varatalu, I. E., Veanes, M., Zhuchko, E., Ernits, J. (2025)
+
+Ian Erik Varatalu, Margus Veanes, Ekaterina Zhuchko, Juhan Ernits — "Regex
+Decision Procedures in Extended RE#", *Computer Aided Verification* (CAV
+2025), LNCS, pp. 106-129.
+DOI: <https://doi.org/10.1007/978-3-031-98682-6_7>.
+`(unverified: abstract only; LNCS volume number.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
 ### [Walnut] Walnut theorem prover (software documentation, not a paper)
 
 Automated theorem prover for automatic words/sequences (first-order logic
@@ -805,6 +1078,28 @@ DOI: <https://dl.acm.org/doi/10.1017/S1351324903003127>. Accessed
 2026-09-04.
 Cited by: `docs/dev/dfa_online_minimization_study.md` §2.1 (retrofitted by
 lane m5paper).
+
+### [Zhu24+] Zhuchko, E., Veanes, M., Ebner, G. (2024)
+
+Ekaterina Zhuchko, Margus Veanes, Gabriel Ebner — "Lean Formalization of
+Extended Regular Expression Matching with Lookarounds", *CPP 2024*,
+pp. 118-131.
+DOI: <https://doi.org/10.1145/3636501.3636959>.
+`(unverified: abstract only; its Theorem 5 is quoted as used in [Var25a+].)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
+
+### [Zhu25+] Zhuchko, E., Maarand, H., Veanes, M., Ebner, G. (2025)
+
+Ekaterina Zhuchko, Hendrik Maarand, Margus Veanes, Gabriel Ebner —
+"Finiteness of Symbolic Derivatives in Lean", *16th International Conference
+on Interactive Theorem Proving* (ITP 2025), LIPIcs 352, paper 16.
+DOI: <https://doi.org/10.4230/LIPIcs.ITP.2025.16>; read at
+<https://drops.dagstuhl.de/storage/00lipics/lipics-vol352-itp2025/html/LIPIcs.ITP.2025.16/LIPIcs.ITP.2025.16.html>.
+`(unverified: page range — the Crossref lookup failed; the DOI and the
+proceedings page were confirmed on the Dagstuhl page.)`
+Accessed 2026-11-30.
+Cited by: `docs/dev/pred/literature.md`.
 
 ---
 

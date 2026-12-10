@@ -1,0 +1,43 @@
+# predfix157_model.py sabotage run: PREDFIX157_SABOTAGE=<plant>; each plant must fail exactly its own check (the sweep plants: by their own arm)
+s1 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SUCC157)
+    FAIL SUCC157: ['1 undeclared, 0 not seen, last predfold1203b_model: 9 checks, 4 failed (SUCC1203B, BASE1203B, READINGS1203B, NAMEGRID1203B)']
+s2 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (CITES157)
+    FAIL CITES157: ['MGR157 not cited in the history of core/diagnostics/errors']
+s3 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (RETIRE157)
+    FAIL RETIRE157: ['core_details core/modules/default-set readings: unmarked: - [its `pcrec.label.hidden` clause has NO CASE after one-kind-per-name (2026-12-03); the shadow rule itself st']
+s4 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (BASE157)
+    FAIL BASE157: ["core/operators/bindings lacks: A callee's parameters and a named argument's name (`range(lo := 1)`) a"]
+s5 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (READINGS157)
+    FAIL READINGS157: ["core/operators/bindings - (no-shadowing, reading 2): lacks its verdict/ground: — SUPPORTED by the documents' words (no run): the rule names", "core/operators/bindings: SUPPORTED by the grid (circular): - (no-shadowing, r
+s6 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NAMEGRID157)
+    FAIL NAMEGRID157: ["once arm B (?P<x>…) x pattern position (no-auto-possess+no-start-optimize): ['FAILS', 'HOLDS', '`12,34`@2', '[]'], expected ['HOLDS', 'HOLDS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]']", "once arm B (?P<x>…) x patter
+s6v rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NAMEGRID157)
+    FAIL NAMEGRID157: ["cell a binding `n := …` x k2: its own name used in its o: verdict L, keys ('BON',) of polarity ['U']", "(B) 140 cells, tally {'E': 76, 'n/a': 41, 'L': 16, 'U': 6, 'C': 1}; pinned 140, {'E': 75, 'L': 15, 'U': 8, 'C': 1, '
+s7 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (RENAME157)
+    FAIL RENAME157: ['core_details: declared rename not found once (cut 1, now 0): - a placed PATH makes no implicit label; to read a placed part, label ']
+s9 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (NEGSWEEP157)
+    FAIL NEGSWEEP157: ['core_details:1535 core/labels/flow binding over a {*} name `date` [- a planted reading: `date := /\\d/` is legal (RUN) — SUPPORTED.]']
+s10 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (LINT157)
+    FAIL LINT157: pred_doc_lint: checks passed 1, failed 1
+w1 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 binding over a {*} name `count` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w2 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 macro name over a {*} name `range` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w3 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 parameter over a {*} name `text` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w4 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 parameter over a binding or macro of the unit `n` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w5 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 hole binding over an outer name `n` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w6 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 hole binding over an enclosing hole binding `m` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w7 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 body sets a label of its own name `year` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]', 'core:21 label over a binding or macro of the unit `year` [Planted: WHOLE `1` HOLDS / SEA
+w8 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 one name bound twice `n` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w9 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 one name bound twice `n` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w10 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 label over a {*} name `count` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']
+w11 rc=1 CAUGHT: predfix157_model: 10 checks, 1 failed (SWEEP157)
+    FAIL SWEEP157: ['core:21 label over a binding or macro of the unit `x` [Planted: WHOLE `1` HOLDS / SEARCHED `x 1` `1`@2 / FIND-ALL `1 2` [`1`@0, `2`@2] ]']

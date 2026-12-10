@@ -110,7 +110,10 @@ static void lm_prefix_nfa(LmSt *st)
 {
     Nfa *nfa = &st->cx->job->lmnfa;
     if (st->nfa_done) return;
-    pcrec_build_nfa(st->cx, st->p, nfa, false, false);
+    /* checkers.md §3.1: the landmark is optional and DECLINED through
+     * `erased`, so its machines lower ERASE. */
+    pcrec_build_nfa(st->cx, st->p, nfa, false, false, &pcrec_nfa_lower_erase,
+                    true);
     st->erased = nfa->erased;
     memset(st->alpha, 0, 32);
     for (int i = 0; i < nfa->n; i++)
@@ -403,6 +406,10 @@ const PcrecLmwalk *pcrec_lmwalk(Ctx *cx)
 bool pcrec_lmwalk_admits(Ctx *cx, struct Ast *root)
 {
     if (pcrec_opt_has(cx->opt, PCREC_NO_LANDMARK_WALK)) return false;
+    /* [CHECKERS] U2e-2 R5 the `landmark` decline row, its ONE home (checkers.md
+     * (a), r168 B3): ML is not built, `lm_built` stays false, and the LOCATE
+     * row declines through it (answer-free: another row locates) */
+    if (pcrec_dfa_site_declines(&cx->job->adfa, PCREC_DSITE_LANDMARK)) return false;
     cx->job->lm_root = root;
     return pcrec_lmwalk(cx)->why == NULL;
 }

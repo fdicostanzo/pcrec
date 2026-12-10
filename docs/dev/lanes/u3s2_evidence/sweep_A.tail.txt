@@ -1,0 +1,40 @@
+[emit_sweep] tree=/home/pcrec/projects/pcrec/worktrees/u3s2 out=/var/tmp/pcrec-pcrec/scratch/u3s2/sw_A cc=gcc jobs=8 comp_timeout=90 comp_jobs=6 streams=c-default,c-vm,emit-ir,facts extra=[] arms=None trace=False
+[emit_sweep] reference=ref:fedd02745 working=bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/levdeny corpus_dir=/home/pcrec/projects/pcrec/worktrees/u3s2
+[emit_sweep] corpus: 7964 pattern rows (+0 from patterns files), 479 composition files
+[emit_sweep] === SELF-CHECK: building a second independent copy of ref:fedd02745 ===
+[emit_sweep] === selfcheck: stream 1 (.c default engine) ===
+[emit_sweep] === selfcheck: stream 2 (.c --engine=vm) ===
+[emit_sweep] === selfcheck: stream 3 (--emit-ir --engine=vm) ===
+[emit_sweep] === selfcheck: stream 6 (--emit-facts=byte,utf8) ===
+[emit_sweep] === REAL RUN: ref:fedd02745 vs bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/levdeny ===
+[emit_sweep] === real: stream 1 (.c default engine) ===
+[emit_sweep] === real: stream 2 (.c --engine=vm) ===
+[emit_sweep] === real: stream 3 (--emit-ir --engine=vm) ===
+[emit_sweep] === real: stream 6 (--emit-facts=byte,utf8) ===
+
+===== SELF-CHECK (ref vs. independent rebuild of the same rev) =====
+-- stream: c-default --
+  population=7964 both_ok(reach)=7294 both_refuse=670 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=7964 both_ok(reach)=7294 both_refuse=670 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=7964 both_ok(reach)=7318 both_refuse=646 movers=0 asymmetric=0
+-- stream: facts --
+  population=7964 both_ok(reach)=7312 both_refuse=652 movers=0 asymmetric=0
+self-check reach: c-default=7294 c-vm=7294 emit-ir-vm=7318 facts=7312 composition producing=0 artifacts=0
+SELF-CHECK PASSED: all-identical, no asymmetry, at full reach.
+
+===== REAL RUN: ref:fedd02745  vs  bin:/var/tmp/pcrec-pcrec/scratch/u3s2/bin/levdeny =====
+-- stream: c-default --
+  population=7964 both_ok(reach)=7294 both_refuse=670 movers=0 asymmetric=0
+-- stream: c-vm --
+  population=7964 both_ok(reach)=7294 both_refuse=670 movers=0 asymmetric=0
+-- stream: emit-ir-vm --
+  population=7964 both_ok(reach)=7318 both_refuse=646 movers=0 asymmetric=0
+-- stream: facts --
+  population=7964 both_ok(reach)=7312 both_refuse=652 movers=0 asymmetric=0
+
+population: argv=7964 composition_files=479 composition_producing=0 composition_artifacts=0
+elapsed: 107.5s
+emit_sweep: DONE rc=0
+rc=0

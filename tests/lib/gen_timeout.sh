@@ -506,6 +506,37 @@ gen_run() {
         -L "${WATCHDOG_LOG:-$GEN_LIB_ROOT/build/watchdog.log}" -- "$@"
 }
 
+# gen_cell <argv...>
+#
+# The PER-CELL form of gen_run, for the inner loops that capture a matcher's
+# answer: got="$(gen_cell "$d/t" "$subj" 2>/dev/null)". Same budget as gen_run
+# (wall only, $TIMEOUT_BIN: no per-call watchdog, whose ~170 ms is too dear
+# for thousands of cells; the CPU/RSS caps stay gen_run's, for batches).
+#
+# WHY NOT A BARE `got="$("$TIMEOUT_BIN" N bin ...)"`: the $(...) drops the
+# rc, so a hang (rc 124) reads as an EMPTY answer, which PASSES wherever the
+# expected answer is empty (a find-all with no match; r176 GB-2). On a
+# timeout this prints, instead of an answer, the one line
+#     TIMED OUT after Ns: <argv>
+# and returns 124, so a caller comparing against ANY expected value fails,
+# loudly and naming the cell (the model is tests/harness/run.sh's TIMED OUT).
+# Any other rc passes through with the output untouched. 124 is checked
+# exactly (139 is a crash, 137 an external kill).
+gen_cell() {
+    local out rc secs
+    secs="$(gen_run_secs)"
+    out="$("$TIMEOUT_BIN" "$secs" "$@")"
+    rc=$?
+    if [ "$rc" -eq 124 ]; then
+        printf 'TIMED OUT after %ss: %s\n' "$secs" "$*"
+        return 124
+    fi
+    # re-terminate the capture's lines: a `while read` consumer (the iterator
+    # cells) drops a last line with no newline; a $(...) caller never sees it
+    [ -z "$out" ] || printf '%s\n' "$out"
+    return "$rc"
+}
+
 # Runnable as a command so NON-SHELL suites get the same number from the same
 # file rather than re-deriving the rule:  bash tests/lib/gen_timeout.sh secs
 if [ "${1:-}" = "secs" ]; then gen_timeout_secs; fi

@@ -1,0 +1,126 @@
+population: 8004 rows, 6115 distinct texts; with a positive lookahead (any spelling, POP-11): 510 (7 bench)
+abstained: 34; alternation root: 4; dead root: 91; base refuses: 3; read: 378; information tie (not modelled): 1
+PREDICTED MOVERS (run or K moves on some route): 33 (bench 2)
+  on default 32
+  on vm      32
+  on vmpf    31
+  on noh     32
+  MOVER [bench:255] item(?= done) routes=default,vm,vmpf,noh base=('6974656d', '0') pred(fwd)=\x69\x74\x65\x6d\x20\x64\x6f\x6e\x65@0 ext(0, 4) pred(nofwd)=\x69\x74\x65\x6d\x20\x64\x6f\x6e\x65@0 ext(0, 4)
+  MOVER [corpus:tests/assertions/rev_end.rxt] a\\Z(?=\\n) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x61\x0a@0 ext(0, 1) pred(nofwd)=\x61\x0a@0 ext(0, 1)
+  MOVER [corpus:tests/callouts/shapes.rxt] a(?=b(?C"atend")) routes=default,vm,noh base=('none', '0') pred(fwd)=\x61\x62@0 ext(0, 1) pred(nofwd)=\x61\x62@0 ext(0, 1)
+  MOVER [corpus:tests/compound/split.rxt] ^x|a$(?=\\n) routes=parts base=('none', 'none') pred(fwd)=none pred(nofwd)=none parts=['a$(?=\\\\n)']
+  MOVER [corpus:tests/litscan/handoff.rxt] (?:\\Gab|x)(cat)(?=dog) routes=default,vm,vmpf,noh base=('[6278]636174', '1') pred(fwd)=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3) pred(nofwd)=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3)
+  MOVER [corpus:tests/litscan/handoff_vm.rxt] b*xx(?=q) routes=default,vm,vmpf,noh base=('7878', 'unbounded') pred(fwd)=\x78\x78\x71@None ext(0, 2) pred(nofwd)=\x78\x78\x71@None ext(0, 2)
+  MOVER [corpus:tests/litscan/litrun.rxt] abc(?=def) routes=default,vm,vmpf,noh base=('616263', '0') pred(fwd)=\x61\x62\x63\x64\x65\x66@0 ext(0, 3) pred(nofwd)=\x61\x62\x63\x64\x65\x66@0 ext(0, 3)
+  MOVER [corpus:tests/litscan/presence_deny.rxt] a{20}(?=bbbbbbbbbbbbbbbbbbbb) routes=default,vm,vmpf,noh base=('6161616161616161616161616161616161616161', '0') pred(fwd)=\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62@0 ext(0, 20) pred(nofwd)=\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62\x62@0 ext(0, 20)
+  MOVER [corpus:tests/litscan/spanarms.rxt] (?:abc(?=ab)){2} routes=default,vm,vmpf,noh base=('616263616263', '0') pred(fwd)=\x61\x62\x63\x61\x62\x63\x61\x62@0 ext(0, 6) pred(nofwd)=\x61\x62\x63\x61\x62\x63\x61\x62@0 ext(0, 6)
+  MOVER [corpus:tests/litscan/spanarms.rxt] (?<=foo)bar(?=baz) routes=default,vm,vmpf,noh base=('626172', '0') pred(fwd)=\x62\x61\x72\x62\x61\x7a@0 ext(0, 3) pred(nofwd)=\x66\x6f\x6f\x62\x61\x72\x62\x61\x7a@-3 ext(3, 6)
+  MOVER [corpus:tests/litscan/spanarms.rxt] [a-z]?[a-z]a(?=bc) routes=default,vm,vmpf,noh base=('none', '2') pred(fwd)=[\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a]\x61\x62\x63@1 ext(0, 2) pred(nofwd)=[\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a]\x61\x62\x63@1 ext(0, 2)
+  MOVER [corpus:tests/litscan/spanarms.rxt] [0-9]?xyz(?=abc) routes=default,vm,vmpf,noh base=('78797a', '1') pred(fwd)=\x78\x79\x7a\x61\x62\x63@1 ext(0, 3) pred(nofwd)=\x78\x79\x7a\x61\x62\x63@1 ext(0, 3)
+  MOVER [corpus:tests/litscan/spanarms.rxt] aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb) routes=default,vm,vmpf,noh base=('6161616161616161616161616161616161616161', '0') pred(fwd)=\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x62\x62\x62\x62\x62\x7a\x62\x62\x62\x62\x62\x62@0 ext(0, 20) pred(nofwd)=\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x61\x62\x62\x62\x62\x62\x7a\x62\x62\x62\x62\x62\x62@0 ext(0, 20)
+  MOVER [corpus:tests/litscan/spanarms.rxt] (?=abc) routes=default,vm,vmpf,noh base=('none', 'none') pred(fwd)=\x61\x62\x63@0 ext(0, 0) pred(nofwd)=\x61\x62\x63@0 ext(0, 0)
+  MOVER [corpus:tests/litscan/spanarms.rxt] [a-c]?(?=qz) routes=default,vm,vmpf,noh base=('none', 'none') pred(fwd)=\x71\x7a@1 ext(0, 0) pred(nofwd)=\x71\x7a@1 ext(0, 0)
+  MOVER [corpus:tests/litscan/spanarms.rxt] item(*pla: done) routes=default,vm,vmpf,noh base=('6974656d', '0') pred(fwd)=\x69\x74\x65\x6d\x20\x64\x6f\x6e\x65@0 ext(0, 4) pred(nofwd)=\x69\x74\x65\x6d\x20\x64\x6f\x6e\x65@0 ext(0, 4)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?=a) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?=abc) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61\x62\x63@0 ext(0, 1) pred(nofwd)=\x7a\x61\x62\x63@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?=ab|cd) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a[\x61\x63][\x62\x64]@0 ext(0, 1) pred(nofwd)=\x7a[\x61\x63][\x62\x64]@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?=(a)) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?=a(?!b)) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?*a) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?*abc) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61\x62\x63@0 ext(0, 1) pred(nofwd)=\x7a\x61\x62\x63@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?*ab|cd) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a[\x61\x63][\x62\x64]@0 ext(0, 1) pred(nofwd)=\x7a[\x61\x63][\x62\x64]@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?*(a)) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [corpus:tests/lookaround/d27/matrix.rxt] z(?*a(?!b)) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x7a\x61@0 ext(0, 1) pred(nofwd)=\x7a\x61@0 ext(0, 1)
+  MOVER [rpus:tests/lookaround/d27_l1/l1d27_witnesses.rxt] [a-z]{2}(?=wvz)[a-z]{2} routes=default,vm,vmpf,noh base=('[61-7a][61-7a]7776', '0') pred(fwd)=[\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a][\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a]\x77\x76\x7a@0 ext(0, 4) pred(nofwd)=[\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a][\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a]\x77\x76\x7a@0 ext(0, 4)
+  MOVER [rpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt] (?<=foo)(?=bar)b routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x62\x61\x72@0 ext(0, 1) pred(nofwd)=\x66\x6f\x6f\x62\x61\x72@-3 ext(3, 4)
+  MOVER [rpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt] (?=foo) routes=default,vm,vmpf,noh base=('none', 'none') pred(fwd)=\x66\x6f\x6f@0 ext(0, 0) pred(nofwd)=\x66\x6f\x6f@0 ext(0, 0)
+  MOVER [rpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt] (?<=ab)(?=ba)b routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x62\x61@0 ext(0, 1) pred(nofwd)=\x61\x62\x62\x61@-2 ext(2, 3)
+  MOVER [corpus:tests/lookaround/lookahead.rxt] ab(?=c) routes=default,vm,vmpf,noh base=('6162', '0') pred(fwd)=\x61\x62\x63@0 ext(0, 2) pred(nofwd)=\x61\x62\x63@0 ext(0, 2)
+  MOVER [corpus:tests/lookaround/lookahead.rxt] (?=abc)ab routes=default,vm,vmpf,noh base=('6162', '0') pred(fwd)=\x61\x62\x63@0 ext(0, 2) pred(nofwd)=\x61\x62\x63@0 ext(0, 2)
+  MOVER [corpus:tests/ucp/ctxnode.rxt] b(?=a) routes=default,vm,vmpf,noh base=('none', '0') pred(fwd)=\x62\x61@0 ext(0, 1) pred(nofwd)=\x62\x61@0 ext(0, 1)
+  TIE [corpus:tests/possessify/composition_d27.rxt] (?<=a)a*(?=b) routes=default,noh,vm,vmpf
+abstentions by reason: (?x) or (?i) 8, conditional 5, subroutine call 19, unbalanced 2
+§14.4 L2 census table rows (15 patterns, 0 disagreements):
+  EXPECT bar(?=baz)               checked over 4 routes
+  EXPECT xyz(?=abc)               checked over 4 routes
+  EXPECT [a-z]?[a-z]a(?=bc)       checked over 4 routes
+  EXPECT (?<=foo)bar(?=baz)       checked over 4 routes
+  EXPECT qz\w*x(?=yz)             checked over 4 routes
+  EXPECT xyz\d*(?=abcd)           checked over 4 routes
+  EXPECT foo\d+xy(?=zwvu)         checked over 4 routes
+  EXPECT foo\w*(?=bar)            checked over 4 routes
+  EXPECT (?=abc)                  checked over 4 routes
+  EXPECT a*(?=bc)                 checked over 4 routes
+  EXPECT [a-c]?(?=qz)             checked over 4 routes
+  EXPECT (?<=foo)(?=bar)          checked over 4 routes
+  EXPECT abc(?=d)                 checked over 4 routes
+  EXPECT item(*pla: done)         checked over 4 routes
+  EXPECT ab(?*cd)                 checked over 4 routes
+OBSERVED MOVERS (subject vs base, run or K, any route): 44
+  observed but not predicted: 11
+    EXPLAINED-DEAD [corpus:tests/litscan/spanarms.rxt] x(?=[^\\x00-\\xff])y model=dead routes=u8 base=('7879', '0', '120', 'dead') subj=('7879', '0', '120', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] (?=abc)z model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] y(?=abc)z model=dead routes=default,vm,vmpf,noh,u8 base=('797a', '0', '122', 'dead') subj=('797a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] ((?=abc)z) model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] (?>(?=abc)z) model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] y(?=ab|cd)z model=dead routes=default,vm,vmpf,noh,u8 base=('797a', '0', '122', 'dead') subj=('797a[6264]', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] (?*abc)z model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] y(?*abc)z model=dead routes=default,vm,vmpf,noh,u8 base=('797a', '0', '122', 'dead') subj=('797a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] ((?*abc)z) model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] (?>(?*abc)z) model=dead routes=default,vm,vmpf,noh,u8 base=('none', '0', '122', 'dead') subj=('7a6263', '0', '122', 'dead')
+    EXPLAINED-DEAD [corpus:tests/lookaround/d27/matrix.rxt] y(?*ab|cd)z model=dead routes=default,vm,vmpf,noh,u8 base=('797a', '0', '122', 'dead') subj=('797a[6264]', '0', '122', 'dead')
+  of which explained by the `dead` clause (the why stays `dead` on every moved route): 11
+  predicted but not observed: 0
+    ROW-EXT [corpus:tests/litscan/handoff.rxt] (?:\\Gab|x)(cat)(?=dog) default model=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3) subj=('[6278]636174646f67', '1', '99', 'rate:builtin-prior') (base run ++ rg at the base K)
+    ROW-EXT [corpus:tests/litscan/handoff.rxt] (?:\\Gab|x)(cat)(?=dog) vm model=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3) subj=('[6278]636174646f67', '1', '99', 'rate:builtin-prior') (base run ++ rg at the base K)
+    ROW-EXT [corpus:tests/litscan/handoff.rxt] (?:\\Gab|x)(cat)(?=dog) vmpf model=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3) subj=('[6278]636174646f67', '1', '99', 'rate:builtin-prior') (base run ++ rg at the base K)
+    ROW-EXT [corpus:tests/litscan/handoff.rxt] (?:\\Gab|x)(cat)(?=dog) noh model=\x63\x61\x74\x64\x6f\x67@2 ext(0, 3) subj=('[6278]636174646f67', '1', '99', 'rate:builtin-prior') (base run ++ rg at the base K)
+  read rows where the model and the subject differ (run/K/extent): 0
+  REPORTED columns of the observed movers (MODEL-3; not compared):
+    item(?= done): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "6974656d@3"->"6974656d20646f6e65@3"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+4
+    a\\Z(?=\\n): RX_REQ_RUN "none"->"610a"
+    a(?=b(?C"atend")): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"6162@1"
+    ^x|a$(?=\\n): -
+    (?:\\Gab|x)(cat)(?=dog): RX_REQ_RUN "[6278]636174@1"->"[6278]636174646f67@6"
+    b*xx(?=q): RX_REQ_RUN "7878@1"->"787871@2"
+    abc(?=def): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "616263@1"->"616263646566@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+3
+    a{20}(?=bbbbbbbbbbbbbbbbbbbb): RX_REQ_RUN "6161616161616161616161616161616161616161@19"->"6161616161616161616161616161616161616161626262626262626262626262@31"; run_pin 0->0:0+20
+    x(?=[^\\x00-\\xff])y: -
+    (?:abc(?=ab)){2}: RX_REQ_RUN "616263616263@4"->"6162636162636162@7"; run_pin 0->0:0+6
+    (?<=foo)bar(?=baz): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "626172@0"->"62617262617a@5"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+3
+    [a-z]?[a-z]a(?=bc): RX_REQ_HANDOFF "2"->"1"; RX_REQ_RUN "none"->"[61-7a]616263@2"
+    [0-9]?xyz(?=abc): RX_REQ_RUN "78797a@2"->"78797a616263@2"
+    aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb): RX_REQ_RUN "6161616161616161616161616161616161616161@19"->"616161616161616161616161616161616161616162626262627a626262626262@25"; run_pin 0->0:0+20
+    (?=abc): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"616263@1"; RX_REQ_WHY "none"->"emitted"
+    [a-c]?(?=qz): RX_REQ_HANDOFF "none"->"1"; RX_REQ_RUN "none"->"717a@1"; RX_REQ_WHY "none"->"emitted"
+    item(*pla: done): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "6974656d@3"->"6974656d20646f6e65@3"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+4
+    z(?=a): RX_REQ_RUN "none"->"7a61"
+    (?=abc)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?=abc): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a616263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    y(?=abc)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "797a"->"797a6263@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+2
+    ((?=abc)z): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    (?>(?=abc)z): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?=ab|cd): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a[6163][6264]@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    y(?=ab|cd)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "797a"->"797a[6264]@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+2
+    z(?=(a)): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a61@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?=a(?!b)): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a61@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?*a): RX_REQ_RUN "none"->"7a61"
+    (?*abc)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?*abc): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a616263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    y(?*abc)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "797a"->"797a6263@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+2
+    ((?*abc)z): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    (?>(?*abc)z): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a6263@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?*ab|cd): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a[6163][6264]@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    y(?*ab|cd)z: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "797a"->"797a[6264]@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+2
+    z(?*(a)): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a61@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    z(?*a(?!b)): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"7a61@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    [a-z]{2}(?=wvz)[a-z]{2}: RX_REQ_RUN "[61-7a][61-7a]7776@3"->"[61-7a][61-7a]77767a@4"
+    (?<=foo)(?=bar)b: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"626172@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    (?=foo): RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"666f6f@0"; RX_REQ_WHY "none"->"emitted"
+    (?<=ab)(?=ba)b: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "none"->"6261@0"; RX_REQ_WHY "dominated"->"emitted"; RX_DFA_PREFILTER "memchr"->"handoff"
+    ab(?=c): RX_REQ_RUN "6162@1"->"616263"; run_pin 0->0:0+2
+    (?=abc)ab: RX_REQ_HANDOFF "none"->"0"; RX_REQ_RUN "6162"->"616263@1"; RX_REQ_WHY "dominated"->"emitted"; run_pin 0->0:0+2
+    b(?=a): RX_REQ_RUN "none"->"6261"
+TWO-SIDED: 0 disagreements (unpredicted read movers + unobserved + row diffs)
+CENSUS-VERDICT: PROCEED (33 predicted movers)
+== census COMPLETE: 33 predicted movers, 0 expectation disagreements, 0 two-sided disagreements, 3 s

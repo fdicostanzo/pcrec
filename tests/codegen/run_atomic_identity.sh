@@ -65,6 +65,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "${ROOT_DIR}/tests/lib/gen_timeout.sh"  # [K37] pcrec_run
@@ -100,12 +101,18 @@ bad() { echo "FAIL: $1" >&2; fail=$((fail + 1)); }
 # byte-identical. Its job was served and recorded at module `atomic-groups`'s
 # close; from that commit on it would go red on every cell for a reason
 # that is not a regression, which is a check-design failure of its own.
-# Same disposition as run_lookaround_identity.sh: REFUSE, loudly. A
+# Same disposition as run_lookaround_identity.sh: REFUSE, loudly: a `RETIRED:` banner and exit status 3
+# (tests/lib/retired_gate.sh), run FIRST. A
 # historical re-run needs a subject checked out before 0c75c96.
-if grep -q 'PCREC_ERR_INTERNAL' "$ROOT_DIR/src/gen/emit_dfa.c" 2>/dev/null; then
-    bad "RETIRED: the subject tree carries [DD-14] wave A's ABI event (PCREC_ERR_INTERNAL in src/gen/emit_dfa.c), which changed every artifact's #define block; this gate's pre-module reference cannot be moved past it. See run_lookaround_identity.sh's retirement guard; the [DD-14] identity gate (wave E) is the successor."
-    echo; echo "checks passed: $pass"; echo "checks failed: $fail"; exit 1
-fi
+. "$ROOT_DIR/tests/lib/retired_gate.sh"
+retired_gate "$ROOT_DIR" "this gate's pre-module reference cannot be moved past it. See run_lookaround_identity.sh's retirement guard; the [DD-14] identity gate (wave E) is the successor."
+
+# No .git (a mech plant tree): SKIP loudly, AFTER the retirement guard (which
+# runs FIRST: retirement is a fact about the tree, r181 RETIRED-1) and BEFORE
+# the pinned-commit checks, never their generic FAIL (R-1, lane gitfree2).
+. "$ROOT_DIR/tests/lib/skip_without_git.sh"
+skip_without_git "$ROOT_DIR" "its pinned pre-module commit (the reference compiler, resolved further down)"
+
 
 # ---- the reference compiler, from the PINNED COMMIT ----------------------
 REFSRC="$WORKDIR/ref"

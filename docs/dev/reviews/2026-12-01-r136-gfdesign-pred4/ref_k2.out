@@ -1,0 +1,2 @@
+/(?<=ab)c${/^x/ & /x/}/          'abcx': WHOLE F SEARCHED ('cx', 2) FIND-ALL [('cx', 2)] | 'zbcx': WHOLE F SEARCHED None FIND-ALL []
+/(?<=ab)c${/\d+/ & /^\d$/}/      'abc1': WHOLE F SEARCHED ('c1', 2) FIND-ALL [('c1', 2)] | 'abc12': WHOLE F SEARCHED ('c1', 2) FIND-ALL [('c1', 2)]

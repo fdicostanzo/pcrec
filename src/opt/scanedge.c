@@ -51,7 +51,7 @@
  * any (C, E) and the machine is left exactly as it is. Sabotage row S213 is
  * the criterion loosened to admit it.
  *
- * ================== THE FIVE PRECONDITIONS ==================
+ * ================== THE PRECONDITIONS (1)-(8) ==================
  *
  * Every one DECLINES rather than stretching, and every one is free on a
  * machine that carries no position view and no class context — i.e. on every
@@ -91,7 +91,7 @@
  *      therefore leaves the emitted state at the head (or at F), the view
  *      select that follows reads THAT state's END view, and the answer is
  *      right iff every member's END view carries the same accept bit — which
- *      joins the chain-compatibility test as `end_acc_of`, beside the plain
+ *      joins the chain-compatibility test as `acc_same(.., at_end)`, beside the plain
  *      bit. One more thing the emitted block does at `n` without the view:
  *      it records the run's plain bit A at `pos` when the run stopped there.
  *      That is wrong only if A is set and the END view's bit is clear, so
@@ -148,15 +148,26 @@
  * the generic path at the position-view select. So:
  *
  *   - the state variable holds a head only where the edge path runs. It is
- *     written in exactly three places — the loop's ENTRY SEED, the STEP, and
- *     the offset-set prefilter's RESEED — and each is answered by a different
- *     thing. The step is guarded by the stop test. The entry seed installs an
- *     arbitrary member of the seed family, and since [OPT-EDGE] STEP 1.1 the
- *     loop's entry dispatch asks the general question about it (`is_stop &&
- *     !is_dead`, the loop's own test) instead of an equality against `s0`, so
- *     a seeded head reaches the edge path. The reseed writes MID-BODY, after
- *     the stop test has been passed, and nothing can see it — so precondition
- *     (8) refuses the head outright, on the machines whose prefilter reseeds;
+ *     written in exactly FIVE places — the loop's ENTRY SEED, the STEP, the
+ *     offset-set prefilter's RESEED, the position-view SELECT, and the
+ *     RESOLVE phase SWITCH (the twin install) — and each is answered by a
+ *     different thing:
+ *       the STEP is guarded by the stop test;
+ *       the ENTRY SEED installs an arbitrary member of the seed family, and
+ *         since [OPT-EDGE] STEP 1.1 the loop's entry dispatch asks the
+ *         general question about it (`is_stop && !is_dead`, the loop's own
+ *         test) instead of an equality against `s0`, so a seeded head
+ *         reaches the edge path;
+ *       the RESEED writes MID-BODY, after the stop test has been passed, and
+ *         nothing can see it — so precondition (8) refuses the head
+ *         outright, on the machines whose prefilter reseeds;
+ *       the view SELECT and the twin SWITCH each write the variable and are
+ *         followed by an ordinary STEP with no stop test between, so a head
+ *         they install is stepped from at once, its killed cell read —
+ *         precondition (6) answers both: a target of either is a VIEW
+ *         target, its chain trimmed to start one link later, or refused
+ *         (`in_degrees` marks twins `viewtgt`, not `seedtgt`: (8) is inert on
+ *         the reverse machines that own twins, r173 TWIN-1/TWIN-2);
  *   - on the edge path the scan edge still runs AFTER everything that can
  *     advance the position (the prefilter, which is replayed there for
  *     exactly this reason) and BEFORE everything that cannot (the view select
@@ -196,7 +207,8 @@
  * — (3)'s above and (6)'s trim in `collect` — and leaves the pass the one
  * that shipped before them, byte for byte.
  *
- * Pure computation: plain malloc/free like minimize.c beside it, and the only
+ * Pure computation: plain malloc/free (minimize.c beside it moved onto a
+ * scope, [ARENA-SCOPES] F1), and the only
  * `pcrec_ctx_fail` paths are the allocation-failure ones, which free every live
  * local before they longjmp. */
 
@@ -229,9 +241,7 @@ typedef struct {
  * (precondition (2)'s half that is not about position). */
 static bool class_invariant(const Dfa *d, const DState *st)
 {
-    for (int u = 1; u < d->natoms; u++)
-        if (st->up[u].accept != st->up[0].accept) return false;
-    return true;
+    return pcrec_dstate_accept_uniform(d, st);   /* [CHECKERS] U2e ACCEPT-UNIFORM */
 }
 
 /* Preconditions (2) and (3), asked of one state — AND, since [OPT-5] STEP 2,
@@ -256,9 +266,14 @@ static bool class_invariant(const Dfa *d, const DState *st)
  * conservative — sharing one derivation is worth a smaller accepted population
  * — and the relaxation is a separate soundness argument with its own trigger
  * (the note's §7 item 14). */
-bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
+static inline bool view_invariant(const Dfa *d, const DState *st)
 {
     return st->eolvar < 0 && st->endvar < 0 && class_invariant(d, st);
+}
+
+bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
+{
+    return view_invariant(d, st);
 }
 
 /* Membership eligibility for a scan chain, preconditions (2) and (3): the
@@ -268,12 +283,18 @@ bool pcrec_state_view_invariant(const Dfa *d, const DState *st)
  * exit can stand in for. */
 static bool member_ok(const Dfa *d, const DState *st, bool end_view_ok)
 {
-    if (pcrec_state_view_invariant(d, st)) return true;
+    /* u2efix: the file's own inline copy of the one predicate (the call
+     * cost +0.14% instructions on `a{1,4200}`'s 4,200 states) */
+    if (view_invariant(d, st)) return true;
     if (!end_view_ok || st->eolvar >= 0 || !class_invariant(d, st)) return false;
     /* `endvar >= 0` here. The emitted block records the run's plain bit at a
      * stop on `n` without consulting the view, so a set plain bit over a
      * clear END bit would be recorded where the view says no. */
-    return !(st->up[UPC_PLAIN].accept && !d->st[st->endvar].up[UPC_PLAIN].accept);
+    const DView *pv = &st->up[UPC_PLAIN], *ev = &d->st[st->endvar].up[UPC_PLAIN];
+    /* [CHECKERS] U2e ... and a recorded END differs where its distance or
+     * its EDGE accept does (r164 R-4: the shared position compare; the
+     * value stays the one-directional truth test above) */
+    return !(pv->accept && (!ev->accept || pcrec_dview_dist_cmp(ev, pv) != 0));
 }
 
 /* Precondition (1), keyed by the set's LOWEST class: is `s` scan-shaped for
@@ -313,19 +334,44 @@ static bool same_set(const Dfa *d, const int *exitv, int s, int t)
 static int acc_of(const Dfa *d, int s)
 { return s < 0 ? 0 : d->st[s].up[UPC_PLAIN].accept; }
 
-/* The accept value state `s` answers at `pos == n`: its END view's, or its own
- * where it has none. Equal to `acc_of` on every member of a view-free
- * machine, which is what keeps the pre-[OPT-VEDGE] chains unchanged. */
-static int end_acc_of(const Dfa *d, int s)
-{ return s < 0 ? 0 : acc_of(d, d->st[s].endvar >= 0 ? d->st[s].endvar : s); }
-
 /* True iff member-eligible `t` can follow `s` in one chain: the same class
  * set, the same exit, and the same accept bit both where the scan passes and
  * at its `pos == n` exit. */
+/* The accept OUTPUT of `s` (the plain view, or with `at_end` the one it
+ * answers at `pos == n`: its END view's, or its own where it has none, which
+ * keeps the pre-[OPT-VEDGE] chains of a view-free machine unchanged) equals
+ * `t`'s: [CHECKERS] U2e the value `acc_of` reads AND the
+ * distance and EDGE accept (`pcrec_dview_accept_cmp`), so two members that
+ * record different ends never merge (checkers.md §3.2 item 5's comparator
+ * row). On a checker-free machine the extra members are zero. */
+static const DView acc_none;   /* the all-zero accept output of `s < 0` */
+
+/* u2efix: inline, the zero view file-scope (read-only): this compare runs
+ * O(states x candidates) times per machine, and the out-of-line call with a
+ * per-call zeroed local cost +0.8% instructions on a 4,200-state build
+ * (`a{1,4200}`, measured against U2d) */
+static inline bool acc_same(const Dfa *d, int s, int t, bool at_end)
+{
+    if (at_end) {
+        if (s >= 0 && d->st[s].endvar >= 0) s = d->st[s].endvar;
+        if (t >= 0 && d->st[t].endvar >= 0) t = d->st[t].endvar;
+    }
+    const DView *a = s < 0 ? &acc_none : &d->st[s].up[UPC_PLAIN];
+    const DView *b = t < 0 ? &acc_none : &d->st[t].up[UPC_PLAIN];
+    return pcrec_dview_accept_cmp(a, b) == 0;
+}
+
+/* [CHECKERS] U2e-2 R8 (checkers.md (b), r167 U1): a chain member's SHAPE
+ * is every per-state column a STOP can read: its exit, its accepts, its set,
+ * and its RESOLVE twin (a stop inside the run leaves the HEAD, and the
+ * reverse switch reads the head's twin: on a counted lookbehind run the
+ * twins differ per member, so no chain spans them). Forward machines carry
+ * twin 0 throughout, so no forward chain changes. */
 static bool same_shape(const Dfa *d, const bool *ok, const int *exitv, int s, int t)
 {
-    return ok[t] && exitv[t] == exitv[s] && acc_of(d, t) == acc_of(d, s)
-        && end_acc_of(d, t) == end_acc_of(d, s) && same_set(d, exitv, s, t);
+    return ok[t] && exitv[t] == exitv[s] && acc_same(d, s, t, false)
+        && acc_same(d, s, t, true) && same_set(d, exitv, s, t)
+        && d->st[t].twin == d->st[s].twin;
 }
 
 /* Every in-edge in the machine, counted once per source, so "this state is
@@ -345,6 +391,19 @@ static void in_degrees(const Dfa *d, int *indeg, bool *viewtgt, bool *seedtgt)
         int v = d->st[s].eolvar, e = d->st[s].endvar;
         if (v >= 0 && v < d->n) { indeg[v]++; viewtgt[v] = true; }
         if (e >= 0 && e < d->n) { indeg[e]++; viewtgt[e] = true; }
+        /* [CHECKERS] U2d the reverse switch `SW` (checkers.md §3.9) is an
+         * in-edge AND installs its twin as the state variable mid-walk.
+         * U2e-2 (b) built the switch and measured WHICH kind of target that
+         * is: the emitted switch installs the twin and STEPS AT ONCE (no
+         * stop test between, the design's "record, switch, step"), so a twin
+         * that heads a chain has its killed cell read by that step -- exactly
+         * precondition (6)'s VIEW-target hazard, not (8)'s reseed one. It is
+         * marked a view target, so its chain is trimmed to start one link
+         * later (or refused), as a view target's is. Witness: `(?<=b{3})b+`
+         * on `bbbb` from 2 (libpcre2 `3 4`; marked a seed target, the step
+         * from the twin head 18 read its killed cell: nomatch). */
+        int w = d->st[s].twin - 1;
+        if (w >= 0 && w < d->n) { indeg[w]++; viewtgt[w] = true; }
     }
     if (d->s0 >= 0 && d->s0 < d->n) indeg[d->s0]++;
     for (int u = 0; u < d->natoms; u++) {
@@ -360,6 +419,13 @@ static void in_degrees(const Dfa *d, int *indeg, bool *viewtgt, bool *seedtgt)
         { indeg[d->s1u[u]]++; if (d->s1u[u] != d->s0) seedtgt[d->s1u[u]] = true; }
         if (d->s1g[u] >= 0 && d->s1g[u] < d->n)
         { indeg[d->s1g[u]]++; if (d->s1g[u] != d->s0) seedtgt[d->s1g[u]] = true; }
+    }
+    /* [CHECKERS] U2c-3 the start-index column's rows past row 0 (row 0 IS
+     * `s1u[]`, counted above) are seed targets of the same kind
+     * (checkers.md §3.10: "the column's targets join indeg[]/seedtgt[]"). */
+    for (int i = d->natoms; d->seedcol && i < d->nprime * d->natoms; i++) {
+        int t = d->seedcol[i];
+        if (t >= 0 && t < d->n) { indeg[t]++; if (t != d->s0) seedtgt[t] = true; }
     }
 }
 
@@ -409,6 +475,10 @@ static int collect(const Dfa *d, int cls, const int *indeg, const bool *ok,
          * after all. `a{0,4}$`'s reverse machine is exactly that: its start
          * state has no transitions at all and reaches the counting chain
          * only through its EOL view.
+         *
+         * The RESOLVE twin switch is the same shape (install the twin, then
+         * step with no stop test between; checkers.md (b)): a twin that heads
+         * a chain is a view target for this rule, and `in_degrees` marks it so.
          *
          * Refusing a head that is any state's view target is exact and
          * costs nothing on a machine with no views, where `f->src` IS the
@@ -578,6 +648,11 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
     bool end_view_ok = vedge && end_is_exit;
 
     int    n     = d->n;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2 the edge-read population's renumbered
+     * copy (`PcrecDfaFacts.edge_read`, a per-state column like the seeds),
+     * taken from the arena HERE, before the heap scratch below, so a refusal
+     * in the allocation strands nothing (K155). */
+    uint8_t *eread = d->facts.edge_read ? pcrec_arena_alloc(&cx->arena, (size_t)n) : NULL;
     int   *indeg = malloc((size_t)n * sizeof(int));
     bool  *ok    = malloc((size_t)n * sizeof(bool));
     bool  *hp    = malloc((size_t)n * sizeof(bool));
@@ -779,6 +854,7 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
             }
             if (st->eolvar >= 0) st->eolvar = remap[st->eolvar];
             if (st->endvar >= 0) st->endvar = remap[st->endvar];
+            if (st->twin > 0) st->twin = remap[st->twin - 1] + 1;   /* U2d: a root, kept */
             if (st->scan_span != 0 && st->scan_next >= 0)
                 st->scan_next = remap[st->scan_next];
             ns[remap[i]] = *st;
@@ -790,6 +866,14 @@ void pcrec_scanedge_dfa(Ctx *cx, Dfa *d, bool prefilter_reseeds, bool end_is_exi
         for (int u = 0; u < d->natoms; u++) {
             if (d->s1u[u] >= 0) d->s1u[u] = remap[d->s1u[u]];
             if (d->s1g[u] >= 0) d->s1g[u] = remap[d->s1g[u]];
+        }
+        /* [CHECKERS] U2c-3 the start-index column, a root like `s1u[]` */
+        for (int i = 0; d->seedcol && i < d->nprime * d->natoms; i++)
+            if (d->seedcol[i] >= 0) d->seedcol[i] = remap[d->seedcol[i]];
+        if (eread) {
+            for (int i = 0; i < n; i++)
+                if (remap[i] >= 0) eread[remap[i]] = d->facts.edge_read[i];
+            d->facts.edge_read = eread;
         }
     }
 

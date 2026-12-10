@@ -7,6 +7,7 @@
 # that selects something else) is FAIL by name. `--selftest` plants each defect and requires the check to see it.
 # Needs the built compiler (PCREC, default build/pcrec): `make cloud-check` builds first.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); root=$(cd "$here/../.." && pwd)
 tab=${1:?TABLE}; case $tab in /*) ;; *) tab=$root/$tab ;; esac
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_axes_check.XXXXXX"); trap 'rm -rf "$T"' EXIT

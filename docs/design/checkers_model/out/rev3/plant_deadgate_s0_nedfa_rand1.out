@@ -1,0 +1,61 @@
+(?!a?a?|a?b)(?:(?![bc]|[bc])a{0,2}?a*|a(?<=b[bc])a*?)+?c*|(?:b?b|(?:b??ca|a)+(?<!ba?|a?[bc]b{1,2}))? cases=  2005 wrong=    0 states=(20, 9) minwit=-
+(?!aaa?)(?:c{0,2}?|(?:ac*?a??)?c+?b+?)(?<=a?) cases=  2005 wrong=    0 states=(7, 7) minwit=-
+(?!c|b)a                       cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?:(?!b{1,2}[bc]c|aa?a?)[^a]*)*|(?:(?:b+?.?a*?|[^a]??c{1,2}a*)c+|(?:a*b?|b)a?)+[ab] cases=  2005 wrong=    0 states=(38, 22) minwit=-
+(?:(?!b{1,2}cb)){0,2}?|[^a]b?? cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?:(?:b{0,2}?a{0,2}?)+?c+[^a]|a+?b(?<!bb|a?))c+(?!b{1,2}|b[bc])|a(?<!b{1,2}b|c[bc]) cases=  2005 wrong=    0 states=(30, 13) minwit=-
+(?:(?:c+?b{0,2}?b?|b)*)+a*?|(?<![bc])b cases=  2005 wrong=    0 states=(7, 4) minwit=-
+(?:(?:ca+){0,2}?(?:ba|c{1,2})b{1,2}|(?<!ca?))+?[ab](?=bb{1,2}[bc]|[bc][bc])|(?<=aa?|b{1,2}a?c)(?=ca?[bc]) cases=  2005 wrong=    0 states=(66, 23) minwit=-
+(?:(?<=b[bc]b)c.??|(?:b|a?b*?)??)??c* cases=  2005 wrong=    0 states=(18, 3) minwit=-
+(?:(?=[bc]b)(?<!a[bc][bc]|b{1,2})[^a])??(?:(?<!c[bc]c|[bc]b{1,2})) cases=  2005 wrong=  468 states=(28, 5) minwit=(2, 'ba', 1, 'OOB', None)
+(?:[ab]+?b(?:.+?a+a*){0,2}?)+?[^a]|(?<=b{1,2}b{1,2}b)a? cases=  2005 wrong=    0 states=(54, 16) minwit=-
+(?:c(?:b?[^a]?)+)*(?!ca?[bc])(?<!aaa?|bc) cases=  2005 wrong=    0 states=(27, 13) minwit=-
+(?<![bc][bc])a+(?:(?<=c|[bc]a)c|(?!ac|c)b*(?=[bc]b|b{1,2}))+|(?=ca?b|aa?) cases=  2005 wrong=  408 states=(20, 9) minwit=(3, 'bba', 2, 'OOB', None)
+(?<![bc]a)b*?b??|(?:c?(?=[bc]b{1,2}b)a{1,2})b+(?!c) cases=  2005 wrong=    0 states=(8, 3) minwit=-
+(?<!a)a{0,2}?(?<!a?cb{1,2})|b+ab* cases=  2005 wrong=    0 states=(16, 6) minwit=-
+(?<!a[bc]c)|(?<!cbc)a          cases=  2005 wrong=   21 states=(16, 3) minwit=(4, 'cbca', 3, 'OOB', None)
+(?<!b{1,2}b{1,2}b{1,2})(?:c+?){0,2}?(?=[bc]) cases=  2005 wrong=   21 states=(10, 4) minwit=(4, 'bbba', 3, 'OOB', None)
+(?<!c[bc])                     cases=  2005 wrong=    0 states=(4, 1) minwit=-
+(?<=a?a?|c)|b??b+              cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?<=a[bc]b{1,2})(?<!b{1,2}c)   cases=  2005 wrong=    0 states=(8, 1) minwit=-
+(?<=b{1,2})                    cases=  2005 wrong=    0 states=(2, 1) minwit=-
+(?<=b{1,2}[bc])|(?<!aa)        cases=  2005 wrong=    0 states=(6, 1) minwit=-
+(?<=c[bc])ab{0,2}?             cases=  2005 wrong=    0 states=(7, 3) minwit=-
+(?=[bc]a|b{1,2})|(?<=a[bc]|a?a) cases=  2005 wrong=    0 states=(3, 1) minwit=-
+(?=[bc]|a?)aa+?                cases=  2005 wrong=    0 states=(4, 4) minwit=-
+(?=aa?|[bc]ab{1,2})|(?:(?!b[bc]b|ba[bc])(?!ab|b{1,2})(?!b{1,2}ab{1,2}))?c+?(?:c*c?b|b+?)* cases=  2005 wrong=    0 states=(4, 4) minwit=-
+(?=a|cb)b(?:(?<!a?|ab))|[ab]*?b{0,2}? cases=  2005 wrong=    0 states=(3, 3) minwit=-
+(?=a|cb{1,2}b)b*?|b*?(?<!aab{1,2})c cases=  2005 wrong=    0 states=(14, 6) minwit=-
+(?=bb)                         cases=  2005 wrong=    0 states=(1, 1) minwit=-
+(?=b{1,2}a?a)|(?:a+)*?a{1,2}c  cases=  2005 wrong=    0 states=(6, 4) minwit=-
+(?=b{1,2}b{1,2}b{1,2}|aa)a*(?:(?:b*?b*?)a{0,2}?(?<!b)|c?) cases=  2005 wrong=    0 states=(10, 8) minwit=-
+(?=c)|(?<![bc])                cases=  2005 wrong=    0 states=(2, 1) minwit=-
+.b*?(?<=c|a?c[bc])             cases=  2005 wrong=    0 states=(9, 4) minwit=-
+[ab]*.(?!b|a?)                 cases=  2005 wrong=    0 states=(2, 1) minwit=-
+[ab]*?(?=aba|[bc]b{1,2})(?![bc])|(?:.(?<=a?c|cb{1,2})b*)a+ cases=  2005 wrong=    0 states=(21, 11) minwit=-
+[ab]a+?(?=a|b)                 cases=  2005 wrong=    0 states=(5, 5) minwit=-
+[ab]|(?=bb)                    cases=  2005 wrong=    0 states=(3, 3) minwit=-
+a+(?:[ab](?=b{1,2}a?))*(?!b{1,2}[bc][bc]|a?b{1,2})|(?<!c|[bc]b{1,2}c) cases=  2005 wrong=    0 states=(10, 6) minwit=-
+a+(?:a?c{0,2}?|(?=a?aa|a?b{1,2})(?<!b{1,2})c{0,2}?)[^a]?? cases=  2005 wrong=    0 states=(5, 3) minwit=-
+a+a(?:(?<![bc]bc|a?b{1,2}b)c??(?:cc{0,2}?c*))|b cases=  2005 wrong=    0 states=(18, 6) minwit=-
+a+c+b*?|(?:(?<!a?)|(?!a?ab{1,2}|b)(?<=aa?b|b))+?a*(?!a?b{1,2}c) cases=  2005 wrong=    0 states=(15, 13) minwit=-
+a|c(?![bc])a                   cases=  2005 wrong=    0 states=(4, 4) minwit=-
+b(?=a?a?|b{1,2}ac)|(?:(?<=a?b|ca)a{1,2}(?:b+c{0,2}?)?|a*c{0,2}?c?)a{1,2}(?:b+) cases=  2005 wrong=    0 states=(22, 14) minwit=-
+b?(?:a|(?:a+a*?)??)?(?:(?:c??b*?)|(?:a+?)c)|(?:(?:a{0,2}?)+(?<=a|[bc][bc]))+? cases=  2005 wrong=    0 states=(13, 4) minwit=-
+ba+?(?:(?<!b{1,2}[bc]b)a+)*|b+(?:(?:c+aa|c*c?)*(?<=b{1,2}b{1,2})(?<!b{1,2}aa|b{1,2}b)|(?!a?aa?|b)a(?:ca{0,2}?){0,2}?)(?:(?<=b{1,2}ab{1,2}))*? cases=  2005 wrong=    0 states=(36, 4) minwit=-
+bb+?(?<![bc])|(?<!b)c{0,2}?c{0,2}? cases=  2005 wrong=    0 states=(9, 3) minwit=-
+bb|(?<=a?b{1,2}|[bc])cc        cases=  2005 wrong=    0 states=(7, 6) minwit=-
+b{1,2}(?!b{1,2}a|cc)           cases=  2005 wrong=    0 states=(11, 11) minwit=-
+b{1,2}(?:b{1,2}(?:c{0,2}?|a{0,2}?a+?b{0,2}?)(?!b{1,2}b{1,2}b|[bc][bc]))+?|(?:(?:a*?aa)*[ab]{1,2}[ab]+?|b??c+?c)*? cases=  2005 wrong=    0 states=(19, 18) minwit=-
+b{1,2}|(?<=aac|bcb{1,2})(?=b{1,2}|[bc]a?)c cases=  2005 wrong=    0 states=(23, 5) minwit=-
+c(?:a?(?<=bb[bc])(?:[^a])|[ab]{1,2}(?<!ab|b))+?a+? cases=  2005 wrong=    0 states=(20, 10) minwit=-
+c(?<=ca?[bc]|[bc]aa)           cases=  2005 wrong=    0 states=(17, 3) minwit=-
+c*(?!b|c)(?:ca+)|c??           cases=  2005 wrong=    0 states=(4, 3) minwit=-
+c*(?<=[bc]ba|c[bc]b{1,2})      cases=  2005 wrong=    0 states=(20, 1) minwit=-
+c*?|(?:b[ab]+b?|(?<=c)a)?b+[ab]* cases=  2005 wrong=    0 states=(11, 6) minwit=-
+c*?|(?<!a)a?                   cases=  2005 wrong=    0 states=(6, 4) minwit=-
+c+(?:(?:a|cb*?)+(?=b{1,2}a?[bc]|a?b{1,2}[bc]))*a|[^a] cases=  2005 wrong=    0 states=(13, 10) minwit=-
+c+(?<=[bc]ac)|b                cases=  2005 wrong=    0 states=(11, 4) minwit=-
+c+?[ab]{1,2}(?:(?<=bb{1,2}a|a?[bc]b)a?(?!c))? cases=  2005 wrong=    0 states=(22, 9) minwit=-
+c{0,2}?(?=a)|(?:(?<![bc]|a)(?<=bcc)|c[^a])*c cases=  2005 wrong=    0 states=(22, 7) minwit=-
+TOTAL site=nedfa gen=exh cases=120300 wrong=918 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} deadgate=s0

@@ -339,6 +339,43 @@ int main(void)
         else ok("mul domain guard: a <= 0 || b <= 0 answers exactly 0 in both families, %lld cells checked", checked);
     }
 
+    /* ==================================================================
+     * CHECK 7 — THE CLAMPED PAIR ([VLOOKBEHIND] stage 2, vlookbehind.md
+     * §6.2.3): `pcrec_wclamp_add`/`pcrec_wclamp_mul`, the lookbehind
+     * entries' arithmetic. Unbounded is ABSORBING (either operand), a
+     * finite result SATURATES at U - 1 (so a sum of large finite widths
+     * never reads as unbounded), and the product's zero test comes FIRST
+     * (`{0}` of an unbounded body is 0, the arithmetic `lo`/`hi` rule).
+     * Sabotage: drop the `- 1` and the saturation rows red; swap the
+     * product's two tests and the (0, U) rows red.
+     * ================================================================== */
+    {
+        const long long U = PCREC_W_UNBOUNDED;
+        const long long F[] = { 0, 1, 2, 255, 65535, U / 2, U - 1 };
+        const size_t FN = sizeof F / sizeof F[0];
+        long long viol = 0, checked = 0;
+        for (size_t i = 0; i < FN; i++)
+            for (size_t j = 0; j < FN; j++) {
+                long long a = F[i], b = F[j];
+                long long s = pcrec_wclamp_add(a, b), p = pcrec_wclamp_mul(a, b);
+                long long ws = (a > U - 1 - b) ? U - 1 : a + b;
+                long long wp = (a == 0 || b == 0) ? 0
+                             : (a > (U - 1) / b) ? U - 1 : a * b;
+                checked += 2;
+                if (s != ws) { viol++; bad("clamp add(%lld, %lld) = %lld, want %lld", a, b, s, ws); }
+                if (p != wp) { viol++; bad("clamp mul(%lld, %lld) = %lld, want %lld", a, b, p, wp); }
+            }
+        for (size_t i = 0; i < FN; i++) {
+            long long a = F[i];
+            checked += 4;
+            if (pcrec_wclamp_add(a, U) != U || pcrec_wclamp_add(U, a) != U) viol++;
+            if (pcrec_wclamp_mul(a, U) != (a ? U : 0)) viol++;
+            if (pcrec_wclamp_mul(U, a) != (a ? U : 0)) viol++;
+        }
+        if (viol) bad("clamped pair: %lld violation(s) of %lld checked", viol, checked);
+        else ok("clamped pair: finite saturates at U - 1, unbounded absorbs, 0 times anything is 0, %lld cells", checked);
+    }
+
     printf("\nchecks passed: %d\n", pass_n);
     printf("checks failed: %d\n", fail_n);
     return fail_n ? 1 : 0;

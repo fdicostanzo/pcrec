@@ -1,4 +1,4 @@
-# S1309 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iter_i2.md §5.4,
+# S1309 -- [FINDALL-NEXT] I4 (lane i2build; docs/design/findall_iterator/findall_iter_i2.md §5.4,
 # docs/spec/match_api.md §3.8.1-§3.8.2). Old label: S938.
 #
 # Plant: _next_n's loop test is i <= k, so a call writes one entry past the k the caller provided.

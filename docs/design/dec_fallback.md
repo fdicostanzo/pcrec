@@ -201,9 +201,11 @@ An arrival is one `longjmp` to `compile_driver`'s recovery point
 phase flag, read in a fixed order (`:1179`, `:1203`, `:1229`, `:1277`,
 `:1316`). B names them once:
 
+**[r163 R-2/R-7, lane u2c2fix2, 2026-12-04] The `forcing` label and T1 row 0 are DELETED.** Each forced ask now runs under its OWN FAIL frame (`pf_force_one`, src/facts/facts.c), whose marks are the ask's entry values; `pcrec_ctx_fail` raises to the innermost FAIL frame through the frame layer's receive table (r160 U1, docs/design/checkers.md §3.11), so a forced ask's failure lands in that frame and never reaches `compile_driver`'s handler: the arrival this label and row existed to catch no longer arrives. `FIT_FORCE_NEXT`, `goto facts_force`, `PatFacts.forcing`/`force_next` and `pcrec_facts_force_failed` are gone; the labels are `size | overflow | nomem | other`, and T1's rows renumber from `nomem` = 0. S-F0's plant is re-aimed at the per-ask frame (sabotage S646: the frame not armed; witness W5). The text below is the B-era record.
+
 | label | set by | meaning |
 |---|---|---|
-| `forcing` | `pcrec_facts_force_all` (`src/facts/facts.c:430`, cleared `:442`), read as `cx.job->pf.forcing` | the failure happened inside `--emit-facts`' force loop, AFTER the attempt's artifact and stamps were complete (rev 2, critB1 MAJOR-3) |
+| `forcing` (DELETED r163) | `pcrec_facts_force_all` (`src/facts/facts.c:430`, cleared `:442`), read as `cx.job->pf.forcing` | the failure happened inside `--emit-facts`' force loop, AFTER the attempt's artifact and stamps were complete (rev 2, critB1 MAJOR-3) |
 | `nomem` | `pcrec_ctx_nomem` (`compile.c:52`) | a genuine allocation failure (K60) |
 | `overflow` | `src/ir/dfa.c:203,1248,1315,1330` | a DFA state, context or work cap declined a machine |
 | `size` | `compile.c:2157` | an emitted-size cap refused the artifact |
@@ -239,6 +241,7 @@ Today's columns stay: `name`, `deny`, `degrading`, `applies`, `act`. B adds:
 | `esel` | pair `{kept, off}` | the `ENGINE_SEL` this row attributes when the FINAL prefilter survived (`kept`) or did not (`off`); `ESEL_PASS` = this row attributes nothing in that case, and the walk goes on BACK to the previous fired row (§1.7) | `ESEL_PASS` is named |
 | `pflw` | `PFLW_*` / `PFLW_PASS` | the `VM_PREFILTER_LANG_WHY` value this row makes when the collapse it set builds | named |
 | `pfwhy` | format / NONE | `VM_PREFILTER_WHY`'s text | named |
+| `attrib_first` | bool (a `FitCells` member, [CHECKERS] U3 step 3) | this row's cell OUTRANKS the walk's admission and latest-row rules (§1.7); set on `decline-product` alone | an omitted trailing member of a positional `.cells` initializer is false; at most one row sets it |
 | `ukw` | token / PASS | `UNROLL_K_WHY` contribution (only `unroll-rescue` → `cap-rescue`) | named |
 | `note` | `{what, cost}` / NONE | the stderr drop note | named |
 | `retries` | 0/1 | attempts this row adds when it fires (feeds §1.8) | stated |
@@ -259,7 +262,7 @@ table marks degrading" (a wording hunk, no behaviour, §4.6).
 
 | # | row | on | applies (verbatim from today) | deny | degr. | fof | sets | esel {kept, off} | pflw | note | repeat |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | `forcing` | forcing | always (`:1179`) | — | no | no | FORCE_NEXT (record the forced fact `absent`/`decline:force-failed`, clear `err`, resume the force loop at the next fact, `:1180-1182`) | PASS | PASS | — | many (≤ `PF_NFACTS`) |
+| 0 | `forcing` (DELETED r163: the per-ask FAIL frame) | forcing | always (`:1179`) | — | no | no | FORCE_NEXT (record the forced fact `absent`/`decline:force-failed`, clear `err`, resume the force loop at the next fact, `:1180-1182`) | PASS | PASS | — | many (≤ `PF_NFACTS`) |
 | 1 | `nomem` | nomem | always (`:1203`) | — | no | no | PROPAGATE (refuse, keep the diagnostic) | PASS | PASS | — | once |
 | 2 | `size-term-trial` | overflow, size, other | `st_phase == ST_LADDER` (`:1229`) | — | no | no | TERM_NEXT (`:1230-1247`) | PASS | PASS | — | many (≤ N per run, ≤ 3 runs) |
 | 3 | `sel1-collapse` | overflow | `engine == AUTO && !FORCE_PREFILTER && !dfa_disabled` (`:1277-1282`) | `NO_PREFILTER_COLLAPSE` | yes | **no** | dd=SET, CR_SEL1, carry `overflow_why`, latch | {`collapsed-prefilter`, ROLE} | `PFLW_SEL1` | — | once |
@@ -453,6 +456,8 @@ with its premise check kept (`:976`). Its body becomes:
 
 ```
 if (engine != AUTO)                 return ESEL_FORCED;
+for (i = 0; i < fit_nseq; i++)                                   /* [CHECKERS] U3: first fired */
+    if (fit_seq[i]->attrib_first && its cell != ESEL_PASS) return its cell;
 if (admit_row->esel != ESEL_PASS)   return admit_row->esel;      /* T2 rows 3-5 */
 for (i = fit_nseq; i-- > 0; ) {                                  /* latest fired first */
     c = fit_seq[i]->esel[fit->prefilter ? KEPT : OFF];
@@ -466,6 +471,19 @@ return ESEL_SELECTED;
 The backward walk is the revision's answer to critB1 m2. It is a general
 rule ("the latest fired row that has something to say about this outcome")
 and not a special case for one sequence.
+
+**[CHECKERS] U3 step 3 (D206): the walk carries its body as TWO rules after
+`forced`.** First, the FIRST fired row whose cells carry `attrib_first` (a
+`FitCells` member, §1.2; at most one `fit_rungs[]` row sets it, checked by
+`fit_tables_selfcheck`): `decline-product`, whose retry IS the compile with
+the lookaround DFA denied, so that compile's own admission or ladder value
+would otherwise hide the decline. Then today's two rules, unchanged: the
+admission cell, then the latest fired row. **The legal-sequence rule gains
+one clause:** EVERY act of a `fit_rungs[]` row other than
+`FIT_DECLINE_PRODUCT` itself may follow `decline-product` (`fit_seq_legal[]`
+pairs `{FIT_DECLINE_PRODUCT, X}`), DERIVED, not observed: a compile's first
+fired row is never checked pairwise, and the decline's retry is today's
+compile, so any act a first-fired row may carry today can follow it.
 
 **Equivalence to the 9-arm table (`select_engine.c:909-919`), arm by arm.**
 - **Arm 1** is line 1.
@@ -1225,7 +1243,7 @@ arm's streams, "trace" = the ordered `fallback` compare.
 
 | id | table / cell | plant | witness | expected detector |
 |---|---|---|---|---|
-| S-F0 | T1 row 0 | `forcing` moved below `nomem` | W5 (force-loop injection) | alloc: W5 refuses where it listed `decline:force-failed` |
+| S-F0 | T1 row 0 | `forcing` moved below `nomem` (r163: re-aimed, the per-ask FAIL frame not armed, S646) | W5 (force-loop injection; r163 adds the `eol` row) | alloc: W5 refuses where it listed `decline:force-failed` |
 | S-F1 | T1 row 1 | `nomem` row deleted (S259's intent, as a row) | W4 | alloc (the K60 absorption pin) |
 | S-F2 | T1 row 2 | `size-term-trial`'s `on` narrowed to `overflow\|size` (drops `other`) | the 6-deep tower `(?:(?:…(?:a\|b){41}…){41}` | `run_size_term.sh`'s R1 cell (it compiles today, refuses planted); fbt (a) |
 | S-F3 | T1 rows 3/4 | rows swapped | `(1{0,30}?[^]abc][^abc]){28,30}0+\|a` (plain) | fbt (b) (`collapsed-prefilter` → `overflowed-*`); fbt (a) |
@@ -1461,6 +1479,10 @@ Listing each value at its FIRST producing cell in table order gives:
 | 6 | overflowed-prefilter | overflowed-prefilter |
 | 7 | size-cap-retry | size-cap-retry |
 | 8 | selected ("always (fallback)") | selected (the walk's fallback, reached through PASS cells too) |
+
+[CHECKERS] U3 step 3 (D206): `declined-lookaround-dfa` enters at order 2,
+the walk's first rule after `forced` (§1.7), and orders 2..8 above become
+3..9.
 
 So §4.6 is fixed with **zero artifact movers** (no `ENGINE_SEL` value moves
 on any artifact; B5 already proved that). It is NOT zero LISTING movers:

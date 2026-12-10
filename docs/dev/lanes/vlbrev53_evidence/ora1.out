@@ -1,0 +1,2 @@
+(?<=(x\2(?<=c+)))(b\1)y	ERR pcre2_compile failed at offset 0: length of lookbehind assertion is not limited
+()(\1\1)(\2\2)(?<=\3)x	COMPILE OK

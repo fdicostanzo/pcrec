@@ -1,0 +1,15 @@
+((0, 3), None) admitted= True
+(None, ('rev', 3)) admitted= True
+python re bar(?=baz) on barbaz -> (0, 3)
+cover=fix
+bar(?=baz)                     cases=  2320 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+TOTAL site=search gen=rand cases=2320 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=fix revend=fix declined={'cover': 1, 'revend': 0}
+cover=plant
+bar(?=baz)                     cases=  2320 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+TOTAL site=search gen=rand cases=2320 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=plant revend=fix declined={'cover': 0, 'revend': 0}
+cover=plant gen=exh maxlen=6
+bar(?=baz)                     cases= 36409 wrong=    1 states=(8, 8, 8, 4, 6) minwit=(6, 'barbaz', 0, None, (0, 3))
+TOTAL site=search gen=exh cases=36409 wrong=1 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=plant revend=fix declined={'cover': 0, 'revend': 0}
+cover=fix gen=exh maxlen=6
+bar(?=baz)                     cases= 36409 wrong=    0 states=(8, 8, 8, 4, 6) minwit=-
+TOTAL site=search gen=exh cases=36409 wrong=0 skipped=0 ne=nonew {} {'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past'} cover=fix revend=fix declined={'cover': 1, 'revend': 0}

@@ -6,6 +6,7 @@
 # must FAIL the touched case (a watcher that always says QUIET must not pass).
 # Every case is bounded by coreutils timeout; seconds overrides keep it fast.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 . "$here/../tests/lib/timeout_bin.sh" 2>/dev/null
 TO=${TIMEOUT_BIN:-timeout}

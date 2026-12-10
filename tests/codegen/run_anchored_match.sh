@@ -74,6 +74,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -127,10 +128,10 @@ mirror() { grep -m1 '^    \.match_form = ' "$1" \
 # here actually wants, and every call site below is an existence check, not
 # a claim about the table specifically.
 has_anchored_tbl() { grep -qE '^typedef (unsigned|int) rx_anchored_state;' "$1"; }
-# The `<prefix>_match` body, from its signature to the closing brace at
-# column 0 — the region every §2/§3 claim is read out of.
-match_body()      { sed -n '/^ptrdiff_t rx_match(const rx_ctx \*ctx)$/,/^}$/p' "$1"; }
-match_caps_body() { sed -n '/^ptrdiff_t rx_match_caps(const rx_ctx \*ctx, /,/^}$/p' "$1"; }
+# The `<prefix>__match` PRIVATE body (abi 115, U3 3d-C: `<prefix>_match` is a
+# forwarder), from its signature to the closing brace at column 0 — the region every §2/§3 claim is read out of.
+match_body()      { sed -n '/^ptrdiff_t rx__match(const rx_ctx \*ctx)$/,/^}$/p' "$1"; }
+match_caps_body() { sed -n '/^ptrdiff_t rx__match_caps(const rx_ctx \*ctx, /,/^}$/p' "$1"; }
 
 # =========================================================================
 # §1 THE NAMED WITNESSES — one pattern per documented value
@@ -228,7 +229,7 @@ pf_scan() { # pf_scan <label> <pattern> [extra pcrec args...]
     # itself. Read whichever function holds it; neither found is a RED, not a
     # pass (the region is empty and the check would otherwise be vacuous).
     sbody="$(sed -n '/^static .*int rx__find(const unsigned char \*subject/,/^}$/p' "$f")"
-    [ -n "$sbody" ] || sbody="$(sed -n '/^int rx_search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$/,/^}$/p' "$f")"
+    [ -n "$sbody" ] || sbody="$(sed -n '/^int rx__search(const unsigned char \*subject, size_t subject_length, size_t search_from, ptrdiff_t (\*capture_spans)\[2\])$/,/^}$/p' "$f")"
     [ -n "$sbody" ] || { bad "§2 [$lbl] '$pat' has neither rx__find nor an rx_search body to read — the positive half is vacuous"; return; }
     printf '%s\n' "$sbody" \
         | grep -qE 'memchr\(subject \+ scan_position|rx_can_begin_match\[|rx_start_bytes\[|rx_ofsskip\(' \
@@ -376,13 +377,23 @@ fi
 # BOTH SIDES ASSERT `RX_DFA_SCAN "unanchored"`, which is the non-vacuity: a
 # witness that fell to the attempt or empty engine would reach `search-filter`
 # for a DIFFERENT reason and would say nothing about the ceiling.
+#
+# [CHECKERS] r160 F-4: THE OVER-CEILING ROWS ARE THE STATE CAP's OPTIONAL
+# DECLINE (`dfa_decline`'s DK_STATES row, src/ir/dfa.c), reached by a default
+# compile: rc 0, `RX_ENGINE "dfa"` asserted explicitly, the match-here machine
+# overflowed (the fallback form). An internal error on the optional decline
+# path (r160's variant V2, sabotage S3861) refuses here; before r160 F-1 it
+# was laundered into a silent DFA-to-VM retry (`RX_ENGINE "vm"`).
 ceil_case() {   # ceil_case <pattern> <expected form> <expect table: y|n>
     local pat="$1" want="$2" tbl="$3" f="$WORKDIR/ceil.c"
     if ! emit "$f" "$pat"; then
         bad "§4a '$pat' did NOT COMPILE — a machine over its ceiling is a selection outcome, never a refusal"
         return 1
     fi
-    local gs sc; gs="$(stamp "$f")"; sc="$(grep -m1 '^#define RX_DFA_SCAN "' "$f" | cut -d'"' -f2)"
+    local gs sc en; gs="$(stamp "$f")"; sc="$(grep -m1 '^#define RX_DFA_SCAN "' "$f" | cut -d'"' -f2)"
+    en="$(grep -m1 '^#define RX_ENGINE "' "$f" | cut -d'"' -f2)"
+    [ "$en" = dfa ] \
+        || { bad "§4a '$pat' has RX_ENGINE \"$en\", not \"dfa\" — an optional machine's decline moved the ENGINE (r160 F-1's laundering class: an internal error on the decline path retried on the VM)"; return 1; }
     [ "$sc" = unanchored ] \
         || { bad "§4a '$pat' has RX_DFA_SCAN \"$sc\", not \"unanchored\" — it is not on the engine this ceiling governs, so it says nothing about the boundary"; return 1; }
     [ "$gs" = "$want" ] \
@@ -610,6 +621,34 @@ else
     norm() { sed -e 's/^#include "[^"]*\.h"$/#include "ART.h"/' \
                  -e 's/^#define RX_ENGINE_SEL ".*"$/#define RX_ENGINE_SEL "SEL"/' "$1"; }
 
+    # The stamped attribution text (limits.md §8.4¶4): a VM artifact shipped
+    # after rung 4b declined the DFA stamps RX_ENGINE_SEL "size-cap-retry" once
+    # and RX_ENGINE_WHY "dfa over the emitted-size cap: FIG bytes (limit CAP) at
+    # pattern offset 0" twice (the #define and the descriptor's engine_why); an
+    # --engine=vm artifact stamps "forced" and "--engine=vm" in the same places.
+    # The byte difference is DERIVED from the compiler's own strings, not
+    # tolerated: the WHY template is read off a real declined artifact (the
+    # default compile of a corpus decline witness), FIG takes the digits of the
+    # dropped DFA artifact's size (the $HI compile of the same pattern), CAP is
+    # the cap in force. Prints the delta; fails if any input is missing.
+    k53_attr_delta() {
+        local tsel twhy vsel vwhy fig
+        pcrec_run "$PCREC" -p rx --no-captures -o "$WORKDIR/kt.c" \
+            --pattern '[ab]*a[ab]{13}c?d?e?f?' >/dev/null 2>&1 || return 1
+        tsel="$(sed -n 's/^#define RX_ENGINE_SEL "\(.*\)"$/\1/p' "$WORKDIR/kt.c" | head -1)"
+        twhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$WORKDIR/kt.c" | head -1)"
+        pcrec_run "$PCREC" -p rx --no-captures --engine=vm -o "$WORKDIR/kt.c" \
+            --pattern '[ab]*a[ab]{13}c?d?e?f?' >/dev/null 2>&1 || return 1
+        vsel="$(sed -n 's/^#define RX_ENGINE_SEL "\(.*\)"$/\1/p' "$WORKDIR/kt.c" | head -1)"
+        vwhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$WORKDIR/kt.c" | head -1)"
+        pcrec_run "$HI" -p rx --no-captures --features all $K53_DENY -o "$WORKDIR/kt.c" \
+            --pattern 'foobarbazqux' >/dev/null 2>&1 || return 1
+        fig="$(wc -c < "$WORKDIR/kt.c" | tr -d ' ')"
+        [ -n "$tsel" ] && [ -n "$twhy" ] && [ -n "$vsel" ] && [ -n "$vwhy" ] && [ -n "$fig" ] || return 1
+        twhy="$(printf '%s' "$twhy" | sed -e "s/: [0-9]* bytes (limit [0-9]*)/: $fig bytes (limit $K53_CAP_LO)/")"
+        echo $(( ${#tsel} - ${#vsel} + 2 * (${#twhy} - ${#vwhy}) ))
+    }
+
     # ---- (a) the rung fires, and the artifact is the denied build's --------
     dropped=0; kept=0; wrongsel=0; wrongbytes=0
     for pat in 'foobarbazqux' 'abcdefghij[0-9]+' 'a[bc]d[ef]g[hi]j[kl]m' 'ab'; do
@@ -647,10 +686,30 @@ else
     lo_bytes="$(k53_bytes "$WORKDIR/k.err")"
     if [ -z "$lo_bytes" ]; then
         bad "§6b 'foobarbazqux' did NOT refuse under a ${K53_CAP_LO}-byte cap, which is below its dropped size (19,184 measured 2026-09-10) — the drop rung has become a way past the cap rather than a way to fit under it"
-    elif [ "$lo_bytes" -ge 23000 ]; then
-        bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes — that is the artifact WITH the optional machine (23,716 measured), so the refusal is reporting a size pcrec would not have shipped; limits.md §8 promises the figure is the smaller artifact's"
     else
-        ok "§6b the rung is bounded: under a ${K53_CAP_LO}-byte cap 'foobarbazqux' still refuses, and quotes $lo_bytes bytes — the DROPPED artifact's size (19,184 measured at a =1 build, +4 for this cap's own stamped width), not the 23,716 it would have emitted with the machine"
+        # K177 (limits.md section 8.4 para 4, rung 4b): the drop rung no longer
+        # ends the ladder for a DFA. Under --engine=auto the DFA that is still
+        # over the cap after rungs 3 and 4 is DECLINED to the VM, and when the VM
+        # artifact is over the cap too, the refusal quotes the VM artifact's own
+        # figure, "as --engine=vm refuses the same pattern (the figures differ
+        # only by the stamped attribution text)". So the quoted figure must be
+        # the VM's -- and never the with-machine DFA's (23,716 measured), the
+        # figure pcrec would not have shipped, which is what this row was
+        # written to refuse.
+        pcrec_run "$LO" -p rx --no-captures --features all $K53_DENY --engine=vm -o "$WORKDIR/k.c" \
+            --pattern 'foobarbazqux' > "$WORKDIR/kvm.err" 2>&1
+        vm_bytes="$(k53_bytes "$WORKDIR/kvm.err")"
+        if [ -z "$vm_bytes" ]; then
+            bad "§6b 'foobarbazqux' --engine=vm did NOT refuse under a ${K53_CAP_LO}-byte cap, so rung 4b's refusal has no VM figure to be compared with"
+        elif [ "$lo_bytes" -eq 23716 ]; then
+            bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes — that is the artifact WITH the optional machine (23,716 measured), so the refusal is reporting a size pcrec would not have shipped; limits.md §8.4 promises the smallest artifact's figure"
+        elif ! att_delta="$(k53_attr_delta)"; then
+            bad "§6b could not derive the stamped attribution text a declined-DFA VM artifact carries over an --engine=vm one (needs a declined witness's RX_ENGINE_SEL/WHY and the dropped DFA artifact's size)"
+        elif [ "$lo_bytes" -ne $((vm_bytes + att_delta)) ]; then
+            bad "§6b 'foobarbazqux' refused quoting $lo_bytes bytes, but --engine=vm refuses it at $vm_bytes: limits.md §8.4¶4 says the refusal after rung 4b quotes the VM artifact's figure, and the two differ only by the stamped attribution text, which is exactly $att_delta bytes here (RX_ENGINE_SEL and RX_ENGINE_WHY, RX_ENGINE_WHY stamped twice, as the define and as the descriptor field; size-cap-retry plus the refused DFA's figures against forced plus --engine=vm)"
+        else
+            ok "§6b the rung is bounded: under a ${K53_CAP_LO}-byte cap 'foobarbazqux' still refuses, and quotes $lo_bytes bytes — the VM artifact's size after rung 4b declined the DFA (limits.md §8.4¶4; --engine=vm quotes $vm_bytes), not the 23,716 the DFA would have emitted with the machine"
+        fi
     fi
 
     # ---- (c) no contributor, no retry ---------------------------------------

@@ -1,0 +1,35 @@
+a02	(?<=ab|xyz)(?<!b(?:ab|xyz))c*	eng=dfa K=none run=none primed fact=HOLDS
+a03	(?:X(?<!bX))+d	eng=dfa K=none run=5864 primed fact=HOLDS
+a04	XYZ(?<!bcXYZ)(?:bcXYZ)*d	eng=dfa K=0 run=58595a primed fact=FAILS
+a06	(?<=\bab)(?<!xab)y*	eng=vm K=-2 run=6162 seeded fact=NOT-P
+a05	(?i)(?<=ab)(?<!xab)y*	eng=dfa K=none run=none primed fact=HOLDS
+a07	(?<=a)(?<!aa)a*b	eng=dfa K=none run=none primed fact=HOLDS
+a10	(?<=ab)(?<!b(?:ab)+)y*	COMPILEFAIL
+a08	(?<=ab)(?<!bab)(?:ab)*c	eng=dfa K=none run=none primed fact=HOLDS
+a09	(?<=ab)(?:(?<!bab)ab)*c	eng=dfa K=none run=none primed fact=HOLDS
+a11	(?<=YZ)(?<!bYZ)(?:bYZ)*[^b]\b	eng=dfa K=-2 run=595a primed fact=FAILS
+a13	(?<=YZ)(?<!bYZ)(?:bYZ)*(?!b)	eng=dfa K=-2 run=595a primed fact=FAILS
+a12	(?<=YZ)(?<!bYZ)(?:bYZ)*(?=d)	eng=dfa K=-2 run=595a primed fact=FAILS
+a14	(?<=YZ)(?<!bYZ)(?:bYZ)*$	eng=dfa K=none run=595a seeded fact=NOT-P
+a15	(?<=YZ)(?<!bYZ)(?:bYZ)*\z	eng=dfa K=none run=595a seeded fact=NOT-P
+a16	(?<=YZQ)(?<![bx]YZQ)(?:[bx]YZQ)*\w	eng=dfa K=none run=none primed fact=HOLDS
+a17	(?<=ab)(?<!cab)(?<!dab)(?:cab|dab)*e	eng=dfa K=none run=none primed fact=FAILS
+a19	(?<=XY)(?<!^XY)z*	eng=vm K=-2 run=5859 seeded fact=NOT-P
+a20	(?<=XY)(?<![^a]XY)(?:aXY)*z	eng=dfa K=none run=none primed fact=HOLDS
+a21	(?<=ab)(?<!b\Bab)y*	eng=vm K=-2 run=6162 seeded fact=NOT-P
+a22	(?<=ab)(?<!\bab)y*	eng=vm K=-2 run=6162 seeded fact=NOT-P
+a24	(?<=abcd)(?<!xabcd)(?:xabcd)*[^x]	eng=dfa K=-4 run=61626364 primed fact=FAILS
+a01	(?<=abc)(?<!xyabc)\B	eng=dfa K=-3 run=616263 primed fact=HOLDS | shape=by-class pin@-3 F[matched 1331 wrong 0 | moves 543 retest 0 fallback 0 | maxlen 36] A[matched 1317 wrong 0 | moves 863 retest 0 fallback 0 | maxlen 38] {ctl noreseed: wrong 193} | shape=by-class pinb@-3 F[matched 1331 wrong 0 | moves 640 retest 0 fallback 97 | maxlen 36] A[matched 1317 wrong 0 | moves 1002 retest 0 fallback 139 | maxlen 38] {ctl noretest: IDENTICAL}
+a23	(?<=ab)\B(?<!bab)y*	eng=dfa K=-2 run=6162 primed fact=HOLDS | shape=by-class pin@-2 F[matched 1155 wrong 0 | moves 1463 retest 0 fallback 0 | maxlen 21] A[matched 1149 wrong 0 | moves 2244 retest 0 fallback 0 | maxlen 21] {ctl noreseed: wrong 257} | shape=by-class pinb@-2 F[matched 1155 wrong 0 | moves 1597 retest 0 fallback 134 | maxlen 21] A[matched 1149 wrong 0 | moves 2470 retest 0 fallback 226 | maxlen 21] {ctl noretest: IDENTICAL}
+a18	(?<=XY)(?<!.XY)z*	eng=dfa K=-2 run=5859 primed fact=HOLDS | shape=plain pin@-2 F[matched 422 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 21] A[matched 452 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 21] {ctl noreseed: wrong 0} | shape=plain pinb@-2 F[matched 422 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 21] A[matched 452 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 21] {ctl noretest: wrong 0}
+a25	(?<=abcd)(?<!xbcd)y*	eng=dfa K=-4 run=61626364 primed fact=HOLDS | shape=plain pin@-4 F[matched 1595 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 37] A[matched 1559 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 33] {ctl noreseed: wrong 0} | shape=plain pinb@-4 F[matched 1595 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 37] A[matched 1559 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 33] {ctl noretest: wrong 0}
+a26	(?<=ab)(?<!bab)(?:ab)?	eng=dfa K=-2 run=6162 primed fact=HOLDS | shape=plain pin@-2 F[matched 1564 wrong 0 | moves 1844 retest 1844 fallback 0 | maxlen 23] A[matched 1531 wrong 0 | moves 3225 retest 3225 fallback 0 | maxlen 22] {ctl noreseed: wrong 227} | shape=plain pinb@-2 F[matched 1564 wrong 0 | moves 1912 retest 1912 fallback 68 | maxlen 23] A[matched 1531 wrong 0 | moves 3356 retest 3356 fallback 131 | maxlen 22] {ctl noretest: wrong 233}
+a30	(?<=aba)(?<!baba)(?:ba)*c	eng=dfa K=none run=none primed fact=HOLDS
+a27	(?<=ab)(?<!bab)(?<!aab)y?	eng=dfa K=-2 run=6162 primed fact=HOLDS | shape=plain pin@-2 F[matched 997 wrong 0 | moves 788 retest 788 fallback 0 | maxlen 25] A[matched 958 wrong 0 | moves 976 retest 976 fallback 0 | maxlen 25] {ctl noreseed: wrong 243} | shape=plain pinb@-2 F[matched 997 wrong 0 | moves 890 retest 890 fallback 102 | maxlen 25] A[matched 958 wrong 0 | moves 1122 retest 1122 fallback 146 | maxlen 25] {ctl noretest: wrong 219}
+a28	(?<=ab)(?<!b.b)y*	eng=dfa K=-2 run=6162 primed fact=HOLDS | shape=plain pin@-2 F[matched 1035 wrong 0 | moves 1196 retest 1196 fallback 0 | maxlen 25] A[matched 948 wrong 0 | moves 1567 retest 1567 fallback 0 | maxlen 25] {ctl noreseed: wrong 201} | shape=plain pinb@-2 F[matched 1035 wrong 0 | moves 1490 retest 1490 fallback 294 | maxlen 25] A[matched 948 wrong 0 | moves 1945 retest 1945 fallback 378 | maxlen 25] {ctl noretest: wrong 181}
+a32	(?<=abab)(?<!babab)(?:ab)*c	eng=dfa K=none run=none primed fact=HOLDS
+a29	(?<=aa)(?<!aaa)b*	eng=dfa K=-2 run=6161 primed fact=HOLDS | shape=plain pin@-2 F[matched 2367 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 24] A[matched 2366 wrong 0 | moves 1086 retest 1086 fallback 0 | maxlen 24] {ctl noreseed: wrong 0} | shape=plain pinb@-2 F[matched 2367 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 24] A[matched 2366 wrong 0 | moves 1251 retest 1251 fallback 165 | maxlen 24] {ctl noretest: wrong 0}
+a35	(?<=XY)(?<!bXY)(?:bXY)*z(?<!XYz)	eng=dfa K=none run=none seeded fact=NOT-P
+a31	(?<=aa)b*	eng=dfa K=-2 run=6161 primed fact=HOLDS | shape=plain pin@-2 F[matched 2058 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 17] A[matched 2140 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 17] {ctl noreseed: wrong 0} | shape=plain pinb@-2 F[matched 2058 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 17] A[matched 2140 wrong 0 | moves 0 retest 0 fallback 0 | maxlen 17] {ctl noretest: wrong 0}
+a33	(?<=ab)(?=c)(?<!bab)	eng=dfa K=-2 run=616263 primed fact=HOLDS | shape=by-class pin@-2 F[matched 237 wrong 0 | moves 82 retest 0 fallback 0 | maxlen 23] A[matched 247 wrong 0 | moves 100 retest 0 fallback 0 | maxlen 22] {ctl noreseed: wrong 25} | shape=by-class pinb@-2 F[matched 237 wrong 0 | moves 471 retest 0 fallback 389 | maxlen 23] A[matched 247 wrong 0 | moves 538 retest 0 fallback 438 | maxlen 22] {ctl noretest: IDENTICAL}
+a34	(?<=ab)(?<!bab)c*(?<!abc)	eng=dfa K=-2 run=6162 primed fact=HOLDS | shape=plain pin@-2 F[matched 1185 wrong 0 | moves 1398 retest 1398 fallback 0 | maxlen 23] A[matched 1219 wrong 0 | moves 1859 retest 1859 fallback 0 | maxlen 23] {ctl noreseed: wrong 274} | shape=plain pinb@-2 F[matched 1185 wrong 0 | moves 1635 retest 1635 fallback 237 | maxlen 23] A[matched 1219 wrong 0 | moves 2196 retest 2196 fallback 337 | maxlen 23] {ctl noretest: wrong 229}

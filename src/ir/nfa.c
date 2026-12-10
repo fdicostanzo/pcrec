@@ -68,15 +68,17 @@ typedef struct {
      * obligations (rejection sound, span START a lower bound, span END NOT an
      * upper bound) this flag joins rather than restates. */
     bool collapse;
-    /* D164 B3 the end mark's lowering (`pcrec_build_nfa_marked`): the tail
+    /* D164 B3 the end mark's lowering (a record with tails, `NfaLower`): the tail
      * `$`/`\Z` nodes and the tail they build; `in_tail` is the depth of the
      * tail build in progress, under which every new state is marked `tail`. */
-    const EolLower *lower;
+    const NfaLower *lower;
     int  in_tail;
-    /* [UCP] U3 an ISLAND machine's build (`pcrec_build_nfa_island`): an
+    /* [UCP] U3 an ISLAND machine's build (`NfaLower.island`): an
      * `A_WCLASS` is one `N_WCHAR` over its code points instead of its byte
      * child, and an `A_CTX` keeps its non-ASCII members (ucp_design.md §3.1). */
     bool island;
+    /* K179 the machine this NFA is for is OPTIONAL (`nst`'s cap crossing). */
+    bool optional;
 } NB;
 
 /* [M4.5b] A_CAP IS INVISIBLE HERE, and that is load-bearing in two places at
@@ -157,14 +159,17 @@ static int nst(NB *b, NKind k)
 {
     Nfa *nfa = b->nfa;
     /* [LIM-2] N1: raise-only per-compile override (0 = the built-in
-     * default), the same shape the two ART-SIZE emit-byte caps use --
-     * cli/main.c's `raise_only_limits[]` is the one place a value gets in. */
-    const long long max_nfa_states = b->cx->opt->max_nfa_states
-                                    ? (long long)b->cx->opt->max_nfa_states
-                                    : PCREC_MAX_NFA_STATES;
+     * default), read through the limit accessor (saturated, r197 F1). */
+    const long long max_nfa_states =
+        pcrec_limit_count(b->cx, PCREC_LIMIT_ID(PCREC_MAX_NFA_STATES));
+    /* K179 the cap is one arrival of the DFA-side decline table (src/ir/dfa.c
+     * `decline_kinds[]`, row `nfa-states`): this NFA exists for the DFA (the
+     * engine or the VM's prefilter), so the crossing is a [SEL-1] overflow and
+     * the ladder's overflow rows decide (auto declines to the VM or drops the
+     * prefilter; `--engine=dfa`, `-fprefilter` and an island route still
+     * refuse, `fit_sel1_eligible`). The refusal text is the cap's own. */
     if (nfa->n >= max_nfa_states)
-        pcrec_ctx_fail(b->cx, 0, "pattern too large (NFA exceeds %lld states; "
-                 "raise with --max-nfa-states)", max_nfa_states);
+        pcrec_nfa_cap_decline(b->cx, b->optional, max_nfa_states);
     if (nfa->n == nfa->cap) {
         int ncap = nfa->cap ? nfa->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY, so a failure leaves the live
@@ -842,6 +847,99 @@ static PCREC_OWN_FRAME void nfa_erase_by_row(NB *b, const Ast *a)
     b->nfa->erased |= pcrec_ast_row(a).erase;
 }
 
+/* [CHECKERS] U2b a lookaround hosted as CHECKER COMPONENTS under a
+ * PRODUCT record (checkers.md §3.1): one `N_CHK` and one entry of the
+ * build's checker list PER NODE. The SIDE is relative to THIS build's
+ * direction (a lookbehind forward and a lookahead reverse read text already
+ * consumed), the polarity is the node's. The checker machine itself is
+ * built by the build site before the subset construction
+ * (`pcrec_build_min_dfa`).
+ * [CHECKERS] U3 step 1 NESTED-LOOP-GROWTH R1 (r167 D1, r190 F25): a node
+ * this build already hosts (a counted repeat lowers its body once per
+ * copy) reuses its entry, keyed on the node: side and polarity are the
+ * node's and the build's, so a copy's checker IS the first copy's, and the
+ * checker list holds one entry per hosted node (the size policy's lower
+ * bound reads `chks[]`, so it counts nodes with no formula change). */
+static unsigned chk_slot(const Nfa *nfa, const Ast *a)
+{
+    return (unsigned)(((uintptr_t)a >> 4) * 0x9E3779B1u) & (nfa->chkmapcap - 1);
+}
+
+/* The entry index of the node `a` (r195 R1-1: the node-indexed lookup), or -1.
+ * Linear probing; the table is kept under half full by `chk_map_add`. */
+static int chk_find(const Nfa *nfa, const Ast *a)
+{
+    if (!nfa->chkmapcap) return -1;
+    for (unsigned s = chk_slot(nfa, a); nfa->chkmap[s]; s = (s + 1) & (nfa->chkmapcap - 1))
+        if (nfa->chks[nfa->chkmap[s] - 1].look == a) return nfa->chkmap[s] - 1;
+    return -1;
+}
+
+/* Index entry `k` (just written to `chks[k]`), growing the table first when
+ * the entry would take it past half full. Answer-free: the index only finds
+ * an entry, the entry numbers stay in first-hosted order. */
+static void chk_map_add(NB *b, int k)
+{
+    Nfa *nfa = b->nfa;
+    if ((unsigned)(k + 1) * 2 > nfa->chkmapcap) {
+        unsigned ncap = nfa->chkmapcap ? nfa->chkmapcap * 2 : 16;
+        nfa->chkmap = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nfa->chkmap);
+        nfa->chkmapcap = ncap;
+        for (int j = 0; j < k; j++) {
+            unsigned s = chk_slot(nfa, nfa->chks[j].look);
+            while (nfa->chkmap[s]) s = (s + 1) & (ncap - 1);
+            nfa->chkmap[s] = j + 1;
+        }
+    }
+    unsigned s = chk_slot(nfa, nfa->chks[k].look);
+    while (nfa->chkmap[s]) s = (s + 1) & (nfa->chkmapcap - 1);
+    nfa->chkmap[s] = k + 1;
+}
+
+static Frag nfa_chk(NB *b, const Ast *a)
+{
+    Nfa *nfa = b->nfa;
+    int hit = chk_find(nfa, a);
+    if (hit >= 0) {
+        Frag f = frag_single(b, N_CHK);
+        nfa->st[f.start].chk = hit;
+        return f;
+    }
+    if (nfa->nchk == nfa->chkcap) {
+        int ncap = nfa->chkcap ? nfa->chkcap * 2 : 4;
+        PcrecChk *nc = pcrec_arena_alloc(&b->cx->arena, (size_t)ncap * sizeof *nc);
+        if (nfa->nchk) memcpy(nc, nfa->chks, (size_t)nfa->nchk * sizeof *nc);
+        nfa->chks = nc;
+        nfa->chkcap = ncap;
+    }
+    PcrecChk *c = &nfa->chks[nfa->nchk];
+    c->look = a;
+    c->side = (uint8_t)(a->u.look.behind != b->rev ? CHK_CONSUMED : CHK_UPCOMING);
+    c->pol  = (uint8_t)(a->u.look.neg ? CHK_HOLDS_OUT : CHK_HOLDS_IN);
+    c->m = NULL;
+    Frag f = frag_single(b, N_CHK);
+    NState *st = &nfa->st[f.start];
+    st->chk = nfa->nchk++;
+    chk_map_add(b, st->chk);
+    return f;
+}
+
+/* A lookaround's lowering, read off the node's LOWERING ROW ([CHECKERS],
+ * checkers.md §2.1/§2.3): an epsilon, with the erase bit DERIVED from the
+ * row's DFA-host column (`pcrec_look_erased`), not from the kind row; no row
+ * number is tested and nothing is re-decided here. The row comes through
+ * `pcrec_look_row_of`, loud on a node with none (the reach raise and engine
+ * selection read it first). A leaf, marked for the mark's second use (kept
+ * out of the dispatcher's frame). */
+static PCREC_OWN_FRAME Frag nfa_look(NB *b, const Ast *a)
+{
+    const PcrecLookRow *row = pcrec_look_row_of(b->cx, a);
+    unsigned er = pcrec_look_erased(row, b->lower);
+    b->nfa->erased |= er;
+    if (er) return frag_single(b, N_EPS);
+    return nfa_chk(b, a);
+}
+
 static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 {
     Frag f = frag_single(b, N_CLASS);
@@ -859,14 +957,12 @@ static PCREC_OWN_FRAME Frag nfa_class(NB *b, const Ast *a)
 
 static PCREC_OWN_FRAME Frag nfa_eol(NB *b, const Ast *a)
 {
-    if (b->lower) {
-        for (int i = 0; i < b->lower->ntails; i++) {
-            if (b->lower->tails[i] != a) continue;
-            b->in_tail++;
-            Frag t = compile_ast(b, b->lower->body);
-            b->in_tail--;
-            return t;
-        }
+    for (int i = 0; i < b->lower->ntails; i++) {
+        if (b->lower->tails[i] != a) continue;
+        b->in_tail++;
+        Frag t = compile_ast(b, b->lower->body);
+        b->in_tail--;
+        return t;
     }
     return frag_single(b, N_EOL);
 }
@@ -1027,7 +1123,7 @@ static Frag compile_ast(NB *b, const Ast *a)
      * recognizer — is chartered as `[ENG-LOOK]` and is not this arm.
      * Reversal is identity for the same trivial reason `\K`'s is: an epsilon
      * has nothing to reverse. */
-    case A_LOOK:   return frag_row(b, a);   /* [INLINE-C] 1a: its row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
+    case A_LOOK:   return nfa_look(b, a);   /* its LOWERING row records NFA_ERASED_LOOK ([OPT-REVEND] L0, LR-G3) */
     case A_CAT: return nfa_cat(b, a);
     case A_ALT: return nfa_alt(b, a);
     case A_REP: return nfa_rep(b, a);
@@ -1174,12 +1270,27 @@ static Frag compile_ast(NB *b, const Ast *a)
     pcrec_ctx_fail(b->cx, 0, "internal error: bad AST node");
 }
 
-/* Builds the (forward or, if `reverse`, reverse) NFA for `root` into `*nfa`,
- * rebuildable in place ([OPT-4]: resets nfa->n but keeps the Job-owned st/cap
- * array so a second, collapsed build costs no allocation). Sets nfa->start and
- * nfa->anch_start to the pattern's own compiled start (before any unanchored
- * wrap). */
-void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
+/* Builds the (forward or, if `reverse`, reverse) NFA for `root` into `*nfa`
+ * under its lowering record `lower`, rebuildable in place ([OPT-4]: resets
+ * nfa->n but keeps the Job-owned st/cap array so a second, collapsed build
+ * costs no allocation). Sets nfa->start and nfa->anch_start to the pattern's
+ * own compiled start (before any unanchored wrap).
+ *
+ * THE ONE BUILDER (r147/r153 ISLAND-VARIANT): every lowering variant is a
+ * member of the record, never a builder of its own. An ISLAND record
+ * (`island`, [UCP] U3) builds the exact machine with every wide class one
+ * `N_WCHAR` and every context set whole, for a pattern T4 routes to the
+ * character-stepped DFA; a record with end-mark TAILS (D164 B3) lowers them
+ * for the pair construction (`pcrec_nfa_mark_distances`). Neither is ever
+ * collapsed (the island is the engine and the marked machines answer the
+ * end, so both languages are exact): their callers pass `collapse` false. */
+/* The records of a build that lowers no end-mark tail (internal.h). */
+const NfaLower pcrec_nfa_lower_erase   = { NULL, 0, NULL, NFA_LOOK_ERASE, false };
+const NfaLower pcrec_nfa_lower_product = { NULL, 0, NULL, NFA_LOOK_PRODUCT, false };
+const NfaLower pcrec_nfa_lower_island  = { NULL, 0, NULL, NFA_LOOK_ERASE, true };
+
+void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse,
+                     const NfaLower *lower, bool optional)
 {
     /* [OPT-4] REBUILDABLE IN PLACE. `compile.c`'s build gate measures the
      * exact machine and then, above the knee, rebuilds it collapsed into the
@@ -1188,8 +1299,20 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
      * `nst` reuses it, so the second build costs no allocation. */
     nfa->n = 0;
     nfa->erased = 0;   /* [OPT-REVEND] L0: the record is this build's own */
-    nfa->island = false;
-    NB b = { cx, nfa, reverse, 0, collapse, NULL, 0, false };
+    nfa->lower = *lower;
+    nfa->optional = optional;   /* K179 later passes on this NFA (wrap, mark distances) read it */
+    nfa->nchk = 0;
+    nfa->chkmap = NULL;
+    nfa->chkmapcap = 0;
+    nfa->prime = NULL;   /* [CHECKERS] U2c-3 the priming table is per build */
+    /* [CHECKERS] U2b §3.1's DECLARED NON-COMBINATION, held at the record
+     * (it was mark_distances' loud arm at stage A): a build that lowers
+     * end-mark tails lowers its checker-hosted lookarounds ERASE, so no
+     * machine carries B3's distance set and a tentative distance at once. */
+    if (lower->ntails > 0 && lower->look == NFA_LOOK_PRODUCT)
+        pcrec_ctx_fail(cx, 0, "internal error: a lowering record with end-mark "
+                       "tails and look = PRODUCT (checkers.md §3.1)");
+    NB b = { cx, nfa, reverse, 0, collapse, lower, 0, lower->island, optional };
     Frag f = compile_ast(&b, root);
     int acc = nst(&b, N_ACCEPT);
     patch_to(&b, &f.out, acc);
@@ -1200,23 +1323,6 @@ void pcrec_build_nfa(Ctx *cx, Ast *root, Nfa *nfa, bool reverse, bool collapse)
 
 /* [UCP] U3 every non-ASCII code point: the island wrap's loop set. */
 static const PcrecCpRange island_non_ascii = { 0x80u, 0x10FFFFu };
-
-/* [UCP] U3 `pcrec_build_nfa_island` (internal.h): the exact machine with
- * every wide class one `N_WCHAR` and every context set whole, for a pattern
- * T4 routes to the character-stepped DFA. Never collapsed: the island is the
- * engine, so its language is exact. */
-void pcrec_build_nfa_island(Ctx *cx, Ast *root, Nfa *nfa, bool reverse)
-{
-    nfa->n = 0;
-    nfa->erased = 0;
-    nfa->island = true;
-    NB b = { cx, nfa, reverse, 0, false, NULL, 0, true };
-    Frag f = compile_ast(&b, root);
-    int acc = nst(&b, N_ACCEPT);
-    patch_to(&b, &f.out, acc);
-    nfa->start = f.start;
-    nfa->anch_start = f.start;
-}
 
 /* [UCP] U3 the leftmost node of a visit (`pcrec_ast_visit` walks a spine
  * right to left, so its first hit is not the leftmost): `a` replaces
@@ -1250,8 +1356,8 @@ const Ast *pcrec_island_needed(Ctx *cx, const Ast *root)
  * character" (`^`, `\A`, `(?m)^`) -- `pcrec_nfa_has_bot`'s two kinds? */
 static void start_anchor_visit(void *ud, const Ast *a)
 {
-    if (a->k == A_GSTART ||
-        (a->k == A_CTX && ctxfn_reads_absent_prev(a->u.ctx.fn)))
+    if (pcrec_bot_node(a->k == A_GSTART, a->k == A_CTX,
+                       a->k == A_CTX ? a->u.ctx.fn : 0))
         keep_leftmost((const Ast **)ud, a);
 }
 
@@ -1262,23 +1368,6 @@ const Ast *pcrec_start_anchor_of(const Ast *root)
     const Ast *first = NULL;
     pcrec_ast_visit(root, start_anchor_visit, &first);
     return first;
-}
-
-/* `pcrec_build_nfa_marked` (internal.h): `pcrec_build_nfa` with the end
- * mark's tails lowered, then the pair construction. Never collapsed: its
- * machines answer the end, so they are exact. */
-void pcrec_build_nfa_marked(Ctx *cx, Ast *root, Nfa *nfa, bool reverse,
-                            const EolLower *lower)
-{
-    nfa->n = 0;
-    nfa->erased = 0;
-    nfa->island = false;
-    NB b = { cx, nfa, reverse, 0, false, lower, 0, false };
-    Frag f = compile_ast(&b, root);
-    int acc = nst(&b, N_ACCEPT);
-    patch_to(&b, &f.out, acc);
-    nfa->start = f.start;
-    nfa->anch_start = f.start;
 }
 
 /* `pcrec_nfa_mark_distances` (internal.h). The pairs are interned in the
@@ -1294,7 +1383,7 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
     int *map = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * (size_t)w * sizeof *map);
     int *work = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * (size_t)w * sizeof *work);
     int nwork = 0, head = 0;
-    NB b = { cx, nfa, false, 0, false, NULL, 0, false };
+    NB b = { cx, nfa, false, 0, false, NULL, 0, false, nfa->optional };
 
     if (n) memcpy(old, nfa->st, (size_t)n * sizeof *old);
     for (int i = 0; i < n * w; i++) map[i] = -1;
@@ -1309,6 +1398,10 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         int key = work[head++], s = key / w, d = key % w, ns = map[key];
         const NState *o = &old[s];
         int d1 = d;
+        /* [CHECKERS] U2b an N_CHK is ZERO-WIDTH here, like every
+         * assertion: it reads no byte, so its pair keeps `d` (the copy below,
+         * `chk` included). The non-combination of §3.1 is held at the
+         * record (`pcrec_build_nfa`'s tails test), not by this walk. */
         if (o->k == N_CLASS && o->tail) {
             if (d + 1 > maxd) return -1;
             d1 = d + 1;
@@ -1316,12 +1409,12 @@ int pcrec_nfa_mark_distances(Ctx *cx, Nfa *nfa, int maxd)
         if (d > top) top = d;
         int t1 = o->t1 >= 0 ? PAIR(o->t1, d1) : -1;
         int t2 = o->t2 >= 0 ? PAIR(o->t2, d) : -1;
+        /* The pair is a COPY of its state (r147/r153 ISLAND-VARIANT: one
+         * whole-struct copy, never a field list a new field can miss; the
+         * list it replaces had already dropped `wiv/wn/bot`), with its
+         * edges re-aimed at the successor pairs and its accept's distance. */
         NState *q = &nfa->st[ns];
-        memcpy(q->cls, o->cls, sizeof q->cls);
-        q->loop = o->loop;
-        q->exit_is_t2 = o->exit_is_t2;
-        q->ctxfn = o->ctxfn;
-        q->tail = o->tail;
+        *q = *o;
         q->dist = o->k == N_ACCEPT ? (uint8_t)d : 0;
         q->t1 = t1;
         q->t2 = t2;
@@ -1465,13 +1558,16 @@ static void cstart_check_omission(Ctx *cx, Nfa *nfa, const unsigned char *scls)
  * says the pattern can start mid-character, or checks that omitting it is
  * sound otherwise. nfa->start moves to the new wrapper; nfa->anch_start
  * deliberately does not (prefix_k.c needs the pattern's own original start). */
-void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa)
+void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa, PcrecWrapGate wgate)
 {
-    const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
-    NB b = { cx, nfa, false, 0, false, NULL, 0, nfa->island };
+    /* [CHECKERS] U2e the gate (`wgate`) is the caller's input: NONE reads no
+     * encoding, so no gate is built and no omission is checked */
+    const PcrecEnc *e = wgate == PCREC_WRAP_GATE_NONE
+                        ? NULL : pcrec_enc_by_id(cx->opt->encoding);
+    NB b = { cx, nfa, false, 0, false, NULL, 0, nfa->lower.island, nfa->optional };
     int sp = nst(&b, N_SPLIT);
     int any;
-    if (nfa->island) {
+    if (nfa->lower.island) {
         /* [UCP] U3 an island machine's loop steps one CHARACTER — an ASCII
          * byte, a whole non-ASCII character or one ill-formed byte (⊥) — so
          * its threads start at the positions the island segments the subject
@@ -1544,13 +1640,28 @@ void pcrec_nfa_wrap_unanchored(Ctx *cx, Nfa *nfa)
 bool pcrec_nfa_has_bot(const Nfa *nfa)
 {
     for (int i = 0; i < nfa->n; i++)
-        if (nfa->st[i].k == N_GSTART ||
-            /* [DD-11.5] a context row that reads "no previous character"
-             * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
-             * node for this file's reason: the reverse machine would need it
-             * at its termination boundary. */
-            (nfa->st[i].k == N_CTX && ctxfn_reads_absent_prev(nfa->st[i].ctxfn)))
+        /* [DD-11.5] a context row that reads "no previous character"
+         * (`^`/`\A`'s SUBJECT_START, `(?m)^`'s MLINE_BOL) is a BOT-family
+         * node for this file's reason: the reverse machine would need it
+         * at its termination boundary. The per-node test is the one the
+         * AST's start-anchor walk shares (`pcrec_bot_node`). */
+        if (pcrec_bot_node(nfa->st[i].k == N_GSTART, nfa->st[i].k == N_CTX,
+                           nfa->st[i].ctxfn))
             return true;
     return false;
+}
+
+/* `pcrec_nfa_side_reach` (internal.h): every checker's machine is built
+ * (the build site's `checker_build`) before a reader asks. */
+int pcrec_nfa_side_reach(const Nfa *nfa, ChkSide side)
+{
+    int w = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        if ((ChkSide)nfa->chks[c].side != side) continue;
+        const int r = nfa->chks[c].m->reach;
+        if (r < 0) return -1;
+        if (r > w) w = r;
+    }
+    return w;
 }
 

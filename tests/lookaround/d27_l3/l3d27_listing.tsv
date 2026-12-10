@@ -130,9 +130,9 @@ A39	A	byte		vmpf	(?<=ab)(?:cd|ce)		false	none	0		99:0	vm	hybrid	22	80	0	ok	PASS	
 A40	A	byte		def	(?<=\bfoo)bar		false	626172	0	rate:builtin-prior	97:1,98:0,114:2	vm	hybrid	104	289	0	ok	PASS	zero-width \b in the body
 A40	A	byte		vm	(?<=\bfoo)bar	run:666f6f626172:-3	false	666f6f626172	-3	rate:builtin-prior	97:1,98:0,114:2	vm	none	104	289	0	ok	PASS	zero-width \b in the body
 A40	A	byte		vmpf	(?<=\bfoo)bar		false	626172	0	rate:builtin-prior	97:1,98:0,114:2	vm	hybrid	104	289	0	ok	PASS	zero-width \b in the body
-A41	A	byte		def	(?<=foo)(?=bar)b		false	none	0		98:0	vm	hybrid	88	237	0	ok	PASS	lookbehind and lookahead around one byte
-A41	A	byte		vm	(?<=foo)(?=bar)b	K:-3	false	666f6f62	-3	rate:builtin-prior	98:0	vm	none	88	237	0	ok	PASS	lookbehind and lookahead around one byte
-A41	A	byte		vmpf	(?<=foo)(?=bar)b		false	none	0		98:0	vm	hybrid	88	237	0	ok	PASS	lookbehind and lookahead around one byte
+A41	A	byte		def	(?<=foo)(?=bar)b		false	626172	0	rate:builtin-prior	98:0	vm	hybrid	88	237	0	ok	PASS	lookbehind and lookahead around one byte
+A41	A	byte		vm	(?<=foo)(?=bar)b	K:-3	false	666f6f626172	-3	rate:builtin-prior	98:0	vm	none	88	237	0	ok	PASS	lookbehind and lookahead around one byte
+A41	A	byte		vmpf	(?<=foo)(?=bar)b		false	626172	0	rate:builtin-prior	98:0	vm	hybrid	88	237	0	ok	PASS	lookbehind and lookahead around one byte
 A42	A	byte		def	(?<=foo)bar(?<=obar)		false	626172	0	rate:builtin-prior	97:1,98:0,114:2	vm	hybrid	88	237	0	ok	PASS	a second, overlapping lookbehind after
 A42	A	byte		vm	(?<=foo)bar(?<=obar)	run:666f6f626172:-3	false	666f6f626172	-3	rate:builtin-prior	97:1,98:0,114:2	vm	none	88	237	0	ok	PASS	a second, overlapping lookbehind after
 A42	A	byte		vmpf	(?<=foo)bar(?<=obar)		false	626172	0	rate:builtin-prior	97:1,98:0,114:2	vm	hybrid	88	237	0	ok	PASS	a second, overlapping lookbehind after
@@ -303,9 +303,9 @@ C11	C	byte		def	(?:(?<=a)|x)b		false	none	1		98:1	dfa		23	45	0	ok	PASS	lookbehin
 C11	C	byte		vm	(?:(?<=a)|x)b	nojoin	false	none	1		98:1	vm	none	23	45	0	ok	PASS	lookbehind in one branch
 C11	C	byte		vmpf	(?:(?<=a)|x)b		false	none	1		98:1	vm	hybrid	23	45	0	ok	PASS	lookbehind in one branch
 C11	C	byte		dfa	(?:(?<=a)|x)b		false	none	1		98:1	dfa		23	45	0	ok	PASS	lookbehind in one branch
-C12	C	byte		def	(?=foo)		false	none	none		none	vm	none	17	43	0	ok	PASS	lookahead only
-C12	C	byte		vm	(?=foo)	nojoin	false	none	none		none	vm	none	17	43	0	ok	PASS	lookahead only
-C12	C	byte		vmpf	(?=foo)		false	none	none		none	vm	hybrid	17	43	0	ok	PASS	lookahead only
+C12	C	byte		def	(?=foo)		false	666f6f	0	rate:builtin-prior	none	vm	none	17	43	0	ok	PASS	lookahead only
+C12	C	byte		vm	(?=foo)	nojoin	false	666f6f	0	rate:builtin-prior	none	vm	none	17	43	0	ok	PASS	lookahead only
+C12	C	byte		vmpf	(?=foo)		false	666f6f	0	rate:builtin-prior	none	vm	hybrid	17	43	0	ok	PASS	lookahead only
 C13	C	byte		def	(?<!x(?<=y))z		false	none	0		122:0	vm	hybrid	31	45	0	ok	PASS	positive inside a negative
 C13	C	byte		vm	(?<!x(?<=y))z	nojoin	false	none	0		122:0	vm	none	31	45	0	ok	PASS	positive inside a negative
 C13	C	byte		vmpf	(?<!x(?<=y))z		false	none	0		122:0	vm	hybrid	31	45	0	ok	PASS	positive inside a negative
@@ -401,9 +401,9 @@ A72	A	byte		vmpf	(?<=éa)é		false	c3a9	0	rate:builtin-prior	169:1,195:0	vm	hybr
 A72	A	utf8		def	(?<=éa)é		false	c3a9	0	rate:none(utf8)->rightmost	169:1,195:0	vm	hybrid	205	2151	0	ok	PASS	utf8 periodic [exhaustive aéb^<=5]
 A72	A	utf8		vm	(?<=éa)é	join	false	c3a961c3a9	-3	rate:none(utf8)->rightmost	169:1,195:0	vm	none	205	2151	0	ok	PASS	utf8 periodic [exhaustive aéb^<=5]
 A72	A	utf8		vmpf	(?<=éa)é		false	c3a9	0	rate:none(utf8)->rightmost	169:1,195:0	vm	hybrid	205	2151	0	ok	PASS	utf8 periodic [exhaustive aéb^<=5]
-A73	A	byte		def	(?<=ab)(?=ba)b		false	none	0		98:0	vm	hybrid	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
-A73	A	byte		vm	(?<=ab)(?=ba)b	join	false	616262	-2	rate:builtin-prior	98:0	vm	none	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
-A73	A	byte		vmpf	(?<=ab)(?=ba)b		false	none	0		98:0	vm	hybrid	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
+A73	A	byte		def	(?<=ab)(?=ba)b		false	6261	0	rate:builtin-prior	98:0	vm	hybrid	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
+A73	A	byte		vm	(?<=ab)(?=ba)b	join	false	61626261	-2	rate:builtin-prior	98:0	vm	none	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
+A73	A	byte		vmpf	(?<=ab)(?=ba)b		false	6261	0	rate:builtin-prior	98:0	vm	hybrid	757	4285	0	ok	PASS	lookbehind plus lookahead [exhaustive ab^<=8]
 A74	A	byte		def	(?>(?<=ab)a|b)c		false	none	1		99:1	vm	hybrid	1702	7254	0	ok	PASS	atomic one-branch [exhaustive abc^<=6]
 A74	A	byte		vm	(?>(?<=ab)a|b)c	any	false	none	1		99:1	vm	none	1702	7254	0	ok	PASS	atomic one-branch [exhaustive abc^<=6]
 A74	A	byte		vmpf	(?>(?<=ab)a|b)c		false	none	1		99:1	vm	hybrid	1702	7254	0	ok	PASS	atomic one-branch [exhaustive abc^<=6]

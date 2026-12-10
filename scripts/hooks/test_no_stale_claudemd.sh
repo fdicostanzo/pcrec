@@ -2,6 +2,7 @@
 # Test for no_stale_claudemd.sh: feeds sample JSON, checks block/allow/fail-open.
 # Fixture tree is a mktemp dir (TMPDIR, e.g. the session scratchpad) used as
 # the hook's NO_STALE_ROOT; removed on exit.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 H=$(dirname "$0")/no_stale_claudemd.sh
 R=$(mktemp -d) || exit 1
 trap 'rm -rf "$R"' EXIT

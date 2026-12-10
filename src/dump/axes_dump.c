@@ -113,6 +113,7 @@ static const AxisDesc AXIS_DESC[] = {
     { "view", "eol", "a $/\\Z view exists and no \\z view does" },
     { "view", "none", "always (fallback) — no position view at all" },
 
+    { "seed", "primed", "a consumed-side checker makes the start depend on more than the byte before (pcrec_dfa_seed_rows(d) > 1, the machine fact `primed`): the priming table walked over the bytes before the start, then the start-index column read at that row and the context byte's class ([CHECKERS] U2e-2 (a); reached only under --harness=product until U3)" },
     { "seed", "seeded", "mechanism 4: the start state depends on a context byte (\\b, (?m)^, ...)" },
     { "seed", "constant", "always (fallback)" },
 
@@ -887,6 +888,9 @@ static void emit_predicate_axes(StrBuf *sb)
      * observable consequence when it moves a pattern VM -> DFA. */
     {
         PredAxis p = { "ctx-node", NULL, "", "", 0, NULL, 0, NULL, NULL, NULL };
+        /* [CHECKERS] U3 step 2: the `cli_flag` cell is the row's deny
+         * spelling (the `product` row's `-fno-long-lookaround-dfa`); its
+         * test-only lever is not listed (registry.md §6) */
         for (int i = 0; i < pcrec_look_nrows; i++)
             emit_pred_row(sb, &p, i + 1, pcrec_look_rows[i].name, "",
                          pcrec_look_rows[i].deny, 0, "",

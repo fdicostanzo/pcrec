@@ -26,6 +26,7 @@
 #
 # Usage: bash tests/codegen/run_rev_end.sh   (PCREC, PROCS honoured)
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -66,7 +67,8 @@ witness() {
     got_scan="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$art")"
     got_form="$(form_of "$art")"
     if [ "$got_form" != - ]; then
-        if grep -q 'ptrdiff_t revend_len = rx_match(&revend_ctx);' "$art"; then got_tie=anchored
+        # [CHECKERS] U3 step 3d-C: the tie verify calls `_match`'s static twin
+        if grep -q 'ptrdiff_t revend_len = rx__match(&revend_ctx);' "$art"; then got_tie=anchored
         elif grep -q '^    search_from = revend_start;$' "$art"; then got_tie=relocate
         elif grep -q 'if (revend_dist & (revend_dist - 1)) revend_end = subject_length - ' "$art"; then got_tie=prio
         elif grep -q 'revend_tie' "$art"; then got_tie=other
@@ -229,7 +231,7 @@ fi
 # toolchain has no sanitizer.
 printf 'int main(void){return 0;}\n' > "$WORKDIR/sanprobe.c"
 if ! ${CC:-gcc} -fsanitize=address,undefined -o "$WORKDIR/sanprobe" "$WORKDIR/sanprobe.c" 2>/dev/null ||
-   ! "$WORKDIR/sanprobe"; then
+   ! "$TIMEOUT_BIN" 60 "$WORKDIR/sanprobe"; then
     echo "SKIP: [dead-seed] no -fsanitize=address,undefined on ${CC:-gcc}: §4 measured nothing"
 else
     san_cells=0

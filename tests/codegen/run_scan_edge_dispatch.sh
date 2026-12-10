@@ -92,6 +92,7 @@
 # measured (D77).
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PCREC="${PCREC:-$ROOT/build/pcrec}"
 . "$ROOT/tests/lib/gen_timeout.sh"   # [K37] pcrec_run: every compiler call is budgeted

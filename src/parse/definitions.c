@@ -406,8 +406,10 @@ Ast *pcrec_def_text_unicode(const char *operand, size_t len, Ctx *cx)
  * `\Z`'s definitions row, `(?=Y)` — never a hard-coded newline — so a newline
  * convention ([DD-11]) is a different definition row and not new code. The
  * row is parsed here, once per asking compile, by the ordinary parser (a
- * SUB-PARSE: `src/parse/rxt_compose.c`'s shape, every touched parse field
- * saved and restored), under every module, since the text is the registry's
+ * SUB-PARSE through `pcrec_parse_sub_enter`/`_leave`, rxt_compose.c's same
+ * swap: the parse context is restored on the return, and by the recovery
+ * frame's `parse-context` row when a forced `end_mark` ask fails inside it,
+ * r163 R-2), under every module, since the text is the registry's
  * and not the caller's. The result is `Y` itself when it is a positive
  * lookahead whose body holds no lookaround and no `$`/`\Z` (then `plain(Y)`
  * is `Y`) and whose classes are ASCII (so `Y` is its own encoding lowering);
@@ -456,43 +458,11 @@ const Ast *pcrec_eol_tail(Ctx *cx)
     const RegDef *d = row ? pcrec_def_resolve(cx, row) : NULL;
     if (!d || d->kind != DEFK_STR || !d->str) return NULL;
 
-    const char *pat = cx->pat;
-    size_t patlen = cx->patlen, pos = cx->pos, optrun_end = cx->optrun_end;
-    int depth = cx->depth;
-    bool in_quote = cx->in_quote;
-    unsigned ncap = cx->ncap, feats = cx->enabled_features;
-    ParseMods *mods = cx->mods;
-    NamedGroup *named = cx->named_groups;
-    unsigned nnamed = cx->n_named_groups;
-    PendingRef *pend = cx->pending_refs;
-    unsigned npend = cx->n_pending_refs;
-    const pcrec_options *opt = cx->opt;
-    pcrec_options defopt = *cx->opt;
-
-    defopt.flags = pcrec_flags_without(defopt.flags, PCREC_CASELESS);
-    cx->pat = d->str;
-    cx->patlen = strlen(d->str);
-    cx->pos = 0;
-    cx->depth = 0;
-    cx->in_quote = false;
-    cx->opt = &defopt;
+    pcrec_parse_sub_enter(cx, d->str, pcrec_flags_without(cx->opt->flags, PCREC_CASELESS));
     cx->enabled_features = ~0u;
     pcrec_parse_mods_init(cx);
     Ast *y = pcrec_parse_info(cx, NULL);
-    cx->pat = pat;
-    cx->patlen = patlen;
-    cx->pos = pos;
-    cx->optrun_end = optrun_end;
-    cx->depth = depth;
-    cx->in_quote = in_quote;
-    cx->ncap = ncap;
-    cx->enabled_features = feats;
-    cx->mods = mods;
-    cx->opt = opt;
-    cx->named_groups = named;
-    cx->n_named_groups = nnamed;
-    cx->pending_refs = pend;
-    cx->n_pending_refs = npend;
+    pcrec_parse_sub_leave(cx);
 
     if (!y || y->k != A_LOOK || y->u.look.behind || y->u.look.neg) return NULL;
     if (!eol_tail_plain(y->l)) return NULL;

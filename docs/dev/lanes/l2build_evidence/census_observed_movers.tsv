@@ -1,0 +1,45 @@
+# src	pattern (unicode_escape)	moved routes (census_l2.py: subject vs base, run or K)
+bench:255	item(?= done)	default,vm,vmpf,noh,u8
+corpus:tests/assertions/rev_end.rxt	a\\Z(?=\\n)	default,vm,vmpf,noh,u8
+corpus:tests/callouts/shapes.rxt	a(?=b(?C"atend"))	default,vm,noh,u8
+corpus:tests/compound/split.rxt	^x|a$(?=\\n)	parts
+corpus:tests/litscan/handoff.rxt	(?:\\Gab|x)(cat)(?=dog)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/handoff_vm.rxt	b*xx(?=q)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/litrun.rxt	abc(?=def)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/presence_deny.rxt	a{20}(?=bbbbbbbbbbbbbbbbbbbb)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	x(?=[^\\x00-\\xff])y	u8
+corpus:tests/litscan/spanarms.rxt	(?:abc(?=ab)){2}	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	(?<=foo)bar(?=baz)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	[a-z]?[a-z]a(?=bc)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	[0-9]?xyz(?=abc)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	aaaaaaaaaaaaaaaaaaaa(?=bbbbbzbbbbbbbbbbbbbb)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	(?=abc)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	[a-c]?(?=qz)	default,vm,vmpf,noh,u8
+corpus:tests/litscan/spanarms.rxt	item(*pla: done)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?=a)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	(?=abc)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?=abc)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	y(?=abc)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	((?=abc)z)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	(?>(?=abc)z)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?=ab|cd)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	y(?=ab|cd)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?=(a))	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?=a(?!b))	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?*a)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	(?*abc)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?*abc)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	y(?*abc)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	((?*abc)z)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	(?>(?*abc)z)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?*ab|cd)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	y(?*ab|cd)z	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?*(a))	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27/matrix.rxt	z(?*a(?!b))	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27_l1/l1d27_witnesses.rxt	[a-z]{2}(?=wvz)[a-z]{2}	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt	(?<=foo)(?=bar)b	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt	(?=foo)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/d27_l3/l3d27_witnesses.rxt	(?<=ab)(?=ba)b	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/lookahead.rxt	ab(?=c)	default,vm,vmpf,noh,u8
+corpus:tests/lookaround/lookahead.rxt	(?=abc)ab	default,vm,vmpf,noh,u8
+corpus:tests/ucp/ctxnode.rxt	b(?=a)	default,vm,vmpf,noh,u8

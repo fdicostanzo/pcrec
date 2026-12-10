@@ -52,7 +52,7 @@
  * abi ritual fires next, bump this ONE constant; grep for its old value
  * finds both emission sites plus every out-of-tree reader the ritual's own
  * site list already enumerates. */
-#define PCREC_ARTIFACT_ABI 112
+#define PCREC_ARTIFACT_ABI 115
 
 /* Writes the PROVENANCE line: a C comment naming pcrec, the compiler's abi, and the pattern this artifact matches.
  *
@@ -180,6 +180,35 @@ static const char *dfa_match_name(Ctx *cx);
  * what stops a `strcmp(name, "unwrapped")` growing somewhere as a second
  * reading of the same selection. */
 static bool dfa_match_is_unwrapped(Ctx *cx);
+/* Is a `_match` entry (`_match` or `_match_caps`) emitted? With
+ * `dfa_match_form` it decides the `_match` body, and so whether the
+ * anchored machine is walked (`dfa_walks`). */
+static bool dfa_match_entries_emitted(const Ctx *cx)
+{
+    return pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
+           pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS);
+}
+/* The plain (non-compound) `_match` body's form, from the FINISH row's
+ * action: the one spelling the `_match` dispatch and the walked set read. */
+static PcrecFinForm dfa_match_form(Ctx *cx);
+/* [CHECKERS] U2e-2 (r172 IDENTITY-3) WHICH MACHINES THIS ARTIFACT WALKS, one
+ * bit per Job machine role (`dfa_walk_bit`), derived in ONE function and
+ * read by every site that needs the answer: the priming pool (`prime_machine_walked`:
+ * a pooled table needs a reader), the find-all iterator's emission (the retry
+ * walk) and the island's retry pooling (`isl_retry_emitted`). A walk the
+ * set omits is loud (`pcrec_tbl_done` refuses its late pool ask); a walk it
+ * names that is not emitted is loud too (-Wunused-const-variable under the
+ * harness's -Werror). The function answers ONE role per call and evaluates
+ * only that role's predicate: a whole-set evaluation at every priming ask
+ * cost +1.1-1.4% compile instructions on heavy rows (lane u2e2b4's cost
+ * table), the per-role reading costs nothing over the base. */
+enum {
+    DFA_WALK_FWD   = 1u << 0,   /* Job.dfa: the search, or ENG_ATTEMPT's labels */
+    DFA_WALK_REV   = 1u << 1,   /* Job.rdfa: RECOVER's reverse pass */
+    DFA_WALK_ANCH  = 1u << 2,   /* Job.adfa: a path member, or the VERIFY `_match` */
+    DFA_WALK_RETRY = 1u << 3,   /* Job.nedfa: the find-all retry over the notempty machine */
+};
+static bool dfa_walks(Ctx *cx, unsigned bit);
 
 /* [OPT-5 STEP 2] AXIS J's chosen object's name, forward-declared for axis G's
  * reason exactly: the selection lives beside its candidate list far below and
@@ -424,6 +453,7 @@ const char *pcrec_engine_sel_name(Ctx *cx)
     case ESEL_COLLAPSED_PREFILTER:       return "collapsed-prefilter";
     case ESEL_DECLINED_NULLABLE:         return "declined-nullable";
     case ESEL_SIZE_CAP_RETRY:            return "size-cap-retry";
+    case ESEL_DECLINED_LOOK_DFA:         return "declined-lookaround-dfa";
     default:                             return "selected";
     }
 }
@@ -548,17 +578,27 @@ const char *pcrec_vars_arg_text(Ctx *cx)
     return cx->n_var_exps ? ", vars, nvars" : "";
 }
 
+/* [U3 3d-C] A declaration's entry name: the exported one, or (`twin`) the
+ * name the one accessor gives, the static twin's where the rule twins it. */
+static void decl_name(Ctx *cx, StrBuf *sb, PcrecEntry e, bool twin)
+{
+    if (twin) pcrec_entry_call_name(cx, sb, e);
+    else      pcrec_entry_exported_name(cx, sb, e);
+}
+
 /* Writes the `<prefix>_search` entry's declaration.
  *
  * [M4.4] (D44.2, match_api_m4.md §1.0/§11 item 1): RETIRES emit_span_typedef
  * and its `<prefix>_span` out-struct — the search entry's fourth parameter
  * is now `ptrdiff_t (*caps)[2]` directly, already its FINAL shape (no
  * further signature change is owed when RX_NCAPS grows past 1 at [M4.5]). */
-static void emit_search_decl(StrBuf *sb, Ctx *cx, const char *fn)
+static void emit_search_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "int %s(const unsigned char *subject, size_t subject_length, "
+    pcrec_sb_puts(sb, "int ");
+    decl_name(cx, sb, PCREC_ENTRY_SEARCH, twin);
+    pcrec_sb_printf(sb, "(const unsigned char *subject, size_t subject_length, "
                   "size_t search_from, ptrdiff_t (*capture_spans)[2]%s);\n",
-                  fn, pcrec_vars_param_text(cx));
+                  pcrec_vars_param_text(cx));
 }
 
 /* The definition's signature, kept next to the declaration it must match.
@@ -755,7 +795,7 @@ static void emit_utf_check(Ctx *cx, StrBuf *c, const char *indent,
         indent, indent, indent, indent);
     pcrec_sb_cmt_close(c);
     pcrec_sb_printf(c, "%sif (", indent);
-    pcrec_enc_twin_name(c, cx->opt->prefix, "valid_upto");   /* the static twin, [FINDALL-NEXT] */
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_VALID_UPTO);   /* the static twin, [FINDALL-NEXT] */
     pcrec_sb_printf(c, "(%s, %s, %s) != %s) return PCREC_ERR_UTF;\n",
                     subjvar, lenvar, posvar, lenvar);
 }
@@ -1961,7 +2001,7 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
                "   __has_attribute: gcc has this attribute, clang does not. */\n");
     pcrec_sb_cmt_close(c);
     pcrec_sb_puts(c, pcrec_attr_text(PCREC_ATTR_NOCLONE));
-    pcrec_sb_puts(c, pcrec_entry_storage(cx, ent));
+    pcrec_entry_def_storage(cx, c, ent);
     /* [FINDALL-NEXT] `<p>__find`, the search body without its caller-position
      * prologue (findall_iter.md §2.2): its `0` layout is one copy in each of
      * its two callers, except on a body that keeps label addresses in a
@@ -1978,9 +2018,13 @@ static void emit_search_head(Ctx *cx, StrBuf *c, const char *fn,
             cx->job->pl.owned_inline |= PCREC_ENTRY_BIT(ent);
     }
     pcrec_part_head_mark(cx, c, ent);
-    pcrec_sb_printf(c, "int %s(const unsigned char *subject, size_t subject_length, "
+    /* [U3 3d-C] the search entry's name by the one accessor (its twin where
+     * the rule twins it); a body or the hybrid's prefilter as given */
+    pcrec_sb_puts(c, "int ");
+    if (ent == PCREC_ENTRY_SEARCH) pcrec_entry_call_name(cx, c, ent);
+    else                           pcrec_sb_puts(c, fn);
+    pcrec_sb_printf(c, "(const unsigned char *subject, size_t subject_length, "
                  "size_t search_from, ptrdiff_t (*capture_spans)[2]%s)\n{\n",
-                 fn,
                  /* The DFA engine never emits a var-bearing artifact — an
                   * `A_VAR` forces the VM and forces the prefilter off — so
                   * this reads "" today at BOTH of this emitter's customers.
@@ -2031,16 +2075,20 @@ void pcrec_emit_search_head(Ctx *cx, StrBuf *c, const char *fn, PcrecEntry ent)
 
 /* The `<prefix>_match` declaration: the anchored match-here entry, taking a
  * context and answering a matched length. */
-static void emit_match_decl(StrBuf *sb, const char *fn)
+static void emit_match_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s(const rx_ctx *ctx);\n", fn);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH, twin);
+    pcrec_sb_puts(sb, "(const rx_ctx *ctx);\n");
 }
 
 /* The `<prefix>_match_caps` declaration — `_match`'s signature plus the
  * caller's capture array. */
-static void emit_match_caps_decl(StrBuf *sb, const char *fn)
+static void emit_match_caps_decl(StrBuf *sb, Ctx *cx, bool twin)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2]);\n", fn);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_CAPS, twin);
+    pcrec_sb_puts(sb, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2]);\n");
 }
 
 /* Writes the `<prefix>_info` entry's declaration, spelled as `struct rx_info` rather than the bare type name.
@@ -2922,13 +2970,15 @@ static void emit_buffers_surface(StrBuf *sb, const char *upper, const char *pref
  * (emit_search_decl and friends), which they mirror argument for argument
  * plus the descriptor -- spec §10.2's "its un-suffixed sibling in every
  * respect, plus one argument naming where the working storage lives". */
-static void emit_search_in_decl(StrBuf *sb, Ctx *cx, const char *fn,
+static void emit_search_in_decl(StrBuf *sb, Ctx *cx, bool twin,
                                 const char *prefix)
 {
-    pcrec_sb_printf(sb, "int %s_in(const unsigned char *subject, size_t subject_length, "
+    pcrec_sb_puts(sb, "int ");
+    decl_name(cx, sb, PCREC_ENTRY_SEARCH_IN, twin);
+    pcrec_sb_printf(sb, "(const unsigned char *subject, size_t subject_length, "
                   "size_t search_from, ptrdiff_t (*capture_spans)[2]%s, "
                   "const %s_buffers *buffers);\n",
-                  fn, pcrec_vars_param_text(cx), prefix);
+                  pcrec_vars_param_text(cx), prefix);
 }
 
 /* Writes `<prefix>_match_in`'s declaration.
@@ -2937,20 +2987,23 @@ static void emit_search_in_decl(StrBuf *sb, Ctx *cx, const char *fn,
  * the descriptor naming where the working storage lives. Emitted on EVERY
  * artifact (spec §10.4), so a consumer's code does not stop compiling when
  * the same pattern selects the other engine. */
-static void emit_match_in_decl(StrBuf *sb, const char *fn, const char *prefix)
+static void emit_match_in_decl(StrBuf *sb, Ctx *cx, bool twin, const char *prefix)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s_in(const rx_ctx *ctx, const %s_buffers *buffers);\n",
-              fn, prefix);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_IN, twin);
+    pcrec_sb_printf(sb, "(const rx_ctx *ctx, const %s_buffers *buffers);\n", prefix);
 }
 
 /* Writes `<prefix>_match_caps_in`'s declaration.
  *
  * `<prefix>_match_caps_in`'s declaration — `_match_caps` plus that same
  * descriptor, on the same unconditional footing as its two siblings. */
-static void emit_match_caps_in_decl(StrBuf *sb, const char *fn, const char *prefix)
+static void emit_match_caps_in_decl(StrBuf *sb, Ctx *cx, bool twin, const char *prefix)
 {
-    pcrec_sb_printf(sb, "ptrdiff_t %s_in(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2], "
-                  "const %s_buffers *buffers);\n", fn, prefix);
+    pcrec_sb_puts(sb, "ptrdiff_t ");
+    decl_name(cx, sb, PCREC_ENTRY_MATCH_CAPS_IN, twin);
+    pcrec_sb_printf(sb, "(const rx_ctx *ctx, ptrdiff_t (*capture_spans_out)[2], "
+                  "const %s_buffers *buffers);\n", prefix);
 }
 
 /* The inert shape (spec §10.4): four sizing facts at 0, alignment at 1.
@@ -3159,6 +3212,20 @@ static unsigned ng_count_caller_scope(const Ctx *cx)
     for (const NamedGroup *g = cx->named_groups; g; g = g->next)
         if (!g->site_scoped) n++;
     return n;
+}
+
+/* [U3 3d-C] the name `rx_info` stores for iterator entry `e`: an exported
+ * entry's own (§3.8: the record points at the exported entry), a kept one's
+ * by the one accessor, its twin alone where the rule twins it. For text
+ * inside the record's scaffold bracket. */
+static const char *info_entry_ref(Ctx *cx, PcrecEntry e)
+{
+    if (pcrec_entry_linkage(cx, e) == PCREC_LINK_EXPORTED) {
+        StrBuf b = pcrec_sb_scratch(&cx->arena);
+        pcrec_entry_exported_name(cx, &b, e);
+        return b.p;
+    }
+    return pcrec_entry_call_text(cx, e);
 }
 
 /* Emits the shared `extern const rx_info <prefix>_info` definition every
@@ -3549,12 +3616,14 @@ static void emit_info_def(Ctx *cx, StrBuf *c, const char *infoname,
      * request that keeps `next` static still points at it: the record is
      * how a holder of the record reaches it). */
     pcrec_sb_scaffold_open(c);
+    /* [U3 3d-C] an exported one by its exported name (§3.8), a kept one by
+     * the one accessor (the twin alone where the rule twins it) */
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT))
-        pcrec_sb_printf(c, "    .next = %s_next,\n", cx->opt->prefix);
+        pcrec_sb_printf(c, "    .next = %s,\n", info_entry_ref(cx, PCREC_ENTRY_NEXT));
     else
         pcrec_sb_puts(c, "    .next = NULL,\n");
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT_N))
-        pcrec_sb_printf(c, "    .next_n = %s_next_n,\n", cx->opt->prefix);
+        pcrec_sb_printf(c, "    .next_n = %s,\n", info_entry_ref(cx, PCREC_ENTRY_NEXT_N));
     else
         pcrec_sb_puts(c, "    .next_n = NULL,\n");
     pcrec_sb_scaffold_close(c);
@@ -3632,24 +3701,37 @@ static void emit_entry_decls(Ctx *cx, StrBuf *sb, const GenNames *g,
                              bool exported, bool kept)
 {
     const char *p = cx->opt->prefix;
+    /* [U3 3d-C] a kept entry is declared by the one accessor's name (the
+     * twin alone where the rule twins it); an EXPORTED twin's static
+     * declaration rides the static half, inside a scaffold bracket, so every
+     * call the artifact makes ahead of its definition has it (the `.c` only:
+     * the header declares no static). */
 #define ENTRY_DECL(E, CALL)                                                  \
     do {                                                                     \
         PcrecLinkage l_ = pcrec_entry_linkage(cx, (E));                      \
+        bool twin = l_ == PCREC_LINK_STATIC;                                 \
         if (l_ == PCREC_LINK_EXPORTED ? exported                             \
             : l_ == PCREC_LINK_STATIC && kept) {                             \
             if (l_ == PCREC_LINK_STATIC) pcrec_sb_puts(sb, "static ");       \
             CALL;                                                            \
         }                                                                    \
+        if (kept && pcrec_entry_forwarded(cx, (E))) {                        \
+            twin = true;                                                     \
+            pcrec_sb_scaffold_open(sb);                                      \
+            pcrec_sb_puts(sb, "static ");                                    \
+            CALL;                                                            \
+            pcrec_sb_scaffold_close(sb);                                     \
+        }                                                                    \
     } while (0)
-    ENTRY_DECL(PCREC_ENTRY_SEARCH,        emit_search_decl(sb, cx, g->searchfn));
-    ENTRY_DECL(PCREC_ENTRY_MATCH,         emit_match_decl(sb, g->matchfn));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    emit_match_caps_decl(sb, g->matchcapsfn));
-    ENTRY_DECL(PCREC_ENTRY_INFO,          emit_info_decl(sb, g->infoname));
-    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     emit_search_in_decl(sb, cx, g->searchfn, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      emit_match_in_decl(sb, g->matchfn, p));
-    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, emit_match_caps_in_decl(sb, g->matchcapsfn, p));
-    ENTRY_DECL(PCREC_ENTRY_NEXT,          pcrec_emit_next_decl(sb, p, false));
-    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        pcrec_emit_next_decl(sb, p, true));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH,        emit_search_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH,         emit_match_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS,    emit_match_caps_decl(sb, cx, twin));
+    ENTRY_DECL(PCREC_ENTRY_INFO,          (void)twin; emit_info_decl(sb, g->infoname));
+    ENTRY_DECL(PCREC_ENTRY_SEARCH_IN,     emit_search_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_IN,      emit_match_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_MATCH_CAPS_IN, emit_match_caps_in_decl(sb, cx, twin, p));
+    ENTRY_DECL(PCREC_ENTRY_NEXT,          pcrec_emit_next_decl(sb, cx, false, twin));
+    ENTRY_DECL(PCREC_ENTRY_NEXT_N,        pcrec_emit_next_decl(sb, cx, true, twin));
 #undef ENTRY_DECL
 }
 
@@ -4014,9 +4096,8 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st);
  * for its class (axis I, below), named by `pcrec_clskit_test_name` -- one
  * expression, never a second reading of the class. */
 static const char *dfa_scan_body_name(Ctx *cx, const Dfa *d, int st);
-/* Is `e` the region axis's FIRST candidate, i.e. did this state take an
- * edge? Spelled once here rather than compared against `&dfa_edges[0]` at
- * three call sites, two of which are above that array's definition. */
+/* Did this state take an edge: the selected row's `takes` column (defined
+ * below `dfa_edges`; both call sites sit above it). */
 static bool dfa_edge_taken(const DfaEdge *e);
 
 /* ---- [CC-DIFF] STEP 1 (b): THE UNIFORM-TABLE FOLD ------------------------
@@ -4077,23 +4158,151 @@ static int tr_cell(const Dfa *d, const DfaRepr *r, int i, int cl)
     return t < 0 ? r->dead_cell : r->cell_of(t, d);
 }
 
+/* [CHECKERS] U2e-2 R6 THE ACCEPT VALUE KIND (checkers.md (c)), a declared
+ * first-match table (PCREC_FIRST_ROW): what an accept CELL carries on a
+ * machine, by the row whose test the machine meets first. Each row names its
+ * cell rule (state `s`'s view under atom `u` -> the emitted cell), its `accv`
+ * column (the local its FORWARD forms record the cell into, and the local's
+ * initial value; NULL: the row declares none) and `dist` (the cell is 1 +
+ * the distance from the recorded position to the match's end, `adist`):
+ * `dist` is what the forward decode at the end of `emit_scan_loop`, the
+ * reverse MIN record (`acc_record`), `att_record` and the dead-entry fact
+ * read. Rows: `tagged` (D164 B3, endmark.md §R.3: the cell is the
+ * mark-distance SET, decoded `ctz` after the reverse pass; its three `accv`
+ * locals stay hand sites, NOTED), `dist` (a `dist_accepts` machine: the cell
+ * `accept ? 1 + adist : 0`, `accv` `forward_accept_value` = 1, "no
+ * distance", so a record the census missed degrades to the undecoded end)
+ * and `plain` (the accept bit; the fallback). `tagged` and `dist` are
+ * declared non-combined (3.1): `pcrec_build_dfa` refuses a machine meeting
+ * both, once per machine, where both facts are derived. */
+/* [r172 IDENTITY-4] The three ways an accept is RECORDED (`acc_record`,
+ * `acc_record_const`): `if (cell) rec = pos;` (PLAIN), the position with the
+ * cell kept in the form's `accv` local (KEEP), and the reverse MIN rule
+ * (MIN). A row's `rec_of` act picks one per form. */
+typedef enum { ACC_REC_PLAIN, ACC_REC_KEEP, ACC_REC_MIN } AccRec;
+
+typedef struct {
+    const char *name;
+    bool      (*applies)(const Dfa *d);
+    int       (*cell)(const Dfa *d, int s, int u);
+    /* the C element type of the machine's accept tables (scalar and wide,
+     * and the accessors' parameter), derived by the row: a constant where
+     * the row's cells are accept bits, else `pcrec_tbl_type` over the cells */
+    const char *(*cell_type)(const Dfa *d);
+    AccRec    (*rec_of)(const DfaForm *f);   /* how form `f` records */
+    /* the scan loop's local and its decode (`emit_scan_loop`); NULL: none */
+    void      (*scan_open)(StrBuf *c, const DfaForm *f);
+    void      (*scan_close)(StrBuf *c, const DfaForm *f);
+    /* a hand-named `accv` local's declaration before a forward scan and its
+     * decode after the reverse pass (B3's rev-end relocation, `unanch_scan`);
+     * NULL: none */
+    void      (*hand_open)(StrBuf *c, const DfaForm *fwd);
+    void      (*hand_close)(StrBuf *c, const DfaForm *fwd);
+    /* ENG_ATTEMPT: one record of a nonzero `cell` (`att_record`), and the
+     * wide class-indexed read at table offset `base` */
+    void      (*att_record)(StrBuf *c, int cell, const char *ind);
+    void      (*att_wide)(StrBuf *c, const char *p, int base);
+    const char *accv;        /* NULL: no row-declared local */
+    int         accv_init;
+    bool        dist;        /* the cell is 1 + adist (0: no accept): a fact the dead-entry test reads */
+} AccValueKind;
+
+static bool avk_tagged(const Dfa *d) { return d->tagged; }
+static bool avk_dist(const Dfa *d) { return pcrec_dfa_dist_accepts(d); }
+static bool avk_always(const Dfa *d) { (void)d; return true; }
+/* the cell is the view's accept value as interned: the distance set on a
+ * tagged machine, 0/1 on a plain one */
+static int avk_cell_accept(const Dfa *d, int s, int u) { return (int)d->st[s].up[u].accept; }
+/* the cell is 1 + the view's accept distance, 0 where it does not accept
+ * (PR-4's accessors, never a raw `adist` read) */
+static int avk_cell_dist(const Dfa *d, int s, int u)
+{
+    return pcrec_dfa_view_accept(d, s, u) ? 1 + pcrec_dfa_view_adist(d, s, u) : 0;
+}
+
+/* The acts (defined beside the record sites they spell, below). */
+static const char *avk_type_bits(const Dfa *d);
+static const char *avk_type_cells(const Dfa *d);
+static AccRec avk_rec_kept(const DfaForm *f);
+static AccRec avk_rec_dist(const DfaForm *f);
+static void avk_scan_open_dist(StrBuf *c, const DfaForm *f);
+static void avk_scan_close_dist(StrBuf *c, const DfaForm *f);
+static void avk_hand_open_tagged(StrBuf *c, const DfaForm *fwd);
+static void avk_hand_close_tagged(StrBuf *c, const DfaForm *fwd);
+static void avk_att_record_at(StrBuf *c, int cell, const char *ind);
+static void avk_att_record_dist(StrBuf *c, int cell, const char *ind);
+static void avk_att_wide_bit(StrBuf *c, const char *p, int base);
+static void avk_att_wide_dist(StrBuf *c, const char *p, int base);
+
+static const AccValueKind acc_value_kinds[] = {
+    { "tagged", avk_tagged, avk_cell_accept, avk_type_cells, avk_rec_kept,
+      NULL, NULL, avk_hand_open_tagged, avk_hand_close_tagged,
+      avk_att_record_at, avk_att_wide_bit, NULL, 0, false },
+    { "dist",   avk_dist,   avk_cell_dist,   avk_type_cells, avk_rec_dist,
+      avk_scan_open_dist, avk_scan_close_dist, NULL, NULL,
+      avk_att_record_dist, avk_att_wide_dist, "forward_accept_value", 1, true },
+    { "plain",  avk_always, avk_cell_accept, avk_type_bits,  avk_rec_kept,
+      NULL, NULL, NULL, NULL,
+      avk_att_record_at, avk_att_wide_bit, NULL, 0, false },
+};
+
+/* The row `d`'s accept cells follow. */
+static const AccValueKind *acc_kind_of(const Dfa *d)
+{
+    return PCREC_FIRST_ROW(acc_value_kinds, r, r->applies(d));
+}
+
 /* One cell of the SCALAR accept table: state `i`'s accept VALUE in the plain
- * class context, 0/1 on every untagged machine and the distance set on a
- * tagged one (D164 B3, endmark.md §R.3: the set rides the existing u8 table).
- * One of the three cell derivations the uniform fold and the table emitter
- * share, so that neither reads `d->st[]` a second way. */
+ * class context, by the machine's value kind (`acc_value_kinds[]`). One of
+ * the three cell derivations the uniform fold and the table emitter share, so
+ * that neither reads `d->st[]` a second way. */
 static int acc_cell(const Dfa *d, int i)
 {
-    return d->st[i].up[UPC_PLAIN].accept;
+    return acc_kind_of(d)->cell(d, i, UPC_PLAIN);
 }
 
 
-/* One cell of the WIDE, class-indexed accept table: does state `i` accept
- * when the next byte falls in class `cl`? The class goes through
- * `upc_of_class`, the class's context atom. */
+/* One cell of the WIDE, class-indexed accept table: state `i`'s accept value
+ * when the next byte falls in class `cl` (by the value kind's rule). The
+ * class goes through `upc_of_class`, the class's context atom. */
 static int accw_cell(const Dfa *d, int i, int cl)
 {
-    return d->st[i].up[upc_of_class(d, cl)].accept;
+    return acc_kind_of(d)->cell(d, i, upc_of_class(d, cl));
+}
+
+/* The C element type of machine `d`'s accept tables (scalar and wide alike,
+ * and the accessors' parameter): `pcrec_tbl_type` over every cell, the
+ * per-state table rule for a DISTANCE-valued table (checkers.md "The
+ * per-state table rule"): `unsigned char` on every machine whose cells are
+ * accept bits or B3's sets, wider only where a `dist` cell exceeds 255. */
+static const char *acc_cell_type(const Dfa *d)
+{
+    return acc_kind_of(d)->cell_type(d);
+}
+
+/* `plain`'s element type: its cells are accept BITS, so the type is a
+ * constant (what `pcrec_tbl_type` answers over 0/1), with no walk. */
+static const char *avk_type_bits(const Dfa *d)
+{
+    (void)d;
+    return "unsigned char";
+}
+
+/* The element type by `pcrec_tbl_type` over every cell of the machine's
+ * accept tables, scalar and class-indexed (B3's sets, `dist`'s distances). */
+static const char *avk_type_cells(const Dfa *d)
+{
+    const AccValueKind *avk = acc_kind_of(d);   /* a constant of the machine: asked once, not per cell */
+    int span[2] = { 0, 0 };
+    for (int i = 0; i < d->n; i++) {
+        int v = avk->cell(d, i, UPC_PLAIN);
+        if (v > span[1]) span[1] = v;
+        for (int cl = 0; cl < d->ncls; cl++) {
+            v = avk->cell(d, i, upc_of_class(d, cl));
+            if (v > span[1]) span[1] = v;
+        }
+    }
+    return pcrec_tbl_type(span, 2);
 }
 
 /* "Every cell of this table is `value`", or `folded == false`. A table with a
@@ -4136,6 +4345,7 @@ static DfaFold fold_acc(const Dfa *d)
     f.folded = true; f.value = v;
     return f;
 }
+
 
 /* The machine's transition table as `static const <cell type> <p>_<tag>[]`,
  * row-major over states then classes, sixteen cells to the line. Every cell
@@ -4282,7 +4492,8 @@ static void emit_end_table(StrBuf *c, const char *p, const char *tag,
  * word character nor a newline). Every state of a machine with no class axis
  * carries that same bit in all three views, so this is also the pre-wave
  * table, byte for byte. */
-/* Emits one direction's accept table.
+/* Emits one per-state table (the accept table was the first; the twin and
+ * edge tables ride the same loop). The accept table's own rules:
  *
  * [OPT-3] Under the pre-multiplied form this table is INDEXED BY THE
  * PRE-MULTIPLIED VALUE, so that nothing on the loop's carried chain has to
@@ -4297,22 +4508,6 @@ static void emit_end_table(StrBuf *c, const char *p, const char *tag,
  * §5: 8.095 vs 7.751 cycles/byte — unpacking puts an `and` back on the chain).
  * The probe stays a separate table read, off the chain, where the core absorbs
  * it: §5 measured the whole accept bookkeeping at 0.05 cycles/byte. */
-static void emit_acc_table(StrBuf *c, const char *p, const char *tag,
-                           const Dfa *d, const DfaRepr *r)
-{
-    int rep_n = r->acc_wide ? d->ncls : 1;
-    pcrec_sb_printf(c, "    static const unsigned char %s_%s[%d] = {", p, tag,
-              d->n * rep_n);
-    int k = 0;
-    for (int i = 0; i < d->n; i++) {
-        int bit = acc_cell(d, i);
-        for (int rr = 0; rr < rep_n; rr++, k++) {
-            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
-            pcrec_sb_printf(c, " %d,", bit);
-        }
-    }
-    pcrec_sb_puts(c, "\n    };\n");
-}
 
 /* Does this state's accept bit depend on the next byte?
  *
@@ -4322,11 +4517,7 @@ static void emit_acc_table(StrBuf *c, const char *p, const char *tag,
  * class must decline the skip just as a varying bit does. */
 static bool state_acc_varies(const Dfa *d, const DState *st)
 {
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++) {
-        if (st->up[u].accept != st->up[UPC_PLAIN].accept)
-            return true;
-    }
-    return false;
+    return !pcrec_dstate_accept_uniform(d, st);   /* [CHECKERS] U2e ACCEPT-UNIFORM */
 }
 
 /* Does this state accept at a position whose next byte is in ANY class? The
@@ -4339,58 +4530,16 @@ static bool state_acc_any(const Dfa *d, const DState *st)
     return false;
 }
 
-/* Does mechanism 4's runtime start dispatch change any answer? With every
- * interior start state interned to the same state the seed table would be a
- * constant column, so the pre-wave compile-time constant start is emitted
- * instead — which is what keeps every existing artifact's first lines
- * unmoved. */
-static bool dfa_needs_seed(const Dfa *d)
-{
-    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
-        if (d->s1u[u] != d->s1u[UPC_PLAIN]) return true;
-    return false;
-}
-
-/* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
- *
- * [M6.2 wave D] Does this machine distinguish "the attempt begins AT
- * `startpos`" from "it begins after it" (assertions_design.md §4.2)? False
- * for every machine with no N_GSTART by construction — `pcrec_build_dfa`
- * assigns `s1g[u] = s1u[u]` there without closing anything — so a `\G`-free
- * artifact keeps its two-way start dispatch and its `start_max` string
- * character for character. This is the ONE predicate the emitter's `\G` code
- * is gated on; there is no `has_gstart` flag on the Dfa for a second site to
- * disagree with. */
-static bool dfa_needs_gseed(const Dfa *d)
-{
-    for (int u = 0; u < d->natoms; u++)
-        if (d->s1g[u] != d->s1u[u]) return true;
-    return false;
-}
-
-/* Does this machine's start depend on the left context at all: mechanism 4's
- * seeding, or a boundary start `s0` that is not the interior one (a `^` or
- * `\A` at the start, which the seeded form honours by starting in `s0` at
- * `search_from == 0` alone)? The search routes' machines never have the
- * second (ENG_UNANCH implies no start-of-subject node,
- * `start_pinned_assert_routing`); the find-all iterator's retry machine, run
- * at any position, does. The one derivation the seed form and the seed
- * table's dead-cell readers share. */
-static bool dfa_start_from_context(const Dfa *d)
-{
-    return dfa_needs_seed(d) || d->s0 != d->s1u[UPC_PLAIN];
-}
-
 /* Does this machine's emitted seed table hold a dead cell? The loop mirrors
  * `emit_seed_table`'s own, so the two cannot disagree about which cells are
  * emitted; a machine with no seed table has none. Read by `dfa_premul`'s seed
  * precondition and by `dfa_entry_can_be_dead` — one fact, both readers. */
 static bool dfa_seed_has_dead(const Dfa *d)
 {
-    if (!dfa_start_from_context(d)) return false;
+    if (!pcrec_dfa_start_from_context(d)) return false;
     for (int cl = 0; cl < d->ncls; cl++)
         if (d->s1u[upc_of_class(d, cl)] < 0) return true;
-    return false;
+    return pcrec_dfa_seedcol_has_dead(d);   /* [CHECKERS] U2e every column row */
 }
 
 /* Can the scan's initializer write the dead state? True when the
@@ -4402,6 +4551,61 @@ static bool dfa_seed_has_dead(const Dfa *d)
 static bool dfa_entry_can_be_dead(const Dfa *d)
 {
     return d->s0 < 0 || dfa_seed_has_dead(d);
+}
+
+/* Can a walk SEEDED AT AN ACCEPT OF `fd` be entered dead on `rd`? RECOVER's
+ * reverse walk starts at the forward scan's last accept `e` (K176): the seed
+ * is `rd`'s cell at the class of `s[e]`, or its `s0` where `e == n`, on any
+ * row of a primed column (the priming walk's row is not known here, so every
+ * row is asked). So a dead cell is an ENTRY only where a forward accept can
+ * put the walk on it: `s0` where some state of `fd` accepts with no byte to
+ * its right (`acc_cell`, the probe `accepts` reads at `n`; the END and EOL
+ * views are states of their own, so the loop over states covers them), a
+ * byte column where some state accepts in that byte's class view
+ * (`accw_cell`, the probe `accepts_class` reads). Both are the cell
+ * derivations the accept tables are emitted from, so every site that records
+ * an accept records one of these. Never narrower than the truth: every state
+ * is asked, reachable or not. An island machine (a character's atom decides
+ * past 0x80) is asked `dfa_entry_can_be_dead`, the machine-only answer.
+ * [CHECKERS] U2e-2 (c): on a `dist` machine the seed is the DECODED end, `e`
+ * minus the accept's distance, so a cell above 1 can put the walk on any
+ * byte (`moved`: every reverse class is asked) and only a cell of 1 is an
+ * accept AT `e` (`end`, the `e == n` arm). Since the decode the seed is a
+ * proved match end and the dead entry is unreachable (K176's (c) paragraph):
+ * the `e == n` and constant-seed clauses have no witness and stay as the
+ * never-narrower bound. */
+static bool dfa_seeded_entry_can_be_dead(Ctx *cx, const Dfa *fd, const Dfa *rd)
+{
+    if (fd->island || rd->island) return dfa_entry_can_be_dead(rd);
+    /* the forward classes an accept can see to its right: states x classes,
+     * then the bytes of each, as `rd`'s classes (the seed reads `s[e]`) */
+    bool end = false, any = false, moved = false;
+    bool fcl[256] = { false }, rcl[256] = { false };
+    const bool dist = acc_kind_of(fd)->dist;
+    for (int i = 0; i < fd->n; i++) {
+        /* [CHECKERS] U2e-2 (c) a `dist` cell above 1 is decoded: the seed
+         * sits `adist` bytes left of the accepting position, on a byte no
+         * view of the accept read, so every reverse class is reachable */
+        if (dist && acc_cell(fd, i) > 1) moved = true;
+        else if (acc_cell(fd, i)) end = true;
+        for (int cl = 0; cl < fd->ncls; cl++) {
+            if (dist && accw_cell(fd, i, cl) > 1) moved = true;
+            else if (!fcl[cl] && accw_cell(fd, i, cl)) fcl[cl] = any = true;
+        }
+    }
+    for (int b = 0; b < 256; b++)
+        if (moved || fcl[fd->clsmap[b]]) rcl[rd->clsmap[b]] = any = true;
+    if (end && rd->s0 < 0) return true;
+    /* the `constant` seed: every entry is `s0` */
+    if (!pcrec_dfa_start_from_context(rd)) return rd->s0 < 0 && any;
+    const int rows = pcrec_dfa_seed_rows(rd);
+    for (int cl = 0; cl < rd->ncls; cl++) {
+        if (!rcl[cl]) continue;
+        for (int row = 0; row < rows; row++)
+            if (pcrec_dfa_seed_of(cx, rd, row, upc_of_class(rd, cl)) < 0)
+                return true;
+    }
+    return false;
 }
 
 /* Does THIS machine's table take the pre-multiplied form?
@@ -4442,13 +4646,15 @@ static bool dfa_premul(Ctx *cx, const Dfa *d)
 }
 
 
-/* Are ALL of a family's interior start states dead? `s1u` answers "can an
- * attempt at `start > startpos` match at all"; `s1g` answers it for
- * `start == startpos`. §4.1's three-valued `start_max` is exactly the two
- * answers read together. */
-static bool dfa_interior_dead(const Dfa *d, const int *fam)
+/* Are ALL of the `\G` family's start states dead? `pcrec_dfa_interior_dead`
+ * (src/ir/dfa.c, every start-index column row) answers "can an attempt at
+ * `start > startpos` match at all"; this answers it for `start ==
+ * startpos`. §4.1's three-valued `start_max` is exactly the two answers
+ * read together. The `\G` family has no column (a `\G` host with a
+ * consumed checker is not driven, checkers.md §3.6). */
+static bool dfa_gstart_dead(const Dfa *d)
 {
-    for (int u = 0; u < d->natoms; u++) if (fam[u] >= 0) return false;
+    for (int u = 0; u < d->natoms; u++) if (d->s1g[u] >= 0) return false;
     return true;
 }
 
@@ -4475,7 +4681,7 @@ static bool dfa_has_clsacc(const Dfa *d)
 static void emit_acc_cls_table(StrBuf *c, const char *p, const char *tag,
                                const Dfa *d)
 {
-    pcrec_sb_printf(c, "    static const unsigned char %s_%s[%d] = {", p, tag,
+    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", acc_cell_type(d), p, tag,
               d->n * d->ncls);
     int k = 0;
     for (int i = 0; i < d->n; i++) {
@@ -4501,30 +4707,6 @@ static int upc_of_newline(const Dfa *d)
         if (cls_has(pcrec_cls_newline, (unsigned)b))
             return upc_of_class(d, d->clsmap[b]);
     return UPC_PLAIN;
-}
-
-/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
- * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
- * and the alphabet refinement already guarantees the word set is a union of
- * them. It is read ONCE PER SEARCH, off the hot loop entirely.
- *
- * `s1u[]` are the interior start states, one per class-axis context of the
- * context byte; `s0` covers "no context byte exists", which every caller
- * handles with its own branch because the condition differs per machine
- * (`startpos == 0` forward, `end == n` reverse). */
-static void emit_seed_table(StrBuf *c, const char *p, const char *tag,
-                            const Dfa *d, const int *fam, const DfaRepr *r)
-{
-    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, p, tag, d->ncls);
-    for (int cl = 0; cl < d->ncls; cl++) {
-        if (cl % 16 == 0) pcrec_sb_puts(c, "\n       ");
-        int v = fam[upc_of_class(d, cl)];
-        /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
-         * under that form; the branch is not a fallback, it is the assertion
-         * written where a reader of the emitted table will look for it. */
-        pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
-    }
-    pcrec_sb_puts(c, "\n    };\n");
 }
 
 /* ---- [D63] the CANDIDATE-START derivation: one site, two callers ---------
@@ -4725,6 +4907,11 @@ typedef struct {
                           * accept was not the one evaluated -> every skip is
                           * bounded at n-1 and the prefilter loses its early-out */
     bool empty;          /* nothing can match: the whole body is one `return 0` */
+    bool formw;          /* D164 B3 FORM W (endmark.md §R.4.6): a one-walk
+                          * reverse form whose seed states are compile-time
+                          * constants, so AXIS D's `seeded` declines and its
+                          * `constant` is the selected form (r147
+                          * CAND-NAMED-WALKER) */
     DfaPfKind kind;      /* the prefilter the forward scan carries */
     CandSet   cand;      /* D63's candidate set; meaningful when kind != NONE */
     /* [OPT-K] THE K-SET WALK (the `kset_walk` fact) the window statement
@@ -4839,10 +5026,16 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
      * no failing direction is exactly what this file's own neighbouring
      * comment warns about. */
     bool start_acc = state_acc_any(fd, &fd->st[fs]);
-    bool fseed = dfa_needs_seed(fd);
+    /* [CHECKERS] U2e a PRIMED machine starts in a start-index column cell
+     * (checkers.md §3.10): seeded for this proof, every row asked */
+    const int rows = pcrec_dfa_seed_rows(fd);   /* r164 R-6: one spelling */
+    bool fseed = pcrec_dfa_interior_seeded(fd);
     if (fseed) {
-        for (int u = 0; u < fd->natoms; u++)
-            start_acc = start_acc || state_acc_any(fd, &fd->st[fd->s1u[u]]);
+        for (int row = 0; row < rows; row++)
+            for (int u = 0; u < fd->natoms; u++) {
+                int su = pcrec_dfa_seed_of(cx, fd, row, u);
+                start_acc = start_acc || (su >= 0 && state_acc_any(fd, &fd->st[su]));
+            }
     }
     /* [D63] THE SHARED DERIVATION, this engine's caller. */
     cand_from_escapes(&o->cand, fd, fs);
@@ -4917,7 +5110,7 @@ static void unanch_start(Ctx *cx, UnanchStart *o)
  * emits a search body that is one `return 0` — no table, no loop, no skip —
  * and BOTH emitters below take that exit: `emit_unanchored` on
  * `unanch_start`'s `empty` (its two causes are that function's), `emit_attempt`
- * on `pcrec_dfa_accepts_nowhere` (no state accepts; no live start state at all is
+ * on `pcrec_dfa_accepts_nowhere` (no run-reachable view accepts, K178; no live start state at all is
  * its vacuous case). Corpus witnesses exist for both (`\B\b` unanchored;
  * `^\B\b` under ENG_ATTEMPT; [PFFIX] `ab\Gcd` the hybrid's prefilter).
  *
@@ -4961,6 +5154,8 @@ static bool locate_empty_applies(const CandSel *s)
  * VM's verify-at, LR-S3: that cell is not in its take). */
 static bool locate_rev_end_applies(const CandSel *s)
 {
+    /* [CHECKERS] U2e-2 R7 the decline (no RESOLVE phase, a one-byte seed on
+     * a primed `rdfa`) is the row's `.decline` column, asked before this */
     return pcrec_fact_end_pin(s->cx) != PCREC_EPIN_NONE;               /* R1 */
 }
 
@@ -5039,6 +5234,37 @@ static int dfa_member_machines(Ctx *cx, const Dfa *out[4])
     if (m & CAND_MA) out[n++] = &cx->job->adfa;
     if (m & CAND_ML) out[n++] = &cx->job->lmdfa;
     return n;
+}
+
+/* The walked-set bit of Job machine `d`'s role (0: a machine with no walk
+ * role in the set: the landmark, the `x*` set, the checkers). */
+static unsigned dfa_walk_bit(const Job *job, const Dfa *d)
+{
+    return d == &job->dfa   ? DFA_WALK_FWD
+         : d == &job->rdfa  ? DFA_WALK_REV
+         : d == &job->adfa  ? DFA_WALK_ANCH
+         : d == &job->nedfa ? DFA_WALK_RETRY : 0u;
+}
+
+/* Is role `bit` in the artifact's walked set (declared at the top, with its
+ * readers)? The path's members for the forward, reverse and anchored
+ * machines, the `_match` VERIFY body for the anchored, the iterator's retry
+ * need for the notempty machine. */
+static bool dfa_walks(Ctx *cx, unsigned bit)
+{
+    switch (bit) {
+    case DFA_WALK_FWD:  return (cand_path_members(cx) & (CAND_MF | CAND_MATT)) != 0;
+    case DFA_WALK_REV:  return (cand_path_members(cx) & CAND_MR) != 0;
+    case DFA_WALK_ANCH:
+        return (cand_path_members(cx) & CAND_MA) != 0 ||
+               (dfa_match_entries_emitted(cx) && dfa_match_form(cx) == PCREC_FIN_VERIFY);
+    case DFA_WALK_RETRY:
+        return pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
+               (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+    }
+    pcrec_ctx_fail(cx, 0, "internal error: dfa_walks asked a role outside the "
+                   "walked set (src/gen/emit_dfa.c)");
+    return false;
 }
 
 static const char *dfa_table_name(Ctx *cx)
@@ -5825,8 +6051,18 @@ typedef struct CandList {
  * `PcrecReseedRow`), and the inline decisions' as rows read by their readers:
  * WINDOW's (`u.window`), WIDTH's (`u.width`) and BOUND's (`u.bound`, the
  * `start_max`/`attempt_max` texts). */
+/* [CHECKERS] U2e-2 R7 (checkers.md R7, r164 R-6, r168 B3): a row's DECLINE
+ * column: the machine-fact decline site whose hazard rules the row out, and
+ * the ROLE naming the machine it is asked of, each site's machine exactly as
+ * its predicate read it before: `sel` the selection's own `s->d`, `job-dfa`
+ * `&job->dfa`, `job-rdfa` `&job->rdfa`. `CDR_NONE` (0, every row without a
+ * `.decline`): no decline. `cand_select` asks it ONCE, before the predicate. */
+typedef enum { CDR_NONE = 0, CDR_SEL, CDR_JOB_DFA, CDR_JOB_RDFA } CandDeclineRole;
+typedef struct { PcrecDeclineSite site; CandDeclineRole role; } CandDecline;
+
 struct CandRow {
     DfaCand        c;          /* identity, deny bits, predicate */
+    CandDecline    decline;    /* U2e-2 R7: the machine-fact decline (above) */
     CandSlot       slot;       /* the question this row answers */
     unsigned       routes;     /* CAND_ON(route) mask, written on every row */
     const char    *tok;        /* today's spelling (trace, stamp, old table) */
@@ -5882,7 +6118,9 @@ typedef struct DfaView {
  * guard, and where the range check goes relative to it. */
 typedef struct DfaSeed {
     DfaCand c;
-    bool    table;                              /* the <M>_seed_state table */
+    /* the machine's start table (`<M>_seed_state`, or a primed machine's
+     * `<M>_primed_seed_state`); NULL where the start is a constant */
+    void  (*emit_table)(StrBuf *c, const DfaForm *f);
     void  (*emit_init)(StrBuf *c, const DfaForm *f);
 } DfaSeed;
 
@@ -5934,10 +6172,14 @@ struct DfaDir {
      * be the one to say so — its first statement is the accept probe, which
      * reads `is_accepting[state]` before any dead test. So the entry answers
      * it, once per call and off the loop, wherever `dfa_entry_can_be_dead`
-     * says the initializer can write the dead state at all. NULL where the
-     * caller has already established a live entry: the REVERSE walk begins
-     * at an end the forward pass accepted, and that acceptance read the same
-     * right-hand context the reverse seed reads. */
+     * says the initializer can write the dead state at all. NULL on the two
+     * BACKWARD directions (reverse, landmark): what a dead start means there
+     * is each CALLER's no-start exit (RECOVER's `return 0`, rev-end's
+     * `break`/`continue`, the landmark walk's next hit), so the caller names
+     * it on the form or through `emit_reverse_block`'s `dead_skip`, and
+     * `emit_scan_loop` refuses a form that can be entered dead with none
+     * (K176: "a live entry because the forward pass accepted" was false
+     * under a lookahead, whose forward accept is not yet its own). */
     const char *dead_entry;
     /* "a context byte exists" and that byte — or NULL for both where the
      * context byte is the one BEFORE the walk's start, `subject[from - 1]`
@@ -5946,7 +6188,10 @@ struct DfaDir {
      * before THAT, the one writer of the state at entry). */
     const char *seed_cond;
     const char *seed_byte;
-    const char *at_bound;     /* "there is no byte left to consume" */
+    /* "there is no byte left to consume": a TEMPLATE over the `bound`
+     * column below (U2e-2 R9); a form reads `DfaForm.at_bound`, formatted
+     * once by `dfa_form_derive` */
+    const char *at_bound;
     const char *peek;         /* the byte to consume, WITHOUT consuming it */
     const char *consume;      /* the byte to consume, consuming it */
     const char *advance;      /* the statement that consumes it */
@@ -5964,8 +6209,19 @@ struct DfaDir {
      * error. There is no `emit_scan` method beside them — unlike `emit_skip`,
      * the three directions' scan loops differ in nothing else, so the
      * emitter is written once and called from all three. */
-    const char *scan_more;
+    const char *scan_more;    /* a TEMPLATE over `bound`, as `at_bound` */
     const char *scan_back;
+    /* [CHECKERS] U2e-2 R9 (checkers.md (b), r167 D7) THE BOUND COLUMN: the
+     * expression the walk may not pass (forward `subject_length`, the reverse
+     * floor `search_from`), the ONE value `at_bound`/`scan_more` are
+     * formatted over. The reverse RESOLVE floor (`reverse_floor` on a
+     * `reverse && resolves` form) is (b)'s pick in `dfa_form_derive`, not a
+     * sixth direction. */
+    const char *bound;
+    /* [CHECKERS] U2e-2 (a) the position a REVERSE walk's priming window
+     * starts at (its end `e`, the byte `seed_byte` reads); NULL on a forward
+     * direction, whose window ends at the form's `from` */
+    const char *prime_at;
 };
 
 /* [MEMFN] R17-a THE DEFINED FIND (setfind.md §11.1): a set FIND defined at
@@ -5994,6 +6250,17 @@ struct DfaForm {
     const Dfa     *d;
     const char    *p;              /* the artifact prefix */
     const DfaDir  *dir;
+    /* [CHECKERS] U2e-2 R9 the direction's two bound strings, formatted ONCE
+     * over its `bound` column (`dfa_form_derive`); every reader reads these,
+     * never the direction's templates */
+    const char    *at_bound, *scan_more;
+    /* [CHECKERS] U2e-2 (b) RESOLVE: the walk's lower bound as an emitted
+     * expression (`bound`: the direction's `bound` column, or on a reverse
+     * RESOLVE form the moving floor variable `<m>_floor`, `search_from`
+     * until the phase switch and 0 after it), and whether the form is one
+     * (`resolves`: the twin table, the switch and (d)'s EDGE table) */
+    const char    *bound;
+    bool           resolves;
     const DfaRepr *repr;
     const CandRow *pf;
     const DfaView *view;
@@ -6030,6 +6297,16 @@ struct DfaForm {
      * it calls the SAME `fold_tr`/`fold_acc` on the same `(d, repr)` at the
      * stamp path, exactly as `dfa_table_name` re-asks `dfa_repr_of` there. */
     DfaFold        tr_fold, acc_fold;
+    /* [CHECKERS] U2e-2 r174 STRUCTURE-2: on a `resolves` form, every EDGE
+     * cell equals the scalar accept cell of its state (`fold_edge`), so the
+     * edge table is not emitted and the floor-0 arm records nothing beyond
+     * the probe's own record. Derived with the two folds above. */
+    bool           edge_is_acc;
+    /* [CHECKERS] U2e-2 r175 ANSWERS-2: on a `resolves` form, the views a
+     * reverse run reads (`pcrec_dfa_edge_views`, `dist_accepts`' own
+     * population), one byte per state; NULL elsewhere. The edge guard, the
+     * edge fold and the edge table's cells all read it. Arena. */
+    const uint8_t *edge_read;
     CandSet        cand;
     /* [OPT-LITSCAN] S1 the candidate test axis B's `<p>_ofsskip` row emits,
      * derived once from `pf` (`ofs_test_of`); all zero when the row emits no
@@ -6058,6 +6335,12 @@ struct DfaForm {
      * by `dfa_form_derive` from the direction, never left to a zero. */
     const char    *lbl;
     const char    *dead;
+    /* K176 THE MACHINE WHOSE ACCEPT PLACES THIS WALK'S SEED, where the caller
+     * knows it (RECOVER: the forward machine; `emit_reverse_block`'s
+     * `seeder`): the dead-entry test is then asked of the cells that machine's
+     * accepts can reach (`dfa_seeded_entry_can_be_dead`). NULL (from
+     * `dfa_form_derive`) on every other walk, which asks the machine alone. */
+    const Dfa     *seeder;
     /* [START-LANDING] the NEXT block RECORDS its landing (`pf_close`): the
      * forward search machine whose RECOVER row is `landing`. False from
      * `dfa_form_derive`; `emit_unanchored`, which holds the RECOVER row,
@@ -6276,11 +6559,11 @@ static void token_accepts(StrBuf *c, const DfaForm *f, const char *cls_index)
             p, m, p, m, f->acc_fold.value);
     }
     else
-        pcrec_sb_printf(c, "static inline int %s_%s_accepts(const unsigned char *accepting, %s_%s_state s)\n"
-                     "{ return accepting[s]; }\n", p, m, p, m);
+        pcrec_sb_printf(c, "static inline int %s_%s_accepts(const %s *accepting, %s_%s_state s)\n"
+                     "{ return accepting[s]; }\n", p, m, acc_cell_type(f->d), p, m);
     if (!f->acc->wide_table) return;
-    pcrec_sb_printf(c, "static inline int %s_%s_accepts_class(const unsigned char *accepting, %s_%s_state s, unsigned cl)\n"
-                 "{ return %s; }\n", p, m, p, m, cls_index);
+    pcrec_sb_printf(c, "static inline int %s_%s_accepts_class(const %s *accepting, %s_%s_state s, unsigned cl)\n"
+                 "{ return %s; }\n", p, m, acc_cell_type(f->d), p, m, cls_index);
 }
 
 /* Emits the PRE-MULTIPLIED machine's layer-2 accessor block — the `_state`
@@ -6563,8 +6846,11 @@ static const DfaView dfa_views[] = {
 /* ---- AXIS D: the start seed --------------------------------------------- */
 
 /* AXIS D's first candidate: does this machine need mechanism 4's start
- * seeding — a start state chosen from the CONTEXT BYTE rather than fixed? */
-static bool seed_applies(const CandSel *s) { return dfa_start_from_context(s->d); }
+ * seeding — a start state chosen from the CONTEXT BYTE rather than fixed?
+ * Never on a FORM W reverse form, whose seeds are compile-time constants
+ * (`UnanchStart.formw`). */
+static bool seed_applies(const CandSel *s)
+{ const UnanchStart *u = s->us; return !u->formw && pcrec_dfa_start_from_context(s->d); }
 
 /* The start state's cell, the dead cell when `s0` is dead. [UCP] U2: a
  * REVERSE machine's `s0` ("no character to the right") is dead for a pattern
@@ -6575,6 +6861,23 @@ static bool seed_applies(const CandSel *s) { return dfa_start_from_context(s->d)
 static int dfa_s0_cell(const DfaForm *f)
 {
     return f->d->s0 < 0 ? f->repr->dead_cell : f->repr->cell_of(f->d->s0, f->d);
+}
+
+/* The scan's state local, initialised from the start table `table` at the
+ * context byte's class (`row` a row offset into a primed column, "" for the
+ * one-row seed table), or to `s0`'s cell where no context byte exists. The
+ * one spelling of the seeded initializer, for the `seeded` and `primed` rows. */
+static void seed_init_line(StrBuf *c, const DfaForm *f, const char *table,
+                           const char *row)
+{
+    pcrec_sb_printf(c, "%s%s_%s_state %s = %s ? %s[%s%s_%s_byte_class[%s]]"
+                 " : %d;\n",
+              f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
+              f->dir->seed_cond ? f->dir->seed_cond : f->from,
+              table, row, f->p, f->dir->c.name,
+              f->dir->seed_byte ? f->dir->seed_byte
+                                : dfa_fragf(f->cx, "subject[%s - 1]", f->from),
+              dfa_s0_cell(f));
 }
 
 /* AXIS D, `seeded`: declares the scan's state local INITIALISED FROM THE
@@ -6610,14 +6913,7 @@ static void seed_emit_seeded(StrBuf *c, const DfaForm *f)
      * first, `startpos <= n`, and `startpos > 0` then implies `n > 0`, hence
      * `s != NULL` under match_api.md §3.1's legal empty subject. */
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
-    pcrec_sb_printf(c, "%s%s_%s_state %s = %s ? %s_%s_seed_state[%s_%s_byte_class[%s]]"
-                 " : %d;\n",
-              f->dir->ind, f->p, f->dir->c.name, f->dir->statev,
-              f->dir->seed_cond ? f->dir->seed_cond : f->from,
-              f->p, f->dir->c.name, f->p, f->dir->c.name,
-              f->dir->seed_byte ? f->dir->seed_byte
-                                : dfa_fragf(f->cx, "subject[%s - 1]", f->from),
-              dfa_s0_cell(f));
+    seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_seed_state", f->p, f->dir->c.name), "");
 }
 
 /* AXIS D, `constant`: one start state, so the local is initialised to it and
@@ -6630,9 +6926,269 @@ static void seed_emit_constant(StrBuf *c, const DfaForm *f)
     if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
 }
 
+/* MECHANISM 4's seed table (§3.8.2): byte class of the context byte -> start
+ * state. `ncls` entries, not 256 — the seed only has to distinguish classes,
+ * and the alphabet refinement already guarantees the word set is a union of
+ * them. It is read ONCE PER SEARCH, off the hot loop entirely.
+ *
+ * `s1u[]` are the interior start states, one per class-axis context of the
+ * context byte; `s0` covers "no context byte exists", which every caller
+ * handles with its own branch because the condition differs per machine
+ * (`startpos == 0` forward, `end == n` reverse).
+ *
+ * ONE printer for AXIS D's two tables (r171 STRUCTURE-1): `rows` rows of
+ * `ncls` cells read through the start-index column's accessor
+ * (`pcrec_dfa_seed_of`), row r and class cl at `r * ncls + cl`. `seeded` is
+ * the one-row case (row 0 IS `s1u[]`), `primed` the `nprime`-row one. */
+static void emit_seed_table(StrBuf *c, const DfaForm *f, const char *tag, int rows)
+{
+    const Dfa *d = f->d;
+    const DfaRepr *r = f->repr;
+    pcrec_sb_printf(c, "    static const %s %s_%s[%d] = {", r->cell_type, f->p, tag,
+                    rows * d->ncls);
+    for (int row = 0; row < rows; row++)
+        for (int cl = 0; cl < d->ncls; cl++) {
+            if ((row * d->ncls + cl) % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            const int v = pcrec_dfa_seed_of(f->cx, d, row, upc_of_class(d, cl));
+            /* [OPT-3] the pre-multiplied candidate's `applies` guarantees `v >= 0`
+             * under that form; the branch is not a fallback, it is the assertion
+             * written where a reader of the emitted table will look for it. */
+            pcrec_sb_printf(c, " %d,", v < 0 ? r->dead_cell : r->cell_of(v, d));
+        }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
+/* AXIS D, `seeded`'s table: the context byte's class -> the start state. */
+static void seed_table_seeded(StrBuf *c, const DfaForm *f)
+{
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_seed_state", f->dir->c.name), 1);
+}
+
+/* ---- AXIS D, `primed` ([CHECKERS] U2e-2 (a) PRIME, checkers.md (a)) -------
+ *
+ * A machine with a CONSUMED-SIDE checker (a lookbehind forward, a lookahead
+ * in reverse) starts in a state that depends on more than the byte before:
+ * the priming table (`PcrecPrime`, built once per Nfa) is walked over the
+ * `before` bytes the direction has already passed, and its row selects a row
+ * of the start-index column (`pcrec_dfa_seed_of`), read at the context
+ * byte's class as the `seeded` row reads its one row. The table is
+ * machine-independent and read by up to four functions, so it lives at FILE
+ * scope in the table pool, emitted once by `prime_pool_emit` before either
+ * entry branch; `emit_init` only names it. */
+
+/* The priming table machine `d`'s column is read through, found by the
+ * machine's ROLE: the forward, match-here and retry machines are built over
+ * `Job.nfa`, the reverse machine over `Job.rnfa` (rev-end's tagged swap
+ * swaps the Nfas WITH the Dfas, so the relation survives it); NULL for every
+ * other machine. `*side` names the pooled tables ("fwd"/"rev"). The map is a
+ * CHECKED relation, not a stored field: a mapped table must have the rows
+ * the machine's column was built over (`prime_build` wrote `nprime` from
+ * it), and `prime_pool_emit` checks that every machine carrying a column is
+ * one this map names. */
+static const PcrecPrime *dfa_prime_of(Ctx *cx, const Dfa *d, const char **side)
+{
+    Job *job = cx->job;
+    const Nfa *nfa = d == &job->dfa || d == &job->adfa || d == &job->nedfa ? &job->nfa
+                   : d == &job->rdfa ? &job->rnfa : NULL;
+    const PcrecPrime *pt = nfa ? nfa->prime : NULL;
+    if (side) *side = nfa == &job->rnfa ? "rev" : "fwd";
+    if (pt && d->nprime != pt->nrows)
+        pcrec_ctx_fail(cx, 0, "internal error: a machine's start-index column has "
+                       "%d rows and its role's priming table %d (src/gen/emit_dfa.c, "
+                       "dfa_prime_of)", d->nprime, pt->nrows);
+    return pt;
+}
+
+/* The pool's names for the tables priming table `pt`'s walk reads on side
+ * `side` (`pt->walk`, checkers.md step 3d-A): the byte -> priming class map
+ * and the (row, class) -> next row table (SYNC and WALK), and SYNC's byte ->
+ * synchronizing row + 1 map (0: the byte's class is not synchronizing).
+ * FOLD reads no table: every name is NULL. Asks the pool: the first ask (in
+ * `prime_pool_emit`) pools them, every later one (the walk's emitter)
+ * resolves to the same names. */
+static void prime_pool_names(Ctx *cx, const PcrecPrime *pt, const char *side,
+                             const char **cls, const char **next, const char **sync)
+{
+    *cls = *next = *sync = NULL;
+    if (pt->walk == PCREC_PRIME_FOLD) return;
+    int map[256];
+    for (int b = 0; b < 256; b++) map[b] = pt->clsmap[b];
+    const int n = pt->nrows * pt->ncls;
+    *cls = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_class", cx->opt->prefix, side),
+                         pcrec_tbl_type(map, 256), map, 256);
+    *next = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_next", cx->opt->prefix, side),
+                          pcrec_tbl_type(pt->tr, n), pt->tr, n);
+    if (pt->walk != PCREC_PRIME_SYNC) return;
+    for (int b = 0; b < 256; b++) map[b] = pt->sync[pt->clsmap[b]] + 1;
+    *sync = pcrec_tbl_ref(cx, dfa_fragf(cx, "%s_prime_%s_sync", cx->opt->prefix, side),
+                          pcrec_tbl_type(map, 256), map, 256);
+}
+
+/* [CHECKERS] U3 step 3d-A THE ONE WALK of side `side`, emitted once at file
+ * scope after the pool: `<prefix>_prime_<side>(subject, subject_length,
+ * at)` returns the priming row for a start at `at` (forward: the bytes
+ * `[max(0, at - before), at)` left to right; reverse: `[at, min(n, at +
+ * before))` right to left; `before` -1 = the whole side), in the shape
+ * `pt->walk` names. Every PRIME site calls it (`seed_emit_primed`). Each
+ * line below that a plant edits is its own source line. */
+static void prime_walk_emit(Ctx *cx, StrBuf *c, const PcrecPrime *pt, const char *side,
+                            bool reverse)
+{
+    const char *cls, *next, *sync;
+    prime_pool_names(cx, pt, side, &cls, &next, &sync);
+    const int b = pt->before;
+    pcrec_sb_printf(c, "static inline unsigned %s_prime_%s(const unsigned char *subject, "
+                    "size_t subject_length, size_t at)\n{\n", cx->opt->prefix, side);
+    if (pt->walk == PCREC_PRIME_FOLD) {
+        /* LENGTH FOLD: the row is the window's byte count */
+        const char *k = reverse ? "subject_length - at" : "at";
+        pcrec_sb_printf(c, "    (void)subject;\n");
+        if (!reverse) pcrec_sb_printf(c, "    (void)subject_length;\n");
+        pcrec_sb_printf(c, "    return %s;\n}\n",
+                        dfa_fragf(cx, "%s > %d ? %d : (unsigned)(%s)", k, b, b, k));
+        return;
+    }
+    const bool sy = pt->walk == PCREC_PRIME_SYNC;
+    const char *edge = sy ? (reverse ? "high" : "low") : "position";
+    const char *lo = b < 0 ? "0"
+        : dfa_fragf(cx, "at > %d ? at - %d : 0", b, b);
+    const char *hi = b < 0 ? "subject_length"
+        : dfa_fragf(cx, "subject_length - at > %d ? at + %d : subject_length", b, b);
+    pcrec_sb_printf(c, "    size_t %s = %s%s;\n", edge, reverse ? hi : lo,
+                    sy ? ", position = at" : "");
+    pcrec_sb_puts(c, "    unsigned row = 0;\n");
+    if (!reverse) pcrec_sb_puts(c, "    (void)subject_length;\n");
+    if (sy && !reverse) {
+        /* SYNC-PRIME: the latest synchronizing byte in the window fixes the row */
+        pcrec_sb_printf(c, "    while (position > low && !%s[subject[position - 1]]) position--;\n",
+                        sync);
+        pcrec_sb_printf(c, "    if (position > low) row = %s[subject[position - 1]] - 1u;\n",
+                        sync);
+    } else if (sy) {
+        pcrec_sb_printf(c, "    while (position < high && !%s[subject[position]]) position++;\n",
+                        sync);
+        pcrec_sb_printf(c, "    if (position < high) row = %s[subject[position]] - 1u;\n",
+                        sync);
+    }
+    if (!reverse)
+        pcrec_sb_printf(c, "    for (; position < at; position++)\n"
+                        "        row = %s[row * %d + %s[subject[position]]];\n",
+                        next, pt->ncls, cls);
+    else
+        pcrec_sb_printf(c, "    while (position > at)\n"
+                        "        row = %s[row * %d + %s[subject[--position]]];\n",
+                        next, pt->ncls, cls);
+    pcrec_sb_puts(c, "    return row;\n}\n");
+}
+
+/* Is machine `d`'s walk emitted in this artifact, so that a priming table
+ * pooled for it has a reader? The artifact's walked set's answer for `d`'s
+ * role. A machine with no walk role answers true: its role maps no priming
+ * table, which `prime_pool_emit` refuses loudly. */
+static bool prime_machine_walked(Ctx *cx, const Dfa *d)
+{
+    unsigned bit = dfa_walk_bit(cx->job, d);
+    return bit == 0 || dfa_walks(cx, bit);
+}
+
+/* Emits, once at file scope before the first matcher function, the priming
+ * tables of every primed machine of the artifact (nothing on an artifact with
+ * none: the default's every artifact), then each walked side's ONE WALK
+ * (`prime_walk_emit`). Every pool ask of the byte path happens here; an
+ * `emit_init` that asked a new content afterwards would be
+ * `pcrec_tbl_done`'s internal error. Also checks the role map: a machine
+ * carrying a start-index column the map does not name is an internal error
+ * (its start could not be primed). */
+static void prime_pool_emit(Ctx *cx, StrBuf *c)
+{
+    Job *job = cx->job;
+    const Dfa *const machines[] = {
+        &job->dfa, &job->adfa, &job->nedfa, &job->rdfa, &job->lmdfa,
+        &job->xdfa, &job->xrdfa, &job->xadfa, &job->xprio, &job->chkdfa,
+    };
+    for (size_t i = 0; i < sizeof machines / sizeof machines[0]; i++) {
+        const Dfa *d = machines[i];
+        if (d->nprime == 0) continue;
+        /* a machine no emitted walk reads pools nothing: its tables would be
+         * file-scope definitions no function reads (-Wunused-const-variable
+         * under the harness's -Werror: `bar(?=baz)`'s primed reverse machine
+         * on an `end-minus-width` path) */
+        if (!prime_machine_walked(cx, d)) continue;
+        const char *side, *cls, *next, *sync;
+        const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
+        if (!pt)
+            pcrec_ctx_fail(cx, 0, "internal error: a machine carries a start-index "
+                           "column (%d rows) that no machine role maps to a priming "
+                           "table (src/gen/emit_dfa.c, prime_pool_emit)", d->nprime);
+        if (pcrec_dfa_seed_rows(d) > 1) prime_pool_names(cx, pt, side, &cls, &next, &sync);
+    }
+    pcrec_tbl_emit(cx, c);
+    /* [CHECKERS] U3 step 3d-A one walk per walked side, after its tables; the
+     * walked test is the walk's own (a primed machine no site walks gets no
+     * walk, so its pooled tables, if a defect pooled them, stay unread) */
+    bool done[2] = { false, false };
+    for (size_t i = 0; i < sizeof machines / sizeof machines[0]; i++) {
+        const Dfa *d = machines[i];
+        if (d->nprime == 0 || pcrec_dfa_seed_rows(d) <= 1 || !prime_machine_walked(cx, d))
+            continue;
+        const char *side;
+        const PcrecPrime *pt = dfa_prime_of(cx, d, &side);
+        const bool rev = strcmp(side, "rev") == 0;
+        if (!pt || done[rev]) continue;
+        done[rev] = true;
+        cx->prime_walk_emitted[rev] = true;
+        prime_walk_emit(cx, c, pt, side, rev);
+    }
+}
+
+/* AXIS D's first candidate: is the start more than the byte before's
+ * (`pcrec_dfa_seed_rows > 1`, the one spelling; true iff the machine fact
+ * `primed`)? Never on a FORM W reverse form, as `seeded`. */
+static bool seed_primed_applies(const CandSel *s)
+{ const UnanchStart *u = s->us; return !u->formw && pcrec_dfa_seed_rows(s->d) > 1; }
+
+/* `primed`'s table: the start-index column in the form's layout, one row of
+ * `ncls` cells per priming row (row r, class cl -> the column's state for
+ * cl's context atom), state cells in the form's state type. */
+static void seed_table_primed(StrBuf *c, const DfaForm *f)
+{
+    emit_seed_table(c, f, dfa_fragf(f->cx, "%s_primed_seed_state", f->dir->c.name),
+                    pcrec_dfa_seed_rows(f->d));
+}
+
+/* AXIS D, `primed`: after the direction's range guard (K27's order, as
+ * `seeded`), the side's ONE WALK (`prime_walk_emit`) at the direction's
+ * start (forward `from`, reverse `e`), then the start-index column read at
+ * the walked row and the context byte's class. */
+static void seed_emit_primed(StrBuf *c, const DfaForm *f)
+{
+    const char *side;
+    const PcrecPrime *pt = dfa_prime_of(f->cx, f->d, &side);
+    if (!pt)
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine with no priming "
+                       "table by its role (src/gen/emit_dfa.c, seed_emit_primed)");
+    /* the call needs the side's walk defined: `prime_pool_emit` records the
+     * sides it emitted, so a divergence between its predicate and this site
+     * is pcrec's internal error, not an undefined function in the artifact */
+    if (!f->cx->prime_walk_emitted[strcmp(side, "rev") == 0])
+        pcrec_ctx_fail(f->cx, 0, "internal error: a primed machine's seed calls "
+                       "`%s_prime_%s` but no walk was emitted for it "
+                       "(src/gen/emit_dfa.c, seed_emit_primed vs prime_pool_emit)",
+                       f->cx->opt->prefix, side);
+    const char *ind = f->dir->ind, *m = f->dir->c.name;
+    const char *row = dfa_fragf(f->cx, "%s_prime_row", m);
+    if (f->dir->range_guard) pcrec_sb_puts(c, f->dir->range_guard);
+    pcrec_sb_printf(c, "%sunsigned %s = %s_prime_%s(subject, subject_length, %s);\n",
+                    ind, row, f->cx->opt->prefix, side,
+                    f->dir->reverse ? f->dir->prime_at : f->from);
+    seed_init_line(c, f, dfa_fragf(f->cx, "%s_%s_primed_seed_state", f->p, m),
+                   dfa_fragf(f->cx, "%s * %d + ", row, f->d->ncls));
+}
+
 static const DfaSeed dfa_seeds[] = {
-    { { "seeded",   0, seed_applies }, true,  seed_emit_seeded   },
-    { { "constant", 0, cand_always  }, false, seed_emit_constant },
+    { { "primed",   0, seed_primed_applies }, seed_table_primed, seed_emit_primed   },
+    { { "seeded",   0, seed_applies        }, seed_table_seeded, seed_emit_seeded   },
+    { { "constant", 0, cand_always         }, NULL,              seed_emit_constant },
 };
 
 /* ---- AXIS E: where the accept is recorded ------------------------------- */
@@ -6646,29 +7202,67 @@ static bool acc_by_class_applies(const CandSel *s) { return dfa_has_clsacc(s->d)
 static bool acc_viewed_applies(const CandSel *s)
 { const UnanchStart *u = s->us; return u->views; }
 
+/* How form `f` records an accept: its machine's value-kind row's act. */
+static AccRec acc_rec_of(const DfaForm *f)
+{
+    return acc_kind_of(f->d)->rec_of(f);
+}
+
+/* `tagged` and `plain`: the cell kept beside the position where the form
+ * declares an `accv` local (B3's hand-named sites), else the plain record. */
+static AccRec avk_rec_kept(const DfaForm *f)
+{
+    return f->accv ? ACC_REC_KEEP : ACC_REC_PLAIN;
+}
+
+/* `dist`: a forward form keeps the cell (its `accv` is the row's, set by
+ * `dfa_form_derive`); a reverse walk records by the MIN rule, the accept
+ * cell being 1 + the distance from the position to the match's START
+ * (checkers.md (c), 3.9's scan rule). */
+static AccRec avk_rec_dist(const DfaForm *f)
+{
+    return f->accv ? ACC_REC_KEEP : f->dir->reverse ? ACC_REC_MIN : ACC_REC_PLAIN;
+}
+
 /* D164 B3 an accept probe whose expression `expr` yields the cell VALUE:
  * `if (expr) rec = pos;`, or with the form's `accv` the value kept with the
- * position (`DfaForm.accv`). `pre`/`post` frame the condition text the
- * caller already split (the reverse boundary's two-armed probe). */
+ * position (`DfaForm.accv`), or on a reverse `dist` walk the MIN rule: the
+ * start is the least `pos + cell - 1` over every accepting position, never
+ * the last one recorded ((c)). */
 static void acc_record(StrBuf *c, const DfaForm *f, const char *ind,
                        const char *expr, const char *pos)
 {
-    if (!f->accv)
+    switch (acc_rec_of(f)) {
+    case ACC_REC_MIN:
+        pcrec_sb_printf(c, "%s{ unsigned accept_cell = %s;\n"
+                     "%s  if (accept_cell && %s + (accept_cell - 1) < %s) %s = %s + (accept_cell - 1); }\n",
+                  ind, expr, ind, pos, f->dir->recv, f->dir->recv, pos);
+        return;
+    case ACC_REC_PLAIN:
         pcrec_sb_printf(c, "%sif (%s) %s = %s;\n", ind, expr, f->dir->recv, pos);
-    else
+        return;
+    case ACC_REC_KEEP:
         pcrec_sb_printf(c, "%s{ unsigned accept_cell = %s;\n"
                      "%s  if (accept_cell) { %s = %s; %s = accept_cell; } }\n",
                   ind, expr, ind, f->dir->recv, pos, f->accv);
+        return;
+    }
 }
 
 /* D164 B3 a record whose accept value is a compile-time constant `v` (a stay
  * skip's state, a scan edge's chain): `rec = pos;`, plus `accv = v;` under
- * the form's `accv`. */
+ * the form's `accv`; on a reverse `dist` walk, the MIN rule with `v - 1`. */
 static void acc_record_const(StrBuf *c, const DfaForm *f, const char *ind,
                              const char *pos, int v, const char *tail)
 {
+    AccRec r = acc_rec_of(f);
+    if (r == ACC_REC_MIN) {
+        pcrec_sb_printf(c, "%sif (%s + %d < %s) %s = %s + %d;%s\n", ind, pos, v - 1,
+                  f->dir->recv, f->dir->recv, pos, v - 1, tail);
+        return;
+    }
     pcrec_sb_printf(c, "%s%s = %s;%s\n", ind, f->dir->recv, pos, tail);
-    if (f->accv) pcrec_sb_printf(c, "%s%s = %du;\n", ind, f->accv, v);
+    if (r == ACC_REC_KEEP) pcrec_sb_printf(c, "%s%s = %du;\n", ind, f->accv, v);
 }
 
 /* Records an accept at the current position — `if (<M>_accepts(...)) rec =
@@ -6685,9 +7279,65 @@ static void acc_emit_probe(StrBuf *c, const DfaForm *f)
 /* The loop tail under a scalar accept: break at the bound, otherwise step the
  * token on the consumed byte's class. The direction's `consume` spelling
  * advances the position itself, so this arm needs no separate advance. */
+/* [CHECKERS] U2e-2 (b) RESOLVE's moving floor, declared before the walk: it
+ * starts at `search_from` (ADMIT) and the phase switch moves it to 0. There
+ * is no separate resolve floor (`search_from` less the UPCOMING side's
+ * reach): the twin's checkers are bounded by that reach, so the twin dies on
+ * its own at most one byte below it, and a floor there saved at most one
+ * step (r173b NETS-1, the u2e2b5 floor decision). */
+static void emit_resolve_floor(StrBuf *c, const DfaForm *f)
+{
+    pcrec_sb_printf(c, "%ssize_t %s = search_from;\n", f->dir->ind, f->bound);
+}
+
+/* [CHECKERS] U2e-2 (d) EDGE-EMIT: the walk TERMINATES at floor 0 (subject
+ * position 0, in either phase); every obligation still pending resolves
+ * as if its checker died (checkers.md 3.4, "The EDGE ACCEPT"), so the arm
+ * records the EDGE cell of the state the probe read (`f->src`: the view on a
+ * viewed form) by the form's own record rule. The cell is `1 + edge` (0 none)
+ * and the edge value includes a certain accept by its definition, so the MIN
+ * (or, on a plain machine, the edge at distance 0) over both records is the
+ * edge's and no probe is rewritten. `ind` is the arm's indent. */
+static void emit_edge_record(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    if (f->edge_is_acc) return;   /* the probe's record is the edge's (STRUCTURE-2) */
+    acc_record(c, f, ind,
+               dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge[%s]", f->p, f->dir->c.name,
+                         f->src),
+               f->dir->posv);
+}
+
+/* [CHECKERS] U2e-2 (b) the PHASE SWITCH, inside a tail's bound arm (the walk
+ * is at its floor and has recorded there): at floor 0 the walk records the
+ * EDGE cell ((d)) and stops; at `search_from` it takes the twin of the
+ * POSITION VIEW's state (both variables, so the step reads the twin), moves
+ * the floor to 0, and stops if the twin is STOP. Nothing re-probes the
+ * switch position (product_check's `rev_start_from` order: record, switch,
+ * step). `ind` is the arm's indent. */
+static void emit_resolve_switch(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    const char *m = f->dir->c.name;
+    pcrec_sb_printf(c, "%sif (%s == 0) {\n", ind, f->bound);
+    emit_edge_record(c, f, dfa_fragf(f->cx, "%s    ", ind));
+    pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
+    if (f->viewsel)
+        pcrec_sb_printf(c, "%s%s = %s = %s_%s_twin[%s];\n", ind, f->dir->viewv,
+                        f->dir->statev, f->p, m, f->dir->viewv);
+    else
+        pcrec_sb_printf(c, "%s%s = %s_%s_twin[%s];\n", ind, f->dir->statev, f->p, m,
+                        f->dir->statev);
+    pcrec_sb_printf(c, "%s%s = 0;\n", ind, f->bound);
+    pcrec_sb_printf(c, "%sif (%s_%s_is_dead(%s)) break;\n", ind, f->p, m, f->dir->statev);
+}
+
 static void acc_emit_tail_scalar(StrBuf *c, const DfaForm *f)
 {
-    pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->dir->at_bound);
+    if (f->resolves) {
+        pcrec_sb_printf(c, "%sif (%s) {\n", f->dir->bind, f->at_bound);
+        emit_resolve_switch(c, f, dfa_fragf(f->cx, "%s    ", f->dir->bind));
+        pcrec_sb_printf(c, "%s}\n", f->dir->bind);
+    } else
+        pcrec_sb_printf(c, "%sif (%s) break;\n", f->dir->bind, f->at_bound);
     pcrec_sb_printf(c, "%s%s = %s_%s_step(%s%s, %s_%s_byte_class[%s]);\n",
               f->dir->bind, f->dir->statev, f->p, f->dir->c.name,
               fold_arg(f, &f->tr_fold, "next_state"),
@@ -6729,10 +7379,22 @@ static void acc_emit_tail_by_class(StrBuf *c, const DfaForm *f)
      * boundary and the token is live, so both are unreachable by
      * construction. */
     const char *ind = f->dir->bind, *m = f->dir->c.name, *p = f->p;
-    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->dir->at_bound);
+    pcrec_sb_printf(c, "%sif (%s) {\n", ind, f->at_bound);
     f->dir->emit_bound_accept(c, f);
-    pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
-    pcrec_sb_printf(c, "%s{\n", ind);
+    if (f->resolves) {
+        /* [CHECKERS] U2e-2 (b) the switch, then the twin STEPS AT ONCE on the
+         * byte below (no by-class probe at the switch position); the `else`
+         * keeps the loop's one exit path below for both arms */
+        emit_resolve_switch(c, f, dfa_fragf(f->cx, "%s    ", ind));
+        pcrec_sb_printf(c, "%s    %s = %s_%s_step(%s%s, %s_%s_byte_class[%s]);\n",
+                  ind, f->dir->statev, p, m,
+                  fold_arg(f, &f->tr_fold, "next_state"), f->dir->statev, p, m,
+                  f->dir->consume);
+        pcrec_sb_printf(c, "%s} else {\n", ind);
+    } else {
+        pcrec_sb_printf(c, "%s    break;\n%s}\n", ind, ind);
+        pcrec_sb_printf(c, "%s{\n", ind);
+    }
     pcrec_sb_printf(c, "%s    unsigned %s_class = %s_%s_byte_class[%s];\n",
               ind, m, p, m, f->dir->peek);
     acc_record(c, f, dfa_fragf(f->cx, "%s    ", ind),
@@ -6966,7 +7628,8 @@ static int pf_window_of(Ctx *cx, const UnanchStart *us, const uint8_t *parked,
 {
     const KsetWalk *wk = us->walk;
     bool reseed = wk && wk->nwalk >= 1 && us->cand.count >= 1 && us->cand.count < 256 &&
-                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP);
+                  !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
+                  !pcrec_dfa_site_declines(&cx->job->dfa, PCREC_DSITE_WINDOW_RESEED);
     const ReqRun *r = NULL;
     RunPin pin = { false, 0, 0, 0, 0 };
     if (wk && us->kind != DFA_PF_NONE && !pcrec_opt_has(cx->opt, PCREC_NO_OFFSET_SKIP) &&
@@ -7569,6 +8232,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     if (pf->u.pf.run_term) {
         const ReqRun *r = pcrec_fact_req_whole_run(cx);
         RunPin pin = us_run_pin(cx, us);
+        if (w->run_lo < 0)
+            pcrec_ctx_fail(cx, 0, "internal error: the run term starts at offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", w->run_lo);
         t->run_o = w->run_lo;
         t->run_len = w->run_len;
         t->run = r;
@@ -7578,6 +8245,10 @@ static bool ofs_test_of(Ctx *cx, const UnanchStart *us, const CandRow *pf, OfsTe
     bool placed = false;
     for (unsigned i = 0; i < w->nplan; i++) {
         int o = w->plan[i];
+        if (o < 0)   /* the K182 landing's premise: a context-free test */
+            pcrec_ctx_fail(cx, 0, "internal error: the reply's plan tests offset %d < 0; "
+                           "the offset skip's landing needs a context-free test "
+                           "(src/gen/emit_dfa.c, ofs_test_of, pf_emit_ofs_land)", o);
         if (o > maxk) maxk = o;
         if (o != w->stop) n++;
         if (t->run_len && o >= t->run_o && o < t->run_o + t->run_len) {
@@ -7900,16 +8571,71 @@ static void pf_ofs_call(StrBuf *c, const DfaForm *f)
  * escapes on every word character for that reason alone; the note's S2.1). So
  * the landing state is `s1u[upc(s[cand-1])]`, which is exactly what the
  * search's own initializer computes at `search_from`, through the same table.
+ * It is written only where the scan MOVED: at the scan's own position the
+ * state is the scan's, and a fresh start there can drop a thread
+ * minimization merged into `s0` (K182, `pf_emit_ofs_land`; the handoff's
+ * call sits inside its move, the hat's `moved` hook is the kit's `if`).
  *
  * On a machine with no seed there is one start state and no context to carry,
  * and this emits nothing. */
 static void pf_emit_ofs_reseed(StrBuf *c, const DfaForm *f, const char *ind)
 {
-    if (!dfa_needs_seed(f->d)) return;
+    if (!pcrec_dfa_needs_seed(f->d)) return;
     pcrec_sb_printf(c, "%s%s = %s ? %s_%s_seed_state[%s_%s_byte_class[subject[%s - 1]]] : %d;\n",
               ind, f->dir->statev, f->dir->posv,
               f->p, f->dir->c.name, f->p, f->dir->c.name, f->dir->posv,
               dfa_s0_cell(f));
+}
+
+/* THE LANDING of the offset-set and run-pinned rows' skip at `cand` (K182):
+ * the scan moves to `cand` and, where the machine seeds, is re-seeded there
+ * ONLY WHERE THE SKIP MOVED -- the conditional-reseed rule the DFA hat's
+ * `moved` statement and the handoff re-entry's `> K` move already follow.
+ *
+ * A NO-MOVE reseed is not a no-op. The row's block fires on "state `s0`, no
+ * accept pending", and `s0` there is the machine's own state, reached by a
+ * transition: minimization merges an in-flight state into `s0` wherever
+ * their futures are equal, which a construct a longer past turns false plus
+ * a loop makes happen (`(?<!b)XYZ(?:bXYZ)*c` after `XYZb`: the loop's thread
+ * wants exactly what a match from the subject's start wants). Writing the
+ * fresh start `s1u[cls(s[cand-1])]` at `cand == scan_position` replaces that
+ * thread with a start that has `(?<!b)` false, and the match is dropped.
+ * Keeping the state is exact: it IS the scan's state at `cand`.
+ *
+ * A MOVE is sound: an accept of the state left at `scan_position` is an
+ * accept of `s0`'s language, i.e. of a match word starting at some q >=
+ * scan_position (on a one-byte seeded machine the context byte is not part
+ * of the DFA word); the candidate test is a necessary condition on match
+ * words, so q >= cand, and q > scan_position carries its true context, which
+ * the fresh start at `cand` reads too. A start at q == scan_position would
+ * have passed the test there and the skip would not have moved. So every
+ * accept position the dropped state could reach, the re-seeded one reaches.
+ * PREMISE: the candidate test is CONTEXT-FREE, it reads only offsets >= 0
+ * from `cand`. A word accepted from a merged `s0` with q == scan_position is
+ * a match under `s0`'s ASSUMED context, not the true one, so "q >= cand"
+ * holds only if the test is necessary under EVERY context. `ofs_test_of`
+ * enforces it (it fails loud on a tested offset < 0). Also relied on: the
+ * reported match is fixed by its accept position alone (the reverse pass
+ * reads back from it), and "no accept pending" means none recorded in this
+ * search.
+ * The bounded rows' fall-back landing always moves (it runs only where
+ * `scan_position + 1 < n`) and rests on the same argument over the
+ * candidate interval [scan_position, n-W] a W-byte window can start in (not
+ * [scan_position, n-1)): no candidate there, and every match word reads its
+ * W window bytes inside the subject, so no word starts in (n-W, n-1) and
+ * q >= n-1.
+ *
+ * On a machine with no seed the landing is the plain assignment. */
+static void pf_emit_ofs_land(StrBuf *c, const DfaForm *f, const char *ind)
+{
+    if (!pcrec_dfa_needs_seed(f->d)) {
+        pcrec_sb_printf(c, "%sscan_position = cand;\n", ind);
+        return;
+    }
+    pcrec_sb_printf(c, "%sif (cand != scan_position) {\n", ind);
+    pcrec_sb_printf(c, "%s    scan_position = cand;\n", ind);
+    pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s    ", ind));
+    pcrec_sb_printf(c, "%s}\n", ind);
 }
 
 /* The offset-set skip's emitted explanation, naming how many offsets the
@@ -7928,7 +8654,8 @@ static void pf_comment_ofs(StrBuf *c, const DfaForm *f)
 
 /* AXIS B, `offset-set`: the skip calls the artifact's own `<p>_ofsskip`,
  * which tests every selected offset at once, and a miss ends the whole
- * search. The landing position is RESEEDED where the machine seeds, because
+ * search. The landing position is RESEEDED where the machine seeds and the
+ * skip MOVED (`pf_emit_ofs_land`, K182), because
  * this skip jumps over bytes that LEAVE the start state — unlike the memchr
  * and byte-class forms, whose skipped bytes provably leave the state where it
  * was. */
@@ -7941,16 +8668,14 @@ static void pf_emit_ofs(StrBuf *c, const DfaForm *f)
     pf_ofs_call(c, f);
     pcrec_sb_puts(c, ";\n");
     pcrec_sb_printf(c, "%s    if (cand >= subject_length) return 0;\n", ind);
-    pcrec_sb_printf(c, "%s    scan_position = cand;\n", ind);
-    {
-        pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s    ", ind));
-    }
+    pf_emit_ofs_land(c, f, dfa_fragf(f->cx, "%s    ", ind));
     pf_close(c, f, false);
 }
 
 /* AXIS B, `offset-set-bounded`: the same skip with no early `return 0` — a
  * failed scan clamps to n-1 and lets the stepped loop take the last two
- * positions, the bounded forms' shared rule. Both landing paths reseed. */
+ * positions, the bounded forms' shared rule. The candidate landing reseeds
+ * where it moved (`pf_emit_ofs_land`, K182); the fall-back always moves. */
 static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
 {
     const char *ind = f->dir->bind;
@@ -7963,10 +8688,7 @@ static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
     pf_ofs_call(c, f);
     pcrec_sb_puts(c, ";\n");
     pcrec_sb_printf(c, "%s    if (cand < subject_length) {\n", ind);
-    pcrec_sb_printf(c, "%s        scan_position = cand;\n", ind);
-    {
-        pf_emit_ofs_reseed(c, f, dfa_fragf(f->cx, "%s        ", ind));
-    }
+    pf_emit_ofs_land(c, f, dfa_fragf(f->cx, "%s        ", ind));
     pcrec_sb_printf(c, "%s    } else if (scan_position + 1 < subject_length) {\n", ind);
     pcrec_sb_printf(c, "%s        scan_position = subject_length - 1;\n", ind);
     {
@@ -7995,7 +8717,9 @@ static void pf_emit_ofs_bounded(StrBuf *c, const DfaForm *f)
  * sound past an in-flight thread the start state carries there: equal DFA
  * states have equal futures over CONSUMED bytes, so a completion of that
  * thread implies a fresh match at some `s'' >= scan_position`, whose run
- * lies at or after `s''` (K >= 0: the run is consumed), which the kit's
+ * begins at or after `s''` (K >= 0: its bytes are consumed or, on an AHEAD
+ * run, a lookahead's past the match end, which the completed thread and the
+ * fresh match share; span_arms §14.4 L2 REENTRY-2), which the kit's
  * floor finds; the move lands at `h - K <= s''` for that hit `h`, so it
  * never passes the fresh match's start. At K < 0 the run begins inside a
  * lookbehind, outside the machine's language, and the argument fails, so
@@ -8199,7 +8923,7 @@ static bool pf_dfa_start_set(const CandSel *s, CandSet *t)
     bool proper = false;
     if (!s->forward || !ss || u->kind == DFA_PF_NONE) return false;
     if (cand_route_of(s->cx) != CAND_ROUTE_DFA) return false;
-    if (!dfa_needs_seed(s->d)) return false;
+    if (!pcrec_dfa_needs_seed(s->d)) return false;
     if (ss->nullable) return false;
     for (int b = 0; b < 256; b++) nt += ss_has(ss, b);
     if (nt >= 256) return false;
@@ -8534,7 +9258,7 @@ void pcrec_emit_vm_start_seek(Ctx *cx, StrBuf *c, const char *p,
  * one-attempt artifacts read `<PREFIX>_DFA_PREFILTER "none"`. The pre-check is
  * emitted one level above, and did not inherit the decline. It does now, from
  * the same two predicates each route's own bound is written from
- * (`dfa_interior_dead(d, d->s1u)` on the DFA route, the `start_anchor` fact on the
+ * (`pcrec_dfa_interior_dead(d)` on the DFA route, the `start_anchor` fact on the
  * VM's), never a third statement of either. */
 
 /* What the artifact's candidate-start scan already proves, for G1: the byte
@@ -8773,7 +9497,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  * ONE QUESTION, TWO MACHINES, and that is not a parallel mechanism: the two
  * routes carry different bounds derived by different passes, and each arm here
  * reads the field its own emitter writes the bound from. The DFA's
- * `emit_attempt` writes `start_max` from `dfa_interior_dead(d, d->s1u)` (the
+ * `emit_attempt` writes `start_max` from `pcrec_dfa_interior_dead(d)` (the
  * `^`-anchored row gives the literal 0 and the `\G`-anchored row gives
  * `search_from`; both are one iteration at most), and `attempt_cand` declines
  * the prefilter on that same predicate. The VM's `emit_vm` writes
@@ -8782,7 +9506,7 @@ unsigned pcrec_dfa_cand_ppm(Ctx *cx)
  *
  * THE DFA'S ANSWER IS THE TIGHTER ONE and is deliberately not replaced by the
  * AST's: the subset construction has already pruned unsatisfiable branches, so
- * `dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
+ * `pcrec_dfa_interior_dead` can hold where the `start_anchor` fact could not prove it.
  * `emit_attempt` asserts the other direction (an AST-proved anchor with a live
  * interior start state is a miscompile) at the one site that holds both.
  *
@@ -9120,7 +9844,7 @@ static bool req_handoff_applies(const CandSel *s)
     k = req_landmark_k(cx);
     if (!pcrec_bound_bounded(k)) return false;
     if (cx->job->fit.prefilter_collapsed) return false;
-    if (cx->job->fit.chosen == ENGM_VM && dfa_needs_gseed(&cx->job->dfa) &&
+    if (cx->job->fit.chosen == ENGM_VM && pcrec_dfa_needs_gseed(&cx->job->dfa) &&
         pcrec_vm_prefilter_window(cx))
         return false;
     return true;
@@ -9533,7 +10257,7 @@ static const char *req_handoff_stamp(Ctx *cx)
  * emitter itself uses rather than a restatement of it: axis B's own selection
  * (so the deny mask, the `s->forward` clause and every `applies` predicate are
  * asked once, here, exactly as `dfa_form_derive` asks them), and
- * `dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
+ * `pcrec_dfa_needs_seed`, which is `pf_emit_ofs_reseed`'s own guard — with no seed
  * there is one start state, no context to carry, and the reseed emits nothing.
  *
  * IT IS CALLED BEFORE THE PASS RUNS, WHICH IS EARLIER THAN THE EMITTER ASKS,
@@ -9545,7 +10269,7 @@ static const char *req_handoff_stamp(Ctx *cx)
  * whose one in-edge is the chain's (so no seed target, no view target and
  * never `s0` can be dropped), refuses any state carrying a view as a member,
  * and touches no accept bit and no NFA. So the candidate set, `start_acc`,
- * `dfa_needs_seed`, the view flags and `pcrec_prefix_ksets`' inputs all read
+ * `pcrec_dfa_needs_seed`, the view flags and `pcrec_prefix_ksets`' inputs all read
  * the same before and after.
  *
  * THAT INVARIANCE IS CHECKED AT THE EMITTER RATHER THAN TRUSTED —
@@ -9559,7 +10283,7 @@ static const char *req_handoff_stamp(Ctx *cx)
 bool pcrec_dfa_scan_state_written(Ctx *cx, const Dfa *d)
 {
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
-    if (!dfa_needs_seed(d)) return false;
+    if (!pcrec_dfa_needs_seed(d)) return false;
     UnanchStart us;
     unanch_start(cx, &us);
     if (us.empty) return false;
@@ -9625,7 +10349,7 @@ static void dir_fwd_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
      * check runs after the skip and already covers it. */
     if (!f->views && f->d->st[K].up[UPC_PLAIN].accept)
         acc_record_const(c, f, dfa_fragf(f->cx, "%s    ", ind), f->dir->posv,
-                         f->d->st[K].up[UPC_PLAIN].accept, "");
+                         acc_cell(f->d, K), "");
     pcrec_sb_printf(c, "%s}\n", ind);
 }
 
@@ -9645,13 +10369,13 @@ static void dir_rev_skip(StrBuf *c, const DfaForm *f, int K, const char *kw)
      * but the reverse machine reaches this emitter today, so the text is
      * unchanged; spelling it from `dir->c.name` is what stops the next
      * direction re-learning [ENG-ABS]'s lesson. */
-    PcrecAdvance sa = stay_advance(f, K, f->dir->scan_more);
+    PcrecAdvance sa = stay_advance(f, K, f->scan_more);
     mf_hooks h;
     mf_site *s = pcrec_memfn_advance_site(f->cx, DELEG_STAY, &sa, &h);
     pcrec_memfn_emit(f->cx, DELEG_STAY, s, &h, c);
     if (!f->views && f->d->st[K].up[UPC_PLAIN].accept)
         acc_record_const(c, f, dfa_fragf(f->cx, "%s    ", ind), f->dir->posv,
-                         f->d->st[K].up[UPC_PLAIN].accept, "");
+                         acc_cell(f->d, K), "");
     pcrec_sb_printf(c, "%s}\n", ind);
 }
 
@@ -9699,26 +10423,28 @@ static void dir_rev_bound_accept(StrBuf *c, const DfaForm *f)
     /* Same rule as the forward site's: the machine's name, never the literal.
      * Nothing but the reverse machine reaches this emitter today, so the text
      * is unchanged. */
-    const char *m = f->dir->c.name;
-    if (f->accv) {
+    /* [CHECKERS] U2e-2 (b) at the walk's FLOOR (`f->bound`: `search_from`,
+     * or RESOLVE's moving floor), whose left byte is the context */
+    const char *m = f->dir->c.name, *b = f->bound;
+    if (acc_rec_of(f) != ACC_REC_PLAIN) {
         acc_record(c, f, dfa_fragf(f->cx, "%s    ", f->dir->bind),
-                   dfa_fragf(f->cx, "search_from"
+                   dfa_fragf(f->cx, "%s"
                              " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,"
-                             " %s_%s_byte_class[subject[search_from - 1]])"
+                             " %s_%s_byte_class[subject[%s - 1]])"
                              " : %s_%s_accepts(%s%s)",
-                             f->p, m, f->p, m, f->src, f->p, m, f->p, m,
+                             b, f->p, m, f->p, m, f->src, f->p, m, b, f->p, m,
                              fold_arg(f, &f->acc_fold, "is_accepting"), f->src),
                    f->dir->posv);
         return;
     }
-    pcrec_sb_printf(c, "%s    if (search_from"
+    pcrec_sb_printf(c, "%s    if (%s"
                  " ? %s_%s_accepts_class(%s_%s_is_accepting_by_class, %s,\n"
-                 "%s                          %s_%s_byte_class[subject[search_from - 1]])\n"
+                 "%s                          %s_%s_byte_class[subject[%s - 1]])\n"
                  "%s                 : %s_%s_accepts(%s%s))"
                  " %s = %s;\n",
-              f->dir->bind, f->p, m, f->p, m,
+              f->dir->bind, b, f->p, m, f->p, m,
               f->src,
-              f->dir->bind, f->p, m,
+              f->dir->bind, f->p, m, b,
               f->dir->bind, f->p, m,
               fold_arg(f, &f->acc_fold, "is_accepting"),
               f->src, f->dir->recv, f->dir->posv);
@@ -9738,10 +10464,11 @@ static const DfaDir dfa_dir_forward = {
     "a match may end",
     "    if (search_from > subject_length) return 0;\n", "return 0;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length", NULL,
 };
 
 static const DfaDir dfa_dir_reverse = {
@@ -9757,10 +10484,11 @@ static const DfaDir dfa_dir_reverse = {
     "the backwards walk has consumed a whole match",
     NULL, NULL,
     "match_end_position < subject_length", "subject[match_end_position]",
-    "rewind_position <= search_from",
+    "rewind_position <= %s",
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
-    "rewind_position > search_from", "rewind_position + 1",
+    "rewind_position > %s", "rewind_position + 1",
+    "search_from", "match_end_position",
 };
 
 /* [ENG-ABS] THE THIRD DIRECTION, and it is a direction in exactly axis F's
@@ -9810,10 +10538,11 @@ static const DfaDir dfa_dir_anchored = {
     "a match beginning at ctx->pos may end",
     "    if (search_from > subject_length) return -1;\n", "return -1;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length", NULL,
 };
 
 /* [LANDWALK] THE LANDMARK WALK's TWO DIRECTIONS. `landmark` is the reverse
@@ -9838,10 +10567,11 @@ static const DfaDir dfa_dir_landmark = {
     "the backwards walk has consumed the prefix and its landmark",
     NULL, NULL,
     "match_end_position < subject_length", "subject[match_end_position]",
-    "rewind_position <= search_from",
+    "rewind_position <= %s",
     "subject[rewind_position - 1]", "subject[--rewind_position]", "rewind_position--",
     dir_rev_skip, dir_rev_bound_accept,
-    "rewind_position > search_from", "rewind_position + 1",
+    "rewind_position > %s", "rewind_position + 1",
+    "search_from", "match_end_position",
 };
 
 static const DfaDir dfa_dir_lmverify = {
@@ -9855,10 +10585,11 @@ static const DfaDir dfa_dir_lmverify = {
     "a match beginning at the walk's start may end",
     NULL, "break;",
     NULL, NULL,
-    "scan_position >= subject_length",
+    "scan_position >= %s",
     "subject[scan_position]", "subject[scan_position++]", "scan_position++",
     dir_fwd_skip, dir_fwd_bound_accept,
-    "scan_position < subject_length", "scan_position - 1",
+    "scan_position < %s", "scan_position - 1",
+    "subject_length", NULL,
 };
 
 /* ---- AXIS G: WHICH FORM THE ANCHORED MATCH-HERE ENTRY TAKES -------------
@@ -9959,7 +10690,7 @@ static bool finish_prio_const(const CandSel *s)
  * `N_GSTART` or absent-prev context row: `s0` is closed with `bot_ok = true,
  * gst_ok = true` and `s1u[UPC_PLAIN]` with `false, false`, so with none of
  * those nodes present the two closures coincide and intern to the same id.
- * NOTHING IN P1-P5 CHECKS THIS — `dfa_needs_seed` compares only `s1u[u]`
+ * NOTHING IN P1-P5 CHECKS THIS — `pcrec_dfa_needs_seed` compares only `s1u[u]`
  * ACROSS `u` and would not notice an `s0 != s1u[PLAIN]` split, and
  * `seed_emit_constant` then emits `s0` unconditionally at every
  * `search_from`. A future engine-selection change that routed a BOT-bearing
@@ -9983,7 +10714,7 @@ static bool finish_prio_const(const CandSel *s)
  * where this refuses a state carrying a variant at all — and that is a
  * deliberate conservative choice: one derivation for a fact two passes read.
  *
- * P3 — under `dfa_needs_seed` (mechanism 4: `\b`, `(?m)^`, where a search at
+ * P3 — under `pcrec_dfa_needs_seed` (mechanism 4: `\b`, `(?m)^`, where a search at
  * `startpos > 0` begins in `s1u[u]` rather than in `fs`), EVERY live seed
  * state must be LIVE and satisfy P1 and P2 as well.
  *
@@ -10033,24 +10764,22 @@ static bool finish_prio_const(const CandSel *s)
  * Sabotage row S219 ships declared `UNREACHED` beside it and exists so that
  * the `[MECH-REACH]` reverse check reads NOW REACHED the day somebody builds
  * the machine this assertion is waiting for. */
-static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd, int fs)
+/* [CHECKERS] U3 (r188 F7, lane pinproof): P3 reads the one-byte family
+ * `s1u[]`; a PRIMED machine's search at `search_from > 0` enters a
+ * start-index-column cell P3 never reads, and one whose checker context fails
+ * a lookbehind on the empty path does not accept (`(?<!ab)c*` on `aba` from 2:
+ * pinned 2,3, libpcre2 3,3). The row's `pinned` decline (`decline_rows[]`)
+ * keeps it out; this read, the seed-fact primitive, is its second guard. */
+static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd)
 {
-    if (fd->s1u[UPC_PLAIN] != fs)
-        pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search's P0 routing "
-                        "premise is broken -- ENG_UNANCH's s0 (%d) and "
-                        "s1u[UPC_PLAIN] (%d) are different states, so the "
-                        "elision's proof is about a state the search at "
-                        "startpos == 0 may not occupy (docs/design/"
-                        "opt5_step2_twopass.md P0)", fs, fd->s1u[UPC_PLAIN]);
-    for (int u = 0; u < fd->natoms; u++)
-        if (fd->s1g[u] != fd->s1u[u])
-            pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search reached a "
-                            "machine with a \\G start family (s1g[%d] = %d, "
-                            "s1u[%d] = %d); ENG_UNANCH implies no N_GSTART, so "
-                            "this artifact's routing has moved under the "
-                            "elision's P0 premise", u, fd->s1g[u], u,
-                            fd->s1u[u]);
-    if (dfa_needs_seed(fd))
+    if (pcrec_dfa_start_beyond_seed(fd) || pcrec_dfa_needs_gseed(fd))
+        pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `pinned`'s P0 routing premise "
+                        "fails (docs/design/opt5_step2_twopass.md P0), a start P0/P3 do not read "
+                        "(s0 %d, s1u[PLAIN] %d, start-index rows %d, \\G %d); the row's "
+                        "decline refuses a PRIMED machine, and this read is off too",
+                        fd->s0, fd->s1u[UPC_PLAIN], pcrec_dfa_seed_rows(fd),
+                        (int)pcrec_dfa_needs_gseed(fd));
+    if (pcrec_dfa_needs_seed(fd))
         for (int u = 0; u < fd->natoms; u++) {
             if (fd->s1u[u] < 0)
                 pcrec_ctx_fail(cx, 0, "internal error: the start-pinned search "
@@ -10062,21 +10791,24 @@ static void start_pinned_assert_routing(Ctx *cx, const Dfa *fd, int fs)
         }
 }
 
-/* [START-LANDING] L3, ASSERTED (start_landing.md §2.6): `landing` reads the
- * landing record from an UNSEEDED machine — one start state, the initializer
- * a constant — which Λ.1 (no assertion at the start edge) implies: the seeds
- * `s1u[u]`/`s1g[u]` differ only through a left-context assertion in the start
- * closure. Lemma 1's base case rests on it, so a violation is a loud internal
- * error rather than a wrong landing (census: 0 of 2,225 Λ-OK compiles seeded). */
+/* [START-LANDING] L3 (start_landing.md §2.6): `landing` reads the landing
+ * record from an UNSEEDED machine — one start state, the initializer a
+ * constant. On an unprimed machine Λ.1 (no assertion at the start edge)
+ * implies it (census: 0 of 2,225 Λ-OK compiles seeded, taken before the
+ * product lever); a loud internal error beats a wrong landing. A PRIMED
+ * machine is seeded too and Λ does not exclude it: its checker context rides
+ * in every state, so the fresh-only states are a family the NEXT guard (`s0`
+ * alone) misses, and `[ab](?:c(?<=xac)|)` on `xa` lands on 0 for libpcre2's 1
+ * (lane landproof). The row's `landing` decline (`decline_rows[]`) keeps it
+ * out; this read, the one seed-fact primitive, is its second guard. */
 static void start_landing_assert_unseeded(Ctx *cx, const Dfa *fd)
 {
-    bool seeded = dfa_needs_seed(fd) || fd->s1u[UPC_PLAIN] != fd->s0;
-    for (int u = 0; u < fd->natoms; u++)
-        if (fd->s1g[u] != fd->s1u[u]) seeded = true;
+    bool seeded = pcrec_dfa_start_from_context(fd) || pcrec_dfa_needs_gseed(fd);
     if (seeded)
         pcrec_ctx_fail(cx, 0, "internal error: the RECOVER row `landing` reached a "
-                       "SEEDED machine; the one-character fact (no assertion at the "
-                       "start edge) implies an unseeded one (start_landing.md section 2.6 L3)");
+                       "SEEDED or PRIMED machine; the one-character fact (no assertion at "
+                       "the start edge) implies an unseeded one, and the row's `landing` "
+                       "decline refuses a primed one (start_landing.md section 2.6 L3)");
 }
 
 /* THE PREDICATE. `CandSel.d` IS the forward machine and is read as such — this
@@ -10094,6 +10826,8 @@ static bool start_pinned_applies(const CandSel *s)
     const Dfa *fd = s->d;
     int fs = fd->s0;
     if (fs < 0 || fs >= fd->n) return false;
+    /* [CHECKERS] U2e P3 reads `s1u[]`, the one-byte seed family (§3.10):
+     * declined through the row's `.decline` column (U2e-2 R7) */
 
     /* P1 — the NARROWED read. */
     if (!fd->st[fs].up[UPC_PLAIN].accept) return false;
@@ -10101,7 +10835,7 @@ static bool start_pinned_applies(const CandSel *s)
     if (!pcrec_state_view_invariant(fd, &fd->st[fs])) return false;
 
     /* P3 — every LIVE seed state, and liveness first. */
-    if (dfa_needs_seed(fd)) {
+    if (pcrec_dfa_needs_seed(fd)) {
         for (int u = 0; u < fd->natoms; u++) {
             int su = fd->s1u[u];
             if (su < 0) return false;                       /* the LIVENESS half */
@@ -10145,6 +10879,9 @@ static bool start_landing_applies(const CandSel *s)
     if (cand_route_of(cx) != CAND_ROUTE_DFA) return false;
     if (!cand_recover_asked(cx)) return false;
     if (!pcrec_fact_land_char(cx)->holds) return false;
+    /* [CHECKERS] U2e L3 (an unseeded machine) is ASSERTED at emission, and
+     * Λ does not imply it on a primed machine (`a(?:|c(?<=xac))` holds Λ):
+     * the row's `.decline` column (U2e-2 R7) is asked before this predicate */
     unanch_start(cx, &us);
     const CandRow *pf = dfa_pf_read(cx, CAND_SLOT_RECOVER, &us);
     /* [MEMFN] R17-b' B2 L4 reads the kit's class of the start-search site:
@@ -10581,8 +11318,8 @@ static long long cand_min_width(const CandSel *s)
  * under the test build's inverse lever (`--harness=no-min-width`). */
 static bool cand_min_width_applies(const CandSel *s)
 {
-    const PcrecEmitIn *in = s->cx->emit_in;
-    if (in && in->harness && in->harness->no_min_width) return false;
+    if (pcrec_harness_lever_on(pcrec_harness_of(s->cx), LEVER_NO_MIN_WIDTH))
+        return false;
     return cand_min_width(s) >= 2;
 }
 
@@ -10615,11 +11352,12 @@ static bool cand_rs_dense_applies(const CandSel *s)
 static bool cand_bound_bot_applies(const CandSel *s)
 {
     if (pcrec_emit_one_attempt(s->cx)) return false;   /* B2's, below */
-    bool a_gst = dfa_interior_dead(s->d, s->d->s1g);
+    bool a_gst = dfa_gstart_dead(s->d);
 #ifdef PCREC_NO_GSTART
-    a_gst = dfa_interior_dead(s->d, s->d->s1u);
+    a_gst = pcrec_dfa_interior_dead(s->d);
 #endif
-    return dfa_interior_dead(s->d, s->d->s1u) && a_gst;
+    /* r164 R-1's class: every interior start, every column row */
+    return pcrec_dfa_interior_dead(s->d) && a_gst;
 }
 
 /* B2: every start of `s->d` needs `\G` (`emit_attempt`'s `a_bot`, past B1);
@@ -10628,7 +11366,7 @@ static bool cand_bound_bot_applies(const CandSel *s)
  * row's payload whatever the pattern's own BOUND would be. Its attempt is the pattern's own: the
  * start dispatch seeds `s0` at 0 and the `\G` family at `search_from`. */
 static bool cand_bound_gstart_attempt_applies(const CandSel *s)
-{ return pcrec_emit_one_attempt(s->cx) || dfa_interior_dead(s->d, s->d->s1u); }
+{ return pcrec_emit_one_attempt(s->cx) || pcrec_dfa_interior_dead(s->d); }
 
 /* B3, B4: the `start_anchor` fact's two anchored values (the VM entry's
  * `attempt_max`). */
@@ -10678,6 +11416,12 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent);
  * in `CandSlot` order. Within a block the rows keep their old table's (or old
  * if/else chain's) order, so the first match is today's on every route
  * (§2.3 item 2). */
+
+/* [CHECKERS] U2e-2 R7 the `reseed` decline, named ONCE: every NEXT row whose
+ * form RE-SEEDS mid-subject (`u.pf.reseeds`) carries it (the selection's own
+ * machine), and the self-check holds the two columns together
+ * (`table-reseed-decline`). */
+#define CAND_DECLINE_RESEED .decline = { PCREC_DSITE_RESEED, CDR_SEL }
 static const CandRow cand_rows[] = {
     /* LOCATE ([OPT-REVEND] L0, locate_finish.md §2.4; asked by
      * `pcrec_emit_dfa_engine` on the body's route and by the path derivation).
@@ -10732,6 +11476,7 @@ static const CandRow cand_rows[] = {
      * where its body is the caller-facing entry); never the forward machine,
      * WINDOW, FIRST or NEXT. */
     { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,
+      .decline = { PCREC_DSITE_REV_END, CDR_JOB_RDFA },
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,
       .hands = CT_START | CT_VERDICT | CT_ENDSET,
       .list = { [CAND_ROUTE_DFA] = { "locate", 1, "rev-end", PCREC_NO_REV_END } },
@@ -10929,7 +11674,7 @@ static const CandRow cand_rows[] = {
       .tok = "run-pinned-bounded", .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 1, "run-pinned-bounded" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated; under a $/\\Z/\\z view or a word-context accept ([OPT-LITSCAN] S1)",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
                 .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
     { .c = { "run-pinned", PCREC_NO_OFFSET_SKIP | PCREC_NO_RUN_PREFILTER,
@@ -10937,7 +11682,7 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "run-pinned", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 2, "run-pinned" } },
       .desc = "forward scan, the necessary run is pinned at a fixed offset and the scan already runs on its scan member there: the whole run verified as one compare per candidate, the run pre-check then dominated ([OPT-LITSCAN] S1)",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
                 .reseeds = true,  .run_term = true,  .scan = PF_SCAN_OFS  } },
     { .c = { "offset-set-bounded", PCREC_NO_OFFSET_SKIP, pf_ofs_bounded_applies },
@@ -10945,14 +11690,14 @@ static const CandRow cand_rows[] = {
       .map = CM_EXACTK, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 3, "offset-set-bounded" } },
       .desc = "forward scan, an offset-k candidate SET was selected, under a $/\\Z/\\z view or a word-context accept ([OPT-K])",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs_bounded,
                 .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
     { .c = { "offset-set", PCREC_NO_OFFSET_SKIP, pf_ofs_applies },
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "offset-set", .map = CM_EXACTK,
       .hands = CT_CAND, .list = { [CAND_ROUTE_DFA] = { "prefilter", 4, "offset-set" } },
       .desc = "forward scan, an offset-k candidate SET was selected: one memchr at the chosen offset k*, the other offsets verified per candidate ([OPT-K])",
-      .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_ofs, .emit_block = pf_block_ofs,
                 .emit = pf_emit_ofs,
                 .reseeds = true,  .run_term = false, .scan = PF_SCAN_OFS  } },
     /* [REQ-HANDOFF-L1] THE HANDOFF RE-ENTERED: below the exact-start rows
@@ -10962,14 +11707,14 @@ static const CandRow cand_rows[] = {
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "handoff", .map = CM_LOWERBOUND,
       .hands = CT_LOWER, .list = { [CAND_ROUTE_DFA] = { "prefilter", 5, "handoff" } },
       .desc = "forward scan of the caller-facing body or of a VM hybrid's inlined prefilter where the req-use table chose `handoff` and, under the byte-rate prior, the landmark's mean gap less K exceeds the mean gap of the start-byte set the row below scans (1/h - K > 1/m; K times h below one where no start-byte row applies): at each restart (start state, no accept pending) the pre-check's landmark is re-found from the scan position (the kept hit while still ahead; none is NOMATCH) and the scan moves to c - K where that is ahead, rounded up to a character start and re-seeded where the machine seeds ([REQ-HANDOFF-L1])",
-      .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .scan = PF_SCAN_LANDMARK } },
+      CAND_DECLINE_RESEED, .u.pf = { .emit = pf_emit_handoff, .reseeds = true, .scan = PF_SCAN_LANDMARK } },
     /* [START-SET] stage 3: the DFA hat, `-bounded` only (see its section). */
     { .c = { "first-memchr-bounded", PCREC_NO_START_SET, pf_first_memchr_bounded_applies },
       .slot = CAND_SLOT_NEXT, .routes = CR_DFA, .tok = "first-memchr-bounded",
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 6, "first-memchr-bounded" } },
       .desc = "[START-SET] the DFA hat: the unanchored forward scan of a SEEDED machine with a plain skip, a start set S (the start_set fact) not nullable with fewer than 256 members, scanned as T = S, a non-empty proper subset of the start state's escape set E, one byte: memchr for it, stopped at n-1, re-seeding the state from the byte before the landing where the skip moved",
-      .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_memchr_bounded, .reseeds = true,
                 .scan = PF_SCAN_BYTE, .scan_set = pf_dfa_start_set } },
     { .c = { "first-class-bounded", PCREC_NO_START_SET, pf_first_class_bounded_applies },
@@ -10977,7 +11722,7 @@ static const CandRow cand_rows[] = {
       .map = CM_EXACT0, .hands = CT_CAND,
       .list = { [CAND_ROUTE_DFA] = { "prefilter", 7, "first-class-bounded" } },
       .desc = "[START-SET] the DFA hat, as first-memchr-bounded with T of several bytes: a 256-entry start_bytes table walk stopped at n-1, re-seeding where the skip moved",
-      .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
+      CAND_DECLINE_RESEED, .u.pf = { .emit_tables = pf_tables_first, .emit_define = pf_define_find_bounded,
                 .emit = pf_emit_first_class_bounded,
                 .reseeds = true, .scan = PF_SCAN_SET, .scan_set = pf_dfa_start_set } },
     /* [START-SET] stage 2: the VM hat, routed on the VM route alone (the DFA
@@ -11140,6 +11885,7 @@ static const CandRow cand_rows[] = {
      * the two answer identically where both apply and its needs are strictly
      * smaller. Both answer without walking, so both take only `EXISTS`. */
     { .c = { "pinned", PCREC_NO_START_PINNED, start_pinned_applies },
+      .decline = { PCREC_DSITE_PINNED, CDR_SEL },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "pinned", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 1, "pinned" } },
       .take = { [CAND_ROUTE_DFA] = { CAND_HAND_EXISTS } },
@@ -11152,6 +11898,7 @@ static const CandRow cand_rows[] = {
       .desc = "end side, bounded evidence: every match is the same number of bytes W (the width fact's interval [W,W]), so the start is the verified end minus W and no reverse machine is emitted ([START-LANDING])",
       .u.recover = { CRA_END_MINUS_W } },
     { .c = { "landing", PCREC_NO_START_LANDING, start_landing_applies },
+      .decline = { PCREC_DSITE_LANDING, CDR_JOB_DFA },
       .slot = CAND_SLOT_RECOVER, .routes = CR_DFA, .tok = "landing", .map = CM_RECOVER,
       .hands = CT_START, .list = { [CAND_ROUTE_DFA] = { "search-start", 3, "landing" } },
       .needs = { [CAND_ROUTE_DFA] = { 0, CN(CAND_SLOT_NEXT) } },
@@ -11272,8 +12019,9 @@ static bool cand_takes(const CandRow *r, const CandSel *s)
  * (`CANDORACLE undeclared-read`), so the check reads the calls the
  * predicates make, not the declarations it holds them to. A check walk
  * (`cand_select_quiet`) is not a read and runs with the stack set aside. A
- * longjmp out of a predicate leaves the depth raised, so the compile's
- * recovery point clears it (src/core/compile.c). */
+ * longjmp out of a predicate leaves the depth raised, so every landing
+ * restores it to its frame's mark (the recovery frame's `cand-eval` row,
+ * src/core/frame.c). */
 #define CAND_EVAL_MAX 64   /* deeper than any acyclic read chain over the slots */
 static _Thread_local int cand_eval_depth;
 static _Thread_local int cand_eval_base;   /* the stack's bottom for the current walk */
@@ -11285,11 +12033,17 @@ static _Thread_local CandSlot cand_eval_slot[CAND_EVAL_MAX];
  * [REQ-HANDOFF-L1] cycle the slot graph declares acyclic in its rows). */
 static _Thread_local uint64_t cand_eval_flags[CAND_EVAL_MAX];
 
-/* `pcrec_cand_eval_reset` (internal.h): empties the stack. */
-void pcrec_cand_eval_reset(void)
+/* `pcrec_cand_eval_mark` / `_unwind_to` (internal.h): the stack's depth
+ * and walk base, packed (both below CAND_EVAL_MAX), and their restore. */
+uintptr_t pcrec_cand_eval_mark(void)
 {
-    cand_eval_depth = 0;
-    cand_eval_base = 0;
+    return (uintptr_t)cand_eval_depth << 16 | (uintptr_t)cand_eval_base;
+}
+
+void pcrec_cand_eval_unwind_to(uintptr_t mark)
+{
+    cand_eval_depth = (int)(mark >> 16);
+    cand_eval_base = (int)(mark & 0xFFFFu);
 }
 static void cand_oracle_fail(const char *what, const char *a, const char *b,
                              const char *site);
@@ -11324,6 +12078,19 @@ static bool cand_applies(CandSlot slot, const CandRow *r, const CandSel *s,
 #define cand_applies(slot, r, s, flags) ((r)->c.applies(s))
 #endif
 
+/* [CHECKERS] U2e-2 R7 the machine a row's `.decline` role names (NULL: no
+ * decline, or no machine to ask). */
+static const Dfa *cand_decline_machine(const CandSel *s, CandDeclineRole role)
+{
+    switch (role) {
+    case CDR_NONE:     return NULL;
+    case CDR_SEL:      return s->d;
+    case CDR_JOB_DFA:  return &s->cx->job->dfa;
+    case CDR_JOB_RDFA: return &s->cx->job->rdfa;
+    }
+    return NULL;   /* no `default:` (-Wswitch) */
+}
+
 static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flags)
 {
     cand_nested_read(slot, s);
@@ -11333,6 +12100,13 @@ static const CandRow *cand_select(CandSlot slot, const CandSel *s, uint64_t flag
         if (pcrec_flags_has(flags, r->c.deny)) continue;
         if (!(r->routes & CAND_ON(s->route))) continue;
         if ((CN(slot) & CAND_HANDED_SLOTS) && !cand_takes(r, s)) continue;
+        /* [CHECKERS] U2e-2 R7 THE DECLINE COLUMN, asked ONCE here, BEFORE
+         * the predicate (the hat's assertions follow its declines,
+         * checkers.md §3.10), so every asker of every slot agrees: e.g. a
+         * form that RE-SEEDS mid-subject writes a one-byte seed, wrong on a
+         * machine whose `reseed` row holds */
+        const Dfa *dm = cand_decline_machine(s, r->decline.role);
+        if (dm && pcrec_dfa_site_declines(dm, r->decline.site)) continue;
         if (cand_applies(slot, r, s, flags)) return r;
     }
     return NULL;
@@ -11432,15 +12206,23 @@ static const char *dfa_match_name(Ctx *cx) { return dfa_match_of(cx)->tok; }
 static bool dfa_match_is_unwrapped(Ctx *cx)
 { return dfa_match_of(cx)->u.finish.act == CAND_FIN_VERIFY; }
 
+/* The plain `_match` body's form (declared at the top). */
+static PcrecFinForm dfa_match_form(Ctx *cx)
+{
+    return dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ? PCREC_FIN_NOMATCH
+         : dfa_match_is_unwrapped(cx) ? PCREC_FIN_VERIFY : PCREC_FIN_FILTER;
+}
+
 /* [MEMFN] R17-b' B3b the start search's proof, read QUIETLY: the admission's
  * `dominated` row reads it as a READ of NEXT (its declared edge); every other
  * reader of the presence links (`set-leads`, the builder) re-reads the same
  * proof as a check walk (the trace build's quiet walk: no record, the read
- * stack set aside), and the facts' `used` record is restored, so the trace
- * stream and `--emit-facts` stay the admission's own. */
+ * stack set aside), and the facts' `used` record is not marked (a quiet
+ * window, `PatFacts.quiet`), so the trace stream and `--emit-facts` stay the
+ * admission's own. */
 static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
 {
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     CandScan cs;
 #ifdef PCREC_CAND_TRACE
     int base = cand_eval_base;
@@ -11452,7 +12234,7 @@ static mf_pres_proof req_pres_proof_quiet(Ctx *cx)
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     return req_pres_proof_of(&cs);
 }
 
@@ -11625,8 +12407,8 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
     const char *kind = pick_kind_name[site_kind_of(cx, SKS_PRE)];
     int base = cand_eval_base;
     /* the facts' `used` record stays the compile's own too: pcrec's own
-     * picks below ask facts as passes */
-    uint32_t used = cx->job->pf.used;
+     * picks below ask facts as passes, in a quiet window */
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     pcrec_cand_trace_quiet++;
     cand_eval_base = cand_eval_depth;
     if (adm == REQ_ADMIT_ONE_ATTEMPT) {
@@ -11777,7 +12559,7 @@ static void req_pick_shadow(Ctx *cx, const mf_site *site)
         }
     }
 out:
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 }
@@ -11880,6 +12662,11 @@ static void cand_rows_selfcheck(void)
         const CandRow *r = &cand_rows[i];
         const CandNode *n = &cand_nodes[r->slot];
         unsigned acc = 0;
+        /* U2e-2 R7: a re-seeding NEXT row carries the `reseed` decline, and
+         * only such a row does (CAND_DECLINE_RESEED) */
+        if ((r->slot == CAND_SLOT_NEXT && r->u.pf.reseeds) !=
+            (r->decline.role == CDR_SEL && r->decline.site == PCREC_DSITE_RESEED))
+            cand_oracle_fail("table-reseed-decline", r->c.name, n->name, "selfcheck");
         if (i > 0 && r->slot < cand_rows[i - 1].slot)
             cand_oracle_fail("table-slot-order", r->c.name, n->name, "selfcheck");
         if (!r->routes || (r->routes & ~n->asks))
@@ -12306,17 +13093,20 @@ static const CandRow *cand_read(CandSlot reader, CandSlot slot, const CandSel *s
  * compile by the walk alone. The read is LOCATE's declared edge
  * (`cand_nodes[LOCATE].reads/under/by[NEXT]`) and, after NEXT's frame
  * closed, its declared kit ask (`kask[NEXT]`, the start set `cand_row_scan`
- * proves, r7 FIX-2). The facts' `used` record is restored (r7 FIX-5,
- * `req_pres_proof_quiet`'s reason: a world that was not built marks nothing).
- * A longjmp out of the fill ends the attempt (a fresh Ctx per attempt), so
- * nothing reads `cx->opt` after it. In the trace build the fill runs with
+ * proves, r7 FIX-2). The facts' `used` record is not marked (a quiet window,
+ * r7 FIX-5, `req_pres_proof_quiet`'s reason: a world that was not built
+ * marks nothing). `cx->opt` and the quiet depth are rows of the recovery
+ * frame (src/core/frame.c `opt`, `facts-quiet`), which every landing
+ * restores to its frame's mark, so a landing that resumes (a decline frame,
+ * a forced ask's frame) never reads this world's values; none reaches this
+ * window today (r163 R-5). In the trace build the fill runs with
  * LOCATE on the predicate stack where the gate asks it from the driver, so
  * its nested selections are checked against LOCATE's declared reads. */
 void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 {
     const pcrec_options *saved = cx->opt;
     pcrec_options *w = pcrec_arena_alloc(&cx->arena, sizeof *w);
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     UnanchStart us;
     *w = *saved;
     w->flags |= PCREC_NO_LANDMARK_WALK;
@@ -12349,7 +13139,7 @@ void pcrec_cand_lmwalk_next_cf(Ctx *cx, PcrecLmwalk *lw)
 #ifdef PCREC_CAND_TRACE
     if (pushed) cand_eval_depth--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     cx->opt = saved;
     lw->cf_done = true;
 }
@@ -13077,6 +13867,8 @@ size_t pcrec_dfa_axis_direction_cands(PcrecAxisCand *out, size_t cap)
  * reporting 0 there would tell a caller the axis has no knob. */
 struct DfaEdge {
     DfaCand c;
+    bool    takes;   /* the state takes an edge (the scan loop), as against
+                      * the table walk; read by `dfa_edge_taken` */
 };
 
 /* The scan-edge axis's first candidate: did `src/opt/scanedge.c` annotate
@@ -13088,8 +13880,8 @@ static bool edge_applies(const CandSel *s)
 }
 
 static const DfaEdge dfa_edges[] = {
-    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies } },
-    { { "table-walk", 0,                  cand_always  } },
+    { { "scan-edge",  PCREC_NO_SCAN_EDGE, edge_applies }, true  },
+    { { "table-walk", 0,                  cand_always  }, false },
 };
 
 /* ---- AXIS I: THE EDGE'S RUN TEST — THE CLASS TABLE'S ANSWER ------------
@@ -13191,10 +13983,15 @@ static const DfaEdge *dfa_edge_of(Ctx *cx, const Dfa *d, int st)
     return DFA_SELECT(DfaEdge, dfa_edges, &s, cx->opt->flags);
 }
 
-/* Did this state take an edge at all — the edge axis's first candidate,
- * asked once here rather than compared against the array at three sites, two
- * of which sit above it. */
-static bool dfa_edge_taken(const DfaEdge *e) { return e == &dfa_edges[0]; }
+/* Did this state take an edge at all: the selected row's own `takes`
+ * column (r147 CAND-NAMED-WALKER: a row's property is a column, never a
+ * lookup of the row by name or position, so a row prepended to `dfa_edges`
+ * cannot re-aim it), asked once here rather than at its two call sites,
+ * both of which sit above it. */
+static bool dfa_edge_taken(const DfaEdge *e)
+{
+    return e->takes;
+}
 
 /* [CHK-2]'s generic walk over axis H. It sits HERE rather than with the
  * other six accessors ~150 lines above because that block is written before
@@ -13222,7 +14019,8 @@ static void emit_scan_defs(StrBuf *c, const DfaForm *f)
         ClsChoice ch;
         scan_choice(f->cx, f->d, f->scan[k], &ch);
         if (pcrec_clskit_test(&ch) == CLS_TEST_KIT)
-            pcrec_clskit_emit_kit(c, scan_name(f, CLS_TEST_KIT, f->scan[k]), &ch.kit, 0xFFu);
+            pcrec_clskit_emit_kit(c, &f->cx->arena, scan_name(f, CLS_TEST_KIT, f->scan[k]),
+                                  &ch.kit, 0xFFu);
     }
 }
 
@@ -13269,7 +14067,7 @@ static PcrecAdvance edge_advance(const DfaForm *f, int head, const char *test, i
     member[0] = test;
     return (PcrecAdvance){
         .stride = 1, .member = member,
-        .set = set, .reverse = f->dir->reverse, .more = f->dir->scan_more,
+        .set = set, .reverse = f->dir->reverse, .more = f->scan_more,
         .peek = f->dir->peek, .step = f->dir->advance, .cursor = f->dir->posv,
         .count = span < 0 ? NULL : "scan_run_length", .count_start = 1,
         .span = span < 0 ? MF_SPAN_UNBOUNDED : (uint64_t)span,
@@ -13300,9 +14098,10 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
     int span = st->scan_span, nx = st->scan_next;
     int acc  = st->up[UPC_PLAIN].accept != 0;
     int facc = (nx < 0) ? 0 : (f->d->st[nx].up[UPC_PLAIN].accept != 0);
-    /* D164 B3 the two cells' VALUES, for a tagged form's `accv`. */
-    int accval  = st->up[UPC_PLAIN].accept;
-    int faccval = (nx < 0) ? 0 : f->d->st[nx].up[UPC_PLAIN].accept;
+    /* D164 B3 the two cells' VALUES, for a form's `accv` (the value kind's
+     * cell rule, U2e-2 R6) */
+    int accval  = acc_cell(f->d, head);
+    int faccval = (nx < 0) ? 0 : acc_cell(f->d, nx);
 
     /* THE COMMENT IS FOUR LINES AND WAS SEVEN. It is emitted once per edge
      * per machine, i.e. up to twelve times per artifact, and MEASURED at ~900
@@ -13337,7 +14136,7 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
      * the loop's own first iteration would have done anyway. */
     const char *test = scan_test(f, head);
     pcrec_sb_printf(c, "%sif (%s == %d && %s && ", ind, f->dir->statev,
-              f->repr->cell_of(head, f->d), f->dir->scan_more);
+              f->repr->cell_of(head, f->d), f->scan_more);
     pcrec_sb_puts(c, test);
     pcrec_sb_puts(c, ") {\n");
     PcrecAdvance ea = edge_advance(f, head, test, span);
@@ -13388,6 +14187,9 @@ static void emit_scan_edge(StrBuf *c, const DfaForm *f, int head)
 
 /* ---- THE DERIVATION: one machine's whole form, selected once ------------ */
 
+static void edge_guard(Ctx *cx, DfaForm *f);
+static bool fold_edge(const DfaForm *f);
+
 /* ONE MACHINE'S WHOLE FORM, built once into `*f`: the six axis selections,
  * the D11 flags and the state expression they pick, the candidate set and the
  * offset-k selection, the stay-skip states, the scan-edge heads, and the two
@@ -13417,10 +14219,29 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
     f->d       = d;
     f->p       = cx->opt->prefix;
     f->dir     = dir;
+    /* [CHECKERS] U2e-2 (b) a reverse walk over a RESOLVE machine (the
+     * UPCOMING-checker build: its twin column exists, checkers.md (b)
+     * "Reads") is bounded by a MOVING FLOOR: `search_from` in ADMIT,
+     * 0 after the switch; the two bound strings are formatted
+     * over the floor variable, so every reader (the tails' bound tests, the
+     * stay skips, the scan edges) stops at the floor with no site of its own */
+    f->bound = dir->bound;
+    if (dir->reverse && pcrec_dfa_resolves(d)) {
+        f->resolves = true;
+        f->bound = dfa_fragf(cx, "%s_floor", dir->c.name);
+    }
+    f->at_bound  = dfa_fragf(cx, dir->at_bound, f->bound);
+    f->scan_more = dfa_fragf(cx, dir->scan_more, f->bound);
     f->from    = dir->reverse ? NULL : "search_from";
     f->lbl     = dir->c.name;
     f->dead    = dir->dead_entry;
     f->landing = false;
+    /* [CHECKERS] U2e-2 (c) the value kind's `accv` local, on every FORWARD
+     * form of a machine whose row declares one (`dist`): every record site
+     * keeps the cell beside the position and `emit_scan_loop` declares and
+     * decodes it. A reverse walk records by MIN instead (`acc_record`). The
+     * tagged row's locals stay hand sites, set by their callers after this. */
+    if (!dir->reverse) f->accv = acc_kind_of(d)->accv;
     f->repr    = DFA_SELECT(DfaRepr, dfa_reprs, &s, flags);
     f->view    = DFA_SELECT(DfaView, dfa_views, &s, flags);
     f->seed    = DFA_SELECT(DfaSeed, dfa_seeds, &s, flags);
@@ -13516,7 +14337,7 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      *      enters. `s0` is exempt for the pass's own reason: the entry
      *      dispatch sends it to the edge path, and so it does every other
      *      head-valued seed since STEP 1.1. */
-    if (f->nscan > 0 && f->pf->u.pf.reseeds && dfa_needs_seed(d))
+    if (f->nscan > 0 && f->pf->u.pf.reseeds && pcrec_dfa_needs_seed(d))
         for (int u = 0; u < d->natoms; u++)
             for (int fam = 0; fam < 2; fam++) {
                 int t = fam ? d->s1g[u] : d->s1u[u];
@@ -13534,9 +14355,147 @@ static void dfa_form_derive(Ctx *cx, const Dfa *d, const UnanchStart *us,
      * `acc->wide_table`. */
     f->tr_fold  = fold_tr(d, f->repr);
     f->acc_fold = fold_acc(d);
+    if (f->resolves) edge_guard(cx, f);
+    f->edge_is_acc = f->resolves && fold_edge(f);
 }
 
 /* ---- THE TABLES, one path called twice ---------------------------------- */
+
+/* One cell of state `i` of a per-state table: the accept bit/value, the twin
+ * state, the edge value. The table loop below is the ONE writer of the
+ * per-state table's row spacing (r174 STRUCTURE-1: the accept, twin and edge
+ * tables were three hand copies of it). */
+typedef int (*StateCellFn)(const DfaForm *f, int i);
+
+static int state_cell_accept(const DfaForm *f, int i)
+{
+    return acc_cell(f->d, i);
+}
+
+static void emit_state_table(StrBuf *c, const DfaForm *f, const char *type,
+                             const char *name, StateCellFn cell)
+{
+    const Dfa *d = f->d;
+    int rep_n = f->repr->acc_wide ? d->ncls : 1;
+    pcrec_sb_printf(c, "    static const %s %s[%d] = {", type, name, d->n * rep_n);
+    int k = 0;
+    for (int i = 0; i < d->n; i++) {
+        int v = cell(f, i);
+        for (int rr = 0; rr < rep_n; rr++, k++) {
+            if (k % 16 == 0) pcrec_sb_puts(c, "\n       ");
+            pcrec_sb_printf(c, " %d,", v);
+        }
+    }
+    pcrec_sb_puts(c, "\n    };\n");
+}
+
+
+/* [CHECKERS] U2e-2 (b) the TWIN column: state -> its RESOLVE twin (the
+ * phase switch's target, `pcrec_dfa_twin`; STOP -> the form's dead cell), a
+ * STATE-valued per-state table in the form's layout (the per-state table
+ * rule: the accept table's row spacing, the form's state cell type). */
+static int state_cell_twin(const DfaForm *f, int i)
+{
+    const int t = pcrec_dfa_twin(f->d, i);
+    return t < 0 ? f->repr->dead_cell : f->repr->cell_of(t, f->d);
+}
+
+static void emit_twin_table(StrBuf *c, const DfaForm *f)
+{
+    /* [M6-READ] every table gets a block comment; lever-only text, not an abi
+     * event (checkers.md r126 rulings (b); closure r174b CLOSURE-3). */
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* The RESOLVE twin of each %s state: where the phase switch\n"
+                    "     * goes at search_from, after which the walk only resolves the\n"
+                    "     * lookbehinds already pending (the dead cell: stop). Rows follow\n"
+                    "     * the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
+    emit_state_table(c, f, f->repr->cell_type,
+                     dfa_fragf(f->cx, "%s_%s_twin", f->p, f->dir->c.name),
+                     state_cell_twin);
+}
+
+/* [CHECKERS] U2e-2 (d) one EDGE cell of state `i`: `1 +` its EDGE ACCEPT
+ * distance (`pcrec_dfa_view_edge`, the plain context: the edge has no next
+ * byte), 0 where it accepts nothing at the edge. */
+static int acc_edge_cell(const Dfa *d, int i)
+{
+    return 1 + pcrec_dfa_view_edge(d, i, UPC_PLAIN);
+}
+
+/* One cell of the EDGE table on form `f`: state `i`'s edge cell where a
+ * reverse run reads its view (`f->edge_read`), 0 where none does (r175
+ * ANSWERS-2: the table, the guard and the fold read one population). */
+static int state_cell_edge(const DfaForm *f, int i)
+{
+    return f->edge_read[i] ? acc_edge_cell(f->d, i) : 0;
+}
+
+/* [CHECKERS] U2e-2 r175 ANSWERS-2/STRUCTURE-2: refuses loudly a `resolves`
+ * form whose value kind is not `dist` while a view a run reads carries an
+ * edge DISTANCE (cell > 1): the record there keeps the position only, so
+ * the distance would be dropped. `dist_accepts` counts the edge over the
+ * SAME views (src/ir/dfa.c `dr_reads`), so it cannot arrive; run before the
+ * fold (`dfa_form_derive`) so a fold can never skip it. Fills
+ * `f->edge_read`. */
+static void edge_guard(Ctx *cx, DfaForm *f)
+{
+    const Dfa *d = f->d;
+    f->edge_read = d->facts.edge_read;
+    if (!f->edge_read)
+        pcrec_ctx_fail(cx, 0, "internal error: a resolves machine reached the "
+                       "emitter without its edge-read population "
+                       "(src/gen/emit_dfa.c, edge_guard)");
+    if (acc_kind_of(d)->dist) return;
+    for (int i = 0; i < d->n; i++)
+        if (state_cell_edge(f, i) > 1)
+            pcrec_ctx_fail(cx, 0, "internal error: a reverse machine's EDGE accept "
+                           "carries a distance on a non-distance value kind "
+                           "(src/gen/emit_dfa.c, edge_guard)");
+}
+
+/* [CHECKERS] U2e-2 r174 STRUCTURE-2: does every EDGE cell a run can read
+ * (`acc_edge_cell` on a view in `f->edge_read`) equal its state's scalar
+ * accept cell (`acc_cell`)? Then at position 0 the edge read records exactly
+ * what the probe there already recorded (the same cell of the same state at
+ * the same position), and the edge table folds into the accept table: a
+ * positive lookbehind never accepts at the edge beyond its plain accept.
+ * [r175 ANSWERS-2] The population is `dist_accepts`' own (the views a run
+ * reads), the one `edge_guard` checks first: a state no run reads is never
+ * read at the edge either, so its cell neither blocks nor permits a fold. */
+static bool fold_edge(const DfaForm *f)
+{
+    const Dfa *d = f->d;
+    for (int i = 0; i < d->n; i++) {
+        if (!f->edge_read[i]) continue;
+        if (acc_edge_cell(d, i) != acc_cell(d, i)) return false;
+    }
+    return true;
+}
+
+/* [CHECKERS] U2e-2 (d) the EDGE table `<p>_<m>_is_accepting_at_edge`, the
+ * termination arm's read (`emit_edge_record`): a per-state table in the
+ * accept table's row spacing, element type by `pcrec_tbl_type` over its
+ * cells (the per-state table rule: a distance above 255 widens it). Its
+ * distances are legal by `edge_guard`, which ran at the form's derivation. */
+static void emit_edge_table(StrBuf *c, const DfaForm *f)
+{
+    const Dfa *d = f->d;
+    int span[2] = { 0, 0 };
+    for (int i = 0; i < d->n; i++) {
+        const int v = state_cell_edge(f, i);
+        if (v > span[1]) span[1] = v;
+    }
+    pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
+    pcrec_sb_printf(c, "    /* 1 + the distance of the accept each %s state answers when\n"
+                    "     * the walk ends at subject position 0, where every lookbehind\n"
+                    "     * still pending resolves as if its body cannot match; 0 where none.\n"
+                    "     * Rows follow the accept table's spacing. */\n", f->dir->c.name);
+    pcrec_sb_cmt_close(c);
+    emit_state_table(c, f, pcrec_tbl_type(span, 2),
+                     dfa_fragf(f->cx, "%s_%s_is_accepting_at_edge", f->p, f->dir->c.name),
+                     state_cell_edge);
+}
 
 /* Every table one machine needs, in the order the emitted function meets
  * them: the byte-class map, the transition and accept tables (each omitted
@@ -13583,16 +14542,18 @@ static void emit_machine_tables(StrBuf *c, const DfaForm *f)
         pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
         f->repr->emit_acc_comment(c, f);
         pcrec_sb_cmt_close(c);
-        emit_acc_table(c, p, dfa_fragf(f->cx, "%s_is_accepting", m), f->d, f->repr);
+        emit_state_table(c, f, acc_cell_type(f->d),
+                         dfa_fragf(f->cx, "%s_%s_is_accepting", p, m), state_cell_accept);
     }
 
     if (f->acc->wide_table) {
         emit_acc_cls_table(c, p, dfa_fragf(f->cx, "%s_is_accepting_by_class", m),
                            f->d);
     }
-    if (f->seed->table) {
-        emit_seed_table(c, p, dfa_fragf(f->cx, "%s_seed_state", m),
-                        f->d, f->d->s1u, f->repr);
+    if (f->seed->emit_table) f->seed->emit_table(c, f);
+    if (f->resolves) {
+        emit_twin_table(c, f);
+        if (!f->edge_is_acc) emit_edge_table(c, f);
     }
     if (f->viewsel) {
         /* The two view tables exist independently of which SELECTOR the
@@ -13664,7 +14625,10 @@ static bool dfa_start_is_scan_head(const Dfa *d)
 static bool dfa_seed_can_be_scan_head(const Dfa *d)
 {
     if (dfa_start_is_scan_head(d)) return true;
-    if (!dfa_needs_seed(d)) return false;
+    /* [CHECKERS] U2e a primed start is any start-index column cell: the
+     * safe over-answer (§3.10) */
+    if (pcrec_dfa_site_declines(d, PCREC_DSITE_SCAN_HEAD)) return true;
+    if (!pcrec_dfa_needs_seed(d)) return false;
     for (int u = 0; u < d->natoms; u++) {
         int a = d->s1u[u], b = d->s1g[u];
         if (a >= 0 && a < d->n && d->st[a].scan_span != 0) return true;
@@ -13679,6 +14643,46 @@ static bool dfa_seed_can_be_scan_head(const Dfa *d)
  * accessors are already named after. */
 static const char *scan_label(const DfaForm *f, const char *tag)
 { return dfa_fragf(f->cx, "%s_%s_scan_%s", f->p, f->lbl, tag); }
+
+/* [CHECKERS] U2e-2 (c) THE FORWARD DECODE, the `dist` row's act and its ONE
+ * home: after the loop, the recorded position moves back by the recorded
+ * cell's distance, so every caller (the search, the landmark verify, the
+ * anchored scan behind `_match` and `__retry`) and every RECOVER row reads a
+ * decoded end. Every exit of the loop is a `break` to here, or an entry
+ * test that leaves before any record. */
+static void avk_scan_close_dist(StrBuf *c, const DfaForm *f)
+{
+    if (!f->accv || f->dir->reverse) return;
+    pcrec_sb_printf(c, "%sif (%s != (size_t)-1) %s -= %s - 1;\n", f->dir->ind,
+              f->dir->recv, f->dir->recv, f->accv);
+}
+
+/* [CHECKERS] U2e-2 (c) the `dist` row's accept value local, declared ONCE
+ * at the top of every forward scan of the form, beside the ONE decode at
+ * the loop's end, so every function that scans the form gets both with no
+ * per-caller line. Initial value `accv_init` (1: "no distance"). */
+static void avk_scan_open_dist(StrBuf *c, const DfaForm *f)
+{
+    if (!f->accv || f->dir->reverse) return;
+    pcrec_sb_printf(c, "%sunsigned %s = %d;\n", f->dir->ind, f->accv,
+                    acc_kind_of(f->d)->accv_init);
+}
+
+/* D164 B3 `tagged`'s hand-named local before a LOWERED forward machine's
+ * scan: its accept carries the distance back to the marked end (§R.3). */
+static void avk_hand_open_tagged(StrBuf *c, const DfaForm *fwd)
+{
+    if (fwd->accv) pcrec_sb_printf(c, "    unsigned %s = 0;\n", fwd->accv);
+}
+
+/* D164 B3 `tagged`'s decode after the reverse pass: the pass started at the
+ * CONSUMED end; the match's end is the marked one, the forward accept's
+ * distance back. */
+static void avk_hand_close_tagged(StrBuf *c, const DfaForm *fwd)
+{
+    if (fwd->accv)
+        pcrec_sb_printf(c, "        match_end_position -= (size_t)__builtin_ctz(%s);\n", fwd->accv);
+}
 
 /* Emits `f`'s whole per-byte state-machine loop: the ordinary table-step
  * body, plus one dispatch to each [OPT-5] scan edge's own bounded-count
@@ -13696,14 +14700,29 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
     const char *lv = scan_label(f, "views");
     const char *le = scan_label(f, "edge");
 
+    /* [CHECKERS] U2e-2 (c) the value kind's scan-loop local (`dist`) and,
+     * at each loop end below, its ONE decode: the row's acts */
+    const AccValueKind *avk = acc_kind_of(f->d);
+    if (avk->scan_open) avk->scan_open(c, f);
+    if (f->resolves) emit_resolve_floor(c, f);
     if (!f->entry_set) f->seed->emit_init(c, f);
     /* A MACHINE ENTERED DEAD HAS NO MATCH, and this is the only place that
      * can say so: the loop's first statement is the accept probe, and the
      * dead state has no row in the accept table. `dead_entry` is the
-     * direction's own "no match" (see `DfaDir`). */
-    if (f->dead && (f->entry_set ? f->entry_dead : dfa_entry_can_be_dead(f->d)))
+     * direction's own "no match" (see `DfaDir`). A form that can be entered
+     * dead and names no statement would step from the dead sentinel (an
+     * out-of-bounds read in the emitted code, K176): refused here, loudly,
+     * for every direction rather than per caller. */
+    if (f->entry_set ? f->entry_dead
+        : f->seeder ? dfa_seeded_entry_can_be_dead(f->cx, f->seeder, f->d)
+        : dfa_entry_can_be_dead(f->d)) {
+        if (!f->dead)
+            pcrec_ctx_fail(f->cx, 0, "internal error: the %s walk can be entered "
+                           "at its dead state and names no statement for it (K176)",
+                           f->lbl);
         pcrec_sb_printf(c, "%sif (%s_%s_is_dead(%s)) %s\n", ind, f->p,
                   f->dir->c.name, f->dir->statev, f->dead);
+    }
     /* THE ONE ENTRY, and it costs at most one compare PER SEARCH rather than
      * per byte. `emit_init` is the only writer of the state variable outside
      * the loop, and a state that is already a head must reach the edge body
@@ -13723,7 +14742,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * folds away and the jump is unconditional — the same text this emitted
      * before, byte for byte, on that half of the population. */
     if (seedhead) {
-        if (f->seed->table || f->entry_set)
+        if (f->seed->emit_table || f->entry_set)
             pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s) && !%s_%s_is_dead(%s))"
                          " goto %s;   // seeded straight onto a scan-edge head\n",
                       ind, f->p, f->dir->c.name, f->dir->statev,
@@ -13780,6 +14799,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
         pcrec_sb_printf(c, "%s    if (%s_%s_is_dead(%s)) break;   // dead: no match can continue\n",
                   ind, f->p, f->dir->c.name, f->dir->statev);
         pcrec_sb_printf(c, "%s}\n", ind);
+        if (avk->scan_close) avk->scan_close(c, f);
         return;
     }
     /* [OPT-EDGE] STEP 1 — THE SHARED SENTINEL, and this is the whole row.
@@ -13834,6 +14854,7 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
     for (int k = 0; k < f->nscan; k++) emit_scan_edge(c, f, f->scan[k]);
     pcrec_sb_printf(c, "%s    goto %s;\n", ind, lv);
     pcrec_sb_printf(c, "%s}\n", ind);
+    if (avk->scan_close) avk->scan_close(c, f);
 }
 
 /* [OPT-REVEND] L1 THE SEEDED REVERSE BLOCK (revend.md §8, locate_finish.md
@@ -13845,19 +14866,31 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
  * caller's, which compares the result per seed).
  *
  * `label` stems the block's edge labels: a second copy of the walk in one
- * function needs its own. `dead_skip`, where non-NULL, is what a DEAD seed
- * does before the block's first view lookup reads `view[row(dead)]` (an
- * out-of-bounds read, revend.md §3.7, X1): a SPECULATIVE seed (rev-end's `n`
- * and `n - 1`, rev-inner's landmark) may be dead; RECOVER's seed is a real
- * forward accept and never is, so it passes NULL and its text is unchanged.
- * The names stay RECOVER's spellings: the one caller that would need others
- * (rev-inner, D151) is filed. */
+ * function needs its own. `dead_skip` (required) is what a DEAD seed does
+ * before the block's first view lookup reads `view[row(dead)]` (an
+ * out-of-bounds read, revend.md §3.7, X1): the caller's own NO-START exit,
+ * the statement it runs when the walk records no start. The reverse pass
+ * finds the start of a match whose end is known; a dead start is the
+ * machine saying no match ends there, i.e. no start for this end. A
+ * SPECULATIVE seed (rev-end's `n` and `n - 1`, rev-inner's landmark) may be
+ * dead, and so may RECOVER's (K176): under a lookahead or a right-hand
+ * context the forward accept is not the reverse seed's own fact. The test is
+ * emitted only where the seed CAN be dead (`emit_scan_loop`), so a machine
+ * whose seed cells are all live keeps its text. `seeder` is the machine whose
+ * accept places the seed, where that is known (RECOVER: the forward machine),
+ * so only the cells its accepts can reach are asked (K176's cost: a default
+ * lookahead whose forward accept already read the reverse seed's context
+ * keeps the walk without the test); NULL for a speculative seed (rev-end's,
+ * the landmark's), which asks every cell. The names stay RECOVER's
+ * spellings: the one caller that would need others (rev-inner, D151) is
+ * filed. */
 static void emit_reverse_block(StrBuf *c, const DfaForm *rev, const char *label,
-                               const char *dead_skip)
+                               const char *dead_skip, const Dfa *seeder)
 {
     DfaForm f = *rev;
     f.lbl = label;
-    if (dead_skip) f.dead = dead_skip;
+    f.dead = dead_skip;
+    f.seeder = seeder;
     emit_scan_loop(c, &f);
 }
 
@@ -13877,7 +14910,7 @@ static void req_handoff_assert_body(Ctx *cx, const Dfa *fd, unsigned act)
     if (act == CRA_SEARCH_FROM)
         pcrec_ctx_fail(cx, 0, "internal error: the [K82] handoff reached the "
                        "start-pinned search, whose answer is its start");
-    if (dfa_needs_gseed(fd))
+    if (pcrec_dfa_needs_gseed(fd))
         pcrec_ctx_fail(cx, 0, "internal error: the [K82] handoff reached an "
                        "unanchored machine with a \\G start family, which "
                        "would read the moved start as the caller's");
@@ -13968,8 +15001,8 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
     pcrec_sb_printf(c, "    size_t scan_position = %s;\n"
                "    size_t last_accept_position = (size_t)-1;\n", fwd->from);
     /* D164 B3 a LOWERED forward machine's accept carries the distance back to
-     * the marked end (`DfaForm.accv`, §R.3). */
-    if (fwd->accv) pcrec_sb_printf(c, "    unsigned %s = 0;\n", fwd->accv);
+     * the marked end (`DfaForm.accv`, §R.3): the `tagged` row's act. */
+    if (acc_kind_of(fwd->d)->hand_open) acc_kind_of(fwd->d)->hand_open(c, fwd);
     /* [START-LANDING] the landing's record, initialised to where the forward
      * walk starts: an unseeded machine (Λ ⇒ L3) is at its start state there,
      * so the NEXT block runs before any accept and overwrites it. */
@@ -14068,12 +15101,14 @@ static void unanch_scan(Ctx *cx, StrBuf *c, DfaForm *fwd, DfaForm *rev,
                "        size_t match_end_position = last_accept_position;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, NULL);
-    pcrec_sb_puts(c, "        if (match_start_position == (size_t)-1) return 0;\n");
+    /* ONE no-start exit, two readers: a walk that records no start and a walk
+     * entered dead (K176) both mean "no start for this end" */
+    const char *nostart = "return 0;";
+    emit_reverse_block(c, rev, dfa_dir_reverse.c.name, nostart, fwd->d);
+    pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) %s\n", nostart);
     /* D164 B3 the reverse pass started at the CONSUMED end; the match's end is
-     * the marked one, the forward accept's distance back. */
-    if (fwd->accv)
-        pcrec_sb_printf(c, "        match_end_position -= (size_t)__builtin_ctz(%s);\n", fwd->accv);
+     * the marked one, the forward accept's distance back: the `tagged` row's act. */
+    if (acc_kind_of(fwd->d)->hand_close) acc_kind_of(fwd->d)->hand_close(c, fwd);
     emit_search_success(cx, c, "match_start_position", "match_end_position", "        ");
     pcrec_sb_puts(c, "    }\n"
                "}\n");
@@ -14121,7 +15156,7 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_ctx_fail(cx, 0, "internal error: RECOVER row '%s' and the path's "
                        "reverse-machine membership disagree", rr->tok);
     if (rmem)                    dfa_form_derive(cx, &job->rdfa, &us, &dfa_dir_reverse, &rev);
-    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa, job->dfa.s0);
+    if (act == CRA_SEARCH_FROM)  start_pinned_assert_routing(cx, &job->dfa);
     if (act == CRA_LANDING)      start_landing_assert_unseeded(cx, &job->dfa);
 
     /* LAYER 2, at file scope and above the body: the accessor blocks — one
@@ -14183,8 +15218,8 @@ static void emit_unanchored(Ctx *cx, const char *fn, PcrecEntry ent)
          * from `search_from` it moves nothing). K >= 0 only: the forward
          * scan's `handoff` row is declined at K < 0 (`req_k_reentry_sound`,
          * span_arms §14.4 L3's REV 3.3 addendum), so no prefilter keeps a
-         * site there; L2 brings its own init with a witness if it re-enters
-         * on a negative K. */
+         * site there. L2 adds none: an AHEAD run's K is never negative and
+         * BACK's `++ rg` run is declined there like any BACK run. */
         if (pcrec_bound_negative(req_handoff_k(cx)))
             pcrec_ctx_fail(cx, 0, "internal error: a prefilter keeps a re-entry "
                                   "site at a negative K");
@@ -14456,7 +15491,7 @@ static int revend_seed_state(const Dfa *d, int nl)
         if (d->st[s].endvar >= 0) return d->st[s].endvar;
         return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s;
     }
-    s = dfa_needs_seed(d) ? d->s1u[upc_of_class(d, d->clsmap[nl])] : d->s0;
+    s = pcrec_dfa_needs_seed(d) ? d->s1u[upc_of_class(d, d->clsmap[nl])] : d->s0;
     if (s < 0) return -1;
     return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s;
 }
@@ -14586,15 +15621,15 @@ static void emit_rev_end_tagged(Ctx *cx, DfaForm *rev, DfaForm *fwd, bool entry,
         pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) revend_end = subject_length - %d;\n",
                         cx->job->mark_prio_c);
     } else if (act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
-        GenNames g;
-        pcrec_gen_names(cx, &g);
-        pcrec_sb_printf(c, "    if (revend_dist & (revend_dist - 1)) {\n"
+        pcrec_sb_puts(c, "    if (revend_dist & (revend_dist - 1)) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = %s(&revend_ctx);\n"
+                   "        ptrdiff_t revend_len = ");
+        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
+        pcrec_sb_puts(c, "(&revend_ctx);\n"
                    "        if (revend_len < 0) return (int)revend_len;\n"
                    "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n", g.matchfn);
+                   "    }\n");
     } else if (act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: never selected (its take
          * cell on CAND_ROUTE_VM omits ENDSET, LR-S3); the ceiling max(D). */
@@ -14793,8 +15828,7 @@ static void isl_tables(Ctx *cx, const char *fn, const char *tag, const Dfa *d,
  * with the search machines' then. */
 static bool isl_retry_emitted(Ctx *cx)
 {
-    return cx->job->nedfa.island && pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT) &&
-           (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0;
+    return cx->job->nedfa.island && dfa_walks(cx, DFA_WALK_RETRY);
 }
 
 /* The search walk's two machines' tables, by name (`fn`: the search body). */
@@ -14998,7 +16032,6 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     bool relocate = tie && tie->u.finish.act == CAND_FIN_SEARCH;
     UnanchStart us;
     DfaForm fwd, rev;
-    GenNames g;
 
     unanch_start(cx, &us);
     /* [START-LANDING] the walk IS a reverse pass: its WINDOW ask must select
@@ -15024,10 +16057,11 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
                  (tagged && !relocate && !dfa_has_eolvar(&job->rdfa));
     UnanchStart rus = us;
     if (formw) rus.eol = rus.endv = rus.viewsel = rus.views = false;
-    dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* ... and no seed table: its seed states are compile-time constants
-     * (`revend_seed_state`), so the axis's `constant` object is the form. */
-    if (formw) rev.seed = &dfa_seeds[1];
+     * (`revend_seed_state`), so AXIS D's `seeded` declines for it and the
+     * selection takes `constant` (r147 CAND-NAMED-WALKER). */
+    rus.formw = formw;
+    dfa_form_derive(cx, &job->rdfa, &rus, &dfa_dir_reverse, &rev);
     /* The walk's front where its body is the entry: PRESENCE, which its own
      * `whole` dominates, so no pre-check is emitted ahead of it (X7). */
     if (entry && req_admit_emits(req_admit(cx)))
@@ -15075,7 +16109,7 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "        if (match_end_position < search_from) break;\n"
                "        size_t match_start_position = (size_t)-1;\n"
                "        size_t rewind_position = match_end_position;\n");
-    emit_reverse_block(c, &rev, "revend", "continue;");
+    emit_reverse_block(c, &rev, "revend", "continue;", NULL);
     pcrec_sb_printf(c, "        if (match_start_position == (size_t)-1) continue;\n"
                "        if (match_start_position < revend_start) {\n"
                "            revend_start = match_start_position;\n"
@@ -15090,14 +16124,15 @@ static void emit_rev_end(Ctx *cx, const char *fn, PcrecEntry ent)
     pcrec_sb_puts(c, "    if (revend_start == (size_t)-1) return 0;\n");
     /* THE TIE ARM: FINISH's row for ENDSET, by its action. */
     if (tie && tie->u.finish.act == CAND_FIN_VERIFY && cand_finish_of(cx) != CAND_ROUTE_VM) {
-        pcrec_gen_names(cx, &g);
-        pcrec_sb_printf(c, "    if (revend_tie) {\n"
+        pcrec_sb_puts(c, "    if (revend_tie) {\n"
                    "        rx_ctx revend_ctx = { .subject = subject, .len = subject_length,"
                    " .pos = revend_start };\n"
-                   "        ptrdiff_t revend_len = %s(&revend_ctx);\n"
+                   "        ptrdiff_t revend_len = ");
+        pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);   /* [U3 3d-C] its twin */
+        pcrec_sb_puts(c, "(&revend_ctx);\n"
                    "        if (revend_len < 0) return (int)revend_len;\n"
                    "        revend_end = revend_start + (size_t)revend_len;\n"
-                   "    }\n", g.matchfn);
+                   "    }\n");
     } else if (tie && tie->u.finish.act == CAND_FIN_VERIFY) {
         /* The VM hat's verify-at over an ENDSET: the ceiling is max(D) = n.
          * Never selected (its take cell on CAND_ROUTE_VM omits ENDSET,
@@ -15248,7 +16283,7 @@ static void emit_landmark_walk(Ctx *cx, const char *fn, PcrecEntry ent)
                "            size_t match_start_position = (size_t)-1;\n"
                "            size_t rewind_position = match_end_position;\n");
     emit_reverse_block(c, &ml, dfa_dir_landmark.c.name,
-                       "{ landmark_position++; continue; }");
+                       "{ landmark_position++; continue; }", NULL);
     pcrec_sb_puts(c, "            if (match_start_position == (size_t)-1) { landmark_position++; continue; }\n"
                "            lmwalk_start = match_start_position;\n"
                "        }\n");
@@ -15370,8 +16405,7 @@ static void emit_anchored_scan(StrBuf *c, const DfaForm *f)
  * dispatch here is the SAME emitted line as the forward scan's, reading the
  * SAME byte (`subject[search_from - 1]`, which for this entry is
  * `subject[ctx->pos - 1]`). */
-static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
-                                    const char *matchfn)
+static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f)
 {
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
     pcrec_sb_puts(c,
@@ -15387,13 +16421,14 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
         " * exhaust -- and this body cannot produce one at all, which is why\n"
         " * (unlike the search-and-filter form) it has no code to forward. */\n");
     pcrec_sb_cmt_close(c);
-    pcrec_sb_printf(c,
-        "%sptrdiff_t %s(const rx_ctx *ctx)\n"
+    pcrec_entry_def_storage(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "ptrdiff_t ");
+    pcrec_entry_call_name(cx, c, PCREC_ENTRY_MATCH);
+    pcrec_sb_puts(c, "(const rx_ctx *ctx)\n"
         "{\n"
         "    const unsigned char *subject = ctx->subject;\n"
         "    size_t subject_length = ctx->len;\n"
-        "    size_t search_from = ctx->pos;\n",
-        pcrec_entry_storage(cx, PCREC_ENTRY_MATCH), matchfn);
+        "    size_t search_from = ctx->pos;\n");
     /* [K50] The caller-startpos guard, which this body did not carry until
      * [K73] went looking for its sites: the search-and-filter form reaches
      * the guard through `<prefix>_search`, and this form calls no search, so
@@ -15433,7 +16468,7 @@ static void emit_anchored_match_def(Ctx *cx, StrBuf *c, const DfaForm *f,
  * Layer 2 -- the anchored machine's state-accessor block -- goes at FILE
  * SCOPE above the entry, exactly where `emit_unanchored` puts the search
  * machines' blocks and for the same reason. */
-void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
+void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c)
 {
     UnanchStart us, aus;
     DfaForm anch;
@@ -15444,7 +16479,7 @@ void pcrec_emit_dfa_anchored_match(Ctx *cx, StrBuf *c, const GenNames *g)
 
     anch.repr->emit_token(c, &anch);
     emit_scan_defs(c, &anch);
-    emit_anchored_match_def(cx, c, &anch, g->matchfn);
+    emit_anchored_match_def(cx, c, &anch);
 }
 
 /* [FINDALL-NEXT] `<p>__retry`, the DFA iterator's retry R (findall_iter.md
@@ -15579,6 +16614,55 @@ static void emit_empty_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                "    return 0;\n}\n");
 }
 
+/* [CHECKERS] U2e-2 (c) one direct-threaded state's accept record at the
+ * position it is at, read from the view `view_state` under atom `atom` (the
+ * view and atom the arm already took its accept from): nothing where that
+ * view does not accept, else `last_accept_position = scan_position;` less the
+ * view's distance under the value kind's cell rule (a constant here; 0 on
+ * every row but `dist`, so the text is today's there). Keyed on the VIEW and
+ * the atom, never the state alone: one state at one position can end two
+ * matches at two distances (`^(?:abcd\b|ab(?=cd))` on `abcde` / `abcd`). */
+static void att_record(StrBuf *c, const Dfa *d, int view_state, int atom,
+                       const char *ind)
+{
+    const AccValueKind *avk = acc_kind_of(d);
+    int cell = avk->cell(d, view_state, atom);
+    if (cell) avk->att_record(c, cell, ind);
+}
+
+/* `att_record`'s act on a row whose cell is not a distance: the record is the
+ * position itself. */
+static void avk_att_record_at(StrBuf *c, int cell, const char *ind)
+{
+    (void)cell;
+    pcrec_sb_printf(c, "%slast_accept_position = scan_position;\n", ind);
+}
+
+/* `att_record`'s `dist` act: the position less the cell's distance (none at
+ * a cell of 1, so the text is the plain record's there). */
+static void avk_att_record_dist(StrBuf *c, int cell, const char *ind)
+{
+    if (cell == 1) avk_att_record_at(c, cell, ind);
+    else pcrec_sb_printf(c, "%slast_accept_position = scan_position - %d;\n", ind, cell - 1);
+}
+
+/* ENG_ATTEMPT's wide class-indexed accept read at table offset `base`, on a
+ * row whose cell is a bit (or B3's set): any nonzero cell records the
+ * position. */
+static void avk_att_wide_bit(StrBuf *c, const char *p, int base)
+{
+    pcrec_sb_printf(c, "            if (%s_is_accepting_by_class[%d + forward_class]) last_accept_position = scan_position;\n",
+              p, base);
+}
+
+/* The `dist` row's wide read: the cell decoded, `cell - 1` bytes back. */
+static void avk_att_wide_dist(StrBuf *c, const char *p, int base)
+{
+    pcrec_sb_printf(c, "            { unsigned accept_cell = %s_is_accepting_by_class[%d + forward_class];\n"
+                 "              if (accept_cell) last_accept_position = scan_position - (accept_cell - 1); }\n",
+              p, base);
+}
+
 /* Emits the ENG_ATTEMPT engine's whole search function `fn` (the doc block
  * above `attempt_entry`): its front, then the per-start attempt loop. */
 static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
@@ -15587,6 +16671,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
     Dfa *d = &job->dfa;
     StrBuf *c = &job->csb;
     const char *p = cx->opt->prefix;
+    const AccValueKind *avk = acc_kind_of(d);
     const char *first = attempt_entry(cx, fn, ent);
 
     pcrec_sb_cmt_open(c, PCREC_CMT_NONESSENTIAL);
@@ -15615,27 +16700,24 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
      * `start == 0` selection this engine already made rather than adding a
      * second. */
     bool acc2 = dfa_has_clsacc(d);
-    bool seed = dfa_needs_seed(d);
+    bool seed = pcrec_dfa_needs_seed(d);
     /* [M6.2 wave D] TWO questions, not one. `gseed` is "does
      * `start == startpos` differ from `start > startpos` at all"; `gtbl` is
      * "does the `\G` family itself vary with the context byte". Both are
      * needed — `\G\bfoo|bar` has one live interior state for
      * `start > startpos` and three for `start == startpos`, so a single flag
      * emits a constant where a table belongs. */
-    bool gseed = dfa_needs_gseed(d);
+    bool gseed = pcrec_dfa_needs_gseed(d);
     /* But `gtbl` is a REFINEMENT of `gseed`, never independent of it, and the
      * `&& gseed` is load-bearing rather than defensive. On a `\G`-free
      * machine `s1g[] == s1u[]` entry for entry, so the loop below answers
-     * exactly what `dfa_needs_seed` answers — true on every `\b` and `(?m)`
+     * exactly what `pcrec_dfa_needs_seed` answers — true on every `\b` and `(?m)`
      * pattern — and without the conjunct those artifacts emit a `gseed[]`
      * table no dispatch ever reads. Found by moving this wave's reference
      * knob to the emitter (see below): with the knob in the analysis both
      * builds emitted the dead table and the byte-identity gate could not see
      * it. */
-    bool gtbl = false;
-    if (gseed)
-        for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
-            if (d->s1g[u] != d->s1g[UPC_PLAIN]) gtbl = true;
+    bool gtbl = gseed && pcrec_dfa_gseed_varies(d);
 #ifdef PCREC_NO_GSTART
     /* [M6.2 wave D] THE REFERENCE-BUILD KNOB, and its PLACEMENT is the whole
      * point of it. `tests/codegen/run_gstart_identity.sh` builds a compiler
@@ -15971,7 +17053,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
         pcrec_sb_puts(c, "        goto *((start == 0) ? ");
         emit_target(c, p, d->s0);
         pcrec_sb_printf(c, " : %s_seed_state[%s_byte_class[subject[start - 1]]]);\n", p, p);
-    } else if (d->s0 == d->s1u[UPC_PLAIN]) {
+    } else if (!pcrec_dfa_boundary_start(d)) {
         pcrec_sb_puts(c, "        goto ");
         if (d->s0 < 0) pcrec_sb_printf(c, "*&&%s_dead;\n", p);
         else           pcrec_sb_printf(c, "*&&%s_s%d;\n", p, d->s0);
@@ -16005,8 +17087,7 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
             int endview = st_emit_endvar(st) >= 0 ? st_emit_endvar(st)
                         : st->eolvar >= 0 ? st->eolvar : i;
             pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-            if (d->st[endview].up[UPC_PLAIN].accept)
-                pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+            att_record(c, d, endview, UPC_PLAIN, "            ");
             pcrec_sb_printf(c, "            goto %s_done;\n        }\n", p);
             if (st->eolvar >= 0) {
                 /* [M6.2 wave C] THE EOL POSITION'S ACCEPT IS CLASS-INDEXED
@@ -16026,20 +17107,19 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
                  * table lookup. `unl` is UPC_PLAIN on any machine without a
                  * newline refinement, which is what keeps the pre-wave text
                  * byte-identical. */
-                const DState *v = &d->st[st->eolvar];
                 pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                if (v->up[unl].accept) pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+                att_record(c, d, st->eolvar, unl, "            ");
                 pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
                           p, st->eolvar, p);
                 pcrec_sb_puts(c, "        }\n");
             }
             pcrec_sb_printf(c, "        {\n"
-                         "            unsigned forward_class = %s_byte_class[subject[scan_position]];\n"
-                         "            if (%s_is_accepting_by_class[%d + forward_class]) last_accept_position = scan_position;\n"
-                         "            scan_position++;\n"
+                         "            unsigned forward_class = %s_byte_class[subject[scan_position]];\n", p);
+            avk->att_wide(c, p, i * d->ncls);
+            pcrec_sb_printf(c, "            scan_position++;\n"
                          "            goto *%s_targets_%d[forward_class];\n"
                          "        }\n",
-                      p, p, i * d->ncls, p, i);
+                      p, i);
         } else if (st_emit_endvar(st) >= 0) {
             /* [M6.2 wave A] THE END VIEW (`\z`), reached on ENG_ATTEMPT only
              * when the pattern also carries a `^`/`\A` — `\Aa\z` is the
@@ -16053,27 +17133,21 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
              * which is why the `endvar < 0` else-branch below is still the
              * pre-wave text, unchanged, for every state of every pattern that
              * has no `\z`. */
-            const DState *endv = &d->st[st_emit_endvar(st)];
             pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-            if (endv->up[UPC_PLAIN].accept)
-                pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+            att_record(c, d, st_emit_endvar(st), UPC_PLAIN, "            ");
             pcrec_sb_printf(c, "            goto %s_done;\n", p);
             pcrec_sb_puts(c, "        }\n");
             if (st->eolvar >= 0) {
-                const DState *v = &d->st[st->eolvar];
                 pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                if (v->up[unl].accept)
-                    pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+                att_record(c, d, st->eolvar, unl, "            ");
                 pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
                           p, st->eolvar, p);
                 pcrec_sb_puts(c, "        }\n");
             }
-            if (st->up[UPC_PLAIN].accept)
-                pcrec_sb_puts(c, "        last_accept_position = scan_position;\n");
+            att_record(c, d, i, UPC_PLAIN, "        ");
             /* both arms above returned or consumed, so pos < n here */
             pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
         } else if (st->eolvar >= 0) {
-            const DState *v = &d->st[st->eolvar];
             /* at an EOL position ($ passable), use the EOL-view state:
              * its accept is correctly priority-pruned and its table
              * carries the $-gated continuations.
@@ -16091,36 +17165,31 @@ static void emit_attempt(Ctx *cx, const char *fn, PcrecEntry ent)
              * The arms only SPLIT when the two bits differ, so a machine with
              * no newline refinement (`unl == UPC_PLAIN`) emits the pre-wave
              * text character for character. */
-            bool a_end = v->up[UPC_PLAIN].accept;
-            bool a_nl  = v->up[unl].accept;
-            if (a_end == a_nl) {
+            /* the two arms merge only where their accept CELLS agree: on a
+             * `dist` machine the two atoms can accept at two distances */
+            if (avk->cell(d, st->eolvar, UPC_PLAIN) == avk->cell(d, st->eolvar, unl)) {
                 pcrec_sb_puts(c, "        if (scan_position == subject_length || (scan_position + 1 == subject_length && "
                            "subject[scan_position] == '\\n')) {\n");
-                if (a_end)
-                    pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
                 pcrec_sb_printf(c, "            if (scan_position >= subject_length) goto %s_done;\n", p);
                 pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
                           p, st->eolvar, p);
                 pcrec_sb_puts(c, "        }\n");
             } else {
                 pcrec_sb_puts(c, "        if (scan_position == subject_length) {\n");
-                if (a_end)
-                    pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+                att_record(c, d, st->eolvar, UPC_PLAIN, "            ");
                 pcrec_sb_printf(c, "            goto %s_done;\n        }\n", p);
                 pcrec_sb_puts(c, "        if (scan_position + 1 == subject_length && subject[scan_position] == '\\n') {\n");
-                if (a_nl)
-                    pcrec_sb_puts(c, "            last_accept_position = scan_position;\n");
+                att_record(c, d, st->eolvar, unl, "            ");
                 pcrec_sb_printf(c, "            goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n",
                           p, st->eolvar, p);
                 pcrec_sb_puts(c, "        }\n");
             }
-            if (st->up[UPC_PLAIN].accept)
-                pcrec_sb_puts(c, "        last_accept_position = scan_position;\n");
+            att_record(c, d, i, UPC_PLAIN, "        ");
             /* not an EOL position implies pos < n: consume directly */
             pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
         } else {
-            if (st->up[UPC_PLAIN].accept)
-                pcrec_sb_puts(c, "        last_accept_position = scan_position;\n");
+            att_record(c, d, i, UPC_PLAIN, "        ");
             pcrec_sb_printf(c, "        if (scan_position >= subject_length) goto %s_done;\n", p);
             pcrec_sb_printf(c, "        goto *%s_targets_%d[%s_byte_class[subject[scan_position++]]];\n", p, i, p);
         }
@@ -16475,7 +17544,7 @@ static int req_run_at(Ctx *cx, ReqAdmit admit)
         if (run >= 0 && cls->pres[run].verify && cls->run.has_scan) return cls->run.scan;
     }
     if (!pcrec_artifact_has_dfa_scan(cx)) return -1;
-    uint32_t used = cx->job->pf.used;
+    cx->job->pf.quiet++;   /* the asks below mark no `used` bit */
     int at = -1;
     bool refused = false;
 #ifdef PCREC_CAND_TRACE
@@ -16522,7 +17591,7 @@ done:
     cand_eval_base = base;
     pcrec_cand_trace_quiet--;
 #endif
-    cx->job->pf.used = used;
+    cx->job->pf.quiet--;
     if (refused)
         pcrec_ctx_fail(cx, 0, "internal error: the memfn kit refused the `@` table's "
                        "cover-row phase-1 ask (src/gen/emit_dfa.c, req_run_at)");
@@ -17227,9 +18296,8 @@ static void emit_dfa_stamps(Ctx *cx, StrBuf *c, const char *upper)
      * what surfaced it was 1,185 corpus artifacts moving exactly 0 bytes in a
      * change that was supposed to move every artifact. */
     pcrec_sb_stampf(c, upper, "MAX_EMIT_BYTES", "%llu",
-              cx->opt->max_emit_bytes
-                  ? (unsigned long long)cx->opt->max_emit_bytes
-                  : (unsigned long long)PCREC_MAX_EMIT_BYTES);
+              (unsigned long long)pcrec_limit_value(
+                  cx, PCREC_LIMIT_ID(PCREC_MAX_EMIT_BYTES)));
     pcrec_sb_puts(c, "\n");
 }
 
@@ -17327,6 +18395,10 @@ void pcrec_emit_dfa(Ctx *cx)
      * the two artifact kinds put their engine line at the same point of the
      * file and a reader (or a grep) finds it in one place. */
     emit_dfa_stamps(cx, c, g.upper);
+    /* [CHECKERS] U2e-2 (a) the priming tables, once at file scope, before
+     * either entry branch (the byte path's one pool emit site); nothing on
+     * an artifact with no primed machine */
+    prime_pool_emit(cx, c);
     /* [COMPOUND] E0c: every matcher entry below is written through its
      * `entry_rows[]` row's combinator emitter (src/gen/emit_comb.c); this
      * function says what each is built from and in which order. */
@@ -17363,12 +18435,8 @@ void pcrec_emit_dfa(Ctx *cx)
      * reading of the predicate that chose it. */
     /* [EMIT-ENTRIES] `_match_caps` reaches `_match` on the first two forms,
      * so an omitted `_match` is an omitted pair there. */
-    if (pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH) ||
-        pcrec_entry_emitted(cx, PCREC_ENTRY_MATCH_CAPS)) {
-        const PcrecFinish fin = {
-            dfa_match_of(cx)->u.finish.act == CAND_FIN_NOMATCH ? PCREC_FIN_NOMATCH
-            : dfa_match_is_unwrapped(cx) ? PCREC_FIN_VERIFY : PCREC_FIN_FILTER,
-            NULL };
+    if (dfa_match_entries_emitted(cx)) {
+        const PcrecFinish fin = { dfa_match_form(cx), NULL };
         const PcrecEntryText t = { .fin = &fin };
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_MATCH, &t);
         pcrec_emit_entry(cx, &g, PCREC_ENTRY_MATCH_CAPS, &t);
@@ -17382,7 +18450,7 @@ in_entries:
     if (pcrec_entry_emitted(cx, PCREC_ENTRY_NEXT)) {
         const PcrecIterText it = {
             .vm = false,
-            .retry = (pcrec_iter_retry_of(cx)->needs & PCREC_ITER_NEEDS_NEDFA) != 0,
+            .retry = dfa_walks(cx, DFA_WALK_RETRY),
         };
         const PcrecEntryText t = { .iter = &it };
         if (it.retry) pcrec_emit_dfa_retry(cx, c);

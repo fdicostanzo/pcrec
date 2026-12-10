@@ -1,0 +1,16 @@
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | nested/sequential probe: subjects 186 mismatches 0
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | programs 90 subjects 2790 mismatches 0
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | pgraph comparisons: 56 subject lines, 0 DIFF
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | nested/sequential probe: subjects 186 mismatches 0
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | programs 90 subjects 2790 mismatches 0
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=any | pgraph comparisons: 56 subject lines, 0 DIFF
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | nested/sequential probe: subjects 186 mismatches 12
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | programs 90 subjects 2790 mismatches 603
+PEEK_MODE=member PEEK_LIFE=keep PEEK_READ=all | pgraph comparisons: 56 subject lines, 10 DIFF
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}${/^a|b/ & /./}/   subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /^${/^a|b/ & /./}b/ & /../         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}b/ & /^.b/         subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /(?:${/^a|b/ & /./}b)+/ & /.+/     subjects 31 mismatches 0 SEARCHED states 4 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /(?:${/b|^a/ & /.+/})+a/           subjects 31 mismatches 0 SEARCHED states 3 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | /${/^a|b/ & /./}/ & ~/b/           subjects 31 mismatches 0 SEARCHED states 2 
+PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | nested/sequential probe: subjects 186 mismatches 0

@@ -11,13 +11,11 @@ export LC_ALL=C
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 pass=0; fail=0
-# The independent population: the same files, counted by git rather than by
-# the scanner's own walk (a tree outside git falls back to find).
-if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    n=$(git -C "$ROOT_DIR" ls-files --cached --others --exclude-standard -- 'src/*.[ch]' 'cli/*.[ch]' 'lib/*.[ch]' | wc -l)
-else
-    n=$(find "$ROOT_DIR/src" "$ROOT_DIR/cli" "$ROOT_DIR/lib" -name '*.[ch]' | wc -l)
-fi
+# The independent population: the same files, counted by the ONE lister
+# (tests/lib/list_files.sh: git at a work tree's top, else find). Floor 60 =
+# about half the measured sources (2026-12-06).
+. "$ROOT_DIR/tests/lib/list_files.sh"
+n=$(list_files "$ROOT_DIR" 60 '^(src|cli|lib)/.*\.[ch]$' | grep -c .) || n=0
 out=$(python3 -I "$SCRIPT_DIR/stmt_writer_scan.py" "$ROOT_DIR" "$n" 2>&1); rc=$?
 printf '%s\n' "$out"
 pass=$(printf '%s\n' "$out" | grep -c '^PASS:')

@@ -1,0 +1,29 @@
+g5 v1 K=-3 HOLDS pin/by-class:F0/1097,A0/1066,mv1711,rt0,fb0,ctl noreseed=wrong 538 pinb/by-class:F0/1097,A0/1066,mv2046,rt0,fb335,ctl noretest=IDENTICAL
+g5 v3 K=-4 HOLDS pin/by-class:F0/867,A0/880,mv959,rt0,fb0,ctl noreseed=wrong 313 pinb/by-class:F0/867,A0/880,mv1310,rt0,fb351,ctl noretest=IDENTICAL
+g5 v2 K=-2 HOLDS pin/by-class:F0/1095,A0/1065,mv1744,rt0,fb0,ctl noreseed=wrong 550 pinb/by-class:F0/1095,A0/1065,mv2080,rt0,fb336,ctl noretest=IDENTICAL
+g5 v4 K=-3 HOLDS pin/by-class:F0/888,A0/909,mv2330,rt0,fb0,ctl noreseed=wrong 389 pinb/by-class:F0/888,A0/909,mv2545,rt0,fb215,ctl noretest=IDENTICAL
+g5 v5 K=-3 HOLDS pin/by-class:F0/740,A0/717,mv2948,rt0,fb0,ctl noreseed=wrong 475 pinb/by-class:F0/740,A0/717,mv3210,rt0,fb262,ctl noretest=IDENTICAL
+g5 v6 K=-2 HOLDS pin/by-class:F0/864,A0/871,mv2330,rt0,fb0,ctl noreseed=wrong 384 pinb/by-class:F0/864,A0/871,mv2534,rt0,fb204,ctl noretest=IDENTICAL
+g5 v7 K=-4 HOLDS pin/by-class:F0/550,A0/554,mv1540,rt0,fb0,ctl noreseed=wrong 136 pinb/by-class:F0/550,A0/554,mv1878,rt0,fb338,ctl noretest=IDENTICAL
+g5 v8 K=-3 HOLDS pin/plain:F0/1358,A0/1305,mv687,rt687,fb0,ctl noreseed=wrong 167 pinb/plain:F0/1358,A0/1305,mv836,rt836,fb149,ctl noretest=wrong 145
+g5 v10 K=0 HOLDS pin/plain:F0/164,A0/156,mv426,rt426,fb0,ctl noreseed=wrong 23 pinb/plain:F0/164,A0/156,mv836,rt836,fb410,ctl noretest=wrong 0
+g5 v9 K=-2 HOLDS pin/plain:F0/1446,A0/1384,mv817,rt817,fb0,ctl noreseed=wrong 180 pinb/plain:F0/1446,A0/1384,mv926,rt926,fb109,ctl noretest=wrong 159
+g4 a01 K=-3 HOLDS pin/by-class:F0/1331,A0/1317,mv543,rt0,fb0,ctl noreseed=wrong 193 pinb/by-class:F0/1331,A0/1317,mv640,rt0,fb97,ctl noretest=IDENTICAL
+g4 a23 K=-2 HOLDS pin/by-class:F0/1155,A0/1149,mv1463,rt0,fb0,ctl noreseed=wrong 257 pinb/by-class:F0/1155,A0/1149,mv1597,rt0,fb134,ctl noretest=IDENTICAL
+g4 a18 K=-2 HOLDS pin/plain:F0/422,A0/452,mv0,rt0,fb0,ctl noreseed=wrong 0 pinb/plain:F0/422,A0/452,mv0,rt0,fb0,ctl noretest=wrong 0
+g4 a25 K=-4 HOLDS pin/plain:F0/1595,A0/1559,mv0,rt0,fb0,ctl noreseed=wrong 0 pinb/plain:F0/1595,A0/1559,mv0,rt0,fb0,ctl noretest=wrong 0
+g4 a26 K=-2 HOLDS pin/plain:F0/1564,A0/1531,mv1844,rt1844,fb0,ctl noreseed=wrong 227 pinb/plain:F0/1564,A0/1531,mv1912,rt1912,fb68,ctl noretest=wrong 233
+g4 a27 K=-2 HOLDS pin/plain:F0/997,A0/958,mv788,rt788,fb0,ctl noreseed=wrong 243 pinb/plain:F0/997,A0/958,mv890,rt890,fb102,ctl noretest=wrong 219
+g4 a28 K=-2 HOLDS pin/plain:F0/1035,A0/948,mv1196,rt1196,fb0,ctl noreseed=wrong 201 pinb/plain:F0/1035,A0/948,mv1490,rt1490,fb294,ctl noretest=wrong 181
+g4 a29 K=-2 HOLDS pin/plain:F0/2367,A0/2366,mv0,rt0,fb0,ctl noreseed=wrong 0 pinb/plain:F0/2367,A0/2366,mv0,rt0,fb0,ctl noretest=wrong 0
+g4 a31 K=-2 HOLDS pin/plain:F0/2058,A0/2140,mv0,rt0,fb0,ctl noreseed=wrong 0 pinb/plain:F0/2058,A0/2140,mv0,rt0,fb0,ctl noretest=wrong 0
+g4 a33 K=-2 HOLDS pin/by-class:F0/237,A0/247,mv82,rt0,fb0,ctl noreseed=wrong 25 pinb/by-class:F0/237,A0/247,mv471,rt0,fb389,ctl noretest=IDENTICAL
+g4 a34 K=-2 HOLDS pin/plain:F0/1185,A0/1219,mv1398,rt1398,fb0,ctl noreseed=wrong 274 pinb/plain:F0/1185,A0/1219,mv1635,rt1635,fb237,ctl noretest=wrong 229
+gW wB K=0 HOLDS pin/by-class:F0/113,A0/100,mv172,rt0,fb0,ctl noreseed=wrong 17 pinb/by-class:F0/113,A0/100,mv465,rt0,fb293,ctl noretest=IDENTICAL
+gW wS K=0 HOLDS pin/plain:F0/1582,A0/1572,mv135,rt135,fb0,ctl noreseed=wrong 16 pinb/plain:F0/1582,A0/1572,mv316,rt316,fb181,ctl noretest=wrong 0
+gW f6 K=-4 HOLDS pin/plain:F0/1646,A0/1598,mv630,rt630,fb0,ctl noreseed=wrong 314 pinb/plain:F0/1646,A0/1598,mv686,rt686,fb56,ctl noretest=wrong 0
+gK k1 K=2 HOLDS pin/viewed:F0/487,A0/445,mv805,rt0,fb0,ctl noreseed=wrong 96 pinb/viewed:F0/487,A0/445,mv1447,rt0,fb642,ctl noretest=IDENTICAL
+gF c2 K=0 FAILS pin/plain:F13/179,A23/198,mv1390,rt1390,fb0,ctl noreseed=wrong 1 pinb/plain:F13/179,A23/198,mv2285,rt2285,fb895,ctl noretest=wrong 13
+gF w5 K=-4 FAILS pin/plain:F147/1003,A176/965,mv1164,rt1164,fb0,ctl noreseed=wrong 197 pinb/plain:F147/1003,A176/965,mv1249,rt1249,fb85,ctl noretest=wrong 147
+gF w1 K=0 FAILS pin/plain:F41/291,A45/304,mv1768,rt1768,fb0,ctl noreseed=wrong 60 pinb/plain:F41/291,A45/304,mv1947,rt1947,fb179,ctl noretest=wrong 41
+gF c1 K=0 FAILS pin/plain:F13/179,A23/198,mv1390,rt1390,fb0,ctl noreseed=wrong 1 pinb/plain:F13/179,A23/198,mv2670,rt2670,fb1280,ctl noretest=wrong 13

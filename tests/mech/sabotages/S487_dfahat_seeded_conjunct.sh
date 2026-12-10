@@ -25,7 +25,7 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern '\''a+|b+
 SAB_REACH_EXPECT='REACH-UNSEEDED-SKIP'
 SAB_EXPECT=UNDETECTED
 SAB_COUNT=1
-SAB_BEFORE='    if (!dfa_needs_seed(s->d)) return false;
+SAB_BEFORE='    if (!pcrec_dfa_needs_seed(s->d)) return false;
     if (ss->nullable) return false;'
 SAB_AFTER='    /* SABOTAGE S487: the seeded conjunct removed */
     if (ss->nullable) return false;'

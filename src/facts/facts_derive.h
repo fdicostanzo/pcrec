@@ -113,6 +113,16 @@ typedef struct {
     long long off;
 } RbRun;
 
+/* A RUN CANDIDATE: a run with its CONSUMED EXTENT, the positions `[lo, hi)`
+ * of `run` every match consumes (`[0, run.n)` for a run that lies wholly
+ * inside every match; possibly empty). The one record TOP's rows build, its
+ * `displaces` cells read and the walk returns ([REQ-CAND-STRUCT], span_arms
+ * §14.3 D-5), so a run never travels apart from its extent. */
+typedef struct {
+    RbRun run;
+    int lo, hi;
+} RbCand;
+
 static inline bool rb_has(const RbSet *s, int b)
 {
     return b >= 0 && (s->bits[b >> 3] & (unsigned char)(1u << (b & 7))) != 0;
@@ -161,6 +171,10 @@ typedef struct {
      * `-fno-req-handoff` (no handoff row). Read only by TOP's BACK row's
      * `displaces`. */
     bool fwd_reentry;
+    /* l2fix R-3 (span_arms §14.4 L2): are the `handoff` rows not denied
+     * (`-fno-req-handoff` absent)? The route flag, not a per-artifact fact:
+     * TOP joins the right guard only where this holds (`rb_top_rg`). */
+    bool handoff;
 } ReqWalkParams;
 
 /* THE CORE FACTS from ONE walk of the lowered tree: the whole necessary set
@@ -173,13 +187,12 @@ typedef struct {
  * `p->max_pieces` width groups. span_arms L1: `*never` is the root's NEVER
  * bit (§14.3 D-9), true where the walk proved no attempt can match (an empty
  * meet of two necessary conditions, or an empty class), listed as
- * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `[*cons_lo,
- * *cons_hi)` is the run's CONSUMED EXTENT, the positions of `*run` every
- * match consumes (`[0, run->n)` but where TOP's BACK row chose a run that
- * begins inside a lookbehind; possibly empty). */
+ * `req_whole_run`'s why `dead`. span_arms L3 (§14.3 D-5): `*run` carries
+ * the run's CONSUMED EXTENT beside it (`RbCand`: `[0, run.n)` but where
+ * a TOP row chose a run that begins inside a lookbehind or ends inside a
+ * lookahead; possibly empty). */
 void pcrec_req_walk(Ctx *cx, const Ast *root, const ReqWalkParams *p,
-                    RbSet *set, RbRun *run, int *cons_lo, int *cons_hi,
-                    PdDesc *pieces, bool *never);
+                    RbSet *set, RbCand *run, PdDesc *pieces, bool *never);
                                                         /* src/facts/req.c */
 
 /* THE DERIVED FACTS, speed choices over the core ones, composed in
@@ -217,13 +230,13 @@ void pcrec_run_pin(const KsetWalk *o, const ReqRun *r, const uint32_t *rate,
                    RunPin *pin);
                                                         /* src/facts/kset.c */
 
-/* [START-LANDING] the k-set walk's iterator's two other consumers
+/* [START-LANDING] the k-set walk's iterator's other consumers
  * (docs/design/start_landing.md §2.7, §3.1): the BYTE WIDTH INTERVAL
- * `[bmin, bmax]` over the union frontier, assertions passed; and the
+ * (`pcrec_width_walk`, NFA-grain, public: facts/nfa_width.h); and the
  * ONE-CHARACTER fact Λ over its exact closure, per byte, `PF_WHY_NONE` where it
  * holds and its decline otherwise. The encoding DESCRIPTOR is a declared
- * input (carve-out (d)). Both over the wrapped `Job.nfa` from `anch_start`. */
-void      pcrec_width_walk(Ctx *cx, const Nfa *nfa, long long *bmin, long long *bmax);
+ * input (carve-out (d)). Over the wrapped `Job.nfa` from `anch_start`. */
+#include "facts/nfa_width.h"
 PfWhyCode pcrec_land_char(Ctx *cx, const Nfa *nfa, const PcrecEnc *e, bool *wide);
 /* [NEVER-MATCH] the never-match proof over the compile's final machines
  * (src/facts/kset.c). */

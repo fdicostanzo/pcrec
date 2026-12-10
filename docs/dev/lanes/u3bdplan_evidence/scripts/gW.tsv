@@ -1,0 +1,3 @@
+f6	(?<=YZQW)(?:bYZQW)*[^b]	YZQW,bYZQW,b,x,Y,?
+wB	(?<=ab)c\b	ab,c,a,b,x,?
+wS	(?<!item )done	item ,done, ,x,?

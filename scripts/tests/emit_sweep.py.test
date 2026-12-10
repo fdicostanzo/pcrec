@@ -10,6 +10,7 @@
 # patterns-file escape round-trip. Needs a built pcrec: PCREC=..., default
 # <repo>/build/pcrec; a missing binary is a FAIL, never a skip. ~30 s.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")/.." && pwd)
 ES=$here/emit_sweep.py
 PCREC=${PCREC:-$here/../build/pcrec}
@@ -55,7 +56,7 @@ sweep --extra=-fno-scan-edge; rc=$?
 # composition stream alone, FULL population (~13 s each), one binary.
 # PYTHONPATH: the plant is a COPY outside scripts/, so emit_sweep's own
 # sys.path inserts (SCRIPT_DIR, tests/memfn for target_text) point nowhere.
-csweep() { PYTHONPATH="$here:$here/../tests/memfn" "$TIMEOUT_BIN" 300 python3 "${ESX:-$ES}" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
+csweep() { PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" "$TIMEOUT_BIN" 300 python3 "${ESX:-$ES}" --ref-bin "$PCREC" --bin "$PCREC" --no-self-check \
     --streams composition --no-differ-floor --tree "$here/.." --out "$T/out" --jobs 4 "$@" > "$T/log" 2>&1; }
 csweep --extra=--engine=vm; rc=$?
 [ "$rc" = 0 ] && ok "composition floors: the --engine=vm arm is clean at its own floors" \
@@ -85,6 +86,41 @@ for which in producing artifacts; do
     cp "$ES" "$T/es_plant.py"
 done
 
+# [r198 PINS-3] the PLAIN arm and the `-e utf8` arm carry composition floors too
+# (PINS, COMPOSITION_EXTRA_PINS[("-e","utf8")]); the vm-arm loop above plants
+# only its own entry, so these two sat 2/4 below measured with nothing able to
+# fail them. One plant per floor key per arm: clean at the pins, then each floor
+# raised by one (a python-appended assignment, not a sed) goes red.
+for armname in plain utf8; do
+    if [ "$armname" = plain ]; then arm_args=(); tbl='PINS'; else arm_args=(--extra-base="-e utf8"); tbl='COMPOSITION_EXTRA_PINS[("-e", "utf8")]'; fi
+    csweep "${arm_args[@]}"; rc=$?
+    [ "$rc" = 0 ] && ! grep -q 'COMPOSITION FLOORS: NOT APPLIED' "$T/log" \
+        && ok "composition floors: the $armname arm is clean at its floors APPLIED" \
+        || bad "$armname composition rc=$rc: $(grep 'VIOLATION\|NOT APPLIED' "$T/log" | head -3)"
+    arm_pin=$(python3 - "$here" "$tbl" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+d = eval("es." + sys.argv[2])
+print(d["composition_producing_floor"], d["composition_artifacts_floor"])
+PY
+)
+    set -- $arm_pin
+    for which in producing artifacts; do
+        cur=$1; [ "$which" = artifacts ] && cur=$2
+        python3 - "$ES" "$T/es_plant.py" "$tbl" "$which" <<'PY'
+import sys
+src = open(sys.argv[1]).read()
+hook = 'if __name__ == "__main__":\n    completion_trailer()'
+assert src.count(hook) == 1
+plant = '%s["composition_%s_floor"] += 1\n' % (sys.argv[3], sys.argv[4])
+open(sys.argv[2], "w").write(src.replace(hook, plant + hook))
+PY
+        ESX="$T/es_plant.py" csweep "${arm_args[@]}"; rc=$?
+        [ "$rc" = 1 ] && grep -q "COMPOSITION ${which^^} FLOOR VIOLATION: $cur < $((cur+1))" "$T/log" \
+            && ok "plant: $armname-arm $which composition floor $cur -> $((cur+1)) goes red" \
+            || bad "plant $armname $which floor +1: rc=$rc (want 1 with a $which VIOLATION line)"
+    done
+done
+
 # [SWFIX] OPT-IN (EMIT_SWEEP_VARIANT_PLANTS=1; needs git history, builds two
 # compilers, ~2 min): the VARIANT_PINS floors are held on a FULL-population
 # variant run only, so the planted checks run one real cell (plain, utf8): clean
@@ -96,7 +132,7 @@ if [ "${EMIT_SWEEP_VARIANT_PLANTS:-0}" = 1 ]; then
     # boxlock run takes the lock first and the timeout starts after it; the
     # child sees the lock held and does not re-take it. Same rule as chainrun's
     # heavy stages (wait not counted in the cap).
-    vsweep() { PYTHONPATH="$here" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
+    vsweep() { PYTHONPATH="$here:$here/../tests/memfn:$here/../tests/lib" bash "$here/boxlock" run --label emit_sweep-plants -- "$TIMEOUT_BIN" 900 python3 "$1" --ref HEAD --tree-rev HEAD --variant plain --bases utf8 \
         --no-self-check --tree "$here/.." --out "$T/vout" --jobs 4 > "$T/vlog" 2>&1; }
     vsweep "$ES"; rc=$?
     [ "$rc" = 0 ] && ok "variant cell plain/utf8 clean at its pins" || bad "variant cell rc=$rc: $(grep 'FLOOR' "$T/vlog" | head -3)"
@@ -110,7 +146,7 @@ PY
     python3 - "$ES" "$T/es_vplant.py" "$1" "$2" <<'PY'
 import sys
 src = open(sys.argv[1]).read()
-hook = 'if __name__ == "__main__":\n    main()'
+hook = 'if __name__ == "__main__":\n    completion_trailer()'
 assert src.count(hook) == 1
 plant = ('VARIANT_PINS[("plain", "utf8")]["tags"]["stderr"]["stderr-default"] += 1\n'
          'VARIANT_PINS[("plain", "utf8")]["reach"]["c-default"] += 1\n')
@@ -286,6 +322,26 @@ assert dd(ref, b"a\t9\nb\t3\n", d={(f, "a"): False}) == []
 assert dd(ref, b"a\t1\nb\t3\n", d={(f, "a"): False})   # declared a did not move
 PY
 
+# KEY@ORDER renumbering with TWO declared rows of one key (r171 IDENTITY-1):
+# both rules renumber in DESCENDING order, so the key's other rows land back
+# on their REF orders; a real mover beside them still fails.
+python3 - "$here" <<'PY' && ok "dumps KEY@ORDER: two rows of one key" || bad "dumps KEY@ORDER two-row control"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+f = "--list-axes"
+ref = b"seed\t1\tseeded\nseed\t2\tconstant\n"
+head = b"seed\t1\tp1\nseed\t2\tp2\nseed\t3\tseeded\nseed\t4\tconstant\n"
+nw = frozenset({(f, "seed@1"), (f, "seed@2")})
+assert es.dumps_declared_delta(f, ref, head, {}, frozenset(), nw) == []
+assert es.dumps_declared_delta(f, ref, head.replace(b"\tconstant\n", b"\tconst\n"), {}, frozenset(), nw)
+gn = frozenset({(f, "seed@1"), (f, "seed@2")})
+assert es.dumps_declared_delta(f, head, ref, {}, gn) == []
+assert es.dumps_declared_delta(f, head, ref.replace(b"\tconstant\n", b"\tconst\n"), {}, gn)
+# interleaved: new rows at 1 and 3 around an old row
+assert es.dumps_declared_delta(f, b"a\t1\tx\na\t2\ty\n",
+    b"a\t1\tn\na\t2\tx\na\t3\tm\na\t4\ty\n", {}, frozenset(),
+    frozenset({(f, "a@1"), (f, "a@3")})) == []
+PY
+
 # the selfcheck gate: declarations apply to the real comparison only, and a
 # variant's selfcheck-NAME label is a self-check too.
 python3 - "$here" <<'PY' && ok "dumps declarations: selfcheck gate" || bad "dumps declarations gate control"
@@ -296,6 +352,62 @@ assert dec("real", "", "", "f:n") == ((), (), ["f:n"])
 assert dec("plain-byte", "", "f:x") == ((), ["f:x"], ())
 assert dec("selfcheck", "f:a", "f:x", "f:n") == ((), (), ())
 assert dec("selfcheck-plain", "f:a", "f:x", "f:n") == ((), (), ())
+PY
+
+# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (--decline-normalize), both
+# directions on each stream kind of its table: a declined working side equal
+# to the reference once the stamp line set is removed is a decline; a declined
+# side that ALSO moved a non-stamp line, and a stamp-only move WITHOUT the
+# decline mark, are not. Texts shaped as the step-3 binary prints them
+# (rev111_surfaces.sh's set: three artifact lines, four under -fcomments, two
+# facts rows per encoding, the listing's role line). A plant that drops a
+# kind's rows (the facts rows: r194 F1) fails its kind's first assertion.
+python3 - "$here" <<'PY' && ok "decline normalizer: every stream kind, both directions" || bad "decline normalizer control"
+import sys; sys.path.insert(0, sys.argv[1]); import emit_sweep as es
+W1 = '"(\\?<=...) at pattern offset 0"'
+W2 = '"lookaround DFA: 16386 cells > budget 16384 at pattern offset 0"'
+def art(sel, why, cmt=False, body="int x;"):
+    L = []
+    if cmt: L.append("/* Engine: vm (forced by: %s) */" % why.strip('"'))
+    L += ['#define RX_ENGINE "vm"', '#define RX_ENGINE_SEL "%s"' % sel, "#define RX_ENGINE_WHY %s" % why,
+          body, "    .engine_why = %s," % why]
+    return ("\n".join(L) + "\n").encode()
+def facts(sel, why, other="1"):
+    L = ["#section stamps"]
+    for e in ("byte", "utf8"):
+        L += ['%s\tRX_ENGINE_SEL\t"%s"' % (e, sel), "%s\tRX_ENGINE_WHY\t%s" % (e, why), "%s\tRX_OTHER\t%s" % (e, other)]
+    return ("\n".join(L) + "\n").encode()
+def ir(why, prog="op\t1"):
+    return ("#section summary\nengine\tvm\tforced by: %s\n%s\n" % (why.strip('"'), prog)).encode()
+D = "declined-lookaround-dfa"
+for st in ("c-default", "c-vm"):
+    for cmt in (False, True):
+        assert es.decline_equal(st, art("collapsed-prefilter", W1, cmt), art(D, W2, cmt)), (st, cmt)
+        assert not es.decline_equal(st, art("collapsed-prefilter", W1, cmt), art(D, W2, cmt, "int y;"))
+        assert not es.decline_equal(st, art("selected", W1, cmt), art("collapsed-prefilter", W2, cmt))
+assert es.decline_equal("facts", facts("selected", W1), facts(D, W2))
+assert not es.decline_equal("facts", facts("selected", W1), facts(D, W2, other="2"))
+assert not es.decline_equal("facts", facts("selected", W1), facts("selected", W2))
+for st in ("emit-ir-vm", "emit-ir-auto", "emit-ir-auto[-fprefilter]"):
+    assert es.decline_equal(st, ir(W1), ir(W2)), st
+    assert not es.decline_equal(st, ir(W1), ir(W2, "op\t2")), st
+    assert not es.decline_equal(st, ir(W1), ir('"x at pattern offset 0"')), st
+assert not es.decline_equal("stderr", b"a", b"b")
+assert not es.decline_equal("composition", art("selected", W1), art(D, W2))
+# r197 F11: a WIDENED or INVENTED row must redden too, so each kind has a
+# negative whose only other difference is a NON-stamp line next to the set:
+# the engine stamp itself, a scan stamp, a facts row of the same family, and
+# the listing's role line when it is not the decline's `forced by:` form.
+for st in ("c-default", "c-vm"):
+    assert not es.decline_equal(st, art("selected", W1), art(D, W2).replace(b'RX_ENGINE "vm"', b'RX_ENGINE "dfa"'))
+    assert not es.decline_equal(st, art("selected", W1, body='#define RX_DFA_SCAN "forward"'),
+                                art(D, W2, body='#define RX_DFA_SCAN "reverse-pass"'))
+assert not es.decline_equal("facts", facts("selected", W1) + b'byte\tRX_ENGINE\t"vm"\n',
+                            facts(D, W2) + b'byte\tRX_ENGINE\t"dfa"\n')
+assert not es.decline_equal("facts", facts("selected", W1) + b'utf8\tRX_ENGINE_SELF\t"a"\n',
+                            facts(D, W2) + b'utf8\tRX_ENGINE_SELF\t"b"\n')
+for st in ("emit-ir-vm", "emit-ir-auto"):
+    assert not es.decline_equal(st, b"#section summary\nengine\tvm\tselected\nop\t1\n", ir(W2)), st
 PY
 
 echo "checks passed: $pass"

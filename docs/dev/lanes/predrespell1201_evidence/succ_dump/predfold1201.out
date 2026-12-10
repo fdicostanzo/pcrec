@@ -1,0 +1,24 @@
+== P1RUN1201: the lane's new or restated example lines, run
+   by-its-path        By its path: WHOLE `1,7` FAILS, `7,1` HOLDS / SEARCHED `1,7 7,1` `7,1`@4 / FIND-ALL `1,7 7,1 1,2 9,9` [`7,1`@4, `1,2`@8]  [python re: (\d),(\d), A.h the 2nd group < 5]
+   bound-below        Bound below the options: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16]  [hand: (?i)id- then a stretch both (?i) sides match whole, longest first]
+   bound-library      Bound in a library: WHOLE `id-blah` HOLDS, `id-BLAH` FAILS / SEARCHED `x id-BLAH id-blah` `id-blah`@10 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-bx`@16]  [hand: (?i)id- then a stretch both case-sensitive sides match whole]
+   written-in-hole    Written in the hole: WHOLE `id-blah` HOLDS, `id-BLAH` HOLDS / SEARCHED `x id-BLAH id-blah` `id-BLAH`@2 / FIND-ALL `id-blah id-BLAH id-bx` [`id-blah`@0, `id-BLAH`@8, `id-bx`@16]  [hand: as bound-below]
+   own-flag-survives  Its own flag survives: WHOLE `ab` HOLDS, `AB` FAILS, `aB` FAILS / SEARCHED `AB ab` `ab`@3 / FIND-ALL `ab AB aB ab` [`ab`@0, `ab`@9]  [mark model: members of A & A widened on free edges]
+   either-side-fixed  Either side fixed: WHOLE `ab` HOLDS, `aB` HOLDS, `Ab` FAILS, `AB` FAILS / SEARCHED `AB Ab aB` `aB`@6 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6]  [mark model: (b) fixed if either side fixed; `.` free by the set rule]
+   class-free         Its class free: WHOLE `aB` HOLDS, `AB` FAILS / SEARCHED `AB aB` `aB`@3 / FIND-ALL `ab AB aB Ab` [`ab`@0, `aB`@6]  [mark model, operands swapped]
+   no-flag-at-group   No flag at the group: WHOLE `ab,AB` HOLDS, `AB,ab` FAILS / SEARCHED `x ab,Ab` `ab,Ab`@2 / FIND-ALL `ab,AB AB,ab ab,aB` [`ab,AB`@0, `ab,aB`@12]  [libpcre2: (?<x>ab),(?i:ab)]
+   some               WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8]  [hand: (?:\d,)+ longest first, some setting = 7]
+   some-as-not-none   WHOLE `1,7,` HOLDS, `1,2,` FAILS / SEARCHED `1,2, 7,` `7,`@5 / FIND-ALL `7,1, 2, 3,7,` [`7,1,`@0, `3,7,`@8]  [hand: the same, as !occurs.none]
+   multiplicity: count on `7,7,` = 2, on `7,` = 1; the alternation 7|7 enumerates ['7']
+   occurs.exactly(2) vs count ==2 over 30 arrays: 0 disagree
+PASS P1RUN1201: 10 rows run, all printed verbatim
+== MARKS1201: the case-mark facts
+   case-free-class-mark set rule: 22 atom/mode cells checked over U+0000..U+21FF
+   (?^)ab CASELESS on AB: False; ab CASELESS on AB: True; (?i)a(?^)b on Ab True, AB False; FIND-ALL `Ab aB AB ab` [(0, 2), (9, 11)]
+PASS MARKS1201: every cell as the fold states
+== TAGS1201: the applied record entries
+PASS TAGS1201: 13 entries; missing none
+== SUCCESSOR1201: predfix116 in full (its SUCCESSOR116 re-runs predfold1132 and the 28 before it)
+   predfix116    last line: AttributeError: 'NoneType' object has no attribute 'group'
+FAIL SUCCESSOR1201: a traceback is never declarable
+predfold1201_model: 4 checks, 1 failed (SUCCESSOR1201)

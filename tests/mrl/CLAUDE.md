@@ -36,7 +36,7 @@ and `tests/counterk/` inherited:
 - `patterns.txt` — the differential's designed family, organised by WHERE a minimum-bytes number can be wrong rather than by pattern shape.
 - `run_mrldiff.sh` — the differential.
 - `run_mrl_tests.sh` — the structural checks and acceptance cells.
-- `cwmax_check.c` — [M6.6.2 wave A; RE-AIMED at [M5.0] stage 2] the CHARACTER width pair `pcrec_cwmin`/`pcrec_cwmax` against the whole `.rxt` corpus.
+- `cwmax_check.c` — [M6.6.2 wave A; RE-AIMED at [M5.0] stage 2] the CHARACTER width analyses against the whole `.rxt` corpus: since review r146 the production lookbehind pair `pcrec_lbw_lo`/`_hi` (no table) and the global `pcrec_cwmax` (`pcrec_cwmin` deleted).
 
 ## What this directory is, and what it is NOT
 

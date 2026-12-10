@@ -183,6 +183,7 @@ set -u
 # run directly from a Makefile recipe never passes through here), and
 # run_codegen_tests.sh carries a structural check that greps for an
 # unguarded `sort` in any tests/**/run_*.sh and fails naming it.
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -335,6 +336,12 @@ else
             named_files+=("$arg")
         fi
     done
+fi
+# [CORPUS-PIN-REGEN] RXT_LIST_POPULATION=1: print the files this run discovered and stop. tests/rxtsource's measure
+# mode reads run.sh's OWN population here (an independent source for the RUNSH_* pins), instead of deriving it.
+if [ -n "${RXT_LIST_POPULATION:-}" ]; then
+    printf '%s\n' "${files[@]}"
+    exit 0
 fi
 
 # ---- [DD-13b.W23.3a] include DISCOVERY: entry-set subtraction -------------

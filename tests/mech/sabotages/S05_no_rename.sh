@@ -2,6 +2,9 @@
 # the name rx_search instead of rx_search_b, so the hand-built two-engine file
 # declares rx_search twice (tests/codegen/CLAUDE.md table, row 5). Documented
 # result: 1 fail — compile, "error: redefinition of 'rx_search'".
+# RE-ANCHORED 2026-12-09 (lane u3bc, [CHECKERS] U3 step 3d-C): engine B's body is
+# now the static twin `rx__search`'s; the unrenamed plant keeps that name, so
+# the fixture carries two `rx__search` definitions (same defect, same detector).
 SAB_ID="S05-no-rename"
 SAB_FILE="tests/codegen/run_codegen_tests.sh"
 SAB_SUITES="codegen"
@@ -18,5 +21,5 @@ SAB_COUNT=1
 #
 # [FINDALL-NEXT] (iterfix2) back to BASE's anchor: a byte artifact's search
 # body is `rx_search` again (no split without a caller-position prologue).
-SAB_BEFORE="        sed 's/rx_search\\([^_A-Za-z0-9]\\)/rx_search_b\\1/g' \"\$WORKDIR/engb.body\""
-SAB_AFTER="        sed 's/rx_search\\([^_A-Za-z0-9]\\)/rx_search\\1/g' \"\$WORKDIR/engb.body\""
+SAB_BEFORE="        sed 's/rx_\\{1,2\\}search\\([^_A-Za-z0-9]\\)/rx_search_b\\1/g' \"\$WORKDIR/engb.body\""
+SAB_AFTER="        sed 's/rx_\\{1,2\\}search\\([^_A-Za-z0-9]\\)/rx__search\\1/g' \"\$WORKDIR/engb.body\""

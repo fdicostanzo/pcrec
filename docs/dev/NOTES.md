@@ -82,3 +82,9 @@ Optimization and design measurements (each a measurement-only lane memo; plan.md
 `docs/spec/`, `tests/size/CLAUDE.md`, `lanes/CLAUDE.md`, `summaries/CLAUDE.md`.
 
 History (long narrative, dated notes, measurements, per-lane records; not auto-injected): docs/dev/history/claude_md/docs__dev.md
+
+## Memos listed here, not in CLAUDE.md (moved 2026-12-06, 4 KB limit)
+
+- `utf_wants_2026-10-24.md` — survey of Unicode regex wants vs plain-regex workarounds (A/B/C), pcrec status, ranked top list (lane utfwant).
+- `span_helpers_survey_2026-10-29.md` — callout span-helper candidates, ranked, with open rulings (lane spansurv; plan [SPAN-HELPERS]).
+- `twin_census_2026-12-04.md` — twin census, both directions (lanes twincensus, revcensus).

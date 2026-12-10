@@ -267,6 +267,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../tests/lib")); import pcrec_tmproot  # roots tempfile + TMPDIR under scripts/tmpdir.sh, never /tmp
 import time
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -368,8 +369,8 @@ PINS = {
     # blocks and no `target` line is a definitions library that builds
     # nothing, where the one-block file built itself (2 artifacts). Main's
     # tree measures 38 with this file and 37 without it; no other file moved.
-    "composition_producing_floor": 37,    # measured 37 at SL2 (38 at C0 and at B1, was 32)
-    "composition_artifacts_floor": 86,    # 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
+    "composition_producing_floor": 39,    # 37 -> 39 (r198 PINS-3): size_decline_nfa.rxt/size_decline_dfa.rxt added 2 producing files; measured 39 on the plain, -e utf8 and vm arms. Was: measured 37 at SL2 (38 at C0 and at B1, was 32)
+    "composition_artifacts_floor": 90,    # 86 -> 90 (r198 PINS-3, same 2 files; plain arm measured 90). 100 -> 86 (2026-10-29, [SWEEP-COMP-FLOOR]): F7, a file build with a refused
                                            # target writes nothing, so the plain arm measures 86 (kit job 622, lands3).
                                            # was: measured 108 at C0 and at B1 (was 88 / 96); an 8-artifact
                                            # margin (one file's worth, at
@@ -1117,6 +1118,119 @@ def compile_stream_ir(pcrec_bin, pattern, timeout, extra=()):
     return ok, (out if ok else None), ("" if ok else _err_tail(err))
 
 
+# [CHECKERS] U3 step 3 THE DECLINE NORMALIZER (docs/design/checkers.md U3,
+# GU1, r194 F1; `--decline-normalize`): a compile whose lookaround DFA was
+# DECLINED differs from today's ONLY in THE STAMP LINE SET, and this is ONE
+# table of (stream kind, line pattern) rows built from that set's two
+# derivations (`git grep 'fit\.why\|st->why\|st\.why' -- src/gen`, and
+# docs/dev/lanes/u3plan_evidence/rev111_surfaces.sh RUN on every surface):
+# the artifact's three lines (four under -fcomments), the facts listing's two
+# rows per encoding, `--emit-ir`'s role line. A pattern whose WORKING side
+# carries the stream's decline mark and whose two sides are equal once both
+# lose these rows is a DECLINE, counted apart from the movers; any other
+# difference stays a mover. No hand-listed fifth line: a line the
+# derivations find is a new row here.
+DECLINE_MARK = {
+    "c": re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_SEL "declined-lookaround-dfa"$', re.M),
+    "facts": re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_SEL\t"declined-lookaround-dfa"$', re.M),
+    "ir": re.compile(rb'^engine\t[a-z]+\tforced by: lookaround DFA: ', re.M),
+}
+DECLINE_NORM = (
+    ("c", re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_SEL .*\n', re.M)),
+    ("c", re.compile(rb'^#define [A-Za-z0-9_]+_ENGINE_WHY .*\n', re.M)),
+    ("c", re.compile(rb'^    \.engine_why = .*\n', re.M)),
+    ("c", re.compile(rb'^/\* Engine: [a-z]+ \(forced by: .*\n', re.M)),
+    ("facts", re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_SEL\t.*\n', re.M)),
+    ("facts", re.compile(rb'^[a-z0-9]+\t[A-Za-z0-9_]+_ENGINE_WHY\t.*\n', re.M)),
+    ("ir", re.compile(rb'^engine\t[a-z]+\tforced by: .*\n', re.M)),
+)
+DECLINE_NORMALIZE = False
+
+
+def decline_kind(stream):
+    if stream in ("c-default", "c-vm"):
+        return "c"
+    if stream == "facts":
+        return "facts"
+    if stream == "emit-ir-vm" or (stream or "").startswith("emit-ir-auto"):
+        return "ir"
+    return None
+
+
+def decline_normalized(kind, blob):
+    for k, rx in DECLINE_NORM:
+        if k == kind:
+            blob = rx.sub(b"", blob)
+    return blob
+
+
+def decline_equal(stream, c_a, c_b):
+    """True when the WORKING side (c_b) is a declined lookaround DFA that
+    differs from the reference only in the stamp line set."""
+    kind = decline_kind(stream)
+    if kind is None or c_a is None or c_b is None or not DECLINE_MARK[kind].search(c_b):
+        return False
+    return decline_normalized(kind, c_a) == decline_normalized(kind, c_b)
+
+
+# [CHECKERS] U3 step 3d-C THE TWIN NORMALIZER (`--twin-normalize`, lane
+# u3bc): the one twin rule writes every entry another emitted entry calls as
+# its static twin `<p>__<entry>`, adds an exported one-line forwarder, a
+# `static` line and a twin prototype, and steps the abi. Both sides lose the
+# forwarders, the twin prototypes and `static` lines, the twins are renamed
+# back to their public names and the abi number is masked where it is
+# printed; a C pattern whose two sides are then equal is a TWIN, counted apart
+# from the movers. Any other difference (a selection, a program, a table)
+# stays a mover. A prefix may hold single underscores (`log_base`; `__` is
+# reserved, cli.md §1.6).
+def _param_names(params):
+    """The parameter NAMES of a C parameter list, in order (`const rx_ctx *ctx`
+    -> ctx, `ptrdiff_t (*capture_spans)[2]` -> capture_spans)."""
+    names = []
+    for p in params.split(b","):
+        m = re.search(rb"\(\s*\*\s*(\w+)\s*\)", p) or re.search(rb"(\w+)\s*(?:\[[^\]]*\]\s*)?$", p.strip())
+        names.append(m.group(1) if m else None)
+    return names
+
+
+def _forwarder_row(m):
+    """A forwarder (`<p>_X(params) { return <p>__X(args); }`) is deleted only
+    when its call passes its own parameters in order [r204 CHECK-6]: one that
+    passes the wrong arguments is text a mover keeps."""
+    args = [a.strip() for a in m.group(4).split(b",")] if m.group(4).strip() else []
+    if _param_names(m.group(3)) == args:
+        return b""
+    return m.group(0)
+
+
+TWIN_NORM = (
+    (re.compile(rb'^(?:int|ptrdiff_t|size_t) ((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))_([a-z][a-z_]*)\(([^;{}]*)\)\n'
+                rb'\{\n    return \1__\2\(([^\n]*)\);\n\}\n', re.M), _forwarder_row),
+    (re.compile(rb'^static (?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\([^;{}]*\);\n', re.M), b""),
+    (re.compile(rb'^static\n', re.M), b""),
+    (re.compile(rb'^static ((?:int|ptrdiff_t|size_t) (?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)__[a-z][a-z_]*\()', re.M), rb"\1"),
+    (re.compile(rb'\b((?:[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*))__([a-z][a-z_]*)\b'), rb"\1_\2"),
+    (re.compile(rb'\(abi [0-9]+\)'), b"(abi N)"),
+    (re.compile(rb'PCREC_([A-Z0-9]+)_ABI_H \+ 0\) != [0-9]+'), rb"PCREC_\1_ABI_H + 0) != N"),
+    (re.compile(rb'^#define PCREC_([A-Z0-9]+)_ABI_H [0-9]+$', re.M), rb"#define PCREC_\1_ABI_H N"),
+    (re.compile(rb'^    \.abi = [0-9]+,$', re.M), b"    .abi = N,"),
+)
+TWIN_NORMALIZE = False
+
+
+def twin_normalized(blob):
+    for rx, rep in TWIN_NORM:
+        blob = rx.sub(rep, blob)
+    return blob
+
+
+def twin_equal(stream, c_a, c_b):
+    """True when a C stream's two sides differ only by the one twin rule."""
+    if decline_kind(stream) != "c" or c_a is None or c_b is None:
+        return False
+    return twin_normalized(c_a) == twin_normalized(c_b)
+
+
 # `--facts-encodings` ([RUN-POS-SET] B0 part 3, lane altbuild): the listing's
 # encoding list; `byte` alone holds a utf8-only change to the byte half.
 FACTS_ENCODINGS = "byte,utf8"
@@ -1183,6 +1297,8 @@ class StreamResult:
         self.both_ok = 0
         self.both_refuse = 0
         self.movers = []       # list of (key, hunk)
+        self.declines = []     # [CHECKERS] U3 --decline-normalize: keys that moved only in the stamp line set
+        self.twins = []        # [CHECKERS] U3 3d-C --twin-normalize: keys that moved only by the one twin rule
         self.declared_patterns = 0   # --facts-declared-moves: patterns whose listing moved as declared
         self.declared_moves = 0      # ... and the rows that moved
         self.asymmetric = []   # list of (key, side_ok_a, side_ok_b, err_a, err_b)
@@ -1360,7 +1476,7 @@ def facts_declared_delta(c_a, c_b, moves):
 
 def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
                      census_fn=None, declared_keys=None, tally_fn=None,
-                     declared_moves=None):
+                     declared_moves=None, stream=None):
     """ONE pattern of an argv stream, compared INSIDE the worker so only a
     small tuple (never the artifacts) crosses back to the merge:
     (key, ok_a, ok_b, hash_a, hash_b, hunk, err_a, err_b, hit, tags_a,
@@ -1375,6 +1491,12 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
         ok_b, c_b, e_b = compile_fn(bin_b, pat, timeout)
     key = f"{f}:{kind}:{pat[:60]!r}"
     hunk = first_diff_hunk(c_a, c_b) if ok_a and ok_b and c_a != c_b else None
+    declined = False
+    if hunk is not None and DECLINE_NORMALIZE and decline_equal(stream, c_a, c_b):
+        hunk, declined = None, True
+    # a TWIN rides the `declined` slot as the value "twin" (one tuple shape)
+    if hunk is not None and TWIN_NORMALIZE and twin_equal(stream, c_a, c_b):
+        hunk, declined = None, "twin"
     if census_fn is None:
         hit = ok_a and census_hit(c_a)
     else:
@@ -1402,7 +1524,7 @@ def argv_stream_task(compile_fn, item, bin_a, bin_b, mirror, timeout,
     if tally_fn is not None:
         tags_a = tally_fn(c_a)
         tags_b = tags_a if mirror else tally_fn(c_b)
-    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared
+    return key, ok_a, ok_b, sha(c_a), sha(c_b), hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined
 
 
 def merge_argv_stream(name, rows, mirror):
@@ -1416,7 +1538,11 @@ def merge_argv_stream(name, rows, mirror):
     if rows and rows[0][9] is not None:
         res.tags = [collections.Counter(), collections.Counter()]
         res.tag_pats = [collections.defaultdict(set), collections.defaultdict(set)]
-    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared) in enumerate(rows):
+    for idx, (key, ok_a, ok_b, h_a, h_b, hunk, e_a, e_b, hit, tags_a, tags_b, pat, n_declared, declined) in enumerate(rows):
+        if declined == "twin":
+            res.twins.append(key)
+        elif declined:
+            res.declines.append(key)
         if n_declared:
             res.declared_patterns += 1
             res.declared_moves += n_declared
@@ -1483,8 +1609,13 @@ def composition_task(item, bin_a, bin_b, out_root, timeout, extra):
         if nm.endswith(".c") and (deliver_witness(content_a.decode("utf-8", "replace"))
                                   or deliver_witness(content_b.decode("utf-8", "replace"))):
             deliver = True
-        arts.append((nm, first_diff_hunk(content_a, content_b) if content_a != content_b else None,
-                     nm.endswith(".c") and census_hit(content_a)))
+        hunk = first_diff_hunk(content_a, content_b) if content_a != content_b else None
+        # --twin-normalize: a composition `.c`/`.h` that moved only by the one
+        # twin rule (and the abi number) is a TWIN, the string "TWIN" here
+        if (hunk is not None and TWIN_NORMALIZE and nm.endswith((".c", ".h"))
+                and twin_normalized(content_a) == twin_normalized(content_b)):
+            hunk = "TWIN"
+        arts.append((nm, hunk, nm.endswith(".c") and census_hit(content_a)))
     return f, "ok", (os.path.basename(f), arts, deliver)
 
 
@@ -1515,7 +1646,9 @@ def merge_composition(files, rows):
             artifact_count += 1
             if hit:
                 res.census_hits.add(f"{f}::{nm}")
-            if hunk is not None:
+            if hunk == "TWIN":
+                res.twins.append(f"{f}::{nm}")
+            elif hunk is not None:
                 res.movers.append((f"{f}::{nm}", hunk))
         res.both_ok += 1
     return res, producing, artifact_count, fixture_produced
@@ -1590,34 +1723,93 @@ def dumps_declared_delta(flag, out_a, out_b, declared, gone=frozenset(),
     """Judges one registry dump against DECLARED line moves, BOTH ways:
     `declared` is {(flag, first tab field): True}; every other line is
     byte-identical in order, every declared row exists on both sides and
-    differs. `gone` is {(flag, first tab field)}: each such row exists on
-    the REF side and on neither side after it is dropped from REF, i.e.
-    the row was removed and nothing else moved. Returns the problems."""
+    differs. `gone` is {(flag, first tab field or KEY@ORDER)}: each such
+    row exists once on the REF side and on neither side after it is
+    dropped from REF (a KEY@ORDER one also renumbers its key's later REF
+    rows down by one), i.e. the row was removed and nothing else moved.
+    Returns the problems."""
     la = out_a.decode("utf-8", "replace").splitlines()
     lb = out_b.decode("utf-8", "replace").splitlines()
     problems = []
     if gone:
-        key = lambda x: (flag, x.split("\t")[0])
+        # [CHECKERS] r165 R-4: a gone row on a surface that lists its key on
+        # several rows is named `KEY@SECOND-FIELD`, as `new` and a declared
+        # row are (`--list-axes:fallback@1`, the deleted `forcing` rung). The
+        # second field is an ORDER: the REF rows of that key after the gone
+        # one are renumbered down by one before the line compare (the
+        # deletion's own consequence; every other byte of them must match),
+        # and the HEAD side is judged by the gone row's LINE (its ORDER is
+        # reused by the next row there). A plain key is judged as before.
+        def is_gone(x, g):
+            f = x.split("\t")
+            return g[1] == f[0] or ("@" in g[1] and len(f) > 1 and g[1] == f[0] + "@" + f[1])
+        renum = []
         for g in sorted(k for k in gone if k[0] == flag):
-            nref = sum(1 for x in la if key(x) == g)
-            if nref == 0:
+            hits = [x for x in la if is_gone(x, g)]
+            if not hits:
                 problems.append("%s: declared gone row %s is not in the REF dump" % g)
-            elif nref > 1:
-                problems.append("%s: declared gone row %s is listed %d times in the REF dump (one expected)" % (g + (nref,)))
-            if any(key(x) == g for x in lb):
+            elif len(hits) > 1:
+                problems.append("%s: declared gone row %s is listed %d times in the REF dump (one expected)" % (g + (len(hits),)))
+            if "@" in g[1]:
+                if any(x in lb for x in hits):
+                    problems.append("%s: declared gone row %s is still in the HEAD dump" % g)
+                k, _, o = g[1].partition("@")
+                if o.isdigit():
+                    renum.append((k, int(o)))
+            elif any(is_gone(x, g) for x in lb):
                 problems.append("%s: declared gone row %s is still in the HEAD dump" % g)
-        la = [x for x in la if key(x) not in gone]
+        la = [x for x in la if not any(is_gone(x, g) for g in gone if g[0] == flag)]
+        # DESCENDING by ORDER (r171 IDENTITY-1): each removal's "down by one"
+        # is in the REF numbering, so the highest one goes first; ascending
+        # would re-test an already-decremented ORDER against a later one and
+        # under-count with two gone rows of one key.
+        for k, o in sorted(renum, key=lambda r: -r[1]):
+            def down(x):
+                f = x.split("\t")
+                if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
+                    f[1] = str(int(f[1]) - 1)
+                    return "\t".join(f)
+                return x
+            la = [down(x) for x in la]
     # `new` is `gone` mirrored ([RUN-POS-SET] stage 2p, lane altbuild): each
     # row is in the working dump once and not in REF's.
     if new:
-        key = lambda x: (flag, x.split("\t")[0])
+        # [CHECKERS] U2e a new row on a surface that lists its key on several
+        # rows is named `KEY@SECOND-FIELD`, as a declared row is below
+        # (`--list-axes:ctx-node@2`, the `product` row). The second field is
+        # an ORDER, which the rows after the new one shift into, so for such a
+        # key the REF side is judged by the LINE (the new row's text is not in
+        # REF's dump), a plain key by the key as before.
+        def is_new(x, g):
+            f = x.split("\t")
+            return g[1] == f[0] or (len(f) > 1 and g[1] == f[0] + "@" + f[1])
         for g in sorted(k for k in new if k[0] == flag):
-            nhead = sum(1 for x in lb if key(x) == g)
-            if nhead != 1:
-                problems.append("%s: declared new row %s is listed %d times in the HEAD dump (one expected)" % (g + (nhead,)))
-            if any(key(x) == g for x in la):
+            hits = [x for x in lb if is_new(x, g)]
+            if len(hits) != 1:
+                problems.append("%s: declared new row %s is listed %d times in the HEAD dump (one expected)" % (g + (len(hits),)))
+            if "@" in g[1]:
+                if any(x in la for x in hits):
+                    problems.append("%s: declared new row %s is already in the REF dump" % g)
+            elif any(is_new(x, g) for x in la):
                 problems.append("%s: declared new row %s is already in the REF dump" % g)
-        lb = [x for x in lb if key(x) not in new]
+        lb = [x for x in lb if not any(is_new(x, g) for g in new if g[0] == flag)]
+        # [CHECKERS] U2e-2 (a) (lane u2e2b2): the gone rule's renumbering,
+        # mirrored: a KEY@ORDER new row INSERTED before its key's other rows
+        # (`--list-axes:seed@1`, the `primed` row ahead of `seeded` and
+        # `constant`) shifts their ORDER up by one on the HEAD side; they are
+        # renumbered back down before the line compare (every other byte of
+        # them must match). A new row appended last moves nothing. DESCENDING
+        # by ORDER, as `gone`'s (r171 IDENTITY-1): the orders are HEAD's.
+        ins = [(k, int(o)) for k, _, o in (g[1].partition("@") for g in new
+               if g[0] == flag and "@" in g[1]) if o.isdigit()]
+        for k, o in sorted(ins, key=lambda r: -r[1]):
+            def down(x, k=k, o=o):
+                f = x.split("\t")
+                if len(f) > 1 and f[0] == k and f[1].isdigit() and int(f[1]) > o:
+                    f[1] = str(int(f[1]) - 1)
+                    return "\t".join(f)
+                return x
+            lb = [down(x) for x in lb]
     if len(la) != len(lb):
         return problems + ["%s: line count %d -> %d" % (flag, len(la), len(lb))]
     for x, y in zip(la, lb):
@@ -2085,10 +2277,10 @@ TRACE_EXTRA_PINS = {
 # floor (the run says so), never the plain arm's (the `--engine=vm` run read
 # 86 < 100 on both sides, ref-vs-ref).
 COMPOSITION_EXTRA_PINS = {
-    ("-e", "utf8"): {"composition_producing_floor": 37,
-                     "composition_artifacts_floor": 86},
-    ("--engine=vm",): {"composition_producing_floor": 38,
-                       "composition_artifacts_floor": 88},  # job 695 re-pin (was 37 / 86)
+    ("-e", "utf8"): {"composition_producing_floor": 39,
+                     "composition_artifacts_floor": 90},  # r198 PINS-3: 37 / 86 -> measured 39 / 90 (479 files, all three arms identical)
+    ("--engine=vm",): {"composition_producing_floor": 39,
+                       "composition_artifacts_floor": 90},  # [U3-CHECKDEBT] 5 re-pin (was 38 / 88; job 695: 37 / 86)
     # [COMPPIN] the two non-start-family DIFFER_PINS arms ([SWEEPARM]). Neither
     # changes WHICH composition files compile, only the text: both read the
     # plain arm's population, producing 37 / artifacts 106, measured at
@@ -2096,10 +2288,18 @@ COMPOSITION_EXTRA_PINS = {
     # binary, 386 composition files). Floors AT the measured value (the
     # counts are deterministic), the --engine=vm entry's stance. Re-pinned
     # 37 / 106 -> 38 / 88 from job 695-kit-simdset-comppin (header above).
-    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 38,
-                        "composition_artifacts_floor": 88},
-    ("-fcomments",): {"composition_producing_floor": 38,
-                      "composition_artifacts_floor": 88},
+    ("-fmemfn-simd=x86-64",): {"composition_producing_floor": 39,
+                        "composition_artifacts_floor": 90},
+    ("-fcomments",): {"composition_producing_floor": 39,
+                      "composition_artifacts_floor": 90},
+    # [U3-CHECKDEBT] 5 (lane u3debt, 2026-12-08): the three arms above read
+    # 39 / 90 since 45c64738a (k179fix) added tests/size/size_decline_nfa.rxt,
+    # a ONE-`pattern`-block file that builds itself (+1 producing, +2
+    # artifacts; bisected, e0eeb474d 478 files 38 / 88 -> 6f0995a83 479 files
+    # 39 / 90, one binary per side). The pins stayed at 38 / 88, BELOW the
+    # measured value, so scripts/tests/emit_sweep.py.test's "+1 goes red"
+    # plants read 38 < 39 -> no violation: the six failures. Re-pinned AT the
+    # measured value, the stance of every entry here.
 }
 
 
@@ -2178,6 +2378,13 @@ def report_stream(res, floor=None, identity_required=False):
                  f"both_refuse={res.both_refuse} movers={len(res.movers)} "
                  f"asymmetric={len(res.asymmetric)}")
     ok = True
+    if res.twins:
+        lines.append(f"  TWINS (--twin-normalize: moved only by the one twin rule, "
+                     f"counted apart from the movers): {len(res.twins)}")
+    if res.declines:
+        lines.append(f"  DECLINES (--decline-normalize: moved only in the stamp line set, "
+                     f"counted apart from the movers): {len(res.declines)}")
+        lines.extend(f"    {k}" for k in res.declines)
     if res.declared_patterns:
         lines.append(f"  DECLARED MOVES (--facts-declared-moves, judged both ways): "
                      f"patterns={res.declared_patterns} rows={res.declared_moves}")
@@ -2615,59 +2822,90 @@ def run_variants(args, variants, bases, patterns, full_population, flag_args, tr
 #   The lowsize/lowboth UTF8 `stderr-vm` manifest witness `(a{2,4})+` (no-size-cap -> refused by (2)) becomes
 #   `(a)(?!\1)*z`, the pick `--emit-pins` measures; the tag's population (14) is unchanged.
 #   No answer changed in any cell (0 movers, 0 asymmetric); no optimisation lost at the shipped caps.
+# RE-PINNED 2026-12-03 (lane vlbland; pre-existing on main f979cbfbd, which read the same `TAG FLOOR side a/b:
+# no-callout 44 < 45` and `no-dfa-overflow 1 < 3`; closes the small-fix list's stale VARIANT_PINS item). Measured
+# ON THIS TREE (62c938174, corpus 7,880 rows): `--ref 62c938174 --tree-rev 62c938174 --variant all --no-self-check
+# --emit-pins`, a == b, box job 300-vlbland-*.floorsmeas. Pasted through pprint (width 120) from its pins.py;
+# TRACE_VARIANT_RECORDS_FLOOR not re-measured.
+# RE-PINNED 2026-12-03 (lane vlbmerge): main ee85ccf0f merged into [VLOOKBEHIND] stage 2. Measured ON THE MERGED
+# TREE (d72ea0120, corpus 7,902 rows: main's +22 over stage 2's 7,880): `--ref d72ea0120 --tree-rev d72ea0120
+# --variant all --no-self-check --emit-pins`, a == b, VARIANTS CLEAN, box job 153-vlbmerge-floorsmeas. Every moved
+# leaf rises (107 leaves: reach +22 per stream, tag counts +2..+22), the corpus rows main added; pasted through
+# pprint (width 120) from its pins.py; TRACE_VARIANT_RECORDS_FLOOR not re-measured.
+# RE-PINNED 2026-12-08 ([U3-CHECKDEBT] 4, lane u3debt): `refused-default` fell in 8 cells
+# (plain/lowdfa/lowthr byte 671 -> 670 and utf8 568 -> 565, lowsize utf8 1092 -> 943, lowboth
+# utf8 973 -> 969), both sides identical on main (VARIANTS: FAILED on tag floors only, 0
+# movers). Every drop is a REFUSAL THAT NOW COMPILES, no loss: K177's size-cap decline to
+# the VM (f4aeae23c's witnesses, carried to main by 3956e78dd) and K179's NFA-state-cap decline
+# (45c64738a, merged 23b104038). Bisected on the plain/byte cell with `--ref 103c9abe7
+# --tree-rev HEAD --variant plain --bases byte --streams stderr` (population 7,964 both sides;
+# 4 movers, all `default rc=1 -> rc=0`): the two that were refused "NFA exceeds 131072 states"
+# (`a{0,65535}b`, the size_term row) are K179's; the two refused "pattern too large: N bytes of
+# emitted C source" (`[ab]*a[ab]{13}c?d?e?f?`, the 30-group alternation row) are K177's. Single
+# patterns bisected over the commit list (`git log` order): `a{0,65535}b` first compiles at
+# d5bf65ea0, `[ab]*a[ab]{13}c?d?e?f?` at 3956e78dd (the merge of main's K177 into k178fix2). The utf8 and lowered-cap
+# cells carry the same two causes (lowsize utf8: 158 movers, refused 1,095 -> 943,
+# stderr-default 784 -> 934; lowboth utf8 12; plain utf8 6), every mover refused -> compiled.
+# MOVER COUNTS, reconciled (r198 PINS-4; ROWS, not behaviour changes): lowsize utf8 `refused-default`
+# 1,095 -> 943 = 152 rows (94 distinct patterns); lowboth utf8 976 -> 969 = 7 rows; plain utf8 6 rows; plain/byte
+# 671 -> 670 is ONE behaviour mover on the 103c9abe7 population plus 3 rows ADDED since (size_decline_nfa.rxt /
+# size_decline_dfa.rxt): 671 + 3 - 4 = 670. Nothing went compiled -> refused. Two lowsize/lowboth movers were
+# refused by the VM-emit-CODE cap, still K177's rung 4b (K177 names both caps).
+# r198 PINS-1: that re-pin lowered only the red `refused-default` leaves; the cells' `stderr` streams ROSE with the
+# same cause (the K177 notes), and the corpus had grown since the other streams were pinned (the reach floors sat
+# 60-210 below measured), so ALL TEN cells (reach, every tag stream, thin-tag manifests) are re-pinned WHOLE,
+# pprint width 120, from one `--ref HEAD --tree-rev HEAD --variant all --bases byte,utf8 --emit-pins` run
+# (7,964 patterns, 479 composition files, a == b, VARIANTS CLEAN), not leaf by leaf.
 VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                      'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                         b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
-                                                     'no-linked-call': b'(?R)a',
                                                      'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                      'no-variable': b'${v}x',
                                                      'yes-collapsed': b'a{500}'},
                                     'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
                                                                               'no-dfa-overflow': b'a{500}',
-                                                                              'no-linked-call': b'(?R)a',
                                                                               'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
                                                                      'no-dfa-overflow': b'a{500}',
-                                                                     'no-linked-call': b'(?R)a',
                                                                      'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                      'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fprefilter]': {'yes-collapsed': b'(a){2,4}?'},
-                                    'stderr': {'stderr-vm': b'(a{3,5}){3,6}'}},
-                       'reach': {'c-default': 5860, 'c-vm': 5851, 'emit-ir-vm': 5869, 'facts': 5598},
-                       'tags': {'emit-ir-auto': {'no-backreference': 490,
-                                                 'no-callout': 45,
-                                                 'no-dfa-overflow': 3,
-                                                 'no-linked-call': 95,
+                                    'stderr': {'stderr-vm': b'((ab)+c)+'}},
+                       'reach': {'c-default': 7158, 'c-vm': 7151, 'emit-ir-vm': 7168, 'facts': 6897},
+                       'tags': {'emit-ir-auto': {'no-backreference': 646,
+                                                 'no-callout': 44,
+                                                 'no-dfa-overflow': 1,
+                                                 'no-linked-call': 100,
                                                  'no-nullable-collapsed': 1,
-                                                 'no-nullable-exact': 161,
-                                                 'no-size-cap': 199,
+                                                 'no-nullable-exact': 196,
+                                                 'no-size-cap': 209,
                                                  'no-variable': 45,
-                                                 'refused': 3919,
-                                                 'yes': 1470,
-                                                 'yes-collapsed': 31},
-                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 490,
-                                                                          'no-callout': 45,
-                                                                          'no-dfa-overflow': 31,
-                                                                          'no-linked-call': 95,
-                                                                          'no-nullable-exact': 161,
-                                                                          'no-size-cap': 217,
+                                                 'refused': 4770,
+                                                 'yes': 1910,
+                                                 'yes-collapsed': 42},
+                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 646,
+                                                                          'no-callout': 44,
+                                                                          'no-dfa-overflow': 42,
+                                                                          'no-linked-call': 100,
+                                                                          'no-nullable-exact': 196,
+                                                                          'no-size-cap': 229,
                                                                           'no-variable': 45,
-                                                                          'refused': 3905,
-                                                                          'yes': 1472},
-                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 490,
-                                                                 'no-callout': 45,
-                                                                 'no-dfa-overflow': 8,
-                                                                 'no-fno-prefilter': 1729,
-                                                                 'no-linked-call': 95,
+                                                                          'refused': 4750,
+                                                                          'yes': 1912},
+                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 646,
+                                                                 'no-callout': 44,
+                                                                 'no-dfa-overflow': 13,
+                                                                 'no-fno-prefilter': 2194,
+                                                                 'no-linked-call': 100,
                                                                  'no-nullable-collapsed': 1,
-                                                                 'no-nullable-exact': 161,
+                                                                 'no-nullable-exact': 196,
                                                                  'no-variable': 45,
-                                                                 'refused': 3904},
-                                'emit-ir-auto[-fprefilter]': {'refused': 4818, 'yes': 1642, 'yes-collapsed': 18},
-                                'stderr': {'refused-default': 619,
-                                           'refused-vm': 628,
-                                           'stderr-default': 217,
-                                           'stderr-vm': 1}}},
+                                                                 'refused': 4725},
+                                'emit-ir-auto[-fprefilter]': {'refused': 5820, 'yes': 2122, 'yes-collapsed': 22},
+                                'stderr': {'refused-default': 806,
+                                           'refused-vm': 813,
+                                           'stderr-default': 232,
+                                           'stderr-vm': 10}}},
  ('lowboth', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                      'no-linked-call': b'(?R)a',
                                                      'no-nullable-collapsed': b'[^c]{0,4}$',
@@ -2681,42 +2919,42 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                      'no-nullable-collapsed': b'[^c]{0,4}$',
                                                                      'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fprefilter]': {'yes-collapsed': b'(a){2,4}'},
-                                    'stderr': {'stderr-vm': b'(a)(?!\\1)*z'}},
-                       'reach': {'c-default': 5685, 'c-vm': 5625, 'emit-ir-vm': 5638, 'facts': 5598},
-                       'tags': {'emit-ir-auto': {'no-backreference': 419,
+                                    'stderr': {'stderr-vm': b'(?:a+)+b'}},
+                       'reach': {'c-default': 6995, 'c-vm': 6880, 'emit-ir-vm': 6893},
+                       'tags': {'emit-ir-auto': {'no-backreference': 551,
                                                  'no-callout': 39,
-                                                 'no-dfa-overflow': 136,
-                                                 'no-linked-call': 16,
+                                                 'no-dfa-overflow': 280,
+                                                 'no-linked-call': 18,
                                                  'no-nullable-collapsed': 4,
-                                                 'no-nullable-exact': 161,
-                                                 'no-size-cap': 410,
+                                                 'no-nullable-exact': 196,
+                                                 'no-size-cap': 503,
                                                  'no-variable': 38,
-                                                 'refused': 3968,
-                                                 'yes': 1230,
-                                                 'yes-collapsed': 29},
-                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 419,
+                                                 'refused': 4695,
+                                                 'yes': 1595,
+                                                 'yes-collapsed': 45},
+                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 551,
                                                                           'no-callout': 39,
-                                                                          'no-dfa-overflow': 166,
-                                                                          'no-linked-call': 16,
-                                                                          'no-nullable-exact': 161,
-                                                                          'no-size-cap': 435,
+                                                                          'no-dfa-overflow': 321,
+                                                                          'no-linked-call': 18,
+                                                                          'no-nullable-exact': 196,
+                                                                          'no-size-cap': 529,
                                                                           'no-variable': 38,
-                                                                          'refused': 3948,
-                                                                          'yes': 1231},
-                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 419,
+                                                                          'refused': 4673,
+                                                                          'yes': 1599},
+                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 551,
                                                                  'no-callout': 39,
-                                                                 'no-dfa-overflow': 131,
-                                                                 'no-fno-prefilter': 1726,
-                                                                 'no-linked-call': 16,
+                                                                 'no-dfa-overflow': 283,
+                                                                 'no-fno-prefilter': 2190,
+                                                                 'no-linked-call': 18,
                                                                  'no-nullable-collapsed': 4,
-                                                                 'no-nullable-exact': 161,
+                                                                 'no-nullable-exact': 196,
                                                                  'no-variable': 38,
-                                                                 'refused': 3943},
-                                'emit-ir-auto[-fprefilter]': {'refused': 5095, 'yes': 1352, 'yes-collapsed': 23},
-                                'stderr': {'refused-default': 794,
-                                           'refused-vm': 854,
-                                           'stderr-default': 598,
-                                           'stderr-vm': 14}}},
+                                                                 'refused': 4645},
+                                'emit-ir-auto[-fprefilter]': {'refused': 6180, 'yes': 1754, 'yes-collapsed': 30},
+                                'stderr': {'refused-default': 969,
+                                           'refused-vm': 1084,
+                                           'stderr-default': 922,
+                                           'stderr-vm': 35}}},
  ('lowdfa', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                        b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
@@ -2731,36 +2969,36 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                     'no-variable': b'${v}x'},
                                    'stderr': {'stderr-default': b'a{500}'}},
-                      'reach': {'c-default': 5963, 'c-vm': 5964, 'emit-ir-vm': 5988, 'facts': 5945},
-                      'tags': {'emit-ir-auto': {'no-backreference': 513,
+                      'reach': {'c-default': 7294, 'c-vm': 7294, 'emit-ir-vm': 7318, 'facts': 7312},
+                      'tags': {'emit-ir-auto': {'no-backreference': 681,
                                                 'no-callout': 57,
                                                 'no-dfa-overflow': 8,
-                                                'no-linked-call': 132,
+                                                'no-linked-call': 141,
                                                 'no-nullable-collapsed': 1,
-                                                'no-nullable-exact': 166,
+                                                'no-nullable-exact': 204,
                                                 'no-variable': 45,
-                                                'refused': 3811,
-                                                'yes': 1706,
-                                                'yes-collapsed': 27},
-                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 513,
+                                                'refused': 4628,
+                                                'yes': 2158,
+                                                'yes-collapsed': 41},
+                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 681,
                                                                          'no-callout': 57,
-                                                                         'no-dfa-overflow': 36,
-                                                                         'no-linked-call': 132,
-                                                                         'no-nullable-exact': 166,
+                                                                         'no-dfa-overflow': 50,
+                                                                         'no-linked-call': 141,
+                                                                         'no-nullable-exact': 204,
                                                                          'no-variable': 45,
-                                                                         'refused': 3811,
-                                                                         'yes': 1706},
-                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 513,
+                                                                         'refused': 4628,
+                                                                         'yes': 2158},
+                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 681,
                                                                 'no-callout': 57,
-                                                                'no-dfa-overflow': 13,
-                                                                'no-fno-prefilter': 1741,
-                                                                'no-linked-call': 132,
+                                                                'no-dfa-overflow': 19,
+                                                                'no-fno-prefilter': 2211,
+                                                                'no-linked-call': 141,
                                                                 'no-nullable-collapsed': 1,
-                                                                'no-nullable-exact': 166,
+                                                                'no-nullable-exact': 204,
                                                                 'no-variable': 45,
-                                                                'refused': 3811},
-                               'emit-ir-auto[-fprefilter]': {'refused': 4597, 'yes': 1882},
-                               'stderr': {'refused-default': 516, 'refused-vm': 515, 'stderr-default': 36}}},
+                                                                'refused': 4605},
+                               'emit-ir-auto[-fprefilter]': {'refused': 5582, 'yes': 2382},
+                               'stderr': {'refused-default': 670, 'refused-vm': 670, 'stderr-default': 48}}},
  ('lowdfa', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                     'no-nullable-collapsed': b'[^c]{0,4}$',
                                                     'no-variable': b'${v}x',
@@ -2772,92 +3010,89 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                                     'no-variable': b'${v}x'},
                                    'stderr': {'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2})'
                                                            b'{2,3}'}},
-                      'reach': {'c-default': 6021, 'c-vm': 6024, 'emit-ir-vm': 6048, 'facts': 5945},
-                      'tags': {'emit-ir-auto': {'no-backreference': 519,
+                      'reach': {'c-default': 7399, 'c-vm': 7350, 'emit-ir-vm': 7374},
+                      'tags': {'emit-ir-auto': {'no-backreference': 687,
                                                 'no-callout': 57,
-                                                'no-dfa-overflow': 141,
-                                                'no-linked-call': 132,
+                                                'no-dfa-overflow': 287,
+                                                'no-linked-call': 141,
                                                 'no-nullable-collapsed': 4,
-                                                'no-nullable-exact': 171,
+                                                'no-nullable-exact': 209,
                                                 'no-variable': 45,
-                                                'refused': 3625,
-                                                'yes': 1742,
-                                                'yes-collapsed': 30},
-                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 519,
+                                                'refused': 4281,
+                                                'yes': 2204,
+                                                'yes-collapsed': 49},
+                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 687,
                                                                          'no-callout': 57,
-                                                                         'no-dfa-overflow': 175,
-                                                                         'no-linked-call': 132,
-                                                                         'no-nullable-exact': 171,
+                                                                         'no-dfa-overflow': 340,
+                                                                         'no-linked-call': 141,
+                                                                         'no-nullable-exact': 209,
                                                                          'no-variable': 45,
-                                                                         'refused': 3625,
-                                                                         'yes': 1742},
-                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 519,
+                                                                         'refused': 4281,
+                                                                         'yes': 2204},
+                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 687,
                                                                 'no-callout': 57,
-                                                                'no-dfa-overflow': 136,
-                                                                'no-fno-prefilter': 1790,
-                                                                'no-linked-call': 132,
+                                                                'no-dfa-overflow': 292,
+                                                                'no-fno-prefilter': 2271,
+                                                                'no-linked-call': 141,
                                                                 'no-nullable-collapsed': 4,
-                                                                'no-nullable-exact': 171,
+                                                                'no-nullable-exact': 209,
                                                                 'no-variable': 45,
-                                                                'refused': 3625},
-                               'emit-ir-auto[-fprefilter]': {'refused': 4559, 'yes': 1920},
-                               'stderr': {'refused-default': 458,
-                                          'refused-vm': 455,
-                                          'stderr-default': 179,
+                                                                'refused': 4258},
+                               'emit-ir-auto[-fprefilter]': {'refused': 5534, 'yes': 2430},
+                               'stderr': {'refused-default': 565,
+                                          'refused-vm': 614,
+                                          'stderr-default': 341,
                                           'stderr-vm': 1}}},
  ('lowsize', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                      'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                         b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
-                                                     'no-linked-call': b'(?R)a',
                                                      'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                      'no-variable': b'${v}x',
                                                      'yes-collapsed': b'(a){2,4}?'},
                                     'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                              'no-dfa-overflow': b'a.{1,50000}z',
-                                                                              'no-linked-call': b'(?R)a',
+                                                                              'no-dfa-overflow': b'a{0,65535}b',
                                                                               'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                     'no-dfa-overflow': b'a.{1,50000}z',
-                                                                     'no-linked-call': b'(?R)a',
+                                                                     'no-dfa-overflow': b'a{0,65535}b',
                                                                      'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                      'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fprefilter]': {'yes-collapsed': b'(a){2,4}?'},
-                                    'stderr': {'stderr-vm': b'(a{3,5}){3,6}'}},
-                       'reach': {'c-default': 5878, 'c-vm': 5851, 'emit-ir-vm': 5869, 'facts': 5558},
-                       'tags': {'emit-ir-auto': {'no-backreference': 490,
-                                                 'no-callout': 45,
+                                    'stderr': {'stderr-vm': b'((ab)+c)+'}},
+                       'reach': {'c-default': 7181, 'c-vm': 7151, 'emit-ir-vm': 7168, 'facts': 6923},
+                       'tags': {'emit-ir-auto': {'no-backreference': 646,
+                                                 'no-callout': 44,
                                                  'no-dfa-overflow': 1,
-                                                 'no-linked-call': 95,
+                                                 'no-linked-call': 100,
                                                  'no-nullable-collapsed': 1,
-                                                 'no-nullable-exact': 161,
-                                                 'no-size-cap': 214,
+                                                 'no-nullable-exact': 196,
+                                                 'no-size-cap': 222,
                                                  'no-variable': 45,
-                                                 'refused': 3911,
-                                                 'yes': 1474,
-                                                 'yes-collapsed': 22},
-                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 490,
-                                                                          'no-callout': 45,
-                                                                          'no-dfa-overflow': 5,
-                                                                          'no-linked-call': 95,
-                                                                          'no-nullable-exact': 161,
-                                                                          'no-size-cap': 234,
+                                                 'refused': 4760,
+                                                 'yes': 1919,
+                                                 'yes-collapsed': 30},
+                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 646,
+                                                                          'no-callout': 44,
+                                                                          'no-dfa-overflow': 7,
+                                                                          'no-linked-call': 100,
+                                                                          'no-nullable-exact': 196,
+                                                                          'no-size-cap': 247,
                                                                           'no-variable': 45,
-                                                                          'refused': 3910,
-                                                                          'yes': 1476},
-                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 490,
-                                                                 'no-callout': 45,
-                                                                 'no-dfa-overflow': 3,
-                                                                 'no-fno-prefilter': 1729,
-                                                                 'no-linked-call': 95,
+                                                                          'refused': 4758,
+                                                                          'yes': 1921},
+                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 646,
+                                                                 'no-callout': 44,
+                                                                 'no-dfa-overflow': 5,
+                                                                 'no-fno-prefilter': 2194,
+                                                                 'no-linked-call': 100,
                                                                  'no-nullable-collapsed': 1,
-                                                                 'no-nullable-exact': 161,
+                                                                 'no-nullable-exact': 196,
                                                                  'no-variable': 45,
-                                                                 'refused': 3909},
-                                'emit-ir-auto[-fprefilter]': {'refused': 4812, 'yes': 1646, 'yes-collapsed': 20},
-                                'stderr': {'refused-default': 601,
-                                           'refused-vm': 628,
-                                           'stderr-default': 221,
-                                           'stderr-vm': 1}}},
+                                                                 'refused': 4733},
+                                'emit-ir-auto[-fprefilter]': {'refused': 5806, 'yes': 2131, 'yes-collapsed': 27},
+                                'stderr': {'refused-default': 783,
+                                           'refused-vm': 813,
+                                           'stderr-default': 231,
+                                           'stderr-vm': 10}}},
  ('lowsize', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                      'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                         b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
@@ -2866,264 +3101,235 @@ VARIANT_PINS = {('lowboth', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout'
                                                      'no-variable': b'${v}x',
                                                      'yes-collapsed': b'(a){2,4}'},
                                     'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                              'no-dfa-overflow': b'(?:ab){0,16000}',
+                                                                              'no-dfa-overflow': b'a{0,65535}b',
                                                                               'no-linked-call': b'(?R)a',
                                                                               'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
-                                                                                        b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
-                                                                                        b'(?!l)(?!m)(?!n)(?!o)(?!p)(?!'
-                                                                                        b'q)',
+                                                                     'no-dfa-overflow': b'a{0,65535}b',
                                                                      'no-linked-call': b'(?R)a',
                                                                      'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                      'no-variable': b'${v}x'},
                                     'emit-ir-auto[-fprefilter]': {'yes-collapsed': b'(a){2,4}'},
-                                    'stderr': {'stderr-vm': b'(a)(?!\\1)*z'}},
-                       'reach': {'c-default': 5645, 'c-vm': 5625, 'emit-ir-vm': 5638, 'facts': 5558},
-                       'tags': {'emit-ir-auto': {'no-backreference': 419,
+                                    'stderr': {'stderr-vm': b'(?:a+)+b'}},
+                       'reach': {'c-default': 7021, 'c-vm': 6880, 'emit-ir-vm': 6893},
+                       'tags': {'emit-ir-auto': {'no-backreference': 551,
                                                  'no-callout': 39,
                                                  'no-dfa-overflow': 1,
-                                                 'no-linked-call': 16,
+                                                 'no-linked-call': 18,
                                                  'no-nullable-collapsed': 1,
-                                                 'no-nullable-exact': 161,
-                                                 'no-size-cap': 439,
+                                                 'no-nullable-exact': 196,
+                                                 'no-size-cap': 532,
                                                  'no-variable': 38,
-                                                 'refused': 4082,
-                                                 'yes': 1231,
-                                                 'yes-collapsed': 23},
-                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 419,
+                                                 'refused': 4958,
+                                                 'yes': 1597,
+                                                 'yes-collapsed': 33},
+                                'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 551,
                                                                           'no-callout': 39,
-                                                                          'no-dfa-overflow': 3,
-                                                                          'no-linked-call': 16,
-                                                                          'no-nullable-exact': 161,
-                                                                          'no-size-cap': 464,
+                                                                          'no-dfa-overflow': 4,
+                                                                          'no-linked-call': 18,
+                                                                          'no-nullable-exact': 196,
+                                                                          'no-size-cap': 560,
                                                                           'no-variable': 38,
-                                                                          'refused': 4081,
-                                                                          'yes': 1232},
-                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 419,
+                                                                          'refused': 4957,
+                                                                          'yes': 1601},
+                                'emit-ir-auto[-fno-prefilter]': {'no-backreference': 551,
                                                                  'no-callout': 39,
-                                                                 'no-dfa-overflow': 1,
-                                                                 'no-fno-prefilter': 1726,
-                                                                 'no-linked-call': 16,
+                                                                 'no-dfa-overflow': 2,
+                                                                 'no-fno-prefilter': 2190,
+                                                                 'no-linked-call': 18,
                                                                  'no-nullable-collapsed': 1,
-                                                                 'no-nullable-exact': 161,
+                                                                 'no-nullable-exact': 196,
                                                                  'no-variable': 38,
-                                                                 'refused': 4076},
-                                'emit-ir-auto[-fprefilter]': {'refused': 5094, 'yes': 1353, 'yes-collapsed': 23},
-                                'stderr': {'refused-default': 834,
-                                           'refused-vm': 854,
-                                           'stderr-default': 549,
-                                           'stderr-vm': 14}}},
+                                                                 'refused': 4929},
+                                'emit-ir-auto[-fprefilter]': {'refused': 6176, 'yes': 1756, 'yes-collapsed': 32},
+                                'stderr': {'refused-default': 943,
+                                           'refused-vm': 1084,
+                                           'stderr-default': 934,
+                                           'stderr-vm': 35}}},
  ('lowthr', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                        b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                     'no-variable': b'${v}x',
-                                                    'yes-collapsed': b'a.{1,50000}z'},
+                                                    'yes-collapsed': b'a{0,65535}b'},
                                    'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                             'no-dfa-overflow': b'a.{1,50000}z',
+                                                                             'no-dfa-overflow': b'a{0,65535}b',
                                                                              'no-variable': b'${v}x'},
                                    'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                    'no-dfa-overflow': b'a.{1,50000}z',
+                                                                    'no-dfa-overflow': b'a{0,65535}b',
                                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                     'no-variable': b'${v}x'},
                                    'stderr': {'stderr-default': b'((a)|ab){4000}c'}},
-                      'reach': {'c-default': 5963, 'c-vm': 5964, 'emit-ir-vm': 5988, 'facts': 5945},
-                      'tags': {'emit-ir-auto': {'no-backreference': 513,
+                      'reach': {'c-default': 7294, 'c-vm': 7294, 'emit-ir-vm': 7318, 'facts': 7312},
+                      'tags': {'emit-ir-auto': {'no-backreference': 681,
                                                 'no-callout': 57,
                                                 'no-dfa-overflow': 1,
-                                                'no-linked-call': 132,
+                                                'no-linked-call': 141,
                                                 'no-nullable-collapsed': 1,
-                                                'no-nullable-exact': 166,
+                                                'no-nullable-exact': 204,
                                                 'no-variable': 45,
-                                                'refused': 3821,
-                                                'yes': 1727,
-                                                'yes-collapsed': 3},
-                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 513,
+                                                'refused': 4642,
+                                                'yes': 2187,
+                                                'yes-collapsed': 5},
+                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 681,
                                                                          'no-callout': 57,
-                                                                         'no-dfa-overflow': 5,
-                                                                         'no-linked-call': 132,
-                                                                         'no-nullable-exact': 166,
+                                                                         'no-dfa-overflow': 7,
+                                                                         'no-linked-call': 141,
+                                                                         'no-nullable-exact': 204,
                                                                          'no-variable': 45,
-                                                                         'refused': 3821,
-                                                                         'yes': 1727},
-                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 513,
+                                                                         'refused': 4642,
+                                                                         'yes': 2187},
+                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 681,
                                                                 'no-callout': 57,
-                                                                'no-dfa-overflow': 3,
-                                                                'no-fno-prefilter': 1741,
-                                                                'no-linked-call': 132,
+                                                                'no-dfa-overflow': 5,
+                                                                'no-fno-prefilter': 2211,
+                                                                'no-linked-call': 141,
                                                                 'no-nullable-collapsed': 1,
-                                                                'no-nullable-exact': 166,
+                                                                'no-nullable-exact': 204,
                                                                 'no-variable': 45,
-                                                                'refused': 3821},
-                               'emit-ir-auto[-fprefilter]': {'refused': 4573, 'yes': 1906},
-                               'stderr': {'refused-default': 516, 'refused-vm': 515, 'stderr-default': 6}}},
+                                                                'refused': 4619},
+                               'emit-ir-auto[-fprefilter]': {'refused': 5550, 'yes': 2414},
+                               'stderr': {'refused-default': 670, 'refused-vm': 670, 'stderr-default': 8}}},
  ('lowthr', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                     'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                        b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                     'no-variable': b'${v}x',
-                                                    'yes-collapsed': b'(1{0,30}?[^]abc][^abc]){8,8}0+|a'},
+                                                    'yes-collapsed': b'a{0,65535}b'},
                                    'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                             'no-dfa-overflow': b'(?:ab){0,16000}',
+                                                                             'no-dfa-overflow': b'a{0,65535}b',
                                                                              'no-variable': b'${v}x'},
                                    'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                    'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
-                                                                                       b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
-                                                                                       b'(?!l)(?!m)(?!n)(?!o)(?!p)(?!'
-                                                                                       b'q)',
+                                                                    'no-dfa-overflow': b'a{0,65535}b',
                                                                     'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                     'no-variable': b'${v}x'},
-                                   'stderr': {'stderr-default': b'\\P{C}',
-                                              'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2})'
+                                   'stderr': {'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2})'
                                                            b'{2,3}'}},
-                      'reach': {'c-default': 6021, 'c-vm': 6024, 'emit-ir-vm': 6048, 'facts': 5945},
-                      'tags': {'emit-ir-auto': {'no-backreference': 519,
+                      'reach': {'c-default': 7399, 'c-vm': 7350, 'emit-ir-vm': 7374},
+                      'tags': {'emit-ir-auto': {'no-backreference': 687,
                                                 'no-callout': 57,
                                                 'no-dfa-overflow': 1,
-                                                'no-linked-call': 132,
+                                                'no-linked-call': 141,
                                                 'no-nullable-collapsed': 1,
-                                                'no-nullable-exact': 171,
+                                                'no-nullable-exact': 209,
                                                 'no-variable': 45,
-                                                'refused': 3763,
-                                                'yes': 1776,
-                                                'yes-collapsed': 2},
-                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 519,
+                                                'refused': 4571,
+                                                'yes': 2246,
+                                                'yes-collapsed': 6},
+                               'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 687,
                                                                          'no-callout': 57,
-                                                                         'no-dfa-overflow': 4,
-                                                                         'no-linked-call': 132,
-                                                                         'no-nullable-exact': 171,
+                                                                         'no-dfa-overflow': 8,
+                                                                         'no-linked-call': 141,
+                                                                         'no-nullable-exact': 209,
                                                                          'no-variable': 45,
-                                                                         'refused': 3763,
-                                                                         'yes': 1776},
-                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 519,
+                                                                         'refused': 4571,
+                                                                         'yes': 2246},
+                               'emit-ir-auto[-fno-prefilter]': {'no-backreference': 687,
                                                                 'no-callout': 57,
-                                                                'no-dfa-overflow': 1,
-                                                                'no-fno-prefilter': 1790,
-                                                                'no-linked-call': 132,
+                                                                'no-dfa-overflow': 5,
+                                                                'no-fno-prefilter': 2271,
+                                                                'no-linked-call': 141,
                                                                 'no-nullable-collapsed': 1,
-                                                                'no-nullable-exact': 171,
+                                                                'no-nullable-exact': 209,
                                                                 'no-variable': 45,
-                                                                'refused': 3763},
-                               'emit-ir-auto[-fprefilter]': {'refused': 4520, 'yes': 1959},
-                               'stderr': {'refused-default': 458,
-                                          'refused-vm': 455,
-                                          'stderr-default': 78,
+                                                                'refused': 4548},
+                               'emit-ir-auto[-fprefilter]': {'refused': 5486, 'yes': 2478},
+                               'stderr': {'refused-default': 565,
+                                          'refused-vm': 614,
+                                          'stderr-default': 158,
                                           'stderr-vm': 1}}},
  ('plain', 'byte'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                    'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                       b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                    'no-variable': b'${v}x',
-                                                   'yes-collapsed': b'a.{1,50000}z'},
+                                                   'yes-collapsed': b'a{0,65535}b'},
                                   'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                            'no-dfa-overflow': b'a.{1,50000}z',
+                                                                            'no-dfa-overflow': b'a{0,65535}b',
                                                                             'no-variable': b'${v}x'},
                                   'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                   'no-dfa-overflow': b'a.{1,50000}z',
+                                                                   'no-dfa-overflow': b'a{0,65535}b',
                                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                    'no-variable': b'${v}x'},
                                   'stderr': {'stderr-default': b'((a)|ab){4000}c'}},
-                     'reach': {'c-default': 5963, 'c-vm': 5964, 'emit-ir-vm': 5988, 'facts': 5945},
-                     'tags': {'emit-ir-auto': {'no-backreference': 513,
+                     'reach': {'c-default': 7294, 'c-vm': 7294, 'emit-ir-vm': 7318, 'facts': 7312},
+                     'tags': {'emit-ir-auto': {'no-backreference': 681,
                                                'no-callout': 57,
                                                'no-dfa-overflow': 1,
-                                               'no-linked-call': 132,
+                                               'no-linked-call': 141,
                                                'no-nullable-collapsed': 1,
-                                               'no-nullable-exact': 166,
+                                               'no-nullable-exact': 204,
                                                'no-variable': 45,
-                                               'refused': 3821,
-                                               'yes': 1727,
-                                               'yes-collapsed': 3},
-                              'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 513,
+                                               'refused': 4642,
+                                               'yes': 2187,
+                                               'yes-collapsed': 5},
+                              'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 681,
                                                                         'no-callout': 57,
-                                                                        'no-dfa-overflow': 5,
-                                                                        'no-linked-call': 132,
-                                                                        'no-nullable-exact': 166,
+                                                                        'no-dfa-overflow': 7,
+                                                                        'no-linked-call': 141,
+                                                                        'no-nullable-exact': 204,
                                                                         'no-variable': 45,
-                                                                        'refused': 3821,
-                                                                        'yes': 1727},
-                              'emit-ir-auto[-fno-prefilter]': {'no-backreference': 513,
+                                                                        'refused': 4642,
+                                                                        'yes': 2187},
+                              'emit-ir-auto[-fno-prefilter]': {'no-backreference': 681,
                                                                'no-callout': 57,
-                                                               'no-dfa-overflow': 3,
-                                                               'no-fno-prefilter': 1741,
-                                                               'no-linked-call': 132,
+                                                               'no-dfa-overflow': 5,
+                                                               'no-fno-prefilter': 2211,
+                                                               'no-linked-call': 141,
                                                                'no-nullable-collapsed': 1,
-                                                               'no-nullable-exact': 166,
+                                                               'no-nullable-exact': 204,
                                                                'no-variable': 45,
-                                                               'refused': 3821},
-                              'emit-ir-auto[-fprefilter]': {'refused': 4573, 'yes': 1906},
-                              'stderr': {'refused-default': 516, 'refused-vm': 515, 'stderr-default': 6}}},
+                                                               'refused': 4619},
+                              'emit-ir-auto[-fprefilter]': {'refused': 5550, 'yes': 2414},
+                              'stderr': {'refused-default': 670, 'refused-vm': 670, 'stderr-default': 8}}},
  ('plain', 'utf8'): {'manifest': {'emit-ir-auto': {'no-callout': b'a(?C)b',
                                                    'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?!f)(?!g)(?!h)(?!'
                                                                       b'i)(?!j)(?!k)(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                    'no-variable': b'${v}x',
-                                                   'yes-collapsed': b'(1{0,30}?[^]abc][^abc]){8,8}0+|a'},
+                                                   'yes-collapsed': b'a{0,65535}b'},
                                   'emit-ir-auto[-fno-prefilter-collapse]': {'no-callout': b'a(?C)b',
-                                                                            'no-dfa-overflow': b'(?:ab){0,16000}',
+                                                                            'no-dfa-overflow': b'a{0,65535}b',
                                                                             'no-variable': b'${v}x'},
                                   'emit-ir-auto[-fno-prefilter]': {'no-callout': b'a(?C)b',
-                                                                   'no-dfa-overflow': b'x(?!a)(?!b)(?!c)(?!d)(?!e)(?'
-                                                                                      b'!f)(?!g)(?!h)(?!i)(?!j)(?!k)'
-                                                                                      b'(?!l)(?!m)(?!n)(?!o)(?!p)(?!q)',
+                                                                   'no-dfa-overflow': b'a{0,65535}b',
                                                                    'no-nullable-collapsed': b'(?:ab){0,16000}',
                                                                    'no-variable': b'${v}x'},
-                                  'stderr': {'stderr-default': b'\\P{C}',
-                                             'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2})'
+                                  'stderr': {'stderr-vm': b'((?:(?:(?:[^a]{1,2}|[^a]??|.{0,2}?)+){0,6}(){2,3}){1,2})'
                                                           b'{2,3}'}},
-                     'reach': {'c-default': 6021, 'c-vm': 6024, 'emit-ir-vm': 6048, 'facts': 5945},
-                     'tags': {'emit-ir-auto': {'no-backreference': 519,
+                     'reach': {'c-default': 7399, 'c-vm': 7350, 'emit-ir-vm': 7374},
+                     'tags': {'emit-ir-auto': {'no-backreference': 687,
                                                'no-callout': 57,
                                                'no-dfa-overflow': 1,
-                                               'no-linked-call': 132,
+                                               'no-linked-call': 141,
                                                'no-nullable-collapsed': 1,
-                                               'no-nullable-exact': 171,
+                                               'no-nullable-exact': 209,
                                                'no-variable': 45,
-                                               'refused': 3763,
-                                               'yes': 1776,
-                                               'yes-collapsed': 2},
-                              'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 519,
+                                               'refused': 4571,
+                                               'yes': 2246,
+                                               'yes-collapsed': 6},
+                              'emit-ir-auto[-fno-prefilter-collapse]': {'no-backreference': 687,
                                                                         'no-callout': 57,
-                                                                        'no-dfa-overflow': 4,
-                                                                        'no-linked-call': 132,
-                                                                        'no-nullable-exact': 171,
+                                                                        'no-dfa-overflow': 8,
+                                                                        'no-linked-call': 141,
+                                                                        'no-nullable-exact': 209,
                                                                         'no-variable': 45,
-                                                                        'refused': 3763,
-                                                                        'yes': 1776},
-                              'emit-ir-auto[-fno-prefilter]': {'no-backreference': 519,
+                                                                        'refused': 4571,
+                                                                        'yes': 2246},
+                              'emit-ir-auto[-fno-prefilter]': {'no-backreference': 687,
                                                                'no-callout': 57,
-                                                               'no-dfa-overflow': 1,
-                                                               'no-fno-prefilter': 1790,
-                                                               'no-linked-call': 132,
+                                                               'no-dfa-overflow': 5,
+                                                               'no-fno-prefilter': 2271,
+                                                               'no-linked-call': 141,
                                                                'no-nullable-collapsed': 1,
-                                                               'no-nullable-exact': 171,
+                                                               'no-nullable-exact': 209,
                                                                'no-variable': 45,
-                                                               'refused': 3763},
-                              'emit-ir-auto[-fprefilter]': {'refused': 4520, 'yes': 1959},
-                              'stderr': {'refused-default': 458,
-                                         'refused-vm': 455,
-                                         'stderr-default': 78,
+                                                               'refused': 4548},
+                              'emit-ir-auto[-fprefilter]': {'refused': 5486, 'yes': 2478},
+                              'stderr': {'refused-default': 565,
+                                         'refused-vm': 614,
+                                         'stderr-default': 158,
                                          'stderr-vm': 1}}}}
-
-# Records per arm of each variant's trace pair, RE-PINNED at [DEC-FALLBACK]
-# B1 (lane decfbB1, 2026-10-08): the working side of the B1 gate run (B0
-# 6794d272 vs B1, byte base), C1's records plus B1's `fallback`/`admit`/
-# `gate`/`stwhy`/`attrib` slots (B0's C1-only values were 315,269/105,080
-# for plain, ~20k/15k lower in every cell). Measured, no margin: the trace
-# is deterministic and its population only grows with the corpus.
-# [OPT-REVEND] L0 re-pin (lane lfl0, 2026-10-09): the working side of
-# `--variant all --bases byte --trace` at the L0 tip 9afe18f7 against main
-# e1e387b9, every variant's SET gate clean; the fall and rise are
-# TRACE_RECORDS_FLOOR's note above, per variant, and each arm pins
-# min(base, tip) because the floor binds both sides.
-# [R-13a] re-pin (job 580, 2026-11-12, lane/memfn-kclose tip against dc1988069,
-# 6479-row corpus): the working side's min(base, tip), measured, no margin.
-TRACE_VARIANT_RECORDS_FLOOR = {'lowboth': {'c-default': 878139, 'c-vm': 385834},
- 'lowdfa': {'c-default': 717799, 'c-vm': 359366},
- 'lowsize': {'c-default': 908058, 'c-vm': 385834},
- 'lowthr': {'c-default': 799133, 'c-vm': 385580},
- 'plain': {'c-default': 716435, 'c-vm': 359366}}
 
 
 # ---------------------------------------------------------------------------
@@ -3534,12 +3740,22 @@ def main():
                     help="the dumps stream's DECLARED removals, judged both ways: on "
                          "each named surface (e.g. --list-axes) the row whose first "
                          "field is KEY is in REF's dump and not in the working one, "
-                         "and every other line is byte-identical in order")
+                         "and every other line is byte-identical in order; KEY@N "
+                         "names the one row of a key listed on several whose second "
+                         "field (an ORDER) is N, and that key's later REF rows are "
+                         "renumbered down by one before the compare")
     ap.add_argument("--dumps-declared-new", metavar="FLAG:KEY[,...]",
                     help="the dumps stream's DECLARED additions, --dumps-declared-gone "
                          "mirrored: the row whose first field is KEY is in the "
                          "working dump once and not in REF's, every other line "
                          "byte-identical in order")
+    ap.add_argument("--decline-normalize", action="store_true",
+                    help="[CHECKERS] U3: a pattern whose working side is a declined "
+                         "lookaround DFA and which differs only in the stamp line set "
+                         "(DECLINE_NORM) is a DECLINE, listed apart, not a mover")
+    ap.add_argument("--twin-normalize", action="store_true",
+                    help="[CHECKERS] U3 3d-C: a C pattern whose sides differ only by the "
+                         "one twin rule (TWIN_NORM) is a TWIN, counted apart, not a mover")
     ap.add_argument("--movers-out", metavar="FILE",
                     help="write every mover and asymmetric key of the base run's "
                          "streams (stream, class, key) to FILE: the report prints "
@@ -3584,6 +3800,10 @@ def main():
                          "DELIVER-witness exemption (and must not run the composition stream)")
     ap.add_argument("--expect-movers")
     args = ap.parse_args()
+    global DECLINE_NORMALIZE
+    DECLINE_NORMALIZE = args.decline_normalize
+    global TWIN_NORMALIZE
+    TWIN_NORMALIZE = args.twin_normalize
     global FACTS_ENCODINGS
     FACTS_ENCODINGS = args.facts_encodings
     if args.list_ident_arms:
@@ -3784,7 +4004,7 @@ def main():
             for item in patterns:
                 tasks.append((False, lambda item=item, fn=fn, name=name: argv_stream_task(
                     fn, item, bin_a, bin_b, mirror, args.timeout,
-                    tally_fn=tally.get(name), **facts_census.get(name, {}))))
+                    tally_fn=tally.get(name), stream=name, **facts_census.get(name, {}))))
         done = run_pooled(tasks, args.jobs, args.comp_jobs)
         # merge in the old per-stream order: argv streams, composition, dumps
         for name, (lo, n) in spans.items():
@@ -3888,6 +4108,8 @@ def main():
             for name, s in res.items():
                 for key, _ in s.movers:
                     fh.write(f"{name}\tmover\t{key}\n")
+                for key in s.declines:
+                    fh.write(f"{name}\tdecline\t{key}\n")
                 for row in s.asymmetric:
                     fh.write(f"{name}\tasymmetric\t{row[0]}\n")
     for name, s in res.items():

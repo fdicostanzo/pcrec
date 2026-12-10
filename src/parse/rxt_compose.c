@@ -84,7 +84,7 @@
  * pass, i.e. a second place that must know every `AKind` and every D70
  * payload and that goes stale silently when a kind is added.
  *
- * EVERY FIELD BELOW IS LOAD-BEARING, and `ncap` most of all: it is read
+ * EVERY FIELD OF THE SAVED SCOPE IS LOAD-BEARING, and `ncap` most of all: it is read
  * DURING the parse, because PCRE2's multi-digit rule makes `\12` a
  * backreference iff the RUNNING count is >= 12 and an octal literal
  * otherwise (`Ctx.ncap`'s own comment). Parsing a definition with the
@@ -97,20 +97,11 @@
  * pass is keyed on the definition's OWN pending records; if leaving the
  * sub-parse simply put the caller's list back, the very things the pass is
  * keyed on would be gone before it ran. */
-typedef struct {
-    const char          *pat;
-    size_t               patlen;
-    size_t               pos;
-    unsigned             ncap;
-    NamedGroup          *named_groups;
-    unsigned             n_named_groups;
-    PendingRef          *pending_refs;
-    unsigned             n_pending_refs;
-    ParseMods           *mods;
-    const pcrec_options *opt;
-    bool                 in_quote;
-    int                  depth;
-} RxtScope;
+/* The saved scope itself is `ParseSave` (core/internal.h), pushed by
+ * `pcrec_parse_sub_enter` and restored by `pcrec_parse_sub_leave`: ONE swap
+ * shared with `\Z`'s definition (definitions.c, r163 R-2), arena-held so a
+ * refusal inside the sub-parse that a recovery frame resumes from is undone
+ * by its `parse-context` row. */
 
 /* One bound definition, in binding (closure) order.
  *
@@ -485,13 +476,6 @@ static void rc_bind(Composer *co, const RxtDef *def)
 {
     Ctx *cx = co->cx;
 
-    RxtScope sc = {
-        cx->pat, cx->patlen, cx->pos, cx->ncap,
-        cx->named_groups, cx->n_named_groups,
-        cx->pending_refs, cx->n_pending_refs,
-        cx->mods, cx->opt, cx->in_quote, cx->depth
-    };
-
     /* [Q-W4, Frank 2026-09-03] A DEFINITION'S OWN `encoding` MUST AGREE WITH
      * THE ARTIFACT'S, AND DISAGREEING IS A REFUSAL RATHER THAN AN IGNORE.
      *
@@ -540,52 +524,32 @@ static void rc_bind(Composer *co, const RxtDef *def)
      * that differs, with everything else (encoding, the capture request, the
      * budgets) staying the target's, because those are properties of the
      * ARTIFACT and a definition has no artifact of its own. */
-    pcrec_options defopt = *cx->opt;
-    defopt.flags = pcrec_flags_without(defopt.flags, PCREC_CASELESS)
-                 | pcrec_flags_masked(def->flags, PCREC_CASELESS);
-
-    cx->pat            = def->pattern;
-    cx->patlen         = strlen(def->pattern);
-    cx->pos            = 0;
+    pcrec_parse_sub_enter(cx, def->pattern,
+                          pcrec_flags_without(cx->opt->flags, PCREC_CASELESS)
+                          | pcrec_flags_masked(def->flags, PCREC_CASELESS));
     cx->ncap           = 0;
     cx->named_groups   = NULL;
     cx->n_named_groups = 0;
     cx->pending_refs   = NULL;
     cx->n_pending_refs = 0;
-    cx->in_quote       = false;
-    cx->depth          = 0;
-    cx->opt            = &defopt;
     pcrec_parse_mods_init(cx);
 
     /* [INLINE-C] stage 2: the code port reads which definition it is in, so
      * code in one read from another file is refused as REACHED code
-     * (inline_c.md §5.4 row 3). The sub-parse's own refusals longjmp out of
-     * the whole compile, so only the normal return restores it. */
-    const RxtDef *outer_def = cx->code_def;
-    const int     outer_ncallouts = cx->ncallouts;
+     * (inline_c.md §5.4 row 3). It is part of the saved parse context: the
+     * leave below restores it, and so does the recovery frame's row. */
+    const int outer_ncallouts = cx->ncallouts;
     cx->code_def = def;
     Ast *body = pcrec_parse_info(cx, NULL);
-    cx->code_def = outer_def;
 
     int          k     = (int)cx->ncap;
     NamedGroup  *names = cx->named_groups;
     PendingRef  *pend  = cx->pending_refs;
 
-    cx->pat            = sc.pat;
-    cx->patlen         = sc.patlen;
-    cx->pos            = sc.pos;
-    cx->named_groups   = sc.named_groups;
-    cx->n_named_groups = sc.n_named_groups;
-    cx->pending_refs   = sc.pending_refs;
-    cx->n_pending_refs = sc.n_pending_refs;
-    cx->mods           = sc.mods;
-    cx->opt            = sc.opt;
-    cx->in_quote       = sc.in_quote;
-    cx->depth          = sc.depth;
-    /* `ncap` is NOT restored: the caller's count keeps running upward as
+    /* `ncap` comes back too: the caller's count keeps running upward as
      * definitions are injected above it, and `ncap_primary` (frozen before
      * the first bind) is what `rx_info.ngroups` emits. */
-    cx->ncap = sc.ncap;
+    pcrec_parse_sub_leave(cx);
 
     /* Q-W2, D89 point 3: `(?R)`/`(?0)`/`(?00)`/`\g<0>` inside a bound
      * definition is REFUSED for W1. After injection the two readings — the
@@ -773,7 +737,10 @@ static void rc_assign(Composer *co, Bound *bd)
      * "X{0}: matches empty, no code") but is set from the SAME scoped
      * `(?U)` state `p_rep` and the DEFINE port both read, so the injected
      * shape and the textual `(?(DEFINE)…)` control produce structurally
-     * identical trees and a check can ASSERT that rather than assume it. */
+     * identical trees and a check can ASSERT that rather than assume it.
+     * That includes [VLOOKBEHIND] stage 2's DEFINITION-ONLY mark
+     * (`u.rep.defonly`): it is one fact about the node, so every builder of
+     * the node sets it (vlookbehind.md §6.2.1, RDY-6). */
     Ast *cap = pcrec_ast_node(cx, A_CAP);
     cap->l = bd->body;
     cap->u.cap.no = base;
@@ -783,6 +750,7 @@ static void rc_assign(Composer *co, Bound *bd)
     rep->u.rep.rmin = 0;
     rep->u.rep.rmax = 0;
     rep->u.rep.greedy = !cx->mods->ungreedy;
+    rep->u.rep.defonly = true;
     bd->inject = rep;
 }
 

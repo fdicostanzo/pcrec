@@ -234,7 +234,7 @@ and the compound's listing in `--emit-ir`/`--emit-facts` shows the row, each con
 `id`, `name`, phase and verdict, and the first failure). The conjuncts' `reads` are the
 declared projection reads of §A.3, one set per conjunct, so a reader of the listing can say
 which fact a decline turned on. §B.4's table IS split's `split_conj[]`: its rows A1-A5 are
-the data (A1-A3 are `CC_PRE`, A4-A5 `CC_POST`). A6, "the assembled text fits the caps", is
+the data (A1, A1b, A2 and A3 are `CC_PRE`, A4-A5 `CC_POST`; A1b, [K175], is "Q's part compile refused outside the derivation": a refused part is a named decline, never read as A2). A6, "the assembled text fits the caps", is
 not a conjunct of the list: it is `drop-compound`, a row of T1 (`fit_rungs[]`, §A.8) that is
 evaluated after assembly, and it is listed in §B.4 for completeness.
 

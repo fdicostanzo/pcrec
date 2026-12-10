@@ -14,6 +14,7 @@
 # which this script still reports as a FAIL rather than a skip).
 
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -103,7 +104,7 @@ fi
 if [ ! -x "$SCRATCH/example" ]; then
     fail "examples/makefile: 'example' was not built"
 else
-    run_out="$("$SCRATCH/example" 2>&1)"
+    run_out="$("$TIMEOUT_BIN" 60 "$SCRATCH/example" 2>&1)"
     ok=1
     for want in \
         'greet:  hello, World!        -> match' \
@@ -134,7 +135,7 @@ if ! ( cd "$SUB" && "$TIMEOUT_BIN" 120 make PCREC="$PCREC" CC="$CC" \
            CFLAGS="-O2 -std=gnu11 -Wall -Wextra -Werror" ) >"$WORKDIR/subst.log" 2>&1; then
     fail "examples/subst: 'make' did not build:
 $(cat "$WORKDIR/subst.log")"
-elif ! "$SUB/example" > "$WORKDIR/subst.out" 2>&1; then
+elif ! "$TIMEOUT_BIN" 60 "$SUB/example" > "$WORKDIR/subst.out" 2>&1; then
     fail "examples/subst: ./example exited non-zero:
 $(cat "$WORKDIR/subst.out")"
 elif cmp -s "$WORKDIR/subst.out" "$SUB/expected.txt"; then

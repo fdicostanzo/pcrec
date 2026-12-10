@@ -43,3 +43,5 @@ reworded, not allowlisted. Notes are behaviour facts; D26 still decides what pcr
 - `backref-referent-choice.md` — which referent a backreference picks.
 - `empty-iteration-captures.md` — empty iterations of unbounded repeated groups and their captures.
 - `lookbehind-invalid-utf.md` — variable-length lookbehind over an invalid UTF byte (10.46 interpreter vs documentation; upstream_issues.md U25).
+- `lb-nested-end-start.md` — a nested lookbehind evaluated from a late start offset: the interpreter's back-step limit uses MAXLOOKBEHIND, which understates nested reach, so the answer depends on the start offset (r175 ANSWERS-3; ASCII-vs-UTF observation unresolved).
+- `zero-count-lookbehind.md` — why libpcre2 refuses an unbounded body under `{0}` in a lookbehind: the `{0}` body stays compiled (subroutine target) and the length walk measures it before meeting the quantifier (a by-product, no stated intent); `(?(DEFINE)...)` is skipped whole; calls take the called body's length. Run-checked vs 10.46 by the manager, 2026-12-06 (owner zero-count-why; our S1 divergence).

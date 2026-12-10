@@ -27,6 +27,7 @@
 # spans): the iterator's notempty retry machine. Re-bisected on the I1
 # build: 5,999 trips, 6,000 does not, so the raise below is 8,000.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -89,8 +90,8 @@ fi
 # --- 2c. THE FALLBACK ARTIFACT ANSWERS CORRECTLY, not merely "compiles" -----
 if pcrec_run "$REF" -p rx --emit-main -o "$WORK/m.c" --pattern "$WITNESS" 2>/dev/null \
    && "$CC" -O1 -o "$WORK/m" "$WORK/m.c" 2>"$WORK/m.err"; then
-    got1="$("$WORK/m" "$(printf 'a%.0s' $(seq 1 50))")"
-    got2="$("$WORK/m" "$(printf 'b%.0s' $(seq 1 5))$(printf 'a%.0s' $(seq 1 10))")"
+    got1="$(gen_cell "$WORK/m" "$(printf 'a%.0s' $(seq 1 50))")"
+    got2="$(gen_cell "$WORK/m" "$(printf 'b%.0s' $(seq 1 5))$(printf 'a%.0s' $(seq 1 10))")"
     if [ "$got1" = "match 0 50" ] && [ "$got2" = "match 0 0" ]; then
         ok "the VM-fallback artifact answers correctly (leftmost-first greedy span, both witnesses)"
     else
@@ -146,6 +147,85 @@ else
     grep -q 'RAISE-ONLY' "$WORK/shiplow.err" \
         && ok "raise-only (shipped): --max-auto-dfa-elems=100 refused against the shipped default" \
         || bad "raise-only (shipped): refused for the wrong reason: $(cat "$WORK/shiplow.err")"
+fi
+
+# --- 7. THE OPEN-LOOP CONTEXTS ARE NOT CHARGED (review r158 CTX-CHARGE) -----
+# No budget has ever counted the closure's open-loop contexts; lane u2c1
+# charged them (3 cells each, (depth+1)^2 per nested loop) and that moved the
+# auto route's engine at the shipped budget's boundary
+# (`(?:(?:a*b*)*c?){1825}d`: DFA -> VM). The ruling keeps them uncharged; a
+# re-pricing is its own measured change with its own spec hunk. Witness: 32
+# nested `(?:...)*` around `a*`. Uncharged, the three mandatory machines spend
+# 3 + 2 + 2 elements, far under the reference's 2,000; with the contexts
+# charged the search machine alone spends 1,689 and the reverse 1,688, so the
+# lowered reference falls back to the VM (drilled, lane u2c1fix 2026-12-03).
+NEST="$(printf '(?:%.0s' $(seq 32))a*$(printf ')*%.0s' $(seq 32))b"
+if pcrec_run "$REF" -p rx --features all -o "$WORK/nest.c" --pattern "$NEST" 2>"$WORK/nest.err"; then
+    got="$(stamp ENGINE "$WORK/nest.c" | tr -d '"')"
+    [ "$got" = "dfa" ] && ok "32 nested loops stay on the DFA under the 2,000 budget: open-loop contexts are not charged to the subset budget" \
+                       || bad "32 nested loops fell back to \"$got\" under the 2,000 budget: the open-loop contexts are being charged (r158 CTX-CHARGE)"
+else
+    bad "32 nested loops REFUSED under the lowered reference: $(head -3 "$WORK/nest.err")"
+fi
+
+# --- 8. A RAISE OF 2^63 OR MORE SATURATES, never wraps (r197 F1) -------------
+# The `long long` readers of a limit row read `pcrec_limit_count`, saturated at
+# LLONG_MAX (limits.md §3.3.2¶1). Before r197 a cast wrapped 2^63 to a negative
+# budget: the RAISE made the lowered reference fall back on the witness (and
+# `--max-subset-elems` refused it under --engine=dfa). One arm per pre-existing
+# reader (the auto budget, the K7 cap, the NFA ceiling), and the CLI's ERANGE.
+for arm in "--max-auto-dfa-elems=9223372036854775808" \
+           "--max-auto-dfa-elems=18446744073709551615" \
+           "--max-subset-elems=9223372036854775808 --engine=dfa" \
+           "--max-nfa-states=9223372036854775808 --engine=dfa"; do
+    # shellcheck disable=SC2086
+    if pcrec_run "$REF" -p rx $arm -o "$WORK/sat.c" --pattern "$WITNESS" 2>"$WORK/sat.err"; then
+        got="$(stamp ENGINE "$WORK/sat.c" | tr -d '"')"
+        [ "$got" = "dfa" ] && ok "saturation: $arm keeps '$WITNESS' on the DFA (no wrap to a negative budget)" \
+                           || bad "saturation: $arm moved '$WITNESS' to \"$got\" (a wrapped budget)"
+    else
+        bad "saturation: $arm REFUSED '$WITNESS': $(head -2 "$WORK/sat.err")"
+    fi
+done
+if pcrec_run "$PCREC" -p rx --max-auto-dfa-elems=18446744073709551616 -o "$WORK/erange.c" --pattern "$WITNESS" 2>"$WORK/erange.err"; then
+    bad "ERANGE: --max-auto-dfa-elems=2^64 was ACCEPTED (strtoull's ULLONG_MAX taken as the value)"
+else
+    grep -q 'below 2^64' "$WORK/erange.err" \
+        && ok "ERANGE: --max-auto-dfa-elems=2^64 refused as a malformed option" \
+        || bad "ERANGE: refused for the wrong reason: $(cat "$WORK/erange.err")"
+fi
+
+# --- 9. THE LIBRARY ENFORCES RAISE-ONLY (RAISE-ONLY-FAMILY, r197 F1b) --------
+# limits.md §3.3.2¶1 / match_api.md §8.2¶2: a `max_*` member below its
+# built-in is refused by pcrec_compile itself (-1, the message naming the
+# member), not only by the CLI. Per member: built-in - 1 refused; the
+# built-in, 0 and 2^64 - 1 compile. The built-ins come from --list-limits
+# (never a pcrec header); the member map is raise_only_lib.c's OWN table.
+LIBA="${LIBPCREC:-${PCREC%/*}/libpcrec.a}"
+if "$CC" -std=gnu11 -O0 -I"$ROOT_DIR/lib" -o "$WORK/rolib" "$SCRIPT_DIR/raise_only_lib.c" "$LIBA" -lm 2>"$WORK/rolib.gcc"; then
+    LIMS="$(pcrec_run "$PCREC" --list-limits)"
+    args=(); nrows=0
+    for pair in max_emit_code_bytes:PCREC_MAX_VM_EMIT_CODE_BYTES max_emit_bytes:PCREC_MAX_EMIT_BYTES \
+                max_nfa_states:PCREC_MAX_NFA_STATES max_dfa_states_goto:PCREC_MAX_DFA_STATES_GOTO \
+                max_subset_elems:PCREC_MAX_SUBSET_ELEMS max_auto_dfa_elems:PCREC_MAX_AUTO_DFA_ELEMS \
+                max_lookaround_dfa_cells:PCREC_MAX_LOOKAROUND_DFA_CELLS; do
+        f="${pair%%:*}"; row="${pair#*:}"
+        v="$(awk -F'\t' -v r="$row" '$1 == r { print $2 }' <<< "$LIMS")"
+        case "$v" in ''|*[!0-9]*) bad "library raise-only: no numeric --list-limits row $row"; continue ;; esac
+        args+=("$f" "$((v - 1))" "$f" "$v" "$f" 0 "$f" 18446744073709551615)
+        nrows=$((nrows + 1))
+    done
+    "$TIMEOUT_BIN" 120 "$WORK/rolib" "${args[@]}" > "$WORK/rolib.out" 2>"$WORK/rolib.err"
+    # the four values per member, judged: lowered (first) refused, the rest compile
+    lowered_ok="$(awk 'NR % 4 == 1 && $3 == "rc=-1" && index($0, "msg=pcrec_options." $1 " is RAISE-ONLY")' "$WORK/rolib.out" | wc -l)"
+    rest_ok="$(awk 'NR % 4 != 1 && $3 == "rc=0"' "$WORK/rolib.out" | wc -l)"
+    if [ "$nrows" -eq 7 ] && [ "$lowered_ok" -eq 7 ] && [ "$rest_ok" -eq 21 ]; then
+        ok "library raise-only: all 7 max_* members refuse built-in - 1 in pcrec_compile (message names the member) and compile at the built-in, 0 and 2^64 - 1"
+    else
+        bad "library raise-only: members $nrows/7, lowered refused $lowered_ok/7, others compiled $rest_ok/21: $(cat "$WORK/rolib.out")"
+    fi
+else
+    bad "raise_only_lib.c does not build against $LIBA: $(head -3 "$WORK/rolib.gcc")"
 fi
 
 echo "checks passed: $pass  checks failed: $fail"

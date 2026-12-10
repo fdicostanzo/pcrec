@@ -1,0 +1,13 @@
+grow-lb-alnum36	plain	-	dfa	K=0	memchr -> handoff	HOLDS
+grow-lb-alnum36	whole	-	dfa	K=none	none -> none	NOT-PRIMED-OR-UNREAD (forward_next_state=False primed_seed=False prime_class=True)
+grow-lb-ab64	plain	-	dfa	K=-32	none -> handoff	HOLDS
+grow-lb-ab64	whole	-	dfa	K=none	none -> none	NOT-PRIMED-OR-UNREAD (forward_next_state=False primed_seed=False prime_class=True)
+end-lb-c-z	plain	-fno-rev-end	dfa	K=-2	memchr-bounded -> handoff	HOLDS
+end-lb-c-z	whole	-fno-rev-end	dfa	K=-2	memchr-bounded -> handoff	HOLDS
+lkb-neg	plain	-	dfa	K=0	byte-class -> handoff	HOLDS
+lkb-neg	whole	-	dfa	K=none	none -> none	NOT-PRIMED-OR-UNREAD (forward_next_state=False primed_seed=False prime_class=True)
+asr-lb-neg	plain	-e utf8	dfa	K=0	memchr -> handoff	HOLDS
+asr-lb-neg	whole	-e utf8	dfa	K=none	none -> none	NOT-PRIMED-OR-UNREAD (forward_next_state=False primed_seed=False prime_class=True)
+lka-pos	plain	-	dfa	K=0	run-pinned-bounded -> run-pinned-bounded	NOT-PRIMED-OR-UNREAD (forward_next_state=True primed_seed=False prime_class=False)
+lka-pos	whole	-	dfa	K=none	none -> none	NOT-PRIMED-OR-UNREAD (forward_next_state=False primed_seed=False prime_class=False)
+asr-lb-varwidth	plain	-e utf8	dfa	K=0	byte-class -> handoff	HOLDS

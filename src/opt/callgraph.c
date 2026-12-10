@@ -1,8 +1,21 @@
 /* callgraph.c — [DD-14] THE CALL GRAPH: which groups are called, what each
- * callee reaches, and the two things that cannot be answered without it.
+ * callee reaches, and the two things that cannot be answered without it;
+ * and ([VLOOKBEHIND] stage 2) THE GROUP TABLE, the per-group facts whose
+ * value composes through a group's body and reads other groups' values.
  *
  * Design: docs/design/subroutines_design.md §4.2 (`.body`), §4.3 (marking),
- * §4.4 (the back-edge rule), §4.4b (the `minw` fixpoint), §6.3 (the linkage).
+ * §4.4 (the back-edge rule), §4.4b (the `minw` fixpoint), §6.3 (the linkage);
+ * docs/design/vlookbehind.md §6.2.1 (the group table and its columns).
+ *
+ * TWO PRODUCTS, ONE PASS. The CALL GRAPH (`cx->callgraph`) exists only for
+ * a pattern with a call. The GROUP TABLE (`cx->grouptab`) exists for a
+ * pattern with a call OR a deferred lookbehind — so a call-FREE pattern
+ * whose lookbehind holds a backreference (`(a)(?<=\1)x`) gets the table and
+ * its FOLLOWED column (`lo`/`hi`/`hs`, references and calls as edges) and no
+ * call graph; the OPAQUE columns (`minw`, `cwmax`) are the call graph's,
+ * published onto the `A_CALL` sites. All columns are filled by ONE loop
+ * (`cg_loop`, "the columns" below); a pattern with neither a call nor a
+ * deferred lookbehind returns from the first scan.
  *
  * WHY THIS FILE EXISTS AT ALL, in one sentence: `Ast.u.call.body` is the AST's
  * first `Ast*` -> `Ast*` BACK EDGE, and every walker in `src/` is a bare
@@ -10,7 +23,8 @@
  * question whose answer for a call genuinely IS the callee's ("how wide is
  * this?", "can it match empty?") is not expressible at the walker at all. It
  * needs a memoised fixpoint over the SCC-condensed graph, and that is what is
- * here. A WHOLE-TREE PREDICATE, by contrast, needs none of this and must not
+ * here (the opaque columns iterate such a fixpoint; the followed column
+ * saturates its cycles, "the columns" below). A WHOLE-TREE PREDICATE, by contrast, needs none of this and must not
  * follow the edge: it already visits the callee at the callee's own lexical
  * position, so following it is redundant AND non-terminating (`(a(?1))` hangs
  * the COMPILER, in predicates asked of every pattern).
@@ -64,7 +78,7 @@
  * there too, for the reason that its recurrence (`vm_nullable`) was `static`
  * to the emitter; [PATFACTS] 3.5 exported the recurrence as `pcrec_nullable`
  * and K69 (known_issues.md) brought the field HERE, read off `minw`'s own
- * fixpoint (`cg_minw_publish`) rather than iterated a second time — a second
+ * fixpoint (`cg_publish`) rather than iterated a second time — a second
  * iteration would be a second answer to "can this match empty", which is the
  * failure mode `vm_marked`, `vm_cuts` and `vm_cursor_fits` are each ONE
  * predicate to avoid. So what stays in the emitter is:
@@ -76,9 +90,12 @@
  *     standing hazard for exactly this family.
  *
  * What this file DOES own is the GRAPH `W`'s fixpoint iterates over, and
- * it exports it (`pcrec_callgraph_targets`, `_body`, `_calls`) rather than
- * letting the emitter re-derive "which groups are called and what does each
- * one reach" — that half genuinely is one mechanism with three consumers. */
+ * it exports it (`pcrec_callgraph_ntargets`, `_target`, `_body`, `_reaches`
+ * and friends, core/internal.h) rather than letting the emitter re-derive
+ * "which groups are called and what does each one reach" — that half
+ * genuinely is one mechanism with three consumers. It also owns the group
+ * table (`pcrec_group_table`, `_root`, `_count`), read by the lookbehind
+ * judging walk and the lookbehind width entries (src/opt/mrl.c). */
 
 #include <string.h>
 
@@ -105,6 +122,18 @@ struct CallGraph {
      * `exp[i]` is the expansion that decision was made on, in AST nodes. */
     bool        *splice;
     long long   *exp;
+    /* [VLOOKBEHIND] stage 2 (vlookbehind.md §6.2.1, r127 COST-4(d)): group
+     * number -> target index (-1 for a group no call names), built ONCE in
+     * O(G), so `cg_index` and the exported `pcrec_callgraph_index` (five
+     * call sites in src/gen/emit_vm.c) are O(1) rather than a scan. */
+    int          ncap;
+    int         *gidx;
+    /* The `A_CALL` SITES grouped by target index: `sites[soff[i] ..
+     * soff[i+1])` are the nodes naming target i. The opaque columns publish
+     * a row by writing its own sites when its value changes (r124
+     * COMPLEXITY-2), never by a whole-tree visit per round. */
+    Ast        **sites;
+    int         *soff;
 };
 
 /* ---- the whole-tree collection walks ------------------------------------
@@ -119,18 +148,21 @@ struct CallGraph {
  * rule, and here it is not merely redundant but load-bearing, because these
  * walks run BEFORE the bind and `.body` is NULL. */
 
-/* Pass 1: how many `A_CALL` nodes, and which targets. */
-typedef struct { int ncap; bool *named; int ncall; } CgScan;
+/* Pass 1: how many `A_CALL` nodes, how many name each group, and how many
+ * lookbehinds wait for the deferred pass ([VLOOKBEHIND] stage 2: the early
+ * return is "no call AND no deferred lookbehind"). */
+typedef struct { int ncap; int *ncallg; int ncall; int npend; } CgScan;
 
-/* pcrec_ast_visit callback, pass 1: counts A_CALL nodes and marks each named
- * target in `named`. */
+/* pcrec_ast_visit callback, pass 1: counts A_CALL nodes per named target and
+ * the lookbehinds `pcrec_lookaround_width_pending` reports. */
 static void cg_scan(void *ud, const Ast *a)
 {
     CgScan *s = ud;
+    if (pcrec_lookaround_width_pending(a)) s->npend++;
     if (a->k != A_CALL) return;
     s->ncall++;
     int t = a->u.call.target;
-    if (t >= 0 && t <= s->ncap) s->named[t] = true;
+    if (t >= 0 && t <= s->ncap) s->ncallg[t]++;
 }
 
 /* Pass 2: the region root for each group number. `group_root[0]` is the AST
@@ -170,11 +202,11 @@ typedef struct {
     int           *cnt;
 } CgEdges;
 
-/* Linear index of target `t` in `cg->target[]`, or -1. */
+/* Index of target `t` in `cg->target[]`, or -1: one read of the group ->
+ * index array. */
 static int cg_index(const struct CallGraph *cg, int t)
 {
-    for (int i = 0; i < cg->ntarget; i++) if (cg->target[i] == t) return i;
-    return -1;
+    return (t >= 0 && t <= cg->ncap) ? cg->gidx[t] : -1;
 }
 
 /* pcrec_ast_visit callback, pass 3: for the region being walked, marks and
@@ -237,120 +269,419 @@ static void cg_bind(void *ud, const Ast *a)
     n->u.call.link = CALL_LINKAGE;
 }
 
-/* ---- the minw fixpoint (design §4.4b) ------------------------------------ */
-
-typedef struct { const struct CallGraph *cg; const long long *val; } CgMinw;
-
-/* pcrec_ast_visit callback: publishes the minw fixpoint's resolved value for a
- * call's target onto that A_CALL node (0 for a target outside `cg`), and the
- * call's NULLABILITY read off it.
+/* ---- the columns: ONE loop function ([VLOOKBEHIND] stage 2) -------------
  *
- * [K69] `nonnullable` IS `minw != 0`, AND THAT IS THE LEAST FIXPOINT. A
- * callee's language is the least fixpoint of its equations (a match is a
- * finite derivation), and `minw`'s iteration from infinity down computes
- * exactly its least width, so "the empty string is in it" is `minw == 0` —
- * `(a|(?1))`'s group is `{a}`, and 10.46 never matches it empty. The field
- * used to be the emitter's own fixpoint over `pcrec_nullable`, iterated from
- * "nullable" UP, i.e. the GREATEST one: a cycle whose only escape runs
- * through the call stayed nullable and got a redundant empty-iteration
- * guard. It also ran after the E1 seal, so the pattern-facts record could not
- * compose `pcrec_nullable` at the root. Publishing it here, beside the value
- * it is read off, fixes both; `pcrec_minw` never reads the field, so the
- * values written by the iteration's intermediate rounds are dead until the
- * final publish overwrites them. A target outside `cg` reads 0, "nullable",
- * the arena zero's own safe answer. */
-static void cg_minw_publish(void *ud, const Ast *a)
+ * Every column of the group table is "what is group g's X, where X composes
+ * through g's body and an edge to h reads h's X" (vlookbehind.md §6.2.1, the
+ * family it joins). One loop fills one column over its rows: the OPAQUE
+ * columns `minw` (bytes, design §4.4b) and `cwmax` ([DD-14.LB], characters)
+ * over the call targets, with calls as edges and the value PUBLISHED onto
+ * each `A_CALL` site for the global readers; and the FOLLOWED column
+ * `lo`/`hi`/`hs` over the rows a deferred lookbehind's width path reaches,
+ * with references and calls as edges and the value published nowhere (its
+ * one reader takes the table as a parameter). The `cwmin` fixpoint that sat
+ * beside them is RETIRED: its only reader moved to the table's `lo`.
+ *
+ * THE EVALUATION ORDER IS THE SCC CONDENSATION, in reverse topological order
+ * (Tarjan, iterative): a TRIVIAL component (one row, no edge to itself) is
+ * evaluated ONCE, reading only rows already settled, so a DAG of rows
+ * settles in one pass. A NONTRIVIAL component:
+ *   - of an OPAQUE column iterates inside itself only, Gauss-Seidel (a row
+ *     reads what this round already wrote), until a round changes nothing;
+ *   - of the FOLLOWED column is SATURATED, not iterated (r127 COST-1/2):
+ *     every row keeps the top (`hs = hi = UNBOUNDED`, `lo` at its start),
+ *     because such a pattern is REFUSED and the only value any verdict reads
+ *     there, `hs`, is UNBOUNDED, its exact fixpoint (§6.2.1, "Why
+ *     saturating a followed component is exact"). THAT ARGUMENT HAS TWO
+ *     DEPENDENCIES, and this file is one of their readers: (D1) every edge
+ *     of the followed column is an edge of the judging walk
+ *     (src/parse/mod_lookaround.c, `lj_walk`) — `cg_wedges` below must
+ *     follow no edge the walk does not; (D2) every row lies in the edge
+ *     closure of some deferred lookbehind's body, and the walk judges every
+ *     deferred lookbehind. A change that breaks either breaks the shortcut.
+ *
+ * TERMINATION AND THE ROUND BOUND, PER COLUMN, and which way a truncation
+ * errs. Every recurrence is a sum, a max, a min, a product by a non-negative
+ * count or a constant — a superior-function system in Knuth's sense — and
+ * every column DESCENDS from its top (`minw`, `lo` from `PCREC_MINW_MAX`;
+ * `cwmax`, `hi`, `hs` from `PCREC_W_UNBOUNDED`), so each round settles at
+ * least one more row of the component and |S| rounds suffice; a change at
+ * round |S| + 1 is an internal error. A loop stopped early leaves values
+ * ABOVE the fixpoint. For a MAXIMUM (`cwmax`, `hi`, `hs`) that is an
+ * over-estimate and SAFE; for a MINIMUM (`minw`, `lo`) it is UNSAFE — an
+ * over-estimated `minw` on an `A_CALL` can make a min-length reader reject a
+ * matching subject — so the internal error is a correctness guard for
+ * `minw`, not a nicety. (The opaque columns' in-component term is
+ * pre-existing and is K164's; its fix shape is Knuth's generalisation of
+ * Dijkstra, O(E log V).) Gauss-Seidel's values lie between Jacobi's and the
+ * greatest fixpoint at every round, so both reach the same fixpoint and the
+ * published values do not move.
+ *
+ * `minw`'s two specification cells (design §4.4b, `tests/recursion/mrl.rxt`):
+ * `^(?(DEFINE)(?<g>(?&h)b)(?<h>x|(?&g)))(?&g)$` MATCHES "xb".."xbbbb" (g has
+ * no non-recursive branch, so a "least fixpoint over the non-recursive
+ * branches" gloss answers infinity and the MRL prune turns every row into
+ * NOMATCH), while `^(?(DEFINE)(?<g>a(?&g)b))(?&g)$` matches nothing, where
+ * infinity IS the fixpoint. Infinity must be REACHABLE and must not be
+ * reached by an approximation; `minw == infinity` is a legal compile.
+ *
+ * `cwmax`: A TARGET IN A CYCLE IS A FIXED POINT AT UNBOUNDED, WITH NO CYCLE
+ * TEST. `pcrec_sat_add` saturates, so a body that calls back into its own
+ * SCC reads its top, computes `k + UNBOUNDED == UNBOUNDED` and never leaves
+ * it; a target that merely REACHES a cycle saturates the same way. The
+ * same holds for the followed column, which is why saturating it is its
+ * fixpoint. */
+
+typedef struct CgLoop CgLoop;
+struct CgLoop {
+    Ctx        *cx;
+    int         nrow;
+    const int  *eoff, *edst;    /* CSR edges, row -> row */
+    bool        saturate;       /* the followed column: no in-component rounds */
+    /* Evaluates row r from the rows its recurrence reads; returns true when
+     * its value DESCENDED (a change). */
+    bool      (*eval)(CgLoop *l, int r);
+    /* Puts row r at its column's top (and publishes it): the start of a
+     * nontrivial opaque component, or the followed column's saturation. */
+    void      (*top)(CgLoop *l, int r);
+    const char *what;           /* the column's name, for the internal error */
+    void       *ud;
+};
+
+/* TARJAN'S STRONGLY CONNECTED COMPONENTS over `l`'s rows, ITERATIVE on an
+ * explicit stack (the row graph's paths are as long as the pattern's group
+ * count, which nothing bounds, §6.2.1). Fills `comp[]` with the rows
+ * component by component and `coff[0..ncomp]` with each component's start,
+ * in the order Tarjan emits them: REVERSE topological, callees first.
+ * Returns the component count. O(rows + edges). */
+static int cg_tarjan(const CgLoop *l, int *comp, int *coff)
 {
-    CgMinw *m = ud;
-    if (a->k != A_CALL) return;
-    int i = cg_index(m->cg, a->u.call.target);
-    ((Ast *)a)->u.call.minw = i >= 0 ? m->val[i] : 0;
-    ((Ast *)a)->u.call.nonnullable = a->u.call.minw != 0;
+    Ctx *cx = l->cx;
+    const int n = l->nrow;
+    const size_t nz = (size_t)n + 1;
+    int *index = pcrec_arena_alloc(&cx->arena, nz * sizeof *index);
+    int *low   = pcrec_arena_alloc(&cx->arena, nz * sizeof *low);
+    unsigned char *on = pcrec_arena_alloc(&cx->arena, nz);
+    int *stk   = pcrec_arena_alloc(&cx->arena, nz * sizeof *stk);   /* Tarjan's S */
+    int *fv    = pcrec_arena_alloc(&cx->arena, nz * sizeof *fv);    /* DFS frames: row */
+    int *fe    = pcrec_arena_alloc(&cx->arena, nz * sizeof *fe);    /*   next edge */
+    for (int v = 0; v < n; v++) index[v] = -1;
+    int next = 0, sp = 0, ncomp = 0, out = 0;
+    coff[0] = 0;
+    for (int s0 = 0; s0 < n; s0++) {
+        if (index[s0] >= 0) continue;
+        int fp = 0;
+        fv[fp] = s0; fe[fp] = l->eoff[s0]; fp++;
+        index[s0] = low[s0] = next++;
+        stk[sp++] = s0; on[s0] = 1;
+        while (fp > 0) {
+            const int v = fv[fp - 1];
+            if (fe[fp - 1] < l->eoff[v + 1]) {
+                const int w = l->edst[fe[fp - 1]++];
+                if (index[w] < 0) {
+                    index[w] = low[w] = next++;
+                    stk[sp++] = w; on[w] = 1;
+                    fv[fp] = w; fe[fp] = l->eoff[w]; fp++;
+                } else if (on[w] && index[w] < low[v]) {
+                    low[v] = index[w];
+                }
+                continue;
+            }
+            fp--;
+            if (low[v] == index[v]) {
+                int w;
+                do {
+                    w = stk[--sp];
+                    on[w] = 0;
+                    comp[out++] = w;
+                } while (w != v);
+                coff[++ncomp] = out;
+            }
+            if (fp > 0) {
+                const int u = fv[fp - 1];
+                if (low[v] < low[u]) low[u] = low[v];
+            }
+        }
+    }
+    return ncomp;
 }
 
-/* ---- the cwmax fixpoint ([DD-14.LB]; CHARACTERS since [M5.0] stage 2) ----
- *
- * Born as the `maxw` (byte) fixpoint; re-recurred in CHARACTERS when
- * utf8_design.md §5.6.2's grep found its only transitive consumer was module
- * `lookaround`'s width rule, which always wanted the unit 10.46 measures
- * lookbehind length in. Under `byte` the units coincide, so every published
- * value is what `maxw` published.
- *
- * `minw`'s MIRROR, and mirrored in the sense that matters: `pcrec_cwmin`'s
- * free direction is DOWN and `pcrec_cwmax`'s is UP, so this iteration starts at
- * `PCREC_W_UNBOUNDED` and descends where that one starts at `PCREC_MINW_MAX`
- * and descends too — both begin at the value that is SAFE to be wrong with and
- * approach the truth from the safe side, which for `cwmax` is from ABOVE.
- *
- * A TARGET IN A CYCLE IS A FIXED POINT AT UNBOUNDED, WITH NO CYCLE TEST. The
- * `reach` closure two functions up could answer "is target i in a cycle"
- * directly (`reaches(i,i)`), and this fixpoint deliberately does not ask it:
- * `pcrec_sat_add` saturates, so a body that calls back into its own SCC reads
- * the published `PCREC_W_UNBOUNDED`, computes `k + UNBOUNDED == UNBOUNDED`,
- * and never leaves the top. The same absorption gives the RIGHT answer for a
- * target that merely REACHES a cycle without being in one (`g = (?&h)x` with
- * `h` recursive is genuinely unbounded), which an `reaches(i,i)` test would
- * have got wrong unless it were widened into exactly this propagation. One
- * mechanism, and the cycle test would have been a second one.
- *
- * TERMINATION AND THE ROUND BOUND are `minw`'s argument unchanged, read in the
- * other direction: every arm of `pcrec_cwmax`'s recurrence is a sum, a max or a
- * constant — a superior-function system in Knuth's sense — the values are
- * non-increasing and bounded below by 0, and each round settles at least one
- * more target, so `n` rounds suffice and the `n + 1`-th is ASSERTED to change
- * nothing. An under-run fixpoint here would leave a target at UNBOUNDED, which
- * is an OVER-estimate and therefore safe (a lookbehind refused that PCRE2
- * accepts is the tier-2 over-rejection this wave is removing, never a
- * miscompile); an over-run one is impossible.
- *
- * `cwmax_known` IS PUBLISHED WITH `cwmax` AND ONLY BY THIS LOOP. It is what
- * makes `pcrec_cwmax`'s arm answer the OLD, sound `PCREC_W_UNBOUNDED` at every
- * timing before this pass — the parse hook's, above all, which is exactly
- * where the deferred re-check exists to avoid answering. */
-
-typedef struct { const struct CallGraph *cg; const long long *val; } CgCwmax;
-
-/* pcrec_ast_visit callback: publishes the cwmax fixpoint's resolved value (and
- * cwmax_known) for a call's target onto that A_CALL node -- an unrecognised
- * target answers PCREC_W_UNBOUNDED/false, the safe over-estimate rather than a
- * miscompile. */
-static void cg_cwmax_publish(void *ud, const Ast *a)
+/* Is the one-row component `r` its own successor (a self-edge)? */
+static bool cg_self_edge(const CgLoop *l, int r)
 {
-    CgCwmax *m = ud;
-    if (a->k != A_CALL) return;
-    int i = cg_index(m->cg, a->u.call.target);
-    /* A target the graph does not carry cannot happen (`cg_scan` collected
-     * every `A_CALL`'s target and `cg_bind` has already failed loudly for a
-     * target with no body), and if it somehow did, `cwmax_known = false` is
-     * the answer that costs an over-estimate rather than a miscompile — the
-     * same polarity choice the field itself is. */
-    Ast *n = (Ast *)a;
-    if (i >= 0) { n->u.call.cwmax = m->val[i]; n->u.call.cwmax_known = true; }
-    else        { n->u.call.cwmax = PCREC_W_UNBOUNDED;
-                  n->u.call.cwmax_known = false; }
+    for (int e = l->eoff[r]; e < l->eoff[r + 1]; e++)
+        if (l->edst[e] == r) return true;
+    return false;
 }
 
-/* ---- the cwmin fixpoint ([M5.0] stage 2) ---------------------------------
- *
- * The character pair's OTHER half, and `minw`'s shape verbatim one unit over:
- * Kleene iteration from `PCREC_MINW_MAX` downward, `pcrec_cwmin` as the
- * recurrence, the same superior-function round bound with the extra round
- * asserted. Its safe direction is `minw`'s (an under-published value opens
- * `cwmin != cwmax` and the width rule REFUSES — an over-rejection, never a
- * false match), which is why the memo needs no `_known` companion and the
- * arena's zero is a sound pre-fixpoint read. */
-
-typedef struct { const struct CallGraph *cg; const long long *val; } CgCwmin;
-
-/* pcrec_ast_visit callback: publishes the cwmin fixpoint's resolved value for
- * a call's target onto that A_CALL node (0 for a target outside `cg`, a sound
- * pre-fixpoint read since cwmin's safe direction is under-estimation). */
-static void cg_cwmin_publish(void *ud, const Ast *a)
+/* THE ONE LOOP: fills `l`'s column component by component in reverse
+ * topological order — a trivial component evaluated once, a nontrivial one
+ * saturated (the followed column) or iterated Gauss-Seidel to its first
+ * unchanged round (the opaque columns). The header above carries the order,
+ * the round bound and the saturation argument. */
+static void cg_loop(CgLoop *l)
 {
-    CgCwmin *m = ud;
-    if (a->k != A_CALL) return;
-    int i = cg_index(m->cg, a->u.call.target);
-    ((Ast *)a)->u.call.cwmin = i >= 0 ? m->val[i] : 0;
+    Ctx *cx = l->cx;
+    const size_t nz = (size_t)l->nrow + 1;
+    int *comp = pcrec_arena_alloc(&cx->arena, nz * sizeof *comp);
+    int *coff = pcrec_arena_alloc(&cx->arena, (nz + 1) * sizeof *coff);
+    const int ncomp = cg_tarjan(l, comp, coff);
+    for (int c = 0; c < ncomp; c++) {
+        const int b = coff[c], e = coff[c + 1], size = e - b;
+        if (size == 1 && !cg_self_edge(l, comp[b])) {
+            l->top(l, comp[b]);
+            l->eval(l, comp[b]);
+            continue;
+        }
+        for (int k = b; k < e; k++) l->top(l, comp[k]);
+        if (l->saturate) continue;
+        for (int round = 0; ; round++) {
+            bool changed = false;
+            for (int k = b; k < e; k++) changed |= l->eval(l, comp[k]);
+            if (!changed) break;
+            if (round == size)
+                pcrec_ctx_fail(cx, 0, "internal error: the subroutine %s fixpoint "
+                                "did not settle in %d rounds", l->what, size);
+        }
+    }
+}
+
+/* The opaque columns' state: the graph, the column's values by target index,
+ * and which column. */
+typedef struct {
+    const struct CallGraph *cg;
+    long long *val;
+    bool       is_minw;
+} CgOpaque;
+
+/* Publishes target `i`'s value onto its own `A_CALL` sites. `minw` with the
+ * call's NULLABILITY read off it: [K69] `nonnullable` IS `minw != 0`, AND
+ * THAT IS THE LEAST FIXPOINT — a callee's language is the least fixpoint of
+ * its equations, and `minw`'s iteration from infinity down computes exactly
+ * its least width, so "the empty string is in it" is `minw == 0` (the
+ * emitter's old fixpoint iterated "nullable" UP, the GREATEST one, and gave
+ * `(a|(?1))*` a guard it never needed). `cwmax` with `cwmax_known`, which is
+ * published with it and only here: it is what makes `pcrec_cwmax`'s arm
+ * answer the sound `PCREC_W_UNBOUNDED` before this pass has run. */
+static void cg_publish(const CgOpaque *o, int i)
+{
+    const struct CallGraph *cg = o->cg;
+    for (int k = cg->soff[i]; k < cg->soff[i + 1]; k++) {
+        Ast *n = cg->sites[k];
+        if (o->is_minw) {
+            n->u.call.minw = o->val[i];
+            n->u.call.nonnullable = o->val[i] != 0;
+        } else {
+            n->u.call.cwmax = o->val[i];
+            n->u.call.cwmax_known = true;
+        }
+    }
+}
+
+/* CgLoop eval for an opaque column: target `i`'s body through the global
+ * recurrence (`pcrec_minw` or `pcrec_cwmax`, which read the callees'
+ * published values), published on a descent. */
+static bool cg_opaque_eval(CgLoop *l, int i)
+{
+    CgOpaque *o = l->ud;
+    const Ast *body = o->cg->body[i];
+    const long long nv = o->is_minw ? pcrec_minw(body) : pcrec_cwmax(body);
+    if (nv >= o->val[i]) return false;
+    o->val[i] = nv;
+    cg_publish(o, i);
+    return true;
+}
+
+/* CgLoop top for an opaque column: the column's start value, published. */
+static void cg_opaque_top(CgLoop *l, int i)
+{
+    CgOpaque *o = l->ud;
+    o->val[i] = o->is_minw ? PCREC_MINW_MAX : PCREC_W_UNBOUNDED;
+    cg_publish(o, i);
+}
+
+/* ---- the followed column: the width path's edges and rows ----------------
+ *
+ * THE EDGE WALK (K127's `cg_length_calls`, widened; §6.2.1 "Edges"): from a
+ * subtree, every group a reference or a call on the WIDTH PATH names. The
+ * edge step reads the kind row's READS column (`pcrec_ast_row(a).reads`,
+ * register row 5): `KREADS_REFS` (`u.bref.refs`) and `KREADS_TARGET`
+ * (`u.call.target`) are edges; `KREADS_ALL` (a callout reads every group,
+ * but its WIDTH is its TEXT column, not theirs) and `KREADS_NONE` are not.
+ * NOT followed: a lookaround body (a lookahead contributes 0; a nested
+ * lookbehind is its own row source and is met by the judging walk, which
+ * follows its edges on top — dependency D1 runs that way only), and a
+ * repeat of maximum 0, a DEFINITION-ONLY node included: its width is 0 in
+ * every column, whatever its body reads (the owner's ruling 2026-12-02,
+ * "zero-count-accept: width"), so an edge under it reaches no value. Not
+ * following it is also what keeps a cycle closed only under `{0}`
+ * (`(a(?1){0})`) out of the condensation, so the saturation shortcut stays
+ * exact: every cycle left passes through a count of at least 1. Recursion
+ * is per spine ELEMENT, bounded by paren nesting (K20). */
+typedef struct {
+    Ctx  *cx;
+    int  *v;            /* the group numbers met, in order */
+    int   n, cap;
+} CgW;
+
+/* Appends group `g` to `w`, growing in the arena. */
+static void cg_w_push(CgW *w, int g)
+{
+    if (w->n == w->cap) {
+        int nc = w->cap ? 2 * w->cap : 8;
+        int *nv = pcrec_arena_alloc(&w->cx->arena, (size_t)nc * sizeof *nv);
+        if (w->n) memcpy(nv, w->v, (size_t)w->n * sizeof *nv);
+        w->v = nv;
+        w->cap = nc;
+    }
+    w->v[w->n++] = g;
+}
+
+/* Collects into `w` every edge on the width path of `a` (the block above). */
+static void cg_wedges(const Ast *a, CgW *w)
+{
+    for (;;) {
+        switch (a->k) {
+        case A_BREF: case A_CALL: case A_CALLOUT: case A_VAR:
+        case A_CLASS: case A_EMPTY: case A_EOL:
+        case A_CTX: case A_GSTART: case A_KRESET:
+            switch (pcrec_ast_row(a).reads) {
+            case KREADS_REFS:
+                for (int i = 0; i < a->u.bref.nrefs; i++) cg_w_push(w, a->u.bref.refs[i]);
+                break;
+            case KREADS_TARGET:
+                cg_w_push(w, a->u.call.target);
+                break;
+            case KREADS_ALL:
+            case KREADS_NONE:
+                break;
+            }
+            return;
+        case A_LOOK:
+            return;
+        case A_REP:
+            if (a->u.rep.rmax == 0) return;
+            a = a->l;
+            continue;
+        case A_CAP: case A_ATOMIC: case A_WCLASS:
+            a = a->l;
+            continue;
+        case A_CAT: case A_ALT: {
+            const AKind k = a->k;
+            const Ast *t = a;
+            for (; t->k == k; t = t->l) cg_wedges(t->r, w);
+            a = t;
+            continue;
+        }
+        }
+        /* No `default:` — coding_guide §1.3. */
+        return;
+    }
+}
+
+/* The source scan: every deferred lookbehind's body contributes its edges
+ * (the closure's start). */
+typedef struct { CgW *w; } CgSrc;
+
+/* pcrec_ast_visit callback: a pending lookbehind's body's width-path edges. */
+static void cg_src(void *ud, const Ast *a)
+{
+    CgSrc *s = ud;
+    if (pcrec_lookaround_width_pending(a)) cg_wedges(a->l, s->w);
+}
+
+/* The followed column's state. */
+typedef struct {
+    PcrecGroupTab *tab;
+    const int     *grp;     /* row -> group number */
+    const Ast     *root;    /* the tree, group 0's region */
+} CgFollow;
+
+/* The body whose width is group `g`'s: the region root's CHILD for a group
+ * (so the evaluation does not read the row it is filling through the
+ * `A_CAP` shortcut, src/opt/mrl.c `wm_cap_row`), the tree for group 0. */
+static const Ast *cg_row_body(const CgFollow *f, int g)
+{
+    return g == 0 ? f->root : f->tab->root[g]->l;
+}
+
+/* CgLoop eval for the followed column: the lookbehind entries over the row's
+ * body, reading settled rows through the table. A trivial component only. */
+static bool cg_follow_eval(CgLoop *l, int r)
+{
+    CgFollow *f = l->ud;
+    PcrecGroupTab *t = f->tab;
+    const int g = f->grp[r];
+    const Ast *b = cg_row_body(f, g);
+    t->lo[g] = pcrec_lbw_lo(b, t);
+    t->hi[g] = pcrec_lbw_hi(b, t);
+    t->hs[g] = pcrec_lbw_hs(b, t);
+    t->settled[g] = 1;
+    return false;
+}
+
+/* CgLoop top for the followed column: the SATURATION (or a trivial row's
+ * start, overwritten by its one evaluation). */
+static void cg_follow_top(CgLoop *l, int r)
+{
+    CgFollow *f = l->ud;
+    PcrecGroupTab *t = f->tab;
+    const int g = f->grp[r];
+    t->lo[g] = PCREC_MINW_MAX;
+    t->hi[g] = PCREC_W_UNBOUNDED;
+    t->hs[g] = PCREC_W_UNBOUNDED;
+    t->settled[g] = 1;
+}
+
+/* THE FOLLOWED COLUMN (§6.2.1): the rows are the closure of the width-path
+ * edges from every deferred lookbehind's body, built by a FIFO worklist (a
+ * row is queued when first met and its region's edges read once, O(rows +
+ * edges + sum of regions), r124 COMPLEXITY-6), then one `cg_loop` with the
+ * saturation shortcut. Built ONCE per compile, shared by every lookbehind. */
+static void cg_follow(Ctx *cx, PcrecGroupTab *tab, Ast *root)
+{
+    const int ncap = tab->ncap;
+    const size_t gz = (size_t)ncap + 1;
+    int *rid = pcrec_arena_alloc(&cx->arena, gz * sizeof *rid);
+    int *grp = pcrec_arena_alloc(&cx->arena, gz * sizeof *grp);
+    for (int g = 0; g <= ncap; g++) rid[g] = -1;
+
+    CgW src = { cx, NULL, 0, 0 };
+    { CgSrc s = { &src }; pcrec_ast_visit(root, cg_src, &s); }
+
+    int nrow = 0;
+    /* Queue the sources' targets. */
+    for (int k = 0; k < src.n; k++) {
+        const int g = src.v[k];
+        if (g < 0 || g > ncap) continue;
+        if (rid[g] < 0) { rid[g] = nrow; grp[nrow++] = g; }
+    }
+    /* The worklist: row r's edges are read when r is popped; `eoff` is
+     * filled in pop order, which is row order (FIFO). */
+    int *eoff = pcrec_arena_alloc(&cx->arena, (gz + 1) * sizeof *eoff);
+    CgW ed = { cx, NULL, 0, 0 };
+    for (int r = 0; r < nrow; r++) {
+        const int g = grp[r];
+        if (g > 0 && !tab->root[g])
+            pcrec_ctx_fail(cx, 0, "internal error: a lookbehind's length reaches "
+                            "group %d, which has no region in the final tree", g);
+        eoff[r] = ed.n;
+        const int from = ed.n;
+        cg_wedges(g == 0 ? root : tab->root[g], &ed);
+        for (int k = from; k < ed.n; k++) {
+            const int h = ed.v[k];
+            if (h < 0 || h > ncap) { ed.v[k] = r; continue; }   /* unreachable */
+            if (rid[h] < 0) { rid[h] = nrow; grp[nrow++] = h; }
+            ed.v[k] = rid[h];
+        }
+    }
+    eoff[nrow] = ed.n;
+    for (int r = 0; r < nrow; r++) tab->row[grp[r]] = 1;
+
+    CgFollow f = { tab, grp, root };
+    CgLoop l = { cx, nrow, eoff, ed.v, true, cg_follow_eval, cg_follow_top,
+                 "lookbehind-width", &f };
+    cg_loop(&l);
 }
 
 /* ---- [DD-14 wave G] SPLICE ELIGIBILITY (design §6.3) ---------------------
@@ -675,219 +1006,208 @@ static void cg_force_deliver_splice(void *ud, const Ast *a)
 
 /* ------------------------------------------------------------------------- */
 
-/* Builds `cx->callgraph` (NULL for a call-free pattern, which is what keeps
- * such a compile byte-identical to one built with no call graph at all):
- * finds every called group, binds `Ast.u.call.body` to each call's target
- * over the FINAL tree (this pass's own reason for its placement — see the
- * file header), then runs the minw (and `nonnullable`, read off it), cwmin
- * and cwmax fixpoints and `cg_eligibility`'s splice/link decision. Must run
- * after every pass that REBUILDS a node and before engine selection, which
- * reads the linkage, and before the E1 seal, which reads `nonnullable`
- * through `pcrec_nullable`. */
+/* pcrec_ast_visit callback: files each `A_CALL` under its target's site
+ * list (`fill` is each target's next free slot). */
+typedef struct { struct CallGraph *cg; int *fill; } CgSites;
+
+static void cg_sites(void *ud, const Ast *a)
+{
+    CgSites *s = ud;
+    if (a->k != A_CALL) return;
+    const int i = cg_index(s->cg, a->u.call.target);
+    if (i >= 0) s->cg->sites[s->fill[i]++] = (Ast *)a;
+}
+
+/* Builds the group table (`cx->grouptab`, NULL when the pattern has neither a
+ * call nor a deferred lookbehind) and `cx->callgraph` (NULL for a call-free
+ * pattern, which is what keeps such a compile byte-identical to one built
+ * with no call graph at all): finds every called group, binds
+ * `Ast.u.call.body` to each call's target over the FINAL tree (this pass's
+ * own reason for its placement — see the file header), decides
+ * `cg_eligibility`'s splice/link, then fills the opaque columns (`minw`, and
+ * `nonnullable` read off it; `cwmax`) and, when a lookbehind waits for the
+ * deferred pass, the followed column. Must run after every pass that
+ * REBUILDS a node and before engine selection, which reads the linkage, and
+ * before the E1 seal, which reads `nonnullable` through `pcrec_nullable`. */
 void pcrec_callgraph_build(Ctx *cx, Ast *root)
 {
     const int ncap = (int)cx->ncap;
+    const size_t gz = (size_t)ncap + 1;
 
     cx->callgraph = NULL;
+    cx->grouptab = NULL;
 
-    /* WHICH TARGETS. One scan of the whole tree, which is also how "is there a
-     * call at all" is answered — the early return below is what keeps a
-     * call-free pattern's compile byte-identical to what it was before this
-     * module, since nothing after it runs. */
-    bool *named = pcrec_arena_alloc(&cx->arena, (size_t)(ncap + 1) * sizeof *named);
-    memset(named, 0, (size_t)(ncap + 1) * sizeof *named);
-    CgScan sc = { ncap, named, 0 };
+    /* WHICH TARGETS, AND IS ANYTHING WAITING. One scan of the whole tree,
+     * which is also how "is there a call at all" and "is there a deferred
+     * lookbehind" are answered: a pattern with neither returns here having
+     * allocated one array, and nothing after it runs. */
+    int *ncallg = pcrec_arena_alloc(&cx->arena, gz * sizeof *ncallg);
+    memset(ncallg, 0, gz * sizeof *ncallg);
+    CgScan sc = { ncap, ncallg, 0, 0 };
     pcrec_ast_visit(root, cg_scan, &sc);
-    if (sc.ncall == 0) return;
-
-    struct CallGraph *cg = pcrec_arena_alloc(&cx->arena, sizeof *cg);
-    memset(cg, 0, sizeof *cg);
-    for (int g = 0; g <= ncap; g++) if (named[g]) cg->ntarget++;
-    cg->target = pcrec_arena_alloc(&cx->arena, (size_t)cg->ntarget * sizeof *cg->target);
-    cg->body   = pcrec_arena_alloc(&cx->arena, (size_t)cg->ntarget * sizeof *cg->body);
-    {
-        int i = 0;
-        for (int g = 0; g <= ncap; g++) if (named[g]) cg->target[i++] = g;
-    }
+    if (sc.ncall == 0 && sc.npend == 0) return;
 
     /* THE REGION ROOTS, over the FINAL tree — see this file's header. */
-    const Ast **groot = pcrec_arena_alloc(&cx->arena,
-                                    (size_t)(ncap + 1) * sizeof *groot);
-    memset(groot, 0, (size_t)(ncap + 1) * sizeof *groot);
+    const Ast **groot = pcrec_arena_alloc(&cx->arena, gz * sizeof *groot);
+    memset(groot, 0, gz * sizeof *groot);
     groot[0] = root;
     { CgRoots r = { ncap, groot }; pcrec_ast_visit(root, cg_roots, &r); }
 
-    { CgBind b = { cx, groot, ncap }; pcrec_ast_visit(root, cg_bind, &b); }
-    for (int i = 0; i < cg->ntarget; i++) cg->body[i] = groot[cg->target[i]];
+    PcrecGroupTab *tab = pcrec_arena_alloc(&cx->arena, sizeof *tab);
+    memset(tab, 0, sizeof *tab);
+    tab->ncap    = ncap;
+    tab->root    = groot;
+    tab->row     = pcrec_arena_alloc(&cx->arena, gz);
+    tab->settled = pcrec_arena_alloc(&cx->arena, gz);
+    memset(tab->row, 0, gz);
+    memset(tab->settled, 0, gz);
+    tab->lo    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->lo);
+    tab->hi    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->hi);
+    tab->hs    = pcrec_arena_alloc(&cx->arena, gz * sizeof *tab->hs);
+    cx->grouptab = tab;
 
-    /* THE EDGES, then their TRANSITIVE CLOSURE by Warshall. The graph has one
-     * node per DISTINCT CALLED GROUP, which is at most the group count, so the
-     * cubic closure is bounded by the pattern's own group count and needs no
-     * cap of its own — `PCREC_MAX_GROUP_DEPTH` and the parser's group
-     * numbering already bound it. */
-    const int n = cg->ntarget;
-    /* `ntarget >= 1` here by construction (`sc.ncall > 0` implies at least one
-     * target), and gcc cannot see it: without this the `n * n` allocation is
-     * `-Wstringop-overflow=` at -O2, since a negative `int` widens to a size_t
-     * near the top of the range. Written as an assertion rather than as a cast
-     * so the impossible case fails loudly instead of allocating nothing. */
-    if (n <= 0)
-        pcrec_ctx_fail(cx, 0, "internal error: call graph built with no target");
-    const size_t nn = (size_t)n;
-    cg->reach = pcrec_arena_alloc(&cx->arena, nn * nn);
-    memset(cg->reach, 0, nn * nn);
-    /* [DD-14 wave G] The MULTIPLICITY beside the relation, filled by the same
-     * walk so the two cannot disagree about which sites exist. */
-    cg->site = pcrec_arena_alloc(&cx->arena, nn * nn * sizeof *cg->site);
-    memset(cg->site, 0, nn * nn * sizeof *cg->site);
-    for (int i = 0; i < n; i++) {
-        CgEdges e = { cg, cg->reach + (size_t)i * nn,
-                          cg->site  + (size_t)i * nn };
-        pcrec_ast_visit(cg->body[i], cg_edges, &e);
-    }
-    for (int k = 0; k < n; k++)
+    if (sc.ncall > 0) {
+        struct CallGraph *cg = pcrec_arena_alloc(&cx->arena, sizeof *cg);
+        memset(cg, 0, sizeof *cg);
+        cg->ncap = ncap;
+        cg->gidx = pcrec_arena_alloc(&cx->arena, gz * sizeof *cg->gidx);
+        for (int g = 0; g <= ncap; g++) {
+            cg->gidx[g] = ncallg[g] ? cg->ntarget : -1;
+            if (ncallg[g]) cg->ntarget++;
+        }
+        const int n = cg->ntarget;
+        /* `ntarget >= 1` here by construction (`sc.ncall > 0` implies at least
+         * one target), and gcc cannot see it: without this the `n * n`
+         * allocation is `-Wstringop-overflow=` at -O2, since a negative `int`
+         * widens to a size_t near the top of the range. Written as an
+         * assertion rather than as a cast so the impossible case fails loudly
+         * instead of allocating nothing. */
+        if (n <= 0)
+            pcrec_ctx_fail(cx, 0, "internal error: call graph built with no target");
+        const size_t nn = (size_t)n;
+        cg->target = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->target);
+        cg->body   = pcrec_arena_alloc(&cx->arena, nn * sizeof *cg->body);
+        for (int g = 0; g <= ncap; g++)
+            if (cg->gidx[g] >= 0) cg->target[cg->gidx[g]] = g;
+
+        { CgBind b = { cx, groot, ncap }; pcrec_ast_visit(root, cg_bind, &b); }
+        for (int i = 0; i < n; i++) cg->body[i] = groot[cg->target[i]];
+
+        /* THE SITE LISTS, grouped by target in O(C): the counts are the first
+         * scan's. */
+        cg->soff  = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *cg->soff);
+        cg->sites = pcrec_arena_alloc(&cx->arena, (size_t)sc.ncall * sizeof *cg->sites);
+        cg->soff[0] = 0;
+        for (int i = 0; i < n; i++) cg->soff[i + 1] = cg->soff[i] + ncallg[cg->target[i]];
+        {
+            int *fill = pcrec_arena_alloc(&cx->arena, nn * sizeof *fill);
+            for (int i = 0; i < n; i++) fill[i] = cg->soff[i];
+            CgSites st = { cg, fill };
+            pcrec_ast_visit(root, cg_sites, &st);
+        }
+
+        /* THE EDGES, then their TRANSITIVE CLOSURE by Warshall. Cubic in the
+         * call-target count, which NOTHING bounds (limits.def has no
+         * pattern-wide group-count row, vlookbehind.md §6.2.1 "Termination
+         * and cost"): this is K164's term, kept until K164 lands. */
+        cg->reach = pcrec_arena_alloc(&cx->arena, nn * nn);
+        memset(cg->reach, 0, nn * nn);
+        /* [DD-14 wave G] The MULTIPLICITY beside the relation, filled by the
+         * same walk so the two cannot disagree about which sites exist. */
+        cg->site = pcrec_arena_alloc(&cx->arena, nn * nn * sizeof *cg->site);
+        memset(cg->site, 0, nn * nn * sizeof *cg->site);
+        for (int i = 0; i < n; i++) {
+            CgEdges e = { cg, cg->reach + (size_t)i * nn,
+                              cg->site  + (size_t)i * nn };
+            pcrec_ast_visit(cg->body[i], cg_edges, &e);
+        }
+        /* The DIRECT edges as CSR, for the column loop's condensation, read
+         * off `site` before the closure overwrites `reach`. */
+        int *eoff = pcrec_arena_alloc(&cx->arena, (nn + 1) * sizeof *eoff);
+        int ne = 0;
         for (int i = 0; i < n; i++)
-            if (cg->reach[(size_t)i * nn + (size_t)k])
-                for (int j = 0; j < n; j++)
-                    if (cg->reach[(size_t)k * nn + (size_t)j])
-                        cg->reach[(size_t)i * nn + (size_t)j] = 1;
-    cx->callgraph = cg;
-
-    /* ---- [DD-14 wave G] THE LINKAGE (design §6.3) ------------------------
-     *
-     * BEFORE the two width fixpoints, and the order is not arbitrary: nothing
-     * below reads `link`, but `src/opt/select_engine.c` does — it is what
-     * separates "this pattern is structurally VM-only" from "this pattern has
-     * an exact finite lowering and may carry a prefilter" (§8.1, §8.3) — and
-     * this pass runs before engine selection precisely so that question has an
-     * answer when it is asked. See `pcrec_callgraph_build`'s declaration. */
-    cg_eligibility(cx, cg, root);
-
-    /* ---- [DD-13b.W1.3] THE DELIVERING SITE'S FORCED SPLICE --------------
-     *
-     * AFTER eligibility and OUTSIDE it, so it runs on EVERY path — including
-     * the `PCREC_NO_SPLICE_CALLS` early return, which never reaches
-     * `cg_publish_link` at all. Putting the check inside that function was
-     * the first shape and it had exactly that hole: under
-     * `-fno-splice-calls` a delivering call would have kept `CALL_LINKAGE`
-     * silently and delivered nothing, which is the failure this whole
-     * mechanism exists to make impossible.
-     *
-     * KEYED ON THE FINAL `link` VALUE, which is the thing that actually
-     * decides whether the site can keep anything, rather than on the
-     * eligibility table that produced it. The denial flag, the cycle and the
-     * size budget are three routes to one fact and this reads the fact.
-     *
-     * WHY DELIVERY NEEDS THE SPLICE, and it is TIMING rather than taste:
-     * under `CALL_LINKAGE` the callee's SHARED region restores every slot in
-     * its `W` at its own exit, BEFORE control reaches the caller's return
-     * label (`vm_region`; `emit_vm.c`'s own note at the splice-save assertion
-     * says the same thing from the other side) — so a copy at the site would
-     * run after the callee's spans are already gone. Under `CALL_SPLICE` the
-     * restore is emitted AT THE SITE, and a copy placed just before it sees
-     * exactly what the callee matched.
-     *
-     * THIS IS THE RESERVED OPTION BEING TAKEN. §402-412 above declined
-     * per-site splicing ON PURPOSE and reserved it — "Per-site remains
-     * available and costs nothing structural: `link` is already a per-NODE
-     * field" — and a delivering site is the consumer that earns it. The MIXED
-     * state that section warns about (one callee with a spliced delivering
-     * site and a shared region for its linkage sites) is now reachable;
-     * `rgn_emit[i]` must stay TRUE for those linkage sites, and `vm_call`'s
-     * "no emitted region" refusal is the loud detector if it ever does not. */
-    { CgDeliver d = { cx, cg }; pcrec_ast_visit(root, cg_force_deliver_splice, &d); }
-
-    /* ---- THE `minw` FIXPOINT (design §4.4b) -----------------------------
-     *
-     * KLEENE ITERATION FROM INFINITY DOWNWARD, and the two halves of the
-     * specification are two measured cells that no single cell implies:
-     *
-     *   `^(?(DEFINE)(?<g>(?&h)b)(?<h>x|(?&g)))(?&g)$` MATCHES "xb".."xbbbb".
-     *      `g`'s ONLY branch is `(?&h)b`, so it has NO non-recursive branch at
-     *      all — the withdrawn "least fixpoint over the non-recursive
-     *      branches" gloss has nothing to minimise over, answers infinity, and
-     *      the MRL prune then turns every one of those rows into NOMATCH.
-     *   `^(?(DEFINE)(?<g>a(?&g)b))(?&g)$` matches NOTHING, at any length.
-     *      There infinity IS the correct fixpoint, and a fix of the form
-     *      "never answer infinity" would be wrong here.
-     *
-     * So infinity must be REACHABLE and must not be reached by an
-     * approximation. `tests/recursion/mrl.rxt` carries both cells and is the
-     * specification; neither alone is.
-     *
-     * AND `minw == infinity` IS A LEGAL COMPILE, not an error: `^(a(?1)b)$`
-     * compiles on 10.46 and matches nothing, so a design that refused it would
-     * diverge from the oracle for a convenience.
-     *
-     * TERMINATION AND THE ROUND BOUND. The values are non-increasing and
-     * bounded below by 0, so the iteration terminates. The BOUND is Knuth's
-     * generalisation of Dijkstra's argument for a superior-function system:
-     * every arm of `pcrec_minw`'s recurrence is a sum, a min or a constant, so
-     * each round settles at least one more target and `n` rounds suffice. The
-     * loop runs `n + 1` and the extra round is ASSERTED to change nothing —
-     * a bound that is merely believed is a bound that silently truncates a
-     * fixpoint, and an under-run `minw` is an under-estimate (safe) while an
-     * over-run one is impossible, so the assertion costs one round and buys
-     * the claim. */
-    {
-        long long *val = pcrec_arena_alloc(&cx->arena, nn * sizeof *val);
-        for (int i = 0; i < n; i++) val[i] = PCREC_MINW_MAX;
-        CgMinw m = { cg, val };
-        for (int round = 0; round <= n; round++) {
-            bool changed = false;
-            pcrec_ast_visit(root, cg_minw_publish, &m);
-            for (int i = 0; i < n; i++) {
-                long long nv = pcrec_minw(cg->body[i]);
-                if (nv < val[i]) { val[i] = nv; changed = true; }
-            }
-            if (!changed) break;
-            if (round == n)
-                pcrec_ctx_fail(cx, 0, "internal error: the subroutine minimum-width "
-                                "fixpoint did not settle in %d rounds", n);
+            for (int j = 0; j < n; j++) if (cg->site[(size_t)i * nn + (size_t)j]) ne++;
+        int *edst = pcrec_arena_alloc(&cx->arena, ((size_t)ne + 1) * sizeof *edst);
+        ne = 0;
+        for (int i = 0; i < n; i++) {
+            eoff[i] = ne;
+            for (int j = 0; j < n; j++) if (cg->site[(size_t)i * nn + (size_t)j]) edst[ne++] = j;
         }
-        pcrec_ast_visit(root, cg_minw_publish, &m);
+        eoff[n] = ne;
+        for (int k = 0; k < n; k++)
+            for (int i = 0; i < n; i++)
+                if (cg->reach[(size_t)i * nn + (size_t)k])
+                    for (int j = 0; j < n; j++)
+                        if (cg->reach[(size_t)k * nn + (size_t)j])
+                            cg->reach[(size_t)i * nn + (size_t)j] = 1;
+        cx->callgraph = cg;
+
+        /* ---- [DD-14 wave G] THE LINKAGE (design §6.3) --------------------
+         *
+         * BEFORE the width columns, and the order is not arbitrary: nothing
+         * below reads `link`, but `src/opt/select_engine.c` does — it is what
+         * separates "this pattern is structurally VM-only" from "this pattern
+         * has an exact finite lowering and may carry a prefilter" (§8.1, §8.3)
+         * — and this pass runs before engine selection precisely so that
+         * question has an answer when it is asked. */
+        cg_eligibility(cx, cg, root);
+
+        /* ---- [DD-13b.W1.3] THE DELIVERING SITE'S FORCED SPLICE ----------
+         *
+         * AFTER eligibility and OUTSIDE it, so it runs on EVERY path —
+         * including the `PCREC_NO_SPLICE_CALLS` early return, which never
+         * reaches `cg_publish_link` at all. KEYED ON THE FINAL `link` VALUE,
+         * which is the thing that decides whether the site can keep anything.
+         * WHY DELIVERY NEEDS THE SPLICE, and it is TIMING rather than taste:
+         * under `CALL_LINKAGE` the callee's SHARED region restores every slot
+         * in its `W` at its own exit, BEFORE control reaches the caller's
+         * return label, so a copy at the site would run after the callee's
+         * spans are already gone; under `CALL_SPLICE` the restore is emitted
+         * AT THE SITE. `vm_call`'s "no emitted region" refusal is the loud
+         * detector for the mixed state (one callee spliced at a delivering
+         * site and linked elsewhere). */
+        { CgDeliver d = { cx, cg }; pcrec_ast_visit(root, cg_force_deliver_splice, &d); }
+
+        /* ---- THE OPAQUE COLUMNS: `minw` (design §4.4b), then `cwmax`
+         * ([DD-14.LB]) — the one loop, see "the columns" above. */
+        long long *mv = pcrec_arena_alloc(&cx->arena, nn * sizeof *mv);
+        long long *xv = pcrec_arena_alloc(&cx->arena, nn * sizeof *xv);
+        {
+            CgOpaque o = { cg, mv, true };
+            CgLoop l = { cx, n, eoff, edst, false, cg_opaque_eval, cg_opaque_top,
+                         "minimum-width", &o };
+            cg_loop(&l);
+        }
+        {
+            CgOpaque o = { cg, xv, false };
+            CgLoop l = { cx, n, eoff, edst, false, cg_opaque_eval, cg_opaque_top,
+                         "maximum-width", &o };
+            cg_loop(&l);
+        }
     }
 
-    /* ---- THE `cwmin` FIXPOINT ([M5.0] stage 2) — see cg_cwmin_publish --- */
-    {
-        long long *val = pcrec_arena_alloc(&cx->arena, nn * sizeof *val);
-        for (int i = 0; i < n; i++) val[i] = PCREC_MINW_MAX;
-        CgCwmin m = { cg, val };
-        for (int round = 0; round <= n; round++) {
-            bool changed = false;
-            pcrec_ast_visit(root, cg_cwmin_publish, &m);
-            for (int i = 0; i < n; i++) {
-                long long nv = pcrec_cwmin(cg->body[i]);
-                if (nv < val[i]) { val[i] = nv; changed = true; }
-            }
-            if (!changed) break;
-            if (round == n)
-                pcrec_ctx_fail(cx, 0, "internal error: the subroutine minimum-"
-                                "character-width fixpoint did not settle in "
-                                "%d rounds", n);
-        }
-        pcrec_ast_visit(root, cg_cwmin_publish, &m);
-    }
+    /* ---- THE FOLLOWED COLUMN, only when a lookbehind waits for it. */
+    if (sc.npend > 0) cg_follow(cx, tab, root);
+}
 
-    /* ---- THE `cwmax` FIXPOINT ([DD-14.LB]) — see cg_cwmax_publish above - */
-    {
-        long long *val = pcrec_arena_alloc(&cx->arena, nn * sizeof *val);
-        for (int i = 0; i < n; i++) val[i] = PCREC_W_UNBOUNDED;
-        CgCwmax m = { cg, val };
-        for (int round = 0; round <= n; round++) {
-            bool changed = false;
-            pcrec_ast_visit(root, cg_cwmax_publish, &m);
-            for (int i = 0; i < n; i++) {
-                long long nv = pcrec_cwmax(cg->body[i]);
-                if (nv < val[i]) { val[i] = nv; changed = true; }
-            }
-            if (!changed) break;
-            if (round == n)
-                pcrec_ctx_fail(cx, 0, "internal error: the subroutine maximum-width "
-                                "fixpoint did not settle in %d rounds", n);
-        }
-        pcrec_ast_visit(root, cg_cwmax_publish, &m);
-    }
+/* The group table, or NULL: `Ctx.grouptab`'s accessor (its readers are
+ * named at the field). */
+const PcrecGroupTab *pcrec_group_table(const Ctx *cx)
+{
+    return cx->grouptab;
+}
+
+/* Group `g`'s region root in the final tree (the `A_CAP`; the tree for 0),
+ * or NULL for a group with none. */
+const Ast *pcrec_group_root(const PcrecGroupTab *tab, int g)
+{
+    return (tab && g >= 0 && g <= tab->ncap) ? tab->root[g] : NULL;
+}
+
+/* The table's highest group number, or 0 for a NULL table. */
+int pcrec_group_count(const PcrecGroupTab *tab)
+{
+    return tab ? tab->ncap : 0;
 }
 
 /* Target count, or 0 for a NULL graph (a call-free pattern). */
@@ -908,7 +1228,8 @@ const Ast *pcrec_callgraph_body(const struct CallGraph *cg, int i)
     return cg->body[i];
 }
 
-/* cg_index, exposed: target `target`'s index in `cg`, or -1. */
+/* cg_index, exposed: target `target`'s index in `cg`, or -1 — O(1), read
+ * off the group -> index array (r127 COST-4(d)). */
 int pcrec_callgraph_index(const struct CallGraph *cg, int target)
 {
     return cg_index(cg, target);
@@ -918,83 +1239,6 @@ int pcrec_callgraph_index(const struct CallGraph *cg, int target)
 bool pcrec_callgraph_reaches(const struct CallGraph *cg, int i, int j)
 {
     return cg->reach[(size_t)i * (size_t)cg->ntarget + (size_t)j] != 0;
-}
-
-/* K127: marks, in `mark` (by target index), every call in `a` that counts
- * toward a lookbehind's LENGTH — every call except one inside a nested
- * lookahead, which contributes 0. A nested lookbehind is followed, as
- * libpcre2 follows it (`((?<=(?2)))(a(?<=(?1)))` is err 125). Lexical: a call
- * under `{0}` counts, as it does for libpcre2 (`((?<=(?1){0})x)` is err 125).
- * Spine-iterative (K20). */
-static void cg_length_calls(const struct CallGraph *cg, const Ast *a,
-                            unsigned char *mark)
-{
-    for (;;) {
-        switch (a->k) {
-        case A_CALL: {
-            int i = cg_index(cg, a->u.call.target);
-            if (i >= 0) mark[i] = 1;
-            return;
-        }
-        case A_LOOK:
-            if (a->u.look.behind) { a = a->l; continue; }
-            return;
-        case A_CLASS: case A_EMPTY: case A_EOL:
-        case A_CTX: case A_GSTART: case A_KRESET:
-        case A_BREF: case A_VAR:
-        case A_CALLOUT:
-            return;
-        case A_CAP: case A_REP: case A_ATOMIC: case A_WCLASS:
-            a = a->l;
-            continue;
-        case A_CAT: case A_ALT: {
-            const AKind k = a->k;
-            const Ast *t = a;
-            for (; t->k == k; t = t->l) cg_length_calls(cg, t->r, mark);
-            a = t;
-            continue;
-        }
-        }
-        /* No `default:` — coding_guide §1.3. */
-        return;
-    }
-}
-
-typedef struct { const Ast *node; bool found; } CgFind;
-
-/* pcrec_ast_visit callback: notes whether the walk meets `node`. */
-static void cg_find(void *ud, const Ast *a)
-{
-    CgFind *f = ud;
-    if (a == f->node) f->found = true;
-}
-
-/* K127: internal.h's declaration states the rule. A worklist over target
- * indices: each reached region is searched for `look` (any position,
- * lookarounds included — `(a(?=(?<=(?1))))` refuses), then contributes its
- * own length-bearing calls. Bounded by the target count; a region is
- * expanded once. */
-bool pcrec_callgraph_lookbehind_recurses(Ctx *cx, const Ast *look)
-{
-    const struct CallGraph *cg = cx->callgraph;
-    const int n = pcrec_callgraph_ntargets(cg);
-    if (n == 0) return false;
-    unsigned char *mark = pcrec_arena_alloc(&cx->arena, (size_t)n);
-    unsigned char *done = pcrec_arena_alloc(&cx->arena, (size_t)n);
-    cg_length_calls(cg, look->l, mark);
-    for (bool grew = true; grew; ) {
-        grew = false;
-        for (int i = 0; i < n; i++) {
-            if (!mark[i] || done[i]) continue;
-            done[i] = 1;
-            grew = true;
-            CgFind f = { look, false };
-            pcrec_ast_visit(cg->body[i], cg_find, &f);
-            if (f.found) return true;
-            cg_length_calls(cg, cg->body[i], mark);
-        }
-    }
-    return false;
 }
 
 /* True iff target i was decided spliceable (tolerates a NULL graph or splice

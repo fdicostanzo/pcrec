@@ -48,21 +48,16 @@
 # Env:   PCREC (default <root>/build/pcrec)
 #        K7_MEM   peak-tree-RSS ceiling per compile (default 512m)
 #        K7_SECS  wall budget per compile (default 120)
-#        K7_CPU   CPU budget per compile, Section 1's own bound (default 45)
-#        SIZECAP_CPU  CPU budget for Section 1b's size_moved loop, wider
-#                  than K7_CPU on purpose ([SIZECAP-CPU], default 180) — that
-#                  loop asserts the SIZE cap, not a CPU ceiling, and its own
-#                  refusal path costs roughly 2x an ordinary compile (see the
-#                  loop's header comment)
-#        SIZECAP_SECS  wall budget for the same loop (default 300), raised
-#                  with it: a CPU budget above K7_SECS is inert on a
-#                  single-threaded compile, since the WALL bound fires first
+#        K7_CPU   CPU budget per compile, Section 1's own bound (default 10)
+#        MINFAST_CPU  CPU budget per compile of Section 1d's minimization
+#                  witnesses (default 1)
 #        LOAD_GUARD_RATIO  [TT-10] 1-min-load/nproc threshold above which a
 #                  123/124 kill is reported INCONCLUSIVE instead of FAIL
 #                  (default 2.0; tests/lib/load_guard.sh has the measurement)
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PCREC="${PCREC:-$ROOT_DIR/build/pcrec}"
@@ -89,21 +84,24 @@ CC="${CC:-cc}"   # [CC-DIFF] STEP 1 -- the [OPT-4.1] lowered-cap reference build
 # more, raise the default with the measurement recorded, never silently.
 K7_MEM="${K7_MEM:-512m}"
 K7_SECS="${K7_SECS:-120}"
-# THE CPU BUDGET IS SET BY A COST THIS LANE DID NOT FIX, and saying which one
-# is the difference between a budget and a fudge factor. `a{0,25000}` spends a
-# MEASURED 15.3 s of its 15.4 s inside pcrec_minimize_dfa — 7.50 s on the
-# forward machine and 7.76 s on the reverse — against 0.03 s for parse, NFA
-# construction and BOTH subset constructions combined. That is Moore partition
-# refinement needing O(n) rounds on an n-state chain, an optimization pass
-# untouched by [M4.7b], not the resource accounting K7 is about; it has bounded
-# memory and always terminates, and it is filed separately.
-#
-# 45 s is ~3x the measured 15.4 s, which is the headroom D45's own calibration
-# note says a CPU budget needs: CPU is load-RESILIENT but not load-independent,
-# and that file records a measured >2x inflation under a real `make -j12` mix.
-# WHEN THE MINIMIZATION COST IS FIXED THIS SHOULD COME BACK DOWN to ~10 s,
-# which is what the construction side alone would need.
-K7_CPU="${K7_CPU:-45}"
+# THE CPU BUDGET IS A RUNAWAY CEILING, and the number says which cost it
+# prices. It was 45 s while Moore's minimization made `a{0,25000}` cost 15.4 s
+# (K25: O(n) rounds on an n-state chain); [DFA-MIN-FAST] B2 moved minimization
+# onto the n log n partition primitive (src/ir/partition.c) and the budget came
+# back down to the ~10 s this comment always named as "what the construction
+# side alone would need" (for every cell this budget bounds). MEASURED (docs/design/min_fast/retime_r1.tsv, every
+# cell this budget bounds, dev box 7700X, on the B1+B2 prototype; re-run on the
+# built tree in docs/dev/lanes/minbuild_report.md): the slowest cell is
+# 0.43 s (`a{65535} --engine=dfa`, the wording cell, not minimization), then
+# 0.28 s (the auto fallback); every minimization cell is 0.02-0.12 s. RE-MEASURED
+# at load 8-16 on 16 cores (review r139 COMPLEXITY-3): the slowest cell reads
+# 0.60 s (BASE 0.59, the subject does not move it), so 10 s is ~17x that on the
+# dev box (~23x on a quiet one), ~6x on ubuntubudu (2.3-2.6x slower single
+# core) and still ~3x under the >2x `make -j12` CPU inflation D45's
+# calibration note records. The load guard excuses only load/nproc > 2.0, so a
+# `make -j<nproc>` beside the suite is NOT excused. The performance assertion is NOT this budget: Section 1d's
+# witnesses carry it at 1 s.
+K7_CPU="${K7_CPU:-10}"
 
 WORKDIR="$(mktemp -d)"
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -163,9 +161,13 @@ src/dump/callouts_dump.c
 src/ir/dfa.c
 src/ir/nfa.c
 src/opt/dfamemo.c
-src/opt/minimize.c
 src/opt/scanedge.c
 src/parse/rxt_source.c'
+    # [ARENA-SCOPES] (lane arenatri, 2026-11-25) src/opt/minimize.c LEFT: its
+    # local tables moved to pcrec_scope_malloc (scope-owned, freed on the one
+    # return and by the arena's teardown on a refusal), so it holds no raw
+    # malloc/calloc/realloc/strdup call any more; the discipline covers it
+    # through the arena, not through a raw-site pin.
     # [INLINE-C] stage 3 (lane ic3tri, 2026-10-29) src/dump/callouts_dump.c
     # joined: its one malloc(1) is the empty-result string of
     # pcrec_list_callouts, which the CALLER free()s like every other dump
@@ -318,8 +320,14 @@ echo
 # smaller one. The other two shapes, whose bulk is the VM body rather than a
 # prefilter, have nothing to collapse and refuse at the default untouched,
 # which is why they carry no flag.
+# [K177] 2026-12-06 (lane k177fix) ROW 1 GAINED `--engine=dfa`: the size-cap
+# ladder's `decline-dfa-size` row now takes an auto-selected DFA artifact
+# still over the cap after the DFA's own rungs to the VM, so under auto this
+# shape compiles (VM, `size-cap-retry`, MEASURED). Under `--engine=dfa` the
+# DFA was the caller's demand and the cap still refuses (1,037,298 B,
+# MEASURED): the CAP still works, the WITNESS needs the engine named.
 size_moved=(
-    '(?:[a-z][0-9]){1,13000}:1034779:'
+    '(?:[a-z][0-9]){1,13000}:1034779:--engine=dfa'
     '(a|b){5,30000}:1335297:-fno-scan-edge -fno-prefilter-collapse -fprefilter -fno-start-pinned'
 )
 # [K59RUNG] 2026-09-17 (lane btriage, triage of the dial+K59 train's own
@@ -424,53 +432,13 @@ size_moved=(
 # alive under the deny flag (refusals re-MEASURED 2026-08-31 with the new
 # byte figures), so the cap's behavior on the classic shapes stays pinned.
 #
-# [SIZECAP-CPU] 2026-09-18 (lane btriage2, triage of battery_20260918_051433's
-# `test`-stage red on ubuntubudu). ROW 1's REFUSAL PATH NEEDS ITS OWN,
-# LARGER CPU BUDGET THAN K7_CPU, AND HERE IS THE MEASUREMENT THAT SAYS SO.
-# K7_CPU's own comment above calibrates 45s as "~3x" a MEASURED 15.4s
-# (`a{0,25000}`, Mac). Row 1's refusal path measures 25.17s user CPU on the
-# SAME dev box (`/usr/bin/time -l build/pcrec -p rx -o /tmp/o.c
-# '(?:[a-z][0-9]){1,13000}'`) -- nearly DOUBLE the case that set K7_CPU's
-# headroom, because a refusal here does K59RUNG's own documented work: the
-# artifact hits the cap once premultiplied, retries once with
-# `-fno-premul-table` under [K59-PREMUL]'s drop ladder, and hits the cap
-# again -- two minimizations, not one (confirmed: the SAME pattern under
-# `--max-emit-bytes=9000000`, which never trips the cap and so never
-# retries, measures only 12.58s). 45s therefore leaves this row under 1.8x
-# margin on the box that set the budget, not K7_CPU's own ~3x convention.
-#
-# MANAGER AMENDMENT 2026-09-18 (at the btriage2 landing): the lane's first
-# number was 90s, calibrated as ~3.6x the MAC measurement — which is the wrong
-# box to calibrate against, since the Mac is not where this failed. The lane's
-# own Ryzen estimate (25.17s x ~2.3-2.6 = ~58-65s) leaves 90s at only
-# ~1.4-1.55x on the box that actually reds, below even the 1.8x margin the
-# lane called insufficient. Raised to 180s (~3x the LINUX estimate, K7_CPU's
-# own convention applied to the binding box). SIZECAP_SECS (wall) is raised
-# with it because a CPU budget above K7_SECS=120 is INERT on a single-threaded
-# compile — the wall bound would have fired first and 90s-CPU-with-120s-wall
-# was really a 120s wall bound wearing a CPU label. The watchdog here exists
-# to stop a RUNAWAY (which blows past any of these numbers) and not to enforce
-# a performance budget, so the asymmetry favours headroom: being too low costs
-# a false red and a ~6.5h battery cycle, being too high costs a runaway three
-# minutes instead of ninety seconds to be caught.
-#
-# ubuntubudu (the Linux reference box, an AMD Ryzen 5 1600) is a materially
-# slower single core than this dev box's Apple M1 Max, which is what turned
-# a comfortable Mac margin into a real CPU-budget miss there: the battery's
-# `test.log` shows exit 123 ("CPU limit exceeded (limit 45s of CPU time)")
-# on exactly this row, at a near-idle box (trailer's own load line: "load
-# average: 0.52, 0.15, 0.05" at the battery's start) -- not contention, a
-# genuine budget-margin gap. Row 2 is unaffected (measured 11.27s here,
-# comfortably inside K7_CPU on either box) and keeps the shared default.
-#
-# The fix is scoped to this loop rather than raising K7_CPU itself: Section
-# 1's CPU bound is the FEATURE under test there (K7's own resource ceiling),
-# so loosening it for everyone would weaken what that section asserts. This
-# loop asserts the SIZE cap, not a CPU ceiling, so its watchdog budget only
-# needs enough margin to let a legitimately expensive (not runaway) compile
-# finish on the slowest box this suite runs on.
-SIZECAP_CPU="${SIZECAP_CPU:-180}"
-SIZECAP_SECS="${SIZECAP_SECS:-300}"
+# [SIZECAP-CPU] (2026-09-18) gave this loop its own, wider CPU budget
+# (SIZECAP_CPU 180 s, SIZECAP_SECS 300 s) because row 1's refusal path does two
+# minimizations, which cost Moore's O(n^2) twice. [DFA-MIN-FAST] B2 removed
+# that cost (the slowest of the loop's four cells measures 0.11 s, 90x under
+# K7_CPU), so the special budget was DELETED and the loop uses K7_CPU/K7_SECS
+# like every other cell. The deleted comment is kept verbatim in
+# tests/resource/NOTES.md as the record of why it existed.
 
 # [OPT-4.2] (2026-08-31, lane o42) ROW 3 GAINED `-fprefilter`, AND WITHOUT IT
 # THE ROW GOES VACUOUS RATHER THAN WRONG. `(a|b){0,30000}`'s own EXACT
@@ -497,7 +465,7 @@ for entry in "${size_moved[@]}"; do
     was="${rest##*:}"; pat="${rest%:*}"
     out="$WORKDIR/o.c"; rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$SIZECAP_SECS" -c "$SIZECAP_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 1 ] && printf '%s' "$log" | grep -q 'bytes of emitted C source'; then
         ok "'$pat' refused by the total emitted-size cap (was $was bytes before [ART-SIZE]): $(printf '%s' "$log" | head -1 | cut -c1-90)"
@@ -510,7 +478,7 @@ for entry in "${size_moved[@]}"; do
     # the override re-accepts it
     rm -f "$out"
     # shellcheck disable=SC2086
-    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$SIZECAP_SECS" -c "$SIZECAP_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "sizecap-raise $pat" -s "$K7_SECS" -c "$K7_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx $extra --max-emit-bytes=9000000 -o "$out" --pattern "$pat" 2>&1)"
     rc=$?
     if [ "$rc" -eq 0 ]; then
         ok "'$pat' is re-accepted with --max-emit-bytes raised (the override works end to end)"
@@ -796,14 +764,16 @@ elif [ "$rc" -eq 0 ] && printf '%s' "$log" | grep -q 'dropped the premultiplied 
     # +855 raw bytes, the necessary run now holds the repeat's copies (`aaaaa`,
     # span_arms.md §3) and the run pre-check's text grows with it; measured by
     # the restore arm of the test-only lever on the same pattern (-855 against the default).
+    # RE-PINNED 767195 -> 768067, 2026-12-10 (lane u3bctri, U3 3d-C, abi 114 -> 115): +872, the one private body
+    # and its public forwarders.
     # RE-PINNED 767075 -> 767195, 2026-11-12 (lane minw, [FIND-MINW] abi 100 -> 103): +120, the
     # minimum-width stop's entry check and the skip landing's check (width 5).
     # RE-PINNED 767073 -> 767075, 2026-11-11 (lane pffix2, abi 99 -> 100): +2 raw bytes, the abi number
     # gained a digit in the artifact's two abi texts; nothing else in this artifact moved.
-    if [ "$sz" -eq 767195 ]; then
-        ok "'a{5,25000}' -fno-scan-edge -fno-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 767195 bytes (767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
+    if [ "$sz" -eq 768067 ]; then
+        ok "'a{5,25000}' -fno-scan-edge -fno-start-pinned is rescued by [K59-PREMUL]'s drop ladder at 768067 bytes (767195 before U3 3d-C's private body + forwarders, abi 114 -> 115; 767075 before [FIND-MINW]'s width stop; 767073 before the abi 99 -> 100 digit; 766218 before span arms R1; 766184 before the joint U2+U3 landing's RX_TARGETS line; 766980 before the iterfix2 review fixes; 766307 before [FINDALL-NEXT] iteropt2's cursor entry; 765616 before [FINDALL-NEXT] I4's next_n; 762954 before [FINDALL-NEXT] I1's iterator scaffold; 762911 before [MEASURE-SET] M0's RX_MEASURES stamp and rx_info.measures; 762884 before [COMPOUND] B4's RX_COMPOUND stamp; 762832 before [MEMFN] RQ-3's SIMD_GUARDED_BYTES stamp; 762691 before [MEMFN] R4e'.0b's routing; was 1104674 before the rung existed; 769835 before emitted comments went off by default; 762105 before the abi joined the generated-by line; 762114 before the version joined it; 762125 before [OPTLOOP.1] batch 1's two stamps and its memchr pre-check; 762312 before [OPTLOOP.2] batch 2's REQ_RUN stamp; 762338 before [OPT-PRECHECK-ADMIT]'s REQ_WHY stamp; 762367 before [VAR]'s two rx_info members; 762401 before [OPT-LITSCAN] S1's G1 conjunct elided this witness's own require-byte pre-check; 762270 before [FINDINGS] B1's stamp and rx_info mirror; 762381 before [UTF-VALID]'s subject validator; 762551 before [OPT-LITSCAN] S4 C1's RUN_WORDS stamp; 762574 before [K82] (B)'s REQ_HANDOFF stamp; 762604 before [START-SET] stage 2's VM_START_SCAN stamp; 762636 before [MEMFN] R4a′'s two kit stamps) — the cap still works, this witness no longer reaches it"
     else
-        bad "'a{5,25000}' -fno-scan-edge -fno-start-pinned rescued at $sz bytes, pinned 767195 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
+        bad "'a{5,25000}' -fno-scan-edge -fno-start-pinned rescued at $sz bytes, pinned 768067 — the rung's own byte count moved; re-measure and re-pin in the same commit if intended"
     fi
 else
     bad "'a{5,25000}' -fno-scan-edge -fno-start-pinned expected the [K59-PREMUL] rescue (rc 0, dropped-premultiplied-table note); got rc=$rc: $log"
@@ -1091,8 +1061,10 @@ rm -f "$WORKDIR/o.c"
 # rescue 18,151 B, both 5-8x UNDER the cap (so the decline is still
 # unaffected by the lowering and this is still testing an OVERRIDE, not a
 # compiler that always takes the size rung), and the CPU margin against
-# K7_CPU goes from 3.99x to 24.6x — wide enough that no box's contention
-# reaches it. VERIFIED at N=12000/cap=100000: default axis (no
+# K7_CPU went from 3.99x to 24.6x at the 45 s budget — wide enough that no
+# box's contention reached it. [DFA-MIN-FAST] B2 (n log n minimization) then
+# took this cell to 0.02 s of CPU (docs/design/min_fast/retime_r1.tsv, REFCAP
+# row), 500x under the lowered 10 s K7_CPU. VERIFIED at N=12000/cap=100000: default axis (no
 # -fprefilter) stamps RX_ENGINE_SEL "declined-nullable-default" /
 # RX_VM_PREFILTER "none" at 12,114 B; under -fprefilter it stamps
 # "size cap retry, exact 373590 > 100000" at 18,151 B. The rescue artifact
@@ -1213,6 +1185,136 @@ k67_case() {   # $1 pattern, $2 required ENGINE_SEL value or empty, $3 extra fla
 # ladder never runs. The witness times the ladder, so it denies the row.
 k67_case '\p{L}+' size-cap-retry -fno-start-landing
 k67_case '(?:\p{L}?)+' ''
+
+echo
+
+# ---------------------------------------------------------------------------
+# Section 1d — [DFA-MIN-FAST] B2: DFA MINIMIZATION IS NOT QUADRATIC
+# (docs/design/min_fast.md §"Witnesses"; closes K25).
+#
+# Moore's partition refinement needed O(n) rounds on an n-state chain that is
+# already minimal; the shared primitive (src/ir/partition.c, [VL08]/[Val12])
+# is O(n·ncls + m log m). Two chain witnesses at 30000, near the DFA state cap,
+# under `--engine=dfa` so they cannot drift to the VM (auto abandons the DFA
+# past --max-auto-dfa-elems). MEASURED, user+sys CPU, dev box 7700X, medians
+# of 3 (docs/dev/lanes/minbuild_evidence/wit_b2.tsv, its header has the
+# command):
+#
+#   witness              Moore    after    larger-half plant (S3664)
+#   [a-z]{0,30000}       20.26 s  0.06 s   17.53 s
+#   (?:a|b){1,31000}     14.34 s  0.04 s   17.80 s
+#
+# THE BOUND IS 1 s OF CPU, the owner's "at least under a second" (Frank
+# 2026-11-13): 16x over the fixed code on a quiet box (re-measured at load
+# 8-16: 0.09-0.11 s and 0.07 s, so ~9x and ~14x; ~3.5x and ~5.5x projected on
+# ubuntubudu's 2.6x slower core; the constructed worst, 2.6x times D45's 2x
+# inflation, is ~0.57 s, still under 1 s; review r139 COMPLEXITY-3),
+# 14-20x under Moore, and 17.5x under the S3664 plant that processes
+# the LARGER half of every split (correct answers, quadratic cost). WHAT THE
+# BOUND CATCHES (r139 COMPLEXITY-2): an ALGORITHMIC quadratic of the
+# smaller-half class S3664 models, not a cheap (~1-2 ns/pair) quadratic
+# housekeeping pass such as canon scanning all n per block, which measured
+# 0.9-1.5 s and may pass. The general form is a doubling-ratio witness
+# (n=15000 vs 30000, ratio < ~3, with repeats); build it only if a change
+# touching canon/group_by_key/split ever proposes such a pass (D77):
+# S3664 is this section's reach proof ([MECH-REACH]); a witness that stopped
+# reaching minimization would pass forever without it.
+#
+# THE REACH PROBE is the artifact's `RX_ENGINE_SEL "forced"`: the DFA route was
+# taken, and every DFA built is minimized. `rx_forward_next_state` is NOT a
+# probe here: [OPT-5] scan edge collapses `[a-z]{0,N}`'s single-class chain,
+# so no transition table is emitted for it (review r128 READINESS-11).
+# The 123/124 arms route through the load guard exactly as Section 1's do.
+# ---------------------------------------------------------------------------
+MINFAST_CPU="${MINFAST_CPU:-1}"
+echo "== [DFA-MIN-FAST] MINIMIZATION WITNESSES (CPU budget ${MINFAST_CPU}s per compile) =="
+minfast_case() {   # $1 pattern
+    local pat="$1" out="$WORKDIR/minfast.c" log rc
+    rm -f "$out"
+    log="$("$ROOT_DIR/scripts/watchdog" -l "minfast $pat" -s "$K7_SECS" -c "$MINFAST_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx --engine=dfa -o "$out" --pattern "$pat" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+    rc=$?
+    case $rc in
+        0) if ! grep -q '_ENGINE_SEL "forced"' "$out"; then
+               bad "[DFA-MIN-FAST] '$pat' compiled but no longer stamps _ENGINE_SEL \"forced\" — the witness stopped reaching the DFA route it times"
+           else
+               ok "[DFA-MIN-FAST] '$pat' --engine=dfa compiles within ${MINFAST_CPU}s of CPU"
+           fi ;;
+        123) if load_guard_tripped; then
+                 inc "[DFA-MIN-FAST] '$pat' EXCEEDED ${MINFAST_CPU}s of CPU, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[DFA-MIN-FAST] '$pat' EXCEEDED ${MINFAST_CPU}s of CPU — DFA minimization (or another phase on this chain) has gone super-linear again (K25)"
+             fi ;;
+        124) if load_guard_tripped; then
+                 inc "[DFA-MIN-FAST] '$pat' EXCEEDED ${K7_SECS}s of wall time, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[DFA-MIN-FAST] '$pat' EXCEEDED ${K7_SECS}s of wall time (stuck, not working)"
+             fi ;;
+        *)   bad "[DFA-MIN-FAST] '$pat' exited $rc, which is not a compile: $(printf '%s' "$log" | head -1)" ;;
+    esac
+}
+minfast_case '[a-z]{0,30000}'
+minfast_case '(?:a|b){1,31000}'
+
+# ---------------------------------------------------------------------------
+# Section 1e — [VLOOKBEHIND] stage 2's two compile-time growth witnesses
+# (review r146 COMPLEXITY-6 and COMPLEXITY-4, lane vlbfix 2026-12-02; the
+# owner's standard, 2026-11-13: "It should be microseconds or at least under a
+# second"). Each is timed under ONE budget, VLBGROW_CPU (default 1 s):
+#
+#   lb N     `(a)` + `(?<=\1)y` x N + `(?<=\1+)z`: N deferred lookbehinds and a
+#            refusing tail, so the compile stops at `pcrec_postresolve` and
+#            the time is the front half alone. The pending lookbehinds were
+#            insertion-sorted (quadratic: the visit meets them right to left);
+#            one driver now sorts once. N = 32000 is the ruled cell; 64000 is
+#            the one the pre-fix binary fails on this box (measured on the
+#            dev box: pre-fix 0.41 s / 1.83 s, fixed 0.05 s / 0.34 s).
+#   cg N     `--count-groups` on `(a)((?1))((?2))...((?N))x`, NO lookbehind:
+#            the describe route built the call graph's n x n arrays (K164)
+#            for every pattern. It now stops before the graph when no
+#            lookbehind is deferred (compile_driver's header has the proof).
+#            Pre-fix 0.30 s / 1.6 s (723 MB) at 6000 / 12000; fixed 0.00 s.
+#
+# Both must also still REFUSE / COUNT as before (the answer is checked, so a
+# witness that stopped reaching its site is red, [MECH-REACH]). The pattern
+# goes through a file: lb 64000 is 512 KB, past one argv string's limit.
+# ---------------------------------------------------------------------------
+VLBGROW_CPU="${VLBGROW_CPU:-1}"
+echo "== [VLOOKBEHIND] r146 COMPILE-TIME GROWTH WITNESSES (CPU budget ${VLBGROW_CPU}s per compile) =="
+vlbgrow_case() {   # $1 lb|cg, $2 N
+    local kind="$1" n="$2" f="$WORKDIR/vlbgrow.$1.$2" log rc want
+    if [ "$kind" = lb ]; then
+        python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("pattern (a)" + "(?<=\\1)y" * n + "(?<=\\1+)z\nfeatures all\n")' "$n" > "$f.rxt"
+        want="every alternative of a lookbehind must have a bounded length (this one is unbounded) (pattern offset $((3 + 8 * n)))"
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow lb $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" -p rx -o "$WORKDIR/vlbgrow.c" "$f.rxt" 2>&1)"   # [K37]: the wrapper IS the bound, on ONE line with the binary
+        rc=$?
+        [ "$rc" -eq 1 ] && case "$log" in *"$want"*) rc=0 ;; esac
+    else
+        python3 -I -c 'import sys; n=int(sys.argv[1]); sys.stdout.write("(a)" + "".join("((?%d))" % (i + 1) for i in range(n)) + "x")' "$n" > "$f.txt"
+        want="$((n + 1))"
+        log="$("$ROOT_DIR/scripts/watchdog" -l "vlbgrow cg $n" -s "$K7_SECS" -c "$VLBGROW_CPU" -m "$K7_MEM" -L "$WORKDIR/watchdog.log" -- "$PCREC" --features all --count-groups --pattern "$(cat "$f.txt")" 2>&1)"   # [K37]
+        rc=$?
+        [ "$rc" -eq 0 ] && [ "$log" != "$want" ] && rc=1
+    fi
+    case $rc in
+        0)   ok "[VLBGROW] $kind $n answers as before within ${VLBGROW_CPU}s of CPU" ;;
+        123) if load_guard_tripped; then
+                 inc "[VLBGROW] $kind $n EXCEEDED ${VLBGROW_CPU}s of CPU, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[VLBGROW] $kind $n EXCEEDED ${VLBGROW_CPU}s of CPU — the pending-lookbehind sort (lb) or the describe route's early stop (cg) has regressed (review r146)"
+             fi ;;
+        124) if load_guard_tripped; then
+                 inc "[VLBGROW] $kind $n EXCEEDED ${K7_SECS}s of wall time, but the box is too contended for that to mean anything (ratio $(load_guard_ratio) > $LOAD_GUARD_RATIO) — solo re-run owed"
+             else
+                 bad "[VLBGROW] $kind $n EXCEEDED ${K7_SECS}s of wall time (stuck, not working)"
+             fi ;;
+        122) bad "[VLBGROW] $kind $n EXCEEDED $K7_MEM of memory — the describe route is building the call graph's n x n arrays again (cg), or the front half grew (lb)" ;;
+        *)   bad "[VLBGROW] $kind $n no longer answers as before (want: $want): $(printf '%s' "$log" | head -1 | cut -c1-300)" ;;
+    esac
+}
+vlbgrow_case lb 32000
+vlbgrow_case lb 64000
+vlbgrow_case cg 6000
+vlbgrow_case cg 12000
 
 echo
 
@@ -1368,7 +1470,11 @@ else
     ALLOCBIN="$WORKDIR/f6b_alloc_check"
     LIBPCREC="$ALLOC_SCRATCH/libpcrec.a"
     . "$ROOT_DIR/tests/lib/unit_cc.sh"   # sets unit_build; LIBPCREC above must be set first (unit_cc.sh's own default only fires when unset)
-    if ! unit_build "$ALLOCBIN" "$ROOT_DIR/tests/core/alloc_check.c" 2>"$WORKDIR/f6b.build.log"; then
+    # [ARENA-SCOPES] W7: the arena-window hook lives in the test link alone
+    # (alloc_check.c defines the __wrap_ pair; tests/core/run_alloc_tests.sh links the same way;
+    # [CHECKERS] U2c-2 W8's decline window wraps pcrec_build_dfa the same way)
+    if ! unit_build "$ALLOCBIN" "$ROOT_DIR/tests/core/alloc_check.c" \
+            -Wl,--wrap=pcrec_arena_alloc -Wl,--wrap=pcrec_arena_free -Wl,--wrap=pcrec_build_dfa 2>"$WORKDIR/f6b.build.log"; then
         bad "[F6(b)] FAILED TO BUILD tests/core/alloc_check.c against the injected scratch library: see $WORKDIR/f6b.build.log"
     else
         ALLOCOUT="$WORKDIR/f6b_alloc_check.out"
@@ -1565,14 +1671,14 @@ name_check() {
 #     state-COUNT cap, which is the pre-existing one, and it must still work.
 #     This is the check that notices if the new bounds took the old one's
 #     customers away.
-# `a{0,65535}` needs no extra flag: it hits PCREC_MAX_NFA_STATES, which has no
-# `--engine=auto` fallback (there is no other engine to hand a pattern to when
-# the NFA itself cannot be built at all -- src/opt/select_engine.c never sees
-# it, since NFA construction runs for every engine choice). `a{65535}` DOES,
-# so both of its checks below force `--engine=dfa` -- see name_check's own
-# comment for why that is do-or-die and unaffected by SEL-1.
+# `a{0,65535}` hits PCREC_MAX_NFA_STATES. K179: that ceiling is a DFA-side
+# overflow too, so under `--engine=auto` the pattern declines to the VM and
+# compiles (limits.md 3.3.3); the refusal is `--engine=dfa`'s, like the two
+# checks below, which force it -- see name_check's own comment for why that is
+# do-or-die and unaffected by SEL-1.
 name_check 'a{0,65535}' 'NFA exceeds' \
-    "the bounded-OPTIONAL family reaches the NFA size cap"
+    "the bounded-OPTIONAL family reaches the NFA size cap" \
+    --engine=dfa
 name_check 'a{65535}' 'subset construction' \
     "the EXACT-count family reaches the subset-element bound" \
     --engine=dfa

@@ -84,6 +84,7 @@
 #   KEEP=1 to keep the work directory.
 
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 export LC_ALL=C   # K35 — see tests/harness/run.sh's own header for why
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -374,9 +375,9 @@ while IFS=$'\x1f' read -r axis order candidate kind stamp_macro stamp_value \
                 fi
                 ;;
             *)
-                if [ -n "${deny_macro:-$force_macro}" ]; then
-                    check_cli_flag_accepted "$cli_flag" "$axis" "$candidate"
-                fi
+                # u2efix (r164 R-8): every dumped spelling is run, a row
+                # with no deny/force macro (a lever of its own) included
+                check_cli_flag_accepted "$cli_flag" "$axis" "$candidate"
                 ;;
         esac
     fi

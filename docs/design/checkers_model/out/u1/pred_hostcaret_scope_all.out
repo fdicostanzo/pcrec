@@ -1,0 +1,1 @@
+VERDICT PEEK_MODE=member PEEK_LIFE=scope PEEK_READ=all | programs 96 subjects 2976 mismatches 0

@@ -39,8 +39,8 @@ RELEVANT; if not, say why in one line.
   (`docs/dev/lanes/<lane>_report.md`) and edit the note in a separate,
   deliberate revision; mark corrections inline with the panel/round tag.
 - `*_d27_extract.md` files (`la_d27_extract.md`, `sr_d27_extract.md`,
-  `utf8_d27_extract.md`) are the D27 blinded author's extracts of a design
-  note: regenerate ONLY by re-cutting from the source; never edit them
+  `utf8_d27_extract.md`, `checkers_d27_extract.md` [CHECKERS] U2f) are the D27 blinded extracts of a
+  design note: regenerate ONLY by re-cutting from the source; never edit them
   independently of it.
 - `*_impl/` and `*_measurements/` directories are kept separate from the
   design lane's directory on purpose (design-lane numbers come from
@@ -53,8 +53,7 @@ RELEVANT; if not, say why in one line.
 - A bounded gate over a sorted corpus (`head -n N`) is a fixed fixture, not a
   population; an instrument needs a way to FAIL.
 - A note's abi bump is "the next number at landing", never a literal.
-- `studies/` lane work tied to a note (e.g. `studies/alt_dispatch/`,
-  `studies/pf_know/`, `studies/hyb_reseed_cal/`) is never built by pcrec's make.
+- A NEW note goes in its family subdirectory, not top level (D205; a family of one: `PCREC_FAMILY_OF_ONE`).
 - Every subdirectory has its own CLAUDE.md; follow it.
 
 ## Files and subdirectories (one line each; status in the note's header)
@@ -77,7 +76,7 @@ Memory functions, kit, compound, iterator
 - `inline_c_requirements.md` — [INLINE-C] REQUIREMENTS (no build go; full entry in NOTES.md).
 - `inline_c.md` — [INLINE-C] DESIGN, pattern side: one `A_CALLOUT` node, the trust gate, stages 0-5 (full entry in NOTES.md).
 - `match_split_requirements.md` — [MATCH-SPLIT] requirements; `match_split_pinonly.md` — SUPERSEDED (D163) by `compound.md`.
-- `findall_iter.md` — [FINDALL-NEXT] find-all iterator; `findall_iter/` — probes.
+- `findall_iterator/` — find-all iterator design, probes, I4 (its CLAUDE.md lists them). `MOVES.tsv` — old->new paths.
 - `kit_proof.md` — [KIT-VERIFY] U1 report without an engine; `kit_proof/` — evidence; `cover_cap.md` [COVER-CAP] cap lift.
 - `ctx_span.md` — [DD-11.5] span-context producer, `A_BOL`/`A_EOL` into `A_CTX` (D168); `ctx_span/` — evidence.
 - `artifact_manager.md` — [ART-MGR] many-artifact catalog/loader direction document.
@@ -95,7 +94,7 @@ Search, start, scan and engine optimization notes
 - `emit_backends_notes.md` — FORWARD NOTES only (Frank 2026-10-30, nothing scheduled): record-level cleanups, other code targets, a bytecode VM, a matcher IR with backend libraries, memfn on the backend side.
 - `cls_tree_design.md` — [CLS-TREE]; `poss_arms.md` — [ART-POSS-ARMS] (+ `poss_arms_measurements/`); `altcls_pinned_impl/` — [OPT-ALTCLS] pinned instrument.
 - `dense_hit_arch.md` — [REQ-PAST-LAST] dense-hit remedy: architecture note.
-- `arena_scopes_arch.md` — [ARENA-SCOPES] scoped arenas: architecture note.
+- `arena_scopes_arch.md` — [ARENA-SCOPES] scoped arenas: architecture note; `arena_scopes.md` — its design (a LIFO registry per arena, scopes as marks).
 - `c3_three_way.md` — C3 tier narrowing (built); `tt4m_harness_batching.md` — [TT-4M] step 2b.
 
 Engines, bounded repeat, budgets
@@ -112,6 +111,8 @@ Modules (design notes with `*_measurements/` siblings)
 - `predicates/` — the predicate language as three base + details pairs (core, library, parked; own CLAUDE.md); `predicates_draft.md` stays the source until a section converts.
 - `rx_module.md` — patterns without rx literals: an `rx` construct module, a sequence operator (item 21; PROPOSED).
 - `dfa_captures_research.md` — [ENG-TDFA] captures without the VM.
+- `checkers_arch.md`, `checkers.md` — [CHECKERS] arch note; design (+ `checkers_model/`).
+- `min_fast.md` + `min_fast/` — [DFA-MIN-FAST] design (PR-1).
 - `data_plan.md` — [DATA-PLAN] large data paid only where used, shared where repeated: pcrec's own UCD tables (A) and Unicode data in matchers (B) (PROPOSED); `data_plan/` — its instruments.
 - `uprop_more.md` — [UPROP-MORE] `\p{}` binary properties + Bidi_Class (PCRE2 catch-up) and Block/Age (extension) design (PROPOSED).
 - `utf8_design.md` + `utf8_measurements/` + `utf8_d27_extract.md` ([M5.0]); `ucp_design.md` + `ucp_measurements/` ([UCP]); `utf_valid_design.md` + `utf_valid_evidence/` ([UTF-VALID], D133); `encoding_data_layout.md`.
@@ -126,5 +127,4 @@ Modules (design notes with `*_measurements/` siblings)
 
 - `APPROACH.md`, `docs/dev/decisions.md` (D-ids cited per note), `docs/dev/plan.md` rows, `docs/dev/reviews/` (panel files), `docs/dev/lanes/` (lane reports), `docs/spec/` (the contract, D80), `docs/dev/learnings.md` §3, `memfn/CLAUDE.md`.
 
-History (narrative, dated notes, per-lane records; not auto-injected): docs/dev/history/claude_md/docs__design.md
-- `findall_iter_i2.md` (+ r1 panel) — [FINDALL-NEXT] I4 `_next_n` and `RX_FOREACH` design.
+History (not auto-injected): docs/dev/history/claude_md/docs__design.md

@@ -20,8 +20,11 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# every checker binary below runs under a wall bound (S3789 hung 3 h in product_check, cloud run 48415078121)
+. "$ROOT_DIR/tests/lib/timeout_bin.sh"
 . "$ROOT_DIR/tests/lib/unit_cc.sh"   # [REVW.U L5-R0] unit_build; also sources cc_resolve.sh
 KEEP="${KEEP:-0}"
 
@@ -54,7 +57,7 @@ if ! unit_build "$BIN" "$SCRIPT_DIR/sat_arith_check.c"; then
     exit 1
 fi
 OUT="$WORKDIR/sat_arith_check.out"
-"$BIN" | tee "$OUT"
+"$TIMEOUT_BIN" 900 "$BIN" | tee "$OUT"
 bin_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN's
 if [ "$bin_rc" -eq 0 ]; then
     ok "sat_arith_check: $(grep -c '^PASS' "$OUT") sub-checks green"
@@ -76,12 +79,220 @@ if ! unit_build "$BIN2" "$SCRIPT_DIR/sb_fragf_check.c"; then
     exit 1
 fi
 OUT2="$WORKDIR/sb_fragf_check.out"
-"$BIN2" | tee "$OUT2"
+"$TIMEOUT_BIN" 900 "$BIN2" | tee "$OUT2"
 bin2_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN2's
 if [ "$bin2_rc" -eq 0 ]; then
     ok "sb_fragf_check: $(grep -c '^PASS' "$OUT2") sub-checks green"
 else
     bad "sb_fragf_check: $(grep -c '^FAIL' "$OUT2") sub-check(s) failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
+# [ARENA-SCOPES] F1 — the arena registry's LIFO rules on a detached arena:
+# the stale-handle and free-the-mark drills (docs/design/arena_scopes.md D-2),
+# L5, L7, the unwind and the teardown. Each refusing step runs in its own
+# forked child that must end in the code's own abort() (tagged). See the check's own header.
+# ---------------------------------------------------------------------------
+BINS="$WORKDIR/scope_check"
+if ! unit_build "$BINS" "$SCRIPT_DIR/scope_check.c"; then
+    echo "core: FAILED TO BUILD scope_check.c" >&2
+    exit 1
+fi
+OUTS="$WORKDIR/scope_check.out"
+# Under a timeout (r160 F-2): the frame drills exercise a jump mechanism, and
+# a regression that leaves a live jmp_buf reachable re-enters the drills (a
+# fork chain, measured 665 MB in 3 s) instead of failing; the timeout makes
+# that a red (rc 124) rather than a hung suite. GNU timeout signals the
+# whole process group, so the forked drill children die with it.
+"$TIMEOUT_BIN" 60 "$BINS" 2>&1 | tee "$OUTS"
+bins_rc="${PIPESTATUS[0]}"
+if [ "$bins_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTS")" -ge 24 ]; then
+    ok "scope_check: $(grep -c '^PASS' "$OUTS") sub-checks green"
+else
+    bad "scope_check: rc $bins_rc (124 = timed out), $(grep -c '^PASS' "$OUTS") passed (floor 24, half of 48 at r160 (D110)), $(grep -c '^FAIL' "$OUTS") failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
+# [DFA-MIN-FAST] B1 — the partition-refinement primitive (src/ir/partition.c)
+# against its contract clauses (a)-(e) on literals and against a pair-table
+# reference written from the DEFINITION of the coarsest stable partition
+# (docs/design/min_fast.md §B1). Sabotage S3663 (labels ignored) and S3665
+# (canonical numbering by highest element) red here. See the check's header.
+# ---------------------------------------------------------------------------
+BINP="$WORKDIR/partition_check"
+if ! unit_build "$BINP" "$SCRIPT_DIR/partition_check.c"; then
+    echo "core: FAILED TO BUILD partition_check.c" >&2
+    exit 1
+fi
+OUTP="$WORKDIR/partition_check.out"
+"$TIMEOUT_BIN" 900 "$BINP" 2>&1 | tee "$OUTP"
+binp_rc="${PIPESTATUS[0]}"
+if [ "$binp_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTP")" -ge 14 ]; then
+    ok "partition_check: $(grep -c '^PASS' "$OUTP") sub-checks green"
+else
+    bad "partition_check: rc $binp_rc, $(grep -c '^PASS' "$OUTP") passed (floor 14), $(grep -c '^FAIL' "$OUTP") failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
+# [CHECKERS] U2b — the checker product (src/ir/dfa.c), dark: no row admits
+# it, so this check points a test-local row at every lookaround through a
+# compose hook and compares each machine (search minimized and not, reverse,
+# match-here, the notempty retry, the marked walk) with libpcre2 over a
+# generated subject set, plus the width walk over the product NFA against the
+# ERASE NFA's. Exit 77 = libpcre2-8-0 absent: a loud SKIP, never a PASS.
+# Sabotage S3781-S3792 and S3793-S3798 (r153) red here. See the check's header.
+# ---------------------------------------------------------------------------
+# The output is deterministic, so both counts are EXACT pins (r153
+# FLOOR-SLACK: a floor let lines turn into NOTEs silently). A NOTE is a line
+# with no positive subject or no
+# reverse machine (ENG_ATTEMPT's route): never a pass. Re-pin both with the
+# case list, in the same change.
+# [CHECKERS] U2c-2: +2, the two OPTIONAL decline rows (k = 26 and k = 20,
+# in-process under the row's own bound; product_check.c's optdecline_row).
+# [CHECKERS] U2c-3: reverse lines are no longer gated on priming (14 NOTEs
+# turned PASS and 6 new NOTEs, net -8: r161 CHECKS-6), the three @from
+# machines per case (search, match-here, retry from every nonzero start
+# position vs libpcre2 startoffset), one "facts" line per case (the
+# machine-fact record and the start-index column) and the five COUNT rows
+# (the projection pin, the priming row's cap and cells boundaries).
+# Sabotage S3839-S3844 red here.
+# [CHECKERS] r161 fixes (lane u2c3fix): 528/41 -> 543/51. +12 PASS +10 NOTE
+# from the two `\G` cases (SIMULATE-3: `\Gc(?=ab)` 10 PASS, 1 NOTE (no
+# reverse machine); `\G(?<=ab)c` 2 PASS, 9 NOTE (no positive subject, no
+# reverse machine, the consumed+`\G` @from shape not driven)); +3 PASS rows:
+# the priming-decline row (IDENTITY-1), the walk-table WORK count row
+# (COMPLEXITY-3) and the CPU ratio row (COMPLEXITY-2). The behavioural facts
+# lines (CHECKS-2/SIMULATE-2) and the scan-edge pass (CHECKS-1) changed what
+# existing lines check, not their number. Sabotage S3904-S3913 red here.
+# [CHECKERS] U2d (on its own base, 528/41 -> 675/51): +147 PASS / +10 NOTE: two machine lines per case, the
+# reverse scan from every nonzero end through the RESOLVE twin
+# (`reverse@from`) and find-all (search + reverse@from + notempty retry,
+# libpcre2's pcre2demo iteration), both NOTE where there is no reverse
+# machine; four new cases (`(?<=ba)c|ba[cd]`, `(?<=ab)c+`, `(?<!foo)bar`,
+# `(?<=ab{3})b*`); three reverse COUNT rows (`(?<=ab{64})b*` exact, the
+# reverse cap's binding point n = 250 exact, n = 260 refuses at the
+# reverse build). Sabotage S3864-S3873 red here.
+# The merge of the two (lane u2dfix): 543/51 -> 690/65: U2d's +147 PASS
+# and +10 NOTE, plus 4 NOTEs on r161's two `\G` cases (each has no reverse
+# machine, so reverse@from and find-all are NOTEs). `(?<!foo)bar`'s
+# alphabet is `fobar` (exhaustive to length 6, reaching `foobar`, where
+# r161's behavioural `primed` reads the column move).
+# [CHECKERS] r162 fixes (lane u2dfix): 690/65 -> 704/65: +13 PASS from the
+# CHECKS-1 witness `(?<=ba)d|ba[cd]|(?<=xy)e|xy[ef]` (red under both
+# partition plants), +1 the k-alternated family's refusal row
+# (COMPLEXITY-1); r161's CPU ratio row became the READ ratio row (an
+# operation count, same one line). The phase-closure clause (SIMULATE-1/
+# CHECKS-5) changed what the facts lines check, not their number.
+# [CHECKERS] U2e (lane u2e): +4 PASS: the UTF-8 checker gate's CK_UTF8 cases
+# (a checker built under -e utf8 through the wrap's gate NONE), each one
+# `utf8-search@from` line from every character boundary. Merged onto u2dfix
+# (lane u2efix): 704 + 4 = 708 PASS; the collide pass runs no CK_UTF8 case.
+# [r163 R-3] (lane u2c2fix2) +1, the one-state-cap optional decline line
+# (the emptied view; u2efix: the column emptied too): 708 -> 709.
+# [CHECKERS] r164 fixes (lane u2efix): 709/65 -> 724/66: +1 the nullable
+# CK_UTF8 case `(?<=éé)x?` (R-13, S3893's witness), +13 the case `z(?=ab)`
+# (R-1: a primed reverse machine, row 0 dead), +1 the never-match proof's
+# line (R-1, against libpcre2's positives; reach floor 6 of 12); +1 NOTE the
+# accept-uniform line, a NOTE until U2e-2 brings its witness (R-15).
+# K174 (lane u2e2b1): 724/66 -> 746/71: the two K174 cases as pins,
+# `ab(?=cd)$|abcd` (+13 PASS; +1 NOTE: its reverse column is primed with no
+# answer moved, the sampling rule's over-approximation NOTE) and
+# `x(?=y{300})` with its 301-byte extra subject (+9 PASS, +4 NOTE).
+# U2e-2 R4 (u2e2b1): 746 -> 748: the reach agreement line, and the CK_UTF8
+# case `(?<=\xc3\xa9)c` (2 bytes, 1 character; S3995/S3996's witness).
+# U2e-2 R8 (u2e2b1): 748/71 -> 791/80: the four chain-bearing / counted
+# lookbehind cases (r168 B1), 43 PASS and 9 NOTE (three always-reject
+# match-here/retry/marked lines each on the three cases with one positive).
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the named "extra subjects" line: 792.
+# r174 GENERAL-1 (u2e2b5fix): +13, the edge-only distance case `(?<![\s\S]{2})c+`: 805 (the
+# simulator's reverse walk no longer models the deleted floor, GENERAL-2: no count moved).
+# U2e-2 (j) (u2e2b6): 805/80 -> 819/79: `abcd\b|ab(?=cd)` (+13 PASS) and the
+# accept-uniform NOTE turned into its `> 0` PASS pin (+1 PASS, -1 NOTE).
+# r175 CHECKS-2 (u2e2b6fix): 819 -> 833: the edge-arm case `(?<!ab)c\b` (+13)
+# and the uniformity pin split into its adist and edge arms (+1 PASS).
+# K178 (k178fix): 833/79 -> 843/82: the never-match proof's negative control
+# `(?<=ab)(?<!a)c` (+10 PASS, +3 NOTE).
+# U3 step 1 R1 (u3s1, ruling R-5): 843 -> 844: R1's effect count row
+# `xy(?:(?<=xy)){1000}z` (the walk-work row re-witnessed beside it).
+# U3 step 3d-A (u3ba): 844 -> 845: the window premise's pair-walk row (r201 A-5).
+# s3909tri: +1 (the 8-node count row); s3904fix: +1 (the 16 vs 32 distinct-node
+# READ ratio row, S3904's witness): 847.
+PRODUCT_CHECK_PASS=847
+PRODUCT_CHECK_NOTE=82
+# r162 CHECKS-2 the COLLIDE pass (`product_check collide`): the answer cases
+# again with every product state hashed to one slot (src/ir/dfa.c's
+# test-only `Dfa.hash_collide`), so intern's KEY COMPARE alone keeps ADMIT
+# and RESOLVE states apart: the phase compare's only net (S3934). Its own
+# pins (no count, decline or read rows: 704 - 15 = 689 PASS; +1 r163's
+# one-state-cap line, which the collide pass also prints (u2efix): 690;
+# r164 (u2efix): +13 `z(?=ab)`, +1 the never-match line = 704, +1 NOTE the
+# accept-uniform line = 66).
+# K174 (u2e2b1): the two cases again, 704/66 -> 726/71.
+# U2e-2 R4 (u2e2b1): 726 -> 727, the reach agreement line (floor 0: the
+# collide pass runs no CK_UTF8 case).
+# U2e-2 R8 (u2e2b1): the four cases again, 727/71 -> 770/80.
+# r170 CHECKSNEW-7 (u2e2b1fix): +1, the "extra subjects" line: 771.
+# r174 GENERAL-1 (u2e2b5fix): +13, the edge-only case again: 784.
+# U2e-2 (j) (u2e2b6): the (j) case again and the pin: 784/80 -> 798/79.
+# r175 CHECKS-2 (u2e2b6fix): the edge-arm case again and the split pin: 812.
+# K178 (k178fix): the control case again: 812/79 -> 822/82.
+# U3 step 3d-A (u3ba): +1, the "window premise" line (the pair walk's premise
+# check, tests/core/product_check.c): 823.
+PRODUCT_CHECK_COLLIDE_PASS=823
+PRODUCT_CHECK_COLLIDE_NOTE=82
+# The inconclusive count (reference calls libpcre2 could not answer, summed
+# over every PASS/NOTE line) is pinned too (r155 FIXES-2): a line with
+# inconclusive subjects stays a PASS while one positive remains, so only a
+# pin shows a population quietly turning inconclusive. Today 0.
+PRODUCT_CHECK_INC=0
+# The decline row bounds its OWN child (tests/lib/heapcap.h, growth_driver's
+# mechanism): RLIMIT_DATA, or under AddressSanitizer a live-heap budget built
+# with the same flags run_growth.sh gives its ASan driver (r155 FIXES-1), so
+# the row RUNS, and is a PASS, on every build; the pins do not move.
+PC_CAPFLAGS=""
+case "${SANFLAGS:-}" in
+    *-fsanitize=address*) PC_CAPFLAGS="-DGROWTH_HEAPCAP -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free" ;;
+esac
+BINX="$WORKDIR/product_check"
+if ! unit_build "$BINX" "$SCRIPT_DIR/product_check.c" -ldl $PC_CAPFLAGS; then
+    echo "core: FAILED TO BUILD product_check.c" >&2
+    exit 1
+fi
+OUTX="$WORKDIR/product_check.out"
+# Held under `ulimit -v` (r153 lesson 1: an in-process growth family is
+# bounded by the process, never by the box). The decline row
+# (CHARGE-UNTESTED's pin) does NOT depend on it: it runs in a forked child
+# under the child's own 2 GB bound (product_check.c's decline_row, r154
+# DECLINE-ROW, r155 FIXES-1), so its K7-vs-allocation-failure verdict holds
+# under every sanitizer build, where this ulimit is dropped (a sanitizer's
+# shadow reservation is refused by a virtual-memory limit).
+(
+    if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
+    exec "$TIMEOUT_BIN" 900 "$BINX"
+) 2>&1 | tee "$OUTX"
+binx_rc="${PIPESTATUS[0]}"
+if [ "$binx_rc" -eq 77 ]; then
+    echo "SKIP: product_check: libpcre2-8-0 absent (not a pass)"
+elif [ "$binx_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTX")" -eq "$PRODUCT_CHECK_PASS" ] &&
+     [ "$(grep -c '^NOTE' "$OUTX")" -eq "$PRODUCT_CHECK_NOTE" ] &&
+     [ "$(awk '/^(PASS|NOTE):/ && match($0, /[0-9]+ inconclusive\)?$/) { n += substr($0, RSTART) + 0 } END { print n + 0 }' "$OUTX")" -eq "$PRODUCT_CHECK_INC" ]; then
+    ok "product_check: $(grep -c '^PASS' "$OUTX") sub-checks green, $(grep -c '^NOTE' "$OUTX") notes, $PRODUCT_CHECK_INC inconclusive (all pinned)"
+else
+    bad "product_check: rc $binx_rc, $(grep -c '^PASS' "$OUTX") passed (pinned $PRODUCT_CHECK_PASS), $(grep -c '^NOTE' "$OUTX") notes (pinned $PRODUCT_CHECK_NOTE), inconclusive pinned $PRODUCT_CHECK_INC, $(grep -c '^FAIL' "$OUTX") failed — see above"
+fi
+if [ "$binx_rc" -ne 77 ]; then
+    OUTC="$WORKDIR/product_check_collide.out"
+    (
+        if [ -z "${SANFLAGS:-}" ]; then ulimit -v 2000000; fi
+        exec "$TIMEOUT_BIN" 900 "$BINX" collide
+    ) 2>&1 | tee "$OUTC"
+    binc_rc="${PIPESTATUS[0]}"
+    if [ "$binc_rc" -eq 0 ] && [ "$(grep -c '^PASS' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_PASS" ] &&
+       [ "$(grep -c '^NOTE' "$OUTC")" -eq "$PRODUCT_CHECK_COLLIDE_NOTE" ]; then
+        ok "product_check collide: $(grep -c '^PASS' "$OUTC") sub-checks green, $(grep -c '^NOTE' "$OUTC") notes (pinned)"
+    else
+        bad "product_check collide: rc $binc_rc, $(grep -c '^PASS' "$OUTC") passed (pinned $PRODUCT_CHECK_COLLIDE_PASS), $(grep -c '^NOTE' "$OUTC") notes (pinned $PRODUCT_CHECK_COLLIDE_NOTE), $(grep -c '^FAIL' "$OUTC") failed — see above"
+    fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -99,7 +310,7 @@ if ! unit_build "$BIN3" "$SCRIPT_DIR/sb_stamp_check.c"; then
     exit 1
 fi
 OUT3="$WORKDIR/sb_stamp_check.out"
-"$BIN3" | tee "$OUT3"
+"$TIMEOUT_BIN" 900 "$BIN3" | tee "$OUT3"
 bin3_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN3's
 if [ "$bin3_rc" -eq 0 ]; then
     ok "sb_stamp_check: $(grep -c '^PASS' "$OUT3") sub-checks green"
@@ -120,7 +331,7 @@ if ! unit_build "$BIN4" "$SCRIPT_DIR/features_opt_check.c"; then
     exit 1
 fi
 OUT4="$WORKDIR/features_opt_check.out"
-"$BIN4" | tee "$OUT4"
+"$TIMEOUT_BIN" 900 "$BIN4" | tee "$OUT4"
 bin4_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN4's
 if [ "$bin4_rc" -eq 0 ]; then
     ok "features_opt_check: $(grep -c '^PASS' "$OUT4") sub-checks green"
@@ -141,7 +352,7 @@ if ! unit_build "$BIN5" "$SCRIPT_DIR/varexp_check.c"; then
     exit 1
 fi
 OUT5="$WORKDIR/varexp_check.out"
-"$BIN5" | tee "$OUT5"
+"$TIMEOUT_BIN" 900 "$BIN5" | tee "$OUT5"
 bin5_rc="${PIPESTATUS[0]}"   # a pipeline's own $? is tee's, never $BIN5's
 if [ "$bin5_rc" -eq 0 ]; then
     ok "varexp_check: $(grep -c '^PASS' "$OUT5") sub-checks green"
@@ -198,6 +409,22 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# [DATA-PLAN] A1 THE UCD WALL (S3575-S3579): one module (src/parse/
+# ucd_tables.c) understands the Unicode tables' storage format; no other file
+# names the generated file or its symbols. Text scan + a planted-include
+# control + a population floor; see ucd_wall_check.sh's header.
+# ---------------------------------------------------------------------------
+OUT9="$WORKDIR/ucd_wall_check.out"
+mkdir -p "$WORKDIR/ucdwall"
+bash "$SCRIPT_DIR/ucd_wall_check.sh" "$ROOT_DIR" "$WORKDIR/ucdwall" | tee "$OUT9"
+bin9_rc="${PIPESTATUS[0]}"
+if [ "$bin9_rc" -eq 0 ]; then
+    ok "ucd_wall_check: $(grep -c '^PASS' "$OUT9") sub-checks green"
+else
+    bad "ucd_wall_check: $(grep -c '^FAIL' "$OUT9") sub-check(s) failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
 # [INLINE-C] stage 1a THE PER-KIND ATTRIBUTE ROW IS COMPLETE (no mech row: a
 # missing row is a compile error, so it is checked by compiling plants): the
 # AKind/KIND_ROW census as text, a live-tree control, and four plants (a new
@@ -212,6 +439,244 @@ if [ "$bin8_rc" -eq 0 ]; then
     ok "kindrow_check: $(grep -c '^PASS' "$OUT8") sub-checks green"
 else
     bad "kindrow_check: $(grep -c '^FAIL' "$OUT8") sub-check(s) failed — see above"
+fi
+
+# ---------------------------------------------------------------------------
+# [CHECKERS] U2e THE `product` LEVER ROW (checkers.md U2e As-built): under
+# `--harness=product` (build/pcrec-harness only) a lookaround whose body the
+# row admits (`pcrec_look_product_body_ok`) takes the `product` row, whose
+# mask is the node's engine slot's ONE home since U2e-2 (f) deleted the
+# `product-unemitted` decline: the product machine is the engine (`dfa`); a
+# body outside the admission takes the fallback row (its own VM reason). Read
+# off the artifact's RX_ENGINE / RX_ENGINE_WHY, one compile per row. The
+# expectations are stated here from checkers.md 6.1, not read from the row.
+# (f)'s island row, `(?<=ab)\bc` -e utf8 --ucp refused naming the island's
+# exclusion, is the island-exclusion section below (R10).
+# ---------------------------------------------------------------------------
+HARN="${PCREC_HARNESS:-$ROOT_DIR/build/pcrec-harness}"
+lever_rows=0
+while read -r lpat lwant; do   # PATTERN WANT (no pattern holds a space)
+    [ -n "$lpat" ] || continue
+    ld="$WORKDIR/lever$lever_rows"; mkdir -p "$ld"
+    if ! "$HARN" --harness=product --features lookaround,assertions,atomic-groups \
+            -p rx -o "$ld/g.c" --pattern "$lpat" 2>"$ld/err"; then
+        bad "lever row: $lpat did not compile: $(head -1 "$ld/err")"; continue
+    fi
+    leng="$(sed -n 's/^#define RX_ENGINE "\(.*\)"$/\1/p' "$ld/g.h" "$ld/g.c" | head -1)"
+    lwhy="$(sed -n 's/^#define RX_ENGINE_WHY "\(.*\)"$/\1/p' "$ld/g.h" "$ld/g.c" | head -1)"
+    lgot="${leng:-?}"
+    if [ "$lgot" = "$lwant" ]; then lever_rows=$((lever_rows + 1))
+    else bad "lever row: $lpat answers $lgot (engine $leng, why '$lwhy'), want $lwant"; fi
+done <<'LEVER_ROWS'
+(?<=ab)c dfa
+x(?!a{2,3}) dfa
+(?=ab|c)a dfa
+(?<=[^a]{2})x dfa
+(?<=a|^)b vm
+x(?=a+) vm
+(?=(?>ab))a vm
+(?=a\b)a vm
+(?<=a(?=b))b vm
+(?<=a)b dfa
+LEVER_ROWS
+[ "$lever_rows" -eq 10 ] && ok "lever row: 10 lookarounds under --harness=product take the row 6.1 says (4 product, the DFA's product machine; 5 fallback; 1 ctx-node)"
+# [CHECKERS] U2e-2 R2 (checkers.md (e), gate item 6): the shapes the
+# `attempt-look` admission row declines (a start anchor outside every
+# lookaround body beside a `product` lookbehind) and the sibling WHY class
+# compile BYTE-IDENTICAL under the lever and under the lever plus the row's
+# deny `-fno-long-lookaround-dfa` (artifact, stderr and rc, under
+# --engine=auto and --engine=dfa; U3 step 2: lever vs lever + deny, so at the
+# flip this reads default vs deny with no edit): the declined shape's stamps
+# are today's (r133 SEEDS-3), its WHY the ONE WHY WALK's node. Two
+# checker-free start-anchored controls (`^abc`, `\Gab`: RX_ENGINE "dfa").
+attempt_same=0
+while read -r apat; do
+    [ -n "$apat" ] || continue
+    for aeng in auto dfa; do
+        ad="$WORKDIR/attlook$attempt_same"; mkdir -p "$ad/off" "$ad/on"
+        "$HARN" --harness=product -fno-long-lookaround-dfa \
+            --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/off/g.c" --pattern "$apat" >"$ad/off.err" 2>&1; aoff=$?
+        "$HARN" --harness=product --features lookaround,assertions,modifiers,match-start-reset,atomic-groups \
+            --engine=$aeng -p rx -o "$ad/on/g.c" --pattern "$apat" >"$ad/on.err" 2>&1; aon=$?
+        if [ "$aoff" = "$aon" ] && cmp -s "$ad/off.err" "$ad/on.err" &&
+           { [ "$aoff" != 0 ] || { cmp -s "$ad/off/g.c" "$ad/on/g.c" && cmp -s "$ad/off/g.h" "$ad/on/g.h"; }; }; then
+            attempt_same=$((attempt_same + 1))
+        else
+            bad "attempt-look: $apat --engine=$aeng moves between the lever and the lever + deny (rc $aoff -> $aon)"
+        fi
+    done
+done <<'ATTEMPT_ROWS'
+\G(?<=ab)c
+(?<=ab)c|^d
+^(?<=ab)c
+^(?=ab)a(?<=ab)
+^(?<=ab)c(?<=bc)
+^(a)(?<=ab)c
+(?m)^(?<=a\n)b
+(?<=ab)c\K
+(?<=ab)c(?=d+)
+^abc
+\Gab
+ATTEMPT_ROWS
+[ "$attempt_same" -eq 22 ] && ok "attempt-look: 11 shapes x 2 engines byte-identical under the lever and the lever + deny (R2)"
+# [CHECKERS] U2e-2 R5 (checkers.md (g), (a)): THE DECLINE SETS, read off
+# the artifact under the test-only lever (`--harness=product`, the product
+# route open since (f)): a row's
+# FORBIDDEN form must not be the artifact's LOCATE (`RX_DFA_SCAN`), and the
+# marked build's swap (`revend_dist`, the tagged form's local) must be absent
+# where `want` is 0. Rows: `landmark` (a primed adfa, the build gate);
+# rev-end's `primed` member (a lookahead-only product); the marked build's
+# erasure conjunct (`ab(?=cd)[cd\n]+$`, the COMPOSED plant's witness, S3999;
+# and, since u2e2b6 deleted rev-end's `resolves` member (r174 GENERAL-4), a
+# LOOKBEHIND product takes rev-end and the conjunct alone keeps the erased
+# marked build out: `(?<=ab)c\s*$`, `=rev-end` with no `revend_dist`). Controls: an unprimed landmark-walk
+# artifact keeps its row, and a DENIED (the lever plus `-fno-long-lookaround-
+# dfa`, today's default; U3 step 2) erased `tagged` artifact keeps its swap
+# (the conjunct accepts the erasure it replaces). Each forbidden row is
+# reached on the tree before R5 (u2e2b1 report). The UNANCHORED `[a-z]+@(?<=ab@)x`
+# is S3998's own witness ([U3-CHECKDEBT] 3, r195 RESPELLED-2): the `$` row's
+# artifact is IDENTICAL under S3998's plant, this one moves to landmark-walk; r198 WITNESS-5
+# dropped that `$` row from this table (it witnessed nothing here and inflated the count).
+dsets=0
+while read -r dlever dpat dnot dwant; do
+    [ -n "$dpat" ] || continue
+    dd="$WORKDIR/dset$dsets"; mkdir -p "$dd"
+    case "$dlever" in (lever) dl="--harness=product" ;;
+                      (denied) dl="--harness=product -fno-long-lookaround-dfa" ;; esac
+    # shellcheck disable=SC2086
+    if ! "$HARN" $dl --features lookaround,assertions,classes -p rx -o "$dd/g.c" \
+            --pattern "$dpat" 2>"$dd/err"; then
+        bad "decline set: $dpat did not compile: $(head -1 "$dd/err")"; continue
+    fi
+    dscan="$(sed -n 's/^#define RX_DFA_SCAN "\(.*\)"$/\1/p' "$dd/g.h" "$dd/g.c" | head -1)"
+    ddist="$(grep -c revend_dist "$dd/g.c")"
+    case "$dnot" in (=*) dok=$([ "$dscan" = "${dnot#=}" ] && echo 1) ;;
+                    (*)  dok=$([ "$dscan" != "$dnot" ] && echo 1) ;; esac
+    if [ -n "$dok" ] && { [ "$dwant" = any ] || { [ "$dwant" = 0 ] && [ "$ddist" -eq 0 ]; } ||
+                          { [ "$dwant" = some ] && [ "$ddist" -gt 0 ]; }; }; then
+        dsets=$((dsets + 1))
+    else
+        bad "decline set: $dpat ($dlever) LOCATE '$dscan' (rule '$dnot'), revend_dist $ddist (want $dwant)"
+    fi
+done <<'DSET_ROWS'
+lever [a-z]+@(?<=ab@)x landmark-walk any
+lever x(?=a\n)a$ rev-end any
+lever ab(?=cd)[cd\n]+$ - 0
+lever x(?=ab)[ab\n]+$ - 0
+lever [a-z]+@(?=x\n)x$ =landmark-walk any
+lever (?<=ab)c\s*$ =rev-end 0
+denied (?<=ab)c\s*$ =rev-end some
+DSET_ROWS
+[ "$dsets" -eq 7 ] && ok "decline sets: 4 product rows decline their form under the levers, a lookbehind product takes rev-end without the erased swap, 2 controls keep theirs (R5, GENERAL-4)"
+# [CHECKERS] U2e-2 R10 (checkers.md (e2), r168 A1): THE ISLAND's PRODUCT
+# EXCLUSION. Under the lever (the product route open since (f)) a
+# product lookaround beside the Unicode word set is REFUSED by the island's
+# own exclusion row (without it the compile reaches the char-stepped island,
+# whose machines ERASE the lookaround: `ab c` -> match 3 4, libpcre2
+# nomatch, E-13); under the lever plus the row's deny (today's default, U3
+# step 2) the shape keeps today's refusal; a set with no product node keeps
+# the island (`char-step`).
+islx=0
+ild="$WORKDIR/islx"; mkdir -p "$ild"
+if ! "$HARN" --harness=product --features all -e utf8 --ucp \
+        -p rx -o "$ild/a.c" --pattern '(?<=ab)\bc' 2>"$ild/a.err" &&
+   grep -q 'a lookaround beside a word boundary over the Unicode word set is not supported yet' "$ild/a.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: (?<=ab)\\bc -e utf8 --ucp under the lever is not refused by the exclusion: $(head -1 "$ild/a.err") $(grep -h 'RX_DFA_SCAN ' "$ild/a.c" "$ild/a.h" 2>/dev/null)"
+fi
+if ! "$HARN" --harness=product -fno-long-lookaround-dfa --features all -e utf8 --ucp \
+        -p rx -o "$ild/b.c" --pattern '(?<=ab)\bc' 2>"$ild/b.err" &&
+   grep -q 'needs the character-stepped DFA, and (?<=...) at pattern offset 0 needs the VM engine' "$ild/b.err"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: the denied (today's default) refusal of (?<=ab)\\bc -e utf8 --ucp moved: $(head -1 "$ild/b.err")"
+fi
+if "$HARN" --harness=product --features all -e utf8 --ucp \
+        -p rx -o "$ild/c.c" --pattern 'a\bc' 2>"$ild/c.err" &&
+   grep -q '^#define RX_DFA_SCAN "char-step"$' "$ild/c.h" "$ild/c.c"; then
+    islx=$((islx + 1))
+else
+    bad "island exclusion: a\\bc -e utf8 --ucp under the levers left the island: $(head -1 "$ild/c.err")"
+fi
+[ "$islx" -eq 3 ] && ok "island exclusion: a product lookaround beside the Unicode word set refused under the levers, default refusal and a product-free island unchanged (R10)"
+# [CHECKERS] U3 step 2 (checkers.md, r194 F6/F7): the row's DENY and its
+# `-fprefilter` YIELD, each held to the public binary's own artifact (the
+# reference is `pcrec`, the sibling of $HARN, compiled WITHOUT the lever).
+# (1) the deny's kill (S4423): under the lever plus `-fno-long-lookaround-dfa`
+# `(?<=ab)c` keeps the VM with today's WHY (the fallback's reason), byte-equal
+# to the default build. This row replaced "without the lever the row never
+# applies" (lever vs default -> lever vs lever + deny, the step's rule).
+# (2) the yield's witness (S4424): under the lever plus `-fprefilter` it compiles
+# (rc 0; a product node would leave no VM to attach the prefilter to) and is
+# byte-equal to `pcrec -fprefilter`.
+PUB="$(dirname "$HARN")/pcrec"
+ld="$WORKDIR/lever-deny"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fno-long-lookaround-dfa --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   grep -q '^#define RX_ENGINE "vm"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   grep -q '^#define RX_ENGINE_WHY "(\\?<=\.\.\.) at pattern offset 0"$' "$ld/got/g.h" "$ld/got/g.c" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fno-long-lookaround-dfa keeps (?<=ab)c on the VM, byte-equal to the default build (the deny)"
+else
+    bad "lever row: (?<=ab)c under the lever and -fno-long-lookaround-dfa is not the default's VM artifact: $(grep -h 'RX_ENGINE' "$ld/got/g.h" "$ld/got/g.c" 2>/dev/null | head -2 | tr '\n' ' ')$(head -1 "$ld/got.err")"
+fi
+ld="$WORKDIR/lever-pf"; mkdir -p "$ld/ref" "$ld/got"
+if "$PUB" -fprefilter --features lookaround -p rx -o "$ld/ref/g.c" --pattern '(?<=ab)c' 2>"$ld/ref.err" &&
+   "$HARN" --harness=product -fprefilter --features lookaround \
+        -p rx -o "$ld/got/g.c" --pattern '(?<=ab)c' 2>"$ld/got.err" &&
+   cmp -s "$ld/ref/g.c" "$ld/got/g.c" && cmp -s "$ld/ref/g.h" "$ld/got/g.h"; then
+    ok "lever row: --harness=product -fprefilter compiles (?<=ab)c byte-equal to pcrec -fprefilter (row 2 yields to the forced hybrid)"
+else
+    bad "lever row: (?<=ab)c under the lever and -fprefilter is not pcrec -fprefilter's artifact: $(head -1 "$ld/got.err")$(head -1 "$ld/ref.err")"
+fi
+
+# [CHECKERS] u2efix (r164 R-1/R-14): the START-STATE READER CENSUS as a
+# structural check: every function under src/ reading a machine's start
+# states directly is a row of tests/core/start_readers.tsv (role, the exact
+# members it reads and the accessor calls it rests on (r165 R-5),
+# disposition), and every decline site is asked by exactly one
+# `pcrec_dfa_site_declines` call (sabotage S3951, S3952, S3967).
+if srout="$(python3 -I "$SCRIPT_DIR/start_readers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$srout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$srout"
+fi
+
+# [CHECKERS] U2e-2 R3 (checkers.md (h)): THE LEVER TABLE's structural check:
+# every PcrecHarnessOptions member is exactly one src/core/harness_levers.def
+# row of the right kind, and every row has a reader under src/ (the dead-lever
+# arm, r168b F2); its own self-test plants go red first (sabotage S3992-S3994).
+if hlout="$(python3 -I "$SCRIPT_DIR/harness_levers_check.py" "$ROOT_DIR" 2>&1)"; then
+    while IFS= read -r l; do ok "${l#PASS: }"; done <<<"$hlout"
+else
+    while IFS= read -r l; do
+        case "$l" in PASS:*) ok "${l#PASS: }" ;; *) bad "${l#FAIL: }" ;; esac
+    done <<<"$hlout"
+fi
+
+# [GITFREE2] R-1: the HISTORY-FREE WITNESS for the marked set (sabotage S1656,
+# formerly scored only by the pinned-commit backref identity gate, which cannot
+# run in a plant tree and is retired in a real one). Under --no-captures a
+# BACKREFERENCE-FREE pattern keeps no group: `(a)(b)c` has no SLOT_GROUP in its
+# artifact, while the capture build of the same pattern does (the control: the
+# fact is "no-captures drops", not "SLOT_GROUP never appears"). Needs only the
+# in-tree compiler, no git, no oracle.
+nc="$WORKDIR/nocap"; mkdir -p "$nc"
+if "$HARN" -p rx --no-captures --engine=vm -o "$nc/d.c" --pattern '(a)(b)c' 2>"$nc/d.err" &&
+   "$HARN" -p rx --engine=vm -o "$nc/k.c" --pattern '(a)(b)c' 2>"$nc/k.err" &&
+   grep -qF SLOT_GROUP "$nc/k.c"; then
+    if ! grep -qF SLOT_GROUP "$nc/d.c"; then
+        ok "no-captures witness: a backreference-free pattern's --no-captures artifact keeps no group ((a)(b)c has no SLOT_GROUP; the capture build does)"
+    else
+        bad "no-captures witness: (a)(b)c under --no-captures keeps a group (SLOT_GROUP present) -- the marked set marks a group nothing references"
+    fi
+else
+    bad "no-captures witness: could not compile the control pair: $(head -1 "$nc/d.err") $(head -1 "$nc/k.err")"
 fi
 
 echo

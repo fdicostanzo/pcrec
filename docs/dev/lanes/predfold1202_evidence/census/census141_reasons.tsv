@@ -1,0 +1,15 @@
+# census141_reasons.tsv: file<TAB>OLD<TAB>a substring of the line<TAB>reason (NAMED = the text names the dropped or refused spelling to say it is gone; QUOTE = the as-put text quoted)
+core.md	peek	there is no `peek(A)`	NAMED: the lookahead piece says peek is gone (zero-width-family-spelling)
+core.md	==	there is no `==`	NAMED: number-or-text-literal dropped it
+core.md	=(y1 = year)	lines 5, 6 and 8 as asked	QUOTE: the argument-kinds lines as asked to him, quoted with his answer
+core.md	[A, B]	is a pair of patterns (the comma makes the tuple,	NAMED: tuple-brackets (a) made `[A, B]` a pair of patterns, legal; the line names its arity error where one pattern is expected (carried by predfold1202)
+core.md	[A, B]	where one pattern is expected (the arity error, naming `{A, B}`)	NAMED: the errors index row for that arity error (tuple-brackets; carried by predfold1202)
+core.md	h[2]	a bare `h[2]` on a label is a compile error	NAMED: the refusal (index-by-kind)
+core.md	pattern($x)	(it names `pattern(x)`)	NAMED: the errors index row (dollar-in-pattern)
+core.md	peek	(ruled: no `peek`)	NAMED: the placeholders row (zero-width-family-spelling)
+core.md	==	(ruled, no `==`)	NAMED: the placeholders row (number-or-text-literal)
+core.md	==	its comparisons (no `==`)	NAMED: the syntax summary (number-or-text-literal)
+library.md	pattern($x)	is a compile error naming `pattern(x)`	NAMED: the refusal (dollar-in-pattern)
+library.md	between	There is no `between`, no `==`	NAMED: range's piece says between is gone (number-or-text-literal)
+library.md	==	There is no `between`, no `==`	NAMED: range's piece says == is gone (number-or-text-literal)
+building_blocks.md	peek	`^A` for `peek`	NAMED: the carry note lists the respelling

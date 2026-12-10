@@ -1,0 +1,1 @@
+k1	(?<=ab)xy?(?=zz)	ab,abx,xzz,xyzz,x,y,zz,a,b

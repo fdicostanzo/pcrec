@@ -1,0 +1,4 @@
+a|ab                     ab -> match 0 1 | engine "dfa"
+(?:a|ab)\z               ab -> match 0 2 | engine "dfa"
+(?:a|ab)(?!ab)           ab -> match 0 1 | engine "vm"
+(?:(?:a|ab)(?!ab))\z     ab -> match 0 2 | engine "vm"

@@ -1,0 +1,22 @@
+left   /a(?=b)/ & /a/               ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /a\b/ & /a/                  ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /ab\b/ & /a.*/               ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /a(?<=xa)/ & /a/             ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /a(?=bc)/ & /a/              ERROR operand-context (operand-context: a lookahead may read past the operand's end)
+left   /(?<=a)b/ & /b/              ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /\ba/ & /a/                  ERROR operand-context (operand-context: a lookbehind may read before the operand's start)
+left   /a(?<=a)b/ & /ab/            'ab': WHOLE H SEARCHED ('ab', 0) FIND-ALL [('ab', 0)] | 'xab': WHOLE F SEARCHED ('ab', 1) FIND-ALL [('ab', 1)]
+left   /a(?=b)b/ & /ab/             'ab': WHOLE H SEARCHED ('ab', 0) FIND-ALL [('ab', 0)] | 'ac': WHOLE F SEARCHED None FIND-ALL []
+left   /ab(?<=ab)c/ & /.*/          'abc': WHOLE H SEARCHED ('abc', 0) FIND-ALL [('abc', 0)] | 'xabc': WHOLE F SEARCHED ('abc', 1) FIND-ALL [('abc', 1)]
+left   /a\bb/ & /../                'ab': WHOLE F SEARCHED None FIND-ALL [] | 'a b': WHOLE F SEARCHED None FIND-ALL []
+left   /a(?=bc)bc/ & /.*/           'abc': WHOLE H SEARCHED ('abc', 0) FIND-ALL [('abc', 0)] | 'abd': WHOLE F SEARCHED None FIND-ALL []
+left   /x${/a$/ & /a/}y/            'xay': WHOLE H SEARCHED ('xay', 0) FIND-ALL [('xay', 0)]
+left   /\d+/ & /^\d$/               '1': WHOLE H SEARCHED ('1', 0) FIND-ALL [('1', 0)] | '12': WHOLE F SEARCHED ('1', 0) FIND-ALL [('1', 0), ('2', 1)] | 'a12 1': WHOLE F SEARCHED ('1', 1) FIND-ALL [('1', 1), ('2', 2), ('1', 4)] | '12 3': WHOLE F SEARCHED ('1', 0) FIND-ALL [('1', 0), ('2', 1), ('3', 3)]
+left   /x${/^a/ & /a/}y/            'xay': WHOLE H SEARCHED ('xay', 0) FIND-ALL [('xay', 0)]
+left   /^a|b/ & /./                 'a': WHOLE H SEARCHED ('a', 0) FIND-ALL [('a', 0)] | 'b': WHOLE H SEARCHED ('b', 0) FIND-ALL [('b', 0)] | 'cb': WHOLE F SEARCHED ('b', 1) FIND-ALL [('b', 1)]
+left   /b|^a/ & /.+/                'b': WHOLE H SEARCHED ('b', 0) FIND-ALL [('b', 0)] | 'a': WHOLE H SEARCHED ('a', 0) FIND-ALL [('a', 0)]
+left   /x${/b|^a/ & /./}/           'xb': WHOLE H SEARCHED ('xb', 0) FIND-ALL [('xb', 0)] | 'xa': WHOLE H SEARCHED ('xa', 0) FIND-ALL [('xa', 0)]
+left   /a/ & /b*/                   'a': WHOLE F SEARCHED None FIND-ALL []
+left   /a/ & ~/b*/                  'a': WHOLE H SEARCHED ('a', 0) FIND-ALL [('a', 0)]
+left   /ab/ & /a/                   'ab': WHOLE F SEARCHED None FIND-ALL []
+left   /(?i)${/(?![ab])./}/         'A': WHOLE F SEARCHED None FIND-ALL [] | 'a': WHOLE F SEARCHED None FIND-ALL [] | 'c': WHOLE H SEARCHED ('c', 0) FIND-ALL [('c', 0)] | 'C': WHOLE H SEARCHED ('C', 0) FIND-ALL [('C', 0)]

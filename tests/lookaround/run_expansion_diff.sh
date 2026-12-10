@@ -109,6 +109,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 . "$ROOT_DIR/tests/lib/resolve_pcre2.sh"   # [ORACLE-LINK] D98: exports PCREC_PCRE2_PATH for the python ctypes oracle this script invokes
@@ -598,13 +599,25 @@ cnt() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$PLAN/counts.tsv"; }
 #            qual_blocks 337 -> 340     qual_beh 11249 -> 11273
 #            p1_patterns 337 -> 340     p2_patterns 444 -> 448
 #            p1_lookaround 253 -> 256   p2_lookaround 308 -> 312
-exp_pop="tot_blocks=548 tot_beh=13144 tot_g=104 \
-qual_blocks=340 qual_beh=11273 qual_g=50 \
+# DELTA 6 ([K178], lane k178fix3, re-measured on the K178 land-ready tip
+# e0eeb474d): tests/assertions/never_reach.rxt (+13 blocks, 105 cells, libpcre2
+# 10.46 via p2gen) is the whole delta: one pattern per block (+13) in P1/NONE,
+# P2 one per substitutable occurrence (+17); 10 of the 13 contain a lookaround
+# and 3 are identity. B == C and the cell-fidelity arm both still agree with
+# libpcre2 on every cell (11378 of 353 blocks):
+#
+#            tot_blocks 548 -> 561      tot_beh 13144 -> 13249
+#            qual_blocks 340 -> 353     qual_beh 11273 -> 11378
+#            p1_patterns 340 -> 353     p2_patterns 448 -> 465
+#            p1_identity  76 -> 79      p2_identity 106 -> 111
+#            p1_lookaround 256 -> 266   p2_lookaround 312 -> 323
+exp_pop="tot_blocks=561 tot_beh=13249 tot_g=104 \
+qual_blocks=353 qual_beh=11378 qual_g=50 \
 q1_blocks=87 q1_cells=0 q2_blocks=87 q2_cells=754 \
 q3_blocks=0 q3_cells=0 q4_blocks=31 q4_cells=1106 \
 q5_blocks=0 q5_cells=0 q6_blocks=0 q6_cells=0 q7_blocks=3 q7_cells=11 \
-p1_patterns=340 p2_patterns=448 \
-p1_identity=76 p2_identity=106 p1_lookaround=256 p2_lookaround=312"
+p1_patterns=353 p2_patterns=465 \
+p1_identity=79 p2_identity=111 p1_lookaround=266 p2_lookaround=323"
 pop_bad=0
 for kv in $exp_pop; do
     k="${kv%%=*}"; want="${kv#*=}"; got="$(cnt "$k")"
@@ -782,12 +795,12 @@ report_policy() {
     esac
 }
 case "$POLICY" in
-    all)  report_policy P1 340 76 256
-          report_policy P2 448 106 312
-          report_policy NONE 340 340 0 ;;
-    P1)   report_policy P1 340 76 256 ;;
-    P2)   report_policy P2 448 106 312 ;;
-    none) report_policy NONE 340 340 0 ;;
+    all)  report_policy P1 353 79 266
+          report_policy P2 465 111 323
+          report_policy NONE 353 353 0 ;;
+    P1)   report_policy P1 353 79 266 ;;
+    P2)   report_policy P2 465 111 323 ;;
+    none) report_policy NONE 353 353 0 ;;
 esac
 
 # ---- the headline, stated once ------------------------------------------

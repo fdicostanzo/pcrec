@@ -7,6 +7,7 @@
 # (d) all green -> GREEN; (b) a missing shard -> RED naming it; (c) rc!=0 -> RED naming it; plus rc=none,
 # a result naming the wrong shard, an empty expected list; and `record` + `shards`.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 here=$(cd "$(dirname "$0")" && pwd); G=$here/cloud_gather.sh
 T=$(mktemp -d "${TMPDIR:-/var/tmp}/cloud_gather.test.XXXXXX"); trap 'rm -rf "$T"' EXIT
 pass=0 fail=0

@@ -79,6 +79,7 @@
 # emitted scaffolding, i.e. another abi event, for a need nothing has
 # measured (D77).
 set -uo pipefail
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 cd "$(dirname "$0")/../.."
 PCREC=${PCREC:-build/pcrec}
 # D172 S3: every compile below carries the `cover` row's deny (registry.md

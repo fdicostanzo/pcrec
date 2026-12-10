@@ -1,0 +1,18 @@
+# tests/size/size_decline_nfa.rxt — K179: the NFA state cap under --engine=auto
+# is a DFA-side overflow, so auto declines to the VM instead of refusing
+# (docs/spec/limits.md §3.3.3¶1; ENGINE_WHY "dfa overflowed: >131072 NFA
+# states"). `a{0,65535}b` builds ~131,071 NFA states, over
+# PCREC_MAX_NFA_STATES (131,072) with the wrap; before K179 the plain compile
+# REFUSED ("NFA exceeds 131072 states"). These cells only pass if the declined
+# compile ships and answers; the stamps, the `--engine=dfa` / `-fprefilter`
+# refusals and the VM-also-over-cap refusal are tests/codegen/run_fallback_table.sh's (`seq-nfa*`, `att-nfaovf`, `seq-nfaovf` ENGINE_WHY).
+#
+# Every expectation is libpcre2 10.46's (this Linux box, 2026-12-06, through
+# its C API: pcre2_compile/pcre2_match, no options).
+pattern a{0,65535}b
+m "aaab" 0 4
+m "b" 0 1
+m "xaab" 1 4
+m "aab" 0 3
+n "aaa"
+n ""

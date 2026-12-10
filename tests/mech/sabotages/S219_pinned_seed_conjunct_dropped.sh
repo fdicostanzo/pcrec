@@ -1,7 +1,7 @@
 # S219 ([OPT-5] STEP 2) — P3, THE SEED CONJUNCT, IS DROPPED ENTIRELY (BOTH
 # ARMS: the P1/P2 half AND the LIVENESS half).
 #
-# WHAT IT WOULD BREAK. Under `dfa_needs_seed` — mechanism 4, `\b`, `(?m)^` —
+# WHAT IT WOULD BREAK. Under `pcrec_dfa_needs_seed` — mechanism 4, `\b`, `(?m)^` —
 # a search at `startpos > 0` does not begin in the forward machine's `s0` at
 # all; it begins in `s1u[u]`, chosen by the class of the byte BEFORE the start
 # position. P3 requires every live seed state to be LIVE and to satisfy P1 and
@@ -26,7 +26,7 @@
 # THE DISTINCTION THE ORIGINAL DECLARATION BLURRED: "P3's SURROUNDING CODE
 # EXECUTES" and "P3's DECLINE ARM FIRES" are two different claims. The
 # `SAB_REACH` probe below compiles `\bx*` and `\ba|c*` — both seed-needing
-# shapes (`dfa_needs_seed` is true for any `\b`/`\B` in the start closure) —
+# shapes (`pcrec_dfa_needs_seed` is true for any `\b`/`\B` in the start closure) —
 # and both trivially satisfy it, because [MECH-REACH]'s mechanism can only run
 # `$PCREC` normally and grep its stdout/artifact TEXT; it has no way to read
 # an internal predicate's branch outcome. So the probe was ALWAYS measuring
@@ -54,7 +54,7 @@
 #
 # ================= THE DERIVATION (UNCHANGED, STILL CORRECT) =================
 #
-# For P3's DECLINE to be REACHED at all the machine needs `dfa_needs_seed`,
+# For P3's DECLINE to be REACHED at all the machine needs `pcrec_dfa_needs_seed`,
 # i.e. some `s1u[u] != s1u[UPC_PLAIN]`. On ENG_UNANCH:
 #
 #   1. `(?m)^` and `\G` route to ENG_ATTEMPT via `pcrec_nfa_has_bot`, so they are
@@ -101,7 +101,7 @@
 #   --no-captures                0         1,705            3              224
 #
 # **P3'S DECLINE IS NEVER ASKED, ON ANY AXIS.** Every machine that reaches the
-# seed gate needs no seed (`dfa_needs_seed` is false), and every seed-needing
+# seed gate needs no seed (`pcrec_dfa_needs_seed` is false), and every seed-needing
 # machine is refused earlier — by P1 in almost every case and by P2 in
 # exactly three (`\B`, `\B\B`, `\Bx*`; S220's header carries them). That is
 # the third of the three outcomes §7 item 10 enumerates: "a zero makes P3
@@ -117,7 +117,7 @@ SAB_EXPECT=UNDETECTED
 SAB_DOC_FIGURE="MEASURED 2026-09-03 (r51fix item 6, solo mech run, tree 26644f50edcafbceb056616650f6cca2f80f4d89): UNDETECTED (EXPECTED), unexpected: 0 -- reach:ok(1/1), searchpinned:0fail/17pass, corpus:0fail/26883pass. Confirms the flip from a mis-declared UNREACHED: the seed-needing conjunct's surrounding loop IS reached (reach:ok), and dropping it changes no answer on the whole corpus, matching docs/design/opt5_step2_twopass.md §5.6b's derivation and §7 item 10's instrumented sweep (zero P3 evaluations across three axes over 2,850 patterns)."
 # [MECH-REACH] THE PROBE demonstrates that P3's seed-needing LOOP is
 # regularly EXECUTED on this corpus (`\bx*` and `\ba|c*` both need a seed,
-# so `dfa_needs_seed(fd)` is true and the removed for-loop runs on both) --
+# so `pcrec_dfa_needs_seed(fd)` is true and the removed for-loop runs on both) --
 # NOT that its LIVENESS decline (`su < 0`) ever fires, which this
 # command-and-grep mechanism has no way to observe (no stamp or diagnostic
 # names which predicate clause declined an artifact) and which the
@@ -128,6 +128,6 @@ SAB_REACH='"$PCREC" --features all -p rx --no-captures -o "$REACH_TMP/o.c" --pat
 SAB_REACH_EXPECT="REACH-SEED-CONJUNCT-LOOP-EXERCISED"
 SAB_COUNT=1
 SAB_BEFORE='    /* P3 — every LIVE seed state, and liveness first. */
-    if (dfa_needs_seed(fd)) {'
+    if (pcrec_dfa_needs_seed(fd)) {'
 SAB_AFTER='    /* SABOTAGE S219: P3 is dropped, both arms. */
     if (0) {'

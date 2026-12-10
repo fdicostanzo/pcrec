@@ -1,0 +1,18 @@
+default-target-extras        rev3   4 rev4   4 diff+ 0
+REQ-OPEN                     rev3  15 rev4  15 diff+ 0
+and-edge-mark                rev3   8 rev4   8 diff+ 0
+minus-i-over-result          rev3   4 rev4   4 diff+ 0
+case-free-class-mark         rev3   0 rev4   0 diff+ 0
+(?^)                         rev3   3 rev4   3 diff+ 0
+widened-labels               rev3   5 rev4   5 diff+ 0
+right-labels-pass            rev3   2 rev4   2 diff+ 0
+ahead-placement              rev3   3 rev4   3 diff+ 0
+flag-over-text-and           rev3   2 rev4   2 diff+ 0
+flag-over-not-ahead          rev3   1 rev4   1 diff+ 0
+case-flag-mixed              rev3   1 rev4   1 diff+ 0
+restriction-per-section      rev3   0 rev4   0 diff+ 0
+restriction-per-definition   rev3   2 rev4   2 diff+ 1
+whole library                rev3   2 rev4   2 diff+ 0
+whole-library                rev3   1 rev4   1 diff+ 0
+READING                      rev3  33 rev4  35 diff+ 5
+LEAN                         rev3   3 rev4   3 diff+ 0

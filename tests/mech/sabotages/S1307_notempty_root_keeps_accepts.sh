@@ -1,4 +1,4 @@
-# S1307 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iter.md §6.7,
+# S1307 -- [FINDALL-NEXT] I1 (lane i1build; docs/design/findall_iterator/findall_iter.md §6.7,
 # docs/spec/match_api.md §3.8).
 #
 # Plant: the notempty root keeps its accepting start threads: the DFA retry accepts the empty match.
@@ -10,5 +10,5 @@ SAB_DESC='the notempty root keeps its accepting start threads: the DFA retry acc
 SAB_DOC_FIGURE='Owed: the lane queued this row (docs/dev/lanes/i1build_report.md, STATE AT HANDOFF). Exact re-run command: bash tests/mech/run_sabotage_matrix.sh S1307.'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='            vw[v][u].accept = m->noacc ? 0 : acc;'
+SAB_BEFORE='            vw[v][u].accept = acc_admit[m->adm].zero_after ? 0 : acc;'
 SAB_AFTER='            vw[v][u].accept = acc;   /* SABOTAGE S1307 */'

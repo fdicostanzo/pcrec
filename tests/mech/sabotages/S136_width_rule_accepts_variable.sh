@@ -49,18 +49,21 @@
 # ends (an over-reporting cwmax alone makes the branch `range`, which declines
 # and stays green). Every branch, never only the last (r6 V8). The paragraphs
 # above are the original design record.
+#
+# [VLOOKBEHIND] stage 2 (lane vlbbuild, vlookbehind.md §6.2.7 "Existing rows that move"): re-anchored: la_widths reads the lookbehind entries (lo/hi/hs, order 4 first).
 SAB_ID="S136-width-rule-accepts-variable"
 SAB_FILE="src/parse/mod_lookaround.c"
 SAB_SUITES="harness lookaround"
 SAB_HARNESS_TARGET="tests/lookaround"
 SAB_DESC='la_widths stores every ONE-LENGTH branch'\''s pair one character too wide at BOTH ends ([K+1, K+1]), so the branch stays one-length but steps back the wrong distance; on the negative arm the end-check returns PCREC_ERR_INTERNAL'
-SAB_DOC_FIGURE='PREDICTED (re-aimed, vlookbehind.md §7 S136, r3 F9 / r6 V8): tests/lookaround/lookbehind_variable_witness.rxt'\''s S136 cells red -- (?<=bc|d)x on abcx nomatch for (3,4), (?<!bc|d)x on bcax PCREC_ERR_INTERNAL for (3,4); every one-length lookbehind cell in tests/lookaround moves too. Canonical figure owed from run_sabotage_matrix.sh S136.'
+SAB_DOC_FIGURE='HAND-MEASURED by lane vlbbuild 2026-12-01 at the stage-2 re-anchor (tools/review/plant.sh, then the harness target or the witness on the planted compiler): tests/lookaround 6827 FAIL cases (10578 pass). The matrix figure is owed at the slot.'
 # RE-ANCHORED 2026-10-22 (lane langfix2, K123): la_widths now reads its
 # branches through `pcrec_lookbehind_branches` and tests every branch in ONE
 # loop, so the refusal test that used to appear twice (the spine arm and the
 # first-branch arm) appears once: SAB_COUNT 2 -> 1, same text, same column.
 SAB_COUNT=1
-SAB_BEFORE='        out[i].lo = (int)lo;
+SAB_BEFORE='        out[i].lo = (int)pcrec_lbw_lo(br[i], tab);
         out[i].hi = (int)hi;'
-SAB_AFTER='        out[i].lo = (int)lo + (lo == hi);
-        out[i].hi = (int)hi + (lo == hi);   /* SABOTAGE S136: a one-length pair one too wide at both ends */'
+SAB_AFTER='        out[i].lo = (int)pcrec_lbw_lo(br[i], tab);
+        out[i].hi = (int)hi;
+        if (out[i].lo == out[i].hi) { out[i].lo++; out[i].hi++; }   /* SABOTAGE S136: a one-length pair one too wide at both ends */'

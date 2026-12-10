@@ -11,7 +11,8 @@ SAB_REACH='"$PCREC" --features all -p rx -o "$REACH_TMP/o.c" --pattern "^\\w+$" 
 SAB_REACH_EXPECT='REACH-ATTEMPT'
 SAB_EXPECT=DETECTED
 SAB_COUNT=1
-SAB_BEFORE='    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,
+SAB_BEFORE='      .decline = { PCREC_DSITE_REV_END, CDR_JOB_RDFA },
       .routes = CR_DFA, .tok = "rev-end", .map = CM_NONE,'
-SAB_AFTER='    { .c = { "rev-end", PCREC_NO_REV_END, locate_rev_end_applies }, .slot = CAND_SLOT_LOCATE,
+SAB_AFTER='      .decline = { PCREC_DSITE_REV_END, CDR_JOB_RDFA },
       .routes = CR_DFA | CR_ATTEMPT, .tok = "rev-end", .map = CM_NONE,   /* SABOTAGE S768 */'
+# re-anchored by u2e2b1 (U2e-2 R7, 2026-12-04): the row gained its `.decline` line

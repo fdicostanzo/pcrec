@@ -77,6 +77,7 @@
 # stamp nothing at all -- which is correct behaviour and would make this gate
 # vacuous a second way if the flag were left off.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 cd "$(dirname "$0")/../.." || exit 2
 PCREC=${PCREC:-build/pcrec}
 ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -159,7 +160,7 @@ for w in "${witnesses[@]}"; do
                 # shellcheck disable=SC2086
                 for t in $subj; do
                     case "$t" in @EMPTY) echo "";; *) printf '%s\n' "$t" | sed 's/@SP/ /g';; esac
-                done | "$d/it$s" "$pat" byte "$retry" > "$d/it$s.out" 2>&1
+                done | gen_cell "$d/it$s" "$pat" byte "$retry" > "$d/it$s.out" 2>&1
                 n_it=$(wc -l < "$d/it$s.out")
                 it_cells=$((it_cells + n_it))
                 n_ok=$(grep -cE '^(OK|SKIP)	' "$d/it$s.out")
@@ -180,7 +181,7 @@ for w in "${witnesses[@]}"; do
         fi
         [ "$s" = 0 ] || case " $shapes_seen " in *" $st "*) ;; *) shapes_seen="$shapes_seen $st";; esac
         # shellcheck disable=SC2086
-        "$d/run$s" $subj > "$d/out$s" 2>"$d/run$s.err" || {
+        gen_run "entry-shape $label rung $s" "$d/run$s" $subj > "$d/out$s" 2>"$d/run$s.err" || {
             bad "$label rung $s: driver exited non-zero: $(head -2 "$d/run$s.err")"; ok=0; break; }
     done
     [ "$ok" -eq 1 ] || continue

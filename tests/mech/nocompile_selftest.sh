@@ -14,6 +14,7 @@
 # ***UNEXPECTED*** and exit 1. Two matrix runs of the subst arm (~10 min each);
 # the runner takes the box lock.
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/nocompile-selftest.XXXXXX")"
 trap 'rm -rf "$T"' EXIT

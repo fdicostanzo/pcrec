@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# scripts/design_move self-test: a scratch git repo with a fake docs/design (a file entry, a dir entry
+# with a relative link out, a sibling that cites both by bare name), a living reader, a split-path
+# reader, a wrapped split-path reader, a history reader and C files with the path in a comment and in
+# a string. Cases: dry-run lists and writes nothing; the C-string stop fires (rc 3, nothing written);
+# apply (comment-only C) moves, rewrites, keeps history byte-identical, creates the family CLAUDE.md;
+# --check passes, then FAILS when a reader is planted after the rewrite. The second half (REFUSAL
+# DRILLS) runs each refusal on a fresh copy of the base fixture and hashes EVERY file before and
+# after: a refused --apply leaves the tree byte-identical (r182 ADEQ-4). DESIGN_MOVE_TEST_FAULT makes
+# the refusals that need a defect reachable (header of design_move).
+set -u
+here=$(cd "$(dirname "$0")/.." && pwd)
+. "$here/tmpdir.sh"
+R=$(mktemp -d "${TMPDIR:-/var/tmp}/design_move.test.XXXXXX")
+trap 'rm -rf "$R"' EXIT
+pass=0 fail=0
+ok()  { echo "PASS: $*"; pass=$((pass+1)); }
+bad() { echo "FAIL: $*"; fail=$((fail+1)); }
+DM="python3 -I $here/design_move --root $R/r"
+mkdir -p "$R/r"
+G="git -C $R/r"
+$G init -q . && $G config user.email t@t && $G config user.name t
+mkdir -p "$R/r/docs/design/alpha_dir" "$R/r/docs/dev/reviews" "$R/r/docs/spec" "$R/r/scripts" "$R/r/src"
+cd "$R/r" || exit 1
+cat > docs/design/CLAUDE.md <<'X'
+# docs/design
+## Files
+- `alpha.md` — the alpha note (spec: ../spec/s.md); `alpha_dir/` — probes.
+- `other.md` — unrelated, cites `alpha.md`.
+X
+printf '# Alpha note\nSee ../spec/s.md and other.md and alpha_dir/run.sh.\nRerun: git diff --stat a b -- src memfn/src; see memfn/x.md; memfn/nosuch.txt\n' > docs/design/alpha.md
+printf 'see ../../spec/s.md\n' > docs/design/alpha_dir/note.md
+mkdir -p docs/design/beta docs/design/memfn/docs memfn/docs docs/dev/history docs/dev/lanes docs/dev/design_dirs docs/measurements
+echo '# beta file' > docs/design/beta.md; echo '# beta x' > docs/design/beta/x.md; echo '# betamax' > docs/design/betamax.md
+echo 'docs/design/beta.md docs/design/beta/x.md docs/design/betamax.md' > docs/spec/b.txt
+printf 'P = R / "design" / "beta" / "x.md"\n' > scripts/b3.py
+echo z > memfn/docs/z.md; echo z > docs/design/memfn/docs/z.md
+for h in docs/measurements/m.md docs/dev/history/h.md docs/dev/lanes/old_report.md docs/dev/design_dirs/map_2026-12-06.md docs/dev/lanes/BOILERPLATE.md; do echo 'see docs/design/alpha.md' > $h; done
+mkdir -p docs/design/memfn memfn/src; echo '# memfn x' > docs/design/memfn/x.md; echo 'int k;' > memfn/src/k.c
+printf '# other\nsee alpha.md and [x](alpha_dir/run.sh)\n' > docs/design/other.md
+printf '# alpha probes\nread ../alpha.md\n' > docs/design/alpha_dir/CLAUDE.md
+printf '#!/bin/sh\necho hi\n' > docs/design/alpha_dir/run.sh
+echo spec > docs/spec/s.md
+echo 'see docs/design/alpha.md and docs/design/alpha_dir/run.sh.' > docs/spec/user.md
+printf 'import os\nP = os.path.join(R, "docs", "design", "alpha_dir", "run.sh")\nQ = os.path.join(R, "docs",\n   "design",\n   "alpha.md")\n' > scripts/join.py
+echo 'old docs/design/alpha.md and docs/design/alpha_dir/CLAUDE.md' > docs/dev/dev_journal.md
+echo 'review of docs/design/alpha.md' > docs/dev/reviews/r1.md
+printf '/* see docs/design/alpha.md */\nint x;\n' > src/a.c
+$G add -A && $G commit -qm base
+cp -a "$R/r" "$R/base"
+snap() { $G ls-files -z | xargs -0 sha1sum | sha1sum; $G status --short | wc -l; }
+before=$(snap)
+out=$($DM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && ok "dry-run rc 0" || bad "dry-run rc $rc: $out"
+echo "$out" | grep -q "DRY RUN" && ok "dry-run says so" || bad "no DRY RUN line"
+echo "$out" | grep -q "mv docs/design/alpha.md -> docs/design/fam/alpha.md" && ok "dry-run lists the move" || bad "dry-run lacks the move"
+[ "$(snap)" = "$before" ] && ok "dry-run wrote nothing" || bad "dry-run changed the tree"
+# C string stop
+printf 'const char *p = "docs/design/alpha.md";\n' > src/b.c; $G add src/b.c; $G commit -qm cstr
+out=$($DM --apply fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 3 ] && ok "C-string stop rc 3" || bad "C-string stop rc $rc"
+echo "$out" | grep -q "src/b.c" && ok "stop names the file" || bad "stop does not name src/b.c"
+[ -e docs/design/alpha.md ] && ok "stop wrote nothing" || bad "stop moved files"
+$G rm -q src/b.c && $G commit -qm nocstr
+# apply
+cp docs/dev/dev_journal.md "$R/j.before"; cp docs/dev/reviews/r1.md "$R/r1.before"
+out=$($DM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && ok "apply rc 0" || bad "apply rc $rc: $out"
+[ -f docs/design/fam/alpha.md ] && [ -f docs/design/fam/alpha_dir/run.sh ] && [ ! -e docs/design/alpha.md ] && ok "entries moved" || bad "entries not moved"
+cmp -s docs/dev/dev_journal.md "$R/j.before" && cmp -s docs/dev/reviews/r1.md "$R/r1.before" && ok "history unchanged" || bad "history changed"
+grep -q 'docs/design/fam/alpha.md and docs/design/fam/alpha_dir/run.sh' docs/spec/user.md && ok "spec path rewritten" || bad "spec not rewritten"
+grep -q '"design", "fam", "alpha_dir"' scripts/join.py && ok "split path rewritten" || bad "split path"
+tr -d '\n ' < scripts/join.py | grep -q '"design","fam","alpha.md"' && ok "wrapped split path rewritten" || bad "wrapped split path"
+grep -q 'docs/design/fam/alpha.md' src/a.c && ok "C comment rewritten" || bad "C comment"
+grep -q '\.\./\.\./spec/s.md' docs/design/fam/alpha.md && ok "moved doc's ../ shifted" || bad "moved doc ../"
+grep -q '\.\./other.md' docs/design/fam/alpha.md && ok "moved doc's sibling bare name -> ../" || bad "moved doc sibling"
+grep -q 'fam/alpha.md' docs/design/other.md && grep -q 'fam/alpha_dir/run.sh' docs/design/other.md && ok "sibling bare names rewritten" || bad "sibling bare"
+grep -q 'spec: \.\./\.\./spec/s.md' docs/design/fam/CLAUDE.md && ok "moved bullet's ../ shifted" || bad "bullet ../ not shifted"
+grep -q '^# docs/design/fam/' docs/design/fam/CLAUDE.md && grep -q 'alpha note' docs/design/fam/CLAUDE.md && ok "family CLAUDE.md created with the moved bullet" || bad "family CLAUDE.md"
+grep -q '^- `fam/`' docs/design/CLAUDE.md && ! grep -q '^- `alpha.md`' docs/design/CLAUDE.md && ok "parent keeps one pointer line" || bad "parent CLAUDE.md"
+grep -q 'docs/design/alpha.md' docs/design/MOVES.tsv && ok "MOVES.tsv row" || bad "MOVES.tsv"
+out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && ok "--check passes" || bad "--check rc $rc: $out"
+echo 'reader: docs/design/alpha.md' > scripts/late.sh; $G add scripts/late.sh
+out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q 'scripts/late.sh' && ok "leftover check fires on a planted reader" || bad "leftover check rc $rc: $out"
+for h in docs/measurements/m.md docs/dev/history/h.md docs/dev/lanes/old_report.md docs/dev/design_dirs/map_2026-12-06.md; do
+    [ "$(cat $h)" = 'see docs/design/alpha.md' ] && ok "history class untouched: $h" || bad "history class rewritten: $h"
+done
+grep -q 'docs/design/fam/alpha.md' docs/dev/lanes/BOILERPLATE.md && ok "living lane file rewritten" || bad "BOILERPLATE.md not rewritten"
+[ "$(cat docs/design/fam/alpha_dir/note.md)" = 'see ../../../spec/s.md' ] && ok "moved file with no entry name gets its ../ shifted" || bad "note.md ../ not shifted"
+grep -q 'memfn/nosuch.txt' docs/design/fam/alpha.md && ! grep -q '\.\./memfn/nosuch' docs/design/fam/alpha.md && ok "a token that resolves nowhere is left alone" || bad "memfn/nosuch rewritten"
+grep -q 'git diff --stat a b -- src memfn/src' docs/design/fam/alpha.md && ok "repo-root memfn/src left alone in a moved doc" || bad "memfn/src rewritten"
+grep -q 'see \.\./memfn/x.md' docs/design/fam/alpha.md && ok "design-relative memfn/x.md shifted" || bad "memfn/x.md not shifted"
+echo 'docs/design/alpha.md' >> docs/design/fam/alpha.md; $G add -A
+out=$($DM --check fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q 'fam/alpha.md' && ok "check scans MOVED files" || bad "check on moved file rc $rc: $out"
+
+# ---- refusal drills: each on a fresh copy of the base fixture; a hash of EVERY file before/after
+fresh() { rm -rf "$R/f"; cp -a "$R/base" "$R/f"; FG="git -C $R/f"; FDM="python3 -I $here/design_move --root $R/f"; cd "$R/f" || exit 1; }
+hashall() { (cd "$R/f" && find . -path ./.git -prune -o -type d -print | sort | sha1sum; find . -path ./.git -prune -o -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum; git status --short | wc -l; git rev-parse HEAD); }
+refused() {  # NAME WANT_RC CMD... ; DESIGN_MOVE_TEST_FAULT passes through the environment
+    local name=$1 want=$2 h1 h2; shift 2
+    h1=$(hashall); out=$("$@" 2>&1); rc=$?; h2=$(hashall)
+    [ $rc -eq "$want" ] && ok "$name: rc $want" || bad "$name: rc $rc (want $want): $out"
+    [ "$h1" = "$h2" ] && ok "$name: tree byte-identical" || bad "$name: tree changed"
+}
+said() { echo "$out" | grep -q -- "$2" && ok "$1: says '$2'" || bad "$1: message lacks '$2': $out"; }
+fresh; echo x >> docs/spec/s.md
+refused "dirty tree" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+said 'dirty tree' 'not clean'
+fresh; refused "family == entry" 1 $FDM --apply alpha_dir alpha_dir
+said 'family == entry' 'collides'
+fresh; refused "untracked entry" 1 $FDM --apply fam nosuch.md
+said 'untracked entry' 'not a tracked'
+fresh; refused "entry with a slash" 1 $FDM --apply fam docs/x
+said 'entry slash' 'top-level docs/design name'
+fresh; refused "family with a slash" 1 $FDM --apply a/b alpha.md
+said 'family slash' 'one directory name'
+fresh; mkdir docs/design/fam; echo x > docs/design/fam/alpha.md; $FG add -A; $FG commit -qm t
+refused "target exists" 1 $FDM --apply fam alpha.md
+said 'target exists' 'already exists'
+fresh; echo x > docs/design/fam; $FG add -A; $FG commit -qm t
+refused "family is a file" 1 $FDM --apply fam alpha.md
+said 'family is a file' 'is a file'
+fresh; printf 'docs/design/\n# alpha.md\n' > scripts/wrap.py; $FG add -A; $FG commit -qm t
+refused "hand edits w/o --allow-hand (apply)" 4 $FDM --apply fam alpha.md alpha_dir
+out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'would exit 4' && ok "dry-run reports the apply rc 4" || bad "dry-run rc $rc"
+out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && [ -f $R/f/docs/design/fam/alpha.md ] && ok "--allow-hand applies and still exits 4" || bad "allow-hand rc $rc"
+fresh; printf 'see docs/design/{alpha,zzz}.md and ./alpha_dir/run.sh\n' >> docs/design/other.md; printf 'ls docs/design/alpha*\n' > scripts/g.sh; printf 'ls alpha*.md; echo alpha.md\n' > scripts/g2.sh; $FG add -A; $FG commit -qm t
+out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'glob/brace reference `docs/design/{alpha,zzz}.md`' && echo "$out" | grep -q 'glob/brace reference `docs/design/alpha\*`' && ok "brace and glob references listed" || bad "glob list rc $rc: $out"
+echo "$out" | grep -q '`./alpha_dir` reference' && ok "./ENTRY listed" || bad "./ENTRY not listed"
+echo "$out" | grep -q 'scripts/g2.sh' && bad "a bare glob outside docs/design was listed" || ok "a bare glob outside docs/design is not listed"
+fresh
+for f in leftover deadlink; do DESIGN_MOVE_TEST_FAULT=$f refused "fault $f (apply)" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir; done
+DESIGN_MOVE_TEST_FAULT=verify refused "rehearsal verify fails" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=plant refused "rehearsal sees a reader planted in a moved file" 2 $FDM --apply --allow-hand fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=verify refused "dry run rehearses too" 2 $FDM fam alpha.md alpha_dir
+DESIGN_MOVE_TEST_FAULT=io refused "io failure after git mv is rolled back" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+said "io rollback" "reset to HEAD"
+DESIGN_MOVE_TEST_FAULT=io-rehearsal refused "io failure inside the rehearsal" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+said "io rehearsal" "failed in the scratch copy" 
+out=$(DESIGN_MOVE_TEST_FAULT=verify-late $FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 2 ] && echo "$out" | grep -q 'VERIFY FAIL' && ok "post-apply verify failure exits 2" || bad "verify-late rc $rc"
+fresh; chmod 444 docs/spec/user.md
+refused "unwritable file" 1 $FDM --apply --allow-hand fam alpha.md alpha_dir
+said 'unwritable file' 'not writable'
+chmod 644 docs/spec/user.md
+fresh; out=$($FDM --apply --allow-hand fam alpha.md alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && [ -f docs/design/fam/alpha.md ] && ok "a duplicate entry is deduplicated" || bad "duplicate entry rc $rc: $out"
+fresh; mkdir -p src/core; { printf '# core\nsee docs/design/alpha.md\n'; head -c 12270 /dev/zero | tr '\0' 'x'; echo; } > src/core/CLAUDE.md; $FG add -A; $FG commit -qm t
+refused "CLAUDE.md size pre-flight" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
+# generated files: never edited by the tool; the generator re-derives them; a failing generator refuses
+fresh; mkdir -p docs/dev/doc_index; printf 'row docs/design/alpha.md\n' > docs/dev/doc_index/decisions_owners.tsv
+printf 'f="docs/dev/doc_index/decisions_owners.tsv"\nt=open(f).read()\nopen(f,"w").write("row docs/design/fam/alpha.md\\nREGEN\\n" if "fam" not in t else "EDITED-BY-TOOL\\n")\n' > scripts/doc_census.py; $FG add -A; $FG commit -qm t
+out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 0 ] && [ "$(cat $R/f/docs/dev/doc_index/decisions_owners.tsv)" = "$(printf 'row docs/design/fam/alpha.md\nREGEN')" ] && ok "generated file re-derived by its generator" || bad "generator case rc $rc: $out"
+fresh; mkdir -p docs/dev/doc_index; printf 'row docs/design/alpha.md\n' > docs/dev/doc_index/decisions_owners.tsv
+printf 'import sys\nsys.exit(1)\n' > scripts/doc_census.py; $FG add -A; $FG commit -qm t
+refused "failing generator refuses" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
+said "failing generator" "generator"
+grep -q 'row docs/design/alpha.md' docs/dev/doc_index/decisions_owners.tsv && ok "generated file left as it was" || bad "generated file edited" 
+DESIGN_MOVE_TEST_FAULT=generator refused "generator fault refuses" 5 $FDM --apply --allow-hand fam alpha.md alpha_dir
+
+# C code: a path in a string of a header / a kit .def / after a string holding `/*` stops the move
+fresh; mkdir -p lib; printf 'const char *p = "docs/design/alpha.md";\n' > lib/x.h; $FG add -A; $FG commit -qm t
+refused "C string in lib/*.h" 3 $FDM --apply --allow-hand fam alpha.md alpha_dir
+fresh; mkdir -p memfn/include; printf 'const char *p = "docs/design/alpha.md";\n' > memfn/include/y.def; $FG add -A; $FG commit -qm t
+refused "C string in memfn/include/*.def" 3 $FDM --apply --allow-hand fam alpha.md alpha_dir
+fresh; printf 'void f(void){ puts("/*"); const char *p = "docs/design/alpha.md"; /* end */ }\n' > src/c.c; $FG add -A; $FG commit -qm t
+refused "C string after a string holding /*" 3 $FDM --apply --allow-hand fam alpha.md alpha_dir
+# a dir and a same-stem file; a name that prefixes another; the `"design" / "x"` join
+fresh
+out=$($FDM --apply --allow-hand famb beta 2>&1); rc=$?
+[ "$(cat docs/spec/b.txt)" = 'docs/design/beta.md docs/design/famb/beta/x.md docs/design/betamax.md' ] && ok "dir move leaves the same-stem .md and the prefix-sharing name alone" || bad "beta rewrite: $(cat docs/spec/b.txt)"
+[ "$(cat scripts/b3.py)" = 'P = R / "design" / "famb" / "beta" / "x.md"' ] && ok "slash-join form rewritten" || bad "slash join: $(cat scripts/b3.py)"
+# a token that resolves from the repo root AND from docs/design is left and listed
+fresh; printf 'see memfn/docs/z.md\n' >> docs/design/alpha.md; $FG add -A; $FG commit -qm t
+out=$($FDM fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'ambiguous `memfn/docs/z.md`' && ok "ambiguous root/design token listed" || bad "ambiguous rc $rc: $out"
+out=$($FDM --apply --allow-hand fam alpha.md alpha_dir 2>&1)
+grep -q ' memfn/docs/z.md' docs/design/fam/alpha.md && ! grep -q '\.\./memfn/docs/z.md' docs/design/fam/alpha.md && ok "ambiguous token left unrewritten" || bad "ambiguous token rewritten"
+# the dry run with --allow-hand reports what --apply returns (rc 4 while hand edits remain)
+fresh; printf 'docs/design/\n# alpha.md\n' > scripts/wrap.py; $FG add -A; $FG commit -qm t
+out=$($FDM --allow-hand fam alpha.md alpha_dir 2>&1); rc=$?
+[ $rc -eq 4 ] && echo "$out" | grep -q 'would exit 4' && ok "dry run with --allow-hand reports the exit --apply gives" || bad "dry run --allow-hand rc $rc"
+echo "design_move.test: $pass passed, $fail failed"
+[ $fail -eq 0 ]

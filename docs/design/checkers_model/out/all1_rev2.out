@@ -1,0 +1,38 @@
+a(?=bc)b?                    cases=  2734 wrong=    0 fwd 5->5 rev ADMIT 8 RESOLVE 3 ->5 minwit=-
+(?:a(?=a*b))*                SKIP not admitted (unbounded body)
+x(?!ab)..                    cases=  2734 wrong=    0 fwd 7->6 rev ADMIT 12 RESOLVE 3 ->7 minwit=-
+a+(?=a?b)                    cases=  2734 wrong=    0 fwd 5->4 rev ADMIT 7 RESOLVE 3 ->4 minwit=-
+a+?(?=a?b)                   cases=  2734 wrong=    0 fwd 6->6 rev ADMIT 7 RESOLVE 3 ->4 minwit=-
+a(?=b+c)|ab                  SKIP not admitted (unbounded body)
+bar(?=baz)                   cases= 11833 wrong=    0 fwd 8->8 rev ADMIT 8 RESOLVE 4 ->6 minwit=-
+(?<=foo)bar                  cases= 38086 wrong=    0 fwd 11->8 rev ADMIT 8 RESOLVE 5 ->13 minwit=-
+ab(?<=cb)                    cases=  2734 wrong=    0 fwd 4->1 rev ADMIT 3 RESOLVE 1 ->2 minwit=-
+(?=ab)ac                     cases=  2734 wrong=    0 fwd 2->1 rev ADMIT 7 RESOLVE 3 ->2 minwit=-
+a*?(?=b)                     cases=  2734 wrong=    0 fwd 3->3 rev ADMIT 4 RESOLVE 2 ->3 minwit=-
+a+?(?=ab)                    cases=  2734 wrong=    0 fwd 5->5 rev ADMIT 5 RESOLVE 3 ->4 minwit=-
+a{1,3}?(?=b|ab)              cases=  2734 wrong=    0 fwd 6->6 rev ADMIT 9 RESOLVE 3 ->6 minwit=-
+(?=a)                        cases=  2734 wrong=    0 fwd 3->3 rev ADMIT 3 RESOLVE 2 ->3 minwit=-
+(?!a)                        cases=  2734 wrong=    0 fwd 3->3 rev ADMIT 3 RESOLVE 2 ->3 minwit=-
+a*(?=b)                      cases=  2734 wrong=    0 fwd 3->3 rev ADMIT 4 RESOLVE 2 ->3 minwit=-
+a?(?!b)                      cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 4 RESOLVE 2 ->4 minwit=-
+x(?!abc)..                   cases= 11833 wrong=    0 fwd 9->8 rev ADMIT 16 RESOLVE 4 ->8 minwit=-
+a(?!bc|b)b*                  cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 5 RESOLVE 2 ->4 minwit=-
+(?:a(?=b)|ab)c?              cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 7 RESOLVE 2 ->7 minwit=-
+(?:ab|a(?=bc))c?             cases=  2734 wrong=    0 fwd 5->5 rev ADMIT 10 RESOLVE 3 ->7 minwit=-
+a(?=bc)|a(?=b)b|.            cases=  2734 wrong=    0 fwd 6->6 rev ADMIT 12 RESOLVE 4 ->5 minwit=-
+(?:a(?=ab?))+                cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 4 RESOLVE 2 ->4 minwit=-
+(?:a(?!b))*b                 cases=  2734 wrong=    0 fwd 4->3 rev ADMIT 5 RESOLVE 2 ->4 minwit=-
+(?:(?=ab)a|b)+               cases=  2734 wrong=    0 fwd 5->4 rev ADMIT 8 RESOLVE 3 ->6 minwit=-
+(?:a(?=a))*a                 cases=  2734 wrong=    0 fwd 3->3 rev ADMIT 5 RESOLVE 2 ->4 minwit=-
+(?<=a)b(?=c)                 cases=  2734 wrong=    0 fwd 6->5 rev ADMIT 5 RESOLVE 4 ->7 minwit=-
+(?<!a)b(?!c)                 cases=  2734 wrong=    0 fwd 7->5 rev ADMIT 6 RESOLVE 5 ->7 minwit=-
+(?=a)(?=ab)a                 cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 9 RESOLVE 4 ->4 minwit=-
+(?<=a|bc)c+                  cases=  2734 wrong=    0 fwd 7->5 rev ADMIT 6 RESOLVE 6 ->12 minwit=-
+(?<=ab?)b*                   cases=  2734 wrong=    0 fwd 7->3 rev ADMIT 4 RESOLVE 6 ->8 minwit=-
+(?<!ab)b+                    cases=  2734 wrong=    0 fwd 8->4 rev ADMIT 6 RESOLVE 7 ->13 minwit=-
+(?:a|ab)(?=c)                cases=  2734 wrong=    0 fwd 5->5 rev ADMIT 5 RESOLVE 2 ->5 minwit=-
+(?:ab|a)(?=bc?)              cases=  2734 wrong=    0 fwd 5->5 rev ADMIT 5 RESOLVE 2 ->5 minwit=-
+a(?=b?c?)b?                  cases=  2734 wrong=    0 fwd 4->4 rev ADMIT 4 RESOLVE 1 ->5 minwit=-
+(?:a(?!a)|aa)+               cases=  2734 wrong=    0 fwd 6->5 rev ADMIT 10 RESOLVE 2 ->7 minwit=-
+(?<=b)a+?(?=a?c)             cases=  2734 wrong=    0 fwd 8->7 rev ADMIT 8 RESOLVE 6 ->7 minwit=-
+TOTAL cases=149240 wrong=0 skipped=2 opts={'rev1': True, 'rev_scan': 'min', 'rev_accept': 'min', 'rev_lower': 'past', 'twin': 'joint', 'switch': 'tent'}

@@ -7,6 +7,7 @@
 # and name both words; Sx1+Sx2 must exit 1. Builds the clean tree twice
 # (~1 min each); take the box lock like any mech run (the runner does).
 set -u
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/reach-only-selftest.XXXXXX")"
 trap 'rm -rf "$T"' EXIT

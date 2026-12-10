@@ -266,7 +266,7 @@ Round 2026-11-05 r1, memfn-sp1d code (`docs/dev/reviews/2026-11-05-r1-memfn-sp1d
 Round 2026-11-05 r2, alt-normal-form design (`docs/dev/reviews/2026-11-05-r2-alt-normal-form.md`), coordinator round + verifier; lessons ruled 2026-11-05.
 1. **A proposed sabotage witness must be able to fail.** Compute whether its fact clears every floor and domain test in both the correct and the sabotaged build (S-c out of domain, S-f under the 16-bit floor, S-d named none).
 2. **A fixpoint rewrite called a "normal form" gets a confluence drill** over every merge order (SIM-2: 23% of small grids ended in different forms; `\p{Lu}` 76 vs 66 boxes).
-3. **"Not an abi event" is checked against match_api.md §6¶19 and the abi log's precedents** (two lenses reversed this round's claim independently).
+3. **"Not an abi event" is checked against match_api.md §6¶18 (interface or scaffolding steps it; a program-only change does not, D207) and the abi log's precedents** (two lenses reversed this round's claim independently).
 
 - **2026-11-05 r3 vlookbehind.** (1) A simulate lens that implements a rule's INTENT validates its semantics, not its sketch: hand-execute shipped pseudo-code literally (now in the soundness row). (2) A byte-identity claim by "constant fold" is checked statement by statement against the emitted prologue: order, saved operands, charge amounts, slot allocation ("evaluates the test at compile time" hid four other differences).
 Round 2026-11-05 r2, memfn-sp1e code (`docs/dev/reviews/2026-11-05-r2-memfn-sp1e.md`), coordinator round + verifier; lessons ruled 2026-11-05.
@@ -354,3 +354,9 @@ Round 2026-11-20 r65, l3feat code round (`docs/dev/reviews/2026-11-20-r65-l3feat
 4. **Two bounds of one process tree are headroom per bound, never a sum** (R89-6), and a "wall = CPU" bound is not a hang guard (R89-7).
 5. **A tier selected by a named-exception flag is not a cost test.** The occasional tier took 107 cells that were measured cheap, against the ruling's own condition ("stay costly"), and dropped the ratchet they carried (R89-11); a tier's membership is a measured figure.
 6. **A pool worker that dies names its cell, fails promptly and cleans its work dir** (R89-2; the dead-worker drill of r87 again).
+
+2026-11-27 r110, arenaf4 code round (`docs/dev/reviews/2026-11-27-r110-arenaf4.md`), accepted 2026-11-28 (manager): **a counted-use detector is a NORMAL-RUN detector: when a fix counts uses of a channel to refuse later, every refusal-only path through that channel longjmps before the count is read, so a check-adequacy or lifetime lens asks "which uses are seen only on the failing run?"** (A: 5 refusal-only channel sites in arena.c/sb.c and 16 direct `sb->cx` refusals were invisible to the count).
+
+2026-11-27 r110, same round (accepted 2026-11-28, manager): **a control whose population is 0 by construction after the fix needs a plant that makes it SWEEP (the member back AND the fix's own refusal neutered); a plant that only restores the member is caught by the refusal first and never reaches the control** (B2: S3653 vs V2; S3654 is the V2 shape).
+
+2026-11-27 r110, same round (accepted 2026-11-28, manager): **every unconditional "count here" line in a counted class is its own site; a plant per class is not a plant per line** (B1: deleting any one of four counted entries left every gate green; only `pcrec_arena_alloc`'s line was netted).

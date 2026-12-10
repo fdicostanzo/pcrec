@@ -1,0 +1,22 @@
+# predfix152_model.py plants s1..s10, PREDFIX152_SABOTAGE=sN, each run once from outside the worktree (the model needs no cwd); each line: plant, exit status, its FAIL lines (cut at 220 chars), then the last line
+s1 rc=1 FAIL SUCC152: ['1 undeclared, 0 not seen, last predfold1203_model: 9 checks, 6 failed (SUCC1203, READINGS1203, NAMEGRID1203, SWEEP1203, HELD1203, PLACEMENT1203)'] 
+   predfix152_model: 9 checks, 1 failed (SUCC152)
+s2 rc=1 FAIL CITES152: ['OKPN not in rulings at lib/builtin/pattern'] 
+   predfix152_model: 9 checks, 1 failed (CITES152)
+s3 rc=1 FAIL RETIRE152: ['core still carries "pcrec.label.hidden" (1)', 'the warnings table has the row'] 
+   predfix152_model: 9 checks, 1 failed (RETIRE152)
+s4 rc=1 FAIL BASE152: ['core/operators/bindings moved (the shadow rule is NOT ruled by one-kind-per-name)'] 
+   predfix152_model: 9 checks, 1 failed (BASE152)
+s5 rc=1 FAIL READINGS152: ['verdict missing at lib/builtin/pattern: — RETIRED as a rule: no case left'] 
+   predfix152_model: 9 checks, 1 failed (READINGS152)
+s6 rc=1 FAIL NAMEGRID152: ["arm B (?P<x>…) x pattern position (no-auto-possess+no-start-optimize): ['FAILS', 'FAILS', '`2,3`@3', '[`1,2`@0, `3,3`@4, `5,6`@9]'], expected ['HOLDS', 'HOLDS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6 
+   predfix152_model: 9 checks, 1 failed (NAMEGRID152)
+s7 rc=1 FAIL HOLE152: ["A bare label in a hole: arm A ['HOLDS', 'HOLDS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]'], printed ['HOLDS', 'FAILS', '`12,345`@2', '[`1,2`@0, `3,3`@4, `45,6`@8]']", "A bare label in a hole: libpcre2 
+   predfix152_model: 9 checks, 1 failed (HOLE152)
+s8 rc=1 FAIL SWEEP152: ['core  line 21 sets `l` (an unmarked parameter, in its body, printed): ) & (x.h: <5)`, A := `/(?<h>\\d)/`, R(l, v) := `/${[l = v]}xx/`)'] 
+   predfix152_model: 9 checks, 1 failed (SWEEP152)
+s9 rc=1 FAIL SWEEP152: ['core  line 21 sets `count` (a first-level name, printed): `2 items`@1 / FIND-ALL `3 items` [`3 items`@0] (`/(?<count>\\d+) items/ & (count: <5)`; not a compile error)'] 
+   predfix152_model: 9 checks, 1 failed (SWEEP152)
+s10 rc=1 FAIL LINT152: pred_doc_lint: checks passed 1, failed 1 
+   predfix152_model: 9 checks, 1 failed (LINT152)
+SABOTAGE-DONE

@@ -1,0 +1,155 @@
+== library bodies (library.md): chars ([ch = /(?s:.)/])* ; length(S) := chars & (count((chars.ch: /(?s:.)/)): S) ; month_numbered(S) := months & (months.mname.index: S) ; between: >= lo & <= hi
+== months := [mname = [/Jan(?:uary)?/, /Feb(?:ruary)?/, /Mar(?:ch)?/, /Apr(?:il)?/, /May/, /June?/, /July?/, /Aug(?:ust)?/, /Sep(?:tember)?/, /Oct(?:ober)?/, /Nov(?:ember)?/, /Dec(?:ember)?/]]
+PATCH R-5 walk10: 3 lines replaced by 17
+PATCH R-5 path10: 2 lines replaced by 10
+PATCH R-5 g_eval: 2 lines replaced by 3
+== RULE116: 12 programs through RESOLVE116 (the prefilter removed, "regular" as an automaton), each verdict and text typed by hand from the ruled words, the record or the review's verified runs
+   error  /(?i)${/([a-z]+)\1/ & /[a-z]+/}/  compile: an `&` under an explicit `i` whose sides are not regular (a backreference) cannot be formed into one 
+   legal  /(?i)${/([a-z])\1/ & /[a-z]{2}/}/  `aA` HOLDS; `Zz` HOLDS; `ab` FAILS; `aaa` FAILS
+   legal  /(?i)${A & A}/  `ab` HOLDS; `aB` HOLDS; `Ab` HOLDS; `AB` HOLDS; `ac` FAILS
+   legal  /(?i)${/x(?!ab)../ & /x.*/}/  `xab` HOLDS; `xAb` HOLDS; `XAB` HOLDS; `xcd` HOLDS
+   legal  /(?i)${A}/  `ab` HOLDS; `AB` FAILS; `aB` FAILS
+   legal  /(?i)${/x(?!ab)../}/  `xab` FAILS; `xAb` FAILS; `xcd` HOLDS
+   legal  any_case(/(?=[a-z])[A-Z]x/)  `ax` HOLDS; `AX` HOLDS
+   legal  any_case(/x(?!ab)../)  `xAb` FAILS; `xcd` HOLDS
+   legal  /id-${C}/  `id-blah` HOLDS; `id-BLAH` FAILS
+   legal  /id-${C}/  `id-blah` HOLDS; `id-BLAH` HOLDS
+   legal  /<${/([a-z]+)\1/ & /[a-z]+/}>/  `<abab>` HOLDS; `<aba>` FAILS; `<aa>` HOLDS
+   error  /(?-i)${/[a-z]x/ & /Ax/}/  unruled: an explicit `-i` over the result of `&` or `~` is not ruled
+PASS RULE116: 12 programs; not as typed: none
+== REGULAR116: "regular" = has an automaton: the old witness `([a-z])\1` is a FINITE language (26 members, all of length 2, over `[a-z]` to length 4) and its widened `&` with `[a-z]{2}` equals `(?i:aa|..|zz)` (the verifier's 0 of 156 texts of `abAB0` to length 3); the new witness `([a-z]+)\1` has members at every even length (over `ab` to length 8, none odd): the copy language, not regular (hand-worked: the pumping argument on a^n b a^n b); the engine refuses the new and admits the old; the control (predfold1132's spelling test) refuses both
+   `([a-z])\1` over `[a-z]` to length 4: 26 members, lengths [2]
+   widened `([a-z])\1 & [a-z]{2}` against `(?i:aa|..|zz)` over 156 texts of `abAB0` to length 3: 0 differ
+   `([a-z]+)\1` over `ab` to length 8: members by length [(2, 2), (4, 4), (6, 8), (8, 16)]
+   /(?i)${/([a-z]+)\1/ & /[a-z]+/}/: RESOLVE116 refused, the control refused
+   /(?i)${/([a-z])\1/ & /[a-z]{2}/}/: RESOLVE116 legal, the control refused
+PASS REGULAR116: old witness finite and formable, new witness unbounded; engine as the reading: all as stated
+== OPEN116: each OPEN cell the review's dispositions mark: its slug written `OPEN (slug)` in the base piece (or the details entry for GRID-3 (d)), its slug on the details `slugs:` line, and every answer it prints re-run (RESOLVE116, python `re` for a reading no engine builds, or the in-force engine)
+   flag-inside-and-side [core/holes/resolve] phrase found, slug listed
+      `/(?i)${A}/` on `AB`                                                   typed FAILS            run FAILS
+      `/(?i)${A & A}/` on `AB`, widened                                      typed HOLDS            run HOLDS
+      `/(?i)${A & A}/` on `aB`, widened                                      typed HOLDS            run HOLDS
+      `/(?i)${A & A}/` on `AB`, the side's flag winning (each side under `(? typed FAILS            run FAILS
+   case-split-by-spelling [core/holes/resolve] phrase found, slug listed
+      `/(?i)${/x(?!ab)../}/` on `xab`                                        typed FAILS            run FAILS
+      `/(?i)${/x(?!ab)../ & /x.*/}/` on `xab`                                typed HOLDS            run HOLDS
+      `any_case(/(?=[a-z])[A-Z]x/)` on `ax`                                  typed HOLDS            run HOLDS
+      `any_case(/[a-z]x/ & /[A-Z]x/)` holds on any of 820 texts              typed FAILS            run FAILS
+   bound-and-environment [core/holes/resolve] phrase found, slug listed
+      the reading, C in a library that sets nothing, on `id-BLAH`            typed FAILS            run FAILS
+      C resolved in the program's environment, on `id-BLAH`                  typed HOLDS            run HOLDS
+   no-flag-nonregular-and [core/holes/resolve] phrase found, slug listed
+      judged on the stretch, `<abab>`                                        typed HOLDS            run HOLDS
+      judged on the stretch, `<aba>`                                         typed FAILS            run FAILS
+      under `(?i)` the same `&`, line 4's error                              typed refused          run refused
+   widened-labels [core/holes/resolve] phrase found, slug listed
+      the members on `aaa`                                                   typed aaa aaA aAA AAA  run aaa aaA aAA AAA
+      `(c: "aa")` holds under                                                typed aaA              run aaA
+   listed-place-own-name [core/labels/rule/gates] phrase found, slug listed
+      a list no label: `rx.h` reads the place, `3xx`                         typed HOLDS            run HOLDS
+      a list no label, `7xx`                                                 typed FAILS            run FAILS
+      the list written there: the in-force engine                            typed refused          run refused
+   index-as-reference [core/operators/bindings/reference-call] phrase found, slug listed
+      `n` that setting, `7,3`                                                typed HOLDS            run HOLDS
+      `n` that setting, `3,7`                                                typed FAILS            run FAILS
+      `n` the label `A.d`, `3,7`                                             typed HOLDS            run HOLDS
+      a reference names a label: the in-force engine                         typed refused          run refused
+   GRID-3 (d) [core/operators/bindings/reference-call] phrase found, slug listed
+      the derivation, `anyone(h)` on `12`                                    typed HOLDS            run HOLDS
+      on `21`                                                                typed HOLDS            run HOLDS
+      on `33`                                                                typed FAILS            run FAILS
+PASS OPEN116: 8 open cells; not as printed: none
+== NAMEGRID116: the name grid of the touched pieces: spelling x occurrences x read kind; each cell its deciding sentence READ from its piece and a run through the in-force engine (predfold1132's front end); an undecided cell printed with its slug, not skipped
+   DECIDED `A.d` a body placing it twice (plain): legal [core/labels/paths/binding-prefix "`pair(A)` and `twice(A)` place A twice"]
+   DECIDED `A.d` a body placing it twice (group): legal [core/labels/paths/binding-prefix "the group question sees both"]
+   DECIDED `A.d[1]` a body placing it twice (index): legal [core/labels/paths/binding-prefix "a body's placements included"]
+   DECIDED `A.d` a body reordering its arguments (plain): legal [core/labels/paths/binding-prefix "the last setting is p's, the second digit"]
+   DECIDED `A.d[1]` a body reordering its arguments (index): legal [core/labels/paths/binding-prefix "a body's placements included"]
+   DECIDED `x` a symbol placed twice (plain): legal [core/labels/paths/binding-prefix "A symbol a body places twice gives the caller's name two set"]
+   DECIDED `x` a symbol placed twice (group): legal [core/labels/paths/binding-prefix "A symbol a body places twice gives the caller's name two set"]
+   DECIDED `x.h` a symbol above the body's gate (plain): refused [core/labels/rule/gates "above a gate it names that upper label, so a read past the g"]
+   DECIDED `x.p.h` a symbol above the body's gate (plain): legal [core/labels/rule/sent-over-body-label "`x.p.h` names the gate"]
+   DECIDED `x.h` a symbol beside the caller's label (plain): legal [core/labels/rule/gates "beside any label the caller wrote"]
+   DECIDED `a.h` the caller's label beside a symbol (plain): legal [core/labels/rule/gates "the label it writes directly on it"]
+   DECIDED `B.p.h` one level, a placed parameter (plain): legal [core/labels/rule/gates "inside a body the parameter's name"]
+   DECIDED `B.p.a.h` the caller's label on the argument (plain): refused [core/labels/rule/gates "Every such name opens its level and none is a step under ano"]
+   DECIDED `a.h` the caller's label on the argument (plain): legal [core/labels/rule/gates "the label it writes directly on it"]
+   DECIDED `d.year` a path as a reference (reference): legal [core/operators/bindings/reference-call "A path is a reference."]
+   DECIDED `d.yr` a path that is an error as a read (reference): refused [core/operators/bindings/reference-call "A path that is an error as a read is the same error here."]
+   DECIDED `n` a reference passed on (reference): legal [core/operators/bindings/reference-call "A reference can be passed on."]
+   DECIDED `x` a symbol's caller name as a reference (reference): legal [core/operators/bindings/reference-call "A symbol's name is a label."]
+   DECIDED `a` a symbol's body name, sent (reference): refused [core/operators/bindings/reference-call "`S(x=) & big(a)` is the same error"]
+   DECIDED `a` a symbol's body name, declined (reference): refused [core/operators/bindings/reference-call "no caller label `a`"]
+   DECIDED `A.d` a body placing it twice, as a reference (reference): legal [core/operators/bindings/reference-call "`@n` over `twice(A)`'s `A.d` reads both"]
+   UNDECIDED `rx.h` a listed place, read by the parameter's name (plain): open listed-place-own-name [core/labels/rule/gates "OPEN (listed-place-own-name)"]; the in-force engine refused
+   UNDECIDED `A.d[2]` an index sent as a reference (reference): open index-as-reference [core/operators/bindings/reference-call "OPEN (index-as-reference)"]; the in-force engine refused
+   UNDECIDED `h` a name both sides of `&` set, as a reference (reference): open GRID-3 (d) [core/operators/bindings/reference-call "THE SENTENCE read literally gives the opposite"]; the in-force engine legal
+PASS NAMEGRID116: 24 cells: decided 21, undecided 3 (['listed-place-own-name', 'index-as-reference', 'GRID-3 (d)']); disagreeing: none
+== SWEEP116: every printed three-mode line of the six documents now, judged by RESOLVE116 (or the in-force engine behind REF1132): a line kept verbatim from START116 keeps the verdict predfold1132's engine gave it there (the CONTROL, X116 off: the prefilter and the spelling test back; a ratchet, so the lines no evidence runs stay as their owners declared); a new or changed line gives its printed answers in every mode
+   START116 under RESOLVE116 against the control: moved ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/'] (typed MOVES116 ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/'])
+   NEW OR CHANGED core.md:1355 `rev(A, A) & (A.d: <5)`
+   600 three-mode lines (599 kept verbatim, 1 new or changed); gone from the documents: ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/']
+PASS SWEEP116: 600 three-mode lines, 1 new or changed; bad none; moved at START116 ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/'] (typed ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/']); gone ['/(?i)${/([a-z])\\1/ & /[a-z]{2}/}/']
+== ERRSWEEP116: every printed compile-error line now: kept verbatim, the control's verdict at START116; new or changed, refused by the kind the rule names
+   NEW OR CHANGED ERROR LINE core.md:599 `X & (X.y.c.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:600 `X & (X.y.c.p.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:741 `B([a = A]) & (B.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:743 `B([a = A]) & (B.p.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:797 `Y & (Y.c.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:800 `Y & (Y.c.p.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:803 `[k = [c = B([a = A])]] & (c.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:805 `[k = [c = B([a = A])]] & (c.p.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:930 `B([a = A]) & (B.a.d: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1242 `identity([a = A]) & (identity.a.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1424 `pair([x = A]) & (pair.x.d: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1480 `[pub = B([A = A])] & (pub.A.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1482 `[pub = B([A = A])] & (pub.p.A.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1499 `[pub = B([A = A])] & (pub.A.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:1501 `[pub = B([A = A])] & (pub.p.A.h: <5)` engine refused
+   NEW OR CHANGED ERROR LINE core.md:2305 `/(?i)${/([a-z]+)\1/ & /[a-z]+/}/` RESOLVE refused (compile)
+   NEW OR CHANGED ERROR LINE core.md:2982 `S(_=) & big(a)` engine refused
+PASS ERRSWEEP116: 205 compile-error lines (17 new or changed); bad none
+== SPELL116: every non-quote, non-history line (predfix115's reader, as predfold1132 uses it) carries none of the forms the review's fixes retire; the control: the same reader at START116 finds them
+   control at START116: 13 hits (['([a-z])\\1/ & /[a-z]{2}', 'In a hole or an argument a complement is resolved', 'The same holds where an operation cannot yield', 'an explicit `i` or `-i` in force at the hole it is inserted ', 'condition 1 is the one use', 'for a symbol the name the caller sends', 'is inherited, replacing them', 'member of rx up to letter case', 'names a label the caller has set', "placed more than once in the caller's text", 'reads the setting written last before the read', 'the symbol was declined, there is no name to send'])
+PASS SPELL116: retired forms now 0; the control at START116 finds 13
+== QUOTES116: every base line this lane added or changed (against START116): each double-quoted span of 12 characters or more (split at an elision `...`) a verbatim substring of the record at REC116 or of the documents at START116, whitespace normalised
+PASS QUOTES116: 62 changed base lines, 25 quoted spans; not found: none
+== MARKS116: each F-7 / F-1 site carries its house mark `[REVERSED|WITHDRAWN|AMENDED|SETTLED <date> by <slug> (record "<title>")]` in its details entry, on the item named, the title an existing record heading; the control: none of them at START116
+   core/holes/flags/in-filter                   REVERSED  resolve-then-insert        marked
+   core/holes/flags/in-filter                   REVERSED  resolve-then-insert        marked
+   core/holes/flags/in-filter                   WITHDRAWN resolve-then-insert        marked
+   core/holes/flags/in-filter                   AMENDED   resolve-then-insert        marked
+   core/holes/flags/in-filter                   SETTLED   resolve-then-insert        marked
+   core/holes/flags/in-filter                   AMENDED   resolve-then-insert        marked
+   core/diagnostics/warnings                    WITHDRAWN resolve-then-insert        marked
+   core/labels/paths/binding-prefix             REVERSED  settings-counted-where-set marked
+   core/labels/paths/warning-count              SETTLED   settings-counted-where-set marked
+   core/labels/paths/warning-count              SETTLED   settings-counted-where-set marked
+   core/operators/bindings/reference-call       AMENDED   reference-forms            marked
+   core/operators/bindings/reference-call       SETTLED   reference-forms            marked
+   core/operators/bindings/reference-call       SETTLED   reference-forms            marked
+   core/operators/bindings/reference-call       SETTLED   reference-forms            marked
+   core/holes/bare-condition/nested-scope       AMENDED   resolve-then-insert        marked
+   lib/modifiers/any-case                       SETTLED   resolve-then-insert        marked
+PASS MARKS116: 16 sites; unmarked none; marked already at START116 0
+== TAGS116: every piece in the `tags:` line of the record entry "2026-11-30 MANAGER — review r116 (predfold1132): the dispositions, ruled; no owner words" has a details entry citing it
+   tags: ['core/holes/resolve', 'core/holes/flags', 'core/holes/flags/in-filter', 'core/patterns/flags', 'lib/modifiers/any-case', 'core/labels/flow', 'core/labels/rule/gates', 'core/filters/complement', 'core/operators/bindings/reference-call']
+PASS TAGS116: 9 tagged pieces; not citing the entry: none
+== SUCCESSOR116: every in-force model re-run: predfold1132 in full (its SUCCESSOR1132 re-runs predfix115 and the 27 before it); each red DECLARED in predfix116_succ_decl.tsv by predfix90's `red_key10` key under predfold1130's CANON1130 (both loaded through predfold1132, verbatim); a traceback never
+   predfold1132  last line: predfold1132_model: 10 checks, 2 failed (ERRSWEEP1132, SUCCESSOR1132)
+PASS SUCCESSOR116: 1 model read (predfold1132, which reads the 28 before it), 2 reds, each against its declared key (2 declared): all as declared
+   PLANT s1 -> RULE116: CAUGHT; FAIL lines: ["FAIL RULE116: 12 programs; not as typed: ['F-5 a side writing its own `(?-i)`, the sentenc"]
+   PLANT s2 -> RULE116: CAUGHT; FAIL lines: ["FAIL RULE116: 12 programs; not as typed: ['F-5 a side writing its own `(?-i)`, the sentenc", "FAIL OPEN116: 8 open cells; not as printed: [('flag-inside-and-side', '`/(?i)${A & A}/` on"]
+   PLANT s3 -> RULE116: CAUGHT; FAIL lines: ["FAIL RULE116: 12 programs; not as typed: ['F-5 a lookahead side, the sentence alone (verif", "FAIL OPEN116: 8 open cells; not as printed: [('case-split-by-spelling', '`/(?i)${/x(?!ab)."]
+   PLANT s4 -> REGULAR116: CAUGHT; FAIL lines: ["FAIL RULE116: 12 programs; not as typed: ['F-4 the old witness has an automaton (26 member", 'FAIL REGULAR116: old witness finite and formable, new witness unbounded; engine as the rea', 'FAIL SWEEP116: 600 three-mode lines, 1 new or changed; bad none; moved at START116 [] (typ']
+   PLANT s5 -> OPEN116: CAUGHT; FAIL lines: ["FAIL OPEN116: 8 open cells; not as printed: [('widened-labels', 'the members on `aaa`', 'a"]
+   PLANT s6 -> NAMEGRID116: CAUGHT; FAIL lines: ["FAIL NAMEGRID116: 24 cells: decided 21, undecided 3 (['listed-place-own-name', 'index-as-r"]
+   PLANT s7 -> SWEEP116: CAUGHT; FAIL lines: ["FAIL SWEEP116: 600 three-mode lines, 1 new or changed; bad [('core.md', 1355, 'rev(A, A) &"]
+   PLANT s8 -> ERRSWEEP116: CAUGHT; FAIL lines: ["FAIL ERRSWEEP116: 205 compile-error lines (17 new or changed); bad [('planted', 0, 'plante"]
+   PLANT s9 -> SPELL116: CAUGHT; FAIL lines: ['FAIL SPELL116: retired forms now 1; the control at START116 finds 13']
+   PLANT s10 -> QUOTES116: CAUGHT; FAIL lines: ["FAIL QUOTES116: 62 changed base lines, 25 quoted spans; not found: [('core.md', 'It is the"]
+   PLANT s11 -> MARKS116: CAUGHT; FAIL lines: ['FAIL MARKS116: 16 sites; unmarked [(\'core/labels/paths/binding-prefix\', \'REVERSED\', "(ANS-']
+   PLANT s12 -> TAGS116: CAUGHT; FAIL lines: ["FAIL TAGS116: 9 tagged pieces; not citing the entry: ['core/holes/resolve', 'core/holes/fl"]
+   PLANT s13 -> SUCCESSOR116: CAUGHT; FAIL lines: ['FAIL SUCCESSOR116: 1 model read (predfold1132, which reads the 28 before it), 2 reds, each']
+PASS PLANTS116: 13 plants, caught 13
+predfix116_model: 12 checks, 0 failed

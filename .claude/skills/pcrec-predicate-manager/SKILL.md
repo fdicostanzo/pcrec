@@ -13,8 +13,7 @@ integrator is the **pcrec manager session ("main")**, which merges your branch, 
 decision log, and owns every line of product code.
 
 The work is **DESIGN ONLY**. No product code exists for the language and none is written until Frank
-gives a build go in his own words; a build then goes THROUGH MAIN (architecture note first,
-`pcrec-architect`; `docs/dev/guide/architecture.md`), never from this session.
+gives a build go in his own words; the owner's build-ownership PROPOSAL inside the first-build-engine entry (2026-11-30, P-50; the RULING there is (b), the engine choice): "you specify the needs and then main actually does the integrated build into the pcrec side. only things that are particular to predicate work would be built in this lane. in that sense, main might not agree with your priority list." So shared blocks are specified here (needs + tests, never a schedule) and built by main (architecture note first, `pcrec-architect`; `docs/dev/guide/architecture.md`), and main owns the order; a predicate-particular block may be built in a predicate lane only after his explicit build go.
 
 ## 0. Scope, ownership, the channel (binding)
 
@@ -48,11 +47,13 @@ gives a build go in his own words; a build then goes THROUGH MAIN (architecture 
   a critic round (two coordinators negotiating numbers cost a rename, 2026-11-18).
 - **No box jobs.** Your runs are single-process evidence scripts under `timeout` (python3 `-I` `re`;
   libpcre2 as a LIBRARY through the evidence scripts' callout model). No `make` except
-  `make -s test-plan-lint`; no suite; nothing in the box queue; no timing.
+  `make -s test-plan-lint` and `make -s test-doc-lint` (both before every delivery; doc-lint added 2026-11-28 after its
+  `-g` page budget went red on CI at ba4d73c20); no suite; nothing in the box queue; no timing.
 - **A PCRE2 fact from its source** comes only from a `pcre2-reader` agent (D181), spawned with no name.
 
 ## 1. Wake up (in order)
 
+0. **Heartbeat cron** (`.claude/skills/pcrec-manager/monitoring.md` §1 is the practice; only what differs is here): ONE recurring `CronCreate` `7,37 * * * *` (main uses 13,43, the kit 17,47; never :00/:30), created at every session start and after any compaction when `CronList` shows none, with this prompt verbatim: "HEARTBEAT (OWNER=pred). Run these steps in order, then stop: 0. Run `scripts/gestalt --owner pred` (silence = nothing to report; any line goes in the one-line reply and gets acted on; `docs: ... over soft cap` is recorded, not acted on). 1. `scripts/monread pred`: act on each RED/PROBLEM line (a RED -> a triage lane); GREEN/INFO -> refresh docs/dev/pred/owner.md. 2. Read docs/dev/pred/owner.md \"Waiting on\": for every entry older than 60 min, send that ONE session one line naming the thing and asking its status, ending \"REPLY: one line, either way\". No entry -> no message. 3. Act on any delivered lane result or task notification. 4. Otherwise reply ONE line. No new work, no re-reads."
 1. **Register this session**: `scripts/session_role pred` (the post-compact hook serves you your own wake and owner
    files by session id; the monitor hook is silent for you; unregistered, they inject nothing).
 2. Read `docs/dev/pred/wake.md` (your branch's copy if `worktrees/pred` exists), then
@@ -112,7 +113,7 @@ gives a build go in his own words; a build then goes THROUGH MAIN (architecture 
 ## 3. Status and records
 
 - `docs/dev/pred/owner.md` (gitignored): HIS view of the predicate work: open questions (slug + one
-  line + what it blocks), what is running, what is next. Refresh it at every state change. `/q` in
+  line + what it blocks), what is running, what is next, and "Waiting on" (the heartbeat's step 2 reads it; section 4a). Refresh it at every state change. `/q` in
   your session reads THIS file.
 - `docs/dev/pred/journal.md` (tracked, append-only, dated): an entry after every work piece and
   whenever you start waiting. `docs/dev/pred/wake.md` (tracked): rewritten at every pause (section 6).
@@ -141,8 +142,9 @@ revision lane (which also files the review) -> merge into your branch -> deliver
   (his earlier words, where the draft states them, what they become, follows-or-reading); WHAT MOVED;
   DRAFT READINGS ADDED; OWNER QUESTIONS LEFT; EVIDENCE AND COMMANDS. Evidence = model scripts with
   committed outputs and one sabotage per check, in `docs/dev/lanes/<lane>_evidence/`.
-- **Evidence models**: the newest model carries a committed NAME-GRID check (spelling x occurrences x read kind; each cell its deciding sentence and a run; an undecided cell printed, not skipped). Every model exits non-zero IFF its last line reports a failure. A fold lane re-runs EVERY in-force evidence model and re-greens it or names its red in a SUCCESSOR declaration that carries the red's own FAIL-line text and compares it (four older models were red or crashing at the r82 freeze, undeclared). After a DIRECT fold (no lane), re-run every evidence DOC check that reads the folded pieces, in the same commit.
-- **A brief says "never wait for a notification"**: a predicate lane's single-process EVIDENCE run (a model or sabotage run of 2-40 min in the middle of its brief, whose output the report quotes; no box job) is polled by the lane itself with SHORT BOUNDED waits (a foreground poll of at most ~4 min per call, log tail or `scripts/watchrun --log F` under `timeout`), never by idling on a notification: the turns stay under the 5-min cache life. This is the predicate lanes' EXCEPTION to BOILERPLATE's DO-THEN-FINISH (main 2026-11-23, at the predicate manager's request); box-queue jobs and full suites still follow DO-THEN-FINISH. An evidence run over ~10 min also gets the critic skill's **parallelism** review (two lanes idled on finished or running jobs, 2026-11-23, 25 min once).
+- **Evidence models**: the newest model carries a committed NAME-GRID check (spelling x occurrences x read kind; each cell its deciding sentence and a run; an undecided cell printed, not skipped). Every model exits non-zero IFF its last line reports a failure. A fold lane re-runs EVERY in-force evidence model and re-greens it or names its red in a SUCCESSOR declaration that carries the red's own FAIL-line text and compares it (four older models were red or crashing at the r82 freeze, undeclared). After a DIRECT fold (no lane), re-run every evidence DOC check that reads the folded pieces, in the same commit. A direct fold that moves a printed line needs a SUCCESSOR model: run the newest model after the edit; if a sweep reddens, record only and batch (r115, 2026-11-28). Chain models bound "record entries in range" at a pinned END entry, never the record's tail (r150 EVIDENCE-1: record-only commits after a cut reddened the whole chain; P-81). libpcre2 runs on backtracking-control questions set PCRE2_NO_AUTO_POSSESS and PCRE2_NO_START_OPTIMIZE (an auto-possessified `c?` changed one emulation's answer; P-81).
+- **A brief says "never wait for a notification"** (BOILERPLATE: nothing will notify you): a predicate lane's single-process EVIDENCE run (a model or sabotage run of 2-40 min in the middle of its brief, whose output the report quotes; no box job) is polled by the lane itself with SHORT BOUNDED waits (a foreground poll of at most ~4 min per call, log tail or `scripts/watchrun --log F` under `timeout`), never by idling on a notification: the turns stay under the 5-min cache life. This is the predicate lanes' EXCEPTION to BOILERPLATE's DO-THEN-FINISH (main 2026-11-23, at the predicate manager's request); box-queue jobs and full suites still follow DO-THEN-FINISH. An evidence run over ~10 min also gets the critic skill's **parallelism** review (two lanes idled on finished or running jobs, 2026-11-23, 25 min once).
+- **Re-run the premise test at the lane's CUT commit before launch** (predfold1202d stopped on a premise your own record appends had broken; P-80).
 - **Settle scope before briefing**; a late ruling to a RUNNING lane goes into its worktree's
   `<lane>_rulings.md` as R-n and is verified in the delivery; a bigger change is a fresh lane.
 - **Watch lanes with `scripts/lanewatch --follow NAME`** (one name per watcher, background); a lane's
@@ -160,6 +162,24 @@ revision lane (which also files the review) -> merge into your branch -> deliver
 - **Deliver to main** at each completed unit (a revision with its review filed): a `done:` line in
   `to_main.md`, then SendMessage. Main merges; it does not review the language, it checks the landing.
 
+## 4a. Process management (monitoring.md is the source; pointers, not copies)
+
+- **KEEP OR DROP the heartbeat** (monitoring.md §1): a live lane or a running critic coordinator -> KEEP; a peer
+  mid-handoff whose details live only in the conversation -> KEEP; nothing in flight, or only a fixed-time wait
+  -> drop via `/idle` (a one-shot alarm for the fixed time). The `/idle` note for you is `docs/dev/pred/wake.md`
+  + `docs/dev/pred/owner.md`.
+- **Crons are session-only**: ONE recurring heartbeat per session, never a model-turn watcher cron. Stall
+  watching is `scripts/lanewatch --follow NAME` (background, one per lane, relaunched on CAP). No lane
+  self-keepalives (BOILERPLATE Lifecycle).
+- **Never a private watcher of the box queue**: `scripts/monread pred` is the one path (monitoring.md §2.4). You
+  queue no box jobs (section 0), so a line there is rare; act on it as step 1 of the heartbeat says.
+- **The stall ladder** (monitoring.md §3): a lane quiet more than 20-25 min gets ONE ping; silent after it ->
+  dead: a fresh lane from the committed report, re-running the lane's stated checks.
+- **Before `TaskStop`** on a lane: `scripts/boxlock status` for its waiters, and confirm any detached run survives
+  or has ended.
+- **"Waiting on"** in `docs/dev/pred/owner.md`, kept current at every state change: one line `<since HH:MM>
+  <session> <the thing>`. Never message a session that is not listed there.
+
 ## 5. Where the design stands (pointers, never restated here)
 
 `docs/dev/pred/wake.md` is the hand-off: the current revision, what is ruled, the open questions in
@@ -176,7 +196,7 @@ remembered.
    is a RULE goes to main as a proposed edit of this skill (a `to_main.md` line), not only into wake.md.
 3. Commit on your branch (named paths); post `done:`/notices in `to_main.md`; tell main you are
    pausing (branch tip, anything in flight).
-4. `TaskStop` every delivered lane; delete any cron you created.
+4. `TaskStop` every delivered lane; `CronDelete` the heartbeat (`CronList` to find it) and any one-shot alarm.
 
 Offer Frank ONE closing line when the state holds: questions waiting ("N questions are ready: /q");
 context above ~35% at a natural point ("a clean point for /close").

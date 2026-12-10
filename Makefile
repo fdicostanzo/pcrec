@@ -186,7 +186,7 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # recompiled) and `pcrec --list-limits` still report 20,000 — one binary
 # carrying two values of one constant. A lane that changed only a limit and
 # then ran `make test` would have tested the OLD number and read green.
-# src/parse/uprops_tables.inc joined at [M5.0] stage 3, AND IT IS THE SAME
+# src/parse/ucd_tables.inc (then uprops_tables.inc) joined at [M5.0] stage 3, AND IT IS THE SAME
 # DEFECT A THIRD TIME — caught the same way, within minutes of the table
 # growing a row: `\p{Lc}` was added to the generated .inc, `make` printed a
 # clean build, and `pcrec --features unicode-props '\p{Lc}'` still answered
@@ -226,11 +226,16 @@ $(BUILD_DIR)/targets.check: memfn/src/targets.def memfn/src/targets_c.def memfn/
 # scans.c and mod_code.c (one language row, three projections).
 # src/facts/walk_arms.def joined at span_arms E1 (lane sae1) WITH the file:
 # facts.h includes it (the walk's restored-arm rows).
+# src/core/harness_levers.def joined at [CHECKERS] U2e-2 R3 (lane u2e2b1) WITH
+# the file: core/internal.h includes it (the lever ids).
+# src/core/raise_only.def joined at RAISE-ONLY-FAMILY (lane u3s3fix, r197 F1b)
+# WITH the file: limits.c, compile.c and cli/main.c expand its rows.
 FACTS_HDRS := src/facts/facts.h src/facts/facts_derive.h src/facts/facts.def \
-              src/facts/walk_arms.def src/facts/desc.h \
+              src/facts/walk_arms.def src/facts/desc.h src/facts/nfa_width.h \
               src/core/findings.h src/core/ksrc.h src/core/ctxfn.def \
-              src/core/kindrow.def src/parse/codelang.def
-GEN_TABLES := src/parse/uprops_tables.inc src/core/fold_tables.inc \
+              src/core/kindrow.def src/parse/codelang.def \
+              src/core/harness_levers.def src/core/raise_only.def
+GEN_TABLES := src/parse/ucd_tables.inc src/core/fold_tables.inc \
               src/enc/utf8_fold_pairs.inc
 
 $(BUILD_DIR)/obj/%.o: src/%.c src/core/internal.h src/core/ksrc.h src/core/ks_measures.h src/core/limits.h src/core/limits.def src/core/axes.def src/parse/rxt_schema.def $(FACTS_HDRS) lib/pcrec.h src/parse/cls_bits.inc $(GEN_TABLES)
@@ -467,7 +472,7 @@ TEST_SECTIONS := test-corpus test-cli test-reject test-registry test-parse \
       test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame \
       test-memfn-rank test-memfn-finder \
       test-spec test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-endmark test-partlayout \
-      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-ci-shards
+      test-kitproof test-casemap test-findall test-subst test-subst-d27 test-alloc test-checkers-d27 test-ci-shards test-cloud-population
 
 # CI does not run `test:` as one job: see `test-shard` / `test-ci-shards` below
 # and tests/ci/cloud_test_shards.tsv, which must name every member of this list exactly once
@@ -582,6 +587,12 @@ test-ci-shards:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-ci-shards.ran"; fi
 	@bash tests/ci/check_shards.sh $(TEST_SECTIONS)
 	@bash tests/ci/check_shards.sh --selftest $(TEST_SECTIONS)
+
+# the cloud kinds' POPULATION checks (the mech/axes/ubsan/asan tables hold every plant, axes job and san script) as a
+# lane's own `make test` section; the fix is `make cloud-reweight KIND=...`. ~7 s. Needs build/pcrec (axes check).
+test-cloud-population: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-cloud-population.ran"; fi
+	@bash tests/ci/cloud_population.sh
 
 # [CLOUD-SUITE] B: the structural checks of the cloud-run machinery (tests/ci/cloud_check.sh: the cloud shard
 # table holds TEST_SECTIONS exactly, no kind is named in code, one shard-setup copy, one artifact-name source).
@@ -1122,8 +1133,9 @@ test-atomic: all
 #
 # IT IS NOT DELETED AND MUST NOT BE. It stays a gate for the module's own
 # re-landings (a rebase onto a moved base, a revert-and-reapply), it is the
-# `atomicidentity` arm of the sabotage matrix — where it scores rows the
-# differential cannot — and its archived result is recorded in
+# `atomicidentity` arm of the sabotage matrix, which today only reports
+# SKIPPED (class `retired`; in a plant tree there is no .git either) and
+# scores no row (r181 RETIRED-1) — and its archived result is recorded in
 # docs/testing.md so the landing claim survives without being recomputed.
 #
 #     make test-atomic-identity          # the gate, on demand
@@ -1244,6 +1256,9 @@ test-backrefs-identity: all
 # answers ride test-corpus (`d27_l1/l1d27_witnesses.rxt`). 88 compiles, seconds.
 # [span_arms L3] the same checker over `d27_l3/` (lane l3wire; 453 compiles, one
 # per witness x encoding x config; answers ride test-corpus, `l3d27_witnesses.rxt`).
+# [span_arms L2] the D27 L2 promise cells (`d27_l2/l2_check.py`, author l2d27, wired by
+# lane l2fix): 263 listing cells (every non-SPEC-SILENT one must PASS) and 273 match
+# cells compiled with $(CC) and compared to python `re`, its own oracle.
 #
 # It SKIPS LOUDLY without libpcre2, like every other oracle-dependent script
 # here, and it parallelizes internally on PROCS (default tests/lib/
@@ -1254,8 +1269,11 @@ test-lookaround: all
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-lookaround.ran"; fi
 	bash tests/lookaround/run_lookaround_diff.sh
 	bash tests/lookaround/run_expansion_diff.sh
+	bash tests/lookaround/run_product_emit.sh
+	python3 -I tests/lookaround/run_decline_pins.py
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec
 	python3 tests/lookaround/d27_l1/check_listing.py build/pcrec tests/lookaround/d27_l3
+	python3 -I tests/lookaround/d27_l2/l2_check.py --pcrec build/pcrec
 
 # [DD-14] wave B+C: module `recursion`. Its `.rxt` corpus rides `test-corpus`
 # like every other module's; THIS target is the behavioural instrument, and it
@@ -1865,6 +1883,15 @@ test-spec-history:
 	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-spec-history.ran"; fi
 	bash tests/spec_history/run_spec_history.sh
 
+# Opt-in (lane mechrot): the count/read-window census of tests/core/product_check.c,
+# its mech rows and window widths (static, seconds, writes nothing). The MEASURED
+# margin form needs two builds: `python3 scripts/count_window_census.py --margin ROW
+# CLEAN_LOG PLANT_LOG` (its header). Not part of `make test`.
+.PHONY: count-window-census
+count-window-census:
+	python3 -I scripts/count_window_census.py --selftest
+	python3 -I scripts/count_window_census.py
+
 # [PLAN-LINT] step 3: docs/dev/plan.md against the one row format its Policy
 # section defines (scripts/plan_lint.sh, strict: no baseline, no warning tier),
 # plus the planted-violation self-test. Reads text only, so it does not depend
@@ -2037,7 +2064,7 @@ testscripts:
 SAN_SCRIPTS := $(shell grep -vE '^[[:space:]]*(\#|$$)' tests/lib/san_scripts.txt)
 
 UBSAN_DIR   := build-ubsan
-UBSAN_CFLAGS := -O1 -g -fsanitize=undefined -fno-sanitize-recover=undefined
+UBSAN_CFLAGS := -O1 -g -fsanitize=undefined -fno-sanitize-recover=undefined -DPCREC_SANITIZED
 UBSAN_ENV    = PCREC=$(CURDIR)/$(UBSAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(UBSAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(UBSAN_DIR)/libpcrec.a \
@@ -2087,7 +2114,12 @@ SAN_DETECT_LEAKS := 1
 endif
 
 ASAN_DIR    := build-asan
-ASAN_CFLAGS := -O1 -g -fsanitize=address,leak
+# [r163 R-1] -DPCREC_ARENA_POISON: every ASan tree is the arena's POISON
+# variant (src/core/arena.c `pcrec_arena_top`), so a pointer stranded above a
+# released arena-top mark is a use-after-free ASan reports, not a reused
+# tail nothing sees. No emitted byte depends on it (docs/testing.md, "The
+# setjmp-memory gate").
+ASAN_CFLAGS := -O1 -g -fsanitize=address,leak -DPCREC_ARENA_POISON -DPCREC_SANITIZED
 ASAN_ENV     = PCREC=$(CURDIR)/$(ASAN_DIR)/pcrec CC=$(CC) \
                LIBPCREC=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
                LIBA=$(CURDIR)/$(ASAN_DIR)/libpcrec.a \
@@ -2146,7 +2178,7 @@ SAN_DIR     := build-san
 # stack trace" property (the same reason `ubsan:` itself sets it) without
 # changing ASan/LSan's behavior at all. Both single axes already share
 # -O1 -g, so there is nothing else to reconcile.
-SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined
+SAN_CFLAGS  := -O1 -g -fsanitize=address,undefined,leak -fno-sanitize-recover=undefined -DPCREC_ARENA_POISON -DPCREC_SANITIZED
 # UBSAN_ENV and ASAN_ENV set DIFFERENT *_OPTIONS env vars
 # (UBSAN_OPTIONS="print_stacktrace=1:halt_on_error=1" vs
 # ASAN_OPTIONS="detect_leaks=1" + LSAN_OPTIONS=""); a combined run needs
@@ -2251,6 +2283,37 @@ alloc-locked:
 	@echo "== alloc: running the injector check =="
 	LIBPCREC=$(CURDIR)/$(ALLOC_DIR)/libpcrec.a bash tests/core/run_alloc_tests.sh
 	@echo "alloc: every forced allocation failure was diagnosed, not aborted"
+
+# [ARENA-SCOPES] T1 `memgate`: the per-compile memory and cost gate (tests/core/memgate/CLAUDE.md). OPT-IN, never in
+# `make test`: builds MEMGATE_BASE (a git ref, default main) and this tree as two sides under MEMGATE_OUT, then compares
+# them compile by compile: peak live heap and attempt-arena block high-water (`peak`), the growth ladder's refusals
+# (`rungs`, must read IDENTICAL), user-mode instruction counts (`instr`). Holds the box lock (a sweep of ~7,400 compiles
+# per side). MEMGATE_BOUND = the unit's predicted per-compile peak delta in bytes.
+MEMGATE_BASE ?= main
+MEMGATE_OUT ?= $(PCREC_TMPDIR)/memgate
+MEMGATE_BOUND ?= 0
+.PHONY: memgate memgate-locked
+memgate:
+	bash scripts/boxlock run --label memgate -- $(MAKE) --no-print-directory memgate-locked
+
+memgate-locked:
+	python3 -I tests/core/memgate/test_verdicts.py
+	python3 -I tests/core/memgate/memgate.py prep $(MEMGATE_OUT)/base --ref $(MEMGATE_BASE) --repo $(CURDIR)
+	python3 -I tests/core/memgate/memgate.py prep $(MEMGATE_OUT)/tree --tree $(CURDIR)
+	rc=0; \
+	python3 -I tests/core/memgate/memgate.py peak $(MEMGATE_OUT)/base $(MEMGATE_OUT)/tree $(MEMGATE_OUT)/peak --bound $(MEMGATE_BOUND) || rc=1; \
+	python3 -I tests/core/memgate/memgate.py rungs $(MEMGATE_OUT)/base $(MEMGATE_OUT)/tree $(MEMGATE_OUT)/rungs || rc=1; \
+	python3 -I tests/core/memgate/memgate.py instr $(MEMGATE_OUT)/base $(MEMGATE_OUT)/tree $(MEMGATE_OUT)/instr || rc=1; \
+	exit $$rc
+
+# [CHECKERS] the D27 blinded spec-first cells (tests/checkers_d27/, authors u2fd27/u2fd27b, wired by lane
+# u2fwire): ~140k cells over the caller-visible promises of docs/design/checkers_d27_extract.md (answers vs
+# libpcre2, engine choice, refusals and their pattern offsets, the size caps). Its own TEST_SECTIONS member
+# (ruled 2026-12-06, ~1-4 min). SKIPS LOUDLY without libpcre2-8.so.0; workers = PROCS (default
+# tests/lib/procs_default.sh); writes under the temp root only, never the source tree.
+test-checkers-d27: all
+	@if [ -n "$(TEST_TRAILER_DIR)" ]; then mkdir -p "$(TEST_TRAILER_DIR)" && touch "$(TEST_TRAILER_DIR)/test-checkers-d27.ran"; fi
+	bash tests/checkers_d27/run_checkers_d27.sh
 
 # [CLOUD-SUITE] `test-alloc`: the allocation-failure injector as a `make test` section. It was opt-in (`make alloc`, a
 # battery stage) only because nothing ran it by default; what it checks is COMPILER-INDEPENDENT -- every forced
@@ -2379,7 +2442,7 @@ clean:
         test-memfn-manifest test-memfn-g2 test-memfn-g2-full test-memfn-stamps test-memfn-guarded test-memfn-simdfloor test-memfn-d27region test-memfn-d27frame test-memfn-d27frame-full test-memfn-rank test-memfn-finder \
         test-memfn-arms test-memfn-deleg \
         test-memfn-arch test-memfn-forms test-memfn-reach test-memfn-targets test-memfn-rows \
-        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-shard test-ci-shards cloud-check cloud-reweight \
+        test-startset test-spec-history test-plan-lint test-doc-lint test-claudemd-size test-compound test-partlayout test-kitproof test-findall test-subst test-subst-d27 test-checkers-d27 test-shard test-ci-shards test-cloud-population cloud-check cloud-reweight \
         smoke hooks strict testscripts ubsan asan san lint alloc mech bench \
         ubsan-locked asan-locked san-locked lint-locked alloc-locked test-alloc cloudgate-strict cloudgate-lint test-recursion-identity-locked \
         fuzz clean

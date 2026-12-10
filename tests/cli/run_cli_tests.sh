@@ -21,6 +21,7 @@
 
 set -u
 
+. "$(dirname "$0")/../../scripts/tmpdir.sh"    # TMPDIR -> the pcrec temp root even when not run under make
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 # D45: one shared generated-code compile budget (docs/dev/decisions.md). The
@@ -1702,7 +1703,7 @@ int main(void)
 MIXEOF
     if gen_cc "case13 mixed-artifact TU" "$CC" $CFLAGS -I"$d" -o "$d/mix" \
               "$d/mix.c" "$d/e1.c" "$d/e2.c"; then
-        if "$d/mix"; then
+        if gen_run "case13 mixed-artifact TU" "$d/mix"; then
             pass "case13: two separately-compiled artifacts, each carrying its own residual block, link and run in one TU"
         else
             fail "case13: the two-artifact TU built but its residual entries answered wrongly"
@@ -2213,8 +2214,8 @@ echo "cases passed: $total_pass"
 # written artifact — a "warning" that refused would be a cap with a friendly
 # message, and that is the defect this option exists to avoid.
 # THE WITNESS MUST BE CHEAP TO COMPILE (union battery 3, 2026-08-30): the first
-# witness, `a{0,20000}` (~884 KB), is a K25 shape — Moore refinement on a chain,
-# 18.5 s of CPU SOLO on this box — against pcrec_run's 60 s wall, which inflates
+# witness, `a{0,20000}` (~884 KB), was a K25 shape — Moore refinement on a chain
+# (K25 closed by [DFA-MIN-FAST] B2), 18.5 s of CPU SOLO on this box — against pcrec_run's 60 s wall, which inflates
 # 3-5x under `make -j12 test`; it timed out (rc 124) and this cell read
 # "REFUSED" for a compile that never finished. The cell is about the WARNING,
 # not the compile cost, so the witness is a cheap oversize artifact: 365 KB in
@@ -2864,6 +2865,20 @@ echo old > "${ok_dir}/real.c"; ln -s real.c "${ok_dir}/lnk.c"
 "${PCREC}" -p rx -o "${ok_dir}/lnk.c" --pattern 'x' >/dev/null 2>&1; ok_rc=$?
 assert_eq "outkeep: -o through a symlink writes the target in place and keeps the link (exit 0)" "0:yes:yes" \
     "${ok_rc}:$([ -L "${ok_dir}/lnk.c" ] && echo yes):$(grep -q '#include' "${ok_dir}/real.c" && echo yes)"
+
+# [CHECKERS] U2 PCREC_DFA_BUILD_TRACE (r147 TRACE-MANDATORY): a MANDATORY
+# build's overflow leaves through pcrec_ctx_fail, so the instrument prints its
+# `refused` line at the refusal record; `=0` is off, like unset; a build that
+# succeeds prints one `built` line per machine (search, reverse, match-here).
+bt_refuse() { PCREC_DFA_BUILD_TRACE="$1" "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep -c '^DFABUILD	site='; }
+assert_eq "build trace: a mandatory overflow prints one refused line (x.{15}y, --engine=dfa)" "1" "$(bt_refuse 1)"
+# (U3 step 3 appends the attempt's running cells count `acells=N` to it, and
+# opens each attempt with an `attempt=N` line, which this count skips.)
+assert_eq "build trace: the refused line names the site" "DFABUILD	site=search	refused" \
+    "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'x.{15}y' 2>&1 >/dev/null | grep '^DFABUILD	site=' | cut -f1-3)"
+assert_eq "build trace: PCREC_DFA_BUILD_TRACE=0 disables it" "0" "$(bt_refuse 0)"
+assert_eq "build trace: a succeeding compile prints three built lines (ab+c)" "3" \
+    "$(PCREC_DFA_BUILD_TRACE=1 "${PCREC}" --engine=dfa -p rx -o "${ok_dir}/bt.c" --pattern 'ab+c' 2>&1 >/dev/null | grep -c '^DFABUILD.*built$')"
 
 echo "cases failed: $total_fail"
 

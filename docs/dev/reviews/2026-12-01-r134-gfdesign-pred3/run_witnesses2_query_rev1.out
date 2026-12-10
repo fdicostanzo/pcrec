@@ -1,0 +1,9 @@
+== N1 (formability by reach): must be REFUSED
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /a(?=b)/ & /a/             | query: formable | 'ab': SEARCHED (0, 1)
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /a\b/ & /a/                | query: formable | 'a ': SEARCHED (0, 1) | 'ab': SEARCHED None
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /ab\b/ & /a.*/             | query: formable | 'ab ': SEARCHED (0, 2) | 'abc': SEARCHED None
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /a(?<=xa)/ & /a/           | query: formable | 'xa': SEARCHED (1, 2) | 'ya': SEARCHED None
+== N1: must STAY refused
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /a(?=bc)/ & /a/            | query: REFUSED operand-context (an upcoming reader (obligation) still unresolved at SPAN TEST) | 'abc': SEARCHED (0, 1)
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /(?<=a)b/ & /b/            | query: REFUSED operand-context (A_CTX crossed before the host's first byte) | 'ab': SEARCHED (1, 2)
+RES_MODE=rev2 HOST_ANCHOR=rev2 PEEK_MODE=span QUERY=rev1 | /\ba/ & /a/                | query: REFUSED operand-context (A_CTX \b crossed before the host's first byte) | 'xa': SEARCHED None | ' a': SEARCHED (1, 2)

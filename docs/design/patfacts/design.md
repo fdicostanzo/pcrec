@@ -1154,7 +1154,7 @@ can still reach `pcrec_ctx_fail`: an arena allocation failure is a `longjmp`
 (`compile.c:48`), and so is the epoch guard. Unguarded, that `longjmp` lands
 in `compile_driver`'s catch branch as a failed attempt, and `--emit-facts`
 would REFUSE a compile that had already succeeded. The guard does not add a
-recovery point. The tree has exactly one `setjmp` by rule
+recovery point. The compile has exactly one FAIL `setjmp` by rule (an optional DFA build's DECLINE frame receives only its declines, never a refusal: checkers.md §3.11)
 (`compile.c:398-402`, `:623-631`). Instead it reuses K60's shape: a flag set
 before the `longjmp`, read in the handler (`cx->failed_nomem`,
 `compile.c:41-44`).

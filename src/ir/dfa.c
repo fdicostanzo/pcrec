@@ -238,29 +238,256 @@ static bool ctx_same(const PcrecCtxSet *cs, const uint8_t bits[32],
  * character-stepped machine, which the VM cannot read yet (`Ctx.island_route`
  * offers no [SEL-1] retry either): there the ASCII word set, `(?aW)`, which
  * is byte-expressible. */
-static const char *dfa_way_out(const Dfa *d)
+static const char *dfa_way_out(bool island)
 {
-    return d->island ? "restrict the word set with (?aW)" : "try --engine=vm";
+    return island ? "restrict the word set with (?aW)" : "try --engine=vm";
 }
 
-/* The machine has too many sets or atoms (`what` names which): DECLINE it
- * exactly as a state-cap overflow does — recorded for [SEL-1]'s auto retry
- * (which routes the pattern to the VM), reported rather than refused on an
- * optional machine, refused otherwise. Never a truncated list or partition. */
-static void ctx_decline(Ctx *cx, Dfa *d, const char *what, int limit)
+/* ---- [CHECKERS] U2c-2 THE ONE DECLINE EXIT (checkers.md §3.11, r159 U-6) ----
+ *
+ * Every cap a DFA-side build can overflow is a row of `decline_kinds[]`, and
+ * every overflow calls `decline_arrival` (via `dfa_decline` for a built
+ * machine, or `pcrec_nfa_cap_decline` for the NFA state cap, K179, whose NFA
+ * is built before its machine exists), which reads the machine's optional/mandatory
+ * split ONCE, BEFORE it writes anything: an OPTIONAL machine jumps to the
+ * innermost DECLINE frame (`pcrec_frame_decline`, src/core/frame.c), which
+ * `pcrec_build_dfa` armed around its build, so nothing after the overflow
+ * runs and no truncated list or partition is ever observed; a MANDATORY
+ * machine writes [SEL-1]'s overflow record (read only by `compile_driver`'s
+ * auto retry, `forces_dfa_overflow`) and the trace's refused line, and
+ * refuses through `pcrec_ctx_fail` (the compile's FAIL frame). So the record
+ * means "the DFA ENGINE cannot compile this pattern" and nothing else: an
+ * optional decline writes none (no caller unwinds one), and an internal error
+ * on the optional path (`mandatory_only` met, no decline frame armed) lands in
+ * the FAIL frame UNLABELLED, a refusal, never a silent DFA-to-VM retry (r160
+ * F-1). A row's two render functions spell its
+ * record text and its refusal once each (today's four formats, byte for
+ * byte); `budget` sets `dfa_overflow_is_budget`; `mandatory_only` marks a cap
+ * an optional machine never meets (its charge site tests `!d->optional`);
+ * `nfa_cap` records the limit crossed in `dfa_overflow_nfa_cap` (the K179
+ * arrival's retry builds the collapsed NFA directly, src/core/compile.c);
+ * `unframed` marks a cap crossed outside every decline frame (an NFA build):
+ * an optional machine's crossing there stays a plain refusal, no record.
+ *
+ * [CHECKERS] U3 step 3: a mandatory arrival is also RECORDED as data
+ * (`Ctx.decline`: its row and argument), and every row's `why` takes the
+ * text's PREFIX as a parameter (the record's own is "dfa overflowed: ", byte
+ * for byte today's), so `pcrec_decline_render` renders the same row's text
+ * under the lookaround decline's prefix: one derivation, never a parse of
+ * the other's output (match_api.md §6.3.3). */
+typedef struct {
+    long long   limit;    /* the cap crossed */
+    long long   limit2;   /* the auto budget's second value: K7's cap; the
+                           * lookaround budget's figure (lower bound or count) */
+    const char *what;     /* the count rows' noun; the lookaround budget's
+                           * "lower bound" at site A, NULL at site B */
+} DeclineArg;
+
+typedef struct {
+    const char *name;
+    bool        budget;
+    bool        mandatory_only;
+    bool        nfa_cap;
+    bool        unframed;
+    void      (*why)(char *buf, size_t n, const char *prefix, const DeclineArg *a);
+    void      (*refuse)(Ctx *cx, bool island, const DeclineArg *a)
+                  __attribute__((noreturn));
+} DeclineKind;
+
+/* The count caps: context sets/atoms, island sets/atoms, states. */
+static void why_count(char *buf, size_t n, const char *prefix, const DeclineArg *a)
 {
+    snprintf(buf, n, "%s>%lld %s", prefix, a->limit, a->what);
+}
+
+static __attribute__((noreturn)) void refuse_list(Ctx *cx, bool island,
+                                                  const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %lld "
+                   "%s on one machine; %s)", a->limit, a->what, dfa_way_out(island));
+}
+
+static __attribute__((noreturn)) void refuse_states(Ctx *cx, bool island,
+                                                    const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%lld states; "
+             "%s)", a->limit, dfa_way_out(island));
+}
+
+/* K7, the subset construction's element cap. */
+static void why_k7(char *buf, size_t n, const char *prefix, const DeclineArg *a)
+{
+    snprintf(buf, n, "%ssubset construction exceeds %lld "
+             "state-set elements (K7)", prefix, a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_k7(Ctx *cx, bool island,
+                                                const DeclineArg *a)
+{
+    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
+             "construction exceeds %lld state-set elements; "
+             "%s, or raise with --max-subset-elems)", a->limit, dfa_way_out(island));
+}
+
+/* [LIM-2] N1, the auto route's work budget (mandatory machines only). */
+static void why_auto(char *buf, size_t n, const char *prefix, const DeclineArg *a)
+{
+    snprintf(buf, n, "%ssubset construction exceeds %lld "
+             "elements (N1 auto budget)", prefix, a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_auto(Ctx *cx, bool island,
+                                                  const DeclineArg *a)
+{
+    (void)island;
+    pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
+             "(%lld state-set elements; raise with "
+             "--max-auto-dfa-elems, or use --engine=dfa for the "
+             "full %lld-element cap)", a->limit, a->limit2);
+}
+
+/* K179 the NFA state cap (`--max-nfa-states`): the count rows' record text
+ * (noun "NFA states"); the refusal is the one the cap always gave (D26). */
+static __attribute__((noreturn)) void refuse_nfa(Ctx *cx, bool island,
+                                                 const DeclineArg *a)
+{
+    (void)island;
+    pcrec_ctx_fail(cx, 0, "pattern too large (NFA exceeds %lld states; "
+                   "raise with --max-nfa-states)", a->limit);
+}
+
+/* [CHECKERS] U3 step 3 the lookaround DFA's cells budget
+ * (PCREC_MAX_LOOKAROUND_DFA_CELLS): site A's lower bound (`what` "lower
+ * bound") or site B's running count (`what` NULL), `limit2` the figure.
+ * Mandatory only: both arrive inside a mandatory build. Its refusal is
+ * reached only where `decline-product` does not take the arrival (a
+ * compile no row can retry); the decline is the ordinary outcome. */
+static void why_look_cells(char *buf, size_t n, const char *prefix,
+                           const DeclineArg *a)
+{
+    snprintf(buf, n, "%s%s%lld cells > budget %lld", prefix,
+             a->what ? "lower bound " : "", a->limit2, a->limit);
+}
+
+static __attribute__((noreturn)) void refuse_look_cells(Ctx *cx, bool island,
+                                                        const DeclineArg *a)
+{
+    (void)island;
+    pcrec_ctx_fail(cx, 0, "the lookaround DFA exceeds its cells budget (%s%lld "
+                   "cells > %lld; raise with --max-lookaround-dfa-cells, or "
+                   "deny it with -fno-long-lookaround-dfa)",
+                   a->what ? "lower bound " : "", a->limit2, a->limit);
+}
+
+typedef enum {
+    DK_CTX_SETS, DK_CTX_ATOMS, DK_ISL_SETS, DK_ISL_ATOMS, DK_STATES, DK_K7,
+    DK_AUTO, DK_NFA, DK_LOOK_CELLS, DK_N
+} DeclineKindId;
+
+static const DeclineKind decline_kinds[DK_N] = {
+    [DK_CTX_SETS]  = { "context-sets",  false, false, false, false, why_count, refuse_list   },
+    [DK_CTX_ATOMS] = { "context-atoms", false, false, false, false, why_count, refuse_list   },
+    [DK_ISL_SETS]  = { "island-sets",   false, false, false, false, why_count, refuse_list   },
+    [DK_ISL_ATOMS] = { "island-atoms",  false, false, false, false, why_count, refuse_list   },
+    [DK_STATES]    = { "states",        false, false, false, false, why_count, refuse_states },
+    [DK_K7]        = { "k7",            false, false, false, false, why_k7,    refuse_k7     },
+    [DK_AUTO]      = { "auto-budget",   true,  true,  false, false, why_auto,  refuse_auto   },
+    [DK_NFA]       = { "nfa-states",    false, false, true,  true,  why_count,  refuse_nfa    },
+    [DK_LOOK_CELLS] = { "lookaround-cells", false, true, false, false, why_look_cells, refuse_look_cells },
+};
+
+/* THE decline function (above). Never returns. `optional`/`island` are the
+ * machine's own facts (`Dfa.optional`, `Dfa.island`), passed by value so an
+ * arrival with no `Dfa` yet (the NFA cap) uses the same exit. */
+static __attribute__((noreturn)) void decline_arrival(Ctx *cx, bool optional,
+        bool island, DeclineKindId k, DeclineArg a)
+{
+    const DeclineKind *r = &decline_kinds[k];
+    if (optional) {
+        if (r->mandatory_only)
+            pcrec_ctx_fail(cx, 0, "internal error: an optional machine met a "
+                           "mandatory-only cap (%s)", r->name);
+        if (r->unframed)    /* no decline frame is armed here: refuse, no record */
+            r->refuse(cx, island, &a);
+        pcrec_frame_decline(cx);
+    }
     cx->dfa_overflowed = true;
-    snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-             "dfa overflowed: >%d %s", limit, what);
-    if (d->optional) { d->overflowed = true; return; }
-    pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (more than %d "
-                   "%s on one machine; %s)", limit, what, dfa_way_out(d));
+    cx->decline.set = true;
+    cx->decline.kind = (int)k;
+    cx->decline.limit = a.limit;
+    cx->decline.limit2 = a.limit2;
+    cx->decline.what = a.what;
+    if (r->budget) cx->dfa_overflow_is_budget = true;
+    if (r->nfa_cap) cx->dfa_overflow_nfa_cap = a.limit;
+    r->why(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why, "dfa overflowed: ", &a);
+    if (!r->unframed)   /* an NFA build is no machine build: no site to name */
+        pcrec_build_trace_refused(cx);
+    r->refuse(cx, island, &a);
+}
+
+static __attribute__((noreturn)) void dfa_decline(Ctx *cx, const Dfa *d,
+                                                  DeclineKindId k, DeclineArg a)
+{
+    decline_arrival(cx, d->optional, d->island, k, a);
+}
+
+/* K179 the NFA state cap, declared as an arrival (src/ir/nfa.c `nst`): the
+ * one table row, the one record. `optional` is the NFA's machine's. */
+void pcrec_nfa_cap_decline(Ctx *cx, bool optional, long long limit)
+{
+    decline_arrival(cx, optional, false, DK_NFA,
+                    (DeclineArg){ limit, 0, "NFA states" });
+}
+
+/* [CHECKERS] U3 step 3 site A's arrival (internal.h): the exported wrapper
+ * of the one decline exit for src/opt/dfamemo.c's lower-bound pass. */
+void pcrec_look_lb_decline(Ctx *cx, long long limit, long long lb)
+{
+    decline_arrival(cx, false, false, DK_LOOK_CELLS,
+                    (DeclineArg){ limit, lb, "lower bound" });
+}
+
+/* `pcrec_decline_render` (internal.h): the recorded row's own `why`. */
+void pcrec_decline_render(const Ctx *cx, char *buf, size_t n, const char *prefix)
+{
+    if (n) buf[0] = 0;
+    if (!cx->decline.set || cx->decline.kind < 0 || cx->decline.kind >= DK_N) return;
+    const DeclineArg a = { cx->decline.limit, cx->decline.limit2, cx->decline.what };
+    decline_kinds[cx->decline.kind].why(buf, n, prefix, &a);
+}
+
+/* `pcrec_decline_site` (internal.h): the trace's site vocabulary. */
+const char *pcrec_decline_site(const Ctx *cx)
+{
+    if (!cx->decline.set || cx->decline.kind < 0 || cx->decline.kind >= DK_N)
+        return NULL;
+    if (cx->decline.kind == DK_LOOK_CELLS) return cx->decline.what ? "lb" : "cells";
+    return decline_kinds[cx->decline.kind].name;
+}
+
+/* [CHECKERS] U3 step 3 SITE B (checkers.md U3 "The decline"): adds `n`
+ * interned cells of a MANDATORY machine (an optional one adds nothing) to
+ * the attempt's running count, and on a product-bearing attempt declines
+ * through the `lookaround-cells` row once the count crosses
+ * PCREC_MAX_LOOKAROUND_DFA_CELLS. Called at the two places cells are
+ * interned, `intern` and the priming row loop; a memo restore interns
+ * nothing (and a checker-bearing build bypasses the memo). */
+static void look_cells_charge(Ctx *cx, bool optional, long long n)
+{
+    if (optional) return;
+    cx->look_cells += n;
+    if (!pcrec_look_product_bearing(cx)) return;
+    const long long lim = pcrec_limit_count(
+        cx, PCREC_LIMIT_ID(PCREC_MAX_LOOKAROUND_DFA_CELLS));
+    if (cx->look_cells > lim)
+        decline_arrival(cx, false, false, DK_LOOK_CELLS,
+                        (DeclineArg){ lim, cx->look_cells, NULL });
 }
 
 /* Fill `d->ctx[]` from the contributor table and write each N_CTX state's
- * list index into `cbit[]` (-1 elsewhere). Returns false if the machine was
- * declined (optional machines only; a mandatory one does not return). */
-static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
+ * list index into `cbit[]` (-1 elsewhere). Too many sets declines the
+ * machine (`dfa_decline`, which does not return). */
+static void ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
 {
     const PcrecEnc *e = pcrec_enc_by_id(cx->opt->encoding);
     d->nctx = 0;
@@ -277,19 +504,18 @@ static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
              * character's membership is its atom's, read off `iv`. */
             const PcrecCpRange *iv = NULL;
             int niv = 0;
-            if (nfa->island) {
+            if (nfa->lower.island) {
                 memset(bits + 16, 0, 16);
                 if (r == CTXROW_CTX) { iv = st->wiv; niv = st->wn; }
             }
             int k = 0;
             while (k < d->nctx &&
                    !ctx_same(&d->ctx[k], bits, iv, niv,
-                             nfa->island ? r : d->ctx[k].row)) k++;
+                             nfa->lower.island ? r : d->ctx[k].row)) k++;
             if (k == d->nctx) {
-                if (d->nctx == PCREC_MAX_CTX_SETS) {
-                    ctx_decline(cx, d, "context sets", PCREC_MAX_CTX_SETS);
-                    return false;
-                }
+                if (d->nctx == PCREC_MAX_CTX_SETS)
+                    dfa_decline(cx, d, DK_CTX_SETS, (DeclineArg){
+                        PCREC_MAX_CTX_SETS, 0, "context sets" });
                 PcrecCtxSet *cs = &d->ctx[d->nctx++];
                 cs->name = ctx_rows[r].name;
                 cs->desc = ctx_rows[r].desc;
@@ -307,7 +533,6 @@ static bool ctx_collect(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *cbit)
             if (r == CTXROW_CTX) cbit[i] = (int8_t)k;
         }
     }
-    return true;
 }
 
 /* The contributor rows a reference knob removes. Empty in every shipped
@@ -362,6 +587,20 @@ static void eqclasses(Nfa *nfa, Dfa *d)
         ncls = refine_by(d, ncls, hi);
         d->isl_na = d->clsmap[0x80];
     }
+    /* [CHECKERS] U2b THE FOURTH CALL KIND (checkers.md §3.5): each
+     * checker's own byte classes, so a product state's step of every
+     * checker is one fact per class, as its NFA edges' already are. None on
+     * a checker-free machine (`nchk` 0), whose class ids cannot move. */
+    for (int c = 0; c < nfa->nchk; c++) {
+        const PcrecChkMachine *m = nfa->chks[c].m;
+        for (int k = 0; k < m->ncls; k++) {
+            uint8_t bits[32];
+            memset(bits, 0, sizeof bits);
+            for (int b = 0; b < 256; b++)
+                if (m->clsmap[b] == k) bits[b >> 3] |= (uint8_t)(1u << (b & 7));
+            ncls = refine_by(d, ncls, bits);
+        }
+    }
     d->ncls = ncls;
     for (int c = 255; c >= 0; c--) d->rep[d->clsmap[c]] = (uint8_t)c;
 }
@@ -376,9 +615,9 @@ static uint32_t ctx_vec_of_byte(const Dfa *d, unsigned b)
 }
 
 /* THE ATOMS: the realized membership vectors, plus the empty vector (the
- * absent side's), sorted ascending, and each class's atom. Returns false if
- * the machine was declined for too many atoms (optional machines only). */
-static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
+ * absent side's), sorted ascending, and each class's atom. Too many atoms
+ * declines the machine (`dfa_decline`). */
+static void ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
 {
     uint32_t seen[257 + PCREC_MAX_CHAR_STEP_ATOMS];
     int n = 0;
@@ -396,10 +635,9 @@ static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
         while (k < n && seen[k] != chrv[a]) k++;
         if (k == n) seen[n++] = chrv[a];
     }
-    if (n > PCREC_MAX_CTX_ATOMS) {
-        ctx_decline(cx, d, "context atoms", PCREC_MAX_CTX_ATOMS);
-        return false;
-    }
+    if (n > PCREC_MAX_CTX_ATOMS)
+        dfa_decline(cx, d, DK_CTX_ATOMS, (DeclineArg){
+            PCREC_MAX_CTX_ATOMS, 0, "context atoms" });
     for (int a = 1; a < n; a++)          /* insertion sort: n <= 16 */
         for (int b = a; b > 0 && seen[b - 1] > seen[b]; b--) {
             uint32_t t = seen[b]; seen[b] = seen[b - 1]; seen[b - 1] = t;
@@ -422,7 +660,6 @@ static bool ctx_atoms(Ctx *cx, Dfa *d, const uint32_t *chrv)
     for (int k = 0; k < d->nctx; k++)
         if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
             d->clsctx = true;
-    return true;
 }
 
 /* ---- [UCP] U3 the island's character atoms (ucp_design.md §3.1, §3.4) ----
@@ -457,8 +694,8 @@ static bool nonascii_all(const PcrecCpRange *iv, int n)
 }
 
 /* The index of the island set with `iv`/`n`'s non-ASCII members, added if
- * new; `ISL_SET_NONE`/`ISL_SET_ALL` (above), or -1 (after a decline) when
- * there is no room. */
+ * new; `ISL_SET_NONE`/`ISL_SET_ALL` (above). No room declines the machine
+ * (`dfa_decline`). */
 static int isl_set_index(Ctx *cx, Dfa *d, const PcrecCpRange *iv, int n)
 {
     int from;
@@ -468,10 +705,9 @@ static int isl_set_index(Ctx *cx, Dfa *d, const PcrecCpRange *iv, int n)
     if (nonascii_all(iv, n)) return ISL_SET_ALL;
     for (int j = 0; j < d->niset; j++)
         if (nonascii_same(d->iset[j].iv, d->iset[j].n, iv, n)) return j;
-    if (d->niset == PCREC_MAX_CHAR_STEP_SETS) {
-        ctx_decline(cx, d, "non-ASCII character sets", PCREC_MAX_CHAR_STEP_SETS);
-        return -1;
-    }
+    if (d->niset == PCREC_MAX_CHAR_STEP_SETS)
+        dfa_decline(cx, d, DK_ISL_SETS, (DeclineArg){
+            PCREC_MAX_CHAR_STEP_SETS, 0, "non-ASCII character sets" });
     d->iset[d->niset].iv = iv;
     d->iset[d->niset].n  = n;
     return d->niset++;
@@ -499,9 +735,9 @@ static int cmp_unsigned(const void *a, const void *b)
 
 /* Fill the island sets (`wsi[i]`: NFA state i's set index, -1 if none),
  * the character atoms and each atom's CONTEXT vector over the live context
- * list (`chrv`, the input `ctx_atoms` adds to the context atoms). Returns
- * false if the machine was declined (optional machines only). */
-static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
+ * list (`chrv`, the input `ctx_atoms` adds to the context atoms). Too many
+ * sets or atoms declines the machine (`dfa_decline`). */
+static void island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
                          uint32_t *chrv)
 {
     int8_t ctxsi[PCREC_MAX_CTX_SETS];
@@ -510,13 +746,11 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         wsi[i] = ISL_SET_NONE;
         if (nfa->st[i].k == N_WCHAR)
             wsi[i] = (int8_t)isl_set_index(cx, d, nfa->st[i].wiv, nfa->st[i].wn);
-        if (d->overflowed) return false;
     }
     for (int k = 0; k < d->nctx; k++) {
         ctxsi[k] = ISL_SET_NONE;
         if (ctx_entry_live(d, k) && d->ctx[k].row == CTXROW_CTX)
             ctxsi[k] = (int8_t)isl_set_index(cx, d, d->ctx[k].iv, d->ctx[k].niv);
-        if (d->overflowed) return false;
     }
 
     /* The cut points: every set boundary, the surrogate gap's two ends and
@@ -556,10 +790,9 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         while (a < d->nchr && d->chrvec[a] != v) a++;
         sat[nseg - 1] = (uint8_t)a;
         if (a < d->nchr) continue;
-        if (d->nchr + 2 >= PCREC_MAX_CHAR_STEP_ATOMS) {
-            ctx_decline(cx, d, "non-ASCII character atoms", PCREC_MAX_CHAR_STEP_ATOMS);
-            return false;
-        }
+        if (d->nchr + 2 >= PCREC_MAX_CHAR_STEP_ATOMS)
+            dfa_decline(cx, d, DK_ISL_ATOMS, (DeclineArg){
+                PCREC_MAX_CHAR_STEP_ATOMS, 0, "non-ASCII character atoms" });
         d->chrvec[d->nchr++] = v;
     }
     d->chr_bots = d->nchr++;
@@ -588,7 +821,6 @@ static bool island_atoms(Ctx *cx, Nfa *nfa, Dfa *d, int8_t *wsi,
         }
         chrv[a] = v;
     }
-    return true;
 }
 
 /* Does NFA state `st` (island set `si`) consume character atom `a`? */
@@ -681,20 +913,6 @@ static void marks_next(Marks *mk)
 #define DFA_INVARIANT(cx, cond, msg) \
     do { if (!(cond)) pcrec_ctx_fail((cx), 0, "internal error: %s", (msg)); } while (0)
 
-typedef struct {
-    int parent;   /* enclosing context; -1 marks the reserved empty id 0 */
-    int loop;     /* the loop-entry state this context opens */
-    int depth;    /* chain length; ctx 0 has depth 0 */
-} LCtx;
-
-typedef struct {
-    Arena  *ar;
-    LCtx   *v;
-    int     n, cap;
-    int    *tab;      /* open-addressed (parent,loop) -> id, -1 = empty */
-    size_t  tabcap;
-} LCtxTab;
-
 /* Geometric regrow out of the ARENA rather than realloc(). Every table in
  * this section is a local of pcrec_build_dfa and intern() can pcrec_ctx_fail (i.e.
  * longjmp) straight past it, so heap ownership here would leak on the error
@@ -730,88 +948,225 @@ static inline size_t hash_slot(uint64_t k, size_t cap)
     return (size_t)k & (cap - 1);
 }
 
-/* Open-addressed hash slot for (parent,loop) in `t`'s table (hash_slot,
- * linear probing) -- the slot to read for lookup or write
- * for insertion. */
-static size_t lctx_slot(const LCtxTab *t, int parent, int loop)
+/* ---- [CHECKERS] r153 INTERN-FAMILY THE ONE INTERNED-TUPLE TABLE ----
+ *
+ * An `IdTab` maps a tuple of ints to a dense id, interning it on first
+ * sight, so tuple equality is one integer compare everywhere its readers
+ * look. Its users are the open-loop contexts (`lctx`), the checker
+ * product's payloads and its `gchk` tuples (checkers.md §3.2 items 3-4);
+ * a new interned tuple (U2c's priming table is the next) is one more
+ * `IdTab`, never a fourth hand-written table.
+ *
+ * Id 0 is RESERVED: it is the tuple `idtab_open` interns first (the empty
+ * context, the empty payload, the start tuple). Ids are INSERTION ORDER;
+ * the hash picks only a probe sequence, so no id, and no emitted byte,
+ * depends on it. A CHARGED table's every new tuple (its length plus the
+ * table's per-entry `hdr` cells) is charged through the ONE charge hook,
+ * `subset_charge` (r153 CHARGE-UNTESTED), at the one place a tuple comes to
+ * exist; `charged` is `Memo`'s flag, and an uncharged table (the open-loop
+ * contexts, which no budget has ever counted: r158 CTX-CHARGE) charges
+ * nothing. Tuples live back to back in `pool`; `off[id]` .. `off[id + 1]` is
+ * tuple `id`. Arena-backed for the reason `arena_regrow` states. */
+static void subset_charge(Ctx *cx, const Dfa *d, long long n);
+
+typedef struct {
+    Ctx       *cx;       /* the compile: its arena, and the charge's budget */
+    const Dfa *d;        /* the machine the charge is for (its `optional`) */
+    bool       charged;  /* new tuples are charged to the subset budget */
+    int        hdr;      /* cells charged per tuple beyond its own length */
+    int       *pool;     /* every tuple, in id order */
+    size_t     pooln, poolcap;
+    int       *off;      /* n + 1 starts: tuple id is pool[off[id] .. off[id+1]) */
+    int        n, offcap;
+    int       *tab;      /* open-addressed id table (hash_slot), -1 empty */
+    size_t     tabcap;
+} IdTab;
+
+/* Tuple `id`'s first cell. */
+static inline const int *idtab_at(const IdTab *t, int id)
 {
-    uint64_t k = ((uint64_t)(uint32_t)parent << 32) | (uint32_t)loop;
-    size_t i = hash_slot(k, t->tabcap);
-    while (t->tab[i] >= 0 &&
-           !(t->v[t->tab[i]].parent == parent && t->v[t->tab[i]].loop == loop))
-        i = (i + 1) & (t->tabcap - 1);
-    return i;
+    return t->pool + t->off[id];
 }
 
-/* Doubles `t`'s table (from 256) and re-inserts every interned context (id 0,
- * the empty stack, is never a key). */
-static void lctx_rehash(LCtxTab *t)
+/* Tuple `id`'s length. */
+static inline int idtab_len(const IdTab *t, int id)
 {
-    t->tabcap = t->tabcap ? t->tabcap * 2 : 256;
-    t->tab = pcrec_arena_alloc(t->ar, t->tabcap * sizeof(int));
+    return t->off[id + 1] - t->off[id];
+}
+
+/* The slot of PAIR `(a, b)` in `t`'s id table: `idtab_slot`'s fast path for
+ * two-cell tuples, hashed as one packed 64-bit key (`hash_slot`) and compared
+ * cell by cell with no loop. Every open-loop context is a pair, and the
+ * generic FNV hash and compare loop cost the nested-loop family up to +20%
+ * `instructions:u` (r158 CTX-COST); this is the base's packed-key table's
+ * hash and compare, inside the one table. */
+static inline size_t idtab_slot2(const IdTab *t, int a, int b)
+{
+    size_t i = hash_slot(((uint64_t)(uint32_t)a << 32) | (uint32_t)b, t->tabcap);
+    for (;; i = (i + 1) & (t->tabcap - 1)) {
+        int id = t->tab[i];
+        if (id < 0) return i;
+        const int *e = t->pool + t->off[id];
+        if (t->off[id + 1] - t->off[id] == 2 && e[0] == a && e[1] == b) return i;
+    }
+}
+
+/* The slot of tuple `v[0..len)` in `t`'s id table: the one holding its id,
+ * or the empty slot it would take (FNV over the cells, `hash_slot`'s
+ * finalizer so every bit reaches the mask, linear probing; a pair takes
+ * `idtab_slot2`). */
+static size_t idtab_slot(const IdTab *t, const int *v, int len)
+{
+    if (len == 2) return idtab_slot2(t, v[0], v[1]);
+    uint32_t h = fnv1a_32_init();
+    for (int i = 0; i < len; i++) h = fnv1a_32_mix(h, (uint32_t)v[i]);
+    size_t i = hash_slot(((uint64_t)(uint32_t)len << 32) | h, t->tabcap);
+    for (;; i = (i + 1) & (t->tabcap - 1)) {
+        int id = t->tab[i];
+        if (id < 0) return i;
+        if (idtab_len(t, id) != len) continue;
+        const int *e = idtab_at(t, id);
+        int j = 0;
+        while (j < len && e[j] == v[j]) j++;   /* short tuples: no memcmp call
+                                                 * (measured: the call was 2.5%
+                                                 * of `(?:\p{L}?)+`'s compile) */
+        if (j == len) return i;
+    }
+}
+
+/* Doubles `t`'s id table (from 64) and re-inserts every tuple. */
+static void idtab_rehash(IdTab *t)
+{
+    t->tabcap = t->tabcap ? t->tabcap * 2 : 64;
+    t->tab = pcrec_arena_alloc(&t->cx->arena, t->tabcap * sizeof(int));
     for (size_t i = 0; i < t->tabcap; i++) t->tab[i] = -1;
-    for (int i = 1; i < t->n; i++)   /* id 0 is the empty stack: never a key */
-        t->tab[lctx_slot(t, t->v[i].parent, t->v[i].loop)] = i;
+    for (int id = 0; id < t->n; id++)
+        t->tab[idtab_slot(t, idtab_at(t, id), idtab_len(t, id))] = id;
 }
 
-/* The context reached by opening `loop` on top of `parent`. Interning makes
- * context equality one integer comparison, which is what lets the memo key be
- * two ints wide. */
-static int lctx_intern(LCtxTab *t, int parent, int loop)
+/* The id of tuple `v[0..len)`, interning (and charging) it if new. `v` must
+ * not point into `t`'s own pool. */
+static int idtab_intern(IdTab *t, const int *v, int len)
 {
-    if (t->n == 0) {                 /* reserve id 0 for the empty stack */
-        t->cap = 64;
-        t->v = pcrec_arena_alloc(t->ar, (size_t)t->cap * sizeof(LCtx));
-        t->v[0].parent = -1;
-        t->v[0].loop = -1;
-        t->v[0].depth = 0;
-        t->n = 1;
+    if (t->tabcap == 0 || (size_t)(t->n + 1) * 2 >= t->tabcap) idtab_rehash(t);
+    size_t i = idtab_slot(t, v, len);
+    if (t->tab[i] >= 0) return t->tab[i];
+    if (t->n + 2 > t->offcap) {
+        int ncap = t->offcap ? t->offcap * 2 : 64;
+        t->off = arena_regrow(&t->cx->arena, t->off, (size_t)t->offcap * sizeof(int),
+                              (size_t)ncap * sizeof(int));
+        t->offcap = ncap;
     }
-    if (t->tabcap == 0 || (size_t)(t->n + 1) * 2 >= t->tabcap) lctx_rehash(t);
-    size_t slot = lctx_slot(t, parent, loop);
-    if (t->tab[slot] >= 0) return t->tab[slot];
-    if (t->n == t->cap) {
-        int ncap = t->cap * 2;
-        t->v = arena_regrow(t->ar, t->v, (size_t)t->cap * sizeof(LCtx),
-                            (size_t)ncap * sizeof(LCtx));
-        t->cap = ncap;
+    size_t need = t->pooln + (size_t)len;
+    if (need > t->poolcap) {
+        size_t ncap = t->poolcap ? t->poolcap : 256;
+        while (ncap < need) ncap *= 2;
+        t->pool = arena_regrow(&t->cx->arena, t->pool, t->poolcap * sizeof(int),
+                               ncap * sizeof(int));
+        t->poolcap = ncap;
     }
-    t->v[t->n].parent = parent;
-    t->v[t->n].loop = loop;
-    t->v[t->n].depth = t->v[parent].depth + 1;
-    t->tab[slot] = t->n;
+    if (len) memcpy(t->pool + t->pooln, v, (size_t)len * sizeof(int));
+    t->off[t->n] = (int)t->pooln;
+    t->pooln = need;
+    t->off[t->n + 1] = (int)need;
+    if (t->charged) subset_charge(t->cx, t->d, (long long)len + t->hdr);
+    t->tab[i] = t->n;
     return t->n++;
+}
+
+/* The id of PAIR `(a, b)`, interning (and charging) it if new: the pair
+ * fast path's lookup inline at its caller, the insert `idtab_intern`'s
+ * (r158 CTX-COST: the hit is the hot case, one per context push). */
+static inline int idtab_intern2(IdTab *t, int a, int b)
+{
+    if (t->tabcap != 0 && (size_t)(t->n + 1) * 2 < t->tabcap) {
+        int id = t->tab[idtab_slot2(t, a, b)];
+        if (id >= 0) return id;
+    }
+    const int v[2] = { a, b };
+    return idtab_intern(t, v, 2);
+}
+
+/* Opens `t` for machine `d` with tuple `v0[0..len0)` as the reserved id 0;
+ * a `charged` table charges each new tuple `len + hdr` cells. */
+static void idtab_open(IdTab *t, Ctx *cx, const Dfa *d, bool charged, int hdr,
+                       const int *v0, int len0)
+{
+    memset(t, 0, sizeof *t);
+    t->cx = cx;
+    t->d = d;
+    t->charged = charged;
+    t->hdr = hdr;
+    (void)idtab_intern(t, v0, len0);
+}
+
+/* THE OPEN-LOOP CONTEXTS, an UNCHARGED `IdTab` of (parent, loop) pairs: the
+ * context reached by opening `loop` on top of `parent`. Id 0 is the empty
+ * stack, (-1, -1), opened on the first push (a pattern that never opens a
+ * loop never touches it). Uncharged because no budget has ever counted
+ * contexts: charging them moved the auto route's engine at the budget
+ * boundary (r158 CTX-CHARGE, witness `(?:(?:a*b*)*c?){1825}d`), and that
+ * re-pricing is its own ruled, measured change, not a refactor's. Interning
+ * makes context equality one integer comparison, which is what lets the memo
+ * key be two ints wide. */
+enum { LCTX_PARENT = 0, LCTX_LOOP = 1 };
+
+/* The context reached by opening `loop` on top of `parent`. */
+static int lctx_intern(IdTab *t, int parent, int loop)
+{
+    if (t->n == 0) {
+        const int empty[2] = { -1, -1 };
+        idtab_open(t, t->cx, t->d, false, 0, empty, 2);
+    }
+    return idtab_intern2(t, parent, loop);
+}
+
+/* The context `ctx` was opened on top of. */
+static inline int lctx_parent(const IdTab *t, int ctx)
+{
+    return idtab_at(t, ctx)[LCTX_PARENT];
 }
 
 /* The nearest enclosing context that opened `s`, or -1. Walking the parent
  * chain IS the open-loop stack scan, and it visits entries innermost-first --
  * the order the redirect's truncate-to-this-loop's-position needs. */
-static int lctx_find(const LCtxTab *t, int ctx, int s)
+static int lctx_find(const IdTab *t, int ctx, int s)
 {
     while (ctx > 0) {
-        if (t->v[ctx].loop == s) return ctx;
-        ctx = t->v[ctx].parent;
+        const int *v = idtab_at(t, ctx);
+        if (v[LCTX_LOOP] == s) return ctx;
+        ctx = v[LCTX_PARENT];
     }
     return -1;
 }
 
-/* The (state, ctx) memo for NON-EMPTY contexts, generation-stamped so a
- * closure resets in O(1) exactly as the per-state mark array does. Contexts
- * are a property of the NFA's loop nesting, so the tables are per-DFA-build:
- * re-found on every closure, not rebuilt. */
+/* THE GENERATION MEMO, keyed (NFA state, open-loop context, payload)
+ * (r153 INTERN-FAMILY: one memo where the walk's (state, ctx) memo and the
+ * product's (state, ctx, payload) memo were two). Generation-stamped, so a
+ * closure resets it in O(1) exactly as the per-state mark array does. Its
+ * instances: the walk's memo for NON-EMPTY contexts (payload 0 always:
+ * every payload-0 key at ctx 0 is the stamp array, `seen0`), and a product
+ * walk's two, the walk's for keys with a payload and the output's (ctx -1).
+ * Contexts are a property of the NFA's loop nesting, so the tables are
+ * per-DFA-build: re-found on every closure, not rebuilt. `charged`: its
+ * growth is charged through `subset_charge` (the product's two, r153
+ * CHARGE-UNTESTED); the walk's memo is not, as before this table. */
 typedef struct {
     Arena    *ar;
-    uint64_t *key;    /* (state << 32) | ctx */
+    Ctx      *cx;       /* the charge's compile (charged instances) */
+    const Dfa *d;       /* the charge's machine (charged instances) */
+    bool      charged;
+    uint64_t *key;      /* (state << 32) | ctx */
+    uint32_t *pid;
     uint32_t *gen;
     size_t    cap;
-    size_t    used;   /* live entries THIS generation */
+    size_t    used;     /* live entries THIS generation */
     uint32_t  g;
-} PMemo;
+} Memo;
 
-/* Advances the (state,ctx) memo's generation, resetting `used` and clearing
- * the stamp array only on the rare uint32 wrap -- lctx's own O(1)-amortized
- * reset shape, one table over. */
-static void pmemo_next(PMemo *m)
+/* Advances the memo's generation, resetting `used` and clearing the stamp
+ * array only on the rare uint32 wrap. */
+static inline void memo_next(Memo *m)
 {
     m->used = 0;
     if (++m->g == 0) {          /* wrap: stale stamps could alias, so clear */
@@ -820,54 +1175,773 @@ static void pmemo_next(PMemo *m)
     }
 }
 
-/* Open-addressed hash slot for key `k` in the current generation of `m`
+/* Open-addressed hash slot for key (k, p) in the current generation of `m`
  * (hash_slot, linear probing within this generation's live entries). */
-static size_t pmemo_slot(const PMemo *m, uint64_t k)
+static inline size_t memo_slot(const Memo *m, uint64_t k, uint32_t p)
 {
-    size_t i = hash_slot(k, m->cap);
-    while (m->gen[i] == m->g && m->key[i] != k) i = (i + 1) & (m->cap - 1);
+    size_t i = hash_slot(k ^ ((uint64_t)p * 0x9e3779b97f4a7c15ull), m->cap);
+    while (m->gen[i] == m->g && (m->key[i] != k || m->pid[i] != p))
+        i = (i + 1) & (m->cap - 1);
     return i;
 }
 
-/* The table MUST grow. A fixed-capacity open-addressed table whose live set
+/* Doubles `m` (from 256), keeping this generation's keys; a charged memo's
+ * new cells (a 2-word key, the payload id and the stamp per slot) are
+ * charged first.
+ *
+ * The table MUST grow. A fixed-capacity open-addressed table whose live set
  * outgrows it does not merely slow down, it does not terminate: every slot
  * carries the current generation and none matches the key, so the probe never
  * finds a free one. The design lane's first prototype had exactly that bug and
  * it presented as a compile that ran forever at 17 nested nullable stars while
  * 16 finished instantly -- a cliff sharp enough to read as an algorithmic
- * explosion when it was a full hash table (note §7). */
-static void pmemo_grow(PMemo *m)
+ * explosion when it was a full hash table (note §7).
+ *
+ * Cold and out of line, so `memo_add`'s hot path carries no call frame for
+ * it (r154 CHECKER-FREE-COST; measured with `memo_add` below). */
+static __attribute__((noinline, cold)) void memo_grow(Memo *m)
 {
-    PMemo nm = *m;
+    Memo nm = *m;
     nm.cap = m->cap ? m->cap * 2 : 256;
+    if (m->charged) subset_charge(m->cx, m->d, 4LL * (long long)nm.cap);
     nm.key = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint64_t));
+    nm.pid = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));
     nm.gen = pcrec_arena_alloc(m->ar, nm.cap * sizeof(uint32_t));  /* zeroed != g */
     for (size_t i = 0; i < m->cap; i++) {
         if (m->gen[i] != m->g) continue;
-        size_t j = pmemo_slot(&nm, m->key[i]);
+        size_t j = memo_slot(&nm, m->key[i], m->pid[i]);
         nm.gen[j] = m->g;
         nm.key[j] = m->key[i];
+        nm.pid[j] = m->pid[i];
     }
     *m = nm;
 }
 
-/* true if newly inserted, i.e. this (state, ctx) has not been expanded in
- * this closure. Allocated on first use: a pattern that never opens a loop
- * (353 of the corpus's 555, note §2a) never touches this table at all. */
-static bool pmemo_add(PMemo *m, int s, int ctx)
+/* true if newly inserted, i.e. (state, ctx, payload) has not been expanded
+ * in this closure. Allocated on first use: a pattern that never opens a loop
+ * (353 of the corpus's 555, note §2a) never touches the walk's memo at all.
+ *
+ * NEVER inlined (r154 CHECKER-FREE-COST, measured in instructions against
+ * the two memos' base, lane u2c1): inlined into the walk it cost the
+ * checker-free closure's hot loop +2.5% on `(?:\w+\s){2}\w+` (register
+ * pressure on every step, memo or not); out of line with `memo_grow` cold
+ * both heavy rows sit within 0.5% of the two-memo base. */
+static __attribute__((noinline)) bool memo_add(Memo *m, int s, int ctx, int pid)
 {
     uint64_t k = ((uint64_t)(uint32_t)s << 32) | (uint32_t)ctx;
-    if (m->cap == 0) pmemo_grow(m);
-    size_t i = pmemo_slot(m, k);
+    if (m->cap == 0) memo_grow(m);
+    size_t i = memo_slot(m, k, (uint32_t)pid);
     if (m->gen[i] == m->g) return false;
     if ((m->used + 1) * 2 >= m->cap) {
-        pmemo_grow(m);
-        i = pmemo_slot(m, k);
+        memo_grow(m);
+        i = memo_slot(m, k, (uint32_t)pid);
     }
     m->gen[i] = m->g;
     m->key[i] = k;
+    m->pid[i] = (uint32_t)pid;
     m->used++;
     return true;
+}
+
+/* [CHECKERS] r153 CHARGE-UNTESTED THE ONE CHARGE of the subset budget:
+ * adds `n` elements to `cx->subset_elems` AND tests both element budgets
+ * there, in today's order (the auto route's PCREC_MAX_AUTO_DFA_ELEMS for a
+ * mandatory machine under `--engine=auto`, then K7's cap). The defect class
+ * it closes is "a budget charged at one site and tested at another": the
+ * product's payload, `gchk`, closure-buffer and memo growth were charged
+ * where they happen but tested only at `intern`, after a closure had run,
+ * so a k-optional-lookahead family allocated gigabytes before the refusal
+ * (§3.11's row). Over a budget, the machine DECLINES at the charge through
+ * the one decline exit (`dfa_decline`): a mandatory machine refuses, an
+ * optional one jumps to its build's decline frame, mid-closure or not
+ * ([CHECKERS] U2c-2), so every caller is a plain call. */
+static void subset_charge(Ctx *cx, const Dfa *d, long long n)
+{
+    cx->subset_elems += n;
+    /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
+     * default) for BOTH the hard cap below and the AUTO-only work budget
+     * right after it, read through the one limit accessor (r147
+     * CAP-NARROWED's general form). */
+    const long long max_subset_elems =
+        pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_SUBSET_ELEMS));
+    /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
+     * same site, a SMALLER threshold that applies ONLY to a MANDATORY
+     * machine (`!d->optional` — an optional machine's overflow already never
+     * refuses, so this budget can only ever cost it nothing: the row is
+     * `mandatory_only`) built under `--engine=auto` (an explicit
+     * `--engine=dfa` request pays the full cap below in full: the caller
+     * asked for the DFA engine specifically and accepts its cost). Checked
+     * BEFORE the hard cap so an auto compile that is going to fall back to
+     * the VM anyway does so at the CHEAPER threshold rather than grinding on
+     * toward the more expensive one first. Default sized (docs/dev/lanes/
+     * n1budget_report.md) above every corpus/bench artifact's measured
+     * spend, so this is a fallback for construction the CURRENT corpus never
+     * reaches, not a lowered cap on what compiles today. */
+    if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
+        const long long max_auto_dfa_elems =
+            pcrec_limit_count(cx, PCREC_LIMIT_ID(PCREC_MAX_AUTO_DFA_ELEMS));
+        if (cx->subset_elems > max_auto_dfa_elems)
+            dfa_decline(cx, d, DK_AUTO, (DeclineArg){
+                max_auto_dfa_elems, max_subset_elems, NULL });
+    }
+    /* `cx->subset_elems` is a per-COMPILE budget and is NOT rolled back by
+     * the optional build's caller: the memory really was spent, and K7's
+     * bound is a claim about what the construction spends. Building the
+     * MANDATORY machines FIRST is what keeps this from refusing a pattern
+     * that compiles today. */
+    if (cx->subset_elems > max_subset_elems)
+        dfa_decline(cx, d, DK_K7, (DeclineArg){ max_subset_elems, 0, NULL });
+}
+
+/* ---- [CHECKERS] U2b the checker product's tables (checkers.md §3.2) ----
+ *
+ * A checker-bearing build (`Nfa.nchk > 0`) widens a thread from an NFA state
+ * to (NFA state, PAYLOAD) and a state from its views to (views, `gchk`). Both
+ * new parts are INTERNED here, per build, in the compile's arena, so equality
+ * is one integer compare everywhere the closure and `intern` look.
+ *
+ * THE PAYLOAD, a declared member table (§3.2 item 3); U2b's two members:
+ *
+ *   member | meaning                                 | merge
+ *   obl    | sorted SET of pending obligations        | set union by identity
+ *          | (checker, checker state); the polarity  | (a duplicate collapses);
+ *          | is the checker entry's                  | subsumption is U6's row
+ *   dist   | bytes read since a TENTATIVE accept      | none (another dist is
+ *          | (0 on every non-accept thread)          | another payload)
+ *
+ * Id 0 is the EMPTY payload (no obligation, dist 0), the one every thread of
+ * a checker-free machine carries, which is why such a machine stores no
+ * payload column at all (`DView.pay` NULL). `tags`, `clos` and `verdict` join
+ * as rows with their units (U5, U9, §7.5).
+ *
+ * `gchk`, the GLOBAL vector (item 4): one state per CONSUMED-side checker,
+ * interned as a tuple; id 0 is the START tuple (every consumed checker at its
+ * start: nothing consumed before the scan, the from-0 case; priming is U2c's).
+ * The projection (item 4's reset of a component past its checker's reach) is
+ * NOT built here: the tuple is exact without it, only larger (§3.11's
+ * projection row; it lands with U2c's priming table, which needs the same
+ * reach column).
+ *
+ * Every new payload's and tuple's cells are charged to `cx->subset_elems`
+ * AT INTERNING (§3.2 items 3-4), so the element budgets `intern` tests
+ * bound them like the state lists. An obligation's and a component's checker
+ * index names `Nfa.chks[c].look`, the lookaround it came from, during
+ * construction (a back-pointer; minimization keeps no payload, so a
+ * minimized state's sources are recovered by replay, checkers.md
+ * ORIGIN-LOST). */
+
+/* What an obligation's checker state says (§3.4's resolution table's middle
+ * column): LIVE = still undecided. */
+typedef enum { CK_LIVE, CK_ACCEPTING, CK_DEAD } ChkState;
+/* What happens to the obligation, or to its thread. */
+typedef enum { RS_KEEP, RS_DISCHARGE, RS_DIE } ChkResolve;
+
+/* §3.4's OBLIGATION RESOLUTION, its non-span rows, by (polarity, checker
+ * state). The span rows (U7) and the PEEK row (§7.5) join above these with
+ * their units. */
+static const ChkResolve chk_resolve[2][3] = {
+    /*                 CK_LIVE  CK_ACCEPTING   CK_DEAD      */
+    [CHK_HOLDS_IN]  = { RS_KEEP, RS_DISCHARGE, RS_DIE       },
+    [CHK_HOLDS_OUT] = { RS_KEEP, RS_DIE,       RS_DISCHARGE },
+};
+
+/* The product's tables. A payload is the `IdTab` tuple
+ * (dist, c0, q0, c1, q1, ...): `dist`, then its obligations as sorted
+ * (checker, checker state) pairs; `hdr` 2 keeps the per-payload charge at
+ * its two bookkeeping cells beyond the tuple (an `off`, and the count the
+ * length now carries). A `gchk` is the tuple of `ncons` consumed-side
+ * checker states, `hdr` 0. */
+enum { PAY_DIST = 0, PAY_OBL = 1 };
+
+typedef struct {
+    Ctx           *cx;
+    const Nfa     *nfa;
+    const Dfa     *d;          /* the machine being built: its budgets' outcome */
+    int            ncons;      /* consumed-side checkers: `gchk`'s width */
+    int           *slot;       /* per checker: its `gchk` component, or -1 */
+    bool           upcoming;   /* some checker is UPCOMING-side */
+    IdTab          pay;        /* the payload table */
+    IdTab          gchk;       /* the `gchk` tuple table (SPARSE, below) */
+    /* scratch for one payload or tuple under construction */
+    int           *tmp;
+    int            tmpcap;
+    /* [CHECKERS] U2c-3 per consumed checker (by slot): its start state (a
+     * sparse tuple omits a component there) and its reach `w_c` in bytes
+     * (-1: unbounded, never projected) */
+    int           *start_q, *wslot;
+    /* [CHECKERS] U2c-3 THE PROJECTION'S WALK TABLE (checkers.md §3.2 item
+     * 4, sparse), the NFA's (`PcrecPrime.near_off`/`near_slot`, built once
+     * per Nfa by the priming walk, r161 COMPLEXITY-3); `keep` the
+     * projection's per-slot stamps. */
+    const int     *near_off, *near_slot;
+    uint32_t      *keep;
+    uint32_t       keepgen;
+    /* [CHECKERS] r161 COMPLEXITY-2 THE EXPANDED TUPLE of the state under
+     * construction (`gchk_expand`, once per make_state): slot `sl`'s
+     * component is `cq[sl]` where `cqstamp[sl] == cqgen`, else its start;
+     * so a closure's `N_CHK` read is an index, not a scan of the sparse
+     * pairs (the scan made `(?:ab(?<=ab)){K}`'s build K^3 in CPU). */
+    int           *cq;
+    uint32_t      *cqstamp;
+    uint32_t       cqgen;
+    /* [CHECKERS] U2c-3 THE PENDING TUPLE: a step's (or a priming row's)
+     * UNPROJECTED tuple, as sparse pairs, which the target's closure reads
+     * (`GCHK_PENDING`) and its intern projects; never interned itself, so the
+     * charge is the projected tuples' only (an unprojected tuple holds every
+     * checker a byte woke, r129 D7's dense term). Its own buffer: the
+     * closure's payload work reuses `tmp`. */
+    int           *pend;
+    int            npend, pendcap;
+} Prod;
+
+/* The `gchk` value naming `Prod.pend` (ids are >= 0). */
+enum { GCHK_PENDING = -1 };
+
+/* Checker `c`'s state `q` as the resolution table reads it; `end` reads a
+ * LIVE state as dead (§3.4: at the END view a pending obligation resolves as
+ * if its checker died). */
+static ChkState chk_state(const Prod *pr, int c, int q, bool end)
+{
+    if (q < 0) return CK_DEAD;
+    if (pr->nfa->chks[c].m->acc[q]) return CK_ACCEPTING;
+    return end ? CK_DEAD : CK_LIVE;
+}
+
+/* Checker `c`'s next state from `q` on byte `b`; dead (-1) is absorbing. */
+static int chk_step(const Prod *pr, int c, int q, unsigned b)
+{
+    const PcrecChkMachine *m = pr->nfa->chks[c].m;
+    return q < 0 ? -1 : m->tr[(size_t)q * (size_t)m->ncls + m->clsmap[b]];
+}
+
+/* Grows the construction scratch `pr->tmp` to at least `n` ints. */
+static void prod_tmp(Prod *pr, int n)
+{
+    if (n <= pr->tmpcap) return;
+    int ncap = pr->tmpcap ? pr->tmpcap : 16;
+    while (ncap < n) ncap *= 2;
+    pr->tmp = arena_regrow(&pr->cx->arena, pr->tmp,
+                           (size_t)pr->tmpcap * sizeof(int),
+                           (size_t)ncap * sizeof(int));
+    pr->tmpcap = ncap;
+}
+
+/* Payload `pid`'s distance since a tentative accept. */
+static inline int pay_dist(const Prod *pr, int pid)
+{
+    return idtab_at(&pr->pay, pid)[PAY_DIST];
+}
+
+/* Payload `pid`'s obligation count. */
+static inline int pay_nobl(const Prod *pr, int pid)
+{
+    return (idtab_len(&pr->pay, pid) - PAY_OBL) / 2;
+}
+
+/* The id of the payload whose obligations are `pr->tmp[PAY_OBL ..]`'s first
+ * `nobl` pairs (sorted, duplicate-free) and whose distance is `dist`,
+ * interning it if new (the one place a payload comes to exist). */
+static int pay_make(Prod *pr, int nobl, int dist)
+{
+    pr->tmp[PAY_DIST] = dist;
+    return idtab_intern(&pr->pay, pr->tmp, PAY_OBL + 2 * nobl);
+}
+
+/* Inserts (c, q) into the sorted pair list `tmp[0..2*n)` unless present;
+ * returns the new count (the SET merge of the `obl` row). */
+static int obl_insert(int *tmp, int n, int c, int q)
+{
+    int i = 0;
+    while (i < n && (tmp[2 * i] < c || (tmp[2 * i] == c && tmp[2 * i + 1] < q)))
+        i++;
+    if (i < n && tmp[2 * i] == c && tmp[2 * i + 1] == q) return n;
+    memmove(tmp + 2 * i + 2, tmp + 2 * i, (size_t)(n - i) * 2 * sizeof(int));
+    tmp[2 * i] = c;
+    tmp[2 * i + 1] = q;
+    return n + 1;
+}
+
+/* Resolves obligation (checker `c`, state `q`) by §3.4's table into the
+ * sorted pair list `tmp[0..2*n)`: KEEP inserts it, DISCHARGE drops it.
+ * Returns the new count, or -1 when the thread dies. `end` reads a LIVE
+ * state as dead. The ONE home of the resolution (r153 INTERN-FAMILY): the
+ * span rows (U7) and the PEEK row (§7.5) land here once. */
+static int resolve_into(const Prod *pr, int *tmp, int n, int c, int q, bool end)
+{
+    switch (chk_resolve[pr->nfa->chks[c].pol][chk_state(pr, c, q, end)]) {
+    case RS_KEEP:      return obl_insert(tmp, n, c, q);
+    case RS_DISCHARGE: return n;
+    case RS_DIE:       return -1;
+    }
+    /* Out of range (-Wswitch covers a missing case): fails loudly, since -1
+     * is the LEGAL "thread dies" answer (r158 RESOLVE-DEFAULT). */
+    pcrec_ctx_fail(pr->cx, 0, "internal error: a checker resolution cell "
+                   "outside RS_KEEP/RS_DISCHARGE/RS_DIE");
+}
+
+/* Does payload `pid` hold a pending obligation? (A thread reaching ACCEPT
+ * with one holds a TENTATIVE accept, §3.4.) */
+static bool pay_pending(const Prod *pr, int pid)
+{
+    return idtab_len(&pr->pay, pid) > PAY_OBL;
+}
+
+/* The payload `pid` becomes after its obligations resolve: each checker
+ * stepped on byte `b` (or, `end`, at the END view, as if it died, §3.4),
+ * `dist` grown by `ages`. -1 = the thread dies. */
+static int pay_resolve(Prod *pr, int pid, unsigned b, bool end, int ages)
+{
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
+    const int *o = idtab_at(&pr->pay, pid) + PAY_OBL;
+    int n = 0;
+    for (int i = 0; i < nobl; i++) {
+        int c = o[2 * i];
+        int q = end ? o[2 * i + 1] : chk_step(pr, c, o[2 * i + 1], b);
+        n = resolve_into(pr, pr->tmp + PAY_OBL, n, c, q, end);
+        if (n < 0) return -1;
+    }
+    return pay_make(pr, n, pay_dist(pr, pid) + ages);
+}
+
+/* The payload `pid` becomes at the END view: every pending obligation
+ * resolved as if its checker died (§3.4). -1 = the thread dies. */
+static int pay_end(Prod *pr, int pid)
+{
+    if (!pay_pending(pr, pid)) return pid;
+    return pay_resolve(pr, pid, 0, true, 0);
+}
+
+/* The payload `pid` becomes after one byte `b`: each obligation's checker
+ * steps and is resolved (§3.4's table); `ages` adds one to `dist` (a
+ * tentative accept's own entry). -1 = the thread dies. */
+static int pay_step(Prod *pr, int pid, unsigned b, bool ages)
+{
+    if (!pay_pending(pr, pid) && !ages) return pid;
+    return pay_resolve(pr, pid, b, false, ages ? 1 : 0);
+}
+
+/* The payload `pid` becomes when its thread crosses checker `c`'s UPCOMING
+ * `N_CHK` (§3.4): the obligation (c, start) added and resolved at once (an
+ * empty body accepts at its start), and at the END view every obligation
+ * then resolved as if its checker died. -1 = the thread dies. */
+static int pay_add(Prod *pr, int pid, int c, bool end)
+{
+    const int nobl = pay_nobl(pr, pid);
+    prod_tmp(pr, PAY_OBL + 2 * nobl + 2);
+    if (nobl)
+        memcpy(pr->tmp + PAY_OBL, idtab_at(&pr->pay, pid) + PAY_OBL,
+               (size_t)nobl * 2 * sizeof(int));
+    int n = resolve_into(pr, pr->tmp + PAY_OBL, nobl, c,
+                         pr->nfa->chks[c].m->start, false);
+    if (n < 0) return -1;
+    int id = pay_make(pr, n, pay_dist(pr, pid));
+    return end ? pay_end(pr, id) : id;
+}
+
+/* [CHECKERS] U2c-3 A `gchk` IS SPARSE (r153 GCHK-DENSE, checkers.md §3.2
+ * item 4): the sorted (slot, state) pairs of its components NOT at their
+ * checker's start state, so id 0, the empty tuple, is the start tuple and
+ * a tuple's cells (charged at interning) are its non-start components only,
+ * which the projection keeps few. */
+
+/* Expands tuple `g` (an interned id or `GCHK_PENDING`) into the per-slot
+ * stamped scratch `gchk_get` reads: O(the tuple's pairs), the start
+ * components untouched (their stamp is stale). Called once per make_state,
+ * before its closures; the tuple is fixed for all of them. */
+static void gchk_expand(Prod *pr, int g)
+{
+    if (++pr->cqgen == 0) {   /* stamp wrap: clear and restart */
+        memset(pr->cqstamp, 0, (size_t)pr->ncons * sizeof(uint32_t));
+        pr->cqgen = 1;
+    }
+    const int *t = g == GCHK_PENDING ? pr->pend : idtab_at(&pr->gchk, g);
+    const int len = g == GCHK_PENDING ? pr->npend : idtab_len(&pr->gchk, g);
+    for (int i = 0; i < len; i += 2) {
+        pr->cq[t[i]] = t[i + 1];
+        pr->cqstamp[t[i]] = pr->cqgen;
+    }
+}
+
+/* Whether tuple slot `sl` holds a component of the tuple the current
+ * make_state expanded; counted in `Ctx.chk_reads` (the read-ratio pin's
+ * operation count: every slot examination goes through here). */
+static bool slot_live(const Prod *pr, int sl)
+{
+    pr->cx->chk_reads++;
+    return pr->cqstamp[sl] == pr->cqgen;
+}
+
+/* Checker `c`'s component (`c` consumed-side) of the tuple the current
+ * make_state expanded (`gchk_expand`). */
+static int gchk_get(const Prod *pr, int c)
+{
+    const int sl = pr->slot[c];
+    return slot_live(pr, sl) ? pr->cq[sl] : pr->start_q[sl];
+}
+
+/* Grows the pending tuple's buffer to `n` ints. */
+static void prod_pend(Prod *pr, int n)
+{
+    if (n <= pr->pendcap) return;
+    int ncap = pr->pendcap ? pr->pendcap : 16;
+    while (ncap < n) ncap *= 2;
+    pr->pend = arena_regrow(&pr->cx->arena, pr->pend,
+                            (size_t)pr->pendcap * sizeof(int),
+                            (size_t)ncap * sizeof(int));
+    pr->pendcap = ncap;
+}
+
+/* The PENDING tuple whose components are `dense[slot]` (a priming row). */
+static int gchk_of_dense(Prod *pr, const int *dense)
+{
+    prod_pend(pr, 2 * pr->ncons);
+    int n = 0;
+    for (int sl = 0; sl < pr->ncons; sl++)
+        if (dense[sl] != pr->start_q[sl]) {
+            pr->pend[n++] = sl;
+            pr->pend[n++] = dense[sl];
+        }
+    pr->npend = n;
+    return GCHK_PENDING;
+}
+
+/* `gchk' = step(gchk, b)` per consumed-side checker (§3.4's transition),
+ * UNPROJECTED: the target state projects it once its entries are known
+ * (`gchk_project`). Every component steps, a start one included (a
+ * checker's start is not absorbing). */
+static int gchk_step(Prod *pr, int g, unsigned b)
+{
+    if (pr->ncons == 0) return g;
+    prod_pend(pr, 2 * pr->ncons);
+    const int *t = idtab_at(&pr->gchk, g);   /* a state's: interned */
+    const int len = idtab_len(&pr->gchk, g);
+    int j = 0, n = 0;
+    for (int c = 0; c < pr->nfa->nchk; c++) {
+        const int sl = pr->slot[c];
+        if (sl < 0) continue;
+        int q = pr->start_q[sl];
+        if (j < len && t[j] == sl) { q = t[j + 1]; j += 2; }
+        int q2 = chk_step(pr, c, q, b);
+        if (q2 != pr->start_q[sl]) {
+            pr->pend[n++] = sl;
+            pr->pend[n++] = q2;
+        }
+    }
+    pr->npend = n;
+    return GCHK_PENDING;
+}
+
+/* [CHECKERS] U2c-3 THE PROJECTION (checkers.md §3.2 item 4): tuple `g`
+ * with every component RESET to its checker's start where no entry of the
+ * state (any of its `nv` x `natoms` views, row stride PCREC_MAX_CTX_ATOMS)
+ * reaches that checker's `N_CHK` in fewer than `w_c` bytes. EXACT: a SUFFIX
+ * checker's state depends only on the last `w_c` bytes (its minimized
+ * Σ*·L, L at most `w_c` wide), every future crossing of its `N_CHK` comes
+ * from a thread of this state and is at least `w_c` bytes away, so by then
+ * the reset and the true component have read the same `w_c` bytes. The
+ * entries are the state's own (the unanchored start thread among them where
+ * the closure kept it). An unbounded checker is never reset. */
+static int gchk_project(Prod *pr, int g, const DView *vw, int nv, int natoms)
+{
+    if (g == 0 || (g == GCHK_PENDING && pr->npend == 0)) return 0;
+    if (++pr->keepgen == 0) {   /* stamp wrap: clear and restart */
+        memset(pr->keep, 0, (size_t)pr->ncons * sizeof(uint32_t));
+        pr->keepgen = 1;
+    }
+    for (int v = 0; v < nv; v++)
+        for (int u = 0; u < natoms; u++) {
+            const DView *x = &vw[(size_t)v * PCREC_MAX_CTX_ATOMS + (size_t)u];
+            for (int i = 0; i < x->nlist; i++) {
+                const int s = x->list[i];
+                for (int k = pr->near_off[s]; k < pr->near_off[s + 1]; k++)
+                    pr->keep[pr->near_slot[k]] = pr->keepgen;
+            }
+        }
+    const int *t = g == GCHK_PENDING ? pr->pend : idtab_at(&pr->gchk, g);
+    const int len = g == GCHK_PENDING ? pr->npend : idtab_len(&pr->gchk, g);
+    prod_tmp(pr, len);
+    int n = 0;
+    for (int i = 0; i < len; i += 2)
+        if (pr->wslot[t[i]] < 0 || pr->keep[t[i]] == pr->keepgen) {
+            pr->tmp[n++] = t[i];
+            pr->tmp[n++] = t[i + 1];
+        }
+    return n == len && g != GCHK_PENDING ? g
+                                         : idtab_intern(&pr->gchk, pr->tmp, n);
+}
+
+/* The product tables of checker-bearing `nfa` (NULL when it bears none),
+ * with the empty payload as id 0 and the start tuple as `gchk` 0. Every
+ * checker must already be built (the build site's job, src/opt/dfamemo.c). */
+static Prod *prod_open(Ctx *cx, const Nfa *nfa, const Dfa *d)
+{
+    if (nfa->nchk == 0) return NULL;
+    Prod *pr = pcrec_arena_alloc(&cx->arena, sizeof *pr);
+    pr->cx = cx;
+    pr->nfa = nfa;
+    pr->d = d;
+    pr->slot = pcrec_arena_alloc(&cx->arena, (size_t)nfa->nchk * sizeof(int));
+    for (int c = 0; c < nfa->nchk; c++) {
+        DFA_INVARIANT(cx, nfa->chks[c].m != NULL,
+                      "a checker-bearing DFA build whose checker was not "
+                      "built (the build site's checker_build was bypassed)");
+        bool cons = (ChkSide)nfa->chks[c].side == CHK_CONSUMED;
+        pr->slot[c] = cons ? pr->ncons++ : -1;
+        pr->upcoming |= !cons;
+    }
+    prod_tmp(pr, 2 * pr->ncons > PAY_OBL ? 2 * pr->ncons : PAY_OBL);
+    pr->tmp[PAY_DIST] = 0;
+    idtab_open(&pr->pay, cx, d, true, 2, pr->tmp, PAY_OBL);
+    /* [CHECKERS] U2c-3 the sparse tuple's per-slot facts; id 0 is the empty
+     * tuple, every component at its start */
+    const int ns = pr->ncons ? pr->ncons : 1;
+    pr->start_q = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(int));
+    pr->wslot = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(int));
+    pr->keep = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(uint32_t));
+    pr->cq = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(int));
+    pr->cqstamp = pcrec_arena_alloc(&cx->arena, (size_t)ns * sizeof(uint32_t));
+    for (int c = 0; c < nfa->nchk; c++)
+        if (pr->slot[c] >= 0) {
+            pr->start_q[pr->slot[c]] = nfa->chks[c].m->start;
+            pr->wslot[pr->slot[c]] = nfa->chks[c].m->reach;
+        }
+    idtab_open(&pr->gchk, cx, d, true, 0, pr->tmp, 0);
+    /* [CHECKERS] r161 COMPLEXITY-3 the projection's walk table is the
+     * NFA's, built with its priming table (one per Nfa) */
+    DFA_INVARIANT(cx, pr->ncons == 0 || nfa->prime != NULL,
+                  "a build with a consumed-side checker and no priming "
+                  "table (the build site's priming walk was bypassed)");
+    if (pr->ncons) {
+        pr->near_off = nfa->prime->near_off;
+        pr->near_slot = nfa->prime->near_slot;
+    }
+    return pr;
+}
+
+/* ---- [CHECKERS] U2c-3 THE PRIMING WALK (checkers.md §3.6) ----
+ *
+ * The priming table is a DFA over UNPROJECTED tuples of the consumed-side
+ * checkers' states: its rows are the tuples reachable from the start tuple
+ * by stepping every component on the same byte, its classes the join of the
+ * checkers' own byte classes. It reads the checker list and nothing of any
+ * machine's threads, so one table per `Nfa` serves every machine over it,
+ * and each machine's start-index column (`Dfa.seedcol`) projects a row's
+ * tuple against its own start state (§3.2 item 4) when that state interns.
+ *
+ * THE MACHINE THE WALK'S BUDGETS ARE FOR (r161 IDENTITY-1): the walk runs
+ * for a HOST build and declines with the HOST's kind, through the one
+ * decline exit: a mandatory host's priming overflow refuses the compile, an
+ * optional host's declines (its decline frame, `decline_framed`), so an
+ * optional build never refuses whatever order the builds over the Nfa run
+ * in. Its charges and its decline name one of these two records (no states,
+ * no island), indexed by the host's `optional`; read only by
+ * `subset_charge` and `dfa_decline` (`optional`, `island`). */
+static const Dfa prime_machine[2] = { [0] = { .optional = false },
+                                      [1] = { .optional = true } };
+
+static void near_table(Ctx *cx, const Nfa *nfa, const Dfa *pm, PcrecPrime *pt);
+
+/* Refines `cls[0..256)` (currently `*ncls` classes) by checker `m`'s own
+ * byte classes: two bytes stay together iff they shared a class AND share
+ * `m`'s. `map` is scratch of at least 256 x 256 ints. */
+static void prime_refine(int *cls, int *ncls, const PcrecChkMachine *m, int *map)
+{
+    const int w = m->ncls;
+    for (int i = 0; i < *ncls * w; i++) map[i] = -1;
+    int nn = 0;
+    for (int b = 0; b < 256; b++) {
+        int *slot = &map[cls[b] * w + m->clsmap[b]];
+        if (*slot < 0) *slot = nn++;
+        cls[b] = *slot;
+    }
+    *ncls = nn;
+}
+
+/* ---- [CHECKERS] U3 step 3d-A the priming walk's SHAPE (checkers.md step
+ * 3d-A) ---------------------------------------------------------------------
+ *
+ * Every primed seed re-reads the `before` bytes ahead of it as a dependent
+ * chain of table loads. Two facts of the table short-circuit that walk
+ * where the table proves most of the window irrelevant, both EXACT against
+ * the plain walk from row 0 (no premise beyond the walk's own):
+ *   SYNC  a class whose column is one row for every row: the walk's row
+ *         after a byte of that class does not depend on the row before, so
+ *         the emitted walk scans back for the latest such byte in the
+ *         window and walks on from its row (none: the plain walk);
+ *   FOLD  one class, and the row after k steps from row 0 is k for every
+ *         k <= `before`: the row is `min(k, before)`, k the bytes the
+ *         window holds, with no table read. Bounded windows only.
+ * They overlap only at `before` = 1 (a constant column steps every row to
+ * one row, so FOLD's identity fails from k = 2); there FOLD wins, by the
+ * table's order. Compile cost: one pass over the table's cells (SYNC) and
+ * at most `before` steps, each a row of the table (FOLD). Neither is charged
+ * to a budget of its own: the table was charged to
+ * PCREC_MAX_LOOKAROUND_DFA_CELLS (`look_cells_charge`) and the row bound
+ * when it was built, and the facts are O(nrows x ncls) over those cells and
+ * O(`before`). */
+static bool prime_fold_applies(const PcrecPrime *pt)
+{
+    if (pt->ncls != 1 || pt->before < 0 || pt->before >= pt->nrows) return false;
+    for (int k = 1; k <= pt->before; k++)
+        if (pt->tr[k - 1] != k) return false;
+    return true;
+}
+
+/* SYNC applies when some class of the finished table is synchronizing
+ * (`pt->sync[q] >= 0`, written by `prime_walk_facts` before the rows run). */
+static bool prime_sync_applies(const PcrecPrime *pt)
+{
+    for (int q = 0; q < pt->ncls; q++)
+        if (pt->sync[q] >= 0) return true;
+    return false;
+}
+
+/* The shapes, first match; the LAST row (WALK, the plain window walk) is the
+ * fallback `PCREC_FIRST_ROW` takes without asking, so it has no test. Each
+ * row's index is its shape (`PcrecPrimeWalk`), and `shape` repeats it. */
+static const struct {
+    const char    *name;
+    PcrecPrimeWalk shape;
+    bool         (*applies)(const PcrecPrime *);
+} prime_walk_rows[] = {
+    [PCREC_PRIME_FOLD] = { "fold", PCREC_PRIME_FOLD, prime_fold_applies },
+    [PCREC_PRIME_SYNC] = { "sync", PCREC_PRIME_SYNC, prime_sync_applies },
+    [PCREC_PRIME_WALK] = { "walk", PCREC_PRIME_WALK, NULL },
+};
+_Static_assert(sizeof prime_walk_rows / sizeof prime_walk_rows[0] == PCREC_PRIME_NSHAPES,
+               "prime_walk_rows[] has one row per PcrecPrimeWalk shape");
+
+const char *pcrec_prime_walk_name(PcrecPrimeWalk w)
+{
+    return prime_walk_rows[w].name;
+}
+
+/* Writes `pt->sync` and `pt->walk` from the finished table. */
+static void prime_walk_facts(Ctx *cx, PcrecPrime *pt)
+{
+    int *sync = pcrec_arena_alloc(&cx->arena, (size_t)pt->ncls * sizeof *sync);
+    for (int q = 0; q < pt->ncls; q++) {
+        const int to = pt->tr[q];
+        sync[q] = to;
+        for (int r = 1; r < pt->nrows && sync[q] >= 0; r++)
+            if (pt->tr[(size_t)r * (size_t)pt->ncls + (size_t)q] != to) sync[q] = -1;
+    }
+    pt->sync = sync;
+    pt->walk = PCREC_FIRST_ROW(prime_walk_rows, r, r->applies(pt))->shape;
+}
+
+/* The priming table of `nfa` (NULL: no consumed-side checker), with the
+ * projection's walk table, its budgets and decline `pm`'s. */
+static const PcrecPrime *prime_walk_body(Ctx *cx, const Nfa *nfa, int maxrows,
+                                         int maxcells, const Dfa *pm)
+{
+    int ncons = 0;
+    for (int c = 0; c < nfa->nchk; c++)
+        ncons += (ChkSide)nfa->chks[c].side == CHK_CONSUMED;
+    if (ncons == 0) return NULL;
+    const PcrecChkMachine **cm =
+        pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof *cm);
+    PcrecPrime *pt = pcrec_arena_alloc(&cx->arena, sizeof *pt);
+    pt->ncons = ncons;
+    int k = 0;
+    for (int c = 0; c < nfa->nchk; c++) {
+        if ((ChkSide)nfa->chks[c].side != CHK_CONSUMED) continue;
+        const PcrecChkMachine *m = nfa->chks[c].m;
+        DFA_INVARIANT(cx, m != NULL, "the priming walk met a checker that "
+                      "was not built (the build site's checker_build was "
+                      "bypassed)");
+        cm[k++] = m;
+    }
+    /* [CHECKERS] U2e-2 R4 the consumed side's byte reach, the one fold */
+    pt->before = pcrec_nfa_side_reach(nfa, CHK_CONSUMED);
+    /* the classes: the join of every consumed checker's byte classes */
+    int cls[256] = {0}, ncls = 1;
+    int *map = pcrec_arena_alloc(&cx->arena, (size_t)256 * 256 * sizeof(int));
+    for (int i = 0; i < ncons; i++) prime_refine(cls, &ncls, cm[i], map);
+    uint8_t rep[256];
+    bool seen[256] = {false};
+    for (int b = 0; b < 256; b++) {
+        pt->clsmap[b] = (uint8_t)cls[b];
+        if (!seen[cls[b]]) { seen[cls[b]] = true; rep[cls[b]] = (uint8_t)b; }
+    }
+    pt->ncls = ncls;
+    /* the build-site row's two limit columns as one row bound, as
+     * `pcrec_build_dfa` combines them (`maxcells / ncell`) */
+    int lim = maxrows;
+    if (lim > maxcells / ncls) lim = maxcells / ncls;
+    int *cur = pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof(int));
+    int *nxt = pcrec_arena_alloc(&cx->arena, (size_t)ncons * sizeof(int));
+    for (int i = 0; i < ncons; i++) cur[i] = cm[i]->start;
+    IdTab t;
+    idtab_open(&t, cx, pm, true, 0, cur, ncons);
+    /* [CHECKERS] U3 step 3 site B: each priming ROW interned is `ncls` cells */
+    int counted = t.n;
+    look_cells_charge(cx, pm->optional, (long long)t.n * ncls);
+    int *tr = NULL;
+    size_t trcap = 0;
+    for (int r = 0; r < t.n; r++) {
+        memcpy(cur, idtab_at(&t, r), (size_t)ncons * sizeof(int));
+        for (int q = 0; q < ncls; q++) {
+            for (int i = 0; i < ncons; i++) {
+                const PcrecChkMachine *m = cm[i];
+                nxt[i] = cur[i] < 0 ? -1
+                       : m->tr[(size_t)cur[i] * (size_t)m->ncls + m->clsmap[rep[q]]];
+            }
+            int id = idtab_intern(&t, nxt, ncons);
+            if (t.n > counted) {
+                look_cells_charge(cx, pm->optional, (long long)(t.n - counted) * ncls);
+                counted = t.n;
+            }
+            /* each ROW is tested at interning (§3.6), against both columns */
+            if (id >= lim)
+                dfa_decline(cx, pm, DK_STATES,
+                            (DeclineArg){ lim, 0, "states" });
+            size_t need = (size_t)(r + 1) * (size_t)ncls;
+            if (need > trcap) {
+                size_t ncap = trcap ? trcap * 2 : (size_t)ncls * 16;
+                while (ncap < need) ncap *= 2;
+                tr = arena_regrow(&cx->arena, tr, trcap * sizeof(int),
+                                  ncap * sizeof(int));
+                trcap = ncap;
+            }
+            tr[(size_t)r * (size_t)ncls + (size_t)q] = id;
+        }
+    }
+    pt->nrows = t.n;
+    pt->tr = tr;
+    pt->tup = pcrec_arena_alloc(&cx->arena,
+                                (size_t)t.n * (size_t)ncons * sizeof(int));
+    for (int r = 0; r < t.n; r++)
+        memcpy(pt->tup + (size_t)r * (size_t)ncons, idtab_at(&t, r),
+               (size_t)ncons * sizeof(int));
+    near_table(cx, nfa, pm, pt);
+    prime_walk_facts(cx, pt);
+    return pt;
+}
+
+/* The priming walk's call, for `decline_framed`. */
+typedef struct {
+    Nfa *nfa;
+    int maxrows, maxcells;
+    bool optional;
+} PrimeCall;
+
+static void prime_call(Ctx *cx, void *arg)
+{
+    PrimeCall *a = arg;
+    a->nfa->prime = prime_walk_body(cx, a->nfa, a->maxrows, a->maxcells,
+                                    &prime_machine[a->optional]);
+}
+
+static bool decline_framed(Ctx *cx, Dfa *d, bool optional,
+                           void (*body)(Ctx *, void *), void *arg);
+
+bool pcrec_prime_walk(Ctx *cx, Nfa *nfa, int maxrows, int maxcells,
+                      Dfa *host, bool optional)
+{
+    PrimeCall a = { nfa, maxrows, maxcells, optional };
+    return decline_framed(cx, host, optional, prime_call, &a);
 }
 
 /* A DEFERRED BRANCH: the split edge the walk has not taken yet, with the
@@ -877,6 +1951,7 @@ typedef struct {
     int s;      /* NFA state to resume at */
     int ctx;    /* the context that branch runs in */
     int push;   /* loop entry to open on resume, or -1 */
+    int pid;    /* [CHECKERS] U2b the path's payload (0: the empty one) */
 } Cont;
 
 typedef struct {
@@ -889,7 +1964,7 @@ typedef struct {
  * entry to open on resume) onto `k`, growing the arena-backed stack (doubling
  * from 128) as needed -- the explicit stack standing in for the pre-K18
  * closure's C recursion (see clo_walk). */
-static void cont_push(ContStack *k, int s, int ctx, int push)
+static void cont_push(ContStack *k, int s, int ctx, int push, int pid)
 {
     if (k->n == k->cap) {
         size_t ncap = k->cap ? k->cap * 2 : 128;
@@ -900,6 +1975,7 @@ static void cont_push(ContStack *k, int s, int ctx, int push)
     k->v[k->n].s = s;
     k->v[k->n].ctx = ctx;
     k->v[k->n].push = push;
+    k->v[k->n].pid = pid;
     k->n++;
 }
 
@@ -946,9 +2022,119 @@ static int eps_edge(const NState *st, int i)
     case N_EOL:
     case N_CTX:
     case N_GSTART:
-    case N_CSTART:  return i == 0 ? st->t1 : -2;
+    case N_CSTART:
+    /* [CHECKERS] U2 a checker row consumes nothing: an epsilon here, and
+     * counted passable like every assertion (the over-approximation above). */
+    case N_CHK:     return i == 0 ? st->t1 : -2;
     }
     return -2;
+}
+
+/* [CHECKERS] U2c-3 THE PROJECTION'S WALK TABLE (checkers.md §3.2 item 4,
+ * the sparse form, r129 D7): for each consumed checker c, one backward walk
+ * from its `N_CHK` over the NFA's edges (an epsilon edge costs 0 bytes, a
+ * consuming one 1) that STOPS at depth `w_c`, recording each consuming
+ * state it reaches in fewer than `w_c` bytes; stored per NFA state
+ * (`PcrecPrime.near_off`/`near_slot`, the slot a checker's consumed-side
+ * index, as `prod_open` numbers it). It reads only the NFA and the
+ * checkers' reaches, so it is built ONCE per Nfa, with the priming table
+ * (r161 COMPLEXITY-3: it was rebuilt per product build). CHARGED to the
+ * subset budget by its WORK, not its cells: every state a walk enters and
+ * every edge it crosses (each state is entered once per checker, by stamp,
+ * so a shared epsilon region is re-walked once per checker within reach:
+ * the charge reads that; the multi-source walk that removes it is the
+ * planned distance primitive, checkers.md COMPLEXITY-6(a)). */
+static void near_table(Ctx *cx, const Nfa *nfa, const Dfa *pm, PcrecPrime *pt)
+{
+    const int n = nfa->n;
+    int *slot = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->nchk ? nfa->nchk : 1) * sizeof(int));
+    for (int c = 0, k = 0; c < nfa->nchk; c++)
+        slot[c] = (ChkSide)nfa->chks[c].side == CHK_CONSUMED ? k++ : -1;
+    /* predecessor lists (CSR): edge p -> s, weight 1 iff p consumes */
+    int *poff = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    int ne = 0;
+    for (int i = 0; i < n; i++) {
+        const NState *st = &nfa->st[i];
+        if (st->k == N_CLASS) { if (st->t1 >= 0) { poff[st->t1]++; ne++; } continue; }
+        for (int k = 0, t; (t = eps_edge(st, k)) != -2; k++)
+            if (t >= 0) { poff[t]++; ne++; }
+    }
+    for (int i = 0, acc = 0; i <= n; i++) { int c = i < n ? poff[i] : 0; poff[i] = acc; acc += c; }
+    int *fill = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    memcpy(fill, poff, (size_t)(n + 1) * sizeof(int));
+    int *psrc = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1) * sizeof(int));
+    uint8_t *pw = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1));
+    for (int i = 0; i < n; i++) {
+        const NState *st = &nfa->st[i];
+        if (st->k == N_CLASS) {
+            if (st->t1 >= 0) { psrc[fill[st->t1]] = i; pw[fill[st->t1]++] = 1; }
+            continue;
+        }
+        for (int k = 0, t; (t = eps_edge(st, k)) != -2; k++)
+            if (t >= 0) { psrc[fill[t]] = i; pw[fill[t]++] = 0; }
+    }
+    /* the walks: level by level (Dial's buckets for 0/1 weights) */
+    uint32_t *seen = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(uint32_t));
+    int *lvl = pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
+    int *nxt = pcrec_arena_alloc(&cx->arena, (size_t)(ne ? ne : 1) * sizeof(int));
+    int *ps = NULL, *pslot = NULL;   /* recorded (state, slot) pairs */
+    size_t np = 0, pcap = 0;
+    /* each checker's `N_CHK` nodes (CSR), found in one pass, not per checker */
+    int *coff = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->nchk + 1) * sizeof(int));
+    for (int i = 0; i < n; i++) if (nfa->st[i].k == N_CHK) coff[nfa->st[i].chk]++;
+    for (int c = 0, acc = 0; c <= nfa->nchk; c++) { int k = c < nfa->nchk ? coff[c] : 0; coff[c] = acc; acc += k; }
+    int *cnode = pcrec_arena_alloc(&cx->arena, (size_t)(coff[nfa->nchk] ? coff[nfa->nchk] : 1) * sizeof(int));
+    int *cfill = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->nchk + 1) * sizeof(int));
+    memcpy(cfill, coff, (size_t)(nfa->nchk + 1) * sizeof(int));
+    for (int i = 0; i < n; i++) if (nfa->st[i].k == N_CHK) cnode[cfill[nfa->st[i].chk]++] = i;
+    uint32_t gen = 0;
+    long long work = 0;   /* states entered + edges crossed: the charge */
+    for (int c = 0; c < nfa->nchk; c++) {
+        const int sl = slot[c], w = sl < 0 ? 0 : nfa->chks[c].m->reach;
+        if (w <= 0) continue;    /* consumed none, unbounded, or always reset */
+        gen++;
+        int nl = 0;
+        for (int e = coff[c]; e < coff[c + 1]; e++) {
+            seen[cnode[e]] = gen;
+            lvl[nl++] = cnode[e];
+        }
+        for (int depth = 0; nl > 0 && depth < w; depth++) {
+            int nn = 0;
+            for (int h = 0; h < nl; h++) {   /* `lvl` grows: the 0-closure */
+                const int x = lvl[h];
+                const NKind xk = nfa->st[x].k;
+                work += 1 + (poff[x + 1] - poff[x]);
+                if (xk == N_CLASS || xk == N_CSTART) {
+                    if (np == pcap) {
+                        size_t ncap = pcap ? pcap * 2 : 64;
+                        ps = arena_regrow(&cx->arena, ps, pcap * sizeof(int), ncap * sizeof(int));
+                        pslot = arena_regrow(&cx->arena, pslot, pcap * sizeof(int), ncap * sizeof(int));
+                        pcap = ncap;
+                    }
+                    ps[np] = x;
+                    pslot[np++] = sl;
+                }
+                for (int e = poff[x]; e < poff[x + 1]; e++) {
+                    const int p = psrc[e];
+                    if (seen[p] == gen) continue;
+                    if (pw[e] == 0) { seen[p] = gen; lvl[nl++] = p; }
+                    else nxt[nn++] = p;
+                }
+            }
+            nl = 0;
+            for (int h = 0; h < nn; h++)
+                if (seen[nxt[h]] != gen) { seen[nxt[h]] = gen; lvl[nl++] = nxt[h]; }
+        }
+    }
+    subset_charge(cx, pm, work);
+    int *noff = pcrec_arena_alloc(&cx->arena, (size_t)(n + 1) * sizeof(int));
+    int *nslot = pcrec_arena_alloc(&cx->arena, (size_t)(np ? np : 1) * sizeof(int));
+    for (size_t i = 0; i < np; i++) noff[ps[i]]++;
+    for (int i = 0, acc = 0; i <= n; i++) { int k = i < n ? noff[i] : 0; noff[i] = acc; acc += k; }
+    memcpy(fill, noff, (size_t)(n + 1) * sizeof(int));
+    for (size_t i = 0; i < np; i++) nslot[fill[ps[i]]++] = pslot[i];
+    pt->near_off = noff;
+    pt->near_slot = nslot;
 }
 
 /* One flag per NFA state: 1 iff the state lies on an epsilon cycle (its
@@ -1000,6 +2186,18 @@ static uint8_t *eps_cyclic(Arena *ar, const Nfa *nfa)
     return cyc;
 }
 
+/* [CHECKERS] U2b one closure's OUTPUT BUFFER: the thread list, its
+ * payload column (NULL on a checker-free build) and the capacity. A
+ * checker-free closure emits each NFA state at most once, so `nfa->n`
+ * bounds it; a product closure can emit a state once per payload, so its
+ * buffer GROWS, the grown entries charged to the subset budget first
+ * (§3.2 item 2: an overrunning closure is a K7 decline, never an overrun). */
+typedef struct {
+    int *list;
+    int *pay;
+    int  cap;
+} VBuf;
+
 /* Per-COMPILE closure scratch. THREAD SCOPING (note §5 item 11, TS-3): this
  * is an automatic local of pcrec_build_dfa (see its declaration) and every
  * buffer it holds comes from that compile's own arena, so two concurrent
@@ -1010,20 +2208,40 @@ typedef struct {
     Ctx      *cx;     /* K61: the owning compile, for DFA_INVARIANT's refusal */
     Marks     seen;   /* ctx-0 memo: the pre-K18 per-state stamp array */
     Marks     emit;   /* global per-state dedup for the emitted thread list */
-    PMemo     memo;   /* (state, ctx) memo, ctx != 0 only */
-    LCtxTab   ctxs;
+    Memo      memo;   /* (state, ctx) memo, ctx != 0 only (payload 0) */
+    IdTab     ctxs;   /* the open-loop contexts (lctx) */
     ContStack ks;
     /* [UCP] U2 the machine's context-list facts the closure's arms read. */
     const int8_t *cbit;
     int       ns_bit;
     const uint8_t *lcyc;   /* [OPT-CLOSURE-CTX] per state: on an eps cycle */
+    /* [CHECKERS] U2b the checker product (NULL on a checker-free build)
+     * and its two (state, ctx, payload) memos, the walk's and the output's. */
+    Prod     *pr;
+    Memo      tmemo, temit;
+    /* the closure OUTPUT buffers, one per (position view, atom) */
+    VBuf     *vb;
 } CloScratch;
+
+
+/* [CHECKERS] U2b HOW A WALK MAY MEET `N_ACCEPT` (checkers.md Part 8's
+ * accept-admission field, §3.9; the row FIRED at U2d): ADMIT (every
+ * emitted machine today), ZERO_AFTER (= the row's NONE: the checker-free
+ * [FINDALL-NEXT] notempty root only, the accept zeroed after the closure,
+ * `Mach.noacc`'s rule, kept because its bytes are the shipped ones) and
+ * NO_NEW (the walk does not enter `N_ACCEPT` with a NEW accept: every
+ * product build's notempty root, where a tentative accept made in the start
+ * closure would resolve to the very empty match the retry rejects, r133
+ * SEEDS-1, and the reverse machine's RESOLVE phase, U2d). A CARRIED
+ * tentative (an `N_ACCEPT` thread whose payload has `dist > 0`) is not new
+ * and reads the ADMIT row under any admission (`clo_accept`). */
+typedef enum { ACC_ADMIT, ACC_ZERO_AFTER, ACC_NO_NEW } AccAdmit;
 
 typedef struct {
     Ctx      *cx;     /* K61: the owning compile, for DFA_INVARIANT's refusal */
     Nfa      *nfa;
-    LCtxTab  *ctxs;
-    PMemo    *memo;
+    IdTab    *ctxs;
+    Memo     *memo;
     ContStack *ks;
     uint32_t *seen0;   /* the empty-context fast path's stamp array */
     uint32_t *emitted; /* global per-state dedup for `out` */
@@ -1091,7 +2309,32 @@ typedef struct {
     /* [OPT-CLOSURE-CTX] per NFA state, eps_cyclic's flag: only a loop entry
      * with it set ever opens a context (see eps_edge). */
     const uint8_t *lcyc;
+    /* [CHECKERS] U2b the checker product's part of the walk, NULL on a
+     * checker-free build. Behind a pointer, not inline (r154
+     * CHECKER-FREE-COST): the checker-free walk's `Clo` stays the size gcc
+     * keeps in registers, measured +3.8% instructions on a closure-bound
+     * compile with these members inline. */
+    struct CloProd *p;
 } Clo;
+
+/* [CHECKERS] U2b the product walk's own state (Clo.p). `pr` the product;
+ * `pay`/`cap` the output's payload column and capacity (this position's
+ * consumed-side tuple is `pr`'s expansion, `gchk_get`); `adist` the least distance of a certain
+ * accept so far (-1: none); `adm` the accept admission; `up_abs`, r153
+ * REV-EDGE, is THIS machine's UPCOMING side absent here (checkers.md
+ * §3.4's boundary table): forward the right (`end_ok`), reverse the left,
+ * which no closure position has (the reverse edge is the EDGE ACCEPT, read
+ * at the termination). Where it holds, a pending obligation resolves as if
+ * its checker died. Set from `sides_of`. */
+typedef struct CloProd {
+    Prod     *pr;
+    Memo     *tmemo, *temit;
+    int      *pay;
+    int       cap;
+    int       adist;
+    AccAdmit  adm;
+    bool      up_abs;
+} CloProd;
 
 /* Bit `k` of a context atom vector, 0 when the machine has no such entry. */
 static inline int ctx_bit(uint32_t vec, int k)
@@ -1113,13 +2356,105 @@ static inline int ctx_bit(uint32_t vec, int k)
  * oversized 20,000x (R23 S5). It is NOT covered by the stack-top invariant at
  * the redirect, and vice versa: on the design lane's broken prototype the
  * stack-top check fired 358 times in 4,369 patterns while this one stayed
- * silent, and §3's proof rests on the one that stayed silent (R23 S9/S10). */
-static int clo_open(Clo *cl, int ctx, int s)
+ * silent, and §3's proof rests on the one that stayed silent (R23 S9/S10).
+ *
+ * Always inlined (r154 CHECKER-FREE-COST): an out-of-line call takes the
+ * walk's `Clo` address and keeps the whole record in memory, measured as
+ * ~30 extra stores per closure. */
+static inline __attribute__((always_inline))
+int clo_open(Clo *cl, int ctx, int s)
 {
     DFA_INVARIANT(cl->cx, lctx_find(cl->ctxs, ctx, s) < 0,
                   "DFA closure tried to open an already-open loop "
                   "(open-loop-context no-repeats premise violated)");
     return lctx_intern(cl->ctxs, ctx, s);
+}
+
+/* [CHECKERS] U2b emits thread (s, pid) into a product closure's output
+ * once per closure (dedup on (NFA state, payload), §3.2 item 1's site
+ * (ii)), growing the buffer with its growth charged first. */
+static void clo_emit(Clo *cl, int s, int pid)
+{
+    if (pid == 0) {
+        if (cl->emitted[s] == cl->gen) return;
+        cl->emitted[s] = cl->gen;
+    } else if (!memo_add(cl->p->temit, s, -1, pid)) {
+        return;
+    }
+    CloProd *cp = cl->p;
+    if (cl->nout == cp->cap) {
+        int ncap = cp->cap * 2;
+        subset_charge(cl->cx, cp->pr->d, 2LL * cp->cap);   /* list + column */
+        cl->out = arena_regrow(&cl->cx->arena, cl->out, (size_t)cp->cap * sizeof(int),
+                               (size_t)ncap * sizeof(int));
+        cp->pay = arena_regrow(&cl->cx->arena, cp->pay, (size_t)cp->cap * sizeof(int),
+                               (size_t)ncap * sizeof(int));
+        cp->cap = ncap;
+    }
+    cl->out[cl->nout] = s;
+    cp->pay[cl->nout] = pid;
+    cl->nout++;
+}
+
+/* [CHECKERS] U2b what a product thread reaching `N_ACCEPT` does (§3.4's
+ * ACCEPT table), by (admission, direction, obligation pending). CERTAIN
+ * records the accept and its distance; the forward (pruning) machine then
+ * STOPS the walk, lower threads pruned at both prune sites, which is also
+ * why the least distance recorded is the FIRST in priority order there,
+ * while the reverse machine keeps walking and keeps the least (§3.9).
+ * TENTATIVE keeps the thread (ACCEPT, payload) as an entry and prunes
+ * nothing: the threads below it are its SHADOW. */
+typedef enum { AE_REFUSE, AE_CERTAIN_STOP, AE_CERTAIN_GO, AE_TENTATIVE } AccEffect;
+/* One row per admission (r153 INTERN-FAMILY: ZERO_AFTER's meaning lives in
+ * its row, not at the reader): `effect` is the product walk's arm by
+ * (direction, obligation pending), and `zero_after` zeroes the views'
+ * accept AFTER the closure (`make_state_t`), every machine's reader, with
+ * or without a product. ZERO_AFTER walks as ADMIT does and is then zeroed. */
+typedef struct {
+    AccEffect effect[2][2];
+    bool      zero_after;
+} AccAdmitRow;
+static const AccAdmitRow acc_admit[3] = {
+    /*                       reverse (no prune)              forward (prune)          zero after */
+    /*                       certain        pending          certain          pending */
+    [ACC_ADMIT]      = { { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } }, false },
+    [ACC_ZERO_AFTER] = { { { AE_CERTAIN_GO, AE_TENTATIVE }, { AE_CERTAIN_STOP, AE_TENTATIVE } }, true  },
+    [ACC_NO_NEW]     = { { { AE_REFUSE,     AE_REFUSE    }, { AE_REFUSE,       AE_REFUSE    } }, false },
+};
+
+/* [CHECKERS] U2b the `N_ACCEPT` arm of a product walk; true when the walk
+ * must stop (a forward certain accept).
+ *
+ * [CHECKERS] U2d an admission row governs NEW accepts only. A thread at
+ * `N_ACCEPT` whose payload has `dist > 0` is a CARRIED tentative: its
+ * accept was made bytes ago, under its own state's admission, and has only
+ * aged in place since (`prod_pre`; a new accept has `dist` 0, the member's
+ * definition). So it reads the ADMIT row whatever this walk's admission:
+ * the RESOLVE phase (NO_NEW, checkers.md §3.9) refuses every accept made
+ * below `search_from` and keeps resolving the tentatives made above it,
+ * whose `adist` it must report. The notempty root never meets one (its
+ * pre-set is the root). */
+static bool clo_accept(Clo *cl, int s, int pid)
+{
+    CloProd *cp = cl->p;
+    const AccAdmit adm = pay_dist(cp->pr, pid) > 0 ? ACC_ADMIT : cp->adm;
+    switch (acc_admit[adm].effect[cl->prune][pay_pending(cp->pr, pid)]) {
+    case AE_REFUSE:
+        return false;
+    case AE_TENTATIVE:
+        clo_emit(cl, s, pid);
+        return false;
+    case AE_CERTAIN_STOP:
+    case AE_CERTAIN_GO: {
+        int d = pay_dist(cp->pr, pid);
+        cl->accept |= 1u;   /* `NState.dist` is 0: §3.1's non-combination */
+        if (cl->first < 0) cl->first = 0;
+        if (cp->adist < 0 || d < cp->adist) cp->adist = d;
+        if (cl->prune) { cl->ks->n = 0; return true; }
+        return false;
+    }
+    }
+    return false;
 }
 
 /* Walk the epsilon graph from `s` in preference order, emitting N_CLASS
@@ -1143,7 +2478,7 @@ static int clo_open(Clo *cl, int ctx, int s)
  * t2 and is popped first -- so the thread list is identical, which is checked
  * by emitted-source diff rather than argued. What changes is that C-stack
  * depth no longer depends on the pattern at all, the Theta(d^2) frames become
- * 12 bytes each of arena, and pcrec_compile() on a caller's thread stops
+ * 16 bytes each of arena, and pcrec_compile() on a caller's thread stops
  * caring how big that thread's stack is (TS-3).
  *
  * Carrying `ctx` in the deferred branch is also what discharges the design's
@@ -1153,8 +2488,14 @@ static int clo_open(Clo *cl, int ctx, int s)
  * ancestor's entries and the ancestor's redirect scan reads the wrong loops
  * (R23 S3 -- a silently MISSED empty-iteration redirect, verbatim the defect
  * this code exists to repair). Here the branch's context is an immutable
- * interned chain that nothing can rewrite. */
-static void clo_walk(Clo *cl, int s)
+ * interned chain that nothing can rewrite.
+ *
+ * [CHECKERS] r154 CHECKER-FREE-COST `prod` is a COMPILE-TIME constant:
+ * this body is instantiated twice (via `make_state_plain` / `make_state_prod`,
+ * `build_kinds`' `make`) and the build picks one once (`Mach.make`), so a
+ * checker-free closure WALK carries no product test (r155 COST-1). */
+static inline __attribute__((always_inline))
+void clo_walk(Clo *cl, int s, int pid, const bool prod)
 {
     int ctx = 0;   /* the empty open-loop stack */
 
@@ -1199,7 +2540,7 @@ static void clo_walk(Clo *cl, int s)
                                   "DFA closure found an open loop that is "
                                   "not the walk's open-loop-context stack "
                                   "top (loop nesting is not proper)");
-                    ctx = cl->ctxs->v[at].parent;
+                    ctx = lctx_parent(cl->ctxs, at);
                     s = st->exit_is_t2 ? st->t2 : st->t1;
                     continue;
                 }
@@ -1214,16 +2555,22 @@ static void clo_walk(Clo *cl, int s)
              * it one hash probe replacing one array access 15.7 million times
              * (note §2a). Nearly all traffic is here -- 353 of 555 corpus
              * patterns never leave ctx 0. */
+            /* [CHECKERS] U2b a path carrying a payload is its own key:
+             * (state, ctx, payload), §3.2 item 1's site (i). */
+            if (prod && pid != 0) {
+                if (!memo_add(cl->p->tmemo, s, ctx, pid)) break;
+            } else
             if (ctx == 0) {
                 if (cl->seen0[s] == cl->gen) break;
                 cl->seen0[s] = cl->gen;
-            } else if (!pmemo_add(cl->memo, s, ctx)) {
+            } else if (!memo_add(cl->memo, s, ctx, 0)) {
                 break;
             }
 
             switch (st->k) {
             case N_CLASS:
             case N_WCHAR:   /* [UCP] U3 a character edge is a thread too */
+                if (prod) { clo_emit(cl, s, pid); break; }
                 /* A GLOBAL per-state dedup, deliberately not per-context: a
                  * thread's future depends only on its NFA state, so the first
                  * (highest-priority) occurrence is the only one that can
@@ -1236,6 +2583,10 @@ static void clo_walk(Clo *cl, int s)
                 }
                 break;
             case N_ACCEPT:
+                if (prod) {
+                    if (clo_accept(cl, s, pid)) return;
+                    break;
+                }
                 cl->accept |= (uint8_t)(1u << st->dist);
                 if (cl->first < 0) cl->first = st->dist;
                 /* With prune on, lower-priority threads are cut: nothing
@@ -1250,7 +2601,7 @@ static void clo_walk(Clo *cl, int s)
                 continue;
             case N_SPLIT:
                 if (!st->loop) {
-                    cont_push(cl->ks, st->t2, ctx, -1);
+                    cont_push(cl->ks, st->t2, ctx, -1, pid);
                     s = st->t1;
                     continue;
                 }
@@ -1259,7 +2610,7 @@ static void clo_walk(Clo *cl, int s)
                      * t2 leaves the loop and resumes at this context. A loop
                      * no epsilon path re-enters opens nothing: it can never
                      * redirect (see eps_edge). */
-                    cont_push(cl->ks, st->t2, ctx, -1);
+                    cont_push(cl->ks, st->t2, ctx, -1, pid);
                     if (cl->lcyc[s]) ctx = clo_open(cl, ctx, s);
                     s = st->t1;
                     continue;
@@ -1270,7 +2621,7 @@ static void clo_walk(Clo *cl, int s)
                  * walk that never gets back to the body -- because the exit
                  * branch reached ACCEPT and pruning cut everything below it
                  * -- never mints the body's context at all. */
-                cont_push(cl->ks, st->t2, ctx, cl->lcyc[s] ? s : -1);
+                cont_push(cl->ks, st->t2, ctx, cl->lcyc[s] ? s : -1, pid);
                 s = st->t1;
                 continue;
             case N_EOL:
@@ -1324,6 +2675,33 @@ static void clo_walk(Clo *cl, int s)
                 if (!cl->end_ok && ctx_bit(cl->right, cl->ns_bit)) break;
                 s = st->t1;
                 continue;
+            /* [CHECKERS] U2b a checker row (checkers.md §3.4's N_CHK
+             * table, by side): a CONSUMED checker is read from this
+             * position's `gchk` (accepting XOR holds-if-out passes; else the
+             * thread dies here); an UPCOMING one adds its obligation to the
+             * path's payload, resolved at once. */
+            case N_CHK: {
+                DFA_INVARIANT(cl->cx, prod,
+                              "a checker node (N_CHK) reached a closure with "
+                              "no checker product (Nfa.nchk was not set)");
+                const int c = st->chk;
+                const PcrecChk *ce = &cl->nfa->chks[c];
+                switch ((ChkSide)ce->side) {
+                case CHK_CONSUMED: {
+                    int q = gchk_get(cl->p->pr, c);
+                    bool acc = chk_state(cl->p->pr, c, q, false) == CK_ACCEPTING;
+                    if (acc == ((ChkPol)ce->pol == CHK_HOLDS_OUT)) break;
+                    s = st->t1;
+                    continue;
+                }
+                case CHK_UPCOMING:
+                    pid = pay_add(cl->p->pr, pid, c, cl->p->up_abs);
+                    if (pid < 0) break;
+                    s = st->t1;
+                    continue;
+                }
+                break;
+            }
             }
             break;   /* the path ends here */
         }
@@ -1333,6 +2711,7 @@ static void clo_walk(Clo *cl, int s)
         Cont k = cl->ks->v[--cl->ks->n];
         s = k.s;
         ctx = k.ctx;
+        if (prod) pid = k.pid;
         if (k.push >= 0) ctx = clo_open(cl, ctx, k.push);
     }
 }
@@ -1343,6 +2722,7 @@ static void clo_walk(Clo *cl, int s)
 typedef struct {
     uint32_t left, right;
     bool     left_abs, right_abs;
+    bool     up_abs;   /* the machine's upcoming side, see Clo.up_abs */
 } Sides;
 
 /* Computes the epsilon closure of pre[0..npre) under class-view flags
@@ -1350,11 +2730,16 @@ typedef struct {
  * N_CLASS/N_CSTART states into `out`/`*nout` and whether the closure accepts
  * into `*accept`; `prune` stops early once an accepting path is found. Resets
  * the closure's own scratch generations (marks_next x2, kept in lockstep --
- * see the comment above -- and pmemo_next) and the deferred-branch stack at
- * the top of every call. */
-static void closure(Nfa *nfa, const int *pre, int npre, bool eol_ok,
-                    bool end_ok, bool gst_ok, Sides sd, bool prune,
-                    CloScratch *sc, int *out, int *nout, uint8_t *accept, int *first)
+ * see the comment above -- and memo_next) and the deferred-branch stack at
+ * the top of every call. `prod` is clo_walk's compile-time constant (see
+ * make_state's instances): a checker-free closure sets up no product scratch
+ * and reads no payload. */
+static inline __attribute__((always_inline))
+void closure(Nfa *nfa, const int *pre, const int *prepay, int npre,
+             bool eol_ok, bool end_ok, bool gst_ok, Sides sd,
+             bool prune, AccAdmit adm, CloScratch *sc, VBuf *vb,
+             int *nout, uint8_t *accept, int *first, int *adist,
+             const bool prod)
 {
     marks_next(&sc->seen);
     /* The two stamp arrays advance in LOCKSTEP, which is what lets one `gen`
@@ -1368,23 +2753,46 @@ static void closure(Nfa *nfa, const int *pre, int npre, bool eol_ok,
     DFA_INVARIANT(sc->cx, sc->seen.gen == sc->emit.gen,
                   "DFA closure's seen/emit stamp generations diverged "
                   "(the two scratch arrays fell out of lockstep)");
-    pmemo_next(&sc->memo);
+    memo_next(&sc->memo);
     sc->ks.n = 0;
 
     Clo cl = { sc->cx, nfa, &sc->ctxs, &sc->memo, &sc->ks,
                sc->seen.mark, sc->emit.mark, sc->seen.gen,
-               out, 0, 0, -1, eol_ok, end_ok, gst_ok,
+               vb->list, 0, 0, -1, eol_ok, end_ok, gst_ok,
                sd.left, sd.right, sd.left_abs, sd.right_abs,
                sc->cbit, sc->ns_bit, prune,
-               sc->lcyc };
+               sc->lcyc, NULL };
+    /* [CHECKERS] U2b the product's inputs; a checker-free closure has
+     * none and its walk reads none. */
+    CloProd cp = { sc->pr, &sc->tmemo, &sc->temit, vb->pay, vb->cap,
+                   -1, adm, sd.up_abs };
+    if (prod) {
+        memo_next(&sc->tmemo);
+        memo_next(&sc->temit);
+        cl.p = &cp;
+    }
     for (int i = 0; i < npre; i++) {
         if (prune && cl.accept) break;
-        clo_walk(&cl, pre[i]);
+        int pid = prod && prepay ? prepay[i] : 0;
+        /* where the upcoming side is absent (forward: the END view) a
+         * pending obligation resolves as if its checker died (§3.4), before
+         * the thread walks on */
+        if (pid != 0 && sd.up_abs) pid = pay_end(sc->pr, pid);
+        if (pid < 0) continue;
+        clo_walk(&cl, pre[i], pid, prod);
     }
+    vb->list = cl.out;
     *nout = cl.nout;
     *accept = cl.accept;
     *first = cl.first;
+    *adist = 0;
+    if (prod) {
+        vb->pay = cp.pay;
+        vb->cap = cp.cap;
+        *adist = cp.adist < 0 ? 0 : cp.adist;
+    }
 }
+
 
 /* ---- state interning ---- */
 
@@ -1394,18 +2802,22 @@ static void closure(Nfa *nfa, const int *pre, int npre, bool eol_ok,
  * `d->n++`, i.e. insertion order, and the hash only picks which probe
  * sequence finds it. The per-view salt keeps the same list appearing in two
  * different views from cancelling. */
-static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar)
+static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar,
+                      int gchk, int phase)
 {
     uint32_t h = fnv1a_32_init();
     for (int u = 0; u < natoms; u++) {
         for (int i = 0; i < up[u].nlist; i++)
             h = fnv1a_32_mix(h, (uint32_t)up[u].list[i]);
-        /* per-view salt, not part of FNV-1a — kept open-coded, internal.h's
-         * fnv1a_32_mix header says why. */
-        h = fnv1a_32_mix(h, (uint32_t)up[u].accept + 0x9e37u + (uint32_t)u * 0x2545u);
+        if (up[u].pay)   /* [CHECKERS] U2b the payload column */
+            for (int i = 0; i < up[u].nlist; i++)
+                h = fnv1a_32_mix(h, (uint32_t)up[u].pay[i]);
+        h = pcrec_dview_accept_hash(h, &up[u], u);
     }
     h = fnv1a_32_mix(h, (uint32_t)(eolvar + 2));
     h = fnv1a_32_mix(h, (uint32_t)(endvar + 2));
+    if (gchk) h = fnv1a_32_mix(h, (uint32_t)gchk);
+    if (phase) h = fnv1a_32_mix(h, 0x5e50u + (uint32_t)phase);   /* U2d */
     return h;
 }
 
@@ -1413,7 +2825,9 @@ static uint32_t dhash(const DView *up, int natoms, int eolvar, int endvar)
  * addressing, linear probing). */
 static void tab_insert(Dfa *d, int idx)
 {
-    uint32_t h = dhash(d->st[idx].up, d->natoms, d->st[idx].eolvar, d->st[idx].endvar);
+    uint32_t h = d->hash_collide ? 0u
+               : dhash(d->st[idx].up, d->natoms, d->st[idx].eolvar,
+                       d->st[idx].endvar, d->st[idx].gchk, d->st[idx].phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) i = (i + 1) & (d->tabcap - 1);
     d->tab[i] = idx;
@@ -1435,16 +2849,27 @@ static void tab_grow(Ctx *cx, Dfa *d)
     for (int s = 0; s < d->n; s++) tab_insert(d, s);
 }
 
+/* [CHECKERS] U2b do two equal-length views carry the same payload
+ * column? A NULL column is every thread's empty payload (id 0). */
+static inline bool pay_same(const DView *a, const DView *b)
+{
+    if (!a->pay && !b->pay) return true;
+    for (int i = 0; i < a->nlist; i++)
+        if ((a->pay ? a->pay[i] : 0) != (b->pay ? b->pay[i] : 0)) return false;
+    return true;
+}
+
 /* Are two class views the same closure? The accept VALUES are compared, not
  * their truth (D164 B3, endmark.md §R.3): on a tagged machine the value is
  * the distance set, and two views with different sets are different states.
  * Every untagged accept is 0/1, so there the value compare IS the truth
  * compare. */
-static bool view_same(const DView *a, const DView *b)
+static inline bool view_same(const DView *a, const DView *b)
 {
-    return a->nlist == b->nlist && a->accept == b->accept &&
+    return a->nlist == b->nlist && pcrec_dview_accept_cmp(a, b) == 0 &&
            (a->nlist == 0 ||
-            memcmp(a->list, b->list, (size_t)a->nlist * sizeof(int)) == 0);
+            memcmp(a->list, b->list, (size_t)a->nlist * sizeof(int)) == 0) &&
+           pay_same(a, b);
 }
 
 /* Intern a closed state (every view's list must already be a closure result).
@@ -1462,14 +2887,17 @@ static bool view_same(const DView *a, const DView *b)
  * EARLIER view's shares that view's storage, so a machine with no class axis
  * still allocates exactly one list per state and charges K7's budget exactly
  * once, as it did before either wave. */
-static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
+static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar,
+                  int gchk, int phase)
 {
     if (d->tabcap == 0 || (size_t)d->n * 2 >= d->tabcap) tab_grow(cx, d);
-    uint32_t h = dhash(up, d->natoms, eolvar, endvar);
+    uint32_t h = d->hash_collide ? 0u   /* r162 CHECKS-2's test lever */
+               : dhash(up, d->natoms, eolvar, endvar, gchk, phase);
     size_t i = h & (d->tabcap - 1);
     while (d->tab[i] >= 0) {
         DState *s = &d->st[d->tab[i]];
-        if (s->eolvar == eolvar && s->endvar == endvar) {
+        if (s->eolvar == eolvar && s->endvar == endvar && s->gchk == gchk &&
+            s->phase == phase) {
             int u = 0;
             while (u < d->natoms && view_same(&s->up[u], &up[u])) u++;
             if (u == d->natoms) return d->tab[i];
@@ -1477,32 +2905,16 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
         i = (i + 1) & (d->tabcap - 1);
     }
 
-    if (d->n >= d->maxstates) {
-        /* [SEL-1] Recorded BEFORE the fail, unconditionally — the retry
-         * decision (src/core/compile.c) reads it only under `--engine=auto`
-         * with neither force flag, but computing it always costs nothing
-         * (one snprintf on an already-refusing path) and keeps this site
-         * free of any awareness of WHO is asking, which is what "no
-         * try/catch-shaped clause at the pcrec_ctx_fail site" means in practice:
-         * the diagnostic below is unchanged, and this is a plain field
-         * write, not a branch on the caller's mode. */
-        cx->dfa_overflowed = true;
-        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                 "dfa overflowed: >%d states", d->maxstates);
-        /* [ENG-ABS] AN OPTIONAL MACHINE REPORTS RATHER THAN REFUSES, and this
-         * is the one line that makes the anchored MATCH-HERE form's cap
-         * overflow a SELECTION OUTCOME instead of a diagnostic
-         * (docs/design/anchored_match_unwrapped.md §5.2). It sits AFTER
-         * [SEL-1]'s record and BEFORE the `pcrec_ctx_fail`, so both are unchanged
-         * character for character on every mandatory machine — which is what
-         * keeps `--engine=auto`'s retry contract untouched. The driver that
-         * asked for an optional machine is the one that knows
-         * `Ctx.dfa_overflowed` does not mean what it says here; it saves and
-         * restores that record around the build (src/core/compile.c). */
-        if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
-        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (>%d states; "
-                 "%s)", d->maxstates, dfa_way_out(d));
-    }
+    /* [SEL-1] the state cap, through the one decline exit: an OPTIONAL
+     * machine ([ENG-ABS]: its overflow is a SELECTION OUTCOME,
+     * docs/design/anchored_match_unwrapped.md §5.2) lands in its build's
+     * decline frame and writes nothing; a mandatory one writes [SEL-1]'s
+     * record (the retry decision, src/core/compile.c, reads it only under
+     * `--engine=auto` with neither force flag) and refuses. */
+    if (d->n >= d->maxstates)
+        dfa_decline(cx, d, DK_STATES, (DeclineArg){ d->maxstates, 0, "states" });
+    /* [CHECKERS] U3 step 3 site B: the new state's row of cells */
+    look_cells_charge(cx, d->optional, d->ncls + (d->island ? d->nchr : 0));
     /* Which views need storage of their own, and which alias an earlier one.
      * Computed BEFORE anything is spent so the K7 charge below counts exactly
      * the lists this state will really own. */
@@ -1523,67 +2935,11 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
      * multiplying the charge would have widened the cap it never touched.
      * Zero extra on every machine with no class axis, where all three views
      * are one list. */
+    long long charge = 0;
     for (int u = 0; u < d->natoms; u++)
-        if (owner[u] == u) cx->subset_elems += up[u].nlist;
-    /* [LIM-2] N1: raise-only per-compile overrides (0 = the built-in
-     * default) for BOTH the hard cap below and the new AUTO-only work
-     * budget right after it — the same shape the two ART-SIZE emit-byte
-     * caps use, generalized through cli/main.c's `raise_only_limits[]`. */
-    const long long max_subset_elems = cx->opt->max_subset_elems
-                                      ? (long long)cx->opt->max_subset_elems
-                                      : PCREC_MAX_SUBSET_ELEMS;
-    /* [LIM-2] N1 THE WORK-BUDGET FALLBACK. Same charge (`cx->subset_elems`),
-     * same site, a SMALLER threshold that applies ONLY to a MANDATORY
-     * machine (`!d->optional` — an optional machine's overflow already never
-     * refuses, so this budget can only ever cost it nothing) built under
-     * `--engine=auto` (`cx->opt->engine == PCREC_ENGINE_AUTO` — an explicit
-     * `--engine=dfa` request pays the full cap below in full: the caller
-     * asked for the DFA engine specifically and accepts its cost). Checked
-     * BEFORE the hard cap so an auto compile that is going to fall back to
-     * the VM anyway does so at the CHEAPER threshold rather than grinding on
-     * toward the more expensive one first. Default sized (docs/dev/lanes/
-     * n1budget_report.md) above every corpus/bench artifact's measured
-     * spend, so this is a fallback for construction the CURRENT corpus never
-     * reaches, not a lowered cap on what compiles today. */
-    if (!d->optional && cx->opt->engine == PCREC_ENGINE_AUTO) {
-        const long long max_auto_dfa_elems = cx->opt->max_auto_dfa_elems
-                                            ? (long long)cx->opt->max_auto_dfa_elems
-                                            : PCREC_MAX_AUTO_DFA_ELEMS;
-        if (cx->subset_elems > max_auto_dfa_elems) {
-            /* [SEL-1] Same recording shape as every other overflow site in
-             * this function: unconditional, read only by compile_driver's
-             * one-shot auto-mode retry (`forces_dfa_overflow`). */
-            cx->dfa_overflowed = true;
-            cx->dfa_overflow_is_budget = true;
-            snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                     "dfa overflowed: subset construction exceeds %lld "
-                     "elements (N1 auto budget)", max_auto_dfa_elems);
-            pcrec_ctx_fail(cx, 0, "auto-route DFA attempt exceeds the work budget "
-                     "(%lld state-set elements; raise with "
-                     "--max-auto-dfa-elems, or use --engine=dfa for the "
-                     "full %lld-element cap)",
-                     max_auto_dfa_elems, max_subset_elems);
-        }
-    }
-    if (cx->subset_elems > max_subset_elems) {
-        /* [SEL-1] Same shape as the state-count site above: recorded
-         * unconditionally, read only by an auto-mode retry. */
-        cx->dfa_overflowed = true;
-        snprintf(cx->dfa_overflow_why, sizeof cx->dfa_overflow_why,
-                 "dfa overflowed: subset construction exceeds %lld "
-                 "state-set elements (K7)", max_subset_elems);
-        /* [ENG-ABS] Same one line as the state-count site above, for the same
-         * reason and with the same placement. Note that `cx->subset_elems` is
-         * a per-COMPILE budget and is NOT rolled back by the optional build's
-         * caller: the memory really was spent, and K7's bound is a claim about
-         * what the construction spends. Building the MANDATORY machines FIRST
-         * is what keeps this from refusing a pattern that compiles today. */
-        if (d->optional) { d->overflowed = true; return PCREC_DFA_DEAD; }
-        pcrec_ctx_fail(cx, 0, "pattern too complex for the DFA engine (subset "
-                 "construction exceeds %lld state-set elements; "
-                 "%s, or raise with --max-subset-elems)",
-                 max_subset_elems, dfa_way_out(d));
-    }
+        if (owner[u] == u) charge += up[u].pay ? 2LL * up[u].nlist
+                                               : up[u].nlist;
+    subset_charge(cx, d, charge);
     if (d->n == d->cap) {
         int ncap = d->cap ? d->cap * 2 : 64;
         /* [M4.7b/K7] realloc into a TEMPORARY: on failure d->st still points at
@@ -1613,16 +2969,26 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
         int n = up[u].nlist;
         s->up[u].nlist  = n;
         s->up[u].accept = up[u].accept;
+        s->up[u].adist  = up[u].adist;
+        s->up[u].edge   = up[u].edge;
         if (owner[u] != u) {
             s->up[u].list = s->up[owner[u]].list;
+            s->up[u].pay  = s->up[owner[u]].pay;
         } else {
             s->up[u].list =
                 pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
             if (n) memcpy(s->up[u].list, up[u].list, (size_t)n * sizeof(int));
+            if (up[u].pay) {   /* [CHECKERS] U2b the payload column */
+                s->up[u].pay =
+                    pcrec_arena_alloc(&cx->arena, (size_t)(n ? n : 1) * sizeof(int));
+                if (n) memcpy(s->up[u].pay, up[u].pay, (size_t)n * sizeof(int));
+            }
         }
     }
     s->eolvar = eolvar;
     s->endvar = endvar;
+    s->gchk = gchk;
+    s->phase = (uint8_t)phase;   /* [CHECKERS] U2d part of the key */
     /* [UCP] U3 an island machine's row carries one more cell per character
      * atom after its byte classes (`Dfa.island`). */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
@@ -1640,14 +3006,30 @@ static int intern(Ctx *cx, Dfa *d, const DView *up, int eolvar, int endvar)
  * `reverse` is passed in rather than derived from `prune`. The two coincide
  * today (D7: the reverse machine is the non-pruning one) and deriving one from
  * the other would be a coincidence load-bearing for correctness. */
-typedef struct {
+struct Mach;
+/* [CHECKERS] r154 CHECKER-FREE-COST one make_state instance (a build
+ * kind's `make`, `build_kinds`): a build's choice of closure, declared once. */
+typedef int MakeFn(Ctx *, Nfa *, Dfa *, const struct Mach *, const int *,
+                   const int *, int, int, bool, bool, int, CloScratch *);
+
+typedef struct Mach {
     bool prune;
     bool reverse;
-    bool noacc;               /* [FINDALL-NEXT] a start state that never accepts */
+    AccAdmit adm;             /* [CHECKERS] U2b how the walk meets ACCEPT
+                                 ([FINDALL-NEXT]'s never-accepting start is
+                                 ZERO_AFTER, or NO_NEW on a product build) */
     bool has_end;             /* a `pos == n`-only view must be computed */
     bool has_gst;             /* [wave D] a `\G` start family must be closed */
+    bool edge;                /* [CHECKERS] r153 REV-EDGE the views carry the
+                                 EDGE ACCEPT: reverse, an upcoming checker;
+                                 U2d: the same fact gives the machine its
+                                 RESOLVE phase (§3.9) */
+    int  phase;               /* [CHECKERS] U2d the phase of the states this
+                                 Mach makes (PCREC_PHASE_*; ADMIT but for the
+                                 RESOLVE twin's successors) */
     int  natoms;              /* [UCP] U2 context atoms, each closed on its own */
     const uint32_t *atomvec;  /* each atom's membership vector */
+    MakeFn *make;             /* r154 the make_state instance (its build kind's) */
 } Mach;
 
 /* Map a machine's (consumed, upcoming) context-atom pair onto the SUBJECT-
@@ -1679,7 +3061,32 @@ static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
     sd.right = m->atomvec[rgt];
     sd.left_abs  = m->reverse ? false : bot_ok;
     sd.right_abs = end_ok;
+    /* [CHECKERS] r153 REV-EDGE the UPCOMING side is the right forward and
+     * the left reverse; reverse it is never absent at a closure position */
+    sd.up_abs    = m->reverse ? sd.left_abs : sd.right_abs;
     return sd;
+}
+
+/* [CHECKERS] r153 REV-EDGE view `v`'s EDGE ACCEPT column (checkers.md
+ * §3.4): the least distance over its certain accept and every TENTATIVE
+ * accept entry (an `N_ACCEPT` thread with pending obligations) whose
+ * payload survives `pay_end`, the resolution "as if every checker died";
+ * encoded 0 when that is the view's own (`accept`, `adist`), else 1 + the
+ * distance. Read from the entries, not by another closure: the resolution
+ * is per obligation and order-free, the reverse closure prunes nothing,
+ * and no other entry can accept without another byte. */
+static int view_edge(Prod *pr, const Nfa *nfa, const DView *v)
+{
+    int best = v->accept ? v->adist : -1;
+    for (int i = 0; v->pay && i < v->nlist; i++) {
+        if (nfa->st[v->list[i]].k != N_ACCEPT || v->pay[i] == 0) continue;
+        int p = pay_end(pr, v->pay[i]);
+        if (p < 0) continue;
+        int dist = pay_dist(pr, p);
+        if (best < 0 || dist < best) best = dist;
+    }
+    if (best < 0 || (v->accept && best == v->adist)) return 0;
+    return best + 1;
 }
 
 /* Build (and intern) the DFA state for pre-closure set `pre`; -1 = dead.
@@ -1724,13 +3131,23 @@ static Sides sides_of(const Mach *m, int cons_atom, int up_atom,
  *    context list realizes ([UCP] U2): with no context set at all there is
  *    exactly one atom and the class axis costs nothing — no closure, no arena
  *    and no `subset_elems` — which is the whole content of the byte-identity
- *    claim tests/codegen/run_wordctx_identity.sh gates. */
-static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
-                      const int *pre, int npre, bool bot_ok, bool gst_ok,
-                      int cons_atom, CloScratch *sc, int *scratch)
+ *    claim tests/codegen/run_wordctx_identity.sh gates.
+ *
+ * [CHECKERS] r154 CHECKER-FREE-COST `prod` is a compile-time constant:
+ * the body is instantiated per build kind (`build_kinds`' `make`) and the
+ * build declares its instance once (`Mach.make`), so a checker-free closure
+ * walk runs with no product test; the transition loop's step is the kind's
+ * too (`step`), so no per-transition product test either (r155 COST-2). */
+static inline __attribute__((always_inline))
+int make_state_t(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
+                 const int *pre, const int *prepay, int npre, int gchk,
+                 bool bot_ok, bool gst_ok, int cons_atom, CloScratch *sc,
+                 const bool prod)
 {
     enum { V_BASE = 0, V_EOL = 1, V_END = 2, V_N = 3 };
     DView vw[V_N][PCREC_MAX_CTX_ATOMS];
+    /* [CHECKERS] r161 COMPLEXITY-2 the closures below read `gchk` per N_CHK */
+    if (prod) gchk_expand(sc->pr, gchk);
 
     for (int v = 0; v < V_N; v++) {
         for (int u = 0; u < m->natoms; u++) {
@@ -1739,18 +3156,22 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
                 continue;
             }
             uint8_t acc;
-            int nout, first;
-            int *buf = scratch + (size_t)(v * m->natoms + u) * nfa->n;
+            int nout, first, ad;
+            VBuf *vb = &sc->vb[v * m->natoms + u];
             /* end_ok implies eol_ok — the Clo.end_ok invariant. `gst_ok` is
              * orthogonal to the position views and rides through unchanged:
              * `\G` and `\z` can both hold at once (an empty subject searched
              * from 0), so it is a caller's parameter and not a fourth view. */
-            closure(nfa, pre, npre, v >= V_EOL, v >= V_END, gst_ok,
-                    sides_of(m, cons_atom, u, bot_ok, v >= V_END), m->prune, sc,
-                    buf, &nout, &acc, &first);
-            vw[v][u].list   = buf;
+            closure(nfa, pre, prepay, npre, v >= V_EOL, v >= V_END,
+                    gst_ok, sides_of(m, cons_atom, u, bot_ok, v >= V_END),
+                    m->prune, m->adm, sc, vb, &nout, &acc, &first, &ad, prod);
+            vw[v][u].list   = vb->list;
+            vw[v][u].pay    = vb->pay;
             vw[v][u].nlist  = nout;
-            vw[v][u].accept = m->noacc ? 0 : acc;
+            vw[v][u].accept = acc_admit[m->adm].zero_after ? 0 : acc;
+            vw[v][u].adist  = acc_admit[m->adm].zero_after ? 0 : ad;
+            vw[v][u].edge   = prod && m->edge && u == UPC_PLAIN
+                              ? view_edge(sc->pr, nfa, &vw[v][u]) : 0;
             /* D164 B3 `mark_prio`'s probe (endmark.md §R.1.4): at a pre-set's
              * END closure (`pos == n`, no byte to the right) holding two or
              * more distances, the one priority reaches first. */
@@ -1764,6 +3185,9 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
         for (int u = 0; u < m->natoms && !live; u++)
             live = vw[v][u].accept || vw[v][u].nlist > 0;
     if (!live) return -1;
+    /* [CHECKERS] U2c-3 the key holds the PROJECTED tuple (checkers.md §3.2
+     * item 4): the closures above read the unprojected one */
+    if (prod) gchk = gchk_project(sc->pr, gchk, &vw[0][0], V_N, m->natoms);
 
     /* A position view differs when ANY of its class-axis closures differs —
      * the §3.6.2 composition read as an interning rule. Comparing only the
@@ -1774,17 +3198,108 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
     {
         int u = 0;
         while (u < m->natoms && view_same(&vw[V_BASE][u], &vw[V_EOL][u])) u++;
-        if (u < m->natoms) eolvar = intern(cx, d, vw[V_EOL], -1, -1);
+        if (u < m->natoms) eolvar = intern(cx, d, vw[V_EOL], -1, -1, gchk, m->phase);
     }
 #ifndef PCREC_NO_ENDVAR
     {
         int u = 0;
         while (u < m->natoms && view_same(&vw[V_EOL][u], &vw[V_END][u])) u++;
-        if (u < m->natoms) endvar = intern(cx, d, vw[V_END], -1, -1);
+        if (u < m->natoms) endvar = intern(cx, d, vw[V_END], -1, -1, gchk, m->phase);
     }
 #endif
 
-    return intern(cx, d, vw[V_BASE], eolvar, endvar);
+    return intern(cx, d, vw[V_BASE], eolvar, endvar, gchk, m->phase);
+}
+
+/* A checker-free build's states: today's closure, no product arm. */
+static int make_state_plain(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
+                            const int *pre, const int *prepay, int npre,
+                            int gchk, bool bot_ok, bool gst_ok, int cons_atom,
+                            CloScratch *sc)
+{
+    return make_state_t(cx, nfa, d, m, pre, prepay, npre, gchk, bot_ok,
+                        gst_ok, cons_atom, sc, false);
+}
+
+/* A checker product's states: payloads, tentative accepts, `N_CHK` rows.
+ * Its build kind's row is the only one naming it, and that row applies only
+ * where the build opened a product (`build_kinds`); a build reaching it
+ * without one is diagnosed here rather than dereferencing NULL (r155 COST-4). */
+static int make_state_prod(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
+                           const int *pre, const int *prepay, int npre,
+                           int gchk, bool bot_ok, bool gst_ok, int cons_atom,
+                           CloScratch *sc)
+{
+    DFA_INVARIANT(cx, sc->pr != NULL,
+                  "a product build kind reached a build that opened no "
+                  "checker product");
+    return make_state_t(cx, nfa, d, m, pre, prepay, npre, gchk, bot_ok,
+                        gst_ok, cons_atom, sc, true);
+}
+
+/* Build (and intern) the DFA state for pre-closure set `pre` through the
+ * build's declared instance (its build kind's `make`); -1 = dead. */
+static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
+                      const int *pre, const int *prepay, int npre, int gchk,
+                      bool bot_ok, bool gst_ok, int cons_atom, CloScratch *sc)
+{
+    return m->make(cx, nfa, d, m, pre, prepay, npre, gchk, bot_ok, gst_ok,
+                   cons_atom, sc);
+}
+
+/* [CHECKERS] U2d THE RESOLVE TWIN of ADMIT state `si` (checkers.md §3.9,
+ * "The switch keeps the TENTATIVE entries only"): the RESOLVE state whose
+ * entries are `si`'s tentative accepts, view by view (its `N_ACCEPT`
+ * entries: a product walk emits an `N_ACCEPT` thread only when an
+ * obligation is pending, a certain accept leaving no entry), with the EDGE
+ * ACCEPT read on them and the tuple projected against them; -1 (the dead
+ * state, which IS the STOP) when no view keeps an entry. Exact BY THE
+ * PROJECTION (r162 CHECKS-4): only tentative `N_ACCEPT` entries are kept,
+ * so no thread that could start a NEW match below `search_from` survives
+ * the switch; every RESOLVE state descends from such a twin, its entries
+ * age (`dist > 0`) at the first step and read the carried rule, so
+ * `rm->adm` (NO_NEW) is never consulted for a dist-0 thread: it is the
+ * stated admission and a defence for any future keep-more twin, not what
+ * makes this exact. The EDGE ACCEPT read here (and its liveness term) has
+ * no reader yet (r162 CHECKS-3): the driver records at `search_from` on
+ * the ADMIT state and steps from the twin at once, so the twin's own view
+ * values only key it; its reader is U2e's emitted reverse loop if it
+ * records on the twin (checkers.md §3.9, EDGE-EMIT), and its witness lands
+ * with U2e. Not a re-closure: an `N_ACCEPT` entry walks nowhere. The
+ * filtered views are built in the closure buffers of the BASE position
+ * view (`sc->vb[u]`), free between closures, grown (charged first) when a
+ * source view is longer. Reads `d->st[si]` before interning, which may move
+ * `d->st`. */
+static int twin_of(Ctx *cx, const Nfa *nfa, Dfa *d, const Mach *rm, int si,
+                   CloScratch *sc)
+{
+    DView tv[PCREC_MAX_CTX_ATOMS];
+    bool live = false;
+    for (int u = 0; u < rm->natoms; u++) {
+        const DView *o = &d->st[si].up[u];
+        VBuf *vb = &sc->vb[u];
+        if (o->nlist > vb->cap) {
+            subset_charge(cx, d, 2LL * (o->nlist - vb->cap));   /* list + column */
+            vb->list = arena_regrow(&cx->arena, vb->list, (size_t)vb->cap * sizeof(int),
+                                    (size_t)o->nlist * sizeof(int));
+            vb->pay = arena_regrow(&cx->arena, vb->pay, (size_t)vb->cap * sizeof(int),
+                                   (size_t)o->nlist * sizeof(int));
+            vb->cap = o->nlist;
+        }
+        int k = 0;
+        for (int i = 0; i < o->nlist; i++)
+            if (nfa->st[o->list[i]].k == N_ACCEPT) {
+                vb->list[k] = o->list[i];
+                vb->pay[k] = o->pay[i];
+                k++;
+            }
+        tv[u] = (DView){ .list = vb->list, .pay = vb->pay, .nlist = k };
+        tv[u].edge = rm->edge && u == UPC_PLAIN ? view_edge(sc->pr, nfa, &tv[u]) : 0;
+        live |= k > 0 || tv[u].edge != 0;
+    }
+    if (!live) return -1;
+    int g = gchk_project(sc->pr, d->st[si].gchk, tv, 1, rm->natoms);
+    return intern(cx, d, tv, -1, -1, g, PCREC_PHASE_RESOLVE);
 }
 
 /* [UCP] U3 state `si`'s character cells (ucp_design.md §3.3). Each
@@ -1798,8 +3313,7 @@ static int make_state(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m,
  * path's, a listed follow-up with no reader yet (D77; review r4 ucpu3
  * EMIT-3). */
 static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
-                         const int8_t *wsi, int *pre, CloScratch *sc,
-                         int *scratch)
+                         const int8_t *wsi, int *pre, CloScratch *sc)
 {
     for (int a = 0; a < d->nchr; a++) {
         if (d->st[si].tr[d->ncls + a] != -2) continue;
@@ -1811,11 +3325,345 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
             if (isl_consumes(d, &nfa->st[ns], wsi[ns], a))
                 pre[npre++] = nfa->st[ns].t1;
         }
-        int tgt = make_state(cx, nfa, d, m, pre, npre, false, false, cu,
-                             sc, scratch);
+        int tgt = make_state(cx, nfa, d, m, pre, NULL, npre, 0, false, false,
+                             cu, sc);
         d->st[si].tr[d->ncls + a] = tgt;
     }
     d->st[si].tr[d->isl_na] = PCREC_DFA_DEAD;
+}
+
+/* [CHECKERS] U2b the pre-set of a product step on byte `b` from view
+ * `src`, into `*pre`/`*prepay` (grown to `*cap`, arena): a consuming thread
+ * that admits `b` moves to its successor, a TENTATIVE accept (an
+ * `N_ACCEPT` entry) stays and ages, each with its payload stepped; a thread
+ * whose payload dies is dropped. Returns the count. */
+static int prod_pre(Arena *ar, Prod *pr, const DView *src, unsigned b,
+                    int **pre, int **prepay, int *cap)
+{
+    if (src->nlist > *cap) {
+        *pre = arena_regrow(ar, *pre, (size_t)*cap * sizeof(int),
+                            (size_t)src->nlist * sizeof(int));
+        *prepay = arena_regrow(ar, *prepay, (size_t)*cap * sizeof(int),
+                               (size_t)src->nlist * sizeof(int));
+        *cap = src->nlist;
+    }
+    int n = 0;
+    for (int j = 0; j < src->nlist; j++) {
+        int ns = src->list[j];
+        int pid = src->pay ? src->pay[j] : 0;
+        const NState *st = &pr->nfa->st[ns];
+        int tgt, np;
+        if (st->k == N_ACCEPT) {
+            tgt = ns;
+            np = pay_step(pr, pid, b, true);
+        } else {
+            if (!cls_has(st->cls, b)) continue;
+            tgt = st->t1;
+            np = pay_step(pr, pid, b, false);
+        }
+        if (np < 0) continue;
+        (*pre)[n] = tgt;
+        (*prepay)[n] = np;
+        n++;
+    }
+    return n;
+}
+
+/* A transition's pre-set under construction: the NFA states a byte reaches
+ * and, on a product build, each one's payload (`prepay`, NULL otherwise),
+ * both grown to `cap` from the build's arena. */
+typedef struct {
+    int *pre, *prepay;
+    int  cap;
+} PreSet;
+
+/* The pre-set of state `st`'s step on byte `b` from its view `cu` into `ps`,
+ * with the target's consumed-side checker tuple in `*gchk`; returns the
+ * count. One per build kind (`BuildKind.step`). */
+typedef int StepFn(Ctx *cx, const Nfa *nfa, CloScratch *sc, const DState *st,
+                   int cu, unsigned b, PreSet *ps, int *gchk);
+
+/* A checker-free step: every thread whose class admits `b` moves to its
+ * successor; no payload, tuple 0. */
+static int step_plain(Ctx *cx, const Nfa *nfa, CloScratch *sc,
+                      const DState *st, int cu, unsigned b, PreSet *ps,
+                      int *gchk)
+{
+    (void)cx; (void)sc;
+    const int *src = st->up[cu].list;
+    int nsrc = st->up[cu].nlist, npre = 0;
+    for (int j = 0; j < nsrc; j++) {
+        int ns = src[j];
+        if (cls_has(nfa->st[ns].cls, b)) ps->pre[npre++] = nfa->st[ns].t1;
+    }
+    *gchk = 0;
+    return npre;
+}
+
+/* [CHECKERS] U2b a product step (§3.4's transition): every thread's
+ * payload steps with it, a tentative accept ages in place, and the
+ * consumed-side tuple steps (first, as the budget charges it). */
+static int step_prod(Ctx *cx, const Nfa *nfa, CloScratch *sc,
+                     const DState *st, int cu, unsigned b, PreSet *ps,
+                     int *gchk)
+{
+    (void)nfa;
+    *gchk = gchk_step(sc->pr, st->gchk, b);
+    return prod_pre(&cx->arena, sc->pr, &st->up[cu], b, &ps->pre, &ps->prepay,
+                    &ps->cap);
+}
+
+/* [CHECKERS] r155 COST-4 THE BUILD KINDS: what a build's checker product
+ * (or its absence) decides, declared once and selected once at
+ * `pcrec_build_dfa`'s entry, so no reader below asks `sc.pr` again.
+ *
+ *   make      the make_state instance (r154 CHECKER-FREE-COST: the closure
+ *             compiled per kind, its product arms dead in `plain`)
+ *   step      a transition's pre-set (`StepFn`)
+ *   notempty  the notempty root's accept admission (checkers.md §3.9's
+ *             sibling paragraph, r133 SEEDS-1): zero-after on the
+ *             checker-free build (its shipped bytes), NO_NEW on every
+ *             product build (Part 8's row, fired at U2d: one rule, the
+ *             upcoming build's tentatives the case that needs it,
+ *             r153 NONEMPTY-KEY)
+ *   edge      a REVERSE machine's views carry the EDGE ACCEPT (r153 REV-EDGE:
+ *             an upcoming checker), and (U2d) the machine its RESOLVE phase
+ *             and switch (§3.9): one fact, the reverse upcoming side
+ *   payloads  the closure buffers and the pre-set carry a payload column
+ *
+ * First-match (`PCREC_FIRST_ROW`); the last row is the fallback. A new
+ * product hook (U2c's priming, the projection) is a column here. */
+typedef struct {
+    const char *name;
+    bool      (*applies)(const Prod *pr);
+    MakeFn     *make;
+    StepFn     *step;
+    AccAdmit    notempty;
+    bool        edge;
+    bool        payloads;
+} BuildKind;
+
+/* No checker product was opened. */
+static bool bk_checker_free(const Prod *pr) { return pr == NULL; }
+/* Some checker is UPCOMING-side (`pr` is open: the row above declined). */
+static bool bk_upcoming(const Prod *pr) { return pr->upcoming; }
+
+static const BuildKind build_kinds[] = {
+    { "checker-free",     bk_checker_free, make_state_plain, step_plain,
+      ACC_ZERO_AFTER, false, false },
+    { "product-upcoming", bk_upcoming,     make_state_prod,  step_prod,
+      ACC_NO_NEW,     true,  true  },
+    { "product-consumed", NULL,            make_state_prod,  step_prod,
+      ACC_NO_NEW,     false, true  },   /* fallback: consumed-side only */
+};
+
+/* K174 (1) `dist_accepts` as a RUN fact: true when some accepting VIEW a scan
+ * can read carries `adist != 0`. A plain reachability over `tr` is not
+ * enough: a position view is entered only at its position (the EOL view at
+ * n-1 before a final newline, the END view at n), so a state reached only as
+ * an EOL view steps forward only on the newline and an END view never steps
+ * forward (`ab(?=cd)$|abcd`: its one nonzero-distance accept sits behind an
+ * EOL view's `c` edge, dead in every run). Reverse, the walk starts in the
+ * END view at n, steps FROM each position's view (an EOL view on any byte)
+ * and may take the RESOLVE twin at `search_from` before its step; the
+ * starts are `s0`, `s1g[]` and the LIVE start-index column cells only (K178
+ * `seed_cells_live`: for `dist_accepts`, the never-match fact and
+ * `pcrec_dfa_edge_views` alike). The modes mirror the emitter's
+ * three-way view rule (tests/core/product_check.c `view_at`, its control).
+ * An over-approximation of the runs only in byte order (any class after any
+ * class), never in the view rule. */
+enum { DR_BASE, DR_EOLP, DR_ENDP, DR_N };
+static int dr_eolview(const Dfa *d, int s) { return d->st[s].eolvar >= 0 ? d->st[s].eolvar : s; }
+static int dr_endview(const Dfa *d, int s) { return d->st[s].endvar >= 0 ? d->st[s].endvar : dr_eolview(d, s); }
+
+/* What the walk below reports a hit on: a READ of view `v` under atom `u`.
+ * Two rows, one walk (K178): `dist_accepts` asks for a nonzero-distance
+ * accept, the never-match proof for any accept at all. */
+typedef bool DrRead(const Dfa *d, int v, int u);
+
+/* True when view `v` read under atom `u` accepts at a nonzero distance. */
+static bool dr_dist_read(const Dfa *d, int v, int u)
+{
+    return d->st[v].up[u].accept && d->st[v].up[u].adist != 0;
+}
+
+/* True when view `v` read under atom `u` has any accept output (the shared
+ * accept helper, minimization's filter's own: internal.h r155 ACCEPT-2). */
+static bool dr_accept_read(const Dfa *d, int v, int u)
+{
+    return pcrec_dview_accepts(&d->st[v].up[u]);
+}
+
+/* Pushes state `s` in mode `m` unless dead or already seen. */
+static void dr_push(uint8_t *seen, int *stk, int *top, int s, int m)
+{
+    if (s < 0 || seen[(size_t)s * DR_N + (size_t)m]) return;
+    seen[(size_t)s * DR_N + (size_t)m] = 1;
+    stk[(*top)++] = s * DR_N + m;
+}
+
+/* The reads of view `v` by `rd`: every atom a byte beside it can carry, plus
+ * atom 0 (no byte: the subject's edge on the read side), plus [CHECKERS]
+ * U2e-2 (d) the EDGE ACCEPT the walk's termination at subject position 0
+ * records (the emitter's edge table is a `dist` cell, `1 + edge`; an any-
+ * accept read sees it as `up[UPC_PLAIN]`'s edge member). Reverse only: the
+ * forward edge column is 0. */
+static bool dr_reads(const Dfa *d, int v, DrRead *rd)
+{
+    if (rd(d, v, 0) || pcrec_dfa_view_edge(d, v, UPC_PLAIN) > 0) return true;
+    for (int c = 0; c < d->ncls; c++)
+        if (rd(d, v, d->catom[c])) return true;
+    return false;
+}
+
+/* [K178] The start-index column cells a run can START in: a mask over
+ * `seedcol` (`nprime * natoms` bytes, 1 = selectable), NULL where every cell
+ * is (no column, or no priming table given). A scan reads cell (row, u) when
+ * the priming walk over the bytes before it ended in `row` and the context
+ * byte (that walk's LAST step, src/gen/emit_dfa.c `seed_emit_primed`) has
+ * atom `u`, so a row is selected only together with the atom of a byte that
+ * steps INTO it: (`pt->tr[r', b]`, atom of b) over every row r' and byte b.
+ * The builder fills the whole cross product, whose other cells pair "the
+ * last byte was b" with "the last byte is not b" (`(?<=ab)(?<!b)c`): their
+ * seeds start no run. Row 0 stays whole: the one-row `seeded` form and the
+ * reseeds read it as `s1u[]` at any context byte. An over-approximation of
+ * the runs (every row r' asked, reachable or not), never an under-.
+ *
+ * Why the row-0 clause stays (r184 V1): it is the safe floor, not a measured
+ * need. It makes `before == 0` (the loop below adds nothing) read as "row 0
+ * whole", and covers a reseed reading row 0 at the atom of a match's last
+ * byte. With `before != 0` the loop already marks every atom a byte steps
+ * into row 0 with, and dropping the clause was byte-identical on 462 + 1,080
+ * (r184 plant V1) + 55 (lane k178fix2: 35 lookbehind / \b / ^ / $ shapes,
+ * default and --harness=product --engine=dfa) compiles: a NOTED equivalent
+ * mutant, no witness. An under-approximation here is the dangerous direction
+ * (a live start called dead is a wrong static nomatch), so it is kept. */
+static const uint8_t *seed_cells_live(Ctx *cx, Scope *sc, const Dfa *d,
+                                      const PcrecPrime *pt)
+{
+    if (!d->seedcol || !pt) return NULL;
+    DFA_INVARIANT(cx, pt->nrows == d->nprime,
+                  "a start-index column read against another priming table");
+    const size_t na = (size_t)d->natoms;
+    uint8_t *live = pcrec_scope_calloc(sc, (size_t)d->nprime * na, 1);
+    memset(live, 1, na);
+    if (pt->before != 0)
+        for (int r = 0; r < pt->nrows; r++)
+            for (int b = 0; b < 256; b++) {
+                const int to = pt->tr[(size_t)r * (size_t)pt->ncls + pt->clsmap[b]];
+                live[(size_t)to * na + (size_t)d->catom[d->clsmap[b]]] = 1;
+            }
+    return live;
+}
+
+/* The walk itself: true when some run-reachable view reads `rd`. Its starts
+ * are the runs' own: `s0`, `s1g[]`, and the start-index column's cells a
+ * priming run can select (`seed_cells_live` over `pt`, the build NFA's
+ * priming table; NULL = every cell). With `read` non-NULL (`d->n` bytes,
+ * zeroed by the caller) it also marks every REVERSE view the walk reads
+ * (`dr_reads`'s population, the edge read's among them) and walks to the
+ * end rather than stopping at the first hit: the run-reachable set
+ * `pcrec_dfa_edge_views` exports. */
+static bool dist_accept_walk(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                             bool reverse, DrRead *rd, uint8_t *read)
+{
+    if (d->n == 0) return false;
+    Scope sc = pcrec_scope_open(&cx->arena);
+    uint8_t *seen = pcrec_scope_calloc(&sc, (size_t)d->n * DR_N, 1);
+    int *stk = pcrec_scope_malloc(&sc, (size_t)d->n * DR_N * sizeof(int));
+    const uint8_t *live = seed_cells_live(cx, &sc, d, pt);
+    int top = 0;
+    const int nl = d->clsmap['\n'];
+    if (reverse) dr_push(seen, stk, &top, d->s0, DR_ENDP);
+    else dr_push(seen, stk, &top, d->s0, DR_BASE);
+    for (int u = 0; u < d->natoms; u++) dr_push(seen, stk, &top, d->s1g[u], DR_BASE);
+    for (int r = 0; r < pcrec_dfa_seed_rows(d); r++)
+        for (int u = 0; u < d->natoms; u++) {
+            if (live && !live[(size_t)r * (size_t)d->natoms + (size_t)u]) continue;
+            const int sd = pcrec_dfa_seed_of(cx, d, r, u);
+            dr_push(seen, stk, &top, sd, DR_BASE);
+            if (reverse) dr_push(seen, stk, &top, sd, DR_EOLP);
+        }
+    bool hit = false;
+    while (top > 0 && (!hit || read)) {
+        const int e = stk[--top], s = e / DR_N, m = e % DR_N;
+        if (!reverse) {
+            switch (m) {
+            case DR_BASE:
+                for (int c = 0; c < d->ncls; c++) {
+                    hit |= rd(d, s, d->catom[c]);
+                    dr_push(seen, stk, &top, d->st[s].tr[c], DR_BASE);
+                }
+                dr_push(seen, stk, &top, s, DR_EOLP);
+                dr_push(seen, stk, &top, s, DR_ENDP);
+                break;
+            case DR_EOLP: {
+                const int v = dr_eolview(d, s);
+                hit |= rd(d, v, d->catom[nl]);
+                dr_push(seen, stk, &top, d->st[v].tr[nl], DR_ENDP);
+                break;
+            }
+            case DR_ENDP:
+                hit |= rd(d, dr_endview(d, s), 0);
+                break;
+            }
+            continue;
+        }
+        const int v = m == DR_ENDP ? dr_endview(d, s) : m == DR_EOLP ? dr_eolview(d, s) : s;
+        hit |= dr_reads(d, v, rd);
+        if (read) read[v] = 1;
+        const int from[2] = { v, pcrec_dfa_twin(d, v) };
+        for (int i = 0; i < 2; i++) {
+            if (from[i] < 0) continue;
+            for (int c = 0; c < d->ncls; c++)
+                dr_push(seen, stk, &top, d->st[from[i]].tr[c],
+                        m == DR_ENDP && c == nl ? DR_EOLP : DR_BASE);
+        }
+    }
+    pcrec_scope_close(&sc);
+    return hit;
+}
+
+/* `dist_accepts` as a K174 (1) RUN fact (the walk above, stopping at the
+ * first nonzero-distance read). */
+static bool dist_accept_reachable(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                                  bool reverse)
+{
+    return dist_accept_walk(cx, d, pt, reverse, dr_dist_read, NULL);
+}
+
+/* [NEVER-MATCH] K178 the whole-table form: no state of `d` accepts in any
+ * view. Exact only where every state is a run's (it is not: an infeasible
+ * start-index cell's seed, a position view's off-guard byte edge), so it is
+ * the fact's form only where the walk declines (an island machine, whose
+ * character cells no byte walk steps: ir/CLAUDE.md). */
+static bool table_accepts_nowhere(const Dfa *d)
+{
+    for (int s = 0; s < d->n; s++)
+        for (int u = 0; u < d->natoms; u++)
+            if (pcrec_dview_accepts(&d->st[s].up[u])) return false;
+    return true;
+}
+
+/* [NEVER-MATCH] K178 `accepts_nowhere` as a RUN fact: no run-reachable view
+ * of `d` accepts (the walk above with the any-accept read, stopping at the
+ * first). */
+static bool run_accepts_nowhere(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                                bool reverse)
+{
+    if (d->island) return table_accepts_nowhere(d);
+    return !dist_accept_walk(cx, d, pt, reverse, dr_accept_read, NULL);
+}
+
+/* [CHECKERS] U2e-2 r175 ANSWERS-2: marks in `read` (`d->n` bytes, zeroed by
+ * the caller) every view a REVERSE run of `d` can read, the population
+ * `dist_accepts` is a fact about, so the emitter's edge table reads the
+ * same states the fact does (a state the walk never reads is never read at
+ * the edge either). */
+void pcrec_dfa_edge_views(Ctx *cx, const Dfa *d, const PcrecPrime *pt,
+                          uint8_t *read)
+{
+    (void)dist_accept_walk(cx, d, pt, true, dr_dist_read, read);
 }
 
 /* Priority subset construction over `nfa`, rooted at `root` — `nfa->start`
@@ -1824,20 +3672,23 @@ static void island_cells(Ctx *cx, Nfa *nfa, Dfa *d, const Mach *m, int si,
  * `prune` accept-prunes lower-priority threads (on for every forward
  * machine, off for the reverse machine, which must keep every thread to
  * find the earliest start); `reverse` selects which side of a `(?m)$`-style
- * assertion each closure reads. `optional` means an overflow RECORDS on
- * `d->overflowed` and returns `PCREC_DFA_DEAD` instead of `pcrec_ctx_fail`ing — a
- * selection outcome for a machine nothing needs, never a diagnostic, per
- * `[SEL-1]`. Resets `d`'s per-machine fields unconditionally at entry: one
- * `Dfa` is reused across a compile's several builds.
+ * assertion each closure reads. `optional` means an overflow DECLINES the
+ * machine instead of refusing the compile: the build lands in its own
+ * DECLINE frame (below) and returns with `d->overflowed` set — a selection
+ * outcome for a machine nothing needs, never a diagnostic, per `[SEL-1]`.
+ * Resets `d`'s per-machine fields unconditionally at entry: one `Dfa` is
+ * reused across a compile's several builds.
  *
  * [OPT-RETRY-REUSE] A PURE FUNCTION OF A NAMED KEY, and the compile relies on
  * it: every caller goes through `pcrec_build_min_dfa` (src/opt/dfamemo.c),
  * which reuses a machine across retry attempts when the NFA's states, these
  * parameters, `cx->opt`'s encoding/engine/two element budgets and the prior
  * `cx->subset_elems` all match. Reading any OTHER input here — another option
- * field, any `Ctx` state — must add it to that key in the same change. */
-void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
-                     int maxstates, int root, bool optional)
+ * field, any `Ctx` state — must add it to that key in the same change
+ * (the frame stack, `cx->frame`, is read only to arm and land, never as an
+ * input to the machine). */
+static void build_dfa_body(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                           int maxstates, int maxcells, int root, bool optional)
 {
     /* [ENG-ABS] `optional` is placed on the MACHINE before anything can
      * overflow, because `intern` is where it is read and `intern` is reachable
@@ -1845,6 +3696,10 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     d->optional = optional;
     d->overflowed = false;
     d->prio_seen = 0;
+    /* [CHECKERS] U2c-3 the machine's own outputs, reset with the rest */
+    d->facts = (PcrecDfaFacts){ .edge_read = NULL };
+    d->nprime = 0;
+    d->seedcol = NULL;
     /* D164 B3 a machine is TAGGED when an accept reports a mark distance
      * (`NState.dist`): only the end mark's pair construction writes one. */
     d->tagged = false;
@@ -1854,6 +3709,7 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * the closure needs to know which position views are live before the
      * first state is built. */
     bool has_end = false, has_gst = false;
+    int nchk_nodes = 0;
     for (int i = 0; i < nfa->n; i++) {
         switch (nfa->st[i].k) {
         /* [K50] The gate makes the `pos == n` view live for `(?m)$`'s own
@@ -1883,9 +3739,32 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
          * with where `pos` sits in the subject. All it wants is the second
          * family of START states below. */
         case N_GSTART: has_gst = true; break;
+        /* [CHECKERS] U2b a checker node: its index must name the
+         * build's list (the NCHK invariant, r147 NCHK-UNCHECKED, with the
+         * count below), and a FORWARD build's UPCOMING one makes the
+         * `pos == n` view live: a pending lookahead resolves there as if its
+         * checker died (§3.4), which no other view can say. A reverse
+         * build's upcoming side is the left, resolved by the EDGE ACCEPT,
+         * not by a view (r153 REV-EDGE). */
+        case N_CHK:
+            nchk_nodes++;
+            DFA_INVARIANT(cx, nfa->st[i].chk >= 0 && nfa->st[i].chk < nfa->nchk,
+                          "a checker node (N_CHK) names no entry of its "
+                          "build's checker list");
+            if (!reverse &&
+                (ChkSide)nfa->chks[nfa->st[i].chk].side == CHK_UPCOMING)
+                has_end = true;
+            break;
         default: break;
         }
     }
+    DFA_INVARIANT(cx, (nchk_nodes != 0) == (nfa->nchk != 0),
+                  "Nfa.nchk disagrees with the build's checker nodes "
+                  "(nchk != 0 iff some state is N_CHK)");
+    /* §3.1's non-combinations, held where the machine is built: B3's tagged
+     * accepts, the island's character steps (6.1's island row) */
+    DFA_INVARIANT(cx, nfa->nchk == 0 || (!d->tagged && !nfa->lower.island),
+                  "a checker-bearing build that is also tagged or an island");
 
     /* [UCP] U2 THE CLASS AXIS: the context-set list (the contributor table
      * above: every A_CTX set, the newline set of `(?m)^/$`, the encoding's
@@ -1897,21 +3776,21 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     /* [UCP] U3 T4 row 1 (ucp_design.md §0.1): an island NFA builds a
      * character-stepped machine — the fact is the NFA's, recorded by its
      * builder, so no caller can pair an island NFA with a byte machine. */
-    d->island = nfa->island;
+    d->island = nfa->lower.island;
     d->nchr = 0;
     d->niset = 0;
     int8_t *wsi = pcrec_arena_alloc(&cx->arena, (size_t)(nfa->n ? nfa->n : 1));
     uint32_t chrv[PCREC_MAX_CHAR_STEP_ATOMS];
-    if (!ctx_collect(cx, nfa, d, cbit)) return;
+    ctx_collect(cx, nfa, d, cbit);
     eqclasses(nfa, d);
-    if (d->island && !island_atoms(cx, nfa, d, wsi, chrv)) return;
-    if (!ctx_atoms(cx, d, chrv)) return;
+    if (d->island) island_atoms(cx, nfa, d, wsi, chrv);
+    ctx_atoms(cx, d, chrv);
     /* R1 A-3: the binding constraint for table machines is total emitted
      * table entries (gcc time is flat in data size), not state count alone */
     const int ncell = d->ncls + (d->island ? d->nchr : 0);
     d->maxstates = maxstates;
-    if (d->maxstates > PCREC_MAX_TABLE_ENTRIES / ncell)
-        d->maxstates = PCREC_MAX_TABLE_ENTRIES / ncell;
+    if (d->maxstates > maxcells / ncell)
+        d->maxstates = maxcells / ncell;
 
     /* Per-compile closure scratch: an automatic local, every buffer from this
      * compile's arena, nothing shared between compiles (see CloScratch).
@@ -1924,7 +3803,9 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
     sc.seen.n = nfa->n;
     sc.emit.mark = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(uint32_t));
     sc.emit.n = nfa->n;
-    sc.memo.ar = sc.ctxs.ar = sc.ks.ar = &cx->arena;
+    sc.memo.ar = sc.ks.ar = &cx->arena;
+    sc.ctxs.cx = cx;      /* opened on the first push (lctx_intern) */
+    sc.ctxs.d = d;
     sc.lcyc = eps_cyclic(&cx->arena, nfa);
 
     /* [M6.2 wave A] THREE closure buffers, not two — make_state computes
@@ -1935,18 +3816,53 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * make_state decide how many are actually written. */
     int *scratch = pcrec_arena_alloc(&cx->arena,
                                (size_t)nfa->n * 3 * d->natoms * sizeof(int));
-    int *pre = pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int));
+    /* [CHECKERS] U2b the product's tables (NULL on a checker-free build),
+     * the build's kind, its payload columns and its growable pre-set. */
+    sc.pr = prod_open(cx, nfa, d);
+    /* r162 CHECKS-2 the test-only collide lever (Dfa.hash_collide), read on
+     * a checker product only, before the first intern of this build */
+    d->hash_collide = sc.pr != NULL && getenv("PCREC_DFA_HASH_COLLIDE") != NULL;
+    const BuildKind *bk = PCREC_FIRST_ROW(build_kinds, r, r->applies(sc.pr));
+    sc.tmemo.ar = sc.temit.ar = &cx->arena;
+    sc.tmemo.cx = sc.temit.cx = cx;
+    sc.tmemo.d = sc.temit.d = d;
+    sc.tmemo.charged = sc.temit.charged = true;   /* r153 CHARGE-UNTESTED */
+    sc.vb = pcrec_arena_alloc(&cx->arena, (size_t)3 * d->natoms * sizeof(VBuf));
+    for (int k = 0; k < 3 * d->natoms; k++) {
+        sc.vb[k].list = scratch + (size_t)k * nfa->n;
+        sc.vb[k].cap = nfa->n;
+        sc.vb[k].pay = bk->payloads ? pcrec_arena_alloc(&cx->arena,
+                                                     (size_t)nfa->n * sizeof(int))
+                                 : NULL;
+    }
+    PreSet ps = { pcrec_arena_alloc(&cx->arena, (size_t)nfa->n * sizeof(int)),
+                  bk->payloads ? pcrec_arena_alloc(&cx->arena,
+                                                        (size_t)nfa->n * sizeof(int))
+                                    : NULL,
+                  nfa->n };
 
-    Mach m = { .prune = prune, .reverse = reverse, .noacc = false,
+    Mach m = { .prune = prune, .reverse = reverse, .adm = ACC_ADMIT,
                .has_end = has_end, .has_gst = has_gst,
-               .natoms = d->natoms, .atomvec = d->atomvec };
+               .edge = reverse && bk->edge,
+               .natoms = d->natoms, .atomvec = d->atomvec,
+               .make = bk->make };
     /* [FINDALL-NEXT] I0 the notempty root's START closures: unpruned, so
      * every thread below an empty accept survives, and never accepting, so
-     * the empty matches at the start are gone (Dfa.notempty). */
+     * the empty matches at the start are gone (Dfa.notempty). [CHECKERS]
+     * U2b how "never accepting" is said, by the build kind (`notempty`). */
     Mach ne = m;
     ne.prune = false;
-    ne.noacc = true;
+    ne.adm = bk->notempty;
     const Mach *sm = d->notempty ? &ne : &m;
+    /* [CHECKERS] U2d THE RESOLVE PHASE (checkers.md §3.9; Part 8's
+     * accept-admission row): a reverse machine with an upcoming-side
+     * checker (`m.edge`, the one fact both the EDGE ACCEPT and the phase
+     * follow) gives every ADMIT state a RESOLVE twin, the switch `SW`
+     * below; the twins and their successors are this Mach's states:
+     * NO_NEW, RESOLVE's admission, the notempty root's second user. */
+    Mach rm = m;
+    rm.adm = ACC_NO_NEW;
+    rm.phase = PCREC_PHASE_RESOLVE;
     sc.cbit = cbit;
     sc.ns_bit = -1;
     const unsigned readable = d->nctx ? ~ctx_rows_knobbed() : 0u;
@@ -1980,14 +3896,17 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * for exactly that reason — it is the one combination that is
      * unreachable, and closing `s0` with the bit clear would silently delete
      * `\G\A`-shaped matches at offset 0. */
-    d->s0 = make_state(cx, nfa, d, sm, &root, 1, true, true, UPC_PLAIN,
-                       &sc, scratch);
+    /* [CHECKERS] U2b every start closure is at `gchk` 0, the start tuple
+     * (nothing consumed: the from-0 seed; U2c's priming table selects the
+     * others), and every root thread carries the empty payload. */
+    d->s0 = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, true, true, UPC_PLAIN,
+                       &sc);
     d->s1u[UPC_PLAIN] =
-        make_state(cx, nfa, d, sm, &root, 1, false, d->notempty, UPC_PLAIN,
-                   &sc, scratch);
+        make_state(cx, nfa, d, sm, &root, NULL, 1, 0, false, d->notempty,
+                   UPC_PLAIN, &sc);
     for (int u = UPC_PLAIN + 1; u < m.natoms; u++)
-        d->s1u[u] = make_state(cx, nfa, d, sm, &root, 1, false, d->notempty, u,
-                               &sc, scratch);
+        d->s1u[u] = make_state(cx, nfa, d, sm, &root, NULL, 1, 0, false,
+                               d->notempty, u, &sc);
     /* [M6.2 wave D] `\G`'s interior family, closed only when the machine has
      * a `\G` to gate — the same pay-only-when-it-differs guard `has_end` is
      * written with, and for the sharper of the two
@@ -2010,19 +3929,61 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
      * the analysis can undo. */
     for (int u = 0; u < m.natoms; u++)
         d->s1g[u] = m.has_gst && !d->notempty
-            ? make_state(cx, nfa, d, sm, &root, 1, false, true, u,
-                         &sc, scratch)
+            ? make_state(cx, nfa, d, sm, &root, NULL, 1, 0, false, true, u, &sc)
             : d->s1u[u];
     for (int u = m.natoms; u < PCREC_MAX_CTX_ATOMS; u++)
         d->s1u[u] = d->s1g[u] = -1;   /* no such atom: never read */
+    /* [CHECKERS] U2c-3 THE START-INDEX COLUMN (checkers.md §3.6): one
+     * start state per (priming row x previous-byte atom), each the root's
+     * closure at that row's tuple (projected when it interns). Row 0 is the
+     * start tuple, whose states are `s1u[]` above, so the column only adds
+     * rows 1..; closed as `s1u[]` is (`gst_ok` the notempty root's). A `\G`
+     * family (`s1g[]`) has no column: a `\G` outside every lookaround body
+     * routes the pattern to ENG_ATTEMPT, whose decline of a consumed-side
+     * checker is §3.10's `attempt-look` admission row (`analyses[]`,
+     * src/opt/select_engine.c; U2e-2 (e), r164 R-2). */
+    if (nfa->prime) {
+        const PcrecPrime *pt = nfa->prime;
+        DFA_INVARIANT(cx, sc.pr != NULL && pt->ncons == sc.pr->ncons,
+                      "a priming table whose width is not the build's "
+                      "consumed-side checker count");
+        d->nprime = pt->nrows;
+        d->seedcol = pcrec_arena_alloc(&cx->arena, (size_t)pt->nrows *
+                                       (size_t)m.natoms * sizeof(int));
+        for (int u = 0; u < m.natoms; u++) d->seedcol[u] = d->s1u[u];
+        for (int r = 1; r < pt->nrows; r++) {
+            int g = gchk_of_dense(sc.pr, pt->tup + (size_t)r * (size_t)pt->ncons);
+            for (int u = 0; u < m.natoms; u++) {
+                const int seed = make_state(cx, nfa, d, sm, &root, NULL, 1, g,
+                                            false, d->notempty, u, &sc);
+                d->seedcol[(size_t)r * (size_t)m.natoms + (size_t)u] = seed;
+                /* r161 COMPLEXITY-1(a) the row's root closure is charged
+                 * whether or not its state was new (a row projecting to an
+                 * existing state charged nothing at `intern`, so the column
+                 * cost rows x |closure| uncharged): the state's own list,
+                 * the unit `intern` charges, at least one cell */
+                subset_charge(cx, d, seed >= 0 && d->st[seed].up[u].nlist > 0
+                                     ? d->st[seed].up[u].nlist : 1);
+            }
+        }
+    }
 
     /* worklist: any state (including EOL variants) with an unfilled row */
+    /* r162 COMPLEXITY-1 a checker product charges its per-class stepping
+     * (below); a checker-free build does not: there it would move default
+     * declines and bytes: checkers.md's carried row STEP-CHARGE-ALL */
+    const bool step_charged = sc.pr != NULL;
     for (int si = 0; si < d->n; si++) {
-        /* [ENG-ABS] An OPTIONAL machine that hit a cap stops HERE. Without
-         * this the loop would still terminate — `d->n` stops growing once
-         * `intern` starts returning `PCREC_DFA_DEAD` — but it would walk out
-         * every remaining row of a machine nothing will emit. */
-        if (d->overflowed) return;
+        /* [CHECKERS] U2d an ADMIT state's switch, built once (its twin, or
+         * STOP), before its row: a twin is a new state the loop reaches */
+        if (m.edge && d->st[si].phase == PCREC_PHASE_ADMIT) {
+            /* through a temporary: `twin_of` interns, which may realloc
+             * `d->st`, and the store's `d->st` is unsequenced against the
+             * call (r162 SOUNDNESS-1) */
+            const int tw = twin_of(cx, nfa, d, &rm, si, &sc);
+            d->st[si].twin = tw + 1;
+        }
+        const Mach *wm = d->st[si].phase == PCREC_PHASE_RESOLVE ? &rm : &m;
         for (int c = 0; c < d->ncls; c++) {
             if (d->st[si].tr[c] != -2) continue;
             /* [UCP] U3 the non-ASCII byte column is never stepped
@@ -2042,17 +4003,22 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * Both are compile-time facts of the class, so the emitted
              * transition is the pre-wave single table read. */
             int cu = upc_of_class(d, c);
-            /* Read the source list ONCE, here, and never across the
-             * make_state below — that call can realloc `d->st` out from under
-             * a held pointer, which is what the pre-wave code's re-read at
-             * every access was guarding against. */
-            const int *src = d->st[si].up[cu].list;
-            int nsrc = d->st[si].up[cu].nlist;
-            int npre = 0;
-            for (int j = 0; j < nsrc; j++) {
-                int ns = src[j];
-                if (cls_has(nfa->st[ns].cls, b)) pre[npre++] = nfa->st[ns].t1;
-            }
+            /* The step reads the source view ONCE, before the make_state
+             * below — that call can realloc `d->st` out from under a held
+             * pointer, which is what the pre-wave code's re-read at every
+             * access was guarding against. The build kind's step, chosen
+             * at entry (r155 COST-2: no per-transition product test). */
+            /* r162 COMPLEXITY-1 THE STEPPING WORK, charged: a state's
+             * entries are charged once at `intern` but stepped once per
+             * byte CLASS, so on a checker product (whose states carry a
+             * tentative per pending checker) the work was O(ncls x charged)
+             * and up to 256x what the budget saw; each step charges the
+             * source view's entries it walks (checkers.md §3.11) */
+            if (step_charged)
+                subset_charge(cx, d, d->st[si].up[cu].nlist > 0
+                                     ? d->st[si].up[cu].nlist : 1);
+            int g;
+            int npre = bk->step(cx, nfa, &sc, &d->st[si], cu, b, &ps, &g);
             /* [M6.2 wave D] `gst_ok` is FALSE at every successor and there is
              * no case to consider: one transition means one byte consumed,
              * so `pos > startpos` unconditionally. That single `false` is
@@ -2060,12 +4026,40 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
              * special case anywhere — the branch simply dies in the closure
              * (§4.2's last paragraph, and `a\Gb` is measured never-matching
              * against libpcre2 at every startpos this wave swept). */
-            int tgt = make_state(cx, nfa, d, &m, pre, npre, false, false, cu,
-                                 &sc, scratch);
+            int tgt = make_state(cx, nfa, d, wm, ps.pre, ps.prepay, npre, g,
+                                 false, false, cu, &sc);
             d->st[si].tr[c] = tgt;
         }
-        if (d->island) island_cells(cx, nfa, d, &m, si, wsi, pre, &sc, scratch);
+        if (d->island) island_cells(cx, nfa, d, &m, si, wsi, ps.pre, &sc);
     }
+    /* [CHECKERS] U2c-3 THE MACHINE-FACT RECORD (checkers.md §3.10): one
+     * fact of the checker list, one of the built accept column (which
+     * minimization keeps: it merges only states of equal accept output);
+     * `primed` is the start-index column's own (`pcrec_dfa_primed`). */
+    if (sc.pr) {
+        d->facts.resolves = sc.pr->upcoming;
+        d->facts.dist_accepts = dist_accept_reachable(cx, d, nfa->prime, reverse);
+    }
+    /* [NEVER-MATCH] K178 every machine's never-match fact, here where the
+     * starts and `tr` are the construction's own (a later pass may delete a
+     * chain's interior from `tr`, src/opt/scanedge.c, after which a walk
+     * over it would miss states; minimization keeps the fact: it merges
+     * only states of equal accept output). */
+    d->facts.accepts_nowhere = run_accepts_nowhere(cx, d, nfa->prime, reverse);
+    /* §3.1's non-combination of the two accept-value kinds, held HERE where
+     * both facts are derived, once per machine of either direction (r172
+     * IDENTITY-2): B3's tagged accepts (a distance SET per cell) and a
+     * checker product's `dist_accepts` (one distance per cell) never meet, so
+     * the emitter's `acc_value_kinds[]` first-match never picks between them
+     * silently. A reverse-only tagged machine (`([^/]+)$`) is asked too.
+     * This line is IMPLIED by the cause-level assertion above ("§3.1's
+     * non-combinations, held where the machine is built": `nfa->nchk == 0 ||
+     * !d->tagged`), since `dist_accepts` is written only under `sc.pr`, which
+     * needs a checker; it spells the same fact at the facts' own home, so a
+     * plant deleting it alone stays green (S4121 proves REACH, r172b NOTE-1). */
+    DFA_INVARIANT(cx, !(d->tagged && d->facts.dist_accepts),
+                  "a machine is both tagged (B3) and dist_accepts (a checker "
+                  "product), which are non-combined");
     /* D164 B3 (endmark.md §R.3): an untagged machine's accept values are the
      * set {0} or nothing, which is what lets the value compares stand for the
      * truth compares on every artifact without the mark. */
@@ -2077,32 +4071,390 @@ void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
                               "above 1 (endmark.md R.3)");
 }
 
-/* [NEVER-MATCH] True when no state of `d` accepts in any view: nothing the
- * machine reads can end in a match. The end and eol views are states of `d`
- * too, so their accepts are covered; `d->n == 0` (no live state at all) is
- * the vacuous case. The empty engine's test on the attempt route and the
- * forward half of `pcrec_dfa_pair_matches_nothing` ([PFFIX], pffix_report.md). */
+/* [CHECKERS] U2c-2 THE DECLINE FRAME of an OPTIONAL build (checkers.md
+ * §3.11, "The ONE decline exit"; D109 addendum): runs `body(cx, arg)` for
+ * machine `d`; returns false when it declined. A MANDATORY build arms
+ * nothing (its overflow refuses the compile). For an optional one, a thin
+ * wrapper, so no local of the body crosses the jump (coding.md §1.4). Two
+ * bodies run under it (r161 IDENTITY-1): the machine's build and the NFA's
+ * priming walk for it, so either one's overflow declines THIS machine. The
+ * frame (src/core/frame.c)
+ * is armed with the marks of every per-attempt registry; a decline of this
+ * machine (`dfa_decline`, any cap, mid-closure or not) jumps here, the ONE
+ * landing unwinds the registries to the marks (the arena's top included:
+ * every byte the build allocated is released), the frame is popped and the
+ * machine is marked overflowed (the one writer of `d->overflowed = true`)
+ * with its state view emptied.
+ * Only declines land here: a refusal or an allocation failure inside the
+ * build unwinds to the compile's FAIL frame (K60's class stays out), whose
+ * landing discards this frame. Nothing the jump skips owns heap: `d->st` and
+ * `d->tab` are the Dfa's (freed by `job_cleanup`), the rest is arena. The
+ * frame lives HERE, not in `pcrec_build_min_dfa`, because the mark_prio probe
+ * (src/core/compile.c) builds through this entry directly. Nothing below is
+ * modified between the `setjmp` and the jump. */
+static bool decline_framed(Ctx *cx, Dfa *d, bool optional,
+                           void (*body)(Ctx *, void *), void *arg)
+{
+    if (!optional) {
+        body(cx, arg);
+        return true;
+    }
+    jmp_buf jb;
+    PcrecFrame f;
+    pcrec_frame_arm(cx, &f, &jb, PCREC_FRAME_DECLINE);
+    if (setjmp(jb)) {
+        pcrec_frame_land(cx, &f);
+        pcrec_frame_pop(cx, &f);
+        d->overflowed = true;
+        /* [r163 R-3] THE VIEW IS EMPTIED: the landing released every array
+         * the interned states pointed at (`up`, `tr`, the lists), so no state
+         * count or start id may still advertise them. A reader that tests
+         * `d->n` instead of `overflowed` sees an empty machine, never a
+         * released one. */
+        d->n = 0;
+        d->s0 = -1;
+        for (int i = 0; i < PCREC_MAX_CTX_ATOMS; i++) d->s1u[i] = d->s1g[i] = -1;
+        /* the start-index column is start ids too (u2efix: the merge of
+         * r163 R-3 with U2c-3's column) */
+        d->seedcol = NULL;
+        d->nprime = 0;
+        return false;
+    }
+    body(cx, arg);
+    pcrec_frame_pop(cx, &f);
+    return true;
+}
+
+/* The machine build's call, for `decline_framed`. */
+typedef struct {
+    Nfa *nfa;
+    Dfa *d;
+    bool prune, reverse, optional;
+    int maxstates, maxcells, root;
+} BuildCall;
+
+static void build_call(Ctx *cx, void *arg)
+{
+    BuildCall *a = arg;
+    build_dfa_body(cx, a->nfa, a->d, a->prune, a->reverse, a->maxstates,
+                   a->maxcells, a->root, a->optional);
+}
+
+void pcrec_build_dfa(Ctx *cx, Nfa *nfa, Dfa *d, bool prune, bool reverse,
+                     int maxstates, int maxcells, int root, bool optional)
+{
+    BuildCall a = { nfa, d, prune, reverse, optional, maxstates, maxcells, root };
+    (void)decline_framed(cx, d, optional, build_call, &a);
+}
+
+/* [NEVER-MATCH] True when no view a run of `d` can read accepts: nothing the
+ * machine reads can end in a match. K178: a RUN fact (`facts.accepts_nowhere`,
+ * derived by the build's walk from the live starts), not a scan of every
+ * state, whose table holds states no run enters (an infeasible start-index
+ * cell's seed; a position view's edge on a byte other than its guard's:
+ * `a$b`, `(?<=ab)(?<!b)c`). A reverse product's EDGE ACCEPT (checkers.md
+ * §3.4/§3.8, r153 REV-EDGE) is an accept too; that term is the GENERAL form,
+ * reached by no caller today: every caller passes a forward machine (edge
+ * column 0), and `pcrec_dfa_pair_matches_nothing` reads its reverse
+ * machine's starts only (r154 EDGE-NOWHERE-UNREACHED). `d->n == 0` (no live
+ * state at all) is the vacuous case. The empty engine's test on the attempt
+ * route and the forward half of `pcrec_dfa_pair_matches_nothing` ([PFFIX],
+ * pffix_report.md). */
 bool pcrec_dfa_accepts_nowhere(const Dfa *d)
 {
-    for (int s = 0; s < d->n; s++)
+    return d->n == 0 || d->facts.accepts_nowhere;
+}
+
+/* [CHECKERS] u2efix (r164 R-1) a start-index column CELL, no range check:
+ * the one place outside the builder that reads `seedcol`/`s1u[]` as the
+ * start of row `row`. `pcrec_dfa_seed_of` is it with the invariant. */
+static int seed_cell(const Dfa *d, int row, int u)
+{
+    return d->seedcol ? d->seedcol[(size_t)row * (size_t)d->natoms + (size_t)u]
+                      : d->s1u[u];
+}
+
+/* [CHECKERS] u2efix (r164 R-6) the start-index column's ROWS a start is read
+ * from: `nprime` on a PRIMED machine, else 1 (row 0 IS `s1u[]`; a constant
+ * column's later rows repeat it). "Is this machine's start more than one
+ * byte's?" is `pcrec_dfa_seed_rows(d) > 1`, the ONE spelling. */
+int pcrec_dfa_seed_rows(const Dfa *d)
+{
+    return pcrec_dfa_primed(d) ? d->nprime : 1;
+}
+
+/* [CHECKERS] U3 step 1 SEED-FACT-ACCESSORS (r189 F4): the SEED FACTS, machine
+ * facts beside the start-index column's accessors, read by the emitter and
+ * by known.c (moved verbatim from emit_dfa.c's statics). */
+/* Does mechanism 4's runtime start dispatch change any answer? With every
+ * interior start state interned to the same state the seed table would be a
+ * constant column, so the pre-wave compile-time constant start is emitted
+ * instead — which is what keeps every existing artifact's first lines
+ * unmoved. */
+bool pcrec_dfa_needs_seed(const Dfa *d)
+{
+    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+        if (d->s1u[u] != d->s1u[UPC_PLAIN]) return true;
+    return false;
+}
+
+/* Does this machine distinguish an attempt beginning AT `startpos` from one beginning after it?
+ *
+ * [M6.2 wave D] Does this machine distinguish "the attempt begins AT
+ * `startpos`" from "it begins after it" (assertions_design.md §4.2)? False
+ * for every machine with no N_GSTART by construction — `pcrec_build_dfa`
+ * assigns `s1g[u] = s1u[u]` there without closing anything — so a `\G`-free
+ * artifact keeps its two-way start dispatch and its `start_max` string
+ * character for character. This is the ONE predicate the emitter's `\G` code
+ * is gated on; there is no `has_gstart` flag on the Dfa for a second site to
+ * disagree with. */
+bool pcrec_dfa_needs_gseed(const Dfa *d)
+{
+    for (int u = 0; u < d->natoms; u++)
+        if (d->s1g[u] != d->s1u[u]) return true;
+    return false;
+}
+
+/* Does the `\G` start family `s1g[]` itself vary over the atoms (the
+ * emitter's `gseed[]` table is a real table rather than a constant)? The
+ * family-varies fact `pcrec_dfa_needs_seed` is for `s1u[]`; asked of `s1g[]`
+ * (r195 EQUIV-2: emit_dfa.c's `gtbl` spelled it by hand). */
+bool pcrec_dfa_gseed_varies(const Dfa *d)
+{
+    for (int u = UPC_PLAIN + 1; u < d->natoms; u++)
+        if (d->s1g[u] != d->s1g[UPC_PLAIN]) return true;
+    return false;
+}
+
+/* Does a search start in a state the one-byte seed family `s1u[]` does not
+ * name: a boundary `s0` that is not the interior one, or a PRIMED machine,
+ * whose start is its start-index column's ([CHECKERS] U2e, checkers.md
+ * §3.10's dead-start row; r164 R-6: the column's own accessor,
+ * `pcrec_dfa_seed_rows`)? `pcrec_dfa_start_from_context` is it plus mechanism 4;
+ * `start_pinned_assert_routing` reads it alone, since P3 covers `s1u[]` and
+ * nothing past it (lane pinproof). */
+bool pcrec_dfa_start_beyond_seed(const Dfa *d)
+{
+    return pcrec_dfa_boundary_start(d) || pcrec_dfa_seed_rows(d) > 1;
+}
+
+/* Is the boundary start `s0` a state the interior one-byte start `s1u[PLAIN]`
+ * is not (a start-of-subject node)? The first term of
+ * `pcrec_dfa_start_beyond_seed`, asked ALONE by a reader whose primed case
+ * is its decline row's to refuse (`cc_entry`, the `cover-entry` row: a
+ * reader that asked the primed term too would make the row's decline
+ * non-load-bearing, its deletion plants S4301/S4421 green; lane u3s1). */
+bool pcrec_dfa_boundary_start(const Dfa *d)
+{
+    return d->s0 != d->s1u[UPC_PLAIN];
+}
+
+/* Does this machine's start depend on the left context at all: mechanism 4's
+ * seeding, or a start beyond the seed (`pcrec_dfa_start_beyond_seed`: a boundary
+ * `s0` that is not the interior one, which the seeded form honours by
+ * starting in `s0` at `search_from == 0` alone, or a PRIMED machine)? The
+ * search routes' machines never have the boundary `s0` (ENG_UNANCH implies no
+ * start-of-subject node, `start_pinned_assert_routing`) but a primed one does
+ * reach them; the find-all iterator's retry machine, run at any position,
+ * may have either. The one derivation the seed form and the seed
+ * table's dead-cell readers share. */
+bool pcrec_dfa_start_from_context(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d) || pcrec_dfa_start_beyond_seed(d);
+}
+
+/* Does a search from an INTERIOR position (`startpos > 0`) start in a state
+ * that depends on its left context: the one-byte family varies
+ * (`pcrec_dfa_needs_seed`) or the machine is primed (more than one
+ * start-index row)? `pcrec_dfa_start_from_context` without the boundary
+ * `s0` term: the prefilter's start-accept proof asks every seed cell under
+ * it (r189 F4: emit_dfa.c spelled it by hand). */
+bool pcrec_dfa_interior_seeded(const Dfa *d)
+{
+    return pcrec_dfa_needs_seed(d) || pcrec_dfa_seed_rows(d) > 1;
+}
+
+/* [CHECKERS] u2efix (r164 R-1, at the class level) EVERY interior start dead:
+ * no row of the start-index column starts any context atom live, so no
+ * search from `startpos > 0` (forward) and no reverse scan from an end with
+ * a character to its right can start. Row 0 alone is `s1u[]`, which is the
+ * whole answer on a machine without a primed column. */
+bool pcrec_dfa_interior_dead(const Dfa *d)
+{
+    const int rows = pcrec_dfa_seed_rows(d);
+    for (int row = 0; row < rows; row++)
         for (int u = 0; u < d->natoms; u++)
-            if (d->st[s].up[u].accept) return false;
+            if (seed_cell(d, row, u) >= 0) return false;
     return true;
 }
 
 /* [NEVER-MATCH] True when the unanchored pair (forward `fd`, reverse `rd`)
- * proves the pattern matches nothing: no live forward start, no forward
- * accept, or every reverse start dead. The reverse machine needs EVERY start
- * dead, not `s0` alone: `s0` is "no character to the right of the match", and
- * a pattern ending in a lookahead that needs one (`z(?=a)`) has a dead `s0`
- * and live seeds ([UCP] U2). One derivation for the empty LOCATE row on the
- * unanchored route (`unanch_start`, src/gen/emit_dfa.c) and the
+ * proves the pattern matches nothing: no forward accept, or EVERY start of
+ * either machine dead (`s0` and every start-index column cell). Every start,
+ * not `s0` alone: the reverse machine's `s0` is "no character to the right
+ * of the match", and a pattern ending in a lookahead that needs one
+ * (`z(?=a)`) has a dead `s0` and live seeds ([UCP] U2); on a PRIMED reverse
+ * machine (a product lookahead is consumed-side in reverse) row 0 can be
+ * dead too while a later column row is live (`z(?=ab)`, r164 R-1: the
+ * reverse half read `s1u[]` only). One derivation for the empty LOCATE row
+ * on the unanchored route (`unanch_start`, src/gen/emit_dfa.c) and the
  * `never_matches` fact (src/facts/kset.c). */
 bool pcrec_dfa_pair_matches_nothing(const Dfa *fd, const Dfa *rd)
 {
-    if (fd->s0 < 0 || pcrec_dfa_accepts_nowhere(fd)) return true;
-    if (rd->s0 >= 0) return false;
-    for (int u = 0; u < rd->natoms; u++)
-        if (rd->s1u[u] >= 0) return false;
-    return true;
+    if (pcrec_dfa_accepts_nowhere(fd)) return true;
+    if (fd->s0 < 0 && pcrec_dfa_interior_dead(fd)) return true;
+    return rd->s0 < 0 && pcrec_dfa_interior_dead(rd);
+}
+
+/* [CHECKERS] U2c-3 the start-index column's accessor (internal.h). */
+int pcrec_dfa_seed_of(Ctx *cx, const Dfa *d, int row, int u)
+{
+    const int nrows = d->seedcol ? d->nprime : 1;
+    DFA_INVARIANT(cx, row >= 0 && row < nrows && u >= 0 && u < d->natoms,
+                  "a start-index column read outside its rows or atoms");
+    return seed_cell(d, row, u);
+}
+
+/* [CHECKERS] U2e the decline readers' declared rows (internal.h
+ * `PcrecDeclineSite`; checkers.md §3.10's seed-site table): each site's
+ * HAZARD, as the member of the machine-fact record that states it.
+ * `primed`: the start depends on more than the byte before (a one-byte
+ * seed is wrong); `resolves`: the reverse machine owes a RESOLVE phase
+ * below `search_from`; `dist_accepts`: an accept's position is not the
+ * match end. A new site is a row; no site tests a fact by hand. */
+/* [CHECKERS] U2e-2 R5 (checkers.md (g)(1)): a row's hazard is a SET of
+ * facts (a bit mask over the record's members; a single-fact row is a
+ * singleton, its text and answers unchanged); the site declines when any
+ * member holds. `dfact_rows[]` is each bit's member, asked in bit order. */
+enum { DFACT_PRIMED = 1u << 0, DFACT_RESOLVES = 1u << 1,
+       DFACT_DIST_ACCEPTS = 1u << 2, DFACT_TAGGED = 1u << 3 };
+/* `tagged` (D164 B3): the accept value is a mark-distance set, so an
+ * accept's position is not the match end either (U2e-2 R7: `cc_unmarked`'s
+ * hand test joined `cover-accept`'s set).
+ * DECLARED WITHOUT A PLANT ([U3-CHECKDEBT] 1, r195 NEWCHECKS-3; fence
+ * corrected r198 WITNESS-1): this bit has NO witness and none can be built
+ * today. `cover-accept`'s only reader is known.c `cc_unmarked` (C5). A tagged
+ * machine (the `Job` machines swapped for the lowered set, compile.c) is made
+ * only for the `rev-end` form, and LOCATE's first-match order
+ * (src/gen/emit_dfa.c `cand_rows[]`: `rev-end` before `cover`) plus the swap's
+ * own `pcrec_revend_form_asked` gate keep a cover ask off it: a tagged
+ * artifact reads `rev-end`, never `cover`. (C1 `finisher-dfa` is NOT the
+ * fence: it never reads the rev-end form, and holds on a tagged artifact.) An
+ * ask made before the swap reads the untagged machine (`cover_key_holds`). A
+ * reorder of those two rows, or a cover ask after the swap, is what would give
+ * the bit a population. Measured 2026-12-08 on this tree: `cover-accept` asked
+ * 1,076 times over the 6,137 distinct `.rxt` patterns, default and
+ * `--harness=kit-proof`, every time with `tagged` false; and a tripwire plant
+ * (abort on a tagged ask) fired 0 times over about 31k compiles (r198
+ * TAGTRIP: 6,142 distinct patterns x {default, kit-proof, product lever}, plus
+ * 916 end-pinned patterns x 14 arms). The bit stays as the guard of a future
+ * route that asks the cover over a tagged machine; the plant that empties the
+ * row (S4422) is not per-bit and is not meant to catch this one. */
+static bool dfact_tagged(const Dfa *d) { return d->tagged; }
+static bool (*const dfact_rows[])(const Dfa *) = {
+    pcrec_dfa_primed, pcrec_dfa_resolves, pcrec_dfa_dist_accepts, dfact_tagged,
+};
+/* [CHECKERS] U3 step 1 FOLD-FAMILY (2) ONE-DECLINE-TABLE (r175 GENERAL-5,
+ * ruling R-2): `witness` is each site's answer witness, the cells
+ * tests/lookaround/run_product_emit.sh reads (it holds no list of its own):
+ * one `entry|subject|startpos|answer|pattern` line per cell (entry s =
+ * `_search`, m = `_match`; the answer libpcre2 10.46's; the subject read
+ * with printf %b), compiled under the lever; deleting the site moves the
+ * witness's answer (or refuses its compile). Or the declared kind `cost`: a
+ * site that declines on PRICE, no answer red by construction. The runner
+ * also GENERATES each witnessed row's deletion plant from this table (the
+ * row's fact set emptied). TEST DATA HELD IN C, read by no C code: the
+ * column lives where the site does, so a new site cannot land without its
+ * witness (the runner's tie reds an empty one). */
+static const struct {
+    const char *name;
+    unsigned    facts;     /* DFACT_* bits */
+    const char *witness;   /* its answer cells, or "cost" (above) */
+} decline_rows[PCREC_DSITE_N] = {
+    [PCREC_DSITE_RESEED]        = { "reseed",        DFACT_PRIMED,
+        "s|acabc|0|4,5|(?<=ab)c\\b" },
+    [PCREC_DSITE_WINDOW_RESEED] = { "window-reseed", DFACT_PRIMED,
+        "s|abcdf|0|2,5|(?<=ab)c[de]f" },
+    [PCREC_DSITE_PINNED]        = { "pinned",        DFACT_PRIMED,
+        "s|abc|2|3,3|(?<!ab)c*" },
+    /* landing (lane landproof): a checker context byte `x` OUTSIDE the
+     * first-byte set; the NEXT block lands on `x` and `s0` alone misses the
+     * fresh "after x" state */
+    [PCREC_DSITE_LANDING]       = { "landing",       DFACT_PRIMED,
+        "s|xa|0|1,2|[ab](?:c(?<=xac)|)\n"
+        "s|zxacb|0|2,3|[ab](?:c(?<!xac)|)" },
+    [PCREC_DSITE_SCAN_HEAD]     = { "scan-head",     DFACT_PRIMED,
+        "m|abxxxxxxxx|2|10|(?<=ab)x{8}" },
+    /* (g)(1): a one-byte seed at `n`/`n - 1` (`revend_seed_state`), wrong
+     * on a primed `rdfa` (a lookahead-only product, `z(?=ab)`). Its second
+     * member, `resolves`, was deleted by u2e2b6 (r174 GENERAL-4): since (d)
+     * every reverse form over a resolves machine, rev-end's included, carries
+     * the switch, the twin and the edge, so rev-end on it answers right */
+    [PCREC_DSITE_REV_END]       = { "rev-end",       DFACT_PRIMED,
+        "s|xxa\\n|0|1,3|x(?=a\\n)a$" },
+    /* cover-entry (r175 GENERAL-1): a negative lookbehind keeps row 0 of the
+     * start-index column live */
+    [PCREC_DSITE_COVER_ENTRY]   = { "cover-entry",   DFACT_PRIMED,
+        "s|xya|0|-|(?<!xy)a\n"
+        "s|abc|0|-|(?<!ab)c" },
+    [PCREC_DSITE_COVER_ACCEPT]  = { "cover-accept",  DFACT_DIST_ACCEPTS | DFACT_TAGGED,
+        "s|aabc|0|1,3|a(?=bc)b?" },
+    /* (a) [r167 D9, r168 B3]: the landmark verify on a primed `adfa` would
+     * prime from every seed (O(seeds x before)); declined at the BUILD gate */
+    [PCREC_DSITE_LANDMARK]      = { "landmark",      DFACT_PRIMED,
+        "cost" },
+};
+
+bool pcrec_dfa_site_declines(const Dfa *d, PcrecDeclineSite site)
+{
+    for (unsigned b = 0; b < sizeof dfact_rows / sizeof dfact_rows[0]; b++)
+        if ((decline_rows[site].facts >> b & 1u) && dfact_rows[b](d)) return true;
+    return false;
+}
+
+const char *pcrec_dfa_site_name(PcrecDeclineSite site)
+{
+    return decline_rows[site].name;
+}
+
+bool pcrec_dfa_seedcol_has_dead(const Dfa *d)
+{
+    if (!d->seedcol) return false;
+    for (int row = 0; row < d->nprime; row++)
+        for (int u = 0; u < d->natoms; u++)
+            if (seed_cell(d, row, u) < 0) return true;
+    return false;
+}
+
+/* [CHECKERS] r161 SIMULATE-2 `primed` IS THE MACHINE'S FACT, read off its
+ * built start-index column (internal.h): some row past 0 starts some atom
+ * in a different state than row 0. Read, not stored, so minimization's and
+ * the scan-edge pass's remaps (which can merge two start states) need no
+ * second writer. O(rows x atoms). */
+bool pcrec_dfa_primed(const Dfa *d)
+{
+    /* a DECLINED machine has no column: its landing released the arena the
+     * column lived in (`decline_framed`), and no reader asks it anything */
+    if (d->overflowed) return false;
+    for (int i = d->natoms; d->seedcol && i < d->nprime * d->natoms; i++)
+        if (d->seedcol[i] != d->seedcol[i % d->natoms]) return true;
+    return false;
+}
+
+/* [CHECKERS] U2b PR-4's accessors (internal.h). */
+bool pcrec_dfa_view_accept(const Dfa *d, int s, int u)
+{
+    return d->st[s].up[u].accept != 0;
+}
+
+int pcrec_dfa_view_adist(const Dfa *d, int s, int u)
+{
+    return d->st[s].up[u].adist;
+}
+
+int pcrec_dfa_view_edge(const Dfa *d, int s, int u)
+{
+    const DView *v = &d->st[s].up[u];
+    if (v->edge) return v->edge - 1;
+    return v->accept ? v->adist : -1;
 }

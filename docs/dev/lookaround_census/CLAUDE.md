@@ -91,3 +91,8 @@ population if `tests/lookaround/`, `tests/utf8/`, or the bench's pattern
 files change — diff `git diff --stat <old>..<new> -- tests/ examples/`
 first (`lookaround_census.md` S1's own check) before trusting a stale
 `census_13b7c202.tsv` reuse at a much later pin.
+
+## lbstudy/ (lane lbstudy, 2026-12-07)
+
+`lbstudy/report.md` ([LB-START] study: lookbehind start strategies under the product lever, fact-level checks vs libpcre2) and its scripts (`measure.py`, `check.py`, `hunt.py`, `classify.py`, `p2.py`) with `corpus_class.tsv`, `series_measure.tsv`. Study only, never run by make.
+`lbstudy/davis_counts.md`: the same classes counted over the Davis 2019 corpus (lane daviscount, owner-approved fetch; COUNTS ONLY, data deleted).

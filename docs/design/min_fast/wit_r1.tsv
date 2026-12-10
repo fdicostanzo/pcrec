@@ -1,0 +1,39 @@
+# witness CPU, rev 1 (lane minfast2, 2026-12-01, tree d8fb0df66): /usr/bin/time -f '%U %S %x' BIN -p rx --engine=dfa -o wit.c --pattern P, 3 runs each; reach = the artifact's RX_ENGINE_SEL line and grep -c rx_forward_next_state.
+# pcrec = build/pcrec (Moore); pcrec_vl = mkprobe.sh prototype; pcrec_sb = pcrec_vl with RP_SPLIT's size test replaced by if (1) (the S-b plant, r128 readiness.md READINESS-3's one-line plant).
+pattern	binary	run	user sys exit	reach
+[a-z]{0,30000}	pcrec	1	21.05 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec	2	20.70 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec	3	20.74 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_vl	1	0.04 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_vl	2	0.03 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_vl	3	0.03 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_sb	1	8.52 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_sb	2	8.73 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,30000}	pcrec_sb	3	8.62 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+(?:a|b){1,30000}	pcrec	1	13.79 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec	2	13.55 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec	3	13.58 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_vl	1	0.03 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_vl	2	0.03 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_vl	3	0.03 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_sb	1	5.64 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_sb	2	5.56 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,30000}	pcrec_sb	3	5.73 0.02 0	#define RX_ENGINE_SEL "forced" fwd=2
+[a-z]{0,16384}	pcrec	1	6.15 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec	2	6.18 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec	3	6.12 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_vl	1	0.02 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_vl	2	0.02 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_vl	3	0.02 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_sb	1	2.97 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_sb	2	2.71 0.02 0	#define RX_ENGINE_SEL "forced" fwd=0
+[a-z]{0,16384}	pcrec_sb	3	2.81 0.01 0	#define RX_ENGINE_SEL "forced" fwd=0
+(?:a|b){1,16384}	pcrec	1	4.00 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec	2	3.98 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec	3	4.04 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_vl	1	0.02 0.00 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_vl	2	0.01 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_vl	3	0.02 0.00 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_sb	1	1.75 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_sb	2	1.80 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
+(?:a|b){1,16384}	pcrec_sb	3	1.71 0.01 0	#define RX_ENGINE_SEL "forced" fwd=2
