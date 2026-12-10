@@ -14956,8 +14956,9 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      * [OPT-EDGE] STEP 1.1 — THE TEST IS THE LOOP'S OWN STOP TEST, not an
      * equality against `s0`. Under the `seeded` form the initializer writes
      * `s1u[upc(s[startpos - 1])]`, i.e. ANY member of the seed family, so
-     * "the state is a head" is the question and `is_stop && !is_dead` is
-     * exactly how the loop body already spells it. The `s0` equality that
+     * "the state is a head" is the question and `is_stop` is how the loop
+     * body already spells it (its dead test, below, is needed there because
+     * a STEP can reach the sentinel; a seed here cannot). The `s0` equality that
      * stood here was exact only while precondition (8) refused every other
      * seed target as a head; asking the general question is what LETS (8)
      * narrow, and it puts the per-search test and the per-byte test on one
@@ -14965,13 +14966,21 @@ static void emit_scan_loop(StrBuf *c, const DfaForm *f)
      *
      * Under the `constant` seed the state IS `cell_of(s0)`, so the whole test
      * folds away and the jump is unconditional — the same text this emitted
-     * before, byte for byte, on that half of the population. */
+     * before, byte for byte, on that half of the population.
+     *
+     * NO DEAD TEST HERE (K185): an emitted dead test LEAVES the walk, always.
+     * The state cannot be dead at this line: a form that can be entered dead
+     * left through `f->dead` just above, and one that cannot never holds the
+     * sentinel. An `&& !is_dead` conjunct was the one dead test in the walk
+     * whose true arm fell through, and that arm is a path, in the emitted
+     * program, on which the sentinel reaches the loop-top accept read
+     * (`accepting[65535]`): gcc -O2's value ranges see it and
+     * `-Werror=array-bounds` refuses the artifact. */
     if (seedhead) {
         if (f->seed->emit_table || f->entry_set)
-            pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s) && !%s_%s_is_dead(%s))"
+            pcrec_sb_printf(c, "%sif (%s_%s_is_stop(%s))"
                          " goto %s;   // seeded straight onto a scan-edge head\n",
-                      ind, f->p, f->dir->c.name, f->dir->statev,
-                      f->p, f->dir->c.name, f->dir->statev, le);
+                      ind, f->p, f->dir->c.name, f->dir->statev, le);
         else
             pcrec_sb_printf(c, "%sgoto %s;   // the start state carries a scan edge\n",
                       ind, le);
