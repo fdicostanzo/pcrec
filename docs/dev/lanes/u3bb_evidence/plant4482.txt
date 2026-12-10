@@ -1,0 +1,2 @@
+PLANT S4482 (hat-reseed): RED (FAIL: product-emit: decline hat-reseed '(?<!bc)\bXYZ(?:bcXYZ)*d': the driver does not build or run)
+plants: 1 of 1 red
