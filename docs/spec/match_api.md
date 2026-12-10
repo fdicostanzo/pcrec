@@ -137,9 +137,7 @@ stamp macros of §6.3). A pattern compiled with `-p foo` gets `foo_search`,
 `--prefix` long form (`pcrec --prefix foo …` is an unknown-option error).
 `docs/spec/cli.md` gives `-p`'s identifier grammar and its namespace
 reservation table: a prefix containing `__` is refused, because
-`<prefix>__<role>` names the parts of a compound (§3.7) and
-`<prefix>__<name>` the internal body an entry's exported symbol may forward
-to, and so is a prefix
+`<prefix>__<role>` names the parts of a compound (§3.7), and so is a prefix
 beginning with one pcrec reserves for its own internal symbols. Every other emitted
 identifier — helper functions, tables, the DFA state types and their
 accessors, labels — is prefix-scoped and INTERNAL: its name, shape and
