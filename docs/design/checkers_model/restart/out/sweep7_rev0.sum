@@ -1,0 +1,181 @@
+TRAILER {'DONE': 15220, 'seconds': 1625}
+
+== artifacts (build, status, kind): count
+   ('dflt', 'gap', None) 840
+   ('dflt', 'no-dfa', None) 7743
+   ('dflt', 'no-scan', None) 1551
+   ('dflt', 'ok', 'constant') 2386
+   ('dflt', 'ok', 'seeded') 2700
+   ('lever', 'gap', None) 1744
+   ('lever', 'no-dfa', None) 20
+   ('lever', 'no-scan', None) 2370
+   ('lever', 'ok', 'constant') 2684
+   ('lever', 'ok', 'primed') 5686
+   ('lever', 'ok', 'seeded') 2716
+
+== model gaps / crashes (build, reason): count
+   ('lever', 'tables unread') 1743
+   ('dflt', 'tables unread') 840
+   ('lever', 'accept value kind (D164)') 1
+
+== THE FOUR COUNTS (restart instances, every artifact that passed the faithfulness gate)
+  admit-sound     8214853244
+  reject-UNSOUND  70132254
+  admit-UNSOUND   336453
+  reject-sound    2027442488
+
+== theorem prediction vs actual: {'thm-ok': 10312764439}
+   WITNESS ('entry-skipacc', 'g', 'thm-ok', 'admit-UNSOUND') ('(?:ab)*(?=a)(?:ab)*', 'dflt', ['ba', 0, 0, 1])
+
+== composed runs (row|gated|answer-right): count
+   ct|False|False 1295
+   ct|False|True 397894593
+   ct|True|True 397895888
+   d|False|False 1295
+   d|False|True 397894593
+   d|True|True 397895888
+   g|False|False 61583
+   g|False|True 397834305
+   g|True|True 397895888
+
+== per restart kind (tag, landing class, machine kind): admit-sound / reject-UNSOUND / admit-UNSOUND / reject-sound
+   entry-obs g constant                   285394804         0     0         0
+   entry-obs g primed                     355947869         0     0         0
+   entry-obs g seeded                     330029922         0     0         0
+   entry-skipacc g constant               285277200         0 117604         0
+   entry-skipacc g primed                 330990881   3846913 32033  21078042
+   entry-skipacc g seeded                 306541358   5300268 186816  18001480
+   fresh-move-extra-end-read ct constant   59385584         0     0         0
+   fresh-move-extra-end-read ct primed     78960735    561164     0   7897144
+   fresh-move-extra-end-read ct seeded     58538394   1448594     0   8419802
+   fresh-move-extra-end-read d primed       6129514      1081     0   5393413
+   fresh-move-extra-end-read d seeded       5343066     11466     0    759874
+   fresh-move-extra-end-read g primed          2172      4622     0       288
+   fresh-move-extra-end-read g seeded             0     10328     0         0
+   fresh-move-read ct constant            579580106         0     0         0
+   fresh-move-read ct primed              453482917      1347     0   1131448
+   fresh-move-read ct seeded              340314234         0     0         0
+   fresh-move-read d primed               115899775         0     0         0
+   fresh-move-read d seeded                66106052         0     0         0
+   fresh-move-read g primed                    9013     36077     0      4887
+   fresh-move-read g seeded                       0    136460     0      3164
+   fresh-move-unread ct constant          520194522         0     0         0
+   fresh-move-unread ct primed            366087449      1211     0   1108009
+   fresh-move-unread ct seeded            271907444         0     0         0
+   fresh-move-unread d primed              83164425   2248277     0  18963065
+   fresh-move-unread d seeded              50810886   2203276     0   6977484
+   fresh-move-unread g primed                  1527     35008     0      6360
+   fresh-move-unread g seeded                     0    126132     0      3164
+   fresh-nomove-extra-end-read ct constant  30101992         0     0         0
+   fresh-nomove-extra-end-read ct primed   36783075      5069     0   6589464
+   fresh-nomove-extra-end-read ct seeded   26867082      9828     0   6706004
+   fresh-nomove-read ct constant          303296842         0     0         0
+   fresh-nomove-read ct primed            261922444     19553     0   1723726
+   fresh-nomove-read ct seeded            185045674     53344     0   3113280
+   fresh-nomove-unread ct constant        273194850         0     0         0
+   fresh-nomove-unread ct primed          208834081     15414     0  11438620
+   fresh-nomove-unread ct seeded          146756328     45216     0   7827840
+   none ct constant                       242414791         0     0         0
+   none ct primed                         189778828         0     0         0
+   none ct seeded                         136406407         0     0         0
+   none d primed                           41375875         0     0         0
+   none d seeded                           22814914         0     0         0
+   none g primed                                  0     14638     0         0
+   none g seeded                                  0     42150     0         0
+   stale-move-extra-end-read ct constant   59385584         0     0         0
+   stale-move-extra-end-read ct primed            0   1319341     0  86099702
+   stale-move-extra-end-read ct seeded            0   2267906     0  66138884
+   stale-move-extra-end-read d primed             0    849358     0  10674650
+   stale-move-extra-end-read d seeded             0    973964     0   5140442
+   stale-move-extra-end-read g primed             0      4194     0      2888
+   stale-move-extra-end-read g seeded             0      9300     0      1028
+   stale-move-read ct constant            579580106         0     0         0
+   stale-move-read ct primed                      0   4326973     0 450288739
+   stale-move-read ct seeded                      0   7564005     0 332750229
+   stale-move-read d primed                       0   7385803     0 108513972
+   stale-move-read d seeded                       0   7541108     0  58564944
+   stale-move-read g primed                       0     39491     0     10486
+   stale-move-read g seeded                       0    122052     0     17572
+   stale-move-unread ct constant          520194522         0     0         0
+   stale-move-unread ct primed                    0   3007632     0 364189037
+   stale-move-unread ct seeded                    0   5296099     0 266611345
+   stale-move-unread d primed                     0   6535543     0  97840224
+   stale-move-unread d seeded                     0   6564000     0  53427646
+   stale-move-unread g primed                     0     35297     0      7598
+   stale-move-unread g seeded                     0    112752     0     16544
+
+== machine level (per artifact): EN, s0-fresh, and whether a FRESH read-accept restart is unsound in bounds
+   ('constant', 'EN', 's0fresh', 'none-unsound', '-')                                           5070  e.g. (?:ab)* [dflt]; (?:ab)* [lever]; (?:ab)*(?:ab)* [dflt]; (?:ab)*(?:ab)* [lever]
+   ('primed', 'EN', 's0fresh', 'none-unsound', '-')                                             5646  e.g. (?:ab)*(?:ab)*(?<!ab) [lever]; (?:ab)*(?:ab)*(?<!bc) [lever]; (?:ab)*(?:ab)*(?<=ab) [lever]; (?:ab)*(?:b|)(?<!ab) [lever]
+   ('primed', 'en-false', 's0f-false', 'none-unsound', '-')                                        3  e.g. (?<!a)a*(?<!ab) [lever]; (?<!a)a*(?<!bc) [lever]; (?<!ab)(?:ab)*(?<!a) [lever]
+   ('primed', 'en-false', 's0f-false', 'unsound-fresh-restart', '-')                              29  e.g. (?<!ab)(?:ab)*a{2} [lever]; (?<!ab)(?:b|)a [lever]; (?<!ab)(?:b|)a{2} [lever]; (?<!ab)(?:b|)c [lever]
+   ('primed', 'en-false', 's0f-false', 'unsound-fresh-restart', 'dom-move-unsound')                8  e.g. (?<!ab)(?:ab)*c [lever]; (?<!bc)a(?:bca)*\b [lever]; (?<!bc)a(?:bca)*a [lever]; (?<!bc)a(?:bca)*c [lever]
+   ('seeded', 'EN', 's0fresh', 'none-unsound', '-')                                             5284  e.g. (?:ab)*(?:ab)*(?<!a) [dflt]; (?:ab)*(?:ab)*(?<!a) [lever]; (?:ab)*(?:ab)*(?<=a) [dflt]; (?:ab)*(?:ab)*(?<=a) [lever]
+   ('seeded', 'en-false', 's0f-false', 'unsound-fresh-restart', '-')                             132  e.g. (?<!a)a*(?:ba)+ [dflt]; (?<!a)a*(?:ba)+ [lever]; (?<!a)a*b [dflt]; (?<!a)a*b [lever]
+
+== known-defect rows (G2) and their unsound kinds
+   (?<![ab])a(?:ca)*b                 dflt  seeded W=1 plain pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        2544
+        stale-move-read/d/reject-UNSOUND         149
+        stale-move-unread/ct/reject-UNSOUND      2544
+        stale-move-unread/d/reject-UNSOUND       149
+   (?<![ab])a(?:ca)*b                 lever seeded W=1 plain pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        2544
+        stale-move-read/d/reject-UNSOUND         149
+        stale-move-unread/ct/reject-UNSOUND      2544
+        stale-move-unread/d/reject-UNSOUND       149
+   (?<!ab)c(?:abc)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!ab)c(?:abc)*b                  lever primed W=2 plain pred={'s0fresh': False, 'en': False, 'obsfree': True, 'endfree': True}
+        fresh-move-read/ct/reject-UNSOUND        60
+        fresh-move-read/g/reject-UNSOUND         314
+        fresh-move-unread/ct/reject-UNSOUND      60
+        fresh-move-unread/g/reject-UNSOUND       314
+        fresh-nomove-read/ct/reject-UNSOUND      120
+        fresh-nomove-unread/ct/reject-UNSOUND    120
+        none/g/reject-UNSOUND                    118
+        stale-move-read/ct/reject-UNSOUND        536
+        stale-move-read/d/reject-UNSOUND         2
+        stale-move-read/g/reject-UNSOUND         314
+        stale-move-unread/ct/reject-UNSOUND      536
+        stale-move-unread/d/reject-UNSOUND       2
+        stale-move-unread/g/reject-UNSOUND       314
+   (?<!cb)a(?:cba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cb)a(?:cba)*c                  lever primed W=2 plain pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        534
+        stale-move-read/d/reject-UNSOUND         2
+        stale-move-unread/ct/reject-UNSOUND      534
+        stale-move-unread/d/reject-UNSOUND       2
+   (?<=ab)(?<!cab)c*                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)(?<!cab)c*                  lever primed W=3 plain pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           3896
+        fresh-move-unread/d/reject-UNSOUND       3943
+        stale-move-read/d/reject-UNSOUND         11635
+        stale-move-unread/d/reject-UNSOUND       11635
+   (?<=ab)(?=c)                       dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)(?=c)                       lever gap tables unread
+   (?<=ab)c(?:abc)*a                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)c(?:abc)*a                  lever primed W=2 plain pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        698
+        stale-move-read/d/reject-UNSOUND         178
+        stale-move-unread/ct/reject-UNSOUND      698
+        stale-move-unread/d/reject-UNSOUND       178
+   (?<=ab)c*                          dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)c*                          lever primed W=2 plain pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           5520
+        fresh-move-unread/d/reject-UNSOUND       7234
+        stale-move-read/d/reject-UNSOUND         18610
+        stale-move-unread/d/reject-UNSOUND       18610
+   (?<=abc)\b                         dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)\b                         lever primed W=3 by-class pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           789
+        fresh-move-extra-end-read/ct/reject-UNSOUND 1306
+        stale-move-extra-end-read/ct/reject-UNSOUND 2730
+        stale-move-read/ct/reject-UNSOUND        2730
+   (?<=bc)(?<!abc)(?:abc)?            dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bc)(?<!abc)(?:abc)?            lever primed W=3 plain pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           5147
+        fresh-move-unread/d/reject-UNSOUND       5046
+        stale-move-read/d/reject-UNSOUND         11635
+        stale-move-unread/d/reject-UNSOUND       11635
+   a{0,2}(?=bc)                       dflt  no-dfa pcrec: (?=...) requires the VM engine, which --engine=dfa excludes (pa
+   a{0,2}(?=bc)                       lever gap accept value kind (D164)

@@ -1,0 +1,692 @@
+TRAILER {'DONE': 15328, 'seconds': 2761}
+
+== artifacts (build, status, kind): count
+   ('dflt', 'no-dfa', None) 7851
+   ('dflt', 'no-scan', None) 1551
+   ('dflt', 'ok', 'constant') 2763
+   ('dflt', 'ok', 'seeded') 3163
+   ('lever', 'gap', None) 1
+   ('lever', 'no-dfa', None) 20
+   ('lever', 'no-scan', None) 2370
+   ('lever', 'ok', 'constant') 3077
+   ('lever', 'ok', 'primed') 6681
+   ('lever', 'ok', 'seeded') 3179
+
+== model gaps / crashes (build, reason): count
+   ('lever', 'accept value kind (D164)') 1
+
+== distinct machines (hash of tables, init cells, W, loop form) vs artifacts, per kind / loop form
+   * / *                          artifacts  18863  machines   9255
+   * / accept-first               artifacts   8956  machines   5007
+   * / block-first                artifacts   4862  machines   1928
+   * / by-class                   artifacts   5045  machines   2320
+   constant / *                   artifacts   5840  machines   1778
+   primed / *                     artifacts   6681  machines   5030
+   seeded / *                     artifacts   6342  machines   2447
+
+== THE FOUR COUNTS (restart instances, every artifact that passed the faithfulness gate)
+  admit-sound     9985387810
+  reject-UNSOUND  70049338
+  admit-UNSOUND   0
+  reject-sound    2115391724
+
+== theorem prediction vs actual: {'thm-ok': 12170828872}
+
+== composed runs (row|gated|answer-right): count
+    ct0|False|False 70327
+    ct0|False|True 464034925
+    ct0|True|True 464105252
+    ct|False|False 1410
+    ct|False|True 464103842
+    ct|True|True 464105252
+    d|False|False 1410
+    d|False|True 464103842
+    d|True|True 464105252
+    g|False|False 70327
+    g|False|True 464034925
+    g|True|True 464105252
+   gated wrong 0; ungated wrong 143474 (moved landings under each row's rule; `ct0` also writes FRESH on a no-move landing)
+
+== per restart kind (tag, landing class, machine kind, loop form): admit-sound / reject-UNSOUND / admit-UNSOUND / reject-sound
+   entry-obs g constant accept-first                    222871148         0     0         0
+   entry-obs g constant block-first                      32836120         0     0         0
+   entry-obs g constant by-class                         65130986         0     0         0
+   entry-obs g primed accept-first                      283162454         0     0         0
+   entry-obs g primed block-first                        14128000         0     0         0
+   entry-obs g primed by-class                          126151440         0     0         0
+   entry-obs g seeded accept-first                        5448066         0     0         0
+   entry-obs g seeded block-first                       257876730         0     0         0
+   entry-obs g seeded by-class                          126614864         0     0         0
+   entry-skipacc g constant accept-first                222871148         0     0         0
+   entry-skipacc g constant block-first                  32836120         0     0         0
+   entry-skipacc g constant by-class                     61013798    652964     0   3464224
+   entry-skipacc g primed accept-first                  270875084   1979599     0  10307771
+   entry-skipacc g primed block-first                    14128000         0     0         0
+   entry-skipacc g primed by-class                      104439756   2736827     0  18974857
+   entry-skipacc g seeded accept-first                          0   1522192     0   3925874
+   entry-skipacc g seeded block-first                   257876730         0     0         0
+   entry-skipacc g seeded by-class                       91573808   5548042     0  29493014
+   fresh-move-extra-end-read ct constant by-class       131058738         0     0         0
+   fresh-move-extra-end-read ct primed by-class         161854748    561216     0   8195128
+   fresh-move-extra-end-read ct seeded by-class         121188870   1448594     0   8419802
+   fresh-move-extra-end-read d primed by-class           20096747      1081     0   5393413
+   fresh-move-extra-end-read d seeded by-class           18642348     11466     0    759874
+   fresh-move-extra-end-read g primed by-class               2172     12955     0      1436
+   fresh-move-extra-end-read g seeded by-class                  0     24888     0         0
+   fresh-move-read ct constant accept-first             451798436         0     0         0
+   fresh-move-read ct constant block-first               68396086         0     0         0
+   fresh-move-read ct constant by-class                 131058738         0     0         0
+   fresh-move-read ct primed accept-first               365608232      1274     0   1087087
+   fresh-move-read ct primed block-first                 11012580         0     0         0
+   fresh-move-read ct primed by-class                   170049966       188     0    560938
+   fresh-move-read ct seeded block-first                271907444         0     0         0
+   fresh-move-read ct seeded by-class                   131057266         0     0         0
+   fresh-move-read d primed accept-first                 98675325         0     0         0
+   fresh-move-read d primed block-first                   6880903         0     0         0
+   fresh-move-read d primed by-class                     25491241         0     0         0
+   fresh-move-read d seeded accept-first                  9180760         0     0         0
+   fresh-move-read d seeded block-first                  50810886         0     0         0
+   fresh-move-read d seeded by-class                     19413688         0     0         0
+   fresh-move-read g primed accept-first                     6841     32050     0      4603
+   fresh-move-read g primed by-class                         2172     12955     0      1436
+   fresh-move-read g seeded block-first                         0    126132     0      3164
+   fresh-move-read g seeded by-class                            0     24888     0         0
+   fresh-move-unread ct constant accept-first           451798436         0     0         0
+   fresh-move-unread ct primed accept-first             365368717      1274     0   1326602
+   fresh-move-unread d primed accept-first               77463983   2248277     0  18963065
+   fresh-move-unread d seeded accept-first                      0   2203276     0   6977484
+   fresh-move-unread g primed accept-first                   1527     35603     0      6364
+   fresh-nomove-extra-end-read ct constant by-class      68850508         0     0         0
+   fresh-nomove-extra-end-read ct primed by-class        80519407      9105     0   7038464
+   fresh-nomove-extra-end-read ct seeded by-class        60989588     14728     0   7608742
+   fresh-nomove-read ct constant accept-first           234860202         0     0         0
+   fresh-nomove-read ct constant block-first             38334648         0     0         0
+   fresh-nomove-read ct constant by-class                68850508         0     0         0
+   fresh-nomove-read ct primed accept-first             215264831     15637     0   1525050
+   fresh-nomove-read ct primed block-first                8987050         0     0         0
+   fresh-nomove-read ct primed by-class                  86738068      8175     0    820733
+   fresh-nomove-read ct seeded accept-first               5662676         0     0         0
+   fresh-nomove-read ct seeded block-first              146756328     45216     0   2165164
+   fresh-nomove-read ct seeded by-class                  66749176     13028     0   1850854
+   fresh-nomove-unread ct constant accept-first         234860202         0     0         0
+   fresh-nomove-unread ct primed accept-first           205178204     15637     0  11611677
+   fresh-nomove-unread ct seeded accept-first                   0         0     0   5662676
+   none ct constant accept-first                        190543359         0     0         0
+   none ct constant block-first                          28811216         0     0         0
+   none ct constant by-class                             53650098         0     0         0
+   none ct primed accept-first                          159580043         0     0         0
+   none ct primed block-first                             4805785         0     0         0
+   none ct primed by-class                               65854375         0     0         0
+   none ct seeded block-first                           114898633         0     0         0
+   none ct seeded by-class                               48076370         0     0         0
+   none d primed accept-first                            30756996         0     0         0
+   none d primed block-first                              2192639         0     0         0
+   none d primed by-class                                12887827         0     0         0
+   none d seeded accept-first                             2395114         0     0         0
+   none d seeded block-first                             14223412         0     0         0
+   none d seeded by-class                                 9870236         0     0         0
+   none g primed accept-first                                   0     10718     0         0
+   none g primed by-class                                       0      6855     0         0
+   none g seeded block-first                                    0     34022     0         0
+   none g seeded by-class                                       0     12212     0         0
+   park-bounded-read p constant accept-first             87759324         0     0         0
+   park-bounded-read p constant block-first              15448674         0     0         0
+   park-bounded-read p constant by-class                 22592610         0     0   3355788
+   park-bounded-read p primed accept-first               76327230         0     0         0
+   park-bounded-read p primed block-first                 3152121         0     0         0
+   park-bounded-read p primed by-class                   29024919         0     0   1026717
+   park-bounded-read p seeded accept-first                2593488         0     0         0
+   park-bounded-read p seeded block-first                48415842         0     0         0
+   park-bounded-read p seeded by-class                   21141564         0     0   1404696
+   park-bounded-unread p constant accept-first           87759324         0     0         0
+   park-bounded-unread p primed accept-first             71982276         0     0   4344954
+   park-bounded-unread p seeded accept-first                    0         0     0   2593488
+   park-none p constant accept-first                    101868219         0     0         0
+   park-none p constant block-first                      17419590         0     0         0
+   park-none p constant by-class                         26952292         0     0   3344776
+   park-none p primed accept-first                       93934592         0     0         0
+   park-none p primed block-first                         3768119         0     0         0
+   park-none p primed by-class                           37392157        82     0   1043550
+   park-none p seeded accept-first                        2395114         0     0         0
+   park-none p seeded block-first                        60960328         0     0         0
+   park-none p seeded by-class                           27389874       206     0   1477780
+   park-unbounded-read p constant accept-first           56825582         0     0         0
+   park-unbounded-read p constant block-first             9738728         0     0         0
+   park-unbounded-read p constant by-class               14567304         0     0   2138844
+   park-unbounded-read p primed accept-first             49862016         0     0         0
+   park-unbounded-read p primed block-first               2053108         0     0         0
+   park-unbounded-read p primed by-class                 18784968         0     0    717224
+   park-unbounded-read p seeded accept-first              1678440         0     0         0
+   park-unbounded-read p seeded block-first              32018172         0     0         0
+   park-unbounded-read p seeded by-class                 13727204         0     0    879016
+   park-unbounded-unread p constant accept-first         56825582         0     0         0
+   park-unbounded-unread p primed accept-first           47110014         0     0   2752002
+   park-unbounded-unread p seeded accept-first                  0         0     0   1678440
+   stale-move-extra-end-read ct constant by-class       131058738         0     0         0
+   stale-move-extra-end-read ct primed by-class                 0   1739503     0 168871589
+   stale-move-extra-end-read ct seeded by-class                 0   3044218     0 128013048
+   stale-move-extra-end-read d primed by-class                  0   1538331     0  23952910
+   stale-move-extra-end-read d seeded by-class                  0   2665734     0  16747954
+   stale-move-extra-end-read g primed by-class                  0     12419     0      4144
+   stale-move-extra-end-read g seeded by-class                  0     23536     0      1352
+   stale-move-read ct constant accept-first             451798436         0     0         0
+   stale-move-read ct constant block-first               68396086         0     0         0
+   stale-move-read ct constant by-class                 131058738         0     0         0
+   stale-move-read ct primed accept-first                       0   2486484     0 364210109
+   stale-move-read ct primed block-first                        0    529305     0  10483275
+   stale-move-read ct primed by-class                           0   1739503     0 168871589
+   stale-move-read ct seeded block-first                        0   5296099     0 266611345
+   stale-move-read ct seeded by-class                           0   3044218     0 128013048
+   stale-move-read d primed accept-first                        0   6021335     0  92653990
+   stale-move-read d primed block-first                         0    522074     0   6358829
+   stale-move-read d primed by-class                            0   1539233     0  23952008
+   stale-move-read d seeded accept-first                        0   2514796     0   6665964
+   stale-move-read d seeded block-first                         0   4049204     0  46761682
+   stale-move-read d seeded by-class                            0   2668878     0  16744810
+   stale-move-read g primed accept-first                        0     35892     0      7602
+   stale-move-read g primed by-class                            0     12419     0      4144
+   stale-move-read g seeded block-first                         0    112752     0     16544
+   stale-move-read g seeded by-class                            0     23536     0      1352
+   stale-move-unread ct constant accept-first           451798436         0     0         0
+   stale-move-unread ct primed accept-first                     0   2486484     0 364210109
+   stale-move-unread d primed accept-first                      0   6021335     0  92653990
+   stale-move-unread d seeded accept-first                      0   2514796     0   6665964
+   stale-move-unread g primed accept-first                      0     35892     0      7602
+
+== machine level (per DISTINCT machine): EN, s0-fresh, and whether a FRESH read-accept restart is unsound in bounds
+   ('constant', 'EN', 's0fresh', 'none-unsound', '-')                                           1778  e.g. (?:ab)* [dflt]; (?:ab)*(?:ab)*(?:a|bc) [dflt]; (?:ab)*(?:ab)*(?:ba)+ [dflt]; (?:ab)*(?:ab)*(?:b|) [dflt]
+   ('primed', 'EN', 's0fresh', 'none-unsound', '-')                                             4978  e.g. (?:ab)*(?:ab)*(?<!ab) [lever]; (?:ab)*(?:ab)*(?<!bc) [lever]; (?:ab)*(?:ab)*(?<=ab) [lever]; (?:ab)*(?:b|)(?<!ab) [lever]
+   ('primed', 'en-false', 's0f-false', 'none-unsound', '-')                                        3  e.g. (?<!a)a*(?<!ab) [lever]; (?<!a)a*(?<!bc) [lever]; (?<!ab)(?:ab)*(?<!a) [lever]
+   ('primed', 'en-false', 's0f-false', 'unsound-fresh-restart', '-')                              38  e.g. (?<!ab)(?:ab)*a{2} [lever]; (?<!ab)(?:b|)(?=a) [lever]; (?<!ab)(?:b|)a [lever]; (?<!ab)(?:b|)a{2} [lever]
+   ('primed', 'en-false', 's0f-false', 'unsound-fresh-restart', 'dom-move-unsound')               11  e.g. (?<!ab)(?:ab)*c [lever]; (?<!bc)a(?:bca)*(?=a) [lever]; (?<!bc)a(?:bca)*\b [lever]; (?<!bc)a(?:bca)*a [lever]
+   ('seeded', 'EN', 's0fresh', 'none-unsound', '-')                                             2364  e.g. (?:ab)*(?:ab)*(?<!a) [dflt]; (?:ab)*(?:ab)*(?<=a) [dflt]; (?:ab)*(?:ab)*\B [dflt]; (?:ab)*(?:ab)*\b [dflt]
+   ('seeded', 'en-false', 's0f-false', 'unsound-fresh-restart', '-')                              83  e.g. (?<!a)a*(?:ba)+ [dflt]; (?<!a)a*b [dflt]; (?<!a)a*b+ [dflt]; (?<!a)a*c [dflt]
+
+== known-defect rows (G2) and the W = 3 family (G3, r202 RS-16), and their unsound kinds
+   (?<![ab])a(?:ca)*b                 dflt  seeded W=1 block-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        2544
+        stale-move-read/d/reject-UNSOUND         149
+   (?<![ab])a(?:ca)*b                 lever seeded W=1 block-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        2544
+        stale-move-read/d/reject-UNSOUND         149
+   (?<!ab)c(?:abc)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!ab)c(?:abc)*b                  lever primed W=2 accept-first pred={'s0fresh': False, 'en': False, 'obsfree': True, 'endfree': True}
+        fresh-move-read/ct/reject-UNSOUND        60
+        fresh-move-read/g/reject-UNSOUND         314
+        fresh-move-unread/ct/reject-UNSOUND      60
+        fresh-move-unread/g/reject-UNSOUND       314
+        fresh-nomove-read/ct/reject-UNSOUND      120
+        fresh-nomove-unread/ct/reject-UNSOUND    120
+        none/g/reject-UNSOUND                    118
+        stale-move-read/ct/reject-UNSOUND        536
+        stale-move-read/d/reject-UNSOUND         2
+        stale-move-read/g/reject-UNSOUND         314
+        stale-move-unread/ct/reject-UNSOUND      536
+        stale-move-unread/d/reject-UNSOUND       2
+        stale-move-unread/g/reject-UNSOUND       314
+   (?<!cb)a(?:cba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cb)a(?:cba)*c                  lever primed W=2 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        534
+        stale-move-read/d/reject-UNSOUND         2
+        stale-move-unread/ct/reject-UNSOUND      534
+        stale-move-unread/d/reject-UNSOUND       2
+   (?<=ab)(?<!cab)c*                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)(?<!cab)c*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           3896
+        fresh-move-unread/d/reject-UNSOUND       3943
+        stale-move-read/d/reject-UNSOUND         11635
+        stale-move-unread/d/reject-UNSOUND       11635
+   (?<=ab)(?=c)                       dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)(?=c)                       lever primed W=2 by-class pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        entry-skipacc/g/reject-UNSOUND           2063
+        stale-move-extra-end-read/ct/reject-UNSOUND 3170
+        stale-move-extra-end-read/d/reject-UNSOUND 1264
+        stale-move-read/ct/reject-UNSOUND        3170
+        stale-move-read/d/reject-UNSOUND         1264
+   (?<=ab)c(?:abc)*a                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)c(?:abc)*a                  lever primed W=2 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        698
+        stale-move-read/d/reject-UNSOUND         178
+        stale-move-unread/ct/reject-UNSOUND      698
+        stale-move-unread/d/reject-UNSOUND       178
+   (?<=ab)c*                          dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=ab)c*                          lever primed W=2 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           5520
+        fresh-move-unread/d/reject-UNSOUND       7234
+        stale-move-read/d/reject-UNSOUND         18610
+        stale-move-unread/d/reject-UNSOUND       18610
+   (?<=abc)\b                         dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)\b                         lever primed W=3 by-class pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           789
+        fresh-move-extra-end-read/ct/reject-UNSOUND 1306
+        stale-move-extra-end-read/ct/reject-UNSOUND 2730
+        stale-move-read/ct/reject-UNSOUND        2730
+   (?<=bc)(?<!abc)(?:abc)?            dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bc)(?<!abc)(?:abc)?            lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': False, 'endfree': False}
+        entry-skipacc/g/reject-UNSOUND           5147
+        fresh-move-unread/d/reject-UNSOUND       5046
+        stale-move-read/d/reject-UNSOUND         11635
+        stale-move-unread/d/reject-UNSOUND       11635
+   a{0,2}(?=bc)                       dflt  no-dfa pcrec: (?=...) requires the VM engine, which --engine=dfa excludes (pa
+   a{0,2}(?=bc)                       lever gap accept value kind (D164)
+   (?<!aba)a(?:ba)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:ba)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:ba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        225
+        stale-move-unread/ct/reject-UNSOUND      225
+   (?<!aba)a(?:bca)*                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:bca)*b                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:bca)*c                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        225
+        stale-move-unread/ct/reject-UNSOUND      225
+   (?<!aba)a(?:ca)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:ca)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)a(?:ca)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        222
+        stale-move-unread/ct/reject-UNSOUND      222
+   (?<!aba)ab(?:bab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)ab(?:bab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!aba)ab(?:bab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!aba)ab(?:bcab)*                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!aba)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!aba)ab(?:cab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!aba)ab(?:cab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!aba)ab(?:cab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!aba)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!abc)a(?:ba)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:ba)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:ba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        225
+        stale-move-unread/ct/reject-UNSOUND      225
+   (?<!abc)a(?:bca)*                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:bca)*b                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:bca)*c                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': False, 'en': False, 'obsfree': True, 'endfree': True}
+        fresh-move-read/ct/reject-UNSOUND        63
+        fresh-move-read/g/reject-UNSOUND         326
+        fresh-move-unread/ct/reject-UNSOUND      63
+        fresh-move-unread/g/reject-UNSOUND       326
+        fresh-nomove-read/ct/reject-UNSOUND      126
+        fresh-nomove-unread/ct/reject-UNSOUND    126
+        none/g/reject-UNSOUND                    124
+        stale-move-read/g/reject-UNSOUND         326
+        stale-move-unread/g/reject-UNSOUND       326
+   (?<!abc)a(?:ca)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:ca)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)a(?:ca)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        222
+        stale-move-unread/ct/reject-UNSOUND      222
+   (?<!abc)ab(?:bab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)ab(?:bab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!abc)ab(?:bab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)ab(?:bcab)*                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<!abc)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)ab(?:cab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!abc)ab(?:cab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': False, 'en': False, 'obsfree': True, 'endfree': True}
+        fresh-move-read/g/reject-UNSOUND         33
+        fresh-move-unread/g/reject-UNSOUND       33
+        fresh-nomove-read/ct/reject-UNSOUND      10
+        fresh-nomove-unread/ct/reject-UNSOUND    10
+        none/g/reject-UNSOUND                    10
+        stale-move-read/g/reject-UNSOUND         33
+        stale-move-unread/g/reject-UNSOUND       33
+   (?<!abc)ab(?:cab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!abc)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!bca)a(?:ba)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!bca)a(?:ba)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        156
+        stale-move-unread/ct/reject-UNSOUND      156
+   (?<!bca)a(?:ba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        186
+        stale-move-unread/ct/reject-UNSOUND      186
+   (?<!bca)a(?:bca)*                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!bca)a(?:bca)*b                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        159
+        stale-move-unread/ct/reject-UNSOUND      159
+   (?<!bca)a(?:bca)*c                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        186
+        stale-move-unread/ct/reject-UNSOUND      186
+   (?<!bca)a(?:ca)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!bca)a(?:ca)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        159
+        stale-move-unread/ct/reject-UNSOUND      159
+   (?<!bca)a(?:ca)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        183
+        stale-move-unread/ct/reject-UNSOUND      183
+   (?<!bca)ab(?:bab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        159
+        stale-move-unread/ct/reject-UNSOUND      159
+   (?<!bca)ab(?:bab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!bca)ab(?:bab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        27
+        stale-move-unread/ct/reject-UNSOUND      27
+   (?<!bca)ab(?:bcab)*                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        159
+        stale-move-unread/ct/reject-UNSOUND      159
+   (?<!bca)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!bca)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        27
+        stale-move-unread/ct/reject-UNSOUND      27
+   (?<!bca)ab(?:cab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        159
+        stale-move-unread/ct/reject-UNSOUND      159
+   (?<!bca)ab(?:cab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!bca)ab(?:cab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!bca)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        27
+        stale-move-unread/ct/reject-UNSOUND      27
+   (?<!cab)a(?:ba)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:ba)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:ba)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': False, 'en': False, 'obsfree': True, 'endfree': True}
+        fresh-move-read/g/reject-UNSOUND         236
+        fresh-move-unread/g/reject-UNSOUND       236
+        fresh-nomove-read/ct/reject-UNSOUND      87
+        fresh-nomove-unread/ct/reject-UNSOUND    87
+        none/g/reject-UNSOUND                    85
+        stale-move-read/g/reject-UNSOUND         236
+        stale-move-unread/g/reject-UNSOUND       236
+   (?<!cab)a(?:bca)*                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:bca)*b                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:bca)*c                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        165
+        stale-move-unread/ct/reject-UNSOUND      165
+   (?<!cab)a(?:ca)*                   dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:ca)*b                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)a(?:ca)*c                  dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        162
+        stale-move-unread/ct/reject-UNSOUND      162
+   (?<!cab)ab(?:bab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)ab(?:bab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!cab)ab(?:bab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!cab)ab(?:bcab)*                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!cab)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!cab)ab(?:cab)*                 dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+   (?<!cab)ab(?:cab)*b                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<!cab)ab(?:cab)*c                dflt  no-dfa pcrec: (?<!...) requires the VM engine, which --engine=dfa excludes (p
+   (?<!cab)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-unread/ct/reject-UNSOUND      30
+   (?<=abc)a(?:ba)*                   dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         1314
+        stale-move-unread/d/reject-UNSOUND       1314
+   (?<=abc)a(?:ba)*b                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)a(?:ba)*c                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        231
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      231
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=abc)a(?:bca)*                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         1311
+        stale-move-unread/d/reject-UNSOUND       1311
+   (?<=abc)a(?:bca)*b                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)a(?:bca)*c                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)a(?:ca)*                   dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         1314
+        stale-move-unread/d/reject-UNSOUND       1314
+   (?<=abc)a(?:ca)*b                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         234
+        stale-move-unread/d/reject-UNSOUND       234
+   (?<=abc)a(?:ca)*c                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        228
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      228
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=abc)ab(?:bab)*                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)ab(?:bab)*b                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<=abc)ab(?:bab)*c                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         33
+        stale-move-unread/d/reject-UNSOUND       33
+   (?<=abc)ab(?:bcab)*                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<=abc)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         33
+        stale-move-unread/d/reject-UNSOUND       33
+   (?<=abc)ab(?:cab)*                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         231
+        stale-move-unread/d/reject-UNSOUND       231
+   (?<=abc)ab(?:cab)*b                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         33
+        stale-move-unread/d/reject-UNSOUND       33
+   (?<=abc)ab(?:cab)*c                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=abc)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/d/reject-UNSOUND         33
+        stale-move-unread/d/reject-UNSOUND       33
+   (?<=bca)a(?:ba)*                   dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ba)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        672
+        stale-move-read/d/reject-UNSOUND         645
+        stale-move-unread/ct/reject-UNSOUND      672
+        stale-move-unread/d/reject-UNSOUND       645
+   (?<=bca)a(?:ba)*b                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ba)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        195
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      195
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)a(?:ba)*c                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ba)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        231
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      231
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=bca)a(?:bca)*                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:bca)*                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        672
+        stale-move-read/d/reject-UNSOUND         645
+        stale-move-unread/ct/reject-UNSOUND      672
+        stale-move-unread/d/reject-UNSOUND       645
+   (?<=bca)a(?:bca)*b                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:bca)*b                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        195
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      195
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)a(?:bca)*c                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:bca)*c                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        228
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      228
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=bca)a(?:ca)*                   dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ca)*                   lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        672
+        stale-move-read/d/reject-UNSOUND         645
+        stale-move-unread/ct/reject-UNSOUND      672
+        stale-move-unread/d/reject-UNSOUND       645
+   (?<=bca)a(?:ca)*b                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ca)*b                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        198
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      198
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)a(?:ca)*c                  dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)a(?:ca)*c                  lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        228
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      228
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=bca)ab(?:bab)*                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        195
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      195
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)ab(?:bab)*b                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<=bca)ab(?:bab)*c                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      30
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=bca)ab(?:bcab)*                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bcab)*                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        195
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      195
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)ab(?:bcab)*b               dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bcab)*b               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<=bca)ab(?:bcab)*c               dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:bcab)*c               lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      30
+        stale-move-unread/d/reject-UNSOUND       3
+   (?<=bca)ab(?:cab)*                 dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:cab)*                 lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        195
+        stale-move-read/d/reject-UNSOUND         36
+        stale-move-unread/ct/reject-UNSOUND      195
+        stale-move-unread/d/reject-UNSOUND       36
+   (?<=bca)ab(?:cab)*b                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:cab)*b                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        33
+        stale-move-unread/ct/reject-UNSOUND      33
+   (?<=bca)ab(?:cab)*c                dflt  no-dfa pcrec: (?<=...) requires the VM engine, which --engine=dfa excludes (p
+   (?<=bca)ab(?:cab)*c                lever primed W=3 accept-first pred={'s0fresh': True, 'en': True, 'obsfree': True, 'endfree': True}
+        stale-move-read/ct/reject-UNSOUND        30
+        stale-move-read/d/reject-UNSOUND         3
+        stale-move-unread/ct/reject-UNSOUND      30
+        stale-move-unread/d/reject-UNSOUND       3
+
+== plant controls: gate run: 135 planted artifacts rejected by the faithfulness gate, admit-UNSOUND 0; gate-off run: THM-MISS 3434508
+
+VERDICT GREEN
