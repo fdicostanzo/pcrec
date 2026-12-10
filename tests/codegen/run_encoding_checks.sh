@@ -557,8 +557,8 @@ ENC_RE = re.compile(r'^(\s*\.encoding = )\d+(,\s*)$')
 # renamed to one canonical name on both sides so the hot loop beneath it is
 # compared TEXT FOR TEXT. Nothing inside a body is excused: only the function
 # shell, the bounds line the split moves into the wrapper, and the call name.
-SEARCH_HEAD_RE = re.compile(r'^(?:static\s+)?(?:inline\s+)?(?:__attribute__\(\(\w+\)\)\s+)*int\s+(?:rx_search|rx_search_run|rx__find)\(')
-SEARCH_CALL_RE = re.compile(r'^(\s*r = )(?:rx_search|rx_search_run|rx__find)\(')
+SEARCH_HEAD_RE = re.compile(r'^(?:static\s+)?(?:inline\s+)?(?:__attribute__\(\(\w+\)\)\s+)*int\s+(?:rx_search|rx_search_run|rx__search|rx__search_run|rx__find)\(')
+SEARCH_CALL_RE = re.compile(r'^(\s*r = )(?:rx_search|rx_search_run|rx__search|rx__search_run|rx__find)\(')
 SEARCH_BOUNDS_RE = re.compile(r'^    if \(search_from > subject_length\) return 0;$')
 # [enctriage, 2026-09-25] TWO emitted forms of the loop's own end guard, not
 # one. [OPT-ANCHOR-VM] (2026-09-22) bounds an anchored VM's retry loop by
@@ -1366,6 +1366,11 @@ def excise(text, backend, label, drop_run=False):
                     if i < n and not lines[i].strip():
                         i += 1
                     continue
+                # abi 115 (U3 3d-C): a private body's head is `static` on a line of its
+                # own above `int rx__search(`; the other encoding's `rx__find` head
+                # carries its storage on its own line, so the lone `static` goes.
+                if out and out[-1].strip() == 'static':
+                    out.pop()
                 out.append("int rx__BODY(" + line[SEARCH_HEAD_RE.match(line).end():])
                 i += 1
                 continue
