@@ -1,0 +1,21 @@
+w1	(?<=zq)(?<!bzq)X(?:bzqX)*c	RX_REQ_HANDOFF "0"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 1 after a byte 
+  w1	witness '?zqXbzqXc': got 3 9 want 3 9
+  w1	random fuzz [zqXbc?]: records 30000 matching 64 differing 0
+  w1	token fuzz [zq,bzqX,X,b,c,?]: records 30000 matching 587 differing 0
+  w1.re	witness '?zqXbzqXc': got nomatch(0) want 3 9
+  w1.re	random fuzz [zqXbc?]: records 30000 matching 64 differing 0; re-entry moves 3391
+  w1.re	token fuzz [zq,bzqX,X,b,c,?]: records 30000 matching 587 differing 93; re-entry moves 20502
+w5	(?<=YZQW)(?<!bYZQW)(?:bYZQW)*[^b]	RX_REQ_HANDOFF "-4"	RX_DFA_PREFILTER "byte-class"	fact: FAILS: s0 reached at priming row 2 after a byte 
+  w5	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  w5	random fuzz [YZQWbx]: records 30000 matching 46 differing 0
+  w5	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 30000 matching 11541 differing 0
+  w5.re	witness '?YZQWbYZQWx': got nomatch(0) want 5 11
+  w5.re	random fuzz [YZQWbx]: records 30000 matching 46 differing 0; re-entry moves 0
+  w5.re	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 30000 matching 11541 differing 1873; re-entry moves 15255
+f6	(?<=YZQW)(?:bYZQW)*[^b]	RX_REQ_HANDOFF "-4"	RX_DFA_PREFILTER "memchr"	fact: HOLDS: 15 configurations, 5 priming rows, 6 forw
+  f6	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  f6	random fuzz [YZQWbx]: records 30000 matching 51 differing 0
+  f6	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 30000 matching 18179 differing 0
+  f6.re	witness '?YZQWbYZQWx': got 5 11 want 5 11
+  f6.re	random fuzz [YZQWbx]: records 30000 matching 51 differing 0; re-entry moves 0
+  f6.re	token fuzz [YZQW,bYZQW,b,x,Y,?]: records 30000 matching 18179 differing 0; re-entry moves 7682
